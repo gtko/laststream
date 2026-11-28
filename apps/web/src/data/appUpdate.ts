@@ -1,7 +1,6 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { appFetch } from './crossFetch';
 import { PUBLIC_BASE } from './config';
-import { isStoreBuild } from './distribution';
 import { t } from '../i18n';
 
 /* Mise à jour en un tap de l'application Android (plugin natif `LaststreamUpdate`). Le serveur Laststream publie
@@ -83,8 +82,9 @@ interface LaststreamUpdatePlugin {
 const NativeUpdate = registerPlugin<LaststreamUpdatePlugin>('LaststreamUpdate');
 
 export function updateSupported(): boolean {
-  // Version Google Play : les mises à jour passent par le Play Store.
-  if (isStoreBuild()) return false;
+  // Version Google Play (agent utilisateur « LaststreamStore/ », voir distribution.ts) : mises à jour par le Play Store.
+  // Test en ligne plutôt qu'import de distribution.ts : ce module est au démarrage, dont le budget est plein.
+  if (globalThis.navigator?.userAgent?.includes('LaststreamStore/')) return false;
   try { return Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('LaststreamUpdate'); } catch { return false; }
 }
 
