@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const del = vi.fn();
-const signOut = vi.fn(async () => undefined);
+const signOut = vi.fn(async (_s: boolean) => undefined);
 vi.mock('../src/data/userApi', async (orig) => ({ ...(await orig<typeof import('../src/data/userApi')>()), deleteAccount: (p: string) => del(p) }));
 vi.mock('../src/data/auth', async (orig) => ({ ...(await orig<typeof import('../src/data/auth')>()), signOut: (s: boolean) => signOut(s) }));
 
