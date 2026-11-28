@@ -6250,6 +6250,9 @@
  "Je participe": [
   "src/ui/forum.js"
  ],
+ "Je suis le titulaire du compte": [
+  "src/ui/subscribe-ui.js"
+ ],
  "Je viens": [
   "src/ui/eveningCard.js",
   "src/ui/homeSocialRows.js"
@@ -7564,6 +7567,9 @@
   "src/ui/admin/common.js"
  ],
  "L’abonnement de soutien couvre tout ton foyer. Laststream ne fournit aucune extension Stremio : tes sources restent les tiennes. Le code est public sur": [
+  "src/ui/subscribe-ui.js"
+ ],
+ "L’abonnement se gère depuis le site de Laststream, avec le compte du titulaire.": [
   "src/ui/subscribe-ui.js"
  ],
  "L’addon a répondu par une erreur (HTTP {status}).": [

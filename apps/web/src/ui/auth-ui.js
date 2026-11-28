@@ -491,7 +491,10 @@ export function runAuthFlow() {
 /** Écran d'abonnement (forfaits) ; depuis le forum, il propose aussi d'y revenir. */
 export function openSubscribe() {
   show(subscribeLoadingHTML());
-  void mountSubscribe(el());
+  // Profil principal protégé par un code : le titulaire s'y reconnaît pour gérer l'abonnement.
+  void mountSubscribe(el(), {
+    askMainPin: (profile, done) => pinPad({ title: tr('Code du profil principal'), profile, onOk: async () => { hidePad(); done(); } }),
+  });
 }
 
 /** Réglages → « Se connecter » : ouvre l'écran de connexion, puis recharge. */

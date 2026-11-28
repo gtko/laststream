@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { accessReason, EMPTY_BILLING, isAccessExempt } from '../src/billing/access.js';
 import { encodeForm, hmacHex, verifyStripeSignature } from '../src/billing/stripe.js';
 import { type RunningApp, startApp } from './lt-harness.js';
-import { bootstrapOwner, inviteAndRegister, type Member } from './social-harness.js';
-import { PASSWORD, request } from './user-harness.js';
+import { addKidProfile, bootstrapOwner, inviteAndRegister, type Member } from './social-harness.js';
+import { createProfileVia, PASSWORD, request } from './user-harness.js';
 
 /** Abonnement de soutien : contrôle d'accès, Stripe Checkout, webhook, parrainage (moitié prix du filleul, 6 mois au parrain). */
 
@@ -162,7 +162,7 @@ describe('règles d accès (unitaires)', () => {
 describe('contrôle d accès', () => {
   it('sans configuration Stripe, rien ne change (auto-hébergement)', async () => {
     expect((await request(app, 'GET', '/user/invites', { token: bob.token })).status).toBe(200);
-    const billing = await request<{ enabled: boolean; access: boolean }>(app, 'GET', '/user/billing', { token: bob.token });
+    const billing = await request<{ enabled: boolean; access: boolean }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
     expect(billing.body).toMatchObject({ enabled: false, access: true });
     const me = await request<{ subscription: unknown }>(app, 'GET', '/user/me', { token: bob.token });
     expect(me.body.subscription).toEqual({ enabled: false, required: false });
@@ -176,7 +176,7 @@ describe('contrôle d accès', () => {
     const me = await request<{ subscription: unknown }>(app, 'GET', '/user/me', { token: bob.token });
     expect(me.status).toBe(200);
     expect(me.body.subscription).toEqual({ enabled: true, required: true });
-    const billing = await request<{ access: boolean; price: unknown }>(app, 'GET', '/user/billing', { token: bob.token });
+    const billing = await request<{ access: boolean; price: unknown }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
     expect(billing.body).toMatchObject({ enabled: true, access: false, price: { amount: 2400, currency: 'eur', interval: 'year' } });
     expect((await request(app, 'GET', '/user/invites', { token: owner.token })).status).toBe(200);
   });
@@ -190,7 +190,7 @@ describe('contrôle d accès', () => {
 describe('paiement', () => {
   it('Checkout : prix annuel, compte lié, retour vers l app ; filleul : coupon moitié prix', async () => {
     enableBilling();
-    const res = await request<{ url: string }>(app, 'POST', '/user/billing/checkout', { token: carol.token });
+    const res = await request<{ url: string }>(app, 'POST', '/user/billing/checkout', { token: carol.token, headers: { 'x-profile-id': carol.profile } });
     expect(res.status).toBe(200);
     expect(res.body.url).toBe('https://checkout.stripe.com/c/pay/test');
     const call = stripe.calls.find((c) => c.path === '/v1/checkout/sessions');
@@ -204,7 +204,7 @@ describe('paiement', () => {
 
   it('tarif « J adore » : montant libre au-dessus de 24 €, prix créé sur le produit, renouvelé chaque année ; pas de remise filleul', async () => {
     enableBilling();
-    const res = await request<{ url: string }>(app, 'POST', '/user/billing/checkout', { token: carol.token, body: { amount: 150000 } });
+    const res = await request<{ url: string }>(app, 'POST', '/user/billing/checkout', { token: carol.token, headers: { 'x-profile-id': carol.profile }, body: { amount: 150000 } });
     expect(res.status).toBe(200);
     const call = stripe.calls.find((c) => c.path === '/v1/checkout/sessions');
     expect(call?.form.has('line_items[0][price]')).toBe(false);
@@ -218,7 +218,7 @@ describe('paiement', () => {
 
   it('tarif « J adore » : minimum 24 €, entier, plafond technique de Stripe ; 24 € pile = tarif de base', async () => {
     enableBilling();
-    const post = (amount: unknown) => request<{ error?: string }>(app, 'POST', '/user/billing/checkout', { token: bob.token, body: { amount } });
+    const post = (amount: unknown) => request<{ error?: string }>(app, 'POST', '/user/billing/checkout', { token: bob.token, headers: { 'x-profile-id': bob.profile }, body: { amount } });
     expect((await post(2399)).body.error).toBe('amount_too_low');
     expect((await post(30.5)).body.error).toBe('invalid_amount');
     expect((await post('50')).body.error).toBe('invalid_amount');
@@ -232,7 +232,7 @@ describe('paiement', () => {
   it('accès déjà acquis (transition) : le premier prélèvement attend sa fin', async () => {
     const until = new Date(Date.now() + 60 * 86400_000).toISOString();
     enableBilling({ LASTADDON_BILLING_FREE_UNTIL: until });
-    await request(app, 'POST', '/user/billing/checkout', { token: bob.token });
+    await request(app, 'POST', '/user/billing/checkout', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
     const call = stripe.calls.find((c) => c.path === '/v1/checkout/sessions');
     expect(Number(call?.form.get('subscription_data[trial_end]'))).toBe(Math.floor(Date.parse(until) / 1000));
   });
@@ -243,12 +243,12 @@ describe('paiement', () => {
     expect(bad.status).toBe(400);
     await subscribe(bob, 1);
     expect((await request(app, 'GET', '/user/invites', { token: bob.token })).status).toBe(200);
-    const billing = await request<{ subscribed: boolean; reason: string }>(app, 'GET', '/user/billing', { token: bob.token });
+    const billing = await request<{ subscribed: boolean; reason: string }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
     expect(billing.body).toMatchObject({ subscribed: true, reason: 'paid' });
     const again = await sendEvent({ id: 'evt_co_1', type: 'checkout.session.completed', data: { object: {} } });
     expect(again.body).toMatchObject({ duplicate: true });
-    expect((await request(app, 'POST', '/user/billing/checkout', { token: bob.token })).status).toBe(409);
-    const portal = await request<{ url: string }>(app, 'POST', '/user/billing/portal', { token: bob.token });
+    expect((await request(app, 'POST', '/user/billing/checkout', { token: bob.token, headers: { 'x-profile-id': bob.profile } })).status).toBe(409);
+    const portal = await request<{ url: string }>(app, 'POST', '/user/billing/portal', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
     expect(portal.body.url).toBe('https://billing.stripe.com/p/session/test');
   });
 
@@ -277,7 +277,7 @@ describe('parrainage', () => {
     // Deuxième facture du filleul : pas de nouvelle récompense.
     await sendEvent({ id: 'evt_inv_2b', type: 'invoice.paid', data: { object: { customer: 'cus_2', subscription: 'sub_2', amount_paid: 2400 } } });
     expect(stripe.calls.filter((c) => c.method === 'POST' && c.path === '/v1/subscriptions/sub_1')).toHaveLength(1);
-    const billing = await request<{ referral: { earnedMonths: number } }>(app, 'GET', '/user/billing', { token: bob.token });
+    const billing = await request<{ referral: { earnedMonths: number } }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
     expect(billing.body.referral.earnedMonths).toBe(6);
   });
 
@@ -285,7 +285,7 @@ describe('parrainage', () => {
     enableBilling();
     await subscribe(carol, 2, 1200);
     expect((await request(app, 'GET', '/user/invites', { token: bob.token })).status).toBe(200);
-    const billing = await request<{ reason: string; compUntil: string; referral: { discount: boolean } }>(app, 'GET', '/user/billing', { token: bob.token });
+    const billing = await request<{ reason: string; compUntil: string; referral: { discount: boolean } }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
     expect(billing.body.reason).toBe('comp');
     expect(Date.parse(billing.body.compUntil) - Date.now()).toBeGreaterThan(180 * 86400_000);
     // Le compte de bob a été invité par le propriétaire : remise de filleul aussi.
@@ -303,22 +303,22 @@ describe('résiliation depuis l app', () => {
   it('résilier puis reprendre : fin de période, accès gardé, état relu chez Stripe', async () => {
     enableBilling();
     await subscribe(bob, 1);
-    const cancel = await request<{ cancelAtPeriodEnd: boolean; paidUntil: string }>(app, 'POST', '/user/billing/cancel', { token: bob.token, body: {} });
+    const cancel = await request<{ cancelAtPeriodEnd: boolean; paidUntil: string }>(app, 'POST', '/user/billing/cancel', { token: bob.token, headers: { 'x-profile-id': bob.profile }, body: {} });
     expect(cancel.status).toBe(200);
     expect(cancel.body.cancelAtPeriodEnd).toBe(true);
     expect(stripe.calls.some((c) => c.method === 'POST' && c.path === '/v1/subscriptions/sub_1' && c.form.get('cancel_at_period_end') === 'true')).toBe(true);
-    const after = await request<{ cancelAtPeriodEnd: boolean; access: boolean }>(app, 'GET', '/user/billing', { token: bob.token });
+    const after = await request<{ cancelAtPeriodEnd: boolean; access: boolean }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
     expect(after.body).toMatchObject({ cancelAtPeriodEnd: true, access: true });
     expect((await request(app, 'GET', '/user/invites', { token: bob.token })).status).toBe(200);
-    const resume = await request<{ cancelAtPeriodEnd: boolean }>(app, 'POST', '/user/billing/resume', { token: bob.token, body: {} });
+    const resume = await request<{ cancelAtPeriodEnd: boolean }>(app, 'POST', '/user/billing/resume', { token: bob.token, headers: { 'x-profile-id': bob.profile }, body: {} });
     expect(resume.body.cancelAtPeriodEnd).toBe(false);
-    expect((await request<{ cancelAtPeriodEnd: boolean }>(app, 'GET', '/user/billing', { token: bob.token })).body.cancelAtPeriodEnd).toBe(false);
+    expect((await request<{ cancelAtPeriodEnd: boolean }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } })).body.cancelAtPeriodEnd).toBe(false);
   });
 
   it('sans abonnement : 409 ; serveur auto-hébergé : 404', async () => {
-    expect((await request(app, 'POST', '/user/billing/cancel', { token: bob.token, body: {} })).status).toBe(404);
+    expect((await request(app, 'POST', '/user/billing/cancel', { token: bob.token, headers: { 'x-profile-id': bob.profile }, body: {} })).status).toBe(404);
     enableBilling();
-    const res = await request<{ error: string }>(app, 'POST', '/user/billing/cancel', { token: owner.token, body: {} });
+    const res = await request<{ error: string }>(app, 'POST', '/user/billing/cancel', { token: owner.token, headers: { 'x-profile-id': owner.profile }, body: {} });
     expect(res.status).toBe(409);
     expect(res.body.error).toBe('not_subscribed');
   });
@@ -339,6 +339,85 @@ describe('résiliation depuis l app', () => {
     const res = await request(app, 'DELETE', '/user/account', { token: bob.token, body: { password: PASSWORD } });
     expect(res.status).toBe(502);
     expect((await request(app, 'GET', '/user/me', { token: bob.token })).status).toBe(200);
+  });
+});
+
+describe('titulaire du compte seulement (LAST-1661)', () => {
+  /** Lien du foyer sur `profile` (compte de `member`) consommé : session verrouillée sur ce profil. */
+  async function lockedSession(member: Member, profile: string, login: string): Promise<string> {
+    const link = await request<{ token: string }>(app, 'POST', `/user/profiles/${profile}/household-invite`, {
+      token: member.token,
+      headers: { 'x-profile-id': member.profile },
+      body: {},
+    });
+    const redeemed = await request<{ token: string }>(app, 'POST', '/user/household-invites/redeem', { body: { token: link.body.token, login, password: PASSWORD } });
+    expect(redeemed.status).toBe(201);
+    return redeemed.body.token;
+  }
+
+  const WRITES: [string, Record<string, unknown>][] = [
+    ['/user/billing/checkout', {}],
+    ['/user/billing/cancel', {}],
+    ['/user/billing/resume', {}],
+    ['/user/billing/portal', {}],
+  ];
+
+  it('autre profil adulte ou enfant du foyer : ni prix ni gestion, et toutes les écritures refusées', async () => {
+    enableBilling();
+    await subscribe(bob, 1);
+    const marie = (await createProfileVia<{ id: string }>(app, bob.token, { name: 'Marie' })).body.id;
+    const kid = await addKidProfile(app, bob);
+    for (const profile of [marie, kid, undefined]) {
+      const headers: Record<string, string> = profile === undefined ? {} : { 'x-profile-id': profile };
+      const view = await request<Record<string, unknown>>(app, 'GET', '/user/billing', { token: bob.token, headers });
+      expect(view.status).toBe(200);
+      expect(view.body).toMatchObject({ enabled: true, access: true, canManage: false, subscribed: true });
+      for (const key of ['price', 'referral', 'hasCustomer', 'paidUntil', 'maxAmount']) expect(view.body).not.toHaveProperty(key);
+      for (const [path, body] of WRITES) {
+        const res = await request<{ error: string }>(app, 'POST', path, { token: bob.token, headers, body });
+        expect(res.status).toBe(403);
+        expect(res.body.error).toBe('main_profile_required');
+      }
+    }
+    expect(stripe.calls.some((c) => c.path === '/v1/checkout/sessions' || c.path === '/v1/billing_portal/sessions')).toBe(false);
+    expect(stripe.subs.get('sub_1')?.cancel_at_period_end).toBe(false);
+  });
+
+  it('session invitée du foyer (verrouillée), même en se disant profil principal : refusée', async () => {
+    enableBilling();
+    await subscribe(bob, 1);
+    const marie = (await createProfileVia<{ id: string }>(app, bob.token, { name: 'Marie' })).body.id;
+    const locked = await lockedSession(bob, marie, 'marie.hub');
+    const view = await request<Record<string, unknown>>(app, 'GET', '/user/billing', { token: locked, headers: { 'x-profile-id': bob.profile } });
+    expect(view.body).toMatchObject({ canManage: false });
+    expect(view.body).not.toHaveProperty('price');
+    const res = await request<{ error: string }>(app, 'POST', '/user/billing/cancel', { token: locked, headers: { 'x-profile-id': bob.profile }, body: {} });
+    expect(res.status).toBe(403);
+    expect(res.body.error).toBe('profile_locked');
+  });
+
+  it('profil principal protégé par un code : jeton de PIN exigé', async () => {
+    enableBilling();
+    await subscribe(bob, 1);
+    const pin = await request(app, 'PATCH', `/user/profiles/${bob.profile}`, { token: bob.token, headers: { 'x-profile-id': bob.profile }, body: { pin: '1234' } });
+    expect(pin.status).toBe(200);
+    const headers = { 'x-profile-id': bob.profile };
+    expect((await request<{ canManage: boolean }>(app, 'GET', '/user/billing', { token: bob.token, headers })).body.canManage).toBe(false);
+    const refused = await request<{ error: string }>(app, 'POST', '/user/billing/portal', { token: bob.token, headers, body: {} });
+    expect(refused.status).toBe(403);
+    expect(refused.body.error).toBe('pin_required');
+    const unlock = await request<{ token: string }>(app, 'POST', `/user/profiles/${bob.profile}/unlock`, { token: bob.token, body: { pin: '1234' } });
+    const unlocked = { ...headers, 'x-profile-token': unlock.body.token };
+    expect((await request<{ canManage: boolean }>(app, 'GET', '/user/billing', { token: bob.token, headers: unlocked })).body.canManage).toBe(true);
+    expect((await request(app, 'POST', '/user/billing/portal', { token: bob.token, headers: unlocked, body: {} })).status).toBe(200);
+  });
+
+  it('titulaire sans abonnement (écran « Activer ton accès ») : paie depuis le profil principal', async () => {
+    enableBilling();
+    const view = await request<{ access: boolean; canManage: boolean; price: unknown }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
+    expect(view.body).toMatchObject({ access: false, canManage: true });
+    expect(view.body.price).not.toBeNull();
+    expect((await request(app, 'POST', '/user/billing/checkout', { token: bob.token, headers: { 'x-profile-id': bob.profile }, body: {} })).status).toBe(200);
   });
 });
 

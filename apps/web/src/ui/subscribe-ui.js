@@ -1,8 +1,17 @@
 /* Abonnement de soutien (service en ligne) : écran « Activer ton accès » quand le compte n'a plus accès (402), et carte
  * « Abonnement de soutien » des réglages. Le paiement passe par Stripe Checkout ; la résiliation et la reprise se font
  * dans la carte ; carte bancaire et factures dans le portail client Stripe. Un serveur auto-hébergé n'a pas d'abonnement
- * (GET /user/billing répond enabled: false) : rien de tout cela ne s'affiche. */
+ * (GET /user/billing répond enabled: false) : rien de tout cela ne s'affiche.
+ *
+ * Seul le titulaire du compte gère l'abonnement : le profil principal adulte (avec son code s'il en a un). Les autres
+ * profils du foyer, les profils enfants et les sessions invitées ne voient pas la carte des réglages ; sur l'écran
+ * « Activer ton accès », ils lisent qu'il faut demander au titulaire. Le serveur applique la même règle.
+ *
+ * Versions App Store et Google Play (isStoreBuild) : aucun prix, aucun tarif, aucun lien vers Stripe ; l'état de
+ * l'abonnement seulement, et la phrase qui renvoie au site, sans lien. */
+import { auth, isProfileLocked } from '../data/auth';
 import { isAndroidApp } from '../data/config';
+import { isStoreBuild } from '../data/distribution';
 import { billing as readBilling, billingCancel, billingCheckout, billingPortal, billingResume, UserApiError } from '../data/userApi';
 import { connectShell, isShellEnvironment, openExternal } from '../player/shell';
 import { brand } from './fragments.js';
@@ -48,10 +57,39 @@ function errorText(err) {
     if (err.code === 'amount_too_high' || err.code === 'invalid_amount') return tr('Ce montant n’est pas accepté : choisis un nombre entier d’euros.');
     if (err.code === 'not_subscribed') return tr('Aucun abonnement en cours sur ce compte.');
     if (err.code === 'billing_unavailable' || err.code === 'network') return tr('Le paiement est momentanément indisponible. Réessaie dans un instant.');
-    if (err.code === 'profile_locked') return tr('Seul le titulaire du compte peut gérer l’abonnement.');
+    if (err.code === 'profile_locked' || err.code === 'main_profile_required' || err.code === 'pin_required') return tr('Seul le titulaire du compte peut gérer l’abonnement.');
   }
   return tr('Une erreur est survenue. Réessaie dans un instant.');
 }
+
+// ---------- Titulaire du compte ----------
+
+/** Profil principal adulte du compte (le titulaire), ou null. */
+const mainProfile = () => auth.profiles.find((p) => p.isMainProfile === true && !p.isKid) || null;
+
+/**
+ * Profil qui gère l'abonnement depuis les réglages : le profil actif s'il est le principal adulte, sinon null (autre
+ * profil du foyer, enfant, session invitée : la carte ne s'affiche pas).
+ */
+function cardActor() {
+  const p = auth.profile;
+  if (isProfileLocked() || !p || p.isMainProfile !== true || p.isKid) return null;
+  return p.id;
+}
+
+/**
+ * Profil qui gère l'abonnement depuis l'écran « Activer ton accès » (aucun profil n'y est ouvert) : le profil principal
+ * adulte, ou undefined pour un compte encore sans profil ; null depuis une session invitée.
+ */
+function panelActor() {
+  if (isProfileLocked()) return null;
+  if (!auth.profiles.length) return undefined;
+  const main = mainProfile();
+  return main ? main.id : null;
+}
+
+/** Phrase des versions de store : ni prix ni lien de paiement. */
+const storeNote = () => tr('L’abonnement se gère depuis le site de Laststream, avec le compte du titulaire.');
 
 /** Écran d'attente pendant la lecture de l'état de l'abonnement. */
 export function subscribeLoadingHTML() {
@@ -137,20 +175,28 @@ function subscribeHTML(b, state) {
   const lead = expired
     ? tr('Ton abonnement de soutien est arrivé à échéance. Renouvelle-le pour retrouver tes profils et ta bibliothèque.')
     : tr('Laststream en ligne est financé par celles et ceux qui l’utilisent. L’abonnement de soutien garde les serveurs allumés.');
-  const offer = half
+  const offer = half && !isStoreBuild()
     ? '<p class="sub-offer">' + tr('<strong>Invité par un ami :</strong> ta première année est à moitié prix, {money} au lieu de {amount}.', { money: esc(money(Math.round(p.amount / 2), p.currency)), amount: esc(money(p.amount, p.currency)) }) + '</p>'
     : '';
   const msg = state.msg ? '<p class="auth-msg' + (state.info ? ' is-info' : '') + '" role="status">' + esc(state.msg) + '</p>' : '';
   const max = b && b.maxAmount;
   const invalid = chosenCents(p, max) === null;
-  const actions = canManage
+  const main = mainProfile();
+  // Profil principal protégé par un code : le titulaire se reconnaît par ce code avant de payer.
+  const claim = !canManage && !isProfileLocked() && main && main.hasPin && askMainPin
+    ? '<button type="button" class="btn auth-btn auth-btn-alt" data-sub-claim>' + tr('Je suis le titulaire du compte') + '</button>'
+    : '';
+  const actions = isStoreBuild()
+    ? '<p class="auth-note">' + esc(storeNote()) + '</p>' +
+      '<button type="button" class="auth-link" data-sub-check' + (state.busy ? ' disabled' : '') + '>' + (state.busy === 'check' ? tr('Vérification…') : tr('Vérifier à nouveau')) + '</button>'
+    : canManage
     ? tiersHTML(p, half) +
       '<button type="button" class="btn btn-primary auth-btn" data-sub-checkout data-tier-cta="Activer mon accès"' + (state.busy ? ' data-busy' : '') + (state.busy || invalid ? ' disabled' : '') + '>' +
         (state.busy === 'checkout' ? SPIN + tr('Ouverture du paiement…') : esc(ctaText(p, tr('Activer mon accès'), max))) + '</button>' +
       (b && b.hasCustomer ? '<button type="button" class="btn auth-btn auth-btn-alt" data-sub-portal' + (state.busy ? ' disabled' : '') + '>' + tr('Gérer mon abonnement') + '</button>' : '') +
       '<button type="button" class="auth-link" data-sub-check' + (state.busy ? ' disabled' : '') + '>' + (state.busy === 'check' ? tr('Vérification…') : tr('J’ai payé, vérifier')) + '</button>'
     : '<p class="auth-note">' + tr('Seul le titulaire du compte peut activer l’abonnement. Il couvre tout le foyer : demande-lui de le renouveler.') + '</p>' +
-      '<button type="button" class="auth-link" data-sub-check>' + tr('Vérifier à nouveau') + '</button>';
+      claim + '<button type="button" class="auth-link" data-sub-check>' + tr('Vérifier à nouveau') + '</button>';
   return '<div class="auth-card auth-panel sub-panel" data-tier-host><div class="auth-brand">' + brand() + '</div>' +
     '<div class="auth-head"><h1 class="auth-title">' + tr('Activer ton accès') + '</h1><p class="auth-lead">' + esc(lead) + '</p></div>' +
     offer + factsHTML() + msg + '<div class="sub-actions">' + actions + '</div>' +
@@ -162,6 +208,8 @@ let current = null;
 let state = { busy: '', msg: '', info: false };
 let host = null;
 let focusBound = false;
+/** Demande le code du profil principal (fourni par l'écran de connexion), puis rappelle `done`. */
+let askMainPin = null;
 
 function paint() {
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques échappés par esc (prix, messages)
@@ -171,7 +219,7 @@ function paint() {
 /** Relit l'état ; accès retrouvé : rechargement (l'app démarre normalement). */
 async function check(quiet) {
   try {
-    current = await readBilling();
+    current = await readBilling(panelActor());
   } catch (err) {
     if (!quiet) { state = { busy: '', msg: errorText(err), info: false }; paint(); }
     return false;
@@ -192,9 +240,13 @@ async function pollAfterPayment() {
   paint();
 }
 
-/** Affiche l'écran d'abonnement dans `root` (conteneur #auth). */
-export async function mountSubscribe(root) {
+/**
+ * Affiche l'écran d'abonnement dans `root` (conteneur #auth). `opts.askMainPin(profile, done)` : clavier du code du
+ * profil principal (le titulaire s'y reconnaît quand son profil est protégé).
+ */
+export async function mountSubscribe(root, opts = {}) {
   host = root;
+  askMainPin = opts.askMainPin || null;
   state = { busy: '', msg: '', info: false };
   const params = new URLSearchParams(location.search);
   const back = params.get('billing');
@@ -204,7 +256,7 @@ export async function mountSubscribe(root) {
     history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
   }
   try {
-    current = await readBilling();
+    current = await readBilling(panelActor());
   } catch {
     current = null;
   }
@@ -225,7 +277,7 @@ async function startCheckout() {
   try {
     const cents = chosenCents(priceOf(current), current && current.maxAmount);
     if (cents === null) throw new UserApiError(400, 'invalid_amount');
-    const { url } = await billingCheckout(cents);
+    const { url } = await billingCheckout(cents, panelActor());
     if (openStripe(url) === 'outside') state = { busy: '', msg: tr('Termine le paiement dans ton navigateur, puis reviens ici.'), info: true };
   } catch (err) {
     state = { busy: '', msg: errorText(err), info: false };
@@ -233,9 +285,9 @@ async function startCheckout() {
   paint();
 }
 
-async function openPortal(after) {
+async function openPortal(actor, after) {
   try {
-    const { url } = await billingPortal();
+    const { url } = await billingPortal(actor);
     openStripe(url);
   } catch (err) {
     after(errorText(err));
@@ -260,7 +312,12 @@ document.addEventListener('click', (e) => {
     // Forum : lecture et écriture sans abonnement (rechargement sur #/forum, voir main.js).
     if (t.closest('[data-forum-visit]')) { e.preventDefault(); location.hash = '#/forum'; location.reload(); return; }
     if (t.closest('[data-sub-checkout]')) { void startCheckout(); return; }
-    if (t.closest('[data-sub-portal]')) { void openPortal((msg) => { state = { busy: '', msg, info: false }; paint(); }); return; }
+    if (t.closest('[data-sub-portal]')) { void openPortal(panelActor(), (msg) => { state = { busy: '', msg, info: false }; paint(); }); return; }
+    if (t.closest('[data-sub-claim]')) {
+      const main = mainProfile();
+      if (main && askMainPin) askMainPin(main, () => { state = { busy: '', msg: '', info: false }; void check(true).then(() => paint()); });
+      return;
+    }
     if (t.closest('[data-sub-check]')) {
       state = { busy: 'check', msg: '', info: false };
       paint();
@@ -271,10 +328,10 @@ document.addEventListener('click', (e) => {
   if (t.closest('[data-bill-checkout]')) {
     const cents = chosenCents(priceOf(cardBilling), cardBilling && cardBilling.maxAmount);
     if (cents === null) { setCardMsg(errorText(new UserApiError(400, 'invalid_amount'))); return; }
-    void billingCheckout(cents).then(({ url }) => openStripe(url), (err) => setCardMsg(errorText(err)));
+    void billingCheckout(cents, cardActor()).then(({ url }) => openStripe(url), (err) => setCardMsg(errorText(err)));
     return;
   }
-  if (t.closest('[data-bill-portal]')) { void openPortal(setCardMsg); return; }
+  if (t.closest('[data-bill-portal]')) { void openPortal(cardActor(), setCardMsg); return; }
   if (t.closest('[data-bill-cancel]')) { cardConfirm = true; void refreshBillingCard(); return; }
   if (t.closest('[data-bill-keep]')) { cardConfirm = false; void refreshBillingCard(); return; }
   if (t.closest('[data-bill-cancel-yes]')) { void changeCancel(true); return; }
@@ -306,7 +363,7 @@ async function changeCancel(cancel) {
   cardBusy = true;
   setCardMsg(cancel ? tr('Résiliation…') : tr('Reprise de l’abonnement…'));
   try {
-    const r = await (cancel ? billingCancel() : billingResume());
+    const r = await (cancel ? billingCancel(cardActor()) : billingResume(cardActor()));
     cardConfirm = false;
     await refreshBillingCard();
     setCardMsg(cancel
@@ -339,6 +396,10 @@ function statusText(b) {
 }
 
 function billingCardBody(b) {
+  // Versions de store : l'état seulement, ni prix, ni tarif, ni lien de paiement.
+  if (isStoreBuild()) {
+    return rowHTML(tr('État'), statusText(b), () => '') + '<p class="set-hint">' + esc(storeNote()) + '</p>';
+  }
   const p = priceOf(b);
   const manage = b.canManage !== false;
   const buttons = [];
@@ -373,16 +434,21 @@ export function billingCardSlot() {
   return '<div data-bill-slot></div>';
 }
 
-/** Lit l'état de l'abonnement et remplit la carte des réglages. */
+/**
+ * Lit l'état de l'abonnement et remplit la carte des réglages. Titulaire seulement : depuis un autre profil du foyer, un
+ * profil enfant ou une session invitée, la carte reste vide (et le serveur ne répondrait que l'état d'accès).
+ */
 export async function refreshBillingCard() {
+  const actor = cardActor();
+  if (actor === null) return;
   let b;
   try {
-    b = await readBilling();
+    b = await readBilling(actor);
   } catch {
     return;
   }
   const slot = document.querySelector('[data-bill-slot]');
-  if (!slot || !b.enabled) return;
+  if (!slot || !b.enabled || b.canManage === false) return;
   cardBilling = b;
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques échappés par esc (prix, état)
   slot.innerHTML = card(tr('Abonnement de soutien'), billingCardBody(b));

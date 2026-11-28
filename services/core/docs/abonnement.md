@@ -27,6 +27,21 @@ invité du foyer suivent l'abonnement du compte hôte. Limite connue : les route
 configuration chiffrée et non par la session ; un client qui garde une ancienne configuration en cache peut encore s'en
 servir. L'app, elle, ne démarre pas sans accès.
 
+## Réservé au titulaire du compte
+
+Seul le titulaire gère l'abonnement : la requête porte `X-Profile-Id` = profil principal du compte (adulte), avec son
+jeton de PIN (`X-Profile-Token`) s'il a un code. Un compte encore sans profil passe avec la session seule.
+
+- `POST /user/billing/checkout`, `/cancel`, `/resume`, `/portal` : `403 profile_locked` depuis une session invitée du
+  foyer, `403 main_profile_required` depuis un autre profil (adulte ou enfant) ou sans en-tête, `403 pin_required` si le
+  code du principal n'est pas déverrouillé.
+- `GET /user/billing` répond à tous, mais un non-titulaire ne reçoit que l'état d'accès (`enabled`, `access`, `reason`,
+  `accessUntil`, `subscribed`, `status`, `canManage: false`) : ni prix, ni échéances, ni parrainage, ni moyen de paiement.
+- L'app masque la carte « Abonnement de soutien » des réglages hors du profil principal ; sur l'écran « Activer ton
+  accès », un profil principal protégé par un code se reconnaît par ce code (« Je suis le titulaire du compte »).
+- Versions App Store et Google Play (`isStoreBuild`) : ni prix, ni tarif, ni lien vers Stripe ; l'état de l'abonnement
+  et une phrase qui renvoie au site, sans lien.
+
 ## Deux tarifs
 
 - **Soutenir** : le prix `STRIPE_PRICE_ID` (24 € par an).
