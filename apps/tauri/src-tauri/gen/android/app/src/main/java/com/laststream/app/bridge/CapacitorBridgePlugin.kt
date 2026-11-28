@@ -15,6 +15,7 @@ import app.tauri.plugin.PluginManager
 import com.getcapacitor.Bridge
 import com.getcapacitor.JSObject
 import com.getcapacitor.PluginCall
+import com.laststream.app.BuildConfig
 import com.laststream.app.display.DisplayPlugin
 import com.laststream.app.downloads.DownloadsPlugin
 import com.laststream.app.player.LaststreamPlayerPlugin
@@ -44,7 +45,8 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
 
     init {
         bridge.register(LaststreamPlayerPlugin())
-        bridge.register(AppUpdatePlugin())
+        // Version Google Play : mises à jour par le Play Store seulement (règles de Google).
+        if (!isPlayStore) bridge.register(AppUpdatePlugin())
         bridge.register(DownloadsPlugin())
         bridge.register(DisplayPlugin())
         bridge.register(HttpPlugin())
@@ -54,6 +56,11 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
 
     override fun load(webView: WebView) {
         bridge.webView = webView
+        // L'interface (chargée depuis le serveur) masque alors achat et mise à jour : voir apps/web/src/data/distribution.ts.
+        if (isPlayStore) {
+            val ua = webView.settings.userAgentString.orEmpty()
+            if (!ua.contains(STORE_UA)) webView.settings.userAgentString = "$ua $STORE_UA"
+        }
     }
 
     @Command
@@ -114,6 +121,10 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
     override fun onConfigurationChanged(newConfig: Configuration) {}
 
     companion object {
+        /** Version distribuée par Google Play (BuildConfig.LS_STORE, -PlsStore=play). */
+        val isPlayStore: Boolean get() = BuildConfig.LS_STORE == "play"
+        private const val STORE_UA = "LaststreamStore/play"
+
         /** Pont en service (tests instrumentés, activité principale). */
         @Volatile var active: Bridge? = null
     }

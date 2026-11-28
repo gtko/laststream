@@ -461,6 +461,9 @@
  "Accès créé": [
   "src/ui/foyer-join.js"
  ],
+ "Accès inactif": [
+  "src/ui/subscribe-ui.js"
+ ],
  "Accès limité au profil {name}, pas aux autres": [
   "src/ui/household.js"
  ],
@@ -2196,6 +2199,9 @@
  "Ce catalogue n’est plus activé.": [
   "src/ui/addonCatalogPage.js",
   "src/ui/addonFiche.js"
+ ],
+ "Ce compte n’a pas d’accès actif à Laststream en ligne. L’accès ne peut pas être activé depuis cette application.": [
+  "src/ui/subscribe-ui.js"
  ],
  "Ce débrideur ne peut pas être appelé depuis le navigateur : utilise l’application Windows ou Android.": [
   "src/player/sessionPlay.js"
@@ -7241,6 +7247,9 @@
   "src/data/socialText.ts"
  ],
  "Les watch parties sont réservées aux membres qui soutiennent Laststream (24 € par an) : séances, inscriptions et salons de visionnage.": [
+  "src/ui/forum.js"
+ ],
+ "Les watch parties sont réservées aux membres qui soutiennent Laststream : séances, inscriptions et salons de visionnage.": [
   "src/ui/forum.js"
  ],
  "Les {lang} sont trop lourdes pour ta connexion{v} : meilleure VO": [
