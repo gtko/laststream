@@ -11,7 +11,7 @@ export interface BillingConfig {
   priceId: string;
   /** Secret de signature du webhook (whsec_…) ; absent, le webhook répond 503. */
   webhookSecret: string | undefined;
-  /** Coupon de bienvenue des filleuls (50 %, une fois : la première année à moitié prix). Absent : pas de remise. */
+  /** Coupon de bienvenue des filleuls (50 % pendant 12 mois : la première année à moitié prix). Absent : pas de remise. */
   referralCouponId: string | undefined;
   /** Accès libre pour tous jusqu'à cette date (ISO) : période de transition au lancement. */
   freeUntil: string | undefined;
@@ -21,9 +21,19 @@ export interface BillingConfig {
   automaticTax: boolean;
   /** Adresse publique de l'app (retours de Stripe Checkout et du portail). */
   publicUrl: string | undefined;
+  /**
+   * Prix ponctuel de l'essai payant (price_…, 0,50 €) : payé à l'inscription, puis `trialDays` jours d'essai avant le
+   * premier prélèvement annuel. Absent : pas d'essai, le prix annuel est prélevé tout de suite.
+   */
+  trialPriceId: string | undefined;
+  /** Durée de l'essai payant, en jours (LASTADDON_TRIAL_DAYS, 2 par défaut : 48 h). */
+  trialDays: number;
+  /** Configuration du portail client (bpc_…, STRIPE_PORTAL_CONFIGURATION_ID). Absente : celle par défaut du compte. */
+  portalConfigurationId: string | undefined;
 }
 
 const DEFAULT_REWARD_MONTHS = 6;
+const DEFAULT_TRIAL_DAYS = 2;
 
 function value(name: string): string | undefined {
   const raw = runtimeEnv().get(name)?.trim();
@@ -43,6 +53,7 @@ export function billingConfig(): BillingConfig | undefined {
   const priceId = value('STRIPE_PRICE_ID');
   if (secretKey === undefined || priceId === undefined) return undefined;
   const months = Number(value('LASTADDON_REFERRAL_REWARD_MONTHS'));
+  const trialDays = Number(value('LASTADDON_TRIAL_DAYS'));
   return {
     secretKey,
     priceId,
@@ -52,5 +63,8 @@ export function billingConfig(): BillingConfig | undefined {
     referralRewardMonths: Number.isInteger(months) && months >= 0 && months <= 24 ? months : DEFAULT_REWARD_MONTHS,
     automaticTax: value('STRIPE_AUTOMATIC_TAX') === '1',
     publicUrl: value('LASTADDON_PUBLIC_URL'),
+    trialPriceId: value('STRIPE_TRIAL_PRICE_ID'),
+    trialDays: Number.isInteger(trialDays) && trialDays >= 1 && trialDays <= 30 ? trialDays : DEFAULT_TRIAL_DAYS,
+    portalConfigurationId: value('STRIPE_PORTAL_CONFIGURATION_ID'),
   };
 }

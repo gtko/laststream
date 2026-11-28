@@ -63,6 +63,11 @@ async function priceOf(stripe: StripeClient, priceId: string): Promise<PriceView
 const iso = (seconds: number | undefined | null): string | null => (typeof seconds === 'number' ? new Date(seconds * 1000).toISOString() : null);
 const later = (a: string | null, b: string | null): string | null => (a === null ? b : b === null ? a : a > b ? a : b);
 
+/** Le compte peut-il encore prendre l'essai payant ? (jamais abonné, jamais payé, essai configuré) */
+function isTrialEligible(config: BillingConfig, state: BillingState): config is BillingConfig & { trialPriceId: string } {
+  return config.trialPriceId !== undefined && state.subscriptionId === null && state.firstPaidAt === null;
+}
+
 function isRunning(state: BillingState): boolean {
   return state.subscriptionId !== null && state.status !== null && RUNNING.has(state.status);
 }
@@ -85,13 +90,22 @@ function stripeFailure(err: unknown): never {
 
 /** Relit un abonnement chez Stripe (source de vérité) et l'enregistre sur son compte. Renvoie le compte, ou undefined. */
 async function syncSubscription(stripe: StripeClient, users: UserRepo, subscriptionId: string, hintAccountId?: string): Promise<string | undefined> {
+  return (await syncSubscriptionFull(stripe, users, subscriptionId, hintAccountId))?.accountId;
+}
+
+async function syncSubscriptionFull(
+  stripe: StripeClient,
+  users: UserRepo,
+  subscriptionId: string,
+  hintAccountId?: string,
+): Promise<{ accountId: string; sub: StripeSubscription } | undefined> {
   const sub = await stripe.get<StripeSubscription>(`/subscriptions/${encodeURIComponent(subscriptionId)}`);
   const fromMeta = sub.metadata?.account_id ?? hintAccountId;
   let accountId = fromMeta !== undefined && (await users.billingAccountExists(fromMeta)) ? fromMeta : undefined;
   accountId ??= await users.accountOfBillingCustomer(sub.customer);
   if (accountId === undefined) return undefined;
   await applyStripeSubscription(users, accountId, sub);
-  return accountId;
+  return { accountId, sub };
 }
 
 /**
@@ -157,11 +171,15 @@ async function handleEvent(event: StripeEvent, stripe: StripeClient, users: User
       const parent = isRecord(obj.parent) && isRecord(obj.parent.subscription_details) ? obj.parent.subscription_details.subscription : undefined;
       const subscriptionId = idOf(obj.subscription) ?? idOf(parent);
       const customerId = idOf(obj.customer);
-      let accountId = subscriptionId === undefined ? undefined : await syncSubscription(stripe, users, subscriptionId);
+      const synced = subscriptionId === undefined ? undefined : await syncSubscriptionFull(stripe, users, subscriptionId);
+      let accountId = synced?.accountId;
       if (accountId === undefined && customerId !== undefined) accountId = await users.accountOfBillingCustomer(customerId);
       if (accountId === undefined) return;
       const paid = typeof obj.amount_paid === 'number' ? obj.amount_paid : 0;
       if (paid <= 0) return;
+      // Facture d'ouverture d'un essai payant (0,50 €) : ce n'est pas encore le premier paiement annuel. Le parrain est
+      // récompensé, et le filleul compté comme payant, au premier vrai prélèvement (fin de l'essai).
+      if (obj.billing_reason === 'subscription_create' && synced?.sub.metadata?.paid_trial === '1') return;
       const inviterId = await users.recordBillingFirstPayment(accountId, config.referralRewardMonths, nowIso());
       if (inviterId !== null) await rewardInviter(stripe, users, config, inviterId, accountId);
       return;
@@ -177,6 +195,15 @@ export function sessionSubscription(session: Session): { enabled: boolean; requi
   if (config === undefined) return { enabled: false, required: false };
   const reason = accessReason(config, session.account.isOwner, { ...EMPTY_BILLING, ...session.access }, Date.now());
   return { enabled: true, required: reason === null };
+}
+
+/** Essai payant proposé à ce compte (prix et durée), ou null. */
+async function trialView(deps: AppDeps, config: BillingConfig, state: BillingState): Promise<{ amount: number; currency: string; days: number } | null> {
+  if (!isTrialEligible(config, state)) return null;
+  const covered = later(state.compUntil, config.freeUntil ?? null);
+  if (covered !== null && Date.parse(covered) - Date.now() > MIN_TRIAL_MS) return null;
+  const price = await priceOf(stripeOf(deps, config), config.trialPriceId);
+  return price === null ? null : { amount: price.amount, currency: price.currency, days: config.trialDays };
 }
 
 /** Routes /user/billing (montées dans le routeur /user : limites et erreurs communes). */
@@ -207,6 +234,7 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
       hasCustomer: state.customerId !== null,
       price: await priceOf(stripeOf(deps, config), config.priceId).then((p) => (p === null ? null : { amount: p.amount, currency: p.currency, interval: p.interval })),
       maxAmount: MAX_AMOUNT,
+      trial: await trialView(deps, config, state),
       referral: {
         discount: inviter !== null && config.referralCouponId !== undefined,
         rewardMonths: config.referralRewardMonths,
@@ -250,16 +278,21 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     const discount =
       amount === undefined && state.firstPaidAt === null && config.referralCouponId !== undefined && (await users.billingInviterOf(accountId)) !== null;
     const tier = amount === undefined ? 'standard' : 'jadore';
+    // Essai payant : une seule fois par compte (jamais abonné, jamais payé), et pas quand un accès offert couvre déjà
+    // le début (le premier prélèvement attend alors la fin de cet accès).
+    const paidTrial = trialEnd === undefined && isTrialEligible(config, state);
+    const lineItems: Record<string, FormValue>[] = paidTrial ? [lineItem, { price: config.trialPriceId, quantity: 1 }] : [lineItem];
+    const subMetadata: Record<string, FormValue> = { account_id: accountId, tier, paid_trial: paidTrial ? '1' : undefined };
     const base = baseUrl(c, config);
     try {
       const checkout = await stripe.post<{ url?: string }>('/checkout/sessions', {
         mode: 'subscription',
-        line_items: [lineItem],
+        line_items: lineItems,
         client_reference_id: accountId,
         customer: state.customerId ?? undefined,
         customer_update: state.customerId !== null && config.automaticTax ? { address: 'auto', name: 'auto' } : undefined,
         metadata: { account_id: accountId, tier },
-        subscription_data: { metadata: { account_id: accountId, tier }, trial_end: trialEnd },
+        subscription_data: { metadata: subMetadata, trial_end: trialEnd, trial_period_days: paidTrial ? config.trialDays : undefined },
         discounts: discount ? [{ coupon: config.referralCouponId }] : undefined,
         allow_promotion_codes: discount ? undefined : true,
         automatic_tax: config.automaticTax ? { enabled: true } : undefined,
@@ -315,6 +348,7 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
       const portal = await stripeOf(deps, config).post<{ url?: string }>('/billing_portal/sessions', {
         customer: state.customerId,
         return_url: `${baseUrl(c, config)}/?billing=portal`,
+        configuration: config.portalConfigurationId,
       });
       if (portal.url === undefined) throw new StripeError(502, 'no_url');
       return sendJson(c, { url: portal.url });

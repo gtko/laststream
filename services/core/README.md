@@ -111,6 +111,9 @@ Les variables peuvent être passées dans l'environnement ou dans un fichier `.e
 | `STRIPE_PRICE_ID` | — | Prix annuel récurrent de l'abonnement (`price_…`). |
 | `STRIPE_WEBHOOK_SECRET` | — | Secret. Signature du webhook `POST /billing/stripe/webhook` (`whsec_…`). Absent : le webhook répond 503. |
 | `STRIPE_REFERRAL_COUPON_ID` | — | Coupon de bienvenue des filleuls (50 %, `repeating` 12 mois). Absent : pas de remise. |
+| `STRIPE_TRIAL_PRICE_ID` | — | Prix ponctuel de l'essai payant (0,50 €). Absent : pas d'essai, le prix annuel est prélevé tout de suite. |
+| `LASTADDON_TRIAL_DAYS` | `2` | Durée de l'essai payant, en jours (1 à 30). |
+| `STRIPE_PORTAL_CONFIGURATION_ID` | — | Configuration du portail client Stripe (`bpc_…`). Absente : celle par défaut du compte. |
 | `STRIPE_AUTOMATIC_TAX` | `0` | `1` : TVA calculée par Stripe Tax (adresse de facturation demandée). |
 | `LASTADDON_BILLING_FREE_UNTIL` | — | Date ISO : accès offert à tous jusqu'à cette date (lancement). Le premier prélèvement d'un abonnement pris avant attend cette date. |
 | `LASTADDON_REFERRAL_REWARD_MONTHS` | `6` | Mois offerts au parrain au premier paiement de chaque filleul (0 à 24). |

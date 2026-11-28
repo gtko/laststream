@@ -107,6 +107,7 @@
 .sub-chip { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--input-border); background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
 .sub-chip:hover { border-color: var(--accent); }
 .sub-jadore-hint { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.45; }
+.sub-trial { margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); font-size: 13px; line-height: 1.45; color: var(--soft); }
 .sub-card-tiers { display: flex; flex-direction: column; gap: 10px; padding: 12px 0; }
 .sub-card-tiers > .btn { align-self: flex-start; }
 @media (max-width: 420px) { .sub-tiers { grid-template-columns: 1fr; } }
