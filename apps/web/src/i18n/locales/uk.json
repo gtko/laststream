@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Обліковий запис <strong>{v}</strong> буде призупинено: вхід відхилено, сесії відкликано.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Обліковий запис власника не можна ні призупинити, ні видалити.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Обліковий запис живе на твоєму сервері lastAddon: профілі, бібліотека й прогрес зберігаються там.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Обліковий запис, усі його профілі, бібліотека, прогрес, друзі та повідомлення буде видалено назавжди. Чинну підписку підтримки буде зупинено. Цю дію неможливо скасувати.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Останній платіж не пройшов: онови картку, щоб зберегти доступ.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Диск не відповів вчасно (повільний диск або антивірус). Спробуй ще раз: завантаження продовжиться з місця зупинки.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Папку завантажень не знайдено або вона захищена від запису. Перевір, що вона існує й доступна, і спробуй знову.",

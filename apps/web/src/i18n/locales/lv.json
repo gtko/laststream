@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Konts <strong>{v}</strong> tiks apturēts: pieteikšanās noraidīta un sesijas atsauktas.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Īpašnieka kontu nevar ne apturēt, ne dzēst.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Konts atrodas tavā lastAddon serverī: profili, bibliotēka un progress tiek saglabāti tur.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Konts, visi tā profili, bibliotēka, progress, draugi un ziņas tiek neatgriezeniski dzēsti. Aktīvais atbalsta abonements tiek apturēts. Šo darbību nevar atsaukt.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Pēdējais maksājums neizdevās: atjaunini savu karti, lai saglabātu piekļuvi.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Disks neatbildēja laikā (lēns disks vai antivīruss). Mēģini vēlreiz: lejupielāde atsāksies, kur apstājās.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Lejupielāžu mape nav atrodama vai ir aizsargāta pret rakstīšanu. Pārbaudi, vai tā pastāv un ir pieejama, un mēģini vēlreiz.",

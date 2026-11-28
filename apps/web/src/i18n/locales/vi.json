@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Tài khoản <strong>{v}</strong> sẽ bị tạm khóa: từ chối đăng nhập và thu hồi các phiên.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Tài khoản chủ sở hữu không thể bị tạm khóa hoặc xóa.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Tài khoản nằm trên máy chủ lastAddon của bạn: hồ sơ, thư viện và tiến độ được lưu tại đó.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Tài khoản, mọi hồ sơ, thư viện, tiến độ xem, bạn bè và tin nhắn sẽ bị xóa vĩnh viễn. Gói ủng hộ đang hoạt động sẽ bị dừng. Không thể hoàn tác thao tác này.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Thanh toán gần nhất thất bại: hãy cập nhật thẻ để giữ quyền truy cập.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Ổ đĩa không phản hồi kịp thời (ổ chậm hoặc phần mềm diệt virus). Thử lại: tải xuống sẽ tiếp tục từ chỗ đã dừng.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Không tìm thấy thư mục tải xuống hoặc thư mục được bảo vệ ghi. Kiểm tra thư mục có tồn tại và truy cập được, rồi thử lại.",

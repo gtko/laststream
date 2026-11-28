@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Llogaria <strong>{v}</strong> do të pezullohet: hyrja refuzohet dhe sesionet revokohen.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Llogaria e pronarit nuk mund të pezullohet as të fshihet.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Llogaria jeton në serverin tënd lastAddon: profilet, biblioteka dhe progresi ruhen aty.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Llogaria, të gjitha profilet e saj, biblioteka, përparimi, miqtë dhe mesazhet fshihen përgjithmonë. Një abonim mbështetës në vazhdim ndalohet. Ky veprim është i pakthyeshëm.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Pagesa e fundit dështoi: përditëso kartën tënde për të mbajtur qasjen.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Disku nuk u përgjigj me kohë (disk i ngadaltë ose antivirus). Provo përsëri: shkarkimi vazhdon nga vendi ku u ndal.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Dosja e shkarkimit nuk u gjet ose është e mbrojtur nga shkrimi. Kontrollo që ekziston dhe është e arritshme, pastaj provo përsëri.",

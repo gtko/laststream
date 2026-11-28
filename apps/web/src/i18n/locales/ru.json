@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Аккаунт <strong>{v}</strong> будет приостановлен: вход запрещён, сессии отозваны.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Аккаунт владельца нельзя ни приостановить, ни удалить.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Аккаунт живёт на твоём сервере lastAddon: профили, медиатека и прогресс сохраняются там.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Учётная запись, все её профили, библиотека, прогресс, друзья и сообщения будут удалены навсегда. Действующая подписка поддержки будет остановлена. Это действие необратимо.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Последний платёж не прошёл: обнови карту, чтобы сохранить доступ.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Диск не ответил вовремя (медленный диск или антивирус). Попробуй снова: загрузка продолжится с места остановки.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Папка загрузок не найдена или защищена от записи. Проверь, что она существует и доступна, и попробуй снова.",

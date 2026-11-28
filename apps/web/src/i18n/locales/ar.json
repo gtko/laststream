@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "سيُوقف الحساب <strong>{v}</strong>: يُرفض تسجيل الدخول وتُلغى الجلسات.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "لا يمكن إيقاف حساب المالك ولا حذفه.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "يعيش الحساب على خادم lastAddon الخاص بك: تُحفظ فيه الملفات الشخصية والمكتبة والتقدم.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "سيُحذف الحساب وجميع ملفاته الشخصية والمكتبة والتقدّم والأصدقاء والرسائل نهائيًا. ويتوقف أي اشتراك دعم جارٍ. لا يمكن التراجع عن هذا الإجراء.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "فشلت آخر عملية دفع: حدّث بطاقتك للحفاظ على وصولك.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "لم يستجب القرص في الوقت المناسب (قرص بطيء أو مضاد فيروسات). أعد المحاولة: يُستأنف التنزيل من حيث توقف.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "مجلد التنزيل غير موجود أو محمي من الكتابة. تحقق من وجوده وإمكانية الوصول إليه، ثم أعد المحاولة.",

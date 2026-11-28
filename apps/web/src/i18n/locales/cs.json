@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Účet <strong>{v}</strong> bude pozastaven: přihlášení odmítnuto a relace zrušeny.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Vlastnický účet nelze pozastavit ani smazat.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Účet žije na tvém serveru lastAddon: profily, knihovna a postup se tam ukládají.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Účet, všechny jeho profily, knihovna, postup, přátelé a zprávy budou trvale smazány. Probíhající podpůrné předplatné bude ukončeno. Tuto akci nelze vrátit.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Poslední platba selhala: aktualizuj kartu, aby sis zachoval přístup.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Disk neodpověděl včas (pomalý disk nebo antivir). Zkus to znovu: stahování naváže tam, kde skončilo.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Složka pro stahování nebyla nalezena nebo je chráněna proti zápisu. Ověř, že existuje a je přístupná, a zkus to znovu.",

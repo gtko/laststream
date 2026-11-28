@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "अकाउंट <strong>{v}</strong> निलंबित होगा: साइन इन अस्वीकार और सेशन रद्द।",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "मालिक का अकाउंट न निलंबित हो सकता है न हटाया जा सकता है।",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "यह अकाउंट तुम्हारे lastAddon सर्वर पर रहता है: प्रोफ़ाइल, लाइब्रेरी और प्रगति वहीं सहेजी जाती हैं।",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "खाता, उसकी सभी प्रोफ़ाइलें, लाइब्रेरी, प्रगति, दोस्त और संदेश स्थायी रूप से हटा दिए जाएँगे। चल रही सपोर्ट सदस्यता रोक दी जाएगी। इसे पूर्ववत नहीं किया जा सकता।",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "आखिरी भुगतान विफल रहा: एक्सेस बनाए रखने के लिए अपना कार्ड अपडेट करो।",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "डिस्क समय पर जवाब नहीं दे पाई (धीमी डिस्क या एंटीवायरस)। फिर कोशिश करो: डाउनलोड जहाँ रुका था वहीं से फिर शुरू होगा।",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "डाउनलोड फ़ोल्डर नहीं मिला या लिखने से सुरक्षित है। जाँचो कि वह मौजूद और उपलब्ध है, फिर कोशिश करो।",

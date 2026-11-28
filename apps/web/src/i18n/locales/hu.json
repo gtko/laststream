@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "A(z) <strong>{v}</strong> fiók fel lesz függesztve: a bejelentkezés tiltva lesz, a munkamenetek visszavonva.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "A tulajdonos fiókja nem függeszthető fel és nem törölhető.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "A fiók a lastAddon-szerveren él: a profilok, a könyvtár és a haladás ott vannak mentve.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "A fiók, az összes profilja, a könyvtár, a haladás, a barátok és az üzenetek véglegesen törlődnek. A folyamatban lévő támogatói előfizetés leáll. A művelet nem vonható vissza.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Az utolsó fizetés sikertelen: frissítsd a kártyádat, hogy megtartsd a hozzáférésedet.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "A lemez nem válaszolt időben (lassú lemez vagy víruskereső). Próbáld újra: a letöltés onnan folytatódik, ahol abbamaradt.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "A letöltési mappa nem található, vagy írásvédett. Ellenőrizd, hogy létezik-e és elérhető-e, majd próbáld újra.",

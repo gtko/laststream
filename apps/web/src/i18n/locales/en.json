@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "The account <strong>{v}</strong> will be suspended: sign-in refused and sessions revoked.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "The owner account can be neither suspended nor deleted.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "The account lives on your lastAddon server: profiles, library and progress are saved there.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "The account, all its profiles, the library, progress, friends and messages are permanently deleted. An ongoing supporter subscription is stopped. This cannot be undone.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "The last payment failed: update your card to keep your access.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "The disk did not respond in time (slow disk or antivirus). Try again: the download resumes where it stopped.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "The download folder cannot be found or is write-protected. Check that it exists and is accessible, then try again.",

@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Акаунтът <strong>{v}</strong> ще бъде спрян: входът се отказва и сесиите се прекратяват.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Акаунтът на собственика не може нито да бъде спрян, нито изтрит.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Акаунтът живее на твоя сървър lastAddon: профилите, библиотеката и напредъкът се записват там.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Акаунтът, всички негови профили, библиотеката, напредъкът, приятелите и съобщенията се изтриват окончателно. Текущият абонамент за подкрепа се спира. Действието е необратимо.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Последното плащане не успя: обнови картата си, за да запазиш достъпа си.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Дискът не отговори навреме (бавен диск или антивирус). Опитай пак: изтеглянето продължава оттам, където е спряло.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Папката за изтегляне не е намерена или е защитена от запис. Провери дали съществува и е достъпна, после опитай пак.",

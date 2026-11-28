@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Налог <strong>{v}</strong> биће суспендован: пријава је одбијена, а сесије опозване.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Власнички налог не може да буде ни суспендован ни обрисан.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Налог живи на твом lastAddon серверу: профили, библиотека и напредак се тамо чувају.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Налог, сви његови профили, библиотека, напредак, пријатељи и поруке трајно се бришу. Активна претплата за подршку се зауставља. Ова радња је неповратна.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Последња уплата није успела: ажурирај картицу да задржиш приступ.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Диск није одговорио на време (спор диск или антивирус). Пробај поново: преузимање се наставља одакле је стало.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Фасцикла за преузимања није пронађена или је заштићена за упис. Провери да постоји и да јој се може приступити, па пробај поново.",

@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "<strong>{v}</strong> аккаунты уақытша тоқтатылады: кіруге тыйым салынады және сессиялар кері қайтарылады.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Иесінің аккаунтын тоқтатуға да, өшіруге де болмайды.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Аккаунт lastAddon серверіңде тіршілік етеді: профильдер, кітапхана және прогресс сонда сақталады.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Тіркелгі, оның барлық профильдері, кітапхана, үлгерім, достар мен хабарламалар біржола жойылады. Белсенді қолдау жазылымы тоқтатылады. Бұл әрекетті қайтару мүмкін емес.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Соңғы төлем сәтсіз аяқталды: қатынасыңды сақтау үшін картаңды жаңарт.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Диск уақытында жауап бермеді (баяу диск немесе антивирус). Қайта көр: жүктеу тоқтаған жерінен жалғасады.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Жүктемелер қалтасы табылмады немесе жазуға қорғалған. Ол бар және қолжетімді екенін тексеріп, қайта көр.",

@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "ఖాతా <strong>{v}</strong> నిలిపివేయబడుతుంది: సైన్ ఇన్ తిరస్కరించబడుతుంది మరియు సెషన్‌లు రద్దు చేయబడతాయి.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "యజమాని ఖాతాను నిలిపివేయలేరు లేదా తొలగించలేరు.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "ఖాతా నీ lastAddon సర్వర్‌లో ఉంటుంది: ప్రొఫైల్‌లు, లైబ్రరీ మరియు పురోగతి అక్కడ సేవ్ అవుతాయి.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "ఖాతా, దాని అన్ని ప్రొఫైల్‌లు, లైబ్రరీ, పురోగతి, స్నేహితులు, సందేశాలు శాశ్వతంగా తొలగించబడతాయి. కొనసాగుతున్న మద్దతు సబ్‌స్క్రిప్షన్ ఆపివేయబడుతుంది. దీన్ని రద్దు చేయలేరు.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "చివరి చెల్లింపు విఫలమైంది: నీ యాక్సెస్‌ను ఉంచుకోవడానికి నీ కార్డ్‌ను అప్‌డేట్ చేయి.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "డిస్క్ సమయానికి స్పందించలేదు (నెమ్మదైన డిస్క్ లేదా యాంటీవైరస్). మళ్లీ ప్రయత్నించు: డౌన్‌లోడ్ ఆగిన చోటు నుండి కొనసాగుతుంది.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "డౌన్‌లోడ్ ఫోల్డర్ కనుగొనబడలేదు లేదా రైట్-ప్రొటెక్ట్ చేయబడింది. అది ఉందో లేదో, యాక్సెస్ చేయగలవో లేదో తనిఖీ చేసి, మళ్లీ ప్రయత్నించు.",

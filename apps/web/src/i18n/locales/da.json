@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Kontoen <strong>{v}</strong> bliver suspenderet: login afvises, og sessioner tilbagekaldes.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Ejerkontoen kan hverken suspenderes eller slettes.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Kontoen findes på din lastAddon-server: profiler, bibliotek og fremskridt gemmes der.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Kontoen, alle dens profiler, biblioteket, fremskridt, venner og beskeder slettes permanent. Et igangværende støtteabonnement stoppes. Handlingen kan ikke fortrydes.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Den seneste betaling mislykkedes: opdater dit kort for at beholde din adgang.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Disken svarede ikke i tide (langsom disk eller antivirus). Prøv igen: downloadet genoptages, hvor det stoppede.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Download-mappen kan ikke findes, eller den er skrivebeskyttet. Kontrollér, at den findes og er tilgængelig, og prøv igen.",

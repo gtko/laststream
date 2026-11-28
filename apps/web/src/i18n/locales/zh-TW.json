@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "帳號 <strong>{v}</strong> 將被停權：拒絕登入並撤銷所有工作階段。",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "擁有者帳號無法被停權或刪除。",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "此帳號存在你的 lastAddon 伺服器上：個人檔案、片庫與進度都儲存在該處。",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "帳戶及其所有個人檔案、片庫、觀看進度、好友和訊息將被永久刪除。進行中的支持訂閱會被停止。此操作無法復原。",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "最近一次付款失敗：請更新信用卡以維持存取權限。",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "磁碟未能及時回應（磁碟較慢或防毒軟體干擾）。請再試一次：下載會從中斷處繼續。",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "找不到下載資料夾，或資料夾為寫入保護。請確認資料夾存在且可存取，然後再試一次。",

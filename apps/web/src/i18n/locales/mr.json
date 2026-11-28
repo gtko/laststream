@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "<strong>{v}</strong> खाते निलंबित केले जाईल: साइन इन नाकारले जाईल आणि सत्रे रद्द होतील.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "मालकाचे खाते निलंबित किंवा हटवता येत नाही.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "खाते तुझ्या lastAddon सर्व्हरवर राहते: प्रोफाइल, लायब्ररी आणि प्रगती तिथे जतन केली जाते.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "खाते, त्याची सर्व प्रोफाइल, लायब्ररी, प्रगती, मित्र आणि संदेश कायमचे हटवले जातील. सुरू असलेली समर्थन सदस्यता थांबवली जाईल. ही कृती पूर्ववत करता येत नाही.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "शेवटचे पेमेंट अयशस्वी झाले: तुझा प्रवेश ठेवण्यासाठी कार्ड अद्ययावत कर.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "डिस्क वेळेत प्रतिसाद देत नाही (हळू डिस्क किंवा अँटीव्हायरस). पुन्हा प्रयत्न कर: डाउनलोड जिथे थांबले तिथून पुन्हा सुरू होईल.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "डाउनलोड फोल्डर सापडत नाही किंवा लिहिण्यापासून संरक्षित आहे. ते अस्तित्वात आहे आणि प्रवेशयोग्य आहे ते तपास, मग पुन्हा प्रयत्न कर.",

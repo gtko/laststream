@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "החשבון <strong>{v}</strong> יושעה: התחברות נדחית והפעלות מבוטלות.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "לא ניתן להשעות או למחוק את חשבון הבעלים.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "החשבון חי על שרת ה-lastAddon שלך: הפרופילים, הספרייה וההתקדמות נשמרים שם.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "החשבון, כל הפרופילים שלו, הספרייה, ההתקדמות, החברים וההודעות יימחקו לצמיתות. מינוי תמיכה פעיל יופסק. לא ניתן לבטל פעולה זו.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "התשלום האחרון נכשל: עדכן את כרטיס האשראי כדי לשמור על הגישה.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "הדיסק לא הגיב בזמן (דיסק איטי או אנטי-וירוס). נסה שוב: ההורדה תמשיך מהנקודה שבה עצרה.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "תיקיית ההורדות לא נמצאה או מוגנת לכתיבה. בדוק שהיא קיימת ונגישה, ואז נסה שוב.",

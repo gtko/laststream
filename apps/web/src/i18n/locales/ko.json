@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "<strong>{v}</strong> 계정이 정지돼요: 로그인이 거부되고 세션이 취소돼요.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "소유자 계정은 정지하거나 삭제할 수 없어요.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "이 계정은 내 lastAddon 서버에 있어요: 프로필, 라이브러리, 진행 상황이 그곳에 저장돼요.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "계정과 모든 프로필, 라이브러리, 시청 기록, 친구, 메시지가 영구적으로 삭제돼요. 진행 중인 후원 구독은 중단돼요. 이 작업은 되돌릴 수 없어요.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "마지막 결제가 실패했어요: 이용을 계속하려면 카드 정보를 업데이트해 주세요.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "디스크가 제때 응답하지 않았어요 (느린 디스크 또는 백신). 다시 시도해 주세요: 다운로드는 멈춘 곳부터 이어져요.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "다운로드 폴더를 찾을 수 없거나 쓰기가 보호돼 있어요. 폴더가 있고 접근할 수 있는지 확인한 뒤 다시 시도해 주세요.",

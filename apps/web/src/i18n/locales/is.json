@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Reikningurinn <strong>{v}</strong> verður settur í bið: innskráningu hafnað og setum afturkallað.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Ekki er hægt að setja eigandareikninginn í bið né eyða honum.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Reikningurinn lifir á lastAddon-þjóninum þínum: snið, safn og framvinda eru vistuð þar.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Reikningnum, öllum prófílum hans, safninu, framvindu, vinum og skilaboðum er eytt varanlega. Virk stuðningsáskrift er stöðvuð. Ekki er hægt að afturkalla þetta.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Síðasta greiðsla mistókst: uppfærðu kortið þitt til að halda aðganginum.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Diskurinn svaraði ekki í tæka tíð (hægur diskur eða vírusvörn). Reyndu aftur: niðurhalið heldur áfram þar sem það stoppaði.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Niðurhalsmappan finnst ekki eða er skrifvarin. Athugaðu hvort hún sé til og aðgengileg, og reyndu síðan aftur.",

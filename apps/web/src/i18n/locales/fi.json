@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Tili <strong>{v}</strong> keskeytetään: kirjautuminen estetään ja istunnot peruutetaan.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Omistajan tiliä ei voi keskeyttää eikä poistaa.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Tili toimii lastAddon-palvelimellasi: profiilit, kirjasto ja edistyminen tallennetaan siellä.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Tili, kaikki sen profiilit, kirjasto, edistyminen, ystävät ja viestit poistetaan pysyvästi. Voimassa oleva tukitilaus lopetetaan. Toimintoa ei voi perua.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Viimeisin maksu epäonnistui: päivitä korttisi, jotta käyttöoikeutesi säilyy.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Levy ei vastannut ajoissa (hidas levy tai virustentorjunta). Yritä uudelleen: lataus jatkuu siitä, mihin se pysähtyi.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Latauskansiota ei löydy tai se on kirjoitussuojattu. Tarkista, että se on olemassa ja käytettävissä, ja yritä uudelleen.",

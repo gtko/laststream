@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "<strong>{v}</strong> অ্যাকাউন্ট স্থগিত করা হবে: সাইন ইন প্রত্যাখ্যাত ও সেশনগুলো প্রত্যাহার।",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "মালিকের অ্যাকাউন্ট স্থগিত বা মুছে ফেলা যাবে না।",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "অ্যাকাউন্টটি তোমার lastAddon সার্ভারে থাকে: প্রোফাইল, লাইব্রেরি ও অগ্রগতি সেখানে সংরক্ষিত হয়।",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "অ্যাকাউন্ট, এর সব প্রোফাইল, লাইব্রেরি, অগ্রগতি, বন্ধু ও বার্তা স্থায়ীভাবে মুছে যাবে। চলমান সমর্থন সাবস্ক্রিপশন বন্ধ হয়ে যাবে। এটি আর ফেরানো যাবে না।",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "শেষ পেমেন্ট ব্যর্থ হয়েছে: অ্যাক্সেস ধরে রাখতে তোমার কার্ড হালনাগাদ করো।",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "ডিস্ক সময়মতো সাড়া দেয়নি (ধীর ডিস্ক বা অ্যান্টিভাইরাস)। আবার চেষ্টা করো: ডাউনলোড যেখানে থেমেছিল সেখান থেকে আবার শুরু হবে।",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "ডাউনলোড ফোল্ডার পাওয়া যাচ্ছে না বা লেখা-সুরক্ষিত। নিশ্চিত করো এটি আছে ও অ্যাক্সেসযোগ্য, তারপর আবার চেষ্টা করো।",

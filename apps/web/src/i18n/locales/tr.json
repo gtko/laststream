@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "<strong>{v}</strong> hesabı askıya alınacak: oturum açma reddedilecek ve oturumlar iptal edilecek.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Sahip hesabı askıya alınamaz ya da silinemez.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Hesap lastAddon sunucunda yaşar: profiller, kütüphane ve ilerleme orada kaydedilir.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Hesap, tüm profilleri, kitaplık, ilerleme, arkadaşlar ve mesajlar kalıcı olarak silinir. Devam eden destekçi aboneliği durdurulur. Bu işlem geri alınamaz.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Son ödeme başarısız oldu: erişimini korumak için kartını güncelle.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Disk zamanında yanıt vermedi (yavaş disk veya antivirüs). Tekrar dene: indirme kaldığı yerden devam eder.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "İndirme klasörü bulunamıyor ya da yazmaya karşı korumalı. Var olduğunu ve erişilebilir olduğunu kontrol edip tekrar dene.",

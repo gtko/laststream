@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "<strong>{v}</strong> のアカウントは停止されます: サインインは拒否され、セッションは取り消されます。",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "オーナーのアカウントは停止も削除もできません。",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "このアカウントはlastAddonサーバー上にあります。プロフィール、ライブラリ、進捗はそこに保存されます。",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "アカウントとそのすべてのプロフィール、ライブラリ、視聴状況、友だち、メッセージが完全に削除されます。継続中のサポーター定期購読は停止されます。この操作は元に戻せません。",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "直近のお支払いに失敗しました: アクセスを維持するにはカード情報を更新してください。",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "ディスクが時間内に応答しませんでした（ディスクが遅いかウイルス対策ソフトの影響）。もう一度お試しください: ダウンロードは中断した位置から再開されます。",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "ダウンロードフォルダーが見つからないか、書き込みが禁止されています。存在とアクセス権を確認して、もう一度お試しください。",

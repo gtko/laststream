@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Konto <strong>{v}</strong> peatatakse: sisselogimine keelatakse ja sessioonid tühistatakse.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Omaniku kontot ei saa peatada ega kustutada.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Konto elab sinu lastAddoni serveris: profiilid, teek ja edenemine salvestatakse sinna.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Konto, kõik selle profiilid, kogu, edenemine, sõbrad ja sõnumid kustutatakse jäädavalt. Kehtiv toetustellimus lõpetatakse. Seda ei saa tagasi võtta.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Viimane makse ebaõnnestus: uuenda oma kaarti, et säilitada juurdepääs.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Ketas ei vastanud õigeks ajaks (aeglane ketas või viirusetõrje). Proovi uuesti: allalaadimine jätkub sealt, kus see peatus.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Allalaadimiskausta ei leitud või see on kirjutamise eest kaitstud. Kontrolli, et see on olemas ja juurdepääsetav, ning proovi uuesti.",

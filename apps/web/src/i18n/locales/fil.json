@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "Masususpinde ang account na <strong>{v}</strong>: tatanggihan ang sign-in at babawiin ang mga session.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "Hindi maaaring suspendihin o burahin ang owner account.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "Nasa lastAddon server mo ang account: naka-save doon ang mga profile, library, at progreso.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "Permanenteng mabubura ang account, lahat ng profile nito, ang library, progreso, mga kaibigan at mensahe. Ititigil ang kasalukuyang supporter subscription. Hindi na ito maibabalik.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "Pumalya ang huling bayad: i-update ang card mo para manatili ang access mo.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "Hindi tumugon sa oras ang disk (mabagal na disk o antivirus). Subukan ulit: magpapatuloy ang download kung saan ito huminto.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "Hindi mahanap ang download folder o naka-write-protect ito. Tingnan kung umiiral ito at ma-access, tapos subukan ulit.",

@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "บัญชี <strong>{v}</strong> จะถูกระงับ: ปฏิเสธการลงชื่อเข้าใช้และเพิกถอนเซสชัน",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "ไม่สามารถระงับหรือลบบัญชีเจ้าของได้",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "บัญชีอยู่บนเซิร์ฟเวอร์ lastAddon โปรไฟล์ คลัง และความคืบหน้าถูกบันทึกไว้ที่นั่น",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "บัญชี โปรไฟล์ทั้งหมด คลังวิดีโอ ความคืบหน้า เพื่อน และข้อความจะถูกลบอย่างถาวร การสมัครสนับสนุนที่ใช้งานอยู่จะหยุดลง การดำเนินการนี้ไม่สามารถย้อนกลับได้",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "การชำระเงินครั้งล่าสุดล้มเหลว: อัปเดตบัตรเพื่อรักษาสิทธิ์การเข้าใช้",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "ดิสก์ไม่ตอบสนองทันเวลา (ดิสก์ช้าหรือแอนตี้ไวรัส) ลองอีกครั้ง การดาวน์โหลดจะดำเนินต่อจากจุดที่หยุด",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "ไม่พบโฟลเดอร์ดาวน์โหลดหรือถูกป้องกันการเขียน ตรวจสอบว่ามีอยู่และเข้าถึงได้ แล้วลองอีกครั้ง",

@@ -2018,6 +2018,7 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": "A conta <strong>{v}</strong> será suspensa: login recusado e sessões revogadas.",
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": "A conta do proprietário não pode ser suspensa nem excluída.",
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": "A conta fica no seu servidor lastAddon: perfis, biblioteca e progresso são salvos lá.",
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": "A conta, todos os perfis, a biblioteca, o progresso, os amigos e as mensagens são excluídos permanentemente. Uma assinatura de apoio em andamento é encerrada. Esta ação não pode ser desfeita.",
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": "O último pagamento falhou: atualize seu cartão para manter seu acesso.",
  "Le disque n’a pas répondu à temps (disque lent ou antivirus). Réessaie : le téléchargement reprend là où il s’est arrêté.": "O disco não respondeu a tempo (disco lento ou antivírus). Tente de novo: o download continua de onde parou.",
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": "A pasta de download não foi encontrada ou está protegida contra gravação. Verifique se ela existe e se está acessível, depois tente de novo.",
