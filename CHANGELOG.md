@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.88 – 2026-11-28
+
+- Animations fluides : onde Material au clic et au toucher, apparition des blocs, transitions d'écran (#69) — @gtko
+
 ## v1.0.87 – 2026-11-28
 
 - LAST-1658 Traduction des textes du forum et de l'offre en ligne dans toutes les langues (#68) — @gtko
