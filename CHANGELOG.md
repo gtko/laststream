@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.89 – 2026-11-29
+
+- Version Google Play de l'app Android (AAB signé, API 36, sans achat), suppression de compte et pages légales (#72) — @gtko
+
 ## v1.0.88 – 2026-11-28
 
 - Animations fluides : onde Material au clic et au toucher, apparition des blocs, transitions d'écran (#69) — @gtko
