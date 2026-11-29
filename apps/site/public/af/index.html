@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Slegs op uitnodiging</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Jou</span> <span class="hero-word" style="--d:2">bioskoop,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">oral.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Wat kyk ons</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">vanaand?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">’n Bioskoopagtige tuisskerm, bronne wat vir jou gesorteer is, en speel wat outomaties begin. Profiele vir die hele gesin, jou vriende byderhand, en jou vordering volg jou van skerm tot skerm.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android en blaaier. Laststream bied geen inhoud aan nie: dit lees die uitbreidings wat jy instel. Werk met Stremio-byvoegsels.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststream-tuisblad: rye van flieks- en reeksposters, met die Top 10 van die dag." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream-tuisblad met ’n groot uitgelig-poster." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="’n Titelblad: sinopsis, graderings, beskikbaarheid en die Speel-knoppie." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Rye flieks in Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Gewilde reekse met nuwe-seisoen-kentekens." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Ontdekbladsy met filters volgens genre, dekade en land." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Léo se kinderprofiel, met sy eie aanbevelings." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Volgende skerm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Vorige skerm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Tuis</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Titel</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Flieks</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Reekse</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Ontdek</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Kinders</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>’n Bioskoopagtige tuisskerm</strong> ’n Groot uitgelig-poster, rye om deur te blaai, snitte, versamelings. Maak die app oop, kies iets.</p>
+        <p class="zap-cap"><strong>’n Duidelike titelblad</strong> Alles is daar voordat jy op speel druk.</p>
+        <p class="zap-cap"><strong>Flieks</strong> Posterrye om deur te blaai, met die week se topkeuses.</p>
+        <p class="zap-cap"><strong>Gewilde reekse</strong> Nuwe-seisoen-kentekens en die weeklikse top 10.</p>
+        <p class="zap-cap"><strong>Ontdek</strong> Filter volgens genre, dekade, land of diens.</p>
+        <p class="zap-cap"><strong>’n Kinderprofiel.</strong> Inhoud word volgens ouderdom gefiltreer, gebaseer op ouderdomsgraderings waar dit beskikbaar is.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Jou beurt om te zap.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Pryse</p>
-        <h2 id="tarif-title" class="display fill">Drie maniere om Laststream te gebruik.</h2>
-        <p class="lead">Die aanlyndiens word befonds deur die mense wat dit gebruik. Die kode bly publiek: enigiemand kan dit tuis laat loop.</p>
+        <h2 id="tarif-title" class="display prix">€2 per maand<span class="prix-dot">.</span></h2>
+        <p class="lead">Jaarliks betaal, €24, vir die hele huishouding. Die kode bly publiek: enigiemand kan dit tuis laat loop.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

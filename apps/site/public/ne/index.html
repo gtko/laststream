@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>केवल निमन्त्रणाद्वारा</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">तपाईंको</span> <span class="hero-word" style="--d:2">सिनेमा,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">जहाँ पनि।</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">आज राति</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">के हेर्ने?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">सिनेमा शैलीको होम स्क्रिन, तपाईंका लागि क्रमबद्ध गरिएका स्रोतहरू, र आफैं सुरु हुने प्लेब्याक। सम्पूर्ण परिवारका लागि प्रोफाइल, नजिकै रहेका साथीहरू, र तपाईंको प्रगति एउटा स्क्रिनबाट अर्कोमा तपाईंसँगै जान्छ।</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android र ब्राउजर। Laststream ले कुनै सामग्री होस्ट गर्दैन: यसले तपाईंले कन्फिगर गर्नुभएका एक्सटेन्सनहरू पढ्छ। Stremio एड-अनसँग काम गर्छ।</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststream होम स्क्रिन: चलचित्र र शृंखला पोस्टरका पङ्क्तिहरू, दिनको शीर्ष 10 सहित।" fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="ठूलो मुख्य पोस्टरसहित Laststream होम स्क्रिन।" fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="सारांश, मूल्याङ्कन, उपलब्धता र प्ले बटन भएको शीर्षक पृष्ठ।" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream मा चलचित्रका पङ्क्तिहरू।" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="नयाँ सिजनका ब्याजसहित लोकप्रिय शृंखलाहरू।" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="विधा, दशक र देशअनुसार फिल्टर भएको खोज पृष्ठ।" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Léo को बालबालिका प्रोफाइल, आफ्नै सिफारिसहरूसहित।" aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="अर्को स्क्रिन"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="अघिल्लो स्क्रिन"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>होम</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>विवरण</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>चलचित्र</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>शृंखला</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>खोज्नुहोस्</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>बालबालिका</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>सिनेमा शैलीको होम स्क्रिन</strong> ठूलो मुख्य पोस्टर, ब्राउज गर्ने पङ्क्तिहरू, ट्रेलरहरू, सङ्ग्रहहरू। एप खोल्नुहोस्, केही छान्नुहोस्।</p>
+        <p class="zap-cap"><strong>स्पष्ट शीर्षक पृष्ठ</strong> प्ले थिच्नु अघि सबै कुरा त्यहीँ हुन्छ।</p>
+        <p class="zap-cap"><strong>चलचित्र</strong> ब्राउज गर्न पोस्टर पङ्क्तिहरू, साथमा हप्ताका उत्कृष्ट छनोट।</p>
+        <p class="zap-cap"><strong>लोकप्रिय शृंखला</strong> नयाँ सिजनको ब्याज र साप्ताहिक शीर्ष 10।</p>
+        <p class="zap-cap"><strong>खोज्नुहोस्</strong> विधा, दशक, देश वा सेवाअनुसार छान्छ।</p>
+        <p class="zap-cap"><strong>बालबालिका प्रोफाइल।</strong> सामग्री उमेरअनुसार छानिन्छ, उपलब्ध भएमा उमेर मूल्याङ्कनका आधारमा।</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">अब च्यानल फेर्ने पालो तपाईंको।</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">मूल्य निर्धारण</p>
-        <h2 id="tarif-title" class="display fill">Laststream प्रयोग गर्ने तीन तरिका।</h2>
-        <p class="lead">अनलाइन सेवा यसलाई प्रयोग गर्नेहरूले चलाउँछन्। कोड सार्वजनिक रहन्छ: जोसुकैले घरमा चलाउन सक्छ।</p>
+        <h2 id="tarif-title" class="display prix">महिनाको €2<span class="prix-dot">।</span></h2>
+        <p class="lead">वार्षिक भुक्तानी, €24, सम्पूर्ण परिवारका लागि। कोड सार्वजनिक रहन्छ: जोसुकैले घरमा चलाउन सक्छ।</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

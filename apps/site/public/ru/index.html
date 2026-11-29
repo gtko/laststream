@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Только по приглашению</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Твой</span> <span class="hero-word" style="--d:2">кинотеатр,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">везде.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Что смотрим</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">сегодня вечером?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">Главный экран в стиле кинотеатра, источники сортируются за вас, а воспроизведение запускается само. Профили для всей семьи, друзья под рукой, а ваш прогресс переходит с одного экрана на другой.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android и браузер. Laststream не размещает контент: приложение читает расширения, которые вы настроили. Работает с дополнениями Stremio.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Главный экран Laststream: ряды постеров фильмов и сериалов, топ-10 дня." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Главный экран Laststream с крупным рекомендованным постером." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Страница фильма: синопсис, рейтинги, доступность и кнопка «Играть»." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Ряды фильмов в Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Популярные сериалы со значками новых сезонов." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Страница «Обзор» с фильтрами по жанру, десятилетию и стране." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Детский профиль Léo, со своими рекомендациями." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Следующий экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Предыдущий экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Главная</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Карточка</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Фильмы</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Сериалы</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Обзор</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Детям</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>Главный экран в стиле кинотеатра</strong> Большой постер на главной, ряды для просмотра, трейлеры, подборки. Откройте приложение и выберите что-нибудь.</p>
+        <p class="zap-cap"><strong>Понятная страница фильма</strong> Всё нужное видно до запуска.</p>
+        <p class="zap-cap"><strong>Фильмы</strong> Ряды постеров для просмотра и лучшее за неделю.</p>
+        <p class="zap-cap"><strong>Популярные сериалы</strong> Значки новых сезонов и еженедельный топ-10.</p>
+        <p class="zap-cap"><strong>Обзор</strong> Фильтры по жанру, десятилетию, стране или сервису.</p>
+        <p class="zap-cap"><strong>Детский профиль.</strong> Контент фильтруется по возрасту, по возрастным рейтингам, когда они есть.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Твоя очередь переключать.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Цены</p>
-        <h2 id="tarif-title" class="display fill">Три способа пользоваться Laststream.</h2>
-        <p class="lead">Онлайн-сервис финансируют те, кто им пользуется. Код открыт: любой может запустить его дома.</p>
+        <h2 id="tarif-title" class="display prix">2 € в месяц<span class="prix-dot">.</span></h2>
+        <p class="lead">Оплата раз в год, 24 €, на всё домохозяйство. Код открыт: любой может запустить его дома.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

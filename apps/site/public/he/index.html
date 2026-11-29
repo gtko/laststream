@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>בהזמנה בלבד</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">הקולנוע</span> <span class="hero-word" style="--d:2">שלך,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">בכל מקום.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">מה רואים</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">הערב?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">מסך בית בסגנון קולנוע, מקורות ממוינים בשבילך, והשמעה שמתחילה לבד. פרופילים לכל המשפחה, החברים שלך קרובים, וההתקדמות שלך עוקבת אחריך ממסך למסך.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android ודפדפן. Laststream לא מאחסנת תוכן: היא קוראת את התוספים שאתה מגדיר. עובדת עם תוספי Stremio.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="מסך הבית של Laststream: שורות של כרזות סרטים וסדרות, עם ה-10 המובילים של היום." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="מסך הבית של Laststream עם כרזה גדולה מודגשת." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="דף כותר: תקציר, דירוגים, זמינות וכפתור ההפעלה." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="שורות של סרטים ב-Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="סדרות פופולריות עם תגיות עונה חדשה." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="דף גילוי עם סינון לפי ז׳אנר, עשור ומדינה." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="פרופיל הילדים של לאו, עם ההמלצות שלו." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="המסך הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="המסך הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>בית</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>פרטים</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>סרטים</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>סדרות</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>גילוי</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>ילדים</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>מסך בית בסגנון קולנוע</strong> כרזה גדולה מודגשת, שורות לעיון, טריילרים, אוספים. פתח את האפליקציה ובחר משהו.</p>
+        <p class="zap-cap"><strong>דף כותרת ברור</strong> הכול שם לפני שאתה לוחץ על הפעלה.</p>
+        <p class="zap-cap"><strong>סרטים</strong> שורות של כרזות לדפדוף, עם המובילים של השבוע.</p>
+        <p class="zap-cap"><strong>סדרות פופולריות</strong> תגיות עונה חדשה וה-10 השבועי.</p>
+        <p class="zap-cap"><strong>גילוי</strong> סינון לפי ז׳אנר, עשור, מדינה או שירות.</p>
+        <p class="zap-cap"><strong>פרופיל לילדים.</strong> התוכן מסונן לפי גיל, על בסיס דירוגי גיל כשהם זמינים.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">תורך לזפזפ.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">תמחור</p>
-        <h2 id="tarif-title" class="display fill">שלוש דרכים להשתמש ב-Laststream.</h2>
-        <p class="lead">השירות המקוון ממומן על ידי האנשים שמשתמשים בו. הקוד נשאר פתוח: כל אחד יכול להריץ אותו בבית.</p>
+        <h2 id="tarif-title" class="display prix">€2 בחודש<span class="prix-dot">.</span></h2>
+        <p class="lead">בתשלום שנתי, €24, לכל משק הבית. הקוד נשאר פתוח: כל אחד יכול להריץ אותו בבית.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

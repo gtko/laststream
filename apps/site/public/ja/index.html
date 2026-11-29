@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>招待制</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">あなたの</span> <span class="hero-word" style="--d:2">映画館、</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">どこにでも。</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">今夜、</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">何を観る？</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">映画館のようなホーム画面、自動で並べ替えられたソース、そして自動で始まる再生。家族全員のためのプロフィール、身近な友だち、そして画面をまたいでも続く再生の位置。</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows、Mac、Linux、Android、ブラウザに対応。Laststreamはコンテンツをホストせず、設定されたアドオンを読み取ります。Stremioアドオンに対応しています。</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststreamのホーム画面：映画とシリーズのポスターの列と、今日のトップ10。" fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="大きな注目ポスター付きのLaststreamホーム画面。" fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="タイトルページ：あらすじ、評価、視聴可否、再生ボタン。" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststreamの映画の列。" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="新シーズンのバッジが付いた人気シリーズ。" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="ジャンル、年代、国で絞り込める「探す」ページ。" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Léoのキッズプロフィール（専用のおすすめ付き）。" aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="次の画面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="前の画面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>ホーム</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>詳細</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>映画</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>シリーズ</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>探す</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>キッズ</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>映画館のようなホーム画面</strong> 大きな注目ポスター、閲覧用の列、予告編、コレクション。アプリを開いて、好きなものを選びましょう。</p>
+        <p class="zap-cap"><strong>見やすいタイトルページ</strong> 再生前に必要な情報がすべて揃っています。</p>
+        <p class="zap-cap"><strong>映画</strong> ポスターの列をめくって、今週の人気作もチェック。</p>
+        <p class="zap-cap"><strong>人気のシリーズ</strong> 新シーズンのバッジと週間トップ10。</p>
+        <p class="zap-cap"><strong>探す</strong> ジャンル、年代、国、サービスで絞り込めます。</p>
+        <p class="zap-cap"><strong>キッズプロフィール。</strong> 年齢区分が分かる場合はそれに基づいて、年齢でコンテンツを絞り込みます。</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">さあ、チャンネルを替えてみよう。</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">料金</p>
-        <h2 id="tarif-title" class="display fill">Laststreamの3つの使い方。</h2>
-        <p class="lead">オンラインサービスは、利用者に支えられています。コードは公開されており、誰でも自宅で動かせます。</p>
+        <h2 id="tarif-title" class="display prix">月額€2<span class="prix-dot">。</span></h2>
+        <p class="lead">年払い€24で、世帯全員が使えます。コードは公開されており、誰でも自宅で動かせます。</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

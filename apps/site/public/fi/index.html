@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Vain kutsulla</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Oma</span> <span class="hero-word" style="--d:2">elokuvateatteri,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">kaikkialla.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Mitä katsotaan</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">tänä iltana?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">Elokuvateatterimainen etusivu, lähteet lajiteltuna puolestasi ja toisto, joka käynnistyy itsestään. Profiilit koko perheelle, ystävät käden ulottuvilla, ja edistymisesi seuraa sinua ruudulta toiselle.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android ja selain. Laststream ei isännöi sisältöä: se lukee määrittämäsi laajennukset. Toimii Stremio-lisäosien kanssa.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststreamin etusivu: elokuva- ja sarjajulisteiden rivejä sekä päivän Top 10." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststreamin etusivu, jossa iso esillä oleva juliste." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Teossivu: juonikuvaus, arviot, saatavuus ja Toista-painike." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Elokuvarivit Laststreamissa." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Suosittuja sarjoja uuden kauden merkeillä." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Löydä-sivu, jolla suodattimet lajityypin, vuosikymmenen ja maan mukaan." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Léon lasten profiili omine suosituksineen." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Seuraava näyttö"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Edellinen näyttö"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Etusivu</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Tiedot</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Elokuvat</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Sarjat</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Löydä</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Lapset</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>Elokuvateatterimainen etusivu</strong> Iso esillä oleva juliste, selattavia rivejä, traileireita, kokoelmia. Avaa sovellus ja valitse jotain.</p>
+        <p class="zap-cap"><strong>Selkeä teossivu</strong> Kaikki on esillä ennen toiston aloittamista.</p>
+        <p class="zap-cap"><strong>Elokuvat</strong> Julisterivejä selattavaksi ja viikon parhaat.</p>
+        <p class="zap-cap"><strong>Suositut sarjat</strong> Uuden kauden merkit ja viikon Top 10.</p>
+        <p class="zap-cap"><strong>Löydä</strong> Suodattimet lajityypin, vuosikymmenen, maan tai palvelun mukaan.</p>
+        <p class="zap-cap"><strong>Lasten profiili.</strong> Sisältö suodatetaan iän mukaan, ikärajojen perusteella silloin kun ne ovat saatavilla.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Sinun vuorosi vaihtaa kanavaa.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Hinnoittelu</p>
-        <h2 id="tarif-title" class="display fill">Kolme tapaa käyttää Laststreamia.</h2>
-        <p class="lead">Verkkopalvelun rahoittavat sitä käyttävät ihmiset. Koodi pysyy julkisena: kuka tahansa voi käyttää sitä kotonaan.</p>
+        <h2 id="tarif-title" class="display prix">2 €/kk<span class="prix-dot">.</span></h2>
+        <p class="lead">Laskutetaan vuosittain, 24 €, koko taloudelle. Koodi pysyy julkisena: kuka tahansa voi käyttää sitä kotonaan.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

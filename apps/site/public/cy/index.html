@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Gwahoddiad yn unig</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Dy</span> <span class="hero-word" style="--d:2">sinema,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">ym mhobman.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Beth wyliwn ni</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">heno?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">Sgrin hafan fel sinema, ffynonellau wedi’u trefnu ar dy gyfer, a chwarae sy’n cychwyn ar ei ben ei hun. Proffiliau i’r teulu cyfan, dy ffrindiau wrth law, a dy gynnydd yn dilyn di o un sgrin i’r llall.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android a phorwr. Nid yw Laststream yn cynnal cynnwys: mae’n darllen yr estyniadau a ffurfweddi di. Yn gweithio gydag ategion Stremio.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Sgrin hafan Laststream: rhesi o bosteri ffilmiau a chyfresi, gyda’r 10 uchaf y dydd." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Sgrin hafan Laststream gyda phoster mawr amlwg." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Tudalen deitl: crynodeb, sgoriau, argaeledd a’r botwm Chwarae." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Rhesi o ffilmiau yn Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Cyfresi poblogaidd gyda bathodynnau tymor newydd." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Tudalen ddarganfod gyda hidlau yn ôl genre, degawd a gwlad." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Proffil plant Léo, gyda’i argymhellion ei hun." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Sgrin nesaf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Sgrin flaenorol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Hafan</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Teitl</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Ffilmiau</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Cyfresi</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Darganfod</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Plant</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>Sgrin hafan fel sinema</strong> Poster mawr amlwg, rhesi i bori, traelars, casgliadau. Agora’r ap, dewisa rywbeth.</p>
+        <p class="zap-cap"><strong>Tudalen deitl glir</strong> Mae popeth yno cyn i ti wasgu chwarae.</p>
+        <p class="zap-cap"><strong>Ffilmiau</strong> Rhesi o bosteri i’w pori, gyda goreuon yr wythnos.</p>
+        <p class="zap-cap"><strong>Cyfresi poblogaidd</strong> Bathodynnau tymor newydd a’r 10 uchaf wythnosol.</p>
+        <p class="zap-cap"><strong>Darganfod</strong> Hidlau yn ôl genre, degawd, gwlad neu wasanaeth.</p>
+        <p class="zap-cap"><strong>Proffil plant.</strong> Caiff y cynnwys ei hidlo yn ôl oedran, yn seiliedig ar sgoriau oedran pan fyddant ar gael.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Dy dro di i newid sianel.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Prisiau</p>
-        <h2 id="tarif-title" class="display fill">Tair ffordd o ddefnyddio Laststream.</h2>
-        <p class="lead">Caiff y gwasanaeth ar-lein ei ariannu gan y bobl sy’n ei ddefnyddio. Mae’r cod yn parhau’n gyhoeddus: gall unrhyw un ei redeg gartref.</p>
+        <h2 id="tarif-title" class="display prix">€2 y mis<span class="prix-dot">.</span></h2>
+        <p class="lead">Telir yn flynyddol, €24, ar gyfer yr aelwyd gyfan. Mae’r cod yn parhau’n gyhoeddus: gall unrhyw un ei redeg gartref.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

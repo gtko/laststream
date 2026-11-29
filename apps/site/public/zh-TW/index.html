@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>僅限邀請</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">你的</span> <span class="hero-word" style="--d:2">電影院，</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">隨處可見。</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">今晚</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">看什麼？</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">電影院般的首頁、為你排序的來源，以及自動開始的播放。全家人都有個人檔案，好友就在身邊，你的進度也會跟著你切換畫面。</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows、Mac、Linux、Android 與瀏覽器。Laststream 不託管任何內容：它會讀取你設定的外掛。可搭配 Stremio 外掛使用。</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststream 首頁：電影與影集海報列，以及當日排行前 10。" fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="附有大型精選海報的 Laststream 首頁。" fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="作品頁：劇情簡介、評分、可看狀態與播放按鈕。" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream 中的電影列。" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="附有新一季標示的熱門影集。" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="探索頁面，可依類型、年代與國家篩選。" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Léo 的兒童檔案，有專屬推薦。" aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="下一個畫面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="上一個畫面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>首頁</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>詳情</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>電影</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>影集</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>探索</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>兒童</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>電影院般的首頁</strong> 大型精選海報、可瀏覽的列、預告片、系列作品。開啟應用程式，挑選一部吧。</p>
+        <p class="zap-cap"><strong>清楚的作品頁</strong> 按下播放前，所有資訊都在這裡。</p>
+        <p class="zap-cap"><strong>電影</strong> 一排排海報任你瀏覽，還有本週精選。</p>
+        <p class="zap-cap"><strong>熱門影集</strong> 新一季標示與每週排行前 10。</p>
+        <p class="zap-cap"><strong>探索</strong> 依類型、年代、國家或服務篩選。</p>
+        <p class="zap-cap"><strong>兒童檔案。</strong>內容依年齡過濾，前提是有分級資訊。</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">換你轉台了。</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">價格</p>
-        <h2 id="tarif-title" class="display fill">使用 Laststream 的三種方式。</h2>
-        <p class="lead">線上服務由使用者共同支持。程式碼保持公開：任何人都可以在家中執行。</p>
+        <h2 id="tarif-title" class="display prix">每月 €2<span class="prix-dot">。</span></h2>
+        <p class="lead">按年付費，€24，全家共用。程式碼保持公開：任何人都可以在家中執行。</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Kun med invitation</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Din</span> <span class="hero-word" style="--d:2">biograf,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">overalt.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Hvad skal vi</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">se i aften?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">En startskærm i biografstil, kilder sorteret for dig, og afspilning, der starter af sig selv. Profiler til hele familien, dine venner lige ved hånden, og dit forløb følger dig fra skærm til skærm.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android og browser. Laststream hoster intet indhold: den læser de tilføjelser, du opsætter. Virker med Stremio-tilføjelser.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststreams startskærm: rækker af film- og seriplakater med dagens Top 10." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststreams startskærm med en stor fremhævet plakat." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="En titelside: synopsis, bedømmelser, tilgængelighed og knappen Afspil." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Rækker af film i Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Populære serier med mærker for nye sæsoner." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Udforsk-side med filtre efter genre, årti og land." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Léos børneprofil, med sine egne anbefalinger." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Næste skærm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Forrige skærm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Hjem</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Titel</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Film</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Serier</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Udforsk</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Børn</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>En startskærm i biografstil</strong> En stor fremhævet plakat, rækker at browse i, trailere, samlinger. Åbn appen, og vælg noget.</p>
+        <p class="zap-cap"><strong>En tydelig titelside</strong> Alt er der, før du trykker på afspil.</p>
+        <p class="zap-cap"><strong>Film</strong> Plakatrækker at bladre i, med ugens bedste.</p>
+        <p class="zap-cap"><strong>Populære serier</strong> Mærker for nye sæsoner og den ugentlige top 10.</p>
+        <p class="zap-cap"><strong>Udforsk</strong> Filtrer efter genre, årti, land eller tjeneste.</p>
+        <p class="zap-cap"><strong>En børneprofil.</strong> Indhold filtreres efter alder, baseret på aldersvurderinger, når de findes.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Din tur til at zappe.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Priser</p>
-        <h2 id="tarif-title" class="display fill">Tre måder at bruge Laststream på.</h2>
-        <p class="lead">Onlinetjenesten finansieres af de mennesker, der bruger den. Koden forbliver offentlig: alle kan køre den hjemme.</p>
+        <h2 id="tarif-title" class="display prix">€2 pr. måned<span class="prix-dot">.</span></h2>
+        <p class="lead">Betales årligt, €24, for hele husstanden. Koden forbliver offentlig: alle kan køre den hjemme.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Samo na poziv</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Tvoje</span> <span class="hero-word" style="--d:2">kino,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">svugdje.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Što gledamo</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">večeras?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">Početni zaslon kao u kinu, izvori sortirani za tebe i reprodukcija koja počinje sama. Profili za cijelu obitelj, prijatelji pri ruci, a tvoj napredak prati te s jednog ekrana na drugi.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android i preglednik. Laststream ne hostira sadržaj: čita dodatke koje podesiš. Radi s Stremio dodacima.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Početni zaslon Laststreama: redovi plakata filmova i serija, s Top 10 dana." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Početni zaslon Laststreama s velikim istaknutim plakatom." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Stranica naslova: sinopsis, ocjene, dostupnost i gumb Reprodukcija." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Redovi filmova u Laststreamu." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Popularne serije s oznakama novih sezona." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Stranica Otkrij s filtrima po žanru, desetljeću i državi." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Léov dječji profil, s vlastitim preporukama." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Sljedeći zaslon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Prethodni zaslon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Početna</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Naslov</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Filmovi</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Serije</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Otkrij</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Djeca</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>Početni zaslon kao u kinu</strong> Veliki istaknuti plakat, redovi za pregled, trailere, zbirke. Otvori aplikaciju, odaberi nešto.</p>
+        <p class="zap-cap"><strong>Jasna naslovnica</strong> Sve je tu prije nego pritisneš reprodukciju.</p>
+        <p class="zap-cap"><strong>Filmovi</strong> Redovi plakata za pregledavanje, uz najbolje od tjedna.</p>
+        <p class="zap-cap"><strong>Popularne serije</strong> Oznake novih sezona i tjedni Top 10.</p>
+        <p class="zap-cap"><strong>Otkrij</strong> Filtri po žanru, desetljeću, državi ili usluzi.</p>
+        <p class="zap-cap"><strong>Dječji profil.</strong> Sadržaj se filtrira po dobi, na temelju dobnih oznaka kad su dostupne.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Tvoj je red za prebacivanje.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Cijena</p>
-        <h2 id="tarif-title" class="display fill">Tri načina korištenja Laststreama.</h2>
-        <p class="lead">Online uslugu financiraju ljudi koji je koriste. Kod je javan: svatko ga može pokrenuti kod kuće.</p>
+        <h2 id="tarif-title" class="display prix">2 € mjesečno<span class="prix-dot">.</span></h2>
+        <p class="lead">Plaća se godišnje, 24 €, za cijelo kućanstvo. Kod je javan: svatko ga može pokrenuti kod kuće.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

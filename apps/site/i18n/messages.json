@@ -201,7 +201,7 @@
  "<span class=\"dot\" aria-hidden=\"true\"></span>Invitation only": [
   "/en/"
  ],
- "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">Your</span> <span class=\"hero-word\" style=\"--d:2\">cinema,</span></span> <span class=\"hero-line\"><span class=\"hero-word grad\" style=\"--d:3\">everywhere.</span></span>": [
+ "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">What are we</span></span> <span class=\"hero-line\"><span class=\"hero-word grad\" style=\"--d:3\">watching tonight?</span></span>": [
   "/en/"
  ],
  "<span class=\"inv-n\">Link 1</span><code>laststream…/?invite=••••</code><span class=\"pill pill-free\">Free</span>": [
@@ -232,6 +232,9 @@
   "/en/"
  ],
  "<strong>2 tickets per account.</strong> You'll find them in Settings, under \"My invitations\".": [
+  "/en/"
+ ],
+ "<strong>A cinema-style home screen</strong> A large featured poster, rows to browse, trailers, collections. Open the app, pick something.": [
   "/en/"
  ],
  "<strong>A cinema-style home screen</strong> Poster rows and the Top 10 of the day.": [
@@ -271,6 +274,9 @@
   "/en/"
  ],
  "<strong>Laststream does not provide or install any Stremio add-ons.</strong> The subscription pays for the service (accounts, sync, apps), not for content: you add the sources you use yourself.": [
+  "/en/"
+ ],
+ "<strong>Movies</strong> Poster rows to browse, with the week's top picks.": [
   "/en/"
  ],
  "<strong>No account?</strong> A guest can join without an account, through an invitation link.": [
@@ -542,6 +548,9 @@
   "/en/guides/share-your-library/",
   "/en/guides/watch-party/"
  ],
+ "Billed yearly, €24, for the whole household. The code stays public: anyone can also run it at home.": [
+  "/en/"
+ ],
  "Bottom of the “New profile” window: the 4 PIN boxes and the “Create profile” button are framed.": [
   "/en/guides/create-a-profile/"
  ],
@@ -678,6 +687,9 @@
  ],
  "Detected: macOS": [
   "app.js"
+ ],
+ "Discover": [
+  "/en/"
  ],
  "Discover page with filters by genre, decade and country.": [
   "/en/"
@@ -991,6 +1003,9 @@
  "Hit play": [
   "/en/"
  ],
+ "Home": [
+  "/en/"
+ ],
  "Home of the kids profile Lina, with the animated film “Petit Renard et la forêt”; its avatar is framed.": [
   "/en/guides/kids-profile/"
  ],
@@ -1136,6 +1151,9 @@
  "Keep “Private” (1) for your guests only, or pick “Public” to list the room under “Watch parties”.": [
   "/en/guides/watch-party/"
  ],
+ "Kids": [
+  "/en/"
+ ],
  "Kids TV": [
   "/en/guides/kids-profile/"
  ],
@@ -1173,9 +1191,6 @@
   "/en/"
  ],
  "Laststream home screen with a large featured poster.": [
-  "/en/"
- ],
- "Laststream home screen: rows of movie and series posters, with the Top 10 of the day.": [
   "/en/"
  ],
  "Laststream home, avatar menu open: the avatar and the “Switch profile” entry are framed.": [
@@ -1356,6 +1371,9 @@
  "Messages and chats": [
   "/en/"
  ],
+ "Movies": [
+  "/en/"
+ ],
  "My invitations": [
   "/en/"
  ],
@@ -1373,6 +1391,9 @@
  ],
  "New for kids": [
   "/en/guides/kids-profile/"
+ ],
+ "Next screen": [
+  "/en/"
  ],
  "No": [
   "/en/guides/kids-profile/"
@@ -1600,6 +1621,9 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/"
  ],
+ "Previous screen": [
+  "/en/"
+ ],
  "Pricing": [
   "/en/",
   "/en/delete-account/",
@@ -1693,6 +1717,9 @@
  ],
  "Send the link however you like (message, email…). The ticket shows “Sent, pending” until they create their account.": [
   "/en/guides/invite-someone/"
+ ],
+ "Series": [
+  "/en/"
  ],
  "Series and episodes card: “Skip intro” and “Play next episode” are numbered 1 and 2.": [
   "/en/guides/playback-comfort/"
@@ -1978,9 +2005,6 @@
  "The online service costs €24 per year (€2 a month), as a supporter subscription that covers your whole household. Love it? With \"Support, I love it\" you pick your own yearly amount, from €24 with no ceiling. Invited by a friend, your first year is €12. You can also run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": [
   "/en/"
  ],
- "The online service is funded by the people who use it. The code stays public: anyone can run it at home.": [
-  "/en/"
- ],
  "The online service requires an account, opened by invitation with a referral ticket. Accounts are for adults only; the holder can create profiles for their household, including kids profiles they supervise. Keep your password secret: you are responsible for what is done with your account.": [
   "/en/terms/"
  ],
@@ -2067,9 +2091,6 @@
  "Three steps. A few minutes.": [
   "/en/"
  ],
- "Three ways to use Laststream.": [
-  "/en/"
- ],
  "Tick the friends to invite (2), then “Open the waiting room” (3).": [
   "/en/guides/watch-party/"
  ],
@@ -2080,6 +2101,9 @@
   "/en/guides/invite-someone/"
  ],
  "Time watched, favorite genres, monthly trends. Everything stays on your account.": [
+  "/en/"
+ ],
+ "Title": [
   "/en/"
  ],
  "Titles in your library, and friends to see them.": [
@@ -2349,6 +2373,9 @@
  "Your rights": [
   "/en/privacy/"
  ],
+ "Your turn to zap.": [
+  "/en/"
+ ],
  "every 24 h": [
   "/en/guides/live-tv/"
  ],
@@ -2423,5 +2450,8 @@
  ],
  "…then “Don’t suggest on Home”.": [
   "/en/guides/clean-up-recommendations/"
+ ],
+ "€2 a month<span class=\"prix-dot\">.</span>": [
+  "/en/"
  ]
 }

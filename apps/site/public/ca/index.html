@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Només amb invitació</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">El</span> <span class="hero-word" style="--d:2">teu cinema,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">a tot arreu.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Aquesta nit,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">què mirem?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">Una pantalla d’inici com un cinema, fonts ordenades per a tu i una reproducció que s’inicia sola. Perfils per a tota la família, els teus amics a l’abast i el teu progrés et segueix de pantalla en pantalla.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android i navegador. Laststream no allotja cap contingut: llegeix les extensions que configures. Funciona amb complements de Stremio.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Pantalla d’inici de Laststream: files de pòsters de pel·lícules i sèries, amb el Top 10 del dia." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Pantalla d’inici de Laststream amb un gran pòster destacat." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Una pàgina de títol: sinopsi, valoracions, disponibilitat i el botó de reproducció." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Files de pel·lícules a Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Sèries populars amb insígnies de nova temporada." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Pàgina Descobreix amb filtres per gènere, dècada i país." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="El perfil infantil de Léo, amb les seves pròpies recomanacions." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Pantalla següent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Pantalla anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Inici</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Fitxa</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Pel·lícules</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Sèries</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Descobreix</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Infantil</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>Una pantalla d’inici com un cinema</strong> Un gran pòster destacat, files per explorar, tràilers, col·leccions. Obre l’app i tria alguna cosa.</p>
+        <p class="zap-cap"><strong>Una pàgina de títol clara</strong> Tot és allà abans de donar a reproduir.</p>
+        <p class="zap-cap"><strong>Pel·lícules</strong> Files de pòsters per recórrer, amb el millor de la setmana.</p>
+        <p class="zap-cap"><strong>Sèries populars</strong> Insígnies de nova temporada i el top 10 setmanal.</p>
+        <p class="zap-cap"><strong>Descobreix</strong> Filtres per gènere, dècada, país o servei.</p>
+        <p class="zap-cap"><strong>Un perfil infantil.</strong> El contingut es filtra per edat, segons les qualificacions disponibles.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Et toca fer zàping.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Preus</p>
-        <h2 id="tarif-title" class="display fill">Tres maneres d’usar Laststream.</h2>
-        <p class="lead">El servei en línia es finança amb les persones que l’usen. El codi continua essent públic: qualsevol pot executar-lo a casa.</p>
+        <h2 id="tarif-title" class="display prix">2 € al mes<span class="prix-dot">.</span></h2>
+        <p class="lead">Es paga a l’any, 24 €, per a tota la llar. El codi continua essent públic: qualsevol pot executar-lo a casa.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

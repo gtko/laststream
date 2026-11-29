@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Nur per invito</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Via</span> <span class="hero-word" style="--d:2">kinejo,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">ĉie.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Kion ni spektos</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">ĉi-vespere?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">Hejma ekrano kiel kinejo, fontoj ordigitaj por vi, kaj reproduktado kiu komenciĝas memstare. Profiloj por la tuta familio, viaj amikoj proksime, kaj via progreso sekvas vin de unu ekrano al la sekva.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android kaj retumilo. Laststream gastigas neniun enhavon: ĝi legas la aldonaĵojn, kiujn vi agordas. Funkcias kun Stremio-aldonaĵoj.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Hejma ekrano de Laststream: vicoj de filmaj kaj televidseriaj afiŝoj, kun la Plej bonaj 10 de la tago." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Hejma ekrano de Laststream kun granda elstara afiŝo." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Titolpaĝo: resumo, takso, havebleco kaj la butono Reprodukti." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Vicoj de filmoj en Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Popularaj televidserioj kun insignoj de nova sezono." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Paĝo Eltrovi kun filtriloj laŭ ĝenro, jardeko kaj lando." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Infana profilo de Léo, kun siaj propraj rekomendoj." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Sekva ekrano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Antaŭa ekrano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Hejmo</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Titolo</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Filmoj</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Serioj</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Eltrovi</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Infanoj</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>Hejma ekrano kiel kinejo</strong> Granda elstara afiŝo, vicoj por foliumi, antaŭvidoj, kolektoj. Malfermu la aplikaĵon, elektu ion.</p>
+        <p class="zap-cap"><strong>Klara titolpaĝo</strong> Ĉio estas tie antaŭ ol vi komencas reprodukti.</p>
+        <p class="zap-cap"><strong>Filmoj</strong> Afiŝvicoj por foliumi, kun la plej bonaj de la semajno.</p>
+        <p class="zap-cap"><strong>Popularaj televidserioj</strong> Insignoj de nova sezono kaj la semajna Plej bonaj 10.</p>
+        <p class="zap-cap"><strong>Eltrovi</strong> Filtriloj laŭ ĝenro, jardeko, lando aŭ servo.</p>
+        <p class="zap-cap"><strong>Infana profilo.</strong> Enhavo estas filtrita laŭ aĝo, surbaze de aĝaj klasifikoj kiam ili haveblas.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Via vico ŝanĝi kanalon.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Prezoj</p>
-        <h2 id="tarif-title" class="display fill">Tri manieroj uzi Laststream.</h2>
-        <p class="lead">La reta servo estas financata de la homoj, kiuj uzas ĝin. La kodo restas publika: ĉiu povas ruli ĝin hejme.</p>
+        <h2 id="tarif-title" class="display prix">€2 monate<span class="prix-dot">.</span></h2>
+        <p class="lead">Pagata jare, €24, por la tuta hejmanaro. La kodo restas publika: ĉiu povas ruli ĝin hejme.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

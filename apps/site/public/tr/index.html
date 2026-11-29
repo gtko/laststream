@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Yalnızca davetle</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Sinemanız,</span> <span class="hero-word" style="--d:2">her</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">yerde.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Bu akşam</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">ne izliyoruz?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">Sinema tarzı bir ana ekran, senin için sıralanmış kaynaklar ve kendiliğinden başlayan oynatma. Tüm aile için profiller, yakınındaki arkadaşların ve ilerlemen bir ekrandan diğerine seninle gelir.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android ve tarayıcı. Laststream içerik barındırmaz: yapılandırdığın eklentileri okur. Stremio eklentileriyle çalışır.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststream ana ekranı: film ve dizi afiş sıraları, günün ilk 10’uyla." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Büyük öne çıkan afişli Laststream ana ekranı." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Bir içerik sayfası: özet, puanlar, erişilebilirlik ve Oynat düğmesi." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream’de film sıraları." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Yeni sezon rozetli popüler diziler." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Tür, on yıl ve ülkeye göre filtreli Keşfet sayfası." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Léo’nun çocuk profili, kendi önerileriyle." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Sonraki ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Önceki ekran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Ana sayfa</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Detay</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Filmler</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Diziler</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Keşfet</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Çocuk</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>Sinema tarzı bir ana ekran</strong> Büyük öne çıkan bir afiş, göz atılacak sıralar, fragmanlar, koleksiyonlar. Uygulamayı aç, bir şey seç.</p>
+        <p class="zap-cap"><strong>Net bir içerik sayfası</strong> Oynat’a basmadan önce her şey orada.</p>
+        <p class="zap-cap"><strong>Filmler</strong> Göz atılacak afiş sıraları ve haftanın en iyileri.</p>
+        <p class="zap-cap"><strong>Popüler diziler</strong> Yeni sezon rozetleri ve haftalık ilk 10.</p>
+        <p class="zap-cap"><strong>Keşfet</strong> Türe, on yıla, ülkeye veya hizmete göre filtrele.</p>
+        <p class="zap-cap"><strong>Bir çocuk profili.</strong> İçerikler, yaş derecelendirmeleri mevcut olduğunda bunlara göre, yaşa göre filtrelenir.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Kanal değiştirme sırası sizde.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Fiyatlandırma</p>
-        <h2 id="tarif-title" class="display fill">Laststream’i kullanmanın üç yolu.</h2>
-        <p class="lead">Çevrimiçi hizmet, onu kullanan insanlar tarafından finanse edilir. Kod herkese açık kalır: herkes evinde çalıştırabilir.</p>
+        <h2 id="tarif-title" class="display prix">Ayda 2 €<span class="prix-dot">.</span></h2>
+        <p class="lead">Yıllık ödenir, 24 €, tüm hane için. Kod herkese açık kalır: herkes evinde çalıştırabilir.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

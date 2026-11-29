@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Hanya dengan undangan</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Bioskopmu,</span> <span class="hero-word" style="--d:2">di mana</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">saja.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Malam ini</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">nonton apa?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">Beranda ala bioskop, sumber diurutkan untukmu, dan pemutaran yang mulai sendiri. Profil untuk seluruh keluarga, teman-temanmu dekat di tangan, dan progresmu mengikutimu dari satu layar ke layar berikutnya.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android, dan browser. Laststream tidak meng-host konten: ia membaca ekstensi yang kamu atur. Berfungsi dengan add-on Stremio.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Beranda Laststream: deretan poster film dan serial, dengan Top 10 hari ini." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Beranda Laststream dengan poster unggulan besar." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Halaman judul: sinopsis, rating, ketersediaan, dan tombol Putar." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Deretan film di Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Serial populer dengan lencana musim baru." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Halaman Jelajahi dengan filter menurut genre, dekade, dan negara." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Profil anak Léo, dengan rekomendasinya sendiri." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Layar berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Layar sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Beranda</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Detail</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Film</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Serial</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Jelajahi</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Anak</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>Beranda ala bioskop</strong> Poster unggulan besar, deretan untuk dijelajahi, trailer, koleksi. Buka aplikasinya, pilih sesuatu.</p>
+        <p class="zap-cap"><strong>Halaman judul yang jelas</strong> Semua informasi sudah ada sebelum kamu menekan putar.</p>
+        <p class="zap-cap"><strong>Film</strong> Deretan poster untuk dijelajahi, dengan pilihan terbaik minggu ini.</p>
+        <p class="zap-cap"><strong>Serial populer</strong> Lencana musim baru dan top 10 mingguan.</p>
+        <p class="zap-cap"><strong>Jelajahi</strong> Filter menurut genre, dekade, negara, atau layanan.</p>
+        <p class="zap-cap"><strong>Profil anak.</strong> Konten difilter menurut usia, berdasarkan rating usia jika tersedia.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Giliranmu ganti saluran.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Harga</p>
-        <h2 id="tarif-title" class="display fill">Tiga cara menggunakan Laststream.</h2>
-        <p class="lead">Layanan online didanai oleh orang-orang yang memakainya. Kodenya tetap publik: siapa pun bisa menjalankannya di rumah.</p>
+        <h2 id="tarif-title" class="display prix">€2 sebulan<span class="prix-dot">.</span></h2>
+        <p class="lead">Dibayar tahunan, €24, untuk seluruh rumah tangga. Kodenya tetap publik: siapa pun bisa menjalankannya di rumah.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>
