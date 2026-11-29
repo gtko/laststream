@@ -89,12 +89,13 @@ function chosenCents(p, max) {
 function ctaText(p, prefix, max, trial) {
   const cents = chosenCents(p, max);
   if (cents === null) return tr('{prefix} · choisis ton montant', { prefix });
-  if (trial) return tr('{prefix} · essai {hours} h pour {money}', { prefix, hours: trial.days * 24, money: money(trial.amount, trial.currency) });
+  if (trial) return tr('{prefix} · essai {hours} h pour {money}', { prefix, ...trialArgs(trial) });
   return tr('{prefix} · {money} par {interval}', { prefix, money: money(cents === undefined ? p.amount : cents, p.currency), interval: per(p.interval) });
 }
 
 /** Essai payant proposé au compte (GET /user/billing), ou null. */
 const trialOf = (b) => (b && b.trial) || null;
+const trialArgs = (t) => ({ hours: t.days * 24, money: money(t.amount, t.currency) });
 
 /** Les deux tarifs, sous forme de choix ; `half` : remise filleul (tarif de base seulement) ; `trial` : essai payant. */
 function tiersHTML(p, half, trial) {
@@ -116,7 +117,7 @@ function tiersHTML(p, half, trial) {
         (half ? ' ' + tr('La remise du billet de parrainage vaut pour le tarif de base.') : '') + '</p>' +
     '</div>' +
     (trial
-      ? '<p class="sub-trial">' + esc(tr('Essai de {hours} h pour {money}. Le premier prélèvement annuel a lieu à la fin de l’essai : résilie avant pour ne rien payer de plus.', { hours: trial.days * 24, money: money(trial.amount, trial.currency) })) + '</p>'
+      ? '<p class="sub-trial">' + esc(tr('Essai de {hours} h pour {money}. Le premier prélèvement annuel a lieu à la fin de l’essai : résilie avant pour ne rien payer de plus.', trialArgs(trial))) + '</p>'
       : '');
 }
 
