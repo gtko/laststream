@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.93 – 2026-11-29
+
+- LAST-1665 Landing : mur d'affiches, télé à zapper et prix en grand (#74) — @gtko
+
 ## v1.0.92 – 2026-11-29
 
 - LAST-1651 Forum public sur le service en ligne même sans Stripe (#73) — @gtko
