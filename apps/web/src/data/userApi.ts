@@ -204,6 +204,8 @@ export interface BillingDto {
   price?: { amount: number; currency: string; interval: string } | null;
   /** Plus grand montant accepté pour le tarif « J'adore » (centimes). */
   maxAmount?: number;
+  /** Essai payant proposé à ce compte (une fois) : prix ponctuel et durée en jours. */
+  trial?: { amount: number; currency: string; days: number } | null;
   referral?: { discount: boolean; rewardMonths: number; earnedMonths: number };
 }
 /*

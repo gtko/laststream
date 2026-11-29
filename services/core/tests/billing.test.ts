@@ -37,6 +37,7 @@ function fakeStripe() {
     const form = new URLSearchParams(typeof init?.body === 'string' ? init.body : '');
     calls.push({ method, path: url.pathname, form });
     const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+    if (url.pathname === '/v1/prices/price_trial') return json({ unit_amount: 50, currency: 'eur', product: 'prod_test' });
     if (url.pathname === '/v1/prices/price_test') return json({ unit_amount: 2400, currency: 'eur', recurring: { interval: 'year' }, product: 'prod_test' });
     if (url.pathname === '/v1/checkout/sessions') return json({ url: 'https://checkout.stripe.com/c/pay/test' });
     if (url.pathname === '/v1/billing_portal/sessions') return json({ url: 'https://billing.stripe.com/p/session/test' });
@@ -119,7 +120,7 @@ afterEach(async () => {
 });
 
 describe('règles d accès (unitaires)', () => {
-  const config = { secretKey: 'sk', priceId: 'p', webhookSecret: undefined, referralCouponId: undefined, freeUntil: undefined, referralRewardMonths: 6, automaticTax: false, publicUrl: undefined };
+  const config = { secretKey: 'sk', priceId: 'p', webhookSecret: undefined, referralCouponId: undefined, freeUntil: undefined, referralRewardMonths: 6, automaticTax: false, publicUrl: undefined, trialPriceId: undefined, trialDays: 2, portalConfigurationId: undefined };
   const now = Date.parse('2027-01-01T00:00:00Z');
 
   it('serveur sans Stripe : accès libre ; propriétaire : toujours', () => {
@@ -259,6 +260,55 @@ describe('paiement', () => {
     if (sub !== undefined) sub.status = 'canceled';
     await sendEvent({ id: 'evt_del', type: 'customer.subscription.deleted', data: { object: { id: 'sub_1' } } });
     expect((await request(app, 'GET', '/user/invites', { token: bob.token })).status).toBe(402);
+  });
+});
+
+describe('essai payant (48 h à 0,50 €)', () => {
+  it('nouveau compte : 0,50 € tout de suite, puis 2 jours d essai avant le prix annuel ; proposé dans GET /billing', async () => {
+    enableBilling({ STRIPE_TRIAL_PRICE_ID: 'price_trial' });
+    const billing = await request<{ trial: { amount: number; days: number } | null }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } });
+    expect(billing.body.trial).toEqual({ amount: 50, currency: 'eur', days: 2 });
+    const res = await request(app, 'POST', '/user/billing/checkout', { token: bob.token, headers: { 'x-profile-id': bob.profile }, body: { amount: 5000 } });
+    expect(res.status).toBe(200);
+    const call = stripe.calls.find((c) => c.path === '/v1/checkout/sessions');
+    expect(call?.form.get('line_items[0][price_data][unit_amount]')).toBe('5000');
+    expect(call?.form.get('line_items[1][price]')).toBe('price_trial');
+    expect(call?.form.get('subscription_data[trial_period_days]')).toBe('2');
+    expect(call?.form.get('subscription_data[metadata][paid_trial]')).toBe('1');
+  });
+
+  it('pas d essai sans prix d essai configuré, ni pour un compte déjà abonné une fois', async () => {
+    enableBilling();
+    await request(app, 'POST', '/user/billing/checkout', { token: bob.token, headers: { 'x-profile-id': bob.profile }, body: {} });
+    expect(stripe.calls.at(-1)?.form.has('subscription_data[trial_period_days]')).toBe(false);
+    enableBilling({ STRIPE_TRIAL_PRICE_ID: 'price_trial' });
+    await subscribe(bob, 1);
+    await sendEvent({ id: 'evt_del_1', type: 'customer.subscription.deleted', data: { object: { id: 'sub_1' } } });
+    stripe.subs.get('sub_1')!.status = 'canceled';
+    await sendEvent({ id: 'evt_upd_1', type: 'customer.subscription.updated', data: { object: { id: 'sub_1' } } });
+    expect((await request<{ trial: unknown }>(app, 'GET', '/user/billing', { token: bob.token, headers: { 'x-profile-id': bob.profile } })).body.trial).toBeNull();
+    await request(app, 'POST', '/user/billing/checkout', { token: bob.token, headers: { 'x-profile-id': bob.profile }, body: {} });
+    const call = stripe.calls.filter((c) => c.path === '/v1/checkout/sessions').at(-1);
+    expect(call?.form.has('line_items[1][price]')).toBe(false);
+    expect(call?.form.has('subscription_data[trial_period_days]')).toBe(false);
+  });
+
+  it('la facture de 0,50 € ne compte pas comme premier paiement : le parrain est récompensé à la fin de l essai', async () => {
+    enableBilling({ STRIPE_TRIAL_PRICE_ID: 'price_trial' });
+    const id = await accountId(carol);
+    stripe.subs.set('sub_2', {
+      id: 'sub_2', customer: 'cus_2', status: 'trialing', current_period_end: Math.floor(Date.now() / 1000) + 2 * 86400,
+      trial_end: Math.floor(Date.now() / 1000) + 2 * 86400, cancel_at_period_end: false, metadata: { account_id: id, paid_trial: '1' },
+    });
+    await sendEvent({ id: 'evt_co_t', type: 'checkout.session.completed', data: { object: { client_reference_id: id, customer: 'cus_2', subscription: 'sub_2' } } });
+    await sendEvent({ id: 'evt_inv_t', type: 'invoice.paid', data: { object: { customer: 'cus_2', subscription: 'sub_2', amount_paid: 25, billing_reason: 'subscription_create' } } });
+    // Pendant l'essai : la filleule a accès, le parrain n'a encore rien gagné.
+    expect((await request(app, 'GET', '/user/invites', { token: carol.token })).status).toBe(200);
+    expect((await request(app, 'GET', '/user/invites', { token: bob.token, headers: { 'x-profile-id': bob.profile } })).status).toBe(402);
+    // Fin de l'essai : premier prélèvement annuel.
+    stripe.subs.set('sub_2', { ...stripe.subs.get('sub_2')!, status: 'active', current_period_end: Math.floor(Date.now() / 1000) + YEAR });
+    await sendEvent({ id: 'evt_inv_t2', type: 'invoice.paid', data: { object: { customer: 'cus_2', subscription: 'sub_2', amount_paid: 1200, billing_reason: 'subscription_cycle' } } });
+    expect((await request(app, 'GET', '/user/invites', { token: bob.token, headers: { 'x-profile-id': bob.profile } })).status).toBe(200);
   });
 });
 

@@ -117,14 +117,19 @@ function chosenCents(p, max) {
 }
 
 /** Texte du bouton de paiement selon le tarif choisi. */
-function ctaText(p, prefix, max) {
+function ctaText(p, prefix, max, trial) {
   const cents = chosenCents(p, max);
   if (cents === null) return tr('{prefix} · choisis ton montant', { prefix });
+  if (trial) return tr('{prefix} · essai {hours} h pour {money}', { prefix, ...trialArgs(trial) });
   return tr('{prefix} · {money} par {interval}', { prefix, money: money(cents === undefined ? p.amount : cents, p.currency), interval: per(p.interval) });
 }
 
-/** Les deux tarifs, sous forme de choix ; `half` : remise filleul (tarif de base seulement). */
-function tiersHTML(p, half) {
+/** Essai payant proposé au compte (GET /user/billing), ou null. */
+const trialOf = (b) => (b && b.trial) || null;
+const trialArgs = (t) => ({ hours: t.days * 24, money: money(t.amount, t.currency) });
+
+/** Les deux tarifs, sous forme de choix ; `half` : remise filleul (tarif de base seulement) ; `trial` : essai payant. */
+function tiersHTML(p, half, trial) {
   if (!tier.euros) tier.euros = String(Math.max(50, minEuros(p)));
   const opt = (kind, title, price, sub) =>
     '<button type="button" class="sub-tier' + (tier.kind === kind ? ' is-on' : '') + '" role="radio" aria-checked="' + (tier.kind === kind) + '" data-tier="' + kind + '">' +
@@ -141,11 +146,14 @@ function tiersHTML(p, half) {
       '<div class="sub-jadore-row"><div class="auth-input sub-amount-input"><input id="sub-amount" type="text" inputmode="numeric" autocomplete="off" value="' + esc(tier.euros) + '" data-tier-amount aria-describedby="sub-amount-hint"><span class="sub-cur">€</span></div>' + chips + '</div>' +
       '<p class="sub-jadore-hint" id="sub-amount-hint">' + tr('{base} minimum, en euros entiers. Le même montant est prélevé chaque {v}, résiliable quand tu veux.', { base: esc(base), v: (p.interval === 'month' ? 'mois' : tr('année')) }) +
         (half ? ' ' + tr('La remise du billet de parrainage vaut pour le tarif de base.') : '') + '</p>' +
-    '</div>';
+    '</div>' +
+    (trial
+      ? '<p class="sub-trial">' + esc(tr('Essai de {hours} h pour {money}. Le premier prélèvement annuel a lieu à la fin de l’essai : résilie avant pour ne rien payer de plus.', trialArgs(trial))) + '</p>'
+      : '');
 }
 
 /** Met à jour le choix et le bouton sans redessiner (la saisie garde le focus). */
-function syncTier(hostEl, p, max) {
+function syncTier(hostEl, p, max, trial) {
   hostEl.querySelectorAll('[data-tier]').forEach((b) => {
     const on = b.getAttribute('data-tier') === tier.kind;
     b.classList.toggle('is-on', on);
@@ -155,7 +163,7 @@ function syncTier(hostEl, p, max) {
   if (box) box.hidden = tier.kind !== 'jadore';
   const cta = hostEl.querySelector('[data-tier-cta]');
   if (cta && !cta.hasAttribute('data-busy')) {
-    cta.textContent = ctaText(p, cta.getAttribute('data-tier-cta') || '', max);
+    cta.textContent = ctaText(p, cta.getAttribute('data-tier-cta') || '', max, trial);
     cta.toggleAttribute('disabled', chosenCents(p, max) === null);
   }
   const input = hostEl.querySelector('[data-tier-amount]');
@@ -195,9 +203,9 @@ function subscribeHTML(b, state) {
     ? '<button type="button" class="btn auth-btn auth-btn-alt" data-sub-claim>' + tr('Je suis le titulaire du compte') + '</button>'
     : '';
   const actions = canManage
-    ? tiersHTML(p, half) +
+    ? tiersHTML(p, half, trialOf(b)) +
       '<button type="button" class="btn btn-primary auth-btn" data-sub-checkout data-tier-cta="Activer mon accès"' + (state.busy ? ' data-busy' : '') + (state.busy || invalid ? ' disabled' : '') + '>' +
-        (state.busy === 'checkout' ? SPIN + tr('Ouverture du paiement…') : esc(ctaText(p, tr('Activer mon accès'), max))) + '</button>' +
+        (state.busy === 'checkout' ? SPIN + tr('Ouverture du paiement…') : esc(ctaText(p, tr('Activer mon accès'), max, trialOf(b)))) + '</button>' +
       (b && b.hasCustomer ? '<button type="button" class="btn auth-btn auth-btn-alt" data-sub-portal' + (state.busy ? ' disabled' : '') + '>' + tr('Gérer mon abonnement') + '</button>' : '') +
       '<button type="button" class="auth-link" data-sub-check' + (state.busy ? ' disabled' : '') + '>' + (state.busy === 'check' ? tr('Vérification…') : tr('J’ai payé, vérifier')) + '</button>'
     : '<p class="auth-note">' + tr('Seul le titulaire du compte peut activer l’abonnement. Il couvre tout le foyer : demande-lui de le renouveler.') + '</p>' +
@@ -309,7 +317,7 @@ document.addEventListener('click', (e) => {
     if (pick) { tier.kind = 'jadore'; tier.euros = pick; const input = tierHost.querySelector('[data-tier-amount]'); if (input) input.value = pick; }
     else tier.kind = tierBtn.getAttribute('data-tier') === 'jadore' ? 'jadore' : 'standard';
     const b = tierHost.classList.contains('sub-panel') ? current : cardBilling;
-    syncTier(tierHost, priceOf(b), b && b.maxAmount);
+    syncTier(tierHost, priceOf(b), b && b.maxAmount, trialOf(b));
     if (tier.kind === 'jadore' && !pick) { const input = tierHost.querySelector('[data-tier-amount]'); if (input) input.focus(); }
     return;
   }
@@ -350,7 +358,7 @@ document.addEventListener('input', (e) => {
   tier.kind = 'jadore';
   tier.euros = input.value;
   const b = tierHost.classList.contains('sub-panel') ? current : cardBilling;
-  syncTier(tierHost, priceOf(b), b && b.maxAmount);
+  syncTier(tierHost, priceOf(b), b && b.maxAmount, trialOf(b));
 });
 
 // ---------- Réglages : carte « Abonnement de soutien » ----------
@@ -391,7 +399,7 @@ function statusText(b) {
   if (b.reason === 'owner') return tr('Compte propriétaire du serveur : accès sans abonnement.');
   if (b.reason === 'paid' && b.subscribed) {
     if (b.cancelAtPeriodEnd) return tr('Abonnement résilié : ton accès reste ouvert jusqu’au {paidUntil}.', { paidUntil: day(b.paidUntil) });
-    if (b.status === 'trialing' && b.paidUntil) return tr('Abonnement actif. Prochain prélèvement le {paidUntil}.', { paidUntil: day(b.paidUntil) });
+    if (b.status === 'trialing' && b.paidUntil) return tr('Essai en cours : premier prélèvement annuel le {paidUntil}.', { paidUntil: day(b.paidUntil) });
     if (b.status === 'past_due') return tr('Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.');
     return tr('Abonnement actif, renouvelé le {paidUntil}.', { paidUntil: day(b.paidUntil) });
   }
@@ -409,8 +417,8 @@ function billingCardBody(b) {
   const canSubscribe = manage && !b.subscribed && b.reason !== 'owner';
   const half = b.referral && b.referral.discount;
   const subscribeRow = canSubscribe
-    ? '<div class="sub-card-tiers" data-tier-host>' + tiersHTML(p, half) +
-        '<button type="button" class="btn btn-primary btn-sm" data-bill-checkout data-tier-cta="S’abonner"' + (chosenCents(p, b.maxAmount) === null ? ' disabled' : '') + '>' + esc(ctaText(p, tr('S’abonner'), b.maxAmount)) + '</button></div>'
+    ? '<div class="sub-card-tiers" data-tier-host>' + tiersHTML(p, half, trialOf(b)) +
+        '<button type="button" class="btn btn-primary btn-sm" data-bill-checkout data-tier-cta="S’abonner"' + (chosenCents(p, b.maxAmount) === null ? ' disabled' : '') + '>' + esc(ctaText(p, tr('S’abonner'), b.maxAmount, trialOf(b))) + '</button></div>'
     : '';
   if (manage && b.hasCustomer) buttons.push('<button type="button" class="btn btn-ghost btn-sm" data-bill-portal>' + tr('Carte et factures') + '</button>');
   const active = manage && b.subscribed && b.reason === 'paid';

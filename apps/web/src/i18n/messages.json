@@ -413,9 +413,6 @@
  "Abonnement actif, renouvelé le {paidUntil}.": [
   "src/ui/subscribe-ui.js"
  ],
- "Abonnement actif. Prochain prélèvement le {paidUntil}.": [
-  "src/ui/subscribe-ui.js"
- ],
  "Abonnement de soutien": [
   "src/ui/subscribe-ui.js"
  ],
@@ -4909,8 +4906,14 @@
  "Español": [
   "src/data/prefs.ts"
  ],
+ "Essai de {hours} h pour {money}. Le premier prélèvement annuel a lieu à la fin de l’essai : résilie avant pour ne rien payer de plus.": [
+  "src/ui/subscribe-ui.js"
+ ],
  "Essai de {next}{twin}{v} ({attempt}/{max})": [
   "src/player/failover.ts"
+ ],
+ "Essai en cours : premier prélèvement annuel le {paidUntil}.": [
+  "src/ui/subscribe-ui.js"
  ],
  "Essaie un autre mot, ou utilise un identifiant personnalisé.": [
   "src/ui/model-combobox.js"
@@ -15131,6 +15134,9 @@
   "src/player/externalScreen.js"
  ],
  "{prefix} · choisis ton montant": [
+  "src/ui/subscribe-ui.js"
+ ],
+ "{prefix} · essai {hours} h pour {money}": [
   "src/ui/subscribe-ui.js"
  ],
  "{prefix} · {money} par {interval}": [

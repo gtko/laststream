@@ -52,6 +52,17 @@ jeton de PIN (`X-Profile-Token`) s'il a un code. Un compte encore sans profil pa
   tarif choisi est noté dans `metadata.tier` (`standard` ou `jadore`). Pour changer de montant : résilier puis reprendre
   un abonnement à la fin de la période.
 
+## Essai payant (48 h pour 0,50 €)
+
+Quand `STRIPE_TRIAL_PRICE_ID` est défini (prix ponctuel de 0,50 €), le premier abonnement d'un compte commence par un
+essai : Checkout facture tout de suite les 0,50 € (ligne ponctuelle ajoutée à l'abonnement) puis
+`subscription_data.trial_period_days` (`LASTADDON_TRIAL_DAYS`, 2 par défaut) avant le premier prélèvement annuel. Résilier
+pendant l'essai évite le prélèvement annuel. L'essai n'est proposé qu'une fois par compte : jamais si le compte a déjà
+eu un abonnement ou payé, ni s'il a déjà un accès offert ou la période de lancement (le premier prélèvement attend alors
+leur fin, sans frais d'essai). `GET /user/billing` renvoie `trial: { amount, currency, days }` quand l'essai s'applique,
+et l'app l'affiche sur les tarifs. La facture de l'essai (`subscription_create`, `metadata.paid_trial=1`) ne compte pas
+comme premier paiement : le parrain est récompensé au premier prélèvement annuel.
+
 ## Parcours
 
 1. L'app reçoit `402` au chargement des profils et affiche « Activer ton accès » (`apps/web/src/ui/subscribe-ui.js`).
@@ -87,7 +98,8 @@ plus aux quotas ; les serveurs mis à jour en v1.0.77 ont pu passer de 4 à 2 bi
 /admin.
 
 Événements à cocher sur le webhook : `checkout.session.completed`, `customer.subscription.created`,
-`customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`.
+`customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`,
+`customer.subscription.resumed`, `invoice.paid` (le script `stripe:setup` les coche).
 
 ## Parrainage
 
@@ -99,11 +111,28 @@ plus aux quotas ; les serveurs mis à jour en v1.0.77 ont pu passer de 4 à 2 bi
   filleul (`referral_rewards`). Abonné en cours : sa prochaine échéance Stripe est repoussée de 6 mois (`trial_end`,
   sans prorata). Sinon : 6 mois d'accès offert (`comp_until`), et un abonnement pris ensuite ne prélève qu'à la fin.
 
-## Mise en route (mode test d'abord)
+## Mise en route
 
-1. Stripe (mode test) : produit « Laststream en ligne », prix récurrent annuel 24 EUR, coupon filleul (ci-dessus),
-   portail client activé (mise à jour de carte et factures ; résiliation en fin de période si voulue).
-2. Webhook vers `https://app.laststream.app/billing/stripe/webhook` avec les événements ci-dessus.
-3. Secrets du Worker : `wrangler secret put STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` ; variables : `STRIPE_PRICE_ID`,
-   `STRIPE_REFERRAL_COUPON_ID`, et si voulu `LASTADDON_BILLING_FREE_UNTIL` (période offerte aux comptes existants).
-4. Tester avec la carte `4242 4242 4242 4242`, puis refaire les étapes 1 à 3 en mode réel.
+Le script `npm run stripe:setup` (`scripts/stripe-setup.ts`) configure le compte Stripe et le Worker. Il est idempotent :
+le relancer ne recrée rien. Il refuse de toucher un compte autre que celui passé dans `--account`.
+
+```sh
+cd services/core
+# 1. Simulation : lit le compte et liste ce qui serait créé, sans rien écrire.
+npm run stripe:setup -- --account acct_… --key-ref "op://Coffre/Stripe/clé secrète" --dry-run
+# 2. Pour de vrai : crée ce qui manque chez Stripe, puis envoie les secrets au Worker (wrangler secret put).
+npm run stripe:setup -- --account acct_… --key-ref "op://Coffre/Stripe/clé secrète"
+```
+
+- La clé secrète est lue dans 1Password par `op read` (CLI 1Password connectée), ou dans `STRIPE_SECRET_KEY`. Elle n'est
+  jamais affichée ni écrite sur disque. Une clé restreinte (`rk_…`) convient si elle a les droits d'écriture sur
+  produits, prix, coupons, portail client et webhooks.
+- Ce qui est créé : produit `laststream_online`, prix annuel 24 € (`lookup_key` `laststream_yearly`), prix d'essai 0,50 €
+  (`laststream_trial_48h`), coupon filleul `laststream_filleul`, configuration du portail client (factures, carte,
+  résiliation en fin de période), webhook vers `https://app.laststream.app/billing/stripe/webhook`.
+- Secrets envoyés au Worker : `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_TRIAL_PRICE_ID`,
+  `STRIPE_REFERRAL_COUPON_ID`, `STRIPE_PORTAL_CONFIGURATION_ID` et, à la création du webhook, `STRIPE_WEBHOOK_SECRET`
+  (Stripe ne le redonne qu'une fois : si le webhook existait déjà, le copier depuis le tableau de bord). `--no-push`
+  saute cet envoi. Wrangler doit être connecté au compte Cloudflare (`npx wrangler login`).
+- Avant le réel : tester en mode test avec la carte `4242 4242 4242 4242`, publier les CGV, et activer Stripe Tax si
+  voulu (`STRIPE_AUTOMATIC_TAX=1`). `LASTADDON_BILLING_FREE_UNTIL` ouvre une période offerte aux comptes existants.
