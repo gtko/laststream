@@ -273,9 +273,6 @@
  "<strong>Laststream does not provide or install any Stremio add-ons.</strong> The subscription pays for the service (accounts, sync, apps), not for content: you add the sources you use yourself.": [
   "/en/"
  ],
- "<strong>Laststream</strong>, <mark class=\"todo\">[postal address to be completed]</mark>, publishes the Laststream online service (app.laststream.app and the Laststream apps). Contact: <mark class=\"todo\">[contact e-mail to be completed]</mark>.": [
-  "/en/privacy/"
- ],
  "<strong>No account?</strong> A guest can join without an account, through an invitation link.": [
   "/en/"
  ],
@@ -591,9 +588,6 @@
  "Camille’s Friends panel: Léo shows in the “Online” section.": [
   "/en/guides/add-friends/"
  ],
- "Can't access your account anymore? Write to <mark class=\"todo\">[contact e-mail to be completed]</mark> with your account's username: the deletion is done within 30 days.": [
-  "/en/delete-account/"
- ],
  "Cartoons": [
   "/en/guides/kids-profile/"
  ],
@@ -640,9 +634,6 @@
  ],
  "Connect the Stremio extensions you want to use in Laststream.": [
   "/en/guides/"
- ],
- "Contact: <mark class=\"todo\">[contact e-mail to be completed]</mark>": [
-  "/en/legal-notice/"
  ],
  "Content and trademarks": [
   "/en/legal-notice/"
@@ -1282,7 +1273,7 @@
   "/en/privacy/",
   "/en/terms/"
  ],
- "Laststream, published by <strong>Laststream</strong> (see the <a href=\"/en/legal-notice/\">legal notice</a>), is an app that organizes your movies and shows: catalog, profiles, library, progress, player, conversations with friends and forum. Laststream does not host, provide or sell any video content. The app only plays the sources you add yourself: you alone are responsible for their legality and for respecting the rights of the content you watch.": [
+ "Laststream, published by <strong>laststream.app</strong> (see the <a href=\"/en/legal-notice/\">legal notice</a>), is an app that organizes your movies and shows: catalog, profiles, library, progress, player, conversations with friends and forum. Laststream does not host, provide or sell any video content. The app only plays the sources you add yourself: you alone are responsible for their legality and for respecting the rights of the content you watch.": [
   "/en/terms/"
  ],
  "Leaving the kids profile": [
@@ -1634,9 +1625,6 @@
  "Progress, lists and settings follow you across PC, phone and browser.": [
   "/en/"
  ],
- "Publication director: <mark class=\"todo\">[name of the publication director to be completed]</mark>": [
-  "/en/legal-notice/"
- ],
  "Publisher": [
   "/en/legal-notice/"
  ],
@@ -1915,6 +1903,9 @@
  "The Laststream library with six imported titles.": [
   "/en/guides/import-from-stremio/"
  ],
+ "The Laststream online service (app.laststream.app and the Laststream apps) is published by <strong>laststream.app</strong>.": [
+  "/en/privacy/"
+ ],
  "The Laststream profile that should get the titles, open.": [
   "/en/guides/import-from-stremio/"
  ],
@@ -1969,7 +1960,7 @@
  "The ground rules": [
   "/en/"
  ],
- "The laststream.app website, the app.laststream.app online service and the Laststream apps are published by <strong>Laststream</strong>, <mark class=\"todo\">[postal address to be completed]</mark>.": [
+ "The laststream.app website, the app.laststream.app online service and the Laststream apps are published by <strong>laststream.app</strong>.": [
   "/en/legal-notice/"
  ],
  "The manifest is read right away: the addon’s name, logo and status appear (1). Tap “Save” at the bottom of Settings (2).": [
@@ -2047,7 +2038,7 @@
  "These choices apply to the open profile only.": [
   "/en/guides/clean-up-recommendations/"
  ],
- "These terms may change; any significant change is announced in the app at least 30 days before it applies. They are governed by <mark class=\"todo\">[governing law to be confirmed]</mark>. In case of a dispute, write first to <mark class=\"todo\">[contact e-mail to be completed]</mark>; you may also use a consumer mediator free of charge.": [
+ "These terms may change; any significant change is announced in the app at least 30 days before it applies. In case of a dispute, you may use a consumer mediator free of charge.": [
   "/en/terms/"
  ],
  "This is exactly the extension used for this guide’s screenshots.": [
@@ -2121,7 +2112,7 @@
  "To moderate the forum and conversations (legitimate interest).": [
   "/en/privacy/"
  ],
- "To report content posted by a user (forum, messages): <mark class=\"todo\">[contact e-mail to be completed]</mark>.": [
+ "To report content posted by a user (forum, messages): use the message's <strong>Report</strong> button in the app.": [
   "/en/legal-notice/"
  ],
  "To run the service and sync your screens (performance of the contract).": [
@@ -2286,7 +2277,7 @@
  "Yes: playback progress, lists and settings are synced with your account.": [
   "/en/"
  ],
- "You can ask to access, correct, erase or port your data, or object to processing, by writing to <mark class=\"todo\">[contact e-mail to be completed]</mark>. You can delete your account yourself: see <a href=\"/en/delete-account/\">Delete your account</a>. You can also contact your data protection authority (CNIL in France, FDPIC in Switzerland).": [
+ "You can ask to access, correct, erase or port your data, or object to processing. You can delete your account yourself: see <a href=\"/en/delete-account/\">Delete your account</a>. You can also contact your data protection authority (CNIL in France, FDPIC in Switzerland).": [
   "/en/privacy/"
  ],
  "You can't sign up freely: each account has 2 referral tickets to give away.": [
