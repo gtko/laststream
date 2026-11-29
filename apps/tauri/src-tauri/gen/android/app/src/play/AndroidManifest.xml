@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Version Google Play (-PlsStore=play) : les règles de Google interdisent qu'une app s'installe elle-même une nouvelle
+     version ; les mises à jour passent par le Play Store. Fusionné par-dessus src/main/AndroidManifest.xml. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+</manifest>

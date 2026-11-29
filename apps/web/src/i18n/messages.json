@@ -458,6 +458,9 @@
  "Accès créé": [
   "src/ui/foyer-join.js"
  ],
+ "Accès inactif": [
+  "src/ui/subscribe-ui.js"
+ ],
  "Accès limité au profil {name}, pas aux autres": [
   "src/ui/household.js"
  ],
@@ -1026,6 +1029,7 @@
   "src/player/panels.js",
   "src/player/sessionTick.js",
   "src/player/ui.js",
+  "src/ui/account-delete.js",
   "src/ui/addonConfig.js",
   "src/ui/admin-dialog.js",
   "src/ui/admin/system.js",
@@ -2193,6 +2197,9 @@
  "Ce catalogue n’est plus activé.": [
   "src/ui/addonCatalogPage.js",
   "src/ui/addonFiche.js"
+ ],
+ "Ce compte n’a pas d’accès actif à Laststream en ligne. L’accès ne peut pas être activé depuis cette application.": [
+  "src/ui/subscribe-ui.js"
  ],
  "Ce débrideur ne peut pas être appelé depuis le navigateur : utilise l’application Windows ou Android.": [
   "src/player/sessionPlay.js"
@@ -6670,6 +6677,9 @@
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": [
   "src/ui/auth-ui.js"
  ],
+ "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": [
+  "src/ui/account-delete.js"
+ ],
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": [
   "src/ui/subscribe-ui.js"
  ],
@@ -7244,6 +7254,9 @@
   "src/data/socialText.ts"
  ],
  "Les watch parties sont réservées aux membres qui soutiennent Laststream (24 € par an) : séances, inscriptions et salons de visionnage.": [
+  "src/ui/forum.js"
+ ],
+ "Les watch parties sont réservées aux membres qui soutiennent Laststream : séances, inscriptions et salons de visionnage.": [
   "src/ui/forum.js"
  ],
  "Les {lang} sont trop lourdes pour ta connexion{v} : meilleure VO": [
@@ -8287,6 +8300,7 @@
   "src/ui/admin/system.js"
  ],
  "Mot de passe": [
+  "src/ui/account-delete.js",
   "src/ui/admin-dialog.js",
   "src/ui/auth-ui.js",
   "src/ui/foyer-join.js",
@@ -8304,6 +8318,7 @@
  ],
  "Mot de passe incorrect.": [
   "src/data/adminApi.ts",
+  "src/ui/account-delete.js",
   "src/ui/admin/common.js"
  ],
  "Mot de passe modifié. Tu peux te connecter avec le nouveau.": [
@@ -11956,7 +11971,8 @@
   "src/ui/admin/system.js",
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.js",
+  "src/ui/settings.js"
  ],
  "Supprimer après visionnage": [
   "src/ui/settings-downloads.js"
@@ -11971,6 +11987,7 @@
   "src/player/notesView.ts"
  ],
  "Supprimer définitivement": [
+  "src/ui/account-delete.js",
   "src/ui/admin/account-drawer.js",
   "src/ui/profile-editor.js"
  ],
@@ -11978,7 +11995,8 @@
   "src/ui/friendNotes.js"
  ],
  "Supprimer le compte": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.js",
+  "src/ui/settings.js"
  ],
  "Supprimer le message": [
   "src/ui/admin/community.js"
@@ -13438,6 +13456,7 @@
   "src/ui/socialFmt.js"
  ],
  "Une erreur est survenue. Réessaie dans un instant.": [
+  "src/ui/account-delete.js",
   "src/ui/subscribe-ui.js"
  ],
  "Une erreur est survenue. Réessaie.": [

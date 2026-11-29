@@ -172,6 +172,8 @@ export const register = (username: string, password: string, bootstrapToken?: st
 export const login = (username: string, password: string) =>
   call<{ token: string; expiresAt: string }>('/login', { method: 'POST', body: { username, password }, anonymous: true });
 export const logout = () => call<void>('/logout', { method: 'POST' });
+/** Supprime définitivement le compte, ses profils et ses données (et arrête l'abonnement de soutien). Mot de passe exigé. */
+export const deleteAccount = (password: string) => call<void>('/account', { method: 'DELETE', body: { password } });
 /** Page publique de réinitialisation : le jeton vient d'un lien généré par le propriétaire (24 h, usage unique). */
 export const passwordReset = (token: string, password: string) =>
   call<void>('/password-reset', { method: 'POST', body: { token, password }, anonymous: true });

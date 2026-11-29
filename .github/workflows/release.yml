@@ -7,6 +7,7 @@ name: Release
 #    laststream-edge sous app.laststream.app/app/tauri/<plateforme>/ : site et mises a jour de l'app) ;
 #  - Android : APK Tauri (job android), meme identifiant, cle et versionCode que l'ancien APK Capacitor, qu'il remplace par
 #    la mise a jour en un tap ; android-latest.json reste le flux lu par le site et l'app via laststream-edge ;
+#  - Google Play : AAB Tauri sans mise a jour integree (job android-play, facultatif : secrets PLAY_UPLOAD_*) ;
 #  - TV et projecteurs LG : paquet webOS Laststream-X.Y.Z-webos.ipk (job webos, apps/webos), installe en mode developpeur.
 # L'ancienne app Windows (retiree du depot) recoit encore latest.json (installeur NSIS Tauri) pour passer a l'app Tauri.
 # Label release:skip sur la PR : aucune release.
@@ -320,6 +321,112 @@ jobs:
           dist/Laststream-*.apk
           dist/android-latest.json
         if-no-files-found: error
+
+  # Google Play : AAB (arm64 + armv7) signé avec la clé d'importation Play, sans mise à jour intégrée (-PlsStore=play, voir
+  # apps/tauri/README.md « Google Play »). Google re-signe avec la clé de l'app. N'empêche jamais la release : sans les secrets
+  # PLAY_UPLOAD_*, le job s'arrête avec un avertissement. Avec PLAY_SERVICE_ACCOUNT_JSON, l'AAB part en brouillon sur la
+  # piste de test interne (à publier dans la Play Console) ; sinon il reste en artefact du workflow (android-play-aab).
+  android-play:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      HAS_UPLOAD_KEY: ${{ secrets.PLAY_UPLOAD_KEYSTORE_B64 != '' }}
+      HAS_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+    - name: Check the Play secrets
+      if: ${{ env.HAS_UPLOAD_KEY != 'true' }}
+      run: |
+        echo "::warning::Secret PLAY_UPLOAD_KEYSTORE_B64 absent : pas d'AAB Google Play pour cette release."
+    - name: checkout the tag
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ format('refs/tags/{0}', needs.prepare.outputs.tag) }}
+        persist-credentials: false
+    - name: Setup Node 22
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Setup JDK 21
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '21'
+    - name: Setup Android SDK
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
+      uses: android-actions/setup-android@v3
+      with:
+        packages: 'platform-tools platforms;android-36 build-tools;35.0.0 ndk;27.2.12479018'
+    - name: Rust Android targets
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
+      run: rustup target add aarch64-linux-android armv7-linux-androideabi
+    - uses: Swatinem/rust-cache@v2
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
+      with:
+        workspaces: apps/tauri/src-tauri
+    - name: Restore the Play upload key
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
+      env:
+        PLAY_UPLOAD_KEYSTORE_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_B64 }}
+        PLAY_UPLOAD_STORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_STORE_PASSWORD }}
+        PLAY_UPLOAD_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+      run: |
+        set -euo pipefail
+        printf '%s' "$PLAY_UPLOAD_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/play-upload.keystore"
+        keytool -list -keystore "$RUNNER_TEMP/play-upload.keystore" -storepass "$PLAY_UPLOAD_STORE_PASSWORD" -alias "$PLAY_UPLOAD_KEY_ALIAS" >/dev/null
+    - name: Build the Play AAB (Tauri)
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
+      working-directory: apps/tauri
+      env:
+        NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.2.12479018
+        ORG_GRADLE_PROJECT_lsVersionCode: ${{ needs.prepare.outputs.version_code }}
+        ORG_GRADLE_PROJECT_lsVersionName: ${{ needs.prepare.outputs.version }}
+        ORG_GRADLE_PROJECT_lsStore: play
+        ORG_GRADLE_PROJECT_lsUploadKeystore: ${{ runner.temp }}/play-upload.keystore
+        ORG_GRADLE_PROJECT_lsUploadStorePassword: ${{ secrets.PLAY_UPLOAD_STORE_PASSWORD }}
+        ORG_GRADLE_PROJECT_lsUploadKeyAlias: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+        ORG_GRADLE_PROJECT_lsUploadKeyPassword: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+      run: |
+        npm ci
+        npx tauri android build --target aarch64 --target armv7 --aab
+    # Garde-fous : un seul AAB, signé (jarsigner), sans la permission d'installation de paquets.
+    - name: Check and rename the AAB
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
+      run: |
+        set -euo pipefail
+        mkdir -p dist
+        mapfile -t aabs < <(find apps/tauri/src-tauri/gen/android/app/build/outputs/bundle -name '*release*.aab')
+        [ "${#aabs[@]}" -eq 1 ] || { echo "::error::Un AAB attendu, ${#aabs[@]} trouvé(s)"; exit 1; }
+        jarsigner -verify "${aabs[0]}" | grep -q 'jar verified' || { echo "::error::AAB non signé"; exit 1; }
+        if unzip -p "${aabs[0]}" base/manifest/AndroidManifest.xml | grep -a -q 'REQUEST_INSTALL_PACKAGES'; then
+          echo "::error::La version Play ne doit pas demander REQUEST_INSTALL_PACKAGES"; exit 1
+        fi
+        cp "${aabs[0]}" "dist/Laststream-${VERSION}-play.aab"
+    - name: Upload the AAB artifact
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: android-play-aab
+        path: dist/Laststream-*-play.aab
+        if-no-files-found: error
+        retention-days: 30
+    - name: Send the AAB to the Play internal track (draft)
+      if: ${{ env.HAS_UPLOAD_KEY == 'true' && env.HAS_SERVICE_ACCOUNT == 'true' }}
+      uses: r0adkll/upload-google-play@v1
+      with:
+        serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        packageName: com.laststream.app
+        releaseFiles: dist/Laststream-${{ needs.prepare.outputs.version }}-play.aab
+        releaseName: ${{ needs.prepare.outputs.version }}
+        track: internal
+        status: draft
 
   # TV et projecteurs LG (webOS) : paquet .ipk sans signature (installation en mode developpeur, apps/webos/README.md).
   webos:

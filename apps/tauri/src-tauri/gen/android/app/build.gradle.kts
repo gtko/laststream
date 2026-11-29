@@ -27,6 +27,13 @@ val lsVersionName = (findProperty("lsVersionName") as String?)
 // Clé de signature stable (-PlsKeystore=chemin, release CI) : la même que l'app Capacitor, sinon Android refuse la mise à
 // jour (« Application non installée »). Le keystore est un debug.keystore (mots de passe et alias standard).
 val lsKeystore = findProperty("lsKeystore") as String?
+// Version Google Play (-PlsStore=play, job android-play de la release) : AAB signé avec la clé d'importation Play
+// (-PlsUploadKeystore, mots de passe et alias en -PlsUploadStorePassword / -PlsUploadKeyAlias / -PlsUploadKeyPassword ; Google
+// re-signe avec la clé de l'app), sans mise à jour intégrée (src/play/AndroidManifest.xml retire REQUEST_INSTALL_PACKAGES,
+// AppUpdatePlugin n'est pas branché) ; la WebView s'annonce « LaststreamStore/play » (interface sans achat ni mise à jour).
+val lsStore = (findProperty("lsStore") as String?)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: "direct"
+val lsPlay = lsStore == "play"
+val lsUploadKeystore = findProperty("lsUploadKeystore") as String?
 
 android {
     compileSdk = 36
@@ -34,9 +41,10 @@ android {
     defaultConfig {
         applicationId = "com.laststream.app"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = lsVersionCode
         versionName = lsVersionName
+        buildConfigField("String", "LS_STORE", "\"$lsStore\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -48,6 +56,18 @@ android {
                 keyPassword = "android"
             }
         }
+        create("playUpload") {
+            if (lsUploadKeystore != null) {
+                storeFile = file(lsUploadKeystore)
+                storePassword = findProperty("lsUploadStorePassword") as String?
+                keyAlias = findProperty("lsUploadKeyAlias") as String?
+                keyPassword = findProperty("lsUploadKeyPassword") as String?
+            }
+        }
+    }
+    if (lsPlay) {
+        // Surcouche du manifeste pour la version Play seulement (l'APK direct garde la mise à jour en un tap).
+        sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
     }
     buildTypes {
         getByName("debug") {
@@ -63,7 +83,13 @@ android {
         }
         getByName("release") {
             // Release CI : clé stable (lsKeystore). Build local sans propriété : clé de debug de la machine.
-            signingConfig = signingConfigs.getByName(if (lsKeystore != null) "publish" else "debug")
+            signingConfig = signingConfigs.getByName(
+                when {
+                    lsPlay && lsUploadKeystore != null -> "playUpload"
+                    lsKeystore != null -> "publish"
+                    else -> "debug"
+                }
+            )
             // Pas de réduction : les plugins sont trouvés par réflexion (@PluginMethod, @Command).
             isMinifyEnabled = false
             proguardFiles(
