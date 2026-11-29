@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.91 – 2026-11-29
+
+- LAST-1662 Essai payant 48 h à 0,50 € puis 24 €/an, et script de configuration Stripe (#71) — @gtko
+
 ## v1.0.90 – 2026-11-29
 
 - LAST-1661 Abonnement géré seulement par le titulaire du compte, jamais par les membres du foyer (#70) — @gtko
