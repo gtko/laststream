@@ -1,8 +1,11 @@
 /* Abonnement de soutien (service en ligne) : écran « Activer ton accès » quand le compte n'a plus accès (402), et carte
  * « Abonnement de soutien » des réglages. Le paiement passe par Stripe Checkout ; la résiliation et la reprise se font
  * dans la carte ; carte bancaire et factures dans le portail client Stripe. Un serveur auto-hébergé n'a pas d'abonnement
- * (GET /user/billing répond enabled: false) : rien de tout cela ne s'affiche. */
+ * (GET /user/billing répond enabled: false) : rien de tout cela ne s'affiche. Version Google Play (isStoreBuild) : ni prix, ni
+ * paiement, ni gestion de l'abonnement (règles de paiement de Google) ; l'écran indique seulement que le compte n'a pas
+ * d'accès actif, et la carte des réglages n'affiche que l'état. */
 import { isAndroidApp } from '../data/config';
+import { isStoreBuild } from '../data/distribution';
 import { billing as readBilling, billingCancel, billingCheckout, billingPortal, billingResume, UserApiError } from '../data/userApi';
 import { connectShell, isShellEnvironment, openExternal } from '../player/shell';
 import { brand } from './fragments.js';
@@ -128,8 +131,20 @@ function syncTier(hostEl, p, max) {
   if (input) input.setAttribute('aria-invalid', String(tier.kind === 'jadore' && chosenCents(p, max) === null));
 }
 
+/** Version Google Play : constat sans prix ni lien de paiement, vérification et déconnexion. */
+function storeHTML(state) {
+  const msg = state.msg ? '<p class="auth-msg' + (state.info ? ' is-info' : '') + '" role="status">' + esc(state.msg) + '</p>' : '';
+  return '<div class="auth-card auth-panel sub-panel"><div class="auth-brand">' + brand() + '</div>' +
+    '<div class="auth-head"><h1 class="auth-title">' + tr('Accès inactif') + '</h1><p class="auth-lead">' +
+      esc(tr('Ce compte n’a pas d’accès actif à Laststream en ligne. L’accès ne peut pas être activé depuis cette application.')) + '</p></div>' +
+    msg + '<div class="sub-actions"><button type="button" class="auth-link" data-sub-check' + (state.busy ? ' disabled' : '') + '>' +
+      (state.busy === 'check' ? tr('Vérification…') : tr('Vérifier à nouveau')) + '</button></div>' +
+    '<button type="button" class="btn btn-ghost" data-auth-signout>' + tr('Se déconnecter') + '</button></div>';
+}
+
 /** Écran bloquant « Activer ton accès » (compte sans abonnement en cours sur le service en ligne). */
 function subscribeHTML(b, state) {
+  if (isStoreBuild()) return storeHTML(state);
   const p = priceOf(b);
   const half = b && b.referral && b.referral.discount;
   const canManage = !b || b.canManage !== false;
@@ -339,6 +354,8 @@ function statusText(b) {
 }
 
 function billingCardBody(b) {
+  // Version Google Play : l'état seulement, sans prix ni bouton de paiement ou de gestion.
+  if (isStoreBuild()) return rowHTML(tr('État'), statusText(b), () => '');
   const p = priceOf(b);
   const manage = b.canManage !== false;
   const buttons = [];

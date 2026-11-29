@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- App Android Tauri : mêmes composants et permissions que l'ancienne app Capacitor, qu'elle remplace.
      Ressources (src/main/res) et plugins natifs (src/main/java/com/laststream/app) repris de cette app. -->
+<!-- API 36 : retour prédictif désactivé (enableOnBackInvokedCallback="false") : le lecteur natif et la télécommande TV
+     reçoivent toujours KEYCODE_BACK ; le retour de l'interface passe par OnBackPressedDispatcher (AppPlugin). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -8,6 +10,7 @@
 
     <application
         android:allowBackup="false"
+        android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:banner="@drawable/banner"

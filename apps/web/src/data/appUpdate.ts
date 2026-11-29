@@ -82,6 +82,9 @@ interface LaststreamUpdatePlugin {
 const NativeUpdate = registerPlugin<LaststreamUpdatePlugin>('LaststreamUpdate');
 
 export function updateSupported(): boolean {
+  // Version Google Play (agent utilisateur « LaststreamStore/ », voir distribution.ts) : mises à jour par le Play Store.
+  // Test en ligne plutôt qu'import de distribution.ts : ce module est au démarrage, dont le budget est plein.
+  if (globalThis.navigator?.userAgent?.includes('LaststreamStore/')) return false;
   try { return Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('LaststreamUpdate'); } catch { return false; }
 }
 

@@ -18,12 +18,18 @@
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/"
  ],
+ "1. The service": [
+  "/en/terms/"
+ ],
  "2 min": [
   "/en/guides/add-friends/",
   "/en/guides/clean-up-recommendations/",
   "/en/guides/create-a-profile/",
   "/en/guides/invite-someone/",
   "/en/guides/playback-comfort/"
+ ],
+ "2. Account": [
+  "/en/terms/"
  ],
  "20 MB": [
   "/en/guides/live-tv/"
@@ -34,14 +40,47 @@
   "/en/guides/kids-profile/",
   "/en/guides/watch-party/"
  ],
+ "3. Code of conduct": [
+  "/en/terms/"
+ ],
+ "4. Supporter subscription": [
+  "/en/terms/"
+ ],
  "5 min": [
   "/en/guides/live-tv/"
+ ],
+ "5. Availability": [
+  "/en/terms/"
+ ],
+ "6. Liability": [
+  "/en/terms/"
  ],
  "64-bit installer · <span id=\"win-meta\">Windows 10 and 11</span>": [
   "/en/"
  ],
  "64-bit · <span id=\"linux-meta\">AppImage or .deb</span>": [
   "/en/"
+ ],
+ "7. Personal data": [
+  "/en/terms/"
+ ],
+ "8. Changes and governing law": [
+  "/en/terms/"
+ ],
+ "<a href=\"/en/legal-notice/\">Legal notice</a> · <a href=\"/en/privacy/\">Privacy</a> · <a href=\"/en/terms/\">Terms of use and sale</a> · <a href=\"/en/delete-account/\">Delete your account</a>": [
+  "/en/"
+ ],
+ "<a href=\"/en/privacy/\" aria-current=\"page\">Privacy</a> · <a href=\"/en/terms/\">Terms</a> · <a href=\"/en/legal-notice/\">Legal notice</a> · <a href=\"/en/delete-account/\">Delete your account</a>": [
+  "/en/privacy/"
+ ],
+ "<a href=\"/en/privacy/\">Privacy</a> · <a href=\"/en/terms/\" aria-current=\"page\">Terms</a> · <a href=\"/en/legal-notice/\">Legal notice</a> · <a href=\"/en/delete-account/\">Delete your account</a>": [
+  "/en/terms/"
+ ],
+ "<a href=\"/en/privacy/\">Privacy</a> · <a href=\"/en/terms/\">Terms</a> · <a href=\"/en/legal-notice/\" aria-current=\"page\">Legal notice</a> · <a href=\"/en/delete-account/\">Delete your account</a>": [
+  "/en/legal-notice/"
+ ],
+ "<a href=\"/en/privacy/\">Privacy</a> · <a href=\"/en/terms/\">Terms</a> · <a href=\"/en/legal-notice/\">Legal notice</a> · <a href=\"/en/delete-account/\" aria-current=\"page\">Delete your account</a>": [
+  "/en/delete-account/"
  ],
  "<img src=\"/assets/logo.svg\" alt=\"\" width=\"24\" height=\"24\"><span>Laststream</span>": [
   "/en/"
@@ -50,6 +89,7 @@
   "/en/"
  ],
  "<img src=\"/assets/logo.svg\" width=\"28\" height=\"28\" alt=\"\"><span>Laststream</span>": [
+  "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -62,9 +102,13 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
  ],
  "<img src=\"/assets/logo.svg\" width=\"36\" height=\"36\" alt=\"\"> <span>Laststream</span>": [
+  "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -77,7 +121,10 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
  ],
  "<img src=\"/assets/shots/movies-600.webp\" width=\"600\" height=\"375\" alt=\"\" loading=\"lazy\"> <span class=\"party-sync\"><i></i>Synchronized playback</span>": [
   "/en/"
@@ -205,11 +252,17 @@
  "<strong>AppImage:</strong> make the file executable (Properties, or <code>chmod +x</code>), then run it.": [
   "/en/"
  ],
+ "<strong>Cancellation</strong>: anytime in the settings, free of charge. Nothing more is charged and access stays open until the end of the paid period. Deleting your account also stops the subscription.": [
+  "/en/terms/"
+ ],
  "<strong>Clear tracking.</strong> Each link is free, sent or used. You can copy it, share it or revoke it.": [
   "/en/"
  ],
  "<strong>Discover</strong> Filters by genre, decade, country or service.": [
   "/en/"
+ ],
+ "<strong>Error reports</strong>: technical description of a crash (Sentry), without IP address, cookies or typed content.": [
+  "/en/privacy/"
  ],
  "<strong>In a browser</strong> → a web browser cannot reach most playlists: use the Windows or Android app.": [
   "/en/guides/live-tv/"
@@ -232,14 +285,29 @@
  "<strong>One profile per person.</strong> Library, playback progress and settings are separate; extensions are shared.": [
   "/en/"
  ],
+ "<strong>Payment</strong>: by card, through Stripe, on the website or the web app. One subscription covers the whole household of the account.": [
+  "/en/terms/"
+ ],
  "<strong>Popular series</strong> New-season badges and the weekly top 10.": [
   "/en/"
+ ],
+ "<strong>Price</strong>: \"Support\" €24 per year; \"Support, I love it\" pay what you want, at least €24 per year. Prices include all taxes and are shown before payment.": [
+  "/en/terms/"
  ],
  "<strong>Private by default.</strong> Your library stays private until you choose to share it.": [
   "/en/"
  ],
  "<strong>Recommendations for everyone.</strong> A daily list for each profile.": [
   "/en/"
+ ],
+ "<strong>Referrals</strong>: each account has invitation tickets. The invited person pays half price for their first year (base price); the inviter gets 6 free months when the invitee pays for the first time.": [
+  "/en/terms/"
+ ],
+ "<strong>Renewal</strong>: automatic every year, for the same amount, until cancelled.": [
+  "/en/terms/"
+ ],
+ "<strong>Right of withdrawal</strong>: access starts as soon as you pay. By requesting it, you agree to this immediate performance and waive the 14-day withdrawal period for digital services.": [
+  "/en/terms/"
  ],
  "<strong>Safari:</strong> tap Share, then \"Add to Home Screen\".": [
   "/en/"
@@ -250,8 +318,20 @@
  "<strong>With an account.</strong> Social features require a Laststream account; only a watch party guest can do without one.": [
   "/en/"
  ],
+ "<strong>Your account</strong>: username, password (stored hashed), profile names and avatars, parental code.": [
+  "/en/privacy/"
+ ],
+ "<strong>Your interactions</strong>: friends, messages, watch rooms and forum posts.": [
+  "/en/privacy/"
+ ],
  "<strong>Your own sources.</strong> Each participant watches with their own sources: nothing is shared between accounts.": [
   "/en/"
+ ],
+ "<strong>Your subscription</strong>: status and dates of your supporter subscription. Payment is handled by Stripe: we never see your card number.": [
+  "/en/privacy/"
+ ],
+ "<strong>Your use</strong>: library, watch progress, ratings, lists, searches, settings and the sources you added.": [
+  "/en/privacy/"
  ],
  "<strong>“Address unreachable”</strong> → check the address and your connection (and your box’s network for a Freebox).": [
   "/en/guides/live-tv/"
@@ -351,6 +431,12 @@
  "APK file · <span id=\"apk-meta\">Phone, tablet and Android TV</span>": [
   "/en/"
  ],
+ "Accounting records of payments (Stripe invoices), 10 years, as required by law.": [
+  "/en/delete-account/"
+ ],
+ "Accounts are for adults only. Kids profiles are created and managed by the account holder.": [
+  "/en/privacy/"
+ ],
  "Activity feed": [
   "/en/"
  ],
@@ -407,6 +493,12 @@
  "Anime: “Skip filler episodes” skips filler episodes when playing back to back.": [
   "/en/guides/playback-comfort/"
  ],
+ "Anonymous technical error reports, 90 days at most.": [
+  "/en/delete-account/"
+ ],
+ "Any significant change to this policy will be announced in the app.": [
+  "/en/privacy/"
+ ],
  "AppImage": [
   "/en/"
  ],
@@ -415,6 +507,9 @@
  ],
  "Are friends and watch party available?": [
   "/en/"
+ ],
+ "As long as the account exists. When you delete your account, its data is erased within 30 days, except accounting records for payments, kept 10 years. Error reports are kept 90 days.": [
+  "/en/privacy/"
  ],
  "At least one friend (see <a href=\"/en/guides/add-friends/\">Add friends</a>), or the room link to share.": [
   "/en/guides/watch-party/"
@@ -502,8 +597,14 @@
  "Catalog, live TV, built-in player, profiles, friends and watch party. On Windows, Mac, Linux, Android and in your browser.": [
   "/en/"
  ],
+ "Changes": [
+  "/en/privacy/"
+ ],
  "Chat with your friends right in the app and plan your next movie night.": [
   "/en/"
+ ],
+ "Children": [
+  "/en/privacy/"
  ],
  "Choose the “Maximum age” (1): 10, 12, 16 or 18 (12 by default). Tick the “Allowed sections” (2), see the table below.": [
   "/en/guides/kids-profile/"
@@ -525,11 +626,17 @@
  "Close menu": [
   "/en/"
  ],
+ "Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, United States (cloudflare.com).": [
+  "/en/legal-notice/"
+ ],
  "Confirm the installation, then open Laststream.": [
   "/en/"
  ],
  "Connect the Stremio extensions you want to use in Laststream.": [
   "/en/guides/"
+ ],
+ "Content and trademarks": [
+  "/en/legal-notice/"
  ],
  "Create a kids profile": [
   "/en/guides/",
@@ -544,6 +651,12 @@
  ],
  "Create a profile - Laststream guides": [
   "/en/guides/create-a-profile/"
+ ],
+ "Delete your account": [
+  "/en/delete-account/"
+ ],
+ "Delete your account - Laststream": [
+  "/en/delete-account/"
  ],
  "Demo": [
   "/en/"
@@ -598,6 +711,7 @@
  ],
  "Download": [
   "/en/",
+  "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -610,7 +724,10 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
  ],
  "Download Laststream": [
   "/en/"
@@ -696,6 +813,7 @@
  ],
  "FAQ": [
   "/en/",
+  "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -708,7 +826,10 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
  ],
  "FR": [
   "/en/"
@@ -718,6 +839,7 @@
  ],
  "Features": [
   "/en/",
+  "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -730,7 +852,10 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
  ],
  "Filled “Add an M3U playlist” form: name, playlist address, XMLTV guide and “Add playlist” button numbered 1 to 4.": [
   "/en/guides/live-tv/"
@@ -798,6 +923,9 @@
  "From a title’s page, it’s the “…” button next to Play…": [
   "/en/guides/clean-up-recommendations/"
  ],
+ "From the app or the website": [
+  "/en/delete-account/"
+ ],
  "Full native player (mpv) and mini player. The AppImage updates itself.": [
   "/en/"
  ],
@@ -816,6 +944,9 @@
  ],
  "Give one of your invitation tickets, with a personal note and three titles to discover.": [
   "/en/guides/"
+ ],
+ "Go to <strong>Settings</strong>, <strong>Account and profiles</strong> card.": [
+  "/en/delete-account/"
  ],
  "Going further": [
   "/en/guides/"
@@ -836,6 +967,7 @@
  ],
  "Guides": [
   "/en/",
+  "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -848,7 +980,10 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
  ],
  "Guides - Laststream": [
   "/en/guides/"
@@ -864,6 +999,9 @@
  ],
  "Home, poster menu open: the “Don’t suggest again” entry is framed.": [
   "/en/guides/clean-up-recommendations/"
+ ],
+ "Hosting": [
+  "/en/legal-notice/"
  ],
  "How are sources chosen?": [
   "/en/"
@@ -896,8 +1034,14 @@
  "How it works <span aria-hidden=\"true\">→</span>": [
   "/en/"
  ],
+ "How long": [
+  "/en/privacy/"
+ ],
  "How much does Laststream cost?": [
   "/en/"
+ ],
+ "How to delete your Laststream account and what gets erased.": [
+  "/en/delete-account/"
  ],
  "How to install it": [
   "/en/"
@@ -914,6 +1058,9 @@
  "If the main profile has no parental code yet, type a 4-digit one (1). It protects leaving the kids profile.": [
   "/en/guides/kids-profile/"
  ],
+ "If you use Laststream with your own server, your data stays on that server: this policy only covers the app's error reports.": [
+  "/en/privacy/"
+ ],
  "Import preview: four ticked categories with their count and the “Import 12 items” button.": [
   "/en/guides/import-from-stremio/"
  ],
@@ -926,6 +1073,9 @@
  ],
  "Import your Stremio library - Laststream guides": [
   "/en/guides/import-from-stremio/"
+ ],
+ "In the forum, messages and rooms, you may not post illegal, hateful, harassing or misleading content, or share links to infringing content. Laststream may hide content and suspend or close an account that breaks these rules.": [
+  "/en/terms/"
  ],
  "In the left column, choose “Sources” (1), then “Add a Stremio addon” (2).": [
   "/en/guides/add-a-source/"
@@ -995,6 +1145,12 @@
  "Kids series": [
   "/en/guides/kids-profile/"
  ],
+ "Last updated: November 28, 2026": [
+  "/en/delete-account/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
+ ],
  "Laststream - Your cinema, everywhere": [
   "/en/"
  ],
@@ -1010,6 +1166,9 @@
  "Laststream demo video: home, title page, sources, profiles and playback.": [
   "/en/"
  ],
+ "Laststream does not host, provide or sell any movie or show. Title information (synopses, posters, cast) comes from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Laststream is not affiliated with Stremio. Trademarks belong to their owners.": [
+  "/en/legal-notice/"
+ ],
  "Laststream home screen on a phone.": [
   "/en/"
  ],
@@ -1021,6 +1180,12 @@
  ],
  "Laststream home, avatar menu open: the avatar and the “Switch profile” entry are framed.": [
   "/en/guides/create-a-profile/"
+ ],
+ "Laststream hosts no content: it reads the extensions you configure.": [
+  "/en/delete-account/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
  ],
  "Laststream hosts no content: it reads the extensions you configure. Invitation only.": [
   "/en/",
@@ -1046,6 +1211,7 @@
  ],
  "Laststream is not affiliated with Stremio.": [
   "/en/",
+  "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -1058,7 +1224,13 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
+ ],
+ "Laststream is not responsible for content played from user-added sources, nor for content posted by users. To the extent permitted by law, its liability is limited to the amount paid in the last 12 months.": [
+  "/en/terms/"
  ],
  "Laststream logo and the tagline Your cinema, everywhere": [
   "/en/",
@@ -1073,6 +1245,9 @@
  "Laststream shows what can be imported: “Library”, “Watchlist”, “Watched”, “Playback progress”. Untick what you don’t want (1), then “Import” (2).": [
   "/en/guides/import-from-stremio/"
  ],
+ "Laststream's code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": [
+  "/en/legal-notice/"
+ ],
  "Laststream's code is public on GitHub.": [
   "/en/"
  ],
@@ -1080,6 +1255,7 @@
   "/en/"
  ],
  "Laststream, home": [
+  "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -1092,10 +1268,28 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
+ ],
+ "Laststream, published by <strong>laststream.app</strong> (see the <a href=\"/en/legal-notice/\">legal notice</a>), is an app that organizes your movies and shows: catalog, profiles, library, progress, player, conversations with friends and forum. Laststream does not host, provide or sell any video content. The app only plays the sources you add yourself: you alone are responsible for their legality and for respecting the rights of the content you watch.": [
+  "/en/terms/"
  ],
  "Leaving the kids profile": [
   "/en/guides/kids-profile/"
+ ],
+ "Legal information": [
+  "/en/delete-account/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
+ ],
+ "Legal notice": [
+  "/en/legal-notice/"
+ ],
+ "Legal notice - Laststream": [
+  "/en/legal-notice/"
  ],
  "Let your friends see the titles you choose, or your whole library.": [
   "/en/guides/"
@@ -1141,6 +1335,7 @@
  ],
  "Main navigation": [
   "/en/",
+  "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -1153,7 +1348,10 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
  ],
  "Messages and chats": [
   "/en/"
@@ -1226,6 +1424,9 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/"
  ],
+ "On the <strong>Delete account</strong> row, tap <strong>Delete</strong>, enter your password, then <strong>Delete permanently</strong>.": [
+  "/en/delete-account/"
+ ],
  "On the screenshots the address starts with <code>http://localhost</code>: it is the example extension below, run locally for the guide. You paste the address given by the extension you want to install.": [
   "/en/guides/add-a-source/"
  ],
@@ -1246,6 +1447,9 @@
  ],
  "Only the main profile (or someone who knows its code) can add profiles.": [
   "/en/guides/create-a-profile/"
+ ],
+ "Only with our service providers, for these purposes: Cloudflare (hosting), Stripe (payment), Sentry (error reports), OpenRouter (title suggestions, without identifying data). Posters load from TMDB, which then receives your IP address. Some providers are located outside the European Union and Switzerland; these transfers rely on the European Commission's standard contractual clauses. We never sell data.": [
+  "/en/privacy/"
  ],
  "Open Laststream": [
   "/en/"
@@ -1268,6 +1472,9 @@
  ],
  "Open the .dmg file, then drag Laststream to Applications.": [
   "/en/"
+ ],
+ "Open the Laststream app or <a href=\"https://app.laststream.app\" rel=\"noopener\">app.laststream.app</a> in a browser, and sign in with the account's main profile.": [
+  "/en/delete-account/"
  ],
  "Open the film’s page and tap the “…” button next to Play.": [
   "/en/guides/watch-party/"
@@ -1394,7 +1601,17 @@
   "/en/guides/watch-party/"
  ],
  "Pricing": [
-  "/en/"
+  "/en/",
+  "/en/delete-account/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
+ ],
+ "Privacy policy": [
+  "/en/privacy/"
+ ],
+ "Privacy policy - Laststream": [
+  "/en/privacy/"
  ],
  "Profiles and kids mode": [
   "/en/"
@@ -1407,6 +1624,12 @@
  ],
  "Progress, lists and settings follow you across PC, phone and browser.": [
   "/en/"
+ ],
+ "Publisher": [
+  "/en/legal-notice/"
+ ],
+ "Publisher, host and contact for laststream.app and the Laststream online service.": [
+  "/en/legal-notice/"
  ],
  "Read the notice, then tap “Got it, continue”.": [
   "/en/guides/import-from-stremio/"
@@ -1453,11 +1676,17 @@
  "See it all in a minute.": [
   "/en/"
  ],
+ "See the <a href=\"/en/privacy/\">privacy policy</a>.": [
+  "/en/terms/"
+ ],
  "See the code on GitHub": [
   "/en/"
  ],
  "Self-hosted": [
   "/en/"
+ ],
+ "Self-hosted server": [
+  "/en/privacy/"
  ],
  "Send and accept requests, see who's online and find your friends in one place.": [
   "/en/"
@@ -1532,6 +1761,7 @@
  ],
  "Skip to content": [
   "/en/",
+  "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -1544,13 +1774,19 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
  ],
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": [
   "/en/guides/add-friends/"
  ],
  "Sorted by language, then quality, then size. You can see them all and pick one by hand.": [
   "/en/"
+ ],
+ "Source code": [
+  "/en/legal-notice/"
  ],
  "Sources, sorted for you": [
   "/en/"
@@ -1655,17 +1891,29 @@
  "Tap “Done”, then the kids profile: its home only shows titles for its age.": [
   "/en/guides/kids-profile/"
  ],
+ "Terms of use and sale": [
+  "/en/terms/"
+ ],
+ "Terms of use and sale - Laststream": [
+  "/en/terms/"
+ ],
  "The 4 filled parental code boxes and the “Create profile” button are framed.": [
   "/en/guides/kids-profile/"
  ],
  "The Laststream library with six imported titles.": [
   "/en/guides/import-from-stremio/"
  ],
+ "The Laststream online service (app.laststream.app and the Laststream apps) is published by <strong>laststream.app</strong>.": [
+  "/en/privacy/"
+ ],
  "The Laststream profile that should get the titles, open.": [
   "/en/guides/import-from-stremio/"
  ],
  "The Windows or Android app: a browser cannot reach most playlists.": [
   "/en/guides/live-tv/"
+ ],
+ "The account, all its profiles, the library, progress, ratings, lists, added sources, friends, messages and rooms. An ongoing supporter subscription is stopped right away: nothing more is charged. The deletion is permanent.": [
+  "/en/delete-account/"
  ],
  "The account’s playlists are managed by the main profile.": [
   "/en/guides/live-tv/"
@@ -1712,6 +1960,9 @@
  "The ground rules": [
   "/en/"
  ],
+ "The laststream.app website, the app.laststream.app online service and the Laststream apps are published by <strong>laststream.app</strong>.": [
+  "/en/legal-notice/"
+ ],
  "The manifest is read right away: the addon’s name, logo and status appear (1). Tap “Save” at the bottom of Settings (2).": [
   "/en/guides/add-a-source/"
  ],
@@ -1730,6 +1981,9 @@
  "The online service is funded by the people who use it. The code stays public: anyone can run it at home.": [
   "/en/"
  ],
+ "The online service requires an account, opened by invitation with a referral ticket. Accounts are for adults only; the holder can create profiles for their household, including kids profiles they supervise. Keep your password secret: you are responsible for what is done with your account.": [
+  "/en/terms/"
+ ],
  "The other platforms are just below.": [
   "app.js"
  ],
@@ -1744,6 +1998,9 @@
  ],
  "The room link also lets in people without an account: 4 seats, valid for 12 h. A room takes up to 20 people.": [
   "/en/guides/watch-party/"
+ ],
+ "The rules of the Laststream online service and the supporter subscription.": [
+  "/en/terms/"
  ],
  "The same amount every year, cancel anytime.": [
   "/en/"
@@ -1781,11 +2038,15 @@
  "These choices apply to the open profile only.": [
   "/en/guides/clean-up-recommendations/"
  ],
+ "These terms may change; any significant change is announced in the app at least 30 days before it applies. In case of a dispute, you may use a consumer mediator free of charge.": [
+  "/en/terms/"
+ ],
  "This is exactly the extension used for this guide’s screenshots.": [
   "/en/guides/add-a-source/"
  ],
  "This product uses the TMDB API but is not endorsed or certified by TMDB.": [
   "/en/",
+  "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -1798,7 +2059,10 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/legal-notice/",
+  "/en/privacy/",
+  "/en/terms/"
  ],
  "Three steps. A few minutes.": [
   "/en/"
@@ -1836,8 +2100,23 @@
  "To edit a profile: “Manage profiles”, then tap the profile. You can change its name, avatar, colour or PIN code.": [
   "/en/guides/create-a-profile/"
  ],
+ "To fix errors and protect the service against abuse (legitimate interest).": [
+  "/en/privacy/"
+ ],
  "To give access to one of your profiles (same household), use the “Household invitations” card just below.": [
   "/en/guides/invite-someone/"
+ ],
+ "To manage the subscription and billing (performance of the contract, accounting obligations).": [
+  "/en/privacy/"
+ ],
+ "To moderate the forum and conversations (legitimate interest).": [
+  "/en/privacy/"
+ ],
+ "To report content posted by a user (forum, messages): use the message's <strong>Report</strong> button in the app.": [
+  "/en/legal-notice/"
+ ],
+ "To run the service and sync your screens (performance of the contract).": [
+  "/en/privacy/"
  ],
  "To uninstall: remove, then “Save”.": [
   "/en/guides/add-a-source/"
@@ -1926,8 +2205,32 @@
  "Watch with the people you love.": [
   "/en/"
  ],
+ "We do not collect your location, contacts or photos. There are no ads and no ad trackers.": [
+  "/en/privacy/"
+ ],
+ "We do our best to keep the service running, but cannot guarantee it: maintenance and outages of providers or of user-added sources may interrupt it. Features may change.": [
+  "/en/terms/"
+ ],
+ "What data Laststream collects, why, with whom, for how long, and how to exercise your rights.": [
+  "/en/privacy/"
+ ],
+ "What is deleted": [
+  "/en/delete-account/"
+ ],
+ "What is kept": [
+  "/en/delete-account/"
+ ],
+ "What we collect": [
+  "/en/privacy/"
+ ],
  "When everyone is ready, start playback (3): playback stays in sync.": [
   "/en/guides/watch-party/"
+ ],
+ "Who is responsible for your data": [
+  "/en/privacy/"
+ ],
+ "Why": [
+  "/en/privacy/"
  ],
  "Windows": [
   "/en/",
@@ -1950,6 +2253,9 @@
  "Windows, Mac, Linux, Android and browser. Laststream hosts no content: it reads the extensions you configure. Works with Stremio add-ons.": [
   "/en/"
  ],
+ "With whom": [
+  "/en/privacy/"
+ ],
  "Without “Kids TV”, the TV tab is hidden for the child.": [
   "/en/guides/kids-profile/"
  ],
@@ -1970,6 +2276,9 @@
  ],
  "Yes: playback progress, lists and settings are synced with your account.": [
   "/en/"
+ ],
+ "You can ask to access, correct, erase or port your data, or object to processing. You can delete your account yourself: see <a href=\"/en/delete-account/\">Delete your account</a>. You can also contact your data protection authority (CNIL in France, FDPIC in Switzerland).": [
+  "/en/privacy/"
  ],
  "You can't sign up freely: each account has 2 referral tickets to give away.": [
   "/en/"
@@ -2010,6 +2319,9 @@
  "Your extensions, your rules": [
   "/en/"
  ],
+ "Your forum posts stay visible, signed \"Deleted account\".": [
+  "/en/delete-account/"
+ ],
  "Your friends see your shared titles in their Friends panel: they tap your name, then “See their whole library”. They can add them to their own library.": [
   "/en/guides/share-your-library/"
  ],
@@ -2030,6 +2342,9 @@
  ],
  "Your progress follows you, from PC to phone.": [
   "/en/"
+ ],
+ "Your rights": [
+  "/en/privacy/"
  ],
  "every 24 h": [
   "/en/guides/live-tv/"

@@ -81,7 +81,8 @@ function accountPanel() {
     rowHTML(tr('Connecté en tant que'), '', () => '<span class="set-val">' + esc(auth.username) + '</span>') +
     rowHTML(tr('Profil actif'), pr.isKid ? tr('Profil enfant') : '', () => '<span class="set-val">' + esc(pr.name) + '</span>' +
       (owner ? '<button type="button" class="btn btn-ghost btn-sm" data-set-switch>' + tr('Changer de profil') + '</button>' : '')) +
-    rowHTML(tr('Session'), '', () => '<button type="button" class="btn btn-ghost btn-sm" data-set-logout>' + tr('Se déconnecter') + '</button>')) + billingCardSlot() + parentalCard() + adminCard() +
+    rowHTML(tr('Session'), '', () => '<button type="button" class="btn btn-ghost btn-sm" data-set-logout>' + tr('Se déconnecter') + '</button>') +
+    (owner && !auth.isOwner ? rowHTML(tr('Supprimer le compte'), '', () => '<button type="button" class="btn btn-ghost btn-sm sub-danger" data-set-delete>' + tr('Supprimer') + '</button>') : '')) + billingCardSlot() + parentalCard() + adminCard() +
     (owner ? invitesCard() + householdInvitesCard() : '') + data +
     (owner ? migrationCard() : '');
 }
@@ -610,6 +611,7 @@ detailEl.addEventListener('click', async (e) => {
   if (t.closest('[data-set-login]')) { e.preventDefault(); openLogin(); return; }
   if (t.closest('[data-set-switch]')) { e.preventDefault(); openPicker(); return; }
   if (t.closest('[data-set-logout]')) { e.preventDefault(); await signOut(); location.hash = '#/'; location.reload(); return; }
+  if (t.closest('[data-set-delete]')) { e.preventDefault(); const row = t.closest('.set-row'); void import('./account-delete.js').then((m) => m.openAccountDelete(row)); return; }
   if (t.closest('[data-set-clear]')) {
     e.preventDefault();
     clearCache();
