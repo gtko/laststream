@@ -145,7 +145,7 @@ export async function initAuth(opts: { anonymous?: boolean } = {}): Promise<Auth
     const me = await api.me(4000);
     const account = me.account;
     lockedId = me.lockedProfileId ?? null;
-    auth.community = me.subscription?.enabled === true;
+    auth.community = me.community === true || me.subscription?.enabled === true;
     subscriptionRequired = me.subscription?.required === true;
     auth.username = account.username;
     auth.accountId = account.id;
@@ -377,7 +377,7 @@ export async function adoptSession(s: { token: string; expiresAt: string; profil
     username = me.account.username;
     accountId = me.account.id;
     lockedId = me.lockedProfileId ?? s.profileId;
-    auth.community = me.subscription?.enabled === true;
+    auth.community = me.community === true || me.subscription?.enabled === true;
     subscriptionRequired = me.subscription?.required === true;
   } catch {
     // Compte illisible : pseudo vide, et la config locale n'est pas reprise (claimLocalConfig ci-dessous).

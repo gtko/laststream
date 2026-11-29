@@ -318,10 +318,27 @@ describe('forum : accès abonné', () => {
       expect(res.status).toBe(404);
       expect(res.body.error).toBe('forum_unavailable');
     }
-    expect((await as<ErrorBody>(app, cast.bob, 'POST', '/user/forum/topics', { body: { categoryId: 'aide', title: 'Question', body: 'texte' } })).status).toBe(404);
+    expect((await as<ErrorBody>(app, cast.bob, 'POST', '/user/forum/topics', { body: { categoryId: 'aide', title: 'Question', body: 'texte' } })).status).toBe(
+      404,
+    );
   });
 
   const WATCH = { categoryId: 'watch-parties', title: 'Soirée Dune', body: 'On lance Dune ensemble.' };
+
+  it('service en ligne sans Stripe (LASTADDON_COMMUNITY=1) : forum actif, lecture libre, sections réservées ouvertes aux comptes', async () => {
+    vi.stubEnv('STRIPE_SECRET_KEY', '');
+    vi.stubEnv('STRIPE_PRICE_ID', '');
+    vi.stubEnv('LASTADDON_COMMUNITY', '1');
+    const guest = await request<Home>(app, 'GET', '/user/forum');
+    expect(guest.status).toBe(200);
+    expect(guest.body.me.guest).toBe(true);
+    const home = await as<Home>(app, cast.bob, 'GET', '/user/forum');
+    expect(home.status).toBe(200);
+    expect(home.body.me.paid).toBe(true);
+    expect((await as(app, cast.bob, 'POST', '/user/forum/topics', { body: { ...WATCH, startsAt: Date.parse(NOW) + 2 * 60 * 60 * 1000 } })).status).toBe(201);
+    const me = await as<{ community: boolean }>(app, cast.bob, 'GET', '/user/me');
+    expect(me.body.community).toBe(true);
+  });
 
   /** Séance créée par alice (propriétaire) et un sujet libre de bob, avant la fin de l'accès offert. */
   async function seed(): Promise<{ watch: Topic; free: Topic }> {
@@ -529,7 +546,9 @@ describe('forum : feedbacks envoyés depuis l’app (LAST-1654)', () => {
     expect(second.body).toMatchObject({ grouped: true, reporters: 2 });
     expect(second.body.topic.id).toBe(first.body.topic.id);
     const detail = await read(cast.carol, first.body.topic.id);
-    expect(detail.posts[0]?.body).toBe('**Erreur :** Lecture impossible · HTTP 503\n\nÇa coupe au démarrage.\n\n_Envoyé depuis l’app · version 1.0.79 · Windows_');
+    expect(detail.posts[0]?.body).toBe(
+      '**Erreur :** Lecture impossible · HTTP 503\n\nÇa coupe au démarrage.\n\n_Envoyé depuis l’app · version 1.0.79 · Windows_',
+    );
     expect(detail.posts[1]?.body).toBe('**Moi aussi.**\n\n_Envoyé depuis l’app · version 1.0.79 · Windows_');
     expect((detail as TopicDetail & { feedback?: unknown }).feedback).toEqual({ reporters: 2 });
     // L'équipe voit les références Sentry, les plus récentes d'abord.

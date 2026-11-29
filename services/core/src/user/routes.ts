@@ -24,6 +24,7 @@ import {
 import { continueWatching, normalizeProgress } from './progress.js';
 import { assertNotLocked, assertProfileAccess, assertUnlocked, nowIso, profileOf, SESSION_TTL_MS, scopeOf, sessionOf } from './session.js';
 import { registerHouseholdRoutes } from './household-routes.js';
+import { communityEnabled } from '../billing/config.js';
 import { cancelBillingForDeletion, registerBillingUserRoutes, sessionSubscription } from '../billing/routes.js';
 import { countryCode } from './title-starts.js';
 import { parseTvSources, TV_SOURCES_PURPOSE } from './tv-sources.js';
@@ -350,12 +351,14 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
         },
         lockedProfileId: session.lockedProfileId,
         subscription: sessionSubscription(session),
+        community: communityEnabled(),
       });
     }
     return sendJson(c, {
       account: { ...session.account, role: session.account.isOwner ? 'owner' : 'member' },
       lockedProfileId: null,
       subscription: sessionSubscription(session),
+      community: communityEnabled(),
     });
   });
 
