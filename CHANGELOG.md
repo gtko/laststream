@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.92 – 2026-11-29
+
+- LAST-1651 Forum public sur le service en ligne même sans Stripe (#73) — @gtko
+
 ## v1.0.91 – 2026-11-29
 
 - LAST-1662 Essai payant 48 h à 0,50 € puis 24 €/an, et script de configuration Stripe (#71) — @gtko
