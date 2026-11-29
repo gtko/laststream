@@ -6257,6 +6257,9 @@
  "Je participe": [
   "src/ui/forum.js"
  ],
+ "Je suis le titulaire du compte": [
+  "src/ui/subscribe-ui.js"
+ ],
  "Je viens": [
   "src/ui/eveningCard.js",
   "src/ui/homeSocialRows.js"

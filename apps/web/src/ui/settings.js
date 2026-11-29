@@ -26,7 +26,6 @@ import { updateSupported } from '../data/appUpdate';
 import { tvPanelHTML } from './settings-tv.js';
 import { appearancePanel } from './settings-appearance.js';
 import { invitesCard, refreshInvites } from './invites.js';
-import { billingCardSlot, refreshBillingCard } from './subscribe-ui.js';
 import { migrationCard } from './migration.js';
 import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } from './household.js';
 import {
@@ -82,7 +81,7 @@ function accountPanel() {
     rowHTML(tr('Profil actif'), pr.isKid ? tr('Profil enfant') : '', () => '<span class="set-val">' + esc(pr.name) + '</span>' +
       (owner ? '<button type="button" class="btn btn-ghost btn-sm" data-set-switch>' + tr('Changer de profil') + '</button>' : '')) +
     rowHTML(tr('Session'), '', () => '<button type="button" class="btn btn-ghost btn-sm" data-set-logout>' + tr('Se déconnecter') + '</button>') +
-    (owner && !auth.isOwner ? rowHTML(tr('Supprimer le compte'), '', () => '<button type="button" class="btn btn-ghost btn-sm sub-danger" data-set-delete>' + tr('Supprimer') + '</button>') : '')) + billingCardSlot() + parentalCard() + adminCard() +
+    (owner && !auth.isOwner ? rowHTML(tr('Supprimer le compte'), '', () => '<button type="button" class="btn btn-ghost btn-sm sub-danger" data-set-delete>' + tr('Supprimer') + '</button>') : '')) + '<div data-bill-slot></div>' + parentalCard() + adminCard() +
     (owner ? invitesCard() + householdInvitesCard() : '') + data +
     (owner ? migrationCard() : '');
 }
@@ -413,7 +412,8 @@ export async function showSettings() {
   detailEl.innerHTML = pageHTML();
   const h1 = detailEl.querySelector('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
-  if (isServerMode()) void refreshBillingCard();
+  // Carte « Abonnement de soutien » : module chargé à la demande (hors budget de démarrage).
+  if (isServerMode()) void import('./subscribe-ui.js').then((m) => m.refreshBillingCard());
   if (isServerMode() && isMainProfile() && !isProfileLocked()) {
     refreshInvites();
     void refreshHouseholdInvites();

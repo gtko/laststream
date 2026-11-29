@@ -3,7 +3,7 @@ import type { App, Ctx } from '../http/app-env.js';
 import { sendJson } from '../http/respond.js';
 import { isRecord } from '../sources/http.js';
 import type { UserBackend, UserRepo } from '../user/repo.js';
-import { assertNotLocked, nowIso, type Session, sessionOf } from '../user/session.js';
+import { assertNotLocked, assertUnlocked, nowIso, type Session, sessionOf } from '../user/session.js';
 import { UserApiError } from '../user/validation.js';
 import { accessReason, accessUntil, addMonths, type BillingState, EMPTY_BILLING } from './access.js';
 import { type BillingConfig, billingConfig } from './config.js';
@@ -183,6 +183,40 @@ export function sessionSubscription(session: Session): { enabled: boolean; requi
 export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: UserBackend): void {
   const db = (): UserRepo => backend.users();
 
+  /**
+   * Titulaire du compte : seul à gérer l'abonnement (payer, résilier, carte et factures). Jamais une session verrouillée
+   * sur un profil invité (403 profile_locked), jamais un autre profil du foyer ni un profil enfant (403
+   * main_profile_required) : la requête porte X-Profile-Id = profil principal, avec son jeton de PIN s'il en a un (403
+   * pin_required sinon). Compte sans aucun profil (tout juste créé) : la session suffit.
+   */
+  async function billingManagerOf(users: UserRepo, c: Ctx): Promise<Session> {
+    const session = await sessionOf(users, c);
+    await assertBillingManager(users, session, c);
+    return session;
+  }
+
+  async function assertBillingManager(users: UserRepo, session: Session, c: Ctx): Promise<void> {
+    assertNotLocked(session);
+    if ((await users.listProfiles(session.account.id)).length === 0) return;
+    const mainId = await backend.admin().mainProfileId(session.account.id);
+    const actorId = c.req.header('x-profile-id');
+    if (mainId === null || actorId === undefined || actorId !== mainId) throw new UserApiError(403, 'main_profile_required');
+    const actor = await users.findProfile(session.account.id, actorId);
+    if (actor === undefined || actor.isKid) throw new UserApiError(403, 'main_profile_required');
+    assertUnlocked(c, session, actor, deps.secret);
+  }
+
+  /** Vrai si la requête vient du titulaire du compte (mêmes règles que billingManagerOf, sans lever d'erreur). */
+  async function isBillingManager(users: UserRepo, session: Session, c: Ctx): Promise<boolean> {
+    try {
+      await assertBillingManager(users, session, c);
+      return true;
+    } catch (err) {
+      if (err instanceof UserApiError && err.status === 403) return false;
+      throw err;
+    }
+  }
+
   /** État de l'abonnement du compte. Répond aussi sur un serveur sans abonnement (enabled: false). */
   router.get('/billing', async (c) => {
     const users = db();
@@ -191,19 +225,25 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     if (config === undefined) return sendJson(c, { enabled: false, access: true, reason: 'disabled' });
     const state = await users.billingOf(session.account.id);
     const reason = accessReason(config, session.account.isOwner, state, Date.now());
-    const inviter = state.firstPaidAt === null ? await users.billingInviterOf(session.account.id) : null;
-    return sendJson(c, {
+    const summary = {
       enabled: true,
       access: reason !== null,
       reason,
       accessUntil: reason === 'owner' ? null : accessUntil(config, state),
       subscribed: isRunning(state),
       status: state.status,
+    };
+    // Membres du foyer (autres profils, enfants, sessions invitées) : l'état d'accès seulement, ni prix, ni échéances, ni
+    // parrainage, ni moyen de paiement. Seul le titulaire voit et gère l'abonnement.
+    if (!(await isBillingManager(users, session, c))) return sendJson(c, { ...summary, canManage: false });
+    const inviter = state.firstPaidAt === null ? await users.billingInviterOf(session.account.id) : null;
+    return sendJson(c, {
+      ...summary,
       paidUntil: state.paidUntil,
       cancelAtPeriodEnd: state.cancelAtPeriodEnd,
       compUntil: state.compUntil,
       freeUntil: config.freeUntil ?? null,
-      canManage: session.lockedProfileId === null,
+      canManage: true,
       hasCustomer: state.customerId !== null,
       price: await priceOf(stripeOf(deps, config), config.priceId).then((p) => (p === null ? null : { amount: p.amount, currency: p.currency, interval: p.interval })),
       maxAmount: MAX_AMOUNT,
@@ -220,8 +260,7 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     const config = billingConfig();
     if (config === undefined) throw new UserApiError(404, 'billing_disabled');
     const users = db();
-    const session = await sessionOf(users, c);
-    assertNotLocked(session);
+    const session = await billingManagerOf(users, c);
     const accountId = session.account.id;
     const state = await users.billingOf(accountId);
     if (isRunning(state) && !state.cancelAtPeriodEnd) throw new UserApiError(409, 'already_subscribed');
@@ -283,8 +322,7 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     const config = billingConfig();
     if (config === undefined) throw new UserApiError(404, 'billing_disabled');
     const users = db();
-    const session = await sessionOf(users, c);
-    assertNotLocked(session);
+    const session = await billingManagerOf(users, c);
     const accountId = session.account.id;
     const state = await users.billingOf(accountId);
     if (!isRunning(state) || state.subscriptionId === null) throw new UserApiError(409, 'not_subscribed');
@@ -307,8 +345,7 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     const config = billingConfig();
     if (config === undefined) throw new UserApiError(404, 'billing_disabled');
     const users = db();
-    const session = await sessionOf(users, c);
-    assertNotLocked(session);
+    const session = await billingManagerOf(users, c);
     const state = await users.billingOf(session.account.id);
     if (state.customerId === null) throw new UserApiError(404, 'no_customer');
     try {
