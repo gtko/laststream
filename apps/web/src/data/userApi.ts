@@ -195,7 +195,10 @@ export interface BillingDto {
   cancelAtPeriodEnd?: boolean;
   compUntil?: string | null;
   freeUntil?: string | null;
-  /** Faux depuis une session verrouillée sur un profil du foyer : seul le titulaire gère l'abonnement. */
+  /**
+   * Faux pour tout autre que le titulaire (profil principal adulte, déverrouillé) : autre profil du foyer, enfant, session
+   * invitée. La réponse ne porte alors que l'état d'accès (ni prix, ni échéances, ni parrainage, ni moyen de paiement).
+   */
   canManage?: boolean;
   hasCustomer?: boolean;
   price?: { amount: number; currency: string; interval: string } | null;
@@ -205,14 +208,24 @@ export interface BillingDto {
   trial?: { amount: number; currency: string; days: number } | null;
   referral?: { discount: boolean; rewardMonths: number; earnedMonths: number };
 }
-export const billing = () => call<BillingDto>('/billing');
+/*
+ * Gestion de l'abonnement : réservée au titulaire du compte, c'est-à-dire au profil principal adulte, qui s'annonce par
+ * X-Profile-Id (`actor`) avec son jeton de PIN. Un autre profil du foyer (enfant compris) ou une session invitée ne lit
+ * que l'état d'accès (`canManage: false`) et le serveur refuse ses écritures (403 main_profile_required / profile_locked).
+ * Sans acteur (compte sans profil), aucun en-tête.
+ */
+const asBillingActor = (actor?: string | null): Pick<CallOptions, 'profileId' | 'headers'> =>
+  actor ? { profileId: actor, headers: { 'x-profile-id': actor } } : {};
+export const billing = (actor?: string | null) => call<BillingDto>('/billing', asBillingActor(actor));
 /** Ouvre Stripe Checkout. `amount` (centimes) : tarif « Soutenir, J'adore » à prix libre, au moins le prix de base. */
-export const billingCheckout = (amount?: number) =>
-  call<{ url: string }>('/billing/checkout', { method: 'POST', body: amount === undefined ? {} : { amount } });
-export const billingPortal = () => call<{ url: string }>('/billing/portal', { method: 'POST', body: {} });
+export const billingCheckout = (amount: number | undefined, actor?: string | null) =>
+  call<{ url: string }>('/billing/checkout', { method: 'POST', body: amount === undefined ? {} : { amount }, ...asBillingActor(actor) });
+export const billingPortal = (actor?: string | null) => call<{ url: string }>('/billing/portal', { method: 'POST', body: {}, ...asBillingActor(actor) });
 /** Résilie (fin de période payée) ou reprend l'abonnement de soutien, sans passer par le portail Stripe. */
-export const billingCancel = () => call<{ cancelAtPeriodEnd: boolean; paidUntil: string | null }>('/billing/cancel', { method: 'POST', body: {} });
-export const billingResume = () => call<{ cancelAtPeriodEnd: boolean; paidUntil: string | null }>('/billing/resume', { method: 'POST', body: {} });
+export const billingCancel = (actor?: string | null) =>
+  call<{ cancelAtPeriodEnd: boolean; paidUntil: string | null }>('/billing/cancel', { method: 'POST', body: {}, ...asBillingActor(actor) });
+export const billingResume = (actor?: string | null) =>
+  call<{ cancelAtPeriodEnd: boolean; paidUntil: string | null }>('/billing/resume', { method: 'POST', body: {}, ...asBillingActor(actor) });
 
 // ---- Profils ----
 export const listProfiles = () => call<{ profiles: ProfileDto[] }>('/profiles');

@@ -193,7 +193,15 @@ export async function loadProfiles(known?: string | null): Promise<AuthStatus> {
   }
   const lockedId = known !== undefined ? known : await readLockedProfile();
   // Sans abonnement : l'écran d'abonnement tout de suite, sauf sur le forum, où l'on choisit d'abord le profil qui écrit.
-  if (subscriptionRequired && !onForumHash()) return useLocal('needs-subscription');
+  if (subscriptionRequired && !onForumHash()) {
+    // Profils gardés (sans profil actif) : l'écran d'abonnement y reconnaît le titulaire (profil principal) et le foyer.
+    const profiles = auth.profiles;
+    useLocal('needs-subscription');
+    auth.profiles = profiles;
+    auth.locked = lockedId !== null;
+    emit();
+    return auth.status;
+  }
   auth.locked = lockedId !== null;
   if (lockedId !== null) {
     const locked = auth.profiles.find((p) => p.id === lockedId);

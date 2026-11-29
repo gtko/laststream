@@ -11,7 +11,6 @@ import { brand } from './fragments.js';
 import { ICON } from './icons.js';
 import { openProfileEditor, PROFILE_COLORS as COLORS } from './profile-editor.js';
 import { mountReferral, referralReasonText } from './referral-join.js';
-import { mountSubscribe, subscribeLoadingHTML } from './subscribe-ui.js';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';
 
@@ -490,8 +489,14 @@ export function runAuthFlow() {
 
 /** Écran d'abonnement (forfaits) ; depuis le forum, il propose aussi d'y revenir. */
 export function openSubscribe() {
-  show(subscribeLoadingHTML());
-  void mountSubscribe(el());
+  // Module chargé à la demande (hors budget de démarrage) : seul un compte sans abonnement en a besoin.
+  void import('./subscribe-ui.js').then(({ mountSubscribe, subscribeLoadingHTML }) => {
+    show(subscribeLoadingHTML());
+    // Profil principal protégé par un code : le titulaire s'y reconnaît pour gérer l'abonnement.
+    return mountSubscribe(el(), {
+      askMainPin: (profile, done) => pinPad({ title: tr('Code du profil principal'), profile, onOk: async () => { hidePad(); done(); } }),
+    });
+  });
 }
 
 /** Réglages → « Se connecter » : ouvre l'écran de connexion, puis recharge. */
