@@ -39,8 +39,8 @@ jeton de PIN (`X-Profile-Token`) s'il a un code. Un compte encore sans profil pa
   `accessUntil`, `subscribed`, `status`, `canManage: false`) : ni prix, ni échéances, ni parrainage, ni moyen de paiement.
 - L'app masque la carte « Abonnement de soutien » des réglages hors du profil principal ; sur l'écran « Activer ton
   accès », un profil principal protégé par un code se reconnaît par ce code (« Je suis le titulaire du compte »).
-- Versions App Store et Google Play (`isStoreBuild`) : ni prix, ni tarif, ni lien vers Stripe ; l'état de l'abonnement
-  et une phrase qui renvoie au site, sans lien.
+- Versions App Store et Google Play (`isStoreBuild`) : ni prix, ni tarif, ni lien vers Stripe, ni renvoi vers le site ;
+  l'état de l'abonnement dans les réglages, et l'écran « Accès inactif » à la place de « Activer ton accès ».
 
 ## Deux tarifs
 
