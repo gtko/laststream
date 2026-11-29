@@ -68,3 +68,12 @@ export function billingConfig(): BillingConfig | undefined {
     portalConfigurationId: value('STRIPE_PORTAL_CONFIGURATION_ID'),
   };
 }
+
+/**
+ * Forum communautaire actif : service en ligne seulement, c'est-à-dire abonnement de soutien configuré, ou
+ * LASTADDON_COMMUNITY=1 (le service en ligne avant la mise en route de Stripe). Un serveur auto-hébergé n'a ni l'un ni
+ * l'autre : le forum y reste désactivé.
+ */
+export function communityEnabled(): boolean {
+  return billingConfig() !== undefined || value('LASTADDON_COMMUNITY') === '1';
+}

@@ -4,9 +4,11 @@ Le forum est intégré à l'app (`#/forum`, menu « Explorer » › Forum) et se
 
 ## Qui y a accès
 
-Le forum n'existe que sur le service en ligne : sans abonnement de soutien configuré (`STRIPE_SECRET_KEY` et
-`STRIPE_PRICE_ID`, voir [abonnement.md](abonnement.md)), c'est-à-dire sur un serveur auto-hébergé, toutes les routes
-répondent `404 forum_unavailable` et l'app masque l'entrée Forum (elle lit `subscription.enabled` de `/user/me`).
+Le forum n'existe que sur le service en ligne : il est actif quand l'abonnement de soutien est configuré
+(`STRIPE_SECRET_KEY` et `STRIPE_PRICE_ID`, voir [abonnement.md](abonnement.md)) ou quand `LASTADDON_COMMUNITY=1`
+(réglé dans `wrangler.jsonc`, pour ouvrir le forum avant la mise en route de Stripe ; tout compte connecté a alors accès
+aux sections réservées). Sur un serveur auto-hébergé, sans l'un ni l'autre, toutes les routes répondent
+`404 forum_unavailable` et l'app masque l'entrée Forum (elle lit `community` de `/user/me`).
 Sur le service en ligne :
 
 - **Lire est libre**, même sans compte. Sans jeton ou sans `X-Profile-Id`, les routes de lecture (`GET /forum`,

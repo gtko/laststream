@@ -1,7 +1,7 @@
 import type { AppDeps } from '../deps.js';
 import type { App, Ctx } from '../http/app-env.js';
 import { accessReason, EMPTY_BILLING } from '../billing/access.js';
-import { billingConfig } from '../billing/config.js';
+import { billingConfig, communityEnabled } from '../billing/config.js';
 import { queryParams, sendEmpty, sendJson } from '../http/respond.js';
 import { createPartyRoom } from '../party/create-room.js';
 import { DEFAULT_MAX_PARTICIPANTS } from '../party/protocol.js';
@@ -34,7 +34,7 @@ import {
  * est un visiteur (`guest`). Écrire demande une session et un profil non enfant (X-Profile-Id, comme le social), avec ou
  * sans abonnement (le forum est exempté du 402, voir billing/access.ts). Les sections réservées (watch parties) suivent
  * l'abonnement de soutien : sujets floutés dans les listes, 403 `paid_only` sur leur contenu et leurs écritures. Le forum
- * est réservé au service en ligne : sans Stripe (serveur auto-hébergé), il est désactivé (404 `forum_unavailable`). Les
+ * est réservé au service en ligne (Stripe configuré, ou LASTADDON_COMMUNITY=1) : sur un serveur auto-hébergé, il est désactivé (404 `forum_unavailable`). Les
  * routes `/forum/mod/*` et les actions de modération demandent le rôle `owner` ou `mod`.
  */
 export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBackend): void {
@@ -42,20 +42,21 @@ export function registerForumRoutes(router: App, deps: AppDeps, backend: UserBac
 
   /**
    * Profil agissant, son rôle et son éventuelle exclusion. Le forum n'existe que sur le service en ligne (abonnement de
-   * soutien configuré) : un serveur auto-hébergé, sans Stripe, répond 404 `forum_unavailable` à toutes les routes.
+   * soutien configuré, ou LASTADDON_COMMUNITY=1) : un serveur auto-hébergé répond 404 `forum_unavailable` à toutes les routes.
    */
   const meOf = async (c: Ctx): Promise<ForumMe> => {
+    if (!communityEnabled()) throw new UserApiError(404, 'forum_unavailable');
     const config = billingConfig();
-    if (config === undefined) throw new UserApiError(404, 'forum_unavailable');
     const session = await sessionOf(backend.users(), c);
     const actor = await actorOf(c, backend.users(), backend.socialV2(), deps.secret, session);
     const now = Date.now();
-    const paid = accessReason(config, session.account.isOwner, { ...EMPTY_BILLING, ...session.access }, now) !== null;
+    // Sans abonnement configuré (LASTADDON_COMMUNITY seul), tout compte connecté a accès aux sections réservées.
+    const paid = config === undefined || accessReason(config, session.account.isOwner, { ...EMPTY_BILLING, ...session.access }, now) !== null;
     return forum().me(actor.accountId, actor.pid, actor.lockedProfileId !== null, paid, now);
   };
   /** Lecteur : visiteur sans jeton ni profil (connexion ou choix du profil pas encore faits), sinon comme `meOf`. */
   const viewerOf = async (c: Ctx): Promise<ForumMe> => {
-    if (billingConfig() === undefined) throw new UserApiError(404, 'forum_unavailable');
+    if (!communityEnabled()) throw new UserApiError(404, 'forum_unavailable');
     if ((c.req.header('authorization') ?? '') === '' || (c.req.header('x-profile-id') ?? '') === '') return FORUM_GUEST;
     return meOf(c);
   };
