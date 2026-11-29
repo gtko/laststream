@@ -186,6 +186,32 @@
     showAll();
   }
 
+  /* ---------- Compteurs animés ---------- */
+  var counters = document.querySelectorAll('.count');
+  function runCounter(el) {
+    var to = parseFloat(el.getAttribute('data-to')) || 0;
+    var from = parseFloat(el.getAttribute('data-from')) || 0;
+    var dur = 1700;
+    var start = null;
+    function step(ts) {
+      if (start === null) start = ts;
+      var p = clamp((ts - start) / dur, 0, 1);
+      var e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+      el.textContent = String(Math.round(lerp(from, to, e)));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    el.textContent = String(from);
+    requestAnimationFrame(step);
+  }
+  if ('IntersectionObserver' in window && !reduce.matches) {
+    var ioCount = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { runCounter(en.target); ioCount.unobserve(en.target); }
+      });
+    }, { threshold: 0.8 });
+    counters.forEach(function (el) { ioCount.observe(el); });
+  }
+
   /* ---------- Story pinée : mockups pilotés par le scroll ---------- */
   var story = document.querySelector('[data-story]');
   var laptop = document.querySelector('[data-laptop]');
