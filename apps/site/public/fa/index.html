@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>فقط با دعوت</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">سینمای</span> <span class="hero-word" style="--d:2">شما،</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">همه‌جا.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">امشب</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">چی ببینیم؟</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">صفحه خانه به سبک سینما، منابع مرتب‌شده برای شما، و پخشی که خودش شروع می‌شود. نمایه برای کل خانواده، دوستانتان نزدیک دست، و پیشرفتتان با شما از صفحه‌ای به صفحه دیگر می‌رود.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows، Mac، Linux، Android و مرورگر. Laststream هیچ محتوایی میزبانی نمی‌کند: افزونه‌هایی را که تنظیم می‌کنید می‌خواند. با افزونه‌های Stremio کار می‌کند.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="صفحه خانه Laststream: ردیف‌هایی از پوستر فیلم و سریال، با ۱۰ برتر روز." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="صفحه خانه Laststream با پوستر بزرگ ویژه." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="صفحه عنوان: خلاصه داستان، امتیازها، در دسترس بودن و دکمه پخش." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="ردیف فیلم‌ها در Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="سریال‌های محبوب با نشان فصل جدید." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="صفحه کشف با فیلتر بر اساس ژانر، دهه و کشور." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="نمایه کودکان لئو، با پیشنهادهای خودش." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="صفحهٔ بعدی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="صفحهٔ قبلی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>خانه</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>جزئیات</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>فیلم‌ها</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>سریال‌ها</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>کشف</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>کودکان</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>صفحه خانه به سبک سینما</strong> پوستر بزرگ ویژه، ردیف‌های مرورپذیر، تریلر، مجموعه‌ها. برنامه را باز کنید و چیزی انتخاب کنید.</p>
+        <p class="zap-cap"><strong>صفحه عنوان واضح</strong> همه‌چیز قبل از پخش آماده است.</p>
+        <p class="zap-cap"><strong>فیلم‌ها</strong> ردیف‌های پوستر برای مرور، همراه با برترین‌های هفته.</p>
+        <p class="zap-cap"><strong>سریال‌های محبوب</strong> نشان فصل جدید و ۱۰ برتر هفتگی.</p>
+        <p class="zap-cap"><strong>کشف</strong> فیلتر بر اساس ژانر، دهه، کشور یا سرویس.</p>
+        <p class="zap-cap"><strong>نمایه کودکان.</strong> محتوا بر اساس سن فیلتر می‌شود، و در صورت موجود بودن، بر پایه رده‌بندی سنی.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">نوبت شماست که کانال عوض کنید.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">قیمت‌ها</p>
-        <h2 id="tarif-title" class="display fill">سه روش استفاده از Laststream.</h2>
-        <p class="lead">سرویس آنلاین را کسانی که از آن استفاده می‌کنند تأمین مالی می‌کنند. کد عمومی می‌ماند: هرکس می‌تواند آن را در خانه اجرا کند.</p>
+        <h2 id="tarif-title" class="display prix">ماهی €۲<span class="prix-dot">.</span></h2>
+        <p class="lead">پرداخت سالانه، €۲۴، برای کل خانواده. کد عمومی می‌ماند: هرکس می‌تواند آن را در خانه اجرا کند.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

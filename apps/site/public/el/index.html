@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Μόνο με πρόσκληση</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Ο</span> <span class="hero-word" style="--d:2">κινηματογράφος σου,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">παντού.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Τι θα δούμε</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">απόψε;</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">Αρχική οθόνη σαν κινηματογράφος, πηγές ταξινομημένες για σένα, και αναπαραγωγή που ξεκινά μόνη της. Προφίλ για όλη την οικογένεια, οι φίλοι σου κοντά σου, και η πρόοδός σου ακολουθεί από οθόνη σε οθόνη.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android και πρόγραμμα περιήγησης. Το Laststream δεν φιλοξενεί περιεχόμενο: διαβάζει τις επεκτάσεις που ρυθμίζεις. Λειτουργεί με πρόσθετα Stremio.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Αρχική οθόνη του Laststream: σειρές αφισών ταινιών και σειρών, με το Top 10 της ημέρας." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Αρχική οθόνη του Laststream με μεγάλη προβαλλόμενη αφίσα." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Μια σελίδα τίτλου: περίληψη, βαθμολογίες, διαθεσιμότητα και το κουμπί Play." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Σειρές ταινιών στο Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Δημοφιλείς σειρές με ετικέτες νέας σεζόν." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Σελίδα Ανακάλυψε με φίλτρα ανά είδος, δεκαετία και χώρα." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Το προφίλ παιδιών του Léo, με τις δικές του συστάσεις." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Επόμενη οθόνη"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Προηγούμενη οθόνη"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Αρχική</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Τίτλος</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Ταινίες</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Σειρές</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Ανακάλυψε</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Παιδιά</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>Αρχική οθόνη σαν κινηματογράφος</strong> Μια μεγάλη προβαλλόμενη αφίσα, σειρές για περιήγηση, τρέιλερ, συλλογές. Άνοιξε την εφαρμογή, διάλεξε κάτι.</p>
+        <p class="zap-cap"><strong>Καθαρή σελίδα τίτλου</strong> Όλα είναι εκεί πριν πατήσεις play.</p>
+        <p class="zap-cap"><strong>Ταινίες</strong> Σειρές αφισών για περιήγηση, με τις κορυφαίες της εβδομάδας.</p>
+        <p class="zap-cap"><strong>Δημοφιλείς σειρές</strong> Ετικέτες νέας σεζόν και το εβδομαδιαίο top 10.</p>
+        <p class="zap-cap"><strong>Ανακάλυψε</strong> Φίλτρα ανά είδος, δεκαετία, χώρα ή υπηρεσία.</p>
+        <p class="zap-cap"><strong>Προφίλ παιδιών.</strong> Το περιεχόμενο φιλτράρεται ανά ηλικία, με βάση τις ηλικιακές κατηγορίες όταν είναι διαθέσιμες.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Σειρά σου να κάνεις ζάπινγκ.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Τιμολόγηση</p>
-        <h2 id="tarif-title" class="display fill">Τρεις τρόποι να χρησιμοποιήσεις το Laststream.</h2>
-        <p class="lead">Η online υπηρεσία χρηματοδοτείται από όσους τη χρησιμοποιούν. Ο κώδικας μένει δημόσιος: ο καθένας μπορεί να την τρέξει στο σπίτι του.</p>
+        <h2 id="tarif-title" class="display prix">2 € τον μήνα<span class="prix-dot">.</span></h2>
+        <p class="lead">Πληρώνεται ετησίως, 24 €, για όλο το νοικοκυριό. Ο κώδικας μένει δημόσιος: ο καθένας μπορεί να την τρέξει στο σπίτι του.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

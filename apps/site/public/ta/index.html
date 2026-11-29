@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>அழைப்பு மூலம் மட்டும்</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">உங்கள்</span> <span class="hero-word" style="--d:2">சினிமா,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">எங்கும்.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">இன்று இரவு</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">என்ன பார்க்கலாம்?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">திரையரங்கு பாணி முகப்புத் திரை, உங்களுக்காக வரிசைப்படுத்தப்பட்ட மூலங்கள், தானாகத் தொடங்கும் இயக்கம். குடும்பம் முழுவதற்கும் சுயவிவரங்கள், அருகிலுள்ள நண்பர்கள், ஒரு திரையிலிருந்து அடுத்த திரைக்கு உங்கள் முன்னேற்றம் தொடரும்.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android மற்றும் உலாவி. Laststream எந்த உள்ளடக்கத்தையும் வழங்குவதில்லை: நீங்கள் அமைக்கும் துணை நிரல்களைப் படிக்கிறது. Stremio துணை நிரல்களுடன் வேலை செய்கிறது.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststream முகப்புத் திரை: திரைப்படம் மற்றும் தொடர் போஸ்டர் வரிசைகளும் இன்றைய முதல் 10 பட்டியலும்." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="பெரிய சிறப்புப் போஸ்டருடன் Laststream முகப்புத் திரை." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="தலைப்புப் பக்கம்: சுருக்கம், மதிப்பீடுகள், கிடைக்கும் தன்மை மற்றும் இயக்கு பொத்தான்." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream-இல் திரைப்பட வரிசைகள்." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="புதிய-சீசன் அடையாளங்களுடன் பிரபலத் தொடர்கள்." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="வகை, தசாப்தம் மற்றும் நாட்டின்படி வடிகட்டிகளுடன் கண்டறி பக்கம்." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Léo-வின் குழந்தைகள் சுயவிவரம், அதன் சொந்தப் பரிந்துரைகளுடன்." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="அடுத்த திரை"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="முந்தைய திரை"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>முகப்பு</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>விவரம்</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>படங்கள்</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>தொடர்கள்</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>கண்டறி</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>குழந்தைகள்</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>திரையரங்கு பாணி முகப்புத் திரை</strong> பெரிய சிறப்புப் போஸ்டர், உலாவ வரிசைகள், டிரெய்லர்கள், தொகுப்புகள். செயலியைத் திற, ஏதாவது ஒன்றைத் தேர்ந்தெடு.</p>
+        <p class="zap-cap"><strong>தெளிவான தலைப்புப் பக்கம்</strong> இயக்குவதற்கு முன் எல்லாம் அங்கேயே இருக்கும்.</p>
+        <p class="zap-cap"><strong>படங்கள்</strong> உலாவிப் பார்க்க போஸ்டர் வரிசைகள், இந்த வாரத்தின் சிறந்த தேர்வுகளுடன்.</p>
+        <p class="zap-cap"><strong>பிரபலத் தொடர்கள்</strong> புதிய சீசன் அடையாளங்களும் வாராந்திர முதல் 10 பட்டியலும்.</p>
+        <p class="zap-cap"><strong>கண்டறி</strong> வகை, தசாப்தம், நாடு அல்லது சேவையின்படி வடிகட்டு.</p>
+        <p class="zap-cap"><strong>குழந்தைகள் சுயவிவரம்.</strong> வயது மதிப்பீடுகள் கிடைக்கும்போது, வயதுக்கு ஏற்ப உள்ளடக்கம் வடிகட்டப்படும்.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">இப்போது சேனல் மாற்றுவது உங்கள் முறை.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">விலை</p>
-        <h2 id="tarif-title" class="display fill">Laststream-ஐப் பயன்படுத்த மூன்று வழிகள்.</h2>
-        <p class="lead">ஆன்லைன் சேவைக்கு அதைப் பயன்படுத்தும் மக்களே நிதியளிக்கின்றனர். குறியீடு பொதுவில் உள்ளது: யாரும் அதை வீட்டில் இயக்கலாம்.</p>
+        <h2 id="tarif-title" class="display prix">மாதத்துக்கு €2<span class="prix-dot">.</span></h2>
+        <p class="lead">ஆண்டுக்கு ஒருமுறை €24, முழு குடும்பத்துக்கும். குறியீடு பொதுவில் உள்ளது: யாரும் அதை வீட்டில் இயக்கலாம்.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

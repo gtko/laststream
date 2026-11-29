@@ -166,11 +166,13 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Invitation only</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Your</span> <span class="hero-word" style="--d:2">cinema,</span></span>
-        <span class="hero-line"><span class="hero-word grad" style="--d:3">everywhere.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">What are we</span></span>
+        <span class="hero-line"><span class="hero-word grad" style="--d:3">watching tonight?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">A cinema-style home screen, sources sorted for you, and playback that starts on its own. Profiles for the whole family, your friends close at hand, and your progress follows you from one screen to the next.</p>
       <div class="actions hero-in" style="--d:6">
@@ -179,10 +181,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android and browser. Laststream hosts no content: it reads the extensions you configure. Works with Stremio add-ons.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststream home screen: rows of movie and series posters, with the Top 10 of the day." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream home screen with a large featured poster." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="A title page: synopsis, ratings, availability and the Play button." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Rows of movies in Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Popular series with new-season badges." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Discover page with filters by genre, decade and country." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Léo's kids profile, with its own recommendations." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Next screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Previous screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Home</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Title</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Movies</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Series</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Discover</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Kids</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>A cinema-style home screen</strong> A large featured poster, rows to browse, trailers, collections. Open the app, pick something.</p>
+        <p class="zap-cap"><strong>A clear title page</strong> Everything is there before you hit play.</p>
+        <p class="zap-cap"><strong>Movies</strong> Poster rows to browse, with the week's top picks.</p>
+        <p class="zap-cap"><strong>Popular series</strong> New-season badges and the weekly top 10.</p>
+        <p class="zap-cap"><strong>Discover</strong> Filters by genre, decade, country or service.</p>
+        <p class="zap-cap"><strong>A kids profile.</strong> Content is filtered by age, based on age ratings when they are available.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Your turn to zap.</p>
     </div>
   </section>
 
@@ -522,8 +561,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Pricing</p>
-        <h2 id="tarif-title" class="display fill">Three ways to use Laststream.</h2>
-        <p class="lead">The online service is funded by the people who use it. The code stays public: anyone can run it at home.</p>
+        <h2 id="tarif-title" class="display prix">€2 a month<span class="prix-dot">.</span></h2>
+        <p class="lead">Billed yearly, €24, for the whole household. The code stays public: anyone can also run it at home.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

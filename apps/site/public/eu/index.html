@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Gonbidapen bidez soilik</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Zure</span> <span class="hero-word" style="--d:2">zinema,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">edonon.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Zer ikusiko dugu</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">gaur gauean?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">Zinemaren estiloko hasiera-pantaila, iturriak zuretzat ordenatuak, eta automatikoki hasten den erreprodukzioa. Familia osorako profilak, lagunak esku-eskura, eta zure aurrerapena pantaila batetik bestera jarraitzen zaizu.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android eta nabigatzailea. Laststreamek ez du edukirik ostatatzen: konfiguratzen dituzun gehigarriak irakurtzen ditu. Stremio gehigarriekin funtzionatzen du.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststreamen hasiera-pantaila: film eta serie posterren errenkadak, egunaren Top 10arekin." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststreamen hasiera-pantaila, poster nabarmen handi batekin." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Izenburu-orria: laburpena, balorazioak, eskuragarritasuna eta Erreproduzitu botoia." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Filmen errenkadak Laststreamen." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Serie ezagunak denboraldi berriaren txapekin." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Aurkitu orria, generoaren, hamarkadaren eta herrialdearen iragazkiekin." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Léoren haurren profila, bere gomendioekin." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Hurrengo pantaila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Aurreko pantaila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Hasiera</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Fitxa</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Filmak</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Serieak</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Aurkitu</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Haurrak</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>Zinemaren estiloko hasiera-pantaila</strong> Nabarmendutako poster handia, arakatzeko errenkadak, trailerrak, bildumak. Ireki aplikazioa, aukeratu zerbait.</p>
+        <p class="zap-cap"><strong>Izenburu-orri argia</strong> Dena dago erreproduzitu aurretik.</p>
+        <p class="zap-cap"><strong>Filmak</strong> Arakatzeko poster-errenkadak, asteko onenekin.</p>
+        <p class="zap-cap"><strong>Serie ezagunak</strong> Denboraldi berriaren txapak eta asteko top 10a.</p>
+        <p class="zap-cap"><strong>Aurkitu</strong> Iragazi generoaren, hamarkadaren, herrialdearen edo zerbitzuaren arabera.</p>
+        <p class="zap-cap"><strong>Haurren profila.</strong> Edukia adinaren arabera iragazten da, adin-kalifikazioak eskuragarri daudenean.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Zure txanda da zapping egiteko.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Prezioak</p>
-        <h2 id="tarif-title" class="display fill">Laststream erabiltzeko hiru modu.</h2>
-        <p class="lead">Zerbitzu lineala erabiltzen duten pertsonek finantzatzen dute. Kodea publiko mantentzen da: edonork exekuta dezake etxean.</p>
+        <h2 id="tarif-title" class="display prix">2 € hilean<span class="prix-dot">.</span></h2>
+        <p class="lead">Urtean behin ordaintzen da, 24 €, etxe osorako. Kodea publiko mantentzen da: edonork exekuta dezake etxean.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

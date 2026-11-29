@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>ക്ഷണം വഴി മാത്രം</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">നിങ്ങളുടെ</span> <span class="hero-word" style="--d:2">സിനിമ,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">എവിടെയും.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">ഇന്ന് രാത്രി</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">എന്ത് കാണാം?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">സിനിമാ ശൈലിയിലുള്ള ഹോം സ്ക്രീൻ, നിങ്ങൾക്കായി ക്രമീകരിച്ച ഉറവിടങ്ങൾ, സ്വയം തുടങ്ങുന്ന പ്ലേബാക്ക്. കുടുംബത്തിന് മുഴുവൻ പ്രൊഫൈലുകൾ, സുഹൃത്തുക്കൾ അടുത്ത്, ഒരു സ്ക്രീനിൽ നിന്ന് അടുത്തതിലേക്ക് നിങ്ങളുടെ പുരോഗതിയും കൂടെ വരും.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android, ബ്രൗസർ. Laststream ഉള്ളടക്കമൊന്നും ഹോസ്റ്റ് ചെയ്യുന്നില്ല: നിങ്ങൾ കോൺഫിഗർ ചെയ്യുന്ന എക്സ്റ്റൻഷനുകൾ വായിക്കുന്നു. Stremio ആഡ്-ഓണുകളോടൊപ്പം പ്രവർത്തിക്കുന്നു.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststream ഹോം സ്ക്രീൻ: സിനിമ, സീരീസ് പോസ്റ്റർ നിരകളും ദിവസത്തെ മുൻനിര 10ഉം." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="വലിയ മുൻനിര പോസ്റ്ററോടെ Laststream ഹോം സ്ക്രീൻ." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="ഒരു ശീർഷക പേജ്: സംഗ്രഹം, റേറ്റിംഗുകൾ, ലഭ്യത, പ്ലേ ബട്ടൺ." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream-ലെ സിനിമകളുടെ നിരകൾ." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="പുതിയ സീസൺ ബാഡ്ജുകളോടെ ജനപ്രിയ സീരീസ്." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="വിഭാഗം, ദശകം, രാജ്യം അനുസരിച്ചുള്ള ഫിൽട്ടറുകളോടെ കണ്ടെത്തൽ പേജ്." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="ലിയോയുടെ കുട്ടികളുടെ പ്രൊഫൈൽ, സ്വന്തം ശുപാർശകളോടെ." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="അടുത്ത സ്ക്രീൻ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="മുമ്പത്തെ സ്ക്രീൻ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>ഹോം</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>വിവരങ്ങൾ</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>സിനിമകൾ</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>സീരീസ്</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>കണ്ടെത്തുക</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>കുട്ടികൾ</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>സിനിമാ ശൈലിയിലുള്ള ഹോം സ്ക്രീൻ</strong> വലിയ മുൻനിര പോസ്റ്റർ, ബ്രൗസ് ചെയ്യാൻ നിരകൾ, ട്രെയിലറുകൾ, ശേഖരങ്ങൾ. ആപ്പ് തുറന്ന് എന്തെങ്കിലും തിരഞ്ഞെടുക്കുക.</p>
+        <p class="zap-cap"><strong>വ്യക്തമായ ശീർഷക പേജ്</strong> പ്ലേ അമർത്തുന്നതിന് മുമ്പേ എല്ലാം അവിടെയുണ്ട്.</p>
+        <p class="zap-cap"><strong>സിനിമകൾ</strong> ബ്രൗസ് ചെയ്യാൻ പോസ്റ്റർ നിരകൾ, കൂടെ ഈ ആഴ്ചയിലെ മികച്ചവയും.</p>
+        <p class="zap-cap"><strong>ജനപ്രിയ സീരീസ്</strong> പുതിയ സീസൺ ബാഡ്ജുകളും ആഴ്ചയിലെ മുൻനിര 10ഉം.</p>
+        <p class="zap-cap"><strong>കണ്ടെത്തുക</strong> വിഭാഗം, ദശകം, രാജ്യം അല്ലെങ്കിൽ സേവനം അനുസരിച്ച് ഫിൽട്ടർ ചെയ്യുന്നു.</p>
+        <p class="zap-cap"><strong>ഒരു കുട്ടികളുടെ പ്രൊഫൈൽ.</strong> പ്രായ റേറ്റിംഗ് ലഭ്യമാകുമ്പോൾ, പ്രായം അനുസരിച്ച് ഉള്ളടക്കം ഫിൽട്ടർ ചെയ്യുന്നു.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">ഇനി ചാനൽ മാറ്റേണ്ടത് നിങ്ങളാണ്.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">വില</p>
-        <h2 id="tarif-title" class="display fill">Laststream ഉപയോഗിക്കാൻ മൂന്ന് വഴികൾ.</h2>
-        <p class="lead">ഓൺലൈൻ സേവനത്തിന് ചെലവ് നൽകുന്നത് അത് ഉപയോഗിക്കുന്നവരാണ്. കോഡ് പൊതുവായി തുടരുന്നു: ആർക്കും വീട്ടിൽ ഇത് പ്രവർത്തിപ്പിക്കാം.</p>
+        <h2 id="tarif-title" class="display prix">മാസം €2<span class="prix-dot">.</span></h2>
+        <p class="lead">വർഷത്തിലൊരിക്കൽ €24, മുഴുവൻ കുടുംബത്തിനും. കോഡ് പൊതുവായി തുടരുന്നു: ആർക്കും വീട്ടിൽ ഇത് പ്രവർത്തിപ്പിക്കാം.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>초대로만 가입 가능</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">당신의</span> <span class="hero-word" style="--d:2">영화관,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">어디서나.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">오늘 밤,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">뭐 볼까?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">영화관 같은 홈 화면, 자동으로 정렬된 소스, 알아서 시작되는 재생. 온 가족을 위한 프로필, 가까이 있는 친구, 그리고 화면을 옮겨 다녀도 이어지는 진행 상황.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android, 브라우저. Laststream은 콘텐츠를 호스팅하지 않아요. 설정한 애드온을 읽을 뿐이에요. Stremio 애드온과 함께 작동해요.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Laststream 홈 화면: 영화와 시리즈 포스터 줄과 오늘의 TOP 10." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="큰 추천 포스터가 있는 Laststream 홈 화면." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="시놉시스, 평점, 재생 가능 여부, 재생 버튼이 있는 제목 페이지." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Laststream의 영화 줄." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="새 시즌 배지가 있는 인기 시리즈." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="장르, 연대, 국가별 필터가 있는 탐색 페이지." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="레오의 키즈 프로필, 전용 추천 포함." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="다음 화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="이전 화면"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>홈</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>상세</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>영화</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>시리즈</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>탐색</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>키즈</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>영화관 같은 홈 화면</strong> 큰 추천 포스터, 둘러볼 수 있는 줄, 예고편, 컬렉션. 앱을 열고 골라 보세요.</p>
+        <p class="zap-cap"><strong>명확한 제목 페이지</strong> 재생 전에 필요한 정보를 모두 확인할 수 있어요.</p>
+        <p class="zap-cap"><strong>영화</strong> 넘겨 보는 포스터 줄, 이번 주 인기작까지.</p>
+        <p class="zap-cap"><strong>인기 시리즈</strong> 새 시즌 배지와 주간 TOP 10.</p>
+        <p class="zap-cap"><strong>탐색</strong> 장르, 연대, 국가 또는 서비스별로 필터링해요.</p>
+        <p class="zap-cap"><strong>키즈 프로필.</strong> 연령에 따라 콘텐츠를 걸러내며, 연령 등급 정보가 있으면 그 등급을 기준으로 해요.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">이제 채널을 돌려 보세요.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">요금</p>
-        <h2 id="tarif-title" class="display fill">Laststream을 사용하는 세 가지 방법.</h2>
-        <p class="lead">온라인 서비스는 이용자들이 지원해서 운영돼요. 코드는 공개돼 있어서 누구나 집에서 직접 실행할 수 있어요.</p>
+        <h2 id="tarif-title" class="display prix">월 €2<span class="prix-dot">.</span></h2>
+        <p class="lead">연간 결제 €24, 가족 모두 함께 써요. 코드는 공개돼 있어서 누구나 집에서 직접 실행할 수 있어요.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

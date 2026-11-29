@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>Sa imbitasyon lang</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">Ang</span> <span class="hero-word" style="--d:2">sinehan mo,</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">saanman.</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">Anong panonoorin</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">natin ngayong gabi?</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">Home screen na parang sinehan, mga pinagmulang inayos para sa iyo, at playback na kusang nagsisimula. Mga profile para sa buong pamilya, malapit lang ang mga kaibigan mo, at ang progreso mo ay sumusunod sa iyo mula screen patungo sa susunod.</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android, at browser. Walang nilalamang na-host ang Laststream: binabasa nito ang mga extension na iniset mo. Gumagana sa Stremio add-on.</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="Home screen ng Laststream: mga hilera ng poster ng pelikula at serye, kasama ang Top 10 ngayong araw." fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Home screen ng Laststream na may malaking featured poster." fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Pahina ng titulo: synopsis, rating, availability, at ang Play button." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Mga hilera ng pelikula sa Laststream." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Mga sikat na serye na may badge ng bagong season." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Pahina ng Tuklasin na may mga filter ayon sa genre, dekada, at bansa." aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="Profile ng bata ni Léo, may sarili nitong rekomendasyon." aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="Susunod na screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="Nakaraang screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>Home</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Detalye</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Pelikula</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Serye</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Tuklasin</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>Pambata</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>Home screen na parang sinehan</strong> Malaking featured poster, mga hilera, trailer, koleksiyon. Buksan ang app, pumili ng gusto mo.</p>
+        <p class="zap-cap"><strong>Malinaw na pahina ng pamagat</strong> Nandoon na ang lahat bago mo pindutin ang play.</p>
+        <p class="zap-cap"><strong>Pelikula</strong> Mga hilera ng poster na puwedeng i-browse, kasama ang pinakasikat ngayong linggo.</p>
+        <p class="zap-cap"><strong>Sikat na serye</strong> Mga badge ng bagong season at lingguhang top 10.</p>
+        <p class="zap-cap"><strong>Tuklasin</strong> Nagsasala ayon sa genre, dekada, bansa, o serbisyo.</p>
+        <p class="zap-cap"><strong>Profile ng bata.</strong> Sinasala ang nilalaman ayon sa edad, batay sa age rating kapag available.</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">Ikaw naman ang maglipat ng channel.</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">Presyo</p>
-        <h2 id="tarif-title" class="display fill">Tatlong paraan para gamitin ang Laststream.</h2>
-        <p class="lead">Pinopondohan ng mga gumagamit nito ang online na serbisyo. Pampubliko ang code: sinuman ay maaaring patakbuhin ito sa bahay.</p>
+        <h2 id="tarif-title" class="display prix">€2 kada buwan<span class="prix-dot">.</span></h2>
+        <p class="lead">Binabayaran taon-taon, €24, para sa buong sambahayan. Pampubliko ang code: sinuman ay maaaring patakbuhin ito sa bahay.</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>

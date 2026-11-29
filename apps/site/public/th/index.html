@@ -163,10 +163,12 @@
 
   <!-- HERO -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top">
+    <div class="wall" aria-hidden="true" data-wall></div>
     <div class="wrap hero-copy">
       <p class="eyebrow hero-in" style="--d:0"><span class="dot" aria-hidden="true"></span>เฉพาะผู้ได้รับเชิญ</p>
       <h1 id="hero-title" class="hero-title">
-        <span class="hero-line"><span class="hero-word" style="--d:1">โรงหนัง</span> <span class="hero-word" style="--d:2">ในมือ</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">ใช้ได้ทุกที่</span></span>
+        <span class="hero-line"><span class="hero-word" style="--d:1">คืนนี้</span></span> <span class="hero-line"><span class="hero-word grad" style="--d:3">ดูอะไรดี</span></span>
       </h1>
       <p class="lead hero-in" style="--d:5">หน้าหลักแบบโรงภาพยนตร์ เรียงแหล่งที่มาให้อัตโนมัติ และเล่นต่อเองทันที โปรไฟล์สำหรับทั้งครอบครัว เพื่อนอยู่ใกล้มือ และความคืบหน้าตามไปทุกหน้าจอ</p>
       <div class="actions hero-in" style="--d:6">
@@ -175,10 +177,47 @@
       </div>
       <p class="fineprint hero-in" style="--d:7">Windows, Mac, Linux, Android และเบราว์เซอร์ Laststream ไม่โฮสต์เนื้อหา: แอปอ่านส่วนเสริมที่ตั้งค่าไว้ ใช้ได้กับส่วนเสริม Stremio</p>
     </div>
-    <div class="hero-shot-wrap hero-in" style="--d:8">
-      <div class="hero-shot" data-tilt>
-        <img src="/assets/shots/home-rows-1200.webp" srcset="/assets/shots/home-rows-600.webp 600w, /assets/shots/home-rows-1200.webp 1200w, /assets/shots/home-rows.webp 2400w" sizes="(min-width: 1200px) 1100px, 92vw" width="1200" height="750" alt="หน้าหลักของ Laststream: แถวโปสเตอร์ภาพยนตร์และซีรีส์ พร้อม Top 10 ของวัน" fetchpriority="high" decoding="async">
+    </div>
+    <div class="zap hero-in" style="--d:8" data-zap>
+      <div class="tv">
+        <div class="tv-screen">
+          <img class="tv-img is-on" src="/assets/shots/home-1200.webp" srcset="/assets/shots/home-600.webp 600w, /assets/shots/home-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="หน้าหลักของ Laststream พร้อมโปสเตอร์เด่นขนาดใหญ่" fetchpriority="high" decoding="async">
+          <img class="tv-img" src="/assets/shots/title-1200.webp" srcset="/assets/shots/title-600.webp 600w, /assets/shots/title-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="หน้าเรื่อง: เรื่องย่อ เรตติ้ง ความพร้อมใช้งาน และปุ่มเล่น" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/movies-1200.webp" srcset="/assets/shots/movies-600.webp 600w, /assets/shots/movies-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="แถวภาพยนตร์ใน Laststream" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/series-1200.webp" srcset="/assets/shots/series-600.webp 600w, /assets/shots/series-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="ซีรีส์ยอดนิยมพร้อมป้ายซีซันใหม่" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/explore-1200.webp" srcset="/assets/shots/explore-600.webp 600w, /assets/shots/explore-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="หน้าค้นพบพร้อมตัวกรองตามแนว ทศวรรษ และประเทศ" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="tv-img" src="/assets/shots/kids-1200.webp" srcset="/assets/shots/kids-600.webp 600w, /assets/shots/kids-1200.webp 1200w" sizes="(min-width: 1240px) 940px, (min-width: 861px) 74vw, 92vw" width="1200" height="750" alt="โปรไฟล์เด็กของ Léo พร้อมคำแนะนำของตัวเอง" aria-hidden="true" loading="lazy" decoding="async">
+          <div class="tv-noise" aria-hidden="true"></div>
+          <div class="tv-osd" aria-hidden="true"><b data-zap-num>1</b><span data-zap-name></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-foot" aria-hidden="true"></div>
       </div>
+      <div class="remote" role="group" aria-labelledby="zap-hint">
+        <div class="remote-led" aria-hidden="true"></div>
+        <div class="remote-pad">
+          <button type="button" class="rk-step" data-zap-step="1" aria-label="หน้าจอถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <div class="remote-ch" aria-hidden="true"></div>
+          <button type="button" class="rk-step" data-zap-step="-1" aria-label="หน้าจอก่อนหน้า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="remote-keys">
+          <button type="button" class="rk" data-zap-ch aria-pressed="true"><span>หน้าหลัก</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>รายละเอียด</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>ภาพยนตร์</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>ซีรีส์</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>ค้นพบ</span></button>
+          <button type="button" class="rk" data-zap-ch aria-pressed="false"><span>เด็ก</span></button>
+        </div>
+      </div>
+      <div class="zap-caps">
+        <p class="zap-cap is-on"><strong>หน้าหลักแบบโรงภาพยนตร์</strong> โปสเตอร์เด่นขนาดใหญ่ แถวสำหรับเลือกชม เทรลเลอร์ และคอลเลกชัน เปิดแอปแล้วเลือกอะไรสักอย่าง</p>
+        <p class="zap-cap"><strong>หน้าเรื่องที่ชัดเจน</strong> ทุกอย่างพร้อมก่อนกดเล่น</p>
+        <p class="zap-cap"><strong>ภาพยนตร์</strong> แถวโปสเตอร์ให้เลื่อนดู พร้อมเรื่องเด่นประจำสัปดาห์</p>
+        <p class="zap-cap"><strong>ซีรีส์ยอดนิยม</strong> ป้ายซีซันใหม่และ Top 10 รายสัปดาห์</p>
+        <p class="zap-cap"><strong>ค้นพบ</strong> กรองตามแนว ทศวรรษ ประเทศ หรือบริการ</p>
+        <p class="zap-cap"><strong>โปรไฟล์เด็ก</strong> เนื้อหากรองตามอายุ อิงจากเรตติ้งอายุเมื่อมี</p>
+      </div>
+      <p class="zap-hint" id="zap-hint">ถึงตาคุณเปลี่ยนช่องแล้ว</p>
     </div>
   </section>
 
@@ -517,8 +556,8 @@
     <div class="wrap">
       <div class="section-head center">
         <p class="eyebrow">ราคา</p>
-        <h2 id="tarif-title" class="display fill">สามวิธีใช้ Laststream</h2>
-        <p class="lead">บริการออนไลน์ได้รับทุนจากผู้ใช้งาน โค้ดเปิดเผยต่อสาธารณะ ทุกคนสามารถรันที่บ้านได้</p>
+        <h2 id="tarif-title" class="display prix">€2 ต่อเดือน<span class="prix-dot">.</span></h2>
+        <p class="lead">จ่ายรายปี €24 สำหรับทั้งครัวเรือน โค้ดเปิดเผยต่อสาธารณะ ทุกคนสามารถรันที่บ้านได้</p>
       </div>
       <ul class="plans">
         <li class="plan is-main" data-reveal>
