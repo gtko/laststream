@@ -423,19 +423,6 @@ html:not(.js) .remote, html:not(.js) .zap-hint { display: none; }
   to { opacity: 1; transform: none; }
 }
 
-/* ---------- Chiffres ---------- */
-.stats { padding: var(--section) 0 calc(var(--section) * .6); }
-.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
-.stats-grid li { padding: 8px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
-.stat-num {
-  font-size: clamp(64px, 8vw, 120px); font-weight: 600; line-height: 1; letter-spacing: -.06em;
-  font-variant-numeric: tabular-nums;
-  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
-  padding: 16px 0 6px;
-}
-.stat-label { font-size: 16px; color: var(--ink-2); max-width: 22ch; }
-@media (max-width: 800px) { .stats-grid { grid-template-columns: repeat(2, 1fr); row-gap: 40px; } }
-
 /* ---------- Titres qui se remplissent ---------- */
 .fill { position: relative; }
 .fill-top { display: none; }
