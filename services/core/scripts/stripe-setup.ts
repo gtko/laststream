@@ -122,7 +122,7 @@ export async function setupStripe(stripe: StripeClient, expectedAccount: string,
   // un coupon « once ».
   const coupon =
     (await getOrNull<{ id: string }>(stripe, `/coupons/${COUPON_ID}`)) ??
-    (await make('coupon', '/coupons', { id: COUPON_ID, name: 'Billet de parrainage : 1re année à moitié prix', percent_off: 50, duration: 'repeating', duration_in_months: 12 }, { id: COUPON_ID }));
+    (await make('coupon', '/coupons', { id: COUPON_ID, name: 'Parrainage : 1re année à moitié prix', percent_off: 50, duration: 'repeating', duration_in_months: 12 }, { id: COUPON_ID }));
 
   const portals = await stripe.get<List<{ id: string; metadata?: Record<string, string> }>>('/billing_portal/configurations?limit=100');
   const portal =
