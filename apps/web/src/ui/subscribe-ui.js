@@ -432,11 +432,6 @@ function billingCardBody(b) {
     '<p class="set-hint">' + tr('L’abonnement de soutien couvre tout ton foyer. Laststream ne fournit aucune extension Stremio : tes sources restent les tiennes. Le code est public sur') + ' <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">GitHub</a>.</p>';
 }
 
-/** Emplacement de la carte (rempli par refreshBillingCard ; vide sur un serveur sans abonnement). */
-export function billingCardSlot() {
-  return '<div data-bill-slot></div>';
-}
-
 /**
  * Lit l'état de l'abonnement et remplit la carte des réglages. Titulaire seulement : depuis un autre profil du foyer, un
  * profil enfant ou une session invitée, la carte reste vide (et le serveur ne répondrait que l'état d'accès).
