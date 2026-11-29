@@ -1,0 +1,9 @@
+/* Pages légales (confidentialité, conditions, mentions légales, suppression de compte), FR et EN. */
+.legal-date { margin: 14px 0 0; color: var(--muted); font-size: 0.9rem; }
+.legal-doc { padding-bottom: 56px; }
+.legal-doc h2 { margin: 34px 0 10px; font-size: 1.3rem; }
+.legal-doc p, .legal-doc li { color: var(--text, #e9e7f0); line-height: 1.65; max-width: 46em; }
+.legal-doc ul, .legal-doc ol { padding-left: 1.3em; display: grid; gap: 6px; }
+.legal-doc a, .legal-links a { color: var(--accent); }
+.legal-links a[aria-current="page"] { color: inherit; text-decoration: none; }
+mark.todo { background: #ffd34d; color: #0c0b11; padding: 0 4px; border-radius: 4px; }

@@ -8,6 +8,7 @@ import '../styles/convwin.css';
 import '../styles/forum.css';
 import * as api from '../data/forumApi';
 import { auth } from '../data/auth';
+import { isStoreBuild } from '../data/distribution';
 import { defaultStart, parseLocal } from '../data/eveningForm';
 import { listParties } from '../data/socialApi';
 import { detailEl, toast } from './dom.js';
@@ -97,8 +98,10 @@ function accessPanel(text) {
   return box;
 }
 const writeInvite = () => tr('Connecte-toi pour poser une question, répondre ou réagir. La lecture reste libre, sans abonnement.');
-const paidInvite = () =>
-  tr('Les watch parties sont réservées aux membres qui soutiennent Laststream (24 € par an) : séances, inscriptions et salons de visionnage.');
+const paidInvite = () => (isStoreBuild()
+  // Version Google Play : ni prix ni invitation à payer hors de la facturation Google.
+  ? tr('Les watch parties sont réservées aux membres qui soutiennent Laststream : séances, inscriptions et salons de visionnage.')
+  : tr('Les watch parties sont réservées aux membres qui soutiennent Laststream (24 € par an) : séances, inscriptions et salons de visionnage.'));
 const nameOf = (a) => (a && a.handle ? a.handle.name : tr('Compte supprimé'));
 const fullOf = (a) => (a && a.handle ? a.handle.full : '');
 const roleBadge = (a) => (a.role === 'owner' ? h('span', 'fo-badge is-owner', tr('Équipe')) : a.role === 'mod' ? h('span', 'fo-badge is-mod', tr('Modération')) : null);

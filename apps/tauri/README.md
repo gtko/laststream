@@ -61,6 +61,28 @@ rustup target add aarch64-linux-android armv7-linux-androideabi
 cd apps/tauri && npm ci && npx tauri android build --target aarch64 --target armv7 --apk
 ```
 
+## Google Play
+
+La version Google Play est le même code que l'APK du site, construit avec `-PlsStore=play` (job `android-play` de
+`release.yml`, vérifié à chaque PR par `tauri-ci.yml`). Différences imposées par les règles de Google :
+
+- pas de mise à jour intégrée : `src/play/AndroidManifest.xml` retire `REQUEST_INSTALL_PACKAGES` et `AppUpdatePlugin` n'est
+  pas branché (les mises à jour passent par le Play Store) ;
+- pas d'achat hors facturation Google : la WebView ajoute `LaststreamStore/play` à son agent utilisateur, et l'interface
+  (`apps/web/src/data/distribution.ts`, `isStoreBuild`) masque alors prix, paiement Stripe, gestion de l'abonnement, encart
+  « Laststream en ligne », bannière de mise à jour et import d'addons ;
+- signature : AAB signé avec une **clé d'importation** dédiée (l'APK du site est signé avec un certificat « Android Debug »,
+  refusé par Google). Google re-signe avec la clé de l'app (signature d'application Play) : la version Play et l'APK du
+  site ne se mettent pas à jour l'une par-dessus l'autre (désinstaller pour changer).
+
+Secrets du dépôt : `PLAY_UPLOAD_KEYSTORE_B64` (keystore en base64), `PLAY_UPLOAD_STORE_PASSWORD`, `PLAY_UPLOAD_KEY_ALIAS`,
+`PLAY_UPLOAD_KEY_PASSWORD` ; facultatif `PLAY_SERVICE_ACCOUNT_JSON` (compte de service avec accès à l'app dans la Play
+Console) pour envoyer chaque AAB en brouillon sur la piste de test interne. Sans ces secrets, la release se fait sans AAB
+(avertissement). Sinon l'AAB est dans l'artefact `android-play-aab` du workflow (30 jours).
+
+Cible : API 36 (Android 16), retour prédictif désactivé (`enableOnBackInvokedCallback="false"`) pour garder `KEYCODE_BACK`
+dans le lecteur natif et à la télécommande.
+
 ## Construire en local
 
 macOS : `brew install mpv dylibbundler pkg-config`, puis :

@@ -6,6 +6,7 @@
  * n'est envoyé : tout reste sur l'appareil. */
 import { auth, isKidProfile, isServerMode } from '../data/auth';
 import { getBase, isAndroidApp, isOfficialBase } from '../data/config';
+import { isStoreBuild } from '../data/distribution';
 import { demoState } from '../demoBoot';
 import { connectShell, isShellEnvironment, openExternal } from '../player/shell';
 import { esc } from './util.js';
@@ -79,8 +80,10 @@ function write(storage, st) {
   try { storage.setItem(PROMO_KEY, JSON.stringify(st)); } catch (_) { /* stockage indisponible : rien n'est retenu */ }
 }
 
-/** Serveur auto-hébergé, compte connecté, profil adulte, hors démo. Le service en ligne (abonnés compris) n'a jamais l'encart. */
+/** Serveur auto-hébergé, compte connecté, profil adulte, hors démo et hors version Google Play. Le service en ligne (abonnés compris) n'a jamais l'encart. */
 function promoEligible() {
+  // Version Google Play : aucune offre payante hors de la facturation Google.
+  if (isStoreBuild()) return false;
   if (demoState.flags.on || !isServerMode() || isKidProfile()) return false;
   if (auth.community) return false; // abonnement actif sur ce serveur : c'est le service en ligne
   return !isOfficialBase(getBase());

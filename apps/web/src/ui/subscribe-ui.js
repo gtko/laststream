@@ -1,14 +1,13 @@
 /* Abonnement de soutien (service en ligne) : écran « Activer ton accès » quand le compte n'a plus accès (402), et carte
  * « Abonnement de soutien » des réglages. Le paiement passe par Stripe Checkout ; la résiliation et la reprise se font
  * dans la carte ; carte bancaire et factures dans le portail client Stripe. Un serveur auto-hébergé n'a pas d'abonnement
- * (GET /user/billing répond enabled: false) : rien de tout cela ne s'affiche.
+ * (GET /user/billing répond enabled: false) : rien de tout cela ne s'affiche. Version Google Play (isStoreBuild) : ni prix, ni
+ * paiement, ni gestion de l'abonnement (règles de paiement de Google) ; l'écran indique seulement que le compte n'a pas
+ * d'accès actif, et la carte des réglages n'affiche que l'état.
  *
  * Seul le titulaire du compte gère l'abonnement : le profil principal adulte (avec son code s'il en a un). Les autres
  * profils du foyer, les profils enfants et les sessions invitées ne voient pas la carte des réglages ; sur l'écran
- * « Activer ton accès », ils lisent qu'il faut demander au titulaire. Le serveur applique la même règle.
- *
- * Versions App Store et Google Play (isStoreBuild) : aucun prix, aucun tarif, aucun lien vers Stripe ; l'état de
- * l'abonnement seulement, et la phrase qui renvoie au site, sans lien. */
+ * « Activer ton accès », ils lisent qu'il faut demander au titulaire. Le serveur applique la même règle. */
 import { auth, isProfileLocked } from '../data/auth';
 import { isAndroidApp } from '../data/config';
 import { isStoreBuild } from '../data/distribution';
@@ -88,9 +87,6 @@ function panelActor() {
   return main ? main.id : null;
 }
 
-/** Phrase des versions de store : ni prix ni lien de paiement. */
-const storeNote = () => tr('L’abonnement se gère depuis le site de Laststream, avec le compte du titulaire.');
-
 /** Écran d'attente pendant la lecture de l'état de l'abonnement. */
 export function subscribeLoadingHTML() {
   return '<div class="auth-card auth-panel"><div class="auth-brand">' + brand() + '</div><p class="auth-lead">' + tr('{SPIN} Un instant…', { SPIN }) + '</p></div>';
@@ -166,8 +162,20 @@ function syncTier(hostEl, p, max) {
   if (input) input.setAttribute('aria-invalid', String(tier.kind === 'jadore' && chosenCents(p, max) === null));
 }
 
+/** Version Google Play : constat sans prix ni lien de paiement, vérification et déconnexion. */
+function storeHTML(state) {
+  const msg = state.msg ? '<p class="auth-msg' + (state.info ? ' is-info' : '') + '" role="status">' + esc(state.msg) + '</p>' : '';
+  return '<div class="auth-card auth-panel sub-panel"><div class="auth-brand">' + brand() + '</div>' +
+    '<div class="auth-head"><h1 class="auth-title">' + tr('Accès inactif') + '</h1><p class="auth-lead">' +
+      esc(tr('Ce compte n’a pas d’accès actif à Laststream en ligne. L’accès ne peut pas être activé depuis cette application.')) + '</p></div>' +
+    msg + '<div class="sub-actions"><button type="button" class="auth-link" data-sub-check' + (state.busy ? ' disabled' : '') + '>' +
+      (state.busy === 'check' ? tr('Vérification…') : tr('Vérifier à nouveau')) + '</button></div>' +
+    '<button type="button" class="btn btn-ghost" data-auth-signout>' + tr('Se déconnecter') + '</button></div>';
+}
+
 /** Écran bloquant « Activer ton accès » (compte sans abonnement en cours sur le service en ligne). */
 function subscribeHTML(b, state) {
+  if (isStoreBuild()) return storeHTML(state);
   const p = priceOf(b);
   const half = b && b.referral && b.referral.discount;
   const canManage = !b || b.canManage !== false;
@@ -175,7 +183,7 @@ function subscribeHTML(b, state) {
   const lead = expired
     ? tr('Ton abonnement de soutien est arrivé à échéance. Renouvelle-le pour retrouver tes profils et ta bibliothèque.')
     : tr('Laststream en ligne est financé par celles et ceux qui l’utilisent. L’abonnement de soutien garde les serveurs allumés.');
-  const offer = half && !isStoreBuild()
+  const offer = half
     ? '<p class="sub-offer">' + tr('<strong>Invité par un ami :</strong> ta première année est à moitié prix, {money} au lieu de {amount}.', { money: esc(money(Math.round(p.amount / 2), p.currency)), amount: esc(money(p.amount, p.currency)) }) + '</p>'
     : '';
   const msg = state.msg ? '<p class="auth-msg' + (state.info ? ' is-info' : '') + '" role="status">' + esc(state.msg) + '</p>' : '';
@@ -186,10 +194,7 @@ function subscribeHTML(b, state) {
   const claim = !canManage && !isProfileLocked() && main && main.hasPin && askMainPin
     ? '<button type="button" class="btn auth-btn auth-btn-alt" data-sub-claim>' + tr('Je suis le titulaire du compte') + '</button>'
     : '';
-  const actions = isStoreBuild()
-    ? '<p class="auth-note">' + esc(storeNote()) + '</p>' +
-      '<button type="button" class="auth-link" data-sub-check' + (state.busy ? ' disabled' : '') + '>' + (state.busy === 'check' ? tr('Vérification…') : tr('Vérifier à nouveau')) + '</button>'
-    : canManage
+  const actions = canManage
     ? tiersHTML(p, half) +
       '<button type="button" class="btn btn-primary auth-btn" data-sub-checkout data-tier-cta="Activer mon accès"' + (state.busy ? ' data-busy' : '') + (state.busy || invalid ? ' disabled' : '') + '>' +
         (state.busy === 'checkout' ? SPIN + tr('Ouverture du paiement…') : esc(ctaText(p, tr('Activer mon accès'), max))) + '</button>' +
@@ -396,10 +401,8 @@ function statusText(b) {
 }
 
 function billingCardBody(b) {
-  // Versions de store : l'état seulement, ni prix, ni tarif, ni lien de paiement.
-  if (isStoreBuild()) {
-    return rowHTML(tr('État'), statusText(b), () => '') + '<p class="set-hint">' + esc(storeNote()) + '</p>';
-  }
+  // Version Google Play : l'état seulement, sans prix ni bouton de paiement ou de gestion.
+  if (isStoreBuild()) return rowHTML(tr('État'), statusText(b), () => '');
   const p = priceOf(b);
   const manage = b.canManage !== false;
   const buttons = [];

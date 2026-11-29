@@ -119,3 +119,16 @@ describe('bannière de mise à jour', () => {
     expect(dismissedCode()).toBe(9);
   });
 });
+
+describe('version Google Play', () => {
+  it('pas de mise à jour intégrée quand la WebView s’annonce LaststreamStore/play', async () => {
+    const { updateSupported, checkForUpdate } = await import('../src/data/appUpdate');
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 16) LaststreamStore/play');
+    try {
+      expect(updateSupported()).toBe(false);
+      await expect(checkForUpdate({ force: true })).resolves.toBeNull();
+    } finally {
+      ua.mockRestore();
+    }
+  });
+});
