@@ -570,7 +570,7 @@
             <li>दोस्त, फ़िल्म की रातें और वॉच पार्टी।</li>
             <li>दोस्त के आमंत्रण से: तुम्हारा पहला साल €12 का है।</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream खोलो</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0,50 € में 48 घंटे आज़माओ</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">समर्थन करो, मुझे यह पसंद है</p>
@@ -582,7 +582,11 @@
             <li>शुरुआत में: 0,50 € में 48 घंटे का ट्रायल, पहली सालाना कटौती से पहले रद्द कर सकते हैं।</li>
             <li>हर साल वही रकम, कभी भी रद्द करो।</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">मेरी रकम चुनो</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">तुम्हारी सालाना राशि, यूरो में</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">मेरी रकम चुनो</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">सेल्फ़-होस्टेड</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">पूरा तरीका चाहिए? <a href="/hi/guides/">गाइड पढ़ो <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>मुझे अकाउंट कैसे मिलेगा?</summary><p>साइन-अप आमंत्रण से होता है। जिसने तुम्हें Laststream के बारे में बताया, उससे रेफ़रल टिकट माँगो: हर अकाउंट के पास 2 होते हैं।</p></details>
+        <details><summary>मुझे अकाउंट कैसे मिलेगा?</summary><p>साइन-अप आमंत्रण से होता है। जिसने तुम्हें Laststream के बारे में बताया, उससे रेफ़रल टिकट माँगो: हर अकाउंट के पास 2 होते हैं। आमंत्रण नहीं है? इसी पेज से सदस्यता लो: भुगतान के तुरंत बाद तुम्हें साइन-अप लिंक स्क्रीन पर और ईमेल से मिल जाता है।</p></details>
         <details><summary>Laststream की कीमत कितनी है?</summary><p>ऑनलाइन सेवा की कीमत €24 प्रति वर्ष (महीने का €2) है, एक समर्थक सदस्यता के रूप में जो पूरे घर को कवर करती है। पसंद आई? “समर्थन करो, मुझे यह पसंद है” के साथ तुम अपनी सालाना रकम चुनते हो, €24 से शुरू, बिना अधिकतम सीमा के। दोस्त के आमंत्रण से, तुम्हारा पहला साल €12 का है। तुम Laststream को अपने सर्वर पर मुफ़्त में भी चला सकते हो: इसका कोड <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> पर सार्वजनिक है।</p></details>
         <details><summary>क्या सदस्यता में ऐडऑन या सामग्री शामिल है?</summary><p>नहीं। Laststream कोई Stremio ऐडऑन नहीं देता या इंस्टॉल करता और कोई सामग्री होस्ट नहीं करता। सदस्यता सेवा के लिए भुगतान करती है: अकाउंट, सिंक, ऐप और सर्वर। जिन स्रोतों का तुम इस्तेमाल करते हो, वे तुम खुद जोड़ते हो।</p></details>
         <details><summary>क्या Laststream फ़िल्में और टीवी शो देता है?</summary><p>नहीं। Laststream कोई सामग्री होस्ट नहीं करता: यह एक प्लेयर और कैटलॉग है जो तुम्हारे खुद सेट किए एक्सटेंशन पढ़ता है। तुम जो जोड़ते हो और अपने देश के कॉपीराइट कानूनों का पालन करने की ज़िम्मेदारी तुम्हारी है।</p></details>

@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Személyenként egy profil, és kóddal védett gyerekprofil.",
  "One subscription for the whole household.": "Egy előfizetés az egész háztartásnak.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Csak a főprofil (vagy valaki, aki ismeri a kódját) adhat hozzá profilokat.",
- "Open Laststream": "Laststream megnyitása",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Nyiss meg egy filmet, és koppints a „Lejátszás” gombra: a bővítmény linkjei megjelennek a „Források” panelen.",
  "Open in browser": "Megnyitás böngészőben",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Megnyitás böngészőben <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Megosztott könyvtárak",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Rövid, lépésenkénti útmutatók a Laststream kezdéséhez, az első profiltól a barátokkal tartott watch partyig. Minden képernyőkép megmutatja, hova kell kattintani.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Rövid, lépésenkénti útmutatók a Laststream kezdéséhez: profilok, Stremio-források, élő TV, barátok, watch partyk és beállítások.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "A regisztráció meghívással történik. Kérj ajánlómeghívót attól, aki a Laststreamről mesélt neked: minden fiókhoz 2 jár.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "A regisztráció meghívással történik. Adj egy meghívódat: személyes linket, a te üzeneteddel és három címmel, amelyeket felfedezhetnek.",
  "Skip to content": "Ugrás a tartalomhoz",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Akit a meghívóiddal hívtál meg, egy kattintással a barátoddá válhat, Név#TAG-ek cseréje nélkül.",
@@ -593,5 +591,8 @@
  "Series": "Sorozatok",
  "Title": "Adatlap",
  "Your turn to zap.": "Most te kapcsolgatsz.",
- "€2 a month<span class=\"prix-dot\">.</span>": "Havi 2 €<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "Havi 2 €<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "A regisztráció meghívással történik. Kérj ajánlómeghívót attól, aki a Laststreamről mesélt neked: minden fiókhoz 2 jár. Nincs meghívód? Fizess elő ezen az oldalon: a regisztrációs linket közvetlenül a fizetés után megkapod, a képernyőn és e-mailben is.",
+ "Try 48 hours for €0.50": "Próbáld ki 48 órára 0,50 €-ért",
+ "Your amount per year, in euros": "Az éves összeged, euróban"
 }

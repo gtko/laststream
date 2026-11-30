@@ -570,7 +570,7 @@
             <li>Venner, filmaftener og fælles visninger.</li>
             <li>Inviteret af en ven: dit første år koster €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Åbn Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Prøv 48 timer for 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Støt, jeg elsker den</p>
@@ -582,7 +582,11 @@
             <li>Til at starte med: 48 timers prøveperiode for 0,50 €, kan opsiges før den første årlige betaling.</li>
             <li>Samme beløb hvert år, opsig når som helst.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Vælg mit beløb</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Dit beløb pr. år, i euro</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Vælg mit beløb</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Selvhostet</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Brug for en gennemgang? <a href="/da/guides/">Læs guiderne <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Hvordan får jeg en konto?</summary><p>Tilmelding sker med invitation. Spørg den person, der fortalte dig om Laststream, om en henvisningsbillet: hver konto har 2.</p></details>
+        <details><summary>Hvordan får jeg en konto?</summary><p>Tilmelding sker med invitation. Spørg den person, der fortalte dig om Laststream, om en henvisningsbillet: hver konto har 2. Ingen invitation? Tegn abonnement her på siden: du får dit tilmeldingslink lige efter betalingen, på skærmen og pr. e-mail.</p></details>
         <details><summary>Hvad koster Laststream?</summary><p>Onlinetjenesten koster €24 om året (€2 om måneden) som et støtteabonnement, der dækker hele din husstand. Kan du lide den, vælger du med „Støt, jeg elsker den“ dit eget årlige beløb, fra €24 uden loft. Inviteret af en ven er dit første år €12. Du kan også køre Laststream gratis på din egen server: koden er offentlig på <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Inkluderer abonnementet tilføjelser eller indhold?</summary><p>Nej. Laststream leverer eller installerer ikke nogen Stremio-tilføjelser og hoster intet indhold. Abonnementet betaler for tjenesten: konti, synkronisering, apps og servere. Du tilføjer selv de kilder, du bruger.</p></details>
         <details><summary>Leverer Laststream film og tv-serier?</summary><p>Nej. Laststream hoster intet indhold: det er en afspiller og et katalog, der læser de tilføjelser, du selv opsætter. Du er ansvarlig for det, du tilføjer, og for at overholde ophavsretsloven i dit land.</p></details>

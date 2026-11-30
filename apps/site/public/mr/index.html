@@ -570,7 +570,7 @@
             <li>मित्र, चित्रपट रात्री आणि एकत्र पाहणे.</li>
             <li>मित्राने आमंत्रित केले: तुझे पहिले वर्ष €12 आहे.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream उघडा</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0,50 € मध्ये 48 तास वापरून पहा</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">सपोर्ट करा, मला हे आवडते</p>
@@ -582,7 +582,11 @@
             <li>सुरुवातीला: 0,50 € मध्ये 48 तासांची चाचणी, पहिल्या वार्षिक शुल्कापूर्वी रद्द करता येते.</li>
             <li>दरवर्षी तीच रक्कम, कधीही रद्द करा.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">माझी रक्कम निवडा</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">तुमची वार्षिक रक्कम, युरोमध्ये</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">माझी रक्कम निवडा</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">स्वतः होस्ट केलेले</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">मार्गदर्शनाची गरज आहे? <a href="/mr/guides/">मार्गदर्शक वाचा <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>मला खाते कसे मिळेल?</summary><p>नोंदणी आमंत्रणाद्वारे होते. Laststream बद्दल ज्याने तुम्हाला सांगितले त्याला संदर्भ तिकिटासाठी विचारा: प्रत्येक खात्यात 2 असतात.</p></details>
+        <details><summary>मला खाते कसे मिळेल?</summary><p>नोंदणी आमंत्रणाद्वारे होते. Laststream बद्दल ज्याने तुम्हाला सांगितले त्याला संदर्भ तिकिटासाठी विचारा: प्रत्येक खात्यात 2 असतात. आमंत्रण नाही? याच पानावरून सदस्यता घ्या: पेमेंटनंतर लगेच नोंदणीची लिंक स्क्रीनवर आणि ईमेलने मिळते.</p></details>
         <details><summary>Laststream ची किंमत किती आहे?</summary><p>ऑनलाइन सेवेची किंमत वर्षाला €24 आहे (महिन्याला €2), संपूर्ण घराला कव्हर करणारे सपोर्टर सबस्क्रिप्शन म्हणून. आवडते? “सपोर्ट करा, मला हे आवडते” सह तुम्ही तुमची स्वतःची वार्षिक रक्कम निवडता, €24 पासून, कमाल मर्यादेशिवाय. मित्राने आमंत्रित केल्यास, तुमचे पहिले वर्ष €12 आहे. तुम्ही तुमच्या स्वतःच्या सर्व्हरवर Laststream मोफत देखील चालवू शकता: त्याचा कोड <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> वर सार्वजनिक आहे.</p></details>
         <details><summary>सदस्यत्वात अ‍ॅड-ऑन किंवा कंटेंट समाविष्ट आहे का?</summary><p>नाही. Laststream कोणतेही Stremio अ‍ॅड-ऑन पुरवत किंवा इंस्टॉल करत नाही आणि कोणताही मजकूर होस्ट करत नाही. सबस्क्रिप्शन सेवेसाठी पैसे देते: खाती, समक्रमण, ॲप्स आणि सर्व्हर. तुम्ही वापरता ते स्रोत तुम्ही स्वतः जोडता.</p></details>
         <details><summary>Laststream चित्रपट आणि मालिका पुरवते का?</summary><p>नाही. Laststream कोणताही मजकूर होस्ट करत नाही: ते एक प्लेयर आणि कॅटलॉग आहे जे तुम्ही स्वतः कॉन्फिगर केलेले एक्स्टेंशन वाचते. तुम्ही जोडता त्यासाठी आणि तुमच्या देशातील कॉपीराइट कायद्यांचे पालन करण्यासाठी तुम्ही जबाबदार आहात.</p></details>

@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Один профіль на людину і дитячий профіль, захищений кодом.",
  "One subscription for the whole household.": "Одна підписка на все домогосподарство.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Додавати профілі може лише головний профіль (або той, хто знає його код).",
- "Open Laststream": "Відкрити Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Відкрий фільм і натисни «Відтворити»: посилання доповнення з’являться на панелі «Джерела».",
  "Open in browser": "Відкрити в браузері",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Відкрити в браузері <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Спільні бібліотеки",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Короткі покрокові посібники для початку роботи з Laststream: від першого профілю до спільного перегляду з друзями. На кожному скриншоті видно, де натискати.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Короткі покрокові посібники для початку роботи з Laststream: профілі, джерела Stremio, телеефір, друзі, спільні перегляди й налаштування.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Реєстрація за запрошенням. Попроси того, хто розповів тобі про Laststream, реферальне запрошення: у кожного облікового запису їх 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Реєстрація за запрошенням. Передай одне зі своїх запрошень: особисте посилання з твоєю запискою і трьома назвами для перегляду.",
  "Skip to content": "Перейти до вмісту",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Того, кого ти запросив одним зі своїх запрошень, можна за один клік зробити другом, без обміну Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Серіали",
  "Title": "Картка",
  "Your turn to zap.": "Твоя черга перемикати.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 на місяць<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 на місяць<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Реєстрація за запрошенням. Попроси того, хто розповів тобі про Laststream, реферальне запрошення: у кожного облікового запису їх 2. Немає запрошення? Оформи підписку на цій сторінці: посилання для реєстрації отримаєш одразу після оплати, на екрані та електронною поштою.",
+ "Try 48 hours for €0.50": "Спробувати 48 годин за 0,50 €",
+ "Your amount per year, in euros": "Твоя сума на рік, у євро"
 }

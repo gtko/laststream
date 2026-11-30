@@ -570,7 +570,7 @@
             <li>Draugi, filmu vakari un kopīgas skatīšanās.</li>
             <li>Uzaicina draugs: tavs pirmais gads maksā 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Atver Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Izmēģini 48 stundas par 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Atbalsts, man patīk</p>
@@ -582,7 +582,11 @@
             <li>Sākumam: 48 stundu izmēģinājums par 0,50 €, atceļams pirms pirmā gada maksājuma.</li>
             <li>Katru gadu tā pati summa; atcelt jebkurā laikā.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Izvēlos savu summu</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Tava summa gadā, eiro</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Izvēlos savu summu</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Pašizvietots</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Vajag pamācību? <a href="/lv/guides/">Lasi ceļvežus <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Kā iegūt kontu?</summary><p>Reģistrēšanās notiek pēc uzaicinājuma. Lūdz cilvēkam, kas tev pastāstīja par Laststream, ieteikuma ielūgumu: katram kontam ir 2.</p></details>
+        <details><summary>Kā iegūt kontu?</summary><p>Reģistrēšanās notiek pēc uzaicinājuma. Lūdz cilvēkam, kas tev pastāstīja par Laststream, ieteikuma ielūgumu: katram kontam ir 2. Nav ielūguma? Abonē šajā lapā: reģistrācijas saiti saņemsi uzreiz pēc maksājuma, ekrānā un e-pastā.</p></details>
         <details><summary>Cik maksā Laststream?</summary><p>Tiešsaistes pakalpojums maksā 24 € gadā (2 € mēnesī), kā atbalstītāja abonements, kas sedz visu mājsaimniecību. Patīk? Ar „Atbalsts, man patīk” vari izvēlēties savu gada summu, no 24 € bez augšējās robežas. Ja uzaicina draugs, tavs pirmais gads maksā 12 €. Vari arī lietot Laststream bez maksas savā serverī: tā kods ir publisks <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Vai abonements ietver papildinājumus vai saturu?</summary><p>Nē. Laststream nenodrošina un neinstalē nekādus Stremio papildinājumus un nepiedāvā saturu. Abonements maksā par pakalpojumu: kontiem, sinhronizāciju, lietotnēm un serveriem. Avotus pievieno tu pats.</p></details>
         <details><summary>Vai Laststream nodrošina filmas un seriālus?</summary><p>Nē. Laststream nepiedāvā saturu: tas ir atskaņotājs un katalogs, kas nolasa papildinājumus, ko tu pats konfigurē. Tu esi atbildīgs par to, ko pievieno, un par autortiesību likumu ievērošanu savā valstī.</p></details>

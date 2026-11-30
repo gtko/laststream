@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Један профил по особи, и дечији профил заштићен кодом.",
  "One subscription for the whole household.": "Једна претплата за цело домаћинство.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Профиле могу додавати само главни профил (или неко ко зна његов код).",
- "Open Laststream": "Отворите Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Отворите филм и додирните „Пусти“: линкови додатка се појављују на панелу „Извори“.",
  "Open in browser": "Отвори у прегледачу",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Отвори у прегледачу <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Дељене библиотеке",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Кратки водичи корак по корак за почетак рада са Laststream, од првог профила до заједничког гледања с пријатељима. Свака снимка показује где да кликнете.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Кратки водичи корак по корак за почетак рада са Laststream: профили, Stremio извори, ТВ уживо, пријатељи, заједничко гледање и подешавања.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Пријава је по позивници. Питајте особу која вам је рекла за Laststream за позивницу за препоруку: сваки налог има 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Пријава је по позивници. Дајте једну од својих позивница: лични линк, с вашом поруком и три наслова за откривање.",
  "Skip to content": "Пређи на садржај",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Неко кога сте позвали једном од својих позивница може постати ваш пријатељ у једном клику, без размене Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Серије",
  "Title": "Наслов",
  "Your turn to zap.": "Твој је ред да мењаш канале.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € месечно<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € месечно<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Пријава је по позивници. Питајте особу која вам је рекла за Laststream за позивницу за препоруку: сваки налог има 2. Немате позивницу? Претплатите се на овој страници: линк за пријаву добијате одмах након плаћања, на екрану и имејлом.",
+ "Try 48 hours for €0.50": "Пробајте 48 сати за 0,50 €",
+ "Your amount per year, in euros": "Ваш годишњи износ, у еврима"
 }

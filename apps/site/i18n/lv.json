@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Viens profils katram, un bērnu profils, aizsargāts ar kodu.",
  "One subscription for the whole household.": "Viens abonements visai mājsaimniecībai.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Profilus var pievienot tikai galvenais profils (vai kāds, kas zina tā kodu).",
- "Open Laststream": "Atver Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Atver filmu un pieskaries „Atskaņot”: papildinājuma saites parādās panelī „Avoti”.",
  "Open in browser": "Atvērt pārlūkprogrammā",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Atvērt pārlūkprogrammā <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Kopīgas bibliotēkas",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Īsi soli pa solim ceļveži, lai sāktu darbu ar Laststream, no pirmā profila līdz kopīgai skatīšanai ar draugiem. Katrs ekrānuzņēmums rāda, kur noklikšķināt.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Īsi soli pa solim ceļveži, lai sāktu darbu ar Laststream: profili, Stremio avoti, tiešraides TV, draugi, kopīgas skatīšanās un iestatījumi.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Reģistrēšanās notiek pēc uzaicinājuma. Lūdz cilvēkam, kas tev pastāstīja par Laststream, ieteikuma ielūgumu: katram kontam ir 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Reģistrēšanās notiek pēc uzaicinājuma. Dod vienu no saviem uzaicinājuma ielūgumiem: personīgu saiti ar tavu piezīmi un trim titulu ieteikumiem, ko atklāt.",
  "Skip to content": "Pāriet uz saturu",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Kāds, ko uzaicināji ar vienu no saviem ielūgumiem, var kļūt par tavu draugu vienā klikšķī, bez Vārds#TAG apmaiņas.",
@@ -593,5 +591,8 @@
  "Series": "Seriāli",
  "Title": "Apraksts",
  "Your turn to zap.": "Tava kārta pārslēgt.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € mēnesī<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € mēnesī<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Reģistrēšanās notiek pēc uzaicinājuma. Lūdz cilvēkam, kas tev pastāstīja par Laststream, ieteikuma ielūgumu: katram kontam ir 2. Nav ielūguma? Abonē šajā lapā: reģistrācijas saiti saņemsi uzreiz pēc maksājuma, ekrānā un e-pastā.",
+ "Try 48 hours for €0.50": "Izmēģini 48 stundas par 0,50 €",
+ "Your amount per year, in euros": "Tava summa gadā, eiro"
 }

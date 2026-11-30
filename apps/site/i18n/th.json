@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "หนึ่งโปรไฟล์ต่อคน และโปรไฟล์เด็กที่ป้องกันด้วยรหัส",
  "One subscription for the whole household.": "การสมัครหนึ่งครั้งสำหรับทั้งครัวเรือน",
  "Only the main profile (or someone who knows its code) can add profiles.": "เฉพาะโปรไฟล์หลัก (หรือคนที่รู้รหัส) เท่านั้นที่เพิ่มโปรไฟล์ได้",
- "Open Laststream": "เปิด Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "เปิดภาพยนตร์แล้วแตะ “เล่น”: ลิงก์ของส่วนเสริมจะปรากฏในแผง “แหล่งที่มา”",
  "Open in browser": "เปิดในเบราว์เซอร์",
  "Open in browser <span aria-hidden=\"true\">→</span>": "เปิดในเบราว์เซอร์ <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "คลังที่แชร์",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "คู่มือทีละขั้นตอนสั้นๆ เพื่อเริ่มใช้ Laststream ตั้งแต่โปรไฟล์แรกจนถึงปาร์ตี้ดูหนังกับเพื่อน ทุกภาพหน้าจอแสดงจุดที่ต้องคลิก",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "คู่มือทีละขั้นตอนสั้นๆ เพื่อเริ่มใช้ Laststream: โปรไฟล์ แหล่ง Stremio ทีวีสด เพื่อน ปาร์ตี้ดูหนัง และการตั้งค่า",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "การสมัครต้องใช้คำเชิญ ขอตั๋วการแนะนำจากคนที่แนะนำ Laststream แต่ละบัญชีมี 2 ใบ",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "การสมัครต้องใช้คำเชิญ มอบตั๋วเชิญใบหนึ่ง: เป็นลิงก์ส่วนตัว พร้อมข้อความและเรื่องแนะนำสามเรื่องให้ผู้รับได้ค้นพบ",
  "Skip to content": "ข้ามไปยังเนื้อหา",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "ผู้ที่ได้รับเชิญด้วยตั๋วใบหนึ่งสามารถเป็นเพื่อนได้ในคลิกเดียว โดยไม่ต้องสลับ Name#TAG",
@@ -593,5 +591,8 @@
  "Series": "ซีรีส์",
  "Title": "รายละเอียด",
  "Your turn to zap.": "ถึงตาคุณเปลี่ยนช่องแล้ว",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 ต่อเดือน<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 ต่อเดือน<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "การสมัครต้องใช้คำเชิญ ขอตั๋วการแนะนำจากคนที่แนะนำ Laststream แต่ละบัญชีมี 2 ใบ ไม่มีคำเชิญใช่ไหม สมัครสมาชิกจากหน้านี้ได้เลย คุณจะได้รับลิงก์สมัครทันทีหลังชำระเงิน ทั้งบนหน้าจอและทางอีเมล",
+ "Try 48 hours for €0.50": "ทดลอง 48 ชั่วโมงในราคา 0.50 €",
+ "Your amount per year, in euros": "จำนวนเงินต่อปีของคุณ (ยูโร)"
 }

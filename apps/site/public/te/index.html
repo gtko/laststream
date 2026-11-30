@@ -570,7 +570,7 @@
             <li>స్నేహితులు, సినిమా రాత్రులు మరియు వాచ్ పార్టీలు.</li>
             <li>స్నేహితుడు ఆహ్వానించినందుకు: మీ మొదటి ఏడాది €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream తెరువు</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0,50 €కి 48 గంటలు ప్రయత్నించండి</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">మద్దతు ఇవ్వు, నాకు ఇది చాలా ఇష్టం</p>
@@ -582,7 +582,11 @@
             <li>మొదలుపెట్టడానికి: 0,50 €కి 48 గంటల ట్రయల్, మొదటి వార్షిక చెల్లింపుకు ముందే రద్దు చేయవచ్చు.</li>
             <li>ప్రతి ఏడాదీ అదే మొత్తం, ఎప్పుడైనా రద్దు చేయవచ్చు.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">నా మొత్తాన్ని ఎంచుకో</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">మీ వార్షిక మొత్తం, యూరోల్లో</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">నా మొత్తాన్ని ఎంచుకో</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">స్వీయ-హోస్ట్</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">వివరణాత్మక మార్గదర్శకం కావాలా? <a href="/te/guides/">గైడ్‌లను చదువు <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>ఖాతా ఎలా పొందాలి?</summary><p>నమోదు ఆహ్వానం ద్వారా మాత్రమే. రిఫరల్ టికెట్ కోసం మీకు Laststream గురించి చెప్పిన వ్యక్తిని అడుగు: ప్రతి ఖాతాకు 2 ఉంటాయి.</p></details>
+        <details><summary>ఖాతా ఎలా పొందాలి?</summary><p>నమోదు ఆహ్వానం ద్వారా మాత్రమే. రిఫరల్ టికెట్ కోసం మీకు Laststream గురించి చెప్పిన వ్యక్తిని అడుగు: ప్రతి ఖాతాకు 2 ఉంటాయి. ఆహ్వానం లేదా? ఈ పేజీ నుంచే సబ్‌స్క్రైబ్ చేయండి: చెల్లింపు అయిన వెంటనే నమోదు లింక్ స్క్రీన్‌పై, ఈమెయిల్‌లో అందుతుంది.</p></details>
         <details><summary>Laststream ఖర్చు ఎంత?</summary><p>ఆన్‌లైన్ సేవ ఏడాదికి €24 (నెలకు €2), మీ మొత్తం కుటుంబాన్ని కవర్ చేసే మద్దతుదారు సబ్‌స్క్రిప్షన్‌గా. ఇష్టమా? “మద్దతు ఇవ్వు, నాకు ఇది చాలా ఇష్టం”తో మీరు మీ స్వంత వార్షిక మొత్తాన్ని ఎంచుకోవచ్చు, €24 నుండి, పరిమితి లేకుండా. స్నేహితుడు ఆహ్వానిస్తే, మీ మొదటి ఏడాది €12. మీరు మీ స్వంత సర్వర్‌లో Laststreamను ఉచితంగా నడపవచ్చు కూడా: దాని కోడ్ <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>లో పబ్లిక్‌గా ఉంది.</p></details>
         <details><summary>సబ్‌స్క్రిప్షన్‌లో యాడ్‌ఆన్‌లు లేదా కంటెంట్ ఉన్నాయా?</summary><p>లేదు. Laststream ఏ Stremio add-onలనూ అందించదు లేదా ఇన్‌స్టాల్ చేయదు, మరియు ఎలాంటి కంటెంట్‌ను హోస్ట్ చేయదు. సబ్‌స్క్రిప్షన్ సేవకు చెల్లిస్తుంది: ఖాతాలు, సింక్, యాప్‌లు మరియు సర్వర్లు. మీరు ఉపయోగించే మూలాలను మీరే జోడిస్తారు.</p></details>
         <details><summary>Laststream సినిమాలు మరియు టీవీ సిరీస్‌లను అందిస్తుందా?</summary><p>లేదు. Laststream ఎలాంటి కంటెంట్‌ను హోస్ట్ చేయదు: మీరే కాన్ఫిగర్ చేసే ఎక్స్‌టెన్షన్‌లను చదివే ప్లేయర్ మరియు కేటలాగ్ అది. మీరు జోడించేదానికి మరియు మీ దేశంలోని కాపీరైట్ చట్టాలను గౌరవించడానికి మీరే బాధ్యులు.</p></details>

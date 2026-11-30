@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "ஒருவருக்கு ஒரு சுயவிவரம், குறியீட்டால் பாதுகாக்கப்பட்ட குழந்தைகள் சுயவிவரம்.",
  "One subscription for the whole household.": "முழு குடும்பத்துக்கும் ஒரு சந்தா.",
  "Only the main profile (or someone who knows its code) can add profiles.": "முதன்மை சுயவிவரம் (அல்லது அதன் குறியீட்டை அறிந்தவர்) மட்டுமே சுயவிவரங்களைச் சேர்க்க முடியும்.",
- "Open Laststream": "Laststream-ஐத் திற",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "ஒரு திரைப்படத்தைத் திறந்து “இயக்கு” என்பதைத் தட்டு: துணை நிரலின் இணைப்புகள் “மூலங்கள்” பலகத்தில் தோன்றும்.",
  "Open in browser": "உலாவியில் திற",
  "Open in browser <span aria-hidden=\"true\">→</span>": "உலாவியில் திற <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "பகிரப்பட்ட நூலகங்கள்",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "முதல் சுயவிவரம் முதல் நண்பர்களுடன் ஒன்றாகப் பார்க்கும் நிகழ்வு வரை, Laststream-ஐத் தொடங்குவதற்கான சுருக்கமான படிப்படியான வழிகாட்டிகள். ஒவ்வொரு திரைப்பிடிப்பும் எங்கே கிளிக் செய்ய வேண்டும் என்பதைக் காட்டுகிறது.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "சுயவிவரங்கள், Stremio மூலங்கள், நேரலை தொலைக்காட்சி, நண்பர்கள், ஒன்றாகப் பார்க்கும் நிகழ்வுகள் மற்றும் அமைப்புகள்: Laststream-ஐத் தொடங்குவதற்கான சுருக்கமான படிப்படியான வழிகாட்டிகள்.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "பதிவு அழைப்பு மூலம் மட்டுமே. Laststream பற்றி உங்களுக்குச் சொன்னவரிடம் பரிந்துரைச் சீட்டு கேளுங்கள்: ஒவ்வொரு கணக்குக்கும் 2 உண்டு.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "பதிவு அழைப்பு மூலம் மட்டுமே. உங்கள் அழைப்புச் சீட்டுகளில் ஒன்றைக் கொடு: உங்கள் குறிப்பும் அவர்கள் கண்டறிய மூன்று தலைப்புகளும் கொண்ட ஒரு தனிப்பட்ட இணைப்பு.",
  "Skip to content": "உள்ளடக்கத்துக்குச் செல்",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "உங்கள் சீட்டுகளில் ஒன்றின் மூலம் நீங்கள் அழைத்த ஒருவர், Name#TAG-ஐ மாற்றிக்கொள்ளாமல் ஒரே கிளிக்கில் உங்கள் நண்பராகலாம்.",
@@ -593,5 +591,8 @@
  "Series": "தொடர்கள்",
  "Title": "விவரம்",
  "Your turn to zap.": "இப்போது சேனல் மாற்றுவது உங்கள் முறை.",
- "€2 a month<span class=\"prix-dot\">.</span>": "மாதத்துக்கு €2<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "மாதத்துக்கு €2<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "பதிவு அழைப்பு மூலம் மட்டுமே. Laststream பற்றி உங்களுக்குச் சொன்னவரிடம் பரிந்துரைச் சீட்டு கேளுங்கள்: ஒவ்வொரு கணக்குக்கும் 2 உண்டு. அழைப்பு இல்லையா? இந்தப் பக்கத்திலேயே சந்தா செலுத்துங்கள்: கட்டணம் செலுத்தியவுடன் பதிவு இணைப்பு திரையிலும் மின்னஞ்சலிலும் கிடைக்கும்.",
+ "Try 48 hours for €0.50": "0,50 €க்கு 48 மணிநேரம் முயற்சிக்கவும்",
+ "Your amount per year, in euros": "உங்கள் ஆண்டுத் தொகை, யூரோவில்"
 }

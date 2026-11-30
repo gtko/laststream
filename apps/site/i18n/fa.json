@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "یک نمایه برای هر نفر، و نمایه کودکان با کد محافظت‌شده.",
  "One subscription for the whole household.": "یک اشتراک برای کل خانواده.",
  "Only the main profile (or someone who knows its code) can add profiles.": "فقط نمایه اصلی (یا کسی که کدش را می‌داند) می‌تواند نمایه اضافه کند.",
- "Open Laststream": "باز کردن Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "یک فیلم را باز کنید و «پخش» را بزنید: پیوندهای افزونه در پنل «منابع» ظاهر می‌شوند.",
  "Open in browser": "باز کردن در مرورگر",
  "Open in browser <span aria-hidden=\"true\">→</span>": "باز کردن در مرورگر <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "کتابخانه‌های مشترک",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "راهنماهای کوتاه گام‌به‌گام برای شروع کار با Laststream، از اولین نمایه تا تماشای جمعی با دوستان. هر تصویر نشان می‌دهد کجا کلیک کنید.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "راهنماهای کوتاه گام‌به‌گام برای شروع کار با Laststream: نمایه‌ها، منابع Stremio، تلویزیون زنده، دوستان، تماشای جمعی و تنظیمات.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "ثبت‌نام با دعوت است. از کسی که شما را با Laststream آشنا کرد یک دعوتنامه معرفی بخواهید: هر حساب ۲ دعوتنامه دارد.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "ثبت‌نام با دعوت است. یکی از دعوتنامه‌هایتان را بدهید: پیوندی شخصی، با یادداشت و سه عنوان برای کشف.",
  "Skip to content": "رفتن به محتوا",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "کسی که با یکی از دعوتنامه‌هایتان دعوت کرده‌اید، با یک کلیک می‌تواند دوستتان شود، بدون تعویض Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "سریال‌ها",
  "Title": "جزئیات",
  "Your turn to zap.": "نوبت شماست که کانال عوض کنید.",
- "€2 a month<span class=\"prix-dot\">.</span>": "ماهی €۲<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "ماهی €۲<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "ثبت‌نام با دعوت است. از کسی که شما را با Laststream آشنا کرد یک دعوتنامه معرفی بخواهید: هر حساب ۲ دعوتنامه دارد. دعوتنامه ندارید؟ از همین صفحه مشترک شوید: پیوند ثبت‌نام را بلافاصله پس از پرداخت، روی صفحه و با ایمیل دریافت می‌کنید.",
+ "Try 48 hours for €0.50": "۴۸ ساعت آزمایش با ۰٫۵۰ یورو",
+ "Your amount per year, in euros": "مبلغ سالانهٔ شما، به یورو"
 }

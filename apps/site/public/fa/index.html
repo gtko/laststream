@@ -570,7 +570,7 @@
             <li>دوستان، شب‌های فیلم و تماشای جمعی.</li>
             <li>با دعوت دوست: سال اول شما €۱۲ است.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">باز کردن Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">۴۸ ساعت آزمایش با ۰٫۵۰ یورو</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">حمایت، دوستش دارم</p>
@@ -582,7 +582,11 @@
             <li>برای شروع: آزمایش ۴۸ ساعته با ۰٫۵۰ یورو، قابل لغو پیش از اولین پرداخت سالانه.</li>
             <li>همان مبلغ هر سال، لغو در هر زمان.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">مبلغ دلخواهم را انتخاب می‌کنم</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">مبلغ سالانهٔ شما، به یورو</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">مبلغ دلخواهم را انتخاب می‌کنم</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">میزبانی شخصی</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">راهنمای گام‌به‌گام لازم دارید؟ <a href="/fa/guides/">راهنماها را بخوانید <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>چطور حساب بگیرم؟</summary><p>ثبت‌نام با دعوت است. از کسی که شما را با Laststream آشنا کرد یک دعوتنامه معرفی بخواهید: هر حساب ۲ دعوتنامه دارد.</p></details>
+        <details><summary>چطور حساب بگیرم؟</summary><p>ثبت‌نام با دعوت است. از کسی که شما را با Laststream آشنا کرد یک دعوتنامه معرفی بخواهید: هر حساب ۲ دعوتنامه دارد. دعوتنامه ندارید؟ از همین صفحه مشترک شوید: پیوند ثبت‌نام را بلافاصله پس از پرداخت، روی صفحه و با ایمیل دریافت می‌کنید.</p></details>
         <details><summary>Laststream چقدر هزینه دارد؟</summary><p>سرویس آنلاین ۲۴ یورو در سال (۲ یورو در ماه) هزینه دارد، به‌صورت اشتراک حامی که کل خانواده را پوشش می‌دهد. دوستش دارید؟ با «حمایت، دوستش دارم» مبلغ سالانه دلخواه خود را از ۲۴ یورو بدون سقف انتخاب کنید. با دعوت دوست، سال اول شما ۱۲ یورو است. همچنین می‌توانید Laststream را رایگان روی سرور شخصی خودتان اجرا کنید: کدش در <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> عمومی است.</p></details>
         <details><summary>آیا اشتراک شامل افزونه یا محتوا می‌شود؟</summary><p>خیر. Laststream هیچ افزونه Stremio ارائه یا نصب نمی‌کند و محتوایی میزبانی نمی‌کند. اشتراک هزینه خدمات را می‌پردازد: حساب‌ها، همگام‌سازی، برنامه‌ها و سرورها. منابعی را که استفاده می‌کنید خودتان اضافه می‌کنید.</p></details>
         <details><summary>آیا Laststream فیلم و سریال ارائه می‌کند؟</summary><p>خیر. Laststream محتوایی میزبانی نمی‌کند: پخش‌کننده و کاتالوگی است که افزونه‌هایی را که خودتان تنظیم می‌کنید می‌خواند. مسئول آنچه اضافه می‌کنید هستید و باید قوانین حق نشر کشورتان را رعایت کنید.</p></details>

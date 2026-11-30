@@ -570,7 +570,7 @@
             <li>Vriende, fliekaande en kyk-partytjies.</li>
             <li>Uitgenooi deur ’n vriend: jou eerste jaar is €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Maak Laststream oop</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Probeer 48 uur vir €0,50</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Ondersteun, ek is lief daarvoor</p>
@@ -582,7 +582,11 @@
             <li>Om te begin: ’n proeftyd van 48 uur vir €0,50, kanselleer voor die eerste jaarlikse betaling.</li>
             <li>Dieselfde bedrag elke jaar, kanselleer enige tyd.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Kies my bedrag</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Jou bedrag per jaar, in euro</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Kies my bedrag</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Self-gehuisves</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Benodig jy ’n stap-vir-stap? <a href="/af/guides/">Lees die gidse <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Hoe kry ek ’n rekening?</summary><p>Registrasie is op uitnodiging. Vra die persoon wat jou van Laststream vertel het vir ’n verwysingskaartjie: elke rekening het 2.</p></details>
+        <details><summary>Hoe kry ek ’n rekening?</summary><p>Registrasie is op uitnodiging. Vra die persoon wat jou van Laststream vertel het vir ’n verwysingskaartjie: elke rekening het 2. Geen uitnodiging nie? Teken hier op die werf in: jy kry jou registrasieskakel net ná betaling, op die skerm en per e-pos.</p></details>
         <details><summary>Hoeveel kos Laststream?</summary><p>Die aanlyndiens kos €24 per jaar (€2 per maand), as ’n ondersteuningsintekening wat jou hele huishouding dek. Hou jy daarvan? Met “Ondersteun, ek is lief daarvoor” kies jy jou eie jaarlikse bedrag, vanaf €24 sonder ’n plafon. Uitgenooi deur ’n vriend, is jou eerste jaar €12. Jy kan Laststream ook gratis op jou eie bediener laat loop: die kode is publiek op <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Sluit die intekening byvoegsels of inhoud in?</summary><p>Nee. Laststream verskaf of installeer geen Stremio-byvoegsels nie en bied geen inhoud aan nie. Die intekening betaal vir die diens: rekeninge, sinkronisering, apps en bedieners. Jy voeg self die bronne by wat jy gebruik.</p></details>
         <details><summary>Voorsien Laststream flieks en TV-reekse?</summary><p>Nee. Laststream bied geen inhoud aan nie: dit is ’n speler en katalogus wat die uitbreidings lees wat jy self instel. Jy is verantwoordelik vir wat jy byvoeg en vir die naleef van kopiereg in jou land.</p></details>

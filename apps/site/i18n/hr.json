@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Jedan profil po osobi i dječji profil zaštićen kodom.",
  "One subscription for the whole household.": "Jedna pretplata za cijelo kućanstvo.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Samo glavni profil (ili netko tko zna njegov kod) može dodavati profile.",
- "Open Laststream": "Otvori Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Otvori film i dodirni „Reprodukcija“: poveznice dodatka pojavljuju se u panelu „Izvori“.",
  "Open in browser": "Otvori u pregledniku",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Otvori u pregledniku <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Dijeljene knjižnice",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Kratki vodiči korak po korak za početak rada s Laststreamom, od prvog profila do watch partyja s prijateljima. Svaka snimka pokazuje gdje kliknuti.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Kratki vodiči korak po korak za početak rada s Laststreamom: profili, Stremio izvori, TV uživo, prijatelji, watch partyji i postavke.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registracija je po pozivnici. Pitaj osobu koja ti je rekla za Laststream za preporučnu pozivnicu: svaki račun ima 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Registracija je po pozivnici. Daj jednu od svojih pozivnica: osobnu poveznicu, s tvojom porukom i tri naslova za otkrivanje.",
  "Skip to content": "Preskoči na sadržaj",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Netko koga si pozvao jednom od svojih pozivnica može postati tvoj prijatelj jednim klikom, bez razmjene Ime#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Serije",
  "Title": "Naslov",
  "Your turn to zap.": "Tvoj je red za prebacivanje.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € mjesečno<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € mjesečno<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Registracija je po pozivnici. Pitaj osobu koja ti je rekla za Laststream za preporučnu pozivnicu: svaki račun ima 2. Nemaš pozivnicu? Pretplati se na ovoj stranici: poveznicu za registraciju dobivaš odmah nakon plaćanja, na zaslonu i e-poštom.",
+ "Try 48 hours for €0.50": "Isprobaj 48 sati za 0,50 €",
+ "Your amount per year, in euros": "Tvoj godišnji iznos, u eurima"
 }

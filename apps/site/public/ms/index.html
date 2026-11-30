@@ -570,7 +570,7 @@
             <li>Rakan, malam filem dan parti tontonan.</li>
             <li>Dijemput oleh rakan: tahun pertama anda ialah €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Buka Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Cuba 48 jam untuk €0,50</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Sokong, saya suka</p>
@@ -582,7 +582,11 @@
             <li>Sebagai permulaan: percubaan 48 jam untuk €0,50, boleh dibatalkan sebelum caj tahunan pertama.</li>
             <li>Jumlah yang sama setiap tahun, batal bila-bila masa.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Pilih jumlah saya</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Jumlah tahunan anda, dalam euro</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Pilih jumlah saya</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Dihoskan sendiri</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Perlukan panduan langkah demi langkah? <a href="/ms/guides/">Baca panduan <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Bagaimana saya mendapat akaun?</summary><p>Pendaftaran adalah melalui jemputan. Minta orang yang memberitahu anda tentang Laststream untuk tiket rujukan: setiap akaun ada 2.</p></details>
+        <details><summary>Bagaimana saya mendapat akaun?</summary><p>Pendaftaran adalah melalui jemputan. Minta orang yang memberitahu anda tentang Laststream untuk tiket rujukan: setiap akaun ada 2. Tiada jemputan? Langgan dari halaman ini: anda menerima pautan pendaftaran sejurus selepas pembayaran, pada skrin dan melalui e-mel.</p></details>
         <details><summary>Berapa harga Laststream?</summary><p>Perkhidmatan dalam talian berharga €24 setahun (€2 sebulan), sebagai langganan penyokong yang meliputi seluruh isi rumah. Suka? Dengan “Sokong, saya suka” anda memilih jumlah tahunan anda sendiri, dari €24 tanpa had. Dijemput oleh rakan, tahun pertama anda ialah €12. Anda juga boleh menjalankan Laststream secara percuma di pelayan anda sendiri: kodnya tersedia awam di <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Adakah langganan termasuk alat tambah atau kandungan?</summary><p>Tidak. Laststream tidak menyediakan atau memasang sebarang alat tambah Stremio dan tidak menghoskan kandungan. Langganan membayar untuk perkhidmatan: akaun, penyegerakan, aplikasi dan pelayan. Anda sendiri menambah sumber yang anda gunakan.</p></details>
         <details><summary>Adakah Laststream menyediakan filem dan rancangan TV?</summary><p>Tidak. Laststream tidak menghoskan kandungan: ia ialah pemain dan katalog yang membaca sambungan yang anda konfigurasikan sendiri. Anda bertanggungjawab atas apa yang anda tambah dan untuk mematuhi undang-undang hak cipta di negara anda.</p></details>

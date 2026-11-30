@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Isang profile bawat tao, at profile ng bata na protektado ng code.",
  "One subscription for the whole household.": "Isang subscription para sa buong sambahayan.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Ang pangunahing profile lang (o ang nakakaalam ng code nito) ang puwedeng magdagdag ng profile.",
- "Open Laststream": "Buksan ang Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Buksan ang pelikula at i-tap ang “Play”: lalabas sa “Sources” panel ang mga link ng addon.",
  "Open in browser": "Buksan sa browser",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Buksan sa browser <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Mga shared na library",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Maiikling gabay na hakbang-hakbang para makapagsimula sa Laststream, mula sa unang profile mo hanggang sa sabayang panonood kasama ang mga kaibigan. Ipinapakita ng bawat screenshot kung saan mag-click.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Maiikling gabay na hakbang-hakbang para makapagsimula sa Laststream: mga profile, Stremio source, live TV, kaibigan, sabayang panonood, at mga setting.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Sa imbitasyon lang ang pag-sign up. Humingi ng referral na imbitasyon sa taong nagsabi sa iyo tungkol sa Laststream: may 2 ang bawat account.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Sa imbitasyon lang ang pag-sign up. Magbigay ng isa sa iyong imbitasyon: isang personal na link, kasama ang tala mo at tatlong titulong matutuklasan nila.",
  "Skip to content": "Lumaktaw sa nilalaman",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Ang inimbitahan mo gamit ang isa sa iyong imbitasyon ay puwedeng maging kaibigan mo sa isang click, nang hindi nagpapalitan ng Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Serye",
  "Title": "Detalye",
  "Your turn to zap.": "Ikaw naman ang maglipat ng channel.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 kada buwan<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 kada buwan<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Sa imbitasyon lang ang pag-sign up. Humingi ng referral na imbitasyon sa taong nagsabi sa iyo tungkol sa Laststream: may 2 ang bawat account. Walang imbitasyon? Mag-subscribe sa pahinang ito: makukuha mo ang link sa pag-sign up pagkatapos mismo ng bayad, sa screen at sa email.",
+ "Try 48 hours for €0.50": "Subukan nang 48 oras sa €0.50",
+ "Your amount per year, in euros": "Ang halaga mo kada taon, sa euro"
 }

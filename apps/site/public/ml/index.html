@@ -570,7 +570,7 @@
             <li>സുഹൃത്തുക്കൾ, സിനിമാ രാത്രികളും വാച്ച് പാർട്ടികളും.</li>
             <li>ഒരു സുഹൃത്ത് ക്ഷണിച്ചത്: നിങ്ങളുടെ ആദ്യ വർഷം €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream തുറക്കുക</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0,50 €-ന് 48 മണിക്കൂർ പരീക്ഷിക്കൂ</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">പിന്തുണ, എനിക്ക് ഇഷ്ടമാണ്</p>
@@ -582,7 +582,11 @@
             <li>തുടക്കത്തിൽ: 0,50 €-ന് 48 മണിക്കൂർ ട്രയൽ, ആദ്യ വാർഷിക ചാർജിന് മുമ്പ് റദ്ദാക്കാം.</li>
             <li>എല്ലാ വർഷവും ഒരേ തുക, എപ്പോഴും റദ്ദാക്കാം.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">എന്റെ തുക തിരഞ്ഞെടുക്കുക</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">നിങ്ങളുടെ വാർഷിക തുക, യൂറോയിൽ</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">എന്റെ തുക തിരഞ്ഞെടുക്കുക</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">സ്വയം ഹോസ്റ്റ് ചെയ്യുന്നത്</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">ഒരു വഴികാട്ടി വേണോ? <a href="/ml/guides/">ഗൈഡുകൾ വായിക്കുക <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>എനിക്ക് അക്കൗണ്ട് എങ്ങനെ ലഭിക്കും?</summary><p>സൈൻ അപ്പ് ക്ഷണം വഴി മാത്രം. Laststream-നെക്കുറിച്ച് നിങ്ങളോട് പറഞ്ഞ ആളോട് ഒരു ശുപാർശ ക്ഷണപത്രം ചോദിക്കുക: ഓരോ അക്കൗണ്ടിനും 2 ഉണ്ട്.</p></details>
+        <details><summary>എനിക്ക് അക്കൗണ്ട് എങ്ങനെ ലഭിക്കും?</summary><p>സൈൻ അപ്പ് ക്ഷണം വഴി മാത്രം. Laststream-നെക്കുറിച്ച് നിങ്ങളോട് പറഞ്ഞ ആളോട് ഒരു ശുപാർശ ക്ഷണപത്രം ചോദിക്കുക: ഓരോ അക്കൗണ്ടിനും 2 ഉണ്ട്. ക്ഷണമില്ലേ? ഈ പേജിൽ നിന്നുതന്നെ സബ്സ്ക്രൈബ് ചെയ്യൂ: പണമടച്ച ഉടൻ സൈൻ അപ്പ് ലിങ്ക് സ്ക്രീനിലും ഇമെയിലിലും ലഭിക്കും.</p></details>
         <details><summary>Laststream-ന് എത്ര ചെലവാകും?</summary><p>ഓൺലൈൻ സേവനത്തിന് പ്രതിവർഷം €24 ചെലവാകും (പ്രതിമാസം €2), മുഴുവൻ കുടുംബത്തെയും ഉൾക്കൊള്ളുന്ന ഒരു പിന്തുണക്കാരുടെ സബ്സ്ക്രിപ്ഷനായി. ഇഷ്ടമായോ? « Support, I love it » വഴി നിങ്ങൾക്ക് സ്വന്തം വാർഷിക തുക തിരഞ്ഞെടുക്കാം, €24 മുതൽ പരിധിയില്ലാതെ. സുഹൃത്ത് ക്ഷണിച്ചതാണെങ്കിൽ, ആദ്യ വർഷം €12. നിങ്ങളുടെ സ്വന്തം സെർവറിൽ സൗജന്യമായും Laststream പ്രവർത്തിപ്പിക്കാം: അതിന്റെ കോഡ് <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> ൽ പൊതുവായതാണ്.</p></details>
         <details><summary>സബ്സ്ക്രിപ്ഷനിൽ ആഡ്-ഓണുകളോ ഉള്ളടക്കമോ ഉൾപ്പെടുമോ?</summary><p>ഇല്ല. Laststream ഏതെങ്കിലും Stremio ആഡ്-ഓണുകൾ നൽകുകയോ ഇൻസ്റ്റാൾ ചെയ്യുകയോ ചെയ്യുന്നില്ല, ഉള്ളടക്കവും ഹോസ്റ്റ് ചെയ്യുന്നില്ല. സബ്സ്ക്രിപ്ഷൻ പണം നൽകുന്നത് സേവനത്തിനാണ്: അക്കൗണ്ടുകൾ, സമന്വയം, ആപ്പുകൾ, സെർവറുകൾ. നിങ്ങൾ ഉപയോഗിക്കുന്ന ഉറവിടങ്ങൾ നിങ്ങൾ തന്നെ ചേർക്കണം.</p></details>
         <details><summary>Laststream സിനിമകളും ടിവി ഷോകളും നൽകുന്നുണ്ടോ?</summary><p>ഇല്ല. Laststream ഉള്ളടക്കമൊന്നും ഹോസ്റ്റ് ചെയ്യുന്നില്ല: നിങ്ങൾ സ്വയം കോൺഫിഗർ ചെയ്യുന്ന എക്സ്റ്റൻഷനുകൾ വായിക്കുന്ന ഒരു പ്ലെയറും കാറ്റലോഗുമാണ് ഇത്. നിങ്ങൾ ചേർക്കുന്നതിനും നിങ്ങളുടെ രാജ്യത്തെ പകർപ്പവകാശ നിയമങ്ങൾ പാലിക്കുന്നതിനും നിങ്ങൾ ഉത്തരവാദിയാണ്.</p></details>

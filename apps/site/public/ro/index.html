@@ -570,7 +570,7 @@
             <li>Prieteni, seri de film și vizionări împreună.</li>
             <li>Invitat de un prieten: primul tău an costă 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Deschide Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Încearcă 48 de ore pentru 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Susține, îmi place</p>
@@ -582,7 +582,11 @@
             <li>Pentru început: 48 de ore de probă pentru 0,50 €, anulabilă înainte de prima plată anuală.</li>
             <li>Același preț în fiecare an, anulezi oricând.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Alege suma mea</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Suma ta pe an, în euro</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Alege suma mea</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Self-hosted</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Ai nevoie de un ghid pas cu pas? <a href="/ro/guides/">Citește ghidurile <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Cum îmi fac un cont?</summary><p>Înscrierea se face pe invitație. Cere-i persoanei care ți-a vorbit despre Laststream un bilet de recomandare: fiecare cont are 2.</p></details>
+        <details><summary>Cum îmi fac un cont?</summary><p>Înscrierea se face pe invitație. Cere-i persoanei care ți-a vorbit despre Laststream un bilet de recomandare: fiecare cont are 2. Nu ai invitație? Abonează-te de pe această pagină: primești linkul de înscriere imediat după plată, pe ecran și pe e-mail.</p></details>
         <details><summary>Cât costă Laststream?</summary><p>Serviciul online costă 24 € pe an (2 € pe lună), ca abonament de susținător care acoperă toată gospodăria. Îți place? Cu „Susține, îmi place” îți alegi suma anuală, de la 24 € fără plafon. Invitat de un prieten, primul tău an costă 12 €. Poți și să rulezi Laststream gratuit pe serverul tău: codul său este public pe <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Abonamentul include extensii sau conținut?</summary><p>Nu. Laststream nu oferă și nu instalează extensii Stremio și nu găzduiește conținut. Abonamentul plătește serviciul: conturi, sincronizare, aplicații și servere. Adaugi singur sursele pe care le folosești.</p></details>
         <details><summary>Oferă Laststream filme și seriale?</summary><p>Nu. Laststream nu găzduiește conținut: este un player și un catalog care citesc extensiile pe care le configurezi tu. Ești responsabil pentru ce adaugi și pentru respectarea legilor privind drepturile de autor din țara ta.</p></details>

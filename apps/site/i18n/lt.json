@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Vienas profilis vienam asmeniui ir vaikų profilis, apsaugotas kodu.",
  "One subscription for the whole household.": "Viena prenumerata visai namų ūkiui.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Profilius gali pridėti tik pagrindinis profilis (arba kas nors, kas žino jo kodą).",
- "Open Laststream": "Atidaryk Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Atidaryk filmą ir bakstelk „Groti“: priedo nuorodos pasirodys panelėje „Šaltiniai“.",
  "Open in browser": "Atidaryti naršyklėje",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Atidaryti naršyklėje <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Bendros bibliotekos",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Trumpi žingsnis po žingsnio vadovai, kaip pradėti naudotis Laststream: nuo pirmojo profilio iki watch party su draugais. Kiekvienoje ekrano nuotraukoje matyti, kur spausti.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Trumpi žingsnis po žingsnio vadovai, kaip pradėti naudotis Laststream: profiliai, Stremio šaltiniai, tiesioginė TV, draugai, watch party ir nustatymai.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registracija tik pagal kvietimą. Paklausk žmogaus, kuris tau papasakojo apie Laststream, dėl rekomendacijos kvietimo: kiekviena paskyra turi 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Registracija tik pagal kvietimą. Duok vieną iš savo kvietimų: asmeninę nuorodą su tavo žinute ir trimis pavadinimais, kuriuos jie galėtų atrasti.",
  "Skip to content": "Pereiti prie turinio",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Žmogus, kurį pakvietei vienu iš savo kvietimų, gali tapti tavo draugu vienu paspaudimu, nesikeisdamas Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Serialai",
  "Title": "Aprašas",
  "Your turn to zap.": "Tavo eilė perjunginėti.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € per mėnesį<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € per mėnesį<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Registracija tik pagal kvietimą. Paklausk žmogaus, kuris tau papasakojo apie Laststream, dėl rekomendacijos kvietimo: kiekviena paskyra turi 2. Neturi kvietimo? Prenumeruok šiame puslapyje: registracijos nuorodą gausi iškart po apmokėjimo, ekrane ir el. paštu.",
+ "Try 48 hours for €0.50": "Išbandyk 48 val. už 0,50 €",
+ "Your amount per year, in euros": "Tavo metinė suma eurais"
 }

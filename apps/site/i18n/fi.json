@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Yksi profiili per henkilö ja koodilla suojattu lasten profiili.",
  "One subscription for the whole household.": "Yksi tilaus koko taloudelle.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Vain pääprofiili (tai joku, joka tuntee sen koodin) voi lisätä profiileja.",
- "Open Laststream": "Avaa Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Avaa elokuva ja napauta ”Toista”: lisäosan linkit näkyvät ”Lähteet”-paneelissa.",
  "Open in browser": "Avaa selaimessa",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Avaa selaimessa <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Jaetut kirjastot",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Lyhyet vaihe vaiheelta -oppaat Laststreamin aloittamiseen, ensimmäisestä profiilista yhteiskatseluun ystävien kanssa. Jokainen kuvakaappaus näyttää, mistä napsauttaa.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Lyhyet vaihe vaiheelta -oppaat Laststreamin aloittamiseen: profiilit, Stremio-lähteet, suora TV, ystävät, yhteiskatselut ja asetukset.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Rekisteröityminen tapahtuu kutsulla. Pyydä suosituskutsu henkilöltä, joka kertoi sinulle Laststreamista: jokaisella tilillä on 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Rekisteröityminen tapahtuu kutsulla. Anna yksi kutsuistasi: henkilökohtainen linkki, jossa on viestisi ja kolme löydettävää teosta.",
  "Skip to content": "Siirry sisältöön",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Henkilö, jonka kutsuit kutsullasi, voi tulla ystäväksesi yhdellä napsautuksella, vaihtamatta Nimi#TAG-tunnuksia.",
@@ -593,5 +591,8 @@
  "Series": "Sarjat",
  "Title": "Tiedot",
  "Your turn to zap.": "Sinun vuorosi vaihtaa kanavaa.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 €/kk<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 €/kk<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Rekisteröityminen tapahtuu kutsulla. Pyydä suosituskutsu henkilöltä, joka kertoi sinulle Laststreamista: jokaisella tilillä on 2. Ei kutsua? Tilaa tällä sivulla: saat rekisteröitymislinkin heti maksun jälkeen, näytölle ja sähköpostiin.",
+ "Try 48 hours for €0.50": "Kokeile 48 tuntia hintaan 0,50 €",
+ "Your amount per year, in euros": "Summasi vuodessa, euroina"
 }

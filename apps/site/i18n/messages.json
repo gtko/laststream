@@ -1469,9 +1469,6 @@
  "Only with our service providers, for these purposes: Cloudflare (hosting), Stripe (payment), Sentry (error reports), OpenRouter (title suggestions, without identifying data). Posters load from TMDB, which then receives your IP address. Some providers are located outside the European Union and Switzerland; these transfers rely on the European Commission's standard contractual clauses. We never sell data.": [
   "/en/privacy/"
  ],
- "Open Laststream": [
-  "/en/"
- ],
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": [
   "/en/guides/add-a-source/"
  ],
@@ -1777,7 +1774,7 @@
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": [
   "/en/guides/"
  ],
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": [
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": [
   "/en/"
  ],
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": [
@@ -2164,6 +2161,9 @@
  "Top bar of the home screen: the “Live” tab is framed.": [
   "/en/guides/live-tv/"
  ],
+ "Try 48 hours for €0.50": [
+  "/en/"
+ ],
  "Turn on “Subtitles outside the main language” (1) to get subtitles when the audio isn’t in your language, and pick their language (2).": [
   "/en/guides/subtitles-and-languages/"
  ],
@@ -2327,6 +2327,9 @@
  ],
  "Your Stremio titles are in your library, with their watched state and progress.": [
   "/en/guides/import-from-stremio/"
+ ],
+ "Your amount per year, in euros": [
+  "/en/"
  ],
  "Your browser cannot play this video. <a href=\"/assets/demo/demo-en.mp4\">Download the demo (MP4)</a>.": [
   "/en/"

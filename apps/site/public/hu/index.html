@@ -570,7 +570,7 @@
             <li>Barátok, filmestek és watch partyk.</li>
             <li>Barát meghívásával: az első éved 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream megnyitása</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Próbáld ki 48 órára 0,50 €-ért</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Támogatás, imádom</p>
@@ -582,7 +582,11 @@
             <li>Kezdésnek: 48 órás próba 0,50 €-ért, lemondható az első éves terhelés előtt.</li>
             <li>Minden évben ugyanaz az összeg, bármikor lemondható.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Saját összeg választása</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Az éves összeged, euróban</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Saját összeg választása</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Saját szerveren</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Útmutatóra van szükséged? <a href="/hu/guides/">Olvasd el az útmutatókat <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Hogyan kapok fiókot?</summary><p>A regisztráció meghívással történik. Kérj ajánlómeghívót attól, aki a Laststreamről mesélt neked: minden fiókhoz 2 jár.</p></details>
+        <details><summary>Hogyan kapok fiókot?</summary><p>A regisztráció meghívással történik. Kérj ajánlómeghívót attól, aki a Laststreamről mesélt neked: minden fiókhoz 2 jár. Nincs meghívód? Fizess elő ezen az oldalon: a regisztrációs linket közvetlenül a fizetés után megkapod, a képernyőn és e-mailben is.</p></details>
         <details><summary>Mennyibe kerül a Laststream?</summary><p>Az online szolgáltatás évente 24 €-ba kerül (havi 2 €), támogatói előfizetésként, amely az egész háztartást lefedi. Tetszik? A „Támogatás, imádom” gombbal te választod meg az éves összeget, 24 €-tól, felső határ nélkül. Barát meghívásával az első éved 12 €. Saját szerveren is futtathatod ingyen a Laststreamet: kódja nyilvánosan elérhető a <a href="https://github.com/gtko/laststream" rel="noopener">GitHubon</a>.</p></details>
         <details><summary>Az előfizetés tartalmaz bővítményeket vagy tartalmat?</summary><p>Nem. A Laststream nem biztosít és nem telepít Stremio-bővítményeket, és nem tárol tartalmat. Az előfizetés a szolgáltatást fizeti: fiókokat, szinkronizálást, appokat és szervereket. A használt forrásokat magad adod hozzá.</p></details>
         <details><summary>A Laststream biztosít filmeket és sorozatokat?</summary><p>Nem. A Laststream nem tárol tartalmat: lejátszó és katalógus, amely a saját beállított bővítményeidet olvassa. Felelős vagy azért, amit hozzáadsz, és azért, hogy betartsd az országodban érvényes szerzői jogi szabályokat.</p></details>

@@ -570,7 +570,7 @@
             <li>Bạn bè, đêm xem phim và buổi xem chung.</li>
             <li>Được bạn bè mời: năm đầu tiên của bạn là €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Mở Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Dùng thử 48 giờ với 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Hỗ trợ, tôi yêu nó</p>
@@ -582,7 +582,11 @@
             <li>Để bắt đầu: dùng thử 48 giờ với 0,50 €, có thể hủy trước khoản thu hằng năm đầu tiên.</li>
             <li>Cùng một mức giá mỗi năm, hủy bất cứ lúc nào.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Chọn số tiền của tôi</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Số tiền mỗi năm của bạn, tính bằng euro</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Chọn số tiền của tôi</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Tự lưu trữ</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Cần hướng dẫn chi tiết? <a href="/vi/guides/">Đọc các hướng dẫn <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Làm sao để có tài khoản?</summary><p>Đăng ký theo lời mời. Hãy hỏi người đã giới thiệu Laststream cho bạn một vé giới thiệu: mỗi tài khoản có 2 vé.</p></details>
+        <details><summary>Làm sao để có tài khoản?</summary><p>Đăng ký theo lời mời. Hãy hỏi người đã giới thiệu Laststream cho bạn một vé giới thiệu: mỗi tài khoản có 2 vé. Chưa có lời mời? Đăng ký gói ngay trên trang này: bạn nhận được liên kết đăng ký ngay sau khi thanh toán, trên màn hình và qua email.</p></details>
         <details><summary>Laststream có giá bao nhiêu?</summary><p>Dịch vụ trực tuyến có giá €24 mỗi năm (€2 mỗi tháng), như một gói đăng ký ủng hộ bao trọn cả hộ gia đình. Bạn thích nó? Với «Hỗ trợ, tôi yêu nó», bạn tự chọn số tiền hằng năm, từ €24 và không giới hạn. Được bạn bè mời, năm đầu tiên của bạn là €12. Bạn cũng có thể chạy Laststream miễn phí trên máy chủ riêng: mã nguồn được công khai trên <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Gói đăng ký có bao gồm tiện ích bổ sung hoặc nội dung không?</summary><p>Không. Laststream không cung cấp hay cài đặt bất kỳ tiện ích bổ sung Stremio nào và không lưu trữ nội dung. Gói đăng ký trả cho dịch vụ: tài khoản, đồng bộ, ứng dụng và máy chủ. Bạn tự thêm các nguồn mình dùng.</p></details>
         <details><summary>Laststream có cung cấp phim và phim truyền hình không?</summary><p>Không. Laststream không lưu trữ nội dung nào: đây là trình phát và danh mục đọc các tiện ích bổ sung Stremio mà bạn tự cấu hình. Bạn chịu trách nhiệm về những gì bạn thêm vào và về việc tuân thủ luật bản quyền tại quốc gia của bạn.</p></details>

@@ -570,7 +570,7 @@
             <li>Φίλοι, βραδιές ταινιών και κοινές παρακολουθήσεις.</li>
             <li>Προσκλημένος από φίλο: ο πρώτος σου χρόνος είναι €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Άνοιξε το Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Δοκίμασε 48 ώρες με 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Υποστήριξη, μου αρέσει πολύ</p>
@@ -582,7 +582,11 @@
             <li>Για αρχή: δοκιμή 48 ωρών με 0,50 €, με ακύρωση πριν από την πρώτη ετήσια χρέωση.</li>
             <li>Το ίδιο ποσό κάθε χρόνο, ακύρωση όποτε θέλεις.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Διάλεξε το ποσό μου</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Το ποσό σου ανά έτος, σε ευρώ</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Διάλεξε το ποσό μου</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Αυτοφιλοξενούμενο</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Χρειάζεσαι οδηγό βήμα βήμα; <a href="/el/guides/">Διάβασε τους οδηγούς <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Πώς παίρνω λογαριασμό;</summary><p>Η εγγραφή γίνεται με πρόσκληση. Ζήτα από το άτομο που σου μίλησε για το Laststream μια πρόσκληση παραπομπής: κάθε λογαριασμός έχει 2.</p></details>
+        <details><summary>Πώς παίρνω λογαριασμό;</summary><p>Η εγγραφή γίνεται με πρόσκληση. Ζήτα από το άτομο που σου μίλησε για το Laststream μια πρόσκληση παραπομπής: κάθε λογαριασμός έχει 2. Δεν έχεις πρόσκληση; Γίνε συνδρομητής από αυτή τη σελίδα: παίρνεις τον σύνδεσμο εγγραφής αμέσως μετά την πληρωμή, στην οθόνη και με email.</p></details>
         <details><summary>Πόσο κοστίζει το Laststream;</summary><p>Η online υπηρεσία κοστίζει 24 € τον χρόνο (2 € τον μήνα), ως συνδρομή υποστηρικτή που καλύπτει όλο το νοικοκυριό. Σου αρέσει; Με το «Υποστήριξη, μου αρέσει πολύ» διαλέγεις το δικό σου ετήσιο ποσό, από 24 € χωρίς ανώτατο όριο. Αν σε προσκάλεσε φίλος, ο πρώτος χρόνος κοστίζει 12 €. Μπορείς επίσης να τρέχεις το Laststream δωρεάν στον δικό σου διακομιστή: ο κώδικάς του είναι δημόσιος στο <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Η συνδρομή περιλαμβάνει πρόσθετα ή περιεχόμενο;</summary><p>Όχι. Το Laststream δεν παρέχει ούτε εγκαθιστά πρόσθετα Stremio και δεν φιλοξενεί περιεχόμενο. Η συνδρομή πληρώνει την υπηρεσία: λογαριασμούς, συγχρονισμό, εφαρμογές και διακομιστές. Προσθέτεις μόνος σου τις πηγές που χρησιμοποιείς.</p></details>
         <details><summary>Το Laststream παρέχει ταινίες και σειρές;</summary><p>Όχι. Το Laststream δεν φιλοξενεί περιεχόμενο: είναι πρόγραμμα αναπαραγωγής και κατάλογος που διαβάζουν τις επεκτάσεις που ρυθμίζεις εσύ. Είσαι υπεύθυνος για ό,τι προσθέτεις και για τον σεβασμό των νόμων περί πνευματικής ιδιοκτησίας στη χώρα σου.</p></details>

@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "ఒక్కో వ్యక్తికి ఒక ప్రొఫైల్, మరియు కోడ్‌తో రక్షించబడిన పిల్లల ప్రొఫైల్.",
  "One subscription for the whole household.": "మొత్తం కుటుంబానికి ఒకే సబ్‌స్క్రిప్షన్.",
  "Only the main profile (or someone who knows its code) can add profiles.": "ప్రధాన ప్రొఫైల్ (లేదా దాని కోడ్ తెలిసిన ఎవరైనా) మాత్రమే ప్రొఫైల్‌లను జోడించగలరు.",
- "Open Laststream": "Laststream తెరువు",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "ఒక సినిమాను తెరిచి “ప్లే” నొక్కు: addon లింక్‌లు “మూలాలు” ప్యానెల్‌లో కనిపిస్తాయి.",
  "Open in browser": "బ్రౌజర్‌లో తెరువు",
  "Open in browser <span aria-hidden=\"true\">→</span>": "బ్రౌజర్‌లో తెరువు <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "పంచుకున్న లైబ్రరీలు",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "మీ మొదటి ప్రొఫైల్ నుండి స్నేహితులతో వాచ్ పార్టీ వరకు, Laststreamను ప్రారంభించడానికి చిన్న దశల వారీ గైడ్‌లు. ప్రతి స్క్రీన్‌షాట్ ఎక్కడ క్లిక్ చేయాలో చూపుతుంది.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Laststreamను ప్రారంభించడానికి చిన్న దశల వారీ గైడ్‌లు: ప్రొఫైల్‌లు, Stremio మూలాలు, లైవ్ టీవీ, స్నేహితులు, వాచ్ పార్టీలు మరియు సెట్టింగ్‌లు.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "నమోదు ఆహ్వానం ద్వారా మాత్రమే. రిఫరల్ టికెట్ కోసం మీకు Laststream గురించి చెప్పిన వ్యక్తిని అడుగు: ప్రతి ఖాతాకు 2 ఉంటాయి.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "నమోదు ఆహ్వానం ద్వారా మాత్రమే. మీ ఆహ్వాన టికెట్‌లలో ఒకటి ఇవ్వు: వ్యక్తిగత లింక్, మీ నోట్ మరియు వారు కనుగొనడానికి మూడు శీర్షికలతో.",
  "Skip to content": "కంటెంట్‌కు దాటు",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "మీ టికెట్‌లలో ఒకదానితో మీరు ఆహ్వానించిన ఎవరైనా, Name#TAGలను మార్చుకోకుండానే, ఒక్క క్లిక్‌తో మీ స్నేహితులు కాగలరు.",
@@ -593,5 +591,8 @@
  "Series": "సిరీస్",
  "Title": "వివరాలు",
  "Your turn to zap.": "ఇప్పుడు ఛానెల్ మార్చడం మీ వంతు.",
- "€2 a month<span class=\"prix-dot\">.</span>": "నెలకు €2<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "నెలకు €2<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "నమోదు ఆహ్వానం ద్వారా మాత్రమే. రిఫరల్ టికెట్ కోసం మీకు Laststream గురించి చెప్పిన వ్యక్తిని అడుగు: ప్రతి ఖాతాకు 2 ఉంటాయి. ఆహ్వానం లేదా? ఈ పేజీ నుంచే సబ్‌స్క్రైబ్ చేయండి: చెల్లింపు అయిన వెంటనే నమోదు లింక్ స్క్రీన్‌పై, ఈమెయిల్‌లో అందుతుంది.",
+ "Try 48 hours for €0.50": "0,50 €కి 48 గంటలు ప్రయత్నించండి",
+ "Your amount per year, in euros": "మీ వార్షిక మొత్తం, యూరోల్లో"
 }

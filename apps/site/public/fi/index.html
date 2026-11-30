@@ -570,7 +570,7 @@
             <li>Ystävät, elokuvaillat ja yhteiskatselut.</li>
             <li>Ystävän kutsumana: ensimmäinen vuotesi on 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Avaa Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Kokeile 48 tuntia hintaan 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Tuki, rakastan sitä</p>
@@ -582,7 +582,11 @@
             <li>Aluksi: 48 tunnin kokeilu hintaan 0,50 €, peruttavissa ennen ensimmäistä vuosimaksua.</li>
             <li>Sama summa joka vuosi, peruuta milloin tahansa.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Valitse oma summa</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Summasi vuodessa, euroina</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Valitse oma summa</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Itse ylläpidetty</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Tarvitsetko ohjeita? <a href="/fi/guides/">Lue oppaat <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Miten saan tilin?</summary><p>Rekisteröityminen tapahtuu kutsulla. Pyydä suosituskutsu henkilöltä, joka kertoi sinulle Laststreamista: jokaisella tilillä on 2.</p></details>
+        <details><summary>Miten saan tilin?</summary><p>Rekisteröityminen tapahtuu kutsulla. Pyydä suosituskutsu henkilöltä, joka kertoi sinulle Laststreamista: jokaisella tilillä on 2. Ei kutsua? Tilaa tällä sivulla: saat rekisteröitymislinkin heti maksun jälkeen, näytölle ja sähköpostiin.</p></details>
         <details><summary>Mitä Laststream maksaa?</summary><p>Verkkopalvelu maksaa 24 € vuodessa (2 € kuukaudessa) kannattajatilauksena, joka kattaa koko taloutesi. Pidätkö siitä? « Tue, rakastan tätä » -vaihtoehdolla valitset oman vuosisummasi 24 €:sta ylöspäin, ilman ylärajaa. Ystävän kutsumana ensimmäinen vuosi maksaa 12 €. Voit myös käyttää Laststreamia ilmaiseksi omalla palvelimellasi: sen koodi on julkinen <a href="https://github.com/gtko/laststream" rel="noopener">GitHubissa</a>.</p></details>
         <details><summary>Sisältyykö tilaukseen lisäosia tai sisältöä?</summary><p>Ei. Laststream ei tarjoa eikä asenna Stremio-lisäosia, eikä se isännöi sisältöä. Tilaus maksaa palvelusta: tileistä, synkronoinnista, sovelluksista ja palvelimista. Lisäät itse käyttämäsi lähteet.</p></details>
         <details><summary>Tarjoaako Laststream elokuvia ja TV-sarjoja?</summary><p>Ei. Laststream ei isännöi sisältöä: se on soitin ja katalogi, joka lukee itse määrittämäsi lisäosat. Vastaat itse siitä, mitä lisäät, ja maasi tekijänoikeuslakien noudattamisesta.</p></details>

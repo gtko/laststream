@@ -570,7 +570,7 @@
             <li>Lagunak, film-gauak eta batera ikusteko saioak.</li>
             <li>Lagun batek gonbidatuta: lehen urtea 12 €-koa da.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Ireki Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Probatu 48 orduz 0,50 €-an</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Babestu, maite dut</p>
@@ -582,7 +582,11 @@
             <li>Hasteko: 48 orduko proba 0,50 €-an, urteko lehen kobrantza baino lehen ezezta daiteke.</li>
             <li>Zenbateko bera urtero, edozein unetan bertan behera utz daiteke.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Aukeratu nire zenbatekoa</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Zure urteko zenbatekoa, eurotan</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Aukeratu nire zenbatekoa</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Autoostatua</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Gidaritza behar duzu? <a href="/eu/guides/">Irakurri gidak <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Nola lortzen dut kontu bat?</summary><p>Izena emateko gonbidapena behar da. Galdetu Laststream aipatu dizunari gomendio-txartel bat: kontu bakoitzak 2 ditu.</p></details>
+        <details><summary>Nola lortzen dut kontu bat?</summary><p>Izena emateko gonbidapena behar da. Galdetu Laststream aipatu dizunari gomendio-txartel bat: kontu bakoitzak 2 ditu. Gonbidapenik ez? Harpidetu orri honetan bertan: izena emateko esteka ordaindu eta berehala jasoko duzu, pantailan eta posta elektronikoz.</p></details>
         <details><summary>Zenbat balio du Laststreamek?</summary><p>Zerbitzu linealak 24 € urtean balio du (hilabetean 2 €), etxe osoa estaltzen duen babesle-harpidetza gisa. Maite duzu? «Babestu, maite dut» aukeratuz, zure urteko zenbatekoa aukera dezakezu, 24 €-tik gorako mugarik gabe. Lagun batek gonbidatuta, lehen urtea 12 €-koa da. Laststream doan ere exekuta dezakezu zure zerbitzarian: kodea publikoa da <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>-en.</p></details>
         <details><summary>Harpidetzak gehigarriak edo edukia barne hartzen al ditu?</summary><p>Ez. Laststreamek ez du Stremio gehigarririk eskaintzen ez instalatzen, eta ez du edukirik ostatatzen. Harpidetzak zerbitzua ordaintzen du: kontuak, sinkronizazioa, aplikazioak eta zerbitzariak. Zuk gehitzen dituzu erabiltzen dituzun iturriak.</p></details>
         <details><summary>Laststreamek filmak eta telebista-serieak eskaintzen al ditu?</summary><p>Ez. Laststreamek ez du edukirik ostatatzen: zuk konfiguratutako gehigarriak irakurtzen dituen erreproduktore eta katalogoa da. Zuk zara gehitzen duzunaren arduraduna, eta zure herrialdeko copyright legeak errespetatzearen arduraduna.</p></details>

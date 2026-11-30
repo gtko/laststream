@@ -570,7 +570,7 @@
             <li>သူငယ်ချင်းများ၊ ရုပ်ရှင်ည များနှင့် အတူကြည့်ပွဲများ။</li>
             <li>သူငယ်ချင်းက ဖိတ်ခဲ့သည် — ပထမနှစ် €12။</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream ကို ဖွင့်ပါ</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0,50 € ဖြင့် ၄၈ နာရီ စမ်းသုံးရန်</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">ထောက်ခံမည်၊ ကြိုက်လွန်းသည်</p>
@@ -582,7 +582,11 @@
             <li>စတင်ရန်- 0,50 € ဖြင့် ၄၈ နာရီ စမ်းသုံးမှု၊ ပထမ နှစ်စဉ်ကြေး မတိုင်မီ ပယ်ဖျက်နိုင်သည်။</li>
             <li>နှစ်တိုင်း တူညီသောပမာဏ၊ အချိန်မရွေး ပယ်ဖျက်နိုင်သည်။</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">ကျွန်ုပ် ရွေးမည့် ပမာဏ</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">တစ်နှစ်အတွက် သင့်ပမာဏ (ယူရို)</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">ကျွန်ုပ် ရွေးမည့် ပမာဏ</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">ကိုယ်တိုင်ဆာဗာတွင် run ထားသော</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">ရှင်းပြချက် လိုသလား? <a href="/my/guides/">လမ်းညွှန်များကို ဖတ်ရန် <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>အကောင့် ဘယ်လို ရယူရမလဲ?</summary><p>စာရင်းသွင်းခြင်းသည် ဖိတ်ကြားမှုဖြင့်သာ ဖြစ်သည်။ Laststream အကြောင်း ပြောပြခဲ့သူထံမှ ညွှန်းဆိုလက်မှတ် တောင်းပါ — အကောင့်တစ်ခုလျှင် 2 ခုရှိသည်။</p></details>
+        <details><summary>အကောင့် ဘယ်လို ရယူရမလဲ?</summary><p>စာရင်းသွင်းခြင်းသည် ဖိတ်ကြားမှုဖြင့်သာ ဖြစ်သည်။ Laststream အကြောင်း ပြောပြခဲ့သူထံမှ ညွှန်းဆိုလက်မှတ် တောင်းပါ — အကောင့်တစ်ခုလျှင် 2 ခုရှိသည်။ ဖိတ်ကြားမှု မရှိဘူးလား။ ဤစာမျက်နှာမှ စာရင်းသွင်းပါ — ငွေပေးချေပြီးသည်နှင့် စာရင်းသွင်းလင့်ခ်ကို မျက်နှာပြင်ပေါ်နှင့် အီးမေးလ်ဖြင့် ရရှိပါမည်။</p></details>
         <details><summary>Laststream ဘယ်လောက် ကျသလဲ?</summary><p>အွန်လိုင်းဝန်ဆောင်မှုသည် တစ်နှစ်လျှင် €24 (လလျှင် €2)၊ အိမ်ထောင်စုတစ်ခုလုံးကို ဖုံးအုပ်သော ထောက်ခံသူ စာရင်းသွင်းခဖြင့်။ ကြိုက်လွန်းသလား? “ထောက်ခံမည်၊ ကြိုက်လွန်းသည်” ဖြင့် €24 မှ ကန့်သတ်ချက်မရှိ နှစ်စဉ်ပမာဏ ကိုယ်တိုင် ရွေးနိုင်သည်။ သူငယ်ချင်းဖိတ်ခဲ့လျှင် ပထမနှစ်သည် €12။ ကိုယ်ပိုင်ဆာဗာပေါ်တွင် Laststream ကို အခမဲ့ run နိုင်သည်၊ ကုဒ်သည် <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> တွင် အများပြည်သူ ဖွင့်ထားသည်။</p></details>
         <details><summary>စာရင်းသွင်းခသည် add-on သို့မဟုတ် အကြောင်းအရာများ ပါဝင်ပါသလား?</summary><p>မဟုတ်ပါ။ Laststream သည် Stremio add-on မည်သည့်အရာကိုမျှ မပေးပါ၊ မတပ်ဆင်ပါ၊ အကြောင်းအရာလည်း မဖော်ဆောင်ပါ။ စာရင်းသွင်းခသည် ဝန်ဆောင်မှု — အကောင့်၊ ထပ်တူပြုခြင်း၊ အက်ပ်များနှင့် ဆာဗာများအတွက် ပေးရသည်။ သုံးသော ရင်းမြစ်များကို ကိုယ်တိုင် ထည့်ပါ။</p></details>
         <details><summary>Laststream က ရုပ်ရှင်နှင့် TV ဇာတ်လမ်းတွဲများ ပေးပါသလား?</summary><p>မဟုတ်ပါ။ Laststream သည် အကြောင်းအရာ မဖော်ဆောင်ပါ — ကိုယ်တိုင် သတ်မှတ်ထားသော extension များကို ဖတ်သည့် ဗီဒီယိုဖွင့်စက်နှင့် ကက်တလော့ဂ် ဖြစ်သည်။ ထည့်သွင်းသည်များနှင့် နိုင်ငံ၏ မူပိုင်ခွင့်ဥပဒေများကို လေးစားခြင်းအတွက် ကိုယ်တိုင် တာဝန်ရှိသည်။</p></details>

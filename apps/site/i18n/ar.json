@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "ملف شخصي لكل فرد، وملف للأطفال محمي برمز.",
  "One subscription for the whole household.": "اشتراك واحد للأسرة كلها.",
  "Only the main profile (or someone who knows its code) can add profiles.": "الملف الرئيسي وحده (أو من يعرف رمزه) يستطيع إضافة ملفات شخصية.",
- "Open Laststream": "افتح Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "افتح فيلمًا واضغط «تشغيل»: روابط الإضافة تظهر في لوحة «المصادر».",
  "Open in browser": "فتح في المتصفح",
  "Open in browser <span aria-hidden=\"true\">→</span>": "فتح في المتصفح <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "المكتبات المشتركة",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "أدلة قصيرة خطوة بخطوة للبدء مع Laststream، من أول ملف شخصي إلى حفلة مشاهدة مع الأصدقاء. كل لقطة شاشة توضح أين تنقر.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "أدلة قصيرة خطوة بخطوة للبدء مع Laststream: الملفات الشخصية، ومصادر Stremio، والتلفزيون المباشر، والأصدقاء، وحفلات المشاهدة، والإعدادات.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "التسجيل بالدعوة فقط. اسأل الشخص الذي أخبرك عن Laststream عن تذكرة إحالة: لكل حساب تذكرتان.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "التسجيل بالدعوة. أعطِ إحدى تذاكر دعوتك: رابط شخصي، مع ملاحظتك وثلاثة عناوين ليكتشفها.",
  "Skip to content": "انتقل إلى المحتوى",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "من دعوته بإحدى تذاكرك يستطيع أن يصبح صديقك بنقرة واحدة، دون تبادل Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "مسلسلات",
  "Title": "التفاصيل",
  "Your turn to zap.": "دورك في تقليب القنوات.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € في الشهر<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € في الشهر<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "التسجيل بالدعوة فقط. اسأل الشخص الذي أخبرك عن Laststream عن تذكرة إحالة: لكل حساب تذكرتان. ليست لديك دعوة؟ اشترك من هذه الصفحة: تحصل على رابط التسجيل فور الدفع، على الشاشة وعبر البريد الإلكتروني.",
+ "Try 48 hours for €0.50": "جرّب 48 ساعة مقابل 0,50 €",
+ "Your amount per year, in euros": "مبلغك السنوي باليورو"
 }

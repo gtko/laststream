@@ -570,7 +570,7 @@
             <li>ਦੋਸਤ, ਫ਼ਿਲਮ ਰਾਤਾਂ ਅਤੇ ਇਕੱਠੇ ਦੇਖਣ ਦੀਆਂ ਪਾਰਟੀਆਂ।</li>
             <li>ਦੋਸਤ ਦੇ ਸੱਦੇ ’ਤੇ: ਤੇਰਾ ਪਹਿਲਾ ਸਾਲ €12 ਦਾ ਹੈ।</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream ਖੋਲ੍ਹ</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0,50 € ਵਿੱਚ 48 ਘੰਟੇ ਅਜ਼ਮਾਓ</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">ਸਹਾਇਤਾ, ਮੈਨੂੰ ਇਹ ਪਸੰਦ ਹੈ</p>
@@ -582,7 +582,11 @@
             <li>ਸ਼ੁਰੂਆਤ ਲਈ: 0,50 € ਵਿੱਚ 48 ਘੰਟੇ ਦਾ ਟ੍ਰਾਇਲ, ਪਹਿਲੀ ਸਾਲਾਨਾ ਕਟੌਤੀ ਤੋਂ ਪਹਿਲਾਂ ਰੱਦ ਕਰ ਸਕਦੇ ਹੋ।</li>
             <li>ਹਰ ਸਾਲ ਇੱਕੋ ਰਕਮ, ਕਿਸੇ ਵੀ ਵੇਲੇ ਰੱਦ ਕਰ ਸਕਦਾ ਹੈਂ।</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">ਮੇਰੀ ਰਕਮ ਚੁਣ</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">ਤੇਰੀ ਸਾਲਾਨਾ ਰਕਮ, ਯੂਰੋ ਵਿੱਚ</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">ਮੇਰੀ ਰਕਮ ਚੁਣ</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">ਆਪਣੇ ਸਰਵਰ ’ਤੇ</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">ਗਾਈਡ ਦੀ ਲੋੜ ਹੈ? <a href="/pa/guides/">ਗਾਈਡਾਂ ਪੜ੍ਹ <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>ਖਾਤਾ ਕਿਵੇਂ ਲਿਆ ਜਾਂਦਾ ਹੈ?</summary><p>ਸੱਦੇ ਰਾਹੀਂ ਸਾਈਨ-ਅੱਪ। Laststream ਬਾਰੇ ਦੱਸਣ ਵਾਲੇ ਵਿਅਕਤੀ ਤੋਂ ਰੈਫ਼ਰਲ ਪੱਤਰ ਮੰਗ: ਹਰ ਖਾਤੇ ਕੋਲ 2 ਹਨ।</p></details>
+        <details><summary>ਖਾਤਾ ਕਿਵੇਂ ਲਿਆ ਜਾਂਦਾ ਹੈ?</summary><p>ਸੱਦੇ ਰਾਹੀਂ ਸਾਈਨ-ਅੱਪ। Laststream ਬਾਰੇ ਦੱਸਣ ਵਾਲੇ ਵਿਅਕਤੀ ਤੋਂ ਰੈਫ਼ਰਲ ਪੱਤਰ ਮੰਗ: ਹਰ ਖਾਤੇ ਕੋਲ 2 ਹਨ। ਸੱਦਾ ਨਹੀਂ ਹੈ? ਇਸੇ ਪੰਨੇ ਤੋਂ ਗਾਹਕੀ ਲੈ: ਭੁਗਤਾਨ ਤੋਂ ਤੁਰੰਤ ਬਾਅਦ ਸਾਈਨ-ਅੱਪ ਲਿੰਕ ਸਕਰੀਨ ’ਤੇ ਅਤੇ ਈਮੇਲ ਰਾਹੀਂ ਮਿਲ ਜਾਂਦਾ ਹੈ।</p></details>
         <details><summary>Laststream ਦੀ ਕੀਮਤ ਕਿੰਨੀ ਹੈ?</summary><p>ਔਨਲਾਈਨ ਸੇਵਾ ਦੀ ਕੀਮਤ €24 ਪ੍ਰਤੀ ਸਾਲ (€2 ਪ੍ਰਤੀ ਮਹੀਨਾ) ਹੈ, ਇੱਕ ਸਪੋਰਟਰ ਗਾਹਕੀ ਵਜੋਂ ਜੋ ਪੂਰੇ ਘਰ ਨੂੰ ਕਵਰ ਕਰਦੀ ਹੈ। ਪਸੰਦ ਹੈ? «ਸਹਾਇਤਾ, ਮੈਨੂੰ ਇਹ ਪਸੰਦ ਹੈ» ਨਾਲ ਤੂੰ ਆਪਣੀ ਸਾਲਾਨਾ ਰਕਮ ਚੁਣ ਸਕਦਾ ਹੈਂ, €24 ਤੋਂ ਬਿਨਾਂ ਹੱਦ ਦੇ। ਦੋਸਤ ਦੇ ਸੱਦੇ ’ਤੇ, ਤੇਰਾ ਪਹਿਲਾ ਸਾਲ €12 ਦਾ ਹੈ। ਤੂੰ Laststream ਆਪਣੇ ਸਰਵਰ ’ਤੇ ਮੁਫ਼ਤ ਵੀ ਚਲਾ ਸਕਦਾ ਹੈਂ: ਇਸ ਦਾ ਕੋਡ <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> ’ਤੇ ਜਨਤਕ ਹੈ।</p></details>
         <details><summary>ਕੀ ਗਾਹਕੀ ਵਿੱਚ ਐਡ-ਆਨ ਜਾਂ ਸਮੱਗਰੀ ਸ਼ਾਮਲ ਹੈ?</summary><p>ਨਹੀਂ। Laststream ਕੋਈ Stremio ਐਡ-ਆਨ ਨਹੀਂ ਦਿੰਦੀ ਜਾਂ ਇੰਸਟਾਲ ਕਰਦੀ, ਅਤੇ ਕੋਈ ਸਮੱਗਰੀ ਹੋਸਟ ਨਹੀਂ ਕਰਦੀ। ਗਾਹਕੀ ਸੇਵਾ ਦਾ ਭੁਗਤਾਨ ਕਰਦੀ ਹੈ: ਖਾਤੇ, ਸਿੰਕ, ਐਪਸ ਅਤੇ ਸਰਵਰ। ਜੋ ਸਰੋਤ ਤੂੰ ਵਰਤਦਾ ਹੈਂ ਉਹ ਤੂੰ ਆਪ ਜੋੜਦਾ ਹੈਂ।</p></details>
         <details><summary>ਕੀ Laststream ਫ਼ਿਲਮਾਂ ਅਤੇ ਟੀਵੀ ਸ਼ੋਅ ਦਿੰਦੀ ਹੈ?</summary><p>ਨਹੀਂ। Laststream ਕੋਈ ਸਮੱਗਰੀ ਹੋਸਟ ਨਹੀਂ ਕਰਦੀ: ਇਹ ਇੱਕ ਪਲੇਅਰ ਅਤੇ ਕੈਟਾਲੌਗ ਹੈ ਜੋ ਤੇਰੀਆਂ ਆਪਣੀਆਂ ਸੈੱਟ ਕੀਤੀਆਂ ਐਕਸਟੈਂਸ਼ਨਾਂ ਪੜ੍ਹਦਾ ਹੈ। ਤੂੰ ਜੋ ਜੋੜਦਾ ਹੈਂ ਅਤੇ ਆਪਣੇ ਦੇਸ਼ ਦੇ ਕਾਪੀਰਾਈਟ ਕਾਨੂੰਨਾਂ ਦੀ ਪਾਲਣਾ ਲਈ ਤੂੰ ਜ਼ਿੰਮੇਵਾਰ ਹੈਂ।</p></details>

@@ -570,7 +570,7 @@
             <li>Draugai, filmų vakarai ir watch party.</li>
             <li>Pakviestas draugo: tavo pirmieji metai kainuoja 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Atidaryk Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Išbandyk 48 val. už 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Parama, man patinka</p>
@@ -582,7 +582,11 @@
             <li>Pradžiai: 48 val. bandomasis laikotarpis už 0,50 €, atšaukiama iki pirmojo metinio mokesčio.</li>
             <li>Ta pati kaina kiekvienais metais, atšaukti bet kada.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Pasirinkti savo sumą</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Tavo metinė suma eurais</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Pasirinkti savo sumą</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Savarankiškai talpinama</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Reikia instrukcijų? <a href="/lt/guides/">Skaityk vadovus <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Kaip gauti paskyrą?</summary><p>Registracija tik pagal kvietimą. Paklausk žmogaus, kuris tau papasakojo apie Laststream, dėl rekomendacijos kvietimo: kiekviena paskyra turi 2.</p></details>
+        <details><summary>Kaip gauti paskyrą?</summary><p>Registracija tik pagal kvietimą. Paklausk žmogaus, kuris tau papasakojo apie Laststream, dėl rekomendacijos kvietimo: kiekviena paskyra turi 2. Neturi kvietimo? Prenumeruok šiame puslapyje: registracijos nuorodą gausi iškart po apmokėjimo, ekrane ir el. paštu.</p></details>
         <details><summary>Kiek kainuoja Laststream?</summary><p>Internetinė paslauga kainuoja 24 € per metus (2 € per mėnesį) kaip paramos prenumerata, kuri apima visą namų ūkį. Patinka? Su „Parama, man patinka“ pasirenki savo metinę sumą, nuo 24 € be viršutinės ribos. Pakviestas draugo, tavo pirmieji metai kainuoja 12 €. Taip pat Laststream gali veikti nemokamai savo serveryje: jo kodas viešai prieinamas <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Ar prenumerata apima priedus ar turinį?</summary><p>Ne. Laststream neteikia ir neįdiegia jokių Stremio priedų ir netalpina turinio. Prenumerata moka už paslaugą: paskyras, sinchronizaciją, programėles ir serverius. Šaltinius pridedi pats.</p></details>
         <details><summary>Ar Laststream teikia filmus ir serialus?</summary><p>Ne. Laststream netalpina turinio: tai grotuvas ir katalogas, kurie skaito plėtinius, kuriuos pats sukonfigūruoji. Už tai, ką pridedi, ir už autorių teisių laikymąsi savo šalyje atsakai pats.</p></details>

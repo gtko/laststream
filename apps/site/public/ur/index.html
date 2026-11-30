@@ -570,7 +570,7 @@
             <li>دوست، فلمی راتیں اور واچ پارٹیاں۔</li>
             <li>دوست کی دعوت پر: آپ کا پہلا سال €12 ہے۔</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream کھولیں</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0,50 € میں 48 گھنٹے آزمائیں</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">مدد کریں، مجھے یہ پسند ہے</p>
@@ -582,7 +582,11 @@
             <li>شروع میں: 0,50 € میں 48 گھنٹے کا ٹرائل، پہلی سالانہ ادائیگی سے پہلے منسوخ کیا جا سکتا ہے۔</li>
             <li>ہر سال ایک ہی رقم، کسی بھی وقت منسوخ کریں۔</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">میری رقم منتخب کریں</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">آپ کی سالانہ رقم، یورو میں</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">میری رقم منتخب کریں</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">خود میزبانی</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">ہدایات چاہیں؟ <a href="/ur/guides/">گائیڈز پڑھیں <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>میں اکاؤنٹ کیسے حاصل کروں؟</summary><p>سائن اپ دعوت کے ذریعے ہے۔ اس شخص سے ریفرل دعوت نامہ مانگیں جس نے آپ کو Laststream کے بارے میں بتایا: ہر اکاؤنٹ کے پاس 2 ہیں۔</p></details>
+        <details><summary>میں اکاؤنٹ کیسے حاصل کروں؟</summary><p>سائن اپ دعوت کے ذریعے ہے۔ اس شخص سے ریفرل دعوت نامہ مانگیں جس نے آپ کو Laststream کے بارے میں بتایا: ہر اکاؤنٹ کے پاس 2 ہیں۔ دعوت نہیں ہے؟ اسی صفحے سے سبسکرائب کریں: ادائیگی کے فوراً بعد سائن اپ لنک اسکرین پر اور ای میل سے مل جاتا ہے۔</p></details>
         <details><summary>Laststream کی قیمت کیا ہے؟</summary><p>آن لائن سروس کی قیمت €24 سالانہ (€2 ماہانہ) ہے، ایک سپورٹر سبسکرپشن کے طور پر جو پورے گھرانے کو کور کرتی ہے۔ پسند ہے؟ “مدد کریں، مجھے یہ پسند ہے” کے ساتھ آپ اپنی سالانہ رقم خود چنتے ہیں، €24 سے بغیر حد کے۔ دوست کی دعوت پر آپ کا پہلا سال €12 ہے۔ آپ Laststream اپنے سرور پر مفت بھی چلا سکتے ہیں: اس کا کوڈ <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> پر عوامی ہے۔</p></details>
         <details><summary>کیا سبسکرپشن میں ایڈ آنز یا مواد شامل ہے؟</summary><p>نہیں۔ Laststream کوئی Stremio ایڈ آن فراہم یا انسٹال نہیں کرتا اور کوئی مواد میزبان نہیں کرتا۔ سبسکرپشن سروس کی قیمت ادا کرتی ہے: اکاؤنٹس، سنک، ایپس اور سرورز۔ جو ذرائع آپ استعمال کرتے ہیں وہ آپ خود شامل کرتے ہیں۔</p></details>
         <details><summary>کیا Laststream فلمیں اور ٹی وی شوز فراہم کرتا ہے؟</summary><p>نہیں۔ Laststream کوئی مواد میزبان نہیں کرتا: یہ ایک پلیئر اور کیٹلاگ ہے جو وہ ایکسٹینشنز پڑھتا ہے جو آپ خود ترتیب دیتے ہیں۔ آپ جو شامل کرتے ہیں اور اپنے ملک کے کاپی رائٹ قوانین کی پاسداری کے ذمہ دار آپ خود ہیں۔</p></details>

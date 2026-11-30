@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Jeden profil na osobu a dětský profil chráněný kódem.",
  "One subscription for the whole household.": "Jedno předplatné pro celou domácnost.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Přidávat profily může jen hlavní profil (nebo někdo, kdo zná jeho kód).",
- "Open Laststream": "Otevři Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Otevři film a klepni na „Přehrát“: odkazy doplňku se zobrazí v panelu „Zdroje“.",
  "Open in browser": "Otevřít v prohlížeči",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Otevřít v prohlížeči <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Sdílené knihovny",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Krátké krok za krokem průvodce pro začátek s Laststream, od prvního profilu po společné sledování s přáteli. Každý snímek ukazuje, kam kliknout.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Krátké krok za krokem průvodce pro začátek s Laststream: profily, zdroje Stremio, živé vysílání, přátelé, společné sledování a nastavení.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registrace probíhá na pozvání. Zeptej se člověka, který ti o Laststream řekl, na doporučovací vstupenku: každý účet má 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Registrace je na pozvání. Dej jednu ze svých vstupenek: osobní odkaz s tvou poznámkou a třemi tituly k objevení.",
  "Skip to content": "Přeskočit na obsah",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Někdo, koho jsi pozval jednou ze svých vstupenek, se může stát tvým přítelem jedním kliknutím, bez výměny Jméno#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Seriály",
  "Title": "Detail",
  "Your turn to zap.": "Teď přepínáš ty.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € měsíčně<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € měsíčně<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Registrace probíhá na pozvání. Zeptej se člověka, který ti o Laststream řekl, na doporučovací vstupenku: každý účet má 2. Nemáš pozvánku? Předplať si přímo na této stránce: odkaz k registraci dostaneš hned po zaplacení, na obrazovce i e-mailem.",
+ "Try 48 hours for €0.50": "Vyzkoušet 48 h za 0,50 €",
+ "Your amount per year, in euros": "Tvoje roční částka v eurech"
 }

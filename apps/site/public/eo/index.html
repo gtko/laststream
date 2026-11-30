@@ -570,7 +570,7 @@
             <li>Amikoj, filmvesperoj kaj komunaj spektadoj.</li>
             <li>Invitita de amiko: via unua jaro kostas €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Malfermi Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Provi 48 horojn por 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Subteni, mi ŝatas ĝin</p>
@@ -582,7 +582,11 @@
             <li>Por komenci: 48-hora provo por 0,50 €, nuligebla antaŭ la unua jara pago.</li>
             <li>La sama sumo ĉiujare, nuligeble iam ajn.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Elektu mian sumon</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Via jara sumo, en eŭroj</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Elektu mian sumon</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Memgastigita</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Bezonas paŝon post paŝo? <a href="/eo/guides/">Legi la gvidilojn <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Kiel mi akiras konton?</summary><p>Registriĝo estas per invito. Demandu la personon, kiu rakontis al vi pri Laststream, por rekomendinvito: ĉiu konto havas 2.</p></details>
+        <details><summary>Kiel mi akiras konton?</summary><p>Registriĝo estas per invito. Demandu la personon, kiu rakontis al vi pri Laststream, por rekomendinvito: ĉiu konto havas 2. Ĉu vi ne havas inviton? Abonu sur ĉi tiu paĝo: vi ricevos vian registriĝan ligilon tuj post la pago, sur la ekrano kaj retpoŝte.</p></details>
         <details><summary>Kiom kostas Laststream?</summary><p>La reta servo kostas €24 jare (€2 monate), kiel subtena abono, kiu kovras vian tutan hejmanaron. Ŝatas vin? Per “Subteni, mi ŝatas ĝin” vi elektas vian propran jaran sumon, de €24 sen supra limo. Invitita de amiko, via unua jaro kostas €12. Vi ankaŭ povas ruli Laststream senpage sur via propra servilo: ĝia kodo estas publika en <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Ĉu la abono inkluzivas aldonaĵojn aŭ enhavon?</summary><p>Ne. Laststream ne provizas nek instalas Stremio-aldonaĵojn kaj gastigas neniun enhavon. La abono pagas por la servo: kontoj, sinkronigo, aplikaĵoj kaj serviloj. Vi aldonas la fontojn, kiujn vi uzas, mem.</p></details>
         <details><summary>Ĉu Laststream provizas filmojn kaj televidserion?</summary><p>Ne. Laststream gastigas neniun enhavon: ĝi estas reproduktilo kaj katalogo, kiu legas la aldonaĵojn, kiujn vi mem agordas. Vi respondecas pri tio, kion vi aldonas, kaj pri respektado de la leĝoj pri kopirajto en via lando.</p></details>

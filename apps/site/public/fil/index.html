@@ -570,7 +570,7 @@
             <li>Mga kaibigan, movie night, at sabayang panonood.</li>
             <li>Iniimbita ng kaibigan: €12 ang iyong unang taon.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Buksan ang Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Subukan nang 48 oras sa €0.50</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Suportahan, gusto ko ito</p>
@@ -582,7 +582,11 @@
             <li>Pang-umpisa: 48 oras na trial sa €0.50, puwedeng kanselahin bago ang unang taunang singil.</li>
             <li>Pareho ang halaga kada taon, puwedeng kanselahin anumang oras.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Piliin ang halagang gusto ko</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Ang halaga mo kada taon, sa euro</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Piliin ang halagang gusto ko</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Self-hosted</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Kailangan ng gabay? <a href="/fil/guides/">Basahin ang mga gabay <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Paano ako makakakuha ng account?</summary><p>Sa imbitasyon lang ang pag-sign up. Humingi ng referral na imbitasyon sa taong nagsabi sa iyo tungkol sa Laststream: may 2 ang bawat account.</p></details>
+        <details><summary>Paano ako makakakuha ng account?</summary><p>Sa imbitasyon lang ang pag-sign up. Humingi ng referral na imbitasyon sa taong nagsabi sa iyo tungkol sa Laststream: may 2 ang bawat account. Walang imbitasyon? Mag-subscribe sa pahinang ito: makukuha mo ang link sa pag-sign up pagkatapos mismo ng bayad, sa screen at sa email.</p></details>
         <details><summary>Magkano ang halaga ng Laststream?</summary><p>Ang online na serbisyo ay nagkakahalaga ng €24 kada taon (€2 kada buwan), bilang supporter subscription na sumasaklaw sa buong sambahayan mo. Gusto mo? Sa “Suportahan, gusto ko ito” pipili ka ng sarili mong taunang halaga, mula €24 nang walang limitasyon. Kung iniimbita ng kaibigan, €12 ang unang taon mo. Maaari mo ring patakbuhin ang Laststream nang libre sa sarili mong server: pampubliko ang code nito sa <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Kasama ba sa subscription ang mga add-on o nilalaman?</summary><p>Hindi. Hindi nagbibigay o nag-i-install ng anumang Stremio add-on ang Laststream at walang nilalamang na-host. Binabayaran ng subscription ang serbisyo: mga account, sync, app, at server. Ikaw mismo ang nagdaragdag ng mga pinagmulang ginagamit mo.</p></details>
         <details><summary>Nagbibigay ba ng pelikula at palabas ang Laststream?</summary><p>Hindi. Walang nilalamang na-host ang Laststream: player at katalogo ito na binabasa ang mga extension na ikaw mismo ang nag-set up. Ikaw ang responsable sa idinaragdag mo at sa pagsunod sa batas sa copyright ng bansa mo.</p></details>

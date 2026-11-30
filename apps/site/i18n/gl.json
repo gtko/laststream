@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Un perfil por persoa e un perfil infantil protexido por un código.",
  "One subscription for the whole household.": "Unha soa subscrición para toda a casa.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Só o perfil principal (ou alguén que coñeza o seu código) pode engadir perfís.",
- "Open Laststream": "Abre Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Abre unha película e toca “Reproducir”: as ligazóns do complemento aparecen no panel “Fontes”.",
  "Open in browser": "Abrir no navegador",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Abrir no navegador <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Bibliotecas compartidas",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Guías breves paso a paso para comezar con Laststream, desde o teu primeiro perfil ata unha sesión de visionado compartido con amigos. Cada captura indica onde facer clic.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Guías breves paso a paso para comezar con Laststream: perfís, fontes de Stremio, TV en directo, amigos, sesións de visionado compartido e axustes.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "O rexistro é por convite. Pídelle un convite de recomendación á persoa que che falou de Laststream: cada conta ten 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "O rexistro é por convite. Dá un dos teus convites: unha ligazón persoal, coa túa nota e tres títulos para que descubra.",
  "Skip to content": "Ir ao contido",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Unha persoa que convidaches cun dos teus convites pode converterse en amiga ou amigo cun clic, sen intercambiar Nome#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Series",
  "Title": "Ficha",
  "Your turn to zap.": "Tócache facer zapping.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € ao mes<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € ao mes<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "O rexistro é por convite. Pídelle un convite de recomendación á persoa que che falou de Laststream: cada conta ten 2. Non tes convite? Subscríbete desde esta páxina: recibes a túa ligazón de rexistro xusto despois do pagamento, na pantalla e por correo electrónico.",
+ "Try 48 hours for €0.50": "Probar 48 h por 0,50 €",
+ "Your amount per year, in euros": "O teu importe anual, en euros"
 }

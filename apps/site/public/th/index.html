@@ -570,7 +570,7 @@
             <li>เพื่อน คืนดูหนัง และปาร์ตี้ดูหนัง</li>
             <li>ได้รับเชิญจากเพื่อน: ปีแรกเพียง €12</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">เปิด Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">ทดลอง 48 ชั่วโมงในราคา 0.50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">สนับสนุน รักแอปนี้มาก</p>
@@ -582,7 +582,11 @@
             <li>เริ่มต้น: ทดลอง 48 ชั่วโมงในราคา 0.50 € ยกเลิกได้ก่อนการเรียกเก็บรายปีครั้งแรก</li>
             <li>ค่าเดิมทุกปี ยกเลิกได้ตลอดเวลา</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">เลือกจำนวนเอง</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">จำนวนเงินต่อปีของคุณ (ยูโร)</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">เลือกจำนวนเอง</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">โฮสต์เอง</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">ต้องการคู่มือทีละขั้นตอน? <a href="/th/guides/">อ่านคู่มือ <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>สร้างบัญชีอย่างไร?</summary><p>การสมัครต้องใช้คำเชิญ ขอตั๋วการแนะนำจากคนที่แนะนำ Laststream แต่ละบัญชีมี 2 ใบ</p></details>
+        <details><summary>สร้างบัญชีอย่างไร?</summary><p>การสมัครต้องใช้คำเชิญ ขอตั๋วการแนะนำจากคนที่แนะนำ Laststream แต่ละบัญชีมี 2 ใบ ไม่มีคำเชิญใช่ไหม สมัครสมาชิกจากหน้านี้ได้เลย คุณจะได้รับลิงก์สมัครทันทีหลังชำระเงิน ทั้งบนหน้าจอและทางอีเมล</p></details>
         <details><summary>Laststream มีค่าใช้จ่ายเท่าไร?</summary><p>บริการออนไลน์มีค่าใช้จ่าย €24 ต่อปี (€2 ต่อเดือน) เป็นการสมัครผู้สนับสนุนที่ครอบคลุมทั้งครัวเรือน ชอบมันไหม? ด้วย “สนับสนุน รักแอปนี้มาก” เลือกยอดรายปีได้เอง เริ่มที่ €24 ไม่มีเพดาน หากได้รับเชิญจากเพื่อน ปีแรกเหลือ €12 หรือจะรัน Laststream ฟรีบนเซิร์ฟเวอร์ของตัวเองก็ได้ โค้ดเปิดเผยต่อสาธารณะบน <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>การสมัครสมาชิกรวมส่วนเสริมหรือเนื้อหาหรือไม่?</summary><p>ไม่ Laststream ไม่จัดหาหรือติดตั้งส่วนเสริม Stremio ใดๆ และไม่โฮสต์เนื้อหา การสมัครสมาชิกจ่ายสำหรับบริการ: บัญชี การซิงก์ แอป และเซิร์ฟเวอร์ แหล่งที่มาต้องเพิ่มเองโดยผู้ใช้</p></details>
         <details><summary>Laststream มีภาพยนตร์และซีรีส์ให้หรือไม่?</summary><p>ไม่ Laststream ไม่โฮสต์เนื้อหา เป็นเพียงเครื่องเล่นและแคตตาล็อกที่อ่านส่วนเสริมที่ตั้งค่าเอง ผู้ใช้รับผิดชอบสิ่งที่เพิ่ม และต้องเคารพกฎหมายลิขสิทธิ์ในประเทศของตน</p></details>

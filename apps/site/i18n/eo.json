@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Unu profilo por persono, kaj infana profilo protektita per kodo.",
  "One subscription for the whole household.": "Unu abono por la tuta hejmanaro.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Nur la ĉefa profilo (aŭ iu, kiu konas ĝian kodon) povas aldoni profilojn.",
- "Open Laststream": "Malfermi Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Malfermu filmon kaj tuku “Reprodukti”: la ligiloj de la aldonaĵo aperas en la panelo “Fontoj”.",
  "Open in browser": "Malfermi en retumilo",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Malfermi en retumilo <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Kunhavigitaj bibliotekoj",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Mallongaj paŝo-post-paŝaj gvidiloj por komenci kun Laststream, de via unua profilo ĝis komuna spektado kun amikoj. Ĉiu ekrankopio montras kie klaki.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Mallongaj paŝo-post-paŝaj gvidiloj por komenci kun Laststream: profiloj, Stremio-fontoj, rekta televido, amikoj, komunaj spektadoj kaj agordoj.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registriĝo estas per invito. Demandu la personon, kiu rakontis al vi pri Laststream, por rekomendinvito: ĉiu konto havas 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Registriĝo estas per invito. Donu unu el viaj invitiloj: persona ligilo, kun via noto kaj tri titoloj por ili eltrovi.",
  "Skip to content": "Iri al la enhavo",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Iu, kiun vi invitis per unu el viaj invitiloj, povas fariĝi via amiko per unu klako, sen interŝanĝi Nomo#ETIKEDOJN.",
@@ -593,5 +591,8 @@
  "Series": "Serioj",
  "Title": "Titolo",
  "Your turn to zap.": "Via vico ŝanĝi kanalon.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 monate<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 monate<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Registriĝo estas per invito. Demandu la personon, kiu rakontis al vi pri Laststream, por rekomendinvito: ĉiu konto havas 2. Ĉu vi ne havas inviton? Abonu sur ĉi tiu paĝo: vi ricevos vian registriĝan ligilon tuj post la pago, sur la ekrano kaj retpoŝte.",
+ "Try 48 hours for €0.50": "Provi 48 horojn por 0,50 €",
+ "Your amount per year, in euros": "Via jara sumo, en eŭroj"
 }

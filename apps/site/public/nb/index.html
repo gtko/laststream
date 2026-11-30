@@ -570,7 +570,7 @@
             <li>Venner, filmkvelder og titteselskap.</li>
             <li>Invitert av en venn: ditt første år koster 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Åpne Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Prøv 48 timer for 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Støtt, jeg elsker den</p>
@@ -582,7 +582,11 @@
             <li>Til å begynne med: 48 timers prøveperiode for 0,50 €, kan avsluttes før første årlige trekk.</li>
             <li>Samme beløp hvert år, avslutt når som helst.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Velg mitt beløp</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Ditt beløp per år, i euro</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Velg mitt beløp</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Selvdrevet</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Trenger du en gjennomgang? <a href="/nb/guides/">Les guidene <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Hvordan får jeg en konto?</summary><p>Registrering skjer etter invitasjon. Spør personen som fortalte deg om Laststream om en henvisningsinvitasjon: hver konto har 2.</p></details>
+        <details><summary>Hvordan får jeg en konto?</summary><p>Registrering skjer etter invitasjon. Spør personen som fortalte deg om Laststream om en henvisningsinvitasjon: hver konto har 2. Ingen invitasjon? Abonner her på siden: du får registreringslenken rett etter betalingen, på skjermen og på e-post.</p></details>
         <details><summary>Hvor mye koster Laststream?</summary><p>Nettjenesten koster 24 € per år (2 € i måneden), som et støtteabonnement som dekker hele husstanden. Elsker du den? Med «Støtt, jeg elsker den» velger du ditt eget årlige beløp, fra 24 € uten tak. Invitert av en venn koster ditt første år 12 €. Du kan også kjøre Laststream gratis på din egen server: koden er offentlig på <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Inkluderer abonnementet tillegg eller innhold?</summary><p>Nei. Laststream tilbyr eller installerer ingen Stremio-tillegg, og er vert for ikke noe innhold. Abonnementet betaler for tjenesten: kontoer, synkronisering, apper og servere. Du legger til kildene du bruker selv.</p></details>
         <details><summary>Tilbyr Laststream filmer og TV-serier?</summary><p>Nei. Laststream er vert for ikke noe innhold: det er en spiller og en katalog som leser tilleggene du konfigurerer selv. Du er ansvarlig for det du legger til, og for å overholde opphavsrettslovene i landet ditt.</p></details>

@@ -570,7 +570,7 @@
             <li>நண்பர்கள், திரைப்பட இரவுகள் மற்றும் ஒன்றாகப் பார்க்கும் நிகழ்வுகள்.</li>
             <li>நண்பரால் அழைக்கப்பட்டவர்: உங்கள் முதல் ஆண்டு €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream-ஐத் திற</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0,50 €க்கு 48 மணிநேரம் முயற்சிக்கவும்</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">ஆதரவு, எனக்குப் பிடித்திருக்கிறது</p>
@@ -582,7 +582,11 @@
             <li>தொடக்கமாக: 0,50 €க்கு 48 மணிநேர சோதனை, முதல் ஆண்டுக் கட்டணத்துக்கு முன் ரத்து செய்யலாம்.</li>
             <li>ஒவ்வொரு ஆண்டும் அதே தொகை, எப்போது வேண்டுமானாலும் ரத்து செய்யலாம்.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">என் தொகையைத் தேர்ந்தெடு</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">உங்கள் ஆண்டுத் தொகை, யூரோவில்</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">என் தொகையைத் தேர்ந்தெடு</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">சுய-ஹோஸ்டிங்</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">வழிகாட்டி தேவையா? <a href="/ta/guides/">வழிகாட்டிகளைப் படி <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>கணக்கை எப்படிப் பெறுவது?</summary><p>பதிவு அழைப்பு மூலம் மட்டுமே. Laststream பற்றி உங்களுக்குச் சொன்னவரிடம் பரிந்துரைச் சீட்டு கேளுங்கள்: ஒவ்வொரு கணக்குக்கும் 2 உண்டு.</p></details>
+        <details><summary>கணக்கை எப்படிப் பெறுவது?</summary><p>பதிவு அழைப்பு மூலம் மட்டுமே. Laststream பற்றி உங்களுக்குச் சொன்னவரிடம் பரிந்துரைச் சீட்டு கேளுங்கள்: ஒவ்வொரு கணக்குக்கும் 2 உண்டு. அழைப்பு இல்லையா? இந்தப் பக்கத்திலேயே சந்தா செலுத்துங்கள்: கட்டணம் செலுத்தியவுடன் பதிவு இணைப்பு திரையிலும் மின்னஞ்சலிலும் கிடைக்கும்.</p></details>
         <details><summary>Laststream-இன் விலை எவ்வளவு?</summary><p>ஆன்லைன் சேவைக்கு ஆண்டுக்கு €24 (மாதத்துக்கு €2), உங்கள் முழு குடும்பத்தையும் உள்ளடக்கும் ஆதரவாளர் சந்தாவாக. பிடித்திருக்கிறதா? “ஆதரவு, எனக்குப் பிடித்திருக்கிறது” மூலம் உங்கள் சொந்த ஆண்டுத் தொகையைத் தேர்ந்தெடுக்கலாம், €24 முதல் உச்சவரம்பு இல்லாமல். நண்பரால் அழைக்கப்பட்டால், உங்கள் முதல் ஆண்டு €12. நீங்கள் உங்கள் சொந்த சேவையகத்தில் Laststream-ஐ இலவசமாகவும் இயக்கலாம்: அதன் குறியீடு <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>-இல் பொதுவில் உள்ளது.</p></details>
         <details><summary>சந்தாவில் துணை நிரல்களோ உள்ளடக்கமோ அடங்குமா?</summary><p>இல்லை. Laststream எந்த Stremio துணை நிரல்களையும் வழங்கவோ நிறுவவோ இல்லை, உள்ளடக்கத்தையும் வழங்குவதில்லை. சந்தா சேவைக்குப் பணம் செலுத்துகிறது: கணக்குகள், ஒத்திசைவு, செயலிகள் மற்றும் சேவையகங்கள். நீங்கள் பயன்படுத்தும் மூலங்களை நீங்களே சேர்க்கிறீர்கள்.</p></details>
         <details><summary>Laststream திரைப்படங்களையும் தொடர்களையும் வழங்குகிறதா?</summary><p>இல்லை. Laststream உள்ளடக்கம் எதையும் வழங்குவதில்லை: இது நீங்களே அமைக்கும் துணை நிரல்களைப் படிக்கும் ஒரு பிளேயரும் பட்டியலும் ஆகும். நீங்கள் சேர்ப்பதற்கும், உங்கள் நாட்டில் பதிப்புரிமைச் சட்டங்களை மதிப்பதற்கும் நீங்களே பொறுப்பு.</p></details>

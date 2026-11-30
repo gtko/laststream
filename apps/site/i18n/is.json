@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Eitt snið á hvern, og barnasnið varið með kóða.",
  "One subscription for the whole household.": "Ein áskrift fyrir allt heimilið.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Aðeins aðalsniðið (eða einhver sem þekkir kóðann þess) getur bætt við sniðum.",
- "Open Laststream": "Opna Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Opnaðu kvikmynd og ýttu á „Spila“: hlekkir viðbótarinnar birtast í spjaldinu „Uppsprettur“.",
  "Open in browser": "Opna í vafra",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Opna í vafra <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Sameiginleg söfn",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Stuttar skref-fyrir-skref leiðbeiningar til að byrja með Laststream, frá fyrsta sniðinu til watch party með vinum. Hver skjámynd sýnir hvar á að smella.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Stuttar skref-fyrir-skref leiðbeiningar til að byrja með Laststream: snið, Stremio-uppsprettur, beint sjónvarp, vinir, watch party og stillingar.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Skráning fer fram með boði. Biddu þann sem sagði þér frá Laststream um tilvísunarmiða: hver aðgangur hefur 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Skráning fer fram með boði. Gefðu einn af boðsmiðunum þínum: persónulegan hlekk, með athugasemd þinni og þremur titlum til að uppgötva.",
  "Skip to content": "Fara í efni",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Einhver sem þú bauðst með einum af miðunum þínum getur orðið vinur þinn með einum smelli, án þess að skipta á Nafn#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Þáttaraðir",
  "Title": "Titill",
  "Your turn to zap.": "Nú skiptir þú um rás.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 á mánuði<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 á mánuði<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Skráning fer fram með boði. Biddu þann sem sagði þér frá Laststream um tilvísunarmiða: hver aðgangur hefur 2. Ekkert boð? Gerstu áskrifandi á þessari síðu: þú færð skráningartengilinn strax eftir greiðslu, á skjánum og í tölvupósti.",
+ "Try 48 hours for €0.50": "Prófaðu í 48 klst. fyrir 0,50 €",
+ "Your amount per year, in euros": "Upphæðin þín á ári, í evrum"
 }

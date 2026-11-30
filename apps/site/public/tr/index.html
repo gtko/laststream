@@ -570,7 +570,7 @@
             <li>Arkadaşlar, film geceleri ve izleme partileri.</li>
             <li>Bir arkadaş tarafından davet edildiyseniz ilk yılınız 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream’i aç</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0,50 € karşılığında 48 saat dene</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Destekle, çok seviyorum</p>
@@ -582,7 +582,11 @@
             <li>Başlangıç için: 0,50 € karşılığında 48 saat deneme, ilk yıllık ödemeden önce iptal edilebilir.</li>
             <li>Her yıl aynı tutar, istediğin zaman iptal et.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Tutarımı seç</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Yıllık tutarın, euro olarak</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Tutarımı seç</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Kendi sunucunda</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Adım adım anlatım mı lazım? <a href="/tr/guides/">Rehberleri oku <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Hesabı nasıl alırım?</summary><p>Kayıt davetle yapılır. Sana Laststream’i anlatan kişiden bir yönlendirme bileti iste: her hesabın 2 bileti var.</p></details>
+        <details><summary>Hesabı nasıl alırım?</summary><p>Kayıt davetle yapılır. Sana Laststream’i anlatan kişiden bir yönlendirme bileti iste: her hesabın 2 bileti var. Davetin yok mu? Bu sayfadan abone ol: kayıt bağlantın ödemeden hemen sonra ekranda ve e-postayla gelir.</p></details>
         <details><summary>Laststream ne kadar?</summary><p>Çevrimiçi hizmet yılda 24 € (ayda 2 €) tutar; tüm hanenizi kapsayan bir destekçi aboneliğidir. Sevdin mi? “Destekle, çok seviyorum” ile yıllık tutarını sen seçersin, 24 €’dan başlayıp üst sınır yoktur. Bir arkadaşın davetiyle ilk yılın 12 €. Laststream’i kendi sunucunda ücretsiz de çalıştırabilirsin: kodu <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>’da herkese açık.</p></details>
         <details><summary>Abonelik eklenti veya içerik içeriyor mu?</summary><p>Hayır. Laststream hiçbir Stremio eklentisi sağlamaz veya kurmaz ve içerik barındırmaz. Abonelik hizmeti öder: hesaplar, eşitleme, uygulamalar ve sunucular. Kullandığın kaynakları kendin eklersin.</p></details>
         <details><summary>Laststream film ve dizi sağlar mı?</summary><p>Hayır. Laststream içerik barındırmaz: kendi yapılandırdığın eklentileri okuyan bir oynatıcı ve kataloğdur. Eklediklerinden ve ülkendeki telif hakkı yasalarına uymaktan sen sorumlusun.</p></details>

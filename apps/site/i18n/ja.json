@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "1人1プロフィール、そしてコードで保護されたキッズプロフィール。",
  "One subscription for the whole household.": "世帯全体で1つの契約。",
  "Only the main profile (or someone who knows its code) can add profiles.": "プロフィールを追加できるのは、メインプロフィール（またはそのコードを知っている人）だけです。",
- "Open Laststream": "Laststreamを開く",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "映画を開いて「再生」をタップすると、アドオンのリンクが「ソース」パネルに表示されます。",
  "Open in browser": "ブラウザで開く",
  "Open in browser <span aria-hidden=\"true\">→</span>": "ブラウザで開く <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "共有ライブラリ",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Laststreamを始めるための短いステップ式ガイド。最初のプロフィールから、友だちとのウォッチパーティーまで。すべてのスクリーンショットで、クリックする場所がわかります。",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Laststreamを始めるための短いステップ式ガイド：プロフィール、Stremioソース、ライブテレビ、友だち、ウォッチパーティー、設定。",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "登録は招待制です。Laststreamを教えてくれた方に紹介チケットをお願いしてください。アカウントごとに2枚あります。",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "登録は招待制です。招待チケットを1枚贈ってください。メッセージと、見てほしい3つのタイトルを添えた個人リンクになります。",
  "Skip to content": "コンテンツへスキップ",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "チケットで招待した相手は、Name#TAGを交換しなくても、ワンクリックで友だちになれます。",
@@ -593,5 +591,8 @@
  "Series": "シリーズ",
  "Title": "詳細",
  "Your turn to zap.": "さあ、チャンネルを替えてみよう。",
- "€2 a month<span class=\"prix-dot\">.</span>": "月額€2<span class=\"prix-dot\">。</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "月額€2<span class=\"prix-dot\">。</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "登録は招待制です。Laststreamを教えてくれた方に紹介チケットをお願いしてください。アカウントごとに2枚あります。招待がなくても、このページから登録できます。お支払いの直後に、登録用リンクが画面とメールで届きます。",
+ "Try 48 hours for €0.50": "0.50 €で48時間お試し",
+ "Your amount per year, in euros": "年間の金額（ユーロ）"
 }

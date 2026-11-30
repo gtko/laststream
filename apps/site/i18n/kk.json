@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Әр адамға бір профиль, және код арқылы қорғалған балалар профилі.",
  "One subscription for the whole household.": "Бүкіл отбасына бір жазылым.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Профиль қоса алатын тек негізгі профиль (немесе оның кодын білетін адам).",
- "Open Laststream": "Laststream ашу",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Фильмді аш және «Ойнату» түймесін бас: қосымшаның сілтемелері «Дереккөздер» панелінде шығады.",
  "Open in browser": "Браузерде ашу",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Браузерде ашу <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Ортақ кітапханалар",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Laststream-ды бастауға арналған қысқа қадамдық нұсқаулықтар: алғашқы профильіңнен достармен watch party-ге дейін. Әр скриншот қайда басу керегін көрсетеді.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Laststream-ды бастауға арналған қысқа қадамдық нұсқаулықтар: профильдер, Stremio дереккөздері, тікелей эфир, достар, watch party және параметрлер.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Тіркелу шақыру арқылы. Laststream туралы айтқан адамнан ұсыныс шақыруын сұра: әр аккаунтта 2-ден.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Тіркелу шақыру арқылы. Шақырулардың бірін бер: жеке сілтеме, жазбаңмен және олар табуы үшін үш туындымен.",
  "Skip to content": "Мазмұнға өту",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Шақыруларыңның бірімен шақырған адам Name#TAG-тарды алмастырмай-ақ, бір рет басумен досыңа айнала алады.",
@@ -593,5 +591,8 @@
  "Series": "Серіалдар",
  "Title": "Сипаттама",
  "Your turn to zap.": "Арна ауыстыру кезегі сенде.",
- "€2 a month<span class=\"prix-dot\">.</span>": "Айына €2<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "Айына €2<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Тіркелу шақыру арқылы. Laststream туралы айтқан адамнан ұсыныс шақыруын сұра: әр аккаунтта 2-ден. Шақыруың жоқ па? Осы бетте жазыл: тіркелу сілтемесін төлемнен кейін бірден экраннан және электрондық поштадан аласың.",
+ "Try 48 hours for €0.50": "0,50 €-ға 48 сағат байқап көру",
+ "Your amount per year, in euros": "Жылдық сомаң, еуромен"
 }

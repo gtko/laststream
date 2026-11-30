@@ -570,7 +570,7 @@
             <li>Сябры, вечары з фільмам і сумесныя прагляды.</li>
             <li>Запрошаны сябрам: першы год — €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Адкрыйце Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Паспрабаваць 48 гадзін за 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Падтрымаць, мне падабаецца</p>
@@ -582,7 +582,11 @@
             <li>Для пачатку: пробны перыяд 48 гадзін за 0,50 €, можна скасаваць да першага гадавога спісання.</li>
             <li>Тая ж сума кожны год, адмовіцца можна ў любы час.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Абраць сваю суму</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Ваша сума за год, у еўра</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Абраць сваю суму</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">На ўласным серверы</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Патрэбна пакрокавае апісанне? <a href="/be/guides/">Чытайце дапаможнікі <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Як атрымаць уліковы запіс?</summary><p>Рэгістрацыя па запрашэнні. Папрасіце ў таго, хто расказаў вам пра Laststream, квіток-запрашэнне: у кожнага ўліковага запісу іх 2.</p></details>
+        <details><summary>Як атрымаць уліковы запіс?</summary><p>Рэгістрацыя па запрашэнні. Папрасіце ў таго, хто расказаў вам пра Laststream, квіток-запрашэнне: у кожнага ўліковага запісу іх 2. Няма запрашэння? Аформіце падпіску на гэтай старонцы: спасылку для рэгістрацыі вы атрымаеце адразу пасля аплаты, на экране і па электроннай пошце.</p></details>
         <details><summary>Колькі каштуе Laststream?</summary><p>Анлайн-сэрвіс каштуе €24 у год (€2 у месяц) — як падтрымліваючая падпіска, якая пакрывае ўсю сям'ю. Падабаецца? З «Падтрымаць, мне падабаецца» вы самі абіраеце суму на год — ад €24, без верхняй мяжы. Запрошаны сябрам — першы год €12. Можна таксама запусціць Laststream бясплатна на сваім серверы: яго код публічны на <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Ці ўваходзяць у падпіску дадаткі або кантэнт?</summary><p>Не. Laststream не прадастаўляе і не ўсталёўвае ніякіх дадаткаў Stremio і нічога не змяшчае. Падпіска аплачвае сэрвіс: уліковыя запісы, сінхранізацыю, праграмы і серверы. Крыніцы вы дадаяце самі.</p></details>
         <details><summary>Ці прадастаўляе Laststream фільмы і серыялы?</summary><p>Не. Laststream не змяшчае кантэнту: гэта прайгравальнік і каталог, якія чытаюць пашырэнні, наладжаныя вамі самімі. Вы адказваеце за тое, што дадаяце, і за выкананне законаў аб аўтарскім праве ў вашай краіне.</p></details>

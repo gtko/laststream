@@ -570,7 +570,7 @@
             <li>أصدقاء وسهرات سينمائية وحفلات مشاهدة.</li>
             <li>دُعيت من صديق: سنتك الأولى بـ 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">افتح Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">جرّب 48 ساعة مقابل 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">ادعم، فأنا أحبه</p>
@@ -582,7 +582,11 @@
             <li>للبدء: تجربة لمدة 48 ساعة مقابل 0,50 €، ويمكن الإلغاء قبل أول اقتطاع سنوي.</li>
             <li>المبلغ نفسه كل سنة، وإلغاء في أي وقت.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">المبلغ الذي أختاره</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">مبلغك السنوي باليورو</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">المبلغ الذي أختاره</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">استضافة ذاتية</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">تحتاج إلى شرح خطوة بخطوة؟ <a href="/ar/guides/">اقرأ الأدلة <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>كيف أحصل على حساب؟</summary><p>التسجيل بالدعوة فقط. اسأل الشخص الذي أخبرك عن Laststream عن تذكرة إحالة: لكل حساب تذكرتان.</p></details>
+        <details><summary>كيف أحصل على حساب؟</summary><p>التسجيل بالدعوة فقط. اسأل الشخص الذي أخبرك عن Laststream عن تذكرة إحالة: لكل حساب تذكرتان. ليست لديك دعوة؟ اشترك من هذه الصفحة: تحصل على رابط التسجيل فور الدفع، على الشاشة وعبر البريد الإلكتروني.</p></details>
         <details><summary>كم تكلّف Laststream؟</summary><p>تكلّف الخدمة عبر الإنترنت 24 € في السنة (2 € شهريًا)، كاشتراك داعم يغطي الأسرة كلها. أعجبتك؟ بخيار «ادعم، فأنا أحبه» تختار مبلغك السنوي الخاص، ابتداءً من 24 € دون حد أقصى. إذا دعاك صديق، فسنتك الأولى بـ 12 €. يمكنك أيضًا تشغيل Laststream مجانًا على خادمك الخاص: الكود متاح للعامة على <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>هل يتضمن الاشتراك إضافات أو محتوى؟</summary><p>لا. لا توفر Laststream ولا تثبّت أي إضافات Stremio، ولا تستضيف أي محتوى. الاشتراك يدفع ثمن الخدمة: الحسابات والمزامنة والتطبيقات والخوادم. أنت تضيف المصادر التي تستخدمها بنفسك.</p></details>
         <details><summary>هل توفر Laststream أفلامًا ومسلسلات؟</summary><p>لا. لا تستضيف Laststream أي محتوى: هي مشغّل وكتالوج يقرآن الإضافات التي تُعدّها أنت بنفسك. أنت مسؤول عما تضيفه، وعن احترام قوانين حقوق النشر في بلدك.</p></details>
