@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.96 – 2026-11-30
+
+- LAST-1668 Landing : les boutons du tarif mènent au paiement (#77) — @gtko
+
 ## v1.0.95 – 2026-11-30
 
 - LAST-1666 Payer d'abord sans compte, puis recevoir son lien d'inscription (page et e-mail) (#76) — @gtko
