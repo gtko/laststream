@@ -85,6 +85,24 @@ Mise en route de l'e-mail : dans le tableau de bord Cloudflare, Compute > Email 
 domaine `laststream.app` (Cloudflare ajoute SPF, DKIM et DMARC). Sans domaine déclaré, l'envoi échoue : le lien
 s'affiche quand même après le paiement, et le webhook réessaie l'envoi.
 
+### Page de paiement du site (laststream.app/paiement/)
+
+Les boutons du tarif mènent à `https://laststream.app/paiement/` (`/en/payment/` et `/<langue>/payment/` pour les
+autres langues), une page du site aux couleurs de Laststream : choix du tarif, déroulé « 0,50 € aujourd'hui, 24 € dans
+48 h, puis chaque année », et formulaire de carte Stripe (Payment Element, Elements avec Checkout Sessions).
+
+- La page appelle `POST /user/billing/signup-checkout` `{ "ui": "elements", "amount"?: <centimes> }`. Le serveur crée
+  une session Checkout `ui_mode: custom` (version d'API `2025-09-30.clover` pour cet appel seulement, même contenu que
+  la session hébergée, `return_url` vers `/user/billing/paid`) et répond
+  `{ clientSecret, publishableKey, currency, today, yearly, trialDays, address }`.
+- Il faut la clé publiable `STRIPE_PUBLISHABLE_KEY` (`pk_live_…`, publique par nature) :
+  `npx wrangler secret put STRIPE_PUBLISHABLE_KEY` dans `services/core`. Sans elle, la réponse reste `{ url }` et la
+  page envoie sur Stripe Checkout hébergé : rien ne casse.
+- `https://laststream.app` est dans `LASTADDON_ALLOWED_ORIGINS` (CORS) ; le Worker du site sert les polices avec
+  `Access-Control-Allow-Origin: *` pour que le formulaire Stripe les utilise.
+- Apple Pay et Google Pay demandent d'enregistrer `laststream.app` dans Stripe (Paramètres > Moyens de paiement >
+  Domaines de paiement).
+
 ## Parcours
 
 1. L'app reçoit `402` au chargement des profils et affiche « Activer ton accès » (`apps/web/src/ui/subscribe-ui.js`).

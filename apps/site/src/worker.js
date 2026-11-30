@@ -40,6 +40,13 @@ export default {
         return Response.json({ error: 'unavailable' }, { status: 502, headers: { 'cache-control': 'no-store' } });
       }
     }
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    // Polices : lisibles par le formulaire de paiement Stripe (iframe js.stripe.com) de /paiement/.
+    if (url.pathname.startsWith('/assets/fonts/') && res.ok) {
+      const out = new Response(res.body, res);
+      out.headers.set('Access-Control-Allow-Origin', '*');
+      return out;
+    }
+    return res;
   },
 };

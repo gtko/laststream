@@ -24,6 +24,7 @@ interface Call {
   method: string;
   path: string;
   form: URLSearchParams;
+  version: string | undefined;
 }
 
 /** Faux Stripe : enregistre les appels, sert prix, sessions et abonnements. */
@@ -36,11 +37,13 @@ function fakeStripe() {
     const url = new URL(String(input));
     const method = init?.method ?? 'GET';
     const form = new URLSearchParams(typeof init?.body === 'string' ? init.body : '');
-    calls.push({ method, path: url.pathname, form });
+    calls.push({ method, path: url.pathname, form, version: (init?.headers as Record<string, string> | undefined)?.['stripe-version'] });
     const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
     if (url.pathname === '/v1/prices/price_trial') return json({ unit_amount: 50, currency: 'eur', product: 'prod_test' });
     if (url.pathname === '/v1/prices/price_test') return json({ unit_amount: 2400, currency: 'eur', recurring: { interval: 'year' }, product: 'prod_test' });
-    if (url.pathname === '/v1/checkout/sessions') return json({ url: 'https://checkout.stripe.com/c/pay/test' });
+    if (url.pathname === '/v1/checkout/sessions') {
+      return json(form.get('ui_mode') === 'custom' ? { client_secret: 'cs_test_elements_secret_abc' } : { url: 'https://checkout.stripe.com/c/pay/test' });
+    }
     const cs = /^\/v1\/checkout\/sessions\/(.+)$/.exec(url.pathname);
     if (cs !== null) {
       const found = sessions.get(cs[1] ?? '');
@@ -568,6 +571,46 @@ describe('payer d abord, sans compte (lien d inscription, LAST-1666)', () => {
     expect((await raw('/user/billing/paid?session=cs_test_notpaidyet0001')).status).toBe(409);
     expect((await raw('/user/billing/paid?session=cs_test_unknown00001')).status).toBe(404);
     expect((await raw('/user/billing/paid?session=nope')).status).toBe(400);
+  });
+
+  it('page de paiement du site : session ui_mode custom, secret client et montants ; sans clé publiable, Checkout hébergé', async () => {
+    enableBilling({ STRIPE_TRIAL_PRICE_ID: 'price_trial' });
+    // Sans clé publiable : la page du site reçoit l'adresse de Checkout hébergé.
+    const hosted = await request<{ url: string }>(app, 'POST', '/user/billing/signup-checkout', { body: { ui: 'elements' } });
+    expect(hosted.body.url).toBe('https://checkout.stripe.com/c/pay/test');
+
+    vi.stubEnv('STRIPE_PUBLISHABLE_KEY', 'pk_test_abcdefghijkl');
+    const res = await request<Record<string, unknown>>(app, 'POST', '/user/billing/signup-checkout', { body: { ui: 'elements', amount: 3600 } });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      clientSecret: 'cs_test_elements_secret_abc',
+      publishableKey: 'pk_test_abcdefghijkl',
+      currency: 'eur',
+      today: 50,
+      yearly: 3600,
+      trialDays: 2,
+      address: false,
+    });
+    const call = stripe.calls.filter((c) => c.path === '/v1/checkout/sessions').at(-1);
+    expect(call?.version).toBe('2025-09-30.clover');
+    expect(call?.form.get('ui_mode')).toBe('custom');
+    expect(call?.form.get('return_url')).toBe('https://app.example/user/billing/paid?session={CHECKOUT_SESSION_ID}');
+    expect(call?.form.has('success_url')).toBe(false);
+    expect(call?.form.has('cancel_url')).toBe(false);
+    expect(call?.form.has('locale')).toBe(false);
+    expect(call?.form.get('metadata[signup]')).toBe('1');
+    expect(call?.form.get('metadata[tier]')).toBe('jadore');
+    expect(call?.form.get('line_items[0][price_data][unit_amount]')).toBe('3600');
+    expect(call?.form.get('line_items[1][price]')).toBe('price_trial');
+    expect(call?.form.get('subscription_data[trial_period_days]')).toBe('2');
+    expect(call?.form.get('allow_promotion_codes')).toBe('true');
+
+    // Tarif de base ; montant trop bas refusé ; clé publiable mal formée ignorée.
+    const standard = await request<{ yearly: number }>(app, 'POST', '/user/billing/signup-checkout', { body: { ui: 'elements' } });
+    expect(standard.body.yearly).toBe(2400);
+    expect((await request(app, 'POST', '/user/billing/signup-checkout', { body: { ui: 'elements', amount: 1000 } })).status).toBe(400);
+    vi.stubEnv('STRIPE_PUBLISHABLE_KEY', 'sk_live_oops');
+    expect((await request<{ url: string }>(app, 'POST', '/user/billing/signup-checkout', { body: { ui: 'elements' } })).body.url).toBe('https://checkout.stripe.com/c/pay/test');
   });
 
   it('serveur auto-hébergé : aucune de ces routes', async () => {

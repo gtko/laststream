@@ -9,7 +9,16 @@ import { accessReason, accessUntil, addMonths, type BillingState, EMPTY_BILLING 
 import { type BillingConfig, billingConfig } from './config.js';
 import { signupLinkEmail } from './mail.js';
 import type { PaidSignup } from './store.js';
-import { createStripeClient, type FormValue, periodEnd, StripeError, type StripeClient, type StripeSubscription, verifyStripeSignature } from './stripe.js';
+import {
+  createStripeClient,
+  type FormValue,
+  periodEnd,
+  STRIPE_ELEMENTS_API_VERSION,
+  StripeError,
+  type StripeClient,
+  type StripeSubscription,
+  verifyStripeSignature,
+} from './stripe.js';
 
 /** Statuts d'un abonnement encore en cours (paiement à venir ou en relance). */
 const RUNNING: ReadonlySet<string> = new Set(['active', 'trialing', 'past_due']);
@@ -488,11 +497,68 @@ export function registerBillingUserRoutes(router: App, deps: AppDeps, backend: U
     }
   }
 
-  /** Paiement sans compte, appelé en JavaScript : `{ amount? }` (centimes) → `{ url }` de Stripe Checkout. */
+  /**
+   * Page de paiement du site (laststream.app/paiement/, LAST-1670) : session Checkout en ui_mode « custom », payée avec
+   * le Payment Element de Stripe.js sur la page du site. Même contenu que la session hébergée (tarif, essai payant,
+   * métadonnées, codes promo) ; au retour, le même /user/billing/paid crée le lien d'inscription.
+   * Renvoie le secret client de la session, la clé publiable et les montants à afficher (centimes).
+   */
+  async function signupCheckoutElements(c: Ctx, config: BillingConfig, publishableKey: string, body: unknown) {
+    const stripe = stripeOf(deps, config);
+    const { amount, lineItem } = await tierLineItem(stripe, config, body);
+    const base = await priceOf(stripe, config.priceId);
+    const trial = config.trialPriceId === undefined ? null : await priceOf(stripe, config.trialPriceId);
+    if (base === null || (config.trialPriceId !== undefined && trial === null)) throw new UserApiError(502, 'billing_unavailable');
+    const tier = amount === undefined ? 'standard' : 'jadore';
+    const paidTrial = config.trialPriceId !== undefined;
+    const lineItems: Record<string, FormValue>[] = paidTrial ? [lineItem, { price: config.trialPriceId, quantity: 1 }] : [lineItem];
+    const yearly = amount ?? base.amount;
+    try {
+      const checkout = await stripe.post<{ client_secret?: string }>(
+        '/checkout/sessions',
+        {
+          ui_mode: 'custom',
+          mode: 'subscription',
+          line_items: lineItems,
+          metadata: { signup: '1', tier },
+          subscription_data: { metadata: { signup: '1', tier, paid_trial: paidTrial ? '1' : undefined }, trial_period_days: paidTrial ? config.trialDays : undefined },
+          allow_promotion_codes: true,
+          automatic_tax: config.automaticTax ? { enabled: true } : undefined,
+          billing_address_collection: config.automaticTax ? 'required' : undefined,
+          return_url: `${baseUrl(c, config)}/user/billing/paid?session={CHECKOUT_SESSION_ID}`,
+        },
+        undefined,
+        STRIPE_ELEMENTS_API_VERSION,
+      );
+      if (typeof checkout.client_secret !== 'string' || checkout.client_secret === '') throw new StripeError(502, 'no_client_secret');
+      return {
+        clientSecret: checkout.client_secret,
+        publishableKey,
+        currency: base.currency,
+        /** Payé aujourd'hui : l'essai (0,50 €), ou la première année sans essai. */
+        today: trial?.amount ?? yearly,
+        /** Prélevé à la fin de l'essai, puis chaque année. */
+        yearly,
+        trialDays: paidTrial ? config.trialDays : 0,
+        address: config.automaticTax,
+      };
+    } catch (err) {
+      return stripeFailure(err);
+    }
+  }
+
+  /**
+   * Paiement sans compte, appelé en JavaScript : `{ amount? }` (centimes) → `{ url }` de Stripe Checkout hébergé.
+   * Avec `ui: 'elements'` (page de paiement du site) et une clé publiable configurée : `{ clientSecret, … }` à la place.
+   */
   router.post('/billing/signup-checkout', async (c) => {
     const config = billingConfig();
     if (config === undefined) throw new UserApiError(404, 'billing_disabled');
-    return sendJson(c, { url: await signupCheckoutUrl(c, config, c.get('body')) });
+    const body = c.get('body');
+    if (isRecord(body) && body.ui === 'elements' && config.publishableKey !== undefined) {
+      return sendJson(c, await signupCheckoutElements(c, config, config.publishableKey, body));
+    }
+    return sendJson(c, { url: await signupCheckoutUrl(c, config, body) });
   });
 
   /**

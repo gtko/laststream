@@ -1,0 +1,100 @@
+/* Page de paiement (LAST-1670) : /paiement/ (FR), /en/payment/ (EN) et langues générées. Formulaire Stripe Elements
+   (Payment Element dans une iframe Stripe, aux couleurs du site via l'Appearance API de paiement.js). */
+.pay { position: relative; overflow: hidden; padding: 36px 0 72px; }
+.pay-glow { position: absolute; inset: -20% -10% auto auto; width: 70vw; height: 70vw; max-width: 900px; max-height: 900px; background: radial-gradient(closest-side, rgba(255, 90, 54, 0.22), rgba(255, 90, 54, 0) 70%); pointer-events: none; }
+.pay-in { position: relative; display: grid; gap: 36px; align-items: start; }
+@media (min-width: 960px) {
+  .pay { padding: 64px 0 104px; }
+  .pay-in { grid-template-columns: 1fr minmax(380px, 460px); grid-template-areas: "side card" "more card"; gap: 0 64px; }
+  .pay-side { grid-area: side; }
+  .pay-more { grid-area: more; }
+  .pay-card { grid-area: card; position: sticky; top: 88px; }
+}
+
+/* Colonne de gauche : promesse, formule, étapes, arguments */
+.pay-h1 { font-size: clamp(2.3rem, 1.4rem + 3.6vw, 4.2rem); font-weight: 800; }
+.pay-side .lead { margin-top: 18px; }
+.pay-k { margin: 36px 0 14px; padding: 0; color: var(--muted); font: 700 0.8rem var(--font-b); letter-spacing: 0.1em; text-transform: uppercase; }
+
+.pay-plans { margin: 32px 0 0; padding: 0; border: 0; min-width: 0; }
+.pay-plans .pay-k { margin-top: 0; }
+.pay-more > .pay-k:first-child { margin-top: 8px; }
+@media (min-width: 960px) { .pay-more > .pay-k:first-child { margin-top: 36px; } }
+.pay-plans legend { padding: 0; }
+.pay-plan-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.pay-plan { position: relative; cursor: pointer; }
+.pay-plan p { margin: 0; }
+.pay-plan-name { cursor: pointer; }
+.pay-plan-name::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.pay-plan input { position: absolute; opacity: 0; pointer-events: none; }
+.pay-plan-body { display: grid; gap: 2px; height: 100%; padding-block: 16px; padding-inline: 50px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); transition: border-color 0.15s, box-shadow 0.15s, background 0.15s; }
+.pay-plan-body::before { content: ""; position: absolute; inset-inline-start: 18px; top: 19px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #4a4560; background: var(--bg); }
+.pay-plan:hover .pay-plan-body { border-color: #4a4560; }
+.pay-plan input:checked + .pay-plan-body { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 18px 50px rgba(255, 90, 54, 0.12); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.pay-plan input:checked + .pay-plan-body::before { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 4px, var(--bg) 5px); }
+.pay-plan input:focus-visible + .pay-plan-body { outline: 3px solid var(--text); outline-offset: 3px; }
+.pay-plan-name { font: 700 1rem var(--font-h); }
+.pay-plan-price { font: 800 1.35rem var(--font-h); letter-spacing: -0.02em; }
+.pay-plan-sub { color: var(--muted); font-size: 0.88rem; }
+.pay-amount { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 18px; border: 1px dashed #4a4560; border-radius: var(--radius); }
+.pay-amount[hidden] { display: none; }
+.pay-amount label { color: var(--muted); font-size: 0.95rem; }
+.pay-amount input { width: 7.5em; }
+
+.pay-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.pay-steps li { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding-bottom: 22px; padding-inline-start: 34px; }
+.pay-steps p { margin: 0; }
+.pay-steps li::before { content: ""; position: absolute; inset-inline-start: 5px; top: 6px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #4a4560; background: var(--bg); }
+.pay-steps li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 11px; top: 22px; bottom: 2px; width: 2px; background: var(--line); }
+.pay-steps li.is-now::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+.pay-steps li:last-child { padding-bottom: 0; }
+.pay-when { font-weight: 700; }
+.pay-date { grid-column: 1; color: var(--text); font-size: 0.9rem; font-weight: 600; }
+.pay-date:has(time:empty) { display: none; }
+.pay-amt { grid-row: 1 / span 2; grid-column: 2; align-self: start; font: 800 1.25rem var(--font-h); white-space: nowrap; }
+.is-now .pay-amt { color: var(--accent); }
+.pay-what { grid-column: 1; color: var(--muted); font-size: 0.95rem; }
+
+.pay-ticks { margin-top: 0; }
+.pay-note { margin: 28px 0 0; color: var(--muted); font-size: 0.88rem; max-width: 40em; }
+.pay-note strong { color: var(--text); }
+
+/* Carte de paiement */
+.pay-card { background: var(--bg-2); border: 1px solid var(--line); border-radius: 22px; padding: 26px 22px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 40px 100px -30px rgba(255, 90, 54, 0.28); }
+@media (min-width: 480px) { .pay-card { padding: 30px 28px; } }
+.pay-card-title { font-size: 1.45rem; margin-bottom: 18px; }
+#pay-form { display: grid; gap: 16px; }
+.pay-field { display: grid; gap: 6px; }
+.pay-field label { font-weight: 600; font-size: 0.93rem; }
+.pay input[type="email"], .pay input[type="text"], .pay input[type="number"] { min-height: 46px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: 500 1rem var(--font-b); width: 100%; }
+.pay-amount input[type="number"] { width: 7.5em; }
+.pay input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pay input[aria-invalid="true"] { border-color: #ff6b6b; }
+.pay-hint { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.pay-stripe { min-height: 60px; }
+.pay-stripe[hidden] { display: none; }
+.pay-loading { margin: 0; padding: 18px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 0.93rem; text-align: center; animation: pay-pulse 1.4s ease-in-out infinite alternate; }
+@keyframes pay-pulse { from { opacity: 0.55; } to { opacity: 1; } }
+.pay-promo summary { cursor: pointer; color: var(--muted); font-size: 0.93rem; font-weight: 600; }
+.pay-promo summary:hover { color: var(--text); }
+.pay-promo-row { display: flex; gap: 8px; margin-top: 10px; }
+.pay-promo-row input { flex: 1; min-width: 0; text-transform: uppercase; }
+.pay-promo-row .btn { min-height: 46px; flex: none; }
+.pay-code-msg { margin: 8px 0 0; font-size: 0.88rem; color: var(--muted); }
+.pay-code-msg:empty { display: none; }
+.pay-code-msg.is-ok { color: #6ee7b7; }
+.pay-code-msg.is-bad { color: #ff8a8a; }
+.pay-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.pay-total p { margin: 0; }
+.pay-total-v { font: 800 1.6rem var(--font-h); letter-spacing: -0.02em; }
+.pay-total.is-then { padding-top: 0; border-top: 0; margin-top: -10px; color: var(--muted); font-size: 0.93rem; }
+.pay-submit { display: block; width: 100%; padding: 14px 24px; line-height: 1.3; }
+.pay-submit[disabled] { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; filter: none; }
+.pay-error { margin: 0; padding: 12px 14px; border: 1px solid rgba(255, 107, 107, 0.55); background: rgba(255, 107, 107, 0.1); border-radius: 12px; color: #ffb3b3; font-size: 0.93rem; }
+.pay-error a { color: inherit; font-weight: 700; }
+.pay-legal { margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+.pay-legal a { color: var(--accent); }
+.pay-legal span, .pay-legal time { color: var(--text); font-weight: 600; }
+.pay-secure { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 0.85rem; }
+.pay-secure svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.pay-after { margin: 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }

@@ -38,17 +38,24 @@ export function encodeForm(params: Record<string, FormValue>): string {
   return out.toString();
 }
 
+/**
+ * Version d'API des sessions Checkout de la page de paiement du site (ui_mode « custom », Stripe.js « clover ») :
+ * figée à part, le reste du client restant sur STRIPE_API_VERSION.
+ */
+export const STRIPE_ELEMENTS_API_VERSION = '2025-09-30.clover';
+
 export interface StripeClient {
-  post<T>(path: string, params: Record<string, FormValue>, idempotencyKey?: string): Promise<T>;
+  /** `apiVersion` : remplace la version figée pour cet appel seulement. */
+  post<T>(path: string, params: Record<string, FormValue>, idempotencyKey?: string, apiVersion?: string): Promise<T>;
   get<T>(path: string): Promise<T>;
   del<T>(path: string): Promise<T>;
 }
 
 export function createStripeClient(secretKey: string, fetchImpl: typeof fetch = fetch): StripeClient {
-  async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: string, idempotencyKey?: string): Promise<T> {
+  async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: string, idempotencyKey?: string, apiVersion?: string): Promise<T> {
     const headers: Record<string, string> = {
       authorization: `Bearer ${secretKey}`,
-      'stripe-version': STRIPE_API_VERSION,
+      'stripe-version': apiVersion ?? STRIPE_API_VERSION,
     };
     if (body !== undefined) headers['content-type'] = 'application/x-www-form-urlencoded';
     if (idempotencyKey !== undefined) headers['idempotency-key'] = idempotencyKey;
@@ -63,7 +70,7 @@ export function createStripeClient(secretKey: string, fetchImpl: typeof fetch = 
     return json as T;
   }
   return {
-    post: (path, params, idempotencyKey) => call('POST', path, encodeForm(params), idempotencyKey),
+    post: (path, params, idempotencyKey, apiVersion) => call('POST', path, encodeForm(params), idempotencyKey, apiVersion),
     get: (path) => call('GET', path),
     del: (path) => call('DELETE', path),
   };
