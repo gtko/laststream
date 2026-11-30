@@ -6,7 +6,7 @@ import { plexReachable, scanPlex } from './plex';
 import { getIndex, getServers, saveIndex, updateServer } from './store';
 import type { MediaServer, ServerIndex } from './types';
 
-export const STALE_MS = 12 * 3600_000;
+const STALE_MS = 12 * 3600_000;
 
 export interface SyncProgress { serverId: string; phase: 'scan' | 'match'; done: number; total?: number }
 
