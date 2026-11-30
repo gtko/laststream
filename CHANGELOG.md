@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.100 – 2026-11-30
+
+- LAST-1670 Page de paiement : montant libre en direct, domaines e-mail, paiement dans la carte (#81) — @gtko
+
 ## v1.0.99 – 2026-11-30
 
 - LAST-1670 Page de paiement sur laststream.app (Stripe Elements) (#80) — @gtko
