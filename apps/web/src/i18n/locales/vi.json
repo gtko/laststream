@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "chưa cấu hình lastAddon.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "Chưa cấu hình lastAddon. Hãy nhập địa chỉ của nó trong cài đặt.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "trình phát không phản hồi ({v} giây)",
  "le lecteur par défaut": "trình phát mặc định",
  "le serveur de streaming a refusé la session ({status})": "máy chủ phát trực tuyến đã từ chối phiên ({status})",
  "le titre": "nội dung",

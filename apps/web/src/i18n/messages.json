@@ -14386,6 +14386,9 @@
   "src/player/castLogic.ts",
   "src/player/sessionCast.js"
  ],
+ "le lecteur ne répond pas ({v} s)": [
+  "src/player/sessionPlay.js"
+ ],
  "le lecteur par défaut": [
   "src/player/externalScreen.js"
  ],

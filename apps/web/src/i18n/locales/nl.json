@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon is niet ingesteld.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon is niet ingesteld. Vul het adres in bij de instellingen.",
  "le Chromecast": "de Chromecast",
+ "le lecteur ne répond pas ({v} s)": "de speler reageert niet ({v} s)",
  "le lecteur par défaut": "de standaardspeler",
  "le serveur de streaming a refusé la session ({status})": "de streamingserver heeft de sessie geweigerd ({status})",
  "le titre": "de titel",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chromeFor, nextPhase, shouldBeReady } from '../src/player/phase';
+import { canLeaveLoading, chromeFor, nextPhase, shouldBeReady } from '../src/player/phase';
 
 describe('états du lecteur : chargement → prêt', () => {
   it('ouverture : toujours en chargement ; prêt à la première image, puis stable', () => {
@@ -49,3 +49,26 @@ describe('états du lecteur : chargement → prêt', () => {
     }
   });
 });
+
+describe('fin du chargement après un changement de source (LAST-1669)', () => {
+  const gate = { phase: 'loading' as const, reloading: false, resumePrompt: false, panelOpen: false, failing: false };
+  // mpv, libVLC et le lecteur natif gardent la position et la durée de la source d'avant pendant la préparation de la suivante.
+  const oldEngine = { duration: 1432, buffering: false, paused: false };
+
+  it('jamais pendant la préparation : l’état de l’ancien moteur ne compte pas', () => {
+    expect(canLeaveLoading({ ...gate, reloading: true }, oldEngine)).toBe(false);
+  });
+
+  it('une fois la nouvelle source chargée, la première image efface la carte', () => {
+    expect(canLeaveLoading(gate, { duration: 0, buffering: true })).toBe(false);
+    expect(canLeaveLoading(gate, { duration: 1432, buffering: false })).toBe(true);
+  });
+
+  it('question de reprise, panneau ouvert, repli en cours ou déjà prêt : la carte ne bouge pas', () => {
+    expect(canLeaveLoading({ ...gate, resumePrompt: true }, oldEngine)).toBe(false);
+    expect(canLeaveLoading({ ...gate, panelOpen: true }, oldEngine)).toBe(false);
+    expect(canLeaveLoading({ ...gate, failing: true }, oldEngine)).toBe(false);
+    expect(canLeaveLoading({ ...gate, phase: 'ready' }, oldEngine)).toBe(false);
+  });
+});
+

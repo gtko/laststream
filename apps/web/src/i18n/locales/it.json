@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon non configurato.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon non configurato. Inserisci il suo indirizzo nelle impostazioni.",
  "le Chromecast": "il Chromecast",
+ "le lecteur ne répond pas ({v} s)": "il lettore non risponde ({v} s)",
  "le lecteur par défaut": "il lettore predefinito",
  "le serveur de streaming a refusé la session ({status})": "il server di streaming ha rifiutato la sessione ({status})",
  "le titre": "il titolo",

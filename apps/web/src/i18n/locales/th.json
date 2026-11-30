@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "ยังไม่ได้ตั้งค่า lastAddon",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "ยังไม่ได้ตั้งค่า lastAddon กรอกที่อยู่ในการตั้งค่า",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "เครื่องเล่นไม่ตอบสนอง ({v} วิ)",
  "le lecteur par défaut": "เครื่องเล่นเริ่มต้น",
  "le serveur de streaming a refusé la session ({status})": "เซิร์ฟเวอร์สตรีมมิงปฏิเสธเซสชัน ({status})",
  "le titre": "เรื่อง",

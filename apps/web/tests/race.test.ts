@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONVERSION_LABEL, detectCaps, directVideoOk, probeConversion } from '../src/player/engine';
 import { pickRaceCandidate } from '../src/player/failover';
 import { badSources, BAD_TTL_MS, markBad, sourceKey } from '../src/player/memory';
-import { RaceFailure, raceCandidates } from '../src/player/race';
+import { ENGINE_LOAD_MS, RaceFailure, raceCandidates, withDeadline } from '../src/player/race';
 import { hlsQuery } from '../src/player/server';
 import { conversionOf } from '../src/sources/direct';
 import { toSourceViews, withWebPlayback } from '../src/sources/info';
@@ -245,3 +245,25 @@ describe('paramètres de codecs du serveur : remux plutôt que réencodage', () 
     expect(recommend(sd, 100_000, 'fr', { preferDirect: true })!.view.index).toBe(1);
   });
 });
+
+describe('chargement du moteur borné (LAST-1669)', () => {
+  it('un moteur qui ne rend jamais la main échoue après le délai, pour passer à la source suivante', async () => {
+    const never = new Promise<void>(() => undefined);
+    const done = withDeadline(never, ENGINE_LOAD_MS, 'le lecteur ne répond pas');
+    const seen = done.then(() => 'ok', (e: Error) => e.message);
+    await vi.advanceTimersByTimeAsync(ENGINE_LOAD_MS - 1);
+    let settled = false;
+    void seen.then(() => { settled = true; });
+    await Promise.resolve();
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await seen).toBe('le lecteur ne répond pas');
+  });
+
+  it('un moteur à l’heure passe tel quel, son échec aussi', async () => {
+    await expect(withDeadline(Promise.resolve(7), 1000, 'trop long')).resolves.toBe(7);
+    await expect(withDeadline(Promise.reject(new Error('media-error:4')), 1000, 'trop long')).rejects.toThrow('media-error:4');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+

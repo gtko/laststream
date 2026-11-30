@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon pole seadistatud.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon pole seadistatud. Sisesta selle aadress seadetes.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "mängija ei vasta ({v} s)",
  "le lecteur par défaut": "vaikemängija",
  "le serveur de streaming a refusé la session ({status})": "voogesituse server keeldus seansist ({status})",
  "le titre": "pealkiri",

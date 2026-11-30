@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon ക്രമീകരിച്ചിട്ടില്ല.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon ക്രമീകരിച്ചിട്ടില്ല. ക്രമീകരണങ്ങളിൽ അതിന്റെ വിലാസം നൽകൂ.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "പ്ലെയർ പ്രതികരിക്കുന്നില്ല ({v} സെ)",
  "le lecteur par défaut": "സ്ഥിരം പ്ലെയർ",
  "le serveur de streaming a refusé la session ({status})": "സ്ട്രീമിങ് സെർവർ സെഷൻ നിരസിച്ചു ({status})",
  "le titre": "ശീർഷകം",

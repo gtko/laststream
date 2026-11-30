@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon이 설정되지 않았어요.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon이 설정되지 않았어요. 설정에서 주소를 입력해 주세요.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "플레이어가 응답하지 않습니다 ({v}초)",
  "le lecteur par défaut": "기본 플레이어",
  "le serveur de streaming a refusé la session ({status})": "스트리밍 서버가 세션을 거부했어요 ({status})",
  "le titre": "작품",

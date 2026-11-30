@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "未配置 lastAddon。",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "未配置 lastAddon。请在设置中填写其地址。",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "播放器无响应（{v} 秒）",
  "le lecteur par défaut": "默认播放器",
  "le serveur de streaming a refusé la session ({status})": "流媒体服务器拒绝了此会话（{status}）",
  "le titre": "该标题",

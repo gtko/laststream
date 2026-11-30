@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon belum dikonfigurasi.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon belum dikonfigurasi. Masukkan alamatnya dalam tetapan.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "pemain tidak bertindak balas ({v} s)",
  "le lecteur par défaut": "pemain lalai",
  "le serveur de streaming a refusé la session ({status})": "pelayan strim menolak sesi ({status})",
  "le titre": "tajuk",

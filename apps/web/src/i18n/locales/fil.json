@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "hindi naka-configure ang lastAddon.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "hindi naka-configure ang lastAddon. Ilagay ang address nito sa mga setting.",
  "le Chromecast": "ang Chromecast",
+ "le lecteur ne répond pas ({v} s)": "hindi tumutugon ang player ({v} s)",
  "le lecteur par défaut": "ang default na player",
  "le serveur de streaming a refusé la session ({status})": "tinanggihan ng streaming server ang session ({status})",
  "le titre": "ang pamagat",

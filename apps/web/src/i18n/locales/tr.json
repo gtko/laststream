@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon yapılandırılmadı.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon yapılandırılmadı. Adresini ayarlarda gir.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "oynatıcı yanıt vermiyor ({v} sn)",
  "le lecteur par défaut": "varsayılan oynatıcı",
  "le serveur de streaming a refusé la session ({status})": "yayın sunucusu oturumu reddetti ({status})",
  "le titre": "içerik",

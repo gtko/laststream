@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon が設定されていません。",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon が設定されていません。設定でアドレスを入力してください。",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "プレーヤーが応答しません（{v} 秒）",
  "le lecteur par défaut": "デフォルトのプレーヤー",
  "le serveur de streaming a refusé la session ({status})": "ストリーミングサーバーがセッションを拒否しました（{status}）",
  "le titre": "タイトル",
