@@ -457,7 +457,10 @@ export class UserStore {
       if (!isFirst && !invite && !input.allowSignup) return { ok: false, reason: 'signup_disabled' };
       const settings = readAppSettings(this.db);
       // Inscriptions par lien fermées par l'administration (le tout premier compte n'est jamais concerné).
-      if (invite && !settings.invitesOpen) return { ok: false, reason: 'invites_closed' };
+      // Un lien payé (abonnement pris avant le compte) reste valable même liens fermés.
+      if (invite && !settings.invitesOpen && !(input.inviteCode !== undefined && billingSql.isPaidInvite(this.db, input.inviteCode))) {
+        return { ok: false, reason: 'invites_closed' };
+      }
       // Un identifiant de profil du foyer (login d'invité) réserve aussi le nom : un seul espace de noms.
       if (this.findAccountRecord(input.username) !== undefined) return { ok: false, reason: 'username_taken' };
       if (this.db.prepare('SELECT 1 AS n FROM profile_logins WHERE login = ?').get(input.username) !== undefined) {
@@ -484,6 +487,7 @@ export class UserStore {
       if (invite && input.inviteCode !== undefined && !redeemInvite(this.db, input.inviteCode, account.id, input.now, input.autoFriend !== false).ok) {
         throw new Error('lien de parrainage consommé en cours d\'inscription'); // annule la transaction (inatteignable : synchrone)
       }
+      if (invite && input.inviteCode !== undefined) billingSql.claimPaidSignup(this.db, input.inviteCode, account.id, input.now);
       return { ok: true, account };
     });
   }
@@ -1418,5 +1422,21 @@ export class UserStore {
 
   unmarkBillingEvent(eventId: string): void {
     billingSql.unmarkEvent(this.db, eventId);
+  }
+
+  ensurePaidSignup(write: billingSql.PaidSignupWrite, now: string): billingSql.PaidSignup {
+    return billingSql.ensurePaidSignup(this.db, write, now);
+  }
+
+  paidSignupOf(sessionId: string): billingSql.PaidSignup | undefined {
+    return billingSql.paidSignupOf(this.db, sessionId);
+  }
+
+  markPaidSignupEmailed(sessionId: string, now: string): boolean {
+    return billingSql.markPaidSignupEmailed(this.db, sessionId, now);
+  }
+
+  unmarkPaidSignupEmailed(sessionId: string): void {
+    billingSql.unmarkPaidSignupEmailed(this.db, sessionId);
   }
 }

@@ -1170,6 +1170,27 @@ export const MIGRATIONS: readonly Migration[] = [
       UPDATE forum_categories SET paid_only = 1 WHERE id = 'watch-parties';
     `,
   },
+  {
+    version: 40,
+    name: 'abonnement payé avant le compte : lien d inscription rattaché au paiement',
+    // Un visiteur sans compte paie sur Stripe ; le paiement crée un lien d'inscription (invites, sans parrain). Le compte
+    // créé avec ce lien reprend le client et l'abonnement Stripe (claimed_by).
+    sql: `
+      CREATE TABLE paid_signups (
+        checkout_session_id TEXT PRIMARY KEY,
+        invite_code TEXT NOT NULL UNIQUE,
+        customer_id TEXT,
+        subscription_id TEXT,
+        status TEXT,
+        paid_until TEXT,
+        email TEXT,
+        email_sent_at TEXT,
+        created_at TEXT NOT NULL,
+        claimed_by TEXT REFERENCES accounts(id) ON DELETE SET NULL,
+        claimed_at TEXT
+      );
+    `,
+  },
 ];
 
 /**

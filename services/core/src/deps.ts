@@ -10,8 +10,10 @@ import type { RowBlobStore } from './lt/rows.js';
 import type { SharedLimits } from './rate-limit-shared.js';
 import type { SocialEventHandler } from './user/social-v2-events.js';
 import type { HealthProbe } from './health/probes.js';
+import type { Mailer } from './billing/mail.js';
 
 /** Dépendances injectées dans l'application. Ne jamais logger ces valeurs. */
+
 export interface AppDeps {
   /** Clé de chiffrement des configurations. */
   secret: string;
@@ -57,6 +59,8 @@ export interface AppDeps {
    * (liaison absente : tests, Node, dev).
    */
   sharedLimits?: SharedLimits;
+  /** Envoi d'e-mails (Workers : Cloudflare Email Service). Absent : aucun e-mail (le lien d'inscription s'affiche seulement). */
+  mailer?: Mailer;
   /** Détection automatique des segments de saut (binaires ffmpeg, URL locales autorisées, budget) : réglages de test. */
   skipDetect?: AutoDetectOptions;
   /** Miniatures de la barre (ffmpeg, cache, origines locales autorisées en plus) : réglages de test. */

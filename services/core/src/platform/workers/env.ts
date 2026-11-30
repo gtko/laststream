@@ -22,6 +22,10 @@ export interface WorkerEnv {
   PARTY_ROOM: DurableObjectNamespace<PartyRoom>;
   /** Durable Object des métriques d'exploitation et des purges de cache (absent : métriques en mémoire de l'isolat). */
   METRICS?: DurableObjectNamespace<Metrics>;
+  /** Cloudflare Email Service (binding send_email) : e-mails de l'abonnement. Absent : aucun e-mail. */
+  EMAIL?: { send(message: { from: { email: string; name: string }; to: string; subject: string; text: string; html: string }): Promise<unknown> };
+  /** Expéditeur des e-mails (domaine déclaré dans Email Service). Absent : bonjour@laststream.app. */
+  LASTADDON_MAIL_FROM?: string;
   /** KV des caches persistants (statut AllDebrid, packs, URL émises, état de lecture). */
   CACHE: KVNamespace;
   /** Interface web (Workers Assets). */
