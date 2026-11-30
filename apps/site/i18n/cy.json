@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Un proffil i bob person, a phroffil plant wedi’i ddiogelu gan god.",
  "One subscription for the whole household.": "Un tanysgrifiad ar gyfer yr aelwyd gyfan.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Dim ond y prif broffil (neu rywun sy’n gwybod ei god) all ychwanegu proffiliau.",
- "Open Laststream": "Agor Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Agora ffilm a thapia “Chwarae”: mae dolenni’r ategyn yn ymddangos yn y panel “Ffynonellau”.",
  "Open in browser": "Agor yn y porwr",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Agor yn y porwr <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Llyfrgelloedd a rennir",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Canllawiau byr cam wrth gam i ddechrau gyda Laststream, o’th broffil cyntaf i barti gwylio gyda ffrindiau. Mae pob sgrinlun yn dangos ble i glicio.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Canllawiau byr cam wrth gam i ddechrau gyda Laststream: proffiliau, ffynonellau Stremio, teledu byw, ffrindiau, partïon gwylio a gosodiadau.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Cofrestru drwy wahoddiad yn unig. Gofynna i’r person a ddywedodd wrthyt am Laststream am docyn atgyfeirio: mae gan bob cyfrif 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Cofrestru drwy wahoddiad yn unig. Rho un o dy docynnau gwahoddiad: dolen bersonol, gyda’th nodyn a thri theitl iddynt eu darganfod.",
  "Skip to content": "Neidio i’r cynnwys",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Gall rhywun a wahoddaist gyda’th docyn ddod yn ffrind i ti gydag un clic, heb gyfnewid Enw#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Cyfresi",
  "Title": "Teitl",
  "Your turn to zap.": "Dy dro di i newid sianel.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 y mis<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 y mis<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Cofrestru drwy wahoddiad yn unig. Gofynna i’r person a ddywedodd wrthyt am Laststream am docyn atgyfeirio: mae gan bob cyfrif 2. Dim gwahoddiad? Tanysgrifia o’r dudalen hon: cei dy ddolen gofrestru yn syth ar ôl talu, ar y sgrin a thrwy e-bost.",
+ "Try 48 hours for €0.50": "Rho gynnig arni am 48 awr am €0,50",
+ "Your amount per year, in euros": "Dy swm y flwyddyn, mewn ewros"
 }

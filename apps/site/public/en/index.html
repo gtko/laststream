@@ -575,7 +575,7 @@
             <li>Friends, movie nights and watch parties.</li>
             <li>Invited by a friend: your first year is €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Open Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Try 48 hours for €0.50</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Support, I love it</p>
@@ -587,7 +587,11 @@
             <li>To start: a 48-hour trial for €0.50, cancel before the first yearly charge.</li>
             <li>The same amount every year, cancel anytime.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Pick my amount</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Your amount per year, in euros</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Pick my amount</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Self-hosted</p>
@@ -614,7 +618,7 @@
         <p class="faq-guides">Need a walkthrough? <a href="/en/guides/">Read the guides <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>How do I get an account?</summary><p>Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.</p></details>
+        <details><summary>How do I get an account?</summary><p>Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.</p></details>
         <details><summary>How much does Laststream cost?</summary><p>The online service costs €24 per year (€2 a month), as a supporter subscription that covers your whole household. Love it? With "Support, I love it" you pick your own yearly amount, from €24 with no ceiling. Invited by a friend, your first year is €12. You can also run Laststream for free on your own server: its code is public on <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Does the subscription include add-ons or content?</summary><p>No. Laststream does not provide or install any Stremio add-ons and hosts no content. The subscription pays for the service: accounts, sync, apps and servers. You add the sources you use yourself.</p></details>
         <details><summary>Does Laststream provide movies and TV shows?</summary><p>No. Laststream hosts no content: it is a player and catalog that read the extensions you configure yourself. You are responsible for what you add and for respecting copyright laws in your country.</p></details>

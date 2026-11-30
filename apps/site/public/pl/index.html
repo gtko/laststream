@@ -570,7 +570,7 @@
             <li>Znajomi, wieczory filmowe i wspólne oglądanie.</li>
             <li>Zaproszony przez znajomego: Twój pierwszy rok kosztuje 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Otwórz Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Wypróbuj 48 godzin za 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Wsparcie, uwielbiam to</p>
@@ -582,7 +582,11 @@
             <li>Na początek: 48 godzin próby za 0,50 €, z możliwością anulowania przed pierwszą roczną opłatą.</li>
             <li>Ta sama kwota co roku, anulujesz w dowolnym momencie.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Wybierz własną kwotę</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Twoja kwota roczna, w euro</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Wybierz własną kwotę</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Samodzielny hosting</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Potrzebujesz przewodnika? <a href="/pl/guides/">Przeczytaj poradniki <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Jak zdobyć konto?</summary><p>Rejestracja odbywa się na zaproszenie. Poproś osobę, która opowiedziała Ci o Laststream, o bilet polecający: każde konto ma ich 2.</p></details>
+        <details><summary>Jak zdobyć konto?</summary><p>Rejestracja odbywa się na zaproszenie. Poproś osobę, która opowiedziała Ci o Laststream, o bilet polecający: każde konto ma ich 2. Nie masz zaproszenia? Zasubskrybuj na tej stronie: link do rejestracji dostaniesz zaraz po płatności, na ekranie i e-mailem.</p></details>
         <details><summary>Ile kosztuje Laststream?</summary><p>Usługa online kosztuje 24 € rocznie (2 € miesięcznie), jako subskrypcja wspierającego, obejmująca całe gospodarstwo domowe. Uwielbiasz ją? Przy „Wsparcie, uwielbiam to” wybierasz własną kwotę roczną, od 24 € bez górnego limitu. Zaproszony przez znajomego płacisz za pierwszy rok 12 €. Możesz też uruchomić Laststream za darmo na własnym serwerze: jego kod jest publiczny na <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Czy subskrypcja obejmuje dodatki lub treści?</summary><p>Nie. Laststream nie dostarcza ani nie instaluje żadnych dodatków Stremio i nie udostępnia treści. Subskrypcja płaci za usługę: konta, synchronizację, aplikacje i serwery. Źródła dodajesz samodzielnie.</p></details>
         <details><summary>Czy Laststream udostępnia filmy i seriale?</summary><p>Nie. Laststream nie udostępnia treści: to odtwarzacz i katalog, które odczytują dodatki, jakie sam skonfigurujesz. Odpowiadasz za to, co dodajesz, i za przestrzeganie praw autorskich w swoim kraju.</p></details>

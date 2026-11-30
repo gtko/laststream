@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "פרופיל לכל אדם, ופרופיל ילדים מוגן בקוד.",
  "One subscription for the whole household.": "מנוי אחד לכל משק הבית.",
  "Only the main profile (or someone who knows its code) can add profiles.": "רק הפרופיל הראשי (או מי שמכיר את הקוד שלו) יכול להוסיף פרופילים.",
- "Open Laststream": "פתח את Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "פתח סרט והקש “הפעל”: הקישורים של התוסף מופיעים בלוח “מקורות”.",
  "Open in browser": "פתח בדפדפן",
  "Open in browser <span aria-hidden=\"true\">→</span>": "פתח בדפדפן <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "ספריות משותפות",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "מדריכים קצרים, צעד אחר צעד, להתחלה עם Laststream: מהפרופיל הראשון ועד צפייה משותפת עם חברים. בכל צילום מסך רואים איפה ללחוץ.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "מדריכים קצרים, צעד אחר צעד, להתחלה עם Laststream: פרופילים, מקורות Stremio, טלוויזיה חיה, חברים, צפיות משותפות והגדרות.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "ההרשמה היא בהזמנה. בקש מהאדם שסיפר לך על Laststream הזמנת הפניה: לכל חשבון יש 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "ההרשמה היא בהזמנה. תן אחת מהזמנות ההזמנה שלך: קישור אישי, עם ההערה שלך ושלושה כותרים לגילוי.",
  "Skip to content": "דלג לתוכן",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "מי שהזמנת עם אחת מההזמנות שלך יכול להפוך לחבר שלך בלחיצה אחת, בלי להחליף Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "סדרות",
  "Title": "פרטים",
  "Your turn to zap.": "תורך לזפזפ.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 בחודש<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 בחודש<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "ההרשמה היא בהזמנה. בקש מהאדם שסיפר לך על Laststream הזמנת הפניה: לכל חשבון יש 2. אין לך הזמנה? אפשר להירשם כמנוי מהעמוד הזה: קישור ההרשמה מגיע מיד אחרי התשלום, על המסך ובאימייל.",
+ "Try 48 hours for €0.50": "לנסות 48 שעות ב־0.50 €",
+ "Your amount per year, in euros": "הסכום השנתי שלך, באירו"
 }

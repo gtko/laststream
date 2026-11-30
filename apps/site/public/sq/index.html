@@ -570,7 +570,7 @@
             <li>Miqtë, netët e filmave dhe shikimet së bashku.</li>
             <li>Ftuar nga një mik: viti yt i parë është €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Hap Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Provo 48 orë për 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Mbështet, më pëlqen</p>
@@ -582,7 +582,11 @@
             <li>Për të filluar: provë 48 orë për 0,50 €, e anulueshme para pagesës së parë vjetore.</li>
             <li>E njëjta shumë çdo vit, anulo në çdo kohë.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Zgjidh shumën time</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Shuma jote vjetore, në euro</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Zgjidh shumën time</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Vetë-strehuar</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Të duhet një udhëzim? <a href="/sq/guides/">Lexo udhëzuesit <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Si marr një llogari?</summary><p>Regjistrimi bëhet me ftesë. Kërko nga personi që të ka folur për Laststream një ftesë referimi: çdo llogari ka 2.</p></details>
+        <details><summary>Si marr një llogari?</summary><p>Regjistrimi bëhet me ftesë. Kërko nga personi që të ka folur për Laststream një ftesë referimi: çdo llogari ka 2. Nuk ke ftesë? Abonohu nga kjo faqe: e merr lidhjen e regjistrimit menjëherë pas pagesës, në ekran dhe me email.</p></details>
         <details><summary>Sa kushton Laststream?</summary><p>Shërbimi online kushton €24 në vit (€2 në muaj), si abonim mbështetësi që mbulon gjithë familjen tënde. Të pëlqen? Me „Mbështet, më pëlqen“ zgjedh shumën tënde vjetore, nga €24 pa kufi. Nëse je ftuar nga një mik, viti yt i parë është €12. Mund ta përdorësh Laststream falas edhe në serverin tënd: kodi i tij është publik në <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>A përfshin abonimi shtesa ose përmbajtje?</summary><p>Jo. Laststream nuk ofron dhe nuk instalon asnjë shtesë Stremio dhe nuk strehon përmbajtje. Abonimi paguan për shërbimin: llogaritë, sinkronizimin, aplikacionet dhe serverat. Burimet që përdor i shton vetë.</p></details>
         <details><summary>A ofron Laststream filma dhe serialë?</summary><p>Jo. Laststream nuk strehon përmbajtje: është një luajtës dhe katalog që lexon zgjerimet që konfiguron vetë. Ti je përgjegjës për atë që shton dhe për respektimin e ligjeve të të drejtës së autorit në vendin tënd.</p></details>

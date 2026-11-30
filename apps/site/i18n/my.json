@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "လူတစ်ယောက်လျှင် ပရိုဖိုင်တစ်ခု၊ ကုဒ်ဖြင့် ကာကွယ်ထားသော ကလေးပရိုဖိုင်။",
  "One subscription for the whole household.": "အိမ်ထောင်စုတစ်ခုလုံးအတွက် စာရင်းသွင်းခ တစ်ခု။",
  "Only the main profile (or someone who knows its code) can add profiles.": "ပင်မပရိုဖိုင် (သို့မဟုတ် ၎င်း၏ကုဒ်ကို သိသူ) သာ ပရိုဖိုင်များ ထည့်နိုင်သည်။",
- "Open Laststream": "Laststream ကို ဖွင့်ပါ",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "ရုပ်ရှင်တစ်ခုဖွင့်ပြီး “Play” ကို နှိပ်ပါ — addon ၏ လင့်ခ်များသည် “ရင်းမြစ်များ” panel တွင် ပေါ်လာမည်။",
  "Open in browser": "ဘရောင်ဇာတွင် ဖွင့်ရန်",
  "Open in browser <span aria-hidden=\"true\">→</span>": "ဘရောင်ဇာတွင် ဖွင့်ရန် <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "မျှဝေထားသော စာကြည့်တိုက်များ",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Laststream ကို စတင်ရန် အဆင့်ဆင့် လမ်းညွှန်တိုများ — ပထမပရိုဖိုင်မှ သူငယ်ချင်းများနှင့် အတူကြည့်ပွဲအထိ။ screenshot တိုင်းက နှိပ်ရမည့်နေရာကို ပြသည်။",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Laststream ကို စတင်ရန် အဆင့်ဆင့် လမ်းညွှန်တိုများ — ပရိုဖိုင်များ၊ Stremio ရင်းမြစ်များ၊ တိုက်ရိုက် TV၊ သူငယ်ချင်းများ၊ အတူကြည့်ပွဲများနှင့် ဆက်တင်များ။",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "စာရင်းသွင်းခြင်းသည် ဖိတ်ကြားမှုဖြင့်သာ ဖြစ်သည်။ Laststream အကြောင်း ပြောပြခဲ့သူထံမှ ညွှန်းဆိုလက်မှတ် တောင်းပါ — အကောင့်တစ်ခုလျှင် 2 ခုရှိသည်။",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "စာရင်းသွင်းခြင်းသည် ဖိတ်ကြားမှုဖြင့်သာ။ ဖိတ်ကြားလက်မှတ်တစ်ခု ပေးပါ — ကိုယ်ပိုင်လင့်ခ်တစ်ခု၊ မှတ်ချက်နှင့် ရှာဖွေရန် ခေါင်းစဉ်သုံးခုပါသည်။",
  "Skip to content": "အကြောင်းအရာသို့ ကျော်ရန်",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "လက်မှတ်တစ်ခုဖြင့် ဖိတ်ခဲ့သူသည် Name#TAG မလဲလှယ်ဘဲ တစ်ချက်နှိပ်ဖြင့် သူငယ်ချင်း ဖြစ်နိုင်သည်။",
@@ -593,5 +591,8 @@
  "Series": "ဇာတ်လမ်းတွဲ",
  "Title": "အသေးစိတ်",
  "Your turn to zap.": "ချန်နယ်ပြောင်းဖို့ ကိုယ့်အလှည့်။",
- "€2 a month<span class=\"prix-dot\">.</span>": "တစ်လ €2<span class=\"prix-dot\">။</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "တစ်လ €2<span class=\"prix-dot\">။</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "စာရင်းသွင်းခြင်းသည် ဖိတ်ကြားမှုဖြင့်သာ ဖြစ်သည်။ Laststream အကြောင်း ပြောပြခဲ့သူထံမှ ညွှန်းဆိုလက်မှတ် တောင်းပါ — အကောင့်တစ်ခုလျှင် 2 ခုရှိသည်။ ဖိတ်ကြားမှု မရှိဘူးလား။ ဤစာမျက်နှာမှ စာရင်းသွင်းပါ — ငွေပေးချေပြီးသည်နှင့် စာရင်းသွင်းလင့်ခ်ကို မျက်နှာပြင်ပေါ်နှင့် အီးမေးလ်ဖြင့် ရရှိပါမည်။",
+ "Try 48 hours for €0.50": "0,50 € ဖြင့် ၄၈ နာရီ စမ်းသုံးရန်",
+ "Your amount per year, in euros": "တစ်နှစ်အတွက် သင့်ပမာဏ (ယူရို)"
 }

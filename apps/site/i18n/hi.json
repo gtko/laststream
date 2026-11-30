@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "हर व्यक्ति की एक प्रोफ़ाइल, और एक कोड से सुरक्षित बच्चों की प्रोफ़ाइल।",
  "One subscription for the whole household.": "पूरे घर के लिए एक सदस्यता।",
  "Only the main profile (or someone who knows its code) can add profiles.": "सिर्फ़ मुख्य प्रोफ़ाइल (या उसका कोड जानने वाला कोई) प्रोफ़ाइल जोड़ सकता है।",
- "Open Laststream": "Laststream खोलो",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "कोई फ़िल्म खोलो और “प्ले” टैप करो: ऐडऑन के लिंक “स्रोत” पैनल में दिखते हैं।",
  "Open in browser": "ब्राउज़र में खोलो",
  "Open in browser <span aria-hidden=\"true\">→</span>": "ब्राउज़र में खोलो <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "साझा लाइब्रेरी",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Laststream शुरू करने के लिए छोटी चरण-दर-चरण गाइड, तुम्हारी पहली प्रोफ़ाइल से दोस्तों के साथ वॉच पार्टी तक। हर स्क्रीनशॉट दिखाता है कि कहाँ क्लिक करना है।",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Laststream शुरू करने के लिए छोटी चरण-दर-चरण गाइड: प्रोफ़ाइल, Stremio स्रोत, लाइव टीवी, दोस्त, वॉच पार्टी और सेटिंग्स।",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "साइन-अप आमंत्रण से होता है। जिसने तुम्हें Laststream के बारे में बताया, उससे रेफ़रल टिकट माँगो: हर अकाउंट के पास 2 होते हैं।",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "साइन-अप आमंत्रण से होता है। अपने आमंत्रण टिकटों में से एक दो: निजी लिंक, तुम्हारे नोट और उनके खोजने के लिए तीन शीर्षकों के साथ।",
  "Skip to content": "सामग्री पर जाओ",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "तुम्हारे टिकट से बुलाया गया कोई व्यक्ति Name#TAG बदले बिना एक क्लिक में तुम्हारा दोस्त बन सकता है।",
@@ -593,5 +591,8 @@
  "Series": "सीरीज़",
  "Title": "विवरण",
  "Your turn to zap.": "अब चैनल बदलने की बारी तुम्हारी।",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 प्रति माह<span class=\"prix-dot\">।</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 प्रति माह<span class=\"prix-dot\">।</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "साइन-अप आमंत्रण से होता है। जिसने तुम्हें Laststream के बारे में बताया, उससे रेफ़रल टिकट माँगो: हर अकाउंट के पास 2 होते हैं। आमंत्रण नहीं है? इसी पेज से सदस्यता लो: भुगतान के तुरंत बाद तुम्हें साइन-अप लिंक स्क्रीन पर और ईमेल से मिल जाता है।",
+ "Try 48 hours for €0.50": "0,50 € में 48 घंटे आज़माओ",
+ "Your amount per year, in euros": "तुम्हारी सालाना राशि, यूरो में"
 }

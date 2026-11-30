@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Kişi başına bir profil ve bir kodla korunan çocuk profili.",
  "One subscription for the whole household.": "Tüm hane için tek abonelik.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Yalnızca ana profil (veya kodunu bilen biri) profil ekleyebilir.",
- "Open Laststream": "Laststream’i aç",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Bir film aç ve “Oynat”a dokun: eklentinin bağlantıları “Kaynaklar” panelinde görünür.",
  "Open in browser": "Tarayıcıda aç",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Tarayıcıda aç <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Paylaşılan kütüphaneler",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "İlk profilinden arkadaşlarınla izleme partisine kadar Laststream’e başlamak için kısa adım adım rehberler. Her ekran görüntüsü nereye tıklayacağını gösterir.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Laststream’e başlamak için kısa adım adım rehberler: profiller, Stremio kaynakları, canlı TV, arkadaşlar, izleme partileri ve ayarlar.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Kayıt davetle yapılır. Sana Laststream’i anlatan kişiden bir yönlendirme bileti iste: her hesabın 2 bileti var.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Kayıt davetle yapılır. Davet biletlerinden birini ver: kişisel bir bağlantı, notun ve keşfetmeleri için üç içerikle.",
  "Skip to content": "İçeriğe atla",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Biletlerinden biriyle davet ettiğin biri, Ad#ETİKET değiştirmeden tek tıklamayla arkadaşın olabilir.",
@@ -593,5 +591,8 @@
  "Series": "Diziler",
  "Title": "Detay",
  "Your turn to zap.": "Kanal değiştirme sırası sizde.",
- "€2 a month<span class=\"prix-dot\">.</span>": "Ayda 2 €<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "Ayda 2 €<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Kayıt davetle yapılır. Sana Laststream’i anlatan kişiden bir yönlendirme bileti iste: her hesabın 2 bileti var. Davetin yok mu? Bu sayfadan abone ol: kayıt bağlantın ödemeden hemen sonra ekranda ve e-postayla gelir.",
+ "Try 48 hours for €0.50": "0,50 € karşılığında 48 saat dene",
+ "Your amount per year, in euros": "Yıllık tutarın, euro olarak"
 }

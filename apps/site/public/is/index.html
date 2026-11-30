@@ -570,7 +570,7 @@
             <li>Vinir, bíókvöld og watch party.</li>
             <li>Boðið af vini: fyrsta árið þitt kostar €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Opna Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Prófaðu í 48 klst. fyrir 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Styðja, mér finnst þetta frábært</p>
@@ -582,7 +582,11 @@
             <li>Til að byrja: 48 klst. prufa fyrir 0,50 €, hægt að segja upp fyrir fyrsta árgjald.</li>
             <li>Sama upphæð á hverju ári, hægt er að hætta hvenær sem er.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Veldu upphæðina mína</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Upphæðin þín á ári, í evrum</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Veldu upphæðina mína</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Sjálfhýst</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Þarftu leiðsögn? <a href="/is/guides/">Lestu leiðbeiningarnar <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Hvernig fæ ég aðgang?</summary><p>Skráning fer fram með boði. Biddu þann sem sagði þér frá Laststream um tilvísunarmiða: hver aðgangur hefur 2.</p></details>
+        <details><summary>Hvernig fæ ég aðgang?</summary><p>Skráning fer fram með boði. Biddu þann sem sagði þér frá Laststream um tilvísunarmiða: hver aðgangur hefur 2. Ekkert boð? Gerstu áskrifandi á þessari síðu: þú færð skráningartengilinn strax eftir greiðslu, á skjánum og í tölvupósti.</p></details>
         <details><summary>Hvað kostar Laststream?</summary><p>Netþjónustan kostar €24 á ári (€2 á mánuði), sem stuðningsáskrift sem nær yfir allt heimilið. Finnst þér hún frábær? Með „Styðja, mér finnst þetta frábært“ velur þú þína eigin árlegu upphæð, frá €24 án efri marka. Ef þú ert boðinn af vini er fyrsta árið þitt €12. Þú getur líka keyrt Laststream ókeypis á þínum eigin netþjóni: kóðinn er opinn á <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Inniheldur áskriftin viðbætur eða efni?</summary><p>Nei. Laststream veitir ekki og setur ekki upp neinar Stremio-viðbætur og hýsir ekkert efni. Áskriftin greiðir fyrir þjónustuna: aðganga, samstillingu, forrit og netþjóna. Þú bætir sjálf(ur) við þeim uppsprettum sem þú notar.</p></details>
         <details><summary>Veitir Laststream kvikmyndir og sjónvarpsþætti?</summary><p>Nei. Laststream hýsir ekkert efni: það er spilari og safn sem lesa þær viðbætur sem þú stillir sjálf(ur). Þú berð ábyrgð á því sem þú bætir við og á því að virða höfundarréttarlög í þínu landi.</p></details>

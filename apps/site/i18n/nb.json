@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "En profil per person, og en barneprofil beskyttet med en kode.",
  "One subscription for the whole household.": "Ett abonnement for hele husstanden.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Bare hovedprofilen (eller noen som kjenner koden) kan legge til profiler.",
- "Open Laststream": "Åpne Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Åpne en film og trykk på «Spill av»: tilleggets lenker vises i panelet «Kilder».",
  "Open in browser": "Åpne i nettleser",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Åpne i nettleser <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Delte biblioteker",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Korte trinnvise guider for å komme i gang med Laststream, fra din første profil til et titteselskap med venner. Hvert skjermbilde viser hvor du skal klikke.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Korte trinnvise guider for å komme i gang med Laststream: profiler, Stremio-kilder, direkte-TV, venner, titteselskap og innstillinger.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registrering skjer etter invitasjon. Spør personen som fortalte deg om Laststream om en henvisningsinvitasjon: hver konto har 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Registrering skjer etter invitasjon. Gi en av invitasjonene dine: en personlig lenke, med notatet ditt og tre titler de kan oppdage.",
  "Skip to content": "Hopp til innhold",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Noen du har invitert med en av invitasjonene dine, kan bli vennen din med ett klikk, uten å bytte Navn#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Serier",
  "Title": "Tittel",
  "Your turn to zap.": "Din tur til å zappe.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € i måneden<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € i måneden<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Registrering skjer etter invitasjon. Spør personen som fortalte deg om Laststream om en henvisningsinvitasjon: hver konto har 2. Ingen invitasjon? Abonner her på siden: du får registreringslenken rett etter betalingen, på skjermen og på e-post.",
+ "Try 48 hours for €0.50": "Prøv 48 timer for 0,50 €",
+ "Your amount per year, in euros": "Ditt beløp per år, i euro"
 }

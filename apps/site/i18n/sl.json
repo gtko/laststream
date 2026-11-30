@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "En profil na osebo in otroški profil, zaščiten s kodo.",
  "One subscription for the whole household.": "Ena naročnina za celo gospodinjstvo.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Profile lahko dodaja samo glavni profil (ali nekdo, ki pozna njegovo kodo).",
- "Open Laststream": "Odpri Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Odpri film in tapni „Predvajaj“: povezave dodatka se prikažejo v panelu „Viri“.",
  "Open in browser": "Odpri v brskalniku",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Odpri v brskalniku <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Skupne knjižnice",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Kratki vodniki po korakih za začetek z Laststream, od prvega profila do skupnega gledanja s prijatelji. Vsak posnetek zaslona kaže, kam klikniti.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Kratki vodniki po korakih za začetek z Laststream: profili, viri Stremio, TV v živo, prijatelji, skupna gledanja in nastavitve.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registracija je z vabilom. Vprašaj osebo, ki ti je povedala za Laststream, za vabilo za priporočilo: vsak račun ima 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Registracija je z vabilom. Podari eno od svojih vabil: osebno povezavo s tvojim sporočilom in tremi naslovi, ki jih bo odkril.",
  "Skip to content": "Preskoči na vsebino",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Nekdo, ki si ga povabil z enim od svojih vabil, lahko postane tvoj prijatelj z enim klikom, brez zamenjave Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Serije",
  "Title": "Naslov",
  "Your turn to zap.": "Zdaj preklapljaš ti.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € na mesec<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € na mesec<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Registracija je z vabilom. Vprašaj osebo, ki ti je povedala za Laststream, za vabilo za priporočilo: vsak račun ima 2. Nimaš vabila? Naroči se na tej strani: povezavo za registracijo prejmeš takoj po plačilu, na zaslonu in po e-pošti.",
+ "Try 48 hours for €0.50": "Preizkusi 48 ur za 0,50 €",
+ "Your amount per year, in euros": "Tvoj letni znesek, v evrih"
 }

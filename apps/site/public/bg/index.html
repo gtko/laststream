@@ -570,7 +570,7 @@
             <li>Приятели, вечери на кино и съвместно гледане.</li>
             <li>Поканен от приятел: първата ти година е 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Отвори Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Пробвай 48 часа за 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Поддръжка, обичам го</p>
@@ -582,7 +582,11 @@
             <li>За начало: пробен период от 48 часа за 0,50 €, с отказ преди първото годишно плащане.</li>
             <li>Същата сума всяка година, отказ по всяко време.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Избери моята сума</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Твоята сума на година, в евро</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Избери моята сума</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Собствен сървър</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Нужно ти е ръководство? <a href="/bg/guides/">Прочети ръководствата <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Как да получа акаунт?</summary><p>Регистрацията е по покана. Попитай човека, който ти разказа за Laststream, за билет за препоръка: всеки акаунт има 2.</p></details>
+        <details><summary>Как да получа акаунт?</summary><p>Регистрацията е по покана. Попитай човека, който ти разказа за Laststream, за билет за препоръка: всеки акаунт има 2. Нямаш покана? Абонирай се от тази страница: получаваш линка си за регистрация веднага след плащането, на екрана и по имейл.</p></details>
         <details><summary>Колко струва Laststream?</summary><p>Онлайн услугата струва 24 € годишно (2 € на месец) като абонамент за поддръжници, който покрива цялото домакинство. Обичаш я? С „Поддръжка, обичам го“ избираш своя годишна сума, от 24 € без таван. Поканен от приятел, първата ти година е 12 €. Можеш и да пускаш Laststream безплатно на собствен сървър: кодът му е публичен в <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Включва ли абонаментът добавки или съдържание?</summary><p>Не. Laststream не предоставя и не инсталира никакви добавки за Stremio и не хоства съдържание. Абонаментът плаща за услугата: акаунти, синхронизация, приложения и сървъри. Добавяш сам източниците, които използваш.</p></details>
         <details><summary>Предоставя ли Laststream филми и сериали?</summary><p>Не. Laststream не хоства съдържание: това е плейър и каталог, които четат разширенията, които ти настройваш. Ти отговаряш за това, което добавяш, и за спазването на авторските права във твоята държава.</p></details>

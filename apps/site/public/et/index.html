@@ -570,7 +570,7 @@
             <li>Sõbrad, filmiõhtud ja ühised vaatamised.</li>
             <li>Sõbra kutsel: sinu esimene aasta maksab 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Ava Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Proovi 48 tundi 0,50 € eest</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Toeta, mulle meeldib see</p>
@@ -582,7 +582,11 @@
             <li>Alustuseks: 48-tunnine prooviaeg hinnaga 0,50 €, tühistatav enne esimest aastamakset.</li>
             <li>Sama summa igal aastal, tühistada saab igal ajal.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Vali oma summa</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Sinu summa aastas, eurodes</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Vali oma summa</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Isemajutatav</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Vajad juhendit? <a href="/et/guides/">Loe juhendeid <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Kuidas ma konto saan?</summary><p>Registreerimine toimub kutse alusel. Küsi inimeselt, kes sulle Laststreamist rääkis, soovituskutse: igal kontol on neid 2.</p></details>
+        <details><summary>Kuidas ma konto saan?</summary><p>Registreerimine toimub kutse alusel. Küsi inimeselt, kes sulle Laststreamist rääkis, soovituskutse: igal kontol on neid 2. Kutset pole? Telli siinsamas lehel: registreerimislingi saad kohe pärast makset, ekraanil ja e-postiga.</p></details>
         <details><summary>Kui palju Laststream maksab?</summary><p>Veebiteenus maksab 24 € aastas (2 € kuus) toetaja tellimusena, mis katab kogu leibkonna. Meeldib? Valikuga „Toeta, mulle meeldib see“ saad valida oma aastasumma, alates 24 €, ülempiirita. Sõbra kutsel on sinu esimene aasta 12 €. Võid Laststreami ka tasuta käivitada oma serveris: selle kood on avalik <a href="https://github.com/gtko/laststream" rel="noopener">GitHubis</a>.</p></details>
         <details><summary>Kas tellimus sisaldab lisamooduleid või sisu?</summary><p>Ei. Laststream ei paku ega paigalda ühtegi Stremio lisamoodulit ega majuta sisu. Tellimus maksab teenuse eest: kontod, sünkroonimine, rakendused ja serverid. Lisad ise allikad, mida kasutad.</p></details>
         <details><summary>Kas Laststream pakub filme ja telesarju?</summary><p>Ei. Laststream ei majuta sisu: see on mängija ja kataloog, mis loevad sinu enda seadistatud laiendusi. Vastutad selle eest, mida lisad, ja oma riigi autoriõiguse seaduste järgimise eest.</p></details>

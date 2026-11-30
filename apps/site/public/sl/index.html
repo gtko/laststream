@@ -570,7 +570,7 @@
             <li>Prijatelji, filmski večeri in skupna gledanja.</li>
             <li>Povabljen od prijatelja: tvoje prvo leto stane 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Odpri Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Preizkusi 48 ur za 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Podpri, všeč mi je</p>
@@ -582,7 +582,11 @@
             <li>Za začetek: 48-urni preizkus za 0,50 €, preklic mogoč pred prvim letnim plačilom.</li>
             <li>Vsako leto enak znesek, prekličeš kadarkoli.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Izberi svoj znesek</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Tvoj letni znesek, v evrih</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Izberi svoj znesek</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Samogostovanje</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Potrebuješ sprehod? <a href="/sl/guides/">Preberi vodnike <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Kako pridobim račun?</summary><p>Registracija je z vabilom. Vprašaj osebo, ki ti je povedala za Laststream, za vabilo za priporočilo: vsak račun ima 2.</p></details>
+        <details><summary>Kako pridobim račun?</summary><p>Registracija je z vabilom. Vprašaj osebo, ki ti je povedala za Laststream, za vabilo za priporočilo: vsak račun ima 2. Nimaš vabila? Naroči se na tej strani: povezavo za registracijo prejmeš takoj po plačilu, na zaslonu in po e-pošti.</p></details>
         <details><summary>Koliko stane Laststream?</summary><p>Spletna storitev stane 24 € na leto (2 € na mesec), kot naročnina podpornika, ki pokriva celo gospodinjstvo. Všeč ti je? Z „Podpri, všeč mi je“ izbereš svoj letni znesek, od 24 € brez zgornje meje. Povabljen od prijatelja plačaš prvo leto 12 €. Laststream lahko brezplačno poganjaš tudi na svojem strežniku: njegova koda je javna na <a href="https://github.com/gtko/laststream" rel="noopener">GitHubu</a>.</p></details>
         <details><summary>Ali naročnina vključuje dodatke ali vsebine?</summary><p>Ne. Laststream ne ponuja in ne namešča nobenih dodatkov Stremio ter ne gosti vsebin. Naročnina plačuje storitev: račune, sinhronizacijo, aplikacije in strežnike. Vire, ki jih uporabljaš, dodaš sam.</p></details>
         <details><summary>Ali Laststream ponuja filme in serije?</summary><p>Ne. Laststream ne gosti vsebin: je predvajalnik in katalog, ki bereta razširitve, ki jih sam nastaviš. Odgovoren si za to, kar dodaš, in za spoštovanje zakonov o avtorskih pravicah v svoji državi.</p></details>

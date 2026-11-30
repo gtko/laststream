@@ -570,7 +570,7 @@
             <li>חברים, ערבי סרטים וצפיות משותפות.</li>
             <li>הוזמנת על ידי חבר: השנה הראשונה שלך עולה €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">פתח את Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">לנסות 48 שעות ב־0.50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">לתמוך, אני אוהב את זה</p>
@@ -582,7 +582,11 @@
             <li>להתחלה: ניסיון של 48 שעות ב־0.50 €, עם ביטול לפני החיוב השנתי הראשון.</li>
             <li>אותו סכום בכל שנה, ביטול בכל עת.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">בחר את הסכום שלי</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">הסכום השנתי שלך, באירו</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">בחר את הסכום שלי</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">התקנה עצמית</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">צריך הדרכה? <a href="/he/guides/">קרא את המדריכים <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>איך מקבלים חשבון?</summary><p>ההרשמה היא בהזמנה. בקש מהאדם שסיפר לך על Laststream הזמנת הפניה: לכל חשבון יש 2.</p></details>
+        <details><summary>איך מקבלים חשבון?</summary><p>ההרשמה היא בהזמנה. בקש מהאדם שסיפר לך על Laststream הזמנת הפניה: לכל חשבון יש 2. אין לך הזמנה? אפשר להירשם כמנוי מהעמוד הזה: קישור ההרשמה מגיע מיד אחרי התשלום, על המסך ובאימייל.</p></details>
         <details><summary>כמה עולה Laststream?</summary><p>השירות המקוון עולה €24 לשנה (€2 בחודש), כמנוי תומך שמכסה את כל משק הבית. אוהב את זה? עם “לתמוך, אני אוהב את זה” אתה בוחר את הסכום השנתי שלך, מ-€24 ללא תקרה. מוזמן על ידי חבר, השנה הראשונה שלך עולה €12. אפשר גם להריץ את Laststream בחינם על השרת שלך: הקוד שלה פתוח ב-<a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>האם המנוי כולל תוספים או תוכן?</summary><p>לא. Laststream אינה מספקת ואינה מתקינה תוספי Stremio, ואינה מאחסנת תוכן. המנוי משלם עבור השירות: חשבונות, סנכרון, אפליקציות ושרתים. אתה מוסיף בעצמך את המקורות שבהם אתה משתמש.</p></details>
         <details><summary>האם Laststream מספקת סרטים וסדרות?</summary><p>לא. Laststream לא מאחסנת תוכן: היא נגן וקטלוג שקוראים את התוספים שאתה מגדיר בעצמך. אתה אחראי למה שאתה מוסיף ולכיבוד חוקי זכויות היוצרים במדינתך.</p></details>

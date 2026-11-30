@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Satu profil per orang, dan profil anak yang dilindungi kode.",
  "One subscription for the whole household.": "Satu langganan untuk seluruh rumah tangga.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Hanya profil utama (atau seseorang yang tahu kodenya) yang bisa menambahkan profil.",
- "Open Laststream": "Buka Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Buka sebuah film dan ketuk «Putar»: tautan dari add-on muncul di panel «Sumber».",
  "Open in browser": "Buka di browser",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Buka di browser <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Pustaka bersama",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Panduan singkat langkah demi langkah untuk memulai dengan Laststream, dari profil pertamamu hingga watch party bersama teman. Setiap tangkapan layar menunjukkan di mana harus mengklik.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Panduan singkat langkah demi langkah untuk memulai dengan Laststream: profil, sumber Stremio, TV langsung, teman, watch party, dan pengaturan.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Pendaftaran dengan undangan. Mintalah undangan rujukan kepada orang yang memberitahumu tentang Laststream: setiap akun memiliki 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Pendaftaran dengan undangan. Berikan salah satu undanganmu: tautan pribadi, dengan catatanmu dan tiga judul untuk mereka jelajahi.",
  "Skip to content": "Lewati ke konten",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Seseorang yang kamu undang dengan salah satu undanganmu bisa menjadi temanmu dalam satu klik, tanpa bertukar Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Serial",
  "Title": "Detail",
  "Your turn to zap.": "Giliranmu ganti saluran.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 sebulan<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 sebulan<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Pendaftaran dengan undangan. Mintalah undangan rujukan kepada orang yang memberitahumu tentang Laststream: setiap akun memiliki 2. Tidak punya undangan? Berlanggananlah dari halaman ini: kamu menerima tautan pendaftaran tepat setelah pembayaran, di layar dan lewat email.",
+ "Try 48 hours for €0.50": "Coba 48 jam seharga €0,50",
+ "Your amount per year, in euros": "Jumlahmu per tahun, dalam euro"
 }

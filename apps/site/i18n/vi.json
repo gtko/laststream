@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Một hồ sơ cho mỗi người, và một hồ sơ trẻ em được bảo vệ bằng mã.",
  "One subscription for the whole household.": "Một gói đăng ký cho cả hộ gia đình.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Chỉ hồ sơ chính (hoặc người biết mã của nó) mới có thể thêm hồ sơ.",
- "Open Laststream": "Mở Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Mở một bộ phim và nhấn «Phát»: các liên kết của tiện ích bổ sung hiện trong bảng «Nguồn».",
  "Open in browser": "Mở trong trình duyệt",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Mở trong trình duyệt <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Thư viện chia sẻ",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Các hướng dẫn ngắn từng bước để bắt đầu với Laststream, từ hồ sơ đầu tiên đến buổi xem chung với bạn bè. Mỗi ảnh chụp màn hình đều chỉ rõ nơi cần nhấn.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Các hướng dẫn ngắn từng bước để bắt đầu với Laststream: hồ sơ, nguồn Stremio, TV trực tiếp, bạn bè, buổi xem chung và cài đặt.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Đăng ký theo lời mời. Hãy hỏi người đã giới thiệu Laststream cho bạn một vé giới thiệu: mỗi tài khoản có 2 vé.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Đăng ký theo lời mời. Tặng một trong các vé mời của bạn: một liên kết cá nhân, kèm lời nhắn và ba nội dung để họ khám phá.",
  "Skip to content": "Chuyển đến nội dung",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Một người bạn mà bạn đã mời bằng một trong các vé của mình có thể trở thành bạn của bạn chỉ với một cú nhấp, không cần trao đổi Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Phim bộ",
  "Title": "Chi tiết",
  "Your turn to zap.": "Đến lượt bạn chuyển kênh.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 mỗi tháng<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 mỗi tháng<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Đăng ký theo lời mời. Hãy hỏi người đã giới thiệu Laststream cho bạn một vé giới thiệu: mỗi tài khoản có 2 vé. Chưa có lời mời? Đăng ký gói ngay trên trang này: bạn nhận được liên kết đăng ký ngay sau khi thanh toán, trên màn hình và qua email.",
+ "Try 48 hours for €0.50": "Dùng thử 48 giờ với 0,50 €",
+ "Your amount per year, in euros": "Số tiền mỗi năm của bạn, tính bằng euro"
 }

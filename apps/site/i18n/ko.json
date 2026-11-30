@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "사람마다 프로필 하나씩, 그리고 코드로 보호되는 키즈 프로필.",
  "One subscription for the whole household.": "가족 전체를 위한 구독 하나.",
  "Only the main profile (or someone who knows its code) can add profiles.": "메인 프로필(또는 그 코드를 아는 사람)만 프로필을 추가할 수 있어요.",
- "Open Laststream": "Laststream 열기",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "영화를 열고 “재생”을 누르면 애드온의 링크가 “소스” 패널에 나타나요.",
  "Open in browser": "브라우저에서 열기",
  "Open in browser <span aria-hidden=\"true\">→</span>": "브라우저에서 열기 <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "공유 라이브러리",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "첫 프로필부터 친구와 함께하는 워치 파티까지, Laststream을 시작하는 짧은 단계별 가이드. 모든 스크린샷에서 어디를 클릭할지 보여 줘요.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Laststream을 시작하는 짧은 단계별 가이드: 프로필, Stremio 소스, 실시간 TV, 친구, 워치 파티, 설정.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "가입은 초대로만 가능해요. Laststream을 소개해 준 사람에게 추천 초대권을 요청하세요. 계정마다 2장이 있어요.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "가입은 초대로만 가능해요. 초대권 하나를 주세요. 메모와 발견할 만한 작품 세 편이 담긴 개인 링크예요.",
  "Skip to content": "본문으로 건너뛰기",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "초대권으로 초대한 사람은 Name#TAG를 주고받지 않아도 한 번의 클릭으로 친구가 될 수 있어요.",
@@ -593,5 +591,8 @@
  "Series": "시리즈",
  "Title": "상세",
  "Your turn to zap.": "이제 채널을 돌려 보세요.",
- "€2 a month<span class=\"prix-dot\">.</span>": "월 €2<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "월 €2<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "가입은 초대로만 가능해요. Laststream을 소개해 준 사람에게 추천 초대권을 요청하세요. 계정마다 2장이 있어요. 초대가 없나요? 이 페이지에서 바로 구독하세요. 결제 직후 화면과 이메일로 가입 링크를 받아요.",
+ "Try 48 hours for €0.50": "0.50 €로 48시간 체험하기",
+ "Your amount per year, in euros": "연간 금액(유로)"
 }

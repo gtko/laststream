@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Eén profiel per persoon, en een kinderprofiel beveiligd met een code.",
  "One subscription for the whole household.": "Eén abonnement voor het hele huishouden.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Alleen het hoofdprofiel (of iemand die de code kent) kan profielen toevoegen.",
- "Open Laststream": "Open Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Open een film en tik op „Afspelen”: de links van de add-on verschijnen in het paneel „Bronnen”.",
  "Open in browser": "Openen in browser",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Openen in browser <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Gedeelde bibliotheken",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Korte stapsgewijze gidsen om met Laststream aan de slag te gaan, van je eerste profiel tot een kijkfeestje met vrienden. Elke schermafbeelding laat zien waar je moet klikken.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Korte stapsgewijze gidsen om met Laststream aan de slag te gaan: profielen, Stremio-bronnen, live-tv, vrienden, kijkfeestjes en instellingen.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Aanmelden kan alleen op uitnodiging. Vraag de persoon die je over Laststream heeft verteld om een verwijzingsticket: elk account heeft er 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Aanmelden kan alleen op uitnodiging. Geef een van je uitnodigingstickets: een persoonlijke link, met je boodschap en drie titels om te ontdekken.",
  "Skip to content": "Naar de inhoud",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Iemand die je met een van je tickets hebt uitgenodigd, kan met één klik je vriend worden, zonder Naam#TAG’s uit te wisselen.",
@@ -593,5 +591,8 @@
  "Series": "Series",
  "Title": "Titel",
  "Your turn to zap.": "Jouw beurt om te zappen.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 per maand<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 per maand<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Aanmelden kan alleen op uitnodiging. Vraag de persoon die je over Laststream heeft verteld om een verwijzingsticket: elk account heeft er 2. Geen uitnodiging? Neem een abonnement op deze pagina: je krijgt je aanmeldlink direct na de betaling, op het scherm en per e-mail.",
+ "Try 48 hours for €0.50": "Probeer 48 uur voor € 0,50",
+ "Your amount per year, in euros": "Jouw bedrag per jaar, in euro"
 }

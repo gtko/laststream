@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Profil bat pertsonako, eta kode batez babestutako haurren profila.",
  "One subscription for the whole household.": "Harpidetza bat etxe osorako.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Profil nagusiak soilik (edo bere kodea dakien norbaitek) gehi ditzake profilak.",
- "Open Laststream": "Ireki Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Ireki film bat eta sakatu «Erreproduzitu»: gehigarriaren estekak «Iturriak» panelean agertzen dira.",
  "Open in browser": "Ireki nabigatzailean",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Ireki nabigatzailean <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Partekatutako bildumak",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Laststream hasteko urratsez urratseko gida laburrak, zure lehen profiletik lagunekin batera ikusteko saiora arte. Pantaila-argazki bakoitzak non klik egin erakusten du.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Laststream hasteko urratsez urratseko gida laburrak: profilak, Stremio iturriak, zuzeneko telebista, lagunak, batera ikusteko saioak eta ezarpenak.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Izena emateko gonbidapena behar da. Galdetu Laststream aipatu dizunari gomendio-txartel bat: kontu bakoitzak 2 ditu.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Izena emateko gonbidapena behar da. Eman zure gonbidapen-txartel bat: esteka pertsonala, zure oharrarekin eta aurkitzeko hiru tituluekin.",
  "Skip to content": "Joan edukira",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Zure txartel batekin gonbidatu duzun norbait zure laguna izan daiteke klik bakarrean, Izena#TAG-ak trukatu gabe.",
@@ -593,5 +591,8 @@
  "Series": "Serieak",
  "Title": "Fitxa",
  "Your turn to zap.": "Zure txanda da zapping egiteko.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € hilean<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € hilean<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Izena emateko gonbidapena behar da. Galdetu Laststream aipatu dizunari gomendio-txartel bat: kontu bakoitzak 2 ditu. Gonbidapenik ez? Harpidetu orri honetan bertan: izena emateko esteka ordaindu eta berehala jasoko duzu, pantailan eta posta elektronikoz.",
+ "Try 48 hours for €0.50": "Probatu 48 orduz 0,50 €-an",
+ "Your amount per year, in euros": "Zure urteko zenbatekoa, eurotan"
 }

@@ -570,7 +570,7 @@
             <li>Amici, serate cinema e watch party.</li>
             <li>Invitato da un amico: il tuo primo anno costa 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Apri Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Prova 48 ore a 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Supporta, mi piace</p>
@@ -582,7 +582,11 @@
             <li>Per iniziare: 48 ore di prova a 0,50 €, annullabile prima del primo addebito annuale.</li>
             <li>Lo stesso importo ogni anno, disdici quando vuoi.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Scegli il mio importo</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Il tuo importo annuale, in euro</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Scegli il mio importo</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Self-hosted</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Serve una guida passo passo? <a href="/it/guides/">Leggi le guide <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Come ottengo un account?</summary><p>La registrazione avviene su invito. Chiedi a chi ti ha parlato di Laststream un invito: ogni account ne ha 2.</p></details>
+        <details><summary>Come ottengo un account?</summary><p>La registrazione avviene su invito. Chiedi a chi ti ha parlato di Laststream un invito: ogni account ne ha 2. Non hai un invito? Abbonati da questa pagina: ricevi il link di registrazione subito dopo il pagamento, a schermo e via email.</p></details>
         <details><summary>Quanto costa Laststream?</summary><p>Il servizio online costa 24 € all’anno (2 € al mese), come abbonamento di sostegno che copre tutta la famiglia. Ti piace? Con “Supporta, mi piace” scegli il tuo importo annuo, da 24 € senza limite. Invitato da un amico, il tuo primo anno costa 12 €. Puoi anche usare Laststream gratis sul tuo server: il codice è pubblico su <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>L’abbonamento include addon o contenuti?</summary><p>No. Laststream non fornisce né installa alcun addon Stremio e non ospita contenuti. L’abbonamento paga il servizio: account, sincronizzazione, app e server. Aggiungi tu le sorgenti che usi.</p></details>
         <details><summary>Laststream fornisce film e serie TV?</summary><p>No. Laststream non ospita contenuti: è un player e un catalogo che leggono le estensioni che configuri tu. Sei responsabile di ciò che aggiungi e del rispetto delle leggi sul diritto d’autore del tuo paese.</p></details>

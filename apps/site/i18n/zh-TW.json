@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "每人一個個人檔案，另有由密碼保護的兒童檔案。",
  "One subscription for the whole household.": "一份訂閱，全家共用。",
  "Only the main profile (or someone who knows its code) can add profiles.": "只有主要個人檔案（或知道其密碼的人）可以新增個人檔案。",
- "Open Laststream": "開啟 Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "開啟一部電影並點選「播放」：外掛的連結會出現在「來源」面板中。",
  "Open in browser": "在瀏覽器中開啟",
  "Open in browser <span aria-hidden=\"true\">→</span>": "在瀏覽器中開啟 <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "共享片庫",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "簡短的逐步指南，協助你開始使用 Laststream，從建立第一個個人檔案到和好友同步觀影。每張截圖都標示了該點選的位置。",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "簡短的逐步指南，協助你開始使用 Laststream：個人檔案、Stremio 來源、電視直播、好友、同步觀影與設定。",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "註冊須憑邀請。請向介紹你認識 Laststream 的人索取推薦邀請券：每個帳號有 2 張。",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "註冊須憑邀請。送出你的一張邀請券：附上個人連結、你的留言與三部供對方探索的作品。",
  "Skip to content": "跳至內容",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "你以邀請券邀請的人，只要點一下即可成為你的好友，無需交換 Name#TAG。",
@@ -593,5 +591,8 @@
  "Series": "影集",
  "Title": "詳情",
  "Your turn to zap.": "換你轉台了。",
- "€2 a month<span class=\"prix-dot\">.</span>": "每月 €2<span class=\"prix-dot\">。</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "每月 €2<span class=\"prix-dot\">。</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "註冊須憑邀請。請向介紹你認識 Laststream 的人索取推薦邀請券：每個帳號有 2 張。沒有邀請？直接在本頁訂閱：付款後立即在畫面上和電子郵件中收到註冊連結。",
+ "Try 48 hours for €0.50": "0.50 € 試用 48 小時",
+ "Your amount per year, in euros": "你的年度金額（歐元）"
 }

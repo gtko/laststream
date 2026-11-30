@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "ഒരാൾക്ക് ഒരു പ്രൊഫൈൽ, കുട്ടികളുടെ പ്രൊഫൈൽ ഒരു കോഡ് കൊണ്ട് സംരക്ഷിച്ചത്.",
  "One subscription for the whole household.": "ഒരു കുടുംബത്തിന് മുഴുവൻ ഒരു സബ്സ്ക്രിപ്ഷൻ.",
  "Only the main profile (or someone who knows its code) can add profiles.": "പ്രധാന പ്രൊഫൈലിന് (അല്ലെങ്കിൽ അതിന്റെ കോഡ് അറിയാവുന്ന ആൾക്ക്) മാത്രമേ പ്രൊഫൈലുകൾ ചേർക്കാനാകൂ.",
- "Open Laststream": "Laststream തുറക്കുക",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "ഒരു സിനിമ തുറന്ന് « Play » ടാപ്പ് ചെയ്യുക: ആഡ്-ഓണിന്റെ ലിങ്കുകൾ « ഉറവിടങ്ങൾ » പാനലിൽ വരും.",
  "Open in browser": "ബ്രൗസറിൽ തുറക്കുക",
  "Open in browser <span aria-hidden=\"true\">→</span>": "ബ്രൗസറിൽ തുറക്കുക <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "പങ്കിട്ട ലൈബ്രറികൾ",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Laststream-ൽ തുടങ്ങാനുള്ള ചെറിയ ഘട്ടം ഘട്ടമായുള്ള ഗൈഡുകൾ, നിങ്ങളുടെ ആദ്യ പ്രൊഫൈൽ മുതൽ സുഹൃത്തുക്കളുമായുള്ള വാച്ച് പാർട്ടി വരെ. ഓരോ സ്ക്രീൻഷോട്ടും എവിടെ ക്ലിക്ക് ചെയ്യണമെന്ന് കാണിക്കുന്നു.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Laststream-ൽ തുടങ്ങാനുള്ള ചെറിയ ഘട്ടം ഘട്ടമായുള്ള ഗൈഡുകൾ: പ്രൊഫൈലുകൾ, Stremio ഉറവിടങ്ങൾ, ലൈവ് ടിവി, സുഹൃത്തുക്കൾ, വാച്ച് പാർട്ടികൾ, ക്രമീകരണങ്ങൾ.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "സൈൻ അപ്പ് ക്ഷണം വഴി മാത്രം. Laststream-നെക്കുറിച്ച് നിങ്ങളോട് പറഞ്ഞ ആളോട് ഒരു ശുപാർശ ക്ഷണപത്രം ചോദിക്കുക: ഓരോ അക്കൗണ്ടിനും 2 ഉണ്ട്.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "സൈൻ അപ്പ് ക്ഷണം വഴി മാത്രം. നിങ്ങളുടെ ക്ഷണപത്രങ്ങളിലൊന്ന് നൽകുക: നിങ്ങളുടെ കുറിപ്പും അവർ കണ്ടെത്താൻ മൂന്ന് ശീർഷകങ്ങളുമുള്ള ഒരു വ്യക്തിഗത ലിങ്ക്.",
  "Skip to content": "ഉള്ളടക്കത്തിലേക്ക് പോകുക",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "നിങ്ങളുടെ ക്ഷണപത്രങ്ങളിലൊന്ന് ഉപയോഗിച്ച് നിങ്ങൾ ക്ഷണിച്ച ഒരാൾക്ക് Name#TAG-കൾ മാറ്റാതെ ഒറ്റ ക്ലിക്കിൽ നിങ്ങളുടെ സുഹൃത്താകാം.",
@@ -593,5 +591,8 @@
  "Series": "സീരീസ്",
  "Title": "വിവരങ്ങൾ",
  "Your turn to zap.": "ഇനി ചാനൽ മാറ്റേണ്ടത് നിങ്ങളാണ്.",
- "€2 a month<span class=\"prix-dot\">.</span>": "മാസം €2<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "മാസം €2<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "സൈൻ അപ്പ് ക്ഷണം വഴി മാത്രം. Laststream-നെക്കുറിച്ച് നിങ്ങളോട് പറഞ്ഞ ആളോട് ഒരു ശുപാർശ ക്ഷണപത്രം ചോദിക്കുക: ഓരോ അക്കൗണ്ടിനും 2 ഉണ്ട്. ക്ഷണമില്ലേ? ഈ പേജിൽ നിന്നുതന്നെ സബ്സ്ക്രൈബ് ചെയ്യൂ: പണമടച്ച ഉടൻ സൈൻ അപ്പ് ലിങ്ക് സ്ക്രീനിലും ഇമെയിലിലും ലഭിക്കും.",
+ "Try 48 hours for €0.50": "0,50 €-ന് 48 മണിക്കൂർ പരീക്ഷിക്കൂ",
+ "Your amount per year, in euros": "നിങ്ങളുടെ വാർഷിക തുക, യൂറോയിൽ"
 }

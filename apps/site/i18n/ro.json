@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Un profil pentru fiecare persoană și un profil pentru copii protejat printr-un cod.",
  "One subscription for the whole household.": "Un singur abonament pentru toată gospodăria.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Doar profilul principal (sau cineva care îi cunoaște codul) poate adăuga profiluri.",
- "Open Laststream": "Deschide Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Deschide un film și apasă „Redă”: linkurile extensiei apar în panoul „Surse”.",
  "Open in browser": "Deschide în browser",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Deschide în browser <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Biblioteci partajate",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Ghiduri scurte, pas cu pas, pentru a începe cu Laststream, de la primul profil până la o vizionare împreună cu prietenii. Fiecare captură arată unde să dai clic.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Ghiduri scurte, pas cu pas, pentru a începe cu Laststream: profiluri, surse Stremio, TV live, prieteni, vizionări împreună și setări.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Înscrierea se face pe invitație. Cere-i persoanei care ți-a vorbit despre Laststream un bilet de recomandare: fiecare cont are 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Înscrierea se face pe invitație. Oferă unul dintre biletele tale de invitație: un link personal, cu mesajul tău și trei titluri de descoperit.",
  "Skip to content": "Mergi la conținut",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Cineva pe care l-ai invitat cu unul dintre biletele tale poate deveni prietenul tău dintr-un clic, fără să schimbați Name#TAG-uri.",
@@ -593,5 +591,8 @@
  "Series": "Seriale",
  "Title": "Detalii",
  "Your turn to zap.": "E rândul tău să schimbi canalele.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € pe lună<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € pe lună<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Înscrierea se face pe invitație. Cere-i persoanei care ți-a vorbit despre Laststream un bilet de recomandare: fiecare cont are 2. Nu ai invitație? Abonează-te de pe această pagină: primești linkul de înscriere imediat după plată, pe ecran și pe e-mail.",
+ "Try 48 hours for €0.50": "Încearcă 48 de ore pentru 0,50 €",
+ "Your amount per year, in euros": "Suma ta pe an, în euro"
 }

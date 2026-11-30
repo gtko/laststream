@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Ένα προφίλ για κάθε άτομο, και ένα προφίλ παιδιών προστατευμένο με κωδικό.",
  "One subscription for the whole household.": "Μία συνδρομή για όλο το νοικοκυριό.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Μόνο το κύριο προφίλ (ή κάποιος που γνωρίζει τον κωδικό του) μπορεί να προσθέσει προφίλ.",
- "Open Laststream": "Άνοιξε το Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Άνοιξε μια ταινία και πάτα «Play»: οι σύνδεσμοι του πρόσθετου εμφανίζονται στο πάνελ «Πηγές».",
  "Open in browser": "Άνοιγμα στο πρόγραμμα περιήγησης",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Άνοιγμα στο πρόγραμμα περιήγησης <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Κοινές βιβλιοθήκες",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Σύντομοι οδηγοί βήμα βήμα για να ξεκινήσεις με το Laststream, από το πρώτο σου προφίλ έως μια κοινή παρακολούθηση με φίλους. Κάθε στιγμιότυπο δείχνει πού να κάνεις κλικ.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Σύντομοι οδηγοί βήμα βήμα για να ξεκινήσεις με το Laststream: προφίλ, πηγές Stremio, Live TV, φίλοι, κοινές παρακολουθήσεις και ρυθμίσεις.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Η εγγραφή γίνεται με πρόσκληση. Ζήτα από το άτομο που σου μίλησε για το Laststream μια πρόσκληση παραπομπής: κάθε λογαριασμός έχει 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Η εγγραφή γίνεται με πρόσκληση. Δώσε μία από τις προσκλήσεις σου: έναν προσωπικό σύνδεσμο, με το σημείωμά σου και τρεις τίτλους για ανακάλυψη.",
  "Skip to content": "Μετάβαση στο περιεχόμενο",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Κάποιος που προσκάλεσες με μία από τις προσκλήσεις σου μπορεί να γίνει φίλος σου με ένα κλικ, χωρίς να ανταλλάξετε Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Σειρές",
  "Title": "Τίτλος",
  "Your turn to zap.": "Σειρά σου να κάνεις ζάπινγκ.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € τον μήνα<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € τον μήνα<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Η εγγραφή γίνεται με πρόσκληση. Ζήτα από το άτομο που σου μίλησε για το Laststream μια πρόσκληση παραπομπής: κάθε λογαριασμός έχει 2. Δεν έχεις πρόσκληση; Γίνε συνδρομητής από αυτή τη σελίδα: παίρνεις τον σύνδεσμο εγγραφής αμέσως μετά την πληρωμή, στην οθόνη και με email.",
+ "Try 48 hours for €0.50": "Δοκίμασε 48 ώρες με 0,50 €",
+ "Your amount per year, in euros": "Το ποσό σου ανά έτος, σε ευρώ"
 }

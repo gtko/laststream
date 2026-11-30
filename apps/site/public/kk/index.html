@@ -570,7 +570,7 @@
             <li>Достар, фильм кештері және watch party.</li>
             <li>Досың шақырды: алғашқы жылың — €12.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream ашу</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0,50 €-ға 48 сағат байқап көру</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Қолдау көрсету, ұнатамын</p>
@@ -582,7 +582,11 @@
             <li>Бастау үшін: 0,50 € бағасымен 48 сағаттық сынақ, алғашқы жылдық төлемге дейін бас тартуға болады.</li>
             <li>Жыл сайын бірдей сома, кез келген уақытта болдырмауға болады.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Өз соммамды таңдау</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Жылдық сомаң, еуромен</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Өз соммамды таңдау</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Өз серверінде</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Нұсқау керек пе? <a href="/kk/guides/">Нұсқаулықтарды оқы <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Аккаунтты қалай алуға болады?</summary><p>Тіркелу шақыру арқылы. Laststream туралы айтқан адамнан ұсыныс шақыруын сұра: әр аккаунтта 2-ден.</p></details>
+        <details><summary>Аккаунтты қалай алуға болады?</summary><p>Тіркелу шақыру арқылы. Laststream туралы айтқан адамнан ұсыныс шақыруын сұра: әр аккаунтта 2-ден. Шақыруың жоқ па? Осы бетте жазыл: тіркелу сілтемесін төлемнен кейін бірден экраннан және электрондық поштадан аласың.</p></details>
         <details><summary>Laststream қанша тұрады?</summary><p>Онлайн қызмет жылына €24 (айына €2) тұрады, бүкіл отбасыңды қамтитын қолдаушы жазылым ретінде. Ұнатсаң? «Қолдау көрсету, ұнатамын» арқылы жылдық соманы өзің таңдайсың, €24-тен бастап, шегінсіз. Достың шақыруымен алғашқы жылың — €12. Сондай-ақ Laststream-ды өз серверіңде тегін іске қоса аласың: оның коды <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>-та ашық.</p></details>
         <details><summary>Жазылымға қосымшалар немесе мазмұн кіре ме?</summary><p>Жоқ. Laststream Stremio қосымшаларын ұсынбайды және орнатпайды, мазмұнды сақтамайды. Жазылым қызметке ақы төлейді: аккаунттар, синхрондау, қолданбалар және серверлер. Пайдаланатын дереккөздерді өзің қосасың.</p></details>
         <details><summary>Laststream фильмдер мен серіалдарды ұсына ма?</summary><p>Жоқ. Laststream мазмұнды сақтамайды: ол өзің бапташы кеңейтімдерді оқитын плеер және каталог. Қосқаныңа және еліңдегі авторлық құқық заңдарын сақтауға өзің жауапсың.</p></details>

@@ -570,7 +570,7 @@
             <li>友だち、映画の夜、ウォッチパーティー。</li>
             <li>友だちの招待で登録すると、初年度は€12です。</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststreamを開く</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0.50 €で48時間お試し</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">応援する、大好きです</p>
@@ -582,7 +582,11 @@
             <li>はじめに：0.50 €で48時間のお試し。初回の年額請求の前なら解約できます。</li>
             <li>毎年同じ金額で、いつでも解約できます。</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">金額を自分で選ぶ</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">年間の金額（ユーロ）</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">金額を自分で選ぶ</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">セルフホスト</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">手順が知りたいですか？ <a href="/ja/guides/">ガイドを読む <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>アカウントはどうやって取得しますか？</summary><p>登録は招待制です。Laststreamを教えてくれた方に紹介チケットをお願いしてください。アカウントごとに2枚あります。</p></details>
+        <details><summary>アカウントはどうやって取得しますか？</summary><p>登録は招待制です。Laststreamを教えてくれた方に紹介チケットをお願いしてください。アカウントごとに2枚あります。招待がなくても、このページから登録できます。お支払いの直後に、登録用リンクが画面とメールで届きます。</p></details>
         <details><summary>Laststreamの料金はいくらですか？</summary><p>オンラインサービスの料金は年額€24（月額€2相当）で、世帯全体をカバーするサポーター向けの定期購読です。気に入ったら「Support, I love it」の「応援する、大好きです」で年額を自由に選べます（€24から上限なし）。友だちの招待なら、初年度は€12です。また、ご自身のサーバーでLaststreamを無料で動かすこともできます。コードは <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> で公開されています。</p></details>
         <details><summary>サブスクリプションにはアドオンやコンテンツが含まれますか？</summary><p>いいえ。Laststreamは Stremioアドオンを提供・インストールせず、コンテンツもホストしません。利用料はアカウント、同期、アプリ、サーバーなどのサービスに対するものです。使用するソースはご自身で追加してください。</p></details>
         <details><summary>Laststreamは映画やテレビ番組を提供していますか？</summary><p>いいえ。Laststreamはコンテンツをホストしません。ご自身で設定したアドオンを読み取る、プレーヤーとカタログです。追加するものへの責任、およびお住まいの国の著作権法の遵守はご自身の責任となります。</p></details>

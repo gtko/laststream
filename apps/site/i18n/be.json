@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Адзін профіль на чалавека і дзіцячы профіль, абаронены кодам.",
  "One subscription for the whole household.": "Адна падпіска на ўсю сям'ю.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Дадаваць профілі можа толькі асноўны профіль (або той, хто ведае яго код).",
- "Open Laststream": "Адкрыйце Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Адкрыйце фільм і націсніце «Прайграць»: спасылкі дадатка з'явяцца на панэлі «Крыніцы».",
  "Open in browser": "Адкрыць у браўзеры",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Адкрыць у браўзеры <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Агульныя бібліятэкі",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Кароткія пакрокавыя дапаможнікі па пачатку працы з Laststream: ад першага профілю да сумеснага прагляду з сябрамі. На кожным скрыншоце відаць, куды націскаць.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Кароткія пакрокавыя дапаможнікі па пачатку працы з Laststream: профілі, крыніцы Stremio, прамое тэлебачанне, сябры, сумесныя прагляды і налады.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Рэгістрацыя па запрашэнні. Папрасіце ў таго, хто расказаў вам пра Laststream, квіток-запрашэнне: у кожнага ўліковага запісу іх 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Рэгістрацыя па запрашэнні. Аддайце адзін са сваіх квіткоў: асабістую спасылку з вашай нататкай і трыма назвамі для агляду.",
  "Skip to content": "Перайсці да змесціва",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Той, каго вы запрасілі сваім квітком, можа стаць вашым сябрам адным націсканнем, без абмену Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Серыялы",
  "Title": "Картка",
  "Your turn to zap.": "Твая чарга пераключаць.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 у месяц<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 у месяц<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Рэгістрацыя па запрашэнні. Папрасіце ў таго, хто расказаў вам пра Laststream, квіток-запрашэнне: у кожнага ўліковага запісу іх 2. Няма запрашэння? Аформіце падпіску на гэтай старонцы: спасылку для рэгістрацыі вы атрымаеце адразу пасля аплаты, на экране і па электроннай пошце.",
+ "Try 48 hours for €0.50": "Паспрабаваць 48 гадзін за 0,50 €",
+ "Your amount per year, in euros": "Ваша сума за год, у еўра"
 }

@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Een profiel per persoon, en ’n kinderprofiel beskerm deur ’n kode.",
  "One subscription for the whole household.": "Een intekening vir die hele huishouding.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Slegs die hoofprofiel (of iemand wat sy kode ken) kan profiele byvoeg.",
- "Open Laststream": "Maak Laststream oop",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Maak ’n fliek oop en tik “Speel”: die byvoegsel se skakels verskyn in die “Bronne”-paneel.",
  "Open in browser": "Maak in blaaier oop",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Maak in blaaier oop <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Gedeelde biblioteke",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Kort stap-vir-stap-gidse om met Laststream te begin, van jou eerste profiel tot ’n kyk-partytjie met vriende. Elke skermkiekie wys waar om te klik.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Kort stap-vir-stap-gidse om met Laststream te begin: profiele, Stremio-bronne, regstreekse TV, vriende, kyk-partytjies en instellings.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registrasie is op uitnodiging. Vra die persoon wat jou van Laststream vertel het vir ’n verwysingskaartjie: elke rekening het 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Registrasie is op uitnodiging. Gee een van jou uitnodigingskaartjies: ’n persoonlike skakel, met jou notas en drie titels vir hulle om te ontdek.",
  "Skip to content": "Spring na inhoud",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Iemand wat jy met een van jou kaartjies uitgenooi het, kan met een klik jou vriend word, sonder om Naam#TAGs te verruil.",
@@ -593,5 +591,8 @@
  "Series": "Reekse",
  "Title": "Titel",
  "Your turn to zap.": "Jou beurt om te zap.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 per maand<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 per maand<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Registrasie is op uitnodiging. Vra die persoon wat jou van Laststream vertel het vir ’n verwysingskaartjie: elke rekening het 2. Geen uitnodiging nie? Teken hier op die werf in: jy kry jou registrasieskakel net ná betaling, op die skerm en per e-pos.",
+ "Try 48 hours for €0.50": "Probeer 48 uur vir €0,50",
+ "Your amount per year, in euros": "Jou bedrag per jaar, in euro"
 }

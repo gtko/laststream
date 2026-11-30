@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Üks profiil inimese kohta ja koodiga kaitstud laste profiil.",
  "One subscription for the whole household.": "Üks tellimus kogu leibkonnale.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Profiile saab lisada ainult põhiprofiil (või keegi, kes selle koodi teab).",
- "Open Laststream": "Ava Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Ava film ja puuduta „Esita“: lisamooduli lingid ilmuvad paneelis „Allikad“.",
  "Open in browser": "Ava brauseris",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Ava brauseris <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Jagatud kogud",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Lühikesed sammhaaval juhendid Laststreamiga alustamiseks, esimesest profiilist ühise vaatamiseni sõpradega. Iga ekraanipilt näitab, kuhu klõpsata.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Lühikesed sammhaaval juhendid Laststreamiga alustamiseks: profiilid, Stremio allikad, otsesaated, sõbrad, ühised vaatamised ja seaded.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registreerimine toimub kutse alusel. Küsi inimeselt, kes sulle Laststreamist rääkis, soovituskutse: igal kontol on neid 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Registreerimine toimub kutse alusel. Anna üks oma kutsetest: isiklik link, sinu märkus ja kolm avastamist väärt pealkirja.",
  "Skip to content": "Mine sisu juurde",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Inimene, kellele kutsusid oma ühe piletiga, saab ühe klõpsuga sinu sõbraks, ilma Nimi#TAG-e vahetamata.",
@@ -593,5 +591,8 @@
  "Series": "Sarjad",
  "Title": "Detailid",
  "Your turn to zap.": "Sinu kord kanalit vahetada.",
- "€2 a month<span class=\"prix-dot\">.</span>": "2 € kuus<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "2 € kuus<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Registreerimine toimub kutse alusel. Küsi inimeselt, kes sulle Laststreamist rääkis, soovituskutse: igal kontol on neid 2. Kutset pole? Telli siinsamas lehel: registreerimislingi saad kohe pärast makset, ekraanil ja e-postiga.",
+ "Try 48 hours for €0.50": "Proovi 48 tundi 0,50 € eest",
+ "Your amount per year, in euros": "Sinu summa aastas, eurodes"
 }

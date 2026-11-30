@@ -570,7 +570,7 @@
             <li>好友、电影之夜和一起看。</li>
             <li>受好友邀请：你的首年为 €12。</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">打开 Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0.50 € 试用 48 小时</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">支持，我很喜欢</p>
@@ -582,7 +582,11 @@
             <li>先试用：0.50 € 体验 48 小时，首次年度扣款前可随时取消。</li>
             <li>每年金额相同，随时可取消。</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">自定义金额</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">你的年度金额（欧元）</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">自定义金额</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">自托管</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">需要详细步骤？<a href="/zh-CN/guides/">阅读指南 <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>如何获得账户？</summary><p>注册需要邀请。请向告诉你 Laststream 的人索取推荐邀请券：每个账户有 2 张。</p></details>
+        <details><summary>如何获得账户？</summary><p>注册需要邀请。请向告诉你 Laststream 的人索取推荐邀请券：每个账户有 2 张。没有邀请？直接在本页订阅：付款后立即在屏幕上和邮件中收到注册链接。</p></details>
         <details><summary>Laststream 多少钱？</summary><p>在线服务每年 €24（每月 €2），作为支持者订阅，覆盖全家。喜欢的话？选择“支持，我很喜欢”，即可自定义每年金额，从 €24 起，无上限。受好友邀请的话，首年为 €12。你也可以在自己的服务器上免费运行 Laststream：其代码在 <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> 上公开。</p></details>
         <details><summary>订阅包含插件或内容吗？</summary><p>不。Laststream 不提供也不安装任何 Stremio 插件，也不托管任何内容。订阅费用用于服务：账户、同步、应用和服务器。你需要自行添加所用的资源。</p></details>
         <details><summary>Laststream 提供电影和剧集吗？</summary><p>不。Laststream 不托管任何内容：它是一个播放器和目录，读取你自行配置的插件。你需对所添加的内容负责，并遵守所在国家或地区的版权法律。</p></details>

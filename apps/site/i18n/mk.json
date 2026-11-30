@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "По еден профил за секого, и детски профил заштитен со код.",
  "One subscription for the whole household.": "Една претплата за целото домаќинство.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Профили може да додава само главниот профил (или некој што го знае неговиот код).",
- "Open Laststream": "Отвори го Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Отвори филм и допри „Пушти“: линковите од додатокот се појавуваат во панелот „Извори“.",
  "Open in browser": "Отвори во прелистувач",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Отвори во прелистувач <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Споделени библиотеки",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Кратки чекор-по-чекор водичи за почеток со Laststream, од твојот прв профил до заедничко гледање со пријатели. Секоја снимка покажува каде да се кликне.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Кратки чекор-по-чекор водичи за почеток со Laststream: профили, Stremio извори, телевизија во живо, пријатели, заеднички гледања и поставки.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Регистрацијата е по покана. Прашај го лицето што ти рекло за Laststream за препорачана покана: секоја сметка има 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Регистрацијата е по покана. Подари една од твоите покани: лични линк, со твојата порака и три наслови за откривање.",
  "Skip to content": "Прескокни до содржината",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Некој што си го поканил со една од твоите покани може да стане твој пријател со еден клик, без размена на Име#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Серии",
  "Title": "Наслов",
  "Your turn to zap.": "Твој ред е да менуваш канали.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 месечно<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 месечно<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Регистрацијата е по покана. Прашај го лицето што ти рекло за Laststream за препорачана покана: секоја сметка има 2. Немаш покана? Претплати се на оваа страница: линкот за регистрација го добиваш веднаш по плаќањето, на екранот и по е-пошта.",
+ "Try 48 hours for €0.50": "Пробај 48 часа за 0,50 €",
+ "Your amount per year, in euros": "Твојот износ годишно, во евра"
 }

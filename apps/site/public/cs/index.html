@@ -570,7 +570,7 @@
             <li>Přátelé, filmové večery a společné sledování.</li>
             <li>Pozvaný přítelem: tvůj první rok stojí 12 €.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Otevři Laststream</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">Vyzkoušet 48 h za 0,50 €</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">Podpořit, mám to rád</p>
@@ -582,7 +582,11 @@
             <li>Na začátek: 48 h zkušební doby za 0,50 €, zrušíš ji před první roční platbou.</li>
             <li>Stejná částka každý rok, zrušit kdykoli.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">Zvolit svou částku</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">Tvoje roční částka v eurech</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">Zvolit svou částku</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">Vlastní hosting</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">Potřebuješ návod? <a href="/cs/guides/">Přečti si průvodce <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Jak získám účet?</summary><p>Registrace probíhá na pozvání. Zeptej se člověka, který ti o Laststream řekl, na doporučovací vstupenku: každý účet má 2.</p></details>
+        <details><summary>Jak získám účet?</summary><p>Registrace probíhá na pozvání. Zeptej se člověka, který ti o Laststream řekl, na doporučovací vstupenku: každý účet má 2. Nemáš pozvánku? Předplať si přímo na této stránce: odkaz k registraci dostaneš hned po zaplacení, na obrazovce i e-mailem.</p></details>
         <details><summary>Kolik stojí Laststream?</summary><p>Online služba stojí 24 € ročně (2 € měsíčně), jako podpůrné předplatné, které pokrývá celou domácnost. Máš ji rád? S „Podpořit, mám to rád“ si zvolíš vlastní roční částku, od 24 € bez horní hranice. Pozvaný přítelem platíš první rok 12 €. Laststream můžeš provozovat zdarma i na vlastním serveru: jeho kód je veřejný na <a href="https://github.com/gtko/laststream" rel="noopener">GitHubu</a>.</p></details>
         <details><summary>Obsahuje předplatné doplňky nebo obsah?</summary><p>Ne. Laststream neposkytuje ani neinstaluje žádné doplňky Stremio a žádný obsah nehostuje. Předplatné platí za službu: účty, synchronizaci, aplikace a servery. Zdroje si přidáváš sám.</p></details>
         <details><summary>Poskytuje Laststream filmy a seriály?</summary><p>Ne. Laststream nehostuje žádný obsah: je to přehrávač a katalog, které čtou rozšíření, jež sám nastavíš. Odpovídáš za to, co přidáš, a za dodržování autorských práv ve své zemi.</p></details>

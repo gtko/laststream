@@ -570,7 +570,7 @@
             <li>친구, 영화의 밤, 워치 파티.</li>
             <li>친구의 초대로 가입하면 첫 1년 요금은 €12예요.</li>
           </ul>
-          <a class="btn btn-primary" href="https://app.laststream.app" rel="noopener">Laststream 열기</a>
+          <a class="btn btn-primary" href="https://app.laststream.app/user/billing/subscribe" rel="noopener">0.50 €로 48시간 체험하기</a>
         </li>
         <li class="plan is-love" data-reveal style="--d:1">
           <p class="plan-k">후원, 정말 좋아요</p>
@@ -582,7 +582,11 @@
             <li>시작하기: 0.50 €에 48시간 체험, 첫 연간 결제 전에 해지할 수 있습니다.</li>
             <li>매년 같은 금액이며, 언제든 해지할 수 있어요.</li>
           </ul>
-          <a class="btn btn-ghost" href="https://app.laststream.app" rel="noopener">내가 정한 금액</a>
+          <form class="plan-amount" action="https://app.laststream.app/user/billing/subscribe" method="get">
+            <label class="plan-amount-label" for="plan-euros">연간 금액(유로)</label>
+            <input class="plan-amount-input" id="plan-euros" name="euros" type="number" inputmode="numeric" min="24" step="1" value="36" required>
+            <button class="btn btn-ghost" type="submit">내가 정한 금액</button>
+          </form>
         </li>
         <li class="plan" data-reveal style="--d:2">
           <p class="plan-k">직접 호스팅</p>
@@ -609,7 +613,7 @@
         <p class="faq-guides">안내가 필요하신가요? <a href="/ko/guides/">가이드 읽기 <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>계정은 어떻게 만드나요?</summary><p>가입은 초대로만 가능해요. Laststream을 소개해 준 사람에게 추천 초대권을 요청하세요. 계정마다 2장이 있어요.</p></details>
+        <details><summary>계정은 어떻게 만드나요?</summary><p>가입은 초대로만 가능해요. Laststream을 소개해 준 사람에게 추천 초대권을 요청하세요. 계정마다 2장이 있어요. 초대가 없나요? 이 페이지에서 바로 구독하세요. 결제 직후 화면과 이메일로 가입 링크를 받아요.</p></details>
         <details><summary>Laststream 요금은 얼마인가요?</summary><p>온라인 서비스는 구독 시 연 €24(월 €2)이며, 가구 전체를 위한 후원 구독이에요. 마음에 드시면 “후원, 정말 좋아요”에서 원하는 연간 금액을 €24부터 상한 없이 직접 정할 수 있어요. 친구의 초대로 가입하면 첫 1년은 €12예요. 자신의 서버에서 무료로 실행할 수도 있어요. 코드는 <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>에 공개돼 있어요.</p></details>
         <details><summary>구독에 애드온이나 콘텐츠가 포함되나요?</summary><p>아니요. Laststream은 Stremio 애드온을 제공하거나 설치하지 않으며 콘텐츠도 호스팅하지 않아요. 구독료는 계정, 동기화, 앱, 서버 같은 서비스에 대한 비용이에요. 사용할 소스는 직접 추가하세요.</p></details>
         <details><summary>Laststream이 영화와 시리즈를 제공하나요?</summary><p>아니요. Laststream은 콘텐츠를 호스팅하지 않아요. 사용자가 직접 설정한 애드온을 읽는 플레이어이자 카탈로그예요. 무엇을 추가할지, 그리고 거주 국가의 저작권 법을 지키는 것은 사용자 책임이에요.</p></details>

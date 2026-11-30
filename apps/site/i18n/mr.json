@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "प्रत्येक व्यक्तीसाठी एक प्रोफाइल, आणि कोडने संरक्षित मुलांचे प्रोफाइल.",
  "One subscription for the whole household.": "संपूर्ण घरासाठी एक सबस्क्रिप्शन.",
  "Only the main profile (or someone who knows its code) can add profiles.": "फक्त मुख्य प्रोफाइल (किंवा त्याचा कोड माहीत असलेली व्यक्ती) प्रोफाइल जोडू शकते.",
- "Open Laststream": "Laststream उघडा",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "चित्रपट उघडा आणि “प्ले” दाबा: अ‍ॅड-ऑनच्या लिंक “स्रोत” पॅनलमध्ये दिसतात.",
  "Open in browser": "ब्राउझरमध्ये उघडा",
  "Open in browser <span aria-hidden=\"true\">→</span>": "ब्राउझरमध्ये उघडा <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "सामायिक लायब्ररी",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Laststream सुरू करण्यासाठी छोटे टप्प्याटप्प्याने मार्गदर्शक, तुमच्या पहिल्या प्रोफाइलपासून मित्रांसोबत एकत्र पाहण्यापर्यंत. प्रत्येक स्क्रीनशॉट कुठे क्लिक करायचे ते दाखवतो.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Laststream सुरू करण्यासाठी छोटे टप्प्याटप्प्याने मार्गदर्शक: प्रोफाइल, Stremio स्रोत, लाइव्ह टीव्ही, मित्र, एकत्र पाहणे आणि सेटिंग्ज.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "नोंदणी आमंत्रणाद्वारे होते. Laststream बद्दल ज्याने तुम्हाला सांगितले त्याला संदर्भ तिकिटासाठी विचारा: प्रत्येक खात्यात 2 असतात.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "नोंदणी आमंत्रणाद्वारे होते. तुमचे एक आमंत्रण तिकीट द्या: वैयक्तिक लिंक, तुमच्या नोंदीसह आणि त्यांनी शोधण्यासाठी तीन शीर्षकांसह.",
  "Skip to content": "मजकुरावर जा",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "तुमच्या एका तिकिटाने आमंत्रित केलेली व्यक्ती Name#TAG बदलल्याशिवाय, एका क्लिकमध्ये तुमचा मित्र होऊ शकते.",
@@ -593,5 +591,8 @@
  "Series": "मालिका",
  "Title": "तपशील",
  "Your turn to zap.": "आता चॅनेल बदलायची तुझी पाळी.",
- "€2 a month<span class=\"prix-dot\">.</span>": "महिन्याला €2<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "महिन्याला €2<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "नोंदणी आमंत्रणाद्वारे होते. Laststream बद्दल ज्याने तुम्हाला सांगितले त्याला संदर्भ तिकिटासाठी विचारा: प्रत्येक खात्यात 2 असतात. आमंत्रण नाही? याच पानावरून सदस्यता घ्या: पेमेंटनंतर लगेच नोंदणीची लिंक स्क्रीनवर आणि ईमेलने मिळते.",
+ "Try 48 hours for €0.50": "0,50 € मध्ये 48 तास वापरून पहा",
+ "Your amount per year, in euros": "तुमची वार्षिक रक्कम, युरोमध्ये"
 }

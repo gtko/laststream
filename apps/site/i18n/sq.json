@@ -333,7 +333,6 @@
  "One profile per person, and a kids profile protected by a code.": "Një profil për çdo person, dhe një profil për fëmijë i mbrojtur me kod.",
  "One subscription for the whole household.": "Një abonim për gjithë familjen.",
  "Only the main profile (or someone who knows its code) can add profiles.": "Vetëm profili kryesor (ose dikush që e di kodin e tij) mund të shtojë profile.",
- "Open Laststream": "Hap Laststream",
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": "Hap një film dhe shtyp „Luaj“: lidhjet e shtesës shfaqen në panelin „Burimet“.",
  "Open in browser": "Hap në shfletues",
  "Open in browser <span aria-hidden=\"true\">→</span>": "Hap në shfletues <span aria-hidden=\"true\">→</span>",
@@ -412,7 +411,6 @@
  "Shared libraries": "Bibliotekat e ndara",
  "Short step-by-step guides to get started with Laststream, from your first profile to a watch party with friends. Every screenshot shows where to click.": "Udhëzues të shkurtër hap pas hapi për të filluar me Laststream, nga profili yt i parë deri te një shikim së bashku me miqtë. Çdo pamje tregon ku të klikosh.",
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": "Udhëzues të shkurtër hap pas hapi për të filluar me Laststream: profilet, burimet Stremio, TV live, miqtë, shikimet së bashku dhe cilësimet.",
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Regjistrimi bëhet me ftesë. Kërko nga personi që të ka folur për Laststream një ftesë referimi: çdo llogari ka 2.",
  "Sign-up is by invitation. Give one of your invitation tickets: a personal link, with your note and three titles for them to discover.": "Regjistrimi bëhet me ftesë. Jep një nga ftesat e tua: një lidhje personale, me shënimin tënd dhe tre tituj për ta zbuluar.",
  "Skip to content": "Kalo te përmbajtja",
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": "Dikush që ke ftuar me një nga ftesat e tua mund të bëhet mik yt me një klik, pa shkëmbyer Name#TAG.",
@@ -593,5 +591,8 @@
  "Series": "Seriale",
  "Title": "Detaje",
  "Your turn to zap.": "Radha jote për të ndërruar kanalet.",
- "€2 a month<span class=\"prix-dot\">.</span>": "€2 në muaj<span class=\"prix-dot\">.</span>"
+ "€2 a month<span class=\"prix-dot\">.</span>": "€2 në muaj<span class=\"prix-dot\">.</span>",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": "Regjistrimi bëhet me ftesë. Kërko nga personi që të ka folur për Laststream një ftesë referimi: çdo llogari ka 2. Nuk ke ftesë? Abonohu nga kjo faqe: e merr lidhjen e regjistrimit menjëherë pas pagesës, në ekran dhe me email.",
+ "Try 48 hours for €0.50": "Provo 48 orë për 0,50 €",
+ "Your amount per year, in euros": "Shuma jote vjetore, në euro"
 }
