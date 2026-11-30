@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 horas para probalo.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Todo o servizo en liña, para todo o fogar, xa. Se quedas, son 24 € ao ano: 2 € ao mes.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">O teu plan</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Pagamento</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 horas de acceso completo</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Cambiar</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">hoxe</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">O teu correo</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="ti@exemplo.gal" required>
           <p class="pay-hint">A ligazón de rexistro chega a este enderezo xusto despois do pagamento.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Cargando o pagamento seguro…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>ou</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Tarxeta bancaria</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Tarxeta bancaria</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Cargando o pagamento seguro…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Tes un código promocional?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Despois, ao ano</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Pagar <span data-today>€0.50</span> e comezar</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Acepto as <a href="/gl/terms/">condicións</a>, solicito o acceso inmediato ao servizo e renuncio ao prazo de desistencia de 14 días. Pago <span data-today>€0.50</span> hoxe por 48 horas de acceso completo. Se non cancelo antes do <time data-trial-date>dentro de 48 horas</time>, a subscrición pasa a <span data-yearly>€24</span> ao ano e renóvase cada ano. Pódese cancelar en calquera momento na configuración.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pagar <span data-today>€0.50</span> e comezar</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Ao pagar, aceptas as <a href="/gl/terms/">condicións</a> e o cobro automático de <span data-yearly>€24</span> o <time data-trial-date>dentro de 48 horas</time>, e despois cada ano, ata que canceles. Se cancelas durante a proba, só terás pagado <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">Ao pagar, aceptas as <a href="/gl/terms/">condicións</a> e o cobro automático de <span data-yearly>€24</span> o <time data-trial-date>dentro de 48 horas</time>, e despois cada ano, ata que canceles. Se cancelas durante a proba, só terás pagado <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pagamento seguro con Stripe. Laststream nunca ve a túa tarxeta.</p>
         <p class="pay-after">Despois escolles o nome de usuario e o contrasinal, e instalas a app.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Este código non é válido.</p>
     <p data-k="remove">Quitar</p>
     <p data-k="hours">Dentro de 48 horas</p>
+    <p data-k="consent">Marca a caixa para aceptar as condicións.</p>
   </div>
 </main>
 

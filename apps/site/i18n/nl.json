@@ -635,5 +635,12 @@
  "Your email": "Je e-mail",
  "Your plan": "Je abonnement",
  "Your sign-up link is sent to this address right after payment.": "Je aanmeldlink komt direct na de betaling naar dit adres.",
- "you@example.com": "jij@voorbeeld.nl"
+ "you@example.com": "jij@voorbeeld.nl",
+ "48 hours of full access": "48 uur volledige toegang",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Wijzigen",
+ "Card": "Bankkaart",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Ik ga akkoord met de <a href=\"/en/terms/\">voorwaarden</a>, vraag om directe toegang tot de dienst en zie af van de bedenktijd van 14 dagen. Ik betaal vandaag <span data-today>€0.50</span> voor 48 uur volledige toegang. Tenzij ik opzeg vóór <time data-trial-date>over 48 uur</time>, kost het abonnement <span data-yearly>€24</span> per jaar en wordt het elk jaar verlengd. Op elk moment op te zeggen in de instellingen.",
+ "Tick the box to accept the terms.": "Vink het vakje aan om de voorwaarden te accepteren.",
+ "or": "of",
+ "today": "vandaag"
 }

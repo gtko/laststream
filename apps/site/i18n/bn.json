@@ -635,5 +635,12 @@
  "Your email": "আপনার ইমেল",
  "Your plan": "আপনার প্ল্যান",
  "Your sign-up link is sent to this address right after payment.": "পেমেন্টের ঠিক পরেই সাইন-আপ লিংক এই ঠিকানায় পাঠানো হয়।",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "৪৮ ঘণ্টা পূর্ণ অ্যাক্সেস",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> পরিবর্তন",
+ "Card": "ব্যাংক কার্ড",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "আমি <a href=\"/en/terms/\">শর্তাবলি</a> মেনে নিচ্ছি, পরিষেবায় তাৎক্ষণিক অ্যাক্সেস চাইছি এবং ১৪ দিনের প্রত্যাহারের সময়সীমা ছেড়ে দিচ্ছি। আমি আজ ৪৮ ঘণ্টা পূর্ণ অ্যাক্সেসের জন্য <span data-today>€0.50</span> দিচ্ছি। <time data-trial-date>৪৮ ঘণ্টা পরে</time>-এর আগে বাতিল না করলে, সাবস্ক্রিপশন বছরে <span data-yearly>€24</span> হবে এবং প্রতি বছর নবায়ন হবে। সেটিংসে যেকোনো সময় বাতিল করা যায়।",
+ "Tick the box to accept the terms.": "শর্তাবলি মেনে নিতে বাক্সে টিক দিন।",
+ "or": "অথবা",
+ "today": "আজ"
 }

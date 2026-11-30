@@ -635,5 +635,12 @@
  "Your email": "Az e-mail-címed",
  "Your plan": "A csomagod",
  "Your sign-up link is sent to this address right after payment.": "A regisztrációs linket a fizetés után azonnal erre a címre küldjük.",
- "you@example.com": "te@pelda.hu"
+ "you@example.com": "te@pelda.hu",
+ "48 hours of full access": "48 óra teljes hozzáférés",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Módosítás",
+ "Card": "Bankkártya",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Elfogadom a <a href=\"/en/terms/\">feltételeket</a>, kérem a szolgáltatás azonnali elérését, és lemondok a 14 napos elállási jogról. Ma <span data-today>€0.50</span> összeget fizetek 48 óra teljes hozzáférésért. Ha nem mondom le <time data-trial-date>48 óra múlva</time> előtt, az előfizetés évi <span data-yearly>€24</span> lesz, és minden évben megújul. A beállításokban bármikor lemondható.",
+ "Tick the box to accept the terms.": "Jelöld be a négyzetet a feltételek elfogadásához.",
+ "or": "vagy",
+ "today": "ma"
 }

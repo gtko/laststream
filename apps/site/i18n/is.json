@@ -635,5 +635,12 @@
  "Your email": "Netfangið þitt",
  "Your plan": "Áskriftin þín",
  "Your sign-up link is sent to this address right after payment.": "Skráningartengillinn berst á þetta netfang strax eftir greiðslu.",
- "you@example.com": "thu@daemi.is"
+ "you@example.com": "thu@daemi.is",
+ "48 hours of full access": "48 klukkustunda fullur aðgangur",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Breyta",
+ "Card": "Greiðslukort",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Ég samþykki <a href=\"/en/terms/\">skilmálana</a>, óska eftir tafarlausum aðgangi að þjónustunni og afsala mér 14 daga skilarétti. Ég greiði <span data-today>€0.50</span> í dag fyrir 48 klukkustunda fullan aðgang. Nema ég segi upp fyrir <time data-trial-date>eftir 48 klukkustundir</time> verður áskriftin <span data-yearly>€24</span> á ári og endurnýjast árlega. Hægt að segja upp hvenær sem er í stillingum.",
+ "Tick the box to accept the terms.": "Hakaðu í reitinn til að samþykkja skilmálana.",
+ "or": "eða",
+ "today": "í dag"
 }

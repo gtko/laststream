@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 сати за пробу.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Цела онлајн услуга, за цело домаћинство, одмах. Ако останеш, 24 € годишње: 2 € месечно.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Твој пакет</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Плаћање</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 сати пуног приступа</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Промени</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">данас</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Твој имејл</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="ti@primer.rs" required>
           <p class="pay-hint">Линк за регистрацију стиже на ову адресу одмах након плаћања.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Учитавање безбедног плаћања…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>или</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Банковна картица</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Банковна картица</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Учитавање безбедног плаћања…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Имаш промо код?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Затим, годишње</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Плати <span data-today>€0.50</span> и почни</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Прихватам <a href="/sr/terms/">услове</a>, тражим тренутни приступ услузи и одричем се рока за одустанак од 14 дана. Данас плаћам <span data-today>€0.50</span> за 48 сати пуног приступа. Ако не откажем пре <time data-trial-date>за 48 сати</time>, претплата постаје <span data-yearly>€24</span> годишње и обнавља се сваке године. Отказивање у било ком тренутку у подешавањима.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Плати <span data-today>€0.50</span> и почни</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Плаћањем прихваташ <a href="/sr/terms/">услове</a> и аутоматску наплату од <span data-yearly>€24</span> дана <time data-trial-date>за 48 сати</time>, а затим сваке године, док не откажеш. Ако откажеш током пробног периода, платићеш само <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">Плаћањем прихваташ <a href="/sr/terms/">услове</a> и аутоматску наплату од <span data-yearly>€24</span> дана <time data-trial-date>за 48 сати</time>, а затим сваке године, док не откажеш. Ако откажеш током пробног периода, платићеш само <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Безбедно плаћање преко Stripe-а. Laststream никада не види твоју картицу.</p>
         <p class="pay-after">Затим бираш корисничко име и лозинку и инсталираш апликацију.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Овај код није важећи.</p>
     <p data-k="remove">Уклони</p>
     <p data-k="hours">За 48 сати</p>
+    <p data-k="consent">Означи поље да би прихватио услове.</p>
   </div>
 </main>
 

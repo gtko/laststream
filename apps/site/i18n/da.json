@@ -635,5 +635,12 @@
  "Your email": "Din e-mail",
  "Your plan": "Dit abonnement",
  "Your sign-up link is sent to this address right after payment.": "Dit tilmeldingslink sendes til denne adresse lige efter betalingen.",
- "you@example.com": "dig@eksempel.dk"
+ "you@example.com": "dig@eksempel.dk",
+ "48 hours of full access": "48 timers fuld adgang",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Ret",
+ "Card": "Betalingskort",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Jeg accepterer <a href=\"/en/terms/\">betingelserne</a>, beder om øjeblikkelig adgang til tjenesten og giver afkald på fortrydelsesfristen på 14 dage. Jeg betaler <span data-today>€0.50</span> i dag for 48 timers fuld adgang. Medmindre jeg opsiger før <time data-trial-date>om 48 timer</time>, koster abonnementet <span data-yearly>€24</span> om året og fornyes hvert år. Kan opsiges når som helst i indstillingerne.",
+ "Tick the box to accept the terms.": "Sæt kryds i feltet for at acceptere betingelserne.",
+ "or": "eller",
+ "today": "i dag"
 }

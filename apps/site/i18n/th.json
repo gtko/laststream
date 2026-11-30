@@ -635,5 +635,12 @@
  "Your email": "อีเมลของคุณ",
  "Your plan": "แพ็กเกจของคุณ",
  "Your sign-up link is sent to this address right after payment.": "ลิงก์สมัครจะส่งไปยังอีเมลนี้ทันทีหลังชำระเงิน",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "เข้าถึงเต็มรูปแบบ 48 ชั่วโมง",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> เปลี่ยน",
+ "Card": "บัตรธนาคาร",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "ฉันยอมรับ<a href=\"/en/terms/\">ข้อกำหนด</a> ขอเข้าใช้บริการทันที และสละสิทธิ์ระยะเวลายกเลิก 14 วัน ฉันชำระ <span data-today>€0.50</span> วันนี้สำหรับการเข้าถึงเต็มรูปแบบ 48 ชั่วโมง หากไม่ยกเลิกก่อน <time data-trial-date>อีก 48 ชั่วโมง</time> การสมัครสมาชิกจะเป็น <span data-yearly>€24</span> ต่อปีและต่ออายุทุกปี ยกเลิกได้ทุกเมื่อในการตั้งค่า",
+ "Tick the box to accept the terms.": "ติ๊กช่องเพื่อยอมรับข้อกำหนด",
+ "or": "หรือ",
+ "today": "วันนี้"
 }

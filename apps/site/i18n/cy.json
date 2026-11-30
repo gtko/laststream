@@ -635,5 +635,12 @@
  "Your email": "Eich e-bost",
  "Your plan": "Eich cynllun",
  "Your sign-up link is sent to this address right after payment.": "Bydd eich dolen gofrestru'n cyrraedd y cyfeiriad hwn yn syth ar ôl talu.",
- "you@example.com": "chi@enghraifft.com"
+ "you@example.com": "chi@enghraifft.com",
+ "48 hours of full access": "48 awr o fynediad llawn",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Newid",
+ "Card": "Cerdyn banc",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Rwy'n derbyn yr <a href=\"/en/terms/\">amodau</a>, yn gofyn am fynediad ar unwaith i'r gwasanaeth ac yn ildio'r cyfnod tynnu'n ôl o 14 diwrnod. Rwy'n talu <span data-today>€0.50</span> heddiw am 48 awr o fynediad llawn. Oni bai fy mod yn canslo cyn <time data-trial-date>ymhen 48 awr</time>, bydd y tanysgrifiad yn <span data-yearly>€24</span> y flwyddyn ac yn adnewyddu bob blwyddyn. Gellir canslo unrhyw bryd yn y gosodiadau.",
+ "Tick the box to accept the terms.": "Ticiwch y blwch i dderbyn yr amodau.",
+ "or": "neu",
+ "today": "heddiw"
 }

@@ -635,5 +635,12 @@
  "Your email": "Din e-post",
  "Your plan": "Ditt abonnemang",
  "Your sign-up link is sent to this address right after payment.": "Din registreringslänk skickas till den här adressen direkt efter betalningen.",
- "you@example.com": "du@exempel.se"
+ "you@example.com": "du@exempel.se",
+ "48 hours of full access": "48 timmars full åtkomst",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Ändra",
+ "Card": "Bankkort",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Jag godkänner <a href=\"/en/terms/\">villkoren</a>, begär omedelbar åtkomst till tjänsten och avstår från ångerrätten på 14 dagar. Jag betalar <span data-today>€0.50</span> i dag för 48 timmars full åtkomst. Om jag inte säger upp före <time data-trial-date>om 48 timmar</time> kostar prenumerationen <span data-yearly>€24</span> per år och förnyas varje år. Kan sägas upp när som helst i inställningarna.",
+ "Tick the box to accept the terms.": "Kryssa i rutan för att godkänna villkoren.",
+ "or": "eller",
+ "today": "i dag"
 }

@@ -635,5 +635,12 @@
  "Your email": "Твой e-mail",
  "Your plan": "Твой тариф",
  "Your sign-up link is sent to this address right after payment.": "Ссылка для регистрации придёт на этот адрес сразу после оплаты.",
- "you@example.com": "ty@primer.ru"
+ "you@example.com": "ty@primer.ru",
+ "48 hours of full access": "48 часов полного доступа",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Изменить",
+ "Card": "Банковская карта",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Я принимаю <a href=\"/en/terms/\">условия</a>, прошу немедленный доступ к сервису и отказываюсь от 14-дневного срока на отказ. Я плачу сегодня <span data-today>€0.50</span> за 48 часов полного доступа. Если я не отменю до <time data-trial-date>через 48 часов</time>, подписка будет стоить <span data-yearly>€24</span> в год и продлеваться каждый год. Отменить можно в любой момент в настройках.",
+ "Tick the box to accept the terms.": "Отметьте поле, чтобы принять условия.",
+ "or": "или",
+ "today": "сегодня"
 }

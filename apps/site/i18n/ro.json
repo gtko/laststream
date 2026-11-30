@@ -635,5 +635,12 @@
  "Your email": "E-mailul tău",
  "Your plan": "Planul tău",
  "Your sign-up link is sent to this address right after payment.": "Linkul de înregistrare ajunge la această adresă imediat după plată.",
- "you@example.com": "tu@exemplu.ro"
+ "you@example.com": "tu@exemplu.ro",
+ "48 hours of full access": "48 de ore de acces complet",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Modifică",
+ "Card": "Card bancar",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Accept <a href=\"/en/terms/\">condițiile</a>, solicit accesul imediat la serviciu și renunț la termenul de retragere de 14 zile. Plătesc azi <span data-today>€0.50</span> pentru 48 de ore de acces complet. Dacă nu anulez înainte de <time data-trial-date>în 48 de ore</time>, abonamentul devine <span data-yearly>€24</span> pe an și se reînnoiește în fiecare an. Se poate anula oricând din setări.",
+ "Tick the box to accept the terms.": "Bifează caseta pentru a accepta condițiile.",
+ "or": "sau",
+ "today": "azi"
 }

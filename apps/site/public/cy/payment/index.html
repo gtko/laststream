@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 awr i roi cynnig arni.<br><span class="accent">€0.50.</span></h1>
       <p class="lead">Y gwasanaeth ar-lein cyfan, i'r cartref cyfan, nawr. Os arhoswch chi, mae'n €24 y flwyddyn: €2 y mis.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Eich cynllun</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Taliad</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 awr o fynediad llawn</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Newid</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">heddiw</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Eich e-bost</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="chi@enghraifft.com" required>
           <p class="pay-hint">Bydd eich dolen gofrestru'n cyrraedd y cyfeiriad hwn yn syth ar ôl talu.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Yn llwytho taliad diogel…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>neu</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Cerdyn banc</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Cerdyn banc</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Yn llwytho taliad diogel…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Oes gennych god hyrwyddo?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Yna, y flwyddyn</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Talu <span data-today>€0.50</span> a dechrau</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Rwy'n derbyn yr <a href="/cy/terms/">amodau</a>, yn gofyn am fynediad ar unwaith i'r gwasanaeth ac yn ildio'r cyfnod tynnu'n ôl o 14 diwrnod. Rwy'n talu <span data-today>€0.50</span> heddiw am 48 awr o fynediad llawn. Oni bai fy mod yn canslo cyn <time data-trial-date>ymhen 48 awr</time>, bydd y tanysgrifiad yn <span data-yearly>€24</span> y flwyddyn ac yn adnewyddu bob blwyddyn. Gellir canslo unrhyw bryd yn y gosodiadau.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Talu <span data-today>€0.50</span> a dechrau</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Drwy dalu, rydych yn derbyn y <a href="/cy/terms/">telerau</a> a'r tâl awtomatig o <span data-yearly>€24</span> ar <time data-trial-date>ymhen 48 awr</time>, yna bob blwyddyn, nes i chi ganslo. Canslwch yn ystod y treial: dim ond <span data-today>€0.50</span> y byddwch wedi'i dalu.</p>
+        <p class="pay-legal" id="pay-legal">Drwy dalu, rydych yn derbyn y <a href="/cy/terms/">telerau</a> a'r tâl awtomatig o <span data-yearly>€24</span> ar <time data-trial-date>ymhen 48 awr</time>, yna bob blwyddyn, nes i chi ganslo. Canslwch yn ystod y treial: dim ond <span data-today>€0.50</span> y byddwch wedi'i dalu.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Taliad diogel drwy Stripe. Nid yw Laststream byth yn gweld eich cerdyn.</p>
         <p class="pay-after">Yna rydych yn dewis enw defnyddiwr a chyfrinair, ac yn gosod yr ap.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Nid yw'r cod hwn yn ddilys.</p>
     <p data-k="remove">Tynnu</p>
     <p data-k="hours">Ymhen 48 awr</p>
+    <p data-k="consent">Ticiwch y blwch i dderbyn yr amodau.</p>
   </div>
 </main>
 

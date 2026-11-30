@@ -98,3 +98,47 @@
 .pay-secure { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 0.85rem; }
 .pay-secure svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .pay-after { margin: 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+
+/* Domaines proposés dans le champ e-mail (paiement.js) */
+.pay-email-wrap { position: relative; }
+.pay-suggest { position: absolute; z-index: 5; inset-inline: 0; top: calc(100% + 4px); margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid #4a4560; border-radius: 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+.pay-suggest[hidden] { display: none; }
+.pay-suggest li { padding: 9px 12px; border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 0.95rem; overflow-wrap: anywhere; }
+.pay-suggest li strong { color: var(--text); font-weight: 700; }
+.pay-suggest li:hover, .pay-suggest li[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--text); }
+
+/* Haut de la carte : formule et montant du jour, lien « Modifier » vers le choix de la formule */
+.pay-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.pay-head .pay-card-title { margin: 0; }
+.pay-edit { display: inline-block; margin-top: 4px; color: var(--accent); font-weight: 700; font-size: 0.93rem; text-decoration: underline; text-underline-offset: 3px; }
+.pay-head-amt { text-align: end; flex: none; }
+.pay-head-amt p { margin: 0; }
+.pay-head-v { font: 800 1.9rem/1.05 var(--font-h); letter-spacing: -0.02em; }
+.pay-head-sub { color: var(--muted); font-size: 0.85rem; }
+
+/* Portefeuilles (Apple Pay, Google Pay, PayPal…), puis « ou » */
+.pay-express[hidden] { display: none; }
+#pay-express { min-height: 50px; }
+.pay-or { display: flex; align-items: center; gap: 14px; margin: 16px 0 0; color: var(--muted); font-size: 0.88rem; font-weight: 700; }
+.pay-or::before, .pay-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* Bouton « Carte bancaire », puis formulaire de carte déplié sur place */
+.pay-cardbtn, .pay-cardbox-h { display: flex; align-items: center; justify-content: center; gap: 12px; font: 700 1.08rem var(--font-h); color: var(--text); }
+.pay-cardbtn { width: 100%; min-height: 56px; padding: 12px 20px; border: 2px solid #4a4560; border-radius: 16px; background: var(--surface); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.pay-cardbtn:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.pay-cardbtn:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.pay-cardbtn[hidden] { display: none; }
+.pay-cardbtn svg, .pay-cardbox-h svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.pay-cardbox { display: grid; gap: 14px; padding: 18px 16px 20px; border: 2px solid var(--accent); border-radius: 16px; background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+.pay-cardbox[hidden] { display: none; }
+.pay-cardbox-h { justify-content: flex-start; margin: 0; }
+
+/* Case à cocher des conditions et bouton Payer (après « Carte bancaire ») */
+.pay-paystep { display: grid; gap: 16px; }
+.pay-paystep[hidden] { display: none; }
+.pay-consent { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; color: var(--muted); font-size: 0.84rem; line-height: 1.55; cursor: pointer; }
+.pay-consent input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
+.pay-consent a { color: var(--accent); font-weight: 700; }
+.pay-consent span[data-today], .pay-consent span[data-yearly], .pay-consent time { color: var(--text); font-weight: 600; }
+.pay-submit svg { display: inline-block; width: 18px; height: 18px; margin-inline-end: 8px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.pay-legal[hidden] { display: none; }

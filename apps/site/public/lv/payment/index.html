@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 stundas izmēģināšanai.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Viss tiešsaistes pakalpojums visai mājsaimniecībai, tūlīt. Ja paliksi, 24 € gadā: 2 € mēnesī.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Tavs plāns</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Maksājums</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 stundas pilnas piekļuves</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Mainīt</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">šodien</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Tavs e-pasts</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="tu@piemers.lv" required>
           <p class="pay-hint">Reģistrācijas saite pienāks uz šo adresi uzreiz pēc maksājuma.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Ielādē drošo maksājumu…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>vai</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Bankas karte</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Bankas karte</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Ielādē drošo maksājumu…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Tev ir atlaides kods?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Pēc tam, gadā</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Samaksāt <span data-today>€0.50</span> un sākt</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Es piekrītu <a href="/lv/terms/">noteikumiem</a>, lūdzu tūlītēju piekļuvi pakalpojumam un atsakos no 14 dienu atteikuma termiņa. Šodien maksāju <span data-today>€0.50</span> par 48 stundām pilnas piekļuves. Ja neatcelšu pirms <time data-trial-date>pēc 48 stundām</time>, abonements maksās <span data-yearly>€24</span> gadā un atjaunosies katru gadu. Atcelt var jebkurā laikā iestatījumos.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Samaksāt <span data-today>€0.50</span> un sākt</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Maksājot tu piekrīti <a href="/lv/terms/">noteikumiem</a> un automātiskai <span data-yearly>€24</span> norakstīšanai <time data-trial-date>pēc 48 stundām</time>, pēc tam katru gadu, līdz atcel. Ja atcel izmēģinājuma laikā, būsi samaksājis tikai <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">Maksājot tu piekrīti <a href="/lv/terms/">noteikumiem</a> un automātiskai <span data-yearly>€24</span> norakstīšanai <time data-trial-date>pēc 48 stundām</time>, pēc tam katru gadu, līdz atcel. Ja atcel izmēģinājuma laikā, būsi samaksājis tikai <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Drošs maksājums ar Stripe. Laststream nekad neredz tavu karti.</p>
         <p class="pay-after">Pēc tam izvēlies lietotājvārdu un paroli un instalē lietotni.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Šis kods nav derīgs.</p>
     <p data-k="remove">Noņemt</p>
     <p data-k="hours">Pēc 48 stundām</p>
+    <p data-k="consent">Atzīmē rūtiņu, lai piekristu noteikumiem.</p>
   </div>
 </main>
 

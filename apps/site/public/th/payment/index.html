@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">ทดลอง 48 ชั่วโมง<br><span class="accent">€0.50</span></h1>
       <p class="lead">บริการออนไลน์ทั้งหมด สำหรับทุกคนในบ้าน เริ่มได้ทันที ถ้าใช้ต่อ ราคา €24 ต่อปี: €2 ต่อเดือน</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">แพ็กเกจของคุณ</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">การชำระเงิน</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">เข้าถึงเต็มรูปแบบ 48 ชั่วโมง</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> เปลี่ยน</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">วันนี้</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">อีเมลของคุณ</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="you@example.com" required>
           <p class="pay-hint">ลิงก์สมัครจะส่งไปยังอีเมลนี้ทันทีหลังชำระเงิน</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">กำลังโหลดการชำระเงินที่ปลอดภัย…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>หรือ</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>บัตรธนาคาร</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>บัตรธนาคาร</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">กำลังโหลดการชำระเงินที่ปลอดภัย…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>มีโค้ดโปรโมชันไหม?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>จากนั้น ต่อปี</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>ชำระ <span data-today>€0.50</span> แล้วเริ่มเลย</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>ฉันยอมรับ<a href="/th/terms/">ข้อกำหนด</a> ขอเข้าใช้บริการทันที และสละสิทธิ์ระยะเวลายกเลิก 14 วัน ฉันชำระ <span data-today>€0.50</span> วันนี้สำหรับการเข้าถึงเต็มรูปแบบ 48 ชั่วโมง หากไม่ยกเลิกก่อน <time data-trial-date>อีก 48 ชั่วโมง</time> การสมัครสมาชิกจะเป็น <span data-yearly>€24</span> ต่อปีและต่ออายุทุกปี ยกเลิกได้ทุกเมื่อในการตั้งค่า</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>ชำระ <span data-today>€0.50</span> แล้วเริ่มเลย</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">เมื่อชำระเงิน คุณยอมรับ<a href="/th/terms/">ข้อกำหนด</a> และการเรียกเก็บเงินอัตโนมัติ <span data-yearly>€24</span> ใน<time data-trial-date>อีก 48 ชั่วโมง</time> จากนั้นทุกปีจนกว่าคุณจะยกเลิก หากยกเลิกระหว่างทดลองใช้ คุณจะจ่ายเพียง <span data-today>€0.50</span></p>
+        <p class="pay-legal" id="pay-legal">เมื่อชำระเงิน คุณยอมรับ<a href="/th/terms/">ข้อกำหนด</a> และการเรียกเก็บเงินอัตโนมัติ <span data-yearly>€24</span> ใน<time data-trial-date>อีก 48 ชั่วโมง</time> จากนั้นทุกปีจนกว่าคุณจะยกเลิก หากยกเลิกระหว่างทดลองใช้ คุณจะจ่ายเพียง <span data-today>€0.50</span></p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>ชำระเงินอย่างปลอดภัยผ่าน Stripe Laststream ไม่เคยเห็นบัตรของคุณ</p>
         <p class="pay-after">จากนั้นคุณเลือกชื่อผู้ใช้และรหัสผ่าน แล้วติดตั้งแอป</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">โค้ดนี้ใช้ไม่ได้</p>
     <p data-k="remove">นำออก</p>
     <p data-k="hours">อีก 48 ชั่วโมง</p>
+    <p data-k="consent">ติ๊กช่องเพื่อยอมรับข้อกำหนด</p>
   </div>
 </main>
 

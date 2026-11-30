@@ -635,5 +635,12 @@
  "Your email": "Твоя ел. пошта",
  "Your plan": "Твій тариф",
  "Your sign-up link is sent to this address right after payment.": "Посилання для реєстрації надійде на цю адресу одразу після оплати.",
- "you@example.com": "ty@pryklad.ua"
+ "you@example.com": "ty@pryklad.ua",
+ "48 hours of full access": "48 годин повного доступу",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Змінити",
+ "Card": "Банківська картка",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Я приймаю <a href=\"/en/terms/\">умови</a>, прошу негайний доступ до сервісу та відмовляюся від 14-денного строку на відмову. Сьогодні я плачу <span data-today>€0.50</span> за 48 годин повного доступу. Якщо я не скасую до <time data-trial-date>через 48 годин</time>, підписка коштуватиме <span data-yearly>€24</span> на рік і подовжуватиметься щороку. Скасувати можна будь-коли в налаштуваннях.",
+ "Tick the box to accept the terms.": "Познач поле, щоб прийняти умови.",
+ "or": "або",
+ "today": "сьогодні"
 }

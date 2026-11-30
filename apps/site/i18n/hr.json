@@ -635,5 +635,12 @@
  "Your email": "Tvoja e-pošta",
  "Your plan": "Tvoj paket",
  "Your sign-up link is sent to this address right after payment.": "Poveznica za registraciju stiže na ovu adresu odmah nakon plaćanja.",
- "you@example.com": "ti@primjer.hr"
+ "you@example.com": "ti@primjer.hr",
+ "48 hours of full access": "48 sati punog pristupa",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Promijeni",
+ "Card": "Bankovna kartica",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Prihvaćam <a href=\"/en/terms/\">uvjete</a>, tražim trenutačni pristup usluzi i odričem se roka za odustanak od 14 dana. Danas plaćam <span data-today>€0.50</span> za 48 sati punog pristupa. Ako ne otkažem prije <time data-trial-date>za 48 sati</time>, pretplata postaje <span data-yearly>€24</span> godišnje i obnavlja se svake godine. Otkazivanje u bilo kojem trenutku u postavkama.",
+ "Tick the box to accept the terms.": "Označi okvir kako bi prihvatio uvjete.",
+ "or": "ili",
+ "today": "danas"
 }

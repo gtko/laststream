@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 giờ để dùng thử.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Toàn bộ dịch vụ trực tuyến, cho cả gia đình, ngay bây giờ. Nếu ở lại, giá là 24 € mỗi năm: 2 € mỗi tháng.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Gói của bạn</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Thanh toán</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 giờ truy cập đầy đủ</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Thay đổi</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">hôm nay</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Email của bạn</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="ban@vidu.com" required>
           <p class="pay-hint">Liên kết đăng ký sẽ được gửi đến địa chỉ này ngay sau khi thanh toán.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Đang tải thanh toán an toàn…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>hoặc</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Thẻ ngân hàng</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Thẻ ngân hàng</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Đang tải thanh toán an toàn…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Bạn có mã khuyến mãi?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Sau đó, mỗi năm</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Trả <span data-today>€0.50</span> và bắt đầu</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Tôi chấp nhận <a href="/vi/terms/">điều khoản</a>, yêu cầu truy cập dịch vụ ngay và từ bỏ thời hạn rút lại 14 ngày. Hôm nay tôi trả <span data-today>€0.50</span> cho 48 giờ truy cập đầy đủ. Nếu tôi không hủy trước <time data-trial-date>sau 48 giờ</time>, gói đăng ký sẽ là <span data-yearly>€24</span> mỗi năm và tự gia hạn hằng năm. Có thể hủy bất cứ lúc nào trong phần cài đặt.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Trả <span data-today>€0.50</span> và bắt đầu</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Khi thanh toán, bạn chấp nhận <a href="/vi/terms/">điều khoản</a> và việc tự động trừ <span data-yearly>€24</span> vào <time data-trial-date>sau 48 giờ</time>, sau đó mỗi năm, cho đến khi bạn hủy. Hủy trong thời gian dùng thử: bạn chỉ trả <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">Khi thanh toán, bạn chấp nhận <a href="/vi/terms/">điều khoản</a> và việc tự động trừ <span data-yearly>€24</span> vào <time data-trial-date>sau 48 giờ</time>, sau đó mỗi năm, cho đến khi bạn hủy. Hủy trong thời gian dùng thử: bạn chỉ trả <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Thanh toán an toàn qua Stripe. Laststream không bao giờ thấy thẻ của bạn.</p>
         <p class="pay-after">Sau đó bạn chọn tên người dùng và mật khẩu, rồi cài ứng dụng.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Mã này không hợp lệ.</p>
     <p data-k="remove">Gỡ bỏ</p>
     <p data-k="hours">Sau 48 giờ</p>
+    <p data-k="consent">Đánh dấu ô để chấp nhận điều khoản.</p>
   </div>
 </main>
 

@@ -46,6 +46,9 @@
  "4. Supporter subscription": [
   "/en/terms/"
  ],
+ "48 hours of full access": [
+  "/en/payment/"
+ ],
  "48 hours of full access, for the whole household.": [
   "/en/payment/"
  ],
@@ -208,6 +211,9 @@
  ],
  "<small>Previous guide</small> <strong>Subtitles and languages</strong>": [
   "/en/guides/playback-comfort/"
+ ],
+ "<span aria-hidden=\"true\">←</span> Change": [
+  "/en/payment/"
  ],
  "<span class=\"dot\" aria-hidden=\"true\"></span>Invitation only": [
   "/en/"
@@ -612,6 +618,9 @@
  ],
  "Camille’s Friends panel: Léo shows in the “Online” section.": [
   "/en/guides/add-friends/"
+ ],
+ "Card": [
+  "/en/payment/"
  ],
  "Cartoons": [
   "/en/guides/kids-profile/"
@@ -1097,6 +1106,9 @@
  ],
  "How to install it": [
   "/en/"
+ ],
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": [
+  "/en/payment/"
  ],
  "If Windows SmartScreen appears: More info, then Run anyway. Have the old app? Install this one: your sign-in and settings carry over, then uninstall the old one.": [
   "/en/"
@@ -1606,9 +1618,6 @@
   "/en/payment/"
  ],
  "Paying on this page requires JavaScript. <a href=\"https://app.laststream.app/user/billing/subscribe\">Pay on the Stripe page</a>.": [
-  "/en/payment/"
- ],
- "Payment": [
   "/en/payment/"
  ],
  "Payment - Laststream": [
@@ -2197,6 +2206,9 @@
  "Three steps. A few minutes.": [
   "/en/"
  ],
+ "Tick the box to accept the terms.": [
+  "/en/payment/"
+ ],
  "Tick the friends to invite (2), then “Open the waiting room” (3).": [
   "/en/guides/watch-party/"
  ],
@@ -2533,8 +2545,14 @@
  "on your own server": [
   "/en/"
  ],
+ "or": [
+  "/en/payment/"
+ ],
  "that's €2 a month · Laststream online": [
   "/en/",
+  "/en/payment/"
+ ],
+ "today": [
   "/en/payment/"
  ],
  "you@example.com": [

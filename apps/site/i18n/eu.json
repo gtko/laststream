@@ -635,5 +635,12 @@
  "Your email": "Zure posta",
  "Your plan": "Zure plana",
  "Your sign-up link is sent to this address right after payment.": "Erregistro-esteka helbide honetara iritsiko da ordaindu eta berehala.",
- "you@example.com": "zu@adibidea.eus"
+ "you@example.com": "zu@adibidea.eus",
+ "48 hours of full access": "48 orduko sarbide osoa",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Aldatu",
+ "Card": "Banku-txartela",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "<a href=\"/en/terms/\">Baldintzak</a> onartzen ditut, zerbitzurako berehalako sarbidea eskatzen dut eta 14 eguneko atzera egiteko epeari uko egiten diot. Gaur <span data-today>€0.50</span> ordaintzen dut 48 orduko sarbide osoagatik. <time data-trial-date>48 ordu barru</time> baino lehen bertan behera uzten ez badut, harpidetzak <span data-yearly>€24</span> balioko du urtean eta urtero berrituko da. Edozein unetan ezarpenetan bertan behera utz daiteke.",
+ "Tick the box to accept the terms.": "Markatu laukia baldintzak onartzeko.",
+ "or": "edo",
+ "today": "gaur"
 }

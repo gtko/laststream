@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 tuntia kokeiltavaksi.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Koko verkkopalvelu koko kotitaloudelle heti. Jos jäät, hinta on 24 € vuodessa: 2 € kuukaudessa.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Tilauksesi</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Maksu</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 tuntia täyttä käyttöä</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Muuta</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">tänään</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Sähköpostisi</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="sina@esimerkki.fi" required>
           <p class="pay-hint">Rekisteröitymislinkki lähetetään tähän osoitteeseen heti maksun jälkeen.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Ladataan turvallista maksua…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>tai</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Pankkikortti</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Pankkikortti</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Ladataan turvallista maksua…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Onko sinulla tarjouskoodi?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Sitten, vuodessa</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Maksa <span data-today>€0.50</span> ja aloita</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Hyväksyn <a href="/fi/terms/">ehdot</a>, pyydän palvelun käyttöä heti ja luovun 14 päivän peruutusoikeudesta. Maksan tänään <span data-today>€0.50</span> 48 tunnin täydestä käytöstä. Ellen peru ennen <time data-trial-date>48 tunnin kuluttua</time>, tilaus maksaa <span data-yearly>€24</span> vuodessa ja uusiutuu joka vuosi. Peruttavissa milloin tahansa asetuksista.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Maksa <span data-today>€0.50</span> ja aloita</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Maksamalla hyväksyt <a href="/fi/terms/">ehdot</a> ja sen, että <span data-yearly>€24</span> veloitetaan automaattisesti <time data-trial-date>48 tunnin kuluttua</time> ja sen jälkeen joka vuosi, kunnes peruutat. Jos peruutat kokeilun aikana, maksat vain <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">Maksamalla hyväksyt <a href="/fi/terms/">ehdot</a> ja sen, että <span data-yearly>€24</span> veloitetaan automaattisesti <time data-trial-date>48 tunnin kuluttua</time> ja sen jälkeen joka vuosi, kunnes peruutat. Jos peruutat kokeilun aikana, maksat vain <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Turvallinen maksu Stripen kautta. Laststream ei koskaan näe korttiasi.</p>
         <p class="pay-after">Sen jälkeen valitset käyttäjänimen ja salasanan ja asennat sovelluksen.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Tämä koodi ei kelpaa.</p>
     <p data-k="remove">Poista</p>
     <p data-k="hours">48 tunnin kuluttua</p>
+    <p data-k="consent">Rastita ruutu hyväksyäksesi ehdot.</p>
   </div>
 </main>
 

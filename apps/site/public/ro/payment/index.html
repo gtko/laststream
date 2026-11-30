@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 de ore ca să încerci.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Tot serviciul online, pentru toată familia, chiar acum. Dacă rămâi, costă 24 € pe an: 2 € pe lună.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Planul tău</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Plată</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 de ore de acces complet</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Modifică</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">azi</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">E-mailul tău</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="tu@exemplu.ro" required>
           <p class="pay-hint">Linkul de înregistrare ajunge la această adresă imediat după plată.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Se încarcă plata securizată…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>sau</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Card bancar</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Card bancar</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Se încarcă plata securizată…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Ai un cod promoțional?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Apoi, pe an</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Plătește <span data-today>€0.50</span> și începe</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Accept <a href="/ro/terms/">condițiile</a>, solicit accesul imediat la serviciu și renunț la termenul de retragere de 14 zile. Plătesc azi <span data-today>€0.50</span> pentru 48 de ore de acces complet. Dacă nu anulez înainte de <time data-trial-date>în 48 de ore</time>, abonamentul devine <span data-yearly>€24</span> pe an și se reînnoiește în fiecare an. Se poate anula oricând din setări.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Plătește <span data-today>€0.50</span> și începe</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Plătind, accepți <a href="/ro/terms/">condițiile</a> și debitarea automată a sumei de <span data-yearly>€24</span> pe <time data-trial-date>în 48 de ore</time>, apoi în fiecare an, până când anulezi. Dacă anulezi în perioada de probă, vei fi plătit doar <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">Plătind, accepți <a href="/ro/terms/">condițiile</a> și debitarea automată a sumei de <span data-yearly>€24</span> pe <time data-trial-date>în 48 de ore</time>, apoi în fiecare an, până când anulezi. Dacă anulezi în perioada de probă, vei fi plătit doar <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Plată securizată prin Stripe. Laststream nu îți vede niciodată cardul.</p>
         <p class="pay-after">Apoi îți alegi numele de utilizator și parola și instalezi aplicația.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Acest cod nu este valid.</p>
     <p data-k="remove">Elimină</p>
     <p data-k="hours">În 48 de ore</p>
+    <p data-k="consent">Bifează caseta pentru a accepta condițiile.</p>
   </div>
 </main>
 

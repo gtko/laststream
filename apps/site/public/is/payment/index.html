@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 klukkustundir til að prófa.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Öll netþjónustan, fyrir allt heimilið, strax. Ef þú heldur áfram kostar það 24 € á ári: 2 € á mánuði.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Áskriftin þín</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Greiðsla</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 klukkustunda fullur aðgangur</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Breyta</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">í dag</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Netfangið þitt</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="thu@daemi.is" required>
           <p class="pay-hint">Skráningartengillinn berst á þetta netfang strax eftir greiðslu.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Hleð öruggri greiðslu…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>eða</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Greiðslukort</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Greiðslukort</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Hleð öruggri greiðslu…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Ertu með afsláttarkóða?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Síðan, á ári</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Greiða <span data-today>€0.50</span> og byrja</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Ég samþykki <a href="/is/terms/">skilmálana</a>, óska eftir tafarlausum aðgangi að þjónustunni og afsala mér 14 daga skilarétti. Ég greiði <span data-today>€0.50</span> í dag fyrir 48 klukkustunda fullan aðgang. Nema ég segi upp fyrir <time data-trial-date>eftir 48 klukkustundir</time> verður áskriftin <span data-yearly>€24</span> á ári og endurnýjast árlega. Hægt að segja upp hvenær sem er í stillingum.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Greiða <span data-today>€0.50</span> og byrja</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Með greiðslu samþykkir þú <a href="/is/terms/">skilmálana</a> og sjálfvirka skuldfærslu á <span data-yearly>€24</span> þann <time data-trial-date>eftir 48 klukkustundir</time>, síðan á hverju ári, þar til þú segir upp. Ef þú segir upp á prufutímanum hefur þú aðeins greitt <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">Með greiðslu samþykkir þú <a href="/is/terms/">skilmálana</a> og sjálfvirka skuldfærslu á <span data-yearly>€24</span> þann <time data-trial-date>eftir 48 klukkustundir</time>, síðan á hverju ári, þar til þú segir upp. Ef þú segir upp á prufutímanum hefur þú aðeins greitt <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Örugg greiðsla í gegnum Stripe. Laststream sér aldrei kortið þitt.</p>
         <p class="pay-after">Síðan velur þú notandanafn og lykilorð og setur upp appið.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Þessi kóði er ekki gildur.</p>
     <p data-k="remove">Fjarlægja</p>
     <p data-k="hours">Eftir 48 klukkustundir</p>
+    <p data-k="consent">Hakaðu í reitinn til að samþykkja skilmálana.</p>
   </div>
 </main>
 

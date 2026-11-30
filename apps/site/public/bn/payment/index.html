@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">চেষ্টা করার জন্য ৪৮ ঘণ্টা।<br><span class="accent">€0.50।</span></h1>
       <p class="lead">পুরো অনলাইন পরিষেবা, পুরো পরিবারের জন্য, এখনই। থেকে গেলে বছরে €24: মাসে €2।</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">আপনার প্ল্যান</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">পেমেন্ট</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">৪৮ ঘণ্টা পূর্ণ অ্যাক্সেস</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> পরিবর্তন</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">আজ</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">আপনার ইমেল</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="you@example.com" required>
           <p class="pay-hint">পেমেন্টের ঠিক পরেই সাইন-আপ লিংক এই ঠিকানায় পাঠানো হয়।</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">নিরাপদ পেমেন্ট লোড হচ্ছে…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>অথবা</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>ব্যাংক কার্ড</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>ব্যাংক কার্ড</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">নিরাপদ পেমেন্ট লোড হচ্ছে…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>প্রোমো কোড আছে?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>তারপর, প্রতি বছর</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><span data-today>€0.50</span> দিন এবং শুরু করুন</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>আমি <a href="/bn/terms/">শর্তাবলি</a> মেনে নিচ্ছি, পরিষেবায় তাৎক্ষণিক অ্যাক্সেস চাইছি এবং ১৪ দিনের প্রত্যাহারের সময়সীমা ছেড়ে দিচ্ছি। আমি আজ ৪৮ ঘণ্টা পূর্ণ অ্যাক্সেসের জন্য <span data-today>€0.50</span> দিচ্ছি। <time data-trial-date>৪৮ ঘণ্টা পরে</time>-এর আগে বাতিল না করলে, সাবস্ক্রিপশন বছরে <span data-yearly>€24</span> হবে এবং প্রতি বছর নবায়ন হবে। সেটিংসে যেকোনো সময় বাতিল করা যায়।</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-today>€0.50</span> দিন এবং শুরু করুন</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">পেমেন্ট করে আপনি <a href="/bn/terms/">শর্তাবলি</a> এবং <time data-trial-date>৪৮ ঘণ্টা পরে</time> তারিখে <span data-yearly>€24</span> স্বয়ংক্রিয়ভাবে কাটা, তারপর বাতিল না করা পর্যন্ত প্রতি বছর, মেনে নিচ্ছেন। ট্রায়ালের মধ্যে বাতিল করলে আপনি শুধু <span data-today>€0.50</span> দেবেন।</p>
+        <p class="pay-legal" id="pay-legal">পেমেন্ট করে আপনি <a href="/bn/terms/">শর্তাবলি</a> এবং <time data-trial-date>৪৮ ঘণ্টা পরে</time> তারিখে <span data-yearly>€24</span> স্বয়ংক্রিয়ভাবে কাটা, তারপর বাতিল না করা পর্যন্ত প্রতি বছর, মেনে নিচ্ছেন। ট্রায়ালের মধ্যে বাতিল করলে আপনি শুধু <span data-today>€0.50</span> দেবেন।</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Stripe-এর মাধ্যমে নিরাপদ পেমেন্ট। Laststream কখনো আপনার কার্ড দেখে না।</p>
         <p class="pay-after">তারপর আপনি ইউজারনেম ও পাসওয়ার্ড বেছে নেন এবং অ্যাপ ইনস্টল করেন।</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">এই কোডটি বৈধ নয়।</p>
     <p data-k="remove">সরান</p>
     <p data-k="hours">৪৮ ঘণ্টা পরে</p>
+    <p data-k="consent">শর্তাবলি মেনে নিতে বাক্সে টিক দিন।</p>
   </div>
 </main>
 

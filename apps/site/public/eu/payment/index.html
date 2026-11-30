@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 ordu probatzeko.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Lineako zerbitzu osoa, etxe osoarentzat, oraintxe. Geratzen bazara, 24 € urtean: 2 € hilean.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Zure plana</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Ordainketa</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 orduko sarbide osoa</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Aldatu</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">gaur</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Zure posta</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="zu@adibidea.eus" required>
           <p class="pay-hint">Erregistro-esteka helbide honetara iritsiko da ordaindu eta berehala.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Ordainketa segurua kargatzen…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>edo</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Banku-txartela</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Banku-txartela</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Ordainketa segurua kargatzen…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Sustapen-koderik baduzu?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Gero, urtean</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Ordaindu <span data-today>€0.50</span> eta hasi</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span><a href="/eu/terms/">Baldintzak</a> onartzen ditut, zerbitzurako berehalako sarbidea eskatzen dut eta 14 eguneko atzera egiteko epeari uko egiten diot. Gaur <span data-today>€0.50</span> ordaintzen dut 48 orduko sarbide osoagatik. <time data-trial-date>48 ordu barru</time> baino lehen bertan behera uzten ez badut, harpidetzak <span data-yearly>€24</span> balioko du urtean eta urtero berrituko da. Edozein unetan ezarpenetan bertan behera utz daiteke.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Ordaindu <span data-today>€0.50</span> eta hasi</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Ordaintzean, <a href="/eu/terms/">baldintzak</a> onartzen dituzu, baita <span data-yearly>€24</span> <time data-trial-date>48 ordu barru</time> automatikoki kobratzea ere, eta gero urtero, bertan behera utzi arte. Proban zehar bertan behera uzten baduzu, <span data-today>€0.50</span> baino ez duzu ordainduko.</p>
+        <p class="pay-legal" id="pay-legal">Ordaintzean, <a href="/eu/terms/">baldintzak</a> onartzen dituzu, baita <span data-yearly>€24</span> <time data-trial-date>48 ordu barru</time> automatikoki kobratzea ere, eta gero urtero, bertan behera utzi arte. Proban zehar bertan behera uzten baduzu, <span data-today>€0.50</span> baino ez duzu ordainduko.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Ordainketa segurua Striperen bidez. Laststream-ek ez du inoiz zure txartela ikusten.</p>
         <p class="pay-after">Gero erabiltzaile-izena eta pasahitza aukeratu, eta aplikazioa instalatzen duzu.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Kode hau ez da baliozkoa.</p>
     <p data-k="remove">Kendu</p>
     <p data-k="hours">48 ordu barru</p>
+    <p data-k="consent">Markatu laukia baldintzak onartzeko.</p>
   </div>
 </main>
 

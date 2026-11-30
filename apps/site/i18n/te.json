@@ -635,5 +635,12 @@
  "Your email": "మీ ఇమెయిల్",
  "Your plan": "మీ ప్లాన్",
  "Your sign-up link is sent to this address right after payment.": "చెల్లించిన వెంటనే సైన్-అప్ లింక్ ఈ చిరునామాకు పంపబడుతుంది.",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "48 గంటల పూర్తి యాక్సెస్",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> మార్చు",
+ "Card": "బ్యాంక్ కార్డ్",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "నేను <a href=\"/en/terms/\">నిబంధనలను</a> అంగీకరిస్తున్నాను, సేవకు తక్షణ యాక్సెస్ కోరుతున్నాను మరియు 14 రోజుల ఉపసంహరణ వ్యవధిని వదులుకుంటున్నాను. 48 గంటల పూర్తి యాక్సెస్ కోసం ఈరోజు <span data-today>€0.50</span> చెల్లిస్తున్నాను. <time data-trial-date>48 గంటల్లో</time>కు ముందు రద్దు చేయకపోతే, సబ్‌స్క్రిప్షన్ సంవత్సరానికి <span data-yearly>€24</span> అవుతుంది మరియు ప్రతి సంవత్సరం పునరుద్ధరించబడుతుంది. సెట్టింగ్‌లలో ఎప్పుడైనా రద్దు చేయవచ్చు.",
+ "Tick the box to accept the terms.": "నిబంధనలను అంగీకరించడానికి పెట్టెను టిక్ చేయండి.",
+ "or": "లేదా",
+ "today": "ఈరోజు"
 }

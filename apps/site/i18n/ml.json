@@ -635,5 +635,12 @@
  "Your email": "നിങ്ങളുടെ ഇമെയിൽ",
  "Your plan": "നിങ്ങളുടെ പ്ലാൻ",
  "Your sign-up link is sent to this address right after payment.": "പണമടച്ച ഉടൻ സൈൻ-അപ്പ് ലിങ്ക് ഈ വിലാസത്തിലേക്ക് അയയ്ക്കും.",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "48 മണിക്കൂർ പൂർണ്ണ ആക്സസ്",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> മാറ്റുക",
+ "Card": "ബാങ്ക് കാർഡ്",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "ഞാൻ <a href=\"/en/terms/\">നിബന്ധനകൾ</a> അംഗീകരിക്കുന്നു, സേവനത്തിലേക്ക് ഉടനടി ആക്സസ് ആവശ്യപ്പെടുന്നു, 14 ദിവസത്തെ പിൻവാങ്ങൽ കാലാവധി ഒഴിവാക്കുന്നു. 48 മണിക്കൂർ പൂർണ്ണ ആക്സസിനായി ഇന്ന് <span data-today>€0.50</span> അടയ്ക്കുന്നു. <time data-trial-date>48 മണിക്കൂറിനുള്ളിൽ</time>-ന് മുമ്പ് റദ്ദാക്കിയില്ലെങ്കിൽ, സബ്സ്ക്രിപ്ഷൻ വർഷത്തിൽ <span data-yearly>€24</span> ആകുകയും എല്ലാ വർഷവും പുതുക്കുകയും ചെയ്യും. ക്രമീകരണങ്ങളിൽ എപ്പോൾ വേണമെങ്കിലും റദ്ദാക്കാം.",
+ "Tick the box to accept the terms.": "നിബന്ധനകൾ അംഗീകരിക്കാൻ ബോക്സ് ടിക്ക് ചെയ്യുക.",
+ "or": "അല്ലെങ്കിൽ",
+ "today": "ഇന്ന്"
 }

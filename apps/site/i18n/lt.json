@@ -635,5 +635,12 @@
  "Your email": "Tavo el. paštas",
  "Your plan": "Tavo planas",
  "Your sign-up link is sent to this address right after payment.": "Registracijos nuoroda atkeliaus šiuo adresu iškart po mokėjimo.",
- "you@example.com": "tu@pavyzdys.lt"
+ "you@example.com": "tu@pavyzdys.lt",
+ "48 hours of full access": "48 valandos visiškos prieigos",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Keisti",
+ "Card": "Banko kortelė",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Sutinku su <a href=\"/en/terms/\">sąlygomis</a>, prašau nedelsiant suteikti prieigą prie paslaugos ir atsisakau 14 dienų atsisakymo termino. Šiandien moku <span data-today>€0.50</span> už 48 valandas visiškos prieigos. Jei neatšauksiu iki <time data-trial-date>po 48 valandų</time>, prenumerata kainuos <span data-yearly>€24</span> per metus ir bus atnaujinama kasmet. Atšaukti galima bet kada nustatymuose.",
+ "Tick the box to accept the terms.": "Pažymėk langelį, kad sutiktum su sąlygomis.",
+ "or": "arba",
+ "today": "šiandien"
 }

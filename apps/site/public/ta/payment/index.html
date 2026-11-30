@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">முயற்சிக்க 48 மணிநேரம்.<br><span class="accent">€0.50.</span></h1>
       <p class="lead">முழு ஆன்லைன் சேவை, முழு குடும்பத்துக்கும், இப்போதே. தொடர்ந்தால், ஆண்டுக்கு €24: மாதம் €2.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">உங்கள் திட்டம்</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">கட்டணம்</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 மணிநேர முழு அணுகல்</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> மாற்று</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">இன்று</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">உங்கள் மின்னஞ்சல்</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="you@example.com" required>
           <p class="pay-hint">பணம் செலுத்தியவுடன் பதிவு இணைப்பு இந்த முகவரிக்கு அனுப்பப்படும்.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">பாதுகாப்பான கட்டணம் ஏற்றப்படுகிறது…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>அல்லது</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>வங்கி அட்டை</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>வங்கி அட்டை</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">பாதுகாப்பான கட்டணம் ஏற்றப்படுகிறது…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>விளம்பரக் குறியீடு உள்ளதா?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>பின்னர், ஆண்டுக்கு</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><span data-today>€0.50</span> செலுத்தித் தொடங்குங்கள்</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>நான் <a href="/ta/terms/">விதிமுறைகளை</a> ஏற்கிறேன், சேவைக்கு உடனடி அணுகலைக் கோருகிறேன், 14 நாள் திரும்பப் பெறும் காலத்தைக் கைவிடுகிறேன். 48 மணிநேர முழு அணுகலுக்காக இன்று <span data-today>€0.50</span> செலுத்துகிறேன். <time data-trial-date>48 மணிநேரத்தில்</time>-க்கு முன் ரத்து செய்யாவிட்டால், சந்தா ஆண்டுக்கு <span data-yearly>€24</span> ஆகி ஒவ்வொரு ஆண்டும் புதுப்பிக்கப்படும். அமைப்புகளில் எப்போது வேண்டுமானாலும் ரத்து செய்யலாம்.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-today>€0.50</span> செலுத்தித் தொடங்குங்கள்</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">பணம் செலுத்துவதன் மூலம், <a href="/ta/terms/">விதிமுறைகளையும்</a> <time data-trial-date>48 மணிநேரத்தில்</time> அன்று <span data-yearly>€24</span> தானாகப் பிடிக்கப்படுவதையும், பின்னர் ரத்து செய்யும் வரை ஒவ்வொரு ஆண்டும் பிடிக்கப்படுவதையும் ஏற்கிறீர்கள். சோதனைக் காலத்தில் ரத்து செய்தால், <span data-today>€0.50</span> மட்டுமே செலுத்தியிருப்பீர்கள்.</p>
+        <p class="pay-legal" id="pay-legal">பணம் செலுத்துவதன் மூலம், <a href="/ta/terms/">விதிமுறைகளையும்</a> <time data-trial-date>48 மணிநேரத்தில்</time> அன்று <span data-yearly>€24</span> தானாகப் பிடிக்கப்படுவதையும், பின்னர் ரத்து செய்யும் வரை ஒவ்வொரு ஆண்டும் பிடிக்கப்படுவதையும் ஏற்கிறீர்கள். சோதனைக் காலத்தில் ரத்து செய்தால், <span data-today>€0.50</span> மட்டுமே செலுத்தியிருப்பீர்கள்.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Stripe மூலம் பாதுகாப்பான கட்டணம். Laststream உங்கள் கார்டை ஒருபோதும் பார்க்காது.</p>
         <p class="pay-after">பின்னர் உங்கள் பயனர்பெயரையும் கடவுச்சொல்லையும் தேர்ந்தெடுத்து, ஆப்பை நிறுவுவீர்கள்.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">இந்தக் குறியீடு செல்லாது.</p>
     <p data-k="remove">அகற்று</p>
     <p data-k="hours">48 மணிநேரத்தில்</p>
+    <p data-k="consent">விதிமுறைகளை ஏற்க பெட்டியில் குறியிடுங்கள்.</p>
   </div>
 </main>
 

@@ -635,5 +635,12 @@
  "Your email": "Tavs e-pasts",
  "Your plan": "Tavs plāns",
  "Your sign-up link is sent to this address right after payment.": "Reģistrācijas saite pienāks uz šo adresi uzreiz pēc maksājuma.",
- "you@example.com": "tu@piemers.lv"
+ "you@example.com": "tu@piemers.lv",
+ "48 hours of full access": "48 stundas pilnas piekļuves",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Mainīt",
+ "Card": "Bankas karte",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Es piekrītu <a href=\"/en/terms/\">noteikumiem</a>, lūdzu tūlītēju piekļuvi pakalpojumam un atsakos no 14 dienu atteikuma termiņa. Šodien maksāju <span data-today>€0.50</span> par 48 stundām pilnas piekļuves. Ja neatcelšu pirms <time data-trial-date>pēc 48 stundām</time>, abonements maksās <span data-yearly>€24</span> gadā un atjaunosies katru gadu. Atcelt var jebkurā laikā iestatījumos.",
+ "Tick the box to accept the terms.": "Atzīmē rūtiņu, lai piekristu noteikumiem.",
+ "or": "vai",
+ "today": "šodien"
 }

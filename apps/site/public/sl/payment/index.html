@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 ur za preizkus.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Celotna spletna storitev, za celotno gospodinjstvo, takoj. Če ostaneš, stane 24 € na leto: 2 € na mesec.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Tvoj paket</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Plačilo</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 ur polnega dostopa</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Spremeni</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">danes</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Tvoj e-poštni naslov</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="ti@primer.si" required>
           <p class="pay-hint">Povezava za registracijo pride na ta naslov takoj po plačilu.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Nalaganje varnega plačila…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>ali</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Bančna kartica</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Bančna kartica</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Nalaganje varnega plačila…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Imaš promocijsko kodo?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Nato, na leto</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Plačaj <span data-today>€0.50</span> in začni</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Sprejemam <a href="/sl/terms/">pogoje</a>, zahtevam takojšen dostop do storitve in se odpovedujem 14-dnevnemu roku za odstop. Danes plačam <span data-today>€0.50</span> za 48 ur polnega dostopa. Če ne prekličem pred <time data-trial-date>čez 48 ur</time>, naročnina znaša <span data-yearly>€24</span> na leto in se vsako leto obnovi. Preklic je mogoč kadar koli v nastavitvah.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Plačaj <span data-today>€0.50</span> in začni</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">S plačilom sprejmeš <a href="/sl/terms/">pogoje</a> in samodejno bremenitev v višini <span data-yearly>€24</span> dne <time data-trial-date>čez 48 ur</time>, nato vsako leto, dokler ne prekličeš. Če prekličeš med preizkusom, boš plačal le <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">S plačilom sprejmeš <a href="/sl/terms/">pogoje</a> in samodejno bremenitev v višini <span data-yearly>€24</span> dne <time data-trial-date>čez 48 ur</time>, nato vsako leto, dokler ne prekličeš. Če prekličeš med preizkusom, boš plačal le <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Varno plačilo prek Stripa. Laststream nikoli ne vidi tvoje kartice.</p>
         <p class="pay-after">Nato izbereš uporabniško ime in geslo ter namestiš aplikacijo.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Ta koda ni veljavna.</p>
     <p data-k="remove">Odstrani</p>
     <p data-k="hours">Čez 48 ur</p>
+    <p data-k="consent">Označi polje, da sprejmeš pogoje.</p>
   </div>
 </main>
 

@@ -635,5 +635,12 @@
  "Your email": "Твојата е-пошта",
  "Your plan": "Твојот пакет",
  "Your sign-up link is sent to this address right after payment.": "Врската за регистрација стигнува на оваа адреса веднаш по плаќањето.",
- "you@example.com": "ti@primer.mk"
+ "you@example.com": "ti@primer.mk",
+ "48 hours of full access": "48 часа целосен пристап",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Промени",
+ "Card": "Банкарска картичка",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Ги прифаќам <a href=\"/en/terms/\">условите</a>, барам веднаш пристап до услугата и се откажувам од рокот за откажување од 14 дена. Денес плаќам <span data-today>€0.50</span> за 48 часа целосен пристап. Ако не откажам пред <time data-trial-date>за 48 часа</time>, претплатата станува <span data-yearly>€24</span> годишно и се обновува секоја година. Може да се откаже во секое време во поставките.",
+ "Tick the box to accept the terms.": "Штиклирај го полето за да ги прифатиш условите.",
+ "or": "или",
+ "today": "денес"
 }

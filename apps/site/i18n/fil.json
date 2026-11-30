@@ -635,5 +635,12 @@
  "Your email": "Ang email mo",
  "Your plan": "Ang plan mo",
  "Your sign-up link is sent to this address right after payment.": "Ipapadala ang sign-up link mo sa address na ito pagkatapos ng bayad.",
- "you@example.com": "ikaw@halimbawa.com"
+ "you@example.com": "ikaw@halimbawa.com",
+ "48 hours of full access": "48 oras na buong access",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Baguhin",
+ "Card": "Bank card",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Tinatanggap ko ang <a href=\"/en/terms/\">mga tuntunin</a>, hinihiling ko ang agarang access sa serbisyo at isinusuko ko ang 14 na araw na panahon ng pag-urong. Nagbabayad ako ng <span data-today>€0.50</span> ngayon para sa 48 oras na buong access. Maliban kung magkansela ako bago ang <time data-trial-date>sa loob ng 48 oras</time>, magiging <span data-yearly>€24</span> bawat taon ang subscription at nire-renew ito taun-taon. Puwedeng ikansela anumang oras sa settings.",
+ "Tick the box to accept the terms.": "Lagyan ng tsek ang kahon para tanggapin ang mga tuntunin.",
+ "or": "o",
+ "today": "ngayon"
 }

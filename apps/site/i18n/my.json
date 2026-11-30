@@ -635,5 +635,12 @@
  "Your email": "သင့်အီးမေးလ်",
  "Your plan": "သင့်အစီအစဉ်",
  "Your sign-up link is sent to this address right after payment.": "ငွေပေးချေပြီးပြီးချင်း စာရင်းသွင်းလင့်ခ်ကို ဤလိပ်စာသို့ ပို့ပါမည်။",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "၄၈ နာရီ အပြည့်အဝ အသုံးပြုခွင့်",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> ပြောင်းရန်",
+ "Card": "ဘဏ်ကတ်",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "<a href=\"/en/terms/\">စည်းမျဉ်းများ</a> ကို လက်ခံပါသည်၊ ဝန်ဆောင်မှုကို ချက်ချင်း အသုံးပြုခွင့် တောင်းဆိုပြီး ၁၄ ရက် နုတ်ထွက်ခွင့်ကာလကို စွန့်လွှတ်ပါသည်။ ၄၈ နာရီ အပြည့်အဝ အသုံးပြုခွင့်အတွက် ယနေ့ <span data-today>€0.50</span> ပေးချေပါသည်။ <time data-trial-date>၄၈ နာရီအတွင်း</time> မတိုင်မီ မပယ်ဖျက်ပါက စာရင်းသွင်းမှုသည် တစ်နှစ်လျှင် <span data-yearly>€24</span> ဖြစ်ပြီး နှစ်စဉ် သက်တမ်းတိုးပါမည်။ ဆက်တင်များတွင် အချိန်မရွေး ပယ်ဖျက်နိုင်ပါသည်။",
+ "Tick the box to accept the terms.": "စည်းမျဉ်းများကို လက်ခံရန် အကွက်ကို အမှန်ခြစ်ပါ။",
+ "or": "သို့မဟုတ်",
+ "today": "ယနေ့"
 }

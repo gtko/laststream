@@ -635,5 +635,12 @@
  "Your email": "Сенің эл. поштаң",
  "Your plan": "Сенің жоспарың",
  "Your sign-up link is sent to this address right after payment.": "Тіркелу сілтемесі төлемнен кейін бірден осы мекенжайға келеді.",
- "you@example.com": "sen@misal.kz"
+ "you@example.com": "sen@misal.kz",
+ "48 hours of full access": "48 сағат толық қолжетімділік",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Өзгерту",
+ "Card": "Банк картасы",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Мен <a href=\"/en/terms/\">шарттарды</a> қабылдаймын, қызметке бірден қол жеткізуді сұраймын және 14 күндік бас тарту мерзімінен бас тартамын. Бүгін 48 сағат толық қолжетімділік үшін <span data-today>€0.50</span> төлеймін. Егер <time data-trial-date>48 сағаттан кейін</time> дейін бас тартпасам, жазылым жылына <span data-yearly>€24</span> болады және жыл сайын жаңарады. Баптауларда кез келген уақытта тоқтатуға болады.",
+ "Tick the box to accept the terms.": "Шарттарды қабылдау үшін құсбелгі қойыңыз.",
+ "or": "немесе",
+ "today": "бүгін"
 }

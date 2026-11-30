@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 timmar att prova.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Hela onlinetjänsten, för hela hushållet, direkt. Stannar du kostar det 24 € per år: 2 € i månaden.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Ditt abonnemang</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Betalning</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 timmars full åtkomst</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Ändra</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">i dag</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Din e-post</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="du@exempel.se" required>
           <p class="pay-hint">Din registreringslänk skickas till den här adressen direkt efter betalningen.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Laddar säker betalning…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>eller</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Bankkort</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Bankkort</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Laddar säker betalning…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Har du en kampanjkod?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Sedan, per år</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Betala <span data-today>€0.50</span> och börja</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Jag godkänner <a href="/sv/terms/">villkoren</a>, begär omedelbar åtkomst till tjänsten och avstår från ångerrätten på 14 dagar. Jag betalar <span data-today>€0.50</span> i dag för 48 timmars full åtkomst. Om jag inte säger upp före <time data-trial-date>om 48 timmar</time> kostar prenumerationen <span data-yearly>€24</span> per år och förnyas varje år. Kan sägas upp när som helst i inställningarna.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Betala <span data-today>€0.50</span> och börja</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Genom att betala godkänner du <a href="/sv/terms/">villkoren</a> och den automatiska debiteringen av <span data-yearly>€24</span> den <time data-trial-date>om 48 timmar</time>, sedan varje år, tills du säger upp. Säger du upp under provperioden har du bara betalat <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">Genom att betala godkänner du <a href="/sv/terms/">villkoren</a> och den automatiska debiteringen av <span data-yearly>€24</span> den <time data-trial-date>om 48 timmar</time>, sedan varje år, tills du säger upp. Säger du upp under provperioden har du bara betalat <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Säker betalning via Stripe. Laststream ser aldrig ditt kort.</p>
         <p class="pay-after">Sedan väljer du användarnamn och lösenord och installerar appen.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Den här koden är inte giltig.</p>
     <p data-k="remove">Ta bort</p>
     <p data-k="hours">Om 48 timmar</p>
+    <p data-k="consent">Kryssa i rutan för att godkänna villkoren.</p>
   </div>
 </main>
 

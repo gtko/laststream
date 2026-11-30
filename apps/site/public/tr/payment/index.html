@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">Denemek için 48 saat.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Tüm çevrimiçi hizmet, tüm hane için, hemen şimdi. Kalırsan yılda 24 €: ayda 2 €.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Planın</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Ödeme</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 saat tam erişim</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Değiştir</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">bugün</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">E-postan</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="sen@ornek.com" required>
           <p class="pay-hint">Kayıt bağlantın ödemeden hemen sonra bu adrese gelir.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Güvenli ödeme yükleniyor…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>veya</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Banka kartı</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Banka kartı</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Güvenli ödeme yükleniyor…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Promosyon kodun var mı?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Sonra, yıllık</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><span data-today>€0.50</span> öde ve başla</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span><a href="/tr/terms/">Koşulları</a> kabul ediyorum, hizmete hemen erişim istiyorum ve 14 günlük cayma süresinden feragat ediyorum. Bugün 48 saat tam erişim için <span data-today>€0.50</span> ödüyorum. <time data-trial-date>48 saat sonra</time> öncesinde iptal etmezsem abonelik yıllık <span data-yearly>€24</span> olur ve her yıl yenilenir. Ayarlardan istediğin zaman iptal edilebilir.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-today>€0.50</span> öde ve başla</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Ödeme yaparak <a href="/tr/terms/">koşulları</a> ve <time data-trial-date>48 saat sonra</time> tarihinde <span data-yearly>€24</span> tutarının, ardından iptal edene kadar her yıl otomatik olarak tahsil edilmesini kabul edersin. Deneme sırasında iptal edersen yalnızca <span data-today>€0.50</span> ödemiş olursun.</p>
+        <p class="pay-legal" id="pay-legal">Ödeme yaparak <a href="/tr/terms/">koşulları</a> ve <time data-trial-date>48 saat sonra</time> tarihinde <span data-yearly>€24</span> tutarının, ardından iptal edene kadar her yıl otomatik olarak tahsil edilmesini kabul edersin. Deneme sırasında iptal edersen yalnızca <span data-today>€0.50</span> ödemiş olursun.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Stripe ile güvenli ödeme. Laststream kartını asla görmez.</p>
         <p class="pay-after">Ardından kullanıcı adını ve şifreni seçer, uygulamayı kurarsın.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Bu kod geçerli değil.</p>
     <p data-k="remove">Kaldır</p>
     <p data-k="hours">48 saat sonra</p>
+    <p data-k="consent">Koşulları kabul etmek için kutuyu işaretle.</p>
   </div>
 </main>
 

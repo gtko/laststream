@@ -635,5 +635,12 @@
  "Your email": "El teu correu",
  "Your plan": "El teu pla",
  "Your sign-up link is sent to this address right after payment.": "L'enllaç de registre arriba a aquesta adreça just després del pagament.",
- "you@example.com": "tu@exemple.cat"
+ "you@example.com": "tu@exemple.cat",
+ "48 hours of full access": "48 hores d'accés complet",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Canvia",
+ "Card": "Targeta bancària",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Accepto les <a href=\"/en/terms/\">condicions</a>, demano l'accés immediat al servei i renuncio al termini de desistiment de 14 dies. Pago <span data-today>€0.50</span> avui per 48 hores d'accés complet. Si no cancel·lo abans del <time data-trial-date>d'aquí a 48 hores</time>, la subscripció passa a <span data-yearly>€24</span> l'any i es renova cada any. Es pot cancel·lar en qualsevol moment a la configuració.",
+ "Tick the box to accept the terms.": "Marca la casella per acceptar les condicions.",
+ "or": "o",
+ "today": "avui"
 }

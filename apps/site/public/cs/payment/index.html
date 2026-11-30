@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 hodin na vyzkoušení.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Celá online služba pro celou domácnost, hned teď. Pokud zůstaneš, stojí 24 € ročně: 2 € měsíčně.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Tvůj tarif</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Platba</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 hodin plného přístupu</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Změnit</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">dnes</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Tvůj e-mail</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="ty@priklad.cz" required>
           <p class="pay-hint">Odkaz k registraci přijde na tuto adresu hned po zaplacení.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Načítání zabezpečené platby…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>nebo</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Platební karta</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Platební karta</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Načítání zabezpečené platby…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Máš promo kód?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Pak ročně</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Zaplatit <span data-today>€0.50</span> a začít</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Souhlasím s <a href="/cs/terms/">podmínkami</a>, žádám o okamžitý přístup ke službě a vzdávám se 14denní lhůty pro odstoupení. Dnes platím <span data-today>€0.50</span> za 48 hodin plného přístupu. Pokud nezruším před <time data-trial-date>za 48 hodin</time>, předplatné bude stát <span data-yearly>€24</span> ročně a bude se každý rok obnovovat. Zrušit lze kdykoli v nastavení.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Zaplatit <span data-today>€0.50</span> a začít</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Zaplacením přijímáš <a href="/cs/terms/">podmínky</a> a automatické stržení <span data-yearly>€24</span> dne <time data-trial-date>za 48 hodin</time>, pak každý rok, dokud nezrušíš. Když zrušíš během zkušební doby, zaplatíš jen <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">Zaplacením přijímáš <a href="/cs/terms/">podmínky</a> a automatické stržení <span data-yearly>€24</span> dne <time data-trial-date>za 48 hodin</time>, pak každý rok, dokud nezrušíš. Když zrušíš během zkušební doby, zaplatíš jen <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Zabezpečená platba přes Stripe. Laststream tvou kartu nikdy nevidí.</p>
         <p class="pay-after">Pak si zvolíš uživatelské jméno a heslo a nainstaluješ aplikaci.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Tento kód není platný.</p>
     <p data-k="remove">Odebrat</p>
     <p data-k="hours">Za 48 hodin</p>
+    <p data-k="consent">Zaškrtni políčko a přijmi podmínky.</p>
   </div>
 </main>
 

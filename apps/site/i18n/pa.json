@@ -635,5 +635,12 @@
  "Your email": "ਤੁਹਾਡੀ ਈਮੇਲ",
  "Your plan": "ਤੁਹਾਡਾ ਪਲਾਨ",
  "Your sign-up link is sent to this address right after payment.": "ਭੁਗਤਾਨ ਤੋਂ ਤੁਰੰਤ ਬਾਅਦ ਸਾਈਨ-ਅੱਪ ਲਿੰਕ ਇਸ ਪਤੇ 'ਤੇ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ।",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "48 ਘੰਟੇ ਪੂਰੀ ਪਹੁੰਚ",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> ਬਦਲੋ",
+ "Card": "ਬੈਂਕ ਕਾਰਡ",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "ਮੈਂ <a href=\"/en/terms/\">ਸ਼ਰਤਾਂ</a> ਸਵੀਕਾਰ ਕਰਦਾ/ਕਰਦੀ ਹਾਂ, ਸੇਵਾ ਤੱਕ ਤੁਰੰਤ ਪਹੁੰਚ ਮੰਗਦਾ/ਮੰਗਦੀ ਹਾਂ ਅਤੇ 14 ਦਿਨਾਂ ਦੀ ਵਾਪਸੀ ਮਿਆਦ ਛੱਡਦਾ/ਛੱਡਦੀ ਹਾਂ। ਮੈਂ ਅੱਜ 48 ਘੰਟੇ ਪੂਰੀ ਪਹੁੰਚ ਲਈ <span data-today>€0.50</span> ਭਰਦਾ/ਭਰਦੀ ਹਾਂ। ਜੇ ਮੈਂ <time data-trial-date>48 ਘੰਟਿਆਂ ਵਿੱਚ</time> ਤੋਂ ਪਹਿਲਾਂ ਰੱਦ ਨਹੀਂ ਕਰਦਾ/ਕਰਦੀ, ਤਾਂ ਗਾਹਕੀ <span data-yearly>€24</span> ਪ੍ਰਤੀ ਸਾਲ ਹੋ ਜਾਂਦੀ ਹੈ ਅਤੇ ਹਰ ਸਾਲ ਨਵਿਆਈ ਜਾਂਦੀ ਹੈ। ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਕਦੇ ਵੀ ਰੱਦ ਕਰੋ।",
+ "Tick the box to accept the terms.": "ਸ਼ਰਤਾਂ ਸਵੀਕਾਰ ਕਰਨ ਲਈ ਡੱਬੇ 'ਤੇ ਨਿਸ਼ਾਨ ਲਗਾਓ।",
+ "or": "ਜਾਂ",
+ "today": "ਅੱਜ"
 }

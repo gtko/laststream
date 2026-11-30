@@ -635,5 +635,12 @@
  "Your email": "بريدك الإلكتروني",
  "Your plan": "خطتك",
  "Your sign-up link is sent to this address right after payment.": "يصلك رابط التسجيل على هذا العنوان فور الدفع.",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "48 ساعة من الوصول الكامل",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">→</span> تعديل",
+ "Card": "بطاقة بنكية",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "أوافق على <a href=\"/en/terms/\">الشروط</a>، وأطلب الوصول الفوري إلى الخدمة وأتنازل عن مهلة التراجع البالغة 14 يومًا. أدفع اليوم <span data-today>€0.50</span> مقابل 48 ساعة من الوصول الكامل. ما لم ألغِ قبل <time data-trial-date>بعد 48 ساعة</time>، يصبح الاشتراك <span data-yearly>€24</span> في السنة ويتجدد كل عام. يمكن الإلغاء في أي وقت من الإعدادات.",
+ "Tick the box to accept the terms.": "حدّد المربع للموافقة على الشروط.",
+ "or": "أو",
+ "today": "اليوم"
 }
