@@ -46,6 +46,12 @@
  "4. Supporter subscription": [
   "/en/terms/"
  ],
+ "48 hours of full access, for the whole household.": [
+  "/en/payment/"
+ ],
+ "48 hours to try it.<br><span class=\"accent\">€0.50.</span>": [
+  "/en/payment/"
+ ],
  "5 min": [
   "/en/guides/live-tv/"
  ],
@@ -82,6 +88,9 @@
  "<a href=\"/en/privacy/\">Privacy</a> · <a href=\"/en/terms/\">Terms</a> · <a href=\"/en/legal-notice/\">Legal notice</a> · <a href=\"/en/delete-account/\" aria-current=\"page\">Delete your account</a>": [
   "/en/delete-account/"
  ],
+ "<a href=\"/en/privacy/\">Privacy</a> · <a href=\"/en/terms/\">Terms</a> · <a href=\"/en/legal-notice/\">Legal notice</a> · <a href=\"/en/delete-account/\">Delete your account</a>": [
+  "/en/payment/"
+ ],
  "<img src=\"/assets/logo.svg\" alt=\"\" width=\"24\" height=\"24\"><span>Laststream</span>": [
   "/en/"
  ],
@@ -104,6 +113,7 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -123,6 +133,7 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -223,7 +234,8 @@
   "/en/"
  ],
  "<span>€24</span> per year": [
-  "/en/"
+  "/en/",
+  "/en/payment/"
  ],
  "<strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Updates then come with the next .deb.": [
   "/en/"
@@ -271,7 +283,8 @@
   "/en/"
  ],
  "<strong>Laststream does not provide or install any Stremio add-ons.</strong> The subscription pays for the service (accounts, sync, apps), not for content: you add the sources you use yourself.": [
-  "/en/"
+  "/en/",
+  "/en/payment/"
  ],
  "<strong>Movies</strong> Poster rows to browse, with the week's top picks.": [
   "/en/"
@@ -508,6 +521,9 @@
  "Apple Silicon Mac (M1 and later)": [
   "/en/"
  ],
+ "Apply": [
+  "/en/payment/"
+ ],
  "Are friends and watch party available?": [
   "/en/"
  ],
@@ -591,6 +607,9 @@
  "By invitation": [
   "/en/"
  ],
+ "By paying, you accept the <a href=\"/en/terms/\">terms</a> and the automatic charge of <span data-yearly>€24</span> on <time data-trial-date>in 48 hours</time>, then every year, until you cancel. Cancel during the trial: you will only have paid <span data-today>€0.50</span>.": [
+  "/en/payment/"
+ ],
  "Camille’s Friends panel: Léo shows in the “Online” section.": [
   "/en/guides/add-friends/"
  ],
@@ -605,6 +624,9 @@
  ],
  "Changes": [
   "/en/privacy/"
+ ],
+ "Charged automatically for one year, unless you cancel before.": [
+  "/en/payment/"
  ],
  "Chat with your friends right in the app and plan your next movie night.": [
   "/en/"
@@ -634,6 +656,9 @@
  ],
  "Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, United States (cloudflare.com).": [
   "/en/legal-notice/"
+ ],
+ "Code applied.": [
+  "/en/payment/"
  ],
  "Confirm the installation, then open Laststream.": [
   "/en/"
@@ -735,6 +760,7 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -765,6 +791,9 @@
  ],
  "Download your titles before you leave and watch them without a connection, on the train or on vacation.": [
   "/en/"
+ ],
+ "Due today": [
+  "/en/payment/"
  ],
  "Duration and platforms": [
   "/en/guides/add-a-source/",
@@ -802,6 +831,9 @@
   "/en/",
   "app.js"
  ],
+ "Enter a valid email address.": [
+  "/en/payment/"
+ ],
  "Everyone at home gets their own profile: their library, progress and settings follow them on all their devices.": [
   "/en/guides/create-a-profile/"
  ],
@@ -837,6 +869,7 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -863,6 +896,7 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -927,7 +961,8 @@
   "/en/"
  ],
  "Friends, movie nights and watch parties.": [
-  "/en/"
+  "/en/",
+  "/en/payment/"
  ],
  "From a title’s page, it’s the “…” button next to Play…": [
   "/en/guides/clean-up-recommendations/"
@@ -974,6 +1009,9 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/"
  ],
+ "Got a promo code?": [
+  "/en/payment/"
+ ],
  "Guides": [
   "/en/",
   "/en/delete-account/",
@@ -991,6 +1029,7 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -1041,7 +1080,8 @@
   "/en/guides/playback-comfort/",
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
-  "/en/guides/watch-party/"
+  "/en/guides/watch-party/",
+  "/en/payment/"
  ],
  "How it works <span aria-hidden=\"true\">→</span>": [
   "/en/"
@@ -1085,6 +1125,9 @@
  ],
  "Import your Stremio library - Laststream guides": [
   "/en/guides/import-from-stremio/"
+ ],
+ "In 48 hours": [
+  "/en/payment/"
  ],
  "In the forum, messages and rooms, you may not post illegal, hateful, harassing or misleading content, or share links to infringing content. Laststream may hide content and suspend or close an account that breaks these rules.": [
   "/en/terms/"
@@ -1196,6 +1239,7 @@
  "Laststream hosts no content: it reads the extensions you configure.": [
   "/en/delete-account/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -1238,6 +1282,7 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -1253,6 +1298,9 @@
  ],
  "Laststream on video, with voiceover and subtitles. Pick the demo language.": [
   "/en/"
+ ],
+ "Laststream online": [
+  "/en/payment/"
  ],
  "Laststream shows what can be imported: “Library”, “Watchlist”, “Watched”, “Playback progress”. Untick what you don’t want (1), then “Import” (2).": [
   "/en/guides/import-from-stremio/"
@@ -1282,6 +1330,7 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -1294,6 +1343,7 @@
  "Legal information": [
   "/en/delete-account/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -1323,6 +1373,9 @@
  ],
  "Live TV reads M3U playlists from your provider or IPTV service, and optionally an XMLTV programme guide.": [
   "/en/guides/live-tv/"
+ ],
+ "Loading secure payment…": [
+  "/en/payment/"
  ],
  "Loading timeout": [
   "/en/guides/live-tv/"
@@ -1362,6 +1415,7 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -1461,7 +1515,8 @@
   "/en/"
  ],
  "One subscription for the whole household.": [
-  "/en/"
+  "/en/",
+  "/en/payment/"
  ],
  "Only the main profile (or someone who knows its code) can add profiles.": [
   "/en/guides/create-a-profile/"
@@ -1544,6 +1599,21 @@
  "Paste the address into “Upstream addon URL”. <code>stremio://</code> links are accepted, and <code>/manifest.json</code> is added if missing.": [
   "/en/guides/add-a-source/"
  ],
+ "Pay <span data-today>€0.50</span> and start": [
+  "/en/payment/"
+ ],
+ "Pay on the Stripe page": [
+  "/en/payment/"
+ ],
+ "Paying on this page requires JavaScript. <a href=\"https://app.laststream.app/user/billing/subscribe\">Pay on the Stripe page</a>.": [
+  "/en/payment/"
+ ],
+ "Payment": [
+  "/en/payment/"
+ ],
+ "Payment - Laststream": [
+  "/en/payment/"
+ ],
  "Pick a title: sources are sorted for you and the best one starts automatically, based on your connection.": [
   "/en/"
  ],
@@ -1622,6 +1692,7 @@
   "/en/",
   "/en/delete-account/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -1631,11 +1702,15 @@
  "Privacy policy - Laststream": [
   "/en/privacy/"
  ],
+ "Processing payment…": [
+  "/en/payment/"
+ ],
  "Profiles and kids mode": [
   "/en/"
  ],
  "Profiles, library and progress synced across all your screens.": [
-  "/en/"
+  "/en/",
+  "/en/payment/"
  ],
  "Programme guide": [
   "/en/guides/live-tv/"
@@ -1657,6 +1732,9 @@
  ],
  "Release calendar": [
   "/en/"
+ ],
+ "Remove": [
+  "/en/payment/"
  ],
  "Remove titles and genres you don’t want to see on Home.": [
   "/en/guides/"
@@ -1690,6 +1768,9 @@
  ],
  "Section": [
   "/en/guides/kids-profile/"
+ ],
+ "Secure payment by Stripe. Laststream never sees your card.": [
+  "/en/payment/"
  ],
  "See it all in a minute.": [
   "/en/"
@@ -1797,6 +1878,7 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -1856,10 +1938,12 @@
   "/en/guides/subtitles-and-languages/"
  ],
  "Support": [
-  "/en/"
+  "/en/",
+  "/en/payment/"
  ],
  "Support, I love it": [
-  "/en/"
+  "/en/",
+  "/en/payment/"
  ],
  "Swap your Name#TAG with your friends to see who’s online and watch together.": [
   "/en/guides/"
@@ -1993,6 +2077,9 @@
  "The maximum resolution never stops you from picking another source by hand.": [
   "/en/guides/playback-comfort/"
  ],
+ "The minimum amount is €24 a year.": [
+  "/en/payment/"
+ ],
  "The new profile shows up next to the others. Tap “Done” to go back to “Who’s watching?”, then tap the profile to open it.": [
   "/en/guides/create-a-profile/"
  ],
@@ -2007,6 +2094,12 @@
  ],
  "The panel’s “Messages” and “Activity” tabs are for chatting and seeing what your friends are watching.": [
   "/en/guides/add-friends/"
+ ],
+ "The payment didn't go through. Check your details and try again.": [
+  "/en/payment/"
+ ],
+ "The payment form won't load. Try again in a moment.": [
+  "/en/payment/"
  ],
  "The person you invite can become your friend in one click. Quicker, without a note: the Friends panel, “Invite someone”, “Copy a link”.": [
   "/en/guides/invite-someone/"
@@ -2023,6 +2116,9 @@
  "The same amount every year, cancel anytime.": [
   "/en/"
  ],
+ "The same amount, cancel anytime in the settings.": [
+  "/en/payment/"
+ ],
  "The same card also imports a Nuvio backup, a Simkl export or a Plex server’s history. The import goes into the open profile: do it again for each profile.": [
   "/en/guides/import-from-stremio/"
  ],
@@ -2031,6 +2127,9 @@
  ],
  "The whole app in a tab, with the same sync. Great for trying it out.": [
   "/en/"
+ ],
+ "The whole online service, for the whole household, right now. If you stay, it's €24 a year: €2 a month.": [
+  "/en/payment/"
  ],
  "The whole online service, just like the supporter subscription.": [
   "/en/"
@@ -2053,11 +2152,23 @@
  "Themes that fit you": [
   "/en/"
  ],
+ "Then every year": [
+  "/en/payment/"
+ ],
+ "Then you choose your username and password, and install the app.": [
+  "/en/payment/"
+ ],
+ "Then, per year": [
+  "/en/payment/"
+ ],
  "These choices apply to the open profile only.": [
   "/en/guides/clean-up-recommendations/"
  ],
  "These terms may change; any significant change is announced in the app at least 30 days before it applies. In case of a dispute, you may use a consumer mediator free of charge.": [
   "/en/terms/"
+ ],
+ "This code isn't valid.": [
+  "/en/payment/"
  ],
  "This is exactly the extension used for this guide’s screenshots.": [
   "/en/guides/add-a-source/"
@@ -2079,6 +2190,7 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/",
   "/en/legal-notice/",
+  "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
  ],
@@ -2142,6 +2254,9 @@
  "To uninstall: remove, then “Save”.": [
   "/en/guides/add-a-source/"
  ],
+ "Today": [
+  "/en/payment/"
+ ],
  "Together": [
   "/en/",
   "/en/guides/",
@@ -2163,6 +2278,9 @@
  ],
  "Try 48 hours for €0.50": [
   "/en/"
+ ],
+ "Try Laststream online for 48 hours for €0.50, then €24 a year. Secure payment on laststream.app.": [
+  "/en/payment/"
  ],
  "Turn on “Subtitles outside the main language” (1) to get subtitles when the audio isn’t in your language, and pick their language (2).": [
   "/en/guides/subtitles-and-languages/"
@@ -2247,6 +2365,9 @@
  "What we collect": [
   "/en/privacy/"
  ],
+ "What you get": [
+  "/en/payment/"
+ ],
  "When everyone is ready, start playback (3): playback stays in sync.": [
   "/en/guides/watch-party/"
  ],
@@ -2273,6 +2394,9 @@
  ],
  "Windows, Android, browser, iPhone, Mac and Linux.": [
   "/en/"
+ ],
+ "Windows, Mac, Linux, Android and browser.": [
+  "/en/payment/"
  ],
  "Windows, Mac, Linux, Android and browser. Laststream hosts no content: it reads the extensions you configure. Works with Stremio add-ons.": [
   "/en/"
@@ -2329,7 +2453,8 @@
   "/en/guides/import-from-stremio/"
  ],
  "Your amount per year, in euros": [
-  "/en/"
+  "/en/",
+  "/en/payment/"
  ],
  "Your browser cannot play this video. <a href=\"/assets/demo/demo-en.mp4\">Download the demo (MP4)</a>.": [
   "/en/"
@@ -2339,6 +2464,12 @@
  ],
  "Your cinema, everywhere.": [
   "/en/"
+ ],
+ "Your code": [
+  "/en/payment/"
+ ],
+ "Your email": [
+  "/en/payment/"
  ],
  "Your email and password go straight from your device to Stremio. Neither Laststream nor your server receives them, and they are not kept.": [
   "/en/guides/import-from-stremio/"
@@ -2361,17 +2492,24 @@
  "Your online friends are listed, with “Invite”. To bring several people together, tap “Open a room for this title”.": [
   "/en/guides/watch-party/"
  ],
+ "Your plan": [
+  "/en/payment/"
+ ],
  "Your platform was not recognized": [
   "app.js"
  ],
  "Your price": [
-  "/en/"
+  "/en/",
+  "/en/payment/"
  ],
  "Your progress follows you, from PC to phone.": [
   "/en/"
  ],
  "Your rights": [
   "/en/privacy/"
+ ],
+ "Your sign-up link is sent to this address right after payment.": [
+  "/en/payment/"
  ],
  "Your turn to zap.": [
   "/en/"
@@ -2383,7 +2521,8 @@
   "/en/guides/live-tv/"
  ],
  "from €24 a year, no ceiling": [
-  "/en/"
+  "/en/",
+  "/en/payment/"
  ],
  "iPhone and iPad": [
   "/en/"
@@ -2395,7 +2534,11 @@
   "/en/"
  ],
  "that's €2 a month · Laststream online": [
-  "/en/"
+  "/en/",
+  "/en/payment/"
+ ],
+ "you@example.com": [
+  "/en/payment/"
  ],
  "“Cancel ticket” gets it back right away if you picked the wrong person.": [
   "/en/guides/invite-someone/"

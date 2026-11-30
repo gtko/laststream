@@ -30,6 +30,11 @@ export interface BillingConfig {
   trialDays: number;
   /** Configuration du portail client (bpc_…, STRIPE_PORTAL_CONFIGURATION_ID). Absente : celle par défaut du compte. */
   portalConfigurationId: string | undefined;
+  /**
+   * Clé publiable Stripe (pk_live_… ou pk_test_…, STRIPE_PUBLISHABLE_KEY, publique par nature) : active la page de
+   * paiement du site (laststream.app/paiement/). Absente : le site renvoie vers Stripe Checkout hébergé.
+   */
+  publishableKey?: string;
   /** Site public (LASTADDON_SITE_URL, https://laststream.app par défaut) : retour d'un paiement sans compte abandonné. */
   siteUrl?: string;
 }
@@ -69,6 +74,7 @@ export function billingConfig(): BillingConfig | undefined {
     trialDays: Number.isInteger(trialDays) && trialDays >= 1 && trialDays <= 30 ? trialDays : DEFAULT_TRIAL_DAYS,
     portalConfigurationId: value('STRIPE_PORTAL_CONFIGURATION_ID'),
     siteUrl: value('LASTADDON_SITE_URL') ?? 'https://laststream.app',
+    publishableKey: /^pk_(live|test)_[A-Za-z0-9]{10,}$/.test(value('STRIPE_PUBLISHABLE_KEY') ?? '') ? value('STRIPE_PUBLISHABLE_KEY') : undefined,
   };
 }
 
