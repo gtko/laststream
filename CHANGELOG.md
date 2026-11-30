@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.95 – 2026-11-30
+
+- LAST-1666 Payer d'abord sans compte, puis recevoir son lien d'inscription (page et e-mail) (#76) — @gtko
+
 ## v1.0.94 – 2026-11-30
 
 - LAST-1665 Landing : tuile « 24 € par an » retirée de la bande de chiffres (#75) — @gtko
