@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.94 – 2026-11-30
+
+- LAST-1665 Landing : tuile « 24 € par an » retirée de la bande de chiffres (#75) — @gtko
+
 ## v1.0.93 – 2026-11-29
 
 - LAST-1665 Landing : mur d'affiches, télé à zapper et prix en grand (#74) — @gtko
