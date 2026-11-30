@@ -9,6 +9,7 @@ pub mod downloads;
 pub mod gpu_video_processing;
 pub mod ipc;
 pub mod laststream_player;
+pub mod media_library;
 pub mod native_http;
 pub mod native_range;
 pub mod open_media;

@@ -32,7 +32,8 @@
   "src/ui/migration.js"
  ],
  "(partagé)": [
-  "src/ui/migration.js"
+  "src/ui/migration.js",
+  "src/ui/settings-media.js"
  ],
  "(sans message)": [
   "src/data/feedbackSend.ts"
@@ -567,6 +568,7 @@
  "Activer": [
   "src/ui/admin/system.js",
   "src/ui/settings-downloads.js",
+  "src/ui/settings-media.js",
   "src/ui/settings-sources.js",
   "src/ui/settings-tv.js"
  ],
@@ -633,6 +635,7 @@
   "src/ui/admin/platform.js",
   "src/ui/admin/system.js",
   "src/ui/admin/users.js",
+  "src/ui/settings-media.js",
   "src/ui/settings-tv.js"
  ],
  "Actualiser la liste": [
@@ -706,6 +709,12 @@
  "Adresse du serveur": [
   "src/ui/server-setup.js",
   "src/ui/settings.js"
+ ],
+ "Adresse du serveur invalide.": [
+  "src/ui/settings-media.js"
+ ],
+ "Adresse du serveur {kind}": [
+  "src/ui/settings-media.js"
  ],
  "Adresse du serveur. Les clés des services se règlent dans l’administration.": [
   "src/ui/settings.js"
@@ -804,6 +813,15 @@
   "src/ui/sharedList.js",
   "src/ui/socialCard.js"
  ],
+ "Ajouter Emby": [
+  "src/ui/settings-media.js"
+ ],
+ "Ajouter Jellyfin": [
+  "src/ui/settings-media.js"
+ ],
+ "Ajouter Plex": [
+  "src/ui/settings-media.js"
+ ],
  "Ajouter aux favoris": [
   "src/ui/ctxmenu.js"
  ],
@@ -827,6 +845,9 @@
  "Ajouter un ami": [
   "src/ui/friendRail.js",
   "src/ui/socialSidebar.js"
+ ],
+ "Ajouter un dossier": [
+  "src/ui/settings-media.js"
  ],
  "Ajouter un favori": [
   "src/ui/socialProfile.js"
@@ -1049,6 +1070,7 @@
   "src/ui/profile-editor.js",
   "src/ui/reset-ui.js",
   "src/ui/settings-downloads.js",
+  "src/ui/settings-media.js",
   "src/ui/socialCard.js",
   "src/ui/socialConvDialog.js",
   "src/ui/socialProfile.js",
@@ -1326,6 +1348,9 @@
  "Aucun dossier choisi : les fichiers vont dans le dossier de téléchargements du navigateur.": [
   "src/ui/downloads.js"
  ],
+ "Aucun dossier choisi.": [
+  "src/mediaServers/folder.ts"
+ ],
  "Aucun débrideur configuré : ajoute une clé dans Réglages > Sources > Avancé.": [
   "src/player/sessionPlay.js"
  ],
@@ -1428,7 +1453,14 @@
   "src/ui/parties.js"
  ],
  "Aucun serveur Plex trouvé sur ce compte.": [
-  "src/ui/migration.js"
+  "src/ui/migration.js",
+  "src/ui/settings-media.js"
+ ],
+ "Aucun serveur ajouté.": [
+  "src/ui/settings-media.js"
+ ],
+ "Aucun serveur {kind} ne répond à cette adresse.": [
+  "src/mediaServers/jellyfin.ts"
  ],
  "Aucun signalement dans cette liste.": [
   "src/ui/admin/community.js"
@@ -1722,10 +1754,12 @@
   "src/ui/migration.js"
  ],
  "Autorisation Plex impossible.": [
-  "src/ui/migration.js"
+  "src/ui/migration.js",
+  "src/ui/settings-media.js"
  ],
  "Autorisation non reçue. Réessaie quand la page Plex est ouverte.": [
-  "src/ui/migration.js"
+  "src/ui/migration.js",
+  "src/ui/settings-media.js"
  ],
  "Autorisation sur Plex": [
   "src/ui/migration.js"
@@ -2200,6 +2234,9 @@
  ],
  "Ce compte n’a pas d’accès actif à Laststream en ligne. L’accès ne peut pas être activé depuis cette application.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Ce dossier est déjà dans la liste.": [
+  "src/ui/settings-media.js"
  ],
  "Ce débrideur ne peut pas être appelé depuis le navigateur : utilise l’application Windows ou Android.": [
   "src/player/sessionPlay.js"
@@ -2902,6 +2939,9 @@
  "Choisis d’où viennent tes données. Tu vois ce qui sera importé avant que rien ne change.": [
   "src/ui/migration.js"
  ],
+ "Choisis le serveur Plex à ajouter :": [
+  "src/ui/settings-media.js"
+ ],
  "Choisis les amis qui la verront et pourront y ajouter des titres.": [
   "src/ui/shareDialog.js"
  ],
@@ -3181,6 +3221,9 @@
  "Colle d’abord le lien d’installation.": [
   "src/ui/addonConfig.js"
  ],
+ "Colle le lien de la fiche TMDB (themoviedb.org/movie/… ou /tv/…) pour associer un fichier. Une série s’associe par l’un de ses épisodes.": [
+  "src/ui/settings-media.js"
+ ],
  "Colle le lien que ton ami t’a envoyé pour créer ton compte.": [
   "src/ui/auth-ui.js"
  ],
@@ -3424,6 +3467,9 @@
   "src/ui/server-setup.js",
   "src/ui/settings.js"
  ],
+ "Connexion impossible.": [
+  "src/ui/settings-media.js"
+ ],
  "Connexion interrompue. Le téléchargement reprendra quand le réseau reviendra.": [
   "src/downloads/viewModel.ts"
  ],
@@ -3447,6 +3493,9 @@
  ],
  "Connexion à l’hôte…": [
   "src/ui/partyjoin.js"
+ ],
+ "Connexion…": [
+  "src/ui/settings-media.js"
  ],
  "Connu pour {v}": [
   "src/ui/search.js"
@@ -3967,6 +4016,9 @@
  "Dernières erreurs 5xx": [
   "src/ui/admin/platform.js"
  ],
+ "Descendre": [
+  "src/ui/settings-media.js"
+ ],
  "Descendre la source {name}": [
   "src/ui/settings-sources.js"
  ],
@@ -4169,8 +4221,14 @@
  "Données films et séries : TMDb. Ce produit utilise l’API TMDb mais n’est ni approuvé ni certifié par TMDb. Notes : MDBList. Recommandations : OpenRouter.": [
   "src/ui/home.js"
  ],
+ "Dossier": [
+  "src/ui/settings-media.js"
+ ],
  "Dossier : <b>{folder}</b>": [
   "src/ui/downloads.js"
+ ],
+ "Dossier introuvable : branche le disque ou reconnecte le partage réseau.": [
+  "src/mediaServers/folder.ts"
  ],
  "Doucement : réessaie dans {v} min.": [
   "src/ui/forum.js"
@@ -4375,6 +4433,7 @@
  ],
  "Désactiver": [
   "src/ui/admin/system.js",
+  "src/ui/settings-media.js",
   "src/ui/settings-sources.js",
   "src/ui/settings-tv.js"
  ],
@@ -4823,6 +4882,9 @@
  "Envoyé": [
   "src/ui/invites.js",
   "src/ui/shareDialog.js"
+ ],
+ "Envoyé seulement à ton serveur ; Laststream ne le garde pas.": [
+  "src/ui/settings-media.js"
  ],
  "Envoyé à {n} destinataires": [
   "src/ui/shareDialog.js"
@@ -5933,6 +5995,9 @@
  "Indique ton appareil (Android, Windows, TV…), la version de Laststream et les étapes pour reproduire le problème.": [
   "src/ui/forum.js"
  ],
+ "Indique ton nom d’utilisateur.": [
+  "src/ui/settings-media.js"
+ ],
  "Indique un e-mail ou un pseudo.": [
   "src/ui/foyer-join.js"
  ],
@@ -6439,6 +6504,9 @@
  "La nouvelle app Laststream est prête": [
   "src/ui/update-banner.js"
  ],
+ "La page Plex s’est ouverte : connecte-toi et autorise Laststream. Ton mot de passe Plex n’est jamais saisi ici.": [
+  "src/ui/settings-media.js"
+ ],
  "La page Plex s’ouvre : connecte-toi et autorise Laststream.": [
   "src/ui/migration.js"
  ],
@@ -6872,14 +6940,23 @@
  "Le serveur Laststream ne répond toujours pas. Réessaie plus tard, ou saisis l’adresse de ton lastAddon.": [
   "src/ui/server-setup.js"
  ],
+ "Le serveur Plex ne répond à aucune de ses adresses depuis cet appareil.": [
+  "src/mediaServers/plex.ts"
+ ],
  "Le serveur a refusé ces informations : vérifie le titre, la date et les invités.": [
   "src/data/eveningForm.ts"
+ ],
+ "Le serveur a refusé l’accès (identifiants ou autorisation).": [
+  "src/mediaServers/http.ts"
  ],
  "Le serveur de streaming réencode la vidéo (codec non pris en charge) : démarrage lent": [
   "src/sources/picker.js"
  ],
  "Le serveur ne répond pas. Réessaie dans un instant.": [
   "src/ui/socialProfile.js"
+ ],
+ "Le serveur n’a pas ouvert de session.": [
+  "src/mediaServers/jellyfin.ts"
  ],
  "Le serveur qui fournit le catalogue, les notes, la TV et les sources.": [
   "src/ui/settings.js"
@@ -7038,6 +7115,10 @@
  "Lecture directe</b>": [
   "src/player/sessionActions.js"
  ],
+ "Lecture du dossier impossible.": [
+  "src/mediaServers/folder.ts",
+  "src/ui/settings-media.js"
+ ],
  "Lecture du fichier téléchargé…": [
   "src/player/session.js"
  ],
@@ -7143,6 +7224,9 @@
  ],
  "Les deux mots de passe ne sont pas identiques.": [
   "src/data/reset.ts"
+ ],
+ "Les dossiers de ton ordinateur ou de ton NAS s’ajoutent depuis l’app ordinateur (Windows, macOS, Linux).": [
+  "src/ui/settings-media.js"
  ],
  "Les fichiers vont dans le dossier de téléchargements du navigateur. Choisir un dossier n’est possible qu’avec Chrome ou Edge sur ordinateur.": [
   "src/ui/downloads.js"
@@ -7299,6 +7383,9 @@
  ],
  "Lien M3U": [
   "src/ui/tv.js"
+ ],
+ "Lien TMDB illisible.": [
+  "src/ui/settings-media.js"
  ],
  "Lien appliqué : {name}{v}. Enregistre la page pour valider.": [
   "src/ui/addonConfig.js"
@@ -7602,6 +7689,9 @@
  ],
  "L’annonce <strong>{title}</strong> ne sera plus affichée. Cette suppression est définitive.": [
   "src/ui/admin/system.js"
+ ],
+ "L’app ordinateur ne répond pas : mets-la à jour puis réessaie.": [
+  "src/mediaServers/folder.ts"
  ],
  "L’app se ferme et l’installeur s’ouvre : suis ses étapes, ta connexion est conservée.": [
   "src/ui/update-banner.js"
@@ -7944,6 +8034,9 @@
  ],
  "Mes réactions": [
   "src/player/notesView.ts"
+ ],
+ "Mes serveurs de médias": [
+  "src/ui/settings-media.js"
  ],
  "Message": [
   "src/ui/admin/platform.js",
@@ -8290,6 +8383,9 @@
  "Monstres": [
   "src/data/featured.ts"
  ],
+ "Monter": [
+  "src/ui/settings-media.js"
+ ],
  "Monter la source {name}": [
   "src/ui/settings-sources.js"
  ],
@@ -8308,6 +8404,7 @@
   "src/ui/auth-ui.js",
   "src/ui/foyer-join.js",
   "src/ui/referral-join.js",
+  "src/ui/settings-media.js",
   "src/ui/tv.js"
  ],
  "Mot de passe : 8 caractères minimum.": [
@@ -8468,11 +8565,18 @@
   "src/ui/foyer-join.js",
   "src/ui/profile-editor.js"
  ],
+ "Nom du serveur": [
+  "src/ui/settings-media.js"
+ ],
  "Nom d’utilisateur": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.js",
+  "src/ui/settings-media.js"
  ],
  "Nom d’utilisateur ou mot de passe incorrect.": [
   "src/ui/auth-ui.js"
+ ],
+ "Nom d’utilisateur ou mot de passe refusé par le serveur.": [
+  "src/mediaServers/jellyfin.ts"
  ],
  "Nom#TAG du membre": [
   "src/ui/forum.js"
@@ -8898,6 +9002,9 @@
  "Par défaut, ta bibliothèque est privée. L’œil sur une affiche la rend visible par tes amis.": [
   "src/ui/libshare.js"
  ],
+ "Par exemple http://192.168.1.20:8096 chez toi, ou l’adresse https de ton serveur.": [
+  "src/ui/settings-media.js"
+ ],
  "Par l’administrateur": [
   "src/ui/invites.js"
  ],
@@ -9318,6 +9425,9 @@
  ],
  "Plex n’a pas fourni de code.": [
   "src/data/migration/plex.ts"
+ ],
+ "Plex, Jellyfin, Emby ou un dossier de ton ordinateur ou de ton NAS. Leurs films et épisodes apparaissent en tête des sources de la fiche, dans l’ordre de cette liste. Lus par cet appareil seulement.": [
+  "src/ui/settings-media.js"
  ],
  "Plus": [
   "src/player/panels.js",
@@ -10450,6 +10560,7 @@
   "src/ui/forum.js",
   "src/ui/migrationReport.js",
   "src/ui/partylobby.js",
+  "src/ui/settings-media.js",
   "src/ui/settings-sources.js",
   "src/ui/settings-tv.js",
   "src/ui/sharedList.js",
@@ -10661,7 +10772,8 @@
   "src/ui/admin/platform.js"
  ],
  "Rouvrir la page": [
-  "src/ui/migration.js"
+  "src/ui/migration.js",
+  "src/ui/settings-media.js"
  ],
  "Royaume-Uni": [
   "src/ui/discover.js"
@@ -10953,6 +11065,9 @@
  "Réponse illisible de Plex.": [
   "src/data/migration/plex.ts"
  ],
+ "Réponse illisible du serveur.": [
+  "src/mediaServers/http.ts"
+ ],
  "Réponse inattendue de Plex (HTTP {status}).": [
   "src/data/migration/plex.ts"
  ],
@@ -10961,6 +11076,9 @@
  ],
  "Réponse inattendue de l’hôte.": [
   "src/party/join.ts"
+ ],
+ "Réponse inattendue du serveur (HTTP {status}).": [
+  "src/mediaServers/http.ts"
  ],
  "Réponse lastAddon illisible.": [
   "src/data/transport.ts"
@@ -11337,7 +11455,8 @@
   "src/ui/auth-ui.js",
   "src/ui/forum.js",
   "src/ui/parties.js",
-  "src/ui/reset-ui.js"
+  "src/ui/reset-ui.js",
+  "src/ui/settings-media.js"
  ],
  "Se connecter ou créer un compte": [
   "src/ui/settings.js"
@@ -11428,6 +11547,9 @@
  ],
  "Serveur injoignable : vérifie ta connexion.": [
   "src/data/eveningForm.ts"
+ ],
+ "Serveur injoignable depuis cet appareil.": [
+  "src/mediaServers/http.ts"
  ],
  "Serveur injoignable pour le moment.": [
   "src/ui/forum.js",
@@ -13414,6 +13536,10 @@
  "Un navigateur ne peut pas joindre ta box ni la plupart des playlists : disponible dans les apps Windows et Android.": [
   "src/ui/settings-tv.js"
  ],
+ "Un navigateur ne peut pas joindre une adresse http : utilise l’adresse https du serveur, ou l’app ordinateur ou Android.": [
+  "src/mediaServers/http.ts",
+  "src/ui/settings-media.js"
+ ],
  "Un profil enfant existe, mais rien n’empêche de le quitter. Choisis un code à 4 chiffres : il sera demandé pour sortir d’un profil enfant, changer de profil ou ouvrir les réglages.": [
   "src/ui/settings.js"
  ],
@@ -13982,6 +14108,9 @@
   "src/ui/calendar.js",
   "src/ui/stats.js"
  ],
+ "association des fichiers… {done}/{total}": [
+  "src/ui/settings-media.js"
+ ],
  "au Canada": [
   "src/data/prefs.ts"
  ],
@@ -14176,6 +14305,9 @@
  ],
  "déplacée en position {v} sur {length}": [
   "src/ui/settings-sources.js"
+ ],
+ "désactivé": [
+  "src/ui/settings-media.js"
  ],
  "désactivée": [
   "src/ui/settings-tv.js"
@@ -14407,6 +14539,15 @@
  "lecture hors ligne": [
   "src/player/engine.ts"
  ],
+ "lecture impossible.": [
+  "src/ui/settings-media.js"
+ ],
+ "lecture…": [
+  "src/ui/settings-media.js"
+ ],
+ "lecture… {done} titre(s)": [
+  "src/ui/settings-media.js"
+ ],
  "libVLC (application Windows)": [
   "src/player/engine.ts"
  ],
@@ -14490,6 +14631,9 @@
  ],
  "par {interval}": [
   "src/ui/subscribe-ui.js"
+ ],
+ "pas encore lu": [
+  "src/ui/settings-media.js"
  ],
  "peut-être": [
   "src/ui/eveningCard.js"
@@ -14962,6 +15106,9 @@
  "{more} autre(s) élément(s) dans « À traiter ».": [
   "src/ui/admin/pilotage.js"
  ],
+ "{movies} film(s), {shows} série(s) · lu le {when}": [
+  "src/ui/settings-media.js"
+ ],
  "{m} min": [
   "src/party/lobbyModel.ts",
   "src/ui/foyer-join.js",
@@ -15032,6 +15179,12 @@
  ],
  "{n} et plus": [
   "src/ui/collections.js"
+ ],
+ "{n} fichier(s) sans fiche": [
+  "src/ui/settings-media.js"
+ ],
+ "{n} fichier(s) sans fiche : associe-les à la main.": [
+  "src/ui/settings-media.js"
  ],
  "{n} films vus": [
   "src/ui/library.js"
@@ -15328,6 +15481,15 @@
  ],
  "« Un ami regarde aussi »": [
   "src/player/playbackSocial.ts"
+ ],
+ "« {name} » : {count}.": [
+  "src/ui/settings-media.js"
+ ],
+ "« {name} » : {err}": [
+  "src/ui/settings-media.js"
+ ],
+ "« {name} » retiré de cet appareil.": [
+  "src/ui/settings-media.js"
  ],
  "« {title} » sera annulée pour tous les invités, qui en seront prévenus.": [
   "src/ui/eveningActions.js"
@@ -15770,6 +15932,9 @@
  ],
  "— {length} sont les tiennes : modifier ou supprimer": [
   "src/player/notesView.ts"
+ ],
+ "… et {n} autre(s).": [
+  "src/ui/settings-media.js"
  ],
  "← Précédent": [
   "src/ui/admin/common.js"

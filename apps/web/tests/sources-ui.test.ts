@@ -71,12 +71,13 @@ describe('cartes de sources', () => {
   it('Sources : seulement les addons Stremio et « Préférences de lecture » (qualité maximale) ; plus de débrideurs', () => {
     expect(document.querySelector('[data-set-addsrc="torznab"]')).toBeNull();
     expect(document.querySelector('[data-set-addsrc="upstream"]')!.textContent).toContain('addon Stremio');
-    const titles = Array.from(document.querySelectorAll('#set-p-sources h3')).map((h) => h.textContent);
+    // « Mes serveurs de médias » (#ms-card) arrive à la demande, après le rendu : testée dans mediaServers.test.ts.
+    const titles = Array.from(document.querySelectorAll('#set-p-sources h3')).filter((h) => !h.closest('#ms-card')).map((h) => h.textContent);
     expect(titles).toEqual(['Addons Stremio', 'Préférences de lecture']);
     const max = document.querySelector('#set-p-sources select[name="resMax"]') as HTMLSelectElement;
     expect(Array.from(max.options).map((o) => o.textContent)).toEqual(['Aucune limite', '4K', '1080p', '720p']);
     const panel = document.querySelector('#set-p-sources')!.cloneNode(true) as HTMLElement;
-    panel.querySelectorAll('.src-card').forEach((c) => c.remove()); // sources existantes de la configuration
+    panel.querySelectorAll('.src-card, #ms-card').forEach((c) => c.remove()); // sources existantes de la configuration, serveurs de médias
     const text = panel.textContent!;
     expect(text).not.toMatch(/Prowlarr|indexeur|AllDebrid|TorBox|Real-Debrid|Débridage|Résolutions|Tailles/i);
     expect(document.querySelector('#detail details.set-adv, #set-debrid, [name="onlyCached"], [name="minGb"], [name="maxResults"]')).toBeNull();
