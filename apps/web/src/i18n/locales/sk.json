@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon nie je nakonfigurovaný.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon nie je nakonfigurovaný. Zadaj jeho adresu v nastaveniach.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "prehrávač neodpovedá ({v} s)",
  "le lecteur par défaut": "predvolený prehrávač",
  "le serveur de streaming a refusé la session ({status})": "streamovací server odmietol reláciu ({status})",
  "le titre": "titul",

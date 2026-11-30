@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon కాన్ఫిగర్ చేయబడలేదు.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon కాన్ఫిగర్ చేయబడలేదు. సెట్టింగ్‌ల్లో దాని చిరునామా నమోదు చేయి.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "ప్లేయర్ స్పందించడం లేదు ({v} సె)",
  "le lecteur par défaut": "డిఫాల్ట్ ప్లేయర్",
  "le serveur de streaming a refusé la session ({status})": "స్ట్రీమింగ్ సర్వర్ సెషన్‌ను తిరస్కరించింది ({status})",
  "le titre": "శీర్షిక",

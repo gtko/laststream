@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddonia ei ole määritetty.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddonia ei ole määritetty. Syötä sen osoite asetuksissa.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "soitin ei vastaa ({v} s)",
  "le lecteur par défaut": "oletussoitin",
  "le serveur de streaming a refusé la session ({status})": "suoratoituspalvelin hylkäsi istunnon ({status})",
  "le titre": "teos",

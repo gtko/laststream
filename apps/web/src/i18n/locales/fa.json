@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon پیکربندی نشده.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon پیکربندی نشده. نشانی‌اش را در تنظیمات وارد کن.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "پخش‌کننده پاسخ نمی‌دهد ({v} ث)",
  "le lecteur par défaut": "پخش‌کنندهٔ پیش‌فرض",
  "le serveur de streaming a refusé la session ({status})": "سرور پخش نشست را رد کرد ({status})",
  "le titre": "عنوان",

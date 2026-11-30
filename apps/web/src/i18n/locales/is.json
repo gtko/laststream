@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon er ekki stillt.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon er ekki stillt. Settu inn vistfangið í stillingunum.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "spilarinn svarar ekki ({v} s)",
  "le lecteur par défaut": "sjálfgefni spilarinn",
  "le serveur de streaming a refusé la session ({status})": "streymisnetþjónninn hafnaði lotunni ({status})",
  "le titre": "titillinn",

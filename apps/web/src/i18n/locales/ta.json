@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon அமைக்கப்படவில்லை.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon அமைக்கப்படவில்லை. அமைப்புகளில் அதன் முகவரியை உள்ளிடவும்.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "பிளேயர் பதிலளிக்கவில்லை ({v} வி)",
  "le lecteur par défaut": "இயல்புநிலை பிளேயர்",
  "le serveur de streaming a refusé la session ({status})": "ஸ்ட்ரீமிங் சேவையகம் அமர்வை நிராகரித்தது ({status})",
  "le titre": "தலைப்பு",

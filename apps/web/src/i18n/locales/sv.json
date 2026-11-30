@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon är inte konfigurerat.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon är inte konfigurerat. Ange dess adress i inställningarna.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "spelaren svarar inte ({v} s)",
  "le lecteur par défaut": "standardspelaren",
  "le serveur de streaming a refusé la session ({status})": "streamingservern vägrade sessionen ({status})",
  "le titre": "titeln",

@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "nid yw lastAddon wedi’i ffurfweddu.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "nid yw lastAddon wedi’i ffurfweddu. Rho ei gyfeiriad yn y gosodiadau.",
  "le Chromecast": "y Chromecast",
+ "le lecteur ne répond pas ({v} s)": "nid yw’r chwaraewr yn ymateb ({v} e)",
  "le lecteur par défaut": "y chwaraewr rhagosodedig",
  "le serveur de streaming a refusé la session ({status})": "mae’r gweinydd ffrydio wedi gwrthod y sesiwn ({status})",
  "le titre": "y teitl",

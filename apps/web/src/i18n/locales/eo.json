@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon ne estas agordita.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon ne estas agordita. Enskribu ĝian adreson en la agordoj.",
  "le Chromecast": "la Chromecast",
+ "le lecteur ne répond pas ({v} s)": "la ludilo ne respondas ({v} s)",
  "le lecteur par défaut": "la defaŭlta legilo",
  "le serveur de streaming a refusé la session ({status})": "la fluiga servilo rifuzis la seancon ({status})",
  "le titre": "la titolo",

@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon не е конфигуриран.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon не е конфигуриран. Въведи адреса му в настройките.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "плейърът не отговаря ({v} с)",
  "le lecteur par défaut": "плейърът по подразбиране",
  "le serveur de streaming a refusé la session ({status})": "стрийминг сървърът отказа сесията ({status})",
  "le titre": "заглавието",

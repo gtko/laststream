@@ -139,3 +139,16 @@ export function raceCandidates<C, T>(cfg: RaceConfig<C, T>): { promise: Promise<
     },
   };
 }
+
+/** Délai maximal du chargement de la source préparée dans le moteur (lecteur natif, mpv, hls.js). */
+export const ENGINE_LOAD_MS = 20_000;
+
+/**
+ * `work` borné à `ms` : passé ce délai, la promesse échoue avec `message` (la session passe alors à la source suivante). Le travail
+ * lui-même n'est pas interrompu ; son résultat tardif est ignoré.
+ */
+export function withDeadline<T>(work: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}

@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon לא הוגדר.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon לא הוגדר. הזן את הכתובת שלו בהגדרות.",
  "le Chromecast": "ה-Chromecast",
+ "le lecteur ne répond pas ({v} s)": "הנגן לא מגיב ({v} ש׳)",
  "le lecteur par défaut": "הנגן ברירת המחדל",
  "le serveur de streaming a refusé la session ({status})": "שרת הסטרימינג דחה את הסשן ({status})",
  "le titre": "הכותרת",

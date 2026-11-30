@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon ترتیب نہیں دیا گیا۔",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon ترتیب نہیں دیا گیا۔ ترتیبات میں اس کا پتہ درج کرو۔",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "پلیئر جواب نہیں دے رہا ({v} سیکنڈ)",
  "le lecteur par défaut": "ڈیفالٹ پلیئر",
  "le serveur de streaming a refusé la session ({status})": "اسٹریمنگ سرور نے سیشن مسترد کر دیا ({status})",
  "le titre": "ٹائٹل",

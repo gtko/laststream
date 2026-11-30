@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon nije konfiguriran.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon nije konfiguriran. Upiši njegovu adresu u postavkama.",
  "le Chromecast": "Chromecast",
+ "le lecteur ne répond pas ({v} s)": "reproduktor ne odgovara ({v} s)",
  "le lecteur par défaut": "zadani player",
  "le serveur de streaming a refusé la session ({status})": "streaming poslužitelj odbio je sesiju ({status})",
  "le titre": "naslov",

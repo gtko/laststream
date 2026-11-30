@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "lastAddon ez dago konfiguratuta.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "lastAddon ez dago konfiguratuta. Idatzi helbidea ezarpenetan.",
  "le Chromecast": "Chromecast-a",
+ "le lecteur ne répond pas ({v} s)": "erreproduzitzaileak ez du erantzuten ({v} s)",
  "le lecteur par défaut": "erreproduktore lehenetsia",
  "le serveur de streaming a refusé la session ({status})": "streaming zerbitzariak saioa baztertu du ({status})",
  "le titre": "izenburua",

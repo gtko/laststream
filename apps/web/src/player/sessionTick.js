@@ -16,7 +16,7 @@ import { isOfflineView } from './offlinePlay';
 import { isWatched, shouldSave } from './progress';
 import { activeSkip, analyzeUrl, autoSkipEnabled, chapterMarks, movieEndRow, nextEpisodeCard, normalizeSkip, shouldRepoll, validAnalyzeDuration } from './skip';
 import { serverBase } from './server';
-import { nextPhase, shouldBeReady } from './phase';
+import { canLeaveLoading, nextPhase } from './phase';
 import { MEMORY_EVERY_TICKS, MemoryWatch, memorySnapshot } from './memoryProbe';
 import { createCueView } from './cueView';
 import { createTickLoop, tickPlan } from './tickLoop';
@@ -155,7 +155,9 @@ function slowTick() {
   if (!loop.running().fast) partyBridge.tick(partyAdapter(p)); // boucle d'interface arrêtée (pause, salon) : c'est la lente qui suit le salon
   const s = p.subs;
   // Pendant une réouverture (LAST-507), le blocage n'est pas évalué : la pause de rechargement n'est pas une panne.
-  if (p.choice && !p.failing && !p.resumeTimer && !p.reopening) {
+  // Préparation d'une autre source (`reloading`) : l'ancien moteur et sa surveillance ne disent plus rien de la nouvelle ; la course
+  // a ses propres délais, puis StallWatch repart avec le nouveau moteur (startPlan).
+  if (p.choice && !p.failing && !p.resumeTimer && !p.reopening && !p.reloading) {
     const now = Date.now();
     const verdict = p.watch.tick(now, st.time, st.paused || st.ended || st.seeking, st.cacheTime ?? null);
     // Lecture stable depuis 2 min : les essais repartent, sinon des micro-coupures espacées épuisent MAX_ATTEMPTS (LAST-186).
@@ -169,7 +171,7 @@ function slowTick() {
     const secs = s.sync.probe.seconds();
     if (secs >= AUTOSYNC_TARGET) finishAutoSync(); else S.ui.refreshPanel();
   }
-  if (st.duration > 0) {
+  if (st.duration > 0 && !p.reloading) {
     const seg = activeSkip(p.segments, st.time);
     if (seg && autoSkipEnabled(seg.kind, getSkipPref, seg.inferred) && p.skipped !== seg.start && p.undone !== seg.start) {
       p.skipped = seg.start;
@@ -237,7 +239,8 @@ export function refreshUI(st) {
   if (!S.P || !S.P.engine || !S.P.view) return;
   const s = st || S.P.engine.state();
   // Première image prête : le chargeur s'efface en fondu, puis les contrôles apparaissent (et se masquent seuls après 3 s).
-  if (S.P.phase === 'loading' && !S.P.resumeTimer && !S.ui.panel && !S.P.failing && shouldBeReady(s)) {
+  const gate = { phase: S.P.phase, reloading: !!S.P.reloading, resumePrompt: !!S.P.resumeTimer, panelOpen: !!S.ui.panel, failing: !!S.P.failing };
+  if (canLeaveLoading(gate, s)) {
     S.P.phase = nextPhase(S.P.phase, 'media');
     S.ui.setLoading(null);
     S.ui.setPhase(S.P.phase);

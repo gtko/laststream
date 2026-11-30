@@ -7,7 +7,7 @@ import { chooseEngine, directVideoOk, probeConversion } from './engine';
 import { MpvEngine, NativeEngine } from './engines.js';
 import { resetSubsLoad } from './subsLoad';
 import { SlowLinkWatch, StallWatch } from './failover';
-import { raceCandidates } from './race';
+import { ENGINE_LOAD_MS, raceCandidates, withDeadline } from './race';
 import { isOfflineView } from './offlinePlay';
 import { rememberLaunch } from './launchCache';
 import { markBad, sourceKey } from './memory';
@@ -187,10 +187,11 @@ export async function playView(view, startAt, opts = {}) {
   S.ui.root.classList.remove('is-searching');
   p.phase = nextPhase(p.phase, 'open');
   S.ui.setPhase(p.phase);
-  syncTicks(); // le moteur est détruit, la phase repasse à « loading » : le démarrage doit être surveillé même si la boucle dormait (pause, onglet caché)
   const line = (v) => sourceLine(v) + (v.status === 'cached' ? ' ⚡' : '');
+  // Carte affichée avant de relancer les boucles : leur premier relevé (synchrone) ne doit jamais passer après elle (LAST-1669).
+  if (!isOfflineView(view)) S.ui.setLoading(p.meta.title || t('Lecture'), opts.notice || t('Préparation du lien…'), loaderExtra(2, { source: line(view), ...(p.memStart ? { steps: MEMORY_STEPS } : {}) }));
+  syncTicks(); // le moteur est détruit, la phase repasse à « loading » : le démarrage doit être surveillé même si la boucle dormait (pause, onglet caché)
   if (isOfflineView(view)) { await playLocal(p, view, startAt, stale); return; }
-  S.ui.setLoading(p.meta.title || t('Lecture'), opts.notice || t('Préparation du lien…'), loaderExtra(2, { source: line(view), ...(p.memStart ? { steps: MEMORY_STEPS } : {}) }));
   // Course : la source choisie démarre seule ; passé 6 s, la suivante part en parallèle, la première prête gagne (12 s au plus
   // par candidat, 25 s ou 3 échecs au total).
   const race = raceCandidates({
@@ -288,17 +289,20 @@ async function startPlan(p, plan, startAt, stale, cand) {
   S.ui.relayoutMini();
   // Les addons encore en recherche alimentent la liste de sources pendant la lecture (tous moteurs).
   pollMoreSources(p);
+  // Un moteur qui ne rend jamais la main (activité native ou coque muette) laissait la carte de chargement affichée : passé ce délai,
+  // l'échec part dans le repli automatique (source suivante).
+  const loadTimeout = t('le lecteur ne répond pas ({v} s)', { v: Math.round(ENGINE_LOAD_MS / 1000) });
   if (choice.engine === 'native') {
     if (!S.nativeEng) { S.nativeEng = new NativeEngine(NativePlayer); bindEngine(S.nativeEng); }
     p.engine = S.nativeEng;
     S.ui.video.hidden = true;
-    await S.nativeEng.load({ url: media.url, startAt, open: nativeOptions() });
+    await withDeadline(S.nativeEng.load({ url: media.url, startAt, open: nativeOptions() }), ENGINE_LOAD_MS, loadTimeout);
   } else if (choice.engine === 'mpv') {
     if (!S.mpv) { S.mpv = new MpvEngine(shell, S.ui.root); bindEngine(S.mpv); }
     p.engine = S.mpv;
     p.mpvBackend = choice.backend; // la réouverture (sessionReopen) recharge avec le même moteur de la coque
     S.ui.video.hidden = true;
-    await S.mpv.load({ url: media.url, startAt, backend: choice.backend });
+    await withDeadline(S.mpv.load({ url: media.url, startAt, backend: choice.backend }), ENGINE_LOAD_MS, loadTimeout);
     if (miniState.mini && S.lastMiniRect) S.mpv.setMini(S.lastMiniRect);
   } else {
     p.engine = S.html;
@@ -306,7 +310,7 @@ async function startPlan(p, plan, startAt, stale, cand) {
     p.hlsQuery = plan.hlsUrl ? hlsQuery(media.url, getCaps(), p.forceHls) : '';
     p.hlsId = plan.hlsId;
     p.mediaBase = media.base;
-    await S.html.load({ url: plan.hlsUrl || media.url, hls: !!plan.hlsUrl, startAt });
+    await withDeadline(S.html.load({ url: plan.hlsUrl || media.url, hls: !!plan.hlsUrl, startAt }), ENGINE_LOAD_MS, loadTimeout);
     // Web sans serveur de streaming : si le navigateur ne décode pas la piste son, l'app la joue elle-même (voir ./webaudio).
     if (!plan.hlsUrl && !shell && !isNativePlayer()) beginWebAudio(p, media.url, stale);
   }

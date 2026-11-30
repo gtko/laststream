@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "το lastAddon δεν έχει ρυθμιστεί.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "Το lastAddon δεν έχει ρυθμιστεί. Συμπλήρωσε τη διεύθυνσή του στις ρυθμίσεις.",
  "le Chromecast": "το Chromecast",
+ "le lecteur ne répond pas ({v} s)": "η αναπαραγωγή δεν αποκρίνεται ({v} δ)",
  "le lecteur par défaut": "το προεπιλεγμένο πρόγραμμα αναπαραγωγής",
  "le serveur de streaming a refusé la session ({status})": "ο διακομιστής streaming απέρριψε τη συνεδρία ({status})",
  "le titre": "ο τίτλος",

@@ -4361,6 +4361,7 @@
  "lastAddon n’est pas configuré.": "a lastAddon nincs beállítva.",
  "lastAddon n’est pas configuré. Renseigne son adresse dans les réglages.": "a lastAddon nincs beállítva. Add meg a címét a beállításokban.",
  "le Chromecast": "a Chromecast",
+ "le lecteur ne répond pas ({v} s)": "a lejátszó nem válaszol ({v} mp)",
  "le lecteur par défaut": "az alapértelmezett lejátszó",
  "le serveur de streaming a refusé la session ({status})": "a streamelő szerver elutasította a munkamenetet ({status})",
  "le titre": "a cím",
