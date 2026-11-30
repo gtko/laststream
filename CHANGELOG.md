@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.98 – 2026-11-30
+
+- LAST-1667 Serveurs de médias comme sources : Plex, Jellyfin, Emby et dossiers (NAS) (#79) — @gtko
+
 ## v1.0.97 – 2026-11-30
 
 - LAST-1669 Lecteur bloqué sur « Préparation du lien… » au changement de source (#78) — @gtko
