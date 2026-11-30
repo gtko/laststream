@@ -6,6 +6,7 @@ import { USER_STORE_NAME } from './platform/workers/user-backend.js';
 import { createApp, serverRelease } from './app.js';
 import { isPlainAllowed, secretFromEnv } from './config/secret.js';
 import type { AppDeps } from './deps.js';
+import type { Mailer } from './billing/mail.js';
 import type { App } from './http/app-env.js';
 import { DebridEgressBlockedError, runWithEgressContext, SERVER_SIDE_DISABLED, setDebridBlockReporter } from './egress/debrid-guard.js';
 import { workerSentryOptions } from './observability/options.js';
@@ -59,8 +60,19 @@ function appFor(env: WorkerEnv): App {
     // Flux temps réel : chaque écriture sociale est diffusée par le Durable Object des données (travail d'arrière-plan).
     socialEvents: (pids, event) => platform.scheduler.background(env.USER_STORE.getByName(USER_STORE_NAME).liveBroadcast([...pids], event)),
     ...(tvAdmin === undefined ? {} : { tvAdmin }),
+    ...(env.EMAIL === undefined ? {} : { mailer: workersMailer(env.EMAIL, env.LASTADDON_MAIL_FROM) }),
   });
   return app;
+}
+
+/** E-mails par le binding Cloudflare Email Service (send_email). */
+function workersMailer(binding: NonNullable<WorkerEnv['EMAIL']>, from: string | undefined): Mailer {
+  const sender = { email: from?.trim() || 'bonjour@laststream.app', name: 'Laststream' };
+  return {
+    send: async (message) => {
+      await binding.send({ from: sender, to: message.to, subject: message.subject, text: message.text, html: message.html });
+    },
+  };
 }
 
 /** Binding Rate Limiting (10 tentatives par 60 s, maximum de la période autorisée) pour /user/login et /user/register. */

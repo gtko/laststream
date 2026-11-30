@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { generateInviteCode } from '../user/social-store.js';
 import type { SqlDb, SqlRow } from '../user/sql.js';
 import { addMonths, type BillingState, EMPTY_BILLING } from './access.js';
 
@@ -106,4 +108,103 @@ export function markEvent(db: SqlDb, eventId: string, now: string): boolean {
 /** Oublie un événement (traitement échoué : Stripe le renverra). */
 export function unmarkEvent(db: SqlDb, eventId: string): void {
   db.prepare('DELETE FROM billing_events WHERE id = ?').run(eventId);
+}
+
+// Abonnement payé avant le compte (paid_signups)
+
+export interface PaidSignupWrite {
+  sessionId: string;
+  customerId: string | null;
+  subscriptionId: string | null;
+  status: string | null;
+  paidUntil: string | null;
+  email: string | null;
+}
+
+export interface PaidSignup {
+  inviteCode: string;
+  email: string | null;
+  emailSentAt: string | null;
+  claimed: boolean;
+  /** Vrai si cet appel vient de créer le lien (premier passage : webhook ou retour de Checkout). */
+  created: boolean;
+}
+
+function toPaidSignup(row: SqlRow, created: boolean): PaidSignup {
+  const text = (v: unknown): string | null => (typeof v === 'string' ? v : null);
+  return {
+    inviteCode: String(row.invite_code),
+    email: text(row.email),
+    emailSentAt: text(row.email_sent_at),
+    claimed: row.claimed_by !== null || row.claimed_at !== null,
+    created,
+  };
+}
+
+export function paidSignupOf(db: SqlDb, sessionId: string): PaidSignup | undefined {
+  const row = db.prepare('SELECT * FROM paid_signups WHERE checkout_session_id = ?').get(sessionId);
+  return row === undefined ? undefined : toPaidSignup(row, false);
+}
+
+/**
+ * Lien d'inscription d'une session Checkout payée sans compte : créé au premier passage (invitation sans parrain),
+ * complété ensuite (client, abonnement, e-mail connus plus tard). Idempotent par session.
+ */
+export function ensurePaidSignup(db: SqlDb, write: PaidSignupWrite, now: string): PaidSignup {
+  return db.transaction(() => {
+    const existing = db.prepare('SELECT * FROM paid_signups WHERE checkout_session_id = ?').get(write.sessionId);
+    if (existing !== undefined) {
+      db.prepare(
+        `UPDATE paid_signups SET customer_id = COALESCE(?, customer_id), subscription_id = COALESCE(?, subscription_id),
+           status = COALESCE(?, status), paid_until = COALESCE(?, paid_until), email = COALESCE(?, email)
+         WHERE checkout_session_id = ?`,
+      ).run(write.customerId, write.subscriptionId, write.status, write.paidUntil, write.email, write.sessionId);
+      const row = db.prepare('SELECT * FROM paid_signups WHERE checkout_session_id = ?').get(write.sessionId);
+      return toPaidSignup(row ?? existing, false);
+    }
+    const code = generateInviteCode();
+    db.prepare('INSERT INTO invites (id, code, inviter_id, created_at) VALUES (?, ?, NULL, ?)').run(randomUUID(), code, now);
+    db.prepare(
+      `INSERT INTO paid_signups (checkout_session_id, invite_code, customer_id, subscription_id, status, paid_until, email, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(write.sessionId, code, write.customerId, write.subscriptionId, write.status, write.paidUntil, write.email, now);
+    const row = db.prepare('SELECT * FROM paid_signups WHERE checkout_session_id = ?').get(write.sessionId);
+    if (row === undefined) throw new Error('lien d inscription introuvable après création');
+    return toPaidSignup(row, true);
+  });
+}
+
+/** Note l'envoi de l'e-mail du lien ; false s'il était déjà parti (un seul envoi). */
+export function markPaidSignupEmailed(db: SqlDb, sessionId: string, now: string): boolean {
+  return Number(db.prepare('UPDATE paid_signups SET email_sent_at = ? WHERE checkout_session_id = ? AND email_sent_at IS NULL').run(now, sessionId).changes) > 0;
+}
+
+/** Annule la marque d'envoi (échec du service d'e-mail : un prochain passage réessaiera). */
+export function unmarkPaidSignupEmailed(db: SqlDb, sessionId: string): void {
+  db.prepare('UPDATE paid_signups SET email_sent_at = NULL WHERE checkout_session_id = ?').run(sessionId);
+}
+
+/** Vrai si ce code d'invitation vient d'un paiement (inscription permise même liens fermés). */
+export function isPaidInvite(db: SqlDb, code: string): boolean {
+  return db.prepare('SELECT 1 AS x FROM paid_signups WHERE invite_code = ?').get(code) !== undefined;
+}
+
+/**
+ * À l'inscription avec un lien payé (même transaction) : le nouveau compte reprend le client et l'abonnement Stripe.
+ * Sans effet pour un autre lien.
+ */
+export function claimPaidSignup(db: SqlDb, code: string, accountId: string, now: string): void {
+  const done = db.prepare('UPDATE paid_signups SET claimed_by = ?, claimed_at = ? WHERE invite_code = ? AND claimed_at IS NULL').run(accountId, now, code);
+  if (Number(done.changes) === 0) return;
+  const row = db.prepare('SELECT * FROM paid_signups WHERE invite_code = ?').get(code);
+  if (row === undefined || typeof row.customer_id !== 'string') return;
+  ensureRow(db, accountId, now);
+  db.prepare('UPDATE billing SET customer_id = ?, subscription_id = ?, status = ?, paid_until = ?, updated_at = ? WHERE account_id = ?').run(
+    row.customer_id,
+    typeof row.subscription_id === 'string' ? row.subscription_id : null,
+    typeof row.status === 'string' ? row.status : null,
+    typeof row.paid_until === 'string' ? row.paid_until : null,
+    now,
+    accountId,
+  );
 }

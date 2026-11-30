@@ -30,6 +30,8 @@ export interface BillingConfig {
   trialDays: number;
   /** Configuration du portail client (bpc_…, STRIPE_PORTAL_CONFIGURATION_ID). Absente : celle par défaut du compte. */
   portalConfigurationId: string | undefined;
+  /** Site public (LASTADDON_SITE_URL, https://laststream.app par défaut) : retour d'un paiement sans compte abandonné. */
+  siteUrl?: string;
 }
 
 const DEFAULT_REWARD_MONTHS = 6;
@@ -66,6 +68,7 @@ export function billingConfig(): BillingConfig | undefined {
     trialPriceId: value('STRIPE_TRIAL_PRICE_ID'),
     trialDays: Number.isInteger(trialDays) && trialDays >= 1 && trialDays <= 30 ? trialDays : DEFAULT_TRIAL_DAYS,
     portalConfigurationId: value('STRIPE_PORTAL_CONFIGURATION_ID'),
+    siteUrl: value('LASTADDON_SITE_URL') ?? 'https://laststream.app',
   };
 }
 

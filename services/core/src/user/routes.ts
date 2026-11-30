@@ -25,7 +25,7 @@ import { continueWatching, normalizeProgress } from './progress.js';
 import { assertNotLocked, assertProfileAccess, assertUnlocked, nowIso, profileOf, SESSION_TTL_MS, scopeOf, sessionOf } from './session.js';
 import { registerHouseholdRoutes } from './household-routes.js';
 import { communityEnabled } from '../billing/config.js';
-import { cancelBillingForDeletion, registerBillingUserRoutes, sessionSubscription } from '../billing/routes.js';
+import { cancelBillingForDeletion, linkPaidSignup, registerBillingUserRoutes, sessionSubscription } from '../billing/routes.js';
 import { countryCode } from './title-starts.js';
 import { parseTvSources, TV_SOURCES_PURPOSE } from './tv-sources.js';
 import { registerSocialRoutes } from './social-routes.js';
@@ -99,6 +99,9 @@ const SENSITIVE_ROUTES: readonly { method: string; path: RegExp }[] = [
   { method: 'POST', path: /^\/profiles\/[^/]+\/unlock$/ },
   { method: 'POST', path: /^\/profiles\/[^/]+\/import\/stremio$/ },
   { method: 'POST', path: /^\/household-invites\/redeem$/ },
+  // Paiement sans compte : chaque appel ouvre une session Stripe Checkout.
+  { method: 'POST', path: /^\/billing\/signup-checkout$/ },
+  { method: 'GET', path: /^\/billing\/subscribe$/ },
 ];
 
 /** Point de montage de l'API utilisateur. */
@@ -236,6 +239,8 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
       const status = result.reason === 'username_taken' ? 409 : result.reason === 'invite_expired' ? 410 : 403;
       throw new UserApiError(status, result.reason);
     }
+    // Lien d'inscription payé (abonnement pris avant le compte) : l'abonnement Stripe est rattaché au nouveau compte.
+    if (body.invite !== undefined) await linkPaidSignup(deps, users, result.account.id);
     return sendJson(c, { account: result.account }, 201);
   });
 

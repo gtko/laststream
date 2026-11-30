@@ -30,6 +30,7 @@ interface Call {
 function fakeStripe() {
   const calls: Call[] = [];
   const subs = new Map<string, FakeSub>();
+  const sessions = new Map<string, Record<string, unknown>>();
   const state = { failDelete: false };
   const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(String(input));
@@ -40,6 +41,11 @@ function fakeStripe() {
     if (url.pathname === '/v1/prices/price_trial') return json({ unit_amount: 50, currency: 'eur', product: 'prod_test' });
     if (url.pathname === '/v1/prices/price_test') return json({ unit_amount: 2400, currency: 'eur', recurring: { interval: 'year' }, product: 'prod_test' });
     if (url.pathname === '/v1/checkout/sessions') return json({ url: 'https://checkout.stripe.com/c/pay/test' });
+    const cs = /^\/v1\/checkout\/sessions\/(.+)$/.exec(url.pathname);
+    if (cs !== null) {
+      const found = sessions.get(cs[1] ?? '');
+      return found === undefined ? json({ error: { code: 'resource_missing' } }, 404) : json(found);
+    }
     if (url.pathname === '/v1/billing_portal/sessions') return json({ url: 'https://billing.stripe.com/p/session/test' });
     const sub = /^\/v1\/subscriptions\/(.+)$/.exec(url.pathname);
     if (sub !== null) {
@@ -47,6 +53,7 @@ function fakeStripe() {
       if (found === undefined) return json({ error: { code: 'resource_missing' } }, 404);
       if (method === 'DELETE' && state.failDelete) return json({ error: { type: 'api_error' } }, 500);
       if (method === 'DELETE') found.status = 'canceled';
+      if (method === 'POST' && form.has('metadata[account_id]')) found.metadata = { ...found.metadata, account_id: form.get('metadata[account_id]') ?? '' };
       if (method === 'POST' && form.has('cancel_at_period_end')) found.cancel_at_period_end = form.get('cancel_at_period_end') === 'true';
       if (method === 'POST' && form.has('trial_end')) {
         found.trial_end = Number(form.get('trial_end'));
@@ -57,7 +64,7 @@ function fakeStripe() {
     }
     return json({ error: { code: 'unexpected' } }, 500);
   }) as typeof fetch;
-  return { calls, subs, state, fetchImpl };
+  return { calls, subs, sessions, state, fetchImpl };
 }
 
 let app: RunningApp;
@@ -468,6 +475,104 @@ describe('titulaire du compte seulement (LAST-1661)', () => {
     expect(view.body).toMatchObject({ access: false, canManage: true });
     expect(view.body.price).not.toBeNull();
     expect((await request(app, 'POST', '/user/billing/checkout', { token: bob.token, headers: { 'x-profile-id': bob.profile }, body: {} })).status).toBe(200);
+  });
+});
+
+describe('payer d abord, sans compte (lien d inscription, LAST-1666)', () => {
+  const SESSION = 'cs_test_paidsignup0001';
+  let sent: { to: string; subject: string; text: string }[];
+
+  /** Application avec un faux service d'e-mail (le beforeEach commun n'en a pas). */
+  async function withMailer() {
+    await app.close();
+    sent = [];
+    app = await startApp({ fetch: stripe.fetchImpl, extra: { mailer: { send: async (m) => { sent.push(m); } } } });
+    owner = await bootstrapOwner(app, 'alice');
+  }
+
+  /** Paiement terminé chez Stripe : abonnement en essai sans compte, session Checkout complète. */
+  function paidAtStripe() {
+    stripe.subs.set('sub_9', {
+      id: 'sub_9',
+      customer: 'cus_9',
+      status: 'trialing',
+      current_period_end: Math.floor(Date.now() / 1000) + 2 * 24 * 3600,
+      trial_end: null,
+      cancel_at_period_end: false,
+      metadata: { signup: '1', tier: 'standard', paid_trial: '1' },
+    });
+    const session = { id: SESSION, status: 'complete', customer: 'cus_9', subscription: 'sub_9', metadata: { signup: '1', tier: 'standard' }, customer_details: { email: 'nouveau@example.com' } };
+    stripe.sessions.set(SESSION, session);
+    return session;
+  }
+
+  const raw = (path: string) => fetch(`${app.baseUrl}${path}`, { redirect: 'manual' });
+
+  it('lien public : Checkout sans compte, montant libre et essai, retour sur /user/billing/paid', async () => {
+    enableBilling({ STRIPE_TRIAL_PRICE_ID: 'price_trial' });
+    const res = await raw('/user/billing/subscribe?euros=50');
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('https://checkout.stripe.com/c/pay/test');
+    const call = stripe.calls.find((c) => c.path === '/v1/checkout/sessions');
+    expect(call?.form.get('metadata[signup]')).toBe('1');
+    expect(call?.form.get('line_items[0][price_data][unit_amount]')).toBe('5000');
+    expect(call?.form.get('line_items[1][price]')).toBe('price_trial');
+    expect(call?.form.get('subscription_data[trial_period_days]')).toBe('2');
+    expect(call?.form.get('success_url')).toBe('https://app.example/user/billing/paid?session={CHECKOUT_SESSION_ID}');
+    expect(call?.form.has('client_reference_id')).toBe(false);
+    expect((await raw('/user/billing/subscribe?euros=10')).status).toBe(400);
+    const json = await request<{ url: string }>(app, 'POST', '/user/billing/signup-checkout', { body: {} });
+    expect(json.body.url).toBe('https://checkout.stripe.com/c/pay/test');
+  });
+
+  it('webhook : lien envoyé par e-mail une fois ; retour de Checkout : écran d inscription ; le compte reprend l abonnement', async () => {
+    await withMailer();
+    enableBilling({ STRIPE_TRIAL_PRICE_ID: 'price_trial' });
+    const session = paidAtStripe();
+    await sendEvent({ id: 'evt_signup', type: 'checkout.session.completed', data: { object: session } });
+    await sendEvent({ id: 'evt_signup_again', type: 'checkout.session.completed', data: { object: session } });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.to).toBe('nouveau@example.com');
+    const code = /\?invite=([A-Za-z0-9_-]+)/.exec(sent[0]?.text ?? '')?.[1];
+    expect(code).toBeDefined();
+
+    const back = await raw(`/user/billing/paid?session=${SESSION}`);
+    expect(back.status).toBe(303);
+    expect(back.headers.get('location')).toBe(`https://app.example/?invite=${code}`);
+
+    const reg = await request(app, 'POST', '/user/register', { body: { username: 'nouveau', password: PASSWORD, invite: code } });
+    expect(reg.status).toBe(201);
+    const login = await request<{ token: string }>(app, 'POST', '/user/login', { body: { username: 'nouveau', password: PASSWORD } });
+    const billing = await request<{ access: boolean; subscribed: boolean; status: string }>(app, 'GET', '/user/billing', { token: login.body.token });
+    expect(billing.body).toMatchObject({ access: true, subscribed: true, status: 'trialing' });
+    expect(stripe.subs.get('sub_9')?.metadata.account_id).toBeDefined();
+
+    // Lien déjà utilisé : le retour de Checkout mène à la connexion, et le lien ne sert plus.
+    expect((await raw(`/user/billing/paid?session=${SESSION}`)).headers.get('location')).toBe('https://app.example/');
+    expect((await request(app, 'POST', '/user/register', { body: { username: 'autre', password: PASSWORD, invite: code } })).status).toBe(403);
+  });
+
+  it('retour de Checkout avant le webhook : lien créé depuis Stripe et e-mail envoyé ; session inconnue ou non payée refusée', async () => {
+    await withMailer();
+    enableBilling({ STRIPE_TRIAL_PRICE_ID: 'price_trial' });
+    paidAtStripe();
+    const back = await raw(`/user/billing/paid?session=${SESSION}`);
+    expect(back.status).toBe(303);
+    expect(back.headers.get('location')).toMatch(/^https:\/\/app\.example\/\?invite=/);
+    expect(sent).toHaveLength(1);
+    // Le webhook qui arrive ensuite ne renvoie pas d'e-mail.
+    await sendEvent({ id: 'evt_signup_late', type: 'checkout.session.completed', data: { object: stripe.sessions.get(SESSION) ?? {} } });
+    expect(sent).toHaveLength(1);
+
+    stripe.sessions.set('cs_test_notpaidyet0001', { id: 'cs_test_notpaidyet0001', status: 'open', metadata: { signup: '1' } });
+    expect((await raw('/user/billing/paid?session=cs_test_notpaidyet0001')).status).toBe(409);
+    expect((await raw('/user/billing/paid?session=cs_test_unknown00001')).status).toBe(404);
+    expect((await raw('/user/billing/paid?session=nope')).status).toBe(400);
+  });
+
+  it('serveur auto-hébergé : aucune de ces routes', async () => {
+    expect((await raw('/user/billing/subscribe')).status).toBe(404);
+    expect((await raw(`/user/billing/paid?session=${SESSION}`)).status).toBe(404);
   });
 });
 

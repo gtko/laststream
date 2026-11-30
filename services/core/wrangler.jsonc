@@ -33,6 +33,10 @@
   // Caches persistants partagés entre instances : packs, URL émises, torrents privés, hébergeurs.
   "kv_namespaces": [{ "binding": "CACHE", "id": "ec421766c5b74c5cac6f3cd76d4f7adf" }],
 
+  // E-mails de l'abonnement (lien d'inscription après un paiement sans compte) : Cloudflare Email Service, envoi depuis
+  // laststream.app (domaine à déclarer une fois dans Compute > Email Service > Email Sending). Expéditeur limité.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["bonjour@laststream.app"] }],
+
   // Limites de connexion/inscription (binding Rate Limiting, partagé par emplacement). La période ne peut valoir que 10 ou 60 s :
   // 10 tentatives par minute et par IP (AUTH_LIMITER_IP) et par nom d'utilisateur (AUTH_LIMITER_USER).
   "ratelimits": [

@@ -63,6 +63,28 @@ leur fin, sans frais d'essai). `GET /user/billing` renvoie `trial: { amount, cur
 et l'app l'affiche sur les tarifs. La facture de l'essai (`subscription_create`, `metadata.paid_trial=1`) ne compte pas
 comme premier paiement : le parrain est récompensé au premier prélèvement annuel.
 
+## Payer d'abord, sans compte (site)
+
+Sur le service en ligne, l'inscription passe par un lien. Un visiteur du site peut payer avant d'avoir un compte : le
+paiement lui donne son lien d'inscription.
+
+1. Bouton du site : `GET /user/billing/subscribe` (tarif de base) ou `GET /user/billing/subscribe?euros=50`
+   (« Soutenir, J'adore », montant annuel en euros entiers, au moins le prix de base). Redirige vers Stripe Checkout,
+   essai payant compris. En JavaScript : `POST /user/billing/signup-checkout` `{ "amount": <centimes> }` → `{ url }`.
+   Abandon : retour sur `LASTADDON_SITE_URL` (https://laststream.app par défaut).
+2. Paiement terminé : Stripe renvoie sur `GET /user/billing/paid?session=cs_…`, qui crée le lien d'inscription (une
+   invitation sans parrain, table `paid_signups`) et ouvre l'écran « Rejoindre » de l'app : `/?invite=<code>`.
+3. Le webhook `checkout.session.completed` (`metadata.signup=1`) crée le même lien s'il n'existe pas encore et l'envoie
+   une fois par e-mail à l'adresse saisie chez Stripe (Cloudflare Email Service, binding `EMAIL`, expéditeur
+   `LASTADDON_MAIL_FROM`, `bonjour@laststream.app` par défaut).
+4. L'inscription avec ce lien (même si les liens sont fermés dans /admin) donne au compte le client et l'abonnement
+   Stripe, dans la même transaction ; l'abonnement est ensuite rattaché au compte chez Stripe (`metadata.account_id`).
+   Le lien ne sert qu'une fois ; ensuite, le retour de Checkout mène à la connexion.
+
+Mise en route de l'e-mail : dans le tableau de bord Cloudflare, Compute > Email Service > Email Sending, déclarer le
+domaine `laststream.app` (Cloudflare ajoute SPF, DKIM et DMARC). Sans domaine déclaré, l'envoi échoue : le lien
+s'affiche quand même après le paiement, et le webhook réessaie l'envoi.
+
 ## Parcours
 
 1. L'app reçoit `402` au chargement des profils et affiche « Activer ton accès » (`apps/web/src/ui/subscribe-ui.js`).

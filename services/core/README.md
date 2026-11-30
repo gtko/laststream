@@ -114,6 +114,8 @@ Les variables peuvent être passées dans l'environnement ou dans un fichier `.e
 | `STRIPE_TRIAL_PRICE_ID` | — | Prix ponctuel de l'essai payant (0,50 €). Absent : pas d'essai, le prix annuel est prélevé tout de suite. |
 | `LASTADDON_TRIAL_DAYS` | `2` | Durée de l'essai payant, en jours (1 à 30). |
 | `STRIPE_PORTAL_CONFIGURATION_ID` | — | Configuration du portail client Stripe (`bpc_…`). Absente : celle par défaut du compte. |
+| `LASTADDON_SITE_URL` | `https://laststream.app` | Site public : retour d'un paiement sans compte abandonné. |
+| `LASTADDON_MAIL_FROM` | `bonjour@laststream.app` | Expéditeur des e-mails (Workers : binding `EMAIL` de Cloudflare Email Service). |
 | `STRIPE_AUTOMATIC_TAX` | `0` | `1` : TVA calculée par Stripe Tax (adresse de facturation demandée). |
 | `LASTADDON_BILLING_FREE_UNTIL` | — | Date ISO : accès offert à tous jusqu'à cette date (lancement). Le premier prélèvement d'un abonnement pris avant attend cette date. |
 | `LASTADDON_REFERRAL_REWARD_MONTHS` | `6` | Mois offerts au parrain au premier paiement de chaque filleul (0 à 24). |
