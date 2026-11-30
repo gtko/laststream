@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.97 – 2026-11-30
+
+- LAST-1669 Lecteur bloqué sur « Préparation du lien… » au changement de source (#78) — @gtko
+
 ## v1.0.96 – 2026-11-30
 
 - LAST-1668 Landing : les boutons du tarif mènent au paiement (#77) — @gtko
