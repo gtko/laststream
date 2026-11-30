@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 oras para subukan.<br><span class="accent">€0.50.</span></h1>
       <p class="lead">Ang buong online na serbisyo, para sa buong sambahayan, ngayon na. Kung mananatili ka, €24 kada taon: €2 kada buwan.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Ang plan mo</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Pagbabayad</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 oras na buong access</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Baguhin</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">ngayon</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Ang email mo</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="ikaw@halimbawa.com" required>
           <p class="pay-hint">Ipapadala ang sign-up link mo sa address na ito pagkatapos ng bayad.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Nilo-load ang secure na pagbabayad…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>o</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Bank card</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Bank card</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Nilo-load ang secure na pagbabayad…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>May promo code ka?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Pagkatapos, kada taon</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Magbayad ng <span data-today>€0.50</span> at magsimula</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Tinatanggap ko ang <a href="/fil/terms/">mga tuntunin</a>, hinihiling ko ang agarang access sa serbisyo at isinusuko ko ang 14 na araw na panahon ng pag-urong. Nagbabayad ako ng <span data-today>€0.50</span> ngayon para sa 48 oras na buong access. Maliban kung magkansela ako bago ang <time data-trial-date>sa loob ng 48 oras</time>, magiging <span data-yearly>€24</span> bawat taon ang subscription at nire-renew ito taun-taon. Puwedeng ikansela anumang oras sa settings.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Magbayad ng <span data-today>€0.50</span> at magsimula</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Sa pagbabayad, tinatanggap mo ang <a href="/fil/terms/">mga tuntunin</a> at ang awtomatikong singil na <span data-yearly>€24</span> sa <time data-trial-date>sa loob ng 48 oras</time>, pagkatapos ay bawat taon, hanggang mag-cancel ka. Kapag nag-cancel ka habang trial, <span data-today>€0.50</span> lang ang nabayaran mo.</p>
+        <p class="pay-legal" id="pay-legal">Sa pagbabayad, tinatanggap mo ang <a href="/fil/terms/">mga tuntunin</a> at ang awtomatikong singil na <span data-yearly>€24</span> sa <time data-trial-date>sa loob ng 48 oras</time>, pagkatapos ay bawat taon, hanggang mag-cancel ka. Kapag nag-cancel ka habang trial, <span data-today>€0.50</span> lang ang nabayaran mo.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure na pagbabayad sa Stripe. Hindi kailanman nakikita ng Laststream ang card mo.</p>
         <p class="pay-after">Pagkatapos, pipili ka ng username at password, at ii-install ang app.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Hindi valid ang code na ito.</p>
     <p data-k="remove">Alisin</p>
     <p data-k="hours">Sa loob ng 48 oras</p>
+    <p data-k="consent">Lagyan ng tsek ang kahon para tanggapin ang mga tuntunin.</p>
   </div>
 </main>
 

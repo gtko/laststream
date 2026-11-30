@@ -635,5 +635,12 @@
  "Your email": "이메일",
  "Your plan": "요금제",
  "Your sign-up link is sent to this address right after payment.": "결제 직후 이 주소로 가입 링크가 전송돼요.",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "48시간 전체 이용",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> 변경",
+ "Card": "카드",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "<a href=\"/en/terms/\">약관</a>에 동의하고, 서비스 즉시 이용을 요청하며 14일 청약 철회 기간을 포기합니다. 오늘 48시간 전체 이용을 위해 <span data-today>€0.50</span>를 결제합니다. <time data-trial-date>48시간 후</time> 전에 해지하지 않으면 구독료는 연 <span data-yearly>€24</span>이며 매년 갱신됩니다. 설정에서 언제든지 해지할 수 있습니다.",
+ "Tick the box to accept the terms.": "약관에 동의하려면 상자를 선택하세요.",
+ "or": "또는",
+ "today": "오늘"
 }

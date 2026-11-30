@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">۴۸ ساعت برای امتحان.<br><span class="accent">۰٫۵۰ یورو.</span></h1>
       <p class="lead">کل سرویس آنلاین، برای همهٔ اعضای خانه، همین حالا. اگر بمانی، سالی ۲۴ یورو: ماهی ۲ یورو.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">طرح تو</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">پرداخت</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">۴۸ ساعت دسترسی کامل</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">→</span> تغییر</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">امروز</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">ایمیل تو</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="you@example.com" required>
           <p class="pay-hint">پیوند ثبت‌نام بلافاصله پس از پرداخت به این نشانی فرستاده می‌شود.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">در حال بارگذاری پرداخت امن…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>یا</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>کارت بانکی</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>کارت بانکی</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">در حال بارگذاری پرداخت امن…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>کد تخفیف داری؟</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>سپس، در سال</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>پرداخت <span data-today>€0.50</span> و شروع</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span><a href="/fa/terms/">شرایط</a> را می‌پذیرم، دسترسی فوری به سرویس را درخواست می‌کنم و از مهلت انصراف ۱۴ روزه صرف‌نظر می‌کنم. امروز <span data-today>€0.50</span> برای ۴۸ ساعت دسترسی کامل می‌پردازم. اگر پیش از <time data-trial-date>۴۸ ساعت دیگر</time> لغو نکنم، اشتراک سالانه <span data-yearly>€24</span> می‌شود و هر سال تمدید می‌شود. هر زمان در تنظیمات قابل لغو است.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>پرداخت <span data-today>€0.50</span> و شروع</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">با پرداخت، <a href="/fa/terms/">شرایط</a> و برداشت خودکار <span data-yearly>€24</span> در <time data-trial-date>۴۸ ساعت دیگر</time> و سپس هر سال تا زمان لغو را می‌پذیری. اگر در دورهٔ آزمایشی لغو کنی، فقط <span data-today>€0.50</span> پرداخت کرده‌ای.</p>
+        <p class="pay-legal" id="pay-legal">با پرداخت، <a href="/fa/terms/">شرایط</a> و برداشت خودکار <span data-yearly>€24</span> در <time data-trial-date>۴۸ ساعت دیگر</time> و سپس هر سال تا زمان لغو را می‌پذیری. اگر در دورهٔ آزمایشی لغو کنی، فقط <span data-today>€0.50</span> پرداخت کرده‌ای.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>پرداخت امن با Stripe. Laststream هرگز کارت تو را نمی‌بیند.</p>
         <p class="pay-after">بعد نام کاربری و رمز عبورت را انتخاب می‌کنی و برنامه را نصب می‌کنی.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">این کد معتبر نیست.</p>
     <p data-k="remove">حذف</p>
     <p data-k="hours">۴۸ ساعت دیگر</p>
+    <p data-k="consent">برای پذیرش شرایط، کادر را علامت بزنید.</p>
   </div>
 </main>
 

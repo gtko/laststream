@@ -635,5 +635,12 @@
  "Your email": "உங்கள் மின்னஞ்சல்",
  "Your plan": "உங்கள் திட்டம்",
  "Your sign-up link is sent to this address right after payment.": "பணம் செலுத்தியவுடன் பதிவு இணைப்பு இந்த முகவரிக்கு அனுப்பப்படும்.",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "48 மணிநேர முழு அணுகல்",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> மாற்று",
+ "Card": "வங்கி அட்டை",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "நான் <a href=\"/en/terms/\">விதிமுறைகளை</a> ஏற்கிறேன், சேவைக்கு உடனடி அணுகலைக் கோருகிறேன், 14 நாள் திரும்பப் பெறும் காலத்தைக் கைவிடுகிறேன். 48 மணிநேர முழு அணுகலுக்காக இன்று <span data-today>€0.50</span> செலுத்துகிறேன். <time data-trial-date>48 மணிநேரத்தில்</time>-க்கு முன் ரத்து செய்யாவிட்டால், சந்தா ஆண்டுக்கு <span data-yearly>€24</span> ஆகி ஒவ்வொரு ஆண்டும் புதுப்பிக்கப்படும். அமைப்புகளில் எப்போது வேண்டுமானாலும் ரத்து செய்யலாம்.",
+ "Tick the box to accept the terms.": "விதிமுறைகளை ஏற்க பெட்டியில் குறியிடுங்கள்.",
+ "or": "அல்லது",
+ "today": "இன்று"
 }

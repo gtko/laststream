@@ -635,5 +635,12 @@
  "Your email": "Email của bạn",
  "Your plan": "Gói của bạn",
  "Your sign-up link is sent to this address right after payment.": "Liên kết đăng ký sẽ được gửi đến địa chỉ này ngay sau khi thanh toán.",
- "you@example.com": "ban@vidu.com"
+ "you@example.com": "ban@vidu.com",
+ "48 hours of full access": "48 giờ truy cập đầy đủ",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Thay đổi",
+ "Card": "Thẻ ngân hàng",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Tôi chấp nhận <a href=\"/en/terms/\">điều khoản</a>, yêu cầu truy cập dịch vụ ngay và từ bỏ thời hạn rút lại 14 ngày. Hôm nay tôi trả <span data-today>€0.50</span> cho 48 giờ truy cập đầy đủ. Nếu tôi không hủy trước <time data-trial-date>sau 48 giờ</time>, gói đăng ký sẽ là <span data-yearly>€24</span> mỗi năm và tự gia hạn hằng năm. Có thể hủy bất cứ lúc nào trong phần cài đặt.",
+ "Tick the box to accept the terms.": "Đánh dấu ô để chấp nhận điều khoản.",
+ "or": "hoặc",
+ "today": "hôm nay"
 }

@@ -30,10 +30,19 @@
   var codeInput = $('pay-code');
   var codeBtn = $('pay-code-apply');
   var codeMsg = $('pay-code-msg');
+  var expressBox = $('pay-express-box');
+  var expressMount = $('pay-express');
+  var cardBtn = $('pay-cardbtn');
+  var cardBox = $('pay-cardbox');
+  var payStep = $('pay-paystep');
+  var consent = $('pay-consent');
+  var legal = $('pay-legal');
   var loadingHtml = mount.innerHTML;
   var applyLabel = codeBtn.textContent;
 
-  var state = { seq: 0, stripe: null, pk: null, checkout: null, actions: null, payment: null, address: null, hosted: null, summary: null, code: null, busy: false };
+  /** Montants affichés avant la réponse du serveur (centimes) : essai 0,50 € pendant 48 h, puis 24 € par an. */
+  var DEFAULTS = { today: 50, yearly: MIN_EUROS * 100, currency: 'eur', trialDays: 2 };
+  var state = { seq: 0, stripe: null, pk: null, checkout: null, actions: null, payment: null, address: null, express: null, cardOpen: false, hosted: null, summary: null, base: DEFAULTS.yearly, code: null, busy: false };
 
   function msg(key) {
     var el = document.querySelector('#pay-msg [data-k="' + key + '"]');
@@ -98,8 +107,7 @@
 
   /** Montants et date de fin d'essai : étapes, total, bouton, mention légale. */
   function render(today, yearly) {
-    var s = state.summary;
-    if (!s) return;
+    var s = state.summary || DEFAULTS;
     setAll('[data-today]', money(today, s.currency));
     setAll('[data-yearly]', money(yearly, s.currency));
     if (s.trialDays > 0) {
@@ -116,6 +124,17 @@
         times[i].setAttribute('datetime', end.toISOString());
       }
     }
+  }
+
+  /**
+   * Affiche tout de suite le montant choisi (sans attendre Stripe) : « Soutenir, J'adore » = le montant saisi, sinon le
+   * prix de base. Montant invalide : rien ne change, le message d'erreur s'en charge.
+   */
+  function preview() {
+    var n = chosenEuros();
+    if (n === null) return;
+    var s = state.summary || DEFAULTS;
+    render(s.today, typeof n === 'number' ? n * 100 : state.base);
   }
 
   /** Totaux relus sur la session Stripe (code promo appliqué ou retiré). */
@@ -165,7 +184,9 @@
   function teardown() {
     try { if (state.payment) state.payment.destroy(); } catch (_) { /* déjà détruit */ }
     try { if (state.address) state.address.destroy(); } catch (_) { /* déjà détruit */ }
-    state.payment = state.address = state.checkout = state.actions = state.hosted = null;
+    try { if (state.express) state.express.destroy(); } catch (_) { /* déjà détruit */ }
+    state.payment = state.address = state.express = state.checkout = state.actions = state.hosted = null;
+    expressBox.hidden = true;
     state.code = null;
     codeMsg.textContent = '';
     codeMsg.className = 'pay-code-msg';
@@ -202,14 +223,15 @@
         if (typeof j.url === 'string' && /^https:\/\/checkout\.stripe\.com\//.test(j.url)) {
           // Page de paiement pas encore activée côté serveur : le bouton mène à la page Stripe hébergée.
           state.hosted = j.url;
-          mount.hidden = true;
+          preview();
           email.closest('.pay-field').hidden = true;
           $('pay-promo').hidden = true;
-          submit.disabled = false;
+          closeCard();
           return;
         }
         if (typeof j.clientSecret !== 'string' || typeof j.publishableKey !== 'string' || typeof window.Stripe !== 'function') throw new Error('load');
         state.summary = { today: j.today, yearly: j.yearly, currency: j.currency, trialDays: j.trialDays };
+        if (typeof n !== 'number') state.base = j.yearly;
         render(j.today, j.yearly);
         if (!state.stripe || state.pk !== j.publishableKey) {
           state.stripe = window.Stripe(j.publishableKey, { locale: stripeLocale() });
@@ -218,8 +240,32 @@
         var checkout = state.stripe.initCheckout({ clientSecret: j.clientSecret, elementsOptions: appearance() });
         state.checkout = checkout;
         mount.innerHTML = '';
-        state.payment = checkout.createPaymentElement({ layout: { type: 'tabs' } });
+        // Apple Pay, Google Pay, PayPal… : boutons en haut de la carte (Express Checkout Element). Le formulaire « Carte
+        // bancaire » ne les répète pas.
+        state.payment = checkout.createPaymentElement({ layout: { type: 'tabs' }, wallets: { applePay: 'never', googlePay: 'never' } });
         state.payment.mount(mount);
+        try {
+          var express = checkout.createExpressCheckoutElement({ buttonHeight: 50, layout: { maxColumns: 2, maxRows: 2, overflow: 'auto' } });
+          state.express = express;
+          express.on('ready', function (ev) {
+            if (seq !== state.seq) return;
+            var available = ev && ev.availablePaymentMethods;
+            var any = false;
+            if (available) for (var key in available) if (available[key]) any = true;
+            expressBox.hidden = !any;
+          });
+          express.on('confirm', function (ev) {
+            if (!state.actions) return;
+            clearError();
+            // E-mail : celui du portefeuille (Apple Pay, Google Pay…), repris par Stripe.
+            state.actions.confirm({ expressCheckoutConfirmEvent: ev }).then(function (r) {
+              if (r && r.type === 'error') showError((r.error && r.error.message) || msg('fail'));
+            }, function () { showError(msg('fail')); });
+          });
+          express.mount(expressMount);
+        } catch (_) {
+          expressBox.hidden = true;
+        }
         if (j.address) {
           addressMount.hidden = false;
           state.address = checkout.createBillingAddressElement();
@@ -241,9 +287,42 @@
       });
   }
 
+  /** « Carte bancaire » : déplie le formulaire de carte sur place, la case à cocher et le bouton Payer. */
+  function openCard() {
+    state.cardOpen = true;
+    cardBtn.hidden = true;
+    cardBtn.setAttribute('aria-expanded', 'true');
+    cardBox.hidden = false;
+    payStep.hidden = false;
+    legal.hidden = true;
+  }
+
+  function closeCard() {
+    state.cardOpen = false;
+    cardBtn.hidden = false;
+    cardBtn.setAttribute('aria-expanded', 'false');
+    cardBox.hidden = true;
+    payStep.hidden = true;
+    legal.hidden = false;
+  }
+
+  cardBtn.addEventListener('click', function () {
+    clearError();
+    if (state.hosted) { location.assign(state.hosted); return; }
+    openCard();
+    try { if (state.payment) state.payment.focus(); } catch (_) { /* pas encore prêt */ }
+  });
+
+  consent.addEventListener('change', function () {
+    if (consent.checked && errorBox.textContent === msg('consent')) clearError();
+  });
+
   var timer = null;
   function reloadSoon(delay) {
     clearTimeout(timer);
+    // Une réponse encore en route pour l'ancien montant ne doit plus rien afficher.
+    state.seq++;
+    state.hosted = null;
     timer = setTimeout(load, delay);
   }
 
@@ -252,10 +331,14 @@
     radios[i].addEventListener('change', function () {
       amountBox.hidden = plan() !== 'jadore';
       if (!amountBox.hidden) euros.focus();
+      preview();
       reloadSoon(0);
     });
   }
-  euros.addEventListener('input', function () { reloadSoon(800); });
+  euros.addEventListener('input', function () {
+    preview();
+    reloadSoon(800);
+  });
 
   codeBtn.addEventListener('click', function () {
     if (!state.actions) return;
@@ -302,6 +385,7 @@
     clearError();
     if (state.hosted) { location.assign(state.hosted); return; }
     if (!state.actions) return;
+    if (!state.cardOpen) { openCard(); return; }
     var address = email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
       email.setAttribute('aria-invalid', 'true');
@@ -310,6 +394,11 @@
       return;
     }
     email.setAttribute('aria-invalid', 'false');
+    if (!consent.checked) {
+      showError(msg('consent'));
+      consent.focus();
+      return;
+    }
     state.busy = true;
     submit.disabled = true;
     var label = submit.innerHTML;
@@ -333,6 +422,96 @@
     }).catch(function () { done(msg('fail')); });
   });
 
+  /*
+   * Saisie de l'e-mail : après le « @ », propose les domaines courants (gmail.com, outlook.com, orange.fr…).
+   * Liste déroulante aux couleurs du site (combobox ARIA) : flèches, Entrée ou Tab pour choisir, Échap pour fermer.
+   */
+  var DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'icloud.com', 'live.com', 'outlook.fr', 'hotmail.fr', 'yahoo.fr', 'live.fr', 'orange.fr', 'free.fr', 'sfr.fr', 'laposte.net', 'wanadoo.fr', 'bbox.fr', 'proton.me', 'protonmail.com', 'me.com', 'msn.com', 'aol.com', 'gmx.com', 'gmx.de', 'gmx.net', 'web.de', 't-online.de', 'bluewin.ch', 'yandex.ru', 'mail.ru', 'qq.com', '163.com', 'naver.com'];
+  var suggest = document.createElement('ul');
+  suggest.id = 'pay-email-list';
+  suggest.className = 'pay-suggest';
+  suggest.setAttribute('role', 'listbox');
+  suggest.hidden = true;
+  var emailWrap = document.createElement('div');
+  emailWrap.className = 'pay-email-wrap';
+  email.parentNode.insertBefore(emailWrap, email);
+  emailWrap.appendChild(email);
+  emailWrap.appendChild(suggest);
+  email.setAttribute('role', 'combobox');
+  email.setAttribute('aria-autocomplete', 'list');
+  email.setAttribute('aria-controls', suggest.id);
+  email.setAttribute('aria-expanded', 'false');
+  var active = -1;
+
+  function closeSuggest() {
+    suggest.hidden = true;
+    suggest.innerHTML = '';
+    active = -1;
+    email.setAttribute('aria-expanded', 'false');
+    email.removeAttribute('aria-activedescendant');
+  }
+
+  function highlight(i) {
+    var items = suggest.children;
+    if (!items.length) return;
+    active = (i + items.length) % items.length;
+    for (var k = 0; k < items.length; k++) items[k].setAttribute('aria-selected', k === active ? 'true' : 'false');
+    email.setAttribute('aria-activedescendant', items[active].id);
+  }
+
+  function pick(value) {
+    email.value = value;
+    email.setAttribute('aria-invalid', 'false');
+    closeSuggest();
+    email.focus();
+  }
+
+  function openSuggest() {
+    var v = email.value.trim();
+    var at = v.indexOf('@');
+    if (at < 1 || at !== v.lastIndexOf('@')) return closeSuggest();
+    var local = v.slice(0, at);
+    var typed = v.slice(at + 1).toLowerCase();
+    var list = DOMAINS.filter(function (d) { return d.indexOf(typed) === 0 && d !== typed; }).slice(0, 6);
+    if (!list.length) return closeSuggest();
+    suggest.innerHTML = '';
+    list.forEach(function (d, i) {
+      var li = document.createElement('li');
+      li.id = 'pay-email-opt-' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', 'false');
+      var who = document.createElement('span');
+      who.textContent = local + '@';
+      var dom = document.createElement('strong');
+      dom.textContent = d;
+      li.appendChild(who);
+      li.appendChild(dom);
+      // mousedown : avant la perte du focus du champ (blur ferme la liste).
+      li.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        pick(local + '@' + d);
+      });
+      suggest.appendChild(li);
+    });
+    active = -1;
+    suggest.hidden = false;
+    email.setAttribute('aria-expanded', 'true');
+  }
+
+  email.addEventListener('input', openSuggest);
+  email.addEventListener('blur', closeSuggest);
+  email.addEventListener('keydown', function (e) {
+    if (suggest.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); highlight(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(active - 1); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeSuggest(); }
+    else if ((e.key === 'Enter' || e.key === 'Tab') && active >= 0) {
+      e.preventDefault();
+      var li = suggest.children[active];
+      pick(li.textContent);
+    }
+  });
+
   // Lien du site : ?euros=N choisit « Soutenir, J'adore » avec ce montant.
   var params = new URLSearchParams(location.search);
   var preset = params.get('euros');
@@ -342,5 +521,6 @@
     euros.value = String(Math.max(MIN_EUROS, Number(preset)));
     amountBox.hidden = false;
   }
+  preview();
   load();
 })();

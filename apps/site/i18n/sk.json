@@ -635,5 +635,12 @@
  "Your email": "Tvoj e-mail",
  "Your plan": "Tvoj program",
  "Your sign-up link is sent to this address right after payment.": "Odkaz na registráciu príde na túto adresu hneď po zaplatení.",
- "you@example.com": "ty@priklad.sk"
+ "you@example.com": "ty@priklad.sk",
+ "48 hours of full access": "48 hodín plného prístupu",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Zmeniť",
+ "Card": "Platobná karta",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Súhlasím s <a href=\"/en/terms/\">podmienkami</a>, žiadam o okamžitý prístup k službe a vzdávam sa 14-dňovej lehoty na odstúpenie. Dnes platím <span data-today>€0.50</span> za 48 hodín plného prístupu. Ak nezruším pred <time data-trial-date>o 48 hodín</time>, predplatné bude stáť <span data-yearly>€24</span> ročne a bude sa každý rok obnovovať. Zrušiť sa dá kedykoľvek v nastaveniach.",
+ "Tick the box to accept the terms.": "Začiarkni políčko a prijmi podmienky.",
+ "or": "alebo",
+ "today": "dnes"
 }

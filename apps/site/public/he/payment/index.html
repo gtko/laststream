@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 שעות לנסות.<br><span class="accent">‏0.50 €.</span></h1>
       <p class="lead">כל השירות המקוון, לכל בני הבית, כבר עכשיו. אם נשארים, זה 24 € לשנה: 2 € לחודש.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">המסלול שלך</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">תשלום</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 שעות של גישה מלאה</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">→</span> שינוי</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">היום</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">האימייל שלך</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="you@example.com" required>
           <p class="pay-hint">קישור ההרשמה יישלח לכתובת הזו מיד אחרי התשלום.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">טוען תשלום מאובטח…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>או</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>כרטיס אשראי</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>כרטיס אשראי</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">טוען תשלום מאובטח…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>יש לך קוד הנחה?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>לאחר מכן, לשנה</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>לשלם <span data-today>€0.50</span> ולהתחיל</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>אני מקבל/ת את <a href="/he/terms/">התנאים</a>, מבקש/ת גישה מיידית לשירות ומוותר/ת על תקופת הביטול של 14 יום. אני משלם/ת היום <span data-today>€0.50</span> עבור 48 שעות של גישה מלאה. אם לא אבטל לפני <time data-trial-date>בעוד 48 שעות</time>, המנוי יעלה <span data-yearly>€24</span> לשנה ויתחדש מדי שנה. אפשר לבטל בכל עת בהגדרות.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>לשלם <span data-today>€0.50</span> ולהתחיל</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">בתשלום, את/ה מקבל/ת את <a href="/he/terms/">התנאים</a> ואת החיוב האוטומטי של <span data-yearly>€24</span> ב-<time data-trial-date>בעוד 48 שעות</time>, ולאחר מכן מדי שנה, עד לביטול. ביטול במהלך תקופת הניסיון: שילמת רק <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">בתשלום, את/ה מקבל/ת את <a href="/he/terms/">התנאים</a> ואת החיוב האוטומטי של <span data-yearly>€24</span> ב-<time data-trial-date>בעוד 48 שעות</time>, ולאחר מכן מדי שנה, עד לביטול. ביטול במהלך תקופת הניסיון: שילמת רק <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>תשלום מאובטח דרך Stripe. Laststream אף פעם לא רואה את הכרטיס שלך.</p>
         <p class="pay-after">אחר כך בוחרים שם משתמש וסיסמה, ומתקינים את האפליקציה.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">הקוד הזה לא תקף.</p>
     <p data-k="remove">הסרה</p>
     <p data-k="hours">בעוד 48 שעות</p>
+    <p data-k="consent">סמנו את התיבה כדי לקבל את התנאים.</p>
   </div>
 </main>
 

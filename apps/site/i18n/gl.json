@@ -635,5 +635,12 @@
  "Your email": "O teu correo",
  "Your plan": "O teu plan",
  "Your sign-up link is sent to this address right after payment.": "A ligazón de rexistro chega a este enderezo xusto despois do pagamento.",
- "you@example.com": "ti@exemplo.gal"
+ "you@example.com": "ti@exemplo.gal",
+ "48 hours of full access": "48 horas de acceso completo",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Cambiar",
+ "Card": "Tarxeta bancaria",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Acepto as <a href=\"/en/terms/\">condicións</a>, solicito o acceso inmediato ao servizo e renuncio ao prazo de desistencia de 14 días. Pago <span data-today>€0.50</span> hoxe por 48 horas de acceso completo. Se non cancelo antes do <time data-trial-date>dentro de 48 horas</time>, a subscrición pasa a <span data-yearly>€24</span> ao ano e renóvase cada ano. Pódese cancelar en calquera momento na configuración.",
+ "Tick the box to accept the terms.": "Marca a caixa para aceptar as condicións.",
+ "or": "ou",
+ "today": "hoxe"
 }

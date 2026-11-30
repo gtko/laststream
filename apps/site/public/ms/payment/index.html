@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 jam untuk mencuba.<br><span class="accent">€0.50.</span></h1>
       <p class="lead">Seluruh perkhidmatan dalam talian, untuk seisi rumah, sekarang juga. Jika anda kekal, €24 setahun: €2 sebulan.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Pelan anda</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Pembayaran</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">Akses penuh 48 jam</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Tukar</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">hari ini</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">E-mel anda</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="anda@contoh.com" required>
           <p class="pay-hint">Pautan pendaftaran dihantar ke alamat ini sejurus selepas pembayaran.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Memuatkan pembayaran selamat…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>atau</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Kad bank</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Kad bank</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Memuatkan pembayaran selamat…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Ada kod promosi?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Kemudian, setahun</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Bayar <span data-today>€0.50</span> dan mula</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Saya menerima <a href="/ms/terms/">terma</a>, meminta akses segera kepada perkhidmatan dan mengetepikan tempoh penarikan balik 14 hari. Saya membayar <span data-today>€0.50</span> hari ini untuk akses penuh 48 jam. Melainkan saya membatalkan sebelum <time data-trial-date>dalam 48 jam</time>, langganan menjadi <span data-yearly>€24</span> setahun dan diperbaharui setiap tahun. Boleh dibatalkan bila-bila masa dalam tetapan.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Bayar <span data-today>€0.50</span> dan mula</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Dengan membayar, anda menerima <a href="/ms/terms/">terma</a> dan caj automatik sebanyak <span data-yearly>€24</span> pada <time data-trial-date>dalam 48 jam</time>, kemudian setiap tahun, sehingga anda membatalkan. Batalkan semasa percubaan: anda hanya membayar <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">Dengan membayar, anda menerima <a href="/ms/terms/">terma</a> dan caj automatik sebanyak <span data-yearly>€24</span> pada <time data-trial-date>dalam 48 jam</time>, kemudian setiap tahun, sehingga anda membatalkan. Batalkan semasa percubaan: anda hanya membayar <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pembayaran selamat melalui Stripe. Laststream tidak pernah melihat kad anda.</p>
         <p class="pay-after">Kemudian anda memilih nama pengguna dan kata laluan, dan memasang aplikasi.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Kod ini tidak sah.</p>
     <p data-k="remove">Buang</p>
     <p data-k="hours">Dalam 48 jam</p>
+    <p data-k="consent">Tandakan kotak untuk menerima terma.</p>
   </div>
 </main>
 

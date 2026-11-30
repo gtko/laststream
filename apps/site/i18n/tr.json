@@ -635,5 +635,12 @@
  "Your email": "E-postan",
  "Your plan": "Planın",
  "Your sign-up link is sent to this address right after payment.": "Kayıt bağlantın ödemeden hemen sonra bu adrese gelir.",
- "you@example.com": "sen@ornek.com"
+ "you@example.com": "sen@ornek.com",
+ "48 hours of full access": "48 saat tam erişim",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Değiştir",
+ "Card": "Banka kartı",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "<a href=\"/en/terms/\">Koşulları</a> kabul ediyorum, hizmete hemen erişim istiyorum ve 14 günlük cayma süresinden feragat ediyorum. Bugün 48 saat tam erişim için <span data-today>€0.50</span> ödüyorum. <time data-trial-date>48 saat sonra</time> öncesinde iptal etmezsem abonelik yıllık <span data-yearly>€24</span> olur ve her yıl yenilenir. Ayarlardan istediğin zaman iptal edilebilir.",
+ "Tick the box to accept the terms.": "Koşulları kabul etmek için kutuyu işaretle.",
+ "or": "veya",
+ "today": "bugün"
 }

@@ -635,5 +635,12 @@
  "Your email": "آپ کی ای میل",
  "Your plan": "آپ کا پلان",
  "Your sign-up link is sent to this address right after payment.": "ادائیگی کے فوراً بعد سائن اپ لنک اس پتے پر بھیجا جاتا ہے۔",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "48 گھنٹے مکمل رسائی",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">→</span> تبدیل کریں",
+ "Card": "بینک کارڈ",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "میں <a href=\"/en/terms/\">شرائط</a> قبول کرتا/کرتی ہوں، سروس تک فوری رسائی کی درخواست کرتا/کرتی ہوں اور 14 دن کی واپسی کی مدت سے دستبردار ہوتا/ہوتی ہوں۔ میں آج 48 گھنٹے مکمل رسائی کے لیے <span data-today>€0.50</span> ادا کرتا/کرتی ہوں۔ اگر میں <time data-trial-date>48 گھنٹوں میں</time> سے پہلے منسوخ نہ کروں تو سبسکرپشن <span data-yearly>€24</span> سالانہ ہو جائے گی اور ہر سال تجدید ہوگی۔ ترتیبات میں کسی بھی وقت منسوخ کریں۔",
+ "Tick the box to accept the terms.": "شرائط قبول کرنے کے لیے خانے پر نشان لگائیں۔",
+ "or": "یا",
+ "today": "آج"
 }

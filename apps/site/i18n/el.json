@@ -635,5 +635,12 @@
  "Your email": "Το email σου",
  "Your plan": "Το πρόγραμμά σου",
  "Your sign-up link is sent to this address right after payment.": "Ο σύνδεσμος εγγραφής έρχεται σε αυτή τη διεύθυνση αμέσως μετά την πληρωμή.",
- "you@example.com": "esy@paradeigma.gr"
+ "you@example.com": "esy@paradeigma.gr",
+ "48 hours of full access": "48 ώρες πλήρους πρόσβασης",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Αλλαγή",
+ "Card": "Τραπεζική κάρτα",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Αποδέχομαι τους <a href=\"/en/terms/\">όρους</a>, ζητώ άμεση πρόσβαση στην υπηρεσία και παραιτούμαι από την προθεσμία υπαναχώρησης 14 ημερών. Πληρώνω σήμερα <span data-today>€0.50</span> για 48 ώρες πλήρους πρόσβασης. Αν δεν ακυρώσω πριν από <time data-trial-date>σε 48 ώρες</time>, η συνδρομή γίνεται <span data-yearly>€24</span> τον χρόνο και ανανεώνεται κάθε χρόνο. Ακύρωση οποιαδήποτε στιγμή από τις ρυθμίσεις.",
+ "Tick the box to accept the terms.": "Τσέκαρε το πλαίσιο για να αποδεχτείς τους όρους.",
+ "or": "ή",
+ "today": "σήμερα"
 }

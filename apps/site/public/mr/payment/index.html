@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">वापरून पाहण्यासाठी 48 तास.<br><span class="accent">€0.50.</span></h1>
       <p class="lead">संपूर्ण ऑनलाइन सेवा, संपूर्ण कुटुंबासाठी, आत्ताच. तुम्ही राहिल्यास, वर्षाला €24: महिन्याला €2.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">तुमचा प्लॅन</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">पेमेंट</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 तास पूर्ण प्रवेश</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> बदला</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">आज</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">तुमचा ईमेल</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="you@example.com" required>
           <p class="pay-hint">पेमेंटनंतर लगेच साइन-अप लिंक या पत्त्यावर पाठवली जाते.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">सुरक्षित पेमेंट लोड होत आहे…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>किंवा</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>बँक कार्ड</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>बँक कार्ड</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">सुरक्षित पेमेंट लोड होत आहे…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>प्रोमो कोड आहे का?</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>त्यानंतर, वर्षाला</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><span data-today>€0.50</span> भरा आणि सुरू करा</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>मी <a href="/mr/terms/">अटी</a> स्वीकारतो/स्वीकारते, सेवेत तात्काळ प्रवेश मागतो/मागते आणि 14 दिवसांचा माघारीचा कालावधी सोडून देतो/देते. मी आज 48 तास पूर्ण प्रवेशासाठी <span data-today>€0.50</span> भरतो/भरते. <time data-trial-date>48 तासांत</time> पूर्वी रद्द न केल्यास, सदस्यता वर्षाला <span data-yearly>€24</span> होईल आणि दरवर्षी नूतनीकरण होईल. सेटिंग्जमध्ये कधीही रद्द करता येते.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-today>€0.50</span> भरा आणि सुरू करा</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">पैसे भरून तुम्ही <a href="/mr/terms/">अटी</a> आणि <time data-trial-date>48 तासांत</time> रोजी <span data-yearly>€24</span> आपोआप कापले जाणे, त्यानंतर रद्द करेपर्यंत दरवर्षी, स्वीकारता. ट्रायलदरम्यान रद्द केल्यास, तुम्ही फक्त <span data-today>€0.50</span> भरले असतील.</p>
+        <p class="pay-legal" id="pay-legal">पैसे भरून तुम्ही <a href="/mr/terms/">अटी</a> आणि <time data-trial-date>48 तासांत</time> रोजी <span data-yearly>€24</span> आपोआप कापले जाणे, त्यानंतर रद्द करेपर्यंत दरवर्षी, स्वीकारता. ट्रायलदरम्यान रद्द केल्यास, तुम्ही फक्त <span data-today>€0.50</span> भरले असतील.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Stripe द्वारे सुरक्षित पेमेंट. Laststream तुमचे कार्ड कधीही पाहत नाही.</p>
         <p class="pay-after">मग तुम्ही तुमचे वापरकर्तानाव आणि पासवर्ड निवडता आणि ॲप इंस्टॉल करता.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">हा कोड वैध नाही.</p>
     <p data-k="remove">काढा</p>
     <p data-k="hours">48 तासांत</p>
+    <p data-k="consent">अटी स्वीकारण्यासाठी चौकटीत खूण करा.</p>
   </div>
 </main>
 

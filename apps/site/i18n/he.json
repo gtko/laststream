@@ -635,5 +635,12 @@
  "Your email": "האימייל שלך",
  "Your plan": "המסלול שלך",
  "Your sign-up link is sent to this address right after payment.": "קישור ההרשמה יישלח לכתובת הזו מיד אחרי התשלום.",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "48 שעות של גישה מלאה",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">→</span> שינוי",
+ "Card": "כרטיס אשראי",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "אני מקבל/ת את <a href=\"/en/terms/\">התנאים</a>, מבקש/ת גישה מיידית לשירות ומוותר/ת על תקופת הביטול של 14 יום. אני משלם/ת היום <span data-today>€0.50</span> עבור 48 שעות של גישה מלאה. אם לא אבטל לפני <time data-trial-date>בעוד 48 שעות</time>, המנוי יעלה <span data-yearly>€24</span> לשנה ויתחדש מדי שנה. אפשר לבטל בכל עת בהגדרות.",
+ "Tick the box to accept the terms.": "סמנו את התיבה כדי לקבל את התנאים.",
+ "or": "או",
+ "today": "היום"
 }

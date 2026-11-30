@@ -122,7 +122,7 @@
       <h1 id="pay-title" class="pay-h1">48 ώρες για να το δοκιμάσεις.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Ολόκληρη η online υπηρεσία, για όλο το νοικοκυριό, αμέσως. Αν μείνεις, κοστίζει 24 € τον χρόνο: 2 € τον μήνα.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Το πρόγραμμά σου</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -171,15 +171,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Πληρωμή</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">48 ώρες πλήρους πρόσβασης</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Αλλαγή</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>€0.50</p>
+          <p class="pay-head-sub">σήμερα</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Το email σου</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="esy@paradeigma.gr" required>
           <p class="pay-hint">Ο σύνδεσμος εγγραφής έρχεται σε αυτή τη διεύθυνση αμέσως μετά την πληρωμή.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Φόρτωση ασφαλούς πληρωμής…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>ή</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Τραπεζική κάρτα</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Τραπεζική κάρτα</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Φόρτωση ασφαλούς πληρωμής…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Έχεις κωδικό προσφοράς;</summary>
           <div class="pay-promo-row">
@@ -196,9 +213,12 @@
           <p>Μετά, ανά έτος</p>
           <p data-yearly>€24</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Πλήρωσε <span data-today>€0.50</span> και ξεκίνα</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>Αποδέχομαι τους <a href="/el/terms/">όρους</a>, ζητώ άμεση πρόσβαση στην υπηρεσία και παραιτούμαι από την προθεσμία υπαναχώρησης 14 ημερών. Πληρώνω σήμερα <span data-today>€0.50</span> για 48 ώρες πλήρους πρόσβασης. Αν δεν ακυρώσω πριν από <time data-trial-date>σε 48 ώρες</time>, η συνδρομή γίνεται <span data-yearly>€24</span> τον χρόνο και ανανεώνεται κάθε χρόνο. Ακύρωση οποιαδήποτε στιγμή από τις ρυθμίσεις.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Πλήρωσε <span data-today>€0.50</span> και ξεκίνα</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">Με την πληρωμή αποδέχεσαι τους <a href="/el/terms/">όρους</a> και την αυτόματη χρέωση <span data-yearly>€24</span> στις <time data-trial-date>σε 48 ώρες</time>, και μετά κάθε χρόνο, μέχρι να ακυρώσεις. Αν ακυρώσεις κατά τη δοκιμή, θα έχεις πληρώσει μόνο <span data-today>€0.50</span>.</p>
+        <p class="pay-legal" id="pay-legal">Με την πληρωμή αποδέχεσαι τους <a href="/el/terms/">όρους</a> και την αυτόματη χρέωση <span data-yearly>€24</span> στις <time data-trial-date>σε 48 ώρες</time>, και μετά κάθε χρόνο, μέχρι να ακυρώσεις. Αν ακυρώσεις κατά τη δοκιμή, θα έχεις πληρώσει μόνο <span data-today>€0.50</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Ασφαλής πληρωμή μέσω Stripe. Το Laststream δεν βλέπει ποτέ την κάρτα σου.</p>
         <p class="pay-after">Μετά διαλέγεις όνομα χρήστη και κωδικό και εγκαθιστάς την εφαρμογή.</p>
       </form>
@@ -228,6 +248,7 @@
     <p data-k="code-bad">Αυτός ο κωδικός δεν είναι έγκυρος.</p>
     <p data-k="remove">Αφαίρεση</p>
     <p data-k="hours">Σε 48 ώρες</p>
+    <p data-k="consent">Τσέκαρε το πλαίσιο για να αποδεχτείς τους όρους.</p>
   </div>
 </main>
 

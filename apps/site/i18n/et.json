@@ -635,5 +635,12 @@
  "Your email": "Sinu e-post",
  "Your plan": "Sinu pakett",
  "Your sign-up link is sent to this address right after payment.": "Registreerimislink saabub sellele aadressile kohe pärast makset.",
- "you@example.com": "sina@naide.ee"
+ "you@example.com": "sina@naide.ee",
+ "48 hours of full access": "48 tundi täielikku juurdepääsu",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Muuda",
+ "Card": "Pangakaart",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Nõustun <a href=\"/en/terms/\">tingimustega</a>, palun teenusele kohest juurdepääsu ja loobun 14-päevasest taganemisõigusest. Maksan täna <span data-today>€0.50</span> 48 tunni täieliku juurdepääsu eest. Kui ma ei tühista enne <time data-trial-date>48 tunni pärast</time>, maksab tellimus <span data-yearly>€24</span> aastas ja uueneb igal aastal. Tühistada saab igal ajal seadetes.",
+ "Tick the box to accept the terms.": "Märgi kast, et tingimustega nõustuda.",
+ "or": "või",
+ "today": "täna"
 }

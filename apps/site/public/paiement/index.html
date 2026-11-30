@@ -123,7 +123,7 @@
       <h1 id="pay-title" class="pay-h1">48 h pour essayer.<br><span class="accent">0,50 €.</span></h1>
       <p class="lead">Tout le service en ligne, pour tout le foyer, dès maintenant. Si tu restes, c'est 24 € par an : 2 € par mois.</p>
 
-      <fieldset class="pay-plans">
+      <fieldset class="pay-plans" id="pay-plans">
         <legend class="pay-k">Ta formule</legend>
         <div class="pay-plan-grid">
         <div class="pay-plan">
@@ -172,15 +172,32 @@
     </section>
 
     <section class="pay-card" aria-labelledby="pay-form-title">
-      <h2 id="pay-form-title" class="pay-card-title">Paiement</h2>
+      <div class="pay-head">
+        <div>
+          <h2 id="pay-form-title" class="pay-card-title">Accès complet 48 h</h2>
+          <a class="pay-edit" href="#pay-plans"><span aria-hidden="true">←</span> Modifier</a>
+        </div>
+        <div class="pay-head-amt">
+          <p class="pay-head-v" data-today>0,50 €</p>
+          <p class="pay-head-sub">aujourd'hui</p>
+        </div>
+      </div>
       <form id="pay-form" novalidate>
         <div class="pay-field">
           <label for="pay-email">Ton e-mail</label>
           <input id="pay-email" type="email" autocomplete="email" placeholder="toi@exemple.com" required>
           <p class="pay-hint">Ton lien d'inscription arrive à cette adresse, juste après le paiement.</p>
         </div>
-        <div id="pay-address" class="pay-stripe" hidden></div>
-        <div id="pay-element" class="pay-stripe"><p class="pay-loading">Chargement du paiement sécurisé…</p></div>
+        <div class="pay-express" id="pay-express-box" hidden>
+          <div id="pay-express"></div>
+          <p class="pay-or"><span>ou</span></p>
+        </div>
+        <button class="pay-cardbtn" id="pay-cardbtn" type="button" aria-expanded="false" aria-controls="pay-cardbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Carte bancaire</button>
+        <div class="pay-cardbox" id="pay-cardbox" hidden>
+          <p class="pay-cardbox-h"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Carte bancaire</p>
+          <div id="pay-address" class="pay-stripe" hidden></div>
+          <div id="pay-element" class="pay-stripe"><p class="pay-loading">Chargement du paiement sécurisé…</p></div>
+        </div>
         <details class="pay-promo" id="pay-promo">
           <summary>Un code promo ?</summary>
           <div class="pay-promo-row">
@@ -197,9 +214,12 @@
           <p>Ensuite, par an</p>
           <p data-yearly>24 €</p>
         </div>
-        <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled>Payer <span data-today>0,50 €</span> et commencer</button>
+        <div class="pay-paystep" id="pay-paystep" hidden>
+          <label class="pay-consent"><input type="checkbox" id="pay-consent"><span>J'accepte les <a href="/conditions/">conditions</a>, je demande l'accès immédiat au service et je renonce au délai de rétractation de 14 jours. Je paie <span data-today>0,50 €</span> aujourd'hui pour 48 h d'accès complet. Sans résiliation avant le <time data-trial-date>dans 48 h</time>, l'abonnement passe à <span data-yearly>24 €</span> par an et se renouvelle chaque année. Résiliable à tout moment dans les réglages.</span></label>
+          <button class="btn btn-lg pay-submit" id="pay-submit" type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Payer <span data-today>0,50 €</span> et commencer</button>
+        </div>
         <p class="pay-error" id="pay-error" role="alert" hidden></p>
-        <p class="pay-legal">En payant, tu acceptes les <a href="/conditions/">conditions</a> et le prélèvement automatique de <span data-yearly>24 €</span> le <time data-trial-date>dans 48 h</time>, puis chaque année, jusqu'à ce que tu résilies. Résilie pendant l'essai : tu n'auras payé que <span data-today>0,50 €</span>.</p>
+        <p class="pay-legal" id="pay-legal">En payant, tu acceptes les <a href="/conditions/">conditions</a> et le prélèvement automatique de <span data-yearly>24 €</span> le <time data-trial-date>dans 48 h</time>, puis chaque année, jusqu'à ce que tu résilies. Résilie pendant l'essai : tu n'auras payé que <span data-today>0,50 €</span>.</p>
         <p class="pay-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Paiement sécurisé par Stripe. Laststream ne voit jamais ta carte.</p>
         <p class="pay-after">Ensuite, tu choisis ton nom d'utilisateur et ton mot de passe, et tu installes l'app.</p>
       </form>
@@ -229,6 +249,7 @@
     <p data-k="code-bad">Ce code n'est pas valable.</p>
     <p data-k="remove">Retirer</p>
     <p data-k="hours">Dans 48 h</p>
+    <p data-k="consent">Coche la case pour accepter les conditions.</p>
   </div>
 </main>
 

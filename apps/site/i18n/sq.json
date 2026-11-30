@@ -635,5 +635,12 @@
  "Your email": "Email-i yt",
  "Your plan": "Plani yt",
  "Your sign-up link is sent to this address right after payment.": "Lidhja e regjistrimit vjen në këtë adresë menjëherë pas pagesës.",
- "you@example.com": "ti@shembull.al"
+ "you@example.com": "ti@shembull.al",
+ "48 hours of full access": "48 orë akses i plotë",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Ndrysho",
+ "Card": "Kartë bankare",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Pranoj <a href=\"/en/terms/\">kushtet</a>, kërkoj akses të menjëhershëm në shërbim dhe heq dorë nga afati 14-ditor i tërheqjes. Paguaj sot <span data-today>€0.50</span> për 48 orë akses të plotë. Nëse nuk anuloj para <time data-trial-date>pas 48 orësh</time>, abonimi bëhet <span data-yearly>€24</span> në vit dhe rinovohet çdo vit. Mund të anulohet në çdo kohë te cilësimet.",
+ "Tick the box to accept the terms.": "Shëno kutinë për të pranuar kushtet.",
+ "or": "ose",
+ "today": "sot"
 }

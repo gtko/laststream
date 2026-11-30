@@ -635,5 +635,12 @@
  "Your email": "Твая эл. пошта",
  "Your plan": "Твой тарыф",
  "Your sign-up link is sent to this address right after payment.": "Спасылка для рэгістрацыі прыйдзе на гэты адрас адразу пасля аплаты.",
- "you@example.com": "ty@prykla.by"
+ "you@example.com": "ty@prykla.by",
+ "48 hours of full access": "48 гадзін поўнага доступу",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Змяніць",
+ "Card": "Банкаўская картка",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Я прымаю <a href=\"/en/terms/\">умовы</a>, прашу неадкладны доступ да сэрвісу і адмаўляюся ад 14-дзённага тэрміну адмовы. Я плачу <span data-today>€0.50</span> сёння за 48 гадзін поўнага доступу. Калі я не скасую да <time data-trial-date>праз 48 гадзін</time>, падпіска будзе каштаваць <span data-yearly>€24</span> у год і будзе падаўжацца штогод. Скасаваць можна ў любы час у наладах.",
+ "Tick the box to accept the terms.": "Адзначце поле, каб прыняць умовы.",
+ "or": "або",
+ "today": "сёння"
 }

@@ -635,5 +635,12 @@
  "Your email": "E-mel anda",
  "Your plan": "Pelan anda",
  "Your sign-up link is sent to this address right after payment.": "Pautan pendaftaran dihantar ke alamat ini sejurus selepas pembayaran.",
- "you@example.com": "anda@contoh.com"
+ "you@example.com": "anda@contoh.com",
+ "48 hours of full access": "Akses penuh 48 jam",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Tukar",
+ "Card": "Kad bank",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Saya menerima <a href=\"/en/terms/\">terma</a>, meminta akses segera kepada perkhidmatan dan mengetepikan tempoh penarikan balik 14 hari. Saya membayar <span data-today>€0.50</span> hari ini untuk akses penuh 48 jam. Melainkan saya membatalkan sebelum <time data-trial-date>dalam 48 jam</time>, langganan menjadi <span data-yearly>€24</span> setahun dan diperbaharui setiap tahun. Boleh dibatalkan bila-bila masa dalam tetapan.",
+ "Tick the box to accept the terms.": "Tandakan kotak untuk menerima terma.",
+ "or": "atau",
+ "today": "hari ini"
 }

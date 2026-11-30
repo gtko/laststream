@@ -635,5 +635,12 @@
  "Your email": "Sähköpostisi",
  "Your plan": "Tilauksesi",
  "Your sign-up link is sent to this address right after payment.": "Rekisteröitymislinkki lähetetään tähän osoitteeseen heti maksun jälkeen.",
- "you@example.com": "sina@esimerkki.fi"
+ "you@example.com": "sina@esimerkki.fi",
+ "48 hours of full access": "48 tuntia täyttä käyttöä",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Muuta",
+ "Card": "Pankkikortti",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Hyväksyn <a href=\"/en/terms/\">ehdot</a>, pyydän palvelun käyttöä heti ja luovun 14 päivän peruutusoikeudesta. Maksan tänään <span data-today>€0.50</span> 48 tunnin täydestä käytöstä. Ellen peru ennen <time data-trial-date>48 tunnin kuluttua</time>, tilaus maksaa <span data-yearly>€24</span> vuodessa ja uusiutuu joka vuosi. Peruttavissa milloin tahansa asetuksista.",
+ "Tick the box to accept the terms.": "Rastita ruutu hyväksyäksesi ehdot.",
+ "or": "tai",
+ "today": "tänään"
 }

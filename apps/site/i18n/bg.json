@@ -635,5 +635,12 @@
  "Your email": "Твоят имейл",
  "Your plan": "Твоят план",
  "Your sign-up link is sent to this address right after payment.": "Линкът за регистрация идва на този адрес веднага след плащането.",
- "you@example.com": "ti@primer.bg"
+ "you@example.com": "ti@primer.bg",
+ "48 hours of full access": "48 часа пълен достъп",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Промени",
+ "Card": "Банкова карта",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Приемам <a href=\"/en/terms/\">условията</a>, искам незабавен достъп до услугата и се отказвам от 14-дневния срок за отказ. Плащам <span data-today>€0.50</span> днес за 48 часа пълен достъп. Ако не откажа преди <time data-trial-date>след 48 часа</time>, абонаментът става <span data-yearly>€24</span> на година и се подновява всяка година. Може да се откаже по всяко време от настройките.",
+ "Tick the box to accept the terms.": "Отметни полето, за да приемеш условията.",
+ "or": "или",
+ "today": "днес"
 }

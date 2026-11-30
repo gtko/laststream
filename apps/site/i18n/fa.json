@@ -635,5 +635,12 @@
  "Your email": "ایمیل تو",
  "Your plan": "طرح تو",
  "Your sign-up link is sent to this address right after payment.": "پیوند ثبت‌نام بلافاصله پس از پرداخت به این نشانی فرستاده می‌شود.",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "۴۸ ساعت دسترسی کامل",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">→</span> تغییر",
+ "Card": "کارت بانکی",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "<a href=\"/en/terms/\">شرایط</a> را می‌پذیرم، دسترسی فوری به سرویس را درخواست می‌کنم و از مهلت انصراف ۱۴ روزه صرف‌نظر می‌کنم. امروز <span data-today>€0.50</span> برای ۴۸ ساعت دسترسی کامل می‌پردازم. اگر پیش از <time data-trial-date>۴۸ ساعت دیگر</time> لغو نکنم، اشتراک سالانه <span data-yearly>€24</span> می‌شود و هر سال تمدید می‌شود. هر زمان در تنظیمات قابل لغو است.",
+ "Tick the box to accept the terms.": "برای پذیرش شرایط، کادر را علامت بزنید.",
+ "or": "یا",
+ "today": "امروز"
 }

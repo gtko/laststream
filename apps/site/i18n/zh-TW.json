@@ -635,5 +635,12 @@
  "Your email": "你的電子郵件",
  "Your plan": "你的方案",
  "Your sign-up link is sent to this address right after payment.": "付款後，註冊連結會立即寄到這個地址。",
- "you@example.com": "you@example.com"
+ "you@example.com": "you@example.com",
+ "48 hours of full access": "48 小時完整存取",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> 修改",
+ "Card": "銀行卡",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "我接受<a href=\"/en/terms/\">條款</a>，要求立即使用服務，並放棄 14 天的撤回期。我今天支付 <span data-today>€0.50</span>，取得 48 小時完整存取。除非我在 <time data-trial-date>48 小時後</time> 前取消，訂閱將變為每年 <span data-yearly>€24</span>，並每年續訂。可隨時在設定中取消。",
+ "Tick the box to accept the terms.": "請勾選此框以接受條款。",
+ "or": "或",
+ "today": "今天"
 }

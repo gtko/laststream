@@ -635,5 +635,12 @@
  "Your email": "Jou e-pos",
  "Your plan": "Jou plan",
  "Your sign-up link is sent to this address right after payment.": "Jou registrasieskakel word direk ná betaling na hierdie adres gestuur.",
- "you@example.com": "jy@voorbeeld.co.za"
+ "you@example.com": "jy@voorbeeld.co.za",
+ "48 hours of full access": "48 uur volle toegang",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Verander",
+ "Card": "Kaart",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Ek aanvaar die <a href=\"/en/terms/\">voorwaardes</a>, vra onmiddellike toegang tot die diens en sien af van die herroepingstydperk van 14 dae. Ek betaal vandag <span data-today>€0.50</span> vir 48 uur volle toegang. Tensy ek kanselleer voor <time data-trial-date>oor 48 uur</time>, word die intekening <span data-yearly>€24</span> per jaar en hernu dit elke jaar. Kanselleer enige tyd in die instellings.",
+ "Tick the box to accept the terms.": "Merk die blokkie om die voorwaardes te aanvaar.",
+ "or": "of",
+ "today": "vandag"
 }

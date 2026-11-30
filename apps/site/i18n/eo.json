@@ -635,5 +635,12 @@
  "Your email": "Via retpoŝto",
  "Your plan": "Via plano",
  "Your sign-up link is sent to this address right after payment.": "Via aliĝa ligilo venos al ĉi tiu adreso tuj post la pago.",
- "you@example.com": "vi@ekzemplo.org"
+ "you@example.com": "vi@ekzemplo.org",
+ "48 hours of full access": "48 horoj da plena aliro",
+ "<span aria-hidden=\"true\">←</span> Change": "<span aria-hidden=\"true\">←</span> Ŝanĝi",
+ "Card": "Bankkarto",
+ "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Mi akceptas la <a href=\"/en/terms/\">kondiĉojn</a>, petas tujan aliron al la servo kaj rezignas pri la 14-taga malfaropovo. Mi pagas hodiaŭ <span data-today>€0.50</span> por 48 horoj da plena aliro. Se mi ne nuligas antaŭ <time data-trial-date>post 48 horoj</time>, la abono kostos <span data-yearly>€24</span> jare kaj renoviĝos ĉiujare. Nuligebla iam ajn en la agordoj.",
+ "Tick the box to accept the terms.": "Marku la skatolon por akcepti la kondiĉojn.",
+ "or": "aŭ",
+ "today": "hodiaŭ"
 }
