@@ -14,6 +14,7 @@ use crate::laststream_app::{
     constants::safe_url,
     downloads,
     ipc::{check_command, CacheDirectoryRequest, RPCRequest, RPCResponse},
+    media_library::{self, FolderRequest},
     native_http, native_range,
     robust::{self, report_error},
     shell_config,
@@ -158,6 +159,31 @@ impl<R: Runtime> Shell<R> {
                     });
                 }
             }
+            Some("native-media-http") => {
+                if let Some(request) = params
+                    .and_then(|p| serde_json::from_value::<native_http::NativeHttpRequest>(p).ok())
+                {
+                    let tx = self.web_tx.clone();
+                    thread::spawn(move || {
+                        tx.send(RPCResponse::native_http_response(media_library::run_http(
+                            &request,
+                        )))
+                        .ok();
+                    });
+                }
+            }
+            Some(
+                method @ ("media-folder-pick"
+                | "media-folder-scan"
+                | "media-folder-remove"
+                | "media-folder-base"),
+            ) => {
+                if let Some(request) =
+                    params.and_then(|p| serde_json::from_value::<FolderRequest>(p).ok())
+                {
+                    self.media_folder(method, request);
+                }
+            }
             Some("native-box-playlist") => {
                 if let Some(request) = params.and_then(|p| {
                     serde_json::from_value::<box_playlist::BoxPlaylistRequest>(p).ok()
@@ -284,6 +310,52 @@ impl<R: Runtime> Shell<R> {
                 "download-folder-pick",
                 downloads::finish_pick(selected),
             ));
+        });
+    }
+
+    /// Dossiers de vidéos (LAST-1667) : réponses `media-folder-reply`, toujours sur un fil à part (sélecteur, disque réseau lent).
+    fn media_folder(self: &Arc<Self>, method: &str, request: FolderRequest) {
+        let shell = Arc::clone(self);
+        let method = method.to_owned();
+        thread::spawn(move || {
+            let id = request.request_id;
+            let payload = match method.as_str() {
+                "media-folder-pick" => {
+                    match crate::dialogs::pick_folder(
+                        &shell.app,
+                        "Choisir un dossier de vidéos",
+                        None,
+                    ) {
+                        Ok(Some(path)) => match media_library::add_folder(&path) {
+                            Ok(folder) => media_library::reply(
+                                id,
+                                json!({
+                                    "ok": true, "id": folder.id, "path": folder.path, "name": media_library::folder_name(&folder.path),
+                                }),
+                            ),
+                            Err(_) => {
+                                media_library::reply(id, json!({ "ok": false, "code": "io" }))
+                            }
+                        },
+                        Ok(None) => {
+                            media_library::reply(id, json!({ "ok": false, "code": "cancelled" }))
+                        }
+                        Err(_) => media_library::reply(id, json!({ "ok": false, "code": "io" })),
+                    }
+                }
+                "media-folder-scan" => media_library::scan_reply(&request),
+                "media-folder-remove" => {
+                    match request.id.as_deref().map(media_library::remove_folder) {
+                        Some(Ok(())) => media_library::reply(id, json!({ "ok": true })),
+                        _ => media_library::reply(id, json!({ "ok": false, "code": "io" })),
+                    }
+                }
+                _ => match media_library::file_server_base() {
+                    Some(base) => media_library::reply(id, json!({ "ok": true, "base": base })),
+                    None => media_library::reply(id, json!({ "ok": false, "code": "io" })),
+                },
+            };
+            shell.send(RPCResponse::download_reply("media-folder-reply", payload));
         });
     }
 

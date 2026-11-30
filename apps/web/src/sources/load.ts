@@ -15,6 +15,15 @@ import { applyVerdicts, playableStreams, toSourceViews, withWebPlayback, type So
 import { CHECK_TOP_N, debrid } from './debridClient';
 import { recommend, type Recommendation } from './rank';
 import { currentCapHeight } from './resolutionCap';
+import type { Stream as MediaStream } from '../data/stream';
+
+/** Serveurs de médias de l'appareil (Plex, Jellyfin, Emby, dossiers) : module chargé seulement s'il y en a un d'actif. */
+function mediaServerStreams(req: SourceRequest, imdb?: string): Promise<MediaStream[]> {
+  try {
+    if (!globalThis.localStorage?.getItem('ls.mediaServers.v1')?.includes('"enabled":true')) return Promise.resolve([]);
+  } catch { return Promise.resolve([]); }
+  return import('../mediaServers/streams').then((m) => m.mediaServerStreams(req, imdb)).catch(() => []);
+}
 
 /* Chargement des sources d'un titre et recommandation selon le débit et la langue préférée. */
 
@@ -134,26 +143,50 @@ export function viewFromStream(stream: Stream): SourceView {
   return withWebPlayback(toSourceViews([stream]), inShell() ? null : browserCaps(), { appAudio: !inShell() && !serverLikelyUp() })[0];
 }
 
+/** Liste faite des seuls fichiers des serveurs de l'utilisateur (lastAddon injoignable, titre sans IMDb, film pas encore sorti). */
+function ownOnly(own: readonly Stream[], imdb: string): LoadedSources {
+  return { imdb, views: withWebPlayback(toSourceViews(sortStreams([...own])), inShell() ? null : browserCaps(), { appAudio: !inShell() && !serverLikelyUp() }), pending: [] };
+}
+
 async function fetchSources(req: SourceRequest, retry: boolean): Promise<LoadedSources> {
   let imdb = req.imdb;
   if (!imdb) {
     const found = await resolveImdbId(req.type, req.id);
-    // Étape en erreur (réseau, 5xx) : absence non établie, le sélecteur affiche l'erreur de chargement générique.
-    if (!found.imdb && found.failed) throw new Error('imdb-lookup-failed');
-    if (!found.imdb) throw new NoImdbError(found.tried);
+    if (!found.imdb) {
+      // Titre sans IMDb (ou étape en erreur) : les fichiers des serveurs de l'utilisateur, trouvés par TMDB, restent proposés.
+      const own = await mediaServerStreams(req);
+      if (own.length) return ownOnly(own, '');
+      // Étape en erreur (réseau, 5xx) : absence non établie, le sélecteur affiche l'erreur de chargement générique.
+      if (found.failed) throw new Error('imdb-lookup-failed');
+      throw new NoImdbError(found.tried);
+    }
     imdb = found.imdb;
   }
+  // Serveurs de médias de l'utilisateur (Plex, Jellyfin, Emby, dossiers), cherchés pendant que lastAddon répond.
+  const ownWork = mediaServerStreams(req, imdb);
   // Les torrents sans lien ne sont demandés au serveur que si l'appareil a un débrideur (option avancée).
   const clientOk = debrid().hasAny();
   // Série : identifiant de flux de la structure canonique (un anime en numérotation MyAnimeList garde sa numérotation
   // IMDb pour les sources) et identifiants d'anime (MAL, Kitsu), aussi envoyés aux addons.
   const ids = req.type === 'tv' ? await episodeIds(req, imdb) : null;
-  const res = await fetchStreamsResult(req.type, imdb, req.season, req.episode, { torrents: clientOk, streamId: ids?.streamId ?? req.streamId, altIds: ids?.altIds });
-  // Film pas encore sorti en numérique : aucune source (les releases restantes ne sont pas fiables), pas d'appel à l'appareil.
-  const yet = res.notYetDigital === true;
-  const device = yet ? undefined : startDeviceFetch(requestKey(req), res.deviceFetch ?? [], Date.now(), retry);
+  let res: Awaited<ReturnType<typeof fetchStreamsResult>>;
+  try {
+    res = await fetchStreamsResult(req.type, imdb, req.season, req.episode, { torrents: clientOk, streamId: ids?.streamId ?? req.streamId, altIds: ids?.altIds });
+  } catch (err) {
+    // lastAddon injoignable : les fichiers de l'utilisateur se lisent sans lui.
+    const own = await ownWork;
+    if (own.length) return ownOnly(own, imdb);
+    throw err;
+  }
+  const own = await ownWork;
+  // Film pas encore sorti en numérique : aucune source d'addon (les releases restantes ne sont pas fiables), pas d'appel à l'appareil.
+  // Un fichier de l'utilisateur reste proposé.
+  const yet = res.notYetDigital === true && own.length === 0;
+  const skipAddons = res.notYetDigital === true;
+  const device = skipAddons ? undefined : startDeviceFetch(requestKey(req), res.deviceFetch ?? [], Date.now(), retry);
   // Sources lisibles seulement : lien HTTP(S) des addons, jamais un infoHash à lire en pair-à-pair sans débrideur.
-  const all = device ? mergeDeviceStreams(res.streams, device.streams) : res.streams;
+  const addons = device ? mergeDeviceStreams(res.streams, device.streams) : res.streams;
+  const all = skipAddons ? [...own] : mergeDeviceStreams(own, addons);
   const streams = yet ? [] : sortStreams(playableStreams(all, clientOk));
   // Web sans serveur de streaming : le son AC-3 / E-AC-3 est décodé par l'app (moteur audio de repli), le DTS ne l'est pas.
   let views = withWebPlayback(toSourceViews(streams), inShell() ? null : browserCaps(), { appAudio: !inShell() && !serverLikelyUp() });

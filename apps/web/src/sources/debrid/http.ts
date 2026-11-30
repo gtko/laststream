@@ -117,7 +117,7 @@ const utf8ToB64 = (text: string): string => {
 /** Commande IPC dédiée aux addons Stremio (URL `https://…/stream/<type>/<id>.json` ou `/manifest.json`, sans query), distincte de `native-http` réservée aux débrideurs. */
 export const NATIVE_ADDON_COMMAND = 'native-addon-http';
 
-export function shellHttp(getShell: () => Promise<ShellTransport | null> = () => connectShell(), command: 'native-http' | typeof NATIVE_ADDON_COMMAND | 'native-box-playlist' = 'native-http'): HttpFn {
+export function shellHttp(getShell: () => Promise<ShellTransport | null> = () => connectShell(), command: 'native-http' | typeof NATIVE_ADDON_COMMAND | 'native-box-playlist' | 'native-media-http' = 'native-http'): HttpFn {
   return async (req) => {
     const t = await getShell();
     if (!t) throw new DebridError('network', 'transient');

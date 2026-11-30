@@ -97,6 +97,12 @@ pub const ALLOWED_COMMANDS: &[(&str, ParamKind)] = &[
     ("native-range", ParamKind::SelfChecked),
     ("native-range-cancel", ParamKind::Object),
     ("native-range-caps", ParamKind::Unused),
+    // Serveurs de médias de l'utilisateur (Plex, Jellyfin, Emby) et dossiers de vidéos (LAST-1667)
+    ("native-media-http", ParamKind::Object),
+    ("media-folder-pick", ParamKind::Object),
+    ("media-folder-scan", ParamKind::Object),
+    ("media-folder-remove", ParamKind::Object),
+    ("media-folder-base", ParamKind::Object),
     // Lecteur mpv
     ("mpv-set-prop", ParamKind::Array),
     ("mpv-command", ParamKind::Array),

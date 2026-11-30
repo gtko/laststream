@@ -258,7 +258,7 @@ function sourcesPanelInner() {
   const c = ed.cfg || {};
   const res = c.resolutions || {};
   const maxChoices = [['', tr('Aucune limite')], ['2160p', '4K'], ['1080p', '1080p'], ['720p', '720p']];
-  return card(tr('Addons Stremio'), sourcesHTML() +
+  return '<div id="ms-card"></div>' + card(tr('Addons Stremio'), sourcesHTML() +
     actions('<button type="button" class="btn btn-ghost btn-sm" data-set-addsrc="upstream">' + tr('Ajouter un addon Stremio') + '</button>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-set-test="sources">' + tr('Tester les sources') + '</button>') +
     '<div class="set-tests" id="set-tests-sources" aria-live="polite"></div>', { desc: tr('Les addons interrogés pour trouver des sources. Ils débrident eux-mêmes : la clé de ton débrideur se règle dans l’addon.') }) +
@@ -414,6 +414,8 @@ export async function showSettings() {
   if (h1) h1.focus({ preventScroll: true });
   // Carte « Abonnement de soutien » : module chargé à la demande (hors budget de démarrage).
   if (isServerMode()) void import('./subscribe-ui.js').then((m) => m.refreshBillingCard());
+  // Carte « Mes serveurs de médias » : module chargé à la demande (hors budget de démarrage).
+  void import('./settings-media.js').then((m) => m.mountMediaServers()).catch(() => undefined);
   if (isServerMode() && isMainProfile() && !isProfileLocked()) {
     refreshInvites();
     void refreshHouseholdInvites();
