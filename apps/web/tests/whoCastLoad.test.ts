@@ -5,6 +5,8 @@ vi.mock('../src/ui/ficheModel.js', () => ({ fetchFull: (...a: unknown[]) => fetc
 vi.mock('../src/ui/device.js', () => ({ isTvDevice: () => false }));
 vi.mock('../src/player/sessionClose.js', () => ({ closePlayer: vi.fn() }));
 vi.mock('../src/player/sessionUi.js', () => ({ minimizePlayer: vi.fn() }));
+vi.mock('../src/ui/catalog.js', () => ({ register: (x: unknown) => x, toItem: (x: unknown) => x }));
+vi.mock('../src/ui/library.js', () => ({ inLater: () => false, toggleLaterToast: vi.fn() }));
 
 const { S } = await import('../src/player/sessionState.js');
 const who = await import('../src/player/sessionWho.js');

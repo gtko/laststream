@@ -15,13 +15,25 @@ export interface WhoHandlers {
   auto?: boolean;
   /** Autres photos d'un acteur, pour départager les visages incertains. */
   morePhotos?(person: CastPerson): Promise<string[]>;
-  /** Ouvrir la filmographie de l'acteur. */
+  /** Ouvrir la page complète de l'acteur (le lecteur passe en vignette). */
   person(id: string): void;
+  /** Filmographie de l'acteur, montrée dans le panneau sans quitter le film. Absente : « Filmographie » ouvre sa page. */
+  works?(person: CastPerson): Promise<Work[]>;
+  /** « À regarder plus tard » : le titre y est-il, et bascule (renvoie l'état final). */
+  later?: { has(key: string): boolean; toggle(work: Work): boolean };
+  /** Ouvrir la fiche d'un titre (le lecteur passe en vignette, la lecture reprend où elle en était). */
+  title?(key: string): void;
   /** Ouvrir le casting complet (panneau Infos). */
   cast(): void;
   /** Le calque s'est fermé ; `byUser` : fermé à la main (bouton, Retour), pas par la reprise de la lecture. */
   closed(byUser: boolean): void;
 }
+
+/** Titre de la filmographie d'un acteur. */
+interface Work { key: string; id: number; type: 'movie' | 'tv'; title: string; year: string; poster: string; posterPath: string; role: string; current: boolean }
+
+const ICON_LATER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const ICON_DONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 export interface WhoView {
   close(): void;
@@ -110,6 +122,8 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   let sel = 0;
   let frameSize = { width: 0, height: 0 };
   let boxes: HTMLButtonElement[] = [];
+  /** Filmographies chargées pendant que le calque est ouvert (par acteur). */
+  const filmos = new Map<string, { works: Work[] | null; failed: boolean }>();
 
   const finish = (byUser: boolean) => {
     if (!open) return;
@@ -158,6 +172,82 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return b;
   }
 
+  function laterPaint(b: HTMLButtonElement, w: Work, on: boolean) {
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', on ? tr('Retirer {title} de « À regarder plus tard »', { title: w.title }) : tr('Ajouter {title} à « À regarder plus tard »', { title: w.title }));
+    b.title = on ? tr('Dans « À regarder plus tard »') : tr('Regarder plus tard');
+    // eslint-disable-next-line laststream/no-html-sink -- icône SVG constante
+    b.innerHTML = on ? ICON_DONE : ICON_LATER;
+  }
+
+  function workRow(w: Work): HTMLElement {
+    const row = el('div', 'lp-who-work-row' + (w.current ? ' is-current' : ''));
+    const go = el('button', 'lp-who-work');
+    go.type = 'button';
+    if (w.poster) {
+      const img = el('img', 'lp-who-work-img');
+      img.src = w.poster;
+      img.alt = '';
+      img.loading = 'lazy';
+      go.append(img);
+    } else go.append(el('span', 'lp-who-work-img is-empty'));
+    const txt = el('span', 'lp-who-cand-txt');
+    txt.append(el('b', '', w.title));
+    const meta = [w.year, w.current ? tr('Ce titre') : w.role].filter(Boolean).join(' · ');
+    if (meta) txt.append(el('em', '', meta));
+    go.append(txt);
+    go.setAttribute('aria-label', tr('{title}, ouvrir la fiche', { title: w.title }) + (w.year ? ' (' + w.year + ')' : ''));
+    go.addEventListener('click', () => { if (h.title) { close(); h.title(w.key); } });
+    row.append(go);
+    if (h.later && !w.current) {
+      const lb = el('button', 'lp-who-later');
+      lb.type = 'button';
+      laterPaint(lb, w, h.later.has(w.key));
+      lb.addEventListener('click', () => { if (h.later) laterPaint(lb, w, h.later.toggle(w)); });
+      row.append(lb);
+    }
+    return row;
+  }
+
+  /**
+   * Filmographie de l'acteur, affichée d'emblée sous sa carte : le film reste en pause derrière. Chaque titre ouvre sa fiche
+   * (lecteur en vignette), le bouton horloge l'ajoute à « À regarder plus tard » sans rien quitter.
+   */
+  function worksSection(p: CastPerson): HTMLElement {
+    const sec = el('section', 'lp-who-filmo');
+    sec.append(el('p', 'lp-who-sub lp-who-filmo-title', tr('Filmographie')));
+    const id = String(p.id);
+    const got = filmos.get(id);
+    if (!got) {
+      const mine = { works: null as Work[] | null, failed: false };
+      filmos.set(id, mine);
+      h.works!(p).then((w) => { mine.works = w; }, () => { mine.failed = true; }).then(() => {
+        if (!open) return;
+        const cur = list[sel];
+        if (!cur || !cur.person || String(cur.person.id) !== id) return;
+        const old = body.querySelector('.lp-who-filmo');
+        if (old) old.replaceWith(worksSection(p));
+      });
+    }
+    const st = filmos.get(id)!;
+    if (!st.works) {
+      if (st.failed) sec.append(el('p', 'lp-who-sub', tr('Filmographie indisponible pour l’instant.')));
+      else {
+        const wait = el('div', 'lp-who-status is-busy');
+        wait.append(el('span', 'lp-who-spin'), el('p', 'lp-who-msg', tr('Chargement de la filmographie…')));
+        sec.append(wait);
+      }
+    } else if (!st.works.length) sec.append(el('p', 'lp-who-sub', tr('Aucun autre titre connu.')));
+    else {
+      const ul = el('div', 'lp-who-works');
+      for (const w of st.works) ul.append(workRow(w));
+      sec.append(ul);
+    }
+    sec.append(button('lp-who-btn is-ghost', tr('Page complète de l’acteur'), () => { close(); h.person(String(p.id)); }));
+    return sec;
+  }
+
   /** Panneau du visage choisi. */
   function renderSide() {
     body.replaceChildren();
@@ -183,14 +273,20 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       if (p.role) card.append(el('p', 'lp-who-role', roleText(p)));
       const c = f.match.candidates.find((x) => x.person === p);
       card.append(el('p', 'lp-who-conf', f.chosen ? tr('Choisi par toi') : tr('Ressemblance {pct} %', { pct: c ? c.likeness : likeness(f.match.distance) })));
-      card.append(button('lp-who-btn is-accent', tr('Filmographie'), () => { close(); h.person(String(p.id)); }));
+      if (!h.works) card.append(button('lp-who-btn is-accent', tr('Filmographie'), () => { close(); h.person(String(p.id)); }));
       body.append(card);
-      if (others.length) {
+      const fix = () => {
+        if (!others.length) return;
         body.append(el('p', 'lp-who-sub', tr('Ce n’est pas la bonne personne ?')));
         const ul = el('div', 'lp-who-cands');
         for (const o of others) ul.append(candidateButton(f, o));
         body.append(ul);
-      }
+      };
+      // Nom seulement probable : les autres ressemblants d'abord, pour corriger vite ; sinon la filmographie d'abord.
+      const doubt = f.match.likely && !f.chosen;
+      if (doubt) fix();
+      if (h.works) body.append(worksSection(p));
+      if (!doubt) fix();
       return;
     }
     body.append(el('h3', 'lp-who-name', tr('Non identifié')));
@@ -231,6 +327,8 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       box.setAttribute('aria-label', f.person ? (pct !== null ? tr('{name} probablement ({pct} %), voir le détail', { name: f.person.name, pct }) : tr('{name}, voir le détail', { name: f.person.name })) : tr('Visage non identifié, voir qui lui ressemble'));
       box.setAttribute('aria-pressed', String(i === sel));
       box.addEventListener('click', () => select(i));
+      // Survol à la souris : le panneau montre ce visage (détail et filmographie) sans clic.
+      box.addEventListener('mouseenter', () => { if (i !== sel) hoverSelect(i); });
       faces.append(box);
       boxes.push(box);
     });
@@ -251,6 +349,14 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     placeSide();
   }
 
+  /** Survol : change le visage montré sans redessiner les cadres (celui sous la souris reste en place). */
+  function hoverSelect(i: number) {
+    sel = i;
+    boxes.forEach((b, j) => { b.classList.toggle('is-sel', j === sel); b.setAttribute('aria-pressed', String(j === sel)); });
+    renderSide();
+    placeSide();
+  }
+
   function select(i: number, focusFace = true) {
     if (!list.length) return;
     sel = (i + list.length) % list.length;
@@ -263,7 +369,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return [...side.querySelectorAll<HTMLElement>('button:not(.lp-who-step)')];
   }
   function focusSide() {
-    const first = body.querySelector<HTMLElement>('.lp-who-btn, .lp-who-cand') || focusables()[0];
+    const first = body.querySelector<HTMLElement>('.lp-who-btn, .lp-who-cand, .lp-who-work') || focusables()[0];
     first?.focus({ preventScroll: true });
   }
 
@@ -279,22 +385,48 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       return true;
     }
     const inLayer = document.activeElement instanceof HTMLElement && layer.contains(document.activeElement);
+    const inWorks = document.activeElement instanceof HTMLElement && !!document.activeElement.closest('.lp-who-work-row');
+    if (inWorks && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && worksSideways(e.key)) return true;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       if (list.length) select(sel + (e.key === 'ArrowLeft' ? -1 : 1));
       else focusables()[0]?.focus({ preventScroll: true });
       return true;
     }
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      const items = focusables();
+      // Les boutons « plus tard » sont une colonne à part (droite / gauche) : haut / bas restent dans la même colonne.
+      const a = document.activeElement as HTMLElement | null;
+      const onLater = !!a && a.classList.contains('lp-who-later');
+      const items = focusables().filter((x) => !x.classList.contains('lp-who-later'));
       if (!items.length) return true;
-      const at = items.indexOf(document.activeElement as HTMLElement);
+      const from = onLater ? a!.parentElement!.querySelector<HTMLElement>('.lp-who-work') : a;
+      const at = items.indexOf(from as HTMLElement);
       const next = at < 0 ? (e.key === 'ArrowDown' ? 0 : items.length - 1) : (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-      items[next].focus({ preventScroll: true });
+      let target = items[next];
+      if (onLater && target.classList.contains('lp-who-work')) target = target.parentElement!.querySelector<HTMLElement>('.lp-who-later') || target;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView?.({ block: 'nearest' });
       return true;
     }
     if ((e.key === 'Enter' || e.key === 'OK') && !inLayer) {
       if (boxes[sel]) boxes[sel].focus({ preventScroll: true });
       else focusables()[0]?.focus({ preventScroll: true });
+      return true;
+    }
+    return false;
+  }
+
+  /** Droite : du titre vers son bouton « plus tard » ; gauche : retour au titre. Faux : la flèche change de visage. */
+  function worksSideways(k: string): boolean {
+    const a = document.activeElement as HTMLElement;
+    const row = a.closest('.lp-who-work-row');
+    if (!row) return false;
+    if (k === 'ArrowRight' && a.classList.contains('lp-who-work')) {
+      const lb = row.querySelector<HTMLElement>('.lp-who-later');
+      if (lb) { lb.focus({ preventScroll: true }); return true; }
+      return false;
+    }
+    if (k === 'ArrowLeft' && a.classList.contains('lp-who-later')) {
+      row.querySelector<HTMLElement>('.lp-who-work')?.focus({ preventScroll: true });
       return true;
     }
     return false;

@@ -4915,5 +4915,12 @@
  "🔒 Ce sujet est verrouillé : on ne peut plus y répondre.": "🔒 Este tema está bloqueado: ya no se puede responder.",
  "🔒 Débloquer": "🔒 Desbloquear",
  "🔒 Séance réservée": "🔒 Sesión reservada",
- "{name} probablement ({pct} %), voir le détail": "{name}, probablemente ({pct} %), ver detalles"
+ "{name} probablement ({pct} %), voir le détail": "{name}, probablemente ({pct} %), ver detalles",
+ "Retirer {title} de « À regarder plus tard »": "Quitar {title} de «Ver más tarde»",
+ "Ajouter {title} à « À regarder plus tard »": "Añadir {title} a «Ver más tarde»",
+ "{title}, ouvrir la fiche": "{title}, abrir ficha",
+ "Filmographie indisponible pour l’instant.": "Filmografía no disponible por ahora.",
+ "Chargement de la filmographie…": "Cargando filmografía…",
+ "Aucun autre titre connu.": "No hay otros títulos conocidos.",
+ "Page complète de l’acteur": "Página completa del actor"
 }

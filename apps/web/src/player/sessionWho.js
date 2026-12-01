@@ -8,6 +8,8 @@ import { grabMpvFrame } from './mpvFrame.js';
 import { fetchFull } from '../ui/ficheModel.js';
 import { IMG } from '../ui/constants.js';
 import { tmdb } from '../data/lt';
+import { register, toItem } from '../ui/catalog.js';
+import { inLater, toggleLaterToast } from '../ui/library.js';
 import { t as tr, tn } from '../i18n';
 
 /** Casting complet du titre : celui de la fiche ouverte, sinon celui chargé au lancement (lecture depuis l'accueil, « Reprendre »…). */
@@ -211,7 +213,7 @@ async function startWho(p, auto) {
   S.whoUsed = true;
   clearTimeout(autoTimer);
   autoTimer = 0;
-  const { openWho, videoSource } = await import('./whoView');
+  const [{ openWho, videoSource }, { worksOf, workRaw }] = await Promise.all([import('./whoView'), import('./whoWorks.js')]);
   if (S.P !== p || isWhoOpen()) return;
   const source = p.engine.kind === 'mpv' ? mpvSource(p.engine, S.ui.root) : videoSource(S.ui.video);
   const at = p.engine.state().time;
@@ -219,6 +221,9 @@ async function startWho(p, auto) {
     auto,
     morePhotos,
     person: openPerson,
+    works: (person) => worksOf(person, p, tmdb),
+    later: { has: inLater, toggle: (w) => toggleLaterToast(register(toItem(workRaw(w), w.type))) },
+    title: openTitle,
     cast: () => S.ui.openPanel('info'),
     closed: (byUser) => {
       if (byUser) dismissedAt = at;
@@ -227,7 +232,15 @@ async function startWho(p, auto) {
   });
 }
 
-/** Filmographie d'un acteur : le lecteur passe en vignette (ou se ferme si la vignette n'existe pas ici). */
+/** Fiche d'un titre de la filmographie : le lecteur passe en vignette, la lecture reste à reprendre. */
+function openTitle(key) {
+  if (!key) return;
+  closeWho();
+  if (!minimizePlayer()) closePlayer();
+  location.hash = '#/' + key.replace(':', '/');
+}
+
+/** Page complète d'un acteur : le lecteur passe en vignette (ou se ferme si la vignette n'existe pas ici). */
 export function openPerson(id) {
   if (!id) return;
   closeWho();
