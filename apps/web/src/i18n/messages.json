@@ -880,6 +880,9 @@
  "Ajouter une source": [
   "src/ui/settings-media.js"
  ],
+ "Ajouter {title} à « À regarder plus tard »": [
+  "src/player/whoView.ts"
+ ],
  "Ajouter « {title} » à une liste que tu partages avec tes amis.": [
   "src/ui/shareDialog.js"
  ],
@@ -1368,6 +1371,9 @@
  ],
  "Aucun appel sur 24 h": [
   "src/ui/admin/platform.js"
+ ],
+ "Aucun autre titre connu.": [
+  "src/player/whoView.ts"
  ],
  "Aucun billet disponible": [
   "src/ui/invites.js"
@@ -2589,6 +2595,7 @@
   "src/ui/forum.js"
  ],
  "Ce titre": [
+  "src/player/whoView.ts",
   "src/ui/partylaunch.js",
   "src/ui/partypanel.js"
  ],
@@ -2870,6 +2877,9 @@
  "Chargement de la fiche…": [
   "src/ui/addonFiche.js",
   "src/ui/fiche.js"
+ ],
+ "Chargement de la filmographie…": [
+  "src/player/whoView.ts"
  ],
  "Chargement de la liste…": [
   "src/ui/sharedList.js"
@@ -4200,6 +4210,7 @@
   "src/ui/soon.js"
  ],
  "Dans « À regarder plus tard »": [
+  "src/player/whoView.ts",
   "src/ui/library.js"
  ],
  "Date": [
@@ -5764,6 +5775,9 @@
  ],
  "Filmographie complète": [
   "src/ui/person.js"
+ ],
+ "Filmographie indisponible pour l’instant.": [
+  "src/player/whoView.ts"
  ],
  "Films": [
   "src/data/calendar.ts",
@@ -9860,6 +9874,9 @@
  "Pablo Stanley": [
   "src/data/avatars.ts"
  ],
+ "Page complète de l’acteur": [
+  "src/player/whoView.ts"
+ ],
  "Page de {pageHost}. Page vide ? Ouvre-la dans le navigateur.": [
   "src/ui/addonConfig.js"
  ],
@@ -11404,6 +11421,7 @@
   "src/player/ui.js"
  ],
  "Regarder plus tard": [
+  "src/player/whoView.ts",
   "src/ui/library.js"
  ],
  "Regarder {name}": [
@@ -11688,6 +11706,9 @@
  ],
  "Retirer {title} de la liste": [
   "src/ui/sharedList.js"
+ ],
+ "Retirer {title} de « À regarder plus tard »": [
+  "src/player/whoView.ts"
  ],
  "Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil et la clé est effacée. Ton compte n’est pas modifié.": [
   "src/ui/settings-media.js"
@@ -17097,6 +17118,9 @@
  ],
  "{title}, favori {v} sur {length}. Alt et flèches pour réordonner.": [
   "src/ui/socialProfile.js"
+ ],
+ "{title}, ouvrir la fiche": [
+  "src/player/whoView.ts"
  ],
  "{total} compte{v} · page {page}": [
   "src/ui/admin/users.js"
