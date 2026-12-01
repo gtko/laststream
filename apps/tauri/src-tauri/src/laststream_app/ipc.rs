@@ -119,6 +119,8 @@ pub const ALLOWED_COMMANDS: &[(&str, ParamKind)] = &[
     ("mpv-command", ParamKind::Array),
     ("mpv-observe-prop", ParamKind::Str),
     ("mpv-set-gpu-video-processing", ParamKind::Bool),
+    // Image affichée pour « Qui est à l'écran ? » (LAST-1692) : `{id, maxWidth}`, réponse `mpv-frame`.
+    ("mpv-frame", ParamKind::Object),
     // Choix du moteur de lecture (LAST-504) : `{backend:"mpv"|"libvlc"}`. Sorties : `player-capabilities` (moteurs disponibles) et `player-backend`
     // `{backend}` (moteur réellement actif après la demande, repli sur mpv compris).
     ("player-set-backend", ParamKind::Object),

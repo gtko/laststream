@@ -363,6 +363,31 @@ export class MpvEngine extends Emitter {
     });
   }
 
+  /**
+   * Copie de l'image affichée par mpv (« Qui est à l'écran ? », LAST-1692) : `{ width, height, data }`, RGBA en base64,
+   * réduite par la coque à `maxWidth` au plus. Rien n'est gardé côté coque. Refusée si mpv n'a pas d'image ou ne répond pas.
+   */
+  grabFrame(maxWidth = 1280, timeoutMs = 5000) {
+    if (!this.frameRequests) {
+      this.frameRequests = new Map();
+      this.frameSeq = 0;
+      this.ipc.on('mpv-frame', (a) => {
+        const r = a && this.frameRequests.get(a.id);
+        if (!r) return;
+        this.frameRequests.delete(a.id);
+        clearTimeout(r.timer);
+        if (a.error || !a.data || !a.width || !a.height) r.reject(new Error('frame-unavailable'));
+        else r.resolve({ width: a.width, height: a.height, data: a.data });
+      });
+    }
+    const id = ++this.frameSeq;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { this.frameRequests.delete(id); reject(new Error('frame-timeout')); }, timeoutMs);
+      this.frameRequests.set(id, { resolve, reject, timer });
+      this.ipc.send('mpv-frame', { id, maxWidth });
+    });
+  }
+
   onProp(a) {
     if (!a || !a.name) return;
     // La version de mpv arrive juste après l'observation, avant tout chargement : elle fixe la syntaxe de `loadfile`.

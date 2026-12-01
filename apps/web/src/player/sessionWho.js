@@ -3,6 +3,7 @@ import { isTvDevice } from '../ui/device.js';
 import { S } from './sessionState.js';
 import { closePlayer } from './sessionClose.js';
 import { minimizePlayer } from './sessionUi.js';
+import { shellHasFrames } from './shell';
 
 /** Casting du titre avec photo : la reconnaissance ne compare qu'à ces personnes. */
 function castOf(p) {
@@ -11,11 +12,43 @@ function castOf(p) {
 }
 
 /**
- * Lecteur web seulement pour l'instant : l'image de mpv (coque PC) et du lecteur natif Android n'est pas dans la page,
- * et la TV est trop lente (repli : casting dans Infos).
+ * Lecteur web, et mpv de la coque PC quand elle sait rendre l'image affichée. Pas encore le lecteur natif Android ;
+ * pas la TV, trop lente (repli : casting dans Infos).
  */
 export function whoAvailable(p) {
-  return !!(p && p.engine && p.engine.kind === 'html' && !isTvDevice() && castOf(p).length);
+  if (!p || !p.engine || isTvDevice() || !castOf(p).length) return false;
+  return p.engine.kind === 'html' || (p.engine.kind === 'mpv' && shellHasFrames());
+}
+
+/** Moteurs déjà suivis : la reprise de lecture referme le calque (un seul écouteur par moteur, il n'y a pas de off). */
+const watched = new WeakSet();
+
+/** Image de mpv : rendue par la coque, affichée sous la page dans tout le lecteur, proportions gardées. */
+function mpvSource(engine, root) {
+  if (!watched.has(engine)) {
+    watched.add(engine);
+    let lastTime = null;
+    engine.on('state', () => {
+      if (!isWhoOpen()) { lastTime = null; return; }
+      const st = engine.state();
+      // Reprise, ou saut pendant la pause : l'image n'est plus celle analysée.
+      if (!st.paused || (lastTime !== null && Math.abs(st.time - lastTime) > 0.5)) closeWho();
+      else lastTime = st.time;
+    });
+  }
+  return {
+    async grab() {
+      const f = await engine.grabFrame(1280);
+      // atob plutôt qu'un fetch de data: (la politique de contenu de la coque peut le refuser).
+      const bin = atob(f.data);
+      const rgba = new Uint8ClampedArray(bin.length);
+      for (let i = 0; i < bin.length; i++) rgba[i] = bin.charCodeAt(i);
+      const rec = await import('../faces/recognize');
+      return rec.frameFromRgba(f.width, f.height, rgba);
+    },
+    surface: () => ({ left: 0, top: 0, width: root.clientWidth, height: root.clientHeight, fit: 'contain' }),
+    watch: () => () => {},
+  };
 }
 
 export function isWhoOpen() {
@@ -35,9 +68,10 @@ export async function toggleWho() {
   if (!p.engine.state().paused) p.engine.pause();
   S.ui.closePanel(true);
   S.whoUsed = true;
-  const { openWho } = await import('./whoView');
+  const { openWho, videoSource } = await import('./whoView');
   if (S.P !== p || isWhoOpen()) return;
-  S.who = openWho(S.ui.root, S.ui.video, castOf(p), {
+  const source = p.engine.kind === 'mpv' ? mpvSource(p.engine, S.ui.root) : videoSource(S.ui.video);
+  S.who = openWho(S.ui.root, source, castOf(p), {
     person: openPerson,
     cast: () => S.ui.openPanel('info'),
     closed: () => { if (S.who && !S.who.open) S.who = null; },

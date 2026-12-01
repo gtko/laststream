@@ -118,17 +118,27 @@ export function grabFrame(video: HTMLVideoElement): HTMLCanvasElement {
   return c;
 }
 
-/** Visages de l'image et leurs empreintes, en coordonnées de la vidéo d'origine. */
-export async function facesIn(frame: HTMLCanvasElement, videoWidth: number): Promise<FaceFound[]> {
+/** Visages de l'image et leurs empreintes, en coordonnées de l'image analysée. */
+export async function facesIn(frame: HTMLCanvasElement): Promise<FaceFound[]> {
   await prepare();
-  const k = videoWidth / frame.width;
   const found = await faceapi.detectAllFaces(frame, detector()).withFaceLandmarks().withFaceDescriptors();
   return found
     .filter((f) => f.detection.box.width >= MIN_FACE_PX && f.detection.box.height >= MIN_FACE_PX)
     .map((f) => {
       const b = f.detection.box;
-      return { box: { x: b.x * k, y: b.y * k, width: b.width * k, height: b.height * k }, descriptor: f.descriptor };
+      return { box: { x: b.x, y: b.y, width: b.width, height: b.height }, descriptor: f.descriptor };
     });
+}
+
+/** Image RGBA reçue d'ailleurs (coque mpv) mise dans un canevas, comme une image prise dans la page. */
+export function frameFromRgba(width: number, height: number, rgba: Uint8ClampedArray<ArrayBuffer>): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = height;
+  const ctx = c.getContext('2d');
+  if (!ctx) throw new Error('no-canvas');
+  ctx.putImageData(new ImageData(rgba, width, height), 0, 0);
+  return c;
 }
 
 /** Fermeture du lecteur : on oublie toutes les empreintes calculées. */
