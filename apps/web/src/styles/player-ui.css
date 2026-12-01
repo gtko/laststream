@@ -21,6 +21,10 @@
 @keyframes lp-pop { 0% { opacity: 0.9; transform: translateY(-50%) scale(0.6); } 100% { opacity: 0; transform: translateY(-50%) scale(1.2); } }
 .lp-time { background: transparent; border: 0; color: var(--soft); cursor: pointer; padding: 6px 8px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .lp-time:hover, .lp-time:focus-visible { background: rgba(255, 255, 255, 0.12); outline: none; color: var(--text); }
+/* Heure de fin (LAST-1703) : discrète, à côté du temps, jamais sur deux lignes. */
+.lp-ends { padding: 6px 2px; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lp-ends[hidden] { display: none; }
+@media (max-width: 520px) { .lp-ends { font-size: 12px; } }
 .lp-tbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--text); font-size: 14px; font-weight: 700; background: transparent; border: 0; cursor: pointer; }
 .lp-tbtn[hidden] { display: none; }
 .lp-tbtn:hover, .lp-tbtn:focus-visible { background: rgba(255, 255, 255, 0.14); outline: none; }
@@ -98,6 +102,7 @@
 .lp.is-pip .lp-grp-r,
 .lp.is-pip .lp-vol,
 .lp.is-pip .lp-time,
+.lp.is-pip .lp-ends,
 .lp.is-pip .lp-row [data-act="back10"],
 .lp.is-pip .lp-row [data-act="fwd10"],
 .lp.is-pip .lp-next,

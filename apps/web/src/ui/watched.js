@@ -11,6 +11,7 @@ import { detailEl, toast } from './dom.js';
 import { ICON } from './icons.js';
 import { progressResume } from './resume.js';
 import { state } from './state.js';
+import { refreshFicheEnds } from './ficheEnds.js';
 import { t as tr } from '../i18n';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -49,6 +50,7 @@ export async function mark(key, refs, watched) {
 
 /** Remet à jour tout ce qui montre l'état « vu » : cartes d'épisodes, boutons, libellé de lecture, badges des tuiles. */
 export function refreshWatchedUI() {
+  refreshFicheEnds(); // « encore N épisodes avant minuit » suit les épisodes marqués vus
   const m = state.model;
   if (m && m.type === 'tv') {
     detailEl.querySelectorAll('.ep[data-ep]').forEach((li) => {

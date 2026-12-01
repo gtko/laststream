@@ -582,6 +582,10 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .pill:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .f-next { font-size: 14px; color: var(--muted); }
 .f-next:empty { display: none; }
+/* Heure de fin (LAST-1703) */
+.f-meta li.f-ends { color: var(--muted); }
+.f-meta li[hidden], .f-endsat[hidden] { display: none; }
+.f-endsat { margin: 0; font-size: 14px; color: var(--muted); }
 .f-next strong { color: var(--text); font-weight: 700; }
 .eps { display: flex; gap: 20px; overflow-x: auto; padding: 14px 8px 24px; margin-inline-start: -8px; list-style: none; position: relative; scrollbar-width: thin; }
 .ep { position: relative; flex: 0 0 360px; width: 360px; }

@@ -77,6 +77,7 @@ function skeleton() {
           '<span class="lp-vol">' + btn('mute', LI.vol, tr('Couper le son (M)'), ' data-role="mute"') +
           '<input class="lp-vslider" type="range" min="0" max="100" step="5" value="100" aria-label="' + tr('Volume') + '"></span>' +
           '<button type="button" class="lp-time" data-act="toggle-remaining" aria-label="' + tr('Afficher le temps restant') + '" data-tip="' + tr('Temps écoulé / restant') + '">0:00 / 0:00</button>' +
+          '<span class="lp-ends" aria-live="off" hidden></span>' +
         '</div>' +
         '<div class="lp-grp lp-grp-r">' +
           tbtn('next', LI.next, tr('Épisode suivant'), ' data-role="next" hidden') +
@@ -780,11 +781,18 @@ export function createPlayerUI(h) {
       // Focus prêt pour la télécommande (Entrée) dès l'apparition, sans voler le focus d'un panneau ou d'une fenêtre ouverts.
       if (wasHidden && !panelName && !document.querySelector('#modal:not([hidden])')) b.focus({ preventScroll: true });
     },
-    /** Carte « épisode suivant » : { title, still, countdown, ratio }. */
+    /** « Fin à 23 h 52 » à côté du temps (LAST-1703) ; texte vide : masqué. Réécrit seulement quand la minute change. */
+    setEndsAt(text) {
+      const el = q('.lp-ends');
+      if (el.textContent !== text) el.textContent = text;
+      el.hidden = !text;
+    },
+    /** Carte « épisode suivant » : { title, still, countdown, ratio, kicker?, playLabel?, note?, late? }. `late` : rappel du soir, « On continue » / « Arrêter là ». */
     setNextCard(card) {
       const el = q('.lp-next');
-      if (!card) { el.hidden = true; el.dataset.key = ''; return; }
-      const key = [card.title, card.still, card.countdown, card.kicker].join('|');
+      if (!card) { el.hidden = true; el.dataset.key = ''; el.classList.remove('is-late'); return; }
+      const key = [card.title, card.still, card.countdown, card.kicker, card.note].join('|');
+      const lateNew = !!card.late && !el.classList.contains('is-late');
       if (el.dataset.key !== key) {
         el.dataset.key = key;
         const r = 20;
@@ -794,9 +802,16 @@ export function createPlayerUI(h) {
           : '';
         el.innerHTML = '<span class="lp-next-still">' + (card.still ? '<img src="' + esc(card.still) + '" alt="">' : '') + ring + '</span>' +
           '<div class="lp-next-body"><p class="lp-next-k">' + esc(card.kicker || tr('Épisode suivant')) + '</p><p class="lp-next-t">' + esc(card.title) + '</p>' +
-          '<div class="lp-next-actions"><button type="button" class="btn btn-primary" data-act="next" aria-label="' + tr('Lire maintenant') + ' ' + (card.playLabel ? tr('la partie suivante') : tr('l’épisode suivant')) + '">' + LI.next + esc(card.playLabel || tr('Lire maintenant')) + '</button><button type="button" class="btn btn-ghost" data-act="next-dismiss" aria-label="' + tr('Regarder le générique') + '">' + tr('Générique') + '</button></div></div>';
+          (card.note ? '<p class="lp-next-note">' + esc(card.note) + '</p>' : '') +
+          '<div class="lp-next-actions"><button type="button" class="btn btn-primary" data-act="next" aria-label="' + esc(card.late ? tr('On continue avec l’épisode suivant') : tr('Lire maintenant') + ' ' + (card.playLabel ? tr('la partie suivante') : tr('l’épisode suivant'))) + '">' + LI.next + esc(card.playLabel || tr('Lire maintenant')) + '</button>' +
+          (card.late
+            ? '<button type="button" class="btn btn-ghost" data-act="close" aria-label="' + tr('Arrêter là pour ce soir') + '">' + tr('Arrêter là') + '</button>'
+            : '<button type="button" class="btn btn-ghost" data-act="next-dismiss" aria-label="' + tr('Regarder le générique') + '">' + tr('Générique') + '</button>') + '</div></div>';
       }
+      el.classList.toggle('is-late', !!card.late);
       el.hidden = false;
+      // Rappel du soir : « On continue » prêt pour la télécommande (OK), sans voler le focus d'un panneau ou d'une fenêtre.
+      if (lateNew && !panelName && !document.querySelector('#modal:not([hidden])')) { const b = el.querySelector('[data-act="next"]'); if (b) b.focus({ preventScroll: true }); }
     },
     /** Films, au générique : « Plus d'infos » et « Recommandés ». */
     setEndRow(show) {

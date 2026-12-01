@@ -14,7 +14,8 @@ import { autoNextEpisode, nextCardLabels } from './episodes';
 import { attemptsAfterStable } from './failover';
 import { isOfflineView } from './offlinePlay';
 import { isWatched, shouldSave } from './progress';
-import { activeSkip, analyzeUrl, autoSkipEnabled, chapterMarks, movieEndRow, nextEpisodeCard, shouldRepoll, validAnalyzeDuration } from './skip';
+import { activeSkip, analyzeUrl, autoSkipEnabled, chapterMarks, movieEndRow, nextEpisodeCard, realCreditsStart, shouldRepoll, validAnalyzeDuration } from './skip';
+import { clockAt, isLate, playerEndsAt } from '../data/endTime';
 import { serverBase } from './server';
 import { maybeLoadFileMarkers, setRemoteSegments } from './sessionMarkers.js';
 import { canLeaveLoading, nextPhase } from './phase';
@@ -31,6 +32,7 @@ import { reopenTick } from './sessionReopen.js';
 import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, socialTick } from './sessionSocial.js';
 import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState.js';
 import { finishAutoSync } from './sessionTracks.js';
+import { syncNative } from './sessionNative.js';
 import { t as tr } from '../i18n';
 
 
@@ -43,7 +45,8 @@ export function onEnded() {
   const nx = autoNextEpisode(nextRef(), p.episodes, getSkipPref('filler')); // jamais vers un épisode pas encore diffusé : lancement manuel
   // Fin d'une partie d'émission : la suite enchaîne même sans le réglage « épisode suivant », sauf si la carte a été refusée.
   const part = nx && !miniState.mini && continuesPart(p, nx) && !p.nextDismissed;
-  if (nx && (getSkipPref('nextEpisode') || part)) { playEpisode(nx.season, nx.episode); return; }
+  // Tard le soir (LAST-1703) : pas d'enchaînement sans « On continue », la lecture s'arrête à la fin de l'épisode.
+  if (nx && (getSkipPref('nextEpisode') || part) && !p.lateAsk) { playEpisode(nx.season, nx.episode); return; }
   p.finished = true;
   const key = p.req.key;
   closePlayer();
@@ -172,6 +175,7 @@ function slowTick() {
     const secs = s.sync.probe.seconds();
     if (secs >= AUTOSYNC_TARGET) finishAutoSync(); else S.ui.refreshPanel();
   }
+  S.ui.setEndsAt(miniState.mini ? '' : endsLabel(p, st)); // aussi en pause : l'heure de fin avance avec l'horloge
   if (st.duration > 0 && !p.reloading) {
     const seg = activeSkip(p.segments, st.time);
     if (seg && autoSkipEnabled(seg.kind, getSkipPref, seg.inferred, seg.confidence) && p.skipped !== seg.start && p.undone !== seg.start) {
@@ -191,16 +195,18 @@ function slowTick() {
       const info = ep && ep.find((e) => e.episode === nx.episode);
       const name = info && (info.part ? info.part.title : info.name);
       const bg = p.meta.backdrop ? IMG('w780', p.meta.backdrop) : p.meta.poster ? IMG('w342', p.meta.poster) : '';
+      const late = lateReminder(p, st, info);
       if (!mini) {
         S.ui.setNextCard({
-          title: 'S' + nx.season + ':É' + nx.episode + (name ? ' « ' + name + ' »' : ''), still: (info && info.still) || bg, countdown: card.countdown, ratio: card.ratio,
+          title: 'S' + nx.season + ':É' + nx.episode + (name ? ' « ' + name + ' »' : ''), still: (info && info.still) || bg, countdown: late ? null : card.countdown, ratio: card.ratio,
           // Suite directe d'une émission : on le dit, pour que la fin de la partie 1 ne passe pas pour un épisode coupé.
           ...nextCardLabels(part, info),
+          ...(late ? { kicker: late.kicker, note: late.note, playLabel: tr('On continue'), late: true } : {}),
         });
       }
       if (!ep && !p.episodesLoading && !p.episodesError) ensureEpisodes(nx.season); // une demande à la fois : pas une par seconde
-      if (card.countdown === 0 && !p.autoNexting && !partyBridge.guestLocked()) { p.autoNexting = true; playEpisode(nx.season, nx.episode); }
-    } else S.ui.setNextCard(null);
+      if (card.countdown === 0 && !late && !p.autoNexting && !partyBridge.guestLocked()) { p.autoNexting = true; playEpisode(nx.season, nx.episode); }
+    } else { S.ui.setNextCard(null); if (p.lateAsk) setLateNote(p, null); }
     S.ui.setEndRow(!mini && p.req.type === 'movie' && !p.endDismissed && movieEndRow(p.segments, st.time, st.duration));
     if (!st.paused) saveProgress(false, st);
     maybeAnalyze(st);
@@ -249,6 +255,7 @@ export function refreshUI(st) {
     syncTicks(); // démarrage passé : une lecture en pause n'a plus besoin des boucles
   }
   S.ui.update(S.shell ? { ...s, fullscreen: S.shellFullscreen } : s, chapterMarks(S.P.segments, s.duration));
+  S.ui.setEndsAt(miniState.mini ? '' : endsLabel(S.P, s));
   if (S.P.notes) refreshNoteMarkers(S.P.notes, s.duration);
 }
 
@@ -289,4 +296,41 @@ export function markWatched() {
   const plan = watchedPlan(isOfflineView(p.view), p.req.key, refs?.[0].season, refs?.[0].episode);
   if (plan.later) p.deleteAfterWatch = plan.later;
   else void onWatched(p.req.key, refs?.[0].season, refs?.[0].episode).catch(() => {});
+}
+
+// ---------- Heure de fin (LAST-1703) ----------
+
+/** « Fin à 23 h 52 » : fin du fichier, ou début du générique quand il est repéré ; vide pour un direct ou une durée inconnue. */
+export function endsLabel(p, st) {
+  const at = playerEndsAt(Date.now(), st.time, st.duration, realCreditsStart(p.segments, st.duration), st.rate || 1);
+  return at === null ? '' : tr('Fin à {heure}', { heure: clockAt(at) });
+}
+
+/**
+ * Rappel discret tard le soir, avant d'enchaîner l'épisode suivant (désactivable : réglage « Rappel tard le soir »).
+ * Renvoie { kicker, note } quand il faut demander « On continue ? », sinon null. Le choix « On continue » lance l'épisode
+ * tout de suite ; sans réponse, la lecture s'arrête à la fin de l'épisode (voir onEnded).
+ */
+function lateReminder(p, st, info) {
+  if (!getSkipPref('lateNight') || partyBridge.isActive()) { setLateNote(p, null); return null; }
+  const now = Date.now();
+  const rate = st.rate > 0 ? st.rate : 1;
+  const nextSec = info && info.runtime ? info.runtime * 60 : st.duration;
+  const nextEnd = now + (Math.max(0, st.duration - st.time) / rate) * 1000 + (nextSec / rate) * 1000;
+  if (!isLate(now, nextEnd)) { setLateNote(p, null); return null; }
+  const late = {
+    kicker: tr('Il est {heure}', { heure: clockAt(now) }),
+    note: tr('L’épisode suivant finirait à {heure}. On continue ?', { heure: clockAt(nextEnd) }),
+  };
+  setLateNote(p, late.kicker + ' · ' + late.note);
+  return late;
+}
+
+/** Garde le rappel sur la session (onEnded, lecteur natif Android) et le pousse au natif quand le texte change. */
+function setLateNote(p, text) {
+  const v = text || '';
+  p.lateAsk = !!text;
+  if ((p.lateNote || '') === v) return;
+  p.lateNote = v;
+  if (p.engine && p.engine.kind === 'native') syncNative();
 }
