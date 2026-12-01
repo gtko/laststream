@@ -1,6 +1,6 @@
-/* Synchro Trakt automatique (LAST-1684) : à l'ouverture de l'app et au retour sur l'onglet, au plus une fois par quart
+/* Synchro Trakt et Simkl automatique (LAST-1684) : à l'ouverture de l'app et au retour sur l'onglet, au plus une fois par quart
  * d'heure et par profil. Quand la synchro rapporte des changements, la bibliothèque et « Reprendre » sont relus. Silencieuse :
- * une erreur s'affiche seulement dans la carte Trakt des réglages. */
+ * une erreur s'affiche seulement dans la carte du service, dans les réglages. */
 
 import { auth, isServerMode, onAuthChange, refreshRemote } from './auth';
 import { getSyncState, runSync, type SyncCounts } from './syncApi';
@@ -20,12 +20,20 @@ export async function syncNow(force = false): Promise<void> {
   running = true;
   try {
     const { services } = await getSyncState(id);
-    const trakt = services.trakt;
-    if (!trakt?.available || !trakt.link) return;
-    const last = trakt.link.lastSyncAt ? Date.parse(trakt.link.lastSyncAt) : 0;
-    if (!force && now - last < MIN_GAP_MS) return;
-    const res = await runSync(id, 'trakt');
-    if (!res.unchanged && changedHere(res.counts) && auth.profile?.id === id) await refreshRemote();
+    let changed = false;
+    for (const service of ['trakt', 'simkl'] as const) {
+      const st = services[service];
+      if (!st?.available || !st.link) continue;
+      const last = st.link.lastSyncAt ? Date.parse(st.link.lastSyncAt) : 0;
+      if (!force && now - last < MIN_GAP_MS) continue;
+      try {
+        const res = await runSync(id, service);
+        if (!res.unchanged && changedHere(res.counts)) changed = true;
+      } catch {
+        // Ce service est en panne ou à reconnecter : l'autre se synchronise quand même.
+      }
+    }
+    if (changed && auth.profile?.id === id) await refreshRemote();
   } catch {
     // Hors ligne, serveur ancien sans /sync, synchro déjà en cours : on réessaiera au prochain passage.
   } finally {

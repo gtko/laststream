@@ -3383,9 +3383,6 @@
  "Compte Stremio": [
   "src/ui/migration.js"
  ],
- "Compte Trakt": [
-  "src/ui/syncTrakt.js"
- ],
  "Compte et apparence": [
   "src/ui/settings-ui.js"
  ],
@@ -3417,6 +3414,9 @@
  "Compte suspendu.": [
   "src/ui/admin-palette.js",
   "src/ui/admin/account-drawer.js"
+ ],
+ "Compte {s}": [
+  "src/ui/syncTrakt.js"
  ],
  "Compte, section ou action…": [
   "src/ui/admin-palette.js"
@@ -3545,14 +3545,14 @@
  "Connecter Plex": [
   "src/ui/settings-media.js"
  ],
- "Connecter Trakt": [
-  "src/ui/syncTrakt.js"
- ],
  "Connecter mon serveur Laststream": [
   "src/ui/server-setup.js"
  ],
  "Connecter {kind}": [
   "src/ui/settings-media.js"
+ ],
+ "Connecter {s}": [
+  "src/ui/syncTrakt.js"
  ],
  "Connecté en tant que": [
   "src/ui/settings.js"
@@ -3608,7 +3608,7 @@
  "Connexion perdue : l’import reprendra là où il s’est arrêté, sans doublon.": [
   "src/data/migration/runner.ts"
  ],
- "Connexion refusée sur Trakt.": [
+ "Connexion refusée sur {s}.": [
   "src/ui/syncTrakt.js"
  ],
  "Connexion reprise depuis un autre appareil.": [
@@ -4516,7 +4516,7 @@
  "Déconnecter": [
   "src/ui/syncTrakt.js"
  ],
- "Déconnecter Trakt ?": [
+ "Déconnecter {s} ?": [
   "src/ui/syncTrakt.js"
  ],
  "Déconnecté du salon.": [
@@ -4753,7 +4753,7 @@
  "En attente de l’hôte…": [
   "src/ui/partyjoin.js"
  ],
- "En attente de ta validation sur Trakt…": [
+ "En attente de ta validation sur {s}…": [
   "src/ui/syncTrakt.js"
  ],
  "En attente de ton autorisation sur Plex…": [
@@ -5977,7 +5977,7 @@
  "Identifiant pour tes amis :": [
   "src/ui/referral-join.js"
  ],
- "Identifiants de tes applications Trakt et Simkl (redirect URI : urn:ietf:wg:oauth:2.0:oob). Sans eux, la carte Trakt des réglages reste masquée.": [
+ "Identifiants de tes applications Trakt et Simkl. Sans eux, la carte du service reste masquée dans les réglages des profils.": [
   "src/ui/admin/services.js"
  ],
  "Identifiants envoyés à Stremio seulement, jamais à Laststream.": [
@@ -6164,7 +6164,7 @@
  "Impossible de créer le lien pour le moment.": [
   "src/ui/shareDialog.js"
  ],
- "Impossible de joindre Trakt pour le moment.": [
+ "Impossible de joindre {s} pour le moment.": [
   "src/ui/syncTrakt.js"
  ],
  "Impossible de lancer la lecture": [
@@ -6776,7 +6776,7 @@
  "La suppression a échoué": [
   "src/ui/downloadBtn.js"
  ],
- "La synchro s’arrête pour ce profil. Rien n’est effacé, ni ici ni sur Trakt.": [
+ "La synchro s’arrête pour ce profil. Rien n’est effacé, ni ici ni sur {s}.": [
   "src/ui/syncTrakt.js"
  ],
  "La taille de cette saison est introuvable : le téléchargement n’est pas lancé.": [
@@ -9898,6 +9898,9 @@
  "Pouces": [
   "src/data/avatars.ts"
  ],
+ "Pour activer Simkl, pose le Client ID de ton application Simkl (et son Client Secret s’il en a un) dans Administration › Plateforme › Clés des services.": [
+  "src/ui/syncTrakt.js"
+ ],
  "Pour activer Trakt, pose le Client ID et le Client Secret de ton application Trakt dans Administration › Plateforme › Clés des services.": [
   "src/ui/syncTrakt.js"
  ],
@@ -10294,7 +10297,7 @@
  "QR code indisponible pour ce lien.": [
   "src/ui/shareDialog.js"
  ],
- "QR code vers la page Trakt": [
+ "QR code vers la page {s}": [
   "src/ui/syncTrakt.js"
  ],
  "Qualité": [
@@ -10834,7 +10837,7 @@
  "Release": [
   "src/player/sessionActions.js"
  ],
- "Relie ce profil à ton compte Trakt : tes films et séries vus, ta watchlist et ce que tu regardes restent les mêmes partout. Chaque profil a son propre compte.": [
+ "Relie ce profil à ton compte {s} : tes films et séries vus, ta liste et ce que tu regardes restent les mêmes partout. Chaque profil a son propre compte.": [
   "src/ui/syncTrakt.js"
  ],
  "Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.": [
@@ -12102,6 +12105,9 @@
  "Seulement les favoris": [
   "src/ui/socialProfile.js"
  ],
+ "Seulement pour une application « Server apps & services ». Gardé chiffré sur le serveur.": [
+  "src/ui/admin/services.js"
+ ],
  "Seules les annonces actives et dans leur fenêtre sont montrées aux utilisateurs.": [
   "src/ui/admin/system.js"
  ],
@@ -12671,6 +12677,9 @@
  ],
  "Synchro Trakt et Simkl": [
   "src/ui/admin/services.js"
+ ],
+ "Synchro assurée par": [
+  "src/ui/syncTrakt.js"
  ],
  "Synchro de l’historique, de « Ma liste » et de la lecture en cours.": [
   "src/ui/syncTrakt.js"
@@ -13547,21 +13556,6 @@
  "Trailer": [
   "src/data/trailers.ts"
  ],
- "Trakt": [
-  "src/ui/syncTrakt.js"
- ],
- "Trakt a refusé l’accès : reconnecte le compte.": [
-  "src/ui/syncTrakt.js"
- ],
- "Trakt affiche ce que tu regardes, et le marque vu à la fin.": [
-  "src/ui/syncTrakt.js"
- ],
- "Trakt ne répond pas pour le moment. Nouvel essai plus tard.": [
-  "src/ui/syncTrakt.js"
- ],
- "Trakt n’est pas encore activé sur ce serveur.": [
-  "src/ui/syncTrakt.js"
- ],
  "Tranches de {v} min.": [
   "src/ui/admin/platform.js"
  ],
@@ -14013,6 +14007,9 @@
   "src/ui/addonConfig.js"
  ],
  "Un ajout ou un retrait d’un côté est repris de l’autre.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Un ajout ou un retrait d’un côté est repris de l’autre. Les titres en cours ou terminés sur Simkl gardent leur statut.": [
   "src/ui/syncTrakt.js"
  ],
  "Un ami": [
@@ -15313,7 +15310,7 @@
  "signalé par {v} ·": [
   "src/ui/admin/community.js"
  ],
- "simkl.com › Settings › Developer.": [
+ "simkl.com › Settings › Developer, application OAuth 2.0 (V2).": [
   "src/ui/admin/services.js"
  ],
  "soit {money} par mois": [
@@ -15924,6 +15921,18 @@
  "{suspended} suspendu(s)": [
   "src/ui/admin/pilotage.js"
  ],
+ "{s} a refusé l’accès : reconnecte le compte.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "{s} affiche ce que tu regardes, et le marque vu à la fin.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "{s} ne répond pas pour le moment. Nouvel essai plus tard.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "{s} n’est pas encore activé sur ce serveur.": [
+  "src/ui/syncTrakt.js"
+ ],
  "{time} sur {dur}": [
   "src/player/ui.js"
  ],
@@ -16049,6 +16058,9 @@
   "src/ui/feedback.js"
  ],
  "« Ma liste » ↔ watchlist": [
+  "src/ui/syncTrakt.js"
+ ],
+ "« Ma liste » ↔ « Plan to Watch »": [
   "src/ui/syncTrakt.js"
  ],
  "« Ne plus proposer » (fiche d’un titre, menu contextuel) le retire de l’accueil ; il apparaît alors ici.": [

@@ -92,6 +92,18 @@ describe('« Ma liste » ↔ watchlist', () => {
     expect(again.remote.listAdd).toEqual([]);
     expect(again.local.libraryRemove).toEqual([]);
   });
+
+  it('un titre rangé ailleurs chez le service (Simkl : en cours, terminé) n’est ni envoyé en watchlist ni retiré', () => {
+    const remote = empty();
+    remote.locked = [{ type: 'series', ids: { tmdb: 5 } }];
+    const first = mergePlan(local({ library: [lib(5, 'series')] }), remote, {}, DEFAULT_SYNC_OPTIONS, NOW);
+    expect(first.remote.listAdd).toEqual([]);
+    expect(first.local.libraryRemove).toEqual([]);
+    // Passé de « Plan to Watch » à « en cours » depuis la dernière synchro : reste dans « Ma liste ».
+    const moved = mergePlan(local({ library: [lib(5, 'series')] }), remote, { localList: ['series:tmdb:5'], remoteList: ['series:tmdb:5'] }, DEFAULT_SYNC_OPTIONS, NOW);
+    expect(moved.local.libraryRemove).toEqual([]);
+    expect(moved.remote.listAdd).toEqual([]);
+  });
 });
 
 describe('reprises', () => {

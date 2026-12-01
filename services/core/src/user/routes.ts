@@ -40,7 +40,7 @@ import { registerForumRoutes } from '../forum/routes.js';
 import { registerDebridLinkRoutes } from './debrid-links.js';
 import { registerSyncRoutes } from '../sync/routes.js';
 import { scrobbleProgress } from '../sync/scrobble.js';
-import { traktClient } from '../sync/run.js';
+import { syncProvider } from '../sync/run.js';
 import type { UserBackend, UserRepo } from './repo.js';
 import { importStremioLibrary, StremioImportError } from './stremio.js';
 import {
@@ -610,14 +610,14 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
       const media = { type: normalized.type, tmdbId: normalized.tmdbId, season: normalized.season, episode: normalized.episode };
       await recordProgressActivity(backend, deps, profile, media, before, saved, Date.now());
     }
-    // Trakt (LAST-1684) : « en train de regarder » et vus, déduits de la progression, après la réponse.
+    // Trakt et Simkl (LAST-1684) : « en train de regarder » et vus, déduits de la progression, après la réponse.
     afterResponse(
       c,
       scrobbleProgress(
         users,
         profile.id,
         { ...normalized, wasFinished: before?.finished === true, finished: saved.finished },
-        () => traktClient(serverServicesEnv(deps.secret, backend.users()), deps.fetch ?? globalThis.fetch),
+        (service) => syncProvider(service, serverServicesEnv(deps.secret, backend.users()), deps.fetch ?? globalThis.fetch),
         deps.secret,
       ),
     );
