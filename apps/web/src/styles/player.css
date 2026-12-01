@@ -190,7 +190,7 @@ body.lp-open .toast { z-index: 900; }
 
 /* Lecteur plein écran : tout le reste de la page est masqué (le backdrop le rend aussi inerte, voir player/backdrop.ts). Jamais sur
    lp-open seul : en miniature la page reste visible et interactive. lp-covered arrive une fois le lecteur opaque. */
-body.lp-covered > :not(#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-veil, .ctxmenu, .shd-veil, [data-over-player]) { visibility: hidden !important; }
+body.lp-covered > :not(#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-veil, .ctxmenu, .shd-veil, .sh-veil, [data-over-player]) { visibility: hidden !important; }
 
 /* ---------- Sélecteur de sources ---------- */
 @media (min-width: 641px) { .modal.is-sources { width: min(640px, 100%); } }

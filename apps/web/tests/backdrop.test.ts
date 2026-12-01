@@ -61,6 +61,14 @@ describe('fond du lecteur plein écran (LAST-173)', () => {
     expect(veil.hasAttribute('inert')).toBe(false);
   });
 
+  it('la fenêtre « Signaler un problème » (feuille) ouverte depuis le lecteur reste interactive', async () => {
+    ps.set({ open: true, mini: false });
+    const veil = document.createElement('div'); veil.className = 'sh-veil';
+    document.body.append(veil);
+    await Promise.resolve();
+    expect(veil.hasAttribute('inert')).toBe(false);
+  });
+
   it('un nœud verrouillé puis détaché du document est quand même relâché', () => {
     ps.set({ open: true, mini: false });
     const app = document.getElementById('app')!;

@@ -4,7 +4,7 @@
 import { isFull, onChange } from './playerState';
 
 /** Restent au-dessus du lecteur (ni inertes ni masqués) : lecteur, fenêtres ouvertes depuis lui, toasts, notes, menus. */
-export const OVER_PLAYER = '#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-veil, .ctxmenu, .shd-veil, [data-over-player]';
+export const OVER_PLAYER = '#lsplayer, #modal, #toast, .toast, .ss, .cvw-root, .cvd-veil, .ctxmenu, .shd-veil, .sh-veil, [data-over-player]';
 const MARK = 'data-lp-inert';
 /** Éléments rendus inertes par nous : relâchés même s'ils ont quitté le document entre-temps. */
 const locked = new Set<HTMLElement>();

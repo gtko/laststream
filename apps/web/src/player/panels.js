@@ -168,6 +168,6 @@ export function infoHtml(d) {
     (d.episode ? '<p class="lp-info-ep">' + esc(d.episode) + '</p>' : '') +
     (d.rating ? '<p class="lp-info-rate">★ ' + esc(d.rating) + '</p>' : '') +
     (d.synopsis ? '<p class="lp-info-syn">' + esc(d.synopsis) + '</p>' : '') + '</section>' +
-    (d.cast.length ? '<section class="lp-sec"><h3>' + t('Distribution') + '</h3><div class="lp-cast">' + d.cast.map((p) => '<span class="lp-cast-i">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy">' : '<i></i>') + '<b>' + esc(p.name) + '</b><em>' + esc(p.role) + '</em></span>').join('') + '</div></section>' : '') +
+    (d.cast.length ? '<section class="lp-sec"><h3>' + t('Distribution') + '</h3><div class="lp-people">' + d.cast.map((p) => '<span class="lp-people-i">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy">' : '<i></i>') + '<b>' + esc(p.name) + '</b><em>' + esc(p.role) + '</em></span>').join('') + '</div></section>' : '') +
     '<section class="lp-sec"><h3>' + t('Lecture') + '</h3><dl class="lp-kv">' + d.rows.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl></section></div>';
 }
