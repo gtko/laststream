@@ -1211,6 +1211,9 @@
  "Arbre de parrainage": [
   "src/ui/admin/users.js"
  ],
+ "Arrive en premier : WebDAV partout, puis SMB et FTP dans l’app ordinateur.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Arrêter la série": [
   "src/ui/eveningActions.js",
   "src/ui/eveningCard.js"
@@ -1646,6 +1649,9 @@
  "Aucune source ne correspond à ces filtres.": [
   "src/sources/picker.js"
  ],
+ "Aucune source ne correspond.": [
+  "src/ui/settings-media.js"
+ ],
  "Aucune source ne tient dans ta connexion{v} : la moins lourde est proposée": [
   "src/sources/rank.ts"
  ],
@@ -1958,7 +1964,8 @@
   "src/ui/migration.js"
  ],
  "Bientôt": [
-  "src/player/panels.js"
+  "src/player/panels.js",
+  "src/ui/settings-media.js"
  ],
  "Bientôt en streaming": [
   "src/data/rows.ts"
@@ -2381,6 +2388,9 @@
  ],
  "Ce que regardent tes amis": [
   "src/ui/homeSocialRows.js"
+ ],
+ "Ce que tu as déjà : un serveur Plex, Jellyfin ou Emby, un dossier ou un NAS, et bientôt tes clouds et ton débrideur. Ils passent avant les extensions. Tout reste sur cet appareil.": [
+  "src/ui/settings-media.js"
  ],
  "Ce que tu as manqué": [
   "src/player/cinemaView.ts"
@@ -2843,6 +2853,9 @@
  "Chercher": [
   "src/ui/partylobby.js"
  ],
+ "Chercher : Plex, NAS, Drive, débrideur…": [
+  "src/ui/settings-media.js"
+ ],
  "Chercher dans la collection": [
   "src/ui/avatar-studio.js"
  ],
@@ -2877,6 +2890,9 @@
  ],
  "Chercher un épisode": [
   "src/player/panels.js"
+ ],
+ "Chercher une source": [
+  "src/ui/settings-media.js"
  ],
  "Chine": [
   "src/ui/discover.js"
@@ -3466,7 +3482,7 @@
   "src/ui/server-setup.js"
  ],
  "Connexion avec ton compte Plex, sans saisir ton mot de passe ici.": [
-  "src/ui/settings-media.js"
+  "src/ui/sourceCatalog.js"
  ],
  "Connexion en cours…": [
   "src/ui/auth-ui.js",
@@ -3481,6 +3497,18 @@
  ],
  "Connexion lente, reconnexion…": [
   "src/player/sessionReopen.js"
+ ],
+ "Connexion par la page Dropbox, sans saisir ton mot de passe ici. Les vidéos restent dans ta Dropbox.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Connexion par la page Google, sans saisir ton mot de passe ici. Les vidéos restent dans ton Drive.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Connexion par la page Microsoft, sans saisir ton mot de passe ici. Les vidéos restent dans ton OneDrive.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Connexion par la page pCloud, sans saisir ton mot de passe ici. Les vidéos restent dans ton pCloud.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Connexion perdue : l’import reprendra là où il s’est arrêté, sans doublon.": [
   "src/data/migration/runner.ts"
@@ -3878,6 +3906,12 @@
   "src/ui/events.js",
   "src/ui/hover.js"
  ],
+ "Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Dans un navigateur, seulement si ton Kodi a une adresse https.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Dans un salon : {title}": [
   "src/ui/watchWith.js"
  ],
@@ -4118,8 +4152,8 @@
  "Disponible dans l’app : ce flux n’est pas lisible dans un navigateur": [
   "src/data/tvBox.ts"
  ],
- "Disponible dans l’app ordinateur (Windows, macOS, Linux).": [
-  "src/ui/settings-media.js"
+ "Disponible dans l’app ordinateur (Windows, macOS, Linux) : un navigateur ou un téléphone ne peut pas lire tes dossiers.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Disponible dans l’app sur le réseau de ta box": [
   "src/data/tvBox.ts"
@@ -5062,11 +5096,17 @@
  "Exporter CSV": [
   "src/ui/admin/users.js"
  ],
+ "Extension Stremio": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Extensions Stremio": [
   "src/ui/settings.js"
  ],
  "Extensions du foyer incluses": [
   "src/ui/foyer-join.js"
+ ],
+ "Extensions et débrideurs": [
+  "src/ui/sourceCatalog.js"
  ],
  "Externes": [
   "src/player/trackgroups.ts"
@@ -5164,6 +5204,7 @@
   "src/ui/feedback.js",
   "src/ui/household.js",
   "src/ui/invites.js",
+  "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
   "src/ui/socialProfile.js",
   "src/ui/tvPanels.js"
@@ -5761,6 +5802,9 @@
  "IMDb {imdb}": [
   "src/data/migration/resolve.ts"
  ],
+ "Ici : WebDAV seulement. SMB et FTP demandent l’app ordinateur.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Identicon": [
   "src/data/avatars.ts"
  ],
@@ -6041,6 +6085,9 @@
  ],
  "Indisponible depuis un profil enfant.": [
   "src/ui/admin/common.js"
+ ],
+ "Indisponible ici": [
+  "src/ui/settings-media.js"
  ],
  "Indisponible pour un profil enfant.": [
   "src/data/socialText.ts"
@@ -6445,6 +6492,9 @@
  "La TV en direct n’a pas pu être chargée.": [
   "src/ui/tv.js"
  ],
+ "La bibliothèque de ton Kodi, par son contrôle à distance.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "La bibliothèque et la progression restent dans ce navigateur. Un compte lastAddon les garde sur ton serveur, avec des profils.": [
   "src/ui/settings.js"
  ],
@@ -6702,11 +6752,23 @@
  "Laststream en ligne est financé par celles et ceux qui l’utilisent. L’abonnement de soutien garde les serveurs allumés.": [
   "src/ui/subscribe-ui.js"
  ],
+ "Laststream lira la liste de tes films et séries dans Kodi et lancera les fichiers depuis ton Kodi allumé.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Laststream lira tes dossiers par WebDAV, comme l’app Nextcloud. Les vidéos restent chez toi.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Laststream lit les titres vus et leurs dates, rien d’autre.": [
   "src/ui/migration.js"
  ],
  "Laststream ne fournit ni n’installe aucune extension Stremio : tu ajoutes toi-même les sources que tu utilises.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Laststream n’a pas encore de lecteur de livres audio : il arrivera avec cette source.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Laststream n’a pas encore de lecteur de musique : il arrivera avec cette source.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Laststream utilise le serveur Laststream par défaut. Pour ton propre lastAddon, saisis son adresse : sur le réseau local (par exemple <b>http://192.168.1.20:7000</b>), le téléphone et le PC doivent être sur le même Wi-Fi.": [
   "src/ui/server-setup.js"
@@ -7256,6 +7318,9 @@
  "Les fichiers vont dans le dossier de téléchargements du navigateur. Choisir un dossier n’est possible qu’avec Chrome ou Edge sur ordinateur.": [
   "src/ui/downloads.js"
  ],
+ "Les films et séries déjà dans ton compte, lus tout de suite.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Les films et séries qui ne sont pas des animes gardent les réglages ci-dessus. Un anime est un titre classé Animation et d’origine japonaise.": [
   "src/ui/settings.js"
  ],
@@ -7279,6 +7344,9 @@
  ],
  "Les liens d’invitation seront refusés : personne ne pourra créer de compte tant que les inscriptions sont fermées.": [
   "src/ui/admin/system.js"
+ ],
+ "Les listes IPTV se règlent sur le profil principal, dans TV en direct.": [
+  "src/ui/settings-media.js"
  ],
  "Les mieux notés": [
   "src/data/featured.ts",
@@ -7366,7 +7434,19 @@
   "src/ui/settings.js"
  ],
  "Les vidéos de cet ordinateur, d’un disque externe ou d’un NAS.": [
-  "src/ui/settings-media.js"
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ta Dropbox, avec ton compte Dropbox.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ton Drive, avec ton compte Google.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ton OneDrive, avec ton compte Microsoft.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ton pCloud, avec ton compte pCloud.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Les watch parties ne sont pas disponibles sur ce serveur.": [
   "src/data/socialText.ts"
@@ -7442,7 +7522,8 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Lien direct": [
-  "src/sources/info.ts"
+  "src/sources/info.ts",
+  "src/ui/sourceCatalog.js"
  ],
  "Lien du salon copié": [
   "src/ui/partypanel.js"
@@ -7623,6 +7704,9 @@
  "Liste": [
   "src/ui/forum.js"
  ],
+ "Liste IPTV (M3U)": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Liste des chaînes": [
   "index.html"
  ],
@@ -7717,7 +7801,16 @@
   "src/data/migration/addons.ts"
  ],
  "L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.": [
-  "src/ui/settings-media.js"
+  "src/ui/sourceCatalog.js"
+ ],
+ "L’adresse d’une extension (addon) : elle cherche des sources pour chaque titre.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "L’adresse d’une playlist M3U, avec son guide des programmes si tu l’as.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "L’adresse d’une vidéo ou un lien magnet, lu tout de suite.": [
+  "src/ui/sourceCatalog.js"
  ],
  "L’adresse lastAddon doit commencer par http ou https.": [
   "src/data/config.ts"
@@ -8501,6 +8594,9 @@
   "src/ui/discover.js",
   "src/ui/tv.js"
  ],
+ "Musique et livres audio": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Mystère": [
   "src/data/homeFilters.ts",
   "src/ui/constants.js",
@@ -9103,6 +9199,9 @@
  "Partage inactif": [
   "src/ui/partypanel.js"
  ],
+ "Partage réseau": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Partager": [
   "src/player/ui.js",
   "src/ui/ctxmenu.js",
@@ -9604,6 +9703,9 @@
  ],
  "Pour information": [
   "src/data/adminModel.ts"
+ ],
+ "Pour lancer une vidéo sans l’ajouter à ta médiathèque. Les liens magnet passeront par ton débrideur.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Pour le son Dolby, ouvre Laststream dans Microsoft Edge ou dans l’app Windows/Android": [
   "src/player/webaudio/policy.ts"
@@ -11296,6 +11398,9 @@
  "SALLE ∞": [
   "src/ui/referral-join.js"
  ],
+ "SMB, WebDAV ou FTP : ton NAS ou ta box, sans monter de dossier.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Sa bibliothèque, sa progression et ses réglages seront effacés. C'est définitif.": [
   "src/ui/profile-editor.js"
  ],
@@ -11656,6 +11761,9 @@
  ],
  "Serveur à lire": [
   "src/ui/migration.js"
+ ],
+ "Serveurs de médias": [
+  "src/ui/sourceCatalog.js"
  ],
  "Service de streaming": [
   "src/ui/discover.js"
@@ -12078,6 +12186,9 @@
  "Stockage de l’appareil plein : addon non enregistré.": [
   "src/data/migration/addons.ts"
  ],
+ "Stockage en ligne": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Stockage persistant": [
   "src/ui/downloads.js",
   "src/ui/settings-downloads.js"
@@ -12469,6 +12580,7 @@
  ],
  "TV en direct": [
   "src/ui/settings-ui.js",
+  "src/ui/sourceCatalog.js",
   "src/ui/tv.js"
  ],
  "TV en direct · Laststream": [
@@ -12494,11 +12606,23 @@
  "Ta bibliothèque à toi": [
   "src/ui/foyer-join.js"
  ],
+ "Ta clé d’API AllDebrid, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Ta clé d’API Real-Debrid, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Ta clé d’API TorBox, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Ta lecture utilise ta propre source (ton débrideur) : aucun lien n’est échangé. Elle se cale sur celle de l’hôte.": [
   "src/ui/parties.js"
  ],
  "Ta liste du jour apparaît ici": [
   "src/ui/recs-ui.js"
+ ],
+ "Ta musique, depuis ton serveur Navidrome.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Ta note": [
   "src/ui/rate.js"
@@ -12660,17 +12784,20 @@
  "Tes derniers choix sur ce profil": [
   "src/ui/avatar-studio.js"
  ],
+ "Tes fichiers": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Tes films et séries Laststream": [
   "src/ui/library.js"
  ],
  "Tes liens ne peuvent pas s’afficher pour le moment.": [
   "src/ui/shareModel.js"
  ],
+ "Tes livres audio et podcasts, depuis ton serveur Audiobookshelf.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Tes modifications seront perdues.": [
   "src/ui/profile-editor.js"
- ],
- "Tes propres films et séries : Plex, Jellyfin, Emby, ou un dossier de ton ordinateur, d’un disque ou d’un NAS. Ils passent avant les extensions. Tout reste sur cet appareil.": [
-  "src/ui/settings-media.js"
  ],
  "Test": [
   "src/ui/admin/platform.js"
@@ -12948,6 +13075,9 @@
  ],
  "Ton profil ne peut plus écrire sur le forum : ton message est parti à l’équipe seulement.": [
   "src/ui/feedback.js"
+ ],
+ "Ton propre cloud : son adresse et un mot de passe d’application.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Ton propre compte, ton foyer, et des billets à offrir à ton tour.": [
   "src/ui/referral-join.js"
@@ -13612,7 +13742,7 @@
   "src/data/eveningForm.ts"
  ],
  "Un dossier ou un NAS": [
-  "src/ui/settings-media.js"
+  "src/ui/sourceCatalog.js"
  ],
  "Un extrait": [
   "src/ui/shareDialog.js"
@@ -15214,6 +15344,9 @@
  ],
  "{name} accepte : rejoins sa watch party": [
   "src/ui/socialSidebar.js"
+ ],
+ "{name} arrive bientôt.": [
+  "src/ui/settings-media.js"
  ],
  "{name} choisit son identifiant et son mot de passe, puis se connecte directement sur ce profil.": [
   "src/ui/household.js"

@@ -55,14 +55,32 @@ describe('Ma médiathèque', () => {
     await openSettings();
     await settle(400);
     const tiles = Array.from(card().querySelectorAll<HTMLButtonElement>('.ms-tile'));
-    expect(tiles.map((t) => t.dataset.msAdd)).toEqual(['folder', 'plex', 'jellyfin', 'emby']);
+    // Une seule grille rangée par catégories (LAST-1677) : toutes les sources, dans l'ordre des catégories.
+    expect(tiles.map((t) => t.dataset.msAdd).slice(0, 7)).toEqual(['folder', 'share', 'link', 'plex', 'jellyfin', 'emby', 'kodi']);
+    expect(tiles).toHaveLength(19);
+    expect(Array.from(card().querySelectorAll('.ms-cat-h')).map((h) => h.textContent)).toEqual(
+      ['Tes fichiers', 'Serveurs de médias', 'Stockage en ligne', 'Extensions et débrideurs', 'TV en direct', 'Musique et livres audio']);
     // Navigateur : pas d'accès aux dossiers, la tuile l'explique au lieu de disparaître.
-    expect(tiles[0].disabled).toBe(true);
+    expect(tiles[0].getAttribute('aria-disabled')).toBe('true');
+    expect(tiles[0].textContent).toContain('app ordinateur');
+    // Une source prévue montre ce qu'elle fera au lieu d'ouvrir une connexion.
+    click('[data-ms-add="torbox"]');
+    expect(card().querySelector('.ms-peek')?.textContent).toContain('TorBox arrive bientôt.');
+    click('[data-ms-peek-close]');
+    expect(card().querySelector('.ms-peek')).toBeNull();
+    // Recherche : filtre sans redessiner.
+    const find = card().querySelector<HTMLInputElement>('[data-ms-find]')!;
+    find.value = 'cloud';
+    find.dispatchEvent(new Event('input', { bubbles: true }));
+    const shown = Array.from(card().querySelectorAll<HTMLButtonElement>('.ms-tile')).filter((t) => !t.hidden).map((t) => t.dataset.msAdd);
+    expect(shown).toEqual(['gdrive', 'onedrive', 'dropbox', 'pcloud', 'nextcloud']);
+    find.value = '';
+    find.dispatchEvent(new Event('input', { bubbles: true }));
     click('[data-ms-add="jellyfin"]');
     expect(card().querySelector('[data-ms-form="jellyfin"]')).not.toBeNull();
     expect(card().textContent).toContain('Connecter Jellyfin');
     click('[data-ms-back]');
-    expect(card().querySelectorAll('.ms-tile')).toHaveLength(4);
+    expect(card().querySelectorAll('.ms-tile')).toHaveLength(19);
   });
 
   it('retirer demande une confirmation', async () => {
@@ -79,6 +97,6 @@ describe('Ma médiathèque', () => {
     click('[data-ms-ask-remove="ms-b"]');
     click('[data-ms-remove="ms-b"]');
     expect(JSON.parse(localStorage.getItem(SERVERS) || '[]')).toHaveLength(0);
-    expect(card().querySelectorAll('.ms-tile')).toHaveLength(4);
+    expect(card().querySelectorAll('.ms-tile')).toHaveLength(19);
   });
 });

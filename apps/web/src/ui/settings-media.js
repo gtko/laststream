@@ -3,7 +3,7 @@
  * sur cet appareil (adresses, jetons, index), rien n'est envoyé au compte ni à lastAddon. Les adresses ne sont pas affichées
  * en entier (seul l'hôte), les jetons jamais. */
 import { checkPlexPin, createPlexPin, listPlexServers, PlexError } from '../data/migration/plex';
-import { folderSupported, forgetFolder, pickFolder, tmdbRefOf } from '../mediaServers/folder';
+import { forgetFolder, pickFolder, tmdbRefOf } from '../mediaServers/folder';
 import { mixedContentBlocked, normalizeServerUrl } from '../mediaServers/http';
 import { loginJellyfin } from '../mediaServers/jellyfin';
 import { addServer, cachedIndex, getIndex, getServers, MEDIA_SERVERS_CHANGED, moveServer, newServerId, removeServer, updateServer } from '../mediaServers/store';
@@ -14,6 +14,7 @@ import { clearSourceCache } from '../sources/load';
 import { card, fieldRow } from './settings-ui.js';
 import { detailEl } from './dom.js';
 import { esc } from './util.js';
+import { logoOf, soonDetail, sourceCatalog } from './sourceCatalog.js';
 import { intlLocale, t as tr } from '../i18n';
 
 const PLEX_POLL_MS = 2000;
@@ -24,19 +25,14 @@ const PLEX_WAIT_MS = 5 * 60_000;
  * `menu` : serveur dont le menu « … » est ouvert ; `renaming` : serveur en cours de renommage ; `confirm` : retrait à confirmer ;
  * `errors` : dernière erreur de lecture par serveur (affichée sur sa ligne).
  */
-const ui = { adding: '', plex: null, progress: {}, msg: '', openUnmatched: '', menu: '', renaming: '', confirm: '', errors: {} };
+const ui = { adding: '', peek: '', find: '', plex: null, progress: {}, msg: '', openUnmatched: '', menu: '', renaming: '', confirm: '', errors: {} };
 
 const hostOf = (url) => { try { return new URL(url).host; } catch (_) { return ''; } };
 
 const svg = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 
-/** Pictogrammes génériques par type de source (pas de logos de marque). */
-const KIND_ICON = {
-  folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
-  plex: svg('<path d="M9 4.5l7 7.5-7 7.5"/>'),
-  jellyfin: svg('<path d="M12 4l8.5 15h-17z"/><path d="M12 10.5l3.2 5.700H8.800z"/>'),
-  emby: svg('<path d="M12 3l9 9-9 9-9-9z"/><path d="M10.500 9.500v5l4-2.500z"/>'),
-};
+/** Pastille du logo d'une source (vrai logo de la marque, ou pictogramme générique). Couleur : `data-kind` (settings.css). */
+const icon = (kind) => '<span class="ms-ic" data-kind="' + esc(kind) + '">' + logoOf(kind) + '</span>';
 const PLUS = svg('<path d="M12 5v14M5 12h14"/>');
 
 const kindName = (kind) => (kind === 'folder' ? tr('Dossier') : KIND_LABEL[kind]);
@@ -83,7 +79,7 @@ function serverRow(sv, i, count) {
     : '<strong class="src-name">' + esc(sv.name) + '</strong>';
   return '<div class="ms-item' + (sv.enabled ? '' : ' is-off') + '" role="listitem" data-nav data-ms-row="' + id + '" data-kind="' + esc(sv.kind) + '">' +
     '<div class="ms-head">' +
-    '<span class="ms-ic" data-kind="' + esc(sv.kind) + '">' + KIND_ICON[sv.kind] + '</span>' +
+    icon(sv.kind) +
     '<span class="src-meta">' + name +
     '<span class="src-sub">' + esc(kindName(sv.kind)) + (where ? ' · ' + esc(where) : '') + '</span>' +
     '<span class="ms-state is-' + st.dot + '"><span class="src-dot is-' + st.dot + '" aria-hidden="true"></span>' +
@@ -122,27 +118,85 @@ function unmatchedHTML(sv, list) {
     (list.length > 100 ? '<p class="set-hint">' + esc(tr('… et {n} autre(s).', { n: list.length - 100 })) + '</p>' : '') + '</div>';
 }
 
-/** Tuiles « que veux-tu ajouter ? ». */
+/** Badge d'état d'une tuile : « Bientôt » ou la plateforme qui manque. */
+const BADGE = () => ({ soon: tr('Bientôt'), off: tr('Indisponible ici') });
+
+function tileHTML(it) {
+  const peek = ui.peek === it.id;
+  const desc = it.state === 'off' ? it.note : it.desc;
+  return '<button type="button" class="ms-tile is-' + it.state + '" data-kind="' + esc(it.id) + '" data-ms-add="' + esc(it.id) + '" data-ms-q="' + esc((it.name + ' ' + it.desc + ' ' + (it.kw || '')).toLowerCase()) + '"' +
+    (it.state === 'ready' ? '' : ' aria-describedby="ms-tile-' + esc(it.id) + '"') + (it.state === 'soon' ? ' aria-expanded="' + peek + '"' : '') + (it.state === 'off' ? ' aria-disabled="true"' : '') + '>' +
+    icon(it.id) + '<span class="ms-tile-t"><strong>' + esc(it.name) +
+    (it.state === 'ready' ? '' : ' <em class="ms-badge is-' + it.state + '" id="ms-tile-' + esc(it.id) + '">' + esc(BADGE()[it.state]) + '</em>') + '</strong>' +
+    '<span>' + esc(desc) + '</span>' + (it.state !== 'off' && it.note ? '<span class="ms-tile-note">' + esc(it.note) + '</span>' : '') + '</span></button>';
+}
+
+/** Ce que fera une source « bientôt », sous sa catégorie. */
+function peekHTML(it) {
+  return '<div class="ms-peek" role="note" data-kind="' + esc(it.id) + '">' + icon(it.id) + '<div><p><strong>' + esc(tr('{name} arrive bientôt.', { name: it.name })) + '</strong> ' + esc(soonDetail(it.id)) + '</p>' +
+    (it.note ? '<p class="ms-tile-note">' + esc(it.note) + '</p>' : '') + '</div>' +
+    '<button type="button" class="btn btn-ghost btn-sm" data-ms-peek-close>' + tr('Fermer') + '</button></div>';
+}
+
+/** « Que veux-tu ajouter ? » : toutes les sources, rangées par catégories, avec un champ de recherche. */
 function chooserHTML(hasList) {
-  const folder = folderSupported();
-  const tiles = [
-    ['folder', tr('Un dossier ou un NAS'), folder ? tr('Les vidéos de cet ordinateur, d’un disque externe ou d’un NAS.') : tr('Disponible dans l’app ordinateur (Windows, macOS, Linux).'), !folder],
-    ['plex', 'Plex', tr('Connexion avec ton compte Plex, sans saisir ton mot de passe ici.'), false],
-    ['jellyfin', 'Jellyfin', tr('L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.'), false],
-    ['emby', 'Emby', tr('L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.'), false],
-  ];
+  const cats = sourceCatalog();
   return '<div class="ms-choose">' +
     (hasList
       ? '<div class="ms-choose-h"><p class="ms-lead">' + tr('Que veux-tu ajouter ?') + '</p><button type="button" class="btn btn-ghost btn-sm" data-ms-cancel>' + tr('Annuler') + '</button></div>'
       : '<p class="ms-lead">' + tr('Tu as déjà des films ou des séries ? Ajoute-les ici : ils apparaissent sur leurs fiches et se lancent en premier.') + '</p>') +
-    '<div class="ms-tiles">' + tiles.map(([kind, title, desc, off]) =>
-      '<button type="button" class="ms-tile" data-ms-add="' + kind + '"' + (off ? ' disabled' : '') + '>' +
-      '<span class="ms-ic" data-kind="' + kind + '">' + KIND_ICON[kind] + '</span>' +
-      '<span class="ms-tile-t"><strong>' + esc(title) + '</strong><span>' + esc(desc) + '</span></span></button>').join('') + '</div></div>';
+    '<input class="set-input ms-find" type="search" placeholder="' + esc(tr('Chercher : Plex, NAS, Drive, débrideur…')) + '" aria-label="' + esc(tr('Chercher une source')) + '" data-ms-find value="' + esc(ui.find) + '" autocomplete="off" spellcheck="false">' +
+    cats.map((cat) => {
+      const peek = cat.items.find((it) => it.id === ui.peek && it.state === 'soon');
+      return '<section class="ms-cat" data-ms-cat="' + cat.id + '" aria-labelledby="ms-cat-' + cat.id + '"><h4 class="ms-cat-h" id="ms-cat-' + cat.id + '">' + esc(cat.title) + '</h4>' +
+        '<div class="ms-tiles">' + cat.items.map(tileHTML).join('') + '</div>' + (peek ? peekHTML(peek) : '') + '</section>';
+    }).join('') +
+    '<p class="set-hint ms-none" hidden>' + tr('Aucune source ne correspond.') + '</p></div>';
+}
+
+/** Filtre les tuiles sans redessiner (le champ garde le focus). */
+function filterTiles(q) {
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let any = false;
+  detailEl.querySelectorAll('#ms-dyn .ms-cat').forEach((cat) => {
+    let shown = 0;
+    cat.querySelectorAll('.ms-tile').forEach((tile) => {
+      const hay = (tile.getAttribute('data-ms-q') || '') + ' ' + (cat.querySelector('.ms-cat-h')?.textContent || '').toLowerCase();
+      const ok = words.every((w) => hay.includes(w));
+      tile.hidden = !ok;
+      if (ok) shown++;
+    });
+    cat.hidden = !shown;
+    if (shown) any = true;
+  });
+  const none = detailEl.querySelector('#ms-dyn .ms-none');
+  if (none) none.hidden = any;
+}
+
+/** Une extension Stremio s'ajoute dans la carte « Extensions Stremio » juste en dessous : on y va et on ouvre l'ajout. */
+function goStremio() {
+  ui.adding = '';
+  paint();
+  const btn = detailEl.querySelector('[data-set-addsrc]');
+  if (!(btn instanceof HTMLElement)) return;
+  btn.click();
+  const cardEl = btn.closest('.set-card') || btn;
+  if (typeof cardEl.scrollIntoView === 'function') cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/** Les listes M3U vivent dans Réglages > TV en direct (synchronisées avec le compte) : on y va et on place le curseur. */
+function goM3u() {
+  ui.adding = '';
+  paint();
+  const panel = detailEl.querySelector('#set-p-tv');
+  const field = detailEl.querySelector('[data-box-url]');
+  if (!panel) { say(tr('Les listes IPTV se règlent sur le profil principal, dans TV en direct.')); return; }
+  if (typeof panel.scrollIntoView === 'function') panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (field instanceof HTMLElement) setTimeout(() => field.focus({ preventScroll: true }), 400);
 }
 
 function flowHead(kind, title, desc) {
-  return '<div class="ms-flow-h"><span class="ms-ic" data-kind="' + kind + '">' + KIND_ICON[kind] + '</span><div><h4>' + esc(title) + '</h4>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div></div>';
+  return '<div class="ms-flow-h">' + icon(kind) + '<div><h4>' + esc(title) + '</h4>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div></div>';
 }
 
 /** Connexion guidée à un serveur (Plex, Jellyfin, Emby). */
@@ -160,7 +214,7 @@ function flowHTML() {
   const p = ui.plex || {};
   if (p.servers) {
     return '<div class="ms-flow">' + flowHead('plex', tr('Choisis ton serveur Plex'), tr('Ton compte Plex donne accès à plusieurs serveurs. Tu pourras ajouter les autres ensuite.')) +
-      '<div class="ms-tiles">' + p.servers.map((sv, i) => '<button type="button" class="ms-tile" data-ms-plex-pick="' + i + '"><span class="ms-ic" data-kind="plex">' + KIND_ICON.plex + '</span>' +
+      '<div class="ms-tiles">' + p.servers.map((sv, i) => '<button type="button" class="ms-tile" data-ms-plex-pick="' + i + '">' + icon('plex') +
         '<span class="ms-tile-t"><strong>' + esc(sv.name) + '</strong><span>' + esc(sv.owned ? tr('Ton serveur') : tr('Partagé avec toi')) + '</span></span></button>').join('') + '</div>' +
       '<div class="set-actions"><button type="button" class="btn btn-ghost btn-sm" data-ms-cancel>' + tr('Annuler') + '</button></div></div>';
   }
@@ -188,7 +242,7 @@ function bodyHTML() {
 /** Carte des réglages (dans le panneau Sources). Exportée : settings.js la pose dès le rendu une fois ce module chargé. */
 export function mediaServersCardHTML() {
   return card(tr('Ma médiathèque'), '<div id="ms-dyn">' + bodyHTML() + '</div>', {
-    desc: tr('Tes propres films et séries : Plex, Jellyfin, Emby, ou un dossier de ton ordinateur, d’un disque ou d’un NAS. Ils passent avant les extensions. Tout reste sur cet appareil.'),
+    desc: tr('Ce que tu as déjà : un serveur Plex, Jellyfin ou Emby, un dossier ou un NAS, et bientôt tes clouds et ton débrideur. Ils passent avant les extensions. Tout reste sur cet appareil.'),
   });
 }
 
@@ -196,6 +250,7 @@ function paint() {
   const el = detailEl.querySelector('#ms-dyn');
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : noms, chemins et messages échappés par esc
   if (el) el.innerHTML = bodyHTML();
+  if (ui.find) filterTiles(ui.find);
 }
 
 const say = (text) => { ui.msg = text || ''; const el = detailEl.querySelector('#ms-msg'); if (el) el.textContent = ui.msg; };
@@ -350,6 +405,13 @@ function finishRename(input) {
 function openFlow(kind) {
   say('');
   ui.menu = '';
+  const it = sourceCatalog().flatMap((c) => c.items).find((x) => x.id === kind);
+  if (!it || it.state === 'off') { paint(); return; }
+  if (it.state === 'soon') { ui.peek = ui.peek === kind ? '' : kind; paint(); detailEl.querySelector('[data-ms-add="' + CSS.escape(kind) + '"]')?.focus(); return; }
+  ui.peek = '';
+  ui.find = '';
+  if (kind === 'stremio') { goStremio(); return; }
+  if (kind === 'm3u') { goM3u(); return; }
   if (kind === 'plex') { addPlex(); return; }
   if (kind === 'folder') { ui.adding = ''; paint(); addFolder(); return; }
   ui.adding = kind;
@@ -365,8 +427,9 @@ detailEl.addEventListener('click', (e) => {
   const by = (attr) => t.closest('[' + attr + ']');
   let el;
   if ((el = by('data-ms-add'))) { e.preventDefault(); openFlow(el.getAttribute('data-ms-add')); return; }
-  if (by('data-ms-choose')) { e.preventDefault(); say(''); ui.adding = 'choose'; paint(); detailEl.querySelector('.ms-tile:not([disabled])')?.focus(); return; }
-  if (by('data-ms-cancel')) { e.preventDefault(); ui.adding = ''; ui.plex = null; say(''); paint(); return; }
+  if (by('data-ms-choose')) { e.preventDefault(); say(''); ui.adding = 'choose'; paint(); detailEl.querySelector('[data-ms-find]')?.focus(); return; }
+  if (by('data-ms-peek-close')) { e.preventDefault(); const back = ui.peek; ui.peek = ''; paint(); detailEl.querySelector('[data-ms-add="' + CSS.escape(back) + '"]')?.focus(); return; }
+  if (by('data-ms-cancel')) { e.preventDefault(); ui.peek = ''; ui.find = ''; ui.adding = ''; ui.plex = null; say(''); paint(); return; }
   if (by('data-ms-back')) { e.preventDefault(); ui.adding = getServers().length ? 'choose' : ''; say(''); paint(); return; }
   if (by('data-ms-login')) { e.preventDefault(); login(detailEl.querySelector('[data-ms-form]')?.getAttribute('data-ms-form') === 'emby' ? 'emby' : 'jellyfin'); return; }
   if ((el = by('data-ms-plex-pick'))) { e.preventDefault(); const px = ui.plex && ui.plex.servers ? ui.plex.servers[Number(el.getAttribute('data-ms-plex-pick'))] : null; if (px) choosePlex(px); return; }
@@ -399,6 +462,11 @@ detailEl.addEventListener('click', (e) => {
     afterIndexChange();
     say(tr('« {name} » retiré de cet appareil.', { name: s.name }));
   }
+});
+
+detailEl.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t instanceof HTMLInputElement && t.dataset.msFind !== undefined && t.closest('#ms-dyn')) { ui.find = t.value; filterTiles(t.value); }
 });
 
 detailEl.addEventListener('change', (e) => {
