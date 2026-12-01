@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.104 – 2026-12-01
+
+- LAST-1677 Sources : grille par catégories, WebDAV/Nextcloud/pCloud, débrideurs et Kodi dans Ma médiathèque (#89) — @gtko
+
 ## v1.0.103 – 2026-12-01
 
 - LAST-1675 Sources : la médiathèque ne disparaît plus au redémarrage, ajout guidé (#88) — @gtko
