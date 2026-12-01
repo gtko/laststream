@@ -4688,6 +4688,9 @@
  "D’après la dernière lecture de chaque titre, à l’heure locale.": [
   "src/ui/stats.js"
  ],
+ "D’après ta description": [
+  "src/ui/searchDescribe.js"
+ ],
  "E-mail Stremio": [
   "src/ui/migration.js"
  ],
@@ -5491,6 +5494,7 @@
   "src/ui/person.js",
   "src/ui/publicTitle.js",
   "src/ui/search.js",
+  "src/ui/searchDescribe.js",
   "src/ui/shareDialog.js",
   "src/ui/sharedList.js",
   "src/ui/socialProfile.js",
@@ -5954,6 +5958,10 @@
  ],
  "Hôte</em>": [
   "src/ui/partypanel.js"
+ ],
+ "IA": [
+  "src/ui/search.js",
+  "src/ui/searchDescribe.js"
  ],
  "IMDb (nouvel onglet)": [
   "src/ui/person.js"
@@ -6554,6 +6562,9 @@
  "Jaune": [
   "src/player/panels.js",
   "src/ui/avatar-studio.js"
+ ],
+ "Je cherche d’après ta description…": [
+  "src/ui/search.js"
  ],
  "Je participe": [
   "src/ui/forum.js"
@@ -12769,6 +12780,7 @@
   "src/ui/person.js",
   "src/ui/publicTitle.js",
   "src/ui/search.js",
+  "src/ui/searchDescribe.js",
   "src/ui/shareDialog.js",
   "src/ui/sharedList.js",
   "src/ui/socialProfile.js",
@@ -15832,6 +15844,9 @@
  ],
  "{n} titre réaffiché\u0005{n} titres réaffichés": [
   "src/ui/hidden.js"
+ ],
+ "{n} titre trouvé d’après ta description\u0005{n} titres trouvés d’après ta description": [
+  "src/ui/search.js"
  ],
  "{n} titres de liste": [
   "src/ui/syncTrakt.js"
