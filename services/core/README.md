@@ -84,8 +84,6 @@ Garde-fous :
 - le script refuse de suivre une redirection lors du test de configuration (une redirection vers un hôte distant ferait sortir la configuration chiffrée de la machine) ;
 - la lecture d'une clé par `op read` attend jusqu'à 60 s (premier déverrouillage biométrique de 1Password).
 
-Après la fusion de la pull request : le commit `f35ce4e` (compte local de démo) n'existe que sur le `main` local de ce dépôt et a été repris dans la branche. Réaligner alors le `main` local sur `origin/main` (`git fetch && git reset --hard origin/main`, jamais `git push`) pour ne pas pousser un commit équivalent.
-
 ## Variables d'environnement
 
 Les variables peuvent être passées dans l'environnement ou dans un fichier `.env` à la racine du projet (lu automatiquement, sans dépendance `dotenv`). Un modèle est fourni dans `.env.example`.

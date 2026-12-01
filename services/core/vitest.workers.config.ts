@@ -29,10 +29,8 @@ export default defineConfig({
     // --changed (CI sur PR) relance toute la suite si la config, package.json ou la liste des suites change.
     forceRerunTriggers: ['**/package.json/**', '**/vite.config.*/**', '**/vitest.config.*/**', '**/vitest.workers.config.*/**', '**/vitest.suites.*/**'],
     setupFiles: ['tests-workers/setup.ts'],
-    // Code Molotov mis de côté (archive/molotov/) : jamais testé.
     exclude: [
       ...configDefaults.exclude,
-      'archive/**',
       // Soirées planifiées : le store ouvre node:sqlite (Node seulement) et les routes, trop lentes sous workerd (scrypt par compte)
       // et sans salons simulés, sont couvertes par la suite Node. Sous Workers : tests-workers/evenings-alarm.test.ts et la migration.
       'tests/social-evenings-*.test.ts',

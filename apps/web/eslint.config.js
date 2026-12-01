@@ -43,7 +43,6 @@ const htmlSinkRule = {
 };
 
 export default [
-  { ignores: ['archive/**'] },
   {
     files: ['src/**/*.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: { ...globals.browser } },
