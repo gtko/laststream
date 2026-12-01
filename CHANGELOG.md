@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.115 – 2026-12-01
+
+- LAST-1695 « Pourquoi ce film ? », note d'ensemble avec avis en 3 mots, carte du goût (#112) — @gtko
+
 ## v1.0.114 – 2026-12-01
 
 - LAST-1696 Liste « À regarder plus tard » séparée de la bibliothèque, synchronisée avec Trakt et Simkl (#110) — @gtko
