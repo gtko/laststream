@@ -115,7 +115,7 @@ describe('écran d’inscription', () => {
     expect($('#auth-form', overlay())).not.toBeNull();
     expect($('input[name="bootstrap"]', overlay())).toBeNull();
     const form = $<HTMLFormElement>('#auth-form', overlay())!;
-    form.elements.namedItem('username') && ((form.elements.namedItem('username') as HTMLInputElement).value = 'bob');
+    if (form.elements.namedItem('username')) (form.elements.namedItem('username') as HTMLInputElement).value = 'bob';
     (form.elements.namedItem('password') as HTMLInputElement).value = 'motdepasse1';
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await tick(80);

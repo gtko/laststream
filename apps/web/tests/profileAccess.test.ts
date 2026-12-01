@@ -46,7 +46,7 @@ function fakeServer() {
       return json({ config: serverConfig[currentUser] ?? null });
     }
     if (/\/user\/profiles\/[^/]+\/settings$/.test(u)) return json({ settings: {} });
-    if (/\/unlock$/.test(u)) {
+    if (u.endsWith('/unlock')) {
       if (failures >= 5) return json({ error: 'pin_locked' }, 429, { 'retry-after': '300' });
       if (JSON.parse(body).pin === GOOD) return json({ token: 'pt', expiresAt: new Date(Date.now() + 3e9).toISOString() });
       failures += 1;

@@ -224,7 +224,7 @@ function friendsHTML(c) {
 
 /** Réglages du salon (hôte) : trois groupes de choix, comme le salon d’attente. */
 function settingsHTML(c) {
-  const s = { ...DEFAULT_SETTINGS, ...(c.settings || {}) };
+  const s = { ...DEFAULT_SETTINGS, ...c.settings };
   const group = (name, label, options) => '<div class="wp-set"><span class="wp-set-l">' + label + '</span><div class="wp-seg" role="radiogroup" aria-label="' + label + '">' +
     options.map(([v, t]) => '<button type="button" role="radio" aria-checked="' + (s[name] === v ? 'true' : 'false') + '" class="' + (s[name] === v ? 'on' : '') + '" data-wp-set="' + name + '" data-value="' + v + '">' + esc(t) + '</button>').join('') + '</div></div>';
   return '<details class="wp-more-box" data-wp-settings><summary>' + tr('Réglages du salon') + '</summary>' +

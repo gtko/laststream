@@ -28,7 +28,7 @@ export function getMemory(titleKey: string): TitleMemory {
 export function remember(titleKey: string, patch: TitleMemory): void {
   const all = readAll();
   // Le plus récent en dernier ; on garde les 300 derniers titres.
-  const merged = { ...(all[titleKey] ?? {}), ...patch };
+  const merged = { ...all[titleKey], ...patch };
   delete all[titleKey];
   all[titleKey] = merged;
   const keys = Object.keys(all);
@@ -106,7 +106,7 @@ export function sourceKey(v: { stream: { url?: unknown; infoHash?: unknown } }):
 
 export function markBad(title: string, source: string, reason: string, now = Date.now()): void {
   const all = readBad();
-  const t = { ...(all[title] ?? {}) };
+  const t = { ...all[title] };
   t[source] = { reason, at: now };
   all[title] = t;
   // On ne garde que les 100 derniers titres.

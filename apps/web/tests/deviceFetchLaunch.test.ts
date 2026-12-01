@@ -89,7 +89,7 @@ describe('repli appareil : flux visibles et lecture lancée', () => {
     expect(latency).toBeLessThan(DEVICE_FETCH_TIMEOUT_MS);
     fakeNetwork(() => new Promise<Response>((resolve) => setTimeout(() => resolve(json({ streams: [cdn(1)] })), latency)));
 
-    const first = await loadSources(REQ);
+    await loadSources(REQ);
     await vi.advanceTimersByTimeAsync(latency + 100);
 
     const later = await loadSources(REQ);

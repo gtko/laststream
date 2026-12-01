@@ -8,7 +8,6 @@ import * as M from '../src/data/adminModel';
 
 let auth: any;
 let adm: any;
-let pilotage: any;
 let shell: any;
 let sections: any;
 
@@ -94,7 +93,7 @@ beforeAll(async () => {
   reloadSettings();
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => hiddenTab });
   adm = await import('../src/ui/admin.js');
-  pilotage = await import('../src/ui/admin/pilotage.js');
+  await import('../src/ui/admin/pilotage.js');
   shell = await import('../src/ui/admin/shell.js');
   sections = await import('../src/ui/admin/sections.js');
   ({ auth } = await import('../src/data/auth'));
