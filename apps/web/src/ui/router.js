@@ -1,5 +1,4 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { showCalendar } from './calendar.js';
 import { ensureSocial } from './socialHooks.js';
 import { listIdFrom, shareCodeFrom } from './shareModel.js';
 import { joinRouteOf } from '../party/join';
@@ -51,6 +50,7 @@ const lazy = {
   settings: lazyView('settings', () => import('./settings.js')),
   forum: lazyView('forum', () => import('./forum.js')),
   pick: lazyView('pick', () => import('./pick.js')),
+  calendar: lazyView('calendar', () => import('./calendarPage.js')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
 let navToken = 0;
@@ -126,7 +126,7 @@ export function showView(r) {
   else if (r.kind === 'forum') open(lazy.forum, (m) => m.showForum(r.view, r.id));
   else if (r.kind === 'browse') { if (r.id === 'ai') open(lazy.recs, (m) => m.showAiBrowse()); else showBrowse(r.id); }
   else if (r.kind === 'search') open(lazy.search, (m) => m.showSearch());
-  else if (r.kind === 'calendar') showCalendar();
+  else if (r.kind === 'calendar') open(lazy.calendar, (m) => m.showCalendar());
   else if (r.kind === 'person') open(lazy.person, (m) => m.showPerson(r.id));
   else if (r.kind === 'tvlive') showTvLive();
   else if (r.kind === 'shows') showShowsPage();
