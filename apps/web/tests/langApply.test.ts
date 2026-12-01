@@ -218,13 +218,13 @@ describe('HTML5 / HLS : rendu des double sous-titres', () => {
 
 describe('réglages de langue du profil', () => {
   it('valeurs par défaut : audio français, VO en secours, sous-titres activés, apprentissage coupé', () => {
-    expect(getLangPrefs()).toEqual({ audio: 'fr', audio2: 'vo', subsOn: true, subs: 'main', learn: false, learnLang: 'en', anime: { on: false, audio: 'ja', subs: 'fr', ifForeign: true } });
+    expect(getLangPrefs()).toEqual({ audio: 'fr', audio2: 'vo', subsOn: true, subs: 'main', learn: false, learnLang: 'en', anime: { on: false, audio: 'ja', subs: 'fr', ifForeign: true }, cartoon: { on: false, audio: 'main', subs: 'main', ifForeign: true }, docs: { on: false, audio: 'main', subs: 'main', ifForeign: true }, series: { on: false, audio: 'main', subs: 'main', ifForeign: true } });
     expect(hasStoredLangPrefs()).toBe(false);
   });
 
   it('sérialise, relit et normalise (codes à trois lettres, valeurs inconnues ignorées)', () => {
     setLangPrefs({ audio: 'fre', audio2: 'jpn', subs: 'ger', learnLang: 'eng' });
-    expect(JSON.parse(localStorage.getItem(LANG_PREFS_KEY)!)).toEqual({ audio: 'fr', audio2: 'ja', subsOn: true, subs: 'de', learn: false, learnLang: 'en', anime: { on: false, audio: 'ja', subs: 'fr', ifForeign: true } });
+    expect(JSON.parse(localStorage.getItem(LANG_PREFS_KEY)!)).toEqual({ audio: 'fr', audio2: 'ja', subsOn: true, subs: 'de', learn: false, learnLang: 'en', anime: { on: false, audio: 'ja', subs: 'fr', ifForeign: true }, cartoon: { on: false, audio: 'main', subs: 'main', ifForeign: true }, docs: { on: false, audio: 'main', subs: 'main', ifForeign: true }, series: { on: false, audio: 'main', subs: 'main', ifForeign: true } });
     expect(normalizeLangPrefs({ audio: 'klingon', audio2: 42, subsOn: 'oui', learn: null })).toEqual(DEFAULT_LANG_PREFS);
     expect(normalizeLangPrefs('n’importe quoi')).toEqual(DEFAULT_LANG_PREFS);
     expect(setLangPrefs({ audio2: 'none' }).audio2).toBe('none');
@@ -255,7 +255,7 @@ describe('réglages de langue du profil', () => {
   it('synchronisation avec le compte : instantané, sous la limite de 4 Ko, et rechargement', () => {
     setLangPrefs({ audio: 'ja', learnLang: 'ko', subs: 'en', subsOn: false });
     const snap = snapshotPrefs();
-    expect(snap.langPrefs).toEqual({ audio: 'ja', audio2: 'vo', subsOn: false, subs: 'en', learn: false, learnLang: 'ko', anime: { on: false, audio: 'ja', subs: 'fr', ifForeign: true } });
+    expect(snap.langPrefs).toEqual({ audio: 'ja', audio2: 'vo', subsOn: false, subs: 'en', learn: false, learnLang: 'ko', anime: { on: false, audio: 'ja', subs: 'fr', ifForeign: true }, cartoon: { on: false, audio: 'main', subs: 'main', ifForeign: true }, docs: { on: false, audio: 'main', subs: 'main', ifForeign: true }, series: { on: false, audio: 'main', subs: 'main', ifForeign: true } });
     expect(new TextEncoder().encode(JSON.stringify(snap.langPrefs)).length).toBeLessThan(4096);
     localStorage.clear();
     expect(applyPrefs({ langPrefs: snap.langPrefs })).toBe(true);
