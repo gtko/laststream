@@ -115,7 +115,7 @@ export function showView(r) {
   else if (r.kind === 'library') showLibrary();
   else if (r.kind === 'hidden') open(lazy.hidden, (m) => m.showHidden());
   else if (r.kind === 'stats') open(lazy.stats, (m) => m.showStats());
-  else if (r.kind === 'retro') open(lazy.retro, (m) => m.showRetro(r.year));
+  else if (r.kind === 'retro') open(lazy.retro, (m) => m.showRetro(r.year, r.month));
   else if (r.kind === 'friends') openSidebar();
   else if (r.kind === 'friend') open(lazy.friendLibrary, (m) => m.showFriendLibrary(r.id));
   else if (r.kind === 'socialprofile') open(lazy.socialProfile, (m) => m.showSocialProfile());
@@ -192,8 +192,8 @@ function parseRouteRaw() {
   if (h === '#/library') return { kind: 'library' };
   if (h === '#/hidden') return { kind: 'hidden' };
   if (h === '#/stats') return { kind: 'stats' };
-  r = /^#\/retro(?:\/(20\d\d))?$/.exec(h);
-  if (r) return { kind: 'retro', year: r[1] ? Number(r[1]) : 0 };
+  r = /^#\/retro(?:\/(20\d\d)(?:-(0[1-9]|1[0-2]))?)?$/.exec(h);
+  if (r) return { kind: 'retro', year: r[1] ? Number(r[1]) : 0, month: r[2] ? Number(r[2]) : 0 };
   if (h === '#/friends') return { kind: 'friends' };
   r = /^#\/friend\/([A-Za-z0-9_-]{3,32})$/.exec(h);
   if (r) return { kind: 'friend', id: r[1] };
