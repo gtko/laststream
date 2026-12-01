@@ -8,6 +8,7 @@ import { forgetFolder, pickFolder, tmdbRefOf } from '../mediaServers/folder';
 import { mixedContentBlocked, normalizeServerUrl } from '../mediaServers/http';
 import { loginJellyfin } from '../mediaServers/jellyfin';
 import { checkDav, davBase } from '../mediaServers/webdav';
+import { checkDebridKey, DEBRID_LIBS, debridLabel } from '../mediaServers/debridLibrary';
 import { addServer, cachedIndex, getIndex, getServers, MEDIA_SERVERS_CHANGED, moveServer, newServerId, removeServer, updateServer } from '../mediaServers/store';
 import { clearEpisodeCache } from '../mediaServers/streams';
 import { isSyncing, syncServer } from '../mediaServers/sync';
@@ -40,8 +41,8 @@ const PLUS = svg('<path d="M12 5v14M5 12h14"/>');
 /** Variantes WebDAV : logo et nom affichés (partage d'un NAS, Nextcloud, pCloud). */
 const DAV_FLAVORS = ['webdav', 'nextcloud', 'pcloud'];
 const DAV_NAME = { webdav: 'WebDAV', nextcloud: 'Nextcloud', pcloud: 'pCloud' };
-const iconKind = (sv) => (sv.kind === 'webdav' ? (sv.dav === 'nextcloud' || sv.dav === 'pcloud' ? sv.dav : 'share') : sv.kind);
-const kindName = (sv) => (sv.kind === 'folder' ? tr('Dossier') : sv.kind === 'webdav' ? DAV_NAME[sv.dav || 'webdav'] : KIND_LABEL[sv.kind]);
+const iconKind = (sv) => (sv.kind === 'debrid' ? sv.debrid || 'realdebrid' : sv.kind === 'webdav' ? (sv.dav === 'nextcloud' || sv.dav === 'pcloud' ? sv.dav : 'share') : sv.kind);
+const kindName = (sv) => (sv.kind === 'folder' ? tr('Dossier') : sv.kind === 'webdav' ? DAV_NAME[sv.dav || 'webdav'] : sv.kind === 'debrid' ? debridLabel(sv.debrid) : KIND_LABEL[sv.kind]);
 
 function counts(index) {
   const movies = index.titles.filter((x) => x.type === 'movie').length;
@@ -112,7 +113,9 @@ function confirmHTML(sv) {
   return '<div class="ms-confirm" role="alertdialog" aria-label="' + esc(tr('Retirer {name}', { name: sv.name })) + '"><p>' +
     esc(sv.kind === 'folder'
       ? tr('Retirer « {name} » ? Ses films et séries ne seront plus proposés. Tes fichiers restent où ils sont, rien n’est effacé.', { name: sv.name })
-      : tr('Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil. Ton serveur n’est pas modifié.', { name: sv.name })) + '</p>' +
+      : sv.kind === 'debrid'
+        ? tr('Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil et la clé est effacée. Ton compte n’est pas modifié.', { name: sv.name })
+        : tr('Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil. Ton serveur n’est pas modifié.', { name: sv.name })) + '</p>' +
     '<div class="set-actions"><button type="button" class="btn btn-ghost btn-sm sub-danger" data-ms-remove="' + esc(sv.id) + '">' + tr('Oui, retirer') + '</button>' +
     '<button type="button" class="btn btn-ghost btn-sm" data-ms-keep>' + tr('Annuler') + '</button></div></div>';
 }
@@ -231,8 +234,23 @@ function davFormHTML(flavor) {
     (flavor === 'webdav' ? '<p class="set-hint">' + tr('SMB et FTP arrivent bientôt. En attendant, un partage SMB monté dans ton système s’ajoute avec « Un dossier ou un NAS ».') + '</p>' : '') + '</div>';
 }
 
+/** Page du compte où copier la clé d'API de chaque débrideur. */
+const DEBRID_KEY_PAGE = { realdebrid: 'https://real-debrid.com/apitoken', alldebrid: 'https://alldebrid.com/apikeys/', torbox: 'https://torbox.app/settings' };
+
+/** Bibliothèque d'un débrideur : la clé d'API du compte, rien d'autre. */
+function debridFormHTML(p) {
+  const name = debridLabel(p);
+  return '<div class="ms-flow" data-ms-form="' + p + '">' +
+    flowHead(p, tr('Connecter {kind}', { kind: name }), tr('Les films et séries déjà dans ton compte {kind} apparaissent sur leurs fiches, en tête des sources.', { kind: name })) +
+    fieldRow(tr('Clé d’API'), tr('Elle reste sur cet appareil et sert seulement à lire ta bibliothèque : rien n’est ajouté ni supprimé de ton compte.'), (id) =>
+      '<input class="set-input" id="' + id + '" type="password" data-ms-pass autocomplete="off" spellcheck="false">', { stack: true }) +
+    '<p class="set-hint"><a href="' + esc(DEBRID_KEY_PAGE[p]) + '" target="_blank" rel="noopener noreferrer">' + esc(tr('Trouver ma clé sur {kind}', { kind: name })) + '</a></p>' +
+    '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + tr('Se connecter') + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div></div>';
+}
+
 function flowHTML() {
   if (DAV_FLAVORS.includes(ui.adding)) return davFormHTML(ui.adding);
+  if (DEBRID_LIBS.includes(ui.adding)) return debridFormHTML(ui.adding);
   if (ui.adding === 'jellyfin' || ui.adding === 'emby') {
     const label = KIND_LABEL[ui.adding];
     return '<div class="ms-flow" data-ms-form="' + ui.adding + '">' +
@@ -371,10 +389,27 @@ async function loginDav(flavor) {
   }
 }
 
-/** Envoi du formulaire de connexion affiché (Jellyfin, Emby ou WebDAV). */
+async function loginDebrid(p) {
+  const key = (detailEl.querySelector('[data-ms-form] [data-ms-pass]')?.value || '').trim();
+  if (!key) { say(tr('Colle ta clé d’API.')); return; }
+  if (getServers().some((x) => x.kind === 'debrid' && x.debrid === p && x.token === key)) { say(tr('Ce compte est déjà dans la liste.')); return; }
+  say(tr('Connexion…'));
+  const sv = { id: newServerId(), kind: 'debrid', debrid: p, name: debridLabel(p), url: '', token: key, enabled: true, addedAt: Date.now() };
+  try {
+    await checkDebridKey(p, key);
+    ui.adding = '';
+    addServer(sv);
+    await runSync(sv);
+  } catch (err) {
+    say(errText(err, tr('Connexion impossible.')));
+  }
+}
+
+/** Envoi du formulaire de connexion affiché (Jellyfin, Emby, WebDAV ou débrideur). */
 function submitForm() {
   const kind = detailEl.querySelector('[data-ms-form]')?.getAttribute('data-ms-form') || '';
   if (DAV_FLAVORS.includes(kind)) loginDav(kind);
+  else if (DEBRID_LIBS.includes(kind)) loginDebrid(kind);
   else login(kind === 'emby' ? 'emby' : 'jellyfin');
 }
 

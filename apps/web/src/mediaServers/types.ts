@@ -1,7 +1,7 @@
 /* Serveurs de médias de l'utilisateur (Plex, Jellyfin, Emby, dossiers de l'ordinateur ou du NAS), lus comme sources de lecture
  * (LAST-1667). Tout reste sur l'appareil : adresses, jetons et index ne sont jamais envoyés à Laststream ni à lastAddon. */
 
-export type MediaServerKind = 'plex' | 'jellyfin' | 'emby' | 'folder' | 'webdav';
+export type MediaServerKind = 'plex' | 'jellyfin' | 'emby' | 'folder' | 'webdav' | 'debrid';
 
 export interface MediaServer {
   id: string;
@@ -18,6 +18,8 @@ export interface MediaServer {
   uris?: string[];
   /** WebDAV : variante (partage d'un NAS, Nextcloud, pCloud), pour le logo et les textes. */
   dav?: 'webdav' | 'nextcloud' | 'pcloud';
+  /** Débrideur : Real-Debrid, AllDebrid ou TorBox (bibliothèque du compte ; `token` : clé d'API). */
+  debrid?: 'realdebrid' | 'alldebrid' | 'torbox';
   /** Dossier : chemin affiché (lecture seule, fourni par l'app ordinateur). */
   path?: string;
   /** Dossier : associations faites à la main (`chemin relatif` → `movie:123` / `tv:456`). */
@@ -82,7 +84,7 @@ export class MediaServerError extends Error {
   }
 }
 
-export const KIND_LABEL: Record<MediaServerKind, string> = { plex: 'Plex', jellyfin: 'Jellyfin', emby: 'Emby', folder: 'Dossier', webdav: 'WebDAV' };
+export const KIND_LABEL: Record<MediaServerKind, string> = { plex: 'Plex', jellyfin: 'Jellyfin', emby: 'Emby', folder: 'Dossier', webdav: 'WebDAV', debrid: 'Débrideur' };
 
 export const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 export const s = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');

@@ -3,6 +3,7 @@
 import { folderBase, indexFolder, scanFolder } from './folder';
 import { scanJellyfin } from './jellyfin';
 import { davRelay, scanDav } from './webdav';
+import { scanDebrid, withDebridRefs } from './debridLibrary';
 import { plexReachable, scanPlex } from './plex';
 import { getIndex, getServers, saveIndex, updateServer } from './store';
 import type { MediaServer, ServerIndex } from './types';
@@ -35,6 +36,12 @@ async function build(server: MediaServer, onProgress?: (p: SyncProgress) => void
     const { titles, unmatched } = await indexFolder(files, nfos, server.overrides ?? {}, undefined, (done, total) => onProgress?.({ serverId: server.id, phase: 'match', done, total }));
     void davRelay(server);
     return { serverId: server.id, at, titles, unmatched };
+  }
+  if (server.kind === 'debrid') {
+    const files = await scanDebrid(server, (done) => onProgress?.({ serverId: server.id, phase: 'scan', done }));
+    onProgress?.({ serverId: server.id, phase: 'match', done: 0, total: files.length });
+    const { titles, unmatched } = await indexFolder(files, {}, server.overrides ?? {}, undefined, (done, total) => onProgress?.({ serverId: server.id, phase: 'match', done, total }));
+    return { serverId: server.id, at, titles: withDebridRefs(titles, files), unmatched };
   }
   const { files, nfos } = await scanFolder(server.userId ?? '');
   onProgress?.({ serverId: server.id, phase: 'match', done: 0, total: files.length });

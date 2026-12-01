@@ -2232,14 +2232,23 @@
   "src/ui/addonCatalogPage.js",
   "src/ui/addonFiche.js"
  ],
+ "Ce compte est déjà dans la liste.": [
+  "src/ui/settings-media.js"
+ ],
  "Ce compte n’a pas d’accès actif à Laststream en ligne. L’accès ne peut pas être activé depuis cette application.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Ce compte n’est pas premium : sa bibliothèque n’est pas lisible.": [
+  "src/mediaServers/debridLibrary.ts"
  ],
  "Ce dossier est déjà dans la liste.": [
   "src/ui/settings-media.js"
  ],
  "Ce débrideur ne peut pas être appelé depuis le navigateur : utilise l’application Windows ou Android.": [
   "src/player/sessionPlay.js"
+ ],
+ "Ce débrideur ne répond qu’aux apps Laststream (ordinateur et Android), pas à un navigateur.": [
+  "src/mediaServers/debridLibrary.ts"
  ],
  "Ce fichier est lu depuis cet appareil : le Chromecast ne peut pas y accéder.": [
   "src/player/castLogic.ts"
@@ -3168,11 +3177,17 @@
  "Clé TheTVDB": [
   "src/ui/admin/services.js"
  ],
+ "Clé d’API": [
+  "src/ui/settings-media.js"
+ ],
  "Clé effacée": [
   "src/ui/admin/services.js"
  ],
  "Clé non configurée": [
   "src/ui/admin/platform.js"
+ ],
+ "Clé refusée : copie-la de nouveau depuis ton compte.": [
+  "src/mediaServers/debridLibrary.ts"
  ],
  "Clé v4 personnelle, ou clé legacy de 32 caractères hexadécimaux.": [
   "src/ui/admin/services.js"
@@ -3250,6 +3265,9 @@
  ],
  "Colle le lien que ton ami t’a envoyé pour créer ton compte.": [
   "src/ui/auth-ui.js"
+ ],
+ "Colle ta clé d’API.": [
+  "src/ui/settings-media.js"
  ],
  "Colle ton lien ou code d’invitation": [
   "src/ui/auth-ui.js"
@@ -3895,6 +3913,9 @@
  "DVD · source DVD": [
   "src/sources/badges.ts"
  ],
+ "Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Dans l’app ordinateur pour l’instant : ici, une vidéo protégée par un mot de passe ne peut pas être lue.": [
   "src/ui/sourceCatalog.js"
  ],
@@ -4366,6 +4387,9 @@
  "Débrideur": [
   "src/sources/info.ts"
  ],
+ "Débrideur injoignable pour l’instant. Réessaie dans un moment.": [
+  "src/mediaServers/debridLibrary.ts"
+ ],
  "Débridé par": [
   "src/player/sessionActions.js"
  ],
@@ -4606,6 +4630,9 @@
  ],
  "Effacer le statut": [
   "src/ui/socialStatusEditor.js"
+ ],
+ "Elle reste sur cet appareil et sert seulement à lire ta bibliothèque : rien n’est ajouté ni supprimé de ton compte.": [
+  "src/ui/settings-media.js"
  ],
  "Ember": [
   "src/data/avatars.ts"
@@ -7346,6 +7373,9 @@
  ],
  "Les fichiers vont dans le dossier de téléchargements du navigateur. Choisir un dossier n’est possible qu’avec Chrome ou Edge sur ordinateur.": [
   "src/ui/downloads.js"
+ ],
+ "Les films et séries déjà dans ton compte {kind} apparaissent sur leurs fiches, en tête des sources.": [
+  "src/ui/settings-media.js"
  ],
  "Les films et séries déjà dans ton compte, lus tout de suite.": [
   "src/ui/sourceCatalog.js"
@@ -10827,6 +10857,9 @@
  "Retirer {title} de la liste": [
   "src/ui/sharedList.js"
  ],
+ "Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil et la clé est effacée. Ton compte n’est pas modifié.": [
+  "src/ui/settings-media.js"
+ ],
  "Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil. Ton serveur n’est pas modifié.": [
   "src/ui/settings-media.js"
  ],
@@ -12645,15 +12678,6 @@
  "Ta bibliothèque à toi": [
   "src/ui/foyer-join.js"
  ],
- "Ta clé d’API AllDebrid, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.": [
-  "src/ui/sourceCatalog.js"
- ],
- "Ta clé d’API Real-Debrid, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.": [
-  "src/ui/sourceCatalog.js"
- ],
- "Ta clé d’API TorBox, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.": [
-  "src/ui/sourceCatalog.js"
- ],
  "Ta lecture utilise ta propre source (ton débrideur) : aucun lien n’est échangé. Elle se cale sur celle de l’hôte.": [
   "src/ui/parties.js"
  ],
@@ -13424,6 +13448,9 @@
  ],
  "Trouver des amis": [
   "src/ui/ensembleSide.js"
+ ],
+ "Trouver ma clé sur {kind}": [
+  "src/ui/settings-media.js"
  ],
  "Trouvée par cet appareil : l’addon refusait le serveur": [
   "src/sources/picker.js"

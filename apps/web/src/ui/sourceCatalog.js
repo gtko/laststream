@@ -29,6 +29,10 @@ const isBrowser = (p) => p === 'web' || p === 'web-android' || p === 'ios';
 const davStatus = (p) => (isDesktop(p) ? { state: 'ready', note: '' }
   : { state: 'off', note: tr('Dans l’app ordinateur pour l’instant : ici, une vidéo protégée par un mot de passe ne peut pas être lue.') });
 
+/** Bibliothèque d'un débrideur. Real-Debrid et TorBox ferment leur API aux pages web (CORS) : apps ordinateur et Android. */
+const debridStatus = (needsApp) => (p) => (!needsApp || !isBrowser(p) ? { state: 'ready', note: '' }
+  : { state: 'off', note: tr('Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.') });
+
 /**
  * Les catégories et leurs sources. `status(p)` renvoie { state, note } pour la plateforme `p` (voir detectPlatform) :
  * `note` est la phrase affichée sous le nom quand elle remplace la description (indisponible) ou la complète (bientôt).
@@ -71,9 +75,9 @@ function catalog() {
       id: 'addons', title: tr('Extensions et débrideurs'),
       items: [
         { id: 'stremio', kw: 'addon torrentio', name: tr('Extension Stremio'), desc: tr('L’adresse d’une extension (addon) : elle cherche des sources pour chaque titre.'), status: ready },
-        { id: 'realdebrid', kw: 'debrid débrideur rd', name: 'Real-Debrid', desc: tr('Les films et séries déjà dans ton compte, lus tout de suite.'), status: soon() },
-        { id: 'alldebrid', kw: 'debrid débrideur ad', name: 'AllDebrid', desc: tr('Les films et séries déjà dans ton compte, lus tout de suite.'), status: soon() },
-        { id: 'torbox', kw: 'debrid débrideur', name: 'TorBox', desc: tr('Les films et séries déjà dans ton compte, lus tout de suite.'), status: soon() },
+        { id: 'realdebrid', kw: 'debrid débrideur rd', name: 'Real-Debrid', desc: tr('Les films et séries déjà dans ton compte, lus tout de suite.'), status: debridStatus(true) },
+        { id: 'alldebrid', kw: 'debrid débrideur ad', name: 'AllDebrid', desc: tr('Les films et séries déjà dans ton compte, lus tout de suite.'), status: debridStatus(false) },
+        { id: 'torbox', kw: 'debrid débrideur', name: 'TorBox', desc: tr('Les films et séries déjà dans ton compte, lus tout de suite.'), status: debridStatus(true) },
       ],
     },
     {
@@ -107,9 +111,6 @@ export function soonDetail(id) {
     gdrive: tr('Connexion par la page Google, sans saisir ton mot de passe ici. Les vidéos restent dans ton Drive.'),
     onedrive: tr('Connexion par la page Microsoft, sans saisir ton mot de passe ici. Les vidéos restent dans ton OneDrive.'),
     dropbox: tr('Connexion par la page Dropbox, sans saisir ton mot de passe ici. Les vidéos restent dans ta Dropbox.'),
-    realdebrid: tr('Ta clé d’API Real-Debrid, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.'),
-    alldebrid: tr('Ta clé d’API AllDebrid, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.'),
-    torbox: tr('Ta clé d’API TorBox, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.'),
     navidrome: tr('Laststream n’a pas encore de lecteur de musique : il arrivera avec cette source.'),
     audiobookshelf: tr('Laststream n’a pas encore de lecteur de livres audio : il arrivera avec cette source.'),
   };

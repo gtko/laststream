@@ -29,6 +29,16 @@ describe('catalogue « Que veux-tu ajouter ? » (LAST-1677)', () => {
     }
   });
 
+  it('débrideurs : AllDebrid partout, Real-Debrid et TorBox dans les apps (CORS fermé)', () => {
+    for (const p of ['web', 'web-android', 'ios', 'shell', 'android-app']) expect(byId(p, 'alldebrid')?.state).toBe('ready');
+    for (const id of ['realdebrid', 'torbox']) {
+      expect(byId('shell', id)?.state).toBe('ready');
+      expect(byId('android-app', id)?.state).toBe('ready');
+      expect(byId('web', id)?.state).toBe('off');
+      expect(byId('web', id)?.note).toMatch(/Android/);
+    }
+  });
+
   it('Stremio est visible et utilisable partout', () => {
     for (const p of ['web', 'web-android', 'ios', 'shell', 'android-app']) expect(byId(p, 'stremio')?.state).toBe('ready');
   });
