@@ -108,7 +108,19 @@ describe('accueil éditorialisé', () => {
     expect(more.textContent).toContain('+3');
     more.click();
     expect(days()[1].querySelectorAll('.wk-card').length).toBe(7);
+    expect(document.activeElement).toBe(days()[1].querySelectorAll('.wk-card')[4]); // télécommande : le focus suit
     expect(days()[1].querySelector('.wk-more')).toBeNull();
+    // Flèches : la rangée se parcourt carte par carte et ne déborde pas aux bouts.
+    const all = [...slot.querySelectorAll<HTMLElement>('.wk-card')];
+    all[0].focus();
+    const key = (k: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    expect(key('ArrowLeft')).toBe(false); // bout gauche : touche prise, focus inchangé
+    expect(document.activeElement).toBe(all[0]);
+    key('ArrowRight');
+    expect(document.activeElement).toBe(all[1]);
+    all[all.length - 1].focus();
+    key('ArrowRight');
+    expect(document.activeElement).toBe(all[all.length - 1]);
     expect(slot.querySelectorAll('[data-wk]').length).toBe(4); // Tout + 3 voies
     (slot.querySelector('[data-wk="digital"]') as HTMLButtonElement).click();
     expect(slot.querySelectorAll('.wk-card').length).toBe(1);

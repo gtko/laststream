@@ -257,7 +257,7 @@ function weekTrack(data, filter, open) {
     const rest = list.length - shown.length;
     const when = day === today ? t('Aujourd’hui') : dayLabel(day, { weekday: 'long' });
     const cls = 'wk-day' + (day === today ? ' is-today' : day < today ? ' is-past' : '');
-    html += '<li class="' + cls + '"' + (day === today ? ' aria-current="date"' : '') + '>' +
+    html += '<li class="' + cls + '" data-day="' + day + '"' + (day === today ? ' aria-current="date"' : '') + '>' +
       '<h3 class="wk-head"><span class="wk-dow">' + esc(when) + '</span>' +
       '<span class="wk-date">' + esc(dayLabel(day, { day: 'numeric', month: 'short' })) + '</span></h3>' +
       '<div class="wk-list">' + shown.map(weekCard).join('') +
@@ -300,9 +300,35 @@ async function renderWeek(slot) {
     const b = e.target instanceof Element ? e.target.closest('[data-wk-day]') : null;
     if (!b) return;
     const x = track.scrollLeft;
-    open.add(b.dataset.wkDay);
+    const day = b.dataset.wkDay;
+    open.add(day);
     paint();
     track.scrollLeft = x;
+    // Télécommande, clavier : le focus passe à la première affiche dépliée au lieu de retomber en haut de la page.
+    const first = track.querySelectorAll('[data-day="' + day + '"] .wk-card')[DAY_MAX];
+    if (first instanceof HTMLElement) first.focus({ preventScroll: true });
+  });
+  // Télécommande et clavier : gauche/droite parcourent la rangée affiche par affiche et s'arrêtent aux bouts (sans sauter
+  // vers une autre partie de l'accueil) ; bas depuis les filtres arrive sur le jour courant.
+  const cards = () => [...track.querySelectorAll('.wk-card, .wk-more')];
+  const go = (el) => {
+    if (!(el instanceof HTMLElement)) return;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  };
+  track.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const list = cards();
+    const i = list.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const rtl = getComputedStyle(track).direction === 'rtl';
+    go(list[i + ((e.key === 'ArrowRight') !== rtl ? 1 : -1)]);
+  });
+  slot.querySelector('.wk-pills').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    go(track.querySelector('.wk-day:not(.is-past) .wk-card') || cards()[0]);
   });
   slot.querySelector('.wk-pills').addEventListener('click', (e) => {
     const b = e.target instanceof Element ? e.target.closest('[data-wk]') : null;
