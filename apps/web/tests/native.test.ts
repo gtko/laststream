@@ -82,7 +82,7 @@ describe('NativeEngine', () => {
     const ready = vi.fn();
     e.on('ready', ready);
     await e.load({ url: 'http://x/a.mkv', startAt: 42, open: { title: 'T' } });
-    expect(plugin.open).toHaveBeenCalledWith({ title: 'T', url: 'http://x/a.mkv', startPosition: 42, loadId: e.loadId });
+    expect(plugin.open).toHaveBeenCalledWith({ title: 'T', url: 'http://x/a.mkv', startPosition: 42, loadId: e.loadId, nightMode: false });
     fire('state', { position: 43, duration: 3000, paused: false, buffering: false, rate: 1 });
     expect(ready).toHaveBeenCalledTimes(1);
     expect(e.state()).toMatchObject({ time: 43, duration: 3000, paused: false, rate: 1 });
@@ -118,7 +118,7 @@ describe('NativeEngine', () => {
     const { plugin } = fakePlugin();
     const e = new NativeEngine(plugin);
     await e.load({ url: 'http://x/a.mkv', startAt: 0, open: { durationSec: 5400 } });
-    expect(plugin.open).toHaveBeenCalledWith({ durationSec: 5400, url: 'http://x/a.mkv', startPosition: 0, loadId: e.loadId });
+    expect(plugin.open).toHaveBeenCalledWith({ durationSec: 5400, url: 'http://x/a.mkv', startPosition: 0, loadId: e.loadId, nightMode: false });
   });
 
   it('vignette flottante : relaie miniChanged, minimize() et expand()', async () => {

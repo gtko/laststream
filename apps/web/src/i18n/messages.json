@@ -2657,6 +2657,9 @@
  "Cette source passe par notre serveur et ne peut pas s’ouvrir dans un lecteur externe. Essaie une autre source.": [
   "src/player/externalScreen.js"
  ],
+ "Cette source refuse le traitement du son : recharge la page pour l’entendre.": [
+  "src/player/engines.js"
+ ],
  "Cette version est signée avec une autre clé que l’app installée : Android refuse de la mettre à jour. Désinstalle Laststream, puis installe la dernière version depuis laststream.app (une seule fois).": [
   "src/data/appUpdate.ts"
  ],
@@ -6192,6 +6195,9 @@
  "Indisponible ici": [
   "src/ui/settings-media.js"
  ],
+ "Indisponible pour cette source dans le navigateur : le son reste normal.": [
+  "src/player/panels.js"
+ ],
  "Indisponible pour un profil enfant.": [
   "src/data/socialText.ts"
  ],
@@ -8534,6 +8540,12 @@
  "Mode maintenance activé : seuls les administrateurs accèdent au serveur.": [
   "src/ui/admin/pilotage.js"
  ],
+ "Mode nuit": [
+  "src/player/panels.js"
+ ],
+ "Mode nuit indisponible pour cette source dans le navigateur": [
+  "src/player/sessionActions.js"
+ ],
  "Mode élevé ·": [
   "src/ui/admin/shell.js"
  ],
@@ -10417,6 +10429,9 @@
  "Recharge l’interface après 5 minutes sans interaction, hors lecture et plein écran.": [
   "src/ui/settings.js"
  ],
+ "Recharger": [
+  "src/player/sessionUi.js"
+ ],
  "Recherche": [
   "src/ui/search.js",
   "src/ui/tv.js"
@@ -10744,6 +10759,9 @@
  ],
  "Release": [
   "src/player/sessionActions.js"
+ ],
+ "Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.": [
+  "src/player/panels.js"
  ],
  "Remplir": [
   "src/player/panels.js"
@@ -12075,6 +12093,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Son": [
+  "src/player/panels.js",
   "src/player/sessionActions.js"
  ],
  "Son DTS / TrueHD non pris en charge par ce navigateur": [

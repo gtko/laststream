@@ -72,6 +72,9 @@ const HOLD_TIMEOUT_MS = 10_000;
 export class WebAudioFallback {
   private readonly ctx: AudioContext;
   private readonly gain: GainNode;
+  /** Mode nuit : compresseur entre le volume et la sortie, chargé au premier usage. */
+  private night: { set(on: boolean): void } | null = null;
+  private nightWanted = false;
   private readonly startAhead: number;
   private readonly maxAhead: number;
   private queue: PcmChunk[] = [];
@@ -132,6 +135,17 @@ export class WebAudioFallback {
   get volume(): number { return this._volume; }
   get muted(): boolean { return this._muted; }
   get isFailed(): boolean { return this.failed; }
+
+  setNight(on: boolean): void {
+    this.nightWanted = on;
+    if (this.night) { this.night.set(on); return; }
+    if (!on) return;
+    void import('../nightAudio').then(({ NightRoute }) => {
+      if (this.destroyed) return;
+      this.night ??= new NightRoute(this.ctx, this.gain, this.ctx.destination);
+      this.night.set(this.nightWanted);
+    }).catch(() => undefined);
+  }
 
   setVolume(v: number): void {
     this._volume = Math.min(1, Math.max(0, v));

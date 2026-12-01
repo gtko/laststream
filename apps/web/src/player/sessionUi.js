@@ -257,4 +257,6 @@ export function bindEngine(e) {
   e.on('reply', (d) => { if (S.P && S.P.engine === e) onNativeReply(d); });
   e.on('replyText', (d) => { if (S.P && S.P.engine === e) onNativeReplyText(d); });
   e.on('socialError', (d) => { if (S.P && S.P.engine === e && d && d.message) S.ui.toast(String(d.message), 3500); });
+  // Mode nuit : source chargée sans CORS sur un élément déjà relié à Web Audio (son coupé par le navigateur).
+  e.on('notice', (d) => { if (S.P && S.P.engine === e && d && d.message) S.ui.toast(String(d.message), 9000, { label: tr('Recharger'), run: () => location.reload() }); });
 }
