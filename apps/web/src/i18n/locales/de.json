@@ -4914,5 +4914,6 @@
  "🐞 Signalé depuis l’app par {reporters}": "🐞 Aus der App gemeldet von {reporters}",
  "🔒 Ce sujet est verrouillé : on ne peut plus y répondre.": "🔒 Dieses Thema ist gesperrt: Es kann nicht mehr beantwortet werden.",
  "🔒 Débloquer": "🔒 Freischalten",
- "🔒 Séance réservée": "🔒 Reservierte Sitzung"
+ "🔒 Séance réservée": "🔒 Reservierte Sitzung",
+ "{name} probablement ({pct} %), voir le détail": "{name}, wahrscheinlich ({pct} %), Details ansehen"
 }

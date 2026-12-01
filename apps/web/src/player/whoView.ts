@@ -81,6 +81,13 @@ function photo(person: CastPerson, cls: string): HTMLElement {
 /** Un visage affiché : l'acteur retenu (reconnu, ou choisi parmi les ressemblants) et ses ressemblants. */
 interface Face { match: FaceMatch; person: CastPerson | null; chosen: boolean }
 
+/** Score du nom affiché quand il est probable sans être sûr (null sinon) : montré à côté du nom. */
+function likelyPct(f: Face): number | null {
+  if (f.chosen || !f.person || !f.match.likely || f.person !== f.match.person) return null;
+  const c = f.match.candidates.find((x) => x.person === f.person);
+  return c ? c.likeness : likeness(f.match.distance);
+}
+
 export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[] | Promise<CastPerson[]>, h: WhoHandlers): WhoView {
   const layer = el('div', 'lp-who');
   const faces = el('div', 'lp-who-faces');
@@ -214,11 +221,14 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       // Visage bas dans l'image : l'encart passe au-dessus du cadre pour rester visible.
       if (b.y + b.height > rect.height * 0.72) box.classList.add('is-above');
       const tag = el('span', 'lp-who-tag');
-      tag.append(el('b', '', f.person ? f.person.name : tr('Non identifié')));
+      const pct = likelyPct(f);
+      const name = el('b', '', f.person ? f.person.name : tr('Non identifié'));
+      if (pct !== null) name.append(el('span', 'lp-who-tag-pct', pct + ' %'));
+      tag.append(name);
       if (f.person && f.person.role) tag.append(el('em', '', f.person.role));
       else if (!f.person && f.match.candidates[0]) tag.append(el('em', '', tr('{name} ? {pct} %', { name: f.match.candidates[0].person.name, pct: f.match.candidates[0].likeness })));
       box.append(tag);
-      box.setAttribute('aria-label', f.person ? tr('{name}, voir le détail', { name: f.person.name }) : tr('Visage non identifié, voir qui lui ressemble'));
+      box.setAttribute('aria-label', f.person ? (pct !== null ? tr('{name} probablement ({pct} %), voir le détail', { name: f.person.name, pct }) : tr('{name}, voir le détail', { name: f.person.name })) : tr('Visage non identifié, voir qui lui ressemble'));
       box.setAttribute('aria-pressed', String(i === sel));
       box.addEventListener('click', () => select(i));
       faces.append(box);
