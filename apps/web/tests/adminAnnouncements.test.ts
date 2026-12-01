@@ -84,7 +84,7 @@ describe('liste des annonces', () => {
     const html = announcementsHTML(S({
       announcements: ready([
         ann({ id: 'a1', title: '<img src=x onerror=alert(1)>', message: 'Texte <b>gras</b>' }),
-        ann({ id: 'a2', title: 'Plus tard', level: 'info', startsAt: '2026-12-01T00:00:00.000Z', active: true }),
+        ann({ id: 'a2', title: 'Plus tard', level: 'info', startsAt: '2099-01-01T00:00:00.000Z', active: true }),
         ann({ id: 'a3', title: 'Finie', endsAt: '2020-01-01T00:00:00.000Z' }),
         ann({ id: 'a4', title: 'Coupée', active: false }),
       ]),
