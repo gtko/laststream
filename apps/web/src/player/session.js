@@ -33,6 +33,7 @@ import { t } from '../i18n';
 // API publique du lecteur : `startSession`, `playBest` et `playSource` ci-dessous, la fermeture dans sessionClose.js.
 export { closePlayer, isPlayerOpen } from './sessionClose.js';
 export { isPlayerFull, leavePlayer } from './sessionUi.js';
+export { remoteControl, remoteSnapshot } from './sessionRemote.js';
 
 /** Lance le lecteur sur `view` (sources déjà connues, par exemple choisies dans un tiroir). */
 export async function startSession(request, views, view, opts = {}) {

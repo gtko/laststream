@@ -40,6 +40,7 @@ import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
 import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';
 import { allSubtitleTracks, clearSecondary, effectiveSubMode, ensureExternalSubs, finishAutoSync, forceTranscoding, saveSync, selectSecondary, selectSubtitle, startAutoSync, stopAutoSync, trackContext, transcodeAction } from './sessionTracks.js';
+import { closeWho, isWhoOpen, openPerson, toggleWho } from './sessionWho.js';
 import { canMinimize, expandPlayer, leavePlayer, minimizePlayer, rememberVolume } from './sessionUi.js';
 import { t as tr, intlLocale } from '../i18n';
 
@@ -233,6 +234,7 @@ export function onAction(act, data) {
   if (act === 'react') { toggleOpen(S.ui.isReactOpen, openReactHere, () => S.ui.closeReact(true)); return; }
   if (act === 'cinema') { toggleCinemaMenu(); return; }
   if (act === 'share') { shareHere(); return; }
+  if (act === 'who-person') { openPerson(data && data.id); return; }
   if (act === 'catch-up') { catchUp(); return; }
   if (act === 'app-download') { window.open(APP_DOWNLOAD_URL, '_blank', 'noopener'); return; }
   if (act === 'stream') { streamInstead({ force: true }); return; }
@@ -258,6 +260,7 @@ export function onAction(act, data) {
     case 'fullscreen': toggleFullscreen(); break;
     case 'pip': togglePip(); break;
     case 'info': S.ui.togglePanel('info'); break;
+    case 'who': void toggleWho(); break;
     case 'skip': { const seg = activeSkip(S.P.segments, st.time); if (seg) { seekTo(seg.end); S.ui.toast(tr('Passé')); } break; }
     case 'skip-wrong': { const seg = activeSkip(S.P.segments, st.time); if (seg) sendSegment(seg.kind, seg.start, seg.end, true); break; }
     case 'next': { const nx = nextRef(); if (nx) playEpisode(nx.season, nx.episode); else { S.ui.toast(tr('Dernier épisode')); resumeNative(S.P); } break; }
@@ -497,6 +500,8 @@ export function onKey(e) {
     return;
   }
   // Échap referme d'abord le marquage de segment (poignées sur la barre).
+  // Échap referme le calque « Qui est à l'écran ? » avant de quitter quoi que ce soit.
+  if (e.key === 'Escape' && isWhoOpen()) { e.preventDefault(); e.stopImmediatePropagation(); closeWho(); return; }
   if (e.key === 'Escape' && S.ui.isMarkOpen()) { e.preventDefault(); e.stopImmediatePropagation(); S.ui.closeMark(true); return; }
   const typing = !!(t && t.closest('input[type="text"], textarea, select'));
   const onButton = !!(t && t.closest('button'));

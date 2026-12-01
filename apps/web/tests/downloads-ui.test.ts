@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
-  const mgr = { pause: vi.fn(), resume: vi.fn(), retry: vi.fn(), remove: vi.fn(() => Promise.resolve()), pauseAll: vi.fn(), resumeAll: vi.fn(), list: vi.fn(() => []) };
+  const mgr = { pause: vi.fn(), resume: vi.fn(), retry: vi.fn(), remove: vi.fn(() => Promise.resolve()), pauseAll: vi.fn(), resumeAll: vi.fn(), list: vi.fn(() => [] as unknown[]), reorder: vi.fn() };
   const s = {
     avail: { ok: true } as { ok: boolean; reason?: string },
     items: [] as unknown[],
@@ -583,7 +583,8 @@ describe('écran #/downloads', () => {
     h.s.items = [item('movie:1', 'running'), item('movie:2', 'done'), item('tv:3:1:2', 'pending', { season: 1, episode: 2 })];
     await open();
     expect(detail().querySelectorAll('[data-dl-row]')).toHaveLength(3);
-    expect(detail().textContent).toContain('En cours');
+    expect(detail().textContent).toContain('Téléchargement en cours');
+    expect(detail().textContent).toContain('File d’attente');
     expect(detail().textContent).toContain('Terminés');
     const bar = detail().querySelector('[data-dl-row="movie:1"] [role="progressbar"]') as HTMLElement;
     expect(bar.getAttribute('aria-valuenow')).toBe('62');
@@ -772,5 +773,65 @@ describe('retour immédiat au clic (ODY-238)', () => {
     done();
     await flush();
     expect(btn.dataset.dlBusy).toBeUndefined();
+  });
+});
+
+describe('écran #/downloads façon Steam (LAST-1697)', () => {
+  const open = async () => {
+    const { showDownloads } = await import('../src/ui/downloads.js');
+    await showDownloads();
+    await flush();
+  };
+
+  it('bannière du téléchargement en cours : copie, débit, temps restant, début et emplacement', async () => {
+    const started = Date.now() - 60_000;
+    h.s.items = [item('movie:1', 'running', {
+      startedAt: started, bytesDone: 100, bytesTotal: 10_000_000,
+      source: { quality: '1080p', langs: ['fr'], ref: { match: { addon: 'Torrentio', filename: 'Film.1080p.mkv' } }, copies: [] },
+    } as Partial<Item>)];
+    await open();
+    const hero = detail().querySelector('[data-dl-hero]') as HTMLElement;
+    expect(hero.dataset.dlRow).toBe('movie:1');
+    expect(hero.textContent).toContain('1080p');
+    expect(hero.textContent).toContain('FR');
+    expect(hero.textContent).toContain('Torrentio');
+    expect(hero.textContent).toContain('Film.1080p.mkv');
+    expect(hero.querySelector('[data-dl-stat="start"]')?.textContent).toMatch(/aujourd’hui à|hier à/);
+    expect(hero.querySelector('[data-dl-stat="where"]')?.textContent).toBe('Stockage du navigateur (hors connexion)');
+    expect(hero.querySelector('[data-dl-graph] svg')).not.toBeNull();
+    expect(hero.querySelector('[data-dl-act="pause"]')).not.toBeNull();
+  });
+
+  it('file d’attente : monter et descendre réordonnent la file du gestionnaire, extrémités désactivées', async () => {
+    h.s.items = [item('movie:1', 'running'), item('movie:2', 'pending'), item('movie:3', 'paused')];
+    h.mgr.list.mockImplementation(() => h.s.items);
+    await open();
+    const up2 = detail().querySelector('[data-dl-row="movie:2"] [data-dl-act="up"]') as HTMLButtonElement;
+    const down3 = detail().querySelector('[data-dl-row="movie:3"] [data-dl-act="down"]') as HTMLButtonElement;
+    expect(up2.disabled).toBe(false);
+    expect(down3.disabled).toBe(true);
+    up2.click();
+    await flush();
+    expect(h.mgr.reorder).toHaveBeenCalledWith(['movie:2', 'movie:1', 'movie:3']);
+    h.mgr.list.mockImplementation(() => []);
+  });
+
+  it('historique : date de fin et « Lire » ; espace libre affiché', async () => {
+    h.s.space = { used: 1, limit: null, ratio: null, warn: false, full: false, available: 5 * 1024 ** 3 };
+    h.s.items = [item('movie:4', 'done', { updatedAt: Date.now() } as Partial<Item>)];
+    await open();
+    await flush();
+    const row = detail().querySelector('[data-dl-row="movie:4"]')!;
+    expect(row.textContent).toContain('Terminé aujourd’hui à');
+    expect(row.querySelector('[data-dl-act="play"]')).not.toBeNull();
+    const free = detail().querySelector('[data-dl-space-free]') as HTMLElement;
+    expect(free.hidden).toBe(false);
+    expect(free.textContent).toBe('5 Go libres sur le disque');
+  });
+
+  it('navigateur : une erreur affiche le message propre au web', async () => {
+    h.s.items = [item('movie:5', 'error', { error: { code: 'content' } })];
+    await open();
+    expect(detail().querySelector('[data-dl-row="movie:5"] .dl-err')?.textContent).toContain('CORS');
   });
 });

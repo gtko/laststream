@@ -28,6 +28,9 @@ function loadSession() {
 /** Vrai si un lecteur est ouvert ; faux tant que le module n'est pas chargé (aucune lecture n'a pu démarrer). */
 export const isPlayerOpen = () => !!mod && mod.isPlayerOpen();
 
+/** Module du lecteur s'il est chargé (téléphone télécommande : état et commandes de lecture), sinon null. */
+export const loadedPlayer = () => mod;
+
 /** Lecteur affiché en grand (pas en miniature) ; faux tant que le module n'est pas chargé. */
 export const isPlayerFull = () => !!mod && mod.isPlayerFull();
 

@@ -178,6 +178,9 @@
  "1 jour": [
   "src/ui/forum.js"
  ],
+ "1 min": [
+  "src/ui/downloads.js"
+ ],
  "1 nouveau message": [
   "src/ui/partypanel.js"
  ],
@@ -439,6 +442,7 @@
   "src/data/rows.ts"
  ],
  "Accueil": [
+  "src/remote/phone.ts",
   "src/ui/constants.js",
   "src/ui/home.js",
   "src/ui/kids.js",
@@ -760,6 +764,9 @@
  "Afficher la liste des modèles": [
   "src/ui/model-combobox.js"
  ],
+ "Afficher le QR code": [
+  "src/ui/settings.js"
+ ],
  "Afficher le mot de passe": [
   "src/ui/auth-ui.js",
   "src/ui/foyer-join.js"
@@ -884,6 +891,7 @@
   "src/ui/shareDialog.js"
  ],
  "Ajouté": [
+  "src/ui/downloads.js",
   "src/ui/migrationReport.js",
   "src/ui/socialCard.js"
  ],
@@ -968,6 +976,9 @@
  ],
  "Analyse de la parole… {seconds} / {target} s de lecture": [
   "src/player/panels.js"
+ ],
+ "Analyse faite sur ton appareil : l’image n’est ni envoyée ni gardée.": [
+  "src/player/whoView.ts"
  ],
  "Analyse lancée : laisse la lecture avancer": [
   "src/player/sessionTracks.js"
@@ -1175,6 +1186,12 @@
  "App": [
   "src/ui/androidBack.js"
  ],
+ "Appairage expiré. Sur l’écran, ouvre Réglages › Lecture › Télécommande et scanne le QR code.": [
+  "src/remote/phone.ts"
+ ],
+ "Appairage…": [
+  "src/remote/phone.ts"
+ ],
  "Appareil du compte": [
   "src/player/sessionPlay.js"
  ],
@@ -1231,6 +1248,9 @@
  "Arbre de parrainage": [
   "src/ui/admin/users.js"
  ],
+ "Arrêter": [
+  "src/remote/phone.ts"
+ ],
  "Arrêter la série": [
   "src/ui/eveningActions.js",
   "src/ui/eveningCard.js"
@@ -1280,6 +1300,7 @@
  ],
  "Aucun": [
   "src/player/panels.js",
+  "src/remote/phone.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js"
  ],
@@ -1514,6 +1535,9 @@
  "Aucun téléchargement pour l’instant.": [
   "src/ui/settings-downloads.js"
  ],
+ "Aucun visage assez net sur cette image.": [
+  "src/player/whoView.ts"
+ ],
  "Aucun visionnage dans l’historique de ce serveur.": [
   "src/data/migration/plex.ts"
  ],
@@ -1713,6 +1737,7 @@
  "Audio": [
   "src/player/panels.js",
   "src/player/sessionActions.js",
+  "src/remote/phone.ts",
   "src/ui/guestplayer.js",
   "src/ui/settings-ui.js",
   "src/ui/tvControls.js",
@@ -1828,6 +1853,7 @@
   "src/ui/guestplayer.js"
  ],
  "Avancer de 10 secondes": [
+  "src/remote/phone.ts",
   "src/ui/shareDialog.js"
  ],
  "Avant 1970": [
@@ -1944,7 +1970,8 @@
   "src/ui/forum.js"
  ],
  "Bas": [
-  "src/player/panels.js"
+  "src/player/panels.js",
+  "src/remote/phone.ts"
  ],
  "Bas débit": [
   "src/data/tvBox.ts"
@@ -2173,6 +2200,9 @@
  "Calcul sur {detailed} titre{v} sur {titles} avec leur fiche TMDB.": [
   "src/ui/stats.js"
  ],
+ "Calcul…": [
+  "src/ui/downloads.js"
+ ],
  "Calendrier": [
   "src/ui/calendar.js",
   "src/ui/topnav.js"
@@ -2240,6 +2270,9 @@
  ],
  "Catégories de réglages": [
   "src/ui/settings-ui.js"
+ ],
+ "Ce QR code a expiré ou a déjà servi. Scanne celui qui est affiché sur l’écran.": [
+  "src/remote/phone.ts"
  ],
  "Ce billet a déjà été utilisé : chaque billet ouvre un seul compte.": [
   "src/ui/referral-join.js"
@@ -2567,6 +2600,9 @@
  "Cet identifiant n’est pas valide : e-mail ou pseudo.": [
   "src/ui/foyer-join.js"
  ],
+ "Cet écran a déjà 4 télécommandes. Déconnecte-en une depuis l’écran, puis scanne à nouveau.": [
+  "src/remote/phone.ts"
+ ],
  "Cette action est impossible pour le moment.": [
   "src/data/eveningForm.ts"
  ],
@@ -2661,6 +2697,9 @@
  ],
  "Cette source (torrent ou lien protégé) ne peut pas être envoyée aux invités par lien : choisis une source débridée ou un lien direct.": [
   "src/ui/partypanel.js"
+ ],
+ "Cette source ne permet pas d’analyser l’image.": [
+  "src/player/whoView.ts"
  ],
  "Cette source ne s’ouvre pas dans un lecteur externe : lecture intégrée.": [
   "src/player/externalScreen.js"
@@ -3381,6 +3420,9 @@
  "Commencer à regarder": [
   "src/ui/foyer-join.js"
  ],
+ "Commencé": [
+  "src/ui/downloads.js"
+ ],
  "Commentaire": [
   "src/player/trackgroups.ts"
  ],
@@ -3653,6 +3695,7 @@
   "src/ui/partyjoin.js"
  ],
  "Connexion…": [
+  "src/remote/phone.ts",
   "src/ui/settings-media.js"
  ],
  "Connu pour {v}": [
@@ -3832,6 +3875,7 @@
  ],
  "Couper le son": [
   "index.html",
+  "src/remote/phone.ts",
   "src/ui/player.js",
   "src/ui/preview.js"
  ],
@@ -4205,6 +4249,9 @@
  "Descendre la source {name}": [
   "src/ui/settings-sources.js"
  ],
+ "Descendre {label} dans la file": [
+  "src/ui/downloads.js"
+ ],
  "Descendre {name}": [
   "src/ui/settings-media.js"
  ],
@@ -4419,12 +4466,21 @@
  "Dossier : <b>{folder}</b>": [
   "src/ui/downloads.js"
  ],
+ "Dossier Téléchargements du navigateur": [
+  "src/ui/downloads.js"
+ ],
+ "Dossier de téléchargement de l’app": [
+  "src/ui/downloads.js"
+ ],
  "Dossier introuvable : branche le disque ou reconnecte le partage réseau.": [
   "src/mediaServers/folder.ts"
  ],
  "Dossier introuvable à cette adresse.": [
   "src/mediaServers/ftp.ts",
   "src/mediaServers/webdav.ts"
+ ],
+ "Dossier « {name} »": [
+  "src/ui/downloads.js"
  ],
  "Doublé dans ma langue (VF)": [
   "src/data/langRules.ts"
@@ -4451,6 +4507,9 @@
  "Drift": [
   "src/data/avatars.ts"
  ],
+ "Droite": [
+  "src/remote/phone.ts"
+ ],
  "Du plus fort au plus faible : la langue retenue pour une série, puis la règle de son genre, puis les réglages ci-dessus.": [
   "src/ui/settings-langrules.js"
  ],
@@ -4476,6 +4535,7 @@
  "Débit": [
   "src/player/sessionActions.js",
   "src/sources/rank.ts",
+  "src/ui/downloads.js",
   "src/ui/guestplayer.js",
   "src/ui/tvControls.js"
  ],
@@ -4494,6 +4554,9 @@
  "Débit mesuré : {v} Mb/s (gardé 24 h).": [
   "src/ui/settings.js"
  ],
+ "Débit réseau sur la dernière minute": [
+  "src/ui/downloads.js"
+ ],
  "Déblocage de lien": [
   "src/data/adminModel.ts"
  ],
@@ -4501,7 +4564,8 @@
   "src/player/sessionPlay.js"
  ],
  "Débrideur": [
-  "src/sources/info.ts"
+  "src/sources/info.ts",
+  "src/ui/downloads.js"
  ],
  "Débrideur injoignable pour l’instant. Réessaie dans un moment.": [
   "src/mediaServers/debridLibrary.ts"
@@ -4546,10 +4610,17 @@
   "src/player/sessionActions.js"
  ],
  "Déconnecter": [
+  "src/ui/remoteDialog.js",
   "src/ui/syncTrakt.js"
+ ],
+ "Déconnecter tous les téléphones": [
+  "src/ui/remoteDialog.js"
  ],
  "Déconnecter {s} ?": [
   "src/ui/syncTrakt.js"
+ ],
+ "Déconnecté": [
+  "src/remote/phone.ts"
  ],
  "Déconnecté du salon.": [
   "src/ui/partylobby.js",
@@ -4777,6 +4848,9 @@
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js"
  ],
+ "Emplacement": [
+  "src/ui/downloads.js"
+ ],
  "En DVD / Blu-ray": [
   "src/data/calendar.ts"
  ],
@@ -4830,7 +4904,6 @@
  ],
  "En cours": [
   "src/player/panels.js",
-  "src/ui/downloads.js",
   "src/ui/ficheModel.js",
   "src/ui/forum.js",
   "src/ui/migration.js"
@@ -4907,11 +4980,15 @@
  "En pause": [
   "src/downloads/viewModel.ts",
   "src/ui/downloadBtn.js",
+  "src/ui/downloads.js",
   "src/ui/settings-media.js",
   "src/ui/socialFmt.js"
  ],
  "En pause : ses films et séries ne sont pas proposés.": [
   "src/ui/settings-media.js"
+ ],
+ "En pause : {reason}": [
+  "src/ui/downloads.js"
  ],
  "En pause · {since}": [
   "src/ui/socialFmt.js"
@@ -5396,6 +5473,7 @@
   "src/player/miniview.js",
   "src/player/offlinePlay.ts",
   "src/player/sessionFailover.js",
+  "src/player/whoView.ts",
   "src/ui/admin-dialog.js",
   "src/ui/admin/community.js",
   "src/ui/auth-ui.js",
@@ -5512,6 +5590,9 @@
  "Fil d’Ariane": [
   "src/ui/forum.js"
  ],
+ "File d’attente": [
+  "src/ui/downloads.js"
+ ],
  "Filler": [
   "src/player/panels.js",
   "src/ui/ficheSections.js"
@@ -5541,6 +5622,9 @@
   "src/ui/socialProfile.js",
   "src/ui/tiles.js",
   "src/ui/util.js"
+ ],
+ "Filmographie": [
+  "src/player/whoView.ts"
  ],
  "Filmographie complète": [
   "src/ui/person.js"
@@ -5763,6 +5847,9 @@
  "Gardé chiffré sur le serveur, jamais envoyé aux apps.": [
   "src/ui/admin/services.js"
  ],
+ "Gauche": [
+  "src/remote/phone.ts"
+ ],
  "Genre": [
   "src/ui/addonCatalogPage.js",
   "src/ui/discover.js"
@@ -5788,6 +5875,9 @@
  "Go": [
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js"
+ ],
+ "Go/s": [
+  "src/downloads/speed.ts"
  ],
  "Grand": [
   "src/ui/settings.js"
@@ -5912,7 +6002,8 @@
   "src/ui/forum.js"
  ],
  "Haut": [
-  "src/player/panels.js"
+  "src/player/panels.js",
+  "src/remote/phone.ts"
  ],
  "Havoc": [
   "src/data/avatars.ts"
@@ -6231,6 +6322,9 @@
  "Impossible de marquer la série : {err}": [
   "src/ui/ctxmenu.js"
  ],
+ "Impossible de préparer le code. Vérifie la connexion puis rouvre cette fenêtre.": [
+  "src/ui/remoteDialog.js"
+ ],
  "Impossible de rejoindre le salon.": [
   "src/ui/partylobby.js"
  ],
@@ -6245,6 +6339,9 @@
  ],
  "Impossible d’obtenir le fichier pour le moment.": [
   "src/downloads/viewModel.ts"
+ ],
+ "Impossible d’ouvrir le dossier : mets l’application à jour, ou ouvre-le depuis l’explorateur.": [
+  "src/ui/downloads.js"
  ],
  "Impossible d’écrire le fichier sur l’appareil.": [
   "src/downloads/viewModel.ts"
@@ -6609,8 +6706,14 @@
  "Je cherche d’après ta description…": [
   "src/ui/search.js"
  ],
+ "Je ne reconnais personne du casting avec certitude.": [
+  "src/player/whoView.ts"
+ ],
  "Je participe": [
   "src/ui/forum.js"
+ ],
+ "Je regarde qui est à l’écran…": [
+  "src/player/whoView.ts"
  ],
  "Je suis le titulaire du compte": [
   "src/ui/subscribe-ui.js"
@@ -6707,6 +6810,9 @@
   "src/data/appUpdate.ts",
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js"
+ ],
+ "Ko/s": [
+  "src/downloads/speed.ts"
  ],
  "Kodi ({host})": [
   "src/ui/settings-media.js"
@@ -6809,6 +6915,9 @@
  "La recherche ne répond pas. Réessaie.": [
   "src/ui/socialProfile.js"
  ],
+ "La reconnaissance n’est pas disponible ici.": [
+  "src/player/whoView.ts"
+ ],
  "La remise du billet de parrainage vaut pour le tarif de base.": [
   "src/ui/subscribe-ui.js"
  ],
@@ -6835,6 +6944,12 @@
  ],
  "La taille de cette saison est introuvable : le téléchargement n’est pas lancé.": [
   "src/ui/downloadBtn.js"
+ ],
+ "La télécommande est ouverte dans un autre onglet.": [
+  "src/remote/phone.ts"
+ ],
+ "La télécommande n’est pas disponible sur ce serveur.": [
+  "src/ui/remoteDialog.js"
  ],
  "La vidéo de ce fichier (HEVC, AV1…) n’est pas lue par ce navigateur.": [
   "src/player/offlinePlay.ts"
@@ -7028,6 +7143,9 @@
  ],
  "Le code a expiré. Recommence.": [
   "src/ui/syncTrakt.js"
+ ],
+ "Le code change toutes les 5 minutes et ne sert qu’une fois. Aucun compte n’est demandé sur le téléphone.": [
+  "src/ui/remoteDialog.js"
  ],
  "Le code compte 4 chiffres.": [
   "src/ui/settings.js"
@@ -7377,6 +7495,7 @@
   "src/player/sessionFailover.js",
   "src/player/sessionPlay.js",
   "src/player/ui.js",
+  "src/remote/phone.ts",
   "src/ui/addonFiche.js",
   "src/ui/ctxmenu.js",
   "src/ui/fiche.js",
@@ -7441,6 +7560,7 @@
   "src/data/migration/addons.ts"
  ],
  "Lecture en cours": [
+  "src/remote/phone.ts",
   "src/ui/migration.js",
   "src/ui/settings-media.js"
  ],
@@ -7464,6 +7584,9 @@
  ],
  "Lecture impossible.": [
   "src/ui/settings-media.js"
+ ],
+ "Lecture ou pause": [
+  "src/remote/phone.ts"
  ],
  "Lecture partagée impossible sur cet appareil.": [
   "src/party/join.ts"
@@ -8123,6 +8246,12 @@
  "L’ordre est la priorité : l’extension 1 est interrogée en premier.": [
   "src/ui/settings-sources.js"
  ],
+ "L’écran a déconnecté ce téléphone. Scanne à nouveau le QR code pour le piloter.": [
+  "src/remote/phone.ts"
+ ],
+ "L’écran ne répond pas : vérifie que Laststream y est ouvert.": [
+  "src/remote/phone.ts"
+ ],
  "L’émission de la soirée": [
   "src/ui/shows.js"
  ],
@@ -8553,6 +8682,7 @@
   "src/ui/socialCard.js"
  ],
  "Mettre en pause": [
+  "src/ui/downloads.js",
   "src/ui/migration.js"
  ],
  "Mettre en pause le téléchargement": [
@@ -8629,6 +8759,9 @@
   "src/data/appUpdate.ts",
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js"
+ ],
+ "Mo/s": [
+  "src/downloads/speed.ts"
  ],
  "Mode cinéma": [
   "src/player/cinemaView.ts",
@@ -8786,6 +8919,9 @@
  "Monter la source {name}": [
   "src/ui/settings-sources.js"
  ],
+ "Monter {label} dans la file": [
+  "src/ui/downloads.js"
+ ],
  "Monter {name}": [
   "src/ui/settings-media.js"
  ],
@@ -8869,6 +9005,9 @@
  "Mémoire": [
   "src/ui/admin/platform.js"
  ],
+ "Mémoire de l’appareil (dossier privé de l’app)": [
+  "src/ui/downloads.js"
+ ],
  "Mémoire tampon": [
   "src/ui/settings.js"
  ],
@@ -8888,6 +9027,12 @@
  "Natalia Spivak": [
   "src/data/avatars.ts"
  ],
+ "Navigateur": [
+  "src/remote/phone.ts"
+ ],
+ "Navigation": [
+  "src/remote/phone.ts"
+ ],
  "Navigation principale": [
   "src/ui/home.js"
  ],
@@ -8906,6 +9051,9 @@
  ],
  "Ne plus suivre": [
   "src/ui/follows.js"
+ ],
+ "Ne plus utiliser la télécommande sur cet écran": [
+  "src/ui/remoteDialog.js"
  ],
  "Ne renvoie que des torrents : aucune source lisible": [
   "src/ui/settings-sources.js"
@@ -9226,6 +9374,9 @@
  "N’ajoute jamais ta clé de débrideur dans l’adresse d’un addon : elle serait appelée depuis cet appareil.": [
   "src/ui/addonCatalogSettings.js"
  ],
+ "OK": [
+  "src/remote/phone.ts"
+ ],
  "OK : choisir · Retour : fermer": [
   "src/ui/downloads.js"
  ],
@@ -9354,6 +9505,9 @@
  ],
  "Ouvrir la fiche : {title}": [
   "src/ui/sharedList.js"
+ ],
+ "Ouvrir le dossier": [
+  "src/ui/downloads.js"
  ],
  "Ouvrir le salon": [
   "src/ui/eveningCard.js",
@@ -9529,6 +9683,9 @@
  "Pas de bande-annonce pour ce titre": [
   "src/ui/ctxmenu.js"
  ],
+ "Pas de connexion. Vérifie le réseau puis scanne à nouveau.": [
+  "src/remote/phone.ts"
+ ],
  "Pas de dates de visionnage sur cet appareil : le graphique apparaît avec l’historique du compte.": [
   "src/ui/stats.js"
  ],
@@ -9571,6 +9728,9 @@
  ],
  "Pas d’abonnement en cours.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Pas d’image à analyser pour l’instant.": [
+  "src/player/whoView.ts"
  ],
  "Pas encore assez de dates de lecture.": [
   "src/ui/stats.js"
@@ -9641,6 +9801,9 @@
  "Passages automatiques du serveur et purges de cache.": [
   "src/ui/admin/platform.js"
  ],
+ "Passer": [
+  "src/remote/phone.ts"
+ ],
  "Passer la scène post-générique": [
   "src/player/skip.ts"
  ],
@@ -9682,6 +9845,7 @@
   "index.html",
   "src/player/miniview.js",
   "src/player/ui.js",
+  "src/remote/phone.ts",
   "src/ui/player.js"
  ],
  "Pause (Espace)": [
@@ -9771,8 +9935,15 @@
  "Photos": [
   "src/ui/person.js"
  ],
+ "Pic : {peak}": [
+  "src/ui/downloads.js"
+ ],
  "Pilotage": [
   "src/ui/admin/sections.js"
+ ],
+ "Piloter avec mon téléphone": [
+  "src/ui/remoteDialog.js",
+  "src/ui/settings.js"
  ],
  "Piste audio": [
   "index.html",
@@ -9793,6 +9964,9 @@
  ],
  "Pixel art (visages)": [
   "src/data/avatars.ts"
+ ],
+ "Place de {label} dans la file": [
+  "src/ui/downloads.js"
  ],
  "Plafond : {h}.": [
   "src/ui/settings.js"
@@ -9955,6 +10129,7 @@
  "Position": [
   "src/player/panels.js",
   "src/player/ui.js",
+  "src/remote/phone.ts",
   "src/ui/guestplayer.js"
  ],
  "Position dans le film": [
@@ -10244,8 +10419,14 @@
  "Préparation de la connexion…": [
   "src/ui/settings-media.js"
  ],
+ "Préparation de la reconnaissance (environ 13 Mo, la première fois seulement)…": [
+  "src/player/whoView.ts"
+ ],
  "Préparation de la saison": [
   "src/ui/downloadBtn.js"
+ ],
+ "Préparation du code…": [
+  "src/ui/remoteDialog.js"
  ],
  "Préparation du fichier": [
   "src/player/session.js"
@@ -10364,6 +10545,9 @@
  "QR code": [
   "src/ui/shareDialog.js"
  ],
+ "QR code de la télécommande": [
+  "src/ui/remoteDialog.js"
+ ],
  "QR code du lien": [
   "src/ui/qrcode.js"
  ],
@@ -10445,6 +10629,9 @@
  "Qui contrôle la lecture": [
   "src/ui/partylobby.js",
   "src/ui/partypanel.js"
+ ],
+ "Qui est à l’écran ?": [
+  "src/player/ui.js"
  ],
  "Qui peut m’écrire": [
   "src/ui/socialProfile.js"
@@ -10664,6 +10851,12 @@
  "Rechercher parmi les titres masqués": [
   "src/ui/hidden.js"
  ],
+ "Rechercher sur l’écran": [
+  "src/remote/phone.ts"
+ ],
+ "Rechercher sur l’écran…": [
+  "src/remote/phone.ts"
+ ],
  "Rechercher un avatar": [
   "src/ui/avatar-studio.js"
  ],
@@ -10768,11 +10961,15 @@
  "Reconnecter": [
   "src/ui/syncTrakt.js"
  ],
+ "Reconnexion…": [
+  "src/remote/phone.ts"
+ ],
  "Reculer de 10 s": [
   "src/player/ui.js",
   "src/ui/guestplayer.js"
  ],
  "Reculer de 10 secondes": [
+  "src/remote/phone.ts",
   "src/ui/shareDialog.js"
  ],
  "Redemander": [
@@ -10950,6 +11147,7 @@
  ],
  "Reprendre": [
   "src/ui/ctxmenu.js",
+  "src/ui/downloads.js",
   "src/ui/hero.js",
   "src/ui/migration.js"
  ],
@@ -11129,6 +11327,7 @@
  ],
  "Retour": [
   "src/player/externalScreen.js",
+  "src/remote/phone.ts",
   "src/ui/avatar-studio.js",
   "src/ui/fiche.js",
   "src/ui/foyer-join.js",
@@ -11611,6 +11810,9 @@
  "Répéter": [
   "src/ui/eveningForm.js"
  ],
+ "Réseau": [
+  "src/ui/downloads.js"
+ ],
  "Réseau coupé : reprise automatique au retour du réseau.": [
   "src/ui/downloadBtn.js"
  ],
@@ -11931,6 +12133,12 @@
  ],
  "Sauvegarde Nuvio": [
   "src/ui/migration.js"
+ ],
+ "Scanne ce code avec l’appareil photo de ton téléphone : il devient la télécommande de cet écran (flèches, recherche au clavier, lecture, langues et volume).": [
+  "src/ui/remoteDialog.js"
+ ],
+ "Scanne le QR code affiché sur l’écran (Réglages › Lecture › Télécommande).": [
+  "src/remote/phone.ts"
  ],
  "Scanne pour ouvrir la fiche.": [
   "src/ui/shareDialog.js"
@@ -12383,6 +12591,7 @@
   "src/player/shell.ts",
   "src/player/trackgroups.ts",
   "src/player/tracks.ts",
+  "src/remote/phone.ts",
   "src/ui/guestsubs.js",
   "src/ui/settings.js",
   "src/ui/tvControls.js",
@@ -12512,6 +12721,9 @@
  ],
  "Stockage de l’appareil plein : addon non enregistré.": [
   "src/data/migration/addons.ts"
+ ],
+ "Stockage du navigateur (hors connexion)": [
+  "src/ui/downloads.js"
  ],
  "Stockage en ligne": [
   "src/ui/sourceCatalog.js"
@@ -13060,6 +13272,9 @@
  "Temps regardé": [
   "src/ui/stats.js"
  ],
+ "Temps restant": [
+  "src/ui/downloads.js"
+ ],
  "Temps écoulé / restant": [
   "src/player/ui.js"
  ],
@@ -13098,6 +13313,9 @@
  ],
  "Terminé ?": [
   "src/player/ui.js"
+ ],
+ "Terminé {when}": [
+  "src/ui/downloads.js"
  ],
  "Terminée": [
   "src/ui/admin/platform.js",
@@ -13972,6 +14190,9 @@
  "Téléchargement confié au navigateur · {label}": [
   "src/ui/deviceSave.js"
  ],
+ "Téléchargement en cours": [
+  "src/ui/downloads.js"
+ ],
  "Téléchargement impossible pour le moment. Réessaie plus tard.": [
   "src/data/appUpdate.ts"
  ],
@@ -14048,8 +14269,7 @@
  ],
  "Téléchargé": [
   "src/downloads/viewModel.ts",
-  "src/ui/downloadBtn.js",
-  "src/ui/downloads.js"
+  "src/ui/downloadBtn.js"
  ],
  "Téléchargé : {ep}, ouvrir le menu": [
   "src/ui/downloadBtn.js"
@@ -14061,12 +14281,25 @@
  "Téléchargés": [
   "src/ui/home.js"
  ],
+ "Télécommande": [
+  "src/remote/phone.ts",
+  "src/ui/settings.js"
+ ],
+ "Télécommande indisponible.": [
+  "src/ui/settings.js"
+ ],
  "Téléfilm": [
   "src/data/homeFilters.ts",
   "src/ui/constants.js"
  ],
  "Télénovelas": [
   "src/data/homeFilters.ts"
+ ],
+ "Téléphone": [
+  "src/remote/screen.ts"
+ ],
+ "Téléphones appairés": [
+  "src/ui/remoteDialog.js"
  ],
  "Téléréalité": [
   "src/data/homeFilters.ts",
@@ -14093,6 +14326,9 @@
  ],
  "Umbra": [
   "src/data/avatars.ts"
+ ],
+ "Un QR code à scanner : ton téléphone devient la télécommande de cet écran, sans compte à saisir.": [
+  "src/ui/settings.js"
  ],
  "Un accès a déjà été créé avec cette invitation. Si c’était toi, connecte-toi simplement avec ton identifiant.": [
   "src/ui/foyer-join.js"
@@ -14502,6 +14738,9 @@
  "Voir tous les salons": [
   "src/ui/parties.js"
  ],
+ "Voir tout le casting": [
+  "src/player/whoView.ts"
+ ],
  "Voir toute sa bibliothèque": [
   "src/ui/socialCard.js"
  ],
@@ -14514,6 +14753,7 @@
  "Volume": [
   "index.html",
   "src/player/ui.js",
+  "src/remote/phone.ts",
   "src/ui/guestplayer.js"
  ],
  "Volume {v} %": [
@@ -14798,6 +15038,9 @@
  "aujourd’hui": [
   "src/ui/dates.js"
  ],
+ "aujourd’hui à {time}": [
+  "src/ui/downloads.js"
+ ],
  "auteur inconnu": [
   "src/ui/admin/community.js"
  ],
@@ -14876,6 +15119,7 @@
   "src/ui/settings.js"
  ],
  "connecté": [
+  "src/ui/remoteDialog.js",
   "src/ui/syncTrakt.js"
  ],
  "coréens": [
@@ -14891,6 +15135,9 @@
  ],
  "dans 4 h": [
   "src/ui/socialProfileModel.js"
+ ],
+ "dans le rôle de {role}": [
+  "src/player/whoView.ts"
  ],
  "dans un titre": [
   "src/ui/socialConvDom.js"
@@ -15090,8 +15337,14 @@
  "h {v} restantes": [
   "src/player/playbackSocial.ts"
  ],
+ "hier à {time}": [
+  "src/ui/downloads.js"
+ ],
  "hors langue du salon": [
   "src/player/sessionFailover.js"
+ ],
+ "hors ligne": [
+  "src/ui/remoteDialog.js"
  ],
  "https://addon.exemple/manifest.json ou stremio://…": [
   "src/ui/settings-sources.js"
@@ -15301,6 +15554,9 @@
  ],
  "peut-être": [
   "src/ui/eveningCard.js"
+ ],
+ "plus de 99 h": [
+  "src/downloads/speed.ts"
  ],
  "pour aller plus loin, sans plafond": [
   "src/ui/subscribe-ui.js"
@@ -15633,6 +15889,9 @@
  "{ctx} de contexte": [
   "src/ui/model-combobox.js"
  ],
+ "{day} à {time}": [
+  "src/ui/downloads.js"
+ ],
  "{done} téléchargé": [
   "src/ui/downloadBtn.js"
  ],
@@ -15656,6 +15915,9 @@
  ],
  "{free} disponible": [
   "src/ui/invites.js"
+ ],
+ "{free} libres sur le disque": [
+  "src/ui/downloads.js"
  ],
  "{full} est maintenant ton ami.": [
   "src/ui/socialSidebar.js"
@@ -15818,6 +16080,9 @@
  "{name} n’a rien partagé avec toi pour l’instant.": [
   "src/ui/friendLibrary.js"
  ],
+ "{name} pilote Laststream": [
+  "src/remote/screen.ts"
+ ],
  "{name} te recommande": [
   "src/ui/publicTitle.js"
  ],
@@ -15838,6 +16103,10 @@
  "{name}, saison {n}, épisode {episode_number}, {air_date}": [
   "src/ui/ficheSections.js"
  ],
+ "{name}, voir sa filmographie": [
+  "src/player/panels.js",
+  "src/player/whoView.ts"
+ ],
  "{name}, {v} sur {n}": [
   "src/ui/hero.js"
  ],
@@ -15846,6 +16115,9 @@
  ],
  "{note} · Source avec un son lisible : {view}": [
   "src/player/webaudio/controller.ts"
+ ],
+ "{n} acteur reconnu\u0005{n} acteurs reconnus": [
+  "src/player/whoView.ts"
  ],
  "{n} ami{v} choisi{v} (de {GROUP_MEMBERS_MIN} à {GROUP_MEMBERS_MAX})": [
   "src/ui/socialConvList.js"
@@ -16453,8 +16725,14 @@
  "Économique": [
   "src/ui/model-combobox.js"
  ],
+ "Écran connecté": [
+  "src/remote/phone.ts"
+ ],
  "Écran détecté : {screenShortSide} px de hauteur → plafond {h}.": [
   "src/ui/settings.js"
+ ],
+ "Écran hors ligne": [
+  "src/remote/phone.ts"
  ],
  "Écran non détecté : aucun plafond.": [
   "src/ui/settings.js"
@@ -16521,7 +16799,8 @@
   "src/ui/partyCreate.js"
  ],
  "Épisode suivant": [
-  "src/player/ui.js"
+  "src/player/ui.js",
+  "src/remote/phone.ts"
  ],
  "Épisode suivant ·": [
   "src/player/episodes.ts"
