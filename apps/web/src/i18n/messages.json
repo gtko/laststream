@@ -1166,6 +1166,9 @@
   "src/ui/hover.js",
   "src/ui/preview.js"
  ],
+ "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": [
+  "src/ui/settings.js"
+ ],
  "Apex": [
   "src/data/avatars.ts"
  ],
@@ -1917,6 +1920,9 @@
  "Bande-annonce indisponible": [
   "src/ui/fragments.js",
   "src/ui/modal.js"
+ ],
+ "Bandes-annonces en fond": [
+  "src/ui/settings.js"
  ],
  "Bandes-annonces et bonus": [
   "src/ui/fiche.js"
@@ -4718,6 +4724,9 @@
  "D’après la dernière lecture de chaque titre, à l’heure locale.": [
   "src/ui/stats.js"
  ],
+ "D’après ta description": [
+  "src/ui/search.js"
+ ],
  "D’après {n} titres notés, vus ou dans ta liste.": [
   "src/ui/taste.js"
  ],
@@ -5994,6 +6003,9 @@
  "Hôte</em>": [
   "src/ui/partypanel.js"
  ],
+ "IA": [
+  "src/ui/search.js"
+ ],
  "IMDb (nouvel onglet)": [
   "src/ui/person.js"
  ],
@@ -6593,6 +6605,9 @@
  "Jaune": [
   "src/player/panels.js",
   "src/ui/avatar-studio.js"
+ ],
+ "Je cherche d’après ta description…": [
+  "src/ui/search.js"
  ],
  "Je participe": [
   "src/ui/forum.js"
@@ -15936,6 +15951,9 @@
  ],
  "{n} titre réaffiché\u0005{n} titres réaffichés": [
   "src/ui/hidden.js"
+ ],
+ "{n} titre trouvé d’après ta description\u0005{n} titres trouvés d’après ta description": [
+  "src/ui/search.js"
  ],
  "{n} titres de liste": [
   "src/ui/syncTrakt.js"

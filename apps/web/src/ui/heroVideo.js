@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { FICHE_IDLE_MS, REDUCE, STILL } from './constants.js';
+import { FICHE_IDLE_MS, REDUCE, STILL, ambientOn } from './constants.js';
 import { detailEl, modal } from './dom.js';
 import { ambientSrc, fitPreview, paintSound, postYT, setPreviewSound } from './preview.js';
 import { textFade } from './playback.js';
@@ -28,7 +28,7 @@ export function heroVideoStop() {
  */
 export function heroVideoSetup(m, auto = null) {
   heroVideoStop();
-  if (!m.trailer || REDUCE || STILL) return;
+  if (!m.trailer || REDUCE || STILL || !ambientOn()) return;
   const bg = detailEl.querySelector('.f-bg');
   const hero = detailEl.querySelector('.f-first');
   if (!bg || !hero) return;
