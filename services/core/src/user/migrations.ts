@@ -1228,6 +1228,38 @@ export const MIGRATIONS: readonly Migration[] = [
   },
   {
     version: 42,
+    name: 'séances de choix à plusieurs : pile partagée par le foyer, votes garder ou passer',
+    sql: `
+      -- Une séance par soirée et par compte (LAST-1693) : pile de titres (JSON), participants (profils du compte), votes.
+      CREATE TABLE pick_sessions (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        created_by TEXT NOT NULL,
+        filters TEXT NOT NULL,
+        deck TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL,
+        ended_at INTEGER
+      );
+      CREATE INDEX pick_sessions_account ON pick_sessions(account_id, created_at);
+      CREATE TABLE pick_members (
+        session_id TEXT NOT NULL REFERENCES pick_sessions(id) ON DELETE CASCADE,
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        joined_at INTEGER NOT NULL,
+        PRIMARY KEY (session_id, profile_id)
+      );
+      CREATE TABLE pick_votes (
+        session_id TEXT NOT NULL REFERENCES pick_sessions(id) ON DELETE CASCADE,
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        item TEXT NOT NULL,
+        vote INTEGER NOT NULL CHECK (vote IN (0, 1)),
+        voted_at INTEGER NOT NULL,
+        PRIMARY KEY (session_id, profile_id, item)
+      );
+    `,
+  },
+  {
+    version: 43,
     name: 'liste « À regarder plus tard » séparée de la bibliothèque, synchronisée avec Trakt et Simkl',
     sql: `
       -- La bibliothèque reste la collection du profil ; « À regarder plus tard » est une liste à part (même forme, sans partage).

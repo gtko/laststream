@@ -558,6 +558,9 @@
  "Action · mode élevé": [
   "src/ui/admin-palette.js"
  ],
+ "Action, poursuites, explosions": [
+  "src/data/pick.ts"
+ ],
  "Actions": [
   "src/data/adminPalette.ts",
   "src/ui/admin/system.js"
@@ -748,6 +751,9 @@
  ],
  "Adresse lastAddon invalide.": [
   "src/data/config.ts"
+ ],
+ "Adrénaline": [
+  "src/data/pick.ts"
  ],
  "Aegis": [
   "src/data/avatars.ts"
@@ -1856,6 +1862,9 @@
  "Autres applis": [
   "src/ui/shareDialog.js"
  ],
+ "Autres mondes, science-fiction, fantastique": [
+  "src/data/pick.ts"
+ ],
  "Avancer de 0,1 s": [
   "src/player/panels.js"
  ],
@@ -1944,7 +1953,8 @@
  "Bande-annonce": [
   "src/ui/ctxmenu.js",
   "src/ui/ficheModel.js",
-  "src/ui/fragments.js"
+  "src/ui/fragments.js",
+  "src/ui/pickSwipe.js"
  ],
  "Bande-annonce : {name}": [
   "src/ui/hover.js",
@@ -2488,6 +2498,9 @@
  "Ce que voient tes amis": [
   "src/ui/socialProfile.js"
  ],
+ "Ce qui a guidé ton choix : {genres}": [
+  "src/ui/pickDuel.js"
+ ],
  "Ce qui demande ton attention, puis l’état du serveur en un coup d’œil.": [
   "src/ui/admin/pilotage.js"
  ],
@@ -2750,6 +2763,12 @@
  "Chacun son profil, sa liste et sa progression, sur la télé, le téléphone ou la tablette. Un seul abonnement couvre tout le foyer.": [
   "src/ui/cloud-promo.js"
  ],
+ "Chacun swipe sur son téléphone. C’est un match quand tout le monde garde le même titre.": [
+  "src/ui/pick.js"
+ ],
+ "Change d’humeur ou de durée, une autre pile t’attend.": [
+  "src/ui/pickSwipe.js"
+ ],
  "Change la langue ou les sous-titres pendant un épisode : les épisodes suivants les reprennent, sur tous tes appareils.": [
   "src/ui/settings-langrules.js"
  ],
@@ -2776,6 +2795,10 @@
  ],
  "Changer de source": [
   "src/player/panels.js"
+ ],
+ "Changer de sélection": [
+  "src/ui/pickDuel.js",
+  "src/ui/pickSwipe.js"
  ],
  "Changer de tag : une fois par mois, tes amis restent tes amis.": [
   "src/ui/socialProfile.js"
@@ -3031,6 +3054,13 @@
  "Choisir moi-même": [
   "src/player/ui.js"
  ],
+ "Choisir pour moi": [
+  "src/ui/pick.js",
+  "src/ui/topnav.js"
+ ],
+ "Choisir pour moi · Laststream": [
+  "src/ui/pick.js"
+ ],
  "Choisir un avatar": [
   "src/ui/avatar-studio.js"
  ],
@@ -3056,6 +3086,9 @@
  ],
  "Choisir une bannière": [
   "src/ui/socialProfile.js"
+ ],
+ "Choisir {title}": [
+  "src/ui/pickDuel.js"
  ],
  "Choisis 2 à {VOTE_MAX_OPTIONS} titres : le salon vote, le plus voté est lu.": [
   "src/ui/partylobby.js"
@@ -3426,6 +3459,9 @@
  "Commencé": [
   "src/ui/downloads.js"
  ],
+ "Comment choisir": [
+  "src/ui/pick.js"
+ ],
  "Commentaire": [
   "src/player/trackgroups.ts"
  ],
@@ -3717,6 +3753,9 @@
  ],
  "Contexte": [
   "src/ui/model-combobox.js"
+ ],
+ "Continuer": [
+  "src/ui/pickSwipe.js"
  ],
  "Continuer l'édition": [
   "src/ui/profile-editor.js"
@@ -4032,6 +4071,9 @@
  "C’est résilié : plus aucun prélèvement. Ton accès reste ouvert jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
  ],
+ "C’est un match !": [
+  "src/ui/pickSwipe.js"
+ ],
  "D'après ce que tu regardes": [
   "src/ui/avatar-studio.js"
  ],
@@ -4056,6 +4098,9 @@
  ],
  "Dans Kodi : Paramètres › Services › Contrôle, active « Autoriser le contrôle à distance par HTTP ». Kodi doit rester allumé pendant la lecture.": [
   "src/ui/settings-media.js"
+ ],
+ "Dans la même veine": [
+  "src/ui/pickDuel.js"
  ],
  "Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.": [
   "src/ui/sourceCatalog.js"
@@ -4267,6 +4312,9 @@
  ],
  "Deutsch": [
   "src/data/prefs.ts"
+ ],
+ "Deux titres côte à côte, tu choisis. En 5 tours, on trouve le bon.": [
+  "src/ui/pick.js"
  ],
  "Devenir ami avec {who} dès mon arrivée": [
   "src/ui/referral-join.js"
@@ -4518,10 +4566,14 @@
  ],
  "Durée": [
   "src/player/cinemaView.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.js",
+  "src/ui/pick.js"
  ],
  "Durée du titre {duration}": [
   "src/ui/shareDialog.js"
+ ],
+ "Durée d’un épisode": [
+  "src/ui/pick.js"
  ],
  "Durée {v}": [
   "src/ui/shareDialog.js"
@@ -4704,6 +4756,9 @@
  ],
  "Départ dans {left} s": [
   "src/ui/partylobby.js"
+ ],
+ "Départage-les en duel : deux à la fois, jusqu’au bon.": [
+  "src/ui/pickSwipe.js"
  ],
  "Déplacer : {name}": [
   "src/ui/forum.js"
@@ -4943,6 +4998,9 @@
  "En direct · {chan}": [
   "src/ui/shows.js"
  ],
+ "En famille": [
+  "src/data/pick.ts"
+ ],
  "En file d’attente…": [
   "src/ui/admin/platform.js"
  ],
@@ -5043,6 +5101,9 @@
  ],
  "Enquêtes et faits divers": [
   "src/data/rows.ts"
+ ],
+ "Enquêtes et mystères": [
+  "src/data/pick.ts"
  ],
  "Enregistrement dans « {name} » · {label}": [
   "src/ui/deviceSave.js"
@@ -5300,6 +5361,9 @@
  "Essayer une autre source": [
   "src/player/externalScreen.js",
   "src/player/sessionFailover.js"
+ ],
+ "Et maintenant ?": [
+  "src/ui/pickDuel.js"
  ],
  "Europe": [
   "src/ui/settings-media.js"
@@ -5644,6 +5708,7 @@
   "src/ui/libraryPage.js",
   "src/ui/parties.js",
   "src/ui/person.js",
+  "src/ui/pick.js",
   "src/ui/recs-ui.js",
   "src/ui/search.js",
   "src/ui/services.js",
@@ -5665,6 +5730,9 @@
  ],
  "Films et épisodes vus": [
   "src/ui/syncTrakt.js"
+ ],
+ "Films ou séries": [
+  "src/ui/pick.js"
  ],
  "Films populaires": [
   "src/data/featured.ts",
@@ -5822,6 +5890,9 @@
  "Freebox détectée sur cet appareil": [
   "src/ui/settings-tv.js"
  ],
+ "Frissons": [
+  "src/data/pick.ts"
+ ],
  "Full HD": [
   "src/ui/tvControls.js"
  ],
@@ -5842,6 +5913,7 @@
  ],
  "Garder": [
   "src/ui/eveningActions.js",
+  "src/ui/pickSwipe.js",
   "src/ui/socialProfile.js"
  ],
  "Garder le code": [
@@ -5853,8 +5925,21 @@
  "Garder mon abonnement": [
   "src/ui/subscribe-ui.js"
  ],
+ "Garder ou passer": [
+  "src/ui/pick.js",
+  "src/ui/pickSwipe.js"
+ ],
+ "Gardé": [
+  "src/ui/pickSwipe.js"
+ ],
  "Gardé chiffré sur le serveur, jamais envoyé aux apps.": [
   "src/ui/admin/services.js"
+ ],
+ "Gardé par {names}": [
+  "src/ui/pickSwipe.js"
+ ],
+ "Gardés ({n})": [
+  "src/ui/pickSwipe.js"
  ],
  "Gauche": [
   "src/remote/phone.ts"
@@ -6175,6 +6260,9 @@
  ],
  "Il ne t’en reste plus.": [
   "src/ui/shareModel.js"
+ ],
+ "Il n’en reste qu’un : c’est lui.": [
+  "src/ui/pickSwipe.js"
  ],
  "Il n’est plus valable. Demande à {who} d’en générer un nouveau : ça prend deux secondes.": [
   "src/ui/foyer-join.js"
@@ -6734,6 +6822,9 @@
  "Je suis le titulaire du compte": [
   "src/ui/subscribe-ui.js"
  ],
+ "Je veux pleurer": [
+  "src/data/pick.ts"
+ ],
  "Je viens": [
   "src/ui/eveningCard.js",
   "src/ui/homeSocialRows.js"
@@ -6925,6 +7016,9 @@
  "La page de configuration est celle de l’addon, pas celle de Laststream. Ne saisis ta clé de débrideur que dans les addons dont tu acceptes qu’ils débrident depuis leurs serveurs.": [
   "src/ui/addonConfig.js"
  ],
+ "La pile n’a pas pu être préparée.": [
+  "src/ui/pickSwipe.js"
+ ],
  "La piste utilisée en priorité. Dans cette langue, seuls les sous-titres forcés restent affichés.": [
   "src/ui/settings.js"
  ],
@@ -6961,6 +7055,9 @@
  ],
  "La synchro s’arrête pour ce profil. Rien n’est effacé, ni ici ni sur {s}.": [
   "src/ui/syncTrakt.js"
+ ],
+ "La séance est terminée": [
+  "src/ui/pickSwipe.js"
  ],
  "La sélection de la semaine": [
   "src/ui/homeEditorial.js"
@@ -7202,6 +7299,10 @@
  ],
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": [
   "src/downloads/viewModel.ts"
+ ],
+ "Le duel": [
+  "src/ui/pick.js",
+  "src/ui/pickDuel.js"
  ],
  "Le détail de l’erreur sera joint au message.": [
   "src/player/ui.js"
@@ -7635,6 +7736,9 @@
  "Leo": [
   "src/data/avatars.ts"
  ],
+ "Lequel te tente le plus ce soir ?": [
+  "src/ui/pickDuel.js"
+ ],
  "Les 20 derniers titres terminés": [
   "src/ui/socialProfile.js"
  ],
@@ -7696,6 +7800,9 @@
  "Les deux mots de passe ne sont pas identiques.": [
   "src/data/reset.ts"
  ],
+ "Les départager": [
+  "src/ui/pickSwipe.js"
+ ],
  "Les fichiers vont dans le dossier de téléchargements du navigateur. Choisir un dossier n’est possible qu’avec Chrome ou Edge sur ordinateur.": [
   "src/ui/downloads.js"
  ],
@@ -7731,6 +7838,9 @@
  ],
  "Les listes IPTV se règlent sur le profil principal, dans TV en direct.": [
   "src/ui/settings-media.js"
+ ],
+ "Les matchs arrivent au fur et à mesure que les autres swipent.": [
+  "src/ui/pickSwipe.js"
  ],
  "Les mieux notés": [
   "src/data/featured.ts",
@@ -8182,6 +8292,9 @@
  ],
  "Lyra": [
   "src/data/avatars.ts"
+ ],
+ "Léger": [
+  "src/data/pick.ts"
  ],
  "Léo": [
   "src/data/demo.ts"
@@ -8916,6 +9029,15 @@
   "src/ui/partylobby.js",
   "src/ui/partypanel.js"
  ],
+ "Moins de 2 h": [
+  "src/data/pick.ts"
+ ],
+ "Moins d’1 h 30": [
+  "src/data/pick.ts"
+ ],
+ "Moins d’1 h par épisode": [
+  "src/data/pick.ts"
+ ],
  "Mois": [
   "src/ui/calendarPage.js"
  ],
@@ -9376,6 +9498,9 @@
  "Nouvelle liste partagée": [
   "src/ui/shareDialog.js"
  ],
+ "Nouvelle pile": [
+  "src/ui/pickSwipe.js"
+ ],
  "Nouvelle saison": [
   "src/ui/tiles.js"
  ],
@@ -9434,6 +9559,12 @@
  ],
  "Ombre": [
   "src/player/panels.js"
+ ],
+ "On prépare le duel…": [
+  "src/ui/pickDuel.js"
+ ],
+ "On prépare ta pile…": [
+  "src/ui/pickSwipe.js"
  ],
  "On rembobine ton année…": [
   "src/ui/retro.js"
@@ -9538,7 +9669,9 @@
  ],
  "Ouvrir la fiche": [
   "src/ui/admin-palette.js",
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.js",
+  "src/ui/pickDuel.js",
+  "src/ui/pickSwipe.js"
  ],
  "Ouvrir la fiche : {title}": [
   "src/ui/sharedList.js"
@@ -9720,6 +9853,9 @@
  "Partie {index}/": [
   "src/data/episodeParts.ts"
  ],
+ "Pas assez de titres pour un duel avec cette sélection.": [
+  "src/ui/pickDuel.js"
+ ],
  "Pas d'audio": [
   "src/player/langPolicy.ts"
  ],
@@ -9771,6 +9907,9 @@
  ],
  "Pas d’abonnement en cours.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Pas d’idée ? Choisir pour moi": [
+  "src/ui/discover.js"
  ],
  "Pas d’image à analyser pour l’instant.": [
   "src/player/whoView.ts"
@@ -9842,7 +9981,8 @@
   "src/ui/admin/platform.js"
  ],
  "Passer": [
-  "src/remote/phone.ts"
+  "src/remote/phone.ts",
+  "src/ui/pickSwipe.js"
  ],
  "Passer la scène post-générique": [
   "src/player/skip.ts"
@@ -9873,7 +10013,8 @@
   "src/ui/partypanel.js"
  ],
  "Passé": [
-  "src/player/sessionActions.js"
+  "src/player/sessionActions.js",
+  "src/ui/pickSwipe.js"
  ],
  "Passées": [
   "src/ui/ensembleTabs.js"
@@ -9962,6 +10103,12 @@
  ],
  "Personnes": [
   "src/data/calendar.ts"
+ ],
+ "Peu importe": [
+  "src/ui/pick.js"
+ ],
+ "Peur, suspense, cœur qui bat": [
+  "src/data/pick.ts"
  ],
  "Peut-être": [
   "src/ui/eveningCard.js"
@@ -10232,6 +10379,9 @@
  "Pour toi, {name}": [
   "src/ui/kids.js"
  ],
+ "Pour tous les âges": [
+  "src/data/pick.ts"
+ ],
  "Pour un lien magnet, ajoute d’abord Real-Debrid, AllDebrid ou TorBox à ta médiathèque.": [
   "src/ui/settings-media.js"
  ],
@@ -10249,6 +10399,9 @@
  ],
  "Prendre la position actuelle": [
   "src/ui/shareDialog.js"
+ ],
+ "Presque : un seul n’a pas gardé": [
+  "src/ui/pickSwipe.js"
  ],
  "Prime Video": [
   "src/ui/services.js"
@@ -10658,6 +10811,9 @@
   "src/ui/socialConvList.js",
   "src/ui/socialConvModel.js"
  ],
+ "Quelqu’un l’a fermée ou en a lancé une autre.": [
+  "src/ui/pickSwipe.js"
+ ],
  "Quelqu’un sans compte peut s’inscrire avec ce lien. Il devient ton ami automatiquement.": [
   "src/ui/shareDialog.js"
  ],
@@ -10766,6 +10922,9 @@
  ],
  "Quota par défaut": [
   "src/ui/admin/system.js"
+ ],
+ "Qu’est-ce qu’on regarde ?": [
+  "src/ui/pick.js"
  ],
  "RANG G": [
   "src/ui/referral-join.js"
@@ -11100,6 +11259,7 @@
   "src/ui/parties.js",
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
+  "src/ui/pick.js",
   "src/ui/socialConvDom.js",
   "src/ui/socialSidebar.js",
   "src/ui/watchWith.js"
@@ -11138,6 +11298,9 @@
  ],
  "Rejoins-moi sur Laststream :": [
   "src/ui/invites.js"
+ ],
+ "Rejouer": [
+  "src/ui/pickDuel.js"
  ],
  "Relance demandée.": [
   "src/ui/admin-palette.js",
@@ -11202,7 +11365,8 @@
   "src/ui/ctxmenu.js",
   "src/ui/downloads.js",
   "src/ui/hero.js",
-  "src/ui/migration.js"
+  "src/ui/migration.js",
+  "src/ui/pick.js"
  ],
  "Reprendre ici": [
   "src/player/ui.js"
@@ -11394,6 +11558,7 @@
   "src/ui/foyer-join.js",
   "src/ui/fragments.js",
   "src/ui/migration.js",
+  "src/ui/pickSwipe.js",
   "src/ui/profile-editor.js",
   "src/ui/referral-join.js",
   "src/ui/settings-media.js",
@@ -11464,6 +11629,9 @@
  "Rien d’autre pour le moment.": [
   "src/ui/shows.js"
  ],
+ "Rien ne t’a plu ?": [
+  "src/ui/pickSwipe.js"
+ ],
  "Rien n’est modifié sur ton compte Stremio.": [
   "src/ui/migration.js"
  ],
@@ -11512,6 +11680,9 @@
  ],
  "Riot": [
   "src/data/avatars.ts"
+ ],
+ "Rire, sourire, rien de lourd": [
+  "src/data/pick.ts"
  ],
  "Risque de coupures": [
   "src/sources/badges.ts"
@@ -11759,6 +11930,7 @@
   "src/ui/parties.js",
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
+  "src/ui/pickSwipe.js",
   "src/ui/publicTitle.js",
   "src/ui/retro.js",
   "src/ui/router.js",
@@ -13003,6 +13175,9 @@
  "Sur la fiche d’un titre, la bande-annonce se lance puis enchaîne sur la lecture.": [
   "src/ui/settings.js"
  ],
+ "Sur les autres téléphones du foyer, ouvre Explorer puis Choisir pour moi : la séance apparaît, il suffit de la rejoindre.": [
+  "src/ui/pickSwipe.js"
+ ],
  "Sur ton téléphone ou ton ordinateur, ouvre": [
   "src/ui/syncTrakt.js"
  ],
@@ -13023,6 +13198,9 @@
  ],
  "Surnom privé…": [
   "src/ui/socialCard.js"
+ ],
+ "Surprends-moi": [
+  "src/ui/pick.js"
  ],
  "Suspendre": [
   "src/ui/admin-palette.js",
@@ -13192,6 +13370,7 @@
   "src/ui/libraryPage.js",
   "src/ui/parties.js",
   "src/ui/person.js",
+  "src/ui/pick.js",
   "src/ui/recs-ui.js",
   "src/ui/search.js",
   "src/ui/services.js",
@@ -13410,6 +13589,9 @@
  ],
  "Terminer": [
   "src/ui/retro.js"
+ ],
+ "Terminer la séance": [
+  "src/ui/pickSwipe.js"
  ],
  "Terminer le salon pour tous les participants ?": [
   "src/ui/partypanel.js"
@@ -13709,11 +13891,17 @@
  "Ton billet est validé": [
   "src/ui/referral-join.js"
  ],
+ "Ton choix ce soir": [
+  "src/ui/pickDuel.js"
+ ],
  "Ton choix est gardé sur cet appareil.": [
   "src/ui/settings-appearance.js"
  ],
  "Ton choix est gardé sur ton compte.": [
   "src/ui/settings-appearance.js"
+ ],
+ "Ton choix n’a pas pu être envoyé.": [
+  "src/ui/pickSwipe.js"
  ],
  "Ton compte Plex donne accès à plusieurs serveurs. Tu pourras ajouter les autres ensuite.": [
   "src/ui/settings-media.js"
@@ -13741,6 +13929,9 @@
  ],
  "Ton genre de l’année": [
   "src/ui/retro.js"
+ ],
+ "Ton humeur": [
+  "src/ui/pick.js"
  ],
  "Ton idée, en une ou deux phrases.": [
   "src/ui/feedback.js"
@@ -13843,6 +14034,9 @@
  "Toujours en version doublée (VF)": [
   "src/ui/profile-editor.js"
  ],
+ "Tour {n} sur {total}": [
+  "src/ui/pickDuel.js"
+ ],
  "Tous": [
   "src/ui/addonCatalogPage.js",
   "src/ui/admin/users.js",
@@ -13899,6 +14093,9 @@
  ],
  "Tout le monde": [
   "src/party/lobbyModel.ts"
+ ],
+ "Tout le monde a fini.": [
+  "src/ui/pickSwipe.js"
  ],
  "Tout le monde est prêt": [
   "src/party/lobbyModel.ts"
@@ -14147,6 +14344,12 @@
  "Tu as déjà trop de salons ouverts.": [
   "src/ui/eveningsPane.js"
  ],
+ "Tu as gardé {n} titre\u0005Tu as gardé {n} titres": [
+  "src/ui/pickSwipe.js"
+ ],
+ "Tu as lancé une séance à plusieurs": [
+  "src/ui/pick.js"
+ ],
  "Tu as quitté la liste": [
   "src/ui/sharedList.js"
  ],
@@ -14165,6 +14368,9 @@
  ],
  "Tu as reçu une invitation. Pas besoin de compte : choisis un pseudo et rejoins le salon.": [
   "src/ui/partyjoin.js"
+ ],
+ "Tu as vu toute la pile": [
+  "src/ui/pickSwipe.js"
  ],
  "Tu as été exclu de ce salon.": [
   "src/data/socialText.ts"
@@ -14293,7 +14499,8 @@
  ],
  "Type de titre": [
   "src/ui/collections.js",
-  "src/ui/discover.js"
+  "src/ui/discover.js",
+  "src/ui/pick.js"
  ],
  "Type « {type} » non pris en charge": [
   "src/data/migration/nuvio.ts",
@@ -14534,6 +14741,10 @@
  "Un partage SMB (Windows, Synology, Freebox…) se lit comme un dossier de ton ordinateur.": [
   "src/ui/settings-media.js"
  ],
+ "Un peu de tout": [
+  "src/ui/pick.js",
+  "src/ui/pickSwipe.js"
+ ],
  "Un peu de tout, beaucoup de bons moments.": [
   "src/data/retro.ts"
  ],
@@ -14567,6 +14778,9 @@
  "Un {day} sur deux": [
   "src/ui/eveningCard.js"
  ],
+ "Une carte à la fois, avec la bande-annonce. Ce que tu gardes, tu le départages ensuite.": [
+  "src/ui/pick.js"
+ ],
  "Une clé enregistrée ici passe avant la variable du serveur, qui passe avant la clé saisie dans un compte. Laisse un champ vide pour garder la clé en place.": [
   "src/ui/admin/services.js"
  ],
@@ -14593,6 +14807,12 @@
  ],
  "Une fois": [
   "src/ui/eveningForm.js"
+ ],
+ "Une grande soirée": [
+  "src/data/pick.ts"
+ ],
+ "Une humeur, une durée, et c’est parti. Moins d’une minute pour trouver.": [
+  "src/ui/pick.js"
  ],
  "Une note à ce moment… ({NOTE_MAX})": [
   "src/player/notesView.ts"
@@ -14840,6 +15060,7 @@
  ],
  "Voir la fiche": [
   "src/ui/ctxmenu.js",
+  "src/ui/pickSwipe.js",
   "src/ui/settings-appearance.js",
   "src/ui/shows.js"
  ],
@@ -14904,6 +15125,9 @@
  ],
  "Vortex": [
   "src/data/avatars.ts"
+ ],
+ "Vos matchs": [
+  "src/ui/pickSwipe.js"
  ],
  "Vote du titre": [
   "src/ui/partylobby.js"
@@ -15206,6 +15430,9 @@
  ],
  "card tile": [
   "src/ui/tiles.js"
+ ],
+ "carte": [
+  "src/ui/pickSwipe.js"
  ],
  "catalogue ajouté": [
   "src/data/migration/addons.ts"
@@ -16242,8 +16469,14 @@
   "src/ui/retro.js",
   "src/ui/socialFmt.js"
  ],
+ "{name} : {n} sur {total}": [
+  "src/ui/pickSwipe.js"
+ ],
  "{name} a accepté ta demande.": [
   "src/ui/socialSidebar.js"
+ ],
+ "{name} a lancé une séance à plusieurs": [
+  "src/ui/pick.js"
  ],
  "{name} accepte : rejoins sa watch party": [
   "src/ui/socialSidebar.js"
@@ -16368,6 +16601,9 @@
   "src/ui/tiles.js",
   "src/ui/watched.js"
  ],
+ "{n} participant\u0005{n} participants": [
+  "src/ui/pick.js"
+ ],
  "{n} personnages": [
   "src/ui/avatar-studio.js"
  ],
@@ -16395,6 +16631,9 @@
  ],
  "{n} sujet\u0005{n} sujets": [
   "src/ui/forum.js"
+ ],
+ "{n} sur {total}": [
+  "src/ui/pickSwipe.js"
  ],
  "{n} séries vues": [
   "src/ui/libraryPage.js"
@@ -16858,6 +17097,10 @@
   "src/ui/hero.js",
   "src/ui/shows.js"
  ],
+ "À plusieurs": [
+  "src/ui/pick.js",
+  "src/ui/pickSwipe.js"
+ ],
  "À regarder plus tard": [
   "src/ui/library.js",
   "src/ui/libraryPage.js"
@@ -16995,6 +17238,12 @@
  "Émissions du moment": [
   "src/ui/shows.js"
  ],
+ "Émotion garantie": [
+  "src/data/pick.ts"
+ ],
+ "Énigme": [
+  "src/data/pick.ts"
+ ],
  "Épingler": [
   "src/ui/forum.js"
  ],
@@ -17024,6 +17273,12 @@
   "src/player/ui.js",
   "src/ui/addonFiche.js",
   "src/ui/fiche.js"
+ ],
+ "Épisodes courts": [
+  "src/data/pick.ts"
+ ],
+ "Épisodes longs": [
+  "src/data/pick.ts"
  ],
  "Épisodes regardés ce jour-là": [
   "src/ui/retro.js"
@@ -17057,6 +17312,9 @@
  "États-Unis": [
   "src/ui/discover.js",
   "src/ui/settings-media.js"
+ ],
+ "Évasion": [
+  "src/data/pick.ts"
  ],
  "Évite que le navigateur efface les vidéos quand l’espace manque. Safari et iOS peuvent supprimer les fichiers après 7 jours sans visite.": [
   "src/ui/settings-downloads.js"
@@ -17177,6 +17435,12 @@
  ],
  "≈ moins de 0,01{NBSP}${per}.": [
   "src/data/openrouterModels.ts"
+ ],
+ "◀ Passer · OK : la fiche · Garder ▶": [
+  "src/ui/pickSwipe.js"
+ ],
+ "◀ ▶ pour hésiter, OK pour choisir": [
+  "src/ui/pickDuel.js"
  ],
  "✓ Dans ma liste": [
   "src/ui/socialConvDom.js"

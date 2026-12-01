@@ -39,6 +39,7 @@ import { registerSocialV3Routes } from './social-v3-routes.js';
 import { registerForumRoutes } from '../forum/routes.js';
 import { registerDebridLinkRoutes } from './debrid-links.js';
 import { registerSyncRoutes } from '../sync/routes.js';
+import { registerPickRoutes } from '../pick/routes.js';
 import { scrobbleProgress } from '../sync/scrobble.js';
 import { syncProvider } from '../sync/run.js';
 import type { UserBackend, UserRepo } from './repo.js';
@@ -970,6 +971,7 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
   registerForumRoutes(router, deps, backend);
   registerDebridLinkRoutes(router, deps, backend);
   registerSyncRoutes(router, deps, backend);
+  registerPickRoutes(router, deps, backend);
   registerHouseholdRoutes(router, deps, backend);
   registerBillingUserRoutes(router, deps, backend);
 

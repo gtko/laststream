@@ -17,7 +17,7 @@ function base(upTo: number) {
 }
 
 describe('« À regarder plus tard »', () => {
-  it('migration 42 : oublie l’instantané de liste de la synchro, garde le reste de son état', () => {
+  it('migration 43 : oublie l’instantané de liste de la synchro, garde le reste de son état', () => {
     const db = base(41);
     const state = JSON.stringify({ localList: ['movie:550'], remoteList: ['movie:550'], remoteActivity: { a: 1 }, localPrint: 'x' });
     db.prepare(
