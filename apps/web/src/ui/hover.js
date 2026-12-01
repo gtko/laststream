@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { followBtn } from './follows.js';
 import { certLabel, getDetail } from './catalog.js';
-import { REDUCE, STILL } from './constants.js';
+import { REDUCE, STILL, ambientOn } from './constants.js';
 import { modal } from './dom.js';
 import { ICON } from './icons.js';
 import { inLib } from './library.js';
@@ -124,7 +124,7 @@ export function openHover(tile) {
         sb.dataset.vtitle = tr('Bande-annonce : {name}', { name: it.name });
         if (d.trailerVO) sb.dataset.vo = '1'; else delete sb.dataset.vo;
       }
-      if (!REDUCE && !STILL) {
+      if (!REDUCE && !STILL && ambientOn()) {
         const vbox = hv.el.querySelector('.hc-video');
         vbox.innerHTML = '<iframe title="' + tr('Aperçu vidéo sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(ambientSrc(d.trailer)) + '"></iframe>';
         const fr = vbox.querySelector('iframe');
