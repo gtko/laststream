@@ -232,16 +232,22 @@ function cardHTML(s, pos) {
     '<div class="src-edit"' + (s.open ? '' : ' hidden') + '>' + editHTML(s) + '</div></div>';
 }
 
+/** Aucune extension : explique quoi coller et où le trouver. */
+function emptyHTML() {
+  return '<div class="src-empty"><p class="set-row-l">' + tr('Aucune extension pour l’instant') + '</p><p class="set-hint">' +
+    tr('Copie l’adresse d’une extension Stremio (elle commence souvent par stremio:// ou finit par manifest.json), puis clique sur « Ajouter une extension ». Tu peux aussi n’utiliser que ta médiathèque.') + '</p></div>';
+}
+
 export function sourcesHTML() {
   return '<div id="set-sources" class="src-list" role="list" aria-label="' + tr('Sources, par ordre de priorité') + '">' +
-    (list.length ? list.map((s, i) => cardHTML(s, i + 1)).join('') : '<p class="set-hint">' + tr('Ajoute tes extensions Stremio pour voir des sources.') + '</p>') + '</div>' +
-    '<p class="set-hint src-order-hint">' + tr('L’ordre est la priorité : la source 1 passe en premier.') + '</p><p class="sr-only" id="src-live" aria-live="polite"></p>';
+    (list.length ? list.map((s, i) => cardHTML(s, i + 1)).join('') : emptyHTML()) + '</div>' +
+    (list.length > 1 ? '<p class="set-hint src-order-hint">' + tr('L’ordre est la priorité : l’extension 1 est interrogée en premier.') + '</p>' : '') + '<p class="sr-only" id="src-live" aria-live="polite"></p>';
 }
 
 function renderSources() {
   const box = detailEl.querySelector('#set-sources');
   if (!box) return;
-  box.innerHTML = list.length ? list.map((s, i) => cardHTML(s, i + 1)).join('') : '<p class="set-hint">' + tr('Ajoute tes extensions Stremio pour voir des sources.') + '</p>';
+  box.innerHTML = list.length ? list.map((s, i) => cardHTML(s, i + 1)).join('') : emptyHTML();
 }
 
 /** Met à jour une carte en place (pastille, nom, logo) sans toucher aux champs en cours de saisie. */

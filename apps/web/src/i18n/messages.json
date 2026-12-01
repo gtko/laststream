@@ -32,8 +32,7 @@
   "src/ui/migration.js"
  ],
  "(partagé)": [
-  "src/ui/migration.js",
-  "src/ui/settings-media.js"
+  "src/ui/migration.js"
  ],
  "(sans message)": [
   "src/data/feedbackSend.ts"
@@ -568,7 +567,6 @@
  "Activer": [
   "src/ui/admin/system.js",
   "src/ui/settings-downloads.js",
-  "src/ui/settings-media.js",
   "src/ui/settings-sources.js",
   "src/ui/settings-tv.js"
  ],
@@ -620,6 +618,7 @@
  ],
  "Activée": [
   "src/player/panels.js",
+  "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
  "Actrice": [
@@ -666,9 +665,6 @@
  "Addons (étape facultative)": [
   "src/ui/migration.js"
  ],
- "Addons Stremio": [
-  "src/ui/settings.js"
- ],
  "Addons amont": [
   "src/data/adminModel.ts",
   "src/ui/admin/platform.js"
@@ -708,12 +704,10 @@
  ],
  "Adresse du serveur": [
   "src/ui/server-setup.js",
+  "src/ui/settings-media.js",
   "src/ui/settings.js"
  ],
  "Adresse du serveur invalide.": [
-  "src/ui/settings-media.js"
- ],
- "Adresse du serveur {kind}": [
   "src/ui/settings-media.js"
  ],
  "Adresse du serveur. Les clés des services se règlent dans l’administration.": [
@@ -806,21 +800,9 @@
  "Ajoute d’abord des amis pour créer un groupe.": [
   "src/ui/socialConvList.js"
  ],
- "Ajoute tes extensions Stremio pour voir des sources.": [
-  "src/ui/settings-sources.js"
- ],
  "Ajouter": [
   "src/ui/sharedList.js",
   "src/ui/socialCard.js"
- ],
- "Ajouter Emby": [
-  "src/ui/settings-media.js"
- ],
- "Ajouter Jellyfin": [
-  "src/ui/settings-media.js"
- ],
- "Ajouter Plex": [
-  "src/ui/settings-media.js"
  ],
  "Ajouter aux favoris": [
   "src/ui/ctxmenu.js"
@@ -839,15 +821,9 @@
  "Ajouter la playlist": [
   "src/ui/settings-tv.js"
  ],
- "Ajouter un addon Stremio": [
-  "src/ui/settings.js"
- ],
  "Ajouter un ami": [
   "src/ui/friendRail.js",
   "src/ui/socialSidebar.js"
- ],
- "Ajouter un dossier": [
-  "src/ui/settings-media.js"
  ],
  "Ajouter un favori": [
   "src/ui/socialProfile.js"
@@ -858,11 +834,17 @@
  "Ajouter un profil": [
   "src/ui/auth-ui.js"
  ],
+ "Ajouter une extension": [
+  "src/ui/settings.js"
+ ],
  "Ajouter une invitation": [
   "src/ui/admin/account-drawer.js"
  ],
  "Ajouter une playlist M3U": [
   "src/ui/settings-tv.js"
+ ],
+ "Ajouter une source": [
+  "src/ui/settings-media.js"
  ],
  "Ajouter « {title} » à une liste que tu partages avec tes amis.": [
   "src/ui/shareDialog.js"
@@ -1213,6 +1195,9 @@
  "Appuie encore sur Retour pour quitter Laststream": [
   "src/ui/webosKeys.js"
  ],
+ "Après un changement ici, clique sur « Enregistrer » en bas de la page.": [
+  "src/ui/settings.js"
+ ],
  "Après visionnage": [
   "src/ui/rate.js"
  ],
@@ -1363,6 +1348,9 @@
  "Aucun filleul.": [
   "src/ui/admin/account-drawer.js"
  ],
+ "Aucun film ni série trouvé · lu le {when}": [
+  "src/ui/settings-media.js"
+ ],
  "Aucun film vu": [
   "src/ui/library.js"
  ],
@@ -1454,9 +1442,6 @@
  ],
  "Aucun serveur Plex trouvé sur ce compte.": [
   "src/ui/migration.js",
-  "src/ui/settings-media.js"
- ],
- "Aucun serveur ajouté.": [
   "src/ui/settings-media.js"
  ],
  "Aucun serveur {kind} ne répond à cette adresse.": [
@@ -1615,6 +1600,9 @@
  ],
  "Aucune exclusion en cours.": [
   "src/ui/forum.js"
+ ],
+ "Aucune extension pour l’instant": [
+  "src/ui/settings-sources.js"
  ],
  "Aucune invitation sur un profil ces 30 derniers jours.": [
   "src/ui/household.js"
@@ -2460,6 +2448,9 @@
   "src/ui/partylaunch.js",
   "src/ui/partypanel.js"
  ],
+ "Celle de la barre d’adresse quand tu ouvres {kind}, par exemple http://192.168.1.20:8096.": [
+  "src/ui/settings-media.js"
+ ],
  "Certaines sources répondent lentement, tu peux choisir maintenant.": [
   "src/ui/downloadBtn.js"
  ],
@@ -2939,14 +2930,14 @@
  "Choisis d’où viennent tes données. Tu vois ce qui sera importé avant que rien ne change.": [
   "src/ui/migration.js"
  ],
- "Choisis le serveur Plex à ajouter :": [
-  "src/ui/settings-media.js"
- ],
  "Choisis les amis qui la verront et pourront y ajouter des titres.": [
   "src/ui/shareDialog.js"
  ],
  "Choisis ton nom d’utilisateur et ton mot de passe.": [
   "src/ui/auth-ui.js"
+ ],
+ "Choisis ton serveur Plex": [
+  "src/ui/settings-media.js"
  ],
  "Choisis un code parental à 4 chiffres : il protège la sortie du profil enfant.": [
   "src/ui/profile-editor.js"
@@ -3114,6 +3105,9 @@
  "Clip": [
   "src/data/trailers.ts"
  ],
+ "Clique sur « Autoriser ». Cette page se met à jour toute seule.": [
+  "src/ui/settings-media.js"
+ ],
  "Clore le vote": [
   "src/ui/partylobby.js"
  ],
@@ -3221,9 +3215,6 @@
  "Colle d’abord le lien d’installation.": [
   "src/ui/addonConfig.js"
  ],
- "Colle le lien de la fiche TMDB (themoviedb.org/movie/… ou /tv/…) pour associer un fichier. Une série s’associe par l’un de ses épisodes.": [
-  "src/ui/settings-media.js"
- ],
  "Colle le lien que ton ami t’a envoyé pour créer ton compte.": [
   "src/ui/auth-ui.js"
  ],
@@ -3278,6 +3269,9 @@
  ],
  "Compositrice": [
   "src/ui/person.js"
+ ],
+ "Compris : {guess}": [
+  "src/ui/settings-media.js"
  ],
  "Compte": [
   "src/ui/admin/account-drawer.js",
@@ -3422,6 +3416,9 @@
  "Connecte-toi à ton compte Laststream pour lancer une watch party.": [
   "src/ui/partylobby.js"
  ],
+ "Connecte-toi à ton compte Plex.": [
+  "src/ui/settings-media.js"
+ ],
  "Connecte-toi à un compte Laststream pour regarder à plusieurs.": [
   "src/ui/ensemble.js"
  ],
@@ -3434,8 +3431,14 @@
  "Connecter": [
   "src/ui/server-setup.js"
  ],
+ "Connecter Plex": [
+  "src/ui/settings-media.js"
+ ],
  "Connecter mon serveur Laststream": [
   "src/ui/server-setup.js"
+ ],
+ "Connecter {kind}": [
+  "src/ui/settings-media.js"
  ],
  "Connecté en tant que": [
   "src/ui/settings.js"
@@ -3461,6 +3464,9 @@
  ],
  "Connexion au serveur Laststream…": [
   "src/ui/server-setup.js"
+ ],
+ "Connexion avec ton compte Plex, sans saisir ton mot de passe ici.": [
+  "src/ui/settings-media.js"
  ],
  "Connexion en cours…": [
   "src/ui/auth-ui.js",
@@ -3569,6 +3575,9 @@
  ],
  "Copie impossible, sélectionne le tag à la main.": [
   "src/ui/socialProfile.js"
+ ],
+ "Copie l’adresse d’une extension Stremio (elle commence souvent par stremio:// ou finit par manifest.json), puis clique sur « Ajouter une extension ». Tu peux aussi n’utiliser que ta médiathèque.": [
+  "src/ui/settings-sources.js"
  ],
  "Copier": [
   "src/ui/admin/account-drawer.js",
@@ -4016,11 +4025,11 @@
  "Dernières erreurs 5xx": [
   "src/ui/admin/platform.js"
  ],
- "Descendre": [
-  "src/ui/settings-media.js"
- ],
  "Descendre la source {name}": [
   "src/ui/settings-sources.js"
+ ],
+ "Descendre {name}": [
+  "src/ui/settings-media.js"
  ],
  "Dessins animés": [
   "src/data/kid.ts",
@@ -4108,6 +4117,9 @@
  ],
  "Disponible dans l’app : ce flux n’est pas lisible dans un navigateur": [
   "src/data/tvBox.ts"
+ ],
+ "Disponible dans l’app ordinateur (Windows, macOS, Linux).": [
+  "src/ui/settings-media.js"
  ],
  "Disponible dans l’app sur le réseau de ta box": [
   "src/data/tvBox.ts"
@@ -4433,7 +4445,6 @@
  ],
  "Désactiver": [
   "src/ui/admin/system.js",
-  "src/ui/settings-media.js",
   "src/ui/settings-sources.js",
   "src/ui/settings-tv.js"
  ],
@@ -4568,6 +4579,9 @@
  "En attente de l’hôte…": [
   "src/ui/partyjoin.js"
  ],
+ "En attente de ton autorisation sur Plex…": [
+  "src/ui/settings-media.js"
+ ],
  "En attente de ton autorisation sur la page Plex…": [
   "src/ui/migration.js"
  ],
@@ -4673,7 +4687,11 @@
  "En pause": [
   "src/downloads/viewModel.ts",
   "src/ui/downloadBtn.js",
+  "src/ui/settings-media.js",
   "src/ui/socialFmt.js"
+ ],
+ "En pause : ses films et séries ne sont pas proposés.": [
+  "src/ui/settings-media.js"
  ],
  "En pause · {since}": [
   "src/ui/socialFmt.js"
@@ -5043,6 +5061,9 @@
  ],
  "Exporter CSV": [
   "src/ui/admin/users.js"
+ ],
+ "Extensions Stremio": [
+  "src/ui/settings.js"
  ],
  "Extensions du foyer incluses": [
   "src/ui/foyer-join.js"
@@ -6504,9 +6525,6 @@
  "La nouvelle app Laststream est prête": [
   "src/ui/update-banner.js"
  ],
- "La page Plex s’est ouverte : connecte-toi et autorise Laststream. Ton mot de passe Plex n’est jamais saisi ici.": [
-  "src/ui/settings-media.js"
- ],
  "La page Plex s’ouvre : connecte-toi et autorise Laststream.": [
   "src/ui/migration.js"
  ],
@@ -7129,7 +7147,14 @@
   "src/data/migration/addons.ts"
  ],
  "Lecture en cours": [
-  "src/ui/migration.js"
+  "src/ui/migration.js",
+  "src/ui/settings-media.js"
+ ],
+ "Lecture en cours…": [
+  "src/ui/settings-media.js"
+ ],
+ "Lecture en cours… {done} titre(s) trouvé(s)": [
+  "src/ui/settings-media.js"
  ],
  "Lecture hors langue du salon : {view}": [
   "src/player/session.js"
@@ -7142,6 +7167,9 @@
  ],
  "Lecture impossible : {v}.": [
   "src/ui/migration.js"
+ ],
+ "Lecture impossible.": [
+  "src/ui/settings-media.js"
  ],
  "Lecture partagée impossible sur cet appareil.": [
   "src/party/join.ts"
@@ -7176,9 +7204,6 @@
  "Les active quand l’audio n’est pas dans la langue principale.": [
   "src/ui/settings.js"
  ],
- "Les addons interrogés pour trouver des sources. Ils débrident eux-mêmes : la clé de ton débrideur se règle dans l’addon.": [
-  "src/ui/settings.js"
- ],
  "Les adresses des addons, qui peuvent contenir des clés, restent sur cet appareil. Laststream ne vérifie ni ne recommande aucun addon : tu choisis.": [
   "src/ui/migration.js"
  ],
@@ -7187,6 +7212,9 @@
  ],
  "Les années": [
   "src/data/featured.ts"
+ ],
+ "Les associer à la main": [
+  "src/ui/settings-media.js"
  ],
  "Les autres comptent avec une durée estimée (médiane des titres détaillés) ; les séries non détaillées comptent en cours.": [
   "src/ui/stats.js"
@@ -7225,9 +7253,6 @@
  "Les deux mots de passe ne sont pas identiques.": [
   "src/data/reset.ts"
  ],
- "Les dossiers de ton ordinateur ou de ton NAS s’ajoutent depuis l’app ordinateur (Windows, macOS, Linux).": [
-  "src/ui/settings-media.js"
- ],
  "Les fichiers vont dans le dossier de téléchargements du navigateur. Choisir un dossier n’est possible qu’avec Chrome ou Edge sur ordinateur.": [
   "src/ui/downloads.js"
  ],
@@ -7258,6 +7283,9 @@
  "Les mieux notés": [
   "src/data/featured.ts",
   "src/ui/services.js"
+ ],
+ "Les mêmes informations que pour ouvrir {kind} dans ton navigateur.": [
+  "src/ui/settings-media.js"
  ],
  "Les personnes invitées sur un de tes profils créent leur identifiant et ne se connectent que sur ce profil.": [
   "src/ui/household.js"
@@ -7337,6 +7365,9 @@
  "Les vidéos dans cette langue passent en premier, puis l’anglais.": [
   "src/ui/settings.js"
  ],
+ "Les vidéos de cet ordinateur, d’un disque externe ou d’un NAS.": [
+  "src/ui/settings-media.js"
+ ],
  "Les watch parties ne sont pas disponibles sur ce serveur.": [
   "src/data/socialText.ts"
  ],
@@ -7385,6 +7416,9 @@
   "src/ui/tv.js"
  ],
  "Lien TMDB illisible.": [
+  "src/ui/settings-media.js"
+ ],
+ "Lien TMDB pour {name}": [
   "src/ui/settings-media.js"
  ],
  "Lien appliqué : {name}{v}. Enregistre la page pour valider.": [
@@ -7571,7 +7605,8 @@
   "src/ui/migration.js"
  ],
  "Lire maintenant": [
-  "src/player/ui.js"
+  "src/player/ui.js",
+  "src/ui/settings-media.js"
  ],
  "Lire {code} :": [
   "src/ui/ficheSections.js"
@@ -7681,6 +7716,9 @@
  "L’addon n’a pas répondu à temps.": [
   "src/data/migration/addons.ts"
  ],
+ "L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.": [
+  "src/ui/settings-media.js"
+ ],
  "L’adresse lastAddon doit commencer par http ou https.": [
   "src/data/config.ts"
  ],
@@ -7733,7 +7771,7 @@
  "L’invitation ne sert qu’une fois : {name} devient ton ami automatiquement.": [
   "src/ui/publicTitle.js"
  ],
- "L’ordre est la priorité : la source 1 passe en premier.": [
+ "L’ordre est la priorité : l’extension 1 est interrogée en premier.": [
   "src/ui/settings-sources.js"
  ],
  "L’émission de la soirée": [
@@ -7762,6 +7800,12 @@
   "src/ui/home.js",
   "src/ui/settings-appearance.js",
   "src/ui/topnav.js"
+ ],
+ "Ma médiathèque": [
+  "src/ui/settings-media.js"
+ ],
+ "Ma médiathèque, par ordre de priorité": [
+  "src/ui/settings-media.js"
  ],
  "Ma playlist": [
   "src/ui/tv.js",
@@ -7885,7 +7929,8 @@
  "Masquer": [
   "src/player/cinemaView.ts",
   "src/player/messageBubble.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.js",
+  "src/ui/settings-media.js"
  ],
  "Masquer la discussion": [
   "src/ui/partypanel.js"
@@ -8034,9 +8079,6 @@
  ],
  "Mes réactions": [
   "src/player/notesView.ts"
- ],
- "Mes serveurs de médias": [
-  "src/ui/settings-media.js"
  ],
  "Message": [
   "src/ui/admin/platform.js",
@@ -8383,11 +8425,11 @@
  "Monstres": [
   "src/data/featured.ts"
  ],
- "Monter": [
-  "src/ui/settings-media.js"
- ],
  "Monter la source {name}": [
   "src/ui/settings-sources.js"
+ ],
+ "Monter {name}": [
+  "src/ui/settings-media.js"
  ],
  "Monteur": [
   "src/ui/person.js"
@@ -8565,9 +8607,6 @@
   "src/ui/foyer-join.js",
   "src/ui/profile-editor.js"
  ],
- "Nom du serveur": [
-  "src/ui/settings-media.js"
- ],
  "Nom d’utilisateur": [
   "src/ui/auth-ui.js",
   "src/ui/settings-media.js"
@@ -8721,6 +8760,9 @@
  ],
  "Nouveau mot de passe": [
   "src/ui/reset-ui.js"
+ ],
+ "Nouveau nom": [
+  "src/ui/settings-media.js"
  ],
  "Nouveau profil": [
   "src/ui/foyer-join.js",
@@ -8888,6 +8930,9 @@
  "Oubliés dès la lecture terminée.": [
   "src/ui/migration.js"
  ],
+ "Oui, retirer": [
+  "src/ui/settings-media.js"
+ ],
  "Outplayer": [
   "src/player/external.ts"
  ],
@@ -8962,6 +9007,9 @@
  "Ouvrir ›": [
   "src/ui/friendNotes.js"
  ],
+ "Où Laststream trouve tes films et séries : ta médiathèque d’abord, puis tes extensions Stremio.": [
+  "src/ui/settings.js"
+ ],
  "Où enregistrer": [
   "src/ui/downloads.js"
  ],
@@ -9001,9 +9049,6 @@
  ],
  "Par défaut, ta bibliothèque est privée. L’œil sur une affiche la rend visible par tes amis.": [
   "src/ui/libshare.js"
- ],
- "Par exemple http://192.168.1.20:8096 chez toi, ou l’adresse https de ton serveur.": [
-  "src/ui/settings-media.js"
  ],
  "Par l’administrateur": [
   "src/ui/invites.js"
@@ -9080,6 +9125,9 @@
  "Partager…": [
   "src/ui/household.js",
   "src/ui/invites.js"
+ ],
+ "Partagé avec toi": [
+  "src/ui/settings-media.js"
  ],
  "Participant introuvable.": [
   "src/party/protocol.ts"
@@ -9187,6 +9235,12 @@
  ],
  "Pas encore d’ami. Ajoute quelqu’un avec son Nom#TAG, ou invite-le ci-dessous.": [
   "src/ui/socialSidebar.js"
+ ],
+ "Pas encore lu": [
+  "src/ui/settings-media.js"
+ ],
+ "Pas encore lu.": [
+  "src/ui/settings-media.js"
  ],
  "Pas encore noté": [
   "src/ui/rate.js"
@@ -9426,9 +9480,6 @@
  "Plex n’a pas fourni de code.": [
   "src/data/migration/plex.ts"
  ],
- "Plex, Jellyfin, Emby ou un dossier de ton ordinateur ou de ton NAS. Leurs films et épisodes apparaissent en tête des sources de la fiche, dans l’ordre de cette liste. Lus par cet appareil seulement.": [
-  "src/ui/settings-media.js"
- ],
  "Plus": [
   "src/player/panels.js",
   "src/ui/fiche.js"
@@ -9458,6 +9509,7 @@
   "src/ui/downloads.js"
  ],
  "Plus d’actions pour {name}": [
+  "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
  "Plus d’actions pour {title}": [
@@ -9541,6 +9593,9 @@
  "Pour changer la durée, désactive puis réactive le mode.": [
   "src/player/cinemaView.ts"
  ],
+ "Pour chaque fichier, colle le lien de sa fiche sur themoviedb.org (par exemple https://www.themoviedb.org/movie/603). Pour une série, un seul épisode suffit.": [
+  "src/ui/settings-media.js"
+ ],
  "Pour confirmer, saisis le nom du profil : <strong>{name}</strong>": [
   "src/ui/profile-editor.js"
  ],
@@ -9614,6 +9669,9 @@
  ],
  "Prix variable": [
   "src/data/openrouterModels.ts"
+ ],
+ "Problème": [
+  "src/ui/settings-media.js"
  ],
  "Problème réseau": [
   "src/ui/tvStatus.js"
@@ -9784,6 +9842,9 @@
  "Préférences de lecture": [
   "src/ui/settings.js"
  ],
+ "Préparation de la connexion…": [
+  "src/ui/settings-media.js"
+ ],
  "Préparation de la saison": [
   "src/ui/downloadBtn.js"
  ],
@@ -9819,7 +9880,8 @@
  ],
  "Prêt": [
   "src/party/lobbyModel.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.js",
+  "src/ui/settings-media.js"
  ],
  "Prêt · via le lien": [
   "src/party/lobbyModel.ts"
@@ -9936,6 +9998,9 @@
  "Quand un ami me rejoint": [
   "src/ui/socialProfile.js"
  ],
+ "Quand un film est à plusieurs endroits, la source du haut passe en premier.": [
+  "src/ui/settings-media.js"
+ ],
  "Quasar": [
   "src/data/avatars.ts"
  ],
@@ -9944,6 +10009,9 @@
  ],
  "Que s’est-il passé ? Ce que tu faisais juste avant aide beaucoup.": [
   "src/ui/feedback.js"
+ ],
+ "Que veux-tu ajouter ?": [
+  "src/ui/settings-media.js"
  ],
  "Quelqu’un": [
   "src/ui/forumMarkdown.js",
@@ -10286,6 +10354,9 @@
  "Recommencer depuis le début": [
   "src/ui/ctxmenu.js"
  ],
+ "Reconnaissance des films et séries… {done}/{total}": [
+  "src/ui/settings-media.js"
+ ],
  "Reculer de 10 s": [
   "src/player/ui.js",
   "src/ui/guestplayer.js"
@@ -10444,6 +10515,7 @@
   "src/ui/libshare.js"
  ],
  "Renommer": [
+  "src/ui/settings-media.js",
   "src/ui/sharedList.js",
   "src/ui/socialConvThread.js"
  ],
@@ -10605,6 +10677,9 @@
  "Retirer {f} de tes amis ?": [
   "src/ui/socialCard.js"
  ],
+ "Retirer {name}": [
+  "src/ui/settings-media.js"
+ ],
  "Retirer {title}": [
   "src/ui/partylobby.js",
   "src/ui/socialProfile.js"
@@ -10614,6 +10689,12 @@
  ],
  "Retirer {title} de la liste": [
   "src/ui/sharedList.js"
+ ],
+ "Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil. Ton serveur n’est pas modifié.": [
+  "src/ui/settings-media.js"
+ ],
+ "Retirer « {name} » ? Ses films et séries ne seront plus proposés. Tes fichiers restent où ils sont, rien n’est effacé.": [
+  "src/ui/settings-media.js"
  ],
  "Retiré de ta bibliothèque": [
   "src/ui/ctxmenu.js",
@@ -10634,6 +10715,7 @@
   "src/ui/migration.js",
   "src/ui/profile-editor.js",
   "src/ui/referral-join.js",
+  "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
   "src/ui/socialConvThread.js",
   "src/ui/socialProfile.js"
@@ -10772,7 +10854,9 @@
   "src/ui/admin/platform.js"
  ],
  "Rouvrir la page": [
-  "src/ui/migration.js",
+  "src/ui/migration.js"
+ ],
+ "Rouvrir la page Plex": [
   "src/ui/settings-media.js"
  ],
  "Royaume-Uni": [
@@ -10982,6 +11066,7 @@
   "src/ui/router.js",
   "src/ui/search.js",
   "src/ui/server-setup.js",
+  "src/ui/settings-media.js",
   "src/ui/socialActivity.js",
   "src/ui/socialCard.js",
   "src/ui/socialProfile.js",
@@ -12575,9 +12660,6 @@
  "Tes derniers choix sur ce profil": [
   "src/ui/avatar-studio.js"
  ],
- "Tes extensions Stremio, dans l’ordre où elles sont interrogées.": [
-  "src/ui/settings.js"
- ],
  "Tes films et séries Laststream": [
   "src/ui/library.js"
  ],
@@ -12586,6 +12668,9 @@
  ],
  "Tes modifications seront perdues.": [
   "src/ui/profile-editor.js"
+ ],
+ "Tes propres films et séries : Plex, Jellyfin, Emby, ou un dossier de ton ordinateur, d’un disque ou d’un NAS. Ils passent avant les extensions. Tout reste sur cet appareil.": [
+  "src/ui/settings-media.js"
  ],
  "Test": [
   "src/ui/admin/platform.js"
@@ -12605,9 +12690,6 @@
   "src/ui/server-setup.js",
   "src/ui/settings.js",
   "src/ui/tv.js"
- ],
- "Tester les sources": [
-  "src/ui/settings.js"
  ],
  "Tester l’adresse": [
   "src/ui/settings.js"
@@ -12812,6 +12894,9 @@
  "Ton choix est gardé sur ton compte.": [
   "src/ui/settings-appearance.js"
  ],
+ "Ton compte Plex donne accès à plusieurs serveurs. Tu pourras ajouter les autres ensuite.": [
+  "src/ui/settings-media.js"
+ ],
  "Ton compte débrideur est indisponible (clé refusée ou abonnement expiré). Vérifie-le dans les réglages.": [
   "src/downloads/webMessages.ts"
  ],
@@ -12872,6 +12957,9 @@
  ],
  "Ton propre mot de passe": [
   "src/ui/foyer-join.js"
+ ],
+ "Ton serveur": [
+  "src/ui/settings-media.js"
  ],
  "Ton serveur continue de fonctionner comme aujourd’hui.": [
   "src/ui/cloud-promo.js"
@@ -13192,6 +13280,9 @@
  "Tu as déjà changé de tag ce mois-ci.": [
   "src/ui/socialProfile.js"
  ],
+ "Tu as déjà des films ou des séries ? Ajoute-les ici : ils apparaissent sur leurs fiches et se lancent en premier.": [
+  "src/ui/settings-media.js"
+ ],
  "Tu as déjà trois salons ouverts : termine-en un d’abord.": [
   "src/party/createError.ts"
  ],
@@ -13315,6 +13406,9 @@
  ],
  "Tu suis {title}": [
   "src/ui/follows.js"
+ ],
+ "Tu utilises Stremio ? Ajoute l’adresse de tes extensions (addons) : elles cherchent des sources pour chaque film et série. Ton débrideur se règle dans l’extension elle-même.": [
+  "src/ui/settings.js"
  ],
  "Tueurs en série": [
   "src/data/featured.ts"
@@ -13517,6 +13611,9 @@
  "Un des invités n’est pas (ou plus) dans tes amis.": [
   "src/data/eveningForm.ts"
  ],
+ "Un dossier ou un NAS": [
+  "src/ui/settings-media.js"
+ ],
  "Un extrait": [
   "src/ui/shareDialog.js"
  ],
@@ -13600,6 +13697,9 @@
  "Une nouvelle version est disponible": [
   "src/ui/update-banner.js"
  ],
+ "Une page Plex s’ouvre dans ton navigateur.": [
+  "src/ui/settings-media.js"
+ ],
  "Une personne choisie n’accepte pas les messages de groupe.": [
   "src/ui/socialChat.js"
  ],
@@ -13641,6 +13741,9 @@
  ],
  "Utiliser un identifiant personnalisé": [
   "src/ui/model-combobox.js"
+ ],
+ "Utiliser {name}": [
+  "src/ui/settings-media.js"
  ],
  "Utiliser « {q} » comme identifiant": [
   "src/ui/model-combobox.js"
@@ -13747,6 +13850,9 @@
  ],
  "Vibrer à chaque message": [
   "src/ui/socialProfile.js"
+ ],
+ "Vide": [
+  "src/ui/settings-media.js"
  ],
  "Vider": [
   "src/ui/admin/platform.js"
@@ -13921,6 +14027,9 @@
  ],
  "Vérifie l’orthographe ou essaie le titre original.": [
   "src/ui/search.js"
+ ],
+ "Vérifier les extensions": [
+  "src/ui/settings.js"
  ],
  "Vérifier à nouveau": [
   "src/ui/subscribe-ui.js"
@@ -14107,9 +14216,6 @@
  "août": [
   "src/ui/calendar.js",
   "src/ui/stats.js"
- ],
- "association des fichiers… {done}/{total}": [
-  "src/ui/settings-media.js"
  ],
  "au Canada": [
   "src/data/prefs.ts"
@@ -14305,9 +14411,6 @@
  ],
  "déplacée en position {v} sur {length}": [
   "src/ui/settings-sources.js"
- ],
- "désactivé": [
-  "src/ui/settings-media.js"
  ],
  "désactivée": [
   "src/ui/settings-tv.js"
@@ -14542,15 +14645,6 @@
  "lecture hors ligne": [
   "src/player/engine.ts"
  ],
- "lecture impossible.": [
-  "src/ui/settings-media.js"
- ],
- "lecture…": [
-  "src/ui/settings-media.js"
- ],
- "lecture… {done} titre(s)": [
-  "src/ui/settings-media.js"
- ],
  "libVLC (application Windows)": [
   "src/player/engine.ts"
  ],
@@ -14634,9 +14728,6 @@
  ],
  "par {interval}": [
   "src/ui/subscribe-ui.js"
- ],
- "pas encore lu": [
-  "src/ui/settings-media.js"
  ],
  "peut-être": [
   "src/ui/eveningCard.js"
@@ -15109,7 +15200,7 @@
  "{more} autre(s) élément(s) dans « À traiter ».": [
   "src/ui/admin/pilotage.js"
  ],
- "{movies} film(s), {shows} série(s) · lu le {when}": [
+ "{movies} film(s) · {shows} série(s) · à jour du {when}": [
   "src/ui/settings-media.js"
  ],
  "{m} min": [
@@ -15183,10 +15274,7 @@
  "{n} et plus": [
   "src/ui/collections.js"
  ],
- "{n} fichier(s) sans fiche": [
-  "src/ui/settings-media.js"
- ],
- "{n} fichier(s) sans fiche : associe-les à la main.": [
+ "{n} fichier(s) non reconnu(s) : ils ne s’affichent sur aucune fiche.": [
   "src/ui/settings-media.js"
  ],
  "{n} films vus": [
@@ -15485,10 +15573,10 @@
  "« Un ami regarde aussi »": [
   "src/player/playbackSocial.ts"
  ],
- "« {name} » : {count}.": [
+ "« {name} » : aucun film ni série trouvé.": [
   "src/ui/settings-media.js"
  ],
- "« {name} » : {err}": [
+ "« {name} » est prêt : {movies} film(s) et {shows} série(s).": [
   "src/ui/settings-media.js"
  ],
  "« {name} » retiré de cet appareil.": [
