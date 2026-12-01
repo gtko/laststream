@@ -70,10 +70,10 @@ describe('manifest', () => {
 describe('cartes de sources', () => {
   it('Sources : seulement les addons Stremio et « Préférences de lecture » (qualité maximale) ; plus de débrideurs', () => {
     expect(document.querySelector('[data-set-addsrc="torznab"]')).toBeNull();
-    expect(document.querySelector('[data-set-addsrc="upstream"]')!.textContent).toContain('addon Stremio');
-    // « Mes serveurs de médias » (#ms-card) arrive à la demande, après le rendu : testée dans mediaServers.test.ts.
+    expect(document.querySelector('[data-set-addsrc="upstream"]')!.textContent).toContain('Ajouter une extension');
+    // « Ma médiathèque » (#ms-card) arrive à la demande, après le rendu : testée dans settings-media.test.ts.
     const titles = Array.from(document.querySelectorAll('#set-p-sources h3')).filter((h) => !h.closest('#ms-card')).map((h) => h.textContent);
-    expect(titles).toEqual(['Addons Stremio', 'Préférences de lecture']);
+    expect(titles).toEqual(['Extensions Stremio', 'Préférences de lecture']);
     const max = document.querySelector('#set-p-sources select[name="resMax"]') as HTMLSelectElement;
     expect(Array.from(max.options).map((o) => o.textContent)).toEqual(['Aucune limite', '4K', '1080p', '720p']);
     const panel = document.querySelector('#set-p-sources')!.cloneNode(true) as HTMLElement;
