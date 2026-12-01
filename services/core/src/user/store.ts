@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { BillingState } from '../billing/access.js';
 import * as billingSql from '../billing/store.js';
 import * as syncSql from '../sync/store.js';
+import * as pickSql from '../pick/store.js';
 import type { SyncLinkRecord, SyncService } from '../sync/types.js';
 import { readAppSettings } from './app-settings.js';
 import {
@@ -1535,6 +1536,28 @@ export class UserStore {
   /** Écritures venues du service (vus, liste, reprises) en une seule transaction. */
   applySyncWrites(profileId: string, writes: syncSql.SyncLocalWrites): void {
     this.transaction(() => syncSql.applySyncWrites(this.db, profileId, writes));
+  }
+
+  // ---- Séances de choix à plusieurs (LAST-1693, voir pick/store.ts) ----
+
+  openPickSession(input: Parameters<typeof pickSql.openPickSession>[1]): void {
+    pickSql.openPickSession(this.db, input);
+  }
+
+  pickState(accountId: string, now: number, sessionId?: string): pickSql.PickState | undefined {
+    return pickSql.pickState(this.db, accountId, now, sessionId);
+  }
+
+  joinPickSession(sessionId: string, profileId: string, now: number): boolean {
+    return pickSql.joinPickSession(this.db, sessionId, profileId, now);
+  }
+
+  recordPickVotes(session: pickSql.PickSessionRow, profileId: string, votes: readonly { k: string; v: 0 | 1 }[], now: number): void {
+    pickSql.recordPickVotes(this.db, session, profileId, votes, now);
+  }
+
+  endPickSession(accountId: string, sessionId: string, now: number): boolean {
+    return pickSql.endPickSession(this.db, accountId, sessionId, now);
   }
 }
 
