@@ -87,13 +87,6 @@ function catalog() {
           status: (p) => (isBrowser(p) ? { state: 'ready', note: tr('Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.') } : ready()) },
       ],
     },
-    {
-      id: 'audio', title: tr('Musique et livres audio'),
-      items: [
-        { id: 'navidrome', kw: 'musique music subsonic', name: 'Navidrome', desc: tr('Ta musique, depuis ton serveur Navidrome.'), status: soon() },
-        { id: 'audiobookshelf', kw: 'livres audio podcast audiobook', name: 'Audiobookshelf', desc: tr('Tes livres audio et podcasts, depuis ton serveur Audiobookshelf.'), status: soon() },
-      ],
-    },
   ];
 }
 
@@ -110,8 +103,6 @@ export function soonDetail(id) {
     gdrive: tr('Connexion par la page Google, sans saisir ton mot de passe ici. Les vidéos restent dans ton Drive.'),
     onedrive: tr('Connexion par la page Microsoft, sans saisir ton mot de passe ici. Les vidéos restent dans ton OneDrive.'),
     dropbox: tr('Connexion par la page Dropbox, sans saisir ton mot de passe ici. Les vidéos restent dans ta Dropbox.'),
-    navidrome: tr('Laststream n’a pas encore de lecteur de musique : il arrivera avec cette source.'),
-    audiobookshelf: tr('Laststream n’a pas encore de lecteur de livres audio : il arrivera avec cette source.'),
   };
   return where[id] || '';
 }

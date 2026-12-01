@@ -33,7 +33,7 @@
 #ms-dyn .ms-ic { flex: none; width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; color: var(--ms-c, var(--accent)); background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
 #ms-dyn .ms-ic svg { width: 24px; height: 24px; }
 #ms-dyn .ms-ic img { width: 26px; height: auto; }
-#ms-dyn .ms-ic[data-kind="pcloud"] svg, #ms-dyn .ms-ic[data-kind="torbox"] svg, #ms-dyn .ms-ic[data-kind="navidrome"] svg { width: 28px; height: 28px; }
+#ms-dyn .ms-ic[data-kind="pcloud"] svg, #ms-dyn .ms-ic[data-kind="torbox"] svg { width: 28px; height: 28px; }
 #ms-dyn [data-kind="folder"] { --ms-c: #3d8bfd; }
 #ms-dyn [data-kind="share"] { --ms-c: #5b6cff; }
 #ms-dyn [data-kind="link"] { --ms-c: #ff6a3d; }
@@ -51,8 +51,6 @@
 #ms-dyn [data-kind="realdebrid"] { --ms-c: #5e9d55; }
 #ms-dyn [data-kind="alldebrid"] { --ms-c: #f5b800; }
 #ms-dyn [data-kind="torbox"] { --ms-c: #34ba90; }
-#ms-dyn [data-kind="navidrome"] { --ms-c: #0084ff; }
-#ms-dyn [data-kind="audiobookshelf"] { --ms-c: #82612c; }
 #ms-dyn .ms-list { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
 #ms-dyn .ms-item { border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg); transition: opacity .15s; }
 #ms-dyn .ms-item.is-off .ms-ic, #ms-dyn .ms-item.is-off .src-meta { opacity: .6; }

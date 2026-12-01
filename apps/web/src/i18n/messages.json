@@ -6826,12 +6826,6 @@
  "Laststream ne fournit ni n’installe aucune extension Stremio : tu ajoutes toi-même les sources que tu utilises.": [
   "src/ui/subscribe-ui.js"
  ],
- "Laststream n’a pas encore de lecteur de livres audio : il arrivera avec cette source.": [
-  "src/ui/sourceCatalog.js"
- ],
- "Laststream n’a pas encore de lecteur de musique : il arrivera avec cette source.": [
-  "src/ui/sourceCatalog.js"
- ],
  "Laststream utilise le serveur Laststream par défaut. Pour ton propre lastAddon, saisis son adresse : sur le réseau local (par exemple <b>http://192.168.1.20:7000</b>), le téléphone et le PC doivent être sur le même Wi-Fi.": [
   "src/ui/server-setup.js"
  ],
@@ -8670,9 +8664,6 @@
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/tv.js"
- ],
- "Musique et livres audio": [
-  "src/ui/sourceCatalog.js"
  ],
  "Mystère": [
   "src/data/homeFilters.ts",
@@ -12702,9 +12693,6 @@
  "Ta liste du jour apparaît ici": [
   "src/ui/recs-ui.js"
  ],
- "Ta musique, depuis ton serveur Navidrome.": [
-  "src/ui/sourceCatalog.js"
- ],
  "Ta note": [
   "src/ui/rate.js"
  ],
@@ -12873,9 +12861,6 @@
  ],
  "Tes liens ne peuvent pas s’afficher pour le moment.": [
   "src/ui/shareModel.js"
- ],
- "Tes livres audio et podcasts, depuis ton serveur Audiobookshelf.": [
-  "src/ui/sourceCatalog.js"
  ],
  "Tes modifications seront perdues.": [
   "src/ui/profile-editor.js"

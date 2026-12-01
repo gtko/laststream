@@ -10,7 +10,7 @@ describe('catalogue « Que veux-tu ajouter ? » (LAST-1677)', () => {
     const ids = flat('web').map((x) => x.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ['folder', 'share', 'link', 'plex', 'jellyfin', 'emby', 'kodi', 'gdrive', 'onedrive', 'dropbox', 'pcloud', 'nextcloud',
-      'stremio', 'realdebrid', 'alldebrid', 'torbox', 'm3u', 'navidrome', 'audiobookshelf']) expect(ids).toContain(id);
+      'stremio', 'realdebrid', 'alldebrid', 'torbox', 'm3u']) expect(ids).toContain(id);
   });
 
   it('ne cache rien : une source impossible ici reste listée avec sa raison', () => {
@@ -49,7 +49,7 @@ describe('catalogue « Que veux-tu ajouter ? » (LAST-1677)', () => {
 
   it('chaque source a un logo ; les marques ont le leur, OneDrive un pictogramme générique', () => {
     for (const it of flat('shell')) expect(logoOf(it.id)).toMatch(/^<(svg|img) /);
-    for (const id of ['plex', 'jellyfin', 'emby', 'stremio', 'gdrive', 'dropbox', 'pcloud', 'nextcloud', 'kodi', 'realdebrid', 'alldebrid', 'torbox', 'navidrome', 'audiobookshelf']) {
+    for (const id of ['plex', 'jellyfin', 'emby', 'stremio', 'gdrive', 'dropbox', 'pcloud', 'nextcloud', 'kodi', 'realdebrid', 'alldebrid', 'torbox']) {
       expect(BRAND_LOGOS[id]).toBeTruthy();
     }
     expect(BRAND_LOGOS.onedrive).toBeUndefined();
