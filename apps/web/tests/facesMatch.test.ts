@@ -1,6 +1,6 @@
 // « Qui est à l'écran ? » (LAST-1692) : on ne nomme qu'un acteur sûr, une seule fois, et les cadres suivent l'affichage.
 import { describe, expect, it } from 'vitest';
-import { boxOnScreen, distance, largerPhoto, matchFaces, MAX_DISTANCE, type CastRef, type FaceFound } from '../src/faces/match';
+import { boxOnScreen, distance, largerPhoto, likeness, matchFaces, MAX_DISTANCE, type CastRef, type FaceFound } from '../src/faces/match';
 
 const v = (...xs: number[]) => Float32Array.from(xs);
 const box = (x: number) => ({ x, y: 10, width: 50, height: 50 });
@@ -61,5 +61,31 @@ describe('outils', () => {
     expect(c.y).toBeCloseTo(270);
     // fill : échelles séparées
     expect(boxOnScreen({ x: 1920, y: 800, width: 0, height: 0 }, src, el, 'fill')).toEqual({ x: 960, y: 540, width: 0, height: 0 });
+  });
+});
+
+describe('candidats et nouvelles règles', () => {
+  it('visage incertain : les acteurs ressemblants, du plus proche au moins proche, avec une ressemblance', () => {
+    const out = matchFaces([{ box: box(0), descriptor: v(0.5, 0, 0) }], refs);
+    expect(out[0].person).toBeNull();
+    expect(out[0].candidates.map((c) => c.person.name)).toEqual(['Bob', 'Alice']);
+    expect(out[0].candidates[0].likeness).toBeGreaterThan(out[0].candidates[1].likeness);
+  });
+
+  it('un peu plus loin mais très nettement devant le suivant : nommé', () => {
+    const out = matchFaces([{ box: box(0), descriptor: v(0, 0.58, 0) }], refs);
+    expect(out[0].person && out[0].person.name).toBe('Alice');
+  });
+
+  it('trop loin de tous : ni nom ni candidat', () => {
+    const out = matchFaces([{ box: box(0), descriptor: v(0, 0, 3) }], refs);
+    expect(out[0].person).toBeNull();
+    expect(out[0].candidates).toEqual([]);
+  });
+
+  it('ressemblance : 100 % très proche, 0 % au-delà de 0,8', () => {
+    expect(likeness(0.3)).toBe(100);
+    expect(likeness(0.6)).toBe(50);
+    expect(likeness(0.9)).toBe(0);
   });
 });
