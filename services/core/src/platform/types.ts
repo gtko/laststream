@@ -9,6 +9,7 @@ import type { ThumbOptions, ThumbService } from '../lt/thumbs/index.js';
 import type { CacheAdmin, MetaAdmin } from '../admin/cache-types.js';
 import type { MetricsService } from '../metrics/core.js';
 import type { PartyBackend } from '../party/backend.js';
+import type { RemoteBackend } from '../remote/backend.js';
 import type { TvBlobStore } from '../lt/tv-build.js';
 import type { MetaBlobStore } from '../lt/meta.js';
 import type { RowBlobStore } from '../lt/rows.js';
@@ -155,6 +156,8 @@ export interface Platform {
   readonly cacheAdmin?: CacheAdmin;
   /** Salons de visionnage en temps réel (Workers : Durable Object PartyRoom). Absent sur Node : les routes /party répondent 501. */
   createPartyBackend?(): PartyBackend;
+  /** Appairages de télécommande (Workers : Durable Object RemoteRoom, LAST-1690). Absent sur Node : /remote répond 501. */
+  createRemoteBackend?(): RemoteBackend;
   /**
    * Services locaux liés à la machine (ffmpeg : miniatures, détection des segments de saut). Absent sur Workers, où
    * les capacités `thumbs` et `skipDetect` sont fausses.
