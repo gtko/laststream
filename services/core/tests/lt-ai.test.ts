@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { fakeLookup, json, KEYS, mockUpstream, type MockUpstream, postJson, startApp, type RunningApp, tokenFor, fullToken } from './lt-harness.js';
+import { askedCount, chunkLetter, fakeLookup, json, KEYS, mockUpstream, type MockUpstream, postJson, startApp, type RunningApp, tokenFor, fullToken } from './lt-harness.js';
 
 const OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
 
@@ -131,12 +131,15 @@ describe('lt/recommend', () => {
   });
 });
 
-/** Réponse compacte { t, y, k, r } : le nombre demandé dans le prompt, titres « Film A### » numérotés dans l'ordre. */
+/**
+ * Réponse compacte { t, y, k, r } : le nombre demandé dans le prompt, titres « Film X### » numérotés dans l'ordre, X étant
+ * la lettre du lot (A pour le premier angle, B pour le deuxième…).
+ */
 const compactReply = (payload: { messages: { content: string }[] }): unknown => {
   const system = payload.messages[0]?.content ?? '';
-  const count = Number(/Donne exactement (\d+) titres/.exec(system)?.[1] ?? 0);
+  const letter = chunkLetter(system);
   return {
-    items: Array.from({ length: count }, (_, index) => ({ t: `Film A${String(index + 1).padStart(3, '0')}`, y: 2000, k: 'movie', r: 'Parce que' })),
+    items: Array.from({ length: askedCount(system) }, (_, index) => ({ t: `Film ${letter}${String(index + 1).padStart(3, '0')}`, y: 2000, k: 'movie', r: 'Parce que' })),
   };
 };
 
@@ -153,7 +156,7 @@ describe('lt/recommend : volume, exclusions, notes', () => {
   });
   const post = (path: string, body: unknown): Promise<Response> => fetch(`${volume.baseUrl}/${fullToken()}/lt/${path}`, postJson(body));
 
-  it('par défaut : 50 titres renvoyés, un seul appel au modèle de 65 titres (50 + 15 de réserve)', async () => {
+  it('par défaut : 50 titres renvoyés, 65 titres demandés (50 + 15 de réserve) en 4 lots parallèles de 20 au plus', async () => {
     reply = compactReply;
     const before = openrouterCalls();
     const res = await post('recommend', { history: [{ title: 'Volume', type: 'movie' }], liked: [] });
@@ -165,10 +168,35 @@ describe('lt/recommend : volume, exclusions, notes', () => {
       .callsTo(OPENROUTER)
       .slice(before)
       .map((call) => JSON.parse(call.body) as { max_tokens: number; messages: { content: string }[] });
-    expect(payloads).toHaveLength(1);
-    expect(payloads[0]?.max_tokens).toBe(65 * 60 + 200);
-    expect(payloads[0]?.messages[0]?.content).toContain('Donne exactement 65 titres');
-    expect(payloads[0]?.messages[0]?.content).toContain('Angle : environ deux tiers');
+    expect(payloads).toHaveLength(4);
+    const counts = payloads.map((payload) => askedCount(payload.messages[0]?.content ?? ''));
+    expect(counts).toEqual([17, 16, 16, 16]);
+    expect(payloads.map((payload) => payload.max_tokens)).toEqual(counts.map((count) => count * 60 + 200));
+    expect(payloads.map((payload) => chunkLetter(payload.messages[0]?.content ?? ''))).toEqual(['A', 'B', 'C', 'D']);
+  });
+
+  it('un lot en échec n emporte pas les autres : titres des lots réussis, lot gardé 5 min seulement', async () => {
+    reply = (payload) => {
+      if (chunkLetter(payload.messages[0]?.content ?? '') === 'B') return 'réponse coupée sans objet';
+      return compactReply(payload);
+    };
+    const before = openrouterCalls();
+    const res = await post('recommend', { history: [{ title: 'Lot partiel', type: 'movie' }], count: 10 });
+    expect(res.status).toBe(200);
+    const titles = ((await res.json()) as { items: { title: string }[] }).items.map((item) => item.title);
+    expect(titles).toHaveLength(10);
+    expect(titles.every((title) => title.startsWith('Film A'))).toBe(true);
+    expect(openrouterCalls() - before).toBe(2);
+    // Lot incomplet : gardé 5 min comme un lot vide (pas 24 h) ; dans l'intervalle, servi sans nouvel appel.
+    await post('recommend', { history: [{ title: 'Lot partiel', type: 'movie' }], count: 10 });
+    expect(openrouterCalls() - before).toBe(2);
+  });
+
+  it('réponse coupée par le plafond de jetons : les objets complets sont gardés', async () => {
+    reply = () => '{"items":[{"t":"Dune","y":2021,"k":"movie","r":"Épique"},{"t":"Severance","y":2022,"k":"tv","r":"Myst';
+    const res = await post('recommend', { history: [{ title: 'Réponse coupée', type: 'movie' }], count: 1 });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { items: { id: number }[] }).items.map((item) => item.id)).toEqual([438631]);
   });
 
   it('count : entier de 1 à 80 ; hors bornes ou non entier : 400 bad_request', async () => {
@@ -228,12 +256,13 @@ describe('lt/recommend : volume, exclusions, notes', () => {
     reply = compactReply;
     const base = { history: [{ title: 'Cache notes' }] };
     const first = openrouterCalls();
+    // 50 titres par défaut : 65 demandés, en 4 lots.
     await post('recommend', { ...base, ratings: [{ title: 'Dune', year: 2021, type: 'movie', rating: 5 }] });
-    expect(openrouterCalls() - first).toBe(1);
+    expect(openrouterCalls() - first).toBe(4);
     await post('recommend', { ...base, ratings: [{ title: 'Dune', year: 2021, type: 'movie', rating: 5 }] });
-    expect(openrouterCalls() - first).toBe(1);
+    expect(openrouterCalls() - first).toBe(4);
     await post('recommend', { ...base, ratings: [{ title: 'Dune', year: 2021, type: 'movie', rating: 1 }] });
-    expect(openrouterCalls() - first).toBe(2);
+    expect(openrouterCalls() - first).toBe(8);
   });
 });
 

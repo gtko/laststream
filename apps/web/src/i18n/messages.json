@@ -16066,6 +16066,9 @@
  "« Remontée de bugs »": [
   "src/ui/feedback.js"
  ],
+ "« Service tiers » : panne d’un service extérieur (TMDB, OpenRouter…), pas de notre serveur ; non comptée dans le taux d’erreurs 5xx.": [
+  "src/ui/admin/platform.js"
+ ],
  "« Un ami regarde aussi »": [
   "src/player/playbackSocial.ts"
  ],

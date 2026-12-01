@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { createMemoryKvCache } from '../src/platform/memory-kv-cache.js';
 import { platform, setPlatform } from '../src/platform/index.js';
 import type { KvCache } from '../src/platform/types.js';
-import { fakeLookup, fullToken, json, KEYS, mockUpstream, type MockUpstream, postJson, type RunningApp, startApp } from './lt-harness.js';
+import { askedCount, chunkLetter, fakeLookup, fullToken, json, KEYS, mockUpstream, type MockUpstream, postJson, type RunningApp, startApp } from './lt-harness.js';
 
 /*
  * Recommandations partagées entre profils : le lot résolu vit au niveau 2 (KV, fournisseur openrouter) sous une clé
@@ -21,12 +21,16 @@ interface Payload {
 }
 
 /** Réponse du modèle : `count` titres « Film A### » numérotés, sauf si un test la remplace. */
-let reply: (payload: Payload) => { items: { t: string; y: number; k: string; r: string }[] } = (payload) => {
-  const count = Number(/Donne exactement (\d+) titres/.exec(payload.messages[0]?.content ?? '')?.[1] ?? 0);
+/** Réponse du modèle : les titres demandés, « Film X### » numérotés (X : lettre du lot), sauf si un test la remplace. */
+type Reply = (payload: Payload) => { items: { t: string; y: number; k: string; r: string }[] };
+const defaultReply: Reply = (payload) => {
+  const system = payload.messages[0]?.content ?? '';
+  const letter = chunkLetter(system);
   return {
-    items: Array.from({ length: count }, (_, index) => ({ t: `Film A${String(index + 1).padStart(3, '0')}`, y: 2000, k: 'movie', r: 'Parce que' })),
+    items: Array.from({ length: askedCount(system) }, (_, index) => ({ t: `Film ${letter}${String(index + 1).padStart(3, '0')}`, y: 2000, k: 'movie', r: 'Parce que' })),
   };
 };
+let reply: Reply = defaultReply;
 
 let upstream: MockUpstream;
 let app: RunningApp;
@@ -57,9 +61,9 @@ beforeAll(async () => {
     },
     'https://api.themoviedb.org/3/search/movie': (call) => {
       const query = call.url.searchParams.get('query') ?? '';
-      const match = /^Film A(\d{3})$/.exec(query);
+      const match = /^Film ([A-E])(\d{3})$/.exec(query);
       if (match === null) return json({ results: [] });
-      return json({ results: [{ id: 65000 + Number(match[1]), title: query, release_date: '2000-01-01', poster_path: '/f.jpg' }] });
+      return json({ results: [{ id: (match[1] ?? 'A').charCodeAt(0) * 1000 + Number(match[2]), title: query, release_date: '2000-01-01', poster_path: '/f.jpg' }] });
     },
   });
   app = await startApp({ fetch: upstream.fetch, lookupHost: fakeLookup() });
@@ -72,6 +76,7 @@ afterAll(async () => {
 
 afterEach(() => {
   vi.useRealTimers();
+  reply = defaultReply;
 });
 
 const openrouterCalls = (): number => upstream.callsTo(OPENROUTER).length;
@@ -120,12 +125,12 @@ const bob = {
 };
 
 describe('lt/recommend : lot partagé par empreinte de goûts', () => {
-  it('deux profils aux goûts proches : un seul appel OpenRouter, chacun retire ses propres titres déjà vus', async () => {
+  it('deux profils aux goûts proches : les appels OpenRouter d un seul lot (4 en parallèle), chacun retire ses propres titres déjà vus', async () => {
     const before = openrouterCalls();
     const aliceTitles = await titlesOf(await post(alice));
-    expect(openrouterCalls() - before).toBe(1);
+    expect(openrouterCalls() - before).toBe(4);
     const bobTitles = await titlesOf(await post(bob));
-    expect(openrouterCalls() - before).toBe(1);
+    expect(openrouterCalls() - before).toBe(4);
 
     expect(aliceTitles).toHaveLength(50);
     expect(aliceTitles).not.toContain('Film A001');
@@ -134,11 +139,11 @@ describe('lt/recommend : lot partagé par empreinte de goûts', () => {
     expect(bobTitles).toContain('Film A001');
   });
 
-  it('goûts différents : un second appel, et une seconde entrée de cache', async () => {
+  it('goûts différents : un second lot d appels, et une seconde entrée de cache', async () => {
     const before = openrouterCalls();
     const other = { history: [{ title: 'Le Parrain', year: 1972, type: 'movie' }], liked: [{ title: 'Les Sopranos', year: 1999, type: 'tv' }] };
     await post(other);
-    expect(openrouterCalls() - before).toBe(1);
+    expect(openrouterCalls() - before).toBe(4);
     expect(batchesInKv()).toHaveLength(2);
   });
 
@@ -169,7 +174,7 @@ describe('lt/recommend : lot partagé par empreinte de goûts', () => {
 
     const xItems = await itemsOf(await post(xavier));
     const yItems = await itemsOf(await post(yvonne));
-    expect(openrouterCalls() - before).toBe(1);
+    expect(openrouterCalls() - before).toBe(4);
 
     const prompt = (JSON.parse(upstream.callsTo(OPENROUTER).slice(before)[0]?.body ?? '{}') as Payload).messages[1]?.content ?? '';
     expect(prompt).toContain('Favori 01 (2005) [movie]');
@@ -179,14 +184,13 @@ describe('lt/recommend : lot partagé par empreinte de goûts', () => {
     expect(JSON.stringify(batchesInKv())).not.toContain('Secret');
   });
 
-  it('une requête : un seul appel au modèle, même pour 80 titres (95 demandés)', async () => {
+  it('une requête de 80 titres (95 demandés) : 5 appels parallèles de 19 titres, jamais plus de 20 par appel', async () => {
     const before = openrouterCalls();
     const titles = await titlesOf(await post({ history: [{ title: 'Volume maximal', type: 'movie' }], count: 80 }));
     expect(titles).toHaveLength(80);
     const calls = upstream.callsTo(OPENROUTER).slice(before).map((call) => JSON.parse(call.body) as Payload);
-    expect(calls).toHaveLength(1);
-    expect(calls[0]?.max_tokens).toBe(95 * 60 + 200);
-    expect(calls[0]?.messages[0]?.content).toContain('Donne exactement 95 titres');
+    expect(calls.map((call) => askedCount(call.messages[0]?.content ?? ''))).toEqual([19, 19, 19, 19, 19]);
+    expect(calls.map((call) => call.max_tokens)).toEqual(new Array(5).fill(19 * 60 + 200));
   });
 
   it('clé et valeur partagées sans donnée personnelle : pas d identifiant de profil, de nom, de jeton ni de clé', async () => {
@@ -211,7 +215,7 @@ describe('lt/recommend : fraîcheur 24 h, périmé servi puis rafraîchi', () =>
 
     const first = await itemsOf(await post(body));
     expect(first.map((item) => item.reason_fr)).toEqual(['Ancien']);
-    expect(openrouterCalls() - before).toBe(1);
+    expect(openrouterCalls() - before).toBe(4);
     const [, written24h] = batchesInKv().find(([, batch]) => batch.v.items[0]?.reason_fr === 'Ancien') ?? [];
     expect(written24h?.e).toBe(T0 + 24 * HOUR);
     expect(written24h?.s).toBe(T0 + 48 * HOUR);
@@ -224,12 +228,12 @@ describe('lt/recommend : fraîcheur 24 h, périmé servi puis rafraîchi', () =>
 
     // Le rafraîchissement part en arrière-plan : le niveau 2 reçoit le nouveau lot, un seul appel de plus.
     await vi.waitFor(() => expect(batchesInKv().some(([, batch]) => batch.v.items[0]?.reason_fr === 'Nouveau')).toBe(true));
-    expect(openrouterCalls() - before).toBe(2);
+    expect(openrouterCalls() - before).toBe(8);
 
     // Lot rafraîchi : servi tel quel, sans nouvel appel.
     const refreshed = await itemsOf(await post(body));
     expect(refreshed.map((item) => item.reason_fr)).toEqual(['Nouveau']);
-    expect(openrouterCalls() - before).toBe(2);
+    expect(openrouterCalls() - before).toBe(8);
   });
 
   it('lot vide : gardé 5 min seulement, pour que le profil suivant retente l appel', async () => {
@@ -239,7 +243,7 @@ describe('lt/recommend : fraîcheur 24 h, périmé servi puis rafraîchi', () =>
     const before = openrouterCalls();
 
     expect(await itemsOf(await post({ history: [{ title: 'Lot vide', type: 'movie' }] }))).toEqual([]);
-    expect(openrouterCalls() - before).toBe(1);
+    expect(openrouterCalls() - before).toBe(4);
     const empty = batchesInKv().filter(([, batch]) => batch.v.items.length === 0);
     expect(empty).toHaveLength(1);
     expect(empty[0]?.[1].e).toBe(T0 + 5 * 60e3);

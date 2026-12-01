@@ -50,3 +50,21 @@ export async function startApp(options: {
       }),
   };
 }
+
+/**
+ * Lettre d'un lot de recommandations (appels parallèles au modèle, un par angle) : A à E selon l'angle du prompt.
+ * Les réponses simulées s'en servent pour que chaque lot propose des titres distincts (« Film A001 », « Film B001 »…).
+ */
+export function chunkLetter(system: string): string {
+  const angle = /Angle : (.*)\.$/.exec(system)?.[1] ?? '';
+  if (angle.startsWith('titres très proches')) return 'A';
+  if (angle.startsWith('titres proches')) return 'B';
+  if (angle.startsWith('découvertes')) return 'C';
+  if (angle.startsWith('classiques')) return 'D';
+  return 'E';
+}
+
+/** Nombre de titres demandés au modèle dans un prompt système (« Donne exactement N titres »). */
+export function askedCount(system: string): number {
+  return Number(/Donne exactement (\d+) titres/.exec(system)?.[1] ?? 0);
+}

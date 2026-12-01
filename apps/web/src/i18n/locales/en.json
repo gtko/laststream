@@ -5113,5 +5113,6 @@
  "Les films et séries qui ne sont pas des animes gardent les réglages ci-dessus. Un anime est un titre classé Animation et d’origine japonaise.": "Movies and shows that are not anime keep the settings above. An anime is a title classified as Animation and of Japanese origin.",
  "Réglages spécifiques aux animes": "Anime-specific settings",
  "Seulement si l’audio n’est pas dans ma langue": "Only if the audio is not in my language",
- "Si la piste manque, les réglages généraux s’appliquent.": "If the track is missing, the general settings apply."
+ "Si la piste manque, les réglages généraux s’appliquent.": "If the track is missing, the general settings apply.",
+ "« Service tiers » : panne d’un service extérieur (TMDB, OpenRouter…), pas de notre serveur ; non comptée dans le taux d’erreurs 5xx.": "“Third-party service”: an outage of an external service (TMDB, OpenRouter…), not of our server; not counted in the 5xx error rate."
 }

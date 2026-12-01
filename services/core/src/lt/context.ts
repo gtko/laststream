@@ -18,6 +18,7 @@ import {
   type UrlGuard,
 } from '../sources/http.js';
 import { UnsafeTargetError, createPublicGuard } from './guard.js';
+import { providerOfUrl } from '../metrics/providers.js';
 import { createUrlSigner, type UrlSigner } from './signing.js';
 import { memoryQuotaGate, parseDailyBudget, type QuotaGate } from './quota.js';
 import type { MetaBlobStore } from './meta.js';
@@ -52,19 +53,45 @@ export const TTL = {
 /** Délai par défaut des appels vers les services (ms). */
 const SERVICE_TIMEOUT_MS = 12000;
 
-/** Erreur HTTP de la couche lt : statut, code stable, et service concerné si pertinent. Jamais de clé. */
+/**
+ * Erreur HTTP de la couche lt : statut, code stable, et service concerné si pertinent. Jamais de clé.
+ * `thirdParty` : nom du service extérieur en cause (TMDB, OpenRouter…) quand l'échec vient de lui et non de notre
+ * serveur. Lu par les métriques (hors taux d'erreurs 5xx), jamais renvoyé au client.
+ */
 export class LtError extends Error {
   readonly status: number;
   readonly code: string;
   readonly service: string | undefined;
+  readonly thirdParty: string | undefined;
 
-  constructor(status: number, code: string, service?: string) {
+  constructor(status: number, code: string, service?: string, thirdParty?: string) {
     super(code);
     this.name = 'LtError';
     this.status = status;
     this.code = code;
     this.service = service;
+    this.thirdParty = thirdParty;
   }
+}
+
+/** Nom court d'un service extérieur pour une URL : fournisseur connu, sinon nom d'hôte, sinon « amont ». */
+export function thirdPartyOf(url: string): string {
+  const provider = providerOfUrl(url);
+  if (provider !== undefined) return provider;
+  try {
+    return new URL(url).hostname.toLowerCase().slice(0, 60) || 'amont';
+  } catch {
+    return 'amont';
+  }
+}
+
+/**
+ * Attribue une erreur 5xx à un service extérieur (TMDB, OpenRouter…) si elle n'est pas déjà attribuée. Les autres
+ * erreurs sont rendues telles quelles.
+ */
+export function blameThirdParty(err: unknown, thirdParty: string): unknown {
+  if (!(err instanceof LtError) || err.status < 500 || err.thirdParty !== undefined) return err;
+  return new LtError(err.status, err.code, err.service, thirdParty);
 }
 
 /** Empreinte SHA-256 (hex) d'une valeur JSON : sert de clé de cache, jamais de clé secrète en clair. */
@@ -195,10 +222,10 @@ export async function decodeFor(deps: AppDeps, backend: UserBackend, encoded: st
 }
 
 /** Traduit une erreur de transport en LtError, sans URL ni contenu. Les erreurs inconnues sont relancées. */
-function transportFailure(err: unknown): unknown {
+function transportFailure(err: unknown, url: string): unknown {
   if (err instanceof SourceTooLargeError) return new LtError(413, 'payload_too_large');
   if (err instanceof UnsafeTargetError) return new LtError(403, 'host_not_allowed');
-  if (err instanceof SourceError) return new LtError(504, 'upstream_unreachable');
+  if (err instanceof SourceError) return new LtError(504, 'upstream_unreachable', undefined, thirdPartyOf(url));
   return err;
 }
 
@@ -213,7 +240,7 @@ export async function ltRequest(
   try {
     return await fetchBytes(ctx.fetch, url, init, timeoutMs, { dispatcher: ctx.dispatcher, ...body });
   } catch (err) {
-    throw transportFailure(err);
+    throw transportFailure(err, url);
   }
 }
 
@@ -226,7 +253,7 @@ export async function ltDownload(
   body: BodyOptions = {},
 ): Promise<Buffer> {
   const res = await ltRequest(ctx, url, init, timeoutMs, body);
-  if (!res.ok) throw new LtError(502, `upstream_${res.status}`);
+  if (!res.ok) throw new LtError(502, `upstream_${res.status}`, undefined, thirdPartyOf(url));
   return Buffer.from(res.bytes);
 }
 
@@ -242,7 +269,7 @@ export async function getJson(
   try {
     return JSON.parse(bytes.toString('utf8')) as unknown;
   } catch {
-    throw new LtError(502, 'upstream_bad_json');
+    throw new LtError(502, 'upstream_bad_json', undefined, thirdPartyOf(url));
   }
 }
 

@@ -49,10 +49,11 @@ export type OutboundOutcome = 'ok' | 'fail';
 
 /** Point d'entrée des mesures : appels non bloquants et sans exception. */
 export interface MetricsSink {
-  request(group: RouteGroup, status: number, ms: number): void;
+  /** `thirdParty` : réponse 5xx due à la panne d'un service extérieur (comptée à part, hors 5xx du serveur). */
+  request(group: RouteGroup, status: number, ms: number, thirdParty?: boolean): void;
   upstream(host: string, outcome: UpstreamOutcome, ms: number): void;
   cache(prefix: string, hit: boolean): void;
-  error(route: string, status: number, message: string): void;
+  error(route: string, status: number, message: string, thirdParty?: boolean): void;
   /** Compteur par fournisseur et par jour (appel sortant, lecture de cache, fiche R2, 304). Hors liste : ignoré. */
   provider(provider: ProviderName, event: ProviderEvent): void;
   /** Appel sortant vers un fournisseur : issue et latence (santé par heure UTC). Hors liste : ignoré. */
@@ -123,7 +124,7 @@ export function routeGroup(path: string): RouteGroup {
   return 'other';
 }
 
-const ROUTE_LITERALS = new Set(['user', 'party', 'admin', 'health', 'config', 'manifest.json', 'lt', 'play', 'stream', 'catalog', 'c', 'tmdb', 'status', 'streams']);
+const ROUTE_LITERALS = new Set(['user', 'party', 'admin', 'health', 'config', 'manifest.json', 'lt', 'play', 'stream', 'catalog', 'c', 'tmdb', 'status', 'streams', 'top10']);
 
 /**
  * Étiquette stable d'une route pour les erreurs : le segment de configuration (jeton chiffré) et tout identifiant
@@ -136,7 +137,8 @@ export function routeLabel(path: string): string {
     if (ROUTE_LITERALS.has(part)) return part;
     if (index === 0 && !['user', 'party', 'admin', 'health', 'config', 'manifest.json', 'assets', '_ss'].includes(part)) return ':config';
     if (/^(?:movie|series|tv|anime|channel|other)$/.test(part)) return part;
-    if (/^[a-z]{1,12}$/.test(part)) return part;
+    // Mot simple ou composé (« person-why ») : nom de route, jamais un identifiant.
+    if (/^[a-z]{1,12}(?:-[a-z]{1,12})?$/.test(part)) return part;
     return ':id';
   });
   return `/${out.join('/')}`;
@@ -169,6 +171,11 @@ export function hostOf(rawUrl: string): string | undefined {
     return undefined;
   }
 }
+
+/** Classe de statut des réponses 5xx dues à un service extérieur (TMDB, OpenRouter…) : hors taux d'erreurs du serveur. */
+const THIRD_PARTY = 'tiers';
+/** Début du message d'une erreur due à un service extérieur : sert à la reconnaître dans la liste des dernières erreurs. */
+export const THIRD_PARTY_PREFIX = 'Service tiers';
 
 function statusClass(status: number): StatusClass {
   return status >= 500 ? '5xx' : status >= 400 ? '4xx' : status >= 300 ? '3xx' : '2xx';
@@ -225,9 +232,9 @@ export class MetricsAccumulator implements MetricsSink {
     return true;
   }
 
-  request(group: RouteGroup, status: number, ms: number): void {
+  request(group: RouteGroup, status: number, ms: number, thirdParty = false): void {
     this.add(`rq|${group}`);
-    this.add(`st|${group}|${statusClass(status)}`);
+    this.add(`st|${group}|${thirdParty && status >= 500 ? THIRD_PARTY : statusClass(status)}`);
     this.add(`lt|${group}|${latencyIndex(ms)}`);
     this.add(`ls|${group}`, Math.max(0, Math.round(ms)));
   }
@@ -249,8 +256,10 @@ export class MetricsAccumulator implements MetricsSink {
     this.add(`ch|${safe}|${hit ? 'hit' : 'miss'}`);
   }
 
-  error(route: string, status: number, message: string): void {
-    this.errors.push({ at: this.now(), route: route.slice(0, 120), status, message: sanitizeErrorMessage(message) });
+  error(route: string, status: number, message: string, thirdParty = false): void {
+    const text = sanitizeErrorMessage(message);
+    const marked = thirdParty && !text.startsWith(THIRD_PARTY_PREFIX) ? `${THIRD_PARTY_PREFIX}: ${text}`.slice(0, 200) : text;
+    this.errors.push({ at: this.now(), route: route.slice(0, 120), status, message: marked });
     if (this.errors.length > MAX_ERRORS) this.errors.splice(0, this.errors.length - MAX_ERRORS);
   }
 
@@ -355,6 +364,8 @@ interface LatencyStats {
 interface GroupReport extends LatencyStats {
   requests: number;
   status: Record<StatusClass, number>;
+  /** Réponses 5xx dues à la panne d'un service extérieur (TMDB, OpenRouter…), non comptées dans `status['5xx']`. */
+  thirdParty: number;
 }
 
 export interface MetricsReport {
@@ -372,7 +383,8 @@ export interface MetricsReport {
   caches: { prefix: string; hits: number; misses: number; hitRate: number | null }[];
   /** Compteurs par fournisseur et par jour sur les PROVIDER_DAYS derniers jours (indépendants de `range`). */
   providers: ProviderReport;
-  errors: { at: string; route: string; status: number; message: string }[];
+  /** `thirdParty` : erreur due à la panne d'un service extérieur, pas à notre serveur. */
+  errors: { at: string; route: string; status: number; message: string; thirdParty: boolean }[];
 }
 
 /** Quantile estimé (ms) d'un histogramme de LATENCY_BOUNDS_MS (interpolation dans la case) ; null sans mesure. */
@@ -400,16 +412,18 @@ const emptyStatus = (): Record<StatusClass, number> => ({ '2xx': 0, '3xx': 0, '4
 interface GroupAcc {
   requests: number;
   status: Record<StatusClass, number>;
+  thirdParty: number;
   histogram: number[];
   sumMs: number;
 }
 
-const newGroupAcc = (): GroupAcc => ({ requests: 0, status: emptyStatus(), histogram: emptyHistogram(), sumMs: 0 });
+const newGroupAcc = (): GroupAcc => ({ requests: 0, status: emptyStatus(), thirdParty: 0, histogram: emptyHistogram(), sumMs: 0 });
 
 function finishGroup(acc: GroupAcc): GroupReport {
   return {
     requests: acc.requests,
     status: acc.status,
+    thirdParty: acc.thirdParty,
     p50: quantile(acc.histogram, 0.5),
     p95: quantile(acc.histogram, 0.95),
     avgMs: acc.requests === 0 ? null : Math.round(acc.sumMs / acc.requests),
@@ -453,6 +467,9 @@ export function buildReport(
       groups[a].status[b] += row.value;
       totals.status[b] += row.value;
       if (b === '5xx' && step !== undefined) step.errors5xx += row.value;
+    } else if (kind === 'st' && isGroup(a) && b === THIRD_PARTY) {
+      groups[a].thirdParty += row.value;
+      totals.thirdParty += row.value;
     } else if (kind === 'lt' && isGroup(a) && b !== undefined) {
       const index = Number(b);
       if (Number.isInteger(index) && index >= 0 && index <= LATENCY_BOUNDS_MS.length) {
@@ -504,6 +521,12 @@ export function buildReport(
       .filter((entry) => entry.at >= from)
       .slice(-MAX_ERRORS)
       .reverse()
-      .map((entry) => ({ at: new Date(entry.at).toISOString(), route: entry.route, status: entry.status, message: entry.message })),
+      .map((entry) => ({
+        at: new Date(entry.at).toISOString(),
+        route: entry.route,
+        status: entry.status,
+        message: entry.message,
+        thirdParty: entry.message.startsWith(THIRD_PARTY_PREFIX),
+      })),
   };
 }

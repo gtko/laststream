@@ -50,7 +50,7 @@ function alldebridCard(m) {
 function errorsCard(m) {
   const errs = m.errors || [];
   return admCard(tr('Dernières erreurs 5xx'), errs.length ? table(tr('Dernières erreurs'), [tr('Quand'), tr('Route'), { label: tr('Statut'), num: true }, tr('Message')],
-    errs.slice(0, 50).map((e) => ({ cells: [esc(fmtDateTime(e.at)), '<code>' + esc(e.route) + '</code>', esc(e.status), esc(e.message)] }))) : empty(tr('Aucune erreur 5xx récente.')), { desc: tr('100 dernières au plus ; messages épurés par le serveur.') });
+    errs.slice(0, 50).map((e) => ({ cells: [esc(fmtDateTime(e.at)), '<code>' + esc(e.route) + '</code>', esc(e.status), esc(e.message)] }))) : empty(tr('Aucune erreur 5xx récente.')), { desc: tr('100 dernières au plus ; messages épurés par le serveur.') + ' ' + tr('« Service tiers » : panne d’un service extérieur (TMDB, OpenRouter…), pas de notre serveur ; non comptée dans le taux d’erreurs 5xx.') });
 }
 
 export function performanceHTML(S) {

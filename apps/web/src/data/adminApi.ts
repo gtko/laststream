@@ -183,7 +183,7 @@ export interface Metrics {
   caches: Array<{ prefix: string; hits: number; misses: number; hitRate: number }>;
   /** Absent sur les serveurs qui ne publient pas encore ces compteurs. */
   providers?: ProviderReport;
-  errors: Array<{ at: number | string; route: string; status: number; message: string }>;
+  errors: Array<{ at: number | string; route: string; status: number; message: string; thirdParty?: boolean }>;
 }
 export interface CacheRow { prefix: string; keys: number; exact: boolean; hits: number; misses: number; hitRate: number }
 export interface PurgeJob { id: string; prefix: string; status: 'running' | 'done' | 'failed'; deleted: number; startedAt?: string; updatedAt?: string; error?: string | null }

@@ -4,6 +4,7 @@ import { fakeLookup, fullToken, json, KEYS, mockUpstream, type MockUpstream, sta
 let upstream: MockUpstream;
 let app: RunningApp;
 let tmdbCalls = 0;
+let flaky = 0;
 
 beforeAll(async () => {
   upstream = mockUpstream({
@@ -15,6 +16,11 @@ beforeAll(async () => {
     'https://api.themoviedb.org/3/person/1': () => json({ id: 1 }),
     'https://api.themoviedb.org/3/search/movie': () => json({ results: [{ id: 603, title: 'Matrix' }] }),
     'https://api.themoviedb.org/3/tv/1/broken': () => json({ error: 'x' }, 500),
+    // Refus passager : 429 au premier appel, puis la réponse.
+    'https://api.themoviedb.org/3/movie/604': () => {
+      flaky += 1;
+      return flaky === 1 ? json({ status_message: 'rate limit' }, 429) : json({ id: 604, title: 'Matrix Reloaded' });
+    },
     'https://api.themoviedb.org/3/movie/401': () => json({ status_message: 'invalid token' }, 401),
     'https://api.mdblist.com/imdb/movie/tt0133093': (call) => {
       if (call.url.searchParams.get('apikey') !== KEYS.mdblistApiKey) return json({ error: 'key' }, 401);
@@ -164,10 +170,25 @@ describe('lt/tmdb', () => {
     expect(body).not.toContain(KEYS.tmdbToken);
   });
 
-  it('erreur 500 amont : 502 upstream_500', async () => {
+  it('erreur 500 amont : 502 upstream_500, après une seule nouvelle tentative', async () => {
+    const before = upstream.callsTo('https://api.themoviedb.org/3/tv/1/broken').length;
     const res = await fetch(`${app.baseUrl}/${tmdbToken()}/lt/tmdb/tv/1/broken`);
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({ error: 'upstream_500' });
+    expect(upstream.callsTo('https://api.themoviedb.org/3/tv/1/broken').length - before).toBe(2);
+  });
+
+  it('refus passager (429) : nouvelle tentative et réponse normale', async () => {
+    const res = await fetch(`${app.baseUrl}/${tmdbToken()}/lt/tmdb/movie/604`);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ id: 604 });
+    expect(flaky).toBe(2);
+  });
+
+  it('erreur 401 amont : pas de nouvelle tentative (ce n est pas passager)', async () => {
+    const before = upstream.callsTo('https://api.themoviedb.org/3/movie/401').length;
+    await fetch(`${app.baseUrl}/${tmdbToken()}/lt/tmdb/movie/401?language=de-DE`);
+    expect(upstream.callsTo('https://api.themoviedb.org/3/movie/401').length - before).toBe(1);
   });
 });
 
