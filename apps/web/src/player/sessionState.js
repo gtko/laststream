@@ -16,6 +16,9 @@ import { t } from '../i18n';
 
 export const S = {
   ui: null,
+  /** Calque « Qui est à l'écran ? » ouvert (LAST-1692), et moteur de visages déjà chargé pendant cette visite. */
+  who: null,
+  whoUsed: false,
   /** Bulle des messages entrants (haut gauche), branchée au social : active pendant la lecture. */
   bubble: null,
   thumbs: null,
