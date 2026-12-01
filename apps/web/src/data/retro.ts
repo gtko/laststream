@@ -1,5 +1,6 @@
 /*
- * Rétrospective de l'année (#/retro, LAST-1691) : agrégations pures, sans DOM ni réseau.
+ * Rétrospective de l'année (#/retro, LAST-1691) et récap mensuel (#/retro/2026-11, LAST-1699) : agrégations pures, sans
+ * DOM ni réseau.
  * Source : les lectures de l'année renvoyées par le serveur (une ligne par film ou épisode, date de dernière lecture et
  * temps regardé ; jamais les marquages « vu » manuels) et, pour les titres les plus regardés, les fiches TMDB (`TitleMeta`
  * de stats.ts : genres, crédits, affiche, année). Les dates sont recoupées dans le fuseau de l'appareil.
@@ -27,12 +28,17 @@ export interface RetroPlay {
   at: number;
 }
 
-/** Lectures du serveur → lectures de l'année `year` à l'heure locale (le serveur renvoie un jour de marge). */
-export function playsOfYear(items: readonly YearPlayDto[], year: number): RetroPlay[] {
+/**
+ * Lectures du serveur → lectures de l'année `year` à l'heure locale (le serveur renvoie un jour de marge). `month`
+ * (1 à 12) : seulement ce mois-là (récap mensuel, LAST-1699).
+ */
+export function playsOfYear(items: readonly YearPlayDto[], year: number, month?: number): RetroPlay[] {
   const out: RetroPlay[] = [];
   for (const it of items) {
     const at = Date.parse(it.at);
-    if (!Number.isFinite(at) || new Date(at).getFullYear() !== year || !Number.isFinite(it.tmdbId)) continue;
+    if (!Number.isFinite(at) || !Number.isFinite(it.tmdbId)) continue;
+    const d = new Date(at);
+    if (d.getFullYear() !== year || (month !== undefined && d.getMonth() + 1 !== month)) continue;
     const type = it.type === 'series' ? 'tv' : 'movie';
     out.push({
       key: type + ':' + it.tmdbId,
@@ -81,6 +87,20 @@ export function dropBulkWrites(plays: readonly RetroPlay[]): RetroPlay[] {
 export function retroYearFor(now: number): number {
   const d = new Date(now);
   return d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1;
+}
+
+/** Mois du récap mensuel proposé à `now` : le mois précédent, complet (`month` de 1 à 12). */
+export function recapMonthFor(now: number): { year: number; month: number } {
+  const d = new Date(now);
+  return d.getMonth() === 0 ? { year: d.getFullYear() - 1, month: 12 } : { year: d.getFullYear(), month: d.getMonth() };
+}
+
+/** Jours du mois où le récap du mois précédent est mis en avant (carte de l'accueil, notification). */
+const RECAP_WINDOW_DAYS = 7;
+
+/** Vrai pendant les premiers jours du mois : le récap du mois précédent est mis en avant. */
+export function isRecapWindow(now: number): boolean {
+  return new Date(now).getDate() <= RECAP_WINDOW_DAYS;
 }
 
 /** Vrai en décembre et en janvier : la rétrospective est mise en avant (menu du profil, page Statistiques). */
@@ -152,6 +172,8 @@ export interface RetroResult {
   /** Décennie de sortie la plus regardée (titres détaillés). */
   decade: number | null;
   persona: { id: PersonaId; genre?: string };
+  /** Récap mensuel : le mois (1 à 12) ; `null` pour la rétrospective de l'année. */
+  month: number | null;
 }
 
 /** Minutes d'une lecture : temps regardé, sinon durée TMDB d'un titre terminé, sinon une estimation. */
@@ -167,21 +189,23 @@ const sum = (a: readonly number[]): number => a.reduce((s, v) => s + v, 0);
 
 /** Profil cinéphile : la première règle remplie gagne (ordre du plus marquant au plus général). */
 function pickPersona(r: Omit<RetroResult, 'persona'>, seriesMinutes: number, distinctGenres: number): { id: PersonaId; genre?: string } {
+  // Seuils en nombre de titres : un mois en demande moins qu'une année.
+  const monthly = r.month !== null;
   const total = r.totals.minutes;
   if (total <= 0) return { id: 'curious' };
   if (r.dayparts[3] / total >= 0.3) return { id: 'night' };
   if (r.binge && r.binge.episodes >= 6) return { id: 'marathon' };
   if (seriesMinutes / total >= 0.75 && r.totals.series >= 2) return { id: 'series' };
-  if ((total - seriesMinutes) / total >= 0.6 && r.totals.movies >= 12) return { id: 'cinephile' };
+  if ((total - seriesMinutes) / total >= 0.6 && r.totals.movies >= (monthly ? 4 : 12)) return { id: 'cinephile' };
   if (r.decade !== null && r.decade < 2000) return { id: 'nostalgic' };
-  if (distinctGenres >= 10) return { id: 'explorer' };
+  if (distinctGenres >= (monthly ? 6 : 10)) return { id: 'explorer' };
   if ((r.weekday[5] + r.weekday[6]) / total >= 0.5) return { id: 'weekend' };
   if (r.genres[0] && r.genres[0].share >= 0.4) return { id: 'loyal', genre: r.genres[0].name };
   return { id: 'curious' };
 }
 
 /** Agrège les lectures de l'année et les fiches TMDB disponibles. Ne fait aucun appel. */
-export function computeRetro({ plays, metas, year }: { plays: readonly RetroPlay[]; metas: ReadonlyMap<string, TitleMeta>; year: number }): RetroResult {
+export function computeRetro({ plays, metas, year, month = null }: { plays: readonly RetroPlay[]; metas: ReadonlyMap<string, TitleMeta>; year: number; month?: number | null }): RetroResult {
   const months = new Array<number>(12).fill(0);
   const weekday = new Array<number>(7).fill(0);
   const dayparts = [0, 0, 0, 0];
@@ -298,6 +322,7 @@ export function computeRetro({ plays, metas, year }: { plays: readonly RetroPlay
     lateNight: lateNight ? { at: lateNight.at, name: titles.get(lateNight.key)?.name ?? null } : null,
     firstPlay: first ? { at: first.at, name: titles.get(first.key)?.name ?? null, key: first.key } : null,
     decade,
+    month,
   };
   return { ...base, persona: pickPersona(base, seriesMinutes, genres.size) };
 }

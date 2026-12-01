@@ -1,6 +1,6 @@
 // Rétrospective de l'année (src/data/retro.ts, LAST-1691) : agrégations pures. Dates en heure locale, indépendantes du fuseau.
 import { describe, expect, it } from 'vitest';
-import { bestDaypart, bestMonth, bestWeekday, computeRetro, dropBulkWrites, isRetroSeason, personaText, playsOfYear, retroDetailTargets, retroYearFor, type RetroPlay } from '../src/data/retro';
+import { bestDaypart, bestMonth, bestWeekday, computeRetro, dropBulkWrites, isRecapWindow, isRetroSeason, recapMonthFor, personaText, playsOfYear, retroDetailTargets, retroYearFor, type RetroPlay } from '../src/data/retro';
 import type { TitleMeta } from '../src/data/stats';
 import type { YearPlayDto } from '../src/data/userApi';
 
@@ -32,6 +32,28 @@ describe('playsOfYear', () => {
     const after = new Date(2027, 0, 1, 1).toISOString();
     const out = playsOfYear([dto(after), dto(inYear, { type: 'series', tmdbId: 9, season: 1, episode: 3 }), dto(before)], 2026);
     expect(out).toEqual([{ key: 'tv:9', type: 'tv', id: 9, season: 1, episode: 3, minutes: 90, finished: true, at: Date.parse(inYear) }]);
+  });
+});
+
+describe('récap mensuel (LAST-1699)', () => {
+  it('mois proposé : le précédent, décembre de l’année d’avant en janvier', () => {
+    expect(recapMonthFor(at(2026, 12, 1))).toEqual({ year: 2026, month: 11 });
+    expect(recapMonthFor(at(2027, 1, 3))).toEqual({ year: 2026, month: 12 });
+  });
+  it('mis en avant les 7 premiers jours du mois', () => {
+    expect(isRecapWindow(at(2026, 12, 1))).toBe(true);
+    expect(isRecapWindow(at(2026, 12, 7, 23))).toBe(true);
+    expect(isRecapWindow(at(2026, 12, 8))).toBe(false);
+  });
+  it('playsOfYear avec un mois : ce mois seulement, à l’heure locale', () => {
+    const dto = (d: Date, tmdbId: number): YearPlayDto => ({ type: 'movie', tmdbId, season: 0, episode: 0, watchedSec: 5400, durationSec: 5400, finished: true, at: d.toISOString() });
+    const items = [dto(new Date(2026, 9, 31, 23, 30), 1), dto(new Date(2026, 10, 1, 0, 30), 2), dto(new Date(2026, 10, 30, 22), 3), dto(new Date(2026, 11, 1, 0, 10), 4)];
+    expect(playsOfYear(items, 2026, 11).map((p) => p.id)).toEqual([2, 3]);
+  });
+  it('profil du mois : seuils adaptés (4 films suffisent pour « cinéphile »)', () => {
+    const plays = [1, 2, 3, 4].map((id) => film(id, at(2026, 11, id * 3, 20)));
+    expect(computeRetro({ plays, metas: new Map(), year: 2026, month: 11 })).toMatchObject({ month: 11, persona: { id: 'cinephile' } });
+    expect(computeRetro({ plays, metas: new Map(), year: 2026 }).persona.id).not.toBe('cinephile');
   });
 });
 

@@ -47,6 +47,7 @@
   background: linear-gradient(120deg, #3a0f4f, #7c3aed 55%, #ff5a36); box-shadow: 0 12px 32px rgba(124, 58, 237, 0.25); }
 .stats-retro strong { font-family: var(--ff-title); font-size: 20px; letter-spacing: -0.01em; }
 .stats-retro span { font-size: 14px; opacity: 0.86; }
+.stats-retro + .stats-retro { margin-top: -6px; background: linear-gradient(120deg, #2a1840, #5a1f4f); }
 .stats-retro:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 @media (max-width: 640px) {
