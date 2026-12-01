@@ -21,6 +21,7 @@ import { registerPlayRoutes } from './routes/play.js';
 import { registerStreamRoutes } from './routes/stream.js';
 import { registerTestRoutes } from './routes/test.js';
 import { registerPartyRoutes } from './party/routes.js';
+import { registerRemoteRoutes } from './remote/routes.js';
 import { registerUserRoutes } from './user/routes.js';
 import { registerBillingWebhook } from './billing/routes.js';
 import { registerAdminRoutes } from './admin/api.js';
@@ -84,6 +85,8 @@ const LT_WRITE_PATH = /^\/[^/]+\/lt(?:\/|$)/;
 const USER_PATH = /^\/user(?:\/|$)/;
 /** Salons de visionnage (/party/*) : mêmes règles d'origine et d'en-têtes que /user. */
 const PARTY_PATH = /^\/party(?:\/|$)/;
+/** Télécommande (/remote/*, LAST-1690) : mêmes règles d'origine que /party. */
+const REMOTE_PATH = /^\/remote(?:\/|$)/;
 /** Administration (/admin/*) : propriétaire seulement, mêmes règles d'origine que /user. */
 const ADMIN_PATH = /^\/admin(?:\/|$)/;
 const USER_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
@@ -120,12 +123,12 @@ function corsMiddleware(origins: readonly string[]): MiddlewareHandler<AppEnv> {
       c.header('Access-Control-Allow-Origin', '*');
       c.header('Access-Control-Allow-Methods', 'GET, OPTIONS');
       c.header('Access-Control-Allow-Headers', 'Content-Type');
-    } else if (CONFIG_PATH.test(path) || LT_WRITE_PATH.test(path) || USER_PATH.test(path) || PARTY_PATH.test(path) || ADMIN_PATH.test(path)) {
+    } else if (CONFIG_PATH.test(path) || LT_WRITE_PATH.test(path) || USER_PATH.test(path) || PARTY_PATH.test(path) || REMOTE_PATH.test(path) || ADMIN_PATH.test(path)) {
       const origin = c.req.header('origin');
       c.header('Vary', 'Origin', { append: true });
       if (origin !== undefined && origins.includes(origin)) {
         c.header('Access-Control-Allow-Origin', origin);
-        if (USER_PATH.test(path) || PARTY_PATH.test(path) || ADMIN_PATH.test(path)) {
+        if (USER_PATH.test(path) || PARTY_PATH.test(path) || REMOTE_PATH.test(path) || ADMIN_PATH.test(path)) {
           c.header('Access-Control-Allow-Methods', USER_METHODS);
           c.header('Access-Control-Allow-Headers', USER_HEADERS);
         } else {
@@ -289,6 +292,7 @@ export function createApp(deps: AppDeps): App {
   registerBillingWebhook(app, deps, backend);
   const party = deps.party ?? platform().createPartyBackend?.();
   registerPartyRoutes(app, deps, backend, party);
+  registerRemoteRoutes(app, deps, backend, deps.remote ?? platform().createRemoteBackend?.());
   // Rappels des soirées planifiées : minuterie du processus sous Node ; sous Workers, l'alarme du Durable Object des données.
   const stopEveningTicker = platform().capabilities.sharedState ? undefined : startEveningTicker(deps, backend, platform().scheduler);
   registerAdminRoutes(app, deps, backend, maintenance, party);

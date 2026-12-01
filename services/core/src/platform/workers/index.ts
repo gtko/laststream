@@ -12,6 +12,7 @@ import { createR2AvatarAssets } from './avatar-assets.js';
 import { platformInstalled, setPlatform } from '../index.js';
 import { createWorkersUiAssets } from './ui-assets.js';
 import { createDurableObjectPartyBackend } from './party-backend.js';
+import { createDurableObjectRemoteBackend } from './remote-backend.js';
 import { createDurableObjectUserBackend } from './user-backend.js';
 
 export { runInRequest } from './scheduler.js';
@@ -21,6 +22,7 @@ export { refreshRowsFromEnv } from './rows-refresh.js';
 export { prewarmMetaFromEnv } from './meta-prewarm-refresh.js';
 export { UserStoreDO } from './user-store-do.js';
 export { PartyRoom } from './party-room.js';
+export { RemoteRoom } from './remote-room.js';
 export { Metrics } from './metrics-do.js';
 
 /** Sous Workers : ni ffmpeg, ni détection de segments, ni proxy HLS. */
@@ -45,6 +47,7 @@ export function createWorkersPlatform(env: WorkerEnv): Platform {
     ...(env.METRICS === undefined ? {} : { cacheAdmin: createKvCacheAdmin(env.CACHE, env.METRICS) }),
     createUserBackend: () => createDurableObjectUserBackend(env.USER_STORE),
     createPartyBackend: () => createDurableObjectPartyBackend(env.PARTY_ROOM),
+    ...(env.REMOTE_ROOM === undefined ? {} : { createRemoteBackend: () => createDurableObjectRemoteBackend(env.REMOTE_ROOM as NonNullable<WorkerEnv['REMOTE_ROOM']>) }),
     uiAssets: createWorkersUiAssets(env.ASSETS),
     metaBlobs: env.META === undefined ? undefined : createR2MetaBlobs(env.META),
     metaAdmin: env.META === undefined ? undefined : createR2MetaAdmin(env.META),
