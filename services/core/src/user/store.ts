@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { BillingState } from '../billing/access.js';
 import * as billingSql from '../billing/store.js';
+import * as syncSql from '../sync/store.js';
+import type { SyncLinkRecord, SyncService } from '../sync/types.js';
 import { readAppSettings } from './app-settings.js';
 import {
   type HouseholdCreateResult,
@@ -1176,30 +1178,7 @@ export class UserStore {
    * marquée vue devient un marquage manuel.
    */
   setWatched(write: WatchedWrite): void {
-    const ref = titleRef(write.tmdbId, write.imdbId);
-    const mark = this.db.prepare(
-      `INSERT INTO progress (profile_id, type, title_ref, tmdb_id, imdb_id, season, episode, position_sec, duration_sec, updated_at, finished, manual)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, 1, 1)
-       ON CONFLICT(profile_id, type, title_ref, season, episode) DO UPDATE SET
-         tmdb_id = COALESCE(excluded.tmdb_id, progress.tmdb_id),
-         imdb_id = COALESCE(excluded.imdb_id, progress.imdb_id),
-         position_sec = CASE WHEN progress.duration_sec > 0 THEN progress.duration_sec ELSE 0 END,
-         updated_at = CASE WHEN progress.finished = 1 THEN progress.updated_at ELSE excluded.updated_at END,
-         manual = CASE WHEN progress.finished = 1 THEN progress.manual ELSE 1 END,
-         finished = 1`,
-    );
-    const unmark = this.db.prepare(
-      'DELETE FROM progress WHERE profile_id = ? AND type = ? AND title_ref = ? AND season = ? AND episode = ? AND finished = 1',
-    );
-    this.transaction(() => {
-      for (const { season, episode } of write.episodes) {
-        if (write.watched) {
-          mark.run(write.profileId, write.type, ref, write.tmdbId, write.imdbId, season, episode, write.updatedAt);
-        } else {
-          unmark.run(write.profileId, write.type, ref, season, episode);
-        }
-      }
-    });
+    this.transaction(() => markWatchedRows(this.db, write));
   }
 
   // Suivis
@@ -1438,5 +1417,78 @@ export class UserStore {
 
   unmarkPaidSignupEmailed(sessionId: string): void {
     billingSql.unmarkPaidSignupEmailed(this.db, sessionId);
+  }
+
+  // Synchro Trakt / Simkl (LAST-1684)
+
+  syncLink(profileId: string, service: SyncService): SyncLinkRecord | undefined {
+    return syncSql.syncLink(this.db, profileId, service);
+  }
+
+  syncLinks(profileId: string): SyncLinkRecord[] {
+    return syncSql.syncLinks(this.db, profileId);
+  }
+
+  saveSyncLink(write: syncSql.SyncLinkWrite): void {
+    syncSql.saveSyncLink(this.db, write);
+  }
+
+  patchSyncLink(profileId: string, service: SyncService, patch: syncSql.SyncLinkPatch, now: string): boolean {
+    return syncSql.patchSyncLink(this.db, profileId, service, patch, now);
+  }
+
+  claimSyncRun(profileId: string, service: SyncService, now: string, until: string): boolean {
+    return syncSql.claimSyncRun(this.db, profileId, service, now, until);
+  }
+
+  releaseSyncRun(profileId: string, service: SyncService): void {
+    syncSql.releaseSyncRun(this.db, profileId, service);
+  }
+
+  scrobbleMark(profileId: string, service: SyncService): syncSql.ScrobbleMark | undefined {
+    return syncSql.scrobbleMark(this.db, profileId, service);
+  }
+
+  setScrobbleMark(profileId: string, service: SyncService, mark: syncSql.ScrobbleMark | null): void {
+    syncSql.setScrobbleMark(this.db, profileId, service, mark);
+  }
+
+  deleteSyncLink(profileId: string, service: SyncService): boolean {
+    return syncSql.deleteSyncLink(this.db, profileId, service);
+  }
+
+  syncLocalData(profileId: string): syncSql.SyncLocalData {
+    return syncSql.syncLocalData(this.db, profileId);
+  }
+
+  /** Écritures venues du service (vus, liste, reprises) en une seule transaction. */
+  applySyncWrites(profileId: string, writes: syncSql.SyncLocalWrites): void {
+    this.transaction(() => syncSql.applySyncWrites(this.db, profileId, writes));
+  }
+}
+
+/** Corps de UserStore.setWatched, sans transaction propre (appelé aussi par la synchro Trakt / Simkl, en lot). */
+export function markWatchedRows(db: SqlDb, write: WatchedWrite): void {
+  const ref = titleRef(write.tmdbId, write.imdbId);
+  const mark = db.prepare(
+    `INSERT INTO progress (profile_id, type, title_ref, tmdb_id, imdb_id, season, episode, position_sec, duration_sec, updated_at, finished, manual)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, 1, 1)
+     ON CONFLICT(profile_id, type, title_ref, season, episode) DO UPDATE SET
+       tmdb_id = COALESCE(excluded.tmdb_id, progress.tmdb_id),
+       imdb_id = COALESCE(excluded.imdb_id, progress.imdb_id),
+       position_sec = CASE WHEN progress.duration_sec > 0 THEN progress.duration_sec ELSE 0 END,
+       updated_at = CASE WHEN progress.finished = 1 THEN progress.updated_at ELSE excluded.updated_at END,
+       manual = CASE WHEN progress.finished = 1 THEN progress.manual ELSE 1 END,
+       finished = 1`,
+  );
+  const unmark = db.prepare(
+    'DELETE FROM progress WHERE profile_id = ? AND type = ? AND title_ref = ? AND season = ? AND episode = ? AND finished = 1',
+  );
+  for (const { season, episode } of write.episodes) {
+    if (write.watched) {
+      mark.run(write.profileId, write.type, ref, write.tmdbId, write.imdbId, season, episode, write.updatedAt);
+    } else {
+      unmark.run(write.profileId, write.type, ref, season, episode);
+    }
   }
 }

@@ -574,6 +574,8 @@ lastAddon peut stocker pour chaque utilisateur sa bibliothèque, sa progression,
 
 **Import Stremio.** `POST /user/profiles/:id/import/stremio` lit la bibliothèque d'un compte Stremio (au plus 5000 entrées). Les identifiants Stremio servent une seule fois, ne sont ni stockés ni journalisés.
 
+**Synchro Trakt (LAST-1684).** Par profil, sous `/user/profiles/:id/sync` : `GET` (état), `POST /trakt/device` puis `POST /trakt/device/poll { pending }` (connexion par code, adaptée à la TV), `PATCH /trakt { options }`, `POST /trakt/run`, `DELETE /trakt` (déliaison + révocation). Les identifiants de l'application (`TRAKT_CLIENT_ID`, `TRAKT_CLIENT_SECRET`, et `SIMKL_CLIENT_ID`, `SIMKL_CLIENT_SECRET` pour la suite) se posent dans Administration › Plateforme › Clés des services ou en secrets Worker ; ils ne rejoignent jamais la configuration d'un compte. Les jetons sont chiffrés en base (table `profile_sync`) et ne sortent jamais du serveur. Règles de fusion : vus en union (jamais retirés), « Ma liste » ↔ watchlist en fusion à trois voies (un titre vu que Trakt retire seul de sa watchlist reste dans « Ma liste »), reprises Trakt appliquées seulement si plus récentes. Le scrobbling est déduit des `PUT /progress` (start au plus toutes les 10 min, stop quand le titre devient vu), après la réponse.
+
 ## Distribution
 
 lastAddon peut être livré comme un fichier unique, `dist-bundle/lastaddon.cjs`, avec l'interface Laststream, pour une application de bureau ou mobile. Le bundle est un CommonJS pour Node 22 qui inclut toutes les dépendances npm. Seuls les modules `node:` restent externes, dont `node:sqlite` pour les données utilisateur. Il faut Node.js 22.13 ou plus récent, où `node:sqlite` est disponible sans option.

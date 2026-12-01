@@ -1071,6 +1071,7 @@
   "src/ui/socialConvDialog.js",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js",
+  "src/ui/syncTrakt.js",
   "src/ui/trailerPlay.js"
  ],
  "Annuler ce billet ? Son lien cessera de fonctionner et le billet redevient libre.": [
@@ -3173,6 +3174,18 @@
  "Client ID Anime Skip": [
   "src/ui/admin/services.js"
  ],
+ "Client ID Simkl": [
+  "src/ui/admin/services.js"
+ ],
+ "Client ID Trakt": [
+  "src/ui/admin/services.js"
+ ],
+ "Client Secret Simkl": [
+  "src/ui/admin/services.js"
+ ],
+ "Client Secret Trakt": [
+  "src/ui/admin/services.js"
+ ],
  "Clip": [
   "src/data/trailers.ts"
  ],
@@ -3280,6 +3293,9 @@
  "Code parental défini": [
   "src/ui/settings.js"
  ],
+ "Code à saisir": [
+  "src/ui/syncTrakt.js"
+ ],
  "Codec": [
   "src/player/sessionActions.js"
  ],
@@ -3367,6 +3383,9 @@
  "Compte Stremio": [
   "src/ui/migration.js"
  ],
+ "Compte Trakt": [
+  "src/ui/syncTrakt.js"
+ ],
  "Compte et apparence": [
   "src/ui/settings-ui.js"
  ],
@@ -3381,6 +3400,9 @@
  ],
  "Compte propriétaire du serveur : accès sans abonnement.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Compte relié. Première synchro en cours…": [
+  "src/ui/syncTrakt.js"
  ],
  "Compte réactivé.": [
   "src/ui/admin/account-drawer.js"
@@ -3523,6 +3545,9 @@
  "Connecter Plex": [
   "src/ui/settings-media.js"
  ],
+ "Connecter Trakt": [
+  "src/ui/syncTrakt.js"
+ ],
  "Connecter mon serveur Laststream": [
   "src/ui/server-setup.js"
  ],
@@ -3582,6 +3607,9 @@
  ],
  "Connexion perdue : l’import reprendra là où il s’est arrêté, sans doublon.": [
   "src/data/migration/runner.ts"
+ ],
+ "Connexion refusée sur Trakt.": [
+  "src/ui/syncTrakt.js"
  ],
  "Connexion reprise depuis un autre appareil.": [
   "src/party/join.ts"
@@ -3957,6 +3985,9 @@
  "Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.": [
   "src/ui/sourceCatalog.js"
  ],
+ "Dans les deux sens. Rien n’est jamais retiré de l’historique par la synchro.": [
+  "src/ui/syncTrakt.js"
+ ],
  "Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.": [
   "src/ui/sourceCatalog.js"
  ],
@@ -4131,6 +4162,9 @@
  ],
  "Dernière source retrouvée": [
   "src/player/session.js"
+ ],
+ "Dernière synchro": [
+  "src/ui/syncTrakt.js"
  ],
  "Dernières discussions": [
   "src/ui/forum.js"
@@ -4479,9 +4513,18 @@
  "Décodé par l’app": [
   "src/player/sessionActions.js"
  ],
+ "Déconnecter": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Déconnecter Trakt ?": [
+  "src/ui/syncTrakt.js"
+ ],
  "Déconnecté du salon.": [
   "src/ui/partylobby.js",
   "src/ui/partypanel.js"
+ ],
+ "Déconnexion impossible pour le moment.": [
+  "src/ui/syncTrakt.js"
  ],
  "Découvrir": [
   "src/data/collections/engine.ts",
@@ -4710,6 +4753,9 @@
  "En attente de l’hôte…": [
   "src/ui/partyjoin.js"
  ],
+ "En attente de ta validation sur Trakt…": [
+  "src/ui/syncTrakt.js"
+ ],
  "En attente de ton autorisation sur Plex…": [
   "src/ui/settings-media.js"
  ],
@@ -4749,7 +4795,8 @@
  ],
  "En cours de lecture": [
   "src/sources/picker.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.js",
+  "src/ui/syncTrakt.js"
  ],
  "En cours · {pos}": [
   "src/ui/socialCard.js"
@@ -5481,6 +5528,9 @@
   "src/data/kid.ts",
   "src/data/rows.ts"
  ],
+ "Films et épisodes vus": [
+  "src/ui/syncTrakt.js"
+ ],
  "Films populaires": [
   "src/data/featured.ts",
   "src/data/rows.ts"
@@ -5664,6 +5714,9 @@
  ],
  "Garder mon abonnement": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Gardé chiffré sur le serveur, jamais envoyé aux apps.": [
+  "src/ui/admin/services.js"
  ],
  "Genre": [
   "src/ui/addonCatalogPage.js",
@@ -5924,6 +5977,9 @@
  "Identifiant pour tes amis :": [
   "src/ui/referral-join.js"
  ],
+ "Identifiants de tes applications Trakt et Simkl (redirect URI : urn:ietf:wg:oauth:2.0:oob). Sans eux, la carte Trakt des réglages reste masquée.": [
+  "src/ui/admin/services.js"
+ ],
  "Identifiants envoyés à Stremio seulement, jamais à Laststream.": [
   "src/ui/migration.js"
  ],
@@ -6107,6 +6163,9 @@
  ],
  "Impossible de créer le lien pour le moment.": [
   "src/ui/shareDialog.js"
+ ],
+ "Impossible de joindre Trakt pour le moment.": [
+  "src/ui/syncTrakt.js"
  ],
  "Impossible de lancer la lecture": [
   "src/player/sessionPlay.js"
@@ -6717,6 +6776,9 @@
  "La suppression a échoué": [
   "src/ui/downloadBtn.js"
  ],
+ "La synchro s’arrête pour ce profil. Rien n’est effacé, ni ici ni sur Trakt.": [
+  "src/ui/syncTrakt.js"
+ ],
  "La taille de cette saison est introuvable : le téléchargement n’est pas lancé.": [
   "src/ui/downloadBtn.js"
  ],
@@ -6909,6 +6971,9 @@
  ],
  "Le code PIN compte 4 chiffres.": [
   "src/ui/profile-editor.js"
+ ],
+ "Le code a expiré. Recommence.": [
+  "src/ui/syncTrakt.js"
  ],
  "Le code compte 4 chiffres.": [
   "src/ui/settings.js"
@@ -9833,6 +9898,9 @@
  "Pouces": [
   "src/data/avatars.ts"
  ],
+ "Pour activer Trakt, pose le Client ID et le Client Secret de ton application Trakt dans Administration › Plateforme › Clés des services.": [
+  "src/ui/syncTrakt.js"
+ ],
  "Pour bien commencer": [
   "src/ui/home.js"
  ],
@@ -10226,6 +10294,9 @@
  "QR code indisponible pour ce lien.": [
   "src/ui/shareDialog.js"
  ],
+ "QR code vers la page Trakt": [
+  "src/ui/syncTrakt.js"
+ ],
  "Qualité": [
   "index.html",
   "src/player/sessionActions.js",
@@ -10615,6 +10686,9 @@
  "Reconnaissance des films et séries… {done}/{total}": [
   "src/ui/settings-media.js"
  ],
+ "Reconnecter": [
+  "src/ui/syncTrakt.js"
+ ],
  "Reculer de 10 s": [
   "src/player/ui.js",
   "src/ui/guestplayer.js"
@@ -10760,6 +10834,9 @@
  "Release": [
   "src/player/sessionActions.js"
  ],
+ "Relie ce profil à ton compte Trakt : tes films et séries vus, ta watchlist et ce que tu regardes restent les mêmes partout. Chaque profil a son propre compte.": [
+  "src/ui/syncTrakt.js"
+ ],
  "Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.": [
   "src/player/panels.js"
  ],
@@ -10804,7 +10881,8 @@
   "src/ui/tv.js"
  ],
  "Reprendre la lecture": [
-  "src/ui/home.js"
+  "src/ui/home.js",
+  "src/ui/syncTrakt.js"
  ],
  "Reprendre le téléchargement": [
   "src/ui/downloadBtn.js"
@@ -11360,6 +11438,9 @@
  ],
  "Région mise à jour : rechargement…": [
   "src/ui/settings.js"
+ ],
+ "Réglage non enregistré.": [
+  "src/ui/syncTrakt.js"
  ],
  "Réglages": [
   "src/player/panels.js",
@@ -12531,6 +12612,9 @@
  "Sur la fiche d’un titre, la bande-annonce se lance puis enchaîne sur la lecture.": [
   "src/ui/settings.js"
  ],
+ "Sur ton téléphone ou ton ordinateur, ouvre": [
+  "src/ui/syncTrakt.js"
+ ],
  "Sur tous les profils Laststream": [
   "src/ui/avatar-studio.js"
  ],
@@ -12585,6 +12669,15 @@
   "src/data/langPrefs.ts",
   "src/player/tracks.ts"
  ],
+ "Synchro Trakt et Simkl": [
+  "src/ui/admin/services.js"
+ ],
+ "Synchro de l’historique, de « Ma liste » et de la lecture en cours.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Synchro faite : {v}.": [
+  "src/ui/syncTrakt.js"
+ ],
  "Synchronisation": [
   "src/player/panels.js"
  ],
@@ -12593,6 +12686,9 @@
  ],
  "Synchroniser automatiquement": [
   "src/player/panels.js"
+ ],
+ "Synchroniser maintenant": [
+  "src/ui/syncTrakt.js"
  ],
  "Synchronisé avec ce fichier": [
   "src/player/panels.js",
@@ -13393,6 +13489,9 @@
  "Tout voir dans Ensemble": [
   "src/ui/homeSocialRows.js"
  ],
+ "Tout était déjà à jour.": [
+  "src/ui/syncTrakt.js"
+ ],
  "Toute la famille, sans rien installer.": [
   "src/ui/cloud-promo.js"
  ],
@@ -13447,6 +13546,21 @@
  ],
  "Trailer": [
   "src/data/trailers.ts"
+ ],
+ "Trakt": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Trakt a refusé l’accès : reconnecte le compte.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Trakt affiche ce que tu regardes, et le marque vu à la fin.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Trakt ne répond pas pour le moment. Nouvel essai plus tard.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Trakt n’est pas encore activé sur ce serveur.": [
+  "src/ui/syncTrakt.js"
  ],
  "Tranches de {v} min.": [
   "src/ui/admin/platform.js"
@@ -13898,6 +14012,9 @@
  "Un addon appelle le débrideur depuis ses propres serveurs, dont les adresses sont celles d’un datacenter. Un débrideur peut suspendre un compte appelé de cette façon. Laststream, lui, appelle le débrideur depuis ton appareil.": [
   "src/ui/addonConfig.js"
  ],
+ "Un ajout ou un retrait d’un côté est repris de l’autre.": [
+  "src/ui/syncTrakt.js"
+ ],
  "Un ami": [
   "src/player/messageBubble.ts",
   "src/ui/friendLibrary.js"
@@ -13919,6 +14036,9 @@
  ],
  "Un fichier vidéo, lisible avec ton lecteur habituel": [
   "src/ui/downloads.js"
+ ],
+ "Un film mis en pause dans une autre app reprend au bon endroit ici.": [
+  "src/ui/syncTrakt.js"
  ],
  "Un hôte par addon, sans chemin ni jeton.": [
   "src/ui/admin/platform.js"
@@ -14029,6 +14149,9 @@
  ],
  "Une seule piste audio sur cette chaîne.": [
   "src/ui/tvPanels.js"
+ ],
+ "Une synchro est déjà en cours.": [
+  "src/ui/syncTrakt.js"
  ],
  "Une série est terminée quand tous ses épisodes sont vus.": [
   "src/ui/stats.js"
@@ -14651,6 +14774,9 @@
  "configuration manquante": [
   "src/ui/settings.js"
  ],
+ "connecté": [
+  "src/ui/syncTrakt.js"
+ ],
  "coréens": [
   "src/player/langPolicy.ts"
  ],
@@ -14792,6 +14918,9 @@
  "est à S{fSeason} · É": [
   "src/data/homeSocial.ts"
  ],
+ "et saisis ce code :": [
+  "src/ui/syncTrakt.js"
+ ],
  "et vitesse corrigée": [
   "src/player/sessionTracks.js"
  ],
@@ -14875,6 +15004,9 @@
  "il y a {ago}": [
   "src/ui/socialFmt.js"
  ],
+ "il y a {n} min": [
+  "src/ui/syncTrakt.js"
+ ],
  "il y a {v} h": [
   "src/data/adminModel.ts"
  ],
@@ -14898,7 +15030,8 @@
   "src/ui/partypanel.js"
  ],
  "jamais": [
-  "src/data/adminModel.ts"
+  "src/data/adminModel.ts",
+  "src/ui/syncTrakt.js"
  ],
  "jusqu’au {until}": [
   "src/ui/forum.js"
@@ -15180,6 +15313,9 @@
  "signalé par {v} ·": [
   "src/ui/admin/community.js"
  ],
+ "simkl.com › Settings › Developer.": [
+  "src/ui/admin/services.js"
+ ],
  "soit {money} par mois": [
   "src/ui/subscribe-ui.js"
  ],
@@ -15257,6 +15393,9 @@
  ],
  "tous les épisodes vus": [
   "src/ui/stats.js"
+ ],
+ "trakt.tv › Settings › Your API Apps.": [
+  "src/ui/admin/services.js"
  ],
  "transcodage HLS": [
   "src/player/engine.ts"
@@ -15654,6 +15793,12 @@
  "{n} personnages": [
   "src/ui/avatar-studio.js"
  ],
+ "{n} reprises": [
+  "src/ui/syncTrakt.js"
+ ],
+ "{n} retirés": [
+  "src/ui/syncTrakt.js"
+ ],
  "{n} réponse\u0005{n} réponses": [
   "src/ui/forum.js"
  ],
@@ -15691,6 +15836,9 @@
  "{n} titre réaffiché\u0005{n} titres réaffichés": [
   "src/ui/hidden.js"
  ],
+ "{n} titres de liste": [
+  "src/ui/syncTrakt.js"
+ ],
  "{n} titres et plus": [
   "src/ui/discover.js"
  ],
@@ -15699,6 +15847,12 @@
  ],
  "{n} titres, renouvelés chaque jour": [
   "src/ui/recs-ui.js"
+ ],
+ "{n} vus envoyés": [
+  "src/ui/syncTrakt.js"
+ ],
+ "{n} vus reçus": [
+  "src/ui/syncTrakt.js"
  ],
  "{n} épisode\u0005{n} épisodes": [
   "src/ui/fiche.js",
@@ -15893,6 +16047,9 @@
  ],
  "« Idées et demandes »": [
   "src/ui/feedback.js"
+ ],
+ "« Ma liste » ↔ watchlist": [
+  "src/ui/syncTrakt.js"
  ],
  "« Ne plus proposer » (fiche d’un titre, menu contextuel) le retire de l’accueil ; il apparaît alors ici.": [
   "src/ui/hidden.js"
@@ -16276,7 +16433,8 @@
  "à l’instant": [
   "src/data/adminModel.ts",
   "src/player/messageBubble.ts",
-  "src/ui/socialFmt.js"
+  "src/ui/socialFmt.js",
+  "src/ui/syncTrakt.js"
  ],
  "à {pos}": [
   "src/ui/friendNotes.js"

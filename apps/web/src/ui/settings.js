@@ -83,6 +83,8 @@ function accountPanel() {
       (owner ? '<button type="button" class="btn btn-ghost btn-sm" data-set-switch>' + tr('Changer de profil') + '</button>' : '')) +
     rowHTML(tr('Session'), '', () => '<button type="button" class="btn btn-ghost btn-sm" data-set-logout>' + tr('Se déconnecter') + '</button>') +
     (owner && !auth.isOwner ? rowHTML(tr('Supprimer le compte'), '', () => '<button type="button" class="btn btn-ghost btn-sm sub-danger" data-set-delete>' + tr('Supprimer') + '</button>') : '')) + '<div data-bill-slot></div>' + parentalCard() + adminCard() +
+    // Trakt (LAST-1684) : propre à chaque profil, y compris les profils du foyer.
+    '<div data-sync-slot></div>' +
     (owner ? invitesCard() + householdInvitesCard() : '') + data +
     (owner ? migrationCard() : '');
 }
@@ -368,6 +370,7 @@ let mediaCards = null;
  */
 function mountLazyCards() {
   if (isServerMode()) void import('./subscribe-ui.js').then((m) => m.refreshBillingCard()).catch(() => undefined);
+  if (isServerMode()) void import('./syncTrakt.js').then((m) => m.mountSyncCard()).catch(() => undefined);
   if (!detailEl.querySelector('#ms-card')) return;
   void import('./settings-media.js').then((m) => { mediaCards = m; m.mountMediaServers(); }).catch(() => undefined);
 }
