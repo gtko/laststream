@@ -40,7 +40,7 @@ import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
 import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';
 import { allSubtitleTracks, clearSecondary, effectiveSubMode, ensureExternalSubs, finishAutoSync, forceTranscoding, saveSync, selectSecondary, selectSubtitle, startAutoSync, stopAutoSync, trackContext, transcodeAction } from './sessionTracks.js';
-import { closeWho, isWhoOpen, openPerson, playerCast, toggleWho } from './sessionWho.js';
+import { closeWho, isWhoOpen, openPerson, playerCast, toggleWho, toggleWhoAuto, whoAutoEnabled, whoAvailable, whoKey } from './sessionWho.js';
 import { canMinimize, expandPlayer, leavePlayer, minimizePlayer, rememberVolume } from './sessionUi.js';
 import { t as tr, intlLocale } from '../i18n';
 
@@ -325,6 +325,7 @@ export function onAction(act, data) {
       });
       break;
     }
+    case 'whoauto': toggleWhoAuto(); S.ui.refreshPanel(); break;
     case 'thumbs': storeSet(THUMBS_KEY, storeGet(THUMBS_KEY) === '0' ? '1' : '0'); S.thumbs.cancel(); cancelAddonThumb(); S.ui.refreshPanel(); break;
     case 'aspect': S.P.aspect = data.val; S.ui.video.style.objectFit = data.val; S.ui.refreshPanel(); break;
     case 'miniexit': storeSet(MINI_ON_EXIT_KEY, miniOnExitEnabled(storeGet(MINI_ON_EXIT_KEY)) ? '0' : '1'); S.ui.refreshPanel(); break;
@@ -427,7 +428,7 @@ export function panelData(name) {
     if (p.choice) rows.push([tr('Moteur'), p.choice.label]);
     if (p.audioMode) rows.push([tr('Son'), { html: '<b class="lp-tag ' + (p.audioMode === 'app' ? 'is-sync' : 'is-warn') + '">' + (p.audioMode === 'app' ? tr('Décodé par l’app') : tr('Sans son')) + '</b>' }]);
     return {
-      rate: st.rate, source: rows, aspect: p.aspect, thumbs: storeGet(THUMBS_KEY) !== '0', thumbsAvailable: thumbSourceOf(p).mode !== 'none', autoPip: storeGet(AUTOPIP_KEY) === '1', pipAvailable: p.engine.supportsPip(), autoPipAvailable: p.engine.kind !== 'mpv' && p.engine.supportsPip(),
+      rate: st.rate, source: rows, aspect: p.aspect, thumbs: storeGet(THUMBS_KEY) !== '0', whoAuto: whoAutoEnabled(), whoAvailable: whoAvailable(p), thumbsAvailable: thumbSourceOf(p).mode !== 'none', autoPip: storeGet(AUTOPIP_KEY) === '1', pipAvailable: p.engine.supportsPip(), autoPipAvailable: p.engine.kind !== 'mpv' && p.engine.supportsPip(),
       miniAvailable: canMinimize(), miniOnExit: miniOnExitEnabled(storeGet(MINI_ON_EXIT_KEY)),
       canMark: markAllowed(p),
       night: nightStored(), nightState: p.engine.nightState ? p.engine.nightState() : 'off',
@@ -502,9 +503,12 @@ export function onKey(e) {
   // Échap referme d'abord le marquage de segment (poignées sur la barre).
   // Échap referme le calque « Qui est à l'écran ? » avant de quitter quoi que ce soit.
   if (e.key === 'Escape' && isWhoOpen()) { e.preventDefault(); e.stopImmediatePropagation(); closeWho(); return; }
+  // Flèches, OK et Retour pilotent le calque (visages, panneau) au lieu de la lecture.
+  if (isWhoOpen() && !(t && t.closest('input, textarea, select')) && whoKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (e.key === 'Escape' && S.ui.isMarkOpen()) { e.preventDefault(); e.stopImmediatePropagation(); S.ui.closeMark(true); return; }
   const typing = !!(t && t.closest('input[type="text"], textarea, select'));
-  const onButton = !!(t && t.closest('button'));
+  // Espace sur un cadre du calque relance la lecture (et referme le calque), comme ailleurs dans le lecteur.
+  const onButton = !!(t && t.closest('button')) && !(t && t.closest('.lp-who'));
   // Le sélecteur de sources (dans un panneau) gère lui-même ses flèches ; Échap le ferme.
   if (S.ui.panel === 'sources' && e.key !== 'Escape' && e.key !== 'Backspace' && /^(Arrow|Home$|End$)/.test(e.key)) return;
   const action = keyToAction(e.key, { panelOpen: !!S.ui.panel, typing, onButton }, { ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey, shift: e.shiftKey });

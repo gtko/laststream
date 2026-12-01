@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.116 – 2026-12-01
+
+- LAST-1692 « Qui est à l'écran ? » v2 : analyse à la pause, visages entourés, panneau de détail (#123) — @gtko
+
 ## v1.0.115 – 2026-12-01
 
 - LAST-1695 « Pourquoi ce film ? », note d'ensemble avec avis en 3 mots, carte du goût (#112) — @gtko

@@ -35,6 +35,14 @@
 .hsr-quote { margin: 0; font-size: 13px; line-height: 1.45; color: var(--soft); overflow-wrap: anywhere; }
 .hsr-quote b { color: var(--text); }
 
+/* Une ou deux activités d'amis : cartes horizontales (affiche à gauche, texte à droite) au lieu d'une rangée presque vide. */
+.hsr-few { display: flex; flex-wrap: wrap; gap: 12px; }
+.is-few .hsr-po {
+  flex: 0 1 380px; width: auto; min-width: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-content: center;
+  column-gap: 14px; row-gap: 4px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+}
+.is-few .hsr-po .hsr-img { grid-row: 1 / span 3; width: 72px; }
+.is-few .hsr-po:hover { background: var(--surface-2); }
 .hsr-po:focus-visible, .hsr-btn:focus-visible, .hsr-sec .row-link:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
 @media (prefers-reduced-motion: reduce) { .hsr-live i { animation: none; } }
 @media (max-width: 640px) { .hsr-tonight { grid-template-columns: 1fr; } }
