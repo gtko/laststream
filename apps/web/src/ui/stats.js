@@ -8,7 +8,7 @@ import { onDataEvent } from '../data/events';
 import { tmdb } from '../data/lt';
 import { userStore } from '../data/userStore';
 import { watchedProgressLabel } from '../data/watchedHistory';
-import { isRetroSeason, retroYearFor } from '../data/retro';
+import { isRetroSeason, recapMonthFor, retroYearFor } from '../data/retro';
 import { computeStats, DAYPARTS, DETAIL_LIMIT, isFreshMeta, metaFromTmdb, pickDetailTargets, readMetaCache, WEEKDAYS, writeMetaCache } from '../data/stats';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
@@ -131,13 +131,20 @@ function renderStats(s, loading) {
     '</div>' + footnote(s);
 }
 
-/** Lien vers la rétrospective de l'année (LAST-1691), en décembre et janvier. */
+/**
+ * Liens vers la rétrospective de l'année (LAST-1691), en décembre et janvier, et vers le récap du mois précédent
+ * (LAST-1699), toute l'année.
+ */
 function retroLink() {
   const now = Date.now();
-  if (!isRetroSeason(now)) return '';
+  const { year: ry, month } = recapMonthFor(now);
+  const monthly = '<a class="stats-retro" href="#/retro/' + ry + '-' + String(month).padStart(2, '0') + '" data-go><strong>' +
+    esc(tr('Ton récap de {period}', { period: new Date(ry, month - 1, 1).toLocaleDateString(intlLocale(), { month: 'long', year: 'numeric' }) })) + '</strong>' +
+    '<span>' + tr('Tes heures, tes films et tes séries du mois, à partager →') + '</span></a>';
+  if (!isRetroSeason(now)) return monthly;
   const year = retroYearFor(now);
   return '<a class="stats-retro" href="#/retro" data-go><strong>' + tr('Ta rétrospective {year} est prête', { year }) + '</strong>' +
-    '<span>' + tr('Tes heures, tes films, tes séries et ton profil de l’année, à partager →') + '</span></a>';
+    '<span>' + tr('Tes heures, tes films, tes séries et ton profil de l’année, à partager →') + '</span></a>' + monthly;
 }
 
 function monthsPanel(s) {

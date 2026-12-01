@@ -1,4 +1,5 @@
-/* Rétrospective de l'année (#/retro[/année], LAST-1691) : écrans animés plein écran façon « stories », puis une page de
+/* Rétrospective de l'année (#/retro[/année], LAST-1691) et récap mensuel (#/retro/2026-11, LAST-1699) : écrans animés
+ * plein écran façon « stories », puis une page de
  * synthèse avec l'image à partager. Calcul côté client (data/retro.ts) : les lectures de l'année du serveur et, pour les
  * titres les plus regardés, les fiches TMDB (cache partagé avec la page Statistiques). Module chargé à la demande.
  * L'image partagée ne contient ni nom de profil, ni date, ni heure : l'année, des chiffres, des titres et le profil cinéphile.
@@ -59,22 +60,43 @@ let current = null;
 /** Écrans ouverts : { el, index, timer, ... } ; null s'ils sont fermés. */
 let stories = null;
 
-/** Ouvre la rétrospective de `year` (par défaut celle de la saison : voir retroYearFor) pour le profil actif. */
-export function showRetro(year) {
+/** « novembre 2026 » : mois et année d'un récap mensuel. */
+const monthLabel = (year, month) => tr('{month} {year}', { month: MONTHS[month - 1], year });
+/** Nom du mois avec une capitale (« Novembre ») : titres de la carte et du premier écran. */
+const capMonth = (month) => MONTHS[month - 1].charAt(0).toLocaleUpperCase(intlLocale()) + MONTHS[month - 1].slice(1);
+
+/**
+ * Ouvre la rétrospective de `year` (par défaut celle de la saison : voir retroYearFor) pour le profil actif ; avec
+ * `month` (1 à 12), le récap de ce mois-là.
+ */
+export function showRetro(year, month) {
   if (isKidProfile()) return undefined;
   teardownFiche();
   closeStories();
   state.kind = 'retro';
   const y = Number(year) || retroYearFor(Date.now());
-  document.title = tr('Rétrospective {year} · Laststream', { year: y });
+  const m = Number(month) >= 1 && Number(month) <= 12 ? Number(month) : null;
+  document.title = m ? tr('Récap de {period} · Laststream', { period: monthLabel(y, m) }) : tr('Rétrospective {year} · Laststream', { year: y });
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques (noms, genres, profil) échappés par esc
   detailEl.innerHTML = topBar(false) +
     '<article class="svc-page retro-page" aria-labelledby="retro-title">' +
-    '<header class="retro-head"><p class="svc-eyebrow">' + tr('Rétrospective') + '</p>' +
-    '<h1 class="retro-title" id="retro-title" tabindex="-1">' + tr('Ton année {year}', { year: y }) + '</h1></header>' +
-    '<div class="retro-body" id="retro-body" aria-live="polite"><p class="row-msg">' + tr('On rembobine ton année…') + '</p></div></article>';
+    '<header class="retro-head"><p class="svc-eyebrow">' + (m ? tr('Récap du mois') : tr('Rétrospective')) + '</p>' +
+    '<h1 class="retro-title" id="retro-title" tabindex="-1">' + (m ? esc(tr('Ton mois de {period}', { period: monthLabel(y, m) })) : tr('Ton année {year}', { year: y })) + '</h1></header>' +
+    '<div class="retro-body" id="retro-body" aria-live="polite"><p class="row-msg">' + (m ? tr('On rembobine ton mois…') : tr('On rembobine ton année…')) + '</p></div></article>';
   detailEl.querySelector('#retro-title')?.focus({ preventScroll: true });
-  return load(y);
+  return load(y, m);
+}
+
+/**
+ * Calcule la rétrospective (`month` : récap mensuel) du profil actif, sans rien afficher : la carte de l'accueil
+ * (ui/recapCard.js) s'en sert. Lève si l'historique ne peut pas être lu.
+ */
+export async function computeFor(year, month = null) {
+  const profile = userStore.currentProfile();
+  const items = (await getYearPlays(profile.id, year)).items;
+  const plays = playsOfYear(items, year, month ?? undefined);
+  const metas = await loadMetas(plays);
+  return computeRetro({ plays, metas, year, month });
 }
 
 /** Démontage (navigation ailleurs) : écrans fermés, calcul en cours abandonné. */
@@ -83,21 +105,18 @@ export function teardownRetro() {
   closeStories();
 }
 
-async function load(year) {
+async function load(year, month) {
   const mine = ++runId;
   const profile = userStore.currentProfile();
-  let items;
+  let r;
   try {
-    items = (await getYearPlays(profile.id, year)).items;
+    r = await computeFor(year, month);
   } catch {
-    if (mine === runId) paintError();
+    if (mine === runId) paintError(year, month);
     return;
   }
-  if (mine !== runId) return;
-  const plays = playsOfYear(items, year);
-  const metas = await loadMetas(plays);
   if (mine !== runId || state.kind !== 'retro') return;
-  current = computeRetro({ plays, metas, year });
+  current = r;
   current.who = profile.name || '';
   paintPage(current);
   if (!current.empty) openStories(current);
@@ -133,13 +152,13 @@ async function loadMetas(plays) {
   return metas;
 }
 
-function paintError() {
+function paintError(year, month) {
   const body = detailEl.querySelector('#retro-body');
   if (!body) return;
   body.innerHTML = '<div class="retro-empty"><p class="retro-empty-t">' + tr('Rétrospective indisponible pour l’instant') + '</p>' +
     '<p>' + tr('L’historique du compte n’a pas pu être lu. Vérifie la connexion, puis réessaie.') + '</p>' +
     '<button type="button" class="btn btn-primary" data-retro-retry>' + tr('Réessayer') + '</button></div>';
-  body.querySelector('[data-retro-retry]')?.addEventListener('click', () => { void showRetro(current?.year); });
+  body.querySelector('[data-retro-retry]')?.addEventListener('click', () => { void showRetro(year, month); });
 }
 
 // ---------- Page de synthèse ----------
@@ -149,8 +168,10 @@ function paintPage(r) {
   if (!body) return;
   if (r.empty) {
     // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques (noms, genres, profil) échappés par esc
-    body.innerHTML = '<div class="retro-empty"><p class="retro-empty-t">' + tr('Rien à rembobiner pour {year}', { year: r.year }) + '</p>' +
-      '<p>' + tr('La rétrospective compte les films et les épisodes lus dans Laststream cette année. Les titres seulement marqués « vu » n’y figurent pas.') + '</p>' +
+    body.innerHTML = '<div class="retro-empty"><p class="retro-empty-t">' + (r.month ? esc(tr('Rien à rembobiner pour {period}', { period: monthLabel(r.year, r.month) })) : tr('Rien à rembobiner pour {year}', { year: r.year })) + '</p>' +
+      '<p>' + (r.month
+        ? tr('Le récap compte les films et les épisodes lus dans Laststream ce mois-là. Les titres seulement marqués « vu » n’y figurent pas.')
+        : tr('La rétrospective compte les films et les épisodes lus dans Laststream cette année. Les titres seulement marqués « vu » n’y figurent pas.')) + '</p>' +
       '<a class="btn btn-ghost" href="#/" data-go>' + tr('Retour à l’accueil') + '</a></div>';
     return;
   }
@@ -166,7 +187,9 @@ function paintPage(r) {
 }
 
 function footText(r) {
-  const parts = [tr('Calcul sur les films et les épisodes lus dans Laststream en {year}, à l’heure de cet appareil. Les titres marqués « vu » à la main n’y figurent pas.', { year: r.year })];
+  const parts = [r.month
+    ? tr('Calcul sur les films et les épisodes lus dans Laststream en {period}, à l’heure de cet appareil. Les titres marqués « vu » à la main n’y figurent pas.', { period: monthLabel(r.year, r.month) })
+    : tr('Calcul sur les films et les épisodes lus dans Laststream en {year}, à l’heure de cet appareil. Les titres marqués « vu » à la main n’y figurent pas.', { year: r.year })];
   if (r.totals.estimatedShare >= 0.05) parts.push(tr('Une partie des durées est estimée.'));
   parts.push(tr('L’image partagée ne montre ni ton nom, ni tes dates, ni tes horaires.'));
   return parts.join(' ');
@@ -180,6 +203,9 @@ function cardPicks(r) {
   const pool = [r.topMovies[0], r.topSeries[0], r.topMovies[1], r.topSeries[1], r.topMovies[2], r.topSeries[2]];
   return pool.filter((t) => t && t.poster).slice(0, 3);
 }
+
+/** Libellés « film / série de l'année » ou « du mois ». */
+const pickLabels = (r) => (r.month ? [tr('Film du mois'), tr('Série du mois')] : [tr('Film de l’année'), tr('Série de l’année')]);
 
 /** Chiffre vedette de la carte : les heures, ou les minutes d'une année de moins d'une heure. */
 function heroTime(r) {
@@ -206,16 +232,56 @@ function summaryCard(r) {
   const movie = r.topMovies[0];
   const show = r.topSeries[0];
   const pick = (label, t) => (t ? '<div><small>' + label + '</small><b>' + esc(nameOf(t)) + '</b></div>' : '');
-  return '<section class="retro-card" aria-label="' + esc(tr('Résumé de ton année {year}', { year: r.year })) + '">' +
+  const label = r.month ? tr('Résumé de ton mois de {period}', { period: monthLabel(r.year, r.month) }) : tr('Résumé de ton année {year}', { year: r.year });
+  return '<section class="retro-card" aria-label="' + esc(label) + '">' +
     (picks[0] ? '<div class="rc-bd" aria-hidden="true" style="background-image:url(\'' + esc(IMG('w342', picks[0].poster)) + '\')"></div>' : '') +
-    '<div class="rc-in"><p class="rc-brand">Laststream</p>' +
-    '<p class="rc-year">' + r.year + '</p>' +
+    '<div class="rc-in"><p class="rc-brand">' + (r.month ? 'Laststream · ' + r.year : 'Laststream') + '</p>' +
+    (r.month ? '<p class="rc-year is-month">' + esc(capMonth(r.month)) + '</p>' : '<p class="rc-year">' + r.year + '</p>') +
     '<div class="rc-fan' + (picks.length ? '' : ' is-empty') + '" aria-hidden="true">' + picks.map((t, i) => poster(t.poster, 'retro-poster ' + slots[i])).join('') + '</div>' +
     '<p class="rc-hours"><strong>' + heroTime(r)[0] + '</strong><span>' + heroTime(r)[1] + '</span></p>' +
     (countsLine(r) ? '<p class="rc-counts">' + esc(countsLine(r)) + '</p>' : '') +
     '<p class="rc-persona"><span aria-hidden="true">' + p.emoji + '</span>' + esc(p.name) + '</p>' +
-    (movie || show ? '<div class="rc-picks">' + pick(tr('Film de l’année'), movie) + pick(tr('Série de l’année'), show) + '</div>' : '') +
+    (movie || show ? '<div class="rc-picks">' + pick(pickLabels(r)[0], movie) + pick(pickLabels(r)[1], show) + '</div>' : '') +
     '<p class="rc-url">laststream.app</p></div>' +
+    '</section>';
+}
+
+// ---------- Carte de l'accueil (récap mensuel, ui/recapCard.js) ----------
+
+/** Titre de la notification et de la carte : « Ton récap de novembre est prêt ». */
+export function recapTitle(r) {
+  return tr('Ton récap de {month} est prêt', { month: MONTHS[r.month - 1] });
+}
+
+/** Ligne de chiffres : « 38 h · 4 films · 22 épisodes ». */
+export function recapLine(r) {
+  const [v, unit] = r.totals.minutes >= 60 ? [int(hours(r.totals.minutes)), tr('h')] : [int(r.totals.minutes), tr('min')];
+  return [v + ' ' + unit, countsLine(r)].filter(Boolean).join(' · ');
+}
+
+/**
+ * Grande carte en tête de l'accueil : affiches en éventail, mois, heures, profil cinéphile ; toute la carte ouvre le récap.
+ * `offerNotify` : bouton « Me prévenir chaque mois » (navigateur qui sait notifier, question pas encore posée).
+ */
+export function recapCardHTML(r, ym, offerNotify) {
+  const p = personaText(r.persona);
+  const picks = cardPicks(r);
+  const slots = ['is-c', 'is-l', 'is-r'];
+  const [value, unit] = heroTime(r);
+  return '<section class="recap-home" aria-label="' + esc(recapTitle(r)) + '">' +
+    (picks[0] ? '<div class="rh-bd" aria-hidden="true" style="background-image:url(\'' + esc(IMG('w342', picks[0].poster)) + '\')"></div>' : '') +
+    '<a class="rh-link" href="#/retro/' + esc(ym) + '" data-go aria-label="' + esc(tr('Voir mon récap de {month}', { month: MONTHS[r.month - 1] })) + '"></a>' +
+    '<div class="rh-fan" aria-hidden="true">' + picks.map((t, i) => poster(t.poster, 'retro-poster ' + slots[i])).join('') + '</div>' +
+    '<div class="rh-text">' +
+    '<p class="rh-eyebrow">' + esc(tr('Ton récap de {month} est prêt', { month: MONTHS[r.month - 1] })) + '</p>' +
+    '<p class="rh-hero"><strong>' + value + '</strong><span>' + unit + '</span></p>' +
+    '<p class="rh-line">' + esc(countsLine(r)) + (countsLine(r) ? ' · ' : '') + '<span aria-hidden="true">' + p.emoji + '</span> ' + esc(p.name) + '</p>' +
+    '<div class="rh-actions">' +
+    '<a class="btn btn-primary" href="#/retro/' + esc(ym) + '" data-go>' + tr('Voir mon récap') + '</a>' +
+    (offerNotify ? '<button type="button" class="btn btn-ghost" data-recap-notify>' + tr('Me prévenir chaque mois') + '</button>' : '') +
+    '<p class="rh-note" data-recap-note hidden></p>' +
+    '</div></div>' +
+    '<button type="button" class="rh-x" data-recap-close aria-label="' + esc(tr('Masquer le récap')) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
     '</section>';
 }
 
@@ -228,20 +294,23 @@ function buildSlides(r) {
   const t = r.totals;
   const who = r.who ? esc(r.who) + ', ' : '';
 
-  add('intro', '<p class="rs-eyebrow">Laststream</p>' +
-    '<h2 class="rs-year" aria-label="' + r.year + '">' + String(r.year).split('').map((c, i) => '<span style="--i:' + i + '">' + c + '</span>').join('') + '</h2>' +
-    '<p class="rs-lead">' + tr('{who}on rembobine ton année ?', { who }) + '</p>');
+  const mo = r.month;
+  const big = mo ? capMonth(mo) : String(r.year);
+  add('intro', '<p class="rs-eyebrow">' + (mo ? 'Laststream · ' + r.year : 'Laststream') + '</p>' +
+    '<h2 class="rs-year' + (mo ? ' is-month' : '') + '" aria-label="' + esc(big) + '">' + [...big].map((c, i) => '<span style="--i:' + i + '">' + esc(c) + '</span>').join('') + '</h2>' +
+    '<p class="rs-lead">' + (mo ? tr('{who}on rembobine ton mois ?', { who }) : tr('{who}on rembobine ton année ?', { who })) + '</p>');
 
   const days = t.minutes / 1440;
-  add('time', '<p class="rs-kicker">' + tr('Cette année, tu as regardé') + '</p>' +
-    '<p class="rs-huge"><span data-count="' + hours(t.minutes) + '">0</span><small>' + tr('heures') + '</small></p>' +
+  const inMinutes = t.minutes < 60;
+  add('time', '<p class="rs-kicker">' + (mo ? tr('Ce mois-ci, tu as regardé') : tr('Cette année, tu as regardé')) + '</p>' +
+    '<p class="rs-huge"><span data-count="' + (inMinutes ? Math.round(t.minutes) : hours(t.minutes)) + '">0</span><small>' + (inMinutes ? tr('minutes') : tr('heures')) + '</small></p>' +
     (days >= 1 ? '<p class="rs-lead">' + tr('soit {days} jours entiers devant l’écran', { days: int(Math.floor(days)) }) + '</p>' : '') +
     '<ul class="rs-chips">' +
     (t.movies ? '<li>' + tr('{n} films', { n: int(t.movies) }) + '</li>' : '') +
     (t.episodes ? '<li>' + tr('{n} épisodes', { n: int(t.episodes) }) + '</li>' : '') +
     '<li>' + tr('{n} jours de séances', { n: int(t.days) }) + '</li></ul>');
 
-  const bm = bestMonth(r);
+  const bm = mo ? -1 : bestMonth(r);
   if (bm >= 0) {
     const max = Math.max(...r.months);
     add('months', '<p class="rs-kicker">' + tr('Ton mois le plus intense') + '</p>' +
@@ -253,14 +322,14 @@ function buildSlides(r) {
   }
 
   if (r.genres.length) {
-    add('genres', '<p class="rs-kicker">' + tr('Ton genre de l’année') + '</p>' +
+    add('genres', '<p class="rs-kicker">' + (mo ? tr('Ton genre du mois') : tr('Ton genre de l’année')) + '</p>' +
       '<h2 class="rs-title">' + esc(r.genres[0].name) + '</h2>' +
       '<ol class="rs-bars">' + r.genres.map((g, i) => '<li style="--w:' + Math.max(0.04, g.share / r.genres[0].share).toFixed(3) + ';--i:' + i + '"><span>' + esc(g.name) + '</span><b>' + Math.round(g.share * 100) + ' %</b><i></i></li>').join('') + '</ol>');
   }
 
   if (r.topMovies.length) {
     const top = r.topMovies[0];
-    add('movies', '<p class="rs-kicker">' + tr('Tes films de l’année') + '</p>' +
+    add('movies', '<p class="rs-kicker">' + (mo ? tr('Tes films du mois') : tr('Tes films de l’année')) + '</p>' +
       '<div class="rs-hero">' + poster(top.poster, 'retro-poster is-big') + '<div><span class="rs-rank">1</span><h2 class="rs-name">' + esc(nameOf(top)) + '</h2>' +
       (top.year ? '<p class="rs-lead">' + top.year + '</p>' : '') + '</div></div>' +
       (r.topMovies.length > 1 ? '<ol class="rs-row" start="2">' + r.topMovies.slice(1).map((m, i) => '<li style="--i:' + i + '">' + poster(m.poster) + '<span>' + esc(nameOf(m)) + '</span></li>').join('') + '</ol>' : ''));
@@ -268,7 +337,7 @@ function buildSlides(r) {
 
   if (r.topSeries.length) {
     const top = r.topSeries[0];
-    add('series', '<p class="rs-kicker">' + tr('Ta série de l’année') + '</p>' +
+    add('series', '<p class="rs-kicker">' + (mo ? tr('Ta série du mois') : tr('Ta série de l’année')) + '</p>' +
       '<div class="rs-hero">' + poster(top.poster, 'retro-poster is-big') + '<div><span class="rs-rank">1</span><h2 class="rs-name">' + esc(nameOf(top)) + '</h2>' +
       '<p class="rs-lead">' + (top.count ? tr('{n} épisodes · {d}', { n: int(top.count), d: fmtHM(top.minutes) }) : fmtHM(top.minutes)) + '</p></div></div>' +
       (r.topSeries.length > 1 ? '<ol class="rs-row" start="2">' + r.topSeries.slice(1).map((m, i) => '<li style="--i:' + i + '">' + poster(m.poster) + '<span>' + esc(nameOf(m)) + '</span></li>').join('') + '</ol>' : ''));
@@ -302,7 +371,7 @@ function buildSlides(r) {
   if (facts.length) add('records', '<p class="rs-kicker">' + tr('Tes soirées records') + '</p><ul class="rs-facts">' + facts.join('') + '</ul>');
 
   const p = personaText(r.persona);
-  add('persona', '<p class="rs-kicker">' + tr('Ton profil de l’année') + '</p>' +
+  add('persona', '<p class="rs-kicker">' + (mo ? tr('Ton profil du mois') : tr('Ton profil de l’année')) + '</p>' +
     '<p class="rs-emoji" aria-hidden="true">' + p.emoji + '</p>' +
     '<h2 class="rs-title">' + esc(p.name) + '</h2>' +
     '<p class="rs-lead">' + esc(p.line) + '</p>');
@@ -321,7 +390,7 @@ function openStories(r) {
   el.className = 'retro-stories';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-label', tr('Rétrospective {year}', { year: r.year }));
+  el.setAttribute('aria-label', r.month ? tr('Récap de {period}', { period: monthLabel(r.year, r.month) }) : tr('Rétrospective {year}', { year: r.year }));
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques (noms, genres, profil) échappés par esc
   el.innerHTML = '<div class="rs-bg" aria-hidden="true"><i></i><i></i><i></i></div>' +
     '<div class="rs-progress" aria-hidden="true">' + slides.map(() => '<span><i></i></span>').join('') + '</div>' +
@@ -488,11 +557,11 @@ async function shareImage(r) {
     toast(tr('Impossible de préparer l’image.'));
     return;
   }
-  const name = 'laststream-' + r.year + '.png';
+  const name = 'laststream-' + r.year + (r.month ? '-' + String(r.month).padStart(2, '0') : '') + '.png';
   const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
   try {
     if (file && navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: tr('Mon année {year} sur Laststream', { year: r.year }) });
+      await navigator.share({ files: [file], title: r.month ? tr('Mon mois de {period} sur Laststream', { period: monthLabel(r.year, r.month) }) : tr('Mon année {year} sur Laststream', { year: r.year }) });
       return;
     }
   } catch (e) {
@@ -602,11 +671,11 @@ async function drawShareImage(r) {
   ctx.fillStyle = 'rgba(255,255,255,0.8)';
   ctx.font = f(800, 34);
   spacing(10);
-  ctx.fillText('LASTSTREAM', X, 150);
+  ctx.fillText(r.month ? 'LASTSTREAM · ' + r.year : 'LASTSTREAM', X, 150);
   spacing(-8);
   ctx.fillStyle = '#fff';
-  ctx.font = f(800, 200);
-  ctx.fillText(String(r.year), X - 6, 330);
+  ctx.font = f(800, r.month ? 150 : 200);
+  ctx.fillText(r.month ? fit(ctx, capMonth(r.month), inner) : String(r.year), X - 6, r.month ? 310 : 330);
   spacing(0);
 
   // Affiches en éventail : la principale au centre, les deux autres inclinées derrière.
@@ -680,7 +749,7 @@ async function drawShareImage(r) {
     ctx.font = f(800, 46);
     wrap2(ctx, nameOf(t), col).forEach((line, i) => ctx.fillText(line, x, 1672 + i * 52));
   };
-  const picksRow = [[tr('Film de l’année'), r.topMovies[0]], [tr('Série de l’année'), r.topSeries[0]]].filter(([, t]) => t);
+  const picksRow = [[pickLabels(r)[0], r.topMovies[0]], [pickLabels(r)[1], r.topSeries[0]]].filter(([, t]) => t);
   picksRow.forEach(([title, t], i) => pick(title, t, X + i * (col + 40)));
 
   ctx.fillStyle = 'rgba(255,255,255,0.55)';

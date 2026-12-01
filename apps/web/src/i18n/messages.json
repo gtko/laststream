@@ -2210,6 +2210,9 @@
  "Calcul des statistiques…": [
   "src/ui/stats.js"
  ],
+ "Calcul sur les films et les épisodes lus dans Laststream en {period}, à l’heure de cet appareil. Les titres marqués « vu » à la main n’y figurent pas.": [
+  "src/ui/retro.js"
+ ],
  "Calcul sur les films et les épisodes lus dans Laststream en {year}, à l’heure de cet appareil. Les titres marqués « vu » à la main n’y figurent pas.": [
   "src/ui/retro.js"
  ],
@@ -2404,6 +2407,9 @@
  ],
  "Ce magnet n’est pas prêt chez ton débrideur : il n’est lu que s’il est déjà en cache.": [
   "src/mediaServers/directLink.ts"
+ ],
+ "Ce mois-ci, tu as regardé": [
+  "src/ui/retro.js"
  ],
  "Ce moment": [
   "src/ui/shareDialog.js"
@@ -4068,6 +4074,9 @@
  "C’est le premier compte de ce serveur": [
   "src/ui/auth-ui.js"
  ],
+ "C’est noté : tu seras prévenu au début de chaque mois.": [
+  "src/ui/recapCard.js"
+ ],
  "C’est résilié : plus aucun prélèvement. Ton accès reste ouvert jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
  ],
@@ -5688,6 +5697,9 @@
   "src/ui/util.js"
  ],
  "Film de l’année": [
+  "src/ui/retro.js"
+ ],
+ "Film du mois": [
   "src/ui/retro.js"
  ],
  "Filmographie": [
@@ -7465,6 +7477,9 @@
  "Le retour réduit la lecture en cours en miniature ; en pause, il ferme le lecteur.": [
   "src/player/panels.js"
  ],
+ "Le récap compte les films et les épisodes lus dans Laststream ce mois-là. Les titres seulement marqués « vu » n’y figurent pas.": [
+  "src/ui/retro.js"
+ ],
  "Le salon <strong>{title}</strong> sera fermé de force : tous les participants seront déconnectés.": [
   "src/ui/admin/community.js"
  ],
@@ -8573,6 +8588,9 @@
   "src/ui/auth-ui.js",
   "src/ui/foyer-join.js"
  ],
+ "Masquer le récap": [
+  "src/ui/retro.js"
+ ],
  "Masquer le sujet": [
   "src/ui/forum.js"
  ],
@@ -8625,6 +8643,9 @@
   "src/ui/fiche.js",
   "src/ui/shows.js",
   "src/ui/soon.js"
+ ],
+ "Me prévenir chaque mois": [
+  "src/ui/retro.js"
  ],
  "Me prévenir de la sortie": [
   "src/ui/soon.js"
@@ -9053,6 +9074,9 @@
  "Mon identifiant": [
   "src/ui/socialSidebar.js"
  ],
+ "Mon mois de {period} sur Laststream": [
+  "src/ui/retro.js"
+ ],
  "Mon profil": [
   "src/ui/socialSidebar.js"
  ],
@@ -9398,6 +9422,9 @@
  "Notifications d’activité": [
   "src/ui/socialProfile.js"
  ],
+ "Notifications refusées : le récap restera sur l’accueil.": [
+  "src/ui/recapCard.js"
+ ],
  "Notifications réactivées": [
   "src/ui/socialCard.js"
  ],
@@ -9567,6 +9594,9 @@
   "src/ui/pickSwipe.js"
  ],
  "On rembobine ton année…": [
+  "src/ui/retro.js"
+ ],
+ "On rembobine ton mois…": [
   "src/ui/retro.js"
  ],
  "On te rappellera la sortie": [
@@ -11658,6 +11688,9 @@
  "Rien à regarder plus tard pour l’instant. Sur une fiche, touche le bouton horloge ; sur une affiche, clic droit, appui long ou touche L.": [
   "src/ui/libraryPage.js"
  ],
+ "Rien à rembobiner pour {period}": [
+  "src/ui/retro.js"
+ ],
  "Rien à rembobiner pour {year}": [
   "src/ui/retro.js"
  ],
@@ -11866,6 +11899,15 @@
   "src/player/panels.js",
   "src/player/ui.js",
   "src/ui/ficheSections.js"
+ ],
+ "Récap de {period}": [
+  "src/ui/retro.js"
+ ],
+ "Récap de {period} · Laststream": [
+  "src/ui/retro.js"
+ ],
+ "Récap du mois": [
+  "src/ui/retro.js"
  ],
  "Récap passé": [
   "src/player/sessionTick.js"
@@ -12118,6 +12160,9 @@
   "src/ui/admin/platform.js"
  ],
  "Résumé de ton année {year}": [
+  "src/ui/retro.js"
+ ],
+ "Résumé de ton mois de {period}": [
   "src/ui/retro.js"
  ],
  "Rétablir": [
@@ -13350,6 +13395,9 @@
  "Série de l’année": [
   "src/ui/retro.js"
  ],
+ "Série du mois": [
+  "src/ui/retro.js"
+ ],
  "Série la plus regardée": [
   "src/ui/stats.js"
  ],
@@ -13483,6 +13531,9 @@
   "src/ui/retro.js"
  ],
  "Ta série de l’année": [
+  "src/ui/retro.js"
+ ],
+ "Ta série du mois": [
   "src/ui/retro.js"
  ],
  "Table": [
@@ -13645,8 +13696,14 @@
  "Tes films de l’année": [
   "src/ui/retro.js"
  ],
+ "Tes films du mois": [
+  "src/ui/retro.js"
+ ],
  "Tes films et séries Laststream": [
   "src/ui/libraryPage.js"
+ ],
+ "Tes heures, tes films et tes séries du mois, à partager →": [
+  "src/ui/stats.js"
  ],
  "Tes heures, tes films, tes séries et ton profil de l’année, à partager →": [
   "src/ui/stats.js"
@@ -13930,6 +13987,9 @@
  "Ton genre de l’année": [
   "src/ui/retro.js"
  ],
+ "Ton genre du mois": [
+  "src/ui/retro.js"
+ ],
  "Ton humeur": [
   "src/ui/pick.js"
  ],
@@ -13945,6 +14005,9 @@
  ],
  "Ton message.": [
   "src/ui/feedback.js"
+ ],
+ "Ton mois de {period}": [
+  "src/ui/retro.js"
  ],
  "Ton mois le plus intense": [
   "src/ui/retro.js"
@@ -13970,6 +14033,9 @@
  "Ton profil de l’année": [
   "src/ui/retro.js"
  ],
+ "Ton profil du mois": [
+  "src/ui/retro.js"
+ ],
  "Ton profil ne peut plus écrire sur le forum : ton message est parti à l’équipe seulement.": [
   "src/ui/feedback.js"
  ],
@@ -13984,6 +14050,12 @@
  ],
  "Ton propre mot de passe": [
   "src/ui/foyer-join.js"
+ ],
+ "Ton récap de {month} est prêt": [
+  "src/ui/retro.js"
+ ],
+ "Ton récap de {period}": [
+  "src/ui/stats.js"
  ],
  "Ton serveur": [
   "src/ui/settings-media.js"
@@ -15085,6 +15157,12 @@
  "Voir mes amis": [
   "src/ui/parties.js"
  ],
+ "Voir mon récap": [
+  "src/ui/retro.js"
+ ],
+ "Voir mon récap de {month}": [
+  "src/ui/retro.js"
+ ],
  "Voir plus": [
   "src/ui/avatar-picker.js",
   "src/ui/avatar-studio.js",
@@ -15706,6 +15784,9 @@
  "gardé pour les prochains épisodes": [
   "src/player/sessionActions.js"
  ],
+ "h": [
+  "src/ui/retro.js"
+ ],
  "h {v} restantes": [
   "src/player/playbackSocial.ts"
  ],
@@ -15891,8 +15972,14 @@
  "mettre en pause": [
   "src/ui/downloadBtn.js"
  ],
+ "min": [
+  "src/ui/retro.js"
+ ],
  "min restantes": [
   "src/player/playbackSocial.ts"
+ ],
+ "minutes": [
+  "src/ui/retro.js"
  ],
  "minutes devant l’écran": [
   "src/ui/retro.js"
@@ -16455,6 +16542,9 @@
  "{min} min": [
   "src/sources/info.ts"
  ],
+ "{month} {year}": [
+  "src/ui/retro.js"
+ ],
  "{more} autre(s) élément(s) dans « À traiter ».": [
   "src/ui/admin/pilotage.js"
  ],
@@ -16884,6 +16974,9 @@
   "src/ui/socialConvDom.js"
  ],
  "{who}on rembobine ton année ?": [
+  "src/ui/retro.js"
+ ],
+ "{who}on rembobine ton mois ?": [
   "src/ui/retro.js"
  ],
  "« Idées et demandes »": [
