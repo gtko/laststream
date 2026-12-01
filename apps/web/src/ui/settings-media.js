@@ -2,6 +2,7 @@
  * Autant de serveurs que voulu, dans l'ordre choisi : leurs fichiers passent en tête des sources de chaque fiche. Tout reste
  * sur cet appareil (adresses, jetons, index), rien n'est envoyé au compte ni à lastAddon. Les adresses ne sont pas affichées
  * en entier (seul l'hôte), les jetons jamais. */
+import '../styles/media-library.css';
 import { checkPlexPin, createPlexPin, listPlexServers, PlexError } from '../data/migration/plex';
 import { forgetFolder, pickFolder, tmdbRefOf } from '../mediaServers/folder';
 import { mixedContentBlocked, normalizeServerUrl } from '../mediaServers/http';
