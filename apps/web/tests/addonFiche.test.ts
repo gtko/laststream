@@ -4,7 +4,7 @@ import { isInAddonLibrary } from '../src/data/addonUserStore';
 import { fetchAddonMeta, loadAddonSources } from '../src/sources/addonSources';
 import type { SourceView } from '../src/sources/info';
 import { openSourcePicker } from '../src/sources/picker.js';
-import { playBest, playSource } from '../src/player/sessionLoader.js';
+import { playBest } from '../src/player/sessionLoader.js';
 import { addonPreviewKey } from '../src/ui/addonRows.js';
 import { addonSlug } from '../src/ui/addonRoutes.js';
 import { showAddonFiche } from '../src/ui/addonFiche.js';

@@ -57,7 +57,7 @@ const actions = (inner) => '<div class="set-actions">' + inner + '</div>';
 const parentalCard = () => (isServerMode() && isMainProfile() && !isKidProfile() && parentalCodeMissing()
   ? card(tr('Définis un code parental'),
     '<form id="set-parental" class="set-form" autocomplete="off"><p class="set-hint">' + tr('Un profil enfant existe, mais rien n’empêche de le quitter. Choisis un code à 4 chiffres : il sera demandé pour sortir d’un profil enfant, changer de profil ou ouvrir les réglages.') + '</p>' +
-    stackInput(tr('Code parental (4 chiffres)'), '', 'type="password" name="pin" inputmode="numeric" pattern="\d{4}" maxlength="4" required autocomplete="off"') +
+    stackInput(tr('Code parental (4 chiffres)'), '', 'type="password" name="pin" inputmode="numeric" pattern="\\d{4}" maxlength="4" required autocomplete="off"') +
     msgP('set-parental-msg') + actions('<button type="submit" class="btn btn-primary">' + tr('Définir le code') + '</button>') + '</form>')
   : '');
 const adminCard = () => (canAdmin() ? card(tr('Administration'), rowHTML(tr('Console d’administration'), tr('Comptes, performance, caches, modération et réglages du serveur.'), () => '<a class="btn btn-ghost btn-sm" href="#/admin" data-go>' + tr('Administration') + '</a>')) : '');

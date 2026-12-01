@@ -20,7 +20,7 @@ use crate::laststream_app::{
     shell_config,
 };
 use crate::player::Player;
-use crate::{external, media, web::MAIN, window_ops};
+use crate::{external, web::MAIN, window_ops};
 
 /// Ce que la coque sait de la page et des services, partagé entre fils.
 pub struct Shell<R: Runtime> {
@@ -32,7 +32,6 @@ pub struct Shell<R: Runtime> {
     /// Serveur de streaming local (`streamingServerUrl` de la poignée de main), seulement en mode local.
     pub local_server_url: Mutex<Option<String>>,
     pub player: Arc<dyn Player>,
-    pub media: media::OpenMedia,
     pub updater_tx: Mutex<Option<flume::Sender<String>>>,
     download_picker_open: AtomicBool,
     cache_picker_open: AtomicBool,
@@ -47,7 +46,6 @@ impl<R: Runtime> Shell<R> {
     ) -> Arc<Self> {
         let (dispatch_tx, dispatch_rx) = flume::unbounded::<RPCRequest>();
         let shell = Arc::new(Shell {
-            media: media::OpenMedia::new(web_tx.clone()),
             app,
             web_tx,
             trusted_origin: Mutex::new(None),
@@ -249,7 +247,6 @@ impl<R: Runtime> Shell<R> {
                         report_error("app-ready", &"canal de mise à jour fermé");
                     }
                 }
-                self.media.ready();
                 // Toujours après la réponse `init` : le bus de l'app n'existe qu'ensuite.
                 self.player.send_capabilities();
             }

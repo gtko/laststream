@@ -70,7 +70,7 @@ function progressEntry(o: Record<string, unknown>): MigrationItem[] {
   const done = o.isCompleted === true || (dur > 0 && pos / dur >= COMPLETED_RATIO);
   if (done) return [{ uid: key + ':watched', action: 'watched', type, ref, title, at, ...(ep ? { episodes: [ep] } : {}) }];
   if (pos <= 0 || dur <= 0) return [];
-  return [{ uid: key + ':progress', action: 'progress', type, ref, title, at, positionSec: Math.floor(pos), durationSec: Math.floor(dur), ...(ep ?? {}) }];
+  return [{ uid: key + ':progress', action: 'progress', type, ref, title, at, positionSec: Math.floor(pos), durationSec: Math.floor(dur), ...ep }];
 }
 
 function watchedGroup(o: Record<string, unknown>): MigrationItem[] {

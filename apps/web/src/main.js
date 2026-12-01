@@ -115,7 +115,7 @@ if (resetTok) await runResetFlow(resetTok);
 // Lien de partage public (/t/<code> ou #/t/<code>) : page sans compte, comme l'invitation d'un salon.
 if (!demoMode && !resetTok) {
   const code = shareCodeFrom(location.hash || '', location.pathname || '');
-  if (code && !/^#\/t\//.test(location.hash || '')) {
+  if (code && !(location.hash || '').startsWith('#/t/')) {
     try { history.replaceState(null, '', location.pathname.replace(/\/t\/[^/]*\/?$/, '/') + location.search + '#/t/' + code); } catch (_) { /* adresse inchangée */ }
   }
 }

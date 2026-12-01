@@ -51,7 +51,6 @@ function stubFetch(): void {
   }));
 }
 
-const tickets = () => Array.from(document.querySelectorAll<HTMLElement>('#detail .tk-ticket'));
 const $ = (sel: string) => document.querySelector<HTMLElement>('#detail ' + sel);
 const msgField = () => document.querySelector<HTMLTextAreaElement>('#detail #tk-msg');
 const toastText = () => document.getElementById('toast')!.textContent ?? '';

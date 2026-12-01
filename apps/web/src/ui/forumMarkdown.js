@@ -82,11 +82,11 @@ export function renderMarkdown(src) {
   };
   while (i < lines.length) {
     const line = lines[i];
-    if (/^```/.test(line)) {
+    if (line.startsWith('```')) {
       flushPara();
       const code = [];
       i++;
-      while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]);
+      while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
       i++; // fermeture (ou fin du texte)
       const pre = el('pre', 'fm-pre');
       pre.append(el('code', null, code.join('\n')));

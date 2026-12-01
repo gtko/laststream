@@ -305,7 +305,7 @@ async function assign(input) {
   const um = index && index.unmatched ? index.unmatched.find((f) => f.ref === file) : null;
   const ref = tmdbRefOf(input.value, um && /S\d+E\d+/.test(um.guess || '') ? 'tv' : 'movie');
   if (!ref) { say(tr('Lien TMDB illisible.')); return; }
-  updateServer(sv.id, { overrides: { ...(sv.overrides || {}), [file]: ref } });
+  updateServer(sv.id, { overrides: { ...sv.overrides, [file]: ref } });
   const fresh = getServers().find((x) => x.id === sv.id);
   if (fresh) await runSync(fresh);
 }
@@ -371,7 +371,7 @@ detailEl.addEventListener('click', (e) => {
   if (by('data-ms-login')) { e.preventDefault(); login(detailEl.querySelector('[data-ms-form]')?.getAttribute('data-ms-form') === 'emby' ? 'emby' : 'jellyfin'); return; }
   if ((el = by('data-ms-plex-pick'))) { e.preventDefault(); const px = ui.plex && ui.plex.servers ? ui.plex.servers[Number(el.getAttribute('data-ms-plex-pick'))] : null; if (px) choosePlex(px); return; }
   if (by('data-ms-keep')) { e.preventDefault(); ui.confirm = ''; paint(); return; }
-  const id = (attr) => (el = by(attr)) ? el.getAttribute(attr) : '';
+  const id = (attr) => { el = by(attr); return el ? el.getAttribute(attr) : ''; };
   const sv = (x) => getServers().find((s) => s.id === x);
   let v;
   if ((v = id('data-ms-menu'))) {

@@ -47,7 +47,7 @@ function readPreview(slug, type, id) {
 
 /** Ce qu'affiche la page : l'aperçu, complété par la fiche de l'addon quand elle existe. Champs nettoyés. */
 function modelOf(type, id, preview, meta) {
-  const base = { ...(preview || {}), ...(meta ? previewOf(meta) : {}) };
+  const base = { ...preview, ...(meta ? previewOf(meta) : {}) };
   return {
     type,
     id,

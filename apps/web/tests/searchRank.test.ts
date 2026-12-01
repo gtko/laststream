@@ -8,7 +8,6 @@ const movie = (id: number, title: string, extra: Record<string, unknown> = {}) =
 const tv = (id: number, name: string, extra: Record<string, unknown> = {}) => ({
   media_type: 'tv', id, name, original_name: name, popularity: 10, vote_count: 500, first_air_date: '1990-01-01', ...extra,
 });
-const titles = (list: any[]) => list.map((r) => r.title ?? r.name);
 
 describe('recherche : normalisation et correspondance', () => {
   it('ignore casse, accents et ponctuation', () => {
