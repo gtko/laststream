@@ -50,7 +50,7 @@ function remainingEpisodes(m, n, eps, today) {
   return { lens, firstWatched };
 }
 
-export function seasonEndsText(m, n, eps, now = Date.now()) {
+function seasonEndsText(m, n, eps, now = Date.now()) {
   const today = new Date(now).toISOString().slice(0, 10);
   const { lens, firstWatched } = remainingEpisodes(m, n, eps, today);
   const plan = seriesPlan(now, lens, firstWatched);

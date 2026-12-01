@@ -301,7 +301,7 @@ export function markWatched() {
 // ---------- Heure de fin (LAST-1703) ----------
 
 /** « Fin à 23 h 52 » : fin du fichier, ou début du générique quand il est repéré ; vide pour un direct ou une durée inconnue. */
-export function endsLabel(p, st) {
+function endsLabel(p, st) {
   const at = playerEndsAt(Date.now(), st.time, st.duration, realCreditsStart(p.segments, st.duration), st.rate || 1);
   return at === null ? '' : tr('Fin à {heure}', { heure: clockAt(at) });
 }

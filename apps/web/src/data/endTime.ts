@@ -62,7 +62,7 @@ export interface SeriesPlan {
 }
 
 /** Heure à partir de laquelle « encore N épisodes avant minuit » est proposé. */
-export const EVENING_FROM_HOUR = 18;
+const EVENING_FROM_HOUR = 18;
 
 /**
  * Programme de la soirée pour une série : `episodes` = durées en secondes des épisodes restants, dans l'ordre, le premier
@@ -89,8 +89,8 @@ export function seriesPlan(now: number, episodes: readonly number[], firstWatche
 }
 
 /** Heures du rappel : à partir de 23 h et jusqu'à 5 h ; dès 22 h si l'épisode suivant finirait après minuit. */
-export const LATE_FROM_HOUR = 23;
-export const LATE_UNTIL_HOUR = 5;
+const LATE_FROM_HOUR = 23;
+const LATE_UNTIL_HOUR = 5;
 
 /** Vrai s'il est tard au point de demander « on continue ? » avant d'enchaîner un épisode qui finirait à `nextEndsAt`. */
 export function isLate(now: number, nextEndsAt: number): boolean {
