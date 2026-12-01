@@ -175,7 +175,7 @@ export function hostOf(rawUrl: string): string | undefined {
 /** Classe de statut des réponses 5xx dues à un service extérieur (TMDB, OpenRouter…) : hors taux d'erreurs du serveur. */
 const THIRD_PARTY = 'tiers';
 /** Début du message d'une erreur due à un service extérieur : sert à la reconnaître dans la liste des dernières erreurs. */
-export const THIRD_PARTY_PREFIX = 'Service tiers';
+const THIRD_PARTY_PREFIX = 'Service tiers';
 
 function statusClass(status: number): StatusClass {
   return status >= 500 ? '5xx' : status >= 400 ? '4xx' : status >= 300 ? '3xx' : '2xx';
