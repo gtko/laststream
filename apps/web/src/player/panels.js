@@ -151,6 +151,8 @@ export function settingsHtml(d) {
     '<section class="lp-sec"><h3>' + t('Source') + '</h3><dl class="lp-kv">' + d.source.map(row).join('') + '</dl>' +
       '<button type="button" class="lp-more" data-act="source">' + LI.source + t('Changer de source') + '</button></section>' +
     '<section class="lp-sec"><h3>' + t('Vitesse de lecture') + '</h3><div class="lp-speeds">' + SPEEDS.map((r) => chip('rate', { rate: r }, r === 1 ? t('Normale') : r + '×', Math.abs(d.rate - r) < 0.01)).join('') + '</div></section>' +
+    '<section class="lp-sec"><h3>' + t('Son') + '</h3>' + field(t('Mode nuit'), chip('night', {}, d.night ? t('Activé') : t('Désactivé'), d.night)) +
+      '<p class="lp-hint">' + (d.night && d.nightState === 'unavailable' ? t('Indisponible pour cette source dans le navigateur : le son reste normal.') : t('Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.')) + '</p></section>' +
     '<section class="lp-sec"><h3>' + t('Image') + '</h3>' + seg('aspect', 'mode', [['contain', t('Ajuster')], ['cover', t('Remplir')], ['fill', '16:9']], d.aspect) +
       (d.thumbsAvailable === false ? '' : field(t('Aperçu sur la barre'), chip('thumbs', {}, d.thumbs ? t('Activé') : t('Désactivé'), d.thumbs))) +
       (d.autoPipAvailable ? field(t('Image dans l’image automatique'), chip('autopip', {}, d.autoPip ? t('Activée') : t('Désactivée'), d.autoPip)) : '') + '</section>' +

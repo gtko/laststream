@@ -30,6 +30,8 @@ export interface NativeOpenOptions {
   durationSec?: number;
   /** Mise en tampon réseau de libVLC, en ms (réglage « Mémoire tampon »). */
   networkCachingMs?: number;
+  /** Mode nuit (LAST-1683) : égaliseur « voix » de libVLC ; un APK ancien l'ignore. */
+  nightMode?: boolean;
 }
 
 /** Source du panneau natif. `label` et `detail` restent servis tels quels (anciennes versions du lecteur) ; les champs suivants,
@@ -99,6 +101,8 @@ interface NativeEvents {
   replyText: { messageId: string; text: string };
   /** Erreur à afficher côté web. */
   socialError: { message: string };
+  /** Mode nuit basculé dans le panneau du lecteur natif (LAST-1683). */
+  nightMode: { enabled: boolean };
 }
 
 export interface LaststreamPlayerPlugin {
@@ -124,6 +128,8 @@ export interface LaststreamPlayerPlugin {
   setNotes?(options: { notes: NativeNote[] }): Promise<void>;
   /** Affiche une bulle de message entrant. */
   pushMessage?(options: NativeMessage): Promise<void>;
+  /** Mode nuit (LAST-1683). Optionnel : un APK ancien ne le connaît pas. */
+  setNightMode?(options: { enabled: boolean }): Promise<void>;
   addListener<E extends keyof NativeEvents>(event: E, fn: (data: NativeEvents[E]) => void): Promise<PluginListenerHandle>;
 }
 

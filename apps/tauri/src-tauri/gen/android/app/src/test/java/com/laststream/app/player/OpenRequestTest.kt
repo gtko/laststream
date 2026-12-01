@@ -24,6 +24,11 @@ class OpenRequestTest {
         assertEquals("S1:É3", r.nextEpisode?.title)
     }
 
+    @Test fun nightModeIsReadAndOffByDefault() {
+        assertEquals(false, OpenRequest.fromJson(JSONObject("""{"url":"http://x/a.mkv"}"""))!!.nightMode)
+        assertEquals(true, OpenRequest.fromJson(JSONObject("""{"url":"http://x/a.mkv","nightMode":true}"""))!!.nightMode)
+    }
+
     @Test fun loadIdIsKeptAndDefaultsToZero() {
         assertEquals(0, OpenRequest.fromJson(JSONObject("""{"url":"http://x/a.mkv"}"""))!!.loadId)
         val r = OpenRequest.fromJson(JSONObject("""{"url":"http://x/a.mkv","loadId":42}"""))!!

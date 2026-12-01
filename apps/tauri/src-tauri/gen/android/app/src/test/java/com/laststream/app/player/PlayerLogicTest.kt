@@ -8,6 +8,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlayerLogicTest {
+    @Test fun nightEqualizerLiftsVoiceAndCutsBass() {
+        // Bandes de l'égaliseur 10 bandes de libVLC.
+        val bands = listOf(31.25f, 62.5f, 125f, 250f, 500f, 1000f, 2000f, 4000f, 8000f, 16000f)
+        val amps = bands.map { PlayerLogic.nightEqAmp(it) }
+        assertTrue(amps[0] < 0f && amps[1] < 0f && amps[2] < 0f) // graves baissés
+        assertTrue(amps[5] > 0f && amps[6] > 0f && amps[7] > 0f) // voix relevée
+        assertEquals(5f, amps.max(), 0f)
+        assertTrue(amps.all { it in -20f..20f }) // bornes de libVLC
+        assertTrue(amps.max() + PlayerLogic.NIGHT_EQ_PREAMP <= 1f) // pas de saturation sur la bande la plus relevée
+    }
+
     @Test fun formatClock() {
         assertEquals("0:00", PlayerLogic.formatClock(0.0))
         assertEquals("23:14", PlayerLogic.formatClock(1394.7))

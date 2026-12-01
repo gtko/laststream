@@ -27,6 +27,8 @@ data class OpenRequest(
      * le JS écarte ainsi ceux de l'ancien média arrivés après qu'il en a demandé un autre. 0 : application web sans numéro.
      */
     val loadId: Int = 0,
+    /** Mode nuit (LAST-1683), choix mémorisé par la page. */
+    val nightMode: Boolean = false,
 ) {
     /** Mise à jour partielle (`update`) : seules les clés présentes dans la requête changent. */
     fun withUpdate(d: JSONObject): OpenRequest = copy(
@@ -60,6 +62,7 @@ data class OpenRequest(
                 episodes = parseEpisodes(o.optJSONObject("episodes")),
                 networkCachingMs = o.optInt("networkCachingMs", 3000).coerceIn(1000, 60000),
                 loadId = o.optInt("loadId", 0).coerceAtLeast(0),
+                nightMode = o.optBoolean("nightMode", false),
                 headers = o.optJSONObject("headers")?.let { h -> h.keys().asSequence().associateWith { k -> h.optString(k) } } ?: emptyMap(),
             )
         }
@@ -190,6 +193,8 @@ interface PlayerControl {
     fun selectAudio(id: Int)
     fun selectSubtitle(id: Int)
     fun setSubtitleDelay(ms: Long)
+    /** Mode nuit (LAST-1683). */
+    fun setNight(on: Boolean)
     fun stateJson(): JSObject
     fun closeSilently()
     /** Passe en vignette (plein écran) ; faux si impossible ou déjà en vignette. */
