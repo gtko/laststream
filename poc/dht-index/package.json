@@ -1,0 +1,19 @@
+{
+  "name": "laststream-poc-dht-index",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Prototype : mesurer ce que le réseau DHT permet de savoir sur la disponibilité des films et séries. Non branché sur l'app.",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "test": "node --test",
+    "search": "node src/search.mjs",
+    "crawl": "node src/crawl.mjs"
+  },
+  "dependencies": {
+    "bittorrent-dht": "^11.0.12",
+    "bittorrent-protocol": "^4.1.21",
+    "ut_metadata": "^4.0.3",
+    "bencode": "^4.0.0"
+  }
+}
