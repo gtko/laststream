@@ -9,7 +9,7 @@ import { filterAvailable } from './avail.js';
 import { todayStr } from './dates.js';
 import { auth, canAdmin, isKidProfile, isServerMode, kidSection } from '../data/auth';
 import { kidGenreOk } from '../data/kid';
-import { tmdb } from '../data/lt';
+import { postLt, tmdb } from '../data/lt';
 import { register, toItem } from './catalog.js';
 import { IMG } from './constants.js';
 import { detailEl, modal } from './dom.js';
@@ -24,7 +24,7 @@ import { esc } from './util.js';
 import { kindOf, looksLikeDescription, rankResults, resultKey, splitBanned, titleMatch } from './searchRank.js';
 import { MAX_PAGES_PER_CLICK, hasMore, moreLabel, needsMore, sectionLimit } from './searchPaging.js';
 import { homeFacts, isBannedGenre } from '../data/homeFilters';
-import { t as tr, tn } from '../i18n';
+import { getLocale, t as tr, tn } from '../i18n';
 
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;
@@ -156,13 +156,12 @@ function aiLoadingHtml() {
 /** Code de la section IA selon son état : en cours, liste trouvée, ou rien. */
 const aiHtml = (s) => (s.ai === 'loading' ? aiLoadingHtml() : Array.isArray(s.ai) && s.ai.length ? s.aiHtml : '');
 
-/** Charge le module IA à la demande, interroge le serveur, puis remplit la section (ou la retire si rien n'est trouvé). */
+/** Interroge le serveur, puis remplit la section (ou la retire si rien n'est trouvé). */
 async function loadDescribe(s) {
   let items = [];
   try {
-    const mod = await import('./searchDescribe.js');
-    items = await mod.describeItems(s.q, (raws) => filterResults(raws, isKidProfile()).filter((r) => !isBannedGenre(homeFacts(r))));
-    if (isLive(s)) s.aiHtml = items.length ? mod.describeHtml(items) : '';
+    items = await describeItems(s.q, (raws) => filterAvailable(filterResults(raws, isKidProfile()).filter((r) => !isBannedGenre(homeFacts(r))).map((r) => register(toItem(r, r.media_type)))));
+    if (isLive(s)) s.aiHtml = items.length ? describeHtml(items) : '';
   } catch (_) {
     items = []; // IA indisponible ou budget du jour épuisé : les résultats classiques suffisent
   }
@@ -171,7 +170,7 @@ async function loadDescribe(s) {
   if (!items.length && s.done && !s.media.length && !s.people.length) { paintNone(s); return; }
   const slot = aiSlot();
   if (!slot) return;
-  // eslint-disable-next-line laststream/no-html-sink -- textes de l'IA et de TMDB échappés par esc() (searchDescribe.js)
+  // eslint-disable-next-line laststream/no-html-sink -- textes de l'IA et de TMDB échappés par esc() (describeHtml)
   slot.innerHTML = aiHtml(s);
   if (items.length) setStatus(tn(items.length, '{n} titre trouvé d’après ta description', '{n} titres trouvés d’après ta description'));
 }
@@ -260,6 +259,45 @@ const statusText = (s) => {
 function setStatus(text) {
   const el = detailEl.querySelector('#search-status');
   if (el) el.textContent = text;
+}
+
+/** Délai côté client : le serveur coupe l'appel au modèle à 15 s, plus la résolution TMDB. */
+const DESCRIBE_TIMEOUT_MS = 25_000;
+const LANGUAGE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
+
+/** Langue envoyée au serveur pour les raisons et les titres : celle de l'interface, sinon l'anglais. */
+const languageOf = () => {
+  const code = getLocale();
+  return LANGUAGE.test(code) ? code : 'en';
+};
+
+/**
+ * Recherche par description (/lt/describe, LAST-1689) : résultats TMDB bruts passés à `prepare` (filtres, disponibilité,
+ * enregistrement). Code gardé dans ce module (déjà chargé à la demande) : un module séparé faisait découper les chunks
+ * du démarrage et dépasser le budget. Échec du serveur : l'erreur remonte (`ai_quota` compris).
+ */
+async function describeItems(query, prepare) {
+  const json = await postLt('describe', { query, language: languageOf() }, { timeoutMs: DESCRIBE_TIMEOUT_MS });
+  return prepare(Array.isArray(json && json.items) ? json.items : []);
+}
+
+/** Une suggestion : affiche, titre, type et année, puis ce qui correspond à la description. */
+function aiItemHtml(it) {
+  const meta = [it.type === 'tv' ? tr('Série') : tr('Film'), it.year].filter(Boolean).join(' · ');
+  const poster = it.poster || '';
+  return '<li><button type="button" class="srch-ai-item" data-open="' + esc(it.key) + '">' +
+    '<span class="srch-ai-poster' + (poster ? '' : ' no-img') + '">' + (poster ? '<img src="' + esc(poster) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>' +
+    '<span class="srch-ai-text"><span class="srch-ai-name">' + esc(it.name) + '</span>' +
+    '<span class="srch-ai-meta">' + esc(meta) + '</span>' +
+    (it.reason ? '<span class="srch-ai-why">' + esc(it.reason) + '</span>' : '') + '</span></button></li>';
+}
+
+/** Section « D'après ta description » : liste des titres, du plus probable au moins probable. */
+function describeHtml(items) {
+  return '<section class="srch-ai" aria-labelledby="srch-ai-h">' +
+    '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' +
+    '<h2 class="row-title" id="srch-ai-h">' + tr('D’après ta description') + '</h2></div>' +
+    '<ul class="srch-ai-list" data-nav>' + items.map(aiItemHtml).join('') + '</ul></section>';
 }
 
 // ---------- Rendu ----------

@@ -4689,7 +4689,7 @@
   "src/ui/stats.js"
  ],
  "D’après ta description": [
-  "src/ui/searchDescribe.js"
+  "src/ui/search.js"
  ],
  "E-mail Stremio": [
   "src/ui/migration.js"
@@ -5494,7 +5494,6 @@
   "src/ui/person.js",
   "src/ui/publicTitle.js",
   "src/ui/search.js",
-  "src/ui/searchDescribe.js",
   "src/ui/shareDialog.js",
   "src/ui/sharedList.js",
   "src/ui/socialProfile.js",
@@ -5960,8 +5959,7 @@
   "src/ui/partypanel.js"
  ],
  "IA": [
-  "src/ui/search.js",
-  "src/ui/searchDescribe.js"
+  "src/ui/search.js"
  ],
  "IMDb (nouvel onglet)": [
   "src/ui/person.js"
@@ -12780,7 +12778,6 @@
   "src/ui/person.js",
   "src/ui/publicTitle.js",
   "src/ui/search.js",
-  "src/ui/searchDescribe.js",
   "src/ui/shareDialog.js",
   "src/ui/sharedList.js",
   "src/ui/socialProfile.js",
