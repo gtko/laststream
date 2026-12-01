@@ -258,10 +258,12 @@ function sourcesPanelInner() {
   const c = ed.cfg || {};
   const res = c.resolutions || {};
   const maxChoices = [['', tr('Aucune limite')], ['2160p', '4K'], ['1080p', '1080p'], ['720p', '720p']];
-  return '<div id="ms-card"></div>' + card(tr('Addons Stremio'), sourcesHTML() +
-    actions('<button type="button" class="btn btn-ghost btn-sm" data-set-addsrc="upstream">' + tr('Ajouter un addon Stremio') + '</button>' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-set-test="sources">' + tr('Tester les sources') + '</button>') +
-    '<div class="set-tests" id="set-tests-sources" aria-live="polite"></div>', { desc: tr('Les addons interrogés pour trouver des sources. Ils débrident eux-mêmes : la clé de ton débrideur se règle dans l’addon.') }) +
+  return '<div id="ms-card">' + (mediaCards ? mediaCards.mediaServersCardHTML() : '') + '</div>' + card(tr('Extensions Stremio'), sourcesHTML() +
+    actions('<button type="button" class="btn btn-ghost btn-sm" data-set-addsrc="upstream">' + tr('Ajouter une extension') + '</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-set-test="sources">' + tr('Vérifier les extensions') + '</button>') +
+    '<div class="set-tests" id="set-tests-sources" aria-live="polite"></div>' +
+    '<p class="set-hint">' + tr('Après un changement ici, clique sur « Enregistrer » en bas de la page.') + '</p>',
+  { desc: tr('Tu utilises Stremio ? Ajoute l’adresse de tes extensions (addons) : elles cherchent des sources pour chaque film et série. Ton débrideur se règle dans l’extension elle-même.') }) +
     card(tr('Préférences de lecture'),
       fieldRow(tr('Qualité maximale'), tr('Les sources au-dessus de cette qualité sont masquées.'), (id) => '<select class="set-input" id="' + id + '" name="resMax">' +
         maxChoices.map(([v, l]) => '<option value="' + v + '"' + ((res.max || '') === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'));
@@ -272,7 +274,7 @@ function serverFormHTML(cats) {
   const cat = (id) => cats.find((c) => c.id === id);
   return '<form id="set-la" class="set-form" autocomplete="off">' +
     panelHTML(cat('server'), tr('Adresse du serveur. Les clés des services se règlent dans l’administration.'), serverPanelInner()) +
-    panelHTML(cat('sources'), tr('Tes extensions Stremio, dans l’ordre où elles sont interrogées.'), sourcesPanelInner()) +
+    panelHTML(cat('sources'), tr('Où Laststream trouve tes films et séries : ta médiathèque d’abord, puis tes extensions Stremio.'), sourcesPanelInner()) +
     '<div class="set-savebar"><div class="set-savebar-t">' + msgP('set-la-msg', status) +
     '<p class="set-note">' + tr('Les clés sont chiffrées par le serveur ; ce navigateur ne garde que la configuration chiffrée.') + '</p></div>' +
     '<button type="submit" class="btn btn-primary">' + tr('Enregistrer') + '</button></div></form>';
@@ -358,7 +360,22 @@ window.addEventListener('scroll', () => {
 function rerender() {
   const scroll = window.scrollY;
   detailEl.innerHTML = pageHTML();
+  mountLazyCards();
   window.scrollTo(0, scroll);
+}
+
+/** Module de la carte « Ma médiathèque », une fois chargé : la carte est alors posée dès le rendu de la page. */
+let mediaCards = null;
+
+/**
+ * Cartes chargées à la demande (hors budget de démarrage) : « Abonnement de soutien » et « Ma médiathèque ».
+ * À rappeler après CHAQUE rendu de la page : `rerender()` remplace tout le contenu, emplacements compris. Sans cela,
+ * la carte des serveurs de médias disparaissait dès que la configuration du serveur finissait de charger (LAST-1675).
+ */
+function mountLazyCards() {
+  if (isServerMode()) void import('./subscribe-ui.js').then((m) => m.refreshBillingCard()).catch(() => undefined);
+  if (!detailEl.querySelector('#ms-card')) return;
+  void import('./settings-media.js').then((m) => { mediaCards = m; m.mountMediaServers(); }).catch(() => undefined);
 }
 
 /** Efface la clé de débrideur résiduelle de la configuration serveur (jamais affichée), sans toucher au reste. */
@@ -412,10 +429,7 @@ export async function showSettings() {
   detailEl.innerHTML = pageHTML();
   const h1 = detailEl.querySelector('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
-  // Carte « Abonnement de soutien » : module chargé à la demande (hors budget de démarrage).
-  if (isServerMode()) void import('./subscribe-ui.js').then((m) => m.refreshBillingCard());
-  // Carte « Mes serveurs de médias » : module chargé à la demande (hors budget de démarrage).
-  void import('./settings-media.js').then((m) => m.mountMediaServers()).catch(() => undefined);
+  mountLazyCards();
   if (isServerMode() && isMainProfile() && !isProfileLocked()) {
     refreshInvites();
     void refreshHouseholdInvites();
