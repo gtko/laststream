@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.106 – 2026-12-01
+
+- LAST-1678 Classiques libres : vraies infos dans Sources, vidéos lisibles, fin du « Au cinéma » des vieux films (#91) — @gtko
+
 ## v1.0.105 – 2026-12-01
 
 - LAST-1677 Sources : lien direct, partages FTP et SMB (#90) — @gtko
