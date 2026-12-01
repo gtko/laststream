@@ -51,6 +51,7 @@ const lazy = {
   settings: lazyView('settings', () => import('./settings.js')),
   calendar: lazyView('calendar', () => import('./calendarPage.js')),
   forum: lazyView('forum', () => import('./forum.js')),
+  pick: lazyView('pick', () => import('./pick.js')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
 let navToken = 0;
@@ -77,6 +78,7 @@ const openSidebar = () => { void ensureSocial().then(() => import('./socialSideb
 const teardownDownloads = () => loaded.downloads?.teardownDownloads();
 const teardownPartyJoin = () => loaded.partyjoin?.teardownPartyJoin();
 const teardownForum = () => loaded.forum?.teardownForum();
+const teardownPick = () => loaded.pick?.teardownPick();
 const teardownRetro = () => loaded.retro?.teardownRetro();
 
 /** Page d'addon ouverte (catalogue ou fiche) : son `destroy()` est appelé en la quittant (voir teardownAddonView). */
@@ -109,6 +111,7 @@ export function showView(r) {
   else if (r.kind === 'collections') showCollections(r.cat);
   else if (r.kind === 'collection') showCollection(r.id);
   else if (r.kind === 'discover') open(lazy.discover, (m) => m.showDiscover());
+  else if (r.kind === 'pick') open(lazy.pick, (m) => m.showPick(r.view));
   else if (r.kind === 'library') showLibrary();
   else if (r.kind === 'hidden') open(lazy.hidden, (m) => m.showHidden());
   else if (r.kind === 'stats') open(lazy.stats, (m) => m.showStats());
@@ -184,6 +187,8 @@ function parseRouteRaw() {
   r = /^#\/collection\/([A-Za-z0-9_-]{1,64})$/.exec(h);
   if (r) return { kind: 'collection', id: r[1] };
   if (h === '#/discover') return { kind: 'discover' };
+  r = /^#\/choisir(?:\/(swipe|ensemble|duel))?$/.exec(h);
+  if (r) return { kind: 'pick', view: r[1] || '' };
   if (h === '#/library') return { kind: 'library' };
   if (h === '#/hidden') return { kind: 'hidden' };
   if (h === '#/stats') return { kind: 'stats' };
@@ -250,6 +255,7 @@ export function route() {
   teardownDownloads(); // téléchargements : abonnement de la vue quittée libéré (la vue suivante se réabonne)
   teardownAddonView(); // page d'addon quittée : défilement et chargements arrêtés
   teardownForum(); // forum quitté : un chargement en cours n'affiche plus rien
+  teardownPick(); // choisir pour moi : relève des séances et bande-annonce arrêtées
   teardownRetro(); // rétrospective quittée : écrans plein écran fermés
   if (r) {
     stopHomeLive(); // accueil masqué par la vue ouverte : pas de resynchronisation ni d'écouteurs d'accueil pendant ce temps
