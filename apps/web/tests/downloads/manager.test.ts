@@ -4,6 +4,7 @@ import { getEventListeners } from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
 import { DownloadManager, type DownloadManagerOptions } from '../../src/downloads/manager';
 import { MemoryDownloadIndex } from '../../src/downloads/index';
+import { moveInQueue } from '../../src/downloads/queue';
 import {
   DownloadError,
   downloadId,
@@ -150,7 +151,7 @@ function memoryStore(capacity?: number) {
     },
     async usage() {
       usageCalls += 1;
-      return { used: used() };
+      return capacity === undefined ? { used: used() } : { used: used(), available: capacity - used() };
     },
   };
   return {
@@ -877,5 +878,53 @@ describe('DownloadManager : validateurs, suppression, cache d’espace et fermet
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('DownloadManager : file réordonnable, début et espace libre (LAST-1697)', () => {
+  const paused = (id: string, createdAt: number): DownloadItem => ({
+    id, metaId: id, title: id, source: SOURCE, state: 'paused', bytesDone: 0, attempts: 0, createdAt, updatedAt: createdAt,
+  });
+
+  it('moveInQueue monte, descend et met en tête ; l’ordre est persisté et les extrémités ne bougent pas', async () => {
+    const index = new MemoryDownloadIndex();
+    // Deux éléments créés dans la même milliseconde : la renumérotation les départage.
+    for (const it of [paused('a', 5), paused('b', 5), paused('c', 9)]) await index.put(it);
+    const t = setup(fakeHost(SIZE), { index });
+    await t.manager.init();
+    const ids = () => t.manager.list().map((i) => i.id);
+    expect(ids()).toEqual(['a', 'b', 'c']);
+    expect(moveInQueue(t.manager, 'c', -1)).toBe(true);
+    expect(ids()).toEqual(['a', 'c', 'b']);
+    expect(moveInQueue(t.manager, 'b', 'top')).toBe(true);
+    expect(ids()).toEqual(['b', 'a', 'c']);
+    expect(moveInQueue(t.manager, 'b', -1)).toBe(false);
+    expect(moveInQueue(t.manager, 'c', 1)).toBe(false);
+    expect(moveInQueue(t.manager, 'inconnu', 1)).toBe(false);
+    await until(async () => expect((await index.all()).sort((x, y) => (x.order ?? 0) - (y.order ?? 0)).map((i) => i.id)).toEqual(['b', 'a', 'c']));
+  });
+
+  it('les pending partent dans l’ordre de la file, et startedAt est posé au premier démarrage puis conservé', async () => {
+    const host = fakeHost(SIZE);
+    const index = new MemoryDownloadIndex();
+    for (const it of [paused('a', 1), paused('b', 2)]) await index.put(it);
+    const t = setup(host, { index, concurrency: 1 });
+    await t.manager.init();
+    moveInQueue(t.manager, 'b', 'top');
+    t.manager.resumeAll();
+    await until(() => expect(t.manager.get('b')?.state).toBe('done'));
+    const startedB = t.manager.get('b')?.startedAt;
+    expect(typeof startedB).toBe('number');
+    await until(() => expect(t.manager.get('a')?.state).toBe('done'));
+    expect(t.manager.get('a')!.startedAt!).toBeGreaterThanOrEqual(startedB!);
+  });
+
+  it('space renvoie l’espace libre annoncé par le magasin', async () => {
+    const host = fakeHost(SIZE);
+    const t = setup(host, { capacity: 50_000 });
+    await t.manager.init();
+    const s = await t.manager.space();
+    expect(s).toMatchObject({ used: 0, available: 50_000 });
+    expect((await setup(host).manager.space()).available).toBeUndefined();
   });
 });

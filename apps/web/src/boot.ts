@@ -7,4 +7,5 @@ import { translateStatic } from './i18n/dom';
 initI18n()
   .then(() => translateStatic())
   .catch(() => undefined)
-  .finally(() => import('./main.js'));
+  // Téléphone télécommande (LAST-1690) : page légère, sans l'application (ni compte ni accueil à charger).
+  .finally(() => (location.hash.startsWith('#/telecommande/') ? import('./remote/phone') : import('./main.js')));

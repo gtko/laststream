@@ -16,6 +16,8 @@ import { isFullPassWindow, TV_RESUME_CRON } from './lt/tv-passes.js';
 import { LIBRES_CRON, refreshLibresFromEnv } from './platform/workers/libres-refresh.js';
 import { platform, setPlatform } from './platform/index.js';
 import { handlePartyWs, PARTY_WS_PATH } from './party/ws.js';
+import { handleRemoteWs } from './remote/ws.js';
+import { REMOTE_WS_PATH } from './remote/protocol.js';
 import { handleSocialLiveWs } from './user/social-v2-live-ws.js';
 import { SOCIAL_LIVE_PATH } from './user/social-v2-live.js';
 import { countryCode } from './user/title-starts.js';
@@ -26,7 +28,7 @@ import { workersQuotaGate } from './platform/workers/metrics.js';
 import { countedEnv, withStorageOps } from './platform/workers/storage-ops.js';
 import { routeLabel } from './metrics/core.js';
 
-export { Metrics, PartyRoom, UserStoreDO } from './platform/workers/index.js';
+export { Metrics, PartyRoom, RemoteRoom, UserStoreDO } from './platform/workers/index.js';
 
 /** Application construite au premier appel de l'isolat : les liaisons `env` sont les mêmes pour toutes les requêtes. */
 let app: App | undefined;
@@ -130,6 +132,10 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx: ExecutionConte
       const secret = secretFromEnv();
       if (secret === undefined) throw new Error('LASTADDON_SECRET manquant');
       return await handlePartyWs(request, { party: platform().createPartyBackend?.(), secret, ip: clientIp, shared: sharedLimitsFor(env) });
+    }
+    // Télécommande (LAST-1690) : jeton comparé par le Durable Object de l'appairage.
+    if (REMOTE_WS_PATH.test(new URL(request.url).pathname)) {
+      return await handleRemoteWs(request, { remote: platform().createRemoteBackend?.(), ip: clientIp, shared: sharedLimitsFor(env) });
     }
     // Flux temps réel social : ticket vérifié ici, connexion acceptée par le Durable Object des données.
     if (new URL(request.url).pathname === SOCIAL_LIVE_PATH) {

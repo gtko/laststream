@@ -1,0 +1,110 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { ARM_TTL_MS, MAX_REMOTES, PAIR_KEY, REMOTE_IDLE_MS, SCREEN_IDLE_MS, TOKEN } from './protocol.js';
+
+/**
+ * État d'un appairage écran ↔ téléphones (LAST-1690), sans plateforme : le Durable Object RemoteRoom le garde dans son
+ * stockage et lui délègue toutes les décisions. Les jetons et la clé du QR code ne sont jamais stockés en clair : seulement
+ * leur empreinte SHA-256.
+ */
+
+/** Téléphone appairé. */
+interface RemoteEntry {
+  name: string;
+  hash: string;
+  createdAt: number;
+  /** Dernière activité (connexion, commande) : au-delà de REMOTE_IDLE_MS, le jeton ne vaut plus. */
+  seen: number;
+}
+
+export interface PairData {
+  accountId: string;
+  createdAt: number;
+  screenHash: string;
+  screenSeen: number;
+  /** Clé du QR code en cours (empreinte et échéance), ou null. */
+  arm: { hash: string; exp: number } | null;
+  remotes: Record<string, RemoteEntry>;
+}
+
+/** Qui se connecte : l'écran, ou un téléphone (`rid`). */
+export type Role = { role: 'screen' } | { role: 'remote'; rid: string; name: string };
+
+export type ClaimResult = { ok: true; rid: string; token: string } | { ok: false; reason: 'expired' | 'invalid' | 'full' };
+
+const hashSecret = (secret: string): string => createHash('sha256').update(secret).digest('hex');
+export const newToken = (): string => randomBytes(32).toString('base64url');
+const newPairKey = (): string => randomBytes(16).toString('base64url');
+export const newPairId = (): string => randomBytes(16).toString('base64url');
+const newRid = (): string => randomBytes(9).toString('base64url');
+
+/** Comparaison à durée constante de deux empreintes hexadécimales de même longueur. */
+function sameHash(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export function createPair(accountId: string, screenToken: string, now: number): PairData {
+  return { accountId, createdAt: now, screenHash: hashSecret(screenToken), screenSeen: now, arm: null, remotes: {} };
+}
+
+/** Appairage expiré : écran absent depuis trop longtemps. */
+export const pairExpired = (data: PairData, now: number): boolean => now - data.screenSeen > SCREEN_IDLE_MS;
+
+/** Retire les téléphones inactifs depuis trop longtemps ; vrai si quelque chose a changé. */
+export function pruneRemotes(data: PairData, now: number): boolean {
+  let changed = false;
+  for (const [rid, entry] of Object.entries(data.remotes)) {
+    if (now - entry.seen > REMOTE_IDLE_MS) {
+      delete data.remotes[rid];
+      changed = true;
+    }
+  }
+  if (data.arm !== null && data.arm.exp <= now) {
+    data.arm = null;
+    changed = true;
+  }
+  return changed;
+}
+
+/** Nouvelle clé de QR code (remplace la précédente) ; rend la clé en clair, à afficher par l'écran seulement. */
+export function arm(data: PairData, now: number, key: string = newPairKey()): { key: string; exp: number } {
+  const exp = now + ARM_TTL_MS;
+  data.arm = { hash: hashSecret(key), exp };
+  return { key, exp };
+}
+
+/** Échange de la clé du QR code contre un jeton de téléphone. La clé ne sert qu'une fois. */
+export function claim(data: PairData, key: string, name: string, now: number, token: string = newToken()): ClaimResult {
+  pruneRemotes(data, now);
+  if (!PAIR_KEY.test(key) || data.arm === null) return { ok: false, reason: data.arm === null ? 'expired' : 'invalid' };
+  if (!sameHash(hashSecret(key), data.arm.hash)) return { ok: false, reason: 'invalid' };
+  if (data.arm.exp <= now) {
+    data.arm = null;
+    return { ok: false, reason: 'expired' };
+  }
+  if (Object.keys(data.remotes).length >= MAX_REMOTES) return { ok: false, reason: 'full' };
+  data.arm = null;
+  const rid = newRid();
+  data.remotes[rid] = { name, hash: hashSecret(token), createdAt: now, seen: now };
+  return { ok: true, rid, token };
+}
+
+/** Rôle porté par un jeton, ou undefined (inconnu, expiré). */
+export function authenticate(data: PairData, token: string, now: number): Role | undefined {
+  if (!TOKEN.test(token)) return undefined;
+  const hash = hashSecret(token);
+  if (sameHash(hash, data.screenHash)) return pairExpired(data, now) ? undefined : { role: 'screen' };
+  for (const [rid, entry] of Object.entries(data.remotes)) {
+    if (sameHash(hash, entry.hash)) return now - entry.seen > REMOTE_IDLE_MS ? undefined : { role: 'remote', rid, name: entry.name };
+  }
+  return undefined;
+}
+
+/** Liste des téléphones pour l'écran (sans empreinte). */
+export function remoteList(data: PairData, online: ReadonlySet<string>): { rid: string; name: string; online: boolean }[] {
+  return Object.entries(data.remotes)
+    .sort(([, a], [, b]) => a.createdAt - b.createdAt)
+    .map(([rid, entry]) => ({ rid, name: entry.name, online: online.has(rid) }));
+}
