@@ -35,7 +35,7 @@ import { castAction, castSeekBy, castTogglePlay, endCasting, isCasting } from '.
 import { AUDIO_MODE_LABEL, playView } from './sessionPlay.js';
 import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSocial.js';
 import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState.js';
-import { nightStored, storeNight } from './nightAudio';
+import { nightStored, storeNight } from './nightPref';
 import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
 import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';

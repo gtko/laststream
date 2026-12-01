@@ -10,7 +10,7 @@ import { isFull } from './playerState';
 import { PageHole } from './minihole.js';
 import { getBufferLevel, hlsBuffer, mpvBufferProps } from './bufferLevel';
 import { t as tr } from '../i18n';
-import { ensureMediaGraph, mediaGraphOf, mpvNightAf, nightStored, routableSource, storeNight } from './nightAudio';
+import { mediaGraphOf, mpvNightAf, nightStored, routableSource, storeNight } from './nightPref';
 
 class Emitter {
   constructor() { this.ls = new Map(); }
@@ -172,8 +172,10 @@ export class HtmlEngine extends Emitter {
       this.nightNow = on ? 'on' : 'off';
     } else {
       const v = this.video;
-      const graph = on ? await ensureMediaGraph(v) : mediaGraphOf(v);
-      if (graph) graph.night.set(on && this.night);
+      // Web Audio chargé seulement quand le mode nuit sert (ou a servi sur cet élément).
+      const night = on || mediaGraphOf(v) ? await import('./nightAudio') : null;
+      const graph = !night ? null : on ? await night.ensureMediaGraph(v) : mediaGraphOf(v);
+      if (night && graph) night.nightRouteOf(graph).set(on && this.night);
       const audible = routableSource(v.currentSrc || v.src, v.crossOrigin, globalThis.location ? location.href : '');
       this.nightNow = !on ? 'off' : graph && audible ? 'on' : 'unavailable';
     }

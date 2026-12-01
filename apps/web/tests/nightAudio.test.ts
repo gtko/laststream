@@ -1,5 +1,6 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { mpvNightAf, nightStored, NightRoute, routableSource, storeNight } from '../src/player/nightAudio';
+import { NightRoute } from '../src/player/nightAudio';
+import { mpvNightAf, nightStored, routableSource, storeNight } from '../src/player/nightPref';
 
 /* Mode nuit (LAST-1683) : mémorisation, valeur envoyée à mpv, sources que Web Audio peut traiter sans couper le son,
  * branchement du compresseur. */
