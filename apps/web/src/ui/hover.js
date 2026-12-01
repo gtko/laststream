@@ -5,7 +5,7 @@ import { REDUCE, STILL } from './constants.js';
 import { modal } from './dom.js';
 import { ICON } from './icons.js';
 import { inLib } from './library.js';
-import { ambientSrc, postYT, whenPlaying } from './preview.js';
+import { ambientSrc, postYT, whenEnded, whenPlaying } from './preview.js';
 import { textFade } from './playback.js';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback.js';
 import { compactRates } from './ratings.js';
@@ -17,6 +17,20 @@ import { intentTimer } from './intent.js';
 import { t as tr, tn } from '../i18n';
 
 export const HOVER_OPEN_MS = 900;
+/** Aperçu au survol : un extrait de 10 s pris après l'ouverture de la bande-annonce (logos, cartons), rejoué en boucle. */
+const CLIP_AT = 20;
+const clipSrc = (k) => ambientSrc(k, false) + '&start=' + CLIP_AT + '&end=' + (CLIP_AT + 10);
+/** Fin de l'extrait : retour à son début. Une bande-annonce plus courte que CLIP_AT finit aussitôt : on la rejoue depuis 0. */
+function loopClip(fr, token, at = CLIP_AT) {
+  const t0 = Date.now();
+  hv.unloop = whenEnded(fr, () => {
+    if (token !== hv.token) return;
+    const from = Date.now() - t0 < 4000 ? 0 : at;
+    postYT(fr, 'seekTo', [from, true]);
+    postYT(fr, 'playVideo');
+    loopClip(fr, token, from);
+  });
+}
 export const HOVER_FOCUS_MS = 1200;
 export const HOVER_CLOSE_MS = 250;
 export const hv = { openTimer: null, closeTimer: null, tile: null, el: null, key: '', token: 0, lastEvt: 0, intent: intentTimer() };
@@ -42,6 +56,7 @@ export function closeHover() {
   if (hv.unfade) { hv.unfade(); hv.unfade = null; }
   if (hv.unguard) { hv.unguard(); hv.unguard = null; }
   if (hv.unplay) { hv.unplay(); hv.unplay = null; }
+  if (hv.unloop) { hv.unloop(); hv.unloop = null; }
   if (hv.el) {
     const el = hv.el;
     hv.el = null;
@@ -126,7 +141,7 @@ export function openHover(tile) {
       }
       if (!REDUCE && !STILL) {
         const vbox = hv.el.querySelector('.hc-video');
-        vbox.innerHTML = '<iframe title="' + tr('Aperçu vidéo sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(ambientSrc(d.trailer)) + '"></iframe>';
+        vbox.innerHTML = '<iframe title="' + tr('Aperçu vidéo sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(clipSrc(d.trailer)) + '"></iframe>';
         const fr = vbox.querySelector('iframe');
         fr.addEventListener('load', () => {
           if (token !== hv.token) return;
@@ -136,10 +151,11 @@ export function openHover(tile) {
           hv.unplay = whenPlaying(fr, () => { if (token === hv.token) vbox.classList.add('is-on'); });
           // Les textes de la carte s'estompent pendant la lecture effective (voir playback.js).
           hv.unfade = textFade(hv.el, fr);
+          loopClip(fr, token);
         }, { once: true });
         // Vidéo indisponible : candidate suivante ; plus aucune, l'aperçu et le bouton son disparaissent.
         hv.unguard = guardAmbient(fr, d, d.trailer, {
-          srcFor: (k) => ambientSrc(k),
+          srcFor: clipSrc,
           onSwap: (next) => {
             if (hv.unplay) { hv.unplay(); hv.unplay = null; }
             vbox.classList.remove('is-on');

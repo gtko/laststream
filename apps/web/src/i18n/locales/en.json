@@ -5119,5 +5119,10 @@
  "{s} affiche ce que tu regardes, et le marque vu à la fin.": "{s} shows what you’re watching, and marks it watched at the end.",
  "{s} ne répond pas pour le moment. Nouvel essai plus tard.": "{s} isn’t responding right now. Will retry later.",
  "{s} n’est pas encore activé sur ce serveur.": "{s} isn’t enabled on this server yet.",
- "« Ma liste » ↔ « Plan to Watch »": "“My list” ↔ “Plan to Watch”"
+ "« Ma liste » ↔ « Plan to Watch »": "“My list” ↔ “Plan to Watch”",
+ "La sélection de la semaine": "This week’s picks",
+ "En numérique": "Digital",
+ "Rien ce jour-là": "Nothing that day",
+ "Sorties de la semaine": "Out this week",
+ "Filtrer les sorties": "Filter releases"
 }

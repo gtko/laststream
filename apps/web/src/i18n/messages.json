@@ -1256,6 +1256,7 @@
  "Au cinéma": [
   "src/data/calendar.ts",
   "src/ui/fiche.js",
+  "src/ui/homeEditorial.js",
   "src/ui/tiles.js"
  ],
  "Au cinéma en ce moment": [
@@ -1730,6 +1731,7 @@
   "src/data/calendar.ts",
   "src/player/panels.js",
   "src/ui/calendar.js",
+  "src/ui/homeEditorial.js",
   "src/ui/shows.js"
  ],
  "Aujourd’hui · {ms}": [
@@ -4859,6 +4861,9 @@
  "En ligne · regarde {title}": [
   "src/ui/ensembleSide.js"
  ],
+ "En numérique": [
+  "src/ui/homeEditorial.js"
+ ],
  "En panne": [
   "src/data/adminModel.ts"
  ],
@@ -5561,6 +5566,9 @@
  ],
  "Filtrer les résultats": [
   "src/ui/search.js"
+ ],
+ "Filtrer les sorties": [
+  "src/ui/homeEditorial.js"
  ],
  "Filtrer par action": [
   "src/ui/admin/system.js"
@@ -6778,6 +6786,9 @@
  ],
  "La synchro s’arrête pour ce profil. Rien n’est effacé, ni ici ni sur {s}.": [
   "src/ui/syncTrakt.js"
+ ],
+ "La sélection de la semaine": [
+  "src/ui/homeEditorial.js"
  ],
  "La taille de cette saison est introuvable : le téléchargement n’est pas lancé.": [
   "src/ui/downloadBtn.js"
@@ -9131,6 +9142,7 @@
   "src/ui/tiles.js"
  ],
  "Nouvelle série": [
+  "src/ui/homeEditorial.js",
   "src/ui/tiles.js"
  ],
  "Nova": [
@@ -11094,6 +11106,9 @@
  "Reçu des pairs": [
   "src/ui/guestplayer.js"
  ],
+ "Rien ce jour-là": [
+  "src/ui/homeEditorial.js"
+ ],
  "Rien de nouveau pendant ce film.": [
   "src/player/cinemaView.ts"
  ],
@@ -12256,6 +12271,9 @@
  "Sortie le <strong>{releaseFR}</strong> · {releaseFR2}": [
   "src/ui/fiche.js"
  ],
+ "Sorties de la semaine": [
+  "src/ui/homeEditorial.js"
+ ],
  "Source": [
   "src/player/panels.js",
   "src/player/sessionState.js",
@@ -12796,6 +12814,7 @@
   "src/ui/discover.js",
   "src/ui/friendLibrary.js",
   "src/ui/hidden.js",
+  "src/ui/homeEditorial.js",
   "src/ui/kids.js",
   "src/ui/library.js",
   "src/ui/parties.js",
@@ -13433,6 +13452,7 @@
   "src/ui/collections.js",
   "src/ui/friendLibrary.js",
   "src/ui/hidden.js",
+  "src/ui/homeEditorial.js",
   "src/ui/library.js",
   "src/ui/parties.js",
   "src/ui/person.js",

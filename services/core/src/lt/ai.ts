@@ -8,7 +8,7 @@ const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const AI_TIMEOUT_MS = 30000;
 /** Le modèle est un service extérieur : ses pannes et ses réponses mal formées ne sont pas des erreurs de notre serveur. */
 const AI_PROVIDER = 'openrouter';
-const aiBadFormat = (): LtError => new LtError(502, 'ai_bad_format', undefined, AI_PROVIDER);
+export const aiBadFormat = (): LtError => new LtError(502, 'ai_bad_format', undefined, AI_PROVIDER);
 
 const PERSON_SYSTEM =
   'Tu es un critique de cinéma. En 2 phrases en français (50 mots maximum), résume le style et les temps forts de la carrière ' +
@@ -21,12 +21,12 @@ const DEFAULT_LANGUAGE = 'fr-FR';
 const LANGUAGE = /^[a-z]{2}(-[A-Z]{2})?$/;
 
 /** Clé OpenRouter et modèle (défaut openai/gpt-4o-mini) d'une configuration. */
-interface AiSettings {
+export interface AiSettings {
   key: string;
   model: string;
 }
 
-function aiSettings(config: Config): AiSettings {
+export function aiSettings(config: Config): AiSettings {
   return { key: serviceKey(config, 'openrouter'), model: config.services.openrouterModel };
 }
 
@@ -39,7 +39,7 @@ function messageContent(json: unknown): string {
   return typeof content === 'string' ? content : '';
 }
 
-async function complete(ctx: LtContext, ai: AiSettings, payload: Record<string, unknown>): Promise<string> {
+export async function complete(ctx: LtContext, ai: AiSettings, payload: Record<string, unknown>): Promise<string> {
   const json = await getJson(
     ctx,
     OPENROUTER_URL,
@@ -158,7 +158,7 @@ function sanitizeList(list: unknown): HistoryItem[] {
 }
 
 /** Extrait le premier objet JSON d'un texte (le modèle ajoute parfois du texte autour). */
-function extractJSON(text: string): string {
+export function extractJSON(text: string): string {
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
   if (start < 0 || end <= start) throw aiBadFormat();
