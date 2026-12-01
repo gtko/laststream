@@ -7,8 +7,10 @@ import { reportUnhandledError } from './egress-guard.js';
 // Le relais TV HLS de lastAddon (/:config/lt/tv/hls) ne doit pas faire transiter la vidéo par Cloudflare.
 const BLOCKED_PATH = /(^|\/)lt\/tv\/hls(\/|$)/;
 
-// Seuls ces chemins acceptent une connexion WebSocket relayée vers lastaddon-core : salons de watch party et direct social.
+// Seuls ces chemins acceptent une connexion WebSocket relayée vers lastaddon-core : salons de watch party, direct social et
+// téléphone télécommande (LAST-1690).
 const WEBSOCKET_PARTY_PATH = /^\/party\/[^/]+\/ws$/;
+const WEBSOCKET_REMOTE_PATH = /^\/remote\/[A-Za-z0-9_-]{22}\/ws$/;
 const WEBSOCKET_EXACT_PATHS = new Set(['/user/social/live']);
 
 const HOP_BY_HOP = new Set([
@@ -135,9 +137,9 @@ async function relay(request, env) {
 
   // Watch party et direct social : la connexion WebSocket passe telle quelle vers lastaddon-core (pas de réessai).
   if ((request.headers.get('upgrade') || '').toLowerCase() === 'websocket') {
-    const allowed = WEBSOCKET_PARTY_PATH.test(url.pathname) || WEBSOCKET_EXACT_PATHS.has(url.pathname);
+    const allowed = WEBSOCKET_PARTY_PATH.test(url.pathname) || WEBSOCKET_REMOTE_PATH.test(url.pathname) || WEBSOCKET_EXACT_PATHS.has(url.pathname);
     if (!allowed || env.CORE === undefined) {
-      return json(426, { error: 'upgrade_required', message: 'WebSocket réservé aux salons de watch party et au direct social.' });
+      return json(426, { error: 'upgrade_required', message: 'WebSocket réservé aux salons de watch party, au direct social et à la télécommande.' });
     }
     headers.set('upgrade', 'websocket');
     return env.CORE.fetch(new Request(request.url, { method: 'GET', headers }));

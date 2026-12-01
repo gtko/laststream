@@ -4,6 +4,7 @@ import type { CacheAdmin, MetaAdmin, TvAdmin } from './admin/cache-types.js';
 import type { OpsPorts } from './admin/ops-stats.js';
 import type { MetricsService } from './metrics/core.js';
 import type { PartyBackend, UiAssets, UserBackend } from './platform/index.js';
+import type { RemoteBackend } from './remote/backend.js';
 import type { MetaBlobStore } from './lt/meta.js';
 import type { QuotaGate } from './lt/quota.js';
 import type { RowBlobStore } from './lt/rows.js';
@@ -29,6 +30,8 @@ export interface AppDeps {
   userBackend?: UserBackend;
   /** Salons de visionnage (Workers : Durable Objects). Par défaut : celui de la plateforme ; absent, /party répond 501. */
   party?: PartyBackend;
+  /** Appairages de télécommande (Workers : Durable Objects). Par défaut : ceux de la plateforme ; absents, /remote répond 501. */
+  remote?: RemoteBackend;
   /** Métriques d'exploitation (tests). Par défaut : celles de la plateforme. */
   metrics?: MetricsService;
   /** Statistiques et purge des caches KV (tests). Par défaut : celles de la plateforme (Workers). */

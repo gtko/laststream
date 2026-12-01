@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.111 – 2026-12-01
+
+- LAST-1692 Lecteur : « Qui est à l'écran ? » en pause (casting du titre) (#106) — @gtko
+
 ## v1.0.110 – 2026-12-01
 
 - LAST-1688 Interface plus belle et fluide : transitions partagées, teinte du fanart, bandes-annonces en fond, zéro écran blanc (#105) — @gtko
