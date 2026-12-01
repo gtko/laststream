@@ -58,6 +58,7 @@ class LaststreamPlayerPlugin : Plugin() {
         val req = OpenRequest.fromJson(call.data)
         if (req == null) { call.reject("L'adresse de lecture (url) est obligatoire", "bad_request"); return }
         PlayerHub.pending = req
+        PlayerHub.whoEnabled = call.data.optBoolean("who", false)
         val running = PlayerHub.activity
         val mini = PlayerHub.mini
         if (mini != null) {
@@ -125,6 +126,23 @@ class LaststreamPlayerPlugin : Plugin() {
     fun setNightMode(call: PluginCall) {
         val on = call.getBoolean("enabled") ?: false
         ui(call, { it.copy(nightMode = on) }) { it.setNight(on) }
+    }
+
+    /** « Qui est à l'écran ? » (LAST-1692) : bouton proposé ou non pour la lecture en cours. */
+    @PluginMethod
+    fun setWho(call: PluginCall) {
+        PlayerHub.whoEnabled = call.getBoolean("enabled") ?: false
+        main.post { PlayerHub.activity?.refreshWho() }
+        call.resolve()
+    }
+
+    /** Réponse de la page à `whoFrame` : `{ id, faces[], message }` (voir WhoLogic.parseResult). */
+    @PluginMethod
+    fun whoResult(call: PluginCall) {
+        val r = WhoLogic.parseResult(call.data)
+        if (r == null) { call.reject("réponse invalide", "bad_request"); return }
+        main.post { PlayerHub.activity?.onWhoResult(r) }
+        call.resolve()
     }
 
     @PluginMethod

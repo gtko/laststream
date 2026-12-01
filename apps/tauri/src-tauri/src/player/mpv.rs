@@ -294,7 +294,7 @@ impl ResumeState {
                 self.position = None;
             }
             PlayerCall::Command(MediaCommand::Stop) => self.forget_media(),
-            PlayerCall::Command(_) | PlayerCall::GpuProcessing(_) => {}
+            PlayerCall::Command(_) | PlayerCall::GpuProcessing(_) | PlayerCall::Frame { .. } => {}
         }
     }
     fn forget_media(&mut self) {
@@ -645,6 +645,13 @@ impl CallRunner<'_> {
             PlayerCall::Command(command) => self.change_media(command),
             // Traitement GPU NVIDIA : jamais proposé par cette coque.
             PlayerCall::GpuProcessing(_) => {}
+            PlayerCall::Frame { id, max_width } => {
+                let frame = screenshot_raw(self.mpv).and_then(|node| {
+                    let view = node.view()?;
+                    protocol::frame_to_rgba(&view.as_frame(), max_width)
+                });
+                send(self.ctx, protocol::frame_grabbed(id, frame));
+            }
         }
     }
 
@@ -699,6 +706,95 @@ impl CallRunner<'_> {
         }
         self.subtitles.send(SubtitleOrder::Release).ok();
     }
+}
+
+/// Résultat de `screenshot-raw video` (image sans sous-titres ni OSD), libéré par mpv à la fin de son usage.
+struct ScreenshotNode(sys::mpv_node);
+
+impl Drop for ScreenshotNode {
+    fn drop(&mut self) {
+        unsafe { sys::mpv_free_node_contents(&mut self.0) };
+    }
+}
+
+/// Champs de l'image dans la table renvoyée par mpv (`w`, `h`, `stride`, `format`, `data`).
+struct ScreenshotView<'a> {
+    width: i64,
+    height: i64,
+    stride: i64,
+    format: String,
+    data: &'a [u8],
+}
+
+impl ScreenshotNode {
+    fn view(&self) -> Option<ScreenshotView<'_>> {
+        if self.0.format != sys::mpv_format_MPV_FORMAT_NODE_MAP {
+            return None;
+        }
+        let (mut width, mut height, mut stride) = (0, 0, 0);
+        let mut format = String::new();
+        let mut data: &[u8] = &[];
+        // SAFETY : table remplie par mpv ; clés et valeurs valides tant que le nœud n'est pas libéré (Drop).
+        unsafe {
+            let list = &*self.0.u.list;
+            for i in 0..list.num.max(0) as usize {
+                let key = std::ffi::CStr::from_ptr(*list.keys.add(i)).to_string_lossy();
+                let value = &*list.values.add(i);
+                match (key.as_ref(), value.format) {
+                    ("w", sys::mpv_format_MPV_FORMAT_INT64) => width = value.u.int64,
+                    ("h", sys::mpv_format_MPV_FORMAT_INT64) => height = value.u.int64,
+                    ("stride", sys::mpv_format_MPV_FORMAT_INT64) => stride = value.u.int64,
+                    ("format", sys::mpv_format_MPV_FORMAT_STRING) => {
+                        format = std::ffi::CStr::from_ptr(value.u.string)
+                            .to_string_lossy()
+                            .into_owned()
+                    }
+                    ("data", sys::mpv_format_MPV_FORMAT_BYTE_ARRAY) => {
+                        let ba = &*value.u.ba;
+                        if !ba.data.is_null() {
+                            data = std::slice::from_raw_parts(ba.data as *const u8, ba.size);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Some(ScreenshotView {
+            width,
+            height,
+            stride,
+            format,
+            data,
+        })
+    }
+}
+
+impl ScreenshotView<'_> {
+    fn as_frame(&self) -> protocol::RawFrame<'_> {
+        protocol::RawFrame {
+            width: self.width.max(0) as usize,
+            height: self.height.max(0) as usize,
+            stride: self.stride.max(0) as usize,
+            format: &self.format,
+            data: self.data,
+        }
+    }
+}
+
+/// Copie de l'image affichée, convertie aussitôt par l'appelant : rien n'est gardé.
+fn screenshot_raw(mpv: &Mpv) -> Option<ScreenshotNode> {
+    let command = std::ffi::CString::new("screenshot-raw").ok()?;
+    let mode = std::ffi::CString::new("video").ok()?;
+    let mut argv = [command.as_ptr(), mode.as_ptr(), std::ptr::null()];
+    // SAFETY : arguments terminés par NULL ; le nœud n'est lu que si mpv a répondu sans erreur.
+    let node = unsafe {
+        let mut node: sys::mpv_node = std::mem::zeroed();
+        if sys::mpv_command_ret(mpv.ctx.as_ptr(), argv.as_mut_ptr(), &mut node) < 0 {
+            return None;
+        }
+        ScreenshotNode(node)
+    };
+    Some(node)
 }
 
 /// Fil des appels : d'abord le préambule (reprise), puis les messages de la page, dans l'ordre.

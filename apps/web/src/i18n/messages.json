@@ -1537,6 +1537,7 @@
   "src/ui/settings-downloads.js"
  ],
  "Aucun visage assez net sur cette image.": [
+  "src/player/sessionWho.js",
   "src/player/whoView.ts"
  ],
  "Aucun visionnage dans l’historique de ce serveur.": [
@@ -6706,6 +6707,7 @@
   "src/ui/search.js"
  ],
  "Je ne reconnais personne du casting avec certitude.": [
+  "src/player/sessionWho.js",
   "src/player/whoView.ts"
  ],
  "Je participe": [
@@ -6915,6 +6917,7 @@
   "src/ui/socialProfile.js"
  ],
  "La reconnaissance n’est pas disponible ici.": [
+  "src/player/sessionWho.js",
   "src/player/whoView.ts"
  ],
  "La remise du billet de parrainage vaut pour le tarif de base.": [
@@ -15226,6 +15229,7 @@
   "src/ui/socialProfileModel.js"
  ],
  "dans le rôle de {role}": [
+  "src/player/sessionWho.js",
   "src/player/whoView.ts"
  ],
  "dans un titre": [
@@ -16241,6 +16245,7 @@
   "src/player/webaudio/controller.ts"
  ],
  "{n} acteur reconnu\u0005{n} acteurs reconnus": [
+  "src/player/sessionWho.js",
   "src/player/whoView.ts"
  ],
  "{n} ami{v} choisi{v} (de {GROUP_MEMBERS_MIN} à {GROUP_MEMBERS_MAX})": [
