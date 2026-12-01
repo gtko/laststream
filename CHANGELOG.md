@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.103 – 2026-12-01
+
+- LAST-1675 Sources : la médiathèque ne disparaît plus au redémarrage, ajout guidé (#88) — @gtko
+- LAST-1674 Code Stremio réécrit dans l'app de bureau, licence AGPL-3.0, prix du site (#87) — @gtko
+- LAST-1673 Tests : paiement de l'abonnement et clé de chiffrement du serveur (#86) — @gtko
+- LAST-1673 Code mort : archive Molotov, Shaka Player et réglages knip retirés (#85) — @gtko
+- LAST-1673 README refait et installation chez soi en une commande (Docker) (#83) — @gtko
+
 ## v1.0.102 – 2026-12-01
 
 - LAST-1673 Linter : oxlint sur tout le code de l'interface, TypeScript compris (#84) — @gtko
