@@ -84,6 +84,7 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     private lateinit var endLayer: LinearLayout
     private lateinit var nextCard: LinearLayout
     private lateinit var nextTitle: TextView
+    private lateinit var nextNote: TextView
     private lateinit var nextStillBox: FrameLayout
     private lateinit var creditsSkip: View
     /** Mention de salon pour un invité (LAST-1632) : « seul l'hôte lance l'épisode suivant ». */
@@ -612,6 +613,9 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; setPadding(kit.dp(14), 0, 0, 0) }
         body.addView(kit.text("ÉPISODE SUIVANT", 11f, Tokens.ACCENT, 800, sora = true).apply { letterSpacing = 0.08f })
         body.addView(nextTitle)
+        // Rappel tard le soir (LAST-1703) : texte composé par le JS, masqué quand il est vide.
+        nextNote = kit.text("", 13f, Tokens.SOFT, 500).apply { visibility = View.GONE; setPadding(0, 0, 0, kit.dp(10)); maxWidth = kit.dp(320) }
+        body.addView(nextNote)
         // Boutons de la carte : à la ligne quand la carte est étroite (téléphone), sinon le texte sortait des pilules.
         val actions = FlowRow(this, kit.dp(8), kit.dp(4))
         nextRing = RingView(this, 3f, 0x400C0B11, Tokens.BG).apply { spinning = false; showPlay = true; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
@@ -1196,6 +1200,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         updatePills()
         if (n != null) {
             nextTitle.text = n.title
+            nextNote.text = n.note
+            nextNote.visibility = if (n.note.isBlank()) View.GONE else View.VISIBLE
             nextStill.setImageDrawable(null)
             n.still?.let { url -> loadImage(url) { nextStill.setImageBitmap(it) } }
         }
@@ -1277,7 +1283,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     private fun onTickUi() {
         scrubber.setProgress(if (lastDur > 0) lastPos / lastDur else 0.0)
         if (controlsVisible) {
-            timeView.text = PlayerUiLogic.timeLabel(lastPos, lastDur)
+            val ends = PlayerUiLogic.endsAtLabel(System.currentTimeMillis(), lastPos, lastDur, PlayerLogic.realCreditsStart(segments, lastDur), rate)
+            timeView.text = PlayerUiLogic.timeLabel(lastPos, lastDur) + (if (ends != null) "  ·  $ends" else "")
             scrubber.contentDescription = "Position : " + PlayerLogic.formatClock(lastPos) + " sur " + PlayerLogic.formatClock(lastDur)
         }
         val seg = PlayerLogic.activeSkip(segments, lastPos)

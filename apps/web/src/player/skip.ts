@@ -63,6 +63,13 @@ function validCredits(seg: SkipSegment, duration: number): boolean {
   return seg.start >= duration - Math.min(duration * 0.15, 240) && seg.start < duration;
 }
 
+/** Début du générique de fin quand il est vraiment repéré (pas de repli sur les dernières secondes), sinon null. */
+export function realCreditsStart(segments: readonly SkipSegment[], duration: number): number | null {
+  if (!(duration > 0)) return null;
+  const c = segments.find((s) => validCredits(s, duration));
+  return c ? c.start : null;
+}
+
 /** Début du générique de fin : segment valide, sinon les 25 dernières secondes. */
 export function creditsStart(segments: readonly SkipSegment[], duration: number): number | null {
   if (!(duration > 0)) return null;

@@ -12,7 +12,8 @@ data class SkipSegment(val kind: String, val start: Double, val end: Double, val
 
 data class SubtitleSource(val url: String, val lang: String, val label: String)
 
-data class NextEpisodeInfo(val title: String, val still: String?)
+/** `note` : rappel tard le soir (LAST-1703), « Il est 23 h 58 · L’épisode suivant finirait à 0 h 45. On continue ? » ; vide sinon. */
+data class NextEpisodeInfo(val title: String, val still: String?, val note: String = "")
 
 /** Piste audio ou sous-titres exposée par libVLC (`id` -1 : « Désactivé »). */
 data class TrackInfo(val id: Int, val name: String, val lang: String, val selected: Boolean = false)
@@ -242,6 +243,12 @@ object PlayerLogic {
     }
 
     /** Début du générique de fin : segment fiable, sinon les 25 dernières secondes. */
+    /** Début du générique quand il est vraiment repéré (sans repli sur les dernières secondes), sinon null. */
+    fun realCreditsStart(segments: List<SkipSegment>, duration: Double): Double? {
+        if (!(duration > 0)) return null
+        return segments.firstOrNull { validCredits(it, duration) }?.start
+    }
+
     fun creditsStart(segments: List<SkipSegment>, duration: Double): Double? {
         if (!(duration > 0)) return null
         segments.firstOrNull { validCredits(it, duration) }?.let { return it.start }

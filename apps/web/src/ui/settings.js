@@ -216,6 +216,7 @@ function playbackPanel() {
       switchRow(tr('Passer l’intro'), tr('Saute le générique d’ouverture quand il est repéré.'), getSkipPref('intro'), 'data-set-pref="skip-intro"') +
       switchRow(tr('Passer le récapitulatif'), tr('Saute le « précédemment » quand il est repéré.'), getSkipPref('recap'), 'data-set-pref="skip-recap"') +
       switchRow(tr('Enchaîner l’épisode suivant'), tr('Lance l’épisode suivant à la fin du générique.'), getSkipPref('nextEpisode'), 'data-set-pref="skip-next"') +
+      switchRow(tr('Rappel tard le soir'), tr('Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.'), getSkipPref('lateNight'), 'data-set-pref="skip-late"') +
       switchRow(tr('Passer les épisodes filler (anime)'), tr('L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.'), getSkipPref('filler'), 'data-set-pref="skip-filler"')) +
     downloadsStorageCard();
 }
@@ -565,6 +566,7 @@ function applyToggle(pref, on) {
   else if (pref === 'skip-recap') setSkipPref('recap', on);
   else if (pref === 'skip-next') setSkipPref('nextEpisode', on);
   else if (pref === 'skip-filler') setSkipPref('filler', on);
+  else if (pref === 'skip-late') setSkipPref('lateNight', on);
   else if (pref === 'trailer-autoplay') setTrailerAutoplay(on);
   else if (pref === 'dl-wifi' || pref === 'dl-after') applyDownloadToggle(pref, on);
   else if (pref === 'lang-subs') {

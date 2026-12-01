@@ -11,6 +11,7 @@ import { markNext, nextToWatch } from './fiche.js';
 import { ratingList } from './ratings.js';
 import { summarize } from '../data/ratingSummary';
 import { ICON } from './icons.js';
+import { setFicheSeason } from './ficheEnds.js';
 import { airedSeasonTargets, episodeDownloadHTML, hydrateDownloads, setSeasonDownload } from './downloadBtn.js';
 import { episodeParts, partLabel } from '../data/episodeParts';
 import './epStill.js';
@@ -209,6 +210,7 @@ export async function loadSeason(m, n, token, wantEp) {
       '</li>';
   }).join('');
   state.seasonEps = { n, eps };
+  setFicheSeason(m, n, eps);
   fillers.then((kinds) => { if (token === state.token) markFillers(list, n, kinds); });
   hydrateDownloads(list);
   setSeasonDownload(airedSeasonTargets(m, n, eps, today));

@@ -141,4 +141,20 @@ class PlayerUiLogicTest {
         assertEquals(200, PlayerUiLogic.nextCardWidth(200, 232, 520, 240))
         assertEquals(0, PlayerUiLogic.nextCardWidth(-10, 232, 520, 240))
     }
+
+    @Test fun endsAtLabelFrenchAndCredits() {
+        val zone = java.util.TimeZone.getTimeZone("Europe/Paris")
+        val fr = java.util.Locale.FRANCE
+        // 2026-12-01 22:00:00 à Paris (21:00 UTC).
+        val now = 1_796_158_800_000L
+        assertEquals("Fin à 23 h 30", PlayerUiLogic.endsAtLabel(now, 0.0, 5400.0, null, 1.0, fr, zone))
+        // Générique repéré à 80 min : la fin s'arrête là.
+        assertEquals("Fin à 23 h 20", PlayerUiLogic.endsAtLabel(now, 0.0, 5400.0, 4800.0, 1.0, fr, zone))
+        // Vitesse ×2 : moitié du temps restant.
+        assertEquals("Fin à 22 h 45", PlayerUiLogic.endsAtLabel(now, 0.0, 5400.0, null, 2.0, fr, zone))
+        // Durée inconnue ou direct : rien.
+        assertEquals(null, PlayerUiLogic.endsAtLabel(now, 0.0, 0.0, null, 1.0, fr, zone))
+        assertEquals(null, PlayerUiLogic.endsAtLabel(now, 0.0, Double.POSITIVE_INFINITY, null, 1.0, fr, zone))
+        assertTrue(PlayerUiLogic.endsAtLabel(now, 0.0, 5400.0, null, 1.0, java.util.Locale.US, zone)!!.startsWith("Ends at 11:30"))
+    }
 }

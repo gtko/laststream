@@ -20,7 +20,7 @@ export interface NativeOpenOptions {
   subMode?: 'auto' | 'always' | 'off';
   subtitles?: Array<{ url: string; lang: string; label: string }>;
   skipSegments?: Array<{ kind: string; start: number; end: number; inferred?: boolean; confidence?: number }>;
-  nextEpisode?: { title: string; still?: string } | null;
+  nextEpisode?: { title: string; still?: string; note?: string } | null;
   headers?: Record<string, string>;
   /** Panneau « Sources » du lecteur natif. */
   sources?: NativeSource[];

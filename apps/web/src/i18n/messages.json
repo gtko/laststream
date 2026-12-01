@@ -1277,6 +1277,12 @@
  "Arrêter la série ?": [
   "src/ui/eveningActions.js"
  ],
+ "Arrêter là": [
+  "src/player/ui.js"
+ ],
+ "Arrêter là pour ce soir": [
+  "src/player/ui.js"
+ ],
  "Arte": [
   "src/ui/services.js"
  ],
@@ -4293,6 +4299,9 @@
  "Dernier épisode": [
   "src/player/sessionActions.js"
  ],
+ "Dernier épisode de la saison, fini vers {heure}": [
+  "src/ui/ficheEnds.js"
+ ],
  "Derniers ajouts": [
   "src/ui/libraryPage.js"
  ],
@@ -5133,6 +5142,12 @@
  "Encore un peu de lecture ({AUTOSYNC_MIN} s minimum)": [
   "src/player/sessionActions.js"
  ],
+ "Encore {duree} pour finir la saison": [
+  "src/ui/ficheEnds.js"
+ ],
+ "Encore {n} épisode avant minuit\u0005Encore {n} épisodes avant minuit": [
+  "src/ui/ficheEnds.js"
+ ],
  "Enfant": [
   "src/ui/admin/account-drawer.js"
  ],
@@ -5861,6 +5876,15 @@
  "Fin du segment": [
   "src/player/markbar.ts"
  ],
+ "Fin à {heure}": [
+  "src/player/sessionTick.js"
+ ],
+ "Fini vers {heure} si tu lances maintenant": [
+  "src/ui/ficheEnds.js"
+ ],
+ "Fini vers {heure} si tu reprends maintenant": [
+  "src/ui/ficheEnds.js"
+ ],
  "Flottantes": [
   "src/party/lobbyModel.ts"
  ],
@@ -6311,6 +6335,9 @@
  ],
  "Il est lu ici, sans aucun envoi réseau.": [
   "src/ui/migration.js"
+ ],
+ "Il est {heure}": [
+  "src/player/sessionTick.js"
  ],
  "Il ne reste que des épisodes filler": [
   "src/player/sessionActions.js"
@@ -7500,6 +7527,9 @@
   "src/mediaServers/ftp.ts",
   "src/mediaServers/webdav.ts"
  ],
+ "Le prochain épisode finirait après minuit": [
+  "src/ui/ficheEnds.js"
+ ],
  "Le profil affiche son initiale sur la couleur choisie. Choisis la couleur du fond ci-dessous, puis « Utiliser l'initiale ».": [
   "src/ui/avatar-studio.js"
  ],
@@ -8470,6 +8500,9 @@
  ],
  "L’émission de la soirée": [
   "src/ui/shows.js"
+ ],
+ "L’épisode suivant finirait à {heure}. On continue ?": [
+  "src/player/sessionTick.js"
  ],
  "L’équipe a reçu ton message avec les détails techniques.": [
   "src/ui/feedback.js"
@@ -9656,6 +9689,12 @@
  ],
  "Ombre": [
   "src/player/panels.js"
+ ],
+ "On continue": [
+  "src/player/sessionTick.js"
+ ],
+ "On continue avec l’épisode suivant": [
+  "src/player/ui.js"
  ],
  "On prépare le duel…": [
   "src/ui/pickDuel.js"
@@ -11067,6 +11106,9 @@
  "Rappel retiré": [
   "src/ui/events.js"
  ],
+ "Rappel tard le soir": [
+  "src/ui/settings.js"
+ ],
  "Rapport copié": [
   "src/ui/migration.js"
  ],
@@ -12358,6 +12400,9 @@
  ],
  "Saison en file": [
   "src/ui/downloadBtn.js"
+ ],
+ "Saison finie vers {heure} si tu enchaînes": [
+  "src/ui/ficheEnds.js"
  ],
  "Saison marquée comme vue": [
   "src/player/sessionActions.js"
@@ -13677,6 +13722,9 @@
  ],
  "Tape le préfixe de cache à purger.": [
   "src/ui/admin-palette.js"
+ ],
+ "Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.": [
+  "src/ui/settings.js"
  ],
  "Tarif": [
   "src/ui/subscribe-ui.js"

@@ -13,7 +13,7 @@ class OpenRequestTest {
             "preferredAudioLang":"fr","preferredSubLang":"off",
             "subtitles":[{"url":"http://s/1.srt","lang":"fr","label":"Français"},{"url":"","lang":"en"}],
             "skipSegments":[{"kind":"intro","start":60,"end":150},{"kind":"intro","start":10,"end":11},{"kind":"credits","start":2500,"end":2700,"confidence":0.9}],
-            "nextEpisode":{"title":"S1:É3","still":"https://img/x.jpg"}}""",
+            "nextEpisode":{"title":"S1:É3","still":"https://img/x.jpg","note":"Il est 23 h 58"}}""",
         )
         val r = OpenRequest.fromJson(o)!!
         assertEquals("Dune", r.title)
@@ -22,6 +22,7 @@ class OpenRequestTest {
         assertEquals(2, r.skipSegments.size)
         assertEquals(0.9, r.skipSegments[1].confidence!!, 0.0)
         assertEquals("S1:É3", r.nextEpisode?.title)
+        assertEquals("Il est 23 h 58", r.nextEpisode?.note)
     }
 
     @Test fun nightModeIsReadAndOffByDefault() {
