@@ -1,0 +1,47 @@
+name: Docker CI
+
+# Image d'auto-hébergement (Dockerfile à la racine) : construite et démarrée à chaque changement de ce qu'elle embarque,
+# pour que « docker compose up -d » du README reste fonctionnel.
+
+on:
+  push:
+    branches: [main]
+    paths: ['Dockerfile', '.dockerignore', 'docker-compose.yml', 'apps/web/**', 'services/core/**', 'packages/protocol/**', '.github/workflows/docker-ci.yml', '!**/*.md']
+  pull_request:
+    branches: [main]
+    paths: ['Dockerfile', '.dockerignore', 'docker-compose.yml', 'apps/web/**', 'services/core/**', 'packages/protocol/**', '.github/workflows/docker-ci.yml', '!**/*.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Valider docker-compose.yml
+        run: docker compose config -q
+
+      - name: Construire l'image
+        run: docker build -t laststream:ci .
+
+      # Démarrage réel : /health répond, l'interface est servie à la racine, la clé est générée dans le volume.
+      - name: Démarrer et vérifier
+        run: |
+          docker run -d --name laststream -p 7000:7000 laststream:ci
+          for i in $(seq 1 30); do curl -fsS http://localhost:7000/health && break; sleep 1; done
+          curl -fsS http://localhost:7000/health | grep -q '"ok":true'
+          curl -fsS -H 'Accept: text/html' http://localhost:7000/ | grep -qi '<title>Laststream</title>'
+          docker exec laststream test -s /data/.env
+
+      - name: Journal du conteneur
+        if: always()
+        run: docker logs laststream || true
