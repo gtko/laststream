@@ -4915,5 +4915,12 @@
  "🔒 Ce sujet est verrouillé : on ne peut plus y répondre.": "🔒 Dieses Thema ist gesperrt: Es kann nicht mehr beantwortet werden.",
  "🔒 Débloquer": "🔒 Freischalten",
  "🔒 Séance réservée": "🔒 Reservierte Sitzung",
- "{name} probablement ({pct} %), voir le détail": "{name}, wahrscheinlich ({pct} %), Details ansehen"
+ "{name} probablement ({pct} %), voir le détail": "{name}, wahrscheinlich ({pct} %), Details ansehen",
+ "Retirer {title} de « À regarder plus tard »": "{title} aus „Später ansehen“ entfernen",
+ "Ajouter {title} à « À regarder plus tard »": "{title} zu „Später ansehen“ hinzufügen",
+ "{title}, ouvrir la fiche": "{title}, Details öffnen",
+ "Filmographie indisponible pour l’instant.": "Filmografie gerade nicht verfügbar.",
+ "Chargement de la filmographie…": "Filmografie wird geladen…",
+ "Aucun autre titre connu.": "Keine weiteren bekannten Titel.",
+ "Page complète de l’acteur": "Vollständige Schauspielerseite"
 }
