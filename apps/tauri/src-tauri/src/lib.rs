@@ -15,7 +15,6 @@ mod external;
 #[cfg(desktop)]
 mod local;
 #[cfg(desktop)]
-mod media;
 #[cfg(desktop)]
 mod migrate;
 #[cfg(desktop)]
@@ -54,8 +53,7 @@ use url::Url;
 #[cfg(desktop)]
 use crate::laststream_app::{
     constants::{
-        DEV_ENDPOINT, LASTSTREAM_SERVER_DEV_MODE, SERVER_IPC_KEY, WINDOW_MIN_HEIGHT,
-        WINDOW_MIN_WIDTH,
+        DEV_WEBUI_URL, ENV_SERVER_DEV_MODE, ENV_SERVER_IPC_KEY, WINDOW_MIN_HEIGHT, WINDOW_MIN_WIDTH,
     },
     robust, sentry_report,
 };
@@ -64,47 +62,40 @@ use crate::shell::Shell;
 #[cfg(desktop)]
 use crate::web::MAIN;
 
-/// Options de la ligne de commande : les mêmes que l'ancienne coque Windows.
+/// Options de la ligne de commande de Laststream.
 #[cfg(desktop)]
 #[derive(Parser, Debug, Clone)]
-#[clap(version)]
+#[clap(version, about = "Laststream, le media center de toute la famille")]
 pub struct Opt {
-    /// Fichier ou lien à ouvrir (aimant, .torrent).
+    /// Argument libre, ignoré (gardé pour les raccourcis créés par d'anciennes versions).
+    #[clap(hide = true)]
     pub command: Option<String>,
-    #[clap(
-        long,
-        help = "Start the app only in system tray and keep the window hidden"
-    )]
+    /// Démarrer dans la zone de notification, fenêtre cachée.
+    #[clap(long)]
     pub start_hidden: bool,
-    #[clap(long, help = "Do not show the splash image")]
+    /// Ne pas afficher l'écran de démarrage.
+    #[clap(long)]
     pub no_splash: bool,
-    #[clap(
-        long,
-        alias = "dev-tools",
-        help = "Enable the web developer tools in a release build"
-    )]
+    /// Ouvrir les outils de développement web, même dans une version publiée.
+    #[clap(long, alias = "dev-tools")]
     pub devtools: bool,
-    #[clap(long, help = "Disable the server and load the WebUI from localhost")]
+    /// Mode développement : interface chargée depuis le service local de développement (port 11470).
+    #[clap(long)]
     pub development: bool,
-    #[clap(long, help = "Override the WebUI URL")]
+    /// Charger l'interface depuis cette adresse.
+    #[clap(long)]
     pub webui_url: Option<String>,
-    #[clap(
-        long,
-        help = "Check this endpoint for updates instead of the default Laststream feed"
-    )]
+    /// Flux de mise à jour à consulter à la place de celui de Laststream.
+    #[clap(long)]
     pub autoupdater_endpoint: Option<Url>,
-    #[clap(
-        long,
-        help = "Disable the autoupdater: no update check and no network call for it"
-    )]
+    /// Aucune recherche de mise à jour (et donc aucun appel réseau pour elle).
+    #[clap(long)]
     pub no_autoupdater: bool,
-    #[clap(long, help = "Forces reinstalling current version")]
+    /// Réinstaller la version en cours depuis le flux de mise à jour.
+    #[clap(long)]
     pub force_update: bool,
-    #[clap(
-        long,
-        default_value = "",
-        help = "Secret key for communication with the server (random by default)"
-    )]
+    /// Clé partagée avec les services locaux (aléatoire si absente).
+    #[clap(long, default_value = "")]
     pub server_ipc_key: String,
 }
 
@@ -163,21 +154,17 @@ fn run_desktop() {
     } else {
         opt.server_ipc_key.clone()
     };
-    std::env::set_var(SERVER_IPC_KEY, &ipc_key);
+    std::env::set_var(ENV_SERVER_IPC_KEY, &ipc_key);
     std::env::set_var(
-        LASTSTREAM_SERVER_DEV_MODE,
+        ENV_SERVER_DEV_MODE,
         if opt.development { "true" } else { "false" },
     );
 
     let startup_opt = opt.clone();
     tauri::Builder::default()
-        // Instance unique : un second lancement transmet son argument (aimant, .torrent) puis s'arrête.
-        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+        // Instance unique : un second lancement ramène la fenêtre existante au premier plan, puis s'arrête.
+        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             window_ops::show(app);
-            if let Some(input) = argv.get(1).filter(|a| !a.starts_with("--")) {
-                let input = input.clone();
-                with_shell(app, |shell| shell.media.push(input));
-            }
             with_shell(app, |shell| window_ops::announce_state(shell));
         }))
         .plugin(tauri_plugin_dialog::init())
@@ -191,9 +178,6 @@ fn run_desktop() {
             let shell = Shell::new(handle.clone(), web_tx, player);
             app.manage(Arc::clone(&shell));
             tray::build(&handle)?;
-            if let Some(command) = startup_opt.command.clone() {
-                shell.media.push(command);
-            }
             update::start(&shell, &startup_opt);
             let opt = startup_opt.clone();
             thread::Builder::new()
@@ -313,7 +297,7 @@ fn start_ui<R: Runtime>(shell: Arc<Shell<R>>, opt: Opt) {
     let explicit = opt
         .webui_url
         .clone()
-        .or_else(|| opt.development.then(|| DEV_ENDPOINT.to_owned()));
+        .or_else(|| opt.development.then(|| DEV_WEBUI_URL.to_owned()));
     services::start(shell, opt, explicit);
 }
 
@@ -326,7 +310,6 @@ pub fn navigate<R: Runtime>(shell: &Shell<R>, url: &str) {
         return;
     };
     shell.set_trusted(&target);
-    shell.media.reset();
     let same_page = window.url().ok().is_some_and(|current| {
         let mut a = current.clone();
         let mut b = target.clone();

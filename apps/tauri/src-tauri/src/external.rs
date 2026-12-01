@@ -10,11 +10,14 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
-use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
+use base64::Engine as _;
 use tauri::{AppHandle, Runtime};
 use url::Url;
 
-const M3U_DATA_URI_PREFIX: &str = "data:application/octet-stream;charset=utf-8;base64,";
+/// En-tête de la liste M3U encodée envoyée par la page (`apps/web/src/player/external.ts`).
+const PLAYLIST_PREFIX: &str = "data:application/octet-stream;charset=utf-8;base64,";
+const BAD_PLAYLIST: &str = "invalid playlist";
+const BAD_URL: &str = "stream URL must be absolute HTTP(S)";
 
 #[derive(Debug, PartialEq)]
 enum Request {
@@ -41,38 +44,43 @@ pub fn play<R: Runtime>(app: &AppHandle<R>, input: &str) -> Result<(), &'static 
 }
 
 fn parse(input: &str) -> Result<Request, &'static str> {
-    if let Some(encoded) = input.strip_prefix(M3U_DATA_URI_PREFIX) {
-        return parse_playlist(encoded);
+    if let Some(payload) = input.strip_prefix(PLAYLIST_PREFIX) {
+        return parse_playlist(payload);
     }
-    let (scheme, rest) = input
-        .split_once("://")
-        .ok_or("unsupported external player")?;
-    match scheme.to_ascii_lowercase().as_str() {
-        "vlc" => stream_url(rest).map(Request::Vlc),
-        _ => Err("unsupported external player"),
+    // `vlc://https://…` : le schéma est insensible à la casse, le reste est l'URL du flux.
+    let lower = input.get(..6).map(str::to_ascii_lowercase);
+    if lower.as_deref() == Some("vlc://") {
+        return http_url(&input[6..]).map(Request::Vlc);
     }
+    Err("unsupported external player")
 }
 
-/// Exactement trois lignes : `#EXTM3U`, `#EXTINF:<durée>[,<titre>]`, URL http(s).
-fn parse_playlist(encoded: &str) -> Result<Request, &'static str> {
-    let decoded = BASE64.decode(encoded).map_err(|_| "invalid playlist")?;
-    let playlist = String::from_utf8(decoded).map_err(|_| "invalid playlist")?;
-    let mut lines = playlist.lines().filter(|l| !l.trim().is_empty());
-    if lines.next().map(str::trim) != Some("#EXTM3U") {
-        return Err("invalid playlist");
+/// Une liste de trois lignes utiles : `#EXTM3U`, `#EXTINF:<durée>[,<titre>]`, puis l'URL http(s) du flux.
+fn parse_playlist(payload: &str) -> Result<Request, &'static str> {
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(payload)
+        .map_err(|_| BAD_PLAYLIST)?;
+    let text = String::from_utf8(bytes).map_err(|_| BAD_PLAYLIST)?;
+    let lines: Vec<&str> = text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    let [header, info, address] = lines.as_slice() else {
+        return Err(BAD_PLAYLIST);
+    };
+    if *header != "#EXTM3U" {
+        return Err(BAD_PLAYLIST);
     }
-    let info = lines.next().ok_or("invalid playlist")?.trim();
-    let rest = info.strip_prefix("#EXTINF:").ok_or("invalid playlist")?;
-    let (duration, title) = rest.split_once(',').unwrap_or((rest, ""));
-    if duration.trim().parse::<f64>().is_err() {
-        return Err("invalid playlist");
-    }
-    let url = stream_url(lines.next().ok_or("invalid playlist")?.trim())?;
-    if lines.next().is_some() {
-        return Err("invalid playlist");
-    }
-    // Le titre est réécrit dans le fichier : aucun saut de ligne ni caractère de contrôle.
-    let title: String = title
+    let info = info.strip_prefix("#EXTINF:").ok_or(BAD_PLAYLIST)?;
+    let (duration, title) = match info.find(',') {
+        Some(comma) => (&info[..comma], &info[comma + 1..]),
+        None => (info, ""),
+    };
+    duration.trim().parse::<f64>().map_err(|_| BAD_PLAYLIST)?;
+    let url = http_url(address)?;
+    // Le titre est réécrit dans un fichier : sans caractère de contrôle, 200 caractères au plus.
+    let title = title
         .chars()
         .filter(|c| !c.is_control())
         .take(200)
@@ -80,19 +88,19 @@ fn parse_playlist(encoded: &str) -> Result<Request, &'static str> {
     Ok(Request::Playlist(url, title))
 }
 
-fn stream_url(input: &str) -> Result<Url, &'static str> {
-    const ERROR: &str = "stream URL must be absolute HTTP(S)";
-    if input
-        .chars()
-        .any(|c| c.is_ascii_whitespace() || c.is_control())
-    {
-        return Err(ERROR);
+/// URL absolue en http ou https, avec un hôte, sans espace ni caractère de contrôle.
+fn http_url(text: &str) -> Result<Url, &'static str> {
+    if text.contains(|c: char| c.is_whitespace() || c.is_control()) {
+        return Err(BAD_URL);
     }
-    let url = Url::parse(input).map_err(|_| ERROR)?;
-    if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none_or(str::is_empty) {
-        return Err(ERROR);
+    let url = Url::parse(text).map_err(|_| BAD_URL)?;
+    let web = url.scheme() == "http" || url.scheme() == "https";
+    let has_host = url.host_str().is_some_and(|h| !h.is_empty());
+    if web && has_host {
+        Ok(url)
+    } else {
+        Err(BAD_URL)
     }
-    Ok(url)
 }
 
 fn open_playlist(url: &Url, title: &str) -> Result<(), &'static str> {
@@ -204,7 +212,10 @@ mod tests {
     use super::*;
 
     fn m3u(text: &str) -> String {
-        format!("{M3U_DATA_URI_PREFIX}{}", BASE64.encode(text))
+        format!(
+            "{PLAYLIST_PREFIX}{}",
+            base64::engine::general_purpose::STANDARD.encode(text)
+        )
     }
 
     #[test]

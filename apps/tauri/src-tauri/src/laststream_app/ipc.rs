@@ -1,13 +1,21 @@
-use serde::{Deserialize, Serialize};
-use serde_json::{self, json};
-use std::cell::RefCell;
+//! Messages échangés entre la page et la coque de bureau.
+//!
+//! Format sur le fil (JSON), inchangé côté page (`apps/web/src/player/shell.ts`) :
+//! - page → coque : `{"id": n, "args": ["méthode", paramètre?]}` ; `id: 0` est la poignée de main ;
+//! - coque → page, poignée de main : `{"id":0,"object":"transport","type":3,"data":{"transport":{…}}}`, où
+//!   `properties` liste les capacités de la coque sous la forme `["", nom, "", valeur]` ;
+//! - coque → page, événement : `{"id":1,"object":"transport","type":1,"args":["événement", charge?]}`.
+
+use serde::Deserialize;
+use serde_json::{json, Value};
 
 use crate::laststream_app::gpu_video_processing;
 
-const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Type des messages « événement » et « poignée de main » attendus par la page.
+const KIND_EVENT: u32 = 1;
+const KIND_HANDSHAKE: u32 = 3;
 
-pub type Channel = RefCell<Option<(flume::Sender<String>, flume::Receiver<String>)>>;
-
+/// Demande de choix du dossier de cache du serveur de streaming local.
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CacheDirectoryRequest {
@@ -16,28 +24,31 @@ pub struct CacheDirectoryRequest {
     pub directory: Option<String>,
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
+/// Message reçu de la page.
+#[derive(Debug, Clone, Deserialize)]
 pub struct RPCRequest {
     pub id: u64,
-    pub args: Option<Vec<serde_json::Value>>,
+    #[serde(default)]
+    pub args: Option<Vec<Value>>,
 }
 
 impl RPCRequest {
+    /// La page ouvre l'échange avec un message d'identifiant 0.
     pub fn is_handshake(&self) -> bool {
         self.id == 0
     }
+
+    /// Nom de la commande : premier élément de `args`, s'il est une chaîne.
     pub fn get_method(&self) -> Option<&str> {
-        self.args
-            .as_ref()
-            .and_then(|args| args.first())
-            .and_then(|arg| arg.as_str())
+        self.args.as_deref()?.first()?.as_str()
     }
-    pub fn get_params(&self) -> Option<&serde_json::Value> {
-        self.args
-            .as_ref()
-            .and_then(|args| if args.len() > 1 { Some(&args[1]) } else { None })
+
+    /// Paramètre de la commande : second élément de `args`.
+    pub fn get_params(&self) -> Option<&Value> {
+        self.args.as_deref()?.get(1)
     }
 }
+
 /// Forme attendue du paramètre (`args[1]`) d'une commande de la liste blanche.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ParamKind {
@@ -134,169 +145,134 @@ pub fn check_command(method: &str, params: Option<&serde_json::Value>) -> Result
     }
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct RPCResponseDataTransport {
-    pub properties: Vec<Vec<String>>,
-    pub signals: Vec<String>,
-    pub methods: Vec<Vec<String>>,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct RPCResponseData {
-    pub transport: RPCResponseDataTransport,
-}
-
-#[derive(Default, Serialize, Deserialize, Debug, Clone)]
-pub struct RPCResponse {
-    pub id: u64,
-    pub object: String,
-    #[serde(rename = "type")]
-    pub response_type: u32,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub data: Option<RPCResponseData>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub args: Option<serde_json::Value>,
-}
+/// Fabrique des messages envoyés à la page (chaînes JSON prêtes à poster).
+pub struct RPCResponse;
 
 impl RPCResponse {
-    /// `player_backends` : tableau JSON des moteurs de lecture utilisables (`["mpv"]` ou `["mpv","libvlc"]`).
+    /// Réponse à la poignée de main : capacités de la coque. `player_backends` est un tableau JSON
+    /// des moteurs de lecture utilisables (`["mpv"]` ou `["mpv","libvlc"]`).
     pub fn get_handshake(streaming_server_url: Option<&str>, player_backends: &str) -> String {
-        let resp = RPCResponse {
-            id: 0,
-            object: "transport".to_string(),
-            response_type: 3,
-            data: Some(RPCResponseData {
-                transport: RPCResponseDataTransport {
-                    properties: vec![
-                        vec![],
-                        vec![
-                            "".to_string(),
-                            "shellVersion".to_string(),
-                            "".to_string(),
-                            VERSION.to_string(),
-                        ],
-                        vec![
-                            "".to_string(),
-                            "gpuVideoProcessing".to_string(),
-                            "".to_string(),
-                            gpu_video_processing::gpu_video_processing_supported().to_string(),
-                        ],
-                        vec![
-                            "".to_string(),
-                            "cacheDirectoryPicker".to_string(),
-                            "".to_string(),
-                            streaming_server_url.is_some().to_string(),
-                        ],
-                        vec![
-                            "".to_string(),
-                            "streamingServerUrl".to_string(),
-                            "".to_string(),
-                            streaming_server_url.unwrap_or_default().to_string(),
-                        ],
-                        vec![
-                            "".to_string(),
-                            "nativeInterfaceScale".to_string(),
-                            "".to_string(),
-                            "true".to_string(),
-                        ],
-                        vec![
-                            "".to_string(),
-                            "nativeAssSubtitles".to_string(),
-                            "".to_string(),
-                            "true".to_string(),
-                        ],
-                        vec![
-                            "".to_string(),
-                            "downloadStore".to_string(),
-                            "".to_string(),
-                            "true".to_string(),
-                        ],
-                        vec![
-                            "".to_string(),
-                            "playerBackends".to_string(),
-                            "".to_string(),
-                            player_backends.to_string(),
-                        ],
-                    ],
-                    signals: vec![],
-                    methods: vec![vec!["onEvent".to_string(), "".to_string()]],
-                },
-            }),
-            ..Default::default()
-        };
-        Self::serialize(&resp)
+        let capabilities: [(&str, String); 8] = [
+            ("shellVersion", env!("CARGO_PKG_VERSION").to_owned()),
+            (
+                "gpuVideoProcessing",
+                gpu_video_processing::gpu_video_processing_supported().to_string(),
+            ),
+            (
+                "cacheDirectoryPicker",
+                streaming_server_url.is_some().to_string(),
+            ),
+            (
+                "streamingServerUrl",
+                streaming_server_url.unwrap_or("").to_owned(),
+            ),
+            ("nativeInterfaceScale", "true".to_owned()),
+            ("nativeAssSubtitles", "true".to_owned()),
+            ("downloadStore", "true".to_owned()),
+            ("playerBackends", player_backends.to_owned()),
+        ];
+        // La page lit chaque entrée par position : `[_, nom, _, valeur]` ; la première est réservée (vide).
+        let mut properties = vec![json!([])];
+        properties.extend(
+            capabilities
+                .iter()
+                .map(|(name, value)| json!(["", name, "", value])),
+        );
+        Self::encode(&json!({
+            "id": 0,
+            "object": "transport",
+            "type": KIND_HANDSHAKE,
+            "data": { "transport": {
+                "properties": properties,
+                "signals": [],
+                "methods": [["onEvent", ""]],
+            }},
+        }))
     }
-    /// Sérialise une réponse ; en cas d'échec (jamais attendu) l'erreur est journalisée et un objet vide part à la place.
-    fn serialize(resp: &RPCResponse) -> String {
-        serde_json::to_string(resp).unwrap_or_else(|error| {
+
+    /// Événement générique : `message` est le tableau `["événement", charge?]` (ou rien).
+    pub fn response_message(message: Option<Value>) -> String {
+        let mut envelope = json!({ "id": 1, "object": "transport", "type": KIND_EVENT });
+        if let Some(args) = message {
+            envelope["args"] = args;
+        }
+        Self::encode(&envelope)
+    }
+
+    fn event(name: &str, payload: Value) -> String {
+        Self::response_message(Some(json!([name, payload])))
+    }
+
+    /// Sérialise un message ; un échec (jamais attendu) est journalisé et un objet vide part à la place.
+    fn encode(value: &Value) -> String {
+        serde_json::to_string(value).unwrap_or_else(|error| {
             crate::laststream_app::robust::report_error("ipc: réponse non sérialisable", &error);
             "{}".to_owned()
         })
     }
-    pub fn response_message(msg: Option<serde_json::Value>) -> String {
-        let resp = RPCResponse {
-            id: 1,
-            object: "transport".to_string(),
-            response_type: 1,
-            args: msg,
-            ..Default::default()
-        };
-        Self::serialize(&resp)
-    }
+
+    /// Fenêtre affichée, cachée ou passée en plein écran.
     pub fn visibility_change(visible: bool, visibility: u32, is_full_screen: bool) -> String {
-        Self::response_message(Some(json!(["win-visibility-changed" ,{
-            "visible": visible,
-            "visibility": visibility,
-            "isFullscreen": is_full_screen
-        }])))
+        Self::event(
+            "win-visibility-changed",
+            json!({ "visible": visible, "visibility": visibility, "isFullscreen": is_full_screen }),
+        )
     }
+
     pub fn pip_change(pip: bool) -> String {
-        Self::response_message(Some(json!(["win-pip-changed", { "pip": pip }])))
+        Self::event("win-pip-changed", json!({ "pip": pip }))
     }
+
+    /// État de la fenêtre (normale, réduite, agrandie, plein écran).
     pub fn state_change(state: u32) -> String {
-        Self::response_message(Some(json!(["win-state-changed" ,{
-            "state": state,
-        }])))
+        Self::event("win-state-changed", json!({ "state": state }))
     }
+
+    /// Une mise à jour est prête : la page affiche sa notification.
     pub fn update_available() -> String {
         Self::response_message(Some(json!(["autoupdater-show-notif"])))
     }
+
+    /// Touche multimédia du clavier (lecture, pause, suivant…).
     pub fn media_key(action: &str) -> String {
-        Self::response_message(Some(json!(["media-key", action])))
+        Self::event("media-key", json!(action))
     }
+
     /// Réponse du pont HTTP natif (voir native_http.rs) : `native-http-response` avec l'identifiant de la requête.
-    pub fn native_http_response(payload: serde_json::Value) -> String {
-        Self::response_message(Some(json!(["native-http-response", payload])))
+    pub fn native_http_response(payload: Value) -> String {
+        Self::event("native-http-response", payload)
     }
+
     /// Morceau du pont de lecture par plages (voir native_range.rs), émis pendant la lecture.
-    pub fn native_range_chunk(payload: serde_json::Value) -> String {
-        Self::response_message(Some(json!(["native-range-chunk", payload])))
+    pub fn native_range_chunk(payload: Value) -> String {
+        Self::event("native-range-chunk", payload)
     }
-    /// Réponse finale du pont de lecture par plages (voir native_range.rs) : statut et en-têtes, ou erreur.
-    pub fn native_range_response(payload: serde_json::Value) -> String {
-        Self::response_message(Some(json!(["native-range-response", payload])))
+
+    /// Réponse finale du pont de lecture par plages : statut et en-têtes, ou erreur.
+    pub fn native_range_response(payload: Value) -> String {
+        Self::event("native-range-response", payload)
     }
+
     /// Capacités du pont de lecture par plages, en réponse à `native-range-caps`.
-    pub fn native_range_caps(payload: serde_json::Value) -> String {
-        Self::response_message(Some(json!(["native-range-caps", payload])))
+    pub fn native_range_caps(payload: Value) -> String {
+        Self::event("native-range-caps", payload)
     }
+
     /// Réponse d'une méthode `download-*` (voir downloads.rs) : `["nom-de-méthode", {ok, ...}]`.
-    pub fn download_reply(method: &str, payload: serde_json::Value) -> String {
-        Self::response_message(Some(json!([method, payload])))
+    pub fn download_reply(method: &str, payload: Value) -> String {
+        Self::event(method, payload)
     }
+
+    /// Résultat du sélecteur de dossier de cache : chemin choisi, annulation (`null`) ou erreur.
     pub fn cache_directory_selected(
         request_id: u64,
         result: Result<Option<String>, String>,
     ) -> String {
-        let (path, error) = match result {
-            Ok(path) => (path, None),
-            Err(error) => (None, Some(error)),
-        };
-        Self::response_message(Some(json!(["cache-directory-selected", {
-            "requestId": request_id,
-            "path": path,
-            "error": error,
-        }])))
+        let (path, error) = result.map_or_else(|e| (None, Some(e)), |p| (p, None));
+        Self::event(
+            "cache-directory-selected",
+            json!({ "requestId": request_id, "path": path, "error": error }),
+        )
     }
 }
 
