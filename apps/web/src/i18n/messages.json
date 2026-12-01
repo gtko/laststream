@@ -839,7 +839,7 @@
  "Ajouter un mot…": [
   "src/ui/shareDialog.js"
  ],
- "Ajouter un partage WebDAV": [
+ "Ajouter un partage réseau": [
   "src/ui/settings-media.js"
  ],
  "Ajouter un profil": [
@@ -1692,6 +1692,9 @@
  ],
  "Aucune table.": [
   "src/ui/admin/platform.js"
+ ],
+ "Aucune vidéo trouvée dans ce dossier.": [
+  "src/ui/settings-media.js"
  ],
  "Audio": [
   "src/player/panels.js",
@@ -2942,6 +2945,9 @@
  "Choisir": [
   "src/player/notesView.ts",
   "src/ui/socialProfile.js"
+ ],
+ "Choisir le dossier partagé": [
+  "src/ui/settings-media.js"
  ],
  "Choisir moi-même": [
   "src/player/ui.js"
@@ -4339,6 +4345,7 @@
   "src/mediaServers/folder.ts"
  ],
  "Dossier introuvable à cette adresse.": [
+  "src/mediaServers/ftp.ts",
   "src/mediaServers/webdav.ts"
  ],
  "Doucement : réessaie dans {v} min.": [
@@ -5194,11 +5201,17 @@
  "FLAC · audio sans perte": [
   "src/sources/badges.ts"
  ],
+ "FTP n’est pas chiffré : réserve-le à ton réseau local.": [
+  "src/ui/settings-media.js"
+ ],
  "Fable": [
   "src/data/avatars.ts"
  ],
  "Facultatif : URL d’un fichier .xml ou .xml.gz. Lu sur cet appareil, de maintenant à +24 h.": [
   "src/ui/settings-tv.js"
+ ],
+ "Facultatif : sans identifiant, la connexion est anonyme.": [
+  "src/ui/settings-media.js"
  ],
  "Facultatif si le partage est public.": [
   "src/ui/settings-media.js"
@@ -7032,6 +7045,9 @@
  "Le nom ne peut pas être vide.": [
   "src/ui/profile-editor.js"
  ],
+ "Le nom ou l’adresse du NAS, avec le port et le dossier si besoin, par exemple 192.168.1.10:21/video.": [
+  "src/ui/settings-media.js"
+ ],
  "Le paiement est en cours de confirmation. Réessaie « J’ai payé, vérifier » dans une minute.": [
   "src/ui/subscribe-ui.js"
  ],
@@ -7039,6 +7055,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Le partage a refusé l’accès : vérifie l’identifiant et le mot de passe.": [
+  "src/mediaServers/ftp.ts",
   "src/mediaServers/webdav.ts"
  ],
  "Le profil affiche son initiale sur la couleur choisie. Choisis la couleur du fond ci-dessous, puis « Utiliser l'initiale ».": [
@@ -7731,6 +7748,9 @@
  "Limite portée à {next}": [
   "src/ui/downloadBtn.js"
  ],
+ "Linux : monte le partage dans ton gestionnaire de fichiers.": [
+  "src/ui/settings-media.js"
+ ],
  "Lire": [
   "src/ui/addonFiche.js",
   "src/ui/ctxmenu.js",
@@ -7919,7 +7939,8 @@
   "src/ui/admin/system.js"
  ],
  "L’app ordinateur ne répond pas : mets-la à jour puis réessaie.": [
-  "src/mediaServers/folder.ts"
+  "src/mediaServers/folder.ts",
+  "src/mediaServers/ftp.ts"
  ],
  "L’app se ferme et l’installeur s’ouvre : suis ses étapes, ta connexion est conservée.": [
   "src/ui/update-banner.js"
@@ -9296,6 +9317,9 @@
  "Partage inactif": [
   "src/ui/partypanel.js"
  ],
+ "Partage injoignable depuis cet appareil.": [
+  "src/mediaServers/ftp.ts"
+ ],
  "Partage injoignable depuis cet appareil. Si l’app ordinateur est ancienne, mets-la à jour.": [
   "src/mediaServers/webdav.ts"
  ],
@@ -10030,6 +10054,9 @@
  "Propriétaire": [
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/users.js"
+ ],
+ "Protocole du partage": [
+  "src/ui/settings-media.js"
  ],
  "Précisions": [
   "src/ui/forum.js"
@@ -11510,9 +11537,6 @@
  ],
  "SALLE ∞": [
   "src/ui/referral-join.js"
- ],
- "SMB et FTP arrivent bientôt. En attendant, un partage SMB monté dans ton système s’ajoute avec « Un dossier ou un NAS ».": [
-  "src/ui/settings-media.js"
  ],
  "Sa bibliothèque, sa progression et ses réglages seront effacés. C'est définitif.": [
   "src/ui/profile-editor.js"
@@ -13076,6 +13100,9 @@
  "Toi, {text}": [
   "src/ui/socialConvModel.js"
  ],
+ "Ton NAS, ta box ou ton serveur, en WebDAV, FTP ou SMB.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Ton PC peut enfin dormir.": [
   "src/ui/cloud-promo.js"
  ],
@@ -13877,6 +13904,9 @@
   "src/mediaServers/http.ts",
   "src/ui/settings-media.js"
  ],
+ "Un partage SMB (Windows, Synology, Freebox…) se lit comme un dossier de ton ordinateur.": [
+  "src/ui/settings-media.js"
+ ],
  "Un profil enfant existe, mais rien n’empêche de le quitter. Choisis un code à 4 chiffres : il sera demandé pour sortir d’un profil enfant, changer de profil ou ouvrir les réglages.": [
   "src/ui/settings.js"
  ],
@@ -14321,9 +14351,6 @@
  "Watch party · salon d’attente": [
   "src/ui/partylobby.js"
  ],
- "WebDAV : ton NAS, ta box ou ton serveur, sans monter de dossier. SMB et FTP arrivent.": [
-  "src/ui/sourceCatalog.js"
- ],
  "Webpixels": [
   "src/data/avatars.ts"
  ],
@@ -14338,6 +14365,9 @@
  "Wikidata": [
   "src/data/imdbResolve.ts",
   "src/ui/credits.js"
+ ],
+ "Windows : dans le sélecteur, ouvre « Réseau » puis ton NAS, ou tape \\\\NAS\\partage dans la barre d’adresse.": [
+  "src/ui/settings-media.js"
  ],
  "Windows refuse l’écriture du fichier (antivirus, droits ou fichier ouvert ailleurs). Autorise le dossier de téléchargement dans ton antivirus, puis réessaie.": [
   "src/downloads/viewModel.ts"
@@ -14908,6 +14938,9 @@
  ],
  "l’épisode suivant": [
   "src/player/ui.js"
+ ],
+ "macOS : connecte d’abord le partage dans le Finder (Aller › Se connecter au serveur, smb://NAS).": [
+  "src/ui/settings-media.js"
  ],
  "message reçu": [
   "src/player/cinemaView.ts"

@@ -5,6 +5,7 @@ import { scanJellyfin } from './jellyfin';
 import { davRelay, scanDav } from './webdav';
 import { scanDebrid, withDebridRefs } from './debridLibrary';
 import { kodiRelay, scanKodi } from './kodi';
+import { ftpRelay, scanFtp } from './ftp';
 import { plexReachable, scanPlex } from './plex';
 import { getIndex, getServers, saveIndex, updateServer } from './store';
 import type { MediaServer, ServerIndex } from './types';
@@ -35,6 +36,14 @@ async function build(server: MediaServer, onProgress?: (p: SyncProgress) => void
     const { titles } = await scanKodi(server, (done) => onProgress?.({ serverId: server.id, phase: 'scan', done }));
     void kodiRelay(server);
     return { serverId: server.id, at, titles };
+  }
+  if (server.kind === 'ftp') {
+    onProgress?.({ serverId: server.id, phase: 'scan', done: 0 });
+    const { files, nfos } = await scanFtp(server);
+    onProgress?.({ serverId: server.id, phase: 'match', done: 0, total: files.length });
+    const { titles, unmatched } = await indexFolder(files, nfos, server.overrides ?? {}, undefined, (done, total) => onProgress?.({ serverId: server.id, phase: 'match', done, total }));
+    void ftpRelay(server);
+    return { serverId: server.id, at, titles, unmatched };
   }
   if (server.kind === 'webdav') {
     const { files, nfos } = await scanDav(server, (done) => onProgress?.({ serverId: server.id, phase: 'scan', done }));

@@ -46,7 +46,7 @@ function catalog() {
       items: [
         { id: 'folder', kw: 'nas disque usb synology qnap', name: tr('Un dossier ou un NAS'), desc: tr('Les vidéos de cet ordinateur, d’un disque externe ou d’un NAS.'),
           status: (p) => (isDesktop(p) ? ready() : { state: 'off', note: tr('Disponible dans l’app ordinateur (Windows, macOS, Linux) : un navigateur ou un téléphone ne peut pas lire tes dossiers.') }) },
-        { id: 'share', kw: 'nas samba smb webdav ftp synology qnap freebox box', name: tr('Partage réseau'), desc: tr('WebDAV : ton NAS, ta box ou ton serveur, sans monter de dossier. SMB et FTP arrivent.'),
+        { id: 'share', kw: 'nas samba smb webdav ftp synology qnap freebox box', name: tr('Partage réseau'), desc: tr('Ton NAS, ta box ou ton serveur, en WebDAV, FTP ou SMB.'),
           status: davStatus },
         { id: 'link', kw: 'url magnet torrent http', name: tr('Lien direct'), desc: tr('L’adresse d’une vidéo ou un lien magnet, lu tout de suite.'),
           status: (p) => (isBrowser(p) ? { state: 'ready', note: tr('Dans un navigateur, l’adresse doit commencer par https.') } : ready()) },

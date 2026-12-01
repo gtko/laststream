@@ -177,6 +177,13 @@ pub struct FolderRequest {
     /// `media-dav-set` pour Kodi : chemin complet en un segment (voir `DavRemote::whole`).
     #[serde(default)]
     pub whole: Option<bool>,
+    /// `media-ftp-set` : hôte, port et dossier de départ du partage FTP.
+    #[serde(default)]
+    pub host: Option<String>,
+    #[serde(default)]
+    pub port: Option<u16>,
+    #[serde(default)]
+    pub path: Option<String>,
 }
 
 fn folders_path() -> Option<PathBuf> {
@@ -721,6 +728,10 @@ fn serve(stream: TcpStream, token: &str) -> io::Result<()> {
             let remotes = dav_remotes().lock().unwrap_or_else(|e| e.into_inner());
             resolve_dav(&target, token, &remotes)
         };
+        if let Some((remote, path)) = super::media_ftp::resolve_ftp(&target, token) {
+            super::media_ftp::proxy_ftp(&mut writer, &method, &remote, &path, &headers)?;
+            return Ok(());
+        }
         if let Some((url, auth)) = dav {
             // La taille de la réponse relayée n'est pas toujours connue : connexion fermée après chaque lecture.
             proxy_dav(&mut writer, &method, url, &auth, &headers, false)?;
