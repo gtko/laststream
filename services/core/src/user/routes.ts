@@ -601,9 +601,17 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
   router.put('/profiles/:id/progress', async (c) => {
     const users = db();
     const { profile } = await scopeOf(users, c, deps.secret, true);
-    const normalized = normalizeProgress(parseWith(progressWriteSchema, c.get('body')));
+    const body = parseWith(progressWriteSchema, c.get('body'));
+    const normalized = normalizeProgress(body);
     const ref = titleRef(normalized.tmdbId, normalized.imdbId);
     const before = await users.progressEpisode(profile.id, normalized.type, ref, normalized.season, normalized.episode);
+    if (body.imported === true) {
+      // Reprise d'un autre service (LAST-1698) : ni lancement compté, ni activité, ni envoi à Trakt ou Simkl.
+      await users.upsertProgress({ profileId: profile.id, ...normalized, updatedAt: nowIso(), imported: true });
+      const kept = await users.progressEpisode(profile.id, normalized.type, ref, normalized.season, normalized.episode);
+      if (kept === undefined) throw new Error('progression introuvable après écriture');
+      return sendJson(c, { item: toProgressDto(kept) });
+    }
     await users.upsertProgress({ profileId: profile.id, ...normalized, updatedAt: nowIso(), country: countryCode(c.env?.country) });
     const saved = await users.progressEpisode(profile.id, normalized.type, ref, normalized.season, normalized.episode);
     if (saved === undefined) throw new Error('progression introuvable après écriture');

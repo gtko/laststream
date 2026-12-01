@@ -252,6 +252,7 @@ export async function importStremioLibrary(input: StremioImportInput): Promise<S
       durationSec: entry.durationSec,
       updatedAt: entry.updatedAt,
       finished: isFinished(entry.positionSec, entry.durationSec),
+      imported: true,
     })),
   );
 

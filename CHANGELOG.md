@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.112 – 2026-12-01
+
+- Budget de démarrage : page Calendrier chargée à la première ouverture (#114) — @gtko
+- LAST-1692 « Qui est à l'écran ? » dans l'appli Windows (mpv) (#113) — @gtko
+- LAST-1694 Accueil éditorialisé : sélection de la semaine, sorties de la semaine, extrait au survol (#109) — @gtko
+- LAST-1691 Rétrospective de l'année par profil (façon « Wrapped ») (#108) — @gtko
+- LAST-1697 Page Téléchargements façon Steam : débit, temps restant, emplacement, file et historique (#107) — @gtko
+- LAST-1690 Téléphone télécommande : QR code sur la TV, navigation, recherche et lecture depuis le téléphone (#104) — @gtko
+
 ## v1.0.111 – 2026-12-01
 
 - LAST-1692 Lecteur : « Qui est à l'écran ? » en pause (casting du titre) (#106) — @gtko
