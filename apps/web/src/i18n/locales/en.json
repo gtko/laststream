@@ -5121,5 +5121,12 @@
  "{s} affiche ce que tu regardes, et le marque vu à la fin.": "{s} shows what you’re watching, and marks it watched at the end.",
  "{s} ne répond pas pour le moment. Nouvel essai plus tard.": "{s} isn’t responding right now. Will retry later.",
  "{s} n’est pas encore activé sur ce serveur.": "{s} isn’t enabled on this server yet.",
- "« Ma liste » ↔ « Plan to Watch »": "“My list” ↔ “Plan to Watch”"
+ "« Ma liste » ↔ « Plan to Watch »": "“My list” ↔ “Plan to Watch”",
+ "D’après ta description": "Based on your description",
+ "IA": "AI",
+ "Je cherche d’après ta description…": "Searching from your description…",
+ "{n} titre trouvé d’après ta description\u0005{n} titres trouvés d’après ta description": {
+  "one": "{n} title found from your description",
+  "other": "{n} titles found from your description"
+ }
 }
