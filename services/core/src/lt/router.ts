@@ -47,6 +47,11 @@ const ltErrorHandler: ErrorHandler<AppEnv> = (err, c) => {
   c.header('Cache-Control', NO_STORE);
   if (err instanceof LtError) {
     const status = err.status as ContentfulStatusCode;
+    // Panne d'un service extérieur (TMDB, OpenRouter…) : notée comme telle dans les métriques, pas comme une erreur à nous.
+    if (err.status >= 500) {
+      c.set('failure', err.thirdParty === undefined ? err.code : `Service tiers ${err.thirdParty} : ${err.code}`);
+      if (err.thirdParty !== undefined) c.set('thirdParty', err.thirdParty);
+    }
     return sendJson(c, err.service === undefined ? { error: err.code } : { error: err.code, service: err.service }, status);
   }
   console.error('[lt] erreur interne', err instanceof Error ? err.name : 'inconnue');
@@ -177,7 +182,7 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
     const body = await tvdbSeries(ctx, apiKey, c.req.param('id'), config.services.tvdbPin).catch((err: unknown): never => {
       if (err instanceof LtError && err.status === 404) throw err;
       console.warn(`[lt][tvdb] indisponible (statut amont : ${err instanceof LtError ? err.code : 'inconnu'})`);
-      throw new LtError(503, 'tvdb_unavailable');
+      throw new LtError(503, 'tvdb_unavailable', undefined, 'tvdb');
     });
     cacheable(c);
     return sendJson(c, body);
@@ -247,7 +252,7 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
     const body = await community.resolve(config.services, target).catch((err: unknown): never => {
       if (err instanceof LtError && err.status === 404) throw err;
       console.warn(`[lt][skip] indisponible (statut amont : ${err instanceof LtError ? err.code : 'inconnu'})`);
-      throw new LtError(503, 'skip_unavailable');
+      throw new LtError(503, 'skip_unavailable', undefined, 'skip');
     });
     // Une détection en cours change la réponse bientôt : pas de cache.
     if (body.analyzing !== true) cacheable(c);

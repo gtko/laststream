@@ -1,5 +1,5 @@
 import { isRecord } from '../sources/http.js';
-import { LtError, type LtContext, ltRequest, recordAt, TTL } from './context.js';
+import { LtError, type LtContext, ltRequest, recordAt, thirdPartyOf, TTL } from './context.js';
 import { type SeriesEpisode, type SeriesServices, seriesEpisodes } from './episodes.js';
 import { armEntries, type ArmEntry } from './skip.js';
 
@@ -55,11 +55,11 @@ async function jikanPage(ctx: LtContext, url: string): Promise<unknown> {
     await pause(retryDelay(res.headers));
     res = await ltRequest(ctx, url);
   }
-  if (!res.ok) throw new LtError(502, `upstream_${res.status}`);
+  if (!res.ok) throw new LtError(502, `upstream_${res.status}`, undefined, thirdPartyOf(url));
   try {
     return JSON.parse(Buffer.from(res.bytes).toString('utf8')) as unknown;
   } catch {
-    throw new LtError(502, 'upstream_bad_json');
+    throw new LtError(502, 'upstream_bad_json', undefined, thirdPartyOf(url));
   }
 }
 

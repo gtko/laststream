@@ -1,10 +1,14 @@
 import type { Config } from '../config/schema.js';
 import { isRecord } from '../sources/http.js';
-import { digest, getJson, LtError, type LtContext, serviceKey, TTL } from './context.js';
+import { blameThirdParty, digest, getJson, LtError, type LtContext, serviceKey, TTL } from './context.js';
 import { tmdbGet } from './providers.js';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const AI_TIMEOUT_MS = 25000;
+/** Délai d'un appel au modèle. Les recommandations sont découpées en lots de RECOMMEND_CHUNK titres pour tenir dedans. */
+const AI_TIMEOUT_MS = 30000;
+/** Le modèle est un service extérieur : ses pannes et ses réponses mal formées ne sont pas des erreurs de notre serveur. */
+const AI_PROVIDER = 'openrouter';
+const aiBadFormat = (): LtError => new LtError(502, 'ai_bad_format', undefined, AI_PROVIDER);
 
 const PERSON_SYSTEM =
   'Tu es un critique de cinéma. En 2 phrases en français (50 mots maximum), résume le style et les temps forts de la carrière ' +
@@ -50,7 +54,9 @@ async function complete(ctx: LtContext, ai: AiSettings, payload: Record<string, 
       body: JSON.stringify({ model: ai.model, ...payload }),
     },
     AI_TIMEOUT_MS,
-  );
+  ).catch((err: unknown) => {
+    throw blameThirdParty(err, AI_PROVIDER);
+  });
   return messageContent(json);
 }
 
@@ -74,7 +80,7 @@ export function plainText(raw: string): string {
 /** Texte nettoyé du markdown et en texte brut, tronqué. Vide : 502 ai_bad_format. */
 function cleanText(raw: string, max: number): string {
   const text = plainText(raw.replace(/[*_#`]/g, '')).slice(0, max);
-  if (text === '') throw new LtError(502, 'ai_bad_format');
+  if (text === '') throw aiBadFormat();
   return text;
 }
 
@@ -155,17 +161,53 @@ function sanitizeList(list: unknown): HistoryItem[] {
 function extractJSON(text: string): string {
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
-  if (start < 0 || end <= start) throw new LtError(502, 'ai_bad_format');
+  if (start < 0 || end <= start) throw aiBadFormat();
   return text.slice(start, end + 1);
+}
+
+/**
+ * Titres d'une réponse du modèle. Réponse coupée (plafond de jetons atteint) ou mal fermée : on garde les objets
+ * `{…}` complets qu'elle contient plutôt que de tout perdre. Aucun objet lisible : 502 ai_bad_format.
+ */
+function itemsOf(text: string): unknown[] {
+  try {
+    const parsed: unknown = JSON.parse(extractJSON(text));
+    if (isRecord(parsed) && Array.isArray(parsed.items)) return parsed.items;
+  } catch {
+    /* réponse coupée : récupération objet par objet ci-dessous */
+  }
+  const items: unknown[] = [];
+  for (const match of text.matchAll(/\{[^{}]*\}/g)) {
+    try {
+      items.push(JSON.parse(match[0]) as unknown);
+    } catch {
+      /* objet incomplet ignoré */
+    }
+  }
+  if (items.length === 0) throw aiBadFormat();
+  return items;
 }
 
 /** Recommandations : nombre de titres par défaut, plafond, et titres de réserve (compensent les non-résolus et les déjà vus). */
 const RECOMMEND_DEFAULT_COUNT = 50;
 const RECOMMEND_MAX_COUNT = 80;
 const RECOMMEND_SPARE = 15;
-/** Un seul appel au modèle par requête : titres proches des goûts et quelques découvertes, dans une même réponse. */
-const RECOMMEND_ANGLE =
-  'environ deux tiers proches des goûts de l’utilisateur (historique, titres aimés, notes 4 à 5), un tiers de découvertes : titres moins connus ou inattendus qui devraient pourtant lui plaire';
+/**
+ * Titres demandés par appel au modèle. Un seul appel pour 65 titres prenait 40 à 70 s (au-delà du délai : 504) ; des lots
+ * de 20 au plus, lancés en parallèle, répondent en 10 à 20 s chacun.
+ */
+const RECOMMEND_CHUNK = 20;
+/**
+ * Angle de chaque lot parallèle, dans l'ordre : environ deux tiers proches des goûts de l'utilisateur, un tiers de
+ * découvertes. Des angles distincts limitent les doublons entre lots (retirés de toute façon après résolution TMDB).
+ */
+const RECOMMEND_ANGLES = [
+  'titres très proches des goûts de l’utilisateur (historique, titres aimés, notes 4 à 5)',
+  'titres proches des goûts de l’utilisateur, dans des genres voisins de ceux qu’il regarde',
+  'découvertes : titres moins connus ou inattendus qui devraient pourtant lui plaire',
+  'classiques et valeurs sûres, films ou séries, qu’il n’a sans doute pas encore vus et qui correspondent à ses goûts',
+  'titres récents (sortis ces cinq dernières années) qui correspondent à ses goûts',
+];
 const RECOMMEND_EXCLUDE_MAX = 500;
 const RECOMMEND_RATINGS_MAX = 100;
 /** Empreinte de goûts : titres les plus marqués retenus (goûts, puis rejets), et longueur de titre retenue. */
@@ -268,8 +310,8 @@ function promptContext(fingerprint: TasteFingerprint): string {
   ].join('\n');
 }
 
-/** Un appel au modèle : `count` titres selon l'angle commun. Sortie compacte, budget de jetons proportionné. */
-async function askModel(ctx: LtContext, ai: AiSettings, count: number, context: string): Promise<Suggestion[]> {
+/** Un appel au modèle : `count` titres selon `angle`. Sortie compacte, budget de jetons proportionné. */
+async function askModel(ctx: LtContext, ai: AiSettings, count: number, context: string, angle: string): Promise<Suggestion[]> {
   const text = await complete(ctx, ai, {
     temperature: 0.7,
     max_tokens: count * TOKENS_PER_ITEM + 200,
@@ -281,19 +323,12 @@ async function askModel(ctx: LtContext, ai: AiSettings, count: number, context: 
           'Tu es un recommandeur de films et de séries. Réponds uniquement avec un objet JSON compact de la forme ' +
           '{"items":[{"t":"Titre original","y":2000,"k":"movie" ou "tv","r":"raison courte en français"}]}, sans texte autour. ' +
           `Donne exactement ${count} titres réels et distincts, qui ne figurent pas parmi les titres déjà cités. ` +
-          `r fait au plus 120 caractères. Angle : ${RECOMMEND_ANGLE}.`,
+          `r fait au plus 120 caractères. Angle : ${angle}.`,
       },
       { role: 'user', content: context },
     ],
   });
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(extractJSON(text)) as unknown;
-  } catch {
-    throw new LtError(502, 'ai_bad_format');
-  }
-  const items: unknown[] = isRecord(parsed) && Array.isArray(parsed.items) ? parsed.items : [];
-  return items
+  return itemsOf(text)
     .filter(isRecord)
     .map((x): Suggestion => {
       const year = x.y;
@@ -437,10 +472,36 @@ function tasteFingerprint(
 /** Lot résolu via TMDB, avant exclusions : au plus `poolSizeOf(count)` titres, sans doublon. */
 interface RecommendPool {
   items: Record<string, unknown>[];
+  /** Un des appels au modèle a échoué : lot incomplet, gardé peu de temps pour être recomplété bientôt. */
+  partial?: boolean;
+}
+
+/** Découpe `pool` titres en lots d'au plus RECOMMEND_CHUNK, chacun avec son angle (les angles tournent). */
+function chunksOf(pool: number): { count: number; angle: string }[] {
+  const n = Math.max(1, Math.ceil(pool / RECOMMEND_CHUNK));
+  const base = Math.floor(pool / n);
+  return Array.from({ length: n }, (_, index) => ({
+    count: base + (index < pool % n ? 1 : 0),
+    angle: RECOMMEND_ANGLES[index % RECOMMEND_ANGLES.length] ?? RECOMMEND_ANGLES[0] ?? '',
+  }));
 }
 
 /**
- * Recommandations : un seul appel au modèle par requête en cas de manque, résolu via TMDB (6 à la fois), puis
+ * Suggestions du modèle pour un lot de `pool` titres : appels parallèles, un par lot. Un lot en échec n'emporte pas les
+ * autres (`partial`) ; tous en échec : la première erreur est relancée (attribuée au service extérieur).
+ */
+async function askModelChunks(ctx: LtContext, ai: AiSettings, pool: number, context: string): Promise<{ suggestions: Suggestion[]; partial: boolean }> {
+  const settled = await Promise.allSettled(chunksOf(pool).map((chunk) => askModel(ctx, ai, chunk.count, context, chunk.angle)));
+  const ok = settled.filter((result): result is PromiseFulfilledResult<Suggestion[]> => result.status === 'fulfilled');
+  if (ok.length === 0) {
+    const first = settled.find((result): result is PromiseRejectedResult => result.status === 'rejected');
+    throw blameThirdParty(first?.reason, AI_PROVIDER);
+  }
+  return { suggestions: ok.flatMap((result) => result.value), partial: ok.length < settled.length };
+}
+
+/**
+ * Recommandations : en cas de manque, quelques appels parallèles au modèle (lots de 20 titres), résolus via TMDB (6 à la fois), puis
  * dédoublonné. Le lot est partagé entre profils aux goûts proches : clé = empreinte de goûts, niveau 2 KV (fournisseur
  * openrouter), 24 h, périmé servi puis rafraîchi (SWR). Les titres déjà vus du profil sont retirés après lecture du
  * cache, puis le résultat est coupé à `count`. Le prompt du lot ne contient que les titres de l'empreinte : l'historique
@@ -458,9 +519,9 @@ export async function recommend(ctx: LtContext, config: Config, body: Record<str
   const fingerprint = tasteFingerprint(history, liked, ratings, ai.model, pool);
   const shared = await ctx.state.cache.get<RecommendPool>(
     `recommend:${fingerprint.key}`,
-    (value) => (value.items.length > 0 ? TTL.aiRecommend : TTL.aiRecommendEmpty),
+    (value) => (value.items.length > 0 && value.partial !== true ? TTL.aiRecommend : TTL.aiRecommendEmpty),
     async () => {
-      const suggestions = await askModel(ctx, ai, pool, promptContext(fingerprint));
+      const { suggestions, partial } = await askModelChunks(ctx, ai, pool, promptContext(fingerprint));
       const resolved = await mapLimit(suggestions, RESOLVE_CONCURRENCY, (item) => resolveTitle(ctx, token, item));
       const seen = new Set<string>();
       const items: Record<string, unknown>[] = [];
@@ -470,8 +531,9 @@ export async function recommend(ctx: LtContext, config: Config, body: Record<str
         if (seen.has(hitKey)) continue;
         seen.add(hitKey);
         items.push(hit);
+        if (items.length >= pool) break;
       }
-      return { items };
+      return partial ? { items, partial } : { items };
     },
     { provider: 'openrouter', swr: true },
   );

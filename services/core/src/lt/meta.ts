@@ -758,7 +758,7 @@ export async function serveMetaFiche(rt: MetaRuntime, svc: MetaServices, type: M
       }
     }
   }
-  if (base === undefined || l10n === undefined) throw new LtError(502, 'meta_unavailable');
+  if (base === undefined || l10n === undefined) throw new LtError(502, 'meta_unavailable', undefined, 'tmdb');
 
   const notes = await resolveRatings(rt, svc, base.value, storedRatings);
   stale ||= notes.stale;

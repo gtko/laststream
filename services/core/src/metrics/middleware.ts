@@ -18,8 +18,9 @@ export function metricsMiddleware(service: () => MetricsService | undefined): Mi
         if (svc !== undefined) {
           const status = c.res?.status ?? 500;
           const path = c.req.path;
-          svc.sink.request(routeGroup(path), status, Date.now() - started);
-          if (status >= 500) svc.sink.error(routeLabel(path), status, c.get('failure') ?? `HTTP ${status}`);
+          const thirdParty = status >= 500 && c.get('thirdParty') !== undefined;
+          svc.sink.request(routeGroup(path), status, Date.now() - started, thirdParty);
+          if (status >= 500) svc.sink.error(routeLabel(path), status, c.get('failure') ?? `HTTP ${status}`, thirdParty);
           svc.flushIfDue?.();
         }
       } catch {

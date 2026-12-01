@@ -108,8 +108,20 @@ function tmdbUrl(sub: string, params: Record<string, string>): URL {
 export async function tmdbFetch(ctx: LtContext, token: string, sub: string, params: Record<string, string> = {}): Promise<unknown> {
   if (!TMDB_PATH.test(sub)) throw new LtError(404, 'not_found');
   const url = tmdbUrl(sub, params);
-  return slimTmdb(await getJson(ctx, url.toString(), { headers: { Authorization: 'Bearer ' + token, accept: 'application/json' } }, undefined, { maxBytes: TMDB_MAX_BYTES }));
+  const load = () => getJson(ctx, url.toString(), { headers: { Authorization: 'Bearer ' + token, accept: 'application/json' } }, undefined, { maxBytes: TMDB_MAX_BYTES });
+  try {
+    return slimTmdb(await load());
+  } catch (err) {
+    // Refus passager de TMDB (trop de requêtes, 5xx de leur côté) : une seule nouvelle tentative, peu après.
+    if (!(err instanceof LtError) || !TMDB_RETRYABLE.test(err.code)) throw err;
+    await new Promise((resolve) => setTimeout(resolve, TMDB_RETRY_DELAY_MS));
+    return slimTmdb(await load());
+  }
 }
+
+/** Réponses TMDB qui valent une seconde tentative : 429 (débit) et 5xx (panne passagère). Pas les délais dépassés (12 s). */
+const TMDB_RETRYABLE = /^upstream_(?:429|5\d\d)$/;
+const TMDB_RETRY_DELAY_MS = 500;
 
 /**
  * GET TMDB (API v4, jeton Bearer). Langue fr-FR et région FR par défaut. Cache partagé entre utilisateurs

@@ -5099,6 +5099,7 @@
  "Réglages spécifiques aux animes": "Anime-specific settings",
  "Seulement si l’audio n’est pas dans ma langue": "Only if the audio is not in my language",
  "Si la piste manque, les réglages généraux s’appliquent.": "If the track is missing, the general settings apply.",
+ "« Service tiers » : panne d’un service extérieur (TMDB, OpenRouter…), pas de notre serveur ; non comptée dans le taux d’erreurs 5xx.": "“Third-party service”: an outage of an external service (TMDB, OpenRouter…), not of our server; not counted in the 5xx error rate.",
  "Compte {s}": "{s} account",
  "Connecter {s}": "Connect {s}",
  "Connexion refusée sur {s}.": "Connection declined on {s}.",

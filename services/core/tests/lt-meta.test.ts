@@ -276,7 +276,7 @@ describe('fiche partagée : construction et stockage', () => {
     expect(await ok.json()).toMatchObject({ title: 'Film 605' });
   });
 
-  it('construction partagée : TMDB en panne, N requêtes concurrentes ne font qu un seul appel amont', async () => {
+  it('construction partagée : TMDB en panne, N requêtes concurrentes ne font qu une seule construction (un appel et sa nouvelle tentative)', async () => {
     let release = (): void => undefined;
     gate604 = new Promise<void>((resolve) => {
       release = resolve;
@@ -290,7 +290,7 @@ describe('fiche partagée : construction et stockage', () => {
 
     const statuses = (await Promise.all([first, ...others])).map((res) => res.status);
     expect(statuses.every((status) => status !== 200)).toBe(true);
-    expect(upstream.callsTo(`${TMDB}/movie/604`)).toHaveLength(1);
+    expect(upstream.callsTo(`${TMDB}/movie/604`)).toHaveLength(2);
   });
 
   it('index en panne : la fiche reste stockée et servie, et l échec est signalé comme un échec d index', async () => {
