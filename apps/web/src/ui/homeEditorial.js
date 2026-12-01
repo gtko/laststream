@@ -314,7 +314,7 @@ async function renderWeek(slot) {
   const go = (el) => {
     if (!(el instanceof HTMLElement)) return;
     el.focus({ preventScroll: true });
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    el.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   };
   track.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
