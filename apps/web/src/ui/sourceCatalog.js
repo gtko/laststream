@@ -25,6 +25,10 @@ export function logoOf(id) {
 const isDesktop = (p) => p === 'shell';
 const isBrowser = (p) => p === 'web' || p === 'web-android' || p === 'ios';
 
+/** WebDAV (partage, Nextcloud, pCloud) : lu et relayé par l'app ordinateur, qui garde le mot de passe hors des adresses. */
+const davStatus = (p) => (isDesktop(p) ? { state: 'ready', note: '' }
+  : { state: 'off', note: tr('Dans l’app ordinateur pour l’instant : ici, une vidéo protégée par un mot de passe ne peut pas être lue.') });
+
 /**
  * Les catégories et leurs sources. `status(p)` renvoie { state, note } pour la plateforme `p` (voir detectPlatform) :
  * `note` est la phrase affichée sous le nom quand elle remplace la description (indisponible) ou la complète (bientôt).
@@ -38,8 +42,8 @@ function catalog() {
       items: [
         { id: 'folder', kw: 'nas disque usb synology qnap', name: tr('Un dossier ou un NAS'), desc: tr('Les vidéos de cet ordinateur, d’un disque externe ou d’un NAS.'),
           status: (p) => (isDesktop(p) ? ready() : { state: 'off', note: tr('Disponible dans l’app ordinateur (Windows, macOS, Linux) : un navigateur ou un téléphone ne peut pas lire tes dossiers.') }) },
-        { id: 'share', kw: 'nas samba smb webdav ftp synology qnap freebox box', name: tr('Partage réseau'), desc: tr('SMB, WebDAV ou FTP : ton NAS ou ta box, sans monter de dossier.'),
-          status: (p) => ({ state: 'soon', note: isDesktop(p) ? '' : tr('Ici : WebDAV seulement. SMB et FTP demandent l’app ordinateur.') }) },
+        { id: 'share', kw: 'nas samba smb webdav ftp synology qnap freebox box', name: tr('Partage réseau'), desc: tr('WebDAV : ton NAS, ta box ou ton serveur, sans monter de dossier. SMB et FTP arrivent.'),
+          status: davStatus },
         { id: 'link', kw: 'url magnet torrent http', name: tr('Lien direct'), desc: tr('L’adresse d’une vidéo ou un lien magnet, lu tout de suite.'), status: soon() },
       ],
     },
@@ -59,8 +63,8 @@ function catalog() {
         { id: 'gdrive', kw: 'cloud google drive', name: 'Google Drive', desc: tr('Les vidéos de ton Drive, avec ton compte Google.'), status: soon() },
         { id: 'onedrive', kw: 'cloud microsoft', name: 'OneDrive', desc: tr('Les vidéos de ton OneDrive, avec ton compte Microsoft.'), status: soon() },
         { id: 'dropbox', kw: 'cloud', name: 'Dropbox', desc: tr('Les vidéos de ta Dropbox, avec ton compte Dropbox.'), status: soon() },
-        { id: 'pcloud', kw: 'cloud', name: 'pCloud', desc: tr('Les vidéos de ton pCloud, avec ton compte pCloud.'), status: soon() },
-        { id: 'nextcloud', kw: 'cloud webdav owncloud', name: 'Nextcloud', desc: tr('Ton propre cloud : son adresse et un mot de passe d’application.'), status: soon() },
+        { id: 'pcloud', kw: 'cloud', name: 'pCloud', desc: tr('Les vidéos de ton pCloud, avec ton adresse e-mail et ton mot de passe.'), status: davStatus },
+        { id: 'nextcloud', kw: 'cloud webdav owncloud', name: 'Nextcloud', desc: tr('Ton propre cloud : son adresse et un mot de passe d’application.'), status: davStatus },
       ],
     },
     {
@@ -98,14 +102,11 @@ export function sourceCatalog(platform = detectPlatform()) {
 /** Ce que fera une source « bientôt », affiché quand on la touche (une phrase, plus où elle marchera). */
 export function soonDetail(id) {
   const where = {
-    share: tr('Arrive en premier : WebDAV partout, puis SMB et FTP dans l’app ordinateur.'),
     link: tr('Pour lancer une vidéo sans l’ajouter à ta médiathèque. Les liens magnet passeront par ton débrideur.'),
     kodi: tr('Laststream lira la liste de tes films et séries dans Kodi et lancera les fichiers depuis ton Kodi allumé.'),
     gdrive: tr('Connexion par la page Google, sans saisir ton mot de passe ici. Les vidéos restent dans ton Drive.'),
     onedrive: tr('Connexion par la page Microsoft, sans saisir ton mot de passe ici. Les vidéos restent dans ton OneDrive.'),
     dropbox: tr('Connexion par la page Dropbox, sans saisir ton mot de passe ici. Les vidéos restent dans ta Dropbox.'),
-    pcloud: tr('Connexion par la page pCloud, sans saisir ton mot de passe ici. Les vidéos restent dans ton pCloud.'),
-    nextcloud: tr('Laststream lira tes dossiers par WebDAV, comme l’app Nextcloud. Les vidéos restent chez toi.'),
     realdebrid: tr('Ta clé d’API Real-Debrid, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.'),
     alldebrid: tr('Ta clé d’API AllDebrid, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.'),
     torbox: tr('Ta clé d’API TorBox, gardée sur cet appareil. Tes torrents terminés apparaissent sur leurs fiches.'),

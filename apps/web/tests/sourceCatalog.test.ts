@@ -21,6 +21,14 @@ describe('catalogue « Que veux-tu ajouter ? » (LAST-1677)', () => {
     expect(byId('android-app', 'folder')?.state).toBe('off');
   });
 
+  it('WebDAV (partage, Nextcloud, pCloud) : prêt dans l’app ordinateur, expliqué ailleurs', () => {
+    for (const id of ['share', 'nextcloud', 'pcloud']) {
+      expect(byId('shell', id)?.state).toBe('ready');
+      expect(byId('web', id)?.state).toBe('off');
+      expect(byId('web', id)?.note).toMatch(/app ordinateur/);
+    }
+  });
+
   it('Stremio est visible et utilisable partout', () => {
     for (const p of ['web', 'web-android', 'ios', 'shell', 'android-app']) expect(byId(p, 'stremio')?.state).toBe('ready');
   });

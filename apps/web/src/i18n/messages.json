@@ -691,6 +691,7 @@
   "src/ui/invites.js"
  ],
  "Adresse": [
+  "src/ui/settings-media.js",
   "src/ui/settings.js"
  ],
  "Adresse : <b>{laststream}</b>. Le catalogue, les notes et les sources passent par ce serveur.": [
@@ -713,6 +714,9 @@
  "Adresse du serveur. Les clés des services se règlent dans l’administration.": [
   "src/ui/settings.js"
  ],
+ "Adresse e-mail du compte": [
+  "src/ui/settings-media.js"
+ ],
  "Adresse illisible ou protocole non pris en charge.": [
   "src/data/migration/addons.ts"
  ],
@@ -723,7 +727,8 @@
   "src/data/tvBox.ts"
  ],
  "Adresse invalide.": [
-  "src/data/serverTest.ts"
+  "src/data/serverTest.ts",
+  "src/ui/settings-media.js"
  ],
  "Adresse lastAddon invalide.": [
   "src/data/config.ts"
@@ -830,6 +835,9 @@
  ],
  "Ajouter un mot…": [
   "src/ui/shareDialog.js"
+ ],
+ "Ajouter un partage WebDAV": [
+  "src/ui/settings-media.js"
  ],
  "Ajouter un profil": [
   "src/ui/auth-ui.js"
@@ -1210,9 +1218,6 @@
  ],
  "Arbre de parrainage": [
   "src/ui/admin/users.js"
- ],
- "Arrive en premier : WebDAV partout, puis SMB et FTP dans l’app ordinateur.": [
-  "src/ui/sourceCatalog.js"
  ],
  "Arrêter la série": [
   "src/ui/eveningActions.js",
@@ -2389,7 +2394,7 @@
  "Ce que regardent tes amis": [
   "src/ui/homeSocialRows.js"
  ],
- "Ce que tu as déjà : un serveur Plex, Jellyfin ou Emby, un dossier ou un NAS, et bientôt tes clouds et ton débrideur. Ils passent avant les extensions. Tout reste sur cet appareil.": [
+ "Ce que tu as déjà : un serveur Plex, Jellyfin ou Emby, un dossier, un NAS ou ton cloud. Ils passent avant les extensions. Tout reste sur cet appareil.": [
   "src/ui/settings-media.js"
  ],
  "Ce que tu as manqué": [
@@ -2458,7 +2463,16 @@
   "src/ui/partylaunch.js",
   "src/ui/partypanel.js"
  ],
+ "Celle choisie à la création du compte pCloud.": [
+  "src/ui/settings-media.js"
+ ],
  "Celle de la barre d’adresse quand tu ouvres {kind}, par exemple http://192.168.1.20:8096.": [
+  "src/ui/settings-media.js"
+ ],
+ "Celle de ton Nextcloud dans le navigateur, par exemple https://cloud.exemple.fr.": [
+  "src/ui/settings-media.js"
+ ],
+ "Celui de ton compte pCloud. La double authentification doit être désactivée pour WebDAV.": [
   "src/ui/settings-media.js"
  ],
  "Certaines sources répondent lentement, tu peux choisir maintenant.": [
@@ -2509,6 +2523,9 @@
  ],
  "Cette adresse ne renvoie pas une playlist M3U.": [
   "src/data/tvBox.ts"
+ ],
+ "Cette adresse ne répond pas en WebDAV.": [
+  "src/mediaServers/webdav.ts"
  ],
  "Cette bibliothèque n’est pas partagée avec toi.": [
   "src/ui/friendLibrary.js"
@@ -3507,9 +3524,6 @@
  "Connexion par la page Microsoft, sans saisir ton mot de passe ici. Les vidéos restent dans ton OneDrive.": [
   "src/ui/sourceCatalog.js"
  ],
- "Connexion par la page pCloud, sans saisir ton mot de passe ici. Les vidéos restent dans ton pCloud.": [
-  "src/ui/sourceCatalog.js"
- ],
  "Connexion perdue : l’import reprendra là où il s’est arrêté, sans doublon.": [
   "src/data/migration/runner.ts"
  ],
@@ -3880,6 +3894,9 @@
  ],
  "DVD · source DVD": [
   "src/sources/badges.ts"
+ ],
+ "Dans l’app ordinateur pour l’instant : ici, une vidéo protégée par un mot de passe ne peut pas être lue.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Dans l’app, hors connexion": [
   "src/ui/downloads.js"
@@ -4275,6 +4292,9 @@
  ],
  "Dossier introuvable : branche le disque ou reconnecte le partage réseau.": [
   "src/mediaServers/folder.ts"
+ ],
+ "Dossier introuvable à cette adresse.": [
+  "src/mediaServers/webdav.ts"
  ],
  "Doucement : réessaie dans {v} min.": [
   "src/ui/forum.js"
@@ -5039,6 +5059,9 @@
   "src/player/externalScreen.js",
   "src/player/sessionFailover.js"
  ],
+ "Europe": [
+  "src/ui/settings-media.js"
+ ],
  "Ex. Soirée Dune 2": [
   "src/ui/eveningForm.js"
  ],
@@ -5125,6 +5148,9 @@
  ],
  "Facultatif : URL d’un fichier .xml ou .xml.gz. Lu sur cet appareil, de maintenant à +24 h.": [
   "src/ui/settings-tv.js"
+ ],
+ "Facultatif si le partage est public.": [
+  "src/ui/settings-media.js"
  ],
  "Facultatif.": [
   "src/ui/settings-tv.js"
@@ -5802,9 +5828,6 @@
  "IMDb {imdb}": [
   "src/data/migration/resolve.ts"
  ],
- "Ici : WebDAV seulement. SMB et FTP demandent l’app ordinateur.": [
-  "src/ui/sourceCatalog.js"
- ],
  "Identicon": [
   "src/data/avatars.ts"
  ],
@@ -6059,6 +6082,9 @@
  ],
  "Indique ton appareil (Android, Windows, TV…), la version de Laststream et les étapes pour reproduire le problème.": [
   "src/ui/forum.js"
+ ],
+ "Indique ton identifiant et ton mot de passe.": [
+  "src/ui/settings-media.js"
  ],
  "Indique ton nom d’utilisateur.": [
   "src/ui/settings-media.js"
@@ -6755,9 +6781,6 @@
  "Laststream lira la liste de tes films et séries dans Kodi et lancera les fichiers depuis ton Kodi allumé.": [
   "src/ui/sourceCatalog.js"
  ],
- "Laststream lira tes dossiers par WebDAV, comme l’app Nextcloud. Les vidéos restent chez toi.": [
-  "src/ui/sourceCatalog.js"
- ],
  "Laststream lit les titres vus et leurs dates, rien d’autre.": [
   "src/ui/migration.js"
  ],
@@ -6936,6 +6959,9 @@
  "Le mot de passe doit faire au moins {MIN_PASSWORD} caractères.": [
   "src/data/reset.ts"
  ],
+ "Le mot de passe reste sur cet appareil. Les vidéos sont lues directement sur le partage.": [
+  "src/ui/settings-media.js"
+ ],
  "Le navigateur a bloqué l’ouverture du téléchargement.": [
   "src/ui/deviceSave.js"
  ],
@@ -6963,6 +6989,9 @@
  ],
  "Le paiement est momentanément indisponible. Réessaie dans un instant.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Le partage a refusé l’accès : vérifie l’identifiant et le mot de passe.": [
+  "src/mediaServers/webdav.ts"
  ],
  "Le profil affiche son initiale sur la couleur choisie. Choisis la couleur du fond ci-dessous, puis « Utiliser l'initiale ».": [
   "src/ui/avatar-studio.js"
@@ -7445,7 +7474,7 @@
  "Les vidéos de ton OneDrive, avec ton compte Microsoft.": [
   "src/ui/sourceCatalog.js"
  ],
- "Les vidéos de ton pCloud, avec ton compte pCloud.": [
+ "Les vidéos de ton pCloud, avec ton adresse e-mail et ton mot de passe.": [
   "src/ui/sourceCatalog.js"
  ],
  "Les watch parties ne sont pas disponibles sur ce serveur.": [
@@ -7799,6 +7828,9 @@
  ],
  "L’addon n’a pas répondu à temps.": [
   "src/data/migration/addons.ts"
+ ],
+ "L’adresse WebDAV du dossier, par exemple https://nas.local:5006/video (Synology : paquet « WebDAV Server »).": [
+  "src/ui/settings-media.js"
  ],
  "L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.": [
   "src/ui/sourceCatalog.js"
@@ -9198,6 +9230,9 @@
  ],
  "Partage inactif": [
   "src/ui/partypanel.js"
+ ],
+ "Partage injoignable depuis cet appareil. Si l’app ordinateur est ancienne, mets-la à jour.": [
+  "src/mediaServers/webdav.ts"
  ],
  "Partage réseau": [
   "src/ui/sourceCatalog.js"
@@ -11190,6 +11225,9 @@
  "Région": [
   "src/ui/settings.js"
  ],
+ "Région du compte": [
+  "src/ui/settings-media.js"
+ ],
  "Région mise à jour : rechargement…": [
   "src/ui/settings.js"
  ],
@@ -11265,7 +11303,8 @@
   "src/party/join.ts"
  ],
  "Réponse inattendue du serveur (HTTP {status}).": [
-  "src/mediaServers/http.ts"
+  "src/mediaServers/http.ts",
+  "src/mediaServers/webdav.ts"
  ],
  "Réponse lastAddon illisible.": [
   "src/data/transport.ts"
@@ -11398,8 +11437,8 @@
  "SALLE ∞": [
   "src/ui/referral-join.js"
  ],
- "SMB, WebDAV ou FTP : ton NAS ou ta box, sans monter de dossier.": [
-  "src/ui/sourceCatalog.js"
+ "SMB et FTP arrivent bientôt. En attendant, un partage SMB monté dans ton système s’ajoute avec « Un dossier ou un NAS ».": [
+  "src/ui/settings-media.js"
  ],
  "Sa bibliothèque, sa progression et ses réglages seront effacés. C'est définitif.": [
   "src/ui/profile-editor.js"
@@ -13756,6 +13795,9 @@
  "Un lien d’invitation est copié à la création. Chacun lit avec sa propre source : aucun flux vidéo n’est partagé.": [
   "src/ui/partypanel.js"
  ],
+ "Un mot de passe d’application est plus sûr : Nextcloud › Paramètres › Sécurité › Appareils et sessions.": [
+  "src/ui/settings-media.js"
+ ],
  "Un mot sur ce que tu fais": [
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js"
@@ -14210,6 +14252,9 @@
  ],
  "Watch party · salon d’attente": [
   "src/ui/partylobby.js"
+ ],
+ "WebDAV : ton NAS, ta box ou ton serveur, sans monter de dossier. SMB et FTP arrivent.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Webpixels": [
   "src/data/avatars.ts"
@@ -16058,7 +16103,8 @@
   "src/ui/invites.js"
  ],
  "États-Unis": [
-  "src/ui/discover.js"
+  "src/ui/discover.js",
+  "src/ui/settings-media.js"
  ],
  "Évite que le navigateur efface les vidéos quand l’espace manque. Safari et iOS peuvent supprimer les fichiers après 7 jours sans visite.": [
   "src/ui/settings-downloads.js"

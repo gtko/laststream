@@ -7,6 +7,7 @@ import { checkPlexPin, createPlexPin, listPlexServers, PlexError } from '../data
 import { forgetFolder, pickFolder, tmdbRefOf } from '../mediaServers/folder';
 import { mixedContentBlocked, normalizeServerUrl } from '../mediaServers/http';
 import { loginJellyfin } from '../mediaServers/jellyfin';
+import { checkDav, davBase } from '../mediaServers/webdav';
 import { addServer, cachedIndex, getIndex, getServers, MEDIA_SERVERS_CHANGED, moveServer, newServerId, removeServer, updateServer } from '../mediaServers/store';
 import { clearEpisodeCache } from '../mediaServers/streams';
 import { isSyncing, syncServer } from '../mediaServers/sync';
@@ -36,7 +37,11 @@ const svg = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const icon = (kind) => '<span class="ms-ic" data-kind="' + esc(kind) + '">' + logoOf(kind) + '</span>';
 const PLUS = svg('<path d="M12 5v14M5 12h14"/>');
 
-const kindName = (kind) => (kind === 'folder' ? tr('Dossier') : KIND_LABEL[kind]);
+/** Variantes WebDAV : logo et nom affichés (partage d'un NAS, Nextcloud, pCloud). */
+const DAV_FLAVORS = ['webdav', 'nextcloud', 'pcloud'];
+const DAV_NAME = { webdav: 'WebDAV', nextcloud: 'Nextcloud', pcloud: 'pCloud' };
+const iconKind = (sv) => (sv.kind === 'webdav' ? (sv.dav === 'nextcloud' || sv.dav === 'pcloud' ? sv.dav : 'share') : sv.kind);
+const kindName = (sv) => (sv.kind === 'folder' ? tr('Dossier') : sv.kind === 'webdav' ? DAV_NAME[sv.dav || 'webdav'] : KIND_LABEL[sv.kind]);
 
 function counts(index) {
   const movies = index.titles.filter((x) => x.type === 'movie').length;
@@ -80,9 +85,9 @@ function serverRow(sv, i, count) {
     : '<strong class="src-name">' + esc(sv.name) + '</strong>';
   return '<div class="ms-item' + (sv.enabled ? '' : ' is-off') + '" role="listitem" data-nav data-ms-row="' + id + '" data-kind="' + esc(sv.kind) + '">' +
     '<div class="ms-head">' +
-    icon(sv.kind) +
+    icon(iconKind(sv)) +
     '<span class="src-meta">' + name +
-    '<span class="src-sub">' + esc(kindName(sv.kind)) + (where ? ' · ' + esc(where) : '') + '</span>' +
+    '<span class="src-sub">' + esc(kindName(sv)) + (where ? ' · ' + esc(where) : '') + '</span>' +
     '<span class="ms-state is-' + st.dot + '"><span class="src-dot is-' + st.dot + '" aria-hidden="true"></span>' +
     '<span><span class="sr-only">' + esc(DOT_LABEL()[st.dot]) + ' : </span>' + esc(st.text) + '</span></span></span>' +
     '<span class="ms-ctrl">' +
@@ -201,7 +206,33 @@ function flowHead(kind, title, desc) {
 }
 
 /** Connexion guidée à un serveur (Plex, Jellyfin, Emby). */
+function davFormHTML(flavor) {
+  const pass = (hint) => fieldRow(tr('Mot de passe'), hint, (id) => '<input class="set-input" id="' + id + '" type="password" data-ms-pass autocomplete="current-password">', { stack: true });
+  const user = (label, hint) => fieldRow(label, hint, (id) => '<input class="set-input" id="' + id + '" type="text" data-ms-user autocomplete="username" spellcheck="false">', { stack: true });
+  const url = (hint, ph) => fieldRow(tr('Adresse'), hint, (id) => '<input class="set-input" id="' + id + '" type="url" placeholder="' + esc(ph) + '" data-ms-url autocomplete="off" spellcheck="false">', { stack: true });
+  let fields = '';
+  if (flavor === 'nextcloud') {
+    fields = url(tr('Celle de ton Nextcloud dans le navigateur, par exemple https://cloud.exemple.fr.'), 'https://cloud.exemple.fr') +
+      user(tr('Nom d’utilisateur'), '') +
+      pass(tr('Un mot de passe d’application est plus sûr : Nextcloud › Paramètres › Sécurité › Appareils et sessions.'));
+  } else if (flavor === 'pcloud') {
+    fields = fieldRow(tr('Région du compte'), tr('Celle choisie à la création du compte pCloud.'), (id) => '<select class="set-input" id="' + id + '" data-ms-region><option value="eu">' + tr('Europe') + '</option><option value="us">' + tr('États-Unis') + '</option></select>', { stack: true }) +
+      user(tr('Adresse e-mail du compte'), '') +
+      pass(tr('Celui de ton compte pCloud. La double authentification doit être désactivée pour WebDAV.'));
+  } else {
+    fields = url(tr('L’adresse WebDAV du dossier, par exemple https://nas.local:5006/video (Synology : paquet « WebDAV Server »).'), 'https://nas.local:5006/video') +
+      user(tr('Nom d’utilisateur'), tr('Facultatif si le partage est public.')) +
+      pass('');
+  }
+  const title = flavor === 'webdav' ? tr('Ajouter un partage WebDAV') : tr('Connecter {kind}', { kind: DAV_NAME[flavor] });
+  return '<div class="ms-flow" data-ms-form="' + flavor + '">' +
+    flowHead(flavor === 'webdav' ? 'share' : flavor, title, tr('Le mot de passe reste sur cet appareil. Les vidéos sont lues directement sur le partage.')) + fields +
+    '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + tr('Se connecter') + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div>' +
+    (flavor === 'webdav' ? '<p class="set-hint">' + tr('SMB et FTP arrivent bientôt. En attendant, un partage SMB monté dans ton système s’ajoute avec « Un dossier ou un NAS ».') + '</p>' : '') + '</div>';
+}
+
 function flowHTML() {
+  if (DAV_FLAVORS.includes(ui.adding)) return davFormHTML(ui.adding);
   if (ui.adding === 'jellyfin' || ui.adding === 'emby') {
     const label = KIND_LABEL[ui.adding];
     return '<div class="ms-flow" data-ms-form="' + ui.adding + '">' +
@@ -243,7 +274,7 @@ function bodyHTML() {
 /** Carte des réglages (dans le panneau Sources). Exportée : settings.js la pose dès le rendu une fois ce module chargé. */
 export function mediaServersCardHTML() {
   return card(tr('Ma médiathèque'), '<div id="ms-dyn">' + bodyHTML() + '</div>', {
-    desc: tr('Ce que tu as déjà : un serveur Plex, Jellyfin ou Emby, un dossier ou un NAS, et bientôt tes clouds et ton débrideur. Ils passent avant les extensions. Tout reste sur cet appareil.'),
+    desc: tr('Ce que tu as déjà : un serveur Plex, Jellyfin ou Emby, un dossier, un NAS ou ton cloud. Ils passent avant les extensions. Tout reste sur cet appareil.'),
   });
 }
 
@@ -317,6 +348,34 @@ async function choosePlex(px) {
   ui.plex = null;
   addServer(sv);
   await runSync(sv);
+}
+
+async function loginDav(flavor) {
+  const form = detailEl.querySelector('[data-ms-form]');
+  const user = (form?.querySelector('[data-ms-user]')?.value || '').trim();
+  const pass = form?.querySelector('[data-ms-pass]')?.value || '';
+  const region = form?.querySelector('[data-ms-region]')?.value === 'us' ? 'us' : 'eu';
+  const url = davBase(flavor, { url: form?.querySelector('[data-ms-url]')?.value || '', user, region });
+  if (!url) { say(flavor === 'nextcloud' && !user ? tr('Indique ton nom d’utilisateur.') : tr('Adresse invalide.')); return; }
+  if (flavor !== 'webdav' && (!user || !pass)) { say(tr('Indique ton identifiant et ton mot de passe.')); return; }
+  say(tr('Connexion…'));
+  const host = (() => { try { return new URL(url).host; } catch (_) { return ''; } })();
+  const sv = { id: newServerId(), kind: 'webdav', dav: flavor, name: flavor === 'webdav' ? host || 'WebDAV' : DAV_NAME[flavor], url, token: pass, userId: user, enabled: true, addedAt: Date.now() };
+  try {
+    await checkDav(sv);
+    ui.adding = '';
+    addServer(sv);
+    await runSync(sv);
+  } catch (err) {
+    say(errText(err, tr('Connexion impossible.')));
+  }
+}
+
+/** Envoi du formulaire de connexion affiché (Jellyfin, Emby ou WebDAV). */
+function submitForm() {
+  const kind = detailEl.querySelector('[data-ms-form]')?.getAttribute('data-ms-form') || '';
+  if (DAV_FLAVORS.includes(kind)) loginDav(kind);
+  else login(kind === 'emby' ? 'emby' : 'jellyfin');
 }
 
 async function login(kind) {
@@ -413,11 +472,12 @@ function openFlow(kind) {
   ui.find = '';
   if (kind === 'stremio') { goStremio(); return; }
   if (kind === 'm3u') { goM3u(); return; }
+  if (kind === 'share') kind = 'webdav';
   if (kind === 'plex') { addPlex(); return; }
   if (kind === 'folder') { ui.adding = ''; paint(); addFolder(); return; }
   ui.adding = kind;
   paint();
-  detailEl.querySelector('[data-ms-url]')?.focus();
+  detailEl.querySelector('[data-ms-form] input, [data-ms-form] select')?.focus();
 }
 
 detailEl.addEventListener('click', (e) => {
@@ -432,7 +492,7 @@ detailEl.addEventListener('click', (e) => {
   if (by('data-ms-peek-close')) { e.preventDefault(); const back = ui.peek; ui.peek = ''; paint(); detailEl.querySelector('[data-ms-add="' + CSS.escape(back) + '"]')?.focus(); return; }
   if (by('data-ms-cancel')) { e.preventDefault(); ui.peek = ''; ui.find = ''; ui.adding = ''; ui.plex = null; say(''); paint(); return; }
   if (by('data-ms-back')) { e.preventDefault(); ui.adding = getServers().length ? 'choose' : ''; say(''); paint(); return; }
-  if (by('data-ms-login')) { e.preventDefault(); login(detailEl.querySelector('[data-ms-form]')?.getAttribute('data-ms-form') === 'emby' ? 'emby' : 'jellyfin'); return; }
+  if (by('data-ms-login')) { e.preventDefault(); submitForm(); return; }
   if ((el = by('data-ms-plex-pick'))) { e.preventDefault(); const px = ui.plex && ui.plex.servers ? ui.plex.servers[Number(el.getAttribute('data-ms-plex-pick'))] : null; if (px) choosePlex(px); return; }
   if (by('data-ms-keep')) { e.preventDefault(); ui.confirm = ''; paint(); return; }
   const id = (attr) => { el = by(attr); return el ? el.getAttribute(attr) : ''; };
@@ -495,7 +555,7 @@ detailEl.addEventListener('keydown', (e) => {
   }
   if (e.key !== 'Enter' || !(t instanceof HTMLInputElement)) return;
   e.preventDefault();
-  if (t.closest('[data-ms-form]')) login(t.closest('[data-ms-form]').getAttribute('data-ms-form') === 'emby' ? 'emby' : 'jellyfin');
+  if (t.closest('[data-ms-form]')) submitForm();
   else if (t.dataset.msAssign) assign(t);
   else if (t.dataset.msRename) finishRename(t);
   else t.blur();

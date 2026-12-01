@@ -9,6 +9,7 @@ import { jellyfinEpisodes, jellyfinStreamUrl } from './jellyfin';
 import { plexEpisodes, plexStreamUrl } from './plex';
 import { findTitle, getServers } from './store';
 import { refreshStale } from './sync';
+import { davRelay, davStreamUrl } from './webdav';
 import { epKey, KIND_LABEL, type IndexedTitle, type MediaFile, type MediaServer } from './types';
 
 export interface MediaRequest {
@@ -34,7 +35,7 @@ function episodesOf(server: MediaServer, title: IndexedTitle, now = Date.now()):
   const key = server.id + ':' + title.key;
   const hit = episodeCache.get(key);
   if (hit && now - hit.at < EPISODES_MS) return hit.work;
-  const work = server.kind === 'plex' ? plexEpisodes(server, title.key) : server.kind === 'folder' ? Promise.resolve({}) : jellyfinEpisodes(server, title.key);
+  const work = server.kind === 'plex' ? plexEpisodes(server, title.key) : server.kind === 'folder' || server.kind === 'webdav' ? Promise.resolve({}) : jellyfinEpisodes(server, title.key);
   episodeCache.set(key, { at: now, work });
   work.catch(() => episodeCache.delete(key));
   return work;
@@ -46,7 +47,7 @@ const AUDIO: Record<string, string> = { aac: 'AAC', ac3: 'AC3', eac3: 'EAC3', dc
 const KNOWN: readonly string[] = ['fr', 'en', 'es', 'de', 'it'];
 
 function originName(server: MediaServer): string {
-  const kind = KIND_LABEL[server.kind];
+  const kind = server.kind === 'webdav' && server.dav === 'nextcloud' ? 'Nextcloud' : server.kind === 'webdav' && server.dav === 'pcloud' ? 'pCloud' : KIND_LABEL[server.kind];
   return server.kind === 'folder' || server.name.toLowerCase().includes(kind.toLowerCase()) ? server.name : kind + ' · ' + server.name;
 }
 
@@ -85,6 +86,7 @@ export function fileToStream(server: MediaServer, file: MediaFile, url: string, 
 function urlOf(server: MediaServer, file: MediaFile, folderUrl: string): string {
   if (server.kind === 'plex') return plexStreamUrl(server, file);
   if (server.kind === 'folder') return folderUrl ? folderStreamUrl(folderUrl, server, file) : '';
+  if (server.kind === 'webdav') return folderUrl ? davStreamUrl(folderUrl, server, file) : '';
   return jellyfinStreamUrl(server, file);
 }
 
@@ -96,7 +98,7 @@ async function forServer(server: MediaServer, rank: number, req: MediaRequest, i
   if (req.type === 'movie') files = title.files ?? [];
   else if (req.season != null && req.episode != null) files = (await episodesOf(server, title))[epKey(req.season, req.episode)] ?? [];
   if (!files.length) return [];
-  const folderUrl = server.kind === 'folder' ? await folderBase() : '';
+  const folderUrl = server.kind === 'folder' ? await folderBase() : server.kind === 'webdav' ? await davRelay(server) : '';
   return files.flatMap((f) => {
     const url = urlOf(server, f, folderUrl);
     if (!url || mixedContentBlocked(url)) return [];
