@@ -176,6 +176,26 @@ export interface RetroResult {
   month: number | null;
 }
 
+/** En dessous, un film a seulement été ouvert (vérifier une scène, montrer un passage) : il ne compte pas (LAST-1702). */
+const MOVIE_MIN_MINUTES = 10;
+
+/**
+ * Films à ignorer : moins de MOVIE_MIN_MINUTES regardées au total sur la période, toutes lectures confondues. Une lecture
+ * sans durée connue (minutes à 0) mais terminée garde le film. Les épisodes ne sont pas concernés.
+ */
+export function glancedMovies(plays: readonly RetroPlay[]): Set<string> {
+  const total = new Map<string, number>();
+  const keep = new Set<string>();
+  for (const p of plays) {
+    if (p.type !== 'movie') continue;
+    total.set(p.key, (total.get(p.key) ?? 0) + p.minutes);
+    if (p.minutes <= 0 && p.finished) keep.add(p.key);
+  }
+  const out = new Set<string>();
+  for (const [key, minutes] of total) if (minutes < MOVIE_MIN_MINUTES && !keep.has(key)) out.add(key);
+  return out;
+}
+
 /** Minutes d'une lecture : temps regardé, sinon durée TMDB d'un titre terminé, sinon une estimation. */
 function playMinutes(p: RetroPlay, meta: TitleMeta | undefined): { minutes: number; estimated: boolean } {
   if (p.minutes > 0) return { minutes: p.minutes, estimated: false };
@@ -221,8 +241,10 @@ export function computeRetro({ plays, metas, year, month = null }: { plays: read
   let episodes = 0;
   let lateNight: { at: number; key: string; score: number } | null = null;
   let first: RetroPlay | null = null;
+  const skipped = glancedMovies(plays);
 
   for (const p of plays) {
+    if (skipped.has(p.key)) continue;
     const meta = metas.get(p.key);
     const m = playMinutes(p, meta);
     if (m.minutes <= 0) continue;
