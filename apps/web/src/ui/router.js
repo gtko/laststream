@@ -1,5 +1,4 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { showCalendar } from './calendar.js';
 import { ensureSocial } from './socialHooks.js';
 import { listIdFrom, shareCodeFrom } from './shareModel.js';
 import { joinRouteOf } from '../party/join';
@@ -32,6 +31,7 @@ const lazyView = (name, loader) => { const f = () => loader().then((m) => { load
 const lazy = {
   hidden: lazyView('hidden', () => import('./hidden.js')),
   stats: lazyView('stats', () => import('./stats.js')),
+  retro: lazyView('retro', () => import('./retro.js')),
   friendLibrary: lazyView('friendLibrary', () => import('./friendLibrary.js')),
   sharedList: lazyView('sharedList', () => import('./sharedList.js')),
   publicTitle: lazyView('publicTitle', () => import('./publicTitle.js')),
@@ -49,6 +49,7 @@ const lazy = {
   addonFiche: lazyView('addonFiche', () => import('./addonFiche.js')),
   hubs: lazyView('hubs', () => import('./hubs.js')),
   settings: lazyView('settings', () => import('./settings.js')),
+  calendar: lazyView('calendar', () => import('./calendarPage.js')),
   forum: lazyView('forum', () => import('./forum.js')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
@@ -76,6 +77,7 @@ const openSidebar = () => { void ensureSocial().then(() => import('./socialSideb
 const teardownDownloads = () => loaded.downloads?.teardownDownloads();
 const teardownPartyJoin = () => loaded.partyjoin?.teardownPartyJoin();
 const teardownForum = () => loaded.forum?.teardownForum();
+const teardownRetro = () => loaded.retro?.teardownRetro();
 
 /** Page d'addon ouverte (catalogue ou fiche) : son `destroy()` est appelé en la quittant (voir teardownAddonView). */
 let addonView = null;
@@ -110,6 +112,7 @@ export function showView(r) {
   else if (r.kind === 'library') showLibrary();
   else if (r.kind === 'hidden') open(lazy.hidden, (m) => m.showHidden());
   else if (r.kind === 'stats') open(lazy.stats, (m) => m.showStats());
+  else if (r.kind === 'retro') open(lazy.retro, (m) => m.showRetro(r.year));
   else if (r.kind === 'friends') openSidebar();
   else if (r.kind === 'friend') open(lazy.friendLibrary, (m) => m.showFriendLibrary(r.id));
   else if (r.kind === 'socialprofile') open(lazy.socialProfile, (m) => m.showSocialProfile());
@@ -123,7 +126,7 @@ export function showView(r) {
   else if (r.kind === 'forum') open(lazy.forum, (m) => m.showForum(r.view, r.id));
   else if (r.kind === 'browse') { if (r.id === 'ai') open(lazy.recs, (m) => m.showAiBrowse()); else showBrowse(r.id); }
   else if (r.kind === 'search') open(lazy.search, (m) => m.showSearch());
-  else if (r.kind === 'calendar') showCalendar();
+  else if (r.kind === 'calendar') open(lazy.calendar, (m) => m.showCalendar());
   else if (r.kind === 'person') open(lazy.person, (m) => m.showPerson(r.id));
   else if (r.kind === 'tvlive') showTvLive();
   else if (r.kind === 'shows') showShowsPage();
@@ -149,7 +152,7 @@ export function parseRoute() {
     return null;
   }
   // Profil enfant : ni réglages ni TV en direct, ni amis ni salons publics (un salon privé s'ouvre par son lien).
-  if (r && isKidProfile() && (r.kind === 'settings' || r.kind === 'hidden' || r.kind === 'stats' || r.kind === 'friends' || r.kind === 'friend' || r.kind === 'socialprofile' || r.kind === 'list' || r.kind === 'ensemble' || r.kind === 'forum' || (r.kind === 'tvlive' && !kidSection('tv')) || r.kind === 'calendar' || r.kind === 'shows' || r.kind === 'show' || r.kind === 'collections' || r.kind === 'collection' || r.kind === 'discover' || r.kind === 'downloads' || r.kind === 'hub')) return null;
+  if (r && isKidProfile() && (r.kind === 'settings' || r.kind === 'hidden' || r.kind === 'stats' || r.kind === 'retro' || r.kind === 'friends' || r.kind === 'friend' || r.kind === 'socialprofile' || r.kind === 'list' || r.kind === 'ensemble' || r.kind === 'forum' || (r.kind === 'tvlive' && !kidSection('tv')) || r.kind === 'calendar' || r.kind === 'shows' || r.kind === 'show' || r.kind === 'collections' || r.kind === 'collection' || r.kind === 'discover' || r.kind === 'downloads' || r.kind === 'hub')) return null;
   // Forum : service en ligne seulement (serveur auto-hébergé : désactivé).
   // Visiteur du forum (sans compte ou sans abonnement) : lecture seule, avant la connexion.
   if (r && r.kind === 'forum' && !hasCommunity() && !isForumVisitor()) return null;
@@ -184,6 +187,8 @@ function parseRouteRaw() {
   if (h === '#/library') return { kind: 'library' };
   if (h === '#/hidden') return { kind: 'hidden' };
   if (h === '#/stats') return { kind: 'stats' };
+  r = /^#\/retro(?:\/(20\d\d))?$/.exec(h);
+  if (r) return { kind: 'retro', year: r[1] ? Number(r[1]) : 0 };
   if (h === '#/friends') return { kind: 'friends' };
   r = /^#\/friend\/([A-Za-z0-9_-]{3,32})$/.exec(h);
   if (r) return { kind: 'friend', id: r[1] };
@@ -245,6 +250,7 @@ export function route() {
   teardownDownloads(); // téléchargements : abonnement de la vue quittée libéré (la vue suivante se réabonne)
   teardownAddonView(); // page d'addon quittée : défilement et chargements arrêtés
   teardownForum(); // forum quitté : un chargement en cours n'affiche plus rien
+  teardownRetro(); // rétrospective quittée : écrans plein écran fermés
   if (r) {
     stopHomeLive(); // accueil masqué par la vue ouverte : pas de resynchronisation ni d'écouteurs d'accueil pendant ce temps
     if (!state.inDetail) {

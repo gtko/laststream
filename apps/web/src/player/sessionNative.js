@@ -1,5 +1,6 @@
 /* Lecteur natif Android : choix de piste ou de source faits dans son panneau, listes et options poussées vers lui. */
 import { wantedSubLang } from '../data/langPrefs';
+import { whoOffered } from './sessionWho.js';
 import { userStore } from '../data/userStore';
 import { POLL_EVERY_MS, pollSources } from '../sources/load';
 import { originSummary } from '../sources/info';
@@ -85,6 +86,7 @@ export function nativeOptions() {
     subMode: mem.sub ? 'always' : effectiveSubMode(),
     skipSegments: toNativeSegments(p.segments),
     ...nativeLists(),
+    who: whoOffered(p),
     nextEpisode: nx ? { title: 'S' + nx.season + ':É' + nx.episode + (info && info.name ? ' « ' + info.name + ' »' : ''), still: (info && info.still) || '' } : null,
   };
 }

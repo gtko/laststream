@@ -19,6 +19,29 @@ export interface WhoHandlers {
 
 export interface WhoView { close(): void; readonly open: boolean }
 
+/** D'où vient l'image et où elle s'affiche : vidéo de la page, ou mpv sous la page (coque Windows). */
+export interface WhoSource {
+  /** Copie de l'image affichée, prise tout de suite. Peut lever FrameProtectedError (vidéo d'une autre origine sans CORS). */
+  grab(): Promise<HTMLCanvasElement>;
+  /** Zone où l'image est affichée (pixels CSS de la page) et son ajustement (`object-fit`). */
+  surface(): { left: number; top: number; width: number; height: number; fit: string };
+  /** Appelle `close` à la reprise ou à un saut ; renvoie de quoi se désabonner. */
+  watch(close: () => void): () => void;
+}
+
+/** Source « vidéo de la page » : lecteur web. */
+export function videoSource(video: HTMLVideoElement): WhoSource {
+  return {
+    grab: () => import('../faces/recognize').then((rec) => rec.grabFrame(video)),
+    surface: () => ({ left: video.offsetLeft, top: video.offsetTop, width: video.clientWidth, height: video.clientHeight, fit: getComputedStyle(video).objectFit || 'contain' }),
+    watch(close) {
+      video.addEventListener('play', close);
+      video.addEventListener('seeking', close);
+      return () => { video.removeEventListener('play', close); video.removeEventListener('seeking', close); };
+    },
+  };
+}
+
 let engineLoaded = false;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string): HTMLElementTagNameMap[K] {
@@ -28,7 +51,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
   return e;
 }
 
-export function openWho(root: HTMLElement, video: HTMLVideoElement, cast: CastPerson[], h: WhoHandlers): WhoView {
+export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[], h: WhoHandlers): WhoView {
   const layer = el('div', 'lp-who');
   const faces = el('div', 'lp-who-faces');
   const bar = el('div', 'lp-who-bar');
@@ -42,20 +65,18 @@ export function openWho(root: HTMLElement, video: HTMLVideoElement, cast: CastPe
 
   let open = true;
   let matches: FaceMatch[] = [];
-  let frameSize = { width: video.videoWidth, height: video.videoHeight };
+  let frameSize = { width: 0, height: 0 };
 
   const close = () => {
     if (!open) return;
     open = false;
-    video.removeEventListener('play', close);
-    video.removeEventListener('seeking', close);
+    unwatch();
     ro.disconnect();
     layer.remove();
     root.classList.remove('is-who');
     h.closed();
   };
-  video.addEventListener('play', close);
-  video.addEventListener('seeking', close);
+  const unwatch = source.watch(close);
 
   function setBar(message: string, opts: { busy?: boolean; castButton?: boolean; note?: boolean } = {}) {
     bar.replaceChildren();
@@ -80,13 +101,13 @@ export function openWho(root: HTMLElement, video: HTMLVideoElement, cast: CastPe
 
   function place() {
     faces.replaceChildren();
-    const rect = { width: video.clientWidth, height: video.clientHeight };
-    const fit = getComputedStyle(video).objectFit || 'contain';
+    const area = source.surface();
+    const rect = { width: area.width, height: area.height };
     for (const m of matches) {
-      const b = boxOnScreen(m.box, frameSize, rect, fit);
+      const b = boxOnScreen(m.box, frameSize, rect, area.fit);
       const box = el(m.person ? 'button' : 'div', 'lp-who-face' + (m.person ? '' : ' is-unknown'));
-      box.style.left = video.offsetLeft + b.x + 'px';
-      box.style.top = video.offsetTop + b.y + 'px';
+      box.style.left = area.left + b.x + 'px';
+      box.style.top = area.top + b.y + 'px';
       // Visage bas dans l'image : l'étiquette passe au-dessus du cadre pour rester visible.
       if (b.y + b.height > rect.height * 0.72) box.classList.add('is-above');
       box.style.width = b.width + 'px';
@@ -107,7 +128,7 @@ export function openWho(root: HTMLElement, video: HTMLVideoElement, cast: CastPe
     }
   }
   const ro = new ResizeObserver(() => { if (matches.length) place(); });
-  ro.observe(video);
+  ro.observe(root);
 
   void (async () => {
     setBar(engineLoaded ? tr('Je regarde qui est à l’écran…') : tr('Préparation de la reconnaissance (environ 13 Mo, la première fois seulement)…'), { busy: true });
@@ -116,19 +137,19 @@ export function openWho(root: HTMLElement, video: HTMLVideoElement, cast: CastPe
       // Image prise tout de suite : c'est celle que la personne regarde, même si l'analyse prend un moment.
       let frame: HTMLCanvasElement;
       try {
-        frame = rec.grabFrame(video);
+        frame = await source.grab();
       } catch (e) {
         if (!open) return;
         if (e instanceof rec.FrameProtectedError) setBar(tr('Cette source ne permet pas d’analyser l’image.'), { castButton: true });
         else setBar(tr('Pas d’image à analyser pour l’instant.'), { castButton: true });
         return;
       }
-      frameSize = { width: video.videoWidth, height: video.videoHeight };
+      frameSize = { width: frame.width, height: frame.height };
       await rec.prepare();
       engineLoaded = true;
       if (!open) return;
       setBar(tr('Je regarde qui est à l’écran…'), { busy: true });
-      const [found, refs] = await Promise.all([rec.facesIn(frame, frameSize.width), rec.castPrints(cast)]);
+      const [found, refs] = await Promise.all([rec.facesIn(frame), rec.castPrints(cast)]);
       if (!open) return;
       matches = matchFaces(found, refs);
       const named = matches.filter((m) => m.person).length;
