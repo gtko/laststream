@@ -12,7 +12,6 @@ import './styles/search.css';
 import './styles/collections.css';
 import './styles/settings.css';
 import './styles/settings-nav.css';
-import './styles/settings-appearance.css';
 import './styles/homeprefs.css';
 import './styles/social.css';
 import './styles/friendRail.css';
