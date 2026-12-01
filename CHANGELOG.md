@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.119 – 2026-12-01
+
+- LAST-1706 « Qui est à l'écran ? » : filmographie au survol, sans quitter le film (#126) — @gtko
+
 ## v1.0.118 – 2026-12-01
 
 - LAST-1705 « Qui est à l'écran ? » : nom probable avec son score, noms en alphabet latin (#125) — @gtko
