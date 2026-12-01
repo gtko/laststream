@@ -87,7 +87,8 @@ export function nativeOptions() {
     skipSegments: toNativeSegments(p.segments),
     ...nativeLists(),
     who: whoOffered(p),
-    nextEpisode: nx ? { title: 'S' + nx.season + ':É' + nx.episode + (info && info.name ? ' « ' + info.name + ' »' : ''), still: (info && info.still) || '' } : null,
+    // `note` : rappel tard le soir (LAST-1703), affiché sur la carte ; un APK ancien l'ignore.
+    nextEpisode: nx ? { title: 'S' + nx.season + ':É' + nx.episode + (info && info.name ? ' « ' + info.name + ' »' : ''), still: (info && info.still) || '', note: p.lateNote || '' } : null,
   };
 }
 

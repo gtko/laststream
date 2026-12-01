@@ -21,6 +21,7 @@ import { laterButtonHTML } from './library.js';
 import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn.js';
 import { autoPlayOn, createTrailerPlay } from './trailerPlay.js';
 import { fillProviders } from './providers.js';
+import { movieEndsText, refreshFicheEnds } from './ficheEnds.js';
 import { applyRestore } from './router.js';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
@@ -45,6 +46,8 @@ function metaLine(m) {
     out.push('<li>' + fmtMin(m.minutes) + '</li>');
   }
   if (m.genres.length) out.push('<li>' + esc(m.genres.slice(0, 3).join(' · ')) + '</li>');
+  // « Fini vers 1 h 55 si tu lances maintenant » (LAST-1703), en fin de ligne ; tenu à jour par ficheEnds.js.
+  if (m.type !== 'tv' && m.minutes) out.push('<li class="f-ends" data-ends-movie hidden>' + esc(movieEndsText(m)) + '</li>');
   return out.join('');
 }
 
@@ -216,7 +219,7 @@ function ficheHTML(m) {
       '<span class="ep-menu-wrap"><button type="button" class="btn btn-ghost btn-sm ep-more" data-eps-menu aria-haspopup="menu" aria-expanded="false" aria-label="' + tr('Plus d’actions sur la série') + '">…</button>' +
       '<span class="ep-menu glass" role="menu" hidden><button type="button" role="menuitem" data-series-watch="1">' + tr('Marquer toute la série comme vue') + '</button>' +
       '<button type="button" role="menuitem" data-series-watch="0">' + tr('Marquer toute la série comme non vue') + '</button></span></span>' +
-      '<p class="f-next" id="f-next"></p></div>' +
+      '<p class="f-next" id="f-next"></p><p class="f-endsat" id="f-endsat" hidden></p></div>' +
       '<ol class="row eps" id="f-eplist" data-nav aria-live="polite"><li class="sk sk-ep"></li><li class="sk sk-ep"></li><li class="sk sk-ep"></li></ol>'));
   }
   if (tabs.includes('cast')) {
@@ -375,6 +378,7 @@ export async function showFiche(type, id, target = null) {
   ficheQuietSetup(detailEl);
   fillRatings(m, token);
   fillProviders(m, token);
+  refreshFicheEnds();
   if (m.collection) fillCollection(m, token);
   if (m.type === 'tv') {
     fillNext(m, token);

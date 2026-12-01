@@ -135,6 +135,7 @@
 .lp-next[hidden] { display: none; }
 .lp-next-k { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .lp-next-t { margin: 4px 0 0; font-family: var(--ff-title); font-weight: 700; font-size: 18px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lp-next-note { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--soft); }
 .lp-next-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .lp-next-actions .btn { min-height: 44px; padding: 0 18px; }
 .lp-resume { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(0, 0, 0, 0.78); text-align: center; }
@@ -178,6 +179,10 @@
 
 @media (max-width: 700px) {
   .lp-time { width: 100%; margin: 0 0 0 6px; order: 5; }
+  /* Heure de fin (LAST-1703) : sur la ligne du temps, à sa suite ; le saut de ligne passe avant le temps. */
+  .lp-grp:not(.lp-grp-r):has(.lp-ends:not([hidden]))::before { content: ''; order: 4; flex-basis: 100%; height: 0; }
+  .lp-grp:not(.lp-grp-r):has(.lp-ends:not([hidden])) .lp-time { width: auto; }
+  .lp-ends { order: 6; }
   .lp-vol:hover .lp-vslider { width: 64px; }
   .lp-skip, .lp-next { bottom: 150px; }
   .lp-panel { width: 100%; }

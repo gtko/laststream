@@ -41,6 +41,7 @@ export function snapshotPrefs(): PrefsSnapshot {
     skipRecap: getSkipPref('recap'),
     skipNext: getSkipPref('nextEpisode'),
     skipFiller: getSkipPref('filler'),
+    lateNight: getSkipPref('lateNight'),
     // Absent tant que le profil n'a pas réglé l'option : le défaut (profil enfant ou non) s'applique alors.
     trailerAutoplay: getTrailerAutoplayStored(),
     // Langues audio / sous-titres du profil (petit objet : bien sous la limite de 4 Ko par valeur).
@@ -67,6 +68,7 @@ export function applyPrefs(s: PrefsSnapshot): boolean {
   if (typeof s.skipRecap === 'boolean') { setSkipPref('recap', s.skipRecap); any = true; }
   if (typeof s.skipNext === 'boolean') { setSkipPref('nextEpisode', s.skipNext); any = true; }
   if (typeof s.skipFiller === 'boolean') { setSkipPref('filler', s.skipFiller); any = true; }
+  if (typeof s.lateNight === 'boolean') { setSkipPref('lateNight', s.lateNight); any = true; }
   // Sans valeur pour ce profil, on repasse au défaut : le réglage d'un autre profil ne doit pas rester sur l'appareil.
   if (typeof s.trailerAutoplay === 'boolean') { setTrailerAutoplay(s.trailerAutoplay); any = true; } else clearTrailerAutoplay();
   if (s.langPrefs && typeof s.langPrefs === 'object' && !Array.isArray(s.langPrefs)) {

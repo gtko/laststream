@@ -172,7 +172,7 @@ data class OpenRequest(
         fun parseNext(o: JSONObject?): NextEpisodeInfo? {
             if (o == null) return null
             val t = o.optString("title", "")
-            return NextEpisodeInfo(t, o.optString("still", "").ifBlank { null })
+            return NextEpisodeInfo(t, o.optString("still", "").ifBlank { null }, o.optString("note", ""))
         }
     }
 }

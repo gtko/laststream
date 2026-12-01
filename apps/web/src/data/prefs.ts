@@ -60,8 +60,9 @@ export function getResolutionCap(): ResolutionCap {
 export const setResolutionCap = (value: ResolutionCap): void => write(RESOLUTION_CAP_KEY, value);
 
 // ---- Sauts automatiques (intro, récap, épisode suivant, épisodes filler d'anime) ----
-export type SkipPrefName = 'intro' | 'recap' | 'nextEpisode' | 'filler';
-const SKIP_PREF_DEFAULTS: Readonly<Record<SkipPrefName, boolean>> = { intro: false, recap: false, nextEpisode: true, filler: false };
+// `lateNight` : rappel « on continue ? » tard le soir avant d'enchaîner l'épisode suivant (LAST-1703).
+export type SkipPrefName = 'intro' | 'recap' | 'nextEpisode' | 'filler' | 'lateNight';
+const SKIP_PREF_DEFAULTS: Readonly<Record<SkipPrefName, boolean>> = { intro: false, recap: false, nextEpisode: true, filler: false, lateNight: true };
 const skipPrefKey = (name: SkipPrefName): string => `laststream.skip.${name}`;
 export function getSkipPref(name: SkipPrefName): boolean {
   const raw = read(skipPrefKey(name));

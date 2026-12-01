@@ -78,6 +78,24 @@ object PlayerUiLogic {
     /** « 64 % ». */
     fun percentLabel(level: Float): String = "${(level.coerceIn(0f, 1f) * 100).roundToInt()} %"
 
+    /**
+     * Heure de fin (LAST-1703) : « Fin à 23 h 52 » (format de l'appareil hors français), au début du générique quand il est
+     * repéré, sinon à la fin du fichier ; à la vitesse de lecture. Null si la durée est inconnue ou trop courte.
+     */
+    fun endsAtLabel(nowMs: Long, position: Double, duration: Double, creditsStart: Double?, rate: Double, locale: java.util.Locale = java.util.Locale.getDefault(), zone: java.util.TimeZone = java.util.TimeZone.getDefault()): String? {
+        if (!(duration >= 60) || duration.isInfinite()) return null
+        val end = if (creditsStart != null && creditsStart > 0 && creditsStart < duration && position < creditsStart) creditsStart else duration
+        val r = if (rate > 0) rate else 1.0
+        val at = nowMs + ((end - minOf(position, end)).coerceAtLeast(0.0) / r * 1000).toLong()
+        val rounded = Math.round(at / 60_000.0) * 60_000L
+        val cal = java.util.Calendar.getInstance(zone, locale).apply { timeInMillis = rounded }
+        val h = cal.get(java.util.Calendar.HOUR_OF_DAY)
+        val m = cal.get(java.util.Calendar.MINUTE)
+        if (locale.language == "fr") return "Fin à $h h " + m.toString().padStart(2, '0')
+        val f = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, locale).apply { timeZone = zone }
+        return "Ends at " + f.format(java.util.Date(rounded))
+    }
+
     /** « 24:13 / 52:40 ». */
     fun timeLabel(position: Double, duration: Double): String = PlayerLogic.formatClock(position) + " / " + PlayerLogic.formatClock(duration)
 
