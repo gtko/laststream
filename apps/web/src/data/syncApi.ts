@@ -33,6 +33,8 @@ export interface SyncServiceState {
 export interface DeviceCode {
   userCode: string;
   verificationUrl: string;
+  /** Même page, code prérempli (QR code), quand le service le permet (Simkl). */
+  verificationUrlComplete?: string;
   expiresAt: string;
   interval: number;
   pending: string;

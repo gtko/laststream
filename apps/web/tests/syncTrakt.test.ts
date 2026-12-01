@@ -1,4 +1,4 @@
-// Carte Trakt des réglages (LAST-1684) : non configuré (propriétaire seulement), connexion par code avec QR, compte lié
+// Cartes Trakt et Simkl des réglages (LAST-1684) : non configuré (propriétaire seulement), connexion par code avec QR, compte lié
 // avec ses options, et synchro silencieuse à l'ouverture (au plus une fois par quart d'heure).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -30,7 +30,9 @@ const LINK = {
   service: 'trakt', connected: true, username: 'cinephile', lastSyncAt: null, lastError: null, connectedAt: '2026-12-01T00:00:00.000Z',
   options: { history: true, watchlist: true, scrobble: false, playback: true },
 };
-const state = (trakt: object) => ({ services: { trakt: { available: true, configured: true, link: null, ...trakt }, simkl: { available: false, configured: false, link: null } } });
+const state = (trakt: object, simkl: object = { available: false, configured: false }) => ({
+  services: { trakt: { available: true, configured: true, link: null, ...trakt }, simkl: { link: null, ...simkl } },
+});
 
 beforeEach(() => {
   document.body.innerHTML = '<div data-sync-slot></div>';
@@ -78,6 +80,30 @@ describe('carte Trakt', () => {
   });
 });
 
+describe('carte Simkl', () => {
+  it('s’affiche à côté de Trakt, cite Simkl et met le code prérempli dans le QR code', async () => {
+    vi.useFakeTimers();
+    api.getSyncState.mockResolvedValue(state({}, { available: true, configured: true }));
+    api.startDevice.mockResolvedValue({
+      userCode: 'BDWP-HQPK', verificationUrl: 'https://simkl.com/pin', verificationUrlComplete: 'https://simkl.com/pin?user_code=BDWP-HQPK',
+      expiresAt: '', interval: 5, pending: 'x'.repeat(20),
+    });
+    api.pollDevice.mockResolvedValue({ status: 'pending' });
+    await mountSyncCard();
+    const simkl = document.querySelector('[data-sync-service="simkl"]')!;
+    expect(document.querySelector('[data-sync-service="trakt"]')).not.toBeNull();
+    expect(simkl.querySelector('.sync-credit a')?.getAttribute('href')).toBe('https://simkl.com');
+    simkl.querySelector<HTMLButtonElement>('[data-sync-connect]')!.click();
+    await vi.waitFor(() => expect(document.querySelector('[data-sync-service="simkl"] .sync-code')?.textContent).toBe('BDWP-HQPK'));
+    expect(api.startDevice).toHaveBeenCalledWith('p1', 'simkl');
+    // Une connexion à la fois : le bouton Trakt est grisé pendant l'attente.
+    expect(document.querySelector<HTMLButtonElement>('[data-sync-service="trakt"] [data-sync-connect]')!.disabled).toBe(true);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(api.pollDevice).toHaveBeenCalledWith('p1', 'simkl', 'x'.repeat(20));
+    vi.useRealTimers();
+  });
+});
+
 describe('synchro à l’ouverture', () => {
   it('lance la synchro d’un profil lié, puis pas avant un quart d’heure', async () => {
     const { syncNow } = await import('../src/data/syncAuto');
@@ -86,5 +112,13 @@ describe('synchro à l’ouverture', () => {
     await syncNow();
     await syncNow();
     expect(api.runSync).toHaveBeenCalledTimes(1);
+  });
+
+  it('synchronise chaque service lié, même si l’un est en panne', async () => {
+    const { syncNow } = await import('../src/data/syncAuto');
+    api.getSyncState.mockResolvedValue(state({ link: LINK }, { available: true, configured: true, link: { ...LINK, service: 'simkl' } }));
+    api.runSync.mockImplementation((_p: string, service: string) => (service === 'trakt' ? Promise.reject(new Error('panne')) : Promise.resolve({ unchanged: true, counts: {}, link: LINK })));
+    await syncNow(true);
+    expect(api.runSync.mock.calls.map((c) => c[1])).toEqual(['trakt', 'simkl']);
   });
 });

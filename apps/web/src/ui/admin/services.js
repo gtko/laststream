@@ -36,11 +36,11 @@ const SERVICE_GROUPS = [
     ['skipdbApiKey', tr('Clé SkipDB'), tr('Avec une clé, les propositions de repères sont aussi envoyées à SkipDB.')],
     ['animeskipClientId', tr('Client ID Anime Skip'), tr('Repères des séries d’animation.')],
   ]],
-  [tr('Synchro Trakt et Simkl'), tr('Identifiants de tes applications Trakt et Simkl (redirect URI : urn:ietf:wg:oauth:2.0:oob). Sans eux, la carte Trakt des réglages reste masquée.'), [
+  [tr('Synchro Trakt et Simkl'), tr('Identifiants de tes applications Trakt et Simkl. Sans eux, la carte du service reste masquée dans les réglages des profils.'), [
     ['traktClientId', tr('Client ID Trakt'), tr('trakt.tv › Settings › Your API Apps.')],
     ['traktClientSecret', tr('Client Secret Trakt'), tr('Gardé chiffré sur le serveur, jamais envoyé aux apps.')],
-    ['simklClientId', tr('Client ID Simkl'), tr('simkl.com › Settings › Developer.')],
-    ['simklClientSecret', tr('Client Secret Simkl'), tr('Gardé chiffré sur le serveur, jamais envoyé aux apps.')],
+    ['simklClientId', tr('Client ID Simkl'), tr('simkl.com › Settings › Developer, application OAuth 2.0 (V2).')],
+    ['simklClientSecret', tr('Client Secret Simkl'), tr('Seulement pour une application « Server apps & services ». Gardé chiffré sur le serveur.')],
   ]],
 ];
 

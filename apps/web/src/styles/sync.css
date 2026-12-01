@@ -8,3 +8,5 @@
 .sync-msg.is-bad { color: var(--danger, #ff6b6b); }
 @media (max-width: 520px) { .sync-qr { display: none; } }
 .sync-device a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.sync-credit { margin-top: 10px; opacity: 0.75; }
+.sync-credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

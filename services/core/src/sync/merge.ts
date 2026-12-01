@@ -34,6 +34,11 @@ export interface RemoteData {
   watchedShows: { ids: RemoteIds; title: string; episodes: RemoteEpisode[] }[];
   list: { type: MediaType; ids: RemoteIds; title: string; at?: string }[];
   playback: { type: MediaType; ids: RemoteIds; title: string; season?: number; episode?: number; progress: number; pausedAt: string; runtimeMin?: number | null }[];
+  /**
+   * Titres rangés ailleurs que dans la watchlist chez le service (Simkl : en cours, en pause, terminés, abandonnés) : ni
+   * ajoutés à la watchlist, ni retirés de « Ma liste » parce qu'ils n'y sont pas.
+   */
+  locked?: { type: MediaType; ids: RemoteIds }[];
 }
 
 /** Envois vers le service. */
@@ -149,6 +154,7 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
   for (const m of remote.watchedMovies) { const c = clean(m.ids); keys.learn('movie', c.tmdb, c.imdb); }
   for (const s of remote.watchedShows) { const c = clean(s.ids); keys.learn('series', c.tmdb, c.imdb); }
   for (const l of remote.list) { const c = clean(l.ids); keys.learn(l.type, c.tmdb, c.imdb); }
+  for (const l of remote.locked ?? []) { const c = clean(l.ids); keys.learn(l.type, c.tmdb, c.imdb); }
   const titles = localTitles(local.progress, keys);
 
   // Vus côté service, par clé.
@@ -233,6 +239,12 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
   const finalLocal = new Set(L);
   const finalRemote = new Set(R);
   const watchedAnywhere = (k: string): boolean => remoteWatched.has(k) || (titles.get(k)?.finished.size ?? 0) > 0;
+  const locked = new Set<string>();
+  for (const l of remote.locked ?? []) {
+    const c = clean(l.ids);
+    const k = keys.key(l.type, c.tmdb, c.imdb);
+    if (k !== null) locked.add(k);
+  }
 
   for (const k of R) {
     if (L.has(k)) continue;
@@ -250,7 +262,7 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
     }
   }
   for (const k of L) {
-    if (R.has(k)) continue;
+    if (R.has(k) || locked.has(k)) continue;
     const row = localByKey.get(k)!;
     if (SR.has(k)) {
       // Retiré de la watchlist depuis la dernière synchro. Vu entre-temps : le service l'a retiré seul, on le garde, et

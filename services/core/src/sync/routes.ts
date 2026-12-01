@@ -7,9 +7,9 @@ import { sendEmpty, sendJson } from '../http/respond.js';
 import type { UserBackend } from '../user/repo.js';
 import { nowIso, scopeOf } from '../user/session.js';
 import { parseWith, UserApiError } from '../user/validation.js';
-import { openTokens, runTraktSync, sealTokens, servicesConfigured, SyncRunError, tokensOfTrakt, traktClient } from './run.js';
+import type { SyncProvider } from './provider.js';
+import { openTokens, runSync, sealTokens, servicesConfigured, syncProvider, SyncRunError } from './run.js';
 import { forgetNoLink } from './scrobble.js';
-import type { TraktClient } from './trakt.js';
 import { DEFAULT_SYNC_OPTIONS, parseOptions, type SyncService, viewOf } from './types.js';
 
 /**
@@ -43,10 +43,8 @@ export function registerSyncRoutes(router: App, deps: AppDeps, backend: UserBack
 
   const serviceOf = (c: Ctx): SyncService => parseWith(SERVICE, c.req.param('service'));
 
-  /** Client du service demandé ; Simkl arrive dans un second temps. */
-  async function clientFor(service: SyncService): Promise<TraktClient> {
-    if (service !== 'trakt') throw new UserApiError(501, 'sync_service_not_available');
-    const client = await traktClient(env(), fetchFn);
+  async function clientFor(service: SyncService): Promise<SyncProvider> {
+    const client = await syncProvider(service, env(), fetchFn);
     if (client === null) throw new UserApiError(503, 'sync_not_configured');
     return client;
   }
@@ -59,8 +57,7 @@ export function registerSyncRoutes(router: App, deps: AppDeps, backend: UserBack
     for (const service of ['trakt', 'simkl'] as const) {
       const link = links.find((l) => l.service === service);
       out[service] = {
-        // Simkl : identifiants acceptés dès maintenant, connexion livrée ensuite.
-        available: service === 'trakt' && configured[service],
+        available: configured[service],
         configured: configured[service],
         link: link === undefined ? null : viewOf(link),
       };
@@ -78,11 +75,12 @@ export function registerSyncRoutes(router: App, deps: AppDeps, backend: UserBack
     } catch {
       throw new UserApiError(502, 'sync_unavailable');
     }
-    const expiresAt = Date.now() + code.expires_in * 1000;
-    const pending = encryptJson({ d: code.device_code, e: expiresAt }, deps.secret, `${DEVICE_PURPOSE}:${service}:${profile.id}`);
+    const expiresAt = Date.now() + code.expiresIn * 1000;
+    const pending = encryptJson({ d: code.deviceCode, e: expiresAt }, deps.secret, `${DEVICE_PURPOSE}:${service}:${profile.id}`);
     return sendJson(c, {
-      userCode: code.user_code,
-      verificationUrl: code.verification_url,
+      userCode: code.userCode,
+      verificationUrl: code.verificationUrl,
+      ...(code.verificationUrlComplete ? { verificationUrlComplete: code.verificationUrlComplete } : {}),
       expiresAt: new Date(expiresAt).toISOString(),
       interval: code.interval,
       pending,
@@ -110,7 +108,7 @@ export function registerSyncRoutes(router: App, deps: AppDeps, backend: UserBack
       throw new UserApiError(502, 'sync_unavailable');
     }
     if (poll.status !== 'ok') return sendJson(c, { status: poll.status });
-    const tokens = tokensOfTrakt(poll.tokens);
+    const tokens = poll.tokens;
     const username = await client.username(tokens.access).catch(() => null);
     const previous = await users().syncLink(profile.id, service);
     const now = nowIso();
@@ -148,7 +146,7 @@ export function registerSyncRoutes(router: App, deps: AppDeps, backend: UserBack
     if (link === undefined) throw new UserApiError(404, 'sync_not_linked');
     const client = await clientFor(service);
     try {
-      const result = await runTraktSync(link, { users: users(), client, secret: deps.secret }, body?.force === true);
+      const result = await runSync(link, { users: users(), client, secret: deps.secret }, body?.force === true);
       const saved = await users().syncLink(profile.id, service);
       return sendJson(c, { ...result, link: saved === undefined ? null : viewOf(saved) });
     } catch (err) {
@@ -166,8 +164,8 @@ export function registerSyncRoutes(router: App, deps: AppDeps, backend: UserBack
     forgetNoLink(profile.id);
     // Révocation au mieux : le lien est déjà supprimé de notre côté.
     const tokens = openTokens(link.sealed, service, profile.id, deps.secret);
-    if (tokens !== null && service === 'trakt') {
-      const client = await traktClient(env(), fetchFn).catch(() => null);
+    if (tokens !== null) {
+      const client = await syncProvider(service, env(), fetchFn).catch(() => null);
       await client?.revoke(tokens.access).catch(() => undefined);
     }
     return sendEmpty(c, 204);
