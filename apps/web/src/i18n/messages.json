@@ -751,7 +751,7 @@
  ],
  "Affichage": [
   "src/sources/picker.js",
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/libraryPage.js"
  ],
  "Affiche une bannière en bas quand une nouvelle version est disponible.": [
@@ -795,7 +795,7 @@
   "src/ui/profile-editor.js"
  ],
  "Agenda": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Agrandir (I)": [
   "src/player/miniview.js"
@@ -1286,6 +1286,7 @@
  "Au cinéma": [
   "src/data/calendar.ts",
   "src/ui/fiche.js",
+  "src/ui/homeEditorial.js",
   "src/ui/tiles.js"
  ],
  "Au cinéma en ce moment": [
@@ -1541,6 +1542,7 @@
   "src/ui/settings-downloads.js"
  ],
  "Aucun visage assez net sur cette image.": [
+  "src/player/sessionWho.js",
   "src/player/whoView.ts"
  ],
  "Aucun visionnage dans l’historique de ce serveur.": [
@@ -1767,7 +1769,8 @@
  "Aujourd’hui": [
   "src/data/calendar.ts",
   "src/player/panels.js",
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
+  "src/ui/homeEditorial.js",
   "src/ui/shows.js"
  ],
  "Aujourd’hui · {ms}": [
@@ -2202,10 +2205,11 @@
  ],
  "Calendrier": [
   "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/topnav.js"
  ],
  "Calendrier · Laststream": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Calé automatiquement : {sign}{v} s{v2}.": [
   "src/player/sessionTracks.js"
@@ -2510,7 +2514,7 @@
  "Ce soir": [
   "src/data/calendar.ts",
   "src/data/homeSocial.ts",
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/ensembleTabs.js",
   "src/ui/eveningCard.js",
   "src/ui/shows.js",
@@ -2863,7 +2867,7 @@
   "src/player/panels.js",
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/common.js",
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/ensembleSide.js",
   "src/ui/eveningsPane.js",
   "src/ui/forum.js",
@@ -3084,7 +3088,7 @@
   "src/ui/partyCreate.js"
  ],
  "Choisis un jour pour voir toutes ses sorties. Une affiche grisée = déjà vu.": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Choisis un mot de passe": [
   "src/ui/foyer-join.js",
@@ -4662,7 +4666,7 @@
   "src/data/migration/addons.ts"
  ],
  "Déjà vu": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/friendLibrary.js"
  ],
  "Démarre la lecture sans passer par la liste des sources.": [
@@ -4748,7 +4752,7 @@
   "src/ui/admin/system.js"
  ],
  "Détail du jour": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Détail par groupe de routes": [
   "src/ui/admin/platform.js"
@@ -4956,6 +4960,9 @@
  ],
  "En ligne · regarde {title}": [
   "src/ui/ensembleSide.js"
+ ],
+ "En numérique": [
+  "src/ui/homeEditorial.js"
  ],
  "En panne": [
   "src/data/adminModel.ts"
@@ -5682,6 +5689,9 @@
  "Filtrer les résultats": [
   "src/ui/search.js"
  ],
+ "Filtrer les sorties": [
+  "src/ui/homeEditorial.js"
+ ],
  "Filtrer par action": [
   "src/ui/admin/system.js"
  ],
@@ -5692,7 +5702,7 @@
   "src/ui/shows.js"
  ],
  "Filtrer par type": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/friendLibrary.js"
  ],
  "Filtres": [
@@ -6710,6 +6720,7 @@
   "src/ui/search.js"
  ],
  "Je ne reconnais personne du casting avec certitude.": [
+  "src/player/sessionWho.js",
   "src/player/whoView.ts"
  ],
  "Je participe": [
@@ -6919,6 +6930,7 @@
   "src/ui/socialProfile.js"
  ],
  "La reconnaissance n’est pas disponible ici.": [
+  "src/player/sessionWho.js",
   "src/player/whoView.ts"
  ],
  "La remise du billet de parrainage vaut pour le tarif de base.": [
@@ -6947,6 +6959,9 @@
  ],
  "La synchro s’arrête pour ce profil. Rien n’est effacé, ni ici ni sur {s}.": [
   "src/ui/syncTrakt.js"
+ ],
+ "La sélection de la semaine": [
+  "src/ui/homeEditorial.js"
  ],
  "La taille de cette saison est introuvable : le téléchargement n’est pas lancé.": [
   "src/ui/downloadBtn.js"
@@ -7777,7 +7792,7 @@
   "src/ui/eveningsPane.js"
  ],
  "Les sorties de ce que tu suis": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Les sources au-dessus de cette qualité sont masquées.": [
   "src/ui/settings.js"
@@ -8500,13 +8515,13 @@
   "src/ui/soon.js"
  ],
  "Me rappeler": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/events.js",
   "src/ui/fiche.js",
   "src/ui/tiles.js"
  ],
  "Me rappeler :": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/tiles.js"
  ],
  "Meilleur résultat": [
@@ -8906,13 +8921,13 @@
   "src/ui/partypanel.js"
  ],
  "Mois": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Mois précédent": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Mois suivant": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Mon année en films et séries": [
   "src/ui/retro.js"
@@ -9372,6 +9387,7 @@
   "src/ui/tiles.js"
  ],
  "Nouvelle série": [
+  "src/ui/homeEditorial.js",
   "src/ui/tiles.js"
  ],
  "Nova": [
@@ -9529,7 +9545,7 @@
  ],
  "Ouvrir la fiche": [
   "src/ui/admin-palette.js",
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Ouvrir la fiche : {title}": [
   "src/ui/sharedList.js"
@@ -9550,7 +9566,7 @@
   "src/ui/addonFiche.js"
  ],
  "Ouvrir l’épisode": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Ouvrir un salon pour ce titre": [
   "src/ui/watchWith.js"
@@ -10302,7 +10318,7 @@
  ],
  "Prochainement": [
   "src/ui/fiche.js",
-  "src/ui/home.js",
+  "src/ui/homeEditorial.js",
   "src/ui/tiles.js"
  ],
  "Prochainement, le {upDate}": [
@@ -10772,13 +10788,13 @@
   "src/ui/migrationReport.js"
  ],
  "Rappel activé": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/events.js",
   "src/ui/fiche.js",
   "src/ui/tiles.js"
  ],
  "Rappel activé :": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/tiles.js"
  ],
  "Rappel retiré": [
@@ -11425,6 +11441,9 @@
  "Reçu des pairs": [
   "src/ui/guestplayer.js"
  ],
+ "Rien ce jour-là": [
+  "src/ui/homeEditorial.js"
+ ],
  "Rien de disponible maintenant dans ce filtre.": [
   "src/ui/libraryPage.js"
  ],
@@ -11435,10 +11454,10 @@
   "src/ui/homeSocialRows.js"
  ],
  "Rien de prévu ce jour-là…": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Rien de prévu ce mois-ci pour les titres et personnes que tu suis.": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Rien de prévu ce soir": [
   "src/ui/eveningsPane.js"
@@ -12062,7 +12081,7 @@
   "src/ui/watched.js"
  ],
  "Saison {n}": [
-  "src/ui/home.js",
+  "src/ui/homeEditorial.js",
   "src/ui/partyCreate.js"
  ],
  "Saison {season_number}": [
@@ -12625,6 +12644,9 @@
  "Sortie le <strong>{releaseFR}</strong> · {releaseFR2}": [
   "src/ui/fiche.js"
  ],
+ "Sorties de la semaine": [
+  "src/ui/homeEditorial.js"
+ ],
  "Source": [
   "src/player/panels.js",
   "src/player/sessionState.js",
@@ -13169,6 +13191,7 @@
   "src/ui/discover.js",
   "src/ui/friendLibrary.js",
   "src/ui/hidden.js",
+  "src/ui/homeEditorial.js",
   "src/ui/kids.js",
   "src/ui/libraryPage.js",
   "src/ui/parties.js",
@@ -13861,6 +13884,7 @@
   "src/ui/collections.js",
   "src/ui/friendLibrary.js",
   "src/ui/hidden.js",
+  "src/ui/homeEditorial.js",
   "src/ui/libraryPage.js",
   "src/ui/parties.js",
   "src/ui/person.js",
@@ -14199,7 +14223,7 @@
   "src/ui/socialChat.js"
  ],
  "Tu ne suis encore rien. Utilise « Suivre » sur une fiche, une affiche ou une personnalité pour la retrouver ici.": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Tu ne suis plus ce titre": [
   "src/ui/follows.js"
@@ -14817,7 +14841,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Voir la diffusion": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Voir la fiche": [
   "src/ui/ctxmenu.js",
@@ -15123,7 +15147,7 @@
   "src/ui/person.js"
  ],
  "août": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/retro.js",
   "src/ui/stats.js"
  ],
@@ -15262,6 +15286,7 @@
   "src/ui/socialProfileModel.js"
  ],
  "dans le rôle de {role}": [
+  "src/player/sessionWho.js",
   "src/player/whoView.ts"
  ],
  "dans un titre": [
@@ -15326,7 +15351,7 @@
   "src/ui/stats.js"
  ],
  "décembre": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/retro.js"
  ],
  "déjà en cache": [
@@ -15458,7 +15483,7 @@
   "src/ui/stats.js"
  ],
  "février": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/retro.js"
  ],
  "gardé pour les prochains épisodes": [
@@ -16279,6 +16304,7 @@
   "src/player/webaudio/controller.ts"
  ],
  "{n} acteur reconnu\u0005{n} acteurs reconnus": [
+  "src/player/sessionWho.js",
   "src/player/whoView.ts"
  ],
  "{n} ami{v} choisi{v} (de {GROUP_MEMBERS_MIN} à {GROUP_MEMBERS_MAX})": [
