@@ -10151,7 +10151,7 @@
  ],
  "Prochainement": [
   "src/ui/fiche.js",
-  "src/ui/home.js",
+  "src/ui/homeEditorial.js",
   "src/ui/tiles.js"
  ],
  "Prochainement, le {upDate}": [
@@ -11866,7 +11866,7 @@
   "src/ui/watched.js"
  ],
  "Saison {n}": [
-  "src/ui/home.js",
+  "src/ui/homeEditorial.js",
   "src/ui/partyCreate.js"
  ],
  "Saison {season_number}": [
