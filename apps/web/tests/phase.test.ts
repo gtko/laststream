@@ -21,6 +21,7 @@ describe('états du lecteur : chargement → prêt', () => {
     expect(shouldBeReady({ duration: 1440, buffering: true })).toBe(false); // métadonnées lues, première image pas encore
     expect(shouldBeReady({ duration: 1440, buffering: false })).toBe(true);
     expect(shouldBeReady({ duration: 1440, buffering: false, paused: true })).toBe(true); // lecture automatique bloquée par le navigateur
+    expect(shouldBeReady({ duration: 1440, buffering: false, waitingFrame: true })).toBe(false); // mpv : première image pas encore dessinée
     expect(shouldBeReady({ duration: 0, buffering: false })).toBe(false);
   });
 

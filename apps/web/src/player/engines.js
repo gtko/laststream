@@ -323,6 +323,9 @@ export class HtmlEngine extends Emitter {
   }
 }
 
+/** Coque qui annonce la première image mais ne l'a pas fait : la page devient transparente quand même après ce délai (ms). */
+const FRAME_FALLBACK_MS = 10000;
+
 /** mpv piloté par la coque Windows : la fenêtre mpv est sous la page, rendue transparente pendant la lecture. */
 export class MpvEngine extends Emitter {
   constructor(ipc, container) {
@@ -336,6 +339,12 @@ export class MpvEngine extends Emitter {
     this.version = '';
     this.transparent = false;
     this.coverWait = null; // attente de body.lp-covered avant la première image (showVideo)
+    // Première image annoncée par la coque (`mpv-event-video-ready`, LAST-1686). Une coque qui ne l'envoie pas garde l'ancien
+    // signal (`video-params`). Voir onVideoReady.
+    this.frameEvents = false; // la coque annonce la première image
+    this.frameLoad = 0; // numéro du dernier chargement annoncé (ready=false)
+    this.frameShown = false; // première image du chargement en cours affichée par mpv
+    this.frameTimer = null; // repli si l'annonce ne vient jamais
     this.miniRect = null; // vignette du mini-lecteur (px de la fenêtre) ; null : plein lecteur
     this.margins = { ...ZERO_MARGINS }; // dernières marges envoyées à mpv
     this.hole = new PageHole();
@@ -343,6 +352,7 @@ export class MpvEngine extends Emitter {
     this.lastEmit = 0;
     ['time-pos', 'volume', 'pause', 'seeking', 'eof-reached', 'duration', 'track-list', 'paused-for-cache', 'demuxer-cache-time', 'aid', 'sid', 'speed', 'mute', 'mpv-version', 'video-params'].forEach((n) => ipc.send('mpv-observe-prop', n));
     ipc.on('mpv-prop-change', (a) => this.onProp(a));
+    ipc.on('mpv-event-video-ready', (a) => this.onVideoReady(a));
     ipc.on('mpv-event-ended', (a) => {
       if (!this.live) return;
       if (a && a.error) this.emit('error', new Error('mpv:' + (a.error.message || a.error)));
@@ -360,7 +370,7 @@ export class MpvEngine extends Emitter {
     if (!this.live) return;
     this.p[a.name] = a.data;
     // Paramètres vidéo connus : mpv a configuré sa sortie, la page peut devenir transparente (voir showVideo).
-    if (a.name === 'video-params' && a.data) this.showVideo();
+    if (a.name === 'video-params' && a.data) this.onVideoParams();
     if (a.name === 'track-list') { this.emit('tracks'); }
     if (a.name === 'aid' || a.name === 'sid') {
       // mpv ne ré-émet pas `track-list` quand la piste change : on aligne les indicateurs `selected` pour que le panneau suive.
@@ -372,6 +382,45 @@ export class MpvEngine extends Emitter {
     if (a.name === 'duration' && a.data > 0 && !this.loaded) { this.loaded = true; this.emit('ready'); }
     const now = Date.now();
     if (a.name !== 'time-pos' || now - this.lastEmit > 250) { this.lastEmit = now; this.emit('state'); }
+  }
+
+  /**
+   * `mpv-event-video-ready {loadId, ready}` : `ready=false` au début de chaque chargement (et arrêt), `true` à la première image
+   * de ce chargement. `video-params` arrive plus tôt, dès que la sortie vidéo est configurée : rendre la page transparente à ce
+   * moment laissait voir le bureau derrière la fenêtre (rien n'est encore dessiné), longtemps quand mpv cherche la position de reprise.
+   */
+  onVideoReady(a) {
+    if (!a) return;
+    this.frameEvents = true;
+    const id = Number(a.loadId) || 0;
+    if (!a.ready) {
+      this.frameLoad = id;
+      this.frameShown = false;
+      return;
+    }
+    // Annonce d'un chargement remplacé entre-temps : ignorée.
+    if (id !== this.frameLoad || this.frameShown) return;
+    this.markFrame();
+  }
+
+  /** Paramètres vidéo connus : la page attend encore la première image si la coque l'annonce (repli au bout de FRAME_FALLBACK_MS). */
+  onVideoParams() {
+    if (!this.frameEvents || this.frameShown) { this.showVideo(); return; }
+    if (!this.frameTimer) this.frameTimer = setTimeout(() => { this.frameTimer = null; if (this.live && !this.frameShown) this.markFrame(); }, FRAME_FALLBACK_MS);
+  }
+
+  markFrame() {
+    clearTimeout(this.frameTimer);
+    this.frameTimer = null;
+    this.frameShown = true;
+    if (this.p['video-params']) this.showVideo();
+    // Le chargeur (fanart du film) attend aussi cette image : refreshUI réévalue la sortie du chargement.
+    this.emit('state');
+  }
+
+  /** Vrai tant que mpv n'a pas affiché la première image du chargement en cours (coque qui l'annonce seulement). */
+  waitingFrame() {
+    return this.frameEvents && !this.frameShown;
   }
 
   /**
@@ -443,6 +492,14 @@ export class MpvEngine extends Emitter {
     this.p.duration = 0;
     this.p.seeking = false;
     this.p['paused-for-cache'] = false;
+    this.p['video-params'] = null;
+    // Nouveau fichier (changement de source, épisode suivant) : la page redevient opaque jusqu'à sa première image, sinon le
+    // bureau apparaissait derrière la fenêtre le temps que mpv ouvre le fichier.
+    this.frameShown = false;
+    clearTimeout(this.frameTimer);
+    this.frameTimer = null;
+    this.clearCoverWait();
+    if (this.transparent) { this.container.classList.remove('is-video'); this.setTransparent(false); }
     this.ipc.send('mpv-command', ['stop']);
     // Pas de transparence ici : elle arrive avec la première image (showVideo).
     // La syntaxe de loadfile dépend de la version de mpv, annoncée juste après l'observation de `mpv-version`.
@@ -474,6 +531,8 @@ export class MpvEngine extends Emitter {
   destroy() {
     this.live = false;
     this.clearCoverWait();
+    clearTimeout(this.frameTimer);
+    this.frameTimer = null;
     this.ipc.send('mpv-command', ['stop']);
     this.container.classList.remove('is-video');
     this.setTransparent(false);
@@ -499,6 +558,7 @@ export class MpvEngine extends Emitter {
       ended: false,
       seeking: !!p.seeking,
       buffering: !!p['paused-for-cache'],
+      waitingFrame: this.waitingFrame(),
       buffered: cache ? [[0, cache]] : [],
       cacheTime: cache,
       volume: (p.volume || 0) / 100,

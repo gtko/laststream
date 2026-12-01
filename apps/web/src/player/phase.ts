@@ -14,11 +14,13 @@ export interface MediaSnapshot {
   duration: number;
   buffering: boolean;
   paused?: boolean;
+  /** Moteur de la coque (mpv) : première image pas encore affichée ; le chargeur (fanart) reste devant le bureau. */
+  waitingFrame?: boolean;
 }
 
 /** Première image prête : durée connue et plus de tampon à remplir (lecture lancée, ou en pause si le navigateur attend un geste). */
 export function shouldBeReady(st: MediaSnapshot): boolean {
-  return st.duration > 0 && !st.buffering;
+  return st.duration > 0 && !st.buffering && !st.waitingFrame;
 }
 
 export interface LoadingGate {
