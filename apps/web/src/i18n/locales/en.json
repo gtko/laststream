@@ -344,6 +344,7 @@
  "Aperçu du profil": "Profile preview",
  "Aperçu sur la barre": "Preview on the bar",
  "Aperçu vidéo sans son": "Silent video preview",
+ "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": "Silent video previews when hovering a poster, on the home screen and behind the title page. Always off in data saver mode.",
  "Apex": "Apex",
  "App": "App",
  "Appareil du compte": "Account device",
@@ -576,6 +577,7 @@
  "Bande-annonce avec son": "Trailer with sound",
  "Bande-annonce en arrière-plan, sans son": "Trailer in the background, muted",
  "Bande-annonce indisponible": "Trailer unavailable",
+ "Bandes-annonces en fond": "Background trailers",
  "Bandes-annonces et bonus": "Trailers and extras",
  "Bandes-annonces et synopsis": "Trailers and synopses",
  "Bannière": "Banner",
@@ -1440,6 +1442,7 @@
  "Déverrouille ton profil avec ton code PIN, puis réessaie.": "Unlock your profile with your PIN code, then try again.",
  "Déverrouiller": "Unlock",
  "D’après la dernière lecture de chaque titre, à l’heure locale.": "Based on the last play of each title, in local time.",
+ "D’après ta description": "Based on your description",
  "E-mail Stremio": "Stremio email",
  "E-mail ou mot de passe Stremio incorrect.": "Wrong Stremio email or password.",
  "EPG reconstruit": "EPG rebuilt",
@@ -1796,6 +1799,7 @@
  "Hôte : {host}": "Host: {host}",
  "Hôte : {host} · {count}/{maxParticipants} participant": "Host: {host} · {count}/{maxParticipants} participant",
  "Hôte</em>": "Host</em>",
+ "IA": "AI",
  "IMDb (nouvel onglet)": "IMDb (new tab)",
  "IMDb {imdb}": "IMDb {imdb}",
  "Identicon": "Identicon",
@@ -1981,6 +1985,7 @@
  "Japon": "Japan",
  "Japonais": "Japanese",
  "Jaune": "Yellow",
+ "Je cherche d’après ta description…": "Searching from your description…",
  "Je participe": "I’m in",
  "Je suis le titulaire du compte": "I’m the account holder",
  "Je viens": "I’m coming",
@@ -4885,6 +4890,10 @@
  "{n} titre réaffiché\u0005{n} titres réaffichés": {
   "one": "{n} title shown again",
   "other": "{n} titles shown again"
+ },
+ "{n} titre trouvé d’après ta description\u0005{n} titres trouvés d’après ta description": {
+  "one": "{n} title found from your description",
+  "other": "{n} titles found from your description"
  },
  "{n} titres de liste": "{n} list titles",
  "{n} titres et plus": "{n} titles and more",
