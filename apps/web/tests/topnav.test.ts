@@ -56,11 +56,11 @@ describe('barre du haut : liens', () => {
     expect($('.brand').getAttribute('href')).toBe('#/');
   });
 
-  it('menu Explorer : Ma liste, Collections, Découvrir, Calendrier ; plus de Services', () => {
+  it('menu Explorer : Ma liste, Collections, Découvrir, Choisir pour moi, Calendrier ; plus de Services', () => {
     const items = labels('#nav-explore .nav-pop-list:not(.nav-pop-compact) a');
-    expect(items).toEqual(['Ma liste', 'Collections', 'Découvrir', 'Calendrier']);
+    expect(items).toEqual(['Ma liste', 'Collections', 'Découvrir', 'Choisir pour moi', 'Calendrier']);
     expect(items).not.toContain('Services');
-    expect($$('#nav-explore .nav-pop-list:not(.nav-pop-compact) svg')).toHaveLength(4);
+    expect($$('#nav-explore .nav-pop-list:not(.nav-pop-compact) svg')).toHaveLength(5);
     expect($('#nav-explore [href="#/services"]')).toBeNull();
   });
 
