@@ -16827,6 +16827,9 @@
  "{name} pilote Laststream": [
   "src/remote/screen.ts"
  ],
+ "{name} probablement ({pct} %), voir le détail": [
+  "src/player/whoView.ts"
+ ],
  "{name} te recommande": [
   "src/ui/publicTitle.js"
  ],

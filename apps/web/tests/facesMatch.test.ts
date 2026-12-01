@@ -26,7 +26,7 @@ describe('matchFaces', () => {
   });
 
   it('ne nomme personne quand deux acteurs sont trop proches l’un de l’autre', () => {
-    const out = matchFaces([{ box: box(0), descriptor: v(0.5, 0, 0) }], refs);
+    const out = matchFaces([{ box: box(0), descriptor: v(0.45, 0, 0) }], refs);
     expect(out[0].person).toBeNull();
   });
 
@@ -66,15 +66,49 @@ describe('outils', () => {
 
 describe('candidats et nouvelles règles', () => {
   it('visage incertain : les acteurs ressemblants, du plus proche au moins proche, avec une ressemblance', () => {
-    const out = matchFaces([{ box: box(0), descriptor: v(0.5, 0, 0) }], refs);
+    const out = matchFaces([{ box: box(0), descriptor: v(0.45, 0, 0) }], refs);
     expect(out[0].person).toBeNull();
-    expect(out[0].candidates.map((c) => c.person.name)).toEqual(['Bob', 'Alice']);
+    expect(out[0].likely).toBe(false);
+    expect(out[0].candidates.map((c) => c.person.name)).toEqual(['Alice', 'Bob']);
     expect(out[0].candidates[0].likeness).toBeGreaterThan(out[0].candidates[1].likeness);
   });
 
   it('un peu plus loin mais très nettement devant le suivant : nommé', () => {
     const out = matchFaces([{ box: box(0), descriptor: v(0, 0.58, 0) }], refs);
     expect(out[0].person && out[0].person.name).toBe('Alice');
+  });
+
+  it('pas sûr mais nettement en tête (74 % contre 53 %) : nom annoncé comme probable', () => {
+    const three: CastRef[] = [
+      { person: alice, descriptors: [v(0.504, 0, 0)] },
+      { person: bob, descriptors: [v(-0.588, 0, 0)] },
+      { person: { id: 4, name: 'Carol', role: '' }, descriptors: [v(0, 0.62, 0)] },
+    ];
+    const out = matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], three);
+    expect(out[0].person && out[0].person.name).toBe('Alice');
+    expect(out[0].likely).toBe(true);
+    expect(out[0].candidates.map((c) => c.likeness)).toEqual([74, 53, 45]);
+  });
+
+  it('nom sûr : pas marqué probable', () => {
+    const out = matchFaces([{ box: box(0), descriptor: v(0.05, 0, 0) }], refs);
+    expect(out[0].likely).toBe(false);
+  });
+
+  it('en tête mais trop faible (moins de 60 %) : non identifié', () => {
+    const weak: CastRef[] = [{ person: alice, descriptors: [v(0.6, 0, 0)] }, { person: bob, descriptors: [v(-0.75, 0, 0)] }];
+    const out = matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], weak);
+    expect(out[0].person).toBeNull();
+    expect(out[0].likely).toBe(false);
+  });
+
+  it('un nom sûr passe avant le même nom probable sur un autre visage', () => {
+    const two: CastRef[] = [{ person: alice, descriptors: [v(0, 0, 0)] }, { person: bob, descriptors: [v(0.6, 0, 0)] }];
+    // Visage de gauche : Alice probable (0,45 contre 0,53), plus proche que le visage de droite, où Alice est sûre (0,5 contre 1,1).
+    const out = matchFaces([{ box: box(0), descriptor: v(0.2347, 0.384, 0) }, { box: box(100), descriptor: v(-0.5, 0, 0) }], two);
+    expect(out[1].person && out[1].person.name).toBe('Alice');
+    expect(out[0].person).toBeNull();
+    expect(out[0].likely).toBe(false);
   });
 
   it('trop loin de tous : ni nom ni candidat', () => {

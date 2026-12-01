@@ -61,6 +61,22 @@ const MAX_PEOPLE = 40;
 
 const personOf = (c, role) => ({ id: c.id, name: c.name || '', role: role || '', photo: IMG('w185', c.profile_path) });
 
+/** Nom écrit dans un autre alphabet que le latin (devanagari, kanji, cyrillique…). */
+const NOT_LATIN = /[^\u0000-\u024F\u1E00-\u1EFF\s.'’·-]/;
+
+/**
+ * TMDB donne parfois le nom d'un acteur dans son alphabet d'origine (विद्युत जामवाल, 後藤洋央紀) : on prend alors sa première
+ * forme latine parmi ses autres noms (also_known_as). Garde le nom d'origine si TMDB n'en a pas.
+ */
+async function latinNames(people) {
+  await Promise.all(people.filter((x) => NOT_LATIN.test(x.name)).map(async (x) => {
+    const r = await tmdb('person/' + x.id).catch(() => null);
+    const alt = r && Array.isArray(r.also_known_as) ? r.also_known_as.find((n) => typeof n === 'string' && n.trim() && !NOT_LATIN.test(n)) : null;
+    if (alt) x.name = alt.trim();
+  }));
+  return people;
+}
+
 /**
  * Casting élargi pour une série : acteurs et invités de l'épisode en cours (souvent absents du casting principal), puis
  * casting de toutes les saisons (par nombre d'épisodes). Film : son casting. Une fois par lecture et par épisode.
@@ -75,7 +91,7 @@ function wideCast(p) {
     const add = (person) => {
       if (!person || person.id == null || !person.photo || seen.has(String(person.id))) return;
       seen.add(String(person.id));
-      out.push(person);
+      out.push({ ...person });
     };
     if (p.req && p.req.type === 'tv' && p.req.id != null) {
       const id = p.req.id;
@@ -91,7 +107,7 @@ function wideCast(p) {
         for (const c of ranked) add(personOf(c, c.roles && c.roles[0] ? c.roles[0].character : ''));
       }
     } else base.forEach(add);
-    return out.slice(0, MAX_PEOPLE);
+    return latinNames(out.slice(0, MAX_PEOPLE));
   })().catch(() => base);
   p.whoWide = { key, list };
   return list;
@@ -246,7 +262,8 @@ export async function onNativeWhoFrame(engine, d) {
     reply(
       matches.map((m) => ({
         x: m.box.x / W, y: m.box.y / H, w: m.box.width / W, h: m.box.height / H,
-        name: m.person ? m.person.name : '',
+        // Nom probable sans être sûr : son score à côté, comme sur le web.
+        name: m.person ? m.person.name + (m.likely && m.candidates[0] ? ' · ' + m.candidates[0].likeness + ' %' : '') : '',
         role: m.person && m.person.role ? tr('dans le rôle de {role}', { role: m.person.role }) : '',
         personId: m.person ? String(m.person.id) : '',
       })),

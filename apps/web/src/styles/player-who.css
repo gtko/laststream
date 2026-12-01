@@ -16,6 +16,7 @@
 .lp-who-tag { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 120px; max-width: 220px; padding: 6px 12px; border-radius: 12px; background: rgba(12, 12, 16, 0.86); backdrop-filter: blur(8px); text-align: center; line-height: 1.25; white-space: normal; pointer-events: none; }
 .lp-who-face.is-above .lp-who-tag { top: auto; bottom: calc(100% + 8px); }
 .lp-who-tag b { font-size: 14px; font-weight: 700; }
+.lp-who-tag-pct { margin-left: 6px; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.6); font-variant-numeric: tabular-nums; }
 .lp-who-tag em { font-style: normal; font-size: 12px; color: rgba(255, 255, 255, 0.72); }
 .lp-who-face.is-unknown .lp-who-tag b { color: rgba(255, 255, 255, 0.85); }
 .lp-who-face.is-sel .lp-who-tag { background: rgba(12, 12, 16, 0.95); box-shadow: 0 0 0 1px var(--accent, #ff5a36); }

@@ -5498,6 +5498,7 @@
  "Rappel tard le soir": "Late-night reminder",
  "Saison finie vers {heure} si tu enchaînes": "Season done around {heure} if you binge it",
  "Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.": "Late at night, the next episode doesn’t start on its own: the card shows what time it would end and asks if you want to keep going.",
+ "{name} probablement ({pct} %), voir le détail": "{name}, probably ({pct}%), see details",
  "Activation…": "Turning on…",
  "Cet appareil ne peut pas recevoir de notifications push.": "This device can’t receive push notifications.",
  "Cet appareil n’est plus abonné : réactive les notifications.": "This device is no longer subscribed: turn notifications back on.",

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.117 – 2026-12-01
+
+- LAST-1703 Heure de fin du film ou de l'épisode : lecteur, fiches, séries, rappel tard le soir (#124) — @gtko
+
 ## v1.0.116 – 2026-12-01
 
 - LAST-1692 « Qui est à l'écran ? » v2 : analyse à la pause, visages entourés, panneau de détail (#123) — @gtko
