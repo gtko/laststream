@@ -32,7 +32,7 @@ beforeAll(async () => {
   // Le runtime Capacitor expose aussi `window.Capacitor` (lu par servedByLastAddon) : on le simule, en empêchant
   // le module @capacitor/core de le remplacer par son objet web à son initialisation.
   const nativeCapacitor = { isNativePlatform: () => true };
-  Object.defineProperty(globalThis, 'Capacitor', { configurable: true, get: () => nativeCapacitor, set: () => undefined });
+  Object.defineProperty(globalThis, 'Capacitor', { configurable: true, get: () => nativeCapacitor, set() {} });
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   localStorage.setItem('laststream.lastaddon', JSON.stringify({ mode: 'public', base: PUBLIC_BASE, config: 'CFG' }));

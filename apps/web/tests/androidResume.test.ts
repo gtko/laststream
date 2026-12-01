@@ -75,7 +75,7 @@ function fakeAccount(opts: { gate?: Promise<void>; down?: () => boolean } = {}) 
   const acc = { items: [] as Array<Record<string, unknown>>, puts: 0 };
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const u = new URL(url);
-    if (init?.method === 'PUT' && /\/progress$/.test(u.pathname)) {
+    if (init?.method === 'PUT' && u.pathname.endsWith('/progress')) {
       acc.puts += 1;
       await opts.gate;
       if (opts.down?.()) return json({ error: 'network' }, 503);
@@ -83,8 +83,8 @@ function fakeAccount(opts: { gate?: Promise<void>; down?: () => boolean } = {}) 
       acc.items = [{ type: b.type, tmdbId: b.tmdbId, positionSec: b.positionSec, durationSec: b.durationSec, updatedAt: new Date(T0).toISOString() }];
       return json({});
     }
-    if (/\/continue$/.test(u.pathname)) return json({ items: acc.items });
-    if (/\/library$/.test(u.pathname)) return json({ items: [] });
+    if (u.pathname.endsWith('/continue')) return json({ items: acc.items });
+    if (u.pathname.endsWith('/library')) return json({ items: [] });
     const m = /\/lt\/tmdb\/(movie|tv)\/(\d+)$/.exec(u.pathname);
     if (m) return json({ id: Number(m[2]), title: 'Titre ' + m[2], name: 'Titre ' + m[2], poster_path: '/p.jpg', backdrop_path: '/b.jpg' });
     return json({ error: 'not_found' }, 404);

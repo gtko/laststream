@@ -58,7 +58,7 @@ function mockFetch(url: string, init?: RequestInit): Response {
   const method = (init?.method ?? 'GET').toUpperCase();
   if (u.pathname.startsWith('/user/')) {
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
-    if (method === 'PUT' && /\/watched$/.test(u.pathname)) {
+    if (method === 'PUT' && u.pathname.endsWith('/watched')) {
       watchCalls += 1;
       const refused = watchCalls === failCall;
       sent.push({ method, url: u.pathname, body, status: refused ? 500 : 204 });
@@ -66,8 +66,8 @@ function mockFetch(url: string, init?: RequestInit): Response {
     }
     sent.push({ method, url: u.pathname, body, status: 200 });
     if (method === 'GET' && /\/watched\/series\/\d+$/.test(u.pathname)) return json({ episodes: [] });
-    if (method === 'GET' && /\/continue$/.test(u.pathname)) return json({ items: [] });
-    if (method === 'GET' && /\/library$/.test(u.pathname)) return json({ items: [] });
+    if (method === 'GET' && u.pathname.endsWith('/continue')) return json({ items: [] });
+    if (method === 'GET' && u.pathname.endsWith('/library')) return json({ items: [] });
     return json({ error: 'not_found' }, 404);
   }
   const lt = '/' + CFG + '/lt/';

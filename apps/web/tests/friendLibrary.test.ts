@@ -69,9 +69,7 @@ vi.mock('../src/ui/socialHooks.js', async (importOriginal) => ({
 const tileKeys = () => Array.from(detail().querySelectorAll<HTMLElement>('[data-fr-key]')).map((e) => e.dataset.frKey);
 const type = (el: HTMLInputElement, v: string) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
 
-const API = [
-  ...ITEMS.map((x, i) => ({ ...x, addedAt: '2026-01-0' + (9 - i) })),
-];
+const API = ITEMS.map((x, i) => ({ ...x, addedAt: '2026-01-0' + (9 - i) }));
 
 describe('écran #/friend/<pid>', () => {
   let show: (pid: string) => void;

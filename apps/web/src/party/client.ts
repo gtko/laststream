@@ -316,7 +316,7 @@ export class PartyClient {
         this.participants = msg.participants;
         this.chat = (msg.chat ?? []).slice(-CHAT_MEMORY_LINES);
         this.state = msg.state;
-        this.settings = { ...DEFAULT_SETTINGS, ...(msg.settings ?? {}) };
+        this.settings = { ...DEFAULT_SETTINGS, ...msg.settings };
         this.v3 = msg.settings !== undefined && msg.settings !== null;
         this.countdownAt = typeof msg.countdownAt === 'number' ? msg.countdownAt : null;
         this.vote = Array.isArray(msg.vote) ? msg.vote : null;
@@ -378,7 +378,7 @@ export class PartyClient {
         this.emit('react', { user: msg.user, by: typeof msg.by === 'string' ? msg.by : msg.user, emoji: msg.emoji, at: msg.at, pos: typeof msg.pos === 'number' ? msg.pos : null });
         break;
       case 'settings':
-        this.settings = { ...DEFAULT_SETTINGS, ...(msg.settings ?? {}) };
+        this.settings = { ...DEFAULT_SETTINGS, ...msg.settings };
         this.emit('settings', this.settings);
         break;
       case 'prep':

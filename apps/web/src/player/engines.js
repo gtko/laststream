@@ -482,7 +482,7 @@ export class NativeEngine extends Emitter {
     media('error', (d) => this.emit('error', new Error('native:' + (d.code || 'inconnue'))));
     // La fermeture par l'utilisateur est toujours transmise, même si la session prépare déjà une autre source.
     // Activité fermée : la position reçue est la dernière ; elle ne doit plus avancer avec l'horloge.
-    plugin.addListener('closed', (d) => { this.intent = null; this.setState({ ...(d || {}), paused: true }); this.emit('closed', d); }).catch(() => {});
+    plugin.addListener('closed', (d) => { this.intent = null; this.setState({ ...d, paused: true }); this.emit('closed', d); }).catch(() => {});
     on('selectSource', (d) => this.emit('selectSource', d));
     on('selectEpisode', (d) => this.emit('selectEpisode', d));
     on('loadSeason', (d) => this.emit('loadSeason', d));

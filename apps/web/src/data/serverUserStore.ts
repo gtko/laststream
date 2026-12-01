@@ -114,7 +114,7 @@ export class ServerUserStore implements UserStore {
    * qui partirait avant renverrait l'ancien état du compte et effacerait la fin de lecture qui vient d'être écrite.
    */
   private async settle(): Promise<void> {
-    while (this.inflight.size) await Promise.allSettled([...this.inflight]);
+    while (this.inflight.size) await Promise.allSettled(this.inflight);
     for (const [key, u] of [...this.unsynced]) {
       try {
         await putProgress(u.profileId, u.body);
@@ -349,7 +349,7 @@ export class ServerUserStore implements UserStore {
    */
   private async reconcileWatched(key: string): Promise<void> {
     if (!this.watchedApi) return;
-    while (this.inflight.size) await Promise.allSettled([...this.inflight]);
+    while (this.inflight.size) await Promise.allSettled(this.inflight);
     const [type, id] = key.split(':');
     try {
       const res = await getWatched(this.active.id, type === 'tv' ? 'series' : 'movie', Number(id));

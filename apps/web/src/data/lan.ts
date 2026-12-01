@@ -6,14 +6,14 @@ export function isLanHost(hostname: string): boolean {
   const h = hostname.trim().toLowerCase().replace(/^\[|\]$/g, '');
   if (!h) return false;
   if (h === 'localhost' || h === '::1') return true;
-  if (/^(fc|fd)[0-9a-f]{2}:/.test(h) || /^fe80:/.test(h)) return true;
+  if (/^(fc|fd)[0-9a-f]{2}:/.test(h) || h.startsWith('fe80:')) return true;
   const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
   if (m) {
     const [a, b] = [Number(m[1]), Number(m[2])];
     if (m.slice(1).some((x) => Number(x) > 255)) return false;
     return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254);
   }
-  return /\.local$/.test(h);
+  return h.endsWith('.local');
 }
 
 /** `http://` n'est permis que vers le réseau local ; `https://` toujours. */

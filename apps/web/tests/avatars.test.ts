@@ -17,9 +17,9 @@ const DICEBEAR = join(__dirname, '..', 'node_modules', '@dicebear');
 function packageLicense(id: string): AvatarLicense | 'autre' {
   const text = readFileSync(join(DICEBEAR, id, 'LICENSE'), 'utf8');
   const line = /License: (.*)/.exec(text)?.[1] ?? '';
-  if (/^CC0 1\.0/.test(line)) return 'cc0';
-  if (/^CC BY 4\.0/.test(line)) return 'cc-by';
-  if (/^Free for personal and commercial use/.test(line)) return 'libre';
+  if (line.startsWith('CC0 1.0')) return 'cc0';
+  if (line.startsWith('CC BY 4.0')) return 'cc-by';
+  if (line.startsWith('Free for personal and commercial use')) return 'libre';
   return 'autre';
 }
 

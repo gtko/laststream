@@ -176,11 +176,11 @@ describe('synchro avec le compte (ServerUserStore.refresh)', () => {
 
   const remoteFetch = (continueItems: unknown[], gate?: Promise<void>) => vi.fn(async (url: string) => {
     const u = new URL(url);
-    if (/\/continue$/.test(u.pathname)) {
+    if (u.pathname.endsWith('/continue')) {
       if (gate) await gate;
       return json({ items: continueItems });
     }
-    if (/\/library$/.test(u.pathname)) return json({ items: [] });
+    if (u.pathname.endsWith('/library')) return json({ items: [] });
     const m = /\/lt\/tmdb\/(movie|tv)\/(\d+)$/.exec(u.pathname);
     if (m) return json({ id: Number(m[2]), title: 'Titre ' + m[2], name: 'Titre ' + m[2], poster_path: '/p.jpg', backdrop_path: '/b.jpg' });
     return json({ error: 'not_found' }, 404);

@@ -134,7 +134,7 @@ describe('bibliothèque d’un ami', () => {
 
 describe('salons publics', () => {
   it('liste (affiche, titre, participants, langue) et filtre par langue', async () => {
-    const p = await import('../src/ui/parties.js');
+    await import('../src/ui/parties.js');
     routes = (c) => (c.path.startsWith('/party?') ? json({ rooms: [
       { id: 'r1', title: 'Severance', poster: '/s.jpg', language: 'fr', mediaType: 'series', host: 'alice', participants: 3, maxParticipants: 20, createdAt: '2026-01-01' },
       { id: 'r2', title: 'Alien', poster: null, language: 'en', mediaType: 'movie', host: 'bob', participants: 2, maxParticipants: 2, createdAt: '2026-01-01' },
@@ -302,7 +302,7 @@ describe('page Watch parties (refonte)', () => {
     let release: (r: Response) => void = () => undefined;
     const first = new Promise<Response>((res) => { release = res; });
     routes = (c) => (c.path.startsWith('/party?') && !c.path.includes('language=en') ? (first as unknown as Response) : c.path.includes('language=en') ? json({ rooms: [room({ id: 'e', title: 'English One', language: 'en' })], nextCursor: null }) : undefined);
-    const p = await import('../src/ui/parties.js');
+    await import('../src/ui/parties.js');
     detail().innerHTML = '';
     (await import('../src/ui/ensemble.js')).showEnsemble('maintenant');
     await tick(20);
