@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.118 – 2026-12-01
+
+- LAST-1705 « Qui est à l'écran ? » : nom probable avec son score, noms en alphabet latin (#125) — @gtko
+
 ## v1.0.117 – 2026-12-01
 
 - LAST-1703 Heure de fin du film ou de l'épisode : lecteur, fiches, séries, rappel tard le soir (#124) — @gtko
