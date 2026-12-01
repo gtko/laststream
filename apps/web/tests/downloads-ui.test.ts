@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
-  const mgr = { pause: vi.fn(), resume: vi.fn(), retry: vi.fn(), remove: vi.fn(() => Promise.resolve()), pauseAll: vi.fn(), resumeAll: vi.fn(), list: vi.fn(() => []), move: vi.fn(() => true) };
+  const mgr = { pause: vi.fn(), resume: vi.fn(), retry: vi.fn(), remove: vi.fn(() => Promise.resolve()), pauseAll: vi.fn(), resumeAll: vi.fn(), list: vi.fn(() => [] as unknown[]), reorder: vi.fn() };
   const s = {
     avail: { ok: true } as { ok: boolean; reason?: string },
     items: [] as unknown[],
@@ -802,8 +802,9 @@ describe('écran #/downloads façon Steam (LAST-1697)', () => {
     expect(hero.querySelector('[data-dl-act="pause"]')).not.toBeNull();
   });
 
-  it('file d’attente : monter et descendre appellent le gestionnaire, extrémités désactivées', async () => {
+  it('file d’attente : monter et descendre réordonnent la file du gestionnaire, extrémités désactivées', async () => {
     h.s.items = [item('movie:1', 'running'), item('movie:2', 'pending'), item('movie:3', 'paused')];
+    h.mgr.list.mockImplementation(() => h.s.items);
     await open();
     const up2 = detail().querySelector('[data-dl-row="movie:2"] [data-dl-act="up"]') as HTMLButtonElement;
     const down3 = detail().querySelector('[data-dl-row="movie:3"] [data-dl-act="down"]') as HTMLButtonElement;
@@ -811,7 +812,8 @@ describe('écran #/downloads façon Steam (LAST-1697)', () => {
     expect(down3.disabled).toBe(true);
     up2.click();
     await flush();
-    expect(h.mgr.move).toHaveBeenCalledWith('movie:2', -1);
+    expect(h.mgr.reorder).toHaveBeenCalledWith(['movie:2', 'movie:1', 'movie:3']);
+    h.mgr.list.mockImplementation(() => []);
   });
 
   it('historique : date de fin et « Lire » ; espace libre affiché', async () => {

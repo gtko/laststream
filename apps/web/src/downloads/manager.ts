@@ -337,29 +337,13 @@ export class DownloadManager {
     return [...this.items.values()].sort((a, b) => queueKey(a) - queueKey(b) || a.id.localeCompare(b.id));
   }
 
-  /**
-   * Déplace un téléchargement non terminé d'un cran dans la file (`-1` : plus tôt, `1` : plus tard), ou en tête (`'top'`).
-   * L'ordonnanceur lance les `pending` dans cet ordre ; un transfert déjà lancé n'est pas interrompu. Faux si rien ne bouge.
-   */
-  move(id: string, to: -1 | 1 | 'top'): boolean {
-    const queue = this.list().filter((it) => it.state !== 'done');
-    const from = queue.findIndex((it) => it.id === id);
-    if (from < 0) return false;
-    const target = to === 'top' ? 0 : from + to;
-    if (target < 0 || target >= queue.length || target === from) return false;
-    const [moved] = queue.splice(from, 1);
-    queue.splice(target, 0, moved);
-    // Clés renumérotées à partir de la plus petite : uniques, même pour des éléments créés dans la même milliseconde.
-    const base = Math.min(...queue.map(queueKey));
-    queue.forEach((it, i) => {
-      const order = base + i;
-      if (it.order !== order) {
-        const cur = this.items.get(it.id);
-        if (cur) this.put({ ...cur, order });
-      }
+  /** Nouvel ordre de la file (identifiants, voir `moveInQueue`) : places 0, 1, 2…, avant tout élément ajouté ensuite (clé = date). */
+  reorder(ids: readonly string[]): void {
+    ids.forEach((id, i) => {
+      const it = this.items.get(id);
+      if (it && it.order !== i) this.put({ ...it, order: i });
     });
     this.schedule();
-    return true;
   }
 
   get(id: string): DownloadItem | undefined {
@@ -377,9 +361,7 @@ export class DownloadManager {
     const used = await this.refreshUsed();
     const limit = this.limitBytes;
     const ratio = limit === null ? null : limit > 0 ? used / limit : 1;
-    const info: SpaceInfo = { used, limit, ratio, warn: ratio !== null && ratio >= WARN_RATIO, full: ratio !== null && ratio >= 1 };
-    if (this.available !== undefined) info.available = this.available;
-    return info;
+    return { used, limit, ratio, warn: ratio !== null && ratio >= WARN_RATIO, full: ratio !== null && ratio >= 1, available: this.available };
   }
 
   setLimit(bytes: number | null): void {
@@ -664,7 +646,7 @@ export class DownloadManager {
     try {
       const usage = await this.store.usage();
       this.used = usage.used;
-      this.available = typeof usage.available === 'number' && Number.isFinite(usage.available) ? Math.max(0, usage.available) : undefined;
+      this.available = usage.available;
     } catch {
       this.log('store_failed');
       this.used = 0;

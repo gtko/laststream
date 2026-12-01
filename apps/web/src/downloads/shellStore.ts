@@ -109,7 +109,8 @@ function orphansCleared(b: Bridge, method: string): Promise<boolean> {
 }
 
 /** Une commande, après les précédentes. Résout la réponse brute de la coque (`{ok, ...}`). */
-function call(
+/** Commande au pont de la coque, avec délai ; exportée pour `shellReveal.ts` (chargé à la demande). */
+export function call(
   t: ShellTransport,
   method: string,
   params?: object,
@@ -213,7 +214,7 @@ function withDeadline<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
 const defaultShell: GetShell = () => (isShellEnvironment() ? connectShell() : Promise.resolve(null));
 
 /** Transport WebView2 prêt, sinon erreur de stockage (Qt et hors coque ne portent pas ces commandes). */
-async function webviewOf(getShell: GetShell): Promise<ShellTransport> {
+export async function webviewOf(getShell: GetShell = defaultShell): Promise<ShellTransport> {
   let t: ShellTransport | null;
   try {
     t = await getShell();
@@ -293,22 +294,6 @@ export async function getShellDownloadFolder(getShell: GetShell = defaultShell):
   const r = expectOk(await call(await webviewOf(getShell), 'download-folder-get'));
   if (typeof r.path !== 'string') throw new DownloadError('store_failed', false);
   return { path: r.path, isDefault: r.isDefault === true };
-}
-
-/** Délai d'ouverture du dossier : une coque ancienne ne connaît pas la commande et ne répond pas. */
-const REVEAL_TIMEOUT_MS = 5_000;
-
-/**
- * Ouvre le dossier de téléchargement dans l'explorateur de fichiers (LAST-1697). Faux si la coque ne sait pas le faire
- * (version ancienne, dossier inaccessible) : l'écran affiche alors le chemin seul.
- */
-export async function revealShellDownloadFolder(getShell: GetShell = defaultShell): Promise<boolean> {
-  try {
-    const r = await call(await webviewOf(getShell), 'download-folder-reveal', undefined, REVEAL_TIMEOUT_MS);
-    return (r as Reply | null)?.ok === true;
-  } catch {
-    return false;
-  }
 }
 
 /**

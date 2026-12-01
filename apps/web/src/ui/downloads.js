@@ -6,7 +6,9 @@ import { getWebDestination, setWebDestination } from '../downloads/settings';
 import { errorMessage, formatBytes, gauge, itemPercent, itemSubtitle } from '../downloads/viewModel';
 import { etaSeconds, formatDuration, formatSpeed, graphPaths, SpeedMeter } from '../downloads/speed';
 import { webDownloadErrorMessage } from '../downloads/webMessages';
-import { getShellDownloadFolder, revealShellDownloadFolder } from '../downloads/shellStore';
+import { moveInQueue } from '../downloads/queue';
+import { getShellDownloadFolder } from '../downloads/shellStore';
+import { revealShellDownloadFolder } from '../downloads/shellReveal';
 import { tmdb } from '../data/lt';
 import { folderPickerSupported, forgetSaveFolder, pickSaveFolder, saveFolderName } from '../downloads/webSave';
 import { isAndroidApp } from '../data/config';
@@ -633,7 +635,7 @@ detailEl.addEventListener('click', async (e) => {
   else if (act === 'more') openDoneSheet(item, t, renderList);
   else if (act === 'up' || act === 'down') {
     const m = await getDownloads();
-    if (m && m.move(item.id, act === 'up' ? -1 : 1)) {
+    if (m && moveInQueue(m, item.id, act === 'up' ? -1 : 1)) {
       // Le focus suit la ligne déplacée ; à une extrémité, il passe sur l'autre flèche.
       await new Promise((r) => setTimeout(r, 0));
       const row = detailEl.querySelector('[data-dl-row="' + attr(item.id) + '"]');
