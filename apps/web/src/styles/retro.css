@@ -13,24 +13,40 @@
 .retro-empty p { margin: 0; }
 .retro-empty-t { font-family: var(--ff-title); font-size: 20px; font-weight: 800; color: var(--text); }
 
-/* ---------- Carte récapitulative (page et dernier écran) ---------- */
-.retro-card { width: 100%; display: flex; flex-direction: column; gap: 18px; padding: 26px 24px; border-radius: 24px; color: #fff; overflow: hidden;
-  background: radial-gradient(120% 80% at 100% 0%, rgba(255, 90, 54, 0.55), transparent 60%), radial-gradient(90% 70% at 0% 100%, rgba(124, 92, 255, 0.6), transparent 60%), linear-gradient(160deg, #1b0b3a, #3a0f4f); }
-.retro-card p { margin: 0; }
-.rc-brand { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
-.rc-persona { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.14); font-family: var(--ff-title); font-size: 20px; font-weight: 800; }
-.rc-emoji { font-size: 30px; line-height: 1; }
-.rc-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.rc-nums div { display: flex; flex-direction: column; min-width: 0; }
-.rc-nums strong { font-family: var(--ff-title); font-size: clamp(26px, 6vw, 40px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; overflow-wrap: anywhere; }
-.rc-nums span { font-size: 13px; opacity: 0.78; }
-.rc-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
-.rc-lists h3 { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.72; }
-.rc-lists ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.rc-lists li { display: flex; gap: 10px; min-width: 0; font-weight: 700; }
+/* ---------- Carte récapitulative (page et dernier écran) ----------
+ * Même composition que l'image partagée (1080 × 1920, ui/retro.js drawShareImage) : tailles en unités de conteneur
+ * (1 cqw = 10,8 px de l'image), pour que la carte affichée soit l'image, à l'échelle. */
+.retro-card { position: relative; isolation: isolate; container-type: inline-size; width: min(100%, 420px); aspect-ratio: 9 / 16;
+  border-radius: 26px; overflow: hidden; color: #fff; background: #0c0816; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45); }
+/* Les unités cqw d'un élément renvoient à son conteneur parent : le contenu est dans .rc-in, pas sur la carte elle-même. */
+.rc-in { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 9cqw 8.9cqw 7cqw; }
+.retro-card::before { content: ''; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(85% 45% at 90% 0%, rgba(255, 90, 54, 0.5), transparent 70%),
+    linear-gradient(180deg, rgba(12, 8, 22, 0.25) 0%, rgba(12, 8, 22, 0.7) 45%, rgba(12, 8, 22, 0.96) 75%, rgba(12, 8, 22, 0.98)); }
+.rc-bd { position: absolute; inset: -12%; z-index: -2; background-size: cover; background-position: center; filter: blur(24px) saturate(1.3); opacity: 0.6; }
+:where(.retro-card) p { margin: 0; }
+.rc-brand { font-size: 3.15cqw; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.8; }
+.rc-year { margin-top: 2cqw; font-family: var(--ff-title); font-size: 18.5cqw; font-weight: 800; line-height: 0.82; letter-spacing: -0.04em; }
+.rc-fan { position: relative; flex: none; height: 58cqw; margin: 6.5cqw 0 5.5cqw; }
+.rc-fan.is-empty { height: 12cqw; }
+.rc-fan .retro-poster { position: absolute; top: 0; left: 50%; width: 39cqw; border-radius: 2cqw; transform: translateX(-50%); box-shadow: 0 2.6cqw 4.6cqw rgba(0, 0, 0, 0.6); z-index: 2; }
+.rc-fan .retro-poster.is-l, .rc-fan .retro-poster.is-r { top: 6.5cqw; width: 30.5cqw; z-index: 1; }
+.rc-fan .retro-poster.is-l { left: calc(50% - 23cqw); transform: translateX(-50%) rotate(-9deg); }
+.rc-fan .retro-poster.is-r { left: calc(50% + 23cqw); transform: translateX(-50%) rotate(9deg); }
+.rc-hours { display: flex; flex-direction: column; }
+.rc-hours strong { font-family: var(--ff-title); font-size: 20.4cqw; font-weight: 800; line-height: 0.8; letter-spacing: -0.045em; }
+.rc-hours span { margin-top: 2.4cqw; font-size: 4.45cqw; font-weight: 700; color: #ffb199; }
+.rc-counts { margin-top: 1.4cqw; font-size: 3.7cqw; font-weight: 600; opacity: 0.72; }
+.rc-persona { align-self: flex-start; display: flex; align-items: center; gap: 2.6cqw; max-width: 100%; margin-top: 4cqw; padding: 2cqw 4.4cqw 2cqw 3.3cqw;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.14); font-family: var(--ff-title); font-size: 5cqw; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-persona span { font-size: 6cqw; line-height: 1; }
+.rc-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.7cqw; margin-top: 5.5cqw; }
+.rc-picks div { display: flex; flex-direction: column; gap: 1.2cqw; min-width: 0; }
+.rc-picks small { font-size: 2.6cqw; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; }
+.rc-picks b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-family: var(--ff-title); font-size: 4.25cqw; font-weight: 800; line-height: 1.12; overflow: hidden; overflow-wrap: anywhere; }
+.rc-url { margin-top: auto; font-size: 3.15cqw; font-weight: 700; letter-spacing: 0.06em; opacity: 0.55; }
 .rs-rank { color: #ffb199; font-family: var(--ff-title); font-weight: 800; }
-.rs-name, .rc-lists .rs-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rc-genre { font-size: 15px; opacity: 0.9; }
+.rs-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Écrans plein écran ---------- */
 html.retro-open, html.retro-open body { overflow: hidden; }
@@ -137,10 +153,13 @@ html.retro-open, html.retro-open body { overflow: hidden; }
 .rs-row li span::before { content: counter(rs) '. '; color: #ffb199; }
 .rs-slide.is-on .rs-row li { animation: rs-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(0.6s + var(--i) * 0.1s); }
 
-/* Binge : affiches empilées qui tombent une à une. */
-.rs-binge { position: relative; height: clamp(190px, 46vw, 250px); margin-top: 18px; }
-.rs-binge span { position: absolute; bottom: 0; left: calc(var(--i) * 13%); width: 26%; transform: rotate(calc((var(--i) - 2.5) * 5deg)); }
-.rs-slide.is-on .rs-binge span { animation: rs-drop 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) both; animation-delay: calc(0.7s + var(--i) * 0.14s); }
+/* Binge : l'affiche de la série et les épisodes de la journée, qui arrivent un à un. */
+.rs-binge { display: grid; grid-template-columns: minmax(96px, 34%) 1fr; align-items: end; gap: 18px; margin-top: 18px; }
+.rs-slide.is-on .rs-binge .retro-poster { animation: rs-tilt 0.9s cubic-bezier(0.2, 1.2, 0.3, 1) 0.4s both; }
+.rs-eps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.rs-eps li { padding: 7px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rs-eps li.is-more { background: #fff; color: #24060c; }
+.rs-slide.is-on .rs-eps li { animation: rs-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; animation-delay: calc(0.8s + var(--i) * 0.08s); }
 
 /* Acteurs. */
 .rs-people { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -165,6 +184,10 @@ html.retro-open, html.retro-open body { overflow: hidden; }
 .rs-slide.is-on .rs-emoji { animation: rs-pop 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) 0.2s both; }
 
 .rs-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Dernier écran : la carte tient en hauteur avec les boutons, centrée. */
+.rs-slide[data-theme="outro"] .rs-inner { align-items: center; }
+.rs-slide[data-theme="outro"] .retro-card { flex: none; width: min(100%, calc((100dvh - 210px) * 9 / 16)); }
+.rs-slide[data-theme="outro"] .rs-actions { justify-content: center; }
 .retro-stories .btn-ghost { color: #fff; background: rgba(255, 255, 255, 0.18); }
 
 @keyframes rs-in { from { opacity: 0; } }
@@ -175,7 +198,6 @@ html.retro-open, html.retro-open body { overflow: hidden; }
 @keyframes rs-grow-y { from { transform: scaleY(0); } }
 @keyframes rs-grow-x { from { transform: scaleX(0); } }
 @keyframes rs-tilt { from { opacity: 0; transform: perspective(600px) rotateY(-35deg) translateX(-30px); } }
-@keyframes rs-drop { from { opacity: 0; transform: translateY(-120px) rotate(0deg); } }
 @keyframes rs-drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(6vmax, 4vmax) scale(1.15); } }
 
 @media (prefers-reduced-motion: reduce) {

@@ -66,7 +66,7 @@ function serverSink(profileId: string, listsApi: boolean): MigrationSink {
       await putWatched(profileId, { type: kind(t.type), tmdbId: t.id, ...(t.imdb ? { imdbId: t.imdb } : {}), ...(episodes ? { episodes } : {}), watched: true });
     },
     async progress(t, ep, positionSec, durationSec) {
-      await putProgress(profileId, { type: kind(t.type), tmdbId: t.id, ...(ep.season !== undefined ? { season: ep.season, episode: ep.episode } : {}), positionSec: Math.floor(positionSec), durationSec: Math.floor(durationSec) });
+      await putProgress(profileId, { type: kind(t.type), tmdbId: t.id, ...(ep.season !== undefined ? { season: ep.season, episode: ep.episode } : {}), positionSec: Math.floor(positionSec), durationSec: Math.floor(durationSec), imported: true });
     },
   };
 }

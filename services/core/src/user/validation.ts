@@ -148,6 +148,8 @@ export const progressWriteSchema = z.object({
   episode: SEASON_OR_EPISODE.optional(),
   positionSec: z.number().finite().min(0).max(1_000_000),
   durationSec: z.number().finite().min(0).max(1_000_000),
+  /** Reprise d'un autre service (assistant de migration) : pas une lecture faite ici (LAST-1698). */
+  imported: z.boolean().optional(),
 });
 
 /** Nombre maximal d'épisodes dans une écriture « vu / non vu » (une saison entière tient largement). */

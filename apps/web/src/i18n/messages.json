@@ -168,6 +168,9 @@
  "0 min": [
   "src/ui/stats.js"
  ],
+ "1 film": [
+  "src/ui/retro.js"
+ ],
  "1 film vu": [
   "src/ui/libraryPage.js"
  ],
@@ -196,6 +199,9 @@
  ],
  "1 téléchargement a échoué.": [
   "src/ui/downloads.js"
+ ],
+ "1 épisode": [
+  "src/ui/retro.js"
  ],
  "10 s max": [
   "src/party/lobbyModel.ts"
@@ -5617,6 +5623,9 @@
   "src/ui/tiles.js",
   "src/ui/util.js"
  ],
+ "Film de l’année": [
+  "src/ui/retro.js"
+ ],
  "Filmographie": [
   "src/player/whoView.ts"
  ],
@@ -5636,7 +5645,6 @@
   "src/ui/parties.js",
   "src/ui/person.js",
   "src/ui/recs-ui.js",
-  "src/ui/retro.js",
   "src/ui/search.js",
   "src/ui/services.js",
   "src/ui/settings-sources.js",
@@ -5854,12 +5862,6 @@
  "Genre": [
   "src/ui/addonCatalogPage.js",
   "src/ui/discover.js"
- ],
- "Genre de l’année": [
-  "src/ui/retro.js"
- ],
- "Genre de l’année : <strong>{genre}</strong>": [
-  "src/ui/retro.js"
  ],
  "Genres préférés": [
   "src/ui/stats.js"
@@ -8585,9 +8587,6 @@
   "src/ui/search.js",
   "src/ui/socialProfile.js"
  ],
- "Mes films": [
-  "src/ui/retro.js"
- ],
  "Mes liens": [
   "src/ui/shareDialog.js"
  ],
@@ -8599,9 +8598,6 @@
  ],
  "Mes réactions": [
   "src/player/notesView.ts"
- ],
- "Mes séries": [
-  "src/ui/retro.js"
  ],
  "Message": [
   "src/ui/admin/platform.js",
@@ -8928,9 +8924,6 @@
  ],
  "Mois suivant": [
   "src/ui/calendarPage.js"
- ],
- "Mon année en films et séries": [
-  "src/ui/retro.js"
  ],
  "Mon année {year} sur Laststream": [
   "src/ui/retro.js"
@@ -13114,6 +13107,9 @@
  "S{season_number} disponible": [
   "src/ui/catalog.js"
  ],
+ "S{s} · É{e}": [
+  "src/ui/retro.js"
+ ],
  "SÉANCE QUAND TU VEUX": [
   "src/ui/referral-join.js"
  ],
@@ -13176,6 +13172,9 @@
  "Série de jours": [
   "src/ui/stats.js"
  ],
+ "Série de l’année": [
+  "src/ui/retro.js"
+ ],
  "Série la plus regardée": [
   "src/ui/stats.js"
  ],
@@ -13197,7 +13196,6 @@
   "src/ui/parties.js",
   "src/ui/person.js",
   "src/ui/recs-ui.js",
-  "src/ui/retro.js",
   "src/ui/search.js",
   "src/ui/services.js",
   "src/ui/settings-langrules.js",
@@ -15467,14 +15465,8 @@
  "fichier d’export Stremio": [
   "src/ui/migration.js"
  ],
- "film": [
-  "src/ui/retro.js"
- ],
  "film ni série": [
   "src/ui/search.js"
- ],
- "films": [
-  "src/ui/retro.js"
  ],
  "français": [
   "src/player/langPolicy.ts"
@@ -15493,6 +15485,9 @@
   "src/player/playbackSocial.ts"
  ],
  "heures": [
+  "src/ui/retro.js"
+ ],
+ "heures devant l’écran": [
   "src/ui/retro.js"
  ],
  "hier à {time}": [
@@ -15673,6 +15668,9 @@
  ],
  "min restantes": [
   "src/player/playbackSocial.ts"
+ ],
+ "minutes devant l’écran": [
+  "src/ui/retro.js"
  ],
  "modèle": [
   "src/ui/model-combobox.js"
@@ -17029,6 +17027,9 @@
   "src/ui/addonFiche.js",
   "src/ui/fiche.js"
  ],
+ "Épisodes regardés ce jour-là": [
+  "src/ui/retro.js"
+ ],
  "Épisodes vus": [
   "src/ui/stats.js"
  ],
@@ -17109,8 +17110,7 @@
  ],
  "épisode": [
   "src/ui/deviceSave.js",
-  "src/ui/downloadBtn.js",
-  "src/ui/retro.js"
+  "src/ui/downloadBtn.js"
  ],
  "épisode au-delà de la limite de 50": [
   "src/ui/downloadBtn.js"

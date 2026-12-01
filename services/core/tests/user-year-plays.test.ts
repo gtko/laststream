@@ -53,4 +53,14 @@ describe('yearPlays', () => {
     users.upsertProgress(play({ tmdbId: 5 }));
     expect(users.yearPlays('p1', '2025-12-31', '2027-01-02').map((p) => p.tmdbId)).toEqual([5]);
   });
+
+  it('écarte les progressions reprises d’un autre service, même réécrites ensuite par un import (LAST-1698)', () => {
+    const users = seeded();
+    users.upsertProgress(play({ tmdbId: 1, imported: true }));
+    users.upsertProgress(play({ tmdbId: 2 }));
+    users.upsertProgress(play({ tmdbId: 2, imported: true, updatedAt: '2026-03-15T20:00:00.000Z' }));
+    users.upsertProgress(play({ tmdbId: 3, imported: true }));
+    users.upsertProgress(play({ tmdbId: 3, updatedAt: '2026-03-16T20:00:00.000Z' }));
+    expect(users.yearPlays('p1', '2025-12-31', '2027-01-02').map((p) => p.tmdbId)).toEqual([3]);
+  });
 });
