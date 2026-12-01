@@ -186,7 +186,7 @@ export interface YearPlayItem {
 }
 
 /** Lectures gardées au plus par rétrospective (un an d'épisodes quotidiens tient largement dedans). */
-export const YEAR_PLAYS_MAX = 20_000;
+const YEAR_PLAYS_MAX = 20_000;
 /** Une lecture en cours compte à partir de 5 minutes regardées. */
 const YEAR_PLAY_MIN_SEC = 300;
 
