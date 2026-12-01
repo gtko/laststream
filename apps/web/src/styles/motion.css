@@ -135,3 +135,21 @@ img.m-img.m-loaded { opacity: 1; }
   img.m-img { opacity: 1; }
   .f-bg > img.m-img { scale: 1; }
 }
+
+/* ------------------------------------------- Transitions partagées (ui/viewMorph.js) ------------------------------------------- */
+/* L'affiche cliquée devient le fond de la fiche (et inversement) : position et taille interpolées, image recadrée en
+   « cover » pendant le passage du format affiche (2:3) au format écran. Le reste de l'écran se fond, un peu plus vite. */
+::view-transition-group(ls-art) { animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+::view-transition-image-pair(ls-art) { isolation: auto; }
+::view-transition-old(ls-art), ::view-transition-new(ls-art) {
+  width: 100%; height: 100%; object-fit: cover; animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+/* Voile, texte et barre de la fiche : ils arrivent sur l'image en train de grandir (et partent les premiers au retour). */
+::view-transition-new(ls-scrim) { animation: m-vt-in 0.4s 0.08s cubic-bezier(0.2, 0, 0, 1) both; }
+::view-transition-new(ls-info), ::view-transition-new(ls-top) { animation: m-vt-rise 0.38s 0.16s cubic-bezier(0.05, 0.7, 0.1, 1) both; }
+::view-transition-old(ls-scrim), ::view-transition-old(ls-info), ::view-transition-old(ls-top) { animation: m-vt-out 0.18s ease-out both; }
+@keyframes m-vt-in { from { opacity: 0; } }
+@keyframes m-vt-rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes m-vt-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

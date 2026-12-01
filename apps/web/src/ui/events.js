@@ -18,6 +18,7 @@ import { renderFilmography } from './person.js';
 import { openPlayer, playerKey } from './player.js';
 import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview.js';
 import { go, goBack, openItem, route } from './router.js';
+import { motionHooks } from './motionHooks.js';
 import { buildSvcRows } from './services.js';
 import { playFrom } from './sources-ui.js';
 import { openShareDialog } from './socialHooks.js';
@@ -465,4 +466,4 @@ modal.addEventListener('click', (e) => {
 });
 // Retour avec une modale, une feuille ou un menu ouvert : la couche se ferme, la page reste (LAST-499).
 window.addEventListener('popstate', () => { if (!handlePopState()) state.popping = true; });
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => motionHooks.nav(route));
