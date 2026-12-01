@@ -968,6 +968,9 @@
  "Analyse de la parole… {seconds} / {target} s de lecture": [
   "src/player/panels.js"
  ],
+ "Analyse faite sur ton appareil : l’image n’est ni envoyée ni gardée.": [
+  "src/player/whoView.ts"
+ ],
  "Analyse lancée : laisse la lecture avancer": [
   "src/player/sessionTracks.js"
  ],
@@ -1505,6 +1508,9 @@
  ],
  "Aucun téléchargement pour l’instant.": [
   "src/ui/settings-downloads.js"
+ ],
+ "Aucun visage assez net sur cette image.": [
+  "src/player/whoView.ts"
  ],
  "Aucun visionnage dans l’historique de ce serveur.": [
   "src/data/migration/plex.ts"
@@ -2636,6 +2642,9 @@
  ],
  "Cette source (torrent ou lien protégé) ne peut pas être envoyée aux invités par lien : choisis une source débridée ou un lien direct.": [
   "src/ui/partypanel.js"
+ ],
+ "Cette source ne permet pas d’analyser l’image.": [
+  "src/player/whoView.ts"
  ],
  "Cette source ne s’ouvre pas dans un lecteur externe : lecture intégrée.": [
   "src/player/externalScreen.js"
@@ -5351,6 +5360,7 @@
   "src/player/miniview.js",
   "src/player/offlinePlay.ts",
   "src/player/sessionFailover.js",
+  "src/player/whoView.ts",
   "src/ui/admin-dialog.js",
   "src/ui/admin/community.js",
   "src/ui/auth-ui.js",
@@ -5496,6 +5506,9 @@
   "src/ui/socialProfile.js",
   "src/ui/tiles.js",
   "src/ui/util.js"
+ ],
+ "Filmographie": [
+  "src/player/whoView.ts"
  ],
  "Filmographie complète": [
   "src/ui/person.js"
@@ -6555,8 +6568,14 @@
   "src/player/panels.js",
   "src/ui/avatar-studio.js"
  ],
+ "Je ne reconnais personne du casting avec certitude.": [
+  "src/player/whoView.ts"
+ ],
  "Je participe": [
   "src/ui/forum.js"
+ ],
+ "Je regarde qui est à l’écran…": [
+  "src/player/whoView.ts"
  ],
  "Je suis le titulaire du compte": [
   "src/ui/subscribe-ui.js"
@@ -6754,6 +6773,9 @@
  ],
  "La recherche ne répond pas. Réessaie.": [
   "src/ui/socialProfile.js"
+ ],
+ "La reconnaissance n’est pas disponible ici.": [
+  "src/player/whoView.ts"
  ],
  "La remise du billet de parrainage vaut pour le tarif de base.": [
   "src/ui/subscribe-ui.js"
@@ -9504,6 +9526,9 @@
  "Pas d’abonnement en cours.": [
   "src/ui/subscribe-ui.js"
  ],
+ "Pas d’image à analyser pour l’instant.": [
+  "src/player/whoView.ts"
+ ],
  "Pas encore assez de dates de lecture.": [
   "src/ui/stats.js"
  ],
@@ -10168,6 +10193,9 @@
  "Préparation de la connexion…": [
   "src/ui/settings-media.js"
  ],
+ "Préparation de la reconnaissance (environ 13 Mo, la première fois seulement)…": [
+  "src/player/whoView.ts"
+ ],
  "Préparation de la saison": [
   "src/ui/downloadBtn.js"
  ],
@@ -10369,6 +10397,9 @@
  "Qui contrôle la lecture": [
   "src/ui/partylobby.js",
   "src/ui/partypanel.js"
+ ],
+ "Qui est à l’écran ?": [
+  "src/player/ui.js"
  ],
  "Qui peut m’écrire": [
   "src/ui/socialProfile.js"
@@ -14402,6 +14433,9 @@
  "Voir tous les salons": [
   "src/ui/parties.js"
  ],
+ "Voir tout le casting": [
+  "src/player/whoView.ts"
+ ],
  "Voir toute sa bibliothèque": [
   "src/ui/socialCard.js"
  ],
@@ -14787,6 +14821,9 @@
  ],
  "dans 4 h": [
   "src/ui/socialProfileModel.js"
+ ],
+ "dans le rôle de {role}": [
+  "src/player/whoView.ts"
  ],
  "dans un titre": [
   "src/ui/socialConvDom.js"
@@ -15719,6 +15756,10 @@
  "{name}, saison {n}, épisode {episode_number}, {air_date}": [
   "src/ui/ficheSections.js"
  ],
+ "{name}, voir sa filmographie": [
+  "src/player/panels.js",
+  "src/player/whoView.ts"
+ ],
  "{name}, {v} sur {n}": [
   "src/ui/hero.js"
  ],
@@ -15727,6 +15768,9 @@
  ],
  "{note} · Source avec un son lisible : {view}": [
   "src/player/webaudio/controller.ts"
+ ],
+ "{n} acteur reconnu\u0005{n} acteurs reconnus": [
+  "src/player/whoView.ts"
  ],
  "{n} ami{v} choisi{v} (de {GROUP_MEMBERS_MIN} à {GROUP_MEMBERS_MAX})": [
   "src/ui/socialConvList.js"
