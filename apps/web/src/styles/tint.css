@@ -1,0 +1,33 @@
+/* Couleurs qui suivent le film (ui/tint.js). --bg et --ls-glow sont posées sur <html> par le script ; déclarées comme
+ * couleurs, elles passent d'une teinte à l'autre en douceur. Sans teinte, tout reste exactement comme avant. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #0c0b11; }
+@property --ls-glow { syntax: '<color>'; inherits: true; initial-value: rgba(0, 0, 0, 0); }
+
+:root { --ls-glow: rgba(0, 0, 0, 0); transition: --bg 0.9s ease, --ls-glow 0.9s ease; }
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } }
+
+/* Fiche : les dégradés qui fondent l'image dans la page prennent la teinte, et un halo coloré monte du bas à gauche,
+   derrière le titre et les boutons. */
+.is-tinted .f-scrim::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(110% 75% at 0% 100%, var(--ls-glow), rgba(0, 0, 0, 0) 62%);
+}
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  .is-tinted .f-scrim {
+    background:
+      linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 28%, transparent 62%),
+      linear-gradient(0deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 35%, transparent) 28%, transparent 52%);
+  }
+  .is-tinted .s-a .scrim {
+    background:
+      linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 85%, transparent) 35%, transparent 70%),
+      linear-gradient(0deg, var(--bg) 0%, transparent 40%);
+  }
+}
+
+/* Accueil : halo de la teinte de la diapositive courante, sous le texte de la mise en avant. */
+.is-tinted .s-a .hero::after {
+  content: ''; position: absolute; inset: auto 0 0 0; height: 55%; pointer-events: none;
+  background: radial-gradient(70% 100% at 22% 100%, var(--ls-glow), rgba(0, 0, 0, 0) 70%);
+}
+.is-tinted .s-a .hero.is-cinema::after { opacity: 0; }
