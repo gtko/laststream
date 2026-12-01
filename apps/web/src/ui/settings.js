@@ -34,6 +34,7 @@ import {
 } from './settings-ui.js';
 import { bindSettingsNav, syncNav } from './settings-nav.js';
 import { detailEl, toast } from './dom.js';
+import { ambientOn } from './constants.js';
 import { esc } from './util.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
@@ -186,7 +187,10 @@ function playbackPanel() {
   const mbps = stored && stored.expiresAt > Date.now() ? (stored.kbps / 1000).toFixed(1).replace('.', ',') + ' Mb/s' : '';
   return card(tr('Lancement'), switchRow(tr('Lancer la meilleure source'), tr('Démarre la lecture sans passer par la liste des sources.'), getAutoplay(), 'data-set-pref="autoplay"') +
     switchRow(tr('Lancer automatiquement après la bande-annonce'), tr('Sur la fiche d’un titre, la bande-annonce se lance puis enchaîne sur la lecture.'),
-      getTrailerAutoplay(isKidProfile()), 'data-set-pref="trailer-autoplay"')) +
+      getTrailerAutoplay(isKidProfile()), 'data-set-pref="trailer-autoplay"') +
+    // Propre à l'appareil (données mobiles, TV modeste) : jamais envoyé au compte.
+    switchRow(tr('Bandes-annonces en fond'), tr('Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.'),
+      ambientOn(), 'data-set-pref="ambient"')) +
     playerCardHTML(platform) + (showPreferredPlayer(platform) ? preferredCardHTML() : '') + engineCardHTML(platform) +
     card(tr('Résolution'),
       fieldRow(tr('Résolution maximale'), tr('La source choisie d’office, en lecture comme en téléchargement, ne dépasse pas ce plafond tant qu’une source plus légère existe (moins de données). Tu peux toujours choisir une autre source à la main.'), (id) =>
@@ -547,6 +551,7 @@ function applyToggle(pref, on) {
   // Mises à jour de l'interface : réglages propres à l'appareil, jamais envoyés au compte.
   if (pref === 'uiupdate-notify') { setUiUpdateNotify(on); return; }
   if (pref === 'uiupdate-auto') { setUiUpdateAuto(on); return; }
+  if (pref === 'ambient') { try { localStorage.setItem('laststream.ambient', on ? '1' : '0'); } catch (_) { /* stockage indisponible */ } return; }
   setTimeout(pushPrefs, 0);
   if (pref === 'autoplay') setAutoplay(on);
   else if (pref === 'skip-intro') setSkipPref('intro', on);

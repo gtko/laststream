@@ -1170,6 +1170,9 @@
   "src/ui/hover.js",
   "src/ui/preview.js"
  ],
+ "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": [
+  "src/ui/settings.js"
+ ],
  "Apex": [
   "src/data/avatars.ts"
  ],
@@ -1921,6 +1924,9 @@
  "Bande-annonce indisponible": [
   "src/ui/fragments.js",
   "src/ui/modal.js"
+ ],
+ "Bandes-annonces en fond": [
+  "src/ui/settings.js"
  ],
  "Bandes-annonces et bonus": [
   "src/ui/fiche.js"
