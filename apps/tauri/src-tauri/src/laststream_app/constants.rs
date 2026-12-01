@@ -1,31 +1,49 @@
+//! Réglages fixes de la coque de bureau : fenêtre, mises à jour, services locaux, liens externes.
+
 use url::Url;
 
-pub const APP_NAME: &str = "Laststream";
-pub const IPC_PATH: &str = "//./pipe/com.laststream.";
-pub const DEV_ENDPOINT: &str = "http://127.0.0.1:11470";
+// --- Fenêtre ---------------------------------------------------------------------------------------------------
+
+/// Taille minimale de la fenêtre principale, en pixels logiques.
 pub const WINDOW_MIN_WIDTH: i32 = 1000;
 pub const WINDOW_MIN_HEIGHT: i32 = 600;
-pub const UPDATE_INTERVAL: u64 = 12 * 60 * 60;
-/// Version feed published by `upload.ps1` (ODY-250), checked unless `--no-autoupdater` is given.
+
+// --- Mises à jour ----------------------------------------------------------------------------------------------
+
+/// Intervalle entre deux recherches de mise à jour : deux fois par jour.
+pub const UPDATE_INTERVAL: u64 = 60 * 60 * 12;
+/// Flux de version de Windows publié à chaque release ; ignoré avec `--no-autoupdater`.
 pub const DEFAULT_AUTOUPDATER_ENDPOINT: &str = "https://app.laststream.app/app/windows/latest.json";
-/// Hosts the update feed, the descriptor and the installer may be fetched from (and redirected to).
+/// Seul hôte d'où peuvent venir le flux, sa description et l'installeur (redirections comprises).
 pub const AUTOUPDATER_ALLOWED_HOSTS: &[&str] = &["app.laststream.app"];
-/// ed25519 public key (32 bytes, hex) that must have signed `latest.json`; the signature is the
-/// detached `latest.json.sig` (base64). The private key lives only in the release secret
-/// `LASTSTREAM_UPDATE_SIGNING_KEY` (see `scripts/sign-update.mjs`).
+/// Clé publique ed25519 (hex, 32 octets) qui doit avoir signé `latest.json` (signature détachée
+/// `latest.json.sig`, en base64). La clé privée n'existe que dans le secret de release
+/// `LASTSTREAM_UPDATE_SIGNING_KEY` (voir `scripts/sign-update.mjs`).
 pub const AUTOUPDATER_PUBLIC_KEY_HEX: &str =
     "4787c01d82cd2623d18040564ede9132347d8d9a234f1c55e85e013bcc8807d8";
-pub const LASTSTREAM_SERVER_DEV_MODE: &str = "LASTSTREAM_SERVER_DEV_MODE";
-pub const SRV_BUFFER_SIZE: usize = 1024;
-pub const SERVER_IPC_KEY: &str = "SERVER_IPC_KEY";
+
+// --- Services locaux -------------------------------------------------------------------------------------------
+
+/// Interface chargée en mode `--development` (service local de développement).
+pub const DEV_WEBUI_URL: &str = "http://127.0.0.1:11470";
+/// Variables d'environnement transmises aux services enfants.
+pub const ENV_SERVER_DEV_MODE: &str = "LASTSTREAM_SERVER_DEV_MODE";
+pub const ENV_SERVER_IPC_KEY: &str = "SERVER_IPC_KEY";
+/// Nombre de lignes de journal gardées par service enfant (pour le rapport d'erreur).
 pub const SRV_LOG_SIZE: usize = 20;
 
-/// Returns the URL to hand to the default browser, or `None` when it must not be
-/// opened externally. Only `http` and `https` links pass: local files, Windows
-/// paths (`C:\...` parses as a one-letter scheme) and any other scheme are refused.
+// --- Liens externes --------------------------------------------------------------------------------------------
+
+/// Adresse à ouvrir dans le navigateur par défaut, ou `None` si elle doit rester dans l'app. Seuls `http` et
+/// `https` passent : fichiers locaux, chemins Windows (`C:\…` se lit comme un schéma d'une lettre) et autres
+/// schémas sont refusés.
 pub fn safe_url(uri: &str) -> Option<String> {
-    let url = Url::parse(uri).ok()?;
-    matches!(url.scheme(), "http" | "https").then(|| url.to_string())
+    let parsed = Url::parse(uri).ok()?;
+    if parsed.scheme() == "http" || parsed.scheme() == "https" {
+        Some(parsed.into())
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -87,10 +105,5 @@ mod tests {
     #[test]
     fn invalid_urls_are_not_opened() {
         assert_eq!(safe_url("not a url"), None);
-    }
-
-    #[test]
-    fn single_instance_pipe_is_not_shared_with_other_apps() {
-        assert_eq!(IPC_PATH, "//./pipe/com.laststream.");
     }
 }

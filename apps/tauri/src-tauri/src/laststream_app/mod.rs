@@ -12,7 +12,6 @@ pub mod laststream_player;
 pub mod media_library;
 pub mod native_http;
 pub mod native_range;
-pub mod open_media;
 pub mod robust;
 pub mod sentry_report;
 pub mod shell_config;

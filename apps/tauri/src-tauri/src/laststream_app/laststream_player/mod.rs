@@ -1,2 +1,2 @@
-//! Protocole du lecteur (analyse des messages `mpv-*`, signaux sortants).
-pub mod communication;
+//! Protocole du lecteur : appels `mpv-*` reçus de la page, signaux renvoyés.
+pub mod protocol;
