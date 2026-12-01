@@ -11407,9 +11407,6 @@
  "Reçu des pairs": [
   "src/ui/guestplayer.js"
  ],
- "Rien ce jour-là": [
-  "src/ui/homeEditorial.js"
- ],
  "Rien de nouveau pendant ce film.": [
   "src/player/cinemaView.ts"
  ],
@@ -14838,7 +14835,8 @@
   "src/ui/avatar-picker.js",
   "src/ui/avatar-studio.js",
   "src/ui/eveningsPane.js",
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.js",
+  "src/ui/homeEditorial.js"
  ],
  "Voir plus d’émissions": [
   "src/ui/shows.js"
