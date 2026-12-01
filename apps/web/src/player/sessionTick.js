@@ -14,8 +14,9 @@ import { autoNextEpisode, nextCardLabels } from './episodes';
 import { attemptsAfterStable } from './failover';
 import { isOfflineView } from './offlinePlay';
 import { isWatched, shouldSave } from './progress';
-import { activeSkip, analyzeUrl, autoSkipEnabled, chapterMarks, movieEndRow, nextEpisodeCard, normalizeSkip, shouldRepoll, validAnalyzeDuration } from './skip';
+import { activeSkip, analyzeUrl, autoSkipEnabled, chapterMarks, movieEndRow, nextEpisodeCard, shouldRepoll, validAnalyzeDuration } from './skip';
 import { serverBase } from './server';
+import { maybeLoadFileMarkers, setRemoteSegments } from './sessionMarkers.js';
 import { canLeaveLoading, nextPhase } from './phase';
 import { MEMORY_EVERY_TICKS, MemoryWatch, memorySnapshot } from './memoryProbe';
 import { createCueView } from './cueView';
@@ -173,7 +174,7 @@ function slowTick() {
   }
   if (st.duration > 0 && !p.reloading) {
     const seg = activeSkip(p.segments, st.time);
-    if (seg && autoSkipEnabled(seg.kind, getSkipPref, seg.inferred) && p.skipped !== seg.start && p.undone !== seg.start) {
+    if (seg && autoSkipEnabled(seg.kind, getSkipPref, seg.inferred, seg.confidence) && p.skipped !== seg.start && p.undone !== seg.start) {
       p.skipped = seg.start;
       p.engine.seek(seg.end);
       p.watch.reset(Date.now());
@@ -204,6 +205,7 @@ function slowTick() {
     if (!st.paused) saveProgress(false, st);
     maybeAnalyze(st);
     maybeRepoll(st);
+    maybeLoadFileMarkers(st);
     if (!p.watchedMarked && isWatched(st.time, st.duration)) markWatched();
   }
 }
@@ -230,7 +232,7 @@ function maybeRepoll(st) {
   const t = submitTarget();
   skipSegments(t.type, t.imdbId, t.season, t.episode).then((r) => {
     if (S.P !== p) return;
-    p.segments = normalizeSkip(r);
+    setRemoteSegments(p, r);
     sp.analyzing = !!r && r.analyzing === true;
   }).catch(() => undefined);
 }

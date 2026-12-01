@@ -10,6 +10,7 @@ import { isFull } from './playerState';
 import { PageHole } from './minihole.js';
 import { getBufferLevel, hlsBuffer, mpvBufferProps } from './bufferLevel';
 import { t as tr } from '../i18n';
+import { mediaGraphOf, mpvNightAf, nightStored, routableSource, storeNight } from './nightPref';
 
 class Emitter {
   constructor() { this.ls = new Map(); }
@@ -49,12 +50,19 @@ export class HtmlEngine extends Emitter {
     this.audio = null;
     this.net = 0;
     this.media = 0;
+    /** Mode nuit voulu, et état réel : 'on', 'off' ou 'unavailable' (son de cette source hors de portée de Web Audio). */
+    this.night = false;
+    this.nightNow = 'off';
+    /** Chargement direct en CORS sur un élément déjà relié à Web Audio (sinon le navigateur le rendrait muet). */
+    this.corsTry = null;
     VIDEO_EVENTS.forEach((e) => video.addEventListener(e, () => this.emit('state')));
     video.addEventListener('ended', () => this.emit('ended'));
     video.addEventListener('error', () => {
       if (!video.getAttribute('src') && !this.hls) return; // vidage volontaire de l'élément
+      if (this.corsTry && this.retryWithoutCors()) return;
       this.emit('error', new Error('media-error:' + (video.error ? video.error.code : '?')));
     });
+    video.addEventListener('loadedmetadata', () => { this.corsTry = null; void this.syncNight(); });
     video.addEventListener('loadedmetadata', () => {
       if (this.pendingStart > 0 && !this.hls) { try { video.currentTime = this.pendingStart; } catch (_) { /* ignoré */ } }
       this.pendingStart = 0;
@@ -69,7 +77,10 @@ export class HtmlEngine extends Emitter {
     this.teardown();
     const v = this.video;
     this.pendingStart = startAt || 0;
+    this.night = nightStored();
+    this.nightNow = this.night ? 'unavailable' : 'off'; // confirmé à l'arrivée des métadonnées (syncNight)
     if (!hls) {
+      this.setCors(url, startAt);
       v.preload = 'auto';
       v.src = url;
       safePlay(v);
@@ -108,6 +119,7 @@ export class HtmlEngine extends Emitter {
       h.loadSource(url);
       h.attachMedia(v);
     } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
+      this.setCors(url, startAt);
       v.preload = 'auto';
       v.src = url;
       safePlay(v);
@@ -116,10 +128,68 @@ export class HtmlEngine extends Emitter {
     }
   }
 
+  /**
+   * Un élément relié une fois à Web Audio l'est pour toujours, et le navigateur coupe le son d'un média d'une autre origine
+   * chargé sans CORS : sur un tel élément, un lien direct d'une autre origine est demandé en CORS (repli sans, voir plus bas).
+   */
+  setCors(url, startAt) {
+    const v = this.video;
+    this.corsTry = null;
+    const base = globalThis.location ? location.href : '';
+    if (mediaGraphOf(v) && !routableSource(url, null, base)) {
+      v.crossOrigin = 'anonymous';
+      this.corsTry = { url, startAt: startAt || 0 };
+    } else {
+      v.removeAttribute('crossorigin');
+    }
+  }
+
+  /** La source refuse le CORS : relance sans. Le son de l'élément reste coupé par le navigateur, la page le signale. */
+  retryWithoutCors() {
+    const t = this.corsTry;
+    const v = this.video;
+    this.corsTry = null;
+    if (!t || v.readyState > 0) return false;
+    v.removeAttribute('crossorigin');
+    this.pendingStart = t.startAt;
+    v.src = t.url;
+    safePlay(v);
+    this.nightNow = 'unavailable';
+    this.emit('notice', { kind: 'cors-silent', message: tr('Cette source refuse le traitement du son : recharge la page pour l’entendre.') });
+    return true;
+  }
+
+  /** Mode nuit (LAST-1683) : moteur de repli s'il joue le son, sinon graphe Web Audio sur l'élément quand la source s'y prête. */
+  setNight(on) {
+    this.night = !!on;
+    return this.syncNight();
+  }
+
+  async syncNight() {
+    const on = this.night;
+    if (this.audio) {
+      this.audio.setNight(on);
+      this.nightNow = on ? 'on' : 'off';
+    } else {
+      const v = this.video;
+      // Web Audio chargé seulement quand le mode nuit sert (ou a servi sur cet élément).
+      const night = on || mediaGraphOf(v) ? await import('./nightAudio') : null;
+      const graph = !night ? null : on ? await night.ensureMediaGraph(v) : mediaGraphOf(v);
+      if (night && graph) night.nightRouteOf(graph).set(on && this.night);
+      const audible = routableSource(v.currentSrc || v.src, v.crossOrigin, globalThis.location ? location.href : '');
+      this.nightNow = !on ? 'off' : graph && audible ? 'on' : 'unavailable';
+    }
+    this.emit('state');
+    return this.nightNow;
+  }
+
+  nightState() { return this.nightNow; }
+
   /** Le son vient du moteur de repli : volume, muet et attente du son passent par lui ; la piste native du `<video>` reste muette. */
   attachAudio(fb) {
     this.detachAudio();
     this.audio = fb;
+    void this.syncNight();
     this.emit('state');
   }
 
@@ -381,6 +451,8 @@ export class MpvEngine extends Emitter {
     this.setBackend(backend);
     // Mémoire tampon (réglage « Mémoire tampon ») : mpv la lit à l'ouverture du fichier, donc elle part avant le loadfile.
     mpvBufferProps(getBufferLevel()).forEach(([name, value]) => this.ipc.send('mpv-set-prop', [name, value]));
+    // Mode nuit (filtre audio choisi par la coque) ; une coque antérieure refuse `af` sans autre effet.
+    this.setNight(nightStored());
     this.ipc.send('mpv-command', ['loadfile', ...loadfileArgs(url, startAt || 0, mpvVersionAtLeast(this.version || '0.0', '0.39'))]);
     this.ipc.send('mpv-set-prop', ['sid', 'no']);
     this.ipc.send('mpv-set-prop', ['secondary-sid', 'no']);
@@ -414,6 +486,8 @@ export class MpvEngine extends Emitter {
   setVolume(v) { this.ipc.send('mpv-set-prop', ['mute', 'no']); this.ipc.send('mpv-set-prop', ['volume', Math.round(v * 100)]); this.p.mute = false; this.p.volume = Math.round(v * 100); this.emit('state'); }
   setMuted(m) { this.ipc.send('mpv-set-prop', ['mute', m ? 'yes' : 'no']); this.p.mute = !!m; this.emit('state'); }
   setRate(r) { this.ipc.send('mpv-set-prop', ['speed', r]); }
+  setNight(on) { this.night = !!on; this.ipc.send('mpv-set-prop', ['af', mpvNightAf(this.night)]); return Promise.resolve(this.nightState()); }
+  nightState() { return this.night ? 'on' : 'off'; }
 
   state() {
     const p = this.p;
@@ -498,6 +572,8 @@ export class NativeEngine extends Emitter {
     on('reply', (d) => this.emit('reply', d));
     on('replyText', (d) => this.emit('replyText', d));
     on('socialError', (d) => this.emit('socialError', d));
+    // Mode nuit basculé dans le panneau natif : le choix est mémorisé côté page (même réglage que les autres lecteurs).
+    on('nightMode', (d) => { if (d && typeof d.enabled === 'boolean') { this.night = d.enabled; storeNight(d.enabled); } });
   }
 
   setState(d) {
@@ -548,7 +624,8 @@ export class NativeEngine extends Emitter {
     this.audio = [];
     this.subs = [];
     this.loadId += 1;
-    await this.plugin.open({ ...open, url, startPosition: startAt || 0, loadId: this.loadId });
+    this.night = nightStored();
+    await this.plugin.open({ ...open, url, startPosition: startAt || 0, loadId: this.loadId, nightMode: this.night });
   }
 
   /** Fermeture différée : un `load` immédiat (épisode suivant, autre source) réutilise l'activité sans la fermer. */
@@ -592,6 +669,9 @@ export class NativeEngine extends Emitter {
   setVolume() { /* volume du système */ }
   setMuted() { /* volume du système */ }
   setRate(r) { this.plugin.setRate({ rate: r }).catch(() => {}); }
+  /** Un APK antérieur n'a pas `setNightMode` : le réglage s'appliquera après sa mise à jour. */
+  setNight(on) { this.night = !!on; this.optional('setNightMode', { enabled: this.night }); return Promise.resolve(this.nightState()); }
+  nightState() { return this.night ? 'on' : 'off'; }
 
   state() {
     const p = this.p;

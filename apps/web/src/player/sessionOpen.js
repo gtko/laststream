@@ -14,7 +14,7 @@ import { state as appState } from '../ui/state.js';
 import { applyFillers, isAired, isPlayable, localDay, markParts, nextPart, normalizeCanonical } from './episodes';
 import { TrackApplier } from './trackApply';
 import { resumeDecision } from './progress';
-import { normalizeSkip } from './skip';
+import { setRemoteSegments } from './sessionMarkers.js';
 import { readSubStyle } from './subs';
 import { parseProbe } from './tracks';
 import { nextPhase } from './phase';
@@ -46,7 +46,7 @@ export async function initSession(request, views, view, opts = {}) {
   S.P = {
     token, req: request, views, ranked: [...views], cur: { season: request.season, episode: request.episode },
     view, tried: new Set(), attempts: 0, engine: S.html, choice: null, probe: null, probeTracks: parseProbe(null), mediaUrl: '',
-    segments: [], nextDismissed: false, lastSave: 0, watchedMarked: false, finished: false,
+    segments: [], remoteSegments: [], fileSegments: [], markersFor: '', nextDismissed: false, lastSave: 0, watchedMarked: false, finished: false,
     subs: {
       external: [], loadedFor: null, loading: false, loadSeq: 0, selectedId: null, secondaryId: null, cues2: [], native2: false, shift2: 0, swapped: false, cues: [], offset: 0, rate: 1, rateId: 'none', shift: 0, rateHint: '',
       style: readSubStyle(), native: false, nativeCues: [], styleOpen: false, sync: { state: 'idle', message: '' }, syncKey: '',
@@ -172,8 +172,7 @@ function loadSideData(token) {
         const ep = streamEpisode(p);
         const r = await skipSegments(p.req.type === 'tv' ? 'series' : 'movie', p.imdb, ep.season, ep.episode);
         if (alive()) {
-          p.segments = normalizeSkip(r);
-          syncNative();
+          setRemoteSegments(p, r);
           p.skipPoll = { analyzing: !!r && r.analyzing === true, polls: 0, lastAt: Date.now() };
         }
       }

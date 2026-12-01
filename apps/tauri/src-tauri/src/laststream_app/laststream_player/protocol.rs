@@ -48,9 +48,10 @@ pub const PROPERTIES: &[(&str, PropKind)] = &[
     ("speed", PropKind::Double),
     ("cache-buffering-state", PropKind::Double),
     ("demuxer-cache-time", PropKind::Double),
-    // Son
+    // Son (`af` : seulement les préréglages de [`audio_filter`], jamais un filtre écrit par la page)
     ("volume", PropKind::Double),
     ("mute", PropKind::Double),
+    ("af", PropKind::Text),
     // Pistes (`secondary-sid` : second sous-titre du mode apprentissage de langue)
     ("aid", PropKind::Int),
     ("vid", PropKind::Int),
@@ -88,6 +89,22 @@ pub const PROPERTIES: &[(&str, PropKind)] = &[
 
 /// Propriétés texte dont mpv renvoie du JSON : la page les reçoit déjà décodées.
 const JSON_PROPERTIES: &[&str] = &["track-list", "video-params", "metadata"];
+
+/// Mode nuit (LAST-1683) : un compresseur tasse les pics (explosions, musique) au-dessus d'environ -30 dB, puis une
+/// normalisation dynamique lente remonte les passages calmes (dialogues) sans pomper.
+pub const NIGHT_AUDIO_FILTER: &str = "lavfi=[acompressor=threshold=0.03:ratio=8:attack=5:release=300:makeup=4,dynaudnorm=f=250:g=15:p=0.9:m=8]";
+
+/// Filtre audio d'un préréglage envoyé par la page : `night` ou `""` (aucun). Tout autre texte est refusé (un filtre lavfi
+/// libre pourrait lire ou écrire des fichiers).
+fn audio_filter(value: &Setting) -> Option<Setting> {
+    match value {
+        Setting::Text(preset) if preset == "night" => {
+            Some(Setting::Text(NIGHT_AUDIO_FILTER.to_owned()))
+        }
+        Setting::Text(preset) if preset.is_empty() => Some(Setting::Text(String::new())),
+        _ => None,
+    }
+}
 
 /// Valeur envoyée par `mpv-set-prop`.
 #[derive(Clone, Debug, PartialEq)]
@@ -252,6 +269,11 @@ impl PlayerCall {
                 Some([name, value]) => {
                     let (name, _) = known_property(name)?;
                     let value = Setting::from_json(value).ok_or("valeur non prise en charge")?;
+                    let value = if name == "af" {
+                        audio_filter(&value).ok_or("filtre audio inconnu")?
+                    } else {
+                        value
+                    };
                     Ok(PlayerCall::Set(name, value))
                 }
                 _ => Err("[nom, valeur] attendu".into()),
@@ -365,6 +387,28 @@ mod tests {
         assert!(PlayerCall::parse(r#"["mpv-observe-prop","unknown-prop"]"#).is_err());
         assert!(PlayerCall::parse(r#"["mpv-set-prop",["volume",null]]"#).is_err());
         assert!(PlayerCall::parse(r#"["player-set-backend",{"backend":"mpv"}]"#).is_err());
+    }
+
+    #[test]
+    fn audio_filter_accepts_only_presets() {
+        assert_eq!(
+            PlayerCall::parse(r#"["mpv-set-prop",["af","night"]]"#),
+            Ok(PlayerCall::Set(
+                "af",
+                Setting::Text(NIGHT_AUDIO_FILTER.to_owned())
+            ))
+        );
+        assert_eq!(
+            PlayerCall::parse(r#"["mpv-set-prop",["af",""]]"#),
+            Ok(PlayerCall::Set("af", Setting::Text(String::new())))
+        );
+        for refused in [
+            r#"["mpv-set-prop",["af","lavfi=[amovie=/etc/passwd]"]]"#,
+            r#"["mpv-set-prop",["af",true]]"#,
+            r#"["mpv-set-prop",["af",1]]"#,
+        ] {
+            assert!(PlayerCall::parse(refused).is_err(), "{refused}");
+        }
     }
 
     #[test]

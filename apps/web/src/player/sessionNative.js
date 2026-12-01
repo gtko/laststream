@@ -69,7 +69,8 @@ export async function pollMoreSources(p) {
 /** Options d'ouverture du lecteur natif : titre, reprise, langues, segments de saut et épisode suivant. */
 export function nativeOptions() {
   const p = S.P;
-  const mem = getMemory(p.req.key);
+  // « Toujours dans ma langue » : les langues retenues pour la série ne s'appliquent pas.
+  const mem = activeLangPrefs().useMemory === false ? {} : getMemory(p.req.key);
   const nx = nextRef();
   const info = nx && (p.episodes.get(nx.season) || []).find((e) => e.episode === nx.episode);
   return {

@@ -35,6 +35,7 @@ import { castAction, castSeekBy, castTogglePlay, endCasting, isCasting } from '.
 import { AUDIO_MODE_LABEL, playView } from './sessionPlay.js';
 import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSocial.js';
 import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState.js';
+import { nightStored, storeNight } from './nightPref';
 import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
 import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';
@@ -213,6 +214,12 @@ export async function sendSegment(kind, start, end, negative) {
   }
 }
 
+
+/** Série dont les langues retenues s'appliquent : le choix vaut pour les épisodes suivants, on le dit. */
+function keptNote() {
+  return S.P && S.P.req.type === 'tv' && activeLangPrefs().useMemory !== false ? ' · ' + tr('gardé pour les prochains épisodes') : '';
+}
+
 export function onAction(act, data) {
   if (!S.P) return;
   if (act === 'close') { closePlayer(); return; }
@@ -276,7 +283,7 @@ export function onAction(act, data) {
       if (!t || S.P.engine.setAudioTrack(data.id) === false) { S.ui.toast(tr('Langue audio non modifiable avec cette source'), 6000, transcodeAction()); break; }
       S.P.watch.reset(Date.now());
       setTimeout(() => S.ui.refreshPanel(), 200);
-      S.ui.toast(tr('Audio : {label}', { label: t.label }));
+      S.ui.toast(tr('Audio : {label}', { label: t.label }) + keptNote());
       break;
     }
     case 'force-hls': forceTranscoding(); break;
@@ -290,6 +297,7 @@ export function onAction(act, data) {
       selectSubtitle(data.id || null);
       if (plan.secondaryId) selectSecondary(plan.secondaryId);
       if (plan.toast) S.ui.toast(plan.toast, 4500);
+      else if (keptNote()) S.ui.toast((t ? tr('Sous-titres : {label}', { label: t.label }) : tr('Sous-titres désactivés')) + keptNote());
       break;
     }
     case 'subsearch': ensureExternalSubs(false, true); break;
@@ -305,6 +313,15 @@ export function onAction(act, data) {
     case 'substyle': updateStyle({ [data.key]: data.key === 'size' ? Number(data.val) : data.val }); break;
     case 'substep': updateStyle({ [data.key]: s.style[data.key] + Number(data.by) }); break;
     case 'rate': S.P.engine.setRate(Number(data.rate)); setTimeout(() => S.ui.refreshPanel(), 50); break;
+    case 'night': {
+      const on = !nightStored();
+      storeNight(on);
+      Promise.resolve(S.P.engine.setNight ? S.P.engine.setNight(on) : 'unavailable').then((st) => {
+        S.ui.refreshPanel();
+        if (on && st === 'unavailable') S.ui.toast(tr('Mode nuit indisponible pour cette source dans le navigateur'), 4500);
+      });
+      break;
+    }
     case 'thumbs': storeSet(THUMBS_KEY, storeGet(THUMBS_KEY) === '0' ? '1' : '0'); S.thumbs.cancel(); cancelAddonThumb(); S.ui.refreshPanel(); break;
     case 'aspect': S.P.aspect = data.val; S.ui.video.style.objectFit = data.val; S.ui.refreshPanel(); break;
     case 'miniexit': storeSet(MINI_ON_EXIT_KEY, miniOnExitEnabled(storeGet(MINI_ON_EXIT_KEY)) ? '0' : '1'); S.ui.refreshPanel(); break;
@@ -410,6 +427,7 @@ export function panelData(name) {
       rate: st.rate, source: rows, aspect: p.aspect, thumbs: storeGet(THUMBS_KEY) !== '0', thumbsAvailable: thumbSourceOf(p).mode !== 'none', autoPip: storeGet(AUTOPIP_KEY) === '1', pipAvailable: p.engine.supportsPip(), autoPipAvailable: p.engine.kind !== 'mpv' && p.engine.supportsPip(),
       miniAvailable: canMinimize(), miniOnExit: miniOnExitEnabled(storeGet(MINI_ON_EXIT_KEY)),
       canMark: markAllowed(p),
+      night: nightStored(), nightState: p.engine.nightState ? p.engine.nightState() : 'off',
     };
   }
   if (name === 'episodes') {

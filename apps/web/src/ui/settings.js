@@ -16,7 +16,8 @@ import { capHeightOf, capLabel, screenShortSide } from '../sources/resolutionCap
 import { getBufferLevel, setBufferLevel } from '../player/bufferLevel';
 import { currentPlayer, detectPlatform, isExternalChoice, playerOptions } from '../player/external';
 import { shellHasLibvlc } from '../player/shell';
-import { ANIME_AUDIO_CHOICES, ANIME_SUBS_CHOICES, getLangPrefs, LANG_CHOICES, LANG_MAIN, LANG_NONE, LANG_VO, setAnimePrefs, setLangPrefs } from '../data/langPrefs';
+import { getLangPrefs, LANG_CHOICES, LANG_MAIN, LANG_NONE, LANG_VO, setLangPrefs } from '../data/langPrefs';
+import { langRulesCard, langRulesChange, langRulesClick, langRulesToggle } from './settings-langrules.js';
 import { userStore } from '../data/userStore';
 import { auth, canAdmin, isKidProfile, isMainProfile, isProfileLocked, isServerMode, parentalCodeMissing, pushConfig, pushPrefs, saveProfile, signOut } from '../data/auth';
 import { errorText, openLogin, openPicker } from './auth-ui.js';
@@ -209,9 +210,6 @@ function playbackPanel() {
 }
 
 const langOptions = (value, extra) => extra.map(([c, l]) => [c, l]).concat(LANG_CHOICES).map(([c, l]) => '<option value="' + c + '"' + (c === value ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
-/** L'option « seulement si l'audio n'est pas dans ma langue » n'a d'effet que section activée et sous-titres en langue (ni « Aucun » ni « Forcés »). */
-const animeIfForeignOff = (lp) => !lp.anime.on || lp.anime.subs === 'none' || lp.anime.subs === 'forced';
-const animeSelect = (pref, value, choices, disabled) => (id) => '<select class="set-input" id="' + id + '" data-set-pref="' + pref + '"' + (disabled ? ' disabled' : '') + '>' + choices.map(([c, l]) => '<option value="' + c + '"' + (c === value ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>';
 const langSelect = (pref, value, extra, disabled) => (id) => '<select class="set-input" id="' + id + '" data-set-pref="' + pref + '"' + (disabled ? ' disabled' : '') + '>' + langOptions(value, extra) + '</select>';
 
 /** Niveaux de la mémoire tampon : valeurs du contrat partagé (voir player/bufferLevel.ts). */
@@ -226,11 +224,7 @@ function audioPanel() {
     card(tr('Sous-titres'),
       switchRow(tr('Sous-titres hors langue principale'), tr('Les active quand l’audio n’est pas dans la langue principale.'), lp.subsOn, 'data-set-pref="lang-subs"') +
       fieldRow(tr('Langue des sous-titres'), tr('Pistes du fichier d’abord, puis sous-titres externes.'), langSelect('lang-subtitles', lp.subs, [[LANG_MAIN, tr('Identique à la langue principale')]], !lp.subsOn)), { attrs: 'data-lang-subs-card' }) +
-    card(tr('Anime'),
-      switchRow(tr('Réglages spécifiques aux animes'), tr('Les films et séries qui ne sont pas des animes gardent les réglages ci-dessus. Un anime est un titre classé Animation et d’origine japonaise.'), lp.anime.on, 'data-set-pref="anime-on"') +
-      fieldRow(tr('Langue audio'), tr('Si la piste manque, les réglages généraux s’appliquent.'), animeSelect('anime-audio', lp.anime.audio, ANIME_AUDIO_CHOICES, !lp.anime.on)) +
-      fieldRow(tr('Sous-titres'), '', animeSelect('anime-subs', lp.anime.subs, ANIME_SUBS_CHOICES, !lp.anime.on)) +
-      switchRow(tr('Seulement si l’audio n’est pas dans ma langue'), tr('Désactivé, les sous-titres restent affichés même quand l’audio est dans ta langue.'), lp.anime.ifForeign, 'data-set-pref="anime-iflang"' + (animeIfForeignOff(lp) ? ' disabled' : '')));
+    langRulesCard();
 }
 
 /** Choix du serveur (Android et pages servies par lastAddon) : Laststream par défaut, ou un serveur perso. */
@@ -564,10 +558,7 @@ function applyToggle(pref, on) {
   else if (pref === 'lang-subs') {
     setLangPrefs({ subsOn: on });
     syncLangRows();
-  } else if (pref === 'anime-on' || pref === 'anime-iflang') {
-    setAnimePrefs(pref === 'anime-on' ? { on } : { ifForeign: on });
-    syncLangRows();
-  }
+  } else langRulesToggle(pref, on);
 }
 
 /** La liste de la langue des sous-titres se grise avec son interrupteur. */
@@ -575,12 +566,6 @@ function syncLangRows() {
   const lp = getLangPrefs();
   const subs = detailEl.querySelector('[data-set-pref="lang-subtitles"]');
   if (subs) subs.disabled = !lp.subsOn;
-  for (const k of ['anime-audio', 'anime-subs']) {
-    const el = detailEl.querySelector('[data-set-pref="' + k + '"]');
-    if (el) el.disabled = !lp.anime.on;
-  }
-  const ifForeign = detailEl.querySelector('[data-set-pref="anime-iflang"]');
-  if (ifForeign) ifForeign.disabled = animeIfForeignOff(lp);
 }
 
 // ---------- Événements (délégués, limités à la page) ----------
@@ -627,6 +612,7 @@ detailEl.addEventListener('click', async (e) => {
     if (msg) msg.textContent = kbps ? tr('Débit mesuré : {v} Mb/s (gardé 24 h).', { v: (kbps / 1000).toFixed(1).replace('.', ',') }) : tr('Mesure impossible : vérifie ta connexion.');
     return;
   }
+  if (langRulesClick(t)) { e.preventDefault(); return; }
   if (t.closest('[data-set-login]')) { e.preventDefault(); openLogin(); return; }
   if (t.closest('[data-set-switch]')) { e.preventDefault(); openPicker(); return; }
   if (t.closest('[data-set-logout]')) { e.preventDefault(); await signOut(); location.hash = '#/'; location.reload(); return; }
@@ -647,8 +633,7 @@ detailEl.addEventListener('change', (e) => {
   if (p === 'lang-audio') setLangPrefs({ audio: t.value });
   else if (p === 'lang-audio2') setLangPrefs({ audio2: t.value });
   else if (p === 'lang-subtitles') setLangPrefs({ subs: t.value });
-  else if (p === 'anime-audio') setAnimePrefs({ audio: t.value });
-  else if (p === 'anime-subs') { setAnimePrefs({ subs: t.value }); syncLangRows(); }
+  else if (langRulesChange(t)) { /* règles de langue par genre */ }
   else if (p === 'buffer-level') setBufferLevel(t.value);
   else if (p === 'bandwidth') setBandwidthSetting(t.value === 'auto' ? 'auto' : Number(t.value));
   else if (p === 'max-resolution') {

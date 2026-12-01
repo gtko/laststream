@@ -7,6 +7,7 @@ import { startPresenceV2, stopPresenceV2 } from '../player/presenceV2';
 import { claimLocalConfig, clearLocalAccountData, CONFIG_SETTING_KEY, configForAccount, reconcileConfig } from './configSync';
 import { sectionAllowed } from './kid';
 import { applyPrefs, snapshotPrefs } from './prefsSync';
+import { clearDubOnly } from './langPrefs';
 import { ServerUserStore, profileFromDto } from './serverUserStore';
 import {
   clearLegacyLocalMode, clearSession, dropProfileToken, getSession, saveProfileToken, setActiveProfile,
@@ -292,7 +293,12 @@ async function syncPrefsIn(profileId: string): Promise<void> {
   try {
     const { settings } = await api.getSettings(profileId);
     if (Object.keys(settings).length) applyPrefs(settings);
-    else await api.putSettings(profileId, snapshotPrefs());
+    else {
+      // Nouveau profil : il part des réglages de l'appareil, sauf « Toujours dans ma langue », qui reprend le défaut du
+      // profil (activé pour un enfant) au lieu du choix du profil précédent. Les langues retenues par série restent à l'autre profil.
+      clearDubOnly();
+      await api.putSettings(profileId, snapshotPrefs());
+    }
     applyAccountFilters(profileId, settings); // titres masqués, genres bannis, séries vues en entier (par profil)
   } catch { /* Réglages locaux conservés. */ }
   try {
