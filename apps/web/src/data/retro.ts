@@ -45,7 +45,33 @@ export function playsOfYear(items: readonly YearPlayDto[], year: number): RetroP
       at,
     });
   }
-  return out.sort((a, b) => a.at - b.at);
+  return dropBulkWrites(out.sort((a, b) => a.at - b.at));
+}
+
+/** Écart maximal entre deux écritures d'une même rafale d'import, en millisecondes. */
+const BULK_GAP_MS = 120_000;
+/** Taille à partir de laquelle une rafale est un import, pas une suite de vraies lectures. */
+const BULK_MIN_RUN = 3;
+
+/**
+ * Écarte les rafales d'écritures : au moins trois lectures « finies » à moins de deux minutes d'intervalle ne peuvent
+ * pas avoir été regardées (chacune dure au moins 5 minutes). Ce sont des progressions reprises d'un autre service,
+ * enregistrées avant que le serveur ne les distingue (LAST-1698). `plays` doit être trié par date.
+ */
+export function dropBulkWrites(plays: readonly RetroPlay[]): RetroPlay[] {
+  const out: RetroPlay[] = [];
+  let run: RetroPlay[] = [];
+  const flush = (): void => {
+    if (run.length < BULK_MIN_RUN) out.push(...run);
+    run = [];
+  };
+  for (const p of plays) {
+    const last = run[run.length - 1];
+    if (last && p.at - last.at >= BULK_GAP_MS) flush();
+    run.push(p);
+  }
+  flush();
+  return out;
 }
 
 /**
@@ -117,7 +143,7 @@ export interface RetroResult {
   genres: Array<{ name: string; minutes: number; share: number }>;
   people: Array<{ id: number; name: string; minutes: number; titles: number }>;
   /** Le plus d'épisodes d'une même série en un jour. */
-  binge: { key: string; name: string | null; poster: string; episodes: number; day: string } | null;
+  binge: { key: string; name: string | null; poster: string; episodes: number; day: string; list: Array<{ season: number; episode: number }> } | null;
   /** Le jour le plus regardé. */
   recordDay: { day: string; minutes: number; titles: number } | null;
   /** La lecture finie le plus tard dans la nuit (entre minuit et 5 h). */
@@ -163,7 +189,7 @@ export function computeRetro({ plays, metas, year }: { plays: readonly RetroPlay
   const genres = new Map<string, number>();
   const people = new Map<number, { id: number; name: string; minutes: number; titles: Set<string> }>();
   const days = new Map<string, { minutes: number; titles: Set<string> }>();
-  const bingeCount = new Map<string, number>(); // « jour|clé » → épisodes terminés
+  const bingeEps = new Map<string, Array<{ season: number; episode: number }>>(); // « jour|clé » → épisodes terminés
   const decadeMinutes = new Map<number, number>();
   let minutes = 0;
   let estimated = 0;
@@ -196,7 +222,9 @@ export function computeRetro({ plays, metas, year }: { plays: readonly RetroPlay
     if (p.type === 'tv' && p.finished && p.season > 0) {
       episodes++;
       const bk = day + '|' + p.key;
-      bingeCount.set(bk, (bingeCount.get(bk) ?? 0) + 1);
+      const eps = bingeEps.get(bk) ?? [];
+      if (!eps.some((e) => e.season === p.season && e.episode === p.episode)) eps.push({ season: p.season, episode: p.episode });
+      bingeEps.set(bk, eps);
     }
     const hour = d.getHours();
     if (hour < 5) {
@@ -224,11 +252,13 @@ export function computeRetro({ plays, metas, year }: { plays: readonly RetroPlay
   const series = all.filter((t) => t.type === 'tv');
   const genreTotal = sum([...genres.values()]);
   let binge: RetroResult['binge'] = null;
-  for (const [bk, n] of bingeCount) {
+  for (const [bk, eps] of bingeEps) {
     const [day, key] = bk.split('|');
+    const n = eps.length;
     if (!binge || n > binge.episodes || (n === binge.episodes && day < binge.day)) {
       const t = titles.get(key);
-      binge = { key, name: t?.name ?? null, poster: t?.poster ?? '', episodes: n, day };
+      const list = [...eps].sort((a, b) => a.season - b.season || a.episode - b.episode);
+      binge = { key, name: t?.name ?? null, poster: t?.poster ?? '', episodes: n, day, list };
     }
   }
   let recordDay: RetroResult['recordDay'] = null;

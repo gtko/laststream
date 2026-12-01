@@ -278,6 +278,8 @@ describe('route PUT /user/profiles/:id/progress : pays transmis par l’hôte', 
       expect((await put(aliceProfile, aliceToken, { ...episode, episode: 2 }, 'CH')).status).toBe(200);
       expect((await put(bobProfile, bobToken, movie, 'CH')).status).toBe(200);
       expect((await put(bobProfile, bobToken, { ...movie, tmdbId: 603 })).status).toBe(200);
+      // Reprise d'un autre service (LAST-1698) : enregistrée comme un marquage, sans lancement compté.
+      expect((await put(aliceProfile, aliceToken, { ...movie, tmdbId: 680, imported: true }, 'CH')).status).toBe(200);
     } finally {
       closeApp(api);
     }
@@ -288,6 +290,14 @@ describe('route PUT /user/profiles/:id/progress : pays transmis par l’hôte', 
         { country: 'CH', key: 'movie|tmdb:550', n: 2 },
         { country: 'CH', key: 'series|tmdb:1399', n: 1 },
         { country: 'XX', key: 'movie|tmdb:603', n: 1 },
+      ]);
+      expect(db.prepare('SELECT tmdb_id, manual FROM progress ORDER BY tmdb_id, season, episode').all()).toEqual([
+        { tmdb_id: 550, manual: 0 },
+        { tmdb_id: 550, manual: 0 },
+        { tmdb_id: 603, manual: 0 },
+        { tmdb_id: 680, manual: 1 },
+        { tmdb_id: 1399, manual: 0 },
+        { tmdb_id: 1399, manual: 0 },
       ]);
     } finally {
       db.close();
