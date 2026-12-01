@@ -39,6 +39,8 @@ export interface TitleMeta {
   episodes: number;
   genres: string[];
   people: PersonRef[];
+  /** Chemin TMDB de l'affiche (`/abc.jpg`), vide si aucune. Absent des entrées de cache antérieures à la rétrospective. */
+  poster?: string;
 }
 
 /** Forme utile de la réponse TMDB « détail + crédits » (un seul appel par titre). */
@@ -52,6 +54,7 @@ export interface TmdbTitleRaw {
   runtime?: number | null;
   episode_run_time?: number[];
   number_of_episodes?: number;
+  poster_path?: string | null;
   genres?: Array<{ name?: string }>;
   created_by?: Array<{ id?: number; name?: string }>;
   credits?: {
@@ -84,6 +87,7 @@ export function metaFromTmdb(type: 'movie' | 'tv', key: string, raw: TmdbTitleRa
     episodes: isTv ? Number(raw.number_of_episodes) || 0 : 0,
     genres: (raw.genres ?? []).map((g) => g.name ?? '').filter(Boolean),
     people,
+    poster: typeof raw.poster_path === 'string' ? raw.poster_path : '',
   };
 }
 

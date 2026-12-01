@@ -8,6 +8,7 @@ import { onDataEvent } from '../data/events';
 import { tmdb } from '../data/lt';
 import { userStore } from '../data/userStore';
 import { watchedProgressLabel } from '../data/watchedHistory';
+import { isRetroSeason, retroYearFor } from '../data/retro';
 import { computeStats, DAYPARTS, DETAIL_LIMIT, isFreshMeta, metaFromTmdb, pickDetailTargets, readMetaCache, WEEKDAYS, writeMetaCache } from '../data/stats';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
@@ -113,7 +114,7 @@ function detailNote(s, loading) {
 }
 
 function renderStats(s, loading) {
-  if (s.empty) return emptyState();
+  if (s.empty) return retroLink() + emptyState();
   const t = s.totals;
   const estShare = t.minutes > 0 ? Math.round((t.estimatedMinutes / t.minutes) * 100) : 0;
   const cards = '<div class="stats-cards">' +
@@ -125,9 +126,18 @@ function renderStats(s, loading) {
     card(tr('Titres notés'), int(t.rated)) +
     '</div>';
   const status = loading ? '<p class="stats-loading" role="status">' + tr('Chargement des fiches TMDB : les chiffres se mettent à jour.') + '</p>' : '';
-  return status + cards + '<div class="stats-grid">' +
+  return status + retroLink() + cards + '<div class="stats-grid">' +
     monthsPanel(s) + rhythmPanel(s) + reperesPanel(s) + genresPanel(s, loading) + decadesPanel(s, loading) + peoplePanel(s, loading) +
     '</div>' + footnote(s);
+}
+
+/** Lien vers la rétrospective de l'année (LAST-1691), en décembre et janvier. */
+function retroLink() {
+  const now = Date.now();
+  if (!isRetroSeason(now)) return '';
+  const year = retroYearFor(now);
+  return '<a class="stats-retro" href="#/retro" data-go><strong>' + tr('Ta rétrospective {year} est prête', { year }) + '</strong>' +
+    '<span>' + tr('Tes heures, tes films, tes séries et ton profil de l’année, à partager →') + '</span></a>';
 }
 
 function monthsPanel(s) {
