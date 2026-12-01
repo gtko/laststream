@@ -988,16 +988,19 @@
   "src/ui/discover.js",
   "src/ui/services.js"
  ],
+ "Animation et programmes jeunesse, hors animés.": [
+  "src/ui/settings-langrules.js"
+ ],
  "Animaux": [
   "src/data/rows.ts"
  ],
  "Anime": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
-  "src/ui/library.js",
-  "src/ui/settings.js"
+  "src/ui/library.js"
  ],
  "Animés": [
+  "src/ui/settings-langrules.js",
   "src/ui/settings-sources.js"
  ],
  "Animés jeunesse": [
@@ -1270,7 +1273,6 @@
   "src/sources/picker.js"
  ],
  "Aucun": [
-  "src/data/langPrefs.ts",
   "src/player/panels.js",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js"
@@ -1487,6 +1489,9 @@
  ],
  "Aucun titre pour l’instant. Ajoute-en depuis la fenêtre « Partager » d’une fiche.": [
   "src/ui/sharedList.js"
+ ],
+ "Aucun titre retenu pour l’instant.": [
+  "src/ui/settings-langrules.js"
  ],
  "Aucun titre trouvé.": [
   "src/ui/socialProfile.js"
@@ -2674,6 +2679,9 @@
  "Chacun son profil, sa liste et sa progression, sur la télé, le téléphone ou la tablette. Un seul abonnement couvre tout le foyer.": [
   "src/ui/cloud-promo.js"
  ],
+ "Change la langue ou les sous-titres pendant un épisode : les épisodes suivants les reprennent, sur tous tes appareils.": [
+  "src/ui/settings-langrules.js"
+ ],
  "Changement de source…": [
   "src/player/sessionActions.js",
   "src/player/sessionFailover.js"
@@ -3322,6 +3330,9 @@
  ],
  "Commandes du lecteur": [
   "src/ui/guestplayer.js"
+ ],
+ "Comme les autres titres": [
+  "src/data/langPrefs.ts"
  ],
  "Commencer à regarder": [
   "src/ui/foyer-join.js"
@@ -4136,7 +4147,8 @@
  "Dessins animés": [
   "src/data/kid.ts",
   "src/data/rows.ts",
-  "src/ui/kids.js"
+  "src/ui/kids.js",
+  "src/ui/settings-langrules.js"
  ],
  "Deutsch": [
   "src/data/prefs.ts"
@@ -4288,6 +4300,7 @@
  "Documentaires": [
   "src/data/rows.ts",
   "src/data/tvChannelList.ts",
+  "src/ui/settings-langrules.js",
   "src/ui/shows.js",
   "src/ui/topnav.js",
   "src/ui/tv.js"
@@ -4348,6 +4361,9 @@
   "src/mediaServers/ftp.ts",
   "src/mediaServers/webdav.ts"
  ],
+ "Doublé dans ma langue (VF)": [
+  "src/data/langPrefs.ts"
+ ],
  "Doucement : réessaie dans {v} min.": [
   "src/ui/forum.js"
  ],
@@ -4368,6 +4384,9 @@
  ],
  "Drift": [
   "src/data/avatars.ts"
+ ],
+ "Du plus fort au plus faible : la langue retenue pour une série, puis la règle de son genre, puis les réglages ci-dessus.": [
+  "src/ui/settings-langrules.js"
  ],
  "Durée": [
   "src/player/cinemaView.ts",
@@ -4565,9 +4584,6 @@
  ],
  "Désactivé : les liens d’invitation sont refusés.": [
   "src/ui/admin/system.js"
- ],
- "Désactivé, les sous-titres restent affichés même quand l’audio est dans ta langue.": [
-  "src/ui/settings.js"
  ],
  "Désactivée": [
   "src/player/panels.js",
@@ -5557,9 +5573,6 @@
  "Forcés": [
   "src/ui/tvControls.js"
  ],
- "Forcés seulement": [
-  "src/data/langPrefs.ts"
- ],
  "Format incertain : transcodage par le serveur.": [
   "src/player/engine.ts"
  ],
@@ -5608,9 +5621,6 @@
   "src/data/prefs.ts",
   "src/player/tracks.ts",
   "src/ui/parties.js"
- ],
- "Français (VF)": [
-  "src/data/langPrefs.ts"
  ],
  "Freebox": [
   "src/ui/settings-tv.js"
@@ -6473,9 +6483,6 @@
   "src/data/langPrefs.ts",
   "src/player/tracks.ts"
  ],
- "Japonais (VO)": [
-  "src/data/langPrefs.ts"
- ],
  "Jaune": [
   "src/player/panels.js",
   "src/ui/avatar-studio.js"
@@ -6803,9 +6810,6 @@
  "Langue des sous-titres": [
   "src/ui/settings.js"
  ],
- "Langue d’origine": [
-  "src/data/langPrefs.ts"
- ],
  "Langue et région": [
   "src/ui/settings-ui.js"
  ],
@@ -6821,6 +6825,9 @@
  "Langue par défaut": [
   "src/ui/settings-downloads.js"
  ],
+ "Langue retenue par série": [
+  "src/ui/settings-langrules.js"
+ ],
  "Langue vérifiée dans le fichier": [
   "src/sources/picker.js"
  ],
@@ -6832,6 +6839,9 @@
  ],
  "Langues de l’audio et des sous-titres, appliquées au début de chaque lecture sur ce profil.": [
   "src/ui/settings.js"
+ ],
+ "Langues retenues oubliées": [
+  "src/ui/settings-langrules.js"
  ],
  "Laststream": [
   "index.html"
@@ -7417,9 +7427,6 @@
  ],
  "Les films et séries déjà dans ton compte, lus tout de suite.": [
   "src/ui/sourceCatalog.js"
- ],
- "Les films et séries qui ne sont pas des animes gardent les réglages ci-dessus. Un anime est un titre classé Animation et d’origine japonaise.": [
-  "src/ui/settings.js"
  ],
  "Les films vus ou regardés à 90 % et les séries vues en entier ne sont plus proposés sur l’accueil. Ils restent dans la bibliothèque, la recherche et la fiche.": [
   "src/ui/homeprefs.js"
@@ -9570,7 +9577,8 @@
   "src/ui/invites.js"
  ],
  "Personnalisé": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.js",
+  "src/ui/settings-langrules.js"
  ],
  "Personnalité · Laststream": [
   "src/ui/person.js"
@@ -11113,6 +11121,9 @@
   "src/data/langPrefs.ts",
   "src/player/tracks.ts"
  ],
+ "Règles de langue": [
+  "src/ui/settings-langrules.js"
+ ],
  "Ré-authentification nécessaire.": [
   "src/ui/admin/common.js"
  ],
@@ -11353,9 +11364,6 @@
  ],
  "Réglages et maintenance": [
   "src/ui/admin/system.js"
- ],
- "Réglages spécifiques aux animes": [
-  "src/ui/settings.js"
  ],
  "Réglages · Laststream": [
   "src/ui/settings.js"
@@ -11992,9 +12000,6 @@
  "Seulement les favoris": [
   "src/ui/socialProfile.js"
  ],
- "Seulement si l’audio n’est pas dans ma langue": [
-  "src/ui/settings.js"
- ],
  "Seules les annonces actives et dans leur fenêtre sont montrées aux utilisateurs.": [
   "src/ui/admin/system.js"
  ],
@@ -12006,9 +12011,6 @@
  ],
  "Seuls les titres que tu choisis ensuite sont ajoutés à ton profil.": [
   "src/ui/migration.js"
- ],
- "Si la piste manque, les réglages généraux s’appliquent.": [
-  "src/ui/settings.js"
  ],
  "Signalement ignoré": [
   "src/ui/admin/community.js"
@@ -12204,6 +12206,7 @@
   "src/player/sessionTracks.js"
  ],
  "Sous-titres : {label}": [
+  "src/player/sessionActions.js",
   "src/player/sessionTracks.js"
  ],
  "Sous-titres calés ({sign}{v} s)": [
@@ -12213,6 +12216,7 @@
   "src/ui/feedback.js"
  ],
  "Sous-titres désactivés": [
+  "src/player/sessionActions.js",
   "src/player/sessionTracks.js"
  ],
  "Sous-titres hors langue principale": [
@@ -12672,6 +12676,7 @@
   "src/ui/recs-ui.js",
   "src/ui/search.js",
   "src/ui/services.js",
+  "src/ui/settings-langrules.js",
   "src/ui/settings-sources.js",
   "src/ui/topnav.js"
  ],
@@ -13054,6 +13059,9 @@
  "Titre suivant": [
   "src/ui/hero.js"
  ],
+ "Titres d’animation japonais.": [
+  "src/ui/settings-langrules.js"
+ ],
  "Titres gardés pour le profil « {name} » dans ce navigateur.": [
   "src/ui/settings.js"
  ],
@@ -13256,6 +13264,9 @@
  "Toujours (réglage du profil)": [
   "src/player/cinemaView.ts"
  ],
+ "Toujours dans ma langue": [
+  "src/ui/settings-langrules.js"
+ ],
  "Tous": [
   "src/ui/addonCatalogPage.js",
   "src/ui/admin/users.js",
@@ -13321,6 +13332,9 @@
  "Tout n’a pas été enregistré : {error}": [
   "src/ui/socialProfile.js"
  ],
+ "Tout oublier": [
+  "src/ui/settings-langrules.js"
+ ],
  "Tout reprendre": [
   "src/ui/downloads.js"
  ],
@@ -13373,6 +13387,9 @@
  ],
  "Toutes les actions d’administration, y compris les ré-authentifications échouées. Jamais de mot de passe ni de jeton.": [
   "src/ui/admin/system.js"
+ ],
+ "Toutes les autres séries.": [
+  "src/ui/settings-langrules.js"
  ],
  "Toutes les catégories": [
   "src/ui/tv.js"
@@ -14112,8 +14129,17 @@
  "Verrouillé": [
   "src/ui/forum.js"
  ],
+ "Version doublée pour tous les titres, les règles ci-dessous sont ignorées. Activé d’office sur les profils enfants.": [
+  "src/ui/settings-langrules.js"
+ ],
  "Version originale": [
   "src/ui/settings.js"
+ ],
+ "Version originale sans sous-titres": [
+  "src/data/langPrefs.ts"
+ ],
+ "Version originale sous-titrée (VOSTFR)": [
+  "src/data/langPrefs.ts"
  ],
  "Vert": [
   "src/ui/socialProfileModel.js"
@@ -14796,6 +14822,9 @@
  ],
  "février": [
   "src/ui/calendar.js"
+ ],
+ "gardé pour les prochains épisodes": [
+  "src/player/sessionActions.js"
  ],
  "h {v} restantes": [
   "src/player/playbackSocial.ts"
@@ -15630,6 +15659,9 @@
  ],
  "{n} titre masqué\u0005{n} titres masqués": [
   "src/ui/hidden.js"
+ ],
+ "{n} titre retenu.\u0005{n} titres retenus.": [
+  "src/ui/settings-langrules.js"
  ],
  "{n} titre réaffiché\u0005{n} titres réaffichés": [
   "src/ui/hidden.js"

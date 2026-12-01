@@ -7,6 +7,8 @@ import { startPresenceV2, stopPresenceV2 } from '../player/presenceV2';
 import { claimLocalConfig, clearLocalAccountData, CONFIG_SETTING_KEY, configForAccount, reconcileConfig } from './configSync';
 import { sectionAllowed } from './kid';
 import { applyPrefs, snapshotPrefs } from './prefsSync';
+import { clearDubOnly, setLangPrefs } from './langPrefs';
+import { setMemoryHooks } from '../player/memory';
 import { ServerUserStore, profileFromDto } from './serverUserStore';
 import {
   clearLegacyLocalMode, clearSession, dropProfileToken, getSession, saveProfileToken, setActiveProfile,
@@ -292,7 +294,12 @@ async function syncPrefsIn(profileId: string): Promise<void> {
   try {
     const { settings } = await api.getSettings(profileId);
     if (Object.keys(settings).length) applyPrefs(settings);
-    else await api.putSettings(profileId, snapshotPrefs());
+    else {
+      // Nouveau profil : il part des réglages de l'appareil, sauf « Toujours dans ma langue », qui reprend le défaut du
+      // profil (activé pour un enfant) au lieu du choix du profil précédent. Les langues retenues par série restent à l'autre profil.
+      clearDubOnly();
+      await api.putSettings(profileId, snapshotPrefs());
+    }
     applyAccountFilters(profileId, settings); // titres masqués, genres bannis, séries vues en entier (par profil)
   } catch { /* Réglages locaux conservés. */ }
   try {
@@ -331,6 +338,9 @@ setFiltersPusher((profileId, settings) => {
   if (!isServerMode()) return false;
   return api.putSettings(profileId, settings).then(() => true, () => false);
 });
+
+// Langues retenues par série : propres au profil actif, envoyées au compte à chaque choix (voir player/memory.ts).
+setMemoryHooks({ isKid: () => isKidProfile(), push: () => pushPrefs() });
 
 let pushTimer: ReturnType<typeof setTimeout> | undefined;
 /** Envoie les préférences locales au profil actif (anti-rebond). Sans effet hors mode serveur. */
@@ -474,6 +484,27 @@ export async function saveProfile(id: string | null, input: Partial<ProfileInput
   if (auth.profile) auth.profile = auth.profiles.find((p) => p.id === auth.profile!.id) ?? auth.profile;
   emit();
   return dto;
+}
+
+/**
+ * « Toujours en version doublée » d'un profil (règles de langue, LAST-1681), lu dans ses réglages : `true` / `false`
+ * s'il a été réglé, `undefined` sinon ou hors mode serveur (le défaut s'applique : activé pour un profil enfant).
+ */
+export async function getProfileDubOnly(profileId: string): Promise<boolean | undefined> {
+  if (!isServerMode()) return undefined;
+  try {
+    const { settings } = await api.getSettings(profileId);
+    return typeof settings.langDubOnly === 'boolean' ? settings.langDubOnly : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Règle « Toujours en version doublée » d'un profil, depuis l'éditeur de profil (parent pour un profil enfant). */
+export async function setProfileDubOnly(profileId: string, on: boolean): Promise<void> {
+  if (auth.profile?.id === profileId) setLangPrefs({ dubOnly: on });
+  if (!isServerMode()) return;
+  await api.putSettings(profileId, { langDubOnly: on });
 }
 
 export async function removeProfile(id: string): Promise<void> {

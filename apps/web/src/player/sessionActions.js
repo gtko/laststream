@@ -213,6 +213,12 @@ export async function sendSegment(kind, start, end, negative) {
   }
 }
 
+
+/** Série dont les langues retenues s'appliquent : le choix vaut pour les épisodes suivants, on le dit. */
+function keptNote() {
+  return S.P && S.P.req.type === 'tv' && activeLangPrefs().useMemory !== false ? ' · ' + tr('gardé pour les prochains épisodes') : '';
+}
+
 export function onAction(act, data) {
   if (!S.P) return;
   if (act === 'close') { closePlayer(); return; }
@@ -276,7 +282,7 @@ export function onAction(act, data) {
       if (!t || S.P.engine.setAudioTrack(data.id) === false) { S.ui.toast(tr('Langue audio non modifiable avec cette source'), 6000, transcodeAction()); break; }
       S.P.watch.reset(Date.now());
       setTimeout(() => S.ui.refreshPanel(), 200);
-      S.ui.toast(tr('Audio : {label}', { label: t.label }));
+      S.ui.toast(tr('Audio : {label}', { label: t.label }) + keptNote());
       break;
     }
     case 'force-hls': forceTranscoding(); break;
@@ -290,6 +296,7 @@ export function onAction(act, data) {
       selectSubtitle(data.id || null);
       if (plan.secondaryId) selectSecondary(plan.secondaryId);
       if (plan.toast) S.ui.toast(plan.toast, 4500);
+      else if (keptNote()) S.ui.toast((t ? tr('Sous-titres : {label}', { label: t.label }) : tr('Sous-titres désactivés')) + keptNote());
       break;
     }
     case 'subsearch': ensureExternalSubs(false, true); break;

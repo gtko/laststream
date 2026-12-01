@@ -1,4 +1,9 @@
-/* Choix de pistes mémorisés par titre (série entière ou film) : langue audio, sous-titres. */
+/*
+ * Choix de pistes retenus par titre (série entière ou film) : langue audio, sous-titres. Choisir une langue sur un
+ * épisode la garde pour les suivants. Propres à chaque profil, et synchronisés avec le compte (les plus récents) par les
+ * réglages du profil : `memorySnapshot` / `mergeMemorySnapshot`, voir data/prefsSync.ts.
+ */
+import { getSession } from '../data/session';
 
 export interface TitleMemory {
   /** Code de langue audio (fr, en…). */
@@ -7,17 +12,49 @@ export interface TitleMemory {
   sub?: string;
 }
 
-const MEMORY_KEY = 'laststream.player.memory';
+/** Ancienne clé commune à tous les profils de l'appareil (avant LAST-1681) : reprise par les profils adultes seulement. */
+const LEGACY_KEY = 'laststream.player.memory';
 const MAX_ENTRIES = 300;
+/** Titres envoyés au compte : les plus récents, sous la limite de 4 Ko d'une valeur de réglage. */
+const SYNC_ENTRIES = 80;
+const SYNC_MAX_BYTES = 3500;
+
+let kidProfile = (): boolean => false;
+let pusher: () => void = () => undefined;
+
+/** Branchements fournis par data/auth.ts (pas d'import direct : dépendance circulaire). */
+export function setMemoryHooks(hooks: { isKid?: () => boolean; push?: () => void }): void {
+  if (hooks.isKid) kidProfile = hooks.isKid;
+  if (hooks.push) pusher = hooks.push;
+}
+
+const profileKey = (): string => {
+  const id = getSession()?.profileId;
+  return id ? LEGACY_KEY + '.' + id : LEGACY_KEY;
+};
+
+function parse(raw: string | null | undefined): Record<string, TitleMemory> | null {
+  try {
+    const v = raw ? (JSON.parse(raw) as unknown) : null;
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, TitleMemory>) : null;
+  } catch {
+    return null;
+  }
+}
 
 function readAll(): Record<string, TitleMemory> {
-  try {
-    const raw = globalThis.localStorage?.getItem(MEMORY_KEY);
-    const v = raw ? (JSON.parse(raw) as unknown) : null;
-    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, TitleMemory>) : {};
-  } catch {
-    return {};
-  }
+  const key = profileKey();
+  let own: Record<string, TitleMemory> | null = null;
+  try { own = parse(globalThis.localStorage?.getItem(key)); } catch { /* stockage indisponible */ }
+  if (own || key === LEGACY_KEY || kidProfile()) return own ?? {};
+  // Première lecture sur ce profil : les choix déjà retenus sur l'appareil, jamais pour un profil enfant.
+  try { return parse(globalThis.localStorage?.getItem(LEGACY_KEY)) ?? {}; } catch { return {}; }
+}
+
+function writeAll(all: Record<string, TitleMemory>): void {
+  const keys = Object.keys(all);
+  for (const k of keys.slice(0, Math.max(0, keys.length - MAX_ENTRIES))) delete all[k];
+  try { globalThis.localStorage?.setItem(profileKey(), JSON.stringify(all)); } catch { /* quota */ }
 }
 
 export function getMemory(titleKey: string): TitleMemory {
@@ -31,9 +68,50 @@ export function remember(titleKey: string, patch: TitleMemory): void {
   const merged = { ...all[titleKey], ...patch };
   delete all[titleKey];
   all[titleKey] = merged;
-  const keys = Object.keys(all);
-  for (const k of keys.slice(0, Math.max(0, keys.length - MAX_ENTRIES))) delete all[k];
-  try { globalThis.localStorage?.setItem(MEMORY_KEY, JSON.stringify(all)); } catch { /* quota */ }
+  writeAll(all);
+  pusher();
+}
+
+/** Nombre de titres dont les langues sont retenues. */
+export function rememberedCount(): number {
+  return Object.keys(readAll()).length;
+}
+
+/** Oublie toutes les langues retenues de ce profil (les réglages s'appliquent de nouveau partout). */
+export function forgetAllMemory(): void {
+  writeAll({});
+  pusher();
+}
+
+/** Forme envoyée au compte : `{ titre: [audio, sous-titres] }`, chaînes vides pour « non retenu ». */
+export type MemorySnapshot = Record<string, [string, string]>;
+
+/** Les titres les plus récents, pour les réglages du profil (moins de 3,5 Ko). */
+export function memorySnapshot(): MemorySnapshot {
+  const entries = Object.entries(readAll()).slice(-SYNC_ENTRIES);
+  const pick = (from: number): MemorySnapshot => Object.fromEntries(entries.slice(from).map(([k, m]) => [k, [m.audio || '', m.sub || '']]));
+  let from = 0;
+  let out = pick(from);
+  while (from < entries.length && JSON.stringify(out).length > SYNC_MAX_BYTES) out = pick(from += 10);
+  return out;
+}
+
+const okLang = (v: unknown): v is string => typeof v === 'string' && /^[a-z]{2,3}$|^off$/.test(v);
+
+/** Reprend les choix retenus sur un autre appareil : ceux du compte remplacent ceux de l'appareil pour les mêmes titres. */
+export function mergeMemorySnapshot(snap: unknown): void {
+  if (!snap || typeof snap !== 'object' || Array.isArray(snap)) return;
+  const all = readAll();
+  for (const [k, v] of Object.entries(snap as Record<string, unknown>)) {
+    if (!Array.isArray(v) || k.length > 200) continue;
+    const m: TitleMemory = {};
+    if (okLang(v[0]) && v[0] !== 'off') m.audio = v[0];
+    if (okLang(v[1])) m.sub = v[1];
+    if (!m.audio && !m.sub) continue;
+    delete all[k];
+    all[k] = m;
+  }
+  writeAll(all);
 }
 
 // ---------- Calage des sous-titres, par fichier et par piste ----------
