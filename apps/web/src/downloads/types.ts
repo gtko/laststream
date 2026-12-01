@@ -91,6 +91,10 @@ export interface DownloadItem {
   attempts: number;
   createdAt: number;
   updatedAt: number;
+  /** Premier démarrage du transfert (horodatage), conservé après une pause ou une reprise. */
+  startedAt?: number;
+  /** Place dans la file, choisie par l'utilisateur ; à défaut, `createdAt` fait foi. */
+  order?: number;
 }
 
 export interface EnqueueRequest {
@@ -153,6 +157,8 @@ export interface SpaceInfo {
   warn: boolean;
   /** ≥ 100 % de la limite. */
   full: boolean;
+  /** Espace libre de l'appareil (ou laissé au navigateur), quand le magasin le connaît. */
+  available?: number;
 }
 
 export const DEFAULT_CHUNK_SIZE = 8 * 1024 * 1024;
