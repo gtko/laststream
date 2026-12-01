@@ -120,6 +120,13 @@ class LaststreamPlayerPlugin : Plugin() {
         ui(call) { it.selectSubtitle(id) }
     }
 
+    /** Mode nuit (LAST-1683) ; pendant une ouverture, il rejoint la requête en attente. */
+    @PluginMethod
+    fun setNightMode(call: PluginCall) {
+        val on = call.getBoolean("enabled") ?: false
+        ui(call, { it.copy(nightMode = on) }) { it.setNight(on) }
+    }
+
     @PluginMethod
     fun setSubtitleDelay(call: PluginCall) {
         val ms = call.getLong("ms") ?: 0L

@@ -51,6 +51,26 @@ enum class AspectMode(val label: String, val vlc: String?) {
 /** Logique pure du lecteur (testée sans Android). */
 object PlayerLogic {
     val RATES = listOf(0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
+
+    /**
+     * Mode nuit (LAST-1683) : libVLC 3 ne charge pas de filtre audio choisi par l'app (ni `--audio-filter` ni option du média),
+     * seul son égaliseur se règle en cours de lecture. Courbe « voix » : les graves (explosions, musique) baissent, la bande
+     * des dialogues (1 à 4 kHz) monte. Gain en dB pour la bande centrée sur `hz`.
+     */
+    fun nightEqAmp(hz: Float): Float = when {
+        hz < 100f -> -9f
+        hz < 200f -> -6f
+        hz < 400f -> -2f
+        hz < 800f -> 1f
+        hz < 1500f -> 3f
+        hz < 3000f -> 5f
+        hz < 6000f -> 4f
+        hz < 12000f -> 1f
+        else -> -1f
+    }
+
+    /** Préamplification du mode nuit : de quoi absorber la bande la plus relevée sans saturer. */
+    const val NIGHT_EQ_PREAMP = -4f
     const val SEEK_STEP_S = 10.0
     const val FALLBACK_TAIL_SECONDS = 25.0
     const val CREDITS_MIN_CONFIDENCE = 0.6

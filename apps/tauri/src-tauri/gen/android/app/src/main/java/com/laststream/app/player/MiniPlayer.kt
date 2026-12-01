@@ -289,6 +289,7 @@ class MiniPlayer private constructor(private val host: Activity, val core: Playb
     override fun selectAudio(id: Int) = core.selectAudio(id)
     override fun selectSubtitle(id: Int) = core.selectSubtitle(id)
     override fun setSubtitleDelay(ms: Long) = core.setSubtitleDelay(ms)
+    override fun setNight(on: Boolean) = core.setNight(on)
     override fun stateJson(): JSObject = core.stateJson()
 
     // ---------- PlaybackCore.Ui ----------

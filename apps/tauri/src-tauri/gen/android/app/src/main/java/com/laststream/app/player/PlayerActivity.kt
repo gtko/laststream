@@ -972,6 +972,17 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         cols.addView(scroll(column("Vitesse", speedRows)), LinearLayout.LayoutParams(0, -1, 1f).apply { marginEnd = kit.dp(10) })
         cols.addView(divider(), LinearLayout.LayoutParams(kit.dp(1), -1))
         cols.addView(scroll(column("Format de l’image", aspectRows)), LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = kit.dp(14) })
+        // Mode nuit (LAST-1683) : appliqué tout de suite ; le choix repart vers la page, qui le mémorise.
+        val nightRows = listOf(false, true).map { on ->
+            Row(if (on) "Activé" else "Désactivé", core.night == on) {
+                core.setNight(on)
+                PlayerHub.emit("nightMode", JSObject().put("enabled", on))
+                toast(if (on) "Mode nuit activé : dialogues remontés, graves tassés" else "Mode nuit désactivé")
+                refreshPanel()
+            }
+        }
+        cols.addView(divider(), LinearLayout.LayoutParams(kit.dp(1), -1))
+        cols.addView(scroll(column("Mode nuit", nightRows)), LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = kit.dp(14) })
         panelBody.addView(cols, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
@@ -1304,6 +1315,7 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     override fun selectAudio(id: Int) = core.selectAudio(id)
     override fun selectSubtitle(id: Int) = core.selectSubtitle(id)
     override fun setSubtitleDelay(ms: Long) = core.setSubtitleDelay(ms)
+    override fun setNight(on: Boolean) = core.setNight(on)
     override fun setRate(r: Double) = core.setRate(r)
     override fun setPlaying(play: Boolean) = core.setPlaying(play)
     override fun seekTo(sec: Double) = core.seekTo(sec)

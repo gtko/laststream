@@ -4,6 +4,7 @@ import {
   aheadSeconds, driftSeconds, driftVerdict, mappedMedia, placeChunk, readyToPlay, underrun, type Anchor,
 } from './timing';
 import { t } from '../../i18n';
+import { NightRoute } from '../nightAudio';
 
 /* Moteur audio de repli (web) : le `<video>` garde l'image (muet sur sa piste native) ; ce moteur lit la piste son avec des
  * requêtes Range sur la même URL, la décode et la joue en WebAudio, calée sur `video.currentTime`.
@@ -72,6 +73,8 @@ const HOLD_TIMEOUT_MS = 10_000;
 export class WebAudioFallback {
   private readonly ctx: AudioContext;
   private readonly gain: GainNode;
+  /** Mode nuit : compresseur entre le volume et la sortie. */
+  private readonly night: NightRoute;
   private readonly startAhead: number;
   private readonly maxAhead: number;
   private queue: PcmChunk[] = [];
@@ -106,7 +109,7 @@ export class WebAudioFallback {
     this.maxAhead = opts.maxAheadSec ?? MAX_AHEAD_S;
     this.ctx = (opts.createContext ?? ((sr) => new AudioContext({ sampleRate: sr, latencyHint: 'playback' })))(sampleRate);
     this.gain = this.ctx.createGain();
-    this.gain.connect(this.ctx.destination);
+    this.night = new NightRoute(this.ctx, this.gain, this.ctx.destination);
     // Volume et muet logiques : ceux de l'interface au moment de l'attache. La piste native reste muette.
     this._volume = video.volume;
     this._muted = video.muted;
@@ -132,6 +135,10 @@ export class WebAudioFallback {
   get volume(): number { return this._volume; }
   get muted(): boolean { return this._muted; }
   get isFailed(): boolean { return this.failed; }
+
+  setNight(on: boolean): void {
+    this.night.set(on);
+  }
 
   setVolume(v: number): void {
     this._volume = Math.min(1, Math.max(0, v));

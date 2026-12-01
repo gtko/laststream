@@ -65,6 +65,9 @@ class PlaybackCore private constructor(private val appContext: Context, val vlc:
     var errored = false
     var lastPos = 0.0
     var lastDur = 0.0
+    /** Mode nuit : égaliseur « voix » sur la sortie (voir PlayerLogic.nightEqAmp). */
+    var night = false
+        private set
     private var audioFocusHeld = false
 
     companion object {
@@ -138,6 +141,7 @@ class PlaybackCore private constructor(private val appContext: Context, val vlc:
         startSeekDone = r.startPosition < 1.0
         lastPos = 0.0
         lastDur = 0.0
+        setNight(r.nightMode)
         return startMedia(r)
     }
 
@@ -325,6 +329,18 @@ class PlaybackCore private constructor(private val appContext: Context, val vlc:
     fun setRate(r: Double) {
         rate = r
         player.rate = r.toFloat()
+    }
+
+    /** S'applique tout de suite, et reste réglé pour les médias suivants de ce lecteur. */
+    fun setNight(on: Boolean) {
+        night = on
+        try {
+            if (!on) { player.setEqualizer(null); return }
+            val eq = MediaPlayer.Equalizer.create()
+            eq.setPreAmp(PlayerLogic.NIGHT_EQ_PREAMP)
+            for (i in 0 until MediaPlayer.Equalizer.getBandCount()) eq.setAmp(i, PlayerLogic.nightEqAmp(MediaPlayer.Equalizer.getBandFrequency(i)))
+            player.setEqualizer(eq)
+        } catch (_: Exception) { }
     }
 
     fun setAspect(a: AspectMode) {
