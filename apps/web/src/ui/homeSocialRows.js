@@ -17,6 +17,8 @@ import { esc } from './util.js';
 import { t } from '../i18n';
 
 const WATCH_MAX = 12;
+/** En dessous, les activités des amis s'affichent en cartes horizontales compactes. */
+const WATCH_FEW = 3;
 const RECO_MAX = 12;
 const MOBILE_LIVE_MAX = 3;
 const colorOf = (c) => (typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#3b3750');
@@ -109,8 +111,10 @@ function watchCard(it) {
 export function watchingHTML(items) {
   const cards = (items || []).map(watchCard).filter(Boolean).slice(0, WATCH_MAX);
   if (!cards.length) return '';
-  return '<section class="row-section hsr-sec" id="amis-regardent" aria-labelledby="h-amis-regardent"><div class="hsr-head">' +
-    '<h2 class="row-title" id="h-amis-regardent">' + t('Ce que regardent tes amis') + '</h2></div><div class="row">' + cards.join('') + '</div></section>';
+  // Une ou deux activités : cartes horizontales compactes plutôt qu'une rangée presque vide (moins de vide à l'écran).
+  const few = cards.length < WATCH_FEW;
+  return '<section class="row-section hsr-sec' + (few ? ' is-few' : '') + '" id="amis-regardent" aria-labelledby="h-amis-regardent"><div class="hsr-head">' +
+    '<h2 class="row-title" id="h-amis-regardent">' + t('Ce que regardent tes amis') + '</h2></div><div class="' + (few ? 'hsr-few' : 'row') + '">' + cards.join('') + '</div></section>';
 }
 
 // ---------- Coups de cœur ----------
