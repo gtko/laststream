@@ -48,7 +48,7 @@ export function readSize(b: Uint8Array, p: number): { value: number; len: number
   return { value: allOnes ? -1 : value, len };
 }
 
-const uint = (b: Uint8Array, s: number, e: number): number => {
+export const uint = (b: Uint8Array, s: number, e: number): number => {
   let v = 0;
   for (let i = s; i < e; i += 1) v = v * 256 + b[i];
   return v;
@@ -59,10 +59,10 @@ function float(b: Uint8Array, s: number, e: number): number {
   return e - s === 4 ? dv.getFloat32(0) : e - s === 8 ? dv.getFloat64(0) : 0;
 }
 
-interface El { id: number; start: number; data: number; end: number }
+export interface El { id: number; start: number; data: number; end: number }
 
 /** Éléments enfants dans [start, end) d'un tampon ; une taille inconnue court jusqu'à `end`. */
-function* elements(b: Uint8Array, start: number, end: number): Generator<El> {
+export function* elements(b: Uint8Array, start: number, end: number): Generator<El> {
   let p = start;
   while (p < end) {
     const id = readId(b, p);

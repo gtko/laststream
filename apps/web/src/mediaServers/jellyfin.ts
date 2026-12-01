@@ -154,6 +154,17 @@ export async function jellyfinEpisodes(server: MediaServer, seriesId: string): P
   return out;
 }
 
+/** Jellyfin 10.10+ : segments de l'élément (intro, générique, récap, aperçu) ; lève une erreur sur un serveur plus ancien ou Emby. */
+export function jellyfinMediaSegments(server: MediaServer, itemId: string, signal?: AbortSignal): Promise<unknown> {
+  return mediaJson(apiBase(server.kind, server.url) + '/MediaSegments/' + encodeURIComponent(itemId), { headers: authHeaders(server.kind, server.token), timeoutMs: 10_000, signal });
+}
+
+/** Élément avec ses chapitres (marqueurs Emby IntroStart / IntroEnd / CreditsStart, chapitres nommés du fichier). */
+export function jellyfinItemChapters(server: MediaServer, itemId: string, signal?: AbortSignal): Promise<unknown> {
+  const q = new URLSearchParams({ Fields: 'Chapters', EnableImages: 'false', EnableUserData: 'false' });
+  return mediaJson(apiBase(server.kind, server.url) + '/Users/' + encodeURIComponent(server.userId ?? '') + '/Items/' + encodeURIComponent(itemId) + '?' + q, { headers: authHeaders(server.kind, server.token), timeoutMs: 10_000, signal });
+}
+
 /** Lecture du fichier d'origine (`static=true` : ni transcodage ni remux). */
 export function jellyfinStreamUrl(server: MediaServer, file: MediaFile): string {
   const q = new URLSearchParams({ static: 'true', MediaSourceId: file.sourceId ?? file.ref, api_key: server.token, ApiKey: server.token });

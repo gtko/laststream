@@ -81,7 +81,9 @@ export function fileToStream(server: MediaServer, file: MediaFile, url: string, 
   info.score = OWN_SCORE - rank * 10 + (Number(info.height) || 0) / 10;
   info.origins = [{ kind: 'addon', name }];
   info.provider = server.kind === 'debrid' ? debridLabel(server.debrid) : KIND_LABEL[server.kind];
-  const stream: Stream = { ...base, laststream: info, mediaServer: { kind: server.kind, id: server.id } };
+  // Fiche du serveur (Plex : ratingKey ; Jellyfin / Emby : identifiant de l'élément) : repères d'intro et de générique.
+  const item = server.kind === 'plex' ? file.item : server.kind === 'jellyfin' || server.kind === 'emby' ? file.ref : undefined;
+  const stream: Stream = { ...base, laststream: info, mediaServer: { kind: server.kind, id: server.id, ...(item ? { item } : {}) } };
   delete stream.viaDevice;
   // Conteneur que le navigateur ne lit pas (MKV, AVI) : signalé comme pour les addons.
   if (file.container && !/^(mp4|m4v|mov|webm)$/i.test(file.container)) stream.behaviorHints = { ...stream.behaviorHints, notWebReady: true };

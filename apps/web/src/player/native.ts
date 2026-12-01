@@ -1,6 +1,6 @@
 import { Capacitor, CapacitorHttp, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import type { SourceStatus } from '../sources/info';
-import type { SkipSegment } from './skip';
+import { confidentEnough, type SkipSegment } from './skip';
 import { normalizeLang, trackLang, type AudioTrack, type SubtitleTrack } from './tracks';
 import { t as tr } from '../i18n';
 
@@ -140,7 +140,8 @@ export function isNativePlayer(): boolean {
 
 /** Segments au format du plugin (champs utiles seulement). */
 export function toNativeSegments(list: readonly SkipSegment[]): NonNullable<NativeOpenOptions['skipSegments']> {
-  return list.map((s) => ({ kind: s.kind, start: s.start, end: s.end, ...(s.inferred ? { inferred: true } : {}), ...(typeof s.confidence === 'number' ? { confidence: s.confidence } : {}) }));
+  // Même règle que le lecteur web : pas de bouton pour une intro, un récap ou un aperçu peu sûrs (le générique a son propre seuil).
+  return list.filter((s) => s.kind === 'credits' || s.kind === 'postcredits' || confidentEnough(s)).map((s) => ({ kind: s.kind, start: s.start, end: s.end, ...(s.inferred ? { inferred: true } : {}), ...(typeof s.confidence === 'number' ? { confidence: s.confidence } : {}) }));
 }
 
 /**
