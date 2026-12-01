@@ -8,7 +8,7 @@ import { platform, runtimeEnv, type ThumbPort, type UserBackend } from '../platf
 import { catalogMetas, findCatalog, parseSkip } from './catalog.js';
 import { type RowRuntime, serveRow } from './rows.js';
 import { libresOfDeps } from './libres.js';
-import { describeSearch, personWhy, recommend } from './ai.js';
+import { describeSearch, personWhy, recommend, vibe } from './ai.js';
 import { editorial } from './editorial.js';
 import { bodyOf, createLtContext, decodeFor, LtError, type LtContext, queryOf, serviceKey } from './context.js';
 import { seriesEpisodes } from './episodes.js';
@@ -325,6 +325,8 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
   lt.post('/describe', async (c) => sendJson(c, await describeSearch(ctx, await configOf(c), bodyOf(c))));
 
   lt.post('/person-why', async (c) => sendJson(c, await personWhy(ctx, await configOf(c), bodyOf(c))));
+
+  lt.post('/vibe', async (c) => sendJson(c, await vibe(ctx, await configOf(c), bodyOf(c))));
 
   // TV : valide la configuration de l'URL ; aucune clé de service requise.
   // Filtres : country, language, category, source, q. Pagination : page, limit (sans les deux : tout le catalogue).

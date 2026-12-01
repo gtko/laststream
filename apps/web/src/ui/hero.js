@@ -9,7 +9,7 @@ import { modal } from './dom.js';
 import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments.js';
 import { ICON } from './icons.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
-import { metaHTML, ratingList } from './ratings.js';
+import { metaHTML, summaryChip } from './ratings.js';
 import { trailersAllowed } from '../player/playerState';
 import { state } from './state.js';
 import { esc } from './util.js';
@@ -37,7 +37,7 @@ export function heroContentHTML(it, eyebrow) {
     titleEl(it, d, 'hero-title') +
     '<ul class="meta">' + metaHTML(it, d) + '</ul>' +
     (d.note ? '<p class="hero-note">' + esc(d.note) + '</p>' : '') +
-    '<ul class="rates rates-hero" aria-label="' + tr('Notes') + '">' + ratingList(d.ratings, tmdbFallback(it)) + '</ul>' +
+    '<ul class="rates rates-hero" aria-label="' + tr('Notes') + '">' + summaryChip(d.ratings, tmdbFallback(it)) + '</ul>' +
     (d.providers && d.providers.length
       ? '<div class="prov-mini" aria-label="' + tr('Disponible en streaming {where}', { where: getRegion().where }) + '">' + d.providers.map((l) =>
         '<img src="' + esc(l.logo) + '" alt="' + esc(l.name) + '" title="' + esc(l.name) + '" width="32" height="32">').join('') + '</div>' : '') +
@@ -121,7 +121,7 @@ function rateNow(it) {
   getDetail(it, { ratings: true }).then((d) => {
     const slide = Array.from(document.querySelectorAll('#app .hero-slide')).find((s) => s.dataset.slideKey === it.key);
     const list = slide && slide.querySelector('.rates-hero');
-    if (d && list) list.innerHTML = ratingList(d.ratings, tmdbFallback(it));
+    if (d && list) list.innerHTML = summaryChip(d.ratings, tmdbFallback(it));
   });
 }
 

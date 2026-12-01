@@ -36,6 +36,8 @@ beforeAll(async () => {
     },
     'https://api.themoviedb.org/3/movie/438631': () =>
       json({ id: 438631, title: 'Dune', release_date: '2021-09-15', overview: 'Un jeune homme…', genres: [{ name: 'Science-fiction' }, { name: 'Aventure' }] }),
+    'https://api.themoviedb.org/3/movie/438631/reviews': () =>
+      json({ results: [{ content: 'Breathtaking <b>visuals</b>, slow but rewarding.' }, { content: 'A bit long.' }] }),
     'https://api.themoviedb.org/3/tv/95396': () =>
       json({ id: 95396, name: 'Severance', first_air_date: '2022-02-18', overview: 'Des employés…', genres: [{ name: 'Thriller' }] }),
     'https://api.themoviedb.org/3/movie/999': () => json({ status_message: 'not found' }, 404),
@@ -171,7 +173,7 @@ describe('lt/recommend : volume, exclusions, notes', () => {
     expect(payloads).toHaveLength(4);
     const counts = payloads.map((payload) => askedCount(payload.messages[0]?.content ?? ''));
     expect(counts).toEqual([17, 16, 16, 16]);
-    expect(payloads.map((payload) => payload.max_tokens)).toEqual(counts.map((count) => count * 60 + 200));
+    expect(payloads.map((payload) => payload.max_tokens)).toEqual(counts.map((count) => count * 75 + 200));
     expect(payloads.map((payload) => chunkLetter(payload.messages[0]?.content ?? ''))).toEqual(['A', 'B', 'C', 'D']);
   });
 
@@ -263,6 +265,74 @@ describe('lt/recommend : volume, exclusions, notes', () => {
     expect(openrouterCalls() - first).toBe(4);
     await post('recommend', { ...base, ratings: [{ title: 'Dune', year: 2021, type: 'movie', rating: 1 }] });
     expect(openrouterCalls() - first).toBe(8);
+  });
+});
+
+describe('lt/recommend : « Pourquoi ce titre ? »', () => {
+  const liked = [{ title: 'Dune', year: 2021, type: 'movie' }];
+
+  it('compose « Parce que tu as aimé X, lien » quand le titre cité est dans l empreinte', async () => {
+    reply = recommendReply([{ t: 'Dune', y: 2021, k: 'movie', a: 'dune', r: 'Même réalisateur.' }]);
+    const body = (await (await post('recommend', { history: [{ title: 'Pourquoi 1', type: 'movie' }], liked })).json()) as { items: Record<string, unknown>[] };
+    expect(body.items[0]?.reason_fr).toBe('Parce que tu as aimé Dune, même réalisateur');
+    expect(body.items[0]?.because).toBe('Dune');
+  });
+
+  it('titre cité absent de l empreinte : le lien seul, sans titre inventé', async () => {
+    reply = recommendReply([{ t: 'Dune', y: 2021, k: 'movie', a: 'Inventé', r: 'même humour noir' }]);
+    const body = (await (await post('recommend', { history: [{ title: 'Pourquoi 2', type: 'movie' }], liked })).json()) as { items: Record<string, unknown>[] };
+    expect(body.items[0]?.reason_fr).toBe('Même humour noir');
+    expect(body.items[0]).not.toHaveProperty('because');
+  });
+
+  it('demande au modèle le titre aimé (a) et le lien (r)', async () => {
+    reply = recommendReply([]);
+    await post('recommend', { history: [{ title: 'Pourquoi 3', type: 'movie' }], liked });
+    const payload = JSON.parse(upstream.callsTo(OPENROUTER).at(-1)?.body ?? '{}') as { messages: { content: string }[] };
+    expect(payload.messages[0]?.content).toContain('"a":"titre aimé"');
+    expect(payload.messages[0]?.content).toContain('même réalisateur');
+  });
+});
+
+describe('lt/vibe', () => {
+  it('renvoie 3 mots à partir du synopsis, des genres et des avis TMDB', async () => {
+    reply = () => ({ w: ['Spectaculaire', 'lent.', '<i>envoûtant</i>', 'en trop'] });
+    const res = await post('vibe', { tmdbId: 438631, type: 'movie' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ words: ['spectaculaire', 'lent', 'envoûtant'] });
+    const payload = JSON.parse(upstream.callsTo(OPENROUTER).at(-1)?.body ?? '{}') as { messages: { content: string }[]; response_format: unknown };
+    expect(payload.response_format).toEqual({ type: 'json_object' });
+    expect(payload.messages[0]?.content).toContain('Langue des mots : français');
+    const user = payload.messages[1]?.content ?? '';
+    expect(user).toContain('Titre : Dune (film)');
+    expect(user).toContain('Genres : Science-fiction, Aventure');
+    expect(user).toContain('Breathtaking visuals, slow but rewarding.');
+  });
+
+  it('met en cache par titre et langue', async () => {
+    reply = () => ({ w: ['drôle', 'touchant', 'long'] });
+    const before = upstream.callsTo(OPENROUTER).length;
+    await post('vibe', { tmdbId: 438631, type: 'movie', language: 'en-US' });
+    await post('vibe', { tmdbId: 438631, type: 'movie', language: 'en-US', title: 'ignoré' });
+    expect(upstream.callsTo(OPENROUTER).length).toBe(before + 1);
+  });
+
+  it('type invalide ou identifiant absent : 400 bad_request, sans appel amont', async () => {
+    const before = upstream.calls.length;
+    expect((await post('vibe', { tmdbId: 438631, type: 'person' })).status).toBe(400);
+    expect((await post('vibe', { type: 'movie' })).status).toBe(400);
+    expect(upstream.calls.length).toBe(before);
+  });
+
+  it('titre introuvable : 404 not_found', async () => {
+    expect((await post('vibe', { tmdbId: 999, type: 'movie', language: 'de-DE' })).status).toBe(404);
+  });
+
+  it('réponse sans mot exploitable : 502 ai_bad_format', async () => {
+    reply = () => 'Désolé.';
+    const res = await post('vibe', { tmdbId: 438631, type: 'movie', language: 'es-ES' });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: 'ai_bad_format' });
   });
 });
 

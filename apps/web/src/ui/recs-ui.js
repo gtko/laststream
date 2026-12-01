@@ -1,4 +1,4 @@
-/* Page « Recommandé pour toi » (#/browse/ai) : toute la liste du jour, filtres Films / Séries (la raison n'apparaît que dans l'aperçu au survol). */
+/* Page « Recommandé pour toi » (#/browse/ai) : toute la liste du jour, filtres Films / Séries (raison sous chaque carte). */
 import { keepVisible } from '../data/homeFilters';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
@@ -13,7 +13,7 @@ function renderGrid() {
   const box = detailEl.querySelector('#ai-grid');
   if (!box) return;
   const items = keepVisible(state.ai.items || []).filter((it) => filter === 'all' || it.type === filter);
-  box.innerHTML = items.length ? items.map((it) => posterCard(it)).join('') : '<p class="row-msg">' + t('Aucune recommandation pour le moment.') + '</p>';
+  box.innerHTML = items.length ? items.map((it) => posterCard(it, { why: it.reason })).join('') : '<p class="row-msg">' + t('Aucune recommandation pour le moment.') + '</p>';
   detailEl.querySelectorAll('[data-aif]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.aif === filter)));
   observeTiles(box);
 }
@@ -27,7 +27,8 @@ export function showAiBrowse() {
   detailEl.innerHTML = topBar(false) +
     '<article class="svc-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
     '<h1 class="svc-title" id="svc-title" tabindex="-1">' + t('Recommandé pour toi par l’IA') + '</h1>' +
-    '<p class="svc-eyebrow">' + (n ? t('{n} titres, renouvelés chaque jour', { n }) : t('Ta liste du jour apparaît ici')) + '</p>' +
+    '<p class="svc-eyebrow">' + (n ? t('{n} titres, renouvelés chaque jour', { n }) : t('Ta liste du jour apparaît ici')) +
+    ' · <a href="#/gout" data-go>' + t('Voir ma carte du goût') + '</a></p>' +
     '<div class="pills" data-nav role="group" aria-label="' + t('Filtrer') + '"><button type="button" class="pill" data-aif="all">' + t('Tout') + '</button>' +
     '<button type="button" class="pill" data-aif="movie">' + t('Films') + '</button><button type="button" class="pill" data-aif="tv">' + t('Séries') + '</button></div></div></header>' +
     '<div class="lib-grid ai-grid" id="ai-grid" data-nav></div></article>';

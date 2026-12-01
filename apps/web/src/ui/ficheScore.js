@@ -1,0 +1,72 @@
+/* Note d'ensemble de la fiche (LAST-1695) : score sur 10 dans un anneau, appréciation, nombre de sources, avis en 3 mots
+ * (« drôle, touchant, long », demandé à l'IA à l'ouverture de la fiche) et, repliées, les puces de chaque site.
+ * Chargé à la demande par fillRatings (ficheSections.js) : hors du démarrage. */
+import '../styles/ficheScore.css';
+import { getLocale, t } from '../i18n';
+
+/** Nom affiché de chaque source de notes. */
+const SOURCE_NAMES = {
+  imdb: 'IMDb', rottentomatoes: 'Rotten Tomatoes', rottentomatoes_audience: t('Rotten Tomatoes, public'), metacritic: 'Metacritic',
+  letterboxd: 'Letterboxd', tmdb: 'TMDB', trakt: 'Trakt',
+};
+
+/** Bloc : anneau du score, appréciation, avis en 3 mots (rempli ensuite), sources, bouton « Détail » et puces repliées. */
+function scoreBlock(s, score, detail, esc) {
+  const title = t('Note d’ensemble sur 10, moyenne de : {names}', { names: s.keys.map((k) => SOURCE_NAMES[k] || k).join(', ') });
+  return '<div class="score-sum tone-' + s.tone + '" title="' + esc(title) + '">' +
+    '<span class="ss-ring" aria-hidden="true" style="--p:' + Math.round(s.score * 10) + '"><strong>' + score + '</strong></span>' +
+    '<span class="ss-text"><span class="ss-label">' + esc(s.label) + '<span class="sr-only"> : ' + esc(t('{score} sur 10', { score: score })) + '</span></span>' +
+    '<span class="ss-vibe" data-vibe hidden></span>' +
+    '<span class="ss-src">' + esc(s.sources > 1 ? t('d’après {n} notes', { n: s.sources }) : t('d’après 1 note')) + '</span></span>' +
+    (detail ? '<button type="button" class="link-btn ss-more" data-rates-more aria-expanded="false">' + esc(t('Détail')) + '</button>' : '') +
+    '</div>' +
+    (detail ? '<ul class="rates ss-detail" aria-label="' + esc(t('Détail des notes')) + '" hidden>' + detail + '</ul>' : '');
+}
+
+/**
+ * Remplit le bloc des notes de la fiche (`slot`) puis demande l'avis en 3 mots. Tout ce qui vient du démarrage est passé
+ * par l'appelant (résumé, score formaté, puces déjà construites, appel /lt/vibe, esc) : ce module n'importe rien du premier chargement,
+ * sinon le découpage en morceaux du démarrage change et grossit. `alive()` : la fiche est toujours affichée.
+ */
+export function renderScore(slot, { m, summary, score, detail, alive, vibe, esc }) {
+  // eslint-disable-next-line laststream/no-html-sink -- nombres et libellés fixes passés par esc(), puces de ratingList (nombres et icônes fixes)
+  slot.innerHTML = scoreBlock(summary, score, detail, esc);
+  slot.hidden = false;
+  const more = slot.querySelector('[data-rates-more]');
+  const list = slot.querySelector('.ss-detail');
+  if (more && list) {
+    more.addEventListener('click', () => {
+      list.hidden = !list.hidden;
+      more.setAttribute('aria-expanded', String(!list.hidden));
+    });
+  }
+  void fillVibe(slot, m, alive, vibe);
+}
+
+/** Avis en 3 mots déjà reçus pendant la session (clé : type:id:langue). */
+const vibeCache = new Map();
+
+/** Code de langue accepté par /lt/vibe (« fr », « pt-BR ») : la langue de l'interface, sinon ses deux premières lettres. */
+function vibeLanguage() {
+  const code = getLocale();
+  if (/^[a-z]{2}(-[A-Z]{2})?$/.test(code)) return code;
+  return /^[a-z]{2}/.test(code) ? code.slice(0, 2) : 'en';
+}
+
+/** « Drôle, touchant, long » sous le score : demandé à l'ouverture de la fiche seulement, puis gardé. */
+async function fillVibe(slot, m, alive, vibe) {
+  const box = slot.querySelector('[data-vibe]');
+  if (!box || !m.id || (m.type !== 'movie' && m.type !== 'tv')) return;
+  const lang = vibeLanguage();
+  const key = m.type + ':' + m.id + ':' + lang;
+  let words = vibeCache.get(key);
+  if (!words) {
+    try {
+      words = (await vibe(m.type, m.id, lang)).words;
+      if (Array.isArray(words) && words.length) vibeCache.set(key, words);
+    } catch (_) { return; } // IA non configurée ou indisponible : le score suffit
+  }
+  if (!alive() || !Array.isArray(words) || !words.length) return;
+  box.textContent = words.join(', ');
+  box.hidden = false;
+}

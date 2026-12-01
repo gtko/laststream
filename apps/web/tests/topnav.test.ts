@@ -188,7 +188,7 @@ describe('menu du profil', () => {
 
   it('mode local : pas de changement de profil ni de déconnexion, pas d’Amis', () => {
     const items = labels('#nav-profile a, #nav-profile button').filter((l) => !l.startsWith('Rétrospective'));
-    expect(items).toEqual(['Statistiques', 'Réglages']);
+    expect(items).toEqual(['Statistiques', 'Carte du goût', 'Réglages']);
     expect(items).not.toContain('Administration');
   });
 
