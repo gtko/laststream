@@ -17,6 +17,7 @@ import { topBar } from './fragments.js';
 import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet.js';
 import { heroVideoSetup, heroVideoStop } from './heroVideo.js';
 import { ICON } from './icons.js';
+import { laterButtonHTML } from './library.js';
 import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn.js';
 import { autoPlayOn, createTrailerPlay } from './trailerPlay.js';
 import { fillProviders } from './providers.js';
@@ -204,6 +205,7 @@ function ficheHTML(m) {
     primaryBtn(m) +
     // Au cinéma ou pas encore sorti : la ligne de sortie le dit déjà, ni téléchargement ni note (LAST-500).
     (soon ? '' : resumeBarHTML(m) + ficheDownloadHTML(m, nextToWatch(m), '')) +
+    laterButtonHTML(m.key) +
     moreBtn() +
     '</div>' + (soon ? '' : '<div class="f-rate" id="f-rate" data-nav>' + ficheRateHTML(m) + '</div>') + '</div>';
 

@@ -16,7 +16,7 @@ export const state = {
   token: 0, // jeton de rendu de la fiche
   ficheKey: '',
   libView: { type: 'all', sort: 'date' },
-  libMode: 'library', // onglet de la bibliothèque : « library » (Ma bibliothèque) ou « watched » (Vus)
+  libMode: 'later', // onglet de « Ma liste » : « later » (À regarder plus tard), « library » (Ma bibliothèque) ou « watched » (Vus)
   scrolls: new Map(), curHash: '', popping: false, restoreY: null, pp: null,
   top10: new Map(), // clé -> rang dans le Top 10 du jour (serveur) : titres déjà affichés à l'accueil
   topBadge: new Map(), // clé -> rang dans les Top 10 serveur (semaine d'abord, puis jour) : badge des tuiles

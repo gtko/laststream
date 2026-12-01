@@ -414,11 +414,23 @@ describe('interface portée', () => {
     await settle(50);
   });
 
-  it('fiche : les actions secondaires sont rangées dans le menu « … »', async () => {
+  it('fiche : « À regarder plus tard » en bouton rond, les autres actions secondaires dans le menu « … »', async () => {
     location.hash = '#/movie/100';
     await settle(300);
     const d = document.getElementById('detail')!;
-    expect(d.querySelector('.f-actions .btn-round:not(.f-more)')).toBeNull();
+    const rounds = Array.from(d.querySelectorAll('.f-actions .btn-round:not(.f-more)'));
+    expect(rounds.map((b) => b.getAttribute('data-later'))).toEqual(['movie:100']);
+    const later = rounds[0] as HTMLElement;
+    expect(later.getAttribute('aria-pressed')).toBe('false');
+    later.click();
+    expect(later.getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(localStorage.getItem('laststream.watchlater')!).map((e: { id: number }) => e.id)).toEqual([100]);
+    expect(JSON.parse(localStorage.getItem('laststream.library') || '[]').some((e: { id: number }) => e.id === 100)).toBe(false);
+    // Touche L sur la fiche : retire de la liste.
+    document.body.focus();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', bubbles: true }));
+    expect(later.getAttribute('aria-pressed')).toBe('false');
+    expect(JSON.parse(localStorage.getItem('laststream.watchlater')!)).toEqual([]);
     (d.querySelector('[data-fiche-more]') as HTMLElement).click();
     const ids = Array.from(document.querySelectorAll('.ctxmenu [data-ctx]')).map((b) => b.getAttribute('data-ctx'));
     expect(ids).toEqual(expect.arrayContaining(['lib', 'seen', 'follow']));

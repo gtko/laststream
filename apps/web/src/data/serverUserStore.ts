@@ -1,6 +1,6 @@
 import { tmdb } from './lt';
 import {
-  deleteContinue, deleteFollow, deleteLibrary, deleteRating, getContinue, getFollows, getRatings, putFollow, putRating, getLibrary, getTitleProgress, getWatched, putLibrary, putProgress, putWatched, UserApiError,
+  deleteContinue, deleteFollow, deleteLibrary, deleteWatchLater, getWatchLater, putWatchLater, deleteRating, getContinue, getFollows, getRatings, putFollow, putRating, getLibrary, getTitleProgress, getWatched, putLibrary, putProgress, putWatched, UserApiError,
   type ContinueDto, type LibraryItemDto, type MediaKind, type ProfileDto, type ProgressWrite,
 } from './userApi';
 import { getWatchedTitles, type WatchedDto } from './userApi';
@@ -57,6 +57,8 @@ export function profileFromDto(p: ProfileDto): Profile {
 
 export class ServerUserStore implements UserStore {
   private library: LibraryEntry[] = [];
+  /** « À regarder plus tard » ; null : serveur sans cette liste, elle reste alors sur cet appareil (cache local). */
+  private later: LibraryEntry[] | null = [];
   private cont: ProgressEntry[] = [];
   private progress = new Map<string, ProgressEntry>();
   /** Le « vu » par épisode reste local (le serveur ne le propose pas). */
@@ -71,7 +73,7 @@ export class ServerUserStore implements UserStore {
     this.library = libraryFromDto(lib.items);
     void this.resolveImported(lib.items);
     this.cont = await this.enrich(cont.items);
-    await Promise.all([this.loadFollows(), this.loadRatings(), this.loadHistory()]);
+    await Promise.all([this.loadFollows(), this.loadRatings(), this.loadHistory(), this.fetchLater().then((l) => { this.later = l; })]);
   }
 
   /**
@@ -83,10 +85,11 @@ export class ServerUserStore implements UserStore {
     const before = this.writes; // une écriture faite à partir d'ici (même pendant l'attente ci-dessous) fait rejeter le résultat
     await this.settle();
     const id = this.active.id;
-    const [lib, cont, watched] = await Promise.all([getLibrary(id), getContinue(id), this.fetchHistory()]);
+    const [lib, cont, watched, later] = await Promise.all([getLibrary(id), getContinue(id), this.fetchHistory(), this.fetchLater()]);
     const continueList = await this.enrich(cont.items);
     if (before !== this.writes) return false;
     this.library = libraryFromDto(lib.items);
+    this.later = later;
     this.cont = this.withUnsynced(continueList);
     if (watched && !this.watchedInflight) this.adoptHistory(watched);
     emitDataEvent({ kind: 'remote' });
@@ -424,6 +427,56 @@ export class ServerUserStore implements UserStore {
     }));
     this.changed('library', key);
   }
+  // ---- « À regarder plus tard » ----
+  /** Liste du compte ; null si le serveur ne la connaît pas (404), la liste actuelle si la lecture échoue. */
+  private async fetchLater(): Promise<LibraryEntry[] | null> {
+    try {
+      return libraryFromDto((await getWatchLater(this.active.id)).items);
+    } catch (err) {
+      return err instanceof UserApiError && err.status === 404 ? null : this.later;
+    }
+  }
+  getLater(): LibraryEntry[] {
+    return this.later ? this.later.map((e) => ({ ...e })) : this.local.getLater();
+  }
+  inLater(key: string): boolean {
+    return this.later ? this.later.some((e) => `${e.type}:${e.id}` === key) : this.local.inLater(key);
+  }
+  removeFromLater(key: string): void {
+    if (!this.later) return this.local.removeFromLater(key);
+    const e = this.later.find((x) => `${x.type}:${x.id}` === key);
+    if (!e) return;
+    this.later = this.later.filter((x) => x !== e);
+    const pid = this.active.id;
+    this.send(deleteWatchLater(pid, kindOf(e.type), e.id).catch((err) => {
+      // Refus du serveur : le titre revient (une erreur réseau garde l'affichage, la relecture tranchera).
+      if (refused(err) && this.active.id === pid && this.later && !this.inLater(key)) {
+        this.later = [...this.later, e];
+        this.changed('later', key);
+      }
+    }));
+    this.changed('later', key);
+  }
+  toggleLater(entry: Omit<LibraryEntry, 'addedAt'>): boolean {
+    const key = `${entry.type}:${entry.id}`;
+    if (!this.later) return this.local.toggleLater(entry);
+    if (this.inLater(key)) {
+      this.removeFromLater(key);
+      return false;
+    }
+    const added: LibraryEntry = { ...entry, addedAt: Date.now() };
+    this.later = [...this.later, added];
+    const pid = this.active.id;
+    this.send(putWatchLater(pid, kindOf(entry.type), entry.id, { title: entry.title || String(entry.id), poster: posterUrlOf(entry.poster) }).catch((err) => {
+      if (refused(err) && this.active.id === pid && this.later && this.later.includes(added)) {
+        this.later = this.later.filter((x) => x !== added);
+        this.changed('later', key);
+      }
+    }));
+    this.changed('later', key);
+    return true;
+  }
+
   toggleLibrary(entry: Omit<LibraryEntry, 'addedAt'>): boolean {
     const key = `${entry.type}:${entry.id}`;
     if (this.inLibrary(key)) {
