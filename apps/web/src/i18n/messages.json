@@ -512,6 +512,7 @@
  ],
  "Action": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/admin/community.js",
   "src/ui/admin/system.js",
   "src/ui/admin/users.js",
@@ -1017,6 +1018,7 @@
  ],
  "Animation": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -1553,6 +1555,9 @@
  "Aucun titre vu dans ce filtre.": [
   "src/ui/libraryPage.js"
  ],
+ "Aucun titre à proposer pour ce genre pour le moment.": [
+  "src/ui/taste.js"
+ ],
  "Aucun téléchargement pour l’instant.": [
   "src/ui/settings-downloads.js"
  ],
@@ -1935,6 +1940,7 @@
  ],
  "Aventure": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -2040,6 +2046,9 @@
  ],
  "Bibliothèque, vus et progression, lus depuis cet appareil.": [
   "src/ui/migration.js"
+ ],
+ "Bien": [
+  "src/data/ratingSummary.ts"
  ],
  "Bientôt": [
   "src/player/panels.js",
@@ -2210,6 +2219,9 @@
  "Calage mémorisé pour ce fichier.": [
   "src/player/sessionTracks.js"
  ],
+ "Calcul de ta carte…": [
+  "src/ui/taste.js"
+ ],
  "Calcul des statistiques…": [
   "src/ui/stats.js"
  ],
@@ -2242,6 +2254,13 @@
  "Canada": [
   "src/data/prefs.ts",
   "src/ui/discover.js"
+ ],
+ "Carte du goût": [
+  "src/ui/taste.js",
+  "src/ui/topnav.js"
+ ],
+ "Carte du goût · Laststream": [
+  "src/ui/taste.js"
  ],
  "Carte et factures": [
   "src/ui/subscribe-ui.js"
@@ -3565,6 +3584,7 @@
  ],
  "Comédie": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -3960,6 +3980,7 @@
  ],
  "Crime": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/discover.js"
  ],
  "Critique": [
@@ -4479,6 +4500,7 @@
  ],
  "Documentaire": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -4567,6 +4589,7 @@
  ],
  "Drame": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -4679,6 +4702,9 @@
  ],
  "Décennies de sortie": [
   "src/ui/stats.js"
+ ],
+ "Décevant": [
+  "src/data/ratingSummary.ts"
  ],
  "Décodé par l’app": [
   "src/player/sessionActions.js"
@@ -4832,7 +4858,11 @@
   "src/ui/forum.js"
  ],
  "Détail": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.js",
+  "src/ui/ficheScore.js"
+ ],
+ "Détail des notes": [
+  "src/ui/ficheScore.js"
  ],
  "Détail du jour": [
   "src/ui/calendarPage.js"
@@ -4870,6 +4900,9 @@
  ],
  "D’après ta description": [
   "src/ui/search.js"
+ ],
+ "D’après {n} titres notés, vus ou dans ta liste.": [
+  "src/ui/taste.js"
  ],
  "E-mail Stremio": [
   "src/ui/migration.js"
@@ -5399,6 +5432,7 @@
   "src/ui/eveningForm.js"
  ],
  "Excellent": [
+  "src/data/ratingSummary.ts",
   "src/ui/foyer-join.js",
   "src/ui/referral-join.js"
  ],
@@ -5514,6 +5548,7 @@
   "src/data/homeFilters.ts"
  ],
  "Famille": [
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js",
@@ -5531,6 +5566,7 @@
  "Fantastique": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -6037,6 +6073,7 @@
   "src/ui/admin/platform.js"
  ],
  "Guerre": [
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -6156,6 +6193,7 @@
  "Histoire": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -6174,6 +6212,7 @@
  "Horreur": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -7857,6 +7896,9 @@
  "Les films vus ou regardés à 90 % et les séries vues en entier ne sont plus proposés sur l’accueil. Ils restent dans la bibliothèque, la recherche et la fiche.": [
   "src/ui/homeprefs.js"
  ],
+ "Les genres que tu aimes, ceux que tu évites, et les genres voisins à essayer pour sortir de ta bulle. Calculée à partir de tes notes, de ce que tu as vu et de « Ma liste ».": [
+  "src/ui/taste.js"
+ ],
  "Les génériques de début n’ont plus de secret pour toi.": [
   "src/data/retro.ts"
  ],
@@ -8957,6 +8999,9 @@
  "Mises à jour de l’interface": [
   "src/ui/settings.js"
  ],
+ "Mitigé": [
+  "src/data/ratingSummary.ts"
+ ],
  "Mo": [
   "src/data/appUpdate.ts",
   "src/downloads/viewModel.ts",
@@ -9207,6 +9252,7 @@
  "Musique": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/data/tvChannelList.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
@@ -9214,6 +9260,7 @@
  ],
  "Mystère": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -9385,6 +9432,12 @@
   "src/ui/collections.js",
   "src/ui/person.js"
  ],
+ "Note d’ensemble": [
+  "src/ui/ratings.js"
+ ],
+ "Note d’ensemble sur 10, moyenne de : {names}": [
+  "src/ui/ficheScore.js"
+ ],
  "Note enregistrée : {next}": [
   "src/ui/rate.js"
  ],
@@ -9402,6 +9455,9 @@
  ],
  "Note possible une fois le titre vu, ou à moitié": [
   "src/ui/rate.js"
+ ],
+ "Note quelques films ou séries, ou marque-les comme vus : ta carte du goût se dessinera ici.": [
+  "src/ui/taste.js"
  ],
  "Note retirée": [
   "src/ui/rate.js"
@@ -9828,9 +9884,6 @@
  "Parce que tu as aimé": [
   "src/ui/registry.js"
  ],
- "Parce que tu as noté {title}": [
-  "src/ui/home.js"
- ],
  "Parce que tu as regardé": [
   "src/ui/registry.js"
  ],
@@ -9989,6 +10042,9 @@
  ],
  "Pas encore assez de données sur cette période.": [
   "src/ui/admin-charts.js"
+ ],
+ "Pas encore assez d’indices": [
+  "src/ui/taste.js"
  ],
  "Pas encore de choix récent sur ce profil.": [
   "src/ui/avatar-studio.js"
@@ -10443,6 +10499,9 @@
  "Pour l’équipe seulement : aucun e-mail, aucune adresse IP, aucun lien de source.": [
   "src/ui/feedback.js"
  ],
+ "Pour sortir de ta bulle": [
+  "src/ui/taste.js"
+ ],
  "Pour toi": [
   "src/ui/avatar-studio.js"
  ],
@@ -10563,7 +10622,8 @@
   "src/ui/constants.js",
   "src/ui/profile-editor.js",
   "src/ui/settings-ui.js",
-  "src/ui/stats.js"
+  "src/ui/stats.js",
+  "src/ui/taste.js"
  ],
  "Profil <strong>{prof}</strong>": [
   "src/ui/foyer-join.js"
@@ -10604,7 +10664,8 @@
   "src/ui/topnav.js"
  ],
  "Profil · {who}": [
-  "src/ui/stats.js"
+  "src/ui/stats.js",
+  "src/ui/taste.js"
  ],
  "Profils": [
   "src/data/adminModel.ts",
@@ -11646,7 +11707,8 @@
   "src/ui/addonFiche.js",
   "src/ui/fragments.js",
   "src/ui/retro.js",
-  "src/ui/stats.js"
+  "src/ui/stats.js",
+  "src/ui/taste.js"
  ],
  "Retrait impossible : réessaie dans un instant.": [
   "src/ui/household.js"
@@ -11772,6 +11834,7 @@
  "Romance": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -11779,13 +11842,11 @@
  "Rose": [
   "src/ui/socialProfileModel.js"
  ],
- "Rotten Tomatoes": [
-  "src/ui/ratings.js"
- ],
  "Rotten Tomatoes, critiques": [
   "src/ui/ratings.js"
  ],
  "Rotten Tomatoes, public": [
+  "src/ui/ficheScore.js",
   "src/ui/ratings.js"
  ],
  "Route": [
@@ -12501,6 +12562,7 @@
  "Science-fiction": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -13535,6 +13597,9 @@
  "Ta bibliothèque à toi": [
   "src/ui/foyer-join.js"
  ],
+ "Ta carte du goût": [
+  "src/ui/taste.js"
+ ],
  "Ta lecture utilise ta propre source (ton débrideur) : aucun lien n’est échangé. Elle se cale sur celle de l’hôte.": [
   "src/ui/parties.js"
  ],
@@ -13743,6 +13808,9 @@
  "Tes films et séries Laststream": [
   "src/ui/libraryPage.js"
  ],
+ "Tes genres": [
+  "src/ui/taste.js"
+ ],
  "Tes heures, tes films et tes séries du mois, à partager →": [
   "src/ui/stats.js"
  ],
@@ -13806,6 +13874,7 @@
  ],
  "Thriller": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -13938,7 +14007,8 @@
   "src/ui/referral-join.js",
   "src/ui/sharedList.js",
   "src/ui/socialConvDom.js",
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.js",
+  "src/ui/taste.js"
  ],
  "Toi : {text}": [
   "src/ui/socialConvModel.js"
@@ -14427,6 +14497,9 @@
  "TrueHD · audio sans perte": [
   "src/sources/badges.ts"
  ],
+ "Très bien": [
+  "src/data/ratingSummary.ts"
+ ],
  "Tu arrives de Stremio ?": [
   "src/ui/migration.js"
  ],
@@ -14512,6 +14585,9 @@
  "Tu es prêt": [
   "src/party/lobbyModel.ts"
  ],
+ "Tu explores déjà tous les genres voisins.": [
+  "src/ui/taste.js"
+ ],
  "Tu ne peux ajouter que tes amis.": [
   "src/ui/socialChat.js"
  ],
@@ -14583,6 +14659,9 @@
  ],
  "Tu utilises Stremio ? Ajoute l’adresse de tes extensions (addons) : elles cherchent des sources pour chaque film et série. Ton débrideur se règle dans l’extension elle-même.": [
   "src/ui/settings.js"
+ ],
+ "Tu évites plutôt": [
+  "src/ui/taste.js"
  ],
  "Tueurs en série": [
   "src/data/featured.ts"
@@ -14806,6 +14885,9 @@
  ],
  "Un ancien membre": [
   "src/ui/socialConvModel.js"
+ ],
+ "Un de tes genres préférés": [
+  "src/ui/taste.js"
  ],
  "Un des invités n’est pas (ou plus) dans tes amis.": [
   "src/data/eveningForm.ts"
@@ -15195,6 +15277,9 @@
  "Voir ma bibliothèque": [
   "src/ui/migration.js"
  ],
+ "Voir ma carte du goût": [
+  "src/ui/recs-ui.js"
+ ],
  "Voir mes amis": [
   "src/ui/parties.js"
  ],
@@ -15228,6 +15313,9 @@
  ],
  "Voir {rest}": [
   "src/ui/downloadBtn.js"
+ ],
+ "Voisin de {from}, que tu aimes": [
+  "src/ui/taste.js"
  ],
  "Volume": [
   "index.html",
@@ -15358,6 +15446,7 @@
  ],
  "Western": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -15712,8 +15801,14 @@
  "désactivée": [
   "src/ui/settings-tv.js"
  ],
+ "d’après 1 note": [
+  "src/ui/ficheScore.js"
+ ],
  "d’après les durées TMDB": [
   "src/ui/stats.js"
+ ],
+ "d’après {n} notes": [
+  "src/ui/ficheScore.js"
  ],
  "en Belgique": [
   "src/data/prefs.ts"
@@ -16368,6 +16463,9 @@
  "visibles par tes amis.": [
   "src/ui/libshare.js"
  ],
+ "voisin de {from}": [
+  "src/ui/taste.js"
+ ],
  "vérifie le lien.": [
   "src/ui/addonConfig.js"
  ],
@@ -16475,6 +16573,12 @@
  ],
  "{f} est maintenant ton ami.": [
   "src/ui/socialSidebar.js"
+ ],
+ "{genre}, {share} % de ton goût": [
+  "src/ui/taste.js"
+ ],
+ "{genre}, à explorer : voisin de {from}": [
+  "src/ui/taste.js"
  ],
  "{host} te garde une place à la maison.": [
   "src/ui/foyer-join.js"
@@ -16866,6 +16970,9 @@
  "{saved} / {n} épisodes enregistrés dans « {name} »": [
   "src/ui/deviceSave.js"
  ],
+ "{score} sur 10": [
+  "src/ui/ficheScore.js"
+ ],
  "{seeders} seeders": [
   "src/sources/picker.js"
  ],
@@ -17218,6 +17325,9 @@
  "À des amis": [
   "src/ui/shareDialog.js"
  ],
+ "À explorer : {genre}": [
+  "src/ui/taste.js"
+ ],
  "À la demande": [
   "src/party/lobbyModel.ts"
  ],
@@ -17455,6 +17565,9 @@
  ],
  "Évite que le navigateur efface les vidéos quand l’espace manque. Safari et iOS peuvent supprimer les fichiers après 7 jours sans visite.": [
   "src/ui/settings-downloads.js"
+ ],
+ "à explorer": [
+  "src/ui/taste.js"
  ],
  "à l’instant": [
   "src/data/adminModel.ts",

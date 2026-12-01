@@ -21,7 +21,6 @@ import { laterButtonHTML } from './library.js';
 import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn.js';
 import { autoPlayOn, createTrailerPlay } from './trailerPlay.js';
 import { fillProviders } from './providers.js';
-import { ratingList } from './ratings.js';
 import { applyRestore } from './router.js';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
@@ -31,9 +30,6 @@ import { t as tr, tn, intlLocale } from '../i18n';
 
 let ficheIO = null;
 // ---------- Fiche : rendu ----------
-export function ratingsHTML(m, r) {
-  return ratingList(r, m.vote ? m.vote * 10 : 0);
-}
 
 function metaLine(m) {
   const out = [];
@@ -197,7 +193,7 @@ function ficheHTML(m) {
     '<ul class="meta f-meta">' + metaLine(m) + '</ul>' +
     (m.cinemaSince ? '<p class="f-release"><span>' + tr('Au cinéma') + '</span> ' + tr('depuis le <strong>{cinemaSince}</strong> · pas encore disponible en streaming', { cinemaSince: esc(fmtDate(m.cinemaSince)) }) + '</p>' : '') +
     (isUnreleased(m) ? '<p class="f-release"><span>' + tr('Prochainement') + '</span> ' + tr('Sortie le <strong>{releaseFR}</strong> · {releaseFR2}', { releaseFR: esc(fmtDate(m.releaseFR)), releaseFR2: esc(countdown(m.releaseFR)) }) + '</p>' : '') +
-    '<ul class="rates" id="f-rates" aria-label="' + tr('Notes') + '"></ul>' +
+    '<div class="f-score" id="f-rates" role="group" aria-label="' + tr('Notes') + '"></div>' +
     '<div class="f-prov" id="f-prov" data-nav></div>' +
     '<div class="f-syn" data-nav><p class="f-ov">' + esc(m.overview || tr('Pas de synopsis disponible.')) + '</p>' +
     (m.overview.length > 150 ? '<button type="button" class="link-btn" data-more>' + tr('Plus') + '</button>' : '') + '</div>' +

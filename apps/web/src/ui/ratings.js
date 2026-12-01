@@ -1,6 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { certLabel } from './catalog.js';
 import { esc, fmtNum } from './util.js';
+import { summarize } from '../data/ratingSummary';
 import { t } from '../i18n';
 
 // ---------- Notes : puces avec icône et couleur de chaque source (SVG/CSS en ligne) ----------
@@ -42,19 +43,26 @@ export function ratingList(r, fallbackTmdb) {
   return out.join('');
 }
 
+/** Score d'ensemble sur 10 au format de la langue (« 8,1 »), ou chaîne vide sans aucune note. */
+export function scoreText(r, fallbackTmdb) {
+  const s = summarize(r, fallbackTmdb);
+  return s ? fmtNum(s.score, 1) : '';
+}
+
+
+/** Une seule puce : score sur 10 coloré et appréciation (héros, aperçu au survol). Vide sans aucune note. */
+export function summaryChip(r, fallbackTmdb) {
+  const s = summarize(r, fallbackTmdb);
+  if (!s) return '';
+  return '<li class="rate rate-sum tone-' + s.tone + '"><span class="sr-only">' + esc(t('Note d’ensemble')) + ' : </span>' +
+    '<strong>' + fmtNum(s.score, 1) + '</strong><span class="rs-label">' + esc(s.label) + '</span></li>';
+}
+
 export function metaHTML(it, d) {
   const out = [];
   if (it.year) out.push('<li>' + esc(it.year) + '</li>');
   if (d.genres.length) out.push('<li>' + esc(d.genres.slice(0, 3).join(' · ')) + '</li>');
   if (d.runtime) out.push('<li>' + esc(d.runtime) + '</li>');
   if (d.cert) out.push('<li class="cert">' + esc(certLabel(d.cert)) + '</li>');
-  return out.join('');
-}
-export function compactRates(r, fallback) {
-  r = r || {};
-  const out = [];
-  if (r.imdb != null) out.push(rateChip('IMDb', RICON.imdb(), fmtNum(r.imdb, 1)));
-  if (r.rottentomatoes != null) out.push(rateChip(t('Rotten Tomatoes'), RICON.tomato(r.rottentomatoes), pct(r.rottentomatoes)));
-  if (!out.length && fallback) out.push(rateChip('TMDB', RICON.tmdb(), pct(fallback)));
   return out.join('');
 }

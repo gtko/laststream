@@ -142,6 +142,9 @@ export const recommend = (history: HistoryEntry[], liked: HistoryEntry[], opts: 
   postLt('recommend', { history, liked, ...opts }, { timeoutMs: 60_000 });
 export const personWhy = (tmdbId: number | string, language = 'fr-FR') =>
   postLt<{ text: string }>('person-why', { tmdbId: Number(tmdbId), language });
+/** « Avis en 3 mots » d'un titre (« drôle, touchant, long »), dans la langue donnée (code simple, ex. fr ou pt-BR). */
+export const vibe = (type: 'movie' | 'tv', tmdbId: number | string, language: string) =>
+  postLt<{ words: string[] }>('vibe', { tmdbId: Number(tmdbId), type, language });
 
 // ---- TV en direct ----
 export interface TvChannel {

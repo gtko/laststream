@@ -221,14 +221,17 @@ const FINGERPRINT_DISLIKED = 5;
 const FINGERPRINT_KEY_CHARS = 60;
 /** Résolutions TMDB simultanées (les résultats de recherche sont mis en cache par tmdbGet). */
 const RESOLVE_CONCURRENCY = 6;
-/** Budget de jetons par titre demandé (sortie compacte {t,y,k,r}). */
+/** Budget de jetons par titre demandé : sortie compacte {t,y,k,r} (recherche), {t,y,k,a,r} pour les recommandations. */
 const TOKENS_PER_ITEM = 60;
+const RECOMMEND_TOKENS_PER_ITEM = 75;
 
 interface Suggestion {
   title: string;
   year: number | null;
   type: 'movie' | 'tv';
   reason: string;
+  /** Titre aimé qui explique la suggestion (repris tel quel de l'empreinte), sinon vide. */
+  because: string;
 }
 
 /** Titre de comparaison : sans accents ni ponctuation, en minuscules. */
@@ -319,16 +322,19 @@ function promptContext(fingerprint: TasteFingerprint): string {
 async function askModel(ctx: LtContext, ai: AiSettings, count: number, context: string, angle: string): Promise<Suggestion[]> {
   const text = await complete(ctx, ai, {
     temperature: 0.7,
-    max_tokens: count * TOKENS_PER_ITEM + 200,
+    max_tokens: count * RECOMMEND_TOKENS_PER_ITEM + 200,
     response_format: { type: 'json_object' },
     messages: [
       {
         role: 'system',
         content:
           'Tu es un recommandeur de films et de séries. Réponds uniquement avec un objet JSON compact de la forme ' +
-          '{"items":[{"t":"Titre original","y":2000,"k":"movie" ou "tv","r":"raison courte en français"}]}, sans texte autour. ' +
+          '{"items":[{"t":"Titre original","y":2000,"k":"movie" ou "tv","a":"titre aimé","r":"lien en quelques mots"}]}, sans texte autour. ' +
           `Donne exactement ${count} titres réels et distincts, qui ne figurent pas parmi les titres déjà cités. ` +
-          `r fait au plus 120 caractères. Angle : ${angle}.`,
+          'a : le titre de la liste « Titres vus ou aimés » qui explique le mieux la suggestion, recopié exactement (vide si la liste est vide). ' +
+          'r : ce qui relie les deux, en français, 60 caractères au plus, sans répéter le titre, par exemple « même réalisateur », ' +
+          '« même humour noir », « la même tension en huis clos », « avec le même acteur principal ». N’invente pas de lien factuel incertain : ' +
+          `préfère alors l’ambiance ou le thème. Angle : ${angle}.`,
       },
       { role: 'user', content: context },
     ],
@@ -347,13 +353,27 @@ function suggestionsOf(text: string): Suggestion[] {
         year: typeof year === 'number' && Number.isInteger(year) ? year : null,
         type: x.k === 'tv' ? 'tv' : 'movie',
         reason: plainText(typeof x.r === 'string' ? x.r : '').slice(0, 160),
+        because: plainText(typeof x.a === 'string' ? x.a : '').slice(0, 120),
       };
     })
     .filter((x) => x.title !== '');
 }
 
+/**
+ * Raison affichée : « Parce que tu as aimé Dune, même réalisateur » quand le titre cité fait bien partie des titres aimés
+ * de l'empreinte (le modèle ne peut pas en inventer un autre), sinon le lien seul. `because` : le titre retenu, ou vide.
+ */
+function explain(item: Suggestion, liked: readonly FingerprintTitle[]): { reason: string; because: string } {
+  const key = normalizeTitle(item.because);
+  const anchor = key === '' ? undefined : liked.find((x) => normalizeTitle(x.title) === key);
+  const link = item.reason.replace(/^[\s,;:.–—-]+/, '').replace(/[.\s]+$/, '');
+  if (anchor === undefined) return { reason: link === '' ? '' : link.charAt(0).toUpperCase() + link.slice(1), because: '' };
+  const lower = link.charAt(0).toLowerCase() + link.slice(1);
+  return { reason: `Parce que tu as aimé ${anchor.title}${lower === '' ? '' : ', ' + lower}`.slice(0, 160), because: anchor.title };
+}
+
 /** Résout un titre suggéré en résultat TMDB (affiche de préférence). Échec : null, sans bloquer les autres. */
-async function resolveTitle(ctx: LtContext, token: string, item: Suggestion): Promise<Record<string, unknown> | null> {
+async function resolveTitle(ctx: LtContext, token: string, item: Suggestion, liked: readonly FingerprintTitle[]): Promise<Record<string, unknown> | null> {
   const params: Record<string, string> = { query: item.title, include_adult: 'false' };
   if (item.year !== null) params[item.type === 'tv' ? 'first_air_date_year' : 'year'] = String(item.year);
   try {
@@ -362,7 +382,8 @@ async function resolveTitle(ctx: LtContext, token: string, item: Suggestion): Pr
       isRecord(json) && Array.isArray(json.results) ? json.results.filter(isRecord) : [];
     const hit = results.find((r) => Boolean(r.poster_path)) ?? results[0];
     if (hit === undefined) return null;
-    return { ...hit, media_type: item.type, reason_fr: item.reason };
+    const why = explain(item, liked);
+    return { ...hit, media_type: item.type, reason_fr: why.reason, ...(why.because === '' ? {} : { because: why.because }) };
   } catch {
     return null;
   }
@@ -467,7 +488,7 @@ function tasteFingerprint(
     top.map(([key, entry]): [string, number] => [key, weightLevel(entry.weight)]);
   return {
     key: digest({
-      v: 2,
+      v: 3,
       lang: DEFAULT_LANGUAGE,
       model,
       pool,
@@ -532,7 +553,7 @@ export async function recommend(ctx: LtContext, config: Config, body: Record<str
     (value) => (value.items.length > 0 && value.partial !== true ? TTL.aiRecommend : TTL.aiRecommendEmpty),
     async () => {
       const { suggestions, partial } = await askModelChunks(ctx, ai, pool, promptContext(fingerprint));
-      const resolved = await mapLimit(suggestions, RESOLVE_CONCURRENCY, (item) => resolveTitle(ctx, token, item));
+      const resolved = await mapLimit(suggestions, RESOLVE_CONCURRENCY, (item) => resolveTitle(ctx, token, item, fingerprint.liked));
       const seen = new Set<string>();
       const items: Record<string, unknown>[] = [];
       for (const hit of resolved) {
@@ -569,6 +590,97 @@ export async function personWhy(ctx: LtContext, config: Config, body: Record<str
       ],
     });
     return { text: cleanText(raw, 500) };
+  }, { provider: 'openrouter', swr: true });
+}
+
+/** « Avis en 3 mots » : nombre de mots, longueur d'un mot, extraits de critiques lus. */
+const VIBE_WORDS = 3;
+const VIBE_WORD_CHARS = 24;
+const VIBE_REVIEWS = 3;
+const VIBE_REVIEW_CHARS = 600;
+
+const VIBE_SYSTEM =
+  'Tu résumes l’expérience de visionnage d’un film ou d’une série pour aider à choisir. Réponds uniquement avec un objet JSON ' +
+  '{"w":["mot","mot","mot"]} : exactement 3 adjectifs ou expressions très courtes (1 ou 2 mots chacun), en minuscules, sur le ton, ' +
+  'l’émotion et le rythme (par exemple « drôle », « touchant », « un peu long »), d’après le synopsis, les genres, la durée et les ' +
+  'avis fournis. Pas de genre seul (« comédie »), pas de note, pas de titre, sans texte autour.';
+
+/** Nom d'une langue pour le prompt (code BCP 47 accepté par tmdbRef). */
+function languageName(lang: string): string {
+  try {
+    return new Intl.DisplayNames(['fr'], { type: 'language' }).of(lang) ?? lang;
+  } catch {
+    return lang;
+  }
+}
+
+/** Mots d'une réponse du modèle : 3 au plus, texte brut, courts, sans doublon. Aucun : 502 ai_bad_format. */
+function vibeWordsOf(text: string): string[] {
+  let list: unknown;
+  try {
+    const parsed: unknown = JSON.parse(extractJSON(text));
+    list = isRecord(parsed) ? parsed.w : undefined;
+  } catch {
+    list = undefined;
+  }
+  const words: string[] = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    const word = typeof raw === 'string' ? plainText(raw.replace(/[*_#`"«»]/g, '')).replace(/[.,;:!]+$/, '').toLowerCase() : '';
+    if (word === '' || word.length > VIBE_WORD_CHARS || words.includes(word)) continue;
+    words.push(word);
+    if (words.length === VIBE_WORDS) break;
+  }
+  if (words.length === 0) throw aiBadFormat();
+  return words;
+}
+
+/** Synopsis, genres, durée et quelques extraits de critiques TMDB (en anglais le plus souvent), pour le prompt. */
+async function vibeFacts(ctx: LtContext, token: string, type: 'movie' | 'tv', id: string, lang: string): Promise<string> {
+  const detail = await tmdbLookup(ctx, token, `${type}/${id}`, lang);
+  if (!isRecord(detail)) throw new LtError(404, 'not_found');
+  const name = tmdbText(detail.title ?? detail.name, 120);
+  if (name === '') throw new LtError(404, 'not_found');
+  const genres = Array.isArray(detail.genres) ? detail.genres.filter(isRecord).map((g) => tmdbText(g.name, 40)).filter(Boolean) : [];
+  const runtime = typeof detail.runtime === 'number' ? detail.runtime : Array.isArray(detail.episode_run_time) ? Number(detail.episode_run_time[0]) || 0 : 0;
+  let reviews: string[] = [];
+  try {
+    const json = await tmdbGet(ctx, token, `${type}/${id}/reviews`, { language: 'en-US' });
+    const results = isRecord(json) && Array.isArray(json.results) ? json.results.filter(isRecord) : [];
+    reviews = results.slice(0, VIBE_REVIEWS).map((r) => tmdbText(r.content, VIBE_REVIEW_CHARS)).filter(Boolean);
+  } catch {
+    /* sans critiques : synopsis et genres suffisent */
+  }
+  return [
+    `Titre : ${name} (${type === 'tv' ? 'série' : 'film'})`,
+    `Genres : ${genres.join(', ') || 'non fournis'}`,
+    runtime > 0 ? `Durée : ${runtime} min${type === 'tv' ? ' par épisode' : ''}` : '',
+    `Synopsis : ${tmdbText(detail.overview, 800) || 'non fourni'}`,
+    reviews.length ? `Extraits d’avis :\n- ${reviews.join('\n- ')}` : '',
+  ].filter(Boolean).join('\n');
+}
+
+/**
+ * « Avis en 3 mots » d'un titre (« drôle, touchant, long »). Corps accepté : `tmdbId`, `type` (movie ou tv), `language`
+ * (défaut fr-FR). Le contenu vient de TMDB (le reste du corps est ignoré). Cache partagé de 7 jours par titre et langue.
+ */
+export async function vibe(ctx: LtContext, config: Config, body: Record<string, unknown>): Promise<{ words: string[] }> {
+  const ai = aiSettings(config);
+  const { id, lang } = tmdbRef(body);
+  const type = body.type === 'tv' ? 'tv' : body.type === 'movie' || body.type === undefined ? 'movie' : null;
+  if (type === null) throw new LtError(400, 'bad_request');
+  const token = serviceKey(config, 'tmdb');
+  return ctx.state.cache.get(`vibe:${type}:${id}:${lang}`, TTL.aiText, async () => {
+    const facts = await vibeFacts(ctx, token, type, id, lang);
+    const raw = await complete(ctx, ai, {
+      temperature: 0.4,
+      max_tokens: 80,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: `${VIBE_SYSTEM} Langue des mots : ${languageName(lang)}.` },
+        { role: 'user', content: facts },
+      ],
+    });
+    return { words: vibeWordsOf(raw) };
   }, { provider: 'openrouter', swr: true });
 }
 
