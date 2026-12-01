@@ -96,7 +96,7 @@
   },
   "src/ui/events.js": {
     "laststream/no-html-sink": {
-      "count": 5
+      "count": 3
     }
   },
   "src/ui/fiche.js": {
@@ -194,7 +194,7 @@
       "count": 1
     }
   },
-  "src/ui/library.js": {
+  "src/ui/libraryPage.js": {
     "laststream/no-html-sink": {
       "count": 2
     }

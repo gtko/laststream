@@ -1,0 +1,7 @@
+/* Page « Ma liste » (#/library), chargée à la demande. */
+.pill-n { display: inline-block; min-width: 20px; margin-inline-start: 6px; padding: 0 6px; border-radius: 999px; font-size: 12px; line-height: 20px; text-align: center; background: rgba(255, 255, 255, 0.14); }
+.pill[aria-pressed="true"] .pill-n { background: rgba(0, 0, 0, 0.14); }
+.lib-auto { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; color: var(--muted); font-size: 14px; cursor: pointer; }
+.lib-auto input { width: 18px; height: 18px; accent-color: var(--accent); }
+.lib-auto:focus-within { color: var(--text); }
+.lib-dur { position: absolute; left: 8px; bottom: 8px; z-index: 2; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; background: rgba(0, 0, 0, 0.72); }

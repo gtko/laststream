@@ -12,7 +12,7 @@ import { ficheHash, parseFicheHash } from './ficheRoute.js';
 import { closeHover } from './hover.js';
 import { renderContinue, startHomeLive, stopHomeLive } from './home.js';
 import { notifyHomeChange } from '../data/homeFilters';
-import { renderLibrary, showLibrary } from './library.js';
+import { renderLater, renderLibrary } from './library.js';
 import { closeModal } from './modal.js';
 import { closePlayer } from './player.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
@@ -29,6 +29,7 @@ import { motionHooks } from './motionHooks.js';
 const loaded = {}; // modules déjà chargés : leurs fonctions de démontage ne s'appellent que s'ils le sont
 const lazyView = (name, loader) => () => loader().then((m) => { loaded[name] = m; return m; });
 const lazy = {
+  library: lazyView('library', () => import('./libraryPage.js')),
   hidden: lazyView('hidden', () => import('./hidden.js')),
   stats: lazyView('stats', () => import('./stats.js')),
   friendLibrary: lazyView('friendLibrary', () => import('./friendLibrary.js')),
@@ -103,7 +104,7 @@ export function showView(r) {
   else if (r.kind === 'collections') showCollections(r.cat);
   else if (r.kind === 'collection') showCollection(r.id);
   else if (r.kind === 'discover') open(lazy.discover, (m) => m.showDiscover());
-  else if (r.kind === 'library') showLibrary();
+  else if (r.kind === 'library') open(lazy.library, (m) => m.showLibrary());
   else if (r.kind === 'hidden') open(lazy.hidden, (m) => m.showHidden());
   else if (r.kind === 'stats') open(lazy.stats, (m) => m.showStats());
   else if (r.kind === 'friends') openSidebar();
@@ -270,6 +271,7 @@ export function route() {
     window.scrollTo(0, state.homeScroll);
     setupPreviews();
     renderLibrary();
+    renderLater();
     renderContinue();
     notifyHomeChange(); // un titre vu dans le lecteur ou la fiche sort des rangées de l'accueil
     renderLive();

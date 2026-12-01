@@ -92,3 +92,22 @@ describe('bibliothèque : onglet « Vus »', () => {
     expect(document.querySelector('.svc-eyebrow')?.textContent).toBe('1 titre vu');
   });
 });
+
+describe('« Ma liste » : onglets « À regarder plus tard » et « Ma bibliothèque »', () => {
+  it('chaque onglet montre sa propre liste', async () => {
+    const store = userStoreMod.userStore;
+    store.toggleLater({ id: 603, type: 'movie', title: 'Matrix', poster: '/m.jpg' });
+    await libraryMod.setLibMode('later');
+    await vi.waitFor(() => expect(tiles()).toEqual(['movie:603']));
+    expect(document.querySelector('[data-libm="later"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('[data-libauto]')).not.toBeNull();
+    await libraryMod.setLibMode('library');
+    await vi.waitFor(() => expect(grid().textContent).toContain('Ta bibliothèque est vide'));
+    expect(document.querySelector('[data-libauto]')).toBeNull();
+    // Retrait ailleurs (menu, raccourci) : l'onglet ouvert suit.
+    await libraryMod.setLibMode('later');
+    await vi.waitFor(() => expect(tiles()).toEqual(['movie:603']));
+    store.removeFromLater('movie:603');
+    await vi.waitFor(() => expect(grid().textContent).toContain('Rien à regarder plus tard'));
+  });
+});
