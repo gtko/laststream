@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { canPlayProbe, chooseEngine, detectCaps, guessWebPlayable } from '../src/player/engine';
 import { attemptsAfterStable, failoverOrder, SlowLinkWatch, StallWatch } from '../src/player/failover';
 import { keyToAction, SEEK_STEP, stepVolume } from '../src/player/keys';

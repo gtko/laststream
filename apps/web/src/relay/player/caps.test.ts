@@ -50,7 +50,7 @@ describe('sonde des capacités de décodage', () => {
     const e = env(() => true, () => true);
     const all = await detectDecodeCaps(e, () => true);
     expect(all).toEqual([...DECODE_CAPS]);
-    const calls = [...(e.VideoDecoder?.isConfigSupported as ReturnType<typeof vi.fn>).mock.calls, ...(e.AudioDecoder?.isConfigSupported as ReturnType<typeof vi.fn>).mock.calls];
+    const calls = [...(e.VideoDecoder!.isConfigSupported as ReturnType<typeof vi.fn>).mock.calls, ...(e.AudioDecoder!.isConfigSupported as ReturnType<typeof vi.fn>).mock.calls];
     for (const [cfg] of calls) expect(Object.keys(cfg).every((k) => ['codec', 'sampleRate', 'numberOfChannels'].includes(k))).toBe(true);
   });
 

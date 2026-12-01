@@ -282,7 +282,7 @@ function markSentRead(messages: Record<string, Message[]>, me: string | undefine
 
 /** Saisie : enregistre l'échéance d'un membre pour une conversation. */
 export function setTyping(t: Record<string, Record<string, number>>, conv: string, pid: string, expiresAt: number): Record<string, Record<string, number>> {
-  return { ...t, [conv]: { ...(t[conv] ?? {}), [pid]: expiresAt } };
+  return { ...t, [conv]: { ...t[conv], [pid]: expiresAt } };
 }
 
 /** Retire les saisies échues à `now`. */

@@ -154,7 +154,7 @@ function fmtNum(n: number, opts?: Intl.NumberFormatOptions): string {
  * les autres paramètres s'ajoutent.
  */
 export function tn(n: number, one: string, other: string, params?: Params | null): string {
-  const all = { n: fmtNum(n), ...(params || {}) };
+  const all = { n: fmtNum(n), ...params };
   const v = catalogs.length ? lookup(one + PLURAL_SEP + other) : undefined;
   if (v && typeof v === 'object') {
     const cat = plural ? plural.select(n) : 'other';

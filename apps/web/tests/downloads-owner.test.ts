@@ -2,7 +2,7 @@
 // (ou le même pseudo sur un autre serveur) ne les voit ni ne les lit : ils sont effacés, et la lecture hors ligne est bloquée
 // dès la connexion. L'index est partagé par tout le fichier (il survit aux rechargements simulés) ; aucun OPFS ni Capacitor réel.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as api from '../src/data/userApi';
+import '../src/data/userApi';
 import { signIn, signOut } from '../src/data/auth';
 import { saveSettings } from '../src/data/config';
 import type { TransferFn } from '../src/downloads/manager';

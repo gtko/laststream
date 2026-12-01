@@ -131,7 +131,7 @@ describe('page d’édition : modifications et Enregistrer', () => {
     await tick();
     const patch = calls.find((c) => c.method === 'PATCH');
     expect(patch?.url).toBe('/user/profiles/ana');
-    expect((patch?.body as { name: string }).name).toBe('Anaïs');
+    expect((patch!.body as { name: string }).name).toBe('Anaïs');
     expect($('.pfe-page')).toBeNull();
     expect($('.auth-title')!.textContent).toBe('Gérer les profils');
   });
@@ -161,7 +161,7 @@ describe('page d’édition : création', () => {
     $<HTMLFormElement>('.pf-editor')!.requestSubmit(saves()[0]);
     await tick();
     const post = calls.find((c) => c.method === 'POST' && c.url === '/user/profiles');
-    expect((post?.body as { name: string }).name).toBe('Nina');
+    expect((post!.body as { name: string }).name).toBe('Nina');
   });
 });
 
@@ -181,7 +181,7 @@ describe('page d’édition : code PIN en 4 cases', () => {
     expect(dirtyShown()).toBe(true);
     $<HTMLFormElement>('.pf-editor')!.requestSubmit(saves()[0]);
     await tick();
-    expect((calls.find((c) => c.method === 'PATCH')?.body as { pin: string }).pin).toBe('1234');
+    expect((calls.find((c) => c.method === 'PATCH')!.body as { pin: string }).pin).toBe('1234');
   });
 
   it('code incomplet : message, rien n’est envoyé', async () => {
@@ -202,7 +202,7 @@ describe('page d’édition : code PIN en 4 cases', () => {
     expect(btn.getAttribute('aria-pressed')).toBe('true');
     $<HTMLFormElement>('.pf-editor')!.requestSubmit(saves()[0]);
     await tick();
-    expect((calls.find((c) => c.method === 'PATCH')?.body as { pin: null }).pin).toBeNull();
+    expect((calls.find((c) => c.method === 'PATCH')!.body as { pin: null }).pin).toBeNull();
   });
 });
 

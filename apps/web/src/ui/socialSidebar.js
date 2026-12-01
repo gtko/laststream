@@ -286,7 +286,7 @@ function focusTop() {
 function paintMe(s) {
   const me = s.me;
   const holder = $('#ss-me-av');
-  if (holder) holder.innerHTML = avatarHTML({ ...(s.profile || {}), ...(me || {}), handle: me && me.handle }, 'ss-av-l', s.status === 'invisible' ? 'offline' : s.status);
+  if (holder) holder.innerHTML = avatarHTML({ ...s.profile, ...me, handle: me && me.handle }, 'ss-av-l', s.status === 'invisible' ? 'offline' : s.status);
   const h = $('#ss-me-handle');
   if (h) h.innerHTML = me ? nameHTML({ handle: me.handle }) + '<span class="ss-copy">' + SI.copy + '</span>' : '…';
   if (h) h.setAttribute('aria-label', me ? tr('Copier mon identifiant {me}', { me: nameOf(me) }) : tr('Mon identifiant'));
