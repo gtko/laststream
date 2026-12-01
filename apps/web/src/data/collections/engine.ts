@@ -111,7 +111,7 @@ export function mapFilters(f: SourceFilters = {}, media: Media, region: string, 
 /** Tri TMDB d'une source ; les valeurs propres au catalogue (original, rank…) donnent la popularité. */
 function sourceSort(sort: string | undefined, media: Media): string {
   const m = /^(popularity|vote_average|vote_count|revenue|primary_release_date|first_air_date)\.(asc|desc)$/.exec(sort ?? '');
-  if (m) return /date$/.test(m[1]) ? `${dateKey(media)}.${m[2]}` : sort!;
+  if (m) return m[1].endsWith('date') ? `${dateKey(media)}.${m[2]}` : sort!;
   if (sort === 'released') return `${dateKey(media)}.desc`;
   return 'popularity.desc';
 }

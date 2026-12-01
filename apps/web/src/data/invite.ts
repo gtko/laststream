@@ -31,7 +31,7 @@ export function withoutInvite(search: string, hash: string): { search: string; h
   const q = new URLSearchParams(search);
   q.delete('invite');
   const qs = q.toString();
-  return { search: qs ? '?' + qs : '', hash: /^#\/join\//.test(hash) ? '' : hash };
+  return { search: qs ? '?' + qs : '', hash: hash.startsWith('#/join/') ? '' : hash };
 }
 
 /** Raison d'un billet qui ne vaut plus (réponse de la vérification). */

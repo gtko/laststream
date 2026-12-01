@@ -1,6 +1,6 @@
 import { LastAddonError } from './errors';
 import { requireBase } from './config';
-import { cachedRequest, requestJson } from './transport';
+import { requestJson } from './transport';
 import { t } from '../i18n';
 
 /**

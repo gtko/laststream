@@ -38,7 +38,7 @@ export async function mediaJson(url: string, init: Omit<HttpRequest, 'url'> = {}
   if (mixedContentBlocked(url)) throw new MediaServerError('unsupported', t('Un navigateur ne peut pas joindre une adresse http : utilise l’adresse https du serveur, ou l’app ordinateur ou Android.'));
   let res;
   try {
-    res = await (await transport())({ timeoutMs: 20_000, ...init, url, headers: { Accept: 'application/json', ...(init.headers ?? {}) } });
+    res = await (await transport())({ timeoutMs: 20_000, ...init, url, headers: { Accept: 'application/json', ...init.headers } });
   } catch {
     throw new MediaServerError('network', t('Serveur injoignable depuis cet appareil.'));
   }
