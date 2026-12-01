@@ -5,12 +5,37 @@ import { closePlayer } from './sessionClose.js';
 import { minimizePlayer } from './sessionUi.js';
 import { shellHasFrames } from './shell';
 import { grabMpvFrame } from './mpvFrame.js';
+import { fetchFull } from '../ui/ficheModel.js';
 import { t as tr, tn } from '../i18n';
+
+/** Casting complet du titre : celui de la fiche ouverte, sinon celui chargé au lancement (lecture depuis l'accueil, « Reprendre »…). */
+export function playerCast(p) {
+  const m = p && p.model;
+  if (m && Array.isArray(m.cast) && m.cast.length) return m.cast;
+  return p && Array.isArray(p.whoCast) ? p.whoCast : [];
+}
 
 /** Casting du titre avec photo : la reconnaissance ne compare qu'à ces personnes. */
 function castOf(p) {
-  const m = p && p.model;
-  return m && Array.isArray(m.cast) ? m.cast.filter((c) => c && c.photo && c.id != null) : [];
+  return playerCast(p).filter((c) => c && c.photo && c.id != null);
+}
+
+/**
+ * Lecture lancée sans passer par la fiche : le lecteur n'a pas de casting, le bouton resterait caché. Charge la fiche du titre
+ * (en cache si elle a déjà été vue), puis réaffiche le bouton : web et coque PC, et bouton du lecteur natif Android.
+ */
+export function ensureWhoCast(p) {
+  if (!p || p.addon || p.whoCastAsked || isTvDevice() || castOf(p).length) return;
+  const type = p.req && p.req.type;
+  const id = p.req && p.req.id;
+  if ((type !== 'movie' && type !== 'tv') || id == null) return;
+  p.whoCastAsked = true;
+  fetchFull(type, id).then((m) => {
+    if (S.P !== p || !m || !Array.isArray(m.cast) || !m.cast.length) return;
+    p.whoCast = m.cast;
+    if (S.ui) S.ui.setWhoAvailable(whoAvailable(p));
+    if (p.engine && p.engine.kind === 'native' && typeof p.engine.setWho === 'function') p.engine.setWho(whoOffered(p));
+  }, () => {});
 }
 
 /** Casting illustré à comparer, hors TV : condition commune à tous les lecteurs (le natif Android affiche son propre bouton). */
