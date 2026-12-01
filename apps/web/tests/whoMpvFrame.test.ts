@@ -1,0 +1,52 @@
+// « Qui est à l'écran ? » avec mpv (LAST-1692) : la coque annonce `frame`, la page demande l'image affichée par `mpv-frame`.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MpvEngine } from '../src/player/engines.js';
+import { grabMpvFrame } from '../src/player/mpvFrame.js';
+import { recordPlayerCapabilities, resetShell, shellHasFrames } from '../src/player/shell';
+
+afterEach(() => { resetShell(); vi.useRealTimers(); });
+
+function fakeShell() {
+  const sent: Array<[string, unknown]> = [];
+  const handlers = new Map<string, Array<(a: unknown) => void>>();
+  const ipc = {
+    send: (e: string, a?: unknown) => sent.push([e, a]),
+    on: (e: string, fn: (a: unknown) => void) => { handlers.set(e, [...(handlers.get(e) || []), fn]); },
+  };
+  const signal = (e: string, a: unknown) => (handlers.get(e) || []).forEach((fn) => fn(a));
+  return { ipc, sent, signal };
+}
+
+describe('capacité « frame » de la coque', () => {
+  it('annoncée par la nouvelle coque, absente de l’ancienne', () => {
+    expect(shellHasFrames()).toBe(false);
+    recordPlayerCapabilities({ backends: ['mpv'], frame: true });
+    expect(shellHasFrames()).toBe(true);
+    recordPlayerCapabilities({ backends: ['mpv'] });
+    expect(shellHasFrames()).toBe(false);
+  });
+});
+
+describe('grabMpvFrame', () => {
+  it('demande l’image et reçoit la bonne réponse, même si une autre arrive avant', async () => {
+    const { ipc, sent, signal } = fakeShell();
+    const engine = new MpvEngine(ipc, document.createElement('div'));
+    const first = grabMpvFrame(engine, 640);
+    const second = grabMpvFrame(engine, );
+    const asks = sent.filter(([e]) => e === 'mpv-frame').map(([, a]) => a);
+    expect(asks).toEqual([{ id: 1, maxWidth: 640 }, { id: 2, maxWidth: 1280 }]);
+    signal('mpv-frame', { id: 2, width: 1, height: 1, data: 'AQID/w==' });
+    signal('mpv-frame', { id: 1, error: 'unavailable' });
+    await expect(second).resolves.toEqual({ width: 1, height: 1, data: 'AQID/w==' });
+    await expect(first).rejects.toThrow('frame-unavailable');
+  });
+
+  it('abandonne si la coque ne répond pas', async () => {
+    vi.useFakeTimers();
+    const { ipc } = fakeShell();
+    const engine = new MpvEngine(ipc, document.createElement('div'));
+    const p = grabMpvFrame(engine, 1280, 1000);
+    vi.advanceTimersByTime(1001);
+    await expect(p).rejects.toThrow('frame-timeout');
+  });
+});

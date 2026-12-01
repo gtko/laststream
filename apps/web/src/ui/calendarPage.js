@@ -1,6 +1,9 @@
-/* Page du calendrier des suivis (#/calendar), chargée à l'ouverture de la page (hors du démarrage). */
+/* Page Calendrier des suivis (#/calendar), chargée à la première ouverture (hors du démarrage). */
 import { countdownText, isPlaceholderTitle } from './soon.js';
-import { CAL_KINDS, cellPreview, countByKind, dayAriaLabel, dayTitle, dotKinds, eventStatus, eventSubtitle, filterByKinds, groupByDate, hueOf, initials, isoDate, kindOfEvent, monthGrid, moveSelection, pickSelectedDate } from '../data/calendar';
+import {
+  CAL_KINDS, cellPreview, countByKind, dayAriaLabel, dayTitle, dotKinds, eventStatus, eventSubtitle, filterByKinds, groupByDate, hueOf, initials, isoDate,
+  kindOfEvent, monthGrid, moveSelection, pickSelectedDate,
+} from '../data/calendar';
 import { userStore } from '../data/userStore';
 import { todayStr } from './dates.js';
 import { detailEl } from './dom.js';
@@ -14,9 +17,10 @@ import { loadEvents } from './calendar.js';
 
 const MONTHS = ['janvier', tr('février'), 'mars', 'avril', 'mai', 'juin', 'juillet', tr('août'), 'septembre', 'octobre', 'novembre', tr('décembre')];
 const DOW = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
-
 const monthRange = (y, m) => [isoDate(y, m, 1), isoDate(y, m, new Date(y, m, 0).getDate())];
 
+
+// ---------- Page ----------
 const view = { y: 0, m: 0, mode: 'month', kinds: new Set(CAL_KINDS.map((k) => k.key)), events: [], token: 0, sel: '', picked: false, loading: false };
 
 

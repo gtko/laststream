@@ -1,0 +1,321 @@
+/* Accueil éditorialisé (LAST-1694), chargé à la demande après le premier affichage de l'accueil (hors profil enfant) :
+ *  - « La sélection de la semaine » : collections à accroche écrites par l'IA chaque semaine (lt/editorial côté serveur),
+ *    chacune étant une recette de recherche TMDB complétée ici par la région et filtrée comme le reste de l'accueil
+ *    (déjà vus, masqués, genres bannis, films seulement en salle retirés) ;
+ *  - « Cette semaine » : frise des sorties du lundi au dimanche (cinéma, numérique, nouvelles séries), jour par jour.
+ * Rien n'est chargé tant que l'emplacement n'approche pas de l'écran. Toute erreur laisse simplement l'emplacement vide. */
+import './homeEditorial.css';
+import { ltUrl } from '../data/config';
+import { tmdb } from '../data/lt';
+import { getRegion } from '../data/prefs';
+import { requestJson } from '../data/transport';
+import { keepVisible } from '../data/homeFilters';
+import { isKidProfile } from '../data/auth';
+import { filterAvailable } from './avail.js';
+import { listOf, register, toItem } from './catalog.js';
+import { addDays, isFuture, isReleasedItem, releasedParams, todayStr } from './dates.js';
+import { row } from './fragments.js';
+import { observeTiles, posterCard, upCard } from './tiles.js';
+import { state } from './state.js';
+import { esc } from './util.js';
+import { getLocale, intlLocale, t } from '../i18n';
+
+/** Titres par collection : au moins EDITO_MIN pour l'afficher, au plus EDITO_MAX, sur EDITO_PAGES pages TMDB au plus. */
+const EDITO_MIN = 8;
+const EDITO_MAX = 20;
+const EDITO_PAGES = 3;
+/** La génération de la semaine peut prendre une vingtaine de secondes (premier appel de la semaine pour la langue). */
+const EDITO_TIMEOUT_MS = 60_000;
+/** Titres par voie de la frise (cinéma, numérique, séries) dont on lit les dates de sortie dans la région. */
+const LANE_MAX = 12;
+const AHEAD = '0px 0px 900px 0px';
+const AVAIL_TYPES = 'flatrate|free|ads|rent|buy';
+
+/* ---------- Chargement à l'approche de l'écran ---------- */
+
+function whenNear(el, run) {
+  if (!('IntersectionObserver' in window)) { run(); return; }
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    run();
+  }, { rootMargin: AHEAD });
+  io.observe(el);
+}
+
+/** Pose les deux blocs dans leurs emplacements (#ed-slot, #wk-slot) de l'accueil affiché. */
+export function mountHomeEditorial() {
+  void renderUpcoming();
+  if (isKidProfile()) return;
+  // Emplacements posés ici plutôt que dans home.js (budget de démarrage) : après l'encart, avant « Prochainement ».
+  const slot = (id, anchor, where) => {
+    let el = document.getElementById(id);
+    const ref = document.getElementById(anchor);
+    if (!el && ref) { el = document.createElement('div'); el.id = id; ref[where](el); }
+    return el;
+  };
+  const ed = slot('ed-slot', 'promo-slot', 'after');
+  const wk = slot('wk-slot', 'up-slot', 'before');
+  if (ed) whenNear(ed, () => { void renderEditorial(ed); });
+  if (wk) whenNear(wk, () => { void renderWeek(wk); });
+}
+
+/* ---------- La sélection de la semaine ---------- */
+
+let editoJson = null; // promesse de la réponse lt/editorial (une par session et par langue)
+let editoLang = '';
+const editoRows = new Map(); // id de collection -> promesse des titres (avant keepVisible)
+
+function loadEditorial() {
+  const lang = getLocale();
+  if (!editoJson || editoLang !== lang) {
+    editoLang = lang;
+    editoRows.clear();
+    editoJson = Promise.resolve().then(() => requestJson(ltUrl('editorial', { lang }), { timeoutMs: EDITO_TIMEOUT_MS })).catch(() => ({ collections: [] }));
+  }
+  return editoJson;
+}
+
+/** Titres d'une collection, région et sortie appliquées, films seulement en salle retirés. */
+function collectionItems(col) {
+  if (!editoRows.has(col.id)) {
+    const p = (async () => {
+      const region = getRegion().code;
+      const out = [];
+      const have = new Set();
+      for (let page = 1; page <= EDITO_PAGES && out.length < EDITO_MAX; page++) {
+        const json = await tmdb('discover/' + col.type, {
+          ...col.params, ...releasedParams(col.type), watch_region: region, with_watch_monetization_types: AVAIL_TYPES, ...(page > 1 ? { page } : {}),
+        }).catch(() => null);
+        const fresh = (listOf(json, col.type) || []).filter((it) => it.poster && isReleasedItem(it) && !have.has(it.key));
+        if (!fresh.length) break;
+        fresh.forEach((it) => have.add(it.key));
+        (await filterAvailable(fresh.map(register))).forEach((it) => out.push(it));
+        if (json && json.total_pages && page >= json.total_pages) break;
+      }
+      return out;
+    })();
+    p.catch(() => editoRows.delete(col.id));
+    editoRows.set(col.id, p);
+  }
+  return editoRows.get(col.id);
+}
+
+function editoSection(col, items, first) {
+  const id = 'ed-' + col.id.replace(/[^a-z0-9-]/gi, '');
+  return '<section class="row-section ed-section" id="' + id + '" aria-labelledby="h-' + id + '">' +
+    (first ? '<p class="ed-kicker">' + t('La sélection de la semaine') + '</p>' : '') +
+    '<h2 class="row-title" id="h-' + id + '">' + esc(col.title) + '</h2>' +
+    (col.pitch ? '<p class="ed-pitch">' + esc(col.pitch) + '</p>' : '') +
+    row(items.map((it) => posterCard(it)).join('')) + '</section>';
+}
+
+async function renderEditorial(slot) {
+  const json = await loadEditorial();
+  const cols = Array.isArray(json && json.collections) ? json.collections : [];
+  const used = new Set(); // un titre n'apparaît que dans une collection
+  let shown = 0;
+  for (const col of cols) {
+    if (!slot.isConnected) return;
+    if (!col || !col.id || !col.title || (col.type !== 'movie' && col.type !== 'tv') || !col.params) continue;
+    let items;
+    try { items = keepVisible(await collectionItems(col)); } catch (_) { continue; }
+    items = items.filter((it) => !used.has(it.key)).slice(0, EDITO_MAX);
+    if (items.length < EDITO_MIN || !slot.isConnected) continue;
+    items.forEach((it) => used.add(it.key));
+    const holder = document.createElement('div');
+    // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes du serveur et de TMDB échappés par esc
+    holder.innerHTML = editoSection(col, items, shown === 0);
+    const el = holder.firstElementChild;
+    slot.append(el);
+    observeTiles(el);
+    shown += 1;
+  }
+}
+
+/* ---------- Frise « Cette semaine » ---------- */
+
+/** Lundi (AAAA-MM-JJ) de la semaine d'une date locale. */
+export function mondayOf(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  return addDays(iso, -((d.getDay() + 6) % 7));
+}
+
+/** Voies de la frise : clé, libellé du filtre, libellé de la carte. */
+const LANES = [
+  { id: 'cinema', label: () => t('Au cinéma'), badge: () => t('Au cinéma') },
+  { id: 'digital', label: () => t('En numérique'), badge: () => t('En numérique') },
+  { id: 'series', label: () => t('Séries'), badge: () => t('Nouvelle série') },
+];
+
+/**
+ * Date de sortie d'un film dans la région pour des types TMDB donnés (2-3 salle, 4 numérique), comprise dans [from, to].
+ * Null si le film n'en a pas : il ne sort pas cette semaine dans la région.
+ */
+export function regionalRelease(detail, region, types, from, to) {
+  const all = (detail && detail.release_dates && detail.release_dates.results) || [];
+  const own = all.find((r) => r.iso_3166_1 === region);
+  const dates = ((own && own.release_dates) || [])
+    .filter((r) => types.includes(r.type))
+    .map((r) => String(r.release_date || '').slice(0, 10))
+    .filter((d) => d >= from && d <= to)
+    .sort();
+  return dates[0] || null;
+}
+
+let weekData = null; // { monday, events } de la session
+
+async function movieLane(lane, types, from, to, region) {
+  const json = await tmdb('discover/movie', {
+    'release_date.gte': from, 'release_date.lte': to, with_release_type: types.join('|'), sort_by: 'popularity.desc', include_adult: 'false',
+  }).catch(() => null);
+  const raw = (listOf(json, 'movie') || []).filter((it) => it.poster || it.backdropPath).slice(0, LANE_MAX);
+  // Même requête que le contrôle de disponibilité (avail.js) : réponse partagée par le cache client.
+  const details = await Promise.all(raw.map((it) => tmdb('movie/' + it.id, { append_to_response: 'release_dates,watch/providers' }).catch(() => null)));
+  const out = [];
+  raw.forEach((it, i) => {
+    const date = regionalRelease(details[i], region, types, from, to);
+    if (date) out.push({ date, lane, item: register(it) });
+  });
+  return out;
+}
+
+async function seriesLane(from, to, region) {
+  const json = await tmdb('discover/tv', {
+    'first_air_date.gte': from, 'first_air_date.lte': to, sort_by: 'popularity.desc', without_genres: '10763,10764,10767',
+    watch_region: region, with_watch_monetization_types: 'flatrate|free|ads',
+  }).catch(() => null);
+  return (listOf(json, 'tv') || []).filter((it) => (it.poster || it.backdropPath) && it.date).slice(0, LANE_MAX)
+    .map((it) => ({ date: String(it.date).slice(0, 10), lane: 'series', item: register(it) }));
+}
+
+async function loadWeek() {
+  const monday = mondayOf(todayStr());
+  if (weekData && weekData.monday === monday) return weekData;
+  const sunday = addDays(monday, 6);
+  const region = getRegion().code;
+  const lanes = await Promise.allSettled([
+    movieLane('cinema', [2, 3], monday, sunday, region),
+    movieLane('digital', [4], monday, sunday, region),
+    seriesLane(monday, sunday, region),
+  ]);
+  const seen = new Set();
+  const events = lanes.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])).filter((e) => {
+    const k = e.lane + ':' + e.item.key;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  const data = { monday, events };
+  if (events.length) weekData = data; // une semaine vide (panne, réseau) sera redemandée
+  return data;
+}
+
+const dayLabel = (iso, opts) => new Date(iso + 'T12:00:00').toLocaleDateString(intlLocale(), opts);
+
+function weekCard(e) {
+  const it = e.item;
+  const lane = LANES.find((l) => l.id === e.lane);
+  const src = it.backdrop || it.poster;
+  const label = it.name + ', ' + lane.badge() + ', ' + dayLabel(e.date, { weekday: 'long', day: 'numeric', month: 'long' });
+  return '<button type="button" class="wk-card" data-open="' + esc(it.key) + '" data-tile="' + esc(it.key) + '" data-lane="' + e.lane + '" aria-label="' + esc(label) + '">' +
+    '<span class="wk-media' + (src ? '' : ' no-img') + '">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '') +
+    '<span class="wk-badge wk-' + e.lane + '" aria-hidden="true">' + esc(lane.badge()) + '</span></span>' +
+    '<span class="wk-name" aria-hidden="true">' + esc(it.name) + '</span></button>';
+}
+
+function weekTrack(data, filter) {
+  const today = todayStr();
+  const visible = new Set(keepVisible(data.events.map((e) => e.item)).map((it) => it.key));
+  const events = data.events.filter((e) => visible.has(e.item.key) && (filter === 'all' || e.lane === filter));
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    const day = addDays(data.monday, i);
+    const list = events.filter((e) => e.date === day);
+    const cls = 'wk-day' + (day === today ? ' is-today' : day < today ? ' is-past' : '');
+    html += '<li class="' + cls + '"' + (day === today ? ' aria-current="date"' : '') + '>' +
+      '<h3 class="wk-head"><span class="wk-dow">' + esc(day === today ? t('Aujourd’hui') : dayLabel(day, { weekday: 'long' })) + '</span>' +
+      '<span class="wk-date">' + esc(dayLabel(day, { day: 'numeric', month: 'short' })) + '</span></h3>' +
+      (list.length ? '<div class="wk-list">' + list.map(weekCard).join('') + '</div>' : '<p class="wk-none">' + t('Rien ce jour-là') + '</p>') + '</li>';
+  }
+  return { html, count: events.length };
+}
+
+async function renderWeek(slot) {
+  let data;
+  try { data = await loadWeek(); } catch (_) { return; }
+  if (!slot.isConnected || !data.events.length) return;
+  let filter = 'all';
+  const lanes = LANES.filter((l) => data.events.some((e) => e.lane === l.id));
+  const pills = [{ id: 'all', label: () => t('Tout') }, ...lanes]
+    .map((l) => '<button type="button" class="pill" data-wk="' + l.id + '" aria-pressed="' + (l.id === filter) + '">' + esc(l.label()) + '</button>').join('');
+  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes du serveur et de TMDB échappés par esc
+  slot.innerHTML = '<section class="row-section wk-section" id="semaine" aria-labelledby="h-semaine">' +
+    '<h2 class="row-title" id="h-semaine">' + t('Sorties de la semaine') + '</h2>' +
+    '<div class="pills wk-pills" role="group" aria-label="' + esc(t('Filtrer les sorties')) + '">' + pills + '</div>' +
+    '<ol class="wk-track"></ol></section>';
+  const track = slot.querySelector('.wk-track');
+  const paint = () => {
+    // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes du serveur et de TMDB échappés par esc
+    track.innerHTML = weekTrack(data, filter).html;
+    observeTiles(track);
+  };
+  paint();
+  // Aujourd'hui en premier plan : la frise défile jusqu'au jour courant (sans bouger la page).
+  const cur = track.querySelector('.is-today');
+  if (cur) track.scrollLeft = Math.max(0, cur.offsetLeft - track.offsetLeft - 8);
+  slot.querySelector('.wk-pills').addEventListener('click', (e) => {
+    const b = e.target instanceof Element ? e.target.closest('[data-wk]') : null;
+    if (!b || b.dataset.wk === filter) return;
+    filter = b.dataset.wk;
+    slot.querySelectorAll('[data-wk]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.wk === filter)));
+    paint();
+  });
+}
+
+/* ---------- Rangée « Prochainement » (déplacée de home.js : hors du démarrage) ---------- */
+async function loadUpcoming() {
+  if (state.upcoming) return state.upcoming;
+  const today = todayStr();
+  const tomorrow = addDays(today, 1);
+  const [mu, md, td, ota] = await Promise.allSettled([
+    tmdb('movie/upcoming'),
+    tmdb('discover/movie', { 'primary_release_date.gte': tomorrow, sort_by: 'popularity.desc' }),
+    tmdb('discover/tv', { 'first_air_date.gte': tomorrow, sort_by: 'popularity.desc' }),
+    tmdb('tv/on_the_air'),
+  ]);
+  const val = (r) => (r.status === 'fulfilled' && r.value && r.value.results ? r.value.results : []);
+  const out = new Map();
+  const add = (raw, type, date, label) => {
+    if (!raw.poster_path || !date || !isFuture(date)) return;
+    const c = register(toItem(raw, type));
+    if (out.has(c.key)) return;
+    c.upDate = date;
+    c.upLabel = label || '';
+    out.set(c.key, c);
+  };
+  val(mu).concat(val(md)).forEach((r) => add(r, 'movie', r.release_date));
+  val(td).forEach((r) => add(r, 'tv', r.first_air_date));
+  // Nouvelles saisons : séries en cours dont le prochain épisode est le 1er d'une saison à venir.
+  const airing = val(ota).filter((r) => r.poster_path).slice(0, 12);
+  const details = await Promise.allSettled(airing.map((r) => tmdb('tv/' + r.id)));
+  details.forEach((d, i) => {
+    if (d.status !== 'fulfilled') return;
+    const n = d.value.next_episode_to_air;
+    if (n && n.episode_number === 1 && n.season_number >= 2) add(airing[i], 'tv', n.air_date, t('Saison {n}', { n: n.season_number }));
+  });
+  state.upcoming = Array.from(out.values()).sort((a, b) => String(a.upDate).localeCompare(String(b.upDate))).slice(0, 20);
+  return state.upcoming;
+}
+
+async function renderUpcoming() {
+  try {
+    const list = keepVisible(await loadUpcoming());
+    const slot = document.getElementById('up-slot');
+    if (!slot || !list.length || state.status !== 'ready') return;
+    // eslint-disable-next-line laststream/no-html-sink -- gabarit local, titres échappés dans upCard
+    slot.innerHTML = '<section class="row-section" id="prochainement" aria-labelledby="h-prochainement"><h2 class="row-title" id="h-prochainement">' + t('Prochainement') + '</h2>' +
+      row(list.map(upCard).join('')) + '</section>';
+    observeTiles(slot);
+  } catch (_) { /* rangée absente */ }
+}

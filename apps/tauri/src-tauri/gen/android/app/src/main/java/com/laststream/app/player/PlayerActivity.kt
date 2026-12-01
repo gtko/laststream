@@ -58,6 +58,9 @@ import kotlin.concurrent.thread
  */
 class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     private lateinit var kit: UiKit
+    /** « Qui est à l'écran ? » (LAST-1692) : calque des visages et bouton de la barre haute. */
+    private lateinit var who: WhoOverlay
+    private var whoButton: View? = null
     private lateinit var core: PlaybackCore
     private val player: MediaPlayer get() = core.player
     private lateinit var videoLayout: VLCVideoLayout
@@ -368,6 +371,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
 
         buildEndLayer()
         buildPanel()
+        // Filmographie ou casting : pages web ; le lecteur passe d'abord en vignette (rien si c'est impossible ici).
+        who = WhoOverlay(this, kit, ui, videoLayout) { event, data -> if (minimize()) { PlayerHub.emit(event, data); true } else false }
 
         toast = kit.text("", 14f, Tokens.TEXT, 700).apply {
             visibility = View.GONE
@@ -433,6 +438,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
             bar.addView(kit.iconButton(R.drawable.ic_friends, "Amis", 44, 22) { openWebPanel("openFriends") })
             bar.addView(kit.iconButton(R.drawable.ic_minimize, "Réduire en vignette", 44, 22) { minimize() })
         }
+        whoButton = kit.iconButton(R.drawable.ic_who, "Qui est à l’écran ?", 44, 22) { startWho() }.also { bar.addView(it) }
+        refreshWho()
         pipButton = kit.iconButton(R.drawable.ic_pip, "Image dans l’image", 44, 22) { enterPip() }
         pipButton.visibility = if (pipSupported()) View.VISIBLE else View.GONE
         bar.addView(pipButton)
@@ -1151,6 +1158,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     // ---------- Chargement d'un média ----------
 
     override fun load(r: OpenRequest) {
+        closeWho()
+        refreshWho()
         handler.removeCallbacks(stalledRunnable)
         stalledPending = false
         ownPending = r
@@ -1288,7 +1297,28 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     // ---------- Rappels de PlaybackCore (interface du plein écran) ----------
 
     override fun busy(show: Boolean, msg: String) { if (show) showSpinner(msg) else hideSpinner() }
-    override fun playing(playing: Boolean) { updatePlayIcons(playing); if (playing) scheduleHide() }
+    override fun playing(playing: Boolean) {
+        updatePlayIcons(playing)
+        if (playing) { closeWho(); scheduleHide() }
+    }
+
+    // ---------- « Qui est à l'écran ? » (LAST-1692) ----------
+
+    /** Bouton affiché quand la page a un casting à comparer et que la vignette existe (la filmographie s'ouvre derrière). */
+    fun refreshWho() {
+        whoButton?.visibility = if (PlayerHub.whoEnabled && MiniPlayer.supported(this)) View.VISIBLE else View.GONE
+    }
+
+    private fun startWho() {
+        setPlaying(false)
+        closePanel()
+        hideControls()
+        who.start()
+    }
+
+    private fun closeWho() { if (::who.isInitialized) who.close() }
+
+    fun onWhoResult(r: WhoResult) { if (::who.isInitialized) who.onResult(r) }
     override fun paused() { showControls() }
     override fun tracksChanged() { if (panelName != null) refreshPanel() }
     override fun durationChanged() { updateMarks() }
@@ -1318,7 +1348,10 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     override fun setNight(on: Boolean) = core.setNight(on)
     override fun setRate(r: Double) = core.setRate(r)
     override fun setPlaying(play: Boolean) = core.setPlaying(play)
-    override fun seekTo(sec: Double) = core.seekTo(sec)
+    override fun seekTo(sec: Double) {
+        closeWho() // l'image n'est plus celle analysée
+        core.seekTo(sec)
+    }
     override fun stateJson(): JSObject = core.stateJson()
 
     /** Fermeture à l'initiative de l'utilisateur : `closed` part vers le JS, qui enregistre la progression. */

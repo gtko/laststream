@@ -1,4 +1,4 @@
-/* Rangée d’accueil « Cette semaine dans tes suivis » et chargement des événements ; la page #/calendar est dans calendarPage.js. */
+/* Calendrier des suivis (#/calendar) et rangée d'accueil « Cette semaine dans tes suivis ». */
 import { canonical } from './seasons.js';
 import { soonItemHTML } from './soon.js';
 import { postLt, tmdb } from '../data/lt';
@@ -15,7 +15,6 @@ import { observeTiles, tileCard } from './tiles.js';
 import { t as tr } from '../i18n';
 
 const cache = new Map();
-
 
 function itemOf(type, id, name, poster, backdrop) {
   const raw = { id, poster_path: poster || '', backdrop_path: backdrop || '' };
@@ -155,8 +154,6 @@ export async function loadEvents(from, to) {
 }
 
 // ---------- Rangée d'accueil ----------
-const soonOf = (e) => soonItemHTML({ airDate: e.date, season: e.season, episode: e.episode, epTitle: e.epTitle, backdrop: e.backdrop, poster: e.poster, name: e.title }, e.key);
-
 export async function renderFollowRow() {
   const slot = document.getElementById('follow-slot');
   if (!slot || !userStore.getFollows().length) return;
@@ -177,5 +174,5 @@ export async function renderFollowRow() {
   observeTiles(fresh);
 }
 
-
-// ---------- Page ----------
+/** Carte d'épisode de la rangée d'accueil. */
+const soonOf = (e) => soonItemHTML({ airDate: e.date, season: e.season, episode: e.episode, epTitle: e.epTitle, backdrop: e.backdrop, poster: e.poster, name: e.title }, e.key);

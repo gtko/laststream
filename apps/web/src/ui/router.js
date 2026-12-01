@@ -49,9 +49,9 @@ const lazy = {
   addonFiche: lazyView('addonFiche', () => import('./addonFiche.js')),
   hubs: lazyView('hubs', () => import('./hubs.js')),
   settings: lazyView('settings', () => import('./settings.js')),
+  calendar: lazyView('calendar', () => import('./calendarPage.js')),
   forum: lazyView('forum', () => import('./forum.js')),
   pick: lazyView('pick', () => import('./pick.js')),
-  calendar: lazyView('calendar', () => import('./calendarPage.js')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
 let navToken = 0;
