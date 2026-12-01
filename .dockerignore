@@ -1,0 +1,15 @@
+# Contexte de build de l'image Docker (Dockerfile à la racine) : seuls packages/protocol, apps/web et services/core servent.
+**/node_modules
+**/dist-bundle
+**/.wrangler
+**/.env
+.git
+apps/tauri
+apps/site
+apps/webos
+apps/web/archive
+apps/web/docs
+services/core/archive
+services/core/data
+services/edge
+scripts

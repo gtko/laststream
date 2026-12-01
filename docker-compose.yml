@@ -1,0 +1,23 @@
+# Laststream chez soi : docker compose up -d, puis http://localhost:7000 (le premier compte créé est le propriétaire).
+# Réglages : variables listées dans services/core/README.md (section « Variables d'environnement »).
+services:
+  laststream:
+    build: .
+    image: laststream:latest
+    container_name: laststream
+    restart: unless-stopped
+    ports:
+      - "7000:7000"
+    environment:
+      # Adresse publique, si le serveur est exposé derrière un reverse proxy en https :
+      # LASTADDON_PUBLIC_URL: https://laststream.example.com
+      # LASTADDON_TRUST_PROXY: "1"
+      # Inscription libre pour les proches (sinon : lien d'invitation après le premier compte) :
+      # LASTADDON_ALLOW_SIGNUP: "1"
+      PORT: "7000"
+    volumes:
+      # Base SQLite et secret de chiffrement généré au premier démarrage (/data/.env) : à sauvegarder.
+      - laststream-data:/data
+
+volumes:
+  laststream-data:
