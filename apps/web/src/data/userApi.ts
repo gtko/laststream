@@ -94,6 +94,8 @@ export interface ProgressWrite {
   episode?: number;
   positionSec: number;
   durationSec: number;
+  /** Reprise d'un autre service (migration) : pas compté comme une lecture faite ici. */
+  imported?: boolean;
 }
 
 /** Évènements remontés à l'interface (session expirée, PIN requis). */
