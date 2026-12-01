@@ -752,6 +752,8 @@ export class NativeEngine extends Emitter {
   setSocial(s) { this.optional('setSocial', s); }
   /** Réponse de la page à une image `whoFrame` (APK ancien : sans effet). */
   whoResult(r) { this.optional('whoResult', r); }
+  /** Bouton « Qui est à l'écran ? » du natif, quand le casting arrive après l'ouverture (APK ancien : sans effet). */
+  setWho(enabled) { this.optional('setWho', { enabled }); }
   setNotes(notes) { this.optional('setNotes', { notes }); }
   pushMessage(m) { this.optional('pushMessage', m); }
   optional(name, arg) {
