@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.105 – 2026-12-01
+
+- LAST-1677 Sources : lien direct, partages FTP et SMB (#90) — @gtko
+
 ## v1.0.104 – 2026-12-01
 
 - LAST-1677 Sources : grille par catégories, WebDAV/Nextcloud/pCloud, débrideurs et Kodi dans Ma médiathèque (#89) — @gtko
