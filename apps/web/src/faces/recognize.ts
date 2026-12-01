@@ -1,6 +1,6 @@
 /*
  * Moteur de « Qui est à l'écran ? » (LAST-1692), chargé seulement au premier usage : face-api (licence MIT) et les poids
- * de ses modèles (détection SSD MobileNet, 68 repères, empreintes dlib ResNet), environ 13 Mo mis en cache par le
+ * de ses modèles (détection SSD MobileNet et Tiny, 68 repères, empreintes dlib ResNet), environ 13 Mo mis en cache par le
  * navigateur. Rien n'est à la charge du démarrage de l'app.
  *
  * Données biométriques (RGPD, art. 9) : tout se passe sur l'appareil, sur demande explicite, image par image. Les empreintes
@@ -14,6 +14,9 @@ import landmarksBin from '@vladmandic/face-api/model/face_landmark_68_model.bin?
 import landmarksManifest from '@vladmandic/face-api/model/face_landmark_68_model-weights_manifest.json?url';
 import recognitionBin from '@vladmandic/face-api/model/face_recognition_model.bin?url';
 import recognitionManifest from '@vladmandic/face-api/model/face_recognition_model-weights_manifest.json?url';
+import tinyBin from '@vladmandic/face-api/model/tiny_face_detector_model.bin?url';
+import tinyManifest from '@vladmandic/face-api/model/tiny_face_detector_model-weights_manifest.json?url';
+import { autoLevels } from './levels';
 import { largerPhoto, type CastPerson, type CastRef, type FaceFound } from './match';
 
 /** Visage trop petit dans l'image (pixels) : empreinte peu fiable, on l'ignore. */
@@ -21,7 +24,15 @@ const MIN_FACE_PX = 36;
 /** Image analysée ramenée à cette largeur au plus : assez pour les visages, sans payer une image 4K. */
 const MAX_FRAME_WIDTH = 1280;
 
-const detector = () => new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5, maxResults: 12 });
+/**
+ * Seuil du détecteur : 0,35 plutôt que 0,5 (visages de trois-quarts, maquillés ou dans l'ombre). Les faux visages qu'il
+ * laisse passer ne ressemblent à aucun acteur : ils restent « non identifiés », sans nom inventé.
+ */
+const detector = () => new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35, maxResults: 12 });
+/** Second détecteur, plus léger, quand le premier ne trouve rien (il voit mieux certains visages maquillés). */
+const fallbackDetector = () => new faceapi.TinyFaceDetectorOptions({ inputSize: 608, scoreThreshold: 0.5 });
+/** Photos par acteur au plus (profil TMDB + autres profils) : plus d'angles, au prix d'un calcul plus long. */
+const MAX_PHOTOS = 3;
 
 interface ManifestGroup { weights: Parameters<typeof faceapi.tf.io.decodeWeights>[1] }
 
@@ -45,6 +56,7 @@ export function prepare(): Promise<void> {
         loadNet(faceapi.nets.ssdMobilenetv1, ssdBin, ssdManifest),
         loadNet(faceapi.nets.faceLandmark68Net, landmarksBin, landmarksManifest),
         loadNet(faceapi.nets.faceRecognitionNet, recognitionBin, recognitionManifest),
+        loadNet(faceapi.nets.tinyFaceDetector, tinyBin, tinyManifest),
       ]);
     })();
     ready.catch(() => { ready = null; });
@@ -78,19 +90,31 @@ async function printOfPhoto(url: string): Promise<Float32Array | null> {
   }
 }
 
-/** Empreintes du casting (photos TMDB), calculées une fois par lecture. Un acteur sans photo exploitable n'en a aucune. */
-export async function castPrints(cast: CastPerson[]): Promise<CastRef[]> {
+function printOf(url: string): Promise<Float32Array | null> {
+  let p = photoPrints.get(url);
+  if (!p) { p = printOfPhoto(url); photoPrints.set(url, p); }
+  return p;
+}
+
+/** Photos d'un acteur à comparer : son profil, puis ses autres photos, sans doublon. */
+function photosOf(person: CastPerson): string[] {
+  const all = [person.photo, ...(person.photos || [])].filter((u): u is string => !!u).map(largerPhoto);
+  return [...new Set(all)].slice(0, MAX_PHOTOS);
+}
+
+/**
+ * Empreintes du casting (photos TMDB), calculées une fois par lecture. Un acteur sans photo exploitable n'en a aucune.
+ * `progress(fait, total)` suit le calcul, qui prend quelques secondes la première fois pour un casting de 30 personnes.
+ */
+export async function castPrints(cast: CastPerson[], progress?: (done: number, total: number) => void): Promise<CastRef[]> {
   await prepare();
-  const out: CastRef[] = [];
-  for (const person of cast) {
-    if (!person.photo) { out.push({ person, descriptors: [] }); continue; }
-    const url = largerPhoto(person.photo);
-    let p = photoPrints.get(url);
-    if (!p) { p = printOfPhoto(url); photoPrints.set(url, p); }
-    const d = await p;
-    out.push({ person, descriptors: d ? [d] : [] });
-  }
-  return out;
+  let done = 0;
+  // Photos téléchargées en parallèle ; le calcul des empreintes passe de toute façon une par une par le GPU.
+  return Promise.all(cast.map(async (person) => {
+    const prints = await Promise.all(photosOf(person).map(printOf));
+    if (progress) progress(++done, cast.length);
+    return { person, descriptors: prints.filter((d): d is Float32Array => !!d) };
+  }));
 }
 
 /** L'image de la vidéo ne peut pas être lue (source d'une autre origine sans CORS) : on bascule sur le casting complet. */
@@ -118,10 +142,26 @@ export function grabFrame(video: HTMLVideoElement): HTMLCanvasElement {
   return c;
 }
 
+/** Copie de l'image aux niveaux corrigés (scènes sombres) ; l'image d'origine n'est pas modifiée. */
+function leveled(frame: HTMLCanvasElement): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = frame.width;
+  c.height = frame.height;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return frame;
+  ctx.drawImage(frame, 0, 0);
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  autoLevels(img.data);
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
 /** Visages de l'image et leurs empreintes, en coordonnées de l'image analysée. */
 export async function facesIn(frame: HTMLCanvasElement): Promise<FaceFound[]> {
   await prepare();
-  const found = await faceapi.detectAllFaces(frame, detector()).withFaceLandmarks().withFaceDescriptors();
+  const input = leveled(frame);
+  let found = await faceapi.detectAllFaces(input, detector()).withFaceLandmarks().withFaceDescriptors();
+  if (!found.length) found = await faceapi.detectAllFaces(input, fallbackDetector()).withFaceLandmarks().withFaceDescriptors();
   return found
     .filter((f) => f.detection.box.width >= MIN_FACE_PX && f.detection.box.height >= MIN_FACE_PX)
     .map((f) => {

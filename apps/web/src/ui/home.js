@@ -194,6 +194,8 @@ export async function load() {
 // tout de suite, sans attendre un rechargement de la page.
 subscribe(() => { if (state.status === 'error' && isConfigured()) void load(); });
 // ---------- Recommandations IA ----------
+/** Titres au moins dans la rangée IA de l'accueil (complétée par les tendances). */
+const AI_MIN = 8;
 export function aiSkeleton() {
   return '<section class="row-section" aria-busy="true"><h2 class="row-title">' + t('Recommandé pour toi par l’IA') + '</h2>' +
     '<div class="row">' + '<span class="sk sk-card"></span>'.repeat(5) + '</div></section>';
@@ -220,9 +222,16 @@ export function renderAI() {
     slot.innerHTML = aiSkeleton();
     return;
   }
+  // Peu de recommandations encore visibles (déjà vues, masquées) : la rangée est complétée par les tendances pour ne pas
+  // laisser une affiche seule sur toute la largeur.
+  const shown = items.slice(0, HOME_ROW_COUNT);
+  if (shown.length < AI_MIN && state.data && state.data.rows.start) {
+    const have = new Set(shown.map((it) => it.key));
+    shown.push(...keepVisible(state.data.rows.start).filter((it) => !have.has(it.key)).slice(0, AI_MIN - shown.length));
+  }
   slot.innerHTML = '<section class="row-section" id="ai" aria-labelledby="h-ai"><h2 class="row-title" id="h-ai">' + t('Recommandé pour toi par l’IA') + ' ' +
     '<a class="row-link" href="#/browse/ai" data-browse="ai">' + t('Tout voir') + '</a></h2>' +
-    row(items.slice(0, HOME_ROW_COUNT).map((it) => posterCard(it, { why: it.reason })).join('')) + '</section>';
+    row(shown.map((it) => posterCard(it, it.reason ? { why: it.reason } : undefined)).join('')) + '</section>';
 }
 
 /** Amis et Ensemble : compte connecté seulement, jamais sur un profil enfant (voir socialButton.js). */

@@ -1,27 +1,63 @@
 /* « Qui est à l'écran ? » (LAST-1692) : calque sur la vidéo en pause. Chargé avec player/whoView.ts, pas au démarrage. */
 .lp-who { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .lp-who-faces { position: absolute; inset: 0; }
-.lp-who-face { position: absolute; padding: 0; border: 2px solid #fff; border-radius: 14px; background: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 6px 24px rgba(0, 0, 0, 0.35); pointer-events: auto; cursor: pointer; animation: lp-who-in 0.35s ease-out both; color: #fff; font: inherit; }
+
+/* Contrôles centraux (lecture, ±10 s) descendus en bas de l'image : ils ne masquent plus les visages. */
+.lp.is-who .lp-center { inset: auto 0 112px 0; gap: 24px; }
+.lp.is-who .lp-center .lp-big { transform: scale(0.72); }
+.lp.is-who .lp-center .lp-huge { transform: scale(0.78); }
+
+/* Cadres des visages, avec leur encart (nom et personnage, ou « Non identifié »). */
+.lp-who-face { position: absolute; padding: 0; border: 2px solid #fff; border-radius: 14px; background: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 6px 24px rgba(0, 0, 0, 0.35); pointer-events: auto; cursor: pointer; animation: lp-who-in 0.35s ease-out both; color: #fff; font: inherit; transition: border-color 0.15s, box-shadow 0.15s; }
+.lp-who-face.is-unknown { border: 2px dashed rgba(255, 255, 255, 0.7); box-shadow: none; }
+.lp-who-face.is-sel { border: 3px solid var(--accent, #ff5a36); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 28px rgba(255, 90, 54, 0.45); }
 .lp-who-face:hover, .lp-who-face:focus-visible { border-color: var(--accent, #ff5a36); outline: none; }
-.lp-who-face.is-unknown { border: 1px dashed rgba(255, 255, 255, 0.55); box-shadow: none; pointer-events: none; cursor: default; }
-.lp-who-tag { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 140px; max-width: 240px; padding: 8px 12px; border-radius: 12px; background: rgba(12, 12, 16, 0.86); backdrop-filter: blur(8px); text-align: center; line-height: 1.25; white-space: normal; }
+.lp-who-face:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 28px rgba(255, 90, 54, 0.5); }
+.lp-who-tag { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 120px; max-width: 220px; padding: 6px 12px; border-radius: 12px; background: rgba(12, 12, 16, 0.86); backdrop-filter: blur(8px); text-align: center; line-height: 1.25; white-space: normal; pointer-events: none; }
 .lp-who-face.is-above .lp-who-tag { top: auto; bottom: calc(100% + 8px); }
-.lp-who-tag b { font-size: 15px; font-weight: 700; }
+.lp-who-tag b { font-size: 14px; font-weight: 700; }
 .lp-who-tag em { font-style: normal; font-size: 12px; color: rgba(255, 255, 255, 0.72); }
-.lp-who-link { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--accent, #ff5a36); }
-.lp-who-face:hover .lp-who-link, .lp-who-face:focus-visible .lp-who-link { text-decoration: underline; }
-.lp-who-bar { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); width: min(520px, calc(100% - 32px)); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 16px; background: rgba(12, 12, 16, 0.9); backdrop-filter: blur(10px); color: #fff; pointer-events: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); animation: lp-who-in 0.25s ease-out both; }
-.lp-who-msg { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
-.lp-who-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.lp-who-bar.is-busy .lp-who-acts .lp-who-btn:not(.is-ghost) { display: none; }
-.lp-who-btn { padding: 7px 14px; border: 0; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.lp-who-face.is-unknown .lp-who-tag b { color: rgba(255, 255, 255, 0.85); }
+.lp-who-face.is-sel .lp-who-tag { background: rgba(12, 12, 16, 0.95); box-shadow: 0 0 0 1px var(--accent, #ff5a36); }
+
+/* Panneau de gauche (à droite si le visage choisi serait dessous) : le visage choisi. */
+.lp-who-side { position: absolute; top: 76px; bottom: 112px; left: 16px; width: min(320px, calc(100% - 32px)); display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 18px; background: rgba(12, 12, 16, 0.9); backdrop-filter: blur(12px); color: #fff; pointer-events: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); overflow-y: auto; animation: lp-who-side-in 0.25s ease-out both; }
+.lp-who-status { display: flex; align-items: center; gap: 10px; }
+.lp-who-msg { margin: 0; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.lp-who-body { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; }
+.lp-who-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, 0.7); }
+.lp-who-step { width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; }
+.lp-who-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.lp-who-photo { width: 112px; height: 140px; border-radius: 14px; object-fit: cover; background: rgba(255, 255, 255, 0.08); margin-bottom: 6px; }
+.lp-who-photo.is-empty, .lp-who-cand-img.is-empty { display: grid; place-items: center; font-size: 28px; font-weight: 700; color: rgba(255, 255, 255, 0.6); }
+.lp-who-name { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.2; }
+.lp-who-role { margin: 0; font-size: 14px; color: rgba(255, 255, 255, 0.75); }
+.lp-who-conf { margin: 2px 0 8px; font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+.lp-who-sub { margin: 4px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.7); line-height: 1.4; }
+.lp-who-cands { display: flex; flex-direction: column; gap: 6px; }
+.lp-who-cand { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px 6px 6px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.07); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.lp-who-cand:hover { background: rgba(255, 255, 255, 0.14); }
+.lp-who-cand-img { flex: none; width: 40px; height: 50px; border-radius: 8px; object-fit: cover; background: rgba(255, 255, 255, 0.08); font-size: 18px; }
+.lp-who-cand-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lp-who-cand-txt b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-who-cand-txt em { font-style: normal; font-size: 12px; color: rgba(255, 255, 255, 0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-who-pct { flex: none; font-size: 13px; font-weight: 700; color: var(--accent, #ff5a36); }
+.lp-who-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.lp-who-btn { padding: 8px 14px; border: 0; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .lp-who-btn.is-ghost { background: rgba(255, 255, 255, 0.14); color: #fff; }
-.lp-who-btn:hover, .lp-who-btn:focus-visible { outline: 2px solid var(--accent, #ff5a36); outline-offset: 2px; }
-.lp-who-note { margin: 0; font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.lp-who-btn.is-accent { background: var(--accent, #ff5a36); color: #fff; }
+.lp-who-btn:focus-visible, .lp-who-cand:focus-visible, .lp-who-step:focus-visible { outline: 2px solid var(--accent, #ff5a36); outline-offset: 2px; }
+.lp-who-note { flex-basis: 100%; margin: 0; font-size: 11px; color: rgba(255, 255, 255, 0.5); }
 .lp-who-spin { flex: none; width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, 0.25); border-top-color: #fff; border-radius: 50%; animation: lp-who-spin 0.8s linear infinite; }
+.lp-who-side.is-right { left: auto; right: 16px; animation-name: lp-who-side-in-r; }
+@keyframes lp-who-side-in-r { from { opacity: 0; transform: translateX(12px); } }
 @keyframes lp-who-in { from { opacity: 0; transform: scale(0.96); } }
-.lp-who-bar { animation-name: lp-who-bar-in; }
-@keyframes lp-who-bar-in { from { opacity: 0; transform: translate(-50%, 6px); } }
+@keyframes lp-who-side-in { from { opacity: 0; transform: translateX(-12px); } }
 @keyframes lp-who-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .lp-who-face, .lp-who-bar { animation: none; } }
-@media (max-width: 600px) { .lp-who-bar { bottom: 96px; } .lp-who-tag { min-width: 110px; padding: 6px 10px; } .lp-who-tag b { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .lp-who-face, .lp-who-side { animation: none; } }
+/* Petit écran : le panneau passe en bas, sous les visages. */
+@media (max-width: 700px) {
+  .lp-who-side, .lp-who-side.is-right { top: auto; bottom: 96px; left: 8px; right: 8px; width: auto; max-height: 45%; }
+  .lp.is-who .lp-center { display: none; }
+  .lp-who-tag { min-width: 100px; padding: 5px 9px; } .lp-who-tag b { font-size: 13px; }
+}

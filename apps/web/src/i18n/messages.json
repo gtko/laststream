@@ -2463,6 +2463,9 @@
  "Ce nom d’utilisateur est déjà pris.": [
   "src/ui/auth-ui.js"
  ],
+ "Ce n’est pas la bonne personne ?": [
+  "src/player/whoView.ts"
+ ],
  "Ce n’est pas le récap": [
   "src/player/ui.js"
  ],
@@ -3074,6 +3077,9 @@
  "Chinois": [
   "src/data/langPrefs.ts",
   "src/player/tracks.ts"
+ ],
+ "Choisi par toi": [
+  "src/player/whoView.ts"
  ],
  "Choisir": [
   "src/player/notesView.ts",
@@ -6887,9 +6893,11 @@
  "Je cherche d’après ta description…": [
   "src/ui/search.js"
  ],
- "Je ne reconnais personne du casting avec certitude.": [
-  "src/player/sessionWho.js",
+ "Je compare au casting ({done} sur {total})…": [
   "src/player/whoView.ts"
+ ],
+ "Je ne reconnais personne du casting avec certitude.": [
+  "src/player/sessionWho.js"
  ],
  "Je participe": [
   "src/ui/forum.js"
@@ -6909,6 +6917,9 @@
  ],
  "Je viens à {startsAt}": [
   "src/ui/heroSocial.js"
+ ],
+ "Je vérifie avec d’autres photos…": [
+  "src/player/whoView.ts"
  ],
  "Jeton TMDB (lecture v4)": [
   "src/ui/admin/services.js"
@@ -9412,6 +9423,9 @@
   "src/ui/admin/services.js",
   "src/ui/settings-sources.js"
  ],
+ "Non identifié": [
+  "src/player/whoView.ts"
+ ],
  "Non lancé : limite atteinte.": [
   "src/ui/admin/platform.js"
  ],
@@ -9984,6 +9998,9 @@
  "Pas de bande-annonce pour ce titre": [
   "src/ui/ctxmenu.js"
  ],
+ "Pas de certitude (maquillage, profil, pénombre…). Les acteurs qui lui ressemblent le plus :": [
+  "src/player/whoView.ts"
+ ],
  "Pas de connexion. Vérifie le réseau puis scanne à nouveau.": [
   "src/remote/phone.ts"
  ],
@@ -10213,6 +10230,9 @@
  ],
  "Personne d'autre ne l'a commencé": [
   "src/data/homeSocial.ts"
+ ],
+ "Personne du casting crédité ne lui ressemble : rôle non crédité, figurant, ou visage trop flou.": [
+  "src/player/whoView.ts"
  ],
  "Personne ne correspond.": [
   "src/ui/eveningForm.js"
@@ -10967,7 +10987,11 @@
   "src/ui/partypanel.js"
  ],
  "Qui est à l’écran ?": [
-  "src/player/ui.js"
+  "src/player/ui.js",
+  "src/player/whoView.ts"
+ ],
+ "Qui est à l’écran ? à la pause": [
+  "src/player/panels.js"
  ],
  "Qui peut m’écrire": [
   "src/ui/socialProfile.js"
@@ -11581,6 +11605,9 @@
  ],
  "Ressaisir ton mot de passe pour les actions sensibles (10 min)": [
   "src/ui/admin/shell.js"
+ ],
+ "Ressemblance {pct} %": [
+  "src/player/whoView.ts"
  ],
  "Rester": [
   "src/ui/eveningActions.js"
@@ -15230,6 +15257,18 @@
  "Visage d’un personnage": [
   "src/ui/socialProfile.js"
  ],
+ "Visage non identifié, voir qui lui ressemble": [
+  "src/player/whoView.ts"
+ ],
+ "Visage précédent": [
+  "src/player/whoView.ts"
+ ],
+ "Visage suivant": [
+  "src/player/whoView.ts"
+ ],
+ "Visage {n} sur {total}": [
+  "src/player/whoView.ts"
+ ],
  "Visages": [
   "src/ui/socialConvModel.js"
  ],
@@ -16714,6 +16753,9 @@
  "{name} : {n} sur {total}": [
   "src/ui/pickSwipe.js"
  ],
+ "{name} ? {pct} %": [
+  "src/player/whoView.ts"
+ ],
  "{name} a accepté ta demande.": [
   "src/ui/socialSidebar.js"
  ],
@@ -16761,8 +16803,13 @@
  "{name}, saison {n}, épisode {episode_number}, {air_date}": [
   "src/ui/ficheSections.js"
  ],
+ "{name}, voir le détail": [
+  "src/player/whoView.ts"
+ ],
  "{name}, voir sa filmographie": [
-  "src/player/panels.js",
+  "src/player/panels.js"
+ ],
+ "{name}, {role}, ressemblance {pct} %": [
   "src/player/whoView.ts"
  ],
  "{name}, {v} sur {n}": [
@@ -16909,6 +16956,12 @@
  ],
  "{n} titres, renouvelés chaque jour": [
   "src/ui/recs-ui.js"
+ ],
+ "{n} visage incertain\u0005{n} visages incertains": [
+  "src/player/whoView.ts"
+ ],
+ "{n} visage, pas de certitude\u0005{n} visages, pas de certitude": [
+  "src/player/whoView.ts"
  ],
  "{n} vus envoyés": [
   "src/ui/syncTrakt.js"
