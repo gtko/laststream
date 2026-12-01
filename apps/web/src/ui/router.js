@@ -9,6 +9,7 @@ import { app, detailEl, toastError } from './dom.js';
 import { showFiche, teardownFiche } from './fiche.js';
 import { ensembleTabOf } from './ensembleTabs.js';
 import { ficheHash, parseFicheHash } from './ficheRoute.js';
+import { topBar } from './fragments.js';
 import { closeHover } from './hover.js';
 import { renderContinue, startHomeLive, stopHomeLive } from './home.js';
 import { notifyHomeChange } from '../data/homeFilters';
@@ -27,7 +28,7 @@ import { motionHooks } from './motionHooks.js';
 
 // Vues chargées à la première ouverture (import dynamique) : hors du premier chargement de l'application (LAST-129).
 const loaded = {}; // modules déjà chargés : leurs fonctions de démontage ne s'appellent que s'ils le sont
-const lazyView = (name, loader) => () => loader().then((m) => { loaded[name] = m; return m; });
+const lazyView = (name, loader) => { const f = () => loader().then((m) => { loaded[name] = m; f.ok = 1; return m; }); return f; };
 const lazy = {
   hidden: lazyView('hidden', () => import('./hidden.js')),
   stats: lazyView('stats', () => import('./stats.js')),
@@ -65,6 +66,9 @@ function open(load, run) {
   cancelPendingView();
   const token = navToken;
   const done = motionHooks.navProgress(); // barre fine en haut si le module tarde (réseau lent)
+  // Première ouverture : squelette animé tout de suite, jamais d'écran vide ni de la page précédente pendant le chargement.
+  // eslint-disable-next-line laststream/no-html-sink -- HTML fixe
+  if (!load.ok) detailEl.innerHTML = topBar(false) + '<div class="sk-view" aria-busy="true"><span class="sk sk-title"></span><span class="sk sk-line"></span><div class="row">' + '<span class="sk sk-card"></span>'.repeat(5) + '</div></div>';
   load().then((m) => { done(); if (token === navToken && m) run(m); }, () => { done(); if (token === navToken) showLoadError(); });
 }
 /** Barre des amis par-dessus la page en cours : le Social est chargé au besoin. */

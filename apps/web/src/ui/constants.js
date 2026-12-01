@@ -8,6 +8,12 @@ export const DWELL_MS = 4000; // accueil : aperçu après 4 s sur la mise en ava
 export const FICHE_IDLE_MS = 3000; // fiche : bande-annonce après 3 s
 export const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 export const STILL = new URLSearchParams(location.search).has('still');
+/** Bandes-annonces muettes en fond (survol, accueil, fiche) : réglage « Bandes-annonces en fond » et économiseur de données. */
+export const ambientOn = () => {
+  try { if (localStorage.getItem('laststream.ambient') === '0') return false; } catch (_) { /* stockage indisponible */ }
+  const c = navigator.connection;
+  return !(c && (c.saveData || /2g/.test(c.effectiveType || '')));
+};
 /** Onglets : identifiants en français (voir tabHref), libellés traduits à l'affichage. */
 export const TABS = [
   [N_('Accueil'), 'home', true],
