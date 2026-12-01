@@ -18,7 +18,7 @@
 .wk-pills { gap: 6px; }
 .wk-track {
   display: flex; align-items: flex-start; gap: 0; overflow-x: auto; overscroll-behavior-x: contain; list-style: none;
-  margin: 0; padding: 4px 0 12px; scroll-snap-type: x proximity; scrollbar-width: thin;
+  margin: 0; padding: 10px 0 14px; scroll-snap-type: x proximity; scrollbar-width: thin;
   margin-inline-end: calc(-1 * var(--gutter)); padding-inline-end: var(--gutter);
 }
 .wk-day { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; scroll-snap-align: start; }
@@ -33,13 +33,18 @@
 .wk-day.is-past .wk-media { filter: saturate(0.75) brightness(0.85); }
 .wk-list { display: flex; gap: 12px; }
 .wk-card, .wk-more { flex: 0 0 132px; width: 132px; display: flex; flex-direction: column; gap: 8px; text-align: start; border-radius: 8px; }
-.wk-card:focus-visible, .wk-more:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
+.wk-card, .wk-more { position: relative; transition: transform 0.2s; }
+/* Focus (télécommande, clavier) comme les autres affiches de l'accueil : la carte grandit et l'affiche est cerclée. */
+.wk-card:focus-visible, .wk-more:focus-visible { outline: none; transform: scale(1.06); z-index: 2; }
+.wk-card:focus-visible .wk-media, .wk-more:focus-visible { outline: var(--focus-ring-key); outline-offset: -2px; }
+.wk-card:focus-visible .wk-name { color: var(--text); }
+.wk-day:focus-within .wk-dow { color: var(--accent); }
 .wk-media {
   position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 8px;
   background: var(--surface-2); transition: transform 0.2s;
 }
 .wk-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.wk-card:hover .wk-media { transform: translateY(-3px); }
+.wk-card:hover { transform: scale(1.04); }
 .wk-badge {
   position: absolute; inset-inline-start: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 2px 7px; border-radius: 999px;
   font-size: 10.5px; font-weight: 800; color: #0c0b11; background: #f4f2f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -63,4 +68,4 @@
   .wk-card, .wk-more { flex-basis: 108px; width: 108px; }
   .wk-day + .wk-day { margin-inline-start: 12px; padding-inline-start: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .wk-media { transition: none; } .wk-card:hover .wk-media { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .wk-media { transition: none; } .wk-card, .wk-more { transition: none; } .wk-card:hover, .wk-card:focus-visible, .wk-more:focus-visible { transform: none; } }
