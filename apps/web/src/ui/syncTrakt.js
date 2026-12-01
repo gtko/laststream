@@ -1,6 +1,6 @@
 /* Cartes « Trakt » et « Simkl » des réglages (LAST-1684), par profil. Connexion par code : l'app affiche un code court (et
  * un QR code, pratique depuis la TV) à saisir sur le site du service depuis un téléphone ; le serveur garde les jetons.
- * Ensuite : options (vus, Ma liste, en cours de lecture, reprises), synchro à la demande, déliaison. Chaque service a sa
+ * Ensuite : options (vus, À regarder plus tard, en cours de lecture, reprises), synchro à la demande, déliaison. Chaque service a sa
  * carte, visible dès que le propriétaire du serveur a posé ses identifiants. */
 import { auth, canAdmin, isServerMode, refreshRemote } from '../data/auth';
 import { getSyncState, pollDevice, runSync, setSyncOptions, startDevice, unlinkSync } from '../data/syncApi';
@@ -34,8 +34,8 @@ function options(s) {
   return [
     ['history', tr('Films et épisodes vus'), tr('Dans les deux sens. Rien n’est jamais retiré de l’historique par la synchro.')],
     s === 'simkl'
-      ? ['watchlist', tr('« Ma liste » ↔ « Plan to Watch »'), tr('Un ajout ou un retrait d’un côté est repris de l’autre. Les titres en cours ou terminés sur Simkl gardent leur statut.')]
-      : ['watchlist', tr('« Ma liste » ↔ watchlist'), tr('Un ajout ou un retrait d’un côté est repris de l’autre.')],
+      ? ['watchlist', tr('« À regarder plus tard » ↔ « Plan to Watch »'), tr('Un ajout ou un retrait d’un côté est repris de l’autre. Les titres en cours ou terminés sur Simkl gardent leur statut.')]
+      : ['watchlist', tr('« À regarder plus tard » ↔ watchlist'), tr('Un ajout ou un retrait d’un côté est repris de l’autre.')],
     ['scrobble', tr('En cours de lecture'), tr('{s} affiche ce que tu regardes, et le marque vu à la fin.', { s: name })],
     ['playback', tr('Reprendre la lecture'), tr('Un film mis en pause dans une autre app reprend au bon endroit ici.')],
   ];
@@ -105,7 +105,7 @@ function cardHTML(s, st) {
   const credit = s === 'simkl' ? '<p class="set-hint sync-credit">' + tr('Synchro assurée par') + ' <a href="https://simkl.com" target="_blank" rel="noopener noreferrer">Simkl</a></p>' : '';
   return card(NAMES[s], bodyHTML(s, st) + credit, {
     attrs: 'id="sync-card-' + s + '" data-sync-service="' + s + '"',
-    desc: tr('Synchro de l’historique, de « Ma liste » et de la lecture en cours.'),
+    desc: tr('Synchro de l’historique, de « À regarder plus tard » et de la lecture en cours.'),
   });
 }
 

@@ -66,6 +66,13 @@ export interface UserStore {
   /** Ajoute ou retire ; renvoie vrai si le titre est maintenant dans la bibliothèque. */
   toggleLibrary(entry: Omit<LibraryEntry, 'addedAt'>): boolean;
 
+  /** « À regarder plus tard » : liste à part de la bibliothèque, synchronisée avec Trakt / Simkl. Même forme d'entrée. */
+  getLater(): LibraryEntry[];
+  inLater(key: string): boolean;
+  removeFromLater(key: string): void;
+  /** Ajoute ou retire ; renvoie vrai si le titre est maintenant dans la liste. */
+  toggleLater(entry: Omit<LibraryEntry, 'addedAt'>): boolean;
+
   getProgress(key: string, season?: number, episode?: number): ProgressEntry | null;
   setProgress(entry: Omit<ProgressEntry, 'updatedAt'>): void;
   /** Charge la progression d'un titre depuis le serveur avant lecture (adaptateur serveur ; sans effet en local). */
@@ -152,6 +159,7 @@ export const watchedKey = (key: string, season?: number, episode?: number): stri
 
 export const CONTINUE_HIDDEN_KEY = 'laststream.continue.hidden';
 export const LIBRARY_KEY = 'laststream.library';
+export const LATER_KEY = 'laststream.watchlater';
 export const PROGRESS_KEY = 'laststream.progress';
 export const SEEN_KEY = 'ls_seen';
 export const PROFILES_KEY = 'laststream.profiles';
@@ -242,6 +250,31 @@ export class LocalUserStore implements UserStore {
       return false;
     }
     this.addToLibrary(entry);
+    return true;
+  }
+
+  getLater(): LibraryEntry[] {
+    const raw = readJson<unknown>(this.ls, LATER_KEY, []);
+    return Array.isArray(raw) ? raw.map(normalizeLibraryEntry).filter((e): e is LibraryEntry => e !== null) : [];
+  }
+
+  inLater(key: string): boolean {
+    return this.getLater().some((e) => libKey(e) === key);
+  }
+
+  removeFromLater(key: string): void {
+    writeJson(this.ls, LATER_KEY, this.getLater().filter((e) => libKey(e) !== key));
+    emitDataEvent({ kind: 'later', key });
+  }
+
+  toggleLater(entry: Omit<LibraryEntry, 'addedAt'>): boolean {
+    const key = libKey(entry);
+    if (this.inLater(key)) {
+      this.removeFromLater(key);
+      return false;
+    }
+    writeJson(this.ls, LATER_KEY, [...this.getLater(), { ...entry, addedAt: Date.now() }]);
+    emitDataEvent({ kind: 'later', key });
     return true;
   }
 

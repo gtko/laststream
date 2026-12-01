@@ -1,0 +1,302 @@
+/* Page « Ma liste » (#/library), chargée à la demande. Trois onglets : « À regarder plus tard » (liste synchronisée avec
+ * Trakt / Simkl, vidée des titres vus), « Ma bibliothèque » (la collection gardée, partageable avec les amis) et « Vus »
+ * (tout l'historique). Filtres, tris (dont durée et disponibilité, lus dans TMDB à la demande). Rangées de l'accueil et
+ * bascules : library.js (démarrage). */
+import '../styles/libraryPage.css';
+import { infiniteList } from './infinite.js';
+import { applyRestore } from './router.js';
+import { paintTileRatings } from './rate.js';
+import { isKidProfile } from '../data/auth';
+import { userStore } from '../data/userStore';
+import { onDataEvent } from '../data/events';
+import { tmdb } from '../data/lt';
+import { compareWatched, isWatchedComplete, watchedProgressLabel } from '../data/watchedHistory';
+import { animeKeys, effectiveWatchedAt } from '../data/migration/profileMarks';
+import { autoRemoveOn, setAutoRemove } from '../data/watchLater';
+import { availOf, register, toItem } from './catalog.js';
+import { detailEl } from './dom.js';
+import { teardownFiche } from './fiche.js';
+import { libraryDownloadsCardHTML } from './downloadBtn.js';
+import { socialAvailable } from './socialButton.js';
+import { topBar } from './fragments.js';
+import { laterItems, libItems } from './library.js';
+import { state } from './state.js';
+import { fillMissingPosters } from './posters.js';
+import { observeTiles, posterCard } from './tiles.js';
+import { loadVisibility, sharingAvailable, shareControlsHTML, visButtonHTML } from './libshare.js';
+import { t as tr, intlLocale } from '../i18n';
+
+const MODES = ['later', 'library', 'watched'];
+
+/** Onglet de la page : « later », « library » ou « watched ». */
+export function setLibMode(mode) {
+  state.libMode = MODES.includes(mode) ? mode : 'later';
+  state.libView.sort = state.libMode === 'watched' ? 'recent' : 'date';
+  state.restoreY = null;
+  showLibrary();
+}
+
+function syncPills() {
+  detailEl.querySelectorAll('[data-libm]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libm === state.libMode)));
+  detailEl.querySelectorAll('[data-libf]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libf === state.libView.type)));
+  detailEl.querySelectorAll('[data-libs]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libs === state.libView.sort)));
+  detailEl.querySelectorAll('[data-libavail]').forEach((b) => b.setAttribute('aria-pressed', String(!!state.libView.avail)));
+}
+
+/** Filtre par type : « Anime » suit la catégorie gardée à l'import (Simkl, Nuvio). */
+function byType(type, anime) {
+  if (type === 'anime') return (it) => anime.has(it.key || it.type + ':' + it.id);
+  return type === 'all' ? () => true : (it) => it.type === type;
+}
+
+/** Le filtre « Anime » n'apparaît que si un titre du profil porte cette catégorie. */
+const hasAnime = () => animeKeys().size > 0;
+
+const pills = (label, html) => '<div class="pills" data-nav role="group" aria-label="' + label + '">' + html + '</div>';
+const pill = (attr, value, text) => '<button type="button" class="pill" ' + attr + '="' + value + '">' + text + '</button>';
+
+function controlsHTML() {
+  const mode = state.libMode;
+  const seen = mode === 'watched';
+  if (state.libView.type === 'anime' && !hasAnime()) state.libView.type = 'all';
+  const count = (n) => (n ? ' <span class="pill-n">' + n + '</span>' : '');
+  const modes = pills(tr('Affichage'), pill('data-libm', 'later', tr('À regarder plus tard') + count(userStore.getLater().length)) +
+    pill('data-libm', 'library', (isKidProfile() ? tr('Mes favoris') : tr('Ma bibliothèque')) + count(userStore.getLibrary().length)) + pill('data-libm', 'watched', tr('Vus')));
+  const types = pills(tr('Filtrer'), pill('data-libf', 'all', tr('Tout')) + pill('data-libf', 'movie', tr('Films')) + pill('data-libf', 'tv', tr('Séries')) +
+    (hasAnime() ? pill('data-libf', 'anime', tr('Anime')) : '') +
+    (seen ? '' : '<button type="button" class="pill" data-libavail>' + tr('Disponibles maintenant') + '</button>'));
+  const sorts = seen
+    ? pills(tr('Trier'), pill('data-libs', 'recent', tr('Récemment vus')) + pill('data-libs', 'title', tr('Titre A→Z')) + pill('data-libs', 'year', tr('Année')))
+    : pills(tr('Trier'), pill('data-libs', 'date', tr('Derniers ajouts')) + pill('data-libs', 'old', tr('Plus anciens ajouts')) + pill('data-libs', 'title', tr('Titre A→Z')) + pill('data-libs', 'short', tr('Plus courts d’abord')));
+  const auto = mode !== 'later' ? '' :
+    '<label class="lib-auto"><input type="checkbox" data-libauto' + (autoRemoveOn() ? ' checked' : '') + '> ' + tr('Retirer un titre une fois vu') + '</label>';
+  // Le partage avec les amis ne concerne que la bibliothèque.
+  return modes + types + sorts + auto + (mode === 'library' ? shareControlsHTML() : '');
+}
+
+// ---- Détails TMDB (durée, disponibilité), demandés seulement pour le tri par durée ou le filtre « Disponibles maintenant » ----
+const detailCache = new Map();
+
+function detailOf(t) {
+  if (!detailCache.has(t.key)) {
+    const p = t.type === 'movie' ? tmdb('movie/' + t.id, { append_to_response: 'release_dates,watch/providers' }) : tmdb('tv/' + t.id);
+    detailCache.set(t.key, p.catch(() => { detailCache.delete(t.key); return null; }));
+  }
+  return detailCache.get(t.key);
+}
+
+/** Durée en minutes : celle du film, ou d'un épisode pour une série (0 si inconnue). */
+export function runtimeOf(raw) {
+  if (!raw) return 0;
+  if (raw.runtime) return Number(raw.runtime) || 0;
+  const ep = Array.isArray(raw.episode_run_time) && raw.episode_run_time.find((m) => m > 0);
+  return Number(ep || (raw.last_episode_to_air && raw.last_episode_to_air.runtime)) || 0;
+}
+
+/** Jouable aujourd'hui : film sorti en streaming (pas seulement en salle), série dont un épisode est sorti. Sans réponse : gardé. */
+export function availableNow(type, raw, today) {
+  if (!raw) return true;
+  if (type === 'movie') return availOf(raw).available !== false;
+  const first = raw.first_air_date || (raw.last_episode_to_air && raw.last_episode_to_air.air_date);
+  return !!first && first <= today;
+}
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+/** Tri et filtre de la liste ; les détails TMDB ne sont lus que si l'un ou l'autre en a besoin. */
+async function arrange(items, v) {
+  if (v.sort === 'title') return items.sort((a, b) => a.name.localeCompare(b.name, intlLocale()));
+  if (v.sort === 'old') items.sort((a, b) => a.added - b.added);
+  else items.sort((a, b) => b.added - a.added);
+  if (v.sort !== 'short' && !v.avail) return items;
+  const details = await Promise.all(items.map(detailOf));
+  const today = todayIso();
+  let rows = items.map((it, i) => ({ it, raw: details[i], min: runtimeOf(details[i]) }));
+  if (v.avail) rows = rows.filter((r) => availableNow(r.it.type, r.raw, today));
+  if (v.sort === 'short') rows.sort((a, b) => (a.min || 1e9) - (b.min || 1e9));
+  return rows.map((r) => r.it);
+}
+
+const durLabel = (min) => (min >= 60 ? tr('{h} h {m}', { h: Math.floor(min / 60), m: String(min % 60).padStart(2, '0') }) : tr('{m} min', { m: min }));
+
+function listCell(it) {
+  const opts = it.type === 'movie' && userStore.isWatched(it.key) ? { watched: true } : undefined;
+  const card = posterCard(it, opts);
+  return state.libMode === 'library' && sharingAvailable() ? '<div class="lib-cell">' + card + visButtonHTML(it.key) + '</div>' : card;
+}
+
+let listRun = 0;
+
+export async function renderLibraryPage(restore) {
+  if (state.libMode === 'watched') return renderSeenPage(restore);
+  const box = detailEl.querySelector('#lib-grid');
+  if (!box) return;
+  const v = state.libView;
+  syncPills();
+  const later = state.libMode === 'later';
+  const all = later ? laterItems() : libItems();
+  let items = all.filter(byType(v.type, animeKeys()));
+  if (!items.length) {
+    box.innerHTML = '<p class="row-msg">' + (all.length ? tr('Aucun titre dans ce filtre.') : emptyMsg(later)) + '</p>';
+    return;
+  }
+  const run = ++listRun;
+  if ((v.sort === 'short' || v.avail) && !box.querySelector('[data-tile]')) box.innerHTML = '<p class="row-msg">' + tr('Chargement des titres…') + '</p>';
+  items = await arrange(items, v);
+  if (run !== listRun) return; // une demande plus récente a pris la main
+  box.innerHTML = '';
+  if (!items.length) { box.innerHTML = '<p class="row-msg">' + tr('Rien de disponible maintenant dans ce filtre.') + '</p>'; return; }
+  const PAGE = 60;
+  const list = infiniteList({
+    host: box,
+    key: location.hash + '|' + state.libMode + '|' + v.type + '|' + v.sort + '|' + (v.avail ? 1 : 0),
+    restore: !!restore,
+    load: async (page) => ({
+      html: items.slice((page - 1) * PAGE, page * PAGE).map(listCell).join(''),
+      done: page * PAGE >= items.length,
+    }),
+    after: (host) => {
+      observeTiles(host);
+      fillMissingPosters(items.slice(0, Math.max(PAGE, host.querySelectorAll('[data-tile]').length)));
+      paintTileRatings(document);
+      if (v.sort === 'short') paintDurations(host);
+    },
+  });
+  return list.ready;
+}
+
+/** Tri « Plus courts d'abord » : la durée s'affiche sous l'affiche. */
+function paintDurations(host) {
+  host.querySelectorAll('[data-tile]').forEach((el) => {
+    const p = detailCache.get(el.dataset.tile);
+    if (!p || el.querySelector('.lib-dur')) return;
+    void p.then((raw) => {
+      const min = runtimeOf(raw);
+      if (!min || el.querySelector('.lib-dur')) return;
+      const s = document.createElement('span');
+      s.className = 'lib-dur';
+      s.textContent = durLabel(min);
+      (el.querySelector('.card-media') || el).appendChild(s);
+    });
+  });
+}
+
+function emptyMsg(later) {
+  return later
+    ? tr('Rien à regarder plus tard pour l’instant. Sur une fiche, touche le bouton horloge ; sur une affiche, clic droit, appui long ou touche L.')
+    : tr('Ta bibliothèque est vide. Ajoute des films et séries depuis leur fiche (menu « … ») ou avec un clic droit / appui long sur une affiche.');
+}
+
+// ---- « Vus » : films et séries vus par le profil, même hors de la liste ----
+// Les titres vus n'ont que leur identifiant côté historique : titre, affiche et année (et le total d'épisodes) viennent de TMDB,
+// une seule fois par titre.
+const SEEN_PAGE = 60;
+/** Vues des titres de l'historique : titre, année et affiche (repli si TMDB ne répond pas), total d'épisodes des séries. */
+async function seenViews(entries) {
+  const details = await Promise.all(entries.map(detailOf));
+  return entries.map((t, i) => {
+    const raw = details[i];
+    const it = register(toItem(raw ? { ...raw, id: t.id } : { id: t.id, title: tr('Titre indisponible') }, t.type));
+    return { t, it, total: t.type === 'tv' && raw ? Number(raw.number_of_episodes) || 0 : 0 };
+  });
+}
+
+function seenCell({ t, it, total }) {
+  const opts = { watched: t.type === 'movie' || isWatchedComplete(t, total) };
+  if (t.type === 'tv') {
+    opts.sub = watchedProgressLabel(t.watched, total);
+    if (total) opts.pct = Math.min(100, Math.round((t.watched / total) * 100));
+  }
+  return posterCard(it, opts);
+}
+
+function seenCountLabel(n, type) {
+  if (type === 'movie') return n === 0 ? tr('Aucun film vu') : n === 1 ? tr('1 film vu') : tr('{n} films vus', { n });
+  if (type === 'tv') return n === 0 ? tr('Aucune série vue') : n === 1 ? tr('1 série vue') : tr('{n} séries vues', { n });
+  return n === 0 ? tr('Aucun titre vu') : n === 1 ? tr('1 titre vu') : tr('{n} titres vus', { n });
+}
+
+let seenRun = 0;
+
+/** Rend l'onglet « Vus » : filtre, tri, compteur et défilement comme « Ma bibliothèque ». Sans effet si rien n'a changé. */
+export async function renderSeenPage(restore) {
+  const box = detailEl.querySelector('#lib-grid');
+  if (!box) return;
+  const v = state.libView;
+  // Date réelle d'un visionnage importé (Plex, Simkl…) tant que le titre n'a pas été revu depuis.
+  const all = userStore.watchedTitles().map((t) => ({ ...t, lastWatchedAt: effectiveWatchedAt(t.key, t.lastWatchedAt) }));
+  const entries = all.filter(byType(v.type, animeKeys()));
+  syncPills();
+  const eyebrow = detailEl.querySelector('.svc-eyebrow');
+  if (eyebrow) eyebrow.textContent = seenCountLabel(entries.length, v.type);
+  const sig = v.type + '|' + v.sort + '|' + entries.map((t) => t.key + ':' + t.watched + ':' + t.lastWatchedAt).join(',');
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  const run = ++seenRun;
+  if (!entries.length) {
+    box.innerHTML = '<p class="row-msg">' + (all.length ? tr('Aucun titre vu dans ce filtre.') : tr('Rien de vu pour l’instant. Les films et séries que tu marques comme vus, ou que tu termines, apparaissent ici, même hors de « Ma bibliothèque ».')) + '</p>';
+    return;
+  }
+  if (!box.querySelector('[data-tile]')) box.innerHTML = '<p class="row-msg">' + tr('Chargement des titres…') + '</p>';
+  const views = await seenViews(entries);
+  if (run !== seenRun || box.dataset.sig !== sig) return; // une demande plus récente a pris la main
+  const cmp = compareWatched(v.sort);
+  const sorted = views
+    .map((x) => ({ x, s: { lastWatchedAt: x.t.lastWatchedAt, name: x.it.name, year: x.it.year || '' } }))
+    .sort((a, b) => cmp(a.s, b.s))
+    .map((o) => o.x);
+  const PAGE = SEEN_PAGE;
+  box.innerHTML = '';
+  const list = infiniteList({
+    host: box,
+    key: location.hash + '|seen|' + v.type + '|' + v.sort,
+    restore: !!restore,
+    load: async (page) => ({
+      html: sorted.slice((page - 1) * PAGE, page * PAGE).map(seenCell).join(''),
+      done: page * PAGE >= sorted.length,
+    }),
+    after: (host) => {
+      observeTiles(host);
+      fillMissingPosters(sorted.slice(0, Math.max(PAGE, host.querySelectorAll('[data-tile]').length)).map((x) => x.it));
+      paintTileRatings(document);
+    },
+  });
+  return list.ready;
+}
+
+export function showLibrary() {
+  teardownFiche();
+  state.kind = 'library';
+  document.title = tr('Ma liste · Laststream');
+  if (!MODES.includes(state.libMode)) state.libMode = 'later';
+  const mode = state.libMode;
+  const eyebrow = mode === 'later' ? tr('Films et séries à voir bientôt, synchronisés avec Trakt ou Simkl') : mode === 'library' ? tr('Tes films et séries Laststream') : '';
+  detailEl.innerHTML = topBar(false) +
+    '<article class="svc-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
+    '<h1 class="svc-title" id="svc-title" tabindex="-1">' + tr('Ma liste') + '</h1><p class="svc-eyebrow">' + eyebrow + '</p>' +
+    '<div class="lib-controls">' + controlsHTML() + '</div></div></header>' +
+    (socialAvailable() ? '' : libraryDownloadsCardHTML()) + // sans compte social : accès aux téléchargements (la barre mobile est pleine)
+    '<div class="lib-grid" id="lib-grid" data-nav></div></article>';
+  syncPills();
+  const auto = detailEl.querySelector('[data-libauto]');
+  if (auto) auto.addEventListener('change', () => setAutoRemove(auto.checked));
+  const h1 = detailEl.querySelector('#svc-title');
+  if (h1) h1.focus({ preventScroll: true });
+  // La visibilité de chaque titre se lit sur le compte ; les affiches se redessinent à son arrivée.
+  if (sharingAvailable() && mode === 'library') loadVisibility().then((ok) => { if (ok && state.kind === 'library' && state.libMode === 'library') renderLibraryPage(); });
+  renderLibraryPage(state.restoreY != null).then(() => applyRestore());
+}
+
+// Les listes suivent leurs changements (bascule ailleurs, retrait une fois vu, synchro) sans recharger la page.
+onDataEvent((e) => {
+  if (e.kind !== 'later' && e.kind !== 'library' && e.kind !== 'remote') return;
+  if (state.kind !== 'library' || state.libMode === 'watched' || !detailEl.querySelector('#lib-grid')) return;
+  void renderLibraryPage();
+});
+
+// L'onglet « Vus » suit les changements (marquer vu ou non vu, fin de lecture, relecture du compte) sans recharger la page.
+onDataEvent((e) => {
+  if (e.kind !== 'watched' && e.kind !== 'remote' && e.kind !== 'progress') return;
+  if (state.kind !== 'library' || state.libMode !== 'watched' || !detailEl.querySelector('#lib-grid')) return;
+  void renderSeenPage();
+});

@@ -22,6 +22,12 @@ export function seasonAired() {
   return s ? s.eps.filter(isAired).map((e) => ({ season: s.n, episode: e.episode_number })) : [];
 }
 
+/** Vu en entier : le titre sort de « À regarder plus tard » (réglage actif par défaut, voir data/watchLater.ts). */
+function leaveWatchLater(key) {
+  if (!userStore.inLater(key)) return;
+  void import('../data/watchLater').then((m) => m.leaveIfWatched(key)).then((out) => { if (out) toast(tr('Vu : retiré de « À regarder plus tard »')); }, () => {});
+}
+
 const allWatched = (key, refs) => refs.length > 0 && refs.every((r) => userStore.isWatched(key, r.season, r.episode));
 
 /** Applique le changement tout de suite, puis confirme auprès du serveur ; en cas d'échec l'affichage revient en arrière. */
@@ -37,6 +43,7 @@ export async function mark(key, refs, watched) {
   } else if (watched && key.startsWith('movie:')) {
     showRatePrompt(key); // « Tu as aimé ? »
   }
+  if (ok && watched) leaveWatchLater(key);
   return ok;
 }
 

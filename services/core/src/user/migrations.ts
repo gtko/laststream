@@ -1258,6 +1258,29 @@ export const MIGRATIONS: readonly Migration[] = [
       );
     `,
   },
+  {
+    version: 43,
+    name: 'liste « À regarder plus tard » séparée de la bibliothèque, synchronisée avec Trakt et Simkl',
+    sql: `
+      -- La bibliothèque reste la collection du profil ; « À regarder plus tard » est une liste à part (même forme, sans partage).
+      CREATE TABLE watch_later_items (
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        type TEXT NOT NULL CHECK (type IN ('movie', 'series')),
+        title_ref TEXT NOT NULL,
+        tmdb_id INTEGER,
+        imdb_id TEXT,
+        title TEXT NOT NULL,
+        poster TEXT,
+        added_at TEXT NOT NULL,
+        removed INTEGER NOT NULL DEFAULT 0 CHECK (removed IN (0, 1)),
+        PRIMARY KEY (profile_id, type, title_ref)
+      );
+
+      -- La watchlist Trakt / le « Plan to Watch » Simkl suivent désormais cette liste. L'instantané de la dernière synchro
+      -- décrivait la bibliothèque : il est oublié, la prochaine synchro importe la watchlist ici sans rien retirer nulle part.
+      UPDATE profile_sync SET state = json_remove(state, '$.localList', '$.remoteList');
+    `,
+  },
 ];
 
 /**

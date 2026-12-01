@@ -596,6 +596,43 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
     return sendEmpty(c, 204);
   });
 
+  // « À regarder plus tard »
+
+  router.get('/profiles/:id/watchlater', async (c) => {
+    const users = db();
+    const { profile } = await scopeOf(users, c, deps.secret, true);
+    return sendJson(c, { items: await users.listWatchLater(profile.id) });
+  });
+
+  router.put('/profiles/:id/watchlater/:type/:itemId', async (c) => {
+    const users = db();
+    const { profile } = await scopeOf(users, c, deps.secret, true);
+    const type: MediaType = parseWith(mediaTypeSchema, c.req.param('type'));
+    const itemId = parseWith(titleIdParam, c.req.param('itemId'));
+    const body = parseWith(libraryWriteSchema, c.get('body'));
+    const key = titleKey(itemId, body.imdbId);
+    await users.upsertWatchLater({
+      profileId: profile.id,
+      type,
+      tmdbId: key.tmdbId,
+      imdbId: key.imdbId,
+      title: body.title,
+      poster: body.poster ?? null,
+      addedAt: nowIso(),
+    });
+    return sendEmpty(c, 204);
+  });
+
+  router.delete('/profiles/:id/watchlater/:type/:itemId', async (c) => {
+    const users = db();
+    const { profile } = await scopeOf(users, c, deps.secret, true);
+    const type: MediaType = parseWith(mediaTypeSchema, c.req.param('type'));
+    const itemId = parseWith(titleIdParam, c.req.param('itemId'));
+    const key = titleKey(itemId, undefined);
+    await users.removeWatchLater(profile.id, type, titleRef(key.tmdbId, key.imdbId));
+    return sendEmpty(c, 204);
+  });
+
   // Progression
 
   router.put('/profiles/:id/progress', async (c) => {

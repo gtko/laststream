@@ -320,6 +320,11 @@ export const putLibrary = (id: string, type: MediaKind, tmdbId: number, body: { 
   call<void>(`${P(id)}/library/${type}/${tmdbId}`, { method: 'PUT', body, profileId: id });
 export const deleteLibrary = (id: string, type: MediaKind, tmdbId: number) =>
   call<void>(`${P(id)}/library/${type}/${tmdbId}`, { method: 'DELETE', profileId: id });
+export const getWatchLater = (id: string) => call<{ items: LibraryItemDto[] }>(P(id) + '/watchlater', { profileId: id });
+export const putWatchLater = (id: string, type: MediaKind, tmdbId: number, body: { title: string; poster?: string | null }) =>
+  call<void>(`${P(id)}/watchlater/${type}/${tmdbId}`, { method: 'PUT', body, profileId: id });
+export const deleteWatchLater = (id: string, type: MediaKind, tmdbId: number) =>
+  call<void>(`${P(id)}/watchlater/${type}/${tmdbId}`, { method: 'DELETE', profileId: id });
 export const putProgress = (id: string, p: ProgressWrite) => call<unknown>(P(id) + '/progress', { method: 'PUT', body: p, profileId: id });
 export const deleteContinue = (id: string, type: MediaKind, tmdbId: number) =>
   call<void>(`${'/profiles/' + encodeURIComponent(id)}/continue/${type}/${tmdbId}`, { method: 'DELETE', profileId: id });

@@ -4,7 +4,7 @@ import { type AdminRig, startAdmin } from './admin-harness.js';
 
 /*
  * Synchro Simkl par profil (LAST-1684), de bout en bout contre un faux Simkl : application sans secret (type « TV,
- * devices & command line »), connexion par code PIN, « Plan to Watch » ↔ « Ma liste », titres rangés ailleurs laissés en
+ * devices & command line »), connexion par code PIN, « Plan to Watch » ↔ « À regarder plus tard », titres rangés ailleurs laissés en
  * place, retrait prudent, scrobble, déliaison.
  */
 
@@ -115,24 +115,24 @@ describe('synchro Simkl', () => {
 
   it('synchronise vus et « Plan to Watch », sans toucher aux titres rangés ailleurs', async () => {
     await rig.call('PUT', `${base}/watched`, { body: { type: 'movie', tmdbId: 603, watched: true } });
-    await rig.call('PUT', `${base}/library/movie/550`, { body: { title: 'Fight Club' } });
-    await rig.call('PUT', `${base}/library/series/1396`, { body: { title: 'Breaking Bad' } });
+    await rig.call('PUT', `${base}/watchlater/movie/550`, { body: { title: 'Fight Club' } });
+    await rig.call('PUT', `${base}/watchlater/series/1396`, { body: { title: 'Breaking Bad' } });
     const run = await user('POST', '/sync/simkl/run');
     expect(run.status).toBe(200);
     expect(run.body.counts).toMatchObject({ watchedIn: 3, watchedOut: 1, listIn: 1, listOut: 1, listRemovedIn: 0 });
     expect(simkl.calls.find((c) => c.path === '/sync/history')?.body).toEqual({ movies: [{ ids: { tmdb: 603 }, watched_at: expect.any(String) }] });
     // Breaking Bad est « en cours » sur Simkl : il n'est pas renvoyé en « Plan to Watch ».
     expect(simkl.calls.find((c) => c.path === '/sync/add-to-list')?.body).toEqual({ movies: [{ to: 'plantowatch', ids: { tmdb: 550 } }], shows: [] });
-    const library = await rig.call<any>('GET', `${base}/library`);
+    const library = await rig.call<any>('GET', `${base}/watchlater`);
     expect(library.body.items.map((i: any) => i.tmdbId).sort((a: number, b: number) => a - b)).toEqual([550, 1396, 95396]);
     const watched = await rig.call<any>('GET', `${base}/watched`);
     expect(watched.body.items.map((i: any) => i.tmdbId)).toEqual(expect.arrayContaining([603, 27205, 1396]));
     expect((await user('POST', '/sync/simkl/run')).body.unchanged).toBe(true);
   });
 
-  it('un retrait de « Ma liste » retire le titre de « Plan to Watch » s’il n’a aucun visionnage', async () => {
-    await rig.call('DELETE', `${base}/library/series/95396`);
-    await rig.call('DELETE', `${base}/library/series/1396`);
+  it('un retrait de « À regarder plus tard » retire le titre de « Plan to Watch » s’il n’a aucun visionnage', async () => {
+    await rig.call('DELETE', `${base}/watchlater/series/95396`);
+    await rig.call('DELETE', `${base}/watchlater/series/1396`);
     const run = await user('POST', '/sync/simkl/run');
     expect(run.status).toBe(200);
     const removes = simkl.calls.filter((c) => c.path === '/sync/history/remove');

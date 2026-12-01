@@ -123,9 +123,9 @@ describe('synchro Trakt', () => {
   });
 
   it('synchronise dans les deux sens', async () => {
-    // Côté Laststream : un film vu et un titre dans « Ma liste ».
+    // Côté Laststream : un film vu et un titre dans « À regarder plus tard ».
     await rig.call('PUT', `${base}/watched`, { body: { type: 'movie', tmdbId: 603, watched: true } });
-    await rig.call('PUT', `${base}/library/movie/550`, { body: { title: 'Fight Club' } });
+    await rig.call('PUT', `${base}/watchlater/movie/550`, { body: { title: 'Fight Club' } });
     const run = await user('POST', '/sync/trakt/run');
     expect(run.status).toBe(200);
     expect(run.body.counts).toMatchObject({ watchedIn: 1, watchedOut: 1, listIn: 1, listOut: 1 });
@@ -133,11 +133,13 @@ describe('synchro Trakt', () => {
     const history = trakt.calls.find((c) => c.path === '/sync/history');
     expect(history?.body.movies).toEqual([{ ids: { tmdb: 603 }, watched_at: expect.any(String) }]);
     expect(trakt.calls.find((c) => c.path === '/sync/watchlist')?.body.movies).toEqual([{ ids: { tmdb: 550 } }]);
-    // Laststream a reçu Inception (vu) et Severance (Ma liste).
+    // Laststream a reçu Inception (vu) et Severance (À regarder plus tard).
     const watched = await rig.call<any>('GET', `${base}/watched`);
     expect(watched.body.items.map((i: any) => i.tmdbId).sort()).toEqual([27205, 603]);
-    const library = await rig.call<any>('GET', `${base}/library`);
+    const library = await rig.call<any>('GET', `${base}/watchlater`);
     expect(library.body.items.map((i: any) => i.tmdbId).sort()).toEqual([550, 95396]);
+    // La bibliothèque est une collection à part : la watchlist n'y entre pas.
+    expect((await rig.call<any>('GET', `${base}/library`)).body.items).toEqual([]);
     // Sans changement d'un côté ni de l'autre, la synchro suivante s'arrête tôt.
     const again = await user('POST', '/sync/trakt/run');
     expect(again.body.unchanged).toBe(true);

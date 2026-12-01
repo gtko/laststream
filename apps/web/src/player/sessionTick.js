@@ -281,7 +281,10 @@ export function markWatched() {
   p.watchedMarked = true;
   if (p.addon) return; // le « vu » du serveur est indexé par id TMDB ; la progression de l'addon suffit
   const refs = p.req.type === 'tv' && p.cur.season != null ? [{ season: p.cur.season, episode: p.cur.episode }] : null;
-  Promise.resolve(userStore.setWatched(p.req.key, refs, true)).catch(() => {});
+  const key = p.req.key;
+  Promise.resolve(userStore.setWatched(key, refs, true)).then(() => {
+    if (userStore.inLater(key)) void import('../data/watchLater').then((m) => m.leaveIfWatchedSoon(key));
+  }).catch(() => {});
   // Fichier téléchargé : le supprimer pendant qu'on le lit casserait la lecture, on attend la fermeture (teardown).
   const plan = watchedPlan(isOfflineView(p.view), p.req.key, refs?.[0].season, refs?.[0].episode);
   if (plan.later) p.deleteAfterWatch = plan.later;

@@ -118,6 +118,9 @@ export interface LibraryItem {
   visibility: 'private' | 'friends';
 }
 
+/** Titre de « À regarder plus tard ». */
+export type WatchLaterItem = Omit<LibraryItem, 'visibility'>;
+
 export interface LibraryWrite {
   profileId: string;
   type: MediaType;
@@ -1090,6 +1093,49 @@ export class UserStore {
   removeLibraryItem(profileId: string, type: MediaType, ref: string): void {
     this.db
       .prepare('UPDATE library_items SET removed = 1 WHERE profile_id = ? AND type = ? AND title_ref = ?')
+      .run(profileId, type, ref);
+  }
+
+  // « À regarder plus tard » : liste à part de la bibliothèque (même forme, sans partage), suivie par la synchro Trakt / Simkl.
+
+  listWatchLater(profileId: string): WatchLaterItem[] {
+    const rows = this.db
+      .prepare(
+        `SELECT type, tmdb_id, imdb_id, title, poster, added_at FROM watch_later_items
+         WHERE profile_id = ? AND removed = 0 ORDER BY added_at DESC, title_ref`,
+      )
+      .all(profileId);
+    return rows.map((r) => ({
+      type: r.type as MediaType,
+      tmdbId: r.tmdb_id === null ? null : Number(r.tmdb_id),
+      imdbId: typeof r.imdb_id === 'string' ? r.imdb_id : null,
+      title: String(r.title),
+      poster: typeof r.poster === 'string' ? r.poster : null,
+      addedAt: String(r.added_at),
+    }));
+  }
+
+  /** Ajoute ou met à jour un titre. Un titre retiré puis rajouté reçoit une nouvelle date d'ajout. */
+  upsertWatchLater(write: LibraryWrite): void {
+    this.db
+      .prepare(
+        `INSERT INTO watch_later_items (profile_id, type, title_ref, tmdb_id, imdb_id, title, poster, added_at, removed)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)
+         ON CONFLICT(profile_id, type, title_ref) DO UPDATE SET
+           tmdb_id = COALESCE(excluded.tmdb_id, watch_later_items.tmdb_id),
+           imdb_id = COALESCE(excluded.imdb_id, watch_later_items.imdb_id),
+           title = excluded.title,
+           poster = excluded.poster,
+           added_at = CASE WHEN watch_later_items.removed = 1 THEN excluded.added_at ELSE watch_later_items.added_at END,
+           removed = 0`,
+      )
+      .run(write.profileId, write.type, titleRef(write.tmdbId, write.imdbId), write.tmdbId, write.imdbId, write.title, write.poster, write.addedAt);
+  }
+
+  /** Retire un titre de la liste (suppression logique : `removed = 1`). */
+  removeWatchLater(profileId: string, type: MediaType, ref: string): void {
+    this.db
+      .prepare('UPDATE watch_later_items SET removed = 1 WHERE profile_id = ? AND type = ? AND title_ref = ?')
       .run(profileId, type, ref);
   }
 

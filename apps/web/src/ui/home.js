@@ -22,7 +22,7 @@ import { downloadsTabBadgeHTML } from './downloadBtn.js';
 import { app } from './dom.js';
 import { brand, row, section } from './fragments.js';
 import { ICON } from './icons.js';
-import { renderLibrary } from './library.js';
+import { renderLater, renderLibrary } from './library.js';
 import { keepRowState } from './rows.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
 import { creditsLinkHTML } from './credits.js';
@@ -242,6 +242,7 @@ export function viewA(d) {
   return '<main id="main" class="page-a' + (socialEnabled() ? ' has-rail' : '') + '">' + headerA() + railSlotHTML() + stripSlotHTML() + homeSocialMobileSlotHTML() + heroCarousel(d.heroes) +
     '<div class="rows">' +
     '<div id="cont-slot">' + continueSection() + '</div>' +
+    '<div id="later-slot"></div>' +
     homeSocialSlotHTML() +
     '<div id="follow-slot"></div>' +
     '<div id="ai-slot"></div>' +
@@ -344,11 +345,12 @@ export function renderHome() {
   if (state.data.kids) {
     prepareSingle(d.hero); // mise en avant simple (profil enfant) : détail à l'affichage, notes MDBList au survol
     renderLibrary();
+    renderLater();
     startRegistry({ seen: d.hero ? [d.hero.key] : [] });
   } else {
     initHero(d.heroes);
     // Services de streaming puis Ma bibliothèque terminent la page, une fois les rangées chargées.
-    startRegistry({ seen: d.heroes.map((x) => x.key), onDone: () => { renderHomeCollections().then((ok) => { if (!ok && state.status === 'ready') renderServices(); }); renderLibrary(); } });
+    startRegistry({ seen: d.heroes.map((x) => x.key), onDone: () => { renderHomeCollections().then((ok) => { if (!ok && state.status === 'ready') renderServices(); }); renderLibrary(); renderLater(); } });
   }
 }
 export const initialOf = () => (userStore.currentProfile().name || '?').slice(0, 1).toUpperCase();
@@ -446,6 +448,7 @@ function syncHomeData() {
   homeStale = false;
   renderContinue();
   renderLibrary();
+  renderLater();
 }
 
 onDataEvent((e) => {
