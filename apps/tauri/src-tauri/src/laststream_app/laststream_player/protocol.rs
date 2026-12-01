@@ -6,11 +6,14 @@
 //!   [`PROPERTIES`]) ;
 //! - `["mpv-set-prop", [nom, valeur]]` : valeur booléenne, numérique ou texte ;
 //! - `["mpv-command", [commande, arguments…]]` : `stop`, `loadfile`, `sub-add`, `sub-remove` (voir [`MediaCommand`]) ;
-//! - `["mpv-set-gpu-video-processing", booléen]` : accepté et ignoré (traitement NVIDIA non proposé).
+//! - `["mpv-set-gpu-video-processing", booléen]` : accepté et ignoré (traitement NVIDIA non proposé) ;
+//! - `["mpv-frame", {id, maxWidth}]` : copie de l'image affichée, pour « Qui est à l'écran ? » (LAST-1692).
 //!
 //! Signaux émis : `mpv-prop-change {name, data}`, `mpv-event-ended {reason, error?}`,
-//! `mpv-event-video-ready {loadId, ready}`, `player-capabilities {backends}`, `player-backend {backend}`.
+//! `mpv-event-video-ready {loadId, ready}`, `mpv-frame {id, width, height, data}` (RGBA en base64) ou `{id, error}`,
+//! `player-capabilities {backends, frame}`, `player-backend {backend}`.
 
+use base64::Engine as _;
 use libmpv2::{events::PropertyData, mpv_end_file_reason, EndFileReason, Format};
 use serde_json::{json, Number, Value};
 
@@ -240,6 +243,11 @@ pub enum PlayerCall {
     Set(&'static str, Setting),
     Command(MediaCommand),
     GpuProcessing(bool),
+    /// Image affichée demandée par la page (numéro de demande, largeur maximale en pixels).
+    Frame {
+        id: u64,
+        max_width: u32,
+    },
 }
 
 /// Nom connu, renvoyé sous sa forme statique (la table fait foi).
@@ -293,6 +301,18 @@ impl PlayerCall {
                 .as_bool()
                 .map(PlayerCall::GpuProcessing)
                 .ok_or_else(|| "booléen attendu".into()),
+            "mpv-frame" => {
+                let id = param
+                    .get("id")
+                    .and_then(Value::as_u64)
+                    .ok_or("numéro de demande attendu")?;
+                let max_width = param
+                    .get("maxWidth")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(FRAME_MAX_WIDTH as u64)
+                    .clamp(64, FRAME_MAX_WIDTH as u64) as u32;
+                Ok(PlayerCall::Frame { id, max_width })
+            }
             other => Err(format!("appel inconnu : {other}")),
         }
     }
@@ -352,9 +372,87 @@ pub fn video_ready(load_id: u64, ready: bool) -> Value {
     )
 }
 
-/// `player-capabilities` : cette coque n'a que mpv.
+/// `player-capabilities` : cette coque n'a que mpv, et sait rendre l'image affichée (`mpv-frame`).
 pub fn capabilities() -> Value {
-    signal("player-capabilities", json!({ "backends": ["mpv"] }))
+    signal(
+        "player-capabilities",
+        json!({ "backends": ["mpv"], "frame": true }),
+    )
+}
+
+// --- Image affichée (« Qui est à l'écran ? », LAST-1692) ----------------------------------------------------------
+
+/// Largeur maximale de l'image rendue à la page : assez pour des visages, sans faire transiter une image 4K.
+pub const FRAME_MAX_WIDTH: u32 = 1920;
+
+/// Image brute de `screenshot-raw` : pixels de 4 octets, lignes de `stride` octets.
+pub struct RawFrame<'a> {
+    pub width: usize,
+    pub height: usize,
+    pub stride: usize,
+    pub format: &'a str,
+    pub data: &'a [u8],
+}
+
+/// Image réduite (moyenne de blocs entiers) et convertie en RGBA opaque, prête pour un `ImageData`.
+/// `None` si le format n'est pas un des formats 4 octets de mpv ou si les dimensions ne tiennent pas dans les données.
+pub fn frame_to_rgba(raw: &RawFrame, max_width: u32) -> Option<(usize, usize, Vec<u8>)> {
+    let (r, g, b) = match raw.format {
+        "bgr0" | "bgra" => (2, 1, 0),
+        "rgb0" | "rgba" => (0, 1, 2),
+        _ => return None,
+    };
+    if raw.width == 0
+        || raw.height == 0
+        || raw.stride < raw.width * 4
+        || raw.data.len() < raw.stride * (raw.height - 1) + raw.width * 4
+    {
+        return None;
+    }
+    let step = raw.width.div_ceil(max_width.max(1) as usize).max(1);
+    let (w, h) = (raw.width / step, raw.height / step);
+    if w == 0 || h == 0 {
+        return None;
+    }
+    let area = (step * step) as u32;
+    let mut out = Vec::with_capacity(w * h * 4);
+    for oy in 0..h {
+        for ox in 0..w {
+            let mut sum = [0u32; 3];
+            for dy in 0..step {
+                let row = (oy * step + dy) * raw.stride;
+                for dx in 0..step {
+                    let px = row + (ox * step + dx) * 4;
+                    sum[0] += raw.data[px + r] as u32;
+                    sum[1] += raw.data[px + g] as u32;
+                    sum[2] += raw.data[px + b] as u32;
+                }
+            }
+            out.extend_from_slice(&[
+                (sum[0] / area) as u8,
+                (sum[1] / area) as u8,
+                (sum[2] / area) as u8,
+                255,
+            ]);
+        }
+    }
+    Some((w, h, out))
+}
+
+/// `mpv-frame` : l'image (RGBA en base64), ou `error` quand mpv n'a rien à montrer. Rien n'est gardé côté coque.
+pub fn frame_grabbed(id: u64, frame: Option<(usize, usize, Vec<u8>)>) -> Value {
+    match frame {
+        Some((width, height, rgba)) => signal(
+            "mpv-frame",
+            json!({
+                "id": id,
+                "width": width,
+                "height": height,
+                "data": base64::engine::general_purpose::STANDARD.encode(rgba),
+            }),
+        ),
+        None => signal("mpv-frame", json!({ "id": id, "error": "unavailable" })),
+    }
 }
 
 /// `player-backend` : moteur réellement actif.
@@ -502,11 +600,81 @@ mod tests {
         assert!(property_changed("time-pos", PropertyData::Double(f64::NAN)).is_err());
         assert_eq!(
             capabilities(),
-            json!(["player-capabilities", { "backends": ["mpv"] }])
+            json!(["player-capabilities", { "backends": ["mpv"], "frame": true }])
         );
         assert_eq!(
             active_backend(),
             json!(["player-backend", { "backend": "mpv" }])
         );
+    }
+
+    #[test]
+    fn frame_calls_are_decoded_and_bounded() {
+        assert_eq!(
+            PlayerCall::parse(r#"["mpv-frame",{"id":7,"maxWidth":640}]"#),
+            Ok(PlayerCall::Frame {
+                id: 7,
+                max_width: 640
+            })
+        );
+        assert_eq!(
+            PlayerCall::parse(r#"["mpv-frame",{"id":1,"maxWidth":99999}]"#),
+            Ok(PlayerCall::Frame {
+                id: 1,
+                max_width: FRAME_MAX_WIDTH
+            })
+        );
+        assert!(PlayerCall::parse(r#"["mpv-frame",{}]"#).is_err());
+    }
+
+    #[test]
+    fn frames_are_reduced_and_converted_to_rgba() {
+        // 4×2 en bgr0, lignes de 20 octets (4 octets de bourrage) : réduit de moitié, chaque bloc 2×2 moyenné.
+        let mut data = Vec::new();
+        for y in 0..2u8 {
+            for x in 0..4u8 {
+                data.extend_from_slice(&[10 * x, 100, 200 + y, 0]);
+            }
+            data.extend_from_slice(&[0; 4]);
+        }
+        let raw = RawFrame {
+            width: 4,
+            height: 2,
+            stride: 20,
+            format: "bgr0",
+            data: &data,
+        };
+        let (w, h, rgba) = frame_to_rgba(&raw, 2).unwrap();
+        assert_eq!((w, h), (2, 1));
+        assert_eq!(rgba, vec![200, 100, 5, 255, 200, 100, 25, 255]);
+        // Pleine taille : pas de réduction, ordre RGBA.
+        let (w, _, rgba) = frame_to_rgba(&raw, 1920).unwrap();
+        assert_eq!(w, 4);
+        assert_eq!(&rgba[..4], &[200, 100, 0, 255]);
+        // Format inconnu ou données trop courtes : rien.
+        assert!(frame_to_rgba(
+            &RawFrame {
+                format: "yuv420p",
+                ..raw
+            },
+            2
+        )
+        .is_none());
+        let short = RawFrame {
+            width: 4,
+            height: 2,
+            stride: 20,
+            format: "bgr0",
+            data: &data[..30],
+        };
+        assert!(frame_to_rgba(&short, 2).is_none());
+    }
+
+    #[test]
+    fn frames_are_signalled() {
+        let ok = frame_grabbed(3, Some((1, 1, vec![1, 2, 3, 255])));
+        assert_eq!(ok[0], "mpv-frame");
+        assert_eq!(ok[1]["data"], "AQID/w==");
+        assert_eq!(frame_grabbed(4, None)[1]["error"], "unavailable");
     }
 }

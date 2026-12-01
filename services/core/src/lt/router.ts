@@ -9,6 +9,7 @@ import { catalogMetas, findCatalog, parseSkip } from './catalog.js';
 import { type RowRuntime, serveRow } from './rows.js';
 import { libresOfDeps } from './libres.js';
 import { describeSearch, personWhy, recommend, vibe } from './ai.js';
+import { editorial } from './editorial.js';
 import { bodyOf, createLtContext, decodeFor, LtError, type LtContext, queryOf, serviceKey } from './context.js';
 import { seriesEpisodes } from './episodes.js';
 import { seriesFillers } from './filler.js';
@@ -309,6 +310,14 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
     if (frame.status === 'pending') return sendJson(c, { pending: true }, 202);
     c.header('Cache-Control', 'private, max-age=86400');
     return sendBody(c, frame.data, 200, 'image/webp');
+  });
+
+  // Collections éditoriales de la semaine (lt/editorial.ts) : accroches et recettes `discover` générées par le modèle, une
+  // fois par langue et par semaine, partagées par tous les comptes. `lang` : langue des textes (fr-FR par défaut).
+  lt.get('/editorial', async (c) => {
+    const body = await editorial(ctx, await configOf(c), queryOf(c));
+    cacheable(c);
+    return sendJson(c, body);
   });
 
   lt.post('/recommend', async (c) => sendJson(c, await recommend(ctx, await configOf(c), bodyOf(c))));
