@@ -96,7 +96,9 @@ export function settleExternalWatch(now = Date.now()): (ExternalEstimate & { wat
   userStore.setProgress({ ...entry, position: est.watched ? est.duration : est.position, duration: est.duration });
   if (est.watched) {
     const refs = entry.type === 'tv' && entry.season != null && entry.episode != null ? [{ season: entry.season, episode: entry.episode }] : null;
-    Promise.resolve(userStore.setWatched(entry.key, refs, true)).catch(() => undefined);
+    Promise.resolve(userStore.setWatched(entry.key, refs, true))
+      .then(() => { if (userStore.inLater(entry.key)) void import('../data/watchLater').then((m) => m.leaveIfWatchedSoon(entry.key)); })
+      .catch(() => undefined);
   }
   return { ...est, watch: w };
 }

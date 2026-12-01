@@ -214,7 +214,7 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
     }
   }
 
-  // « Ma liste » ↔ watchlist, fusion à trois voies.
+  // « À regarder plus tard » ↔ watchlist, fusion à trois voies.
   const localByKey = new Map<string, SyncLibraryRow>();
   for (const r of local.library) {
     const k = keys.key(r.type, r.tmdbId, r.imdbId);
@@ -251,7 +251,7 @@ export function mergePlan(local: SyncLocalData, remote: RemoteData, state: SyncS
     const item = remoteByKey.get(k)!;
     const c = clean(item.ids);
     if (SL.has(k)) {
-      // Retiré de « Ma liste » depuis la dernière synchro : retiré aussi de la watchlist.
+      // Retiré de « À regarder plus tard » depuis la dernière synchro : retiré aussi de la watchlist.
       plan.remote.listRemove.push({ type: item.type, ids: remoteIdsOf(c.tmdb, c.imdb) });
       finalRemote.delete(k);
       plan.counts.listRemovedOut += 1;

@@ -146,13 +146,14 @@ export interface SyncLibraryRow {
 
 /** Tout ce que la fusion lit du profil, en un seul appel (un seul aller-retour vers le Durable Object). */
 export interface SyncLocalData {
+  /** Liste « À regarder plus tard » (table watch_later_items), pendant de la watchlist / du « Plan to Watch ». */
   library: SyncLibraryRow[];
   progress: SyncProgressRow[];
 }
 
 export function syncLocalData(db: SqlDb, profileId: string): SyncLocalData {
   const library = db
-    .prepare('SELECT type, tmdb_id, imdb_id, title, added_at FROM library_items WHERE profile_id = ? AND removed = 0')
+    .prepare('SELECT type, tmdb_id, imdb_id, title, added_at FROM watch_later_items WHERE profile_id = ? AND removed = 0')
     .all(profileId)
     .map((r) => ({
       type: r.type as MediaType,
@@ -181,6 +182,7 @@ export function syncLocalData(db: SqlDb, profileId: string): SyncLocalData {
 /** Écritures venues du service, appliquées au profil en une transaction. */
 export interface SyncLocalWrites {
   watched: Omit<WatchedWrite, 'profileId'>[];
+  /** Ajouts et retraits dans « À regarder plus tard » (watch_later_items). */
   libraryAdd: Omit<LibraryWrite, 'profileId'>[];
   libraryRemove: { type: MediaType; tmdbId: number | null; imdbId: string | null }[];
   /** Lectures en pause sur le service : n'écrase jamais une progression plus récente (règle de upsertProgress). */
@@ -190,18 +192,18 @@ export interface SyncLocalWrites {
 export function applySyncWrites(db: SqlDb, profileId: string, writes: SyncLocalWrites): void {
   for (const w of writes.watched) markWatchedRows(db, { ...w, profileId });
   const add = db.prepare(
-    `INSERT INTO library_items (profile_id, type, title_ref, tmdb_id, imdb_id, title, poster, added_at, removed)
+    `INSERT INTO watch_later_items (profile_id, type, title_ref, tmdb_id, imdb_id, title, poster, added_at, removed)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)
      ON CONFLICT(profile_id, type, title_ref) DO UPDATE SET
-       tmdb_id = COALESCE(excluded.tmdb_id, library_items.tmdb_id),
-       imdb_id = COALESCE(excluded.imdb_id, library_items.imdb_id),
-       added_at = CASE WHEN library_items.removed = 1 THEN excluded.added_at ELSE library_items.added_at END,
+       tmdb_id = COALESCE(excluded.tmdb_id, watch_later_items.tmdb_id),
+       imdb_id = COALESCE(excluded.imdb_id, watch_later_items.imdb_id),
+       added_at = CASE WHEN watch_later_items.removed = 1 THEN excluded.added_at ELSE watch_later_items.added_at END,
        removed = 0`,
   );
   for (const w of writes.libraryAdd) {
     add.run(profileId, w.type, titleRef(w.tmdbId, w.imdbId), w.tmdbId, w.imdbId, w.title, w.poster, w.addedAt);
   }
-  const remove = db.prepare('UPDATE library_items SET removed = 1 WHERE profile_id = ? AND type = ? AND title_ref = ?');
+  const remove = db.prepare('UPDATE watch_later_items SET removed = 1 WHERE profile_id = ? AND type = ? AND title_ref = ?');
   for (const w of writes.libraryRemove) remove.run(profileId, w.type, titleRef(w.tmdbId, w.imdbId));
   const progress = db.prepare(
     `INSERT INTO progress (profile_id, type, title_ref, tmdb_id, imdb_id, season, episode, position_sec, duration_sec, updated_at, finished, manual)

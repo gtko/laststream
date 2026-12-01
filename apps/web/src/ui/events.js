@@ -12,7 +12,7 @@ import { heroVideoSync, toggleHeroSound } from './heroVideo.js';
 import { load } from './home.js';
 import { closeHover, hv } from './hover.js';
 import { ICON } from './icons.js';
-import { renderLibrary, renderLibraryPage, setLibMode, toggleLib } from './library.js';
+import { libButton, paintToggle, renderLibraryPage, setLibMode, toggleLaterToast, toggleLibToast } from './library.js';
 import { closeModal, focusables, openModal, openTrailer, openVideo } from './modal.js';
 import { renderFilmography } from './person.js';
 import { openPlayer, playerKey } from './player.js';
@@ -116,14 +116,7 @@ document.addEventListener('click', (e) => {
     const hit = state.byKey.get(hcl.dataset.hclib);
     if (!hit) return;
     toggleOnce('lib', hcl, () => {
-      const on = toggleLib({ type: hit.type, id: hit.id, name: hit.name, posterPath: hit.posterPath });
-      hcl.setAttribute('aria-pressed', String(on));
-      hcl.classList.toggle('is-on', on);
-      hcl.innerHTML = on ? ICON.check : ICON.list;
-      hcl.dataset.tip = on ? tx('Dans ta bibliothèque') : tx('Ajouter à ma bibliothèque Laststream');
-      hcl.setAttribute('aria-label', on ? tx('Dans ta bibliothèque (retirer)') : tx('Ajouter à ma bibliothèque Laststream'));
-      toast(on ? tx('Ajouté à ta bibliothèque') : tx('Retiré de ta bibliothèque'));
-      renderLibrary();
+      paintToggle(hcl, toggleLibToast({ type: hit.type, id: hit.id, name: hit.name, posterPath: hit.posterPath }), libButton);
     });
     return;
   }
@@ -203,14 +196,15 @@ document.addEventListener('click', (e) => {
     const m = state.model;
     if (!m) return;
     toggleOnce('lib', lb, () => {
-      const on = toggleLib({ type: m.type, id: Number(m.id), name: m.name, posterPath: m.posterPath });
-      lb.setAttribute('aria-pressed', String(on));
-      lb.classList.toggle('is-on', on);
-      lb.innerHTML = on ? ICON.check : ICON.list;
-      lb.dataset.tip = on ? tx('Dans ta bibliothèque') : tx('Ajouter à ma bibliothèque Laststream');
-      lb.setAttribute('aria-label', on ? tx('Dans ta bibliothèque (retirer)') : tx('Ajouter à ma bibliothèque Laststream'));
-      toast(on ? tx('Ajouté à ta bibliothèque') : tx('Retiré de ta bibliothèque'));
+      paintToggle(lb, toggleLibToast({ type: m.type, id: Number(m.id), name: m.name, posterPath: m.posterPath }), libButton);
     });
+    return;
+  }
+  const wl = t.closest('[data-later]');
+  if (wl) {
+    e.preventDefault();
+    const it = laterTarget(wl.dataset.later);
+    if (it) toggleOnce('later', wl, () => toggleLaterToast(it));
     return;
   }
   const rk = t.closest('[data-remindkey]');
@@ -246,7 +240,13 @@ document.addEventListener('click', (e) => {
   const setB = t.closest('[data-settings]');
     if (setB) { e.preventDefault(); if (isKidProfile()) void import('./auth-ui.js').then((m) => m.leaveKidProfile(), () => toast(tx('Impossible de charger cet écran, vérifiez la connexion.'))); else go('#/settings', setB); return; }
     const libNav = t.closest('[data-libnav]');
-  if (libNav) { e.preventDefault(); go('#/library', libNav); return; }
+  if (libNav) {
+    e.preventDefault();
+    const mode = libNav.dataset.libnav === 'bibliotheque' ? 'library' : 'later';
+    if (state.libMode !== mode) { state.libMode = mode; state.libView.sort = 'date'; }
+    go('#/library', libNav);
+    return;
+  }
   const hidNav = t.closest('[data-hidden-nav]');
   if (hidNav) { e.preventDefault(); go('#/hidden', hidNav); return; }
   const tvNav = t.closest('[data-tvlive]');
@@ -255,6 +255,8 @@ document.addEventListener('click', (e) => {
   if (libM) { e.preventDefault(); setLibMode(libM.dataset.libm); return; }
   const libF = t.closest('[data-libf]');
   if (libF) { e.preventDefault(); state.libView.type = libF.dataset.libf; renderLibraryPage(); return; }
+  const libA = t.closest('[data-libavail]');
+  if (libA) { e.preventDefault(); state.libView.avail = !state.libView.avail; renderLibraryPage(); return; }
   const libS = t.closest('[data-libs]');
   if (libS) { e.preventDefault(); state.libView.sort = libS.dataset.libs; renderLibraryPage(); return; }
   const sh = t.closest('[data-share]');
@@ -401,6 +403,31 @@ export function onNavKey(e) {
   return true;
 }
 
+/** Titre visé par « À regarder plus tard » : la fiche ouverte, sinon une affiche connue (film ou série). */
+function laterTarget(key) {
+  const m = state.kind === 'fiche' ? state.model : null;
+  if (m && m.key === key) return { type: m.type, id: Number(m.id), name: m.name, posterPath: m.posterPath };
+  const hit = state.byKey.get(key);
+  return hit && (hit.type === 'movie' || hit.type === 'tv') ? { type: hit.type, id: hit.id, name: hit.name, posterPath: hit.posterPath } : null;
+}
+
+/**
+ * Raccourci « À regarder plus tard » : touche L au clavier, touche jaune de la télécommande (LG : keyCode 405). Sur l'affiche
+ * qui a le focus (ou survolée), sinon sur la fiche ouverte. Hors champ de saisie et fenêtre.
+ */
+function watchLaterKey(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || !modal.hidden || state.ctxMenu) return false;
+  if (!(e.key === 'l' || e.key === 'L' || e.key === 'ColorF2Yellow' || e.keyCode === 405)) return false;
+  const el = document.activeElement;
+  if (el instanceof Element && el.closest('input, textarea, select, [contenteditable="true"]')) return false;
+  const tile = el instanceof Element ? el.closest('[data-tile]') : null;
+  const key = tile ? tile.dataset.tile : hv.el && hv.key ? hv.key : state.kind === 'fiche' && state.model ? state.model.key : '';
+  const it = key ? laterTarget(key) : null;
+  if (!it) return false;
+  toggleLaterToast(it);
+  return true;
+}
+
 document.addEventListener('keydown', (e) => {
   // Salon d'attente d'une watch party (plein écran, modal) : la page du dessous ne réagit pas au clavier.
   if (document.body.classList.contains('has-party-lobby')) return;
@@ -408,6 +435,7 @@ document.addEventListener('keydown', (e) => {
   if (!playerEl.hidden) return;
   if (e.key === 'Escape' && state.ctxMenu) { e.preventDefault(); closeCtx(true); return; }
   if (e.key === 'Escape' && hv.el) { e.preventDefault(); closeHover(); return; }
+  if (watchLaterKey(e)) { e.preventDefault(); return; }
   if (e.key === 'Enter' && e.target instanceof Element && e.target.matches('[data-tvprog]')) {
     e.preventDefault();
     const [cid] = e.target.dataset.tvprog.split('|');

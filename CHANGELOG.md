@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.113 – 2026-12-01
+
+- LAST-1692 Bouton « Qui est à l'écran ? » aussi quand la lecture part de l'accueil (#119) — @gtko
+- Récap mensuel façon rétrospective, carte sur l'accueil et notification (LAST-1699) (#118) — @gtko
+- LAST-1700 Frise des sorties pratique à la télécommande (#117) — @gtko
+- LAST-1700 Frise « Sorties de la semaine » refaite : une rangée compacte par jour (#116) — @gtko
+- Rétrospective : lectures réelles seulement, écran binge et carte de partage refaits (LAST-1698) (#115) — @gtko
+- LAST-1693 Choisir plus vite : humeur et durée, swipe, match à plusieurs, duel (#111) — @gtko
+
 ## v1.0.112 – 2026-12-01
 
 - Budget de démarrage : page Calendrier chargée à la première ouverture (#114) — @gtko

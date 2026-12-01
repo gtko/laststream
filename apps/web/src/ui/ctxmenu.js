@@ -17,7 +17,7 @@ import { downloadsAllowed, ficheDownloadMenuItems, startDownload } from './downl
 import { platformAvailability } from '../downloads/service';
 import { nextToWatch, partyKind } from './fiche.js';
 import { ICON } from './icons.js';
-import { inLib, renderLibrary, toggleLib } from './library.js';
+import { inLater, inLib, laterButton, libButton, toggleLaterToast, toggleLibToast } from './library.js';
 import { openTrailer, openVideo } from './modal.js';
 import { hv } from './hover.js';
 import { go } from './router.js';
@@ -231,10 +231,15 @@ function titleItems(t) {
     id: 'trailer', label: tr('Bande-annonce'), icon: ICON.film,
     run: async () => { const x = await named(it); const d = await getDetail(x); if (d && d.trailer) openTrailer(x, t.el); else toast(tr('Pas de bande-annonce pour ce titre')); },
   });
-  const on = inLib(t.key);
+  const wl = laterButton(inLater(t.key));
   items.push({
-    id: 'lib', label: on ? tr('Retirer de ma bibliothèque') : tr('Ajouter à ma bibliothèque'), icon: on ? ICON.check : ICON.list,
-    run: () => withNamed(it, (x) => { const now = toggleLib({ type, id: x.id, name: x.name, posterPath: x.posterPath }); toast(now ? tr('Ajouté à ta bibliothèque') : tr('Retiré de ta bibliothèque')); renderLibrary(); }),
+    id: 'later', label: wl.label, icon: wl.icon,
+    run: () => withNamed(it, (x) => toggleLaterToast({ type, id: x.id, name: x.name, posterPath: x.posterPath })),
+  });
+  const lb = libButton(inLib(t.key));
+  items.push({
+    id: 'lib', label: lb.label, icon: lb.icon,
+    run: () => withNamed(it, (x) => toggleLibToast({ type, id: x.id, name: x.name, posterPath: x.posterPath })),
   });
   if (type === 'movie' && !it.cinema && canDownload()) {
     items.push({ id: 'download', label: tr('Télécharger'), icon: ICON.download, run: () => startDownload({ key: t.key, type: 'movie', id: String(id), name: it.name }, t.el) });
@@ -319,11 +324,8 @@ function ficheItems(t) {
   const items = [];
   // Groupes séparés par un filet : le titre, son téléchargement, le social, l'accueil (LAST-500).
   if (m.trailer) items.push({ id: 'trailer', label: tr('Bande-annonce'), icon: ICON.film, run: () => openVideo(m.trailer, tr('Bande-annonce'), t.el, !!m.trailerVO) });
-  const on = inLib(m.key);
-  items.push({
-    id: 'lib', label: on ? tr('Retirer de ma bibliothèque') : tr('Ajouter à ma bibliothèque'), icon: on ? ICON.check : ICON.list,
-    run: () => { const now = toggleLib({ type: m.type, id: Number(m.id), name: m.name, posterPath: m.posterPath }); toast(now ? tr('Ajouté à ta bibliothèque') : tr('Retiré de ta bibliothèque')); renderLibrary(); },
-  });
+  const lb = libButton(inLib(m.key));
+  items.push({ id: 'lib', label: lb.label, icon: lb.icon, run: () => toggleLibToast({ type: m.type, id: Number(m.id), name: m.name, posterPath: m.posterPath }) });
   if (m.type === 'movie') {
     const seen = userStore.isWatched(m.key);
     items.push({ id: 'seen', label: seen ? tr('Marquer comme non vu') : tr('Marquer comme vu'), icon: ICON.check, run: () => mark(m.key, null, !seen) });

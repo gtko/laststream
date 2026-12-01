@@ -172,7 +172,7 @@
   "src/ui/retro.js"
  ],
  "1 film vu": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "1 heure": [
   "src/ui/admin/pilotage.js",
@@ -192,10 +192,10 @@
   "src/ui/watched.js"
  ],
  "1 série vue": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "1 titre vu": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "1 téléchargement a échoué.": [
   "src/ui/downloads.js"
@@ -767,7 +767,7 @@
  "Affichage": [
   "src/sources/picker.js",
   "src/ui/calendarPage.js",
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Affiche une bannière en bas quand une nouvelle version est disponible.": [
   "src/ui/settings.js"
@@ -889,14 +889,13 @@
   "src/ui/shareDialog.js"
  ],
  "Ajouter à ma bibliothèque": [
-  "src/ui/ctxmenu.js",
   "src/ui/friendLibrary.js",
+  "src/ui/library.js",
   "src/ui/socialCard.js"
  ],
  "Ajouter à ma bibliothèque Laststream": [
   "src/ui/addonFiche.js",
-  "src/ui/events.js",
-  "src/ui/hover.js"
+  "src/ui/library.js"
  ],
  "Ajouter à ma liste :": [
   "src/ui/socialConvDom.js"
@@ -906,6 +905,9 @@
  ],
  "Ajouter à une liste partagée": [
   "src/ui/shareDialog.js"
+ ],
+ "Ajouter à « À regarder plus tard »": [
+  "src/ui/library.js"
  ],
  "Ajouté": [
   "src/ui/downloads.js",
@@ -919,13 +921,15 @@
   "src/ui/shareDialog.js"
  ],
  "Ajouté à ta bibliothèque": [
-  "src/ui/ctxmenu.js",
-  "src/ui/events.js",
   "src/ui/friendLibrary.js",
+  "src/ui/library.js",
   "src/ui/socialCard.js"
  ],
  "Ajouté à « {name} »": [
   "src/ui/shareDialog.js"
+ ],
+ "Ajouté à « À regarder plus tard »": [
+  "src/ui/library.js"
  ],
  "Ajoutés récemment": [
   "src/ui/friendLibrary.js"
@@ -1026,7 +1030,7 @@
  "Anime": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Animés": [
   "src/ui/settings-langrules.js",
@@ -1137,7 +1141,7 @@
  ],
  "Année": [
   "src/ui/hidden.js",
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Année (anciennes d’abord)": [
   "src/ui/addonCatalogPage.js"
@@ -1409,7 +1413,7 @@
   "src/ui/settings-media.js"
  ],
  "Aucun film vu": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Aucun film, série ni anime Simkl reconnu dans ce fichier.": [
   "src/data/migration/simkl.ts"
@@ -1526,7 +1530,7 @@
   "src/ui/addonCatalogPage.js"
  ],
  "Aucun titre dans ce filtre.": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Aucun titre masqué": [
   "src/ui/homeprefs.js"
@@ -1544,10 +1548,10 @@
   "src/ui/socialProfile.js"
  ],
  "Aucun titre vu": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Aucun titre vu dans ce filtre.": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Aucun téléchargement pour l’instant.": [
   "src/ui/settings-downloads.js"
@@ -1744,7 +1748,7 @@
   "src/ui/forum.js"
  ],
  "Aucune série vue": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Aucune table.": [
   "src/ui/admin/platform.js"
@@ -2014,7 +2018,6 @@
   "src/data/adminModel.ts",
   "src/data/migration/types.ts",
   "src/ui/constants.js",
-  "src/ui/library.js",
   "src/ui/migration.js",
   "src/ui/settings.js",
   "src/ui/socialCard.js"
@@ -2034,9 +2037,6 @@
  ],
  "Bibliothèque partagée": [
   "src/ui/friendLibrary.js"
- ],
- "Bibliothèque · Laststream": [
-  "src/ui/library.js"
  ],
  "Bibliothèque, vus et progression, lus depuis cet appareil.": [
   "src/ui/migration.js"
@@ -2889,7 +2889,7 @@
   "src/ui/model-combobox.js"
  ],
  "Chargement des titres…": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Chargement des téléchargements…": [
   "src/ui/downloads.js"
@@ -4153,13 +4153,10 @@
  ],
  "Dans ta bibliothèque": [
   "src/ui/addonFiche.js",
-  "src/ui/events.js",
-  "src/ui/hover.js"
+  "src/ui/library.js"
  ],
  "Dans ta bibliothèque (retirer)": [
-  "src/ui/addonFiche.js",
-  "src/ui/events.js",
-  "src/ui/hover.js"
+  "src/ui/addonFiche.js"
  ],
  "Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.": [
   "src/ui/sourceCatalog.js"
@@ -4181,6 +4178,9 @@
  ],
  "Dans {v} mois": [
   "src/ui/soon.js"
+ ],
+ "Dans « À regarder plus tard »": [
+  "src/ui/library.js"
  ],
  "Date": [
   "src/ui/admin/platform.js",
@@ -4280,7 +4280,7 @@
   "src/player/sessionActions.js"
  ],
  "Derniers ajouts": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Derniers épisodes": [
   "src/ui/shows.js"
@@ -4454,7 +4454,8 @@
   "src/ui/downloads.js"
  ],
  "Disponibles maintenant": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.js",
+  "src/ui/libraryPage.js"
  ],
  "Disponibles {where}": [
   "src/ui/services.js"
@@ -5734,7 +5735,7 @@
   "src/ui/friendLibrary.js",
   "src/ui/hidden.js",
   "src/ui/kids.js",
-  "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/parties.js",
   "src/ui/person.js",
   "src/ui/pick.js",
@@ -5753,6 +5754,9 @@
  "Films en famille": [
   "src/data/kid.ts",
   "src/data/rows.ts"
+ ],
+ "Films et séries à voir bientôt, synchronisés avec Trakt ou Simkl": [
+  "src/ui/libraryPage.js"
  ],
  "Films et épisodes vus": [
   "src/ui/syncTrakt.js"
@@ -5778,7 +5782,7 @@
  ],
  "Filtrer": [
   "src/ui/admin/system.js",
-  "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/person.js",
   "src/ui/recs-ui.js"
  ],
@@ -8455,6 +8459,7 @@
  ],
  "Ma bibliothèque": [
   "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/socialProfile.js"
  ],
  "Ma box": [
@@ -8465,8 +8470,12 @@
  ],
  "Ma liste": [
   "src/ui/home.js",
+  "src/ui/libraryPage.js",
   "src/ui/settings-appearance.js",
   "src/ui/topnav.js"
+ ],
+ "Ma liste · Laststream": [
+  "src/ui/libraryPage.js"
  ],
  "Ma médiathèque": [
   "src/ui/settings-media.js"
@@ -8738,6 +8747,7 @@
  "Mes favoris": [
   "src/ui/kids.js",
   "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/search.js",
   "src/ui/socialProfile.js"
  ],
@@ -10293,11 +10303,17 @@
  "Plus anciens": [
   "src/ui/admin/users.js"
  ],
+ "Plus anciens ajouts": [
+  "src/ui/libraryPage.js"
+ ],
  "Plus aucun prélèvement. Tu peux changer d’avis jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
  ],
  "Plus besoin de laisser un ordinateur allumé jour et nuit pour regarder depuis le canapé. Laststream en ligne tourne pour toi.": [
   "src/ui/cloud-promo.js"
+ ],
+ "Plus courts d’abord": [
+  "src/ui/libraryPage.js"
  ],
  "Plus de mises à jour à surveiller, de sauvegardes à faire ou de ports à ouvrir. On s’occupe des serveurs, tu profites de tes séries.": [
   "src/ui/cloud-promo.js"
@@ -11300,6 +11316,9 @@
  "Regarder le générique": [
   "src/player/ui.js"
  ],
+ "Regarder plus tard": [
+  "src/ui/library.js"
+ ],
  "Regarder {name}": [
   "src/ui/tv.js"
  ],
@@ -11527,10 +11546,13 @@
   "src/ui/tileActions.js"
  ],
  "Retirer de ma bibliothèque": [
-  "src/ui/ctxmenu.js"
+  "src/ui/library.js"
  ],
  "Retirer de « Reprendre la lecture »": [
   "src/ui/ctxmenu.js"
+ ],
+ "Retirer de « À regarder plus tard »": [
+  "src/ui/library.js"
  ],
  "Retirer des amis": [
   "src/ui/socialCard.js"
@@ -11554,6 +11576,9 @@
  ],
  "Retirer son accès": [
   "src/ui/household.js"
+ ],
+ "Retirer un titre une fois vu": [
+  "src/ui/libraryPage.js"
  ],
  "Retirer une invitation": [
   "src/ui/admin/account-drawer.js"
@@ -11584,11 +11609,13 @@
   "src/ui/settings-media.js"
  ],
  "Retiré de ta bibliothèque": [
-  "src/ui/ctxmenu.js",
-  "src/ui/events.js"
+  "src/ui/library.js"
  ],
  "Retiré de « Reprendre la lecture »": [
   "src/ui/ctxmenu.js"
+ ],
+ "Retiré de « À regarder plus tard »": [
+  "src/ui/library.js"
  ],
  "Retiré des favoris": [
   "src/ui/socialCard.js"
@@ -11642,6 +11669,9 @@
  "Reçu des pairs": [
   "src/ui/guestplayer.js"
  ],
+ "Rien de disponible maintenant dans ce filtre.": [
+  "src/ui/libraryPage.js"
+ ],
  "Rien de nouveau pendant ce film.": [
   "src/player/cinemaView.ts"
  ],
@@ -11664,7 +11694,7 @@
   "src/ui/downloads.js"
  ],
  "Rien de vu pour l’instant. Les films et séries que tu marques comme vus, ou que tu termines, apparaissent ici, même hors de « Ma bibliothèque ».": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Rien d’autre pour le moment.": [
   "src/ui/shows.js"
@@ -11694,6 +11724,9 @@
  ],
  "Rien à prévisualiser.": [
   "src/ui/forum.js"
+ ],
+ "Rien à regarder plus tard pour l’instant. Sur une fiche, touche le bouton horloge ; sur une affiche, clic droit, appui long ou touche L.": [
+  "src/ui/libraryPage.js"
  ],
  "Rien à rembobiner pour {period}": [
   "src/ui/retro.js"
@@ -11927,7 +11960,7 @@
   "src/ui/profile-editor.js"
  ],
  "Récemment vus": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Récent": [
   "src/ui/person.js"
@@ -13297,7 +13330,7 @@
  "Synchro assurée par": [
   "src/ui/syncTrakt.js"
  ],
- "Synchro de l’historique, de « Ma liste » et de la lecture en cours.": [
+ "Synchro de l’historique, de « À regarder plus tard » et de la lecture en cours.": [
   "src/ui/syncTrakt.js"
  ],
  "Synchro faite : {v}.": [
@@ -13423,7 +13456,7 @@
   "src/ui/hidden.js",
   "src/ui/homeEditorial.js",
   "src/ui/kids.js",
-  "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/parties.js",
   "src/ui/person.js",
   "src/ui/pick.js",
@@ -13496,8 +13529,8 @@
  "TVmaze (titre et année)": [
   "src/data/imdbResolve.ts"
  ],
- "Ta bibliothèque est vide. Ajoute des films et séries depuis leur fiche (bouton marque-page) ou avec un clic droit / appui long sur une affiche.": [
-  "src/ui/library.js"
+ "Ta bibliothèque est vide. Ajoute des films et séries depuis leur fiche (menu « … ») ou avec un clic droit / appui long sur une affiche.": [
+  "src/ui/libraryPage.js"
  ],
  "Ta bibliothèque à toi": [
   "src/ui/foyer-join.js"
@@ -13708,7 +13741,7 @@
   "src/ui/retro.js"
  ],
  "Tes films et séries Laststream": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Tes heures, tes films et tes séries du mois, à partager →": [
   "src/ui/stats.js"
@@ -13826,7 +13859,7 @@
  ],
  "Titre A→Z": [
   "src/ui/hidden.js",
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Titre Z → A": [
   "src/ui/friendLibrary.js"
@@ -13835,7 +13868,7 @@
   "src/ui/shareDialog.js"
  ],
  "Titre indisponible": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Titre non détaillé": [
   "src/ui/stats.js"
@@ -14154,7 +14187,7 @@
   "src/ui/friendLibrary.js",
   "src/ui/hidden.js",
   "src/ui/homeEditorial.js",
-  "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/parties.js",
   "src/ui/person.js",
   "src/ui/recs-ui.js",
@@ -14292,7 +14325,7 @@
  "Trier": [
   "src/ui/friendLibrary.js",
   "src/ui/hidden.js",
-  "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/person.js"
  ],
  "Trier par": [
@@ -15237,6 +15270,9 @@
   "src/ui/tiles.js",
   "src/ui/watched.js"
  ],
+ "Vu : retiré de « À regarder plus tard »": [
+  "src/ui/watched.js"
+ ],
  "Vu jusqu’ici": [
   "src/ui/ctxmenu.js",
   "src/ui/ficheSections.js"
@@ -15246,7 +15282,7 @@
  ],
  "Vus": [
   "src/data/migration/types.ts",
-  "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/migration.js"
  ],
  "Vérification du lien…": [
@@ -16452,6 +16488,7 @@
  ],
  "{h} h {m}": [
   "src/data/retro.ts",
+  "src/ui/libraryPage.js",
   "src/ui/retro.js"
  ],
  "{h} h {m} min": [
@@ -16562,6 +16599,7 @@
   "src/party/lobbyModel.ts",
   "src/ui/foyer-join.js",
   "src/ui/household.js",
+  "src/ui/libraryPage.js",
   "src/ui/retro.js",
   "src/ui/socialFmt.js"
  ],
@@ -16657,7 +16695,7 @@
   "src/ui/retro.js"
  ],
  "{n} films vus": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "{n} genre exclu\u0005{n} genres exclus": [
   "src/ui/homeprefs.js"
@@ -16732,7 +16770,7 @@
   "src/ui/pickSwipe.js"
  ],
  "{n} séries vues": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "{n} titre": [
   "src/ui/friendLibrary.js"
@@ -16759,7 +16797,7 @@
   "src/ui/discover.js"
  ],
  "{n} titres vus": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "{n} titres, renouvelés chaque jour": [
   "src/ui/recs-ui.js"
@@ -16988,12 +17026,6 @@
  "« Idées et demandes »": [
   "src/ui/feedback.js"
  ],
- "« Ma liste » ↔ watchlist": [
-  "src/ui/syncTrakt.js"
- ],
- "« Ma liste » ↔ « Plan to Watch »": [
-  "src/ui/syncTrakt.js"
- ],
  "« Ne plus proposer » (fiche d’un titre, menu contextuel) le retire de l’accueil ; il apparaît alors ici.": [
   "src/ui/hidden.js"
  ],
@@ -17029,6 +17061,12 @@
  ],
  "« {title} » sera annulée pour tous les invités, qui en seront prévenus.": [
   "src/ui/eveningActions.js"
+ ],
+ "« À regarder plus tard » ↔ watchlist": [
+  "src/ui/syncTrakt.js"
+ ],
+ "« À regarder plus tard » ↔ « Plan to Watch »": [
+  "src/ui/syncTrakt.js"
  ],
  "· <strong>En cours</strong>": [
   "src/ui/tv.js"
@@ -17199,6 +17237,10 @@
  "À plusieurs": [
   "src/ui/pick.js",
   "src/ui/pickSwipe.js"
+ ],
+ "À regarder plus tard": [
+  "src/ui/library.js",
+  "src/ui/libraryPage.js"
  ],
  "À suivre": [
   "src/ui/continue.js"

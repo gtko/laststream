@@ -47,6 +47,6 @@ export function viewKids(d) {
   const name = userStore.currentProfile().name;
   return '<main id="main" class="page-a page-kids">' + headerKids() + heroA(d.hero, t('Pour toi, {name}', { name })) +
     '<div class="rows"><h1 class="kid-hello">' + t('Salut {name} !', { name: esc(name) }) + '</h1>' +
-    '<div id="cont-slot">' + continueSection() + '</div>' + '<div id="lib-slot"></div>' +
+    '<div id="cont-slot">' + continueSection() + '</div>' + '<div id="later-slot"></div>' + '<div id="lib-slot"></div>' +
     '<div id="reg-slot"></div><div id="live-slot"></div></div></main>';
 }
