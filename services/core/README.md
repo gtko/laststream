@@ -119,6 +119,10 @@ Les variables peuvent être passées dans l'environnement ou dans un fichier `.e
 | `LASTADDON_REFERRAL_REWARD_MONTHS` | `6` | Mois offerts au parrain au premier paiement de chaque filleul (0 à 24). |
 | `LASTADDON_BOOTSTRAP_TOKEN` | aucun | Si défini, le premier compte exige l'en-tête `X-Bootstrap-Token` avec cette valeur. Voir « Données utilisateur ». |
 | `PORT` | `7000` | Port d'écoute HTTP. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | — | Notifications push des navigateurs (Web Push, récap du mois). La privée est un secret. `node scripts/push-vapid-keys.mjs` génère la paire. Absentes : pas de notification push sur le web. |
+| `VAPID_SUBJECT` | `https://laststream.app` | Contact annoncé aux services de push (`mailto:…` ou adresse https). |
+| `FCM_SERVICE_ACCOUNT` | — | Secret. Clé JSON d'un compte de service du projet Firebase : envoi des notifications push à l'app Android. |
+| `FCM_APP_ID`, `FCM_API_KEY`, `FCM_SENDER_ID` | — | Identifiants publics de l'app Android dans ce projet Firebase (onglet « Paramètres du projet »). Avec `FCM_SERVICE_ACCOUNT`, activent les notifications push sur Android. |
 
 **Important :** si `LASTADDON_SECRET` change, toutes les configurations déjà chiffrées (et donc toutes les URL de manifest installées) deviennent invalides, ainsi que les liens `/play/c` déjà émis. Sauvegardez cette valeur. Ne la committez jamais : `.env` est dans `.gitignore`.
 

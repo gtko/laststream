@@ -9,6 +9,7 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
     <application
+        android:name=".LaststreamApp"
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/ic_launcher"
@@ -56,6 +57,15 @@
             android:foregroundServiceType="dataSync"
             android:stopWithTask="true" />
 
+        <!-- Notifications push (LAST-1701) : messages FCM du serveur Laststream, affichés même app fermée. -->
+        <service
+            android:name=".push.LaststreamMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -72,7 +82,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Mise à jour en un tap : ouvre l'installeur système pour l'APK téléchargé (LaststreamUpdate). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Téléchargements hors ligne : service de premier plan de type dataSync + notification de progression (API 33+). -->
+    <!-- Téléchargements hors ligne : service de premier plan de type dataSync + notification de progression (API 33+).
+         POST_NOTIFICATIONS sert aussi aux notifications push (récap du mois, LAST-1701). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

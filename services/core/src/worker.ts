@@ -2,7 +2,8 @@ import './egress/install.js';
 import * as Sentry from '@sentry/cloudflare';
 import type { ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
 import { ADMIN_PREFIX, handleAdmin } from './admin/routes.js';
-import { USER_STORE_NAME } from './platform/workers/user-backend.js';
+import { createDurableObjectUserBackend, USER_STORE_NAME } from './platform/workers/user-backend.js';
+import { PUSH_CRON, runPushJobs } from './push/jobs.js';
 import { createApp, serverRelease } from './app.js';
 import { isPlainAllowed, secretFromEnv } from './config/secret.js';
 import type { AppDeps } from './deps.js';
@@ -173,6 +174,7 @@ const worker = {
    * Toutes les 30 min : reprise TV seulement (sources en échec et sondages restants), voir lt/tv-passes.ts. À l'heure de la
    * passe complète, la reprise s'efface pour ne pas prendre le verrou de cette passe.
    * Chaque jour à 04:23 UTC : index des classiques libres (reconstruit s'il date de plus d'une semaine).
+   * Chaque heure à :41 : jobs des notifications push (push/jobs.ts : récap mensuel…), sans effet hors de leur fenêtre.
    */
   scheduled(controller: ScheduledController, rawEnv: WorkerEnv, ctx: ExecutionContext): void {
     // Mêmes liaisons enveloppées que pour les requêtes : la plateforme d'un isolat neuf démarré par le Cron les réutilise.
@@ -181,6 +183,11 @@ const worker = {
       // Classiques libres (lt/libres.ts) : Cron quotidien à part, l'index n'est reconstruit qu'une fois par semaine.
       if (controller.cron === LIBRES_CRON) {
         ctx.waitUntil(refreshLibresFromEnv(env));
+        return;
+      }
+      if (controller.cron === PUSH_CRON) {
+        ensureWorkersPlatform(env);
+        ctx.waitUntil(runPushJobs(createDurableObjectUserBackend(env.USER_STORE).users(), controller.scheduledTime));
         return;
       }
       if (controller.cron === TV_RESUME_CRON) {

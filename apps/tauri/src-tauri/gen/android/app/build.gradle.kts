@@ -137,6 +137,9 @@ dependencies {
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.2.0")
     // Moteur de lecture natif (décodage matériel, HEVC / AV1 / DTS / TrueHD / AC3 / EAC3), comme l'app Capacitor.
     implementation("org.videolan.android:libvlc-all:3.6.5")
+    // Notifications push (LAST-1701) : FCM, initialisé à l'exécution avec les identifiants envoyés par le serveur
+    // (push/PushSetup.kt) ; ni google-services.json ni plugin Gradle google-services.
+    implementation("com.google.firebase:firebase-messaging:26.0.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     androidTestImplementation("androidx.test.ext:junit:1.1.4")

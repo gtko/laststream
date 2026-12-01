@@ -76,7 +76,8 @@
   // TV : passe complète toutes les 6 h ; reprise toutes les 30 min (seules les sources en échec et les sondages restants,
   // voir src/lt/tv-passes.ts). Les deux déclencheurs coïncident à 00:00, 06:00… : la reprise s'efface alors.
   // Classiques libres : Cron quotidien séparé (src/platform/workers/libres-refresh.ts), index reconstruit une fois par semaine.
-  "triggers": { "crons": ["0 */6 * * *", "*/30 * * * *", "23 4 * * *"] },
+  // Notifications push (LAST-1701) : passage horaire à :41 (src/push/jobs.ts), chaque job ne fait rien hors de sa fenêtre.
+  "triggers": { "crons": ["0 */6 * * *", "*/30 * * * *", "23 4 * * *", "41 * * * *"] },
 
   // Interface web : build de laststream-app copié dans worker-ui/ par `npm run deploy:worker`.
   // Le Worker passe en premier (en-têtes de cache, routes API) ; html_handling « none » garde les chemins exacts.
@@ -95,6 +96,8 @@
     "LASTADDON_PUBLIC_URL": "https://app.laststream.app",
     // Forum communautaire (lecture libre) : actif sur le service en ligne même avant la mise en route de Stripe.
     "LASTADDON_COMMUNITY": "1",
+    // Notifications push (LAST-1701) : clé publique VAPID (Web Push), publique par nature ; la privée est le secret VAPID_PRIVATE_KEY.
+    "VAPID_PUBLIC_KEY": "BBwSAuVGDNBemoO5-u9OyVUoCsEpD4C5Mv1wNTfOG9twxd4iqr3vrgU4zyd2MgXGgO-8d1loiIfCwvjXlclMjCc",
     // Aucune requête vers AllDebrid ni ses hôtes ne part de Cloudflare : miniatures et lecture passent par l'appareil, avec son IP.
     // Origines autorisées pour /config, /user et les écritures lt (en plus de l'origine du Worker).
     "LASTADDON_ALLOWED_ORIGINS": "https://app.laststream.app,https://laststream.app,https://core.laststream.app,https://lastaddon-core.gtux-prog.workers.dev,https://localhost,http://localhost,capacitor://localhost"
@@ -103,4 +106,6 @@
   // ADMIN_SECRET (route /__admin/ de migration des données ; `wrangler secret delete ADMIN_SECRET` la ferme),
   // et LASTADDON_BOOTSTRAP_TOKEN si le premier compte doit être protégé. SENTRY_DSN : remontée des erreurs (absent = aucune).
   // TURN_KEY_ID et TURN_KEY_API_TOKEN : relais TURN de la watch party (Cloudflare Realtime TURN) ; absents = STUN seul (src/party/turn.ts).
+  // Notifications push (src/push/send.ts) : VAPID_PRIVATE_KEY (Web Push) ; FCM_SERVICE_ACCOUNT (clé JSON du compte de service
+  // Firebase) et FCM_APP_ID, FCM_API_KEY, FCM_SENDER_ID (app Android du projet Firebase). Absents : la voie correspondante est éteinte.
 }

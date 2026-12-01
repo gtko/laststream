@@ -5419,5 +5419,18 @@
  "min": "min",
  "minutes": "minutes",
  "{month} {year}": "{month} {year}",
- "{who}on rembobine ton mois ?": "{who}shall we rewind your month?"
+ "{who}on rembobine ton mois ?": "{who}shall we rewind your month?",
+ "Activation…": "Turning on…",
+ "Cet appareil ne peut pas recevoir de notifications push.": "This device can’t receive push notifications.",
+ "Cet appareil n’est plus abonné : réactive les notifications.": "This device is no longer subscribed: turn notifications back on.",
+ "C’est noté : tu seras prévenu au début de chaque mois, même app fermée.": "Got it: you’ll be notified at the start of each month, even with the app closed.",
+ "Envoyée : elle arrive dans quelques secondes.": "Sent: it will arrive in a few seconds.",
+ "Impossible pour le moment : réessaie depuis Réglages, Profil et compte.": "Not possible right now: try again from Settings, Profile and account.",
+ "Impossible pour le moment : vérifie ta connexion et réessaie.": "Not possible right now: check your connection and try again.",
+ "Le 1er de chaque mois au soir, sur cet appareil, même app fermée.": "On the evening of the 1st of each month, on this device, even with the app closed.",
+ "Les notifications ne sont pas encore disponibles sur ce serveur.": "Notifications aren’t available on this server yet.",
+ "Notification d’essai": "Test notification",
+ "Notifications bloquées pour ce site : autorise-les dans les réglages du navigateur.": "Notifications are blocked for this site: allow them in your browser settings.",
+ "Notifications refusées par le système : autorise-les pour Laststream, puis réessaie.": "Notifications were refused by the system: allow them for Laststream, then try again.",
+ "Vérifie que les notifications arrivent bien ici.": "Check that notifications arrive here."
 }

@@ -20,7 +20,7 @@ function tablesOfMigration(version: number): string[] {
   );
 }
 /** Tables des migrations 30 (session TV du compte), 32 (clés de services), 33 (coups de cœur), 34 (soirées planifiées), 36 (abonnement de soutien), 37 (forum), 38 (feedbacks), 40 (abonnement payé avant le compte), 41 (synchro Trakt) et 42 (choisir à plusieurs), retirées pour revenir à la version 23. */
-const TABLES_OF_MIGRATIONS_30_32_33_34 = [30, 32, 33, 34, 36, 38, 37, 40, 41, 42].flatMap((version) => tablesOfMigration(version));
+const TABLES_OF_MIGRATIONS_30_32_33_34 = [30, 32, 33, 34, 36, 38, 37, 40, 41, 42, 43].flatMap((version) => tablesOfMigration(version));
 
 /**
  * Base de production : schéma des migrations 1 à 23 (social v3), puis code actuel au démarrage du Durable Object. Les
@@ -86,7 +86,7 @@ describe('base migrée jusqu’à 23 (social v3), puis code actuel : annonces so
     const stub = workerEnv.USER_STORE.getByName(USER_STORE_NAME);
     await rollBackTo23(stub);
     await restartWithCurrentCode(stub);
-    expect(await versionsApplied(stub)).toEqual(Array.from({ length: 42 }, (_, i) => i + 1));
+    expect(await versionsApplied(stub)).toEqual(Array.from({ length: 43 }, (_, i) => i + 1));
 
     // Diagnostic direct de la méthode RPC : son erreur réelle (message) apparaît ici si elle échoue.
     const backend = createDurableObjectUserBackend(workerEnv.USER_STORE, USER_STORE_NAME);

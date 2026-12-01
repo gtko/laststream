@@ -577,6 +577,9 @@
  "Actions sur la sélection": [
   "src/ui/hidden.js"
  ],
+ "Activation…": [
+  "src/ui/settings-push.js"
+ ],
  "Active": [
   "src/ui/admin/system.js"
  ],
@@ -2601,6 +2604,12 @@
  "Cet ami ne regarde plus": [
   "src/player/sessionSocial.js"
  ],
+ "Cet appareil ne peut pas recevoir de notifications push.": [
+  "src/ui/settings-push.js"
+ ],
+ "Cet appareil n’est plus abonné : réactive les notifications.": [
+  "src/ui/settings-push.js"
+ ],
  "Cet avatar n'est pas disponible pour un profil enfant : choisis-en un autre.": [
   "src/ui/profile-editor.js"
  ],
@@ -4074,8 +4083,12 @@
  "C’est le premier compte de ce serveur": [
   "src/ui/auth-ui.js"
  ],
- "C’est noté : tu seras prévenu au début de chaque mois.": [
+ "C’est noté : tu seras prévenu au début de chaque mois, même app fermée.": [
   "src/ui/recapCard.js"
+ ],
+ "C’est noté : tu seras prévenu au début de chaque mois.": [
+  "src/ui/recapCard.js",
+  "src/ui/settings-push.js"
  ],
  "C’est résilié : plus aucun prélèvement. Ton accès reste ouvert jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
@@ -5222,6 +5235,7 @@
   "src/player/markbar.ts",
   "src/ui/feedback.js",
   "src/ui/parties.js",
+  "src/ui/settings-push.js",
   "src/ui/socialSidebar.js"
  ],
  "Envoyer": [
@@ -5232,6 +5246,7 @@
   "src/ui/guestchat.js",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
+  "src/ui/settings-push.js",
   "src/ui/shareDialog.js",
   "src/ui/shareModel.js",
   "src/ui/socialChat.js",
@@ -5271,6 +5286,9 @@
  ],
  "Envoyé, en attente": [
   "src/ui/invites.js"
+ ],
+ "Envoyée : elle arrive dans quelques secondes.": [
+  "src/ui/settings-push.js"
  ],
  "Envoyé{v} · pas encore ouvert": [
   "src/ui/invites.js"
@@ -6457,6 +6475,12 @@
  "Impossible d’écrire le fichier sur l’appareil.": [
   "src/downloads/viewModel.ts"
  ],
+ "Impossible pour le moment : réessaie depuis Réglages, Profil et compte.": [
+  "src/ui/recapCard.js"
+ ],
+ "Impossible pour le moment : vérifie ta connexion et réessaie.": [
+  "src/ui/settings-push.js"
+ ],
  "Impossible pour le moment.": [
   "src/ui/socialConvDialog.js"
  ],
@@ -7263,6 +7287,9 @@
  "Lavande": [
   "src/ui/avatar-studio.js"
  ],
+ "Le 1er de chaque mois au soir, sur cet appareil, même app fermée.": [
+  "src/ui/settings-push.js"
+ ],
  "Le choix sera proposé au prochain téléchargement": [
   "src/ui/settings-downloads.js"
  ],
@@ -7859,6 +7886,9 @@
  ],
  "Les mêmes informations que pour ouvrir {kind} dans ton navigateur.": [
   "src/ui/settings-media.js"
+ ],
+ "Les notifications ne sont pas encore disponibles sur ce serveur.": [
+  "src/ui/settings-push.js"
  ],
  "Les personnes invitées sur un de tes profils créent leur identifiant et ne se connectent que sur ce profil.": [
   "src/ui/household.js"
@@ -9391,11 +9421,18 @@
  "Notes indisponibles.": [
   "src/ui/friendNotes.js"
  ],
+ "Notification d’essai": [
+  "src/ui/settings-push.js"
+ ],
  "Notifications": [
+  "src/ui/settings-push.js",
   "src/ui/socialProfile.js"
  ],
  "Notifications Android": [
   "src/ui/socialProfile.js"
+ ],
+ "Notifications bloquées pour ce site : autorise-les dans les réglages du navigateur.": [
+  "src/ui/settings-push.js"
  ],
  "Notifications coupées": [
   "src/ui/socialCard.js"
@@ -9414,6 +9451,9 @@
  ],
  "Notifications refusées : le récap restera sur l’accueil.": [
   "src/ui/recapCard.js"
+ ],
+ "Notifications refusées par le système : autorise-les pour Laststream, puis réessaie.": [
+  "src/ui/settings-push.js"
  ],
  "Notifications réactivées": [
   "src/ui/socialCard.js"
@@ -11874,7 +11914,8 @@
   "src/ui/retro.js"
  ],
  "Récap du mois": [
-  "src/ui/retro.js"
+  "src/ui/retro.js",
+  "src/ui/settings-push.js"
  ],
  "Récap passé": [
   "src/player/sessionTick.js"
@@ -15219,6 +15260,9 @@
  ],
  "Vérifie l’orthographe ou essaie le titre original.": [
   "src/ui/search.js"
+ ],
+ "Vérifie que les notifications arrivent bien ici.": [
+  "src/ui/settings-push.js"
  ],
  "Vérifier les extensions": [
   "src/ui/settings.js"
