@@ -552,7 +552,7 @@ describe('essais après une lecture stable', () => {
 });
 
 describe('clavier', () => {
-  const ctx = { panelOpen: false, typing: false, onButton: false };
+  const ctx = { panelOpen: false, typing: false };
 
   it('raccourcis du lecteur', () => {
     expect(keyToAction(' ', ctx)).toEqual({ type: 'toggle-play' });
@@ -583,7 +583,8 @@ describe('clavier', () => {
     expect(keyToAction('f', ctx, { ctrl: true })).toBeNull();
     expect(keyToAction('f', { ...ctx, typing: true })).toBeNull();
     expect(keyToAction('Escape', { ...ctx, typing: true })).toEqual({ type: 'back' });
-    expect(keyToAction(' ', { ...ctx, onButton: true })).toBeNull(); // Espace active le bouton ciblé
+    // Espace met en pause même quand un bouton du lecteur a le focus (il ne réduit plus l'écran par erreur).
+    expect(keyToAction(' ', ctx)).toEqual({ type: 'toggle-play' });
   });
 
   it('panneau ouvert : les flèches le parcourent', () => {

@@ -14,7 +14,8 @@ export interface CastPerson { id: number | string; name: string; role: string; p
 /** Acteur du casting et empreintes calculées sur sa ou ses photos (en mémoire seulement, le temps de la lecture). */
 export interface CastRef { person: CastPerson; descriptors: Float32Array[] }
 
-export interface FaceFound { box: FaceBox; descriptor: Float32Array }
+/** Visage trouvé : son empreinte, et d'autres prises du même visage (image d'origine sans correction des niveaux…). */
+export interface FaceFound { box: FaceBox; descriptor: Float32Array; alt?: Float32Array[] }
 
 /** Acteur du casting qui ressemble à un visage : distance d'empreinte et ressemblance affichée (0 à 100). */
 export interface Candidate { person: CastPerson; distance: number; likeness: number }
@@ -24,7 +25,7 @@ export interface Candidate { person: CastPerson; distance: number; likeness: num
  * devant les autres, sans atteindre la certitude (l'interface affiche alors son score) ; `candidates`, les acteurs les plus
  * ressemblants (3 au plus), pour laisser choisir quand le visage est maquillé, de profil ou dans l'ombre.
  */
-export interface FaceMatch { box: FaceBox; person: CastPerson | null; likely: boolean; distance: number; candidates: Candidate[] }
+export interface FaceMatch { box: FaceBox; person: CastPerson | null; likely: boolean; distance: number; candidates: Candidate[]; prints: Float32Array[] }
 
 /** Distance euclidienne maximale (empreintes à 128 dimensions du modèle dlib) pour nommer quelqu'un. */
 export const MAX_DISTANCE = 0.55;
@@ -36,11 +37,12 @@ const LOOSE_MARGIN = 0.15;
 /** Au-delà, l'acteur ne ressemble pas assez pour être proposé. */
 const CANDIDATE_DISTANCE = 0.78;
 /**
- * Sans certitude, on annonce quand même le plus ressemblant s'il l'est assez (60 % de ressemblance) et nettement plus que le
- * suivant (15 points) : nom affiché avec son score. Sinon (candidats proches ou tous faibles), le visage reste non identifié.
+ * Sans certitude, on annonce quand même le plus ressemblant s'il l'est assez (55 % de ressemblance) et nettement plus que le
+ * suivant (12 points) : nom affiché avec son score. Sinon (candidats proches ou tous faibles), non identifié. Sous 55 %,
+ * 12 points d'avance ne suffisent pas : sur Street Fighter, Ryu les échange avec un autre acteur à 48 %.
  */
-const LIKELY_DISTANCE = 0.56;
-const LIKELY_MARGIN = 0.06;
+const LIKELY_DISTANCE = 0.58;
+const LIKELY_MARGIN = 0.048;
 const MAX_CANDIDATES = 3;
 
 /** Ressemblance affichée : 100 % à 0,4 de distance (même personne, photo proche), 0 % à 0,8. Repère, pas une probabilité. */
@@ -58,10 +60,10 @@ export function distance(a: ArrayLike<number>, b: ArrayLike<number>): number {
   return Math.sqrt(s);
 }
 
-/** Distance d'un visage à un acteur : la plus petite sur ses photos (plusieurs photos : angles et âges différents). */
-function distanceTo(face: Float32Array, ref: CastRef): number {
+/** Distance d'un visage à un acteur : la plus petite entre ses prises et les photos de l'acteur (angles, âges différents). */
+function distanceTo(face: Float32Array[], ref: CastRef): number {
   let best = Infinity;
-  for (const d of ref.descriptors) best = Math.min(best, distance(face, d));
+  for (const f of face) for (const d of ref.descriptors) best = Math.min(best, distance(f, d));
   return best;
 }
 
@@ -72,7 +74,8 @@ function distanceTo(face: Float32Array, ref: CastRef): number {
 export function matchFaces(faces: FaceFound[], refs: CastRef[]): FaceMatch[] {
   const usable = refs.filter((r) => r.descriptors.length > 0);
   const out: FaceMatch[] = faces.map((f) => {
-    const ranked = usable.map((r) => ({ r, d: distanceTo(f.descriptor, r) })).sort((a, b) => a.d - b.d);
+    const prints = [f.descriptor, ...(f.alt || [])];
+    const ranked = usable.map((r) => ({ r, d: distanceTo(prints, r) })).sort((a, b) => a.d - b.d);
     const first = ranked[0];
     const second = ranked[1];
     const gap = second ? second.d - first.d : Infinity;
@@ -80,7 +83,7 @@ export function matchFaces(faces: FaceFound[], refs: CastRef[]): FaceMatch[] {
     const likely = !sure && !!first && !!second && first.d <= LIKELY_DISTANCE && gap >= LIKELY_MARGIN;
     const candidates = ranked.filter((x) => x.d <= CANDIDATE_DISTANCE).slice(0, MAX_CANDIDATES)
       .map((x) => ({ person: x.r.person, distance: x.d, likeness: likeness(x.d) }));
-    return { box: f.box, person: sure || likely ? first.r.person : null, likely, distance: first ? first.d : Infinity, candidates };
+    return { box: f.box, person: sure || likely ? first.r.person : null, likely, distance: first ? first.d : Infinity, candidates, prints };
   });
   // Un même acteur sur deux visages : seul le plus proche le garde (un nom sûr passe avant un nom probable).
   const byPerson = new Map<CastPerson, FaceMatch>();

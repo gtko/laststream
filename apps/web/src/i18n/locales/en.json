@@ -5505,5 +5505,10 @@
  "Filmographie indisponible pour l’instant.": "Filmography unavailable for now.",
  "Chargement de la filmographie…": "Loading filmography…",
  "Aucun autre titre connu.": "No other known titles.",
- "Page complète de l’acteur": "Full actor page"
+ "Page complète de l’acteur": "Full actor page",
+ "Casting indisponible pour l’instant.": "Cast unavailable for now.",
+ "Chargement du casting…": "Loading cast…",
+ "Pas de casting connu pour ce titre.": "No known cast for this title.",
+ "Infos du titre": "Title info",
+ "{name}, {role}, voir sa filmographie": "{name}, {role}, see filmography"
 }
