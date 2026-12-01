@@ -4914,5 +4914,6 @@
  "🐞 Signalé depuis l’app par {reporters}": "🐞 Denunciado desde la app por {reporters}",
  "🔒 Ce sujet est verrouillé : on ne peut plus y répondre.": "🔒 Este tema está bloqueado: ya no se puede responder.",
  "🔒 Débloquer": "🔒 Desbloquear",
- "🔒 Séance réservée": "🔒 Sesión reservada"
+ "🔒 Séance réservée": "🔒 Sesión reservada",
+ "{name} probablement ({pct} %), voir le détail": "{name}, probablemente ({pct} %), ver detalles"
 }

@@ -35,9 +35,9 @@ describe('peopleToRefine', () => {
     const c = (id: number, d: number) => ({ person: p(id), distance: d, likeness: 50 });
     const box = { x: 0, y: 0, width: 1, height: 1 };
     const people = peopleToRefine([
-      { box, person: null, distance: 0.6, candidates: [c(1, 0.6), c(2, 0.65)] },
-      { box, person: p(9), distance: 0.4, candidates: [c(9, 0.4), c(8, 0.7)] },
-      { box, person: null, distance: 0.62, candidates: [c(3, 0.62), c(1, 0.66)] },
+      { box, person: null, likely: false, distance: 0.6, candidates: [c(1, 0.6), c(2, 0.65)] },
+      { box, person: p(9), likely: false, distance: 0.4, candidates: [c(9, 0.4), c(8, 0.7)] },
+      { box, person: null, likely: false, distance: 0.62, candidates: [c(3, 0.62), c(1, 0.66)] },
     ]);
     expect(people.map((x) => x.id)).toEqual([1, 3, 2]);
   });

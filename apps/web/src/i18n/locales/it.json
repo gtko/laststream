@@ -4931,5 +4931,6 @@
  "🐞 Signalé depuis l’app par {reporters}": "🐞 Segnalato dall’app da {reporters}",
  "🔒 Ce sujet est verrouillé : on ne peut plus y répondre.": "🔒 Questa discussione è bloccata: non si può più rispondere.",
  "🔒 Débloquer": "🔒 Sblocca",
- "🔒 Séance réservée": "🔒 Sessione riservata"
+ "🔒 Séance réservée": "🔒 Sessione riservata",
+ "{name} probablement ({pct} %), voir le détail": "{name}, probabilmente ({pct}%), vedi dettagli"
 }
