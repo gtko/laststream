@@ -306,6 +306,11 @@ describe('disponibilité d’un film', () => {
     expect(a).toEqual({ available: false, cinemaSince: '2026-01-05' });
     expect(movieAvailability(fr([3, '2026-10-01'], [4, '2026-12-20']), 'FR', '2026-10-01', today, false)).toEqual({ available: false, cinemaSince: '2026-10-01' });
   });
+  it('sortie en salle de plus de deux ans : plus « au cinéma », jouable (classiques)', () => {
+    expect(movieAvailability(fr([3, '1913-12-01']), 'FR', '1913-12-01', today, false)).toEqual({ available: true, cinemaSince: null });
+    expect(movieAvailability(fr([3, '2024-10-17']), 'FR', '2024-10-17', today, false)).toEqual({ available: true, cinemaSince: null });
+    expect(movieAvailability(fr([3, '2024-10-20']), 'FR', '2024-10-20', today, false)).toEqual({ available: false, cinemaSince: '2024-10-20' });
+  });
   it('sans date dans la région : États-Unis, sinon n’importe quelle région, sinon la date principale', () => {
     const us = [{ iso_3166_1: 'US', release_dates: [{ type: 4, release_date: '2026-09-01' }] }];
     expect(movieAvailability(us, 'FR', null, today, false).available).toBe(true);
