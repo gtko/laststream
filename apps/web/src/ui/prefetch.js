@@ -39,7 +39,7 @@ function keyOf(target) {
 }
 
 /** Précharge la fiche d'un titre (une fois par session et par titre). */
-export function warmTitle(key) {
+function warmTitle(key) {
   if (!key || warmed.has(key) || saveData()) return;
   const it = state.byKey.get(key);
   if (!it) return;
@@ -73,7 +73,7 @@ const ROUTES = [
 const warmedRoutes = new Set();
 
 /** Télécharge le module de la page visée par un lien (#/…), une fois. */
-export function warmRoute(hash) {
+function warmRoute(hash) {
   if (!hash || warmedRoutes.has(hash) || saveData()) return;
   const hit = ROUTES.find(([re]) => re.test(hash));
   if (!hit) return;
