@@ -588,7 +588,7 @@ const DESCRIBE_TIMEOUT_MS = 15000;
 /** Langue de la recherche : code BCP 47 simple (fr, fr-FR, fil, pt-BR). */
 const DESCRIBE_LANGUAGE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 /** Appels au modèle par jour UTC, toutes instances confondues (variable AI_DESCRIBE_DAILY_BUDGET). Les réponses en cache ne comptent pas. */
-export const DESCRIBE_DAILY_BUDGET_DEFAULT = 3000;
+const DESCRIBE_DAILY_BUDGET_DEFAULT = 3000;
 const DESCRIBE_QUOTA = 'openrouter-describe';
 
 const DESCRIBE_SYSTEM =
