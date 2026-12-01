@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.108 – 2026-12-01
+
+- LAST-1684 Synchro Trakt par profil : vus, Ma liste et lecture en cours dans les deux sens (#97) — @gtko
+- LAST-1683 Lecteur : mode nuit audio (#96) — @gtko
+- LAST-1681 Règles de langue par profil, par genre et par série (#95) — @gtko
+
 ## v1.0.107 – 2026-12-01
 
 - LAST-1682 Passer l'intro et le générique : repères du fichier (chapitres MKV, Plex, Jellyfin, Emby) (#94) — @gtko
