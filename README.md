@@ -14,13 +14,15 @@
   <a href="https://laststream.app">Site</a> ·
   <a href="https://github.com/gtko/laststream/releases/latest">Télécharger</a> ·
   <a href="#installer-chez-soi-en-une-commande">Installer chez soi</a> ·
-  <a href="https://laststream.app/guides/">Guides</a>
+  <a href="https://laststream.app/guides/">Guides</a> ·
+  <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/gtko/laststream/releases/latest"><img src="https://img.shields.io/github/v/release/gtko/laststream?label=version&color=ff5a36" alt="Dernière version"></a>
   <img src="https://img.shields.io/badge/plateformes-Windows%20·%20macOS%20·%20Linux%20·%20Android%20·%20LG%20webOS%20·%20Web-1f1d29" alt="Plateformes">
   <img src="https://img.shields.io/badge/langues-60-1f1d29" alt="60 langues">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0-1f1d29" alt="AGPL-3.0"></a>
 </p>
 
 ---
@@ -205,5 +207,6 @@ requis, réglages du dépôt) est dans [docs/releases.md](docs/releases.md).
 
 ## Licence
 
-Le code est publié sous licence [AGPL-3.0](LICENSE) : vous pouvez l'utiliser, le modifier et l'héberger, à condition de
-publier sous la même licence le code des versions modifiées que vous mettez à disposition, y compris en ligne.
+Laststream est un logiciel libre, sous [licence publique générale GNU Affero v3.0](LICENSE) (AGPL-3.0-only) : vous pouvez
+l'utiliser, l'étudier, le modifier et le partager ; si vous faites tourner une version modifiée comme service en ligne,
+vous devez en proposer le code source à ses utilisateurs.
