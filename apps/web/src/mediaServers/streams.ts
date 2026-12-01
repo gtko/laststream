@@ -12,6 +12,7 @@ import { refreshStale } from './sync';
 import { davRelay, davStreamUrl } from './webdav';
 import { debridLabel, debridLink } from './debridLibrary';
 import { kodiRelay, kodiStreamUrl } from './kodi';
+import { ftpRelay, ftpStreamUrl } from './ftp';
 import { epKey, KIND_LABEL, type IndexedTitle, type MediaFile, type MediaServer } from './types';
 
 export interface MediaRequest {
@@ -38,7 +39,7 @@ function episodesOf(server: MediaServer, title: IndexedTitle, now = Date.now()):
   const key = server.id + ':' + title.key;
   const hit = episodeCache.get(key);
   if (hit && now - hit.at < EPISODES_MS) return hit.work;
-  const work = server.kind === 'plex' ? plexEpisodes(server, title.key) : server.kind === 'folder' || server.kind === 'webdav' || server.kind === 'debrid' || server.kind === 'kodi' ? Promise.resolve({}) : jellyfinEpisodes(server, title.key);
+  const work = server.kind === 'plex' ? plexEpisodes(server, title.key) : server.kind === 'folder' || server.kind === 'webdav' || server.kind === 'debrid' || server.kind === 'kodi' || server.kind === 'ftp' ? Promise.resolve({}) : jellyfinEpisodes(server, title.key);
   episodeCache.set(key, { at: now, work });
   work.catch(() => episodeCache.delete(key));
   return work;
@@ -92,6 +93,7 @@ function urlOf(server: MediaServer, file: MediaFile, folderUrl: string): string 
   if (server.kind === 'folder') return folderUrl ? folderStreamUrl(folderUrl, server, file) : '';
   if (server.kind === 'webdav') return folderUrl ? davStreamUrl(folderUrl, server, file) : '';
   if (server.kind === 'kodi') return folderUrl ? kodiStreamUrl(folderUrl, server, file) : '';
+  if (server.kind === 'ftp') return folderUrl ? ftpStreamUrl(folderUrl, server, file) : '';
   return jellyfinStreamUrl(server, file);
 }
 
@@ -111,7 +113,7 @@ async function forServer(server: MediaServer, rank: number, req: MediaRequest, i
       return st ? [st] : [];
     });
   }
-  const folderUrl = server.kind === 'folder' ? await folderBase() : server.kind === 'webdav' ? await davRelay(server) : server.kind === 'kodi' ? await kodiRelay(server) : '';
+  const folderUrl = server.kind === 'folder' ? await folderBase() : server.kind === 'webdav' ? await davRelay(server) : server.kind === 'kodi' ? await kodiRelay(server) : server.kind === 'ftp' ? await ftpRelay(server) : '';
   return files.flatMap((f) => {
     const url = urlOf(server, f, folderUrl);
     if (!url || mixedContentBlocked(url)) return [];

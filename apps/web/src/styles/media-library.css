@@ -91,3 +91,8 @@
   #ms-dyn .ms-note, #ms-dyn .ms-confirm, #ms-dyn .ms-unmatched { margin-inline-start: 12px; padding-inline-start: 12px; }
   #ms-dyn .ms-unmatched { padding-inline-start: 0; }
 }
+/* Partage réseau : choix du protocole (WebDAV, FTP, SMB). */
+#ms-dyn .ms-proto { display: inline-flex; align-self: flex-start; width: fit-content; gap: 4px; margin: 4px 0 10px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
+#ms-dyn .ms-proto button { padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--soft); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+#ms-dyn .ms-proto button[aria-selected="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+#ms-dyn .ms-proto button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

@@ -700,6 +700,9 @@
  "Adresse de la playlist": [
   "src/ui/settings-tv.js"
  ],
+ "Adresse de la vidéo ou lien magnet": [
+  "src/ui/settings-media.js"
+ ],
  "Adresse de mon serveur": [
   "src/ui/settings.js"
  ],
@@ -836,7 +839,7 @@
  "Ajouter un mot…": [
   "src/ui/shareDialog.js"
  ],
- "Ajouter un partage WebDAV": [
+ "Ajouter un partage réseau": [
   "src/ui/settings-media.js"
  ],
  "Ajouter un profil": [
@@ -1690,6 +1693,9 @@
  "Aucune table.": [
   "src/ui/admin/platform.js"
  ],
+ "Aucune vidéo trouvée dans ce dossier.": [
+  "src/ui/settings-media.js"
+ ],
  "Audio": [
   "src/player/panels.js",
   "src/player/sessionActions.js",
@@ -2322,6 +2328,9 @@
  "Ce lien n’existe pas ou n’est plus valide.": [
   "src/ui/publicTitle.js"
  ],
+ "Ce magnet n’est pas prêt chez ton débrideur : il n’est lu que s’il est déjà en cache.": [
+  "src/mediaServers/directLink.ts"
+ ],
  "Ce moment": [
   "src/ui/shareDialog.js"
  ],
@@ -2937,6 +2946,9 @@
   "src/player/notesView.ts",
   "src/ui/socialProfile.js"
  ],
+ "Choisir le dossier partagé": [
+  "src/ui/settings-media.js"
+ ],
  "Choisir moi-même": [
   "src/player/ui.js"
  ],
@@ -3271,6 +3283,9 @@
  ],
  "Colle le lien que ton ami t’a envoyé pour créer ton compte.": [
   "src/ui/auth-ui.js"
+ ],
+ "Colle l’adresse d’une vidéo (http ou https) ou un lien magnet.": [
+  "src/ui/settings-media.js"
  ],
  "Colle ta clé d’API.": [
   "src/ui/settings-media.js"
@@ -3962,6 +3977,9 @@
  "Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.": [
   "src/ui/sourceCatalog.js"
  ],
+ "Dans un navigateur, l’adresse doit commencer par https.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Dans un salon : {title}": [
   "src/ui/watchWith.js"
  ],
@@ -4327,6 +4345,7 @@
   "src/mediaServers/folder.ts"
  ],
  "Dossier introuvable à cette adresse.": [
+  "src/mediaServers/ftp.ts",
   "src/mediaServers/webdav.ts"
  ],
  "Doucement : réessaie dans {v} min.": [
@@ -5182,11 +5201,17 @@
  "FLAC · audio sans perte": [
   "src/sources/badges.ts"
  ],
+ "FTP n’est pas chiffré : réserve-le à ton réseau local.": [
+  "src/ui/settings-media.js"
+ ],
  "Fable": [
   "src/data/avatars.ts"
  ],
  "Facultatif : URL d’un fichier .xml ou .xml.gz. Lu sur cet appareil, de maintenant à +24 h.": [
   "src/ui/settings-tv.js"
+ ],
+ "Facultatif : sans identifiant, la connexion est anonyme.": [
+  "src/ui/settings-media.js"
  ],
  "Facultatif si le partage est public.": [
   "src/ui/settings-media.js"
@@ -6688,6 +6713,9 @@
  "La vidéo est lisible telle quelle ; piste audio du fichier par défaut.": [
   "src/player/sessionPlay.js"
  ],
+ "La vidéo se lance tout de suite, sans être ajoutée à ta médiathèque.": [
+  "src/ui/settings-media.js"
+ ],
  "Laisse vide pour garder la clé enregistrée.": [
   "src/ui/settings-sources.js"
  ],
@@ -7017,6 +7045,9 @@
  "Le nom ne peut pas être vide.": [
   "src/ui/profile-editor.js"
  ],
+ "Le nom ou l’adresse du NAS, avec le port et le dossier si besoin, par exemple 192.168.1.10:21/video.": [
+  "src/ui/settings-media.js"
+ ],
  "Le paiement est en cours de confirmation. Réessaie « J’ai payé, vérifier » dans une minute.": [
   "src/ui/subscribe-ui.js"
  ],
@@ -7024,6 +7055,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Le partage a refusé l’accès : vérifie l’identifiant et le mot de passe.": [
+  "src/mediaServers/ftp.ts",
   "src/mediaServers/webdav.ts"
  ],
  "Le profil affiche son initiale sur la couleur choisie. Choisis la couleur du fond ci-dessous, puis « Utiliser l'initiale ».": [
@@ -7587,6 +7619,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Lien direct": [
+  "src/mediaServers/directLink.ts",
   "src/sources/info.ts",
   "src/ui/sourceCatalog.js"
  ],
@@ -7631,6 +7664,9 @@
  "Lien généré.": [
   "src/ui/admin/account-drawer.js"
  ],
+ "Lien illisible.": [
+  "src/mediaServers/directLink.ts"
+ ],
  "Lien impossible à vérifier": [
   "src/ui/foyer-join.js"
  ],
@@ -7645,6 +7681,9 @@
  ],
  "Lien lu, mais l’addon ne répond pas :": [
   "src/ui/addonConfig.js"
+ ],
+ "Lien magnet": [
+  "src/mediaServers/directLink.ts"
  ],
  "Lien non créé : réessaie dans un instant.": [
   "src/ui/household.js"
@@ -7709,12 +7748,16 @@
  "Limite portée à {next}": [
   "src/ui/downloadBtn.js"
  ],
+ "Linux : monte le partage dans ton gestionnaire de fichiers.": [
+  "src/ui/settings-media.js"
+ ],
  "Lire": [
   "src/ui/addonFiche.js",
   "src/ui/ctxmenu.js",
   "src/ui/downloads.js",
   "src/ui/friendLibrary.js",
   "src/ui/settings-appearance.js",
+  "src/ui/settings-media.js",
   "src/ui/socialCard.js",
   "src/ui/socialConvDom.js"
  ],
@@ -7752,6 +7795,9 @@
  ],
  "Lire maintenant": [
   "src/player/ui.js",
+  "src/ui/settings-media.js"
+ ],
+ "Lire un lien": [
   "src/ui/settings-media.js"
  ],
  "Lire {code} :": [
@@ -7893,7 +7939,8 @@
   "src/ui/admin/system.js"
  ],
  "L’app ordinateur ne répond pas : mets-la à jour puis réessaie.": [
-  "src/mediaServers/folder.ts"
+  "src/mediaServers/folder.ts",
+  "src/mediaServers/ftp.ts"
  ],
  "L’app se ferme et l’installeur s’ouvre : suis ses étapes, ta connexion est conservée.": [
   "src/ui/update-banner.js"
@@ -9109,6 +9156,9 @@
  "Ouverture du paiement…": [
   "src/ui/subscribe-ui.js"
  ],
+ "Ouverture…": [
+  "src/ui/settings-media.js"
+ ],
  "Ouvre le guide TV pour gérer tes favoris": [
   "src/ui/ctxmenu.js"
  ],
@@ -9266,6 +9316,9 @@
  ],
  "Partage inactif": [
   "src/ui/partypanel.js"
+ ],
+ "Partage injoignable depuis cet appareil.": [
+  "src/mediaServers/ftp.ts"
  ],
  "Partage injoignable depuis cet appareil. Si l’app ordinateur est ancienne, mets-la à jour.": [
   "src/mediaServers/webdav.ts"
@@ -9775,9 +9828,6 @@
  "Pour information": [
   "src/data/adminModel.ts"
  ],
- "Pour lancer une vidéo sans l’ajouter à ta médiathèque. Les liens magnet passeront par ton débrideur.": [
-  "src/ui/sourceCatalog.js"
- ],
  "Pour le son Dolby, ouvre Laststream dans Microsoft Edge ou dans l’app Windows/Android": [
   "src/player/webaudio/policy.ts"
  ],
@@ -9792,6 +9842,9 @@
  ],
  "Pour toi, {name}": [
   "src/ui/kids.js"
+ ],
+ "Pour un lien magnet, ajoute d’abord Real-Debrid, AllDebrid ou TorBox à ta médiathèque.": [
+  "src/ui/settings-media.js"
  ],
  "Pour une saison entière, choisis d’abord un dossier dans Téléchargements, ou télécharge les épisodes un par un.": [
   "src/ui/deviceSave.js"
@@ -10002,6 +10055,9 @@
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/users.js"
  ],
+ "Protocole du partage": [
+  "src/ui/settings-media.js"
+ ],
  "Précisions": [
   "src/ui/forum.js"
  ],
@@ -10033,6 +10089,9 @@
  ],
  "Préparation du téléchargement… Cet onglet se fermera de lui-même, ou affichera la vidéo : utilise alors « Enregistrer sous ».": [
   "src/downloads/webSave.ts"
+ ],
+ "Préparation par ton débrideur…": [
+  "src/ui/settings-media.js"
  ],
  "Présence": [
   "src/ui/socialProfile.js"
@@ -11478,9 +11537,6 @@
  ],
  "SALLE ∞": [
   "src/ui/referral-join.js"
- ],
- "SMB et FTP arrivent bientôt. En attendant, un partage SMB monté dans ton système s’ajoute avec « Un dossier ou un NAS ».": [
-  "src/ui/settings-media.js"
  ],
  "Sa bibliothèque, sa progression et ses réglages seront effacés. C'est définitif.": [
   "src/ui/profile-editor.js"
@@ -13044,6 +13100,9 @@
  "Toi, {text}": [
   "src/ui/socialConvModel.js"
  ],
+ "Ton NAS, ta box ou ton serveur, en WebDAV, FTP ou SMB.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Ton PC peut enfin dormir.": [
   "src/ui/cloud-promo.js"
  ],
@@ -13825,6 +13884,12 @@
  "Un lien d’invitation est copié à la création. Chacun lit avec sa propre source : aucun flux vidéo n’est partagé.": [
   "src/ui/partypanel.js"
  ],
+ "Un lien magnet se lit avec un débrideur : ajoute Real-Debrid, AllDebrid ou TorBox à ta médiathèque.": [
+  "src/mediaServers/directLink.ts"
+ ],
+ "Un magnet passe par {kind} : il se lit s’il y est déjà en cache.": [
+  "src/ui/settings-media.js"
+ ],
  "Un mot de passe d’application est plus sûr : Nextcloud › Paramètres › Sécurité › Appareils et sessions.": [
   "src/ui/settings-media.js"
  ],
@@ -13837,6 +13902,9 @@
  ],
  "Un navigateur ne peut pas joindre une adresse http : utilise l’adresse https du serveur, ou l’app ordinateur ou Android.": [
   "src/mediaServers/http.ts",
+  "src/ui/settings-media.js"
+ ],
+ "Un partage SMB (Windows, Synology, Freebox…) se lit comme un dossier de ton ordinateur.": [
   "src/ui/settings-media.js"
  ],
  "Un profil enfant existe, mais rien n’empêche de le quitter. Choisis un code à 4 chiffres : il sera demandé pour sortir d’un profil enfant, changer de profil ou ouvrir les réglages.": [
@@ -14283,9 +14351,6 @@
  "Watch party · salon d’attente": [
   "src/ui/partylobby.js"
  ],
- "WebDAV : ton NAS, ta box ou ton serveur, sans monter de dossier. SMB et FTP arrivent.": [
-  "src/ui/sourceCatalog.js"
- ],
  "Webpixels": [
   "src/data/avatars.ts"
  ],
@@ -14300,6 +14365,9 @@
  "Wikidata": [
   "src/data/imdbResolve.ts",
   "src/ui/credits.js"
+ ],
+ "Windows : dans le sélecteur, ouvre « Réseau » puis ton NAS, ou tape \\\\NAS\\partage dans la barre d’adresse.": [
+  "src/ui/settings-media.js"
  ],
  "Windows refuse l’écriture du fichier (antivirus, droits ou fichier ouvert ailleurs). Autorise le dossier de téléchargement dans ton antivirus, puis réessaie.": [
   "src/downloads/viewModel.ts"
@@ -14871,6 +14939,9 @@
  "l’épisode suivant": [
   "src/player/ui.js"
  ],
+ "macOS : connecte d’abord le partage dans le Finder (Aller › Se connecter au serveur, smb://NAS).": [
+  "src/ui/settings-media.js"
+ ],
  "message reçu": [
   "src/player/cinemaView.ts"
  ],
@@ -15321,6 +15392,9 @@
  ],
  "{i} étoile": [
   "src/ui/rate.js"
+ ],
+ "{kind} refuse ce lien : vérifie ton compte, puis réessaie.": [
+  "src/mediaServers/directLink.ts"
  ],
  "{kind} · chacun lit avec sa propre source": [
   "src/ui/partylaunch.js",

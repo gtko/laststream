@@ -175,7 +175,9 @@ impl<R: Runtime> Shell<R> {
                 | "media-folder-scan"
                 | "media-folder-remove"
                 | "media-folder-base"
-                | "media-dav-set"),
+                | "media-dav-set"
+                | "media-ftp-set"
+                | "media-ftp-scan"),
             ) => {
                 if let Some(request) =
                     params.and_then(|p| serde_json::from_value::<FolderRequest>(p).ok())
@@ -363,6 +365,28 @@ impl<R: Runtime> Shell<R> {
                         _ => media_library::reply(id, json!({ "ok": false, "code": "invalid" })),
                     }
                 }
+                "media-ftp-set" => {
+                    let ok = crate::laststream_app::media_ftp::set_ftp(
+                        request.id.as_deref().unwrap_or_default(),
+                        request.host.as_deref().unwrap_or_default(),
+                        request.port.unwrap_or(21),
+                        request.user.as_deref().unwrap_or_default(),
+                        request.pass.as_deref().unwrap_or_default(),
+                        request.path.as_deref().unwrap_or_default(),
+                    );
+                    match (ok, media_library::file_server_base()) {
+                        (true, Some(base)) => {
+                            media_library::reply(id, json!({ "ok": true, "base": base }))
+                        }
+                        _ => media_library::reply(id, json!({ "ok": false, "code": "invalid" })),
+                    }
+                }
+                "media-ftp-scan" => media_library::reply(
+                    id,
+                    crate::laststream_app::media_ftp::scan_reply(
+                        request.id.as_deref().unwrap_or_default(),
+                    ),
+                ),
                 _ => match media_library::file_server_base() {
                     Some(base) => media_library::reply(id, json!({ "ok": true, "base": base })),
                     None => media_library::reply(id, json!({ "ok": false, "code": "io" })),

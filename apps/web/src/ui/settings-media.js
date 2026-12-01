@@ -10,6 +10,8 @@ import { loginJellyfin } from '../mediaServers/jellyfin';
 import { checkDav, davBase } from '../mediaServers/webdav';
 import { checkDebridKey, DEBRID_LIBS, debridLabel } from '../mediaServers/debridLibrary';
 import { checkKodi } from '../mediaServers/kodi';
+import { ftpTarget, ftpUrl, scanFtp } from '../mediaServers/ftp';
+import { directStream, linkDebrids, linkKey, parseDirectLink } from '../mediaServers/directLink';
 import { addServer, cachedIndex, getIndex, getServers, MEDIA_SERVERS_CHANGED, moveServer, newServerId, removeServer, updateServer } from '../mediaServers/store';
 import { clearEpisodeCache } from '../mediaServers/streams';
 import { isSyncing, syncServer } from '../mediaServers/sync';
@@ -42,7 +44,7 @@ const PLUS = svg('<path d="M12 5v14M5 12h14"/>');
 /** Variantes WebDAV : logo et nom affichés (partage d'un NAS, Nextcloud, pCloud). */
 const DAV_FLAVORS = ['webdav', 'nextcloud', 'pcloud'];
 const DAV_NAME = { webdav: 'WebDAV', nextcloud: 'Nextcloud', pcloud: 'pCloud' };
-const iconKind = (sv) => (sv.kind === 'debrid' ? sv.debrid || 'realdebrid' : sv.kind === 'webdav' ? (sv.dav === 'nextcloud' || sv.dav === 'pcloud' ? sv.dav : 'share') : sv.kind);
+const iconKind = (sv) => (sv.kind === 'debrid' ? sv.debrid || 'realdebrid' : sv.kind === 'ftp' ? 'share' : sv.kind === 'webdav' ? (sv.dav === 'nextcloud' || sv.dav === 'pcloud' ? sv.dav : 'share') : sv.kind);
 const kindName = (sv) => (sv.kind === 'folder' ? tr('Dossier') : sv.kind === 'webdav' ? DAV_NAME[sv.dav || 'webdav'] : sv.kind === 'debrid' ? debridLabel(sv.debrid) : KIND_LABEL[sv.kind]);
 
 function counts(index) {
@@ -228,11 +230,90 @@ function davFormHTML(flavor) {
       user(tr('Nom d’utilisateur'), tr('Facultatif si le partage est public.')) +
       pass('');
   }
-  const title = flavor === 'webdav' ? tr('Ajouter un partage WebDAV') : tr('Connecter {kind}', { kind: DAV_NAME[flavor] });
+  const title = flavor === 'webdav' ? tr('Ajouter un partage réseau') : tr('Connecter {kind}', { kind: DAV_NAME[flavor] });
   return '<div class="ms-flow" data-ms-form="' + flavor + '">' +
-    flowHead(flavor === 'webdav' ? 'share' : flavor, title, tr('Le mot de passe reste sur cet appareil. Les vidéos sont lues directement sur le partage.')) + fields +
-    '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + tr('Se connecter') + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div>' +
-    (flavor === 'webdav' ? '<p class="set-hint">' + tr('SMB et FTP arrivent bientôt. En attendant, un partage SMB monté dans ton système s’ajoute avec « Un dossier ou un NAS ».') + '</p>' : '') + '</div>';
+    flowHead(flavor === 'webdav' ? 'share' : flavor, title, tr('Le mot de passe reste sur cet appareil. Les vidéos sont lues directement sur le partage.')) +
+    (flavor === 'webdav' ? protoTabs() : '') + fields + formActions(tr('Se connecter')) + '</div>';
+}
+
+const formActions = (label) => '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + label + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div>';
+
+/** Partage réseau : WebDAV, FTP ou SMB (un onglet chacun). */
+function protoTabs() {
+  return '<div class="ms-proto" role="tablist" aria-label="' + esc(tr('Protocole du partage')) + '">' +
+    [['webdav', 'WebDAV'], ['ftp', 'FTP'], ['smb', 'SMB']].map(([k, label]) =>
+      '<button type="button" role="tab" aria-selected="' + (ui.adding === k) + '" data-ms-proto="' + k + '">' + label + '</button>').join('') + '</div>';
+}
+
+/** FTP : adresse, identifiant, mot de passe. Non chiffré : réseau local. */
+function ftpFormHTML() {
+  return '<div class="ms-flow" data-ms-form="ftp">' +
+    flowHead('share', tr('Ajouter un partage réseau'), tr('Le mot de passe reste sur cet appareil. Les vidéos sont lues directement sur le partage.')) + protoTabs() +
+    fieldRow(tr('Adresse'), tr('Le nom ou l’adresse du NAS, avec le port et le dossier si besoin, par exemple 192.168.1.10:21/video.'), (id) =>
+      '<input class="set-input" id="' + id + '" type="text" placeholder="192.168.1.10/video" data-ms-url autocomplete="off" spellcheck="false">', { stack: true }) +
+    fieldRow(tr('Nom d’utilisateur'), tr('Facultatif : sans identifiant, la connexion est anonyme.'), (id) => '<input class="set-input" id="' + id + '" type="text" data-ms-user autocomplete="username" spellcheck="false">', { stack: true }) +
+    fieldRow(tr('Mot de passe'), tr('FTP n’est pas chiffré : réserve-le à ton réseau local.'), (id) => '<input class="set-input" id="' + id + '" type="password" data-ms-pass autocomplete="current-password">', { stack: true }) +
+    formActions(tr('Se connecter')) + '</div>';
+}
+
+/** SMB : lu comme un dossier par le système (Windows, macOS, Linux), donc ajouté avec le sélecteur de dossier. */
+function smbHTML() {
+  return '<div class="ms-flow" data-ms-form="smb">' +
+    flowHead('share', tr('Ajouter un partage réseau'), tr('Un partage SMB (Windows, Synology, Freebox…) se lit comme un dossier de ton ordinateur.')) + protoTabs() +
+    '<ul class="ms-steps"><li>' + esc(tr('Windows : dans le sélecteur, ouvre « Réseau » puis ton NAS, ou tape \\\\NAS\\partage dans la barre d’adresse.')) + '</li>' +
+    '<li>' + esc(tr('macOS : connecte d’abord le partage dans le Finder (Aller › Se connecter au serveur, smb://NAS).')) + '</li>' +
+    '<li>' + esc(tr('Linux : monte le partage dans ton gestionnaire de fichiers.')) + '</li></ul>' +
+    formActions(tr('Choisir le dossier partagé')) + '</div>';
+}
+
+async function loginFtp() {
+  const form = detailEl.querySelector('[data-ms-form]');
+  const target = ftpTarget(form?.querySelector('[data-ms-url]')?.value || '');
+  if (!target) { say(tr('Adresse invalide.')); return; }
+  const user = (form?.querySelector('[data-ms-user]')?.value || '').trim();
+  const pass = form?.querySelector('[data-ms-pass]')?.value || '';
+  say(tr('Connexion…'));
+  const sv = { id: newServerId(), kind: 'ftp', name: target.host, url: ftpUrl(target), token: pass, userId: user, enabled: true, addedAt: Date.now() };
+  try {
+    // La lecture complète vérifie l'accès : le partage n'est ajouté que si elle réussit.
+    const { files } = await scanFtp(sv);
+    if (!files.length) { say(tr('Aucune vidéo trouvée dans ce dossier.')); return; }
+    ui.adding = '';
+    addServer(sv);
+    await runSync(sv);
+  } catch (err) {
+    say(errText(err, tr('Connexion impossible.')));
+  }
+}
+
+/** Lien direct : une adresse de vidéo ou un magnet, lu tout de suite (rien n'est ajouté à la médiathèque). */
+function linkFormHTML() {
+  const debrids = linkDebrids().map((s) => debridLabel(s.debrid));
+  return '<div class="ms-flow" data-ms-form="link">' +
+    flowHead('link', tr('Lire un lien'), tr('La vidéo se lance tout de suite, sans être ajoutée à ta médiathèque.')) +
+    fieldRow(tr('Adresse de la vidéo ou lien magnet'), debrids.length
+      ? tr('Un magnet passe par {kind} : il se lit s’il y est déjà en cache.', { kind: debrids.join(', ') })
+      : tr('Pour un lien magnet, ajoute d’abord Real-Debrid, AllDebrid ou TorBox à ta médiathèque.'), (id) =>
+      '<input class="set-input" id="' + id + '" type="url" placeholder="https://… ou magnet:?xt=…" data-ms-url autocomplete="off" spellcheck="false">', { stack: true }) +
+    '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + tr('Lire') + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div></div>';
+}
+
+async function playLink() {
+  const btn = detailEl.querySelector('[data-ms-form="link"] [data-ms-login]');
+  const link = parseDirectLink(detailEl.querySelector('[data-ms-form="link"] [data-ms-url]')?.value || '');
+  if (!link) { say(tr('Colle l’adresse d’une vidéo (http ou https) ou un lien magnet.')); return; }
+  say(link.kind === 'magnet' ? tr('Préparation par ton débrideur…') : tr('Ouverture…'));
+  if (btn) btn.disabled = true;
+  try {
+    const { stream, name } = await directStream(link);
+    const { playLinkStream } = await import('./playLink.js');
+    say('');
+    await playLinkStream(stream, { id: linkKey(link), name }, btn);
+  } catch (err) {
+    say(err instanceof Error && err.message ? err.message : tr('Lecture impossible.'));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 /** Kodi : l'adresse de son contrôle à distance par HTTP, son identifiant et son mot de passe. */
@@ -262,8 +343,11 @@ function debridFormHTML(p) {
 
 function flowHTML() {
   if (DAV_FLAVORS.includes(ui.adding)) return davFormHTML(ui.adding);
+  if (ui.adding === 'ftp') return ftpFormHTML();
+  if (ui.adding === 'smb') return smbHTML();
   if (DEBRID_LIBS.includes(ui.adding)) return debridFormHTML(ui.adding);
   if (ui.adding === 'kodi') return kodiFormHTML();
+  if (ui.adding === 'link') return linkFormHTML();
   if (ui.adding === 'jellyfin' || ui.adding === 'emby') {
     const label = KIND_LABEL[ui.adding];
     return '<div class="ms-flow" data-ms-form="' + ui.adding + '">' +
@@ -442,6 +526,9 @@ function submitForm() {
   if (DAV_FLAVORS.includes(kind)) loginDav(kind);
   else if (DEBRID_LIBS.includes(kind)) loginDebrid(kind);
   else if (kind === 'kodi') loginKodi();
+  else if (kind === 'link') playLink();
+  else if (kind === 'ftp') loginFtp();
+  else if (kind === 'smb') { ui.adding = ''; paint(); addFolder(); }
   else login(kind === 'emby' ? 'emby' : 'jellyfin');
 }
 
@@ -560,6 +647,7 @@ detailEl.addEventListener('click', (e) => {
   if (by('data-ms-cancel')) { e.preventDefault(); ui.peek = ''; ui.find = ''; ui.adding = ''; ui.plex = null; say(''); paint(); return; }
   if (by('data-ms-back')) { e.preventDefault(); ui.adding = getServers().length ? 'choose' : ''; say(''); paint(); return; }
   if (by('data-ms-login')) { e.preventDefault(); submitForm(); return; }
+  if ((el = by('data-ms-proto'))) { e.preventDefault(); ui.adding = el.getAttribute('data-ms-proto') || 'webdav'; say(''); paint(); detailEl.querySelector('[data-ms-proto][aria-selected="true"]')?.focus(); return; }
   if ((el = by('data-ms-plex-pick'))) { e.preventDefault(); const px = ui.plex && ui.plex.servers ? ui.plex.servers[Number(el.getAttribute('data-ms-plex-pick'))] : null; if (px) choosePlex(px); return; }
   if (by('data-ms-keep')) { e.preventDefault(); ui.confirm = ''; paint(); return; }
   const id = (attr) => { el = by(attr); return el ? el.getAttribute(attr) : ''; };
