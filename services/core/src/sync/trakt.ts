@@ -3,30 +3,41 @@
  * saisir sur trakt.tv/activate), jetons rafraîchis par le serveur. Les erreurs ne recopient jamais un jeton ni un corps.
  */
 
+import type { MediaType } from '../user/store.js';
+import type { RemoteData, RemotePush } from './merge.js';
+import {
+  bySeason,
+  chunks,
+  type DevicePoll,
+  type DeviceStart,
+  type FetchFn,
+  pushIds,
+  type ReadWant,
+  type ScrobbleAction,
+  type ScrobbleTarget,
+  ServiceError,
+  spaced,
+  type SyncProvider,
+} from './provider.js';
+import type { SyncTokens } from './types.js';
+
 const TRAKT_API = 'https://api.trakt.tv';
 const TIMEOUT_MS = 20_000;
 /** Taille d'une page pour les listes paginées (watchlist). */
 const PAGE_LIMIT = 500;
 const MAX_PAGES = 40;
 
-export type FetchFn = typeof fetch;
-
 export interface TraktApp {
   clientId: string;
   clientSecret: string;
 }
 
-export class TraktError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-  ) {
-    super(`trakt ${code}`);
-    this.name = 'TraktError';
-  }
-}
+/** Trakt limite les écritures à une par seconde et par utilisateur. */
+const POST_GAP_MS = 1100;
+const HISTORY_CHUNK = 250;
+const LIST_CHUNK = 250;
 
-export interface TraktIds {
+interface TraktIds {
   trakt?: number;
   slug?: string;
   imdb?: string | null;
@@ -41,25 +52,25 @@ interface TraktMedia {
   runtime?: number | null;
 }
 
-export interface TraktWatchedMovie {
+interface TraktWatchedMovie {
   last_watched_at?: string;
   movie: TraktMedia;
 }
 
-export interface TraktWatchedShow {
+interface TraktWatchedShow {
   last_watched_at?: string;
   show: TraktMedia;
   seasons?: { number: number; episodes?: { number: number; last_watched_at?: string }[] }[];
 }
 
-export interface TraktListItem {
+interface TraktListItem {
   listed_at?: string;
   type: 'movie' | 'show' | string;
   movie?: TraktMedia;
   show?: TraktMedia;
 }
 
-export interface TraktPlayback {
+interface TraktPlayback {
   progress: number;
   paused_at: string;
   type: 'movie' | 'episode' | string;
@@ -68,14 +79,14 @@ export interface TraktPlayback {
   episode?: { season: number; number: number; runtime?: number | null };
 }
 
-export interface TraktTokenResponse {
+interface TraktTokenResponse {
   access_token: string;
   refresh_token: string;
   expires_in: number;
   created_at: number;
 }
 
-export interface DeviceCode {
+interface DeviceCode {
   device_code: string;
   user_code: string;
   verification_url: string;
@@ -83,28 +94,26 @@ export interface DeviceCode {
   interval: number;
 }
 
-/** Issue d'une interrogation du code appareil (Trakt répond par des statuts HTTP). */
-export type DevicePoll =
-  | { status: 'ok'; tokens: TraktTokenResponse }
-  | { status: 'pending' | 'slow_down' | 'expired' | 'denied' | 'invalid' };
-
-export interface HistoryPush {
+interface HistoryPush {
   movies: { ids: TraktIds; watched_at?: string }[];
   shows: { ids: TraktIds; seasons: { number: number; episodes: { number: number; watched_at?: string }[] }[] }[];
 }
 
-export interface ListPush {
+interface ListPush {
   movies: { ids: TraktIds }[];
   shows: { ids: TraktIds }[];
 }
 
-export type ScrobbleAction = 'start' | 'pause' | 'stop';
+function tokensOfTrakt(r: TraktTokenResponse): SyncTokens {
+  const created = typeof r.created_at === 'number' ? r.created_at * 1000 : Date.now();
+  return { access: r.access_token, refresh: r.refresh_token, expiresAt: created + Math.max(0, r.expires_in) * 1000 };
+}
 
-export type ScrobbleTarget =
-  | { kind: 'movie'; ids: TraktIds }
-  | { kind: 'episode'; show: TraktIds; season: number; episode: number };
+const typeOf = (t: string): MediaType => (t === 'movie' ? 'movie' : 'series');
 
-export class TraktClient {
+export class TraktClient implements SyncProvider {
+  readonly service = 'trakt' as const;
+
   constructor(
     private readonly app: TraktApp,
     private readonly fetchFn: FetchFn,
@@ -130,7 +139,7 @@ export class TraktClient {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch {
-      throw new TraktError(0, 'network');
+      throw new ServiceError(0, 'network');
     }
   }
 
@@ -138,20 +147,21 @@ export class TraktClient {
     const res = await this.raw(path, init);
     if (!res.ok) {
       await res.body?.cancel().catch(() => {});
-      throw new TraktError(res.status, res.status === 401 ? 'unauthorized' : res.status === 429 ? 'rate_limited' : `http_${res.status}`);
+      throw new ServiceError(res.status, res.status === 401 ? 'unauthorized' : res.status === 429 ? 'rate_limited' : `http_${res.status}`);
     }
     if (res.status === 204) return undefined as T;
     try {
       return (await res.json()) as T;
     } catch {
-      throw new TraktError(502, 'bad_json');
+      throw new ServiceError(502, 'bad_json');
     }
   }
 
   // ---------- Connexion ----------
 
-  deviceCode(): Promise<DeviceCode> {
-    return this.json<DeviceCode>('/oauth/device/code', { method: 'POST', body: { client_id: this.app.clientId } });
+  async deviceCode(): Promise<DeviceStart> {
+    const c = await this.json<DeviceCode>('/oauth/device/code', { method: 'POST', body: { client_id: this.app.clientId } });
+    return { deviceCode: c.device_code, userCode: c.user_code, verificationUrl: c.verification_url, expiresIn: c.expires_in, interval: c.interval };
   }
 
   async pollDevice(deviceCode: string): Promise<DevicePoll> {
@@ -161,9 +171,9 @@ export class TraktClient {
     });
     if (res.status === 200) {
       try {
-        return { status: 'ok', tokens: (await res.json()) as TraktTokenResponse };
+        return { status: 'ok', tokens: tokensOfTrakt((await res.json()) as TraktTokenResponse) };
       } catch {
-        throw new TraktError(502, 'bad_json');
+        throw new ServiceError(502, 'bad_json');
       }
     }
     await res.body?.cancel().catch(() => {});
@@ -174,12 +184,12 @@ export class TraktClient {
       case 409: return { status: 'invalid' };
       case 410: return { status: 'expired' };
       case 418: return { status: 'denied' };
-      default: throw new TraktError(res.status, `http_${res.status}`);
+      default: throw new ServiceError(res.status, `http_${res.status}`);
     }
   }
 
-  refresh(refreshToken: string): Promise<TraktTokenResponse> {
-    return this.json<TraktTokenResponse>('/oauth/token', {
+  async refresh(refreshToken: string): Promise<SyncTokens> {
+    const r = await this.json<TraktTokenResponse>('/oauth/token', {
       method: 'POST',
       body: {
         refresh_token: refreshToken,
@@ -189,6 +199,7 @@ export class TraktClient {
         grant_type: 'refresh_token',
       },
     });
+    return tokensOfTrakt(r);
   }
 
   async revoke(token: string): Promise<void> {
@@ -203,20 +214,22 @@ export class TraktClient {
 
   // ---------- Lecture ----------
 
-  lastActivities(token: string): Promise<Record<string, unknown>> {
-    return this.json<Record<string, unknown>>('/sync/last_activities', { token });
+  /** Dernières activités utiles (vus, liste), en une chaîne comparable. */
+  async activity(token: string): Promise<string> {
+    const a = await this.json<Record<string, unknown>>('/sync/last_activities', { token });
+    return JSON.stringify({ m: a.movies, e: a.episodes, s: a.shows, w: a.watchlist });
   }
 
-  watchedMovies(token: string): Promise<TraktWatchedMovie[]> {
+  private watchedMovies(token: string): Promise<TraktWatchedMovie[]> {
     return this.json<TraktWatchedMovie[]>('/sync/watched/movies', { token });
   }
 
-  watchedShows(token: string): Promise<TraktWatchedShow[]> {
+  private watchedShows(token: string): Promise<TraktWatchedShow[]> {
     return this.json<TraktWatchedShow[]>('/sync/watched/shows', { token });
   }
 
   /** Watchlist complète (films et séries), page par page. */
-  async watchlist(token: string): Promise<TraktListItem[]> {
+  private async watchlist(token: string): Promise<TraktListItem[]> {
     return [...(await this.watchlistOf(token, 'movies')), ...(await this.watchlistOf(token, 'shows'))];
   }
 
@@ -226,7 +239,7 @@ export class TraktClient {
       const res = await this.raw(`/sync/watchlist/${type}?page=${page}&limit=${PAGE_LIMIT}`, { token });
       if (!res.ok) {
         await res.body?.cancel().catch(() => {});
-        throw new TraktError(res.status, res.status === 401 ? 'unauthorized' : `http_${res.status}`);
+        throw new ServiceError(res.status, res.status === 401 ? 'unauthorized' : `http_${res.status}`);
       }
       const items: unknown = await res.json().catch(() => []);
       if (!Array.isArray(items) || items.length === 0) break;
@@ -237,22 +250,77 @@ export class TraktClient {
     return out;
   }
 
-  playback(token: string): Promise<TraktPlayback[]> {
+  private playback(token: string): Promise<TraktPlayback[]> {
     return this.json<TraktPlayback[]>('/sync/playback?extended=full', { token });
   }
 
   // ---------- Écriture ----------
 
-  async addHistory(token: string, push: HistoryPush): Promise<void> {
+  private async addHistory(token: string, push: HistoryPush): Promise<void> {
     await this.json('/sync/history', { method: 'POST', token, body: push });
   }
 
-  async addWatchlist(token: string, push: ListPush): Promise<void> {
+  private async addWatchlist(token: string, push: ListPush): Promise<void> {
     await this.json('/sync/watchlist', { method: 'POST', token, body: push });
   }
 
-  async removeWatchlist(token: string, push: ListPush): Promise<void> {
+  private async removeWatchlist(token: string, push: ListPush): Promise<void> {
     await this.json('/sync/watchlist/remove', { method: 'POST', token, body: push });
+  }
+
+  async read(token: string, want: ReadWant): Promise<RemoteData> {
+    const data: RemoteData = { watchedMovies: [], watchedShows: [], list: [], playback: [] };
+    if (want.history) {
+      for (const m of await this.watchedMovies(token)) {
+        if (m?.movie?.ids) data.watchedMovies.push({ ids: m.movie.ids, title: m.movie.title ?? '', ...(m.last_watched_at ? { at: m.last_watched_at } : {}) });
+      }
+      for (const s of await this.watchedShows(token)) {
+        if (!s?.show?.ids) continue;
+        const episodes = (s.seasons ?? []).flatMap((season) =>
+          (season.episodes ?? []).map((e) => ({ season: season.number, episode: e.number, ...(e.last_watched_at ? { at: e.last_watched_at } : {}) })),
+        );
+        data.watchedShows.push({ ids: s.show.ids, title: s.show.title ?? '', episodes });
+      }
+    }
+    if (want.watchlist) {
+      for (const l of await this.watchlist(token)) {
+        const media = l.type === 'movie' ? l.movie : l.type === 'show' ? l.show : undefined;
+        if (media?.ids) data.list.push({ type: typeOf(l.type), ids: media.ids, title: media.title ?? '', ...(l.listed_at ? { at: l.listed_at } : {}) });
+      }
+    }
+    if (want.playback) {
+      for (const p of await this.playback(token)) {
+        if (p.type === 'movie' && p.movie?.ids) {
+          data.playback.push({ type: 'movie', ids: p.movie.ids, title: p.movie.title ?? '', progress: p.progress, pausedAt: p.paused_at, runtimeMin: p.movie.runtime ?? null });
+        } else if (p.type === 'episode' && p.show?.ids && p.episode) {
+          data.playback.push({
+            type: 'series', ids: p.show.ids, title: p.show.title ?? '', season: p.episode.season, episode: p.episode.number,
+            progress: p.progress, pausedAt: p.paused_at, runtimeMin: p.episode.runtime ?? null,
+          });
+        }
+      }
+    }
+    return data;
+  }
+
+  /** Envois par paquets, une écriture par seconde. */
+  async push(token: string, push: RemotePush, _remote: RemoteData, sleep: (ms: number) => Promise<void>): Promise<void> {
+    const calls: (() => Promise<void>)[] = [];
+    for (const movies of chunks(push.history.movies, HISTORY_CHUNK)) {
+      const body: HistoryPush = { movies: movies.map((m) => ({ ids: pushIds(m.ids), watched_at: m.at })), shows: [] };
+      calls.push(() => this.addHistory(token, body));
+    }
+    for (const shows of chunks(push.history.shows, Math.max(1, Math.floor(HISTORY_CHUNK / 10)))) {
+      const body: HistoryPush = { movies: [], shows: shows.map((s) => ({ ids: pushIds(s.ids), seasons: bySeason(s.episodes) })) };
+      calls.push(() => this.addHistory(token, body));
+    }
+    const listBody = (items: RemotePush['listAdd']): ListPush => ({
+      movies: items.filter((i) => i.type === 'movie').map((i) => ({ ids: pushIds(i.ids) })),
+      shows: items.filter((i) => i.type === 'series').map((i) => ({ ids: pushIds(i.ids) })),
+    });
+    for (const part of chunks(push.listAdd, LIST_CHUNK)) calls.push(() => this.addWatchlist(token, listBody(part)));
+    for (const part of chunks(push.listRemove, LIST_CHUNK)) calls.push(() => this.removeWatchlist(token, listBody(part)));
+    await spaced(calls, POST_GAP_MS, sleep);
   }
 
   async scrobble(token: string, action: ScrobbleAction, target: ScrobbleTarget, progress: number): Promise<void> {
@@ -263,6 +331,6 @@ export class TraktClient {
     const res = await this.raw(`/scrobble/${action}`, { method: 'POST', token, body });
     await res.body?.cancel().catch(() => {});
     // 409 : déjà scrobblé il y a peu (Trakt ignore le doublon) ; ce n'est pas une erreur.
-    if (!res.ok && res.status !== 409) throw new TraktError(res.status, res.status === 401 ? 'unauthorized' : `http_${res.status}`);
+    if (!res.ok && res.status !== 409) throw new ServiceError(res.status, res.status === 401 ? 'unauthorized' : `http_${res.status}`);
   }
 }

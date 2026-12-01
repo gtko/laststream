@@ -1,6 +1,7 @@
-/* Carte « Trakt et Simkl » des réglages (LAST-1684), par profil. Connexion par code : l'app affiche un code court (et
- * un QR code, pratique depuis la TV) à saisir sur trakt.tv/activate depuis un téléphone ; le serveur garde les jetons.
- * Ensuite : options (vus, Ma liste, en cours de lecture, reprises), synchro à la demande, déliaison. */
+/* Cartes « Trakt » et « Simkl » des réglages (LAST-1684), par profil. Connexion par code : l'app affiche un code court (et
+ * un QR code, pratique depuis la TV) à saisir sur le site du service depuis un téléphone ; le serveur garde les jetons.
+ * Ensuite : options (vus, Ma liste, en cours de lecture, reprises), synchro à la demande, déliaison. Chaque service a sa
+ * carte, visible dès que le propriétaire du serveur a posé ses identifiants. */
 import { auth, canAdmin, isServerMode, refreshRemote } from '../data/auth';
 import { getSyncState, pollDevice, runSync, setSyncOptions, startDevice, unlinkSync } from '../data/syncApi';
 import { confirmDialog } from './admin-dialog.js';
@@ -11,24 +12,34 @@ import { esc } from './util.js';
 import { t as tr, intlLocale } from '../i18n';
 import '../styles/sync.css';
 
-/** État de la carte : services lus sur le serveur, connexion en cours, message. */
-const ui = { services: null, device: null, timer: 0, busy: false, msg: '', msgBad: false };
+const SERVICES = ['trakt', 'simkl'];
+const NAMES = { trakt: 'Trakt', simkl: 'Simkl' };
+
+/** État des cartes : services lus sur le serveur, connexion en cours (un service à la fois), messages par service. */
+const ui = { services: null, device: null, timer: 0, busy: {}, msg: {} };
 
 const profileId = () => (auth.profile ? auth.profile.id : '');
 const slot = () => detailEl.querySelector('[data-sync-slot]');
+const cardOf = (service) => slot()?.querySelector('[data-sync-service="' + service + '"]') || null;
 
-const ERROR_TEXT = {
-  reconnect: tr('Trakt a refusé l’accès : reconnecte le compte.'),
-  unavailable: tr('Trakt ne répond pas pour le moment. Nouvel essai plus tard.'),
-  busy: tr('Une synchro est déjà en cours.'),
-};
+function errorText(code, s) {
+  const name = NAMES[s];
+  if (code === 'reconnect') return tr('{s} a refusé l’accès : reconnecte le compte.', { s: name });
+  if (code === 'busy') return tr('Une synchro est déjà en cours.');
+  return tr('{s} ne répond pas pour le moment. Nouvel essai plus tard.', { s: name });
+}
 
-const OPTIONS = [
-  ['history', tr('Films et épisodes vus'), tr('Dans les deux sens. Rien n’est jamais retiré de l’historique par la synchro.')],
-  ['watchlist', tr('« Ma liste » ↔ watchlist'), tr('Un ajout ou un retrait d’un côté est repris de l’autre.')],
-  ['scrobble', tr('En cours de lecture'), tr('Trakt affiche ce que tu regardes, et le marque vu à la fin.')],
-  ['playback', tr('Reprendre la lecture'), tr('Un film mis en pause dans une autre app reprend au bon endroit ici.')],
-];
+function options(s) {
+  const name = NAMES[s];
+  return [
+    ['history', tr('Films et épisodes vus'), tr('Dans les deux sens. Rien n’est jamais retiré de l’historique par la synchro.')],
+    s === 'simkl'
+      ? ['watchlist', tr('« Ma liste » ↔ « Plan to Watch »'), tr('Un ajout ou un retrait d’un côté est repris de l’autre. Les titres en cours ou terminés sur Simkl gardent leur statut.')]
+      : ['watchlist', tr('« Ma liste » ↔ watchlist'), tr('Un ajout ou un retrait d’un côté est repris de l’autre.')],
+    ['scrobble', tr('En cours de lecture'), tr('{s} affiche ce que tu regardes, et le marque vu à la fin.', { s: name })],
+    ['playback', tr('Reprendre la lecture'), tr('Un film mis en pause dans une autre app reprend au bon endroit ici.')],
+  ];
+}
 
 function ago(iso) {
   if (!iso) return tr('jamais');
@@ -38,9 +49,9 @@ function ago(iso) {
   return new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function sw(key, on) {
+function sw(s, key, label, on) {
   return '<button type="button" class="set-switch" role="switch" data-sync-opt="' + key + '" aria-checked="' + (on ? 'true' : 'false') + '"' +
-    (ui.busy ? ' disabled' : '') + ' aria-label="' + esc(OPTIONS.find((o) => o[0] === key)[1]) + '"><span class="set-switch-k"></span></button>';
+    (ui.busy[s] ? ' disabled' : '') + ' aria-label="' + esc(label) + '"><span class="set-switch-k"></span></button>';
 }
 
 function row(label, desc, control) {
@@ -48,60 +59,74 @@ function row(label, desc, control) {
     (desc ? '<span class="set-row-d">' + esc(desc) + '</span>' : '') + '</div><div class="set-row-c">' + control + '</div></div>';
 }
 
-const msgHTML = () => (ui.msg ? '<p class="set-hint sync-msg' + (ui.msgBad ? ' is-bad' : '') + '" role="status">' + esc(ui.msg) + '</p>' : '<p class="set-hint sync-msg" role="status"></p>');
+function msgHTML(s) {
+  const m = ui.msg[s];
+  return m && m.text ? '<p class="set-hint sync-msg' + (m.bad ? ' is-bad' : '') + '" role="status">' + esc(m.text) + '</p>' : '<p class="set-hint sync-msg" role="status"></p>';
+}
 
 function deviceHTML(d) {
   const url = d.verificationUrl;
   return '<div class="sync-device">' +
     '<div class="sync-device-t"><p class="set-hint">' + tr('Sur ton téléphone ou ton ordinateur, ouvre') + ' <a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url.replace(/^https?:\/\//, '')) + '</a> ' + tr('et saisis ce code :') + '</p>' +
     '<p class="sync-code" aria-label="' + esc(tr('Code à saisir')) + '">' + esc(d.userCode) + '</p>' +
-    '<p class="set-hint">' + tr('En attente de ta validation sur Trakt…') + '</p>' +
+    '<p class="set-hint">' + esc(tr('En attente de ta validation sur {s}…', { s: NAMES[d.service] })) + '</p>' +
     '<div class="set-actions"><button type="button" class="btn btn-ghost btn-sm" data-sync-cancel>' + tr('Annuler') + '</button></div></div>' +
     '<div class="sync-qr" data-sync-qr aria-hidden="true"></div></div>';
 }
 
-function traktHTML(s) {
-  if (!s.configured) {
-    return '<p class="set-hint">' + (canAdmin()
-      ? tr('Pour activer Trakt, pose le Client ID et le Client Secret de ton application Trakt dans Administration › Plateforme › Clés des services.')
-      : tr('Trakt n’est pas encore activé sur ce serveur.')) + '</p>';
+function bodyHTML(s, st) {
+  const name = NAMES[s];
+  if (!st.configured) {
+    return '<p class="set-hint">' + esc(canAdmin()
+      ? (s === 'simkl'
+        ? tr('Pour activer Simkl, pose le Client ID de ton application Simkl (et son Client Secret s’il en a un) dans Administration › Plateforme › Clés des services.')
+        : tr('Pour activer Trakt, pose le Client ID et le Client Secret de ton application Trakt dans Administration › Plateforme › Clés des services.'))
+      : tr('{s} n’est pas encore activé sur ce serveur.', { s: name })) + '</p>';
   }
-  if (ui.device) return deviceHTML(ui.device);
-  const link = s.link;
+  if (ui.device && ui.device.service === s) return deviceHTML(ui.device);
+  const link = st.link;
+  const busy = ui.busy[s] ? ' disabled' : '';
   if (!link) {
-    return '<p class="set-hint">' + tr('Relie ce profil à ton compte Trakt : tes films et séries vus, ta watchlist et ce que tu regardes restent les mêmes partout. Chaque profil a son propre compte.') + '</p>' +
-      msgHTML() + '<div class="set-actions"><button type="button" class="btn btn-primary" data-sync-connect' + (ui.busy ? ' disabled' : '') + '>' + tr('Connecter Trakt') + '</button></div>';
+    return '<p class="set-hint">' + esc(tr('Relie ce profil à ton compte {s} : tes films et séries vus, ta liste et ce que tu regardes restent les mêmes partout. Chaque profil a son propre compte.', { s: name })) + '</p>' +
+      msgHTML(s) + '<div class="set-actions"><button type="button" class="btn btn-primary" data-sync-connect' + (busy || (ui.device ? ' disabled' : '')) + '>' + esc(tr('Connecter {s}', { s: name })) + '</button></div>';
   }
-  const err = link.lastError ? ERROR_TEXT[link.lastError] || ERROR_TEXT.unavailable : '';
-  return row(tr('Compte Trakt'), err, '<span class="set-val">' + esc(link.username || tr('connecté')) + '</span>') +
+  const err = link.lastError ? errorText(link.lastError, s) : '';
+  return row(tr('Compte {s}', { s: name }), err, '<span class="set-val">' + esc(link.username || tr('connecté')) + '</span>') +
     row(tr('Dernière synchro'), '', '<span class="set-val">' + esc(ago(link.lastSyncAt)) + '</span>') +
-    OPTIONS.map(([k, l, d]) => row(l, d, sw(k, link.options[k]))).join('') + msgHTML() +
+    options(s).map(([k, l, d]) => row(l, d, sw(s, k, l, link.options[k]))).join('') + msgHTML(s) +
     '<div class="set-actions">' +
     (link.lastError === 'reconnect' ? '<button type="button" class="btn btn-primary btn-sm" data-sync-connect>' + tr('Reconnecter') + '</button>' : '') +
-    '<button type="button" class="btn btn-ghost btn-sm" data-sync-run' + (ui.busy ? ' disabled' : '') + '>' + tr('Synchroniser maintenant') + '</button>' +
-    '<button type="button" class="btn btn-ghost btn-sm sub-danger" data-sync-unlink' + (ui.busy ? ' disabled' : '') + '>' + tr('Déconnecter') + '</button></div>';
+    '<button type="button" class="btn btn-ghost btn-sm" data-sync-run' + busy + '>' + tr('Synchroniser maintenant') + '</button>' +
+    '<button type="button" class="btn btn-ghost btn-sm sub-danger" data-sync-unlink' + busy + '>' + tr('Déconnecter') + '</button></div>';
+}
+
+function cardHTML(s, st) {
+  // Simkl demande d'être cité là où ses données apparaissent.
+  const credit = s === 'simkl' ? '<p class="set-hint sync-credit">' + tr('Synchro assurée par') + ' <a href="https://simkl.com" target="_blank" rel="noopener noreferrer">Simkl</a></p>' : '';
+  return card(NAMES[s], bodyHTML(s, st) + credit, {
+    attrs: 'id="sync-card-' + s + '" data-sync-service="' + s + '"',
+    desc: tr('Synchro de l’historique, de « Ma liste » et de la lecture en cours.'),
+  });
 }
 
 function paint() {
   const el = slot();
   if (!el || !ui.services) return;
-  const trakt = ui.services.trakt;
-  // Rien à montrer à un profil quand le serveur n'a pas Trakt (sauf au propriétaire, pour qu'il sache quoi poser).
-  if (!trakt.configured && !canAdmin()) { el.innerHTML = ''; return; }
+  // Rien à montrer à un profil pour un service que le serveur n'a pas (sauf au propriétaire, pour qu'il sache quoi poser).
+  const html = SERVICES.filter((s) => ui.services[s] && (ui.services[s].configured || canAdmin())).map((s) => cardHTML(s, ui.services[s])).join('');
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques (nom, code, adresse) échappés par esc
-  el.innerHTML = card(tr('Trakt'), traktHTML(trakt), { attrs: 'id="sync-card"', desc: tr('Synchro de l’historique, de « Ma liste » et de la lecture en cours.') }) ;
+  el.innerHTML = html;
   const qr = el.querySelector('[data-sync-qr]');
-  if (qr && ui.device) qr.appendChild(qrSvg(ui.device.verificationUrl, tr('QR code vers la page Trakt')));
+  if (qr && ui.device) qr.appendChild(qrSvg(ui.device.verificationUrlComplete || ui.device.verificationUrl, tr('QR code vers la page {s}', { s: NAMES[ui.device.service] })));
 }
 
-function say(text, bad = false) {
-  ui.msg = text;
-  ui.msgBad = bad;
-  const m = slot()?.querySelector('.sync-msg');
+function say(s, text, bad = false) {
+  ui.msg[s] = { text, bad };
+  const m = cardOf(s)?.querySelector('.sync-msg');
   if (m) { m.textContent = text; m.classList.toggle('is-bad', bad); } else paint();
 }
 
-/** Monte la carte dans son emplacement (appelée après chaque rendu de la page des réglages). */
+/** Monte les cartes dans leur emplacement (appelée après chaque rendu de la page des réglages). */
 export async function mountSyncCard() {
   if (!isServerMode() || !slot()) return;
   if (ui.device && ui.device.profileId !== profileId()) stopDevice();
@@ -119,18 +144,18 @@ function stopDevice() {
   ui.device = null;
 }
 
-async function connect() {
-  ui.busy = true;
+async function connect(s) {
+  ui.busy[s] = true;
   paint();
   try {
-    ui.device = { ...(await startDevice(profileId(), 'trakt')), profileId: profileId() };
-    ui.busy = false;
+    ui.device = { ...(await startDevice(profileId(), s)), service: s, profileId: profileId() };
+    ui.busy[s] = false;
     paint();
     schedulePoll(ui.device.interval);
   } catch {
-    ui.busy = false;
+    ui.busy[s] = false;
     ui.device = null;
-    say(tr('Impossible de joindre Trakt pour le moment.'), true);
+    say(s, tr('Impossible de joindre {s} pour le moment.', { s: NAMES[s] }), true);
   }
 }
 
@@ -143,12 +168,13 @@ async function poll() {
   const d = ui.device;
   if (!d) return;
   if (!slot() || d.profileId !== profileId()) { stopDevice(); return; } // page quittée ou profil changé
+  const s = d.service;
   let res;
   try {
-    res = await pollDevice(profileId(), 'trakt', d.pending);
+    res = await pollDevice(profileId(), s, d.pending);
   } catch (err) {
     // Code refusé (scellé pour un autre profil, altéré) : on arrête ; coupure réseau : on réessaie plus lentement.
-    if (err && err.status === 400) { stopDevice(); paint(); say(tr('Le code a expiré. Recommence.'), true); return; }
+    if (err && err.status === 400) { stopDevice(); paint(); say(s, tr('Le code a expiré. Recommence.'), true); return; }
     schedulePoll(d.interval * 2);
     return;
   }
@@ -158,14 +184,13 @@ async function poll() {
   stopDevice();
   if (res.status !== 'connected') {
     paint();
-    say(res.status === 'denied' ? tr('Connexion refusée sur Trakt.') : tr('Le code a expiré. Recommence.'), true);
+    say(s, res.status === 'denied' ? tr('Connexion refusée sur {s}.', { s: NAMES[s] }) : tr('Le code a expiré. Recommence.'), true);
     return;
   }
-  ui.services.trakt.link = res.link || null;
-  ui.msg = tr('Compte relié. Première synchro en cours…');
-  ui.msgBad = false;
+  ui.services[s].link = res.link || null;
+  ui.msg[s] = { text: tr('Compte relié. Première synchro en cours…'), bad: false };
   paint();
-  await syncNow(true);
+  await syncNow(s, true);
 }
 
 const countsText = (c) => {
@@ -178,55 +203,56 @@ const countsText = (c) => {
   return parts.length ? tr('Synchro faite : {v}.', { v: parts.join(', ') }) : tr('Tout était déjà à jour.');
 };
 
-async function syncNow(force) {
-  ui.busy = true;
+async function syncNow(s, force) {
+  ui.busy[s] = true;
   paint();
   try {
-    const res = await runSync(profileId(), 'trakt', force);
-    ui.services.trakt.link = res.link || ui.services.trakt.link;
-    ui.busy = false;
+    const res = await runSync(profileId(), s, force);
+    ui.services[s].link = res.link || ui.services[s].link;
+    ui.busy[s] = false;
     paint();
-    say(res.unchanged ? tr('Tout était déjà à jour.') : countsText(res.counts));
+    say(s, res.unchanged ? tr('Tout était déjà à jour.') : countsText(res.counts));
     if (!res.unchanged) void refreshRemote().catch(() => undefined);
   } catch (err) {
-    ui.busy = false;
+    ui.busy[s] = false;
     const code = err && typeof err.code === 'string' ? err.code.replace(/^sync_/, '') : '';
     try { ui.services = (await getSyncState(profileId())).services; } catch { /* état inchangé */ }
     paint();
-    say(ERROR_TEXT[code] || ERROR_TEXT.unavailable, true);
+    say(s, errorText(code, s), true);
   }
 }
 
-async function toggle(btn) {
-  const link = ui.services?.trakt.link;
+async function toggle(s, btn) {
+  const link = ui.services?.[s]?.link;
   if (!link) return;
   const key = btn.dataset.syncOpt;
   const on = btn.getAttribute('aria-checked') !== 'true';
   btn.setAttribute('aria-checked', String(on));
   try {
-    const res = await setSyncOptions(profileId(), 'trakt', { [key]: on });
-    if (res.link) ui.services.trakt.link = res.link;
+    const res = await setSyncOptions(profileId(), s, { [key]: on });
+    if (res.link) ui.services[s].link = res.link;
   } catch {
     btn.setAttribute('aria-checked', String(!on));
     toast(tr('Réglage non enregistré.'));
   }
 }
 
-async function unlink() {
+async function unlink(s) {
+  const name = NAMES[s];
   const ok = await confirmDialog({
-    title: tr('Déconnecter Trakt ?'),
-    message: tr('La synchro s’arrête pour ce profil. Rien n’est effacé, ni ici ni sur Trakt.'),
+    title: tr('Déconnecter {s} ?', { s: name }),
+    message: tr('La synchro s’arrête pour ce profil. Rien n’est effacé, ni ici ni sur {s}.', { s: name }),
     confirmLabel: tr('Déconnecter'),
     danger: true,
   });
   if (!ok) return;
   try {
-    await unlinkSync(profileId(), 'trakt');
-    ui.services.trakt.link = null;
-    ui.msg = '';
+    await unlinkSync(profileId(), s);
+    ui.services[s].link = null;
+    ui.msg[s] = null;
     paint();
   } catch {
-    say(tr('Déconnexion impossible pour le moment.'), true);
+    say(s, tr('Déconnexion impossible pour le moment.'), true);
   }
 }
 
@@ -234,8 +260,10 @@ detailEl.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   const el = slot();
   if (!t || !el || !el.contains(t)) return;
-  if (t.closest('[data-sync-connect]')) { e.preventDefault(); void connect(); } else if (t.closest('[data-sync-cancel]')) { stopDevice(); paint(); } else if (t.closest('[data-sync-run]')) { e.preventDefault(); void syncNow(true); } else if (t.closest('[data-sync-unlink]')) { e.preventDefault(); void unlink(); } else {
+  const s = t.closest('[data-sync-service]')?.getAttribute('data-sync-service');
+  if (!s || !NAMES[s]) return;
+  if (t.closest('[data-sync-connect]')) { e.preventDefault(); void connect(s); } else if (t.closest('[data-sync-cancel]')) { stopDevice(); paint(); } else if (t.closest('[data-sync-run]')) { e.preventDefault(); void syncNow(s, true); } else if (t.closest('[data-sync-unlink]')) { e.preventDefault(); void unlink(s); } else {
     const opt = t.closest('[data-sync-opt]');
-    if (opt && !opt.disabled) { e.preventDefault(); void toggle(opt); }
+    if (opt && !opt.disabled) { e.preventDefault(); void toggle(s, opt); }
   }
 });
