@@ -250,10 +250,19 @@ describe('lastaddon-core par Service Binding', () => {
     assert.equal(sent.headers.get('x-laststream-client-ip'), '198.51.100.4');
     assert.equal(sent.headers.get('cf-connecting-ip'), null);
   });
+  it('upgrade WebSocket /remote/<id>/ws (télécommande) : relayé vers CORE avec le jeton', async () => {
+    const core = okCore(200, 'socket');
+    const id = 'A'.repeat(22);
+    const res = await call(makeEnv(core), `/remote/${id}/ws?t=jeton`, { headers: { upgrade: 'websocket' } });
+    assert.equal(res.status, 200);
+    assert.equal(core.calls.length, 1);
+    assert.equal(new URL(core.calls[0].url).pathname, `/remote/${id}/ws`);
+    assert.equal(new URL(core.calls[0].url).searchParams.get('t'), 'jeton');
+  });
   it('upgrade WebSocket sur un autre chemin : 426 sans appeler CORE', async () => {
     const core = okCore();
     const env = makeEnv(core);
-    const paths = ['/user/social/live/', '/user/social/live/x', '/user/social/live2', '/user/social', '/USER/SOCIAL/LIVE', '/party/abc', '/health'];
+    const paths = ['/user/social/live/', '/user/social/live/x', '/user/social/live2', '/user/social', '/USER/SOCIAL/LIVE', '/party/abc', '/remote/court/ws', '/remote/' + 'A'.repeat(22), '/health'];
     for (const path of paths) {
       const res = await call(env, path, { headers: { upgrade: 'websocket' } });
       assert.equal(res.status, 426, path);

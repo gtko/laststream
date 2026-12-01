@@ -46,8 +46,9 @@ const PART_SUFFIX: &str = "part";
 const FINAL_EXTENSIONS: [&str; 3] = ["mkv", "mp4", "bin"];
 const FOLDER_NAME: &str = "Laststream";
 /// Méthodes exécutées sur le fil de travail (`download-folder-pick` a son propre chemin, sur le fil de l'interface).
-const WORKER_METHODS: [&str; 9] = [
+const WORKER_METHODS: [&str; 10] = [
     "download-folder-get",
+    "download-folder-reveal",
     "download-open",
     "download-write",
     "download-truncate",
@@ -434,6 +435,15 @@ fn folder_get() -> Result<Value, DlError> {
     Ok(json!({ "ok": true, "path": path_text(&dir)?, "isDefault": is_default }))
 }
 
+/// Ouvre le dossier courant dans l'explorateur de fichiers, pour `download-folder-reveal` (écran Téléchargements).
+/// Aucun chemin ne vient de la page : seul le dossier réglé (ou celui par défaut) peut être ouvert. Créé s'il manque.
+fn folder_reveal() -> Result<Value, DlError> {
+    let (dir, _) = current_folder()?;
+    fs::create_dir_all(&dir).map_err(map_io)?;
+    open::that_detached(&dir).map_err(|_| IO)?;
+    Ok(json!({ "ok": true, "path": path_text(&dir)? }))
+}
+
 /// Vérifie qu'un dossier accepte une écriture : crée puis supprime `.dl-write-test`. Sinon `no_folder`. Un fichier de ce
 /// nom déjà présent n'est ni tronqué ni supprimé : on vérifie seulement qu'il s'ouvre en écriture.
 fn check_writable(dir: &Path) -> Result<(), DlError> {
@@ -515,6 +525,7 @@ fn run_worker(mut next: impl FnMut() -> Option<Job>, exec: impl Fn(&str, &Value)
 pub fn execute(method: &str, params: &Value) -> Value {
     let outcome = match method {
         "download-folder-get" => folder_get(),
+        "download-folder-reveal" => folder_reveal(),
         _ => current_folder().and_then(|(dir, _)| run_in(&dir, method, params)),
     };
     envelope(outcome)
@@ -964,6 +975,7 @@ mod tests {
         assert_eq!(wire["args"][0], "download-size");
         assert_eq!(wire["args"][1]["size"], 3);
         assert!(is_worker_method("download-finalize"));
+        assert!(is_worker_method("download-folder-reveal"));
         assert!(!is_worker_method("download-folder-pick"));
     }
 

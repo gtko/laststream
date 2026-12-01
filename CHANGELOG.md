@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.0.111 – 2026-12-01
+
+- LAST-1692 Lecteur : « Qui est à l'écran ? » en pause (casting du titre) (#106) — @gtko
+
+## v1.0.110 – 2026-12-01
+
+- LAST-1688 Interface plus belle et fluide : transitions partagées, teinte du fanart, bandes-annonces en fond, zéro écran blanc (#105) — @gtko
+- LAST-1689 Recherche en langage naturel dans la barre de recherche (#103) — @gtko
+- LAST-1687 Lecteur : réparer « Signaler un problème » et « Infos » (#102) — @gtko
+- LAST-1686 Lecteur ordinateur : fanart jusqu'à la première image au lieu d'une fenêtre transparente (#101) — @gtko
+- LAST-1685 Erreurs 502/504 : recommandations IA en lots, nouvel essai TMDB, pannes de services tiers comptées à part (#100) — @gtko
+- LAST-1683 Pont Capacitor : déclarer setNightMode (release bloquée) (#98) — @gtko
+
 ## v1.0.109 – 2026-12-01
 
 - LAST-1684 Synchro Simkl par profil sur le moteur Trakt (#99) — @gtko

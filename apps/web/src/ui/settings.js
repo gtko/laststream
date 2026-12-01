@@ -33,7 +33,7 @@ import {
   CATEGORIES, card, fieldRow, flip, isOn, navHTML, panelHTML, rowHTML, switchRow,
 } from './settings-ui.js';
 import { bindSettingsNav, syncNav } from './settings-nav.js';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast, toastError } from './dom.js';
 import { ambientOn } from './constants.js';
 import { esc } from './util.js';
 import { teardownFiche } from './fiche.js';
@@ -180,6 +180,13 @@ function syncPreferredPlayer() {
   anchor.insertAdjacentHTML('afterend', preferredCardHTML());
 }
 
+/** Téléphone télécommande (LAST-1690) : comptes du serveur seulement (l'appairage passe par le compte de l'écran). */
+function remoteCardHTML() {
+  if (!isServerMode()) return '';
+  return card(tr('Télécommande'), rowHTML(tr('Piloter avec mon téléphone'), tr('Un QR code à scanner : ton téléphone devient la télécommande de cet écran, sans compte à saisir.'),
+    () => '<button type="button" class="btn btn-ghost btn-sm" data-remote-open>' + tr('Afficher le QR code') + '</button>'));
+}
+
 function playbackPanel() {
   const platform = detectPlatform();
   const bw = getBandwidthSetting();
@@ -191,7 +198,7 @@ function playbackPanel() {
     // Propre à l'appareil (données mobiles, TV modeste) : jamais envoyé au compte.
     switchRow(tr('Bandes-annonces en fond'), tr('Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.'),
       ambientOn(), 'data-set-pref="ambient"')) +
-    playerCardHTML(platform) + (showPreferredPlayer(platform) ? preferredCardHTML() : '') + engineCardHTML(platform) +
+    playerCardHTML(platform) + (showPreferredPlayer(platform) ? preferredCardHTML() : '') + engineCardHTML(platform) + remoteCardHTML() +
     card(tr('Résolution'),
       fieldRow(tr('Résolution maximale'), tr('La source choisie d’office, en lecture comme en téléchargement, ne dépasse pas ce plafond tant qu’une source plus légère existe (moins de données). Tu peux toujours choisir une autre source à la main.'), (id) =>
         '<select class="set-input" id="' + id + '" data-set-pref="max-resolution">' + RESOLUTION_CAPS.map((c) => '<option value="' + c + '"' + (c === getResolutionCap() ? ' selected' : '') + '>' + esc(CAP_LABELS[c]) + '</option>').join('') + '</select>') +
@@ -579,6 +586,11 @@ detailEl.addEventListener('click', async (e) => {
   if (!(t instanceof Element) || !t.closest('.set-page')) return;
   const cat = t.closest('[data-set-cat]');
   if (cat) { e.preventDefault(); goCategory(cat.dataset.setCat); return; }
+  const remoteBtn = t.closest('[data-remote-open]');
+  if (remoteBtn) {
+    void import('./remoteDialog.js').then((m) => m.openRemoteDialog(remoteBtn)).catch((err) => toastError(tr('Télécommande indisponible.'), err, 'telecommande'));
+    return;
+  }
   const tg = t.closest('[data-set-toggle]');
   if (tg) {
     e.preventDefault();
