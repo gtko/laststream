@@ -20,7 +20,7 @@
   ];
   var PLUGINS = {
     LaststreamPlayer: ['isAvailable', 'open', 'update', 'addSubtitles', 'play', 'pause', 'seek', 'setRate', 'setAudioTrack',
-      'setSubtitleTrack', 'setSubtitleDelay', 'getState', 'close', 'minimize', 'expand', 'setSocial', 'setNotes', 'pushMessage'],
+      'setSubtitleTrack', 'setSubtitleDelay', 'getState', 'close', 'minimize', 'expand', 'setSocial', 'setNotes', 'pushMessage', 'setNightMode'],
     LaststreamDownloads: ['start', 'cancel', 'size', 'truncate', 'write', 'finalize', 'remove', 'usage', 'localPath',
       'requestNotifications', 'checkPermissions', 'requestPermissions'],
     LaststreamUpdate: ['getVersion', 'canInstall', 'install'],
