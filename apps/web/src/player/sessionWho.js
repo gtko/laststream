@@ -4,6 +4,7 @@ import { S } from './sessionState.js';
 import { closePlayer } from './sessionClose.js';
 import { minimizePlayer } from './sessionUi.js';
 import { shellHasFrames } from './shell';
+import { grabMpvFrame } from './mpvFrame.js';
 import { t as tr, tn } from '../i18n';
 
 /** Casting du titre avec photo : la reconnaissance ne compare qu'à ces personnes. */
@@ -44,7 +45,7 @@ function mpvSource(engine, root) {
   }
   return {
     async grab() {
-      const f = await engine.grabFrame(1280);
+      const f = await grabMpvFrame(engine, 1280);
       // atob plutôt qu'un fetch de data: (la politique de contenu de la coque peut le refuser).
       const bin = atob(f.data);
       const rgba = new Uint8ClampedArray(bin.length);

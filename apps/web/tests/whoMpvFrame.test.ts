@@ -1,6 +1,7 @@
 // « Qui est à l'écran ? » avec mpv (LAST-1692) : la coque annonce `frame`, la page demande l'image affichée par `mpv-frame`.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MpvEngine } from '../src/player/engines.js';
+import { grabMpvFrame } from '../src/player/mpvFrame.js';
 import { recordPlayerCapabilities, resetShell, shellHasFrames } from '../src/player/shell';
 
 afterEach(() => { resetShell(); vi.useRealTimers(); });
@@ -26,12 +27,12 @@ describe('capacité « frame » de la coque', () => {
   });
 });
 
-describe('MpvEngine.grabFrame', () => {
+describe('grabMpvFrame', () => {
   it('demande l’image et reçoit la bonne réponse, même si une autre arrive avant', async () => {
     const { ipc, sent, signal } = fakeShell();
     const engine = new MpvEngine(ipc, document.createElement('div'));
-    const first = engine.grabFrame(640);
-    const second = engine.grabFrame();
+    const first = grabMpvFrame(engine, 640);
+    const second = grabMpvFrame(engine, );
     const asks = sent.filter(([e]) => e === 'mpv-frame').map(([, a]) => a);
     expect(asks).toEqual([{ id: 1, maxWidth: 640 }, { id: 2, maxWidth: 1280 }]);
     signal('mpv-frame', { id: 2, width: 1, height: 1, data: 'AQID/w==' });
@@ -44,7 +45,7 @@ describe('MpvEngine.grabFrame', () => {
     vi.useFakeTimers();
     const { ipc } = fakeShell();
     const engine = new MpvEngine(ipc, document.createElement('div'));
-    const p = engine.grabFrame(1280, 1000);
+    const p = grabMpvFrame(engine, 1280, 1000);
     vi.advanceTimersByTime(1001);
     await expect(p).rejects.toThrow('frame-timeout');
   });
