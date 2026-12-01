@@ -157,6 +157,11 @@ export interface ProgressWrite {
    * lancement (agrégat title_starts). Absent (import Stremio) : aucun lancement compté.
    */
   country?: string;
+  /**
+   * Progression reprise d'un autre service (Stremio, Plex, Jellyfin…), pas une lecture faite ici : rangée comme un
+   * marquage (`manual`), hors historique des amis et hors rétrospective de l'année (LAST-1698).
+   */
+  imported?: boolean;
 }
 
 /** Un suivi peut aussi viser une personne (acteur, réalisateur) : pas de saison ni d'épisode. */
@@ -1102,7 +1107,7 @@ export class UserStore {
     this.db
       .prepare(
         `INSERT INTO progress (profile_id, type, title_ref, tmdb_id, imdb_id, season, episode, position_sec, duration_sec, updated_at, finished, manual)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(profile_id, type, title_ref, season, episode) DO UPDATE SET
            tmdb_id = COALESCE(excluded.tmdb_id, progress.tmdb_id),
            imdb_id = COALESCE(excluded.imdb_id, progress.imdb_id),
@@ -1110,7 +1115,7 @@ export class UserStore {
            duration_sec = excluded.duration_sec,
            updated_at = excluded.updated_at,
            finished = excluded.finished,
-           manual = 0
+           manual = excluded.manual
          WHERE excluded.updated_at >= progress.updated_at`,
       )
       .run(
@@ -1125,6 +1130,7 @@ export class UserStore {
         write.durationSec,
         write.updatedAt,
         write.finished ? 1 : 0,
+        write.imported === true ? 1 : 0,
       );
     if (country !== undefined && starts) {
       const day = utcDay(write.updatedAt);
