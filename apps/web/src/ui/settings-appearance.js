@@ -1,5 +1,6 @@
 /* Réglages > Apparence : cartes de thème (radiogroup, flèches du clavier) et panneau « Personnalisé »
  * (code couleur, teinte, luminosité, contraste du texte sombre, aperçu en direct). Styles : styles/settings-appearance.css. */
+import '../styles/settings-appearance.css'; // chargée avec la page Réglages (hors démarrage)
 import { applyTheme, CUSTOM_THEME_ID, isHexColor, onAccent, PRESETS, readTheme, resolveTheme, saveTheme } from '../data/theme';
 import { AA_TEXT, brightenForText, formatRatio, hexToHsl, hslToHex, textContrast } from '../data/color';
 import { isServerMode, pushPrefs } from '../data/auth';

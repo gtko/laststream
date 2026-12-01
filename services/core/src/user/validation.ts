@@ -203,6 +203,8 @@ export const stremioImportSchema = z.object({
 /** Paramètre `:itemId` d'un titre de bibliothèque : identifiant TMDB (chiffres) ou IMDb (tt…). */
 export const titleIdParam = z.union([z.string().regex(/^\d{1,10}$/), z.string().regex(/^tt\d{1,10}$/)]);
 
+/** Année d'une rétrospective (2000 à 2100). */
+export const yearParam = z.string().regex(/^\d{4}$/).transform(Number).pipe(z.number().int().min(2000).max(2100));
 export const tmdbIdParam = z.string().regex(/^\d{1,10}$/).transform(Number).pipe(TMDB_ID);
 
 /** Invitation sur un profil du foyer : durée facultative (24, 72 ou 168 heures ; 72 par défaut). */

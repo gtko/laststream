@@ -171,6 +171,25 @@ export interface WatchedTitleItem {
   lastWatchedAt: string;
 }
 
+/** Une lecture de la rétrospective de l'année : un film ou un épisode, lu dans l'app (jamais un marquage « vu » manuel). */
+export interface YearPlayItem {
+  type: MediaType;
+  tmdbId: number;
+  season: number;
+  episode: number;
+  /** Secondes regardées : la durée si terminé, sinon la position atteinte. */
+  watchedSec: number;
+  durationSec: number;
+  finished: boolean;
+  /** Dernière lecture (ISO). */
+  at: string;
+}
+
+/** Lectures gardées au plus par rétrospective (un an d'épisodes quotidiens tient largement dedans). */
+const YEAR_PLAYS_MAX = 20_000;
+/** Une lecture en cours compte à partir de 5 minutes regardées. */
+const YEAR_PLAY_MIN_SEC = 300;
+
 export interface WatchedWrite {
   profileId: string;
   type: MediaType;
@@ -297,6 +316,17 @@ interface ProgressRow {
   title_ref: string;
   tmdb_id: number | null;
   imdb_id: string | null;
+  season: number;
+  episode: number;
+  position_sec: number;
+  duration_sec: number;
+  updated_at: string;
+  finished: number;
+}
+
+interface YearPlayRow {
+  type: MediaType;
+  tmdb_id: number;
   season: number;
   episode: number;
   position_sec: number;
@@ -1167,6 +1197,41 @@ export class UserStore {
       watched: Number(row.watched),
       lastWatchedAt: row.last_watched_at,
     }));
+  }
+
+  /**
+   * Rétrospective de l'année (LAST-1691) : films et épisodes réellement lus dans l'app, dont la dernière lecture tombe
+   * dans [from, to[ (ISO). Les marquages « vu » manuels et les imports n'y sont pas (une saison marquée d'un coup ferait
+   * un faux record) ; une lecture en cours compte dès 5 minutes. Ordre chronologique, au plus YEAR_PLAYS_MAX lignes.
+   */
+  yearPlays(profileId: string, from: string, to: string): YearPlayItem[] {
+    const rows = this.db
+      .prepare(
+        `SELECT type, tmdb_id, season, episode, position_sec, duration_sec, updated_at, finished
+         FROM progress
+         WHERE profile_id = ? AND manual = 0 AND tmdb_id IS NOT NULL AND updated_at >= ? AND updated_at < ?
+           AND (finished = 1 OR position_sec >= ?)
+         ORDER BY updated_at, type, tmdb_id, season, episode
+         LIMIT ?`,
+      )
+      .all(profileId, from, to, YEAR_PLAY_MIN_SEC, YEAR_PLAYS_MAX) as unknown as YearPlayRow[];
+    return rows.map((row) => {
+      const duration = Math.max(0, Number(row.duration_sec) || 0);
+      const position = Math.max(0, Number(row.position_sec) || 0);
+      const finished = row.finished === 1;
+      // Terminé : toute la durée (la position peut s'arrêter au générique) ; sinon la position, bornée par la durée.
+      const watched = finished ? Math.max(duration, position) : duration > 0 ? Math.min(position, duration) : position;
+      return {
+        type: row.type,
+        tmdbId: Number(row.tmdb_id),
+        season: Number(row.season),
+        episode: Number(row.episode),
+        watchedSec: Math.round(watched),
+        durationSec: Math.round(duration),
+        finished,
+        at: row.updated_at,
+      };
+    });
   }
 
   /**
