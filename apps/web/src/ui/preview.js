@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { trailerLang } from '../data/trailers';
 import { getDetail } from './catalog.js';
-import { DWELL_MS, REDUCE, STILL, YT_ORIGIN } from './constants.js';
+import { DWELL_MS, REDUCE, STILL, YT_ORIGIN, ambientOn } from './constants.js';
 import { ICON } from './icons.js';
 import { app } from './dom.js';
 import { textFade } from './playback.js';
@@ -141,7 +141,7 @@ export function stopPreview() {
 }
 
 export async function startPreview(media) {
-  if (REDUCE || STILL || !media.isConnected || state.inDetail || !trailersAllowed()) return;
+  if (REDUCE || STILL || !media.isConnected || state.inDetail || !trailersAllowed() || !ambientOn()) return;
   const item = state.byKey.get(media.dataset.media);
   if (!item) return;
   const d = await getDetail(item);

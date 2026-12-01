@@ -104,3 +104,26 @@ export function splitBanned(list, isBanned) {
   for (const r of list || []) (isBanned(r) ? banned : keep).push(r);
   return { keep, banned };
 }
+
+/* Recherche en langage naturel (LAST-1689) : une requête qui ressemble à une description (« le film avec le robot qui
+ * tombe amoureux, années 80 ») déclenche en plus une recherche par l'IA. Indices : mots de liaison (qui, avec, où…),
+ * noms de genre (film, série…), décennies (années 80, 80s, 1985), ou une phrase longue. */
+const DESCRIBE_CUES = new Set([
+  // français
+  'qui', 'que', 'avec', 'ou', 'dont', 'quand', 'pendant', 'lequel', 'laquelle', 'parle', 'raconte', 'histoire', 'film', 'serie', 'dessin', 'anime', 'annees', 'acteur', 'actrice',
+  // anglais
+  'who', 'with', 'where', 'which', 'when', 'about', 'movie', 'show', 'series', 'cartoon', 'actor', 'actress',
+  // allemand, espagnol, italien, portugais
+  'mit', 'wo', 'con', 'donde', 'pelicula', 'dove', 'onde', 'filme',
+]);
+const DECADE = /^(?:\d0s|(?:19|20)\d\d|[1-9]0)$/;
+/** Mots à partir desquels une requête est toujours traitée comme une phrase. */
+const DESCRIBE_LONG = 7;
+
+/** La requête ressemble-t-elle à une description plutôt qu'à un titre ? (4 mots et un indice, ou 7 mots et plus). */
+export function looksLikeDescription(query) {
+  const words = normTitle(query).split(' ').filter(Boolean);
+  if (words.length >= DESCRIBE_LONG) return true;
+  if (words.length < 4) return false;
+  return words.some((w) => DESCRIBE_CUES.has(w) || DECADE.test(w));
+}

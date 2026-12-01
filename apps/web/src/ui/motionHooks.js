@@ -7,4 +7,6 @@ export const motionHooks = {
   returnView: () => {},
   /** @type {() => () => void} chargement d'une page : renvoie la fonction qui le termine */
   navProgress: () => () => {},
+  /** @type {(route: () => void) => void} changement d'adresse : transition partagée affiche → fiche (ui/viewMorph.js) */
+  nav: (route) => route(),
 };

@@ -52,6 +52,8 @@ export interface WorkerEnv {
   RL_TYPING?: RateLimitBinding;
   /** Budget quotidien global des appels MDBList (variable, entier) : absente, 800 (lt/quota.ts). */
   MDBLIST_DAILY_BUDGET?: string;
+  /** Budget quotidien global des appels au modèle de la recherche en langage naturel (entier) : absente, 3000 (lt/ai.ts). */
+  AI_DESCRIBE_DAILY_BUDGET?: string;
   /** Bucket R2 du catalogue TV et de l'EPG (alimenté par le Cron Trigger). */
   TV?: R2Bucket;
   /** Bucket R2 des fiches partagées (meta/<type>/<tmdbId>.json) : absent, fiches construites à chaque demande. */

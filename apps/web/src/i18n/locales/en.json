@@ -342,6 +342,7 @@
  "Aperçu du profil": "Profile preview",
  "Aperçu sur la barre": "Preview on the bar",
  "Aperçu vidéo sans son": "Silent video preview",
+ "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": "Silent video previews when hovering a poster, on the home screen and behind the title page. Always off in data saver mode.",
  "Apex": "Apex",
  "App": "App",
  "Appareil du compte": "Account device",
@@ -574,6 +575,7 @@
  "Bande-annonce avec son": "Trailer with sound",
  "Bande-annonce en arrière-plan, sans son": "Trailer in the background, muted",
  "Bande-annonce indisponible": "Trailer unavailable",
+ "Bandes-annonces en fond": "Background trailers",
  "Bandes-annonces et bonus": "Trailers and extras",
  "Bandes-annonces et synopsis": "Trailers and synopses",
  "Bannière": "Banner",
@@ -5159,5 +5161,12 @@
  "hors ligne": "offline",
  "{name} pilote Laststream": "{name} is controlling Laststream",
  "Écran connecté": "Screen connected",
- "Écran hors ligne": "Screen offline"
+ "Écran hors ligne": "Screen offline",
+ "D’après ta description": "Based on your description",
+ "IA": "AI",
+ "Je cherche d’après ta description…": "Searching from your description…",
+ "{n} titre trouvé d’après ta description\u0005{n} titres trouvés d’après ta description": {
+  "one": "{n} title found from your description",
+  "other": "{n} titles found from your description"
+ }
 }
