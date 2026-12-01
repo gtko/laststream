@@ -1191,6 +1191,41 @@ export const MIGRATIONS: readonly Migration[] = [
       );
     `,
   },
+  {
+    version: 41,
+    name: 'synchro Trakt et Simkl : identifiants des applications, comptes liés par profil',
+    sql: `
+      -- SQLite ne modifie pas une contrainte CHECK : la table est recréée avec la liste élargie, lignes conservées.
+      CREATE TABLE server_services_v41 (
+        field TEXT PRIMARY KEY CHECK (field IN ('tmdbToken', 'tmdbApiKey', 'mdblistApiKey', 'tvdbApiKey', 'tvdbPin', 'fanartApiKey', 'introdbApiKey', 'skipdbApiKey', 'animeskipClientId', 'openrouterApiKey', 'openrouterModel', 'traktClientId', 'traktClientSecret', 'simklClientId', 'simklClientSecret')),
+        sealed TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      INSERT INTO server_services_v41 (field, sealed, updated_at) SELECT field, sealed, updated_at FROM server_services;
+      DROP TABLE server_services;
+      ALTER TABLE server_services_v41 RENAME TO server_services;
+
+      -- Un compte Trakt ou Simkl lié à un profil. sealed : jetons chiffrés (jamais renvoyés au client). options : choix du
+      -- profil (historique, liste, scrobbling). state : curseurs et instantané de la dernière synchro (fusion à trois voies).
+      CREATE TABLE profile_sync (
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        service TEXT NOT NULL CHECK (service IN ('trakt', 'simkl')),
+        sealed TEXT NOT NULL,
+        username TEXT,
+        options TEXT NOT NULL DEFAULT '{}',
+        state TEXT NOT NULL DEFAULT '{}',
+        last_sync_at TEXT,
+        last_error TEXT,
+        -- Synchro en cours jusqu'à cette date (bail) : deux appareils ne lancent pas deux synchros à la fois.
+        run_until TEXT,
+        -- Dernier scrobble envoyé (titre, date) : « en cours de lecture » n'est pas renvoyé toutes les 10 s.
+        scrobble TEXT,
+        connected_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (profile_id, service)
+      );
+    `,
+  },
 ];
 
 /**

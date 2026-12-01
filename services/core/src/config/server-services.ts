@@ -24,9 +24,19 @@ export const SERVER_SERVICE_FIELDS = [
   'animeskipClientId',
   'openrouterApiKey',
   'openrouterModel',
+  'traktClientId',
+  'traktClientSecret',
+  'simklClientId',
+  'simklClientSecret',
 ] as const;
 
 export type ServerServiceField = (typeof SERVER_SERVICE_FIELDS)[number];
+
+/**
+ * Identifiants des applications de synchronisation (Trakt, Simkl). Propres au serveur : ils ne rejoignent jamais la
+ * configuration d'un compte (withServerServices les ignore) et ne servent qu'aux routes /user/…/sync.
+ */
+export const SYNC_SERVICE_FIELDS: ReadonlySet<ServerServiceField> = new Set(['traktClientId', 'traktClientSecret', 'simklClientId', 'simklClientSecret']);
 
 /** Champ non secret : sa valeur sort en clair dans l'état (nom de modèle, pas une clé). */
 const PUBLIC_FIELDS: ReadonlySet<ServerServiceField> = new Set(['openrouterModel']);
@@ -44,6 +54,10 @@ const SERVER_SERVICE_ENV: Record<ServerServiceField, string> = {
   introdbApiKey: 'INTRODB_API_KEY',
   skipdbApiKey: 'SKIPDB_API_KEY',
   animeskipClientId: 'ANIMESKIP_CLIENT_ID',
+  traktClientId: 'TRAKT_CLIENT_ID',
+  traktClientSecret: 'TRAKT_CLIENT_SECRET',
+  simklClientId: 'SIMKL_CLIENT_ID',
+  simklClientSecret: 'SIMKL_CLIENT_SECRET',
 };
 
 /** Libellé de dérivation de la clé de chiffrement des clés serveur (distinct de celui des configurations de compte). */
@@ -221,11 +235,11 @@ export async function withServerServices(config: Config, env: ServerServicesEnv)
   const server = await getServerServices(env);
   let services: Config['services'] | undefined;
   for (const field of SERVER_SERVICE_FIELDS) {
-    if (field === 'tvdbApiKey' || field === 'tvdbPin') continue;
+    if (field === 'tvdbApiKey' || field === 'tvdbPin' || SYNC_SERVICE_FIELDS.has(field)) continue;
     const value = server[field];
     if (value === undefined) continue;
     services ??= { ...config.services };
-    services[field] = value;
+    (services as Record<string, unknown>)[field] = value;
   }
   if (server.tvdbApiKey !== undefined) {
     services ??= { ...config.services };
