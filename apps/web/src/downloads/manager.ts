@@ -124,6 +124,9 @@ const defaultSleep = (ms: number, signal: AbortSignal): Promise<void> =>
 
 const copySource = (src: DownloadSource): DownloadSource => ({ ...src, copies: src.copies.map((c) => ({ ...c })) });
 
+/** Clé de tri de la file : place choisie, sinon date de création. */
+const queueKey = (item: DownloadItem): number => item.order ?? item.createdAt;
+
 export class DownloadManager {
   private readonly resolver: LinkResolver;
   private readonly http: HttpFn;
@@ -147,6 +150,8 @@ export class DownloadManager {
   private readonly removing = new Map<string, Promise<void>>();
   /** Octets occupés (cache) : relus au démarrage de chaque session, à l'ajout, à `space()` et après une suppression ; tenus à jour à chaque écriture. */
   private used = 0;
+  /** Espace libre annoncé par le magasin à la dernière lecture. */
+  private available: number | undefined;
   private readonly listeners = new Set<DownloadListener>();
   private notifyQueued = false;
   /** Vrai une fois l'index rechargé : rien ne démarre avant. */
@@ -327,9 +332,34 @@ export class DownloadManager {
     }
   }
 
-  /** File complète, triée par date de création. */
+  /** File complète, triée par place dans la file (`order`, à défaut la date de création). */
   list(): readonly DownloadItem[] {
-    return [...this.items.values()].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+    return [...this.items.values()].sort((a, b) => queueKey(a) - queueKey(b) || a.id.localeCompare(b.id));
+  }
+
+  /**
+   * Déplace un téléchargement non terminé d'un cran dans la file (`-1` : plus tôt, `1` : plus tard), ou en tête (`'top'`).
+   * L'ordonnanceur lance les `pending` dans cet ordre ; un transfert déjà lancé n'est pas interrompu. Faux si rien ne bouge.
+   */
+  move(id: string, to: -1 | 1 | 'top'): boolean {
+    const queue = this.list().filter((it) => it.state !== 'done');
+    const from = queue.findIndex((it) => it.id === id);
+    if (from < 0) return false;
+    const target = to === 'top' ? 0 : from + to;
+    if (target < 0 || target >= queue.length || target === from) return false;
+    const [moved] = queue.splice(from, 1);
+    queue.splice(target, 0, moved);
+    // Clés renumérotées à partir de la plus petite : uniques, même pour des éléments créés dans la même milliseconde.
+    const base = Math.min(...queue.map(queueKey));
+    queue.forEach((it, i) => {
+      const order = base + i;
+      if (it.order !== order) {
+        const cur = this.items.get(it.id);
+        if (cur) this.put({ ...cur, order });
+      }
+    });
+    this.schedule();
+    return true;
   }
 
   get(id: string): DownloadItem | undefined {
@@ -347,7 +377,9 @@ export class DownloadManager {
     const used = await this.refreshUsed();
     const limit = this.limitBytes;
     const ratio = limit === null ? null : limit > 0 ? used / limit : 1;
-    return { used, limit, ratio, warn: ratio !== null && ratio >= WARN_RATIO, full: ratio !== null && ratio >= 1 };
+    const info: SpaceInfo = { used, limit, ratio, warn: ratio !== null && ratio >= WARN_RATIO, full: ratio !== null && ratio >= 1 };
+    if (this.available !== undefined) info.available = this.available;
+    return info;
   }
 
   setLimit(bytes: number | null): void {
@@ -374,7 +406,8 @@ export class DownloadManager {
 
   private start(item: DownloadItem): void {
     const session: Session = { controller: new AbortController(), reresolves: 0, quota: false, storeFailed: false, done: Promise.resolve() };
-    this.put(transition(item, 'running', {}, this.now()));
+    const now = this.now();
+    this.put(transition(item, 'running', { startedAt: item.startedAt ?? now }, now));
     this.sessions.set(item.id, session);
     session.done = this.run(item.id, session)
       .catch(() => {
@@ -629,10 +662,13 @@ export class DownloadManager {
   /** Relit l'espace occupé dans le magasin et met le cache à jour ; 0 si le magasin ne répond pas (le repli évite de bloquer l'interface). */
   private async refreshUsed(): Promise<number> {
     try {
-      this.used = (await this.store.usage()).used;
+      const usage = await this.store.usage();
+      this.used = usage.used;
+      this.available = typeof usage.available === 'number' && Number.isFinite(usage.available) ? Math.max(0, usage.available) : undefined;
     } catch {
       this.log('store_failed');
       this.used = 0;
+      this.available = undefined;
     }
     return this.used;
   }

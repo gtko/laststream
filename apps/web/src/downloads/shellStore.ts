@@ -35,6 +35,7 @@ const BASE64_STEP = 0x8000;
 const REPLIES = [
   'download-folder-get',
   'download-folder-pick',
+  'download-folder-reveal',
   'download-open',
   'download-write',
   'download-truncate',
@@ -292,6 +293,22 @@ export async function getShellDownloadFolder(getShell: GetShell = defaultShell):
   const r = expectOk(await call(await webviewOf(getShell), 'download-folder-get'));
   if (typeof r.path !== 'string') throw new DownloadError('store_failed', false);
   return { path: r.path, isDefault: r.isDefault === true };
+}
+
+/** Délai d'ouverture du dossier : une coque ancienne ne connaît pas la commande et ne répond pas. */
+const REVEAL_TIMEOUT_MS = 5_000;
+
+/**
+ * Ouvre le dossier de téléchargement dans l'explorateur de fichiers (LAST-1697). Faux si la coque ne sait pas le faire
+ * (version ancienne, dossier inaccessible) : l'écran affiche alors le chemin seul.
+ */
+export async function revealShellDownloadFolder(getShell: GetShell = defaultShell): Promise<boolean> {
+  try {
+    const r = await call(await webviewOf(getShell), 'download-folder-reveal', undefined, REVEAL_TIMEOUT_MS);
+    return (r as Reply | null)?.ok === true;
+  } catch {
+    return false;
+  }
 }
 
 /**
