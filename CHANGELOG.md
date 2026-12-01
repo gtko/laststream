@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.101 – 2026-12-01
+
+- Landing : ne plus couper le « g » du titre en dégradé (#82) — @gtko
+
 ## v1.0.100 – 2026-11-30
 
 - LAST-1670 Page de paiement : montant libre en direct, domaines e-mail, paiement dans la carte (#81) — @gtko
