@@ -166,11 +166,21 @@ const SHELL_BACKENDS: readonly ShellBackend[] = ['mpv', 'libvlc'];
 /** Moteurs annoncés par la coque (`player-capabilities`) ; null tant qu'elle n'a rien annoncé (ancienne coque : mpv seul). */
 let backends: ShellBackend[] | null = null;
 
-/** Enregistre `{ backends: ["mpv", "libvlc"] }` ; une charge invalide ne change rien, les moteurs inconnus sont ignorés. */
+/** La coque sait rendre l'image affichée par mpv (`mpv-frame`, LAST-1692) ; faux pour une coque qui ne l'annonce pas. */
+let frames = false;
+
+/** Enregistre `{ backends: ["mpv", "libvlc"], frame? }` ; une charge invalide ne change rien, les moteurs inconnus sont ignorés. */
 export function recordPlayerCapabilities(payload: unknown): void {
-  const list = (payload as { backends?: unknown } | null | undefined)?.backends;
+  const p = payload as { backends?: unknown; frame?: unknown } | null | undefined;
+  const list = p?.backends;
   if (!Array.isArray(list)) return;
   backends = SHELL_BACKENDS.filter((b) => list.includes(b));
+  frames = p?.frame === true;
+}
+
+/** « Qui est à l'écran ? » possible avec mpv : la coque rend l'image affichée. */
+export function shellHasFrames(): boolean {
+  return frames;
 }
 
 /**
@@ -202,6 +212,7 @@ export function resetShell(): void {
   connecting = null;
   announced = false;
   backends = null;
+  frames = false;
 }
 
 // ---------- Événements envoyés à la coque ----------
