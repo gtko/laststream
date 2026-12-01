@@ -33,6 +33,8 @@ export interface MediaFile {
   ref: string;
   /** Jellyfin/Emby : identifiant de la source média (plusieurs versions d'un même film). */
   sourceId?: string;
+  /** Plex : clé de la fiche (ratingKey) du film ou de l'épisode, pour lire ses repères d'intro et de générique. */
+  item?: string;
   name: string;
   size?: number;
   height?: number;
