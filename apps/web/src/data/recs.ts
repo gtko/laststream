@@ -24,6 +24,8 @@ export interface RecItem {
   r: string;
   /** Genres TMDB (absent sur les listes enregistrées avant cette version). */
   g?: number[];
+  /** Titre aimé qui explique la recommandation (« Parce que tu as aimé … »), absent sinon. */
+  b?: string;
 }
 
 export interface DailyRecs {
@@ -54,6 +56,7 @@ export function compactItems(items: unknown[]): RecItem[] {
       y: String(raw.release_date || raw.first_air_date || '').slice(0, 4),
       r: String(raw.reason_fr || '').slice(0, 160),
       ...(genres(raw.genre_ids).length ? { g: genres(raw.genre_ids) } : {}),
+      ...(typeof raw.because === 'string' && raw.because ? { b: raw.because.slice(0, 120) } : {}),
     });
   }
   return out;
@@ -65,7 +68,7 @@ export function rawOf(it: RecItem): Record<string, unknown> {
   return {
     id: it.i, media_type: tv ? 'tv' : 'movie', [tv ? 'name' : 'title']: it.n, poster_path: it.p,
     [tv ? 'first_air_date' : 'release_date']: it.y ? it.y + '-01-01' : '', reason_fr: it.r,
-    genre_ids: it.g ?? [],
+    genre_ids: it.g ?? [], ...(it.b ? { because: it.b } : {}),
   };
 }
 

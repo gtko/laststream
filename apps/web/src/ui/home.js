@@ -124,17 +124,17 @@ export async function loadHome() {
 }
 
 /** Remplit state.ai depuis une liste compacte (tous les titres ; la rangée d'accueil en montre une partie). */
-/** « Parce que tu as noté X ★★★★★ » quand la raison de l'IA cite un titre que tu as noté. */
-function ratedReason(text) {
-  const hit = userStore.getRatings().find((r) => r.title && r.title.length > 2 && text.toLowerCase().includes(r.title.toLowerCase()));
-  return hit ? t('Parce que tu as noté {title}', { title: hit.title }) + ' ' + starsText(hit.rating) : text;
+/** Raison de l'IA (« Parce que tu as aimé Dune, même réalisateur ») avec tes étoiles après le titre cité quand tu l'as noté. */
+function ratedReason(text, because) {
+  const hit = because && userStore.getRatings().find((r) => r.title === because);
+  return hit ? text.replace(because, because + ' (' + starsText(hit.rating) + ')') : text;
 }
 
 function useRecs(recs) {
   const year = new Date().getFullYear();
   const items = recs.items.filter((r) => !r.y || Number(r.y) <= year).map((r) => {
     const c = register(toItem(rawOf(r)));
-    c.reason = ratedReason(r.r); // affichée seulement dans l'aperçu au survol
+    c.reason = ratedReason(r.r, r.b); // sous la carte (« Pourquoi ce titre ? ») et dans l'aperçu au survol
     return c;
   });
   state.ai = { status: 'ready', items, date: recs.date };
@@ -270,7 +270,7 @@ export function renderAI() {
   }
   slot.innerHTML = '<section class="row-section" id="ai" aria-labelledby="h-ai"><h2 class="row-title" id="h-ai">' + t('Recommandé pour toi par l’IA') + ' ' +
     '<a class="row-link" href="#/browse/ai" data-browse="ai">' + t('Tout voir') + '</a></h2>' +
-    row(items.slice(0, HOME_ROW_COUNT).map((it) => posterCard(it)).join('')) + '</section>';
+    row(items.slice(0, HOME_ROW_COUNT).map((it) => posterCard(it, { why: it.reason })).join('')) + '</section>';
 }
 
 /** Amis et Ensemble : compte connecté seulement, jamais sur un profil enfant (voir socialButton.js). */

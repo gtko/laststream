@@ -8,7 +8,7 @@ import { inLib } from './library.js';
 import { ambientSrc, postYT, whenPlaying } from './preview.js';
 import { textFade } from './playback.js';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback.js';
-import { compactRates } from './ratings.js';
+import { summaryChip } from './ratings.js';
 import { trailersAllowed } from '../player/playerState';
 import { state } from './state.js';
 import { playerEl } from './tv.js';
@@ -113,7 +113,7 @@ export function openHover(tile) {
     if (d.cinemaSince) { const pl = hv.el.querySelector('.hc-play'); if (pl) pl.remove(); }
     const rates = hv.el.querySelector('.hc-rates');
     const fb = it.vote ? Number(it.vote.replace(',', '.')) * 10 : 0;
-    if (rates) { rates.innerHTML = compactRates(d.ratings, fb); if (!rates.innerHTML) rates.hidden = true; }
+    if (rates) { rates.innerHTML = summaryChip(d.ratings, fb); if (!rates.innerHTML) rates.hidden = true; }
     const meta = hv.el.querySelector('.hc-meta');
     if (meta) meta.innerHTML = hoverMeta(it, d);
     if (d.trailer) {

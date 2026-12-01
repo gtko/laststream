@@ -73,6 +73,7 @@ export function topActionsHTML({ kid = false, social = false, server = false, ow
   const bg = current.avatarColor || current.avatar ? avatarAttrs(current.avatar, current.avatarColor) : '';
   const items = [
     kid ? '' : menuLink('#/stats', ' data-go', 'stats', tr('Statistiques')),
+    kid ? '' : menuLink('#/gout', ' data-go', 'compass', tr('Carte du goût')),
     kid ? '' : menuLink('#/settings', ' data-go', 'gear', tr('Réglages')),
     owner && !kid ? menuLink('#/admin', ' data-go', 'shield', tr('Administration')) : '',
     // Feedback (LAST-1654) : seulement s'il a une destination (Sentry ou forum), jamais pour un profil enfant.

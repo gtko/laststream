@@ -142,7 +142,7 @@ describe('notes MDBList à la demande', () => {
     hover.openHover(tile);
     await settle(() => !!document.querySelector('#hovercard .hc-rates')?.innerHTML.includes('IMDb'));
 
-    expect(document.querySelector('#hovercard .hc-rates')?.innerHTML).toContain('IMDb');
+    expect(document.querySelector('#hovercard .hc-rates')?.innerHTML).toContain('rate-sum');
     expect(mdbFor(9201)).toBe(1);
   });
 
@@ -158,7 +158,7 @@ describe('notes MDBList à la demande', () => {
     await new Promise((r) => setTimeout(r, 550)); // 500 ms de survol stable
     await settle(() => mdbFor(9301) === 1);
     expect(mdbCalls).toEqual(['mdblist/movie/tt9301']);
-    expect(document.querySelector('#app .hero-slide.is-current .rates-hero')?.innerHTML).toContain('IMDb');
+    expect(document.querySelector('#app .hero-slide.is-current .rates-hero')?.innerHTML).toContain('rate-sum');
   });
 
   it('mise en avant d’un titre unique (profil enfant) : ses notes ne partent qu’après un survol stable', async () => {
@@ -172,7 +172,7 @@ describe('notes MDBList à la demande', () => {
     await new Promise((r) => setTimeout(r, 550));
     await settle(() => mdbFor(9401) === 1);
     expect(mdbFor(9401)).toBe(1);
-    expect(document.querySelector('#app .rates-hero')?.innerHTML).toContain('IMDb');
+    expect(document.querySelector('#app .rates-hero')?.innerHTML).toContain('rate-sum');
   });
 });
 
