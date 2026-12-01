@@ -174,7 +174,8 @@ impl<R: Runtime> Shell<R> {
                 method @ ("media-folder-pick"
                 | "media-folder-scan"
                 | "media-folder-remove"
-                | "media-folder-base"),
+                | "media-folder-base"
+                | "media-dav-set"),
             ) => {
                 if let Some(request) =
                     params.and_then(|p| serde_json::from_value::<FolderRequest>(p).ok())
@@ -345,6 +346,21 @@ impl<R: Runtime> Shell<R> {
                     match request.id.as_deref().map(media_library::remove_folder) {
                         Some(Ok(())) => media_library::reply(id, json!({ "ok": true })),
                         _ => media_library::reply(id, json!({ "ok": false, "code": "io" })),
+                    }
+                }
+                "media-dav-set" => {
+                    let ok = media_library::set_dav(
+                        request.id.as_deref().unwrap_or_default(),
+                        request.base.as_deref().unwrap_or_default(),
+                        request.user.as_deref().unwrap_or_default(),
+                        request.pass.as_deref().unwrap_or_default(),
+                        request.whole.unwrap_or(false),
+                    );
+                    match (ok, media_library::file_server_base()) {
+                        (true, Some(base)) => {
+                            media_library::reply(id, json!({ "ok": true, "base": base }))
+                        }
+                        _ => media_library::reply(id, json!({ "ok": false, "code": "invalid" })),
                     }
                 }
                 _ => match media_library::file_server_base() {

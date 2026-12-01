@@ -24,7 +24,7 @@ export function setMediaStorage(s: KV | null | undefined): void {
 
 const isServer = (v: unknown): v is MediaServer => {
   const o = v as Partial<MediaServer> | null;
-  return !!o && typeof o.id === 'string' && typeof o.kind === 'string' && ['plex', 'jellyfin', 'emby', 'folder'].includes(o.kind) && typeof o.name === 'string';
+  return !!o && typeof o.id === 'string' && typeof o.kind === 'string' && ['plex', 'jellyfin', 'emby', 'folder', 'webdav', 'debrid', 'kodi'].includes(o.kind) && typeof o.name === 'string';
 };
 
 export function getServers(): MediaServer[] {

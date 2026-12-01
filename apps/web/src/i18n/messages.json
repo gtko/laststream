@@ -691,6 +691,7 @@
   "src/ui/invites.js"
  ],
  "Adresse": [
+  "src/ui/settings-media.js",
   "src/ui/settings.js"
  ],
  "Adresse : <b>{laststream}</b>. Le catalogue, les notes et les sources passent par ce serveur.": [
@@ -713,6 +714,9 @@
  "Adresse du serveur. Les clés des services se règlent dans l’administration.": [
   "src/ui/settings.js"
  ],
+ "Adresse e-mail du compte": [
+  "src/ui/settings-media.js"
+ ],
  "Adresse illisible ou protocole non pris en charge.": [
   "src/data/migration/addons.ts"
  ],
@@ -723,7 +727,8 @@
   "src/data/tvBox.ts"
  ],
  "Adresse invalide.": [
-  "src/data/serverTest.ts"
+  "src/data/serverTest.ts",
+  "src/ui/settings-media.js"
  ],
  "Adresse lastAddon invalide.": [
   "src/data/config.ts"
@@ -830,6 +835,9 @@
  ],
  "Ajouter un mot…": [
   "src/ui/shareDialog.js"
+ ],
+ "Ajouter un partage WebDAV": [
+  "src/ui/settings-media.js"
  ],
  "Ajouter un profil": [
   "src/ui/auth-ui.js"
@@ -1646,6 +1654,9 @@
  "Aucune source ne correspond à ces filtres.": [
   "src/sources/picker.js"
  ],
+ "Aucune source ne correspond.": [
+  "src/ui/settings-media.js"
+ ],
  "Aucune source ne tient dans ta connexion{v} : la moins lourde est proposée": [
   "src/sources/rank.ts"
  ],
@@ -1958,7 +1969,8 @@
   "src/ui/migration.js"
  ],
  "Bientôt": [
-  "src/player/panels.js"
+  "src/player/panels.js",
+  "src/ui/settings-media.js"
  ],
  "Bientôt en streaming": [
   "src/data/rows.ts"
@@ -2220,14 +2232,23 @@
   "src/ui/addonCatalogPage.js",
   "src/ui/addonFiche.js"
  ],
+ "Ce compte est déjà dans la liste.": [
+  "src/ui/settings-media.js"
+ ],
  "Ce compte n’a pas d’accès actif à Laststream en ligne. L’accès ne peut pas être activé depuis cette application.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Ce compte n’est pas premium : sa bibliothèque n’est pas lisible.": [
+  "src/mediaServers/debridLibrary.ts"
  ],
  "Ce dossier est déjà dans la liste.": [
   "src/ui/settings-media.js"
  ],
  "Ce débrideur ne peut pas être appelé depuis le navigateur : utilise l’application Windows ou Android.": [
   "src/player/sessionPlay.js"
+ ],
+ "Ce débrideur ne répond qu’aux apps Laststream (ordinateur et Android), pas à un navigateur.": [
+  "src/mediaServers/debridLibrary.ts"
  ],
  "Ce fichier est lu depuis cet appareil : le Chromecast ne peut pas y accéder.": [
   "src/player/castLogic.ts"
@@ -2382,6 +2403,9 @@
  "Ce que regardent tes amis": [
   "src/ui/homeSocialRows.js"
  ],
+ "Ce que tu as déjà : un serveur Plex, Jellyfin ou Emby, un dossier, un NAS ou ton cloud. Ils passent avant les extensions. Tout reste sur cet appareil.": [
+  "src/ui/settings-media.js"
+ ],
  "Ce que tu as manqué": [
   "src/player/cinemaView.ts"
  ],
@@ -2448,7 +2472,19 @@
   "src/ui/partylaunch.js",
   "src/ui/partypanel.js"
  ],
+ "Celle choisie à la création du compte pCloud.": [
+  "src/ui/settings-media.js"
+ ],
  "Celle de la barre d’adresse quand tu ouvres {kind}, par exemple http://192.168.1.20:8096.": [
+  "src/ui/settings-media.js"
+ ],
+ "Celle de ton Nextcloud dans le navigateur, par exemple https://cloud.exemple.fr.": [
+  "src/ui/settings-media.js"
+ ],
+ "Celui de ce même réglage. Il reste sur cet appareil.": [
+  "src/ui/settings-media.js"
+ ],
+ "Celui de ton compte pCloud. La double authentification doit être désactivée pour WebDAV.": [
   "src/ui/settings-media.js"
  ],
  "Certaines sources répondent lentement, tu peux choisir maintenant.": [
@@ -2499,6 +2535,12 @@
  ],
  "Cette adresse ne renvoie pas une playlist M3U.": [
   "src/data/tvBox.ts"
+ ],
+ "Cette adresse ne répond pas comme Kodi.": [
+  "src/mediaServers/kodi.ts"
+ ],
+ "Cette adresse ne répond pas en WebDAV.": [
+  "src/mediaServers/webdav.ts"
  ],
  "Cette bibliothèque n’est pas partagée avec toi.": [
   "src/ui/friendLibrary.js"
@@ -2843,6 +2885,9 @@
  "Chercher": [
   "src/ui/partylobby.js"
  ],
+ "Chercher : Plex, NAS, Drive, débrideur…": [
+  "src/ui/settings-media.js"
+ ],
  "Chercher dans la collection": [
   "src/ui/avatar-studio.js"
  ],
@@ -2877,6 +2922,9 @@
  ],
  "Chercher un épisode": [
   "src/player/panels.js"
+ ],
+ "Chercher une source": [
+  "src/ui/settings-media.js"
  ],
  "Chine": [
   "src/ui/discover.js"
@@ -3135,11 +3183,17 @@
  "Clé TheTVDB": [
   "src/ui/admin/services.js"
  ],
+ "Clé d’API": [
+  "src/ui/settings-media.js"
+ ],
  "Clé effacée": [
   "src/ui/admin/services.js"
  ],
  "Clé non configurée": [
   "src/ui/admin/platform.js"
+ ],
+ "Clé refusée : copie-la de nouveau depuis ton compte.": [
+  "src/mediaServers/debridLibrary.ts"
  ],
  "Clé v4 personnelle, ou clé legacy de 32 caractères hexadécimaux.": [
   "src/ui/admin/services.js"
@@ -3217,6 +3271,9 @@
  ],
  "Colle le lien que ton ami t’a envoyé pour créer ton compte.": [
   "src/ui/auth-ui.js"
+ ],
+ "Colle ta clé d’API.": [
+  "src/ui/settings-media.js"
  ],
  "Colle ton lien ou code d’invitation": [
   "src/ui/auth-ui.js"
@@ -3431,6 +3488,9 @@
  "Connecter": [
   "src/ui/server-setup.js"
  ],
+ "Connecter Kodi": [
+  "src/ui/settings-media.js"
+ ],
  "Connecter Plex": [
   "src/ui/settings-media.js"
  ],
@@ -3466,7 +3526,7 @@
   "src/ui/server-setup.js"
  ],
  "Connexion avec ton compte Plex, sans saisir ton mot de passe ici.": [
-  "src/ui/settings-media.js"
+  "src/ui/sourceCatalog.js"
  ],
  "Connexion en cours…": [
   "src/ui/auth-ui.js",
@@ -3481,6 +3541,15 @@
  ],
  "Connexion lente, reconnexion…": [
   "src/player/sessionReopen.js"
+ ],
+ "Connexion par la page Dropbox, sans saisir ton mot de passe ici. Les vidéos restent dans ta Dropbox.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Connexion par la page Google, sans saisir ton mot de passe ici. Les vidéos restent dans ton Drive.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Connexion par la page Microsoft, sans saisir ton mot de passe ici. Les vidéos restent dans ton OneDrive.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Connexion perdue : l’import reprendra là où il s’est arrêté, sans doublon.": [
   "src/data/migration/runner.ts"
@@ -3853,6 +3922,18 @@
  "DVD · source DVD": [
   "src/sources/badges.ts"
  ],
+ "Dans Kodi : Paramètres › Services › Contrôle, active « Autoriser le contrôle à distance par HTTP ». Kodi doit rester allumé pendant la lecture.": [
+  "src/ui/settings-media.js"
+ ],
+ "Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Dans l’app ordinateur pour l’instant : ici, une vidéo protégée par un mot de passe ne peut pas être lue.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Dans l’app, hors connexion": [
   "src/ui/downloads.js"
  ],
@@ -3877,6 +3958,9 @@
   "src/ui/addonFiche.js",
   "src/ui/events.js",
   "src/ui/hover.js"
+ ],
+ "Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Dans un salon : {title}": [
   "src/ui/watchWith.js"
@@ -4118,8 +4202,8 @@
  "Disponible dans l’app : ce flux n’est pas lisible dans un navigateur": [
   "src/data/tvBox.ts"
  ],
- "Disponible dans l’app ordinateur (Windows, macOS, Linux).": [
-  "src/ui/settings-media.js"
+ "Disponible dans l’app ordinateur (Windows, macOS, Linux) : un navigateur ou un téléphone ne peut pas lire tes dossiers.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Disponible dans l’app sur le réseau de ta box": [
   "src/data/tvBox.ts"
@@ -4242,6 +4326,9 @@
  "Dossier introuvable : branche le disque ou reconnecte le partage réseau.": [
   "src/mediaServers/folder.ts"
  ],
+ "Dossier introuvable à cette adresse.": [
+  "src/mediaServers/webdav.ts"
+ ],
  "Doucement : réessaie dans {v} min.": [
   "src/ui/forum.js"
  ],
@@ -4311,6 +4398,9 @@
  ],
  "Débrideur": [
   "src/sources/info.ts"
+ ],
+ "Débrideur injoignable pour l’instant. Réessaie dans un moment.": [
+  "src/mediaServers/debridLibrary.ts"
  ],
  "Débridé par": [
   "src/player/sessionActions.js"
@@ -4552,6 +4642,9 @@
  ],
  "Effacer le statut": [
   "src/ui/socialStatusEditor.js"
+ ],
+ "Elle reste sur cet appareil et sert seulement à lire ta bibliothèque : rien n’est ajouté ni supprimé de ton compte.": [
+  "src/ui/settings-media.js"
  ],
  "Ember": [
   "src/data/avatars.ts"
@@ -5005,6 +5098,9 @@
   "src/player/externalScreen.js",
   "src/player/sessionFailover.js"
  ],
+ "Europe": [
+  "src/ui/settings-media.js"
+ ],
  "Ex. Soirée Dune 2": [
   "src/ui/eveningForm.js"
  ],
@@ -5062,11 +5158,17 @@
  "Exporter CSV": [
   "src/ui/admin/users.js"
  ],
+ "Extension Stremio": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Extensions Stremio": [
   "src/ui/settings.js"
  ],
  "Extensions du foyer incluses": [
   "src/ui/foyer-join.js"
+ ],
+ "Extensions et débrideurs": [
+  "src/ui/sourceCatalog.js"
  ],
  "Externes": [
   "src/player/trackgroups.ts"
@@ -5085,6 +5187,9 @@
  ],
  "Facultatif : URL d’un fichier .xml ou .xml.gz. Lu sur cet appareil, de maintenant à +24 h.": [
   "src/ui/settings-tv.js"
+ ],
+ "Facultatif si le partage est public.": [
+  "src/ui/settings-media.js"
  ],
  "Facultatif.": [
   "src/ui/settings-tv.js"
@@ -5164,6 +5269,7 @@
   "src/ui/feedback.js",
   "src/ui/household.js",
   "src/ui/invites.js",
+  "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
   "src/ui/socialProfile.js",
   "src/ui/tvPanels.js"
@@ -6016,6 +6122,9 @@
  "Indique ton appareil (Android, Windows, TV…), la version de Laststream et les étapes pour reproduire le problème.": [
   "src/ui/forum.js"
  ],
+ "Indique ton identifiant et ton mot de passe.": [
+  "src/ui/settings-media.js"
+ ],
  "Indique ton nom d’utilisateur.": [
   "src/ui/settings-media.js"
  ],
@@ -6041,6 +6150,9 @@
  ],
  "Indisponible depuis un profil enfant.": [
   "src/ui/admin/common.js"
+ ],
+ "Indisponible ici": [
+  "src/ui/settings-media.js"
  ],
  "Indisponible pour un profil enfant.": [
   "src/data/socialText.ts"
@@ -6442,8 +6554,14 @@
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js"
  ],
+ "Kodi ({host})": [
+  "src/ui/settings-media.js"
+ ],
  "La TV en direct n’a pas pu être chargée.": [
   "src/ui/tv.js"
+ ],
+ "La bibliothèque de ton Kodi : ses films et séries, lus depuis Kodi allumé.": [
+  "src/ui/sourceCatalog.js"
  ],
  "La bibliothèque et la progression restent dans ce navigateur. Un compte lastAddon les garde sur ton serveur, avec des profils.": [
   "src/ui/settings.js"
@@ -6874,6 +6992,9 @@
  "Le mot de passe doit faire au moins {MIN_PASSWORD} caractères.": [
   "src/data/reset.ts"
  ],
+ "Le mot de passe reste sur cet appareil. Les vidéos sont lues directement sur le partage.": [
+  "src/ui/settings-media.js"
+ ],
  "Le navigateur a bloqué l’ouverture du téléchargement.": [
   "src/ui/deviceSave.js"
  ],
@@ -6901,6 +7022,9 @@
  ],
  "Le paiement est momentanément indisponible. Réessaie dans un instant.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Le partage a refusé l’accès : vérifie l’identifiant et le mot de passe.": [
+  "src/mediaServers/webdav.ts"
  ],
  "Le profil affiche son initiale sur la couleur choisie. Choisis la couleur du fond ci-dessous, puis « Utiliser l'initiale ».": [
   "src/ui/avatar-studio.js"
@@ -7256,6 +7380,12 @@
  "Les fichiers vont dans le dossier de téléchargements du navigateur. Choisir un dossier n’est possible qu’avec Chrome ou Edge sur ordinateur.": [
   "src/ui/downloads.js"
  ],
+ "Les films et séries déjà dans ton compte {kind} apparaissent sur leurs fiches, en tête des sources.": [
+  "src/ui/settings-media.js"
+ ],
+ "Les films et séries déjà dans ton compte, lus tout de suite.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Les films et séries qui ne sont pas des animes gardent les réglages ci-dessus. Un anime est un titre classé Animation et d’origine japonaise.": [
   "src/ui/settings.js"
  ],
@@ -7279,6 +7409,9 @@
  ],
  "Les liens d’invitation seront refusés : personne ne pourra créer de compte tant que les inscriptions sont fermées.": [
   "src/ui/admin/system.js"
+ ],
+ "Les listes IPTV se règlent sur le profil principal, dans TV en direct.": [
+  "src/ui/settings-media.js"
  ],
  "Les mieux notés": [
   "src/data/featured.ts",
@@ -7366,7 +7499,19 @@
   "src/ui/settings.js"
  ],
  "Les vidéos de cet ordinateur, d’un disque externe ou d’un NAS.": [
-  "src/ui/settings-media.js"
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ta Dropbox, avec ton compte Dropbox.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ton Drive, avec ton compte Google.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ton OneDrive, avec ton compte Microsoft.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ton pCloud, avec ton adresse e-mail et ton mot de passe.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Les watch parties ne sont pas disponibles sur ce serveur.": [
   "src/data/socialText.ts"
@@ -7442,7 +7587,8 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Lien direct": [
-  "src/sources/info.ts"
+  "src/sources/info.ts",
+  "src/ui/sourceCatalog.js"
  ],
  "Lien du salon copié": [
   "src/ui/partypanel.js"
@@ -7623,6 +7769,9 @@
  "Liste": [
   "src/ui/forum.js"
  ],
+ "Liste IPTV (M3U)": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Liste des chaînes": [
   "index.html"
  ],
@@ -7716,8 +7865,23 @@
  "L’addon n’a pas répondu à temps.": [
   "src/data/migration/addons.ts"
  ],
- "L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.": [
+ "L’adresse WebDAV du dossier, par exemple https://nas.local:5006/video (Synology : paquet « WebDAV Server »).": [
   "src/ui/settings-media.js"
+ ],
+ "L’adresse de l’appareil où tourne Kodi et le port indiqué dans ce réglage, par exemple http://192.168.1.30:8080.": [
+  "src/ui/settings-media.js"
+ ],
+ "L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "L’adresse d’une extension (addon) : elle cherche des sources pour chaque titre.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "L’adresse d’une playlist M3U, avec son guide des programmes si tu l’as.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "L’adresse d’une vidéo ou un lien magnet, lu tout de suite.": [
+  "src/ui/sourceCatalog.js"
  ],
  "L’adresse lastAddon doit commencer par http ou https.": [
   "src/data/config.ts"
@@ -9103,6 +9267,12 @@
  "Partage inactif": [
   "src/ui/partypanel.js"
  ],
+ "Partage injoignable depuis cet appareil. Si l’app ordinateur est ancienne, mets-la à jour.": [
+  "src/mediaServers/webdav.ts"
+ ],
+ "Partage réseau": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Partager": [
   "src/player/ui.js",
   "src/ui/ctxmenu.js",
@@ -9604,6 +9774,9 @@
  ],
  "Pour information": [
   "src/data/adminModel.ts"
+ ],
+ "Pour lancer une vidéo sans l’ajouter à ta médiathèque. Les liens magnet passeront par ton débrideur.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Pour le son Dolby, ouvre Laststream dans Microsoft Edge ou dans l’app Windows/Android": [
   "src/player/webaudio/policy.ts"
@@ -10690,6 +10863,9 @@
  "Retirer {title} de la liste": [
   "src/ui/sharedList.js"
  ],
+ "Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil et la clé est effacée. Ton compte n’est pas modifié.": [
+  "src/ui/settings-media.js"
+ ],
  "Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil. Ton serveur n’est pas modifié.": [
   "src/ui/settings-media.js"
  ],
@@ -11088,6 +11264,9 @@
  "Région": [
   "src/ui/settings.js"
  ],
+ "Région du compte": [
+  "src/ui/settings-media.js"
+ ],
  "Région mise à jour : rechargement…": [
   "src/ui/settings.js"
  ],
@@ -11147,6 +11326,9 @@
  "Réponse d’encodage invalide.": [
   "src/data/configApi.ts"
  ],
+ "Réponse illisible de Kodi.": [
+  "src/mediaServers/kodi.ts"
+ ],
  "Réponse illisible de Plex.": [
   "src/data/migration/plex.ts"
  ],
@@ -11163,7 +11345,8 @@
   "src/party/join.ts"
  ],
  "Réponse inattendue du serveur (HTTP {status}).": [
-  "src/mediaServers/http.ts"
+  "src/mediaServers/http.ts",
+  "src/mediaServers/webdav.ts"
  ],
  "Réponse lastAddon illisible.": [
   "src/data/transport.ts"
@@ -11295,6 +11478,9 @@
  ],
  "SALLE ∞": [
   "src/ui/referral-join.js"
+ ],
+ "SMB et FTP arrivent bientôt. En attendant, un partage SMB monté dans ton système s’ajoute avec « Un dossier ou un NAS ».": [
+  "src/ui/settings-media.js"
  ],
  "Sa bibliothèque, sa progression et ses réglages seront effacés. C'est définitif.": [
   "src/ui/profile-editor.js"
@@ -11656,6 +11842,9 @@
  ],
  "Serveur à lire": [
   "src/ui/migration.js"
+ ],
+ "Serveurs de médias": [
+  "src/ui/sourceCatalog.js"
  ],
  "Service de streaming": [
   "src/ui/discover.js"
@@ -12078,6 +12267,9 @@
  "Stockage de l’appareil plein : addon non enregistré.": [
   "src/data/migration/addons.ts"
  ],
+ "Stockage en ligne": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Stockage persistant": [
   "src/ui/downloads.js",
   "src/ui/settings-downloads.js"
@@ -12469,6 +12661,7 @@
  ],
  "TV en direct": [
   "src/ui/settings-ui.js",
+  "src/ui/sourceCatalog.js",
   "src/ui/tv.js"
  ],
  "TV en direct · Laststream": [
@@ -12660,6 +12853,9 @@
  "Tes derniers choix sur ce profil": [
   "src/ui/avatar-studio.js"
  ],
+ "Tes fichiers": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Tes films et séries Laststream": [
   "src/ui/library.js"
  ],
@@ -12668,9 +12864,6 @@
  ],
  "Tes modifications seront perdues.": [
   "src/ui/profile-editor.js"
- ],
- "Tes propres films et séries : Plex, Jellyfin, Emby, ou un dossier de ton ordinateur, d’un disque ou d’un NAS. Ils passent avant les extensions. Tout reste sur cet appareil.": [
-  "src/ui/settings-media.js"
  ],
  "Test": [
   "src/ui/admin/platform.js"
@@ -12948,6 +13141,9 @@
  ],
  "Ton profil ne peut plus écrire sur le forum : ton message est parti à l’équipe seulement.": [
   "src/ui/feedback.js"
+ ],
+ "Ton propre cloud : son adresse et un mot de passe d’application.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Ton propre compte, ton foyer, et des billets à offrir à ton tour.": [
   "src/ui/referral-join.js"
@@ -13255,6 +13451,9 @@
  ],
  "Trouver des amis": [
   "src/ui/ensembleSide.js"
+ ],
+ "Trouver ma clé sur {kind}": [
+  "src/ui/settings-media.js"
  ],
  "Trouvée par cet appareil : l’addon refusait le serveur": [
   "src/sources/picker.js"
@@ -13612,7 +13811,7 @@
   "src/data/eveningForm.ts"
  ],
  "Un dossier ou un NAS": [
-  "src/ui/settings-media.js"
+  "src/ui/sourceCatalog.js"
  ],
  "Un extrait": [
   "src/ui/shareDialog.js"
@@ -13625,6 +13824,9 @@
  ],
  "Un lien d’invitation est copié à la création. Chacun lit avec sa propre source : aucun flux vidéo n’est partagé.": [
   "src/ui/partypanel.js"
+ ],
+ "Un mot de passe d’application est plus sûr : Nextcloud › Paramètres › Sécurité › Appareils et sessions.": [
+  "src/ui/settings-media.js"
  ],
  "Un mot sur ce que tu fais": [
   "src/ui/socialProfile.js",
@@ -14080,6 +14282,9 @@
  ],
  "Watch party · salon d’attente": [
   "src/ui/partylobby.js"
+ ],
+ "WebDAV : ton NAS, ta box ou ton serveur, sans monter de dossier. SMB et FTP arrivent.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Webpixels": [
   "src/data/avatars.ts"
@@ -15215,6 +15420,9 @@
  "{name} accepte : rejoins sa watch party": [
   "src/ui/socialSidebar.js"
  ],
+ "{name} arrive bientôt.": [
+  "src/ui/settings-media.js"
+ ],
  "{name} choisit son identifiant et son mot de passe, puis se connecte directement sur ce profil.": [
   "src/ui/household.js"
  ],
@@ -15573,6 +15781,9 @@
  "« Un ami regarde aussi »": [
   "src/player/playbackSocial.ts"
  ],
+ "« kodi » si tu ne l’as pas changé.": [
+  "src/ui/settings-media.js"
+ ],
  "« {name} » : aucun film ni série trouvé.": [
   "src/ui/settings-media.js"
  ],
@@ -15925,7 +16136,8 @@
   "src/ui/invites.js"
  ],
  "États-Unis": [
-  "src/ui/discover.js"
+  "src/ui/discover.js",
+  "src/ui/settings-media.js"
  ],
  "Évite que le navigateur efface les vidéos quand l’espace manque. Safari et iOS peuvent supprimer les fichiers après 7 jours sans visite.": [
   "src/ui/settings-downloads.js"

@@ -30,6 +30,7 @@ const ALLOWED_REQUEST_HEADERS: &[&str] = &[
     "x-emby-authorization",
     "x-emby-token",
     "x-mediabrowser-token",
+    "depth",
 ];
 const MAX_RESPONSE_BYTES: usize = 48 * 1024 * 1024;
 const MAX_REQUEST_BYTES: usize = 64 * 1024;
@@ -74,6 +75,11 @@ pub fn run_http(req: &NativeHttpRequest) -> Value {
         "GET" => reqwest::Method::GET,
         "POST" => reqwest::Method::POST,
         "HEAD" => reqwest::Method::HEAD,
+        // WebDAV (LAST-1677) : liste d'un dossier (Nextcloud, pCloud, NAS).
+        "PROPFIND" => match reqwest::Method::from_bytes(b"PROPFIND") {
+            Ok(m) => m,
+            Err(_) => return error_reply(req.request_id, "method_not_allowed"),
+        },
         _ => return error_reply(req.request_id, "method_not_allowed"),
     };
     let timeout = Duration::from_millis(
@@ -161,6 +167,16 @@ pub struct FolderRequest {
     pub request_id: u64,
     #[serde(default)]
     pub id: Option<String>,
+    /// `media-dav-set` : adresse du dossier WebDAV, identifiant et mot de passe (gardés en mémoire seulement).
+    #[serde(default)]
+    pub base: Option<String>,
+    #[serde(default)]
+    pub user: Option<String>,
+    #[serde(default)]
+    pub pass: Option<String>,
+    /// `media-dav-set` pour Kodi : chemin complet en un segment (voir `DavRemote::whole`).
+    #[serde(default)]
+    pub whole: Option<bool>,
 }
 
 fn folders_path() -> Option<PathBuf> {
@@ -385,6 +401,176 @@ pub fn scan_reply(request: &FolderRequest) -> Value {
     }
 }
 
+// ---------- Partages WebDAV (LAST-1677) ----------
+//
+// Les fichiers d'un partage WebDAV (Nextcloud, pCloud, NAS) sont lus par le même serveur local : `/<jeton>/dav/<id>/<chemin>`
+// est relayé vers le partage avec l'en-tête d'authentification. Le mot de passe reste dans la page (stockage de l'appareil)
+// et dans la mémoire de l'app, jamais dans une adresse : mpv, le lecteur et les journaux ne voient que 127.0.0.1.
+
+#[derive(Clone)]
+pub struct DavRemote {
+    pub base: url::Url,
+    pub auth: String,
+    /// Kodi : le chemin complet du fichier (`smb://…`, `D:\\Films\\…`) tient en un seul segment encodé après `/vfs/`.
+    pub whole: bool,
+}
+
+fn dav_remotes() -> &'static Mutex<HashMap<String, DavRemote>> {
+    static REMOTES: OnceLock<Mutex<HashMap<String, DavRemote>>> = OnceLock::new();
+    REMOTES.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// Enregistre (ou remplace) un partage. L'adresse se termine toujours par `/` : les chemins relatifs s'y ajoutent.
+pub fn set_dav(id: &str, base: &str, user: &str, pass: &str, whole: bool) -> bool {
+    if id.is_empty()
+        || id.len() > 64
+        || !id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    {
+        return false;
+    }
+    let Some(mut url) = url_allowed(base) else {
+        return false;
+    };
+    if !url.path().ends_with('/') {
+        let path = format!("{}/", url.path());
+        url.set_path(&path);
+    }
+    url.set_query(None);
+    url.set_fragment(None);
+    let auth = if user.is_empty() && pass.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "Basic {}",
+            base64::engine::general_purpose::STANDARD.encode(format!("{user}:{pass}"))
+        )
+    };
+    dav_remotes()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .insert(
+            id.to_owned(),
+            DavRemote {
+                base: url,
+                auth,
+                whole,
+            },
+        );
+    true
+}
+
+/// `/<jeton>/dav/<id>/<chemin encodé>` → adresse du fichier sur le partage. Refuse le jeton faux, `..`, un partage inconnu
+/// et ce qui n'est pas une vidéo ; l'adresse obtenue reste toujours sous le dossier du partage.
+pub fn resolve_dav(
+    target: &str,
+    token: &str,
+    remotes: &HashMap<String, DavRemote>,
+) -> Option<(url::Url, String)> {
+    let path = target.split(['?', '#']).next()?;
+    let mut segments = path.trim_start_matches('/').split('/');
+    if segments.next()? != token || segments.next()? != "dav" {
+        return None;
+    }
+    let id = urlencoding::decode(segments.next()?).ok()?.into_owned();
+    let remote = remotes.get(&id)?;
+    if remote.whole {
+        // Un seul segment : le chemin du fichier tel que Kodi le connaît, encodé en entier.
+        let raw = segments.next()?;
+        if segments.next().is_some() {
+            return None;
+        }
+        let full = urlencoding::decode(raw).ok()?.into_owned();
+        let name = full.rsplit(['/', '\\']).next()?;
+        if full.contains('\0')
+            || full.starts_with("stack://")
+            || full.starts_with("plugin://")
+            || !is_video(Path::new(name))
+        {
+            return None;
+        }
+        let url = remote.base.join(&urlencoding::encode(&full)).ok()?;
+        return (url.as_str().starts_with(remote.base.as_str())
+            && url_allowed(url.as_str()).is_some())
+        .then(|| (url, remote.auth.clone()));
+    }
+    let mut rel = Vec::new();
+    for raw in segments {
+        let part = urlencoding::decode(raw).ok()?.into_owned();
+        if part.is_empty() || part == "." || part == ".." || part.contains(['/', '\\', '\0']) {
+            return None;
+        }
+        rel.push(urlencoding::encode(&part).into_owned());
+    }
+    let last = rel.last()?;
+    if !is_video(Path::new(&*urlencoding::decode(last).ok()?)) {
+        return None;
+    }
+    let url = remote.base.join(&rel.join("/")).ok()?;
+    (url.as_str().starts_with(remote.base.as_str()) && url_allowed(url.as_str()).is_some())
+        .then(|| (url, remote.auth.clone()))
+}
+
+/// Relaie une lecture (GET ou HEAD, avec sa plage) vers le partage WebDAV.
+fn proxy_dav(
+    writer: &mut TcpStream,
+    method: &str,
+    url: url::Url,
+    auth: &str,
+    headers: &HashMap<String, String>,
+    keep_alive: bool,
+) -> io::Result<()> {
+    let client = reqwest::blocking::Client::builder()
+        .connect_timeout(Duration::from_secs(15))
+        .timeout(None::<Duration>)
+        .redirect(reqwest::redirect::Policy::limited(3))
+        .build()
+        .map_err(io::Error::other)?;
+    let mut req = client.request(
+        if method == "HEAD" {
+            reqwest::Method::HEAD
+        } else {
+            reqwest::Method::GET
+        },
+        url,
+    );
+    if !auth.is_empty() {
+        req = req.header("Authorization", auth);
+    }
+    if let Some(range) = headers.get("range") {
+        req = req.header("Range", range.as_str());
+    }
+    let Ok(mut res) = req.send() else {
+        write!(
+            writer,
+            "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        )?;
+        return Ok(());
+    };
+    let status = res.status();
+    let mut head = format!(
+        "HTTP/1.1 {} {}\r\nAccept-Ranges: bytes\r\nAccess-Control-Allow-Origin: *\r\n",
+        status.as_u16(),
+        status.canonical_reason().unwrap_or("")
+    );
+    for name in ["content-type", "content-length", "content-range"] {
+        if let Some(v) = res.headers().get(name).and_then(|v| v.to_str().ok()) {
+            head.push_str(&format!("{name}: {v}\r\n"));
+        }
+    }
+    head.push_str(if keep_alive {
+        "Connection: keep-alive\r\n\r\n"
+    } else {
+        "Connection: close\r\n\r\n"
+    });
+    writer.write_all(head.as_bytes())?;
+    if method == "GET" {
+        io::copy(&mut res, writer)?;
+    }
+    writer.flush()
+}
+
 // ---------- Serveur local des fichiers ----------
 
 struct FileServer {
@@ -531,6 +717,15 @@ fn serve(stream: TcpStream, token: &str) -> io::Result<()> {
             )?;
             return Ok(());
         }
+        let dav = {
+            let remotes = dav_remotes().lock().unwrap_or_else(|e| e.into_inner());
+            resolve_dav(&target, token, &remotes)
+        };
+        if let Some((url, auth)) = dav {
+            // La taille de la réponse relayée n'est pas toujours connue : connexion fermée après chaque lecture.
+            proxy_dav(&mut writer, &method, url, &auth, &headers, false)?;
+            return Ok(());
+        }
         let Some(path) = resolve_request(&target, token, &load_folders()) else {
             write!(
                 writer,
@@ -610,6 +805,82 @@ mod tests {
         assert!(url_allowed("http://user:pw@192.168.1.20/").is_none());
         assert!(url_allowed("file:///etc/passwd").is_none());
         assert!(url_allowed("ftp://nas/").is_none());
+    }
+
+    #[test]
+    fn dav_requests_stay_inside_the_share() {
+        let mut remotes = HashMap::new();
+        remotes.insert(
+            "d1".to_owned(),
+            DavRemote {
+                base: url::Url::parse("https://cloud.example/remote.php/dav/files/alex/Films/")
+                    .unwrap(),
+                auth: "Basic x".into(),
+                whole: false,
+            },
+        );
+        let (url, auth) =
+            resolve_dav("/tok/dav/d1/Dune%20(2021)/Dune%202021.mkv", "tok", &remotes).unwrap();
+        assert_eq!(url.as_str(), "https://cloud.example/remote.php/dav/files/alex/Films/Dune%20%282021%29/Dune%202021.mkv");
+        assert_eq!(auth, "Basic x");
+        assert!(resolve_dav("/bad/dav/d1/Dune.mkv", "tok", &remotes).is_none());
+        assert!(resolve_dav("/tok/dav/d2/Dune.mkv", "tok", &remotes).is_none());
+        assert!(resolve_dav("/tok/dav/d1/../secret.mkv", "tok", &remotes).is_none());
+        assert!(resolve_dav("/tok/dav/d1/%2e%2e/secret.mkv", "tok", &remotes).is_none());
+        assert!(resolve_dav("/tok/dav/d1/notes.txt", "tok", &remotes).is_none());
+        assert!(resolve_dav("/tok/dav/d1/a%2Fb.mkv", "tok", &remotes).is_none());
+    }
+
+    #[test]
+    fn kodi_requests_carry_the_whole_path() {
+        let mut remotes = HashMap::new();
+        remotes.insert(
+            "k1".to_owned(),
+            DavRemote {
+                base: url::Url::parse("http://192.168.1.30:8080/vfs/").unwrap(),
+                auth: "Basic k".into(),
+                whole: true,
+            },
+        );
+        let (url, _) = resolve_dav(
+            "/tok/dav/k1/smb%3A%2F%2Fnas%2FFilms%2FDune%20(2021).mkv",
+            "tok",
+            &remotes,
+        )
+        .unwrap();
+        assert_eq!(
+            url.as_str(),
+            "http://192.168.1.30:8080/vfs/smb%3A%2F%2Fnas%2FFilms%2FDune%20%282021%29.mkv"
+        );
+        assert!(resolve_dav("/tok/dav/k1/D%3A%5CFilms%5CDune.mkv", "tok", &remotes).is_some());
+        assert!(resolve_dav("/tok/dav/k1/smb%3A%2F%2Fnas%2Fnotes.txt", "tok", &remotes).is_none());
+        assert!(resolve_dav("/tok/dav/k1/a/b.mkv", "tok", &remotes).is_none());
+        assert!(resolve_dav("/tok/dav/k1/stack%3A%2F%2Fa.mkv", "tok", &remotes).is_none());
+    }
+
+    #[test]
+    fn dav_registration_checks_the_address() {
+        assert!(set_dav("d9", "https://dav.example/share", "u", "p", false));
+        assert!(!set_dav(
+            "d9",
+            "https://u:p@dav.example/share",
+            "u",
+            "p",
+            false
+        ));
+        assert!(!set_dav(
+            "../x",
+            "https://dav.example/share",
+            "u",
+            "p",
+            false
+        ));
+        assert!(!set_dav("d9", "file:///etc", "", "", false));
+        let remotes = dav_remotes().lock().unwrap();
+        assert_eq!(
+            remotes.get("d9").unwrap().base.as_str(),
+            "https://dav.example/share/"
+        );
     }
 
     #[test]

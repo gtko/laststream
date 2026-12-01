@@ -2,6 +2,9 @@
  * plus de 12 h. Un serveur injoignable garde son dernier index (le film reste proposé ; la lecture dira s'il répond). */
 import { folderBase, indexFolder, scanFolder } from './folder';
 import { scanJellyfin } from './jellyfin';
+import { davRelay, scanDav } from './webdav';
+import { scanDebrid, withDebridRefs } from './debridLibrary';
+import { kodiRelay, scanKodi } from './kodi';
 import { plexReachable, scanPlex } from './plex';
 import { getIndex, getServers, saveIndex, updateServer } from './store';
 import type { MediaServer, ServerIndex } from './types';
@@ -27,6 +30,24 @@ async function build(server: MediaServer, onProgress?: (p: SyncProgress) => void
   if (server.kind === 'jellyfin' || server.kind === 'emby') {
     const { titles } = await scanJellyfin(server, (done) => onProgress?.({ serverId: server.id, phase: 'scan', done }));
     return { serverId: server.id, at, titles };
+  }
+  if (server.kind === 'kodi') {
+    const { titles } = await scanKodi(server, (done) => onProgress?.({ serverId: server.id, phase: 'scan', done }));
+    void kodiRelay(server);
+    return { serverId: server.id, at, titles };
+  }
+  if (server.kind === 'webdav') {
+    const { files, nfos } = await scanDav(server, (done) => onProgress?.({ serverId: server.id, phase: 'scan', done }));
+    onProgress?.({ serverId: server.id, phase: 'match', done: 0, total: files.length });
+    const { titles, unmatched } = await indexFolder(files, nfos, server.overrides ?? {}, undefined, (done, total) => onProgress?.({ serverId: server.id, phase: 'match', done, total }));
+    void davRelay(server);
+    return { serverId: server.id, at, titles, unmatched };
+  }
+  if (server.kind === 'debrid') {
+    const files = await scanDebrid(server, (done) => onProgress?.({ serverId: server.id, phase: 'scan', done }));
+    onProgress?.({ serverId: server.id, phase: 'match', done: 0, total: files.length });
+    const { titles, unmatched } = await indexFolder(files, {}, server.overrides ?? {}, undefined, (done, total) => onProgress?.({ serverId: server.id, phase: 'match', done, total }));
+    return { serverId: server.id, at, titles: withDebridRefs(titles, files), unmatched };
   }
   const { files, nfos } = await scanFolder(server.userId ?? '');
   onProgress?.({ serverId: server.id, phase: 'match', done: 0, total: files.length });

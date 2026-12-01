@@ -9,6 +9,9 @@ import { jellyfinEpisodes, jellyfinStreamUrl } from './jellyfin';
 import { plexEpisodes, plexStreamUrl } from './plex';
 import { findTitle, getServers } from './store';
 import { refreshStale } from './sync';
+import { davRelay, davStreamUrl } from './webdav';
+import { debridLabel, debridLink } from './debridLibrary';
+import { kodiRelay, kodiStreamUrl } from './kodi';
 import { epKey, KIND_LABEL, type IndexedTitle, type MediaFile, type MediaServer } from './types';
 
 export interface MediaRequest {
@@ -23,6 +26,7 @@ export interface MediaRequest {
 const OWN_SCORE = 5_000;
 const EPISODES_MS = 10 * 60_000;
 const LOOKUP_TIMEOUT_MS = 8_000;
+const MAX_DEBRID_FILES = 4;
 
 let staleChecked = false;
 const episodeCache = new Map<string, { at: number; work: Promise<Record<string, MediaFile[]>> }>();
@@ -34,7 +38,7 @@ function episodesOf(server: MediaServer, title: IndexedTitle, now = Date.now()):
   const key = server.id + ':' + title.key;
   const hit = episodeCache.get(key);
   if (hit && now - hit.at < EPISODES_MS) return hit.work;
-  const work = server.kind === 'plex' ? plexEpisodes(server, title.key) : server.kind === 'folder' ? Promise.resolve({}) : jellyfinEpisodes(server, title.key);
+  const work = server.kind === 'plex' ? plexEpisodes(server, title.key) : server.kind === 'folder' || server.kind === 'webdav' || server.kind === 'debrid' || server.kind === 'kodi' ? Promise.resolve({}) : jellyfinEpisodes(server, title.key);
   episodeCache.set(key, { at: now, work });
   work.catch(() => episodeCache.delete(key));
   return work;
@@ -46,7 +50,8 @@ const AUDIO: Record<string, string> = { aac: 'AAC', ac3: 'AC3', eac3: 'EAC3', dc
 const KNOWN: readonly string[] = ['fr', 'en', 'es', 'de', 'it'];
 
 function originName(server: MediaServer): string {
-  const kind = KIND_LABEL[server.kind];
+  const kind = server.kind === 'webdav' && server.dav === 'nextcloud' ? 'Nextcloud' : server.kind === 'webdav' && server.dav === 'pcloud' ? 'pCloud'
+    : server.kind === 'debrid' ? debridLabel(server.debrid) : KIND_LABEL[server.kind];
   return server.kind === 'folder' || server.name.toLowerCase().includes(kind.toLowerCase()) ? server.name : kind + ' · ' + server.name;
 }
 
@@ -74,7 +79,7 @@ export function fileToStream(server: MediaServer, file: MediaFile, url: string, 
   if (file.bitrateKbps) { info.estBitrateKbps = file.bitrateKbps; info.bitrateMbps = Math.round(file.bitrateKbps / 100) / 10; }
   info.score = OWN_SCORE - rank * 10 + (Number(info.height) || 0) / 10;
   info.origins = [{ kind: 'addon', name }];
-  info.provider = KIND_LABEL[server.kind];
+  info.provider = server.kind === 'debrid' ? debridLabel(server.debrid) : KIND_LABEL[server.kind];
   const stream: Stream = { ...base, laststream: info, mediaServer: { kind: server.kind, id: server.id } };
   delete stream.viaDevice;
   // Conteneur que le navigateur ne lit pas (MKV, AVI) : signalé comme pour les addons.
@@ -85,6 +90,8 @@ export function fileToStream(server: MediaServer, file: MediaFile, url: string, 
 function urlOf(server: MediaServer, file: MediaFile, folderUrl: string): string {
   if (server.kind === 'plex') return plexStreamUrl(server, file);
   if (server.kind === 'folder') return folderUrl ? folderStreamUrl(folderUrl, server, file) : '';
+  if (server.kind === 'webdav') return folderUrl ? davStreamUrl(folderUrl, server, file) : '';
+  if (server.kind === 'kodi') return folderUrl ? kodiStreamUrl(folderUrl, server, file) : '';
   return jellyfinStreamUrl(server, file);
 }
 
@@ -96,7 +103,15 @@ async function forServer(server: MediaServer, rank: number, req: MediaRequest, i
   if (req.type === 'movie') files = title.files ?? [];
   else if (req.season != null && req.episode != null) files = (await episodesOf(server, title))[epKey(req.season, req.episode)] ?? [];
   if (!files.length) return [];
-  const folderUrl = server.kind === 'folder' ? await folderBase() : '';
+  if (server.kind === 'debrid') {
+    // Lien débloqué à la demande : quelques fichiers au plus (versions d'un film, ou d'un épisode).
+    const urls = await Promise.all(files.slice(0, MAX_DEBRID_FILES).map((f) => debridLink(server, f)));
+    return files.slice(0, MAX_DEBRID_FILES).flatMap((f, i) => {
+      const st = urls[i] ? fileToStream(server, f, urls[i], rank) : null;
+      return st ? [st] : [];
+    });
+  }
+  const folderUrl = server.kind === 'folder' ? await folderBase() : server.kind === 'webdav' ? await davRelay(server) : server.kind === 'kodi' ? await kodiRelay(server) : '';
   return files.flatMap((f) => {
     const url = urlOf(server, f, folderUrl);
     if (!url || mixedContentBlocked(url)) return [];
