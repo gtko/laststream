@@ -40,7 +40,7 @@ import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
 import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';
 import { allSubtitleTracks, clearSecondary, effectiveSubMode, ensureExternalSubs, finishAutoSync, forceTranscoding, saveSync, selectSecondary, selectSubtitle, startAutoSync, stopAutoSync, trackContext, transcodeAction } from './sessionTracks.js';
-import { closeWho, isWhoOpen, openPerson, toggleWho } from './sessionWho.js';
+import { closeWho, isWhoOpen, openPerson, playerCast, toggleWho } from './sessionWho.js';
 import { canMinimize, expandPlayer, leavePlayer, minimizePlayer, rememberVolume } from './sessionUi.js';
 import { t as tr, intlLocale } from '../i18n';
 
@@ -469,7 +469,7 @@ export function panelData(name) {
     const m = p.model;
     return {
       title, episode: sub, synopsis: (ep && ep.overview) || p.meta.overview, rating: m && m.vote ? Number(m.vote).toFixed(1) + ' / 10' : '',
-      cast: m && Array.isArray(m.cast) ? m.cast.slice(0, 12) : [], rows,
+      cast: playerCast(p).slice(0, 12), rows,
     };
   }
   return {};
