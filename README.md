@@ -202,3 +202,8 @@ Chaque PR fusionnée sur `main` publie une release (`.github/workflows/release.y
 `release:minor`, `release:major`, ou `release:skip` pour ne rien publier), `CHANGELOG.md`, tag `vX.Y.Z`, builds Tauri
 pour toutes les plateformes, APK Android et paquet LG, puis release GitHub. Le détail (reprise d'une release, secrets
 requis, réglages du dépôt) est dans [docs/releases.md](docs/releases.md).
+
+## Licence
+
+Le code est publié sous licence [AGPL-3.0](LICENSE) : vous pouvez l'utiliser, le modifier et l'héberger, à condition de
+publier sous la même licence le code des versions modifiées que vous mettez à disposition, y compris en ligne.
