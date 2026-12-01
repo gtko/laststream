@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.114 – 2026-12-01
+
+- LAST-1696 Liste « À regarder plus tard » séparée de la bibliothèque, synchronisée avec Trakt et Simkl (#110) — @gtko
+
 ## v1.0.113 – 2026-12-01
 
 - LAST-1692 Bouton « Qui est à l'écran ? » aussi quand la lecture part de l'accueil (#119) — @gtko
