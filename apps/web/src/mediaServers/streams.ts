@@ -5,8 +5,8 @@ import type { Lang, Resolution, Stream } from '../data/stream';
 import { normalizeDeviceStream } from '../sources/deviceFetch';
 import { folderBase, folderStreamUrl } from './folder';
 import { mixedContentBlocked } from './http';
-import { jellyfinEpisodes, jellyfinStreamUrl } from './jellyfin';
-import { plexEpisodes, plexStreamUrl } from './plex';
+import { jellyfinEpisodes, jellyfinItemChapters, jellyfinMediaSegments, jellyfinStreamUrl } from './jellyfin';
+import { plexEpisodes, plexMarkersMeta, plexStreamUrl } from './plex';
 import { findTitle, getServers } from './store';
 import { refreshStale } from './sync';
 import { davRelay, davStreamUrl } from './webdav';
@@ -133,4 +133,17 @@ export async function mediaServerStreams(req: MediaRequest, imdb?: string): Prom
   const timeout = <T>(p: Promise<T>, fallback: T): Promise<T> => Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), LOOKUP_TIMEOUT_MS))]);
   const lists = await Promise.all(servers.map((sv, i) => timeout(forServer(sv, i, req, imdb).catch(() => []), [] as Stream[])));
   return lists.flat();
+}
+
+/**
+ * Réponses brutes du serveur de médias pour les repères d'intro et de générique d'un fichier (lues par player/fileMarkers.ts).
+ * Rangé ici pour partager le module chargé à la demande des sources de serveurs. null : pas de serveur connu.
+ */
+export async function mediaServerMarkers(ref: { kind?: string; id?: string; item?: string }, signal?: AbortSignal): Promise<{ kind: 'plex' | 'jellyfin' | 'emby'; segments?: unknown; item?: unknown } | null> {
+  const server = ref.item && ref.id ? getServers().find((x) => x.id === ref.id) : undefined;
+  if (!server || !ref.item) return null;
+  if (server.kind === 'plex') return { kind: 'plex', item: await plexMarkersMeta(server, ref.item, signal) };
+  if (server.kind !== 'jellyfin' && server.kind !== 'emby') return null;
+  const segments = server.kind === 'jellyfin' ? await jellyfinMediaSegments(server, ref.item, signal).catch(() => null) : null;
+  return { kind: server.kind, segments, item: await jellyfinItemChapters(server, ref.item, signal).catch(() => null) };
 }

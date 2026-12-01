@@ -45,7 +45,7 @@ const SHOW_MIN_CONFIDENCE = 0.5;
 const AUTO_MIN_CONFIDENCE = 0.7;
 
 /** Le segment est-il assez sûr pour afficher un bouton ? (sans confiance rapportée : oui, comme avant) */
-export const confidentEnough = (s: Pick<SkipSegment, 'confidence'>, min = SHOW_MIN_CONFIDENCE): boolean => typeof s.confidence !== 'number' || s.confidence >= min;
+const confidentEnough = (s: Pick<SkipSegment, 'confidence'>, min = SHOW_MIN_CONFIDENCE): boolean => typeof s.confidence !== 'number' || s.confidence >= min;
 
 /** Segment à proposer à l’instant `t` (intro / récap / aperçu ; le générique relève de la carte « épisode suivant »). */
 export function activeSkip(segments: readonly SkipSegment[], t: number): SkipSegment | null {

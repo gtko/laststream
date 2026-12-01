@@ -1,13 +1,18 @@
 /* Repères de saut de la session : ceux du fichier lu (serveur de médias, chapitres MKV) passent devant ceux de lastAddon. */
-import { mergeSegments } from './fileMarkers';
-import { chapterCandidate, loadFileSegments } from './fileMarkersLoad';
+import { createRangeFetch, parseDebridUrl } from '../sources/debrid/http';
 import { normalizeSkip } from './skip';
 import { syncNative } from './sessionNative.js';
 import { S } from './sessionState.js';
 
-/** Recalcule `p.segments` (fichier d'abord, puis lastAddon) et le pousse au lecteur natif. */
+let rangeHttp = null;
+/** Hébergeur débridé : navigateur puis pont natif (CORS), comme les miniatures ; null pour les autres adresses. */
+const debridRange = (url) => (parseDebridUrl(url) ? (rangeHttp = rangeHttp || createRangeFetch()) : null);
+
+/** Recalcule `p.segments` (fichier d'abord, puis lastAddon pour les types que le fichier ne couvre pas ; voir mergeSegments). */
 function apply(p) {
-  p.segments = mergeSegments(p.fileSegments || [], p.remoteSegments || []);
+  const own = p.fileSegments || [];
+  const kinds = new Set(own.map((s) => s.kind));
+  p.segments = [...own, ...(p.remoteSegments || []).filter((s) => !kinds.has(s.kind))].sort((a, b) => a.start - b.start);
   if (S.P === p) syncNative();
 }
 
@@ -28,9 +33,12 @@ export function maybeLoadFileMarkers(st) {
   p.markersFor = url;
   if (p.fileSegments && p.fileSegments.length) { p.fileSegments = []; apply(p); }
   const stream = p.view.stream || null;
-  // Adresse lue par le moteur ; si c'est un flux HLS (conversion), le lien d'origine de la source.
-  const played = chapterCandidate(url) || !stream || typeof stream.url !== 'string' ? url : stream.url;
-  loadFileSegments({ url: played, stream, duration: st.duration }).then((found) => {
+  // Chargé à la demande : hors du démarrage de l'app (budget de démarrage).
+  import('./fileMarkersLoad').then(({ chapterCandidate, loadFileSegments }) => {
+    // Adresse lue par le moteur ; si c'est un flux HLS (conversion), le lien d'origine de la source.
+    const played = chapterCandidate(url) || !stream || typeof stream.url !== 'string' ? url : stream.url;
+    return loadFileSegments({ url: played, stream, duration: st.duration }, debridRange);
+  }).then((found) => {
     if (S.P !== p || p.markersFor !== url || !found.length) return;
     p.fileSegments = found;
     apply(p);
