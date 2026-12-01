@@ -1,6 +1,6 @@
 // Rétrospective de l'année (src/data/retro.ts, LAST-1691) : agrégations pures. Dates en heure locale, indépendantes du fuseau.
 import { describe, expect, it } from 'vitest';
-import { bestDaypart, bestMonth, bestWeekday, computeRetro, isRetroSeason, personaText, playsOfYear, retroDetailTargets, retroYearFor, type RetroPlay } from '../src/data/retro';
+import { bestDaypart, bestMonth, bestWeekday, computeRetro, dropBulkWrites, isRetroSeason, personaText, playsOfYear, retroDetailTargets, retroYearFor, type RetroPlay } from '../src/data/retro';
 import type { TitleMeta } from '../src/data/stats';
 import type { YearPlayDto } from '../src/data/userApi';
 
@@ -32,6 +32,17 @@ describe('playsOfYear', () => {
     const after = new Date(2027, 0, 1, 1).toISOString();
     const out = playsOfYear([dto(after), dto(inYear, { type: 'series', tmdbId: 9, season: 1, episode: 3 }), dto(before)], 2026);
     expect(out).toEqual([{ key: 'tv:9', type: 'tv', id: 9, season: 1, episode: 3, minutes: 90, finished: true, at: Date.parse(inYear) }]);
+  });
+});
+
+describe('dropBulkWrites (LAST-1698)', () => {
+  it('écarte les rafales d’import et garde les vraies lectures, même enchaînées', () => {
+    const t0 = at(2026, 10, 18, 14);
+    const burst = Array.from({ length: 40 }, (_, i) => ep(50, 1, i + 1, t0 + i * 300));
+    const real = [film(1, at(2026, 10, 17, 22)), ep(10, 1, 1, at(2026, 10, 18, 20)), ep(10, 1, 2, at(2026, 10, 18, 20, 45)), ep(10, 1, 3, at(2026, 10, 18, 21, 30))];
+    const pair = [film(2, at(2026, 11, 2, 20)), film(3, at(2026, 11, 2, 20) + 30_000)];
+    const out = dropBulkWrites([...real, ...burst, ...pair].sort((a, b) => a.at - b.at));
+    expect(out.map((p) => p.key + p.episode)).toEqual(['movie:10', 'tv:101', 'tv:102', 'tv:103', 'movie:20', 'movie:30']);
   });
 });
 
@@ -71,6 +82,7 @@ describe('computeRetro', () => {
 
   it('records : binge, jour record, séance la plus tardive, mois, premier titre', () => {
     expect(r.binge).toMatchObject({ key: 'tv:10', episodes: 4, name: 'La Série' });
+    expect(r.binge?.list).toEqual([1, 2, 3, 4].map((episode) => ({ season: 1, episode })));
     expect(r.recordDay).toEqual({ day: '2026-03-14', minutes: 180, titles: 1 });
     expect(r.lateNight?.at).toBe(at(2026, 3, 15, 2, 47));
     expect(bestMonth(r)).toBe(2);

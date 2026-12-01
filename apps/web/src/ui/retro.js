@@ -22,6 +22,8 @@ const MONTHS = [tr('janvier'), tr('février'), tr('mars'), tr('avril'), tr('mai'
 const MONTH_LETTER = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 /** Durée d'un écran avant le suivant (ms). */
 const SLIDE_MS = 7000;
+/** Épisodes affichés sur l'écran « plus grosse session » ; au-delà, « +n ». */
+const BINGE_CHIPS = 12;
 
 const storage = () => {
   try {
@@ -170,23 +172,50 @@ function footText(r) {
   return parts.join(' ');
 }
 
-/** Carte récapitulative (page et dernier écran) : mêmes informations que l'image partagée. */
+/**
+ * Affiches de la carte : le film et la série de l'année d'abord, puis les suivants, trois au plus (avec affiche).
+ * La première est au centre, les deux autres en éventail.
+ */
+function cardPicks(r) {
+  const pool = [r.topMovies[0], r.topSeries[0], r.topMovies[1], r.topSeries[1], r.topMovies[2], r.topSeries[2]];
+  return pool.filter((t) => t && t.poster).slice(0, 3);
+}
+
+/** Chiffre vedette de la carte : les heures, ou les minutes d'une année de moins d'une heure. */
+function heroTime(r) {
+  const m = r.totals.minutes;
+  return m >= 60 ? [int(hours(m)), tr('heures devant l’écran')] : [int(m), tr('minutes devant l’écran')];
+}
+
+/** Ligne de chiffres sous les heures : films et épisodes (ceux qui existent). */
+function countsLine(r) {
+  const parts = [];
+  if (r.totals.movies) parts.push(r.totals.movies === 1 ? tr('1 film') : tr('{n} films', { n: int(r.totals.movies) }));
+  if (r.totals.episodes) parts.push(r.totals.episodes === 1 ? tr('1 épisode') : tr('{n} épisodes', { n: int(r.totals.episodes) }));
+  return parts.join(' · ');
+}
+
+/**
+ * Carte récapitulative (page et dernier écran) : la même composition que l'image partagée, à l'échelle de la carte
+ * (tailles en unités de conteneur). Année, affiches en éventail, heures, profil cinéphile, film et série de l'année.
+ */
 function summaryCard(r) {
   const p = personaText(r.persona);
-  const list = (items) => items.slice(0, 3).map((t, i) => '<li><span class="rs-rank">' + (i + 1) + '</span><span class="rs-name">' + esc(nameOf(t)) + '</span></li>').join('');
+  const picks = cardPicks(r);
+  const slots = ['is-c', 'is-l', 'is-r'];
+  const movie = r.topMovies[0];
+  const show = r.topSeries[0];
+  const pick = (label, t) => (t ? '<div><small>' + label + '</small><b>' + esc(nameOf(t)) + '</b></div>' : '');
   return '<section class="retro-card" aria-label="' + esc(tr('Résumé de ton année {year}', { year: r.year })) + '">' +
-    '<p class="rc-brand">Laststream · ' + r.year + '</p>' +
-    '<p class="rc-persona"><span class="rc-emoji" aria-hidden="true">' + p.emoji + '</span>' + esc(p.name) + '</p>' +
-    '<div class="rc-nums">' +
-    '<div><strong>' + int(hours(r.totals.minutes)) + '</strong><span>' + tr('heures') + '</span></div>' +
-    '<div><strong>' + int(r.totals.movies) + '</strong><span>' + (r.totals.movies === 1 ? tr('film') : tr('films')) + '</span></div>' +
-    '<div><strong>' + int(r.totals.episodes) + '</strong><span>' + (r.totals.episodes === 1 ? tr('épisode') : tr('épisodes')) + '</span></div>' +
-    '</div>' +
-    '<div class="rc-lists">' +
-    (r.topMovies.length ? '<div><h3>' + tr('Films') + '</h3><ol>' + list(r.topMovies) + '</ol></div>' : '') +
-    (r.topSeries.length ? '<div><h3>' + tr('Séries') + '</h3><ol>' + list(r.topSeries) + '</ol></div>' : '') +
-    '</div>' +
-    (r.genres[0] ? '<p class="rc-genre">' + tr('Genre de l’année : <strong>{genre}</strong>', { genre: esc(r.genres[0].name) }) + '</p>' : '') +
+    (picks[0] ? '<div class="rc-bd" aria-hidden="true" style="background-image:url(\'' + esc(IMG('w342', picks[0].poster)) + '\')"></div>' : '') +
+    '<div class="rc-in"><p class="rc-brand">Laststream</p>' +
+    '<p class="rc-year">' + r.year + '</p>' +
+    '<div class="rc-fan' + (picks.length ? '' : ' is-empty') + '" aria-hidden="true">' + picks.map((t, i) => poster(t.poster, 'retro-poster ' + slots[i])).join('') + '</div>' +
+    '<p class="rc-hours"><strong>' + heroTime(r)[0] + '</strong><span>' + heroTime(r)[1] + '</span></p>' +
+    (countsLine(r) ? '<p class="rc-counts">' + esc(countsLine(r)) + '</p>' : '') +
+    '<p class="rc-persona"><span aria-hidden="true">' + p.emoji + '</span>' + esc(p.name) + '</p>' +
+    (movie || show ? '<div class="rc-picks">' + pick(tr('Film de l’année'), movie) + pick(tr('Série de l’année'), show) + '</div>' : '') +
+    '<p class="rc-url">laststream.app</p></div>' +
     '</section>';
 }
 
@@ -246,10 +275,17 @@ function buildSlides(r) {
   }
 
   if (r.binge && r.binge.episodes >= 3) {
+    const eps = r.binge.list || [];
+    const shown = eps.slice(0, BINGE_CHIPS);
     add('binge', '<p class="rs-kicker">' + tr('Ta plus grosse session') + '</p>' +
       '<p class="rs-huge"><span data-count="' + r.binge.episodes + '">0</span><small>' + tr('épisodes') + '</small></p>' +
       '<p class="rs-lead">' + tr('de <strong>{name}</strong> en une seule journée, le {day}.', { name: esc(nameOf(r.binge)), day: esc(fmtDayLabel(r.binge.day)) }) + '</p>' +
-      (r.binge.poster ? '<div class="rs-binge">' + Array.from({ length: Math.min(r.binge.episodes, 6) }, (_, i) => '<span style="--i:' + i + '">' + poster(r.binge.poster) + '</span>').join('') + '</div>' : ''));
+      '<div class="rs-binge">' + poster(r.binge.poster, 'retro-poster is-big') +
+      (shown.length ? '<ol class="rs-eps" aria-label="' + esc(tr('Épisodes regardés ce jour-là')) + '">' +
+        shown.map((e, i) => '<li style="--i:' + i + '">' + esc(tr('S{s} · É{e}', { s: e.season, e: e.episode })) + '</li>').join('') +
+        (eps.length > shown.length ? '<li class="is-more" style="--i:' + shown.length + '">+' + (eps.length - shown.length) + '</li>' : '') +
+        '</ol>' : '') +
+      '</div>');
   }
 
   if (r.people.length) {
@@ -443,10 +479,7 @@ function onVisibility() {
 
 // ---------- Image à partager ----------
 
-/**
- * Image 1080 × 1920 dessinée sur un canvas : année, heures, films, épisodes, trois films, trois séries, genre et profil
- * cinéphile. Aucun nom de profil, aucune date ni heure. Partage du système si possible, sinon téléchargement.
- */
+/** Image à partager (voir drawShareImage) : partage du système si possible, sinon téléchargement. */
 async function shareImage(r) {
   let blob;
   try {
@@ -484,103 +517,177 @@ function fit(ctx, text, max) {
   return s.trimEnd() + '…';
 }
 
-function drawShareImage(r) {
+/** Coupe `text` en deux lignes au plus de `max` pixels (la seconde tronquée avec « … »). */
+function wrap2(ctx, text, max) {
+  if (ctx.measureText(text).width <= max) return [text];
+  const words = text.split(' ');
+  let first = '';
+  let i = 0;
+  while (i < words.length && ctx.measureText((first ? first + ' ' : '') + words[i]).width <= max) first = (first ? first + ' ' : '') + words[i++];
+  if (!first) return [fit(ctx, text, max)];
+  return [first, fit(ctx, words.slice(i).join(' '), max)];
+}
+
+/**
+ * Affiche TMDB pour le canevas (CORS anonyme, sinon le canevas serait « sali » et l'export refusé). `null` si elle ne
+ * charge pas en 5 s : la carte dessine alors une tuile colorée à sa place.
+ */
+function loadPoster(path) {
+  if (!path) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    const done = (v) => { clearTimeout(timer); resolve(v); };
+    const timer = setTimeout(() => done(null), 5000);
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    img.onload = () => done(img);
+    img.onerror = () => done(null);
+    // Paramètre propre au canevas : une copie déjà en cache sans en-têtes CORS (balise <img>) ne doit pas être réutilisée.
+    img.src = IMG('w500', path) + (IMG('w500', path).includes('?') ? '&' : '?') + 'cors=1';
+  });
+}
+
+/** Dessine `img` en couvrant le rectangle (recadrage centré), comme object-fit: cover. */
+function drawCover(ctx, img, x, y, w, h) {
+  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const sw = w / k;
+  const sh = h / k;
+  ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
+}
+
+/**
+ * Image 1080 × 1920 : même composition que la carte (summaryCard). Fond tiré de l'affiche principale, année, affiches en
+ * éventail, heures, profil cinéphile, film et série de l'année. Ni nom de profil, ni date, ni heure.
+ */
+async function drawShareImage(r) {
   const W = 1080;
   const H = 1920;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return Promise.reject(new Error('canvas'));
+  if (!ctx) throw new Error('canvas');
   const font = getComputedStyle(document.documentElement).getPropertyValue('--ff-title').trim() || 'system-ui, sans-serif';
   const f = (weight, size) => weight + ' ' + size + 'px ' + font;
+  const spacing = (px) => { if ('letterSpacing' in ctx) ctx.letterSpacing = px + 'px'; };
+  const picks = cardPicks(r);
+  const imgs = await Promise.all(picks.map((t) => loadPoster(t.poster)));
 
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#1b0b3a');
-  bg.addColorStop(0.55, '#3a0f4f');
-  bg.addColorStop(1, '#ff5a36');
-  ctx.fillStyle = bg;
+  // Fond : affiche principale floue et assombrie, lueur chaude en haut à droite.
+  ctx.fillStyle = '#0c0816';
   ctx.fillRect(0, 0, W, H);
-  const glow = (x, y, rad, color) => {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
-    g.addColorStop(0, color);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-  };
-  glow(900, 260, 620, 'rgba(255,90,54,0.45)');
-  glow(120, 1500, 700, 'rgba(124,92,255,0.45)');
+  if (imgs[0]) {
+    ctx.save();
+    ctx.filter = 'blur(60px) saturate(1.3)';
+    ctx.globalAlpha = 0.6;
+    drawCover(ctx, imgs[0], -120, -120, W + 240, H + 240);
+    ctx.restore();
+  }
+  const glow = ctx.createRadialGradient(W * 0.9, 0, 0, W * 0.9, 0, 900);
+  glow.addColorStop(0, 'rgba(255,90,54,0.5)');
+  glow.addColorStop(1, 'rgba(255,90,54,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+  const shade = ctx.createLinearGradient(0, 0, 0, H);
+  shade.addColorStop(0, 'rgba(12,8,22,0.25)');
+  shade.addColorStop(0.45, 'rgba(12,8,22,0.7)');
+  shade.addColorStop(0.75, 'rgba(12,8,22,0.96)');
+  shade.addColorStop(1, 'rgba(12,8,22,0.98)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, W, H);
 
   const X = 96;
   const inner = W - X * 2;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = 'rgba(255,255,255,0.78)';
-  ctx.font = f(700, 40);
-  ctx.fillText('Laststream', X, 150);
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  ctx.font = f(800, 34);
+  spacing(10);
+  ctx.fillText('LASTSTREAM', X, 150);
+  spacing(-8);
   ctx.fillStyle = '#fff';
-  ctx.font = f(800, 230);
-  ctx.fillText(String(r.year), X - 8, 370);
-  ctx.font = f(600, 46);
-  ctx.fillStyle = 'rgba(255,255,255,0.86)';
-  ctx.fillText(fit(ctx, tr('Mon année en films et séries'), inner), X, 450);
+  ctx.font = f(800, 200);
+  ctx.fillText(String(r.year), X - 6, 330);
+  spacing(0);
+
+  // Affiches en éventail : la principale au centre, les deux autres inclinées derrière.
+  const tile = (img, t, cx, top, w, angle) => {
+    const h = w * 1.5;
+    ctx.save();
+    ctx.translate(cx, top + h / 2);
+    ctx.rotate((angle * Math.PI) / 180);
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 50;
+    ctx.shadowOffsetY = 28;
+    roundRect(ctx, -w / 2, -h / 2, w, h, 22);
+    ctx.fillStyle = '#2a1840';
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.clip();
+    if (img) drawCover(ctx, img, -w / 2, -h / 2, w, h);
+    else {
+      const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+      g.addColorStop(0, '#7c5cff');
+      g.addColorStop(1, '#ff5a36');
+      ctx.fillStyle = g;
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.fillStyle = '#fff';
+      ctx.font = f(800, 40);
+      ctx.fillText(fit(ctx, nameOf(t), w - 48), -w / 2 + 24, h / 2 - 32);
+    }
+    ctx.restore();
+  };
+  if (picks[1]) tile(imgs[1], picks[1], W / 2 - 250, 470, 330, -9);
+  if (picks[2]) tile(imgs[2], picks[2], W / 2 + 250, 470, 330, 9);
+  if (picks[0]) tile(imgs[0], picks[0], W / 2, 400, 420, 0);
+
+  const [value, label] = heroTime(r);
+  ctx.fillStyle = '#fff';
+  ctx.font = f(800, 220);
+  spacing(-10);
+  ctx.fillText(fit(ctx, value, inner), X - 8, 1235);
+  spacing(0);
+  ctx.font = f(700, 48);
+  ctx.fillStyle = '#ffb199';
+  ctx.fillText(fit(ctx, label, inner), X, 1303);
+  const counts = countsLine(r);
+  if (counts) {
+    ctx.font = f(600, 40);
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    ctx.fillText(fit(ctx, counts, inner), X, 1365);
+  }
 
   const p = personaText(r.persona);
+  ctx.font = f(800, 54);
+  const pw = Math.min(inner, ctx.measureText(p.name).width + 190);
   ctx.fillStyle = 'rgba(255,255,255,0.14)';
-  roundRect(ctx, X, 510, inner, 150, 36);
+  roundRect(ctx, X, 1412, pw, 120, 60);
   ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.font = f(400, 84);
-  ctx.fillText(p.emoji, X + 34, 618);
-  ctx.fillStyle = '#fff';
-  ctx.font = f(800, 56);
-  ctx.fillText(fit(ctx, p.name, inner - 190), X + 160, 604);
+  ctx.font = f(400, 64);
+  ctx.fillText(p.emoji, X + 36, 1495);
+  ctx.font = f(800, 54);
+  ctx.fillText(fit(ctx, p.name, pw - 170), X + 134, 1490);
 
-  const nums = [
-    [int(hours(r.totals.minutes)), tr('heures')],
-    [int(r.totals.movies), r.totals.movies === 1 ? tr('film') : tr('films')],
-    [int(r.totals.episodes), r.totals.episodes === 1 ? tr('épisode') : tr('épisodes')],
-  ];
-  const colW = inner / 3;
-  nums.forEach(([v, label], i) => {
+  const col = (inner - 40) / 2;
+  const pick = (title, t, x) => {
+    if (!t) return;
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.font = f(800, 28);
+    spacing(4);
+    ctx.fillText(fit(ctx, title.toUpperCase(), col), x, 1612);
+    spacing(0);
     ctx.fillStyle = '#fff';
-    ctx.font = f(800, 110);
-    ctx.fillText(fit(ctx, v, colW - 16), X + i * colW, 840);
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.font = f(600, 40);
-    ctx.fillText(fit(ctx, label, colW - 16), X + i * colW, 900);
-  });
-
-  let y = 1010;
-  const block = (title, items) => {
-    if (!items.length) return;
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.font = f(800, 34);
-    ctx.fillText(title.toUpperCase(), X, y);
-    y += 22;
-    items.slice(0, 3).forEach((t, i) => {
-      y += 66;
-      ctx.fillStyle = '#ffb199';
-      ctx.font = f(800, 50);
-      ctx.fillText(String(i + 1), X, y);
-      ctx.fillStyle = '#fff';
-      ctx.font = f(700, 50);
-      ctx.fillText(fit(ctx, nameOf(t), inner - 70), X + 64, y);
-    });
-    y += 90;
+    ctx.font = f(800, 46);
+    wrap2(ctx, nameOf(t), col).forEach((line, i) => ctx.fillText(line, x, 1672 + i * 52));
   };
-  block(tr('Mes films'), r.topMovies);
-  block(tr('Mes séries'), r.topSeries);
-  if (r.genres[0] && y < H - 220) {
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.font = f(800, 34);
-    ctx.fillText(tr('Genre de l’année').toUpperCase(), X, y);
-    ctx.fillStyle = '#fff';
-    ctx.font = f(800, 64);
-    ctx.fillText(fit(ctx, r.genres[0].name, inner), X, y + 78);
-  }
-  ctx.fillStyle = 'rgba(255,255,255,0.8)';
-  ctx.font = f(700, 38);
-  ctx.fillText('laststream.app', X, H - 96);
+  const picksRow = [[tr('Film de l’année'), r.topMovies[0]], [tr('Série de l’année'), r.topSeries[0]]].filter(([, t]) => t);
+  picksRow.forEach(([title, t], i) => pick(title, t, X + i * (col + 40)));
+
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.font = f(700, 34);
+  spacing(2);
+  ctx.fillText('laststream.app', X, H - 84);
+  spacing(0);
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('blob'))), 'image/png'));
 }
 
