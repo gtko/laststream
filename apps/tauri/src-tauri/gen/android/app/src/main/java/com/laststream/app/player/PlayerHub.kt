@@ -212,6 +212,8 @@ object PlayerHub {
     @Volatile var plugin: LaststreamPlayerPlugin? = null
     @Volatile var activity: PlayerActivity? = null
     @Volatile var mini: MiniPlayer? = null
+    /** « Qui est à l'écran ? » (LAST-1692) proposé pour la lecture en cours : la page a un casting illustré à comparer. */
+    @Volatile var whoEnabled = false
     @Volatile var pending: OpenRequest? = null
 
     /** Lecture en cours, partagée entre le plein écran et la vignette. */

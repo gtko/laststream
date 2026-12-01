@@ -141,6 +141,22 @@ export function frameFromRgba(width: number, height: number, rgba: Uint8ClampedA
   return c;
 }
 
+/** Image JPEG (base64) envoyée par le lecteur natif Android, décodée dans un canevas. */
+export async function frameFromJpeg(base64: string): Promise<HTMLCanvasElement> {
+  const bin = atob(base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
+  const c = document.createElement('canvas');
+  c.width = bmp.width;
+  c.height = bmp.height;
+  const ctx = c.getContext('2d');
+  if (!ctx) throw new Error('no-canvas');
+  ctx.drawImage(bmp, 0, 0);
+  bmp.close();
+  return c;
+}
+
 /** Fermeture du lecteur : on oublie toutes les empreintes calculées. */
 export function forget(): void {
   photoPrints.clear();

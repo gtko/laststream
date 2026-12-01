@@ -659,6 +659,10 @@ export class NativeEngine extends Emitter {
     on('socialError', (d) => this.emit('socialError', d));
     // Mode nuit basculé dans le panneau natif : le choix est mémorisé côté page (même réglage que les autres lecteurs).
     on('nightMode', (d) => { if (d && typeof d.enabled === 'boolean') { this.night = d.enabled; storeNight(d.enabled); } });
+    // « Qui est à l'écran ? » (LAST-1692) : image à analyser, puis filmographie ou casting (lecteur déjà en vignette).
+    on('whoFrame', (d) => this.emit('whoFrame', d));
+    on('whoPerson', (d) => this.emit('whoPerson', d));
+    on('whoCast', () => this.emit('whoCast'));
   }
 
   setState(d) {
@@ -771,6 +775,8 @@ export class NativeEngine extends Emitter {
   update(patch) { this.plugin.update(patch).catch(() => {}); }
   /** Couche sociale (LAST-1612) : envois facultatifs, un APK ancien sans ces méthodes ignore l'appel. */
   setSocial(s) { this.optional('setSocial', s); }
+  /** Réponse de la page à une image `whoFrame` (APK ancien : sans effet). */
+  whoResult(r) { this.optional('whoResult', r); }
   setNotes(notes) { this.optional('setNotes', { notes }); }
   pushMessage(m) { this.optional('pushMessage', m); }
   optional(name, arg) {
