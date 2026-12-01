@@ -1,6 +1,6 @@
 /* Création de l'interface du lecteur (une seule fois), mini-lecteur, coque Windows et branchement des événements du moteur. */
 import { HtmlEngine } from './engines.js';
-import { onNativeWhoCast, onNativeWhoFrame, onNativeWhoPerson } from './sessionWho.js';
+import { onNativeWhoCast, onNativeWhoFrame, onNativeWhoPerson, whoOnState } from './sessionWho.js';
 import { MINI_ON_EXIT_KEY, exitMode, minimizeExits, miniOnExitEnabled } from './mini';
 import { connectShell, setShellFullscreen, startShellDrag } from './shell';
 import { hlsMasterUrl, newSessionId, serverBase } from './server';
@@ -225,6 +225,7 @@ export function bindEngine(e) {
     else if (paused) nudgeTick(); // saut en pause : le sous-titre suit
     else if (ticksAsleep()) saveProgress(false, st); // onglet caché pendant la lecture : la progression passe par les événements du moteur
     wasPaused = paused;
+    whoOnState(e); // « Qui est à l'écran ? » : analyse après une seconde de pause
   });
   e.on('ended', () => { if (S.P && S.P.engine === e) onEnded(); });
   e.on('error', (err) => {

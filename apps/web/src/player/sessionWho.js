@@ -1,11 +1,13 @@
 /* « Qui est à l'écran ? » (LAST-1692) côté session : disponibilité du bouton, ouverture du calque, fermeture du lecteur. */
 import { isTvDevice } from '../ui/device.js';
-import { S } from './sessionState.js';
+import { S, miniState, storeGet, storeSet } from './sessionState.js';
 import { closePlayer } from './sessionClose.js';
 import { minimizePlayer } from './sessionUi.js';
 import { shellHasFrames } from './shell';
 import { grabMpvFrame } from './mpvFrame.js';
 import { fetchFull } from '../ui/ficheModel.js';
+import { IMG } from '../ui/constants.js';
+import { tmdb } from '../data/lt';
 import { t as tr, tn } from '../i18n';
 
 /** Casting complet du titre : celui de la fiche ouverte, sinon celui chargé au lancement (lecture depuis l'accueil, « Reprendre »…). */
@@ -52,6 +54,88 @@ export function whoAvailable(p) {
   return p.engine.kind === 'html' || (p.engine.kind === 'mpv' && shellHasFrames());
 }
 
+// ---------- Casting à comparer ----------
+
+/** Personnes comparées au plus : au-delà, l'analyse s'allonge sans gagner grand-chose. */
+const MAX_PEOPLE = 40;
+
+const personOf = (c, role) => ({ id: c.id, name: c.name || '', role: role || '', photo: IMG('w185', c.profile_path) });
+
+/**
+ * Casting élargi pour une série : acteurs et invités de l'épisode en cours (souvent absents du casting principal), puis
+ * casting de toutes les saisons (par nombre d'épisodes). Film : son casting. Une fois par lecture et par épisode.
+ */
+function wideCast(p) {
+  const key = p.req && p.req.type === 'tv' && p.cur ? p.cur.season + ':' + p.cur.episode : 'film';
+  if (p.whoWide && p.whoWide.key === key) return p.whoWide.list;
+  const base = castOf(p);
+  const list = (async () => {
+    const out = [];
+    const seen = new Set();
+    const add = (person) => {
+      if (!person || person.id == null || !person.photo || seen.has(String(person.id))) return;
+      seen.add(String(person.id));
+      out.push(person);
+    };
+    if (p.req && p.req.type === 'tv' && p.req.id != null) {
+      const id = p.req.id;
+      const [ep, all] = await Promise.all([
+        p.cur && p.cur.season != null && p.cur.episode != null
+          ? tmdb('tv/' + id + '/season/' + p.cur.season + '/episode/' + p.cur.episode + '/credits').catch(() => null) : null,
+        tmdb('tv/' + id + '/aggregate_credits').catch(() => null),
+      ]);
+      if (ep) for (const c of [...(ep.cast || []), ...(ep.guest_stars || [])]) add(personOf(c, c.character));
+      base.forEach(add);
+      if (all && Array.isArray(all.cast)) {
+        const ranked = [...all.cast].sort((a, b) => (b.total_episode_count || 0) - (a.total_episode_count || 0));
+        for (const c of ranked) add(personOf(c, c.roles && c.roles[0] ? c.roles[0].character : ''));
+      }
+    } else base.forEach(add);
+    return out.slice(0, MAX_PEOPLE);
+  })().catch(() => base);
+  p.whoWide = { key, list };
+  return list;
+}
+
+/** Autres photos de profil d'un acteur (TMDB), les mieux notées : d'autres angles pour les visages incertains. */
+async function morePhotos(person) {
+  const r = await tmdb('person/' + person.id + '/images');
+  const profiles = (r && Array.isArray(r.profiles) ? r.profiles : []).sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
+  return profiles.map((x) => IMG('w185', x.file_path)).filter((u) => u && u !== person.photo).slice(0, 2);
+}
+
+// ---------- Analyse automatique à la pause ----------
+
+/** Réglage « Analyser à la pause » (Réglages du lecteur), activé par défaut. */
+const WHO_AUTO_KEY = 'laststream.player.whoAuto';
+/** Pause tenue au moins ce temps avant de lancer l'analyse : une pause éclair ne charge rien. */
+const AUTO_DELAY_MS = 1000;
+let autoTimer = 0;
+/** Position où le calque a été fermé à la main : pas de réouverture automatique sur la même image. */
+let dismissedAt = null;
+
+export const whoAutoEnabled = () => storeGet(WHO_AUTO_KEY) !== '0';
+export function toggleWhoAuto() { storeSet(WHO_AUTO_KEY, whoAutoEnabled() ? '0' : '1'); }
+
+/** Appelé à chaque changement d'état du moteur : programme l'analyse après une seconde de pause sur une nouvelle image. */
+export function whoOnState(engine) {
+  const p = S.P;
+  if (!p || p.engine !== engine || engine.kind === 'native') return;
+  const st = engine.state();
+  if (!st.paused) { clearTimeout(autoTimer); autoTimer = 0; dismissedAt = null; return; }
+  // Calque encore ouvert : il peut se fermer juste après (saut pendant la pause) ; le minuteur revérifie à l'échéance.
+  if (autoTimer || !whoAutoEnabled() || !whoAvailable(p)) return;
+  if (dismissedAt !== null && Math.abs(st.time - dismissedAt) < 0.3) return;
+  autoTimer = setTimeout(() => {
+    autoTimer = 0;
+    const q = S.P;
+    if (q !== p || isWhoOpen() || !q.startedAt || miniState.mini || S.ui.panel || document.hidden) return;
+    const now = q.engine.state();
+    if (!now.paused || now.ended || (dismissedAt !== null && Math.abs(now.time - dismissedAt) < 0.3)) return;
+    void startWho(p, true);
+  }, AUTO_DELAY_MS);
+}
+
 /** Moteurs déjà suivis : la reprise de lecture referme le calque (un seul écouteur par moteur, il n'y a pas de off). */
 const watched = new WeakSet();
 
@@ -92,6 +176,11 @@ export function closeWho() {
   S.who = null;
 }
 
+/** Touche pendant que le calque est ouvert : flèches, OK et Retour lui reviennent (voir whoView). */
+export function whoKey(e) {
+  return !!(S.who && S.who.open && S.who.key(e));
+}
+
 export async function toggleWho() {
   const p = S.P;
   if (!p || !whoAvailable(p)) return;
@@ -99,14 +188,26 @@ export async function toggleWho() {
   // On analyse l'image figée : pause d'abord (le calque se ferme à la reprise).
   if (!p.engine.state().paused) p.engine.pause();
   S.ui.closePanel(true);
+  await startWho(p, false);
+}
+
+async function startWho(p, auto) {
   S.whoUsed = true;
+  clearTimeout(autoTimer);
+  autoTimer = 0;
   const { openWho, videoSource } = await import('./whoView');
   if (S.P !== p || isWhoOpen()) return;
   const source = p.engine.kind === 'mpv' ? mpvSource(p.engine, S.ui.root) : videoSource(S.ui.video);
-  S.who = openWho(S.ui.root, source, castOf(p), {
+  const at = p.engine.state().time;
+  S.who = openWho(S.ui.root, source, wideCast(p), {
+    auto,
+    morePhotos,
     person: openPerson,
     cast: () => S.ui.openPanel('info'),
-    closed: () => { if (S.who && !S.who.open) S.who = null; },
+    closed: (byUser) => {
+      if (byUser) dismissedAt = at;
+      if (S.who && !S.who.open) S.who = null;
+    },
   });
 }
 
@@ -135,11 +236,10 @@ export async function onNativeWhoFrame(engine, d) {
   const reply = (faces, message) => engine.whoResult({ id: Number(d.id) || 0, faces, message });
   try {
     const rec = await import('../faces/recognize');
-    const { matchFaces } = await import('../faces/match');
+    const { identify } = await import('../faces/identify');
     const frame = await rec.frameFromJpeg(d.jpeg);
-    const [found, refs] = await Promise.all([rec.facesIn(frame), rec.castPrints(castOf(p))]);
+    const { found, matches } = await identify(frame, await wideCast(p), { morePhotos });
     if (S.P !== p) return;
-    const matches = matchFaces(found, refs);
     const named = matches.filter((m) => m.person).length;
     const W = frame.width;
     const H = frame.height;
