@@ -88,10 +88,14 @@ export interface EpgSnapshot {
   programmes: Record<string, Programme[]>;
 }
 
-/** Résultats de sondage « lisible sans relais depuis une page web » : url → [1 oui / 0 non, date du sondage en s]. */
+/**
+ * Résultats de sondage « lisible sans relais depuis une page web » : url → [1 oui / 0 non, date du sondage en s, adresse
+ * finale]. L'adresse finale n'existe que pour un lien de redirection sans CORS dont le flux d'arrivée, lui, est lisible
+ * (Samsung TV Plus via jmp2.uk) : la chaîne pointe alors directement sur ce flux.
+ */
 export interface ProbeSnapshot {
   v: 1;
-  results: Record<string, [0 | 1, number]>;
+  results: Record<string, [0 | 1, number, string?]>;
   /** Sondes en échec (LAST-137) : url → date de la dernière tentative en s. En reprise, les URL jamais tentées passent avant. */
   failed?: Record<string, number>;
   /** Test de santé des flux (tv-health.ts) : url → [échecs consécutifs, date du dernier contrôle en s, dernier succès en s]. */
@@ -316,15 +320,75 @@ export async function buildEpgStreaming(wanted: ReadonlySet<string>, options: Tv
   return { v: 1, builtAt: nowMs, epgStats, programmes };
 }
 
-/** Réponse à une requête d'une page web : le flux répond-il avec CORS pour cette origine ? Inconnu (undefined) si injoignable. */
-async function probeDirect(fetcher: typeof fetch, url: string, origin: string): Promise<boolean | undefined> {
-  if (!url.startsWith('https://')) return false; // http : bloqué comme contenu mixte sur une page https
+/**
+ * Hôtes de redirection des chaînes FAST (liens i.mjh.nz) : leur réponse 302 n'a pas d'en-tête CORS, aucune page web ne
+ * peut la suivre (LAST-1680). Un lien vers ces hôtes n'est lisible dans une page que remplacé par son adresse finale.
+ */
+const JUMP_HOSTS: ReadonlySet<string> = new Set(['jmp2.uk']);
+
+const isJumpUrl = (url: string): boolean => {
   try {
-    const res = await fetcher(url, { headers: { ...HEADERS, origin }, redirect: 'follow', signal: AbortSignal.timeout(6000) });
-    await res.body?.cancel().catch(() => undefined);
-    if (res.status >= 400) return undefined;
-    const allow = res.headers.get('access-control-allow-origin');
-    return allow === '*' || allow === origin;
+    return JUMP_HOSTS.has(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+};
+
+/** Paramètres d'une adresse de session (jeton signé, expiration) : une telle adresse finale ne peut pas être gardée. */
+const SESSION_PARAMS = /^(jwt|token|exp|expires|hdnts|hdnea|policy|signature|key-pair-id)$/i;
+
+/** Adresse finale gardable dans le catalogue : https, sans identifiant ni jeton de session. */
+function stableUrl(raw: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'https:' || url.username !== '' || url.password !== '') return false;
+  for (const name of url.searchParams.keys()) if (SESSION_PARAMS.test(name)) return false;
+  return true;
+}
+
+const REDIRECT_STATUSES: ReadonlySet<number> = new Set([301, 302, 303, 307, 308]);
+const MAX_PROBE_REDIRECTS = 5;
+
+interface DirectProbe {
+  direct: boolean;
+  /** Adresse finale à lire à la place du lien sondé (redirection sans CORS, flux d'arrivée lisible). */
+  resolved?: string;
+}
+
+/**
+ * Réponse à une requête d'une page web : le flux répond-il avec CORS pour cette origine ? Inconnu (undefined) si
+ * injoignable. Les redirections sont suivies une à une, comme le ferait le navigateur : chaque saut doit porter l'en-tête
+ * CORS (un 302 sans en-tête bloque la page même si le flux d'arrivée l'a). Quand seuls les sauts en manquent et que
+ * l'adresse finale est stable, elle est renvoyée pour remplacer le lien.
+ */
+async function probeDirect(fetcher: typeof fetch, url: string, origin: string): Promise<DirectProbe | undefined> {
+  if (!url.startsWith('https://')) return { direct: false }; // http : bloqué comme contenu mixte sur une page https
+  let current = url;
+  let hopsAllowed = true;
+  try {
+    for (let hop = 0; hop <= MAX_PROBE_REDIRECTS; hop += 1) {
+      const res = await fetcher(current, { headers: { ...HEADERS, origin }, redirect: 'manual', signal: AbortSignal.timeout(6000) });
+      await res.body?.cancel().catch(() => undefined);
+      const allow = res.headers.get('access-control-allow-origin');
+      const cors = allow === '*' || allow === origin;
+      const location = REDIRECT_STATUSES.has(res.status) ? res.headers.get('location') : null;
+      if (location !== null) {
+        const next = new URL(location, current).toString();
+        if (!next.startsWith('https://')) return { direct: false };
+        hopsAllowed &&= cors;
+        current = next;
+        continue;
+      }
+      if (res.status >= 400) return undefined;
+      if (!cors) return { direct: false };
+      if (hopsAllowed) return { direct: true };
+      return stableUrl(current) ? { direct: true, resolved: current } : { direct: false };
+    }
+    return undefined;
   } catch {
     return undefined;
   }
@@ -351,7 +415,11 @@ export async function probeDirectStreams(catalog: TvCatalog, previous: ProbeSnap
   const nowSec = Math.floor((options.now ?? Date.now)() / 1000);
   const ttl = options.probeTtlSec ?? 24 * 3600;
   const results: ProbeSnapshot['results'] = {};
-  for (const [url, entry] of Object.entries(previous?.results ?? {})) if (nowSec - entry[1] < ttl) results[url] = entry;
+  for (const [url, entry] of Object.entries(previous?.results ?? {})) {
+    // Lien de redirection jugé lisible avant LAST-1680 (redirection suivie côté serveur, sans adresse finale) : à resonder.
+    if (entry[0] === 1 && entry[2] === undefined && isJumpUrl(url)) continue;
+    if (nowSec - entry[1] < ttl) results[url] = entry;
+  }
 
   const urls = new Set<string>();
   for (const channel of catalog.channels) {
@@ -382,7 +450,7 @@ export async function probeDirectStreams(catalog: TvCatalog, previous: ProbeSnap
         if (direct === undefined) {
           attempts.set(url, nowSec);
         } else {
-          results[url] = [direct ? 1 : 0, nowSec];
+          results[url] = direct.resolved === undefined ? [direct.direct ? 1 : 0, nowSec] : [1, nowSec, direct.resolved];
           attempts.delete(url);
         }
       }
@@ -392,22 +460,33 @@ export async function probeDirectStreams(catalog: TvCatalog, previous: ProbeSnap
     // Seules les URL jamais tentées restent dues : les échecs ne sont retentés qu'à la passe complète.
     pending = Math.max(0, untried.length - probed);
   }
-  const known = (url: string): boolean | undefined => {
-    if (!url.startsWith('https://')) return false;
+  const known = (url: string): Known => {
+    if (!url.startsWith('https://')) return { direct: false };
     const entry = results[url];
-    return entry === undefined ? undefined : entry[0] === 1;
+    // Lien de redirection jamais résolu : illisible dans une page, quel que soit le flux d'arrivée.
+    if (entry === undefined) return isJumpUrl(url) ? { direct: false } : {};
+    if (entry[0] === 1 && entry[2] !== undefined) return { direct: true, url: entry[2] };
+    return { direct: entry[0] === 1 && !isJumpUrl(url) };
   };
   for (const channel of catalog.channels) tagDirect(channel, known);
   const failed = Object.fromEntries(attempts);
   return { snapshot: attempts.size > 0 ? { v: 1, results, failed } : { v: 1, results }, probed, pending };
 }
 
-function tagDirect(channel: TvChannel, known: (url: string) => boolean | undefined): void {
+/** Verdict d'un flux : lisible dans une page (absent : inconnu), et adresse finale à lire à la place du lien. */
+interface Known {
+  direct?: boolean;
+  url?: string;
+}
+
+function tagDirect(channel: TvChannel, known: (url: string) => Known): void {
   const main = known(channel.url);
-  if (main !== undefined) channel.direct = main;
+  if (main.url !== undefined) channel.url = main.url;
+  if (main.direct !== undefined) channel.direct = main.direct;
   for (const alt of channel.alternatives) {
     const value = known(alt.url);
-    if (value !== undefined) alt.direct = value;
+    if (value.url !== undefined) alt.url = value.url;
+    if (value.direct !== undefined) alt.direct = value.direct;
   }
 }
 
