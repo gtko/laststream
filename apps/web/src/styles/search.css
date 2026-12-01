@@ -128,3 +128,33 @@
 .srch-more { display: flex; justify-content: center; padding: 4px 0 0; }
 .srch-more-btn { min-height: 44px; padding: 0 22px; font-size: 15px; }
 .srch-more-btn[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
+
+/* Recherche en langage naturel (LAST-1689) : titres retrouvés par l'IA d'après la phrase, avant les résultats classiques. */
+.srch-ai-slot:empty { display: none; }
+.srch-ai { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.srch-ai-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.srch-ai-head .row-title { margin: 0; }
+.srch-ai-badge {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+}
+.srch-ai-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px;
+  margin: 0; padding: 0; list-style: none; min-width: 0;
+}
+.srch-ai-item {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 8px; border-radius: 12px; text-align: start;
+  background: var(--surface); color: var(--text); transition: background-color 0.2s;
+}
+.srch-ai-item:hover { background: var(--surface-2); }
+.srch-ai-item:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
+.srch-ai-poster { flex: none; width: 64px; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: var(--surface-2); }
+.srch-ai-poster img { width: 100%; height: 100%; object-fit: cover; }
+.srch-ai-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-top: 2px; }
+.srch-ai-name { font-weight: 700; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.srch-ai-meta { font-size: 13px; color: var(--dim); }
+.srch-ai-why { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.srch-ai-sk { display: block; height: 112px; border-radius: 12px; }
+@media (max-width: 640px) {
+  .srch-ai-list { grid-template-columns: 1fr; }
+}

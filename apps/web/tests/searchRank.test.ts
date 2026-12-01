@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normTitle, rankResults, titleMatch } from '../src/ui/searchRank.js';
+import { looksLikeDescription, normTitle, rankResults, titleMatch } from '../src/ui/searchRank.js';
 
 const TODAY = '2026-10-18';
 const movie = (id: number, title: string, extra: Record<string, unknown> = {}) => ({
@@ -108,5 +108,21 @@ describe('rankResults', () => {
     expect(results).toEqual(copy);
     expect(rankResults([], 'x', { today: TODAY })).toEqual([]);
     expect(rankResults(undefined as any, 'x')).toEqual([]);
+  });
+});
+
+describe('looksLikeDescription (LAST-1689)', () => {
+  it('reconnaît une description', () => {
+    expect(looksLikeDescription('le film avec le robot qui tombe amoureux, années 80')).toBe(true);
+    expect(looksLikeDescription('série où des chimistes vendent de la drogue')).toBe(true);
+    expect(looksLikeDescription('movie about a shark attacking a beach town')).toBe(true);
+    expect(looksLikeDescription('comédie française des années 90')).toBe(true);
+  });
+
+  it('laisse les titres à la recherche classique', () => {
+    expect(looksLikeDescription('Dune')).toBe(false);
+    expect(looksLikeDescription('Le Seigneur des anneaux')).toBe(false);
+    expect(looksLikeDescription('Breaking Bad')).toBe(false);
+    expect(looksLikeDescription('Retour vers le futur')).toBe(false);
   });
 });

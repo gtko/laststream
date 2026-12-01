@@ -9,7 +9,7 @@ import { filterAvailable } from './avail.js';
 import { todayStr } from './dates.js';
 import { auth, canAdmin, isKidProfile, isServerMode, kidSection } from '../data/auth';
 import { kidGenreOk } from '../data/kid';
-import { tmdb } from '../data/lt';
+import { postLt, tmdb } from '../data/lt';
 import { register, toItem } from './catalog.js';
 import { IMG } from './constants.js';
 import { detailEl, modal } from './dom.js';
@@ -21,10 +21,10 @@ import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
 import { mainNavHTML, topActionsHTML } from './topnav.js';
 import { esc } from './util.js';
-import { kindOf, rankResults, resultKey, splitBanned, titleMatch } from './searchRank.js';
+import { kindOf, looksLikeDescription, rankResults, resultKey, splitBanned, titleMatch } from './searchRank.js';
 import { MAX_PAGES_PER_CLICK, hasMore, moreLabel, needsMore, sectionLimit } from './searchPaging.js';
 import { homeFacts, isBannedGenre } from '../data/homeFilters';
-import { t as tr, tn } from '../i18n';
+import { getLocale, t as tr, tn } from '../i18n';
 
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;
@@ -38,7 +38,7 @@ const BAR_ID = '-search';
 
 let timer = null;
 let seq = 0; // jeton de la dernière recherche lancée : une réponse plus ancienne est ignorée
-let session = null; // { q, token, media, held, people, raw, seen, next, total, done, best, filter, shown, lots, gen, loading, failed }
+let session = null; // { q, token, media, held, people, raw, seen, next, total, done, best, filter, shown, lots, gen, loading, failed, ai }
 
 /** Champ de recherche de la barre du haut (remplace la loupe). */
 const searchFieldHTML = (q) =>
@@ -123,8 +123,56 @@ async function run(raw) {
   releaseBanned(s);
   s.best = pickBest(s);
   saveRecent(q);
-  if (s.done && !s.media.length && !s.people.length) { paintNone(s); return; }
+  if (wantsDescribe(s)) s.ai = 'loading';
+  if (s.done && !s.media.length && !s.people.length && !s.ai) { paintNone(s); return; }
   paintSession(s);
+  if (s.ai) loadDescribe(s);
+}
+
+// ---------- Recherche en langage naturel (LAST-1689) ----------
+
+/** Correspondance de titre à partir de laquelle la requête est un titre (préfixe) : pas d'appel à l'IA. */
+const TITLE_HIT_SCORE = 60;
+/** Mots à partir desquels une recherche sans aucun résultat est confiée à l'IA, même sans indice de phrase. */
+const DESCRIBE_FALLBACK_WORDS = 3;
+
+/** L'IA est sollicitée si la requête ressemble à une phrase (ou n'a rien donné), et qu'aucun des premiers titres ne correspond déjà. */
+function wantsDescribe(s) {
+  const none = s.done && !s.media.length && !s.people.length;
+  if (!looksLikeDescription(s.q) && !(none && s.q.split(/\s+/).length >= DESCRIBE_FALLBACK_WORDS)) return false;
+  return !s.media.slice(0, 5).some((it) => titleMatch(s.raw.get(it.key), s.q) >= TITLE_HIT_SCORE);
+}
+
+const aiSlot = () => detailEl.querySelector('#srch-ai');
+
+/** Squelette de la section IA, le temps de la réponse (quelques secondes). */
+function aiLoadingHtml() {
+  return '<section class="srch-ai" aria-busy="true" aria-labelledby="srch-ai-h">' +
+    '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' +
+    '<h2 class="row-title" id="srch-ai-h">' + tr('Je cherche d’après ta description…') + '</h2></div>' +
+    '<ul class="srch-ai-list">' + Array.from({ length: 3 }, () => '<li><span class="sk srch-ai-sk"></span></li>').join('') + '</ul></section>';
+}
+
+/** Code de la section IA selon son état : en cours, liste trouvée, ou rien. */
+const aiHtml = (s) => (s.ai === 'loading' ? aiLoadingHtml() : Array.isArray(s.ai) && s.ai.length ? s.aiHtml : '');
+
+/** Interroge le serveur, puis remplit la section (ou la retire si rien n'est trouvé). */
+async function loadDescribe(s) {
+  let items = [];
+  try {
+    items = await describeItems(s.q, (raws) => filterAvailable(filterResults(raws, isKidProfile()).filter((r) => !isBannedGenre(homeFacts(r))).map((r) => register(toItem(r, r.media_type)))));
+    if (isLive(s)) s.aiHtml = items.length ? describeHtml(items) : '';
+  } catch (_) {
+    items = []; // IA indisponible ou budget du jour épuisé : les résultats classiques suffisent
+  }
+  if (!isLive(s)) return;
+  s.ai = items;
+  if (!items.length && s.done && !s.media.length && !s.people.length) { paintNone(s); return; }
+  const slot = aiSlot();
+  if (!slot) return;
+  // eslint-disable-next-line laststream/no-html-sink -- textes de l'IA et de TMDB échappés par esc() (describeHtml)
+  slot.innerHTML = aiHtml(s);
+  if (items.length) setStatus(tn(items.length, '{n} titre trouvé d’après ta description', '{n} titres trouvés d’après ta description'));
 }
 
 /** Ajoute un lot de résultats bruts : dédoublonnage, classement, filtres, disponibilité. Renvoie les titres, classés. */
@@ -211,6 +259,45 @@ const statusText = (s) => {
 function setStatus(text) {
   const el = detailEl.querySelector('#search-status');
   if (el) el.textContent = text;
+}
+
+/** Délai côté client : le serveur coupe l'appel au modèle à 15 s, plus la résolution TMDB. */
+const DESCRIBE_TIMEOUT_MS = 25_000;
+const LANGUAGE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
+
+/** Langue envoyée au serveur pour les raisons et les titres : celle de l'interface, sinon l'anglais. */
+const languageOf = () => {
+  const code = getLocale();
+  return LANGUAGE.test(code) ? code : 'en';
+};
+
+/**
+ * Recherche par description (/lt/describe, LAST-1689) : résultats TMDB bruts passés à `prepare` (filtres, disponibilité,
+ * enregistrement). Code gardé dans ce module (déjà chargé à la demande) : un module séparé faisait découper les chunks
+ * du démarrage et dépasser le budget. Échec du serveur : l'erreur remonte (`ai_quota` compris).
+ */
+async function describeItems(query, prepare) {
+  const json = await postLt('describe', { query, language: languageOf() }, { timeoutMs: DESCRIBE_TIMEOUT_MS });
+  return prepare(Array.isArray(json && json.items) ? json.items : []);
+}
+
+/** Une suggestion : affiche, titre, type et année, puis ce qui correspond à la description. */
+function aiItemHtml(it) {
+  const meta = [it.type === 'tv' ? tr('Série') : tr('Film'), it.year].filter(Boolean).join(' · ');
+  const poster = it.poster || '';
+  return '<li><button type="button" class="srch-ai-item" data-open="' + esc(it.key) + '">' +
+    '<span class="srch-ai-poster' + (poster ? '' : ' no-img') + '">' + (poster ? '<img src="' + esc(poster) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>' +
+    '<span class="srch-ai-text"><span class="srch-ai-name">' + esc(it.name) + '</span>' +
+    '<span class="srch-ai-meta">' + esc(meta) + '</span>' +
+    (it.reason ? '<span class="srch-ai-why">' + esc(it.reason) + '</span>' : '') + '</span></button></li>';
+}
+
+/** Section « D'après ta description » : liste des titres, du plus probable au moins probable. */
+function describeHtml(items) {
+  return '<section class="srch-ai" aria-labelledby="srch-ai-h">' +
+    '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' +
+    '<h2 class="row-title" id="srch-ai-h">' + tr('D’après ta description') + '</h2></div>' +
+    '<ul class="srch-ai-list" data-nav>' + items.map(aiItemHtml).join('') + '</ul></section>';
 }
 
 // ---------- Rendu ----------
@@ -302,7 +389,10 @@ function groupsHtml(s) {
 }
 
 function bodyHtml(s) {
-  return '<div class="srch-top" id="srch-top">' + topHtml(s) + '</div>' +
+  const slot = '<div class="srch-ai-slot" id="srch-ai">' + aiHtml(s) + '</div>';
+  // Aucun résultat classique : seule la section IA s'affiche (sans filtres à zéro ni groupes vides).
+  if (s.ai && s.done && !s.media.length && !s.people.length) return slot;
+  return slot + '<div class="srch-top" id="srch-top">' + topHtml(s) + '</div>' +
     '<div class="srch-groups" id="srch-groups">' + groupsHtml(s) + '</div>';
 }
 
