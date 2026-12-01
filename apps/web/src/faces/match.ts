@@ -1,0 +1,90 @@
+/*
+ * « Qui est à l'écran ? » (LAST-1692) : rapprochement des visages d'une image avec le casting connu du titre.
+ *
+ * On ne cherche pas qui est une personne parmi tout le monde, seulement lequel des acteurs du casting TMDB lui ressemble le
+ * plus : un ensemble fermé d'une quinzaine de personnes. Un nom n'est donné que si l'acteur le plus proche est assez proche
+ * (MAX_DISTANCE) et nettement devant le suivant (MIN_MARGIN) ; sinon le visage reste sans nom et l'interface propose le
+ * casting complet. Rien ici ne garde quoi que ce soit : ce module ne fait que des calculs sur ce qu'on lui passe.
+ */
+
+export interface FaceBox { x: number; y: number; width: number; height: number }
+
+export interface CastPerson { id: number | string; name: string; role: string; photo?: string }
+
+/** Acteur du casting et empreintes calculées sur sa ou ses photos (en mémoire seulement, le temps de la lecture). */
+export interface CastRef { person: CastPerson; descriptors: Float32Array[] }
+
+export interface FaceFound { box: FaceBox; descriptor: Float32Array }
+
+export interface FaceMatch { box: FaceBox; person: CastPerson | null; distance: number }
+
+/** Distance euclidienne maximale (empreintes à 128 dimensions du modèle dlib) pour nommer quelqu'un. */
+export const MAX_DISTANCE = 0.55;
+/** Avance minimale de l'acteur le plus proche sur le suivant : en dessous, c'est ambigu, on ne nomme personne. */
+const MIN_MARGIN = 0.1;
+
+export function distance(a: ArrayLike<number>, b: ArrayLike<number>): number {
+  let s = 0;
+  const n = Math.min(a.length, b.length);
+  for (let i = 0; i < n; i++) {
+    const d = a[i] - b[i];
+    s += d * d;
+  }
+  return Math.sqrt(s);
+}
+
+/** Distance d'un visage à un acteur : la plus petite sur ses photos. */
+function distanceTo(face: Float32Array, ref: CastRef): number {
+  let best = Infinity;
+  for (const d of ref.descriptors) best = Math.min(best, distance(face, d));
+  return best;
+}
+
+/**
+ * Nomme les visages trouvés : chaque visage reçoit l'acteur le plus proche s'il est sûr, et un acteur ne nomme qu'un visage
+ * (le plus proche) ; les autres restent sans nom. Résultat trié de gauche à droite, comme on lit l'image.
+ */
+export function matchFaces(faces: FaceFound[], refs: CastRef[]): FaceMatch[] {
+  const usable = refs.filter((r) => r.descriptors.length > 0);
+  const out: FaceMatch[] = faces.map((f) => {
+    const ranked = usable.map((r) => ({ r, d: distanceTo(f.descriptor, r) })).sort((a, b) => a.d - b.d);
+    const first = ranked[0];
+    const second = ranked[1];
+    const sure = !!first && first.d <= MAX_DISTANCE && (!second || second.d - first.d >= MIN_MARGIN);
+    return { box: f.box, person: sure ? first.r.person : null, distance: first ? first.d : Infinity };
+  });
+  // Un même acteur sur deux visages : seul le plus proche le garde.
+  const byPerson = new Map<CastPerson, FaceMatch>();
+  for (const m of out) {
+    if (!m.person) continue;
+    const prev = byPerson.get(m.person);
+    if (!prev) { byPerson.set(m.person, m); continue; }
+    const loser = prev.distance <= m.distance ? m : prev;
+    if (loser === prev) byPerson.set(m.person, m);
+    loser.person = null;
+  }
+  return out.sort((a, b) => a.box.x - b.box.x);
+}
+
+/** Photo TMDB du casting en plus grand (h632) : le visage y est assez net pour une empreinte fiable. */
+export function largerPhoto(url: string): string {
+  return url.replace(/\/t\/p\/w\d+\//, '/t/p/h632/');
+}
+
+/**
+ * Place d'un cadre de l'image source sur l'élément vidéo affiché, selon `object-fit` (bandes noires de `contain`,
+ * débord de `cover`, étirement de `fill`). Coordonnées en pixels CSS, relatives au coin de l'élément.
+ */
+export function boxOnScreen(box: FaceBox, src: { width: number; height: number }, el: { width: number; height: number }, fit: string): FaceBox {
+  if (!src.width || !src.height) return { x: 0, y: 0, width: 0, height: 0 };
+  let sx = el.width / src.width;
+  let sy = el.height / src.height;
+  if (fit === 'contain' || fit === 'cover') {
+    const s = fit === 'contain' ? Math.min(sx, sy) : Math.max(sx, sy);
+    sx = s;
+    sy = s;
+  }
+  const ox = (el.width - src.width * sx) / 2;
+  const oy = (el.height - src.height * sy) / 2;
+  return { x: ox + box.x * sx, y: oy + box.y * sy, width: box.width * sx, height: box.height * sy };
+}
