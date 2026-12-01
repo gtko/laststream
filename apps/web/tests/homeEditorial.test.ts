@@ -67,7 +67,7 @@ describe('accueil éditorialisé', () => {
     expect(slot.querySelectorAll('.ed-kicker').length).toBe(1);
     expect(slot.querySelector('.ed-pitch')!.textContent).toBe('Personne ne les a vues.');
     // Région et disponibilité ajoutées à la recette ; la seconde collection ne répète pas les titres de la première.
-    const call = tmdbMock.mock.calls.find((c) => c[1].with_genres === '18')!;
+    const call = tmdbMock.mock.calls.find((c) => c[1]?.with_genres === '18')!;
     expect(call[1].watch_region).toBeTruthy();
     expect(call[1]['primary_release_date.lte']).toBe(todayStr());
     const second = [...slot.querySelectorAll('section')[1].querySelectorAll('[data-tile]')].map((e) => (e as HTMLElement).dataset.tile);

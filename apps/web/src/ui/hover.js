@@ -17,18 +17,14 @@ import { intentTimer } from './intent.js';
 import { t as tr, tn } from '../i18n';
 
 export const HOVER_OPEN_MS = 900;
-/** Aperçu au survol : un extrait de 10 s pris après l'ouverture de la bande-annonce (logos, cartons), rejoué en boucle. */
-const CLIP_AT = 20;
-const clipSrc = (k) => ambientSrc(k, false) + '&start=' + CLIP_AT + '&end=' + (CLIP_AT + 10);
-/** Fin de l'extrait : retour à son début. Une bande-annonce plus courte que CLIP_AT finit aussitôt : on la rejoue depuis 0. */
-function loopClip(fr, token, at = CLIP_AT) {
-  const t0 = Date.now();
+/** Aperçu au survol : extrait de 10 s (20 à 30 s, après les logos) rejoué en boucle ; bande-annonce trop courte : depuis 0. */
+const clipSrc = (k) => ambientSrc(k, false) + '&start=20&end=30';
+function loopClip(fr, at = 20, t0 = Date.now()) {
   hv.unloop = whenEnded(fr, () => {
-    if (token !== hv.token) return;
-    const from = Date.now() - t0 < 4000 ? 0 : at;
-    postYT(fr, 'seekTo', [from, true]);
+    at = Date.now() - t0 < 4e3 ? 0 : at;
+    postYT(fr, 'seekTo', [at, true]);
     postYT(fr, 'playVideo');
-    loopClip(fr, token, from);
+    loopClip(fr, at);
   });
 }
 export const HOVER_FOCUS_MS = 1200;
@@ -151,7 +147,7 @@ export function openHover(tile) {
           hv.unplay = whenPlaying(fr, () => { if (token === hv.token) vbox.classList.add('is-on'); });
           // Les textes de la carte s'estompent pendant la lecture effective (voir playback.js).
           hv.unfade = textFade(hv.el, fr);
-          loopClip(fr, token);
+          loopClip(fr);
         }, { once: true });
         // Vidéo indisponible : candidate suivante ; plus aucune, l'aperçu et le bouton son disparaissent.
         hv.unguard = guardAmbient(fr, d, d.trailer, {

@@ -12,10 +12,11 @@ import { requestJson } from '../data/transport';
 import { keepVisible } from '../data/homeFilters';
 import { isKidProfile } from '../data/auth';
 import { filterAvailable } from './avail.js';
-import { listOf, register } from './catalog.js';
-import { addDays, isReleasedItem, releasedParams, todayStr } from './dates.js';
+import { listOf, register, toItem } from './catalog.js';
+import { addDays, isFuture, isReleasedItem, releasedParams, todayStr } from './dates.js';
 import { row } from './fragments.js';
-import { observeTiles, posterCard } from './tiles.js';
+import { observeTiles, posterCard, upCard } from './tiles.js';
+import { state } from './state.js';
 import { esc } from './util.js';
 import { getLocale, intlLocale, t } from '../i18n';
 
@@ -44,9 +45,17 @@ function whenNear(el, run) {
 
 /** Pose les deux blocs dans leurs emplacements (#ed-slot, #wk-slot) de l'accueil affiché. */
 export function mountHomeEditorial() {
+  void renderUpcoming();
   if (isKidProfile()) return;
-  const ed = document.getElementById('ed-slot');
-  const wk = document.getElementById('wk-slot');
+  // Emplacements posés ici plutôt que dans home.js (budget de démarrage) : après l'encart, avant « Prochainement ».
+  const slot = (id, anchor, where) => {
+    let el = document.getElementById(id);
+    const ref = document.getElementById(anchor);
+    if (!el && ref) { el = document.createElement('div'); el.id = id; ref[where](el); }
+    return el;
+  };
+  const ed = slot('ed-slot', 'promo-slot', 'after');
+  const wk = slot('wk-slot', 'up-slot', 'before');
   if (ed) whenNear(ed, () => { void renderEditorial(ed); });
   if (wk) whenNear(wk, () => { void renderWeek(wk); });
 }
@@ -262,4 +271,51 @@ async function renderWeek(slot) {
     slot.querySelectorAll('[data-wk]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.wk === filter)));
     paint();
   });
+}
+
+/* ---------- Rangée « Prochainement » (déplacée de home.js : hors du démarrage) ---------- */
+async function loadUpcoming() {
+  if (state.upcoming) return state.upcoming;
+  const today = todayStr();
+  const tomorrow = addDays(today, 1);
+  const [mu, md, td, ota] = await Promise.allSettled([
+    tmdb('movie/upcoming'),
+    tmdb('discover/movie', { 'primary_release_date.gte': tomorrow, sort_by: 'popularity.desc' }),
+    tmdb('discover/tv', { 'first_air_date.gte': tomorrow, sort_by: 'popularity.desc' }),
+    tmdb('tv/on_the_air'),
+  ]);
+  const val = (r) => (r.status === 'fulfilled' && r.value && r.value.results ? r.value.results : []);
+  const out = new Map();
+  const add = (raw, type, date, label) => {
+    if (!raw.poster_path || !date || !isFuture(date)) return;
+    const c = register(toItem(raw, type));
+    if (out.has(c.key)) return;
+    c.upDate = date;
+    c.upLabel = label || '';
+    out.set(c.key, c);
+  };
+  val(mu).concat(val(md)).forEach((r) => add(r, 'movie', r.release_date));
+  val(td).forEach((r) => add(r, 'tv', r.first_air_date));
+  // Nouvelles saisons : séries en cours dont le prochain épisode est le 1er d'une saison à venir.
+  const airing = val(ota).filter((r) => r.poster_path).slice(0, 12);
+  const details = await Promise.allSettled(airing.map((r) => tmdb('tv/' + r.id)));
+  details.forEach((d, i) => {
+    if (d.status !== 'fulfilled') return;
+    const n = d.value.next_episode_to_air;
+    if (n && n.episode_number === 1 && n.season_number >= 2) add(airing[i], 'tv', n.air_date, t('Saison {n}', { n: n.season_number }));
+  });
+  state.upcoming = Array.from(out.values()).sort((a, b) => String(a.upDate).localeCompare(String(b.upDate))).slice(0, 20);
+  return state.upcoming;
+}
+
+async function renderUpcoming() {
+  try {
+    const list = keepVisible(await loadUpcoming());
+    const slot = document.getElementById('up-slot');
+    if (!slot || !list.length || state.status !== 'ready') return;
+    // eslint-disable-next-line laststream/no-html-sink -- gabarit local, titres échappés dans upCard
+    slot.innerHTML = '<section class="row-section" id="prochainement" aria-labelledby="h-prochainement"><h2 class="row-title" id="h-prochainement">' + t('Prochainement') + '</h2>' +
+      row(list.map(upCard).join('')) + '</section>';
+    observeTiles(slot);
+  } catch (_) { /* rangée absente */ }
 }
