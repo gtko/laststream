@@ -37,7 +37,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 test('plateforme android, plugins natifs disponibles', () => {
   assert.equal(Capacitor.getPlatform(), 'android');
   assert.equal(Capacitor.isNativePlatform(), true);
-  for (const name of ['LaststreamPlayer', 'LaststreamDownloads', 'LaststreamUpdate', 'LaststreamDisplay', 'CapacitorHttp', 'App']) {
+  for (const name of ['LaststreamPlayer', 'LaststreamDownloads', 'LaststreamUpdate', 'LaststreamDisplay', 'LaststreamPush', 'CapacitorHttp', 'App']) {
     assert.equal(Capacitor.isPluginAvailable(name), true, name);
   }
   assert.equal(Capacitor.isPluginAvailable('Share'), false);
