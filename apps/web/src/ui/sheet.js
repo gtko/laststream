@@ -33,7 +33,8 @@ export function openSheet(o) {
   // eslint-disable-next-line laststream/no-html-sink -- gabarit de l'appelant, données dynamiques échappées par esc
   box.innerHTML = '<span class="sh-grab" aria-hidden="true"></span><h2 class="sh-title" id="' + id + '">' + esc(o.title) + '</h2>' + o.html;
   veil.append(box);
-  document.body.append(veil);
+  // Plein écran du navigateur (lecteur) : seul l'élément en plein écran est rendu, la feuille doit s'y trouver.
+  (document.fullscreenElement || document.body).append(veil);
   let closed = false;
   // Changer de page (retour Android, lien) ou de profil ferme la feuille : elle ne doit ni survivre à son contexte ni écrire pour un autre profil.
   const onHash = () => close(true);
