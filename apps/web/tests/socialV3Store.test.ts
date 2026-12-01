@@ -5,7 +5,7 @@ import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { auth } from '../src/data/auth';
 import {
   block, cinemaMissedQuery, CINEMA_ELEMENTS, convOf, createGroup, createList, DEFAULT_CINEMA_HIDDEN, endCinema, getState, initialSocialState,
-  leaveGroup, loadActivity, loadLists, loadProfile, loadThread, markConvRead, mergeActivity, notifyTyping, onJoinAnswer, onPartyInvite,
+  leaveGroup, loadActivity, loadProfile, loadThread, markConvRead, mergeActivity, notifyTyping, onJoinAnswer, onPartyInvite,
   pruneTyping, react, reduceLiveEvent, refresh, rerollTag, saveProfile, savePrefs, saveRelation, sendToConv, setCinemaHidden, setTyping,
   share, start, startCinema, stop, subscribe, toV3, typingPids, unblock, updateGroup, vote, answerJoin, addToList, loadList, type SocialState,
 } from '../src/data/socialStore';

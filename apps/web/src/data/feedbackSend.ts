@@ -101,7 +101,7 @@ export async function sendFeedback(input: FeedbackInput): Promise<FeedbackResult
   const sentry = sentryApi();
   if (sentry) {
     const contexts: Record<string, Record<string, unknown>> = collectContext();
-    if (err) contexts.erreur = cleanSection({ Titre: err.title, Message: err.message, Empreinte: err.code, Où: err.where, ...(err.extra || {}) });
+    if (err) contexts.erreur = cleanSection({ Titre: err.title, Message: err.message, Empreinte: err.code, Où: err.where, ...err.extra });
     const tags: Record<string, string> = { feedback: input.kind, feedbackFrom: err ? err.where : 'app' };
     if (input.reason) tags.feedbackReason = slug(input.reason);
     if (err) tags.errorCode = err.code;

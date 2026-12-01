@@ -69,7 +69,7 @@ export function itemsOfLibraryItem(raw: Record<string, unknown>): MigrationItem[
   if (offsetMs > 0 && durationMs > 0) {
     const ep = type === 'tv' ? episodeOf(str(st.video_id)) : null;
     if (type === 'movie' || ep) {
-      out.push({ ...base, uid: 'stremio:' + id + ':progress', action: 'progress', positionSec: Math.floor(offsetMs / 1000), durationSec: Math.floor(durationMs / 1000), ...(ep ?? {}) });
+      out.push({ ...base, uid: 'stremio:' + id + ':progress', action: 'progress', positionSec: Math.floor(offsetMs / 1000), durationSec: Math.floor(durationMs / 1000), ...ep });
     }
   }
   return out;

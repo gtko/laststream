@@ -12,9 +12,5 @@
   ],
   "ignoreBinaries": [
     "ffmpeg"
-  ],
-  "ignore": [
-    ".claude/**",
-    "archive/**"
   ]
 }

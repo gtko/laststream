@@ -111,7 +111,6 @@ fn start_streaming_server<R: Runtime>(shell: &Arc<Shell<R>>) {
                 *robust::lock(&shell.local_server_url, "URL du serveur local") = Some(url);
                 let Ok(error) = crashed.recv() else { return };
                 *robust::lock(&shell.local_server_url, "URL du serveur local") = None;
-                shell.media.reset();
                 if !fail(
                     shell,
                     "Le serveur de streaming de Laststream s'est arrêté.",

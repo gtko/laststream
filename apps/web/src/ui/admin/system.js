@@ -44,7 +44,7 @@ async function saveSettings(ctx, root, f) {
   say(tr('Enregistrement…'));
   let res;
   if (await attempt(async () => { res = await api.putSettings(patch); }, say)) {
-    ctx.S.settings = { status: 'ready', error: '', value: res && res.maintenance ? res : { ...old, ...patch, maintenance: { ...old.maintenance, ...(patch.maintenance || {}) } } };
+    ctx.S.settings = { status: 'ready', error: '', value: res && res.maintenance ? res : { ...old, ...patch, maintenance: { ...old.maintenance, ...patch.maintenance } } };
     ctx.paint();
     say(tr('Réglages enregistrés ({fmtDateTime}).', { fmtDateTime: fmtDateTime(Date.now()) }));
     toast(tr('Réglages du serveur enregistrés'));

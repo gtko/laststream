@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.102 – 2026-12-01
+
+- LAST-1673 Linter : oxlint sur tout le code de l'interface, TypeScript compris (#84) — @gtko
+
 ## v1.0.101 – 2026-12-01
 
 - Landing : ne plus couper le « g » du titre en dégradé (#82) — @gtko
