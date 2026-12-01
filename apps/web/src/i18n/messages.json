@@ -178,6 +178,9 @@
  "1 jour": [
   "src/ui/forum.js"
  ],
+ "1 min": [
+  "src/ui/downloads.js"
+ ],
  "1 nouveau message": [
   "src/ui/partypanel.js"
  ],
@@ -887,6 +890,7 @@
   "src/ui/shareDialog.js"
  ],
  "Ajouté": [
+  "src/ui/downloads.js",
   "src/ui/migrationReport.js",
   "src/ui/socialCard.js"
  ],
@@ -2186,6 +2190,9 @@
  "Calcul sur {detailed} titre{v} sur {titles} avec leur fiche TMDB.": [
   "src/ui/stats.js"
  ],
+ "Calcul…": [
+  "src/ui/downloads.js"
+ ],
  "Calendrier": [
   "src/ui/calendar.js",
   "src/ui/topnav.js"
@@ -3396,6 +3403,9 @@
  "Commencer à regarder": [
   "src/ui/foyer-join.js"
  ],
+ "Commencé": [
+  "src/ui/downloads.js"
+ ],
  "Commentaire": [
   "src/player/trackgroups.ts"
  ],
@@ -4220,6 +4230,9 @@
  "Descendre la source {name}": [
   "src/ui/settings-sources.js"
  ],
+ "Descendre {label} dans la file": [
+  "src/ui/downloads.js"
+ ],
  "Descendre {name}": [
   "src/ui/settings-media.js"
  ],
@@ -4433,12 +4446,21 @@
  "Dossier : <b>{folder}</b>": [
   "src/ui/downloads.js"
  ],
+ "Dossier Téléchargements du navigateur": [
+  "src/ui/downloads.js"
+ ],
+ "Dossier de téléchargement de l’app": [
+  "src/ui/downloads.js"
+ ],
  "Dossier introuvable : branche le disque ou reconnecte le partage réseau.": [
   "src/mediaServers/folder.ts"
  ],
  "Dossier introuvable à cette adresse.": [
   "src/mediaServers/ftp.ts",
   "src/mediaServers/webdav.ts"
+ ],
+ "Dossier « {name} »": [
+  "src/ui/downloads.js"
  ],
  "Doublé dans ma langue (VF)": [
   "src/data/langRules.ts"
@@ -4492,6 +4514,7 @@
  "Débit": [
   "src/player/sessionActions.js",
   "src/sources/rank.ts",
+  "src/ui/downloads.js",
   "src/ui/guestplayer.js",
   "src/ui/tvControls.js"
  ],
@@ -4510,6 +4533,9 @@
  "Débit mesuré : {v} Mb/s (gardé 24 h).": [
   "src/ui/settings.js"
  ],
+ "Débit réseau sur la dernière minute": [
+  "src/ui/downloads.js"
+ ],
  "Déblocage de lien": [
   "src/data/adminModel.ts"
  ],
@@ -4517,7 +4543,8 @@
   "src/player/sessionPlay.js"
  ],
  "Débrideur": [
-  "src/sources/info.ts"
+  "src/sources/info.ts",
+  "src/ui/downloads.js"
  ],
  "Débrideur injoignable pour l’instant. Réessaie dans un moment.": [
   "src/mediaServers/debridLibrary.ts"
@@ -4790,6 +4817,9 @@
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js"
  ],
+ "Emplacement": [
+  "src/ui/downloads.js"
+ ],
  "En DVD / Blu-ray": [
   "src/data/calendar.ts"
  ],
@@ -4843,7 +4873,6 @@
  ],
  "En cours": [
   "src/player/panels.js",
-  "src/ui/downloads.js",
   "src/ui/ficheModel.js",
   "src/ui/forum.js",
   "src/ui/migration.js"
@@ -4923,11 +4952,15 @@
  "En pause": [
   "src/downloads/viewModel.ts",
   "src/ui/downloadBtn.js",
+  "src/ui/downloads.js",
   "src/ui/settings-media.js",
   "src/ui/socialFmt.js"
  ],
  "En pause : ses films et séries ne sont pas proposés.": [
   "src/ui/settings-media.js"
+ ],
+ "En pause : {reason}": [
+  "src/ui/downloads.js"
  ],
  "En pause · {since}": [
   "src/ui/socialFmt.js"
@@ -5526,6 +5559,9 @@
  "Fil d’Ariane": [
   "src/ui/forum.js"
  ],
+ "File d’attente": [
+  "src/ui/downloads.js"
+ ],
  "Filler": [
   "src/player/panels.js",
   "src/ui/ficheSections.js"
@@ -5811,6 +5847,9 @@
  "Go": [
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js"
+ ],
+ "Go/s": [
+  "src/downloads/speed.ts"
  ],
  "Grand": [
   "src/ui/settings.js"
@@ -6269,6 +6308,9 @@
  ],
  "Impossible d’obtenir le fichier pour le moment.": [
   "src/downloads/viewModel.ts"
+ ],
+ "Impossible d’ouvrir le dossier : mets l’application à jour, ou ouvre-le depuis l’explorateur.": [
+  "src/ui/downloads.js"
  ],
  "Impossible d’écrire le fichier sur l’appareil.": [
   "src/downloads/viewModel.ts"
@@ -6737,6 +6779,9 @@
   "src/data/appUpdate.ts",
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js"
+ ],
+ "Ko/s": [
+  "src/downloads/speed.ts"
  ],
  "Kodi ({host})": [
   "src/ui/settings-media.js"
@@ -8606,6 +8651,7 @@
   "src/ui/socialCard.js"
  ],
  "Mettre en pause": [
+  "src/ui/downloads.js",
   "src/ui/migration.js"
  ],
  "Mettre en pause le téléchargement": [
@@ -8679,6 +8725,9 @@
   "src/data/appUpdate.ts",
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js"
+ ],
+ "Mo/s": [
+  "src/downloads/speed.ts"
  ],
  "Mode cinéma": [
   "src/player/cinemaView.ts",
@@ -8836,6 +8885,9 @@
  "Monter la source {name}": [
   "src/ui/settings-sources.js"
  ],
+ "Monter {label} dans la file": [
+  "src/ui/downloads.js"
+ ],
  "Monter {name}": [
   "src/ui/settings-media.js"
  ],
@@ -8916,6 +8968,9 @@
  ],
  "Mémoire": [
   "src/ui/admin/platform.js"
+ ],
+ "Mémoire de l’appareil (dossier privé de l’app)": [
+  "src/ui/downloads.js"
  ],
  "Mémoire tampon": [
   "src/ui/settings.js"
@@ -9407,6 +9462,9 @@
  "Ouvrir la fiche : {title}": [
   "src/ui/sharedList.js"
  ],
+ "Ouvrir le dossier": [
+  "src/ui/downloads.js"
+ ],
  "Ouvrir le salon": [
   "src/ui/eveningCard.js",
   "src/ui/forum.js"
@@ -9833,6 +9891,9 @@
  "Photos": [
   "src/ui/person.js"
  ],
+ "Pic : {peak}": [
+  "src/ui/downloads.js"
+ ],
  "Pilotage": [
   "src/ui/admin/sections.js"
  ],
@@ -9859,6 +9920,9 @@
  ],
  "Pixel art (visages)": [
   "src/data/avatars.ts"
+ ],
+ "Place de {label} dans la file": [
+  "src/ui/downloads.js"
  ],
  "Plafond : {h}.": [
   "src/ui/settings.js"
@@ -11034,6 +11098,7 @@
  ],
  "Reprendre": [
   "src/ui/ctxmenu.js",
+  "src/ui/downloads.js",
   "src/ui/hero.js",
   "src/ui/migration.js"
  ],
@@ -11698,6 +11763,9 @@
  ],
  "Répéter": [
   "src/ui/eveningForm.js"
+ ],
+ "Réseau": [
+  "src/ui/downloads.js"
  ],
  "Réseau coupé : reprise automatique au retour du réseau.": [
   "src/ui/downloadBtn.js"
@@ -12610,6 +12678,9 @@
  "Stockage de l’appareil plein : addon non enregistré.": [
   "src/data/migration/addons.ts"
  ],
+ "Stockage du navigateur (hors connexion)": [
+  "src/ui/downloads.js"
+ ],
  "Stockage en ligne": [
   "src/ui/sourceCatalog.js"
  ],
@@ -13155,6 +13226,9 @@
  "Temps regardé": [
   "src/ui/stats.js"
  ],
+ "Temps restant": [
+  "src/ui/downloads.js"
+ ],
  "Temps écoulé / restant": [
   "src/player/ui.js"
  ],
@@ -13193,6 +13267,9 @@
  ],
  "Terminé ?": [
   "src/player/ui.js"
+ ],
+ "Terminé {when}": [
+  "src/ui/downloads.js"
  ],
  "Terminée": [
   "src/ui/admin/platform.js",
@@ -14054,6 +14131,9 @@
  "Téléchargement confié au navigateur · {label}": [
   "src/ui/deviceSave.js"
  ],
+ "Téléchargement en cours": [
+  "src/ui/downloads.js"
+ ],
  "Téléchargement impossible pour le moment. Réessaie plus tard.": [
   "src/data/appUpdate.ts"
  ],
@@ -14130,8 +14210,7 @@
  ],
  "Téléchargé": [
   "src/downloads/viewModel.ts",
-  "src/ui/downloadBtn.js",
-  "src/ui/downloads.js"
+  "src/ui/downloadBtn.js"
  ],
  "Téléchargé : {ep}, ouvrir le menu": [
   "src/ui/downloadBtn.js"
@@ -14890,6 +14969,9 @@
  "aujourd’hui": [
   "src/ui/dates.js"
  ],
+ "aujourd’hui à {time}": [
+  "src/ui/downloads.js"
+ ],
  "auteur inconnu": [
   "src/ui/admin/community.js"
  ],
@@ -15180,6 +15262,9 @@
  "h {v} restantes": [
   "src/player/playbackSocial.ts"
  ],
+ "hier à {time}": [
+  "src/ui/downloads.js"
+ ],
  "hors langue du salon": [
   "src/player/sessionFailover.js"
  ],
@@ -15394,6 +15479,9 @@
  ],
  "peut-être": [
   "src/ui/eveningCard.js"
+ ],
+ "plus de 99 h": [
+  "src/downloads/speed.ts"
  ],
  "pour aller plus loin, sans plafond": [
   "src/ui/subscribe-ui.js"
@@ -15723,6 +15811,9 @@
  "{ctx} de contexte": [
   "src/ui/model-combobox.js"
  ],
+ "{day} à {time}": [
+  "src/ui/downloads.js"
+ ],
  "{done} téléchargé": [
   "src/ui/downloadBtn.js"
  ],
@@ -15746,6 +15837,9 @@
  ],
  "{free} disponible": [
   "src/ui/invites.js"
+ ],
+ "{free} libres sur le disque": [
+  "src/ui/downloads.js"
  ],
  "{full} est maintenant ton ami.": [
   "src/ui/socialSidebar.js"

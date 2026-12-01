@@ -93,6 +93,7 @@ pub const ALLOWED_COMMANDS: &[(&str, ParamKind)] = &[
     // Téléchargements
     ("download-folder-pick", ParamKind::Unused),
     ("download-folder-get", ParamKind::Unused),
+    ("download-folder-reveal", ParamKind::Unused),
     ("download-usage", ParamKind::Unused),
     ("download-open", ParamKind::SelfChecked),
     ("download-write", ParamKind::SelfChecked),
