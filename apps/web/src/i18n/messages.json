@@ -3332,7 +3332,7 @@
   "src/ui/guestplayer.js"
  ],
  "Comme les autres titres": [
-  "src/data/langPrefs.ts"
+  "src/data/langRules.ts"
  ],
  "Commencer à regarder": [
   "src/ui/foyer-join.js"
@@ -4362,7 +4362,7 @@
   "src/mediaServers/webdav.ts"
  ],
  "Doublé dans ma langue (VF)": [
-  "src/data/langPrefs.ts"
+  "src/data/langRules.ts"
  ],
  "Doucement : réessaie dans {v} min.": [
   "src/ui/forum.js"
@@ -14142,10 +14142,10 @@
   "src/ui/settings.js"
  ],
  "Version originale sans sous-titres": [
-  "src/data/langPrefs.ts"
+  "src/data/langRules.ts"
  ],
  "Version originale sous-titrée (VOSTFR)": [
-  "src/data/langPrefs.ts"
+  "src/data/langRules.ts"
  ],
  "Vert": [
   "src/ui/socialProfileModel.js"

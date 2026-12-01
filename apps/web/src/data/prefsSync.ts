@@ -4,10 +4,25 @@ import {
 } from './prefs';
 import { clearDubOnly, getLangPrefs, normalizeLangPrefs, setLangPrefs, LANG_PREFS_KEY, type LangPrefs } from './langPrefs';
 import { readTheme, resolveTheme, saveTheme } from './theme';
-import { memorySnapshot, mergeMemorySnapshot } from '../player/memory';
+
+/**
+ * Langues retenues par série (player/memory.ts) : copie des plus récentes, envoyée telle quelle au compte ; celle reçue
+ * du compte est fusionnée par le lecteur à sa prochaine lecture (`MEMORY_SYNC_PENDING_KEY`).
+ */
+export const MEMORY_SYNC_KEY = 'laststream.langmemory.sync';
+export const MEMORY_SYNC_PENDING_KEY = 'laststream.langmemory.pending';
 
 /** Préférences synchronisées avec les réglages du profil (GET/PUT /user/profiles/:id/settings). */
 export type PrefsSnapshot = Record<string, unknown>;
+
+function memorySync(): { langMemory?: unknown } {
+  try {
+    const raw = globalThis.localStorage?.getItem(MEMORY_SYNC_KEY);
+    return raw ? { langMemory: JSON.parse(raw) } : {};
+  } catch {
+    return {};
+  }
+}
 
 function langPrefsWithoutDubOnly(): Omit<LangPrefs, 'dubOnly'> {
   const { dubOnly: _gone, ...rest } = getLangPrefs();
@@ -33,7 +48,7 @@ export function snapshotPrefs(): PrefsSnapshot {
     // « Toujours dans ma langue » à part : le parent l'écrit depuis l'éditeur d'un profil enfant sans toucher au reste.
     ...(dubOnly === undefined ? {} : { langDubOnly: dubOnly }),
     // Langues retenues par série (choix manuels pendant la lecture), les plus récentes : suivent le profil d'un appareil à l'autre.
-    langMemory: memorySnapshot(),
+    ...memorySync(),
   };
 }
 
@@ -60,6 +75,13 @@ export function applyPrefs(s: PrefsSnapshot): boolean {
   // Sans valeur pour ce profil, le défaut s'applique (activé pour un enfant), jamais le choix d'un autre profil.
   if (typeof s.langDubOnly === 'boolean') setLangPrefs({ dubOnly: s.langDubOnly });
   else clearDubOnly();
-  if (s.langMemory && typeof s.langMemory === 'object') { mergeMemorySnapshot(s.langMemory); any = true; }
+  try {
+    // Profil sans copie au compte : aucune copie d'un autre profil ne reste sur l'appareil.
+    if (s.langMemory && typeof s.langMemory === 'object') {
+      globalThis.localStorage?.setItem(MEMORY_SYNC_KEY, JSON.stringify(s.langMemory));
+      globalThis.localStorage?.setItem(MEMORY_SYNC_PENDING_KEY, '1');
+      any = true;
+    } else globalThis.localStorage?.removeItem(MEMORY_SYNC_KEY);
+  } catch { /* stockage indisponible */ }
   return any;
 }

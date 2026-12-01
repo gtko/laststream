@@ -1,7 +1,7 @@
 /* État partagé de la session de lecture (session courante, interface, moteurs) et petits utilitaires sans dépendance cyclique. */
 import { isKidProfile, isServerMode } from '../data/auth';
-import { getLangPrefs, GENRE_KINDS, resolveTitleLangPrefs } from '../data/langPrefs';
-import { langKindsOf } from '../data/anime';
+import { getLangPrefs, GENRE_KINDS } from '../data/langPrefs';
+import { langKindsOf, resolveTitleLangPrefs } from '../data/langResolve';
 import { addonNextEpisode } from './addonRequest';
 import { audioLangsFor } from '../sources/load';
 import { state as appState } from '../ui/state.js';

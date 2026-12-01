@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  DEFAULT_LANG_PREFS, dubOnlyOf, genrePresetOf, genrePresetPrefs, getLangPrefs, normalizeLangPrefs, resolveTitleLangPrefs, setGenrePreset, setLangPrefs, clearDubOnly,
+  DEFAULT_LANG_PREFS, dubOnlyOf, getLangPrefs, normalizeLangPrefs, setLangPrefs, clearDubOnly,
   type LangPrefs,
 } from '../src/data/langPrefs';
-import { langKindsOf } from '../src/data/anime';
+import { genrePresetOf, genrePresetPrefs, setGenrePreset } from '../src/data/langRules';
+import { langKindsOf, resolveTitleLangPrefs } from '../src/data/langResolve';
 import { sourceLangFor } from '../src/sources/load';
 import { pickTracks } from '../src/player/langPolicy';
-import { forgetAllMemory, getMemory, memorySnapshot, mergeMemorySnapshot, remember, rememberedCount } from '../src/player/memory';
+import { forgetAllMemory, getMemory, memorySnapshot, remember, rememberedCount } from '../src/player/memory';
+import { applyPrefs, snapshotPrefs } from '../src/data/prefsSync';
 import { setActiveProfile, setSession } from '../src/data/session';
 import { trackLang, type AudioTrack, type SubtitleTrack } from '../src/player/tracks';
 
@@ -128,12 +130,14 @@ describe('langues retenues par série', () => {
     for (let i = 0; i < 150; i++) remember('tv:' + (100000 + i), { audio: 'en', sub: i % 2 ? 'off' : 'fr' });
     const snap = memorySnapshot();
     expect(JSON.stringify(snap).length).toBeLessThan(3500);
+    // La copie envoyée au compte suit chaque choix.
+    expect(snapshotPrefs().langMemory).toEqual(snap);
     expect(snap['tv:100149']).toEqual(['en', 'off']);
     expect(snap['tv:100000']).toBeUndefined();
     localStorage.clear();
     setSession('jeton', new Date(Date.now() + 3600_000).toISOString(), 'gregoire');
     setActiveProfile('parent');
-    mergeMemorySnapshot({ ...snap, 'tv:bad': ['<script>', 1] });
+    applyPrefs({ langMemory: { ...snap, 'tv:bad': ['<script>', 1] } });
     expect(getMemory('tv:100149')).toEqual({ audio: 'en', sub: 'off' });
     expect(getMemory('tv:bad')).toEqual({});
   });
@@ -155,7 +159,6 @@ describe('réglage « Toujours dans ma langue » enregistré', () => {
 describe('synchronisation de « Toujours dans ma langue »', () => {
   beforeEach(() => localStorage.clear());
   it('clé à part dans les réglages du profil, défaut rétabli quand elle manque', async () => {
-    const { snapshotPrefs, applyPrefs } = await import('../src/data/prefsSync');
     expect('langDubOnly' in snapshotPrefs()).toBe(false);
     setLangPrefs({ dubOnly: false });
     const snap = snapshotPrefs();

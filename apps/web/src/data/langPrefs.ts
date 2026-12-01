@@ -44,46 +44,10 @@ const GENRE_SUBS = ['none', LANG_MINE, 'fr', 'en', 'forced'];
 const DEFAULT_ANIME_PREFS: GenrePrefs = { on: false, audio: 'ja', subs: 'fr', ifForeign: true };
 const DEFAULT_GENRE_PREFS: GenrePrefs = { on: false, audio: LANG_MINE, subs: LANG_MINE, ifForeign: true };
 
-/**
- * Choix simples proposés pour une règle (réglages lisibles par tout le monde) :
- * - `same` : comme les autres titres (règle coupée) ;
- * - `dub` : doublé dans ma langue (sous-titres forcés seulement ; dans ma langue si la version doublée manque) ;
- * - `vost` : version originale, sous-titres dans ma langue si l'audio n'est pas dans ma langue ;
- * - `vo` : version originale sans sous-titres.
- * `custom` : réglage détaillé hérité d'une ancienne version, gardé tel quel tant qu'on ne le change pas.
- */
-export type GenrePreset = 'same' | 'dub' | 'vost' | 'vo' | 'custom';
-export const GENRE_PRESETS: ReadonlyArray<readonly [Exclude<GenrePreset, 'custom'>, string]> = [
-  ['same', tr('Comme les autres titres')], ['dub', tr('Doublé dans ma langue (VF)')], ['vost', tr('Version originale sous-titrée (VOSTFR)')], ['vo', tr('Version originale sans sous-titres')],
-];
-
-export function genrePresetPrefs(preset: GenrePreset, base: GenrePrefs): GenrePrefs {
-  if (preset === 'dub') return { on: true, audio: LANG_MINE, subs: LANG_MINE, ifForeign: true };
-  if (preset === 'vost') return { on: true, audio: LANG_VO, subs: LANG_MINE, ifForeign: true };
-  if (preset === 'vo') return { on: true, audio: LANG_VO, subs: 'none', ifForeign: true };
-  return { ...base, on: false };
-}
-
-/** Choix simple correspondant à une règle enregistrée ; `custom` si elle ne correspond à aucun (ancien réglage détaillé). */
-export function genrePresetOf(g: GenrePrefs, lp: Pick<LangPrefs, 'audio'>): GenrePreset {
-  if (!g.on) return 'same';
-  const mine = mineOf(lp);
-  const audioMine = g.audio === LANG_MINE || g.audio === mine;
-  const subsMine = g.subs === LANG_MINE || g.subs === mine;
-  // Animes : la VO est le japonais.
-  const audioVo = g.audio === LANG_VO || (g.audio === 'ja' && mine !== 'ja');
-  if (audioMine && (g.subs === 'forced' || g.subs === 'none' || (subsMine && g.ifForeign))) return 'dub';
-  if (audioVo && subsMine && g.ifForeign) return 'vost';
-  if (audioVo && g.subs === 'none') return 'vo';
-  return 'custom';
-}
-
 /** Ma langue : la langue audio principale (`fr` quand elle est réglée sur « version originale »). */
-const mineOf = (lp: Pick<LangPrefs, 'audio'>): string => (lp.audio === LANG_VO ? 'fr' : lp.audio);
+export const mineOf = (lp: Pick<LangPrefs, 'audio'>): string => (lp.audio === LANG_VO ? 'fr' : lp.audio);
 
 /** Anciennes listes détaillées de la section Anime (normalisation des réglages enregistrés). */
-export const ANIME_AUDIO_CHOICES: ReadonlyArray<readonly [string, string]> = GENRE_AUDIO.map((c) => [c, c] as const);
-export const ANIME_SUBS_CHOICES: ReadonlyArray<readonly [string, string]> = GENRE_SUBS.map((c) => [c, c] as const);
 
 export interface LangPrefs {
   /** Langue audio principale (code à deux lettres). */
@@ -132,17 +96,17 @@ const code = (raw: unknown, fallback: string, extra: readonly string[] = []): st
   return KNOWN.has(c) ? c : fallback;
 };
 
-const oneOf = (raw: unknown, choices: ReadonlyArray<readonly [string, string]>, fallback: string): string => {
+const oneOf = (raw: unknown, choices: readonly string[], fallback: string): string => {
   const t = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
-  return choices.some(([c]) => c === t) ? t : fallback;
+  return choices.includes(t) ? t : fallback;
 };
 
 function normalizeGenre(x: unknown, base: GenrePrefs): GenrePrefs {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
   return {
     on: typeof o.on === 'boolean' ? o.on : base.on,
-    audio: oneOf(o.audio, ANIME_AUDIO_CHOICES, base.audio),
-    subs: oneOf(o.subs, ANIME_SUBS_CHOICES, base.subs),
+    audio: oneOf(o.audio, GENRE_AUDIO, base.audio),
+    subs: oneOf(o.subs, GENRE_SUBS, base.subs),
     ifForeign: typeof o.ifForeign === 'boolean' ? o.ifForeign : base.ifForeign,
   };
 }
@@ -159,10 +123,7 @@ export function normalizeLangPrefs(x: unknown, base: LangPrefs = DEFAULT_LANG_PR
     // Le moteur (player/langPolicy.ts) le lit encore pour les réglages qu'on lui passe explicitement.
     learn: false,
     learnLang: code(o.learnLang, base.learnLang),
-    anime: normalizeGenre(o.anime, base.anime),
-    cartoon: normalizeGenre(o.cartoon, base.cartoon),
-    docs: normalizeGenre(o.docs, base.docs),
-    series: normalizeGenre(o.series, base.series),
+    ...(Object.fromEntries(GENRE_KINDS.map((k) => [k, normalizeGenre(o[k], base[k])])) as Record<GenreKind, GenrePrefs>),
     ...(typeof o.dubOnly === 'boolean' ? { dubOnly: o.dubOnly } : {}),
   };
 }
@@ -208,26 +169,15 @@ export function wantedSubLang(lp: LangPrefs): string {
   return lp.subs === LANG_MAIN ? lp.audio : lp.subs;
 }
 
+/** Enregistre (fusionne) les réglages des animes seulement. */
+export function setAnimePrefs(patch: Partial<AnimePrefs>): LangPrefs {
+  return setLangPrefs({ anime: { ...getLangPrefs().anime, ...patch } });
+}
+
 /** Retire le réglage « Toujours dans ma langue » : le défaut du profil (activé pour un enfant) s'applique de nouveau. */
 export function clearDubOnly(): void {
   const { dubOnly: _gone, ...rest } = getLangPrefs();
   try { globalThis.localStorage?.setItem(LANG_PREFS_KEY, JSON.stringify(rest)); } catch { /* valable pour la session seulement */ }
-}
-
-/** Enregistre (fusionne) les réglages des animes seulement. */
-export function setAnimePrefs(patch: Partial<AnimePrefs>): LangPrefs {
-  return setGenrePrefs('anime', patch);
-}
-
-/** Enregistre (fusionne) la règle d'un genre. */
-export function setGenrePrefs(kind: GenreKind, patch: Partial<GenrePrefs>): LangPrefs {
-  return setLangPrefs({ [kind]: { ...getLangPrefs()[kind], ...patch } });
-}
-
-/** Enregistre le choix simple d'un genre (voir `GENRE_PRESETS`) ; `custom` ne change rien. */
-export function setGenrePreset(kind: GenreKind, preset: GenrePreset): LangPrefs {
-  if (preset === 'custom') return getLangPrefs();
-  return setLangPrefs({ [kind]: genrePresetPrefs(preset, getLangPrefs()[kind]) });
 }
 
 /**
@@ -250,54 +200,4 @@ export interface EffectiveLangPrefs extends LangPrefs {
   useMemory?: boolean;
   /** D'où viennent ces réglages : réglages généraux, « Toujours dans ma langue », règle d'un genre, langue retenue pour le titre. */
   origin?: 'general' | 'dub-only' | GenreKind | 'memory';
-}
-
-/** Applique une règle de genre aux réglages généraux. */
-function applyGenre(lp: LangPrefs, g: GenrePrefs): EffectiveLangPrefs {
-  const native = mineOf(lp);
-  const audio = g.audio === LANG_MINE ? native : g.audio;
-  const subs = g.subs === LANG_MINE ? native : g.subs === 'fr' || g.subs === 'en' ? g.subs : native;
-  return {
-    ...lp,
-    audio,
-    audio2: audio === lp.audio ? lp.audio2 : lp.audio,
-    subsOn: g.subs !== 'none',
-    subs,
-    learn: false,
-    native,
-    subsAlways: !g.ifForeign,
-    forcedOnly: g.subs === 'forced',
-    noSubs: g.subs === 'none',
-  };
-}
-
-/** Compatibilité : réglages d'un titre selon qu'il est un anime ou non. */
-export function resolveLangPrefs(lp: LangPrefs, anime: boolean): EffectiveLangPrefs {
-  return resolveTitleLangPrefs(lp, { kinds: anime ? ['anime'] : [] });
-}
-
-export interface TitleLangFacts {
-  /** Genres du titre, dans l'ordre de priorité (voir `langKindsOf`). */
-  kinds: readonly GenreKind[];
-  /** Profil enfant : « Toujours dans ma langue » activé d'office tant que le profil ne l'a pas réglé. */
-  kid?: boolean;
-  /** Langue audio retenue pour ce titre (choix manuel sur un épisode précédent), code de langue. */
-  rememberedAudio?: string;
-}
-
-/**
- * Réglages effectifs d'un titre. Ordre : « Toujours dans ma langue » (profil), puis langue retenue pour la série (elle
- * oriente aussi le choix de la source), puis règle du genre, puis réglages généraux.
- */
-export function resolveTitleLangPrefs(lp: LangPrefs, facts: TitleLangFacts): EffectiveLangPrefs {
-  if (dubOnlyOf(lp, !!facts.kid)) {
-    const native = mineOf(lp);
-    return { ...applyGenre(lp, genrePresetPrefs('dub', lp.anime)), audio2: LANG_NONE, native, useMemory: false, origin: 'dub-only' };
-  }
-  const kind = facts.kinds.find((k) => lp[k].on);
-  const base: EffectiveLangPrefs = kind ? { ...applyGenre(lp, lp[kind]), origin: kind } : { ...lp, origin: 'general' };
-  base.useMemory = true;
-  const remembered = normalizeLang(facts.rememberedAudio);
-  if (remembered && remembered !== normalizeLang(base.audio)) return { ...base, sourceAudio: remembered, origin: 'memory' };
-  return base;
 }

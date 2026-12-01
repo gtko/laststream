@@ -4,7 +4,8 @@
  * par série. Le moteur est dans data/langPrefs.ts (`resolveTitleLangPrefs`) ; il oriente la source recommandée et les
  * pistes audio / sous-titres choisies au lancement, sur tous les lecteurs.
  */
-import { dubOnlyOf, genrePresetOf, GENRE_KINDS, GENRE_PRESETS, getLangPrefs, setGenrePreset, setLangPrefs } from '../data/langPrefs';
+import { dubOnlyOf, GENRE_KINDS, getLangPrefs, setLangPrefs } from '../data/langPrefs';
+import { genrePresetOf, GENRE_PRESETS, setGenrePreset } from '../data/langRules';
 import { isKidProfile, pushPrefs } from '../data/auth';
 import { forgetAllMemory, rememberedCount } from '../player/memory';
 import { card, fieldRow, rowHTML, switchRow } from './settings-ui.js';

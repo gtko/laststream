@@ -5,7 +5,8 @@
  * Le studio d'avatars garde sa vue plein écran par-dessus la page (son retour ramène ici).
  */
 import '../styles/profile-editor.css';
-import { auth, getProfileDubOnly, isProfileLocked, parentalProfile, removeProfile, saveProfile, setProfileDubOnly, unlock } from '../data/auth';
+import { auth, isProfileLocked, parentalProfile, removeProfile, saveProfile, unlock } from '../data/auth';
+import { getProfileDubOnly, setProfileDubOnly } from '../data/profileLang';
 import { KID_SECTIONS, sectionAllowed } from '../data/kid';
 import { KID_AGES } from '../data/userApi';
 import { isValidAvatar, parseColAvatar } from '../data/avatars';

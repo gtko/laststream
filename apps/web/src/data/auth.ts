@@ -7,8 +7,7 @@ import { startPresenceV2, stopPresenceV2 } from '../player/presenceV2';
 import { claimLocalConfig, clearLocalAccountData, CONFIG_SETTING_KEY, configForAccount, reconcileConfig } from './configSync';
 import { sectionAllowed } from './kid';
 import { applyPrefs, snapshotPrefs } from './prefsSync';
-import { clearDubOnly, setLangPrefs } from './langPrefs';
-import { setMemoryHooks } from '../player/memory';
+import { clearDubOnly } from './langPrefs';
 import { ServerUserStore, profileFromDto } from './serverUserStore';
 import {
   clearLegacyLocalMode, clearSession, dropProfileToken, getSession, saveProfileToken, setActiveProfile,
@@ -339,9 +338,6 @@ setFiltersPusher((profileId, settings) => {
   return api.putSettings(profileId, settings).then(() => true, () => false);
 });
 
-// Langues retenues par série : propres au profil actif, envoyées au compte à chaque choix (voir player/memory.ts).
-setMemoryHooks({ isKid: () => isKidProfile(), push: () => pushPrefs() });
-
 let pushTimer: ReturnType<typeof setTimeout> | undefined;
 /** Envoie les préférences locales au profil actif (anti-rebond). Sans effet hors mode serveur. */
 export function pushPrefs(): void {
@@ -484,27 +480,6 @@ export async function saveProfile(id: string | null, input: Partial<ProfileInput
   if (auth.profile) auth.profile = auth.profiles.find((p) => p.id === auth.profile!.id) ?? auth.profile;
   emit();
   return dto;
-}
-
-/**
- * « Toujours en version doublée » d'un profil (règles de langue, LAST-1681), lu dans ses réglages : `true` / `false`
- * s'il a été réglé, `undefined` sinon ou hors mode serveur (le défaut s'applique : activé pour un profil enfant).
- */
-export async function getProfileDubOnly(profileId: string): Promise<boolean | undefined> {
-  if (!isServerMode()) return undefined;
-  try {
-    const { settings } = await api.getSettings(profileId);
-    return typeof settings.langDubOnly === 'boolean' ? settings.langDubOnly : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/** Règle « Toujours en version doublée » d'un profil, depuis l'éditeur de profil (parent pour un profil enfant). */
-export async function setProfileDubOnly(profileId: string, on: boolean): Promise<void> {
-  if (auth.profile?.id === profileId) setLangPrefs({ dubOnly: on });
-  if (!isServerMode()) return;
-  await api.putSettings(profileId, { langDubOnly: on });
 }
 
 export async function removeProfile(id: string): Promise<void> {

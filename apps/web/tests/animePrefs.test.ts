@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { isAnime } from '../src/data/anime';
-import { DEFAULT_LANG_PREFS, getLangPrefs, LANG_PREFS_KEY, normalizeLangPrefs, resolveLangPrefs, setAnimePrefs, type AnimePrefs, type LangPrefs } from '../src/data/langPrefs';
+import { DEFAULT_LANG_PREFS, getLangPrefs, LANG_PREFS_KEY, normalizeLangPrefs, setAnimePrefs, type AnimePrefs, type LangPrefs } from '../src/data/langPrefs';
+import { resolveLangPrefs } from '../src/data/langResolve';
 import type { Stream } from '../src/data/stream';
 import { pickTracks } from '../src/player/langPolicy';
 import { trackLang, type AudioTrack, type SubtitleTrack } from '../src/player/tracks';
