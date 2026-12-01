@@ -5488,6 +5488,9 @@
  "Films, séries et animes (JSON ou CSV).": [
   "src/ui/migration.js"
  ],
+ "Films, séries et dessins animés dans la langue du profil. Décoche pour un enfant qui regarde aussi en version originale.": [
+  "src/ui/profile-editor.js"
+ ],
  "Films, séries, personnalités…": [
   "src/ui/search.js"
  ],
@@ -13266,6 +13269,9 @@
  ],
  "Toujours dans ma langue": [
   "src/ui/settings-langrules.js"
+ ],
+ "Toujours en version doublée (VF)": [
+  "src/ui/profile-editor.js"
  ],
  "Tous": [
   "src/ui/addonCatalogPage.js",
