@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.109 – 2026-12-01
+
+- LAST-1684 Synchro Simkl par profil sur le moteur Trakt (#99) — @gtko
+
 ## v1.0.108 – 2026-12-01
 
 - LAST-1684 Synchro Trakt par profil : vus, Ma liste et lecture en cours dans les deux sens (#97) — @gtko
