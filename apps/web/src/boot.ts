@@ -3,8 +3,10 @@
  * constantes comprises. En français (langue source), aucun catalogue n'est chargé. Un échec laisse l'interface en français. */
 import { initI18n } from './i18n';
 import { translateStatic } from './i18n/dom';
+import { phoneRoute } from './remote/link';
 
 initI18n()
   .then(() => translateStatic())
   .catch(() => undefined)
-  .finally(() => import('./main.js'));
+  // Téléphone télécommande (LAST-1690) : page légère, sans l'application (ni compte ni accueil à charger).
+  .finally(() => (phoneRoute(location.hash || '') ? import('./remote/phone') : import('./main.js')));

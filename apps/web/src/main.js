@@ -59,6 +59,7 @@ import { shareCodeFrom } from './ui/shareModel.js';
 import { isPlayerOpen } from './player/sessionLoader.js';
 import { joinRouteOf } from './party/join';
 import { parseFoyerToken } from './data/foyerLink';
+import { hasScreenPairing } from './remote/link';
 import './ui/events.js';
 import './ui/scrollbars.js';
 import './ui/focusRing.js';
@@ -152,6 +153,8 @@ setSocialLoader(() => import('./ui/socialBoot.js').then((m) => m.bootSocial()));
 // Pastille des téléchargements en cours (ODY-234) : abonnement permanent, qui démarre le gestionnaire dès le lancement (hors profil enfant).
 startDlBadgeWatch();
 startAndroidBack(); // bouton retour Android : couche, page précédente, puis arrière-plan (LAST-499)
+// Téléphone télécommande (LAST-1690) : un écran déjà appairé se reconnecte, chargé à part (hors budget du démarrage).
+if (!joinPage && !demoMode && hasScreenPairing()) void import('./remote/screen').then((m) => m.resume()).catch(() => undefined);
 state.curHash = location.hash || '';
 const first = parseRoute();
 if (first && first.kind !== 'friends') {

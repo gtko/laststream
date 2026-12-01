@@ -33,6 +33,9 @@ export const SHARED_LIMITS = {
   socialUpgrade: { binding: 'RL_30_PER_MIN', periodSec: 60 },
   partyUpgrade: { binding: 'RL_60_PER_MIN', periodSec: 60 },
   partyAccountUpgrade: { binding: 'RL_30_PER_MIN', periodSec: 60 },
+  remotePair: { binding: 'RL_10_PER_MIN', periodSec: 60 },
+  remoteClaim: { binding: 'RL_10_PER_MIN', periodSec: 60 },
+  remoteUpgrade: { binding: 'RL_60_PER_MIN', periodSec: 60 },
 } as const;
 
 export type SharedLimitName = keyof typeof SHARED_LIMITS;

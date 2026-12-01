@@ -89,6 +89,15 @@ function onKeyDown(e) {
   redispatch(target, media);
 }
 
+/** Retour demandé par le téléphone télécommande (LAST-1690) : même règle que la touche Retour, sans jamais quitter l'app. */
+export function remoteBack() {
+  const handled = redispatch(document.activeElement || document.body, 'Escape');
+  const a = webosBackAction({ handled, layers: hasLayers(), player: isPlayerFull(), inDetail: !!state.inDetail, armed: false });
+  if (a === 'back') history.back();
+  else if (a === 'player') leavePlayer();
+  else if (a === 'page') goBack();
+}
+
 let started = false;
 
 /** Branche la télécommande LG ; sans effet hors webOS. Écoute en capture sur window : avant les écouteurs du document. */
