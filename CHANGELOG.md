@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.107 – 2026-12-01
+
+- LAST-1682 Passer l'intro et le générique : repères du fichier (chapitres MKV, Plex, Jellyfin, Emby) (#94) — @gtko
+
 ## v1.0.106 – 2026-12-01
 
 - LAST-1678 Classiques libres : vraies infos dans Sources, vidéos lisibles, fin du « Au cinéma » des vieux films (#91) — @gtko
