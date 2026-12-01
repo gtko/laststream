@@ -10,6 +10,7 @@ import { loginJellyfin } from '../mediaServers/jellyfin';
 import { checkDav, davBase } from '../mediaServers/webdav';
 import { checkDebridKey, DEBRID_LIBS, debridLabel } from '../mediaServers/debridLibrary';
 import { checkKodi } from '../mediaServers/kodi';
+import { directStream, linkDebrids, linkKey, parseDirectLink } from '../mediaServers/directLink';
 import { addServer, cachedIndex, getIndex, getServers, MEDIA_SERVERS_CHANGED, moveServer, newServerId, removeServer, updateServer } from '../mediaServers/store';
 import { clearEpisodeCache } from '../mediaServers/streams';
 import { isSyncing, syncServer } from '../mediaServers/sync';
@@ -235,6 +236,36 @@ function davFormHTML(flavor) {
     (flavor === 'webdav' ? '<p class="set-hint">' + tr('SMB et FTP arrivent bientôt. En attendant, un partage SMB monté dans ton système s’ajoute avec « Un dossier ou un NAS ».') + '</p>' : '') + '</div>';
 }
 
+/** Lien direct : une adresse de vidéo ou un magnet, lu tout de suite (rien n'est ajouté à la médiathèque). */
+function linkFormHTML() {
+  const debrids = linkDebrids().map((s) => debridLabel(s.debrid));
+  return '<div class="ms-flow" data-ms-form="link">' +
+    flowHead('link', tr('Lire un lien'), tr('La vidéo se lance tout de suite, sans être ajoutée à ta médiathèque.')) +
+    fieldRow(tr('Adresse de la vidéo ou lien magnet'), debrids.length
+      ? tr('Un magnet passe par {kind} : il se lit s’il y est déjà en cache.', { kind: debrids.join(', ') })
+      : tr('Pour un lien magnet, ajoute d’abord Real-Debrid, AllDebrid ou TorBox à ta médiathèque.'), (id) =>
+      '<input class="set-input" id="' + id + '" type="url" placeholder="https://… ou magnet:?xt=…" data-ms-url autocomplete="off" spellcheck="false">', { stack: true }) +
+    '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + tr('Lire') + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div></div>';
+}
+
+async function playLink() {
+  const btn = detailEl.querySelector('[data-ms-form="link"] [data-ms-login]');
+  const link = parseDirectLink(detailEl.querySelector('[data-ms-form="link"] [data-ms-url]')?.value || '');
+  if (!link) { say(tr('Colle l’adresse d’une vidéo (http ou https) ou un lien magnet.')); return; }
+  say(link.kind === 'magnet' ? tr('Préparation par ton débrideur…') : tr('Ouverture…'));
+  if (btn) btn.disabled = true;
+  try {
+    const { stream, name } = await directStream(link);
+    const { playLinkStream } = await import('./playLink.js');
+    say('');
+    await playLinkStream(stream, { id: linkKey(link), name }, btn);
+  } catch (err) {
+    say(err instanceof Error && err.message ? err.message : tr('Lecture impossible.'));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 /** Kodi : l'adresse de son contrôle à distance par HTTP, son identifiant et son mot de passe. */
 function kodiFormHTML() {
   return '<div class="ms-flow" data-ms-form="kodi">' +
@@ -264,6 +295,7 @@ function flowHTML() {
   if (DAV_FLAVORS.includes(ui.adding)) return davFormHTML(ui.adding);
   if (DEBRID_LIBS.includes(ui.adding)) return debridFormHTML(ui.adding);
   if (ui.adding === 'kodi') return kodiFormHTML();
+  if (ui.adding === 'link') return linkFormHTML();
   if (ui.adding === 'jellyfin' || ui.adding === 'emby') {
     const label = KIND_LABEL[ui.adding];
     return '<div class="ms-flow" data-ms-form="' + ui.adding + '">' +
@@ -442,6 +474,7 @@ function submitForm() {
   if (DAV_FLAVORS.includes(kind)) loginDav(kind);
   else if (DEBRID_LIBS.includes(kind)) loginDebrid(kind);
   else if (kind === 'kodi') loginKodi();
+  else if (kind === 'link') playLink();
   else login(kind === 'emby' ? 'emby' : 'jellyfin');
 }
 

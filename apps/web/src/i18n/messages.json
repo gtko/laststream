@@ -700,6 +700,9 @@
  "Adresse de la playlist": [
   "src/ui/settings-tv.js"
  ],
+ "Adresse de la vidéo ou lien magnet": [
+  "src/ui/settings-media.js"
+ ],
  "Adresse de mon serveur": [
   "src/ui/settings.js"
  ],
@@ -2322,6 +2325,9 @@
  "Ce lien n’existe pas ou n’est plus valide.": [
   "src/ui/publicTitle.js"
  ],
+ "Ce magnet n’est pas prêt chez ton débrideur : il n’est lu que s’il est déjà en cache.": [
+  "src/mediaServers/directLink.ts"
+ ],
  "Ce moment": [
   "src/ui/shareDialog.js"
  ],
@@ -3272,6 +3278,9 @@
  "Colle le lien que ton ami t’a envoyé pour créer ton compte.": [
   "src/ui/auth-ui.js"
  ],
+ "Colle l’adresse d’une vidéo (http ou https) ou un lien magnet.": [
+  "src/ui/settings-media.js"
+ ],
  "Colle ta clé d’API.": [
   "src/ui/settings-media.js"
  ],
@@ -3960,6 +3969,9 @@
   "src/ui/hover.js"
  ],
  "Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Dans un navigateur, l’adresse doit commencer par https.": [
   "src/ui/sourceCatalog.js"
  ],
  "Dans un salon : {title}": [
@@ -6688,6 +6700,9 @@
  "La vidéo est lisible telle quelle ; piste audio du fichier par défaut.": [
   "src/player/sessionPlay.js"
  ],
+ "La vidéo se lance tout de suite, sans être ajoutée à ta médiathèque.": [
+  "src/ui/settings-media.js"
+ ],
  "Laisse vide pour garder la clé enregistrée.": [
   "src/ui/settings-sources.js"
  ],
@@ -7587,6 +7602,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Lien direct": [
+  "src/mediaServers/directLink.ts",
   "src/sources/info.ts",
   "src/ui/sourceCatalog.js"
  ],
@@ -7631,6 +7647,9 @@
  "Lien généré.": [
   "src/ui/admin/account-drawer.js"
  ],
+ "Lien illisible.": [
+  "src/mediaServers/directLink.ts"
+ ],
  "Lien impossible à vérifier": [
   "src/ui/foyer-join.js"
  ],
@@ -7645,6 +7664,9 @@
  ],
  "Lien lu, mais l’addon ne répond pas :": [
   "src/ui/addonConfig.js"
+ ],
+ "Lien magnet": [
+  "src/mediaServers/directLink.ts"
  ],
  "Lien non créé : réessaie dans un instant.": [
   "src/ui/household.js"
@@ -7715,6 +7737,7 @@
   "src/ui/downloads.js",
   "src/ui/friendLibrary.js",
   "src/ui/settings-appearance.js",
+  "src/ui/settings-media.js",
   "src/ui/socialCard.js",
   "src/ui/socialConvDom.js"
  ],
@@ -7752,6 +7775,9 @@
  ],
  "Lire maintenant": [
   "src/player/ui.js",
+  "src/ui/settings-media.js"
+ ],
+ "Lire un lien": [
   "src/ui/settings-media.js"
  ],
  "Lire {code} :": [
@@ -9109,6 +9135,9 @@
  "Ouverture du paiement…": [
   "src/ui/subscribe-ui.js"
  ],
+ "Ouverture…": [
+  "src/ui/settings-media.js"
+ ],
  "Ouvre le guide TV pour gérer tes favoris": [
   "src/ui/ctxmenu.js"
  ],
@@ -9775,9 +9804,6 @@
  "Pour information": [
   "src/data/adminModel.ts"
  ],
- "Pour lancer une vidéo sans l’ajouter à ta médiathèque. Les liens magnet passeront par ton débrideur.": [
-  "src/ui/sourceCatalog.js"
- ],
  "Pour le son Dolby, ouvre Laststream dans Microsoft Edge ou dans l’app Windows/Android": [
   "src/player/webaudio/policy.ts"
  ],
@@ -9792,6 +9818,9 @@
  ],
  "Pour toi, {name}": [
   "src/ui/kids.js"
+ ],
+ "Pour un lien magnet, ajoute d’abord Real-Debrid, AllDebrid ou TorBox à ta médiathèque.": [
+  "src/ui/settings-media.js"
  ],
  "Pour une saison entière, choisis d’abord un dossier dans Téléchargements, ou télécharge les épisodes un par un.": [
   "src/ui/deviceSave.js"
@@ -10033,6 +10062,9 @@
  ],
  "Préparation du téléchargement… Cet onglet se fermera de lui-même, ou affichera la vidéo : utilise alors « Enregistrer sous ».": [
   "src/downloads/webSave.ts"
+ ],
+ "Préparation par ton débrideur…": [
+  "src/ui/settings-media.js"
  ],
  "Présence": [
   "src/ui/socialProfile.js"
@@ -13825,6 +13857,12 @@
  "Un lien d’invitation est copié à la création. Chacun lit avec sa propre source : aucun flux vidéo n’est partagé.": [
   "src/ui/partypanel.js"
  ],
+ "Un lien magnet se lit avec un débrideur : ajoute Real-Debrid, AllDebrid ou TorBox à ta médiathèque.": [
+  "src/mediaServers/directLink.ts"
+ ],
+ "Un magnet passe par {kind} : il se lit s’il y est déjà en cache.": [
+  "src/ui/settings-media.js"
+ ],
  "Un mot de passe d’application est plus sûr : Nextcloud › Paramètres › Sécurité › Appareils et sessions.": [
   "src/ui/settings-media.js"
  ],
@@ -15321,6 +15359,9 @@
  ],
  "{i} étoile": [
   "src/ui/rate.js"
+ ],
+ "{kind} refuse ce lien : vérifie ton compte, puis réessaie.": [
+  "src/mediaServers/directLink.ts"
  ],
  "{kind} · chacun lit avec sa propre source": [
   "src/ui/partylaunch.js",

@@ -86,6 +86,10 @@ describe('Ma médiathèque', () => {
     expect(card().querySelector('[data-ms-form="jellyfin"]')).not.toBeNull();
     expect(card().textContent).toContain('Connecter Jellyfin');
     click('[data-ms-back]');
+    // Lien direct : un champ et « Lire », rien n'est ajouté à la liste.
+    click('[data-ms-add="link"]');
+    expect(card().querySelector('[data-ms-form="link"] [data-ms-url]')).not.toBeNull();
+    click('[data-ms-back]');
     expect(card().querySelectorAll('.ms-tile')).toHaveLength(17);
   });
 
