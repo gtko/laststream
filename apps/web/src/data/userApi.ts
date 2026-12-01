@@ -294,6 +294,20 @@ export interface WatchedTitleDto {
 }
 export const getWatchedTitles = (id: string) =>
   call<{ items: WatchedTitleDto[] }>('/profiles/' + encodeURIComponent(id) + '/watched', { profileId: id });
+/** Une lecture de l'année (rétrospective, LAST-1691) : film ou épisode lu dans l'app, jamais un marquage manuel. */
+export interface YearPlayDto {
+  type: MediaKind;
+  tmdbId: number;
+  season: number;
+  episode: number;
+  watchedSec: number;
+  durationSec: number;
+  finished: boolean;
+  at: string;
+}
+/** Lectures de l'année `year` (un jour de marge de chaque côté : l'app recoupe dans le fuseau local). */
+export const getYearPlays = (id: string, year: number) =>
+  call<{ year: number; items: YearPlayDto[] }>('/profiles/' + encodeURIComponent(id) + '/year/' + year, { profileId: id });
 export const getWatched = (id: string, type: MediaKind, tmdbId: number) =>
   call<WatchedDto>('/profiles/' + encodeURIComponent(id) + '/watched/' + type + '/' + tmdbId, { profileId: id });
 

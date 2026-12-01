@@ -72,6 +72,7 @@ import {
   stremioImportSchema,
   titleIdParam,
   tmdbIdParam,
+  yearParam,
   updateProfileSchema,
   UserApiError,
   watchedWriteSchema,
@@ -729,6 +730,18 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
         lastWatchedAt: item.lastWatchedAt,
       })),
     });
+  });
+
+  /**
+   * Rétrospective de l'année (LAST-1691) : lectures du profil dans l'année, avec un jour de marge de chaque côté pour
+   * que l'app recoupe l'année dans le fuseau de l'utilisateur. Seulement les vraies lectures (pas les marquages manuels).
+   */
+  router.get('/profiles/:id/year/:year', async (c) => {
+    const users = db();
+    const { profile } = await scopeOf(users, c, deps.secret, true);
+    const year = parseWith(yearParam, c.req.param('year'));
+    const items = await users.yearPlays(profile.id, `${year - 1}-12-31`, `${year + 1}-01-02`);
+    return sendJson(c, { year, items });
   });
 
   /** `{ movie }` pour un film ; `{ episodes }` pour une série (épisodes avec progression, vus ou en cours). */
