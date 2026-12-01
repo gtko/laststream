@@ -7,9 +7,11 @@
  * repart vers les téléphones tant qu'au moins un est connecté. */
 import { call, UserApiError } from '../data/userApi';
 import { requireBase } from '../data/config';
-import { closePlayer, isPlayerFull, isPlayerOpen, loadedPlayer } from '../player/sessionLoader.js';
+import { closePlayer, isPlayerFull, isPlayerOpen, leavePlayer, loadedPlayer } from '../player/sessionLoader.js';
 import { toast } from '../ui/dom.js';
-import { remoteBack } from '../ui/webosKeys.js';
+import { hasLayers } from '../ui/backStack.js';
+import { goBack } from '../ui/router.js';
+import { state } from '../ui/state.js';
 import { CLOSE, SCREEN_KEY, pairUrl, readPair, writePair, type StoredPair } from './link';
 import { spatialMove } from './spatial';
 import { t } from '../i18n';
@@ -235,6 +237,15 @@ function press(key: string): boolean {
   const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, composed: true });
   target.dispatchEvent(ev);
   return ev.defaultPrevented || document.activeElement !== target;
+}
+
+/** Retour : même règle que la touche Retour de la télécommande LG (ui/webosKeys.js), sans jamais quitter l'app. */
+function remoteBack(): void {
+  // Pas d'import de webosKeys.js : il sortirait du lot principal en un fichier à part (budget du démarrage).
+  if (press('Escape')) return;
+  if (hasLayers()) history.back();
+  else if (isPlayerFull()) leavePlayer();
+  else if (state.inDetail) goBack();
 }
 
 function pressOk(): void {

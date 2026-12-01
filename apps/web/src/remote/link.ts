@@ -1,5 +1,5 @@
-/* Téléphone télécommande (LAST-1690) : adresse du QR code et mémoire locale des appairages. Module minuscule, chargé au
- * démarrage : il décide seulement s'il faut charger la page du téléphone (boot.ts) ou reprendre l'écran (main.js). */
+/* Téléphone télécommande (LAST-1690) : adresse du QR code et mémoire locale des appairages. Hors du démarrage : boot.ts et
+ * main.js testent l'adresse et SCREEN_KEY eux-mêmes, sans charger ce module. */
 
 /** Appairage de cet écran : { id, token } (jeton d'écran, valable tant que l'écran revient au moins une fois par mois). */
 export const SCREEN_KEY = 'laststream.remote.screen';
@@ -43,9 +43,6 @@ export function writePair(key: string, pair: StoredPair | null): void {
     else localStorage.removeItem(key);
   } catch (_) { /* stockage indisponible : l'appairage vaut pour cette page */ }
 }
-
-/** Cet écran a déjà été appairé : la connexion reprend au démarrage (les téléphones retrouvent l'écran). */
-export const hasScreenPairing = (): boolean => readPair(SCREEN_KEY) !== null;
 
 /** Codes de fermeture du serveur (voir services/core/src/remote/protocol.ts). */
 export const CLOSE = { unauthorized: 4001, revoked: 4003, flood: 4008, replaced: 4009, ended: 4010 } as const;
