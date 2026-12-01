@@ -441,6 +441,9 @@
  "Acclamés par la critique": [
   "src/data/rows.ts"
  ],
+ "Accro aux séries": [
+  "src/data/retro.ts"
+ ],
  "Accueil": [
   "src/remote/phone.ts",
   "src/ui/constants.js",
@@ -1401,6 +1404,9 @@
  "Aucun genre exclu": [
   "src/ui/homeprefs.js"
  ],
+ "Aucun genre ne t’arrête : tu as tout essayé.": [
+  "src/data/retro.ts"
+ ],
  "Aucun identifiant IMDb trouvé pour ce titre{v} : impossible de chercher des sources. Réessaie plus tard.": [
   "src/data/imdbResolve.ts"
  ],
@@ -2185,6 +2191,9 @@
  "Calcul des statistiques…": [
   "src/ui/stats.js"
  ],
+ "Calcul sur les films et les épisodes lus dans Laststream en {year}, à l’heure de cet appareil. Les titres marqués « vu » à la main n’y figurent pas.": [
+  "src/ui/retro.js"
+ ],
  "Calcul sur {detailed} titre{v} sur {titles} avec leur fiche TMDB.": [
   "src/ui/stats.js"
  ],
@@ -2598,6 +2607,9 @@
  ],
  "Cette adresse ne répond pas en WebDAV.": [
   "src/mediaServers/webdav.ts"
+ ],
+ "Cette année, tu as regardé": [
+  "src/ui/retro.js"
  ],
  "Cette bibliothèque n’est pas partagée avec toi.": [
   "src/ui/friendLibrary.js"
@@ -4001,6 +4013,9 @@
  "Céder l’hôte": [
   "src/ui/partylobby.js"
  ],
+ "Cœur nostalgique": [
+  "src/data/retro.ts"
+ ],
  "C’est le premier compte de ce serveur": [
   "src/ui/auth-ui.js"
  ],
@@ -5250,6 +5265,9 @@
  "Español": [
   "src/data/prefs.ts"
  ],
+ "Esprit explorateur": [
+  "src/data/retro.ts"
+ ],
  "Essai de {hours} h pour {money}. Le premier prélèvement annuel a lieu à la fin de l’essai : résilie avant pour ne rien payer de plus.": [
   "src/ui/subscribe-ui.js"
  ],
@@ -5402,6 +5420,9 @@
  "Familles d’avatars": [
   "src/ui/avatar-picker.js"
  ],
+ "Fan de {genre}": [
+  "src/data/retro.ts"
+ ],
  "Fantastique": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
@@ -5447,6 +5468,7 @@
   "src/ui/feedback.js",
   "src/ui/household.js",
   "src/ui/invites.js",
+  "src/ui/retro.js",
   "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
   "src/ui/socialProfile.js",
@@ -5606,6 +5628,7 @@
   "src/ui/parties.js",
   "src/ui/person.js",
   "src/ui/recs-ui.js",
+  "src/ui/retro.js",
   "src/ui/search.js",
   "src/ui/services.js",
   "src/ui/settings-sources.js",
@@ -5818,6 +5841,12 @@
   "src/ui/addonCatalogPage.js",
   "src/ui/discover.js"
  ],
+ "Genre de l’année": [
+  "src/ui/retro.js"
+ ],
+ "Genre de l’année : <strong>{genre}</strong>": [
+  "src/ui/retro.js"
+ ],
  "Genres préférés": [
   "src/ui/stats.js"
  ],
@@ -5983,6 +6012,9 @@
  ],
  "Heures regardées par jour de la semaine": [
   "src/ui/stats.js"
+ ],
+ "Heures regardées par mois": [
+  "src/ui/retro.js"
  ],
  "Heures regardées par mois, sur les 12 derniers mois": [
   "src/ui/stats.js"
@@ -6171,6 +6203,9 @@
  "Image dans l’image refusée par le navigateur": [
   "src/player/sessionActions.js"
  ],
+ "Image enregistrée : {name}": [
+  "src/ui/retro.js"
+ ],
  "Image saccadée": [
   "src/ui/feedback.js"
  ],
@@ -6285,6 +6320,9 @@
  ],
  "Impossible de préparer le code. Vérifie la connexion puis rouvre cette fenêtre.": [
   "src/ui/remoteDialog.js"
+ ],
+ "Impossible de préparer l’image.": [
+  "src/ui/retro.js"
  ],
  "Impossible de rejoindre le salon.": [
   "src/ui/partylobby.js"
@@ -6881,6 +6919,9 @@
  ],
  "La remise du billet de parrainage vaut pour le tarif de base.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "La rétrospective compte les films et les épisodes lus dans Laststream cette année. Les titres seulement marqués « vu » n’y figurent pas.": [
+  "src/ui/retro.js"
  ],
  "La soirée doit avoir lieu dans les 90 prochains jours.": [
   "src/data/eveningForm.ts"
@@ -7612,6 +7653,9 @@
  "Les chaînes n’ont pas pu être chargées.": [
   "src/ui/tv.js"
  ],
+ "Les classiques ont trouvé en toi leur meilleur public.": [
+  "src/data/retro.ts"
+ ],
  "Les clés enregistrées dans les réglages de ton compte remplacent celles de l’administration, pour tous les comptes. Les clés absentes de ton compte restent telles quelles.": [
   "src/ui/admin/services.js"
  ],
@@ -7642,6 +7686,9 @@
  ],
  "Les films vus ou regardés à 90 % et les séries vues en entier ne sont plus proposés sur l’accueil. Ils restent dans la bibliothèque, la recherche et la fiche.": [
   "src/ui/homeprefs.js"
+ ],
+ "Les génériques de début n’ont plus de secret pour toi.": [
+  "src/data/retro.ts"
  ],
  "Les hébergeurs qui interdisent la lecture par la page (AllDebrid) passent toujours par les téléchargements du navigateur.": [
   "src/ui/downloads.js"
@@ -7763,6 +7810,9 @@
  ],
  "Les vidéos de ton pCloud, avec ton adresse e-mail et ton mot de passe.": [
   "src/ui/sourceCatalog.js"
+ ],
+ "Les visages de ton année": [
+  "src/ui/retro.js"
  ],
  "Les watch parties ne sont pas disponibles sur ce serveur.": [
   "src/data/socialText.ts"
@@ -8167,6 +8217,9 @@
  "L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.": [
   "src/ui/settings.js"
  ],
+ "L’historique du compte n’a pas pu être lu. Vérifie la connexion, puis réessaie.": [
+  "src/ui/retro.js"
+ ],
  "L’hébergeur de ce fichier empêche le navigateur de lire son son": [
   "src/sources/webCompat.ts"
  ],
@@ -8191,6 +8244,9 @@
  ],
  "L’hôte n’arrive pas à lire le fichier pour le moment.": [
   "src/party/join.ts"
+ ],
+ "L’image partagée ne montre ni ton nom, ni tes dates, ni tes horaires.": [
+  "src/ui/retro.js"
  ],
  "L’import <strong>lit</strong> ta bibliothèque Stremio. Il ne modifie jamais ton compte Stremio : aucun titre, addon, réglage ni historique n’y est changé ou supprimé, et tu peux continuer à utiliser Stremio comme avant.": [
   "src/ui/migration.js"
@@ -8504,6 +8560,9 @@
   "src/ui/search.js",
   "src/ui/socialProfile.js"
  ],
+ "Mes films": [
+  "src/ui/retro.js"
+ ],
  "Mes liens": [
   "src/ui/shareDialog.js"
  ],
@@ -8515,6 +8574,9 @@
  ],
  "Mes réactions": [
   "src/player/notesView.ts"
+ ],
+ "Mes séries": [
+  "src/ui/retro.js"
  ],
  "Message": [
   "src/ui/admin/platform.js",
@@ -8841,6 +8903,12 @@
  ],
  "Mois suivant": [
   "src/ui/calendar.js"
+ ],
+ "Mon année en films et séries": [
+  "src/ui/retro.js"
+ ],
+ "Mon année {year} sur Laststream": [
+  "src/ui/retro.js"
  ],
  "Mon identifiant": [
   "src/ui/socialSidebar.js"
@@ -9342,8 +9410,14 @@
  "Offrir ce billet": [
   "src/ui/invites.js"
  ],
+ "Oiseau de nuit": [
+  "src/data/retro.ts"
+ ],
  "Ombre": [
   "src/player/panels.js"
+ ],
+ "On rembobine ton année…": [
+  "src/ui/retro.js"
  ],
  "On te rappellera la sortie": [
   "src/ui/events.js"
@@ -9590,6 +9664,9 @@
  ],
  "Partager avec mes amis": [
   "src/ui/libshare.js"
+ ],
+ "Partager l’image": [
+  "src/ui/retro.js"
  ],
  "Partager un titre": [
   "src/ui/shareDialog.js",
@@ -9881,6 +9958,9 @@
  ],
  "Pic : {peak}": [
   "src/ui/downloads.js"
+ ],
+ "Pilier du week-end": [
+  "src/data/retro.ts"
  ],
  "Pilotage": [
   "src/ui/admin/sections.js"
@@ -10179,6 +10259,9 @@
  ],
  "Prix variable": [
   "src/data/openrouterModels.ts"
+ ],
+ "Pro du marathon": [
+  "src/data/retro.ts"
  ],
  "Problème": [
   "src/ui/settings-media.js"
@@ -10522,6 +10605,9 @@
  ],
  "Quand la page affiche le lien d’installation, copie-le puis colle-le ici. Utilise « Copier le lien », pas « Installer ».": [
   "src/ui/addonConfig.js"
+ ],
+ "Quand on aime, on ne compte pas les heures.": [
+  "src/data/retro.ts"
  ],
  "Quand un ami me rejoint": [
   "src/ui/socialProfile.js"
@@ -11288,6 +11374,7 @@
  "Retour à l’accueil": [
   "src/ui/addonFiche.js",
   "src/ui/fragments.js",
+  "src/ui/retro.js",
   "src/ui/stats.js"
  ],
  "Retrait impossible : réessaie dans un instant.": [
@@ -11298,6 +11385,9 @@
  ],
  "Revenir à la liste": [
   "src/ui/model-combobox.js"
+ ],
+ "Revoir la rétrospective": [
+  "src/ui/retro.js"
  ],
  "Revoir le dernier épisode": [
   "src/ui/shows.js"
@@ -11357,6 +11447,9 @@
  ],
  "Rien à prévisualiser.": [
   "src/ui/forum.js"
+ ],
+ "Rien à rembobiner pour {year}": [
+  "src/ui/retro.js"
  ],
  "Rien à tester.": [
   "src/ui/settings.js"
@@ -11625,6 +11718,7 @@
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
   "src/ui/publicTitle.js",
+  "src/ui/retro.js",
   "src/ui/router.js",
   "src/ui/search.js",
   "src/ui/server-setup.js",
@@ -11809,9 +11903,25 @@
  "Résumé": [
   "src/ui/admin/platform.js"
  ],
+ "Résumé de ton année {year}": [
+  "src/ui/retro.js"
+ ],
  "Rétablir": [
   "src/ui/forum.js",
   "src/ui/partypanel.js"
+ ],
+ "Rétrospective": [
+  "src/ui/retro.js"
+ ],
+ "Rétrospective indisponible pour l’instant": [
+  "src/ui/retro.js"
+ ],
+ "Rétrospective {year}": [
+  "src/ui/retro.js",
+  "src/ui/topnav.js"
+ ],
+ "Rétrospective {year} · Laststream": [
+  "src/ui/retro.js"
  ],
  "Réussi": [
   "src/ui/admin/platform.js"
@@ -12007,6 +12117,9 @@
  ],
  "Samedi": [
   "src/data/stats.ts"
+ ],
+ "Samedi, dimanche : le canapé t’appartient.": [
+  "src/data/retro.ts"
  ],
  "Sans": [
   "src/player/panels.js"
@@ -13028,6 +13141,7 @@
   "src/ui/parties.js",
   "src/ui/person.js",
   "src/ui/recs-ui.js",
+  "src/ui/retro.js",
   "src/ui/search.js",
   "src/ui/services.js",
   "src/ui/settings-langrules.js",
@@ -13114,6 +13228,9 @@
  "Ta place est réservée.": [
   "src/ui/referral-join.js"
  ],
+ "Ta plus grosse session": [
+  "src/ui/retro.js"
+ ],
  "Ta réponse": [
   "src/ui/eveningCard.js"
  ],
@@ -13123,8 +13240,20 @@
  "Ta réponse n’a pas pu être enregistrée.": [
   "src/ui/eveningsPane.js"
  ],
+ "Ta rétrospective {year} est prête": [
+  "src/ui/stats.js"
+ ],
+ "Ta soirée record": [
+  "src/ui/retro.js"
+ ],
  "Ta source n’est plus proposée : la recommandée est présélectionnée.": [
   "src/ui/downloadBtn.js"
+ ],
+ "Ta séance la plus tardive": [
+  "src/ui/retro.js"
+ ],
+ "Ta série de l’année": [
+  "src/ui/retro.js"
  ],
  "Table": [
   "src/ui/admin/platform.js"
@@ -13228,6 +13357,9 @@
  "Termine le paiement dans ton navigateur, puis reviens ici.": [
   "src/ui/subscribe-ui.js"
  ],
+ "Terminer": [
+  "src/ui/retro.js"
+ ],
  "Terminer le salon pour tous les participants ?": [
   "src/ui/partypanel.js"
  ],
@@ -13277,14 +13409,26 @@
  "Tes fichiers": [
   "src/ui/sourceCatalog.js"
  ],
+ "Tes films de l’année": [
+  "src/ui/retro.js"
+ ],
  "Tes films et séries Laststream": [
   "src/ui/library.js"
+ ],
+ "Tes heures, tes films, tes séries et ton profil de l’année, à partager →": [
+  "src/ui/stats.js"
  ],
  "Tes liens ne peuvent pas s’afficher pour le moment.": [
   "src/ui/shareModel.js"
  ],
+ "Tes meilleures séances commencent quand tout le monde dort.": [
+  "src/data/retro.ts"
+ ],
  "Tes modifications seront perdues.": [
   "src/ui/profile-editor.js"
+ ],
+ "Tes soirées records": [
+  "src/ui/retro.js"
  ],
  "Test": [
   "src/ui/admin/platform.js"
@@ -13416,6 +13560,9 @@
  "Titre retiré de la liste": [
   "src/ui/sharedList.js"
  ],
+ "Titre sans fiche": [
+  "src/ui/retro.js"
+ ],
  "Titre suivant": [
   "src/ui/hero.js"
  ],
@@ -13502,6 +13649,9 @@
  "Ton ami est dedans": [
   "src/ui/parties.js"
  ],
+ "Ton année {year}": [
+  "src/ui/retro.js"
+ ],
  "Ton avatar": [
   "src/ui/partyjoin.js"
  ],
@@ -13532,8 +13682,14 @@
  "Ton compte, ton profil actif et les données gardées dans ce navigateur.": [
   "src/ui/settings.js"
  ],
+ "Ton créneau favori": [
+  "src/ui/retro.js"
+ ],
  "Ton e-mail et ton mot de passe partent directement de cet appareil vers Stremio. Ni Laststream ni ton serveur ne les reçoivent ; ils ne sont pas enregistrés. La session ouverte pour la lecture est fermée aussitôt.": [
   "src/ui/migration.js"
+ ],
+ "Ton genre de l’année": [
+  "src/ui/retro.js"
  ],
  "Ton idée, en une ou deux phrases.": [
   "src/ui/feedback.js"
@@ -13547,6 +13703,9 @@
  ],
  "Ton message.": [
   "src/ui/feedback.js"
+ ],
+ "Ton mois le plus intense": [
+  "src/ui/retro.js"
  ],
  "Ton montant par {interval}": [
   "src/ui/subscribe-ui.js"
@@ -13565,6 +13724,9 @@
  ],
  "Ton prix, dès {base}": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Ton profil de l’année": [
+  "src/ui/retro.js"
  ],
  "Ton profil ne peut plus écrire sur le forum : ton message est parti à l’équipe seulement.": [
   "src/ui/feedback.js"
@@ -14288,6 +14450,9 @@
  "Un film mis en pause dans une autre app reprend au bon endroit ici.": [
   "src/ui/syncTrakt.js"
  ],
+ "Un film, une ambiance : ton canapé est une salle obscure.": [
+  "src/data/retro.ts"
+ ],
  "Un hôte par addon, sans chemin ni jeton.": [
   "src/ui/admin/platform.js"
  ],
@@ -14317,6 +14482,9 @@
  "Un partage SMB (Windows, Synology, Freebox…) se lit comme un dossier de ton ordinateur.": [
   "src/ui/settings-media.js"
  ],
+ "Un peu de tout, beaucoup de bons moments.": [
+  "src/data/retro.ts"
+ ],
  "Un profil enfant existe, mais rien n’empêche de le quitter. Choisis un code à 4 chiffres : il sera demandé pour sortir d’un profil enfant, changer de profil ou ouvrir les réglages.": [
   "src/ui/settings.js"
  ],
@@ -14331,6 +14499,9 @@
  ],
  "Un seul sous-titre sur ce lecteur : {subAdj} seuls": [
   "src/player/langPolicy.ts"
+ ],
+ "Un seul épisode ? Ce n’est pas ton genre.": [
+  "src/data/retro.ts"
  ],
  "Un sujet a été ouvert sur le forum : les autres membres pourront confirmer ou t’aider.": [
   "src/ui/feedback.js"
@@ -14379,6 +14550,9 @@
  ],
  "Une page Plex s’ouvre dans ton navigateur.": [
   "src/ui/settings-media.js"
+ ],
+ "Une partie des durées est estimée.": [
+  "src/ui/retro.js"
  ],
  "Une personne choisie n’accepte pas les messages de groupe.": [
   "src/ui/socialChat.js"
@@ -14914,6 +15088,7 @@
  ],
  "août": [
   "src/ui/calendar.js",
+  "src/ui/retro.js",
   "src/ui/stats.js"
  ],
  "au Canada": [
@@ -14966,6 +15141,9 @@
  ],
  "autres sources": [
   "src/ui/downloadBtn.js"
+ ],
+ "avril": [
+  "src/ui/retro.js"
  ],
  "canal {num}": [
   "src/ui/shows.js"
@@ -15068,6 +15246,9 @@
  "dans {v} mois": [
   "src/ui/dates.js"
  ],
+ "de <strong>{name}</strong> en une seule journée, le {day}.": [
+  "src/ui/retro.js"
+ ],
  "de cet appareil.": [
   "src/ui/downloads.js"
  ],
@@ -15109,7 +15290,8 @@
   "src/ui/stats.js"
  ],
  "décembre": [
-  "src/ui/calendar.js"
+  "src/ui/calendar.js",
+  "src/ui/retro.js"
  ],
  "déjà en cache": [
   "src/sources/rank.ts"
@@ -15224,8 +15406,14 @@
  "fichier d’export Stremio": [
   "src/ui/migration.js"
  ],
+ "film": [
+  "src/ui/retro.js"
+ ],
  "film ni série": [
   "src/ui/search.js"
+ ],
+ "films": [
+  "src/ui/retro.js"
  ],
  "français": [
   "src/player/langPolicy.ts"
@@ -15234,13 +15422,17 @@
   "src/ui/stats.js"
  ],
  "février": [
-  "src/ui/calendar.js"
+  "src/ui/calendar.js",
+  "src/ui/retro.js"
  ],
  "gardé pour les prochains épisodes": [
   "src/player/sessionActions.js"
  ],
  "h {v} restantes": [
   "src/player/playbackSocial.ts"
+ ],
+ "heures": [
+  "src/ui/retro.js"
  ],
  "hier à {time}": [
   "src/ui/downloads.js"
@@ -15297,6 +15489,15 @@
  "jamais": [
   "src/data/adminModel.ts",
   "src/ui/syncTrakt.js"
+ ],
+ "janvier": [
+  "src/ui/retro.js"
+ ],
+ "juillet": [
+  "src/ui/retro.js"
+ ],
+ "juin": [
+  "src/ui/retro.js"
  ],
  "jusqu’au {until}": [
   "src/ui/forum.js"
@@ -15394,6 +15595,12 @@
  "macOS : connecte d’abord le partage dans le Finder (Aller › Se connecter au serveur, smb://NAS).": [
   "src/ui/settings-media.js"
  ],
+ "mai": [
+  "src/ui/retro.js"
+ ],
+ "mars": [
+  "src/ui/retro.js"
+ ],
  "message reçu": [
   "src/player/cinemaView.ts"
  ],
@@ -15445,11 +15652,17 @@
  "nouveaux comptes": [
   "src/ui/admin/pilotage.js"
  ],
+ "novembre": [
+  "src/ui/retro.js"
+ ],
  "néerlandais": [
   "src/player/langPolicy.ts"
  ],
  "n’a pas répondu": [
   "src/ui/eveningCard.js"
+ ],
+ "octobre": [
+  "src/ui/retro.js"
  ],
  "ou": [
   "src/ui/auth-ui.js"
@@ -15560,6 +15773,9 @@
  "sans nom": [
   "src/ui/settings-sources.js"
  ],
+ "septembre": [
+  "src/ui/retro.js"
+ ],
  "serveur : {code} (HTTP {status})": [
   "src/ui/ctxmenu.js"
  ],
@@ -15583,6 +15799,9 @@
  ],
  "simkl.com › Settings › Developer, application OAuth 2.0 (V2).": [
   "src/ui/admin/services.js"
+ ],
+ "soit {days} jours entiers devant l’écran": [
+  "src/ui/retro.js"
  ],
  "soit {money} par mois": [
   "src/ui/subscribe-ui.js"
@@ -15800,6 +16019,9 @@
  "{downloads} téléch.": [
   "src/player/trackgroups.ts"
  ],
+ "{d} de films et de séries": [
+  "src/ui/retro.js"
+ ],
  "{d} j": [
   "src/ui/socialFmt.js"
  ],
@@ -15846,7 +16068,12 @@
   "src/ui/settings-appearance.js"
  ],
  "{h} h": [
+  "src/ui/retro.js",
   "src/ui/socialFmt.js"
+ ],
+ "{h} h {m}": [
+  "src/data/retro.ts",
+  "src/ui/retro.js"
  ],
  "{h} h {m} min": [
   "src/ui/household.js"
@@ -15953,6 +16180,7 @@
   "src/party/lobbyModel.ts",
   "src/ui/foyer-join.js",
   "src/ui/household.js",
+  "src/ui/retro.js",
   "src/ui/socialFmt.js"
  ],
  "{name} a accepté ta demande.": [
@@ -16036,6 +16264,9 @@
  "{n} fichier(s) non reconnu(s) : ils ne s’affichent sur aucune fiche.": [
   "src/ui/settings-media.js"
  ],
+ "{n} films": [
+  "src/ui/retro.js"
+ ],
  "{n} films vus": [
   "src/ui/library.js"
  ],
@@ -16060,6 +16291,9 @@
  ],
  "{n} jour\u0005{n} jours": [
   "src/ui/forum.js"
+ ],
+ "{n} jours de séances": [
+  "src/ui/retro.js"
  ],
  "{n} membre\u0005{n} membres": [
   "src/ui/forum.js"
@@ -16144,6 +16378,12 @@
  "{n} épisode\u0005{n} épisodes": [
   "src/ui/fiche.js",
   "src/ui/person.js"
+ ],
+ "{n} épisodes": [
+  "src/ui/retro.js"
+ ],
+ "{n} épisodes · {d}": [
+  "src/ui/retro.js"
  ],
  "{ok} réussis · {skipped} ignorés · {failed} échoués": [
   "src/ui/migration.js"
@@ -16343,6 +16583,9 @@
  ],
  "{who} te recommande": [
   "src/ui/socialConvDom.js"
+ ],
+ "{who}on rembobine ton année ?": [
+  "src/ui/retro.js"
  ],
  "« Idées et demandes »": [
   "src/ui/feedback.js"
@@ -16581,6 +16824,9 @@
  "Âge maximal": [
   "src/ui/profile-editor.js"
  ],
+ "Âme curieuse": [
+  "src/data/retro.ts"
+ ],
  "Ça prend du temps… {v} ({attempt}/{max})": [
   "src/player/sessionPlay.js"
  ],
@@ -16626,6 +16872,12 @@
  ],
  "Écran non détecté : aucun plafond.": [
   "src/ui/settings.js"
+ ],
+ "Écran précédent": [
+  "src/ui/retro.js"
+ ],
+ "Écran suivant": [
+  "src/ui/retro.js"
  ],
  "Écrire": [
   "src/ui/forum.js",
@@ -16789,7 +17041,8 @@
  ],
  "épisode": [
   "src/ui/deviceSave.js",
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.js",
+  "src/ui/retro.js"
  ],
  "épisode au-delà de la limite de 50": [
   "src/ui/downloadBtn.js"
@@ -16808,7 +17061,8 @@
  ],
  "épisodes": [
   "src/ui/deviceSave.js",
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.js",
+  "src/ui/retro.js"
  ],
  "épisodes au-delà de la limite de 50": [
   "src/ui/downloadBtn.js"
@@ -16821,6 +17075,9 @@
  ],
  "étoiles": [
   "src/ui/rate.js"
+ ],
+ "Œil de cinéphile": [
+  "src/data/retro.ts"
  ],
  "— SDH/malentendants": [
   "src/player/trackgroups.ts"
