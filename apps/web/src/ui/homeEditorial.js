@@ -2,7 +2,7 @@
  *  - « La sélection de la semaine » : collections à accroche écrites par l'IA chaque semaine (lt/editorial côté serveur),
  *    chacune étant une recette de recherche TMDB complétée ici par la région et filtrée comme le reste de l'accueil
  *    (déjà vus, masqués, genres bannis, films seulement en salle retirés) ;
- *  - « Cette semaine » : frise des sorties du lundi au dimanche (cinéma, numérique, nouvelles séries), jour par jour.
+ *  - « Sorties de la semaine » : une rangée d'affiches du lundi au dimanche (cinéma, numérique, nouvelles séries), groupées par jour.
  * Rien n'est chargé tant que l'emplacement n'approche pas de l'écran. Toute erreur laisse simplement l'emplacement vide. */
 import './homeEditorial.css';
 import { ltUrl } from '../data/config';
@@ -28,6 +28,8 @@ const EDITO_PAGES = 3;
 const EDITO_TIMEOUT_MS = 60_000;
 /** Titres par voie de la frise (cinéma, numérique, séries) dont on lit les dates de sortie dans la région. */
 const LANE_MAX = 12;
+/** Affiches montrées par jour avant la tuile « +N » qui déplie le jour. */
+const DAY_MAX = 4;
 const AHEAD = '0px 0px 900px 0px';
 const AVAIL_TYPES = 'flatrate|free|ads|rent|buy';
 
@@ -165,11 +167,25 @@ export function regionalRelease(detail, region, types, from, to) {
 
 let weekData = null; // { monday, events } de la session
 
+/**
+ * Titre lisible pour la personne : traduit par TMDB, ou déjà dans sa langue ou en anglais.
+ * Écarte les sorties dont TMDB ne connaît que le titre original dans une autre langue (ex. un titre en tamoul).
+ */
+export function hasReadableTitle(raw, lang = getLocale()) {
+  const name = raw.title || raw.name || '';
+  const orig = raw.original_title || raw.original_name || '';
+  const ol = String(raw.original_language || '');
+  const ui = String(lang || '').split('-')[0];
+  return Boolean(name) && (name !== orig || ol === ui || ol === 'en');
+}
+/** Résultats TMDB bruts gardés : avec une image et un titre lisible. */
+const readable = (json) => ((json && Array.isArray(json.results)) ? json.results : []).filter((r) => (r.poster_path || r.backdrop_path) && hasReadableTitle(r));
+
 async function movieLane(lane, types, from, to, region) {
   const json = await tmdb('discover/movie', {
     'release_date.gte': from, 'release_date.lte': to, with_release_type: types.join('|'), sort_by: 'popularity.desc', include_adult: 'false',
   }).catch(() => null);
-  const raw = (listOf(json, 'movie') || []).filter((it) => it.poster || it.backdropPath).slice(0, LANE_MAX);
+  const raw = (listOf({ results: readable(json) }, 'movie') || []).slice(0, LANE_MAX);
   // Même requête que le contrôle de disponibilité (avail.js) : réponse partagée par le cache client.
   const details = await Promise.all(raw.map((it) => tmdb('movie/' + it.id, { append_to_response: 'release_dates,watch/providers' }).catch(() => null)));
   const out = [];
@@ -185,7 +201,7 @@ async function seriesLane(from, to, region) {
     'first_air_date.gte': from, 'first_air_date.lte': to, sort_by: 'popularity.desc', without_genres: '10763,10764,10767',
     watch_region: region, with_watch_monetization_types: 'flatrate|free|ads',
   }).catch(() => null);
-  return (listOf(json, 'tv') || []).filter((it) => (it.poster || it.backdropPath) && it.date).slice(0, LANE_MAX)
+  return (listOf({ results: readable(json) }, 'tv') || []).filter((it) => it.date).slice(0, LANE_MAX)
     .map((it) => ({ date: String(it.date).slice(0, 10), lane: 'series', item: register(it) }));
 }
 
@@ -216,15 +232,19 @@ const dayLabel = (iso, opts) => new Date(iso + 'T12:00:00').toLocaleDateString(i
 function weekCard(e) {
   const it = e.item;
   const lane = LANES.find((l) => l.id === e.lane);
-  const src = it.backdrop || it.poster;
+  const src = it.poster || it.backdrop;
   const label = it.name + ', ' + lane.badge() + ', ' + dayLabel(e.date, { weekday: 'long', day: 'numeric', month: 'long' });
   return '<button type="button" class="wk-card" data-open="' + esc(it.key) + '" data-tile="' + esc(it.key) + '" data-lane="' + e.lane + '" aria-label="' + esc(label) + '">' +
-    '<span class="wk-media' + (src ? '' : ' no-img') + '">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '') +
+    '<span class="wk-media">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '') +
     '<span class="wk-badge wk-' + e.lane + '" aria-hidden="true">' + esc(lane.badge()) + '</span></span>' +
     '<span class="wk-name" aria-hidden="true">' + esc(it.name) + '</span></button>';
 }
 
-function weekTrack(data, filter) {
+/**
+ * Une seule rangée d'affiches, groupées par jour : les jours sans sortie sont omis, chaque jour montre DAY_MAX affiches
+ * au plus puis une tuile « +N » qui le déplie (jours dépliés dans `open`).
+ */
+function weekTrack(data, filter, open) {
   const today = todayStr();
   const visible = new Set(keepVisible(data.events.map((e) => e.item)).map((it) => it.key));
   const events = data.events.filter((e) => visible.has(e.item.key) && (filter === 'all' || e.lane === filter));
@@ -232,11 +252,18 @@ function weekTrack(data, filter) {
   for (let i = 0; i < 7; i++) {
     const day = addDays(data.monday, i);
     const list = events.filter((e) => e.date === day);
+    if (!list.length) continue;
+    const shown = open.has(day) ? list : list.slice(0, DAY_MAX);
+    const rest = list.length - shown.length;
+    const when = day === today ? t('Aujourd’hui') : dayLabel(day, { weekday: 'long' });
     const cls = 'wk-day' + (day === today ? ' is-today' : day < today ? ' is-past' : '');
     html += '<li class="' + cls + '"' + (day === today ? ' aria-current="date"' : '') + '>' +
-      '<h3 class="wk-head"><span class="wk-dow">' + esc(day === today ? t('Aujourd’hui') : dayLabel(day, { weekday: 'long' })) + '</span>' +
+      '<h3 class="wk-head"><span class="wk-dow">' + esc(when) + '</span>' +
       '<span class="wk-date">' + esc(dayLabel(day, { day: 'numeric', month: 'short' })) + '</span></h3>' +
-      (list.length ? '<div class="wk-list">' + list.map(weekCard).join('') + '</div>' : '<p class="wk-none">' + t('Rien ce jour-là') + '</p>') + '</li>';
+      '<div class="wk-list">' + shown.map(weekCard).join('') +
+      (rest > 0 ? '<button type="button" class="wk-more" data-wk-day="' + day + '" aria-label="' + esc(t('Voir plus') + ', ' + when) + '">' +
+        '<span class="wk-more-n">+' + rest + '</span><span class="wk-more-l">' + esc(t('Voir plus')) + '</span></button>' : '') +
+      '</div></li>';
   }
   return { html, count: events.length };
 }
@@ -246,30 +273,44 @@ async function renderWeek(slot) {
   try { data = await loadWeek(); } catch (_) { return; }
   if (!slot.isConnected || !data.events.length) return;
   let filter = 'all';
+  const open = new Set();
   const lanes = LANES.filter((l) => data.events.some((e) => e.lane === l.id));
   const pills = [{ id: 'all', label: () => t('Tout') }, ...lanes]
     .map((l) => '<button type="button" class="pill" data-wk="' + l.id + '" aria-pressed="' + (l.id === filter) + '">' + esc(l.label()) + '</button>').join('');
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes du serveur et de TMDB échappés par esc
   slot.innerHTML = '<section class="row-section wk-section" id="semaine" aria-labelledby="h-semaine">' +
-    '<h2 class="row-title" id="h-semaine">' + t('Sorties de la semaine') + '</h2>' +
-    '<div class="pills wk-pills" role="group" aria-label="' + esc(t('Filtrer les sorties')) + '">' + pills + '</div>' +
+    '<div class="wk-top"><h2 class="row-title" id="h-semaine">' + t('Sorties de la semaine') + '</h2>' +
+    '<div class="pills wk-pills" role="group" aria-label="' + esc(t('Filtrer les sorties')) + '">' + pills + '</div></div>' +
     '<ol class="wk-track"></ol></section>';
   const track = slot.querySelector('.wk-track');
   const paint = () => {
     // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes du serveur et de TMDB échappés par esc
-    track.innerHTML = weekTrack(data, filter).html;
+    track.innerHTML = weekTrack(data, filter, open).html;
     observeTiles(track);
   };
+  const toToday = () => {
+    // Aujourd'hui (ou le prochain jour de sortie) au début de la rangée, sans bouger la page.
+    const days = [...track.querySelectorAll('.wk-day')];
+    const cur = days.find((d) => !d.classList.contains('is-past'));
+    track.scrollLeft = cur && cur !== days[0] ? Math.max(0, cur.offsetLeft - track.offsetLeft + 1) : 0; // +1 : le filet de séparation reste hors champ
+  };
   paint();
-  // Aujourd'hui en premier plan : la frise défile jusqu'au jour courant (sans bouger la page).
-  const cur = track.querySelector('.is-today');
-  if (cur) track.scrollLeft = Math.max(0, cur.offsetLeft - track.offsetLeft - 8);
+  toToday();
+  track.addEventListener('click', (e) => {
+    const b = e.target instanceof Element ? e.target.closest('[data-wk-day]') : null;
+    if (!b) return;
+    const x = track.scrollLeft;
+    open.add(b.dataset.wkDay);
+    paint();
+    track.scrollLeft = x;
+  });
   slot.querySelector('.wk-pills').addEventListener('click', (e) => {
     const b = e.target instanceof Element ? e.target.closest('[data-wk]') : null;
     if (!b || b.dataset.wk === filter) return;
     filter = b.dataset.wk;
     slot.querySelectorAll('[data-wk]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.wk === filter)));
     paint();
+    toToday();
   });
 }
 

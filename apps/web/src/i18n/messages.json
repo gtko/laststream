@@ -11434,9 +11434,6 @@
  "Reçu des pairs": [
   "src/ui/guestplayer.js"
  ],
- "Rien ce jour-là": [
-  "src/ui/homeEditorial.js"
- ],
  "Rien de disponible maintenant dans ce filtre.": [
   "src/ui/libraryPage.js"
  ],
@@ -14871,7 +14868,8 @@
   "src/ui/avatar-picker.js",
   "src/ui/avatar-studio.js",
   "src/ui/eveningsPane.js",
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.js",
+  "src/ui/homeEditorial.js"
  ],
  "Voir plus d’émissions": [
   "src/ui/shows.js"
