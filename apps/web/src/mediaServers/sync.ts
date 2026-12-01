@@ -4,6 +4,7 @@ import { folderBase, indexFolder, scanFolder } from './folder';
 import { scanJellyfin } from './jellyfin';
 import { davRelay, scanDav } from './webdav';
 import { scanDebrid, withDebridRefs } from './debridLibrary';
+import { kodiRelay, scanKodi } from './kodi';
 import { plexReachable, scanPlex } from './plex';
 import { getIndex, getServers, saveIndex, updateServer } from './store';
 import type { MediaServer, ServerIndex } from './types';
@@ -28,6 +29,11 @@ async function build(server: MediaServer, onProgress?: (p: SyncProgress) => void
   }
   if (server.kind === 'jellyfin' || server.kind === 'emby') {
     const { titles } = await scanJellyfin(server, (done) => onProgress?.({ serverId: server.id, phase: 'scan', done }));
+    return { serverId: server.id, at, titles };
+  }
+  if (server.kind === 'kodi') {
+    const { titles } = await scanKodi(server, (done) => onProgress?.({ serverId: server.id, phase: 'scan', done }));
+    void kodiRelay(server);
     return { serverId: server.id, at, titles };
   }
   if (server.kind === 'webdav') {

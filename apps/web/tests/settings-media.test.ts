@@ -64,8 +64,8 @@ describe('Ma médiathèque', () => {
     expect(tiles[0].getAttribute('aria-disabled')).toBe('true');
     expect(tiles[0].textContent).toContain('app ordinateur');
     // Une source prévue montre ce qu'elle fera au lieu d'ouvrir une connexion.
-    click('[data-ms-add="kodi"]');
-    expect(card().querySelector('.ms-peek')?.textContent).toContain('Kodi arrive bientôt.');
+    click('[data-ms-add="gdrive"]');
+    expect(card().querySelector('.ms-peek')?.textContent).toContain('Google Drive arrive bientôt.');
     click('[data-ms-peek-close]');
     expect(card().querySelector('.ms-peek')).toBeNull();
     // Débrideurs : AllDebrid se connecte depuis un navigateur ; TorBox explique pourquoi il faut une app.

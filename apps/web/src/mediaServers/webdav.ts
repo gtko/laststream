@@ -142,12 +142,15 @@ export async function scanDav(server: Pick<MediaServer, 'url' | 'userId' | 'toke
 
 const registered = new Map<string, Promise<string>>();
 
-/** Confie le partage au serveur local de l'app (en mémoire) ; rend l'adresse de ce serveur, vide en cas d'échec. */
-export function davRelay(server: MediaServer): Promise<string> {
-  const key = server.id + '\n' + server.url + '\n' + (server.userId ?? '') + '\n' + server.token;
+/**
+ * Confie le partage au serveur local de l'app (en mémoire) ; rend l'adresse de ce serveur, vide en cas d'échec.
+ * `whole` (Kodi) : le chemin du fichier est relayé en un seul segment encodé.
+ */
+export function davRelay(server: MediaServer, whole = false): Promise<string> {
+  const key = server.id + '\n' + server.url + '\n' + (server.userId ?? '') + '\n' + server.token + '\n' + whole;
   let p = registered.get(key);
   if (!p) {
-    p = shellCall('media-dav-set', { id: server.id, base: server.url, user: server.userId ?? '', pass: server.token }, 10_000)
+    p = shellCall('media-dav-set', { id: server.id, base: server.url, user: server.userId ?? '', pass: server.token, ...(whole ? { whole: true } : {}) }, 10_000)
       .then((r) => (r && r.ok && typeof r.base === 'string' ? r.base : ''))
       .catch(() => '');
     p.then((b) => { if (!b) registered.delete(key); });

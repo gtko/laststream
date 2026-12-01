@@ -354,6 +354,7 @@ impl<R: Runtime> Shell<R> {
                         request.base.as_deref().unwrap_or_default(),
                         request.user.as_deref().unwrap_or_default(),
                         request.pass.as_deref().unwrap_or_default(),
+                        request.whole.unwrap_or(false),
                     );
                     match (ok, media_library::file_server_base()) {
                         (true, Some(base)) => {

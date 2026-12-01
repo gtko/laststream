@@ -174,6 +174,9 @@ pub struct FolderRequest {
     pub user: Option<String>,
     #[serde(default)]
     pub pass: Option<String>,
+    /// `media-dav-set` pour Kodi : chemin complet en un segment (voir `DavRemote::whole`).
+    #[serde(default)]
+    pub whole: Option<bool>,
 }
 
 fn folders_path() -> Option<PathBuf> {
@@ -408,6 +411,8 @@ pub fn scan_reply(request: &FolderRequest) -> Value {
 pub struct DavRemote {
     pub base: url::Url,
     pub auth: String,
+    /// Kodi : le chemin complet du fichier (`smb://…`, `D:\\Films\\…`) tient en un seul segment encodé après `/vfs/`.
+    pub whole: bool,
 }
 
 fn dav_remotes() -> &'static Mutex<HashMap<String, DavRemote>> {
@@ -416,7 +421,7 @@ fn dav_remotes() -> &'static Mutex<HashMap<String, DavRemote>> {
 }
 
 /// Enregistre (ou remplace) un partage. L'adresse se termine toujours par `/` : les chemins relatifs s'y ajoutent.
-pub fn set_dav(id: &str, base: &str, user: &str, pass: &str) -> bool {
+pub fn set_dav(id: &str, base: &str, user: &str, pass: &str, whole: bool) -> bool {
     if id.is_empty()
         || id.len() > 64
         || !id
@@ -445,7 +450,14 @@ pub fn set_dav(id: &str, base: &str, user: &str, pass: &str) -> bool {
     dav_remotes()
         .lock()
         .unwrap_or_else(|e| e.into_inner())
-        .insert(id.to_owned(), DavRemote { base: url, auth });
+        .insert(
+            id.to_owned(),
+            DavRemote {
+                base: url,
+                auth,
+                whole,
+            },
+        );
     true
 }
 
@@ -463,6 +475,26 @@ pub fn resolve_dav(
     }
     let id = urlencoding::decode(segments.next()?).ok()?.into_owned();
     let remote = remotes.get(&id)?;
+    if remote.whole {
+        // Un seul segment : le chemin du fichier tel que Kodi le connaît, encodé en entier.
+        let raw = segments.next()?;
+        if segments.next().is_some() {
+            return None;
+        }
+        let full = urlencoding::decode(raw).ok()?.into_owned();
+        let name = full.rsplit(['/', '\\']).next()?;
+        if full.contains('\0')
+            || full.starts_with("stack://")
+            || full.starts_with("plugin://")
+            || !is_video(Path::new(name))
+        {
+            return None;
+        }
+        let url = remote.base.join(&urlencoding::encode(&full)).ok()?;
+        return (url.as_str().starts_with(remote.base.as_str())
+            && url_allowed(url.as_str()).is_some())
+        .then(|| (url, remote.auth.clone()));
+    }
     let mut rel = Vec::new();
     for raw in segments {
         let part = urlencoding::decode(raw).ok()?.into_owned();
@@ -784,6 +816,7 @@ mod tests {
                 base: url::Url::parse("https://cloud.example/remote.php/dav/files/alex/Films/")
                     .unwrap(),
                 auth: "Basic x".into(),
+                whole: false,
             },
         );
         let (url, auth) =
@@ -799,11 +832,50 @@ mod tests {
     }
 
     #[test]
+    fn kodi_requests_carry_the_whole_path() {
+        let mut remotes = HashMap::new();
+        remotes.insert(
+            "k1".to_owned(),
+            DavRemote {
+                base: url::Url::parse("http://192.168.1.30:8080/vfs/").unwrap(),
+                auth: "Basic k".into(),
+                whole: true,
+            },
+        );
+        let (url, _) = resolve_dav(
+            "/tok/dav/k1/smb%3A%2F%2Fnas%2FFilms%2FDune%20(2021).mkv",
+            "tok",
+            &remotes,
+        )
+        .unwrap();
+        assert_eq!(
+            url.as_str(),
+            "http://192.168.1.30:8080/vfs/smb%3A%2F%2Fnas%2FFilms%2FDune%20%282021%29.mkv"
+        );
+        assert!(resolve_dav("/tok/dav/k1/D%3A%5CFilms%5CDune.mkv", "tok", &remotes).is_some());
+        assert!(resolve_dav("/tok/dav/k1/smb%3A%2F%2Fnas%2Fnotes.txt", "tok", &remotes).is_none());
+        assert!(resolve_dav("/tok/dav/k1/a/b.mkv", "tok", &remotes).is_none());
+        assert!(resolve_dav("/tok/dav/k1/stack%3A%2F%2Fa.mkv", "tok", &remotes).is_none());
+    }
+
+    #[test]
     fn dav_registration_checks_the_address() {
-        assert!(set_dav("d9", "https://dav.example/share", "u", "p"));
-        assert!(!set_dav("d9", "https://u:p@dav.example/share", "u", "p"));
-        assert!(!set_dav("../x", "https://dav.example/share", "u", "p"));
-        assert!(!set_dav("d9", "file:///etc", "", ""));
+        assert!(set_dav("d9", "https://dav.example/share", "u", "p", false));
+        assert!(!set_dav(
+            "d9",
+            "https://u:p@dav.example/share",
+            "u",
+            "p",
+            false
+        ));
+        assert!(!set_dav(
+            "../x",
+            "https://dav.example/share",
+            "u",
+            "p",
+            false
+        ));
+        assert!(!set_dav("d9", "file:///etc", "", "", false));
         let remotes = dav_remotes().lock().unwrap();
         assert_eq!(
             remotes.get("d9").unwrap().base.as_str(),

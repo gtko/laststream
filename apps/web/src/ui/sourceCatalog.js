@@ -57,8 +57,8 @@ function catalog() {
         { id: 'plex', name: 'Plex', desc: tr('Connexion avec ton compte Plex, sans saisir ton mot de passe ici.'), status: ready },
         { id: 'jellyfin', name: 'Jellyfin', desc: tr('L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.'), status: ready },
         { id: 'emby', name: 'Emby', desc: tr('L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.'), status: ready },
-        { id: 'kodi', kw: 'xbmc', name: 'Kodi', desc: tr('La bibliothèque de ton Kodi, par son contrôle à distance.'),
-          status: (p) => ({ state: 'soon', note: isBrowser(p) ? tr('Dans un navigateur, seulement si ton Kodi a une adresse https.') : '' }) },
+        { id: 'kodi', kw: 'xbmc', name: 'Kodi', desc: tr('La bibliothèque de ton Kodi : ses films et séries, lus depuis Kodi allumé.'),
+          status: (p) => (isDesktop(p) ? ready() : { state: 'off', note: tr('Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.') }) },
       ],
     },
     {
@@ -107,7 +107,6 @@ export function sourceCatalog(platform = detectPlatform()) {
 export function soonDetail(id) {
   const where = {
     link: tr('Pour lancer une vidéo sans l’ajouter à ta médiathèque. Les liens magnet passeront par ton débrideur.'),
-    kodi: tr('Laststream lira la liste de tes films et séries dans Kodi et lancera les fichiers depuis ton Kodi allumé.'),
     gdrive: tr('Connexion par la page Google, sans saisir ton mot de passe ici. Les vidéos restent dans ton Drive.'),
     onedrive: tr('Connexion par la page Microsoft, sans saisir ton mot de passe ici. Les vidéos restent dans ton OneDrive.'),
     dropbox: tr('Connexion par la page Dropbox, sans saisir ton mot de passe ici. Les vidéos restent dans ta Dropbox.'),

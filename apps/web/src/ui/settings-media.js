@@ -9,6 +9,7 @@ import { mixedContentBlocked, normalizeServerUrl } from '../mediaServers/http';
 import { loginJellyfin } from '../mediaServers/jellyfin';
 import { checkDav, davBase } from '../mediaServers/webdav';
 import { checkDebridKey, DEBRID_LIBS, debridLabel } from '../mediaServers/debridLibrary';
+import { checkKodi } from '../mediaServers/kodi';
 import { addServer, cachedIndex, getIndex, getServers, MEDIA_SERVERS_CHANGED, moveServer, newServerId, removeServer, updateServer } from '../mediaServers/store';
 import { clearEpisodeCache } from '../mediaServers/streams';
 import { isSyncing, syncServer } from '../mediaServers/sync';
@@ -234,6 +235,17 @@ function davFormHTML(flavor) {
     (flavor === 'webdav' ? '<p class="set-hint">' + tr('SMB et FTP arrivent bientôt. En attendant, un partage SMB monté dans ton système s’ajoute avec « Un dossier ou un NAS ».') + '</p>' : '') + '</div>';
 }
 
+/** Kodi : l'adresse de son contrôle à distance par HTTP, son identifiant et son mot de passe. */
+function kodiFormHTML() {
+  return '<div class="ms-flow" data-ms-form="kodi">' +
+    flowHead('kodi', tr('Connecter Kodi'), tr('Dans Kodi : Paramètres › Services › Contrôle, active « Autoriser le contrôle à distance par HTTP ». Kodi doit rester allumé pendant la lecture.')) +
+    fieldRow(tr('Adresse'), tr('L’adresse de l’appareil où tourne Kodi et le port indiqué dans ce réglage, par exemple http://192.168.1.30:8080.'), (id) =>
+      '<input class="set-input" id="' + id + '" type="url" placeholder="http://192.168.1.30:8080" data-ms-url autocomplete="off" spellcheck="false">', { stack: true }) +
+    fieldRow(tr('Nom d’utilisateur'), tr('« kodi » si tu ne l’as pas changé.'), (id) => '<input class="set-input" id="' + id + '" type="text" value="kodi" data-ms-user autocomplete="username" spellcheck="false">', { stack: true }) +
+    fieldRow(tr('Mot de passe'), tr('Celui de ce même réglage. Il reste sur cet appareil.'), (id) => '<input class="set-input" id="' + id + '" type="password" data-ms-pass autocomplete="current-password">', { stack: true }) +
+    '<div class="set-actions"><button type="button" class="btn btn-primary btn-sm" data-ms-login>' + tr('Se connecter') + '</button><button type="button" class="btn btn-ghost btn-sm" data-ms-back>' + tr('Retour') + '</button></div></div>';
+}
+
 /** Page du compte où copier la clé d'API de chaque débrideur. */
 const DEBRID_KEY_PAGE = { realdebrid: 'https://real-debrid.com/apitoken', alldebrid: 'https://alldebrid.com/apikeys/', torbox: 'https://torbox.app/settings' };
 
@@ -251,6 +263,7 @@ function debridFormHTML(p) {
 function flowHTML() {
   if (DAV_FLAVORS.includes(ui.adding)) return davFormHTML(ui.adding);
   if (DEBRID_LIBS.includes(ui.adding)) return debridFormHTML(ui.adding);
+  if (ui.adding === 'kodi') return kodiFormHTML();
   if (ui.adding === 'jellyfin' || ui.adding === 'emby') {
     const label = KIND_LABEL[ui.adding];
     return '<div class="ms-flow" data-ms-form="' + ui.adding + '">' +
@@ -405,11 +418,30 @@ async function loginDebrid(p) {
   }
 }
 
+async function loginKodi() {
+  const form = detailEl.querySelector('[data-ms-form]');
+  const url = normalizeServerUrl(form?.querySelector('[data-ms-url]')?.value || '');
+  const user = (form?.querySelector('[data-ms-user]')?.value || '').trim();
+  const pass = form?.querySelector('[data-ms-pass]')?.value || '';
+  if (!url) { say(tr('Adresse du serveur invalide.')); return; }
+  say(tr('Connexion…'));
+  const sv = { id: newServerId(), kind: 'kodi', name: hostOf(url) ? tr('Kodi ({host})', { host: hostOf(url) }) : 'Kodi', url, token: pass, userId: user, enabled: true, addedAt: Date.now() };
+  try {
+    await checkKodi(sv);
+    ui.adding = '';
+    addServer(sv);
+    await runSync(sv);
+  } catch (err) {
+    say(errText(err, tr('Connexion impossible.')));
+  }
+}
+
 /** Envoi du formulaire de connexion affiché (Jellyfin, Emby, WebDAV ou débrideur). */
 function submitForm() {
   const kind = detailEl.querySelector('[data-ms-form]')?.getAttribute('data-ms-form') || '';
   if (DAV_FLAVORS.includes(kind)) loginDav(kind);
   else if (DEBRID_LIBS.includes(kind)) loginDebrid(kind);
+  else if (kind === 'kodi') loginKodi();
   else login(kind === 'emby' ? 'emby' : 'jellyfin');
 }
 

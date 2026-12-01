@@ -2481,6 +2481,9 @@
  "Celle de ton Nextcloud dans le navigateur, par exemple https://cloud.exemple.fr.": [
   "src/ui/settings-media.js"
  ],
+ "Celui de ce même réglage. Il reste sur cet appareil.": [
+  "src/ui/settings-media.js"
+ ],
  "Celui de ton compte pCloud. La double authentification doit être désactivée pour WebDAV.": [
   "src/ui/settings-media.js"
  ],
@@ -2532,6 +2535,9 @@
  ],
  "Cette adresse ne renvoie pas une playlist M3U.": [
   "src/data/tvBox.ts"
+ ],
+ "Cette adresse ne répond pas comme Kodi.": [
+  "src/mediaServers/kodi.ts"
  ],
  "Cette adresse ne répond pas en WebDAV.": [
   "src/mediaServers/webdav.ts"
@@ -3482,6 +3488,9 @@
  "Connecter": [
   "src/ui/server-setup.js"
  ],
+ "Connecter Kodi": [
+  "src/ui/settings-media.js"
+ ],
  "Connecter Plex": [
   "src/ui/settings-media.js"
  ],
@@ -3913,7 +3922,13 @@
  "DVD · source DVD": [
   "src/sources/badges.ts"
  ],
+ "Dans Kodi : Paramètres › Services › Contrôle, active « Autoriser le contrôle à distance par HTTP ». Kodi doit rester allumé pendant la lecture.": [
+  "src/ui/settings-media.js"
+ ],
  "Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.": [
   "src/ui/sourceCatalog.js"
  ],
  "Dans l’app ordinateur pour l’instant : ici, une vidéo protégée par un mot de passe ne peut pas être lue.": [
@@ -3945,9 +3960,6 @@
   "src/ui/hover.js"
  ],
  "Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.": [
-  "src/ui/sourceCatalog.js"
- ],
- "Dans un navigateur, seulement si ton Kodi a une adresse https.": [
   "src/ui/sourceCatalog.js"
  ],
  "Dans un salon : {title}": [
@@ -6542,10 +6554,13 @@
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js"
  ],
+ "Kodi ({host})": [
+  "src/ui/settings-media.js"
+ ],
  "La TV en direct n’a pas pu être chargée.": [
   "src/ui/tv.js"
  ],
- "La bibliothèque de ton Kodi, par son contrôle à distance.": [
+ "La bibliothèque de ton Kodi : ses films et séries, lus depuis Kodi allumé.": [
   "src/ui/sourceCatalog.js"
  ],
  "La bibliothèque et la progression restent dans ce navigateur. Un compte lastAddon les garde sur ton serveur, avec des profils.": [
@@ -6804,9 +6819,6 @@
  ],
  "Laststream en ligne est financé par celles et ceux qui l’utilisent. L’abonnement de soutien garde les serveurs allumés.": [
   "src/ui/subscribe-ui.js"
- ],
- "Laststream lira la liste de tes films et séries dans Kodi et lancera les fichiers depuis ton Kodi allumé.": [
-  "src/ui/sourceCatalog.js"
  ],
  "Laststream lit les titres vus et leurs dates, rien d’autre.": [
   "src/ui/migration.js"
@@ -7860,6 +7872,9 @@
   "src/data/migration/addons.ts"
  ],
  "L’adresse WebDAV du dossier, par exemple https://nas.local:5006/video (Synology : paquet « WebDAV Server »).": [
+  "src/ui/settings-media.js"
+ ],
+ "L’adresse de l’appareil où tourne Kodi et le port indiqué dans ce réglage, par exemple http://192.168.1.30:8080.": [
   "src/ui/settings-media.js"
  ],
  "L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.": [
@@ -11319,6 +11334,9 @@
  ],
  "Réponse d’encodage invalide.": [
   "src/data/configApi.ts"
+ ],
+ "Réponse illisible de Kodi.": [
+  "src/mediaServers/kodi.ts"
  ],
  "Réponse illisible de Plex.": [
   "src/data/migration/plex.ts"
@@ -15777,6 +15795,9 @@
  ],
  "« Un ami regarde aussi »": [
   "src/player/playbackSocial.ts"
+ ],
+ "« kodi » si tu ne l’as pas changé.": [
+  "src/ui/settings-media.js"
  ],
  "« {name} » : aucun film ni série trouvé.": [
   "src/ui/settings-media.js"
