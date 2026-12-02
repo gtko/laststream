@@ -189,6 +189,8 @@ describe('job du récap mensuel', () => {
     store.upsertProgress(play({}));
     store.upsertProgress(play({ tmdbId: 604, profileId: 'p3' }));
     store.upsertProgress(play({ tmdbId: 605, profileId: 'p2', updatedAt: '2026-10-30T20:00:00.000Z' }));
+    // Film seulement ouvert 7 min en novembre : ne compte pas (LAST-1702).
+    store.upsertProgress(play({ tmdbId: 606, profileId: 'p2', positionSec: 420, finished: false }));
 
     const { account } = serviceAccount();
     const config: PushConfig = { fcm: account, fcmClient: { projectId: 'laststream-test', appId: 'a', apiKey: 'k', senderId: 's' } };
@@ -204,7 +206,7 @@ describe('job du récap mensuel', () => {
 
     const now = Date.UTC(2026, 11, 1, 17, 41);
     expect(await runRecapPush(users, now, config, fake)).toBe(1);
-    // Léo n'a rien regardé en novembre, Zoé est un profil enfant.
+    // Léo n'a fait qu'ouvrir un film en novembre, Zoé est un profil enfant.
     expect(sent).toEqual([{ token: 'token-alice-phone', title: 'Alice, ton récap de novembre est prêt' }]);
     expect(store.pushTarget(await pushSubscriptionId('p1', 'token-alice-old'), 'p1')).toBeUndefined();
     // Relancé : rien de plus.

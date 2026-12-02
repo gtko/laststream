@@ -135,6 +135,8 @@ export function recordPushResults(db: SqlDb, results: { gone: readonly string[];
 
 /** Lecture qui compte pour le récap : mêmes règles que UserStore.yearPlays (vraie lecture, au moins 5 min ou terminée). */
 const RECAP_MIN_SEC = 300;
+/** Film regardé moins longtemps sur le mois : seulement ouvert, il ne compte pas (LAST-1702). */
+const RECAP_MOVIE_MIN_SEC = 600;
 
 /**
  * Réserve un lot de profils à prévenir de leur récap (`key` : « recap:AAAA-MM », lectures entre `from` inclus et `to`
@@ -159,17 +161,27 @@ export function claimRecapPush(db: SqlDb, key: string, from: string, to: string,
     for (const row of candidates.slice(0, limit)) {
       const profileId = String(row.id);
       db.prepare('INSERT OR IGNORE INTO push_sent (profile_id, key, sent_at) VALUES (?, ?, ?)').run(profileId, key, now);
+      // Un film vu moins de 10 min au total sur le mois ne compte pas (LAST-1702, comme data/retro.ts côté client), sauf
+      // s'il est terminé sans durée connue : sans autre lecture, le profil n'a pas de récap et n'est pas prévenu.
       const stats = db
         .prepare(
-          `SELECT COUNT(*) AS plays, COUNT(DISTINCT type || ':' || tmdb_id) AS titles,
-             COALESCE(SUM(CASE WHEN finished = 1 THEN MAX(duration_sec, position_sec)
-                               WHEN duration_sec > 0 THEN MIN(position_sec, duration_sec)
-                               ELSE position_sec END), 0) AS seconds
-           FROM progress
-           WHERE profile_id = ? AND manual = 0 AND tmdb_id IS NOT NULL AND updated_at >= ? AND updated_at < ?
-             AND (finished = 1 OR position_sec >= ?)`,
+          `WITH r AS (
+             SELECT type, tmdb_id, finished, duration_sec,
+               CASE WHEN finished = 1 THEN MAX(duration_sec, position_sec)
+                    WHEN duration_sec > 0 THEN MIN(position_sec, duration_sec)
+                    ELSE position_sec END AS secs
+             FROM progress
+             WHERE profile_id = ? AND manual = 0 AND tmdb_id IS NOT NULL AND updated_at >= ? AND updated_at < ?
+               AND (finished = 1 OR position_sec >= ?)
+           ), t AS (
+             SELECT type, COUNT(*) AS plays, SUM(secs) AS secs,
+               MAX(CASE WHEN finished = 1 AND (duration_sec IS NULL OR duration_sec <= 0) THEN 1 ELSE 0 END) AS keep
+             FROM r GROUP BY type, tmdb_id
+           )
+           SELECT COALESCE(SUM(plays), 0) AS plays, COUNT(*) AS titles, COALESCE(SUM(secs), 0) AS seconds
+           FROM t WHERE type <> 'movie' OR secs >= ? OR keep = 1`,
         )
-        .get(profileId, from, to, RECAP_MIN_SEC);
+        .get(profileId, from, to, RECAP_MIN_SEC, RECAP_MOVIE_MIN_SEC);
       const plays = Number(stats?.plays ?? 0);
       if (plays === 0) continue;
       const targets = db
