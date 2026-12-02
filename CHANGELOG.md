@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.126 – 2026-12-02
+
+- Qui est à l'écran : faux profils, visages sombres et vitesse (LAST-1721) (#139) — @gtko
+
 ## v1.0.125 – 2026-12-02
 
 - Qui est à l'écran : plus de clignotement sans visage, test de préchargement stable (LAST-1720) (#138) — @gtko
