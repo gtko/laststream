@@ -29,7 +29,7 @@ import { closePlayer } from './sessionClose.js';
 import { failover } from './sessionFailover.js';
 import { continuesPart, ensureEpisodes } from './sessionOpen.js';
 import { reopenTick } from './sessionReopen.js';
-import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, socialTick } from './sessionSocial.js';
+import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, refreshShareButton, socialTick } from './sessionSocial.js';
 import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState.js';
 import { finishAutoSync } from './sessionTracks.js';
 import { syncNative } from './sessionNative.js';
@@ -156,6 +156,8 @@ function slowTick() {
   if (slowN % MEMORY_EVERY_SLOW_TICKS === 0) logMemory(p);
   friendChipTick(p, st);
   presenceTick(st);
+  // Bouton « Partager » du clip (LAST-1725) : relu à chaque source chargée, une fois la durée connue.
+  if (p.shareFor !== p.mediaUrl && st.duration > 0) { p.shareFor = p.mediaUrl; refreshShareButton(p); }
   if (!loop.running().fast) partyBridge.tick(partyAdapter(p)); // boucle d'interface arrêtée (pause, salon) : c'est la lente qui suit le salon
   const s = p.subs;
   // Pendant une réouverture (LAST-507), le blocage n'est pas évalué : la pause de rechargement n'est pas une panne.
