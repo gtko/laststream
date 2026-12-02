@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { FICHE_IDLE_MS, REDUCE, STILL, ambientOn } from './constants.js';
 import { detailEl, modal } from './dom.js';
-import { ambientSrc, fitPreview, paintSound, postYT, setPreviewSound } from './preview.js';
+import { ambientSrc, fitPreview, noCaptions, paintSound, postYT, setPreviewSound } from './preview.js';
 import { textFade } from './playback.js';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback.js';
 import { fullTrailerAllowed } from '../player/playerState';
@@ -48,6 +48,7 @@ export function heroVideoSetup(m, auto = null) {
     bg.appendChild(wrap);
     me.wrap = wrap;
     me.iframe = wrap.querySelector('iframe');
+    noCaptions(me.iframe);
     const p = { media: bg, iframe: me.iframe };
     me.ro = new ResizeObserver(() => fitPreview(p));
     me.ro.observe(bg);

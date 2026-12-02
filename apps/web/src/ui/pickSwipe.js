@@ -11,7 +11,7 @@ import { ficheHash } from './ficheRoute.js';
 import { topBar } from './fragments.js';
 import { ICON } from './icons.js';
 import { avatarAttrs } from './avatar-art.js';
-import { ambientSrc, paintSound, postYT, setPreviewSound } from './preview.js';
+import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound } from './preview.js';
 import { guardAmbient } from './trailerFallback.js';
 import { setDuelPool } from './pickDuel.js';
 import { filters, profileId, sel } from './pickSel.js';
@@ -240,6 +240,7 @@ function startTrailer(card, d) {
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
   slot.innerHTML = '<iframe title="' + t('Bande-annonce') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(ambientSrc(d.trailer, true)) + '"></iframe>';
   const iframe = slot.querySelector('iframe');
+  noCaptions(iframe);
   const tr = { iframe, vo: !!d.trailerVO, unguard: null };
   view.trailer = tr;
   const soundBtn = detailEl.querySelector('[data-pk-sound]');

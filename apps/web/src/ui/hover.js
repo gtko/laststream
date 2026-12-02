@@ -5,7 +5,7 @@ import { REDUCE, STILL, ambientOn } from './constants.js';
 import { modal } from './dom.js';
 import { ICON } from './icons.js';
 import { inLib, laterButtonHTML, libButton } from './library.js';
-import { ambientSrc, postYT, whenEnded, whenPlaying } from './preview.js';
+import { ambientSrc, noCaptions, postYT, whenEnded, whenPlaying } from './preview.js';
 import { textFade } from './playback.js';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback.js';
 import { summaryChip } from './ratings.js';
@@ -141,6 +141,7 @@ export function openHover(tile) {
         const vbox = hv.el.querySelector('.hc-video');
         vbox.innerHTML = '<iframe title="' + tr('Aperçu vidéo sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(clipSrc(d.trailer)) + '"></iframe>';
         const fr = vbox.querySelector('iframe');
+        noCaptions(fr);
         fr.addEventListener('load', () => {
           if (token !== hv.token) return;
           postYT(fr, 'mute');
