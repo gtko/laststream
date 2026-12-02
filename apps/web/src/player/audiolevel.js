@@ -3,6 +3,7 @@
  * (le navigateur le rendrait muet). Les flux HLS (blob MSE) et les médias de la même origine conviennent. */
 
 import { t as tr } from '../i18n';
+import { attachMediaGraph, mediaGraphOf } from './nightPref';
 const SAMPLE_MS = 100;
 const MAX_SAMPLES = 24000;
 
@@ -27,16 +28,16 @@ export function createLevelProbe(video) {
   let graph = video._lsLevelGraph;
   try {
     if (!graph) {
-      const ctx = new Ctx();
-      const src = ctx.createMediaElementSource(video);
+      // Un seul graphe par élément, partagé avec le mode nuit (nightPref.ts) : il garde le son vers les enceintes.
+      const media = mediaGraphOf(video) || attachMediaGraph(video, new Ctx());
+      const ctx = media.ctx;
       const band = ctx.createBiquadFilter();
       band.type = 'bandpass';
       band.frequency.value = 1200;
       band.Q.value = 0.45;
       const an = ctx.createAnalyser();
       an.fftSize = 1024;
-      src.connect(ctx.destination); // le son continue d'aller aux enceintes
-      src.connect(band);
+      media.src.connect(band);
       band.connect(an);
       graph = { ctx, an, buf: new Float32Array(an.fftSize) };
       video._lsLevelGraph = graph;

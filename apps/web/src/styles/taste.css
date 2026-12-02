@@ -1,0 +1,51 @@
+/* Page « Carte du goût » (#/gout, ui/taste.js) : carte radiale (toi au centre, genres aimés autour, voisins à explorer
+ * en pointillés), colonne d'explications, rangée « À explorer ». La carte est un carré : bulles en % de sa largeur. */
+.taste-page { padding: 0 var(--gutter) 96px; outline: none; }
+.taste-head { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: 84px 0 24px; }
+.taste-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
+.taste-intro { margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
+.taste-body { display: flex; flex-direction: column; gap: 32px; }
+.taste-layout { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 860px) { .taste-layout { grid-template-columns: minmax(0, 1fr); } }
+
+.taste-map {
+  position: relative; width: 100%; max-width: 560px; aspect-ratio: 1 / 1; margin: 0 auto; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 90, 54, 0.12), rgba(255, 255, 255, 0.02) 62%, transparent 72%);
+}
+.taste-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.taste-lines .tl-like { stroke: var(--accent); stroke-opacity: 0.55; stroke-linecap: round; }
+.taste-lines .tl-near { stroke: var(--soft); stroke-opacity: 0.35; stroke-width: 0.35; stroke-dasharray: 1 1.2; }
+.taste-me {
+  position: absolute; left: 50%; top: 50%; width: 16%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%);
+  display: grid; place-items: center; border-radius: 50%; background: var(--text); color: var(--bg);
+  font-family: var(--ff-title); font-weight: 800; font-size: clamp(12px, 2.4vw, 16px);
+}
+.taste-node {
+  position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1 / 1; min-width: 64px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px;
+  border-radius: 50%; text-align: center; color: var(--text); cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.taste-node.is-liked { background: linear-gradient(150deg, rgba(255, 90, 54, 0.9), rgba(196, 44, 90, 0.85)); box-shadow: 0 8px 28px rgba(255, 90, 54, 0.25); }
+.taste-node.is-near { background: rgba(23, 21, 31, 0.85); border: 1.5px dashed rgba(255, 255, 255, 0.45); }
+.taste-node:hover, .taste-node:focus-visible { transform: translate(-50%, -50%) scale(1.06); }
+.taste-node.is-picked { box-shadow: 0 0 0 3px var(--text); }
+.tn-label { max-width: 100%; font-family: var(--ff-title); font-weight: 700; font-size: clamp(10px, 1.6vw, 15px); line-height: 1.1; hyphens: auto; }
+.is-near .tn-label { font-size: clamp(10px, 1.4vw, 13px); }
+.tn-sub { font-size: clamp(10px, 1.3vw, 12px); opacity: 0.8; }
+@media (prefers-reduced-motion: reduce) { .taste-node { transition: none; } }
+
+.taste-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.taste-side h2 { margin: 8px 0 0; font-family: var(--ff-title); font-size: 17px; font-weight: 700; }
+.taste-side h2:first-child { margin-top: 0; }
+.taste-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.taste-list li { position: relative; display: flex; align-items: center; gap: 10px; min-height: 28px; font-size: 14px; }
+.tl-bar { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 6px; background: rgba(255, 90, 54, 0.16); }
+.tl-name { position: relative; flex: 1; padding-inline-start: 8px; font-weight: 600; }
+.tl-v { position: relative; font-variant-numeric: tabular-nums; color: var(--soft); padding-inline-end: 8px; }
+.tl-from { font-size: 12px; color: var(--dim); }
+.taste-note, .taste-foot { margin: 0; font-size: 13px; line-height: 1.5; color: var(--dim); }
+.taste-foot { margin-top: 6px; font-size: 12px; }
+.taste-explore .taste-note { margin-top: -6px; }
+.taste-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: 520px; color: var(--soft); }
+.taste-empty-t { margin: 0; font-family: var(--ff-title); font-size: 20px; font-weight: 700; color: var(--text); }

@@ -94,6 +94,8 @@ export interface ProgressWrite {
   episode?: number;
   positionSec: number;
   durationSec: number;
+  /** Reprise d'un autre service (migration) : pas compté comme une lecture faite ici. */
+  imported?: boolean;
 }
 
 /** Évènements remontés à l'interface (session expirée, PIN requis). */
@@ -294,6 +296,20 @@ export interface WatchedTitleDto {
 }
 export const getWatchedTitles = (id: string) =>
   call<{ items: WatchedTitleDto[] }>('/profiles/' + encodeURIComponent(id) + '/watched', { profileId: id });
+/** Une lecture de l'année (rétrospective, LAST-1691) : film ou épisode lu dans l'app, jamais un marquage manuel. */
+export interface YearPlayDto {
+  type: MediaKind;
+  tmdbId: number;
+  season: number;
+  episode: number;
+  watchedSec: number;
+  durationSec: number;
+  finished: boolean;
+  at: string;
+}
+/** Lectures de l'année `year` (un jour de marge de chaque côté : l'app recoupe dans le fuseau local). */
+export const getYearPlays = (id: string, year: number) =>
+  call<{ year: number; items: YearPlayDto[] }>('/profiles/' + encodeURIComponent(id) + '/year/' + year, { profileId: id });
 export const getWatched = (id: string, type: MediaKind, tmdbId: number) =>
   call<WatchedDto>('/profiles/' + encodeURIComponent(id) + '/watched/' + type + '/' + tmdbId, { profileId: id });
 
@@ -304,6 +320,11 @@ export const putLibrary = (id: string, type: MediaKind, tmdbId: number, body: { 
   call<void>(`${P(id)}/library/${type}/${tmdbId}`, { method: 'PUT', body, profileId: id });
 export const deleteLibrary = (id: string, type: MediaKind, tmdbId: number) =>
   call<void>(`${P(id)}/library/${type}/${tmdbId}`, { method: 'DELETE', profileId: id });
+export const getWatchLater = (id: string) => call<{ items: LibraryItemDto[] }>(P(id) + '/watchlater', { profileId: id });
+export const putWatchLater = (id: string, type: MediaKind, tmdbId: number, body: { title: string; poster?: string | null }) =>
+  call<void>(`${P(id)}/watchlater/${type}/${tmdbId}`, { method: 'PUT', body, profileId: id });
+export const deleteWatchLater = (id: string, type: MediaKind, tmdbId: number) =>
+  call<void>(`${P(id)}/watchlater/${type}/${tmdbId}`, { method: 'DELETE', profileId: id });
 export const putProgress = (id: string, p: ProgressWrite) => call<unknown>(P(id) + '/progress', { method: 'PUT', body: p, profileId: id });
 export const deleteContinue = (id: string, type: MediaKind, tmdbId: number) =>
   call<void>(`${'/profiles/' + encodeURIComponent(id)}/continue/${type}/${tmdbId}`, { method: 'DELETE', profileId: id });

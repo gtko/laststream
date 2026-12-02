@@ -1,5 +1,6 @@
 /* Lancement d'une source : lien, préparation, course entre candidats, lecture locale, moteur et son décodé par l'app. */
 import { getBase } from '../data/config';
+import { ensureWhoCast, whoAvailable } from './sessionWho.js';
 import { streamingServerFor } from '../data/lan';
 import { requestKey } from '../sources/load';
 import { clientCopiesOf, isClientStream } from '../sources/info';
@@ -325,6 +326,8 @@ async function startPlan(p, plan, startAt, stale, cand) {
   castSourceChanged(p);
   S.ui.setSeries(hasEpisodesPanel(p), !!nextRef());
   S.ui.setMarkAvailable(markAllowed(p));
+  S.ui.setWhoAvailable(whoAvailable(p));
+  ensureWhoCast(p);
   if (cand && cand.direct) toastBusy(p, t('Lecture directe : piste audio par défaut. Pour une autre langue, choisis-la dans Audio (transcodage).'), 7000);
   if (p.notice) { toastBusy(p, p.notice, 6000); p.notice = ''; }
   refreshUI();

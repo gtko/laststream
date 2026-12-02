@@ -1191,6 +1191,96 @@ export const MIGRATIONS: readonly Migration[] = [
       );
     `,
   },
+  {
+    version: 41,
+    name: 'synchro Trakt et Simkl : identifiants des applications, comptes liés par profil',
+    sql: `
+      -- SQLite ne modifie pas une contrainte CHECK : la table est recréée avec la liste élargie, lignes conservées.
+      CREATE TABLE server_services_v41 (
+        field TEXT PRIMARY KEY CHECK (field IN ('tmdbToken', 'tmdbApiKey', 'mdblistApiKey', 'tvdbApiKey', 'tvdbPin', 'fanartApiKey', 'introdbApiKey', 'skipdbApiKey', 'animeskipClientId', 'openrouterApiKey', 'openrouterModel', 'traktClientId', 'traktClientSecret', 'simklClientId', 'simklClientSecret')),
+        sealed TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      INSERT INTO server_services_v41 (field, sealed, updated_at) SELECT field, sealed, updated_at FROM server_services;
+      DROP TABLE server_services;
+      ALTER TABLE server_services_v41 RENAME TO server_services;
+
+      -- Un compte Trakt ou Simkl lié à un profil. sealed : jetons chiffrés (jamais renvoyés au client). options : choix du
+      -- profil (historique, liste, scrobbling). state : curseurs et instantané de la dernière synchro (fusion à trois voies).
+      CREATE TABLE profile_sync (
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        service TEXT NOT NULL CHECK (service IN ('trakt', 'simkl')),
+        sealed TEXT NOT NULL,
+        username TEXT,
+        options TEXT NOT NULL DEFAULT '{}',
+        state TEXT NOT NULL DEFAULT '{}',
+        last_sync_at TEXT,
+        last_error TEXT,
+        -- Synchro en cours jusqu'à cette date (bail) : deux appareils ne lancent pas deux synchros à la fois.
+        run_until TEXT,
+        -- Dernier scrobble envoyé (titre, date) : « en cours de lecture » n'est pas renvoyé toutes les 10 s.
+        scrobble TEXT,
+        connected_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (profile_id, service)
+      );
+    `,
+  },
+  {
+    version: 42,
+    name: 'séances de choix à plusieurs : pile partagée par le foyer, votes garder ou passer',
+    sql: `
+      -- Une séance par soirée et par compte (LAST-1693) : pile de titres (JSON), participants (profils du compte), votes.
+      CREATE TABLE pick_sessions (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        created_by TEXT NOT NULL,
+        filters TEXT NOT NULL,
+        deck TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL,
+        ended_at INTEGER
+      );
+      CREATE INDEX pick_sessions_account ON pick_sessions(account_id, created_at);
+      CREATE TABLE pick_members (
+        session_id TEXT NOT NULL REFERENCES pick_sessions(id) ON DELETE CASCADE,
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        joined_at INTEGER NOT NULL,
+        PRIMARY KEY (session_id, profile_id)
+      );
+      CREATE TABLE pick_votes (
+        session_id TEXT NOT NULL REFERENCES pick_sessions(id) ON DELETE CASCADE,
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        item TEXT NOT NULL,
+        vote INTEGER NOT NULL CHECK (vote IN (0, 1)),
+        voted_at INTEGER NOT NULL,
+        PRIMARY KEY (session_id, profile_id, item)
+      );
+    `,
+  },
+  {
+    version: 43,
+    name: 'liste « À regarder plus tard » séparée de la bibliothèque, synchronisée avec Trakt et Simkl',
+    sql: `
+      -- La bibliothèque reste la collection du profil ; « À regarder plus tard » est une liste à part (même forme, sans partage).
+      CREATE TABLE watch_later_items (
+        profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+        type TEXT NOT NULL CHECK (type IN ('movie', 'series')),
+        title_ref TEXT NOT NULL,
+        tmdb_id INTEGER,
+        imdb_id TEXT,
+        title TEXT NOT NULL,
+        poster TEXT,
+        added_at TEXT NOT NULL,
+        removed INTEGER NOT NULL DEFAULT 0 CHECK (removed IN (0, 1)),
+        PRIMARY KEY (profile_id, type, title_ref)
+      );
+
+      -- La watchlist Trakt / le « Plan to Watch » Simkl suivent désormais cette liste. L'instantané de la dernière synchro
+      -- décrivait la bibliothèque : il est oublié, la prochaine synchro importe la watchlist ici sans rien retirer nulle part.
+      UPDATE profile_sync SET state = json_remove(state, '$.localList', '$.remoteList');
+    `,
+  },
 ];
 
 /**

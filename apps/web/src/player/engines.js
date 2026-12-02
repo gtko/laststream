@@ -10,6 +10,7 @@ import { isFull } from './playerState';
 import { PageHole } from './minihole.js';
 import { getBufferLevel, hlsBuffer, mpvBufferProps } from './bufferLevel';
 import { t as tr } from '../i18n';
+import { mediaGraphOf, mpvNightAf, nightStored, routableSource, storeNight } from './nightPref';
 
 class Emitter {
   constructor() { this.ls = new Map(); }
@@ -49,12 +50,19 @@ export class HtmlEngine extends Emitter {
     this.audio = null;
     this.net = 0;
     this.media = 0;
+    /** Mode nuit voulu, et état réel : 'on', 'off' ou 'unavailable' (son de cette source hors de portée de Web Audio). */
+    this.night = false;
+    this.nightNow = 'off';
+    /** Chargement direct en CORS sur un élément déjà relié à Web Audio (sinon le navigateur le rendrait muet). */
+    this.corsTry = null;
     VIDEO_EVENTS.forEach((e) => video.addEventListener(e, () => this.emit('state')));
     video.addEventListener('ended', () => this.emit('ended'));
     video.addEventListener('error', () => {
       if (!video.getAttribute('src') && !this.hls) return; // vidage volontaire de l'élément
+      if (this.corsTry && this.retryWithoutCors()) return;
       this.emit('error', new Error('media-error:' + (video.error ? video.error.code : '?')));
     });
+    video.addEventListener('loadedmetadata', () => { this.corsTry = null; void this.syncNight(); });
     video.addEventListener('loadedmetadata', () => {
       if (this.pendingStart > 0 && !this.hls) { try { video.currentTime = this.pendingStart; } catch (_) { /* ignoré */ } }
       this.pendingStart = 0;
@@ -69,7 +77,10 @@ export class HtmlEngine extends Emitter {
     this.teardown();
     const v = this.video;
     this.pendingStart = startAt || 0;
+    this.night = nightStored();
+    this.nightNow = this.night ? 'unavailable' : 'off'; // confirmé à l'arrivée des métadonnées (syncNight)
     if (!hls) {
+      this.setCors(url, startAt);
       v.preload = 'auto';
       v.src = url;
       safePlay(v);
@@ -108,6 +119,7 @@ export class HtmlEngine extends Emitter {
       h.loadSource(url);
       h.attachMedia(v);
     } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
+      this.setCors(url, startAt);
       v.preload = 'auto';
       v.src = url;
       safePlay(v);
@@ -116,10 +128,68 @@ export class HtmlEngine extends Emitter {
     }
   }
 
+  /**
+   * Un élément relié une fois à Web Audio l'est pour toujours, et le navigateur coupe le son d'un média d'une autre origine
+   * chargé sans CORS : sur un tel élément, un lien direct d'une autre origine est demandé en CORS (repli sans, voir plus bas).
+   */
+  setCors(url, startAt) {
+    const v = this.video;
+    this.corsTry = null;
+    const base = globalThis.location ? location.href : '';
+    if (mediaGraphOf(v) && !routableSource(url, null, base)) {
+      v.crossOrigin = 'anonymous';
+      this.corsTry = { url, startAt: startAt || 0 };
+    } else {
+      v.removeAttribute('crossorigin');
+    }
+  }
+
+  /** La source refuse le CORS : relance sans. Le son de l'élément reste coupé par le navigateur, la page le signale. */
+  retryWithoutCors() {
+    const t = this.corsTry;
+    const v = this.video;
+    this.corsTry = null;
+    if (!t || v.readyState > 0) return false;
+    v.removeAttribute('crossorigin');
+    this.pendingStart = t.startAt;
+    v.src = t.url;
+    safePlay(v);
+    this.nightNow = 'unavailable';
+    this.emit('notice', { kind: 'cors-silent', message: tr('Cette source refuse le traitement du son : recharge la page pour l’entendre.') });
+    return true;
+  }
+
+  /** Mode nuit (LAST-1683) : moteur de repli s'il joue le son, sinon graphe Web Audio sur l'élément quand la source s'y prête. */
+  setNight(on) {
+    this.night = !!on;
+    return this.syncNight();
+  }
+
+  async syncNight() {
+    const on = this.night;
+    if (this.audio) {
+      this.audio.setNight(on);
+      this.nightNow = on ? 'on' : 'off';
+    } else {
+      const v = this.video;
+      // Web Audio chargé seulement quand le mode nuit sert (ou a servi sur cet élément).
+      const night = on || mediaGraphOf(v) ? await import('./nightAudio') : null;
+      const graph = !night ? null : on ? await night.ensureMediaGraph(v) : mediaGraphOf(v);
+      if (night && graph) night.nightRouteOf(graph).set(on && this.night);
+      const audible = routableSource(v.currentSrc || v.src, v.crossOrigin, globalThis.location ? location.href : '');
+      this.nightNow = !on ? 'off' : graph && audible ? 'on' : 'unavailable';
+    }
+    this.emit('state');
+    return this.nightNow;
+  }
+
+  nightState() { return this.nightNow; }
+
   /** Le son vient du moteur de repli : volume, muet et attente du son passent par lui ; la piste native du `<video>` reste muette. */
   attachAudio(fb) {
     this.detachAudio();
     this.audio = fb;
+    void this.syncNight();
     this.emit('state');
   }
 
@@ -253,6 +323,9 @@ export class HtmlEngine extends Emitter {
   }
 }
 
+/** Coque qui annonce la première image mais ne l'a pas fait : la page devient transparente quand même après ce délai (ms). */
+const FRAME_FALLBACK_MS = 10000;
+
 /** mpv piloté par la coque Windows : la fenêtre mpv est sous la page, rendue transparente pendant la lecture. */
 export class MpvEngine extends Emitter {
   constructor(ipc, container) {
@@ -266,6 +339,12 @@ export class MpvEngine extends Emitter {
     this.version = '';
     this.transparent = false;
     this.coverWait = null; // attente de body.lp-covered avant la première image (showVideo)
+    // Première image annoncée par la coque (`mpv-event-video-ready`, LAST-1686). Une coque qui ne l'envoie pas garde l'ancien
+    // signal (`video-params`). Voir onVideoReady.
+    this.frameEvents = false; // la coque annonce la première image
+    this.frameLoad = 0; // numéro du dernier chargement annoncé (ready=false)
+    this.frameShown = false; // première image du chargement en cours affichée par mpv
+    this.frameTimer = null; // repli si l'annonce ne vient jamais
     this.miniRect = null; // vignette du mini-lecteur (px de la fenêtre) ; null : plein lecteur
     this.margins = { ...ZERO_MARGINS }; // dernières marges envoyées à mpv
     this.hole = new PageHole();
@@ -273,6 +352,7 @@ export class MpvEngine extends Emitter {
     this.lastEmit = 0;
     ['time-pos', 'volume', 'pause', 'seeking', 'eof-reached', 'duration', 'track-list', 'paused-for-cache', 'demuxer-cache-time', 'aid', 'sid', 'speed', 'mute', 'mpv-version', 'video-params'].forEach((n) => ipc.send('mpv-observe-prop', n));
     ipc.on('mpv-prop-change', (a) => this.onProp(a));
+    ipc.on('mpv-event-video-ready', (a) => this.onVideoReady(a));
     ipc.on('mpv-event-ended', (a) => {
       if (!this.live) return;
       if (a && a.error) this.emit('error', new Error('mpv:' + (a.error.message || a.error)));
@@ -290,7 +370,7 @@ export class MpvEngine extends Emitter {
     if (!this.live) return;
     this.p[a.name] = a.data;
     // Paramètres vidéo connus : mpv a configuré sa sortie, la page peut devenir transparente (voir showVideo).
-    if (a.name === 'video-params' && a.data) this.showVideo();
+    if (a.name === 'video-params' && a.data) this.onVideoParams();
     if (a.name === 'track-list') { this.emit('tracks'); }
     if (a.name === 'aid' || a.name === 'sid') {
       // mpv ne ré-émet pas `track-list` quand la piste change : on aligne les indicateurs `selected` pour que le panneau suive.
@@ -302,6 +382,45 @@ export class MpvEngine extends Emitter {
     if (a.name === 'duration' && a.data > 0 && !this.loaded) { this.loaded = true; this.emit('ready'); }
     const now = Date.now();
     if (a.name !== 'time-pos' || now - this.lastEmit > 250) { this.lastEmit = now; this.emit('state'); }
+  }
+
+  /**
+   * `mpv-event-video-ready {loadId, ready}` : `ready=false` au début de chaque chargement (et arrêt), `true` à la première image
+   * de ce chargement. `video-params` arrive plus tôt, dès que la sortie vidéo est configurée : rendre la page transparente à ce
+   * moment laissait voir le bureau derrière la fenêtre (rien n'est encore dessiné), longtemps quand mpv cherche la position de reprise.
+   */
+  onVideoReady(a) {
+    if (!a) return;
+    this.frameEvents = true;
+    const id = Number(a.loadId) || 0;
+    if (!a.ready) {
+      this.frameLoad = id;
+      this.frameShown = false;
+      return;
+    }
+    // Annonce d'un chargement remplacé entre-temps : ignorée.
+    if (id !== this.frameLoad || this.frameShown) return;
+    this.markFrame();
+  }
+
+  /** Paramètres vidéo connus : la page attend encore la première image si la coque l'annonce (repli au bout de FRAME_FALLBACK_MS). */
+  onVideoParams() {
+    if (!this.frameEvents || this.frameShown) { this.showVideo(); return; }
+    if (!this.frameTimer) this.frameTimer = setTimeout(() => { this.frameTimer = null; if (this.live && !this.frameShown) this.markFrame(); }, FRAME_FALLBACK_MS);
+  }
+
+  markFrame() {
+    clearTimeout(this.frameTimer);
+    this.frameTimer = null;
+    this.frameShown = true;
+    if (this.p['video-params']) this.showVideo();
+    // Le chargeur (fanart du film) attend aussi cette image : refreshUI réévalue la sortie du chargement.
+    this.emit('state');
+  }
+
+  /** Vrai tant que mpv n'a pas affiché la première image du chargement en cours (coque qui l'annonce seulement). */
+  waitingFrame() {
+    return this.frameEvents && !this.frameShown;
   }
 
   /**
@@ -373,6 +492,14 @@ export class MpvEngine extends Emitter {
     this.p.duration = 0;
     this.p.seeking = false;
     this.p['paused-for-cache'] = false;
+    this.p['video-params'] = null;
+    // Nouveau fichier (changement de source, épisode suivant) : la page redevient opaque jusqu'à sa première image, sinon le
+    // bureau apparaissait derrière la fenêtre le temps que mpv ouvre le fichier.
+    this.frameShown = false;
+    clearTimeout(this.frameTimer);
+    this.frameTimer = null;
+    this.clearCoverWait();
+    if (this.transparent) { this.container.classList.remove('is-video'); this.setTransparent(false); }
     this.ipc.send('mpv-command', ['stop']);
     // Pas de transparence ici : elle arrive avec la première image (showVideo).
     // La syntaxe de loadfile dépend de la version de mpv, annoncée juste après l'observation de `mpv-version`.
@@ -381,6 +508,8 @@ export class MpvEngine extends Emitter {
     this.setBackend(backend);
     // Mémoire tampon (réglage « Mémoire tampon ») : mpv la lit à l'ouverture du fichier, donc elle part avant le loadfile.
     mpvBufferProps(getBufferLevel()).forEach(([name, value]) => this.ipc.send('mpv-set-prop', [name, value]));
+    // Mode nuit (filtre audio choisi par la coque) ; une coque antérieure refuse `af` sans autre effet.
+    this.setNight(nightStored());
     this.ipc.send('mpv-command', ['loadfile', ...loadfileArgs(url, startAt || 0, mpvVersionAtLeast(this.version || '0.0', '0.39'))]);
     this.ipc.send('mpv-set-prop', ['sid', 'no']);
     this.ipc.send('mpv-set-prop', ['secondary-sid', 'no']);
@@ -402,6 +531,8 @@ export class MpvEngine extends Emitter {
   destroy() {
     this.live = false;
     this.clearCoverWait();
+    clearTimeout(this.frameTimer);
+    this.frameTimer = null;
     this.ipc.send('mpv-command', ['stop']);
     this.container.classList.remove('is-video');
     this.setTransparent(false);
@@ -414,6 +545,8 @@ export class MpvEngine extends Emitter {
   setVolume(v) { this.ipc.send('mpv-set-prop', ['mute', 'no']); this.ipc.send('mpv-set-prop', ['volume', Math.round(v * 100)]); this.p.mute = false; this.p.volume = Math.round(v * 100); this.emit('state'); }
   setMuted(m) { this.ipc.send('mpv-set-prop', ['mute', m ? 'yes' : 'no']); this.p.mute = !!m; this.emit('state'); }
   setRate(r) { this.ipc.send('mpv-set-prop', ['speed', r]); }
+  setNight(on) { this.night = !!on; this.ipc.send('mpv-set-prop', ['af', mpvNightAf(this.night)]); return Promise.resolve(this.nightState()); }
+  nightState() { return this.night ? 'on' : 'off'; }
 
   state() {
     const p = this.p;
@@ -425,6 +558,7 @@ export class MpvEngine extends Emitter {
       ended: false,
       seeking: !!p.seeking,
       buffering: !!p['paused-for-cache'],
+      waitingFrame: this.waitingFrame(),
       buffered: cache ? [[0, cache]] : [],
       cacheTime: cache,
       volume: (p.volume || 0) / 100,
@@ -482,7 +616,7 @@ export class NativeEngine extends Emitter {
     media('error', (d) => this.emit('error', new Error('native:' + (d.code || 'inconnue'))));
     // La fermeture par l'utilisateur est toujours transmise, même si la session prépare déjà une autre source.
     // Activité fermée : la position reçue est la dernière ; elle ne doit plus avancer avec l'horloge.
-    plugin.addListener('closed', (d) => { this.intent = null; this.setState({ ...(d || {}), paused: true }); this.emit('closed', d); }).catch(() => {});
+    plugin.addListener('closed', (d) => { this.intent = null; this.setState({ ...d, paused: true }); this.emit('closed', d); }).catch(() => {});
     on('selectSource', (d) => this.emit('selectSource', d));
     on('selectEpisode', (d) => this.emit('selectEpisode', d));
     on('loadSeason', (d) => this.emit('loadSeason', d));
@@ -498,6 +632,12 @@ export class NativeEngine extends Emitter {
     on('reply', (d) => this.emit('reply', d));
     on('replyText', (d) => this.emit('replyText', d));
     on('socialError', (d) => this.emit('socialError', d));
+    // Mode nuit basculé dans le panneau natif : le choix est mémorisé côté page (même réglage que les autres lecteurs).
+    on('nightMode', (d) => { if (d && typeof d.enabled === 'boolean') { this.night = d.enabled; storeNight(d.enabled); } });
+    // « Qui est à l'écran ? » (LAST-1692) : image à analyser, puis filmographie ou casting (lecteur déjà en vignette).
+    on('whoFrame', (d) => this.emit('whoFrame', d));
+    on('whoPerson', (d) => this.emit('whoPerson', d));
+    on('whoCast', () => this.emit('whoCast'));
   }
 
   setState(d) {
@@ -548,7 +688,8 @@ export class NativeEngine extends Emitter {
     this.audio = [];
     this.subs = [];
     this.loadId += 1;
-    await this.plugin.open({ ...open, url, startPosition: startAt || 0, loadId: this.loadId });
+    this.night = nightStored();
+    await this.plugin.open({ ...open, url, startPosition: startAt || 0, loadId: this.loadId, nightMode: this.night });
   }
 
   /** Fermeture différée : un `load` immédiat (épisode suivant, autre source) réutilise l'activité sans la fermer. */
@@ -592,6 +733,9 @@ export class NativeEngine extends Emitter {
   setVolume() { /* volume du système */ }
   setMuted() { /* volume du système */ }
   setRate(r) { this.plugin.setRate({ rate: r }).catch(() => {}); }
+  /** Un APK antérieur n'a pas `setNightMode` : le réglage s'appliquera après sa mise à jour. */
+  setNight(on) { this.night = !!on; this.optional('setNightMode', { enabled: this.night }); return Promise.resolve(this.nightState()); }
+  nightState() { return this.night ? 'on' : 'off'; }
 
   state() {
     const p = this.p;
@@ -606,6 +750,10 @@ export class NativeEngine extends Emitter {
   update(patch) { this.plugin.update(patch).catch(() => {}); }
   /** Couche sociale (LAST-1612) : envois facultatifs, un APK ancien sans ces méthodes ignore l'appel. */
   setSocial(s) { this.optional('setSocial', s); }
+  /** Réponse de la page à une image `whoFrame` (APK ancien : sans effet). */
+  whoResult(r) { this.optional('whoResult', r); }
+  /** Bouton « Qui est à l'écran ? » du natif, quand le casting arrive après l'ouverture (APK ancien : sans effet). */
+  setWho(enabled) { this.optional('setWho', { enabled }); }
   setNotes(notes) { this.optional('setNotes', { notes }); }
   pushMessage(m) { this.optional('pushMessage', m); }
   optional(name, arg) {

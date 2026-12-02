@@ -124,6 +124,9 @@ const defaultSleep = (ms: number, signal: AbortSignal): Promise<void> =>
 
 const copySource = (src: DownloadSource): DownloadSource => ({ ...src, copies: src.copies.map((c) => ({ ...c })) });
 
+/** Clé de tri de la file : place choisie, sinon date de création. */
+const queueKey = (item: DownloadItem): number => item.order ?? item.createdAt;
+
 export class DownloadManager {
   private readonly resolver: LinkResolver;
   private readonly http: HttpFn;
@@ -147,6 +150,8 @@ export class DownloadManager {
   private readonly removing = new Map<string, Promise<void>>();
   /** Octets occupés (cache) : relus au démarrage de chaque session, à l'ajout, à `space()` et après une suppression ; tenus à jour à chaque écriture. */
   private used = 0;
+  /** Espace libre annoncé par le magasin à la dernière lecture. */
+  private available: number | undefined;
   private readonly listeners = new Set<DownloadListener>();
   private notifyQueued = false;
   /** Vrai une fois l'index rechargé : rien ne démarre avant. */
@@ -327,9 +332,18 @@ export class DownloadManager {
     }
   }
 
-  /** File complète, triée par date de création. */
+  /** File complète, triée par place dans la file (`order`, à défaut la date de création). */
   list(): readonly DownloadItem[] {
-    return [...this.items.values()].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+    return [...this.items.values()].sort((a, b) => queueKey(a) - queueKey(b) || a.id.localeCompare(b.id));
+  }
+
+  /** Nouvel ordre de la file (identifiants, voir `moveInQueue`) : places 0, 1, 2…, avant tout élément ajouté ensuite (clé = date). */
+  reorder(ids: readonly string[]): void {
+    ids.forEach((id, i) => {
+      const it = this.items.get(id);
+      if (it && it.order !== i) this.put({ ...it, order: i });
+    });
+    this.schedule();
   }
 
   get(id: string): DownloadItem | undefined {
@@ -347,7 +361,7 @@ export class DownloadManager {
     const used = await this.refreshUsed();
     const limit = this.limitBytes;
     const ratio = limit === null ? null : limit > 0 ? used / limit : 1;
-    return { used, limit, ratio, warn: ratio !== null && ratio >= WARN_RATIO, full: ratio !== null && ratio >= 1 };
+    return { used, limit, ratio, warn: ratio !== null && ratio >= WARN_RATIO, full: ratio !== null && ratio >= 1, available: this.available };
   }
 
   setLimit(bytes: number | null): void {
@@ -374,7 +388,8 @@ export class DownloadManager {
 
   private start(item: DownloadItem): void {
     const session: Session = { controller: new AbortController(), reresolves: 0, quota: false, storeFailed: false, done: Promise.resolve() };
-    this.put(transition(item, 'running', {}, this.now()));
+    const now = this.now();
+    this.put(transition(item, 'running', { startedAt: item.startedAt ?? now }, now));
     this.sessions.set(item.id, session);
     session.done = this.run(item.id, session)
       .catch(() => {
@@ -629,10 +644,13 @@ export class DownloadManager {
   /** Relit l'espace occupé dans le magasin et met le cache à jour ; 0 si le magasin ne répond pas (le repli évite de bloquer l'interface). */
   private async refreshUsed(): Promise<number> {
     try {
-      this.used = (await this.store.usage()).used;
+      const usage = await this.store.usage();
+      this.used = usage.used;
+      this.available = usage.available;
     } catch {
       this.log('store_failed');
       this.used = 0;
+      this.available = undefined;
     }
     return this.used;
   }

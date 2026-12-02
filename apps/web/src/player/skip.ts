@@ -39,9 +39,17 @@ const SKIP_LABEL: Record<SkipKind, string> = {
   intro: tr('Passer l’intro'), recap: tr('Passer le récap'), credits: tr('Passer le générique'), postcredits: tr('Passer la scène post-générique'), preview: tr('Passer l’aperçu'),
 };
 
+/** En dessous de cette confiance (source seule et peu sûre), aucun bouton : on ne propose de sauter que ce qui est fiable. */
+const SHOW_MIN_CONFIDENCE = 0.5;
+/** Le saut automatique demande davantage : chapitre nommé, serveur de médias, ou plusieurs sources concordantes. */
+const AUTO_MIN_CONFIDENCE = 0.7;
+
+/** Le segment est-il assez sûr pour afficher un bouton ? (sans confiance rapportée : oui, comme avant) */
+const confidentEnough = (s: Pick<SkipSegment, 'confidence'>, min = SHOW_MIN_CONFIDENCE): boolean => typeof s.confidence !== 'number' || s.confidence >= min;
+
 /** Segment à proposer à l’instant `t` (intro / récap / aperçu ; le générique relève de la carte « épisode suivant »). */
 export function activeSkip(segments: readonly SkipSegment[], t: number): SkipSegment | null {
-  return segments.find((s) => (s.kind === 'intro' || s.kind === 'recap' || s.kind === 'preview') && t >= s.start - 0.25 && t < s.end - 1) ?? null;
+  return segments.find((s) => (s.kind === 'intro' || s.kind === 'recap' || s.kind === 'preview') && confidentEnough(s) && t >= s.start - 0.25 && t < s.end - 1) ?? null;
 }
 
 const CREDITS_MIN_CONFIDENCE = 0.6;
@@ -53,6 +61,13 @@ function validCredits(seg: SkipSegment, duration: number): boolean {
   if (seg.kind !== 'credits' || seg.inferred) return false;
   if (typeof seg.confidence === 'number' && seg.confidence < CREDITS_MIN_CONFIDENCE) return false;
   return seg.start >= duration - Math.min(duration * 0.15, 240) && seg.start < duration;
+}
+
+/** Début du générique de fin quand il est vraiment repéré (pas de repli sur les dernières secondes), sinon null. */
+export function realCreditsStart(segments: readonly SkipSegment[], duration: number): number | null {
+  if (!(duration > 0)) return null;
+  const c = segments.find((s) => validCredits(s, duration));
+  return c ? c.start : null;
 }
 
 /** Début du générique de fin : segment valide, sinon les 25 dernières secondes. */
@@ -105,9 +120,9 @@ export function movieEndRow(segments: readonly SkipSegment[], t: number, duratio
   return start !== null && t >= start;
 }
 
-/** Saut automatique selon les réglages (`intro`, `recap`). */
-export function autoSkipEnabled(kind: SkipKind, pref: (n: SkipPrefName) => boolean = getSkipPref, inferred = false): boolean {
-  if (inferred) return false;
+/** Saut automatique selon les réglages (`intro`, `recap`) : jamais pour un segment déduit ou pas assez sûr. */
+export function autoSkipEnabled(kind: SkipKind, pref: (n: SkipPrefName) => boolean = getSkipPref, inferred = false, confidence?: number): boolean {
+  if (inferred || !confidentEnough({ confidence }, AUTO_MIN_CONFIDENCE)) return false;
   if (kind === 'intro') return pref('intro');
   if (kind === 'recap') return pref('recap');
   return false;

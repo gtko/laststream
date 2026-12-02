@@ -178,6 +178,8 @@ describe('hors TV, rendu inchangé', () => {
     expect(detail().querySelector('.dl-tv-hint')).toBeNull();
     expect(detail().querySelector('.dl-space-h')?.hasAttribute('data-nav')).toBe(false);
     expect(detail().querySelector('[data-dl-row="movie:2"]')?.className).toBe('dl-row is-done');
-    expect(Array.from(detail().querySelectorAll('.dl-page, .dl-head, .dl-list, .dl-sec')).map((e) => e.className)).toEqual(['svc-page dl-page', 'dl-head', 'dl-sec', 'dl-list', 'dl-sec', 'dl-list']);
+    // Le téléchargement en cours passe dans la bannière (LAST-1697) : seule la section des terminés reste en liste.
+    expect(detail().querySelector('[data-dl-hero]')?.getAttribute('data-dl-row')).toBe('movie:1');
+    expect(Array.from(detail().querySelectorAll('.dl-page, .dl-head, .dl-list, .dl-sec')).map((e) => e.className)).toEqual(['svc-page dl-page', 'dl-head', 'dl-sec', 'dl-list']);
   });
 });

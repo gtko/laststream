@@ -15,6 +15,9 @@
 
 import '../styles/motion.css'; // après les feuilles du démarrage : elle les complète
 import { motionHooks } from './motionHooks.js';
+import { initViewMorph } from './viewMorph.js';
+import './prefetch.js'; // zéro écran blanc : fiches et pages préchargées au survol (actif aussi sur TV)
+import './tint.js'; // couleurs qui suivent le film (actif aussi sur TV)
 
 const root = document.documentElement;
 const reduceMq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -157,7 +160,7 @@ function endPress(e, tapped) {
   if (!p || e.pointerId !== p.id) return;
   press = null;
   // Tap plus court que l'attente : l'onde part quand même, pour confirmer le geste.
-  if (tapped && !p.rippled) { p.timer && clearTimeout(p.timer); p.timer = 0; p.scale = pressIn(p.el); startRipple(p); }
+  if (tapped && !p.rippled) { if (p.timer) clearTimeout(p.timer); p.timer = 0; p.scale = pressIn(p.el); startRipple(p); }
   pressOut(p);
 }
 document.addEventListener('pointerup', (e) => endPress(e, true), { capture: true, passive: true });
@@ -220,7 +223,7 @@ function observer() {
     for (const en of entries) {
       if (!en.isIntersecting) continue;
       const el = /** @type {HTMLElement} */ (en.target);
-      io && io.unobserve(el);
+      io?.unobserve(el);
       if (!el.classList.contains('m-pre')) continue;
       revealNow(el, Math.min(batch, 6) * 45);
       batch++;
@@ -277,7 +280,7 @@ if (document.body) startObserving(); else document.addEventListener('DOMContentL
 /** Affiche tout de suite les blocs encore en attente sous `scope` (retour à un écran déjà vu). */
 function settle(scope) {
   scope.querySelectorAll('.m-pre').forEach((el) => {
-    io && io.unobserve(el);
+    io?.unobserve(el);
     el.classList.remove('m-pre', 'm-in');
   });
 }
@@ -286,7 +289,7 @@ function settle(scope) {
 
 /** Écran qui s'ouvre : fondu court (opacité seule : un `transform` déplacerait les barres fixes de la page). */
 export function enterView(el) {
-  if (!motionOn() || !el) return;
+  if (!motionOn() || !el || root.classList.contains('is-morphing')) return; // transition partagée en cours (viewMorph.js)
   el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE_STD });
 }
 
@@ -295,7 +298,7 @@ export function returnView(el) {
   if (!el) return;
   quietUntil = performance.now() + 600;
   settle(el);
-  if (motionOn()) el.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 200, easing: EASE_STD });
+  if (motionOn() && !root.classList.contains('is-morphing')) el.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 200, easing: EASE_STD });
 }
 
 /* ------------------------------------------------------- Barre de progression ------------------------------------------------------- */
@@ -349,3 +352,4 @@ export function navProgress() {
 motionHooks.enterView = enterView;
 motionHooks.returnView = returnView;
 motionHooks.navProgress = navProgress;
+initViewMorph(motionOn);

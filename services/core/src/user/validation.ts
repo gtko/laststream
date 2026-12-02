@@ -148,6 +148,8 @@ export const progressWriteSchema = z.object({
   episode: SEASON_OR_EPISODE.optional(),
   positionSec: z.number().finite().min(0).max(1_000_000),
   durationSec: z.number().finite().min(0).max(1_000_000),
+  /** Reprise d'un autre service (assistant de migration) : pas une lecture faite ici (LAST-1698). */
+  imported: z.boolean().optional(),
 });
 
 /** Nombre maximal d'épisodes dans une écriture « vu / non vu » (une saison entière tient largement). */
@@ -203,6 +205,8 @@ export const stremioImportSchema = z.object({
 /** Paramètre `:itemId` d'un titre de bibliothèque : identifiant TMDB (chiffres) ou IMDb (tt…). */
 export const titleIdParam = z.union([z.string().regex(/^\d{1,10}$/), z.string().regex(/^tt\d{1,10}$/)]);
 
+/** Année d'une rétrospective (2000 à 2100). */
+export const yearParam = z.string().regex(/^\d{4}$/).transform(Number).pipe(z.number().int().min(2000).max(2100));
 export const tmdbIdParam = z.string().regex(/^\d{1,10}$/).transform(Number).pipe(TMDB_ID);
 
 /** Invitation sur un profil du foyer : durée facultative (24, 72 ou 168 heures ; 72 par défaut). */

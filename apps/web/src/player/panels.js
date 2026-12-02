@@ -151,8 +151,11 @@ export function settingsHtml(d) {
     '<section class="lp-sec"><h3>' + t('Source') + '</h3><dl class="lp-kv">' + d.source.map(row).join('') + '</dl>' +
       '<button type="button" class="lp-more" data-act="source">' + LI.source + t('Changer de source') + '</button></section>' +
     '<section class="lp-sec"><h3>' + t('Vitesse de lecture') + '</h3><div class="lp-speeds">' + SPEEDS.map((r) => chip('rate', { rate: r }, r === 1 ? t('Normale') : r + '×', Math.abs(d.rate - r) < 0.01)).join('') + '</div></section>' +
+    '<section class="lp-sec"><h3>' + t('Son') + '</h3>' + field(t('Mode nuit'), chip('night', {}, d.night ? t('Activé') : t('Désactivé'), d.night)) +
+      '<p class="lp-hint">' + (d.night && d.nightState === 'unavailable' ? t('Indisponible pour cette source dans le navigateur : le son reste normal.') : t('Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.')) + '</p></section>' +
     '<section class="lp-sec"><h3>' + t('Image') + '</h3>' + seg('aspect', 'mode', [['contain', t('Ajuster')], ['cover', t('Remplir')], ['fill', '16:9']], d.aspect) +
       (d.thumbsAvailable === false ? '' : field(t('Aperçu sur la barre'), chip('thumbs', {}, d.thumbs ? t('Activé') : t('Désactivé'), d.thumbs))) +
+      (d.whoAvailable ? field(t('Qui est à l’écran ? à la pause'), chip('whoauto', {}, d.whoAuto ? t('Activé') : t('Désactivé'), d.whoAuto)) : '') +
       (d.autoPipAvailable ? field(t('Image dans l’image automatique'), chip('autopip', {}, d.autoPip ? t('Activée') : t('Désactivée'), d.autoPip)) : '') + '</section>' +
     (d.miniAvailable ? '<section class="lp-sec"><h3>' + t('Quitter le lecteur') + '</h3><p class="lp-hint">' + t('Le retour réduit la lecture en cours en miniature ; en pause, il ferme le lecteur.') + '</p>' + field(t('Réduire en miniature en quittant'), chip('miniexit', {}, d.miniOnExit ? t('Activé') : t('Désactivé'), d.miniOnExit)) + '</section>' : '') +
     (d.canMark ? '<section class="lp-sec"><h3>' + t('Marquer un segment') + '</h3><p class="lp-hint">' + t('Aide la communauté : signale où commencent et finissent l’intro, le récap ou le générique de cet épisode. Les poignées se règlent directement sur la barre de progression.') + '</p>' + chip('mark-open', {}, t('Marquer sur la barre')) + '</section>' : '') +
@@ -166,6 +169,6 @@ export function infoHtml(d) {
     (d.episode ? '<p class="lp-info-ep">' + esc(d.episode) + '</p>' : '') +
     (d.rating ? '<p class="lp-info-rate">★ ' + esc(d.rating) + '</p>' : '') +
     (d.synopsis ? '<p class="lp-info-syn">' + esc(d.synopsis) + '</p>' : '') + '</section>' +
-    (d.cast.length ? '<section class="lp-sec"><h3>' + t('Distribution') + '</h3><div class="lp-cast">' + d.cast.map((p) => '<span class="lp-cast-i">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy">' : '<i></i>') + '<b>' + esc(p.name) + '</b><em>' + esc(p.role) + '</em></span>').join('') + '</div></section>' : '') +
+    (d.cast.length ? '<section class="lp-sec"><h3>' + t('Distribution') + '</h3><div class="lp-people">' + d.cast.map((p) => '<button type="button" class="lp-people-i" data-act="who-person" data-id="' + esc(p.id) + '" aria-label="' + esc(t('{name}, voir sa filmographie', { name: p.name })) + '">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy">' : '<i></i>') + '<b>' + esc(p.name) + '</b><em>' + esc(p.role) + '</em></button>').join('') + '</div></section>' : '') +
     '<section class="lp-sec"><h3>' + t('Lecture') + '</h3><dl class="lp-kv">' + d.rows.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl></section></div>';
 }

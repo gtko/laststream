@@ -11,6 +11,7 @@ import { detailEl, toast } from './dom.js';
 import { ICON } from './icons.js';
 import { progressResume } from './resume.js';
 import { state } from './state.js';
+import { refreshFicheEnds } from './ficheEnds.js';
 import { t as tr } from '../i18n';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -20,6 +21,12 @@ const isAired = (e) => !e.air_date || e.air_date <= today();
 export function seasonAired() {
   const s = state.seasonEps;
   return s ? s.eps.filter(isAired).map((e) => ({ season: s.n, episode: e.episode_number })) : [];
+}
+
+/** Vu en entier : le titre sort de « À regarder plus tard » (réglage actif par défaut, voir data/watchLater.ts). */
+function leaveWatchLater(key) {
+  if (!userStore.inLater(key)) return;
+  void import('../data/watchLater').then((m) => m.leaveIfWatched(key)).then((out) => { if (out) toast(tr('Vu : retiré de « À regarder plus tard »')); }, () => {});
 }
 
 const allWatched = (key, refs) => refs.length > 0 && refs.every((r) => userStore.isWatched(key, r.season, r.episode));
@@ -37,11 +44,13 @@ export async function mark(key, refs, watched) {
   } else if (watched && key.startsWith('movie:')) {
     showRatePrompt(key); // « Tu as aimé ? »
   }
+  if (ok && watched) leaveWatchLater(key);
   return ok;
 }
 
 /** Remet à jour tout ce qui montre l'état « vu » : cartes d'épisodes, boutons, libellé de lecture, badges des tuiles. */
 export function refreshWatchedUI() {
+  refreshFicheEnds(); // « encore N épisodes avant minuit » suit les épisodes marqués vus
   const m = state.model;
   if (m && m.type === 'tv') {
     detailEl.querySelectorAll('.ep[data-ep]').forEach((li) => {

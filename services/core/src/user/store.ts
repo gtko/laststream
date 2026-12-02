@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { BillingState } from '../billing/access.js';
 import * as billingSql from '../billing/store.js';
+import * as syncSql from '../sync/store.js';
+import * as pickSql from '../pick/store.js';
+import type { SyncLinkRecord, SyncService } from '../sync/types.js';
 import { readAppSettings } from './app-settings.js';
 import {
   type HouseholdCreateResult,
@@ -115,6 +118,9 @@ export interface LibraryItem {
   visibility: 'private' | 'friends';
 }
 
+/** Titre de « À regarder plus tard ». */
+export type WatchLaterItem = Omit<LibraryItem, 'visibility'>;
+
 export interface LibraryWrite {
   profileId: string;
   type: MediaType;
@@ -155,6 +161,11 @@ export interface ProgressWrite {
    * lancement (agrégat title_starts). Absent (import Stremio) : aucun lancement compté.
    */
   country?: string;
+  /**
+   * Progression reprise d'un autre service (Stremio, Plex, Jellyfin…), pas une lecture faite ici : rangée comme un
+   * marquage (`manual`), hors historique des amis et hors rétrospective de l'année (LAST-1698).
+   */
+  imported?: boolean;
 }
 
 /** Un suivi peut aussi viser une personne (acteur, réalisateur) : pas de saison ni d'épisode. */
@@ -168,6 +179,25 @@ export interface WatchedTitleItem {
   watched: number;
   lastWatchedAt: string;
 }
+
+/** Une lecture de la rétrospective de l'année : un film ou un épisode, lu dans l'app (jamais un marquage « vu » manuel). */
+export interface YearPlayItem {
+  type: MediaType;
+  tmdbId: number;
+  season: number;
+  episode: number;
+  /** Secondes regardées : la durée si terminé, sinon la position atteinte. */
+  watchedSec: number;
+  durationSec: number;
+  finished: boolean;
+  /** Dernière lecture (ISO). */
+  at: string;
+}
+
+/** Lectures gardées au plus par rétrospective (un an d'épisodes quotidiens tient largement dedans). */
+const YEAR_PLAYS_MAX = 20_000;
+/** Une lecture en cours compte à partir de 5 minutes regardées. */
+const YEAR_PLAY_MIN_SEC = 300;
 
 export interface WatchedWrite {
   profileId: string;
@@ -295,6 +325,17 @@ interface ProgressRow {
   title_ref: string;
   tmdb_id: number | null;
   imdb_id: string | null;
+  season: number;
+  episode: number;
+  position_sec: number;
+  duration_sec: number;
+  updated_at: string;
+  finished: number;
+}
+
+interface YearPlayRow {
+  type: MediaType;
+  tmdb_id: number;
   season: number;
   episode: number;
   position_sec: number;
@@ -1055,6 +1096,49 @@ export class UserStore {
       .run(profileId, type, ref);
   }
 
+  // « À regarder plus tard » : liste à part de la bibliothèque (même forme, sans partage), suivie par la synchro Trakt / Simkl.
+
+  listWatchLater(profileId: string): WatchLaterItem[] {
+    const rows = this.db
+      .prepare(
+        `SELECT type, tmdb_id, imdb_id, title, poster, added_at FROM watch_later_items
+         WHERE profile_id = ? AND removed = 0 ORDER BY added_at DESC, title_ref`,
+      )
+      .all(profileId);
+    return rows.map((r) => ({
+      type: r.type as MediaType,
+      tmdbId: r.tmdb_id === null ? null : Number(r.tmdb_id),
+      imdbId: typeof r.imdb_id === 'string' ? r.imdb_id : null,
+      title: String(r.title),
+      poster: typeof r.poster === 'string' ? r.poster : null,
+      addedAt: String(r.added_at),
+    }));
+  }
+
+  /** Ajoute ou met à jour un titre. Un titre retiré puis rajouté reçoit une nouvelle date d'ajout. */
+  upsertWatchLater(write: LibraryWrite): void {
+    this.db
+      .prepare(
+        `INSERT INTO watch_later_items (profile_id, type, title_ref, tmdb_id, imdb_id, title, poster, added_at, removed)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)
+         ON CONFLICT(profile_id, type, title_ref) DO UPDATE SET
+           tmdb_id = COALESCE(excluded.tmdb_id, watch_later_items.tmdb_id),
+           imdb_id = COALESCE(excluded.imdb_id, watch_later_items.imdb_id),
+           title = excluded.title,
+           poster = excluded.poster,
+           added_at = CASE WHEN watch_later_items.removed = 1 THEN excluded.added_at ELSE watch_later_items.added_at END,
+           removed = 0`,
+      )
+      .run(write.profileId, write.type, titleRef(write.tmdbId, write.imdbId), write.tmdbId, write.imdbId, write.title, write.poster, write.addedAt);
+  }
+
+  /** Retire un titre de la liste (suppression logique : `removed = 1`). */
+  removeWatchLater(profileId: string, type: MediaType, ref: string): void {
+    this.db
+      .prepare('UPDATE watch_later_items SET removed = 1 WHERE profile_id = ? AND type = ? AND title_ref = ?')
+      .run(profileId, type, ref);
+  }
+
   // Progression
 
   /**
@@ -1070,7 +1154,7 @@ export class UserStore {
     this.db
       .prepare(
         `INSERT INTO progress (profile_id, type, title_ref, tmdb_id, imdb_id, season, episode, position_sec, duration_sec, updated_at, finished, manual)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(profile_id, type, title_ref, season, episode) DO UPDATE SET
            tmdb_id = COALESCE(excluded.tmdb_id, progress.tmdb_id),
            imdb_id = COALESCE(excluded.imdb_id, progress.imdb_id),
@@ -1078,7 +1162,7 @@ export class UserStore {
            duration_sec = excluded.duration_sec,
            updated_at = excluded.updated_at,
            finished = excluded.finished,
-           manual = 0
+           manual = excluded.manual
          WHERE excluded.updated_at >= progress.updated_at`,
       )
       .run(
@@ -1093,6 +1177,7 @@ export class UserStore {
         write.durationSec,
         write.updatedAt,
         write.finished ? 1 : 0,
+        write.imported === true ? 1 : 0,
       );
     if (country !== undefined && starts) {
       const day = utcDay(write.updatedAt);
@@ -1168,6 +1253,41 @@ export class UserStore {
   }
 
   /**
+   * Rétrospective de l'année (LAST-1691) : films et épisodes réellement lus dans l'app, dont la dernière lecture tombe
+   * dans [from, to[ (ISO). Les marquages « vu » manuels et les imports n'y sont pas (une saison marquée d'un coup ferait
+   * un faux record) ; une lecture en cours compte dès 5 minutes. Ordre chronologique, au plus YEAR_PLAYS_MAX lignes.
+   */
+  yearPlays(profileId: string, from: string, to: string): YearPlayItem[] {
+    const rows = this.db
+      .prepare(
+        `SELECT type, tmdb_id, season, episode, position_sec, duration_sec, updated_at, finished
+         FROM progress
+         WHERE profile_id = ? AND manual = 0 AND tmdb_id IS NOT NULL AND updated_at >= ? AND updated_at < ?
+           AND (finished = 1 OR position_sec >= ?)
+         ORDER BY updated_at, type, tmdb_id, season, episode
+         LIMIT ?`,
+      )
+      .all(profileId, from, to, YEAR_PLAY_MIN_SEC, YEAR_PLAYS_MAX) as unknown as YearPlayRow[];
+    return rows.map((row) => {
+      const duration = Math.max(0, Number(row.duration_sec) || 0);
+      const position = Math.max(0, Number(row.position_sec) || 0);
+      const finished = row.finished === 1;
+      // Terminé : toute la durée (la position peut s'arrêter au générique) ; sinon la position, bornée par la durée.
+      const watched = finished ? Math.max(duration, position) : duration > 0 ? Math.min(position, duration) : position;
+      return {
+        type: row.type,
+        tmdbId: Number(row.tmdb_id),
+        season: Number(row.season),
+        episode: Number(row.episode),
+        watchedSec: Math.round(watched),
+        durationSec: Math.round(duration),
+        finished,
+        at: row.updated_at,
+      };
+    });
+  }
+
+  /**
    * Marque des épisodes (ou un film) vus ou non vus, en une transaction. Vu : la ligne est créée si absente, sinon
    * passe à terminée, et sa position se règle sur la durée connue (0 si inconnue). Non vu : seules les lignes terminées
    * sont retirées, une lecture en cours n'est pas touchée. Idempotent.
@@ -1176,30 +1296,7 @@ export class UserStore {
    * marquée vue devient un marquage manuel.
    */
   setWatched(write: WatchedWrite): void {
-    const ref = titleRef(write.tmdbId, write.imdbId);
-    const mark = this.db.prepare(
-      `INSERT INTO progress (profile_id, type, title_ref, tmdb_id, imdb_id, season, episode, position_sec, duration_sec, updated_at, finished, manual)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, 1, 1)
-       ON CONFLICT(profile_id, type, title_ref, season, episode) DO UPDATE SET
-         tmdb_id = COALESCE(excluded.tmdb_id, progress.tmdb_id),
-         imdb_id = COALESCE(excluded.imdb_id, progress.imdb_id),
-         position_sec = CASE WHEN progress.duration_sec > 0 THEN progress.duration_sec ELSE 0 END,
-         updated_at = CASE WHEN progress.finished = 1 THEN progress.updated_at ELSE excluded.updated_at END,
-         manual = CASE WHEN progress.finished = 1 THEN progress.manual ELSE 1 END,
-         finished = 1`,
-    );
-    const unmark = this.db.prepare(
-      'DELETE FROM progress WHERE profile_id = ? AND type = ? AND title_ref = ? AND season = ? AND episode = ? AND finished = 1',
-    );
-    this.transaction(() => {
-      for (const { season, episode } of write.episodes) {
-        if (write.watched) {
-          mark.run(write.profileId, write.type, ref, write.tmdbId, write.imdbId, season, episode, write.updatedAt);
-        } else {
-          unmark.run(write.profileId, write.type, ref, season, episode);
-        }
-      }
-    });
+    this.transaction(() => markWatchedRows(this.db, write));
   }
 
   // Suivis
@@ -1438,5 +1535,100 @@ export class UserStore {
 
   unmarkPaidSignupEmailed(sessionId: string): void {
     billingSql.unmarkPaidSignupEmailed(this.db, sessionId);
+  }
+
+  // Synchro Trakt / Simkl (LAST-1684)
+
+  syncLink(profileId: string, service: SyncService): SyncLinkRecord | undefined {
+    return syncSql.syncLink(this.db, profileId, service);
+  }
+
+  syncLinks(profileId: string): SyncLinkRecord[] {
+    return syncSql.syncLinks(this.db, profileId);
+  }
+
+  saveSyncLink(write: syncSql.SyncLinkWrite): void {
+    syncSql.saveSyncLink(this.db, write);
+  }
+
+  patchSyncLink(profileId: string, service: SyncService, patch: syncSql.SyncLinkPatch, now: string): boolean {
+    return syncSql.patchSyncLink(this.db, profileId, service, patch, now);
+  }
+
+  claimSyncRun(profileId: string, service: SyncService, now: string, until: string): boolean {
+    return syncSql.claimSyncRun(this.db, profileId, service, now, until);
+  }
+
+  releaseSyncRun(profileId: string, service: SyncService): void {
+    syncSql.releaseSyncRun(this.db, profileId, service);
+  }
+
+  scrobbleMark(profileId: string, service: SyncService): syncSql.ScrobbleMark | undefined {
+    return syncSql.scrobbleMark(this.db, profileId, service);
+  }
+
+  setScrobbleMark(profileId: string, service: SyncService, mark: syncSql.ScrobbleMark | null): void {
+    syncSql.setScrobbleMark(this.db, profileId, service, mark);
+  }
+
+  deleteSyncLink(profileId: string, service: SyncService): boolean {
+    return syncSql.deleteSyncLink(this.db, profileId, service);
+  }
+
+  syncLocalData(profileId: string): syncSql.SyncLocalData {
+    return syncSql.syncLocalData(this.db, profileId);
+  }
+
+  /** Écritures venues du service (vus, liste, reprises) en une seule transaction. */
+  applySyncWrites(profileId: string, writes: syncSql.SyncLocalWrites): void {
+    this.transaction(() => syncSql.applySyncWrites(this.db, profileId, writes));
+  }
+
+  // ---- Séances de choix à plusieurs (LAST-1693, voir pick/store.ts) ----
+
+  openPickSession(input: Parameters<typeof pickSql.openPickSession>[1]): void {
+    pickSql.openPickSession(this.db, input);
+  }
+
+  pickState(accountId: string, now: number, sessionId?: string): pickSql.PickState | undefined {
+    return pickSql.pickState(this.db, accountId, now, sessionId);
+  }
+
+  joinPickSession(sessionId: string, profileId: string, now: number): boolean {
+    return pickSql.joinPickSession(this.db, sessionId, profileId, now);
+  }
+
+  recordPickVotes(session: pickSql.PickSessionRow, profileId: string, votes: readonly { k: string; v: 0 | 1 }[], now: number): void {
+    pickSql.recordPickVotes(this.db, session, profileId, votes, now);
+  }
+
+  endPickSession(accountId: string, sessionId: string, now: number): boolean {
+    return pickSql.endPickSession(this.db, accountId, sessionId, now);
+  }
+}
+
+/** Corps de UserStore.setWatched, sans transaction propre (appelé aussi par la synchro Trakt / Simkl, en lot). */
+export function markWatchedRows(db: SqlDb, write: WatchedWrite): void {
+  const ref = titleRef(write.tmdbId, write.imdbId);
+  const mark = db.prepare(
+    `INSERT INTO progress (profile_id, type, title_ref, tmdb_id, imdb_id, season, episode, position_sec, duration_sec, updated_at, finished, manual)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, 1, 1)
+     ON CONFLICT(profile_id, type, title_ref, season, episode) DO UPDATE SET
+       tmdb_id = COALESCE(excluded.tmdb_id, progress.tmdb_id),
+       imdb_id = COALESCE(excluded.imdb_id, progress.imdb_id),
+       position_sec = CASE WHEN progress.duration_sec > 0 THEN progress.duration_sec ELSE 0 END,
+       updated_at = CASE WHEN progress.finished = 1 THEN progress.updated_at ELSE excluded.updated_at END,
+       manual = CASE WHEN progress.finished = 1 THEN progress.manual ELSE 1 END,
+       finished = 1`,
+  );
+  const unmark = db.prepare(
+    'DELETE FROM progress WHERE profile_id = ? AND type = ? AND title_ref = ? AND season = ? AND episode = ? AND finished = 1',
+  );
+  for (const { season, episode } of write.episodes) {
+    if (write.watched) {
+      mark.run(write.profileId, write.type, ref, write.tmdbId, write.imdbId, season, episode, write.updatedAt);
+    } else {
+      unmark.run(write.profileId, write.type, ref, season, episode);
+    }
   }
 }

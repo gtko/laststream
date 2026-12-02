@@ -42,6 +42,14 @@
 .stats-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 560px; padding: 28px 24px; border-radius: 16px; border: 1.5px dashed var(--line-2); font-size: 15px; line-height: 1.5; color: var(--muted); }
 .stats-empty-t { margin: 0; font-family: var(--ff-title); font-size: 20px; font-weight: 800; color: var(--text); }
 
+/* Lien vers la rétrospective de l'année (#/retro, LAST-1691), en décembre et janvier. */
+.stats-retro { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; padding: 18px 20px; border-radius: 16px; color: #fff; text-decoration: none;
+  background: linear-gradient(120deg, #3a0f4f, #7c3aed 55%, #ff5a36); box-shadow: 0 12px 32px rgba(124, 58, 237, 0.25); }
+.stats-retro strong { font-family: var(--ff-title); font-size: 20px; letter-spacing: -0.01em; }
+.stats-retro span { font-size: 14px; opacity: 0.86; }
+.stats-retro + .stats-retro { margin-top: -6px; background: linear-gradient(120deg, #2a1840, #5a1f4f); }
+.stats-retro:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
 @media (max-width: 640px) {
   .stats-page { padding-bottom: 72px; }
   .stats-head { padding-top: 72px; }

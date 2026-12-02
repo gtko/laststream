@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { isAnime } from '../src/data/anime';
-import { DEFAULT_LANG_PREFS, getLangPrefs, LANG_PREFS_KEY, normalizeLangPrefs, resolveLangPrefs, setAnimePrefs, type AnimePrefs, type LangPrefs } from '../src/data/langPrefs';
+import { DEFAULT_LANG_PREFS, getLangPrefs, LANG_PREFS_KEY, normalizeLangPrefs, setAnimePrefs, type AnimePrefs, type LangPrefs } from '../src/data/langPrefs';
+import { resolveLangPrefs } from '../src/data/langResolve';
 import type { Stream } from '../src/data/stream';
 import { pickTracks } from '../src/player/langPolicy';
 import { trackLang, type AudioTrack, type SubtitleTrack } from '../src/player/tracks';
@@ -56,9 +57,9 @@ describe('réglages Anime : stockage', () => {
 describe('réglages effectifs (resolveLangPrefs)', () => {
   it('non-anime, ou section désactivée : les réglages généraux, tels quels', () => {
     const lp = withAnime({});
-    expect(resolveLangPrefs(lp, false)).toBe(lp);
+    expect(resolveLangPrefs(lp, false)).toEqual({ ...lp, origin: 'general', useMemory: true });
     const off = withAnime({ on: false });
-    expect(resolveLangPrefs(off, true)).toBe(off);
+    expect(resolveLangPrefs(off, true)).toEqual({ ...off, origin: 'general', useMemory: true });
   });
 
   it('anime : audio et sous-titres de la section, mode apprentissage ignoré', () => {

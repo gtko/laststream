@@ -56,7 +56,12 @@
   },
   "src/ui/calendar.js": {
     "laststream/no-html-sink": {
-      "count": 5
+      "count": 1
+    }
+  },
+  "src/ui/calendarPage.js": {
+    "laststream/no-html-sink": {
+      "count": 4
     }
   },
   "src/ui/collections.js": {
@@ -96,7 +101,7 @@
   },
   "src/ui/events.js": {
     "laststream/no-html-sink": {
-      "count": 5
+      "count": 3
     }
   },
   "src/ui/fiche.js": {
@@ -106,7 +111,7 @@
   },
   "src/ui/ficheSections.js": {
     "laststream/no-html-sink": {
-      "count": 6
+      "count": 5
     }
   },
   "src/ui/follows.js": {
@@ -161,7 +166,7 @@
   },
   "src/ui/home.js": {
     "laststream/no-html-sink": {
-      "count": 9
+      "count": 8
     }
   },
   "src/ui/homeprefs.js": {
@@ -194,7 +199,7 @@
       "count": 1
     }
   },
-  "src/ui/library.js": {
+  "src/ui/libraryPage.js": {
     "laststream/no-html-sink": {
       "count": 2
     }

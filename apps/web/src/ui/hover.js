@@ -1,14 +1,14 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { followBtn } from './follows.js';
 import { certLabel, getDetail } from './catalog.js';
-import { REDUCE, STILL } from './constants.js';
+import { REDUCE, STILL, ambientOn } from './constants.js';
 import { modal } from './dom.js';
 import { ICON } from './icons.js';
-import { inLib } from './library.js';
-import { ambientSrc, postYT, whenPlaying } from './preview.js';
+import { inLib, laterButtonHTML, libButton } from './library.js';
+import { ambientSrc, postYT, whenEnded, whenPlaying } from './preview.js';
 import { textFade } from './playback.js';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback.js';
-import { compactRates } from './ratings.js';
+import { summaryChip } from './ratings.js';
 import { trailersAllowed } from '../player/playerState';
 import { state } from './state.js';
 import { playerEl } from './tv.js';
@@ -17,6 +17,16 @@ import { intentTimer } from './intent.js';
 import { t as tr, tn } from '../i18n';
 
 export const HOVER_OPEN_MS = 900;
+/** Aperçu au survol : extrait de 10 s (20 à 30 s, après les logos) rejoué en boucle ; bande-annonce trop courte : depuis 0. */
+const clipSrc = (k) => ambientSrc(k, false) + '&start=20&end=30';
+function loopClip(fr, at = 20, t0 = Date.now()) {
+  hv.unloop = whenEnded(fr, () => {
+    at = Date.now() - t0 < 4e3 ? 0 : at;
+    postYT(fr, 'seekTo', [at, true]);
+    postYT(fr, 'playVideo');
+    loopClip(fr, at);
+  });
+}
 export const HOVER_FOCUS_MS = 1200;
 export const HOVER_CLOSE_MS = 250;
 export const hv = { openTimer: null, closeTimer: null, tile: null, el: null, key: '', token: 0, lastEvt: 0, intent: intentTimer() };
@@ -42,6 +52,7 @@ export function closeHover() {
   if (hv.unfade) { hv.unfade(); hv.unfade = null; }
   if (hv.unguard) { hv.unguard(); hv.unguard = null; }
   if (hv.unplay) { hv.unplay(); hv.unplay = null; }
+  if (hv.unloop) { hv.unloop(); hv.unloop = null; }
   if (hv.el) {
     const el = hv.el;
     hv.el = null;
@@ -90,13 +101,15 @@ export function openHover(tile) {
   el.setAttribute('aria-label', tr('Aperçu : {name}', { name: it.name }));
   const src = it.backdrop || it.poster;
   const on = inLib(key);
+  const lb = libButton(on);
   el.innerHTML =
     '<div class="hc-media">' + (src ? '<img src="' + esc(src) + '" alt="" decoding="async">' : '') + '<div class="hc-video"></div></div>' +
     '<div class="hc-body"><div class="hc-title"><span class="hc-name">' + esc(it.name) + '</span></div>' +
     '<ul class="rates hc-rates"></ul>' + (it.reason ? '<p class="hc-reason">' + esc(it.reason) + '</p>' : '') + '<p class="hc-meta">' + esc([it.year, it.type === 'tv' ? tr('Série') : tr('Film')].filter(Boolean).join(' · ')) + '</p>' +
     '<div class="hc-actions">' +
     '<button type="button" class="hc-btn hc-play" data-play data-tip="' + tr('Lecture') + '" aria-label="' + tr('Lecture') + '">' + ICON.play + '</button>' +
-    '<button type="button" class="hc-btn' + (on ? ' is-on' : '') + '" data-hclib="' + esc(key) + '" aria-pressed="' + on + '" data-tip="' + (on ? tr('Dans ta bibliothèque') : tr('Ajouter à ma bibliothèque Laststream')) + '" aria-label="' + (on ? tr('Dans ta bibliothèque (retirer)') : tr('Ajouter à ma bibliothèque Laststream')) + '">' + (on ? ICON.check : ICON.list) + '</button>' +
+    '<button type="button" class="hc-btn' + (on ? ' is-on' : '') + '" data-hclib="' + esc(key) + '" aria-pressed="' + on + '" data-tip="' + lb.tip + '" aria-label="' + lb.label + '">' + lb.icon + '</button>' +
+    laterButtonHTML(key, 'hc-btn') +
     followBtn(key, 'hc-btn') +
     '<button type="button" class="hc-btn hc-sound" data-hcvid hidden data-tip="' + tr('Bande-annonce avec son') + '" aria-label="' + tr('Bande-annonce avec son') + '">' + ICON.sound + '</button>' +
     '<button type="button" class="hc-btn hc-more" data-open="' + esc(key) + '" data-tip="' + tr('Plus d’infos') + '" aria-label="' + tr('Plus d’infos') + '">' + ICON.chev + '</button></div></div>';
@@ -113,7 +126,7 @@ export function openHover(tile) {
     if (d.cinemaSince) { const pl = hv.el.querySelector('.hc-play'); if (pl) pl.remove(); }
     const rates = hv.el.querySelector('.hc-rates');
     const fb = it.vote ? Number(it.vote.replace(',', '.')) * 10 : 0;
-    if (rates) { rates.innerHTML = compactRates(d.ratings, fb); if (!rates.innerHTML) rates.hidden = true; }
+    if (rates) { rates.innerHTML = summaryChip(d.ratings, fb); if (!rates.innerHTML) rates.hidden = true; }
     const meta = hv.el.querySelector('.hc-meta');
     if (meta) meta.innerHTML = hoverMeta(it, d);
     if (d.trailer) {
@@ -124,9 +137,9 @@ export function openHover(tile) {
         sb.dataset.vtitle = tr('Bande-annonce : {name}', { name: it.name });
         if (d.trailerVO) sb.dataset.vo = '1'; else delete sb.dataset.vo;
       }
-      if (!REDUCE && !STILL) {
+      if (!REDUCE && !STILL && ambientOn()) {
         const vbox = hv.el.querySelector('.hc-video');
-        vbox.innerHTML = '<iframe title="' + tr('Aperçu vidéo sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(ambientSrc(d.trailer)) + '"></iframe>';
+        vbox.innerHTML = '<iframe title="' + tr('Aperçu vidéo sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(clipSrc(d.trailer)) + '"></iframe>';
         const fr = vbox.querySelector('iframe');
         fr.addEventListener('load', () => {
           if (token !== hv.token) return;
@@ -136,10 +149,11 @@ export function openHover(tile) {
           hv.unplay = whenPlaying(fr, () => { if (token === hv.token) vbox.classList.add('is-on'); });
           // Les textes de la carte s'estompent pendant la lecture effective (voir playback.js).
           hv.unfade = textFade(hv.el, fr);
+          loopClip(fr);
         }, { once: true });
         // Vidéo indisponible : candidate suivante ; plus aucune, l'aperçu et le bouton son disparaissent.
         hv.unguard = guardAmbient(fr, d, d.trailer, {
-          srcFor: (k) => ambientSrc(k),
+          srcFor: clipSrc,
           onSwap: (next) => {
             if (hv.unplay) { hv.unplay(); hv.unplay = null; }
             vbox.classList.remove('is-on');

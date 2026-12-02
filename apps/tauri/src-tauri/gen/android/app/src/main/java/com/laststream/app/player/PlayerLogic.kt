@@ -12,7 +12,8 @@ data class SkipSegment(val kind: String, val start: Double, val end: Double, val
 
 data class SubtitleSource(val url: String, val lang: String, val label: String)
 
-data class NextEpisodeInfo(val title: String, val still: String?)
+/** `note` : rappel tard le soir (LAST-1703), « Il est 23 h 58 · L’épisode suivant finirait à 0 h 45. On continue ? » ; vide sinon. */
+data class NextEpisodeInfo(val title: String, val still: String?, val note: String = "")
 
 /** Piste audio ou sous-titres exposée par libVLC (`id` -1 : « Désactivé »). */
 data class TrackInfo(val id: Int, val name: String, val lang: String, val selected: Boolean = false)
@@ -51,6 +52,26 @@ enum class AspectMode(val label: String, val vlc: String?) {
 /** Logique pure du lecteur (testée sans Android). */
 object PlayerLogic {
     val RATES = listOf(0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
+
+    /**
+     * Mode nuit (LAST-1683) : libVLC 3 ne charge pas de filtre audio choisi par l'app (ni `--audio-filter` ni option du média),
+     * seul son égaliseur se règle en cours de lecture. Courbe « voix » : les graves (explosions, musique) baissent, la bande
+     * des dialogues (1 à 4 kHz) monte. Gain en dB pour la bande centrée sur `hz`.
+     */
+    fun nightEqAmp(hz: Float): Float = when {
+        hz < 100f -> -9f
+        hz < 200f -> -6f
+        hz < 400f -> -2f
+        hz < 800f -> 1f
+        hz < 1500f -> 3f
+        hz < 3000f -> 5f
+        hz < 6000f -> 4f
+        hz < 12000f -> 1f
+        else -> -1f
+    }
+
+    /** Préamplification du mode nuit : de quoi absorber la bande la plus relevée sans saturer. */
+    const val NIGHT_EQ_PREAMP = -4f
     const val SEEK_STEP_S = 10.0
     const val FALLBACK_TAIL_SECONDS = 25.0
     const val CREDITS_MIN_CONFIDENCE = 0.6
@@ -222,6 +243,12 @@ object PlayerLogic {
     }
 
     /** Début du générique de fin : segment fiable, sinon les 25 dernières secondes. */
+    /** Début du générique quand il est vraiment repéré (sans repli sur les dernières secondes), sinon null. */
+    fun realCreditsStart(segments: List<SkipSegment>, duration: Double): Double? {
+        if (!(duration > 0)) return null
+        return segments.firstOrNull { validCredits(it, duration) }?.start
+    }
+
     fun creditsStart(segments: List<SkipSegment>, duration: Double): Double? {
         if (!(duration > 0)) return null
         segments.firstOrNull { validCredits(it, duration) }?.let { return it.start }

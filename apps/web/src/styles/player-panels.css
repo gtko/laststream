@@ -156,11 +156,12 @@
 .lp-info-ep { margin: 0 0 6px; font-weight: 700; color: var(--soft); }
 .lp-info-rate { margin: 0 0 10px; font-weight: 800; color: var(--accent); }
 .lp-info-syn { margin: 0; line-height: 1.6; color: var(--soft); font-size: 15px; }
-.lp-cast { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
-.lp-cast-i { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-.lp-cast-i img, .lp-cast-i i { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
-.lp-cast-i b { font-size: 12px; line-height: 1.2; }
-.lp-cast-i em { font-style: normal; font-size: 11px; color: var(--dim); line-height: 1.2; }
+.lp-people { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.lp-people-i { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.lp-people-i:hover b, .lp-people-i:focus-visible b { text-decoration: underline; }
+.lp-people-i img, .lp-people-i i { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
+.lp-people-i b { font-size: 12px; line-height: 1.2; }
+.lp-people-i em { font-style: normal; font-size: 11px; color: var(--dim); line-height: 1.2; }
 
 /* Bouton « Ce n'est pas l'intro » sous la pastille de saut */
 .lp-skipno { position: absolute; right: clamp(20px, 4vw, 64px); bottom: 98px; z-index: 5; min-height: 34px; padding: 0 12px; border-radius: 6px; background: rgba(12, 11, 17, 0.7); color: var(--muted); border: 1px solid rgba(255, 255, 255, 0.25); font-size: 12.5px; font-weight: 700; cursor: pointer; }

@@ -84,8 +84,6 @@ Garde-fous :
 - le script refuse de suivre une redirection lors du test de configuration (une redirection vers un hôte distant ferait sortir la configuration chiffrée de la machine) ;
 - la lecture d'une clé par `op read` attend jusqu'à 60 s (premier déverrouillage biométrique de 1Password).
 
-Après la fusion de la pull request : le commit `f35ce4e` (compte local de démo) n'existe que sur le `main` local de ce dépôt et a été repris dans la branche. Réaligner alors le `main` local sur `origin/main` (`git fetch && git reset --hard origin/main`, jamais `git push`) pour ne pas pousser un commit équivalent.
-
 ## Variables d'environnement
 
 Les variables peuvent être passées dans l'environnement ou dans un fichier `.env` à la racine du projet (lu automatiquement, sans dépendance `dotenv`). Un modèle est fourni dans `.env.example`.
@@ -575,6 +573,8 @@ lastAddon peut stocker pour chaque utilisateur sa bibliothèque, sa progression,
 **Limites de débit** (en mémoire, par processus, par IP et par minute) : lectures 300, écritures 120, routes sensibles 10 (`/register`, `/login`, `/password`, `DELETE /account`, `/unlock`, import Stremio). `/login` est aussi limité à 10 tentatives par minute et par nom d'utilisateur.
 
 **Import Stremio.** `POST /user/profiles/:id/import/stremio` lit la bibliothèque d'un compte Stremio (au plus 5000 entrées). Les identifiants Stremio servent une seule fois, ne sont ni stockés ni journalisés.
+
+**Synchro Trakt et Simkl (LAST-1684).** Par profil, sous `/user/profiles/:id/sync` (`:service` = `trakt` ou `simkl`) : `GET` (état), `POST /:service/device` puis `POST /:service/device/poll { pending }` (connexion par code, adaptée à la TV), `PATCH /:service { options }`, `POST /:service/run`, `DELETE /:service` (déliaison + révocation). Les identifiants des applications (`TRAKT_CLIENT_ID`, `TRAKT_CLIENT_SECRET`, `SIMKL_CLIENT_ID`, et `SIMKL_CLIENT_SECRET` seulement pour une application Simkl « Server apps ») se posent dans Administration › Plateforme › Clés des services ou en secrets Worker ; ils ne rejoignent jamais la configuration d'un compte. Simkl utilise OAuth 2.0 « V2 » (code sur simkl.com/pin). Les jetons sont chiffrés en base (table `profile_sync`) et ne sortent jamais du serveur. Chaque service est un `SyncProvider` (`src/sync/trakt.ts`, `src/sync/simkl.ts`) branché sur le même moteur (`run.ts`, `merge.ts`). Règles de fusion : vus en union (jamais retirés), « Ma liste » ↔ watchlist (Simkl : « Plan to Watch ») en fusion à trois voies (un titre vu que le service retire seul de sa watchlist reste dans « Ma liste » ; un titre rangé ailleurs chez Simkl garde son statut), reprises appliquées seulement si plus récentes. Un retrait de « Plan to Watch » passe par `/sync/history/remove` chez Simkl, envoyé seulement pour un titre sans aucun visionnage. Le scrobbling est déduit des `PUT /progress` (start au plus toutes les 10 min, stop quand le titre devient vu), après la réponse, vers chaque service lié.
 
 ## Distribution
 

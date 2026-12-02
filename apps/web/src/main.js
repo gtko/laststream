@@ -1,5 +1,5 @@
 /* Laststream : point d'entrée. Interface du prototype portée en modules ES, backend lastAddon.
- * Routes : #/ (accueil), #/movie/{id}, #/tv/{id}, #/person/{id}, #/services, #/service/{slug}, #/films, #/series, #/documentaires, #/collections[/{catégorie}], #/collection/{id}, #/discover, #/library, #/hidden, #/stats, #/friends, #/friend/{pseudo}, #/ensemble[/{onglet}] (#/parties y redirige), #/party/{id}, #/tv-live, #/emissions, #/emission/{id}, #/calendar, #/settings, #/admin (propriétaire), #/reset/{jeton} (public), #/foyer/{jeton} (invitation au foyer, sans compte).
+ * Routes : #/ (accueil), #/movie/{id}, #/tv/{id}, #/person/{id}, #/services, #/service/{slug}, #/films, #/series, #/documentaires, #/collections[/{catégorie}], #/collection/{id}, #/discover, #/library, #/hidden, #/stats, #/gout, #/friends, #/friend/{pseudo}, #/ensemble[/{onglet}] (#/parties y redirige), #/party/{id}, #/tv-live, #/emissions, #/emission/{id}, #/calendar, #/settings, #/admin (propriétaire), #/reset/{jeton} (public), #/foyer/{jeton} (invitation au foyer, sans compte).
  * ?still désactive les aperçus vidéo. */
 import './demoBoot'; // premier module : en démo, stockage du navigateur remplacé par la mémoire avant toute lecture
 import './shellCompat'; // anciennes coques Windows : initShellComm appelée au chargement (LASTSTREAM-WEB-1)
@@ -12,7 +12,6 @@ import './styles/search.css';
 import './styles/collections.css';
 import './styles/settings.css';
 import './styles/settings-nav.css';
-import './styles/settings-appearance.css';
 import './styles/homeprefs.css';
 import './styles/social.css';
 import './styles/friendRail.css';
@@ -42,7 +41,7 @@ import './styles/downloads-tv.css';
 import { auth, initAuth, isKidProfile, kidSection, offlineWithoutSession, onForumHash, setForumVisitor } from './data/auth';
 import { userStore } from './data/userStore';
 import { settleExternalWatch } from './player/externalWatch';
-import { renderLibrary, renderLibraryPage } from './ui/library.js';
+import { renderLater, renderLibrary, renderLibraryPage } from './ui/library.js';
 import { applyTheme, readTheme } from './data/theme';
 import { applyDeviceMode } from './ui/device.js';
 import { resetToken, runResetFlow } from './ui/reset-ui.js';
@@ -115,7 +114,7 @@ if (resetTok) await runResetFlow(resetTok);
 // Lien de partage public (/t/<code> ou #/t/<code>) : page sans compte, comme l'invitation d'un salon.
 if (!demoMode && !resetTok) {
   const code = shareCodeFrom(location.hash || '', location.pathname || '');
-  if (code && !/^#\/t\//.test(location.hash || '')) {
+  if (code && !(location.hash || '').startsWith('#/t/')) {
     try { history.replaceState(null, '', location.pathname.replace(/\/t\/[^/]*\/?$/, '/') + location.search + '#/t/' + code); } catch (_) { /* adresse inchangée */ }
   }
 }
@@ -127,7 +126,9 @@ const joinPage = !demoMode && (joinRouteOf(location.hash || '') !== null || shar
 if (!demoMode) await initAuth({ anonymous: joinPage });
 // Titres importés résolus en arrière-plan : la bibliothèque se redessine quand ils arrivent.
 settleExternalWatch(); // lecture dans VLC (ou autre) pendant que l'app était fermée : position estimée ou « vu »
-if (userStore.subscribe) userStore.subscribe(() => { renderLibrary(); if (state.kind === 'library') renderLibraryPage(); });
+if (userStore.subscribe) userStore.subscribe(() => { renderLibrary(); renderLater(); if (state.kind === 'library') renderLibraryPage(); });
+// Synchro Trakt du profil (LAST-1684) : chargée à part, après le démarrage.
+if (!joinPage && !demoMode) void import('./data/syncAuto').then((m) => m.startSyncAuto()).catch(() => undefined);
 // L'écran de connexion / de choix du profil (auth-ui, avatars, éditeur) n'est chargé que s'il faut l'afficher.
 // Forum (#/forum…) : lecture libre sans compte (pas d'écran de connexion) ; un compte sans abonnement choisit son profil
 // et y écrit. Toute autre page ramène à la connexion ou à l'abonnement (rechargement).
@@ -150,6 +151,8 @@ setSocialLoader(() => import('./ui/socialBoot.js').then((m) => m.bootSocial()));
 // Pastille des téléchargements en cours (ODY-234) : abonnement permanent, qui démarre le gestionnaire dès le lancement (hors profil enfant).
 startDlBadgeWatch();
 startAndroidBack(); // bouton retour Android : couche, page précédente, puis arrière-plan (LAST-499)
+// Téléphone télécommande (LAST-1690) : un écran déjà appairé (clé SCREEN_KEY de remote/link.ts) se reconnecte, chargé à part.
+try { if (!joinPage && !demoMode && localStorage.getItem('laststream.remote.screen')) import('./remote/screen').then((m) => m.resume(), () => {}); } catch (_) { /* stockage indisponible */ }
 state.curHash = location.hash || '';
 const first = parseRoute();
 if (first && first.kind !== 'friends') {

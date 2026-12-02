@@ -1,4 +1,4 @@
-import { getLangPrefs, LANG_VO, type LangPrefs } from '../data/langPrefs';
+import { getLangPrefs, LANG_VO, type EffectiveLangPrefs, type LangPrefs } from '../data/langPrefs';
 import { NoImdbError, resolveImdbId } from '../data/imdbResolve';
 import { getBandwidthSetting } from '../data/prefs';
 import { episodeIds } from '../data/series';
@@ -386,10 +386,13 @@ const SUPPORTED: readonly Lang[] = ['fr', 'en', 'es', 'de', 'it'];
  *   (`originalLang`, code à deux lettres), sinon `multi` (les sources multi-audio portent la langue apprise) ;
  * - langue principale non gérée hors apprentissage : `original`.
  */
-export function sourceLangFor(lp: LangPrefs, originalLang?: string): Lang {
+export function sourceLangFor(lp: LangPrefs | EffectiveLangPrefs, originalLang?: string): Lang {
   const learning = lp.learn && lp.learnLang !== lp.audio;
-  const want = learning ? lp.learnLang : lp.audio;
+  // Langue retenue pour la série (choix manuel sur un épisode précédent) : elle oriente aussi le choix de la source.
+  const remembered = 'sourceAudio' in lp ? lp.sourceAudio : undefined;
+  const want = learning ? lp.learnLang : remembered || lp.audio;
   if (want === LANG_VO) return 'original';
+  if (remembered && remembered === originalLang?.trim().toLowerCase()) return 'original';
   if (SUPPORTED.includes(want as Lang)) return want as Lang;
   if (!learning) return 'original';
   return originalLang?.trim().toLowerCase() === want ? 'original' : 'multi';

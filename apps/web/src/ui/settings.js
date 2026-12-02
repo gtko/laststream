@@ -16,7 +16,8 @@ import { capHeightOf, capLabel, screenShortSide } from '../sources/resolutionCap
 import { getBufferLevel, setBufferLevel } from '../player/bufferLevel';
 import { currentPlayer, detectPlatform, isExternalChoice, playerOptions } from '../player/external';
 import { shellHasLibvlc } from '../player/shell';
-import { ANIME_AUDIO_CHOICES, ANIME_SUBS_CHOICES, getLangPrefs, LANG_CHOICES, LANG_MAIN, LANG_NONE, LANG_VO, setAnimePrefs, setLangPrefs } from '../data/langPrefs';
+import { getLangPrefs, LANG_CHOICES, LANG_MAIN, LANG_NONE, LANG_VO, setLangPrefs } from '../data/langPrefs';
+import { langRulesCard, langRulesChange, langRulesClick, langRulesToggle } from './settings-langrules.js';
 import { userStore } from '../data/userStore';
 import { auth, canAdmin, isKidProfile, isMainProfile, isProfileLocked, isServerMode, parentalCodeMissing, pushConfig, pushPrefs, saveProfile, signOut } from '../data/auth';
 import { errorText, openLogin, openPicker } from './auth-ui.js';
@@ -32,7 +33,8 @@ import {
   CATEGORIES, card, fieldRow, flip, isOn, navHTML, panelHTML, rowHTML, switchRow,
 } from './settings-ui.js';
 import { bindSettingsNav, syncNav } from './settings-nav.js';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast, toastError } from './dom.js';
+import { ambientOn } from './constants.js';
 import { esc } from './util.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
@@ -57,7 +59,7 @@ const actions = (inner) => '<div class="set-actions">' + inner + '</div>';
 const parentalCard = () => (isServerMode() && isMainProfile() && !isKidProfile() && parentalCodeMissing()
   ? card(tr('Définis un code parental'),
     '<form id="set-parental" class="set-form" autocomplete="off"><p class="set-hint">' + tr('Un profil enfant existe, mais rien n’empêche de le quitter. Choisis un code à 4 chiffres : il sera demandé pour sortir d’un profil enfant, changer de profil ou ouvrir les réglages.') + '</p>' +
-    stackInput(tr('Code parental (4 chiffres)'), '', 'type="password" name="pin" inputmode="numeric" pattern="\d{4}" maxlength="4" required autocomplete="off"') +
+    stackInput(tr('Code parental (4 chiffres)'), '', 'type="password" name="pin" inputmode="numeric" pattern="\\d{4}" maxlength="4" required autocomplete="off"') +
     msgP('set-parental-msg') + actions('<button type="submit" class="btn btn-primary">' + tr('Définir le code') + '</button>') + '</form>')
   : '');
 const adminCard = () => (canAdmin() ? card(tr('Administration'), rowHTML(tr('Console d’administration'), tr('Comptes, performance, caches, modération et réglages du serveur.'), () => '<a class="btn btn-ghost btn-sm" href="#/admin" data-go>' + tr('Administration') + '</a>')) : '');
@@ -82,6 +84,8 @@ function accountPanel() {
       (owner ? '<button type="button" class="btn btn-ghost btn-sm" data-set-switch>' + tr('Changer de profil') + '</button>' : '')) +
     rowHTML(tr('Session'), '', () => '<button type="button" class="btn btn-ghost btn-sm" data-set-logout>' + tr('Se déconnecter') + '</button>') +
     (owner && !auth.isOwner ? rowHTML(tr('Supprimer le compte'), '', () => '<button type="button" class="btn btn-ghost btn-sm sub-danger" data-set-delete>' + tr('Supprimer') + '</button>') : '')) + '<div data-bill-slot></div>' + parentalCard() + adminCard() +
+    // Trakt (LAST-1684) : propre à chaque profil, y compris les profils du foyer.
+    '<div data-sync-slot></div>' +
     (owner ? invitesCard() + householdInvitesCard() : '') + data +
     (owner ? migrationCard() : '');
 }
@@ -176,6 +180,13 @@ function syncPreferredPlayer() {
   anchor.insertAdjacentHTML('afterend', preferredCardHTML());
 }
 
+/** Téléphone télécommande (LAST-1690) : comptes du serveur seulement (l'appairage passe par le compte de l'écran). */
+function remoteCardHTML() {
+  if (!isServerMode()) return '';
+  return card(tr('Télécommande'), rowHTML(tr('Piloter avec mon téléphone'), tr('Un QR code à scanner : ton téléphone devient la télécommande de cet écran, sans compte à saisir.'),
+    () => '<button type="button" class="btn btn-ghost btn-sm" data-remote-open>' + tr('Afficher le QR code') + '</button>'));
+}
+
 function playbackPanel() {
   const platform = detectPlatform();
   const bw = getBandwidthSetting();
@@ -183,8 +194,11 @@ function playbackPanel() {
   const mbps = stored && stored.expiresAt > Date.now() ? (stored.kbps / 1000).toFixed(1).replace('.', ',') + ' Mb/s' : '';
   return card(tr('Lancement'), switchRow(tr('Lancer la meilleure source'), tr('Démarre la lecture sans passer par la liste des sources.'), getAutoplay(), 'data-set-pref="autoplay"') +
     switchRow(tr('Lancer automatiquement après la bande-annonce'), tr('Sur la fiche d’un titre, la bande-annonce se lance puis enchaîne sur la lecture.'),
-      getTrailerAutoplay(isKidProfile()), 'data-set-pref="trailer-autoplay"')) +
-    playerCardHTML(platform) + (showPreferredPlayer(platform) ? preferredCardHTML() : '') + engineCardHTML(platform) +
+      getTrailerAutoplay(isKidProfile()), 'data-set-pref="trailer-autoplay"') +
+    // Propre à l'appareil (données mobiles, TV modeste) : jamais envoyé au compte.
+    switchRow(tr('Bandes-annonces en fond'), tr('Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.'),
+      ambientOn(), 'data-set-pref="ambient"')) +
+    playerCardHTML(platform) + (showPreferredPlayer(platform) ? preferredCardHTML() : '') + engineCardHTML(platform) + remoteCardHTML() +
     card(tr('Résolution'),
       fieldRow(tr('Résolution maximale'), tr('La source choisie d’office, en lecture comme en téléchargement, ne dépasse pas ce plafond tant qu’une source plus légère existe (moins de données). Tu peux toujours choisir une autre source à la main.'), (id) =>
         '<select class="set-input" id="' + id + '" data-set-pref="max-resolution">' + RESOLUTION_CAPS.map((c) => '<option value="' + c + '"' + (c === getResolutionCap() ? ' selected' : '') + '>' + esc(CAP_LABELS[c]) + '</option>').join('') + '</select>') +
@@ -202,14 +216,12 @@ function playbackPanel() {
       switchRow(tr('Passer l’intro'), tr('Saute le générique d’ouverture quand il est repéré.'), getSkipPref('intro'), 'data-set-pref="skip-intro"') +
       switchRow(tr('Passer le récapitulatif'), tr('Saute le « précédemment » quand il est repéré.'), getSkipPref('recap'), 'data-set-pref="skip-recap"') +
       switchRow(tr('Enchaîner l’épisode suivant'), tr('Lance l’épisode suivant à la fin du générique.'), getSkipPref('nextEpisode'), 'data-set-pref="skip-next"') +
+      switchRow(tr('Rappel tard le soir'), tr('Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.'), getSkipPref('lateNight'), 'data-set-pref="skip-late"') +
       switchRow(tr('Passer les épisodes filler (anime)'), tr('L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.'), getSkipPref('filler'), 'data-set-pref="skip-filler"')) +
     downloadsStorageCard();
 }
 
 const langOptions = (value, extra) => extra.map(([c, l]) => [c, l]).concat(LANG_CHOICES).map(([c, l]) => '<option value="' + c + '"' + (c === value ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
-/** L'option « seulement si l'audio n'est pas dans ma langue » n'a d'effet que section activée et sous-titres en langue (ni « Aucun » ni « Forcés »). */
-const animeIfForeignOff = (lp) => !lp.anime.on || lp.anime.subs === 'none' || lp.anime.subs === 'forced';
-const animeSelect = (pref, value, choices, disabled) => (id) => '<select class="set-input" id="' + id + '" data-set-pref="' + pref + '"' + (disabled ? ' disabled' : '') + '>' + choices.map(([c, l]) => '<option value="' + c + '"' + (c === value ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>';
 const langSelect = (pref, value, extra, disabled) => (id) => '<select class="set-input" id="' + id + '" data-set-pref="' + pref + '"' + (disabled ? ' disabled' : '') + '>' + langOptions(value, extra) + '</select>';
 
 /** Niveaux de la mémoire tampon : valeurs du contrat partagé (voir player/bufferLevel.ts). */
@@ -224,11 +236,7 @@ function audioPanel() {
     card(tr('Sous-titres'),
       switchRow(tr('Sous-titres hors langue principale'), tr('Les active quand l’audio n’est pas dans la langue principale.'), lp.subsOn, 'data-set-pref="lang-subs"') +
       fieldRow(tr('Langue des sous-titres'), tr('Pistes du fichier d’abord, puis sous-titres externes.'), langSelect('lang-subtitles', lp.subs, [[LANG_MAIN, tr('Identique à la langue principale')]], !lp.subsOn)), { attrs: 'data-lang-subs-card' }) +
-    card(tr('Anime'),
-      switchRow(tr('Réglages spécifiques aux animes'), tr('Les films et séries qui ne sont pas des animes gardent les réglages ci-dessus. Un anime est un titre classé Animation et d’origine japonaise.'), lp.anime.on, 'data-set-pref="anime-on"') +
-      fieldRow(tr('Langue audio'), tr('Si la piste manque, les réglages généraux s’appliquent.'), animeSelect('anime-audio', lp.anime.audio, ANIME_AUDIO_CHOICES, !lp.anime.on)) +
-      fieldRow(tr('Sous-titres'), '', animeSelect('anime-subs', lp.anime.subs, ANIME_SUBS_CHOICES, !lp.anime.on)) +
-      switchRow(tr('Seulement si l’audio n’est pas dans ma langue'), tr('Désactivé, les sous-titres restent affichés même quand l’audio est dans ta langue.'), lp.anime.ifForeign, 'data-set-pref="anime-iflang"' + (animeIfForeignOff(lp) ? ' disabled' : '')));
+    langRulesCard();
 }
 
 /** Choix du serveur (Android et pages servies par lastAddon) : Laststream par défaut, ou un serveur perso. */
@@ -258,10 +266,12 @@ function sourcesPanelInner() {
   const c = ed.cfg || {};
   const res = c.resolutions || {};
   const maxChoices = [['', tr('Aucune limite')], ['2160p', '4K'], ['1080p', '1080p'], ['720p', '720p']];
-  return '<div id="ms-card"></div>' + card(tr('Addons Stremio'), sourcesHTML() +
-    actions('<button type="button" class="btn btn-ghost btn-sm" data-set-addsrc="upstream">' + tr('Ajouter un addon Stremio') + '</button>' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-set-test="sources">' + tr('Tester les sources') + '</button>') +
-    '<div class="set-tests" id="set-tests-sources" aria-live="polite"></div>', { desc: tr('Les addons interrogés pour trouver des sources. Ils débrident eux-mêmes : la clé de ton débrideur se règle dans l’addon.') }) +
+  return '<div id="ms-card">' + (mediaCards ? mediaCards.mediaServersCardHTML() : '') + '</div>' + card(tr('Extensions Stremio'), sourcesHTML() +
+    actions('<button type="button" class="btn btn-ghost btn-sm" data-set-addsrc="upstream">' + tr('Ajouter une extension') + '</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-set-test="sources">' + tr('Vérifier les extensions') + '</button>') +
+    '<div class="set-tests" id="set-tests-sources" aria-live="polite"></div>' +
+    '<p class="set-hint">' + tr('Après un changement ici, clique sur « Enregistrer » en bas de la page.') + '</p>',
+  { desc: tr('Tu utilises Stremio ? Ajoute l’adresse de tes extensions (addons) : elles cherchent des sources pour chaque film et série. Ton débrideur se règle dans l’extension elle-même.') }) +
     card(tr('Préférences de lecture'),
       fieldRow(tr('Qualité maximale'), tr('Les sources au-dessus de cette qualité sont masquées.'), (id) => '<select class="set-input" id="' + id + '" name="resMax">' +
         maxChoices.map(([v, l]) => '<option value="' + v + '"' + ((res.max || '') === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'));
@@ -272,7 +282,7 @@ function serverFormHTML(cats) {
   const cat = (id) => cats.find((c) => c.id === id);
   return '<form id="set-la" class="set-form" autocomplete="off">' +
     panelHTML(cat('server'), tr('Adresse du serveur. Les clés des services se règlent dans l’administration.'), serverPanelInner()) +
-    panelHTML(cat('sources'), tr('Tes extensions Stremio, dans l’ordre où elles sont interrogées.'), sourcesPanelInner()) +
+    panelHTML(cat('sources'), tr('Où Laststream trouve tes films et séries : ta médiathèque d’abord, puis tes extensions Stremio.'), sourcesPanelInner()) +
     '<div class="set-savebar"><div class="set-savebar-t">' + msgP('set-la-msg', status) +
     '<p class="set-note">' + tr('Les clés sont chiffrées par le serveur ; ce navigateur ne garde que la configuration chiffrée.') + '</p></div>' +
     '<button type="submit" class="btn btn-primary">' + tr('Enregistrer') + '</button></div></form>';
@@ -358,7 +368,23 @@ window.addEventListener('scroll', () => {
 function rerender() {
   const scroll = window.scrollY;
   detailEl.innerHTML = pageHTML();
+  mountLazyCards();
   window.scrollTo(0, scroll);
+}
+
+/** Module de la carte « Ma médiathèque », une fois chargé : la carte est alors posée dès le rendu de la page. */
+let mediaCards = null;
+
+/**
+ * Cartes chargées à la demande (hors budget de démarrage) : « Abonnement de soutien » et « Ma médiathèque ».
+ * À rappeler après CHAQUE rendu de la page : `rerender()` remplace tout le contenu, emplacements compris. Sans cela,
+ * la carte des serveurs de médias disparaissait dès que la configuration du serveur finissait de charger (LAST-1675).
+ */
+function mountLazyCards() {
+  if (isServerMode()) void import('./subscribe-ui.js').then((m) => m.refreshBillingCard()).catch(() => undefined);
+  if (isServerMode()) void import('./syncTrakt.js').then((m) => m.mountSyncCard()).catch(() => undefined);
+  if (!detailEl.querySelector('#ms-card')) return;
+  void import('./settings-media.js').then((m) => { mediaCards = m; m.mountMediaServers(); }).catch(() => undefined);
 }
 
 /** Efface la clé de débrideur résiduelle de la configuration serveur (jamais affichée), sans toucher au reste. */
@@ -412,10 +438,7 @@ export async function showSettings() {
   detailEl.innerHTML = pageHTML();
   const h1 = detailEl.querySelector('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
-  // Carte « Abonnement de soutien » : module chargé à la demande (hors budget de démarrage).
-  if (isServerMode()) void import('./subscribe-ui.js').then((m) => m.refreshBillingCard());
-  // Carte « Mes serveurs de médias » : module chargé à la demande (hors budget de démarrage).
-  void import('./settings-media.js').then((m) => m.mountMediaServers()).catch(() => undefined);
+  mountLazyCards();
   if (isServerMode() && isMainProfile() && !isProfileLocked()) {
     refreshInvites();
     void refreshHouseholdInvites();
@@ -536,21 +559,20 @@ function applyToggle(pref, on) {
   // Mises à jour de l'interface : réglages propres à l'appareil, jamais envoyés au compte.
   if (pref === 'uiupdate-notify') { setUiUpdateNotify(on); return; }
   if (pref === 'uiupdate-auto') { setUiUpdateAuto(on); return; }
+  if (pref === 'ambient') { try { localStorage.setItem('laststream.ambient', on ? '1' : '0'); } catch (_) { /* stockage indisponible */ } return; }
   setTimeout(pushPrefs, 0);
   if (pref === 'autoplay') setAutoplay(on);
   else if (pref === 'skip-intro') setSkipPref('intro', on);
   else if (pref === 'skip-recap') setSkipPref('recap', on);
   else if (pref === 'skip-next') setSkipPref('nextEpisode', on);
   else if (pref === 'skip-filler') setSkipPref('filler', on);
+  else if (pref === 'skip-late') setSkipPref('lateNight', on);
   else if (pref === 'trailer-autoplay') setTrailerAutoplay(on);
   else if (pref === 'dl-wifi' || pref === 'dl-after') applyDownloadToggle(pref, on);
   else if (pref === 'lang-subs') {
     setLangPrefs({ subsOn: on });
     syncLangRows();
-  } else if (pref === 'anime-on' || pref === 'anime-iflang') {
-    setAnimePrefs(pref === 'anime-on' ? { on } : { ifForeign: on });
-    syncLangRows();
-  }
+  } else langRulesToggle(pref, on);
 }
 
 /** La liste de la langue des sous-titres se grise avec son interrupteur. */
@@ -558,12 +580,6 @@ function syncLangRows() {
   const lp = getLangPrefs();
   const subs = detailEl.querySelector('[data-set-pref="lang-subtitles"]');
   if (subs) subs.disabled = !lp.subsOn;
-  for (const k of ['anime-audio', 'anime-subs']) {
-    const el = detailEl.querySelector('[data-set-pref="' + k + '"]');
-    if (el) el.disabled = !lp.anime.on;
-  }
-  const ifForeign = detailEl.querySelector('[data-set-pref="anime-iflang"]');
-  if (ifForeign) ifForeign.disabled = animeIfForeignOff(lp);
 }
 
 // ---------- Événements (délégués, limités à la page) ----------
@@ -572,6 +588,11 @@ detailEl.addEventListener('click', async (e) => {
   if (!(t instanceof Element) || !t.closest('.set-page')) return;
   const cat = t.closest('[data-set-cat]');
   if (cat) { e.preventDefault(); goCategory(cat.dataset.setCat); return; }
+  const remoteBtn = t.closest('[data-remote-open]');
+  if (remoteBtn) {
+    void import('./remoteDialog.js').then((m) => m.openRemoteDialog(remoteBtn)).catch((err) => toastError(tr('Télécommande indisponible.'), err, 'telecommande'));
+    return;
+  }
   const tg = t.closest('[data-set-toggle]');
   if (tg) {
     e.preventDefault();
@@ -610,6 +631,7 @@ detailEl.addEventListener('click', async (e) => {
     if (msg) msg.textContent = kbps ? tr('Débit mesuré : {v} Mb/s (gardé 24 h).', { v: (kbps / 1000).toFixed(1).replace('.', ',') }) : tr('Mesure impossible : vérifie ta connexion.');
     return;
   }
+  if (langRulesClick(t)) { e.preventDefault(); return; }
   if (t.closest('[data-set-login]')) { e.preventDefault(); openLogin(); return; }
   if (t.closest('[data-set-switch]')) { e.preventDefault(); openPicker(); return; }
   if (t.closest('[data-set-logout]')) { e.preventDefault(); await signOut(); location.hash = '#/'; location.reload(); return; }
@@ -630,8 +652,7 @@ detailEl.addEventListener('change', (e) => {
   if (p === 'lang-audio') setLangPrefs({ audio: t.value });
   else if (p === 'lang-audio2') setLangPrefs({ audio2: t.value });
   else if (p === 'lang-subtitles') setLangPrefs({ subs: t.value });
-  else if (p === 'anime-audio') setAnimePrefs({ audio: t.value });
-  else if (p === 'anime-subs') { setAnimePrefs({ subs: t.value }); syncLangRows(); }
+  else if (langRulesChange(t)) { /* règles de langue par genre */ }
   else if (p === 'buffer-level') setBufferLevel(t.value);
   else if (p === 'bandwidth') setBandwidthSetting(t.value === 'auto' ? 'auto' : Number(t.value));
   else if (p === 'max-resolution') {

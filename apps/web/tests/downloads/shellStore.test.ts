@@ -394,7 +394,7 @@ describe('magasin de la coque : fichier', () => {
     let release: (() => void) | undefined;
     const shell = fakeShell((event, a) => {
       if (event === 'download-finalize') {
-        release = () => shell.emit('download-finalize', { ok: true, path: 'C:\v\dl-big.mkv', size: 3 });
+        release = () => shell.emit('download-finalize', { ok: true, path: 'C:\\v\\dl-big.mkv', size: 3 });
         return SILENT;
       }
       return inner(event, a);

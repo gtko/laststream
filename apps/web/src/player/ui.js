@@ -27,6 +27,8 @@ const PANEL_ALIAS = { audio: 'tracks', subtitles: 'tracks', speed: 'settings' };
 const REMAIN_KEY = 'laststream.player.remaining';
 const MARK_LABEL = { intro: tr('Intro'), recap: tr('Récap'), credits: tr('Générique'), postcredits: tr('Scène post-générique'), preview: tr('Aperçu') };
 const CINEMA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9M12.4 3.4l3.1 4M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>';
+// Visage dans un cadre de visée : « Qui est à l'écran ? » (LAST-1692).
+const WHO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="10" r="3"/><path d="M7 18c.8-2.300 2.700-3.500 5-3.500s4.200 1.200 5 3.500"/></svg>';
 // Crochets [ ] : début et fin d'un segment à marquer sur la barre.
 const MARK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3M9 12h6"/></svg>';
 const SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>';
@@ -52,7 +54,7 @@ function skeleton() {
     '<div class="lp-top">' +
       btn('close', LI.back, tr('Retour (Échap)'), ' data-role="back"', 'lp-close') +
       '<div class="lp-heading"><p class="lp-title"></p><p class="lp-sub"></p></div>' +
-      '<div class="lp-top-r">' + btn('party', LI.people, tr('Watch party'), ' data-role="party" hidden') + btn('minimize', LI.mini, tr('Réduire le lecteur (I)'), ' data-role="mini" hidden') + btn('feedback', LI.feedback, tr('Signaler un problème'), ' data-role="feedback" hidden') + btn('info', LI.info, tr('Infos')) + btn('pip', LI.pip, tr('Image dans l’image (P)'), ' data-role="pip"') + btn('cast', LI.cast, tr('Caster'), ' data-role="cast" hidden') + btn('panel:settings', LI.gear, tr('Réglages (vitesse, options)'), ' data-role="speed"') + '</div>' +
+      '<div class="lp-top-r">' + btn('party', LI.people, tr('Watch party'), ' data-role="party" hidden') + btn('minimize', LI.mini, tr('Réduire le lecteur (I)'), ' data-role="mini" hidden') + btn('feedback', LI.feedback, tr('Signaler un problème'), ' data-role="feedback" hidden') + btn('who', WHO_ICON, tr('Qui est à l’écran ?'), ' data-role="who" hidden') + btn('info', LI.info, tr('Infos')) + btn('pip', LI.pip, tr('Image dans l’image (P)'), ' data-role="pip"') + btn('cast', LI.cast, tr('Caster'), ' data-role="cast" hidden') + btn('panel:settings', LI.gear, tr('Réglages (vitesse, options)'), ' data-role="speed"') + '</div>' +
     '</div>' +
     '<div class="lp-center">' +
       btn('back10', LI.back10, tr('Reculer de 10 s'), '', 'lp-big') + btn('toggle-play', LI.play, tr('Lecture / pause (Espace)'), ' data-role="bigplay"', 'lp-big lp-huge') + btn('fwd10', LI.fwd10, tr('Avancer de 10 s'), '', 'lp-big') +
@@ -75,6 +77,7 @@ function skeleton() {
           '<span class="lp-vol">' + btn('mute', LI.vol, tr('Couper le son (M)'), ' data-role="mute"') +
           '<input class="lp-vslider" type="range" min="0" max="100" step="5" value="100" aria-label="' + tr('Volume') + '"></span>' +
           '<button type="button" class="lp-time" data-act="toggle-remaining" aria-label="' + tr('Afficher le temps restant') + '" data-tip="' + tr('Temps écoulé / restant') + '">0:00 / 0:00</button>' +
+          '<span class="lp-ends" aria-live="off" hidden></span>' +
         '</div>' +
         '<div class="lp-grp lp-grp-r">' +
           tbtn('next', LI.next, tr('Épisode suivant'), ' data-role="next" hidden') +
@@ -564,9 +567,10 @@ export function createPlayerUI(h) {
       q('[data-role="pip"]').classList.toggle('is-active', !!st.pip);
       if (st.paused) root.classList.add('is-ui');
       else if (resumed) wake();
-      // Écran de pause : après 8 s à l'arrêt (hors panneau ouvert).
-      if (st.paused && pauseInfo && !panelName) {
-        if (!pauseTimer) pauseTimer = setTimeout(() => { if (last && last.paused && !panelName) q('.lp-pause').hidden = false; }, 8000);
+      // Écran de pause : après 8 s à l'arrêt (hors panneau ouvert et hors « Qui est à l'écran ? », qui montre l'image).
+      const who = root.classList.contains('is-who');
+      if (st.paused && pauseInfo && !panelName && !who) {
+        if (!pauseTimer) pauseTimer = setTimeout(() => { if (last && last.paused && !panelName && !root.classList.contains('is-who')) q('.lp-pause').hidden = false; }, 8000);
       } else {
         clearTimeout(pauseTimer);
         pauseTimer = null;
@@ -745,6 +749,8 @@ export function createPlayerUI(h) {
       q('[data-role="next"]').hidden = !hasNext;
     },
     setPipAvailable(ok) { q('[data-role="pip"]').hidden = !ok; },
+    /** « Qui est à l'écran ? » : lecteur web avec un casting illustré (voir sessionWho.js). */
+    setWhoAvailable(ok) { q('[data-role="who"]').hidden = !ok; },
     /** Bouton « Caster » : un appareil Chromecast est visible et la source est lue dans la page. */
     setCastAvailable(ok) { q('[data-role="cast"]').hidden = !ok; },
     /** Écran de diffusion : { label, time, duration, paused, backdrop } pendant la lecture sur le téléviseur, null sinon. */
@@ -775,11 +781,18 @@ export function createPlayerUI(h) {
       // Focus prêt pour la télécommande (Entrée) dès l'apparition, sans voler le focus d'un panneau ou d'une fenêtre ouverts.
       if (wasHidden && !panelName && !document.querySelector('#modal:not([hidden])')) b.focus({ preventScroll: true });
     },
-    /** Carte « épisode suivant » : { title, still, countdown, ratio }. */
+    /** « Fin à 23 h 52 » à côté du temps (LAST-1703) ; texte vide : masqué. Réécrit seulement quand la minute change. */
+    setEndsAt(text) {
+      const el = q('.lp-ends');
+      if (el.textContent !== text) el.textContent = text;
+      el.hidden = !text;
+    },
+    /** Carte « épisode suivant » : { title, still, countdown, ratio, kicker?, playLabel?, note?, late? }. `late` : rappel du soir, « On continue » / « Arrêter là ». */
     setNextCard(card) {
       const el = q('.lp-next');
-      if (!card) { el.hidden = true; el.dataset.key = ''; return; }
-      const key = [card.title, card.still, card.countdown, card.kicker].join('|');
+      if (!card) { el.hidden = true; el.dataset.key = ''; el.classList.remove('is-late'); return; }
+      const key = [card.title, card.still, card.countdown, card.kicker, card.note].join('|');
+      const lateNew = !!card.late && !el.classList.contains('is-late');
       if (el.dataset.key !== key) {
         el.dataset.key = key;
         const r = 20;
@@ -789,9 +802,16 @@ export function createPlayerUI(h) {
           : '';
         el.innerHTML = '<span class="lp-next-still">' + (card.still ? '<img src="' + esc(card.still) + '" alt="">' : '') + ring + '</span>' +
           '<div class="lp-next-body"><p class="lp-next-k">' + esc(card.kicker || tr('Épisode suivant')) + '</p><p class="lp-next-t">' + esc(card.title) + '</p>' +
-          '<div class="lp-next-actions"><button type="button" class="btn btn-primary" data-act="next" aria-label="' + tr('Lire maintenant') + ' ' + (card.playLabel ? tr('la partie suivante') : tr('l’épisode suivant')) + '">' + LI.next + esc(card.playLabel || tr('Lire maintenant')) + '</button><button type="button" class="btn btn-ghost" data-act="next-dismiss" aria-label="' + tr('Regarder le générique') + '">' + tr('Générique') + '</button></div></div>';
+          (card.note ? '<p class="lp-next-note">' + esc(card.note) + '</p>' : '') +
+          '<div class="lp-next-actions"><button type="button" class="btn btn-primary" data-act="next" aria-label="' + esc(card.late ? tr('On continue avec l’épisode suivant') : tr('Lire maintenant') + ' ' + (card.playLabel ? tr('la partie suivante') : tr('l’épisode suivant'))) + '">' + LI.next + esc(card.playLabel || tr('Lire maintenant')) + '</button>' +
+          (card.late
+            ? '<button type="button" class="btn btn-ghost" data-act="close" aria-label="' + tr('Arrêter là pour ce soir') + '">' + tr('Arrêter là') + '</button>'
+            : '<button type="button" class="btn btn-ghost" data-act="next-dismiss" aria-label="' + tr('Regarder le générique') + '">' + tr('Générique') + '</button>') + '</div></div>';
       }
+      el.classList.toggle('is-late', !!card.late);
       el.hidden = false;
+      // Rappel du soir : « On continue » prêt pour la télécommande (OK), sans voler le focus d'un panneau ou d'une fenêtre.
+      if (lateNew && !panelName && !document.querySelector('#modal:not([hidden])')) { const b = el.querySelector('[data-act="next"]'); if (b) b.focus({ preventScroll: true }); }
     },
     /** Films, au générique : « Plus d'infos » et « Recommandés ». */
     setEndRow(show) {

@@ -35,6 +35,7 @@ const BASE64_STEP = 0x8000;
 const REPLIES = [
   'download-folder-get',
   'download-folder-pick',
+  'download-folder-reveal',
   'download-open',
   'download-write',
   'download-truncate',
@@ -108,7 +109,8 @@ function orphansCleared(b: Bridge, method: string): Promise<boolean> {
 }
 
 /** Une commande, après les précédentes. Résout la réponse brute de la coque (`{ok, ...}`). */
-function call(
+/** Commande au pont de la coque, avec délai ; exportée pour `shellReveal.ts` (chargé à la demande). */
+export function call(
   t: ShellTransport,
   method: string,
   params?: object,
@@ -212,7 +214,7 @@ function withDeadline<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
 const defaultShell: GetShell = () => (isShellEnvironment() ? connectShell() : Promise.resolve(null));
 
 /** Transport WebView2 prêt, sinon erreur de stockage (Qt et hors coque ne portent pas ces commandes). */
-async function webviewOf(getShell: GetShell): Promise<ShellTransport> {
+export async function webviewOf(getShell: GetShell = defaultShell): Promise<ShellTransport> {
   let t: ShellTransport | null;
   try {
     t = await getShell();

@@ -58,8 +58,9 @@ export function effectiveSubMode() {
 /** Contexte du choix de pistes : langue d'origine du titre, mémoire de ce titre, capacités du moteur. */
 export function trackContext() {
   const p = S.P;
-  const mem = getMemory(p.req.key);
   const lp = activeLangPrefs();
+  // « Toujours dans ma langue » : les langues retenues pour la série ne s'appliquent pas.
+  const mem = lp.useMemory === false ? {} : getMemory(p.req.key);
   return {
     originalLang: originalLangOf(p),
     unknownAudioLang: p.view && p.view.hasFrench && (lp.audio === 'fr' || lp.native === 'fr') ? 'fr' : '',

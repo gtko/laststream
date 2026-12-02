@@ -28,6 +28,9 @@ const MEMORY_TTL_MS = 3600e3;
 const SPARQL_URL = 'https://query.wikidata.org/sparql';
 const ARCHIVE_METADATA = 'https://archive.org/metadata/';
 const ARCHIVE_DOWNLOAD = 'https://archive.org/download/';
+const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
+/** Titres Commons demandés par appel à l'API (limite de l'API pour un client sans droits). */
+const COMMONS_BATCH = 50;
 /** Identification exigée par Wikimedia pour les clients automatiques. */
 const USER_AGENT = 'Laststream/1.0 (https://laststream.app; classiques libres)';
 const IMDB_ID = /^tt\d{5,10}$/;
@@ -38,6 +41,8 @@ const ARCHIVE_CONCURRENCY = 6;
 const ARCHIVE_MAX_LOOKUPS = 2000;
 /** En dessous, un MP4 est un extrait ; au-dessus, un fichier anormal. */
 const ARCHIVE_MIN_BYTES = 5e6;
+/** Fichiers vidéo d'origine d'un élément Archive (plusieurs : film découpé en parties). */
+const ORIGINAL_VIDEO = /\.(mp4|m4v|mpe?g|avi|mkv|mov|ogv|webm|wmv|flv|divx)$/i;
 const ARCHIVE_MAX_BYTES = 8e9;
 const PAGE_SIZE = 20;
 
@@ -54,10 +59,35 @@ export interface LibreFilm {
   /** Fichier MP4 retenu dans cet élément, et sa taille. */
   archiveFile?: string;
   archiveSize?: number;
+  /** Image et durée du MP4 Archive (0 : inconnues). Absentes : fiche lue avant LAST-1678, à relire. */
+  archiveHeight?: number;
+  archiveWidth?: number;
+  archiveDuration?: number;
+  /** Image, taille et durée de la vidéo Commons (0 : inconnues), lues dans l'API Commons. */
+  commonsHeight?: number;
+  commonsWidth?: number;
+  commonsSize?: number;
+  commonsDuration?: number;
+  /**
+   * Version lisible d'une vidéo Commons en Ogg Theora (plus lue par Chrome, Edge ni Safari) : meilleure conversion WebM
+   * que Commons fabrique lui-même (upload.wikimedia.org). Absente : l'original est lu tel quel.
+   */
+  commonsPlay?: string;
+}
+
+/** Fichier vidéo retenu dans une fiche Archive : taille, image et durée (0 quand la fiche ne les donne pas). */
+export interface ArchiveFile {
+  name: string;
+  size: number;
+  height: number;
+  width: number;
+  duration: number;
 }
 
 export interface LibresIndex {
   version: 1;
+  /** 2 : index avec image, durée et conversions WebM (LAST-1678). Absent : index plus ancien, reconstruit au prochain Cron. */
+  schema?: 2;
   generatedAt: number;
   /** Dernière année de publication admise (règle américaine). */
   publishedUpTo: number;
@@ -72,14 +102,21 @@ export function libreBounds(now: number): { publishedUpTo: number; deathUpTo: nu
   return { publishedUpTo: year - 96, deathUpTo: year - 71 };
 }
 
-/** Requête SPARQL : une ligne par (film, vidéo ou élément Archive, date, auteur). Le filtre des auteurs se fait ici, en code. */
+/**
+ * Requête SPARQL : une ligne par (film, vidéo ou élément Archive, date, auteur). Le filtre des auteurs se fait ici, en code.
+ * L'ordre est imposé (optimiseur coupé) : partir des vidéos et des éléments Archive, puis garder les films. Laissé à
+ * l'optimiseur, Wikidata parcourt d'abord tous les films ayant un IMDb et dépasse sa limite de 60 s (LAST-1678).
+ */
 function libresQuery(publishedUpTo: number): string {
   return `SELECT ?film ?imdb ?tmdb ?video ?ia ?date ?links ?author ?death WHERE {
-  VALUES ?kind { wd:Q11424 wd:Q24862 wd:Q202866 wd:Q226730 wd:Q93204 }
-  ?film wdt:P31 ?kind ; wdt:P345 ?imdb ; wdt:P577 ?date ; wikibase:sitelinks ?links .
-  FILTER(YEAR(?date) <= ${publishedUpTo})
+  hint:Query hint:optimizer "None" .
   { ?film p:P10 ?st . ?st ps:P10 ?video . FILTER NOT EXISTS { ?st pq:P3831 wd:Q622550 } }
   UNION { ?film wdt:P724 ?ia }
+  ?film wdt:P31 ?kind .
+  VALUES ?kind { wd:Q11424 wd:Q24862 wd:Q202866 wd:Q226730 wd:Q93204 }
+  ?film wdt:P577 ?date .
+  FILTER(YEAR(?date) <= ${publishedUpTo})
+  ?film wdt:P345 ?imdb ; wikibase:sitelinks ?links .
   OPTIONAL { ?film wdt:P4947 ?tmdb }
   OPTIONAL { ?film wdt:P57|wdt:P58|wdt:P86 ?author . OPTIONAL { ?author wdt:P570 ?death } }
 }`;
@@ -184,20 +221,105 @@ export function parseLibres(json: unknown, now: number): LibreFilm[] {
 
 /**
  * Fichier MP4 à lire dans une fiche Archive (`/metadata/<id>`) : le plus lourd des MP4 entre 5 Mo et 8 Go, hors
- * bande-annonce. Élément retiré (`is_dark`) ou sans MP4 utilisable : undefined.
+ * bande-annonce. Élément retiré (`is_dark`), découpé en plusieurs fichiers d'origine ou sans MP4 utilisable : undefined.
  */
-export function pickArchiveFile(json: unknown): { name: string; size: number } | undefined {
+export function pickArchiveFile(json: unknown): ArchiveFile | undefined {
   if (!isRecord(json) || json.is_dark === true || !Array.isArray(json.files)) return undefined;
-  let best: { name: string; size: number } | undefined;
+  // Film découpé en plusieurs fichiers (Nosferatu en 5 parties) : un seul MP4 n'en serait qu'un morceau, l'élément est écarté.
+  const parts = json.files.filter(
+    (file) => isRecord(file) && file.source === 'original' && typeof file.name === 'string' && ORIGINAL_VIDEO.test(file.name) && !/trailer|bande[-_ ]?annonce/i.test(file.name),
+  );
+  if (parts.length > 1) return undefined;
+  let best: ArchiveFile | undefined;
   for (const file of json.files) {
     if (!isRecord(file) || typeof file.name !== 'string') continue;
     const name = file.name;
     if (!/\.mp4$/i.test(name) || /trailer|bande[-_ ]?annonce/i.test(name) || name.includes('/')) continue;
     const size = Number(file.size);
     if (!Number.isFinite(size) || size < ARCHIVE_MIN_BYTES || size > ARCHIVE_MAX_BYTES) continue;
-    if (best === undefined || size > best.size) best = { name, size };
+    if (best === undefined || size > best.size) best = { name, size, height: positive(file.height), width: positive(file.width), duration: durationOf(file.length) };
   }
   return best;
+}
+
+/** Nombre strictement positif lu dans une chaîne ou un nombre, sinon 0. */
+const positive = (value: unknown): number => {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+
+/** Durée Archive : secondes (« 5162.33 ») ou « h:mm:ss » / « mm:ss ». 0 si illisible. */
+function durationOf(value: unknown): number {
+  if (typeof value === 'number') return positive(value);
+  if (typeof value !== 'string') return 0;
+  if (/^\d+(\.\d+)?$/.test(value)) return positive(value);
+  const parts = value.split(':');
+  if (parts.length < 2 || parts.length > 3 || !parts.every((p) => /^\d+(\.\d+)?$/.test(p))) return 0;
+  return Math.round(parts.reduce((total, part) => total * 60 + Number(part), 0));
+}
+
+/** Titre Commons (« File:Nom.webm ») d'une URL Special:FilePath. */
+const commonsTitle = (url: string): string => 'File:' + decodeURIComponent(url.split('/Special:FilePath/')[1] ?? '').replace(/_/g, ' ');
+
+interface CommonsInfo {
+  height: number;
+  width: number;
+  size: number;
+  duration: number;
+  /** Conversion WebM à lire à la place d'un original Ogg (voir `LibreFilm.commonsPlay`). */
+  play?: string;
+}
+
+/** Meilleure conversion WebM d'un original Ogg (hauteur la plus grande), servie par upload.wikimedia.org. */
+function bestWebmDerivative(derivatives: unknown): { src: string; height: number } | undefined {
+  if (!Array.isArray(derivatives)) return undefined;
+  let best: { src: string; height: number } | undefined;
+  for (const d of derivatives) {
+    if (!isRecord(d) || typeof d.src !== 'string' || typeof d.type !== 'string' || !d.type.startsWith('video/webm')) continue;
+    let src: URL;
+    try {
+      src = new URL(d.src);
+    } catch {
+      continue;
+    }
+    if (src.hostname !== 'upload.wikimedia.org') continue;
+    src.protocol = 'https:';
+    const height = positive(d.height);
+    if (best === undefined || height > best.height) best = { src: src.toString(), height };
+  }
+  return best;
+}
+
+/** Réponse `prop=videoinfo` de l'API Commons → titre normalisé → image, taille, durée (et conversion WebM d'un Ogg). */
+export function parseCommonsInfo(json: unknown): Map<string, CommonsInfo> {
+  const out = new Map<string, CommonsInfo>();
+  const query = isRecord(json) && isRecord(json.query) ? json.query : undefined;
+  const pages = query !== undefined && isRecord(query.pages) ? Object.values(query.pages) : [];
+  for (const page of pages) {
+    if (!isRecord(page) || typeof page.title !== 'string' || !Array.isArray(page.videoinfo)) continue;
+    const info = page.videoinfo[0];
+    if (!isRecord(info)) continue;
+    const entry: CommonsInfo = { height: positive(info.height), width: positive(info.width), size: positive(info.size), duration: Math.round(positive(info.duration)) };
+    if (/\.og[gv]$/i.test(page.title)) {
+      // Ogg Theora : plus lu par les navigateurs. Sans conversion WebM, l'entrée n'est pas gardée (vidéo écartée).
+      const webm = bestWebmDerivative(info.derivatives);
+      if (webm === undefined) continue;
+      entry.play = webm.src;
+      // La taille de la conversion n'est pas donnée : seule l'image change, la durée reste.
+      entry.height = webm.height > 0 ? webm.height : Math.min(entry.height, 480);
+      entry.width = 0;
+      entry.size = 0;
+    }
+    out.set(page.title, entry);
+  }
+  // Titres demandés avec « _ » ou une casse différente : l'API les renvoie sous leur forme normalisée.
+  const normalized = query !== undefined && Array.isArray(query.normalized) ? query.normalized : [];
+  for (const entry of normalized) {
+    if (!isRecord(entry) || typeof entry.from !== 'string' || typeof entry.to !== 'string') continue;
+    const found = out.get(entry.to);
+    if (found !== undefined) out.set(entry.from, found);
+  }
+  return out;
 }
 
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
@@ -216,9 +338,12 @@ async function getJson(fetchFn: FetchFn, url: string, timeoutMs: number): Promis
  * sont lus (6 en parallèle, 2000 au plus). Un film sans vidéo lisible (ni Commons, ni MP4 Archive) est retiré.
  */
 async function resolveArchiveFiles(films: LibreFilm[], fetchFn: FetchFn, previous?: LibresIndex): Promise<LibreFilm[]> {
-  const known = new Map<string, { name: string; size: number }>();
+  const known = new Map<string, ArchiveFile>();
   for (const film of previous?.films ?? []) {
-    if (film.archive !== undefined && film.archiveFile !== undefined) known.set(film.archive, { name: film.archiveFile, size: film.archiveSize ?? 0 });
+    // Une fiche lue avant que l'index garde l'image et la durée est relue une fois.
+    if (film.archive !== undefined && film.archiveFile !== undefined && film.archiveHeight !== undefined) {
+      known.set(film.archive, { name: film.archiveFile, size: film.archiveSize ?? 0, height: film.archiveHeight, width: film.archiveWidth ?? 0, duration: film.archiveDuration ?? 0 });
+    }
   }
   const todo = films.filter((film) => film.archive !== undefined && !known.has(film.archive)).slice(0, ARCHIVE_MAX_LOOKUPS);
   for (let i = 0; i < todo.length; i += ARCHIVE_CONCURRENCY) {
@@ -241,6 +366,9 @@ async function resolveArchiveFiles(films: LibreFilm[], fetchFn: FetchFn, previou
     if (file !== undefined) {
       next.archiveFile = file.name;
       if (file.size > 0) next.archiveSize = file.size;
+      next.archiveHeight = file.height;
+      next.archiveWidth = file.width;
+      next.archiveDuration = file.duration;
     } else {
       delete next.archive;
     }
@@ -250,12 +378,63 @@ async function resolveArchiveFiles(films: LibreFilm[], fetchFn: FetchFn, previou
   return out;
 }
 
-/** Construit l'index complet : requête Wikidata, règle « libre partout », fichiers Archive. */
+/**
+ * Image, taille et durée des vidéos Commons (API Commons, 50 titres par appel). Une vidéo déjà décrite dans l'index
+ * précédent est reprise. Un appel en échec laisse les films sans ces informations : la vidéo reste proposée.
+ */
+async function resolveCommonsInfo(films: LibreFilm[], fetchFn: FetchFn, previous?: LibresIndex): Promise<LibreFilm[]> {
+  const known = new Map<string, CommonsInfo>();
+  for (const film of previous?.films ?? []) {
+    if (film.commons !== undefined && film.commonsHeight !== undefined) {
+      const info: CommonsInfo = { height: film.commonsHeight, width: film.commonsWidth ?? 0, size: film.commonsSize ?? 0, duration: film.commonsDuration ?? 0 };
+      if (film.commonsPlay !== undefined) info.play = film.commonsPlay;
+      known.set(film.commons, info);
+    }
+  }
+  const todo = [...new Set(films.flatMap((film) => (film.commons !== undefined && !known.has(film.commons) ? [film.commons] : [])))];
+  for (let i = 0; i < todo.length; i += COMMONS_BATCH) {
+    const batch = todo.slice(i, i + COMMONS_BATCH);
+    const titles = batch.map(commonsTitle).join('|');
+    const url = `${COMMONS_API}?action=query&format=json&prop=videoinfo&viprop=size|derivatives&titles=${encodeURIComponent(titles)}`;
+    try {
+      const infos = parseCommonsInfo(await getJson(fetchFn, url, 20_000));
+      for (const video of batch) {
+        const info = infos.get(commonsTitle(video));
+        if (info !== undefined) known.set(video, info);
+      }
+    } catch {
+      // API Commons indisponible : ces vidéos restent sans image ni durée jusqu'à la prochaine reconstruction.
+    }
+  }
+  const out: LibreFilm[] = [];
+  for (const film of films) {
+    const info = film.commons === undefined ? undefined : known.get(film.commons);
+    if (info !== undefined) {
+      const next: LibreFilm = { ...film, commonsHeight: info.height, commonsWidth: info.width, commonsSize: info.size, commonsDuration: info.duration };
+      if (info.play !== undefined) next.commonsPlay = info.play;
+      out.push(next);
+      continue;
+    }
+    // Ogg sans conversion lisible (ou non décrit par l'API) : la vidéo Commons n'est pas proposée.
+    if (film.commons !== undefined && /\.og[gv]$/i.test(film.commons)) {
+      const next: LibreFilm = { ...film };
+      delete next.commons;
+      if (next.archive === undefined) continue;
+      out.push(next);
+      continue;
+    }
+    out.push(film);
+  }
+  return out;
+}
+
+/** Construit l'index complet : requête Wikidata, règle « libre partout », fichiers Archive, informations Commons. */
 export async function buildLibresIndex(fetchFn: FetchFn, now: number, previous?: LibresIndex): Promise<LibresIndex> {
   const bounds = libreBounds(now);
   const url = `${SPARQL_URL}?format=json&query=${encodeURIComponent(libresQuery(bounds.publishedUpTo))}`;
   const films = parseLibres(await getJson(fetchFn, url, 90_000), now);
-  return { version: 1, generatedAt: now, ...bounds, films: await resolveArchiveFiles(films, fetchFn, previous) };
+  const withArchive = await resolveArchiveFiles(films, fetchFn, previous);
+  return { version: 1, schema: 2, generatedAt: now, ...bounds, films: await resolveCommonsInfo(withArchive, fetchFn, previous) };
 }
 
 /** Index lu dans un corps stocké, ou undefined s'il est illisible. */
@@ -271,23 +450,60 @@ function parseLibresIndex(body: string): LibresIndex | undefined {
 
 // ---------- Streams ----------
 
-/** Champs `laststream` attendus par l'app (data/stream.ts) : film muet ou ancien, langue d'origine, qualité inconnue. */
-function libreInfo(origin: string, sizeBytes?: number): Record<string, unknown> {
+/** Catégorie de qualité de l'app (data/stream.ts) d'après la hauteur d'image ; 0 : inconnue. */
+export function resolutionOf(height: number): string {
+  if (height <= 0) return 'unknown';
+  if (height >= 2000) return '2160p';
+  if (height >= 1300) return '1440p';
+  if (height >= 1000) return '1080p';
+  if (height >= 700) return '720p';
+  if (height >= 470) return '480p';
+  return 'SD';
+}
+
+interface VideoFacts {
+  origin: 'archive' | 'commons';
+  /** Nom affiché comme provenance (pastille du panneau Sources). */
+  label: string;
+  codec: string;
+  height?: number;
+  sizeBytes?: number;
+  duration?: number;
+}
+
+/**
+ * Champs `laststream` attendus par l'app (data/stream.ts) : langue d'origine (film muet ou ancien), qualité d'après la
+ * hauteur d'image, débit moyen d'après la taille et la durée (l'app en déduit la durée et l'adéquation à la connexion).
+ */
+function libreInfo(facts: VideoFacts): Record<string, unknown> {
+  const height = facts.height ?? 0;
+  const size = facts.sizeBytes ?? 0;
+  const duration = facts.duration ?? 0;
+  const kbps = size > 0 && duration > 0 ? Math.round((size * 8) / 1000 / duration) : null;
   return {
-    resolution: 'unknown',
-    height: 0,
+    resolution: resolutionOf(height),
+    height,
     source: 'web',
-    codec: '',
+    codec: facts.codec,
     hdr: [],
     languages: ['original'],
     cached: false,
     score: 0,
-    estBitrateKbps: null,
+    estBitrateKbps: kbps,
+    ...(kbps === null ? {} : { bitrateMbps: Math.round(kbps / 100) / 10 }),
     copies: 1,
-    origins: [{ kind: 'addon', name: 'Classiques libres' }],
-    ...(sizeBytes === undefined ? {} : { sizeBytes }),
-    libre: { source: origin },
+    origins: [{ kind: 'addon', name: facts.label }],
+    ...(size > 0 ? { sizeBytes: size } : {}),
+    libre: { source: facts.origin, ...(duration > 0 ? { durationSec: duration } : {}) },
   };
+}
+
+/** Description courte : provenance, format, qualité et durée quand elles sont connues. */
+function libreDescription(label: string, format: string, height: number, duration: number): string {
+  const parts = [label, format];
+  if (height > 0) parts.push(`${height}p`);
+  if (duration > 0) parts.push(`${Math.round(duration / 60)} min`);
+  return `${parts.join(' · ')}\nDomaine public, offert par Laststream`;
 }
 
 /** Liens directs d'un film libre : Archive (MP4, lu partout) d'abord, puis Commons. */
@@ -297,20 +513,34 @@ export function libreStreams(film: LibreFilm): StremioStream[] {
     const url = `${ARCHIVE_DOWNLOAD}${encodeURIComponent(film.archive)}/${film.archiveFile.split('/').map(encodeURIComponent).join('/')}`;
     streams.push({
       name: 'Classique libre',
-      description: 'Internet Archive · MP4\nLibre de droits, offert par Laststream',
+      description: libreDescription('Internet Archive', 'MP4', film.archiveHeight ?? 0, film.archiveDuration ?? 0),
       url,
       behaviorHints: { filename: film.archiveFile, bingeGroup: 'libres-archive', ...(film.archiveSize === undefined ? {} : { videoSize: film.archiveSize }) },
-      laststream: libreInfo('archive', film.archiveSize),
+      laststream: libreInfo({ origin: 'archive', label: 'Internet Archive', codec: 'h264', height: film.archiveHeight, sizeBytes: film.archiveSize, duration: film.archiveDuration }),
     });
   }
   if (film.commons !== undefined) {
-    const filename = decodeURIComponent(film.commons.split('/Special:FilePath/')[1] ?? '');
+    const original = decodeURIComponent(film.commons.split('/Special:FilePath/')[1] ?? '');
+    const ogg = /\.og[gv]$/i.test(original);
+    // Un Ogg n'est lu que par sa conversion WebM ; sans elle (index d'avant LAST-1678), il n'est pas proposé.
+    if (ogg && film.commonsPlay === undefined) return streams;
+    const url = ogg ? (film.commonsPlay as string) : film.commons;
+    const filename = ogg ? original.replace(/\.og[gv]$/i, '.webm') : original;
+    const format = /\.webm$/i.test(filename) ? 'WebM' : 'MP4';
+    const size = film.commonsSize !== undefined && film.commonsSize > 0 ? film.commonsSize : undefined;
     streams.push({
       name: 'Classique libre',
-      description: `Wikimedia Commons · ${/\.webm$/i.test(filename) ? 'WebM' : /\.mp4$/i.test(filename) ? 'MP4' : 'Ogg'}\nLibre de droits, offert par Laststream`,
-      url: film.commons,
-      behaviorHints: { filename, bingeGroup: 'libres-commons', ...(/\.ogv$/i.test(filename) ? { notWebReady: true } : {}) },
-      laststream: libreInfo('commons'),
+      description: libreDescription('Wikimedia Commons', format, film.commonsHeight ?? 0, film.commonsDuration ?? 0),
+      url,
+      behaviorHints: { filename, bingeGroup: 'libres-commons', ...(size === undefined ? {} : { videoSize: size }) },
+      laststream: libreInfo({
+        origin: 'commons',
+        label: 'Wikimedia Commons',
+        codec: format === 'MP4' ? 'h264' : '',
+        height: film.commonsHeight,
+        sizeBytes: size,
+        duration: film.commonsDuration,
+      }),
     });
   }
   return streams;
@@ -357,7 +587,8 @@ export function createLibres(rt: LibresRuntime): LibresService {
   const refresh = (force = false): Promise<'written' | 'fresh' | 'failed'> => {
     building ??= (async () => {
       const previous = await load();
-      if (!force && previous !== undefined && rt.now() - previous.generatedAt < LIBRES_MAX_AGE_MS) return 'fresh' as const;
+      const current = previous?.schema === 2;
+      if (!force && previous !== undefined && current && rt.now() - previous.generatedAt < LIBRES_MAX_AGE_MS) return 'fresh' as const;
       try {
         const index = await buildLibresIndex(rt.fetch, rt.now(), previous);
         // Une reconstruction vide (Wikidata en panne partielle) ne remplace jamais un index existant.
@@ -389,7 +620,8 @@ export function createLibres(rt: LibresRuntime): LibresService {
       const index = await load();
       // Sous Node (sans stockage), la première demande lance la construction, puis une reconstruction par semaine.
       if (rt.store === undefined) rt.background(refresh());
-      const withTmdb = (index?.films ?? []).filter((film): film is LibreFilm & { tmdb: number } => film.tmdb !== undefined);
+      // Seuls les films qui ont au moins une vidéo lisible sont montrés : un clic doit lancer le film.
+      const withTmdb = (index?.films ?? []).filter((film): film is LibreFilm & { tmdb: number } => film.tmdb !== undefined && libreStreams(film).length > 0);
       const start = (page - 1) * PAGE_SIZE;
       return {
         results: withTmdb.slice(start, start + PAGE_SIZE).map((film) => ({ tmdb: film.tmdb, imdb: film.imdb, year: film.year })),

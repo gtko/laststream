@@ -2,14 +2,36 @@ import {
   clearTrailerAutoplay, getAutoplay, getBandwidthSetting, getRegion, getSkipPref, getTrailerAutoplayStored, setAutoplay,
   setBandwidthSetting, setRegion, setSkipPref, setTrailerAutoplay,
 } from './prefs';
-import { getLangPrefs, normalizeLangPrefs, LANG_PREFS_KEY } from './langPrefs';
+import { clearDubOnly, getLangPrefs, normalizeLangPrefs, setLangPrefs, LANG_PREFS_KEY, type LangPrefs } from './langPrefs';
 import { readTheme, resolveTheme, saveTheme } from './theme';
+
+/**
+ * Langues retenues par série (player/memory.ts) : copie des plus récentes, envoyée telle quelle au compte ; celle reçue
+ * du compte est fusionnée par le lecteur à sa prochaine lecture (`MEMORY_SYNC_PENDING_KEY`).
+ */
+export const MEMORY_SYNC_KEY = 'laststream.langmemory.sync';
+export const MEMORY_SYNC_PENDING_KEY = 'laststream.langmemory.pending';
 
 /** Préférences synchronisées avec les réglages du profil (GET/PUT /user/profiles/:id/settings). */
 export type PrefsSnapshot = Record<string, unknown>;
 
+function memorySync(): { langMemory?: unknown } {
+  try {
+    const raw = globalThis.localStorage?.getItem(MEMORY_SYNC_KEY);
+    return raw ? { langMemory: JSON.parse(raw) } : {};
+  } catch {
+    return {};
+  }
+}
+
+function langPrefsWithoutDubOnly(): Omit<LangPrefs, 'dubOnly'> {
+  const { dubOnly: _gone, ...rest } = getLangPrefs();
+  return rest;
+}
+
 export function snapshotPrefs(): PrefsSnapshot {
   const t = readTheme();
+  const dubOnly = getLangPrefs().dubOnly;
   return {
     theme: { id: t.id, accent: t.accent },
     region: getRegion().code,
@@ -19,10 +41,15 @@ export function snapshotPrefs(): PrefsSnapshot {
     skipRecap: getSkipPref('recap'),
     skipNext: getSkipPref('nextEpisode'),
     skipFiller: getSkipPref('filler'),
+    lateNight: getSkipPref('lateNight'),
     // Absent tant que le profil n'a pas réglé l'option : le défaut (profil enfant ou non) s'applique alors.
     trailerAutoplay: getTrailerAutoplayStored(),
     // Langues audio / sous-titres du profil (petit objet : bien sous la limite de 4 Ko par valeur).
-    langPrefs: getLangPrefs(),
+    langPrefs: langPrefsWithoutDubOnly(),
+    // « Toujours dans ma langue » à part : le parent l'écrit depuis l'éditeur d'un profil enfant sans toucher au reste.
+    ...(dubOnly === undefined ? {} : { langDubOnly: dubOnly }),
+    // Langues retenues par série (choix manuels pendant la lecture), les plus récentes : suivent le profil d'un appareil à l'autre.
+    ...memorySync(),
   };
 }
 
@@ -41,10 +68,22 @@ export function applyPrefs(s: PrefsSnapshot): boolean {
   if (typeof s.skipRecap === 'boolean') { setSkipPref('recap', s.skipRecap); any = true; }
   if (typeof s.skipNext === 'boolean') { setSkipPref('nextEpisode', s.skipNext); any = true; }
   if (typeof s.skipFiller === 'boolean') { setSkipPref('filler', s.skipFiller); any = true; }
+  if (typeof s.lateNight === 'boolean') { setSkipPref('lateNight', s.lateNight); any = true; }
   // Sans valeur pour ce profil, on repasse au défaut : le réglage d'un autre profil ne doit pas rester sur l'appareil.
   if (typeof s.trailerAutoplay === 'boolean') { setTrailerAutoplay(s.trailerAutoplay); any = true; } else clearTrailerAutoplay();
   if (s.langPrefs && typeof s.langPrefs === 'object' && !Array.isArray(s.langPrefs)) {
     try { globalThis.localStorage?.setItem(LANG_PREFS_KEY, JSON.stringify(normalizeLangPrefs(s.langPrefs))); any = true; } catch { /* valable pour la session seulement */ }
   }
+  // Sans valeur pour ce profil, le défaut s'applique (activé pour un enfant), jamais le choix d'un autre profil.
+  if (typeof s.langDubOnly === 'boolean') setLangPrefs({ dubOnly: s.langDubOnly });
+  else clearDubOnly();
+  try {
+    // Profil sans copie au compte : aucune copie d'un autre profil ne reste sur l'appareil.
+    if (s.langMemory && typeof s.langMemory === 'object') {
+      globalThis.localStorage?.setItem(MEMORY_SYNC_KEY, JSON.stringify(s.langMemory));
+      globalThis.localStorage?.setItem(MEMORY_SYNC_PENDING_KEY, '1');
+      any = true;
+    } else globalThis.localStorage?.removeItem(MEMORY_SYNC_KEY);
+  } catch { /* stockage indisponible */ }
   return any;
 }

@@ -3,6 +3,7 @@ import { ConfigDecodeError, decodeConfig } from '../config/codec.js';
 import { ConfigValidationError } from '../config/schema.js';
 import {
   SERVER_SERVICE_FIELDS,
+  SYNC_SERVICE_FIELDS,
   type ServerServiceField,
   type ServerServicesEnv,
   type ServerServicesPatch,
@@ -65,6 +66,7 @@ export function importableKeys(services: Partial<Record<string, unknown>>): Serv
     const value = services[field];
     if (typeof value !== 'string' || value.trim() === '') continue;
     if (field === 'openrouterModel' && typeof services.openrouterApiKey !== 'string') continue;
+    if (SYNC_SERVICE_FIELDS.has(field)) continue;
     patch[field] = value.trim();
   }
   return patch;

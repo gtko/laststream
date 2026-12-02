@@ -276,6 +276,33 @@ describe('construction du catalogue et de l’EPG en flux', () => {
     expect(line).toContain('remises : Remise');
   });
 
+  it('liens jmp2.uk (LAST-1680) : Samsung remplacé par son flux final lisible, Pluto (CORS réservé à pluto.tv) écarté du web', async () => {
+    const net = routes();
+    net['https://i.mjh.nz/SamsungTVPlus/.channels.json'] = () =>
+      jsonResponse({ regions: { fr: { channels: { S1: { name: 'Samsung Réalité' }, S2: { name: 'Samsung Jeton' } } } } });
+    const redirect = (to: string) => () => new Response(null, { status: 302, headers: { location: to } });
+    const cors = { 'access-control-allow-origin': '*' };
+    net['https://jmp2.uk/plu-p1.m3u8'] = redirect('https://ipv4.pluto.tv/stitch/p1/master.m3u8?jwt=abc');
+    net['https://ipv4.pluto.tv/stitch/p1/master.m3u8?jwt=abc'] = () => new Response('#EXTM3U', { headers: { 'access-control-allow-origin': 'http://pluto.tv' } });
+    net['https://jmp2.uk/stvp-S1'] = redirect('https://amagi.example/s1/playlist.m3u8?ads.app=%7BAPP%7D');
+    net['https://amagi.example/s1/playlist.m3u8?ads.app=%7BAPP%7D'] = () => new Response('#EXTM3U', { headers: cors });
+    net['https://jmp2.uk/stvp-S2'] = redirect('https://cdn.example/s2/master.m3u8?token=xyz');
+    net['https://cdn.example/s2/master.m3u8?token=xyz'] = () => new Response('#EXTM3U', { headers: cors });
+    const catalog = await buildCatalogStreaming({ fetch: fakeFetch(net), countries: ['FR'] });
+    const snapshot = await applyDirect(catalog, undefined, { fetch: fakeFetch(net), probe: true, now: () => now });
+    const by = (name: string) => catalog.channels.find((c) => c.name === name);
+    expect(by('Samsung Réalité')).toMatchObject({ url: 'https://amagi.example/s1/playlist.m3u8?ads.app=%7BAPP%7D', direct: true });
+    expect(by('Samsung Jeton')).toMatchObject({ url: 'https://jmp2.uk/stvp-S2', direct: false }); // jeton : adresse non gardée
+    expect(by('Pluto Ciné')?.direct).toBe(false);
+    expect(snapshot.results['https://jmp2.uk/stvp-S1']).toEqual([1, now / 1000, 'https://amagi.example/s1/playlist.m3u8?ads.app=%7BAPP%7D']);
+
+    // Sans sondage : un lien jmp2.uk reste illisible dans une page ; un ancien « lisible » sans adresse finale est ignoré.
+    const fresh = await buildCatalogStreaming({ fetch: fakeFetch(net), countries: ['FR'] });
+    await applyDirect(fresh, { v: 1, results: { 'https://jmp2.uk/stvp-S2': [1, now / 1000] } }, { fetch: fakeFetch({}), probe: false, now: () => now });
+    expect(fresh.channels.find((c) => c.name === 'Samsung Jeton')?.direct).toBe(false);
+    expect(fresh.channels.find((c) => c.name === 'Pluto Ciné')?.direct).toBe(false);
+  });
+
   it('sans sondage, seul http est marqué non lisible', async () => {
     const catalog = await buildCatalogStreaming({ fetch: fakeFetch(routes()), countries: ['FR'] });
     await applyDirect(catalog, undefined, { fetch: fakeFetch({}), probe: false });

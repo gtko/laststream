@@ -20,7 +20,7 @@ export interface NativeOpenOptions {
   subMode?: 'auto' | 'always' | 'off';
   subtitles?: Array<{ url: string; lang: string; label: string }>;
   skipSegments?: Array<{ kind: string; start: number; end: number; inferred?: boolean; confidence?: number }>;
-  nextEpisode?: { title: string; still?: string } | null;
+  nextEpisode?: { title: string; still?: string; note?: string } | null;
   headers?: Record<string, string>;
   /** Panneau « Sources » du lecteur natif. */
   sources?: NativeSource[];
@@ -30,6 +30,10 @@ export interface NativeOpenOptions {
   durationSec?: number;
   /** Mise en tampon réseau de libVLC, en ms (réglage « Mémoire tampon »). */
   networkCachingMs?: number;
+  /** Mode nuit (LAST-1683) : égaliseur « voix » de libVLC ; un APK ancien l'ignore. */
+  nightMode?: boolean;
+  /** « Qui est à l'écran ? » proposé (casting illustré à comparer, LAST-1692). Ignoré par un APK ancien. */
+  who?: boolean;
 }
 
 /** Source du panneau natif. `label` et `detail` restent servis tels quels (anciennes versions du lecteur) ; les champs suivants,
@@ -99,6 +103,21 @@ interface NativeEvents {
   replyText: { messageId: string; text: string };
   /** Erreur à afficher côté web. */
   socialError: { message: string };
+  /** Mode nuit basculé dans le panneau du lecteur natif (LAST-1683). */
+  nightMode: { enabled: boolean };
+  /** « Qui est à l'écran ? » (LAST-1692) : image en pause (JPEG base64) à analyser par la page. */
+  whoFrame: { id: number; width: number; height: number; jpeg: string };
+  /** Étiquette touchée : filmographie de l'acteur (le lecteur est déjà en vignette). */
+  whoPerson: { id: string };
+  /** « Voir tout le casting » : fiche du titre (le lecteur est déjà en vignette). */
+  whoCast: Record<string, never>;
+}
+
+/** Réponse de la page à `whoFrame` : cadres en fractions de l'image, nom et rôle des acteurs sûrs, phrase à afficher. */
+interface NativeWhoResult {
+  id: number;
+  faces: Array<{ x: number; y: number; w: number; h: number; name: string; role: string; personId: string }>;
+  message: string;
 }
 
 export interface LaststreamPlayerPlugin {
@@ -124,6 +143,11 @@ export interface LaststreamPlayerPlugin {
   setNotes?(options: { notes: NativeNote[] }): Promise<void>;
   /** Affiche une bulle de message entrant. */
   pushMessage?(options: NativeMessage): Promise<void>;
+  /** Mode nuit (LAST-1683). Optionnel : un APK ancien ne le connaît pas. */
+  setNightMode?(options: { enabled: boolean }): Promise<void>;
+  /** « Qui est à l'écran ? » (LAST-1692). Optionnels : un APK ancien ne les connaît pas. */
+  setWho?(options: { enabled: boolean }): Promise<void>;
+  whoResult?(options: NativeWhoResult): Promise<void>;
   addListener<E extends keyof NativeEvents>(event: E, fn: (data: NativeEvents[E]) => void): Promise<PluginListenerHandle>;
 }
 
@@ -140,7 +164,8 @@ export function isNativePlayer(): boolean {
 
 /** Segments au format du plugin (champs utiles seulement). */
 export function toNativeSegments(list: readonly SkipSegment[]): NonNullable<NativeOpenOptions['skipSegments']> {
-  return list.map((s) => ({ kind: s.kind, start: s.start, end: s.end, ...(s.inferred ? { inferred: true } : {}), ...(typeof s.confidence === 'number' ? { confidence: s.confidence } : {}) }));
+  // Même règle que le lecteur web (confidentEnough, skip.ts) : pas de bouton pour une intro, un récap ou un aperçu peu sûrs (le générique a son propre seuil).
+  return list.filter((s) => s.kind === 'credits' || s.kind === 'postcredits' || typeof s.confidence !== 'number' || s.confidence >= 0.5).map((s) => ({ kind: s.kind, start: s.start, end: s.end, ...(s.inferred ? { inferred: true } : {}), ...(typeof s.confidence === 'number' ? { confidence: s.confidence } : {}) }));
 }
 
 /**

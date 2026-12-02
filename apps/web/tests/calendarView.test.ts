@@ -110,7 +110,7 @@ const EVENTS: Array<Partial<CalEvent>> = [
 ];
 
 describe('page Calendrier : rendu et interactions', () => {
-  let cal: typeof import('../src/ui/calendar.js');
+  let cal: typeof import('../src/ui/calendarPage.js');
 
   beforeAll(async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -132,7 +132,7 @@ describe('page Calendrier : rendu et interactions', () => {
     window.scrollTo = () => undefined;
     Element.prototype.scrollIntoView = () => undefined;
     await import('../src/ui/ctxmenu.js');
-    cal = await import('../src/ui/calendar.js');
+    cal = await import('../src/ui/calendarPage.js');
     cal.showCalendar();
     await settle();
   });

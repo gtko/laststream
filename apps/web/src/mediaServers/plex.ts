@@ -40,6 +40,7 @@ function plexFiles(meta: Record<string, unknown>): MediaFile[] {
       const file = s(part.file);
       out.push({
         ref: key,
+        ...(s(meta.ratingKey) ? { item: s(meta.ratingKey) } : {}),
         name: file.split(/[\\/]/).pop() || s(meta.title),
         ...(n(part.size) ? { size: n(part.size) } : {}),
         ...(height ? { height } : {}),
@@ -106,6 +107,11 @@ export async function plexEpisodes(server: MediaServer, showKey: string): Promis
     if (files.length) (out[epKey(season, episode)] ??= []).push(...files);
   }
   return out;
+}
+
+/** Fiche d'un film ou d'un épisode avec ses repères (intro, générique) et ses chapitres, pour les boutons « Passer ». */
+export function plexMarkersMeta(server: MediaServer, item: string, signal?: AbortSignal): Promise<unknown> {
+  return mediaJson(server.url + '/library/metadata/' + encodeURIComponent(item) + '?includeMarkers=1&includeChapters=1', { headers: headers(server.token), timeoutMs: 10_000, signal });
 }
 
 /** Adresse de lecture directe d'une partie (fichier d'origine, sans transcodage). */

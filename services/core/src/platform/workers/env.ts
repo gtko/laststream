@@ -2,6 +2,7 @@ import type { DurableObjectNamespace, KVNamespace, R2Bucket } from '@cloudflare/
 import type { EnvLike, RuntimeEnv } from '../types.js';
 import type { Metrics } from './metrics-do.js';
 import type { PartyRoom } from './party-room.js';
+import type { RemoteRoom } from './remote-room.js';
 import type { UserStoreDO } from './user-store-do.js';
 
 /** Binding de service (Workers Assets) : seule la méthode fetch sert, avec les types Request/Response de l'application. */
@@ -20,6 +21,8 @@ export interface WorkerEnv {
   USER_STORE: DurableObjectNamespace<UserStoreDO>;
   /** Durable Objects des salons de visionnage (un par salon). */
   PARTY_ROOM: DurableObjectNamespace<PartyRoom>;
+  /** Durable Objects des appairages de télécommande (un par écran, LAST-1690). Absent : /remote répond 501. */
+  REMOTE_ROOM?: DurableObjectNamespace<RemoteRoom>;
   /** Durable Object des métriques d'exploitation et des purges de cache (absent : métriques en mémoire de l'isolat). */
   METRICS?: DurableObjectNamespace<Metrics>;
   /** Cloudflare Email Service (binding send_email) : e-mails de l'abonnement. Absent : aucun e-mail. */
@@ -49,6 +52,8 @@ export interface WorkerEnv {
   RL_TYPING?: RateLimitBinding;
   /** Budget quotidien global des appels MDBList (variable, entier) : absente, 800 (lt/quota.ts). */
   MDBLIST_DAILY_BUDGET?: string;
+  /** Budget quotidien global des appels au modèle de la recherche en langage naturel (entier) : absente, 3000 (lt/ai.ts). */
+  AI_DESCRIBE_DAILY_BUDGET?: string;
   /** Bucket R2 du catalogue TV et de l'EPG (alimenté par le Cron Trigger). */
   TV?: R2Bucket;
   /** Bucket R2 des fiches partagées (meta/<type>/<tmdbId>.json) : absent, fiches construites à chaque demande. */

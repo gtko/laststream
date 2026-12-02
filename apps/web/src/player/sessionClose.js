@@ -13,6 +13,7 @@ import { S } from './sessionState.js';
 import { saveProgress, stopTicks } from './sessionTick.js';
 import { stopAutoSync } from './sessionTracks.js';
 import { resetMini } from './sessionUi.js';
+import { forgetWho } from './sessionWho.js';
 import * as playerState from './playerState';
 
 
@@ -23,6 +24,7 @@ export async function teardown(silent) {
   if (!p) return;
   const fromMini = S.ui.isMini(); // fermeture depuis la vignette : pas d'animation plein écran
   stopNotes(p);
+  forgetWho();
   if (S.bubble) S.bubble.stop();
   stopSocialPlayback(silent);
   if (!silent) S.nativeMini = false;

@@ -1,13 +1,14 @@
-use std::{
-    io::{Read, Write},
-    path::PathBuf,
-    time::Duration,
-};
+//! Mises à jour de Windows : flux `latest.json` signé (ed25519), installeur vérifié par SHA-256 avant et juste
+//! avant son lancement. Voir `scripts/sign-update.mjs` pour la signature côté release.
+
+use std::io::{Read, Write};
+use std::path::PathBuf;
+use std::time::Duration;
 
 use anyhow::{anyhow, Context};
 use base64::Engine;
 use ed25519_dalek::{Signature, VerifyingKey};
-use semver::{Version, VersionReq};
+use semver::Version;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use url::Url;
@@ -162,25 +163,18 @@ fn fetch_signed(
 }
 
 fn file_sha256(path: &std::path::Path) -> std::io::Result<String> {
-    let mut file = std::fs::File::open(path)?;
-    let mut sha256 = Sha256::new();
-    let mut chunk = [0u8; 8192];
-    loop {
-        let size = file.read(&mut chunk)?;
-        if size == 0 {
-            break;
-        }
-        sha256.update(&chunk[..size]);
-    }
-    Ok(format!("{:x}", sha256.finalize()))
+    let mut hasher = Sha256::new();
+    std::io::copy(&mut std::fs::File::open(path)?, &mut hasher)?;
+    Ok(format!("{:x}", hasher.finalize()))
 }
 
+/// Installeur téléchargé et vérifié, prêt à être lancé.
 #[derive(Debug, Clone)]
 pub struct Update {
-    /// The new version that we update to
+    /// Version que l'installeur apporte.
     pub version: Version,
     pub file: PathBuf,
-    /// SHA-256 (hex) the installer must still have when it is run, from the descriptor.
+    /// SHA-256 (hex) attendu, tiré de la description signée : revérifié juste avant le lancement.
     pub sha256: String,
 }
 
@@ -223,16 +217,40 @@ pub fn verified_installer_to_run(slot: &std::sync::Mutex<Option<Update>>) -> Opt
     }
 }
 
+/// Flux `latest.json` : dernière version publiée et adresse de sa description.
+#[derive(Deserialize)]
+struct Feed {
+    version: String,
+    #[serde(rename = "versionDesc")]
+    description: Url,
+}
+
+/// Description d'une version : un installeur par système.
+#[derive(Deserialize)]
+struct Release {
+    version: String,
+    files: Vec<Installer>,
+}
+
+#[derive(Clone, Deserialize)]
+struct Installer {
+    os: String,
+    url: Url,
+    /// SHA-256 (hex) du fichier.
+    checksum: String,
+}
+
+/// Recherche et téléchargement des mises à jour signées (Windows).
 #[derive(Debug)]
 pub struct Updater {
-    pub current_version: Version,
-    pub next_version: VersionReq,
+    pub current: Version,
     pub endpoint: Url,
+    /// Réinstalle même une version qui n'est pas plus récente (`--force-update`).
     pub force_update: bool,
     /// Where the installer is downloaded.
     pub download_dir: PathBuf,
     /// Pause before the download starts.
-    pub settle_delay: std::time::Duration,
+    pub settle_delay: Duration,
     /// Version whose verified installer is already waiting to be run: not downloaded again.
     pub ready_version: Option<Version>,
     /// ed25519 public key (hex) the feed and descriptor signatures are checked with.
@@ -242,150 +260,113 @@ pub struct Updater {
     pub allowed_hosts: Vec<String>,
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct UpdateResponse {
-    version_desc: Url,
-    version: String,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct FileItem {
-    // name: String,
-    pub url: Url,
-    pub checksum: String,
-    os: String,
-}
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Descriptor {
-    version: String,
-    files: Vec<FileItem>,
-}
-
 impl Updater {
-    pub fn new(current_version: Version, updater_endpoint: &Url, force_update: bool) -> Self {
-        Self {
-            next_version: VersionReq::parse(&format!(">{current_version}"))
-                .expect("Version is type-safe"),
-            current_version,
-            endpoint: updater_endpoint.clone(),
+    pub fn new(current: Version, endpoint: &Url, force_update: bool) -> Self {
+        Updater {
+            current,
+            endpoint: endpoint.clone(),
             force_update,
             download_dir: std::env::temp_dir().join("laststream-update"),
-            settle_delay: std::time::Duration::from_secs(2),
+            settle_delay: Duration::from_secs(2),
             ready_version: None,
-            public_key_hex: AUTOUPDATER_PUBLIC_KEY_HEX.to_string(),
+            public_key_hex: AUTOUPDATER_PUBLIC_KEY_HEX.to_owned(),
             allowed_hosts: AUTOUPDATER_ALLOWED_HOSTS
                 .iter()
-                .map(|host| host.to_string())
+                .map(|host| (*host).to_owned())
                 .collect(),
         }
     }
 
-    /// Fetches the latest update from the update server. The feed and the descriptor are only
-    /// trusted (parsed) once their ed25519 signature checks out, so the installer SHA-256 they
-    /// carry is authenticated. Any failure leaves no installer and no `.part` behind.
+    /// `Ok(Some)` : un installeur vérifié attend d'être lancé ; `Ok(None)` : il attendait déjà. Le flux et la
+    /// description ne sont lus qu'une fois leur signature ed25519 vérifiée, ce qui authentifie le SHA-256 de
+    /// l'installeur. Un échec ne laisse ni installeur ni fichier `.part`.
     pub fn autoupdate(&self) -> Result<Option<Update>, anyhow::Error> {
-        // Check for updates
-        println!("Fetching updates for v{}", self.current_version);
-        println!("Using updater endpoint {}", self.endpoint);
-        let result = self.check_signed_update();
-        if let Err(error) = &result {
-            eprintln!("Updater: update refused or failed: {error:#}");
+        println!(
+            "Updater: v{} installée, flux {}",
+            self.current, self.endpoint
+        );
+        self.check_signed_update()
+            .inspect_err(|error| eprintln!("Updater: update refused or failed: {error:#}"))
+    }
+
+    /// Version proposée, si elle doit être installée.
+    fn wanted(&self, version: &str) -> Result<Version, anyhow::Error> {
+        let version = Version::parse(version).context("Invalid update version")?;
+        if version > self.current || self.force_update {
+            Ok(version)
+        } else {
+            Err(anyhow!(
+                "v{} is installed, nothing newer than v{version} is published",
+                self.current
+            ))
         }
-        result
     }
 
     fn check_signed_update(&self) -> Result<Option<Update>, anyhow::Error> {
         let key = parse_public_key(&self.public_key_hex)?;
-        check_url(&self.endpoint, "updater endpoint", &self.allowed_hosts)?;
-        let client = updater_client(&self.allowed_hosts)?;
-        let feed_bytes = fetch_signed(
-            &client,
-            &self.endpoint,
-            "update feed",
-            &self.allowed_hosts,
-            &key,
-        )?;
-        let update_response: UpdateResponse =
-            serde_json::from_slice(&feed_bytes).context("Invalid update feed")?;
-        check_url(
-            &update_response.version_desc,
-            "update descriptor",
-            &self.allowed_hosts,
-        )?;
-        // The feed and the descriptor are usually the same signed file: not fetched twice.
-        let descriptor_bytes = if update_response.version_desc == self.endpoint {
+        let hosts = &self.allowed_hosts;
+        check_url(&self.endpoint, "updater endpoint", hosts)?;
+        let client = updater_client(hosts)?;
+        let feed_bytes = fetch_signed(&client, &self.endpoint, "update feed", hosts, &key)?;
+        let feed: Feed = serde_json::from_slice(&feed_bytes).context("Invalid update feed")?;
+        check_url(&feed.description, "update descriptor", hosts)?;
+        // Le flux sert en général aussi de description : un seul téléchargement dans ce cas.
+        let release_bytes = if feed.description == self.endpoint {
             feed_bytes
         } else {
-            fetch_signed(
-                &client,
-                &update_response.version_desc,
-                "update descriptor",
-                &self.allowed_hosts,
-                &key,
-            )?
+            fetch_signed(&client, &feed.description, "update descriptor", hosts, &key)?
         };
-        let update_descriptor: Descriptor =
-            serde_json::from_slice(&descriptor_bytes).context("Invalid update descriptor")?;
-
-        if update_response.version != update_descriptor.version {
-            return Err(anyhow!("Mismatched update versions"));
-        }
-        let installer = update_descriptor
-            .files
-            .iter()
-            .find(|file_item| file_item.os == std::env::consts::OS)
-            .context("No update for this OS")?;
-        let version = Version::parse(update_descriptor.version.as_str())?;
-        if !self.force_update && !self.next_version.matches(&version) {
+        let release: Release =
+            serde_json::from_slice(&release_bytes).context("Invalid update descriptor")?;
+        if release.version != feed.version {
             return Err(anyhow!(
-                "No new releases found that match the requirement of `{}`",
-                self.next_version
+                "The feed announces v{} but the descriptor is for v{}",
+                feed.version,
+                release.version
             ));
         }
-        println!("Found update v{version}");
+        let os = std::env::consts::OS;
+        let installer = release
+            .files
+            .into_iter()
+            .find(|file| file.os == os)
+            .with_context(|| format!("No installer for {os} in v{}", release.version))?;
+        let version = self.wanted(&release.version)?;
+        check_url(&installer.url, "installer", hosts)?;
+        let expected = installer.checksum.trim().to_owned();
 
-        check_url(&installer.url, "installer", &self.allowed_hosts)?;
         std::fs::create_dir_all(&self.download_dir)?;
         let dest = self.download_dir.join(INSTALLER_FILE_NAME);
-        // An installer already on disk is reused only if its hash still matches the signed descriptor.
-        if dest.is_file()
-            && file_sha256(&dest)
-                .map(|hash| hash.eq_ignore_ascii_case(installer.checksum.trim()))
-                .unwrap_or(false)
-        {
-            println!("Update v{version} is already downloaded and verified");
-            if self.ready_version.as_ref() == Some(&version) {
-                return Ok(None);
-            }
-            return Ok(Some(Update {
-                version,
-                file: dest,
-                sha256: installer.checksum.trim().to_string(),
-            }));
+        let ready = Update {
+            version,
+            file: dest.clone(),
+            sha256: expected.clone(),
+        };
+        // Déjà sur le disque et toujours conforme à la description signée : pas de second téléchargement.
+        let on_disk = dest.is_file()
+            && file_sha256(&dest).is_ok_and(|hash| hash.eq_ignore_ascii_case(&expected));
+        if on_disk {
+            println!(
+                "Updater: v{} already downloaded and verified",
+                ready.version
+            );
+            return Ok((self.ready_version.as_ref() != Some(&ready.version)).then_some(ready));
         }
-        // Downloaded aside and renamed once verified, so `dest` is never a partial or unverified file
-        // (a previously verified installer may still be waiting to be run from it).
+        // Téléchargé à côté puis renommé une fois vérifié : `dest` n'est jamais partiel ni douteux (un installeur
+        // vérifié plus tôt peut encore y attendre).
         let partial = dest.with_extension("exe.part");
-
         std::thread::sleep(self.settle_delay);
-        if let Err(error) = download_verified(&client, installer, &partial, &dest) {
-            if let Err(remove_error) = std::fs::remove_file(&partial) {
-                if remove_error.kind() != std::io::ErrorKind::NotFound {
-                    println!("Could not remove {}: {remove_error}", partial.display());
+        if let Err(error) = download_verified(&client, &installer, &partial, &dest) {
+            match std::fs::remove_file(&partial) {
+                Err(remove) if remove.kind() != std::io::ErrorKind::NotFound => {
+                    println!("Could not remove {}: {remove}", partial.display())
                 }
+                _ => {}
             }
             return Err(error);
         }
-        println!("Checksum verified.");
-
-        Ok(Some(Update {
-            version,
-            file: dest,
-            sha256: installer.checksum.trim().to_string(),
-        }))
+        println!("Updater: v{} downloaded, checksum verified", ready.version);
+        Ok(Some(ready))
     }
 }
 
@@ -393,46 +374,50 @@ impl Updater {
 /// renames it to `dest`. On `Err` the caller deletes `partial`.
 fn download_verified(
     client: &reqwest::blocking::Client,
-    installer: &FileItem,
+    installer: &Installer,
     partial: &std::path::Path,
     dest: &std::path::Path,
 ) -> Result<(), anyhow::Error> {
-    let mut installer_response = client
+    let mut response = client
         .get(installer.url.clone())
         .timeout(INSTALLER_TIMEOUT)
         .send()?
         .error_for_status()?;
-    let size = installer_response.content_length();
-    let mut downloaded: u64 = 0;
-    let mut sha256 = Sha256::new();
-
-    println!("Downloading {} to {}", installer.url, partial.display());
-
-    let mut chunk = [0u8; 8192];
-    let mut file = std::fs::File::create(partial)?;
-    loop {
-        let chunk_size = installer_response.read(&mut chunk)?;
-        if chunk_size == 0 {
-            break;
-        }
-        sha256.update(&chunk[..chunk_size]);
-        file.write_all(&chunk[..chunk_size])?;
-        if let Some(size) = size.filter(|size| *size > 0) {
-            downloaded += chunk_size as u64;
-            print!("\rProgress: {}%", downloaded * 100 / size);
-        } else {
-            print!(".");
-        }
-        std::io::stdout().flush().ok();
-    }
-    println!();
-    let actual_sha256 = format!("{:x}", sha256.finalize());
+    println!("Updater: {} -> {}", installer.url, partial.display());
+    // Le hachage est calculé pendant l'écriture : le fichier n'est pas relu.
+    let mut writer = HashingWriter {
+        file: std::fs::File::create(partial)?,
+        hasher: Sha256::new(),
+    };
+    let written = std::io::copy(&mut response, &mut writer)?;
+    writer.file.sync_all()?;
+    let HashingWriter { file, hasher } = writer;
     drop(file);
-    if !actual_sha256.eq_ignore_ascii_case(installer.checksum.trim()) {
-        return Err(anyhow!("Checksum verification failed"));
+    let actual = format!("{:x}", hasher.finalize());
+    if !actual.eq_ignore_ascii_case(installer.checksum.trim()) {
+        return Err(anyhow!(
+            "Checksum verification failed ({written} bytes received)"
+        ));
     }
     std::fs::rename(partial, dest)?;
     Ok(())
+}
+
+/// Écrit dans le fichier et met à jour le SHA-256 au passage.
+struct HashingWriter {
+    file: std::fs::File,
+    hasher: Sha256,
+}
+
+impl Write for HashingWriter {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        let written = self.file.write(bytes)?;
+        self.hasher.update(&bytes[..written]);
+        Ok(written)
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.file.flush()
+    }
 }
 
 #[cfg(test)]

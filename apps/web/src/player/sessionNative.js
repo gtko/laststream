@@ -1,5 +1,6 @@
 /* Lecteur natif Android : choix de piste ou de source faits dans son panneau, listes et options poussées vers lui. */
 import { wantedSubLang } from '../data/langPrefs';
+import { whoOffered } from './sessionWho.js';
 import { userStore } from '../data/userStore';
 import { POLL_EVERY_MS, pollSources } from '../sources/load';
 import { originSummary } from '../sources/info';
@@ -69,7 +70,8 @@ export async function pollMoreSources(p) {
 /** Options d'ouverture du lecteur natif : titre, reprise, langues, segments de saut et épisode suivant. */
 export function nativeOptions() {
   const p = S.P;
-  const mem = getMemory(p.req.key);
+  // « Toujours dans ma langue » : les langues retenues pour la série ne s'appliquent pas.
+  const mem = activeLangPrefs().useMemory === false ? {} : getMemory(p.req.key);
   const nx = nextRef();
   const info = nx && (p.episodes.get(nx.season) || []).find((e) => e.episode === nx.episode);
   return {
@@ -84,7 +86,9 @@ export function nativeOptions() {
     subMode: mem.sub ? 'always' : effectiveSubMode(),
     skipSegments: toNativeSegments(p.segments),
     ...nativeLists(),
-    nextEpisode: nx ? { title: 'S' + nx.season + ':É' + nx.episode + (info && info.name ? ' « ' + info.name + ' »' : ''), still: (info && info.still) || '' } : null,
+    who: whoOffered(p),
+    // `note` : rappel tard le soir (LAST-1703), affiché sur la carte ; un APK ancien l'ignore.
+    nextEpisode: nx ? { title: 'S' + nx.season + ':É' + nx.episode + (info && info.name ? ' « ' + info.name + ' »' : ''), still: (info && info.still) || '', note: p.lateNote || '' } : null,
   };
 }
 

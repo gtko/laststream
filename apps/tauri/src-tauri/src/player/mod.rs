@@ -1,6 +1,6 @@
 //! Lecteur : reçoit les messages `mpv-*` / `player-set-backend` de la page, dans l'ordre, et répond par les signaux
 //! `mpv-prop-change`, `mpv-event-ended`, `mpv-event-video-ready`, `player-capabilities`, `player-backend`
-//! (protocole de `communication.rs`, partagé avec la coque Windows).
+//! (protocole décrit dans `laststream_app/laststream_player/protocol.rs`).
 
 use serde_json::Value;
 

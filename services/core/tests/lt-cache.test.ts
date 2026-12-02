@@ -215,7 +215,8 @@ describe('lectures lt : cache privé, erreurs sans cache, clés par service', ()
     const broken = `${app.baseUrl}/${fullToken()}/lt/tmdb/movie/500`;
     await fetch(broken);
     await fetch(broken);
-    expect(upstream.callsTo('https://api.themoviedb.org/3/movie/500').length).toBe(2);
+    // Chaque demande : un appel, puis une nouvelle tentative (5xx passager possible).
+    expect(upstream.callsTo('https://api.themoviedb.org/3/movie/500').length).toBe(4);
   });
 
   it('TTL : détails 6 h, tendances et populaires 3 h, fournisseurs 12 h, MDBList 24 h, TVDB 12 h, IA 24 h (lot vide 5 min) et 7 jours', () => {

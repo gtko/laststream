@@ -40,7 +40,7 @@ describe('politique débrideur : filtrage des sources', () => {
   it('un infoHash sans lien HTTP(S) est masqué ; les liens débridés et directs sont gardés', () => {
     const kept = playableStreams<Stream>([torrentOnly(1), debrided(1), direct(1), { url: 'magnet:?xt=urn:btih:' + HASH }, { url: '//cdn.test/x.mp4' }, {}]);
     expect(kept).toHaveLength(2);
-    expect(kept.every((s) => /^https:\/\//.test(String(s.url)))).toBe(true);
+    expect(kept.every((s) => String(s.url).startsWith('https://'))).toBe(true);
   });
 
   it('un torrent seul n est jamais lisible, même avec un infoHash valide', () => {

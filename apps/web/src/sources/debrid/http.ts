@@ -14,7 +14,7 @@ import { parseDebridUrl } from './hosts';
 
 export interface HttpRequest {
   url: string;
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'HEAD';
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'HEAD' | 'PROPFIND';
   headers?: Record<string, string>;
   /** Corps texte : formulaire urlencodé ou JSON (selon Content-Type). */
   body?: string;
@@ -160,7 +160,7 @@ function formToObject(body: string): Record<string, string> {
 export function capacitorHttp(): HttpFn {
   return async (req) => {
     const { CapacitorHttp } = await import('@capacitor/core');
-    const headers = { ...(req.headers ?? {}) };
+    const headers = { ...req.headers };
     const type = Object.entries(headers).find(([k]) => k.toLowerCase() === 'content-type')?.[1] ?? '';
     let data: unknown;
     if (req.body !== undefined) {

@@ -179,6 +179,19 @@ describe('sections sociales de l’accueil', () => {
     expect(cards[1].textContent).toContain('25 %');
   });
 
+  it('ce que regardent les amis : une ou deux activités en cartes compactes, trois et plus en rangée', async () => {
+    const one = (n: number) => ({ friend: friend('Ami ' + n), media: { type: 'movie', tmdbId: 100 + n, title: 'Film ' + n }, pos: 1, duration: 10, finished: false, live: false, updatedAt: 1 });
+    api.homeWatching.mockResolvedValue({ items: [one(1)] });
+    let slot = await mountWith();
+    expect(slot.querySelector('#amis-regardent')!.classList.contains('is-few')).toBe(true);
+    expect(slot.querySelector('#amis-regardent .hsr-few a.hsr-po')).not.toBeNull();
+    expect(slot.querySelector('#amis-regardent .row')).toBeNull();
+    api.homeWatching.mockResolvedValue({ items: [one(1), one(2), one(3)] });
+    slot = await mountWith();
+    expect(slot.querySelector('#amis-regardent')!.classList.contains('is-few')).toBe(false);
+    expect(slot.querySelectorAll('#amis-regardent .row a.hsr-po')).toHaveLength(3);
+  });
+
   it('coups de cœur : mot de l’ami échappé, mot vide écarté', async () => {
     api.homeRecommendations.mockResolvedValue({
       items: [

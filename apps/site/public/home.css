@@ -158,7 +158,10 @@ button { font: inherit; color: inherit; }
   background: var(--grad);
   -webkit-background-clip: text; background-clip: text;
   color: transparent;
-  padding-bottom: .06em;
+  /* Le dégradé n'est peint que dans la boîte : on la prolonge sous la ligne
+     de base pour ne pas couper les jambages (g, p, q, y, j), sans décaler la mise en page. */
+  padding-bottom: .22em;
+  margin-bottom: -.22em;
 }
 
 /* ---------- Boutons (uniques sur toute la page) ---------- */
@@ -252,6 +255,7 @@ button { font: inherit; color: inherit; }
 }
 .hero-line { display: block; }
 .hero-word { display: inline-block; padding-bottom: .04em; }
+.hero-word.grad { padding-bottom: .22em; margin-bottom: -.18em; }
 .hero .lead { margin-inline: auto; max-width: 36ch; margin-bottom: 36px; text-shadow: 0 2px 18px var(--bg); }
 .hero .actions { justify-content: center; }
 .fineprint { margin-top: 24px; font-size: 15px; color: var(--muted); max-width: 52ch; text-shadow: 0 2px 14px var(--bg); }

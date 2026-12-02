@@ -1,5 +1,6 @@
 /* Création de l'interface du lecteur (une seule fois), mini-lecteur, coque Windows et branchement des événements du moteur. */
 import { HtmlEngine } from './engines.js';
+import { onNativeWhoCast, onNativeWhoFrame, onNativeWhoPerson, whoOnState } from './sessionWho.js';
 import { MINI_ON_EXIT_KEY, exitMode, minimizeExits, miniOnExitEnabled } from './mini';
 import { connectShell, setShellFullscreen, startShellDrag } from './shell';
 import { hlsMasterUrl, newSessionId, serverBase } from './server';
@@ -224,6 +225,7 @@ export function bindEngine(e) {
     else if (paused) nudgeTick(); // saut en pause : le sous-titre suit
     else if (ticksAsleep()) saveProgress(false, st); // onglet caché pendant la lecture : la progression passe par les événements du moteur
     wasPaused = paused;
+    whoOnState(e); // « Qui est à l'écran ? » : analyse après une seconde de pause
   });
   e.on('ended', () => { if (S.P && S.P.engine === e) onEnded(); });
   e.on('error', (err) => {
@@ -250,6 +252,10 @@ export function bindEngine(e) {
     else pageToast(tr('Watch party indisponible pour cette lecture')); // toast de la page : celui du lecteur web est masqué
   });
   e.on('openFriends', () => { if (S.P && S.P.engine === e) openSidebar(); });
+  // « Qui est à l'écran ? » du lecteur natif (LAST-1692).
+  e.on('whoFrame', (d) => { void onNativeWhoFrame(e, d); });
+  e.on('whoPerson', (d) => { if (S.P && S.P.engine === e) onNativeWhoPerson(d); });
+  e.on('whoCast', () => { if (S.P && S.P.engine === e) onNativeWhoCast(); });
   e.on('selectEpisode', (d) => { if (S.P && S.P.engine === e) playEpisode(Number(d.season), Number(d.episode)); });
   e.on('loadSeason', (d) => { if (S.P && S.P.engine === e) ensureEpisodes(Number(d.season)).then(syncNative); });
   // Couche sociale du lecteur natif (LAST-1612) : réaction et réponse posées dans le natif, erreur à afficher.
@@ -257,4 +263,6 @@ export function bindEngine(e) {
   e.on('reply', (d) => { if (S.P && S.P.engine === e) onNativeReply(d); });
   e.on('replyText', (d) => { if (S.P && S.P.engine === e) onNativeReplyText(d); });
   e.on('socialError', (d) => { if (S.P && S.P.engine === e && d && d.message) S.ui.toast(String(d.message), 3500); });
+  // Mode nuit : source chargée sans CORS sur un élément déjà relié à Web Audio (son coupé par le navigateur).
+  e.on('notice', (d) => { if (S.P && S.P.engine === e && d && d.message) S.ui.toast(String(d.message), 9000, { label: tr('Recharger'), run: () => location.reload() }); });
 }

@@ -218,6 +218,59 @@ describe('mpv par la coque', () => {
     engine.destroy();
   });
 
+  it('coque qui annonce la première image : la page reste opaque (chargeur affiché) jusqu’à cette image (LAST-1686)', async () => {
+    const { handlers, engine, container } = setup();
+    const ready = (loadId: number, r: boolean) => handlers.get('mpv-event-video-ready')!({ loadId, ready: r });
+    const prop = (name: string, data: unknown) => handlers.get('mpv-prop-change')!({ name, data });
+    prop('mpv-version', 'mpv 0.39.0');
+    await engine.load({ url: 'http://127.0.0.1:11470/abc/2', startAt: 600 });
+    ready(1, false); // stop
+    ready(2, false); // loadfile
+    prop('duration', 5400);
+    prop('video-params', { w: 1920, h: 1080 });
+    // Sortie vidéo configurée mais rien de dessiné (recherche de la position de reprise) : ni transparence ni fin du chargeur.
+    expect(container.style.background).toBe('');
+    expect(engine.state().waitingFrame).toBe(true);
+    ready(1, true); // annonce d'un chargement remplacé : ignorée
+    expect(container.style.background).toBe('');
+    let states = 0;
+    engine.on('state', () => { states += 1; });
+    ready(2, true);
+    expect(container.style.background).toBe('transparent');
+    expect(container.classList.contains('is-video')).toBe(true);
+    expect(engine.state().waitingFrame).toBe(false);
+    expect(states).toBeGreaterThan(0);
+    // Changement de source : la page redevient opaque jusqu’à la première image du nouveau fichier.
+    await engine.load({ url: 'http://127.0.0.1:11470/abc/3', startAt: 0 });
+    expect(container.style.background).toBe('');
+    expect(container.classList.contains('is-video')).toBe(false);
+    ready(3, false);
+    ready(4, false);
+    prop('video-params', { w: 1920, h: 1080 });
+    expect(container.style.background).toBe('');
+    ready(4, true);
+    expect(container.style.background).toBe('transparent');
+    engine.destroy();
+  });
+
+  it('coque qui annonce la première image sans jamais l’envoyer : transparente après le délai de repli', async () => {
+    vi.useFakeTimers();
+    try {
+      const { handlers, engine, container } = setup();
+      handlers.get('mpv-prop-change')!({ name: 'mpv-version', data: 'mpv 0.39.0' });
+      const loading = engine.load({ url: 'http://127.0.0.1:11470/abc/2', startAt: 0 });
+      await loading;
+      handlers.get('mpv-event-video-ready')!({ loadId: 1, ready: false });
+      handlers.get('mpv-prop-change')!({ name: 'video-params', data: { w: 1280, h: 720 } });
+      expect(container.style.background).toBe('');
+      vi.advanceTimersByTime(10000);
+      expect(container.style.background).toBe('transparent');
+      engine.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('muet : l’état suit le clic tout de suite (icône du bouton son)', () => {
     const { sent, engine } = setup();
     let states = 0;

@@ -3,12 +3,15 @@ import { seasonEpisodes } from './seasons.js';
 import { countdownText, isPlaceholderTitle, isSoonPlayable, playableBadge, soonBell, soonInnerHTML } from './soon.js';
 import { userStore } from '../data/userStore';
 import { refreshWatchedUI } from './watched.js';
-import { api, tmdb } from '../data/lt';
+import { api, tmdb, vibe } from '../data/lt';
 import { register, toItem } from './catalog.js';
 import { episodeImage, focusEpisode, hasResume, inProgressRef, scrollToCard } from './epFocus.js';
 import { detailEl } from './dom.js';
-import { markNext, nextToWatch, ratingsHTML } from './fiche.js';
+import { markNext, nextToWatch } from './fiche.js';
+import { ratingList } from './ratings.js';
+import { summarize } from '../data/ratingSummary';
 import { ICON } from './icons.js';
+import { setFicheSeason } from './ficheEnds.js';
 import { airedSeasonTargets, episodeDownloadHTML, hydrateDownloads, setSeasonDownload } from './downloadBtn.js';
 import { episodeParts, partLabel } from '../data/episodeParts';
 import './epStill.js';
@@ -16,7 +19,7 @@ import { state } from './state.js';
 import { preloadSources } from '../sources/load';
 import { observeTiles, posterCard } from './tiles.js';
 import { progressResume, resumePillHTML } from './resume.js';
-import { esc, fmtDate, fmtMin } from './util.js';
+import { esc, fmtDate, fmtMin, fmtNum } from './util.js';
 import { fillerKinds, playableSoon } from '../player/episodes';
 import { getVideoLang } from '../data/prefs';
 import { t } from '../i18n';
@@ -39,8 +42,14 @@ export async function fillRatings(m, token) {
     } catch (_) { /* notes indisponibles */ }
   }
   if (token !== state.token) return;
-  slot.innerHTML = ratingsHTML(m, r);
-  if (!slot.innerHTML) slot.hidden = true;
+  const fallback = m.vote ? m.vote * 10 : 0;
+  const summary = summarize(r, fallback);
+  if (!summary) { slot.hidden = true; return; }
+  // Bloc du score, bouton « Détail » et avis en 3 mots : module chargé à la demande (hors du démarrage).
+  const alive = () => token === state.token;
+  const mod = await import('./ficheScore.js').catch(() => null);
+  if (!mod) { slot.hidden = true; return; }
+  if (alive()) mod.renderScore(slot, { m, summary, score: fmtNum(summary.score, 1), detail: ratingList(r, fallback), alive, vibe, esc });
 }
 
 export async function fillCollection(m, token) {
@@ -201,6 +210,7 @@ export async function loadSeason(m, n, token, wantEp) {
       '</li>';
   }).join('');
   state.seasonEps = { n, eps };
+  setFicheSeason(m, n, eps);
   fillers.then((kinds) => { if (token === state.token) markFillers(list, n, kinds); });
   hydrateDownloads(list);
   setSeasonDownload(airedSeasonTargets(m, n, eps, today));

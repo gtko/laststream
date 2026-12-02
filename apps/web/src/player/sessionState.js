@@ -1,7 +1,7 @@
 /* État partagé de la session de lecture (session courante, interface, moteurs) et petits utilitaires sans dépendance cyclique. */
 import { isKidProfile, isServerMode } from '../data/auth';
-import { getLangPrefs, resolveLangPrefs } from '../data/langPrefs';
-import { isAnime } from '../data/anime';
+import { getLangPrefs, GENRE_KINDS } from '../data/langPrefs';
+import { langKindsOf, resolveTitleLangPrefs } from '../data/langResolve';
 import { addonNextEpisode } from './addonRequest';
 import { audioLangsFor } from '../sources/load';
 import { state as appState } from '../ui/state.js';
@@ -16,6 +16,9 @@ import { t } from '../i18n';
 
 export const S = {
   ui: null,
+  /** Calque « Qui est à l'écran ? » ouvert (LAST-1692), et moteur de visages déjà chargé pendant cette visite. */
+  who: null,
+  whoUsed: false,
   /** Bulle des messages entrants (haut gauche), branchée au social : active pendant la lecture. */
   bubble: null,
   thumbs: null,
@@ -49,21 +52,32 @@ export const miniState = new MiniState({
   setItem: (k, v) => storeSet(k, v),
 });
 
-/** Le titre est-il un anime ? Fiche complète (TMDB) d'abord, sinon l'élément de catalogue d'où la lecture est lancée. */
-function isAnimeTitle(p) {
+/** Genres du titre pour les règles de langue : fiche complète (TMDB) et élément de catalogue d'où la lecture est lancée. */
+function titleKinds(p) {
   const m = p.model;
   const it = appState.byKey.get(p.req.key);
-  return isAnime(m && { genreIds: m.genreIds, originalLanguage: m.origLangCode, originCountry: m.originCountry }) || isAnime(it);
+  const type = p.req.type;
+  const found = new Set([
+    ...langKindsOf(m && { genreIds: m.genreIds, originalLanguage: m.origLangCode, originCountry: m.originCountry, type }),
+    ...langKindsOf(it && { ...it, type }),
+  ]);
+  return GENRE_KINDS.filter((k) => found.has(k));
 }
 
-/** Réglages de langue d'un titre : section Anime pour un anime (si activée), réglages généraux sinon. */
-export const langPrefsOf = (p) => resolveLangPrefs(getLangPrefs(), !!p && isAnimeTitle(p));
+/**
+ * Réglages de langue d'un titre : « Toujours dans ma langue » (profil enfant par défaut), langue retenue pour la série,
+ * règle du genre (animes, dessins animés, documentaires, séries), réglages généraux sinon.
+ */
+export const langPrefsOf = (p) => resolveTitleLangPrefs(getLangPrefs(), p
+  ? { kinds: titleKinds(p), kid: isKidProfile(), rememberedAudio: getMemory(p.req.key).audio }
+  : { kinds: [], kid: isKidProfile() });
 export const activeLangPrefs = () => langPrefsOf(S.P);
 
 /** Langues audio à essayer : choix mémorisé pour ce titre, puis langue préférée des réglages. */
 export function audioPreference() {
-  const mem = S.P ? getMemory(S.P.req.key) : {};
-  return audioLangsFor(activeLangPrefs(), mem.audio, S.P ? originalLangOf(S.P) : '');
+  const lp = activeLangPrefs();
+  const mem = S.P && lp.useMemory !== false ? getMemory(S.P.req.key) : {};
+  return audioLangsFor(lp, mem.audio, S.P ? originalLangOf(S.P) : '');
 }
 
 /** Langue d'origine du titre (code à deux lettres), '' si inconnue. */

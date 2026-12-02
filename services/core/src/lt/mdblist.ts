@@ -62,7 +62,7 @@ async function load(ctx: LtContext, apiKey: string, type: string, id: string, kv
     }
   }
   const failed = await kv.get(`n:${kvKey}`).catch(() => undefined);
-  if (failed !== undefined) throw new LtError(502, failed, 'mdblist');
+  if (failed !== undefined) throw new LtError(502, failed, 'mdblist', 'mdblist');
   const refusal = await mdblistAdmission(ctx);
   if (refusal !== undefined) return { body: degraded(refusal.waitMs), memoryMs: refusal.memoryMs };
   try {

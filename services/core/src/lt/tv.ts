@@ -1,6 +1,6 @@
 import { gunzipSync } from 'node:zlib';
 import { isRecord } from '../sources/http.js';
-import { LtError, ltDownload, ltRequest, recordAt, type LtContext, TTL } from './context.js';
+import { LtError, ltDownload, ltRequest, recordAt, thirdPartyOf, type LtContext, TTL } from './context.js';
 import { parseSafeUrl } from './guard.js';
 import {
   buildCatalog,
@@ -130,7 +130,7 @@ async function buildCatalogFromSources(ctx: LtContext): Promise<TvCatalog> {
   ];
   const plutoOk = plutoJson !== undefined;
   const samsungOk = samsungJson !== undefined;
-  if (freetvEntries === null && iptvRaw === null && !plutoOk && !samsungOk) throw new LtError(502, 'tv_unavailable');
+  if (freetvEntries === null && iptvRaw === null && !plutoOk && !samsungOk) throw new LtError(502, 'tv_unavailable', undefined, 'tv');
   return buildCatalog({
     freetv: freetvEntries,
     iptv: iptvRaw,
@@ -196,7 +196,7 @@ async function buildEpg(ctx: LtContext): Promise<TvEpgData> {
       epgStats.push({ url: label, programmes: 0, ok: false });
     }
   }
-  if (epgStats.every((source) => !source.ok)) throw new LtError(502, 'tv_unavailable');
+  if (epgStats.every((source) => !source.ok)) throw new LtError(502, 'tv_unavailable', undefined, 'tv');
   for (const list of epg.values()) list.sort((a, b) => a.start - b.start);
   return { epg, epgStats };
 }
@@ -457,7 +457,7 @@ export async function tvHls(ctx: LtContext, scope: string, rawUrl: string | null
     maxBytes: MAX_HLS_BYTES,
     guard: ctx.guard,
   });
-  if (!res.ok) throw new LtError(502, `upstream_${res.status}`);
+  if (!res.ok) throw new LtError(502, `upstream_${res.status}`, undefined, thirdPartyOf(url.toString()));
   const text = stripBom(new TextDecoder('utf-8').decode(res.bytes));
   if (!/^\s*#EXTM3U/.test(text)) throw new LtError(415, 'not_a_playlist');
   return hlsRewrite(ctx, scope, text, res.url);

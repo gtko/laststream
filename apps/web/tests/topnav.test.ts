@@ -1,7 +1,7 @@
 // Barre du haut de l'accueil : liens, menu Explorer, menu du profil, clavier (flèches, Échap, focus), défilement, profil enfant.
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/data/auth';
 import { userStore } from '../src/data/userStore';
 
@@ -56,11 +56,11 @@ describe('barre du haut : liens', () => {
     expect($('.brand').getAttribute('href')).toBe('#/');
   });
 
-  it('menu Explorer : Ma liste, Collections, Découvrir, Calendrier ; plus de Services', () => {
+  it('menu Explorer : Ma liste, Collections, Découvrir, Choisir pour moi, Calendrier ; plus de Services', () => {
     const items = labels('#nav-explore .nav-pop-list:not(.nav-pop-compact) a');
-    expect(items).toEqual(['Ma liste', 'Collections', 'Découvrir', 'Calendrier']);
+    expect(items).toEqual(['Ma liste', 'Collections', 'Découvrir', 'Choisir pour moi', 'Calendrier']);
     expect(items).not.toContain('Services');
-    expect($$('#nav-explore .nav-pop-list:not(.nav-pop-compact) svg')).toHaveLength(4);
+    expect($$('#nav-explore .nav-pop-list:not(.nav-pop-compact) svg')).toHaveLength(5);
     expect($('#nav-explore [href="#/services"]')).toBeNull();
   });
 
@@ -187,9 +187,26 @@ describe('menu du profil', () => {
   });
 
   it('mode local : pas de changement de profil ni de déconnexion, pas d’Amis', () => {
-    const items = labels('#nav-profile a, #nav-profile button');
-    expect(items).toEqual(['Statistiques', 'Réglages']);
+    const items = labels('#nav-profile a, #nav-profile button').filter((l) => !l.startsWith('Rétrospective'));
+    expect(items).toEqual(['Statistiques', 'Carte du goût', 'Réglages']);
     expect(items).not.toContain('Administration');
+  });
+
+  it('rétrospective de l’année : en décembre et en janvier seulement, en tête du menu', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 5, 20));
+      mount(headerA());
+      expect(labels('#nav-profile a, #nav-profile button')[0]).toBe('Rétrospective 2026');
+      vi.setSystemTime(new Date(2027, 0, 10, 20));
+      mount(headerA());
+      expect(labels('#nav-profile a, #nav-profile button')[0]).toBe('Rétrospective 2026');
+      vi.setSystemTime(new Date(2027, 2, 10, 20));
+      mount(headerA());
+      expect(labels('#nav-profile a, #nav-profile button').some((l) => l.startsWith('Rétrospective'))).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('s’ouvre à l’avatar et porte le nom du profil dans son libellé', () => {

@@ -27,6 +27,8 @@ data class OpenRequest(
      * le JS écarte ainsi ceux de l'ancien média arrivés après qu'il en a demandé un autre. 0 : application web sans numéro.
      */
     val loadId: Int = 0,
+    /** Mode nuit (LAST-1683), choix mémorisé par la page. */
+    val nightMode: Boolean = false,
 ) {
     /** Mise à jour partielle (`update`) : seules les clés présentes dans la requête changent. */
     fun withUpdate(d: JSONObject): OpenRequest = copy(
@@ -60,6 +62,7 @@ data class OpenRequest(
                 episodes = parseEpisodes(o.optJSONObject("episodes")),
                 networkCachingMs = o.optInt("networkCachingMs", 3000).coerceIn(1000, 60000),
                 loadId = o.optInt("loadId", 0).coerceAtLeast(0),
+                nightMode = o.optBoolean("nightMode", false),
                 headers = o.optJSONObject("headers")?.let { h -> h.keys().asSequence().associateWith { k -> h.optString(k) } } ?: emptyMap(),
             )
         }
@@ -169,7 +172,7 @@ data class OpenRequest(
         fun parseNext(o: JSONObject?): NextEpisodeInfo? {
             if (o == null) return null
             val t = o.optString("title", "")
-            return NextEpisodeInfo(t, o.optString("still", "").ifBlank { null })
+            return NextEpisodeInfo(t, o.optString("still", "").ifBlank { null }, o.optString("note", ""))
         }
     }
 }
@@ -190,6 +193,8 @@ interface PlayerControl {
     fun selectAudio(id: Int)
     fun selectSubtitle(id: Int)
     fun setSubtitleDelay(ms: Long)
+    /** Mode nuit (LAST-1683). */
+    fun setNight(on: Boolean)
     fun stateJson(): JSObject
     fun closeSilently()
     /** Passe en vignette (plein écran) ; faux si impossible ou déjà en vignette. */
@@ -207,6 +212,8 @@ object PlayerHub {
     @Volatile var plugin: LaststreamPlayerPlugin? = null
     @Volatile var activity: PlayerActivity? = null
     @Volatile var mini: MiniPlayer? = null
+    /** « Qui est à l'écran ? » (LAST-1692) proposé pour la lecture en cours : la page a un casting illustré à comparer. */
+    @Volatile var whoEnabled = false
     @Volatile var pending: OpenRequest? = null
 
     /** Lecture en cours, partagée entre le plein écran et la vignette. */

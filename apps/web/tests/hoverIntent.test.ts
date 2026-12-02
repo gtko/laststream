@@ -49,7 +49,6 @@ function mockFetch(url: string): Response {
 let catalog: typeof import('../src/ui/catalog.js');
 let hero: typeof import('../src/ui/hero.js');
 let hover: typeof import('../src/ui/hover.js');
-let sourcesUi: typeof import('../src/ui/sources-ui.js');
 let load: typeof import('../src/sources/load');
 let state: typeof import('../src/ui/state.js');
 
@@ -103,7 +102,7 @@ beforeAll(async () => {
   catalog = await import('../src/ui/catalog.js');
   hero = await import('../src/ui/hero.js');
   hover = await import('../src/ui/hover.js');
-  sourcesUi = await import('../src/ui/sources-ui.js');
+  await import('../src/ui/sources-ui.js');
   load = await import('../src/sources/load');
   state = await import('../src/ui/state.js');
 });
@@ -203,7 +202,7 @@ describe('mise en avant (carrousel)', () => {
     vi.advanceTimersByTime(1);
     await until(() => mdbFor(9911) === 1);
     expect(mdbFor(9911)).toBe(1);
-    expect(document.querySelector('#app .hero-slide.is-current .rates-hero')?.innerHTML).toContain('IMDb');
+    expect(document.querySelector('#app .hero-slide.is-current .rates-hero')?.innerHTML).toContain('rate-sum');
 
     hero.go(1, true);
     vi.advanceTimersByTime(500);
@@ -239,7 +238,7 @@ describe('mise en avant simple (profil enfant)', () => {
     vi.advanceTimersByTime(500);
     await until(() => mdbFor(9941) === 1);
     expect(mdbFor(9941)).toBe(1);
-    expect(document.querySelector('#app .rates-hero')?.innerHTML).toContain('IMDb');
+    expect(document.querySelector('#app .rates-hero')?.innerHTML).toContain('rate-sum');
   });
 });
 

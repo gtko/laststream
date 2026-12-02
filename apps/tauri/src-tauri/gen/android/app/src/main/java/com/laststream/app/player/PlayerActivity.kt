@@ -58,6 +58,9 @@ import kotlin.concurrent.thread
  */
 class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     private lateinit var kit: UiKit
+    /** « Qui est à l'écran ? » (LAST-1692) : calque des visages et bouton de la barre haute. */
+    private lateinit var who: WhoOverlay
+    private var whoButton: View? = null
     private lateinit var core: PlaybackCore
     private val player: MediaPlayer get() = core.player
     private lateinit var videoLayout: VLCVideoLayout
@@ -81,6 +84,7 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     private lateinit var endLayer: LinearLayout
     private lateinit var nextCard: LinearLayout
     private lateinit var nextTitle: TextView
+    private lateinit var nextNote: TextView
     private lateinit var nextStillBox: FrameLayout
     private lateinit var creditsSkip: View
     /** Mention de salon pour un invité (LAST-1632) : « seul l'hôte lance l'épisode suivant ». */
@@ -368,6 +372,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
 
         buildEndLayer()
         buildPanel()
+        // Filmographie ou casting : pages web ; le lecteur passe d'abord en vignette (rien si c'est impossible ici).
+        who = WhoOverlay(this, kit, ui, videoLayout) { event, data -> if (minimize()) { PlayerHub.emit(event, data); true } else false }
 
         toast = kit.text("", 14f, Tokens.TEXT, 700).apply {
             visibility = View.GONE
@@ -433,6 +439,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
             bar.addView(kit.iconButton(R.drawable.ic_friends, "Amis", 44, 22) { openWebPanel("openFriends") })
             bar.addView(kit.iconButton(R.drawable.ic_minimize, "Réduire en vignette", 44, 22) { minimize() })
         }
+        whoButton = kit.iconButton(R.drawable.ic_who, "Qui est à l’écran ?", 44, 22) { startWho() }.also { bar.addView(it) }
+        refreshWho()
         pipButton = kit.iconButton(R.drawable.ic_pip, "Image dans l’image", 44, 22) { enterPip() }
         pipButton.visibility = if (pipSupported()) View.VISIBLE else View.GONE
         bar.addView(pipButton)
@@ -605,6 +613,9 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_VERTICAL; setPadding(kit.dp(14), 0, 0, 0) }
         body.addView(kit.text("ÉPISODE SUIVANT", 11f, Tokens.ACCENT, 800, sora = true).apply { letterSpacing = 0.08f })
         body.addView(nextTitle)
+        // Rappel tard le soir (LAST-1703) : texte composé par le JS, masqué quand il est vide.
+        nextNote = kit.text("", 13f, Tokens.SOFT, 500).apply { visibility = View.GONE; setPadding(0, 0, 0, kit.dp(10)); maxWidth = kit.dp(320) }
+        body.addView(nextNote)
         // Boutons de la carte : à la ligne quand la carte est étroite (téléphone), sinon le texte sortait des pilules.
         val actions = FlowRow(this, kit.dp(8), kit.dp(4))
         nextRing = RingView(this, 3f, 0x400C0B11, Tokens.BG).apply { spinning = false; showPlay = true; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
@@ -972,6 +983,17 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         cols.addView(scroll(column("Vitesse", speedRows)), LinearLayout.LayoutParams(0, -1, 1f).apply { marginEnd = kit.dp(10) })
         cols.addView(divider(), LinearLayout.LayoutParams(kit.dp(1), -1))
         cols.addView(scroll(column("Format de l’image", aspectRows)), LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = kit.dp(14) })
+        // Mode nuit (LAST-1683) : appliqué tout de suite ; le choix repart vers la page, qui le mémorise.
+        val nightRows = listOf(false, true).map { on ->
+            Row(if (on) "Activé" else "Désactivé", core.night == on) {
+                core.setNight(on)
+                PlayerHub.emit("nightMode", JSObject().put("enabled", on))
+                toast(if (on) "Mode nuit activé : dialogues remontés, graves tassés" else "Mode nuit désactivé")
+                refreshPanel()
+            }
+        }
+        cols.addView(divider(), LinearLayout.LayoutParams(kit.dp(1), -1))
+        cols.addView(scroll(column("Mode nuit", nightRows)), LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = kit.dp(14) })
         panelBody.addView(cols, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
@@ -1140,6 +1162,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     // ---------- Chargement d'un média ----------
 
     override fun load(r: OpenRequest) {
+        closeWho()
+        refreshWho()
         handler.removeCallbacks(stalledRunnable)
         stalledPending = false
         ownPending = r
@@ -1176,6 +1200,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         updatePills()
         if (n != null) {
             nextTitle.text = n.title
+            nextNote.text = n.note
+            nextNote.visibility = if (n.note.isBlank()) View.GONE else View.VISIBLE
             nextStill.setImageDrawable(null)
             n.still?.let { url -> loadImage(url) { nextStill.setImageBitmap(it) } }
         }
@@ -1257,7 +1283,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     private fun onTickUi() {
         scrubber.setProgress(if (lastDur > 0) lastPos / lastDur else 0.0)
         if (controlsVisible) {
-            timeView.text = PlayerUiLogic.timeLabel(lastPos, lastDur)
+            val ends = PlayerUiLogic.endsAtLabel(System.currentTimeMillis(), lastPos, lastDur, PlayerLogic.realCreditsStart(segments, lastDur), rate)
+            timeView.text = PlayerUiLogic.timeLabel(lastPos, lastDur) + (if (ends != null) "  ·  $ends" else "")
             scrubber.contentDescription = "Position : " + PlayerLogic.formatClock(lastPos) + " sur " + PlayerLogic.formatClock(lastDur)
         }
         val seg = PlayerLogic.activeSkip(segments, lastPos)
@@ -1277,7 +1304,28 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     // ---------- Rappels de PlaybackCore (interface du plein écran) ----------
 
     override fun busy(show: Boolean, msg: String) { if (show) showSpinner(msg) else hideSpinner() }
-    override fun playing(playing: Boolean) { updatePlayIcons(playing); if (playing) scheduleHide() }
+    override fun playing(playing: Boolean) {
+        updatePlayIcons(playing)
+        if (playing) { closeWho(); scheduleHide() }
+    }
+
+    // ---------- « Qui est à l'écran ? » (LAST-1692) ----------
+
+    /** Bouton affiché quand la page a un casting à comparer et que la vignette existe (la filmographie s'ouvre derrière). */
+    fun refreshWho() {
+        whoButton?.visibility = if (PlayerHub.whoEnabled && MiniPlayer.supported(this)) View.VISIBLE else View.GONE
+    }
+
+    private fun startWho() {
+        setPlaying(false)
+        closePanel()
+        hideControls()
+        who.start()
+    }
+
+    private fun closeWho() { if (::who.isInitialized) who.close() }
+
+    fun onWhoResult(r: WhoResult) { if (::who.isInitialized) who.onResult(r) }
     override fun paused() { showControls() }
     override fun tracksChanged() { if (panelName != null) refreshPanel() }
     override fun durationChanged() { updateMarks() }
@@ -1304,9 +1352,13 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     override fun selectAudio(id: Int) = core.selectAudio(id)
     override fun selectSubtitle(id: Int) = core.selectSubtitle(id)
     override fun setSubtitleDelay(ms: Long) = core.setSubtitleDelay(ms)
+    override fun setNight(on: Boolean) = core.setNight(on)
     override fun setRate(r: Double) = core.setRate(r)
     override fun setPlaying(play: Boolean) = core.setPlaying(play)
-    override fun seekTo(sec: Double) = core.seekTo(sec)
+    override fun seekTo(sec: Double) {
+        closeWho() // l'image n'est plus celle analysée
+        core.seekTo(sec)
+    }
     override fun stateJson(): JSObject = core.stateJson()
 
     /** Fermeture à l'initiative de l'utilisateur : `closed` part vers le JS, qui enregistre la progression. */

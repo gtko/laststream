@@ -20,7 +20,7 @@ use crate::laststream_app::{
     shell_config,
 };
 use crate::player::Player;
-use crate::{external, media, web::MAIN, window_ops};
+use crate::{external, web::MAIN, window_ops};
 
 /// Ce que la coque sait de la page et des services, partagé entre fils.
 pub struct Shell<R: Runtime> {
@@ -32,7 +32,6 @@ pub struct Shell<R: Runtime> {
     /// Serveur de streaming local (`streamingServerUrl` de la poignée de main), seulement en mode local.
     pub local_server_url: Mutex<Option<String>>,
     pub player: Arc<dyn Player>,
-    pub media: media::OpenMedia,
     pub updater_tx: Mutex<Option<flume::Sender<String>>>,
     download_picker_open: AtomicBool,
     cache_picker_open: AtomicBool,
@@ -47,7 +46,6 @@ impl<R: Runtime> Shell<R> {
     ) -> Arc<Self> {
         let (dispatch_tx, dispatch_rx) = flume::unbounded::<RPCRequest>();
         let shell = Arc::new(Shell {
-            media: media::OpenMedia::new(web_tx.clone()),
             app,
             web_tx,
             trusted_origin: Mutex::new(None),
@@ -176,7 +174,10 @@ impl<R: Runtime> Shell<R> {
                 method @ ("media-folder-pick"
                 | "media-folder-scan"
                 | "media-folder-remove"
-                | "media-folder-base"),
+                | "media-folder-base"
+                | "media-dav-set"
+                | "media-ftp-set"
+                | "media-ftp-scan"),
             ) => {
                 if let Some(request) =
                     params.and_then(|p| serde_json::from_value::<FolderRequest>(p).ok())
@@ -249,7 +250,6 @@ impl<R: Runtime> Shell<R> {
                         report_error("app-ready", &"canal de mise à jour fermé");
                     }
                 }
-                self.media.ready();
                 // Toujours après la réponse `init` : le bus de l'app n'existe qu'ensuite.
                 self.player.send_capabilities();
             }
@@ -350,6 +350,43 @@ impl<R: Runtime> Shell<R> {
                         _ => media_library::reply(id, json!({ "ok": false, "code": "io" })),
                     }
                 }
+                "media-dav-set" => {
+                    let ok = media_library::set_dav(
+                        request.id.as_deref().unwrap_or_default(),
+                        request.base.as_deref().unwrap_or_default(),
+                        request.user.as_deref().unwrap_or_default(),
+                        request.pass.as_deref().unwrap_or_default(),
+                        request.whole.unwrap_or(false),
+                    );
+                    match (ok, media_library::file_server_base()) {
+                        (true, Some(base)) => {
+                            media_library::reply(id, json!({ "ok": true, "base": base }))
+                        }
+                        _ => media_library::reply(id, json!({ "ok": false, "code": "invalid" })),
+                    }
+                }
+                "media-ftp-set" => {
+                    let ok = crate::laststream_app::media_ftp::set_ftp(
+                        request.id.as_deref().unwrap_or_default(),
+                        request.host.as_deref().unwrap_or_default(),
+                        request.port.unwrap_or(21),
+                        request.user.as_deref().unwrap_or_default(),
+                        request.pass.as_deref().unwrap_or_default(),
+                        request.path.as_deref().unwrap_or_default(),
+                    );
+                    match (ok, media_library::file_server_base()) {
+                        (true, Some(base)) => {
+                            media_library::reply(id, json!({ "ok": true, "base": base }))
+                        }
+                        _ => media_library::reply(id, json!({ "ok": false, "code": "invalid" })),
+                    }
+                }
+                "media-ftp-scan" => media_library::reply(
+                    id,
+                    crate::laststream_app::media_ftp::scan_reply(
+                        request.id.as_deref().unwrap_or_default(),
+                    ),
+                ),
                 _ => match media_library::file_server_base() {
                     Some(base) => media_library::reply(id, json!({ "ok": true, "base": base })),
                     None => media_library::reply(id, json!({ "ok": false, "code": "io" })),

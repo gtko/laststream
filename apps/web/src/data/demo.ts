@@ -34,8 +34,8 @@ export const DEMO_PROFILES: Profile[] = [
   { id: 'demo-leo', name: t('Léo'), avatarColor: '#19c3a6', isKid: true, kidMaxAge: 10, isMainProfile: false },
 ];
 
-/** Routes lt publiques du catalogue (les seules données autorisées vers le serveur). */
-const LT_READ = /^\/[^/]+\/lt\/(?:tmdb\/[^/]+(?:\/[^/]+)*|top10\/[^/]+|mdblist\/[^/]+\/[^/]+|tvdb\/series\/[^/]+|series\/[^/]+\/episodes|meta\/[^/]+\/[^/]+|health|tv\/(?:channels|facets|epg))$/;
+/** Routes lt publiques du catalogue (les seules données autorisées vers le serveur ; `editorial` : collections de la semaine, sans donnée personnelle). */
+const LT_READ = /^\/[^/]+\/lt\/(?:editorial|tmdb\/[^/]+(?:\/[^/]+)*|top10\/[^/]+|mdblist\/[^/]+\/[^/]+|tvdb\/series\/[^/]+|series\/[^/]+\/episodes|meta\/[^/]+\/[^/]+|health|tv\/(?:channels|facets|epg))$/;
 /** Fichiers statiques de l'application (build) : racine, ou dossiers publics connus. */
 const STATIC = /^\/(?:(?:assets|app|badges|icons)\/[^/][^?#]*|[\w.-]+\.(?:js|mjs|css|png|svg|ico|webp|jpe?g|woff2?|json|webmanifest|map|html|txt|wasm)|)$/;
 /** Serveur de développement Vite (modules, HMR) : seulement avec `dev`. */

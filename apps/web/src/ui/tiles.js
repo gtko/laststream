@@ -11,12 +11,13 @@ import { getRegion } from '../data/prefs';
 import { certification, detailOf, pickLogo } from './catalog.js';
 import { IMG } from './constants.js';
 import { moreButtonHTML, removeButtonHTML } from './tileActions.js';
+import { scoreText } from './ratings.js';
 import { countdown, dayDiff, fmtShort, todayStr } from './dates.js';
 import { getRemind } from './fiche.js';
 import { ICON } from './icons.js';
 import { progressResume, resumePillHTML } from './resume.js';
 import { state } from './state.js';
-import { esc, fmtDate, fmtMin, fmtNum, typeLabel } from './util.js';
+import { esc, fmtDate, fmtMin, typeLabel } from './util.js';
 
 export const infoStore = new Map(); // clé -> infos chargées paresseusement (fournisseur, logo, fraîcheur)
 export const enrichCache = new Map();
@@ -44,8 +45,7 @@ export function tileCard(it, o) {
   const rank = (upDate || o.soon) ? 0 : (o.rank || state.topBadge.get(it.key) || 0);
   const fresh = o.soon ? tr('Prochainement') : (!upDate && !rank ? freshText(it, infoStore.get(it.key)) : '');
   const src = land ? it.backdrop || it.poster : it.poster || it.backdrop; // sans affiche : le fond, recadré au centre
-  const imdb = (detailOf(it).ratings || {}).imdb;
-  const score = imdb != null ? fmtNum(imdb, 1) : it.vote;
+  const score = scoreText(detailOf(it).ratings) || it.vote;
   const metaTxt = o.sub || [it.genre, it.year, score ? '★ ' + score : ''].filter(Boolean).join(' · ');
 
   const label = [it.name];
@@ -58,6 +58,7 @@ export function tileCard(it, o) {
   if (rs && !userStore.isWatched(it.key)) label.push(tr('reprise {label}', { label: rs.label }));
   if (o.sub) label.push(o.sub);
   else if (!upDate && score) label.push(tr('note {score}', { score }));
+  if (o.why) label.push(o.why);
 
   const ribbon = upDate
     ? '<span class="rib-up" aria-hidden="true"><span>' + tr('Prochainement') + '</span></span>'
@@ -86,7 +87,8 @@ export function tileCard(it, o) {
     (lazy ? ' data-lazy' : '') + (!upDate && !rank ? ' data-plain="1"' : '') + (fresh ? ' data-badge="1"' : '') +
     (o.current ? ' aria-current="true"' : '') + ' aria-label="' + esc(label.join(', ')) + '">' + media +
     (land ? '' : '<span class="card-title" aria-hidden="true">' + esc(it.name) + '</span>' +
-      '<span class="card-meta" aria-hidden="true">' + esc(o.caption || (typeLabel(it) + (it.year ? ' · ' + it.year : ''))) + '</span>') +
+      '<span class="card-meta" aria-hidden="true">' + esc(o.caption || (typeLabel(it) + (it.year ? ' · ' + it.year : ''))) + '</span>' +
+      (o.why ? '<span class="card-why" aria-hidden="true">' + esc(o.why) + '</span>' : '')) +
     '</div>';
 }
 
@@ -170,7 +172,7 @@ export function removeTiles(key) {
 
 /** Badge « +N » (épisodes diffusés depuis le dernier vu) pour les séries suivies ou entamées, « Sorti » pour un film suivi. */
 // Zones gérées à part, hors de ce balayage : reprendre (renderContinue, même filtre), suivis, bibliothèque, calendrier, TV en direct.
-const OUT_OF_HOME = '#cont-slot,#follow-slot,#lib-slot,#tonight-slot,#live-slot,#shows-slot';
+const OUT_OF_HOME = '#cont-slot,#follow-slot,#lib-slot,#later-slot,#tonight-slot,#live-slot,#shows-slot';
 
 /** Retire de l'accueil les tuiles devenues vues, masquées ou aux genres bannis, sans rechargement. */
 export function pruneHomeTiles() {

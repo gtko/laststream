@@ -21,6 +21,8 @@ interface AppVariables {
   rawBody?: string;
   /** Nature de l'erreur interne en cours (nom et message de l'exception) : lue par les métriques, jamais renvoyée au client. */
   failure?: string;
+  /** Service extérieur en cause quand une réponse 5xx vient de sa panne (TMDB, OpenRouter…) : hors taux d'erreurs du serveur. */
+  thirdParty?: string;
 }
 
 /** Environnement Hono de l'application : liaisons de l'hôte et variables des middlewares. */

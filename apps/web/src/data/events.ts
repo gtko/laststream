@@ -11,6 +11,8 @@ export type DataKind =
   | 'continue'
   /** Ajout ou retrait de « Ma bibliothèque ». */
   | 'library'
+  /** Ajout ou retrait de « À regarder plus tard ». */
+  | 'later'
   /** Marqué vu ou non vu (film ou épisodes). */
   | 'watched'
   /** Profil actif changé. */

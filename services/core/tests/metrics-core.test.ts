@@ -43,6 +43,9 @@ describe('groupes de routes', () => {
     expect(routeLabel('/user/profiles/6f1c2c9e-1111-2222-3333-444455556666/library')).toBe('/user/profiles/:id/library');
     expect(routeLabel('/')).toBe('/');
     expect(routeLabel('/health')).toBe('/health');
+    // Noms de route composés ou avec chiffres : gardés tels quels (ce ne sont pas des identifiants).
+    expect(routeLabel('/Zm9vYmFyc2VjcmV0Y29uZmln/lt/person-why')).toBe('/:config/lt/person-why');
+    expect(routeLabel('/Zm9vYmFyc2VjcmV0Y29uZmln/lt/top10/movie')).toBe('/:config/lt/top10/movie');
   });
 });
 
@@ -221,6 +224,29 @@ describe('upstreams, AllDebrid, erreurs', () => {
     expect(report.errors[MAX_ERRORS - 1]?.route).toBe('/r30');
     expect(JSON.stringify(report.errors)).not.toContain('addon.example');
     expect(report.errors[0]?.message).toContain('numéro 129');
+  });
+
+  it('panne d\'un service tiers : comptée à part, hors 5xx du serveur, et marquée dans la liste des erreurs', () => {
+    const acc = new MetricsAccumulator(() => T0);
+    acc.request('lt', 200, 10);
+    acc.request('lt', 502, 30_000, true);
+    acc.request('lt', 500, 10);
+    acc.error('/:config/lt/recommend', 504, 'Service tiers openrouter : upstream_unreachable', true);
+    acc.error('/:config/lt/tmdb/movie/:id', 502, 'upstream_503', true);
+    acc.error('/:config/lt/:id', 500, 'internal');
+    const store = new MemoryMetricsStore(() => T0);
+    store.ingest(acc.take());
+    const report = store.report('1h');
+    expect(report.groups.lt.requests).toBe(3);
+    expect(report.groups.lt.status).toEqual({ '2xx': 1, '3xx': 0, '4xx': 0, '5xx': 1 });
+    expect(report.groups.lt.thirdParty).toBe(1);
+    expect(report.totals.thirdParty).toBe(1);
+    expect(report.series.reduce((sum, point) => sum + point.errors5xx, 0)).toBe(1);
+    expect(report.errors.map((entry) => [entry.status, entry.thirdParty, entry.message])).toEqual([
+      [500, false, 'internal'],
+      [502, true, 'Service tiers: upstream_503'],
+      [504, true, 'Service tiers openrouter : upstream_unreachable'],
+    ]);
   });
 
   it('bornes de cardinalité : trop d\'hôtes ou de préfixes ne font pas exploser le stockage', () => {

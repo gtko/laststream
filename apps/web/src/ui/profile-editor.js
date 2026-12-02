@@ -6,6 +6,7 @@
  */
 import '../styles/profile-editor.css';
 import { auth, isProfileLocked, parentalProfile, removeProfile, saveProfile, unlock } from '../data/auth';
+import { getProfileDubOnly, setProfileDubOnly } from '../data/profileLang';
 import { KID_SECTIONS, sectionAllowed } from '../data/kid';
 import { KID_AGES } from '../data/userApi';
 import { isValidAvatar, parseColAvatar } from '../data/avatars';
@@ -122,7 +123,11 @@ export function openProfileEditor(p, opts) {
     KID_AGES.map((a) => '<option value="' + a + '"' + (a === (cur.kidMaxAge || 12) ? ' selected' : '') + '>' + tr('{a} ans', { a }) + '</option>').join('') + '</select></label>' +
     '<fieldset class="pf-sections"><legend>' + tr('Rubriques autorisées') + '</legend>' + KID_SECTIONS.map(([id, label]) =>
       '<label class="set-check"><input type="checkbox" name="sec" value="' + id + '"' + (sectionAllowed(cur.allowedCatalogs, id) ? ' checked' : '') + '> <span>' + esc(label) + '</span></label>').join('') +
-    '</fieldset></div>' +
+    '</fieldset>' +
+    // Règles de langue (LAST-1681) : un profil enfant regarde tout en version doublée, sauf si le parent le décoche.
+    '<label class="set-check pfe-dub"><input type="checkbox" name="dubonly" checked aria-describedby="pfe-dub-desc"> <span>' + tr('Toujours en version doublée (VF)') + '</span></label>' +
+    '<p class="pfe-help" id="pfe-dub-desc">' + tr('Films, séries et dessins animés dans la langue du profil. Décoche pour un enfant qui regarde aussi en version originale.') + '</p>' +
+    '</div>' +
     '<div class="pfe-sub" data-parental hidden>' + pinBoxesHTML('parental', tr('Code parental'),
       tr('Il protège la sortie du profil enfant : c\'est le code du profil principal. Choisis-le maintenant (4 chiffres).')) + '</div>' +
     '<div class="pfe-sub">' + pinBoxesHTML('pin', tr('Code PIN du profil'), cur.hasPin
@@ -176,7 +181,7 @@ export function openProfileEditor(p, opts) {
   const secs = () => [...form.querySelectorAll('input[name="sec"]:checked')].map((x) => x.value).join(',');
   const snapshot = () => JSON.stringify([
     f.name.value.trim(), state.avatar, String(state.color).toLowerCase(), kidBox.checked,
-    kidBox.checked ? f.age.value : '', kidBox.checked ? secs() : '', state.pin, kidBox.checked && needsParentalCode({ isKid: true }) ? state.parental : '', state.removePin,
+    kidBox.checked ? f.age.value : '', kidBox.checked ? secs() : '', kidBox.checked ? f.dubonly.checked : '', state.pin, kidBox.checked && needsParentalCode({ isKid: true }) ? state.parental : '', state.removePin,
   ]);
 
   function close() {
@@ -515,7 +520,9 @@ export function openProfileEditor(p, opts) {
         await saveProfile(parentalProfile().id, { pin: parental });
         await unlock(parentalProfile().id, parental);
       }
-      await saveProfile(isNew ? null : cur.id, input);
+      const saved = await saveProfile(isNew ? null : cur.id, input);
+      // « Toujours en version doublée » : réglage du profil enfant, écrit seulement s'il change (un échec ne bloque pas le reste).
+      if (input.isKid && f.dubonly.checked !== dubLoaded) await setProfileDubOnly((saved && saved.id) || cur.id, f.dubonly.checked).catch(() => undefined);
       close();
       opts.onDone();
     } catch (err) {
@@ -529,7 +536,19 @@ export function openProfileEditor(p, opts) {
   node.addEventListener('keydown', onKey);
   void renderTiles();
   paintAvatarLine();
-  const initial = snapshot();
+  let initial = snapshot();
+  // Valeur enregistrée de « Toujours en version doublée » (activé tant que le profil ne l'a pas réglé).
+  let dubLoaded = true;
+  if (!isNew && cur.id) {
+    void getProfileDubOnly(cur.id).then((v) => {
+      if (v === undefined || !node.isConnected) return;
+      dubLoaded = v;
+      const untouched = snapshot() === initial;
+      f.dubonly.checked = v;
+      if (untouched) initial = snapshot();
+      refresh();
+    });
+  }
   refresh();
   void checkKid();
   f.name.focus();

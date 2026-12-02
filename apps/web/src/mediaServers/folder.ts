@@ -2,14 +2,12 @@
  * monté ou chemin \\NAS\partage), l'app en liste les vidéos et leurs .nfo, puis chaque fichier est associé à sa fiche TMDB :
  * identifiant du .nfo d'abord, sinon nom du fichier (titre, année, épisode) et recherche TMDB. Les fichiers sont servis à mpv
  * par un petit serveur local de l'app (127.0.0.1, jeton aléatoire), jamais envoyés ailleurs. */
-import { isShellEnvironment } from '../player/shell';
 import { shellCall, type FolderReply } from './shellCall';
 import { tmdb } from '../data/lt';
 import { epKey, MediaServerError, pos, type IndexedTitle, type MediaFile, type MediaServer, type UnmatchedFile } from './types';
 import { guessFromPath, parseNfo, titleSimilarity, VIDEO_EXT, type NameGuess, type NfoIds } from './parseName';
 import { t } from '../i18n';
 
-export const folderSupported = (): boolean => isShellEnvironment();
 
 async function call(method: string, params: Record<string, unknown> = {}, timeoutMs = 120_000): Promise<FolderReply> {
   const r = await shellCall(method, params, timeoutMs);

@@ -19,11 +19,10 @@ import { fillRow, ROW_PAGES_MAX, TOP_COUNT } from '../data/rows';
 import { getDetail, listOf, register, toItem } from './catalog.js';
 import { TABS } from './constants.js';
 import { downloadsTabBadgeHTML } from './downloadBtn.js';
-import { addDays, isFuture, todayStr } from './dates.js';
 import { app } from './dom.js';
 import { brand, row, section } from './fragments.js';
 import { ICON } from './icons.js';
-import { renderLibrary } from './library.js';
+import { renderLater, renderLibrary } from './library.js';
 import { keepRowState } from './rows.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
 import { creditsLinkHTML } from './credits.js';
@@ -36,7 +35,7 @@ import { watchHeroSocial } from './heroSocial.js';
 import { homeSocialMobileSlotHTML, homeSocialSlotHTML, mountHomeSocial } from './homeSocialSlot.js';
 import { getState as socialState } from '../data/socialStore';
 import { state } from './state.js';
-import { observeTiles, posterCard, topCard, upCard } from './tiles.js';
+import { observeTiles, posterCard, topCard } from './tiles.js';
 import { renderTvRows } from './shows.js';
 import { renderLive } from './tv.js';
 import { cut, esc } from './util.js';
@@ -124,17 +123,17 @@ export async function loadHome() {
 }
 
 /** Remplit state.ai depuis une liste compacte (tous les titres ; la rangée d'accueil en montre une partie). */
-/** « Parce que tu as noté X ★★★★★ » quand la raison de l'IA cite un titre que tu as noté. */
-function ratedReason(text) {
-  const hit = userStore.getRatings().find((r) => r.title && r.title.length > 2 && text.toLowerCase().includes(r.title.toLowerCase()));
-  return hit ? t('Parce que tu as noté {title}', { title: hit.title }) + ' ' + starsText(hit.rating) : text;
+/** Raison de l'IA (« Parce que tu as aimé Dune, même réalisateur ») avec tes étoiles après le titre cité quand tu l'as noté. */
+function ratedReason(text, because) {
+  const hit = because && userStore.getRatings().find((r) => r.title === because);
+  return hit ? text.replace(because, because + ' (' + starsText(hit.rating) + ')') : text;
 }
 
 function useRecs(recs) {
   const year = new Date().getFullYear();
   const items = recs.items.filter((r) => !r.y || Number(r.y) <= year).map((r) => {
     const c = register(toItem(rawOf(r)));
-    c.reason = ratedReason(r.r); // affichée seulement dans l'aperçu au survol
+    c.reason = ratedReason(r.r, r.b); // sous la carte (« Pourquoi ce titre ? ») et dans l'aperçu au survol
     return c;
   });
   state.ai = { status: 'ready', items, date: recs.date };
@@ -194,54 +193,9 @@ export async function load() {
 // Réglages enregistrés (adresse et configuration) : un accueil resté en erreur « non configuré » recharge le catalogue
 // tout de suite, sans attendre un rechargement de la page.
 subscribe(() => { if (state.status === 'error' && isConfigured()) void load(); });
-// ---------- Rangée « Prochainement » ----------
-export async function loadUpcoming() {
-  if (state.upcoming) return state.upcoming;
-  const today = todayStr();
-  const tomorrow = addDays(today, 1);
-  const [mu, md, td, ota] = await Promise.allSettled([
-    tmdb('movie/upcoming'),
-    tmdb('discover/movie', { 'primary_release_date.gte': tomorrow, sort_by: 'popularity.desc' }),
-    tmdb('discover/tv', { 'first_air_date.gte': tomorrow, sort_by: 'popularity.desc' }),
-    tmdb('tv/on_the_air'),
-  ]);
-  const val = (r) => (r.status === 'fulfilled' && r.value && r.value.results ? r.value.results : []);
-  const out = new Map();
-  const add = (raw, type, date, label) => {
-    if (!raw.poster_path || !date || !isFuture(date)) return;
-    const c = register(toItem(raw, type));
-    if (out.has(c.key)) return;
-    c.upDate = date;
-    c.upLabel = label || '';
-    out.set(c.key, c);
-  };
-  val(mu).concat(val(md)).forEach((r) => add(r, 'movie', r.release_date));
-  val(td).forEach((r) => add(r, 'tv', r.first_air_date));
-  // Nouvelles saisons : séries en cours dont le prochain épisode est le 1er d'une saison à venir.
-  const airing = val(ota).filter((r) => r.poster_path).slice(0, 12);
-  const details = await Promise.allSettled(airing.map((r) => tmdb('tv/' + r.id)));
-  details.forEach((d, i) => {
-    if (d.status !== 'fulfilled') return;
-    const n = d.value.next_episode_to_air;
-    if (n && n.episode_number === 1 && n.season_number >= 2) add(airing[i], 'tv', n.air_date, t('Saison {n}', { n: n.season_number }));
-  });
-  state.upcoming = Array.from(out.values()).sort((a, b) => String(a.upDate).localeCompare(String(b.upDate))).slice(0, 20);
-  return state.upcoming;
-}
-
-export async function renderUpcoming() {
-  try {
-    const list = keepVisible(await loadUpcoming());
-    const slot = document.getElementById('up-slot');
-    if (!slot || !list.length || state.status !== 'ready') return;
-    slot.innerHTML = '<section class="row-section" id="prochainement" aria-labelledby="h-prochainement"><h2 class="row-title" id="h-prochainement">' + t('Prochainement') + '</h2>' +
-      row(list.map(upCard).join('')) + '</section>';
-    observeTiles(slot);
-  } catch (_) { /* rangée absente */ }
-}
-
-
 // ---------- Recommandations IA ----------
+/** Titres au moins dans la rangée IA de l'accueil (complétée par les tendances). */
+const AI_MIN = 8;
 export function aiSkeleton() {
   return '<section class="row-section" aria-busy="true"><h2 class="row-title">' + t('Recommandé pour toi par l’IA') + '</h2>' +
     '<div class="row">' + '<span class="sk sk-card"></span>'.repeat(5) + '</div></section>';
@@ -268,9 +222,16 @@ export function renderAI() {
     slot.innerHTML = aiSkeleton();
     return;
   }
+  // Peu de recommandations encore visibles (déjà vues, masquées) : la rangée est complétée par les tendances pour ne pas
+  // laisser une affiche seule sur toute la largeur.
+  const shown = items.slice(0, HOME_ROW_COUNT);
+  if (shown.length < AI_MIN && state.data && state.data.rows.start) {
+    const have = new Set(shown.map((it) => it.key));
+    shown.push(...keepVisible(state.data.rows.start).filter((it) => !have.has(it.key)).slice(0, AI_MIN - shown.length));
+  }
   slot.innerHTML = '<section class="row-section" id="ai" aria-labelledby="h-ai"><h2 class="row-title" id="h-ai">' + t('Recommandé pour toi par l’IA') + ' ' +
     '<a class="row-link" href="#/browse/ai" data-browse="ai">' + t('Tout voir') + '</a></h2>' +
-    row(items.slice(0, HOME_ROW_COUNT).map((it) => posterCard(it)).join('')) + '</section>';
+    row(shown.map((it) => posterCard(it, it.reason ? { why: it.reason } : undefined)).join('')) + '</section>';
 }
 
 /** Amis et Ensemble : compte connecté seulement, jamais sur un profil enfant (voir socialButton.js). */
@@ -290,6 +251,7 @@ export function viewA(d) {
   return '<main id="main" class="page-a' + (socialEnabled() ? ' has-rail' : '') + '">' + headerA() + railSlotHTML() + stripSlotHTML() + homeSocialMobileSlotHTML() + heroCarousel(d.heroes) +
     '<div class="rows">' +
     '<div id="cont-slot">' + continueSection() + '</div>' +
+    '<div id="later-slot"></div>' +
     homeSocialSlotHTML() +
     '<div id="follow-slot"></div>' +
     '<div id="ai-slot"></div>' +
@@ -383,21 +345,21 @@ export function renderHome() {
   hydrateContinue(document.getElementById('cont-slot'));
   void refreshHome(true); // ouverture de l'accueil : la rangée reflète le compte sans attendre le prochain tour (60 s)
   renderAI();
-  renderUpcoming();
   if (!state.data.kids) renderFeatured();
   renderLive();
-  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo.js').then((m) => m.renderCloudPromo(), () => {}); }
+  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo.js').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial.js').then((m) => m.mountHomeEditorial(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); }
   observeTiles(app);
   setupPreviews();
   if (!state.data.kids) { mountRail(); mountHomeSocial(); syncContinueSocial(true); watchHeroSocial(() => (state.data && state.data.heroes) || []); } // social : rail d'amis et ligne du héros
   if (state.data.kids) {
     prepareSingle(d.hero); // mise en avant simple (profil enfant) : détail à l'affichage, notes MDBList au survol
     renderLibrary();
+    renderLater();
     startRegistry({ seen: d.hero ? [d.hero.key] : [] });
   } else {
     initHero(d.heroes);
     // Services de streaming puis Ma bibliothèque terminent la page, une fois les rangées chargées.
-    startRegistry({ seen: d.heroes.map((x) => x.key), onDone: () => { renderHomeCollections().then((ok) => { if (!ok && state.status === 'ready') renderServices(); }); renderLibrary(); } });
+    startRegistry({ seen: d.heroes.map((x) => x.key), onDone: () => { renderHomeCollections().then((ok) => { if (!ok && state.status === 'ready') renderServices(); }); renderLibrary(); renderLater(); } });
   }
 }
 export const initialOf = () => (userStore.currentProfile().name || '?').slice(0, 1).toUpperCase();
@@ -495,6 +457,7 @@ function syncHomeData() {
   homeStale = false;
   renderContinue();
   renderLibrary();
+  renderLater();
 }
 
 onDataEvent((e) => {

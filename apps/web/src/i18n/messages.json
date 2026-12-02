@@ -32,8 +32,7 @@
   "src/ui/migration.js"
  ],
  "(partagé)": [
-  "src/ui/migration.js",
-  "src/ui/settings-media.js"
+  "src/ui/migration.js"
  ],
  "(sans message)": [
   "src/data/feedbackSend.ts"
@@ -169,8 +168,11 @@
  "0 min": [
   "src/ui/stats.js"
  ],
+ "1 film": [
+  "src/ui/retro.js"
+ ],
  "1 film vu": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "1 heure": [
   "src/ui/admin/pilotage.js",
@@ -178,6 +180,9 @@
  ],
  "1 jour": [
   "src/ui/forum.js"
+ ],
+ "1 min": [
+  "src/ui/downloads.js"
  ],
  "1 nouveau message": [
   "src/ui/partypanel.js"
@@ -187,13 +192,16 @@
   "src/ui/watched.js"
  ],
  "1 série vue": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "1 titre vu": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "1 téléchargement a échoué.": [
   "src/ui/downloads.js"
+ ],
+ "1 épisode": [
+  "src/ui/retro.js"
  ],
  "10 s max": [
   "src/party/lobbyModel.ts"
@@ -439,7 +447,11 @@
  "Acclamés par la critique": [
   "src/data/rows.ts"
  ],
+ "Accro aux séries": [
+  "src/data/retro.ts"
+ ],
  "Accueil": [
+  "src/remote/phone.ts",
   "src/ui/constants.js",
   "src/ui/home.js",
   "src/ui/kids.js",
@@ -500,6 +512,7 @@
  ],
  "Action": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/admin/community.js",
   "src/ui/admin/system.js",
   "src/ui/admin/users.js",
@@ -546,6 +559,9 @@
  "Action · mode élevé": [
   "src/ui/admin-palette.js"
  ],
+ "Action, poursuites, explosions": [
+  "src/data/pick.ts"
+ ],
  "Actions": [
   "src/data/adminPalette.ts",
   "src/ui/admin/system.js"
@@ -568,7 +584,6 @@
  "Activer": [
   "src/ui/admin/system.js",
   "src/ui/settings-downloads.js",
-  "src/ui/settings-media.js",
   "src/ui/settings-sources.js",
   "src/ui/settings-tv.js"
  ],
@@ -620,6 +635,7 @@
  ],
  "Activée": [
   "src/player/panels.js",
+  "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
  "Actrice": [
@@ -666,9 +682,6 @@
  "Addons (étape facultative)": [
   "src/ui/migration.js"
  ],
- "Addons Stremio": [
-  "src/ui/settings.js"
- ],
  "Addons amont": [
   "src/data/adminModel.ts",
   "src/ui/admin/platform.js"
@@ -695,6 +708,7 @@
   "src/ui/invites.js"
  ],
  "Adresse": [
+  "src/ui/settings-media.js",
   "src/ui/settings.js"
  ],
  "Adresse : <b>{laststream}</b>. Le catalogue, les notes et les sources passent par ce serveur.": [
@@ -703,21 +717,25 @@
  "Adresse de la playlist": [
   "src/ui/settings-tv.js"
  ],
+ "Adresse de la vidéo ou lien magnet": [
+  "src/ui/settings-media.js"
+ ],
  "Adresse de mon serveur": [
   "src/ui/settings.js"
  ],
  "Adresse du serveur": [
   "src/ui/server-setup.js",
+  "src/ui/settings-media.js",
   "src/ui/settings.js"
  ],
  "Adresse du serveur invalide.": [
   "src/ui/settings-media.js"
  ],
- "Adresse du serveur {kind}": [
-  "src/ui/settings-media.js"
- ],
  "Adresse du serveur. Les clés des services se règlent dans l’administration.": [
   "src/ui/settings.js"
+ ],
+ "Adresse e-mail du compte": [
+  "src/ui/settings-media.js"
  ],
  "Adresse illisible ou protocole non pris en charge.": [
   "src/data/migration/addons.ts"
@@ -729,10 +747,14 @@
   "src/data/tvBox.ts"
  ],
  "Adresse invalide.": [
-  "src/data/serverTest.ts"
+  "src/data/serverTest.ts",
+  "src/ui/settings-media.js"
  ],
  "Adresse lastAddon invalide.": [
   "src/data/config.ts"
+ ],
+ "Adrénaline": [
+  "src/data/pick.ts"
  ],
  "Aegis": [
   "src/data/avatars.ts"
@@ -742,8 +764,8 @@
  ],
  "Affichage": [
   "src/sources/picker.js",
-  "src/ui/calendar.js",
-  "src/ui/library.js"
+  "src/ui/calendarPage.js",
+  "src/ui/libraryPage.js"
  ],
  "Affiche une bannière en bas quand une nouvelle version est disponible.": [
   "src/ui/settings.js"
@@ -756,6 +778,9 @@
  ],
  "Afficher la liste des modèles": [
   "src/ui/model-combobox.js"
+ ],
+ "Afficher le QR code": [
+  "src/ui/settings.js"
  ],
  "Afficher le mot de passe": [
   "src/ui/auth-ui.js",
@@ -783,7 +808,7 @@
   "src/ui/profile-editor.js"
  ],
  "Agenda": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Agrandir (I)": [
   "src/player/miniview.js"
@@ -806,21 +831,9 @@
  "Ajoute d’abord des amis pour créer un groupe.": [
   "src/ui/socialConvList.js"
  ],
- "Ajoute tes extensions Stremio pour voir des sources.": [
-  "src/ui/settings-sources.js"
- ],
  "Ajouter": [
   "src/ui/sharedList.js",
   "src/ui/socialCard.js"
- ],
- "Ajouter Emby": [
-  "src/ui/settings-media.js"
- ],
- "Ajouter Jellyfin": [
-  "src/ui/settings-media.js"
- ],
- "Ajouter Plex": [
-  "src/ui/settings-media.js"
  ],
  "Ajouter aux favoris": [
   "src/ui/ctxmenu.js"
@@ -839,15 +852,9 @@
  "Ajouter la playlist": [
   "src/ui/settings-tv.js"
  ],
- "Ajouter un addon Stremio": [
-  "src/ui/settings.js"
- ],
  "Ajouter un ami": [
   "src/ui/friendRail.js",
   "src/ui/socialSidebar.js"
- ],
- "Ajouter un dossier": [
-  "src/ui/settings-media.js"
  ],
  "Ajouter un favori": [
   "src/ui/socialProfile.js"
@@ -855,14 +862,26 @@
  "Ajouter un mot…": [
   "src/ui/shareDialog.js"
  ],
+ "Ajouter un partage réseau": [
+  "src/ui/settings-media.js"
+ ],
  "Ajouter un profil": [
   "src/ui/auth-ui.js"
+ ],
+ "Ajouter une extension": [
+  "src/ui/settings.js"
  ],
  "Ajouter une invitation": [
   "src/ui/admin/account-drawer.js"
  ],
  "Ajouter une playlist M3U": [
   "src/ui/settings-tv.js"
+ ],
+ "Ajouter une source": [
+  "src/ui/settings-media.js"
+ ],
+ "Ajouter {title} à « À regarder plus tard »": [
+  "src/player/whoView.ts"
  ],
  "Ajouter « {title} » à une liste que tu partages avec tes amis.": [
   "src/ui/shareDialog.js"
@@ -871,14 +890,13 @@
   "src/ui/shareDialog.js"
  ],
  "Ajouter à ma bibliothèque": [
-  "src/ui/ctxmenu.js",
   "src/ui/friendLibrary.js",
+  "src/ui/library.js",
   "src/ui/socialCard.js"
  ],
  "Ajouter à ma bibliothèque Laststream": [
   "src/ui/addonFiche.js",
-  "src/ui/events.js",
-  "src/ui/hover.js"
+  "src/ui/library.js"
  ],
  "Ajouter à ma liste :": [
   "src/ui/socialConvDom.js"
@@ -889,7 +907,11 @@
  "Ajouter à une liste partagée": [
   "src/ui/shareDialog.js"
  ],
+ "Ajouter à « À regarder plus tard »": [
+  "src/ui/library.js"
+ ],
  "Ajouté": [
+  "src/ui/downloads.js",
   "src/ui/migrationReport.js",
   "src/ui/socialCard.js"
  ],
@@ -900,13 +922,15 @@
   "src/ui/shareDialog.js"
  ],
  "Ajouté à ta bibliothèque": [
-  "src/ui/ctxmenu.js",
-  "src/ui/events.js",
   "src/ui/friendLibrary.js",
+  "src/ui/library.js",
   "src/ui/socialCard.js"
  ],
  "Ajouté à « {name} »": [
   "src/ui/shareDialog.js"
+ ],
+ "Ajouté à « À regarder plus tard »": [
+  "src/ui/library.js"
  ],
  "Ajoutés récemment": [
   "src/ui/friendLibrary.js"
@@ -975,6 +999,9 @@
  "Analyse de la parole… {seconds} / {target} s de lecture": [
   "src/player/panels.js"
  ],
+ "Analyse faite sur ton appareil : l’image n’est ni envoyée ni gardée.": [
+  "src/player/whoView.ts"
+ ],
  "Analyse lancée : laisse la lecture avancer": [
   "src/player/sessionTracks.js"
  ],
@@ -991,9 +1018,13 @@
  ],
  "Animation": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
+ ],
+ "Animation et programmes jeunesse, hors animés.": [
+  "src/ui/settings-langrules.js"
  ],
  "Animaux": [
   "src/data/rows.ts"
@@ -1001,10 +1032,10 @@
  "Anime": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
-  "src/ui/library.js",
-  "src/ui/settings.js"
+  "src/ui/libraryPage.js"
  ],
  "Animés": [
+  "src/ui/settings-langrules.js",
   "src/ui/settings-sources.js"
  ],
  "Animés jeunesse": [
@@ -1075,6 +1106,7 @@
   "src/ui/socialConvDialog.js",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js",
+  "src/ui/syncTrakt.js",
   "src/ui/trailerPlay.js"
  ],
  "Annuler ce billet ? Son lien cessera de fonctionner et le billet redevient libre.": [
@@ -1111,7 +1143,7 @@
  ],
  "Année": [
   "src/ui/hidden.js",
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Année (anciennes d’abord)": [
   "src/ui/addonCatalogPage.js"
@@ -1167,11 +1199,20 @@
   "src/ui/hover.js",
   "src/ui/preview.js"
  ],
+ "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": [
+  "src/ui/settings.js"
+ ],
  "Apex": [
   "src/data/avatars.ts"
  ],
  "App": [
   "src/ui/androidBack.js"
+ ],
+ "Appairage expiré. Sur l’écran, ouvre Réglages › Lecture › Télécommande et scanne le QR code.": [
+  "src/remote/phone.ts"
+ ],
+ "Appairage…": [
+  "src/remote/phone.ts"
  ],
  "Appareil du compte": [
   "src/player/sessionPlay.js"
@@ -1213,6 +1254,9 @@
  "Appuie encore sur Retour pour quitter Laststream": [
   "src/ui/webosKeys.js"
  ],
+ "Après un changement ici, clique sur « Enregistrer » en bas de la page.": [
+  "src/ui/settings.js"
+ ],
  "Après visionnage": [
   "src/ui/rate.js"
  ],
@@ -1226,12 +1270,21 @@
  "Arbre de parrainage": [
   "src/ui/admin/users.js"
  ],
+ "Arrêter": [
+  "src/remote/phone.ts"
+ ],
  "Arrêter la série": [
   "src/ui/eveningActions.js",
   "src/ui/eveningCard.js"
  ],
  "Arrêter la série ?": [
   "src/ui/eveningActions.js"
+ ],
+ "Arrêter là": [
+  "src/player/ui.js"
+ ],
+ "Arrêter là pour ce soir": [
+  "src/player/ui.js"
  ],
  "Arte": [
   "src/ui/services.js"
@@ -1256,6 +1309,7 @@
  "Au cinéma": [
   "src/data/calendar.ts",
   "src/ui/fiche.js",
+  "src/ui/homeEditorial.js",
   "src/ui/tiles.js"
  ],
  "Au cinéma en ce moment": [
@@ -1274,8 +1328,8 @@
   "src/sources/picker.js"
  ],
  "Aucun": [
-  "src/data/langPrefs.ts",
   "src/player/panels.js",
+  "src/remote/phone.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js"
  ],
@@ -1317,6 +1371,9 @@
  ],
  "Aucun appel sur 24 h": [
   "src/ui/admin/platform.js"
+ ],
+ "Aucun autre titre connu.": [
+  "src/player/whoView.ts"
  ],
  "Aucun billet disponible": [
   "src/ui/invites.js"
@@ -1363,8 +1420,11 @@
  "Aucun filleul.": [
   "src/ui/admin/account-drawer.js"
  ],
+ "Aucun film ni série trouvé · lu le {when}": [
+  "src/ui/settings-media.js"
+ ],
  "Aucun film vu": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Aucun film, série ni anime Simkl reconnu dans ce fichier.": [
   "src/data/migration/simkl.ts"
@@ -1374,6 +1434,9 @@
  ],
  "Aucun genre exclu": [
   "src/ui/homeprefs.js"
+ ],
+ "Aucun genre ne t’arrête : tu as tout essayé.": [
+  "src/data/retro.ts"
  ],
  "Aucun identifiant IMDb trouvé pour ce titre{v} : impossible de chercher des sources. Réessaie plus tard.": [
   "src/data/imdbResolve.ts"
@@ -1456,9 +1519,6 @@
   "src/ui/migration.js",
   "src/ui/settings-media.js"
  ],
- "Aucun serveur ajouté.": [
-  "src/ui/settings-media.js"
- ],
  "Aucun serveur {kind} ne répond à cette adresse.": [
   "src/mediaServers/jellyfin.ts"
  ],
@@ -1481,7 +1541,7 @@
   "src/ui/addonCatalogPage.js"
  ],
  "Aucun titre dans ce filtre.": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Aucun titre masqué": [
   "src/ui/homeprefs.js"
@@ -1492,17 +1552,27 @@
  "Aucun titre pour l’instant. Ajoute-en depuis la fenêtre « Partager » d’une fiche.": [
   "src/ui/sharedList.js"
  ],
+ "Aucun titre retenu pour l’instant.": [
+  "src/ui/settings-langrules.js"
+ ],
  "Aucun titre trouvé.": [
   "src/ui/socialProfile.js"
  ],
  "Aucun titre vu": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Aucun titre vu dans ce filtre.": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
+ ],
+ "Aucun titre à proposer pour ce genre pour le moment.": [
+  "src/ui/taste.js"
  ],
  "Aucun téléchargement pour l’instant.": [
   "src/ui/settings-downloads.js"
+ ],
+ "Aucun visage assez net sur cette image.": [
+  "src/player/sessionWho.js",
+  "src/player/whoView.ts"
  ],
  "Aucun visionnage dans l’historique de ce serveur.": [
   "src/data/migration/plex.ts"
@@ -1616,6 +1686,9 @@
  "Aucune exclusion en cours.": [
   "src/ui/forum.js"
  ],
+ "Aucune extension pour l’instant": [
+  "src/ui/settings-sources.js"
+ ],
  "Aucune invitation sur un profil ces 30 derniers jours.": [
   "src/ui/household.js"
  ],
@@ -1658,6 +1731,9 @@
  "Aucune source ne correspond à ces filtres.": [
   "src/sources/picker.js"
  ],
+ "Aucune source ne correspond.": [
+  "src/ui/settings-media.js"
+ ],
  "Aucune source ne tient dans ta connexion{v} : la moins lourde est proposée": [
   "src/sources/rank.ts"
  ],
@@ -1686,14 +1762,18 @@
   "src/ui/forum.js"
  ],
  "Aucune série vue": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Aucune table.": [
   "src/ui/admin/platform.js"
  ],
+ "Aucune vidéo trouvée dans ce dossier.": [
+  "src/ui/settings-media.js"
+ ],
  "Audio": [
   "src/player/panels.js",
   "src/player/sessionActions.js",
+  "src/remote/phone.ts",
   "src/ui/guestplayer.js",
   "src/ui/settings-ui.js",
   "src/ui/tvControls.js",
@@ -1718,7 +1798,8 @@
  "Aujourd’hui": [
   "src/data/calendar.ts",
   "src/player/panels.js",
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
+  "src/ui/homeEditorial.js",
   "src/ui/shows.js"
  ],
  "Aujourd’hui · {ms}": [
@@ -1798,6 +1879,9 @@
  "Autres applis": [
   "src/ui/shareDialog.js"
  ],
+ "Autres mondes, science-fiction, fantastique": [
+  "src/data/pick.ts"
+ ],
  "Avancer de 0,1 s": [
   "src/player/panels.js"
  ],
@@ -1809,6 +1893,7 @@
   "src/ui/guestplayer.js"
  ],
  "Avancer de 10 secondes": [
+  "src/remote/phone.ts",
   "src/ui/shareDialog.js"
  ],
  "Avant 1970": [
@@ -1864,6 +1949,7 @@
  ],
  "Aventure": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -1885,7 +1971,8 @@
  "Bande-annonce": [
   "src/ui/ctxmenu.js",
   "src/ui/ficheModel.js",
-  "src/ui/fragments.js"
+  "src/ui/fragments.js",
+  "src/ui/pickSwipe.js"
  ],
  "Bande-annonce : {name}": [
   "src/ui/hover.js",
@@ -1900,6 +1987,9 @@
  "Bande-annonce indisponible": [
   "src/ui/fragments.js",
   "src/ui/modal.js"
+ ],
+ "Bandes-annonces en fond": [
+  "src/ui/settings.js"
  ],
  "Bandes-annonces et bonus": [
   "src/ui/fiche.js"
@@ -1921,7 +2011,8 @@
   "src/ui/forum.js"
  ],
  "Bas": [
-  "src/player/panels.js"
+  "src/player/panels.js",
+  "src/remote/phone.ts"
  ],
  "Bas débit": [
   "src/data/tvBox.ts"
@@ -1942,7 +2033,6 @@
   "src/data/adminModel.ts",
   "src/data/migration/types.ts",
   "src/ui/constants.js",
-  "src/ui/library.js",
   "src/ui/migration.js",
   "src/ui/settings.js",
   "src/ui/socialCard.js"
@@ -1963,15 +2053,16 @@
  "Bibliothèque partagée": [
   "src/ui/friendLibrary.js"
  ],
- "Bibliothèque · Laststream": [
-  "src/ui/library.js"
- ],
  "Bibliothèque, vus et progression, lus depuis cet appareil.": [
   "src/ui/migration.js"
  ],
+ "Bien": [
+  "src/data/ratingSummary.ts"
+ ],
  "Bientôt": [
   "src/player/panels.js",
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.js",
+  "src/ui/settings-media.js"
  ],
  "Bientôt en streaming": [
   "src/data/rows.ts"
@@ -2138,18 +2229,31 @@
  "Calage mémorisé pour ce fichier.": [
   "src/player/sessionTracks.js"
  ],
+ "Calcul de ta carte…": [
+  "src/ui/taste.js"
+ ],
  "Calcul des statistiques…": [
   "src/ui/stats.js"
+ ],
+ "Calcul sur les films et les épisodes lus dans Laststream en {period}, à l’heure de cet appareil. Les titres marqués « vu » à la main n’y figurent pas.": [
+  "src/ui/retro.js"
+ ],
+ "Calcul sur les films et les épisodes lus dans Laststream en {year}, à l’heure de cet appareil. Les titres marqués « vu » à la main n’y figurent pas.": [
+  "src/ui/retro.js"
  ],
  "Calcul sur {detailed} titre{v} sur {titles} avec leur fiche TMDB.": [
   "src/ui/stats.js"
  ],
+ "Calcul…": [
+  "src/ui/downloads.js"
+ ],
  "Calendrier": [
   "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/topnav.js"
  ],
  "Calendrier · Laststream": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Calé automatiquement : {sign}{v} s{v2}.": [
   "src/player/sessionTracks.js"
@@ -2161,6 +2265,13 @@
   "src/data/prefs.ts",
   "src/ui/discover.js"
  ],
+ "Carte du goût": [
+  "src/ui/taste.js",
+  "src/ui/topnav.js"
+ ],
+ "Carte du goût · Laststream": [
+  "src/ui/taste.js"
+ ],
  "Carte et factures": [
   "src/ui/subscribe-ui.js"
  ],
@@ -2168,7 +2279,11 @@
   "src/player/ui.js"
  ],
  "Casting": [
+  "src/player/whoView.ts",
   "src/ui/fiche.js"
+ ],
+ "Casting indisponible pour l’instant.": [
+  "src/player/whoView.ts"
  ],
  "Catalogue": [
   "src/data/adminModel.ts",
@@ -2205,6 +2320,9 @@
  "Catégories de réglages": [
   "src/ui/settings-ui.js"
  ],
+ "Ce QR code a expiré ou a déjà servi. Scanne celui qui est affiché sur l’écran.": [
+  "src/remote/phone.ts"
+ ],
  "Ce billet a déjà été utilisé : chaque billet ouvre un seul compte.": [
   "src/ui/referral-join.js"
  ],
@@ -2233,14 +2351,23 @@
   "src/ui/addonCatalogPage.js",
   "src/ui/addonFiche.js"
  ],
+ "Ce compte est déjà dans la liste.": [
+  "src/ui/settings-media.js"
+ ],
  "Ce compte n’a pas d’accès actif à Laststream en ligne. L’accès ne peut pas être activé depuis cette application.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Ce compte n’est pas premium : sa bibliothèque n’est pas lisible.": [
+  "src/mediaServers/debridLibrary.ts"
  ],
  "Ce dossier est déjà dans la liste.": [
   "src/ui/settings-media.js"
  ],
  "Ce débrideur ne peut pas être appelé depuis le navigateur : utilise l’application Windows ou Android.": [
   "src/player/sessionPlay.js"
+ ],
+ "Ce débrideur ne répond qu’aux apps Laststream (ordinateur et Android), pas à un navigateur.": [
+  "src/mediaServers/debridLibrary.ts"
  ],
  "Ce fichier est lu depuis cet appareil : le Chromecast ne peut pas y accéder.": [
   "src/player/castLogic.ts"
@@ -2314,6 +2441,12 @@
  "Ce lien n’existe pas ou n’est plus valide.": [
   "src/ui/publicTitle.js"
  ],
+ "Ce magnet n’est pas prêt chez ton débrideur : il n’est lu que s’il est déjà en cache.": [
+  "src/mediaServers/directLink.ts"
+ ],
+ "Ce mois-ci, tu as regardé": [
+  "src/ui/retro.js"
+ ],
  "Ce moment": [
   "src/ui/shareDialog.js"
  ],
@@ -2340,6 +2473,9 @@
  ],
  "Ce nom d’utilisateur est déjà pris.": [
   "src/ui/auth-ui.js"
+ ],
+ "Ce n’est pas la bonne personne ?": [
+  "src/player/whoView.ts"
  ],
  "Ce n’est pas le récap": [
   "src/player/ui.js"
@@ -2395,6 +2531,9 @@
  "Ce que regardent tes amis": [
   "src/ui/homeSocialRows.js"
  ],
+ "Ce que tu as déjà : un serveur Plex, Jellyfin ou Emby, un dossier, un NAS ou ton cloud. Ils passent avant les extensions. Tout reste sur cet appareil.": [
+  "src/ui/settings-media.js"
+ ],
  "Ce que tu as manqué": [
   "src/player/cinemaView.ts"
  ],
@@ -2403,6 +2542,9 @@
  ],
  "Ce que voient tes amis": [
   "src/ui/socialProfile.js"
+ ],
+ "Ce qui a guidé ton choix : {genres}": [
+  "src/ui/pickDuel.js"
  ],
  "Ce qui demande ton attention, puis l’état du serveur en un coup d’œil.": [
   "src/ui/admin/pilotage.js"
@@ -2436,7 +2578,7 @@
  "Ce soir": [
   "src/data/calendar.ts",
   "src/data/homeSocial.ts",
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/ensembleTabs.js",
   "src/ui/eveningCard.js",
   "src/ui/shows.js",
@@ -2458,8 +2600,24 @@
   "src/ui/forum.js"
  ],
  "Ce titre": [
+  "src/player/whoView.ts",
   "src/ui/partylaunch.js",
   "src/ui/partypanel.js"
+ ],
+ "Celle choisie à la création du compte pCloud.": [
+  "src/ui/settings-media.js"
+ ],
+ "Celle de la barre d’adresse quand tu ouvres {kind}, par exemple http://192.168.1.20:8096.": [
+  "src/ui/settings-media.js"
+ ],
+ "Celle de ton Nextcloud dans le navigateur, par exemple https://cloud.exemple.fr.": [
+  "src/ui/settings-media.js"
+ ],
+ "Celui de ce même réglage. Il reste sur cet appareil.": [
+  "src/ui/settings-media.js"
+ ],
+ "Celui de ton compte pCloud. La double authentification doit être désactivée pour WebDAV.": [
+  "src/ui/settings-media.js"
  ],
  "Certaines sources répondent lentement, tu peux choisir maintenant.": [
   "src/ui/downloadBtn.js"
@@ -2501,6 +2659,9 @@
  "Cet identifiant n’est pas valide : e-mail ou pseudo.": [
   "src/ui/foyer-join.js"
  ],
+ "Cet écran a déjà 4 télécommandes. Déconnecte-en une depuis l’écran, puis scanne à nouveau.": [
+  "src/remote/phone.ts"
+ ],
  "Cette action est impossible pour le moment.": [
   "src/data/eveningForm.ts"
  ],
@@ -2509,6 +2670,15 @@
  ],
  "Cette adresse ne renvoie pas une playlist M3U.": [
   "src/data/tvBox.ts"
+ ],
+ "Cette adresse ne répond pas comme Kodi.": [
+  "src/mediaServers/kodi.ts"
+ ],
+ "Cette adresse ne répond pas en WebDAV.": [
+  "src/mediaServers/webdav.ts"
+ ],
+ "Cette année, tu as regardé": [
+  "src/ui/retro.js"
  ],
  "Cette bibliothèque n’est pas partagée avec toi.": [
   "src/ui/friendLibrary.js"
@@ -2590,6 +2760,9 @@
  "Cette source (torrent ou lien protégé) ne peut pas être envoyée aux invités par lien : choisis une source débridée ou un lien direct.": [
   "src/ui/partypanel.js"
  ],
+ "Cette source ne permet pas d’analyser l’image.": [
+  "src/player/whoView.ts"
+ ],
  "Cette source ne s’ouvre pas dans un lecteur externe : lecture intégrée.": [
   "src/player/externalScreen.js"
  ],
@@ -2610,6 +2783,9 @@
  ],
  "Cette source passe par notre serveur et ne peut pas s’ouvrir dans un lecteur externe. Essaie une autre source.": [
   "src/player/externalScreen.js"
+ ],
+ "Cette source refuse le traitement du son : recharge la page pour l’entendre.": [
+  "src/player/engines.js"
  ],
  "Cette version est signée avec une autre clé que l’app installée : Android refuse de la mettre à jour. Désinstalle Laststream, puis installe la dernière version depuis laststream.app (une seule fois).": [
   "src/data/appUpdate.ts"
@@ -2632,6 +2808,15 @@
  ],
  "Chacun son profil, sa liste et sa progression, sur la télé, le téléphone ou la tablette. Un seul abonnement couvre tout le foyer.": [
   "src/ui/cloud-promo.js"
+ ],
+ "Chacun swipe sur son téléphone. C’est un match quand tout le monde garde le même titre.": [
+  "src/ui/pick.js"
+ ],
+ "Change d’humeur ou de durée, une autre pile t’attend.": [
+  "src/ui/pickSwipe.js"
+ ],
+ "Change la langue ou les sous-titres pendant un épisode : les épisodes suivants les reprennent, sur tous tes appareils.": [
+  "src/ui/settings-langrules.js"
  ],
  "Changement de source…": [
   "src/player/sessionActions.js",
@@ -2656,6 +2841,10 @@
  ],
  "Changer de source": [
   "src/player/panels.js"
+ ],
+ "Changer de sélection": [
+  "src/ui/pickDuel.js",
+  "src/ui/pickSwipe.js"
  ],
  "Changer de tag : une fois par mois, tes amis restent tes amis.": [
   "src/ui/socialProfile.js"
@@ -2694,6 +2883,9 @@
   "src/ui/addonFiche.js",
   "src/ui/fiche.js"
  ],
+ "Chargement de la filmographie…": [
+  "src/player/whoView.ts"
+ ],
  "Chargement de la liste…": [
   "src/ui/sharedList.js"
  ],
@@ -2731,10 +2923,13 @@
   "src/ui/model-combobox.js"
  ],
  "Chargement des titres…": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Chargement des téléchargements…": [
   "src/ui/downloads.js"
+ ],
+ "Chargement du casting…": [
+  "src/player/whoView.ts"
  ],
  "Chargement du catalogue…": [
   "src/ui/home.js",
@@ -2753,7 +2948,7 @@
   "src/player/panels.js",
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/common.js",
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/ensembleSide.js",
   "src/ui/eveningsPane.js",
   "src/ui/forum.js",
@@ -2853,6 +3048,9 @@
  "Chercher": [
   "src/ui/partylobby.js"
  ],
+ "Chercher : Plex, NAS, Drive, débrideur…": [
+  "src/ui/settings-media.js"
+ ],
  "Chercher dans la collection": [
   "src/ui/avatar-studio.js"
  ],
@@ -2888,6 +3086,9 @@
  "Chercher un épisode": [
   "src/player/panels.js"
  ],
+ "Chercher une source": [
+  "src/ui/settings-media.js"
+ ],
  "Chine": [
   "src/ui/discover.js"
  ],
@@ -2895,12 +3096,25 @@
   "src/data/langPrefs.ts",
   "src/player/tracks.ts"
  ],
+ "Choisi par toi": [
+  "src/player/whoView.ts"
+ ],
  "Choisir": [
   "src/player/notesView.ts",
   "src/ui/socialProfile.js"
  ],
+ "Choisir le dossier partagé": [
+  "src/ui/settings-media.js"
+ ],
  "Choisir moi-même": [
   "src/player/ui.js"
+ ],
+ "Choisir pour moi": [
+  "src/ui/pick.js",
+  "src/ui/topnav.js"
+ ],
+ "Choisir pour moi · Laststream": [
+  "src/ui/pick.js"
  ],
  "Choisir un avatar": [
   "src/ui/avatar-studio.js"
@@ -2928,6 +3142,9 @@
  "Choisir une bannière": [
   "src/ui/socialProfile.js"
  ],
+ "Choisir {title}": [
+  "src/ui/pickDuel.js"
+ ],
  "Choisis 2 à {VOTE_MAX_OPTIONS} titres : le salon vote, le plus voté est lu.": [
   "src/ui/partylobby.js"
  ],
@@ -2940,14 +3157,14 @@
  "Choisis d’où viennent tes données. Tu vois ce qui sera importé avant que rien ne change.": [
   "src/ui/migration.js"
  ],
- "Choisis le serveur Plex à ajouter :": [
-  "src/ui/settings-media.js"
- ],
  "Choisis les amis qui la verront et pourront y ajouter des titres.": [
   "src/ui/shareDialog.js"
  ],
  "Choisis ton nom d’utilisateur et ton mot de passe.": [
   "src/ui/auth-ui.js"
+ ],
+ "Choisis ton serveur Plex": [
+  "src/ui/settings-media.js"
  ],
  "Choisis un code parental à 4 chiffres : il protège la sortie du profil enfant.": [
   "src/ui/profile-editor.js"
@@ -2965,7 +3182,7 @@
   "src/ui/partyCreate.js"
  ],
  "Choisis un jour pour voir toutes ses sorties. Une affiche grisée = déjà vu.": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Choisis un mot de passe": [
   "src/ui/foyer-join.js",
@@ -3112,8 +3329,23 @@
  "Client ID Anime Skip": [
   "src/ui/admin/services.js"
  ],
+ "Client ID Simkl": [
+  "src/ui/admin/services.js"
+ ],
+ "Client ID Trakt": [
+  "src/ui/admin/services.js"
+ ],
+ "Client Secret Simkl": [
+  "src/ui/admin/services.js"
+ ],
+ "Client Secret Trakt": [
+  "src/ui/admin/services.js"
+ ],
  "Clip": [
   "src/data/trailers.ts"
+ ],
+ "Clique sur « Autoriser ». Cette page se met à jour toute seule.": [
+  "src/ui/settings-media.js"
  ],
  "Clore le vote": [
   "src/ui/partylobby.js"
@@ -3142,11 +3374,17 @@
  "Clé TheTVDB": [
   "src/ui/admin/services.js"
  ],
+ "Clé d’API": [
+  "src/ui/settings-media.js"
+ ],
  "Clé effacée": [
   "src/ui/admin/services.js"
  ],
  "Clé non configurée": [
   "src/ui/admin/platform.js"
+ ],
+ "Clé refusée : copie-la de nouveau depuis ton compte.": [
+  "src/mediaServers/debridLibrary.ts"
  ],
  "Clé v4 personnelle, ou clé legacy de 32 caractères hexadécimaux.": [
   "src/ui/admin/services.js"
@@ -3210,6 +3448,9 @@
  "Code parental défini": [
   "src/ui/settings.js"
  ],
+ "Code à saisir": [
+  "src/ui/syncTrakt.js"
+ ],
  "Codec": [
   "src/player/sessionActions.js"
  ],
@@ -3222,11 +3463,14 @@
  "Colle d’abord le lien d’installation.": [
   "src/ui/addonConfig.js"
  ],
- "Colle le lien de la fiche TMDB (themoviedb.org/movie/… ou /tv/…) pour associer un fichier. Une série s’associe par l’un de ses épisodes.": [
-  "src/ui/settings-media.js"
- ],
  "Colle le lien que ton ami t’a envoyé pour créer ton compte.": [
   "src/ui/auth-ui.js"
+ ],
+ "Colle l’adresse d’une vidéo (http ou https) ou un lien magnet.": [
+  "src/ui/settings-media.js"
+ ],
+ "Colle ta clé d’API.": [
+  "src/ui/settings-media.js"
  ],
  "Colle ton lien ou code d’invitation": [
   "src/ui/auth-ui.js"
@@ -3261,8 +3505,17 @@
  "Commandes du lecteur": [
   "src/ui/guestplayer.js"
  ],
+ "Comme les autres titres": [
+  "src/data/langRules.ts"
+ ],
  "Commencer à regarder": [
   "src/ui/foyer-join.js"
+ ],
+ "Commencé": [
+  "src/ui/downloads.js"
+ ],
+ "Comment choisir": [
+  "src/ui/pick.js"
  ],
  "Commentaire": [
   "src/player/trackgroups.ts"
@@ -3279,6 +3532,9 @@
  ],
  "Compositrice": [
   "src/ui/person.js"
+ ],
+ "Compris : {guess}": [
+  "src/ui/settings-media.js"
  ],
  "Compte": [
   "src/ui/admin/account-drawer.js",
@@ -3303,6 +3559,9 @@
  "Compte propriétaire du serveur : accès sans abonnement.": [
   "src/ui/subscribe-ui.js"
  ],
+ "Compte relié. Première synchro en cours…": [
+  "src/ui/syncTrakt.js"
+ ],
  "Compte réactivé.": [
   "src/ui/admin/account-drawer.js"
  ],
@@ -3316,6 +3575,9 @@
  "Compte suspendu.": [
   "src/ui/admin-palette.js",
   "src/ui/admin/account-drawer.js"
+ ],
+ "Compte {s}": [
+  "src/ui/syncTrakt.js"
  ],
  "Compte, section ou action…": [
   "src/ui/admin-palette.js"
@@ -3343,6 +3605,7 @@
  ],
  "Comédie": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -3423,6 +3686,9 @@
  "Connecte-toi à ton compte Laststream pour lancer une watch party.": [
   "src/ui/partylobby.js"
  ],
+ "Connecte-toi à ton compte Plex.": [
+  "src/ui/settings-media.js"
+ ],
  "Connecte-toi à un compte Laststream pour regarder à plusieurs.": [
   "src/ui/ensemble.js"
  ],
@@ -3435,8 +3701,20 @@
  "Connecter": [
   "src/ui/server-setup.js"
  ],
+ "Connecter Kodi": [
+  "src/ui/settings-media.js"
+ ],
+ "Connecter Plex": [
+  "src/ui/settings-media.js"
+ ],
  "Connecter mon serveur Laststream": [
   "src/ui/server-setup.js"
+ ],
+ "Connecter {kind}": [
+  "src/ui/settings-media.js"
+ ],
+ "Connecter {s}": [
+  "src/ui/syncTrakt.js"
  ],
  "Connecté en tant que": [
   "src/ui/settings.js"
@@ -3463,6 +3741,9 @@
  "Connexion au serveur Laststream…": [
   "src/ui/server-setup.js"
  ],
+ "Connexion avec ton compte Plex, sans saisir ton mot de passe ici.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Connexion en cours…": [
   "src/ui/auth-ui.js",
   "src/ui/server-setup.js",
@@ -3477,8 +3758,20 @@
  "Connexion lente, reconnexion…": [
   "src/player/sessionReopen.js"
  ],
+ "Connexion par la page Dropbox, sans saisir ton mot de passe ici. Les vidéos restent dans ta Dropbox.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Connexion par la page Google, sans saisir ton mot de passe ici. Les vidéos restent dans ton Drive.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Connexion par la page Microsoft, sans saisir ton mot de passe ici. Les vidéos restent dans ton OneDrive.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Connexion perdue : l’import reprendra là où il s’est arrêté, sans doublon.": [
   "src/data/migration/runner.ts"
+ ],
+ "Connexion refusée sur {s}.": [
+  "src/ui/syncTrakt.js"
  ],
  "Connexion reprise depuis un autre appareil.": [
   "src/party/join.ts"
@@ -3496,6 +3789,7 @@
   "src/ui/partyjoin.js"
  ],
  "Connexion…": [
+  "src/remote/phone.ts",
   "src/ui/settings-media.js"
  ],
  "Connu pour {v}": [
@@ -3515,6 +3809,9 @@
  ],
  "Contexte": [
   "src/ui/model-combobox.js"
+ ],
+ "Continuer": [
+  "src/ui/pickSwipe.js"
  ],
  "Continuer l'édition": [
   "src/ui/profile-editor.js"
@@ -3570,6 +3867,9 @@
  ],
  "Copie impossible, sélectionne le tag à la main.": [
   "src/ui/socialProfile.js"
+ ],
+ "Copie l’adresse d’une extension Stremio (elle commence souvent par stremio:// ou finit par manifest.json), puis clique sur « Ajouter une extension ». Tu peux aussi n’utiliser que ta médiathèque.": [
+  "src/ui/settings-sources.js"
  ],
  "Copier": [
   "src/ui/admin/account-drawer.js",
@@ -3672,6 +3972,7 @@
  ],
  "Couper le son": [
   "index.html",
+  "src/remote/phone.ts",
   "src/ui/player.js",
   "src/ui/preview.js"
  ],
@@ -3700,6 +4001,7 @@
  ],
  "Crime": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/discover.js"
  ],
  "Critique": [
@@ -3817,11 +4119,20 @@
  "Céder l’hôte": [
   "src/ui/partylobby.js"
  ],
+ "Cœur nostalgique": [
+  "src/data/retro.ts"
+ ],
  "C’est le premier compte de ce serveur": [
   "src/ui/auth-ui.js"
  ],
+ "C’est noté : tu seras prévenu au début de chaque mois.": [
+  "src/ui/recapCard.js"
+ ],
  "C’est résilié : plus aucun prélèvement. Ton accès reste ouvert jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "C’est un match !": [
+  "src/ui/pickSwipe.js"
  ],
  "D'après ce que tu regardes": [
   "src/ui/avatar-studio.js"
@@ -3845,6 +4156,24 @@
  "DVD · source DVD": [
   "src/sources/badges.ts"
  ],
+ "Dans Kodi : Paramètres › Services › Contrôle, active « Autoriser le contrôle à distance par HTTP ». Kodi doit rester allumé pendant la lecture.": [
+  "src/ui/settings-media.js"
+ ],
+ "Dans la même veine": [
+  "src/ui/pickDuel.js"
+ ],
+ "Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Dans les deux sens. Rien n’est jamais retiré de l’historique par la synchro.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Dans l’app ordinateur pour l’instant : ici, une vidéo protégée par un mot de passe ne peut pas être lue.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Dans l’app, hors connexion": [
   "src/ui/downloads.js"
  ],
@@ -3862,13 +4191,16 @@
  ],
  "Dans ta bibliothèque": [
   "src/ui/addonFiche.js",
-  "src/ui/events.js",
-  "src/ui/hover.js"
+  "src/ui/library.js"
  ],
  "Dans ta bibliothèque (retirer)": [
-  "src/ui/addonFiche.js",
-  "src/ui/events.js",
-  "src/ui/hover.js"
+  "src/ui/addonFiche.js"
+ ],
+ "Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Dans un navigateur, l’adresse doit commencer par https.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Dans un salon : {title}": [
   "src/ui/watchWith.js"
@@ -3884,6 +4216,10 @@
  ],
  "Dans {v} mois": [
   "src/ui/soon.js"
+ ],
+ "Dans « À regarder plus tard »": [
+  "src/player/whoView.ts",
+  "src/ui/library.js"
  ],
  "Date": [
   "src/ui/admin/platform.js",
@@ -3982,8 +4318,11 @@
  "Dernier épisode": [
   "src/player/sessionActions.js"
  ],
+ "Dernier épisode de la saison, fini vers {heure}": [
+  "src/ui/ficheEnds.js"
+ ],
  "Derniers ajouts": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Derniers épisodes": [
   "src/ui/shows.js"
@@ -4008,6 +4347,9 @@
  "Dernière source retrouvée": [
   "src/player/session.js"
  ],
+ "Dernière synchro": [
+  "src/ui/syncTrakt.js"
+ ],
  "Dernières discussions": [
   "src/ui/forum.js"
  ],
@@ -4017,19 +4359,26 @@
  "Dernières erreurs 5xx": [
   "src/ui/admin/platform.js"
  ],
- "Descendre": [
-  "src/ui/settings-media.js"
- ],
  "Descendre la source {name}": [
   "src/ui/settings-sources.js"
+ ],
+ "Descendre {label} dans la file": [
+  "src/ui/downloads.js"
+ ],
+ "Descendre {name}": [
+  "src/ui/settings-media.js"
  ],
  "Dessins animés": [
   "src/data/kid.ts",
   "src/data/rows.ts",
-  "src/ui/kids.js"
+  "src/ui/kids.js",
+  "src/ui/settings-langrules.js"
  ],
  "Deutsch": [
   "src/data/prefs.ts"
+ ],
+ "Deux titres côte à côte, tu choisis. En 5 tours, on trouve le bon.": [
+  "src/ui/pick.js"
  ],
  "Devenir ami avec {who} dès mon arrivée": [
   "src/ui/referral-join.js"
@@ -4110,6 +4459,9 @@
  "Disponible dans l’app : ce flux n’est pas lisible dans un navigateur": [
   "src/data/tvBox.ts"
  ],
+ "Disponible dans l’app ordinateur (Windows, macOS, Linux) : un navigateur ou un téléphone ne peut pas lire tes dossiers.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Disponible dans l’app sur le réseau de ta box": [
   "src/data/tvBox.ts"
  ],
@@ -4144,7 +4496,8 @@
   "src/ui/downloads.js"
  ],
  "Disponibles maintenant": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.js",
+  "src/ui/libraryPage.js"
  ],
  "Disponibles {where}": [
   "src/ui/services.js"
@@ -4168,6 +4521,7 @@
  ],
  "Documentaire": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -4175,6 +4529,7 @@
  "Documentaires": [
   "src/data/rows.ts",
   "src/data/tvChannelList.ts",
+  "src/ui/settings-langrules.js",
   "src/ui/shows.js",
   "src/ui/topnav.js",
   "src/ui/tv.js"
@@ -4228,8 +4583,24 @@
  "Dossier : <b>{folder}</b>": [
   "src/ui/downloads.js"
  ],
+ "Dossier Téléchargements du navigateur": [
+  "src/ui/downloads.js"
+ ],
+ "Dossier de téléchargement de l’app": [
+  "src/ui/downloads.js"
+ ],
  "Dossier introuvable : branche le disque ou reconnecte le partage réseau.": [
   "src/mediaServers/folder.ts"
+ ],
+ "Dossier introuvable à cette adresse.": [
+  "src/mediaServers/ftp.ts",
+  "src/mediaServers/webdav.ts"
+ ],
+ "Dossier « {name} »": [
+  "src/ui/downloads.js"
+ ],
+ "Doublé dans ma langue (VF)": [
+  "src/data/langRules.ts"
  ],
  "Doucement : réessaie dans {v} min.": [
   "src/ui/forum.js"
@@ -4239,6 +4610,7 @@
  ],
  "Drame": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -4252,12 +4624,22 @@
  "Drift": [
   "src/data/avatars.ts"
  ],
+ "Droite": [
+  "src/remote/phone.ts"
+ ],
+ "Du plus fort au plus faible : la langue retenue pour une série, puis la règle de son genre, puis les réglages ci-dessus.": [
+  "src/ui/settings-langrules.js"
+ ],
  "Durée": [
   "src/player/cinemaView.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.js",
+  "src/ui/pick.js"
  ],
  "Durée du titre {duration}": [
   "src/ui/shareDialog.js"
+ ],
+ "Durée d’un épisode": [
+  "src/ui/pick.js"
  ],
  "Durée {v}": [
   "src/ui/shareDialog.js"
@@ -4274,6 +4656,7 @@
  "Débit": [
   "src/player/sessionActions.js",
   "src/sources/rank.ts",
+  "src/ui/downloads.js",
   "src/ui/guestplayer.js",
   "src/ui/tvControls.js"
  ],
@@ -4292,6 +4675,9 @@
  "Débit mesuré : {v} Mb/s (gardé 24 h).": [
   "src/ui/settings.js"
  ],
+ "Débit réseau sur la dernière minute": [
+  "src/ui/downloads.js"
+ ],
  "Déblocage de lien": [
   "src/data/adminModel.ts"
  ],
@@ -4299,7 +4685,11 @@
   "src/player/sessionPlay.js"
  ],
  "Débrideur": [
-  "src/sources/info.ts"
+  "src/sources/info.ts",
+  "src/ui/downloads.js"
+ ],
+ "Débrideur injoignable pour l’instant. Réessaie dans un moment.": [
+  "src/mediaServers/debridLibrary.ts"
  ],
  "Débridé par": [
   "src/player/sessionActions.js"
@@ -4334,12 +4724,31 @@
  "Décennies de sortie": [
   "src/ui/stats.js"
  ],
+ "Décevant": [
+  "src/data/ratingSummary.ts"
+ ],
  "Décodé par l’app": [
   "src/player/sessionActions.js"
+ ],
+ "Déconnecter": [
+  "src/ui/remoteDialog.js",
+  "src/ui/syncTrakt.js"
+ ],
+ "Déconnecter tous les téléphones": [
+  "src/ui/remoteDialog.js"
+ ],
+ "Déconnecter {s} ?": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Déconnecté": [
+  "src/remote/phone.ts"
  ],
  "Déconnecté du salon.": [
   "src/ui/partylobby.js",
   "src/ui/partypanel.js"
+ ],
+ "Déconnexion impossible pour le moment.": [
+  "src/ui/syncTrakt.js"
  ],
  "Découvrir": [
   "src/data/collections/engine.ts",
@@ -4384,7 +4793,7 @@
   "src/data/migration/addons.ts"
  ],
  "Déjà vu": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/friendLibrary.js"
  ],
  "Démarre la lecture sans passer par la liste des sources.": [
@@ -4417,6 +4826,9 @@
  "Départ dans {left} s": [
   "src/ui/partylobby.js"
  ],
+ "Départage-les en duel : deux à la fois, jusqu’au bon.": [
+  "src/ui/pickSwipe.js"
+ ],
  "Déplacer : {name}": [
   "src/ui/forum.js"
  ],
@@ -4434,7 +4846,6 @@
  ],
  "Désactiver": [
   "src/ui/admin/system.js",
-  "src/ui/settings-media.js",
   "src/ui/settings-sources.js",
   "src/ui/settings-tv.js"
  ],
@@ -4446,9 +4857,6 @@
  ],
  "Désactivé : les liens d’invitation sont refusés.": [
   "src/ui/admin/system.js"
- ],
- "Désactivé, les sous-titres restent affichés même quand l’audio est dans ta langue.": [
-  "src/ui/settings.js"
  ],
  "Désactivée": [
   "src/player/panels.js",
@@ -4471,10 +4879,14 @@
   "src/ui/forum.js"
  ],
  "Détail": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.js",
+  "src/ui/ficheScore.js"
+ ],
+ "Détail des notes": [
+  "src/ui/ficheScore.js"
  ],
  "Détail du jour": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Détail par groupe de routes": [
   "src/ui/admin/platform.js"
@@ -4506,6 +4918,12 @@
  ],
  "D’après la dernière lecture de chaque titre, à l’heure locale.": [
   "src/ui/stats.js"
+ ],
+ "D’après ta description": [
+  "src/ui/search.js"
+ ],
+ "D’après {n} titres notés, vus ou dans ta liste.": [
+  "src/ui/taste.js"
  ],
  "E-mail Stremio": [
   "src/ui/migration.js"
@@ -4543,6 +4961,9 @@
  "Effacer le statut": [
   "src/ui/socialStatusEditor.js"
  ],
+ "Elle reste sur cet appareil et sert seulement à lire ta bibliothèque : rien n’est ajouté ni supprimé de ton compte.": [
+  "src/ui/settings-media.js"
+ ],
  "Ember": [
   "src/data/avatars.ts"
  ],
@@ -4550,6 +4971,9 @@
   "src/ui/socialConvThread.js",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js"
+ ],
+ "Emplacement": [
+  "src/ui/downloads.js"
  ],
  "En DVD / Blu-ray": [
   "src/data/calendar.ts"
@@ -4568,6 +4992,12 @@
  ],
  "En attente de l’hôte…": [
   "src/ui/partyjoin.js"
+ ],
+ "En attente de ta validation sur {s}…": [
+  "src/ui/syncTrakt.js"
+ ],
+ "En attente de ton autorisation sur Plex…": [
+  "src/ui/settings-media.js"
  ],
  "En attente de ton autorisation sur la page Plex…": [
   "src/ui/migration.js"
@@ -4598,14 +5028,14 @@
  ],
  "En cours": [
   "src/player/panels.js",
-  "src/ui/downloads.js",
   "src/ui/ficheModel.js",
   "src/ui/forum.js",
   "src/ui/migration.js"
  ],
  "En cours de lecture": [
   "src/sources/picker.js",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.js",
+  "src/ui/syncTrakt.js"
  ],
  "En cours · {pos}": [
   "src/ui/socialCard.js"
@@ -4644,6 +5074,9 @@
  "En direct · {chan}": [
   "src/ui/shows.js"
  ],
+ "En famille": [
+  "src/data/pick.ts"
+ ],
  "En file d’attente…": [
   "src/ui/admin/platform.js"
  ],
@@ -4668,13 +5101,24 @@
  "En ligne · regarde {title}": [
   "src/ui/ensembleSide.js"
  ],
+ "En numérique": [
+  "src/ui/homeEditorial.js"
+ ],
  "En panne": [
   "src/data/adminModel.ts"
  ],
  "En pause": [
   "src/downloads/viewModel.ts",
   "src/ui/downloadBtn.js",
+  "src/ui/downloads.js",
+  "src/ui/settings-media.js",
   "src/ui/socialFmt.js"
+ ],
+ "En pause : ses films et séries ne sont pas proposés.": [
+  "src/ui/settings-media.js"
+ ],
+ "En pause : {reason}": [
+  "src/ui/downloads.js"
  ],
  "En pause · {since}": [
   "src/ui/socialFmt.js"
@@ -4717,6 +5161,12 @@
  "Encore un peu de lecture ({AUTOSYNC_MIN} s minimum)": [
   "src/player/sessionActions.js"
  ],
+ "Encore {duree} pour finir la saison": [
+  "src/ui/ficheEnds.js"
+ ],
+ "Encore {n} épisode avant minuit\u0005Encore {n} épisodes avant minuit": [
+  "src/ui/ficheEnds.js"
+ ],
  "Enfant": [
   "src/ui/admin/account-drawer.js"
  ],
@@ -4733,6 +5183,9 @@
  ],
  "Enquêtes et faits divers": [
   "src/data/rows.ts"
+ ],
+ "Enquêtes et mystères": [
+  "src/data/pick.ts"
  ],
  "Enregistrement dans « {name} » · {label}": [
   "src/ui/deviceSave.js"
@@ -4969,6 +5422,9 @@
  "Español": [
   "src/data/prefs.ts"
  ],
+ "Esprit explorateur": [
+  "src/data/retro.ts"
+ ],
  "Essai de {hours} h pour {money}. Le premier prélèvement annuel a lieu à la fin de l’essai : résilie avant pour ne rien payer de plus.": [
   "src/ui/subscribe-ui.js"
  ],
@@ -4988,10 +5444,17 @@
   "src/player/externalScreen.js",
   "src/player/sessionFailover.js"
  ],
+ "Et maintenant ?": [
+  "src/ui/pickDuel.js"
+ ],
+ "Europe": [
+  "src/ui/settings-media.js"
+ ],
  "Ex. Soirée Dune 2": [
   "src/ui/eveningForm.js"
  ],
  "Excellent": [
+  "src/data/ratingSummary.ts",
   "src/ui/foyer-join.js",
   "src/ui/referral-join.js"
  ],
@@ -5045,8 +5508,17 @@
  "Exporter CSV": [
   "src/ui/admin/users.js"
  ],
+ "Extension Stremio": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Extensions Stremio": [
+  "src/ui/settings.js"
+ ],
  "Extensions du foyer incluses": [
   "src/ui/foyer-join.js"
+ ],
+ "Extensions et débrideurs": [
+  "src/ui/sourceCatalog.js"
  ],
  "Externes": [
   "src/player/trackgroups.ts"
@@ -5060,11 +5532,20 @@
  "FLAC · audio sans perte": [
   "src/sources/badges.ts"
  ],
+ "FTP n’est pas chiffré : réserve-le à ton réseau local.": [
+  "src/ui/settings-media.js"
+ ],
  "Fable": [
   "src/data/avatars.ts"
  ],
  "Facultatif : URL d’un fichier .xml ou .xml.gz. Lu sur cet appareil, de maintenant à +24 h.": [
   "src/ui/settings-tv.js"
+ ],
+ "Facultatif : sans identifiant, la connexion est anonyme.": [
+  "src/ui/settings-media.js"
+ ],
+ "Facultatif si le partage est public.": [
+  "src/ui/settings-media.js"
  ],
  "Facultatif.": [
   "src/ui/settings-tv.js"
@@ -5089,6 +5570,7 @@
   "src/data/homeFilters.ts"
  ],
  "Famille": [
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js",
@@ -5100,9 +5582,13 @@
  "Familles d’avatars": [
   "src/ui/avatar-picker.js"
  ],
+ "Fan de {genre}": [
+  "src/data/retro.ts"
+ ],
  "Fantastique": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -5135,6 +5621,7 @@
   "src/player/miniview.js",
   "src/player/offlinePlay.ts",
   "src/player/sessionFailover.js",
+  "src/player/whoView.ts",
   "src/ui/admin-dialog.js",
   "src/ui/admin/community.js",
   "src/ui/auth-ui.js",
@@ -5144,6 +5631,8 @@
   "src/ui/feedback.js",
   "src/ui/household.js",
   "src/ui/invites.js",
+  "src/ui/retro.js",
+  "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
   "src/ui/socialProfile.js",
   "src/ui/tvPanels.js"
@@ -5250,6 +5739,9 @@
  "Fil d’Ariane": [
   "src/ui/forum.js"
  ],
+ "File d’attente": [
+  "src/ui/downloads.js"
+ ],
  "Filler": [
   "src/player/panels.js",
   "src/ui/ficheSections.js"
@@ -5280,8 +5772,20 @@
   "src/ui/tiles.js",
   "src/ui/util.js"
  ],
+ "Film de l’année": [
+  "src/ui/retro.js"
+ ],
+ "Film du mois": [
+  "src/ui/retro.js"
+ ],
+ "Filmographie": [
+  "src/player/whoView.ts"
+ ],
  "Filmographie complète": [
   "src/ui/person.js"
+ ],
+ "Filmographie indisponible pour l’instant.": [
+  "src/player/whoView.ts"
  ],
  "Films": [
   "src/data/calendar.ts",
@@ -5292,9 +5796,10 @@
   "src/ui/friendLibrary.js",
   "src/ui/hidden.js",
   "src/ui/kids.js",
-  "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/parties.js",
   "src/ui/person.js",
+  "src/ui/pick.js",
   "src/ui/recs-ui.js",
   "src/ui/search.js",
   "src/ui/services.js",
@@ -5311,6 +5816,15 @@
   "src/data/kid.ts",
   "src/data/rows.ts"
  ],
+ "Films et séries à voir bientôt, synchronisés avec Trakt ou Simkl": [
+  "src/ui/libraryPage.js"
+ ],
+ "Films et épisodes vus": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Films ou séries": [
+  "src/ui/pick.js"
+ ],
  "Films populaires": [
   "src/data/featured.ts",
   "src/data/rows.ts"
@@ -5321,12 +5835,15 @@
  "Films, séries et animes (JSON ou CSV).": [
   "src/ui/migration.js"
  ],
+ "Films, séries et dessins animés dans la langue du profil. Décoche pour un enfant qui regarde aussi en version originale.": [
+  "src/ui/profile-editor.js"
+ ],
  "Films, séries, personnalités…": [
   "src/ui/search.js"
  ],
  "Filtrer": [
   "src/ui/admin/system.js",
-  "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/person.js",
   "src/ui/recs-ui.js"
  ],
@@ -5339,6 +5856,9 @@
  "Filtrer les résultats": [
   "src/ui/search.js"
  ],
+ "Filtrer les sorties": [
+  "src/ui/homeEditorial.js"
+ ],
  "Filtrer par action": [
   "src/ui/admin/system.js"
  ],
@@ -5349,7 +5869,7 @@
   "src/ui/shows.js"
  ],
  "Filtrer par type": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/friendLibrary.js"
  ],
  "Filtres": [
@@ -5378,6 +5898,15 @@
  "Fin du segment": [
   "src/player/markbar.ts"
  ],
+ "Fin à {heure}": [
+  "src/player/sessionTick.js"
+ ],
+ "Fini vers {heure} si tu lances maintenant": [
+  "src/ui/ficheEnds.js"
+ ],
+ "Fini vers {heure} si tu reprends maintenant": [
+  "src/ui/ficheEnds.js"
+ ],
  "Flottantes": [
   "src/party/lobbyModel.ts"
  ],
@@ -5405,9 +5934,6 @@
  ],
  "Forcés": [
   "src/ui/tvControls.js"
- ],
- "Forcés seulement": [
-  "src/data/langPrefs.ts"
  ],
  "Format incertain : transcodage par le serveur.": [
   "src/player/engine.ts"
@@ -5458,14 +5984,14 @@
   "src/player/tracks.ts",
   "src/ui/parties.js"
  ],
- "Français (VF)": [
-  "src/data/langPrefs.ts"
- ],
  "Freebox": [
   "src/ui/settings-tv.js"
  ],
  "Freebox détectée sur cet appareil": [
   "src/ui/settings-tv.js"
+ ],
+ "Frissons": [
+  "src/data/pick.ts"
  ],
  "Full HD": [
   "src/ui/tvControls.js"
@@ -5487,6 +6013,7 @@
  ],
  "Garder": [
   "src/ui/eveningActions.js",
+  "src/ui/pickSwipe.js",
   "src/ui/socialProfile.js"
  ],
  "Garder le code": [
@@ -5497,6 +6024,25 @@
  ],
  "Garder mon abonnement": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Garder ou passer": [
+  "src/ui/pick.js",
+  "src/ui/pickSwipe.js"
+ ],
+ "Gardé": [
+  "src/ui/pickSwipe.js"
+ ],
+ "Gardé chiffré sur le serveur, jamais envoyé aux apps.": [
+  "src/ui/admin/services.js"
+ ],
+ "Gardé par {names}": [
+  "src/ui/pickSwipe.js"
+ ],
+ "Gardés ({n})": [
+  "src/ui/pickSwipe.js"
+ ],
+ "Gauche": [
+  "src/remote/phone.ts"
  ],
  "Genre": [
   "src/ui/addonCatalogPage.js",
@@ -5523,6 +6069,9 @@
  "Go": [
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js"
+ ],
+ "Go/s": [
+  "src/downloads/speed.ts"
  ],
  "Grand": [
   "src/ui/settings.js"
@@ -5558,6 +6107,7 @@
   "src/ui/admin/platform.js"
  ],
  "Guerre": [
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -5646,7 +6196,8 @@
   "src/ui/forum.js"
  ],
  "Haut": [
-  "src/player/panels.js"
+  "src/player/panels.js",
+  "src/remote/phone.ts"
  ],
  "Havoc": [
   "src/data/avatars.ts"
@@ -5664,6 +6215,9 @@
  "Heures regardées par jour de la semaine": [
   "src/ui/stats.js"
  ],
+ "Heures regardées par mois": [
+  "src/ui/retro.js"
+ ],
  "Heures regardées par mois, sur les 12 derniers mois": [
   "src/ui/stats.js"
  ],
@@ -5673,6 +6227,7 @@
  "Histoire": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -5691,6 +6246,7 @@
  "Horreur": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -5735,6 +6291,9 @@
  "Hôte</em>": [
   "src/ui/partypanel.js"
  ],
+ "IA": [
+  "src/ui/search.js"
+ ],
  "IMDb (nouvel onglet)": [
   "src/ui/person.js"
  ],
@@ -5756,6 +6315,9 @@
  ],
  "Identifiant pour tes amis :": [
   "src/ui/referral-join.js"
+ ],
+ "Identifiants de tes applications Trakt et Simkl. Sans eux, la carte du service reste masquée dans les réglages des profils.": [
+  "src/ui/admin/services.js"
  ],
  "Identifiants envoyés à Stremio seulement, jamais à Laststream.": [
   "src/ui/migration.js"
@@ -5796,11 +6358,17 @@
  "Il est lu ici, sans aucun envoi réseau.": [
   "src/ui/migration.js"
  ],
+ "Il est {heure}": [
+  "src/player/sessionTick.js"
+ ],
  "Il ne reste que des épisodes filler": [
   "src/player/sessionActions.js"
  ],
  "Il ne t’en reste plus.": [
   "src/ui/shareModel.js"
+ ],
+ "Il n’en reste qu’un : c’est lui.": [
+  "src/ui/pickSwipe.js"
  ],
  "Il n’est plus valable. Demande à {who} d’en générer un nouveau : ça prend deux secondes.": [
   "src/ui/foyer-join.js"
@@ -5844,6 +6412,9 @@
  ],
  "Image dans l’image refusée par le navigateur": [
   "src/player/sessionActions.js"
+ ],
+ "Image enregistrée : {name}": [
+  "src/ui/retro.js"
  ],
  "Image saccadée": [
   "src/ui/feedback.js"
@@ -5941,6 +6512,9 @@
  "Impossible de créer le lien pour le moment.": [
   "src/ui/shareDialog.js"
  ],
+ "Impossible de joindre {s} pour le moment.": [
+  "src/ui/syncTrakt.js"
+ ],
  "Impossible de lancer la lecture": [
   "src/player/sessionPlay.js"
  ],
@@ -5953,6 +6527,12 @@
  ],
  "Impossible de marquer la série : {err}": [
   "src/ui/ctxmenu.js"
+ ],
+ "Impossible de préparer le code. Vérifie la connexion puis rouvre cette fenêtre.": [
+  "src/ui/remoteDialog.js"
+ ],
+ "Impossible de préparer l’image.": [
+  "src/ui/retro.js"
  ],
  "Impossible de rejoindre le salon.": [
   "src/ui/partylobby.js"
@@ -5968,6 +6548,9 @@
  ],
  "Impossible d’obtenir le fichier pour le moment.": [
   "src/downloads/viewModel.ts"
+ ],
+ "Impossible d’ouvrir le dossier : mets l’application à jour, ou ouvre-le depuis l’explorateur.": [
+  "src/ui/downloads.js"
  ],
  "Impossible d’écrire le fichier sur l’appareil.": [
   "src/downloads/viewModel.ts"
@@ -5996,6 +6579,9 @@
  "Indique ton appareil (Android, Windows, TV…), la version de Laststream et les étapes pour reproduire le problème.": [
   "src/ui/forum.js"
  ],
+ "Indique ton identifiant et ton mot de passe.": [
+  "src/ui/settings-media.js"
+ ],
  "Indique ton nom d’utilisateur.": [
   "src/ui/settings-media.js"
  ],
@@ -6022,6 +6608,12 @@
  "Indisponible depuis un profil enfant.": [
   "src/ui/admin/common.js"
  ],
+ "Indisponible ici": [
+  "src/ui/settings-media.js"
+ ],
+ "Indisponible pour cette source dans le navigateur : le son reste normal.": [
+  "src/player/panels.js"
+ ],
  "Indisponible pour un profil enfant.": [
   "src/data/socialText.ts"
  ],
@@ -6043,6 +6635,9 @@
  ],
  "Infos de lecture": [
   "src/ui/guestplayer.js"
+ ],
+ "Infos du titre": [
+  "src/player/whoView.ts"
  ],
  "Infos sur la chaîne": [
   "index.html"
@@ -6316,18 +6911,30 @@
   "src/data/langPrefs.ts",
   "src/player/tracks.ts"
  ],
- "Japonais (VO)": [
-  "src/data/langPrefs.ts"
- ],
  "Jaune": [
   "src/player/panels.js",
   "src/ui/avatar-studio.js"
  ],
+ "Je cherche d’après ta description…": [
+  "src/ui/search.js"
+ ],
+ "Je compare au casting ({done} sur {total})…": [
+  "src/player/whoView.ts"
+ ],
+ "Je ne reconnais personne du casting avec certitude.": [
+  "src/player/sessionWho.js"
+ ],
  "Je participe": [
   "src/ui/forum.js"
  ],
+ "Je regarde qui est à l’écran…": [
+  "src/player/whoView.ts"
+ ],
  "Je suis le titulaire du compte": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Je veux pleurer": [
+  "src/data/pick.ts"
  ],
  "Je viens": [
   "src/ui/eveningCard.js",
@@ -6335,6 +6942,9 @@
  ],
  "Je viens à {startsAt}": [
   "src/ui/heroSocial.js"
+ ],
+ "Je vérifie avec d’autres photos…": [
+  "src/player/whoView.ts"
  ],
  "Jeton TMDB (lecture v4)": [
   "src/ui/admin/services.js"
@@ -6422,8 +7032,17 @@
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js"
  ],
+ "Ko/s": [
+  "src/downloads/speed.ts"
+ ],
+ "Kodi ({host})": [
+  "src/ui/settings-media.js"
+ ],
  "La TV en direct n’a pas pu être chargée.": [
   "src/ui/tv.js"
+ ],
+ "La bibliothèque de ton Kodi : ses films et séries, lus depuis Kodi allumé.": [
+  "src/ui/sourceCatalog.js"
  ],
  "La bibliothèque et la progression restent dans ce navigateur. Un compte lastAddon les garde sur ton serveur, avec des profils.": [
   "src/ui/settings.js"
@@ -6505,14 +7124,14 @@
  "La nouvelle app Laststream est prête": [
   "src/ui/update-banner.js"
  ],
- "La page Plex s’est ouverte : connecte-toi et autorise Laststream. Ton mot de passe Plex n’est jamais saisi ici.": [
-  "src/ui/settings-media.js"
- ],
  "La page Plex s’ouvre : connecte-toi et autorise Laststream.": [
   "src/ui/migration.js"
  ],
  "La page de configuration est celle de l’addon, pas celle de Laststream. Ne saisis ta clé de débrideur que dans les addons dont tu acceptes qu’ils débrident depuis leurs serveurs.": [
   "src/ui/addonConfig.js"
+ ],
+ "La pile n’a pas pu être préparée.": [
+  "src/ui/pickSwipe.js"
  ],
  "La piste utilisée en priorité. Dans cette langue, seuls les sous-titres forcés restent affichés.": [
   "src/ui/settings.js"
@@ -6520,8 +7139,15 @@
  "La recherche ne répond pas. Réessaie.": [
   "src/ui/socialProfile.js"
  ],
+ "La reconnaissance n’est pas disponible ici.": [
+  "src/player/sessionWho.js",
+  "src/player/whoView.ts"
+ ],
  "La remise du billet de parrainage vaut pour le tarif de base.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "La rétrospective compte les films et les épisodes lus dans Laststream cette année. Les titres seulement marqués « vu » n’y figurent pas.": [
+  "src/ui/retro.js"
  ],
  "La soirée doit avoir lieu dans les 90 prochains jours.": [
   "src/data/eveningForm.ts"
@@ -6541,8 +7167,23 @@
  "La suppression a échoué": [
   "src/ui/downloadBtn.js"
  ],
+ "La synchro s’arrête pour ce profil. Rien n’est effacé, ni ici ni sur {s}.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "La séance est terminée": [
+  "src/ui/pickSwipe.js"
+ ],
+ "La sélection de la semaine": [
+  "src/ui/homeEditorial.js"
+ ],
  "La taille de cette saison est introuvable : le téléchargement n’est pas lancé.": [
   "src/ui/downloadBtn.js"
+ ],
+ "La télécommande est ouverte dans un autre onglet.": [
+  "src/remote/phone.ts"
+ ],
+ "La télécommande n’est pas disponible sur ce serveur.": [
+  "src/ui/remoteDialog.js"
  ],
  "La vidéo de ce fichier (HEVC, AV1…) n’est pas lue par ce navigateur.": [
   "src/player/offlinePlay.ts"
@@ -6552,6 +7193,9 @@
  ],
  "La vidéo est lisible telle quelle ; piste audio du fichier par défaut.": [
   "src/player/sessionPlay.js"
+ ],
+ "La vidéo se lance tout de suite, sans être ajoutée à ta médiathèque.": [
+  "src/ui/settings-media.js"
  ],
  "Laisse vide pour garder la clé enregistrée.": [
   "src/ui/settings-sources.js"
@@ -6640,9 +7284,6 @@
  "Langue des sous-titres": [
   "src/ui/settings.js"
  ],
- "Langue d’origine": [
-  "src/data/langPrefs.ts"
- ],
  "Langue et région": [
   "src/ui/settings-ui.js"
  ],
@@ -6658,6 +7299,9 @@
  "Langue par défaut": [
   "src/ui/settings-downloads.js"
  ],
+ "Langue retenue par série": [
+  "src/ui/settings-langrules.js"
+ ],
  "Langue vérifiée dans le fichier": [
   "src/sources/picker.js"
  ],
@@ -6669,6 +7313,9 @@
  ],
  "Langues de l’audio et des sous-titres, appliquées au début de chaque lecture sur ce profil.": [
   "src/ui/settings.js"
+ ],
+ "Langues retenues oubliées": [
+  "src/ui/settings-langrules.js"
  ],
  "Laststream": [
   "index.html"
@@ -6728,6 +7375,12 @@
  "Le code PIN compte 4 chiffres.": [
   "src/ui/profile-editor.js"
  ],
+ "Le code a expiré. Recommence.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Le code change toutes les 5 minutes et ne sert qu’une fois. Aucun compte n’est demandé sur le téléphone.": [
+  "src/ui/remoteDialog.js"
+ ],
  "Le code compte 4 chiffres.": [
   "src/ui/settings.js"
  ],
@@ -6760,6 +7413,10 @@
  ],
  "Le dossier de téléchargement est introuvable ou protégé en écriture. Vérifie qu’il existe et qu’il est accessible, puis réessaie.": [
   "src/downloads/viewModel.ts"
+ ],
+ "Le duel": [
+  "src/ui/pick.js",
+  "src/ui/pickDuel.js"
  ],
  "Le détail de l’erreur sera joint au message.": [
   "src/player/ui.js"
@@ -6857,6 +7514,9 @@
  "Le mot de passe doit faire au moins {MIN_PASSWORD} caractères.": [
   "src/data/reset.ts"
  ],
+ "Le mot de passe reste sur cet appareil. Les vidéos sont lues directement sur le partage.": [
+  "src/ui/settings-media.js"
+ ],
  "Le navigateur a bloqué l’ouverture du téléchargement.": [
   "src/ui/deviceSave.js"
  ],
@@ -6879,11 +7539,21 @@
  "Le nom ne peut pas être vide.": [
   "src/ui/profile-editor.js"
  ],
+ "Le nom ou l’adresse du NAS, avec le port et le dossier si besoin, par exemple 192.168.1.10:21/video.": [
+  "src/ui/settings-media.js"
+ ],
  "Le paiement est en cours de confirmation. Réessaie « J’ai payé, vérifier » dans une minute.": [
   "src/ui/subscribe-ui.js"
  ],
  "Le paiement est momentanément indisponible. Réessaie dans un instant.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Le partage a refusé l’accès : vérifie l’identifiant et le mot de passe.": [
+  "src/mediaServers/ftp.ts",
+  "src/mediaServers/webdav.ts"
+ ],
+ "Le prochain épisode finirait après minuit": [
+  "src/ui/ficheEnds.js"
  ],
  "Le profil affiche son initiale sur la couleur choisie. Choisis la couleur du fond ci-dessous, puis « Utiliser l'initiale ».": [
   "src/ui/avatar-studio.js"
@@ -6911,6 +7581,9 @@
  ],
  "Le retour réduit la lecture en cours en miniature ; en pause, il ferme le lecteur.": [
   "src/player/panels.js"
+ ],
+ "Le récap compte les films et les épisodes lus dans Laststream ce mois-là. Les titres seulement marqués « vu » n’y figurent pas.": [
+  "src/ui/retro.js"
  ],
  "Le salon <strong>{title}</strong> sera fermé de force : tous les participants seront déconnectés.": [
   "src/ui/admin/community.js"
@@ -7066,6 +7739,7 @@
   "src/player/sessionFailover.js",
   "src/player/sessionPlay.js",
   "src/player/ui.js",
+  "src/remote/phone.ts",
   "src/ui/addonFiche.js",
   "src/ui/ctxmenu.js",
   "src/ui/fiche.js",
@@ -7130,7 +7804,15 @@
   "src/data/migration/addons.ts"
  ],
  "Lecture en cours": [
-  "src/ui/migration.js"
+  "src/remote/phone.ts",
+  "src/ui/migration.js",
+  "src/ui/settings-media.js"
+ ],
+ "Lecture en cours…": [
+  "src/ui/settings-media.js"
+ ],
+ "Lecture en cours… {done} titre(s) trouvé(s)": [
+  "src/ui/settings-media.js"
  ],
  "Lecture hors langue du salon : {view}": [
   "src/player/session.js"
@@ -7143,6 +7825,12 @@
  ],
  "Lecture impossible : {v}.": [
   "src/ui/migration.js"
+ ],
+ "Lecture impossible.": [
+  "src/ui/settings-media.js"
+ ],
+ "Lecture ou pause": [
+  "src/remote/phone.ts"
  ],
  "Lecture partagée impossible sur cet appareil.": [
   "src/party/join.ts"
@@ -7168,6 +7856,9 @@
  "Leo": [
   "src/data/avatars.ts"
  ],
+ "Lequel te tente le plus ce soir ?": [
+  "src/ui/pickDuel.js"
+ ],
  "Les 20 derniers titres terminés": [
   "src/ui/socialProfile.js"
  ],
@@ -7175,9 +7866,6 @@
   "src/ui/admin/shell.js"
  ],
  "Les active quand l’audio n’est pas dans la langue principale.": [
-  "src/ui/settings.js"
- ],
- "Les addons interrogés pour trouver des sources. Ils débrident eux-mêmes : la clé de ton débrideur se règle dans l’addon.": [
   "src/ui/settings.js"
  ],
  "Les adresses des addons, qui peuvent contenir des clés, restent sur cet appareil. Laststream ne vérifie ni ne recommande aucun addon : tu choisis.": [
@@ -7188,6 +7876,9 @@
  ],
  "Les années": [
   "src/data/featured.ts"
+ ],
+ "Les associer à la main": [
+  "src/ui/settings-media.js"
  ],
  "Les autres comptent avec une durée estimée (médiane des titres détaillés) ; les séries non détaillées comptent en cours.": [
   "src/ui/stats.js"
@@ -7206,6 +7897,9 @@
  ],
  "Les chaînes n’ont pas pu être chargées.": [
   "src/ui/tv.js"
+ ],
+ "Les classiques ont trouvé en toi leur meilleur public.": [
+  "src/data/retro.ts"
  ],
  "Les clés enregistrées dans les réglages de ton compte remplacent celles de l’administration, pour tous les comptes. Les clés absentes de ton compte restent telles quelles.": [
   "src/ui/admin/services.js"
@@ -7226,17 +7920,26 @@
  "Les deux mots de passe ne sont pas identiques.": [
   "src/data/reset.ts"
  ],
- "Les dossiers de ton ordinateur ou de ton NAS s’ajoutent depuis l’app ordinateur (Windows, macOS, Linux).": [
-  "src/ui/settings-media.js"
+ "Les départager": [
+  "src/ui/pickSwipe.js"
  ],
  "Les fichiers vont dans le dossier de téléchargements du navigateur. Choisir un dossier n’est possible qu’avec Chrome ou Edge sur ordinateur.": [
   "src/ui/downloads.js"
  ],
- "Les films et séries qui ne sont pas des animes gardent les réglages ci-dessus. Un anime est un titre classé Animation et d’origine japonaise.": [
-  "src/ui/settings.js"
+ "Les films et séries déjà dans ton compte {kind} apparaissent sur leurs fiches, en tête des sources.": [
+  "src/ui/settings-media.js"
+ ],
+ "Les films et séries déjà dans ton compte, lus tout de suite.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Les films vus ou regardés à 90 % et les séries vues en entier ne sont plus proposés sur l’accueil. Ils restent dans la bibliothèque, la recherche et la fiche.": [
   "src/ui/homeprefs.js"
+ ],
+ "Les genres que tu aimes, ceux que tu évites, et les genres voisins à essayer pour sortir de ta bulle. Calculée à partir de tes notes, de ce que tu as vu et de « Ma liste ».": [
+  "src/ui/taste.js"
+ ],
+ "Les génériques de début n’ont plus de secret pour toi.": [
+  "src/data/retro.ts"
  ],
  "Les hébergeurs qui interdisent la lecture par la page (AllDebrid) passent toujours par les téléchargements du navigateur.": [
   "src/ui/downloads.js"
@@ -7256,9 +7959,18 @@
  "Les liens d’invitation seront refusés : personne ne pourra créer de compte tant que les inscriptions sont fermées.": [
   "src/ui/admin/system.js"
  ],
+ "Les listes IPTV se règlent sur le profil principal, dans TV en direct.": [
+  "src/ui/settings-media.js"
+ ],
+ "Les matchs arrivent au fur et à mesure que les autres swipent.": [
+  "src/ui/pickSwipe.js"
+ ],
  "Les mieux notés": [
   "src/data/featured.ts",
   "src/ui/services.js"
+ ],
+ "Les mêmes informations que pour ouvrir {kind} dans ton navigateur.": [
+  "src/ui/settings-media.js"
  ],
  "Les personnes invitées sur un de tes profils créent leur identifiant et ne se connectent que sur ce profil.": [
   "src/ui/household.js"
@@ -7315,7 +8027,7 @@
   "src/ui/eveningsPane.js"
  ],
  "Les sorties de ce que tu suis": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Les sources au-dessus de cette qualité sont masquées.": [
   "src/ui/settings.js"
@@ -7337,6 +8049,24 @@
  ],
  "Les vidéos dans cette langue passent en premier, puis l’anglais.": [
   "src/ui/settings.js"
+ ],
+ "Les vidéos de cet ordinateur, d’un disque externe ou d’un NAS.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ta Dropbox, avec ton compte Dropbox.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ton Drive, avec ton compte Google.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ton OneDrive, avec ton compte Microsoft.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos de ton pCloud, avec ton adresse e-mail et ton mot de passe.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Les visages de ton année": [
+  "src/ui/retro.js"
  ],
  "Les watch parties ne sont pas disponibles sur ce serveur.": [
   "src/data/socialText.ts"
@@ -7388,6 +8118,9 @@
  "Lien TMDB illisible.": [
   "src/ui/settings-media.js"
  ],
+ "Lien TMDB pour {name}": [
+  "src/ui/settings-media.js"
+ ],
  "Lien appliqué : {name}{v}. Enregistre la page pour valider.": [
   "src/ui/addonConfig.js"
  ],
@@ -7409,7 +8142,9 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Lien direct": [
-  "src/sources/info.ts"
+  "src/mediaServers/directLink.ts",
+  "src/sources/info.ts",
+  "src/ui/sourceCatalog.js"
  ],
  "Lien du salon copié": [
   "src/ui/partypanel.js"
@@ -7452,6 +8187,9 @@
  "Lien généré.": [
   "src/ui/admin/account-drawer.js"
  ],
+ "Lien illisible.": [
+  "src/mediaServers/directLink.ts"
+ ],
  "Lien impossible à vérifier": [
   "src/ui/foyer-join.js"
  ],
@@ -7466,6 +8204,9 @@
  ],
  "Lien lu, mais l’addon ne répond pas :": [
   "src/ui/addonConfig.js"
+ ],
+ "Lien magnet": [
+  "src/mediaServers/directLink.ts"
  ],
  "Lien non créé : réessaie dans un instant.": [
   "src/ui/household.js"
@@ -7530,12 +8271,16 @@
  "Limite portée à {next}": [
   "src/ui/downloadBtn.js"
  ],
+ "Linux : monte le partage dans ton gestionnaire de fichiers.": [
+  "src/ui/settings-media.js"
+ ],
  "Lire": [
   "src/ui/addonFiche.js",
   "src/ui/ctxmenu.js",
   "src/ui/downloads.js",
   "src/ui/friendLibrary.js",
   "src/ui/settings-appearance.js",
+  "src/ui/settings-media.js",
   "src/ui/socialCard.js",
   "src/ui/socialConvDom.js"
  ],
@@ -7572,7 +8317,11 @@
   "src/ui/migration.js"
  ],
  "Lire maintenant": [
-  "src/player/ui.js"
+  "src/player/ui.js",
+  "src/ui/settings-media.js"
+ ],
+ "Lire un lien": [
+  "src/ui/settings-media.js"
  ],
  "Lire {code} :": [
   "src/ui/ficheSections.js"
@@ -7588,6 +8337,9 @@
  ],
  "Liste": [
   "src/ui/forum.js"
+ ],
+ "Liste IPTV (M3U)": [
+  "src/ui/sourceCatalog.js"
  ],
  "Liste des chaînes": [
   "index.html"
@@ -7664,6 +8416,9 @@
  "Lyra": [
   "src/data/avatars.ts"
  ],
+ "Léger": [
+  "src/data/pick.ts"
+ ],
  "Léo": [
   "src/data/demo.ts"
  ],
@@ -7682,6 +8437,24 @@
  "L’addon n’a pas répondu à temps.": [
   "src/data/migration/addons.ts"
  ],
+ "L’adresse WebDAV du dossier, par exemple https://nas.local:5006/video (Synology : paquet « WebDAV Server »).": [
+  "src/ui/settings-media.js"
+ ],
+ "L’adresse de l’appareil où tourne Kodi et le port indiqué dans ce réglage, par exemple http://192.168.1.30:8080.": [
+  "src/ui/settings-media.js"
+ ],
+ "L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "L’adresse d’une extension (addon) : elle cherche des sources pour chaque titre.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "L’adresse d’une playlist M3U, avec son guide des programmes si tu l’as.": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "L’adresse d’une vidéo ou un lien magnet, lu tout de suite.": [
+  "src/ui/sourceCatalog.js"
+ ],
  "L’adresse lastAddon doit commencer par http ou https.": [
   "src/data/config.ts"
  ],
@@ -7692,13 +8465,17 @@
   "src/ui/admin/system.js"
  ],
  "L’app ordinateur ne répond pas : mets-la à jour puis réessaie.": [
-  "src/mediaServers/folder.ts"
+  "src/mediaServers/folder.ts",
+  "src/mediaServers/ftp.ts"
  ],
  "L’app se ferme et l’installeur s’ouvre : suis ses étapes, ta connexion est conservée.": [
   "src/ui/update-banner.js"
  ],
  "L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.": [
   "src/ui/settings.js"
+ ],
+ "L’historique du compte n’a pas pu être lu. Vérifie la connexion, puis réessaie.": [
+  "src/ui/retro.js"
  ],
  "L’hébergeur de ce fichier empêche le navigateur de lire son son": [
   "src/sources/webCompat.ts"
@@ -7725,6 +8502,9 @@
  "L’hôte n’arrive pas à lire le fichier pour le moment.": [
   "src/party/join.ts"
  ],
+ "L’image partagée ne montre ni ton nom, ni tes dates, ni tes horaires.": [
+  "src/ui/retro.js"
+ ],
  "L’import <strong>lit</strong> ta bibliothèque Stremio. Il ne modifie jamais ton compte Stremio : aucun titre, addon, réglage ni historique n’y est changé ou supprimé, et tu peux continuer à utiliser Stremio comme avant.": [
   "src/ui/migration.js"
  ],
@@ -7734,11 +8514,20 @@
  "L’invitation ne sert qu’une fois : {name} devient ton ami automatiquement.": [
   "src/ui/publicTitle.js"
  ],
- "L’ordre est la priorité : la source 1 passe en premier.": [
+ "L’ordre est la priorité : l’extension 1 est interrogée en premier.": [
   "src/ui/settings-sources.js"
+ ],
+ "L’écran a déconnecté ce téléphone. Scanne à nouveau le QR code pour le piloter.": [
+  "src/remote/phone.ts"
+ ],
+ "L’écran ne répond pas : vérifie que Laststream y est ouvert.": [
+  "src/remote/phone.ts"
  ],
  "L’émission de la soirée": [
   "src/ui/shows.js"
+ ],
+ "L’épisode suivant finirait à {heure}. On continue ?": [
+  "src/player/sessionTick.js"
  ],
  "L’équipe a reçu ton message avec les détails techniques.": [
   "src/ui/feedback.js"
@@ -7751,6 +8540,7 @@
  ],
  "Ma bibliothèque": [
   "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/socialProfile.js"
  ],
  "Ma box": [
@@ -7761,8 +8551,18 @@
  ],
  "Ma liste": [
   "src/ui/home.js",
+  "src/ui/libraryPage.js",
   "src/ui/settings-appearance.js",
   "src/ui/topnav.js"
+ ],
+ "Ma liste · Laststream": [
+  "src/ui/libraryPage.js"
+ ],
+ "Ma médiathèque": [
+  "src/ui/settings-media.js"
+ ],
+ "Ma médiathèque, par ordre de priorité": [
+  "src/ui/settings-media.js"
  ],
  "Ma playlist": [
   "src/ui/tv.js",
@@ -7886,7 +8686,8 @@
  "Masquer": [
   "src/player/cinemaView.ts",
   "src/player/messageBubble.ts",
-  "src/ui/forum.js"
+  "src/ui/forum.js",
+  "src/ui/settings-media.js"
  ],
  "Masquer la discussion": [
   "src/ui/partypanel.js"
@@ -7897,6 +8698,9 @@
  "Masquer le mot de passe": [
   "src/ui/auth-ui.js",
   "src/ui/foyer-join.js"
+ ],
+ "Masquer le récap": [
+  "src/ui/retro.js"
  ],
  "Masquer le sujet": [
   "src/ui/forum.js"
@@ -7951,17 +8755,20 @@
   "src/ui/shows.js",
   "src/ui/soon.js"
  ],
+ "Me prévenir chaque mois": [
+  "src/ui/retro.js"
+ ],
  "Me prévenir de la sortie": [
   "src/ui/soon.js"
  ],
  "Me rappeler": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/events.js",
   "src/ui/fiche.js",
   "src/ui/tiles.js"
  ],
  "Me rappeler :": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/tiles.js"
  ],
  "Meilleur résultat": [
@@ -8021,6 +8828,7 @@
  "Mes favoris": [
   "src/ui/kids.js",
   "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/search.js",
   "src/ui/socialProfile.js"
  ],
@@ -8035,9 +8843,6 @@
  ],
  "Mes réactions": [
   "src/player/notesView.ts"
- ],
- "Mes serveurs de médias": [
-  "src/ui/settings-media.js"
  ],
  "Message": [
   "src/ui/admin/platform.js",
@@ -8163,6 +8968,7 @@
   "src/ui/socialCard.js"
  ],
  "Mettre en pause": [
+  "src/ui/downloads.js",
   "src/ui/migration.js"
  ],
  "Mettre en pause le téléchargement": [
@@ -8232,10 +9038,16 @@
  "Mises à jour de l’interface": [
   "src/ui/settings.js"
  ],
+ "Mitigé": [
+  "src/data/ratingSummary.ts"
+ ],
  "Mo": [
   "src/data/appUpdate.ts",
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js"
+ ],
+ "Mo/s": [
+  "src/downloads/speed.ts"
  ],
  "Mode cinéma": [
   "src/player/cinemaView.ts",
@@ -8271,6 +9083,12 @@
  ],
  "Mode maintenance activé : seuls les administrateurs accèdent au serveur.": [
   "src/ui/admin/pilotage.js"
+ ],
+ "Mode nuit": [
+  "src/player/panels.js"
+ ],
+ "Mode nuit indisponible pour cette source dans le navigateur": [
+  "src/player/sessionActions.js"
  ],
  "Mode élevé ·": [
   "src/ui/admin/shell.js"
@@ -8346,17 +9164,32 @@
   "src/ui/partylobby.js",
   "src/ui/partypanel.js"
  ],
+ "Moins de 2 h": [
+  "src/data/pick.ts"
+ ],
+ "Moins d’1 h 30": [
+  "src/data/pick.ts"
+ ],
+ "Moins d’1 h par épisode": [
+  "src/data/pick.ts"
+ ],
  "Mois": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Mois précédent": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Mois suivant": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
+ ],
+ "Mon année {year} sur Laststream": [
+  "src/ui/retro.js"
  ],
  "Mon identifiant": [
   "src/ui/socialSidebar.js"
+ ],
+ "Mon mois de {period} sur Laststream": [
+  "src/ui/retro.js"
  ],
  "Mon profil": [
   "src/ui/socialSidebar.js"
@@ -8384,11 +9217,14 @@
  "Monstres": [
   "src/data/featured.ts"
  ],
- "Monter": [
-  "src/ui/settings-media.js"
- ],
  "Monter la source {name}": [
   "src/ui/settings-sources.js"
+ ],
+ "Monter {label} dans la file": [
+  "src/ui/downloads.js"
+ ],
+ "Monter {name}": [
+  "src/ui/settings-media.js"
  ],
  "Monteur": [
   "src/ui/person.js"
@@ -8455,6 +9291,7 @@
  "Musique": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/data/tvChannelList.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
@@ -8462,11 +9299,15 @@
  ],
  "Mystère": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
  "Mémoire": [
   "src/ui/admin/platform.js"
+ ],
+ "Mémoire de l’appareil (dossier privé de l’app)": [
+  "src/ui/downloads.js"
  ],
  "Mémoire tampon": [
   "src/ui/settings.js"
@@ -8487,6 +9328,12 @@
  "Natalia Spivak": [
   "src/data/avatars.ts"
  ],
+ "Navigateur": [
+  "src/remote/phone.ts"
+ ],
+ "Navigation": [
+  "src/remote/phone.ts"
+ ],
  "Navigation principale": [
   "src/ui/home.js"
  ],
@@ -8505,6 +9352,9 @@
  ],
  "Ne plus suivre": [
   "src/ui/follows.js"
+ ],
+ "Ne plus utiliser la télécommande sur cet écran": [
+  "src/ui/remoteDialog.js"
  ],
  "Ne renvoie que des torrents : aucune source lisible": [
   "src/ui/settings-sources.js"
@@ -8566,9 +9416,6 @@
   "src/ui/foyer-join.js",
   "src/ui/profile-editor.js"
  ],
- "Nom du serveur": [
-  "src/ui/settings-media.js"
- ],
  "Nom d’utilisateur": [
   "src/ui/auth-ui.js",
   "src/ui/settings-media.js"
@@ -8601,6 +9448,9 @@
   "src/ui/admin/services.js",
   "src/ui/settings-sources.js"
  ],
+ "Non identifié": [
+  "src/player/whoView.ts"
+ ],
  "Non lancé : limite atteinte.": [
   "src/ui/admin/platform.js"
  ],
@@ -8624,6 +9474,12 @@
   "src/ui/collections.js",
   "src/ui/person.js"
  ],
+ "Note d’ensemble": [
+  "src/ui/ratings.js"
+ ],
+ "Note d’ensemble sur 10, moyenne de : {names}": [
+  "src/ui/ficheScore.js"
+ ],
  "Note enregistrée : {next}": [
   "src/ui/rate.js"
  ],
@@ -8641,6 +9497,9 @@
  ],
  "Note possible une fois le titre vu, ou à moitié": [
   "src/ui/rate.js"
+ ],
+ "Note quelques films ou séries, ou marque-les comme vus : ta carte du goût se dessinera ici.": [
+  "src/ui/taste.js"
  ],
  "Note retirée": [
   "src/ui/rate.js"
@@ -8691,6 +9550,9 @@
  "Notifications d’activité": [
   "src/ui/socialProfile.js"
  ],
+ "Notifications refusées : le récap restera sur l’accueil.": [
+  "src/ui/recapCard.js"
+ ],
  "Notifications réactivées": [
   "src/ui/socialCard.js"
  ],
@@ -8722,6 +9584,9 @@
  ],
  "Nouveau mot de passe": [
   "src/ui/reset-ui.js"
+ ],
+ "Nouveau nom": [
+  "src/ui/settings-media.js"
  ],
  "Nouveau profil": [
   "src/ui/foyer-join.js",
@@ -8788,10 +9653,14 @@
  "Nouvelle liste partagée": [
   "src/ui/shareDialog.js"
  ],
+ "Nouvelle pile": [
+  "src/ui/pickSwipe.js"
+ ],
  "Nouvelle saison": [
   "src/ui/tiles.js"
  ],
  "Nouvelle série": [
+  "src/ui/homeEditorial.js",
   "src/ui/tiles.js"
  ],
  "Nova": [
@@ -8816,6 +9685,9 @@
  "N’ajoute jamais ta clé de débrideur dans l’adresse d’un addon : elle serait appelée depuis cet appareil.": [
   "src/ui/addonCatalogSettings.js"
  ],
+ "OK": [
+  "src/remote/phone.ts"
+ ],
  "OK : choisir · Retour : fermer": [
   "src/ui/downloads.js"
  ],
@@ -8837,8 +9709,29 @@
  "Offrir ce billet": [
   "src/ui/invites.js"
  ],
+ "Oiseau de nuit": [
+  "src/data/retro.ts"
+ ],
  "Ombre": [
   "src/player/panels.js"
+ ],
+ "On continue": [
+  "src/player/sessionTick.js"
+ ],
+ "On continue avec l’épisode suivant": [
+  "src/player/ui.js"
+ ],
+ "On prépare le duel…": [
+  "src/ui/pickDuel.js"
+ ],
+ "On prépare ta pile…": [
+  "src/ui/pickSwipe.js"
+ ],
+ "On rembobine ton année…": [
+  "src/ui/retro.js"
+ ],
+ "On rembobine ton mois…": [
+  "src/ui/retro.js"
  ],
  "On te rappellera la sortie": [
   "src/ui/events.js"
@@ -8889,6 +9782,9 @@
  "Oubliés dès la lecture terminée.": [
   "src/ui/migration.js"
  ],
+ "Oui, retirer": [
+  "src/ui/settings-media.js"
+ ],
  "Outplayer": [
   "src/player/external.ts"
  ],
@@ -8900,6 +9796,9 @@
  ],
  "Ouverture du paiement…": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Ouverture…": [
+  "src/ui/settings-media.js"
  ],
  "Ouvre le guide TV pour gérer tes favoris": [
   "src/ui/ctxmenu.js"
@@ -8934,10 +9833,15 @@
  ],
  "Ouvrir la fiche": [
   "src/ui/admin-palette.js",
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js",
+  "src/ui/pickDuel.js",
+  "src/ui/pickSwipe.js"
  ],
  "Ouvrir la fiche : {title}": [
   "src/ui/sharedList.js"
+ ],
+ "Ouvrir le dossier": [
+  "src/ui/downloads.js"
  ],
  "Ouvrir le salon": [
   "src/ui/eveningCard.js",
@@ -8952,7 +9856,7 @@
   "src/ui/addonFiche.js"
  ],
  "Ouvrir l’épisode": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Ouvrir un salon pour ce titre": [
   "src/ui/watchWith.js"
@@ -8962,6 +9866,9 @@
  ],
  "Ouvrir ›": [
   "src/ui/friendNotes.js"
+ ],
+ "Où Laststream trouve tes films et séries : ta médiathèque d’abord, puis tes extensions Stremio.": [
+  "src/ui/settings.js"
  ],
  "Où enregistrer": [
   "src/ui/downloads.js"
@@ -8977,6 +9884,9 @@
  ],
  "Pablo Stanley": [
   "src/data/avatars.ts"
+ ],
+ "Page complète de l’acteur": [
+  "src/player/whoView.ts"
  ],
  "Page de {pageHost}. Page vide ? Ouvre-la dans le navigateur.": [
   "src/ui/addonConfig.js"
@@ -9003,9 +9913,6 @@
  "Par défaut, ta bibliothèque est privée. L’œil sur une affiche la rend visible par tes amis.": [
   "src/ui/libshare.js"
  ],
- "Par exemple http://192.168.1.20:8096 chez toi, ou l’adresse https de ton serveur.": [
-  "src/ui/settings-media.js"
- ],
  "Par l’administrateur": [
   "src/ui/invites.js"
  ],
@@ -9017,9 +9924,6 @@
  ],
  "Parce que tu as aimé": [
   "src/ui/registry.js"
- ],
- "Parce que tu as noté {title}": [
-  "src/ui/home.js"
  ],
  "Parce que tu as regardé": [
   "src/ui/registry.js"
@@ -9059,6 +9963,15 @@
  "Partage inactif": [
   "src/ui/partypanel.js"
  ],
+ "Partage injoignable depuis cet appareil.": [
+  "src/mediaServers/ftp.ts"
+ ],
+ "Partage injoignable depuis cet appareil. Si l’app ordinateur est ancienne, mets-la à jour.": [
+  "src/mediaServers/webdav.ts"
+ ],
+ "Partage réseau": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Partager": [
   "src/player/ui.js",
   "src/ui/ctxmenu.js",
@@ -9067,6 +9980,9 @@
  ],
  "Partager avec mes amis": [
   "src/ui/libshare.js"
+ ],
+ "Partager l’image": [
+  "src/ui/retro.js"
  ],
  "Partager un titre": [
   "src/ui/shareDialog.js",
@@ -9081,6 +9997,9 @@
  "Partager…": [
   "src/ui/household.js",
   "src/ui/invites.js"
+ ],
+ "Partagé avec toi": [
+  "src/ui/settings-media.js"
  ],
  "Participant introuvable.": [
   "src/party/protocol.ts"
@@ -9098,11 +10017,23 @@
  "Partie {index}/": [
   "src/data/episodeParts.ts"
  ],
+ "Pas assez de titres pour un duel avec cette sélection.": [
+  "src/ui/pickDuel.js"
+ ],
  "Pas d'audio": [
   "src/player/langPolicy.ts"
  ],
  "Pas de bande-annonce pour ce titre": [
   "src/ui/ctxmenu.js"
+ ],
+ "Pas de casting connu pour ce titre.": [
+  "src/player/whoView.ts"
+ ],
+ "Pas de certitude (maquillage, profil, pénombre…). Les acteurs qui lui ressemblent le plus :": [
+  "src/player/whoView.ts"
+ ],
+ "Pas de connexion. Vérifie le réseau puis scanne à nouveau.": [
+  "src/remote/phone.ts"
  ],
  "Pas de dates de visionnage sur cet appareil : le graphique apparaît avec l’historique du compte.": [
   "src/ui/stats.js"
@@ -9147,11 +10078,20 @@
  "Pas d’abonnement en cours.": [
   "src/ui/subscribe-ui.js"
  ],
+ "Pas d’idée ? Choisir pour moi": [
+  "src/ui/discover.js"
+ ],
+ "Pas d’image à analyser pour l’instant.": [
+  "src/player/whoView.ts"
+ ],
  "Pas encore assez de dates de lecture.": [
   "src/ui/stats.js"
  ],
  "Pas encore assez de données sur cette période.": [
   "src/ui/admin-charts.js"
+ ],
+ "Pas encore assez d’indices": [
+  "src/ui/taste.js"
  ],
  "Pas encore de choix récent sur ce profil.": [
   "src/ui/avatar-studio.js"
@@ -9189,6 +10129,12 @@
  "Pas encore d’ami. Ajoute quelqu’un avec son Nom#TAG, ou invite-le ci-dessous.": [
   "src/ui/socialSidebar.js"
  ],
+ "Pas encore lu": [
+  "src/ui/settings-media.js"
+ ],
+ "Pas encore lu.": [
+  "src/ui/settings-media.js"
+ ],
  "Pas encore noté": [
   "src/ui/rate.js"
  ],
@@ -9206,6 +10152,10 @@
  ],
  "Passages automatiques du serveur et purges de cache.": [
   "src/ui/admin/platform.js"
+ ],
+ "Passer": [
+  "src/remote/phone.ts",
+  "src/ui/pickSwipe.js"
  ],
  "Passer la scène post-générique": [
   "src/player/skip.ts"
@@ -9236,7 +10186,8 @@
   "src/ui/partypanel.js"
  ],
  "Passé": [
-  "src/player/sessionActions.js"
+  "src/player/sessionActions.js",
+  "src/ui/pickSwipe.js"
  ],
  "Passées": [
   "src/ui/ensembleTabs.js"
@@ -9248,6 +10199,7 @@
   "index.html",
   "src/player/miniview.js",
   "src/player/ui.js",
+  "src/remote/phone.ts",
   "src/ui/player.js"
  ],
  "Pause (Espace)": [
@@ -9294,7 +10246,8 @@
   "src/ui/invites.js"
  ],
  "Personnalisé": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.js",
+  "src/ui/settings-langrules.js"
  ],
  "Personnalité · Laststream": [
   "src/ui/person.js"
@@ -9308,6 +10261,9 @@
  ],
  "Personne d'autre ne l'a commencé": [
   "src/data/homeSocial.ts"
+ ],
+ "Personne du casting crédité ne lui ressemble : rôle non crédité, figurant, ou visage trop flou.": [
+  "src/player/whoView.ts"
  ],
  "Personne ne correspond.": [
   "src/ui/eveningForm.js"
@@ -9324,6 +10280,12 @@
  "Personnes": [
   "src/data/calendar.ts"
  ],
+ "Peu importe": [
+  "src/ui/pick.js"
+ ],
+ "Peur, suspense, cœur qui bat": [
+  "src/data/pick.ts"
+ ],
  "Peut-être": [
   "src/ui/eveningCard.js"
  ],
@@ -9336,8 +10298,18 @@
  "Photos": [
   "src/ui/person.js"
  ],
+ "Pic : {peak}": [
+  "src/ui/downloads.js"
+ ],
+ "Pilier du week-end": [
+  "src/data/retro.ts"
+ ],
  "Pilotage": [
   "src/ui/admin/sections.js"
+ ],
+ "Piloter avec mon téléphone": [
+  "src/ui/remoteDialog.js",
+  "src/ui/settings.js"
  ],
  "Piste audio": [
   "index.html",
@@ -9358,6 +10330,9 @@
  ],
  "Pixel art (visages)": [
   "src/data/avatars.ts"
+ ],
+ "Place de {label} dans la file": [
+  "src/ui/downloads.js"
  ],
  "Plafond : {h}.": [
   "src/ui/settings.js"
@@ -9427,9 +10402,6 @@
  "Plex n’a pas fourni de code.": [
   "src/data/migration/plex.ts"
  ],
- "Plex, Jellyfin, Emby ou un dossier de ton ordinateur ou de ton NAS. Leurs films et épisodes apparaissent en tête des sources de la fiche, dans l’ordre de cette liste. Lus par cet appareil seulement.": [
-  "src/ui/settings-media.js"
- ],
  "Plus": [
   "src/player/panels.js",
   "src/ui/fiche.js"
@@ -9437,11 +10409,17 @@
  "Plus anciens": [
   "src/ui/admin/users.js"
  ],
+ "Plus anciens ajouts": [
+  "src/ui/libraryPage.js"
+ ],
  "Plus aucun prélèvement. Tu peux changer d’avis jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
  ],
  "Plus besoin de laisser un ordinateur allumé jour et nuit pour regarder depuis le canapé. Laststream en ligne tourne pour toi.": [
   "src/ui/cloud-promo.js"
+ ],
+ "Plus courts d’abord": [
+  "src/ui/libraryPage.js"
  ],
  "Plus de mises à jour à surveiller, de sauvegardes à faire ou de ports à ouvrir. On s’occupe des serveurs, tu profites de tes séries.": [
   "src/ui/cloud-promo.js"
@@ -9459,6 +10437,7 @@
   "src/ui/downloads.js"
  ],
  "Plus d’actions pour {name}": [
+  "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
  "Plus d’actions pour {title}": [
@@ -9522,6 +10501,7 @@
  "Position": [
   "src/player/panels.js",
   "src/player/ui.js",
+  "src/remote/phone.ts",
   "src/ui/guestplayer.js"
  ],
  "Position dans le film": [
@@ -9536,11 +10516,20 @@
  "Pouces": [
   "src/data/avatars.ts"
  ],
+ "Pour activer Simkl, pose le Client ID de ton application Simkl (et son Client Secret s’il en a un) dans Administration › Plateforme › Clés des services.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Pour activer Trakt, pose le Client ID et le Client Secret de ton application Trakt dans Administration › Plateforme › Clés des services.": [
+  "src/ui/syncTrakt.js"
+ ],
  "Pour bien commencer": [
   "src/ui/home.js"
  ],
  "Pour changer la durée, désactive puis réactive le mode.": [
   "src/player/cinemaView.ts"
+ ],
+ "Pour chaque fichier, colle le lien de sa fiche sur themoviedb.org (par exemple https://www.themoviedb.org/movie/603). Pour une série, un seul épisode suffit.": [
+  "src/ui/settings-media.js"
  ],
  "Pour confirmer, saisis le nom du profil : <strong>{name}</strong>": [
   "src/ui/profile-editor.js"
@@ -9560,11 +10549,20 @@
  "Pour l’équipe seulement : aucun e-mail, aucune adresse IP, aucun lien de source.": [
   "src/ui/feedback.js"
  ],
+ "Pour sortir de ta bulle": [
+  "src/ui/taste.js"
+ ],
  "Pour toi": [
   "src/ui/avatar-studio.js"
  ],
  "Pour toi, {name}": [
   "src/ui/kids.js"
+ ],
+ "Pour tous les âges": [
+  "src/data/pick.ts"
+ ],
+ "Pour un lien magnet, ajoute d’abord Real-Debrid, AllDebrid ou TorBox à ta médiathèque.": [
+  "src/ui/settings-media.js"
  ],
  "Pour une saison entière, choisis d’abord un dossier dans Téléchargements, ou télécharge les épisodes un par un.": [
   "src/ui/deviceSave.js"
@@ -9580,6 +10578,9 @@
  ],
  "Prendre la position actuelle": [
   "src/ui/shareDialog.js"
+ ],
+ "Presque : un seul n’a pas gardé": [
+  "src/ui/pickSwipe.js"
  ],
  "Prime Video": [
   "src/ui/services.js"
@@ -9616,6 +10617,12 @@
  "Prix variable": [
   "src/data/openrouterModels.ts"
  ],
+ "Pro du marathon": [
+  "src/data/retro.ts"
+ ],
+ "Problème": [
+  "src/ui/settings-media.js"
+ ],
  "Problème réseau": [
   "src/ui/tvStatus.js"
  ],
@@ -9636,7 +10643,7 @@
  ],
  "Prochainement": [
   "src/ui/fiche.js",
-  "src/ui/home.js",
+  "src/ui/homeEditorial.js",
   "src/ui/tiles.js"
  ],
  "Prochainement, le {upDate}": [
@@ -9665,7 +10672,8 @@
   "src/ui/constants.js",
   "src/ui/profile-editor.js",
   "src/ui/settings-ui.js",
-  "src/ui/stats.js"
+  "src/ui/stats.js",
+  "src/ui/taste.js"
  ],
  "Profil <strong>{prof}</strong>": [
   "src/ui/foyer-join.js"
@@ -9706,7 +10714,8 @@
   "src/ui/topnav.js"
  ],
  "Profil · {who}": [
-  "src/ui/stats.js"
+  "src/ui/stats.js",
+  "src/ui/taste.js"
  ],
  "Profils": [
   "src/data/adminModel.ts",
@@ -9772,6 +10781,9 @@
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/users.js"
  ],
+ "Protocole du partage": [
+  "src/ui/settings-media.js"
+ ],
  "Précisions": [
   "src/ui/forum.js"
  ],
@@ -9785,8 +10797,17 @@
  "Préférences de lecture": [
   "src/ui/settings.js"
  ],
+ "Préparation de la connexion…": [
+  "src/ui/settings-media.js"
+ ],
+ "Préparation de la reconnaissance (environ 25 Mo, la première fois seulement)…": [
+  "src/player/whoView.ts"
+ ],
  "Préparation de la saison": [
   "src/ui/downloadBtn.js"
+ ],
+ "Préparation du code…": [
+  "src/ui/remoteDialog.js"
  ],
  "Préparation du fichier": [
   "src/player/session.js"
@@ -9800,6 +10821,9 @@
  ],
  "Préparation du téléchargement… Cet onglet se fermera de lui-même, ou affichera la vidéo : utilise alors « Enregistrer sous ».": [
   "src/downloads/webSave.ts"
+ ],
+ "Préparation par ton débrideur…": [
+  "src/ui/settings-media.js"
  ],
  "Présence": [
   "src/ui/socialProfile.js"
@@ -9820,7 +10844,8 @@
  ],
  "Prêt": [
   "src/party/lobbyModel.ts",
-  "src/ui/partypanel.js"
+  "src/ui/partypanel.js",
+  "src/ui/settings-media.js"
  ],
  "Prêt · via le lien": [
   "src/party/lobbyModel.ts"
@@ -9901,6 +10926,9 @@
  "QR code": [
   "src/ui/shareDialog.js"
  ],
+ "QR code de la télécommande": [
+  "src/ui/remoteDialog.js"
+ ],
  "QR code du lien": [
   "src/ui/qrcode.js"
  ],
@@ -9909,6 +10937,9 @@
  ],
  "QR code indisponible pour ce lien.": [
   "src/ui/shareDialog.js"
+ ],
+ "QR code vers la page {s}": [
+  "src/ui/syncTrakt.js"
  ],
  "Qualité": [
   "index.html",
@@ -9934,8 +10965,14 @@
  "Quand la page affiche le lien d’installation, copie-le puis colle-le ici. Utilise « Copier le lien », pas « Installer ».": [
   "src/ui/addonConfig.js"
  ],
+ "Quand on aime, on ne compte pas les heures.": [
+  "src/data/retro.ts"
+ ],
  "Quand un ami me rejoint": [
   "src/ui/socialProfile.js"
+ ],
+ "Quand un film est à plusieurs endroits, la source du haut passe en premier.": [
+  "src/ui/settings-media.js"
  ],
  "Quasar": [
   "src/data/avatars.ts"
@@ -9946,11 +10983,17 @@
  "Que s’est-il passé ? Ce que tu faisais juste avant aide beaucoup.": [
   "src/ui/feedback.js"
  ],
+ "Que veux-tu ajouter ?": [
+  "src/ui/settings-media.js"
+ ],
  "Quelqu’un": [
   "src/ui/forumMarkdown.js",
   "src/ui/socialChat.js",
   "src/ui/socialConvList.js",
   "src/ui/socialConvModel.js"
+ ],
+ "Quelqu’un l’a fermée ou en a lancé une autre.": [
+  "src/ui/pickSwipe.js"
  ],
  "Quelqu’un sans compte peut s’inscrire avec ce lien. Il devient ton ami automatiquement.": [
   "src/ui/shareDialog.js"
@@ -9973,6 +11016,13 @@
  "Qui contrôle la lecture": [
   "src/ui/partylobby.js",
   "src/ui/partypanel.js"
+ ],
+ "Qui est à l’écran ?": [
+  "src/player/ui.js",
+  "src/player/whoView.ts"
+ ],
+ "Qui est à l’écran ? à la pause": [
+  "src/player/panels.js"
  ],
  "Qui peut m’écrire": [
   "src/ui/socialProfile.js"
@@ -10058,6 +11108,9 @@
  "Quota par défaut": [
   "src/ui/admin/system.js"
  ],
+ "Qu’est-ce qu’on regarde ?": [
+  "src/ui/pick.js"
+ ],
  "RANG G": [
   "src/ui/referral-join.js"
  ],
@@ -10072,17 +11125,20 @@
   "src/ui/migrationReport.js"
  ],
  "Rappel activé": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/events.js",
   "src/ui/fiche.js",
   "src/ui/tiles.js"
  ],
  "Rappel activé :": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
   "src/ui/tiles.js"
  ],
  "Rappel retiré": [
   "src/ui/events.js"
+ ],
+ "Rappel tard le soir": [
+  "src/ui/settings.js"
  ],
  "Rapport copié": [
   "src/ui/migration.js"
@@ -10106,6 +11162,9 @@
  ],
  "Recharge l’interface après 5 minutes sans interaction, hors lecture et plein écran.": [
   "src/ui/settings.js"
+ ],
+ "Recharger": [
+  "src/player/sessionUi.js"
  ],
  "Recherche": [
   "src/ui/search.js",
@@ -10188,6 +11247,12 @@
  ],
  "Rechercher parmi les titres masqués": [
   "src/ui/hidden.js"
+ ],
+ "Rechercher sur l’écran": [
+  "src/remote/phone.ts"
+ ],
+ "Rechercher sur l’écran…": [
+  "src/remote/phone.ts"
  ],
  "Rechercher un avatar": [
   "src/ui/avatar-studio.js"
@@ -10287,11 +11352,21 @@
  "Recommencer depuis le début": [
   "src/ui/ctxmenu.js"
  ],
+ "Reconnaissance des films et séries… {done}/{total}": [
+  "src/ui/settings-media.js"
+ ],
+ "Reconnecter": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Reconnexion…": [
+  "src/remote/phone.ts"
+ ],
  "Reculer de 10 s": [
   "src/player/ui.js",
   "src/ui/guestplayer.js"
  ],
  "Reculer de 10 secondes": [
+  "src/remote/phone.ts",
   "src/ui/shareDialog.js"
  ],
  "Redemander": [
@@ -10359,6 +11434,10 @@
  "Regarder le générique": [
   "src/player/ui.js"
  ],
+ "Regarder plus tard": [
+  "src/player/whoView.ts",
+  "src/ui/library.js"
+ ],
  "Regarder {name}": [
   "src/ui/tv.js"
  ],
@@ -10369,6 +11448,7 @@
   "src/ui/parties.js",
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
+  "src/ui/pick.js",
   "src/ui/socialConvDom.js",
   "src/ui/socialSidebar.js",
   "src/ui/watchWith.js"
@@ -10408,6 +11488,9 @@
  "Rejoins-moi sur Laststream :": [
   "src/ui/invites.js"
  ],
+ "Rejouer": [
+  "src/ui/pickDuel.js"
+ ],
  "Relance demandée.": [
   "src/ui/admin-palette.js",
   "src/ui/admin/pilotage.js",
@@ -10432,6 +11515,12 @@
  "Release": [
   "src/player/sessionActions.js"
  ],
+ "Relie ce profil à ton compte {s} : tes films et séries vus, ta liste et ce que tu regardes restent les mêmes partout. Chaque profil a son propre compte.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.": [
+  "src/player/panels.js"
+ ],
  "Remplir": [
   "src/player/panels.js"
  ],
@@ -10445,6 +11534,7 @@
   "src/ui/libshare.js"
  ],
  "Renommer": [
+  "src/ui/settings-media.js",
   "src/ui/sharedList.js",
   "src/ui/socialConvThread.js"
  ],
@@ -10462,8 +11552,10 @@
  ],
  "Reprendre": [
   "src/ui/ctxmenu.js",
+  "src/ui/downloads.js",
   "src/ui/hero.js",
-  "src/ui/migration.js"
+  "src/ui/migration.js",
+  "src/ui/pick.js"
  ],
  "Reprendre ici": [
   "src/player/ui.js"
@@ -10472,7 +11564,8 @@
   "src/ui/tv.js"
  ],
  "Reprendre la lecture": [
-  "src/ui/home.js"
+  "src/ui/home.js",
+  "src/ui/syncTrakt.js"
  ],
  "Reprendre le téléchargement": [
   "src/ui/downloadBtn.js"
@@ -10545,6 +11638,9 @@
  "Ressaisir ton mot de passe pour les actions sensibles (10 min)": [
   "src/ui/admin/shell.js"
  ],
+ "Ressemblance {pct} %": [
+  "src/player/whoView.ts"
+ ],
  "Rester": [
   "src/ui/eveningActions.js"
  ],
@@ -10572,10 +11668,13 @@
   "src/ui/tileActions.js"
  ],
  "Retirer de ma bibliothèque": [
-  "src/ui/ctxmenu.js"
+  "src/ui/library.js"
  ],
  "Retirer de « Reprendre la lecture »": [
   "src/ui/ctxmenu.js"
+ ],
+ "Retirer de « À regarder plus tard »": [
+  "src/ui/library.js"
  ],
  "Retirer des amis": [
   "src/ui/socialCard.js"
@@ -10600,11 +11699,17 @@
  "Retirer son accès": [
   "src/ui/household.js"
  ],
+ "Retirer un titre une fois vu": [
+  "src/ui/libraryPage.js"
+ ],
  "Retirer une invitation": [
   "src/ui/admin/account-drawer.js"
  ],
  "Retirer {f} de tes amis ?": [
   "src/ui/socialCard.js"
+ ],
+ "Retirer {name}": [
+  "src/ui/settings-media.js"
  ],
  "Retirer {title}": [
   "src/ui/partylobby.js",
@@ -10616,25 +11721,42 @@
  "Retirer {title} de la liste": [
   "src/ui/sharedList.js"
  ],
+ "Retirer {title} de « À regarder plus tard »": [
+  "src/player/whoView.ts"
+ ],
+ "Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil et la clé est effacée. Ton compte n’est pas modifié.": [
+  "src/ui/settings-media.js"
+ ],
+ "Retirer « {name} » ? Ses films et séries ne seront plus proposés sur cet appareil. Ton serveur n’est pas modifié.": [
+  "src/ui/settings-media.js"
+ ],
+ "Retirer « {name} » ? Ses films et séries ne seront plus proposés. Tes fichiers restent où ils sont, rien n’est effacé.": [
+  "src/ui/settings-media.js"
+ ],
  "Retiré de ta bibliothèque": [
-  "src/ui/ctxmenu.js",
-  "src/ui/events.js"
+  "src/ui/library.js"
  ],
  "Retiré de « Reprendre la lecture »": [
   "src/ui/ctxmenu.js"
+ ],
+ "Retiré de « À regarder plus tard »": [
+  "src/ui/library.js"
  ],
  "Retiré des favoris": [
   "src/ui/socialCard.js"
  ],
  "Retour": [
   "src/player/externalScreen.js",
+  "src/remote/phone.ts",
   "src/ui/avatar-studio.js",
   "src/ui/fiche.js",
   "src/ui/foyer-join.js",
   "src/ui/fragments.js",
   "src/ui/migration.js",
+  "src/ui/pickSwipe.js",
   "src/ui/profile-editor.js",
   "src/ui/referral-join.js",
+  "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
   "src/ui/socialConvThread.js",
   "src/ui/socialProfile.js"
@@ -10648,7 +11770,9 @@
  "Retour à l’accueil": [
   "src/ui/addonFiche.js",
   "src/ui/fragments.js",
-  "src/ui/stats.js"
+  "src/ui/retro.js",
+  "src/ui/stats.js",
+  "src/ui/taste.js"
  ],
  "Retrait impossible : réessaie dans un instant.": [
   "src/ui/household.js"
@@ -10659,6 +11783,9 @@
  "Revenir à la liste": [
   "src/ui/model-combobox.js"
  ],
+ "Revoir la rétrospective": [
+  "src/ui/retro.js"
+ ],
  "Revoir le dernier épisode": [
   "src/ui/shows.js"
  ],
@@ -10668,6 +11795,9 @@
  "Reçu des pairs": [
   "src/ui/guestplayer.js"
  ],
+ "Rien de disponible maintenant dans ce filtre.": [
+  "src/ui/libraryPage.js"
+ ],
  "Rien de nouveau pendant ce film.": [
   "src/player/cinemaView.ts"
  ],
@@ -10675,10 +11805,10 @@
   "src/ui/homeSocialRows.js"
  ],
  "Rien de prévu ce jour-là…": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Rien de prévu ce mois-ci pour les titres et personnes que tu suis.": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Rien de prévu ce soir": [
   "src/ui/eveningsPane.js"
@@ -10690,10 +11820,13 @@
   "src/ui/downloads.js"
  ],
  "Rien de vu pour l’instant. Les films et séries que tu marques comme vus, ou que tu termines, apparaissent ici, même hors de « Ma bibliothèque ».": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Rien d’autre pour le moment.": [
   "src/ui/shows.js"
+ ],
+ "Rien ne t’a plu ?": [
+  "src/ui/pickSwipe.js"
  ],
  "Rien n’est modifié sur ton compte Stremio.": [
   "src/ui/migration.js"
@@ -10718,6 +11851,15 @@
  "Rien à prévisualiser.": [
   "src/ui/forum.js"
  ],
+ "Rien à regarder plus tard pour l’instant. Sur une fiche, touche le bouton horloge ; sur une affiche, clic droit, appui long ou touche L.": [
+  "src/ui/libraryPage.js"
+ ],
+ "Rien à rembobiner pour {period}": [
+  "src/ui/retro.js"
+ ],
+ "Rien à rembobiner pour {year}": [
+  "src/ui/retro.js"
+ ],
  "Rien à tester.": [
   "src/ui/settings.js"
  ],
@@ -10738,6 +11880,9 @@
  "Riot": [
   "src/data/avatars.ts"
  ],
+ "Rire, sourire, rien de lourd": [
+  "src/data/pick.ts"
+ ],
  "Risque de coupures": [
   "src/sources/badges.ts"
  ],
@@ -10753,6 +11898,7 @@
  "Romance": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -10760,20 +11906,20 @@
  "Rose": [
   "src/ui/socialProfileModel.js"
  ],
- "Rotten Tomatoes": [
-  "src/ui/ratings.js"
- ],
  "Rotten Tomatoes, critiques": [
   "src/ui/ratings.js"
  ],
  "Rotten Tomatoes, public": [
+  "src/ui/ficheScore.js",
   "src/ui/ratings.js"
  ],
  "Route": [
   "src/ui/admin/platform.js"
  ],
  "Rouvrir la page": [
-  "src/ui/migration.js",
+  "src/ui/migration.js"
+ ],
+ "Rouvrir la page Plex": [
   "src/ui/settings-media.js"
  ],
  "Royaume-Uni": [
@@ -10794,6 +11940,9 @@
  "Russe": [
   "src/data/langPrefs.ts",
   "src/player/tracks.ts"
+ ],
+ "Règles de langue": [
+  "src/ui/settings-langrules.js"
  ],
  "Ré-authentification nécessaire.": [
   "src/ui/admin/common.js"
@@ -10916,6 +12065,15 @@
   "src/player/ui.js",
   "src/ui/ficheSections.js"
  ],
+ "Récap de {period}": [
+  "src/ui/retro.js"
+ ],
+ "Récap de {period} · Laststream": [
+  "src/ui/retro.js"
+ ],
+ "Récap du mois": [
+  "src/ui/retro.js"
+ ],
  "Récap passé": [
   "src/player/sessionTick.js"
  ],
@@ -10926,7 +12084,7 @@
   "src/ui/profile-editor.js"
  ],
  "Récemment vus": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Récent": [
   "src/ui/person.js"
@@ -10979,10 +12137,13 @@
   "src/ui/parties.js",
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
+  "src/ui/pickSwipe.js",
   "src/ui/publicTitle.js",
+  "src/ui/retro.js",
   "src/ui/router.js",
   "src/ui/search.js",
   "src/ui/server-setup.js",
+  "src/ui/settings-media.js",
   "src/ui/socialActivity.js",
   "src/ui/socialCard.js",
   "src/ui/socialProfile.js",
@@ -11004,8 +12165,14 @@
  "Région": [
   "src/ui/settings.js"
  ],
+ "Région du compte": [
+  "src/ui/settings-media.js"
+ ],
  "Région mise à jour : rechargement…": [
   "src/ui/settings.js"
+ ],
+ "Réglage non enregistré.": [
+  "src/ui/syncTrakt.js"
  ],
  "Réglages": [
   "src/player/panels.js",
@@ -11031,9 +12198,6 @@
  ],
  "Réglages et maintenance": [
   "src/ui/admin/system.js"
- ],
- "Réglages spécifiques aux animes": [
-  "src/ui/settings.js"
  ],
  "Réglages · Laststream": [
   "src/ui/settings.js"
@@ -11063,6 +12227,9 @@
  "Réponse d’encodage invalide.": [
   "src/data/configApi.ts"
  ],
+ "Réponse illisible de Kodi.": [
+  "src/mediaServers/kodi.ts"
+ ],
  "Réponse illisible de Plex.": [
   "src/data/migration/plex.ts"
  ],
@@ -11079,7 +12246,8 @@
   "src/party/join.ts"
  ],
  "Réponse inattendue du serveur (HTTP {status}).": [
-  "src/mediaServers/http.ts"
+  "src/mediaServers/http.ts",
+  "src/mediaServers/webdav.ts"
  ],
  "Réponse lastAddon illisible.": [
   "src/data/transport.ts"
@@ -11095,6 +12263,9 @@
  ],
  "Répéter": [
   "src/ui/eveningForm.js"
+ ],
+ "Réseau": [
+  "src/ui/downloads.js"
  ],
  "Réseau coupé : reprise automatique au retour du réseau.": [
   "src/ui/downloadBtn.js"
@@ -11153,9 +12324,28 @@
  "Résumé": [
   "src/ui/admin/platform.js"
  ],
+ "Résumé de ton année {year}": [
+  "src/ui/retro.js"
+ ],
+ "Résumé de ton mois de {period}": [
+  "src/ui/retro.js"
+ ],
  "Rétablir": [
   "src/ui/forum.js",
   "src/ui/partypanel.js"
+ ],
+ "Rétrospective": [
+  "src/ui/retro.js"
+ ],
+ "Rétrospective indisponible pour l’instant": [
+  "src/ui/retro.js"
+ ],
+ "Rétrospective {year}": [
+  "src/ui/retro.js",
+  "src/ui/topnav.js"
+ ],
+ "Rétrospective {year} · Laststream": [
+  "src/ui/retro.js"
  ],
  "Réussi": [
   "src/ui/admin/platform.js"
@@ -11246,6 +12436,9 @@
  "Saison en file": [
   "src/ui/downloadBtn.js"
  ],
+ "Saison finie vers {heure} si tu enchaînes": [
+  "src/ui/ficheEnds.js"
+ ],
  "Saison marquée comme vue": [
   "src/player/sessionActions.js"
  ],
@@ -11263,7 +12456,7 @@
   "src/ui/watched.js"
  ],
  "Saison {n}": [
-  "src/ui/home.js",
+  "src/ui/homeEditorial.js",
   "src/ui/partyCreate.js"
  ],
  "Saison {season_number}": [
@@ -11352,6 +12545,9 @@
  "Samedi": [
   "src/data/stats.ts"
  ],
+ "Samedi, dimanche : le canapé t’appartient.": [
+  "src/data/retro.ts"
+ ],
  "Sans": [
   "src/player/panels.js"
  ],
@@ -11417,6 +12613,12 @@
  "Sauvegarde Nuvio": [
   "src/ui/migration.js"
  ],
+ "Scanne ce code avec l’appareil photo de ton téléphone : il devient la télécommande de cet écran (flèches, recherche au clavier, lecture, langues et volume).": [
+  "src/ui/remoteDialog.js"
+ ],
+ "Scanne le QR code affiché sur l’écran (Réglages › Lecture › Télécommande).": [
+  "src/remote/phone.ts"
+ ],
  "Scanne pour ouvrir la fiche.": [
   "src/ui/shareDialog.js"
  ],
@@ -11426,6 +12628,7 @@
  "Science-fiction": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -11573,6 +12776,9 @@
  "Serveur à lire": [
   "src/ui/migration.js"
  ],
+ "Serveurs de médias": [
+  "src/ui/sourceCatalog.js"
+ ],
  "Service de streaming": [
   "src/ui/discover.js"
  ],
@@ -11663,8 +12869,8 @@
  "Seulement les favoris": [
   "src/ui/socialProfile.js"
  ],
- "Seulement si l’audio n’est pas dans ma langue": [
-  "src/ui/settings.js"
+ "Seulement pour une application « Server apps & services ». Gardé chiffré sur le serveur.": [
+  "src/ui/admin/services.js"
  ],
  "Seules les annonces actives et dans leur fenêtre sont montrées aux utilisateurs.": [
   "src/ui/admin/system.js"
@@ -11677,9 +12883,6 @@
  ],
  "Seuls les titres que tu choisis ensuite sont ajoutés à ton profil.": [
   "src/ui/migration.js"
- ],
- "Si la piste manque, les réglages généraux s’appliquent.": [
-  "src/ui/settings.js"
  ],
  "Signalement ignoré": [
   "src/ui/admin/community.js"
@@ -11741,6 +12944,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Son": [
+  "src/player/panels.js",
   "src/player/sessionActions.js"
  ],
  "Son DTS / TrueHD non pris en charge par ce navigateur": [
@@ -11816,6 +13020,9 @@
  "Sortie le <strong>{releaseFR}</strong> · {releaseFR2}": [
   "src/ui/fiche.js"
  ],
+ "Sorties de la semaine": [
+  "src/ui/homeEditorial.js"
+ ],
  "Source": [
   "src/player/panels.js",
   "src/player/sessionState.js",
@@ -11866,6 +13073,7 @@
   "src/player/shell.ts",
   "src/player/trackgroups.ts",
   "src/player/tracks.ts",
+  "src/remote/phone.ts",
   "src/ui/guestsubs.js",
   "src/ui/settings.js",
   "src/ui/tvControls.js",
@@ -11875,6 +13083,7 @@
   "src/player/sessionTracks.js"
  ],
  "Sous-titres : {label}": [
+  "src/player/sessionActions.js",
   "src/player/sessionTracks.js"
  ],
  "Sous-titres calés ({sign}{v} s)": [
@@ -11884,6 +13093,7 @@
   "src/ui/feedback.js"
  ],
  "Sous-titres désactivés": [
+  "src/player/sessionActions.js",
   "src/player/sessionTracks.js"
  ],
  "Sous-titres hors langue principale": [
@@ -11993,6 +13203,12 @@
  ],
  "Stockage de l’appareil plein : addon non enregistré.": [
   "src/data/migration/addons.ts"
+ ],
+ "Stockage du navigateur (hors connexion)": [
+  "src/ui/downloads.js"
+ ],
+ "Stockage en ligne": [
+  "src/ui/sourceCatalog.js"
  ],
  "Stockage persistant": [
   "src/ui/downloads.js",
@@ -12173,6 +13389,12 @@
  "Sur la fiche d’un titre, la bande-annonce se lance puis enchaîne sur la lecture.": [
   "src/ui/settings.js"
  ],
+ "Sur les autres téléphones du foyer, ouvre Explorer puis Choisir pour moi : la séance apparaît, il suffit de la rejoindre.": [
+  "src/ui/pickSwipe.js"
+ ],
+ "Sur ton téléphone ou ton ordinateur, ouvre": [
+  "src/ui/syncTrakt.js"
+ ],
  "Sur tous les profils Laststream": [
   "src/ui/avatar-studio.js"
  ],
@@ -12190,6 +13412,9 @@
  ],
  "Surnom privé…": [
   "src/ui/socialCard.js"
+ ],
+ "Surprends-moi": [
+  "src/ui/pick.js"
  ],
  "Suspendre": [
   "src/ui/admin-palette.js",
@@ -12227,6 +13452,18 @@
   "src/data/langPrefs.ts",
   "src/player/tracks.ts"
  ],
+ "Synchro Trakt et Simkl": [
+  "src/ui/admin/services.js"
+ ],
+ "Synchro assurée par": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Synchro de l’historique, de « À regarder plus tard » et de la lecture en cours.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Synchro faite : {v}.": [
+  "src/ui/syncTrakt.js"
+ ],
  "Synchronisation": [
   "src/player/panels.js"
  ],
@@ -12235,6 +13472,9 @@
  ],
  "Synchroniser automatiquement": [
   "src/player/panels.js"
+ ],
+ "Synchroniser maintenant": [
+  "src/ui/syncTrakt.js"
  ],
  "Synchronisé avec ce fichier": [
   "src/player/panels.js",
@@ -12255,6 +13495,9 @@
  ],
  "S{season_number} disponible": [
   "src/ui/catalog.js"
+ ],
+ "S{s} · É{e}": [
+  "src/ui/retro.js"
  ],
  "SÉANCE QUAND TU VEUX": [
   "src/ui/referral-join.js"
@@ -12318,6 +13561,12 @@
  "Série de jours": [
   "src/ui/stats.js"
  ],
+ "Série de l’année": [
+  "src/ui/retro.js"
+ ],
+ "Série du mois": [
+  "src/ui/retro.js"
+ ],
  "Série la plus regardée": [
   "src/ui/stats.js"
  ],
@@ -12333,13 +13582,16 @@
   "src/ui/discover.js",
   "src/ui/friendLibrary.js",
   "src/ui/hidden.js",
+  "src/ui/homeEditorial.js",
   "src/ui/kids.js",
-  "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/parties.js",
   "src/ui/person.js",
+  "src/ui/pick.js",
   "src/ui/recs-ui.js",
   "src/ui/search.js",
   "src/ui/services.js",
+  "src/ui/settings-langrules.js",
   "src/ui/settings-sources.js",
   "src/ui/topnav.js"
  ],
@@ -12385,6 +13637,7 @@
  ],
  "TV en direct": [
   "src/ui/settings-ui.js",
+  "src/ui/sourceCatalog.js",
   "src/ui/tv.js"
  ],
  "TV en direct · Laststream": [
@@ -12404,11 +13657,14 @@
  "TVmaze (titre et année)": [
   "src/data/imdbResolve.ts"
  ],
- "Ta bibliothèque est vide. Ajoute des films et séries depuis leur fiche (bouton marque-page) ou avec un clic droit / appui long sur une affiche.": [
-  "src/ui/library.js"
+ "Ta bibliothèque est vide. Ajoute des films et séries depuis leur fiche (menu « … ») ou avec un clic droit / appui long sur une affiche.": [
+  "src/ui/libraryPage.js"
  ],
  "Ta bibliothèque à toi": [
   "src/ui/foyer-join.js"
+ ],
+ "Ta carte du goût": [
+  "src/ui/taste.js"
  ],
  "Ta lecture utilise ta propre source (ton débrideur) : aucun lien n’est échangé. Elle se cale sur celle de l’hôte.": [
   "src/ui/parties.js"
@@ -12422,6 +13678,9 @@
  "Ta place est réservée.": [
   "src/ui/referral-join.js"
  ],
+ "Ta plus grosse session": [
+  "src/ui/retro.js"
+ ],
  "Ta réponse": [
   "src/ui/eveningCard.js"
  ],
@@ -12431,8 +13690,23 @@
  "Ta réponse n’a pas pu être enregistrée.": [
   "src/ui/eveningsPane.js"
  ],
+ "Ta rétrospective {year} est prête": [
+  "src/ui/stats.js"
+ ],
+ "Ta soirée record": [
+  "src/ui/retro.js"
+ ],
  "Ta source n’est plus proposée : la recommandée est présélectionnée.": [
   "src/ui/downloadBtn.js"
+ ],
+ "Ta séance la plus tardive": [
+  "src/ui/retro.js"
+ ],
+ "Ta série de l’année": [
+  "src/ui/retro.js"
+ ],
+ "Ta série du mois": [
+  "src/ui/retro.js"
  ],
  "Table": [
   "src/ui/admin/platform.js"
@@ -12484,6 +13758,9 @@
  "Tape le préfixe de cache à purger.": [
   "src/ui/admin-palette.js"
  ],
+ "Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.": [
+  "src/ui/settings.js"
+ ],
  "Tarif": [
   "src/ui/subscribe-ui.js"
  ],
@@ -12515,6 +13792,9 @@
  "Temps regardé": [
   "src/ui/stats.js"
  ],
+ "Temps restant": [
+  "src/ui/downloads.js"
+ ],
  "Temps écoulé / restant": [
   "src/player/ui.js"
  ],
@@ -12532,6 +13812,12 @@
  ],
  "Termine le paiement dans ton navigateur, puis reviens ici.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Terminer": [
+  "src/ui/retro.js"
+ ],
+ "Terminer la séance": [
+  "src/ui/pickSwipe.js"
  ],
  "Terminer le salon pour tous les participants ?": [
   "src/ui/partypanel.js"
@@ -12553,6 +13839,9 @@
  ],
  "Terminé ?": [
   "src/player/ui.js"
+ ],
+ "Terminé {when}": [
+  "src/ui/downloads.js"
  ],
  "Terminée": [
   "src/ui/admin/platform.js",
@@ -12576,17 +13865,38 @@
  "Tes derniers choix sur ce profil": [
   "src/ui/avatar-studio.js"
  ],
- "Tes extensions Stremio, dans l’ordre où elles sont interrogées.": [
-  "src/ui/settings.js"
+ "Tes fichiers": [
+  "src/ui/sourceCatalog.js"
+ ],
+ "Tes films de l’année": [
+  "src/ui/retro.js"
+ ],
+ "Tes films du mois": [
+  "src/ui/retro.js"
  ],
  "Tes films et séries Laststream": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
+ ],
+ "Tes genres": [
+  "src/ui/taste.js"
+ ],
+ "Tes heures, tes films et tes séries du mois, à partager →": [
+  "src/ui/stats.js"
+ ],
+ "Tes heures, tes films, tes séries et ton profil de l’année, à partager →": [
+  "src/ui/stats.js"
  ],
  "Tes liens ne peuvent pas s’afficher pour le moment.": [
   "src/ui/shareModel.js"
  ],
+ "Tes meilleures séances commencent quand tout le monde dort.": [
+  "src/data/retro.ts"
+ ],
  "Tes modifications seront perdues.": [
   "src/ui/profile-editor.js"
+ ],
+ "Tes soirées records": [
+  "src/ui/retro.js"
  ],
  "Test": [
   "src/ui/admin/platform.js"
@@ -12606,9 +13916,6 @@
   "src/ui/server-setup.js",
   "src/ui/settings.js",
   "src/ui/tv.js"
- ],
- "Tester les sources": [
-  "src/ui/settings.js"
  ],
  "Tester l’adresse": [
   "src/ui/settings.js"
@@ -12636,6 +13943,7 @@
  ],
  "Thriller": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/services.js"
@@ -12689,7 +13997,7 @@
  ],
  "Titre A→Z": [
   "src/ui/hidden.js",
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Titre Z → A": [
   "src/ui/friendLibrary.js"
@@ -12698,7 +14006,7 @@
   "src/ui/shareDialog.js"
  ],
  "Titre indisponible": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "Titre non détaillé": [
   "src/ui/stats.js"
@@ -12721,8 +14029,14 @@
  "Titre retiré de la liste": [
   "src/ui/sharedList.js"
  ],
+ "Titre sans fiche": [
+  "src/ui/retro.js"
+ ],
  "Titre suivant": [
   "src/ui/hero.js"
+ ],
+ "Titres d’animation japonais.": [
+  "src/ui/settings-langrules.js"
  ],
  "Titres gardés pour le profil « {name} » dans ce navigateur.": [
   "src/ui/settings.js"
@@ -12762,13 +14076,17 @@
   "src/ui/referral-join.js",
   "src/ui/sharedList.js",
   "src/ui/socialConvDom.js",
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.js",
+  "src/ui/taste.js"
  ],
  "Toi : {text}": [
   "src/ui/socialConvModel.js"
  ],
  "Toi, {text}": [
   "src/ui/socialConvModel.js"
+ ],
+ "Ton NAS, ta box ou ton serveur, en WebDAV, FTP ou SMB.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Ton PC peut enfin dormir.": [
   "src/ui/cloud-promo.js"
@@ -12801,17 +14119,29 @@
  "Ton ami est dedans": [
   "src/ui/parties.js"
  ],
+ "Ton année {year}": [
+  "src/ui/retro.js"
+ ],
  "Ton avatar": [
   "src/ui/partyjoin.js"
  ],
  "Ton billet est validé": [
   "src/ui/referral-join.js"
  ],
+ "Ton choix ce soir": [
+  "src/ui/pickDuel.js"
+ ],
  "Ton choix est gardé sur cet appareil.": [
   "src/ui/settings-appearance.js"
  ],
  "Ton choix est gardé sur ton compte.": [
   "src/ui/settings-appearance.js"
+ ],
+ "Ton choix n’a pas pu être envoyé.": [
+  "src/ui/pickSwipe.js"
+ ],
+ "Ton compte Plex donne accès à plusieurs serveurs. Tu pourras ajouter les autres ensuite.": [
+  "src/ui/settings-media.js"
  ],
  "Ton compte débrideur est indisponible (clé refusée ou abonnement expiré). Vérifie-le dans les réglages.": [
   "src/downloads/webMessages.ts"
@@ -12828,8 +14158,20 @@
  "Ton compte, ton profil actif et les données gardées dans ce navigateur.": [
   "src/ui/settings.js"
  ],
+ "Ton créneau favori": [
+  "src/ui/retro.js"
+ ],
  "Ton e-mail et ton mot de passe partent directement de cet appareil vers Stremio. Ni Laststream ni ton serveur ne les reçoivent ; ils ne sont pas enregistrés. La session ouverte pour la lecture est fermée aussitôt.": [
   "src/ui/migration.js"
+ ],
+ "Ton genre de l’année": [
+  "src/ui/retro.js"
+ ],
+ "Ton genre du mois": [
+  "src/ui/retro.js"
+ ],
+ "Ton humeur": [
+  "src/ui/pick.js"
  ],
  "Ton idée, en une ou deux phrases.": [
   "src/ui/feedback.js"
@@ -12843,6 +14185,12 @@
  ],
  "Ton message.": [
   "src/ui/feedback.js"
+ ],
+ "Ton mois de {period}": [
+  "src/ui/retro.js"
+ ],
+ "Ton mois le plus intense": [
+  "src/ui/retro.js"
  ],
  "Ton montant par {interval}": [
   "src/ui/subscribe-ui.js"
@@ -12862,8 +14210,17 @@
  "Ton prix, dès {base}": [
   "src/ui/subscribe-ui.js"
  ],
+ "Ton profil de l’année": [
+  "src/ui/retro.js"
+ ],
+ "Ton profil du mois": [
+  "src/ui/retro.js"
+ ],
  "Ton profil ne peut plus écrire sur le forum : ton message est parti à l’équipe seulement.": [
   "src/ui/feedback.js"
+ ],
+ "Ton propre cloud : son adresse et un mot de passe d’application.": [
+  "src/ui/sourceCatalog.js"
  ],
  "Ton propre compte, ton foyer, et des billets à offrir à ton tour.": [
   "src/ui/referral-join.js"
@@ -12873,6 +14230,15 @@
  ],
  "Ton propre mot de passe": [
   "src/ui/foyer-join.js"
+ ],
+ "Ton récap de {month} est prêt": [
+  "src/ui/retro.js"
+ ],
+ "Ton récap de {period}": [
+  "src/ui/stats.js"
+ ],
+ "Ton serveur": [
+  "src/ui/settings-media.js"
  ],
  "Ton serveur continue de fonctionner comme aujourd’hui.": [
   "src/ui/cloud-promo.js"
@@ -12914,6 +14280,15 @@
  "Toujours (réglage du profil)": [
   "src/player/cinemaView.ts"
  ],
+ "Toujours dans ma langue": [
+  "src/ui/settings-langrules.js"
+ ],
+ "Toujours en version doublée (VF)": [
+  "src/ui/profile-editor.js"
+ ],
+ "Tour {n} sur {total}": [
+  "src/ui/pickDuel.js"
+ ],
  "Tous": [
   "src/ui/addonCatalogPage.js",
   "src/ui/admin/users.js",
@@ -12950,7 +14325,8 @@
   "src/ui/collections.js",
   "src/ui/friendLibrary.js",
   "src/ui/hidden.js",
-  "src/ui/library.js",
+  "src/ui/homeEditorial.js",
+  "src/ui/libraryPage.js",
   "src/ui/parties.js",
   "src/ui/person.js",
   "src/ui/recs-ui.js",
@@ -12970,6 +14346,9 @@
  "Tout le monde": [
   "src/party/lobbyModel.ts"
  ],
+ "Tout le monde a fini.": [
+  "src/ui/pickSwipe.js"
+ ],
  "Tout le monde est prêt": [
   "src/party/lobbyModel.ts"
  ],
@@ -12978,6 +14357,9 @@
  ],
  "Tout n’a pas été enregistré : {error}": [
   "src/ui/socialProfile.js"
+ ],
+ "Tout oublier": [
+  "src/ui/settings-langrules.js"
  ],
  "Tout reprendre": [
   "src/ui/downloads.js"
@@ -13012,6 +14394,9 @@
  "Tout voir dans Ensemble": [
   "src/ui/homeSocialRows.js"
  ],
+ "Tout était déjà à jour.": [
+  "src/ui/syncTrakt.js"
+ ],
  "Toute la famille, sans rien installer.": [
   "src/ui/cloud-promo.js"
  ],
@@ -13031,6 +14416,9 @@
  ],
  "Toutes les actions d’administration, y compris les ré-authentifications échouées. Jamais de mot de passe ni de jeton.": [
   "src/ui/admin/system.js"
+ ],
+ "Toutes les autres séries.": [
+  "src/ui/settings-langrules.js"
  ],
  "Toutes les catégories": [
   "src/ui/tv.js"
@@ -13076,7 +14464,7 @@
  "Trier": [
   "src/ui/friendLibrary.js",
   "src/ui/hidden.js",
-  "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/person.js"
  ],
  "Trier par": [
@@ -13169,11 +14557,17 @@
  "Trouver des amis": [
   "src/ui/ensembleSide.js"
  ],
+ "Trouver ma clé sur {kind}": [
+  "src/ui/settings-media.js"
+ ],
  "Trouvée par cet appareil : l’addon refusait le serveur": [
   "src/sources/picker.js"
  ],
  "TrueHD · audio sans perte": [
   "src/sources/badges.ts"
+ ],
+ "Très bien": [
+  "src/data/ratingSummary.ts"
  ],
  "Tu arrives de Stremio ?": [
   "src/ui/migration.js"
@@ -13193,6 +14587,9 @@
  "Tu as déjà changé de tag ce mois-ci.": [
   "src/ui/socialProfile.js"
  ],
+ "Tu as déjà des films ou des séries ? Ajoute-les ici : ils apparaissent sur leurs fiches et se lancent en premier.": [
+  "src/ui/settings-media.js"
+ ],
  "Tu as déjà trois salons ouverts : termine-en un d’abord.": [
   "src/party/createError.ts"
  ],
@@ -13201,6 +14598,12 @@
  ],
  "Tu as déjà trop de salons ouverts.": [
   "src/ui/eveningsPane.js"
+ ],
+ "Tu as gardé {n} titre\u0005Tu as gardé {n} titres": [
+  "src/ui/pickSwipe.js"
+ ],
+ "Tu as lancé une séance à plusieurs": [
+  "src/ui/pick.js"
  ],
  "Tu as quitté la liste": [
   "src/ui/sharedList.js"
@@ -13220,6 +14623,9 @@
  ],
  "Tu as reçu une invitation. Pas besoin de compte : choisis un pseudo et rejoins le salon.": [
   "src/ui/partyjoin.js"
+ ],
+ "Tu as vu toute la pile": [
+  "src/ui/pickSwipe.js"
  ],
  "Tu as été exclu de ce salon.": [
   "src/data/socialText.ts"
@@ -13248,6 +14654,9 @@
  "Tu es prêt": [
   "src/party/lobbyModel.ts"
  ],
+ "Tu explores déjà tous les genres voisins.": [
+  "src/ui/taste.js"
+ ],
  "Tu ne peux ajouter que tes amis.": [
   "src/ui/socialChat.js"
  ],
@@ -13273,7 +14682,7 @@
   "src/ui/socialChat.js"
  ],
  "Tu ne suis encore rien. Utilise « Suivre » sur une fiche, une affiche ou une personnalité pour la retrouver ici.": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Tu ne suis plus ce titre": [
   "src/ui/follows.js"
@@ -13317,6 +14726,12 @@
  "Tu suis {title}": [
   "src/ui/follows.js"
  ],
+ "Tu utilises Stremio ? Ajoute l’adresse de tes extensions (addons) : elles cherchent des sources pour chaque film et série. Ton débrideur se règle dans l’extension elle-même.": [
+  "src/ui/settings.js"
+ ],
+ "Tu évites plutôt": [
+  "src/ui/taste.js"
+ ],
  "Tueurs en série": [
   "src/data/featured.ts"
  ],
@@ -13345,7 +14760,8 @@
  ],
  "Type de titre": [
   "src/ui/collections.js",
-  "src/ui/discover.js"
+  "src/ui/discover.js",
+  "src/ui/pick.js"
  ],
  "Type « {type} » non pris en charge": [
   "src/data/migration/nuvio.ts",
@@ -13376,6 +14792,9 @@
  ],
  "Téléchargement confié au navigateur · {label}": [
   "src/ui/deviceSave.js"
+ ],
+ "Téléchargement en cours": [
+  "src/ui/downloads.js"
  ],
  "Téléchargement impossible pour le moment. Réessaie plus tard.": [
   "src/data/appUpdate.ts"
@@ -13453,8 +14872,7 @@
  ],
  "Téléchargé": [
   "src/downloads/viewModel.ts",
-  "src/ui/downloadBtn.js",
-  "src/ui/downloads.js"
+  "src/ui/downloadBtn.js"
  ],
  "Téléchargé : {ep}, ouvrir le menu": [
   "src/ui/downloadBtn.js"
@@ -13466,12 +14884,25 @@
  "Téléchargés": [
   "src/ui/home.js"
  ],
+ "Télécommande": [
+  "src/remote/phone.ts",
+  "src/ui/settings.js"
+ ],
+ "Télécommande indisponible.": [
+  "src/ui/settings.js"
+ ],
  "Téléfilm": [
   "src/data/homeFilters.ts",
   "src/ui/constants.js"
  ],
  "Télénovelas": [
   "src/data/homeFilters.ts"
+ ],
+ "Téléphone": [
+  "src/remote/screen.ts"
+ ],
+ "Téléphones appairés": [
+  "src/ui/remoteDialog.js"
  ],
  "Téléréalité": [
   "src/data/homeFilters.ts",
@@ -13499,11 +14930,20 @@
  "Umbra": [
   "src/data/avatars.ts"
  ],
+ "Un QR code à scanner : ton téléphone devient la télécommande de cet écran, sans compte à saisir.": [
+  "src/ui/settings.js"
+ ],
  "Un accès a déjà été créé avec cette invitation. Si c’était toi, connecte-toi simplement avec ton identifiant.": [
   "src/ui/foyer-join.js"
  ],
  "Un addon appelle le débrideur depuis ses propres serveurs, dont les adresses sont celles d’un datacenter. Un débrideur peut suspendre un compte appelé de cette façon. Laststream, lui, appelle le débrideur depuis ton appareil.": [
   "src/ui/addonConfig.js"
+ ],
+ "Un ajout ou un retrait d’un côté est repris de l’autre.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Un ajout ou un retrait d’un côté est repris de l’autre. Les titres en cours ou terminés sur Simkl gardent leur statut.": [
+  "src/ui/syncTrakt.js"
  ],
  "Un ami": [
   "src/player/messageBubble.ts",
@@ -13515,8 +14955,14 @@
  "Un ancien membre": [
   "src/ui/socialConvModel.js"
  ],
+ "Un de tes genres préférés": [
+  "src/ui/taste.js"
+ ],
  "Un des invités n’est pas (ou plus) dans tes amis.": [
   "src/data/eveningForm.ts"
+ ],
+ "Un dossier ou un NAS": [
+  "src/ui/sourceCatalog.js"
  ],
  "Un extrait": [
   "src/ui/shareDialog.js"
@@ -13524,11 +14970,26 @@
  "Un fichier vidéo, lisible avec ton lecteur habituel": [
   "src/ui/downloads.js"
  ],
+ "Un film mis en pause dans une autre app reprend au bon endroit ici.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "Un film, une ambiance : ton canapé est une salle obscure.": [
+  "src/data/retro.ts"
+ ],
  "Un hôte par addon, sans chemin ni jeton.": [
   "src/ui/admin/platform.js"
  ],
  "Un lien d’invitation est copié à la création. Chacun lit avec sa propre source : aucun flux vidéo n’est partagé.": [
   "src/ui/partypanel.js"
+ ],
+ "Un lien magnet se lit avec un débrideur : ajoute Real-Debrid, AllDebrid ou TorBox à ta médiathèque.": [
+  "src/mediaServers/directLink.ts"
+ ],
+ "Un magnet passe par {kind} : il se lit s’il y est déjà en cache.": [
+  "src/ui/settings-media.js"
+ ],
+ "Un mot de passe d’application est plus sûr : Nextcloud › Paramètres › Sécurité › Appareils et sessions.": [
+  "src/ui/settings-media.js"
  ],
  "Un mot sur ce que tu fais": [
   "src/ui/socialProfile.js",
@@ -13540,6 +15001,16 @@
  "Un navigateur ne peut pas joindre une adresse http : utilise l’adresse https du serveur, ou l’app ordinateur ou Android.": [
   "src/mediaServers/http.ts",
   "src/ui/settings-media.js"
+ ],
+ "Un partage SMB (Windows, Synology, Freebox…) se lit comme un dossier de ton ordinateur.": [
+  "src/ui/settings-media.js"
+ ],
+ "Un peu de tout": [
+  "src/ui/pick.js",
+  "src/ui/pickSwipe.js"
+ ],
+ "Un peu de tout, beaucoup de bons moments.": [
+  "src/data/retro.ts"
  ],
  "Un profil enfant existe, mais rien n’empêche de le quitter. Choisis un code à 4 chiffres : il sera demandé pour sortir d’un profil enfant, changer de profil ou ouvrir les réglages.": [
   "src/ui/settings.js"
@@ -13556,6 +15027,9 @@
  "Un seul sous-titre sur ce lecteur : {subAdj} seuls": [
   "src/player/langPolicy.ts"
  ],
+ "Un seul épisode ? Ce n’est pas ton genre.": [
+  "src/data/retro.ts"
+ ],
  "Un sujet a été ouvert sur le forum : les autres membres pourront confirmer ou t’aider.": [
   "src/ui/feedback.js"
  ],
@@ -13567,6 +15041,9 @@
  ],
  "Un {day} sur deux": [
   "src/ui/eveningCard.js"
+ ],
+ "Une carte à la fois, avec la bande-annonce. Ce que tu gardes, tu le départages ensuite.": [
+  "src/ui/pick.js"
  ],
  "Une clé enregistrée ici passe avant la variable du serveur, qui passe avant la clé saisie dans un compte. Laisse un champ vide pour garder la clé en place.": [
   "src/ui/admin/services.js"
@@ -13595,11 +15072,23 @@
  "Une fois": [
   "src/ui/eveningForm.js"
  ],
+ "Une grande soirée": [
+  "src/data/pick.ts"
+ ],
+ "Une humeur, une durée, et c’est parti. Moins d’une minute pour trouver.": [
+  "src/ui/pick.js"
+ ],
  "Une note à ce moment… ({NOTE_MAX})": [
   "src/player/notesView.ts"
  ],
  "Une nouvelle version est disponible": [
   "src/ui/update-banner.js"
+ ],
+ "Une page Plex s’ouvre dans ton navigateur.": [
+  "src/ui/settings-media.js"
+ ],
+ "Une partie des durées est estimée.": [
+  "src/ui/retro.js"
  ],
  "Une personne choisie n’accepte pas les messages de groupe.": [
   "src/ui/socialChat.js"
@@ -13618,6 +15107,9 @@
  ],
  "Une seule piste audio sur cette chaîne.": [
   "src/ui/tvPanels.js"
+ ],
+ "Une synchro est déjà en cours.": [
+  "src/ui/syncTrakt.js"
  ],
  "Une série est terminée quand tous ses épisodes sont vus.": [
   "src/ui/stats.js"
@@ -13642,6 +15134,9 @@
  ],
  "Utiliser un identifiant personnalisé": [
   "src/ui/model-combobox.js"
+ ],
+ "Utiliser {name}": [
+  "src/ui/settings-media.js"
  ],
  "Utiliser « {q} » comme identifiant": [
   "src/ui/model-combobox.js"
@@ -13740,14 +15235,26 @@
  "Verrouillé": [
   "src/ui/forum.js"
  ],
+ "Version doublée pour tous les titres, les règles ci-dessous sont ignorées. Activé d’office sur les profils enfants.": [
+  "src/ui/settings-langrules.js"
+ ],
  "Version originale": [
   "src/ui/settings.js"
+ ],
+ "Version originale sans sous-titres": [
+  "src/data/langRules.ts"
+ ],
+ "Version originale sous-titrée (VOSTFR)": [
+  "src/data/langRules.ts"
  ],
  "Vert": [
   "src/ui/socialProfileModel.js"
  ],
  "Vibrer à chaque message": [
   "src/ui/socialProfile.js"
+ ],
+ "Vide": [
+  "src/ui/settings-media.js"
  ],
  "Vider": [
   "src/ui/admin/platform.js"
@@ -13785,7 +15292,20 @@
  "Visage d’un personnage": [
   "src/ui/socialProfile.js"
  ],
+ "Visage non identifié, voir qui lui ressemble": [
+  "src/player/whoView.ts"
+ ],
+ "Visage précédent": [
+  "src/player/whoView.ts"
+ ],
+ "Visage suivant": [
+  "src/player/whoView.ts"
+ ],
+ "Visage {n} sur {total}": [
+  "src/player/whoView.ts"
+ ],
  "Visages": [
+  "src/player/whoView.ts",
   "src/ui/socialConvModel.js"
  ],
  "Visibilité": [
@@ -13813,10 +15333,11 @@
   "src/ui/downloadBtn.js"
  ],
  "Voir la diffusion": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js"
  ],
  "Voir la fiche": [
   "src/ui/ctxmenu.js",
+  "src/ui/pickSwipe.js",
   "src/ui/settings-appearance.js",
   "src/ui/shows.js"
  ],
@@ -13838,14 +15359,24 @@
  "Voir ma bibliothèque": [
   "src/ui/migration.js"
  ],
+ "Voir ma carte du goût": [
+  "src/ui/recs-ui.js"
+ ],
  "Voir mes amis": [
   "src/ui/parties.js"
+ ],
+ "Voir mon récap": [
+  "src/ui/retro.js"
+ ],
+ "Voir mon récap de {month}": [
+  "src/ui/retro.js"
  ],
  "Voir plus": [
   "src/ui/avatar-picker.js",
   "src/ui/avatar-studio.js",
   "src/ui/eveningsPane.js",
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.js",
+  "src/ui/homeEditorial.js"
  ],
  "Voir plus d’émissions": [
   "src/ui/shows.js"
@@ -13856,15 +15387,22 @@
  "Voir tous les salons": [
   "src/ui/parties.js"
  ],
+ "Voir tout le casting": [
+  "src/player/whoView.ts"
+ ],
  "Voir toute sa bibliothèque": [
   "src/ui/socialCard.js"
  ],
  "Voir {rest}": [
   "src/ui/downloadBtn.js"
  ],
+ "Voisin de {from}, que tu aimes": [
+  "src/ui/taste.js"
+ ],
  "Volume": [
   "index.html",
   "src/player/ui.js",
+  "src/remote/phone.ts",
   "src/ui/guestplayer.js"
  ],
  "Volume {v} %": [
@@ -13876,6 +15414,9 @@
  ],
  "Vortex": [
   "src/data/avatars.ts"
+ ],
+ "Vos matchs": [
+  "src/ui/pickSwipe.js"
  ],
  "Vote du titre": [
   "src/ui/partylobby.js"
@@ -13899,6 +15440,9 @@
   "src/ui/tiles.js",
   "src/ui/watched.js"
  ],
+ "Vu : retiré de « À regarder plus tard »": [
+  "src/ui/watched.js"
+ ],
  "Vu jusqu’ici": [
   "src/ui/ctxmenu.js",
   "src/ui/ficheSections.js"
@@ -13908,7 +15452,7 @@
  ],
  "Vus": [
   "src/data/migration/types.ts",
-  "src/ui/library.js",
+  "src/ui/libraryPage.js",
   "src/ui/migration.js"
  ],
  "Vérification du lien…": [
@@ -13922,6 +15466,9 @@
  ],
  "Vérifie l’orthographe ou essaie le titre original.": [
   "src/ui/search.js"
+ ],
+ "Vérifier les extensions": [
+  "src/ui/settings.js"
  ],
  "Vérifier à nouveau": [
   "src/ui/subscribe-ui.js"
@@ -13978,6 +15525,7 @@
  ],
  "Western": [
   "src/data/homeFilters.ts",
+  "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -13987,6 +15535,9 @@
  "Wikidata": [
   "src/data/imdbResolve.ts",
   "src/ui/credits.js"
+ ],
+ "Windows : dans le sélecteur, ouvre « Réseau » puis ton NAS, ou tape \\\\NAS\\partage dans la barre d’adresse.": [
+  "src/ui/settings-media.js"
  ],
  "Windows refuse l’écriture du fichier (antivirus, droits ou fichier ouvert ailleurs). Autorise le dossier de téléchargement dans ton antivirus, puis réessaie.": [
   "src/downloads/viewModel.ts"
@@ -14106,11 +15657,9 @@
   "src/ui/person.js"
  ],
  "août": [
-  "src/ui/calendar.js",
+  "src/ui/calendarPage.js",
+  "src/ui/retro.js",
   "src/ui/stats.js"
- ],
- "association des fichiers… {done}/{total}": [
-  "src/ui/settings-media.js"
  ],
  "au Canada": [
   "src/data/prefs.ts"
@@ -14145,6 +15694,9 @@
  "aujourd’hui": [
   "src/ui/dates.js"
  ],
+ "aujourd’hui à {time}": [
+  "src/ui/downloads.js"
+ ],
  "auteur inconnu": [
   "src/ui/admin/community.js"
  ],
@@ -14160,11 +15712,17 @@
  "autres sources": [
   "src/ui/downloadBtn.js"
  ],
+ "avril": [
+  "src/ui/retro.js"
+ ],
  "canal {num}": [
   "src/ui/shows.js"
  ],
  "card tile": [
   "src/ui/tiles.js"
+ ],
+ "carte": [
+  "src/ui/pickSwipe.js"
  ],
  "catalogue ajouté": [
   "src/data/migration/addons.ts"
@@ -14222,6 +15780,10 @@
  "configuration manquante": [
   "src/ui/settings.js"
  ],
+ "connecté": [
+  "src/ui/remoteDialog.js",
+  "src/ui/syncTrakt.js"
+ ],
  "coréens": [
   "src/player/langPolicy.ts"
  ],
@@ -14235,6 +15797,10 @@
  ],
  "dans 4 h": [
   "src/ui/socialProfileModel.js"
+ ],
+ "dans le rôle de {role}": [
+  "src/player/sessionWho.js",
+  "src/player/whoView.ts"
  ],
  "dans un titre": [
   "src/ui/socialConvDom.js"
@@ -14253,6 +15819,9 @@
  ],
  "dans {v} mois": [
   "src/ui/dates.js"
+ ],
+ "de <strong>{name}</strong> en une seule journée, le {day}.": [
+  "src/ui/retro.js"
  ],
  "de cet appareil.": [
   "src/ui/downloads.js"
@@ -14295,7 +15864,8 @@
   "src/ui/stats.js"
  ],
  "décembre": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js",
+  "src/ui/retro.js"
  ],
  "déjà en cache": [
   "src/sources/rank.ts"
@@ -14307,14 +15877,17 @@
  "déplacée en position {v} sur {length}": [
   "src/ui/settings-sources.js"
  ],
- "désactivé": [
-  "src/ui/settings-media.js"
- ],
  "désactivée": [
   "src/ui/settings-tv.js"
  ],
+ "d’après 1 note": [
+  "src/ui/ficheScore.js"
+ ],
  "d’après les durées TMDB": [
   "src/ui/stats.js"
+ ],
+ "d’après {n} notes": [
+  "src/ui/ficheScore.js"
  ],
  "en Belgique": [
   "src/data/prefs.ts"
@@ -14365,6 +15938,9 @@
  ],
  "est à S{fSeason} · É": [
   "src/data/homeSocial.ts"
+ ],
+ "et saisis ce code :": [
+  "src/ui/syncTrakt.js"
  ],
  "et vitesse corrigée": [
   "src/player/sessionTracks.js"
@@ -14420,13 +15996,32 @@
   "src/ui/stats.js"
  ],
  "février": [
-  "src/ui/calendar.js"
+  "src/ui/calendarPage.js",
+  "src/ui/retro.js"
+ ],
+ "gardé pour les prochains épisodes": [
+  "src/player/sessionActions.js"
+ ],
+ "h": [
+  "src/ui/retro.js"
  ],
  "h {v} restantes": [
   "src/player/playbackSocial.ts"
  ],
+ "heures": [
+  "src/ui/retro.js"
+ ],
+ "heures devant l’écran": [
+  "src/ui/retro.js"
+ ],
+ "hier à {time}": [
+  "src/ui/downloads.js"
+ ],
  "hors langue du salon": [
   "src/player/sessionFailover.js"
+ ],
+ "hors ligne": [
+  "src/ui/remoteDialog.js"
  ],
  "https://addon.exemple/manifest.json ou stremio://…": [
   "src/ui/settings-sources.js"
@@ -14445,6 +16040,9 @@
  ],
  "il y a {ago}": [
   "src/ui/socialFmt.js"
+ ],
+ "il y a {n} min": [
+  "src/ui/syncTrakt.js"
  ],
  "il y a {v} h": [
   "src/data/adminModel.ts"
@@ -14469,7 +16067,17 @@
   "src/ui/partypanel.js"
  ],
  "jamais": [
-  "src/data/adminModel.ts"
+  "src/data/adminModel.ts",
+  "src/ui/syncTrakt.js"
+ ],
+ "janvier": [
+  "src/ui/retro.js"
+ ],
+ "juillet": [
+  "src/ui/retro.js"
+ ],
+ "juin": [
+  "src/ui/retro.js"
  ],
  "jusqu’au {until}": [
   "src/ui/forum.js"
@@ -14543,15 +16151,6 @@
  "lecture hors ligne": [
   "src/player/engine.ts"
  ],
- "lecture impossible.": [
-  "src/ui/settings-media.js"
- ],
- "lecture…": [
-  "src/ui/settings-media.js"
- ],
- "lecture… {done} titre(s)": [
-  "src/ui/settings-media.js"
- ],
  "libVLC (application Windows)": [
   "src/player/engine.ts"
  ],
@@ -14573,6 +16172,15 @@
  "l’épisode suivant": [
   "src/player/ui.js"
  ],
+ "macOS : connecte d’abord le partage dans le Finder (Aller › Se connecter au serveur, smb://NAS).": [
+  "src/ui/settings-media.js"
+ ],
+ "mai": [
+  "src/ui/retro.js"
+ ],
+ "mars": [
+  "src/ui/retro.js"
+ ],
  "message reçu": [
   "src/player/cinemaView.ts"
  ],
@@ -14582,8 +16190,17 @@
  "mettre en pause": [
   "src/ui/downloadBtn.js"
  ],
+ "min": [
+  "src/ui/retro.js"
+ ],
  "min restantes": [
   "src/player/playbackSocial.ts"
+ ],
+ "minutes": [
+  "src/ui/retro.js"
+ ],
+ "minutes devant l’écran": [
+  "src/ui/retro.js"
  ],
  "modèle": [
   "src/ui/model-combobox.js"
@@ -14624,11 +16241,17 @@
  "nouveaux comptes": [
   "src/ui/admin/pilotage.js"
  ],
+ "novembre": [
+  "src/ui/retro.js"
+ ],
  "néerlandais": [
   "src/player/langPolicy.ts"
  ],
  "n’a pas répondu": [
   "src/ui/eveningCard.js"
+ ],
+ "octobre": [
+  "src/ui/retro.js"
  ],
  "ou": [
   "src/ui/auth-ui.js"
@@ -14636,11 +16259,11 @@
  "par {interval}": [
   "src/ui/subscribe-ui.js"
  ],
- "pas encore lu": [
-  "src/ui/settings-media.js"
- ],
  "peut-être": [
   "src/ui/eveningCard.js"
+ ],
+ "plus de 99 h": [
+  "src/downloads/speed.ts"
  ],
  "pour aller plus loin, sans plafond": [
   "src/ui/subscribe-ui.js"
@@ -14739,6 +16362,9 @@
  "sans nom": [
   "src/ui/settings-sources.js"
  ],
+ "septembre": [
+  "src/ui/retro.js"
+ ],
  "serveur : {code} (HTTP {status})": [
   "src/ui/ctxmenu.js"
  ],
@@ -14759,6 +16385,12 @@
  ],
  "signalé par {v} ·": [
   "src/ui/admin/community.js"
+ ],
+ "simkl.com › Settings › Developer, application OAuth 2.0 (V2).": [
+  "src/ui/admin/services.js"
+ ],
+ "soit {days} jours entiers devant l’écran": [
+  "src/ui/retro.js"
  ],
  "soit {money} par mois": [
   "src/ui/subscribe-ui.js"
@@ -14838,6 +16470,9 @@
  "tous les épisodes vus": [
   "src/ui/stats.js"
  ],
+ "trakt.tv › Settings › Your API Apps.": [
+  "src/ui/admin/services.js"
+ ],
  "transcodage HLS": [
   "src/player/engine.ts"
  ],
@@ -14907,6 +16542,9 @@
  "visibles par tes amis.": [
   "src/ui/libshare.js"
  ],
+ "voisin de {from}": [
+  "src/ui/taste.js"
+ ],
  "vérifie le lien.": [
   "src/ui/addonConfig.js"
  ],
@@ -14964,11 +16602,17 @@
  "{ctx} de contexte": [
   "src/ui/model-combobox.js"
  ],
+ "{day} à {time}": [
+  "src/ui/downloads.js"
+ ],
  "{done} téléchargé": [
   "src/ui/downloadBtn.js"
  ],
  "{downloads} téléch.": [
   "src/player/trackgroups.ts"
+ ],
+ "{d} de films et de séries": [
+  "src/ui/retro.js"
  ],
  "{d} j": [
   "src/ui/socialFmt.js"
@@ -14988,6 +16632,9 @@
  "{free} disponible": [
   "src/ui/invites.js"
  ],
+ "{free} libres sur le disque": [
+  "src/ui/downloads.js"
+ ],
  "{full} est maintenant ton ami.": [
   "src/ui/socialSidebar.js"
  ],
@@ -15006,6 +16653,12 @@
  "{f} est maintenant ton ami.": [
   "src/ui/socialSidebar.js"
  ],
+ "{genre}, {share} % de ton goût": [
+  "src/ui/taste.js"
+ ],
+ "{genre}, à explorer : voisin de {from}": [
+  "src/ui/taste.js"
+ ],
  "{host} te garde une place à la maison.": [
   "src/ui/foyer-join.js"
  ],
@@ -15013,7 +16666,13 @@
   "src/ui/settings-appearance.js"
  ],
  "{h} h": [
+  "src/ui/retro.js",
   "src/ui/socialFmt.js"
+ ],
+ "{h} h {m}": [
+  "src/data/retro.ts",
+  "src/ui/libraryPage.js",
+  "src/ui/retro.js"
  ],
  "{h} h {m} min": [
   "src/ui/household.js"
@@ -15026,6 +16685,9 @@
  ],
  "{i} étoile": [
   "src/ui/rate.js"
+ ],
+ "{kind} refuse ce lien : vérifie ton compte, puis réessaie.": [
+  "src/mediaServers/directLink.ts"
  ],
  "{kind} · chacun lit avec sa propre source": [
   "src/ui/partylaunch.js",
@@ -15107,23 +16769,40 @@
  "{min} min": [
   "src/sources/info.ts"
  ],
+ "{month} {year}": [
+  "src/ui/retro.js"
+ ],
  "{more} autre(s) élément(s) dans « À traiter ».": [
   "src/ui/admin/pilotage.js"
  ],
- "{movies} film(s), {shows} série(s) · lu le {when}": [
+ "{movies} film(s) · {shows} série(s) · à jour du {when}": [
   "src/ui/settings-media.js"
  ],
  "{m} min": [
   "src/party/lobbyModel.ts",
   "src/ui/foyer-join.js",
   "src/ui/household.js",
+  "src/ui/libraryPage.js",
+  "src/ui/retro.js",
   "src/ui/socialFmt.js"
+ ],
+ "{name} : {n} sur {total}": [
+  "src/ui/pickSwipe.js"
+ ],
+ "{name} ? {pct} %": [
+  "src/player/whoView.ts"
  ],
  "{name} a accepté ta demande.": [
   "src/ui/socialSidebar.js"
  ],
+ "{name} a lancé une séance à plusieurs": [
+  "src/ui/pick.js"
+ ],
  "{name} accepte : rejoins sa watch party": [
   "src/ui/socialSidebar.js"
+ ],
+ "{name} arrive bientôt.": [
+  "src/ui/settings-media.js"
  ],
  "{name} choisit son identifiant et son mot de passe, puis se connecte directement sur ce profil.": [
   "src/ui/household.js"
@@ -15136,6 +16815,12 @@
  ],
  "{name} n’a rien partagé avec toi pour l’instant.": [
   "src/ui/friendLibrary.js"
+ ],
+ "{name} pilote Laststream": [
+  "src/remote/screen.ts"
+ ],
+ "{name} probablement ({pct} %), voir le détail": [
+  "src/player/whoView.ts"
  ],
  "{name} te recommande": [
   "src/ui/publicTitle.js"
@@ -15157,6 +16842,19 @@
  "{name}, saison {n}, épisode {episode_number}, {air_date}": [
   "src/ui/ficheSections.js"
  ],
+ "{name}, voir le détail": [
+  "src/player/whoView.ts"
+ ],
+ "{name}, voir sa filmographie": [
+  "src/player/panels.js",
+  "src/player/whoView.ts"
+ ],
+ "{name}, {role}, ressemblance {pct} %": [
+  "src/player/whoView.ts"
+ ],
+ "{name}, {role}, voir sa filmographie": [
+  "src/player/whoView.ts"
+ ],
  "{name}, {v} sur {n}": [
   "src/ui/hero.js"
  ],
@@ -15165,6 +16863,10 @@
  ],
  "{note} · Source avec un son lisible : {view}": [
   "src/player/webaudio/controller.ts"
+ ],
+ "{n} acteur reconnu\u0005{n} acteurs reconnus": [
+  "src/player/sessionWho.js",
+  "src/player/whoView.ts"
  ],
  "{n} ami{v} choisi{v} (de {GROUP_MEMBERS_MIN} à {GROUP_MEMBERS_MAX})": [
   "src/ui/socialConvList.js"
@@ -15184,14 +16886,14 @@
  "{n} et plus": [
   "src/ui/collections.js"
  ],
- "{n} fichier(s) sans fiche": [
+ "{n} fichier(s) non reconnu(s) : ils ne s’affichent sur aucune fiche.": [
   "src/ui/settings-media.js"
  ],
- "{n} fichier(s) sans fiche : associe-les à la main.": [
-  "src/ui/settings-media.js"
+ "{n} films": [
+  "src/ui/retro.js"
  ],
  "{n} films vus": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "{n} genre exclu\u0005{n} genres exclus": [
   "src/ui/homeprefs.js"
@@ -15215,6 +16917,9 @@
  "{n} jour\u0005{n} jours": [
   "src/ui/forum.js"
  ],
+ "{n} jours de séances": [
+  "src/ui/retro.js"
+ ],
  "{n} membre\u0005{n} membres": [
   "src/ui/forum.js"
  ],
@@ -15228,8 +16933,17 @@
   "src/ui/tiles.js",
   "src/ui/watched.js"
  ],
+ "{n} participant\u0005{n} participants": [
+  "src/ui/pick.js"
+ ],
  "{n} personnages": [
   "src/ui/avatar-studio.js"
+ ],
+ "{n} reprises": [
+  "src/ui/syncTrakt.js"
+ ],
+ "{n} retirés": [
+  "src/ui/syncTrakt.js"
  ],
  "{n} réponse\u0005{n} réponses": [
   "src/ui/forum.js"
@@ -15250,8 +16964,11 @@
  "{n} sujet\u0005{n} sujets": [
   "src/ui/forum.js"
  ],
+ "{n} sur {total}": [
+  "src/ui/pickSwipe.js"
+ ],
  "{n} séries vues": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "{n} titre": [
   "src/ui/friendLibrary.js"
@@ -15262,21 +16979,48 @@
  "{n} titre masqué\u0005{n} titres masqués": [
   "src/ui/hidden.js"
  ],
+ "{n} titre retenu.\u0005{n} titres retenus.": [
+  "src/ui/settings-langrules.js"
+ ],
  "{n} titre réaffiché\u0005{n} titres réaffichés": [
   "src/ui/hidden.js"
+ ],
+ "{n} titre trouvé d’après ta description\u0005{n} titres trouvés d’après ta description": [
+  "src/ui/search.js"
+ ],
+ "{n} titres de liste": [
+  "src/ui/syncTrakt.js"
  ],
  "{n} titres et plus": [
   "src/ui/discover.js"
  ],
  "{n} titres vus": [
-  "src/ui/library.js"
+  "src/ui/libraryPage.js"
  ],
  "{n} titres, renouvelés chaque jour": [
   "src/ui/recs-ui.js"
  ],
+ "{n} visage incertain\u0005{n} visages incertains": [
+  "src/player/whoView.ts"
+ ],
+ "{n} visage, pas de certitude\u0005{n} visages, pas de certitude": [
+  "src/player/whoView.ts"
+ ],
+ "{n} vus envoyés": [
+  "src/ui/syncTrakt.js"
+ ],
+ "{n} vus reçus": [
+  "src/ui/syncTrakt.js"
+ ],
  "{n} épisode\u0005{n} épisodes": [
   "src/ui/fiche.js",
   "src/ui/person.js"
+ ],
+ "{n} épisodes": [
+  "src/ui/retro.js"
+ ],
+ "{n} épisodes · {d}": [
+  "src/ui/retro.js"
  ],
  "{ok} réussis · {skipped} ignorés · {failed} échoués": [
   "src/ui/migration.js"
@@ -15326,6 +17070,9 @@
  "{saved} / {n} épisodes enregistrés dans « {name} »": [
   "src/ui/deviceSave.js"
  ],
+ "{score} sur 10": [
+  "src/ui/ficheScore.js"
+ ],
  "{seeders} seeders": [
   "src/sources/picker.js"
  ],
@@ -15343,6 +17090,18 @@
  ],
  "{suspended} suspendu(s)": [
   "src/ui/admin/pilotage.js"
+ ],
+ "{s} a refusé l’accès : reconnecte le compte.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "{s} affiche ce que tu regardes, et le marque vu à la fin.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "{s} ne répond pas pour le moment. Nouvel essai plus tard.": [
+  "src/ui/syncTrakt.js"
+ ],
+ "{s} n’est pas encore activé sur ce serveur.": [
+  "src/ui/syncTrakt.js"
  ],
  "{time} sur {dur}": [
   "src/player/ui.js"
@@ -15378,6 +17137,9 @@
  ],
  "{title}, favori {v} sur {length}. Alt et flèches pour réordonner.": [
   "src/ui/socialProfile.js"
+ ],
+ "{title}, ouvrir la fiche": [
+  "src/player/whoView.ts"
  ],
  "{total} compte{v} · page {page}": [
   "src/ui/admin/users.js"
@@ -15465,6 +17227,12 @@
  "{who} te recommande": [
   "src/ui/socialConvDom.js"
  ],
+ "{who}on rembobine ton année ?": [
+  "src/ui/retro.js"
+ ],
+ "{who}on rembobine ton mois ?": [
+  "src/ui/retro.js"
+ ],
  "« Idées et demandes »": [
   "src/ui/feedback.js"
  ],
@@ -15483,13 +17251,19 @@
  "« Remontée de bugs »": [
   "src/ui/feedback.js"
  ],
+ "« Service tiers » : panne d’un service extérieur (TMDB, OpenRouter…), pas de notre serveur ; non comptée dans le taux d’erreurs 5xx.": [
+  "src/ui/admin/platform.js"
+ ],
  "« Un ami regarde aussi »": [
   "src/player/playbackSocial.ts"
  ],
- "« {name} » : {count}.": [
+ "« kodi » si tu ne l’as pas changé.": [
   "src/ui/settings-media.js"
  ],
- "« {name} » : {err}": [
+ "« {name} » : aucun film ni série trouvé.": [
+  "src/ui/settings-media.js"
+ ],
+ "« {name} » est prêt : {movies} film(s) et {shows} série(s).": [
   "src/ui/settings-media.js"
  ],
  "« {name} » retiré de cet appareil.": [
@@ -15497,6 +17271,12 @@
  ],
  "« {title} » sera annulée pour tous les invités, qui en seront prévenus.": [
   "src/ui/eveningActions.js"
+ ],
+ "« À regarder plus tard » ↔ watchlist": [
+  "src/ui/syncTrakt.js"
+ ],
+ "« À regarder plus tard » ↔ « Plan to Watch »": [
+  "src/ui/syncTrakt.js"
  ],
  "· <strong>En cours</strong>": [
   "src/ui/tv.js"
@@ -15648,6 +17428,9 @@
  "À des amis": [
   "src/ui/shareDialog.js"
  ],
+ "À explorer : {genre}": [
+  "src/ui/taste.js"
+ ],
  "À la demande": [
   "src/party/lobbyModel.ts"
  ],
@@ -15663,6 +17446,14 @@
  "À la une": [
   "src/ui/hero.js",
   "src/ui/shows.js"
+ ],
+ "À plusieurs": [
+  "src/ui/pick.js",
+  "src/ui/pickSwipe.js"
+ ],
+ "À regarder plus tard": [
+  "src/ui/library.js",
+  "src/ui/libraryPage.js"
  ],
  "À suivre": [
   "src/ui/continue.js"
@@ -15689,6 +17480,9 @@
  ],
  "Âge maximal": [
   "src/ui/profile-editor.js"
+ ],
+ "Âme curieuse": [
+  "src/data/retro.ts"
  ],
  "Ça prend du temps… {v} ({attempt}/{max})": [
   "src/player/sessionPlay.js"
@@ -15724,11 +17518,23 @@
  "Économique": [
   "src/ui/model-combobox.js"
  ],
+ "Écran connecté": [
+  "src/remote/phone.ts"
+ ],
  "Écran détecté : {screenShortSide} px de hauteur → plafond {h}.": [
   "src/ui/settings.js"
  ],
+ "Écran hors ligne": [
+  "src/remote/phone.ts"
+ ],
  "Écran non détecté : aucun plafond.": [
   "src/ui/settings.js"
+ ],
+ "Écran précédent": [
+  "src/ui/retro.js"
+ ],
+ "Écran suivant": [
+  "src/ui/retro.js"
  ],
  "Écrire": [
   "src/ui/forum.js",
@@ -15782,6 +17588,12 @@
  "Émissions du moment": [
   "src/ui/shows.js"
  ],
+ "Émotion garantie": [
+  "src/data/pick.ts"
+ ],
+ "Énigme": [
+  "src/data/pick.ts"
+ ],
  "Épingler": [
   "src/ui/forum.js"
  ],
@@ -15792,7 +17604,8 @@
   "src/ui/partyCreate.js"
  ],
  "Épisode suivant": [
-  "src/player/ui.js"
+  "src/player/ui.js",
+  "src/remote/phone.ts"
  ],
  "Épisode suivant ·": [
   "src/player/episodes.ts"
@@ -15810,6 +17623,15 @@
   "src/player/ui.js",
   "src/ui/addonFiche.js",
   "src/ui/fiche.js"
+ ],
+ "Épisodes courts": [
+  "src/data/pick.ts"
+ ],
+ "Épisodes longs": [
+  "src/data/pick.ts"
+ ],
+ "Épisodes regardés ce jour-là": [
+  "src/ui/retro.js"
  ],
  "Épisodes vus": [
   "src/ui/stats.js"
@@ -15838,15 +17660,23 @@
   "src/ui/invites.js"
  ],
  "États-Unis": [
-  "src/ui/discover.js"
+  "src/ui/discover.js",
+  "src/ui/settings-media.js"
+ ],
+ "Évasion": [
+  "src/data/pick.ts"
  ],
  "Évite que le navigateur efface les vidéos quand l’espace manque. Safari et iOS peuvent supprimer les fichiers après 7 jours sans visite.": [
   "src/ui/settings-downloads.js"
  ],
+ "à explorer": [
+  "src/ui/taste.js"
+ ],
  "à l’instant": [
   "src/data/adminModel.ts",
   "src/player/messageBubble.ts",
-  "src/ui/socialFmt.js"
+  "src/ui/socialFmt.js",
+  "src/ui/syncTrakt.js"
  ],
  "à {pos}": [
   "src/ui/friendNotes.js"
@@ -15908,7 +17738,8 @@
  ],
  "épisodes": [
   "src/ui/deviceSave.js",
-  "src/ui/downloadBtn.js"
+  "src/ui/downloadBtn.js",
+  "src/ui/retro.js"
  ],
  "épisodes au-delà de la limite de 50": [
   "src/ui/downloadBtn.js"
@@ -15921,6 +17752,9 @@
  ],
  "étoiles": [
   "src/ui/rate.js"
+ ],
+ "Œil de cinéphile": [
+  "src/data/retro.ts"
  ],
  "— SDH/malentendants": [
   "src/player/trackgroups.ts"
@@ -15954,6 +17788,12 @@
  ],
  "≈ moins de 0,01{NBSP}${per}.": [
   "src/data/openrouterModels.ts"
+ ],
+ "◀ Passer · OK : la fiche · Garder ▶": [
+  "src/ui/pickSwipe.js"
+ ],
+ "◀ ▶ pour hésiter, OK pour choisir": [
+  "src/ui/pickDuel.js"
  ],
  "✓ Dans ma liste": [
   "src/ui/socialConvDom.js"

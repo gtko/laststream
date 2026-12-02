@@ -38,6 +38,10 @@ import { registerSocialV2Routes } from './social-v2-routes.js';
 import { registerSocialV3Routes } from './social-v3-routes.js';
 import { registerForumRoutes } from '../forum/routes.js';
 import { registerDebridLinkRoutes } from './debrid-links.js';
+import { registerSyncRoutes } from '../sync/routes.js';
+import { registerPickRoutes } from '../pick/routes.js';
+import { scrobbleProgress } from '../sync/scrobble.js';
+import { syncProvider } from '../sync/run.js';
 import type { UserBackend, UserRepo } from './repo.js';
 import { importStremioLibrary, StremioImportError } from './stremio.js';
 import {
@@ -69,6 +73,7 @@ import {
   stremioImportSchema,
   titleIdParam,
   tmdbIdParam,
+  yearParam,
   updateProfileSchema,
   UserApiError,
   watchedWriteSchema,
@@ -98,6 +103,8 @@ const SENSITIVE_ROUTES: readonly { method: string; path: RegExp }[] = [
   { method: 'DELETE', path: /^\/account$/ },
   { method: 'POST', path: /^\/profiles\/[^/]+\/unlock$/ },
   { method: 'POST', path: /^\/profiles\/[^/]+\/import\/stremio$/ },
+  // Synchro : chaque demande de code ouvre une session chez Trakt.
+  { method: 'POST', path: /^\/profiles\/[^/]+\/sync\/[^/]+\/device$/ },
   { method: 'POST', path: /^\/household-invites\/redeem$/ },
   // Paiement sans compte : chaque appel ouvre une session Stripe Checkout.
   { method: 'POST', path: /^\/billing\/signup-checkout$/ },
@@ -154,6 +161,16 @@ async function tmdbTokenOf(encoded: string, secret: string, allowPlain: boolean,
   } catch (err) {
     if (err instanceof ConfigDecodeError || err instanceof ConfigValidationError) throw new UserApiError(400, 'invalid_config');
     throw err;
+  }
+}
+
+/** Tâche à finir après la réponse : waitUntil sous Workers, simple promesse détachée sous Node. Ne lève jamais. */
+function afterResponse(c: Ctx, task: Promise<void>): void {
+  const safe = task.catch(() => undefined);
+  try {
+    c.executionCtx.waitUntil(safe);
+  } catch {
+    void safe;
   }
 }
 
@@ -579,14 +596,59 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
     return sendEmpty(c, 204);
   });
 
+  // « À regarder plus tard »
+
+  router.get('/profiles/:id/watchlater', async (c) => {
+    const users = db();
+    const { profile } = await scopeOf(users, c, deps.secret, true);
+    return sendJson(c, { items: await users.listWatchLater(profile.id) });
+  });
+
+  router.put('/profiles/:id/watchlater/:type/:itemId', async (c) => {
+    const users = db();
+    const { profile } = await scopeOf(users, c, deps.secret, true);
+    const type: MediaType = parseWith(mediaTypeSchema, c.req.param('type'));
+    const itemId = parseWith(titleIdParam, c.req.param('itemId'));
+    const body = parseWith(libraryWriteSchema, c.get('body'));
+    const key = titleKey(itemId, body.imdbId);
+    await users.upsertWatchLater({
+      profileId: profile.id,
+      type,
+      tmdbId: key.tmdbId,
+      imdbId: key.imdbId,
+      title: body.title,
+      poster: body.poster ?? null,
+      addedAt: nowIso(),
+    });
+    return sendEmpty(c, 204);
+  });
+
+  router.delete('/profiles/:id/watchlater/:type/:itemId', async (c) => {
+    const users = db();
+    const { profile } = await scopeOf(users, c, deps.secret, true);
+    const type: MediaType = parseWith(mediaTypeSchema, c.req.param('type'));
+    const itemId = parseWith(titleIdParam, c.req.param('itemId'));
+    const key = titleKey(itemId, undefined);
+    await users.removeWatchLater(profile.id, type, titleRef(key.tmdbId, key.imdbId));
+    return sendEmpty(c, 204);
+  });
+
   // Progression
 
   router.put('/profiles/:id/progress', async (c) => {
     const users = db();
     const { profile } = await scopeOf(users, c, deps.secret, true);
-    const normalized = normalizeProgress(parseWith(progressWriteSchema, c.get('body')));
+    const body = parseWith(progressWriteSchema, c.get('body'));
+    const normalized = normalizeProgress(body);
     const ref = titleRef(normalized.tmdbId, normalized.imdbId);
     const before = await users.progressEpisode(profile.id, normalized.type, ref, normalized.season, normalized.episode);
+    if (body.imported === true) {
+      // Reprise d'un autre service (LAST-1698) : ni lancement compté, ni activité, ni envoi à Trakt ou Simkl.
+      await users.upsertProgress({ profileId: profile.id, ...normalized, updatedAt: nowIso(), imported: true });
+      const kept = await users.progressEpisode(profile.id, normalized.type, ref, normalized.season, normalized.episode);
+      if (kept === undefined) throw new Error('progression introuvable après écriture');
+      return sendJson(c, { item: toProgressDto(kept) });
+    }
     await users.upsertProgress({ profileId: profile.id, ...normalized, updatedAt: nowIso(), country: countryCode(c.env?.country) });
     const saved = await users.progressEpisode(profile.id, normalized.type, ref, normalized.season, normalized.episode);
     if (saved === undefined) throw new Error('progression introuvable après écriture');
@@ -595,6 +657,17 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
       const media = { type: normalized.type, tmdbId: normalized.tmdbId, season: normalized.season, episode: normalized.episode };
       await recordProgressActivity(backend, deps, profile, media, before, saved, Date.now());
     }
+    // Trakt et Simkl (LAST-1684) : « en train de regarder » et vus, déduits de la progression, après la réponse.
+    afterResponse(
+      c,
+      scrobbleProgress(
+        users,
+        profile.id,
+        { ...normalized, wasFinished: before?.finished === true, finished: saved.finished },
+        (service) => syncProvider(service, serverServicesEnv(deps.secret, backend.users()), deps.fetch ?? globalThis.fetch),
+        deps.secret,
+      ),
+    );
     return sendJson(c, { item: toProgressDto(saved) });
   });
 
@@ -666,6 +739,18 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
         lastWatchedAt: item.lastWatchedAt,
       })),
     });
+  });
+
+  /**
+   * Rétrospective de l'année (LAST-1691) : lectures du profil dans l'année, avec un jour de marge de chaque côté pour
+   * que l'app recoupe l'année dans le fuseau de l'utilisateur. Seulement les vraies lectures (pas les marquages manuels).
+   */
+  router.get('/profiles/:id/year/:year', async (c) => {
+    const users = db();
+    const { profile } = await scopeOf(users, c, deps.secret, true);
+    const year = parseWith(yearParam, c.req.param('year'));
+    const items = await users.yearPlays(profile.id, `${year - 1}-12-31`, `${year + 1}-01-02`);
+    return sendJson(c, { year, items });
   });
 
   /** `{ movie }` pour un film ; `{ episodes }` pour une série (épisodes avec progression, vus ou en cours). */
@@ -885,6 +970,8 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
   registerSocialEveningRoutes(router, deps, backend);
   registerForumRoutes(router, deps, backend);
   registerDebridLinkRoutes(router, deps, backend);
+  registerSyncRoutes(router, deps, backend);
+  registerPickRoutes(router, deps, backend);
   registerHouseholdRoutes(router, deps, backend);
   registerBillingUserRoutes(router, deps, backend);
 

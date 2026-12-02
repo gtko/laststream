@@ -1,5 +1,110 @@
 # Changelog
 
+## v1.0.121 – 2026-12-02
+
+- LAST-1708 « Qui est à l'écran ? » : second avis SFace, images du film, modèles préchargés (#128) — @gtko
+
+## v1.0.120 – 2026-12-02
+
+- LAST-1707 « Qui est à l'écran ? » : empreintes plus robustes, casting dans le panneau, Espace toujours pause (#127) — @gtko
+
+## v1.0.119 – 2026-12-01
+
+- LAST-1706 « Qui est à l'écran ? » : filmographie au survol, sans quitter le film (#126) — @gtko
+
+## v1.0.118 – 2026-12-01
+
+- LAST-1705 « Qui est à l'écran ? » : nom probable avec son score, noms en alphabet latin (#125) — @gtko
+
+## v1.0.117 – 2026-12-01
+
+- LAST-1703 Heure de fin du film ou de l'épisode : lecteur, fiches, séries, rappel tard le soir (#124) — @gtko
+
+## v1.0.116 – 2026-12-01
+
+- LAST-1692 « Qui est à l'écran ? » v2 : analyse à la pause, visages entourés, panneau de détail (#123) — @gtko
+
+## v1.0.115 – 2026-12-01
+
+- LAST-1695 « Pourquoi ce film ? », note d'ensemble avec avis en 3 mots, carte du goût (#112) — @gtko
+
+## v1.0.114 – 2026-12-01
+
+- LAST-1696 Liste « À regarder plus tard » séparée de la bibliothèque, synchronisée avec Trakt et Simkl (#110) — @gtko
+
+## v1.0.113 – 2026-12-01
+
+- LAST-1692 Bouton « Qui est à l'écran ? » aussi quand la lecture part de l'accueil (#119) — @gtko
+- Récap mensuel façon rétrospective, carte sur l'accueil et notification (LAST-1699) (#118) — @gtko
+- LAST-1700 Frise des sorties pratique à la télécommande (#117) — @gtko
+- LAST-1700 Frise « Sorties de la semaine » refaite : une rangée compacte par jour (#116) — @gtko
+- Rétrospective : lectures réelles seulement, écran binge et carte de partage refaits (LAST-1698) (#115) — @gtko
+- LAST-1693 Choisir plus vite : humeur et durée, swipe, match à plusieurs, duel (#111) — @gtko
+
+## v1.0.112 – 2026-12-01
+
+- Budget de démarrage : page Calendrier chargée à la première ouverture (#114) — @gtko
+- LAST-1692 « Qui est à l'écran ? » dans l'appli Windows (mpv) (#113) — @gtko
+- LAST-1694 Accueil éditorialisé : sélection de la semaine, sorties de la semaine, extrait au survol (#109) — @gtko
+- LAST-1691 Rétrospective de l'année par profil (façon « Wrapped ») (#108) — @gtko
+- LAST-1697 Page Téléchargements façon Steam : débit, temps restant, emplacement, file et historique (#107) — @gtko
+- LAST-1690 Téléphone télécommande : QR code sur la TV, navigation, recherche et lecture depuis le téléphone (#104) — @gtko
+
+## v1.0.111 – 2026-12-01
+
+- LAST-1692 Lecteur : « Qui est à l'écran ? » en pause (casting du titre) (#106) — @gtko
+
+## v1.0.110 – 2026-12-01
+
+- LAST-1688 Interface plus belle et fluide : transitions partagées, teinte du fanart, bandes-annonces en fond, zéro écran blanc (#105) — @gtko
+- LAST-1689 Recherche en langage naturel dans la barre de recherche (#103) — @gtko
+- LAST-1687 Lecteur : réparer « Signaler un problème » et « Infos » (#102) — @gtko
+- LAST-1686 Lecteur ordinateur : fanart jusqu'à la première image au lieu d'une fenêtre transparente (#101) — @gtko
+- LAST-1685 Erreurs 502/504 : recommandations IA en lots, nouvel essai TMDB, pannes de services tiers comptées à part (#100) — @gtko
+- LAST-1683 Pont Capacitor : déclarer setNightMode (release bloquée) (#98) — @gtko
+
+## v1.0.109 – 2026-12-01
+
+- LAST-1684 Synchro Simkl par profil sur le moteur Trakt (#99) — @gtko
+
+## v1.0.108 – 2026-12-01
+
+- LAST-1684 Synchro Trakt par profil : vus, Ma liste et lecture en cours dans les deux sens (#97) — @gtko
+- LAST-1683 Lecteur : mode nuit audio (#96) — @gtko
+- LAST-1681 Règles de langue par profil, par genre et par série (#95) — @gtko
+
+## v1.0.107 – 2026-12-01
+
+- LAST-1682 Passer l'intro et le générique : repères du fichier (chapitres MKV, Plex, Jellyfin, Emby) (#94) — @gtko
+
+## v1.0.106 – 2026-12-01
+
+- LAST-1678 Classiques libres : vraies infos dans Sources, vidéos lisibles, fin du « Au cinéma » des vieux films (#91) — @gtko
+
+## v1.0.105 – 2026-12-01
+
+- LAST-1677 Sources : lien direct, partages FTP et SMB (#90) — @gtko
+
+## v1.0.104 – 2026-12-01
+
+- LAST-1677 Sources : grille par catégories, WebDAV/Nextcloud/pCloud, débrideurs et Kodi dans Ma médiathèque (#89) — @gtko
+
+## v1.0.103 – 2026-12-01
+
+- LAST-1675 Sources : la médiathèque ne disparaît plus au redémarrage, ajout guidé (#88) — @gtko
+- LAST-1674 Code Stremio réécrit dans l'app de bureau, licence AGPL-3.0, prix du site (#87) — @gtko
+- LAST-1673 Tests : paiement de l'abonnement et clé de chiffrement du serveur (#86) — @gtko
+- LAST-1673 Code mort : archive Molotov, Shaka Player et réglages knip retirés (#85) — @gtko
+- LAST-1673 README refait et installation chez soi en une commande (Docker) (#83) — @gtko
+
+## v1.0.102 – 2026-12-01
+
+- LAST-1673 Linter : oxlint sur tout le code de l'interface, TypeScript compris (#84) — @gtko
+
+## v1.0.101 – 2026-12-01
+
+- Landing : ne plus couper le « g » du titre en dégradé (#82) — @gtko
+
 ## v1.0.100 – 2026-11-30
 
 - LAST-1670 Page de paiement : montant libre en direct, domaines e-mail, paiement dans la carte (#81) — @gtko
