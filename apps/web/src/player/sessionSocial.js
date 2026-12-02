@@ -13,6 +13,7 @@ import { openShareDialog } from '../ui/socialHooks.js';
 import { cinemaEndsOnTeardown, durationOf, filmEnded, friendsWatching, heatBars, hiddenElements, initialOf, isTouchLayout, menuSelection, remainingLabel, roomNames, startPolicy, toggleElement, untilFor } from './playbackSocial';
 import { clusterNotes, crossing, liveFlashDue, mediaKey, rearmed, upsertNotes } from './notesTimeline';
 import { seekTo } from './sessionActions.js';
+import { canClip, openClip } from './sessionClip.js';
 import { resolveMedia } from './sessionPlay.js';
 import { S, notesAllowed } from './sessionState.js';
 import { allSubtitleTracks } from './sessionTracks.js';
@@ -449,7 +450,7 @@ export function startSocialPlayback(p, social) {
   socialLive = !!social;
   nativeSeen = new Set(knownMessages(getSocialState()).map((m) => m.id));
   nativeSince = Date.now();
-  S.ui.setSocialButtons({ cinema: social, share: social && !!presenceMediaOf(p) });
+  S.ui.setSocialButtons({ cinema: social, share: shareVisible(p) });
   if (!social) return;
   const c0 = getSocialState().cinema;
   cinemaDraft.duration = 'film';
@@ -592,8 +593,27 @@ export function catchUp() {
   S.ui.toast(tr('Calé sur {name}', { name: peer.name }), 2000);
 }
 
-/** Bouton « Partager » : ouvre la fenêtre du lot Partage (F4) sur le titre, à la position courante. */
+/** Bouton « Partager » visible : partage social du titre, ou clip vidéo / GIF de la source lue (LAST-1725). */
+function shareVisible(p) {
+  return (socialLive && !!presenceMediaOf(p)) || canClip(p);
+}
+
+/** La source est chargée (lien connu, durée lue) : le bouton « Partager » peut apparaître pour le clip. */
+export function refreshShareButton(p) {
+  if (!p || S.P !== p || !S.ui) return;
+  S.ui.setSocialButtons({ cinema: socialLive, share: shareVisible(p) });
+}
+
+/** Bouton « Partager » : panneau de clip quand la source s'y prête (l'envoi à un ami y reste proposé), sinon la fenêtre sociale. */
 export function shareHere() {
+  if (!S.P || !S.P.view) return;
+  const social = socialLive && !!presenceMediaOf(S.P);
+  if (canClip(S.P)) { openClip(social ? shareSocial : undefined); return; }
+  if (social) shareSocial();
+}
+
+/** Fenêtre du lot Partage (F4) sur le titre, à la position courante. */
+function shareSocial() {
   if (!S.P || !S.P.view) return;
   const m = presenceMediaOf(S.P);
   if (!m) return;
