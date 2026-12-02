@@ -1,6 +1,7 @@
 /* Image améliorée (LAST-1726) côté session : profil du titre en cours, application au moteur, données du panneau.
  * Le rendu lui-même est dans les moteurs (engines.js) : WebGL2 chargé à la demande dans le navigateur, shaders de la coque
  * avec mpv. */
+import '../styles/player-picture.css';
 import { state as appState } from '../ui/state.js';
 import { isTvDevice } from '../ui/device.js';
 import { autoPicture, effectivePicture, pictureChoice, pictureLabel, storePictureChoice } from './picture';

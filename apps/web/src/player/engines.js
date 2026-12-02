@@ -11,7 +11,6 @@ import { PageHole } from './minihole.js';
 import { getBufferLevel, hlsBuffer, mpvBufferProps } from './bufferLevel';
 import { t as tr } from '../i18n';
 import { mediaGraphOf, mpvNightAf, nightStored, routableSource, storeNight } from './nightPref';
-import { mpvPicture } from './picture';
 
 class Emitter {
   constructor() { this.ls = new Map(); }
@@ -36,6 +35,10 @@ function loadHls() {
   }
   return hlsPromise;
 }
+
+/** Profil d'image envoyé à la coque (voir ./picture.ts, mpvPicture) : '' pour l'image d'origine. Recopié ici pour ne pas
+ * tirer picture.ts dans le démarrage. */
+const mpvPictureOf = (p) => (p === 'anime' || p === 'film' ? p : '');
 
 const VIDEO_EVENTS = ['timeupdate', 'play', 'pause', 'volumechange', 'ratechange', 'progress', 'waiting', 'playing', 'seeking', 'seeked', 'loadedmetadata', 'durationchange', 'canplay'];
 
@@ -605,9 +608,9 @@ export class MpvEngine extends Emitter {
   /** Image améliorée (LAST-1726) : la coque choisit les shaders du profil ; libVLC intégré n'en a pas. */
   setPicture(profile) { this.picture = profile || null; this.sendPicture(); return Promise.resolve(this.pictureState()); }
   // Une coque qui ne connaît pas les profils refuserait la propriété : rien n'est envoyé.
-  sendPicture(show = true) { if (shellHasPictures()) this.ipc.send('mpv-set-prop', ['picture', show ? mpvPicture(this.picture) : '']); }
+  sendPicture(show = true) { if (shellHasPictures()) this.ipc.send('mpv-set-prop', ['picture', show ? mpvPictureOf(this.picture) : '']); }
   pictureState() {
-    if (!mpvPicture(this.picture)) return 'off';
+    if (!mpvPictureOf(this.picture)) return 'off';
     return this.backend === 'libvlc' || !shellHasPictures() ? 'unavailable' : 'on';
   }
   /** Comparer : mpv ne sait pas couper l'image en deux ; on bascule l'image entière (split 1 : avant, 0 : après). */
