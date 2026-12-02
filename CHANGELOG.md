@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.120 – 2026-12-02
+
+- LAST-1707 « Qui est à l'écran ? » : empreintes plus robustes, casting dans le panneau, Espace toujours pause (#127) — @gtko
+
 ## v1.0.119 – 2026-12-01
 
 - LAST-1706 « Qui est à l'écran ? » : filmographie au survol, sans quitter le film (#126) — @gtko
