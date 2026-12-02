@@ -6,6 +6,7 @@ import { toast } from '../ui/dom.js';
 import { getAutoplay } from '../data/prefs';
 import { measureBandwidthKbps } from '../data/sources';
 import { userStore } from '../data/userStore';
+import { prevDue } from '../data/prevDue';
 import { addonStreamIdOf } from './addonRequest';
 import { addonKeyOf, readAddonCatalogs } from '../data/addonCatalog';
 import { loadAddonSources } from '../sources/addonSources';
@@ -51,6 +52,12 @@ export async function startSession(request, views, view, opts = {}) {
  */
 export async function playBest(request, opener, opts = {}) {
   if (isDemo()) { toast(DEMO_BLOCKED_MSG); return; } // mode démo : aucune recherche de source ni lecture
+  // « Précédemment » (LAST-1724) : reprise d'une série après une longue pause, rappel sans spoiler avant l'épisode.
+  // Fenêtre fermée : rien n'est lancé. Jamais en salon, au choix d'une source, d'un épisode dans le lecteur ni pour un extrait.
+  if (request.type === 'tv' && !opts.picker && !opts.prefer && !opts.chosen && !opts.force && !opts.partyLang && opts.resume !== 'none' && opts.startAt == null && prevDue(request.key, request.season, request.episode)) {
+    const mod = await import('../ui/previously.js').catch(() => null);
+    if (mod && !(await mod.previouslyGate(request, opener))) return;
+  }
   const p = await initSession(request, [], null, { opener });
   p.resumeMode = opts.resume || 'ask';
   p.seekStart = opts.startAt ?? null;
