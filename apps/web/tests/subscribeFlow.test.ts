@@ -250,10 +250,21 @@ describe('réglages : carte « Abonnement de soutien »', () => {
   });
 
   it('sans abonnement : souscription depuis la carte avec le montant « J’adore »', async () => {
+    // Prix visibles : flag « tarifs » actif, hors bêta (réponse de /flags gardée sur l'appareil, lue au chargement).
+    localStorage.setItem('laststream.flags', JSON.stringify({ beta: false, tarifs: true }));
     const { slot } = await mountCard(billingState({ subscribed: false, reason: 'none' }));
     click(slot.querySelector('[data-tier-pick="100"]'));
     click(slot.querySelector('[data-bill-checkout]'));
     await flush();
     expect(api.billingCheckout).toHaveBeenCalledWith(10000, 'p-main');
+    localStorage.removeItem('laststream.flags');
+  });
+
+  it('bêta (ou tarifs coupés) : ni prix ni bouton d’abonnement, l’état seulement', async () => {
+    localStorage.setItem('laststream.flags', JSON.stringify({ beta: true, tarifs: true }));
+    const { slot } = await mountCard(billingState({ subscribed: false, reason: 'beta' }));
+    expect(slot.querySelector('[data-bill-checkout]')).toBeNull();
+    expect(slot.textContent).toContain('Bêta : accès offert pendant toute la phase de test.');
+    localStorage.removeItem('laststream.flags');
   });
 });

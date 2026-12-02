@@ -1,4 +1,5 @@
 import type { MiddlewareHandler } from 'hono';
+import { ensureFlags, publicFlags } from './flags/flags.js';
 import { ConfigDecodeError, decodeConfig, encodeConfig } from './config/codec.js';
 import { serverServicesEnv, withServerServices } from './config/server-services.js';
 import { presetCatalog } from './config/presets.js';
@@ -67,6 +68,8 @@ export function serverRelease(deployed?: unknown): string {
 const OPEN_CORS_PATHS: readonly RegExp[] = [
   // Sonde de disponibilité : lue depuis les apps (Capacitor, autre origine) avant toute connexion ; aucune donnée.
   /^\/health$/,
+  // Flags publics (bêta, tarifs) et clé PostHog publique : lus par les apps (autre origine) et le site ; aucune donnée.
+  /^\/flags$/,
   /^\/manifest\.json$/,
   /^\/[^/]+\/manifest\.json$/,
   /^\/[^/]+\/stream\/[^/]+\/[^/]+$/,
@@ -202,6 +205,9 @@ function encodeInput(body: unknown, deps: AppDeps): unknown {
   return mergeSecrets(patch, previous);
 }
 
+/** Routes qui appliquent les flags (comptes, accès, forum) ou les servent. */
+const FLAG_PATH = /^\/(?:user|flags)(?:\/|$)/;
+
 /** Fermetures des ressources propres à une application (base des données utilisateur, services lt), par application. */
 const closers = new WeakMap<App, () => void>();
 
@@ -247,12 +253,23 @@ export function createApp(deps: AppDeps): App {
   app.use('*', rateLimit((c) => c.req.method === 'GET' && OPEN_LT_PATHS.some((pattern) => pattern.test(c.req.path)), readLimiter('ltRead')));
   app.use('*', rateLimit((c) => c.req.method === 'GET' && c.req.path === '/announcements', readLimiter('ltRead')));
   app.use('*', jsonBody(DEFAULT_JSON_LIMIT));
+  // Flags PostHog (bêta, tarifs) : lus avant les routes qui les appliquent (comptes, accès), une fois par minute au plus.
+  app.use('*', async (c, next) => {
+    if (FLAG_PATH.test(c.req.path)) await ensureFlags();
+    await next();
+  });
 
   // Sonde de disponibilité : version et état de chaque dépendance (délai borné, lecture seule, rapport gardé 15 s). Toujours HTTP 200.
   const health = createHealthReporter({ release: serverRelease(runtimeEnv().get('LASTADDON_RELEASE')), probes: deps.healthProbes ?? {} });
   app.get('/health', async (c) => sendJson(c, await health()));
 
   app.get('/manifest.json', (c) => sendJson(c, MANIFEST));
+
+  // Flags publics (bêta, tarifs) et clé PostHog de l'app (publique) : lus par les apps et le site, cache d'une minute.
+  app.get('/flags', (c) => {
+    c.header('cache-control', 'public, max-age=60');
+    return sendJson(c, publicFlags());
+  });
 
   app.get('/:config/manifest.json', async (c) => sendJson(c, await manifestFor(deps, backend, c.req.param('config'))));
 

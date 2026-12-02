@@ -95,6 +95,9 @@
     "LASTADDON_PUBLIC_URL": "https://app.laststream.app",
     // Forum communautaire (lecture libre) : actif sur le service en ligne même avant la mise en route de Stripe.
     "LASTADDON_COMMUNITY": "1",
+    // PostHog (projet « Laststream ») : flags beta et tarifs, lus par le serveur et servis sur GET /flags. Clé de projet publique.
+    "POSTHOG_KEY": "phc_CdUtwtpNQWprmURfmQJRsJRMyeUiqTyUyfaWsRFX7v5a",
+    "POSTHOG_HOST": "https://eu.i.posthog.com",
     // Aucune requête vers AllDebrid ni ses hôtes ne part de Cloudflare : miniatures et lecture passent par l'appareil, avec son IP.
     // Origines autorisées pour /config, /user et les écritures lt (en plus de l'origine du Worker).
     "LASTADDON_ALLOWED_ORIGINS": "https://app.laststream.app,https://laststream.app,https://core.laststream.app,https://lastaddon-core.gtux-prog.workers.dev,https://localhost,http://localhost,capacitor://localhost"

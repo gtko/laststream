@@ -10,9 +10,39 @@ export const PLATFORMS = {
   '/api/macos-x86_64': 'tauri/macos-x86_64',
   '/api/linux': 'tauri/linux-x86_64',
 };
-// Tarifs masqués pour l'instant (LAST-1710) : la page de paiement renvoie vers la section tarif (« Bientôt »).
-// Pour rouvrir le paiement : passer à false ici et retirer data-tarifs="bientot" de <body> dans index.html et en/index.html.
-export const TARIFS_BIENTOT = true;
+// Tarifs (LAST-1710, LAST-1711) : pilotés par les flags PostHog que sert le serveur Laststream (GET /flags, via APP).
+// Les pages portent <body data-tarifs="bientot"> (prix masqués, offre « Bientôt ») ; quand le flag « tarifs » est actif et
+// « beta » coupé, le Worker retire l'attribut et la page de paiement s'ouvre. Serveur injoignable : prix masqués.
+const FLAGS_URL = 'https://app.laststream.app/flags';
+const FLAGS_TTL_MS = 60_000;
+let flagsCache = null;
+
+/** Prix visibles d'après les flags du serveur (cache d'une minute par instance). Erreur : masqués (dernière valeur gardée). */
+export async function pricesVisible(env, now = Date.now()) {
+  if (flagsCache && flagsCache.until > now) return flagsCache.visible;
+  let visible = flagsCache ? flagsCache.visible : false;
+  try {
+    const r = await env.APP.fetch(FLAGS_URL, { headers: { accept: 'application/json' } });
+    if (r.ok) {
+      const f = await r.json();
+      visible = f !== null && typeof f === 'object' && f.tarifs === true && f.beta !== true;
+    }
+  } catch {
+    /* serveur injoignable : valeur précédente */
+  }
+  flagsCache = { visible, until: now + FLAGS_TTL_MS };
+  return visible;
+}
+
+/** Tests : oublie la dernière lecture des flags. */
+export function resetFlagsCache() {
+  flagsCache = null;
+}
+
+/** Retire data-tarifs="bientot" de <body> : prix, boutons de paiement et FAQ tarifée réapparaissent. */
+export function showPricesIn(html) {
+  return html.replace(/(<body\b[^>]*?)\s+data-tarifs="bientot"/i, '$1');
+}
 const PAYMENT_PAGE = /^\/(?:paiement|([a-z]{2,3}(?:-[A-Za-z]{2})?)\/payment)\/?(?:index\.html)?$/;
 
 /** Accueil (section tarif) à servir à la place de la page de paiement, ou null si ce n'est pas elle. */
@@ -38,9 +68,9 @@ export default {
     if (url.hostname === 'www.laststream.app') {
       return new Response(null, { status: 301, headers: { Location: ROOT + url.pathname + url.search } });
     }
-    if (TARIFS_BIENTOT) {
-      const to = paymentRedirect(url.pathname);
-      if (to) return new Response(null, { status: 302, headers: { Location: to, 'cache-control': 'no-store' } });
+    const to = paymentRedirect(url.pathname);
+    if (to && !(await pricesVisible(env))) {
+      return new Response(null, { status: 302, headers: { Location: to, 'cache-control': 'no-store' } });
     }
     const platform = PLATFORMS[url.pathname];
     if (platform) {
@@ -62,6 +92,15 @@ export default {
       const out = new Response(res.body, res);
       out.headers.set('Access-Control-Allow-Origin', '*');
       return out;
+    }
+    // Pages HTML : prix affichés seulement si les flags le permettent (sinon la page reste telle quelle, « Bientôt »).
+    if (res.ok && (res.headers.get('content-type') || '').includes('text/html') && (await pricesVisible(env))) {
+      const html = showPricesIn(await res.text());
+      const headers = new Headers(res.headers);
+      headers.delete('content-length');
+      headers.delete('etag');
+      headers.set('cache-control', 'public, max-age=60');
+      return new Response(html, { status: res.status, headers });
     }
     return res;
   },
