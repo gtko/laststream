@@ -71,9 +71,16 @@ describe('préchargement des modèles pendant la lecture', () => {
 
 describe('saut dans la barre pendant la pause', () => {
   const opened: { close: ReturnType<typeof vi.fn> }[] = [];
+  /** Image sans visage : le calque ouvert automatiquement se referme aussitôt, sans rien montrer. */
+  const noFace = { on: false };
   const setup = (kind: string) => {
     vi.doMock('../src/player/whoView', () => ({
-      openWho: vi.fn(() => { const v = { open: true, close: vi.fn(() => { v.open = false; }), key: () => false }; opened.push(v); return v; }),
+      openWho: vi.fn((_r: unknown, _s: unknown, _c: unknown, h: { closed(byUser: boolean): void }) => {
+        const v = { open: true, close: vi.fn(() => { v.open = false; }), key: () => false };
+        opened.push(v);
+        if (noFace.on) { v.open = false; h.closed(false); }
+        return v;
+      }),
       videoSource: vi.fn(() => ({})),
     }));
     opened.length = 0;
@@ -119,6 +126,20 @@ describe('saut dans la barre pendant la pause', () => {
     expect(opened[0].close).toHaveBeenCalled();
     await after(1100);
     expect(opened).toHaveLength(2);
+    vi.useRealTimers();
+    Object.assign(S, { P: null, who: null });
+  });
+
+  it('image sans visage : le calque refermé seul ne se rouvre pas en boucle à chaque évènement du lecteur', async () => {
+    vi.useFakeTimers();
+    noFace.on = true;
+    const { emit } = setup('html');
+    emit();
+    await after(1100);
+    expect(opened).toHaveLength(1);
+    for (let i = 0; i < 3; i++) { emit(); await after(1100); }
+    expect(opened).toHaveLength(1);
+    noFace.on = false;
     vi.useRealTimers();
     Object.assign(S, { P: null, who: null });
   });
