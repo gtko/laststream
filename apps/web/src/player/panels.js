@@ -145,6 +145,13 @@ export function episodesHtml(d) {
 
 // ---------- Réglages et qualité ----------
 
+/** Image améliorée (LAST-1726) : profil (Auto ou choisi), explication, et Comparer avant / après. */
+function pictureBlock(pic) {
+  return '<div class="lp-pic-set">' + field(t('Améliorer l’image'), seg('picture', 'val', [['auto', t('Auto')], ['anime', t('Anime ancien')], ['film', t('Film ancien')], ['modern', t('Moderne')]], pic.choice)) +
+    '<p class="lp-hint">' + esc(pic.hint) + '</p>' +
+    (pic.canCompare ? '<button type="button" class="lp-more" data-act="picture-compare">' + LI.compare + t('Comparer avant / après') + '</button>' : '') + '</div>';
+}
+
 export function settingsHtml(d) {
   const row = ([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + (typeof v === 'object' ? v.html : esc(v)) + '</dd></div>';
   return head(t('Réglages')) + '<div class="lp-scroll">' +
@@ -154,6 +161,7 @@ export function settingsHtml(d) {
     '<section class="lp-sec"><h3>' + t('Son') + '</h3>' + field(t('Mode nuit'), chip('night', {}, d.night ? t('Activé') : t('Désactivé'), d.night)) +
       '<p class="lp-hint">' + (d.night && d.nightState === 'unavailable' ? t('Indisponible pour cette source dans le navigateur : le son reste normal.') : t('Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.')) + '</p></section>' +
     '<section class="lp-sec"><h3>' + t('Image') + '</h3>' + seg('aspect', 'mode', [['contain', t('Ajuster')], ['cover', t('Remplir')], ['fill', '16:9']], d.aspect) +
+      (d.picture && d.picture.available ? pictureBlock(d.picture) : '') +
       (d.thumbsAvailable === false ? '' : field(t('Aperçu sur la barre'), chip('thumbs', {}, d.thumbs ? t('Activé') : t('Désactivé'), d.thumbs))) +
       (d.whoAvailable ? field(t('Qui est à l’écran ? à la pause'), chip('whoauto', {}, d.whoAuto ? t('Activé') : t('Désactivé'), d.whoAuto)) : '') +
       (d.autoPipAvailable ? field(t('Image dans l’image automatique'), chip('autopip', {}, d.autoPip ? t('Activée') : t('Désactivée'), d.autoPip)) : '') + '</section>' +

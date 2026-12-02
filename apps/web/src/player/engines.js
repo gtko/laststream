@@ -4,13 +4,14 @@
  * Événements : state, ended, error, tracks, ready, buffering. */
 import { audioTrackLabel, langName, trackLang } from './tracks';
 import { nativeAudioTracks, nativeSubtitleTracks } from './native';
-import { loadfileArgs, mpvAudioTracks, mpvSubtitleTracks, mpvVersionAtLeast, shellHasLibvlc } from './shell';
+import { loadfileArgs, mpvAudioTracks, mpvSubtitleTracks, mpvVersionAtLeast, shellHasLibvlc, shellHasPictures } from './shell';
 import { marginProps, mpvMargins, sameMargins, ZERO_MARGINS } from './mini';
 import { isFull } from './playerState';
 import { PageHole } from './minihole.js';
 import { getBufferLevel, hlsBuffer, mpvBufferProps } from './bufferLevel';
 import { t as tr } from '../i18n';
 import { mediaGraphOf, mpvNightAf, nightStored, routableSource, storeNight } from './nightPref';
+import { mpvPicture } from './picture';
 
 class Emitter {
   constructor() { this.ls = new Map(); }
@@ -55,6 +56,10 @@ export class HtmlEngine extends Emitter {
     this.nightNow = 'off';
     /** Chargement direct en CORS sur un élément déjà relié à Web Audio (sinon le navigateur le rendrait muet). */
     this.corsTry = null;
+    /** Image améliorée (LAST-1726) : profil voulu, état réel, calque WebGL2 (chargé à la demande, voir ./picture/glPicture). */
+    this.picture = null;
+    this.pictureNow = 'off';
+    this.pic = null;
     VIDEO_EVENTS.forEach((e) => video.addEventListener(e, () => this.emit('state')));
     video.addEventListener('ended', () => this.emit('ended'));
     video.addEventListener('error', () => {
@@ -62,7 +67,7 @@ export class HtmlEngine extends Emitter {
       if (this.corsTry && this.retryWithoutCors()) return;
       this.emit('error', new Error('media-error:' + (video.error ? video.error.code : '?')));
     });
-    video.addEventListener('loadedmetadata', () => { this.corsTry = null; void this.syncNight(); });
+    video.addEventListener('loadedmetadata', () => { this.corsTry = null; void this.syncNight(); void this.syncPicture(); });
     video.addEventListener('loadedmetadata', () => {
       if (this.pendingStart > 0 && !this.hls) { try { video.currentTime = this.pendingStart; } catch (_) { /* ignoré */ } }
       this.pendingStart = 0;
@@ -76,6 +81,7 @@ export class HtmlEngine extends Emitter {
   async load({ url, hls, startAt }) {
     this.teardown();
     const v = this.video;
+    if (this.pic) this.pic.reset();
     this.pendingStart = startAt || 0;
     this.night = nightStored();
     this.nightNow = this.night ? 'unavailable' : 'off'; // confirmé à l'arrivée des métadonnées (syncNight)
@@ -136,7 +142,8 @@ export class HtmlEngine extends Emitter {
     const v = this.video;
     this.corsTry = null;
     const base = globalThis.location ? location.href : '';
-    if (mediaGraphOf(v) && !routableSource(url, null, base)) {
+    // Image améliorée voulue : le navigateur ne laisse lire les pixels d'un média d'une autre origine qu'en CORS.
+    if ((mediaGraphOf(v) || this.wantsPicture()) && !routableSource(url, null, base)) {
       v.crossOrigin = 'anonymous';
       this.corsTry = { url, startAt: startAt || 0 };
     } else {
@@ -154,10 +161,56 @@ export class HtmlEngine extends Emitter {
     this.pendingStart = t.startAt;
     v.src = t.url;
     safePlay(v);
+    if (this.wantsPicture()) this.pictureNow = 'unavailable';
+    // Sans graphe Web Audio (seule l'image le demandait), le son n'est pas touché : rien à signaler.
+    if (!mediaGraphOf(v)) return true;
     this.nightNow = 'unavailable';
     this.emit('notice', { kind: 'cors-silent', message: tr('Cette source refuse le traitement du son : recharge la page pour l’entendre.') });
     return true;
   }
+
+  wantsPicture() { return this.picture === 'anime' || this.picture === 'film'; }
+
+  /** Image améliorée (LAST-1726) : profil à appliquer à la source en cours et aux suivantes ('modern' ou null : aucun). */
+  setPicture(profile) {
+    this.picture = profile || null;
+    return this.syncPicture();
+  }
+
+  async syncPicture() {
+    const v = this.video;
+    const want = this.wantsPicture();
+    if (!want) {
+      if (this.pic) this.pic.setProfile(null);
+      this.pictureNow = 'off';
+      return this.pictureNow;
+    }
+    const src = v.currentSrc || v.src;
+    if (src && !routableSource(src, v.crossOrigin, globalThis.location ? location.href : '')) {
+      if (this.pic) this.pic.setProfile(null);
+      this.pictureNow = 'unavailable';
+      return this.pictureNow;
+    }
+    try {
+      if (!this.pic) {
+        const { PictureLayer } = await import('./picture/glPicture');
+        if (!this.pic) {
+          this.pic = new PictureLayer(v);
+          this.pic.onUnavailable = () => { this.pictureNow = 'unavailable'; this.emit('state'); };
+        }
+      }
+      this.pictureNow = this.pic.setProfile(this.picture) ? 'on' : 'unavailable';
+    } catch (_) {
+      this.pictureNow = 'unavailable';
+    }
+    this.emit('state');
+    return this.pictureNow;
+  }
+
+  pictureState() { return this.pictureNow; }
+
+  /** Comparer avant / après : part de la largeur (0..1) montrée sans traitement ; null pour quitter. */
+  setPictureSplit(split) { if (this.pic) this.pic.setSplit(split); }
 
   /** Mode nuit (LAST-1683) : moteur de repli s'il joue le son, sinon graphe Web Audio sur l'élément quand la source s'y prête. */
   setNight(on) {
@@ -510,6 +563,8 @@ export class MpvEngine extends Emitter {
     mpvBufferProps(getBufferLevel()).forEach(([name, value]) => this.ipc.send('mpv-set-prop', [name, value]));
     // Mode nuit (filtre audio choisi par la coque) ; une coque antérieure refuse `af` sans autre effet.
     this.setNight(nightStored());
+    this.backend = backend || 'mpv';
+    this.sendPicture();
     this.ipc.send('mpv-command', ['loadfile', ...loadfileArgs(url, startAt || 0, mpvVersionAtLeast(this.version || '0.0', '0.39'))]);
     this.ipc.send('mpv-set-prop', ['sid', 'no']);
     this.ipc.send('mpv-set-prop', ['secondary-sid', 'no']);
@@ -547,6 +602,16 @@ export class MpvEngine extends Emitter {
   setRate(r) { this.ipc.send('mpv-set-prop', ['speed', r]); }
   setNight(on) { this.night = !!on; this.ipc.send('mpv-set-prop', ['af', mpvNightAf(this.night)]); return Promise.resolve(this.nightState()); }
   nightState() { return this.night ? 'on' : 'off'; }
+  /** Image améliorée (LAST-1726) : la coque choisit les shaders du profil ; libVLC intégré n'en a pas. */
+  setPicture(profile) { this.picture = profile || null; this.sendPicture(); return Promise.resolve(this.pictureState()); }
+  // Une coque qui ne connaît pas les profils refuserait la propriété : rien n'est envoyé.
+  sendPicture(show = true) { if (shellHasPictures()) this.ipc.send('mpv-set-prop', ['picture', show ? mpvPicture(this.picture) : '']); }
+  pictureState() {
+    if (!mpvPicture(this.picture)) return 'off';
+    return this.backend === 'libvlc' || !shellHasPictures() ? 'unavailable' : 'on';
+  }
+  /** Comparer : mpv ne sait pas couper l'image en deux ; on bascule l'image entière (split 1 : avant, 0 : après). */
+  setPictureSplit(split) { this.sendPicture(split == null || split < 0.5); }
 
   state() {
     const p = this.p;

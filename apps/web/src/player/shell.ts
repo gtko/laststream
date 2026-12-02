@@ -169,13 +169,22 @@ let backends: ShellBackend[] | null = null;
 /** La coque sait rendre l'image affichée par mpv (`mpv-frame`, LAST-1692) ; faux pour une coque qui ne l'annonce pas. */
 let frames = false;
 
-/** Enregistre `{ backends: ["mpv", "libvlc"], frame? }` ; une charge invalide ne change rien, les moteurs inconnus sont ignorés. */
+/** La coque applique les profils d'image (`["mpv-set-prop", ["picture", …]]`, LAST-1726). */
+let pictures = false;
+
+/** Enregistre `{ backends: ["mpv", "libvlc"], frame?, picture? }` ; une charge invalide ne change rien, les moteurs inconnus sont ignorés. */
 export function recordPlayerCapabilities(payload: unknown): void {
-  const p = payload as { backends?: unknown; frame?: unknown } | null | undefined;
+  const p = payload as { backends?: unknown; frame?: unknown; picture?: unknown } | null | undefined;
   const list = p?.backends;
   if (!Array.isArray(list)) return;
   backends = SHELL_BACKENDS.filter((b) => list.includes(b));
   frames = p?.frame === true;
+  pictures = p?.picture === true;
+}
+
+/** Image améliorée possible avec mpv : la coque connaît les profils d'image. */
+export function shellHasPictures(): boolean {
+  return pictures;
 }
 
 /** « Qui est à l'écran ? » possible avec mpv : la coque rend l'image affichée. */
@@ -213,6 +222,7 @@ export function resetShell(): void {
   announced = false;
   backends = null;
   frames = false;
+  pictures = false;
 }
 
 // ---------- Événements envoyés à la coque ----------

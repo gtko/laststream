@@ -27,6 +27,7 @@ use libmpv2_sys as sys;
 use serde_json::Value;
 
 use crate::laststream_app::ipc::RPCResponse;
+use crate::laststream_app::laststream_player::picture;
 use crate::laststream_app::laststream_player::protocol::{self, MediaCommand, PlayerCall, Setting};
 use crate::laststream_app::robust::{
     join_with_timeout, lock, panic_message, report_error, RestartPolicy,
@@ -658,6 +659,17 @@ impl CallRunner<'_> {
     fn set(&self, name: &str, value: Setting) {
         // La surface vidéo impose sa sortie quand la page ne doit pas la changer (macOS : rendu libmpv).
         if name == "vo" && !self.ctx.surface.page_may_set_vo() {
+            return;
+        }
+        // Profil d'image (LAST-1726) : la coque choisit les shaders, la page ne donne qu'un nom de profil.
+        if name == protocol::PICTURE {
+            if let Setting::Text(profile) = value {
+                for (option, setting) in picture::mpv_settings(&profile) {
+                    if let Err(error) = self.mpv.set_property(option, setting.as_str()) {
+                        eprintln!("lecteur: {option} non réglé: {error:#}");
+                    }
+                }
+            }
             return;
         }
         let result =
