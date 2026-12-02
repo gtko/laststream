@@ -21,13 +21,18 @@
   .is-tinted .s-a .scrim {
     background:
       linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 85%, transparent) 35%, transparent 70%),
-      linear-gradient(0deg, var(--bg) 0%, transparent 40%);
+      linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 94%, transparent) 9%, color-mix(in srgb, var(--bg) 80%, transparent) 18%,
+        color-mix(in srgb, var(--bg) 58%, transparent) 28%, color-mix(in srgb, var(--bg) 34%, transparent) 38%,
+        color-mix(in srgb, var(--bg) 14%, transparent) 47%, transparent 56%);
   }
 }
 
 /* Accueil : halo de la teinte de la diapositive courante, sous le texte de la mise en avant. */
 .is-tinted .s-a .hero::after {
   content: ''; position: absolute; inset: auto 0 0 0; height: 55%; pointer-events: none;
-  background: radial-gradient(70% 100% at 22% 100%, var(--ls-glow), rgba(0, 0, 0, 0) 70%);
+  background: radial-gradient(70% 100% at 22% 72%, var(--ls-glow), rgba(0, 0, 0, 0) 70%);
+  /* Le halo s'efface avant le bas du bandeau : sinon sa couleur s'arrêtait net sur le fond de page (LAST-1713). */
+  -webkit-mask-image: linear-gradient(0deg, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 50%);
+  mask-image: linear-gradient(0deg, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 50%);
 }
 .is-tinted .s-a .hero.is-cinema::after { opacity: 0; }
