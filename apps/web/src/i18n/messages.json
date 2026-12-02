@@ -2183,6 +2183,9 @@
  "Bulles, notes, emojis, présence": [
   "src/ui/socialProfile.js"
  ],
+ "Bêta : accès offert pendant toute la phase de test.": [
+  "src/ui/subscribe-ui.js"
+ ],
  "Bêtisier": [
   "src/ui/ficheModel.js"
  ],
@@ -4077,6 +4080,9 @@
  "Créer mon compte": [
   "src/ui/auth-ui.js",
   "src/ui/referral-join.js"
+ ],
+ "Créer un compte": [
+  "src/ui/auth-ui.js"
  ],
  "Créer un compte avec l’invitation": [
   "src/ui/publicTitle.js"
@@ -10101,6 +10107,9 @@
  ],
  "Pas encore de collection illustrée. Les avatars générés sont dans l'onglet « Générés ».": [
   "src/ui/avatar-studio.js"
+ ],
+ "Pas encore de compte ? Crée-le en quelques secondes.": [
+  "src/ui/auth-ui.js"
  ],
  "Pas encore de compte ? Les comptes se créent sur invitation : demande un lien à un ami déjà inscrit.": [
   "src/ui/auth-ui.js"

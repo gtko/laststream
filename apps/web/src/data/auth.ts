@@ -1,3 +1,4 @@
+import { loadFlags } from './flags';
 import { getBase, getConfig, isOfficialBase, PUBLIC_BASE, saveSettings } from './config';
 import { clearElevation } from './adminApi';
 import { emitDataEvent } from './events';
@@ -141,6 +142,7 @@ export async function initAuth(opts: { anonymous?: boolean } = {}): Promise<Auth
   // de connexion au lieu du mode local. Seule l'adresse est nécessaire (la config est générée ensuite pour un compte neuf).
   // Serveur injoignable : /user/me échoue et le statut reste 'offline'.
   if (!getBase()) saveSettings({ base: PUBLIC_BASE, mode: 'public' });
+  void loadFlags(); // bêta (inscription sans billet) : l'écran de connexion se redessine quand la réponse arrive
   let lockedId: string | null;
   try {
     const me = await api.me(4000);

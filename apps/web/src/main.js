@@ -4,6 +4,8 @@
 import './demoBoot'; // premier module : en démo, stockage du navigateur remplacé par la mémoire avant toute lecture
 import './shellCompat'; // anciennes coques Windows : initShellComm appelée au chargement (LASTSTREAM-WEB-1)
 import { initSentry } from './observability/sentry';
+import { initAnalytics } from './observability/posthog';
+import { initFlags } from './data/flags';
 import { initNativeScreen } from './sources/nativeScreen';
 import './styles/styles.css';
 import './styles/app.css';
@@ -88,6 +90,8 @@ initTrailersGate(); // …et bandes-annonces coupées pendant la lecture
 installPreloadReload(); // fichier d'un chargement à la demande introuvable : un rechargement, pas de boucle
 stripReloadParam(); // retire le paramètre `_ls` laissé par un rechargement de mise à jour (la route #/… reste)
 initSentry(); // supervision des erreurs (no-op sans VITE_SENTRY_DSN, en dev et en tests)
+initFlags(); // flags PostHog lus sur le serveur (bêta, tarifs), dernière valeur gardée sur l'appareil
+initAnalytics(); // mesure d'audience sans cookie, chargée à la demande (no-op sans clé, en dev et en tests)
 initNativeScreen(); // Android : résolution réelle de la sortie vidéo pour le plafond automatique (ODY-251)
 wipeDeviceDebrid(); // plus aucune clé de débrideur sur l'appareil
 // TV et projecteurs LG : touche Retour et touches média de la télécommande (LAST-1643), dès l'écran de connexion.

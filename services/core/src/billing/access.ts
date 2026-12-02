@@ -1,3 +1,4 @@
+import { currentFlags } from '../flags/flags.js';
 import type { BillingConfig } from './config.js';
 
 /** État d'abonnement d'un compte, tel que stocké (table billing). */
@@ -32,14 +33,18 @@ const GRACE_MS = 3 * 24 * 3600 * 1000;
 const after = (iso: string | null | undefined, nowMs: number, slackMs = 0): boolean =>
   iso != null && Date.parse(iso) + slackMs > nowMs;
 
-/** Raison de l'accès : owner, free (période de transition), comp (offert), paid (abonnement), ou null (pas d'accès). */
-export type AccessReason = 'disabled' | 'owner' | 'free' | 'comp' | 'paid' | null;
+/**
+ * Raison de l'accès : owner, free (période de transition), comp (offert), paid (abonnement), beta (phase bêta, flag
+ * PostHog « beta » : accès ouvert à tous), ou null (pas d'accès).
+ */
+export type AccessReason = 'disabled' | 'owner' | 'free' | 'comp' | 'paid' | 'beta' | null;
 
 export function accessReason(config: BillingConfig | undefined, isOwner: boolean, state: BillingState, nowMs: number): AccessReason {
   if (config === undefined) return 'disabled';
   if (isOwner) return 'owner';
   if (state.status !== null && LIVE_STATUSES.has(state.status) && after(state.paidUntil, nowMs, GRACE_MS)) return 'paid';
   if (after(state.compUntil, nowMs)) return 'comp';
+  if (currentFlags().beta) return 'beta';
   if (after(config.freeUntil, nowMs)) return 'free';
   return null;
 }

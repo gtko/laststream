@@ -25,7 +25,9 @@ describe('première visite', () => {
     expect(auth.status).toBe('needs-login');
     expect(getBase()).toBe(PUBLIC_BASE);
     expect(getMode()).toBe('public');
-    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(PUBLIC_BASE + '/user/me');
+    // Premier appel au compte (les flags publics /flags partent en parallèle).
+    expect(fetchMock.mock.calls.map((c) => String(c[0]))).toContain(PUBLIC_BASE + '/user/me');
+    expect(fetchMock.mock.calls.map((c) => String(c[0])).filter((u) => !u.endsWith('/flags'))[0]).toBe(PUBLIC_BASE + '/user/me');
   });
 
   it('aucune adresse et serveur injoignable, sans session : statut hors ligne (l’écran de connexion le signale), jamais le mode local', async () => {
@@ -42,6 +44,8 @@ describe('première visite', () => {
     expect(await initAuth()).toBe('needs-login');
     expect(auth.status).toBe('needs-login');
     expect(localStorage.getItem(LEGACY_LOCAL_MODE_KEY)).toBeNull();
-    expect(String(fetchMock.mock.calls[0]?.[0])).toBe(PUBLIC_BASE + '/user/me');
+    // Premier appel au compte (les flags publics /flags partent en parallèle).
+    expect(fetchMock.mock.calls.map((c) => String(c[0]))).toContain(PUBLIC_BASE + '/user/me');
+    expect(fetchMock.mock.calls.map((c) => String(c[0])).filter((u) => !u.endsWith('/flags'))[0]).toBe(PUBLIC_BASE + '/user/me');
   });
 });

@@ -189,7 +189,7 @@ export interface BillingDto {
   enabled: boolean;
   access: boolean;
   /** owner, free (transition), comp (offert), paid (abonnement), disabled, ou null (pas d'accès). */
-  reason: 'owner' | 'free' | 'comp' | 'paid' | 'disabled' | null;
+  reason: 'owner' | 'free' | 'comp' | 'paid' | 'beta' | 'disabled' | null;
   accessUntil?: string | null;
   subscribed?: boolean;
   status?: string | null;

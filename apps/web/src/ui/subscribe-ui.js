@@ -11,6 +11,7 @@
 import { auth, isProfileLocked } from '../data/auth';
 import { isAndroidApp } from '../data/config';
 import { isStoreBuild } from '../data/distribution';
+import { showPrices } from '../data/flags';
 import { billing as readBilling, billingCancel, billingCheckout, billingPortal, billingResume, UserApiError } from '../data/userApi';
 import { connectShell, isShellEnvironment, openExternal } from '../player/shell';
 import { brand } from './fragments.js';
@@ -405,6 +406,7 @@ function statusText(b) {
   }
   if (b.reason === 'comp') return tr('Accès offert jusqu’au {compUntil}.', { compUntil: day(b.compUntil) });
   if (b.reason === 'free') return tr('Accès offert à tous jusqu’au {freeUntil}, pendant le lancement de l’abonnement.', { freeUntil: day(b.freeUntil) });
+  if (b.reason === 'beta') return tr('Bêta : accès offert pendant toute la phase de test.');
   return tr('Pas d’abonnement en cours.');
 }
 
@@ -414,7 +416,9 @@ function billingCardBody(b) {
   const p = priceOf(b);
   const manage = b.canManage !== false;
   const buttons = [];
-  const canSubscribe = manage && !b.subscribed && b.reason !== 'owner';
+  // Tarifs masqués (flags PostHog « beta » ou « tarifs » coupé) : ni prix ni bouton d'abonnement, ni parrainage tarifé.
+  const prices = showPrices();
+  const canSubscribe = prices && manage && !b.subscribed && b.reason !== 'owner';
   const half = b.referral && b.referral.discount;
   const subscribeRow = canSubscribe
     ? '<div class="sub-card-tiers" data-tier-host>' + tiersHTML(p, half, trialOf(b)) +
@@ -432,7 +436,7 @@ function billingCardBody(b) {
     cancelRow = rowHTML(tr('Résiliation'), tr('Sans engagement : tu arrêtes quand tu veux, l’accès reste ouvert jusqu’à la fin de la période payée.'), () => '<button type="button" class="btn btn-ghost btn-sm" data-bill-cancel>' + tr('Résilier') + '</button>');
   }
   const r = b.referral;
-  const referral = r && r.rewardMonths > 0
+  const referral = prices && r && r.rewardMonths > 0
     ? rowHTML(tr('Parrainage'), tr('Chaque ami qui s’abonne avec un de tes billets t’offre {rewardMonths} mois, et paie sa première année à moitié prix.', { rewardMonths: r.rewardMonths }), () => '<span class="set-val">' + (r.earnedMonths > 0 ? tr('{earnedMonths} mois gagnés', { earnedMonths: r.earnedMonths }) : tr('Aucun mois gagné')) + '</span>')
     : '';
   return rowHTML(tr('État'), statusText(b), () => buttons.join('')) + subscribeRow + cancelRow + referral +
