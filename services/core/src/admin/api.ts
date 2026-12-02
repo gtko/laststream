@@ -17,7 +17,7 @@ import { MAX_INVITE_QUOTA } from '../user/social-store.js';
 import { isCachePrefix } from './cache-types.js';
 import { registerAnnouncementAdminRoutes } from './ops-announcements.js';
 import { registerControlRoutes } from './ops-control.js';
-import { defaultBetaKeyStock } from '../beta/routes.js';
+import { afterBetaResponse, defaultBetaKeyStock, drainBetaWaitlist } from '../beta/routes.js';
 import type { AppSettings } from '../user/app-settings.js';
 import { registerOpsRoutes } from './ops-platform.js';
 import { registerServicesRoutes } from './ops-services.js';
@@ -390,6 +390,8 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     });
     const next = await admin().updateSettings(patch);
     maintenance.set(next.maintenance);
+    // Stock relevé : les adresses en liste d'attente reçoivent leur clé sans attendre un visiteur sur la page.
+    if (patch.betaKeyStock !== undefined) afterBetaResponse(c, drainBetaWaitlist(deps, backend.users(), new URL(c.req.url).origin));
     return sendJson(c, withBetaStock(next));
   });
 

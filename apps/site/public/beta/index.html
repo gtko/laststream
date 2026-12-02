@@ -140,10 +140,14 @@
           <span class="hero-line"><span class="hero-word" style="--d:1">Une clé.</span></span>
           <span class="hero-line"><span class="hero-word grad" style="--d:3">Un accès.</span></span>
         </h1>
-        <p class="lead hero-in" style="--d:5">Laststream ouvre sa bêta au compte-gouttes. Chaque clé crée un compte, avec tout le service. Quand le stock est vide, la porte se referme.</p>
+        <p class="lead hero-in" style="--d:5">Laststream ouvre sa bêta au compte-gouttes. Chaque clé crée un compte, avec tout le service. Quand le stock est vide, tu peux réserver ta place pour la prochaine ouverture.</p>
 
         <div class="bk-panel hero-in" style="--d:6">
           <form class="bk-form" id="bk-form" novalidate>
+            <div class="bk-wait-head" data-wait-head hidden>
+              <h2>Toutes les clés sont parties.</h2>
+              <p>Laisse ton e-mail&nbsp;: ta clé partira à la prochaine ouverture, dans l’ordre d’arrivée.</p>
+            </div>
             <label class="bk-label" for="bk-email">Ton e-mail</label>
             <div class="bk-row">
               <input id="bk-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="toi@exemple.com" required>
@@ -162,9 +166,16 @@
             <p class="bk-small">Rien reçu au bout de quelques minutes&nbsp;? Regarde tes indésirables. Ta clé reste réservée 1&nbsp;an.</p>
           </div>
 
+          <div class="bk-state" id="bk-wait" hidden tabindex="-1">
+            <span class="bk-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <h2>Ta place est réservée.</h2>
+            <p>Dès que des clés sont remises en jeu, la tienne part à <strong data-wait-to>ton adresse</strong>, dans l’ordre d’arrivée.</p>
+            <p class="bk-small">Un seul e-mail, celui de ta clé. Rien d’autre.</p>
+          </div>
+
           <div class="bk-state" id="bk-sold" hidden>
             <h2>Toutes les clés sont parties.</h2>
-            <p>D’autres clés arriveront. Repasse ici&nbsp;: le compteur est en direct.</p>
+            <p>La liste d’attente est complète elle aussi. Repasse ici&nbsp;: le compteur est en direct.</p>
           </div>
 
           <div class="bk-state" id="bk-closed" hidden>
@@ -278,6 +289,9 @@
   <p data-m="live-none">Stock épuisé</p>
   <p data-m="live-closed">Bêta privée</p>
   <p data-m="sending">Envoi…</p>
+  <p data-m="wait-submit">Réserver ma place</p>
+  <p data-m="wait-hint">Une place par personne. Un seul e-mail, celui de ta clé&nbsp;: aucune newsletter.</p>
+  <p data-m="stamp-wait">En attente</p>
   <p data-m="checking">Vérification anti-robot en cours, encore une seconde.</p>
   <p data-m="e-email">Cette adresse ne passe pas. Vérifie-la, et évite les adresses jetables.</p>
   <p data-m="e-captcha">La vérification anti-robot a échoué. Recharge la page et réessaie.</p>

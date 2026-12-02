@@ -1549,6 +1549,10 @@ export class UserStore {
     return betaSql.requestBetaKey(this.db, input);
   }
 
+  takeBetaKeysToSend(input: { total: number; now: string; limit: number }): betaSql.BetaKeyToSend[] {
+    return betaSql.takeBetaKeysToSend(this.db, input);
+  }
+
   unmarkBetaKeyEmailed(emailKey: string): void {
     betaSql.unmarkBetaKeyEmailed(this.db, emailKey);
   }

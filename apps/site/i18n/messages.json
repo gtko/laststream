@@ -536,6 +536,9 @@
  "Add your friends, chat with them, follow their activity feed, share your library and watch together with synchronized playback. <a class=\"card-link\" href=\"#ensemble\">See Together <span aria-hidden=\"true\">→</span></a>": [
   "/en/"
  ],
+ "All keys are gone.": [
+  "/en/beta/"
+ ],
  "All of Laststream. Nothing held back.": [
   "/en/beta/"
  ],
@@ -595,6 +598,9 @@
  ],
  "As long as the account exists. When you delete your account, its data is erased within 30 days, except accounting records for payments, kept 10 years. Error reports are kept 90 days.": [
   "/en/privacy/"
+ ],
+ "As soon as keys are released, yours goes to <strong data-wait-to>your address</strong>, first come, first served.": [
+  "/en/beta/"
  ],
  "At least one friend (see <a href=\"/en/guides/add-friends/\">Add friends</a>), or the room link to share.": [
   "/en/guides/watch-party/"
@@ -899,7 +905,7 @@
  "During playback, the player’s Audio track and Subtitles buttons change the track for that film only.": [
   "/en/guides/subtitles-and-languages/"
  ],
- "During the beta, a limited stock of invitation keys is handed out on the <a href=\"/en/beta/\">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, valid for 1 year.": [
+ "During the beta, a limited stock of invitation keys is handed out on the <a href=\"/en/beta/\">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, valid for 1 year. If none are left, leave your email anyway: your key goes out at the next opening.": [
   "/en/"
  ],
  "EN": [
@@ -1422,7 +1428,7 @@
  "Laststream is not responsible for content played from user-added sources, nor for content posted by users. To the extent permitted by law, its liability is limited to the amount paid in the last 12 months.": [
   "/en/terms/"
  ],
- "Laststream is opening its beta a few seats at a time. Each key creates one account, with the full service. When the stock is empty, the door closes.": [
+ "Laststream is opening its beta a few seats at a time. Each key creates one account, with the full service. When the stock runs out, you can save your spot for the next opening.": [
   "/en/beta/"
  ],
  "Laststream logo and the tagline Your cinema, everywhere": [
@@ -1476,6 +1482,9 @@
   "/en/terms/"
  ],
  "Leave your email. If the stock is not empty, a key is drawn and reserved for you.": [
+  "/en/beta/"
+ ],
+ "Leave your email: your key goes out at the next opening, first come, first served.": [
   "/en/beta/"
  ],
  "Leaving the kids profile": [
@@ -1566,9 +1575,6 @@
  ],
  "Messages and chats": [
   "/en/"
- ],
- "More keys are on the way. Check back here: the counter is live.": [
-  "/en/beta/"
  ],
  "Movies": [
   "/en/"
@@ -1671,11 +1677,17 @@
  "Once the “… channels added, guide updated” message shows, go back home and open the “Live” tab.": [
   "/en/guides/live-tv/"
  ],
+ "One email only, the one with your key. Nothing else.": [
+  "/en/beta/"
+ ],
  "One key per person, sent by email. No credit card, no newsletter.": [
   "/en/beta/"
  ],
  "One profile per person, and a kids profile protected by a code.": [
   "/en/"
+ ],
+ "One spot per person. One email only, the one with your key: no newsletter.": [
+  "/en/beta/"
  ],
  "One subscription for the whole household.": [
   "/en/",
@@ -1935,6 +1947,9 @@
  ],
  "Rows of movies in Laststream.": [
   "/en/"
+ ],
+ "Save my spot": [
+  "/en/beta/"
  ],
  "Screenshots made with a demo catalogue: made-up titles and AI-generated posters.": [
   "/en/guides/",
@@ -2353,6 +2368,9 @@
  "The sources from your extensions are sorted by language, then by quality, then by size. Laststream automatically starts the best one that suits your current connection speed, and you can always pick another one from the list.": [
   "/en/"
  ],
+ "The waiting list is full too. Check back here: the counter is live.": [
+  "/en/beta/"
+ ],
  "The whole app in a tab, with the same sync. Great for trying it out.": [
   "/en/"
  ],
@@ -2570,6 +2588,9 @@
  "Viewing statistics": [
   "/en/"
  ],
+ "Waiting": [
+  "/en/beta/"
+ ],
  "Waiting room: the link’s “Copy” button, the “Invite friends” tab and the “Start” button are numbered 1 to 3.": [
   "/en/guides/watch-party/"
  ],
@@ -2776,6 +2797,9 @@
  ],
  "Your sign-up link is sent to this address right after payment.": [
   "/en/payment/"
+ ],
+ "Your spot is saved.": [
+  "/en/beta/"
  ],
  "Your turn to zap.": [
   "/en/"

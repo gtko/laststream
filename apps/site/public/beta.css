@@ -73,6 +73,9 @@
 .bk-msg { margin-top: 12px; font-size: 15px; color: #ff9d9d; }
 .bk-msg:empty { display: none; }
 .bk-msg.is-info { color: var(--ink-2); }
+.bk-wait-head { margin-bottom: 20px; }
+.bk-wait-head h2 { font-size: clamp(22px, 2.3vw, 27px); letter-spacing: -.03em; margin-bottom: 8px; }
+.bk-wait-head p { color: var(--ink-2); }
 .bk-hint { margin-top: 14px; font-size: 14px; color: var(--muted); }
 .bk-form.is-shake { animation: bk-shake .45s var(--ease-out); }
 @keyframes bk-shake { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } }

@@ -1,7 +1,7 @@
 /*
  * Page des clés bêta (LAST-1712). Le stock et les demandes passent par l'app (app.laststream.app/user/beta/keys) :
  *   GET  → { open, total, remaining, ttlDays, siteKey }
- *   POST { email, lang, token?, website } → { sent, remaining }
+ *   POST { email, lang, token?, website } → { sent, remaining }, ou { waitlisted: true } quand le stock est vide (liste d'attente)
  * La clé n'apparaît jamais ici : elle part par e-mail. Les textes viennent de la page (#bk-msgs), donc de sa traduction.
  */
 (function () {
@@ -25,6 +25,11 @@
   var submit = $('.bk-submit');
   var submitLabel = $('[data-submit]');
   var submitText = submitLabel.textContent;
+  var submitText0 = submitText;
+  var hint = $('.bk-hint');
+  var hintText = hint.textContent;
+  var waitHead = $('[data-wait-head]');
+  var stamp = $('[data-stamp]');
   var out = $('#bk-msg');
   var live = $('.bk-live');
   var liveText = $('[data-live]');
@@ -36,7 +41,7 @@
   var leftLabel = $('[data-left]');
   var totalEl = $('[data-total-n]');
 
-  var state = { total: null, remaining: null, open: null, siteKey: null, sent: false, token: '', widget: null };
+  var state = { total: null, remaining: null, open: null, siteKey: null, sent: false, waiting: false, token: '', widget: null };
 
   /* ---------- Compteur à rouleaux ---------- */
   function odoBuild(digits) {
@@ -139,7 +144,7 @@
 
   /* ---------- État ---------- */
   function show(id) {
-    ['bk-form', 'bk-done', 'bk-sold', 'bk-closed'].forEach(function (name) {
+    ['bk-form', 'bk-done', 'bk-wait', 'bk-sold', 'bk-closed'].forEach(function (name) {
       var el = document.getElementById(name);
       if (el) el.hidden = name !== id;
     });
@@ -169,7 +174,16 @@
       serial.textContent = left > 0 ? pad(total - left + 1, digits) + ' / ' + total : '— / ' + total;
       card.classList.toggle('is-empty', !data.open || left === 0);
       if (data.open && left > 0) keyStart(); else keyStop(true);
-      show(!data.open ? 'bk-closed' : left === 0 ? 'bk-sold' : 'bk-form');
+      // Stock vide : le formulaire reste, en liste d'attente (la clé partira à la prochaine ouverture).
+      var waiting = data.open && left === 0;
+      if (waiting !== state.waiting) {
+        state.waiting = waiting;
+        waitHead.hidden = !waiting;
+        submitText = waiting ? msg('wait-submit') : submitText0;
+        if (!submit.disabled) submitLabel.textContent = submitText;
+        hint.textContent = waiting ? msg('wait-hint') : hintText;
+      }
+      if (!state.full) show(data.open ? 'bk-form' : 'bk-closed');
     }
   }
 
@@ -255,6 +269,17 @@
     done.focus({ preventScroll: true });
   }
 
+  function waitlisted(address) {
+    state.sent = true;
+    root.querySelector('[data-wait-to]').textContent = address;
+    show('bk-wait');
+    keyStop(true);
+    stamp.textContent = msg('stamp-wait');
+    card.classList.remove('is-empty');
+    card.classList.add('is-sent');
+    document.getElementById('bk-wait').focus({ preventScroll: true });
+  }
+
   email.addEventListener('input', function () { email.removeAttribute('aria-invalid'); say(''); });
 
   form.addEventListener('submit', function (e) {
@@ -273,9 +298,10 @@
         .then(function (res) {
           busy(false);
           if (res.status === 200 && res.body.sent) { sent(address, res.body.remaining); return; }
+          if (res.status === 200 && res.body.waitlisted) { waitlisted(address); load(false); return; }
           captchaReset();
           var code = res.body.error;
-          if (res.status === 410) { load(false).then(function () { if (state.remaining !== 0) show('bk-sold'); }); return; }
+          if (res.status === 410) { state.full = true; show('bk-sold'); return; }
           if (res.status === 404) { state.total = null; closed(); return; }
           if (code === 'invalid_email') fail(msg('e-email'), true);
           else if (code === 'captcha_failed') fail(msg('e-captcha'));

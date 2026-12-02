@@ -73,10 +73,17 @@ export function normalizeEmail(raw: unknown): NormalizedEmail | undefined {
   return { email, key: `${local}@${domain}` };
 }
 
+/** Taille maximale de la liste d'attente (garde-fou contre le remplissage par un robot). */
+const MAX_BETA_WAITLIST = 20000;
+
 export interface BetaStock {
   total: number;
-  /** Clés encore disponibles (jamais négatif, même si le stock a été réduit après coup). */
+  /** Clés encore disponibles pour un nouveau venu : les places promises à la liste d'attente sont déjà déduites. */
   remaining: number;
+  /** Adresses en liste d'attente. */
+  waiting: number;
+  /** Vrai s'il y a des e-mails à envoyer : clés libres pour la liste d'attente, ou clé attribuée dont l'e-mail n'est pas parti. */
+  pending: boolean;
 }
 
 /** Clés qui comptent dans le stock : utilisées, ou encore valables. Une clé expirée ou révoquée est rendue au stock. */
@@ -90,8 +97,20 @@ function issuedCount(db: SqlDb, nowMs: number): number {
   return Number(row?.n ?? 0);
 }
 
+function waitingCount(db: SqlDb): number {
+  return Number(db.prepare('SELECT COUNT(*) AS n FROM beta_waitlist').get()?.n ?? 0);
+}
+
+/** Clés attribuées, encore valables, dont l'e-mail n'est pas (ou plus) marqué comme envoyé. */
+const UNSENT = `FROM beta_keys b JOIN invites i ON i.code = b.invite_code
+  WHERE b.email_sent_at IS NULL AND i.used_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > ?`;
+
 export function betaStock(db: SqlDb, total: number, now: string): BetaStock {
-  return { total, remaining: Math.max(0, total - issuedCount(db, Date.parse(now))) };
+  const nowMs = Date.parse(now);
+  const free = total - issuedCount(db, nowMs);
+  const waiting = waitingCount(db);
+  const pending = (waiting > 0 && free > 0) || db.prepare(`SELECT 1 AS x ${UNSENT} LIMIT 1`).get(nowMs) !== undefined;
+  return { total, remaining: Math.max(0, free - waiting), waiting, pending };
 }
 
 export type BetaKeyResult =
@@ -101,6 +120,9 @@ export type BetaKeyResult =
   | { status: 'recent' }
   /** Cette adresse a déjà créé son compte avec sa clé. */
   | { status: 'used' }
+  /** Plus de clé : l'adresse est en liste d'attente, sa clé partira à la prochaine ouverture. */
+  | { status: 'waitlisted' }
+  /** Plus de clé et liste d'attente pleine. */
   | { status: 'sold_out' };
 
 /**
@@ -127,16 +149,67 @@ export function requestBetaKey(db: SqlDb, input: { email: NormalizedEmail; lang:
         return { status: 'send', code: String(row.invite_code), email: input.email.email, fresh: false, expiresAt };
       }
     }
-    if (issuedCount(db, nowMs) >= input.total) return { status: 'sold_out' };
-    const code = generateBetaKey();
-    const expiresAt = nowMs + TTL_MS;
-    db.prepare('INSERT INTO invites (id, code, inviter_id, created_at, expires_at) VALUES (?, ?, NULL, ?, ?)').run(randomUUID(), code, input.now, expiresAt);
-    db.prepare(
-      `INSERT INTO beta_keys (email_key, email, invite_code, lang, created_at, email_sent_at) VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT (email_key) DO UPDATE SET email = excluded.email, invite_code = excluded.invite_code, lang = excluded.lang,
-         created_at = excluded.created_at, email_sent_at = excluded.email_sent_at`,
-    ).run(input.email.key, input.email.email, code, input.lang, input.now, input.now);
+    // Les adresses arrivées avant passent d'abord : une clé libre leur est promise.
+    const own = db.prepare('SELECT created_at FROM beta_waitlist WHERE email_key = ?').get(input.email.key);
+    const ahead =
+      own === undefined
+        ? waitingCount(db)
+        : Number(db.prepare('SELECT COUNT(*) AS n FROM beta_waitlist WHERE created_at < ? AND email_key <> ?').get(String(own.created_at), input.email.key)?.n ?? 0);
+    if (issuedCount(db, nowMs) + ahead >= input.total) {
+      if (own === undefined) {
+        if (waitingCount(db) >= MAX_BETA_WAITLIST) return { status: 'sold_out' };
+        db.prepare('INSERT INTO beta_waitlist (email_key, email, lang, created_at) VALUES (?, ?, ?, ?)').run(input.email.key, input.email.email, input.lang, input.now);
+      }
+      return { status: 'waitlisted' };
+    }
+    db.prepare('DELETE FROM beta_waitlist WHERE email_key = ?').run(input.email.key);
+    const { code, expiresAt } = issueKey(db, { emailKey: input.email.key, email: input.email.email, lang: input.lang, now: input.now, sentAt: input.now });
     return { status: 'send', code, email: input.email.email, fresh: true, expiresAt };
+  });
+}
+
+/** Tire une clé pour une adresse (ou remplace sa clé expirée). `sentAt` null : l'e-mail reste à envoyer. */
+function issueKey(db: SqlDb, input: { emailKey: string; email: string; lang: string; now: string; sentAt: string | null }): { code: string; expiresAt: number } {
+  const code = generateBetaKey();
+  const expiresAt = Date.parse(input.now) + TTL_MS;
+  db.prepare('INSERT INTO invites (id, code, inviter_id, created_at, expires_at) VALUES (?, ?, NULL, ?, ?)').run(randomUUID(), code, input.now, expiresAt);
+  db.prepare(
+    `INSERT INTO beta_keys (email_key, email, invite_code, lang, created_at, email_sent_at) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT (email_key) DO UPDATE SET email = excluded.email, invite_code = excluded.invite_code, lang = excluded.lang,
+       created_at = excluded.created_at, email_sent_at = excluded.email_sent_at`,
+  ).run(input.emailKey, input.email, code, input.lang, input.now, input.sentAt);
+  return { code, expiresAt };
+}
+
+export interface BetaKeyToSend {
+  emailKey: string;
+  email: string;
+  code: string;
+  lang: string;
+}
+
+/**
+ * Réouverture : sert la liste d'attente dans l'ordre d'arrivée tant qu'il reste des clés, puis rend au plus `limit` clés
+ * dont l'e-mail est à envoyer, marquées comme envoyées (deux passages simultanés n'envoient pas deux fois la même).
+ * Un envoi en échec se démarque avec unmarkBetaKeyEmailed et repart au passage suivant.
+ */
+export function takeBetaKeysToSend(db: SqlDb, input: { total: number; now: string; limit: number }): BetaKeyToSend[] {
+  return db.transaction((): BetaKeyToSend[] => {
+    const nowMs = Date.parse(input.now);
+    const free = Math.min(input.limit, input.total - issuedCount(db, nowMs));
+    if (free > 0) {
+      const rows = db.prepare('SELECT email_key, email, lang FROM beta_waitlist ORDER BY created_at, email_key LIMIT ?').all(free);
+      for (const row of rows) {
+        issueKey(db, { emailKey: String(row.email_key), email: String(row.email), lang: String(row.lang), now: input.now, sentAt: null });
+        db.prepare('DELETE FROM beta_waitlist WHERE email_key = ?').run(String(row.email_key));
+      }
+    }
+    const out = db
+      .prepare(`SELECT b.email_key, b.email, b.invite_code, b.lang ${UNSENT} ORDER BY b.created_at, b.email_key LIMIT ?`)
+      .all(nowMs, input.limit)
+      .map((row) => ({ emailKey: String(row.email_key), email: String(row.email), code: String(row.invite_code), lang: String(row.lang) }));
+    for (const k of out) db.prepare('UPDATE beta_keys SET email_sent_at = ? WHERE email_key = ?').run(input.now, k.emailKey);
+    return out;
   });
 }
 

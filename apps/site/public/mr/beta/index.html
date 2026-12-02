@@ -138,10 +138,14 @@
           <span class="hero-line"><span class="hero-word" style="--d:1">One key.</span></span>
           <span class="hero-line"><span class="hero-word grad" style="--d:3">One way in.</span></span>
         </h1>
-        <p class="lead hero-in" style="--d:5">Laststream is opening its beta a few seats at a time. Each key creates one account, with the full service. When the stock is empty, the door closes.</p>
+        <p class="lead hero-in" style="--d:5">Laststream is opening its beta a few seats at a time. Each key creates one account, with the full service. When the stock runs out, you can save your spot for the next opening.</p>
 
         <div class="bk-panel hero-in" style="--d:6">
           <form class="bk-form" id="bk-form" novalidate>
+            <div class="bk-wait-head" data-wait-head hidden>
+              <h2>All keys are gone.</h2>
+              <p>Leave your email: your key goes out at the next opening, first come, first served.</p>
+            </div>
             <label class="bk-label" for="bk-email">तुमचा ईमेल</label>
             <div class="bk-row">
               <input id="bk-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required>
@@ -160,9 +164,16 @@
             <p class="bk-small">Nothing after a few minutes? Check your spam folder. Your key stays reserved for 1&nbsp;year.</p>
           </div>
 
+          <div class="bk-state" id="bk-wait" hidden tabindex="-1">
+            <span class="bk-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <h2>Your spot is saved.</h2>
+            <p>As soon as keys are released, yours goes to <strong data-wait-to>your address</strong>, first come, first served.</p>
+            <p class="bk-small">One email only, the one with your key. Nothing else.</p>
+          </div>
+
           <div class="bk-state" id="bk-sold" hidden>
             <h2>Every key is gone.</h2>
-            <p>More keys are on the way. Check back here: the counter is live.</p>
+            <p>The waiting list is full too. Check back here: the counter is live.</p>
           </div>
 
           <div class="bk-state" id="bk-closed" hidden>
@@ -276,6 +287,9 @@
   <p data-m="live-none">Out of stock</p>
   <p data-m="live-closed">Private beta</p>
   <p data-m="sending">Sending…</p>
+  <p data-m="wait-submit">Save my spot</p>
+  <p data-m="wait-hint">One spot per person. One email only, the one with your key: no newsletter.</p>
+  <p data-m="stamp-wait">Waiting</p>
   <p data-m="checking">Anti-bot check in progress, one more second.</p>
   <p data-m="e-email">This address does not work. Check it, and avoid disposable addresses.</p>
   <p data-m="e-captcha">The anti-bot check failed. Reload the page and try again.</p>

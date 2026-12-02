@@ -42,7 +42,7 @@ async function start(mailer = true) {
 }
 
 const ask = (email: unknown, extra: Record<string, unknown> = {}) =>
-  request<{ sent?: boolean; remaining?: number; error?: string }>(app, 'POST', '/user/beta/keys', { body: { email, ...extra } });
+  request<{ sent?: boolean; waitlisted?: boolean; remaining?: number; error?: string }>(app, 'POST', '/user/beta/keys', { body: { email, ...extra } });
 const admin = <T>(method: string, body?: unknown) => request<T>(app, method, '/admin/settings', { token: owner.token, headers: { 'x-profile-id': owner.profile }, body });
 const status = async () => (await request<Status>(app, 'GET', '/user/beta/keys')).body;
 const keyOf = (m: MailMessage | undefined) => /LS(-[2-9A-Z]{4}){3}/.exec(m?.text ?? '')?.[0];
@@ -105,19 +105,65 @@ describe('stock', () => {
     expect(sent[1]?.subject).toBe('Your Laststream beta access key');
   });
 
-  it('stock épuisé : 410, et le compteur reste à zéro', async () => {
-    for (const name of ['a', 'b', 'c']) expect((await ask(`${name}@exemple.fr`)).status).toBe(200);
+  it('stock épuisé : liste d attente, aucun e-mail, et le compteur reste à zéro', async () => {
+    for (const name of ['a', 'b', 'c']) expect((await ask(`${name}@exemple.fr`)).body).toMatchObject({ sent: true });
     const late = await ask('d@exemple.fr');
-    expect(late.status).toBe(410);
-    expect(late.body.error).toBe('beta_sold_out');
+    expect(late.status).toBe(200);
+    expect(late.body).toEqual({ sent: false, waitlisted: true, remaining: 0 });
+    // Redemander ne change rien (une seule place dans la liste, y compris sous une autre écriture de la même boîte).
+    expect((await ask('D+bis@exemple.fr')).body).toEqual({ sent: false, waitlisted: true, remaining: 0 });
     expect(sent).toHaveLength(3);
     expect(await status()).toMatchObject({ open: true, remaining: 0 });
   });
 
+  it('réouverture : la liste d attente reçoit ses clés dans l ordre d arrivée, avant les nouveaux venus', async () => {
+    for (const name of ['a', 'b', 'c']) await ask(`${name}@exemple.fr`);
+    await ask('d@exemple.fr', { lang: 'en' });
+    await ask('e@exemple.fr');
+    await ask('f@exemple.fr');
+    expect(sent).toHaveLength(3);
+
+    // Deux clés de plus : d et e sont servis, f attend encore, un nouveau venu passe derrière f.
+    await admin('PUT', { betaKeyStock: 5 });
+    await vi.waitFor(() => expect(sent).toHaveLength(5));
+    expect(sent[3]?.to).toBe('d@exemple.fr');
+    expect(sent[3]?.subject).toBe('Your Laststream beta access key');
+    expect(sent[4]?.to).toBe('e@exemple.fr');
+    expect((await ask('g@exemple.fr')).body).toEqual({ sent: false, waitlisted: true, remaining: 0 });
+    expect(await status()).toMatchObject({ total: 5, remaining: 0 });
+
+    // La clé reçue crée bien un compte.
+    const reg = await request<{ token: string }>(app, 'POST', '/user/register', { body: { username: 'dora', password: PASSWORD, invite: keyOf(sent[3]) } });
+    expect(reg.status).toBe(201);
+
+    // Une place de plus : c'est f qui la reçoit, pas g ; le compteur public reste à zéro tant que g attend.
+    await admin('PUT', { betaKeyStock: 6 });
+    await vi.waitFor(() => expect(sent).toHaveLength(6));
+    expect(sent[5]?.to).toBe('f@exemple.fr');
+    expect((await status()).remaining).toBe(0);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(sent).toHaveLength(6);
+  });
+
+  it('e-mail en panne à la réouverture : la clé repart à la lecture suivante du compteur', async () => {
+    for (const name of ['a', 'b', 'c', 'd']) await ask(`${name}@exemple.fr`);
+    mailFails = true;
+    await admin('PUT', { betaKeyStock: 4 });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(sent).toHaveLength(3);
+    mailFails = false;
+    await status();
+    await vi.waitFor(() => expect(sent).toHaveLength(4));
+    expect(sent[3]?.to).toBe('d@exemple.fr');
+    await status();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(sent).toHaveLength(4);
+  });
+
   it('demandes simultanées : jamais plus de clés que le stock', async () => {
     const replies = await Promise.all(Array.from({ length: 8 }, (_, i) => ask(`p${i}@exemple.fr`)));
-    expect(replies.filter((r) => r.status === 200)).toHaveLength(3);
-    expect(replies.filter((r) => r.status === 410)).toHaveLength(5);
+    expect(replies.filter((r) => r.body.sent === true)).toHaveLength(3);
+    expect(replies.filter((r) => r.body.waitlisted === true)).toHaveLength(5);
     expect(sent).toHaveLength(3);
   });
 

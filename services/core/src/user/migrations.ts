@@ -1295,6 +1295,14 @@ export const MIGRATIONS: readonly Migration[] = [
         created_at TEXT NOT NULL,
         email_sent_at TEXT
       );
+      -- Liste d'attente quand le stock est vide : servie dans l'ordre d'arrivée à la réouverture, la ligne est alors supprimée.
+      CREATE TABLE beta_waitlist (
+        email_key TEXT PRIMARY KEY,
+        email TEXT NOT NULL,
+        lang TEXT NOT NULL DEFAULT 'fr',
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX beta_waitlist_created ON beta_waitlist (created_at);
     `,
   },
 ];

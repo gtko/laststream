@@ -28,3 +28,14 @@ service d'e-mail), `409 beta_key_used` (cette adresse a déjà créé son compte
   « Clés bêta » la remplace, sans release. 0 ferme la distribution. Sans rien de réglé (auto-hébergé) : fermé.
 - Captcha Cloudflare Turnstile : actif quand `TURNSTILE_SITE_KEY` (publique) et `TURNSTILE_SECRET_KEY` (secret) sont posés
   sur le Worker. Sans eux, la protection repose sur la limite de débit par IP, le champ piège et la règle d'une clé par adresse.
+
+## Liste d'attente
+
+Stock vide : `POST /user/beta/keys` répond `{ sent: false, waitlisted: true, remaining: 0 }` et l'adresse entre dans la table
+`beta_waitlist` (une place par boîte, 20 000 au plus ; au-delà, `410 beta_sold_out`). Aucun e-mail ne part à ce moment-là.
+
+À la réouverture (stock relevé dans /admin, clé expirée ou révoquée), les adresses en attente reçoivent leur clé par e-mail
+dans l'ordre d'arrivée, par paquets de 20 : tout de suite après le changement du stock, puis à chaque lecture du compteur
+par la page. Tant que la liste n'est pas vide, les clés libres lui sont réservées : le compteur public les déduit et un
+nouveau venu passe derrière. Un e-mail en échec repart au passage suivant.
+

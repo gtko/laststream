@@ -13,7 +13,8 @@ import { betaKeyEmail } from './mail.js';
 /**
  * Routes publiques des clés bêta (LAST-1712), appelées par la page laststream.app/beta/ :
  *   GET  /user/beta/keys  → { open, total, remaining, ttlDays, siteKey }
- *   POST /user/beta/keys  { email, lang?, token? } → { sent: true, remaining }
+ *   POST /user/beta/keys  { email, lang?, token? } → { sent: true, remaining }, ou { sent: false, waitlisted: true, remaining: 0 }
+ *     quand le stock est vide : l'adresse entre en liste d'attente et sa clé part à la prochaine ouverture.
  * La clé n'est jamais renvoyée dans la réponse : elle part par e-mail, ce qui prouve que l'adresse existe.
  */
 
@@ -51,6 +52,45 @@ async function verifyTurnstile(fetchImpl: typeof fetch, secret: string, token: u
   }
 }
 
+/** E-mails envoyés au plus par passage (une réouverture de 100 clés se vide en quelques passages). */
+const DRAIN_BATCH = 20;
+
+const publicBase = (fallback: string): string => (env('LASTADDON_PUBLIC_URL') ?? fallback).replace(/\/+$/, '');
+
+/**
+ * Sert la liste d'attente : tant qu'il reste des clés, les adresses en attente reçoivent la leur par e-mail, dans l'ordre
+ * d'arrivée. Appelé après un changement du stock dans l'administration et à chaque lecture du compteur. Ne lève jamais.
+ */
+export async function drainBetaWaitlist(deps: AppDeps, users: UserRepo, origin: string): Promise<void> {
+  const mailer = deps.mailer;
+  if (mailer === undefined) return;
+  try {
+    const total = (await users.betaKeyStockSetting()) ?? defaultBetaKeyStock();
+    const base = publicBase(origin);
+    for (const key of await users.takeBetaKeysToSend({ total, now: nowIso(), limit: DRAIN_BATCH })) {
+      try {
+        await mailer.send(betaKeyEmail(key.email, key.code, `${base}/?invite=${encodeURIComponent(key.code)}`, key.lang));
+      } catch (err) {
+        await users.unmarkBetaKeyEmailed(key.emailKey).catch(() => undefined);
+        console.error('[beta] e-mail de la liste d’attente non envoyé', err instanceof Error ? err.name : 'inconnu');
+        return;
+      }
+    }
+  } catch (err) {
+    console.error('[beta] liste d’attente non servie', err instanceof Error ? err.name : 'inconnu');
+  }
+}
+
+/** Tâche à finir après la réponse : waitUntil sous Workers, promesse détachée sous Node. */
+export function afterBetaResponse(c: { executionCtx: { waitUntil(p: Promise<unknown>): void } }, task: Promise<void>): void {
+  const safe = task.catch(() => undefined);
+  try {
+    c.executionCtx.waitUntil(safe);
+  } catch {
+    void safe;
+  }
+}
+
 export function registerBetaKeyRoutes(router: App, deps: AppDeps, backend: UserBackend): void {
   const db = (): UserRepo => backend.users();
   const total = async (users: UserRepo): Promise<number> => (await users.betaKeyStockSetting()) ?? defaultBetaKeyStock();
@@ -60,6 +100,7 @@ export function registerBetaKeyRoutes(router: App, deps: AppDeps, backend: UserB
     const stock = await users.betaStock(await total(users), nowIso());
     // Sans service d'e-mail, aucune clé ne peut être remise : la page reste fermée.
     const open = stock.total > 0 && deps.mailer !== undefined;
+    if (open && stock.pending) afterBetaResponse(c, drainBetaWaitlist(deps, users, new URL(c.req.url).origin));
     return sendJson(c, { open, total: stock.total, remaining: open ? stock.remaining : 0, ttlDays: BETA_KEY_TTL_DAYS, siteKey: turnstile()?.siteKey ?? null });
   });
 
@@ -82,9 +123,10 @@ export function registerBetaKeyRoutes(router: App, deps: AppDeps, backend: UserB
     const lang = typeof body.lang === 'string' && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(body.lang) ? body.lang : 'fr';
     const result = await users.requestBetaKey({ email, lang, total: stockTotal, now: nowIso() });
     if (result.status === 'sold_out') throw new UserApiError(410, 'beta_sold_out');
+    if (result.status === 'waitlisted') return sendJson(c, { sent: false, waitlisted: true, remaining: 0 });
     if (result.status === 'used') throw new UserApiError(409, 'beta_key_used');
     if (result.status === 'send') {
-      const base = (env('LASTADDON_PUBLIC_URL') ?? new URL(c.req.url).origin).replace(/\/+$/, '');
+      const base = publicBase(new URL(c.req.url).origin);
       try {
         await deps.mailer.send(betaKeyEmail(result.email, result.code, `${base}/?invite=${encodeURIComponent(result.code)}`, lang));
       } catch (err) {
