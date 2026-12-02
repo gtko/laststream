@@ -226,7 +226,7 @@
  "<span class=\"bk-k\">Key no.</span><span class=\"bk-v\" data-serial>···</span>": [
   "/en/beta/"
  ],
- "<span class=\"bk-k\">Valid for</span><span class=\"bk-v\">7 days</span>": [
+ "<span class=\"bk-k\">Valid for</span><span class=\"bk-v\">1 year</span>": [
   "/en/beta/"
  ],
  "<span class=\"bk-odo\" data-odo>100</span> <span class=\"bk-count-label\"><span data-left>keys left</span><span class=\"bk-of\"> <span data-of>of</span> <span data-total-n>100</span></span></span>": [
@@ -376,7 +376,7 @@
  "<strong>Themes</strong> A customizable accent color.": [
   "/en/"
  ],
- "<strong>Valid for 7 days.</strong> A key that goes unused returns to the pool for someone else.": [
+ "<strong>Valid for 1 year.</strong> Take your time: your key waits until you create your account.": [
   "/en/beta/"
  ],
  "<strong>With an account.</strong> Social features require a Laststream account; only a watch party guest can do without one.": [
@@ -441,9 +441,6 @@
  ],
  "A friend who is already a member sends you their referral link. Open it, pick a username, and your account is created.": [
   "/en/"
- ],
- "A key left unused for 7&nbsp;days goes back into the pool. Check back here: the counter is live.": [
-  "/en/beta/"
  ],
  "A kids profile for Léo, with its own recommendations.": [
   "/en/"
@@ -902,7 +899,7 @@
  "During playback, the player’s Audio track and Subtitles buttons change the track for that film only.": [
   "/en/guides/subtitles-and-languages/"
  ],
- "During the beta, a limited stock of invitation keys is handed out on the <a href=\"/en/beta/\">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, valid for 7 days.": [
+ "During the beta, a limited stock of invitation keys is handed out on the <a href=\"/en/beta/\">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, valid for 1 year.": [
   "/en/"
  ],
  "EN": [
@@ -1570,6 +1567,9 @@
  "Messages and chats": [
   "/en/"
  ],
+ "More keys are on the way. Check back here: the counter is live.": [
+  "/en/beta/"
+ ],
  "Movies": [
   "/en/"
  ],
@@ -1621,7 +1621,7 @@
  "Not interested in a title or a genre? Remove it from Home. It can still be found through search and on its page.": [
   "/en/guides/clean-up-recommendations/"
  ],
- "Nothing after a few minutes? Check your spam folder. Your key stays reserved for 7&nbsp;days.": [
+ "Nothing after a few minutes? Check your spam folder. Your key stays reserved for 1&nbsp;year.": [
   "/en/beta/"
  ],
  "Nothing changes on your Stremio account: you can keep using it as before.": [

@@ -80,7 +80,7 @@ describe('adresses et clés', () => {
 
 describe('stock', () => {
   it('compteur public ; une clé par adresse, envoyée par e-mail et jamais dans la réponse', async () => {
-    expect(await status()).toEqual({ open: true, total: 3, remaining: 3, ttlDays: 7, siteKey: null });
+    expect(await status()).toEqual({ open: true, total: 3, remaining: 3, ttlDays: 365, siteKey: null });
     const first = await ask('Camille@Exemple.fr', { lang: 'fr' });
     expect(first.status).toBe(200);
     expect(first.body).toEqual({ sent: true, remaining: 2 });
@@ -121,10 +121,10 @@ describe('stock', () => {
     expect(sent).toHaveLength(3);
   });
 
-  it('clé non utilisée après 7 jours : elle retourne dans le stock et ne sert plus', async () => {
+  it('clé non utilisée après 1 an : elle retourne dans le stock et ne sert plus', async () => {
     await ask('camille@exemple.fr');
     const key = keyOf(sent[0]);
-    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 8 * 86400_000 });
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 366 * 86400_000 });
     expect((await status()).remaining).toBe(3);
     const reg = await request<{ error: string }>(app, 'POST', '/user/register', { body: { username: 'camille', password: PASSWORD, invite: key } });
     expect(reg.status).toBe(410);

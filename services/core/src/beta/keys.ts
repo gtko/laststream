@@ -7,8 +7,8 @@ import type { SqlDb } from '../user/sql.js';
  * « Rejoindre » de l'app, comme un lien payé. Non utilisée à son échéance, elle retourne dans le stock.
  */
 
-/** Durée de validité d'une clé non utilisée. */
-export const BETA_KEY_TTL_DAYS = 7;
+/** Durée de validité d'une clé non utilisée : 1 an. */
+export const BETA_KEY_TTL_DAYS = 365;
 const TTL_MS = BETA_KEY_TTL_DAYS * 24 * 3600 * 1000;
 /** Délai minimal entre deux envois de la même clé (une adresse ne peut pas être inondée). */
 const RESEND_AFTER_MS = 10 * 60 * 1000;

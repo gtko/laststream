@@ -17,7 +17,7 @@ service d'e-mail), `409 beta_key_used` (cette adresse a déjà créé son compte
 ## Règles
 
 - Une clé par boîte : l'adresse est normalisée (casse, suffixe `+…`, points de Gmail) avant le contrôle d'unicité.
-- Une clé non utilisée expire au bout de 7 jours et retourne dans le stock ; une clé révoquée dans /admin aussi.
+- Une clé non utilisée expire au bout de 1 an (365 jours) et retourne dans le stock ; une clé révoquée dans /admin aussi.
 - Redemander avec la même adresse renvoie la même clé, au plus une fois toutes les 10 minutes.
 - Le stock ne peut pas être dépassé : l'attribution se fait dans une transaction.
 - Une clé bêta crée un compte même quand les inscriptions par invitation sont fermées dans /admin.

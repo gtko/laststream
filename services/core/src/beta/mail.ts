@@ -1,5 +1,4 @@
 import type { MailMessage } from '../billing/mail.js';
-import { BETA_KEY_TTL_DAYS } from './keys.js';
 
 const esc = (s: string): string => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
@@ -21,7 +20,7 @@ const FR: Wording = {
   keyLabel: 'Ta clé',
   button: 'Créer mon compte',
   copy: 'Ou ouvre cette adresse :',
-  validity: `Elle est valable ${BETA_KEY_TTL_DAYS} jours. Passé ce délai, elle retourne dans le stock et quelqu’un d’autre pourra la prendre.`,
+  validity: 'Elle est valable 1 an. Passé ce délai, elle retourne dans le stock et quelqu’un d’autre pourra la prendre.',
   ignore: 'Tu n’as rien demandé ? Ignore ce message, aucun compte n’a été créé.',
 };
 
@@ -32,7 +31,7 @@ const EN: Wording = {
   keyLabel: 'Your key',
   button: 'Create my account',
   copy: 'Or open this address:',
-  validity: `It is valid for ${BETA_KEY_TTL_DAYS} days. After that it goes back into the pool and someone else can claim it.`,
+  validity: 'It is valid for 1 year. After that it goes back into the pool and someone else can claim it.',
   ignore: 'Did not ask for this? Ignore this message, no account was created.',
 };
 
