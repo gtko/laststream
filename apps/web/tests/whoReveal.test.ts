@@ -43,5 +43,13 @@ describe('animation de recherche et de révélation', () => {
     expect(root.querySelector('.lp-who-aim')).toBeNull();
     expect(root.querySelector('.lp-who-face.is-lock')).not.toBeNull();
     expect(root.querySelector('.lp-who-card.is-reveal')).not.toBeNull();
+    // Morphing (LAST-1727) : le portrait se pose sur le visage, le cadre se verrouille après, le score monte en direct.
+    const ghost = root.querySelector<HTMLElement>('.lp-who-ghost')!;
+    expect(ghost.querySelector('img')!.getAttribute('src')).toBe('https://img/a.jpg');
+    expect(ghost.style.left).toBe(root.querySelector<HTMLElement>('.lp-who-face')!.style.left);
+    expect(parseInt(root.querySelector<HTMLElement>('.lp-who-face')!.style.animationDelay, 10)).toBeGreaterThanOrEqual(1000);
+    const conf = root.querySelector('.lp-who-conf')!;
+    expect(conf.textContent).not.toBe('Ressemblance 100 %'); // monte encore
+    await vi.waitFor(() => expect(conf.textContent).toBe('Ressemblance 100 %'), { timeout: 3000 });
   });
 });

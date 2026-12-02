@@ -82,6 +82,24 @@ export function videoSource(video: HTMLVideoElement): WhoSource {
 
 let engineLoaded = false;
 
+/** Morphing du portrait dans le visage (LAST-1727) : le cadre se verrouille ensuite. */
+const MORPH_MS = 1100;
+const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Score qui monte en direct jusqu'à sa valeur, pendant le morphing. */
+function countUp(node: HTMLElement, to: number, text: (v: number) => string) {
+  if (reduceMotion() || typeof requestAnimationFrame !== 'function') return;
+  const t0 = performance.now();
+  const step = (now: number) => {
+    if (!node.isConnected) return;
+    const k = Math.max(0, Math.min(1, (now - t0) / (MORPH_MS + 300)));
+    node.textContent = text(Math.round(to * (1 - (1 - k) ** 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  node.textContent = text(0);
+  requestAnimationFrame(step);
+}
+
 /** Durée lisible d'un film : « 1 h 52 », « 48 min ». */
 function duration(min: number): string {
   const hh = Math.floor(min / 60), mm = min % 60;
@@ -575,7 +593,11 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       card.append(el('h3', 'lp-who-name', p.name));
       if (p.role) card.append(el('p', 'lp-who-role', roleText(p)));
       const c = f.match.candidates.find((x) => x.person === p);
-      card.append(el('p', 'lp-who-conf', f.chosen ? tr('Choisi par toi') : tr('Ressemblance {pct} %', { pct: c ? c.likeness : likeness(f.match.distance) })));
+      const score = c ? c.likeness : likeness(f.match.distance);
+      const conf = el('p', 'lp-who-conf', f.chosen ? tr('Choisi par toi') : tr('Ressemblance {pct} %', { pct: score }));
+      card.append(conf);
+      // Morphing (LAST-1727) : le score monte en direct pendant que le portrait se fond dans le visage.
+      if (reveal && !f.chosen) countUp(conf, score, (v) => tr('Ressemblance {pct} %', { pct: v }));
       if (!h.works) card.append(button('lp-who-btn is-accent', tr('Filmographie'), () => { close(); h.person(String(p.id)); }));
       body.append(card);
       const fix = () => {
@@ -641,6 +663,18 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       box.addEventListener('mouseenter', () => { if (i !== sel) hoverSelect(i); });
       faces.append(box);
       boxes.push(box);
+      // Morphing (LAST-1727) : le portrait de l'acteur se pose sur le visage et s'y fond, puis le cadre se verrouille.
+      if (reveal && f.person && f.person.photo && !reduceMotion()) {
+        const ghost = el('span', 'lp-who-ghost');
+        const img = el('img', 'lp-who-ghost-img');
+        img.src = f.person.photo;
+        img.alt = '';
+        ghost.append(img);
+        Object.assign(ghost.style, { left: box.style.left, top: box.style.top, width: box.style.width, height: box.style.height, animationDelay: i * 140 + 'ms' });
+        faces.insertBefore(ghost, box);
+        box.style.animationDelay = i * 140 + MORPH_MS + 'ms';
+        ghost.addEventListener('animationend', () => ghost.remove());
+      }
     });
   }
 

@@ -4934,5 +4934,28 @@
  "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": "Ein Gesicht im Profil lässt sich nicht erkennen. Halte an, wenn es zur Kamera schaut, oder sieh in der ganzen Besetzung nach.",
  "Visage de profil, impossible de reconnaître": "Gesicht im Profil, nicht erkennbar",
  "Pas de résumé pour ce titre.": "Keine Inhaltsangabe für diesen Titel.",
- "Impossible de charger la fiche pour l’instant.": "Die Details können gerade nicht geladen werden."
+ "Impossible de charger la fiche pour l’instant.": "Die Details können gerade nicht geladen werden.",
+ "La saison {season} en bref": "Staffel {season} in Kürze",
+ "Lancer {ep}": "{ep} abspielen",
+ "Les derniers épisodes": "Die letzten Folgen",
+ "Lire le résumé": "Rückblick lesen",
+ "Là où tu t’es arrêté": "Hier hast du aufgehört",
+ "Pas de résumé disponible pour cette série.": "Für diese Serie gibt es keinen Rückblick.",
+ "Passer le résumé": "Rückblick überspringen",
+ "Précédemment": "Was bisher geschah",
+ "Précédemment, sans spoiler": "Was bisher geschah, ohne Spoiler",
+ "Préparation du résumé…": "Rückblick wird vorbereitet…",
+ "Rappel sans spoiler, jusqu’à {ep} exclu.": "Rückblick ohne Spoiler, bis {ep} (ausschließlich).",
+ "S{s} É{e}": "S{s} F{e}",
+ "Tu t’es arrêté il y a {duree}.": "Deine letzte Folge ist {duree} her.",
+ "plus d’un an": "über ein Jahr",
+ "{n} mois\u0005{n} mois": {
+  "one": "{n} Monat",
+  "other": "{n} Monate"
+ },
+ "{n} semaine\u0005{n} semaines": {
+  "one": "{n} Woche",
+  "other": "{n} Wochen"
+ },
+ "Ça fait {duree} : un petit rappel sans spoiler avant {ep} ?": "Schon {duree} her: ein kurzer Rückblick ohne Spoiler vor {ep}?"
 }
