@@ -5510,5 +5510,6 @@
  "Chargement du casting…": "Loading cast…",
  "Pas de casting connu pour ce titre.": "No known cast for this title.",
  "Infos du titre": "Title info",
- "{name}, {role}, voir sa filmographie": "{name}, {role}, see filmography"
+ "{name}, {role}, voir sa filmographie": "{name}, {role}, see filmography",
+ "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "This is taking too long on this device right now. Try again in a moment, or see the full cast."
 }

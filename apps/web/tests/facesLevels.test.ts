@@ -75,3 +75,50 @@ describe('identify : mémoire de la lecture', () => {
     expect(learn).toHaveBeenCalledWith(1, [v(0, 0, 0)]);
   });
 });
+
+describe('identify : premiers rôles d’abord (LAST-1709)', () => {
+  const v = (...xs: number[]) => Float32Array.from(xs);
+  const cast = Array.from({ length: 20 }, (_, i) => ({ id: i, name: 'P' + i, role: '' }));
+  // Chaque acteur a une empreinte bien à lui : l'acteur i est en (i, 0, 0).
+  const refsOf = (people: typeof cast) => people.map((person) => ({ person, descriptors: [v(person.id, 0, 0)] }));
+  const face = (x: number) => [{ box: { x: 0, y: 0, width: 50, height: 50 }, descriptor: v(x, 0, 0) }];
+
+  it('s’arrête aux premiers rôles quand tous les visages y sont reconnus', async () => {
+    const { identify } = await import('../src/faces/identify');
+    facesIn.mockResolvedValue(face(3));
+    castPrints.mockReset();
+    castPrints.mockImplementation(async (people: typeof cast) => refsOf(people));
+    const r = await identify(document.createElement('canvas'), cast);
+    expect(r.matches[0].person).toBe(cast[3]);
+    expect(castPrints).toHaveBeenCalledTimes(1);
+    expect(castPrints.mock.calls[0][0]).toHaveLength(12);
+  });
+
+  it('compare au reste du casting quand un visage reste inconnu, avec la progression sur tout le casting', async () => {
+    const { identify } = await import('../src/faces/identify');
+    facesIn.mockResolvedValue(face(17));
+    castPrints.mockReset();
+    castPrints.mockImplementation(async (people: typeof cast, progress?: (d: number, t: number) => void) => {
+      people.forEach((_, i) => progress?.(i + 1, people.length));
+      return refsOf(people);
+    });
+    const steps: number[] = [];
+    const r = await identify(document.createElement('canvas'), cast, { progress: (s, d) => { if (s === 'cast' && d) steps.push(d); } });
+    expect(r.matches[0].person).toBe(cast[17]);
+    expect(castPrints).toHaveBeenCalledTimes(2);
+    expect(castPrints.mock.calls[1][0]).toHaveLength(8);
+    expect(steps.at(-1)).toBe(20);
+  });
+
+  it('transmet le signal d’arrêt à chaque étape', async () => {
+    const { identify } = await import('../src/faces/identify');
+    const stop = new AbortController();
+    facesIn.mockReset();
+    facesIn.mockResolvedValue(face(3));
+    castPrints.mockReset();
+    castPrints.mockImplementation(async (people: typeof cast) => refsOf(people));
+    await identify(document.createElement('canvas'), cast, { signal: stop.signal });
+    expect(facesIn.mock.calls[0][1]).toBe(stop.signal);
+    expect(castPrints.mock.calls[0][2]).toBe(stop.signal);
+  });
+});

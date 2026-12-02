@@ -42,6 +42,41 @@ const STILL_DISTANCE = 0.68;
 const STILL_MARGIN = 0.06;
 /** Visages confirmés retenus par acteur pendant la lecture (voir learn). */
 const MAX_LEARNED = 6;
+/** Acteurs dont les photos sont téléchargées d'avance pendant le calcul des empreintes du précédent. */
+const PREFETCH = 4;
+/** Pause entre deux acteurs pendant le calcul en arrière-plan (lecture en cours) : la vidéo et l'interface passent avant. */
+const WARM_GAP_MS = 250;
+
+/**
+ * Le calcul (détection, empreintes) passe par une seule file, une étape à la fois, et rend la main au navigateur avant
+ * chaque étape : l'interface et la lecture restent réactives (Fermer, Espace, reprise) même pendant un gros casting.
+ * Lancer les 40 acteurs d'un coup figeait la page plusieurs secondes : chaque lecture synchrone du GPU attendait tout
+ * le travail en file (LAST-1709).
+ */
+let lane: Promise<unknown> = Promise.resolve();
+
+/** Rend la main au navigateur (évènements, rendu) avant de continuer. */
+export function breathe(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+function inLane<T>(job: () => Promise<T>): Promise<T> {
+  const run = lane.then(breathe).then(job);
+  lane = run.catch(() => undefined);
+  return run;
+}
+
+/** Analyse arrêtée (Fermer, reprise, délai dépassé). */
+export class WhoAborted extends Error {
+  constructor() { super('who-aborted'); }
+}
+
+function check(signal?: AbortSignal): void {
+  if (signal && signal.aborted) throw new WhoAborted();
+}
+
+/** Génération des empreintes : forget() la change, et un calcul lancé avant n'écrit plus rien. */
+let epoch = 0;
 
 interface ManifestGroup { weights: Parameters<typeof faceapi.tf.io.decodeWeights>[1] }
 
@@ -69,10 +104,36 @@ export function prepare(): Promise<void> {
         // Second avis : s'il ne se charge pas (WebAssembly refusé…), la reconnaissance marche avec dlib seul.
         prepareSface().then(() => { sfaceOn = true; }, () => { sfaceOn = false; }),
       ]);
+      await warmUp();
     })();
     ready.catch(() => { ready = null; });
   }
   return ready;
+}
+
+/**
+ * Premier passage de chaque réseau sur une image vide : WebGL compile alors ses programmes, ce qui bloque la page un
+ * moment. Fait au chargement (pendant la lecture), pas à la première pause.
+ */
+async function warmUp(): Promise<void> {
+  const blank = (size: number) => {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    return c;
+  };
+  try {
+    await breathe();
+    await faceapi.detectAllFaces(blank(320), detector());
+    await breathe();
+    await faceapi.detectAllFaces(blank(320), fallbackDetector());
+    await breathe();
+    await faceapi.nets.faceLandmark68Net.detectLandmarks(blank(112));
+    await breathe();
+    await faceapi.computeFaceDescriptor(blank(150));
+  } catch (_) {
+    // Rien de grave : la compilation se fera à la première analyse.
+  }
 }
 
 /** Empreintes des photos du casting, par adresse de photo : mémoire seulement, vidée par forget(). */
@@ -106,12 +167,14 @@ function mirrored(src: HTMLCanvasElement): HTMLCanvasElement {
 async function printAt(input: HTMLCanvasElement | HTMLImageElement, face: Located): Promise<Float32Array> {
   const [crop] = await faceapi.extractFaces(input, [face.alignedRect]);
   const a = (await faceapi.computeFaceDescriptor(crop)) as Float32Array;
+  await breathe();
   const b = (await faceapi.computeFaceDescriptor(mirrored(crop))) as Float32Array;
   const dlib = new Float32Array(a.length);
   for (let i = 0; i < a.length; i++) dlib[i] = (a[i] + b[i]) / 2;
   // Second avis SFace accolé à l'empreinte dlib (256 valeurs) ; s'il manque, dlib seul (voir match.ts, distance).
   if (!sfaceOn) return dlib;
   try {
+    await breathe();
     const sf = await sfacePrint(input, face.landmarks.positions);
     const out = new Float32Array(dlib.length + sf.length);
     out.set(dlib);
@@ -133,27 +196,44 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
+/** Photos téléchargées d'avance (voir PREFETCH), le temps d'en calculer l'empreinte. */
+const images = new Map<string, Promise<HTMLImageElement>>();
+
+function imageOf(url: string): Promise<HTMLImageElement> {
+  let p = images.get(url);
+  if (!p) { p = loadImage(url); images.set(url, p); p.catch(() => {}); }
+  return p;
+}
+
 async function printOfPhoto(url: string): Promise<Float32Array | null> {
   try {
-    const img = await loadImage(url);
-    // Plusieurs visages sur la photo (rare) : on garde le plus grand, celui de l'acteur.
-    const all = await faceapi.detectAllFaces(img, detector()).withFaceLandmarks();
-    const main = all.sort((a, b) => b.detection.box.area - a.detection.box.area)[0];
-    return main ? await printAt(img, main) : null;
+    const img = await imageOf(url);
+    return await inLane(async () => {
+      // Plusieurs visages sur la photo (rare) : on garde le plus grand, celui de l'acteur.
+      const all = await faceapi.detectAllFaces(img, detector()).withFaceLandmarks();
+      const main = all.sort((a, b) => b.detection.box.area - a.detection.box.area)[0];
+      return main ? await printAt(img, main) : null;
+    });
   } catch (_) {
     return null;
+  } finally {
+    images.delete(url);
   }
 }
 
 async function facesOfStill(url: string): Promise<Float32Array[]> {
   try {
-    const img = await loadImage(url);
-    const all = await faceapi.detectAllFaces(img, detector()).withFaceLandmarks();
-    const out: Float32Array[] = [];
-    for (const f of all) if (f.detection.box.width >= MIN_FACE_PX) out.push(await printAt(img, f));
-    return out;
+    const img = await imageOf(url);
+    return await inLane(async () => {
+      const all = await faceapi.detectAllFaces(img, detector()).withFaceLandmarks();
+      const out: Float32Array[] = [];
+      for (const f of all) if (f.detection.box.width >= MIN_FACE_PX) out.push(await printAt(img, f));
+      return out;
+    });
   } catch (_) {
     return [];
+  } finally {
+    images.delete(url);
   }
 }
 
@@ -179,7 +259,13 @@ async function stillPrints(person: CastPerson, anchors: Float32Array[]): Promise
 
 function printOf(url: string): Promise<Float32Array | null> {
   let p = photoPrints.get(url);
-  if (!p) { p = printOfPhoto(url); photoPrints.set(url, p); }
+  if (!p) {
+    const at = epoch;
+    p = printOfPhoto(url);
+    photoPrints.set(url, p);
+    // Oublié entre-temps (fermeture du lecteur) : le résultat n'est pas gardé.
+    void p.then(() => { if (epoch !== at) photoPrints.delete(url); });
+  }
   return p;
 }
 
@@ -189,20 +275,51 @@ function photosOf(person: CastPerson): string[] {
   return [...new Set(all)].slice(0, MAX_PHOTOS);
 }
 
+async function refOf(person: CastPerson): Promise<CastRef> {
+  const prints = (await Promise.all(photosOf(person).map(printOf))).filter((d): d is Float32Array => !!d);
+  const stills = await stillPrints(person, prints);
+  return { person, descriptors: [...prints, ...stills, ...(learned.get(String(person.id)) || [])] };
+}
+
+function prefetch(people: CastPerson[]): void {
+  for (const person of people) for (const url of photosOf(person)) if (!photoPrints.has(url)) imageOf(url);
+}
+
 /**
- * Empreintes du casting (photos TMDB), calculées une fois par lecture. Un acteur sans photo exploitable n'en a aucune.
- * `progress(fait, total)` suit le calcul, qui prend quelques secondes la première fois pour un casting de 30 personnes.
+ * Empreintes du casting (photos TMDB), calculées une fois par lecture, acteur par acteur dans l'ordre du casting (les
+ * premiers rôles d'abord). Un acteur sans photo exploitable n'en a aucune. `progress(fait, total)` suit le calcul ;
+ * `signal` l'arrête entre deux acteurs (WhoAborted) : ce qui est déjà calculé reste pour la pause suivante.
  */
-export async function castPrints(cast: CastPerson[], progress?: (done: number, total: number) => void): Promise<CastRef[]> {
+export async function castPrints(cast: CastPerson[], progress?: (done: number, total: number) => void, signal?: AbortSignal): Promise<CastRef[]> {
   await prepare();
-  let done = 0;
-  // Photos téléchargées en parallèle ; le calcul des empreintes passe de toute façon une par une par le GPU.
-  return Promise.all(cast.map(async (person) => {
-    const prints = (await Promise.all(photosOf(person).map(printOf))).filter((d): d is Float32Array => !!d);
-    const stills = await stillPrints(person, prints);
-    if (progress) progress(++done, cast.length);
-    return { person, descriptors: [...prints, ...stills, ...(learned.get(String(person.id)) || [])] };
-  }));
+  const out: CastRef[] = [];
+  for (let i = 0; i < cast.length; i++) {
+    check(signal);
+    prefetch(cast.slice(i + 1, i + 1 + PREFETCH));
+    out.push(await refOf(cast[i]));
+    if (progress) progress(i + 1, cast.length);
+  }
+  check(signal);
+  return out;
+}
+
+let warming = 0;
+
+/**
+ * Pendant la lecture : empreintes des portraits du casting calculées en arrière-plan, un acteur à la fois avec une pause
+ * entre deux, pour que la première pause réponde tout de suite. Ce sont les photos publiques TMDB des acteurs, jamais
+ * l'image du film (analysée seulement à la pause). Mémoire seulement, oubliée à la fermeture (forget). `alive()` faux :
+ * on s'arrête (lecteur fermé, onglet caché).
+ */
+export async function warm(cast: CastPerson[], alive: () => boolean): Promise<void> {
+  const id = ++warming;
+  const at = epoch;
+  await prepare();
+  for (const person of cast) {
+    if (id !== warming || at !== epoch || !alive()) return;
+    await Promise.all(photosOf(person).map(printOf));
+    await new Promise((r) => setTimeout(r, WARM_GAP_MS));
+  }
 }
 
 /** L'image de la vidéo ne peut pas être lue (source d'une autre origine sans CORS) : on bascule sur le casting complet. */
@@ -249,17 +366,20 @@ function leveled(frame: HTMLCanvasElement): HTMLCanvasElement {
  * niveaux corrigés (scènes sombres) ; l'empreinte est prise sur celle-ci et sur l'image d'origine, la comparaison retient
  * la plus proche (une image bien exposée n'est pas abîmée par la correction).
  */
-export async function facesIn(frame: HTMLCanvasElement): Promise<FaceFound[]> {
+export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal): Promise<FaceFound[]> {
   await prepare();
+  check(signal);
   const input = leveled(frame);
-  let found = await faceapi.detectAllFaces(input, detector()).withFaceLandmarks();
-  if (!found.length) found = await faceapi.detectAllFaces(input, fallbackDetector()).withFaceLandmarks();
+  let found = await inLane(async () => faceapi.detectAllFaces(input, detector()).withFaceLandmarks());
+  check(signal);
+  if (!found.length) found = await inLane(async () => faceapi.detectAllFaces(input, fallbackDetector()).withFaceLandmarks());
   const out: FaceFound[] = [];
   for (const f of found) {
+    check(signal);
     const b = f.detection.box;
     if (b.width < MIN_FACE_PX || b.height < MIN_FACE_PX) continue;
-    const descriptor = await printAt(input, f);
-    const alt = input === frame ? [] : [await printAt(frame, f)];
+    const descriptor = await inLane(() => printAt(input, f));
+    const alt = input === frame ? [] : [await inLane(() => printAt(frame, f))];
     out.push({ box: { x: b.x, y: b.y, width: b.width, height: b.height }, descriptor, alt });
   }
   return out;
@@ -305,6 +425,8 @@ export async function frameFromJpeg(base64: string): Promise<HTMLCanvasElement> 
 
 /** Fermeture du lecteur : on oublie toutes les empreintes calculées. */
 export function forget(): void {
+  epoch++;
+  images.clear();
   photoPrints.clear();
   stillFaces.clear();
   learned.clear();

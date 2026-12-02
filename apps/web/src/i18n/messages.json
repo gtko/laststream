@@ -4130,6 +4130,9 @@
  "C’est résilié : plus aucun prélèvement. Ton accès reste ouvert jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
  ],
+ "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": [
+  "src/player/whoView.ts"
+ ],
  "C’est un match !": [
   "src/ui/pickSwipe.js"
  ],
