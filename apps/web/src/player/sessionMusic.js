@@ -1,9 +1,12 @@
 /* « C'est quoi cette musique ? » (LAST-1722) côté session : bouton, ouverture du panneau, fermeture à la reprise. Le moteur
  * (music/scene.ts, empreintes, mediabunny) et le panneau ne sont chargés qu'au premier clic. */
+// Le moteur reçoit d'ici tout ce qui vient de l'app (adresses lastAddon, lecture par plages) : il n'importe rien de l'app
+// lui-même, sinon le découpage des modules du démarrage change et le budget de démarrage grossit.
 import { S } from './sessionState.js';
 import { fetchFull } from '../ui/ficheModel.js';
 import { getRegion } from '../data/prefs';
-import { isAndroidApp } from '../data/config';
+import { api } from '../data/lt';
+import { isAndroidApp, ltUrl } from '../data/config';
 import { createRangeFetch, parseDebridUrl } from '../sources/debrid/http';
 import { connectShell, isShellEnvironment, openExternal } from './shell';
 
@@ -12,6 +15,16 @@ export function musicAvailable(p) {
   if (!p || !p.engine || p.addon || !p.req || (p.req.type !== 'movie' && p.req.type !== 'tv') || p.req.id == null) return false;
   if (p.engine.kind !== 'html' && p.engine.kind !== 'mpv') return false;
   return typeof OfflineAudioContext === 'function' && typeof AudioDecoder === 'function';
+}
+
+/** Titre lu, tel que lastAddon cherche sa bande originale (fiche du lecteur, sinon fiche chargée, en cache le plus souvent). */
+async function musicTitle(p) {
+  const req = p.req;
+  const m = p.model && p.model.name ? p.model : await fetchFull(req.type, req.id).catch(() => null);
+  return {
+    type: req.type, id: req.id, name: (m && m.name) || '', original: (m && m.original) || '', year: (m && m.year) || '',
+    season: p.cur ? p.cur.season : 0, episode: p.cur ? p.cur.episode : 0, country: getRegion().code,
+  };
 }
 
 let rangeHttp = null;
@@ -69,16 +82,12 @@ export async function toggleMusic() {
   S.musicAt = at;
   const [{ openMusic, musicHints }, scene] = await Promise.all([import('../music/musicView'), import('../music/scene')]);
   if (S.P !== p || isMusicOpen()) return;
-  const req = p.req;
   S.music = openMusic(S.ui.root, {
     title: (p.model && p.model.name) || '',
     run: async (progress, signal) => {
-      const m = p.model && p.model.name ? p.model : await fetchFull(req.type, req.id).catch(() => null);
-      const title = {
-        type: req.type, id: req.id, name: (m && m.name) || '', original: (m && m.original) || '', year: (m && m.year) || '',
-        season: p.cur ? p.cur.season : 0, episode: p.cur ? p.cur.episode : 0, country: getRegion().code,
-      };
-      return scene.recognize(title, sceneSource(p), at, progress, signal);
+      const title = await musicTitle(p);
+      const lt = { soundtrack: (path, params) => api(path, params), previewUrl: (u) => ltUrl('music/preview', { u }) };
+      return scene.recognize(lt, title, sceneSource(p), at, progress, signal);
     },
     hints: () => {
       const s = p.subs;

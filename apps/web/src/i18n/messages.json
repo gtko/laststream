@@ -1076,6 +1076,7 @@
   "src/ui/invites.js"
  ],
  "Annuler": [
+  "src/player/clipView.ts",
   "src/player/markbar.ts",
   "src/player/notesView.ts",
   "src/player/panels.js",
@@ -1177,6 +1178,7 @@
   "src/ui/socialProfile.js"
  ],
  "Aperçu": [
+  "src/player/clipView.ts",
   "src/player/ui.js",
   "src/ui/admin/account-drawer.js",
   "src/ui/avatar-studio.js",
@@ -1188,6 +1190,9 @@
  ],
  "Aperçu de ton profil": [
   "src/ui/socialProfile.js"
+ ],
+ "Aperçu du clip": [
+  "src/player/clipView.ts"
  ],
  "Aperçu du profil": [
   "src/ui/profile-editor.js"
@@ -2650,6 +2655,9 @@
  "Cet ami ne regarde plus": [
   "src/player/sessionSocial.js"
  ],
+ "Cet appareil ne sait pas encoder de vidéo. Essaie avec Chrome, Edge ou l’application.": [
+  "src/player/clipView.ts"
+ ],
  "Cet avatar n'est pas disponible pour un profil enfant : choisis-en un autre.": [
   "src/ui/profile-editor.js"
  ],
@@ -3357,6 +3365,9 @@
  "Clip": [
   "src/data/trailers.ts"
  ],
+ "Clip enregistré : {name}": [
+  "src/player/clipView.ts"
+ ],
  "Clique sur « Autoriser ». Cette page se met à jour toute seule.": [
   "src/ui/settings-media.js"
  ],
@@ -4048,6 +4059,9 @@
  "Création de ton compte…": [
   "src/ui/referral-join.js"
  ],
+ "Création du clip… {v} %": [
+  "src/player/clipView.ts"
+ ],
  "Création du compte…": [
   "src/ui/auth-ui.js"
  ],
@@ -4078,6 +4092,9 @@
  "Créer et ajouter": [
   "src/ui/shareDialog.js"
  ],
+ "Créer le clip": [
+  "src/player/clipView.ts"
+ ],
  "Créer le groupe": [
   "src/ui/socialConvList.js"
  ],
@@ -4093,6 +4110,9 @@
  "Créer mon compte": [
   "src/ui/auth-ui.js",
   "src/ui/referral-join.js"
+ ],
+ "Créer un clip": [
+  "src/player/clipView.ts"
  ],
  "Créer un compte": [
   "src/ui/auth-ui.js"
@@ -4273,6 +4293,9 @@
  ],
  "De profil": [
   "src/player/whoView.ts"
+ ],
+ "De {start} à {end}": [
+  "src/player/clipView.ts"
  ],
  "Debrid-Link": [
   "src/sources/info.ts"
@@ -4745,8 +4768,17 @@
  "Début de l’extrait": [
   "src/ui/shareDialog.js"
  ],
+ "Début du clip": [
+  "src/player/clipView.ts"
+ ],
  "Début du segment": [
   "src/player/markbar.ts"
+ ],
+ "Décaler le clip de 5 secondes plus tard": [
+  "src/player/clipView.ts"
+ ],
+ "Décaler le clip de 5 secondes plus tôt": [
+  "src/player/clipView.ts"
  ],
  "Décennie": [
   "src/data/featured.ts",
@@ -5245,6 +5277,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Enregistrer": [
+  "src/player/clipView.ts",
   "src/player/notesView.ts",
   "src/ui/admin/services.js",
   "src/ui/admin/system.js",
@@ -5342,6 +5375,9 @@
   "src/ui/shareModel.js",
   "src/ui/socialChat.js",
   "src/ui/socialConvThread.js"
+ ],
+ "Envoyer ce moment à un ami": [
+  "src/player/clipView.ts"
  ],
  "Envoyer le sondage": [
   "src/ui/socialConvThread.js"
@@ -5650,6 +5686,7 @@
   "index.html",
   "src/music/musicView.ts",
   "src/player/cinemaView.ts",
+  "src/player/clipView.ts",
   "src/player/externalScreen.js",
   "src/player/miniview.js",
   "src/player/offlinePlay.ts",
@@ -5664,6 +5701,7 @@
   "src/ui/feedback.js",
   "src/ui/household.js",
   "src/ui/invites.js",
+  "src/ui/previously.js",
   "src/ui/retro.js",
   "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
@@ -5929,6 +5967,9 @@
   "src/player/sessionTick.js",
   "src/ui/shareDialog.js"
  ],
+ "Fin du clip": [
+  "src/player/clipView.ts"
+ ],
  "Fin du segment": [
   "src/player/markbar.ts"
  ],
@@ -5968,6 +6009,9 @@
  ],
  "Forcés": [
   "src/ui/tvControls.js"
+ ],
+ "Format": [
+  "src/player/clipView.ts"
  ],
  "Format incertain : transcodage par le serveur.": [
   "src/player/engine.ts"
@@ -6038,6 +6082,9 @@
  ],
  "Fun emoji": [
   "src/data/avatars.ts"
+ ],
+ "GIF": [
+  "src/player/clipView.ts"
  ],
  "Gale": [
   "src/data/avatars.ts"
@@ -6577,6 +6624,9 @@
  "Impossible de rejoindre le salon.": [
   "src/ui/partylobby.js"
  ],
+ "Impossible de relire ce passage depuis la source. Essaie une autre source.": [
+  "src/player/clipView.ts"
+ ],
  "Impossible de retirer ce titre": [
   "src/ui/ctxmenu.js"
  ],
@@ -6588,6 +6638,9 @@
  ],
  "Impossible d’obtenir le fichier pour le moment.": [
   "src/downloads/viewModel.ts"
+ ],
+ "Impossible d’ouvrir la création de clip.": [
+  "src/player/sessionClip.js"
  ],
  "Impossible d’ouvrir le dossier : mets l’application à jour, ou ouvre-le depuis l’explorateur.": [
   "src/ui/downloads.js"
@@ -6609,6 +6662,9 @@
   "src/player/engine.ts",
   "src/player/sessionActions.js",
   "src/player/tracks.ts"
+ ],
+ "Incruster les sous-titres": [
+  "src/player/clipView.ts"
  ],
  "Inde": [
   "src/ui/discover.js"
@@ -7207,6 +7263,9 @@
  "La rétrospective compte les films et les épisodes lus dans Laststream cette année. Les titres seulement marqués « vu » n’y figurent pas.": [
   "src/ui/retro.js"
  ],
+ "La saison {season} en bref": [
+  "src/ui/previously.js"
+ ],
  "La soirée doit avoir lieu dans les 90 prochains jours.": [
   "src/data/eveningForm.ts"
  ],
@@ -7305,6 +7364,9 @@
  ],
  "Lancer une watch party avec {name}": [
   "src/ui/socialConvThread.js"
+ ],
+ "Lancer {ep}": [
+  "src/ui/previously.js"
  ],
  "Langue": [
   "src/player/sessionActions.js",
@@ -7430,6 +7492,9 @@
  "Le choix sera proposé au prochain téléchargement": [
   "src/ui/settings-downloads.js"
  ],
+ "Le clip n’a pas pu être créé. Réessaie.": [
+  "src/player/clipView.ts"
+ ],
  "Le code PIN compte 4 chiffres.": [
   "src/ui/profile-editor.js"
  ],
@@ -7493,6 +7558,9 @@
  ],
  "Le fichier téléchargé ne se lit pas{v}. Supprime-le puis retélécharge-le depuis Téléchargements.": [
   "src/player/offlinePlay.ts"
+ ],
+ "Le format vidéo de cette source ne peut pas être découpé sur cet appareil. Essaie une autre source.": [
+  "src/player/clipView.ts"
  ],
  "Le forum attend son premier sujet. Une question, un bug, une idée : lance-toi !": [
   "src/ui/forum.js"
@@ -7981,6 +8049,9 @@
  "Les comptes sélectionnés ne pourront plus se connecter et leurs sessions seront révoquées immédiatement. Le propriétaire ne peut pas être suspendu.": [
   "src/ui/admin/users.js"
  ],
+ "Les derniers épisodes": [
+  "src/ui/previously.js"
+ ],
  "Les deux mots de passe ne sont pas identiques.": [
   "src/data/reset.ts"
  ],
@@ -8374,6 +8445,9 @@
  "Lire le forum de la communauté": [
   "src/ui/subscribe-ui.js"
  ],
+ "Lire le résumé": [
+  "src/ui/previously.js"
+ ],
  "Lire l’historique": [
   "src/ui/migration.js"
  ],
@@ -8479,6 +8553,9 @@
  ],
  "Lyra": [
   "src/data/avatars.ts"
+ ],
+ "Là où tu t’es arrêté": [
+  "src/ui/previously.js"
  ],
  "Léger": [
   "src/data/pick.ts"
@@ -8598,6 +8675,9 @@
  ],
  "MP3 · audio compressé": [
   "src/sources/badges.ts"
+ ],
+ "MP4, avec le son": [
+  "src/player/clipView.ts"
  ],
  "Ma Freebox": [
   "src/ui/settings-tv.js"
@@ -10037,6 +10117,7 @@
   "src/ui/sourceCatalog.js"
  ],
  "Partager": [
+  "src/player/clipView.ts",
   "src/player/ui.js",
   "src/ui/ctxmenu.js",
   "src/ui/fragments.js",
@@ -10117,6 +10198,9 @@
  "Pas de ressource « stream »": [
   "src/ui/settings-sources.js"
  ],
+ "Pas de résumé disponible pour cette série.": [
+  "src/ui/previously.js"
+ ],
  "Pas de résumé pour ce titre.": [
   "src/player/whoView.ts"
  ],
@@ -10125,6 +10209,9 @@
  ],
  "Pas de source en {room} : lecture en": [
   "src/party/sourceChoice.ts"
+ ],
+ "Pas de sous-titre affiché": [
+  "src/player/clipView.ts"
  ],
  "Pas de sous-titres": [
   "src/player/langPolicy.ts"
@@ -10231,7 +10318,8 @@
  ],
  "Passer": [
   "src/remote/phone.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.js",
+  "src/ui/previously.js"
  ],
  "Passer la scène post-générique": [
   "src/player/skip.ts"
@@ -10244,6 +10332,9 @@
  ],
  "Passer le récapitulatif": [
   "src/ui/settings.js"
+ ],
+ "Passer le résumé": [
+  "src/ui/previously.js"
  ],
  "Passer les épisodes filler (anime)": [
   "src/ui/settings.js"
@@ -10867,6 +10958,12 @@
   "src/ui/feedback.js",
   "src/ui/forum.js"
  ],
+ "Précédemment": [
+  "src/ui/previously.js"
+ ],
+ "Précédemment, sans spoiler": [
+  "src/ui/previously.js"
+ ],
  "Préfixe": [
   "src/ui/admin/platform.js"
  ],
@@ -10882,6 +10979,9 @@
  "Préparation de la saison": [
   "src/ui/downloadBtn.js"
  ],
+ "Préparation du clip…": [
+  "src/player/clipView.ts"
+ ],
  "Préparation du code…": [
   "src/ui/remoteDialog.js"
  ],
@@ -10894,6 +10994,9 @@
  ],
  "Préparation du lien…": [
   "src/player/sessionPlay.js"
+ ],
+ "Préparation du résumé…": [
+  "src/ui/previously.js"
  ],
  "Préparation du téléchargement… Cet onglet se fermera de lui-même, ou affichera la vidéo : utilise alors « Enregistrer sous ».": [
   "src/downloads/webSave.ts"
@@ -11213,6 +11316,9 @@
  "Rappel retiré": [
   "src/ui/events.js"
  ],
+ "Rappel sans spoiler, jusqu’à {ep} exclu.": [
+  "src/ui/previously.js"
+ ],
  "Rappel tard le soir": [
   "src/ui/settings.js"
  ],
@@ -11450,6 +11556,9 @@
  ],
  "Redemander": [
   "src/ui/settings-downloads.js"
+ ],
+ "Refaire un clip": [
+  "src/player/clipView.ts"
  ],
  "Refuser": [
   "src/ui/eveningCard.js"
@@ -11825,6 +11934,7 @@
   "src/ui/socialCard.js"
  ],
  "Retour": [
+  "src/player/clipView.ts",
   "src/player/externalScreen.js",
   "src/remote/phone.ts",
   "src/ui/avatar-studio.js",
@@ -12642,6 +12752,9 @@
  "Sans invitation": [
   "src/ui/admin/users.js",
   "src/ui/shareDialog.js"
+ ],
+ "Sans le son : le format audio de cette source n’est pas pris en charge ici.": [
+  "src/player/clipView.ts"
  ],
  "Sans limite": [
   "src/ui/admin/system.js",
@@ -13581,6 +13694,9 @@
  "S{s} · É{e}": [
   "src/ui/retro.js"
  ],
+ "S{s} É{e}": [
+  "src/ui/previously.js"
+ ],
  "SÉANCE QUAND TU VEUX": [
   "src/ui/referral-join.js"
  ],
@@ -14223,6 +14339,9 @@
  "Ton choix n’a pas pu être envoyé.": [
   "src/ui/pickSwipe.js"
  ],
+ "Ton clip est prêt": [
+  "src/player/clipView.ts"
+ ],
  "Ton compte Plex donne accès à plusieurs serveurs. Tu pourras ajouter les autres ensuite.": [
   "src/ui/settings-media.js"
  ],
@@ -14452,6 +14571,9 @@
  ],
  "Tout réinitialiser": [
   "src/ui/homeprefs.js"
+ ],
+ "Tout se fait sur cet appareil : rien n’est envoyé à un serveur.": [
+  "src/player/clipView.ts"
  ],
  "Tout supprimer": [
   "src/ui/downloads.js",
@@ -14808,6 +14930,9 @@
  ],
  "Tu suis {title}": [
   "src/ui/follows.js"
+ ],
+ "Tu t’es arrêté il y a {duree}.": [
+  "src/ui/previously.js"
  ],
  "Tu utilises Stremio ? Ajoute l’adresse de tes extensions (addons) : elles cherchent des sources pour chaque film et série. Ton débrideur se règle dans l’extension elle-même.": [
   "src/ui/settings.js"
@@ -15352,6 +15477,7 @@
   "src/ui/admin/platform.js"
  ],
  "Vidéo": [
+  "src/player/clipView.ts",
   "src/player/sessionActions.js",
   "src/ui/events.js",
   "src/ui/guestplayer.js",
@@ -16274,6 +16400,9 @@
  "mars": [
   "src/ui/retro.js"
  ],
+ "maximum": [
+  "src/player/clipView.ts"
+ ],
  "message reçu": [
   "src/player/cinemaView.ts"
  ],
@@ -16357,6 +16486,9 @@
  ],
  "plus de 99 h": [
   "src/downloads/speed.ts"
+ ],
+ "plus d’un an": [
+  "src/ui/previously.js"
  ],
  "pour aller plus loin, sans plafond": [
   "src/ui/subscribe-ui.js"
@@ -16448,6 +16580,9 @@
  ],
  "sans compte : {slots} place{v}, 12 h": [
   "src/ui/partylobby.js"
+ ],
+ "sans le son, plus petit": [
+  "src/player/clipView.ts"
  ],
  "sans limite": [
   "src/ui/forum.js"
@@ -17010,7 +17145,8 @@
   "src/party/compat.ts"
  ],
  "{n} jour\u0005{n} jours": [
-  "src/ui/forum.js"
+  "src/ui/forum.js",
+  "src/ui/previously.js"
  ],
  "{n} jours de séances": [
   "src/ui/retro.js"
@@ -17023,6 +17159,9 @@
  ],
  "{n} min": [
   "src/ui/util.js"
+ ],
+ "{n} mois\u0005{n} mois": [
+  "src/ui/previously.js"
  ],
  "{n} nouveaux épisodes": [
   "src/ui/tiles.js",
@@ -17053,6 +17192,9 @@
   "src/player/whoView.ts",
   "src/ui/fiche.js",
   "src/ui/hover.js"
+ ],
+ "{n} semaine\u0005{n} semaines": [
+  "src/ui/previously.js"
  ],
  "{n} spectateur\u0005{n} spectateurs": [
   "src/ui/forum.js"
@@ -17224,6 +17366,9 @@
  ],
  "{title} · ouvrir": [
   "src/ui/socialConvDom.js"
+ ],
+ "{title} · {max} s maximum": [
+  "src/player/clipView.ts"
  ],
  "{title} à {pos} sur Laststream": [
   "src/ui/shareModel.js"
@@ -17579,6 +17724,9 @@
  ],
  "Âme curieuse": [
   "src/data/retro.ts"
+ ],
+ "Ça fait {duree} : un petit rappel sans spoiler avant {ep} ?": [
+  "src/ui/previously.js"
  ],
  "Ça prend du temps… {v} ({attempt}/{max})": [
   "src/player/sessionPlay.js"

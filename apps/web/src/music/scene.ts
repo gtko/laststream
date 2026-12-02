@@ -4,8 +4,6 @@
  * miniatures) et comparé. Rien n'est envoyé : le son de la scène ne quitte pas l'appareil. Chargé au premier usage seulement.
  */
 import { ALL_FORMATS, AudioBufferSink, CustomSource, Input } from 'mediabunny';
-import { api } from '../data/lt';
-import { ltUrl } from '../data/config';
 import { ByteSource } from '../thumbs/bytes';
 import { directFetchRange, type FetchFn } from '../thumbs/direct';
 import { FingerprintIndex, identify, SAMPLE_RATE, type MatchScore } from './fingerprint';
@@ -24,6 +22,15 @@ export interface SoundtrackTrack {
 interface SoundtrackAlbum { name: string; artist: string; url: string | null; artwork: string | null; year: number | null }
 
 interface Soundtrack { albums: SoundtrackAlbum[]; tracks: SoundtrackTrack[] }
+
+/**
+ * Accès à lastAddon, fournis par la session : ce module n'importe rien de l'app (sinon le découpage des modules du démarrage
+ * change et le budget de démarrage grossit).
+ */
+export interface MusicLt {
+  soundtrack(path: string, params: Record<string, string>): Promise<Soundtrack>;
+  previewUrl(url: string): string;
+}
 
 /** Le titre lu, tel que lastAddon le cherche. */
 export interface MusicTitle {
@@ -49,8 +56,8 @@ const prepared = new Map<string, Prepared>();
 
 const titleKey = (t: MusicTitle) => `${t.type}:${t.id}:${t.type === 'tv' ? `${t.season ?? 0}:${t.episode ?? 0}` : ''}:${t.country}`;
 
-function soundtrackOf(t: MusicTitle): Promise<Soundtrack> {
-  return api<Soundtrack>(`music/${t.type}/${t.id}`, {
+function soundtrackOf(lt: MusicLt, t: MusicTitle): Promise<Soundtrack> {
+  return lt.soundtrack(`music/${t.type}/${t.id}`, {
     q: t.name, oq: t.original || '', y: t.year ? String(t.year) : '', country: t.country,
     ...(t.type === 'tv' ? { s: String(t.season ?? 0), e: String(t.episode ?? 0) } : {}),
   });
@@ -69,8 +76,8 @@ async function toMono(buffer: AudioBuffer): Promise<Float32Array> {
 }
 
 /** Extrait iTunes relayé par lastAddon, décodé en mono 8 kHz. */
-async function previewPcm(url: string, signal?: AbortSignal): Promise<Float32Array> {
-  const res = await fetch(ltUrl('music/preview', { u: url }), { signal });
+async function previewPcm(lt: MusicLt, url: string, signal?: AbortSignal): Promise<Float32Array> {
+  const res = await fetch(lt.previewUrl(url), { signal });
   if (!res.ok) throw new Error('preview_' + res.status);
   return decodeAudio(await res.arrayBuffer());
 }
@@ -85,11 +92,11 @@ async function decodeAudio(bytes: ArrayBuffer): Promise<Float32Array> {
  * Bande originale du titre et empreintes de ses extraits : demandée une fois par titre, puis gardée. `onTrack` suit l'avancement
  * (morceaux prêts sur le total) ; l'index se remplit au fil des extraits.
  */
-function prepare(t: MusicTitle, onTrack?: (done: number, total: number) => void): Promise<Prepared> {
+function prepare(lt: MusicLt, t: MusicTitle, onTrack?: (done: number, total: number) => void): Promise<Prepared> {
   const key = titleKey(t);
   const known = prepared.get(key);
   if (known) return Promise.resolve(known);
-  return soundtrackOf(t).then((soundtrack) => {
+  return soundtrackOf(lt, t).then((soundtrack) => {
     const again = prepared.get(key);
     if (again) return again;
     const index = new FingerprintIndex();
@@ -99,7 +106,7 @@ function prepare(t: MusicTitle, onTrack?: (done: number, total: number) => void)
     const worker = async () => {
       for (let job = queue.shift(); job; job = queue.shift()) {
         try {
-          const pcm = await previewPcm(job.track.preview as string);
+          const pcm = await previewPcm(lt, job.track.preview as string);
           ids[index.add(pcm)] = job.i;
         } catch { /* extrait illisible : morceau ignoré */ }
         done++;
@@ -160,9 +167,9 @@ export interface SceneResult {
 }
 
 /** Écoute la scène et la compare aux extraits de la bande originale du titre. */
-export async function recognize(t: MusicTitle, source: SceneSource | null, at: number, onTrack?: (done: number, total: number) => void, signal?: AbortSignal): Promise<SceneResult> {
+export async function recognize(lt: MusicLt, t: MusicTitle, source: SceneSource | null, at: number, onTrack?: (done: number, total: number) => void, signal?: AbortSignal): Promise<SceneResult> {
   const [p, scene] = await Promise.all([
-    prepare(t, onTrack),
+    prepare(lt, t, onTrack),
     source ? scenePcm(source, at, signal).then((pcm) => ({ pcm, error: '' }), (e: unknown) => ({ pcm: null, error: e instanceof Error ? e.message : 'unknown' })) : Promise.resolve({ pcm: null, error: 'no_source' }),
   ]);
   await p.ready;

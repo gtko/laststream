@@ -34,6 +34,7 @@ import { externalAction } from './externalScreen.js';
 import { castAction, castSeekBy, castTogglePlay, endCasting, isCasting } from './sessionCast.js';
 import { AUDIO_MODE_LABEL, playView } from './sessionPlay.js';
 import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSocial.js';
+import { clipOpen, closeClip } from './sessionClip.js';
 import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState.js';
 import { nightStored, storeNight } from './nightPref';
 import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
@@ -501,6 +502,11 @@ export function onKey(e) {
     const field = !!(t && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
     if ((e.key === 'i' || e.key === 'I') && !field && !e.ctrlKey && !e.altKey && !e.metaKey && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); expandPlayer(); }
     return;
+  }
+  // Panneau de clip (LAST-1725) : il garde ses touches ; Échap le referme avant de quitter quoi que ce soit.
+  if (clipOpen()) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeClip(); return; }
+    if (t && t.closest('.lp-clip')) return;
   }
   // Échap referme d'abord le marquage de segment (poignées sur la barre).
   // Échap referme le calque « Qui est à l'écran ? » avant de quitter quoi que ce soit.
