@@ -15,12 +15,4 @@
 .lp-dlg-time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; color: var(--accent); padding-top: 2px; min-width: 3.6em; }
 .lp-dlg-text { font-size: 15px; line-height: 1.4; color: var(--soft); display: flex; flex-direction: column; gap: 4px; }
 .lp-dlg-text mark { background: transparent; color: var(--text); font-weight: 700; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
-.lp-dlg-why { font-size: 12.5px; color: var(--dim); }
 .lp-dlg-lang { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--dim); border: 1px solid var(--line-2); border-radius: 6px; padding: 1px 5px; margin-top: 2px; }
-.lp-dlg-ai { display: flex; }
-.lp-dlg-ai:empty { display: none; }
-.lp-dlg-ai-btn { width: 100%; justify-content: center; }
-.lp-dlg-ai-note { margin: 0; font-size: 13px; color: var(--dim); }
-.lp-dlg-ai-note[aria-busy="true"] { animation: lp-dlg-pulse 1.2s ease-in-out infinite; }
-@keyframes lp-dlg-pulse { 50% { opacity: 0.45; } }
-@media (prefers-reduced-motion: reduce) { .lp-dlg-ai-note[aria-busy="true"] { animation: none; } }

@@ -337,34 +337,3 @@ export function dialogClock(sec) {
     const r = s % 60;
     return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(r).padStart(2, '0');
 }
-/**
- * Répliques compactées pour un modèle de langage : une ligne par réplique (texte affichable, tronqué), réunies deux à
- * deux tant que le tout dépasse `maxChars`. `map[i]` : index de la première réplique de la ligne `i`.
- */
-export function compactDialog(cues, maxChars, lineMax = 120) {
-    let lines = [];
-    let map = [];
-    cues.forEach((c, i) => {
-        const t = dialogText(c.text).slice(0, lineMax);
-        if (t) {
-            lines.push(t);
-            map.push(i);
-        }
-    });
-    const size = (l) => l.reduce((n, s) => n + s.length + 8, 0);
-    while (size(lines) > maxChars && lines.length > 1) {
-        const nl = [];
-        const nm = [];
-        for (let i = 0; i < lines.length; i += 2) {
-            nl.push(i + 1 < lines.length ? (lines[i] + ' ' + lines[i + 1]).slice(0, lineMax * 2) : lines[i]);
-            nm.push(map[i]);
-        }
-        if (size(nl) >= size(lines))
-            break;
-        lines = nl;
-        map = nm;
-        if (lineMax < 400)
-            lineMax *= 2;
-    }
-    return { lines, map };
-}

@@ -1,6 +1,6 @@
 /* Recherche dans les dialogues du lecteur (LAST-1723) : sources de répliques, fusion des résultats, choix des pistes à
  * lire, surlignage. Logique pure, testée ; le moteur de recherche floue est partagé avec le serveur. */
-import { compactDialog, dialogQuery, normalizeDialog, searchDialog, type Cue } from '@laststream/protocol/dialog';
+import { normalizeDialog, searchDialog, type Cue } from '@laststream/protocol/dialog';
 
 /** Répliques d'une piste et leur calage sur la vidéo : position = début × `rate` + `offset`. */
 export interface DialogSource {
@@ -17,14 +17,10 @@ export interface DialogResult {
   score: number;
   lang: string;
   matched: string[];
-  /** Raison donnée par l'IA (repli), sinon vide. */
-  why: string;
 }
 
 /** Deux résultats à moins de cet écart (secondes) sont le même moment, dans deux langues. */
 const SAME_MOMENT = 4;
-/** Score à partir duquel la recherche floue a trouvé : l'IA n'est pas proposée d'office. */
-const STRONG_SCORE = 0.75;
 
 export const videoTime = (src: Pick<DialogSource, 'offset' | 'rate'>, cueStart: number): number => Math.max(0, cueStart * (src.rate > 0 ? src.rate : 1) + src.offset);
 
@@ -33,7 +29,7 @@ export function findInSources(sources: readonly DialogSource[], query: string, l
   const all: DialogResult[] = [];
   for (const src of sources) {
     for (const h of searchDialog(src.cues, query, { limit })) {
-      all.push({ time: videoTime(src, h.start), text: h.text, score: h.score, lang: src.lang, matched: h.matched, why: '' });
+      all.push({ time: videoTime(src, h.start), text: h.text, score: h.score, lang: src.lang, matched: h.matched });
     }
   }
   all.sort((a, b) => b.score - a.score || a.time - b.time);
@@ -44,32 +40,6 @@ export function findInSources(sources: readonly DialogSource[], query: string, l
     if (out.length >= limit) break;
   }
   return out;
-}
-
-/** Résultats de l'IA (index de lignes compactées) → moments de la vidéo. */
-export function aiResults(src: DialogSource, map: readonly number[], hits: ReadonlyArray<{ i: number; why: string }>): DialogResult[] {
-  const out: DialogResult[] = [];
-  for (const h of hits) {
-    const idx = map[h.i];
-    const cue = idx === undefined ? undefined : src.cues[idx];
-    if (!cue) continue;
-    const next = src.cues[idx + 1];
-    const text = next && next.start - cue.end < 1.5 ? cue.text + ' ' + next.text : cue.text;
-    out.push({ time: videoTime(src, cue.start), text: text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(), score: 0, lang: src.lang, matched: [], why: h.why });
-  }
-  return out;
-}
-
-/** Charge utile du repli IA : répliques compactées sous la limite de corps du serveur (64 ko, marge comprise). */
-export function aiPayload(src: DialogSource, maxChars = 48_000): { lines: string[]; map: number[] } {
-  return compactDialog(src.cues, maxChars);
-}
-
-/** Le repli IA vaut la peine : rien de net trouvé, et la phrase a au moins deux mots. */
-export function wantsAi(query: string, results: readonly DialogResult[]): boolean {
-  const words = normalizeDialog(dialogQuery(query).quote).split(' ').filter(Boolean);
-  if (words.length < 2) return false;
-  return !results.length || results[0].score < STRONG_SCORE;
 }
 
 export interface DialogTrack {

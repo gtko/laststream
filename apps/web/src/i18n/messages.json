@@ -1716,7 +1716,7 @@
  "Aucune requête sur cette période.": [
   "src/ui/admin/platform.js"
  ],
- "Aucune réplique trouvée.": [
+ "Aucune réplique trouvée. Essaie d’autres mots, ou dans la langue d’origine.": [
   "src/player/sessionDialog.js"
  ],
  "Aucune session ouverte.": [
@@ -3060,9 +3060,6 @@
  ],
  "Chercher : Plex, NAS, Drive, débrideur…": [
   "src/ui/settings-media.js"
- ],
- "Chercher avec l’IA (description, autre langue)": [
-  "src/player/sessionDialog.js"
  ],
  "Chercher dans la collection": [
   "src/ui/avatar-studio.js"
@@ -8484,12 +8481,6 @@
  "L’API TV n’est pas encore branchée sur ce serveur.": [
   "src/ui/admin/common.js"
  ],
- "L’IA n’a rien trouvé non plus.": [
-  "src/player/sessionDialog.js"
- ],
- "L’IA parcourt les dialogues…": [
-  "src/player/sessionDialog.js"
- ],
  "L’abonnement de soutien couvre tout ton foyer. Laststream ne fournit aucune extension Stremio : tes sources restent les tiennes. Le code est public sur": [
   "src/ui/subscribe-ui.js"
  ],
@@ -11241,9 +11232,6 @@
   "src/ui/search.js",
   "src/ui/tv.js"
  ],
- "Recherche IA indisponible pour aujourd’hui.": [
-  "src/player/sessionDialog.js"
- ],
  "Recherche TMDB impossible : {message}": [
   "src/data/migration/runner.ts"
  ],
@@ -12232,9 +12220,6 @@
   "src/ui/socialProfile.js",
   "src/ui/socialSidebar.js"
  ],
- "Réessayer avec l’IA": [
-  "src/player/sessionDialog.js"
- ],
  "Réessayer la liaison avec l’hôte": [
   "src/ui/partyjoin.js"
  ],
@@ -12300,7 +12285,7 @@
  "Réplique": [
   "src/ui/search.js"
  ],
- "Réplique ou description de la scène": [
+ "Réplique à chercher": [
   "src/player/sessionDialog.js"
  ],
  "Réplique à {time}": [
@@ -13860,7 +13845,7 @@
  "Tape le préfixe de cache à purger.": [
   "src/ui/admin-palette.js"
  ],
- "Tape une réplique, même approximative, ou décris la scène.": [
+ "Tape une réplique, même approximative, ou quelques mots de la scène.": [
   "src/player/sessionDialog.js"
  ],
  "Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.": [
@@ -17351,7 +17336,7 @@
  "« Idées et demandes »": [
   "src/ui/feedback.js"
  ],
- "« Je suis ton père », ou décris la scène": [
+ "« Je suis ton père »…": [
   "src/player/sessionDialog.js"
  ],
  "« Ne plus proposer » (fiche d’un titre, menu contextuel) le retire de l’accueil ; il apparaît alors ici.": [

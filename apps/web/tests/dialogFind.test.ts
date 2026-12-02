@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aiPayload, aiResults, findInSources, highlightHtml, pickDialogTracks, videoTime, wantsAi, type DialogSource } from '../src/player/dialogFind';
+import { findInSources, highlightHtml, pickDialogTracks, videoTime, type DialogSource } from '../src/player/dialogFind';
 
 const fr: DialogSource = { lang: 'fr', offset: 2, rate: 1, cues: [
   { start: 10, end: 12, text: 'Luke, je suis ton père.' },
@@ -21,21 +21,6 @@ describe('findInSources', () => {
     const r = findInSources([fr, en], 'may the force be with you');
     expect(r[0].lang).toBe('en');
     expect(r[0].time).toBeCloseTo(102.6, 1);
-  });
-});
-
-describe('repli IA', () => {
-  it('proposé quand rien de net, pas pour un mot seul', () => {
-    expect(wantsAi('la scène du combat final', [])).toBe(true);
-    expect(wantsAi('rosebud', [])).toBe(false);
-    expect(wantsAi('je suis ton père', findInSources([fr], 'je suis ton père'))).toBe(false);
-  });
-  it('index de lignes → moments', () => {
-    const { lines, map } = aiPayload(fr);
-    expect(lines).toEqual(['Luke, je suis ton père.', 'Que la force soit avec toi.']);
-    expect(aiResults(fr, map, [{ i: 1, why: 'la bénédiction' }, { i: 9, why: 'hors liste' }])).toEqual([
-      { time: 102, text: 'Que la force soit avec toi.', score: 0, lang: 'fr', matched: [], why: 'la bénédiction' },
-    ]);
   });
 });
 

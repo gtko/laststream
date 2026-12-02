@@ -44,7 +44,7 @@ export function complete(ctx: LtContext, ai: AiSettings, payload: Record<string,
   return completeWithin(ctx, ai, AI_TIMEOUT_MS, payload);
 }
 
-export async function completeWithin(ctx: LtContext, ai: AiSettings, timeoutMs: number, payload: Record<string, unknown>): Promise<string> {
+async function completeWithin(ctx: LtContext, ai: AiSettings, timeoutMs: number, payload: Record<string, unknown>): Promise<string> {
   const json = await getJson(
     ctx,
     OPENROUTER_URL,
@@ -225,7 +225,7 @@ const RESOLVE_CONCURRENCY = 6;
 const TOKENS_PER_ITEM = 60;
 const RECOMMEND_TOKENS_PER_ITEM = 75;
 
-export interface Suggestion {
+interface Suggestion {
   title: string;
   year: number | null;
   type: 'movie' | 'tv';
@@ -606,7 +606,7 @@ const VIBE_SYSTEM =
   'avis fournis. Pas de genre seul (« comédie »), pas de note, pas de titre, sans texte autour.';
 
 /** Nom d'une langue pour le prompt (code BCP 47 accepté par tmdbRef). */
-export function languageName(lang: string): string {
+function languageName(lang: string): string {
   try {
     return new Intl.DisplayNames(['fr'], { type: 'language' }).of(lang) ?? lang;
   } catch {
@@ -731,7 +731,7 @@ function describeLanguageOf(body: Record<string, unknown>): string {
 }
 
 /** Résolution TMDB tolérante : l'année donnée par le modèle est parfois décalée d'un an, on réessaie sans elle. */
-export async function resolveLoose(ctx: LtContext, token: string, item: Suggestion, lang: string): Promise<Record<string, unknown> | null> {
+async function resolveLoose(ctx: LtContext, token: string, item: Suggestion, lang: string): Promise<Record<string, unknown> | null> {
   const search = async (withYear: boolean): Promise<Record<string, unknown>[]> => {
     const params: Record<string, string> = { query: item.title, include_adult: 'false', language: lang };
     if (withYear && item.year !== null) params[item.type === 'tv' ? 'first_air_date_year' : 'year'] = String(item.year);

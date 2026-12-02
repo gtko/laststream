@@ -54,11 +54,3 @@ export interface DialogSearchOptions {
 export declare function searchDialog(cues: readonly Cue[], query: string, opts?: DialogSearchOptions): DialogHit[];
 /** Position lisible : « 42:10 » ou « 1:42:10 ». */
 export declare function dialogClock(sec: number): string;
-/**
- * Répliques compactées pour un modèle de langage : une ligne par réplique (texte affichable, tronqué), réunies deux à
- * deux tant que le tout dépasse `maxChars`. `map[i]` : index de la première réplique de la ligne `i`.
- */
-export declare function compactDialog(cues: readonly Cue[], maxChars: number, lineMax?: number): {
-    lines: string[];
-    map: number[];
-};

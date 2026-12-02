@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compactDialog, dialogClock, dialogQuery, looksLikeQuote, normalizeDialog, parseSubtitles, searchDialog, wordSimilarity } from '../src/dialog.js';
+import { dialogClock, dialogQuery, looksLikeQuote, normalizeDialog, parseSubtitles, searchDialog, wordSimilarity } from '../src/dialog.js';
 
 const SRT = `1
 00:01:00,000 --> 00:01:02,000
@@ -120,11 +120,5 @@ describe('aide', () => {
   it('dialogClock', () => {
     expect(dialogClock(68.2)).toBe('1:08');
     expect(dialogClock(6130)).toBe('1:42:10');
-  });
-  it('compactDialog réduit sous la limite', () => {
-    const many = Array.from({ length: 400 }, (_, i) => ({ start: i, end: i + 1, text: 'Une réplique assez longue numéro ' + i }));
-    const { lines, map } = compactDialog(many, 6000);
-    expect(lines.join('').length).toBeLessThan(6000);
-    expect(map[1]).toBeGreaterThan(1);
   });
 });
