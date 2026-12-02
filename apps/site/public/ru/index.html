@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="ru",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Перейти к содержимому</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Цены</p>
-        <h2 id="tarif-title" class="display prix">2 € в месяц<span class="prix-dot">.</span></h2>
-        <p class="lead">Оплата раз в год, 24 €, на всё домохозяйство. Код открыт: любой может запустить его дома.</p>
+        <p class="eyebrow" id="tarif-k">Цены</p>
+        <h2 class="display prix" data-tarifs-prix>2 € в месяц<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Оплата раз в год, 24 €, на всё домохозяйство. Код открыт: любой может запустить его дома.</p>
+        <h2 class="display prix" data-tarifs-bientot>Скоро<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Платное предложение Laststream онлайн появится скоро, для всей семьи. Код остаётся открытым: каждый уже сейчас может запустить его дома.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Платное предложение</p>
+          <p class="plan-price"><span>Скоро</span></p>
+          <ul class="checklist plan-list">
+            <li>Профили, медиатека и прогресс синхронизированы на всех ваших экранах.</li>
+            <li>Одна подписка на всё домохозяйство.</li>
+            <li>Друзья, киновечера и совместный просмотр.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Поддержка</p>
           <p class="plan-price"><span>€24</span> в год</p>
           <p class="plan-sub">это 2 € в месяц · Laststream онлайн</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/ru/payment/">Попробовать 48 часов за 0,50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Поддержать, мне нравится</p>
           <p class="plan-price"><span>Ваша цена</span></p>
           <p class="plan-sub">от 24 € в год, без потолка</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Нужен разбор? <a href="/ru/guides/">Читайте руководства <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Как получить аккаунт?</summary><p>Регистрация по приглашению. Спросите у человека, который рассказал вам о Laststream, реферальный билет: у каждого аккаунта их 2. Нет приглашения? Оформите подписку на этой странице: ссылку для регистрации вы получите сразу после оплаты, на экране и по электронной почте.</p></details>
-        <details><summary>Сколько стоит Laststream?</summary><p>Онлайн-сервис стоит 24 € в год (2 € в месяц) — подписка поддержки, которая покрывает всё домохозяйство. Нравится? С кнопкой «Поддержать, мне нравится» вы выбираете свою годовую сумму — от 24 €, без потолка. Если вас пригласил друг, первый год стоит 12 €. Можно также запускать Laststream бесплатно на своём сервере: его код открыт на <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Как получить аккаунт?</summary><p>Регистрация только по приглашению. Попроси реферальный билет у того, кто рассказал тебе о Laststream: у каждого аккаунта их 2.</p></details>
+        <details data-tarifs-bientot><summary>Сколько стоит Laststream?</summary><p>Платное предложение онлайн-сервиса появится скоро. Ты уже сейчас можешь бесплатно запустить Laststream на своём сервере: его код открыт на <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Как получить аккаунт?</summary><p>Регистрация по приглашению. Спросите у человека, который рассказал вам о Laststream, реферальный билет: у каждого аккаунта их 2. Нет приглашения? Оформите подписку на этой странице: ссылку для регистрации вы получите сразу после оплаты, на экране и по электронной почте.</p></details>
+        <details data-tarifs-prix><summary>Сколько стоит Laststream?</summary><p>Онлайн-сервис стоит 24 € в год (2 € в месяц) — подписка поддержки, которая покрывает всё домохозяйство. Нравится? С кнопкой «Поддержать, мне нравится» вы выбираете свою годовую сумму — от 24 €, без потолка. Если вас пригласил друг, первый год стоит 12 €. Можно также запускать Laststream бесплатно на своём сервере: его код открыт на <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Входят ли дополнения или контент в подписку?</summary><p>Нет. Laststream не предоставляет и не устанавливает дополнения Stremio и не размещает контент. Подписка оплачивает сервис: аккаунты, синхронизацию, приложения и серверы. Источники вы добавляете сами.</p></details>
         <details><summary>Предоставляет ли Laststream фильмы и сериалы?</summary><p>Нет. Laststream не размещает контент: это плеер и каталог, которые читают расширения, настроенные вами. Вы отвечаете за то, что добавляете, и за соблюдение авторского права в вашей стране.</p></details>
         <details><summary>Следуют ли мои данные за мной с устройства на устройство?</summary><p>Да: прогресс просмотра, списки и настройки синхронизируются с вашим аккаунтом.</p></details>

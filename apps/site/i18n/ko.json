@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "<a href=\"/en/terms/\">약관</a>에 동의하고, 서비스 즉시 이용을 요청하며 14일 청약 철회 기간을 포기합니다. 오늘 48시간 전체 이용을 위해 <span data-today>€0.50</span>를 결제합니다. <time data-trial-date>48시간 후</time> 전에 해지하지 않으면 구독료는 연 <span data-yearly>€24</span>이며 매년 갱신됩니다. 설정에서 언제든지 해지할 수 있습니다.",
  "Tick the box to accept the terms.": "약관에 동의하려면 상자를 선택하세요.",
  "or": "또는",
- "today": "오늘"
+ "today": "오늘",
+ "Soon": "곧 출시",
+ "Soon<span class=\"prix-dot\">.</span>": "곧 출시<span class=\"prix-dot\">.</span>",
+ "Paid offer": "유료 요금제",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream 온라인 유료 요금제가 곧 출시됩니다. 온 가족이 함께 쓸 수 있어요. 코드는 계속 공개되며, 누구나 지금 바로 집에서 실행할 수 있습니다.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "가입은 초대로만 가능합니다. Laststream을 알려 준 사람에게 추천 티켓을 요청하세요. 계정마다 2장이 있습니다.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "온라인 서비스의 유료 요금제가 곧 출시됩니다. 지금도 자신의 서버에서 Laststream을 무료로 실행할 수 있어요. 코드는 <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>에 공개되어 있습니다."
 }

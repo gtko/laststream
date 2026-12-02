@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="fi",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Siirry sisältöön</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Hinnoittelu</p>
-        <h2 id="tarif-title" class="display prix">2 €/kk<span class="prix-dot">.</span></h2>
-        <p class="lead">Laskutetaan vuosittain, 24 €, koko taloudelle. Koodi pysyy julkisena: kuka tahansa voi käyttää sitä kotonaan.</p>
+        <p class="eyebrow" id="tarif-k">Hinnoittelu</p>
+        <h2 class="display prix" data-tarifs-prix>2 €/kk<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Laskutetaan vuosittain, 24 €, koko taloudelle. Koodi pysyy julkisena: kuka tahansa voi käyttää sitä kotonaan.</p>
+        <h2 class="display prix" data-tarifs-bientot>Pian<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Laststream verkossa -palvelun maksullinen tarjous tulee pian, koko kotitaloudelle. Koodi pysyy julkisena: kuka tahansa voi jo nyt ajaa sitä kotona.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Maksullinen tarjous</p>
+          <p class="plan-price"><span>Pian</span></p>
+          <ul class="checklist plan-list">
+            <li>Profiilit, kirjasto ja edistyminen synkronoituna kaikilla näytöilläsi.</li>
+            <li>Yksi tilaus koko taloudelle.</li>
+            <li>Ystävät, elokuvaillat ja yhteiskatselut.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Tuki</p>
           <p class="plan-price"><span>24 €</span> vuodessa</p>
           <p class="plan-sub">eli 2 € kuukaudessa · Laststream verkossa</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/fi/payment/">Kokeile 48 tuntia hintaan 0,50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Tuki, rakastan sitä</p>
           <p class="plan-price"><span>Hintasi</span></p>
           <p class="plan-sub">alkaen 24 € vuodessa, ei ylärajaa</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Tarvitsetko ohjeita? <a href="/fi/guides/">Lue oppaat <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Miten saan tilin?</summary><p>Rekisteröityminen tapahtuu kutsulla. Pyydä suosituskutsu henkilöltä, joka kertoi sinulle Laststreamista: jokaisella tilillä on 2. Ei kutsua? Tilaa tällä sivulla: saat rekisteröitymislinkin heti maksun jälkeen, näytölle ja sähköpostiin.</p></details>
-        <details><summary>Mitä Laststream maksaa?</summary><p>Verkkopalvelu maksaa 24 € vuodessa (2 € kuukaudessa) kannattajatilauksena, joka kattaa koko taloutesi. Pidätkö siitä? « Tue, rakastan tätä » -vaihtoehdolla valitset oman vuosisummasi 24 €:sta ylöspäin, ilman ylärajaa. Ystävän kutsumana ensimmäinen vuosi maksaa 12 €. Voit myös käyttää Laststreamia ilmaiseksi omalla palvelimellasi: sen koodi on julkinen <a href="https://github.com/gtko/laststream" rel="noopener">GitHubissa</a>.</p></details>
+        <details data-tarifs-bientot><summary>Miten saan tilin?</summary><p>Rekisteröityminen vain kutsusta. Pyydä suosituslippua henkilöltä, joka kertoi sinulle Laststreamista: jokaisella tilillä on niitä 2.</p></details>
+        <details data-tarifs-bientot><summary>Mitä Laststream maksaa?</summary><p>Verkkopalvelun maksullinen tarjous tulee pian. Voit jo nyt ajaa Laststreamia ilmaiseksi omalla palvelimellasi: sen koodi on julkinen <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>-palvelussa.</p></details>
+        <details data-tarifs-prix><summary>Miten saan tilin?</summary><p>Rekisteröityminen tapahtuu kutsulla. Pyydä suosituskutsu henkilöltä, joka kertoi sinulle Laststreamista: jokaisella tilillä on 2. Ei kutsua? Tilaa tällä sivulla: saat rekisteröitymislinkin heti maksun jälkeen, näytölle ja sähköpostiin.</p></details>
+        <details data-tarifs-prix><summary>Mitä Laststream maksaa?</summary><p>Verkkopalvelu maksaa 24 € vuodessa (2 € kuukaudessa) kannattajatilauksena, joka kattaa koko taloutesi. Pidätkö siitä? « Tue, rakastan tätä » -vaihtoehdolla valitset oman vuosisummasi 24 €:sta ylöspäin, ilman ylärajaa. Ystävän kutsumana ensimmäinen vuosi maksaa 12 €. Voit myös käyttää Laststreamia ilmaiseksi omalla palvelimellasi: sen koodi on julkinen <a href="https://github.com/gtko/laststream" rel="noopener">GitHubissa</a>.</p></details>
         <details><summary>Sisältyykö tilaukseen lisäosia tai sisältöä?</summary><p>Ei. Laststream ei tarjoa eikä asenna Stremio-lisäosia, eikä se isännöi sisältöä. Tilaus maksaa palvelusta: tileistä, synkronoinnista, sovelluksista ja palvelimista. Lisäät itse käyttämäsi lähteet.</p></details>
         <details><summary>Tarjoaako Laststream elokuvia ja TV-sarjoja?</summary><p>Ei. Laststream ei isännöi sisältöä: se on soitin ja katalogi, joka lukee itse määrittämäsi lisäosat. Vastaat itse siitä, mitä lisäät, ja maasi tekijänoikeuslakien noudattamisesta.</p></details>
         <details><summary>Seuraako tietoni minua laitteelta toiselle?</summary><p>Kyllä: toiston edistyminen, listat ja asetukset synkronoidaan tilillesi.</p></details>

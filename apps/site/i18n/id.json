@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Saya menerima <a href=\"/en/terms/\">ketentuan</a>, meminta akses langsung ke layanan, dan melepaskan masa pembatalan 14 hari. Saya membayar <span data-today>€0.50</span> hari ini untuk akses penuh 48 jam. Kecuali saya membatalkan sebelum <time data-trial-date>dalam 48 jam</time>, langganan menjadi <span data-yearly>€24</span> per tahun dan diperpanjang setiap tahun. Bisa dibatalkan kapan saja di pengaturan.",
  "Tick the box to accept the terms.": "Centang kotak untuk menerima ketentuan.",
  "or": "atau",
- "today": "hari ini"
+ "today": "hari ini",
+ "Soon": "Segera hadir",
+ "Soon<span class=\"prix-dot\">.</span>": "Segera hadir<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Penawaran berbayar",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Penawaran berbayar Laststream online segera hadir, untuk seluruh rumah tangga. Kodenya tetap publik: siapa pun sudah bisa menjalankannya di rumah.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Pendaftaran hanya dengan undangan. Minta tiket rujukan kepada orang yang memberitahumu tentang Laststream: setiap akun punya 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Penawaran berbayar layanan online segera hadir. Kamu sudah bisa menjalankan Laststream gratis di servermu sendiri: kodenya publik di <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

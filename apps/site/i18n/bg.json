@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Приемам <a href=\"/en/terms/\">условията</a>, искам незабавен достъп до услугата и се отказвам от 14-дневния срок за отказ. Плащам <span data-today>€0.50</span> днес за 48 часа пълен достъп. Ако не откажа преди <time data-trial-date>след 48 часа</time>, абонаментът става <span data-yearly>€24</span> на година и се подновява всяка година. Може да се откаже по всяко време от настройките.",
  "Tick the box to accept the terms.": "Отметни полето, за да приемеш условията.",
  "or": "или",
- "today": "днес"
+ "today": "днес",
+ "Soon": "Скоро",
+ "Soon<span class=\"prix-dot\">.</span>": "Скоро<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Платена оферта",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Платената оферта на Laststream онлайн идва скоро, за цялото домакинство. Кодът остава публичен: всеки вече може да го пусне у дома си.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Регистрацията е само с покана. Поискай билет за препоръка от човека, който ти е разказал за Laststream: всеки акаунт има 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Платената оферта на онлайн услугата идва скоро. Вече можеш да пуснеш Laststream безплатно на собствения си сървър: кодът му е публичен в <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

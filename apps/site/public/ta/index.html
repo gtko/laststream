@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="ta",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">உள்ளடக்கத்துக்குச் செல்</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">விலை</p>
-        <h2 id="tarif-title" class="display prix">மாதத்துக்கு €2<span class="prix-dot">.</span></h2>
-        <p class="lead">ஆண்டுக்கு ஒருமுறை €24, முழு குடும்பத்துக்கும். குறியீடு பொதுவில் உள்ளது: யாரும் அதை வீட்டில் இயக்கலாம்.</p>
+        <p class="eyebrow" id="tarif-k">விலை</p>
+        <h2 class="display prix" data-tarifs-prix>மாதத்துக்கு €2<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>ஆண்டுக்கு ஒருமுறை €24, முழு குடும்பத்துக்கும். குறியீடு பொதுவில் உள்ளது: யாரும் அதை வீட்டில் இயக்கலாம்.</p>
+        <h2 class="display prix" data-tarifs-bientot>விரைவில்<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Laststream ஆன்லைனின் கட்டண சலுகை விரைவில் வருகிறது, முழு குடும்பத்துக்கும். குறியீடு பொதுவாகவே இருக்கும்: யார் வேண்டுமானாலும் இப்போதே அதை வீட்டில் இயக்கலாம்.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">கட்டண சலுகை</p>
+          <p class="plan-price"><span>விரைவில்</span></p>
+          <ul class="checklist plan-list">
+            <li>சுயவிவரங்கள், நூலகம் மற்றும் முன்னேற்றம் உங்கள் எல்லாத் திரைகளிலும் ஒத்திசைக்கப்படும்.</li>
+            <li>முழு குடும்பத்துக்கும் ஒரு சந்தா.</li>
+            <li>நண்பர்கள், திரைப்பட இரவுகள் மற்றும் ஒன்றாகப் பார்க்கும் நிகழ்வுகள்.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">ஆதரவு</p>
           <p class="plan-price"><span>€24</span> ஆண்டுக்கு</p>
           <p class="plan-sub">மாதத்துக்கு €2 · Laststream ஆன்லைன்</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/ta/payment/">0,50 €க்கு 48 மணிநேரம் முயற்சிக்கவும்</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">ஆதரவு, எனக்குப் பிடித்திருக்கிறது</p>
           <p class="plan-price"><span>உங்கள் விலை</span></p>
           <p class="plan-sub">ஆண்டுக்கு €24 முதல், உச்சவரம்பு இல்லை</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">வழிகாட்டி தேவையா? <a href="/ta/guides/">வழிகாட்டிகளைப் படி <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>கணக்கை எப்படிப் பெறுவது?</summary><p>பதிவு அழைப்பு மூலம் மட்டுமே. Laststream பற்றி உங்களுக்குச் சொன்னவரிடம் பரிந்துரைச் சீட்டு கேளுங்கள்: ஒவ்வொரு கணக்குக்கும் 2 உண்டு. அழைப்பு இல்லையா? இந்தப் பக்கத்திலேயே சந்தா செலுத்துங்கள்: கட்டணம் செலுத்தியவுடன் பதிவு இணைப்பு திரையிலும் மின்னஞ்சலிலும் கிடைக்கும்.</p></details>
-        <details><summary>Laststream-இன் விலை எவ்வளவு?</summary><p>ஆன்லைன் சேவைக்கு ஆண்டுக்கு €24 (மாதத்துக்கு €2), உங்கள் முழு குடும்பத்தையும் உள்ளடக்கும் ஆதரவாளர் சந்தாவாக. பிடித்திருக்கிறதா? “ஆதரவு, எனக்குப் பிடித்திருக்கிறது” மூலம் உங்கள் சொந்த ஆண்டுத் தொகையைத் தேர்ந்தெடுக்கலாம், €24 முதல் உச்சவரம்பு இல்லாமல். நண்பரால் அழைக்கப்பட்டால், உங்கள் முதல் ஆண்டு €12. நீங்கள் உங்கள் சொந்த சேவையகத்தில் Laststream-ஐ இலவசமாகவும் இயக்கலாம்: அதன் குறியீடு <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>-இல் பொதுவில் உள்ளது.</p></details>
+        <details data-tarifs-bientot><summary>கணக்கை எப்படிப் பெறுவது?</summary><p>பதிவு அழைப்பின் மூலம் மட்டுமே. Laststream பற்றி உனக்குச் சொன்னவரிடம் பரிந்துரைச் சீட்டைக் கேள்: ஒவ்வொரு கணக்கிலும் 2 உள்ளன.</p></details>
+        <details data-tarifs-bientot><summary>Laststream-இன் விலை எவ்வளவு?</summary><p>ஆன்லைன் சேவையின் கட்டண சலுகை விரைவில் வருகிறது. நீ இப்போதே உன் சொந்த சர்வரில் Laststream-ஐ இலவசமாக இயக்கலாம்: அதன் குறியீடு <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>-இல் பொதுவில் உள்ளது.</p></details>
+        <details data-tarifs-prix><summary>கணக்கை எப்படிப் பெறுவது?</summary><p>பதிவு அழைப்பு மூலம் மட்டுமே. Laststream பற்றி உங்களுக்குச் சொன்னவரிடம் பரிந்துரைச் சீட்டு கேளுங்கள்: ஒவ்வொரு கணக்குக்கும் 2 உண்டு. அழைப்பு இல்லையா? இந்தப் பக்கத்திலேயே சந்தா செலுத்துங்கள்: கட்டணம் செலுத்தியவுடன் பதிவு இணைப்பு திரையிலும் மின்னஞ்சலிலும் கிடைக்கும்.</p></details>
+        <details data-tarifs-prix><summary>Laststream-இன் விலை எவ்வளவு?</summary><p>ஆன்லைன் சேவைக்கு ஆண்டுக்கு €24 (மாதத்துக்கு €2), உங்கள் முழு குடும்பத்தையும் உள்ளடக்கும் ஆதரவாளர் சந்தாவாக. பிடித்திருக்கிறதா? “ஆதரவு, எனக்குப் பிடித்திருக்கிறது” மூலம் உங்கள் சொந்த ஆண்டுத் தொகையைத் தேர்ந்தெடுக்கலாம், €24 முதல் உச்சவரம்பு இல்லாமல். நண்பரால் அழைக்கப்பட்டால், உங்கள் முதல் ஆண்டு €12. நீங்கள் உங்கள் சொந்த சேவையகத்தில் Laststream-ஐ இலவசமாகவும் இயக்கலாம்: அதன் குறியீடு <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>-இல் பொதுவில் உள்ளது.</p></details>
         <details><summary>சந்தாவில் துணை நிரல்களோ உள்ளடக்கமோ அடங்குமா?</summary><p>இல்லை. Laststream எந்த Stremio துணை நிரல்களையும் வழங்கவோ நிறுவவோ இல்லை, உள்ளடக்கத்தையும் வழங்குவதில்லை. சந்தா சேவைக்குப் பணம் செலுத்துகிறது: கணக்குகள், ஒத்திசைவு, செயலிகள் மற்றும் சேவையகங்கள். நீங்கள் பயன்படுத்தும் மூலங்களை நீங்களே சேர்க்கிறீர்கள்.</p></details>
         <details><summary>Laststream திரைப்படங்களையும் தொடர்களையும் வழங்குகிறதா?</summary><p>இல்லை. Laststream உள்ளடக்கம் எதையும் வழங்குவதில்லை: இது நீங்களே அமைக்கும் துணை நிரல்களைப் படிக்கும் ஒரு பிளேயரும் பட்டியலும் ஆகும். நீங்கள் சேர்ப்பதற்கும், உங்கள் நாட்டில் பதிப்புரிமைச் சட்டங்களை மதிப்பதற்கும் நீங்களே பொறுப்பு.</p></details>
         <details><summary>என் தரவு ஒரு சாதனத்திலிருந்து மற்றொன்றுக்கு என்னுடன் வருமா?</summary><p>ஆம்: இயக்க முன்னேற்றம், பட்டியல்கள் மற்றும் அமைப்புகள் உங்கள் கணக்குடன் ஒத்திசைக்கப்படும்.</p></details>

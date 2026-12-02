@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="ms",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Langkau ke kandungan</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Harga</p>
-        <h2 id="tarif-title" class="display prix">€2 sebulan<span class="prix-dot">.</span></h2>
-        <p class="lead">Dibayar setiap tahun, €24, untuk seluruh isi rumah. Kodnya kekal awam: sesiapa sahaja boleh menjalankannya di rumah.</p>
+        <p class="eyebrow" id="tarif-k">Harga</p>
+        <h2 class="display prix" data-tarifs-prix>€2 sebulan<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Dibayar setiap tahun, €24, untuk seluruh isi rumah. Kodnya kekal awam: sesiapa sahaja boleh menjalankannya di rumah.</p>
+        <h2 class="display prix" data-tarifs-bientot>Akan datang<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Tawaran berbayar Laststream dalam talian akan datang tidak lama lagi, untuk seisi rumah. Kodnya kekal awam: sesiapa sahaja sudah boleh menjalankannya di rumah.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Tawaran berbayar</p>
+          <p class="plan-price"><span>Akan datang</span></p>
+          <ul class="checklist plan-list">
+            <li>Profil, pustaka dan kemajuan disegerakkan merentasi semua skrin anda.</li>
+            <li>Satu langganan untuk seluruh isi rumah.</li>
+            <li>Rakan, malam filem dan parti tontonan.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Sokongan</p>
           <p class="plan-price"><span>€24</span> setahun</p>
           <p class="plan-sub">€2 sebulan · Laststream dalam talian</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/ms/payment/">Cuba 48 jam untuk €0,50</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Sokong, saya suka</p>
           <p class="plan-price"><span>Harga anda</span></p>
           <p class="plan-sub">dari €24 setahun, tanpa had</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Perlukan panduan langkah demi langkah? <a href="/ms/guides/">Baca panduan <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Bagaimana saya mendapat akaun?</summary><p>Pendaftaran adalah melalui jemputan. Minta orang yang memberitahu anda tentang Laststream untuk tiket rujukan: setiap akaun ada 2. Tiada jemputan? Langgan dari halaman ini: anda menerima pautan pendaftaran sejurus selepas pembayaran, pada skrin dan melalui e-mel.</p></details>
-        <details><summary>Berapa harga Laststream?</summary><p>Perkhidmatan dalam talian berharga €24 setahun (€2 sebulan), sebagai langganan penyokong yang meliputi seluruh isi rumah. Suka? Dengan “Sokong, saya suka” anda memilih jumlah tahunan anda sendiri, dari €24 tanpa had. Dijemput oleh rakan, tahun pertama anda ialah €12. Anda juga boleh menjalankan Laststream secara percuma di pelayan anda sendiri: kodnya tersedia awam di <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Bagaimana saya mendapat akaun?</summary><p>Pendaftaran hanya melalui jemputan. Minta tiket rujukan daripada orang yang memberitahu anda tentang Laststream: setiap akaun ada 2.</p></details>
+        <details data-tarifs-bientot><summary>Berapa harga Laststream?</summary><p>Tawaran berbayar perkhidmatan dalam talian akan datang tidak lama lagi. Anda sudah boleh menjalankan Laststream secara percuma pada pelayan anda sendiri: kodnya terbuka di <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Bagaimana saya mendapat akaun?</summary><p>Pendaftaran adalah melalui jemputan. Minta orang yang memberitahu anda tentang Laststream untuk tiket rujukan: setiap akaun ada 2. Tiada jemputan? Langgan dari halaman ini: anda menerima pautan pendaftaran sejurus selepas pembayaran, pada skrin dan melalui e-mel.</p></details>
+        <details data-tarifs-prix><summary>Berapa harga Laststream?</summary><p>Perkhidmatan dalam talian berharga €24 setahun (€2 sebulan), sebagai langganan penyokong yang meliputi seluruh isi rumah. Suka? Dengan “Sokong, saya suka” anda memilih jumlah tahunan anda sendiri, dari €24 tanpa had. Dijemput oleh rakan, tahun pertama anda ialah €12. Anda juga boleh menjalankan Laststream secara percuma di pelayan anda sendiri: kodnya tersedia awam di <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Adakah langganan termasuk alat tambah atau kandungan?</summary><p>Tidak. Laststream tidak menyediakan atau memasang sebarang alat tambah Stremio dan tidak menghoskan kandungan. Langganan membayar untuk perkhidmatan: akaun, penyegerakan, aplikasi dan pelayan. Anda sendiri menambah sumber yang anda gunakan.</p></details>
         <details><summary>Adakah Laststream menyediakan filem dan rancangan TV?</summary><p>Tidak. Laststream tidak menghoskan kandungan: ia ialah pemain dan katalog yang membaca sambungan yang anda konfigurasikan sendiri. Anda bertanggungjawab atas apa yang anda tambah dan untuk mematuhi undang-undang hak cipta di negara anda.</p></details>
         <details><summary>Adakah data saya mengikuti saya dari satu peranti ke peranti lain?</summary><p>Ya: kemajuan main balik, senarai dan tetapan disegerakkan dengan akaun anda.</p></details>

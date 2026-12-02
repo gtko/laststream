@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Ich akzeptiere die <a href=\"/en/terms/\">Bedingungen</a>, verlange den sofortigen Zugang zum Dienst und verzichte auf die 14-tägige Widerrufsfrist. Ich zahle heute <span data-today>€0.50</span> für 48 Stunden vollen Zugang. Wenn ich nicht vor dem <time data-trial-date>in 48 Stunden</time> kündige, kostet das Abo <span data-yearly>€24</span> pro Jahr und verlängert sich jedes Jahr. Jederzeit in den Einstellungen kündbar.",
  "Tick the box to accept the terms.": "Setze das Häkchen, um die Bedingungen zu akzeptieren.",
  "or": "oder",
- "today": "heute"
+ "today": "heute",
+ "Soon": "Bald",
+ "Soon<span class=\"prix-dot\">.</span>": "Bald<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Bezahlangebot",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Das Bezahlangebot für Laststream online kommt bald, für den ganzen Haushalt. Der Code bleibt öffentlich: Jeder kann ihn schon jetzt zu Hause betreiben.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Die Registrierung erfolgt nur auf Einladung. Bitte die Person, die dir von Laststream erzählt hat, um ein Empfehlungsticket: Jedes Konto hat 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Das Bezahlangebot für den Online-Dienst kommt bald. Du kannst Laststream schon jetzt kostenlos auf deinem eigenen Server betreiben: Der Code ist öffentlich auf <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

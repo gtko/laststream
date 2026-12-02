@@ -1970,7 +1970,8 @@
   "src/ui/migration.js"
  ],
  "Bientôt": [
-  "src/player/panels.js"
+  "src/player/panels.js",
+  "src/ui/cloud-promo.js"
  ],
  "Bientôt en streaming": [
   "src/data/rows.ts"

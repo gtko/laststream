@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="cy",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Neidio i’r cynnwys</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Prisiau</p>
-        <h2 id="tarif-title" class="display prix">€2 y mis<span class="prix-dot">.</span></h2>
-        <p class="lead">Telir yn flynyddol, €24, ar gyfer yr aelwyd gyfan. Mae’r cod yn parhau’n gyhoeddus: gall unrhyw un ei redeg gartref.</p>
+        <p class="eyebrow" id="tarif-k">Prisiau</p>
+        <h2 class="display prix" data-tarifs-prix>€2 y mis<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Telir yn flynyddol, €24, ar gyfer yr aelwyd gyfan. Mae’r cod yn parhau’n gyhoeddus: gall unrhyw un ei redeg gartref.</p>
+        <h2 class="display prix" data-tarifs-bientot>Cyn bo hir<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Mae cynnig taledig Laststream ar-lein yn dod cyn bo hir, i'r aelwyd gyfan. Mae'r cod yn aros yn gyhoeddus: gall unrhyw un ei redeg gartref eisoes.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Cynnig taledig</p>
+          <p class="plan-price"><span>Cyn bo hir</span></p>
+          <ul class="checklist plan-list">
+            <li>Proffiliau, llyfrgell a chynnydd wedi’u cysoni ar draws dy holl sgriniau.</li>
+            <li>Un tanysgrifiad ar gyfer yr aelwyd gyfan.</li>
+            <li>Ffrindiau, nosweithiau ffilm a phartïon gwylio.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Cefnogaeth</p>
           <p class="plan-price"><span>€24</span> y flwyddyn</p>
           <p class="plan-sub">€2 y mis · Laststream ar-lein</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/cy/payment/">Rho gynnig arni am 48 awr am €0,50</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Cefnogi, dw i’n ei garu</p>
           <p class="plan-price"><span>Dy bris</span></p>
           <p class="plan-sub">o €24 y flwyddyn, heb uchafswm</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Angen taith gerdded? <a href="/cy/guides/">Darllen y canllawiau <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Sut dw i’n cael cyfrif?</summary><p>Cofrestru drwy wahoddiad yn unig. Gofynna i’r person a ddywedodd wrthyt am Laststream am docyn atgyfeirio: mae gan bob cyfrif 2. Dim gwahoddiad? Tanysgrifia o’r dudalen hon: cei dy ddolen gofrestru yn syth ar ôl talu, ar y sgrin a thrwy e-bost.</p></details>
-        <details><summary>Faint mae Laststream yn ei gostio?</summary><p>Mae’r gwasanaeth ar-lein yn costio €24 y flwyddyn (€2 y mis), fel tanysgrifiad cefnogwr sy’n cwmpasu’r aelwyd gyfan. Wrth dy fodd? Gyda “Cefnogi, dw i’n ei garu” gelli ddewis dy swm blynyddol dy hun, o €24 heb uchafswm. Wedi’i wahodd gan ffrind, dy flwyddyn gyntaf yw €12. Gelli hefyd redeg Laststream am ddim ar dy weinydd dy hun: mae ei god yn gyhoeddus ar <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Sut dw i’n cael cyfrif?</summary><p>Drwy wahoddiad yn unig y mae cofrestru. Gofyn i'r person a soniodd wrthyt am Laststream am docyn atgyfeirio: mae gan bob cyfrif 2.</p></details>
+        <details data-tarifs-bientot><summary>Faint mae Laststream yn ei gostio?</summary><p>Mae cynnig taledig y gwasanaeth ar-lein yn dod cyn bo hir. Gelli di eisoes redeg Laststream am ddim ar dy weinydd dy hun: mae ei god yn gyhoeddus ar <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Sut dw i’n cael cyfrif?</summary><p>Cofrestru drwy wahoddiad yn unig. Gofynna i’r person a ddywedodd wrthyt am Laststream am docyn atgyfeirio: mae gan bob cyfrif 2. Dim gwahoddiad? Tanysgrifia o’r dudalen hon: cei dy ddolen gofrestru yn syth ar ôl talu, ar y sgrin a thrwy e-bost.</p></details>
+        <details data-tarifs-prix><summary>Faint mae Laststream yn ei gostio?</summary><p>Mae’r gwasanaeth ar-lein yn costio €24 y flwyddyn (€2 y mis), fel tanysgrifiad cefnogwr sy’n cwmpasu’r aelwyd gyfan. Wrth dy fodd? Gyda “Cefnogi, dw i’n ei garu” gelli ddewis dy swm blynyddol dy hun, o €24 heb uchafswm. Wedi’i wahodd gan ffrind, dy flwyddyn gyntaf yw €12. Gelli hefyd redeg Laststream am ddim ar dy weinydd dy hun: mae ei god yn gyhoeddus ar <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>A yw’r tanysgrifiad yn cynnwys ategion neu gynnwys?</summary><p>Na. Nid yw Laststream yn darparu nac yn gosod unrhyw ategion Stremio ac nid yw’n cynnal cynnwys. Mae’r tanysgrifiad yn talu am y gwasanaeth: cyfrifon, cysoni, apiau a gweinyddion. Ti sy’n ychwanegu’r ffynonellau rwyt ti’n eu defnyddio.</p></details>
         <details><summary>A yw Laststream yn darparu ffilmiau a chyfresi teledu?</summary><p>Na. Nid yw Laststream yn cynnal cynnwys: chwaraewr a chatalog ydyw sy’n darllen yr estyniadau rwyt ti’n eu ffurfweddu dy hun. Ti sy’n gyfrifol am beth rwyt ti’n ei ychwanegu, ac am barchu’r cyfreithiau hawlfraint yn dy wlad.</p></details>
         <details><summary>A yw fy nata’n dilyn fi o un ddyfais i’r llall?</summary><p>Ydy: mae cynnydd chwarae, rhestrau a gosodiadau’n cael eu cysoni gyda’th gyfrif.</p></details>

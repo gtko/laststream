@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="sk",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Preskočiť na obsah</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Cenník</p>
-        <h2 id="tarif-title" class="display prix">2 € mesačne<span class="prix-dot">.</span></h2>
-        <p class="lead">Platí sa ročne, 24 €, za celú domácnosť. Kód zostáva verejný: každý ho môže spustiť doma.</p>
+        <p class="eyebrow" id="tarif-k">Cenník</p>
+        <h2 class="display prix" data-tarifs-prix>2 € mesačne<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Platí sa ročne, 24 €, za celú domácnosť. Kód zostáva verejný: každý ho môže spustiť doma.</p>
+        <h2 class="display prix" data-tarifs-bientot>Čoskoro<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Platená ponuka Laststream online príde čoskoro, pre celú domácnosť. Kód zostáva verejný: každý si ho už teraz môže spustiť doma.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Platená ponuka</p>
+          <p class="plan-price"><span>Čoskoro</span></p>
+          <ul class="checklist plan-list">
+            <li>Profily, knižnica a postup synchronizované na všetkých tvojich obrazovkách.</li>
+            <li>Jedno predplatné pre celú domácnosť.</li>
+            <li>Priatelia, filmové večery a spoločné sledovanie.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Podpora</p>
           <p class="plan-price"><span>24 €</span> ročne</p>
           <p class="plan-sub">to je 2 € mesačne · Laststream online</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/sk/payment/">Vyskúšať 48 h za 0,50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Podpora, páči sa mi to</p>
           <p class="plan-price"><span>Tvoja cena</span></p>
           <p class="plan-sub">od 24 € ročne, bez hornej hranice</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Potrebuješ sprievodcu? <a href="/sk/guides/">Prečítaj si návody <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Ako získam účet?</summary><p>Registrácia je na pozvánku. Opýtaj sa človeka, ktorý ti o Laststream povedal, na odporúčací lístok: každý účet má 2. Nemáš pozvánku? Predplať si priamo na tejto stránke: odkaz na registráciu dostaneš hneď po zaplatení, na obrazovke aj e-mailom.</p></details>
-        <details><summary>Koľko stojí Laststream?</summary><p>Online služba stojí 24 € ročne (2 € mesačne), ako predplatné podporovateľa, ktoré kryje celú domácnosť. Páči sa ti? Pri „Podpora, páči sa mi to“ si vyberieš vlastnú ročnú sumu, od 24 € bez hornej hranice. Pozvaný priateľom, tvoj prvý rok stojí 12 €. Laststream môžeš spustiť zadarmo aj na vlastnom serveri: jeho kód je verejný na <a href="https://github.com/gtko/laststream" rel="noopener">GitHube</a>.</p></details>
+        <details data-tarifs-bientot><summary>Ako získam účet?</summary><p>Registrácia je len na pozvánku. Požiadaj o odporúčací lístok toho, kto ti povedal o Laststreame: každý účet má 2.</p></details>
+        <details data-tarifs-bientot><summary>Koľko stojí Laststream?</summary><p>Platená ponuka online služby príde čoskoro. Už teraz môžeš Laststream zadarmo prevádzkovať na vlastnom serveri: jeho kód je verejný na <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Ako získam účet?</summary><p>Registrácia je na pozvánku. Opýtaj sa človeka, ktorý ti o Laststream povedal, na odporúčací lístok: každý účet má 2. Nemáš pozvánku? Predplať si priamo na tejto stránke: odkaz na registráciu dostaneš hneď po zaplatení, na obrazovke aj e-mailom.</p></details>
+        <details data-tarifs-prix><summary>Koľko stojí Laststream?</summary><p>Online služba stojí 24 € ročne (2 € mesačne), ako predplatné podporovateľa, ktoré kryje celú domácnosť. Páči sa ti? Pri „Podpora, páči sa mi to“ si vyberieš vlastnú ročnú sumu, od 24 € bez hornej hranice. Pozvaný priateľom, tvoj prvý rok stojí 12 €. Laststream môžeš spustiť zadarmo aj na vlastnom serveri: jeho kód je verejný na <a href="https://github.com/gtko/laststream" rel="noopener">GitHube</a>.</p></details>
         <details><summary>Obsahuje predplatné doplnky alebo obsah?</summary><p>Nie. Laststream neposkytuje ani neinštaluje žiadne doplnky Stremio a nehostí žiadny obsah. Predplatné platí za službu: účty, synchronizáciu, aplikácie a servery. Zdroje, ktoré používaš, pridávaš sám.</p></details>
         <details><summary>Poskytuje Laststream filmy a seriály?</summary><p>Nie. Laststream nehostí žiadny obsah: je to prehrávač a katalóg, ktoré čítajú rozšírenia, ktoré si sám nastavíš. Zodpovedáš za to, čo pridáš, a za dodržiavanie autorských práv vo svojej krajine.</p></details>
         <details><summary>Idú moje dáta so mnou z jedného zariadenia na druhé?</summary><p>Áno: postup prehrávania, zoznamy a nastavenia sa synchronizujú s tvojím účtom.</p></details>

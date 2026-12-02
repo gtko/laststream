@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="fil",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Lumaktaw sa nilalaman</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Presyo</p>
-        <h2 id="tarif-title" class="display prix">€2 kada buwan<span class="prix-dot">.</span></h2>
-        <p class="lead">Binabayaran taon-taon, €24, para sa buong sambahayan. Pampubliko ang code: sinuman ay maaaring patakbuhin ito sa bahay.</p>
+        <p class="eyebrow" id="tarif-k">Presyo</p>
+        <h2 class="display prix" data-tarifs-prix>€2 kada buwan<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Binabayaran taon-taon, €24, para sa buong sambahayan. Pampubliko ang code: sinuman ay maaaring patakbuhin ito sa bahay.</p>
+        <h2 class="display prix" data-tarifs-bientot>Malapit na<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Malapit nang dumating ang bayad na alok ng Laststream online, para sa buong sambahayan. Mananatiling pampubliko ang code: puwede na itong patakbuhin ng sinuman sa bahay.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Bayad na alok</p>
+          <p class="plan-price"><span>Malapit na</span></p>
+          <ul class="checklist plan-list">
+            <li>Naka-sync sa lahat ng screen mo ang mga profile, library, at progreso.</li>
+            <li>Isang subscription para sa buong sambahayan.</li>
+            <li>Mga kaibigan, movie night, at sabayang panonood.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Suporta</p>
           <p class="plan-price"><span>€24</span> bawat taon</p>
           <p class="plan-sub">ibig sabihin €2 kada buwan · Laststream online</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/fil/payment/">Subukan nang 48 oras sa €0.50</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Suportahan, gusto ko ito</p>
           <p class="plan-price"><span>Ang presyo mo</span></p>
           <p class="plan-sub">mula €24 kada taon, walang limitasyon</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Kailangan ng gabay? <a href="/fil/guides/">Basahin ang mga gabay <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Paano ako makakakuha ng account?</summary><p>Sa imbitasyon lang ang pag-sign up. Humingi ng referral na imbitasyon sa taong nagsabi sa iyo tungkol sa Laststream: may 2 ang bawat account. Walang imbitasyon? Mag-subscribe sa pahinang ito: makukuha mo ang link sa pag-sign up pagkatapos mismo ng bayad, sa screen at sa email.</p></details>
-        <details><summary>Magkano ang halaga ng Laststream?</summary><p>Ang online na serbisyo ay nagkakahalaga ng €24 kada taon (€2 kada buwan), bilang supporter subscription na sumasaklaw sa buong sambahayan mo. Gusto mo? Sa “Suportahan, gusto ko ito” pipili ka ng sarili mong taunang halaga, mula €24 nang walang limitasyon. Kung iniimbita ng kaibigan, €12 ang unang taon mo. Maaari mo ring patakbuhin ang Laststream nang libre sa sarili mong server: pampubliko ang code nito sa <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Paano ako makakakuha ng account?</summary><p>Sa imbitasyon lang ang pag-sign up. Humingi ng referral ticket sa taong nagsabi sa iyo tungkol sa Laststream: bawat account ay may 2.</p></details>
+        <details data-tarifs-bientot><summary>Magkano ang halaga ng Laststream?</summary><p>Malapit nang dumating ang bayad na alok ng online na serbisyo. Puwede mo nang patakbuhin nang libre ang Laststream sa sarili mong server: pampubliko ang code nito sa <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Paano ako makakakuha ng account?</summary><p>Sa imbitasyon lang ang pag-sign up. Humingi ng referral na imbitasyon sa taong nagsabi sa iyo tungkol sa Laststream: may 2 ang bawat account. Walang imbitasyon? Mag-subscribe sa pahinang ito: makukuha mo ang link sa pag-sign up pagkatapos mismo ng bayad, sa screen at sa email.</p></details>
+        <details data-tarifs-prix><summary>Magkano ang halaga ng Laststream?</summary><p>Ang online na serbisyo ay nagkakahalaga ng €24 kada taon (€2 kada buwan), bilang supporter subscription na sumasaklaw sa buong sambahayan mo. Gusto mo? Sa “Suportahan, gusto ko ito” pipili ka ng sarili mong taunang halaga, mula €24 nang walang limitasyon. Kung iniimbita ng kaibigan, €12 ang unang taon mo. Maaari mo ring patakbuhin ang Laststream nang libre sa sarili mong server: pampubliko ang code nito sa <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Kasama ba sa subscription ang mga add-on o nilalaman?</summary><p>Hindi. Hindi nagbibigay o nag-i-install ng anumang Stremio add-on ang Laststream at walang nilalamang na-host. Binabayaran ng subscription ang serbisyo: mga account, sync, app, at server. Ikaw mismo ang nagdaragdag ng mga pinagmulang ginagamit mo.</p></details>
         <details><summary>Nagbibigay ba ng pelikula at palabas ang Laststream?</summary><p>Hindi. Walang nilalamang na-host ang Laststream: player at katalogo ito na binabasa ang mga extension na ikaw mismo ang nag-set up. Ikaw ang responsable sa idinaragdag mo at sa pagsunod sa batas sa copyright ng bansa mo.</p></details>
         <details><summary>Sumusunod ba ang data ko kapag lumipat ako ng device?</summary><p>Oo: naka-sync sa account mo ang progreso ng playback, mga listahan, at mga setting.</p></details>

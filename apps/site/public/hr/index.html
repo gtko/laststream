@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="hr",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Preskoči na sadržaj</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Cijena</p>
-        <h2 id="tarif-title" class="display prix">2 € mjesečno<span class="prix-dot">.</span></h2>
-        <p class="lead">Plaća se godišnje, 24 €, za cijelo kućanstvo. Kod je javan: svatko ga može pokrenuti kod kuće.</p>
+        <p class="eyebrow" id="tarif-k">Cijena</p>
+        <h2 class="display prix" data-tarifs-prix>2 € mjesečno<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Plaća se godišnje, 24 €, za cijelo kućanstvo. Kod je javan: svatko ga može pokrenuti kod kuće.</p>
+        <h2 class="display prix" data-tarifs-bientot>Uskoro<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Plaćena ponuda Laststreama online stiže uskoro, za cijelo kućanstvo. Kôd ostaje javan: svatko ga već može pokrenuti kod kuće.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Plaćena ponuda</p>
+          <p class="plan-price"><span>Uskoro</span></p>
+          <ul class="checklist plan-list">
+            <li>Profili, knjižnica i napredak sinkronizirani na svim tvojim ekranima.</li>
+            <li>Jedna pretplata za cijelo kućanstvo.</li>
+            <li>Prijatelji, noći s filmom i watch partyji.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Podrška</p>
           <p class="plan-price"><span>€24</span> godišnje</p>
           <p class="plan-sub">to je 2 € mjesečno · Laststream online</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/hr/payment/">Isprobaj 48 sati za 0,50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Podrži, sviđa mi se</p>
           <p class="plan-price"><span>Tvoja cijena</span></p>
           <p class="plan-sub">od 24 € godišnje, bez gornje granice</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Trebaš vodič? <a href="/hr/guides/">Pročitaj vodiče <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Kako dobiti račun?</summary><p>Registracija je po pozivnici. Pitaj osobu koja ti je rekla za Laststream za preporučnu pozivnicu: svaki račun ima 2. Nemaš pozivnicu? Pretplati se na ovoj stranici: poveznicu za registraciju dobivaš odmah nakon plaćanja, na zaslonu i e-poštom.</p></details>
-        <details><summary>Koliko košta Laststream?</summary><p>Online usluga košta 24 € godišnje (2 € mjesečno), kao pretplata podržavatelja koja pokriva cijelo kućanstvo. Sviđa ti se? Uz „Podrži, sviđa mi se“ sam odabereš svoj godišnji iznos, od 24 € bez gornje granice. Pozvan od prijatelja, prva ti godina stoji 12 €. Laststream možeš besplatno pokrenuti i na vlastitom poslužitelju: kod je javan na <a href="https://github.com/gtko/laststream" rel="noopener">GitHubu</a>.</p></details>
+        <details data-tarifs-bientot><summary>Kako dobiti račun?</summary><p>Registracija je samo uz pozivnicu. Zatraži preporučnu kartu od osobe koja ti je rekla za Laststream: svaki račun ima 2.</p></details>
+        <details data-tarifs-bientot><summary>Koliko košta Laststream?</summary><p>Plaćena ponuda online usluge stiže uskoro. Laststream već sada možeš besplatno pokrenuti na vlastitom poslužitelju: kôd je javan na <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Kako dobiti račun?</summary><p>Registracija je po pozivnici. Pitaj osobu koja ti je rekla za Laststream za preporučnu pozivnicu: svaki račun ima 2. Nemaš pozivnicu? Pretplati se na ovoj stranici: poveznicu za registraciju dobivaš odmah nakon plaćanja, na zaslonu i e-poštom.</p></details>
+        <details data-tarifs-prix><summary>Koliko košta Laststream?</summary><p>Online usluga košta 24 € godišnje (2 € mjesečno), kao pretplata podržavatelja koja pokriva cijelo kućanstvo. Sviđa ti se? Uz „Podrži, sviđa mi se“ sam odabereš svoj godišnji iznos, od 24 € bez gornje granice. Pozvan od prijatelja, prva ti godina stoji 12 €. Laststream možeš besplatno pokrenuti i na vlastitom poslužitelju: kod je javan na <a href="https://github.com/gtko/laststream" rel="noopener">GitHubu</a>.</p></details>
         <details><summary>Uključuje li pretplata dodatke ili sadržaj?</summary><p>Ne. Laststream ne pruža niti instalira nikakve Stremio dodatke i ne hostira sadržaj. Pretplata plaća uslugu: račune, sinkronizaciju, aplikacije i poslužitelje. Dodaješ izvore koje koristiš sam.</p></details>
         <details><summary>Pruža li Laststream filmove i serije?</summary><p>Ne. Laststream ne hostira sadržaj: to je player i katalog koji čitaju dodatke koje sam podesiš. Ti si odgovoran za ono što dodaješ i za poštivanje zakona o autorskim pravima u svojoj državi.</p></details>
         <details><summary>Prate li me moji podaci s uređaja na uređaj?</summary><p>Da: napredak reprodukcije, popisi i postavke sinkroniziraju se s tvojim računom.</p></details>

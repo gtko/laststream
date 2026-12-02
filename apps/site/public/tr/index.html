@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="tr",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">İçeriğe atla</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Fiyatlandırma</p>
-        <h2 id="tarif-title" class="display prix">Ayda 2 €<span class="prix-dot">.</span></h2>
-        <p class="lead">Yıllık ödenir, 24 €, tüm hane için. Kod herkese açık kalır: herkes evinde çalıştırabilir.</p>
+        <p class="eyebrow" id="tarif-k">Fiyatlandırma</p>
+        <h2 class="display prix" data-tarifs-prix>Ayda 2 €<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Yıllık ödenir, 24 €, tüm hane için. Kod herkese açık kalır: herkes evinde çalıştırabilir.</p>
+        <h2 class="display prix" data-tarifs-bientot>Yakında<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Laststream çevrim içi ücretli teklifi yakında geliyor, tüm hane için. Kod herkese açık kalıyor: herkes şimdiden evinde çalıştırabilir.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Ücretli teklif</p>
+          <p class="plan-price"><span>Yakında</span></p>
+          <ul class="checklist plan-list">
+            <li>Profiller, kütüphane ve ilerleme tüm ekranlarında eşitlenir.</li>
+            <li>Tüm hane için tek abonelik.</li>
+            <li>Arkadaşlar, film geceleri ve izleme partileri.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Destek</p>
           <p class="plan-price"><span>€24</span> yılda</p>
           <p class="plan-sub">ayda 2 € · Laststream çevrimiçi</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/tr/payment/">0,50 € karşılığında 48 saat dene</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Destekle, çok seviyorum</p>
           <p class="plan-price"><span>Senin fiyatın</span></p>
           <p class="plan-sub">yılda 24 €’dan, üst sınır yok</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Adım adım anlatım mı lazım? <a href="/tr/guides/">Rehberleri oku <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Hesabı nasıl alırım?</summary><p>Kayıt davetle yapılır. Sana Laststream’i anlatan kişiden bir yönlendirme bileti iste: her hesabın 2 bileti var. Davetin yok mu? Bu sayfadan abone ol: kayıt bağlantın ödemeden hemen sonra ekranda ve e-postayla gelir.</p></details>
-        <details><summary>Laststream ne kadar?</summary><p>Çevrimiçi hizmet yılda 24 € (ayda 2 €) tutar; tüm hanenizi kapsayan bir destekçi aboneliğidir. Sevdin mi? “Destekle, çok seviyorum” ile yıllık tutarını sen seçersin, 24 €’dan başlayıp üst sınır yoktur. Bir arkadaşın davetiyle ilk yılın 12 €. Laststream’i kendi sunucunda ücretsiz de çalıştırabilirsin: kodu <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>’da herkese açık.</p></details>
+        <details data-tarifs-bientot><summary>Hesabı nasıl alırım?</summary><p>Kayıt yalnızca davetle yapılır. Sana Laststream'den bahseden kişiden bir tavsiye bileti iste: her hesapta 2 tane var.</p></details>
+        <details data-tarifs-bientot><summary>Laststream ne kadar?</summary><p>Çevrim içi hizmetin ücretli teklifi yakında geliyor. Laststream'i şimdiden kendi sunucunda ücretsiz çalıştırabilirsin: kodu <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> üzerinde herkese açık.</p></details>
+        <details data-tarifs-prix><summary>Hesabı nasıl alırım?</summary><p>Kayıt davetle yapılır. Sana Laststream’i anlatan kişiden bir yönlendirme bileti iste: her hesabın 2 bileti var. Davetin yok mu? Bu sayfadan abone ol: kayıt bağlantın ödemeden hemen sonra ekranda ve e-postayla gelir.</p></details>
+        <details data-tarifs-prix><summary>Laststream ne kadar?</summary><p>Çevrimiçi hizmet yılda 24 € (ayda 2 €) tutar; tüm hanenizi kapsayan bir destekçi aboneliğidir. Sevdin mi? “Destekle, çok seviyorum” ile yıllık tutarını sen seçersin, 24 €’dan başlayıp üst sınır yoktur. Bir arkadaşın davetiyle ilk yılın 12 €. Laststream’i kendi sunucunda ücretsiz de çalıştırabilirsin: kodu <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>’da herkese açık.</p></details>
         <details><summary>Abonelik eklenti veya içerik içeriyor mu?</summary><p>Hayır. Laststream hiçbir Stremio eklentisi sağlamaz veya kurmaz ve içerik barındırmaz. Abonelik hizmeti öder: hesaplar, eşitleme, uygulamalar ve sunucular. Kullandığın kaynakları kendin eklersin.</p></details>
         <details><summary>Laststream film ve dizi sağlar mı?</summary><p>Hayır. Laststream içerik barındırmaz: kendi yapılandırdığın eklentileri okuyan bir oynatıcı ve kataloğdur. Eklediklerinden ve ülkendeki telif hakkı yasalarına uymaktan sen sorumlusun.</p></details>
         <details><summary>Verilerim bir cihazdan diğerine benimle gelir mi?</summary><p>Evet: oynatma ilerlemesi, listeler ve ayarlar hesabınla eşitlenir.</p></details>

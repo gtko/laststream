@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="lt",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Pereiti prie turinio</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Kainos</p>
-        <h2 id="tarif-title" class="display prix">2 € per mėnesį<span class="prix-dot">.</span></h2>
-        <p class="lead">Mokama kartą per metus, 24 €, visam namų ūkiui. Kodas lieka viešas: bet kas gali ją paleisti namuose.</p>
+        <p class="eyebrow" id="tarif-k">Kainos</p>
+        <h2 class="display prix" data-tarifs-prix>2 € per mėnesį<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Mokama kartą per metus, 24 €, visam namų ūkiui. Kodas lieka viešas: bet kas gali ją paleisti namuose.</p>
+        <h2 class="display prix" data-tarifs-bientot>Netrukus<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Mokamas Laststream internete pasiūlymas pasirodys netrukus, visam namų ūkiui. Kodas lieka viešas: kiekvienas jau dabar gali jį paleisti namuose.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Mokamas pasiūlymas</p>
+          <p class="plan-price"><span>Netrukus</span></p>
+          <ul class="checklist plan-list">
+            <li>Profiliai, biblioteka ir eiga sinchronizuojami visuose tavo ekranuose.</li>
+            <li>Viena prenumerata visai namų ūkiui.</li>
+            <li>Draugai, filmų vakarai ir watch party.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Parama</p>
           <p class="plan-price"><span>€24</span> per metus</p>
           <p class="plan-sub">tai 2 € per mėnesį · Laststream internetu</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/lt/payment/">Išbandyk 48 val. už 0,50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Parama, man patinka</p>
           <p class="plan-price"><span>Tavo kaina</span></p>
           <p class="plan-sub">nuo 24 € per metus, be viršutinės ribos</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Reikia instrukcijų? <a href="/lt/guides/">Skaityk vadovus <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Kaip gauti paskyrą?</summary><p>Registracija tik pagal kvietimą. Paklausk žmogaus, kuris tau papasakojo apie Laststream, dėl rekomendacijos kvietimo: kiekviena paskyra turi 2. Neturi kvietimo? Prenumeruok šiame puslapyje: registracijos nuorodą gausi iškart po apmokėjimo, ekrane ir el. paštu.</p></details>
-        <details><summary>Kiek kainuoja Laststream?</summary><p>Internetinė paslauga kainuoja 24 € per metus (2 € per mėnesį) kaip paramos prenumerata, kuri apima visą namų ūkį. Patinka? Su „Parama, man patinka“ pasirenki savo metinę sumą, nuo 24 € be viršutinės ribos. Pakviestas draugo, tavo pirmieji metai kainuoja 12 €. Taip pat Laststream gali veikti nemokamai savo serveryje: jo kodas viešai prieinamas <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Kaip gauti paskyrą?</summary><p>Registracija tik su kvietimu. Paprašyk rekomendacijos bilieto žmogaus, kuris tau papasakojo apie Laststream: kiekviena paskyra turi 2.</p></details>
+        <details data-tarifs-bientot><summary>Kiek kainuoja Laststream?</summary><p>Mokamas internetinės paslaugos pasiūlymas pasirodys netrukus. Jau dabar gali nemokamai paleisti Laststream savo serveryje: jo kodas viešas <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Kaip gauti paskyrą?</summary><p>Registracija tik pagal kvietimą. Paklausk žmogaus, kuris tau papasakojo apie Laststream, dėl rekomendacijos kvietimo: kiekviena paskyra turi 2. Neturi kvietimo? Prenumeruok šiame puslapyje: registracijos nuorodą gausi iškart po apmokėjimo, ekrane ir el. paštu.</p></details>
+        <details data-tarifs-prix><summary>Kiek kainuoja Laststream?</summary><p>Internetinė paslauga kainuoja 24 € per metus (2 € per mėnesį) kaip paramos prenumerata, kuri apima visą namų ūkį. Patinka? Su „Parama, man patinka“ pasirenki savo metinę sumą, nuo 24 € be viršutinės ribos. Pakviestas draugo, tavo pirmieji metai kainuoja 12 €. Taip pat Laststream gali veikti nemokamai savo serveryje: jo kodas viešai prieinamas <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Ar prenumerata apima priedus ar turinį?</summary><p>Ne. Laststream neteikia ir neįdiegia jokių Stremio priedų ir netalpina turinio. Prenumerata moka už paslaugą: paskyras, sinchronizaciją, programėles ir serverius. Šaltinius pridedi pats.</p></details>
         <details><summary>Ar Laststream teikia filmus ir serialus?</summary><p>Ne. Laststream netalpina turinio: tai grotuvas ir katalogas, kurie skaito plėtinius, kuriuos pats sukonfigūruoji. Už tai, ką pridedi, ir už autorių teisių laikymąsi savo šalyje atsakai pats.</p></details>
         <details><summary>Ar mano duomenys seka mane iš vieno įrenginio į kitą?</summary><p>Taip: atkūrimo eiga, sąrašai ir nustatymai sinchronizuojami su tavo paskyra.</p></details>

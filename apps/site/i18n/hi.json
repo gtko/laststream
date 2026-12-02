@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "मैं <a href=\"/en/terms/\">शर्तें</a> स्वीकार करता/करती हूँ, सेवा तक तुरंत एक्सेस माँगता/माँगती हूँ और 14 दिन की वापसी अवधि छोड़ता/छोड़ती हूँ। मैं आज 48 घंटे के पूरे एक्सेस के लिए <span data-today>€0.50</span> देता/देती हूँ। अगर मैं <time data-trial-date>48 घंटे में</time> से पहले रद्द नहीं करता/करती, तो सदस्यता <span data-yearly>€24</span> प्रति वर्ष हो जाएगी और हर साल नवीनीकृत होगी। सेटिंग्स में कभी भी रद्द करें।",
  "Tick the box to accept the terms.": "शर्तें स्वीकार करने के लिए बॉक्स पर टिक करें।",
  "or": "या",
- "today": "आज"
+ "today": "आज",
+ "Soon": "जल्द आ रहा है",
+ "Soon<span class=\"prix-dot\">.</span>": "जल्द आ रहा है<span class=\"prix-dot\">.</span>",
+ "Paid offer": "पेड ऑफ़र",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream ऑनलाइन का पेड ऑफ़र जल्द आ रहा है, पूरे घर के लिए। कोड सार्वजनिक रहता है: कोई भी इसे अभी से घर पर चला सकता है।",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "साइन-अप सिर्फ़ आमंत्रण से होता है। जिसने तुम्हें Laststream के बारे में बताया, उससे रेफ़रल टिकट माँगो: हर अकाउंट के पास 2 होते हैं।",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "ऑनलाइन सेवा का पेड ऑफ़र जल्द आ रहा है। तुम अभी से Laststream को अपने सर्वर पर मुफ़्त में चला सकते हो: इसका कोड <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> पर सार्वजनिक है।"
 }

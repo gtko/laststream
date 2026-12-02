@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="zh-TW",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">跳至內容</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">價格</p>
-        <h2 id="tarif-title" class="display prix">每月 €2<span class="prix-dot">。</span></h2>
-        <p class="lead">按年付費，€24，全家共用。程式碼保持公開：任何人都可以在家中執行。</p>
+        <p class="eyebrow" id="tarif-k">價格</p>
+        <h2 class="display prix" data-tarifs-prix>每月 €2<span class="prix-dot">。</span></h2>
+        <p class="lead" data-tarifs-prix>按年付費，€24，全家共用。程式碼保持公開：任何人都可以在家中執行。</p>
+        <h2 class="display prix" data-tarifs-bientot>即將推出<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Laststream 線上服務的付費方案即將推出，全家共用。程式碼保持公開：任何人現在就能在家中執行。</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">付費方案</p>
+          <p class="plan-price"><span>即將推出</span></p>
+          <ul class="checklist plan-list">
+            <li>個人檔案、片庫與進度會在你的所有螢幕間同步。</li>
+            <li>一份訂閱，全家共用。</li>
+            <li>好友、電影之夜與同步觀影。</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">支援</p>
           <p class="plan-price"><span>€24</span> 每年</p>
           <p class="plan-sub">每月 €2 · Laststream 線上服務</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/zh-TW/payment/">0.50 € 試用 48 小時</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">支持，我喜歡它</p>
           <p class="plan-price"><span>你的價格</span></p>
           <p class="plan-sub">每年 €24 起，沒有上限</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">需要逐步教學？<a href="/zh-TW/guides/">閱讀指南 <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>如何取得帳號？</summary><p>註冊須憑邀請。請向介紹你認識 Laststream 的人索取推薦邀請券：每個帳號有 2 張。沒有邀請？直接在本頁訂閱：付款後立即在畫面上和電子郵件中收到註冊連結。</p></details>
-        <details><summary>Laststream 費用多少？</summary><p>線上服務每年費用為 €24（每月 €2），以支持者訂閱方式提供，涵蓋全家。喜歡的話？透過「支持，我喜歡它」可自訂每年金額，從 €24 起，沒有上限。受好友邀請，第一年為 €12。你也可以在自己的伺服器上免費執行 Laststream：其程式碼已在 <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> 上公開。</p></details>
+        <details data-tarifs-bientot><summary>如何取得帳號？</summary><p>註冊需要邀請。請向告訴你 Laststream 的人索取推薦邀請券：每個帳號有 2 張。</p></details>
+        <details data-tarifs-bientot><summary>Laststream 費用多少？</summary><p>線上服務的付費方案即將推出。你現在就能在自己的伺服器上免費執行 Laststream：其程式碼在 <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> 上公開。</p></details>
+        <details data-tarifs-prix><summary>如何取得帳號？</summary><p>註冊須憑邀請。請向介紹你認識 Laststream 的人索取推薦邀請券：每個帳號有 2 張。沒有邀請？直接在本頁訂閱：付款後立即在畫面上和電子郵件中收到註冊連結。</p></details>
+        <details data-tarifs-prix><summary>Laststream 費用多少？</summary><p>線上服務每年費用為 €24（每月 €2），以支持者訂閱方式提供，涵蓋全家。喜歡的話？透過「支持，我喜歡它」可自訂每年金額，從 €24 起，沒有上限。受好友邀請，第一年為 €12。你也可以在自己的伺服器上免費執行 Laststream：其程式碼已在 <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> 上公開。</p></details>
         <details><summary>訂閱方案包含外掛或內容嗎？</summary><p>不包含。Laststream 不提供也不安裝任何 Stremio 外掛，也不託管任何內容。訂閱費用支付的是服務：帳號、同步、應用程式與伺服器。你要自行新增想用的來源。</p></details>
         <details><summary>Laststream 提供電影與影集嗎？</summary><p>不包含。Laststream 不託管任何內容：它是一個播放器與目錄，會讀取你自行設定的外掛。你新增的內容由你負責，並須遵守所在國家的著作權法。</p></details>
         <details><summary>我的資料會跟著我在不同裝置間切換嗎？</summary><p>是：播放進度、清單與設定會與你的帳號同步。</p></details>

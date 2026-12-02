@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="gl",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Ir ao contido</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Prezos</p>
-        <h2 id="tarif-title" class="display prix">2 € ao mes<span class="prix-dot">.</span></h2>
-        <p class="lead">Págase ao ano, 24 €, para toda a casa. O código segue público: calquera pode executalo na súa casa.</p>
+        <p class="eyebrow" id="tarif-k">Prezos</p>
+        <h2 class="display prix" data-tarifs-prix>2 € ao mes<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Págase ao ano, 24 €, para toda a casa. O código segue público: calquera pode executalo na súa casa.</p>
+        <h2 class="display prix" data-tarifs-bientot>Pronto<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>A oferta de pagamento de Laststream en liña chega pronto, para todo o fogar. O código segue sendo público: calquera xa o pode instalar na casa.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Oferta de pagamento</p>
+          <p class="plan-price"><span>Pronto</span></p>
+          <ul class="checklist plan-list">
+            <li>Perfís, biblioteca e progreso sincronizados en todas as túas pantallas.</li>
+            <li>Unha soa subscrición para toda a casa.</li>
+            <li>Amigos, noites de cine e sesións de visionado compartido.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Apoio</p>
           <p class="plan-price"><span>24 €</span> ao ano</p>
           <p class="plan-sub">son 2 € ao mes · Laststream en liña</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/gl/payment/">Probar 48 h por 0,50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Apoiar, encántame</p>
           <p class="plan-price"><span>O teu prezo</span></p>
           <p class="plan-sub">desde 24 € ao ano, sen límite</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Precisas un percorrido? <a href="/gl/guides/">Le as guías <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Como consigo unha conta?</summary><p>O rexistro é por convite. Pídelle un convite de recomendación á persoa que che falou de Laststream: cada conta ten 2. Non tes convite? Subscríbete desde esta páxina: recibes a túa ligazón de rexistro xusto despois do pagamento, na pantalla e por correo electrónico.</p></details>
-        <details><summary>Canto custa Laststream?</summary><p>O servizo en liña custa 24 € ao ano (2 € ao mes), como subscrición de apoio que cobre toda a casa. Gústache? Con “Apoiar, encántame” escolles a túa propia cantidade anual, desde 24 € sen límite. Convidado por unha amiga ou amigo, o teu primeiro ano custa 12 €. Tamén podes usar Laststream gratis no teu propio servidor: o seu código é público en <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Como consigo unha conta?</summary><p>O rexistro é só por invitación. Pídelle un billete de apadriñamento á persoa que che falou de Laststream: cada conta ten 2.</p></details>
+        <details data-tarifs-bientot><summary>Canto custa Laststream?</summary><p>A oferta de pagamento do servizo en liña chega pronto. Xa podes instalar Laststream de balde no teu propio servidor: o seu código é público en <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Como consigo unha conta?</summary><p>O rexistro é por convite. Pídelle un convite de recomendación á persoa que che falou de Laststream: cada conta ten 2. Non tes convite? Subscríbete desde esta páxina: recibes a túa ligazón de rexistro xusto despois do pagamento, na pantalla e por correo electrónico.</p></details>
+        <details data-tarifs-prix><summary>Canto custa Laststream?</summary><p>O servizo en liña custa 24 € ao ano (2 € ao mes), como subscrición de apoio que cobre toda a casa. Gústache? Con “Apoiar, encántame” escolles a túa propia cantidade anual, desde 24 € sen límite. Convidado por unha amiga ou amigo, o teu primeiro ano custa 12 €. Tamén podes usar Laststream gratis no teu propio servidor: o seu código é público en <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>A subscrición inclúe complementos ou contido?</summary><p>Non. Laststream non ofrece nin instala complementos de Stremio e non aloxa contido. A subscrición paga o servizo: contas, sincronización, aplicacións e servidores. Ti engades as fontes que usas.</p></details>
         <details><summary>Laststream ofrece películas e series?</summary><p>Non. Laststream non aloxa contido: é un reprodutor e un catálogo que len os complementos que ti mesmo configuras. Ti es responsable do que engades e de respectar as leis de propiedade intelectual do teu país.</p></details>
         <details><summary>Os meus datos acompáñanme dun dispositivo a outro?</summary><p>Si: o progreso de reprodución, as listas e os axustes sincronízanse coa túa conta.</p></details>

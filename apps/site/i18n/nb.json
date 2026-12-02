@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Jeg godtar <a href=\"/en/terms/\">vilkårene</a>, ber om umiddelbar tilgang til tjenesten og gir avkall på angreretten på 14 dager. Jeg betaler <span data-today>€0.50</span> i dag for 48 timers full tilgang. Med mindre jeg sier opp før <time data-trial-date>om 48 timer</time>, koster abonnementet <span data-yearly>€24</span> i året og fornyes hvert år. Kan sies opp når som helst i innstillingene.",
  "Tick the box to accept the terms.": "Kryss av i boksen for å godta vilkårene.",
  "or": "eller",
- "today": "i dag"
+ "today": "i dag",
+ "Soon": "Snart",
+ "Soon<span class=\"prix-dot\">.</span>": "Snart<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Betalt tilbud",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Det betalte tilbudet for Laststream på nett kommer snart, for hele husstanden. Koden forblir åpen: alle kan allerede kjøre den hjemme.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registrering skjer kun med invitasjon. Be personen som fortalte deg om Laststream om en vervebillett: hver konto har 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Det betalte tilbudet for nettjenesten kommer snart. Du kan allerede kjøre Laststream gratis på din egen server: koden er åpen på <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "我接受<a href=\"/en/terms/\">條款</a>，要求立即使用服務，並放棄 14 天的撤回期。我今天支付 <span data-today>€0.50</span>，取得 48 小時完整存取。除非我在 <time data-trial-date>48 小時後</time> 前取消，訂閱將變為每年 <span data-yearly>€24</span>，並每年續訂。可隨時在設定中取消。",
  "Tick the box to accept the terms.": "請勾選此框以接受條款。",
  "or": "或",
- "today": "今天"
+ "today": "今天",
+ "Soon": "即將推出",
+ "Soon<span class=\"prix-dot\">.</span>": "即將推出<span class=\"prix-dot\">.</span>",
+ "Paid offer": "付費方案",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream 線上服務的付費方案即將推出，全家共用。程式碼保持公開：任何人現在就能在家中執行。",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "註冊需要邀請。請向告訴你 Laststream 的人索取推薦邀請券：每個帳號有 2 張。",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "線上服務的付費方案即將推出。你現在就能在自己的伺服器上免費執行 Laststream：其程式碼在 <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> 上公開。"
 }

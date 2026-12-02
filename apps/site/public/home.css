@@ -947,3 +947,9 @@ html:not(.js) .step-shot { display: block; }
 .lang-more summary[aria-current="page"], .lang-more[open] summary { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 .lang-more ul { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); }
 .lang-more li a { text-align: start; }
+
+/* Tarifs masqués (LAST-1710) : <body data-tarifs="bientot"> montre l'offre « Bientôt » et cache prix et paiement.
+   Sans l'attribut, l'inverse. Voir le commentaire au-dessus de <body> dans index.html et en/index.html. */
+body[data-tarifs="bientot"] [data-tarifs-prix],
+body:not([data-tarifs="bientot"]) [data-tarifs-bientot] { display: none !important; }
+@media (min-width: 981px) { body[data-tarifs="bientot"] .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; } }

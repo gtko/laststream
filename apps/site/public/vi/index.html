@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="vi",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Chuyển đến nội dung</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Bảng giá</p>
-        <h2 id="tarif-title" class="display prix">€2 mỗi tháng<span class="prix-dot">.</span></h2>
-        <p class="lead">Thanh toán theo năm, €24, cho cả hộ gia đình. Mã nguồn vẫn công khai: ai cũng có thể chạy ở nhà.</p>
+        <p class="eyebrow" id="tarif-k">Bảng giá</p>
+        <h2 class="display prix" data-tarifs-prix>€2 mỗi tháng<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Thanh toán theo năm, €24, cho cả hộ gia đình. Mã nguồn vẫn công khai: ai cũng có thể chạy ở nhà.</p>
+        <h2 class="display prix" data-tarifs-bientot>Sắp ra mắt<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Gói trả phí của Laststream trực tuyến sắp ra mắt, cho cả gia đình. Mã nguồn vẫn công khai: ai cũng có thể chạy nó tại nhà ngay từ bây giờ.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Gói trả phí</p>
+          <p class="plan-price"><span>Sắp ra mắt</span></p>
+          <ul class="checklist plan-list">
+            <li>Hồ sơ, thư viện và tiến trình được đồng bộ trên mọi màn hình của bạn.</li>
+            <li>Một gói đăng ký cho cả hộ gia đình.</li>
+            <li>Bạn bè, đêm xem phim và buổi xem chung.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Hỗ trợ</p>
           <p class="plan-price"><span>€24</span> mỗi năm</p>
           <p class="plan-sub">tức €2 mỗi tháng · Laststream trực tuyến</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/vi/payment/">Dùng thử 48 giờ với 0,50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Hỗ trợ, tôi yêu nó</p>
           <p class="plan-price"><span>Giá của bạn</span></p>
           <p class="plan-sub">từ €24 mỗi năm, không giới hạn</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Cần hướng dẫn chi tiết? <a href="/vi/guides/">Đọc các hướng dẫn <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Làm sao để có tài khoản?</summary><p>Đăng ký theo lời mời. Hãy hỏi người đã giới thiệu Laststream cho bạn một vé giới thiệu: mỗi tài khoản có 2 vé. Chưa có lời mời? Đăng ký gói ngay trên trang này: bạn nhận được liên kết đăng ký ngay sau khi thanh toán, trên màn hình và qua email.</p></details>
-        <details><summary>Laststream có giá bao nhiêu?</summary><p>Dịch vụ trực tuyến có giá €24 mỗi năm (€2 mỗi tháng), như một gói đăng ký ủng hộ bao trọn cả hộ gia đình. Bạn thích nó? Với «Hỗ trợ, tôi yêu nó», bạn tự chọn số tiền hằng năm, từ €24 và không giới hạn. Được bạn bè mời, năm đầu tiên của bạn là €12. Bạn cũng có thể chạy Laststream miễn phí trên máy chủ riêng: mã nguồn được công khai trên <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Làm sao để có tài khoản?</summary><p>Đăng ký chỉ qua lời mời. Hãy xin vé giới thiệu từ người đã kể cho bạn về Laststream: mỗi tài khoản có 2 vé.</p></details>
+        <details data-tarifs-bientot><summary>Laststream có giá bao nhiêu?</summary><p>Gói trả phí của dịch vụ trực tuyến sắp ra mắt. Bạn đã có thể chạy Laststream miễn phí trên máy chủ của riêng mình: mã nguồn công khai trên <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Làm sao để có tài khoản?</summary><p>Đăng ký theo lời mời. Hãy hỏi người đã giới thiệu Laststream cho bạn một vé giới thiệu: mỗi tài khoản có 2 vé. Chưa có lời mời? Đăng ký gói ngay trên trang này: bạn nhận được liên kết đăng ký ngay sau khi thanh toán, trên màn hình và qua email.</p></details>
+        <details data-tarifs-prix><summary>Laststream có giá bao nhiêu?</summary><p>Dịch vụ trực tuyến có giá €24 mỗi năm (€2 mỗi tháng), như một gói đăng ký ủng hộ bao trọn cả hộ gia đình. Bạn thích nó? Với «Hỗ trợ, tôi yêu nó», bạn tự chọn số tiền hằng năm, từ €24 và không giới hạn. Được bạn bè mời, năm đầu tiên của bạn là €12. Bạn cũng có thể chạy Laststream miễn phí trên máy chủ riêng: mã nguồn được công khai trên <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Gói đăng ký có bao gồm tiện ích bổ sung hoặc nội dung không?</summary><p>Không. Laststream không cung cấp hay cài đặt bất kỳ tiện ích bổ sung Stremio nào và không lưu trữ nội dung. Gói đăng ký trả cho dịch vụ: tài khoản, đồng bộ, ứng dụng và máy chủ. Bạn tự thêm các nguồn mình dùng.</p></details>
         <details><summary>Laststream có cung cấp phim và phim truyền hình không?</summary><p>Không. Laststream không lưu trữ nội dung nào: đây là trình phát và danh mục đọc các tiện ích bổ sung Stremio mà bạn tự cấu hình. Bạn chịu trách nhiệm về những gì bạn thêm vào và về việc tuân thủ luật bản quyền tại quốc gia của bạn.</p></details>
         <details><summary>Dữ liệu của tôi có theo tôi từ thiết bị này sang thiết bị khác không?</summary><p>Có: tiến trình phát, danh sách và cài đặt được đồng bộ với tài khoản của bạn.</p></details>

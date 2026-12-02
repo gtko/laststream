@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="kk",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Мазмұнға өту</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Бағалар</p>
-        <h2 id="tarif-title" class="display prix">Айына €2<span class="prix-dot">.</span></h2>
-        <p class="lead">Жылына бір рет төленеді, €24, бүкіл отбасына. Код ашық қалады: кез келген адам оны үйінде іске қоса алады.</p>
+        <p class="eyebrow" id="tarif-k">Бағалар</p>
+        <h2 class="display prix" data-tarifs-prix>Айына €2<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Жылына бір рет төленеді, €24, бүкіл отбасына. Код ашық қалады: кез келген адам оны үйінде іске қоса алады.</p>
+        <h2 class="display prix" data-tarifs-bientot>Жақында<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Laststream онлайн ақылы ұсынысы жақында шығады, бүкіл отбасыға арналған. Код ашық болып қалады: кез келген адам оны қазірдің өзінде үйде іске қоса алады.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Ақылы ұсыныс</p>
+          <p class="plan-price"><span>Жақында</span></p>
+          <ul class="checklist plan-list">
+            <li>Профильдер, кітапхана және прогресс барлық экрандарыңда синхрондалады.</li>
+            <li>Бүкіл отбасына бір жазылым.</li>
+            <li>Достар, фильм кештері және watch party.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Қолдау</p>
           <p class="plan-price"><span>€24</span> жылына</p>
           <p class="plan-sub">айына €2 · Laststream онлайн</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/kk/payment/">0,50 €-ға 48 сағат байқап көру</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Қолдау көрсету, ұнатамын</p>
           <p class="plan-price"><span>Сенің бағаң</span></p>
           <p class="plan-sub">жылына €24-тен, шегінсіз</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Нұсқау керек пе? <a href="/kk/guides/">Нұсқаулықтарды оқы <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Аккаунтты қалай алуға болады?</summary><p>Тіркелу шақыру арқылы. Laststream туралы айтқан адамнан ұсыныс шақыруын сұра: әр аккаунтта 2-ден. Шақыруың жоқ па? Осы бетте жазыл: тіркелу сілтемесін төлемнен кейін бірден экраннан және электрондық поштадан аласың.</p></details>
-        <details><summary>Laststream қанша тұрады?</summary><p>Онлайн қызмет жылына €24 (айына €2) тұрады, бүкіл отбасыңды қамтитын қолдаушы жазылым ретінде. Ұнатсаң? «Қолдау көрсету, ұнатамын» арқылы жылдық соманы өзің таңдайсың, €24-тен бастап, шегінсіз. Достың шақыруымен алғашқы жылың — €12. Сондай-ақ Laststream-ды өз серверіңде тегін іске қоса аласың: оның коды <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>-та ашық.</p></details>
+        <details data-tarifs-bientot><summary>Аккаунтты қалай алуға болады?</summary><p>Тіркелу тек шақыру арқылы. Саған Laststream туралы айтқан адамнан жолдама билетін сұра: әр аккаунтта 2 бар.</p></details>
+        <details data-tarifs-bientot><summary>Laststream қанша тұрады?</summary><p>Онлайн қызметтің ақылы ұсынысы жақында шығады. Laststream-ді қазірдің өзінде өз серверіңде тегін іске қоса аласың: оның коды <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> сайтында ашық.</p></details>
+        <details data-tarifs-prix><summary>Аккаунтты қалай алуға болады?</summary><p>Тіркелу шақыру арқылы. Laststream туралы айтқан адамнан ұсыныс шақыруын сұра: әр аккаунтта 2-ден. Шақыруың жоқ па? Осы бетте жазыл: тіркелу сілтемесін төлемнен кейін бірден экраннан және электрондық поштадан аласың.</p></details>
+        <details data-tarifs-prix><summary>Laststream қанша тұрады?</summary><p>Онлайн қызмет жылына €24 (айына €2) тұрады, бүкіл отбасыңды қамтитын қолдаушы жазылым ретінде. Ұнатсаң? «Қолдау көрсету, ұнатамын» арқылы жылдық соманы өзің таңдайсың, €24-тен бастап, шегінсіз. Достың шақыруымен алғашқы жылың — €12. Сондай-ақ Laststream-ды өз серверіңде тегін іске қоса аласың: оның коды <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>-та ашық.</p></details>
         <details><summary>Жазылымға қосымшалар немесе мазмұн кіре ме?</summary><p>Жоқ. Laststream Stremio қосымшаларын ұсынбайды және орнатпайды, мазмұнды сақтамайды. Жазылым қызметке ақы төлейді: аккаунттар, синхрондау, қолданбалар және серверлер. Пайдаланатын дереккөздерді өзің қосасың.</p></details>
         <details><summary>Laststream фильмдер мен серіалдарды ұсына ма?</summary><p>Жоқ. Laststream мазмұнды сақтамайды: ол өзің бапташы кеңейтімдерді оқитын плеер және каталог. Қосқаныңа және еліңдегі авторлық құқық заңдарын сақтауға өзің жауапсың.</p></details>
         <details><summary>Деректерім бір құрылғыдан екіншісіне ілесе ме?</summary><p>Иә: ойнату прогресі, тізімдер және параметрлер аккаунтыңмен синхрондалады.</p></details>

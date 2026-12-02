@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Mi akceptas la <a href=\"/en/terms/\">kondiĉojn</a>, petas tujan aliron al la servo kaj rezignas pri la 14-taga malfaropovo. Mi pagas hodiaŭ <span data-today>€0.50</span> por 48 horoj da plena aliro. Se mi ne nuligas antaŭ <time data-trial-date>post 48 horoj</time>, la abono kostos <span data-yearly>€24</span> jare kaj renoviĝos ĉiujare. Nuligebla iam ajn en la agordoj.",
  "Tick the box to accept the terms.": "Marku la skatolon por akcepti la kondiĉojn.",
  "or": "aŭ",
- "today": "hodiaŭ"
+ "today": "hodiaŭ",
+ "Soon": "Baldaŭ",
+ "Soon<span class=\"prix-dot\">.</span>": "Baldaŭ<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Pagata oferto",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "La pagata oferto de Laststream rete venos baldaŭ, por la tuta hejmo. La kodo restas publika: ĉiu jam povas ruli ĝin hejme.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Aliĝo estas nur per invito. Petu rekomendan bileton de la persono, kiu rakontis al vi pri Laststream: ĉiu konto havas 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "La pagata oferto de la reta servo venos baldaŭ. Vi jam povas senpage ruli Laststream sur via propra servilo: ĝia kodo estas publika ĉe <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }
