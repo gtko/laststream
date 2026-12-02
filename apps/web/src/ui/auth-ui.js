@@ -3,6 +3,7 @@ import {
   auth, canManageProfiles, chooseProfile, grantManager, hasValidToken, isProfileLocked, offlineWithoutSession, onForumHash, parentalProfile,
   signIn, signOut, signUp, unlock,
 } from '../data/auth';
+import { isOpenSignup, onFlags } from '../data/flags';
 import { checkInviteTicket, normalizeInviteCode, parseInviteCode, withoutInvite } from '../data/invite';
 import { getBase, isOfficialBase } from '../data/config';
 import { me as readMe, UserApiError } from '../data/userApi';
@@ -117,6 +118,13 @@ export function readInviteFromLocation() {
 }
 readInviteFromLocation();
 
+/** Le flag « inscription-libre » arrive après le premier affichage : l'écran de connexion se redessine s'il est vide de saisie. */
+onFlags(() => {
+  if (!root || root.hidden || !root.querySelector('.auth-panel')) return;
+  const typed = [...root.querySelectorAll('input')].some((i) => i instanceof HTMLInputElement && i.value !== '');
+  if (!typed && !root.querySelector('[aria-busy="true"]')) showLogin();
+});
+
 function forgetInviteInUrl() {
   const rest = withoutInvite(location.search, location.hash);
   try { history.replaceState(null, '', location.pathname + rest.search + rest.hash); } catch (_) { /* adresse inchangée */ }
@@ -186,9 +194,10 @@ function inviteCodeHTML(msg) {
     (isOfficialBase(getBase()) ? '' : '<button type="button" class="link-btn auth-link" data-invite-first>' + tr('C’est le premier compte de ce serveur') + '</button>');
 }
 
-/** Étape 2 : l'invitation est reconnue (qui invite). Rien à afficher pour le premier compte du serveur. */
+/** Étape 2 : l'invitation est reconnue (qui invite). Rien à afficher pour le premier compte du serveur ni en inscription libre sans lien. */
 function inviteStatusHTML() {
   if (invite.first) return '';
+  if (isOpenSignup() && invite.status !== 'valid' && invite.status !== 'unknown') return '';
   if (invite.status === 'valid') return '<p class="auth-invite-ok" role="status">' + (invite.inviter ? tr('Invité par <strong>{inviter}</strong>', { inviter: esc(invite.inviter) }) : tr('Lien d’invitation valide')) + '</p>';
   return '<p class="auth-invite-ok" role="status">' + tr('Lien d’invitation enregistré (vérifié à l’inscription).') + '</p>';
 }
@@ -208,16 +217,23 @@ const headHTML = (title, lead) => '<div class="auth-head"><h1 class="auth-title"
 
 /** Vue « Connexion » (par défaut) : le formulaire, « ou », puis « Pas encore de compte ? » pour ouvrir l’invitation. */
 function loginViewHTML(msg) {
+  // Flag PostHog « inscription-libre » : création de compte sans lien d'invitation.
+  const signup = isOpenSignup()
+    ? '<p class="auth-note" id="auth-new-title">' + tr('Pas encore de compte ? Crée-le en quelques secondes.') + '</p>' +
+      '<button type="button" class="btn auth-btn auth-btn-alt" data-auth-mode="invite">' + tr('Créer un compte') + '</button>'
+    : '<p class="auth-note" id="auth-new-title">' + tr('Pas encore de compte ? Les comptes se créent sur invitation : demande un lien à un ami déjà inscrit.') + '</p>' +
+      '<button type="button" class="btn auth-btn auth-btn-alt" data-auth-mode="invite">' + tr('J’ai un lien d’invitation') + '</button>';
   return headHTML(tr('Connexion'), tr('Retrouve tes profils, ta bibliothèque et ta progression.')) + credentialsFormHTML(false, msg) +
     '<div class="auth-sep" aria-hidden="true">' + tr('ou') + '</div>' +
-    '<section class="auth-new" aria-labelledby="auth-new-title"><p class="auth-note" id="auth-new-title">' + tr('Pas encore de compte ? Les comptes se créent sur invitation : demande un lien à un ami déjà inscrit.') + '</p>' +
-    '<button type="button" class="btn auth-btn auth-btn-alt" data-auth-mode="invite">' + tr('J’ai un lien d’invitation') + '</button></section>';
+    '<section class="auth-new" aria-labelledby="auth-new-title">' + signup + '</section>';
 }
 
 /** Vue « Rejoindre Laststream » : coller le lien (étape 1), puis créer son compte (étape 2). */
 function inviteViewHTML(msg) {
-  const ready = invite.first || invite.status === 'valid' || invite.status === 'unknown';
-  return headHTML(tr('Rejoindre Laststream'), ready ? tr('Choisis ton nom d’utilisateur et ton mot de passe.') : tr('Colle le lien que ton ami t’a envoyé pour créer ton compte.')) +
+  // Inscription libre : pas de lien à coller, on crée son compte tout de suite (un lien de parrainage reste accepté s'il est dans l'adresse).
+  const open = isOpenSignup() && invite.status !== 'checking' && invite.status !== 'valid';
+  const ready = open || invite.first || invite.status === 'valid' || invite.status === 'unknown';
+  return headHTML(open ? tr('Créer un compte') : tr('Rejoindre Laststream'), ready ? tr('Choisis ton nom d’utilisateur et ton mot de passe.') : tr('Colle le lien que ton ami t’a envoyé pour créer ton compte.')) +
     (ready ? inviteStatusHTML() + credentialsFormHTML(true, msg) : inviteCodeHTML(msg)) +
     '<button type="button" class="auth-back" data-auth-mode="login">' + BACK_SVG + tr('J’ai déjà un compte') + '</button>';
 }
@@ -301,7 +317,9 @@ async function submitLogin(form) {
   setBusy(form, true);
   try {
     if (mode === 'invite') {
-      await signUp(values.username, values.password, values.bootstrap, invite.first ? '' : invite.code);
+      // Inscription libre sans lien valable : inscription sans code (un code refusé ne bloque pas l'inscription libre).
+      const code = invite.first || (isOpenSignup() && invite.status !== 'valid' && invite.status !== 'unknown') ? '' : invite.code;
+      await signUp(values.username, values.password, values.bootstrap, code);
       forgetInviteInUrl();
       invite.code = ''; invite.status = 'none';
     } else await signIn(values.username, values.password);

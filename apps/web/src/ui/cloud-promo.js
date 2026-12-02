@@ -7,6 +7,8 @@
 import { auth, isKidProfile, isServerMode } from '../data/auth';
 import { getBase, isAndroidApp, isOfficialBase } from '../data/config';
 import { isStoreBuild } from '../data/distribution';
+// Tarifs masqués tant que le flag PostHog « tarifs » est coupé ou que « beta » est actif (LAST-1710, LAST-1711) : « Bientôt ».
+import { showPrices } from '../data/flags';
 import { demoState } from '../demoBoot';
 import { connectShell, isShellEnvironment, openExternal } from '../player/shell';
 import { esc } from './util.js';
@@ -18,8 +20,6 @@ import '../styles/cloud-promo.css';
 
 export const PROMO_KEY = 'ls.cloudPromo';
 const OFFER_URL = 'https://www.laststream.app/#tarif';
-/** Tarifs masqués pour l'instant (LAST-1710) : l'encart annonce l'offre « Bientôt » au lieu du prix. false pour réafficher le prix. */
-export const TARIFS_BIENTOT = true;
 const DAY = 24 * 60 * 60 * 1000;
 export const FIRST_DELAY = 3 * DAY;
 export const GAP = 10 * DAY;
@@ -98,7 +98,7 @@ function promoHTML(v) {
       '<p class="cpromo-k">' + esc(t('Laststream en ligne')) + ' <span class="cpromo-tag">' + esc(t('suggestion')) + '</span></p>' +
       '<h2 class="cpromo-title" id="cpromo-t">' + esc(v.title) + '</h2>' +
       '<p class="cpromo-text">' + esc(v.text) + '</p>' +
-      '<ul class="cpromo-pts"><li>' + esc(TARIFS_BIENTOT ? t('Bientôt') : t('24 € par an, soit 2 € par mois')) + '</li><li>' + esc(t('Tout le foyer')) + '</li><li>' + esc(t('Résiliable quand tu veux')) + '</li></ul>' +
+      '<ul class="cpromo-pts"><li>' + esc(showPrices() ? t('24 € par an, soit 2 € par mois') : t('Bientôt')) + '</li><li>' + esc(t('Tout le foyer')) + '</li><li>' + esc(t('Résiliable quand tu veux')) + '</li></ul>' +
       '<div class="cpromo-actions">' +
         '<a class="btn btn-primary cpromo-go" href="' + OFFER_URL + '" target="_blank" rel="noopener" data-cpromo-go>' + esc(t('Découvrir l’offre')) + '</a>' +
         '<button type="button" class="cpromo-never" data-cpromo-never>' + esc(t('Ne plus afficher')) + '</button>' +

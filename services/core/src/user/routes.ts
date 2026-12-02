@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { currentFlags } from '../flags/flags.js';
 import { type MaintenanceGate, maintenanceResponse } from '../admin/maintenance.js';
 import type { ErrorHandler } from 'hono';
 import { type App, type AppEnv, type Ctx, newApp } from '../http/app-env.js';
@@ -235,9 +236,11 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
   router.post('/register', async (c) => {
     const body = parseWith(registerSchema, c.get('body'));
     const users = db();
-    const allowSignup = isSignupAllowed();
+    // Flag PostHog « inscription-libre » : inscription sans billet ni clé d'invitation.
+    const allowSignup = isSignupAllowed() || currentFlags().inscriptionLibre;
     const isFirst = (await users.countAccounts()) === 0;
-    // Inscription par lien de parrainage uniquement (LASTADDON_ALLOW_SIGNUP=1 : inscription ouverte, réservée aux serveurs perso).
+    // Inscription par lien de parrainage uniquement (LASTADDON_ALLOW_SIGNUP=1 : inscription ouverte, réservée aux serveurs perso ;
+    // flag « inscription-libre » : ouverte à tous).
     if (!isFirst && !allowSignup && body.invite === undefined) throw new UserApiError(403, 'signup_disabled');
     // Premier compte : jeton d'amorçage exigé si LASTADDON_BOOTSTRAP_TOKEN est défini.
     const required = bootstrapToken();
@@ -322,7 +325,7 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
   router.get('/signup-info', async (c) => {
     const empty = (await db().countAccounts()) === 0;
     const state = maintenance === undefined ? undefined : await maintenance.current();
-    return sendJson(c, { serverEmpty: empty, inviteOnly: !isSignupAllowed(), maintenance: state?.enabled === true });
+    return sendJson(c, { serverEmpty: empty, inviteOnly: !isSignupAllowed() && !currentFlags().inscriptionLibre, maintenance: state?.enabled === true });
   });
 
   router.post('/refresh', async (c) => {
