@@ -176,3 +176,20 @@ describe('visage de profil (LAST-1714)', () => {
     expect(sure.person).toBe(a);
   });
 });
+
+describe('petits visages des plans larges (LAST-1717)', () => {
+  it('découpe une image large en tuiles qui se chevauchent et couvrent tout', async () => {
+    const { tiles } = await import('../src/faces/match');
+    const t = tiles(1920, 800);
+    expect(t.length).toBeGreaterThan(1);
+    expect(Math.max(...t.map((b) => b.x + b.width))).toBe(1920);
+    expect(Math.max(...t.map((b) => b.y + b.height))).toBe(800);
+    expect(t[1].x).toBeLessThan(t[0].x + t[0].width); // chevauchement
+    expect(tiles(640, 360)).toEqual([]); // petite image : pas de tuiles
+  });
+  it('reconnaît un même visage vu deux fois', async () => {
+    const { overlapRatio } = await import('../src/faces/match');
+    expect(overlapRatio({ x: 0, y: 0, width: 100, height: 100 }, { x: 10, y: 10, width: 60, height: 60 })).toBe(1);
+    expect(overlapRatio({ x: 0, y: 0, width: 50, height: 50 }, { x: 100, y: 0, width: 50, height: 50 })).toBe(0);
+  });
+});

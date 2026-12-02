@@ -4932,5 +4932,7 @@
  "De profil": "De perfil",
  "impossible de reconnaître": "no se puede reconocer",
  "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": "No se puede reconocer una cara de perfil. Pausa cuando mire a la cámara o busca en todo el reparto.",
- "Visage de profil, impossible de reconnaître": "Cara de perfil, no se puede reconocer"
+ "Visage de profil, impossible de reconnaître": "Cara de perfil, no se puede reconocer",
+ "Pas de résumé pour ce titre.": "No hay sinopsis para este título.",
+ "Impossible de charger la fiche pour l’instant.": "No se puede cargar la ficha por ahora."
 }

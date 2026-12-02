@@ -265,6 +265,7 @@ async function startWho(p, auto) {
     works: (person) => worksOf(person, p, tmdb),
     later: { has: inLater, toggle: (w) => toggleLaterToast(register(toItem(workRaw(w), w.type))) },
     title: openTitle,
+    preview: previewOf,
     cast: () => S.ui.openPanel('info'),
     closed: (byUser) => {
       if (byUser) dismissedAt = at;
@@ -273,7 +274,16 @@ async function startWho(p, auto) {
   });
 }
 
-/** Fiche d'un titre de la filmographie : le lecteur passe en vignette, la lecture reste à reprendre. */
+/** Résumé d'un titre pour la fenêtre posée sur le film en pause (LAST-1718) : modèle de fiche, partagé avec la page du titre. */
+async function previewOf(w) {
+  const m = await fetchFull(w.type, w.id);
+  return {
+    name: m.name, year: m.year, tagline: m.tagline, overview: m.overview, genres: m.genres, minutes: m.minutes,
+    seasons: m.nSeasons, vote: m.vote, cert: m.cert || '', poster: IMG('w342', m.posterPath), backdrop: IMG('w1280', m.backdropPath),
+  };
+}
+
+/** Fiche complète d'un titre de la filmographie : le lecteur passe en vignette, la lecture reste à reprendre. */
 function openTitle(key) {
   if (!key) return;
   closeWho();

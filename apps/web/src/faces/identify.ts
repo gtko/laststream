@@ -24,7 +24,9 @@ export interface IdentifyOptions {
    */
   morePhotos?(person: CastPerson): Promise<{ photos: string[]; stills?: string[] }>;
   /** Étape en cours, pour l'affichage : `faces` (recherche des visages), `cast` (fait / total), `refine`. */
-  progress?(step: 'faces' | 'cast' | 'refine', done?: number, total?: number): void;
+  progress?(step: 'faces' | 'cast' | 'refine', done?: number, total?: number, person?: CastPerson): void;
+  /** Visages trouvés dans l'image, avant la comparaison au casting (cadres de balayage à l'écran). */
+  found?(faces: FaceFound[]): void;
   /** Arrête l'analyse (Fermer, reprise, délai dépassé) : la promesse est rejetée par WhoAborted. */
   signal?: AbortSignal;
 }
@@ -49,12 +51,13 @@ export async function identify(frame: HTMLCanvasElement, cast: CastPerson[], opt
   opts.progress?.('faces');
   const found = await facesIn(frame, signal);
   if (!found.length) return { found, matches: [] };
+  opts.found?.(found);
   const total = cast.length;
-  const step = (d: number) => opts.progress?.('cast', d, total);
-  let refs = await castPrints(cast.slice(0, PRIMARY), step, signal);
+  const step = (d: number, person?: CastPerson) => opts.progress?.('cast', d, total, person);
+  let refs = await castPrints(cast.slice(0, PRIMARY), (d, _t, person) => step(d, person), signal);
   let matches = matchFaces(found, refs);
   if (total > PRIMARY && matches.some((m) => !m.person || m.likely)) {
-    refs = refs.concat(await castPrints(cast.slice(PRIMARY), (d) => step(PRIMARY + d), signal));
+    refs = refs.concat(await castPrints(cast.slice(PRIMARY), (d, _t, person) => step(PRIMARY + d, person), signal));
     matches = matchFaces(found, refs);
   }
   const more = opts.morePhotos;

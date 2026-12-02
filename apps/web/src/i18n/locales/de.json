@@ -4932,5 +4932,7 @@
  "De profil": "Im Profil",
  "impossible de reconnaître": "nicht erkennbar",
  "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": "Ein Gesicht im Profil lässt sich nicht erkennen. Halte an, wenn es zur Kamera schaut, oder sieh in der ganzen Besetzung nach.",
- "Visage de profil, impossible de reconnaître": "Gesicht im Profil, nicht erkennbar"
+ "Visage de profil, impossible de reconnaître": "Gesicht im Profil, nicht erkennbar",
+ "Pas de résumé pour ce titre.": "Keine Inhaltsangabe für diesen Titel.",
+ "Impossible de charger la fiche pour l’instant.": "Die Details können gerade nicht geladen werden."
 }
