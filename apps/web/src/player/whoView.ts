@@ -38,6 +38,8 @@ export interface WhoHandlers {
  * pause répond en quelques secondes ; sinon (appareil lent, premier usage), on ne laisse pas la personne attendre.
  */
 const ANALYSIS_TIMEOUT_MS = 45000;
+/** Ouverture automatique : pastille « je cherche » si aucun visage n'est encore trouvé après ce délai. */
+const PENDING_HINT_MS = 1500;
 
 /** Résumé d'un titre pour la fenêtre posée sur le film : textes déjà traduits, images en adresses complètes. */
 interface TitlePreview { name: string; year: string; tagline: string; overview: string; genres: string[]; minutes: number; seasons: number; vote: number; cert: string; poster: string; backdrop: string }
@@ -79,6 +81,24 @@ export function videoSource(video: HTMLVideoElement): WhoSource {
 }
 
 let engineLoaded = false;
+
+/** Morphing du portrait dans le visage (LAST-1727) : le cadre se verrouille ensuite. */
+const MORPH_MS = 1100;
+const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Score qui monte en direct jusqu'à sa valeur, pendant le morphing. */
+function countUp(node: HTMLElement, to: number, text: (v: number) => string) {
+  if (reduceMotion() || typeof requestAnimationFrame !== 'function') return;
+  const t0 = performance.now();
+  const step = (now: number) => {
+    if (!node.isConnected) return;
+    const k = Math.max(0, Math.min(1, (now - t0) / (MORPH_MS + 300)));
+    node.textContent = text(Math.round(to * (1 - (1 - k) ** 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  node.textContent = text(0);
+  requestAnimationFrame(step);
+}
 
 /** Durée lisible d'un film : « 1 h 52 », « 48 min ». */
 function duration(min: number): string {
@@ -135,9 +155,29 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   fly.hidden = true;
   layer.append(faces, side, fly);
   root.append(layer);
-  root.classList.add('is-who');
-  const pauseScreen = root.querySelector<HTMLElement>('.lp-pause');
-  if (pauseScreen) pauseScreen.hidden = true;
+  // Ouverture automatique : rien ne s'affiche tant qu'aucun visage n'est trouvé (sinon le panneau apparaît puis disparaît
+  // sur une image sans visage). Ouverture à la main : le calque s'affiche tout de suite.
+  let shown = false;
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    clearTimeout(pending);
+    layer.classList.remove('is-pending');
+    layer.style.display = '';
+    root.classList.add('is-who');
+    const pauseScreen = root.querySelector<HTMLElement>('.lp-pause');
+    if (pauseScreen) pauseScreen.hidden = true;
+  };
+  if (h.auto) layer.style.display = 'none';
+  else show();
+  // Ouverture automatique qui dure (appareil lent, casting pas encore préparé) : une simple pastille « je cherche » apparaît,
+  // sans masquer l'écran de pause ; le panneau ne s'ouvre qu'avec un visage trouvé (LAST-1721).
+  if (h.auto) pending = setTimeout(() => {
+    if (!open || shown) return;
+    layer.classList.add('is-pending');
+    layer.style.display = '';
+  }, PENDING_HINT_MS);
 
   let open = true;
   let list: Face[] = [];
@@ -158,6 +198,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   const finish = (byUser: boolean) => {
     if (!open) return;
     open = false;
+    clearTimeout(pending);
     stop.abort();
     clearTimeout(deadline);
     unwatch();
@@ -552,7 +593,11 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       card.append(el('h3', 'lp-who-name', p.name));
       if (p.role) card.append(el('p', 'lp-who-role', roleText(p)));
       const c = f.match.candidates.find((x) => x.person === p);
-      card.append(el('p', 'lp-who-conf', f.chosen ? tr('Choisi par toi') : tr('Ressemblance {pct} %', { pct: c ? c.likeness : likeness(f.match.distance) })));
+      const score = c ? c.likeness : likeness(f.match.distance);
+      const conf = el('p', 'lp-who-conf', f.chosen ? tr('Choisi par toi') : tr('Ressemblance {pct} %', { pct: score }));
+      card.append(conf);
+      // Morphing (LAST-1727) : le score monte en direct pendant que le portrait se fond dans le visage.
+      if (reveal && !f.chosen) countUp(conf, score, (v) => tr('Ressemblance {pct} %', { pct: v }));
       if (!h.works) card.append(button('lp-who-btn is-accent', tr('Filmographie'), () => { close(); h.person(String(p.id)); }));
       body.append(card);
       const fix = () => {
@@ -618,6 +663,18 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       box.addEventListener('mouseenter', () => { if (i !== sel) hoverSelect(i); });
       faces.append(box);
       boxes.push(box);
+      // Morphing (LAST-1727) : le portrait de l'acteur se pose sur le visage et s'y fond, puis le cadre se verrouille.
+      if (reveal && f.person && f.person.photo && !reduceMotion()) {
+        const ghost = el('span', 'lp-who-ghost');
+        const img = el('img', 'lp-who-ghost-img');
+        img.src = f.person.photo;
+        img.alt = '';
+        ghost.append(img);
+        Object.assign(ghost.style, { left: box.style.left, top: box.style.top, width: box.style.width, height: box.style.height, animationDelay: i * 140 + 'ms' });
+        faces.insertBefore(ghost, box);
+        box.style.animationDelay = i * 140 + MORPH_MS + 'ms';
+        ghost.addEventListener('animationend', () => ghost.remove());
+      }
     });
   }
 
@@ -668,7 +725,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   ro.observe(root);
 
   function key(e: KeyboardEvent): boolean {
-    if (!open) return false;
+    if (!open || !shown) return false;
     if (sheet) return sheetKey(e);
     if (e.key === 'Backspace' || e.key === 'BrowserBack' || e.key === 'GoBack') {
       const t = e.target as HTMLElement | null;
@@ -785,7 +842,11 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       const { found, matches } = await identify(frame, people, {
         morePhotos: h.morePhotos,
         signal: stop.signal,
-        found(fs) { if (open) scanFaces(fs); },
+        found(fs) {
+          if (!open) return;
+          if (fs.length) show();
+          scanFaces(fs);
+        },
         progress(step, done, total, person) {
           if (!open) return;
           if (step === 'cast' && total && done !== undefined) {
@@ -824,6 +885,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       body.replaceChildren();
       faces.replaceChildren();
       if (tooLong) {
+        show();
         setStatus(tr('C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.'));
         setFoot(true);
         return;

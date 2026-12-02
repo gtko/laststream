@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.0.128 – 2026-12-02
+
+- LAST-1724 « Précédemment » : résumé sans spoiler avant de reprendre une série (#143) — @gtko
+
+## v1.0.127 – 2026-12-02
+
+- Qui est à l'écran : animation de morphing (LAST-1727) (#140) — @gtko
+
+## v1.0.126 – 2026-12-02
+
+- Qui est à l'écran : faux profils, visages sombres et vitesse (LAST-1721) (#139) — @gtko
+
+## v1.0.125 – 2026-12-02
+
+- Qui est à l'écran : plus de clignotement sans visage, test de préchargement stable (LAST-1720) (#138) — @gtko
+- Qui est à l'écran : animation, petits visages, fiche du titre en fenêtre (LAST-1715, 1717, 1718) (#137) — @gtko
+- Plus aucun sous-titre sur les bandes-annonces (LAST-1716) (#136) — @gtko
+- LAST-1712 Page des clés bêta : stock limité, une clé par e-mail, compteur en direct (#133) — @gtko
+- Rétrospective et récap : un film regardé moins de 10 minutes ne compte pas (LAST-1702) (#121) — @gtko
+
 ## v1.0.124 – 2026-12-02
 
 - Flags PostHog : bêta, tarifs et inscription libre sans release (LAST-1711) (#132) — @gtko

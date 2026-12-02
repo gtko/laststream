@@ -4934,5 +4934,28 @@
  "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": "No se puede reconocer una cara de perfil. Pausa cuando mire a la cámara o busca en todo el reparto.",
  "Visage de profil, impossible de reconnaître": "Cara de perfil, no se puede reconocer",
  "Pas de résumé pour ce titre.": "No hay sinopsis para este título.",
- "Impossible de charger la fiche pour l’instant.": "No se puede cargar la ficha por ahora."
+ "Impossible de charger la fiche pour l’instant.": "No se puede cargar la ficha por ahora.",
+ "La saison {season} en bref": "La temporada {season} en resumen",
+ "Lancer {ep}": "Reproducir {ep}",
+ "Les derniers épisodes": "Los últimos episodios",
+ "Lire le résumé": "Leer el resumen",
+ "Là où tu t’es arrêté": "Donde lo dejaste",
+ "Pas de résumé disponible pour cette série.": "No hay resumen disponible para esta serie.",
+ "Passer le résumé": "Saltar el resumen",
+ "Précédemment": "Anteriormente",
+ "Précédemment, sans spoiler": "Anteriormente, sin spoilers",
+ "Préparation du résumé…": "Preparando el resumen…",
+ "Rappel sans spoiler, jusqu’à {ep} exclu.": "Resumen sin spoilers, hasta {ep} (no incluido).",
+ "S{s} É{e}": "T{s} E{e}",
+ "Tu t’es arrêté il y a {duree}.": "Lo dejaste hace {duree}.",
+ "plus d’un an": "más de un año",
+ "{n} mois\u0005{n} mois": {
+  "one": "{n} mes",
+  "other": "{n} meses"
+ },
+ "{n} semaine\u0005{n} semaines": {
+  "one": "{n} semana",
+  "other": "{n} semanas"
+ },
+ "Ça fait {duree} : un petit rappel sans spoiler avant {ep} ?": "Han pasado {duree}: ¿un breve resumen sin spoilers antes de {ep}?"
 }

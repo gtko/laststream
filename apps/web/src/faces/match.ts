@@ -36,11 +36,14 @@ export interface FaceMatch { box: FaceBox; person: CastPerson | null; likely: bo
 
 /**
  * Le nez est presque au bord du visage : de chaque côté, distance du bout du nez (repère 30) au coin extérieur de l'œil
- * (36 et 45). De face, elles sont égales ; de trois-quarts, l'une fait environ la moitié de l'autre ; de profil, moins
- * du quart. Les modèles (dlib, SFace) sont entraînés sur des visages de face : de profil, leurs ressemblances ne veulent
- * rien dire, on ne propose donc aucun nom (LAST-1714).
+ * (36 et 45). De face, elles sont égales ; de trois-quarts, l'une fait entre le dixième et la moitié de l'autre ; de profil
+ * franc, le nez touche le coin de l'œil ou le dépasse. Les modèles (dlib, SFace) sont entraînés sur des visages de face :
+ * de profil franc, leurs ressemblances ne veulent rien dire, on ne propose donc aucun nom (LAST-1714). Les trois-quarts,
+ * eux, se reconnaissent : seuil abaissé de 0,25 à 0,1 après un faux « De profil » sur The Acolyte (LAST-1721).
  */
-const PROFILE_RATIO = 0.25;
+const PROFILE_RATIO = 0.1;
+/** Nez sorti de l'intervalle des yeux d'au moins cette part de l'écart entre les yeux : profil franc. */
+const PROFILE_OUTSIDE = 0.1;
 
 export function isProfile(points: { x: number; y: number }[]): boolean {
   if (points.length < 46) return false;
@@ -48,8 +51,11 @@ export function isProfile(points: { x: number; y: number }[]): boolean {
   const a = Math.abs(nose - points[36].x);
   const b = Math.abs(points[45].x - nose);
   const big = Math.max(a, b);
-  // Nez hors de l'intervalle des yeux : profil franc.
-  if (nose < Math.min(points[36].x, points[45].x) || nose > Math.max(points[36].x, points[45].x)) return true;
+  // Nez nettement hors de l'intervalle des yeux : profil franc.
+  const lo = Math.min(points[36].x, points[45].x);
+  const hi = Math.max(points[36].x, points[45].x);
+  const margin = (hi - lo) * PROFILE_OUTSIDE;
+  if (nose < lo - margin || nose > hi + margin) return true;
   return big > 0 && Math.min(a, b) / big < PROFILE_RATIO;
 }
 

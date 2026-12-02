@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fetchFull = vi.fn();
 vi.mock('../src/ui/ficheModel.js', () => ({ fetchFull: (...a: unknown[]) => fetchFull(...a) }));
+vi.mock('../src/data/lt', async (orig) => ({ ...(await orig<Record<string, unknown>>()), tmdb: vi.fn(async () => ({ profiles: [], results: [] })) }));
 vi.mock('../src/ui/device.js', () => ({ isTvDevice: () => false }));
 vi.mock('../src/player/sessionClose.js', () => ({ closePlayer: vi.fn() }));
 vi.mock('../src/player/sessionUi.js', () => ({ minimizePlayer: vi.fn() }));
@@ -51,7 +52,8 @@ describe('ensureWhoCast', () => {
 describe('préchargement des modèles pendant la lecture', () => {
   it('lecture en cours : les modèles se chargent une fois, quelques secondes après', async () => {
     const prepare = vi.fn(async () => {});
-    vi.doMock('../src/faces/recognize', () => ({ prepare }));
+    const warm = vi.fn(async (_cast: unknown[], _alive: () => boolean) => {});
+    vi.doMock('../src/faces/recognize', () => ({ prepare, warm }));
     vi.useFakeTimers();
     const engine = { kind: 'html', state: () => ({ paused: false, time: 10 }) };
     const p = { req: { type: 'movie', id: 7 }, model: { cast: CAST }, engine } as Record<string, unknown>;
@@ -61,18 +63,30 @@ describe('préchargement des modèles pendant la lecture', () => {
     expect(prepare).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(8000);
     vi.useRealTimers();
-    await flush();
+    // Import dynamique du moteur : sa durée dépend de la machine (lent en CI), on attend qu'il ait servi.
+    await vi.waitFor(() => expect(prepare).toHaveBeenCalled(), { timeout: 5000 });
     await flush();
     expect(prepare).toHaveBeenCalledTimes(1);
+    // Tout le casting, puis les premiers rôles avec leurs autres images (portraits, images du titre) : prêts pour la pause.
+    await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(2), { timeout: 5000 });
+    expect(warm.mock.calls[0][0]).toEqual(CAST);
+    expect(warm.mock.calls[1][0]).toEqual([expect.objectContaining({ id: 1, photos: expect.any(Array), stills: expect.any(Array) })]);
     Object.assign(S, { P: null });
   });
 });
 
 describe('saut dans la barre pendant la pause', () => {
   const opened: { close: ReturnType<typeof vi.fn> }[] = [];
+  /** Image sans visage : le calque ouvert automatiquement se referme aussitôt, sans rien montrer. */
+  const noFace = { on: false };
   const setup = (kind: string) => {
     vi.doMock('../src/player/whoView', () => ({
-      openWho: vi.fn(() => { const v = { open: true, close: vi.fn(() => { v.open = false; }), key: () => false }; opened.push(v); return v; }),
+      openWho: vi.fn((_r: unknown, _s: unknown, _c: unknown, h: { closed(byUser: boolean): void }) => {
+        const v = { open: true, close: vi.fn(() => { v.open = false; }), key: () => false };
+        opened.push(v);
+        if (noFace.on) { v.open = false; h.closed(false); }
+        return v;
+      }),
       videoSource: vi.fn(() => ({})),
     }));
     opened.length = 0;
@@ -118,6 +132,20 @@ describe('saut dans la barre pendant la pause', () => {
     expect(opened[0].close).toHaveBeenCalled();
     await after(1100);
     expect(opened).toHaveLength(2);
+    vi.useRealTimers();
+    Object.assign(S, { P: null, who: null });
+  });
+
+  it('image sans visage : le calque refermé seul ne se rouvre pas en boucle à chaque évènement du lecteur', async () => {
+    vi.useFakeTimers();
+    noFace.on = true;
+    const { emit } = setup('html');
+    emit();
+    await after(1100);
+    expect(opened).toHaveLength(1);
+    for (let i = 0; i < 3; i++) { emit(); await after(1100); }
+    expect(opened).toHaveLength(1);
+    noFace.on = false;
     vi.useRealTimers();
     Object.assign(S, { P: null, who: null });
   });

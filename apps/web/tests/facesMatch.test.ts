@@ -160,10 +160,11 @@ describe('visage de profil (LAST-1714)', () => {
   it('de face ou de trois-quarts : pas de profil', () => {
     expect(isProfile(pts(20, 50, 80))).toBe(false);
     expect(isProfile(pts(20, 60, 80))).toBe(false); // trois-quarts : 40 contre 20
+    expect(isProfile(pts(20, 72, 80))).toBe(false); // trois-quarts prononcé : 52 contre 8 (The Acolyte, LAST-1721)
   });
-  it('nez presque au bord, ou hors des yeux : profil', () => {
-    expect(isProfile(pts(20, 75, 80))).toBe(true);
-    expect(isProfile(pts(20, 90, 80))).toBe(true);
+  it('nez sur le coin de l’œil, ou nettement au-delà : profil franc', () => {
+    expect(isProfile(pts(20, 77, 80))).toBe(true); // 57 contre 3
+    expect(isProfile(pts(20, 90, 80))).toBe(true); // nez au-delà de l'œil
   });
   it('de profil : ni nom probable ni ressemblants, seul un nom sûr passe', () => {
     const a = { id: 1, name: 'A', role: '' };

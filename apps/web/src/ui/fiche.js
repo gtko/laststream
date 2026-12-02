@@ -6,6 +6,7 @@ import { userStore } from '../data/userStore';
 import { isKidProfile, isServerMode, kidMaxAge } from '../data/auth';
 import { eveningsAvailable } from '../data/eveningsStore';
 import { kidAllows } from '../data/kid';
+import { watchedBefore } from '../data/prevDue';
 import { getRegion } from '../data/prefs';
 import { IMG, REDUCE } from './constants.js';
 import { countdown, isFuture } from './dates.js';
@@ -206,7 +207,8 @@ function ficheHTML(m) {
     (soon ? '' : resumeBarHTML(m) + ficheDownloadHTML(m, nextToWatch(m), '')) +
     laterButtonHTML(m.key) +
     moreBtn() +
-    '</div>' + (soon ? '' : '<div class="f-rate" id="f-rate" data-nav>' + ficheRateHTML(m) + '</div>') + '</div>';
+    '</div>' + (m.type === 'tv' && !soon ? '<div class="f-prev" id="f-prev" data-nav hidden></div>' : '') +
+    (soon ? '' : '<div class="f-rate" id="f-rate" data-nav>' + ficheRateHTML(m) + '</div>') + '</div>';
 
   const panels = [];
   if (tabs.includes('eps')) {
@@ -339,6 +341,13 @@ function trailerPlayFor(m, token) {
   });
 }
 
+/** « Précédemment » (LAST-1724) : seulement pour une série entamée ; l'encart se charge à la demande. */
+function fillPrev(m, token) {
+  const n = nextToWatch(m);
+  if (!n || !n.resume || userStore.isWatched(m.key, n.s, n.e) || !watchedBefore(m.key, n.s, n.e)) return;
+  import('./previously.js').then((mod) => { if (token === state.token && state.model === m) mod.renderFichePrev(m, n); }).catch(() => undefined);
+}
+
 /** `target` ({ s, e }) : série ouverte sur la saison de cet épisode, épisode centré et mis en évidence. */
 export async function showFiche(type, id, target = null) {
   const key = type + ':' + id;
@@ -382,6 +391,7 @@ export async function showFiche(type, id, target = null) {
   if (m.collection) fillCollection(m, token);
   if (m.type === 'tv') {
     fillNext(m, token);
+    fillPrev(m, token);
     const wanted = target && m.seasons.some((s) => s.season_number === target.s) ? target : null;
     const n = wanted ? { s: wanted.s } : inProgressRef(m.key) || nextToWatch(m);
     if (n) loadSeason(m, n.s, token, wanted ? wanted.e : undefined);
