@@ -115,11 +115,22 @@ function wideCast(p) {
   return list;
 }
 
-/** Autres photos de profil d'un acteur (TMDB), les mieux notées : d'autres angles pour les visages incertains. */
-async function morePhotos(person) {
-  const r = await tmdb('person/' + person.id + '/images');
+/**
+ * Autres images d'un acteur (TMDB) pour les visages incertains : ses portraits les mieux notés (d'autres angles), et les
+ * images du titre en cours où il est identifié (son maquillage, sa coiffure, la lumière du film).
+ */
+async function moreImages(person, p) {
+  const title = p && p.req ? p.req : null;
+  const [r, tagged] = await Promise.all([
+    tmdb('person/' + person.id + '/images').catch(() => null),
+    title && title.id != null ? tmdb('person/' + person.id + '/tagged_images').catch(() => null) : null,
+  ]);
   const profiles = (r && Array.isArray(r.profiles) ? r.profiles : []).sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
-  return profiles.map((x) => IMG('w185', x.file_path)).filter((u) => u && u !== person.photo).slice(0, 5);
+  const photos = profiles.map((x) => IMG('w185', x.file_path)).filter((u) => u && u !== person.photo).slice(0, 5);
+  const stills = (tagged && Array.isArray(tagged.results) ? tagged.results : [])
+    .filter((x) => x && x.media && String(x.media.id) === String(title.id) && (x.media_type || '') === title.type && x.image_type !== 'poster')
+    .map((x) => IMG('w1280', x.file_path)).filter(Boolean).slice(0, 3);
+  return { photos, stills };
 }
 
 // ---------- Analyse automatique à la pause ----------
@@ -140,7 +151,7 @@ export function whoOnState(engine) {
   const p = S.P;
   if (!p || p.engine !== engine || engine.kind === 'native') return;
   const st = engine.state();
-  if (!st.paused) { clearTimeout(autoTimer); autoTimer = 0; dismissedAt = null; return; }
+  if (!st.paused) { clearTimeout(autoTimer); autoTimer = 0; dismissedAt = null; preloadWho(p); return; }
   // Calque encore ouvert : il peut se fermer juste après (saut pendant la pause) ; le minuteur revérifie à l'échéance.
   if (autoTimer || !whoAutoEnabled() || !whoAvailable(p)) return;
   if (dismissedAt !== null && Math.abs(st.time - dismissedAt) < 0.3) return;
@@ -152,6 +163,22 @@ export function whoOnState(engine) {
     if (!now.paused || now.ended || (dismissedAt !== null && Math.abs(now.time - dismissedAt) < 0.3)) return;
     void startWho(p, true);
   }, AUTO_DELAY_MS);
+}
+
+/** Préchargement des modèles quelques secondes après le début de la lecture, pour que la première pause soit prête. */
+const PRELOAD_DELAY_MS = 8000;
+
+/**
+ * Reconnaissance possible ici : les modèles (~25 Mo, gardés en cache par le navigateur) se chargent en arrière-plan à
+ * chaque lecture, que l'analyse à la pause soit activée ou non (bouton à la main). Seulement les modèles : aucun visage
+ * ni photo n'est analysé avant que la personne mette pause.
+ */
+function preloadWho(p) {
+  if (p.whoPreload || !whoAvailable(p)) return;
+  p.whoPreload = setTimeout(() => {
+    if (S.P !== p || document.hidden) { p.whoPreload = 0; return; }
+    void import('../faces/recognize').then((r) => r.prepare()).catch(() => {});
+  }, PRELOAD_DELAY_MS);
 }
 
 /** Moteurs déjà suivis : la reprise de lecture referme le calque (un seul écouteur par moteur, il n'y a pas de off). */
@@ -219,7 +246,7 @@ async function startWho(p, auto) {
   const at = p.engine.state().time;
   S.who = openWho(S.ui.root, source, wideCast(p), {
     auto,
-    morePhotos,
+    morePhotos: (person) => moreImages(person, p),
     // Choix fait à la main : ce visage du film sert de référence aux pauses suivantes (mémoire, oubliée à la fermeture).
     learn: (person, prints) => { void import('../faces/recognize').then((r) => r.learn(person.id, prints)).catch(() => {}); },
     person: openPerson,
@@ -269,7 +296,7 @@ export async function onNativeWhoFrame(engine, d) {
     const rec = await import('../faces/recognize');
     const { identify } = await import('../faces/identify');
     const frame = await rec.frameFromJpeg(d.jpeg);
-    const { found, matches } = await identify(frame, await wideCast(p), { morePhotos });
+    const { found, matches } = await identify(frame, await wideCast(p), { morePhotos: (person) => moreImages(person, p) });
     if (S.P !== p) return;
     const named = matches.filter((m) => m.person).length;
     const W = frame.width;

@@ -4,7 +4,7 @@
  * le visage choisi : l'acteur reconnu (photo, personnage, filmographie), ou, s'il n'est pas sûr (maquillage, profil,
  * pénombre), les acteurs qui lui ressemblent le plus, à choisir. Tout se pilote aussi au clavier et à la télécommande :
  * gauche / droite changent de visage, haut / bas parcourent le panneau, OK valide, Retour ferme.
- * Chargé à la demande avec le lecteur ; le moteur de visages (../faces/recognize.ts, ~13 Mo) seulement au premier usage.
+ * Chargé à la demande avec le lecteur ; le moteur de visages (../faces/recognize.ts et sface.ts, ~25 Mo) seulement au premier usage.
  */
 import '../styles/player-who.css';
 import { boxOnScreen, likeness, type Candidate, type CastPerson, type FaceMatch } from '../faces/match';
@@ -16,7 +16,7 @@ export interface WhoHandlers {
   /** Acteur choisi par la personne pour un visage : ses empreintes servent de référence pour la suite de la lecture. */
   learn?(person: CastPerson, prints: Float32Array[]): void;
   /** Autres photos d'un acteur, pour départager les visages incertains. */
-  morePhotos?(person: CastPerson): Promise<string[]>;
+  morePhotos?(person: CastPerson): Promise<{ photos: string[]; stills?: string[] }>;
   /** Ouvrir la page complète de l'acteur (le lecteur passe en vignette). */
   person(id: string): void;
   /** Filmographie de l'acteur, montrée dans le panneau sans quitter le film. Absente : « Filmographie » ouvre sa page. */
@@ -561,7 +561,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
 
   setFoot(false);
   void (async () => {
-    setStatus(engineLoaded ? tr('Je regarde qui est à l’écran…') : tr('Préparation de la reconnaissance (environ 13 Mo, la première fois seulement)…'), true);
+    setStatus(engineLoaded ? tr('Je regarde qui est à l’écran…') : tr('Préparation de la reconnaissance (environ 25 Mo, la première fois seulement)…'), true);
     try {
       const rec = await import('../faces/recognize');
       // Image prise tout de suite : c'est celle que la personne regarde, même si l'analyse prend un moment.

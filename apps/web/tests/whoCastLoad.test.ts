@@ -46,3 +46,23 @@ describe('ensureWhoCast', () => {
     expect(fetchFull).not.toHaveBeenCalled();
   });
 });
+
+describe('préchargement des modèles pendant la lecture', () => {
+  it('lecture en cours : les modèles se chargent une fois, quelques secondes après', async () => {
+    const prepare = vi.fn(async () => {});
+    vi.doMock('../src/faces/recognize', () => ({ prepare }));
+    vi.useFakeTimers();
+    const engine = { kind: 'html', state: () => ({ paused: false, time: 10 }) };
+    const p = { req: { type: 'movie', id: 7 }, model: { cast: CAST }, engine } as Record<string, unknown>;
+    S.P = p;
+    who.whoOnState(engine);
+    who.whoOnState(engine);
+    expect(prepare).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(8000);
+    vi.useRealTimers();
+    await flush();
+    await flush();
+    expect(prepare).toHaveBeenCalledTimes(1);
+    S.P = null;
+  });
+});

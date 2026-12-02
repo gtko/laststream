@@ -13,8 +13,11 @@ const MAX_EXTRA_PEOPLE = 8;
 export interface Identified { found: FaceFound[]; matches: FaceMatch[] }
 
 export interface IdentifyOptions {
-  /** Autres photos d'un acteur (adresses TMDB), chargées à la demande ; liste vide si indisponible. */
-  morePhotos?(person: CastPerson): Promise<string[]>;
+  /**
+   * Autres images d'un acteur (adresses TMDB), chargées à la demande : `photos`, d'autres portraits ; `stills`, des images
+   * du titre où il est identifié. Listes vides si indisponible.
+   */
+  morePhotos?(person: CastPerson): Promise<{ photos: string[]; stills?: string[] }>;
   /** Étape en cours, pour l'affichage : `faces` (recherche des visages), `cast` (fait / total), `refine`. */
   progress?(step: 'faces' | 'cast' | 'refine', done?: number, total?: number): void;
 }
@@ -44,8 +47,8 @@ export async function identify(frame: HTMLCanvasElement, cast: CastPerson[], opt
   const toRefine = more ? peopleToRefine(matches) : [];
   if (!more || !toRefine.length) return remember({ found, matches });
   opts.progress?.('refine');
-  const extra = await Promise.all(toRefine.map((person) => more(person).then((photos) => ({ ...person, photos }), () => person)));
-  const refined = await castPrints(extra.filter((p) => p.photos && p.photos.length));
+  const extra = await Promise.all(toRefine.map((person) => more(person).then((m) => ({ ...person, photos: m.photos, stills: m.stills }), () => person)));
+  const refined = await castPrints(extra.filter((p) => (p.photos && p.photos.length) || (p.stills && p.stills.length)));
   // Mêmes personnes (même objet) qu'à la première passe, avec toutes leurs empreintes.
   const byId = new Map<string, CastRef>(refined.map((r) => [String(r.person.id), r]));
   const merged = refs.map((r) => {
