@@ -18,6 +18,9 @@ export const S = {
   ui: null,
   /** Calque « Qui est à l'écran ? » ouvert (LAST-1692), et moteur de visages déjà chargé pendant cette visite. */
   who: null,
+  /** Panneau « C'est quoi cette musique ? » ouvert (music/musicView.ts) et position de la pause écoutée. */
+  music: null,
+  musicAt: 0,
   whoUsed: false,
   /** Bulle des messages entrants (haut gauche), branchée au social : active pendant la lecture. */
   bubble: null,
