@@ -170,14 +170,18 @@ const PRELOAD_DELAY_MS = 8000;
 
 /**
  * Reconnaissance possible ici : les modèles (~25 Mo, gardés en cache par le navigateur) se chargent en arrière-plan à
- * chaque lecture, que l'analyse à la pause soit activée ou non (bouton à la main). Seulement les modèles : aucun visage
- * ni photo n'est analysé avant que la personne mette pause.
+ * chaque lecture, que l'analyse à la pause soit activée ou non (bouton à la main). Puis les empreintes des portraits
+ * TMDB du casting sont calculées tranquillement, en mémoire seulement (LAST-1709) : la pause n'a plus qu'à chercher les
+ * visages de l'image. L'image du film, elle, n'est analysée qu'à la pause.
  */
 function preloadWho(p) {
   if (p.whoPreload || !whoAvailable(p)) return;
   p.whoPreload = setTimeout(() => {
     if (S.P !== p || document.hidden) { p.whoPreload = 0; return; }
-    void import('../faces/recognize').then((r) => r.prepare()).catch(() => {});
+    S.whoUsed = true;
+    void import('../faces/recognize')
+      .then(async (r) => { await r.prepare(); r.warm(await wideCast(p), () => S.P === p && !document.hidden); })
+      .catch(() => {});
   }, PRELOAD_DELAY_MS);
 }
 
