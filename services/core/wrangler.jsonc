@@ -92,12 +92,12 @@
     // Mode public : adresses privées refusées pour les URL saisies (SSRF) ; la base publique sert aux liens /play.
     // AllDebrid suspend les comptes appelés depuis des IP de serveurs : aucun appel AllDebrid depuis Cloudflare.
     "LASTADDON_PUBLIC": "1",
-    "LASTADDON_PUBLIC_URL": "https://app.laststream.app",
-    // Forum communautaire (lecture libre) : actif sur le service en ligne même avant la mise en route de Stripe.
-    "LASTADDON_COMMUNITY": "1",
     // Clés d'invitation de la bêta (page laststream.app/beta/) : stock de départ. Se règle ensuite sans release dans
     // /admin > Réglages (« Clés bêta »). 0 ou absent : page fermée.
     "LASTADDON_BETA_KEYS": "100",
+    "LASTADDON_PUBLIC_URL": "https://app.laststream.app",
+    // Forum communautaire (lecture libre) : actif sur le service en ligne même avant la mise en route de Stripe.
+    "LASTADDON_COMMUNITY": "1",
     // Aucune requête vers AllDebrid ni ses hôtes ne part de Cloudflare : miniatures et lecture passent par l'appareil, avec son IP.
     // Origines autorisées pour /config, /user et les écritures lt (en plus de l'origine du Worker).
     "LASTADDON_ALLOWED_ORIGINS": "https://app.laststream.app,https://laststream.app,https://core.laststream.app,https://lastaddon-core.gtux-prog.workers.dev,https://localhost,http://localhost,capacitor://localhost"
