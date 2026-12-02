@@ -1,5 +1,4 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { trailerLang } from '../data/trailers';
 import { getDetail } from './catalog.js';
 import { DWELL_MS, REDUCE, STILL, YT_ORIGIN, ambientOn } from './constants.js';
 import { ICON } from './icons.js';
@@ -69,7 +68,7 @@ export function paintSound(btn, muted) {
 export function ytSrc(key, extra) {
   return YT_ORIGIN + '/embed/' + encodeURIComponent(key) + '?' + extra;
 }
-/** Aperçu muet en boucle. Jamais de sous-titres à l'arrivée : ils ne s'affichent qu'avec le son (voir setPreviewSound). */
+/** Aperçu muet en boucle, sans sous-titres (voir noCaptions). */
 export const ambientSrc = (key, loop = true) =>
   ytSrc(key, 'autoplay=1&mute=1&controls=0&loop=' + (loop ? 1 : 0) + '&playlist=' + encodeURIComponent(key) +
     '&modestbranding=1&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&cc_load_policy=0' +
@@ -88,19 +87,43 @@ function setCinema(iframe, on) {
 }
 
 /**
- * Son de l'aperçu (`on` : son activé). `vo` : bande-annonce non doublée dans la langue principale ; ses sous-titres
- * s'activent avec le son et sont retirés quand il est coupé. Une VF n'a jamais de sous-titres imposés.
+ * Son de l'aperçu (`on` : son activé). Jamais de sous-titres, même en VO (LAST-1716) : le module est retiré à chaque
+ * changement, au cas où YouTube l'aurait chargé d'après les préférences du compte. `_vo` reste pour les appelants.
  */
-export function setPreviewSound(iframe, on, vo) {
+export function setPreviewSound(iframe, on, _vo) {
   postYT(iframe, on ? 'unMute' : 'mute');
   setCinema(iframe, on);
-  if (!vo) return;
-  if (on) {
-    postYT(iframe, 'loadModule', ['captions']);
-    postYT(iframe, 'setOption', ['captions', 'track', { languageCode: trailerLang().lang }]);
-  } else {
+  postYT(iframe, 'unloadModule', ['captions']);
+}
+
+/**
+ * Aucun sous-titre sur une bande-annonce (LAST-1716) : `cc_load_policy=0` ne suffit pas quand le compte YouTube impose
+ * les sous-titres, on retire donc le module dès que la vidéo joue, à chaque lancement (y compris après un changement de
+ * vidéo dans la même iframe). `once` : seulement au premier lancement de chaque vidéo, pour qu'une personne qui les active
+ * elle-même avec les commandes les garde après une pause. L'écoute s'arrête d'elle-même quand l'iframe quitte la page.
+ * Renvoie une fonction d'arrêt.
+ */
+export function noCaptions(iframe, once = false) {
+  let done = false;
+  const listen = () => {
+    done = false;
+    try { iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), YT_ORIGIN); } catch (_) { /* iframe fermée */ }
+  };
+  const stop = () => { window.removeEventListener('message', onMsg); iframe.removeEventListener('load', listen); };
+  const onMsg = (e) => {
+    if (!iframe.isConnected) { stop(); return; }
+    if (e.origin !== YT_ORIGIN || e.source !== iframe.contentWindow || typeof e.data !== 'string') return;
+    let d;
+    try { d = JSON.parse(e.data); } catch (_) { return; }
+    if (!(d && (d.event === 'onReady' || (d.info && d.info.playerState === 1)))) return;
+    if (once && done) return;
     postYT(iframe, 'unloadModule', ['captions']);
-  }
+    if (d.event !== 'onReady') done = true;
+  };
+  window.addEventListener('message', onMsg);
+  iframe.addEventListener('load', listen);
+  listen();
+  return stop;
 }
 
 export function fitPreview(p) {
@@ -161,6 +184,7 @@ export async function startPreview(media) {
   media.appendChild(wrap);
   media.appendChild(btn);
   const iframe = wrap.querySelector('iframe');
+  noCaptions(iframe);
   const p = { media, wrap, btn, iframe, muted: true, vo: !!d.trailerVO, ro: null, unfade: null, unglide: null, unend: null, unguard: null };
   state.preview = p;
   p.ro = new ResizeObserver(() => fitPreview(p));

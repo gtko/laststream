@@ -17,7 +17,8 @@ function settingsHTML(S) {
       '<form id="adm-settings" class="set-form adm-settings" autocomplete="off">' +
       '<p class="adm-banner is-warn" role="note">' + tr('<strong>Attention.</strong> Fermer les inscriptions bloque les nouveaux comptes (les liens ne sont pas consommés). Activer la maintenance fait répondre « 503 » à tout le monde sauf toi : tous les utilisateurs perdent l’accès tant qu’elle est active.') + '</p>' +
       admCard(tr('Inscriptions'), fieldRow(tr('Quota par défaut'), tr('Nombre de liens d’invitation donné aux nouveaux comptes (0 à 100). Les comptes existants gardent le leur.'), (id) => '<input class="set-input set-input-sm" id="' + id + '" type="number" name="quota" min="0" max="100" value="' + esc(s.inviteDefaultQuota) + '" required data-adm-focus="set:quota">') +
-        switchRow(tr('Inscriptions par invitation ouvertes'), tr('Désactivé : les liens d’invitation sont refusés.'), !!s.invitesOpen, 'name="invitesOpen"')) +
+        switchRow(tr('Inscriptions par invitation ouvertes'), tr('Désactivé : les liens d’invitation sont refusés.'), !!s.invitesOpen, 'name="invitesOpen"') +
+        fieldRow(tr('Clés bêta'), tr('Stock de clés d’invitation distribuées sur la page du site (laststream.app/beta). 0 ferme la distribution.'), (id) => '<input class="set-input set-input-sm" id="' + id + '" type="number" name="betaKeyStock" min="0" max="100000" value="' + esc(s.betaKeyStock ?? 0) + '" required data-adm-focus="set:betaKeyStock">')) +
       admCard(tr('Mode maintenance'), switchRow(tr('Activer la maintenance'), tr('Le serveur répond 503 à tous sauf à l’administration. Exige ton mot de passe.'), !!s.maintenance.enabled, 'name="maintenance"') +
         fieldRow(tr('Message affiché'), tr('Montré aux utilisateurs pendant la maintenance.'), (id) => '<textarea class="set-input adm-textarea" id="' + id + '" name="message" rows="3" maxlength="300" data-adm-focus="set:message">' + esc(s.maintenance.message || '') + '</textarea>', { stack: true }),
       { aside: s.maintenance.enabled ? badge(tr('Maintenance active'), 'warn') : '' }) +
@@ -35,6 +36,9 @@ async function saveSettings(ctx, root, f) {
   const patch = {};
   if (quota !== old.inviteDefaultQuota) patch.inviteDefaultQuota = quota;
   if (on('invitesOpen') !== !!old.invitesOpen) patch.invitesOpen = on('invitesOpen');
+  const betaKeyStock = Number(f.elements.betaKeyStock.value);
+  if (!Number.isInteger(betaKeyStock) || betaKeyStock < 0 || betaKeyStock > 100000) { say(tr('Le stock de clés bêta va de 0 à 100 000.')); return; }
+  if (betaKeyStock !== (old.betaKeyStock ?? 0)) patch.betaKeyStock = betaKeyStock;
   const mEnabled = on('maintenance');
   const mMsg = f.elements.message.value.trim();
   if (mEnabled !== !!old.maintenance.enabled || mMsg !== (old.maintenance.message || '')) patch.maintenance = { enabled: mEnabled, message: mMsg };

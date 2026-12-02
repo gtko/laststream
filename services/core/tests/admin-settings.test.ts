@@ -13,10 +13,10 @@ describe('/admin : réglages globaux', () => {
 
   it('valeurs par défaut puis mise à jour partielle', async () => {
     const initial = await rig.call<any>('GET', '/admin/settings');
-    expect(initial.body).toEqual({ inviteDefaultQuota: 4, invitesOpen: true, maintenance: { enabled: false, message: '' } });
+    expect(initial.body).toEqual({ inviteDefaultQuota: 4, invitesOpen: true, betaKeyStock: 0, maintenance: { enabled: false, message: '' } });
     const updated = await rig.call<any>('PUT', '/admin/settings', { body: { inviteDefaultQuota: 2 } });
     expect(updated.status).toBe(200);
-    expect(updated.body).toEqual({ inviteDefaultQuota: 2, invitesOpen: true, maintenance: { enabled: false, message: '' } });
+    expect(updated.body).toEqual({ inviteDefaultQuota: 2, invitesOpen: true, betaKeyStock: 0, maintenance: { enabled: false, message: '' } });
     expect((await rig.call<any>('GET', '/admin/settings')).body.inviteDefaultQuota).toBe(2);
   });
 

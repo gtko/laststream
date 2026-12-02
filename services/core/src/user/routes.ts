@@ -25,6 +25,7 @@ import {
 import { continueWatching, normalizeProgress } from './progress.js';
 import { assertNotLocked, assertProfileAccess, assertUnlocked, nowIso, profileOf, SESSION_TTL_MS, scopeOf, sessionOf } from './session.js';
 import { registerHouseholdRoutes } from './household-routes.js';
+import { registerBetaKeyRoutes } from '../beta/routes.js';
 import { communityEnabled } from '../billing/config.js';
 import { cancelBillingForDeletion, linkPaidSignup, registerBillingUserRoutes, sessionSubscription } from '../billing/routes.js';
 import { countryCode } from './title-starts.js';
@@ -111,6 +112,8 @@ const SENSITIVE_ROUTES: readonly { method: string; path: RegExp }[] = [
   // Paiement sans compte : chaque appel ouvre une session Stripe Checkout.
   { method: 'POST', path: /^\/billing\/signup-checkout$/ },
   { method: 'GET', path: /^\/billing\/subscribe$/ },
+  // Clés bêta : chaque demande peut envoyer un e-mail.
+  { method: 'POST', path: /^\/beta\/keys$/ },
 ];
 
 /** Point de montage de l'API utilisateur. */
@@ -979,6 +982,7 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
   registerPushRoutes(router, deps, backend);
   registerHouseholdRoutes(router, deps, backend);
   registerBillingUserRoutes(router, deps, backend);
+  registerBetaKeyRoutes(router, deps, backend);
 
   router.all('*', () => {
     throw new UserApiError(404, 'not_found');

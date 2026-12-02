@@ -93,6 +93,9 @@
     // Mode public : adresses privées refusées pour les URL saisies (SSRF) ; la base publique sert aux liens /play.
     // AllDebrid suspend les comptes appelés depuis des IP de serveurs : aucun appel AllDebrid depuis Cloudflare.
     "LASTADDON_PUBLIC": "1",
+    // Clés d'invitation de la bêta (page laststream.app/beta/) : stock de départ. Se règle ensuite sans release dans
+    // /admin > Réglages (« Clés bêta »). 0 ou absent : page fermée.
+    "LASTADDON_BETA_KEYS": "100",
     "LASTADDON_PUBLIC_URL": "https://app.laststream.app",
     // Forum communautaire (lecture libre) : actif sur le service en ligne même avant la mise en route de Stripe.
     "LASTADDON_COMMUNITY": "1",
@@ -108,6 +111,8 @@
   // Secrets (wrangler secret put, jamais dans ce fichier) : LASTADDON_SECRET, EDGE_SECRET,
   // ADMIN_SECRET (route /__admin/ de migration des données ; `wrangler secret delete ADMIN_SECRET` la ferme),
   // et LASTADDON_BOOTSTRAP_TOKEN si le premier compte doit être protégé. SENTRY_DSN : remontée des erreurs (absent = aucune).
+  // TURNSTILE_SITE_KEY (publique, peut aussi être une variable) et TURNSTILE_SECRET_KEY : captcha de la page des clés bêta
+  // (Cloudflare Turnstile, src/beta/routes.ts) ; absents = pas de captcha, seulement la limite de débit et une clé par adresse.
   // TURN_KEY_ID et TURN_KEY_API_TOKEN : relais TURN de la watch party (Cloudflare Realtime TURN) ; absents = STUN seul (src/party/turn.ts).
   // Notifications push (src/push/send.ts) : VAPID_PRIVATE_KEY (Web Push) ; FCM_SERVICE_ACCOUNT (clé JSON du compte de service
   // Firebase) et FCM_APP_ID, FCM_API_KEY, FCM_SENDER_ID (app Android du projet Firebase). Absents : la voie correspondante est éteinte.

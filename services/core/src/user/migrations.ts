@@ -1283,6 +1283,30 @@ export const MIGRATIONS: readonly Migration[] = [
   },
   {
     version: 44,
+    name: 'clés d invitation de la bêta : une clé par adresse e-mail, prise sur un stock limité',
+    sql: `
+      -- Une clé est un lien d'invitation sans parrain (invites.code) ; son état (utilisée, expirée, révoquée) se lit là.
+      -- email_key : adresse normalisée (unicité) ; email : adresse d'envoi.
+      CREATE TABLE beta_keys (
+        email_key TEXT PRIMARY KEY,
+        email TEXT NOT NULL,
+        invite_code TEXT NOT NULL UNIQUE,
+        lang TEXT NOT NULL DEFAULT 'fr',
+        created_at TEXT NOT NULL,
+        email_sent_at TEXT
+      );
+      -- Liste d'attente quand le stock est vide : servie dans l'ordre d'arrivée à la réouverture, la ligne est alors supprimée.
+      CREATE TABLE beta_waitlist (
+        email_key TEXT PRIMARY KEY,
+        email TEXT NOT NULL,
+        lang TEXT NOT NULL DEFAULT 'fr',
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX beta_waitlist_created ON beta_waitlist (created_at);
+    `,
+  },
+  {
+    version: 45,
     name: 'notifications push : abonnements des appareils par profil, envois déjà faits',
     sql: `
       -- LAST-1701 (voir push/store.ts). kind 'web' : Web Push (endpoint, p256dh, auth) ; 'fcm' : jeton d'appareil Android dans endpoint.

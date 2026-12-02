@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.124 – 2026-12-02
+
+- Flags PostHog : bêta, tarifs et inscription libre sans release (LAST-1711) (#132) — @gtko
+
 ## v1.0.123 – 2026-12-02
 
 - LAST-1714 Qui est à l'écran : relance après un saut en pause, message de profil (#135) — @gtko

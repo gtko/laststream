@@ -8,6 +8,8 @@ const CODE_RE = /^[A-Za-z0-9_-]{4,64}$/;
 /** Code d'un lien collé ou saisi : un code seul, ou une adresse portant `?invite=` / `#/join/`. Vide si illisible. */
 export function normalizeInviteCode(raw: string): string {
   const text = raw.trim();
+  // Clé bêta (LS-XXXX-XXXX-XXXX) : toujours en majuscules, même saisie en minuscules.
+  if (/^ls(-[0-9a-z]{4}){3}$/i.test(text)) return text.toUpperCase();
   if (CODE_RE.test(text)) return text;
   const m = /[?&]invite=([A-Za-z0-9_-]{4,64})/.exec(text) ?? /#\/join\/([A-Za-z0-9_-]{4,64})/.exec(text);
   return m ? m[1] : '';
