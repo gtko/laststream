@@ -9,7 +9,11 @@
 
 export interface FaceBox { x: number; y: number; width: number; height: number }
 
-export interface CastPerson { id: number | string; name: string; role: string; photo?: string; photos?: string[] }
+/**
+ * Personne du casting : `photo` et `photos`, ses portraits TMDB ; `stills`, des images tirées du titre lui-même où elle est
+ * identifiée (même maquillage, même lumière que le film), sur lesquelles il peut y avoir d'autres visages.
+ */
+export interface CastPerson { id: number | string; name: string; role: string; photo?: string; photos?: string[]; stills?: string[] }
 
 /** Acteur du casting et empreintes calculées sur sa ou ses photos (en mémoire seulement, le temps de la lecture). */
 export interface CastRef { person: CastPerson; descriptors: Float32Array[] }
@@ -50,14 +54,30 @@ export function likeness(d: number): number {
   return Math.round(Math.min(Math.max((0.8 - d) / 0.4, 0), 1) * 100);
 }
 
-export function distance(a: ArrayLike<number>, b: ArrayLike<number>): number {
+/** Longueur d'une empreinte dlib ; une empreinte de 256 valeurs porte dlib puis SFace (voir recognize.ts). */
+const DLIB = 128;
+
+function l2(a: ArrayLike<number>, b: ArrayLike<number>, n: number): number {
   let s = 0;
-  const n = Math.min(a.length, b.length);
   for (let i = 0; i < n; i++) {
     const d = a[i] - b[i];
     s += d * d;
   }
   return Math.sqrt(s);
+}
+
+/**
+ * Distance entre deux empreintes, à l'échelle de dlib (même personne en dessous de 0,6 environ). Quand les deux portent
+ * aussi l'empreinte SFace, c'est la moyenne des deux avis (SFace ramené à la même échelle) : mesurée, elle sépare mieux les
+ * personnes sans déplacer la distance entre personnes différentes, donc les seuils ci-dessus restent valables.
+ */
+export function distance(a: ArrayLike<number>, b: ArrayLike<number>): number {
+  if (a.length === 2 * DLIB && b.length === 2 * DLIB) {
+    let dot = 0;
+    for (let i = DLIB; i < 2 * DLIB; i++) dot += a[i] * b[i];
+    return (l2(a, b, DLIB) + 0.942 * (1 - dot)) / 2;
+  }
+  return l2(a, b, Math.min(a.length, b.length, DLIB));
 }
 
 /** Distance d'un visage à un acteur : la plus petite entre ses prises et les photos de l'acteur (angles, âges différents). */
