@@ -161,3 +161,8 @@
   .lp-who-sheet-poster { width: 84px; }
   .lp-who-sheet-title { font-size: 19px; }
 }
+
+/* Ouverture automatique encore sans visage (LAST-1721) : seule une pastille d'état, en haut à gauche. */
+.lp-who.is-pending > :not(.lp-who-side) { display: none; }
+.lp-who.is-pending .lp-who-side { bottom: auto; padding: 10px 14px; border-radius: 999px; width: auto; max-width: min(320px, calc(100% - 32px)); pointer-events: none; }
+.lp-who.is-pending .lp-who-body, .lp-who.is-pending .lp-who-foot { display: none; }

@@ -3,9 +3,9 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));
 const alice = { id: 1, name: 'Alice', role: 'Reine', photo: 'https://img/a.jpg' };
-const result = { found: [] as unknown[], matches: [] as unknown[] };
+const result = { found: [] as unknown[], matches: [] as unknown[], wait: null as Promise<void> | null };
 vi.mock('../src/faces/identify', () => ({
-  identify: async (_f: unknown, _c: unknown, opts: { found?(fs: unknown[]): void }) => { opts.found?.(result.found); return result; },
+  identify: async (_f: unknown, _c: unknown, opts: { found?(fs: unknown[]): void }) => { if (result.wait) await result.wait; opts.found?.(result.found); return result; },
 }));
 
 const { openWho } = await import('../src/player/whoView');
@@ -62,5 +62,26 @@ describe('ouverture automatique à la pause', () => {
     const { root } = setup(false);
     expect(root.querySelector<HTMLElement>('.lp-who')!.style.display).toBe('');
     expect(root.classList.contains('is-who')).toBe(true);
+  });
+
+  it('analyse lente : une simple pastille « je cherche » après 1,5 s, sans masquer l’écran de pause', async () => {
+    result.found = []; result.matches = [];
+    let done!: () => void;
+    result.wait = new Promise<void>((r) => { done = r; });
+    vi.useFakeTimers();
+    const { root, pause, view } = setup(true);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(root.querySelector<HTMLElement>('.lp-who')!.style.display).toBe('none');
+    await vi.advanceTimersByTimeAsync(600);
+    const layer = root.querySelector<HTMLElement>('.lp-who')!;
+    expect(layer.style.display).toBe('');
+    expect(layer.classList.contains('is-pending')).toBe(true);
+    expect(root.classList.contains('is-who')).toBe(false);
+    expect(pause.hidden).toBe(false);
+    vi.useRealTimers();
+    done();
+    result.wait = null;
+    await flush();
+    expect(view.open).toBe(false); // toujours pas de visage : la pastille s'en va
   });
 });
