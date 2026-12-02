@@ -5523,5 +5523,21 @@
  "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": "A face seen from the side can't be recognized. Pause when it faces the camera, or look through the full cast.",
  "Visage de profil, impossible de reconnaître": "Face seen from the side, can't recognize",
  "Pas de résumé pour ce titre.": "No synopsis for this title.",
- "Impossible de charger la fiche pour l’instant.": "Cannot load this title right now."
+ "Impossible de charger la fiche pour l’instant.": "Cannot load this title right now.",
+ "Améliorer l’image": "Enhance picture",
+ "Anime ancien": "Classic anime",
+ "Après": "After",
+ "Auto : {profile}": "Auto: {profile}",
+ "Avant": "Before",
+ "Bruit et grain atténués, aplats lissés, image plus nette et couleurs ravivées.": "Less noise and grain, smoother gradients, a sharper picture and livelier colors.",
+ "Comparer avant / après": "Compare before / after",
+ "Film ancien": "Classic film",
+ "Image améliorée indisponible pour cette source": "Picture enhancement unavailable for this source",
+ "Image d’origine, sans traitement.": "Original picture, no processing.",
+ "Indisponible pour cette source : l’image reste d’origine.": "Unavailable for this source: the picture stays as is.",
+ "Moderne": "Modern",
+ "Position du curseur avant / après": "Before / after slider position",
+ "Traits redessinés et image agrandie par Anime4K, aplats lissés.": "Lines redrawn and picture upscaled by Anime4K, smoother gradients.",
+ "animation de {year}": "animation from {year}",
+ "sorti en {year}": "released in {year}"
 }
