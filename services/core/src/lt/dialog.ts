@@ -1,8 +1,8 @@
 /*
  * Recherche dans les dialogues (LAST-1723), POST /lt/quote : « la scène où il dit "je suis ton père" » depuis la recherche
- * globale. Uniquement des services gratuits, sans coût par requête (règle du projet) : Wikiquote (API MediaWiki) trouve les
- * pages qui citent la réplique, TMDB résout le film ou la série, puis les sous-titres OpenSubtitles du film donnent le moment
- * exact (recherche floue partagée avec l'application, @laststream/protocol/dialog). Aucun modèle de langage.
+ * globale. Aucun appel à un modèle ici. Films candidats : ceux que la recherche par description de l'application a déjà
+ * proposés, puis les pages Wikiquote (API MediaWiki, gratuite) qui citent la réplique, résolues par TMDB. Les sous-titres
+ * OpenSubtitles de chaque film tranchent et donnent le moment exact (recherche floue partagée, @laststream/protocol/dialog).
  * Réponses en cache partagé.
  */
 import { dialogQuery, normalizeDialog, parseSubtitles, searchDialog, type Cue, type DialogHit } from '@laststream/protocol/dialog';
@@ -143,7 +143,9 @@ const WIKIQUOTE_TIMEOUT_MS = 6000;
 /** Pages Wikiquote examinées par langue, titres essayés au plus, films vérifiés dans leurs sous-titres au plus. */
 const WIKIQUOTE_PAGES = 5;
 const MAX_TITLES = 4;
-const MAX_VERIFIED = 2;
+const MAX_VERIFIED = 4;
+/** Films proposés par l'application, au plus. */
+const MAX_CANDIDATES = 4;
 /** Wikimedia demande un agent identifiable ; aucune donnée de l'utilisateur. */
 const WIKI_HEADERS = { 'User-Agent': 'Laststream/1.0 (+https://laststream.app)', 'Api-User-Agent': 'Laststream/1.0 (+https://laststream.app)' };
 
@@ -200,11 +202,19 @@ export interface QuoteResult {
 }
 
 /**
- * Réplique citée → film (ou série) et moment, avec des services gratuits seulement. Corps : `query` (3 à 200 caractères),
- * `language` (défaut fr-FR). Réponse `{}` si rien n'est retrouvé. Un film n'est rendu que si ses sous-titres contiennent la
- * réplique ; une série, si son titre est exactement celui d'une page Wikiquote qui la cite (sans épisode). Cache partagé par
+ * Réplique citée → film (ou série) et moment, sans appel à un modèle. Corps : `query` (3 à 200 caractères),
+ * `language` (défaut fr-FR), `candidates` (films déjà proposés par la recherche par description de l'application :
+ * `[{ id, type: 'movie' }]`, 4 au plus), vérifiés en premier, puis les pages Wikiquote. Réponse `{}` si rien n'est
+ * retrouvé. Un film n'est rendu que si ses sous-titres contiennent la réplique ; une série, si son titre est exactement celui d'une page Wikiquote qui la cite (sans épisode). Cache partagé par
  * phrase normalisée et langue : 30 jours (1 jour sans moment, 6 heures si vide).
  */
+/** Films proposés par l'application (ceux de sa recherche par description, déjà faite) : 4 au plus, id TMDB entiers. */
+function candidatesOf(body: Record<string, unknown>): number[] {
+  const list = Array.isArray(body.candidates) ? body.candidates.filter(isRecord) : [];
+  const ids = list.filter((c) => c.type === undefined || c.type === 'movie').map((c) => c.id).filter((id): id is number => typeof id === 'number' && Number.isInteger(id) && id > 0 && id < 1e9);
+  return [...new Set(ids)].slice(0, MAX_CANDIDATES);
+}
+
 export async function quoteSearch(ctx: LtContext, config: Config, body: Record<string, unknown>): Promise<QuoteResult> {
   const query = typeof body.query === 'string' ? plainText(body.query) : '';
   if (query.length < QUOTE_MIN_CHARS || query.length > QUOTE_MAX_CHARS) throw new LtError(400, 'bad_request');
@@ -213,27 +223,47 @@ export async function quoteSearch(ctx: LtContext, config: Config, body: Record<s
   const quote = dialogQuery(query).quote;
   const norm = normalizeDialog(quote);
   if (norm.split(' ').length < 2) return {};
+  const candidates = candidatesOf(body);
   return ctx.state.cache.get(
-    `quote:${digest({ v: 2, q: norm, lang })}`,
+    `quote:${digest({ v: 3, q: norm, lang, c: candidates })}`,
     (r) => (r.item === undefined ? TTL_QUOTE_EMPTY : r.at === undefined ? TTL_QUOTE_UNPLACED : TTL_QUOTE),
     async () => {
       const wikiLangs = [...new Set([lang.slice(0, 2), 'en'])];
+      const tried = new Set<number>();
+      let verified = 0;
+      /** Le film dit-il la réplique ? Ses sous-titres (langue de l'utilisateur, anglais) tranchent. */
+      const verify = async (item: Record<string, unknown>): Promise<QuoteResult | null> => {
+        if (typeof item.id !== 'number' || tried.has(item.id) || verified >= MAX_VERIFIED) return null;
+        tried.add(item.id);
+        verified += 1;
+        const imdb = await imdbOf(ctx, token, 'movie', item.id);
+        if (!imdb) return null;
+        const found = await locate(ctx, 'movie', imdb, [quote], wikiLangs, 2);
+        return found ? { item, imdb, at: Math.round(found.hit.start * 10) / 10, line: found.hit.text.slice(0, 240) } : null;
+      };
+      // 1. Films proposés par la recherche par description de l'application (aucun appel au modèle ici).
+      for (const id of candidates) {
+        let detail: unknown;
+        try {
+          detail = await tmdbGet(ctx, token, `movie/${id}`, { language: lang });
+        } catch {
+          continue;
+        }
+        if (!isRecord(detail)) continue;
+        const hit = await verify({ ...detail, media_type: 'movie' });
+        if (hit) return hit;
+      }
+      // 2. Wikiquote : pages qui citent la réplique.
       const pages = (await Promise.all(wikiLangs.map((l) => wikiquoteTitles(ctx, l, quote)))).flat();
       const seen = new Set<string>();
       const titles = pages.filter((p) => { const k = normalizeDialog(p.title); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, MAX_TITLES);
       let series: QuoteResult | null = null;
-      let verified = 0;
       for (const wt of titles) {
         const item = await tmdbExact(ctx, token, wt, lang);
         if (!item || typeof item.id !== 'number') continue;
-        const kind = item.media_type === 'tv' ? 'tv' : 'movie';
-        if (kind === 'tv') { series ??= { item }; continue; }
-        if (verified >= MAX_VERIFIED) continue;
-        verified += 1;
-        const imdb = await imdbOf(ctx, token, kind, item.id);
-        if (!imdb) continue;
-        const found = await locate(ctx, 'movie', imdb, [quote], wikiLangs, 2);
-        if (found) return { item, imdb, at: Math.round(found.hit.start * 10) / 10, line: found.hit.text.slice(0, 240) };
+        if (item.media_type === 'tv') { series ??= { item }; continue; }
+        const hit = await verify(item);
+        if (hit) return hit;
       }
       return series ?? {};
     },

@@ -109,7 +109,7 @@ async function run(raw) {
   const s = { q, token: my, media: [], held: [], people: [], raw: new Map(), seen: new Set(), next: 3, total: 1, done: false, best: null, filter: 'all', shown: false, lots: freshLots(), gen: 0, loading: false, failed: null };
   session = s;
   paintLoading();
-  if (looksLikeQuote(q)) { s.quote = 'loading'; void loadQuote(s); }
+  if (looksLikeQuote(q)) s.quote = 'loading';
   let a;
   let b;
   try {
@@ -127,10 +127,12 @@ async function run(raw) {
   releaseBanned(s);
   s.best = pickBest(s);
   saveRecent(q);
-  if (wantsDescribe(s)) s.ai = 'loading';
+  // Réplique citée : la recherche par description (déjà là) propose les films, la réplique est ensuite vérifiée dans leurs sous-titres.
+  if (wantsDescribe(s) || s.quote === 'loading') s.ai = 'loading';
   if (s.done && !s.media.length && !s.people.length && !s.ai && !s.quote) { paintNone(s); return; }
   paintSession(s);
-  if (s.ai) loadDescribe(s);
+  const described = s.ai ? loadDescribe(s) : Promise.resolve([]);
+  if (s.quote === 'loading') void described.then((items) => loadQuote(s, items));
 }
 
 // ---------- Recherche en langage naturel (LAST-1689) ----------
@@ -169,14 +171,15 @@ async function loadDescribe(s) {
   } catch (_) {
     items = []; // IA indisponible ou budget du jour épuisé : les résultats classiques suffisent
   }
-  if (!isLive(s)) return;
+  if (!isLive(s)) return items;
   s.ai = items;
-  if (!items.length && s.done && !s.media.length && !s.people.length && !s.quote) { paintNone(s); return; }
+  if (!items.length && s.done && !s.media.length && !s.people.length && !s.quote) { paintNone(s); return items; }
   const slot = aiSlot();
-  if (!slot) return;
+  if (!slot) return items;
   // eslint-disable-next-line laststream/no-html-sink -- textes de l'IA et de TMDB échappés par esc() (describeHtml)
   slot.innerHTML = aiHtml(s);
   if (items.length) setStatus(tn(items.length, '{n} titre trouvé d’après ta description', '{n} titres trouvés d’après ta description'));
+  return items;
 }
 
 /** Ajoute un lot de résultats bruts : dédoublonnage, classement, filtres, disponibilité. Renvoie les titres, classés. */
@@ -311,11 +314,18 @@ const QUOTE_TIMEOUT_MS = 30_000;
 /** Recul avant la réplique : on arrive juste avant qu'elle soit dite. */
 const QUOTE_LEAD_SEC = 3;
 
-/** « la scène où il dit "je suis ton père" » : film ou épisode, et moment retrouvé dans les sous-titres (/lt/quote). */
-async function loadQuote(s) {
+/** Films proposés par la recherche par description, envoyés pour vérification dans leurs sous-titres (au plus 4). */
+const QUOTE_CANDIDATES = 4;
+
+/**
+ * « la scène où il dit "je suis ton père" » : film et moment retrouvé dans les sous-titres (/lt/quote). Les films viennent
+ * de la recherche par description déjà faite (`described`, aucun appel IA de plus), puis de Wikiquote côté serveur.
+ */
+async function loadQuote(s, described = []) {
   let found = null;
   try {
-    const json = await postLt('quote', { query: s.q, language: languageOf() }, { timeoutMs: QUOTE_TIMEOUT_MS });
+    const candidates = described.filter((it) => it.type === 'movie').slice(0, QUOTE_CANDIDATES).map((it) => ({ id: Number(String(it.key).split(':')[1]), type: 'movie' })).filter((c) => Number.isInteger(c.id) && c.id > 0);
+    const json = await postLt('quote', { query: s.q, language: languageOf(), candidates }, { timeoutMs: QUOTE_TIMEOUT_MS });
     const raw = json && json.item;
     if (raw && raw.id != null && !(isKidProfile() && !filterResults([raw], true).length)) {
       const [it] = await filterAvailable([register(toItem(raw, raw.media_type))]);

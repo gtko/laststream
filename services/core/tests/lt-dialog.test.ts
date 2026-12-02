@@ -34,6 +34,11 @@ beforeAll(async () => {
     'https://api.themoviedb.org/3/search/tv': (call) =>
       json({ results: call.url.searchParams.get('query') === 'Breaking Bad' ? [{ id: 1396, name: 'Breaking Bad', first_air_date: '2008-01-20', poster_path: '/b.jpg' }] : [] }),
     'https://api.themoviedb.org/3/movie/1891/external_ids': () => json({ imdb_id: 'tt0080684' }),
+    'https://api.themoviedb.org/3/movie/1891': () => json({ id: 1891, title: 'L\u2019Empire contre-attaque', release_date: '1980-05-20', poster_path: '/e.jpg' }),
+    'https://api.themoviedb.org/3/movie/77': () => json({ id: 77, title: 'Un autre film', release_date: '2001-01-01' }),
+    'https://api.themoviedb.org/3/movie/77/external_ids': () => json({ imdb_id: 'tt0000077' }),
+    [`${OS}/movie/tt0000077.json`]: () => json({ subtitles: [{ id: '7', url: 'https://subs5.strem.io/en/7', lang: 'eng' }] }),
+    'https://subs5.strem.io/en/7': () => new Response('1\n00:00:01,000 --> 00:00:02,000\nNothing to see here.\n'),
     [`${OS}/movie/tt0080684.json`]: () =>
       json({ subtitles: [
         { id: '1', url: 'http://subs5.strem.io/fr/1', lang: 'fre' }, // http : ignoré
@@ -62,6 +67,15 @@ describe('lt/quote (gratuit : Wikiquote, TMDB, OpenSubtitles)', () => {
     expect(body.line).toBe('Non. Je suis ton père.');
     expect(upstream.calls.some((c) => c.url.hostname === 'openrouter.ai')).toBe(false);
     expect(upstream.calls.some((c) => c.url.hostname === 'evil.example')).toBe(false);
+  });
+
+  it('films proposés par la recherche par description : vérifiés dans leurs sous-titres, avant Wikiquote', async () => {
+    const before = upstream.callsTo('https://fr.wikiquote.org/w/api.php').length;
+    const body = (await (await post({ query: '« Non, je suis ton père »', language: 'fr-FR', candidates: [{ id: 77, type: 'movie' }, { id: 1891, type: 'movie' }, { id: 'x' }] })).json()) as Record<string, unknown>;
+    expect((body.item as Record<string, unknown>).id).toBe(1891);
+    expect(body.at).toBe(6130);
+    // Trouvé parmi les candidats : Wikiquote n'est pas interrogé.
+    expect(upstream.callsTo('https://fr.wikiquote.org/w/api.php').length).toBe(before);
   });
 
   it('série : la fiche seule, sans épisode ni moment', async () => {
