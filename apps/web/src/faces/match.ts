@@ -18,8 +18,11 @@ export interface CastPerson { id: number | string; name: string; role: string; p
 /** Acteur du casting et empreintes calculées sur sa ou ses photos (en mémoire seulement, le temps de la lecture). */
 export interface CastRef { person: CastPerson; descriptors: Float32Array[] }
 
-/** Visage trouvé : son empreinte, et d'autres prises du même visage (image d'origine sans correction des niveaux…). */
-export interface FaceFound { box: FaceBox; descriptor: Float32Array; alt?: Float32Array[] }
+/**
+ * Visage trouvé : son empreinte, et d'autres prises du même visage (image d'origine sans correction des niveaux…).
+ * `profile` : vu nettement de profil (voir isProfile).
+ */
+export interface FaceFound { box: FaceBox; descriptor: Float32Array; alt?: Float32Array[]; profile?: boolean }
 
 /** Acteur du casting qui ressemble à un visage : distance d'empreinte et ressemblance affichée (0 à 100). */
 export interface Candidate { person: CastPerson; distance: number; likeness: number }
@@ -29,7 +32,26 @@ export interface Candidate { person: CastPerson; distance: number; likeness: num
  * devant les autres, sans atteindre la certitude (l'interface affiche alors son score) ; `candidates`, les acteurs les plus
  * ressemblants (3 au plus), pour laisser choisir quand le visage est maquillé, de profil ou dans l'ombre.
  */
-export interface FaceMatch { box: FaceBox; person: CastPerson | null; likely: boolean; distance: number; candidates: Candidate[]; prints: Float32Array[] }
+export interface FaceMatch { box: FaceBox; person: CastPerson | null; likely: boolean; distance: number; candidates: Candidate[]; prints: Float32Array[]; profile?: boolean }
+
+/**
+ * Le nez est presque au bord du visage : de chaque côté, distance du bout du nez (repère 30) au coin extérieur de l'œil
+ * (36 et 45). De face, elles sont égales ; de trois-quarts, l'une fait environ la moitié de l'autre ; de profil, moins
+ * du quart. Les modèles (dlib, SFace) sont entraînés sur des visages de face : de profil, leurs ressemblances ne veulent
+ * rien dire, on ne propose donc aucun nom (LAST-1714).
+ */
+const PROFILE_RATIO = 0.25;
+
+export function isProfile(points: { x: number; y: number }[]): boolean {
+  if (points.length < 46) return false;
+  const nose = points[30].x;
+  const a = Math.abs(nose - points[36].x);
+  const b = Math.abs(points[45].x - nose);
+  const big = Math.max(a, b);
+  // Nez hors de l'intervalle des yeux : profil franc.
+  if (nose < Math.min(points[36].x, points[45].x) || nose > Math.max(points[36].x, points[45].x)) return true;
+  return big > 0 && Math.min(a, b) / big < PROFILE_RATIO;
+}
 
 /** Distance euclidienne maximale (empreintes à 128 dimensions du modèle dlib) pour nommer quelqu'un. */
 export const MAX_DISTANCE = 0.55;
@@ -100,10 +122,13 @@ export function matchFaces(faces: FaceFound[], refs: CastRef[]): FaceMatch[] {
     const second = ranked[1];
     const gap = second ? second.d - first.d : Infinity;
     const sure = !!first && ((first.d <= MAX_DISTANCE && gap >= MIN_MARGIN) || (!!second && first.d <= LOOSE_DISTANCE && gap >= LOOSE_MARGIN));
-    const likely = !sure && !!first && !!second && first.d <= LIKELY_DISTANCE && gap >= LIKELY_MARGIN;
-    const candidates = ranked.filter((x) => x.d <= CANDIDATE_DISTANCE).slice(0, MAX_CANDIDATES)
+    // De profil : seul un nom sûr passe (visage déjà vu de ce côté dans la lecture) ; ni nom probable ni ressemblants.
+    const likely = !f.profile && !sure && !!first && !!second && first.d <= LIKELY_DISTANCE && gap >= LIKELY_MARGIN;
+    const candidates = f.profile ? [] : ranked.filter((x) => x.d <= CANDIDATE_DISTANCE).slice(0, MAX_CANDIDATES)
       .map((x) => ({ person: x.r.person, distance: x.d, likeness: likeness(x.d) }));
-    return { box: f.box, person: sure || likely ? first.r.person : null, likely, distance: first ? first.d : Infinity, candidates, prints };
+    const m: FaceMatch = { box: f.box, person: sure || likely ? first.r.person : null, likely, distance: first ? first.d : Infinity, candidates, prints };
+    if (f.profile) m.profile = true;
+    return m;
   });
   // Un même acteur sur deux visages : seul le plus proche le garde (un nom sûr passe avant un nom probable).
   const byPerson = new Map<CastPerson, FaceMatch>();

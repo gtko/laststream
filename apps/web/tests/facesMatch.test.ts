@@ -1,6 +1,6 @@
 // « Qui est à l'écran ? » (LAST-1692) : on ne nomme qu'un acteur sûr, une seule fois, et les cadres suivent l'affichage.
 import { describe, expect, it } from 'vitest';
-import { boxOnScreen, distance, largerPhoto, likeness, matchFaces, MAX_DISTANCE, type CastRef, type FaceFound } from '../src/faces/match';
+import { boxOnScreen, distance, isProfile, largerPhoto, likeness, matchFaces, MAX_DISTANCE, type CastRef, type FaceFound } from '../src/faces/match';
 
 const v = (...xs: number[]) => Float32Array.from(xs);
 const box = (x: number) => ({ x, y: 10, width: 50, height: 50 });
@@ -145,5 +145,34 @@ describe('candidats et nouvelles règles', () => {
     expect(likeness(0.3)).toBe(100);
     expect(likeness(0.6)).toBe(50);
     expect(likeness(0.9)).toBe(0);
+  });
+});
+
+describe('visage de profil (LAST-1714)', () => {
+  // 68 repères : seuls comptent le coin extérieur des yeux (36, 45) et le bout du nez (30).
+  const pts = (eyeL: number, nose: number, eyeR: number) => {
+    const p = Array.from({ length: 68 }, () => ({ x: 50, y: 50 }));
+    p[36] = { x: eyeL, y: 40 };
+    p[45] = { x: eyeR, y: 40 };
+    p[30] = { x: nose, y: 60 };
+    return p;
+  };
+  it('de face ou de trois-quarts : pas de profil', () => {
+    expect(isProfile(pts(20, 50, 80))).toBe(false);
+    expect(isProfile(pts(20, 60, 80))).toBe(false); // trois-quarts : 40 contre 20
+  });
+  it('nez presque au bord, ou hors des yeux : profil', () => {
+    expect(isProfile(pts(20, 75, 80))).toBe(true);
+    expect(isProfile(pts(20, 90, 80))).toBe(true);
+  });
+  it('de profil : ni nom probable ni ressemblants, seul un nom sûr passe', () => {
+    const a = { id: 1, name: 'A', role: '' };
+    const b = { id: 2, name: 'B', role: '' };
+    const box = { x: 0, y: 0, width: 50, height: 50 };
+    const refs = [{ person: a, descriptors: [Float32Array.from([0, 0, 0])] }, { person: b, descriptors: [Float32Array.from([1, 0, 0])] }];
+    const [doubt] = matchFaces([{ box, descriptor: Float32Array.from([0.47, 0.33, 0]), profile: true }], refs);
+    expect(doubt).toMatchObject({ person: null, likely: false, candidates: [], profile: true });
+    const [sure] = matchFaces([{ box, descriptor: Float32Array.from([0.05, 0, 0]), profile: true }], refs);
+    expect(sure.person).toBe(a);
   });
 });

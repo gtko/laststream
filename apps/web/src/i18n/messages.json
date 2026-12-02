@@ -4251,6 +4251,9 @@
  "Dax": [
   "src/data/avatars.ts"
  ],
+ "De profil": [
+  "src/player/whoView.ts"
+ ],
  "Debrid-Link": [
   "src/sources/info.ts"
  ],
@@ -6542,6 +6545,9 @@
  ],
  "Impossible de préparer l’image.": [
   "src/ui/retro.js"
+ ],
+ "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": [
+  "src/player/whoView.ts"
  ],
  "Impossible de rejoindre le salon.": [
   "src/ui/partylobby.js"
@@ -15301,6 +15307,9 @@
  "Violet": [
   "src/ui/socialProfileModel.js"
  ],
+ "Visage de profil, impossible de reconnaître": [
+  "src/player/whoView.ts"
+ ],
  "Visage d’un personnage": [
   "src/ui/socialProfile.js"
  ],
@@ -16064,6 +16073,9 @@
  ],
  "il y a {v} min": [
   "src/data/adminModel.ts"
+ ],
+ "impossible de reconnaître": [
+  "src/player/whoView.ts"
  ],
  "injoignable pour l’instant": [
   "src/ui/settings-tv.js"

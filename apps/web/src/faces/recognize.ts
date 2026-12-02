@@ -18,7 +18,7 @@ import tinyBin from '@vladmandic/face-api/model/tiny_face_detector_model.bin?url
 import tinyManifest from '@vladmandic/face-api/model/tiny_face_detector_model-weights_manifest.json?url';
 import { autoLevels } from './levels';
 import { prepareSface, sfacePrint } from './sface';
-import { distance, largerPhoto, type CastPerson, type CastRef, type FaceFound } from './match';
+import { distance, isProfile, largerPhoto, type CastPerson, type CastRef, type FaceFound } from './match';
 
 /** Visage trop petit dans l'image (pixels) : empreinte peu fiable, on l'ignore. */
 const MIN_FACE_PX = 36;
@@ -380,7 +380,9 @@ export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal): P
     if (b.width < MIN_FACE_PX || b.height < MIN_FACE_PX) continue;
     const descriptor = await inLane(() => printAt(input, f));
     const alt = input === frame ? [] : [await inLane(() => printAt(frame, f))];
-    out.push({ box: { x: b.x, y: b.y, width: b.width, height: b.height }, descriptor, alt });
+    const face: FaceFound = { box: { x: b.x, y: b.y, width: b.width, height: b.height }, descriptor, alt };
+    if (isProfile(f.landmarks.positions)) face.profile = true;
+    out.push(face);
   }
   return out;
 }

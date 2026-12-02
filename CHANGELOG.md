@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.123 – 2026-12-02
+
+- LAST-1714 Qui est à l'écran : relance après un saut en pause, message de profil (#135) — @gtko
+
 ## v1.0.122 – 2026-12-02
 
 - Cacher les tarifs, offre payante « Bientôt » (LAST-1710) (#130) — @gtko

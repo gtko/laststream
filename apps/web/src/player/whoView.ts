@@ -414,6 +414,11 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       if (!doubt) fix();
       return;
     }
+    if (f.match.profile) {
+      body.append(el('h3', 'lp-who-name', tr('De profil')));
+      body.append(el('p', 'lp-who-sub', tr('Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.')));
+      return;
+    }
     body.append(el('h3', 'lp-who-name', tr('Non identifié')));
     if (f.match.candidates.length) {
       body.append(el('p', 'lp-who-sub', tr('Pas de certitude (maquillage, profil, pénombre…). Les acteurs qui lui ressemblent le plus :')));
@@ -443,13 +448,14 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       if (b.y + b.height > rect.height * 0.72) box.classList.add('is-above');
       const tag = el('span', 'lp-who-tag');
       const pct = likelyPct(f);
-      const name = el('b', '', f.person ? f.person.name : tr('Non identifié'));
+      const name = el('b', '', f.person ? f.person.name : f.match.profile ? tr('De profil') : tr('Non identifié'));
       if (pct !== null) name.append(el('span', 'lp-who-tag-pct', pct + ' %'));
       tag.append(name);
       if (f.person && f.person.role) tag.append(el('em', '', f.person.role));
+      else if (!f.person && f.match.profile) tag.append(el('em', '', tr('impossible de reconnaître')));
       else if (!f.person && f.match.candidates[0]) tag.append(el('em', '', tr('{name} ? {pct} %', { name: f.match.candidates[0].person.name, pct: f.match.candidates[0].likeness })));
       box.append(tag);
-      box.setAttribute('aria-label', f.person ? (pct !== null ? tr('{name} probablement ({pct} %), voir le détail', { name: f.person.name, pct }) : tr('{name}, voir le détail', { name: f.person.name })) : tr('Visage non identifié, voir qui lui ressemble'));
+      box.setAttribute('aria-label', f.person ? (pct !== null ? tr('{name} probablement ({pct} %), voir le détail', { name: f.person.name, pct }) : tr('{name}, voir le détail', { name: f.person.name })) : (f.match.profile ? tr('Visage de profil, impossible de reconnaître') : tr('Visage non identifié, voir qui lui ressemble')));
       box.setAttribute('aria-pressed', String(i === sel));
       box.addEventListener('click', () => select(i));
       // Survol à la souris : le panneau montre ce visage (détail et filmographie) sans clic.
