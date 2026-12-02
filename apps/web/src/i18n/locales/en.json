@@ -5515,5 +5515,7 @@
  "De profil": "Side view",
  "impossible de reconnaître": "can't recognize",
  "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": "A face seen from the side can't be recognized. Pause when it faces the camera, or look through the full cast.",
- "Visage de profil, impossible de reconnaître": "Face seen from the side, can't recognize"
+ "Visage de profil, impossible de reconnaître": "Face seen from the side, can't recognize",
+ "Pas de résumé pour ce titre.": "No synopsis for this title.",
+ "Impossible de charger la fiche pour l’instant.": "Cannot load this title right now."
 }

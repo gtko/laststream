@@ -23,8 +23,10 @@ export interface WhoHandlers {
   works?(person: CastPerson): Promise<Work[]>;
   /** « À regarder plus tard » : le titre y est-il, et bascule (renvoie l'état final). */
   later?: { has(key: string): boolean; toggle(work: Work): boolean };
-  /** Ouvrir la fiche d'un titre (le lecteur passe en vignette, la lecture reprend où elle en était). */
+  /** Ouvrir la fiche complète d'un titre (le lecteur passe en vignette, la lecture reprend où elle en était). */
   title?(key: string): void;
+  /** Résumé d'un titre de la filmographie, montré dans une fenêtre par-dessus le film en pause (LAST-1718). */
+  preview?(work: Work): Promise<TitlePreview>;
   /** Ouvrir le casting complet (panneau Infos). */
   cast(): void;
   /** Le calque s'est fermé ; `byUser` : fermé à la main (bouton, Retour), pas par la reprise de la lecture. */
@@ -36,6 +38,9 @@ export interface WhoHandlers {
  * pause répond en quelques secondes ; sinon (appareil lent, premier usage), on ne laisse pas la personne attendre.
  */
 const ANALYSIS_TIMEOUT_MS = 45000;
+
+/** Résumé d'un titre pour la fenêtre posée sur le film : textes déjà traduits, images en adresses complètes. */
+interface TitlePreview { name: string; year: string; tagline: string; overview: string; genres: string[]; minutes: number; seasons: number; vote: number; cert: string; poster: string; backdrop: string }
 
 /** Titre de la filmographie d'un acteur. */
 interface Work { key: string; id: number; type: 'movie' | 'tv'; title: string; year: string; poster: string; posterPath: string; role: string; current: boolean }
@@ -74,6 +79,12 @@ export function videoSource(video: HTMLVideoElement): WhoSource {
 }
 
 let engineLoaded = false;
+
+/** Durée lisible d'un film : « 1 h 52 », « 48 min ». */
+function duration(min: number): string {
+  const hh = Math.floor(min / 60), mm = min % 60;
+  return hh ? tr('{h} h {m}', { h: hh, m: String(mm).padStart(2, '0') }) : tr('{m} min', { m: mm });
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -292,6 +303,90 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return b;
   }
 
+  /** Fenêtre ouverte sur un titre de la filmographie, et l'élément qui reprend le focus à sa fermeture. */
+  let sheet: { node: HTMLElement; back: HTMLElement | null } | null = null;
+
+  /**
+   * Fiche d'un titre de la filmographie, en fenêtre par-dessus le film en pause (LAST-1718) : on la lit sans quitter le
+   * film ; « Voir la fiche complète » ouvre la page du titre (lecteur en vignette), Fermer revient au panneau.
+   */
+  function openSheet(w: Work, back: HTMLElement | null) {
+    closeSheet(false);
+    const scrim = el('div', 'lp-who-sheet-scrim');
+    const box = el('div', 'lp-who-sheet');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', w.title);
+    scrim.addEventListener('click', (e) => { if (e.target === scrim) closeSheet(true); });
+    const hero = el('div', 'lp-who-sheet-hero');
+    const poster = w.poster ? Object.assign(el('img', 'lp-who-sheet-poster'), { src: w.poster, alt: '' }) : el('span', 'lp-who-sheet-poster is-empty');
+    const head = el('div', 'lp-who-sheet-head');
+    const name = el('h2', 'lp-who-sheet-title', w.title);
+    const meta = el('p', 'lp-who-sheet-meta', [w.year, w.type === 'tv' ? tr('Série') : tr('Film')].filter(Boolean).join(' · '));
+    const tagline = el('p', 'lp-who-sheet-tagline');
+    tagline.hidden = true;
+    head.append(name, meta, tagline);
+    hero.append(poster, head);
+    const text = el('p', 'lp-who-sheet-text is-loading', tr('Chargement…'));
+    const acts = el('div', 'lp-who-sheet-acts');
+    if (h.title) acts.append(button('lp-who-btn is-accent', tr('Voir la fiche complète'), () => { const k = w.key; close(); h.title!(k); }));
+    if (h.later && !w.current) {
+      const lb = el('button', 'lp-who-btn is-ghost lp-who-sheet-later');
+      lb.type = 'button';
+      const paint = (on: boolean) => {
+        lb.classList.toggle('is-on', on);
+        lb.setAttribute('aria-pressed', String(on));
+        lb.textContent = on ? '✓ ' + tr('Dans « À regarder plus tard »') : tr('Regarder plus tard');
+      };
+      paint(h.later.has(w.key));
+      lb.addEventListener('click', () => {
+        if (!h.later) return;
+        const on = h.later.toggle(w);
+        paint(on);
+        // La ligne de la filmographie suit.
+        const rowBtn = back?.parentElement?.querySelector<HTMLButtonElement>('.lp-who-later');
+        if (rowBtn) laterPaint(rowBtn, w, on);
+      });
+      acts.append(lb);
+    }
+    acts.append(button('lp-who-btn is-ghost', tr('Fermer'), () => closeSheet(true)));
+    box.append(hero, text, acts);
+    scrim.append(box);
+    layer.append(scrim);
+    layer.classList.add('has-sheet');
+    sheet = { node: scrim, back };
+    acts.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    const mine = sheet;
+    void h.preview!(w).then((d) => {
+      if (sheet !== mine) return;
+      if (d.backdrop) box.style.setProperty('--bg', 'url("' + d.backdrop.replace(/"/g, '%22') + '")');
+      if (d.poster && !w.poster) {
+        const img = Object.assign(el('img', 'lp-who-sheet-poster'), { src: d.poster, alt: '' });
+        poster.replaceWith(img);
+      }
+      name.textContent = d.name || w.title;
+      const bits = [d.year || w.year, w.type === 'tv' ? (d.seasons ? tn(d.seasons, '{n} saison', '{n} saisons') : tr('Série')) : d.minutes ? duration(d.minutes) : '', d.cert, d.genres.slice(0, 3).join(', ')];
+      meta.textContent = bits.filter(Boolean).join(' · ');
+      if (d.vote) meta.prepend(el('b', 'lp-who-sheet-vote', '★ ' + d.vote.toFixed(1)), ' ');
+      if (d.tagline) { tagline.textContent = d.tagline; tagline.hidden = false; }
+      text.classList.remove('is-loading');
+      text.textContent = d.overview || tr('Pas de résumé pour ce titre.');
+    }, () => {
+      if (sheet !== mine) return;
+      text.classList.remove('is-loading');
+      text.textContent = tr('Impossible de charger la fiche pour l’instant.');
+    });
+  }
+
+  function closeSheet(refocus: boolean) {
+    if (!sheet) return;
+    const { node, back } = sheet;
+    sheet = null;
+    node.remove();
+    layer.classList.remove('has-sheet');
+    if (refocus && back && back.isConnected) back.focus({ preventScroll: true });
+  }
+
   function laterPaint(b: HTMLButtonElement, w: Work, on: boolean) {
     b.classList.toggle('is-on', on);
     b.setAttribute('aria-pressed', String(on));
@@ -318,7 +413,10 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     if (meta) txt.append(el('em', '', meta));
     go.append(txt);
     go.setAttribute('aria-label', tr('{title}, ouvrir la fiche', { title: w.title }) + (w.year ? ' (' + w.year + ')' : ''));
-    go.addEventListener('click', () => { if (h.title) { close(); h.title(w.key); } });
+    go.addEventListener('click', () => {
+      if (h.preview) openSheet(w, go);
+      else if (h.title) { close(); h.title(w.key); }
+    });
     row.append(go);
     if (h.later && !w.current) {
       const lb = el('button', 'lp-who-later');
@@ -571,6 +669,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
 
   function key(e: KeyboardEvent): boolean {
     if (!open) return false;
+    if (sheet) return sheetKey(e);
     if (e.key === 'Backspace' || e.key === 'BrowserBack' || e.key === 'GoBack') {
       const t = e.target as HTMLElement | null;
       if (t && t.closest('input, textarea')) return false;
@@ -615,6 +714,28 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       return true;
     }
     return false;
+  }
+
+  /** Fenêtre d'un titre ouverte : Retour la ferme, les flèches passent d'un bouton à l'autre, rien ne fuit vers le film. */
+  function sheetKey(e: KeyboardEvent): boolean {
+    const node = sheet!.node;
+    if (e.key === 'Backspace' || e.key === 'BrowserBack' || e.key === 'GoBack' || e.key === 'Escape') {
+      closeSheet(true);
+      return true;
+    }
+    const btns = [...node.querySelectorAll<HTMLElement>('button')];
+    if (e.key.startsWith('Arrow')) {
+      const at = btns.indexOf(document.activeElement as HTMLElement);
+      const step = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+      btns[at < 0 ? 0 : (at + step + btns.length) % btns.length]?.focus({ preventScroll: true });
+      return true;
+    }
+    if ((e.key === 'Enter' || e.key === 'OK') && !node.contains(document.activeElement)) {
+      btns[0]?.focus({ preventScroll: true });
+      return true;
+    }
+    // Tab, Entrée sur un bouton : comportement normal du navigateur ; le reste (Espace, raccourcis du lecteur) est retenu.
+    return e.key !== 'Tab' && e.key !== 'Enter';
   }
 
   /** Droite : du titre vers son bouton « plus tard » ; gauche : retour au titre. Faux : la flèche change de visage. */
