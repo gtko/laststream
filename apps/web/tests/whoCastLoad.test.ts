@@ -54,7 +54,7 @@ describe('préchargement des modèles pendant la lecture', () => {
     vi.useFakeTimers();
     const engine = { kind: 'html', state: () => ({ paused: false, time: 10 }) };
     const p = { req: { type: 'movie', id: 7 }, model: { cast: CAST }, engine } as Record<string, unknown>;
-    S.P = p;
+    Object.assign(S, { P: p });
     who.whoOnState(engine);
     who.whoOnState(engine);
     expect(prepare).not.toHaveBeenCalled();
@@ -63,6 +63,6 @@ describe('préchargement des modèles pendant la lecture', () => {
     await flush();
     await flush();
     expect(prepare).toHaveBeenCalledTimes(1);
-    S.P = null;
+    Object.assign(S, { P: null });
   });
 });
