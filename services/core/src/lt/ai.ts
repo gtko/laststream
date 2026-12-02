@@ -44,7 +44,7 @@ export function complete(ctx: LtContext, ai: AiSettings, payload: Record<string,
   return completeWithin(ctx, ai, AI_TIMEOUT_MS, payload);
 }
 
-async function completeWithin(ctx: LtContext, ai: AiSettings, timeoutMs: number, payload: Record<string, unknown>): Promise<string> {
+export async function completeWithin(ctx: LtContext, ai: AiSettings, timeoutMs: number, payload: Record<string, unknown>): Promise<string> {
   const json = await getJson(
     ctx,
     OPENROUTER_URL,
@@ -225,7 +225,7 @@ const RESOLVE_CONCURRENCY = 6;
 const TOKENS_PER_ITEM = 60;
 const RECOMMEND_TOKENS_PER_ITEM = 75;
 
-interface Suggestion {
+export interface Suggestion {
   title: string;
   year: number | null;
   type: 'movie' | 'tv';
@@ -235,7 +235,7 @@ interface Suggestion {
 }
 
 /** Titre de comparaison : sans accents ni ponctuation, en minuscules. */
-function normalizeTitle(raw: string): string {
+export function normalizeTitle(raw: string): string {
   return raw.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
@@ -407,7 +407,7 @@ function isExcluded(hit: Record<string, unknown>, exclude: readonly Exclusion[])
 }
 
 /** Applique `load` à chaque élément, au plus `limit` à la fois. Ordre des résultats conservé. */
-async function mapLimit<T, R>(items: readonly T[], limit: number, load: (item: T) => Promise<R>): Promise<R[]> {
+export async function mapLimit<T, R>(items: readonly T[], limit: number, load: (item: T) => Promise<R>): Promise<R[]> {
   const results: R[] = new Array<R>(items.length);
   let next = 0;
   const worker = async (): Promise<void> => {
@@ -606,7 +606,7 @@ const VIBE_SYSTEM =
   'avis fournis. Pas de genre seul (« comédie »), pas de note, pas de titre, sans texte autour.';
 
 /** Nom d'une langue pour le prompt (code BCP 47 accepté par tmdbRef). */
-function languageName(lang: string): string {
+export function languageName(lang: string): string {
   try {
     return new Intl.DisplayNames(['fr'], { type: 'language' }).of(lang) ?? lang;
   } catch {
@@ -731,7 +731,7 @@ function describeLanguageOf(body: Record<string, unknown>): string {
 }
 
 /** Résolution TMDB tolérante : l'année donnée par le modèle est parfois décalée d'un an, on réessaie sans elle. */
-async function resolveLoose(ctx: LtContext, token: string, item: Suggestion, lang: string): Promise<Record<string, unknown> | null> {
+export async function resolveLoose(ctx: LtContext, token: string, item: Suggestion, lang: string): Promise<Record<string, unknown> | null> {
   const search = async (withYear: boolean): Promise<Record<string, unknown>[]> => {
     const params: Record<string, string> = { query: item.title, include_adult: 'false', language: lang };
     if (withYear && item.year !== null) params[item.type === 'tv' ? 'first_air_date_year' : 'year'] = String(item.year);

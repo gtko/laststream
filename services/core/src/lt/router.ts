@@ -9,6 +9,7 @@ import { catalogMetas, findCatalog, parseSkip } from './catalog.js';
 import { type RowRuntime, serveRow } from './rows.js';
 import { libresOfDeps } from './libres.js';
 import { describeSearch, personWhy, recommend, vibe } from './ai.js';
+import { dialogAsk, quoteSearch } from './dialog.js';
 import { editorial } from './editorial.js';
 import { bodyOf, createLtContext, decodeFor, LtError, type LtContext, queryOf, serviceKey } from './context.js';
 import { seriesEpisodes } from './episodes.js';
@@ -323,6 +324,11 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
   lt.post('/recommend', async (c) => sendJson(c, await recommend(ctx, await configOf(c), bodyOf(c))));
 
   lt.post('/describe', async (c) => sendJson(c, await describeSearch(ctx, await configOf(c), bodyOf(c))));
+
+  // Recherche dans les dialogues (LAST-1723) : réplique citée → titre, épisode et moment ; repli IA du lecteur.
+  lt.post('/quote', async (c) => sendJson(c, await quoteSearch(ctx, await configOf(c), bodyOf(c))));
+
+  lt.post('/dialog', async (c) => sendJson(c, await dialogAsk(ctx, await configOf(c), bodyOf(c))));
 
   lt.post('/person-why', async (c) => sendJson(c, await personWhy(ctx, await configOf(c), bodyOf(c))));
 
