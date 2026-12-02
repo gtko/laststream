@@ -1,0 +1,50 @@
+/* « Précédemment » (ui/previously.js) : chargé avec le module, hors du démarrage. */
+
+/* ---------- Encart de la fiche série ---------- */
+.f-prev { margin-block-start: 14px; max-width: min(88vw, 620px); }
+.f-prev.is-due {
+  display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.f-prev-k { margin: 0; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.f-prev-t { margin: 0; color: var(--text); font-size: 15px; line-height: 1.4; }
+.f-prev-a { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 4px; }
+.f-prev-a .btn { min-height: 40px; }
+.f-prev-link { min-height: 40px; color: var(--muted); font-weight: 600; }
+.f-prev-link:hover, .f-prev-link:focus-visible { color: var(--text); }
+
+/* ---------- Fenêtre ---------- */
+.modal.modal-pv { width: min(720px, 100%); }
+.pv { display: flex; flex-direction: column; }
+.pv-head {
+  position: relative; padding: 64px 28px 20px; border-radius: 20px 20px 0 0; overflow: hidden;
+  background: linear-gradient(180deg, rgba(10, 9, 14, 0.15), var(--surface) 92%), var(--pv-bg, none) center / cover no-repeat, var(--surface-2, #15131c);
+}
+.pv-kicker { margin: 0 0 6px; color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.pv-title { margin: 0; font-family: var(--ff-title); font-size: clamp(24px, 4vw, 34px); line-height: 1.1; padding-inline-end: 48px; }
+.pv-sub { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.pv-body { display: flex; flex-direction: column; gap: 18px; padding: 8px 28px 4px; }
+.pv-body h3 { margin: 0 0 8px; color: var(--soft, var(--muted)); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.pv-body p { margin: 0; line-height: 1.5; }
+.pv-brief p { color: var(--muted); }
+.pv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pv-item { padding-inline-start: 14px; border-inline-start: 2px solid var(--line-2, rgba(255, 255, 255, 0.14)); }
+.pv-item p { color: var(--muted); font-size: 15px; }
+.pv-item.is-last { border-inline-start-color: var(--accent); }
+.pv-item.is-last p { color: var(--text); font-size: 16px; }
+.pv-ep { display: block; margin-block-end: 3px; font-weight: 700; font-size: 14px; }
+.pv-loading, .pv-empty { color: var(--muted); }
+.pv-loading { animation: pv-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes pv-pulse { from { opacity: 0.45; } }
+.pv-actions {
+  position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; padding: 20px 28px 24px;
+  background: linear-gradient(180deg, transparent, var(--surface) 22px);
+}
+.pv-actions .btn { min-height: 48px; }
+@media (max-width: 640px) {
+  .pv-head { padding: 56px 18px 16px; }
+  .pv-body { padding: 6px 18px 4px; }
+  .pv-actions { padding: 16px 18px 20px; }
+  .pv-actions .btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .pv-loading { animation: none; } }
