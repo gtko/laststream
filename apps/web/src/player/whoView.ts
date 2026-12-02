@@ -372,6 +372,63 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return sec;
   }
 
+  /**
+   * Recherche en cours (LAST-1715) : les portraits du casting défilent à toute vitesse dans une fenêtre, façon machine à
+   * sous, avec le nom de l'acteur comparé et une barre d'avancement. Le défilement est une animation CSS (transform),
+   * jouée par le compositeur : elle ne coûte rien au calcul et continue même pendant ses étapes les plus lourdes.
+   */
+  let scan: { name: HTMLElement; bar: HTMLElement } | null = null;
+  function showScanner(people: CastPerson[]) {
+    const pics = people.filter((p) => p.photo).slice(0, 24);
+    if (!pics.length || list.length) return;
+    const box = el('div', 'lp-who-scan');
+    const reel = el('div', 'lp-who-reel');
+    const strip = el('div', 'lp-who-reel-strip');
+    // Deux fois la liste : la boucle repart sans saut visible.
+    for (const p of [...pics, ...pics]) {
+      const img = el('img', 'lp-who-reel-img');
+      img.src = p.photo as string;
+      img.alt = '';
+      img.decoding = 'async';
+      strip.append(img);
+    }
+    strip.style.setProperty('--n', String(pics.length));
+    reel.append(strip, el('span', 'lp-who-reel-lens'));
+    const name = el('p', 'lp-who-scan-name', '');
+    const track = el('div', 'lp-who-scan-track');
+    const bar = el('span', 'lp-who-scan-bar');
+    track.append(bar);
+    box.append(reel, name, track);
+    body.replaceChildren(box);
+    scan = { name, bar };
+  }
+  function scanProgress(done: number, total: number, person?: CastPerson) {
+    if (!scan) return;
+    if (person) scan.name.textContent = person.name;
+    scan.bar.style.transform = 'scaleX(' + Math.min(1, done / Math.max(1, total)) + ')';
+  }
+
+  /** Visages trouvés, pendant la comparaison : cadres de visée qui balaient chaque visage. */
+  function scanFaces(found: { box: FaceMatch['box'] }[]) {
+    if (list.length) return;
+    faces.replaceChildren();
+    const area = source.surface();
+    found.forEach((f, i) => {
+      const b = boxOnScreen(f.box, frameSize, { width: area.width, height: area.height }, area.fit);
+      const aim = el('div', 'lp-who-aim');
+      aim.style.left = area.left + b.x + 'px';
+      aim.style.top = area.top + b.y + 'px';
+      aim.style.width = b.width + 'px';
+      aim.style.height = b.height + 'px';
+      aim.style.animationDelay = i * 90 + 'ms';
+      aim.append(el('span', 'lp-who-aim-line'));
+      faces.append(aim);
+    });
+  }
+
+  /** Premier affichage des résultats : les cadres se verrouillent sur les visages reconnus et le portrait apparaît. */
+  let reveal = false;
+
   /** Panneau du visage choisi. */
   function renderSide() {
     body.replaceChildren();
@@ -392,7 +449,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     const others = f.match.candidates.filter((c) => c.person !== f.person);
     if (f.person) {
       const p = f.person;
-      const card = el('div', 'lp-who-card');
+      const card = el('div', 'lp-who-card' + (reveal ? ' is-reveal' : ''));
       card.append(photo(p, 'lp-who-photo'));
       card.append(el('h3', 'lp-who-name', p.name));
       if (p.role) card.append(el('p', 'lp-who-role', roleText(p)));
@@ -438,8 +495,9 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     const rect = { width: area.width, height: area.height };
     list.forEach((f, i) => {
       const b = boxOnScreen(f.match.box, frameSize, rect, area.fit);
-      const box = el('button', 'lp-who-face' + (f.person ? ' is-known' : ' is-unknown') + (i === sel ? ' is-sel' : ''));
+      const box = el('button', 'lp-who-face' + (f.person ? ' is-known' : ' is-unknown') + (i === sel ? ' is-sel' : '') + (reveal && f.person ? ' is-lock' : ''));
       box.type = 'button';
+      if (reveal) box.style.animationDelay = i * 140 + 'ms';
       box.style.left = area.left + b.x + 'px';
       box.style.top = area.top + b.y + 'px';
       box.style.width = b.width + 'px';
@@ -602,19 +660,25 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       const { identify } = await import('../faces/identify');
       const people = await cast;
       if (!open) return;
+      showScanner(people);
       const { found, matches } = await identify(frame, people, {
         morePhotos: h.morePhotos,
         signal: stop.signal,
-        progress(step, done, total) {
+        found(fs) { if (open) scanFaces(fs); },
+        progress(step, done, total, person) {
           if (!open) return;
-          if (step === 'cast' && total && done !== undefined && total > 12) setStatus(tr('Je compare au casting ({done} sur {total})…', { done, total }), true);
-          else if (step === 'refine') setStatus(tr('Je vérifie avec d’autres photos…'), true);
+          if (step === 'cast' && total && done !== undefined) {
+            scanProgress(done, total, person);
+            if (total > 12) setStatus(tr('Je compare au casting ({done} sur {total})…', { done, total }), true);
+          } else if (step === 'refine') setStatus(tr('Je vérifie avec d’autres photos…'), true);
         },
       });
+      scan = null;
       clearTimeout(deadline);
       if (!open) return;
       if (!found.length) {
         if (h.auto) { close(); return; }
+        body.replaceChildren();
         setStatus(tr('Aucun visage assez net sur cette image.'));
         setFoot(true);
         return;
@@ -626,13 +690,18 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       setStatus(named ? tn(named, '{n} acteur reconnu', '{n} acteurs reconnus') + (named < list.length ? ' · ' + tn(list.length - named, '{n} visage incertain', '{n} visages incertains') : '')
         : tn(list.length, '{n} visage, pas de certitude', '{n} visages, pas de certitude'));
       setFoot(true);
+      reveal = true;
       render();
+      reveal = false;
       // Ouvert à la main (bouton, télécommande) : le visage choisi prend le focus. Ouverture automatique : on ne le vole pas.
       if (!h.auto || (document.activeElement && root.contains(document.activeElement))) boxes[sel]?.focus({ preventScroll: true });
     } catch (_) {
       clearTimeout(deadline);
       // Modèles injoignables, WebGL refusé… : on ne laisse pas la personne sans réponse (sauf ouverture automatique).
       if (!open) return;
+      scan = null;
+      body.replaceChildren();
+      faces.replaceChildren();
       if (tooLong) {
         setStatus(tr('C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.'));
         setFoot(true);

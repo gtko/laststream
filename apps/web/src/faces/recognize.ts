@@ -290,14 +290,14 @@ function prefetch(people: CastPerson[]): void {
  * premiers rôles d'abord). Un acteur sans photo exploitable n'en a aucune. `progress(fait, total)` suit le calcul ;
  * `signal` l'arrête entre deux acteurs (WhoAborted) : ce qui est déjà calculé reste pour la pause suivante.
  */
-export async function castPrints(cast: CastPerson[], progress?: (done: number, total: number) => void, signal?: AbortSignal): Promise<CastRef[]> {
+export async function castPrints(cast: CastPerson[], progress?: (done: number, total: number, person: CastPerson) => void, signal?: AbortSignal): Promise<CastRef[]> {
   await prepare();
   const out: CastRef[] = [];
   for (let i = 0; i < cast.length; i++) {
     check(signal);
     prefetch(cast.slice(i + 1, i + 1 + PREFETCH));
     out.push(await refOf(cast[i]));
-    if (progress) progress(i + 1, cast.length);
+    if (progress) progress(i + 1, cast.length, cast[i]);
   }
   check(signal);
   return out;
