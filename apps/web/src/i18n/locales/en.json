@@ -5511,5 +5511,8 @@
  "Pas de casting connu pour ce titre.": "No known cast for this title.",
  "Infos du titre": "Title info",
  "{name}, {role}, voir sa filmographie": "{name}, {role}, see filmography",
- "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "This is taking too long on this device right now. Try again in a moment, or see the full cast."
+ "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "This is taking too long on this device right now. Try again in a moment, or see the full cast.",
+ "Bêta : accès offert pendant toute la phase de test.": "Beta: access is free for the whole testing phase.",
+ "Créer un compte": "Create an account",
+ "Pas encore de compte ? Crée-le en quelques secondes.": "No account yet? Create one in a few seconds."
 }
