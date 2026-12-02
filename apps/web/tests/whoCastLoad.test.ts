@@ -7,6 +7,7 @@ vi.mock('../src/player/sessionClose.js', () => ({ closePlayer: vi.fn() }));
 vi.mock('../src/player/sessionUi.js', () => ({ minimizePlayer: vi.fn() }));
 vi.mock('../src/ui/catalog.js', () => ({ register: (x: unknown) => x, toItem: (x: unknown) => x }));
 vi.mock('../src/ui/library.js', () => ({ inLater: () => false, toggleLaterToast: vi.fn() }));
+vi.mock('../src/player/shell', async (orig) => ({ ...(await orig<Record<string, unknown>>()), shellHasFrames: () => true }));
 
 const { S } = await import('../src/player/sessionState.js');
 const who = await import('../src/player/sessionWho.js');
@@ -64,5 +65,60 @@ describe('préchargement des modèles pendant la lecture', () => {
     await flush();
     expect(prepare).toHaveBeenCalledTimes(1);
     Object.assign(S, { P: null });
+  });
+});
+
+describe('saut dans la barre pendant la pause', () => {
+  const opened: { close: ReturnType<typeof vi.fn> }[] = [];
+  const setup = (kind: string) => {
+    vi.doMock('../src/player/whoView', () => ({
+      openWho: vi.fn(() => { const v = { open: true, close: vi.fn(() => { v.open = false; }), key: () => false }; opened.push(v); return v; }),
+      videoSource: vi.fn(() => ({})),
+    }));
+    opened.length = 0;
+    const listeners: (() => void)[] = [];
+    const st = { paused: true, time: 10 };
+    const engine = { kind, state: () => st, on: (_: string, fn: () => void) => listeners.push(fn), pause: vi.fn() };
+    const p = { req: { type: 'movie', id: 9 }, model: { cast: CAST }, engine, startedAt: 1, whoPreload: 1 } as Record<string, unknown>;
+    Object.assign(S, { P: p, ui: { root: document.createElement('div'), video: document.createElement('video'), panel: null }, who: null });
+    const emit = () => { who.whoOnState(engine); listeners.forEach((fn) => fn()); };
+    return { st, emit };
+  };
+  /** Laisse passer le délai, puis les imports dynamiques de l'ouverture (hors minuteurs simulés). */
+  const after = async (ms: number) => {
+    await vi.advanceTimersByTimeAsync(ms);
+    vi.useRealTimers();
+    for (let i = 0; i < 20; i++) await flush();
+    vi.useFakeTimers();
+  };
+
+  it('l’analyse attend que la position se pose, puis repart sur la nouvelle image', async () => {
+    vi.useFakeTimers();
+    const { st, emit } = setup('html');
+    emit();
+    await vi.advanceTimersByTimeAsync(600);
+    st.time = 50; // barre glissée
+    emit();
+    await vi.advanceTimersByTimeAsync(600);
+    expect(opened).toHaveLength(0); // pas d'analyse au milieu du geste
+    await after(600);
+    expect(opened).toHaveLength(1);
+    vi.useRealTimers();
+    Object.assign(S, { P: null, who: null });
+  });
+
+  it('mpv : le premier saut referme le calque, puis une nouvelle analyse part', async () => {
+    vi.useFakeTimers();
+    const { st, emit } = setup('mpv');
+    emit();
+    await after(1100);
+    expect(opened).toHaveLength(1);
+    st.time = 200;
+    emit();
+    expect(opened[0].close).toHaveBeenCalled();
+    await after(1100);
+    expect(opened).toHaveLength(2);
+    vi.useRealTimers();
+    Object.assign(S, { P: null, who: null });
   });
 });
