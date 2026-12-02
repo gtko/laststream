@@ -61,7 +61,8 @@ describe('préchargement des modèles pendant la lecture', () => {
     expect(prepare).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(8000);
     vi.useRealTimers();
-    await flush();
+    // Import dynamique du moteur : sa durée dépend de la machine (lent en CI), on attend qu'il ait servi.
+    await vi.waitFor(() => expect(prepare).toHaveBeenCalled(), { timeout: 5000 });
     await flush();
     expect(prepare).toHaveBeenCalledTimes(1);
     Object.assign(S, { P: null });
