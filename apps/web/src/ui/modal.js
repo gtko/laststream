@@ -1,10 +1,9 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { captionParams } from '../data/trailers';
 import { getDetail } from './catalog.js';
 import { modal, modalBody, modalBox, modalClose, toast } from './dom.js';
 import { heroVideoSync } from './heroVideo.js';
 import { closeHover } from './hover.js';
-import { stopPreview, ytSrc } from './preview.js';
+import { noCaptions, stopPreview, ytSrc } from './preview.js';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback.js';
 import { state } from './state.js';
 import { esc } from './util.js';
@@ -33,30 +32,28 @@ function ownerOf(key) {
 }
 
 /**
- * Lecteur avec son. `vo` : sous-titres dans la langue principale, seulement si la vidéo n'y est pas doublée. `d` : détail du
+ * Lecteur avec son, sans sous-titres imposés (`_vo` n'est plus lu). `d` : détail du
  * titre (sinon retrouvé d'après la clé) ; si YouTube refuse la vidéo, la candidate suivante est lancée, et à défaut la
  * fenêtre se ferme. `titleKey` : clé du titre, dont les boutons « Bande-annonce » partent quand plus rien n'est lisible.
  */
-export function openVideo(key, title, opener, vo = false, d = /** @type {any} */ (null), titleKey = '') {
-  const srcOf = (k, v) => {
-    const caps = captionParams(!!v);
-    return ytSrc(k, 'autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
-      (caps ? '&' + caps : ''));
-  };
+export function openVideo(key, title, opener, _vo = false, d = /** @type {any} */ (null), titleKey = '') {
+  // Jamais de sous-titres imposés, même en VO (LAST-1716) : la personne peut toujours les activer avec les commandes.
+  const srcOf = (k) => ytSrc(k, 'autoplay=1&rel=0&modestbranding=1&playsinline=1&cc_load_policy=0&enablejsapi=1&origin=' +
+    encodeURIComponent(location.origin));
   if (stopGuard) { stopGuard(); stopGuard = null; }
   openModal(
     '<h2 id="modal-title" class="sr-only">' + esc(title) + '</h2>' +
-    '<div class="video"><iframe src="' + esc(srcOf(key, vo)) + '" title="' + esc(title) +
+    '<div class="video"><iframe src="' + esc(srcOf(key)) + '" title="' + esc(title) +
     '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>',
     opener, '');
   const iframe = modalBody.querySelector('iframe');
   if (!iframe) return;
+  const unCaps = noCaptions(iframe, true);
   const owner = d || ownerOf(key);
   const tried = [key];
-  let cur = vo;
-  stopGuard = guardAmbient(iframe, owner, key, {
-    srcFor: (k) => srcOf(k, cur),
-    onSwap: (next) => { cur = !!next.vo; tried.push(next.key); },
+  const unguard = guardAmbient(iframe, owner, key, {
+    srcFor: srcOf,
+    onSwap: (next) => { tried.push(next.key); },
     onExhausted: () => {
       hideTrailerButtons(document.body, tried);
       // jsdom n'a pas `CSS.escape` : échappement des guillemets et barres obliques inverses pour le sélecteur d'attribut.
@@ -66,6 +63,7 @@ export function openVideo(key, title, opener, vo = false, d = /** @type {any} */
       toast(tr('Bande-annonce indisponible'));
     },
   });
+  stopGuard = () => { unguard(); unCaps(); };
 }
 
 export function openModal(html, opener, cls) {

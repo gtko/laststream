@@ -203,14 +203,6 @@ export function hasTrailerInLang(videos: TmdbVideo[] | null | undefined, pref: T
   return (videos ?? []).some((v) => isTrailerCandidate(v) && langGroup(v, pref) === 0);
 }
 
-/**
- * Paramètres du lecteur YouTube pour les sous-titres : seulement quand la vidéo choisie n'est pas doublée dans la langue
- * principale. Sinon, rien à ajouter (aucun sous-titre imposé).
- */
-export function captionParams(vo: boolean, pref: VideoLang = trailerLang()): string {
-  return vo ? `hl=${pref.lang}&cc_lang_pref=${pref.lang}&cc_load_policy=1` : '';
-}
-
 /** Classement des vidéos pour la rangée « Bonus » : type d'abord, puis langue, région, official, date. */
 export function sortVideos<T extends TmdbVideo>(videos: T[], typeOrder: (v: T) => number, pref: TrailerLang): T[] {
   return videos.slice().sort((a, b) => typeOrder(a) - typeOrder(b) || compareVideos(a, b, pref));

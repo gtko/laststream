@@ -1,14 +1,15 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 // dom.js lit le squelette de l'application à l'import : on le pose avant de charger le module.
 let ambientSrc: typeof import('../src/ui/preview.js').ambientSrc;
 let paintSound: typeof import('../src/ui/preview.js').paintSound;
 let setPreviewSound: typeof import('../src/ui/preview.js').setPreviewSound;
+let noCaptions: typeof import('../src/ui/preview.js').noCaptions;
 let ICON: typeof import('../src/ui/icons.js').ICON;
 beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="toast"></div>'
     + '<div id="modal" hidden><div class="modal"><div id="modal-body"></div><button id="modal-close"></button></div></div>';
-  ({ ambientSrc, paintSound, setPreviewSound } = await import('../src/ui/preview.js'));
+  ({ ambientSrc, noCaptions, paintSound, setPreviewSound } = await import('../src/ui/preview.js'));
   ({ ICON } = await import('../src/ui/icons.js'));
 });
 
@@ -55,27 +56,43 @@ function fakeFrame() {
   return { iframe, posted };
 }
 
-describe('son de l’aperçu : sous-titres seulement quand le son est activé', () => {
-  beforeEach(() => localStorage.setItem('laststream.langprefs', JSON.stringify({ audio: 'fr' })));
-
-  it('VF : le son ne touche jamais aux sous-titres', () => {
-    const { iframe, posted } = fakeFrame();
-    setPreviewSound(iframe, true, false);
-    setPreviewSound(iframe, false, false);
-    expect(posted.map((c) => c.func)).toEqual(['unMute', 'mute']);
+describe('son de l’aperçu : jamais de sous-titres (LAST-1716)', () => {
+  it('VF comme VO : le son retire le module sous-titres, ne le charge jamais', () => {
+    for (const vo of [false, true]) {
+      const { iframe, posted } = fakeFrame();
+      setPreviewSound(iframe, true, vo);
+      setPreviewSound(iframe, false, vo);
+      expect(posted.map((c) => c.func)).toEqual(['unMute', 'unloadModule', 'mute', 'unloadModule']);
+      expect(posted.every((c) => c.func !== 'loadModule' && c.func !== 'setOption')).toBe(true);
+    }
   });
 
-  it('VO : son activé → module sous-titres chargé, piste de la langue principale ; son coupé → module retiré', () => {
+  it('noCaptions : module retiré à chaque lecture, écoute arrêtée quand l’iframe quitte la page', () => {
     const { iframe, posted } = fakeFrame();
-    setPreviewSound(iframe, true, true);
-    expect(posted).toEqual([
-      { event: 'command', func: 'unMute', args: [] },
-      { event: 'command', func: 'loadModule', args: ['captions'] },
-      { event: 'command', func: 'setOption', args: ['captions', 'track', { languageCode: 'fr' }] },
-    ]);
-    posted.length = 0;
-    setPreviewSound(iframe, false, true);
-    expect(posted.map((c) => c.func)).toEqual(['mute', 'unloadModule']);
-    expect(posted[1].args).toEqual(['captions']);
+    document.body.appendChild(iframe);
+    const win = (iframe as HTMLIFrameElement).contentWindow;
+    const send = (data: unknown) => window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: win, data: JSON.stringify(data) }));
+    noCaptions(iframe);
+    expect(posted.filter((c) => c.func).length).toBe(0); // l'abonnement « listening » n'est pas une commande
+    send({ event: 'infoDelivery', info: { playerState: 1 } });
+    send({ event: 'infoDelivery', info: { playerState: 2 } });
+    send({ event: 'infoDelivery', info: { playerState: 1 } });
+    expect(posted.filter((c) => c.func).map((c) => c.func)).toEqual(['unloadModule', 'unloadModule']);
+    iframe.remove();
+    send({ event: 'infoDelivery', info: { playerState: 1 } });
+    expect(posted.filter((c) => c.func).length).toBe(2);
+  });
+
+  it('noCaptions(once) : seulement au premier lancement, les sous-titres activés à la main restent', () => {
+    const { iframe, posted } = fakeFrame();
+    document.body.appendChild(iframe);
+    const win = (iframe as HTMLIFrameElement).contentWindow;
+    const send = (data: unknown) => window.dispatchEvent(new MessageEvent('message', { origin: 'https://www.youtube-nocookie.com', source: win, data: JSON.stringify(data) }));
+    const stop = noCaptions(iframe, true);
+    send({ event: 'infoDelivery', info: { playerState: 1 } });
+    send({ event: 'infoDelivery', info: { playerState: 1 } });
+    expect(posted.filter((c) => c.func).length).toBe(1);
+    stop();
+    iframe.remove();
   });
 });

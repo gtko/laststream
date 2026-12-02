@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  audioLangOf, captionParams, completeVideos, hasTrailerInLang, includeVideoLanguages, isTrailerCandidate, isVoVideo, mergeVideos,
+  audioLangOf, completeVideos, hasTrailerInLang, includeVideoLanguages, isTrailerCandidate, isVoVideo, mergeVideos,
   pickTrailer, pickTrailerKey, pickTrailers, titleScore, trailerFallbackTags, trailerLang, type TmdbVideo, type TrailerLang, videoTier,
 } from '../src/data/trailers';
 
@@ -159,11 +159,9 @@ describe('scénario : liste TMDB simulée', () => {
     expect(pickTrailer(list, fr)).toEqual({ key: 'vf', vo: false });
   });
 
-  it('pas de fr → anglais officiel, VO signalée, sous-titres français seulement dans ce cas', () => {
+  it('pas de fr → anglais officiel, VO signalée', () => {
     const pick = pickTrailer([v({ key: 'en', name: 'Official Trailer', iso_639_1: 'en', official: true })], fr);
     expect(pick).toEqual({ key: 'en', vo: true });
-    expect(captionParams(pick.vo, fr)).toBe('hl=fr&cc_lang_pref=fr&cc_load_policy=1');
-    expect(captionParams(false, fr)).toBe('');
   });
 
   it('une VF choisie n’est pas marquée VO, un VOSTFR l’est', () => {
