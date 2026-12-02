@@ -4928,5 +4928,9 @@
  "Pas de casting connu pour ce titre.": "Keine bekannte Besetzung für diesen Titel.",
  "Infos du titre": "Titelinfos",
  "{name}, {role}, voir sa filmographie": "{name}, {role}, Filmografie ansehen",
- "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "Das dauert auf diesem Gerät gerade zu lange. Versuch es gleich noch einmal oder sieh dir die ganze Besetzung an."
+ "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "Das dauert auf diesem Gerät gerade zu lange. Versuch es gleich noch einmal oder sieh dir die ganze Besetzung an.",
+ "De profil": "Im Profil",
+ "impossible de reconnaître": "nicht erkennbar",
+ "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": "Ein Gesicht im Profil lässt sich nicht erkennen. Halte an, wenn es zur Kamera schaut, oder sieh in der ganzen Besetzung nach.",
+ "Visage de profil, impossible de reconnaître": "Gesicht im Profil, nicht erkennbar"
 }

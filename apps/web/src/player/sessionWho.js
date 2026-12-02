@@ -140,6 +140,8 @@ const WHO_AUTO_KEY = 'laststream.player.whoAuto';
 /** Pause tenue au moins ce temps avant de lancer l'analyse : une pause éclair ne charge rien. */
 const AUTO_DELAY_MS = 1000;
 let autoTimer = 0;
+/** Position de la pause pour laquelle l'analyse est programmée. */
+let autoAt = null;
 /** Position où le calque a été fermé à la main : pas de réouverture automatique sur la même image. */
 let dismissedAt = null;
 
@@ -152,8 +154,11 @@ export function whoOnState(engine) {
   if (!p || p.engine !== engine || engine.kind === 'native') return;
   const st = engine.state();
   if (!st.paused) { clearTimeout(autoTimer); autoTimer = 0; dismissedAt = null; preloadWho(p); return; }
+  // Saut pendant la pause (barre glissée, ±10 s) : on attend que la position se pose avant d'analyser.
+  if (autoTimer && autoAt !== null && Math.abs(st.time - autoAt) > 0.5) { clearTimeout(autoTimer); autoTimer = 0; }
   // Calque encore ouvert : il peut se fermer juste après (saut pendant la pause) ; le minuteur revérifie à l'échéance.
   if (autoTimer || !whoAutoEnabled() || !whoAvailable(p)) return;
+  autoAt = st.time;
   if (dismissedAt !== null && Math.abs(st.time - dismissedAt) < 0.3) return;
   autoTimer = setTimeout(() => {
     autoTimer = 0;
@@ -185,6 +190,9 @@ function preloadWho(p) {
   }, PRELOAD_DELAY_MS);
 }
 
+/** Position de l'image analysée par le calque ouvert (mpv) : un saut pendant la pause le referme, et l'analyse repart. */
+let whoFrameTime = null;
+
 /** Moteurs déjà suivis : la reprise de lecture referme le calque (un seul écouteur par moteur, il n'y a pas de off). */
 const watched = new WeakSet();
 
@@ -192,13 +200,12 @@ const watched = new WeakSet();
 function mpvSource(engine, root) {
   if (!watched.has(engine)) {
     watched.add(engine);
-    let lastTime = null;
     engine.on('state', () => {
-      if (!isWhoOpen()) { lastTime = null; return; }
+      if (!isWhoOpen() || !S.P || S.P.engine !== engine) return;
       const st = engine.state();
-      // Reprise, ou saut pendant la pause : l'image n'est plus celle analysée.
-      if (!st.paused || (lastTime !== null && Math.abs(st.time - lastTime) > 0.5)) closeWho();
-      else lastTime = st.time;
+      // Reprise, ou saut pendant la pause (barre de progression, ±10 s) : l'image n'est plus celle analysée. On compare à
+      // la position de l'image analysée : la première version comparait au relevé précédent et ratait le premier saut.
+      if (!st.paused || (whoFrameTime !== null && Math.abs(st.time - whoFrameTime) > 0.5)) closeWho();
     });
   }
   return {
@@ -248,6 +255,7 @@ async function startWho(p, auto) {
   if (S.P !== p || isWhoOpen()) return;
   const source = p.engine.kind === 'mpv' ? mpvSource(p.engine, S.ui.root) : videoSource(S.ui.video);
   const at = p.engine.state().time;
+  whoFrameTime = at;
   S.who = openWho(S.ui.root, source, wideCast(p), {
     auto,
     morePhotos: (person) => moreImages(person, p),

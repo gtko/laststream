@@ -4945,5 +4945,9 @@
  "Pas de casting connu pour ce titre.": "Nessun cast noto per questo titolo.",
  "Infos du titre": "Info sul titolo",
  "{name}, {role}, voir sa filmographie": "{name}, {role}, vedi filmografia",
- "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "Ci vuole troppo tempo su questo dispositivo. Riprova tra poco, oppure guarda tutto il cast."
+ "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "Ci vuole troppo tempo su questo dispositivo. Riprova tra poco, oppure guarda tutto il cast.",
+ "De profil": "Di profilo",
+ "impossible de reconnaître": "impossibile riconoscere",
+ "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": "Non si può riconoscere un volto di profilo. Metti in pausa quando guarda la telecamera, o cerca in tutto il cast.",
+ "Visage de profil, impossible de reconnaître": "Volto di profilo, impossibile riconoscere"
 }
