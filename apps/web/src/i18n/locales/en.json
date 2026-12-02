@@ -5511,5 +5511,9 @@
  "Pas de casting connu pour ce titre.": "No known cast for this title.",
  "Infos du titre": "Title info",
  "{name}, {role}, voir sa filmographie": "{name}, {role}, see filmography",
- "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "This is taking too long on this device right now. Try again in a moment, or see the full cast."
+ "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "This is taking too long on this device right now. Try again in a moment, or see the full cast.",
+ "De profil": "Side view",
+ "impossible de reconnaître": "can't recognize",
+ "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": "A face seen from the side can't be recognized. Pause when it faces the camera, or look through the full cast.",
+ "Visage de profil, impossible de reconnaître": "Face seen from the side, can't recognize"
 }

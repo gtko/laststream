@@ -4928,5 +4928,9 @@
  "Pas de casting connu pour ce titre.": "No se conoce el reparto de este título.",
  "Infos du titre": "Información del título",
  "{name}, {role}, voir sa filmographie": "{name}, {role}, ver filmografía",
- "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "Está tardando demasiado en este dispositivo. Vuelve a intentarlo en un momento o mira todo el reparto."
+ "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "Está tardando demasiado en este dispositivo. Vuelve a intentarlo en un momento o mira todo el reparto.",
+ "De profil": "De perfil",
+ "impossible de reconnaître": "no se puede reconocer",
+ "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": "No se puede reconocer una cara de perfil. Pausa cuando mire a la cámara o busca en todo el reparto.",
+ "Visage de profil, impossible de reconnaître": "Cara de perfil, no se puede reconocer"
 }
