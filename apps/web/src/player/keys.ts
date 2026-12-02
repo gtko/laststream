@@ -11,6 +11,7 @@ export type KeyAction =
   | { type: 'skip' }
   | { type: 'pip' }
   | { type: 'mini' }
+  | { type: 'dialog' }
   | { type: 'panel'; name: 'subtitles' | 'audio' | 'episodes' | 'info' | 'speed' }
   | { type: 'next' }
   | { type: 'back' }
@@ -56,6 +57,8 @@ export function keyToAction(key: string, ctx: KeyContext, mods: { ctrl?: boolean
     case 'a': case 'A': return { type: 'panel', name: 'audio' };
     case 'e': case 'E': return { type: 'panel', name: 'episodes' };
     case 'i': case 'I': return { type: 'mini' };
+    // Recherche dans les dialogues (LAST-1723).
+    case 'd': case 'D': return { type: 'dialog' };
     case 'n': case 'N': case 'MediaTrackNext': return { type: 'next' };
     // Touches média des télécommandes (TV LG : ui/webosKeys.js) : lecture et pause séparées, avance et retour rapides, stop.
     case 'MediaPlay': return { type: 'play' };

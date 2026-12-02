@@ -1,0 +1,26 @@
+/* Lecteur : panneau « Chercher une réplique » (LAST-1723). Chargé avec le module, hors démarrage. */
+.lp-panel.is-host:has(.lp-dlg) { width: min(520px, 100%); }
+.lp-dlg { display: flex; flex-direction: column; gap: 10px; padding: 4px 20px 20px 26px; min-height: 0; flex: 1; overflow: hidden; }
+.lp-dlg-form { display: flex; }
+.lp-dlg-input { min-height: 48px; font-size: 15px; }
+.lp-dlg-status { margin: 0; font-size: 13px; color: var(--dim); }
+.lp-dlg-status:empty { display: none; }
+.lp-dlg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
+.lp-dlg-hit {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 12px; width: 100%; padding: 12px 14px; text-align: start;
+  border-radius: 12px; border: 1px solid transparent; background: rgba(255, 255, 255, 0.04); color: var(--text); font: inherit; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.lp-dlg-hit:hover, .lp-dlg-hit:focus-visible { background: rgba(255, 255, 255, 0.09); border-color: var(--accent); outline: none; }
+.lp-dlg-time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; color: var(--accent); padding-top: 2px; min-width: 3.6em; }
+.lp-dlg-text { font-size: 15px; line-height: 1.4; color: var(--soft); display: flex; flex-direction: column; gap: 4px; }
+.lp-dlg-text mark { background: transparent; color: var(--text); font-weight: 700; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.lp-dlg-why { font-size: 12.5px; color: var(--dim); }
+.lp-dlg-lang { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--dim); border: 1px solid var(--line-2); border-radius: 6px; padding: 1px 5px; margin-top: 2px; }
+.lp-dlg-ai { display: flex; }
+.lp-dlg-ai:empty { display: none; }
+.lp-dlg-ai-btn { width: 100%; justify-content: center; }
+.lp-dlg-ai-note { margin: 0; font-size: 13px; color: var(--dim); }
+.lp-dlg-ai-note[aria-busy="true"] { animation: lp-dlg-pulse 1.2s ease-in-out infinite; }
+@keyframes lp-dlg-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .lp-dlg-ai-note[aria-busy="true"] { animation: none; } }

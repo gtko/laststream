@@ -12,7 +12,7 @@ import { kidGenreOk } from '../data/kid';
 import { postLt, tmdb } from '../data/lt';
 import { register, toItem } from './catalog.js';
 import { IMG } from './constants.js';
-import { detailEl, modal } from './dom.js';
+import { detailEl, modal, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { brand } from './fragments.js';
 import { tabbar } from './home.js';
@@ -25,6 +25,9 @@ import { kindOf, looksLikeDescription, rankResults, resultKey, splitBanned, titl
 import { MAX_PAGES_PER_CLICK, hasMore, moreLabel, needsMore, sectionLimit } from './searchPaging.js';
 import { homeFacts, isBannedGenre } from '../data/homeFilters';
 import { getLocale, t as tr, tn } from '../i18n';
+import { dialogClock, looksLikeQuote } from '@laststream/protocol/dialog';
+import { playAt } from '../data/watchWith';
+import { playBest } from '../player/sessionLoader.js';
 
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;
@@ -106,6 +109,7 @@ async function run(raw) {
   const s = { q, token: my, media: [], held: [], people: [], raw: new Map(), seen: new Set(), next: 3, total: 1, done: false, best: null, filter: 'all', shown: false, lots: freshLots(), gen: 0, loading: false, failed: null };
   session = s;
   paintLoading();
+  if (looksLikeQuote(q)) { s.quote = 'loading'; void loadQuote(s); }
   let a;
   let b;
   try {
@@ -124,7 +128,7 @@ async function run(raw) {
   s.best = pickBest(s);
   saveRecent(q);
   if (wantsDescribe(s)) s.ai = 'loading';
-  if (s.done && !s.media.length && !s.people.length && !s.ai) { paintNone(s); return; }
+  if (s.done && !s.media.length && !s.people.length && !s.ai && !s.quote) { paintNone(s); return; }
   paintSession(s);
   if (s.ai) loadDescribe(s);
 }
@@ -167,7 +171,7 @@ async function loadDescribe(s) {
   }
   if (!isLive(s)) return;
   s.ai = items;
-  if (!items.length && s.done && !s.media.length && !s.people.length) { paintNone(s); return; }
+  if (!items.length && s.done && !s.media.length && !s.people.length && !s.quote) { paintNone(s); return; }
   const slot = aiSlot();
   if (!slot) return;
   // eslint-disable-next-line laststream/no-html-sink -- textes de l'IA et de TMDB échappés par esc() (describeHtml)
@@ -300,6 +304,74 @@ function describeHtml(items) {
     '<ul class="srch-ai-list" data-nav>' + items.map(aiItemHtml).join('') + '</ul></section>';
 }
 
+// ---------- Réplique citée (LAST-1723) ----------
+
+/** Délai côté client : le serveur coupe le modèle à 12 s, puis TMDB et les sous-titres. */
+const QUOTE_TIMEOUT_MS = 30_000;
+/** Recul avant la réplique : on arrive juste avant qu'elle soit dite. */
+const QUOTE_LEAD_SEC = 3;
+
+/** « la scène où il dit "je suis ton père" » : film ou épisode, et moment retrouvé dans les sous-titres (/lt/quote). */
+async function loadQuote(s) {
+  let found = null;
+  try {
+    const json = await postLt('quote', { query: s.q, language: languageOf() }, { timeoutMs: QUOTE_TIMEOUT_MS });
+    const raw = json && json.item;
+    if (raw && raw.id != null && !(isKidProfile() && !filterResults([raw], true).length)) {
+      const [it] = await filterAvailable([register(toItem(raw, raw.media_type))]);
+      if (it && !isBannedGenre(it)) found = { it, imdb: json.imdb || '', season: json.season ?? null, episode: json.episode ?? null, at: typeof json.at === 'number' ? json.at : null, line: json.line || '', character: json.character || '' };
+    }
+  } catch (_) {
+    found = null; // IA indisponible ou budget épuisé : les autres résultats suffisent
+  }
+  if (!isLive(s)) return;
+  s.quote = found;
+  if (!found && s.shown && s.done && !s.media.length && !s.people.length && !(Array.isArray(s.ai) && s.ai.length) && s.ai !== 'loading') { paintNone(s); return; }
+  const slot = detailEl.querySelector('#srch-quote');
+  // eslint-disable-next-line laststream/no-html-sink -- textes de l'IA, des sous-titres et de TMDB échappés par esc() (quoteHtml)
+  if (slot) slot.innerHTML = quoteHtml(s);
+}
+
+function quoteLoadingHtml() {
+  return '<section class="srch-ai" aria-busy="true" aria-labelledby="srch-quote-h">' +
+    '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">❝ ' + tr('Réplique') + '</span>' +
+    '<h2 class="row-title" id="srch-quote-h">' + tr('Je cherche qui dit ça…') + '</h2></div>' +
+    '<ul class="srch-ai-list"><li><span class="sk srch-ai-sk"></span></li></ul></section>';
+}
+
+/** Section « La réplique » : affiche, titre, épisode et moment, la réplique, puis « Lire à ce moment » et la fiche. */
+function quoteHtml(s) {
+  if (s.quote === 'loading') return quoteLoadingHtml();
+  const qd = s.quote;
+  if (!qd || typeof qd !== 'object') return '';
+  const it = qd.it;
+  const ep = qd.season != null && qd.episode != null ? tr('S{s} É{e}', { s: qd.season, e: qd.episode }) : '';
+  const meta = [it.type === 'tv' ? tr('Série') : tr('Film'), it.year, ep, qd.at != null ? dialogClock(qd.at) : ''].filter(Boolean).join(' · ');
+  const poster = it.poster || '';
+  const canPlay = it.type === 'movie' || ep !== '';
+  const play = canPlay ? '<button type="button" class="btn btn-primary srch-quote-play" data-quote-play>' + ICON.play + esc(qd.at != null ? tr('Lire à {time}', { time: dialogClock(qd.at) }) : ep ? tr('Lire l’épisode') : tr('Lire le film')) + '</button>' : '';
+  return '<section class="srch-ai srch-quote" aria-labelledby="srch-quote-h">' +
+    '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">❝ ' + tr('Réplique') + '</span>' +
+    '<h2 class="row-title" id="srch-quote-h">' + (qd.at != null ? tr('Retrouvée au bon moment') : tr('Dite dans')) + '</h2></div>' +
+    '<div class="srch-ai-item srch-quote-card">' +
+    '<span class="srch-ai-poster' + (poster ? '' : ' no-img') + '">' + (poster ? '<img src="' + esc(poster) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>' +
+    '<span class="srch-ai-text"><span class="srch-ai-name">' + esc(it.name) + '</span>' +
+    '<span class="srch-ai-meta">' + esc(meta) + '</span>' +
+    (qd.line ? '<span class="srch-quote-line">« ' + esc(qd.line) + ' »' + (qd.character ? ' <span class="srch-ai-why">— ' + esc(qd.character) + '</span>' : '') + '</span>' : '') +
+    '<span class="srch-quote-acts" data-nav>' + play + '<button type="button" class="btn btn-ghost" data-open="' + esc(it.key) + '">' + ICON.info + tr('Plus d’infos') + '</button></span>' +
+    '</span></div></section>';
+}
+
+function playQuote(opener) {
+  const qd = session && session.quote;
+  if (!qd || typeof qd !== 'object') return;
+  const it = qd.it;
+  const tmdbId = Number(String(it.key).split(':')[1]);
+  const start = qd.at != null ? Math.max(0, qd.at - QUOTE_LEAD_SEC) : 0;
+  const launch = (request, op, opts) => Promise.resolve(playBest(request, op, qd.at != null ? opts : { resume: 'ask' }));
+  playAt({ launch, toast }, { type: it.type === 'tv' ? 'series' : 'movie', tmdbId, title: it.name, imdbId: qd.imdb || undefined, season: qd.season ?? undefined, episode: qd.episode ?? undefined }, start, opener);
+}
+
 // ---------- Rendu ----------
 
 /** Message d'un groupe vide ; marqué data-empty pour être retiré quand des résultats arrivent. */
@@ -389,9 +461,9 @@ function groupsHtml(s) {
 }
 
 function bodyHtml(s) {
-  const slot = '<div class="srch-ai-slot" id="srch-ai">' + aiHtml(s) + '</div>';
-  // Aucun résultat classique : seule la section IA s'affiche (sans filtres à zéro ni groupes vides).
-  if (s.ai && s.done && !s.media.length && !s.people.length) return slot;
+  const slot = '<div class="srch-ai-slot" id="srch-quote">' + quoteHtml(s) + '</div><div class="srch-ai-slot" id="srch-ai">' + aiHtml(s) + '</div>';
+  // Aucun résultat classique : seules les sections IA s'affichent (sans filtres à zéro ni groupes vides).
+  if ((s.ai || s.quote) && s.done && !s.media.length && !s.people.length) return slot;
   return slot + '<div class="srch-top" id="srch-top">' + topHtml(s) + '</div>' +
     '<div class="srch-groups" id="srch-groups">' + groupsHtml(s) + '</div>';
 }
@@ -622,6 +694,8 @@ detailEl.addEventListener('click', (e) => {
     searchNow('');
     return;
   }
+  const qp = t.closest('[data-quote-play]');
+  if (qp && detailEl.contains(qp)) { playQuote(qp); return; }
   const more = t.closest('[data-more]');
   if (more && detailEl.contains(more)) { showMore(more.dataset.more, e.detail === 0); return; }
   if (t.closest('[data-search-retry]')) { session = null; run(state.searchQ); }

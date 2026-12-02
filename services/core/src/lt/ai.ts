@@ -235,7 +235,7 @@ export interface Suggestion {
 }
 
 /** Titre de comparaison : sans accents ni ponctuation, en minuscules. */
-export function normalizeTitle(raw: string): string {
+function normalizeTitle(raw: string): string {
   return raw.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
@@ -407,7 +407,7 @@ function isExcluded(hit: Record<string, unknown>, exclude: readonly Exclusion[])
 }
 
 /** Applique `load` à chaque élément, au plus `limit` à la fois. Ordre des résultats conservé. */
-export async function mapLimit<T, R>(items: readonly T[], limit: number, load: (item: T) => Promise<R>): Promise<R[]> {
+async function mapLimit<T, R>(items: readonly T[], limit: number, load: (item: T) => Promise<R>): Promise<R[]> {
   const results: R[] = new Array<R>(items.length);
   let next = 0;
   const worker = async (): Promise<void> => {

@@ -77,7 +77,7 @@ async function subtitleList(ctx: LtContext, type: 'movie' | 'series', id: string
 }
 
 /** Premier fichier de chaque langue voulue, dans l'ordre des langues ; au plus `max` fichiers. */
-export function pickSubFiles(list: readonly SubFile[], langs: readonly string[], max: number): SubFile[] {
+function pickSubFiles(list: readonly SubFile[], langs: readonly string[], max: number): SubFile[] {
   const out: SubFile[] = [];
   for (const lang of langs) {
     const codes = osCodes(lang);
@@ -175,7 +175,7 @@ interface QuoteGuess {
 const intOrNull = (v: unknown, min: number, max: number): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : null);
 const textOf = (v: unknown, max: number): string => (typeof v === 'string' ? plainText(v).slice(0, max) : '');
 
-export function quoteGuessOf(text: string): QuoteGuess | null {
+function quoteGuessOf(text: string): QuoteGuess | null {
   let x: unknown;
   try {
     x = JSON.parse(extractJSON(text));
@@ -288,7 +288,7 @@ function dialogLinesOf(body: Record<string, unknown>): string[] {
   return lines.map((l) => (typeof l === 'string' ? plainText(l).slice(0, DIALOG_LINE_CHARS) : ''));
 }
 
-export function dialogHitsOf(text: string, count: number): DialogAnswer['hits'] {
+function dialogHitsOf(text: string, count: number): DialogAnswer['hits'] {
   let x: unknown;
   try {
     x = JSON.parse(extractJSON(text));

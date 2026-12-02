@@ -54,7 +54,7 @@ function skeleton() {
     '<div class="lp-top">' +
       btn('close', LI.back, tr('Retour (Échap)'), ' data-role="back"', 'lp-close') +
       '<div class="lp-heading"><p class="lp-title"></p><p class="lp-sub"></p></div>' +
-      '<div class="lp-top-r">' + btn('party', LI.people, tr('Watch party'), ' data-role="party" hidden') + btn('minimize', LI.mini, tr('Réduire le lecteur (I)'), ' data-role="mini" hidden') + btn('feedback', LI.feedback, tr('Signaler un problème'), ' data-role="feedback" hidden') + btn('who', WHO_ICON, tr('Qui est à l’écran ?'), ' data-role="who" hidden') + btn('info', LI.info, tr('Infos')) + btn('pip', LI.pip, tr('Image dans l’image (P)'), ' data-role="pip"') + btn('cast', LI.cast, tr('Caster'), ' data-role="cast" hidden') + btn('panel:settings', LI.gear, tr('Réglages (vitesse, options)'), ' data-role="speed"') + '</div>' +
+      '<div class="lp-top-r">' + btn('party', LI.people, tr('Watch party'), ' data-role="party" hidden') + btn('minimize', LI.mini, tr('Réduire le lecteur (I)'), ' data-role="mini" hidden') + btn('feedback', LI.feedback, tr('Signaler un problème'), ' data-role="feedback" hidden') + btn('who', WHO_ICON, tr('Qui est à l’écran ?'), ' data-role="who" hidden') + btn('dialog', LI.dialog, tr('Chercher une réplique (D)'), ' data-role="dialog"') + btn('info', LI.info, tr('Infos')) + btn('pip', LI.pip, tr('Image dans l’image (P)'), ' data-role="pip"') + btn('cast', LI.cast, tr('Caster'), ' data-role="cast" hidden') + btn('panel:settings', LI.gear, tr('Réglages (vitesse, options)'), ' data-role="speed"') + '</div>' +
     '</div>' +
     '<div class="lp-center">' +
       btn('back10', LI.back10, tr('Reculer de 10 s'), '', 'lp-big') + btn('toggle-play', LI.play, tr('Lecture / pause (Espace)'), ' data-role="bigplay"', 'lp-big lp-huge') + btn('fwd10', LI.fwd10, tr('Avancer de 10 s'), '', 'lp-big') +
@@ -392,13 +392,14 @@ export function createPlayerUI(h) {
   }, true);
 
   // Boutons d'ouverture de la barre : `aria-expanded` et style actif suivent ce qu'ils ont ouvert (ODY-217).
-  const openerBtns = Array.from(root.querySelectorAll('[data-act^="panel:"], [data-act="info"], [data-act="source"], [data-act="mark-open"], [data-act="react"], [data-act="cinema"]'));
+  const openerBtns = Array.from(root.querySelectorAll('[data-act^="panel:"], [data-act="info"], [data-act="dialog"], [data-act="source"], [data-act="mark-open"], [data-act="react"], [data-act="cinema"]'));
   function syncOpeners() {
     for (const b of openerBtns) {
       const act = b.dataset.act;
       let open = false;
       if (act.startsWith('panel:')) open = panelName === (PANEL_ALIAS[act.slice(6)] || act.slice(6));
       else if (act === 'info') open = panelName === 'info';
+      else if (act === 'dialog') open = panelName === 'dialog';
       else if (act === 'source') open = panelName === 'sources';
       else if (act === 'mark-open') open = mark.isOpen();
       else if (act === 'react') open = react.isOpen();
