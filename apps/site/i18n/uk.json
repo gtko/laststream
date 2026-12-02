@@ -645,8 +645,10 @@
  "today": "сьогодні",
  "Soon": "Незабаром",
  "Soon<span class=\"prix-dot\">.</span>": "Незабаром<span class=\"prix-dot\">.</span>",
- "Paid offer": "Платна пропозиція",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Платна пропозиція Laststream онлайн з'явиться незабаром, для всієї родини. Код залишається відкритим: кожен уже зараз може запустити його вдома.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Реєстрація лише за запрошенням. Попроси реферальний квиток у того, хто розповів тобі про Laststream: у кожного акаунта їх 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Платна пропозиція онлайн-сервісу з'явиться незабаром. Ти вже зараз можеш безкоштовно запустити Laststream на власному сервері: його код відкритий на <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Хмарна пропозиція",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Усе в хмарі: нічого не треба встановлювати й обслуговувати.",
+ "Unlimited screens, for the whole household.": "Необмежена кількість екранів для всієї родини.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Хмарна пропозиція Laststream з'явиться незабаром: нічого не треба встановлювати, необмежена кількість екранів. Код залишається відкритим: кожен уже зараз може запустити його вдома.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Хмарна пропозиція Laststream з'явиться незабаром: нічого не треба встановлювати, необмежена кількість екранів. Ти вже зараз можеш безкоштовно запустити Laststream на власному сервері: його код відкритий на <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

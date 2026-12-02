@@ -645,8 +645,10 @@
  "today": "бүгін",
  "Soon": "Жақында",
  "Soon<span class=\"prix-dot\">.</span>": "Жақында<span class=\"prix-dot\">.</span>",
- "Paid offer": "Ақылы ұсыныс",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream онлайн ақылы ұсынысы жақында шығады, бүкіл отбасыға арналған. Код ашық болып қалады: кез келген адам оны қазірдің өзінде үйде іске қоса алады.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Тіркелу тек шақыру арқылы. Саған Laststream туралы айтқан адамнан жолдама билетін сұра: әр аккаунтта 2 бар.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Онлайн қызметтің ақылы ұсынысы жақында шығады. Laststream-ді қазірдің өзінде өз серверіңде тегін іске қоса аласың: оның коды <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> сайтында ашық."
+ "Cloud offer": "Бұлттық ұсыныс",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Бәрі бұлтта: ештеңе орнатып, күтіп-ұстаудың қажеті жоқ.",
+ "Unlimited screens, for the whole household.": "Шектеусіз экрандар, бүкіл отбасыға.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream бұлттық ұсынысы жақында шығады: ештеңе орнатпайсың, экрандар шектеусіз. Код ашық болып қалады: кез келген адам оны қазірдің өзінде үйде іске қоса алады.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream бұлттық ұсынысы жақында шығады: ештеңе орнатпайсың, экрандар шектеусіз. Laststream-ді қазірдің өзінде өз серверіңде тегін іске қоса аласың: оның коды <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> сайтында ашық."
 }

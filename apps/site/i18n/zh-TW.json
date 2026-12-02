@@ -645,8 +645,10 @@
  "today": "今天",
  "Soon": "即將推出",
  "Soon<span class=\"prix-dot\">.</span>": "即將推出<span class=\"prix-dot\">.</span>",
- "Paid offer": "付費方案",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream 線上服務的付費方案即將推出，全家共用。程式碼保持公開：任何人現在就能在家中執行。",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "註冊需要邀請。請向告訴你 Laststream 的人索取推薦邀請券：每個帳號有 2 張。",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "線上服務的付費方案即將推出。你現在就能在自己的伺服器上免費執行 Laststream：其程式碼在 <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> 上公開。"
+ "Cloud offer": "雲端方案",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "一切都在雲端：無需安裝，也無需維護。",
+ "Unlimited screens, for the whole household.": "螢幕數量不限，全家共用。",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream 雲端方案即將推出：無需安裝，螢幕數量不限。程式碼保持公開：任何人現在就能在家中執行。",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream 雲端方案即將推出：無需安裝，螢幕數量不限。你現在就能在自己的伺服器上免費執行 Laststream：其程式碼在 <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> 上公開。"
 }

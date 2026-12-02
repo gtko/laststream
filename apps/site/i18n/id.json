@@ -645,8 +645,10 @@
  "today": "hari ini",
  "Soon": "Segera hadir",
  "Soon<span class=\"prix-dot\">.</span>": "Segera hadir<span class=\"prix-dot\">.</span>",
- "Paid offer": "Penawaran berbayar",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Penawaran berbayar Laststream online segera hadir, untuk seluruh rumah tangga. Kodenya tetap publik: siapa pun sudah bisa menjalankannya di rumah.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Pendaftaran hanya dengan undangan. Minta tiket rujukan kepada orang yang memberitahumu tentang Laststream: setiap akun punya 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Penawaran berbayar layanan online segera hadir. Kamu sudah bisa menjalankan Laststream gratis di servermu sendiri: kodenya publik di <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Penawaran cloud",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Semua di cloud: tidak ada yang perlu dipasang atau dirawat.",
+ "Unlimited screens, for the whole household.": "Layar tanpa batas, untuk seluruh rumah tangga.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Penawaran cloud Laststream segera hadir: tanpa instalasi, layar tanpa batas. Kodenya tetap publik: siapa pun sudah bisa menjalankannya di rumah.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Penawaran cloud Laststream segera hadir: tanpa instalasi, layar tanpa batas. Kamu sudah bisa menjalankan Laststream gratis di servermu sendiri: kodenya publik di <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

@@ -645,8 +645,10 @@
  "today": "gaur",
  "Soon": "Laster",
  "Soon<span class=\"prix-dot\">.</span>": "Laster<span class=\"prix-dot\">.</span>",
- "Paid offer": "Ordainpeko eskaintza",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream linean zerbitzuaren ordainpeko eskaintza laster iritsiko da, etxe osoarentzat. Kodea publikoa izaten jarraitzen du: edonork instala dezake dagoeneko etxean.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Izen-ematea gonbidapen bidez soilik egiten da. Eskatu gomendio-txartel bat Laststream-i buruz hitz egin zizun pertsonari: kontu bakoitzak 2 ditu.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Lineako zerbitzuaren ordainpeko eskaintza laster iritsiko da. Dagoeneko instala dezakezu Laststream doan zure zerbitzarian: haren kodea publikoa da <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>-en."
+ "Cloud offer": "Hodeiko eskaintza",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Dena hodeian: ez dago ezer instalatu edo mantendu beharrik.",
+ "Unlimited screens, for the whole household.": "Pantaila mugagabeak, etxe osoarentzat.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream-en hodeiko eskaintza laster iritsiko da: ezer instalatu gabe, pantaila mugagabeekin. Kodea publikoa izaten jarraitzen du: edonork instala dezake dagoeneko etxean.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream-en hodeiko eskaintza laster iritsiko da: ezer instalatu gabe, pantaila mugagabeekin. Dagoeneko instala dezakezu Laststream doan zure zerbitzarian: haren kodea publikoa da <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>-en."
 }
