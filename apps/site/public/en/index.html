@@ -126,7 +126,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="en",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Skip to content</a>
 
 <header class="site-header" id="top">
@@ -556,15 +557,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Pricing</p>
-        <h2 id="tarif-title" class="display prix">€2 a month<span class="prix-dot">.</span></h2>
-        <p class="lead">Billed yearly, €24, for the whole household. The code stays public: anyone can also run it at home.</p>
+        <p class="eyebrow" id="tarif-k">Pricing</p>
+        <h2 class="display prix" data-tarifs-prix>€2 a month<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Billed yearly, €24, for the whole household. The code stays public: anyone can also run it at home.</p>
+        <h2 class="display prix" data-tarifs-bientot>Soon<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Paid offer</p>
+          <p class="plan-price"><span>Soon</span></p>
+          <ul class="checklist plan-list">
+            <li>Profiles, library and progress synced across all your screens.</li>
+            <li>One subscription for the whole household.</li>
+            <li>Friends, movie nights and watch parties.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Support</p>
           <p class="plan-price"><span>€24</span> per year</p>
           <p class="plan-sub">that's €2 a month · Laststream online</p>
@@ -577,7 +589,7 @@
           </ul>
           <a class="btn btn-primary" href="/en/payment/">Try 48 hours for €0.50</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Support, I love it</p>
           <p class="plan-price"><span>Your price</span></p>
           <p class="plan-sub">from €24 a year, no ceiling</p>
@@ -618,8 +630,10 @@
         <p class="faq-guides">Need a walkthrough? <a href="/en/guides/">Read the guides <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>How do I get an account?</summary><p>Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.</p></details>
-        <details><summary>How much does Laststream cost?</summary><p>The online service costs €24 per year (€2 a month), as a supporter subscription that covers your whole household. Love it? With "Support, I love it" you pick your own yearly amount, from €24 with no ceiling. Invited by a friend, your first year is €12. You can also run Laststream for free on your own server: its code is public on <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>How do I get an account?</summary><p>Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.</p></details>
+        <details data-tarifs-bientot><summary>How much does Laststream cost?</summary><p>The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>How do I get an account?</summary><p>Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.</p></details>
+        <details data-tarifs-prix><summary>How much does Laststream cost?</summary><p>The online service costs €24 per year (€2 a month), as a supporter subscription that covers your whole household. Love it? With "Support, I love it" you pick your own yearly amount, from €24 with no ceiling. Invited by a friend, your first year is €12. You can also run Laststream for free on your own server: its code is public on <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Does the subscription include add-ons or content?</summary><p>No. Laststream does not provide or install any Stremio add-ons and hosts no content. The subscription pays for the service: accounts, sync, apps and servers. You add the sources you use yourself.</p></details>
         <details><summary>Does Laststream provide movies and TV shows?</summary><p>No. Laststream hosts no content: it is a player and catalog that read the extensions you configure yourself. You are responsible for what you add and for respecting copyright laws in your country.</p></details>
         <details><summary>Does my data follow me from one device to another?</summary><p>Yes: playback progress, lists and settings are synced with your account.</p></details>

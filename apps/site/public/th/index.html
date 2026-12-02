@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="th",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">ข้ามไปยังเนื้อหา</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">ราคา</p>
-        <h2 id="tarif-title" class="display prix">€2 ต่อเดือน<span class="prix-dot">.</span></h2>
-        <p class="lead">จ่ายรายปี €24 สำหรับทั้งครัวเรือน โค้ดเปิดเผยต่อสาธารณะ ทุกคนสามารถรันที่บ้านได้</p>
+        <p class="eyebrow" id="tarif-k">ราคา</p>
+        <h2 class="display prix" data-tarifs-prix>€2 ต่อเดือน<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>จ่ายรายปี €24 สำหรับทั้งครัวเรือน โค้ดเปิดเผยต่อสาธารณะ ทุกคนสามารถรันที่บ้านได้</p>
+        <h2 class="display prix" data-tarifs-bientot>เร็วๆ นี้<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>แพ็กเกจแบบชำระเงินของ Laststream ออนไลน์จะมาเร็วๆ นี้ สำหรับทั้งครัวเรือน โค้ดยังคงเปิดเผยต่อสาธารณะ ทุกคนสามารถรันที่บ้านได้ตั้งแต่ตอนนี้</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">แพ็กเกจแบบชำระเงิน</p>
+          <p class="plan-price"><span>เร็วๆ นี้</span></p>
+          <ul class="checklist plan-list">
+            <li>โปรไฟล์ คลัง และความคืบหน้าซิงก์ในทุกหน้าจอ</li>
+            <li>การสมัครหนึ่งครั้งสำหรับทั้งครัวเรือน</li>
+            <li>เพื่อน คืนดูหนัง และปาร์ตี้ดูหนัง</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">สนับสนุน</p>
           <p class="plan-price"><span>€24</span> ต่อปี</p>
           <p class="plan-sub">€2 ต่อเดือน · Laststream ออนไลน์</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/th/payment/">ทดลอง 48 ชั่วโมงในราคา 0.50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">สนับสนุน รักแอปนี้มาก</p>
           <p class="plan-price"><span>ราคาที่เลือก</span></p>
           <p class="plan-sub">เริ่มที่ €24 ต่อปี ไม่มีเพดาน</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">ต้องการคู่มือทีละขั้นตอน? <a href="/th/guides/">อ่านคู่มือ <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>สร้างบัญชีอย่างไร?</summary><p>การสมัครต้องใช้คำเชิญ ขอตั๋วการแนะนำจากคนที่แนะนำ Laststream แต่ละบัญชีมี 2 ใบ ไม่มีคำเชิญใช่ไหม สมัครสมาชิกจากหน้านี้ได้เลย คุณจะได้รับลิงก์สมัครทันทีหลังชำระเงิน ทั้งบนหน้าจอและทางอีเมล</p></details>
-        <details><summary>Laststream มีค่าใช้จ่ายเท่าไร?</summary><p>บริการออนไลน์มีค่าใช้จ่าย €24 ต่อปี (€2 ต่อเดือน) เป็นการสมัครผู้สนับสนุนที่ครอบคลุมทั้งครัวเรือน ชอบมันไหม? ด้วย “สนับสนุน รักแอปนี้มาก” เลือกยอดรายปีได้เอง เริ่มที่ €24 ไม่มีเพดาน หากได้รับเชิญจากเพื่อน ปีแรกเหลือ €12 หรือจะรัน Laststream ฟรีบนเซิร์ฟเวอร์ของตัวเองก็ได้ โค้ดเปิดเผยต่อสาธารณะบน <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>สร้างบัญชีอย่างไร?</summary><p>การสมัครต้องใช้คำเชิญ ขอตั๋วการแนะนำจากคนที่แนะนำ Laststream แต่ละบัญชีมี 2 ใบ</p></details>
+        <details data-tarifs-bientot><summary>Laststream มีค่าใช้จ่ายเท่าไร?</summary><p>แพ็กเกจแบบชำระเงินของบริการออนไลน์จะมาเร็วๆ นี้ ตอนนี้คุณรัน Laststream ฟรีบนเซิร์ฟเวอร์ของตัวเองได้แล้ว โค้ดเปิดเผยต่อสาธารณะบน <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>สร้างบัญชีอย่างไร?</summary><p>การสมัครต้องใช้คำเชิญ ขอตั๋วการแนะนำจากคนที่แนะนำ Laststream แต่ละบัญชีมี 2 ใบ ไม่มีคำเชิญใช่ไหม สมัครสมาชิกจากหน้านี้ได้เลย คุณจะได้รับลิงก์สมัครทันทีหลังชำระเงิน ทั้งบนหน้าจอและทางอีเมล</p></details>
+        <details data-tarifs-prix><summary>Laststream มีค่าใช้จ่ายเท่าไร?</summary><p>บริการออนไลน์มีค่าใช้จ่าย €24 ต่อปี (€2 ต่อเดือน) เป็นการสมัครผู้สนับสนุนที่ครอบคลุมทั้งครัวเรือน ชอบมันไหม? ด้วย “สนับสนุน รักแอปนี้มาก” เลือกยอดรายปีได้เอง เริ่มที่ €24 ไม่มีเพดาน หากได้รับเชิญจากเพื่อน ปีแรกเหลือ €12 หรือจะรัน Laststream ฟรีบนเซิร์ฟเวอร์ของตัวเองก็ได้ โค้ดเปิดเผยต่อสาธารณะบน <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>การสมัครสมาชิกรวมส่วนเสริมหรือเนื้อหาหรือไม่?</summary><p>ไม่ Laststream ไม่จัดหาหรือติดตั้งส่วนเสริม Stremio ใดๆ และไม่โฮสต์เนื้อหา การสมัครสมาชิกจ่ายสำหรับบริการ: บัญชี การซิงก์ แอป และเซิร์ฟเวอร์ แหล่งที่มาต้องเพิ่มเองโดยผู้ใช้</p></details>
         <details><summary>Laststream มีภาพยนตร์และซีรีส์ให้หรือไม่?</summary><p>ไม่ Laststream ไม่โฮสต์เนื้อหา เป็นเพียงเครื่องเล่นและแคตตาล็อกที่อ่านส่วนเสริมที่ตั้งค่าเอง ผู้ใช้รับผิดชอบสิ่งที่เพิ่ม และต้องเคารพกฎหมายลิขสิทธิ์ในประเทศของตน</p></details>
         <details><summary>ข้อมูลจะตามไปยังอุปกรณ์อื่นหรือไม่?</summary><p>ใช่ ความคืบหน้าการเล่น รายการ และการตั้งค่าซิงก์กับบัญชี</p></details>

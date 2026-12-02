@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Akceptuję <a href=\"/en/terms/\">warunki</a>, proszę o natychmiastowy dostęp do usługi i rezygnuję z 14-dniowego prawa do odstąpienia. Płacę dziś <span data-today>€0.50</span> za 48 godzin pełnego dostępu. Jeśli nie zrezygnuję przed <time data-trial-date>za 48 godzin</time>, subskrypcja będzie kosztować <span data-yearly>€24</span> rocznie i będzie odnawiana co roku. Rezygnacja w każdej chwili w ustawieniach.",
  "Tick the box to accept the terms.": "Zaznacz pole, aby zaakceptować warunki.",
  "or": "lub",
- "today": "dziś"
+ "today": "dziś",
+ "Soon": "Wkrótce",
+ "Soon<span class=\"prix-dot\">.</span>": "Wkrótce<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Oferta płatna",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Płatna oferta Laststream online pojawi się wkrótce, dla całego domu. Kod pozostaje publiczny: każdy już teraz może go uruchomić u siebie.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Rejestracja tylko z zaproszeniem. Poproś o bilet polecający osobę, która opowiedziała ci o Laststream: każde konto ma 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Płatna oferta usługi online pojawi się wkrótce. Już teraz możesz za darmo uruchomić Laststream na własnym serwerze: jego kod jest publiczny na <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

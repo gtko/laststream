@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "<a href=\"/en/terms/\">利用規約</a>に同意し、サービスの即時利用を求め、14日間のクーリングオフ期間を放棄します。本日<span data-today>€0.50</span>を支払い、48時間フルアクセスできます。<time data-trial-date>48時間後</time>までに解約しない場合、サブスクリプションは年額<span data-yearly>€24</span>となり、毎年更新されます。設定からいつでも解約できます。",
  "Tick the box to accept the terms.": "利用規約に同意するにはチェックを入れてください。",
  "or": "または",
- "today": "本日"
+ "today": "本日",
+ "Soon": "近日公開",
+ "Soon<span class=\"prix-dot\">.</span>": "近日公開<span class=\"prix-dot\">.</span>",
+ "Paid offer": "有料プラン",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream オンラインの有料プランは近日公開予定です。世帯全員でご利用いただけます。コードは公開されたままで、誰でも今すぐ自宅で動かせます。",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "登録は招待制です。Laststreamを教えてくれた方に紹介チケットをお願いしてください。アカウントごとに2枚あります。",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "オンラインサービスの有料プランは近日公開予定です。ご自身のサーバーでLaststreamを今すぐ無料で動かすこともできます。コードは <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> で公開されています。"
 }

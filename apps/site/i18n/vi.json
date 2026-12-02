@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Tôi chấp nhận <a href=\"/en/terms/\">điều khoản</a>, yêu cầu truy cập dịch vụ ngay và từ bỏ thời hạn rút lại 14 ngày. Hôm nay tôi trả <span data-today>€0.50</span> cho 48 giờ truy cập đầy đủ. Nếu tôi không hủy trước <time data-trial-date>sau 48 giờ</time>, gói đăng ký sẽ là <span data-yearly>€24</span> mỗi năm và tự gia hạn hằng năm. Có thể hủy bất cứ lúc nào trong phần cài đặt.",
  "Tick the box to accept the terms.": "Đánh dấu ô để chấp nhận điều khoản.",
  "or": "hoặc",
- "today": "hôm nay"
+ "today": "hôm nay",
+ "Soon": "Sắp ra mắt",
+ "Soon<span class=\"prix-dot\">.</span>": "Sắp ra mắt<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Gói trả phí",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Gói trả phí của Laststream trực tuyến sắp ra mắt, cho cả gia đình. Mã nguồn vẫn công khai: ai cũng có thể chạy nó tại nhà ngay từ bây giờ.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Đăng ký chỉ qua lời mời. Hãy xin vé giới thiệu từ người đã kể cho bạn về Laststream: mỗi tài khoản có 2 vé.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Gói trả phí của dịch vụ trực tuyến sắp ra mắt. Bạn đã có thể chạy Laststream miễn phí trên máy chủ của riêng mình: mã nguồn công khai trên <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

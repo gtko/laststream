@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="sq",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Kalo te përmbajtja</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Çmimet</p>
-        <h2 id="tarif-title" class="display prix">€2 në muaj<span class="prix-dot">.</span></h2>
-        <p class="lead">Paguhet një herë në vit, €24, për gjithë familjen. Kodi mbetet publik: çdokush mund ta ekzekutojë në shtëpi.</p>
+        <p class="eyebrow" id="tarif-k">Çmimet</p>
+        <h2 class="display prix" data-tarifs-prix>€2 në muaj<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Paguhet një herë në vit, €24, për gjithë familjen. Kodi mbetet publik: çdokush mund ta ekzekutojë në shtëpi.</p>
+        <h2 class="display prix" data-tarifs-bientot>Së shpejti<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Oferta me pagesë e Laststream online vjen së shpejti, për gjithë familjen. Kodi mbetet publik: kushdo mund ta përdorë që tani në shtëpi.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Oferta me pagesë</p>
+          <p class="plan-price"><span>Së shpejti</span></p>
+          <ul class="checklist plan-list">
+            <li>Profilet, biblioteka dhe progresi sinkronizuar në të gjitha ekranet e tua.</li>
+            <li>Një abonim për gjithë familjen.</li>
+            <li>Miqtë, netët e filmave dhe shikimet së bashku.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Mbështetja</p>
           <p class="plan-price"><span>€24</span> në vit</p>
           <p class="plan-sub">€2 në muaj · Laststream online</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/sq/payment/">Provo 48 orë për 0,50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Mbështet, më pëlqen</p>
           <p class="plan-price"><span>Çmimi yt</span></p>
           <p class="plan-sub">nga €24 në vit, pa kufi</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Të duhet një udhëzim? <a href="/sq/guides/">Lexo udhëzuesit <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Si marr një llogari?</summary><p>Regjistrimi bëhet me ftesë. Kërko nga personi që të ka folur për Laststream një ftesë referimi: çdo llogari ka 2. Nuk ke ftesë? Abonohu nga kjo faqe: e merr lidhjen e regjistrimit menjëherë pas pagesës, në ekran dhe me email.</p></details>
-        <details><summary>Sa kushton Laststream?</summary><p>Shërbimi online kushton €24 në vit (€2 në muaj), si abonim mbështetësi që mbulon gjithë familjen tënde. Të pëlqen? Me „Mbështet, më pëlqen“ zgjedh shumën tënde vjetore, nga €24 pa kufi. Nëse je ftuar nga një mik, viti yt i parë është €12. Mund ta përdorësh Laststream falas edhe në serverin tënd: kodi i tij është publik në <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Si marr një llogari?</summary><p>Regjistrimi bëhet vetëm me ftesë. Kërkoji një biletë rekomandimi personit që të foli për Laststream: çdo llogari ka 2.</p></details>
+        <details data-tarifs-bientot><summary>Sa kushton Laststream?</summary><p>Oferta me pagesë e shërbimit online vjen së shpejti. Mund ta përdorësh që tani Laststream falas në serverin tënd: kodi i tij është publik në <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Si marr një llogari?</summary><p>Regjistrimi bëhet me ftesë. Kërko nga personi që të ka folur për Laststream një ftesë referimi: çdo llogari ka 2. Nuk ke ftesë? Abonohu nga kjo faqe: e merr lidhjen e regjistrimit menjëherë pas pagesës, në ekran dhe me email.</p></details>
+        <details data-tarifs-prix><summary>Sa kushton Laststream?</summary><p>Shërbimi online kushton €24 në vit (€2 në muaj), si abonim mbështetësi që mbulon gjithë familjen tënde. Të pëlqen? Me „Mbështet, më pëlqen“ zgjedh shumën tënde vjetore, nga €24 pa kufi. Nëse je ftuar nga një mik, viti yt i parë është €12. Mund ta përdorësh Laststream falas edhe në serverin tënd: kodi i tij është publik në <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>A përfshin abonimi shtesa ose përmbajtje?</summary><p>Jo. Laststream nuk ofron dhe nuk instalon asnjë shtesë Stremio dhe nuk strehon përmbajtje. Abonimi paguan për shërbimin: llogaritë, sinkronizimin, aplikacionet dhe serverat. Burimet që përdor i shton vetë.</p></details>
         <details><summary>A ofron Laststream filma dhe serialë?</summary><p>Jo. Laststream nuk strehon përmbajtje: është një luajtës dhe katalog që lexon zgjerimet që konfiguron vetë. Ti je përgjegjës për atë që shton dhe për respektimin e ligjeve të të drejtës së autorit në vendin tënd.</p></details>
         <details><summary>A më ndjekin të dhënat e mia nga një pajisje te tjetra?</summary><p>Po: progresi i riprodhimit, listat dhe cilësimet sinkronizohen me llogarinë tënde.</p></details>

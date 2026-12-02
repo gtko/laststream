@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Es piekrītu <a href=\"/en/terms/\">noteikumiem</a>, lūdzu tūlītēju piekļuvi pakalpojumam un atsakos no 14 dienu atteikuma termiņa. Šodien maksāju <span data-today>€0.50</span> par 48 stundām pilnas piekļuves. Ja neatcelšu pirms <time data-trial-date>pēc 48 stundām</time>, abonements maksās <span data-yearly>€24</span> gadā un atjaunosies katru gadu. Atcelt var jebkurā laikā iestatījumos.",
  "Tick the box to accept the terms.": "Atzīmē rūtiņu, lai piekristu noteikumiem.",
  "or": "vai",
- "today": "šodien"
+ "today": "šodien",
+ "Soon": "Drīzumā",
+ "Soon<span class=\"prix-dot\">.</span>": "Drīzumā<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Maksas piedāvājums",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream tiešsaistes maksas piedāvājums būs drīzumā, visai mājsaimniecībai. Kods paliek publisks: ikviens jau tagad var to darbināt mājās.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Reģistrācija tikai ar ielūgumu. Palūdz ieteikuma biļeti cilvēkam, kurš tev pastāstīja par Laststream: katram kontam ir 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Tiešsaistes pakalpojuma maksas piedāvājums būs drīzumā. Jau tagad vari bez maksas darbināt Laststream savā serverī: tā kods ir publisks <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="el",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Μετάβαση στο περιεχόμενο</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Τιμολόγηση</p>
-        <h2 id="tarif-title" class="display prix">2 € τον μήνα<span class="prix-dot">.</span></h2>
-        <p class="lead">Πληρώνεται ετησίως, 24 €, για όλο το νοικοκυριό. Ο κώδικας μένει δημόσιος: ο καθένας μπορεί να την τρέξει στο σπίτι του.</p>
+        <p class="eyebrow" id="tarif-k">Τιμολόγηση</p>
+        <h2 class="display prix" data-tarifs-prix>2 € τον μήνα<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Πληρώνεται ετησίως, 24 €, για όλο το νοικοκυριό. Ο κώδικας μένει δημόσιος: ο καθένας μπορεί να την τρέξει στο σπίτι του.</p>
+        <h2 class="display prix" data-tarifs-bientot>Σύντομα<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Η συνδρομητική προσφορά του Laststream online έρχεται σύντομα, για όλο το νοικοκυριό. Ο κώδικας παραμένει δημόσιος: ο καθένας μπορεί ήδη να τον τρέξει στο σπίτι του.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Συνδρομητική προσφορά</p>
+          <p class="plan-price"><span>Σύντομα</span></p>
+          <ul class="checklist plan-list">
+            <li>Προφίλ, βιβλιοθήκη και πρόοδος συγχρονισμένα σε όλες τις οθόνες σου.</li>
+            <li>Μία συνδρομή για όλο το νοικοκυριό.</li>
+            <li>Φίλοι, βραδιές ταινιών και κοινές παρακολουθήσεις.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Υποστήριξη</p>
           <p class="plan-price"><span>€24</span> τον χρόνο</p>
           <p class="plan-sub">δηλαδή 2 € τον μήνα · Laststream online</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/el/payment/">Δοκίμασε 48 ώρες με 0,50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Υποστήριξη, μου αρέσει πολύ</p>
           <p class="plan-price"><span>Η τιμή σου</span></p>
           <p class="plan-sub">από 24 € τον χρόνο, χωρίς ανώτατο όριο</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Χρειάζεσαι οδηγό βήμα βήμα; <a href="/el/guides/">Διάβασε τους οδηγούς <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Πώς παίρνω λογαριασμό;</summary><p>Η εγγραφή γίνεται με πρόσκληση. Ζήτα από το άτομο που σου μίλησε για το Laststream μια πρόσκληση παραπομπής: κάθε λογαριασμός έχει 2. Δεν έχεις πρόσκληση; Γίνε συνδρομητής από αυτή τη σελίδα: παίρνεις τον σύνδεσμο εγγραφής αμέσως μετά την πληρωμή, στην οθόνη και με email.</p></details>
-        <details><summary>Πόσο κοστίζει το Laststream;</summary><p>Η online υπηρεσία κοστίζει 24 € τον χρόνο (2 € τον μήνα), ως συνδρομή υποστηρικτή που καλύπτει όλο το νοικοκυριό. Σου αρέσει; Με το «Υποστήριξη, μου αρέσει πολύ» διαλέγεις το δικό σου ετήσιο ποσό, από 24 € χωρίς ανώτατο όριο. Αν σε προσκάλεσε φίλος, ο πρώτος χρόνος κοστίζει 12 €. Μπορείς επίσης να τρέχεις το Laststream δωρεάν στον δικό σου διακομιστή: ο κώδικάς του είναι δημόσιος στο <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Πώς παίρνω λογαριασμό;</summary><p>Η εγγραφή γίνεται μόνο με πρόσκληση. Ζήτα ένα εισιτήριο παραπομπής από το άτομο που σου μίλησε για το Laststream: κάθε λογαριασμός έχει 2.</p></details>
+        <details data-tarifs-bientot><summary>Πόσο κοστίζει το Laststream;</summary><p>Η συνδρομητική προσφορά της online υπηρεσίας έρχεται σύντομα. Μπορείς ήδη να τρέξεις το Laststream δωρεάν στον δικό σου διακομιστή: ο κώδικάς του είναι δημόσιος στο <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Πώς παίρνω λογαριασμό;</summary><p>Η εγγραφή γίνεται με πρόσκληση. Ζήτα από το άτομο που σου μίλησε για το Laststream μια πρόσκληση παραπομπής: κάθε λογαριασμός έχει 2. Δεν έχεις πρόσκληση; Γίνε συνδρομητής από αυτή τη σελίδα: παίρνεις τον σύνδεσμο εγγραφής αμέσως μετά την πληρωμή, στην οθόνη και με email.</p></details>
+        <details data-tarifs-prix><summary>Πόσο κοστίζει το Laststream;</summary><p>Η online υπηρεσία κοστίζει 24 € τον χρόνο (2 € τον μήνα), ως συνδρομή υποστηρικτή που καλύπτει όλο το νοικοκυριό. Σου αρέσει; Με το «Υποστήριξη, μου αρέσει πολύ» διαλέγεις το δικό σου ετήσιο ποσό, από 24 € χωρίς ανώτατο όριο. Αν σε προσκάλεσε φίλος, ο πρώτος χρόνος κοστίζει 12 €. Μπορείς επίσης να τρέχεις το Laststream δωρεάν στον δικό σου διακομιστή: ο κώδικάς του είναι δημόσιος στο <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Η συνδρομή περιλαμβάνει πρόσθετα ή περιεχόμενο;</summary><p>Όχι. Το Laststream δεν παρέχει ούτε εγκαθιστά πρόσθετα Stremio και δεν φιλοξενεί περιεχόμενο. Η συνδρομή πληρώνει την υπηρεσία: λογαριασμούς, συγχρονισμό, εφαρμογές και διακομιστές. Προσθέτεις μόνος σου τις πηγές που χρησιμοποιείς.</p></details>
         <details><summary>Το Laststream παρέχει ταινίες και σειρές;</summary><p>Όχι. Το Laststream δεν φιλοξενεί περιεχόμενο: είναι πρόγραμμα αναπαραγωγής και κατάλογος που διαβάζουν τις επεκτάσεις που ρυθμίζεις εσύ. Είσαι υπεύθυνος για ό,τι προσθέτεις και για τον σεβασμό των νόμων περί πνευματικής ιδιοκτησίας στη χώρα σου.</p></details>
         <details><summary>Τα δεδομένα μου με ακολουθούν από συσκευή σε συσκευή;</summary><p>Ναι: η πρόοδος αναπαραγωγής, οι λίστες και οι ρυθμίσεις συγχρονίζονται με τον λογαριασμό σου.</p></details>

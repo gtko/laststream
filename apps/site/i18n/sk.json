@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Súhlasím s <a href=\"/en/terms/\">podmienkami</a>, žiadam o okamžitý prístup k službe a vzdávam sa 14-dňovej lehoty na odstúpenie. Dnes platím <span data-today>€0.50</span> za 48 hodín plného prístupu. Ak nezruším pred <time data-trial-date>o 48 hodín</time>, predplatné bude stáť <span data-yearly>€24</span> ročne a bude sa každý rok obnovovať. Zrušiť sa dá kedykoľvek v nastaveniach.",
  "Tick the box to accept the terms.": "Začiarkni políčko a prijmi podmienky.",
  "or": "alebo",
- "today": "dnes"
+ "today": "dnes",
+ "Soon": "Čoskoro",
+ "Soon<span class=\"prix-dot\">.</span>": "Čoskoro<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Platená ponuka",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Platená ponuka Laststream online príde čoskoro, pre celú domácnosť. Kód zostáva verejný: každý si ho už teraz môže spustiť doma.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registrácia je len na pozvánku. Požiadaj o odporúčací lístok toho, kto ti povedal o Laststreame: každý účet má 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Platená ponuka online služby príde čoskoro. Už teraz môžeš Laststream zadarmo prevádzkovať na vlastnom serveri: jeho kód je verejný na <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

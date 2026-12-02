@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "म <a href=\"/en/terms/\">सर्तहरू</a> स्वीकार गर्छु, सेवामा तुरुन्त पहुँच माग्छु र १४ दिनको फिर्ता लिने अवधि त्याग्छु। म आज ४८ घण्टा पूर्ण पहुँचका लागि <span data-today>€0.50</span> तिर्छु। <time data-trial-date>४८ घण्टामा</time> अघि रद्द नगरेमा, सदस्यता प्रति वर्ष <span data-yearly>€24</span> हुन्छ र हरेक वर्ष नवीकरण हुन्छ। सेटिङमा जुनसुकै बेला रद्द गर्न सकिन्छ।",
  "Tick the box to accept the terms.": "सर्तहरू स्वीकार गर्न बाकसमा चिन्ह लगाउनुहोस्।",
  "or": "वा",
- "today": "आज"
+ "today": "आज",
+ "Soon": "चाँडै",
+ "Soon<span class=\"prix-dot\">.</span>": "चाँडै<span class=\"prix-dot\">.</span>",
+ "Paid offer": "सशुल्क प्रस्ताव",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream अनलाइनको सशुल्क प्रस्ताव चाँडै आउँदैछ, पूरै परिवारका लागि। कोड सार्वजनिक नै रहन्छ: जो कोहीले अहिले नै यसलाई घरमा चलाउन सक्छ।",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "साइन-अप निमन्त्रणाबाट मात्र हुन्छ। तिमीलाई Laststream बारे बताउने व्यक्तिसँग रेफरल टिकट माग: हरेक खातामा 2 वटा हुन्छन्।",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "अनलाइन सेवाको सशुल्क प्रस्ताव चाँडै आउँदैछ। तिमी अहिले नै आफ्नै सर्भरमा Laststream निःशुल्क चलाउन सक्छौ: यसको कोड <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> मा सार्वजनिक छ।"
 }

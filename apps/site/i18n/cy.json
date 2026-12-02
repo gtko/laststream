@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Rwy'n derbyn yr <a href=\"/en/terms/\">amodau</a>, yn gofyn am fynediad ar unwaith i'r gwasanaeth ac yn ildio'r cyfnod tynnu'n ôl o 14 diwrnod. Rwy'n talu <span data-today>€0.50</span> heddiw am 48 awr o fynediad llawn. Oni bai fy mod yn canslo cyn <time data-trial-date>ymhen 48 awr</time>, bydd y tanysgrifiad yn <span data-yearly>€24</span> y flwyddyn ac yn adnewyddu bob blwyddyn. Gellir canslo unrhyw bryd yn y gosodiadau.",
  "Tick the box to accept the terms.": "Ticiwch y blwch i dderbyn yr amodau.",
  "or": "neu",
- "today": "heddiw"
+ "today": "heddiw",
+ "Soon": "Cyn bo hir",
+ "Soon<span class=\"prix-dot\">.</span>": "Cyn bo hir<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Cynnig taledig",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Mae cynnig taledig Laststream ar-lein yn dod cyn bo hir, i'r aelwyd gyfan. Mae'r cod yn aros yn gyhoeddus: gall unrhyw un ei redeg gartref eisoes.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Drwy wahoddiad yn unig y mae cofrestru. Gofyn i'r person a soniodd wrthyt am Laststream am docyn atgyfeirio: mae gan bob cyfrif 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Mae cynnig taledig y gwasanaeth ar-lein yn dod cyn bo hir. Gelli di eisoes redeg Laststream am ddim ar dy weinydd dy hun: mae ei god yn gyhoeddus ar <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

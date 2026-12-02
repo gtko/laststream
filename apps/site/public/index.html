@@ -126,7 +126,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="fr",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Tarifs masqués tant que data-tarifs="bientot" (LAST-1710) : retirer l'attribut ici et dans en/index.html, puis npm run i18n:build, pour les réafficher. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Aller au contenu</a>
 
 <header class="site-header" id="top">
@@ -556,15 +557,26 @@
   </section>
 
   <!-- TARIF -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Tarif</p>
-        <h2 id="tarif-title" class="display prix">2 € par mois<span class="prix-dot">.</span></h2>
-        <p class="lead">Payé à l'année, 24 €, pour tout le foyer. Le code reste public : chacun peut aussi l'installer chez soi.</p>
+        <p class="eyebrow" id="tarif-k">Tarif</p>
+        <h2 class="display prix" data-tarifs-prix>2 € par mois<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Payé à l'année, 24 €, pour tout le foyer. Le code reste public : chacun peut aussi l'installer chez soi.</p>
+        <h2 class="display prix" data-tarifs-bientot>Bientôt<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>L'offre payante de Laststream en ligne arrive bientôt, pour tout le foyer. Le code reste public : chacun peut déjà l'installer chez soi.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Offre payante</p>
+          <p class="plan-price"><span>Bientôt</span></p>
+          <ul class="checklist plan-list">
+            <li>Profils, bibliothèque et progression synchronisés sur tous tes écrans.</li>
+            <li>Un abonnement pour tout le foyer.</li>
+            <li>Amis, soirées et watch party.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Soutenir</p>
           <p class="plan-price"><span>24 €</span> par an</p>
           <p class="plan-sub">soit 2 € par mois · Laststream en ligne</p>
@@ -577,7 +589,7 @@
           </ul>
           <a class="btn btn-primary" href="/paiement/">Essayer 48 h pour 0,50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Soutenir, J'adore</p>
           <p class="plan-price"><span>Ton prix</span></p>
           <p class="plan-sub">dès 24 € par an, sans plafond</p>
@@ -618,8 +630,10 @@
         <p class="faq-guides">Besoin d'un pas-à-pas ? <a href="/guides/">Lire les guides <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Comment avoir un compte ?</summary><p>L'inscription se fait sur invitation. Demande un billet de parrainage à la personne qui t'a parlé de Laststream : chaque compte en dispose de 2. Pas d'invitation ? Abonne-toi sur cette page : tu reçois ton lien d'inscription juste après le paiement, à l'écran et par e-mail.</p></details>
-        <details><summary>Combien coûte Laststream ?</summary><p>Le service en ligne coûte 24 € par an (2 € par mois), sous forme d'abonnement de soutien qui couvre tout ton foyer. Tu adores ? Avec « Soutenir, J'adore », tu choisis ton montant annuel, dès 24 € et sans plafond. Invité par un ami, ta première année est à 12 €. Tu peux aussi installer Laststream gratuitement sur ton propre serveur : son code est public sur <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Comment avoir un compte ?</summary><p>L'inscription se fait sur invitation. Demande un billet de parrainage à la personne qui t'a parlé de Laststream : chaque compte en dispose de 2.</p></details>
+        <details data-tarifs-bientot><summary>Combien coûte Laststream ?</summary><p>L'offre payante du service en ligne arrive bientôt. Tu peux déjà installer Laststream gratuitement sur ton propre serveur : son code est public sur <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Comment avoir un compte ?</summary><p>L'inscription se fait sur invitation. Demande un billet de parrainage à la personne qui t'a parlé de Laststream : chaque compte en dispose de 2. Pas d'invitation ? Abonne-toi sur cette page : tu reçois ton lien d'inscription juste après le paiement, à l'écran et par e-mail.</p></details>
+        <details data-tarifs-prix><summary>Combien coûte Laststream ?</summary><p>Le service en ligne coûte 24 € par an (2 € par mois), sous forme d'abonnement de soutien qui couvre tout ton foyer. Tu adores ? Avec « Soutenir, J'adore », tu choisis ton montant annuel, dès 24 € et sans plafond. Invité par un ami, ta première année est à 12 €. Tu peux aussi installer Laststream gratuitement sur ton propre serveur : son code est public sur <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>L'abonnement donne-t-il accès à des extensions ou à du contenu ?</summary><p>Non. Laststream ne fournit ni n'installe aucune extension Stremio et n'héberge aucun contenu. L'abonnement paie le service : comptes, synchronisation, apps et serveurs. Tu ajoutes toi-même les sources que tu utilises.</p></details>
         <details><summary>Laststream fournit-il des films et des séries ?</summary><p>Non. Laststream n'héberge aucun contenu : c'est un lecteur et un catalogue qui lisent les extensions que tu configures toi-même. Tu restes responsable de ce que tu ajoutes et du respect des droits d'auteur dans ton pays.</p></details>
         <details><summary>Mes données me suivent-elles d'un appareil à l'autre ?</summary><p>Oui : reprise de lecture, listes et réglages sont synchronisés avec ton compte.</p></details>
@@ -651,7 +665,8 @@
   <div class="wrap footer-grid">
     <div>
       <a class="brand" href="#top"><img src="/assets/logo.svg" alt="" width="24" height="24"><span>Laststream</span></a>
-      <p>Laststream n'héberge aucun contenu et ne fournit aucune extension : il lit celles que tu configures. Inscription sur invitation. Service en ligne : 24 € par an. <a href="https://github.com/gtko/laststream" rel="noopener">Code sur GitHub</a>.</p>
+      <p data-tarifs-prix>Laststream n'héberge aucun contenu et ne fournit aucune extension : il lit celles que tu configures. Inscription sur invitation. Service en ligne : 24 € par an. <a href="https://github.com/gtko/laststream" rel="noopener">Code sur GitHub</a>.</p>
+      <p data-tarifs-bientot>Laststream n'héberge aucun contenu et ne fournit aucune extension : il lit celles que tu configures. Inscription sur invitation. Service en ligne : bientôt. <a href="https://github.com/gtko/laststream" rel="noopener">Code sur GitHub</a>.</p>
     </div>
     <nav aria-label="Liens du pied de page">
       <ul>

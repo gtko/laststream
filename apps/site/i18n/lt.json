@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Sutinku su <a href=\"/en/terms/\">sąlygomis</a>, prašau nedelsiant suteikti prieigą prie paslaugos ir atsisakau 14 dienų atsisakymo termino. Šiandien moku <span data-today>€0.50</span> už 48 valandas visiškos prieigos. Jei neatšauksiu iki <time data-trial-date>po 48 valandų</time>, prenumerata kainuos <span data-yearly>€24</span> per metus ir bus atnaujinama kasmet. Atšaukti galima bet kada nustatymuose.",
  "Tick the box to accept the terms.": "Pažymėk langelį, kad sutiktum su sąlygomis.",
  "or": "arba",
- "today": "šiandien"
+ "today": "šiandien",
+ "Soon": "Netrukus",
+ "Soon<span class=\"prix-dot\">.</span>": "Netrukus<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Mokamas pasiūlymas",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Mokamas Laststream internete pasiūlymas pasirodys netrukus, visam namų ūkiui. Kodas lieka viešas: kiekvienas jau dabar gali jį paleisti namuose.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registracija tik su kvietimu. Paprašyk rekomendacijos bilieto žmogaus, kuris tau papasakojo apie Laststream: kiekviena paskyra turi 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Mokamas internetinės paslaugos pasiūlymas pasirodys netrukus. Jau dabar gali nemokamai paleisti Laststream savo serveryje: jo kodas viešas <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

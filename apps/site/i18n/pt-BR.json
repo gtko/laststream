@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Aceito os <a href=\"/en/terms/\">termos</a>, peço acesso imediato ao serviço e renuncio ao prazo de arrependimento de 14 dias. Pago <span data-today>€0.50</span> hoje por 48 horas de acesso completo. Se eu não cancelar antes de <time data-trial-date>em 48 horas</time>, a assinatura passa a <span data-yearly>€24</span> por ano e é renovada todo ano. Cancele quando quiser nas configurações.",
  "Tick the box to accept the terms.": "Marque a caixa para aceitar os termos.",
  "or": "ou",
- "today": "hoje"
+ "today": "hoje",
+ "Soon": "Em breve",
+ "Soon<span class=\"prix-dot\">.</span>": "Em breve<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Oferta paga",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "A oferta paga do Laststream online chega em breve, para toda a casa. O código continua público: qualquer pessoa já pode instalá-lo em casa.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "O cadastro é só por convite. Peça um ingresso de indicação para quem te falou do Laststream: cada conta tem 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "A oferta paga do serviço online chega em breve. Você já pode instalar o Laststream de graça no seu próprio servidor: o código é público no <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

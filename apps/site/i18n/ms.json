@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Saya menerima <a href=\"/en/terms/\">terma</a>, meminta akses segera kepada perkhidmatan dan mengetepikan tempoh penarikan balik 14 hari. Saya membayar <span data-today>€0.50</span> hari ini untuk akses penuh 48 jam. Melainkan saya membatalkan sebelum <time data-trial-date>dalam 48 jam</time>, langganan menjadi <span data-yearly>€24</span> setahun dan diperbaharui setiap tahun. Boleh dibatalkan bila-bila masa dalam tetapan.",
  "Tick the box to accept the terms.": "Tandakan kotak untuk menerima terma.",
  "or": "atau",
- "today": "hari ini"
+ "today": "hari ini",
+ "Soon": "Akan datang",
+ "Soon<span class=\"prix-dot\">.</span>": "Akan datang<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Tawaran berbayar",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Tawaran berbayar Laststream dalam talian akan datang tidak lama lagi, untuk seisi rumah. Kodnya kekal awam: sesiapa sahaja sudah boleh menjalankannya di rumah.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Pendaftaran hanya melalui jemputan. Minta tiket rujukan daripada orang yang memberitahu anda tentang Laststream: setiap akaun ada 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Tawaran berbayar perkhidmatan dalam talian akan datang tidak lama lagi. Anda sudah boleh menjalankan Laststream secara percuma pada pelayan anda sendiri: kodnya terbuka di <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

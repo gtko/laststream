@@ -2061,6 +2061,7 @@
  ],
  "Bientôt": [
   "src/player/panels.js",
+  "src/ui/cloud-promo.js",
   "src/ui/settings-media.js"
  ],
  "Bientôt en streaming": [

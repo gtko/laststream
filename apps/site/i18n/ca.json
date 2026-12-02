@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Accepto les <a href=\"/en/terms/\">condicions</a>, demano l'accés immediat al servei i renuncio al termini de desistiment de 14 dies. Pago <span data-today>€0.50</span> avui per 48 hores d'accés complet. Si no cancel·lo abans del <time data-trial-date>d'aquí a 48 hores</time>, la subscripció passa a <span data-yearly>€24</span> l'any i es renova cada any. Es pot cancel·lar en qualsevol moment a la configuració.",
  "Tick the box to accept the terms.": "Marca la casella per acceptar les condicions.",
  "or": "o",
- "today": "avui"
+ "today": "avui",
+ "Soon": "Aviat",
+ "Soon<span class=\"prix-dot\">.</span>": "Aviat<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Oferta de pagament",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "L'oferta de pagament de Laststream en línia arriba aviat, per a tota la llar. El codi continua sent públic: qualsevol ja el pot instal·lar a casa.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "El registre és per invitació. Demana un bitllet de padrinatge a la persona que et va parlar de Laststream: cada compte en té 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "L'oferta de pagament del servei en línia arriba aviat. Ja pots instal·lar Laststream gratuïtament al teu propi servidor: el seu codi és públic a <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

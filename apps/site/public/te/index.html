@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="te",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">కంటెంట్‌కు దాటు</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">ధర</p>
-        <h2 id="tarif-title" class="display prix">నెలకు €2<span class="prix-dot">.</span></h2>
-        <p class="lead">ఏడాదికి ఒకసారి €24, మొత్తం కుటుంబానికి. కోడ్ పబ్లిక్‌గానే ఉంటుంది: ఎవరైనా దాన్ని ఇంట్లో నడపవచ్చు.</p>
+        <p class="eyebrow" id="tarif-k">ధర</p>
+        <h2 class="display prix" data-tarifs-prix>నెలకు €2<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>ఏడాదికి ఒకసారి €24, మొత్తం కుటుంబానికి. కోడ్ పబ్లిక్‌గానే ఉంటుంది: ఎవరైనా దాన్ని ఇంట్లో నడపవచ్చు.</p>
+        <h2 class="display prix" data-tarifs-bientot>త్వరలో<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Laststream ఆన్‌లైన్ చెల్లింపు ఆఫర్ త్వరలో వస్తోంది, ఇంటిల్లిపాదికీ. కోడ్ పబ్లిక్‌గానే ఉంటుంది: ఎవరైనా ఇప్పుడే దాన్ని ఇంట్లో నడపవచ్చు.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">చెల్లింపు ఆఫర్</p>
+          <p class="plan-price"><span>త్వరలో</span></p>
+          <ul class="checklist plan-list">
+            <li>ప్రొఫైల్‌లు, లైబ్రరీ మరియు పురోగతి మీ అన్ని స్క్రీన్‌ల అంతటా సింక్ చేయబడ్డాయి.</li>
+            <li>మొత్తం కుటుంబానికి ఒకే సబ్‌స్క్రిప్షన్.</li>
+            <li>స్నేహితులు, సినిమా రాత్రులు మరియు వాచ్ పార్టీలు.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">మద్దతు</p>
           <p class="plan-price"><span>€24</span> ఏడాదికి</p>
           <p class="plan-sub">నెలకు €2 · Laststream ఆన్‌లైన్</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/te/payment/">0,50 €కి 48 గంటలు ప్రయత్నించండి</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">మద్దతు ఇవ్వు, నాకు ఇది చాలా ఇష్టం</p>
           <p class="plan-price"><span>మీ ధర</span></p>
           <p class="plan-sub">ఏడాదికి €24 నుండి, పరిమితి లేకుండా</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">వివరణాత్మక మార్గదర్శకం కావాలా? <a href="/te/guides/">గైడ్‌లను చదువు <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>ఖాతా ఎలా పొందాలి?</summary><p>నమోదు ఆహ్వానం ద్వారా మాత్రమే. రిఫరల్ టికెట్ కోసం మీకు Laststream గురించి చెప్పిన వ్యక్తిని అడుగు: ప్రతి ఖాతాకు 2 ఉంటాయి. ఆహ్వానం లేదా? ఈ పేజీ నుంచే సబ్‌స్క్రైబ్ చేయండి: చెల్లింపు అయిన వెంటనే నమోదు లింక్ స్క్రీన్‌పై, ఈమెయిల్‌లో అందుతుంది.</p></details>
-        <details><summary>Laststream ఖర్చు ఎంత?</summary><p>ఆన్‌లైన్ సేవ ఏడాదికి €24 (నెలకు €2), మీ మొత్తం కుటుంబాన్ని కవర్ చేసే మద్దతుదారు సబ్‌స్క్రిప్షన్‌గా. ఇష్టమా? “మద్దతు ఇవ్వు, నాకు ఇది చాలా ఇష్టం”తో మీరు మీ స్వంత వార్షిక మొత్తాన్ని ఎంచుకోవచ్చు, €24 నుండి, పరిమితి లేకుండా. స్నేహితుడు ఆహ్వానిస్తే, మీ మొదటి ఏడాది €12. మీరు మీ స్వంత సర్వర్‌లో Laststreamను ఉచితంగా నడపవచ్చు కూడా: దాని కోడ్ <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>లో పబ్లిక్‌గా ఉంది.</p></details>
+        <details data-tarifs-bientot><summary>ఖాతా ఎలా పొందాలి?</summary><p>సైన్-అప్ ఆహ్వానం ద్వారా మాత్రమే. నీకు Laststream గురించి చెప్పిన వ్యక్తిని రిఫరల్ టికెట్ అడుగు: ప్రతి ఖాతాకు 2 ఉంటాయి.</p></details>
+        <details data-tarifs-bientot><summary>Laststream ఖర్చు ఎంత?</summary><p>ఆన్‌లైన్ సేవ యొక్క చెల్లింపు ఆఫర్ త్వరలో వస్తోంది. నువ్వు ఇప్పుడే నీ సొంత సర్వర్‌లో Laststream‌ను ఉచితంగా నడపవచ్చు: దాని కోడ్ <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>‌లో పబ్లిక్‌గా ఉంది.</p></details>
+        <details data-tarifs-prix><summary>ఖాతా ఎలా పొందాలి?</summary><p>నమోదు ఆహ్వానం ద్వారా మాత్రమే. రిఫరల్ టికెట్ కోసం మీకు Laststream గురించి చెప్పిన వ్యక్తిని అడుగు: ప్రతి ఖాతాకు 2 ఉంటాయి. ఆహ్వానం లేదా? ఈ పేజీ నుంచే సబ్‌స్క్రైబ్ చేయండి: చెల్లింపు అయిన వెంటనే నమోదు లింక్ స్క్రీన్‌పై, ఈమెయిల్‌లో అందుతుంది.</p></details>
+        <details data-tarifs-prix><summary>Laststream ఖర్చు ఎంత?</summary><p>ఆన్‌లైన్ సేవ ఏడాదికి €24 (నెలకు €2), మీ మొత్తం కుటుంబాన్ని కవర్ చేసే మద్దతుదారు సబ్‌స్క్రిప్షన్‌గా. ఇష్టమా? “మద్దతు ఇవ్వు, నాకు ఇది చాలా ఇష్టం”తో మీరు మీ స్వంత వార్షిక మొత్తాన్ని ఎంచుకోవచ్చు, €24 నుండి, పరిమితి లేకుండా. స్నేహితుడు ఆహ్వానిస్తే, మీ మొదటి ఏడాది €12. మీరు మీ స్వంత సర్వర్‌లో Laststreamను ఉచితంగా నడపవచ్చు కూడా: దాని కోడ్ <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>లో పబ్లిక్‌గా ఉంది.</p></details>
         <details><summary>సబ్‌స్క్రిప్షన్‌లో యాడ్‌ఆన్‌లు లేదా కంటెంట్ ఉన్నాయా?</summary><p>లేదు. Laststream ఏ Stremio add-onలనూ అందించదు లేదా ఇన్‌స్టాల్ చేయదు, మరియు ఎలాంటి కంటెంట్‌ను హోస్ట్ చేయదు. సబ్‌స్క్రిప్షన్ సేవకు చెల్లిస్తుంది: ఖాతాలు, సింక్, యాప్‌లు మరియు సర్వర్లు. మీరు ఉపయోగించే మూలాలను మీరే జోడిస్తారు.</p></details>
         <details><summary>Laststream సినిమాలు మరియు టీవీ సిరీస్‌లను అందిస్తుందా?</summary><p>లేదు. Laststream ఎలాంటి కంటెంట్‌ను హోస్ట్ చేయదు: మీరే కాన్ఫిగర్ చేసే ఎక్స్‌టెన్షన్‌లను చదివే ప్లేయర్ మరియు కేటలాగ్ అది. మీరు జోడించేదానికి మరియు మీ దేశంలోని కాపీరైట్ చట్టాలను గౌరవించడానికి మీరే బాధ్యులు.</p></details>
         <details><summary>నా డేటా ఒక పరికరం నుండి మరొక పరికరానికి నాతో పాటు వస్తుందా?</summary><p>అవును: ప్లేబ్యాక్ పురోగతి, జాబితాలు మరియు సెట్టింగ్‌లు మీ ఖాతాతో సింక్ చేయబడతాయి.</p></details>
