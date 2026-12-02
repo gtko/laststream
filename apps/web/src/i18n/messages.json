@@ -2281,7 +2281,11 @@
   "src/player/ui.js"
  ],
  "Casting": [
+  "src/player/whoView.ts",
   "src/ui/fiche.js"
+ ],
+ "Casting indisponible pour l’instant.": [
+  "src/player/whoView.ts"
  ],
  "Catalogue": [
   "src/data/adminModel.ts",
@@ -2931,6 +2935,9 @@
  ],
  "Chargement des téléchargements…": [
   "src/ui/downloads.js"
+ ],
+ "Chargement du casting…": [
+  "src/player/whoView.ts"
  ],
  "Chargement du catalogue…": [
   "src/ui/home.js",
@@ -6652,6 +6659,9 @@
  "Infos de lecture": [
   "src/ui/guestplayer.js"
  ],
+ "Infos du titre": [
+  "src/player/whoView.ts"
+ ],
  "Infos sur la chaîne": [
   "index.html"
  ],
@@ -10054,6 +10064,9 @@
  ],
  "Pas de bande-annonce pour ce titre": [
   "src/ui/ctxmenu.js"
+ ],
+ "Pas de casting connu pour ce titre.": [
+  "src/player/whoView.ts"
  ],
  "Pas de certitude (maquillage, profil, pénombre…). Les acteurs qui lui ressemblent le plus :": [
   "src/player/whoView.ts"
@@ -15332,6 +15345,7 @@
   "src/player/whoView.ts"
  ],
  "Visages": [
+  "src/player/whoView.ts",
   "src/ui/socialConvModel.js"
  ],
  "Visibilité": [
@@ -16875,9 +16889,13 @@
   "src/player/whoView.ts"
  ],
  "{name}, voir sa filmographie": [
-  "src/player/panels.js"
+  "src/player/panels.js",
+  "src/player/whoView.ts"
  ],
  "{name}, {role}, ressemblance {pct} %": [
+  "src/player/whoView.ts"
+ ],
+ "{name}, {role}, voir sa filmographie": [
   "src/player/whoView.ts"
  ],
  "{name}, {v} sur {n}": [

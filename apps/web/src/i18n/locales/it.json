@@ -4939,5 +4939,10 @@
  "Filmographie indisponible pour l’instant.": "Filmografia non disponibile al momento.",
  "Chargement de la filmographie…": "Caricamento della filmografia…",
  "Aucun autre titre connu.": "Nessun altro titolo noto.",
- "Page complète de l’acteur": "Pagina completa dell’attore"
+ "Page complète de l’acteur": "Pagina completa dell’attore",
+ "Casting indisponible pour l’instant.": "Cast non disponibile al momento.",
+ "Chargement du casting…": "Caricamento del cast…",
+ "Pas de casting connu pour ce titre.": "Nessun cast noto per questo titolo.",
+ "Infos du titre": "Info sul titolo",
+ "{name}, {role}, voir sa filmographie": "{name}, {role}, vedi filmografia"
 }

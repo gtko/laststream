@@ -90,13 +90,37 @@ describe('candidats et nouvelles règles', () => {
     expect(out[0].candidates.map((c) => c.likeness)).toEqual([74, 53, 45]);
   });
 
+  it('55 % avec 12 points d’avance : nom annoncé comme probable', () => {
+    const two: CastRef[] = [{ person: alice, descriptors: [v(0.58, 0, 0)] }, { person: bob, descriptors: [v(-0.628, 0, 0)] }];
+    const out = matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], two);
+    expect(out[0].person && out[0].person.name).toBe('Alice');
+    expect(out[0].likely).toBe(true);
+    expect(out[0].candidates.map((c) => c.likeness)).toEqual([55, 43]);
+  });
+
+  it('48 % avec 12 points d’avance (Ryu pris pour un autre) : non identifié', () => {
+    const two: CastRef[] = [{ person: alice, descriptors: [v(0.608, 0, 0)] }, { person: bob, descriptors: [v(-0.656, 0, 0)] }];
+    expect(matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], two)[0].person).toBeNull();
+  });
+
+  it('candidats à moins de 10 points l’un de l’autre : non identifié', () => {
+    const two: CastRef[] = [{ person: alice, descriptors: [v(0.58, 0, 0)] }, { person: bob, descriptors: [v(-0.62, 0, 0)] }];
+    expect(matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], two)[0].person).toBeNull();
+  });
+
+  it('autre prise du même visage (image d’origine) : la plus proche compte', () => {
+    const out = matchFaces([{ box: box(0), descriptor: v(0.5, 0.5, 0), alt: [v(0.02, 0, 0)] }], refs);
+    expect(out[0].person && out[0].person.name).toBe('Alice');
+    expect(out[0].prints.length).toBe(2);
+  });
+
   it('nom sûr : pas marqué probable', () => {
     const out = matchFaces([{ box: box(0), descriptor: v(0.05, 0, 0) }], refs);
     expect(out[0].likely).toBe(false);
   });
 
-  it('en tête mais trop faible (moins de 60 %) : non identifié', () => {
-    const weak: CastRef[] = [{ person: alice, descriptors: [v(0.6, 0, 0)] }, { person: bob, descriptors: [v(-0.75, 0, 0)] }];
+  it('en tête mais trop faible : non identifié', () => {
+    const weak: CastRef[] = [{ person: alice, descriptors: [v(0.65, 0, 0)] }, { person: bob, descriptors: [v(-0.8, 0, 0)] }];
     const out = matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], weak);
     expect(out[0].person).toBeNull();
     expect(out[0].likely).toBe(false);

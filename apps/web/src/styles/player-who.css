@@ -67,6 +67,13 @@
 .lp-who-later:hover { background: rgba(255, 255, 255, 0.2); }
 .lp-who-later.is-on { background: var(--accent, #ff5a36); }
 .lp-who-work:focus-visible, .lp-who-later:focus-visible { outline: 2px solid var(--accent, #ff5a36); outline-offset: 2px; }
+/* « Voir tout le casting » dans le panneau ; filmographie de l'acteur survolé juste à côté. */
+.lp-who-castrow.is-on { background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.lp-who-fly { position: absolute; top: 76px; bottom: 112px; left: calc(28px + min(320px, 100% - 32px)); width: min(340px, calc(100% - 380px)); display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 18px; background: rgba(12, 12, 16, 0.92); backdrop-filter: blur(12px); color: #fff; pointer-events: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); overflow-y: auto; animation: lp-who-side-in 0.2s ease-out both; }
+.lp-who-fly[hidden] { display: none; }
+.lp-who-fly-head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.lp-who-fly-back { display: none; }
+.lp-who-cand:focus-visible.lp-who-castrow { outline: 2px solid var(--accent, #ff5a36); outline-offset: 2px; }
 @keyframes lp-who-in { from { opacity: 0; transform: scale(0.96); } }
 @keyframes lp-who-side-in { from { opacity: 0; transform: translateX(-12px); } }
 @keyframes lp-who-spin { to { transform: rotate(360deg); } }
@@ -74,6 +81,8 @@
 /* Petit écran : le panneau passe en bas, sous les visages. */
 @media (max-width: 700px) {
   .lp-who-side, .lp-who-side.is-right { top: auto; bottom: 96px; left: 8px; right: 8px; width: auto; max-height: 45%; }
+  .lp-who-fly { top: auto; bottom: 96px; left: 8px; right: 8px; width: auto; max-height: 45%; z-index: 1; }
+  .lp-who-fly-back { display: inline-block; }
   .lp.is-who .lp-center { display: none; }
   .lp-who-tag { min-width: 100px; padding: 5px 9px; } .lp-who-tag b { font-size: 13px; }
 }

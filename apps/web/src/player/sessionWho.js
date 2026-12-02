@@ -119,7 +119,7 @@ function wideCast(p) {
 async function morePhotos(person) {
   const r = await tmdb('person/' + person.id + '/images');
   const profiles = (r && Array.isArray(r.profiles) ? r.profiles : []).sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
-  return profiles.map((x) => IMG('w185', x.file_path)).filter((u) => u && u !== person.photo).slice(0, 2);
+  return profiles.map((x) => IMG('w185', x.file_path)).filter((u) => u && u !== person.photo).slice(0, 5);
 }
 
 // ---------- Analyse automatique à la pause ----------
@@ -220,6 +220,8 @@ async function startWho(p, auto) {
   S.who = openWho(S.ui.root, source, wideCast(p), {
     auto,
     morePhotos,
+    // Choix fait à la main : ce visage du film sert de référence aux pauses suivantes (mémoire, oubliée à la fermeture).
+    learn: (person, prints) => { void import('../faces/recognize').then((r) => r.learn(person.id, prints)).catch(() => {}); },
     person: openPerson,
     works: (person) => worksOf(person, p, tmdb),
     later: { has: inLater, toggle: (w) => toggleLaterToast(register(toItem(workRaw(w), w.type))) },

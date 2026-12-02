@@ -32,7 +32,9 @@ const detector = () => new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35, 
 /** Second détecteur, plus léger, quand le premier ne trouve rien (il voit mieux certains visages maquillés). */
 const fallbackDetector = () => new faceapi.TinyFaceDetectorOptions({ inputSize: 608, scoreThreshold: 0.5 });
 /** Photos par acteur au plus (profil TMDB + autres profils) : plus d'angles, au prix d'un calcul plus long. */
-const MAX_PHOTOS = 3;
+const MAX_PHOTOS = 6;
+/** Visages confirmés retenus par acteur pendant la lecture (voir learn). */
+const MAX_LEARNED = 6;
 
 interface ManifestGroup { weights: Parameters<typeof faceapi.tf.io.decodeWeights>[1] }
 
@@ -66,6 +68,32 @@ export function prepare(): Promise<void> {
 
 /** Empreintes des photos du casting, par adresse de photo : mémoire seulement, vidée par forget(). */
 const photoPrints = new Map<string, Promise<Float32Array | null>>();
+/** Empreintes de visages vus dans ce titre et confirmés (sûrs, ou choisis par la personne), par acteur : mémoire seulement. */
+const learned = new Map<string, Float32Array[]>();
+
+function mirrored(src: HTMLCanvasElement): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = src.width;
+  c.height = src.height;
+  const ctx = c.getContext('2d');
+  if (!ctx) return src;
+  ctx.scale(-1, 1);
+  ctx.drawImage(src, -src.width, 0);
+  return c;
+}
+
+/**
+ * Empreinte d'un visage repéré : moyenne de l'empreinte du visage aligné et de celle de son reflet. Moins sensible au côté
+ * éclairé, à la mèche ou au regard de biais, sur les photos de référence comme sur l'image du film.
+ */
+async function printAt(input: faceapi.TNetInput, rect: faceapi.FaceDetection): Promise<Float32Array> {
+  const [crop] = await faceapi.extractFaces(input, [rect]);
+  const a = (await faceapi.computeFaceDescriptor(crop)) as Float32Array;
+  const b = (await faceapi.computeFaceDescriptor(mirrored(crop))) as Float32Array;
+  const out = new Float32Array(a.length);
+  for (let i = 0; i < a.length; i++) out[i] = (a[i] + b[i]) / 2;
+  return out;
+}
 
 function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -82,9 +110,9 @@ async function printOfPhoto(url: string): Promise<Float32Array | null> {
   try {
     const img = await loadImage(url);
     // Plusieurs visages sur la photo (rare) : on garde le plus grand, celui de l'acteur.
-    const all = await faceapi.detectAllFaces(img, detector()).withFaceLandmarks().withFaceDescriptors();
+    const all = await faceapi.detectAllFaces(img, detector()).withFaceLandmarks();
     const main = all.sort((a, b) => b.detection.box.area - a.detection.box.area)[0];
-    return main ? main.descriptor : null;
+    return main ? await printAt(img, main.alignedRect) : null;
   } catch (_) {
     return null;
   }
@@ -113,7 +141,7 @@ export async function castPrints(cast: CastPerson[], progress?: (done: number, t
   return Promise.all(cast.map(async (person) => {
     const prints = await Promise.all(photosOf(person).map(printOf));
     if (progress) progress(++done, cast.length);
-    return { person, descriptors: prints.filter((d): d is Float32Array => !!d) };
+    return { person, descriptors: [...prints.filter((d): d is Float32Array => !!d), ...(learned.get(String(person.id)) || [])] };
   }));
 }
 
@@ -156,18 +184,36 @@ function leveled(frame: HTMLCanvasElement): HTMLCanvasElement {
   return c;
 }
 
-/** Visages de l'image et leurs empreintes, en coordonnées de l'image analysée. */
+/**
+ * Visages de l'image et leurs empreintes, en coordonnées de l'image analysée. Les visages sont cherchés sur l'image aux
+ * niveaux corrigés (scènes sombres) ; l'empreinte est prise sur celle-ci et sur l'image d'origine, la comparaison retient
+ * la plus proche (une image bien exposée n'est pas abîmée par la correction).
+ */
 export async function facesIn(frame: HTMLCanvasElement): Promise<FaceFound[]> {
   await prepare();
   const input = leveled(frame);
-  let found = await faceapi.detectAllFaces(input, detector()).withFaceLandmarks().withFaceDescriptors();
-  if (!found.length) found = await faceapi.detectAllFaces(input, fallbackDetector()).withFaceLandmarks().withFaceDescriptors();
-  return found
-    .filter((f) => f.detection.box.width >= MIN_FACE_PX && f.detection.box.height >= MIN_FACE_PX)
-    .map((f) => {
-      const b = f.detection.box;
-      return { box: { x: b.x, y: b.y, width: b.width, height: b.height }, descriptor: f.descriptor };
-    });
+  let found = await faceapi.detectAllFaces(input, detector()).withFaceLandmarks();
+  if (!found.length) found = await faceapi.detectAllFaces(input, fallbackDetector()).withFaceLandmarks();
+  const out: FaceFound[] = [];
+  for (const f of found) {
+    const b = f.detection.box;
+    if (b.width < MIN_FACE_PX || b.height < MIN_FACE_PX) continue;
+    const descriptor = await printAt(input, f.alignedRect);
+    const alt = input === frame ? [] : [await printAt(frame, f.alignedRect)];
+    out.push({ box: { x: b.x, y: b.y, width: b.width, height: b.height }, descriptor, alt });
+  }
+  return out;
+}
+
+/**
+ * Visage confirmé dans ce titre (nom sûr, ou acteur choisi par la personne) : ses empreintes servent de référence en plus
+ * des photos pour les pauses suivantes. Mémoire seulement, oubliée à la fermeture du lecteur (forget).
+ */
+export function learn(personId: string | number, prints: Float32Array[]): void {
+  const key = String(personId);
+  const list = learned.get(key) || [];
+  list.push(...prints);
+  learned.set(key, list.slice(-MAX_LEARNED));
 }
 
 /** Image RGBA reçue d'ailleurs (coque mpv) mise dans un canevas, comme une image prise dans la page. */
@@ -200,4 +246,5 @@ export async function frameFromJpeg(base64: string): Promise<HTMLCanvasElement> 
 /** Fermeture du lecteur : on oublie toutes les empreintes calculées. */
 export function forget(): void {
   photoPrints.clear();
+  learned.clear();
 }

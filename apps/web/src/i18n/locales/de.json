@@ -4922,5 +4922,10 @@
  "Filmographie indisponible pour l’instant.": "Filmografie gerade nicht verfügbar.",
  "Chargement de la filmographie…": "Filmografie wird geladen…",
  "Aucun autre titre connu.": "Keine weiteren bekannten Titel.",
- "Page complète de l’acteur": "Vollständige Schauspielerseite"
+ "Page complète de l’acteur": "Vollständige Schauspielerseite",
+ "Casting indisponible pour l’instant.": "Besetzung gerade nicht verfügbar.",
+ "Chargement du casting…": "Besetzung wird geladen…",
+ "Pas de casting connu pour ce titre.": "Keine bekannte Besetzung für diesen Titel.",
+ "Infos du titre": "Titelinfos",
+ "{name}, {role}, voir sa filmographie": "{name}, {role}, Filmografie ansehen"
 }
