@@ -5662,6 +5662,7 @@
   "src/ui/feedback.js",
   "src/ui/household.js",
   "src/ui/invites.js",
+  "src/ui/previously.js",
   "src/ui/retro.js",
   "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
@@ -7190,6 +7191,9 @@
  "La rétrospective compte les films et les épisodes lus dans Laststream cette année. Les titres seulement marqués « vu » n’y figurent pas.": [
   "src/ui/retro.js"
  ],
+ "La saison {season} en bref": [
+  "src/ui/previously.js"
+ ],
  "La soirée doit avoir lieu dans les 90 prochains jours.": [
   "src/data/eveningForm.ts"
  ],
@@ -7288,6 +7292,9 @@
  ],
  "Lancer une watch party avec {name}": [
   "src/ui/socialConvThread.js"
+ ],
+ "Lancer {ep}": [
+  "src/ui/previously.js"
  ],
  "Langue": [
   "src/player/sessionActions.js",
@@ -7964,6 +7971,9 @@
  "Les comptes sélectionnés ne pourront plus se connecter et leurs sessions seront révoquées immédiatement. Le propriétaire ne peut pas être suspendu.": [
   "src/ui/admin/users.js"
  ],
+ "Les derniers épisodes": [
+  "src/ui/previously.js"
+ ],
  "Les deux mots de passe ne sont pas identiques.": [
   "src/data/reset.ts"
  ],
@@ -8360,6 +8370,9 @@
  "Lire le forum de la communauté": [
   "src/ui/subscribe-ui.js"
  ],
+ "Lire le résumé": [
+  "src/ui/previously.js"
+ ],
  "Lire l’historique": [
   "src/ui/migration.js"
  ],
@@ -8471,6 +8484,9 @@
  ],
  "Lyra": [
   "src/data/avatars.ts"
+ ],
+ "Là où tu t’es arrêté": [
+  "src/ui/previously.js"
  ],
  "Léger": [
   "src/data/pick.ts"
@@ -10106,6 +10122,9 @@
  "Pas de ressource « stream »": [
   "src/ui/settings-sources.js"
  ],
+ "Pas de résumé disponible pour cette série.": [
+  "src/ui/previously.js"
+ ],
  "Pas de résumé pour ce titre.": [
   "src/player/whoView.ts"
  ],
@@ -10217,7 +10236,8 @@
  ],
  "Passer": [
   "src/remote/phone.ts",
-  "src/ui/pickSwipe.js"
+  "src/ui/pickSwipe.js",
+  "src/ui/previously.js"
  ],
  "Passer la scène post-générique": [
   "src/player/skip.ts"
@@ -10230,6 +10250,9 @@
  ],
  "Passer le récapitulatif": [
   "src/ui/settings.js"
+ ],
+ "Passer le résumé": [
+  "src/ui/previously.js"
  ],
  "Passer les épisodes filler (anime)": [
   "src/ui/settings.js"
@@ -10853,6 +10876,12 @@
   "src/ui/feedback.js",
   "src/ui/forum.js"
  ],
+ "Précédemment": [
+  "src/ui/previously.js"
+ ],
+ "Précédemment, sans spoiler": [
+  "src/ui/previously.js"
+ ],
  "Préfixe": [
   "src/ui/admin/platform.js"
  ],
@@ -10880,6 +10909,9 @@
  ],
  "Préparation du lien…": [
   "src/player/sessionPlay.js"
+ ],
+ "Préparation du résumé…": [
+  "src/ui/previously.js"
  ],
  "Préparation du téléchargement… Cet onglet se fermera de lui-même, ou affichera la vidéo : utilise alors « Enregistrer sous ».": [
   "src/downloads/webSave.ts"
@@ -11198,6 +11230,9 @@
  ],
  "Rappel retiré": [
   "src/ui/events.js"
+ ],
+ "Rappel sans spoiler, jusqu’à {ep} exclu.": [
+  "src/ui/previously.js"
  ],
  "Rappel tard le soir": [
   "src/ui/settings.js"
@@ -13583,6 +13618,7 @@
   "src/ui/retro.js"
  ],
  "S{s} É{e}": [
+  "src/ui/previously.js",
   "src/ui/search.js"
  ],
  "SÉANCE QUAND TU VEUX": [
@@ -14815,6 +14851,9 @@
  ],
  "Tu suis {title}": [
   "src/ui/follows.js"
+ ],
+ "Tu t’es arrêté il y a {duree}.": [
+  "src/ui/previously.js"
  ],
  "Tu utilises Stremio ? Ajoute l’adresse de tes extensions (addons) : elles cherchent des sources pour chaque film et série. Ton débrideur se règle dans l’extension elle-même.": [
   "src/ui/settings.js"
@@ -16362,6 +16401,9 @@
  "plus de 99 h": [
   "src/downloads/speed.ts"
  ],
+ "plus d’un an": [
+  "src/ui/previously.js"
+ ],
  "pour aller plus loin, sans plafond": [
   "src/ui/subscribe-ui.js"
  ],
@@ -17014,7 +17056,8 @@
   "src/party/compat.ts"
  ],
  "{n} jour\u0005{n} jours": [
-  "src/ui/forum.js"
+  "src/ui/forum.js",
+  "src/ui/previously.js"
  ],
  "{n} jours de séances": [
   "src/ui/retro.js"
@@ -17027,6 +17070,9 @@
  ],
  "{n} min": [
   "src/ui/util.js"
+ ],
+ "{n} mois\u0005{n} mois": [
+  "src/ui/previously.js"
  ],
  "{n} nouveaux épisodes": [
   "src/ui/tiles.js",
@@ -17057,6 +17103,9 @@
   "src/player/whoView.ts",
   "src/ui/fiche.js",
   "src/ui/hover.js"
+ ],
+ "{n} semaine\u0005{n} semaines": [
+  "src/ui/previously.js"
  ],
  "{n} spectateur\u0005{n} spectateurs": [
   "src/ui/forum.js"
@@ -17586,6 +17635,9 @@
  ],
  "Âme curieuse": [
   "src/data/retro.ts"
+ ],
+ "Ça fait {duree} : un petit rappel sans spoiler avant {ep} ?": [
+  "src/ui/previously.js"
  ],
  "Ça prend du temps… {v} ({attempt}/{max})": [
   "src/player/sessionPlay.js"

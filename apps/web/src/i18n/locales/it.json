@@ -4951,5 +4951,28 @@
  "Impossible de reconnaître un visage de profil. Mets pause quand il est tourné vers la caméra, ou cherche dans tout le casting.": "Non si può riconoscere un volto di profilo. Metti in pausa quando guarda la telecamera, o cerca in tutto il cast.",
  "Visage de profil, impossible de reconnaître": "Volto di profilo, impossibile riconoscere",
  "Pas de résumé pour ce titre.": "Nessuna trama per questo titolo.",
- "Impossible de charger la fiche pour l’instant.": "Impossibile caricare la scheda per ora."
+ "Impossible de charger la fiche pour l’instant.": "Impossibile caricare la scheda per ora.",
+ "La saison {season} en bref": "La stagione {season} in breve",
+ "Lancer {ep}": "Riproduci {ep}",
+ "Les derniers épisodes": "Gli ultimi episodi",
+ "Lire le résumé": "Leggi il riassunto",
+ "Là où tu t’es arrêté": "Dove ti eri fermato",
+ "Pas de résumé disponible pour cette série.": "Nessun riassunto disponibile per questa serie.",
+ "Passer le résumé": "Salta il riassunto",
+ "Précédemment": "In precedenza",
+ "Précédemment, sans spoiler": "In precedenza, senza spoiler",
+ "Préparation du résumé…": "Preparazione del riassunto…",
+ "Rappel sans spoiler, jusqu’à {ep} exclu.": "Riassunto senza spoiler, fino a {ep} escluso.",
+ "S{s} É{e}": "S{s} E{e}",
+ "Tu t’es arrêté il y a {duree}.": "Ti sei fermato {duree} fa.",
+ "plus d’un an": "più di un anno",
+ "{n} mois\u0005{n} mois": {
+  "one": "{n} mese",
+  "other": "{n} mesi"
+ },
+ "{n} semaine\u0005{n} semaines": {
+  "one": "{n} settimana",
+  "other": "{n} settimane"
+ },
+ "Ça fait {duree} : un petit rappel sans spoiler avant {ep} ?": "Sono passati {duree}: un breve riassunto senza spoiler prima di {ep}?"
 }
