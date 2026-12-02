@@ -1605,6 +1605,9 @@
  "Page menu open: the “Watch with…” entry is framed.": [
   "/en/guides/watch-party/"
  ],
+ "Paid offer": [
+  "/en/"
+ ],
  "Paste an add-on's URL: its catalogs and sources get added.": [
   "/en/"
  ],
@@ -1864,6 +1867,9 @@
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": [
   "/en/guides/"
  ],
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": [
+  "/en/"
+ ],
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": [
   "/en/"
  ],
@@ -1893,6 +1899,12 @@
  ],
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": [
   "/en/guides/add-friends/"
+ ],
+ "Soon": [
+  "/en/"
+ ],
+ "Soon<span class=\"prix-dot\">.</span>": [
+  "/en/"
  ],
  "Sorted by language, then quality, then size. You can see them all and pick one by hand.": [
   "/en/"
@@ -2100,6 +2112,12 @@
  ],
  "The other platforms are just below.": [
   "app.js"
+ ],
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": [
+  "/en/"
+ ],
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": [
+  "/en/"
  ],
  "The panel’s “Messages” and “Activity” tabs are for chatting and seeing what your friends are watching.": [
   "/en/guides/add-friends/"

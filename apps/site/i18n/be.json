@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Я прымаю <a href=\"/en/terms/\">умовы</a>, прашу неадкладны доступ да сэрвісу і адмаўляюся ад 14-дзённага тэрміну адмовы. Я плачу <span data-today>€0.50</span> сёння за 48 гадзін поўнага доступу. Калі я не скасую да <time data-trial-date>праз 48 гадзін</time>, падпіска будзе каштаваць <span data-yearly>€24</span> у год і будзе падаўжацца штогод. Скасаваць можна ў любы час у наладах.",
  "Tick the box to accept the terms.": "Адзначце поле, каб прыняць умовы.",
  "or": "або",
- "today": "сёння"
+ "today": "сёння",
+ "Soon": "Хутка",
+ "Soon<span class=\"prix-dot\">.</span>": "Хутка<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Платная прапанова",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Платная прапанова Laststream онлайн з'явіцца хутка, для ўсёй сям'і. Код застаецца адкрытым: кожны ўжо можа запусціць яго дома.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Рэгістрацыя толькі па запрашэнні. Папрасі рэферальны білет у таго, хто расказаў табе пра Laststream: у кожнага акаўнта іх 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Платная прапанова онлайн-сэрвісу з'явіцца хутка. Ты ўжо можаш бясплатна запусціць Laststream на сваім серверы: яго код адкрыты на <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

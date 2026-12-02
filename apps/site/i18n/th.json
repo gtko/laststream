@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "ฉันยอมรับ<a href=\"/en/terms/\">ข้อกำหนด</a> ขอเข้าใช้บริการทันที และสละสิทธิ์ระยะเวลายกเลิก 14 วัน ฉันชำระ <span data-today>€0.50</span> วันนี้สำหรับการเข้าถึงเต็มรูปแบบ 48 ชั่วโมง หากไม่ยกเลิกก่อน <time data-trial-date>อีก 48 ชั่วโมง</time> การสมัครสมาชิกจะเป็น <span data-yearly>€24</span> ต่อปีและต่ออายุทุกปี ยกเลิกได้ทุกเมื่อในการตั้งค่า",
  "Tick the box to accept the terms.": "ติ๊กช่องเพื่อยอมรับข้อกำหนด",
  "or": "หรือ",
- "today": "วันนี้"
+ "today": "วันนี้",
+ "Soon": "เร็วๆ นี้",
+ "Soon<span class=\"prix-dot\">.</span>": "เร็วๆ นี้<span class=\"prix-dot\">.</span>",
+ "Paid offer": "แพ็กเกจแบบชำระเงิน",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "แพ็กเกจแบบชำระเงินของ Laststream ออนไลน์จะมาเร็วๆ นี้ สำหรับทั้งครัวเรือน โค้ดยังคงเปิดเผยต่อสาธารณะ ทุกคนสามารถรันที่บ้านได้ตั้งแต่ตอนนี้",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "การสมัครต้องใช้คำเชิญ ขอตั๋วการแนะนำจากคนที่แนะนำ Laststream แต่ละบัญชีมี 2 ใบ",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "แพ็กเกจแบบชำระเงินของบริการออนไลน์จะมาเร็วๆ นี้ ตอนนี้คุณรัน Laststream ฟรีบนเซิร์ฟเวอร์ของตัวเองได้แล้ว โค้ดเปิดเผยต่อสาธารณะบน <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

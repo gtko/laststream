@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="hi",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">सामग्री पर जाओ</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">कीमत</p>
-        <h2 id="tarif-title" class="display prix">€2 प्रति माह<span class="prix-dot">।</span></h2>
-        <p class="lead">सालाना भुगतान, €24, पूरे घर के लिए। कोड सार्वजनिक रहता है: कोई भी इसे घर पर चला सकता है।</p>
+        <p class="eyebrow" id="tarif-k">कीमत</p>
+        <h2 class="display prix" data-tarifs-prix>€2 प्रति माह<span class="prix-dot">।</span></h2>
+        <p class="lead" data-tarifs-prix>सालाना भुगतान, €24, पूरे घर के लिए। कोड सार्वजनिक रहता है: कोई भी इसे घर पर चला सकता है।</p>
+        <h2 class="display prix" data-tarifs-bientot>जल्द आ रहा है<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Laststream ऑनलाइन का पेड ऑफ़र जल्द आ रहा है, पूरे घर के लिए। कोड सार्वजनिक रहता है: कोई भी इसे अभी से घर पर चला सकता है।</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">पेड ऑफ़र</p>
+          <p class="plan-price"><span>जल्द आ रहा है</span></p>
+          <ul class="checklist plan-list">
+            <li>प्रोफ़ाइल, लाइब्रेरी और प्रगति तुम्हारी सभी स्क्रीन पर सिंक।</li>
+            <li>पूरे घर के लिए एक सदस्यता।</li>
+            <li>दोस्त, फ़िल्म की रातें और वॉच पार्टी।</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">सहायता</p>
           <p class="plan-price"><span>€24</span> प्रति वर्ष</p>
           <p class="plan-sub">महीने का €2 · Laststream ऑनलाइन</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/hi/payment/">0,50 € में 48 घंटे आज़माओ</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">समर्थन करो, मुझे यह पसंद है</p>
           <p class="plan-price"><span>तुम्हारी कीमत</span></p>
           <p class="plan-sub">€24 सालाना से, बिना अधिकतम सीमा के</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">पूरा तरीका चाहिए? <a href="/hi/guides/">गाइड पढ़ो <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>मुझे अकाउंट कैसे मिलेगा?</summary><p>साइन-अप आमंत्रण से होता है। जिसने तुम्हें Laststream के बारे में बताया, उससे रेफ़रल टिकट माँगो: हर अकाउंट के पास 2 होते हैं। आमंत्रण नहीं है? इसी पेज से सदस्यता लो: भुगतान के तुरंत बाद तुम्हें साइन-अप लिंक स्क्रीन पर और ईमेल से मिल जाता है।</p></details>
-        <details><summary>Laststream की कीमत कितनी है?</summary><p>ऑनलाइन सेवा की कीमत €24 प्रति वर्ष (महीने का €2) है, एक समर्थक सदस्यता के रूप में जो पूरे घर को कवर करती है। पसंद आई? “समर्थन करो, मुझे यह पसंद है” के साथ तुम अपनी सालाना रकम चुनते हो, €24 से शुरू, बिना अधिकतम सीमा के। दोस्त के आमंत्रण से, तुम्हारा पहला साल €12 का है। तुम Laststream को अपने सर्वर पर मुफ़्त में भी चला सकते हो: इसका कोड <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> पर सार्वजनिक है।</p></details>
+        <details data-tarifs-bientot><summary>मुझे अकाउंट कैसे मिलेगा?</summary><p>साइन-अप सिर्फ़ आमंत्रण से होता है। जिसने तुम्हें Laststream के बारे में बताया, उससे रेफ़रल टिकट माँगो: हर अकाउंट के पास 2 होते हैं।</p></details>
+        <details data-tarifs-bientot><summary>Laststream की कीमत कितनी है?</summary><p>ऑनलाइन सेवा का पेड ऑफ़र जल्द आ रहा है। तुम अभी से Laststream को अपने सर्वर पर मुफ़्त में चला सकते हो: इसका कोड <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> पर सार्वजनिक है।</p></details>
+        <details data-tarifs-prix><summary>मुझे अकाउंट कैसे मिलेगा?</summary><p>साइन-अप आमंत्रण से होता है। जिसने तुम्हें Laststream के बारे में बताया, उससे रेफ़रल टिकट माँगो: हर अकाउंट के पास 2 होते हैं। आमंत्रण नहीं है? इसी पेज से सदस्यता लो: भुगतान के तुरंत बाद तुम्हें साइन-अप लिंक स्क्रीन पर और ईमेल से मिल जाता है।</p></details>
+        <details data-tarifs-prix><summary>Laststream की कीमत कितनी है?</summary><p>ऑनलाइन सेवा की कीमत €24 प्रति वर्ष (महीने का €2) है, एक समर्थक सदस्यता के रूप में जो पूरे घर को कवर करती है। पसंद आई? “समर्थन करो, मुझे यह पसंद है” के साथ तुम अपनी सालाना रकम चुनते हो, €24 से शुरू, बिना अधिकतम सीमा के। दोस्त के आमंत्रण से, तुम्हारा पहला साल €12 का है। तुम Laststream को अपने सर्वर पर मुफ़्त में भी चला सकते हो: इसका कोड <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> पर सार्वजनिक है।</p></details>
         <details><summary>क्या सदस्यता में ऐडऑन या सामग्री शामिल है?</summary><p>नहीं। Laststream कोई Stremio ऐडऑन नहीं देता या इंस्टॉल करता और कोई सामग्री होस्ट नहीं करता। सदस्यता सेवा के लिए भुगतान करती है: अकाउंट, सिंक, ऐप और सर्वर। जिन स्रोतों का तुम इस्तेमाल करते हो, वे तुम खुद जोड़ते हो।</p></details>
         <details><summary>क्या Laststream फ़िल्में और टीवी शो देता है?</summary><p>नहीं। Laststream कोई सामग्री होस्ट नहीं करता: यह एक प्लेयर और कैटलॉग है जो तुम्हारे खुद सेट किए एक्सटेंशन पढ़ता है। तुम जो जोड़ते हो और अपने देश के कॉपीराइट कानूनों का पालन करने की ज़िम्मेदारी तुम्हारी है।</p></details>
         <details><summary>क्या मेरा डेटा एक डिवाइस से दूसरे तक मेरे साथ चलता है?</summary><p>हाँ: प्लेबैक प्रगति, सूचियाँ और सेटिंग्स तुम्हारे अकाउंट के साथ सिंक होती हैं।</p></details>

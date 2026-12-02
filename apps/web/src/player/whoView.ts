@@ -4,7 +4,7 @@
  * le visage choisi : l'acteur reconnu (photo, personnage, filmographie), ou, s'il n'est pas sûr (maquillage, profil,
  * pénombre), les acteurs qui lui ressemblent le plus, à choisir. Tout se pilote aussi au clavier et à la télécommande :
  * gauche / droite changent de visage, haut / bas parcourent le panneau, OK valide, Retour ferme.
- * Chargé à la demande avec le lecteur ; le moteur de visages (../faces/recognize.ts, ~13 Mo) seulement au premier usage.
+ * Chargé à la demande avec le lecteur ; le moteur de visages (../faces/recognize.ts et sface.ts, ~25 Mo) seulement au premier usage.
  */
 import '../styles/player-who.css';
 import { boxOnScreen, likeness, type Candidate, type CastPerson, type FaceMatch } from '../faces/match';
@@ -16,7 +16,7 @@ export interface WhoHandlers {
   /** Acteur choisi par la personne pour un visage : ses empreintes servent de référence pour la suite de la lecture. */
   learn?(person: CastPerson, prints: Float32Array[]): void;
   /** Autres photos d'un acteur, pour départager les visages incertains. */
-  morePhotos?(person: CastPerson): Promise<string[]>;
+  morePhotos?(person: CastPerson): Promise<{ photos: string[]; stills?: string[] }>;
   /** Ouvrir la page complète de l'acteur (le lecteur passe en vignette). */
   person(id: string): void;
   /** Filmographie de l'acteur, montrée dans le panneau sans quitter le film. Absente : « Filmographie » ouvre sa page. */
@@ -30,6 +30,12 @@ export interface WhoHandlers {
   /** Le calque s'est fermé ; `byUser` : fermé à la main (bouton, Retour), pas par la reprise de la lecture. */
   closed(byUser: boolean): void;
 }
+
+/**
+ * Analyse arrêtée au-delà de ce temps (LAST-1709) : avec les empreintes du casting calculées pendant la lecture, une
+ * pause répond en quelques secondes ; sinon (appareil lent, premier usage), on ne laisse pas la personne attendre.
+ */
+const ANALYSIS_TIMEOUT_MS = 45000;
 
 /** Titre de la filmographie d'un acteur. */
 interface Work { key: string; id: number; type: 'movie' | 'tv'; title: string; year: string; poster: string; posterPath: string; role: string; current: boolean }
@@ -135,9 +141,14 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   let castFailed = false;
   let flyPerson: CastPerson | null = null;
 
+  /** Analyse en cours : arrêtée à la fermeture du calque (Fermer, reprise, saut) ou au délai maximal. */
+  const stop = new AbortController();
+  let deadline: ReturnType<typeof setTimeout> | undefined;
   const finish = (byUser: boolean) => {
     if (!open) return;
     open = false;
+    stop.abort();
+    clearTimeout(deadline);
     unwatch();
     ro.disconnect();
     layer.remove();
@@ -560,8 +571,11 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   }
 
   setFoot(false);
+  let tooLong = false;
+  // Délai maximal : au-delà, on arrête et on propose le casting (ce qui est déjà calculé sert à la pause suivante).
+  deadline = setTimeout(() => { tooLong = true; stop.abort(); }, ANALYSIS_TIMEOUT_MS);
   void (async () => {
-    setStatus(engineLoaded ? tr('Je regarde qui est à l’écran…') : tr('Préparation de la reconnaissance (environ 13 Mo, la première fois seulement)…'), true);
+    setStatus(engineLoaded ? tr('Je regarde qui est à l’écran…') : tr('Préparation de la reconnaissance (environ 25 Mo, la première fois seulement)…'), true);
     try {
       const rec = await import('../faces/recognize');
       // Image prise tout de suite : c'est celle que la personne regarde, même si l'analyse prend un moment.
@@ -584,12 +598,14 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       if (!open) return;
       const { found, matches } = await identify(frame, people, {
         morePhotos: h.morePhotos,
+        signal: stop.signal,
         progress(step, done, total) {
           if (!open) return;
           if (step === 'cast' && total && done !== undefined && total > 12) setStatus(tr('Je compare au casting ({done} sur {total})…', { done, total }), true);
           else if (step === 'refine') setStatus(tr('Je vérifie avec d’autres photos…'), true);
         },
       });
+      clearTimeout(deadline);
       if (!open) return;
       if (!found.length) {
         if (h.auto) { close(); return; }
@@ -608,8 +624,14 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       // Ouvert à la main (bouton, télécommande) : le visage choisi prend le focus. Ouverture automatique : on ne le vole pas.
       if (!h.auto || (document.activeElement && root.contains(document.activeElement))) boxes[sel]?.focus({ preventScroll: true });
     } catch (_) {
+      clearTimeout(deadline);
       // Modèles injoignables, WebGL refusé… : on ne laisse pas la personne sans réponse (sauf ouverture automatique).
       if (!open) return;
+      if (tooLong) {
+        setStatus(tr('C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.'));
+        setFoot(true);
+        return;
+      }
       if (h.auto) { close(); return; }
       setStatus(tr('La reconnaissance n’est pas disponible ici.'));
     }

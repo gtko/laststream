@@ -10,6 +10,18 @@ export const PLATFORMS = {
   '/api/macos-x86_64': 'tauri/macos-x86_64',
   '/api/linux': 'tauri/linux-x86_64',
 };
+// Tarifs masqués pour l'instant (LAST-1710) : la page de paiement renvoie vers la section tarif (« Bientôt »).
+// Pour rouvrir le paiement : passer à false ici et retirer data-tarifs="bientot" de <body> dans index.html et en/index.html.
+export const TARIFS_BIENTOT = true;
+const PAYMENT_PAGE = /^\/(?:paiement|([a-z]{2,3}(?:-[A-Za-z]{2})?)\/payment)\/?(?:index\.html)?$/;
+
+/** Accueil (section tarif) à servir à la place de la page de paiement, ou null si ce n'est pas elle. */
+export function paymentRedirect(pathname) {
+  const m = PAYMENT_PAGE.exec(pathname);
+  if (!m) return null;
+  return (m[1] ? '/' + m[1] + '/' : '/') + '#tarif';
+}
+
 // APK Android : publié sur chaque release GitHub du dépôt (workflow Release), plus sur app.laststream.app.
 const GITHUB_RELEASES = 'https://github.com/gtko/laststream/releases/download/';
 
@@ -25,6 +37,10 @@ export default {
     const url = new URL(request.url);
     if (url.hostname === 'www.laststream.app') {
       return new Response(null, { status: 301, headers: { Location: ROOT + url.pathname + url.search } });
+    }
+    if (TARIFS_BIENTOT) {
+      const to = paymentRedirect(url.pathname);
+      if (to) return new Response(null, { status: 302, headers: { Location: to, 'cache-control': 'no-store' } });
     }
     const platform = PLATFORMS[url.pathname];
     if (platform) {

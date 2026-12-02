@@ -2965,7 +2965,7 @@
  "Précisions (facultatif)": "Dettagli (facoltativo)",
  "Préfixe": "Prefisso",
  "Préférences de lecture": "Preferenze di riproduzione",
- "Préparation de la reconnaissance (environ 13 Mo, la première fois seulement)…": "Preparazione del riconoscimento (circa 13 MB, solo la prima volta)…",
+ "Préparation de la reconnaissance (environ 25 Mo, la première fois seulement)…": "Preparazione del riconoscimento (circa 25 MB, solo la prima volta)…",
  "Préparation de la saison": "Preparazione della stagione",
  "Préparation du fichier": "Preparazione del file",
  "Préparation du lien": "Preparazione del link",
@@ -4944,5 +4944,6 @@
  "Chargement du casting…": "Caricamento del cast…",
  "Pas de casting connu pour ce titre.": "Nessun cast noto per questo titolo.",
  "Infos du titre": "Info sul titolo",
- "{name}, {role}, voir sa filmographie": "{name}, {role}, vedi filmografia"
+ "{name}, {role}, voir sa filmographie": "{name}, {role}, vedi filmografia",
+ "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "Ci vuole troppo tempo su questo dispositivo. Riprova tra poco, oppure guarda tutto il cast."
 }

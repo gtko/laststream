@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Ég samþykki <a href=\"/en/terms/\">skilmálana</a>, óska eftir tafarlausum aðgangi að þjónustunni og afsala mér 14 daga skilarétti. Ég greiði <span data-today>€0.50</span> í dag fyrir 48 klukkustunda fullan aðgang. Nema ég segi upp fyrir <time data-trial-date>eftir 48 klukkustundir</time> verður áskriftin <span data-yearly>€24</span> á ári og endurnýjast árlega. Hægt að segja upp hvenær sem er í stillingum.",
  "Tick the box to accept the terms.": "Hakaðu í reitinn til að samþykkja skilmálana.",
  "or": "eða",
- "today": "í dag"
+ "today": "í dag",
+ "Soon": "Bráðum",
+ "Soon<span class=\"prix-dot\">.</span>": "Bráðum<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Greitt tilboð",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Greitt tilboð Laststream á netinu kemur bráðum, fyrir allt heimilið. Kóðinn er áfram opinn: hver sem er getur þegar keyrt hann heima.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Skráning er aðeins með boði. Biddu þann sem sagði þér frá Laststream um tilvísunarmiða: hver aðgangur hefur 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Greitt tilboð netþjónustunnar kemur bráðum. Þú getur þegar keyrt Laststream ókeypis á þínum eigin netþjóni: kóðinn er opinn á <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

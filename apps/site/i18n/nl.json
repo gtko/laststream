@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Ik ga akkoord met de <a href=\"/en/terms/\">voorwaarden</a>, vraag om directe toegang tot de dienst en zie af van de bedenktijd van 14 dagen. Ik betaal vandaag <span data-today>€0.50</span> voor 48 uur volledige toegang. Tenzij ik opzeg vóór <time data-trial-date>over 48 uur</time>, kost het abonnement <span data-yearly>€24</span> per jaar en wordt het elk jaar verlengd. Op elk moment op te zeggen in de instellingen.",
  "Tick the box to accept the terms.": "Vink het vakje aan om de voorwaarden te accepteren.",
  "or": "of",
- "today": "vandaag"
+ "today": "vandaag",
+ "Soon": "Binnenkort",
+ "Soon<span class=\"prix-dot\">.</span>": "Binnenkort<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Betaald aanbod",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Het betaalde aanbod van Laststream online komt binnenkort, voor het hele huishouden. De code blijft openbaar: iedereen kan hem nu al thuis draaien.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Aanmelden kan alleen op uitnodiging. Vraag de persoon die je over Laststream vertelde om een verwijzingsticket: elk account heeft er 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Het betaalde aanbod van de online dienst komt binnenkort. Je kunt Laststream nu al gratis op je eigen server draaien: de code is openbaar op <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

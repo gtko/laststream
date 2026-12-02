@@ -9,14 +9,24 @@ import { matchFaces, type CastPerson, type CastRef, type FaceFound, type FaceMat
 
 /** Acteurs dont on va chercher d'autres photos, au plus, pour l'ensemble des visages incertains. */
 const MAX_EXTRA_PEOPLE = 8;
+/**
+ * Premiers rôles comparés d'abord (le casting est rangé par importance) : si tous les visages y sont reconnus avec
+ * certitude, on ne calcule pas le reste du casting (LAST-1709).
+ */
+const PRIMARY = 12;
 
 export interface Identified { found: FaceFound[]; matches: FaceMatch[] }
 
 export interface IdentifyOptions {
-  /** Autres photos d'un acteur (adresses TMDB), chargées à la demande ; liste vide si indisponible. */
-  morePhotos?(person: CastPerson): Promise<string[]>;
+  /**
+   * Autres images d'un acteur (adresses TMDB), chargées à la demande : `photos`, d'autres portraits ; `stills`, des images
+   * du titre où il est identifié. Listes vides si indisponible.
+   */
+  morePhotos?(person: CastPerson): Promise<{ photos: string[]; stills?: string[] }>;
   /** Étape en cours, pour l'affichage : `faces` (recherche des visages), `cast` (fait / total), `refine`. */
   progress?(step: 'faces' | 'cast' | 'refine', done?: number, total?: number): void;
+  /** Arrête l'analyse (Fermer, reprise, délai dépassé) : la promesse est rejetée par WhoAborted. */
+  signal?: AbortSignal;
 }
 
 /** Acteurs proposés pour les visages incertains, du plus ressemblant au moins ressemblant, sans doublon. */
@@ -35,17 +45,24 @@ export function peopleToRefine(matches: FaceMatch[], max = MAX_EXTRA_PEOPLE): Ca
 }
 
 export async function identify(frame: HTMLCanvasElement, cast: CastPerson[], opts: IdentifyOptions = {}): Promise<Identified> {
+  const { signal } = opts;
   opts.progress?.('faces');
-  const found = await facesIn(frame);
+  const found = await facesIn(frame, signal);
   if (!found.length) return { found, matches: [] };
-  const refs = await castPrints(cast, (d, t) => opts.progress?.('cast', d, t));
+  const total = cast.length;
+  const step = (d: number) => opts.progress?.('cast', d, total);
+  let refs = await castPrints(cast.slice(0, PRIMARY), step, signal);
   let matches = matchFaces(found, refs);
+  if (total > PRIMARY && matches.some((m) => !m.person || m.likely)) {
+    refs = refs.concat(await castPrints(cast.slice(PRIMARY), (d) => step(PRIMARY + d), signal));
+    matches = matchFaces(found, refs);
+  }
   const more = opts.morePhotos;
   const toRefine = more ? peopleToRefine(matches) : [];
   if (!more || !toRefine.length) return remember({ found, matches });
   opts.progress?.('refine');
-  const extra = await Promise.all(toRefine.map((person) => more(person).then((photos) => ({ ...person, photos }), () => person)));
-  const refined = await castPrints(extra.filter((p) => p.photos && p.photos.length));
+  const extra = await Promise.all(toRefine.map((person) => more(person).then((m) => ({ ...person, photos: m.photos, stills: m.stills }), () => person)));
+  const refined = await castPrints(extra.filter((p) => (p.photos && p.photos.length) || (p.stills && p.stills.length)), undefined, signal);
   // Mêmes personnes (même objet) qu'à la première passe, avec toutes leurs empreintes.
   const byId = new Map<string, CastRef>(refined.map((r) => [String(r.person.id), r]));
   const merged = refs.map((r) => {

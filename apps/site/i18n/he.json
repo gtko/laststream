@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "אני מקבל/ת את <a href=\"/en/terms/\">התנאים</a>, מבקש/ת גישה מיידית לשירות ומוותר/ת על תקופת הביטול של 14 יום. אני משלם/ת היום <span data-today>€0.50</span> עבור 48 שעות של גישה מלאה. אם לא אבטל לפני <time data-trial-date>בעוד 48 שעות</time>, המנוי יעלה <span data-yearly>€24</span> לשנה ויתחדש מדי שנה. אפשר לבטל בכל עת בהגדרות.",
  "Tick the box to accept the terms.": "סמנו את התיבה כדי לקבל את התנאים.",
  "or": "או",
- "today": "היום"
+ "today": "היום",
+ "Soon": "בקרוב",
+ "Soon<span class=\"prix-dot\">.</span>": "בקרוב<span class=\"prix-dot\">.</span>",
+ "Paid offer": "מסלול בתשלום",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "המסלול בתשלום של Laststream אונליין יגיע בקרוב, לכל משק הבית. הקוד נשאר פתוח: כל אחד יכול כבר עכשיו להריץ אותו בבית.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "ההרשמה בהזמנה בלבד. בקש כרטיס הפניה מהאדם שסיפר לך על Laststream: לכל חשבון יש 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "המסלול בתשלום של השירות המקוון יגיע בקרוב. כבר עכשיו אפשר להריץ את Laststream בחינם על שרת משלך: הקוד שלו פתוח ב-<a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.122 – 2026-12-02
+
+- Cacher les tarifs, offre payante « Bientôt » (LAST-1710) (#130) — @gtko
+
+## v1.0.121 – 2026-12-02
+
+- LAST-1708 « Qui est à l'écran ? » : second avis SFace, images du film, modèles préchargés (#128) — @gtko
+
 ## v1.0.120 – 2026-12-02
 
 - LAST-1707 « Qui est à l'écran ? » : empreintes plus robustes, casting dans le panneau, Espace toujours pause (#127) — @gtko

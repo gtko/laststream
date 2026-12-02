@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="sv",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Hoppa till innehållet</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Priser</p>
-        <h2 id="tarif-title" class="display prix">2 € i månaden<span class="prix-dot">.</span></h2>
-        <p class="lead">Betalas per år, 24 €, för hela hushållet. Koden är offentlig: vem som helst kan köra den hemma.</p>
+        <p class="eyebrow" id="tarif-k">Priser</p>
+        <h2 class="display prix" data-tarifs-prix>2 € i månaden<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Betalas per år, 24 €, för hela hushållet. Koden är offentlig: vem som helst kan köra den hemma.</p>
+        <h2 class="display prix" data-tarifs-bientot>Snart<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Det betalda erbjudandet för Laststream online kommer snart, för hela hushållet. Koden förblir öppen: vem som helst kan redan köra den hemma.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Betalt erbjudande</p>
+          <p class="plan-price"><span>Snart</span></p>
+          <ul class="checklist plan-list">
+            <li>Profiler, bibliotek och framsteg synkroniserade över alla dina skärmar.</li>
+            <li>En prenumeration för hela hushållet.</li>
+            <li>Vänner, filmkvällar och titta tillsammans.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Stöd</p>
           <p class="plan-price"><span>€24</span> per år</p>
           <p class="plan-sub">det är 2 € i månaden · Laststream online</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/sv/payment/">Prova 48 timmar för 0,50 €</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Stöd, jag älskar den</p>
           <p class="plan-price"><span>Ditt pris</span></p>
           <p class="plan-sub">från 24 € per år, inget tak</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Behöver du en genomgång? <a href="/sv/guides/">Läs guiderna <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Hur får jag ett konto?</summary><p>Registrering sker med inbjudan. Fråga personen som berättade om Laststream efter en värvningsbiljett: varje konto har 2. Ingen inbjudan? Teckna abonnemang här på sidan: du får din registreringslänk direkt efter betalningen, på skärmen och via e-post.</p></details>
-        <details><summary>Hur mycket kostar Laststream?</summary><p>Onlinetjänsten kostar 24 € per år (2 € i månaden), som en stödprenumeration som täcker hela hushållet. Gillar du den? Med ”Stöd, jag älskar den” väljer du ditt eget årsbelopp, från 24 € utan tak. Inbjuden av en vän är ditt första år 12 €. Du kan också köra Laststream gratis på din egen server: dess kod är offentlig på <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Hur får jag ett konto?</summary><p>Registrering sker bara via inbjudan. Be personen som berättade om Laststream för dig om en värvningsbiljett: varje konto har 2.</p></details>
+        <details data-tarifs-bientot><summary>Hur mycket kostar Laststream?</summary><p>Det betalda erbjudandet för onlinetjänsten kommer snart. Du kan redan köra Laststream gratis på din egen server: koden är öppen på <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Hur får jag ett konto?</summary><p>Registrering sker med inbjudan. Fråga personen som berättade om Laststream efter en värvningsbiljett: varje konto har 2. Ingen inbjudan? Teckna abonnemang här på sidan: du får din registreringslänk direkt efter betalningen, på skärmen och via e-post.</p></details>
+        <details data-tarifs-prix><summary>Hur mycket kostar Laststream?</summary><p>Onlinetjänsten kostar 24 € per år (2 € i månaden), som en stödprenumeration som täcker hela hushållet. Gillar du den? Med ”Stöd, jag älskar den” väljer du ditt eget årsbelopp, från 24 € utan tak. Inbjuden av en vän är ditt första år 12 €. Du kan också köra Laststream gratis på din egen server: dess kod är offentlig på <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Ingår tillägg eller innehåll i prenumerationen?</summary><p>Nej. Laststream tillhandahåller eller installerar inga Stremio-tillägg och är värd för inget innehåll. Prenumerationen betalar för tjänsten: konton, synkronisering, appar och servrar. Du lägger själv till de källor du använder.</p></details>
         <details><summary>Tillhandahåller Laststream filmer och TV-serier?</summary><p>Nej. Laststream är värd för inget innehåll: det är en spelare och katalog som läser de tillägg du ställer in själv. Du ansvarar för vad du lägger till och för att följa upphovsrättslagarna i ditt land.</p></details>
         <details><summary>Följer min data med mig från en enhet till en annan?</summary><p>Ja: uppspelningsförlopp, listor och inställningar synkroniseras med ditt konto.</p></details>

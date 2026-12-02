@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Я принимаю <a href=\"/en/terms/\">условия</a>, прошу немедленный доступ к сервису и отказываюсь от 14-дневного срока на отказ. Я плачу сегодня <span data-today>€0.50</span> за 48 часов полного доступа. Если я не отменю до <time data-trial-date>через 48 часов</time>, подписка будет стоить <span data-yearly>€24</span> в год и продлеваться каждый год. Отменить можно в любой момент в настройках.",
  "Tick the box to accept the terms.": "Отметьте поле, чтобы принять условия.",
  "or": "или",
- "today": "сегодня"
+ "today": "сегодня",
+ "Soon": "Скоро",
+ "Soon<span class=\"prix-dot\">.</span>": "Скоро<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Платное предложение",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Платное предложение Laststream онлайн появится скоро, для всей семьи. Код остаётся открытым: каждый уже сейчас может запустить его дома.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Регистрация только по приглашению. Попроси реферальный билет у того, кто рассказал тебе о Laststream: у каждого аккаунта их 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Платное предложение онлайн-сервиса появится скоро. Ты уже сейчас можешь бесплатно запустить Laststream на своём сервере: его код открыт на <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

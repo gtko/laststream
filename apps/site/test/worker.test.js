@@ -2,7 +2,7 @@
 // Lancer avec `npm test` (node:test, aucune dépendance).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import worker from '../src/worker.js';
+import worker, { TARIFS_BIENTOT, paymentRedirect } from '../src/worker.js';
 
 const LATEST = {
   versionName: '1.0.24',
@@ -138,4 +138,19 @@ test('polices : en-tête CORS pour le formulaire de paiement Stripe ; autres ass
   assert.equal(font.headers.get('access-control-allow-origin'), '*');
   const page = await get('https://laststream.app/paiement/', env);
   assert.equal(page.headers.get('access-control-allow-origin'), null);
+});
+
+test('tarifs « Bientôt » : la page de paiement renvoie vers la section tarif de la bonne langue', async () => {
+  assert.equal(paymentRedirect('/paiement/'), '/#tarif');
+  assert.equal(paymentRedirect('/paiement'), '/#tarif');
+  assert.equal(paymentRedirect('/en/payment/'), '/en/#tarif');
+  assert.equal(paymentRedirect('/pt-BR/payment/'), '/pt-BR/#tarif');
+  assert.equal(paymentRedirect('/zh-TW/payment/index.html'), '/zh-TW/#tarif');
+  for (const other of ['/', '/en/', '/paiement.js', '/paiement.css', '/guides/', '/en/payment/x']) assert.equal(paymentRedirect(other), null, other);
+  if (!TARIFS_BIENTOT) return;
+  const env = fakeEnv();
+  const r = await get('https://laststream.app/paiement/?euros=36', env);
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), '/#tarif');
+  assert.deepEqual(env.seen.assets, []);
 });

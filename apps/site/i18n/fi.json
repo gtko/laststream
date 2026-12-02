@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Hyväksyn <a href=\"/en/terms/\">ehdot</a>, pyydän palvelun käyttöä heti ja luovun 14 päivän peruutusoikeudesta. Maksan tänään <span data-today>€0.50</span> 48 tunnin täydestä käytöstä. Ellen peru ennen <time data-trial-date>48 tunnin kuluttua</time>, tilaus maksaa <span data-yearly>€24</span> vuodessa ja uusiutuu joka vuosi. Peruttavissa milloin tahansa asetuksista.",
  "Tick the box to accept the terms.": "Rastita ruutu hyväksyäksesi ehdot.",
  "or": "tai",
- "today": "tänään"
+ "today": "tänään",
+ "Soon": "Pian",
+ "Soon<span class=\"prix-dot\">.</span>": "Pian<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Maksullinen tarjous",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream verkossa -palvelun maksullinen tarjous tulee pian, koko kotitaloudelle. Koodi pysyy julkisena: kuka tahansa voi jo nyt ajaa sitä kotona.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Rekisteröityminen vain kutsusta. Pyydä suosituslippua henkilöltä, joka kertoi sinulle Laststreamista: jokaisella tilillä on niitä 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Verkkopalvelun maksullinen tarjous tulee pian. Voit jo nyt ajaa Laststreamia ilmaiseksi omalla palvelimellasi: sen koodi on julkinen <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>-palvelussa."
 }

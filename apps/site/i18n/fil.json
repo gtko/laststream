@@ -642,5 +642,11 @@
  "I accept the <a href=\"/en/terms/\">terms</a>, I ask for immediate access to the service and waive the 14-day withdrawal period. I pay <span data-today>€0.50</span> today for 48 hours of full access. Unless I cancel before <time data-trial-date>in 48 hours</time>, the subscription becomes <span data-yearly>€24</span> per year and renews every year. Cancel anytime in the settings.": "Tinatanggap ko ang <a href=\"/en/terms/\">mga tuntunin</a>, hinihiling ko ang agarang access sa serbisyo at isinusuko ko ang 14 na araw na panahon ng pag-urong. Nagbabayad ako ng <span data-today>€0.50</span> ngayon para sa 48 oras na buong access. Maliban kung magkansela ako bago ang <time data-trial-date>sa loob ng 48 oras</time>, magiging <span data-yearly>€24</span> bawat taon ang subscription at nire-renew ito taun-taon. Puwedeng ikansela anumang oras sa settings.",
  "Tick the box to accept the terms.": "Lagyan ng tsek ang kahon para tanggapin ang mga tuntunin.",
  "or": "o",
- "today": "ngayon"
+ "today": "ngayon",
+ "Soon": "Malapit na",
+ "Soon<span class=\"prix-dot\">.</span>": "Malapit na<span class=\"prix-dot\">.</span>",
+ "Paid offer": "Bayad na alok",
+ "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Malapit nang dumating ang bayad na alok ng Laststream online, para sa buong sambahayan. Mananatiling pampubliko ang code: puwede na itong patakbuhin ng sinuman sa bahay.",
+ "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Sa imbitasyon lang ang pag-sign up. Humingi ng referral ticket sa taong nagsabi sa iyo tungkol sa Laststream: bawat account ay may 2.",
+ "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Malapit nang dumating ang bayad na alok ng online na serbisyo. Puwede mo nang patakbuhin nang libre ang Laststream sa sarili mong server: pampubliko ang code nito sa <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

@@ -125,7 +125,8 @@
 </script>
 <!-- langue-auto:début (scripts/i18n-site.mjs) --><script>(function(){var K='ls-lang',C="nl",L=["en","af","ar","be","bg","bn","ca","cs","cy","da","de","el","eo","es","et","eu","fa","fi","fil","gl","he","hi","hr","hu","id","is","it","ja","kk","ko","lt","lv","mk","ml","mr","ms","my","nb","ne","nl","pa","pl","pt-BR","ro","ru","sk","sl","sq","sr","sv","ta","te","th","tr","uk","ur","vi","zh-CN","zh-TW"],R="/";function pick(x){var l=String(x||'').toLowerCase(),b=l.split('-')[0],j;if(b==='fr')return 'fr';for(j=0;j<L.length;j++)if(L[j].toLowerCase()===l)return L[j];if(b==='zh')return /-(tw|hk|mo|hant)/.test(l)?'zh-TW':'zh-CN';if(b==='pt')return 'pt-BR';if(b==='no'||b==='nn')return 'nb';for(j=0;j<L.length;j++)if(L[j].split('-')[0]===b)return L[j];return ''}try{document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('nav.lang a[hreflang]');if(a)try{localStorage.setItem(K,a.getAttribute('hreflang'))}catch(_){}});if(C!=='fr'||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return;var s=null;try{s=localStorage.getItem(K)}catch(_){}var p=s?[s]:(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]);for(var i=0;i<p.length;i++){var t=pick(p[i]);if(t==='fr')return;if(t){location.replace('/'+t+R+location.search+location.hash);return}}location.replace('/en'+R+location.search+location.hash)}catch(_){}})();</script><!-- langue-auto:fin -->
 </head>
-<body>
+<!-- Prices hidden while data-tarifs="bientot" (LAST-1710): remove the attribute here and in ../index.html, then npm run i18n:build, to show them again. -->
+<body data-tarifs="bientot">
 <a class="skip" href="#contenu">Naar de inhoud</a>
 
 <header class="site-header" id="top">
@@ -551,15 +552,26 @@
   </section>
 
   <!-- PRICING -->
-  <section class="section section-alt" id="tarif" aria-labelledby="tarif-title">
+  <section class="section section-alt" id="tarif" aria-labelledby="tarif-k">
     <div class="wrap">
       <div class="section-head center">
-        <p class="eyebrow">Prijzen</p>
-        <h2 id="tarif-title" class="display prix">€2 per maand<span class="prix-dot">.</span></h2>
-        <p class="lead">Jaarlijks betaald, €24, voor het hele huishouden. De code blijft openbaar: iedereen kan hem thuis draaien.</p>
+        <p class="eyebrow" id="tarif-k">Prijzen</p>
+        <h2 class="display prix" data-tarifs-prix>€2 per maand<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-prix>Jaarlijks betaald, €24, voor het hele huishouden. De code blijft openbaar: iedereen kan hem thuis draaien.</p>
+        <h2 class="display prix" data-tarifs-bientot>Binnenkort<span class="prix-dot">.</span></h2>
+        <p class="lead" data-tarifs-bientot>Het betaalde aanbod van Laststream online komt binnenkort, voor het hele huishouden. De code blijft openbaar: iedereen kan hem nu al thuis draaien.</p>
       </div>
       <ul class="plans">
-        <li class="plan is-main" data-reveal>
+        <li class="plan is-main" data-reveal data-tarifs-bientot>
+          <p class="plan-k">Betaald aanbod</p>
+          <p class="plan-price"><span>Binnenkort</span></p>
+          <ul class="checklist plan-list">
+            <li>Profielen, bibliotheek en voortgang gesynchroniseerd op al je schermen.</li>
+            <li>Eén abonnement voor het hele huishouden.</li>
+            <li>Vrienden, filmavonden en kijkfeestjes.</li>
+          </ul>
+        </li>
+        <li class="plan is-main" data-reveal data-tarifs-prix>
           <p class="plan-k">Steun</p>
           <p class="plan-price"><span>€24</span> per jaar</p>
           <p class="plan-sub">dat is €2 per maand · Laststream online</p>
@@ -572,7 +584,7 @@
           </ul>
           <a class="btn btn-primary" href="/nl/payment/">Probeer 48 uur voor € 0,50</a>
         </li>
-        <li class="plan is-love" data-reveal style="--d:1">
+        <li class="plan is-love" data-reveal style="--d:1" data-tarifs-prix>
           <p class="plan-k">Steun, ik ben er dol op</p>
           <p class="plan-price"><span>Jouw prijs</span></p>
           <p class="plan-sub">vanaf €24 per jaar, zonder plafond</p>
@@ -613,8 +625,10 @@
         <p class="faq-guides">Hulp nodig? <a href="/nl/guides/">Lees de gidsen <span aria-hidden="true">→</span></a></p>
       </div>
       <div class="faq">
-        <details><summary>Hoe krijg ik een account?</summary><p>Aanmelden kan alleen op uitnodiging. Vraag de persoon die je over Laststream heeft verteld om een verwijzingsticket: elk account heeft er 2. Geen uitnodiging? Neem een abonnement op deze pagina: je krijgt je aanmeldlink direct na de betaling, op het scherm en per e-mail.</p></details>
-        <details><summary>Hoeveel kost Laststream?</summary><p>De online dienst kost €24 per jaar (€2 per maand), als steunabonnement dat het hele huishouden dekt. Vind je het geweldig? Met „Steun, ik ben er dol op” kies je zelf je jaarbedrag, vanaf €24 zonder plafond. Uitgenodigd door een vriend betaal je het eerste jaar €12. Je kunt Laststream ook gratis op je eigen server draaien: de code is openbaar op <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-bientot><summary>Hoe krijg ik een account?</summary><p>Aanmelden kan alleen op uitnodiging. Vraag de persoon die je over Laststream vertelde om een verwijzingsticket: elk account heeft er 2.</p></details>
+        <details data-tarifs-bientot><summary>Hoeveel kost Laststream?</summary><p>Het betaalde aanbod van de online dienst komt binnenkort. Je kunt Laststream nu al gratis op je eigen server draaien: de code is openbaar op <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
+        <details data-tarifs-prix><summary>Hoe krijg ik een account?</summary><p>Aanmelden kan alleen op uitnodiging. Vraag de persoon die je over Laststream heeft verteld om een verwijzingsticket: elk account heeft er 2. Geen uitnodiging? Neem een abonnement op deze pagina: je krijgt je aanmeldlink direct na de betaling, op het scherm en per e-mail.</p></details>
+        <details data-tarifs-prix><summary>Hoeveel kost Laststream?</summary><p>De online dienst kost €24 per jaar (€2 per maand), als steunabonnement dat het hele huishouden dekt. Vind je het geweldig? Met „Steun, ik ben er dol op” kies je zelf je jaarbedrag, vanaf €24 zonder plafond. Uitgenodigd door een vriend betaal je het eerste jaar €12. Je kunt Laststream ook gratis op je eigen server draaien: de code is openbaar op <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details><summary>Bevat het abonnement add-ons of inhoud?</summary><p>Nee. Laststream levert of installeert geen Stremio-add-ons en host geen inhoud. Het abonnement betaalt voor de dienst: accounts, synchronisatie, apps en servers. Je voegt zelf de bronnen toe die je gebruikt.</p></details>
         <details><summary>Levert Laststream films en series?</summary><p>Nee. Laststream host geen inhoud: het is een speler en catalogus die de extensies lezen die je zelf instelt. Je bent zelf verantwoordelijk voor wat je toevoegt en voor het naleven van de auteursrechtenwetgeving in je land.</p></details>
         <details><summary>Volgt mijn data me van het ene apparaat naar het andere?</summary><p>Ja: afspeelvoortgang, lijsten en instellingen worden gesynchroniseerd met je account.</p></details>

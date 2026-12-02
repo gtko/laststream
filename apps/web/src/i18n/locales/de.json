@@ -2965,7 +2965,7 @@
  "Précisions (facultatif)": "Details (optional)",
  "Préfixe": "Präfix",
  "Préférences de lecture": "Wiedergabeeinstellungen",
- "Préparation de la reconnaissance (environ 13 Mo, la première fois seulement)…": "Erkennung wird vorbereitet (ca. 13 MB, nur beim ersten Mal)…",
+ "Préparation de la reconnaissance (environ 25 Mo, la première fois seulement)…": "Erkennung wird vorbereitet (ca. 25 MB, nur beim ersten Mal)…",
  "Préparation de la saison": "Staffel wird vorbereitet",
  "Préparation du fichier": "Datei wird vorbereitet",
  "Préparation du lien": "Link wird vorbereitet",
@@ -4927,5 +4927,6 @@
  "Chargement du casting…": "Besetzung wird geladen…",
  "Pas de casting connu pour ce titre.": "Keine bekannte Besetzung für diesen Titel.",
  "Infos du titre": "Titelinfos",
- "{name}, {role}, voir sa filmographie": "{name}, {role}, Filmografie ansehen"
+ "{name}, {role}, voir sa filmographie": "{name}, {role}, Filmografie ansehen",
+ "C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.": "Das dauert auf diesem Gerät gerade zu lange. Versuch es gleich noch einmal oder sieh dir die ganze Besetzung an."
 }
