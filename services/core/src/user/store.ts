@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { BillingState } from '../billing/access.js';
+import * as betaSql from '../beta/keys.js';
 import * as billingSql from '../billing/store.js';
 import * as syncSql from '../sync/store.js';
 import * as pickSql from '../pick/store.js';
@@ -498,8 +499,9 @@ export class UserStore {
       if (!isFirst && !invite && !input.allowSignup) return { ok: false, reason: 'signup_disabled' };
       const settings = readAppSettings(this.db);
       // Inscriptions par lien fermées par l'administration (le tout premier compte n'est jamais concerné).
-      // Un lien payé (abonnement pris avant le compte) reste valable même liens fermés.
-      if (invite && !settings.invitesOpen && !(input.inviteCode !== undefined && billingSql.isPaidInvite(this.db, input.inviteCode))) {
+      // Un lien payé (abonnement pris avant le compte) ou une clé bêta reste valable même liens fermés.
+      const ownLink = input.inviteCode !== undefined && (billingSql.isPaidInvite(this.db, input.inviteCode) || betaSql.isBetaKey(this.db, input.inviteCode));
+      if (invite && !settings.invitesOpen && !ownLink) {
         return { ok: false, reason: 'invites_closed' };
       }
       // Un identifiant de profil du foyer (login d'invité) réserve aussi le nom : un seul espace de noms.
@@ -1535,6 +1537,24 @@ export class UserStore {
 
   unmarkPaidSignupEmailed(sessionId: string): void {
     billingSql.unmarkPaidSignupEmailed(this.db, sessionId);
+  }
+
+  // Clés d'invitation de la bêta (LAST-1712)
+
+  betaStock(total: number, now: string): betaSql.BetaStock {
+    return betaSql.betaStock(this.db, total, now);
+  }
+
+  requestBetaKey(input: { email: betaSql.NormalizedEmail; lang: string; total: number; now: string }): betaSql.BetaKeyResult {
+    return betaSql.requestBetaKey(this.db, input);
+  }
+
+  unmarkBetaKeyEmailed(emailKey: string): void {
+    betaSql.unmarkBetaKeyEmailed(this.db, emailKey);
+  }
+
+  betaKeyStockSetting(): number | null {
+    return readAppSettings(this.db).betaKeyStock;
   }
 
   // Synchro Trakt / Simkl (LAST-1684)

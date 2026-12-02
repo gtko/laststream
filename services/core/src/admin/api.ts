@@ -17,6 +17,8 @@ import { MAX_INVITE_QUOTA } from '../user/social-store.js';
 import { isCachePrefix } from './cache-types.js';
 import { registerAnnouncementAdminRoutes } from './ops-announcements.js';
 import { registerControlRoutes } from './ops-control.js';
+import { defaultBetaKeyStock } from '../beta/routes.js';
+import type { AppSettings } from '../user/app-settings.js';
 import { registerOpsRoutes } from './ops-platform.js';
 import { registerServicesRoutes } from './ops-services.js';
 import { ELEVATION_TTL_MS, signElevation, verifyElevation } from './elevation.js';
@@ -46,6 +48,9 @@ import {
 
 /** Point de montage de l'API d'administration. */
 const ADMIN_MOUNT = '/admin';
+
+/** Réglages tels que l'administration les voit : le stock de clés bêta non réglé prend sa valeur par défaut. */
+const withBetaStock = (settings: AppSettings): AppSettings => ({ ...settings, betaKeyStock: settings.betaKeyStock ?? defaultBetaKeyStock() });
 const WINDOW_MS = 60_000;
 /** Limites par IP et par minute (avant toute authentification) : lectures, écritures, ré-authentification. */
 const LIMITS = { read: 120, write: 30, elevate: 5 } as const;
@@ -368,7 +373,7 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
 
   router.get('/settings', async (c) => {
     await owner(c);
-    return sendJson(c, await admin().getSettings());
+    return sendJson(c, withBetaStock(await admin().getSettings()));
   });
 
   router.put('/settings', async (c) => {
@@ -380,11 +385,12 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     await audit(session, 'settings.update', null, {
       ...(patch.inviteDefaultQuota === undefined ? {} : { inviteDefaultQuota: patch.inviteDefaultQuota }),
       ...(patch.invitesOpen === undefined ? {} : { invitesOpen: patch.invitesOpen }),
+      ...(patch.betaKeyStock === undefined ? {} : { betaKeyStock: patch.betaKeyStock }),
       ...(patch.maintenance === undefined ? {} : { maintenance: patch.maintenance.enabled }),
     });
     const next = await admin().updateSettings(patch);
     maintenance.set(next.maintenance);
-    return sendJson(c, next);
+    return sendJson(c, withBetaStock(next));
   });
 
   // Métriques

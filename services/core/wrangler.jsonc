@@ -95,6 +95,9 @@
     "LASTADDON_PUBLIC_URL": "https://app.laststream.app",
     // Forum communautaire (lecture libre) : actif sur le service en ligne même avant la mise en route de Stripe.
     "LASTADDON_COMMUNITY": "1",
+    // Clés d'invitation de la bêta (page laststream.app/beta/) : stock de départ. Se règle ensuite sans release dans
+    // /admin > Réglages (« Clés bêta »). 0 ou absent : page fermée.
+    "LASTADDON_BETA_KEYS": "100",
     // Aucune requête vers AllDebrid ni ses hôtes ne part de Cloudflare : miniatures et lecture passent par l'appareil, avec son IP.
     // Origines autorisées pour /config, /user et les écritures lt (en plus de l'origine du Worker).
     "LASTADDON_ALLOWED_ORIGINS": "https://app.laststream.app,https://laststream.app,https://core.laststream.app,https://lastaddon-core.gtux-prog.workers.dev,https://localhost,http://localhost,capacitor://localhost"
@@ -102,5 +105,7 @@
   // Secrets (wrangler secret put, jamais dans ce fichier) : LASTADDON_SECRET, EDGE_SECRET,
   // ADMIN_SECRET (route /__admin/ de migration des données ; `wrangler secret delete ADMIN_SECRET` la ferme),
   // et LASTADDON_BOOTSTRAP_TOKEN si le premier compte doit être protégé. SENTRY_DSN : remontée des erreurs (absent = aucune).
+  // TURNSTILE_SITE_KEY (publique, peut aussi être une variable) et TURNSTILE_SECRET_KEY : captcha de la page des clés bêta
+  // (Cloudflare Turnstile, src/beta/routes.ts) ; absents = pas de captcha, seulement la limite de débit et une clé par adresse.
   // TURN_KEY_ID et TURN_KEY_API_TOKEN : relais TURN de la watch party (Cloudflare Realtime TURN) ; absents = STUN seul (src/party/turn.ts).
 }

@@ -1281,6 +1281,22 @@ export const MIGRATIONS: readonly Migration[] = [
       UPDATE profile_sync SET state = json_remove(state, '$.localList', '$.remoteList');
     `,
   },
+  {
+    version: 44,
+    name: 'clés d invitation de la bêta : une clé par adresse e-mail, prise sur un stock limité',
+    sql: `
+      -- Une clé est un lien d'invitation sans parrain (invites.code) ; son état (utilisée, expirée, révoquée) se lit là.
+      -- email_key : adresse normalisée (unicité) ; email : adresse d'envoi.
+      CREATE TABLE beta_keys (
+        email_key TEXT PRIMARY KEY,
+        email TEXT NOT NULL,
+        invite_code TEXT NOT NULL UNIQUE,
+        lang TEXT NOT NULL DEFAULT 'fr',
+        created_at TEXT NOT NULL,
+        email_sent_at TEXT
+      );
+    `,
+  },
 ];
 
 /**

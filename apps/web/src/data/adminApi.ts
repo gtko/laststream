@@ -162,7 +162,7 @@ export interface Announcement {
 /** Corps d'une création ou d'un patch : `active` (activer / désactiver) est accepté par le serveur sur les deux. */
 export interface AnnouncementInput { title: string; message: string; level: AnnouncementLevel; startsAt?: string | null; endsAt?: string | null; active?: boolean }
 export interface ReferralNode { id: string; username: string; createdAt: string; status: string; children: ReferralNode[] }
-export interface Settings { inviteDefaultQuota: number; invitesOpen: boolean; maintenance: { enabled: boolean; message: string } }
+export interface Settings { inviteDefaultQuota: number; invitesOpen: boolean; /** Stock de clés d'invitation de la bêta (page du site). */ betaKeyStock?: number; maintenance: { enabled: boolean; message: string } }
 export type Range = '1h' | '24h' | '7d';
 export interface GroupStats { requests: number; status: { '2xx': number; '3xx': number; '4xx': number; '5xx': number }; p50: number; p95: number; avgMs: number }
 /** Compteurs d'un fournisseur (serveur : metrics/providers.ts). `hitRate` : lectures servies sans appel sortant / lectures. */

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MAX_INVITE_QUOTA } from '../user/social-store.js';
-import { MAX_MAINTENANCE_MESSAGE } from '../user/app-settings.js';
+import { MAX_BETA_KEY_STOCK, MAX_MAINTENANCE_MESSAGE } from '../user/app-settings.js';
 
 /** Nombre maximal de comptes par action groupée (POST /admin/accounts/bulk). */
 const MAX_BULK_ACCOUNTS = 100;
@@ -76,6 +76,7 @@ export const settingsPatch = z
   .object({
     inviteDefaultQuota: z.number().int().min(0).max(MAX_INVITE_QUOTA).optional(),
     invitesOpen: z.boolean().optional(),
+    betaKeyStock: z.number().int().min(0).max(MAX_BETA_KEY_STOCK).optional(),
     maintenance: z.object({ enabled: z.boolean(), message: z.string().trim().max(MAX_MAINTENANCE_MESSAGE).default('') }).optional(),
   })
   .strict()

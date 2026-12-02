@@ -1,3 +1,4 @@
+import { canonicalInviteCode } from '../beta/keys.js';
 import { z } from 'zod';
 import { KID_MAX_AGES } from './store.js';
 import { ALL_AVATAR_COLLECTIONS, KID_AVATAR_COLLECTIONS } from './avatar-collections.js';
@@ -89,8 +90,11 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(256),
 });
 
-/** Code d'un lien de parrainage (22 caractères base64url ; plage large pour ne rien révéler du format). */
-export const INVITE_CODE = z.string().trim().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/);
+/**
+ * Code d'un lien de parrainage (22 caractères base64url ; plage large pour ne rien révéler du format). Une clé bêta
+ * (LS-XXXX-XXXX-XXXX) saisie en minuscules est remise en majuscules.
+ */
+export const INVITE_CODE = z.string().trim().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/).transform(canonicalInviteCode);
 
 /**
  * Inscription : identifiants + lien de parrainage (absent seulement pour le tout premier compte). `autoFriend` (défaut

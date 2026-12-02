@@ -3395,6 +3395,9 @@
  "Clés": [
   "src/ui/admin/platform.js"
  ],
+ "Clés bêta": [
+  "src/ui/admin/system.js"
+ ],
  "Clés des services": [
   "src/ui/admin/services.js"
  ],
@@ -7652,6 +7655,9 @@
  ],
  "Le statut fait {STATUS_TEXT_MAX} caractères au plus.": [
   "src/ui/socialProfileModel.js"
+ ],
+ "Le stock de clés bêta va de 0 à 100 000.": [
+  "src/ui/admin/system.js"
  ],
  "Le stockage de l’appareil est plein.": [
   "src/downloads/viewModel.ts"
@@ -13199,6 +13205,9 @@
  ],
  "Statuts": [
   "src/ui/admin/platform.js"
+ ],
+ "Stock de clés d’invitation distribuées sur la page du site (laststream.app/beta). 0 ferme la distribution.": [
+  "src/ui/admin/system.js"
  ],
  "Stockage": [
   "src/ui/admin/platform.js",
