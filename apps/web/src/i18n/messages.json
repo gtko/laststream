@@ -2949,6 +2949,7 @@
  ],
  "Chargement…": [
   "src/player/panels.js",
+  "src/player/whoView.ts",
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/common.js",
   "src/ui/calendarPage.js",
@@ -5767,6 +5768,7 @@
  "Film": [
   "src/data/calendar.ts",
   "src/data/friendHistoryView.ts",
+  "src/player/whoView.ts",
   "src/ui/addonRows.js",
   "src/ui/continue.js",
   "src/ui/hidden.js",
@@ -6502,6 +6504,9 @@
  ],
  "Impossible de charger cette page.": [
   "src/ui/router.js"
+ ],
+ "Impossible de charger la fiche pour l’instant.": [
+  "src/player/whoView.ts"
  ],
  "Impossible de charger la liste des modèles. Saisis l’identifiant à la main, ou réessaie.": [
   "src/ui/model-combobox.js"
@@ -10071,6 +10076,9 @@
  "Pas de ressource « stream »": [
   "src/ui/settings-sources.js"
  ],
+ "Pas de résumé pour ce titre.": [
+  "src/player/whoView.ts"
+ ],
  "Pas de son": [
   "src/ui/feedback.js"
  ],
@@ -13563,6 +13571,7 @@
  "Série": [
   "src/data/calendar.ts",
   "src/data/friendHistoryView.ts",
+  "src/player/whoView.ts",
   "src/ui/addonRows.js",
   "src/ui/hidden.js",
   "src/ui/home.js",
@@ -15372,6 +15381,7 @@
   "src/ui/shows.js"
  ],
  "Voir la fiche complète": [
+  "src/player/whoView.ts",
   "src/ui/addonFiche.js"
  ],
  "Voir le rapport du dernier import": [
@@ -16704,6 +16714,7 @@
  ],
  "{h} h {m}": [
   "src/data/retro.ts",
+  "src/player/whoView.ts",
   "src/ui/libraryPage.js",
   "src/ui/retro.js"
  ],
@@ -16813,6 +16824,7 @@
  ],
  "{m} min": [
   "src/party/lobbyModel.ts",
+  "src/player/whoView.ts",
   "src/ui/foyer-join.js",
   "src/ui/household.js",
   "src/ui/libraryPage.js",
@@ -16988,6 +17000,7 @@
   "src/ui/search.js"
  ],
  "{n} saison\u0005{n} saisons": [
+  "src/player/whoView.ts",
   "src/ui/fiche.js",
   "src/ui/hover.js"
  ],

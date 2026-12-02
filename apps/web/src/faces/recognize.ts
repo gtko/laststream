@@ -18,12 +18,17 @@ import tinyBin from '@vladmandic/face-api/model/tiny_face_detector_model.bin?url
 import tinyManifest from '@vladmandic/face-api/model/tiny_face_detector_model-weights_manifest.json?url';
 import { autoLevels } from './levels';
 import { prepareSface, sfacePrint } from './sface';
-import { distance, isProfile, largerPhoto, type CastPerson, type CastRef, type FaceFound } from './match';
+import { distance, isProfile, largerPhoto, overlapRatio, tiles, type CastPerson, type CastRef, type FaceFound } from './match';
 
 /** Visage trop petit dans l'image (pixels) : empreinte peu fiable, on l'ignore. */
 const MIN_FACE_PX = 36;
-/** Image analysée ramenée à cette largeur au plus : assez pour les visages, sans payer une image 4K. */
-const MAX_FRAME_WIDTH = 1280;
+/**
+ * Image analysée ramenée à cette largeur au plus : les petits visages des plans larges restent assez grands pour une
+ * empreinte (la détection, elle, passe par des tuiles), sans payer une image 4K.
+ */
+const MAX_FRAME_WIDTH = 1920;
+/** Au-delà de ce nombre de visages trouvés sur l'image entière, on ne cherche pas les petits visages par tuiles. */
+const TILE_UNTIL = 4;
 
 /**
  * Seuil du détecteur : 0,35 plutôt que 0,5 (visages de trois-quarts, maquillés ou dans l'ombre). Les faux visages qu'il
@@ -290,14 +295,14 @@ function prefetch(people: CastPerson[]): void {
  * premiers rôles d'abord). Un acteur sans photo exploitable n'en a aucune. `progress(fait, total)` suit le calcul ;
  * `signal` l'arrête entre deux acteurs (WhoAborted) : ce qui est déjà calculé reste pour la pause suivante.
  */
-export async function castPrints(cast: CastPerson[], progress?: (done: number, total: number) => void, signal?: AbortSignal): Promise<CastRef[]> {
+export async function castPrints(cast: CastPerson[], progress?: (done: number, total: number, person: CastPerson) => void, signal?: AbortSignal): Promise<CastRef[]> {
   await prepare();
   const out: CastRef[] = [];
   for (let i = 0; i < cast.length; i++) {
     check(signal);
     prefetch(cast.slice(i + 1, i + 1 + PREFETCH));
     out.push(await refOf(cast[i]));
-    if (progress) progress(i + 1, cast.length);
+    if (progress) progress(i + 1, cast.length, cast[i]);
   }
   check(signal);
   return out;
@@ -370,21 +375,55 @@ export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal): P
   await prepare();
   check(signal);
   const input = leveled(frame);
-  let found = await inLane(async () => faceapi.detectAllFaces(input, detector()).withFaceLandmarks());
+  // Visage repéré et l'image (entière ou tuile) où il l'a été, avec le décalage de cette image dans l'image entière.
+  type Spot = { f: Located; src: HTMLCanvasElement; orig: HTMLCanvasElement; dx: number; dy: number };
+  const spots: Spot[] = [];
+  const whole = await inLane(async () => faceapi.detectAllFaces(input, detector()).withFaceLandmarks());
+  for (const f of whole) spots.push({ f, src: input, orig: frame, dx: 0, dy: 0 });
+  // Plan large : petits visages cherchés tuile par tuile (LAST-1717).
+  if (whole.length < TILE_UNTIL) {
+    for (const t of tiles(input.width, input.height)) {
+      check(signal);
+      const src = cropOf(input, t);
+      const orig = input === frame ? src : cropOf(frame, t);
+      const found = await inLane(async () => faceapi.detectAllFaces(src, detector()).withFaceLandmarks());
+      for (const f of found) spots.push({ f, src, orig, dx: t.x, dy: t.y });
+    }
+  }
   check(signal);
-  if (!found.length) found = await inLane(async () => faceapi.detectAllFaces(input, fallbackDetector()).withFaceLandmarks());
+  if (!spots.length) {
+    const found = await inLane(async () => faceapi.detectAllFaces(input, fallbackDetector()).withFaceLandmarks());
+    for (const f of found) spots.push({ f, src: input, orig: frame, dx: 0, dy: 0 });
+  }
+  // Un visage vu sur l'image entière et sur une tuile (ou sur deux tuiles) : l'image entière d'abord (une tuile peut
+  // couper un grand visage), puis la détection la plus sûre.
+  const boxOf = (s: Spot) => { const b = s.f.detection.box; return { x: b.x + s.dx, y: b.y + s.dy, width: b.width, height: b.height }; };
+  const kept: Spot[] = [];
+  const order = [...spots].sort((a, b) => Number(a.src !== input) - Number(b.src !== input) || b.f.detection.score - a.f.detection.score);
+  for (const s of order) {
+    if (!kept.some((k) => overlapRatio(boxOf(k), boxOf(s)) > 0.5)) kept.push(s);
+  }
   const out: FaceFound[] = [];
-  for (const f of found) {
+  for (const s of kept) {
     check(signal);
-    const b = f.detection.box;
-    if (b.width < MIN_FACE_PX || b.height < MIN_FACE_PX) continue;
-    const descriptor = await inLane(() => printAt(input, f));
-    const alt = input === frame ? [] : [await inLane(() => printAt(frame, f))];
-    const face: FaceFound = { box: { x: b.x, y: b.y, width: b.width, height: b.height }, descriptor, alt };
-    if (isProfile(f.landmarks.positions)) face.profile = true;
+    const box = boxOf(s);
+    if (box.width < MIN_FACE_PX || box.height < MIN_FACE_PX) continue;
+    const descriptor = await inLane(() => printAt(s.src, s.f));
+    const alt = s.orig === s.src ? [] : [await inLane(() => printAt(s.orig, s.f))];
+    const face: FaceFound = { box, descriptor, alt };
+    if (isProfile(s.f.landmarks.positions)) face.profile = true;
     out.push(face);
   }
   return out;
+}
+
+/** Morceau d'une image, en pleine résolution. */
+function cropOf(src: HTMLCanvasElement, t: { x: number; y: number; width: number; height: number }): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = t.width;
+  c.height = t.height;
+  c.getContext('2d')?.drawImage(src, t.x, t.y, t.width, t.height, 0, 0, t.width, t.height);
+  return c;
 }
 
 /**

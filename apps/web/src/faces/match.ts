@@ -145,6 +145,34 @@ export function matchFaces(faces: FaceFound[], refs: CastRef[]): FaceMatch[] {
   return out.sort((a, b) => a.box.x - b.box.x);
 }
 
+/**
+ * Tuiles carrées qui couvrent l'image en se chevauchant (LAST-1717). Le détecteur réduit son entrée à 512 pixels : sur un
+ * plan large en 1920, un visage de 60 pixels n'en fait plus que 16 et passe inaperçu. Découpée en tuiles de 640, l'image
+ * garde ses petits visages à une taille que le détecteur voit.
+ */
+export function tiles(width: number, height: number, size = 640, overlap = 0.25): FaceBox[] {
+  if (width <= size * 1.2 && height <= size * 1.2) return [];
+  const step = size * (1 - overlap);
+  const along = (len: number) => {
+    if (len <= size) return [0];
+    const n = Math.ceil((len - size) / step) + 1;
+    return Array.from({ length: n }, (_, i) => Math.round(i * (len - size) / (n - 1)));
+  };
+  const w = Math.min(size, width);
+  const h = Math.min(size, height);
+  const out: FaceBox[] = [];
+  for (const y of along(height)) for (const x of along(width)) out.push({ x, y, width: w, height: h });
+  return out;
+}
+
+/** Part commune de deux cadres, rapportée au plus petit : au-delà de 0,5, c'est le même visage vu deux fois. */
+export function overlapRatio(a: FaceBox, b: FaceBox): number {
+  const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  if (w <= 0 || h <= 0) return 0;
+  return (w * h) / Math.min(a.width * a.height, b.width * b.height);
+}
+
 /** Photo TMDB du casting en plus grand (h632) : le visage y est assez net pour une empreinte fiable. */
 export function largerPhoto(url: string): string {
   return url.replace(/\/t\/p\/w\d+\//, '/t/p/h632/');
