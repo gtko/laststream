@@ -1,6 +1,6 @@
 // Rétrospective de l'année (src/data/retro.ts, LAST-1691) : agrégations pures. Dates en heure locale, indépendantes du fuseau.
 import { describe, expect, it } from 'vitest';
-import { bestDaypart, bestMonth, bestWeekday, computeRetro, dropBulkWrites, isRecapWindow, isRetroSeason, recapMonthFor, personaText, playsOfYear, retroDetailTargets, retroYearFor, type RetroPlay } from '../src/data/retro';
+import { bestDaypart, bestMonth, bestWeekday, computeRetro, dropBulkWrites, glancedMovies, isRecapWindow, isRetroSeason, recapMonthFor, personaText, playsOfYear, retroDetailTargets, retroYearFor, type RetroPlay } from '../src/data/retro';
 import type { TitleMeta } from '../src/data/stats';
 import type { YearPlayDto } from '../src/data/userApi';
 
@@ -54,6 +54,23 @@ describe('récap mensuel (LAST-1699)', () => {
     const plays = [1, 2, 3, 4].map((id) => film(id, at(2026, 11, id * 3, 20)));
     expect(computeRetro({ plays, metas: new Map(), year: 2026, month: 11 })).toMatchObject({ month: 11, persona: { id: 'cinephile' } });
     expect(computeRetro({ plays, metas: new Map(), year: 2026 }).persona.id).not.toBe('cinephile');
+  });
+});
+
+describe('films juste ouverts (LAST-1702)', () => {
+  it('un film regardé moins de 10 minutes au total ne compte pas ; les épisodes courts restent', () => {
+    const plays = [
+      film(1, at(2026, 11, 2, 20), 6), // ouvert pour vérifier un passage
+      film(2, at(2026, 11, 3, 20), 4), film(2, at(2026, 11, 4, 20), 7), // deux ouvertures : 11 min au total
+      film(3, at(2026, 11, 5, 20), 0), // durée inconnue mais terminé
+      film(4, at(2026, 11, 6, 20), 120),
+      ep(10, 1, 1, at(2026, 11, 7, 20), 6),
+    ];
+    expect([...glancedMovies(plays)]).toEqual(['movie:1']);
+    const r = computeRetro({ plays, metas: new Map(), year: 2026, month: 11 });
+    expect(r.topMovies.map((t) => t.key).sort()).toEqual(['movie:2', 'movie:3', 'movie:4']);
+    expect(r.topSeries.map((t) => t.key)).toEqual(['tv:10']);
+    expect(r.totals.minutes).toBe(4 + 7 + 110 + 120 + 6);
   });
 });
 
