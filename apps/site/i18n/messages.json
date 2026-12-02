@@ -76,6 +76,9 @@
  "8. Changes and governing law": [
   "/en/terms/"
  ],
+ "<a href=\"/en/legal-notice/\">Legal notice</a> · <a href=\"/en/privacy/\">Privacy</a> · <a href=\"/en/terms/\">Terms of use and sale</a>": [
+  "/en/beta/"
+ ],
  "<a href=\"/en/legal-notice/\">Legal notice</a> · <a href=\"/en/privacy/\">Privacy</a> · <a href=\"/en/terms/\">Terms of use and sale</a> · <a href=\"/en/delete-account/\">Delete your account</a>": [
   "/en/"
  ],
@@ -95,10 +98,12 @@
   "/en/payment/"
  ],
  "<img src=\"/assets/logo.svg\" alt=\"\" width=\"24\" height=\"24\"><span>Laststream</span>": [
-  "/en/"
+  "/en/",
+  "/en/beta/"
  ],
  "<img src=\"/assets/logo.svg\" alt=\"\" width=\"28\" height=\"28\"> <span>Laststream</span>": [
-  "/en/"
+  "/en/",
+  "/en/beta/"
  ],
  "<img src=\"/assets/logo.svg\" width=\"28\" height=\"28\" alt=\"\"><span>Laststream</span>": [
   "/en/delete-account/",
@@ -215,8 +220,29 @@
  "<span aria-hidden=\"true\">←</span> Change": [
   "/en/payment/"
  ],
- "<span class=\"dot\" aria-hidden=\"true\"></span>Invitation only": [
+ "<span class=\"bk-card-brand\"><img src=\"/assets/logo.svg\" alt=\"\" width=\"26\" height=\"26\">Laststream</span> <span class=\"bk-chip\">Beta</span>": [
+  "/en/beta/"
+ ],
+ "<span class=\"bk-k\">Key no.</span><span class=\"bk-v\" data-serial>···</span>": [
+  "/en/beta/"
+ ],
+ "<span class=\"bk-k\">Valid for</span><span class=\"bk-v\">1 year</span>": [
+  "/en/beta/"
+ ],
+ "<span class=\"bk-odo\" data-odo>100</span> <span class=\"bk-count-label\"><span data-left>keys left</span><span class=\"bk-of\"> <span data-of>of</span> <span data-total-n>100</span></span></span>": [
+  "/en/beta/"
+ ],
+ "<span class=\"bk-stamp\" data-stamp>Sent</span> <i class=\"bk-glare\"></i>": [
+  "/en/beta/"
+ ],
+ "<span class=\"dot\" aria-hidden=\"true\"></span><a class=\"eyebrow-link\" href=\"/en/beta/\">Invitation only</a>": [
   "/en/"
+ ],
+ "<span class=\"dot\" aria-hidden=\"true\"></span><span data-live>Private beta</span>": [
+  "/en/beta/"
+ ],
+ "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">One key.</span></span> <span class=\"hero-line\"><span class=\"hero-word grad\" style=\"--d:3\">One way in.</span></span>": [
+  "/en/beta/"
  ],
  "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">What are we</span></span> <span class=\"hero-line\"><span class=\"hero-word grad\" style=\"--d:3\">watching tonight?</span></span>": [
   "/en/"
@@ -228,7 +254,8 @@
   "/en/"
  ],
  "<span class=\"sr-only\">Open menu</span> <span class=\"menu-bars\" aria-hidden=\"true\"><i></i><i></i></span>": [
-  "/en/"
+  "/en/",
+  "/en/beta/"
  ],
  "<span class=\"stat-num\"><span class=\"count\" data-to=\"0\" data-from=\"100\">0</span></span><span class=\"stat-label\">content hosted, ever</span>": [
   "/en/"
@@ -238,6 +265,9 @@
  ],
  "<span class=\"stat-num\"><span class=\"count\" data-to=\"5\">5</span></span><span class=\"stat-label\">screens: Windows, Mac, Linux, Android, browser</span>": [
   "/en/"
+ ],
+ "<span data-submit>Send me my key</span><i class=\"bk-spin\" aria-hidden=\"true\"></i>": [
+  "/en/beta/"
  ],
  "<span>€24</span> per year": [
   "/en/",
@@ -304,6 +334,9 @@
  "<strong>Not from a kids profile.</strong> Friends, messages and watch party are not available from a kids profile.": [
   "/en/"
  ],
+ "<strong>One key per person.</strong> The same mailbox never receives two keys.": [
+  "/en/beta/"
+ ],
  "<strong>One profile per person.</strong> Library, playback progress and settings are separate; extensions are shared.": [
   "/en/"
  ],
@@ -334,14 +367,26 @@
  "<strong>Safari:</strong> tap Share, then \"Add to Home Screen\".": [
   "/en/"
  ],
+ "<strong>Single use.</strong> It creates one account, then it no longer exists.": [
+  "/en/beta/"
+ ],
+ "<strong>The counter is real.</strong> It updates live. When it reads zero, there are no keys left.": [
+  "/en/beta/"
+ ],
  "<strong>Themes</strong> A customizable accent color.": [
   "/en/"
+ ],
+ "<strong>Valid for 1 year.</strong> Take your time: your key waits until you create your account.": [
+  "/en/beta/"
  ],
  "<strong>With an account.</strong> Social features require a Laststream account; only a watch party guest can do without one.": [
   "/en/"
  ],
  "<strong>Your account</strong>: username, password (stored hashed), profile names and avatars, parental code.": [
   "/en/privacy/"
+ ],
+ "<strong>Your email stays with us.</strong> It is used to send you the key and to check there is only one per person. Nothing else.": [
+  "/en/beta/"
  ],
  "<strong>Your interactions</strong>: friends, messages, watch rooms and forum posts.": [
   "/en/privacy/"
@@ -364,6 +409,9 @@
  "<strong>“This address does not return an M3U playlist.”</strong> → the address points to a web page or a file in another format.": [
   "/en/guides/live-tv/"
  ],
+ "A beta is meant to be tested. Use Laststream for real and tell us what gets in the way with \"Report a problem\", in the app. Every report is read.": [
+  "/en/beta/"
+ ],
  "A card’s “…” menu: edit, open the configuration, copy the URL, enable or disable, remove.": [
   "/en/guides/add-a-source/"
  ],
@@ -375,6 +423,9 @@
  ],
  "A cinema-style home screen.": [
   "/en/"
+ ],
+ "A cinema-style home, sources sorted for you and playback that starts on its own.": [
+  "/en/beta/"
  ],
  "A circle that grows by word of mouth.": [
   "/en/"
@@ -405,6 +456,9 @@
  ],
  "A large featured poster, rows to browse, trailers, collections. Open the app, pick something.": [
   "/en/"
+ ],
+ "A limited stock only holds if it is enforced. Here is how.": [
+  "/en/beta/"
  ],
  "A movie’s “Sources” panel: the link provided by “Mon addon” is framed.": [
   "/en/guides/add-a-source/"
@@ -482,6 +536,12 @@
  "Add your friends, chat with them, follow their activity feed, share your library and watch together with synchronized playback. <a class=\"card-link\" href=\"#ensemble\">See Together <span aria-hidden=\"true\">→</span></a>": [
   "/en/"
  ],
+ "All keys are gone.": [
+  "/en/beta/"
+ ],
+ "All of Laststream. Nothing held back.": [
+  "/en/beta/"
+ ],
  "Allowed sections": [
   "/en/guides/kids-profile/"
  ],
@@ -518,6 +578,9 @@
  "Anonymous technical error reports, 90 days at most.": [
   "/en/delete-account/"
  ],
+ "Anti-bot check in progress, one more second.": [
+  "/en/beta/"
+ ],
  "Any significant change to this policy will be announced in the app.": [
   "/en/privacy/"
  ],
@@ -535,6 +598,9 @@
  ],
  "As long as the account exists. When you delete your account, its data is erased within 30 days, except accounting records for payments, kept 10 years. Error reports are kept 90 days.": [
   "/en/privacy/"
+ ],
+ "As soon as keys are released, yours goes to <strong data-wait-to>your address</strong>, first come, first served.": [
+  "/en/beta/"
  ],
  "At least one friend (see <a href=\"/en/guides/add-friends/\">Add friends</a>), or the room link to share.": [
   "/en/guides/watch-party/"
@@ -566,6 +632,9 @@
   "/en/guides/live-tv/",
   "/en/guides/share-your-library/",
   "/en/guides/watch-party/"
+ ],
+ "Beta key - Laststream": [
+  "/en/beta/"
  ],
  "Billed yearly, €24, for the whole household. The code stays public: anyone can also run it at home.": [
   "/en/"
@@ -631,6 +700,9 @@
  "Catalog, live TV, built-in player, profiles, friends and watch party. On Windows, Mac, Linux, Android and in your browser.": [
   "/en/"
  ],
+ "Catalogue and player": [
+  "/en/beta/"
+ ],
  "Changes": [
   "/en/privacy/"
  ],
@@ -661,7 +733,8 @@
   "app.js"
  ],
  "Close menu": [
-  "/en/"
+  "/en/",
+  "/en/beta/"
  ],
  "Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, United States (cloudflare.com).": [
   "/en/legal-notice/"
@@ -692,6 +765,9 @@
  "Create a profile - Laststream guides": [
   "/en/guides/create-a-profile/"
  ],
+ "Create your account": [
+  "/en/beta/"
+ ],
  "Delete your account": [
   "/en/delete-account/"
  ],
@@ -699,7 +775,8 @@
   "/en/delete-account/"
  ],
  "Demo": [
-  "/en/"
+  "/en/",
+  "/en/beta/"
  ],
  "Details of the programme on now, with the “Watch” button, framed above the programme grid.": [
   "/en/guides/live-tv/"
@@ -722,6 +799,9 @@
  "Discover": [
   "/en/"
  ],
+ "Discover Laststream <span aria-hidden=\"true\">→</span>": [
+  "/en/beta/"
+ ],
  "Discover page with filters by genre, decade and country.": [
   "/en/"
  ],
@@ -730,6 +810,9 @@
  ],
  "Disney and Pixar classics": [
   "/en/guides/kids-profile/"
+ ],
+ "Distribution is paused.": [
+  "/en/beta/"
  ],
  "Do I need an account to join a watch party?": [
   "/en/"
@@ -754,6 +837,7 @@
  ],
  "Download": [
   "/en/",
+  "/en/beta/",
   "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
@@ -821,6 +905,9 @@
  "During playback, the player’s Audio track and Subtitles buttons change the track for that film only.": [
   "/en/guides/subtitles-and-languages/"
  ],
+ "During the beta, a limited stock of invitation keys is handed out on the <a href=\"/en/beta/\">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, valid for 1 year. If none are left, leave your email anyway: your key goes out at the next opening.": [
+  "/en/"
+ ],
  "EN": [
   "/en/"
  ],
@@ -843,8 +930,14 @@
  "Enter a valid email address.": [
   "/en/payment/"
  ],
+ "Every key is gone.": [
+  "/en/beta/"
+ ],
  "Everyone at home gets their own profile: their library, progress and settings follow them on all their devices.": [
   "/en/guides/create-a-profile/"
+ ],
+ "Everyone gets their own profile, progress and settings. A separate space for kids.": [
+  "/en/beta/"
  ],
  "Everyone has their own profile. The youngest ones have theirs, well protected.": [
   "/en/"
@@ -863,6 +956,7 @@
  ],
  "FAQ": [
   "/en/",
+  "/en/beta/",
   "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
@@ -890,6 +984,7 @@
  ],
  "Features": [
   "/en/",
+  "/en/beta/",
   "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
@@ -909,6 +1004,9 @@
   "/en/privacy/",
   "/en/terms/"
  ],
+ "Few keys. Clear rules.": [
+  "/en/beta/"
+ ],
  "Filled “Add an M3U playlist” form: name, playlist address, XMLTV guide and “Add playlist” button numbered 1 to 4.": [
   "/en/guides/live-tv/"
  ],
@@ -922,7 +1020,8 @@
   "/en/"
  ],
  "Footer links": [
-  "/en/"
+  "/en/",
+  "/en/beta/"
  ],
  "For a child, follow the <a href=\"/en/guides/kids-profile/\">Create a kids profile</a> guide instead.": [
   "/en/guides/create-a-profile/"
@@ -953,6 +1052,9 @@
  ],
  "Friends": [
   "/en/"
+ ],
+ "Friends and watch party": [
+  "/en/beta/"
  ],
  "Friends panel open: the Camille#TAG handle and the “Search or add Name#TAG” field are numbered 1 and 2.": [
   "/en/guides/add-friends/"
@@ -988,8 +1090,14 @@
  "Get an invitation": [
   "/en/"
  ],
+ "Get it by email": [
+  "/en/beta/"
+ ],
  "Get live TV ready to watch your channels in Laststream.": [
   "/en/guides/"
+ ],
+ "Get my key": [
+  "/en/beta/"
  ],
  "Getting started": [
   "/en/",
@@ -1023,6 +1131,7 @@
  ],
  "Guides": [
   "/en/",
+  "/en/beta/",
   "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
@@ -1049,7 +1158,8 @@
   "/en/"
  ],
  "Home": [
-  "/en/"
+  "/en/",
+  "/en/beta/"
  ],
  "Home of the kids profile Lina, with the animated film “Petit Renard et la forêt”; its avatar is framed.": [
   "/en/guides/kids-profile/"
@@ -1069,6 +1179,9 @@
  "How are the apps updated?": [
   "/en/"
  ],
+ "How do I get a beta key?": [
+  "/en/"
+ ],
  "How do I get an account?": [
   "/en/"
  ],
@@ -1077,6 +1190,7 @@
  ],
  "How it works": [
   "/en/",
+  "/en/beta/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -1200,6 +1314,9 @@
  "It depends on the extensions you configure. Laststream does not provide any such service: it's up to you to choose your sources and, if they require them, the accounts that go with them.": [
   "/en/"
  ],
+ "It is heading to <strong data-sent-to>your address</strong>. Open the email and click \"Create my account\".": [
+  "/en/beta/"
+ ],
  "Keep “Private” (1) for your guests only, or pick “Public” to list the room under “Watch parties”.": [
   "/en/guides/watch-party/"
  ],
@@ -1214,6 +1331,12 @@
  ],
  "Kids series": [
   "/en/guides/kids-profile/"
+ ],
+ "LS-····-····-····": [
+  "/en/beta/"
+ ],
+ "Last key": [
+  "/en/beta/"
  ],
  "Last updated: November 28, 2026": [
   "/en/delete-account/",
@@ -1248,6 +1371,9 @@
  "Laststream home, avatar menu open: the avatar and the “Switch profile” entry are framed.": [
   "/en/guides/create-a-profile/"
  ],
+ "Laststream hosts no content and provides no extensions: it reads the ones you configure. <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">Code on GitHub</a>.": [
+  "/en/beta/"
+ ],
  "Laststream hosts no content: it reads the extensions you configure.": [
   "/en/delete-account/",
   "/en/legal-notice/",
@@ -1279,6 +1405,7 @@
  ],
  "Laststream is not affiliated with Stremio.": [
   "/en/",
+  "/en/beta/",
   "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
@@ -1301,8 +1428,12 @@
  "Laststream is not responsible for content played from user-added sources, nor for content posted by users. To the extent permitted by law, its liability is limited to the amount paid in the last 12 months.": [
   "/en/terms/"
  ],
+ "Laststream is opening its beta a few seats at a time. Each key creates one account, with the full service. When the stock runs out, you can save your spot for the next opening.": [
+  "/en/beta/"
+ ],
  "Laststream logo and the tagline Your cinema, everywhere": [
   "/en/",
+  "/en/beta/",
   "/en/guides/"
  ],
  "Laststream measures your connection and starts the best source that works, on its own.": [
@@ -1327,6 +1458,7 @@
   "/en/"
  ],
  "Laststream, home": [
+  "/en/beta/",
   "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
@@ -1348,6 +1480,12 @@
  ],
  "Laststream, published by <strong>laststream.app</strong> (see the <a href=\"/en/legal-notice/\">legal notice</a>), is an app that organizes your movies and shows: catalog, profiles, library, progress, player, conversations with friends and forum. Laststream does not host, provide or sell any video content. The app only plays the sources you add yourself: you alone are responsible for their legality and for respecting the rights of the content you watch.": [
   "/en/terms/"
+ ],
+ "Leave your email. If the stock is not empty, a key is drawn and reserved for you.": [
+  "/en/beta/"
+ ],
+ "Leave your email: your key goes out at the next opening, first come, first served.": [
+  "/en/beta/"
  ],
  "Leaving the kids profile": [
   "/en/guides/kids-profile/"
@@ -1379,6 +1517,9 @@
  ],
  "Linux": [
   "/en/"
+ ],
+ "Live TV": [
+  "/en/beta/"
  ],
  "Live TV and guide": [
   "/en/"
@@ -1412,6 +1553,7 @@
  ],
  "Main navigation": [
   "/en/",
+  "/en/beta/",
   "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
@@ -1464,6 +1606,12 @@
  "No installation · All devices": [
   "/en/"
  ],
+ "No invitation? Request a beta key <span aria-hidden=\"true\">→</span>": [
+  "/en/"
+ ],
+ "No keys are being handed out right now. Come back a little later.": [
+  "/en/beta/"
+ ],
  "No subscription, no account limit.": [
   "/en/"
  ],
@@ -1479,6 +1627,9 @@
  "Not interested in a title or a genre? Remove it from Home. It can still be found through search and on its page.": [
   "/en/guides/clean-up-recommendations/"
  ],
+ "Nothing after a few minutes? Check your spam folder. Your key stays reserved for 1&nbsp;year.": [
+  "/en/beta/"
+ ],
  "Nothing changes on your Stremio account: you can keep using it as before.": [
   "/en/guides/import-from-stremio/"
  ],
@@ -1493,6 +1644,9 @@
  ],
  "On Windows, Mac and Linux (AppImage), updates are automatic. On Android, the app offers you the new version and installs it in one tap. The web version is always up to date.": [
   "/en/"
+ ],
+ "On all your screens": [
+  "/en/beta/"
  ],
  "On each screenshot, the yellow frame shows where to tap or click; the numbers give the order. The app is in French: the screenshots show its English translation.": [
   "/en/guides/add-a-source/",
@@ -1523,8 +1677,17 @@
  "Once the “… channels added, guide updated” message shows, go back home and open the “Live” tab.": [
   "/en/guides/live-tv/"
  ],
+ "One email only, the one with your key. Nothing else.": [
+  "/en/beta/"
+ ],
+ "One key per person, sent by email. No credit card, no newsletter.": [
+  "/en/beta/"
+ ],
  "One profile per person, and a kids profile protected by a code.": [
   "/en/"
+ ],
+ "One spot per person. One email only, the one with your key: no newsletter.": [
+  "/en/beta/"
  ],
  "One subscription for the whole household.": [
   "/en/",
@@ -1539,6 +1702,9 @@
  "Open a movie and tap “Play”: the addon’s links appear in the “Sources” panel.": [
   "/en/guides/add-a-source/"
  ],
+ "Open code": [
+  "/en/beta/"
+ ],
  "Open in browser": [
   "/en/",
   "app.js"
@@ -1550,7 +1716,8 @@
   "/en/"
  ],
  "Open menu": [
-  "/en/"
+  "/en/",
+  "/en/beta/"
  ],
  "Open the .dmg file, then drag Laststream to Applications.": [
   "/en/"
@@ -1599,6 +1766,9 @@
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/"
  ],
+ "Out of stock": [
+  "/en/beta/"
+ ],
  "Page menu open: the “Don’t suggest on Home” entry is framed.": [
   "/en/guides/clean-up-recommendations/"
  ],
@@ -1625,6 +1795,9 @@
  ],
  "Payment - Laststream": [
   "/en/payment/"
+ ],
+ "Pick a name and a password. The key is used up and your access is open.": [
+  "/en/beta/"
  ],
  "Pick a title: sources are sorted for you and the best one starts automatically, based on your connection.": [
   "/en/"
@@ -1714,11 +1887,17 @@
  "Privacy policy - Laststream": [
   "/en/privacy/"
  ],
+ "Private beta": [
+  "/en/beta/"
+ ],
  "Processing payment…": [
   "/en/payment/"
  ],
  "Profiles and kids mode": [
   "/en/"
+ ],
+ "Profiles for the family": [
+  "/en/beta/"
  ],
  "Profiles, library and progress synced across all your screens.": [
   "/en/",
@@ -1751,6 +1930,12 @@
  "Remove titles and genres you don’t want to see on Home.": [
   "/en/guides/"
  ],
+ "Request your invitation key for the Laststream private beta. Limited stock, one key per person, sent by email.": [
+  "/en/beta/"
+ ],
+ "Request your key": [
+  "/en/beta/"
+ ],
  "Resolution and Connection cards: “Automatic (screen-based)” and “Automatic (measured)” are numbered 1 and 2.": [
   "/en/guides/playback-comfort/"
  ],
@@ -1762,6 +1947,9 @@
  ],
  "Rows of movies in Laststream.": [
   "/en/"
+ ],
+ "Save my spot": [
+  "/en/beta/"
  ],
  "Screenshots made with a demo catalogue: made-up titles and AI-generated posters.": [
   "/en/guides/",
@@ -1804,6 +1992,9 @@
  ],
  "Send the link however you like (message, email…). The ticket shows “Sent, pending” until they create their account.": [
   "/en/guides/invite-someone/"
+ ],
+ "Sending…": [
+  "/en/beta/"
  ],
  "Series": [
   "/en/"
@@ -1878,6 +2069,7 @@
  ],
  "Skip to content": [
   "/en/",
+  "/en/beta/",
   "/en/delete-account/",
   "/en/guides/",
   "/en/guides/add-a-source/",
@@ -1896,6 +2088,9 @@
   "/en/payment/",
   "/en/privacy/",
   "/en/terms/"
+ ],
+ "Some are left. For now.": [
+  "/en/beta/"
  ],
  "Someone you invited with one of your tickets can become your friend in one click, without swapping Name#TAGs.": [
   "/en/guides/add-friends/"
@@ -2023,6 +2218,9 @@
  "Terms of use and sale - Laststream": [
   "/en/terms/"
  ],
+ "That did not work. Check your connection and try again.": [
+  "/en/beta/"
+ ],
  "The 4 filled parental code boxes and the “Create profile” button are framed.": [
   "/en/guides/kids-profile/"
  ],
@@ -2047,20 +2245,32 @@
  "The address of the extension’s manifest (it usually ends with <code>/manifest.json</code>).": [
   "/en/guides/add-a-source/"
  ],
+ "The anti-bot check failed. Reload the page and try again.": [
+  "/en/beta/"
+ ],
  "The app is not notarized by Apple yet: if macOS refuses to open it, go to System Settings, Privacy &amp; Security, then \"Open Anyway\".": [
   "/en/"
  ],
  "The app shows these messages in French.": [
   "/en/guides/live-tv/"
  ],
+ "The beta is not a demo. You get the real app, with everything it can do.": [
+  "/en/beta/"
+ ],
  "The child does not see Settings, Statistics, friends or library sharing.": [
   "/en/guides/kids-profile/"
+ ],
+ "The code is public on GitHub under the AGPL-3.0 licence. You can read it and host it yourself.": [
+  "/en/beta/"
  ],
  "The debrid key is not entered in Laststream: each addon handles debrid in its own configuration.": [
   "/en/guides/add-a-source/"
  ],
  "The demo": [
   "/en/"
+ ],
+ "The email could not be sent. Your key is reserved: try again in a moment.": [
+  "/en/beta/"
  ],
  "The essential guides": [
   "/en/guides/"
@@ -2085,6 +2295,9 @@
  ],
  "The ground rules": [
   "/en/"
+ ],
+ "The key arrives within seconds, with a direct link to sign up.": [
+  "/en/beta/"
  ],
  "The laststream.app website, the app.laststream.app online service and the Laststream apps are published by <strong>laststream.app</strong>.": [
   "/en/legal-notice/"
@@ -2137,6 +2350,9 @@
  "The room link also lets in people without an account: 4 seats, valid for 12 h. A room takes up to 20 people.": [
   "/en/guides/watch-party/"
  ],
+ "The rules": [
+  "/en/beta/"
+ ],
  "The rules of the Laststream online service and the supporter subscription.": [
   "/en/terms/"
  ],
@@ -2151,6 +2367,9 @@
  ],
  "The sources from your extensions are sorted by language, then by quality, then by size. Laststream automatically starts the best one that suits your current connection speed, and you can always pick another one from the list.": [
   "/en/"
+ ],
+ "The waiting list is full too. Check back here: the counter is live.": [
+  "/en/beta/"
  ],
  "The whole app in a tab, with the same sync. Great for trying it out.": [
   "/en/"
@@ -2194,6 +2413,12 @@
  "These terms may change; any significant change is announced in the app at least 30 days before it applies. In case of a dispute, you may use a consumer mediator free of charge.": [
   "/en/terms/"
  ],
+ "This address does not work. Check it, and avoid disposable addresses.": [
+  "/en/beta/"
+ ],
+ "This address has already created its account with its key.": [
+  "/en/beta/"
+ ],
  "This code isn't valid.": [
   "/en/payment/"
  ],
@@ -2223,6 +2448,9 @@
  ],
  "Three steps. A few minutes.": [
   "/en/"
+ ],
+ "Three steps. Not one more.": [
+  "/en/beta/"
  ],
  "Tick the box to accept the terms.": [
   "/en/payment/"
@@ -2289,6 +2517,7 @@
  ],
  "Together": [
   "/en/",
+  "/en/beta/",
   "/en/guides/",
   "/en/guides/add-a-source/",
   "/en/guides/add-friends/",
@@ -2302,6 +2531,9 @@
   "/en/guides/share-your-library/",
   "/en/guides/subtitles-and-languages/",
   "/en/guides/watch-party/"
+ ],
+ "Too many requests at once. Try again in a minute.": [
+  "/en/beta/"
  ],
  "Top bar of the home screen: the “Live” tab is framed.": [
   "/en/guides/live-tv/"
@@ -2356,6 +2588,9 @@
  "Viewing statistics": [
   "/en/"
  ],
+ "Waiting": [
+  "/en/beta/"
+ ],
  "Waiting room: the link’s “Copy” button, the “Invite friends” tab and the “Start” button are numbered 1 to 3.": [
   "/en/guides/watch-party/"
  ],
@@ -2374,6 +2609,9 @@
  "Watch the same film at the same time, each at home. Everyone plays their own source: the watch party keeps your playback in sync, no video stream is shared.": [
   "/en/guides/watch-party/"
  ],
+ "Watch together from afar, in sync, with chat.": [
+  "/en/beta/"
+ ],
  "Watch with the people you love.": [
   "/en/"
  ],
@@ -2383,6 +2621,9 @@
  "We do our best to keep the service running, but cannot guarantee it: maintenance and outages of providers or of user-added sources may interrupt it. Features may change.": [
   "/en/terms/"
  ],
+ "Website": [
+  "/en/beta/"
+ ],
  "What data Laststream collects, why, with whom, for how long, and how to exercise your rights.": [
   "/en/privacy/"
  ],
@@ -2391,6 +2632,12 @@
  ],
  "What is kept": [
   "/en/delete-account/"
+ ],
+ "What the key opens": [
+  "/en/beta/"
+ ],
+ "What we ask of you": [
+  "/en/beta/"
  ],
  "What we collect": [
   "/en/privacy/"
@@ -2430,6 +2677,9 @@
  ],
  "Windows, Mac, Linux, Android and browser. Laststream hosts no content: it reads the extensions you configure. Works with Stremio add-ons.": [
   "/en/"
+ ],
+ "Windows, Mac, Linux, Android and browser. Your progress follows you from one to the next.": [
+  "/en/beta/"
  ],
  "With whom": [
   "/en/privacy/"
@@ -2492,6 +2742,9 @@
  "Your channels appear with the “Box” badge, with their programmes. The left column filters by category.": [
   "/en/guides/live-tv/"
  ],
+ "Your channels in the same app, with the programme guide.": [
+  "/en/beta/"
+ ],
  "Your cinema, everywhere.": [
   "/en/"
  ],
@@ -2499,6 +2752,7 @@
   "/en/payment/"
  ],
  "Your email": [
+  "/en/beta/",
   "/en/payment/"
  ],
  "Your email and password go straight from your device to Stremio. Neither Laststream nor your server receives them, and they are not kept.": [
@@ -2515,6 +2769,9 @@
  ],
  "Your friend’s Name#TAG (they find it in the same place).": [
   "/en/guides/add-friends/"
+ ],
+ "Your key is on its way.": [
+  "/en/beta/"
  ],
  "Your library is private by default. Let your friends see the titles you choose, or your whole library at once.": [
   "/en/guides/share-your-library/"
@@ -2541,6 +2798,9 @@
  "Your sign-up link is sent to this address right after payment.": [
   "/en/payment/"
  ],
+ "Your spot is saved.": [
+  "/en/beta/"
+ ],
  "Your turn to zap.": [
   "/en/"
  ],
@@ -2556,6 +2816,12 @@
  ],
  "iPhone and iPad": [
   "/en/"
+ ],
+ "key left": [
+  "/en/beta/"
+ ],
+ "keys left": [
+  "/en/beta/"
  ],
  "mpv or libVLC: audio tracks, subtitles, picture-in-picture and a mini player.": [
   "/en/"
@@ -2574,7 +2840,11 @@
   "/en/payment/"
  ],
  "you@example.com": [
+  "/en/beta/",
   "/en/payment/"
+ ],
+ "{n} keys left": [
+  "/en/beta/"
  ],
  "“Cancel ticket” gets it back right away if you picked the wrong person.": [
   "/en/guides/invite-someone/"
