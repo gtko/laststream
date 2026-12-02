@@ -22,8 +22,6 @@ export interface KeyContext {
   panelOpen: boolean;
   /** Le focus est sur un champ de saisie ou un curseur : on ne détourne pas ses touches. */
   typing: boolean;
-  /** Le focus est sur un bouton : Espace et Entrée l'activent au lieu de mettre en pause. */
-  onButton: boolean;
 }
 
 export const SEEK_STEP = 10;
@@ -43,8 +41,9 @@ export function keyToAction(key: string, ctx: KeyContext, mods: { ctrl?: boolean
     }
   }
   switch (key) {
+    // Espace met toujours en pause ou relance, même si un bouton du lecteur a le focus (Entrée, elle, active le bouton).
     case ' ': case 'k': case 'K': case 'MediaPlayPause':
-      return ctx.onButton && key === ' ' ? null : { type: 'toggle-play' };
+      return { type: 'toggle-play' };
     case 'ArrowLeft': return { type: 'seek', by: -(mods.shift ? 3 : 1) * SEEK_STEP };
     case 'ArrowRight': return { type: 'seek', by: (mods.shift ? 3 : 1) * SEEK_STEP };
     case 'ArrowUp': return { type: 'volume', by: VOLUME_STEP };

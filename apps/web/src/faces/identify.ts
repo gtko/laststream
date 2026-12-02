@@ -4,7 +4,7 @@
  * incertains, d'autres photos des acteurs qui leur ressemblent le plus (autres angles, autres âges). On ne paie ces photos
  * supplémentaires que là où elles peuvent changer la réponse.
  */
-import { castPrints, facesIn } from './recognize';
+import { castPrints, facesIn, learn } from './recognize';
 import { matchFaces, type CastPerson, type CastRef, type FaceFound, type FaceMatch } from './match';
 
 /** Acteurs dont on va chercher d'autres photos, au plus, pour l'ensemble des visages incertains. */
@@ -23,7 +23,8 @@ export interface IdentifyOptions {
 export function peopleToRefine(matches: FaceMatch[], max = MAX_EXTRA_PEOPLE): CastPerson[] {
   const out: CastPerson[] = [];
   const seen = new Set<string>();
-  const unsure = matches.filter((m) => !m.person);
+  // Visages sans nom, ou au nom seulement probable : d'autres photos peuvent confirmer ou corriger.
+  const unsure = matches.filter((m) => !m.person || m.likely);
   for (let rank = 0; rank < 3; rank++) {
     for (const m of unsure) {
       const c = m.candidates[rank];
@@ -41,7 +42,7 @@ export async function identify(frame: HTMLCanvasElement, cast: CastPerson[], opt
   let matches = matchFaces(found, refs);
   const more = opts.morePhotos;
   const toRefine = more ? peopleToRefine(matches) : [];
-  if (!more || !toRefine.length) return { found, matches };
+  if (!more || !toRefine.length) return remember({ found, matches });
   opts.progress?.('refine');
   const extra = await Promise.all(toRefine.map((person) => more(person).then((photos) => ({ ...person, photos }), () => person)));
   const refined = await castPrints(extra.filter((p) => p.photos && p.photos.length));
@@ -52,5 +53,11 @@ export async function identify(frame: HTMLCanvasElement, cast: CastPerson[], opt
     return x ? { person: r.person, descriptors: [...r.descriptors, ...x.descriptors] } : r;
   });
   matches = matchFaces(found, merged);
-  return { found, matches };
+  return remember({ found, matches });
+}
+
+/** Les visages nommés avec certitude servent de référence pour les pauses suivantes de cette lecture (mémoire seulement). */
+function remember(r: Identified): Identified {
+  for (const m of r.matches) if (m.person && !m.likely) learn(m.person.id, m.prints);
+  return r;
 }

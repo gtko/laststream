@@ -94,3 +94,43 @@ describe('filmographie dans le panneau', () => {
     expect(view.open).toBe(false);
   });
 });
+
+describe('« Voir tout le casting » dans le panneau', () => {
+  const castBtn = (root: HTMLElement) => [...root.querySelectorAll<HTMLButtonElement>('.lp-who-foot button')].find((b) => b.textContent === 'Voir tout le casting')!;
+
+  it('liste le casting à la place des visages, filmographie de l’acteur survolé à côté, sans quitter le film', async () => {
+    const { root, h, view } = setup();
+    await flush();
+    castBtn(root).click();
+    await flush();
+    const rows = root.querySelectorAll<HTMLButtonElement>('.lp-who-castrow');
+    expect([...rows].map((r) => r.querySelector('b')!.textContent)).toEqual(['Alice', 'Bob']);
+    expect(h.cast).not.toHaveBeenCalled();
+    rows[1].dispatchEvent(new MouseEvent('mouseenter'));
+    await flush();
+    const fly = root.querySelector<HTMLElement>('.lp-who-fly')!;
+    expect(fly.hidden).toBe(false);
+    expect(fly.querySelector('.lp-who-name')!.textContent).toBe('Bob');
+    expect(fly.querySelectorAll('.lp-who-work-row').length).toBe(1);
+    expect(view.open).toBe(true);
+  });
+
+  it('télécommande : droite entre dans la filmographie, Retour revient à la liste puis aux visages', async () => {
+    const { root, view } = setup();
+    await flush();
+    castBtn(root).click();
+    await flush();
+    const row = root.querySelectorAll<HTMLButtonElement>('.lp-who-castrow')[0];
+    row.focus();
+    await flush();
+    view.key(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    expect(document.activeElement!.classList.contains('lp-who-work')).toBe(true);
+    expect(root.querySelector('.lp-who-fly')!.contains(document.activeElement)).toBe(true);
+    view.key(new KeyboardEvent('keydown', { key: 'Backspace' }));
+    expect(document.activeElement).toBe(row);
+    view.key(new KeyboardEvent('keydown', { key: 'Backspace' }));
+    expect(root.querySelector('.lp-who-castrow')).toBeNull();
+    expect(root.querySelector('.lp-who-card .lp-who-name')!.textContent).toBe('Alice');
+    expect(view.open).toBe(true);
+  });
+});

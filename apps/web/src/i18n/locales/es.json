@@ -4922,5 +4922,10 @@
  "Filmographie indisponible pour l’instant.": "Filmografía no disponible por ahora.",
  "Chargement de la filmographie…": "Cargando filmografía…",
  "Aucun autre titre connu.": "No hay otros títulos conocidos.",
- "Page complète de l’acteur": "Página completa del actor"
+ "Page complète de l’acteur": "Página completa del actor",
+ "Casting indisponible pour l’instant.": "Reparto no disponible por ahora.",
+ "Chargement du casting…": "Cargando reparto…",
+ "Pas de casting connu pour ce titre.": "No se conoce el reparto de este título.",
+ "Infos du titre": "Información del título",
+ "{name}, {role}, voir sa filmographie": "{name}, {role}, ver filmografía"
 }

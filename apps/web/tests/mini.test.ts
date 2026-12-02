@@ -119,7 +119,7 @@ describe('clip-path', () => {
 
 describe('touche I', () => {
   it('réduit le plein lecteur (plus le panneau d’infos)', () => {
-    const ctx = { panelOpen: false, typing: false, onButton: false };
+    const ctx = { panelOpen: false, typing: false };
     expect(keyToAction('i', ctx)).toEqual({ type: 'mini' });
     expect(keyToAction('I', ctx)).toEqual({ type: 'mini' });
     expect(keyToAction('i', { ...ctx, typing: true })).toBeNull();

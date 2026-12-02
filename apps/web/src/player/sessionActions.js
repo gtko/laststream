@@ -507,11 +507,9 @@ export function onKey(e) {
   if (isWhoOpen() && !(t && t.closest('input, textarea, select')) && whoKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (e.key === 'Escape' && S.ui.isMarkOpen()) { e.preventDefault(); e.stopImmediatePropagation(); S.ui.closeMark(true); return; }
   const typing = !!(t && t.closest('input[type="text"], textarea, select'));
-  // Espace sur un cadre du calque relance la lecture (et referme le calque), comme ailleurs dans le lecteur.
-  const onButton = !!(t && t.closest('button')) && !(t && t.closest('.lp-who'));
   // Le sélecteur de sources (dans un panneau) gère lui-même ses flèches ; Échap le ferme.
   if (S.ui.panel === 'sources' && e.key !== 'Escape' && e.key !== 'Backspace' && /^(Arrow|Home$|End$)/.test(e.key)) return;
-  const action = keyToAction(e.key, { panelOpen: !!S.ui.panel, typing, onButton }, { ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey, shift: e.shiftKey });
+  const action = keyToAction(e.key, { panelOpen: !!S.ui.panel, typing }, { ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey, shift: e.shiftKey });
   S.ui.wake();
   if (!action) return;
   if (action.type === 'wake') return;
