@@ -135,9 +135,19 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   fly.hidden = true;
   layer.append(faces, side, fly);
   root.append(layer);
-  root.classList.add('is-who');
-  const pauseScreen = root.querySelector<HTMLElement>('.lp-pause');
-  if (pauseScreen) pauseScreen.hidden = true;
+  // Ouverture automatique : rien ne s'affiche tant qu'aucun visage n'est trouvé (sinon le panneau apparaît puis disparaît
+  // sur une image sans visage). Ouverture à la main : le calque s'affiche tout de suite.
+  let shown = false;
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    layer.style.display = '';
+    root.classList.add('is-who');
+    const pauseScreen = root.querySelector<HTMLElement>('.lp-pause');
+    if (pauseScreen) pauseScreen.hidden = true;
+  };
+  if (h.auto) layer.style.display = 'none';
+  else show();
 
   let open = true;
   let list: Face[] = [];
@@ -668,7 +678,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   ro.observe(root);
 
   function key(e: KeyboardEvent): boolean {
-    if (!open) return false;
+    if (!open || !shown) return false;
     if (sheet) return sheetKey(e);
     if (e.key === 'Backspace' || e.key === 'BrowserBack' || e.key === 'GoBack') {
       const t = e.target as HTMLElement | null;
@@ -785,7 +795,11 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       const { found, matches } = await identify(frame, people, {
         morePhotos: h.morePhotos,
         signal: stop.signal,
-        found(fs) { if (open) scanFaces(fs); },
+        found(fs) {
+          if (!open) return;
+          if (fs.length) show();
+          scanFaces(fs);
+        },
         progress(step, done, total, person) {
           if (!open) return;
           if (step === 'cast' && total && done !== undefined) {
@@ -824,6 +838,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       body.replaceChildren();
       faces.replaceChildren();
       if (tooLong) {
+        show();
         setStatus(tr('C’est trop long sur cet appareil pour l’instant. Réessaie dans un moment, ou vois tout le casting.'));
         setFoot(true);
         return;

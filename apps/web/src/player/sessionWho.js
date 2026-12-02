@@ -267,8 +267,10 @@ async function startWho(p, auto) {
     title: openTitle,
     preview: previewOf,
     cast: () => S.ui.openPanel('info'),
-    closed: (byUser) => {
-      if (byUser) dismissedAt = at;
+    closed: () => {
+      // Fermé à la main, ou fermé seul faute de visage : pas de nouvelle analyse de la même image (sinon, à chaque
+      // évènement du lecteur en pause, le calque se rouvrirait et se refermerait en boucle).
+      dismissedAt = at;
       if (S.who && !S.who.open) S.who = null;
     },
   });
