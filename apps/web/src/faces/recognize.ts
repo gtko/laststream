@@ -280,9 +280,16 @@ function photosOf(person: CastPerson): string[] {
   return [...new Set(all)].slice(0, MAX_PHOTOS);
 }
 
+/** Empreintes d'un acteur déjà calculées pour ces photos et images du titre (clé : photos + images). */
+const readyRefs = new Set<string>();
+const readyKey = (person: CastPerson) => person.id + '|' + photosOf(person).join(',') + '|' + (person.stills || []).slice(0, MAX_STILLS).join(',');
+const isReady = (person: CastPerson) => readyRefs.has(readyKey(person));
+
 async function refOf(person: CastPerson): Promise<CastRef> {
+  const at = epoch;
   const prints = (await Promise.all(photosOf(person).map(printOf))).filter((d): d is Float32Array => !!d);
   const stills = await stillPrints(person, prints);
+  if (at === epoch) readyRefs.add(readyKey(person));
   return { person, descriptors: [...prints, ...stills, ...(learned.get(String(person.id)) || [])] };
 }
 
@@ -298,11 +305,13 @@ function prefetch(people: CastPerson[]): void {
 export async function castPrints(cast: CastPerson[], progress?: (done: number, total: number, person: CastPerson) => void, signal?: AbortSignal): Promise<CastRef[]> {
   await prepare();
   const out: CastRef[] = [];
-  for (let i = 0; i < cast.length; i++) {
+  // Acteurs déjà calculés pendant la lecture d'abord (instantané) : un premier nom sort sans attendre les autres.
+  const order = [...cast.filter(isReady), ...cast.filter((p) => !isReady(p))];
+  for (let i = 0; i < order.length; i++) {
     check(signal);
-    prefetch(cast.slice(i + 1, i + 1 + PREFETCH));
-    out.push(await refOf(cast[i]));
-    if (progress) progress(i + 1, cast.length, cast[i]);
+    prefetch(order.slice(i + 1, i + 1 + PREFETCH));
+    out.push(await refOf(order[i]));
+    if (progress) progress(i + 1, order.length, order[i]);
   }
   check(signal);
   return out;
@@ -322,7 +331,9 @@ export async function warm(cast: CastPerson[], alive: () => boolean): Promise<vo
   await prepare();
   for (const person of cast) {
     if (id !== warming || at !== epoch || !alive()) return;
-    await Promise.all(photosOf(person).map(printOf));
+    if (isReady(person)) continue;
+    // Portraits et images du titre où l'acteur est tagué : tout ce que la pause comparera (LAST-1721).
+    await refOf(person);
     await new Promise((r) => setTimeout(r, WARM_GAP_MS));
   }
 }
@@ -467,6 +478,7 @@ export async function frameFromJpeg(base64: string): Promise<HTMLCanvasElement> 
 /** Fermeture du lecteur : on oublie toutes les empreintes calculées. */
 export function forget(): void {
   epoch++;
+  readyRefs.clear();
   images.clear();
   photoPrints.clear();
   stillFaces.clear();

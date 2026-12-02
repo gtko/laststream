@@ -133,6 +133,40 @@ async function moreImages(person, p) {
   return { photos, stills };
 }
 
+/** Autres images d'un acteur, demandées une fois par lecture (préparation pendant la lecture puis pause). */
+function moreOf(person, p) {
+  if (!p.whoMore) p.whoMore = new Map();
+  const key = String(person.id);
+  let m = p.whoMore.get(key);
+  if (!m) {
+    m = moreImages(person, p);
+    p.whoMore.set(key, m);
+    m.catch(() => p.whoMore.delete(key));
+  }
+  return m;
+}
+
+/** Premiers rôles préparés avec toutes leurs images (portraits, images du titre) : ceux que la pause comparera d'abord. */
+const WARM_RICH = 12;
+
+/**
+ * Préparation pendant la lecture (LAST-1721) : portraits de tout le casting, puis autres portraits et images du titre des
+ * premiers rôles. Reprise à chaque relance de la lecture si elle s'était arrêtée (onglet caché) : déjà calculé = instantané.
+ */
+async function warmWho(p) {
+  const r = await import('../faces/recognize');
+  await r.prepare();
+  const alive = () => S.P === p && !document.hidden;
+  const cast = await wideCast(p);
+  await r.warm(cast, alive);
+  if (!alive()) return;
+  const rich = await Promise.all(cast.slice(0, WARM_RICH).map((person) => moreOf(person, p).then((m) => ({ ...person, photos: m.photos, stills: m.stills }), () => person)));
+  await r.warm(rich, alive);
+}
+
+/** Relance de la préparation, au plus une fois par minute. */
+const REWARM_MS = 60000;
+
 // ---------- Analyse automatique à la pause ----------
 
 /** Réglage « Analyser à la pause » (Réglages du lecteur), activé par défaut. */
@@ -180,13 +214,20 @@ const PRELOAD_DELAY_MS = 8000;
  * visages de l'image. L'image du film, elle, n'est analysée qu'à la pause.
  */
 function preloadWho(p) {
-  if (p.whoPreload || !whoAvailable(p)) return;
+  if (p.whoPreload) {
+    // Préparation déjà lancée : reprise si elle a pu s'arrêter (onglet caché), sans la relancer à chaque évènement.
+    if (p.whoWarmAt && Date.now() - p.whoWarmAt > REWARM_MS && !document.hidden) {
+      p.whoWarmAt = Date.now();
+      void warmWho(p).catch(() => {});
+    }
+    return;
+  }
+  if (!whoAvailable(p)) return;
   p.whoPreload = setTimeout(() => {
     if (S.P !== p || document.hidden) { p.whoPreload = 0; return; }
     S.whoUsed = true;
-    void import('../faces/recognize')
-      .then(async (r) => { await r.prepare(); r.warm(await wideCast(p), () => S.P === p && !document.hidden); })
-      .catch(() => {});
+    p.whoWarmAt = Date.now();
+    void warmWho(p).catch(() => {});
   }, PRELOAD_DELAY_MS);
 }
 
@@ -258,7 +299,7 @@ async function startWho(p, auto) {
   whoFrameTime = at;
   S.who = openWho(S.ui.root, source, wideCast(p), {
     auto,
-    morePhotos: (person) => moreImages(person, p),
+    morePhotos: (person) => moreOf(person, p),
     // Choix fait à la main : ce visage du film sert de référence aux pauses suivantes (mémoire, oubliée à la fermeture).
     learn: (person, prints) => { void import('../faces/recognize').then((r) => r.learn(person.id, prints)).catch(() => {}); },
     person: openPerson,
@@ -320,7 +361,7 @@ export async function onNativeWhoFrame(engine, d) {
     const rec = await import('../faces/recognize');
     const { identify } = await import('../faces/identify');
     const frame = await rec.frameFromJpeg(d.jpeg);
-    const { found, matches } = await identify(frame, await wideCast(p), { morePhotos: (person) => moreImages(person, p) });
+    const { found, matches } = await identify(frame, await wideCast(p), { morePhotos: (person) => moreOf(person, p) });
     if (S.P !== p) return;
     const named = matches.filter((m) => m.person).length;
     const W = frame.width;

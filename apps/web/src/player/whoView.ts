@@ -38,6 +38,8 @@ export interface WhoHandlers {
  * pause répond en quelques secondes ; sinon (appareil lent, premier usage), on ne laisse pas la personne attendre.
  */
 const ANALYSIS_TIMEOUT_MS = 45000;
+/** Ouverture automatique : pastille « je cherche » si aucun visage n'est encore trouvé après ce délai. */
+const PENDING_HINT_MS = 1500;
 
 /** Résumé d'un titre pour la fenêtre posée sur le film : textes déjà traduits, images en adresses complètes. */
 interface TitlePreview { name: string; year: string; tagline: string; overview: string; genres: string[]; minutes: number; seasons: number; vote: number; cert: string; poster: string; backdrop: string }
@@ -138,9 +140,12 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   // Ouverture automatique : rien ne s'affiche tant qu'aucun visage n'est trouvé (sinon le panneau apparaît puis disparaît
   // sur une image sans visage). Ouverture à la main : le calque s'affiche tout de suite.
   let shown = false;
+  let pending: ReturnType<typeof setTimeout> | undefined;
   const show = () => {
     if (shown) return;
     shown = true;
+    clearTimeout(pending);
+    layer.classList.remove('is-pending');
     layer.style.display = '';
     root.classList.add('is-who');
     const pauseScreen = root.querySelector<HTMLElement>('.lp-pause');
@@ -148,6 +153,13 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   };
   if (h.auto) layer.style.display = 'none';
   else show();
+  // Ouverture automatique qui dure (appareil lent, casting pas encore préparé) : une simple pastille « je cherche » apparaît,
+  // sans masquer l'écran de pause ; le panneau ne s'ouvre qu'avec un visage trouvé (LAST-1721).
+  if (h.auto) pending = setTimeout(() => {
+    if (!open || shown) return;
+    layer.classList.add('is-pending');
+    layer.style.display = '';
+  }, PENDING_HINT_MS);
 
   let open = true;
   let list: Face[] = [];
@@ -168,6 +180,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   const finish = (byUser: boolean) => {
     if (!open) return;
     open = false;
+    clearTimeout(pending);
     stop.abort();
     clearTimeout(deadline);
     unwatch();
