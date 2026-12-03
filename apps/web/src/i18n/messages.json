@@ -781,6 +781,9 @@
  "Affiche à nouveau le choix de qualité et de langues.": [
   "src/ui/settings-downloads.js"
  ],
+ "Afficher": [
+  "src/player/sessionSensitive.js"
+ ],
  "Afficher la discussion": [
   "src/ui/partypanel.js"
  ],
@@ -2288,6 +2291,9 @@
  "Cache vidé": [
   "src/ui/settings.js"
  ],
+ "Cacher": [
+  "src/ui/settings.js"
+ ],
  "Caches": [
   "src/ui/admin/platform.js"
  ],
@@ -2842,6 +2848,9 @@
  ],
  "Cette source ne permet pas d’analyser l’image.": [
   "src/player/whoView.ts"
+ ],
+ "Cette source ne permet pas l’analyse des images : le floutage des scènes sensibles est inactif.": [
+  "src/player/sessionSensitive.js"
  ],
  "Cette source ne s’ouvre pas dans un lecteur externe : lecture intégrée.": [
   "src/player/externalScreen.js"
@@ -4045,6 +4054,9 @@
  "Corail clair": [
   "src/ui/avatar-studio.js"
  ],
+ "Corps nus, scènes de sexe.": [
+  "src/ui/settings.js"
+ ],
  "Correct": [
   "src/ui/foyer-join.js",
   "src/ui/referral-join.js"
@@ -4160,6 +4172,9 @@
  ],
  "Créatrice": [
   "src/ui/person.js"
+ ],
+ "Créatures et visages effrayants.": [
+  "src/ui/settings.js"
  ],
  "Crédits": [
   "src/ui/credits.js"
@@ -6134,6 +6149,12 @@
  "Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.": [
   "src/ui/settings.js"
  ],
+ "Flouter": [
+  "src/ui/settings.js"
+ ],
+ "Flouter garde les couleurs et les formes ; cacher remplace l’image par du noir.": [
+  "src/ui/settings.js"
+ ],
  "Fluide": [
   "src/sources/badges.ts"
  ],
@@ -7743,6 +7764,9 @@
  "Le fichier téléchargé ne se lit pas{v}. Supprime-le puis retélécharge-le depuis Téléchargements.": [
   "src/player/offlinePlay.ts"
  ],
+ "Le floutage des scènes sensibles n’a pas pu démarrer.": [
+  "src/player/sessionSensitive.js"
+ ],
  "Le format vidéo de cette source ne peut pas être découpé sur cet appareil. Essaie une autre source.": [
   "src/player/clipView.ts"
  ],
@@ -9030,6 +9054,9 @@
  "Marqué « abandonné » sur Simkl": [
   "src/data/migration/simkl.ts"
  ],
+ "Masquage": [
+  "src/ui/settings.js"
+ ],
  "Masquer": [
   "src/player/cinemaView.ts",
   "src/player/messageBubble.ts",
@@ -9581,7 +9608,8 @@
   "src/player/tracks.ts"
  ],
  "Monstres": [
-  "src/data/featured.ts"
+  "src/data/featured.ts",
+  "src/ui/settings.js"
  ],
  "Monter la source {name}": [
   "src/ui/settings-sources.js"
@@ -10038,6 +10066,9 @@
  ],
  "Nova": [
   "src/data/avatars.ts"
+ ],
+ "Nudité": [
+  "src/ui/settings.js"
  ],
  "Nuit": [
   "src/data/stats.ts"
@@ -10640,6 +10671,9 @@
  "Pendant la lecture": [
   "src/ui/socialProfile.js"
  ],
+ "Pendant la lecture, l’image est analysée sur ton appareil et floutée dès qu’une scène choisie apparaît. Rien n’est envoyé. Le modèle (31 Mo) se télécharge une seule fois, dès que tu actives une catégorie.": [
+  "src/ui/settings.js"
+ ],
  "Pense à masquer les révélations avec ||spoiler||.": [
   "src/ui/forum.js"
  ],
@@ -10758,6 +10792,9 @@
  ],
  "Plafond de résolution : {capHeight} · les sources au-dessus restent disponibles. À régler dans Réglages › Lecture.": [
   "src/sources/picker.js"
+ ],
+ "Plaies, sang, scènes gore.": [
+  "src/ui/settings.js"
  ],
  "Planifier": [
   "src/ui/eveningForm.js"
@@ -13036,6 +13073,9 @@
  "Samedi, dimanche : le canapé t’appartient.": [
   "src/data/retro.ts"
  ],
+ "Sang et blessures": [
+  "src/ui/settings.js"
+ ],
  "Sans": [
   "src/player/panels.js"
  ],
@@ -13130,12 +13170,24 @@
  "Screenplay": [
   "src/ui/ficheModel.js"
  ],
+ "Scène masquée": [
+  "src/player/sessionSensitive.js"
+ ],
+ "Scène masquée : {reasons}": [
+  "src/player/sessionSensitive.js"
+ ],
  "Scène post-générique": [
   "src/player/sessionChapters.js",
   "src/player/ui.js"
  ],
  "Scène {n}": [
   "src/player/sessionChapters.js"
+ ],
+ "Scènes sensibles": [
+  "src/ui/settings.js"
+ ],
+ "Scènes suggestives": [
+  "src/ui/settings.js"
  ],
  "Scénario": [
   "src/ui/fiche.js",
@@ -13602,6 +13654,9 @@
  ],
  "Sous-titres {subLang} et {secondaryLang} activés": [
   "src/player/langPolicy.ts"
+ ],
+ "Sous-vêtements, maillots, scènes de lit sans nudité.": [
+  "src/ui/settings.js"
  ],
  "Soutenir": [
   "src/ui/subscribe-ui.js"
@@ -16790,6 +16845,9 @@
  "moitié prix la 1re année avec ton billet": [
   "src/ui/subscribe-ui.js"
  ],
+ "monstre": [
+  "src/player/sessionSensitive.js"
+ ],
  "mpv (application Windows)": [
   "src/player/engine.ts"
  ],
@@ -16822,6 +16880,9 @@
  ],
  "novembre": [
   "src/ui/retro.js"
+ ],
+ "nudité": [
+  "src/player/sessionSensitive.js"
  ],
  "néerlandais": [
   "src/player/langPolicy.ts"
@@ -16932,6 +16993,9 @@
  "réussis": [
   "src/ui/migrationReport.js"
  ],
+ "sang": [
+  "src/player/sessionSensitive.js"
+ ],
  "sans adresse": [
   "src/ui/settings-sources.js"
  ],
@@ -16946,6 +17010,9 @@
  ],
  "sans nom": [
   "src/ui/settings-sources.js"
+ ],
+ "scène suggestive": [
+  "src/player/sessionSensitive.js"
  ],
  "septembre": [
   "src/ui/retro.js"

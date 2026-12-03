@@ -214,6 +214,8 @@ object PlayerHub {
     @Volatile var mini: MiniPlayer? = null
     /** « Qui est à l'écran ? » (LAST-1692) proposé pour la lecture en cours : la page a un casting illustré à comparer. */
     @Volatile var whoEnabled = false
+    /** Floutage des scènes sensibles (LAST-1736) : réglage envoyé par la page pour la lecture en cours. */
+    @Volatile var sensitive = SensitiveConfig()
     /** Karaoké (LAST-1729) : piste externe concernée (URL, vide sans karaoké) et répliques calées envoyées par la page. */
     @Volatile var karaokeUrl = ""
     @Volatile var karaokeCues: List<KaraokeCue> = emptyList()
