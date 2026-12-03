@@ -645,8 +645,10 @@
  "today": "วันนี้",
  "Soon": "เร็วๆ นี้",
  "Soon<span class=\"prix-dot\">.</span>": "เร็วๆ นี้<span class=\"prix-dot\">.</span>",
- "Paid offer": "แพ็กเกจแบบชำระเงิน",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "แพ็กเกจแบบชำระเงินของ Laststream ออนไลน์จะมาเร็วๆ นี้ สำหรับทั้งครัวเรือน โค้ดยังคงเปิดเผยต่อสาธารณะ ทุกคนสามารถรันที่บ้านได้ตั้งแต่ตอนนี้",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "การสมัครต้องใช้คำเชิญ ขอตั๋วการแนะนำจากคนที่แนะนำ Laststream แต่ละบัญชีมี 2 ใบ",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "แพ็กเกจแบบชำระเงินของบริการออนไลน์จะมาเร็วๆ นี้ ตอนนี้คุณรัน Laststream ฟรีบนเซิร์ฟเวอร์ของตัวเองได้แล้ว โค้ดเปิดเผยต่อสาธารณะบน <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "แพ็กเกจคลาวด์",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "ทุกอย่างอยู่บนคลาวด์ ไม่ต้องติดตั้งหรือดูแลอะไรเลย",
+ "Unlimited screens, for the whole household.": "จำนวนหน้าจอไม่จำกัด สำหรับทั้งครัวเรือน",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "แพ็กเกจคลาวด์ของ Laststream จะมาเร็วๆ นี้ ไม่ต้องติดตั้ง จำนวนหน้าจอไม่จำกัด โค้ดยังคงเปิดเผยต่อสาธารณะ ทุกคนสามารถรันที่บ้านได้ตั้งแต่ตอนนี้",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "แพ็กเกจคลาวด์ของ Laststream จะมาเร็วๆ นี้ ไม่ต้องติดตั้ง จำนวนหน้าจอไม่จำกัด ตอนนี้คุณรัน Laststream ฟรีบนเซิร์ฟเวอร์ของตัวเองได้แล้ว โค้ดเปิดเผยต่อสาธารณะบน <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

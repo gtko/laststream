@@ -644,6 +644,9 @@
   "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
+ "Activés": [
+  "src/player/panels.js"
+ ],
  "Actrice": [
   "src/data/featured.ts",
   "src/ui/person.js"
@@ -1195,6 +1198,7 @@
  ],
  "Aperçu": [
   "src/player/clipView.ts",
+  "src/player/sessionChapters.js",
   "src/player/ui.js",
   "src/ui/admin/account-drawer.js",
   "src/ui/avatar-studio.js",
@@ -1893,6 +1897,9 @@
  ],
  "Autre langue que le salon": [
   "src/party/lobbyModel.ts"
+ ],
+ "Autre version des sous-titres choisie, calée sur les voix ({label}){extra}": [
+  "src/player/sessionKaraoke.js"
  ],
  "Autres": [
   "src/data/adminModel.ts",
@@ -2913,6 +2920,12 @@
  ],
  "Changer l’avatar": [
   "src/ui/socialProfile.js"
+ ],
+ "Chapitres désactivés dans les réglages": [
+  "src/player/chapterHub.js"
+ ],
+ "Chapitres et rythme sur la barre": [
+  "src/player/panels.js"
  ],
  "Chaque ami qui s’abonne avec un de tes billets t’offre {rewardMonths} mois, et paie sa première année à moitié prix.": [
   "src/ui/subscribe-ui.js"
@@ -4453,6 +4466,9 @@
  ],
  "Dernière présence": [
   "src/ui/admin/users.js"
+ ],
+ "Dernière scène": [
+  "src/player/sessionChapters.js"
  ],
  "Dernière source retrouvée": [
   "src/player/session.js"
@@ -6291,6 +6307,7 @@
  ],
  "Générique": [
   "src/player/markbar.ts",
+  "src/player/sessionChapters.js",
   "src/player/ui.js",
   "src/ui/ficheModel.js"
  ],
@@ -6888,6 +6905,7 @@
  ],
  "Intro": [
   "src/player/markbar.ts",
+  "src/player/sessionChapters.js",
   "src/player/ui.js"
  ],
  "Intro passée": [
@@ -10414,6 +10432,9 @@
  "Pas encore assez d’indices": [
   "src/ui/taste.js"
  ],
+ "Pas encore de chapitres pour cette vidéo": [
+  "src/player/chapterHub.js"
+ ],
  "Pas encore de choix récent sur ce profil.": [
   "src/ui/avatar-studio.js"
  ],
@@ -10910,6 +10931,9 @@
  ],
  "Première diffusion": [
   "src/ui/fiche.js"
+ ],
+ "Première scène": [
+  "src/player/sessionChapters.js"
  ],
  "Prendre la position actuelle": [
   "src/ui/shareDialog.js"
@@ -12437,6 +12461,7 @@
  "Récap": [
   "src/player/markbar.ts",
   "src/player/panels.js",
+  "src/player/sessionChapters.js",
   "src/player/ui.js",
   "src/ui/ficheSections.js"
  ],
@@ -13040,7 +13065,11 @@
   "src/ui/ficheModel.js"
  ],
  "Scène post-générique": [
+  "src/player/sessionChapters.js",
   "src/player/ui.js"
+ ],
+ "Scène {n}": [
+  "src/player/sessionChapters.js"
  ],
  "Scénario": [
   "src/ui/fiche.js",
@@ -16909,6 +16938,9 @@
  ],
  "ta personnalité suivie": [
   "src/ui/registry.js"
+ ],
+ "temps fort": [
+  "src/player/ui.js"
  ],
  "terminé": [
   "src/ui/socialFmt.js"

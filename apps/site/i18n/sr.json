@@ -645,8 +645,10 @@
  "today": "данас",
  "Soon": "Ускоро",
  "Soon<span class=\"prix-dot\">.</span>": "Ускоро<span class=\"prix-dot\">.</span>",
- "Paid offer": "Плаћена понуда",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Плаћена понуда Laststream онлајн стиже ускоро, за цело домаћинство. Код остаје јаван: свако већ може да га покрене код куће.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Регистрација је само уз позивницу. Затражи карту за препоруку од особе која ти је рекла за Laststream: сваки налог има 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Плаћена понуда онлајн услуге стиже ускоро. Laststream већ сада можеш бесплатно да покренеш на сопственом серверу: његов код је јаван на <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Понуда у облаку",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Све у облаку: ништа за инсталирање ни одржавање.",
+ "Unlimited screens, for the whole household.": "Неограничен број екрана, за цело домаћинство.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Понуда Laststream-а у облаку стиже ускоро: ништа за инсталирање, неограничен број екрана. Код остаје јаван: свако већ може да га покрене код куће.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Понуда Laststream-а у облаку стиже ускоро: ништа за инсталирање, неограничен број екрана. Laststream већ сада можеш бесплатно да покренеш на сопственом серверу: његов код је јаван на <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

@@ -104,7 +104,7 @@ export function createNativeKaraoke(h: NativeKaraokeHost): NativeKaraoke {
     if (h.sync) {
       // Synchro par le son avant le calage des mots (les passages sont découpés d'après les heures des répliques).
       try {
-        const res = await syncFromAudio(await h.openAudio(), cues, lastTime, toVideo);
+        const res = (await syncFromAudio(await h.openAudio(), cues, lastTime, toVideo))?.result ?? null;
         if (!disposed && res && syncTrusted(res) && Math.abs(res.rate - 1) < 1e-4 && Math.abs(res.offset) >= 0.6) {
           delay = Math.round(res.offset * 10) / 10;
           h.setDelay(delay * 1000);

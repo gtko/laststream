@@ -645,8 +645,10 @@
  "today": "hari ini",
  "Soon": "Akan datang",
  "Soon<span class=\"prix-dot\">.</span>": "Akan datang<span class=\"prix-dot\">.</span>",
- "Paid offer": "Tawaran berbayar",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Tawaran berbayar Laststream dalam talian akan datang tidak lama lagi, untuk seisi rumah. Kodnya kekal awam: sesiapa sahaja sudah boleh menjalankannya di rumah.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Pendaftaran hanya melalui jemputan. Minta tiket rujukan daripada orang yang memberitahu anda tentang Laststream: setiap akaun ada 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Tawaran berbayar perkhidmatan dalam talian akan datang tidak lama lagi. Anda sudah boleh menjalankan Laststream secara percuma pada pelayan anda sendiri: kodnya terbuka di <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Tawaran awan",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Semuanya dalam awan: tiada apa untuk dipasang atau diselenggara.",
+ "Unlimited screens, for the whole household.": "Skrin tanpa had, untuk seisi rumah.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Tawaran awan Laststream akan datang tidak lama lagi: tiada pemasangan, skrin tanpa had. Kodnya kekal awam: sesiapa sahaja sudah boleh menjalankannya di rumah.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Tawaran awan Laststream akan datang tidak lama lagi: tiada pemasangan, skrin tanpa had. Anda sudah boleh menjalankan Laststream secara percuma pada pelayan anda sendiri: kodnya terbuka di <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

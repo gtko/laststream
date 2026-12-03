@@ -77,6 +77,8 @@ export interface SyncResult {
 
 export interface SyncOptions {
   maxShift?: number;
+  /** Centre de la recherche (s) : on cherche dans [center - maxShift, center + maxShift]. */
+  center?: number;
   step?: number;
   rates?: readonly number[];
   gridStep?: number;
@@ -132,18 +134,26 @@ export function findSync(samples: readonly LevelSample[], cues: readonly Pick<Cu
     return best >= 0 && prefixEnd[best] > x;
   };
   const results: SyncResult[] = [];
-  for (const rate of rates) {
-    for (let off = -maxShift; off <= maxShift + 1e-9; off += step) {
-      let inA = 0;
-      let inN = 0;
-      let outA = 0;
-      let outN = 0;
-      for (const p of points) {
-        if (inCue((p.t - off) / rate)) { inN++; inA += p.a; } else { outN++; outA += p.a; }
-      }
-      if (inN < 20 || outN < 20) continue;
-      results.push({ offset: Math.round(off * 100) / 100, rate, score: inA / inN - outA / outN, confidence: 0 });
+  const center = opts.center ?? 0;
+  const score = (off: number, rate: number): void => {
+    let inA = 0;
+    let inN = 0;
+    let outA = 0;
+    let outN = 0;
+    for (const p of points) {
+      if (inCue((p.t - off) / rate)) { inN++; inA += p.a; } else { outN++; outA += p.a; }
     }
+    if (inN < 20 || outN < 20) return;
+    results.push({ offset: Math.round(off * 100) / 100, rate, score: inA / inN - outA / outN, confidence: 0 });
+  };
+  // Grande plage (sous-titres décalés d'une minute, générique en plus) : passe grossière puis affinage autour du meilleur.
+  const coarse = (2 * maxShift) / step > 600 ? (2 * maxShift) / 600 : step;
+  for (const rate of rates) {
+    for (let off = center - maxShift; off <= center + maxShift + 1e-9; off += coarse) score(off, rate);
+  }
+  if (coarse > step && results.length) {
+    const top = [...results].sort((a, b) => b.score - a.score).slice(0, 3);
+    for (const r of top) for (let off = r.offset - coarse; off <= r.offset + coarse + 1e-9; off += step) score(off, r.rate);
   }
   if (!results.length) return null;
   const best = results.reduce((a, b) => (b.score > a.score ? b : a));

@@ -645,8 +645,10 @@
  "today": "hoy",
  "Soon": "Próximamente",
  "Soon<span class=\"prix-dot\">.</span>": "Próximamente<span class=\"prix-dot\">.</span>",
- "Paid offer": "Oferta de pago",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "La oferta de pago de Laststream en línea llega pronto, para todo el hogar. El código sigue siendo público: cualquiera ya puede instalarlo en casa.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "El registro es solo por invitación. Pide un billete de apadrinamiento a la persona que te habló de Laststream: cada cuenta tiene 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "La oferta de pago del servicio en línea llega pronto. Ya puedes instalar Laststream gratis en tu propio servidor: su código es público en <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Oferta en la nube",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Todo en la nube: nada que instalar ni mantener.",
+ "Unlimited screens, for the whole household.": "Pantallas ilimitadas, para todo el hogar.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "La oferta en la nube de Laststream llega pronto: nada que instalar, pantallas ilimitadas. El código sigue siendo público: cualquiera ya puede instalarlo en casa.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "La oferta en la nube de Laststream llega pronto: nada que instalar, pantallas ilimitadas. Ya puedes instalar Laststream gratis en tu propio servidor: su código es público en <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

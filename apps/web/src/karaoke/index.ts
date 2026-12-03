@@ -5,7 +5,7 @@ export { createKaraokeView } from './view';
 export { openAudio } from './audio';
 export { directFetchRange } from '../thumbs/direct';
 export { modelIsCached } from './model';
-export { syncFromAudio } from './sync';
+export { syncFromAudio, recheckFromAudio, SYNC_RATES } from './sync';
 export { showWordPopover, closeWordPopover, wordPopoverOpen } from './wordPopover';
 export { langKey, resample } from './audio';
 export { toInt16 } from './notebook';

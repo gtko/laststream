@@ -645,8 +645,10 @@
  "today": "i dag",
  "Soon": "Snart",
  "Soon<span class=\"prix-dot\">.</span>": "Snart<span class=\"prix-dot\">.</span>",
- "Paid offer": "Betalt erbjudande",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Det betalda erbjudandet för Laststream online kommer snart, för hela hushållet. Koden förblir öppen: vem som helst kan redan köra den hemma.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registrering sker bara via inbjudan. Be personen som berättade om Laststream för dig om en värvningsbiljett: varje konto har 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Det betalda erbjudandet för onlinetjänsten kommer snart. Du kan redan köra Laststream gratis på din egen server: koden är öppen på <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Molnerbjudande",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Allt i molnet: inget att installera eller underhålla.",
+ "Unlimited screens, for the whole household.": "Obegränsat antal skärmar för hela hushållet.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststreams molnerbjudande kommer snart: inget att installera, obegränsat antal skärmar. Koden förblir öppen: vem som helst kan redan köra den hemma.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststreams molnerbjudande kommer snart: inget att installera, obegränsat antal skärmar. Du kan redan köra Laststream gratis på din egen server: koden är öppen på <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

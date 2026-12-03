@@ -736,6 +736,9 @@
   "/en/",
   "/en/beta/"
  ],
+ "Cloud offer": [
+  "/en/"
+ ],
  "Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, United States (cloudflare.com).": [
   "/en/legal-notice/"
  ],
@@ -944,6 +947,9 @@
  ],
  "Everyone watches with their own source and language: if your source is not in the room’s language, the room tells you.": [
   "/en/guides/watch-party/"
+ ],
+ "Everything in the cloud: nothing to install, nothing to maintain.": [
+  "/en/"
  ],
  "Everything you need. Nothing you don't.": [
   "/en/"
@@ -1775,9 +1781,6 @@
  "Page menu open: the “Watch with…” entry is framed.": [
   "/en/guides/watch-party/"
  ],
- "Paid offer": [
-  "/en/"
- ],
  "Paste an add-on's URL: its catalogs and sources get added.": [
   "/en/"
  ],
@@ -2224,6 +2227,12 @@
  "The 4 filled parental code boxes and the “Create profile” button are framed.": [
   "/en/guides/kids-profile/"
  ],
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": [
+  "/en/"
+ ],
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": [
+  "/en/"
+ ],
  "The Laststream library with six imported titles.": [
   "/en/guides/import-from-stremio/"
  ],
@@ -2325,12 +2334,6 @@
  ],
  "The other platforms are just below.": [
   "app.js"
- ],
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": [
-  "/en/"
- ],
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": [
-  "/en/"
  ],
  "The panel’s “Messages” and “Activity” tabs are for chatting and seeing what your friends are watching.": [
   "/en/guides/add-friends/"
@@ -2561,6 +2564,9 @@
  ],
  "Under “Parental controls”, turn on “Kids profile”.": [
   "/en/guides/kids-profile/"
+ ],
+ "Unlimited screens, for the whole household.": [
+  "/en/"
  ],
  "Upcoming releases and TV shows, day by day, so you don't miss a thing.": [
   "/en/"

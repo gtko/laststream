@@ -645,8 +645,10 @@
  "today": "dnes",
  "Soon": "Brzy",
  "Soon<span class=\"prix-dot\">.</span>": "Brzy<span class=\"prix-dot\">.</span>",
- "Paid offer": "Placená nabídka",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Placená nabídka Laststream online bude brzy, pro celou domácnost. Kód zůstává veřejný: každý si ho už teď může spustit doma.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registrace je jen na pozvánku. Požádej o doporučující lístek toho, kdo ti o Laststreamu řekl: každý účet má 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Placená nabídka online služby bude brzy. Už teď můžeš Laststream zdarma provozovat na vlastním serveru: jeho kód je veřejný na <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Cloudová nabídka",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Vše v cloudu: nic k instalaci ani údržbě.",
+ "Unlimited screens, for the whole household.": "Neomezený počet obrazovek pro celou domácnost.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Cloudová nabídka Laststream bude brzy: nic k instalaci, neomezený počet obrazovek. Kód zůstává veřejný: každý si ho už teď může spustit doma.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Cloudová nabídka Laststream bude brzy: nic k instalaci, neomezený počet obrazovek. Už teď můžeš Laststream zdarma provozovat na vlastním serveru: jeho kód je veřejný na <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }
