@@ -195,6 +195,16 @@ describe('lastaddon-core par Service Binding', () => {
     assert.equal(sent.headers.get('authorization'), 'Bearer t');
     assert.equal(sent.headers.get('cf-connecting-ip'), null);
   });
+  it('transmet l’opérateur et le pays du client (request.cf) pour la page des clés bêta', async () => {
+    const core = okCore();
+    const req = new Request('https://laststream.example/user/beta/keys', { headers: { 'x-laststream-client-asn': '1' } });
+    Object.defineProperty(req, 'cf', { value: { asn: 3215, asOrganization: 'Orange S.A. é', country: 'FR' } });
+    await worker.fetch(req, makeEnv(core));
+    const sent = core.calls[0];
+    assert.equal(sent.headers.get('x-laststream-client-asn'), '3215');
+    assert.equal(decodeURIComponent(sent.headers.get('x-laststream-client-asorg')), 'Orange S.A. é');
+    assert.equal(sent.headers.get('x-laststream-client-country'), 'FR');
+  });
   it('un 4xx de core est restitué tel quel', async () => {
     const res = await call(makeEnv(okCore(401)), '/user/login', { method: 'POST' });
     assert.equal(res.status, 401);

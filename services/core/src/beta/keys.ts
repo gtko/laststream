@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { SqlDb } from '../user/sql.js';
+import { type BetaSignal, canonicalMailbox, isThrowawayDomain, SIGNAL_TTL_DAYS } from './guard.js';
 
 /**
  * Clés d'invitation de la bêta (LAST-1712) : un stock limité de clés, demandées depuis le site (laststream.app/beta/),
@@ -7,9 +8,11 @@ import type { SqlDb } from '../user/sql.js';
  * « Rejoindre » de l'app, comme un lien payé. Non utilisée à son échéance, elle retourne dans le stock.
  */
 
-/** Durée de validité d'une clé non utilisée : 1 an. */
-export const BETA_KEY_TTL_DAYS = 365;
-const TTL_MS = BETA_KEY_TTL_DAYS * 24 * 3600 * 1000;
+/** Durée de validité d'une clé non activée : 72 h, puis elle retourne dans le stock (règle de gregoire, 2026-12-03). */
+export const BETA_KEY_TTL_HOURS = 72;
+const TTL_MS = BETA_KEY_TTL_HOURS * 3600 * 1000;
+/** Accès offert par une clé activée (compte créé avec elle) : 1 an. */
+export const BETA_ACCESS_MONTHS = 12;
 /** Délai minimal entre deux envois de la même clé (une adresse ne peut pas être inondée). */
 const RESEND_AFTER_MS = 10 * 60 * 1000;
 
@@ -37,38 +40,23 @@ export function canonicalInviteCode(code: string): string {
   return BETA_KEY_LOOSE.test(code) ? code.toUpperCase() : code;
 }
 
-/** Domaines d'adresses jetables les plus courants : une clé par personne, pas par boîte temporaire. */
-const DISPOSABLE = new Set([
-  '10minutemail.com', '10minutemail.net', 'guerrillamail.com', 'guerrillamail.net', 'guerrillamail.org', 'sharklasers.com', 'grr.la',
-  'mailinator.com', 'mailinator.net', 'maildrop.cc', 'yopmail.com', 'yopmail.fr', 'yopmail.net', 'tempmail.com', 'temp-mail.org',
-  'temp-mail.io', 'tempmail.net', 'tempmailo.com', 'throwawaymail.com', 'trashmail.com', 'trashmail.net', 'getnada.com', 'nada.email',
-  'dispostable.com', 'fakeinbox.com', 'mailnesia.com', 'mintemail.com', 'mohmal.com', 'emailondeck.com', 'moakt.com', 'tmpmail.org',
-  'tmpmail.net', 'spamgourmet.com', 'mytemp.email', 'burnermail.io', 'mailcatch.com', 'inboxkitten.com', 'tempr.email', 'discard.email',
-  'jetable.org', 'mail-temporaire.fr', 'tempinbox.com', 'emailfake.com', 'crazymailing.com', 'tmail.ws', 'harakirimail.com',
-]);
-
 const EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
 
 export interface NormalizedEmail {
   /** Adresse d'envoi (telle que saisie, en minuscules). */
   email: string;
-  /** Clé d'unicité : sans « +suffixe », sans points pour Gmail. Deux écritures de la même boîte donnent la même clé. */
+  /** Clé d'unicité : sans « +suffixe », sans points pour Gmail, domaines alias ramenés au principal (voir canonicalMailbox). */
   key: string;
 }
 
-/** Adresse valide et acceptée, ou undefined (mal formée, trop longue, domaine jetable). */
+/** Adresse valide et acceptée, ou undefined (mal formée, trop longue, domaine jetable ou relais d'alias). */
 export function normalizeEmail(raw: unknown): NormalizedEmail | undefined {
   if (typeof raw !== 'string') return undefined;
   const email = raw.trim().toLowerCase();
   if (email.length > 254 || !EMAIL.test(email)) return undefined;
   const at = email.lastIndexOf('@');
-  let local = email.slice(0, at);
-  let domain = email.slice(at + 1);
-  if (DISPOSABLE.has(domain)) return undefined;
-  const plus = local.indexOf('+');
-  if (plus >= 0) local = local.slice(0, plus);
-  if (domain === 'googlemail.com') domain = 'gmail.com';
-  if (domain === 'gmail.com') local = local.replaceAll('.', '');
+  if (isThrowawayDomain(email.slice(at + 1))) return undefined;
+  const { local, domain } = canonicalMailbox(email.slice(0, at), email.slice(at + 1));
   if (local === '') return undefined;
   return { email, key: `${local}@${domain}` };
 }
@@ -123,15 +111,22 @@ export type BetaKeyResult =
   /** Plus de clé : l'adresse est en liste d'attente, sa clé partira à la prochaine ouverture. */
   | { status: 'waitlisted' }
   /** Plus de clé et liste d'attente pleine. */
-  | { status: 'sold_out' };
+  | { status: 'sold_out' }
+  /** Un appareil, une connexion ou une empreinte déjà liés à une autre adresse : une clé par personne. */
+  | { status: 'duplicate'; kind: BetaSignal['kind'] };
 
 /**
  * Attribue une clé à une adresse (une transaction : le stock ne peut pas être dépassé par deux demandes simultanées).
  * Même adresse, clé encore valable : la même clé est renvoyée. Clé expirée : une nouvelle est tirée s'il reste du stock.
  */
-export function requestBetaKey(db: SqlDb, input: { email: NormalizedEmail; lang: string; total: number; now: string }): BetaKeyResult {
+export function requestBetaKey(
+  db: SqlDb,
+  input: { email: NormalizedEmail; lang: string; total: number; now: string; signals?: readonly BetaSignal[] },
+): BetaKeyResult {
   return db.transaction((): BetaKeyResult => {
     const nowMs = Date.parse(input.now);
+    const signals = input.signals ?? [];
+    db.prepare('DELETE FROM beta_guards WHERE expires_at <= ?').run(nowMs);
     const row = db
       .prepare(
         `SELECT b.invite_code, b.email, b.email_sent_at, i.used_at, i.revoked_at, i.expires_at
@@ -149,6 +144,10 @@ export function requestBetaKey(db: SqlDb, input: { email: NormalizedEmail; lang:
         return { status: 'send', code: String(row.invite_code), email: input.email.email, fresh: false, expiresAt };
       }
     }
+    // Une personne, une clé : l'appareil, la connexion ou l'empreinte ont déjà servi pour une autre adresse.
+    // Contrôlé après le renvoi ci-dessus : redemander l'envoi de sa propre clé reste possible depuis n'importe où.
+    const clash = betaGuardClash(db, input.email.key, signals, nowMs);
+    if (clash !== undefined) return { status: 'duplicate', kind: clash };
     // Les adresses arrivées avant passent d'abord : une clé libre leur est promise.
     const own = db.prepare('SELECT created_at FROM beta_waitlist WHERE email_key = ?').get(input.email.key);
     const ahead =
@@ -160,12 +159,33 @@ export function requestBetaKey(db: SqlDb, input: { email: NormalizedEmail; lang:
         if (waitingCount(db) >= MAX_BETA_WAITLIST) return { status: 'sold_out' };
         db.prepare('INSERT INTO beta_waitlist (email_key, email, lang, created_at) VALUES (?, ?, ?, ?)').run(input.email.key, input.email.email, input.lang, input.now);
       }
+      recordBetaGuards(db, input.email.key, signals, nowMs);
       return { status: 'waitlisted' };
     }
     db.prepare('DELETE FROM beta_waitlist WHERE email_key = ?').run(input.email.key);
+    recordBetaGuards(db, input.email.key, signals, nowMs);
     const { code, expiresAt } = issueKey(db, { emailKey: input.email.key, email: input.email.email, lang: input.lang, now: input.now, sentAt: input.now });
     return { status: 'send', code, email: input.email.email, fresh: true, expiresAt };
   });
+}
+
+/** Premier signal déjà lié à une autre adresse (et pas encore échu), ou undefined. */
+function betaGuardClash(db: SqlDb, emailKey: string, signals: readonly BetaSignal[], nowMs: number): BetaSignal['kind'] | undefined {
+  for (const s of signals) {
+    const row = db.prepare('SELECT 1 AS x FROM beta_guards WHERE kind = ? AND hash = ? AND email_key <> ? AND expires_at > ? LIMIT 1').get(s.kind, s.hash, emailKey, nowMs);
+    if (row !== undefined) return s.kind;
+  }
+  return undefined;
+}
+
+/** Lie les signaux (hachés) d'une demande à son adresse, pour la durée propre à chacun. */
+function recordBetaGuards(db: SqlDb, emailKey: string, signals: readonly BetaSignal[], nowMs: number): void {
+  for (const s of signals) {
+    db.prepare(
+      `INSERT INTO beta_guards (kind, hash, email_key, expires_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT (kind, hash, email_key) DO UPDATE SET expires_at = excluded.expires_at`,
+    ).run(s.kind, s.hash, emailKey, nowMs + SIGNAL_TTL_DAYS[s.kind] * 24 * 3600 * 1000);
+  }
 }
 
 /** Tire une clé pour une adresse (ou remplace sa clé expirée). `sentAt` null : l'e-mail reste à envoyer. */
