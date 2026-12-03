@@ -40,6 +40,9 @@ describe('garde réseau : liste blanche', () => {
     expect(demoAllows(`${BASE}/CFG/lt/meta/movie/550`, 'GET', b)).toBe(true);
     expect(demoAllows(`${BASE}/CFG/lt/tv/channels`, 'GET', b)).toBe(true);
     expect(demoAllows(`${BASE}/assets/index-abc.js`, 'GET', b)).toBe(true);
+    expect(demoAllows(`${BASE}/demo/media/tears-of-steel-fr.srt`, 'GET', b)).toBe(true); // films libres (LAST-1751)
+    expect(demoAllows(`${BASE}/demo/media/tears-of-steel-fr.srt`, 'POST', b)).toBe(false);
+    expect(demoAllows(`${BASE}/demo/x`, 'GET', b)).toBe(false);
     expect(demoAllows(`${BASE}/`, 'GET', b)).toBe(true);
     expect(demoAllows('https://image.tmdb.org/t/p/w500/a.jpg', 'GET', b)).toBe(true);
     expect(demoAllows('/src/main.js', 'GET', b, true)).toBe(true);

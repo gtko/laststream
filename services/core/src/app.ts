@@ -33,6 +33,7 @@ import { installCacheCounters } from './metrics/index.js';
 import { registerStreamingProxy } from './streaming-proxy.js';
 import { registerAvatarRoutes } from './routes/avatars.js';
 import { registerUiRoutes } from './ui.js';
+import { registerDemoMediaRoutes } from './routes/demo-media.js';
 import { createRateLimiter } from './rate-limit.js';
 import { createSharedLimiter, type SharedLimitName } from './rate-limit-shared.js';
 import { isRecord } from './sources/http.js';
@@ -318,6 +319,9 @@ export function createApp(deps: AppDeps): App {
   // Avatars par collections : R2 sous Workers, dossier ou relais sous Node. Avant l'interface web (pas de repli sur index.html).
   const avatars = platform().avatarAssets;
   if (avatars !== undefined) registerAvatarRoutes(app, avatars);
+  // Films libres du mode démo (R2 sous Workers) : avant l'interface web, comme les avatars.
+  const demoMedia = platform().demoMedia;
+  if (demoMedia !== undefined) registerDemoMediaRoutes(app, demoMedia);
   closers.set(app, () => {
     stopEveningTicker?.();
     closeLtRoutes(app);

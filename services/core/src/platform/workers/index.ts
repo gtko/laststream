@@ -9,6 +9,7 @@ import { workersScheduler } from './scheduler.js';
 import { createR2TvBlobs, refreshTvFromEnv } from './tv-store.js';
 import { createR2MetaAdmin, createR2MetaBlobs, createR2RowBlobs } from './meta-blobs.js';
 import { createR2AvatarAssets } from './avatar-assets.js';
+import { createR2DemoMedia } from './demo-media.js';
 import { platformInstalled, setPlatform } from '../index.js';
 import { createWorkersUiAssets } from './ui-assets.js';
 import { createDurableObjectPartyBackend } from './party-backend.js';
@@ -52,6 +53,7 @@ export function createWorkersPlatform(env: WorkerEnv): Platform {
     metaBlobs: env.META === undefined ? undefined : createR2MetaBlobs(env.META),
     metaAdmin: env.META === undefined ? undefined : createR2MetaAdmin(env.META),
     avatarAssets: env.AVATARS === undefined ? undefined : createR2AvatarAssets(env.AVATARS),
+    demoMedia: env.DEMO_MEDIA === undefined ? undefined : createR2DemoMedia(env.DEMO_MEDIA),
     rowBlobs: env.META === undefined ? undefined : createR2RowBlobs(env.META),
     tvStore:
       env.TV === undefined

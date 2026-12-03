@@ -1,7 +1,9 @@
 /* Session de lecture : s'ouvre tout de suite (écran de chargement), cherche et choisit la source à l'intérieur du lecteur,
  * choisit le moteur, suit la progression, saute les génériques, bascule sur une autre copie en cas d'échec, gère pistes
  * audio, sous-titres (calage compris), épisodes. L'interface est dans ui.js et panels.js. */
-import { DEMO_BLOCKED_MSG, isDemo } from '../data/demo';
+import { isDemo } from '../data/demo';
+import { DEMO_FREE_ONLY_MSG, demoFilmFor, demoMediaUrl } from '../data/demoMedia';
+import { getBase } from '../data/config';
 import { toast } from '../ui/dom.js';
 import { getAutoplay } from '../data/prefs';
 import { measureBandwidthKbps } from '../data/sources';
@@ -38,7 +40,7 @@ export { remoteControl, remoteSnapshot } from './sessionRemote.js';
 
 /** Lance le lecteur sur `view` (sources déjà connues, par exemple choisies dans un tiroir). */
 export async function startSession(request, views, view, opts = {}) {
-  if (isDemo()) { toast(DEMO_BLOCKED_MSG); return undefined; }
+  if (isDemo()) { toast(DEMO_FREE_ONLY_MSG); return undefined; } // démo : seuls les films libres, par le bouton « Lecture »
   await initSession(request, views, view, opts);
   return continueWith(view, opts);
 }
@@ -51,7 +53,9 @@ export async function startSession(request, views, view, opts = {}) {
  * le sélecteur s'ouvre dans un panneau du lecteur. « Annuler » ramène à la fiche.
  */
 export async function playBest(request, opener, opts = {}) {
-  if (isDemo()) { toast(DEMO_BLOCKED_MSG); return; } // mode démo : aucune recherche de source ni lecture
+  // Mode démo : aucune recherche de source ; seuls les films libres de la démo se lisent (LAST-1751).
+  const demoFilm = isDemo() ? demoFilmFor(request.key) : null;
+  if (isDemo() && !demoFilm) { toast(DEMO_FREE_ONLY_MSG); return; }
   // « Précédemment » (LAST-1724) : reprise d'une série après une longue pause, rappel sans spoiler avant l'épisode.
   // Fenêtre fermée : rien n'est lancé. Jamais en salon, au choix d'une source, d'un épisode dans le lecteur ni pour un extrait.
   if (request.type === 'tv' && !opts.picker && !opts.prefer && !opts.chosen && !opts.force && !opts.partyLang && opts.resume !== 'none' && opts.startAt == null && prevDue(request.key, request.season, request.episode)) {
@@ -67,6 +71,7 @@ export async function playBest(request, opener, opts = {}) {
   p.clipArmed = false;
   p.launchOpts = opts;
   p.noLaunchCache = !!opts.prefer; // salon : chacun suit la version de l'hôte, sans toucher à la source mémorisée
+  if (demoFilm) { await playDemoFilm(p, demoFilm); return; }
   // Salon : la source choisie dans le salon d'attente est lancée telle quelle, sans seconde recherche (le failover habituel reste).
   if (opts.chosen && (await playChosen(p, request, opts))) return;
   S.ui.setLoading(p.meta.title || t('Lecture'), t('Recherche de la meilleure source…'), loaderExtra(0));
@@ -97,6 +102,22 @@ async function playChosen(p, request, opts) {
   S.ui.setLoading(p.meta.title || t('Lecture'), t('Source choisie dans le salon…'), loaderExtra(2, { source: sourceLine(view) + (view.status === 'cached' ? ' ⚡' : '') }));
   await continueWith(view, { resume: p.resumeMode, notice });
   return true;
+}
+
+/**
+ * Film libre de la démo (LAST-1751) : lu comme une copie locale (pas de course de sources ni de serveur de streaming), depuis
+ * /demo/media/ sur le serveur Laststream, avec ses sous-titres officiels.
+ */
+async function playDemoFilm(p, film) {
+  const base = getBase();
+  p.local = { id: 'demo:' + film.id, platform: 'web', url: demoMediaUrl(base, film.file), filename: film.file, container: 'mp4', quality: '1080p', size: 0, release() {} };
+  p.demoSubs = film.subs.map((s) => ({ id: s.file, url: demoMediaUrl(base, s.file), lang: s.lang, release: film.title }));
+  const view = { ...offlineView(p.local), statusLabel: film.credit, provider: t('Film libre') };
+  p.views = [view];
+  p.ranked = [view];
+  p.pending = [];
+  S.ui.setLoading(p.meta.title || film.title, t('Film libre · lecture directe'), loaderExtra(2, { source: film.credit, steps: [t('Film libre trouvé'), t('Lecture directe'), t('Préparation du fichier')] }));
+  await continueWith(view, { resume: p.resumeMode });
 }
 
 /** Lit la copie téléchargée du titre si elle existe et se lit sur cette plateforme ; faux sinon (la recherche de sources prend le relais). */
@@ -302,7 +323,7 @@ export async function searchAndPlay(p, request, opts) {
 
 /** Lance une source choisie dans le sélecteur de la fiche. */
 export function playSource(request, views, view, opener, opts = {}) {
-  if (isDemo()) { toast(DEMO_BLOCKED_MSG); return Promise.resolve(); }
+  if (isDemo()) { toast(DEMO_FREE_ONLY_MSG); return Promise.resolve(); }
   return startSession(request, views, view, { opener, resume: opts.resume || 'ask' });
 }
 
