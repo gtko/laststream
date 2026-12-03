@@ -75,6 +75,12 @@ const SPOILERS_KEY = 'laststream.hideSpoilers';
 export const getHideSpoilers = (): boolean => read(SPOILERS_KEY) === '1';
 export const setHideSpoilers = (on: boolean): void => write(SPOILERS_KEY, on ? '1' : '0');
 
+// ---- Scènes sensibles (LAST-1736) : valeur brute (JSON) pour la synchro du profil ; lecture et réglage dans sensitivePrefs.ts,
+// hors du démarrage de l'app ----
+const SENSITIVE_KEY = 'laststream.sensitive';
+export const getSensitiveRaw = (): string => read(SENSITIVE_KEY) || '';
+export const setSensitiveRaw = (v: string): void => write(SENSITIVE_KEY, v);
+
 // ---- Lancer la lecture après la bande-annonce (fiche) ----
 const TRAILER_AUTOPLAY_KEY = 'laststream.trailerAutoplay';
 /** Réglage explicite, ou undefined tant qu'il n'a jamais été réglé (le défaut dépend du profil : voir getTrailerAutoplay). */
