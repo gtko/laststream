@@ -24,6 +24,9 @@ export const accountIdParam = z.string().uuid();
 /** Identifiant d'un lien d'invitation (UUID). */
 export const inviteIdParam = z.string().uuid();
 
+/** Adresse normalisée d'une clé bêta (identifiant de la clé dans /admin/beta/keys/:emailKey). */
+export const betaEmailKeyParam = z.string().min(3).max(320).regex(/^[^@\s]+@[^@\s]+$/);
+
 /** Liste des invitations : statut facultatif (toutes par défaut), 100 par page au plus 500. */
 export const inviteListQuery = z.object({
   status: z.enum(['active', 'used', 'expired', 'revoked']).optional(),
