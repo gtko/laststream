@@ -70,6 +70,12 @@ pub const PROPERTIES: &[(&str, PropKind)] = &[
     ("sub-color", PropKind::Text),
     ("sub-back-color", PropKind::Text),
     ("sub-border-color", PropKind::Text),
+    // Mode apprentissage : texte des deux sous-titres, dessinés par la page en un seul bloc sous l'image (mpv ne les affiche
+    // plus lui-même, le second irait en haut de l'image dans une autre police).
+    ("sub-text", PropKind::Text),
+    ("secondary-sub-text", PropKind::Text),
+    ("sub-visibility", PropKind::Flag),
+    ("secondary-sub-visibility", PropKind::Flag),
     // Image (marges : mini-lecteur calé dans une vignette de la page)
     ("keepaspect", PropKind::Flag),
     ("panscan", PropKind::Double),

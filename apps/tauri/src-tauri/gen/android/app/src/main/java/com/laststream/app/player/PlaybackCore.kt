@@ -29,6 +29,8 @@ class PlaybackCore private constructor(private val appContext: Context, val vlc:
         fun tracksChanged()
         fun durationChanged()
         fun tick()
+        /** Le karaoké s'arrête (autre piste de sous-titres, nouveau média) : le calque se vide. */
+        fun karaokeStopped() {}
         fun toast(msg: String)
     }
 
@@ -61,6 +63,14 @@ class PlaybackCore private constructor(private val appContext: Context, val vlc:
     var lastTrackSig = ""
     var audioTracks: List<TrackInfo> = emptyList()
     var subTracks: List<TrackInfo> = emptyList()
+    /** Adresse de chaque piste de sous-titres externe (numéro libVLC → URL), envoyée à la page avec les pistes. */
+    var subUrls: Map<Int, String> = emptyMap()
+    /**
+     * Karaoké (LAST-1729) : piste choisie que le lecteur dessine lui-même ; libVLC ne l'affiche plus (piste -1) mais elle reste
+     * la piste choisie pour la page et le panneau. null : pas de karaoké.
+     */
+    var karaokeSpu: Int? = null
+        private set
     var buffering = false
     var errored = false
     var lastPos = 0.0
@@ -129,6 +139,8 @@ class PlaybackCore private constructor(private val appContext: Context, val vlc:
         externalSubs = r.subtitles
         extMeta = ArrayList()
         embeddedSpuIds = null
+        if (karaokeSpu != null) { karaokeSpu = null; ui?.karaokeStopped() }
+        subUrls = emptyMap()
         defaultsApplied = false
         userPickedSub = false
         endedSent = false
@@ -271,7 +283,7 @@ class PlaybackCore private constructor(private val appContext: Context, val vlc:
         val mAudio = mediaTracks(IMedia.Track.Type.Audio)
         val mText = mediaTracks(IMedia.Track.Type.Text)
         val curAudio = player.audioTrack
-        val curSpu = player.spuTrack
+        val curSpu = karaokeSpu ?: player.spuTrack
         var ai = 0
         audioTracks = audioDesc.filter { it.id >= 0 }.map { d ->
             val mt = mAudio.getOrNull(ai++)
@@ -282,25 +294,45 @@ class PlaybackCore private constructor(private val appContext: Context, val vlc:
         var si = 0
         var extIdx = 0
         val embedded = embeddedSpuIds
+        val urls = HashMap<Int, String>()
         subTracks = spuDesc.filter { it.id >= 0 }.map { d ->
             val isExt = embedded != null && d.id !in embedded
             val ext = if (isExt) extMeta.getOrNull(extIdx++) else null
+            if (ext != null) urls[d.id] = ext.url
             val mt = if (isExt) null else mText.getOrNull(si++)
             val lang = ext?.lang?.let { PlayerLogic.normalizeLang(it) } ?: PlayerLogic.langFromTrackName(d.name).ifEmpty { PlayerLogic.normalizeLang(mt?.language) }
             val label = if (ext != null) ext.label.ifBlank { PlayerLogic.languageName(lang).ifEmpty { "Sous-titres externes" } } + " · externe"
             else PlayerLogic.trackLabel(lang, d.name, mt?.codec ?: "")
             TrackInfo(d.id, label, lang, d.id == curSpu)
         }
+        subUrls = urls
         val sig = audioTracks.joinToString { "${it.id}${it.selected}" } + "|" + subTracks.joinToString { "${it.id}${it.selected}" }
         if (sig != lastTrackSig) {
             lastTrackSig = sig
-            emit("tracks", JSObject().put("audio", tracksJson(audioTracks)).put("subs", tracksJson(subTracks)).also(::tagLoad))
+            emit("tracks", JSObject().put("audio", tracksJson(audioTracks)).put("subs", tracksJson(subTracks, subUrls)).also(::tagLoad))
             ui?.tracksChanged()
         }
     }
 
-    private fun tracksJson(l: List<TrackInfo>): JSONArray = JSONArray().apply {
-        l.forEach { put(JSONObject().put("id", it.id).put("label", it.name).put("lang", it.lang).put("selected", it.selected)) }
+    private fun tracksJson(l: List<TrackInfo>, urls: Map<Int, String> = emptyMap()): JSONArray = JSONArray().apply {
+        l.forEach { t ->
+            put(JSONObject().put("id", t.id).put("label", t.name).put("lang", t.lang).put("selected", t.selected).also { o -> urls[t.id]?.let { o.put("url", it) } })
+        }
+    }
+
+    /**
+     * Karaoké sur la piste externe `url` (si c'est la piste choisie) : libVLC cesse de l'afficher, le lecteur la dessine.
+     * `url` vide : fin du karaoké, libVLC reprend la piste. Renvoie vrai si le karaoké est actif après l'appel.
+     */
+    fun setKaraokeTrack(url: String): Boolean {
+        val chosen = karaokeSpu ?: player.spuTrack
+        val id = if (url.isEmpty()) null else subUrls.entries.firstOrNull { it.value == url }?.key?.takeIf { it == chosen }
+        if (id == karaokeSpu) return id != null
+        karaokeSpu = id
+        player.spuTrack = id?.let { -1 } ?: chosen
+        lastTrackSig = ""
+        refreshTracks()
+        return id != null
     }
 
     fun selectAudio(id: Int, fromUser: Boolean = true) {
@@ -312,7 +344,9 @@ class PlaybackCore private constructor(private val appContext: Context, val vlc:
 
     fun selectSubtitle(id: Int, fromUser: Boolean = true) {
         if (fromUser) userPickedSub = true
-        player.spuTrack = id
+        // Autre piste choisie : le karaoké de l'ancienne s'arrête (la page le relance si la nouvelle s'y prête).
+        if (karaokeSpu != null && karaokeSpu != id) { karaokeSpu = null; ui?.karaokeStopped() }
+        player.spuTrack = if (karaokeSpu != null) -1 else id
         refreshTracks()
         val t = subTracks.firstOrNull { it.id == id }
         if (fromUser) {

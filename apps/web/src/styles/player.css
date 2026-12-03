@@ -109,7 +109,9 @@
 .lp.is-casting .lp-skip, .lp.is-casting .lp-skipno, .lp.is-casting .lp-next, .lp.is-casting .lp-endrow { display: none !important; }
 
 /* Sous-titres : calque propre (taille, position, fond réglables) */
-.lp-subs { position: absolute; left: 6%; right: 6%; bottom: 8%; z-index: 3; text-align: center; pointer-events: none; font-family: var(--ff-body); font-weight: 600; line-height: 1.3; font-size: calc(clamp(18px, 2.6vw, 40px) * var(--subsize, 1)); transition: bottom 0.2s; }
+.lp-subs { position: absolute; left: 6%; right: 6%; bottom: var(--subs-pos, 8%); z-index: 3; text-align: center; pointer-events: none; font-family: var(--ff-body); font-weight: 600; line-height: 1.3; font-size: calc(clamp(18px, 2.6vw, 40px) * var(--subsize, 1)); transition: bottom 0.2s; }
+/* Commandes affichées : le sous-titre remonte au-dessus de la barre du bas (voir aussi player-who.css). */
+.lp.is-ui .lp-subs { bottom: max(var(--subs-pos, 8%), calc(var(--lp-bar-h, 96px) + 10px)); }
 .lp-subs > span { display: inline-block; max-width: 100%; padding: 2px 10px; border-radius: 6px; white-space: pre-wrap; }
 .lp-subs.c-white { color: #fff; }
 .lp-subs.c-yellow { color: #ffe066; }

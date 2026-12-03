@@ -36,7 +36,7 @@ import { applyPicture, closeCompare, preparePicture } from './sessionPicture.js'
 import { S, abortError, audioPreference, badKey, describeView, getCaps, hasEpisodesPanel, miniState, nextRef, sourceLine, storeGet } from './sessionState.js';
 import { refreshAddonThumbs } from './sessionThumbs.js';
 import { refreshUI, syncTicks } from './sessionTick.js';
-import { stopAutoSync, toastBusy } from './sessionTracks.js';
+import { clearSecondary, stopAutoSync, toastBusy } from './sessionTracks.js';
 import { bindEngine } from './sessionUi.js';
 import { castSourceChanged } from './sessionCast.js';
 import { NOTE_NOT_EXTERNAL, externalPlan, openExternal } from './externalScreen.js';
@@ -177,6 +177,7 @@ export async function playView(view, startAt, opts = {}) {
   p.hint = null;
   p.startAt = startAt || 0;
   const s = p.subs;
+  if (p.engine && p.engine.mpvDual) clearSecondary(); // mpv réaffiche ses sous-titres lui-même
   Object.assign(s, { selectedId: null, secondaryId: null, cues2: [], native2: false, shift2: 0, swapped: false, cues: [], nativeCues: [], native: false, external: [], offset: 0, rate: 1, rateId: 'none', shift: 0, rateHint: '', syncKey: '' });
   resetSubsLoad(s); // le chargement des sous-titres de l'ancienne source est périmé : celui de la nouvelle doit pouvoir démarrer
   stopAutoSync();

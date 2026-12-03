@@ -24,6 +24,8 @@ export class TrackApplier {
   private subId: string | null = null;
   private secondaryApplied = false;
   private wantedSecondary = false;
+  /** Mode apprentissage : le sous-titre appliqué est un repli (pas de piste dans la langue apprise au démarrage). */
+  private subFallback = false;
   /** Dernier choix calculé (pour le message de démarrage). */
   pick: TrackPick | null = null;
 
@@ -34,6 +36,7 @@ export class TrackApplier {
     this.subId = null;
     this.secondaryApplied = false;
     this.wantedSecondary = false;
+    this.subFallback = false;
     this.pick = null;
   }
 
@@ -58,6 +61,7 @@ export class TrackApplier {
     if (pick.secondarySubId !== null) { sink.setSecondary(pick.secondarySubId); this.secondaryApplied = true; }
     // Le mode apprentissage attend le second sous-titre (souvent externe) s'il n'est pas encore là.
     this.wantedSecondary = prefs.learn && pick.secondarySubId === null;
+    this.subFallback = pick.subId !== null && pick.learnSubMissing;
     return pick;
   }
 
@@ -66,12 +70,20 @@ export class TrackApplier {
    * sous-titre manquants. Renvoie le choix si quelque chose a été appliqué.
    */
   late(audio: readonly AudioTrack[], subs: readonly SubtitleTrack[], prefs: LangPrefs, ctx: TrackContext, sink: TrackSink): TrackPick | null {
-    if (!this.done || this.manual || (this.subApplied && (this.secondaryApplied || !this.wantedSecondary))) return null;
+    if (!this.done || this.manual || (this.subApplied && !this.subFallback && (this.secondaryApplied || !this.wantedSecondary))) return null;
     // L'audio déjà en lecture sert de référence : un changement manuel d'audio n'est pas rejoué.
     const playing = audio.filter((t) => t.selected);
     const pick = pickTracks(playing.length ? playing : audio, subs, prefs, ctx);
     let changed = false;
     if (!this.subApplied && pick.subId !== null) { sink.setSub(pick.subId); this.subApplied = true; this.subId = pick.subId; changed = true; }
+    // Mode apprentissage : la piste de la langue apprise arrive après coup (sous-titres externes) ; elle remplace le repli
+    // (souvent le français), qui passe en second sous-titre.
+    if (this.subFallback && !pick.learnSubMissing && pick.subId !== null && pick.subId !== this.subId) {
+      sink.setSub(pick.subId);
+      this.subId = pick.subId;
+      this.subFallback = false;
+      changed = true;
+    }
     if (!this.secondaryApplied && this.wantedSecondary && pick.secondarySubId !== null && pick.subId === this.subId) { sink.setSecondary(pick.secondarySubId); this.secondaryApplied = true; changed = true; }
     if (!changed) return null;
     this.pick = pick;

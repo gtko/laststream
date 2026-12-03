@@ -166,3 +166,9 @@ export function lookupWord(raw: string, lang: string, ui: string, signal?: Abort
   p.catch(() => memory.delete(key)); // panne réseau : pas gardée
   return p;
 }
+
+/** Sens à montrer (bulle, carnet) : deux par nature de mot, quatre au plus. Pur. */
+export function sensesLines(e: WordEntry | null): string[] {
+  if (!e) return [];
+  return e.groups.flatMap((g) => g.senses.slice(0, 2).map((s) => (g.pos ? `${g.pos} · ${s}` : s))).slice(0, 4);
+}
