@@ -3,7 +3,7 @@ import { addonUrl, isConfigured } from '../data/config';
 import { wantedSubLang } from '../data/langPrefs';
 import { episodeStreamId } from '../data/sources';
 import { createLevelProbe, levelProbeSupported } from './audiolevel.js';
-import { fetchExternalSubtitles } from './extsubs';
+import { fetchExternalSubtitles, normalizeExternal } from './extsubs';
 import { beginSubsLoad, endSubsLoad, isCurrentSubsLoad } from './subsLoad';
 import { autoSubsToast } from './langPolicy';
 import { learnAnnouncement, secondaryFailureMsg } from './langAnnounce';
@@ -201,6 +201,14 @@ export async function ensureExternalSubs(auto, force) {
   const view = p.view;
   try {
     let params = null;
+    // Film libre de la démo (LAST-1751) : sous-titres officiels servis avec le film, aucune recherche.
+    if (p.demoSubs) {
+      p.subs.external = normalizeExternal({ subtitles: p.demoSubs }, 'Démo');
+      p.subs.loadedFor = view.index;
+      if (p.engine.kind === 'native') { p.engine.addSubtitles(toNativeSubtitles(p.subs.external, wantedSubLang(activeLangPrefs()))); return; }
+      if (auto && p.defaultsDone) lateTracks();
+      return;
+    }
     // Fichier téléchargé : sous-titres de l'addon seulement s'il y a du réseau (jamais le serveur de streaming).
     if (isOfflineView(view) && navigator.onLine === false) return;
     if (p.mediaUrl && !isOfflineView(view) && (await serverAlive())) params = await fetchOpenSubParams(p.mediaUrl);
