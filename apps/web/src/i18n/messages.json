@@ -1006,7 +1006,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Améliorer l’image": [
-  "src/player/panels.js"
+  "src/player/sessionPicture.js"
  ],
  "Analyse de la parole… {seconds} / {target} s de lecture": [
   "src/player/panels.js"
@@ -1050,8 +1050,8 @@
   "src/ui/libraryPage.js"
  ],
  "Anime ancien": [
-  "src/player/panels.js",
-  "src/player/picture.ts"
+  "src/player/picture.ts",
+  "src/player/sessionPicture.js"
  ],
  "Animés": [
   "src/ui/settings-langrules.js",
@@ -1849,6 +1849,7 @@
  "Auto": [
   "src/data/tvBox.ts",
   "src/player/panels.js",
+  "src/player/sessionPicture.js",
   "src/ui/tvControls.js"
  ],
  "Auto : {profile}": [
@@ -3604,7 +3605,6 @@
   "src/ui/forum.js"
  ],
  "Comparer avant / après": [
-  "src/player/panels.js",
   "src/player/sessionPicture.js"
  ],
  "Complet": [
@@ -5922,8 +5922,8 @@
   "src/ui/util.js"
  ],
  "Film ancien": [
-  "src/player/panels.js",
-  "src/player/picture.ts"
+  "src/player/picture.ts",
+  "src/player/sessionPicture.js"
  ],
  "Film de l’année": [
   "src/ui/retro.js"
@@ -9358,8 +9358,8 @@
   "src/ui/admin/shell.js"
  ],
  "Moderne": [
-  "src/player/panels.js",
-  "src/player/picture.ts"
+  "src/player/picture.ts",
+  "src/player/sessionPicture.js"
  ],
  "Modification non enregistrée, réessaie plus tard": [
   "src/player/sessionSocial.js"
