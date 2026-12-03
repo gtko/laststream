@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.143 – 2026-12-03
+
+- Qui est à l'écran : reconnaissance des personnages dessinés et numériques (LAST-1719) (#167) — @gtko
+
 ## v1.0.142 – 2026-12-03
 
 - Effacer une clé bêta et ses traces depuis l'administration (LAST-1747) (#166) — @gtko
