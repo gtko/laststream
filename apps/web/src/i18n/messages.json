@@ -13907,6 +13907,12 @@
  "Synchro assurée par": [
   "src/ui/syncTrakt.js"
  ],
+ "Synchro automatique : pas assez nette sur ce passage. « Synchroniser automatiquement » réessaie sur une scène plus parlée.": [
+  "src/player/sessionKaraoke.js"
+ ],
+ "Synchro automatique impossible : le son de ce fichier ne peut pas être lu à l'avance.": [
+  "src/player/sessionKaraoke.js"
+ ],
  "Synchro de l’historique, de « À regarder plus tard » et de la lecture en cours.": [
   "src/ui/syncTrakt.js"
  ],

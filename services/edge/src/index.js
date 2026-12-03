@@ -66,6 +66,12 @@ function upstreamHeaders(request, publicHost, env) {
   if (env.EDGE_SECRET) headers.set('x-laststream-edge', env.EDGE_SECRET);
   const clientIp = request.headers.get('cf-connecting-ip');
   if (clientIp) headers.set('x-laststream-client-ip', clientIp);
+  // Opérateur et pays du client (page des clés bêta : refus des VPN, de Tor et des hébergeurs) : lus dans request.cf,
+  // crus par lastAddon seulement avec le secret du relais. Le nom de l'opérateur est encodé (en-tête ASCII).
+  const cf = request.cf;
+  if (cf && typeof cf.asn === 'number') headers.set('x-laststream-client-asn', String(cf.asn));
+  if (cf && typeof cf.asOrganization === 'string') headers.set('x-laststream-client-asorg', encodeURIComponent(cf.asOrganization.slice(0, 200)));
+  if (cf && typeof cf.country === 'string') headers.set('x-laststream-client-country', cf.country.slice(0, 2));
   headers.set('x-forwarded-proto', 'https');
   headers.set('x-forwarded-host', publicHost);
   return headers;
