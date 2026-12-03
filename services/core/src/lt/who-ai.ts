@@ -20,7 +20,7 @@ import { tmdbGet } from './providers.js';
  * Hydrogen, plus malin, coûte environ 0,7 centime : avec lui, la limite de 5 par jour dépasserait ce plafond (régler
  * AI_WHO_ACCOUNT_DAILY à 1 au plus, et encore : 365 questions ≈ 2,5 $).
  */
-export const WHO_AI_MODEL_DEFAULT = 'google/gemini-3.1-flash-lite';
+const WHO_AI_MODEL_DEFAULT = 'google/gemini-3.1-flash-lite';
 /**
  * Questions par compte et par jour UTC (variable AI_WHO_ACCOUNT_DAILY). Les réponses en cache ne comptent pas. Au pire,
  * 5 × 365 questions à ~0,09 centime : ~1,6 $ par an, sous les 2 €.
@@ -84,7 +84,7 @@ function intEnv(name: string, fallback: number): number {
 }
 
 /** Modèle choisi : variable AI_WHO_MODEL (identifiant OpenRouter), sinon Gemini 4 Hydrogen. */
-export function whoAiModel(): string {
+function whoAiModel(): string {
   const raw = runtimeEnv().get('AI_WHO_MODEL')?.trim() ?? '';
   return /^[\w.~-]+\/[\w.:-]+$/.test(raw) ? raw : WHO_AI_MODEL_DEFAULT;
 }

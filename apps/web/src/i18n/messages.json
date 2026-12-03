@@ -4339,6 +4339,9 @@
  "Demande refusée": [
   "src/ui/socialSidebar.js"
  ],
+ "Demander à l’IA": [
+  "src/player/whoView.ts"
+ ],
  "Demander à rejoindre": [
   "src/ui/parties.js",
   "src/ui/socialCard.js"
@@ -4498,6 +4501,9 @@
  ],
  "Disney+ jeunesse": [
   "src/data/rows.ts"
+ ],
+ "Disparu à {n} ans": [
+  "src/player/whoView.ts"
  ],
  "Disponibilités : JustWatch via TMDB": [
   "src/ui/fiche.js"
@@ -5359,6 +5365,9 @@
  ],
  "Envoi vers le Chromecast impossible": [
   "src/player/sessionCast.js"
+ ],
+ "Envoie cette image à l’IA de Google (Gemini) pour cette question seulement.": [
+  "src/player/whoView.ts"
  ],
  "Envoi…": [
   "src/player/markbar.ts",
@@ -8578,6 +8587,12 @@
  "L’API TV n’est pas encore branchée sur ce serveur.": [
   "src/ui/admin/common.js"
  ],
+ "L’IA ne répond pas pour l’instant. Réessaie dans un moment.": [
+  "src/player/whoView.ts"
+ ],
+ "L’IA regarde l’image…": [
+  "src/player/whoView.ts"
+ ],
  "L’abonnement de soutien couvre tout ton foyer. Laststream ne fournit aucune extension Stremio : tes sources restent les tiennes. Le code est public sur": [
   "src/ui/subscribe-ui.js"
  ],
@@ -9825,6 +9840,9 @@
  "Nuit": [
   "src/data/stats.ts"
  ],
+ "Né en {y}": [
+  "src/player/whoView.ts"
+ ],
  "Né le {birthday} · mort le {deathday} ({a} ans)": [
   "src/ui/person.js"
  ],
@@ -10042,6 +10060,9 @@
   "src/data/avatars.ts"
  ],
  "Page complète de l’acteur": [
+  "src/player/whoView.ts"
+ ],
+ "Page de l’acteur": [
   "src/player/whoView.ts"
  ],
  "Page de {pageHost}. Page vide ? Ouvre-la dans le navigateur.": [
@@ -12433,6 +12454,12 @@
  ],
  "Répondre…": [
   "src/player/messageBubble.ts"
+ ],
+ "Réponse de l’IA": [
+  "src/player/whoView.ts"
+ ],
+ "Réponse de {model}, elle peut se tromper.": [
+  "src/player/whoView.ts"
  ],
  "Réponse d’encodage invalide.": [
   "src/data/configApi.ts"
@@ -14831,6 +14858,9 @@
  "Tu as lancé une séance à plusieurs": [
   "src/ui/pick.js"
  ],
+ "Tu as posé assez de questions à l’IA pour aujourd’hui. Réessaie demain.": [
+  "src/player/whoView.ts"
+ ],
  "Tu as quitté la liste": [
   "src/ui/sharedList.js"
  ],
@@ -15183,6 +15213,9 @@
  ],
  "Un ancien membre": [
   "src/ui/socialConvModel.js"
+ ],
+ "Un autre rôle connu": [
+  "src/player/whoView.ts"
  ],
  "Un de tes genres préférés": [
   "src/ui/taste.js"
@@ -17121,6 +17154,9 @@
  ],
  "{n} ami{v} choisi{v} (de {GROUP_MEMBERS_MIN} à {GROUP_MEMBERS_MAX})": [
   "src/ui/socialConvList.js"
+ ],
+ "{n} ans": [
+  "src/player/whoView.ts"
  ],
  "{n} autre{v} membre{v} (jusqu’à {GROUP_MEMBERS_MAX})": [
   "src/ui/socialConvThread.js"
