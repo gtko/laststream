@@ -348,6 +348,7 @@ function initialSync(track) {
   const s = p.subs;
   const [file, sub] = s.syncKey.split('#');
   const saved = getSubSync(file, sub);
+  s.syncSaved = !!saved;
   if (saved) {
     s.offset = saved.offset;
     s.rate = saved.rate;
@@ -383,6 +384,21 @@ export function stopAutoSync() {
 }
 
 export function startAutoSync() {
+  const p = S.P;
+  // D'abord par le son décodé en avance (web, mpv, libVLC, sans lancer la lecture), sinon par l'écoute de la lecture.
+  p.subs.sync = { state: 'idle', message: tr('Analyse des voix…') };
+  S.ui.refreshPanel();
+  import('./sessionKaraoke.js').then(({ audioSyncNow }) => audioSyncNow(p)).then((r) => {
+    if (S.P !== p) return;
+    if (r === 'applied') return;
+    if (r === 'same') { p.subs.sync = { state: 'idle', message: tr('Les sous-titres sont déjà calés sur les voix.') }; S.ui.refreshPanel(); return; }
+    if (r === 'unsure') { p.subs.sync = { state: 'idle', message: tr('Résultat peu fiable : réessaie sur une scène avec beaucoup de dialogues.') }; S.ui.refreshPanel(); return; }
+    listenAutoSync();
+  }, () => { if (S.P === p) listenAutoSync(); });
+}
+
+/** Synchro par l'écoute de la lecture (WebAudio) : repli quand le fichier ne se lit pas par plages. */
+function listenAutoSync() {
   const p = S.P;
   const sup = levelProbeSupported(S.ui.video);
   if (!sup.ok) { p.subs.sync = { state: 'idle', message: sup.reason }; S.ui.refreshPanel(); return; }
