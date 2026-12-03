@@ -232,6 +232,9 @@ export const getTimeline = (id: string, limit?: number) =>
 export const listInvites = (q: { status?: InviteStatus; limit?: number } = {}) =>
   adminCall<{ invites: AdminInvite[] }>('/invites', { query: { ...q } as AdminOptions['query'] });
 export const revokeInvite = (id: string) => adminAction<void>('/invites/' + E(id), { method: 'DELETE' });
+export interface BetaKeyRow { emailKey: string; email: string; createdAt: string; usedAt: string | null; status: 'active' | 'used' | 'expired' | 'revoked'; guards: number }
+export const listBetaKeys = () => adminCall<{ keys: BetaKeyRow[]; waiting: number }>('/beta/keys');
+export const deleteBetaKey = (emailKey: string) => adminAction<void>('/beta/keys/' + E(emailKey), { method: 'DELETE' });
 export const listOnline = () => adminCall<{ accounts: OnlineAccount[] }>('/online');
 
 // ---- Centre de contrôle ----
