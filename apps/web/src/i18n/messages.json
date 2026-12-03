@@ -6039,6 +6039,9 @@
  "Flottantes": [
   "src/party/lobbyModel.ts"
  ],
+ "Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.": [
+  "src/ui/settings.js"
+ ],
  "Fluide": [
   "src/sources/badges.ts"
  ],
@@ -8929,6 +8932,9 @@
  ],
  "Masquer les notes des amis au-delà de ma position": [
   "src/ui/socialProfile.js"
+ ],
+ "Masquer les spoilers": [
+  "src/ui/settings.js"
  ],
  "Masquer son activité": [
   "src/ui/socialCard.js"
@@ -12726,6 +12732,12 @@
  ],
  "Révoqués": [
   "src/ui/admin/users.js"
+ ],
+ "Révéler": [
+  "src/ui/ficheSections.js"
+ ],
+ "Révéler le résumé de {code}": [
+  "src/ui/ficheSections.js"
  ],
  "Réécouter la réplique": [
   "src/ui/words.js"
