@@ -4481,6 +4481,12 @@
  "Descendre {name}": [
   "src/ui/settings-media.js"
  ],
+ "Dessin animé : je ne reconnais pas les visages dessinés. Le casting du titre montre les personnages et leurs voix.": [
+  "src/player/sessionWho.js"
+ ],
+ "Dessin animé : je ne reconnais pas les visages dessinés. Voici les personnages et leurs voix.": [
+  "src/player/whoView.ts"
+ ],
  "Dessins animés": [
   "src/data/kid.ts",
   "src/data/rows.ts",
@@ -10550,6 +10556,7 @@
  "Personnages": [
   "src/data/avatars.ts",
   "src/player/panels.js",
+  "src/player/whoView.ts",
   "src/ui/avatar-studio.js"
  ],
  "Personnages populaires": [
@@ -15838,6 +15845,9 @@
  "Voisin de {from}, que tu aimes": [
   "src/ui/taste.js"
  ],
+ "Voix : {name}": [
+  "src/player/whoView.ts"
+ ],
  "Volume": [
   "index.html",
   "src/player/ui.js",
@@ -17009,6 +17019,9 @@
  "voisin de {from}": [
   "src/ui/taste.js"
  ],
+ "voix de {role}": [
+  "src/player/whoView.ts"
+ ],
  "vérifie le lien.": [
   "src/ui/addonConfig.js"
  ],
@@ -17548,6 +17561,9 @@
  ],
  "{requests} sur {name}": [
   "src/ui/admin/pilotage.js"
+ ],
+ "{role}, voix de {name}, voir sa filmographie": [
+  "src/player/whoView.ts"
  ],
  "{rpm} / min": [
   "src/ui/admin/platform.js"

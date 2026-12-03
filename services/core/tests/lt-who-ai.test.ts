@@ -73,6 +73,17 @@ describe('lt/who-ai', () => {
     expect(quotaTakes).toEqual([]);
   });
 
+  it('dessin animé (LAST-1719) : le modèle cherche le personnage et sa voix, pas un visage de comédien', async () => {
+    reply = () => ({ ok: true, castId: 7, actor: 'John Candy', actorNote: 'Sa voix', character: 'Aang', intro: 'C’est Aang.' });
+    const a = (await (await post(body({ animated: true, local: [], face: null }))).json()) as Answer;
+    expect(a.character).toMatchObject({ name: 'Aang' });
+    const text = (JSON.parse(upstream.callsTo(OPENROUTER).at(-1)?.body ?? '{}') as Payload).messages[1]?.content?.[0]?.text ?? '';
+    expect(text).toContain('Œuvre d’animation');
+    await post(body());
+    const live = (JSON.parse(upstream.callsTo(OPENROUTER).at(-1)?.body ?? '{}') as Payload).messages[1]?.content?.[0]?.text ?? '';
+    expect(live).not.toContain('Œuvre d’animation');
+  });
+
   it('acteur hors casting : cherché par son nom ; identifiant inconnu du casting ignoré', async () => {
     reply = () => ({ ok: true, castId: 999, actor: 'Hors Casting', intro: 'Figurant connu.' });
     const a = (await (await post(body())).json()) as Answer;
