@@ -118,6 +118,11 @@ export interface SubSync {
   offset: number;
   /** Rapport de vitesse (1 : aucun). */
   rate: number;
+  /**
+   * Origine : 'hand' (réglé à la main) ou 'auto2' (synchro par le son, calage sur le début de la voix). Les calages plus
+   * anciens n'en ont pas : la synchro automatique les refait (l'ancienne calait souvent les sous-titres en avance).
+   */
+  by?: 'hand' | 'auto2';
 }
 
 const SYNC_KEY = 'laststream.player.subsync';

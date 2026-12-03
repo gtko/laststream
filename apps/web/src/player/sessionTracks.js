@@ -287,9 +287,11 @@ export async function selectSubtitle(id, quiet) {
   nudgeTick();
 }
 
-/** Retire le second sous-titre (et rend à mpv ses deux sous-titres dans l'ordre normal). */
-/** mpv donne le texte des sous-titres (coque récente : `sub-text` observé) ; une coque plus ancienne le refuse. */
-const mpvTextOk = (e) => e.kind === 'mpv' && !!e.p && typeof e.p['sub-text'] === 'string';
+/**
+ * La coque transmet le texte des sous-titres de mpv (`sub-text` observé). Sa capacité `subtitleText` le dit d'emblée ; sinon
+ * le premier texte reçu le prouve (mpv ne l'envoie pas tant qu'aucune piste n'est lue). Une coque ancienne n'en envoie jamais.
+ */
+const mpvTextOk = (e) => e.kind === 'mpv' && !!e.p && !!(e.textOk ||= (e.ipc && e.ipc.info && e.ipc.info.subtitleText === 'true') || typeof e.p['sub-text'] === 'string' || typeof e.p['secondary-sub-text'] === 'string');
 
 /**
  * Mode apprentissage sur mpv : la page dessine les deux sous-titres en un bloc sous l'image (mpv mettrait le second en haut,
@@ -302,9 +304,22 @@ function mpvDual(e, on) {
   e.ipc.send('mpv-set-prop', ['secondary-sub-visibility', !on]);
 }
 
-/** Texte des deux sous-titres lus par mpv quand la page les dessine, null sinon. */
-export const mpvSubTexts = (e) => (e.mpvDual && mpvTextOk(e) ? [String(e.p['sub-text'] || ''), String(e.p['secondary-sub-text'] || '')] : null);
+/**
+ * Texte des deux sous-titres lus par mpv quand la page les dessine, null sinon. Le texte de mpv arrive souvent après le choix du
+ * second sous-titre : la page prend alors le relais (traduction en petit sous la langue apprise, plus en haut de l'image).
+ */
+export function mpvSubTexts(p) {
+  const e = p.engine;
+  const s = p.subs;
+  if (!e.mpvDual && s.secondaryId && (s.native || s.native2) && mpvTextOk(e)) {
+    // Échange fait faute de texte (mpv affichait les deux) : on remet la langue apprise en premier.
+    if (s.swapped) { e.setSubtitleTrack(s.selectedId); e.setSecondarySubtitleTrack(s.secondaryId); s.swapped = false; }
+    mpvDual(e, true);
+  }
+  return e.mpvDual && mpvTextOk(e) ? [String(e.p['sub-text'] || ''), String(e.p['secondary-sub-text'] || '')] : null;
+}
 
+/** Retire le second sous-titre (et rend à mpv ses deux sous-titres dans l'ordre normal). */
 export function clearSecondary() {
   const p = S.P;
   if (!p) return;
@@ -374,7 +389,8 @@ function initialSync(track) {
   const s = p.subs;
   const [file, sub] = s.syncKey.split('#');
   const saved = getSubSync(file, sub);
-  s.syncSaved = !!saved;
+  // Calage gardé tel quel s'il vient de la main ou de la synchro actuelle ; un ancien calage automatique est appliqué puis refait.
+  s.syncSaved = !!saved && (saved.by === 'hand' || saved.by === 'auto2');
   if (saved) {
     s.offset = saved.offset;
     s.rate = saved.rate;
@@ -394,11 +410,12 @@ function initialSync(track) {
   void track;
 }
 
-export function saveSync() {
+/** Mémorise le calage du sous-titre ; `by` : 'auto2' pour la synchro par le son, sinon réglage à la main. */
+export function saveSync(by = 'hand') {
   const s = S.P.subs;
   if (!s.syncKey) return;
   const [file, sub] = s.syncKey.split('#');
-  setSubSync(file, sub, { offset: s.offset, rate: s.rate });
+  setSubSync(file, sub, { offset: s.offset, rate: s.rate, by });
 }
 
 // ---------- Synchronisation automatique (parole ↔ sous-titres) ----------
@@ -449,7 +466,7 @@ export function finishAutoSync() {
     p.subs.offset = Math.round((res.offset - p.subs.shift) * 10) / 10;
     p.subs.rate = res.rate;
     p.subs.rateId = (RATE_CHOICES.find((r) => Math.abs(r.ratio - res.rate) < 1e-4) || RATE_CHOICES[0]).id;
-    saveSync();
+    saveSync('auto2');
     const sign = p.subs.offset > 0 ? '+' : '';
     p.subs.sync = { state: 'idle', message: tr('Calé automatiquement : {sign}{v} s{v2}.', { sign, v: p.subs.offset.toFixed(1).replace('.', ','), v2: (res.rate !== 1 ? ' ' + tr('et vitesse corrigée') : '') }) };
     S.ui.toast(tr('Sous-titres calés ({sign}{v} s)', { sign, v: p.subs.offset.toFixed(1).replace('.', ',') }), 4000);

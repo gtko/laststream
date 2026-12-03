@@ -169,7 +169,7 @@ function readerOf(c) {
 }
 
 /**
- * Synchro automatique : appliquée si le résultat est net et diffère d'au moins 0,6 s du calage en cours (`force` : bouton
+ * Synchro automatique : appliquée si le résultat est net et diffère d’au moins 0,3 s du calage en cours (`force` : bouton
  * du panneau, appliquée dès qu'elle est nette). Renvoie 'applied', 'same', 'unsure' ou 'no-audio'.
  */
 async function autoSync(c, now, force = false) {
@@ -195,8 +195,9 @@ async function autoSync(c, now, force = false) {
     }
     c.checkedAt = now;
     const offset = Math.round((res.offset - s.shift) * 10) / 10;
-    if (Math.abs(offset - s.offset) < (force ? 0.1 : 0.6) && Math.abs(res.rate - s.rate) < 1e-4) {
+    if (Math.abs(offset - s.offset) < (force ? 0.1 : 0.3) && Math.abs(res.rate - s.rate) < 1e-4) {
       c.applied = { offset: s.offset, rate: s.rate };
+      if (!force && (s.offset !== 0 || s.rate !== 1)) saveSync('auto2'); // ancien calage confirmé par la synchro actuelle
       announceSwitch(p, '');
       return 'same';
     }
@@ -205,7 +206,7 @@ async function autoSync(c, now, force = false) {
     s.rate = res.rate;
     s.rateId = (RATE_CHOICES.find((r) => Math.abs(r.ratio - res.rate) < 1e-4) || RATE_CHOICES[0]).id;
     c.applied = { offset: s.offset, rate: s.rate };
-    saveSync();
+    saveSync('auto2');
     const sign = offset > 0 ? '+' : '';
     const v = offset.toFixed(1).replace('.', ',');
     s.sync = { state: 'idle', message: tr('Calé automatiquement sur les voix : {sign}{v} s{v2}.', { sign, v, v2: res.rate !== 1 ? ' ' + tr('et vitesse corrigée') : '' }) };
@@ -225,7 +226,7 @@ async function autoSync(c, now, force = false) {
 /**
  * Vérification pendant la lecture, toutes les 10 minutes de film : un sous-titre d'un autre montage (scène coupée, générique
  * plus long) ou qui dérive lentement se décale en cours de film. On remesure 45 s devant la lecture et on recale en silence
- * (petit message) si l'écart dépasse une demi-seconde. Seulement si le calage vient de la synchro (jamais après un réglage à la main).
+ * (petit message) si l'écart dépasse 0,3 s. Seulement si le calage vient de la synchro (jamais après un réglage à la main).
  */
 async function recheck(c, now) {
   const p = c.p;
@@ -238,10 +239,10 @@ async function recheck(c, now) {
     const model = c.usedModel === true;
     const res = await mod.recheckFromAudio(reader, s.cues, now, cur0, s.rate, { signal: c.abort.signal, cache: voiceCache(p, model), detector: model ? detector : undefined });
     if (cur !== c || !c.applied || s.offset !== c.applied.offset || s.rate !== c.applied.rate) return;
-    if (!syncTrusted(res) || Math.abs(res.offset - cur0) < 0.5) return;
+    if (!syncTrusted(res) || Math.abs(res.offset - cur0) < 0.3) return;
     s.offset = Math.round((res.offset - s.shift) * 10) / 10;
     c.applied = { offset: s.offset, rate: s.rate };
-    saveSync();
+    saveSync('auto2');
     const sign = s.offset > 0 ? '+' : '';
     S.ui.toast(tr('Sous-titres recalés sur les voix ({sign}{v} s)', { sign, v: s.offset.toFixed(1).replace('.', ',') }), 3500);
     S.ui.refreshPanel();
@@ -422,7 +423,7 @@ function nativeSyncOnly(p, e) {
       if (natSync !== n || !syncTrusted(res) || Math.abs(res.rate - 1) > 1e-4) return;
       const delay = Math.round(res.offset * 10) / 10;
       e.setSubtitleDelay(delay * 1000);
-      if (Math.abs(delay) >= 0.6) {
+      if (Math.abs(delay) >= 0.3) {
         const sign = delay > 0 ? '+' : '';
         S.ui.toast(tr('Sous-titres recalés sur les voix ({sign}{v} s)', { sign, v: delay.toFixed(1).replace('.', ',') }), 6000, {
           label: tr('Annuler'),

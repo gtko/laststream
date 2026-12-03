@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.141 – 2026-12-03
+
+- LAST-1746 Learning mode: translation small under the learned subtitle (#165) — @gtko
+- LAST-1742 Sous-titres calés sur le début de la voix (plus en avance) (#164) — @gtko
+
+## v1.0.140 – 2026-12-03
+
+- Qui est à l'écran : dessins animés, personnages et voix au lieu de visages (LAST-1719) (#163) — @gtko
+
 ## v1.0.139 – 2026-12-03
 
 - LAST-1742 Synchro des sous-titres par le modèle de voix du karaoké (#162) — @gtko
