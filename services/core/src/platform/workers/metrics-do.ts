@@ -145,12 +145,13 @@ export class Metrics extends DurableObject {
   }
 
   /**
-   * Budget quotidien global d'un fournisseur (jour UTC `day`, AAAA-MM-JJ) : consomme une unité si le budget le permet
-   * (true), sinon refuse sans rien consommer (false). Les jours antérieurs, tous fournisseurs confondus, sont purgés.
+   * Budget global d'un fournisseur pour la période `day` (jour UTC AAAA-MM-JJ, ou mois UTC AAAA-MM) : consomme une unité si
+   * le budget le permet (true), sinon refuse sans rien consommer (false). Les périodes antérieures de même sorte (jours ou
+   * mois, distingués par la longueur de la clé), tous fournisseurs confondus, sont purgées.
    */
   quotaTake(provider: string, day: string, budget: number): boolean {
     return this.db.transaction(() => {
-      this.db.prepare('DELETE FROM quota_daily WHERE day < ?').run(day);
+      this.db.prepare('DELETE FROM quota_daily WHERE length(day) = ? AND day < ?').run(day.length, day);
       const row = this.db.prepare('SELECT used FROM quota_daily WHERE provider = ? AND day = ?').get(provider, day);
       const used = row === undefined ? 0 : Number(row.used);
       if (used + 1 > budget) return false;

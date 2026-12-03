@@ -732,8 +732,11 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       }
     }, (e: unknown) => {
       if (sheet !== mine) return;
-      const quota = !!e && typeof e === 'object' && 'status' in e && (e as { status: unknown }).status === 429;
-      content.replaceChildren(el('p', 'lp-who-sheet-text', quota ? tr('Tu as posé assez de questions à l’IA pour aujourd’hui. Réessaie demain.') : tr('L’IA ne répond pas pour l’instant. Réessaie dans un moment.')));
+      const err = (e && typeof e === 'object' ? e : {}) as { status?: unknown; code?: unknown };
+      const msg = err.status !== 429 ? tr('L’IA ne répond pas pour l’instant. Réessaie dans un moment.')
+        : err.code === 'ai_quota_month' ? tr('Tu as utilisé toutes tes questions à l’IA de ce mois. Elles reviennent le 1er du mois prochain.')
+          : tr('Tu as posé assez de questions à l’IA pour aujourd’hui. Réessaie demain.');
+      content.replaceChildren(el('p', 'lp-who-sheet-text', msg));
     });
   }
 
