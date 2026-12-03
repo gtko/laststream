@@ -645,8 +645,10 @@
  "today": "ਅੱਜ",
  "Soon": "ਜਲਦੀ",
  "Soon<span class=\"prix-dot\">.</span>": "ਜਲਦੀ<span class=\"prix-dot\">.</span>",
- "Paid offer": "ਭੁਗਤਾਨ ਵਾਲੀ ਪੇਸ਼ਕਸ਼",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream ਔਨਲਾਈਨ ਦੀ ਭੁਗਤਾਨ ਵਾਲੀ ਪੇਸ਼ਕਸ਼ ਜਲਦੀ ਆ ਰਹੀ ਹੈ, ਪੂਰੇ ਘਰ ਲਈ। ਕੋਡ ਜਨਤਕ ਹੀ ਰਹਿੰਦਾ ਹੈ: ਕੋਈ ਵੀ ਹੁਣੇ ਹੀ ਇਸਨੂੰ ਘਰ ਚਲਾ ਸਕਦਾ ਹੈ।",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "ਸਾਈਨ-ਅੱਪ ਸਿਰਫ਼ ਸੱਦੇ ਨਾਲ ਹੁੰਦਾ ਹੈ। ਜਿਸਨੇ ਤੁਹਾਨੂੰ Laststream ਬਾਰੇ ਦੱਸਿਆ, ਉਸ ਤੋਂ ਰੈਫ਼ਰਲ ਟਿਕਟ ਮੰਗੋ: ਹਰ ਖਾਤੇ ਕੋਲ 2 ਹੁੰਦੀਆਂ ਹਨ।",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "ਔਨਲਾਈਨ ਸੇਵਾ ਦੀ ਭੁਗਤਾਨ ਵਾਲੀ ਪੇਸ਼ਕਸ਼ ਜਲਦੀ ਆ ਰਹੀ ਹੈ। ਤੁਸੀਂ ਹੁਣੇ ਹੀ ਆਪਣੇ ਸਰਵਰ 'ਤੇ Laststream ਮੁਫ਼ਤ ਚਲਾ ਸਕਦੇ ਹੋ: ਇਸਦਾ ਕੋਡ <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> 'ਤੇ ਜਨਤਕ ਹੈ।"
+ "Cloud offer": "ਕਲਾਊਡ ਪੇਸ਼ਕਸ਼",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "ਸਭ ਕੁਝ ਕਲਾਊਡ ਵਿੱਚ: ਨਾ ਕੁਝ ਇੰਸਟਾਲ ਕਰਨਾ, ਨਾ ਸੰਭਾਲਣਾ।",
+ "Unlimited screens, for the whole household.": "ਬੇਅੰਤ ਸਕ੍ਰੀਨਾਂ, ਪੂਰੇ ਘਰ ਲਈ।",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream ਦੀ ਕਲਾਊਡ ਪੇਸ਼ਕਸ਼ ਜਲਦੀ ਆ ਰਹੀ ਹੈ: ਕੁਝ ਇੰਸਟਾਲ ਨਹੀਂ ਕਰਨਾ, ਬੇਅੰਤ ਸਕ੍ਰੀਨਾਂ। ਕੋਡ ਜਨਤਕ ਹੀ ਰਹਿੰਦਾ ਹੈ: ਕੋਈ ਵੀ ਹੁਣੇ ਹੀ ਇਸਨੂੰ ਘਰ ਚਲਾ ਸਕਦਾ ਹੈ।",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream ਦੀ ਕਲਾਊਡ ਪੇਸ਼ਕਸ਼ ਜਲਦੀ ਆ ਰਹੀ ਹੈ: ਕੁਝ ਇੰਸਟਾਲ ਨਹੀਂ ਕਰਨਾ, ਬੇਅੰਤ ਸਕ੍ਰੀਨਾਂ। ਤੁਸੀਂ ਹੁਣੇ ਹੀ ਆਪਣੇ ਸਰਵਰ 'ਤੇ Laststream ਮੁਫ਼ਤ ਚਲਾ ਸਕਦੇ ਹੋ: ਇਸਦਾ ਕੋਡ <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> 'ਤੇ ਜਨਤਕ ਹੈ।"
 }

@@ -41,6 +41,7 @@ import { choosePicture, closeCompare, isComparing, openCompare, pictureHtml, pic
 import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
 import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';
+import { chapterKey, chaptersOn, toggleChapters } from './chapterHub.js';
 import { allSubtitleTracks, clearSecondary, effectiveSubMode, ensureExternalSubs, finishAutoSync, forceTranscoding, saveSync, selectSecondary, selectSubtitle, startAutoSync, stopAutoSync, trackContext, transcodeAction } from './sessionTracks.js';
 import { closeWho, isWhoOpen, openPerson, playerCast, toggleWho, toggleWhoAuto, whoAutoEnabled, whoAvailable, whoKey } from './sessionWho.js';
 import { isMusicOpen, musicKey, toggleMusic } from './sessionMusic.js';
@@ -337,6 +338,7 @@ export function onAction(act, data) {
       break;
     case 'picture-compare': S.ui.closePanel(true); openCompare(); break;
     case 'whoauto': toggleWhoAuto(); S.ui.refreshPanel(); break;
+    case 'chapters': toggleChapters(); break;
     case 'thumbs': storeSet(THUMBS_KEY, storeGet(THUMBS_KEY) === '0' ? '1' : '0'); S.thumbs.cancel(); cancelAddonThumb(); S.ui.refreshPanel(); break;
     case 'aspect': S.P.aspect = data.val; S.ui.video.style.objectFit = data.val; S.ui.refreshPanel(); break;
     case 'miniexit': storeSet(MINI_ON_EXIT_KEY, miniOnExitEnabled(storeGet(MINI_ON_EXIT_KEY)) ? '0' : '1'); S.ui.refreshPanel(); break;
@@ -439,7 +441,7 @@ export function panelData(name) {
     if (p.choice) rows.push([tr('Moteur'), p.choice.label]);
     if (p.audioMode) rows.push([tr('Son'), { html: '<b class="lp-tag ' + (p.audioMode === 'app' ? 'is-sync' : 'is-warn') + '">' + (p.audioMode === 'app' ? tr('Décodé par l’app') : tr('Sans son')) + '</b>' }]);
     return {
-      rate: st.rate, source: rows, aspect: p.aspect, thumbs: storeGet(THUMBS_KEY) !== '0', whoAuto: whoAutoEnabled(), whoAvailable: whoAvailable(p), thumbsAvailable: thumbSourceOf(p).mode !== 'none', autoPip: storeGet(AUTOPIP_KEY) === '1', pipAvailable: p.engine.supportsPip(), autoPipAvailable: p.engine.kind !== 'mpv' && p.engine.supportsPip(),
+      rate: st.rate, source: rows, aspect: p.aspect, thumbs: storeGet(THUMBS_KEY) !== '0', whoAuto: whoAutoEnabled(), chapters: chaptersOn(), whoAvailable: whoAvailable(p), thumbsAvailable: thumbSourceOf(p).mode !== 'none', autoPip: storeGet(AUTOPIP_KEY) === '1', pipAvailable: p.engine.supportsPip(), autoPipAvailable: p.engine.kind !== 'mpv' && p.engine.supportsPip(),
       miniAvailable: canMinimize(), miniOnExit: miniOnExitEnabled(storeGet(MINI_ON_EXIT_KEY)),
       canMark: markAllowed(p),
       night: nightStored(), nightState: p.engine.nightState ? p.engine.nightState() : 'off',
@@ -553,6 +555,7 @@ export function onKey(e) {
     case 'panel': S.ui.togglePanel(action.name); break;
     case 'mini': if (!minimizePlayer()) S.ui.toast(tr('Réduction indisponible ici')); break;
     case 'next': onAction('next'); break;
+    case 'chapter': chapterKey(action.dir); break;
     case 'back':
       switch (backStep({ panelOpen: !!S.ui.panel, shellFullscreen: !!S.shell && S.shellFullscreen, docFullscreen: !!document.fullscreenElement, shellPip: !!S.shell && S.shellPip })) {
         case 'panel': S.ui.closePanel(); break;

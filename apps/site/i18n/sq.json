@@ -645,8 +645,10 @@
  "today": "sot",
  "Soon": "Së shpejti",
  "Soon<span class=\"prix-dot\">.</span>": "Së shpejti<span class=\"prix-dot\">.</span>",
- "Paid offer": "Oferta me pagesë",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Oferta me pagesë e Laststream online vjen së shpejti, për gjithë familjen. Kodi mbetet publik: kushdo mund ta përdorë që tani në shtëpi.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Regjistrimi bëhet vetëm me ftesë. Kërkoji një biletë rekomandimi personit që të foli për Laststream: çdo llogari ka 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Oferta me pagesë e shërbimit online vjen së shpejti. Mund ta përdorësh që tani Laststream falas në serverin tënd: kodi i tij është publik në <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Oferta në cloud",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Gjithçka në cloud: asgjë për të instaluar apo mirëmbajtur.",
+ "Unlimited screens, for the whole household.": "Ekrane të pakufizuara, për gjithë familjen.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Oferta në cloud e Laststream vjen së shpejti: asgjë për të instaluar, ekrane të pakufizuara. Kodi mbetet publik: kushdo mund ta përdorë që tani në shtëpi.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Oferta në cloud e Laststream vjen së shpejti: asgjë për të instaluar, ekrane të pakufizuara. Mund ta përdorësh që tani Laststream falas në serverin tënd: kodi i tij është publik në <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

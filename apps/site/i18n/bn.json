@@ -645,8 +645,10 @@
  "today": "আজ",
  "Soon": "শীঘ্রই",
  "Soon<span class=\"prix-dot\">.</span>": "শীঘ্রই<span class=\"prix-dot\">.</span>",
- "Paid offer": "পেইড অফার",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream অনলাইনের পেইড অফার শীঘ্রই আসছে, পুরো পরিবারের জন্য। কোড উন্মুক্তই থাকবে: যে কেউ এখনই নিজের বাড়িতে চালাতে পারেন।",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "সাইন-আপ শুধু আমন্ত্রণে। যিনি আপনাকে Laststream-এর কথা বলেছেন, তাঁর কাছে একটি রেফারেল টিকিট চান: প্রতিটি অ্যাকাউন্টে 2টি আছে।",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "অনলাইন সেবার পেইড অফার শীঘ্রই আসছে। আপনি এখনই নিজের সার্ভারে Laststream বিনামূল্যে চালাতে পারেন: এর কোড <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>-এ উন্মুক্ত।"
+ "Cloud offer": "ক্লাউড অফার",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "সবকিছু ক্লাউডে: কিছু ইনস্টল বা রক্ষণাবেক্ষণ করতে হবে না।",
+ "Unlimited screens, for the whole household.": "সীমাহীন স্ক্রিন, পুরো পরিবারের জন্য।",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream-এর ক্লাউড অফার শীঘ্রই আসছে: কিছু ইনস্টল করতে হবে না, সীমাহীন স্ক্রিন। কোড উন্মুক্তই থাকবে: যে কেউ এখনই নিজের বাড়িতে চালাতে পারেন।",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream-এর ক্লাউড অফার শীঘ্রই আসছে: কিছু ইনস্টল করতে হবে না, সীমাহীন স্ক্রিন। আপনি এখনই নিজের সার্ভারে Laststream বিনামূল্যে চালাতে পারেন: এর কোড <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>-এ উন্মুক্ত।"
 }

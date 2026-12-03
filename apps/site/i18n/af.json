@@ -645,8 +645,10 @@
  "today": "vandag",
  "Soon": "Binnekort",
  "Soon<span class=\"prix-dot\">.</span>": "Binnekort<span class=\"prix-dot\">.</span>",
- "Paid offer": "Betaalde aanbod",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Die betaalde aanbod vir Laststream aanlyn kom binnekort, vir die hele huishouding. Die kode bly publiek: enigiemand kan dit reeds tuis laat loop.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registrasie is slegs op uitnodiging. Vra die persoon wat jou van Laststream vertel het vir 'n verwysingskaartjie: elke rekening het 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Die betaalde aanbod vir die aanlyn diens kom binnekort. Jy kan Laststream reeds gratis op jou eie bediener laat loop: die kode is publiek op <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Wolkaanbod",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Alles in die wolk: niks om te installeer of in stand te hou nie.",
+ "Unlimited screens, for the whole household.": "Onbeperkte skerms, vir die hele huishouding.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream se wolkaanbod kom binnekort: niks om te installeer nie, onbeperkte skerms. Die kode bly publiek: enigiemand kan dit reeds tuis laat loop.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream se wolkaanbod kom binnekort: niks om te installeer nie, onbeperkte skerms. Jy kan Laststream reeds gratis op jou eie bediener laat loop: die kode is publiek op <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

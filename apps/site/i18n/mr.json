@@ -645,8 +645,10 @@
  "today": "आज",
  "Soon": "लवकरच",
  "Soon<span class=\"prix-dot\">.</span>": "लवकरच<span class=\"prix-dot\">.</span>",
- "Paid offer": "सशुल्क ऑफर",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream ऑनलाइनची सशुल्क ऑफर लवकरच येत आहे, संपूर्ण घरासाठी. कोड सार्वजनिकच राहतो: कोणीही आत्ताच तो घरी चालवू शकतो.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "नोंदणी फक्त आमंत्रणाने होते. ज्यांनी तुला Laststream बद्दल सांगितले त्यांच्याकडे रेफरल तिकीट माग: प्रत्येक खात्याकडे 2 असतात.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "ऑनलाइन सेवेची सशुल्क ऑफर लवकरच येत आहे. तू आत्ताच Laststream तुझ्या स्वतःच्या सर्व्हरवर मोफत चालवू शकतोस: त्याचा कोड <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> वर सार्वजनिक आहे."
+ "Cloud offer": "क्लाउड ऑफर",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "सर्व काही क्लाउडमध्ये: काहीही इन्स्टॉल किंवा सांभाळायचे नाही.",
+ "Unlimited screens, for the whole household.": "अमर्याद स्क्रीन, संपूर्ण घरासाठी.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream ची क्लाउड ऑफर लवकरच येत आहे: काहीही इन्स्टॉल करायचे नाही, अमर्याद स्क्रीन. कोड सार्वजनिकच राहतो: कोणीही आत्ताच तो घरी चालवू शकतो.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream ची क्लाउड ऑफर लवकरच येत आहे: काहीही इन्स्टॉल करायचे नाही, अमर्याद स्क्रीन. तू आत्ताच Laststream तुझ्या स्वतःच्या सर्व्हरवर मोफत चालवू शकतोस: त्याचा कोड <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> वर सार्वजनिक आहे."
 }

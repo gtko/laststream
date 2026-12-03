@@ -645,8 +645,10 @@
  "today": "ယနေ့",
  "Soon": "မကြာမီ",
  "Soon<span class=\"prix-dot\">.</span>": "မကြာမီ<span class=\"prix-dot\">.</span>",
- "Paid offer": "အခပေး ကမ်းလှမ်းချက်",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream အွန်လိုင်း၏ အခပေး ကမ်းလှမ်းချက် မကြာမီ ရောက်လာမည်၊ အိမ်ထောင်စုတစ်ခုလုံးအတွက်ဖြစ်သည်။ ကုဒ်ကို အများပြည်သူ ဖွင့်ထားဆဲဖြစ်ပြီး မည်သူမဆို ယခုပင် အိမ်တွင် run နိုင်သည်။",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "စာရင်းသွင်းခြင်းသည် ဖိတ်ကြားမှုဖြင့်သာ ဖြစ်သည်။ Laststream အကြောင်း ပြောပြခဲ့သူထံမှ ညွှန်းဆိုလက်မှတ် တောင်းပါ — အကောင့်တစ်ခုလျှင် 2 ခုရှိသည်။",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "အွန်လိုင်းဝန်ဆောင်မှု၏ အခပေး ကမ်းလှမ်းချက် မကြာမီ ရောက်လာမည်။ ကိုယ်ပိုင်ဆာဗာပေါ်တွင် Laststream ကို ယခုပင် အခမဲ့ run နိုင်သည်၊ ကုဒ်သည် <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> တွင် အများပြည်သူ ဖွင့်ထားသည်။"
+ "Cloud offer": "Cloud ကမ်းလှမ်းချက်",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "အားလုံး cloud ပေါ်တွင်ရှိသည် — ထည့်သွင်းရန် သို့မဟုတ် ထိန်းသိမ်းရန် မလိုပါ။",
+ "Unlimited screens, for the whole household.": "မျက်နှာပြင် အကန့်အသတ်မရှိ၊ အိမ်ထောင်စုတစ်ခုလုံးအတွက်။",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream ၏ cloud ကမ်းလှမ်းချက် မကြာမီ ရောက်လာမည် — ထည့်သွင်းရန်မလို၊ မျက်နှာပြင် အကန့်အသတ်မရှိ။ ကုဒ်ကို အများပြည်သူ ဖွင့်ထားဆဲဖြစ်ပြီး မည်သူမဆို ယခုပင် အိမ်တွင် run နိုင်သည်။",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream ၏ cloud ကမ်းလှမ်းချက် မကြာမီ ရောက်လာမည် — ထည့်သွင်းရန်မလို၊ မျက်နှာပြင် အကန့်အသတ်မရှိ။ ကိုယ်ပိုင်ဆာဗာပေါ်တွင် Laststream ကို ယခုပင် အခမဲ့ run နိုင်သည်၊ ကုဒ်သည် <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> တွင် အများပြည်သူ ဖွင့်ထားသည်။"
 }

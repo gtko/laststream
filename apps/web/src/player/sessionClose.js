@@ -1,5 +1,6 @@
 /* Fermeture du lecteur. */
 import { closeCompare } from './sessionPicture.js';
+import { chaptersFlush } from './chapterHub.js';
 import { emitDataEvent } from '../data/events';
 import { showRatePrompt } from '../ui/rate.js';
 import { onWatched } from '../downloads/afterWatch';
@@ -35,6 +36,7 @@ export async function teardown(silent) {
   if (!silent) S.nativeMini = false;
   resetMini();
   saveProgress(true);
+  chaptersFlush(p);
   endCasting(p, 'close'); // fermeture du lecteur : le Chromecast s'arrête aussi (la progression vient d'être écrite)
   stopTicks();
   clearTimeout(p.resumeTimer);
