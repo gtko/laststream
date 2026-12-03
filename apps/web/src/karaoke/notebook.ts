@@ -80,7 +80,7 @@ export function dueCards<T extends Srs>(cards: readonly T[], now: number): T[] {
 }
 
 /** Identifiant d'un mot du carnet : même mot dans la même langue = même carte. */
-export const cardId = (word: string, lang: string): string => `${lang}|${word.toLowerCase()}`;
+const cardId = (word: string, lang: string): string => `${lang}|${word.toLowerCase()}`;
 
 /** PCM flottant (16 kHz) en 16 bits. Pur. */
 export function toInt16(x: Float32Array): Int16Array {
@@ -118,7 +118,7 @@ async function tx<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRe
 }
 
 export const listCards = (): Promise<WordCard[]> => tx('readonly', (s) => s.getAll() as IDBRequest<WordCard[]>);
-export const getCard = (id: string): Promise<WordCard | undefined> => tx('readonly', (s) => s.get(id) as IDBRequest<WordCard | undefined>);
+const getCard = (id: string): Promise<WordCard | undefined> => tx('readonly', (s) => s.get(id) as IDBRequest<WordCard | undefined>);
 export const putCard = (c: WordCard): Promise<IDBValidKey> => tx('readwrite', (s) => s.put(c));
 export const deleteCard = (id: string): Promise<undefined> => tx('readwrite', (s) => s.delete(id));
 

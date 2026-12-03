@@ -10,7 +10,7 @@ import { TARGET_RATE, resample, type AudioReader } from './audio';
 
 const STEP = 0.1;
 /** Durée de son analysée (s). */
-export const SYNC_SPAN = 120;
+const SYNC_SPAN = 120;
 
 /**
  * Niveau de la voix toutes les 100 ms : énergie dans la bande 300 Hz – 3,4 kHz (filtre passe-bande du second ordre),

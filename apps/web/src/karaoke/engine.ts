@@ -26,7 +26,7 @@ export interface KaraokeOptions {
   onProgress?: (loaded: number, total: number) => void;
 }
 
-export type KaraokeState = 'idle' | 'model' | 'working' | 'ready' | 'approx';
+type KaraokeState = 'idle' | 'model' | 'working' | 'ready' | 'approx';
 
 export interface Karaoke {
   /** À appeler régulièrement avec l'heure de lecture : planifie les passages à venir. */
@@ -144,7 +144,7 @@ function getWorker(): Worker {
 }
 
 /** Aligne `words` sur `pcm` (mono, fréquence `rate`) : instants relatifs au début de l'extrait. */
-export function alignInWorker(pcm: Float32Array, rate: number, words: string[]): Promise<{ times: Float32Array; ms: number }> {
+function alignInWorker(pcm: Float32Array, rate: number, words: string[]): Promise<{ times: Float32Array; ms: number }> {
   const id = ++seq;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });

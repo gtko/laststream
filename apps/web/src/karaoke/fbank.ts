@@ -5,7 +5,7 @@
  * Vérifié contre kaldi-native-fbank (tests/karaokeFbank.test.ts). Calcul pur, sans dépendance.
  */
 
-export const SAMPLE_RATE = 16000;
+const SAMPLE_RATE = 16000;
 const FRAME = 400; // 25 ms
 const SHIFT = 160; // 10 ms
 const NFFT = 512;
