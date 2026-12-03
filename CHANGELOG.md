@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.132 – 2026-12-03
+
+- LAST-1729 Sous-titres calés sur la voix : karaoké, synchro auto et carnet de mots (#149) — @gtko
+
+## v1.0.131 – 2026-12-03
+
+- LAST-1732/1733 Qui est à l'écran : scan instantané, morphing recalé, faux visages, Demander à l'IA (#147) — @gtko
+
+## v1.0.130 – 2026-12-03
+
+- LAST-1731 Réparer la recherche par description (#146) — @gtko
+
 ## v1.0.129 – 2026-12-03
 
 - LAST-1722 « C'est quoi cette musique ? » : reconnaître le morceau d'une scène (#145) — @gtko

@@ -230,11 +230,11 @@ describe('réglages de langue du profil', () => {
     expect(setLangPrefs({ audio2: 'none' }).audio2).toBe('none');
   });
 
-  it('learn stocké à true est ramené à false : le mode apprentissage n’est plus proposé ni appliqué', () => {
+  it('mode apprentissage stocké : relu tel quel (revenu avec le karaoké, LAST-1729)', () => {
     localStorage.setItem(LANG_PREFS_KEY, JSON.stringify({ audio: 'fr', learn: true, learnLang: 'ja' }));
-    expect(getLangPrefs()).toMatchObject({ audio: 'fr', learn: false, learnLang: 'ja' });
-    expect(normalizeLangPrefs({ learn: true }, { ...DEFAULT_LANG_PREFS, learn: true }).learn).toBe(false);
-    expect(setLangPrefs({ learn: true }).learn).toBe(false);
+    expect(getLangPrefs()).toMatchObject({ audio: 'fr', learn: true, learnLang: 'ja' });
+    expect(normalizeLangPrefs({ learn: 'oui' }).learn).toBe(false);
+    expect(setLangPrefs({ learn: false }).learn).toBe(false);
   });
 
   it('JSON illisible : défauts', () => {

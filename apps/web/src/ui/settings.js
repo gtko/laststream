@@ -238,6 +238,10 @@ function audioPanel() {
     card(tr('Sous-titres'),
       switchRow(tr('Sous-titres hors langue principale'), tr('Les active quand l’audio n’est pas dans la langue principale.'), lp.subsOn, 'data-set-pref="lang-subs"') +
       fieldRow(tr('Langue des sous-titres'), tr('Pistes du fichier d’abord, puis sous-titres externes.'), langSelect('lang-subtitles', lp.subs, [[LANG_MAIN, tr('Identique à la langue principale')]], !lp.subsOn)), { attrs: 'data-lang-subs-card' }) +
+    card(tr('Apprendre une langue'),
+      switchRow(tr('Mode apprentissage'), tr('Audio dans la langue apprise quand elle existe, avec deux sous-titres : la langue apprise en haut, en karaoké, et ta langue dessous. Touche un mot pour sa traduction, il rejoint ton carnet de révisions.'), lp.learn, 'data-set-pref="lang-learn"') +
+      fieldRow(tr('Langue apprise'), '', langSelect('lang-learnlang', lp.learnLang, [], !lp.learn)) +
+      '<div class="set-row"><a class="btn btn-ghost" href="#/mots">' + tr('Mon carnet de mots et révisions') + '</a></div>') +
     langRulesCard();
 }
 
@@ -573,17 +577,19 @@ function applyToggle(pref, on) {
   else if (pref === 'skip-late') setSkipPref('lateNight', on);
   else if (pref === 'trailer-autoplay') setTrailerAutoplay(on);
   else if (pref === 'dl-wifi' || pref === 'dl-after') applyDownloadToggle(pref, on);
-  else if (pref === 'lang-subs') {
-    setLangPrefs({ subsOn: on });
+  else if (pref === 'lang-subs' || pref === 'lang-learn') {
+    setLangPrefs(pref === 'lang-subs' ? { subsOn: on } : { learn: on });
     syncLangRows();
   } else langRulesToggle(pref, on);
 }
 
-/** La liste de la langue des sous-titres se grise avec son interrupteur. */
+/** Les listes de langue des sous-titres et de la langue apprise se grisent avec leur interrupteur. */
 function syncLangRows() {
   const lp = getLangPrefs();
   const subs = detailEl.querySelector('[data-set-pref="lang-subtitles"]');
+  const learn = detailEl.querySelector('[data-set-pref="lang-learnlang"]');
   if (subs) subs.disabled = !lp.subsOn;
+  if (learn) learn.disabled = !lp.learn;
 }
 
 // ---------- Événements (délégués, limités à la page) ----------
@@ -656,6 +662,7 @@ detailEl.addEventListener('change', (e) => {
   if (p === 'lang-audio') setLangPrefs({ audio: t.value });
   else if (p === 'lang-audio2') setLangPrefs({ audio2: t.value });
   else if (p === 'lang-subtitles') setLangPrefs({ subs: t.value });
+  else if (p === 'lang-learnlang') setLangPrefs({ learnLang: t.value });
   else if (langRulesChange(t)) { /* règles de langue par genre */ }
   else if (p === 'buffer-level') setBufferLevel(t.value);
   else if (p === 'bandwidth') setBandwidthSetting(t.value === 'auto' ? 'auto' : Number(t.value));

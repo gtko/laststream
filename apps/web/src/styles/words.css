@@ -1,0 +1,33 @@
+/* Page « Mon carnet de mots » (#/mots, LAST-1729). */
+.words-page { max-width: 860px; padding: 0 var(--gutter) 96px; outline: none; }
+.words-head { display: flex; flex-direction: column; gap: 10px; padding: 84px 0 24px; }
+.words-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
+.words-intro { margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); max-width: 60ch; }
+.words-review-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 16px; background: var(--bg-2, rgba(255, 255, 255, 0.04)); border: 1px solid var(--line-2, rgba(255, 255, 255, 0.1)); margin-bottom: 18px; }
+.words-review-cta p { margin: 0; }
+.words-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.words-item { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line-2, rgba(255, 255, 255, 0.1)); }
+.words-item-main { min-width: 0; }
+.words-item-main strong { font-size: 18px; }
+.words-item-actions { display: flex; gap: 6px; flex: none; }
+.words-lang { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--muted); }
+.words-sense { margin: 4px 0 0; }
+.words-quote, .words-card-quote { margin: 6px 0 0; font-style: italic; }
+.words-quote mark, .words-card-quote mark { background: rgba(255, 216, 77, 0.3); color: inherit; border-radius: 4px; padding: 0 2px; }
+.words-from { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.words-empty, .words-done { text-align: center; padding: 40px 0; }
+.words-done-big { font-size: 48px; margin: 0; }
+.words-card { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 28px 20px; border-radius: 20px; background: var(--bg-2, rgba(255, 255, 255, 0.04)); border: 1px solid var(--line-2, rgba(255, 255, 255, 0.1)); }
+.words-progress { margin: 0; font-size: 13px; color: var(--muted); }
+.words-card-word { margin: 0; font-size: clamp(32px, 6vw, 48px); font-weight: 800; }
+.words-card-quote { font-size: 18px; max-width: 46ch; }
+.words-back { text-align: left; max-width: 52ch; width: 100%; }
+.words-back ol { margin: 8px 0 0; padding-left: 20px; }
+.words-tr { font-style: italic; color: var(--muted); }
+.words-grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 560px; }
+.words-grade { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 56px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line-2, rgba(255, 255, 255, 0.12)); }
+.words-grade small { font-size: 12px; opacity: 0.75; }
+.words-grade.g0 { border-color: rgba(255, 99, 99, 0.6); }
+.words-grade.g3 { border-color: rgba(99, 220, 140, 0.6); }
+@media (max-width: 520px) { .words-grades { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.words-credits { margin: 40px 0 0; font-size: 12px; color: var(--muted); }

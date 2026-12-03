@@ -1,0 +1,24 @@
+/* Karaoké des sous-titres et bulle du mot touché (LAST-1729), chargés avec le module karaoké, hors du démarrage. */
+.lp-subs.is-karaoke .kw { display: inline-block; opacity: 0.6; transform-origin: 50% 85%; transition: opacity 0.12s ease-out, transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.45), color 0.12s; }
+.lp-subs.is-karaoke .kw-past { opacity: 1; }
+.lp-subs.is-karaoke .kw-now { opacity: 1; color: #ffd84d; transform: scale(1.14) translateY(-3%); }
+.lp-subs.is-karaoke.c-yellow .kw-now { color: #fff; }
+.lp-subs.is-karaoke.is-dual > .lp-sub-top { font-size: 1em; font-style: normal; font-weight: 600; }
+.lp-subs.is-karaoke.is-dual.c-white > .lp-sub-top { color: #fff; }
+.lp-subs.is-karaoke.is-dual > .lp-sub-bot { font-size: 0.72em; opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) { .lp-subs.is-karaoke .kw { transition: none; } .lp-subs.is-karaoke .kw-now { transform: none; } }
+/* Mot touché : bulle de sens et ajout au carnet (LAST-1729). */
+.lp-subs.is-karaoke .kw { pointer-events: auto; cursor: pointer; border-radius: 4px; }
+@media (hover: hover) { .lp-subs.is-karaoke .kw:hover { opacity: 1; text-decoration: underline dotted 2px; text-underline-offset: 4px; } }
+.lp-subs.is-karaoke .kw.kw-picked { opacity: 1; background: rgba(255, 216, 77, 0.28); }
+.lp-word { position: absolute; z-index: 9; padding: 14px 16px; border-radius: 14px; background: rgba(23, 21, 31, 0.97); border: 1px solid var(--line-2); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); font-size: 14px; line-height: 1.45; text-align: left; animation: lp-word-in 0.16s ease-out both; }
+.lp-word-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.lp-word-head strong { font-size: 20px; }
+.lp-word-lang { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--muted, #a9a3b8); }
+.lp-word-body ol { margin: 0; padding-left: 18px; }
+.lp-word-body li + li { margin-top: 3px; }
+.lp-word-tr { margin: 8px 0 0; font-style: italic; color: var(--muted, #a9a3b8); }
+.lp-word-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lp-word-actions .btn { min-height: 38px; padding: 6px 14px; font-size: 14px; }
+@keyframes lp-word-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .lp-word { animation: none; } }

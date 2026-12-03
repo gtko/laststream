@@ -717,6 +717,11 @@ const DESCRIBE_LANGUAGE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 /** Appels au modèle par jour UTC, toutes instances confondues (variable AI_DESCRIBE_DAILY_BUDGET). Les réponses en cache ne comptent pas. */
 const DESCRIBE_DAILY_BUDGET_DEFAULT = 3000;
 const DESCRIBE_QUOTA = 'openrouter-describe';
+/**
+ * Recherches par compte et par jour UTC (variable AI_DESCRIBE_ACCOUNT_DAILY), LAST-1734 : un seul compte ne peut pas
+ * épuiser le budget global. Les réponses en cache ne comptent pas. Coût mesuré : environ 0,00007 $ la recherche.
+ */
+const DESCRIBE_ACCOUNT_DAILY_DEFAULT = 100;
 
 const DESCRIBE_SYSTEM =
   'Tu retrouves des films et des séries à partir d’une description libre (intrigue, personnage, acteur, époque, lieu, ambiance, ' +
@@ -730,8 +735,13 @@ const DESCRIBE_SYSTEM =
 
 /** Budget quotidien depuis la variable d'environnement (entier positif ou nul), sinon le défaut. */
 function describeBudget(): number {
-  const raw = runtimeEnv().get('AI_DESCRIBE_DAILY_BUDGET')?.trim() ?? '';
-  return /^\d{1,9}$/.test(raw) ? Number(raw) : DESCRIBE_DAILY_BUDGET_DEFAULT;
+  return intEnv('AI_DESCRIBE_DAILY_BUDGET', DESCRIBE_DAILY_BUDGET_DEFAULT);
+}
+
+/** Entier positif ou nul d'une variable d'environnement, sinon le défaut. */
+function intEnv(name: string, fallback: number): number {
+  const raw = runtimeEnv().get(name)?.trim() ?? '';
+  return /^\d{1,9}$/.test(raw) ? Number(raw) : fallback;
 }
 
 /** Phrase de l'utilisateur : texte brut, espaces réduits ; hors bornes : 400 bad_request. */
@@ -768,10 +778,10 @@ async function resolveLoose(ctx: LtContext, token: string, item: Suggestion, lan
 /**
  * Recherche par description. Corps : `query` (3 à 200 caractères), `language` (défaut fr-FR). Réponse :
  * `{ items }`, résultats TMDB (films et séries, `media_type`, `reason_fr`) du plus probable au moins probable.
- * Cache partagé par phrase normalisée, langue et modèle : 7 jours (5 minutes si vide). Budget du jour épuisé :
- * 429 ai_quota, sans appel au modèle.
+ * Cache partagé par phrase normalisée, langue et modèle : 7 jours (5 minutes si vide). Limite du compte (`account` :
+ * jeton de configuration, 100 recherches par jour) ou budget global du jour atteints : 429 ai_quota, sans appel au modèle.
  */
-export async function describeSearch(ctx: LtContext, config: Config, body: Record<string, unknown>): Promise<{ items: Record<string, unknown>[] }> {
+export async function describeSearch(ctx: LtContext, config: Config, account: string, body: Record<string, unknown>): Promise<{ items: Record<string, unknown>[] }> {
   const query = describeQueryOf(body);
   const lang = describeLanguageOf(body);
   const ai = aiSettings(config);
@@ -781,6 +791,9 @@ export async function describeSearch(ctx: LtContext, config: Config, body: Recor
     `describe:${key}`,
     (value) => (value.items.length > 0 ? TTL.aiText : TTL.aiRecommendEmpty),
     async () => {
+      if (!(await ctx.mdbQuota.take(`${DESCRIBE_QUOTA}:${digest(account).slice(0, 24)}`, intEnv('AI_DESCRIBE_ACCOUNT_DAILY', DESCRIBE_ACCOUNT_DAILY_DEFAULT)))) {
+        throw new LtError(429, 'ai_quota');
+      }
       if (!(await ctx.mdbQuota.take(DESCRIBE_QUOTA, describeBudget()))) throw new LtError(429, 'ai_quota');
       const text = await completeWithin(ctx, ai, DESCRIBE_TIMEOUT_MS, {
         temperature: 0.2,
