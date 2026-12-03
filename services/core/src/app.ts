@@ -233,6 +233,7 @@ export function createApp(deps: AppDeps): App {
   app.use('*', async (c, next) => {
     c.set('ip', clientAddress(c, trustedHops));
     c.set('edge', false);
+    c.set('net', { asn: c.env?.asn, asOrg: c.env?.asOrg, country: c.env?.country });
     await next();
   });
   // Relais de confiance authentifié par secret (LASTADDON_EDGE_SECRET) : IP réelle du client, sans faire confiance à un en-tête libre.

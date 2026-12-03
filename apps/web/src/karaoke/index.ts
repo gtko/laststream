@@ -1,6 +1,6 @@
 /* Point d'entrée chargé à la demande par le lecteur (player/sessionKaraoke.js). */
 import '../styles/karaoke.css';
-export { createKaraoke, syllableTimes } from './engine';
+export { createKaraoke, syllableTimes, speechInWorker } from './engine';
 export { createKaraokeView } from './view';
 export { openAudio } from './audio';
 export { directFetchRange } from '../thumbs/direct';

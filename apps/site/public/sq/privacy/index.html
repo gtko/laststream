@@ -114,7 +114,7 @@
     <div class="wrap narrow">
       <h1>Privacy policy</h1>
       <p class="lead">What data Laststream collects, why, with whom, for how long, and how to exercise your rights.</p>
-      <p class="legal-date">Last updated: November 28, 2026</p>
+      <p class="legal-date">Last updated: December 3, 2026</p>
     </div>
   </header>
   <article class="wrap narrow legal-doc">
@@ -127,6 +127,7 @@
       <li><strong>Your use</strong>: library, watch progress, ratings, lists, searches, settings and the sources you added.</li>
       <li><strong>Your interactions</strong>: friends, messages, watch rooms and forum posts.</li>
       <li><strong>Your subscription</strong>: status and dates of your supporter subscription. Payment is handled by Stripe: we never see your card number.</li>
+      <li id="cles-beta"><strong>Your beta key request</strong>: your email address and, to check that one person gets only one key, a fingerprint of your connection (IP address), of your browser (technical characteristics of the screen, system and graphics rendering) and a device identifier kept in a cookie and in the page's local storage. These three are never stored in clear: only an encrypted digest (HMAC) that cannot be reversed. We also read your connection's network operator as provided by Cloudflare, to refuse VPNs, Tor and hosting providers, without storing it.</li>
       <li><strong>Error reports</strong>: technical description of a crash (Sentry), without IP address, cookies or typed content.</li>
     </ul>
     <p>We do not collect your location, contacts or photos. There are no ads and no ad trackers.</p>
@@ -135,12 +136,13 @@
       <li>To run the service and sync your screens (performance of the contract).</li>
       <li>To manage the subscription and billing (performance of the contract, accounting obligations).</li>
       <li>To fix errors and protect the service against abuse (legitimate interest).</li>
+      <li>To hand out beta keys at one per person (legitimate interest: a limited stock, shared fairly).</li>
       <li>To moderate the forum and conversations (legitimate interest).</li>
     </ul>
     <h2>With whom</h2>
     <p>Only with our service providers, for these purposes: Cloudflare (hosting), Stripe (payment), Sentry (error reports), OpenRouter (title suggestions, without identifying data). Posters load from TMDB, which then receives your IP address. Some providers are located outside the European Union and Switzerland; these transfers rely on the European Commission's standard contractual clauses. We never sell data.</p>
     <h2>How long</h2>
-    <p>As long as the account exists. When you delete your account, its data is erased within 30 days, except accounting records for payments, kept 10 years. Error reports are kept 90 days.</p>
+    <p>As long as the account exists. When you delete your account, its data is erased within 30 days, except accounting records for payments, kept 10 years. Error reports are kept 90 days. For beta keys: the IP address digest is erased after 30 days, the browser fingerprint digest after 90 days, the device identifier digest after 1 year; the email address is kept during the beta, so that it does not receive a second key.</p>
     <h2>Your rights</h2>
     <p>You can ask to access, correct, erase or port your data, or object to processing. You can delete your account yourself: see <a href="/sq/delete-account/">Delete your account</a>. You can also contact your data protection authority (CNIL in France, FDPIC in Switzerland).</p>
     <h2>Children</h2>
