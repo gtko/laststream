@@ -510,7 +510,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     const mine = sheet;
     void h.preview!(w).then((d) => {
       if (sheet !== mine) return;
-      if (d.backdrop) box.style.setProperty('--bg', 'url("' + d.backdrop.replace(/"/g, '%22') + '")');
       if (d.poster && !w.poster) {
         const img = Object.assign(el('img', 'lp-who-sheet-poster'), { src: d.poster, alt: '' });
         poster.replaceWith(img);
