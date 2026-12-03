@@ -228,7 +228,14 @@ jobs:
       working-directory: apps/tauri
       run: |
         npm ci
-        npx tauri build --bundles nsis --config '{"bundle":{"resources":{"target/mpv-win/libmpv-2.dll":"libmpv-2.dll"}}}'
+        # Modèle de floutage (LAST-1736) embarqué s'il est publié (release models-sensitive-v1), sinon téléchargé par l'app.
+        bash scripts/fetch-models.sh src-tauri/target/bundled-models
+        model=tinyclip40-vision-int8.onnx.gz
+        resources='"target/mpv-win/libmpv-2.dll":"libmpv-2.dll"'
+        if [ -s "src-tauri/target/bundled-models/models/$model" ]; then
+          resources="$resources,\"target/bundled-models/models/$model\":\"models/$model\""
+        fi
+        npx tauri build --bundles nsis --config "{\"bundle\":{\"resources\":{$resources}}}"
     - name: Name the installer, build and sign the feed
       env:
         LASTSTREAM_UPDATE_SIGNING_KEY: ${{ secrets.LASTSTREAM_UPDATE_SIGNING_KEY }}
