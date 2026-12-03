@@ -362,7 +362,12 @@
         <h2 id="etapes-title" class="display fill">3つのステップ。数分で完了します。</h2>
       </div>
       <ol class="steps">
-        <li class="step" data-reveal>
+        <li class="step" data-reveal data-tarifs-bientot>
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Request your beta key</h3>
+          <p>Leave your email on the beta page: your key arrives within seconds, with the link to create your account.</p>
+        </li>
+        <li class="step" data-reveal data-tarifs-prix>
           <span class="step-num" aria-hidden="true">1</span>
           <h3>招待を受け取る</h3>
           <p>すでにメンバーの友だちが紹介リンクを送ってくれます。開いてユーザー名を選ぶと、アカウントが作成されます。</p>
@@ -425,7 +430,32 @@
   </section>
 
   <!-- INVITATIONS -->
-  <section class="section" id="invitations" aria-labelledby="invit-title">
+  <!-- Pendant la bêta (data-tarifs="bientot") : la clé bêta remplace le parrainage (LAST-1753). -->
+  <section class="section" id="cle-beta" aria-labelledby="cle-beta-title" data-tarifs-bientot>
+    <div class="wrap split split-rev">
+      <div class="split-copy">
+        <p class="eyebrow">Private beta</p>
+        <h2 id="cle-beta-title" class="display fill">One key per person. Not one more.</h2>
+        <p class="lead">During the beta, you can't sign up freely: each account opens with a key, handed out in limited numbers.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>One key, one account.</strong> It arrives by email with the sign-up link, then it's gone.</li>
+          <li data-reveal style="--d:1"><strong>72 hours to activate it.</strong> After that, it goes back to the stock for someone else.</li>
+          <li data-reveal style="--d:1"><strong>1 year of access, on us.</strong> The whole app, on all your screens, no credit card.</li>
+          <li data-reveal style="--d:2"><strong>Out of keys?</strong> Leave your email anyway: your key goes out at the next opening.</li>
+        </ul>
+        <p style="margin-top:28px"><a class="btn btn-primary" href="/ja/beta/">Get my key</a></p>
+      </div>
+      <div class="invites" data-reveal aria-hidden="true">
+        <p class="invites-title">Your beta key</p>
+        <ul>
+          <li><span class="inv-n">Key</span><code>LS-••••-••••-••••</code><span class="pill pill-free">Sent</span></li>
+          <li><span class="inv-n">Access</span><code>1 year · all your screens</code><span class="pill pill-used">Active</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="invitations" aria-labelledby="invit-title" data-tarifs-prix>
     <div class="wrap split split-rev">
       <div class="split-copy">
         <p class="eyebrow">招待制</p>
@@ -627,7 +657,7 @@
       </div>
       <div class="faq">
         <details><summary>How do I get a beta key?</summary><p>During the beta, a limited stock of invitation keys is handed out on the <a href="/ja/beta/">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, to activate within 72 hours, for 1 year of access. If none are left, leave your email anyway: your key goes out at the next opening.</p></details>
-        <details data-tarifs-bientot><summary>アカウントはどうやって取得しますか？</summary><p>登録は招待制です。Laststreamを教えてくれた方に紹介チケットをお願いしてください。アカウントごとに2枚あります。</p></details>
+        <details data-tarifs-bientot><summary>アカウントはどうやって取得しますか？</summary><p>During the beta, each account opens with a beta key. Request yours on the <a href="/ja/beta/">Beta key</a> page: it arrives by email with the link to create your account.</p></details>
         <details data-tarifs-bientot><summary>Laststreamの料金はいくらですか？</summary><p>Laststream のクラウドプランは近日公開予定です。インストール不要、画面数は無制限。ご自身のサーバーでLaststreamを今すぐ無料で動かすこともできます。コードは <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> で公開されています。</p></details>
         <details data-tarifs-prix><summary>アカウントはどうやって取得しますか？</summary><p>登録は招待制です。Laststreamを教えてくれた方に紹介チケットをお願いしてください。アカウントごとに2枚あります。招待がなくても、このページから登録できます。お支払いの直後に、登録用リンクが画面とメールで届きます。</p></details>
         <details data-tarifs-prix><summary>Laststreamの料金はいくらですか？</summary><p>オンラインサービスの料金は年額€24（月額€2相当）で、世帯全体をカバーするサポーター向けの定期購読です。気に入ったら「Support, I love it」の「応援する、大好きです」で年額を自由に選べます（€24から上限なし）。友だちの招待なら、初年度は€12です。また、ご自身のサーバーでLaststreamを無料で動かすこともできます。コードは <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> で公開されています。</p></details>

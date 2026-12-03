@@ -362,7 +362,12 @@
         <h2 id="etapes-title" class="display fill">سه گام. چند دقیقه.</h2>
       </div>
       <ol class="steps">
-        <li class="step" data-reveal>
+        <li class="step" data-reveal data-tarifs-bientot>
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Request your beta key</h3>
+          <p>Leave your email on the beta page: your key arrives within seconds, with the link to create your account.</p>
+        </li>
+        <li class="step" data-reveal data-tarifs-prix>
           <span class="step-num" aria-hidden="true">1</span>
           <h3>دریافت دعوت</h3>
           <p>دوستی که عضو است پیوند معرفی‌اش را برایتان می‌فرستد. بازش کنید، نام کاربری انتخاب کنید و حساب‌تان ساخته می‌شود.</p>
@@ -425,7 +430,32 @@
   </section>
 
   <!-- INVITATIONS -->
-  <section class="section" id="invitations" aria-labelledby="invit-title">
+  <!-- Pendant la bêta (data-tarifs="bientot") : la clé bêta remplace le parrainage (LAST-1753). -->
+  <section class="section" id="cle-beta" aria-labelledby="cle-beta-title" data-tarifs-bientot>
+    <div class="wrap split split-rev">
+      <div class="split-copy">
+        <p class="eyebrow">Private beta</p>
+        <h2 id="cle-beta-title" class="display fill">One key per person. Not one more.</h2>
+        <p class="lead">During the beta, you can't sign up freely: each account opens with a key, handed out in limited numbers.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>One key, one account.</strong> It arrives by email with the sign-up link, then it's gone.</li>
+          <li data-reveal style="--d:1"><strong>72 hours to activate it.</strong> After that, it goes back to the stock for someone else.</li>
+          <li data-reveal style="--d:1"><strong>1 year of access, on us.</strong> The whole app, on all your screens, no credit card.</li>
+          <li data-reveal style="--d:2"><strong>Out of keys?</strong> Leave your email anyway: your key goes out at the next opening.</li>
+        </ul>
+        <p style="margin-top:28px"><a class="btn btn-primary" href="/fa/beta/">Get my key</a></p>
+      </div>
+      <div class="invites" data-reveal aria-hidden="true">
+        <p class="invites-title">Your beta key</p>
+        <ul>
+          <li><span class="inv-n">Key</span><code>LS-••••-••••-••••</code><span class="pill pill-free">Sent</span></li>
+          <li><span class="inv-n">Access</span><code>1 year · all your screens</code><span class="pill pill-used">Active</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="invitations" aria-labelledby="invit-title" data-tarifs-prix>
     <div class="wrap split split-rev">
       <div class="split-copy">
         <p class="eyebrow">با دعوت</p>
@@ -627,7 +657,7 @@
       </div>
       <div class="faq">
         <details><summary>How do I get a beta key?</summary><p>During the beta, a limited stock of invitation keys is handed out on the <a href="/fa/beta/">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, to activate within 72 hours, for 1 year of access. If none are left, leave your email anyway: your key goes out at the next opening.</p></details>
-        <details data-tarifs-bientot><summary>چطور حساب بگیرم؟</summary><p>ثبت‌نام فقط با دعوت‌نامه است. از کسی که Laststream را به تو معرفی کرد یک بلیت معرفی بخواه: هر حساب ۲ عدد دارد.</p></details>
+        <details data-tarifs-bientot><summary>چطور حساب بگیرم؟</summary><p>During the beta, each account opens with a beta key. Request yours on the <a href="/fa/beta/">Beta key</a> page: it arrives by email with the link to create your account.</p></details>
         <details data-tarifs-bientot><summary>Laststream چقدر هزینه دارد؟</summary><p>پیشنهاد ابری Laststream به‌زودی می‌آید: بدون نصب، با صفحه‌های نامحدود. از همین حالا می‌توانی Laststream را رایگان روی سرور خودت اجرا کنی: کد آن در <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> عمومی است.</p></details>
         <details data-tarifs-prix><summary>چطور حساب بگیرم؟</summary><p>ثبت‌نام با دعوت است. از کسی که شما را با Laststream آشنا کرد یک دعوتنامه معرفی بخواهید: هر حساب ۲ دعوتنامه دارد. دعوتنامه ندارید؟ از همین صفحه مشترک شوید: پیوند ثبت‌نام را بلافاصله پس از پرداخت، روی صفحه و با ایمیل دریافت می‌کنید.</p></details>
         <details data-tarifs-prix><summary>Laststream چقدر هزینه دارد؟</summary><p>سرویس آنلاین ۲۴ یورو در سال (۲ یورو در ماه) هزینه دارد، به‌صورت اشتراک حامی که کل خانواده را پوشش می‌دهد. دوستش دارید؟ با «حمایت، دوستش دارم» مبلغ سالانه دلخواه خود را از ۲۴ یورو بدون سقف انتخاب کنید. با دعوت دوست، سال اول شما ۱۲ یورو است. همچنین می‌توانید Laststream را رایگان روی سرور شخصی خودتان اجرا کنید: کدش در <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> عمومی است.</p></details>

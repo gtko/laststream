@@ -362,7 +362,12 @@
         <h2 id="etapes-title" class="display fill">三個步驟，只需幾分鐘。</h2>
       </div>
       <ol class="steps">
-        <li class="step" data-reveal>
+        <li class="step" data-reveal data-tarifs-bientot>
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Request your beta key</h3>
+          <p>Leave your email on the beta page: your key arrives within seconds, with the link to create your account.</p>
+        </li>
+        <li class="step" data-reveal data-tarifs-prix>
           <span class="step-num" aria-hidden="true">1</span>
           <h3>取得邀請</h3>
           <p>已加入的好友會傳送他們的推薦連結給你。開啟連結、選擇使用者名稱，帳號就會建立完成。</p>
@@ -425,7 +430,32 @@
   </section>
 
   <!-- INVITATIONS -->
-  <section class="section" id="invitations" aria-labelledby="invit-title">
+  <!-- Pendant la bêta (data-tarifs="bientot") : la clé bêta remplace le parrainage (LAST-1753). -->
+  <section class="section" id="cle-beta" aria-labelledby="cle-beta-title" data-tarifs-bientot>
+    <div class="wrap split split-rev">
+      <div class="split-copy">
+        <p class="eyebrow">Private beta</p>
+        <h2 id="cle-beta-title" class="display fill">One key per person. Not one more.</h2>
+        <p class="lead">During the beta, you can't sign up freely: each account opens with a key, handed out in limited numbers.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>One key, one account.</strong> It arrives by email with the sign-up link, then it's gone.</li>
+          <li data-reveal style="--d:1"><strong>72 hours to activate it.</strong> After that, it goes back to the stock for someone else.</li>
+          <li data-reveal style="--d:1"><strong>1 year of access, on us.</strong> The whole app, on all your screens, no credit card.</li>
+          <li data-reveal style="--d:2"><strong>Out of keys?</strong> Leave your email anyway: your key goes out at the next opening.</li>
+        </ul>
+        <p style="margin-top:28px"><a class="btn btn-primary" href="/zh-TW/beta/">Get my key</a></p>
+      </div>
+      <div class="invites" data-reveal aria-hidden="true">
+        <p class="invites-title">Your beta key</p>
+        <ul>
+          <li><span class="inv-n">Key</span><code>LS-••••-••••-••••</code><span class="pill pill-free">Sent</span></li>
+          <li><span class="inv-n">Access</span><code>1 year · all your screens</code><span class="pill pill-used">Active</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="invitations" aria-labelledby="invit-title" data-tarifs-prix>
     <div class="wrap split split-rev">
       <div class="split-copy">
         <p class="eyebrow">憑邀請加入</p>
@@ -627,7 +657,7 @@
       </div>
       <div class="faq">
         <details><summary>How do I get a beta key?</summary><p>During the beta, a limited stock of invitation keys is handed out on the <a href="/zh-TW/beta/">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, to activate within 72 hours, for 1 year of access. If none are left, leave your email anyway: your key goes out at the next opening.</p></details>
-        <details data-tarifs-bientot><summary>如何取得帳號？</summary><p>註冊需要邀請。請向告訴你 Laststream 的人索取推薦邀請券：每個帳號有 2 張。</p></details>
+        <details data-tarifs-bientot><summary>如何取得帳號？</summary><p>During the beta, each account opens with a beta key. Request yours on the <a href="/zh-TW/beta/">Beta key</a> page: it arrives by email with the link to create your account.</p></details>
         <details data-tarifs-bientot><summary>Laststream 費用多少？</summary><p>Laststream 雲端方案即將推出：無需安裝，螢幕數量不限。你現在就能在自己的伺服器上免費執行 Laststream：其程式碼在 <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> 上公開。</p></details>
         <details data-tarifs-prix><summary>如何取得帳號？</summary><p>註冊須憑邀請。請向介紹你認識 Laststream 的人索取推薦邀請券：每個帳號有 2 張。沒有邀請？直接在本頁訂閱：付款後立即在畫面上和電子郵件中收到註冊連結。</p></details>
         <details data-tarifs-prix><summary>Laststream 費用多少？</summary><p>線上服務每年費用為 €24（每月 €2），以支持者訂閱方式提供，涵蓋全家。喜歡的話？透過「支持，我喜歡它」可自訂每年金額，從 €24 起，沒有上限。受好友邀請，第一年為 €12。你也可以在自己的伺服器上免費執行 Laststream：其程式碼已在 <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a> 上公開。</p></details>
