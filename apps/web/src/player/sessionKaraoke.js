@@ -24,7 +24,7 @@ let nat = null;
 /** Pistes déjà synchronisées par le son pendant la session (une fois par piste, le réglage du lecteur prend le relais). */
 const syncedUrls = new Set();
 /** Niveaux de la voix déjà mesurés pour le fichier lu (réutilisés par les autres versions du sous-titre et les vérifications). */
-let voice = { url: '', cache: new Map() };
+let voice = { url: '', energy: new Map(), model: new Map() };
 /** Versions de sous-titres déjà essayées sur ce fichier (url du fichier → urls des sous-titres), pour ne jamais tourner en rond. */
 const triedVersions = new Map();
 /** Changement de version en cours : { media, prevId, label } (message et « Annuler » une fois la nouvelle version calée). */
@@ -68,11 +68,46 @@ function stop() {
   cur = null;
 }
 
-/** Cache des niveaux de la voix du fichier lu. */
-function voiceCache(p) {
+/** Cache des niveaux de la voix du fichier lu (un par détecteur : énergie ou modèle). */
+function voiceCache(p, model) {
   const url = playedUrl(p);
-  if (voice.url !== url) voice = { url, cache: new Map() };
-  return voice.cache;
+  if (voice.url !== url) voice = { url, energy: new Map(), model: new Map() };
+  return model ? voice.model : voice.energy;
+}
+
+/** Détecteur de voix par le modèle (son déjà à 16 kHz). */
+const detector = (pcm) => mod.speechInWorker(pcm, 16000);
+
+/** Le modèle de voix (celui du karaoké) est-il déjà là ? Karaoké allumé ou modèle en cache : pas de téléchargement en plus. */
+async function modelReady(p) {
+  if (p.subs.style.karaoke !== 'off') return true;
+  try { return await mod.modelIsCached(); } catch (_) { return false; }
+}
+
+/**
+ * Mesure et calage : par le modèle de voix quand il est là (sûr même avec musique et explosions), sinon par l'énergie ; si
+ * l'énergie ne donne rien de net, on tente le modèle (téléchargé une fois, gardé en cache), sauf réseau mobile.
+ */
+async function measureSync(c, now, toVideo) {
+  const p = c.p;
+  const s = p.subs;
+  const reader = await readerOf(c);
+  const signal = c.abort.signal;
+  const withModel = async () => {
+    const m = await mod.syncFromAudio(reader, s.cues, now, toVideo, { signal, cache: voiceCache(p, true), detector });
+    return m && { ...m, model: true };
+  };
+  if (await modelReady(p)) {
+    try { return await withModel(); } catch (_) { /* modèle indisponible : énergie */ }
+  }
+  const out = await mod.syncFromAudio(reader, s.cues, now, toVideo, { signal, cache: voiceCache(p, false) });
+  if (out && !syncTrusted(out.result) && !meteredNetwork() && !signal.aborted) {
+    try {
+      const m = await withModel();
+      if (m && m.result && (!out.result || syncTrusted(m.result))) return m;
+    } catch (_) { /* modèle injoignable : on garde la mesure par l'énergie */ }
+  }
+  return out && { ...out, model: false };
 }
 
 function triedFor(p) {
@@ -141,8 +176,8 @@ async function autoSync(c, now, force = false) {
   const p = c.p;
   const s = p.subs;
   try {
-    const reader = await readerOf(c);
-    const out = await mod.syncFromAudio(reader, s.cues, now, (t) => videoTimeOfCue(t, s.offset + s.shift, s.rate), c.abort.signal, voiceCache(p));
+    const out = await measureSync(c, now, (t) => videoTimeOfCue(t, s.offset + s.shift, s.rate));
+    if (out) c.usedModel = out.model;
     const res = out && out.result;
     if (cur !== c && !force) return 'unsure';
     if (!syncTrusted(res)) {
@@ -200,7 +235,8 @@ async function recheck(c, now) {
     const reader = await readerOf(c);
     if (reader.duration > 0 && reader.size / reader.duration > RECHECK_MAX_BYTES_PER_S) { c.noRecheck = true; return; }
     const cur0 = s.offset + s.shift;
-    const res = await mod.recheckFromAudio(reader, s.cues, now, cur0, s.rate, c.abort.signal, voiceCache(p));
+    const model = c.usedModel === true;
+    const res = await mod.recheckFromAudio(reader, s.cues, now, cur0, s.rate, { signal: c.abort.signal, cache: voiceCache(p, model), detector: model ? detector : undefined });
     if (cur !== c || !c.applied || s.offset !== c.applied.offset || s.rate !== c.applied.rate) return;
     if (!syncTrusted(res) || Math.abs(res.offset - cur0) < 0.5) return;
     s.offset = Math.round((res.offset - s.shift) * 10) / 10;
@@ -377,7 +413,11 @@ function nativeSyncOnly(p, e) {
     try {
       const cues = parseSubtitles(await fetchText(track.url), track.url);
       if (natSync !== n || !cues.length) return;
-      const out = await mod.syncFromAudio(await readerOf(n), cues, p.engine.state().time, (t) => t, n.abort.signal, voiceCache(p));
+      const reader = await readerOf(n);
+      const opts = { signal: n.abort.signal, cache: voiceCache(p, true), detector };
+      let out = null;
+      if (await modelReady(p)) { try { out = await mod.syncFromAudio(reader, cues, p.engine.state().time, (t) => t, opts); } catch (_) { out = null; } }
+      if (!out) out = await mod.syncFromAudio(reader, cues, p.engine.state().time, (t) => t, { signal: n.abort.signal, cache: voiceCache(p, false) });
       const res = out && out.result;
       if (natSync !== n || !syncTrusted(res) || Math.abs(res.rate - 1) > 1e-4) return;
       const delay = Math.round(res.offset * 10) / 10;
@@ -420,6 +460,7 @@ function nativeTick(p, st) {
       loadCues: () => fetchText(track.url).then((text) => parseSubtitles(text, track.url)),
       openAudio: () => readerOf(n),
       sync: !syncedUrls.has(track.url) && !meteredNetwork(),
+      detector,
       send: (o) => e.setKaraoke(o),
       style: p.subs.style.karaoke,
       speakers,
@@ -462,7 +503,14 @@ export function karaokeTick(p, st) {
     cur = { p, cues: s.cues, reader: null, abort: new AbortController(), sync: wantSync ? 'running' : 'done', engine: null, view: null, unbind: null };
     if (wantSync) {
       const c = cur;
-      void autoSync(c, st.time).finally(() => { if (c === cur) c.sync = 'done'; });
+      void autoSync(c, st.time).then((r) => {
+        // Rien appliqué : on le dit dans le panneau « Audio et sous-titres » (sinon on croit la synchro absente).
+        if (c !== cur || (r !== 'unsure' && r !== 'no-audio')) return;
+        p.subs.sync = { state: 'idle', message: r === 'unsure'
+          ? tr('Synchro automatique : pas assez nette sur ce passage. « Synchroniser automatiquement » réessaie sur une scène plus parlée.')
+          : tr('Synchro automatique impossible : le son de ce fichier ne peut pas être lu à l\'avance.') };
+        S.ui.refreshPanel();
+      }).finally(() => { if (c === cur) c.sync = 'done'; });
     }
   }
   // Le karaoké attend la synchro : ses passages sont découpés d'après les heures des sous-titres.

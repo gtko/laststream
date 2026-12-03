@@ -3,6 +3,8 @@
  * Service (`send_email`, nom EMAIL) ; ailleurs (Node, auto-hébergé, tests) absent ou factice, et rien n'est envoyé.
  */
 
+import { renderBrandedEmail } from '../mail/layout.js';
+
 export interface MailMessage {
   to: string;
   subject: string;
@@ -13,8 +15,6 @@ export interface MailMessage {
 export interface Mailer {
   send(message: MailMessage): Promise<void>;
 }
-
-const esc = (s: string): string => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
 /** E-mail du lien d'inscription envoyé après un paiement sans compte (français, puis une ligne en anglais). */
 export function signupLinkEmail(to: string, link: string): MailMessage {
@@ -30,12 +30,27 @@ export function signupLinkEmail(to: string, link: string): MailMessage {
     'Thanks for supporting Laststream! Create your account with this one-time link:',
     link,
   ].join('\n');
-  const a = `<a href="${esc(link)}">${esc(link)}</a>`;
-  const html =
-    '<p>Merci de soutenir Laststream !</p>' +
-    `<p>Ton abonnement est actif. Crée ton compte avec ce lien (valable une seule fois) :</p><p><a href="${esc(link)}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#ff5a36;color:#fff;text-decoration:none;font-weight:600">Créer mon compte</a></p>` +
-    `<p style="color:#666;font-size:13px">Ou copie cette adresse : ${a}</p>` +
-    '<p>Tu peux gérer ou résilier ton abonnement à tout moment depuis les réglages de l’app.</p>' +
-    `<hr><p style="color:#666;font-size:13px">Thanks for supporting Laststream! Create your account with this one-time link: ${a}</p>`;
+  const html = renderBrandedEmail({
+    lang: 'fr',
+    preheader: 'Ton abonnement est actif. Il ne reste qu’à créer ton compte.',
+    eyebrow: 'Laststream · Abonnement actif',
+    title: 'Merci de soutenir',
+    titleAccent: 'Laststream.',
+    intro: 'Ton abonnement est actif. Crée ton compte avec le bouton ci-dessous : le lien est personnel et ne sert qu’une fois.',
+    button: { label: 'Créer mon compte', href: link },
+    steps: {
+      heading: 'Ensuite, en 3 minutes',
+      items: [
+        { title: 'Crée ton compte', text: 'Ton abonnement y est déjà rattaché.' },
+        { title: 'Ajoute tes sources', text: 'Plex, Jellyfin, Emby, un dossier du NAS ou tes add-ons.' },
+        { title: 'Lance un film', text: 'Sur le web, Windows, Android ou ta TV.' },
+      ],
+    },
+    fallback: { label: 'Le bouton ne marche pas ? Ouvre', href: link },
+    notes: [
+      'Tu peux gérer ou résilier ton abonnement à tout moment depuis les réglages de l’app.',
+      'Thanks for supporting Laststream! Your subscription is active: create your account with the one-time link above.',
+    ],
+  });
   return { to, subject: 'Ton lien pour créer ton compte Laststream', text, html };
 }
