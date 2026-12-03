@@ -13,6 +13,7 @@ export type KeyAction =
   | { type: 'mini' }
   | { type: 'panel'; name: 'subtitles' | 'audio' | 'episodes' | 'info' | 'speed' }
   | { type: 'next' }
+  | { type: 'chapter'; dir: 1 | -1 }
   | { type: 'back' }
   | { type: 'nav'; dir: 'up' | 'down' | 'left' | 'right' }
   | { type: 'wake' };
@@ -57,6 +58,9 @@ export function keyToAction(key: string, ctx: KeyContext, mods: { ctrl?: boolean
     case 'e': case 'E': return { type: 'panel', name: 'episodes' };
     case 'i': case 'I': return { type: 'mini' };
     case 'n': case 'N': case 'MediaTrackNext': return { type: 'next' };
+    // Scène suivante / précédente (chapitres automatiques, LAST-1737) : PageSuiv / PagePréc, CH+ / CH− des télécommandes.
+    case 'PageDown': case 'ChannelDown': return { type: 'chapter', dir: 1 };
+    case 'PageUp': case 'ChannelUp': return { type: 'chapter', dir: -1 };
     // Touches média des télécommandes (TV LG : ui/webosKeys.js) : lecture et pause séparées, avance et retour rapides, stop.
     case 'MediaPlay': return { type: 'play' };
     case 'MediaPause': return { type: 'pause' };

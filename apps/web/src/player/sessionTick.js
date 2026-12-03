@@ -1,4 +1,5 @@
 /* Boucle périodique de la lecture : interface, sous-titres, blocage, saut, carte suivante, progression. */
+import { chaptersTick } from './chapterHub.js';
 import { isConfigured } from '../data/config';
 import { postLt, skipSegments } from '../data/lt';
 import { clipStep } from '../data/watchWith';
@@ -214,6 +215,7 @@ function slowTick() {
     maybeAnalyze(st);
     maybeRepoll(st);
     maybeLoadFileMarkers(st);
+    chaptersTick(p, st);
     if (!p.watchedMarked && isWatched(st.time, st.duration)) markWatched();
   }
 }

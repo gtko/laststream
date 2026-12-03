@@ -32,15 +32,18 @@ export function maybeLoadFileMarkers(st) {
   const url = p.mediaUrl;
   p.markersFor = url;
   if (p.fileSegments && p.fileSegments.length) { p.fileSegments = []; apply(p); }
+  p.fileChapters = [];
   const stream = p.view.stream || null;
   // Chargé à la demande : hors du démarrage de l'app (budget de démarrage).
-  import('./fileMarkersLoad').then(({ chapterCandidate, loadFileSegments }) => {
+  import('./fileMarkersLoad').then(({ chapterCandidate, loadFileMarkers }) => {
     // Adresse lue par le moteur ; si c'est un flux HLS (conversion), le lien d'origine de la source.
     const played = chapterCandidate(url) || !stream || typeof stream.url !== 'string' ? url : stream.url;
-    return loadFileSegments({ url: played, stream, duration: st.duration }, debridRange);
-  }).then((found) => {
-    if (S.P !== p || p.markersFor !== url || !found.length) return;
-    p.fileSegments = found;
+    return loadFileMarkers({ url: played, stream, duration: st.duration }, debridRange);
+  }).then(({ segments, named }) => {
+    if (S.P !== p || p.markersFor !== url) return;
+    p.fileChapters = named; // chapitres nommés : chapitres automatiques (LAST-1737)
+    if (!segments.length) return;
+    p.fileSegments = segments;
     apply(p);
   }).catch(() => undefined);
 }
