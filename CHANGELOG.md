@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.130 – 2026-12-03
+
+- LAST-1731 Réparer la recherche par description (#146) — @gtko
+
 ## v1.0.129 – 2026-12-03
 
 - LAST-1722 « C'est quoi cette musique ? » : reconnaître le morceau d'une scène (#145) — @gtko
