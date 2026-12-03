@@ -172,6 +172,16 @@ object MpvProtocol {
         else -> "other"
     }
 
+    /**
+     * Raison de fin de fichier (codes de mpv : 0 eof, 2 stop, 4 error), déduite de l'état : fichier jamais ouvert → erreur ;
+     * fin atteinte (`eof-reached`, ou position à moins de 2 s de la durée) → eof ; sinon arrêt (stop ou remplacement par loadfile).
+     */
+    fun endReasonOf(loaded: Boolean, eofReached: Boolean, pos: Double, duration: Double): Int = when {
+        !loaded -> 4
+        eofReached || (duration > 0 && pos >= duration - 2) -> 0
+        else -> 2
+    }
+
     /** Charge de `mpv-event-ended`. */
     fun ended(reason: Int): JSONObject {
         val o = JSONObject().put("reason", endReason(reason))

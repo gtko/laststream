@@ -66,6 +66,12 @@ object MpvHost {
     private var latest = 0L
     /** 0 : ouverture, 1 : fichier chargé, 2 : première image annoncée. */
     private var phase = 0
+    /** Fin de fichier déduite de l'état (libmpv 1.0.0 ne donne pas la raison de `end-file`). */
+    @Volatile private var eofSeen = false
+    /** `stop` demandé par la page : la fin de fichier qui suit est un arrêt, pas une erreur (jusqu'au fichier suivant). */
+    @Volatile private var stopping = false
+    @Volatile private var lastPos = 0.0
+    @Volatile private var lastDur = 0.0
     @Volatile private var paused = true
     @Volatile private var fileOpen = false
     @Volatile private var pipActive = false
@@ -85,6 +91,8 @@ object MpvHost {
     private fun ensureLib(context: Context): MPVLib? {
         lib?.let { return it }
         if (failed) return null
+        // libmpv demande Android 8 (API 26) ; en dessous, la page garde l'ancien lecteur natif (libVLC).
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) { failed = true; return null }
         return try {
             val m = MPVLib.create(context.applicationContext) ?: run { failed = true; return null }
             configure(m, context)
@@ -220,7 +228,7 @@ object MpvHost {
             latest = issued
             phase = 0
             emit("mpv-event-video-ready", JSONObject().put("loadId", issued).put("ready", false))
-            if (call.opensFile) main.post { ensureSurface() } else main.post { onStopped() }
+            if (call.opensFile) main.post { ensureSurface() } else { stopping = true; main.post { onStopped() } }
         }
         try {
             m.command(call.args.toTypedArray())
@@ -258,27 +266,32 @@ object MpvHost {
     private val observer = object : MPVLib.EventObserver {
         override fun eventProperty(property: String) = emitProp(property, null)
         override fun eventProperty(property: String, value: Long) = emitProp(property, value)
-        override fun eventProperty(property: String, value: Double) = emitProp(property, value)
+        override fun eventProperty(property: String, value: Double) {
+            if (property == "time-pos") lastPos = value else if (property == "duration") lastDur = value
+            emitProp(property, value)
+        }
         override fun eventProperty(property: String, value: Boolean) {
             if (property == "pause") onPauseChanged(value)
+            if (property == "eof-reached" && value) eofSeen = true
             emitProp(property, value)
         }
         override fun eventProperty(property: String, value: String) = emitProp(property, value)
 
         override fun event(eventId: Int) {
             when (eventId) {
-                MPVLib.MpvEvent.MPV_EVENT_START_FILE -> { fileOpen = false; phase = 0 }
+                MPVLib.MpvEvent.MPV_EVENT_START_FILE -> { fileOpen = false; phase = 0; stopping = false; eofSeen = false; lastPos = 0.0; lastDur = 0.0 }
                 MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED -> { fileOpen = true; phase = 1; main.post { syncScreenOn() } }
                 MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART -> if (phase == 1) {
                     phase = 2
                     emit("mpv-event-video-ready", JSONObject().put("loadId", latest).put("ready", true))
                 }
                 MPVLib.MpvEvent.MPV_EVENT_IDLE -> { fileOpen = false; main.post { syncScreenOn() } }
+                // libmpv 1.0.0 ne transmet pas la raison de fin : déduite de l'état (voir MpvProtocol.endReasonOf).
+                MPVLib.MpvEvent.MPV_EVENT_END_FILE -> {
+                    emit("mpv-event-ended", MpvProtocol.ended(if (stopping) 2 else MpvProtocol.endReasonOf(fileOpen, eofSeen, lastPos, lastDur)))
+                    eofSeen = false
+                }
             }
-        }
-
-        override fun eventEndFile(reason: Int, error: Int) {
-            emit("mpv-event-ended", MpvProtocol.ended(reason))
         }
     }
 
@@ -372,7 +385,7 @@ object MpvHost {
         paused = true
         syncScreenOn()
         abandonAudioFocus()
-        if (fullscreen) setFullscreen(false)
+        // Plein écran laissé tel quel : la page envoie `stop` avant chaque `loadfile` ; elle le quitte elle-même à la fermeture.
     }
 
     private fun onPauseChanged(p: Boolean) {
