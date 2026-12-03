@@ -28,6 +28,7 @@ import {
   accountIdParam,
   accountListQuery,
   auditQuery,
+  betaEmailKeyParam,
   bulkAccountsBody,
   cacheQuery,
   elevateBody,
@@ -366,6 +367,26 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     await audit(session, 'invite.revoke', invite.ownerUsername, { inviteId: id, ownerId: invite.ownerId });
     // Course perdue (inscription ou autre révocation entre-temps) : le lien n'est plus actif.
     if (!(await admin().revokeInvite(id, nowIso()))) throw new UserApiError(409, 'invite_not_active');
+    return sendEmpty(c, 204);
+  });
+
+  // Clés bêta
+
+  /** Clés distribuées par la page bêta (jamais la clé elle-même) et taille de la liste d'attente. */
+  router.get('/beta/keys', async (c) => {
+    await owner(c);
+    return sendJson(c, { keys: await admin().listBetaKeys(Date.now()), waiting: await admin().betaWaitlistCount() });
+  });
+
+  /** Efface une clé bêta et ses traces : la place retourne dans le stock, l'adresse peut redemander une clé (tests, erreur). */
+  router.delete('/beta/keys/:emailKey', async (c) => {
+    const session = await owner(c);
+    elevated(c, session);
+    const emailKey = parseWith(betaEmailKeyParam, c.req.param('emailKey'));
+    await audit(session, 'beta.key.delete', null, { email: emailKey });
+    if (!(await admin().deleteBetaKey(emailKey))) throw new UserApiError(404, 'beta_key_not_found');
+    // Place libérée : la liste d'attente passe d'abord.
+    afterBetaResponse(c, drainBetaWaitlist(deps, backend.users(), new URL(c.req.url).origin));
     return sendEmpty(c, 204);
   });
 
