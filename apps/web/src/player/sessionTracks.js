@@ -287,9 +287,11 @@ export async function selectSubtitle(id, quiet) {
   nudgeTick();
 }
 
-/** Retire le second sous-titre (et rend à mpv ses deux sous-titres dans l'ordre normal). */
-/** mpv donne le texte des sous-titres (coque récente : `sub-text` observé) ; une coque plus ancienne le refuse. */
-const mpvTextOk = (e) => e.kind === 'mpv' && !!e.p && typeof e.p['sub-text'] === 'string';
+/**
+ * La coque transmet le texte des sous-titres de mpv (`sub-text` observé). Sa capacité `subtitleText` le dit d'emblée ; sinon
+ * le premier texte reçu le prouve (mpv ne l'envoie pas tant qu'aucune piste n'est lue). Une coque ancienne n'en envoie jamais.
+ */
+const mpvTextOk = (e) => e.kind === 'mpv' && !!e.p && !!(e.textOk ||= (e.ipc && e.ipc.info && e.ipc.info.subtitleText === 'true') || typeof e.p['sub-text'] === 'string' || typeof e.p['secondary-sub-text'] === 'string');
 
 /**
  * Mode apprentissage sur mpv : la page dessine les deux sous-titres en un bloc sous l'image (mpv mettrait le second en haut,
@@ -302,9 +304,22 @@ function mpvDual(e, on) {
   e.ipc.send('mpv-set-prop', ['secondary-sub-visibility', !on]);
 }
 
-/** Texte des deux sous-titres lus par mpv quand la page les dessine, null sinon. */
-export const mpvSubTexts = (e) => (e.mpvDual && mpvTextOk(e) ? [String(e.p['sub-text'] || ''), String(e.p['secondary-sub-text'] || '')] : null);
+/**
+ * Texte des deux sous-titres lus par mpv quand la page les dessine, null sinon. Le texte de mpv arrive souvent après le choix du
+ * second sous-titre : la page prend alors le relais (traduction en petit sous la langue apprise, plus en haut de l'image).
+ */
+export function mpvSubTexts(p) {
+  const e = p.engine;
+  const s = p.subs;
+  if (!e.mpvDual && s.secondaryId && (s.native || s.native2) && mpvTextOk(e)) {
+    // Échange fait faute de texte (mpv affichait les deux) : on remet la langue apprise en premier.
+    if (s.swapped) { e.setSubtitleTrack(s.selectedId); e.setSecondarySubtitleTrack(s.secondaryId); s.swapped = false; }
+    mpvDual(e, true);
+  }
+  return e.mpvDual && mpvTextOk(e) ? [String(e.p['sub-text'] || ''), String(e.p['secondary-sub-text'] || '')] : null;
+}
 
+/** Retire le second sous-titre (et rend à mpv ses deux sous-titres dans l'ordre normal). */
 export function clearSecondary() {
   const p = S.P;
   if (!p) return;
