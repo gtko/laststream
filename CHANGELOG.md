@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.134 – 2026-12-03
+
+- LAST-1729 Karaoké sur le lecteur natif Android (#152) — @gtko
+
 ## v1.0.133 – 2026-12-03
 
 - Mode zéro spoiler : flouter résumés et vignettes des épisodes non vus (LAST-1735) (#151) — @gtko
