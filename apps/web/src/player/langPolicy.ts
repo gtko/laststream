@@ -246,6 +246,17 @@ export function secondaryFor(subTracks: readonly SubtitleTrack[], prefs: LangPre
   return secondaryOf(subTracks, prefs, first, canSecondary).track?.id ?? null;
 }
 
+/**
+ * Pistes proposées comme second sous-titre dans le panneau (mode apprentissage) : celles de la langue principale que le moteur
+ * sait afficher en même temps, hors premier sous-titre. Vide hors apprentissage ou quand le premier est déjà dans cette langue.
+ */
+export function secondaryChoices(subTracks: readonly SubtitleTrack[], prefs: LangPrefs, firstId: string | null, canSecondary?: (t: SubtitleTrack) => boolean): SubtitleTrack[] {
+  const main = mainOf(prefs);
+  const first = subTracks.find((t) => t.id === firstId) ?? null;
+  if (!first || !learnOn(prefs) || tl(first) === main) return [];
+  return subTracks.filter((t) => t.id !== first.id && tl(t) === main && t.renderable && (!canSecondary || canSecondary(t)));
+}
+
 /** Options du message d'apprentissage : moteur courant, langue audio non modifiable, sous-titres désactivés (« Jamais »). */
 interface LearnNoticeOpts {
   /** Moteur de lecture (`native` : libVLC Android, qui n'affiche qu'un sous-titre à la fois). */

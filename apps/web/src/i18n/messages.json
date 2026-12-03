@@ -1631,6 +1631,7 @@
   "src/ui/admin/pilotage.js"
  ],
  "Aucune": [
+  "src/player/panels.js",
   "src/player/subsync.ts",
   "src/ui/settings.js"
  ],
@@ -14920,6 +14921,9 @@
  ],
  "Toutes les émissions": [
   "src/ui/shows.js"
+ ],
+ "Traduction dessous": [
+  "src/player/panels.js"
  ],
  "Trafic et erreurs · {name}": [
   "src/ui/admin/pilotage.js"

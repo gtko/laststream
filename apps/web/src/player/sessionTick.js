@@ -108,7 +108,7 @@ function tickContext() {
 function refreshCue() {
   const p = S.P;
   if (!p || !p.engine || !p.view) return;
-  p.subs.mpvText = mpvSubTexts(p.engine);
+  p.subs.mpvText = mpvSubTexts(p);
   cueView.render(p.subs, p.engine.kind, p.engine.state().time, (html, style, html2) => S.ui.setCue(html, style, html2));
   karaokeNudge();
 }
@@ -150,7 +150,7 @@ function fastTick() {
   partyBridge.tick(partyAdapter(p)); // 250 ms ; le contrôleur limite lui-même suivi et sauts à 500 ms
   const s = p.subs;
   if (s.native && p.engine.kind === 'html' && fastN % 2 === 0) s.nativeCues = p.engine.nativeCues(); // 500 ms
-  s.mpvText = mpvSubTexts(p.engine);
+  s.mpvText = mpvSubTexts(p);
   cueView.render(s, p.engine.kind, st.time, (html, style, html2) => S.ui.setCue(html, style, html2));
   karaokeTick(p, st);
   refreshUI(st);

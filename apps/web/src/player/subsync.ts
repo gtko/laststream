@@ -156,9 +156,19 @@ export function findSync(samples: readonly LevelSample[], cues: readonly Pick<Cu
     for (const r of top) for (let off = r.offset - coarse; off <= r.offset + coarse + 1e-9; off += step) score(off, r.rate);
   }
   if (!results.length) return null;
-  const best = results.reduce((a, b) => (b.score > a.score ? b : a));
+  let best = results.reduce((a, b) => (b.score > a.score ? b : a));
   const scores = results.map((r) => r.score).sort((a, b) => a - b);
   const median = scores[Math.floor(scores.length / 2)];
+  // Une réplique reste affichée après la phrase (temps de lecture) : tous les décalages où la voix tient dans les répliques ont
+  // presque le même score. Le bon est le plus tardif de ce plateau (réplique qui commence avec la voix) ; le plus tôt ferait
+  // apparaître les sous-titres jusqu'à 1 ou 2 s en avance.
+  const tol = Math.max(0.004, best.score * 0.02);
+  const plateau = new Map<number, number>();
+  for (let off = best.offset - 3; off <= best.offset + 3 + 1e-9; off += step) score(off, best.rate);
+  for (const r of results) if (r.rate === best.rate) plateau.set(Math.round(r.offset / step), Math.max(plateau.get(Math.round(r.offset / step)) ?? -Infinity, r.score));
+  let k = Math.round(best.offset / step);
+  while ((plateau.get(k + 1) ?? -Infinity) >= best.score - tol) k++;
+  if (k !== Math.round(best.offset / step)) best = { ...best, offset: Math.round(k * step * 100) / 100 };
   return { ...best, confidence: best.score - median };
 }
 
