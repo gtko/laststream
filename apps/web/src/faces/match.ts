@@ -1,3 +1,4 @@
+import type { FaceShape } from './morph';
 /*
  * « Qui est à l'écran ? » (LAST-1692) : rapprochement des visages d'une image avec le casting connu du titre.
  *
@@ -20,9 +21,12 @@ export interface CastRef { person: CastPerson; descriptors: Float32Array[] }
 
 /**
  * Visage trouvé : son empreinte, et d'autres prises du même visage (image d'origine sans correction des niveaux…).
- * `profile` : vu nettement de profil (voir isProfile).
+ * `profile` : vu nettement de profil (voir isProfile). `score` : confiance du détecteur (0 à 1).
  */
-export interface FaceFound { box: FaceBox; descriptor: Float32Array; alt?: Float32Array[]; profile?: boolean }
+export interface FaceFound { box: FaceBox; descriptor: Float32Array; alt?: Float32Array[]; profile?: boolean; shape?: FaceShape; score?: number }
+
+/** Visage repéré à la pause, avant toute comparaison : son cadre et ses 68 repères, pour le tracé du scan (LAST-1732). */
+export interface FaceSpot { box: FaceBox; points: [number, number][] }
 
 /** Acteur du casting qui ressemble à un visage : distance d'empreinte et ressemblance affichée (0 à 100). */
 export interface Candidate { person: CastPerson; distance: number; likeness: number }
@@ -32,7 +36,7 @@ export interface Candidate { person: CastPerson; distance: number; likeness: num
  * devant les autres, sans atteindre la certitude (l'interface affiche alors son score) ; `candidates`, les acteurs les plus
  * ressemblants (3 au plus), pour laisser choisir quand le visage est maquillé, de profil ou dans l'ombre.
  */
-export interface FaceMatch { box: FaceBox; person: CastPerson | null; likely: boolean; distance: number; candidates: Candidate[]; prints: Float32Array[]; profile?: boolean }
+export interface FaceMatch { box: FaceBox; person: CastPerson | null; likely: boolean; distance: number; candidates: Candidate[]; prints: Float32Array[]; profile?: boolean; shape?: FaceShape }
 
 /**
  * Le nez est presque au bord du visage : de chaque côté, distance du bout du nez (repère 30) au coin extérieur de l'œil
@@ -42,6 +46,38 @@ export interface FaceMatch { box: FaceBox; person: CastPerson | null; likely: bo
  * eux, se reconnaissent : seuil abaissé de 0,25 à 0,1 après un faux « De profil » sur The Acolyte (LAST-1721).
  */
 const PROFILE_RATIO = 0.1;
+/**
+ * Confiance du détecteur en dessous de laquelle un visage sans nom n'est pas montré : sur Maman, j'ai raté l'avion, un
+ * bouquet de la tapisserie passait pour un visage « non identifié » (LAST-1732). Un acteur reconnu, lui, reste affiché.
+ * Pas plus haut : sur la même image, le visage de John Heard, de face et net, n'obtient que 0,57.
+ */
+export const UNNAMED_MIN_SCORE = 0.5;
+
+/**
+ * Les repères décrivent-ils un vrai visage ? Le modèle de repères dessine toujours un visage, même sur un motif : on
+ * vérifie que les yeux sont au-dessus du nez, le nez au-dessus de la bouche, la bouche au-dessus du menton, et que les
+ * proportions (écart des yeux, largeur de la bouche, hauteur du visage) restent humaines, profils compris.
+ */
+export function plausibleFace(points: { x: number; y: number }[], box: FaceBox): boolean {
+  if (points.length < 68) return false;
+  const mean = (a: number, b: number) => {
+    let x = 0, y = 0;
+    for (let i = a; i < b; i++) { x += points[i].x; y += points[i].y; }
+    return { x: x / (b - a), y: y / (b - a) };
+  };
+  const eyeL = mean(36, 42), eyeR = mean(42, 48), nose = points[30], chin = points[8];
+  const mouth = mean(48, 60);
+  const eyes = Math.hypot(eyeR.x - eyeL.x, eyeR.y - eyeL.y);
+  if (eyes < box.width * 0.12 || eyes > box.width * 0.8) return false;
+  const eyeY = (eyeL.y + eyeR.y) / 2;
+  // Ordre de haut en bas, avec un peu de marge pour une tête penchée.
+  if (!(eyeY < nose.y && nose.y < mouth.y + eyes * 0.1 && mouth.y < chin.y)) return false;
+  const height = chin.y - eyeY;
+  if (height < eyes * 0.7 || height > eyes * 2.8) return false;
+  const mouthW = Math.hypot(points[54].x - points[48].x, points[54].y - points[48].y);
+  return mouthW > eyes * 0.3 && mouthW < eyes * 1.6;
+}
+
 /** Nez sorti de l'intervalle des yeux d'au moins cette part de l'écart entre les yeux : profil franc. */
 const PROFILE_OUTSIDE = 0.1;
 
@@ -121,6 +157,7 @@ function distanceTo(face: Float32Array[], ref: CastRef): number {
  */
 export function matchFaces(faces: FaceFound[], refs: CastRef[]): FaceMatch[] {
   const usable = refs.filter((r) => r.descriptors.length > 0);
+  const weak = new Set<FaceMatch>();
   const out: FaceMatch[] = faces.map((f) => {
     const prints = [f.descriptor, ...(f.alt || [])];
     const ranked = usable.map((r) => ({ r, d: distanceTo(prints, r) })).sort((a, b) => a.d - b.d);
@@ -134,6 +171,8 @@ export function matchFaces(faces: FaceFound[], refs: CastRef[]): FaceMatch[] {
       .map((x) => ({ person: x.r.person, distance: x.d, likeness: likeness(x.d) }));
     const m: FaceMatch = { box: f.box, person: sure || likely ? first.r.person : null, likely, distance: first ? first.d : Infinity, candidates, prints };
     if (f.profile) m.profile = true;
+    if (f.shape) m.shape = f.shape;
+    if (f.score !== undefined && f.score < UNNAMED_MIN_SCORE) weak.add(m);
     return m;
   });
   // Un même acteur sur deux visages : seul le plus proche le garde (un nom sûr passe avant un nom probable).
@@ -148,7 +187,8 @@ export function matchFaces(faces: FaceFound[], refs: CastRef[]): FaceMatch[] {
     loser.person = null;
     loser.likely = false;
   }
-  return out.sort((a, b) => a.box.x - b.box.x);
+  // Détection hésitante que personne du casting n'explique : motif du décor plutôt que visage (tapisserie, LAST-1732).
+  return out.filter((m) => m.person || !weak.has(m)).sort((a, b) => a.box.x - b.box.x);
 }
 
 /**

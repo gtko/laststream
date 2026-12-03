@@ -1,6 +1,6 @@
 // « Qui est à l'écran ? » (LAST-1692) : on ne nomme qu'un acteur sûr, une seule fois, et les cadres suivent l'affichage.
 import { describe, expect, it } from 'vitest';
-import { boxOnScreen, distance, isProfile, largerPhoto, likeness, matchFaces, MAX_DISTANCE, type CastRef, type FaceFound } from '../src/faces/match';
+import { boxOnScreen, distance, isProfile, largerPhoto, likeness, matchFaces, MAX_DISTANCE, plausibleFace, UNNAMED_MIN_SCORE, type CastRef, type FaceFound } from '../src/faces/match';
 
 const v = (...xs: number[]) => Float32Array.from(xs);
 const box = (x: number) => ({ x, y: 10, width: 50, height: 50 });
@@ -192,5 +192,32 @@ describe('petits visages des plans larges (LAST-1717)', () => {
     const { overlapRatio } = await import('../src/faces/match');
     expect(overlapRatio({ x: 0, y: 0, width: 100, height: 100 }, { x: 10, y: 10, width: 60, height: 60 })).toBe(1);
     expect(overlapRatio({ x: 0, y: 0, width: 50, height: 50 }, { x: 100, y: 0, width: 50, height: 50 })).toBe(0);
+  });
+});
+
+describe('faux visages du décor (LAST-1732)', () => {
+  // 68 repères d'un vrai visage de trois-quarts (Carrie-Anne Moss dans The Acolyte), cadre du détecteur.
+  const real = ([[838,154],[841,182],[843,207],[847,229],[855,254],[870,271],[891,284],[914,297],[944,306],[969,300],[983,293],[994,287],[1005,268],[1014,245],[1019,222],[1027,200],[1028,177],[882,132],[899,124],[916,122],[928,125],[942,130],[987,134],[996,131],[1008,130],[1020,133],[1024,142],[964,159],[966,175],[969,190],[969,204],[947,217],[956,220],[963,222],[970,220],[975,220],[902,152],[913,149],[925,150],[932,157],[926,160],[913,158],[980,160],[992,153],[1003,155],[1007,161],[1000,166],[989,162],[926,253],[940,245],[957,241],[963,243],[968,243],[978,251],[983,260],[972,258],[965,262],[956,262],[946,260],[936,258],[928,252],[949,249],[958,251],[966,253],[979,258],[965,252],[958,252],[950,252]] as [number, number][]).map(([x, y]) => ({ x, y }));
+  const frame = { x: 846, y: 35, width: 165, height: 282 };
+  it('un vrai visage passe', () => {
+    expect(plausibleFace(real, frame)).toBe(true);
+  });
+  it('bouche au-dessus des yeux, ou traits écrasés : pas un visage', () => {
+    const upside = real.map((p) => ({ x: p.x, y: 400 - p.y }));
+    expect(plausibleFace(upside, frame)).toBe(false);
+    const flat = real.map((p) => ({ x: p.x, y: 150 + (p.y - 150) * 0.2 }));
+    expect(plausibleFace(flat, frame)).toBe(false);
+    expect(plausibleFace(real.slice(0, 40), frame)).toBe(false);
+  });
+  it('détection hésitante que personne du casting n’explique : retirée ; un acteur reconnu reste', () => {
+    const weak = UNNAMED_MIN_SCORE - 0.1;
+    const out = matchFaces([
+      { box: box(0), descriptor: v(0.6, 0.6, 0.6), score: weak },
+      { box: box(100), descriptor: v(0.05, 0, 0), score: weak },
+      { box: box(200), descriptor: v(0.6, 0.6, 0.6), score: 0.9 },
+    ], refs);
+    expect(out.map((m) => m.box.x)).toEqual([100, 200]);
+    expect(out[0].person).not.toBeNull();
+    expect(out[1].person).toBeNull();
   });
 });
