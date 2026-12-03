@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import type { BillingState } from '../billing/access.js';
+import type { BetaSignal } from '../beta/guard.js';
 import * as betaSql from '../beta/keys.js';
+import type { BillingState } from '../billing/access.js';
 import * as billingSql from '../billing/store.js';
 import * as syncSql from '../sync/store.js';
 import * as pickSql from '../pick/store.js';
@@ -532,6 +533,10 @@ export class UserStore {
         throw new Error('lien de parrainage consommé en cours d\'inscription'); // annule la transaction (inatteignable : synchrone)
       }
       if (invite && input.inviteCode !== undefined) billingSql.claimPaidSignup(this.db, input.inviteCode, account.id, input.now);
+      // Clé bêta activée : un an d'accès offert à partir de l'inscription (LAST-1745).
+      if (invite && input.inviteCode !== undefined && betaSql.isBetaKey(this.db, input.inviteCode)) {
+        billingSql.extendComp(this.db, account.id, betaSql.BETA_ACCESS_MONTHS, input.now, input.now);
+      }
       return { ok: true, account };
     });
   }
@@ -1546,7 +1551,7 @@ export class UserStore {
     return betaSql.betaStock(this.db, total, now);
   }
 
-  requestBetaKey(input: { email: betaSql.NormalizedEmail; lang: string; total: number; now: string }): betaSql.BetaKeyResult {
+  requestBetaKey(input: { email: betaSql.NormalizedEmail; lang: string; total: number; now: string; signals?: readonly BetaSignal[] }): betaSql.BetaKeyResult {
     return betaSql.requestBetaKey(this.db, input);
   }
 

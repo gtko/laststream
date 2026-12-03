@@ -1307,6 +1307,26 @@ export const MIGRATIONS: readonly Migration[] = [
   },
   {
     version: 45,
+    name: 'clés bêta : une clé par personne (signaux hachés), clé non activée valable 72 h',
+    sql: `
+      -- Signaux d'une demande de clé, jamais en clair : HMAC de l'IP (ou du /64), de l'identifiant d'appareil de la page,
+      -- de l'empreinte du navigateur liée à l'opérateur. Un même signal ne peut pas servir à deux adresses tant qu'il n'a
+      -- pas échu (IP 30 jours, empreinte 90 jours, appareil 365 jours) ; les lignes échues sont effacées à la demande suivante.
+      CREATE TABLE beta_guards (
+        kind TEXT NOT NULL,
+        hash TEXT NOT NULL,
+        email_key TEXT NOT NULL,
+        expires_at INTEGER NOT NULL,
+        PRIMARY KEY (kind, hash, email_key)
+      );
+      CREATE INDEX beta_guards_expires ON beta_guards (expires_at);
+      -- Une clé non activée vaut désormais 72 h (au lieu d'un an) : les clés déjà distribuées et pas encore utilisées suivent la règle.
+      UPDATE invites SET expires_at = MIN(expires_at, CAST(strftime('%s', created_at) AS INTEGER) * 1000 + 72 * 3600 * 1000)
+        WHERE used_at IS NULL AND expires_at IS NOT NULL AND code IN (SELECT invite_code FROM beta_keys);
+    `,
+  },
+  {
+    version: 46,
     name: 'notifications push : abonnements des appareils par profil, envois déjà faits',
     sql: `
       -- LAST-1701 (voir push/store.ts). kind 'web' : Web Push (endpoint, p256dh, auth) ; 'fcm' : jeton d'appareil Android dans endpoint.

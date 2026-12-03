@@ -7,6 +7,17 @@ interface ServerBindings {
   clientIp?: string;
   /** Pays du client fourni par l'hôte (Workers : request.cf.country). Absent hors Cloudflare (Node). */
   country?: string;
+  /** Numéro d'AS de l'opérateur du client (Workers : request.cf.asn). Absent hors Cloudflare. */
+  asn?: number;
+  /** Nom de l'opérateur du client (Workers : request.cf.asOrganization). Absent hors Cloudflare. */
+  asOrg?: string;
+}
+
+/** Réseau du client vu par Cloudflare : direct (request.cf) ou transmis par le relais authentifié. */
+interface ClientNetwork {
+  asn?: number;
+  asOrg?: string;
+  country?: string;
 }
 
 /** Variables posées par les middlewares communs. */
@@ -15,6 +26,8 @@ interface AppVariables {
   ip: string | undefined;
   /** Vrai si la requête vient du relais authentifié (LASTADDON_EDGE_SECRET). */
   edge: boolean;
+  /** Opérateur et pays du client (page des clés bêta) : vide hors Cloudflare. */
+  net: ClientNetwork;
   /** Corps JSON décodé (undefined si la requête n'en porte pas ou n'est pas en JSON). */
   body: unknown;
   /** Corps JSON brut (texte), tel que reçu : sert à vérifier une signature (webhook Stripe). */

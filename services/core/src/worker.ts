@@ -21,7 +21,6 @@ import { handleRemoteWs } from './remote/ws.js';
 import { REMOTE_WS_PATH } from './remote/protocol.js';
 import { handleSocialLiveWs } from './user/social-v2-live-ws.js';
 import { SOCIAL_LIVE_PATH } from './user/social-v2-live.js';
-import { countryCode } from './user/title-starts.js';
 import { createWorkersPlatform, createWorkersTvAdmin, ensureWorkersPlatform, prewarmMetaFromEnv, refreshRowsFromEnv, refreshTvFromEnv, runInRequest, type WorkerEnv } from './platform/workers/index.js';
 import { type SharedLimits, sharedLimitsFromEnv } from './rate-limit-shared.js';
 import { createWorkersHealthProbes, createWorkersOpsPorts } from './platform/workers/ops.js';
@@ -147,8 +146,13 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx: ExecutionConte
       return await handleSocialLiveWs(request, { secret, ip: clientIp, forward: (forwarded) => users.fetch(forwarded), shared: sharedLimitsFor(env) });
     }
     // Pays Cloudflare (request.cf, absent des types DOM) : « XX » si inconnu.
-    const country = countryCode((request as { cf?: { country?: unknown } }).cf?.country);
-    return await runInRequest(ctx, () => Promise.resolve(handler.fetch(request, { clientIp, country }, ctx)));
+    const cf = (request as { cf?: { country?: unknown; asn?: unknown; asOrganization?: unknown } }).cf;
+    // Pays brut : « T1 » (Tor) reste lisible pour la page des clés bêta ; les statistiques le ramènent à « XX ».
+    const country = typeof cf?.country === 'string' ? cf.country : undefined;
+    // Opérateur du client (page des clés bêta : VPN, Tor, hébergeurs) ; derrière le relais, ses en-têtes le remplacent.
+    const asn = typeof cf?.asn === 'number' ? cf.asn : undefined;
+    const asOrg = typeof cf?.asOrganization === 'string' ? cf.asOrganization : undefined;
+    return await runInRequest(ctx, () => Promise.resolve(handler.fetch(request, { clientIp, country, asn, asOrg }, ctx)));
   } catch (err) {
     // Appel de débridage bloqué (déjà signalé par la garde) : 502 explicite. Sinon, configuration absente ou invalide :
     // remontée à Sentry, puis message générique, jamais de valeur.
