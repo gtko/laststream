@@ -64,3 +64,27 @@ describe('sous-titre affiché au bon temps (LAST-142)', () => {
     expect(push).toHaveBeenCalledTimes(3);
   });
 });
+
+describe('double sous-titre stable (LAST-1729)', () => {
+  it('le second suit le premier : apparaît et disparaît avec lui, même découpé autrement', () => {
+    const fr = [{ start: 0.6, end: 2.4, text: 'Salut toi' }, { start: 4.6, end: 7.5, text: 'À plus' }];
+    const s = subs({ secondaryId: 'fr', cues2: fr });
+    expect(cueTexts(s, 'html', 0.8)).toEqual(['', '']); // français en avance : attend l'anglais
+    expect(cueTexts(s, 'html', 2.8)).toEqual(['Bonjour <i>toi</i>', 'Salut toi']); // français fini : reste tant que la réplique dure
+    expect(cueTexts(s, 'html', 7.2)).toEqual(['', '']); // anglais fini : le français part avec
+    expect(cueTexts(subs({ secondaryId: 'fr', cues2: [{ start: 10, end: 12, text: 'Seul' }] }), 'html', 11)).toEqual(['', 'Seul']);
+  });
+});
+
+describe('double sous-titre lu dans mpv (LAST-1729)', () => {
+  it('la page dessine les deux lignes ; la traduction finie avant la réplique reste affichée', () => {
+    const view = createCueView((x) => x);
+    const pushed: string[][] = [];
+    const push = (a: string, _s: unknown, b: string): void => { pushed.push([a, b]); };
+    const s = subs({ cues: [], native: true, native2: true, secondaryId: 'fr', mpvText: ['Hello there', 'Salut'] });
+    view.render(s, 'mpv', 1, push);
+    view.render({ ...s, mpvText: ['Hello there', ''] }, 'mpv', 2, push);
+    view.render({ ...s, mpvText: ['', ''] }, 'mpv', 3, push);
+    expect(pushed).toEqual([['Hello there', 'Salut'], ['', '']]);
+  });
+});

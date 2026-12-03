@@ -3,7 +3,7 @@
  * (Wiktionnaire) et propose de l'ajouter au carnet avec la réplique et son extrait sonore. Échap ou un clic ailleurs la ferme.
  */
 import { t } from '../i18n';
-import { lookupWord, lookupForm, type WordEntry } from './dict';
+import { lookupWord, lookupForm, sensesLines, type WordEntry } from './dict';
 import { addWord, type WordCard } from './notebook';
 
 export interface WordContext {
@@ -23,11 +23,6 @@ let open: { el: HTMLElement; close: () => void } | null = null;
 
 export const closeWordPopover = (): void => open?.close();
 export const wordPopoverOpen = (): boolean => !!open;
-
-function sensesText(e: WordEntry | null): string[] {
-  if (!e) return [];
-  return e.groups.flatMap((g) => g.senses.slice(0, 2).map((s) => (g.pos ? `${g.pos} · ${s}` : s))).slice(0, 4);
-}
 
 /** Ouvre la bulle au-dessus du mot `anchor`, dans `root` (le lecteur). */
 export function showWordPopover(root: HTMLElement, anchor: HTMLElement, ctx: WordContext): void {
@@ -80,7 +75,7 @@ export function showWordPopover(root: HTMLElement, anchor: HTMLElement, ctx: Wor
   let entry: WordEntry | null = null;
   lookupWord(ctx.word, ctx.lang, ctx.ui, ctrl.signal).then((e) => {
     entry = e;
-    const lines = sensesText(e);
+    const lines = sensesLines(e);
     body.textContent = '';
     if (!lines.length) { body.textContent = t('Pas de définition trouvée pour ce mot.'); return; }
     const ol = doc.createElement('ol');
@@ -99,7 +94,7 @@ export function showWordPopover(root: HTMLElement, anchor: HTMLElement, ctx: Wor
         lang: ctx.lang,
         sentence: ctx.sentence,
         sentenceTr: ctx.sentenceTr,
-        senses: sensesText(entry),
+        senses: sensesLines(entry),
         title: ctx.title,
         mediaKey: ctx.mediaKey,
         time: ctx.time,

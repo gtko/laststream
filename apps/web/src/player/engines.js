@@ -350,7 +350,8 @@ export class MpvEngine extends Emitter {
     this.hole = new PageHole();
     this.nativeSub = false;
     this.lastEmit = 0;
-    ['time-pos', 'volume', 'pause', 'seeking', 'eof-reached', 'duration', 'track-list', 'paused-for-cache', 'demuxer-cache-time', 'aid', 'sid', 'speed', 'mute', 'mpv-version', 'video-params'].forEach((n) => ipc.send('mpv-observe-prop', n));
+    // `sub-text` / `secondary-sub-text` : mode apprentissage, la page dessine les deux langues (voir sessionTracks.mpvDual).
+    ['time-pos', 'volume', 'pause', 'seeking', 'eof-reached', 'duration', 'track-list', 'paused-for-cache', 'demuxer-cache-time', 'aid', 'sid', 'speed', 'mute', 'mpv-version', 'video-params', 'sub-text', 'secondary-sub-text'].forEach((n) => ipc.send('mpv-observe-prop', n));
     ipc.on('mpv-prop-change', (a) => this.onProp(a));
     ipc.on('mpv-event-video-ready', (a) => this.onVideoReady(a));
     ipc.on('mpv-event-ended', (a) => {
@@ -638,6 +639,9 @@ export class NativeEngine extends Emitter {
     on('whoFrame', (d) => this.emit('whoFrame', d));
     on('whoPerson', (d) => this.emit('whoPerson', d));
     on('whoCast', () => this.emit('whoCast'));
+    // Karaoké (LAST-1729) : mot touché dans le calque natif, ajout au carnet demandé.
+    on('karaokeWord', (d) => this.emit('karaokeWord', d));
+    on('karaokeAdd', (d) => this.emit('karaokeAdd', d));
   }
 
   setState(d) {
@@ -755,6 +759,11 @@ export class NativeEngine extends Emitter {
   /** Bouton « Qui est à l'écran ? » du natif, quand le casting arrive après l'ouverture (APK ancien : sans effet). */
   setWho(enabled) { this.optional('setWho', { enabled }); }
   setNotes(notes) { this.optional('setNotes', { notes }); }
+  /** Karaoké (LAST-1729) : répliques calées de la piste externe `url` (APK ancien : sans effet). */
+  setKaraoke(o) { this.optional('setKaraoke', o); }
+  karaokeWordInfo(o) { this.optional('karaokeWordInfo', o); }
+  /** Décalage des sous-titres de libVLC (synchro automatique), en millisecondes. */
+  setSubtitleDelay(ms) { this.optional('setSubtitleDelay', { ms: Math.round(ms) }); }
   pushMessage(m) { this.optional('pushMessage', m); }
   optional(name, arg) {
     try {

@@ -33,6 +33,8 @@ export interface Karaoke {
   update(time: number): void;
   /** Mots calés de la réplique `index` (null : pas encore). */
   times(index: number): CueTimes | null;
+  /** Vrai si les mots de la réplique `index` sont calés sur la voix (faux : répartition approchée ou rien encore). */
+  precise(index: number): boolean;
   state(): KaraokeState;
   /** Statistiques : passages faits, temps de calcul, durée de son traitée. */
   stats(): { chunks: number; ms: number; audio: number };
@@ -276,6 +278,7 @@ export function createKaraoke(opts: KaraokeOptions): Karaoke {
       // Pas de son, ou passage illisible : répartition approchée plutôt que rien.
       return state === 'approx' || chunks[chunkOf[i]].done ? approx(i) : null;
     },
+    precise: (i) => result.has(i),
     state: () => state,
     stats: () => ({ ...stat }),
     dispose() {

@@ -247,27 +247,46 @@ function defaultRangeNative(): HttpFn | null {
   return kind === 'shell' ? shellRangeHttp(shellHttp()) : kind === 'capacitor' ? capacitorHttp() : null;
 }
 
+export interface RangeFetchOptions {
+  /**
+   * Accepte aussi les liens HTTPS d'un hôte public nommé (lien direct d'addon), pas seulement les débrideurs : même ordre
+   * (navigateur, puis pont natif si CORS fermé). La coque Windows revalide l'hôte et chaque redirection de son côté.
+   */
+  publicHosts?: boolean;
+}
+
+/** Hôte d'un lien https vers un nom public (ni IP littérale, ni localhost, ni réseau local), sinon null. */
+export function publicHttpsHost(url: string): string | null {
+  let u: URL;
+  try { u = new URL(url); } catch { return null; }
+  if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443')) return null;
+  const h = u.hostname.toLowerCase();
+  if (!h.includes('.') || /^[\d.]+$/.test(h) || h.includes(':') || h.startsWith('[')) return null;
+  if (h === 'localhost' || /\.(local|localhost|internal|lan|home)$/.test(h)) return null;
+  return h;
+}
+
 /**
  * Lecture de plages directement chez l'hébergeur débridé (même IP que la lecture). Le navigateur d'abord ; si le fichier est servi
  * sans CORS, le pont natif (Windows IPC, CapacitorHttp) prend le relais pour cet hôte ; sinon l'appel échoue (pas de miniatures).
  * Jamais de relais par un serveur.
  */
-export function createRangeFetch(deps: TransportDeps = {}): RangeFetchFn {
+export function createRangeFetch(deps: TransportDeps = {}, opts: RangeFetchOptions = {}): RangeFetchFn {
   const fetchHttp = deps.fetchHttp ?? browserFetchHttp();
   const native = deps.nativeHttp === undefined ? defaultRangeNative() : deps.nativeHttp;
   const needsNative = new Set<string>();
   return async (url, init = {}) => {
-    const parsed = parseDebridUrl(url);
-    if (!parsed) throw new DebridError('host_not_allowed', 'unsupported');
+    const host = parseDebridUrl(url)?.hostname ?? (opts.publicHosts ? publicHttpsHost(url) : null);
+    if (!host) throw new DebridError('host_not_allowed', 'unsupported');
     const req: HttpRequest = { url, method: 'GET', headers: init.headers, signal: init.signal, timeoutMs: 30_000 };
     let res: HttpResponse;
-    if (needsNative.has(parsed.hostname) && native) res = await native(req);
+    if (needsNative.has(host) && native) res = await native(req);
     else {
       try {
         res = await fetchHttp(req);
       } catch (err) {
         if (!native || !(err instanceof DebridError) || err.kind !== 'transient' || err.code === 'aborted') throw err;
-        needsNative.add(parsed.hostname);
+        needsNative.add(host);
         res = await native(req);
       }
     }
