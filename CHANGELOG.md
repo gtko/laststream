@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.137 – 2026-12-03
+
+- LAST-1743 CI : build Android résistant au portail Gradle, actions Node 24, macOS arm64 non bloquant (#159) — @gtko
+
 ## v1.0.136 – 2026-12-03
 
 - LAST-1742 Sous-titres externes calés automatiquement sur les voix (#158) — @gtko
