@@ -11,7 +11,7 @@ import type { LibraryEntry, ProgressEntry, RatingEntry } from './userStore';
 import { LATER_KEY, LIBRARY_KEY, PROGRESS_KEY, RATINGS_KEY, progressKey } from './userStore';
 import { t } from '../i18n';
 
-export interface DemoSubtitle {
+interface DemoSubtitle {
   /** Code ISO 639-1. */
   lang: string;
   file: string;
