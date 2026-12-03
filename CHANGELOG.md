@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.136 – 2026-12-03
+
+- LAST-1742 Sous-titres externes calés automatiquement sur les voix (#158) — @gtko
+
 ## v1.0.135 – 2026-12-03
 
 - LAST-1741 Clip : relire la source en lecture (liens directs d'addon, proxy local) (#156) — @gtko
