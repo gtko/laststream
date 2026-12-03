@@ -1895,6 +1895,9 @@
  "Autre langue que le salon": [
   "src/party/lobbyModel.ts"
  ],
+ "Autre version des sous-titres choisie, calée sur les voix ({label}){extra}": [
+  "src/player/sessionKaraoke.js"
+ ],
  "Autres": [
   "src/data/adminModel.ts",
   "src/data/sources.ts",
