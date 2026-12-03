@@ -8,8 +8,8 @@ import { createRangeFetch, parseDebridUrl } from '../sources/debrid/http';
 import { t as tr } from '../i18n';
 import { activeCue, parseSubtitles } from './subs';
 import { nativeFetch } from './native';
-import { RATE_CHOICES, syncTrusted, videoTimeOfCue } from './subsync';
-import { allSubtitleTracks, saveSync } from './sessionTracks.js';
+import { RATE_CHOICES, findSync, syncTrusted, videoTimeOfCue } from './subsync';
+import { allSubtitleTracks, fetchTrackCues, saveSync, selectSubtitle } from './sessionTracks.js';
 import { S, headingFor } from './sessionState.js';
 import { getLangPrefs } from '../data/langPrefs';
 import { getLocale } from '../i18n';
@@ -23,6 +23,16 @@ let cur = null;
 let nat = null;
 /** Pistes déjà synchronisées par le son pendant la session (une fois par piste, le réglage du lecteur prend le relais). */
 const syncedUrls = new Set();
+/** Niveaux de la voix déjà mesurés pour le fichier lu (réutilisés par les autres versions du sous-titre et les vérifications). */
+let voice = { url: '', cache: new Map() };
+/** Versions de sous-titres déjà essayées sur ce fichier (url du fichier → urls des sous-titres), pour ne jamais tourner en rond. */
+const triedVersions = new Map();
+/** Changement de version en cours : { media, prevId, label } (message et « Annuler » une fois la nouvelle version calée). */
+let switched = null;
+/** Vérification du calage pendant la lecture : toutes les 10 minutes de film, sur 45 s de son devant la lecture. */
+const RECHECK_EVERY = 600;
+/** Au-delà (octets/s, ~24 Mbit/s), relire 45 s de film coûte trop cher en données : pas de vérification. */
+const RECHECK_MAX_BYTES_PER_S = 3e6;
 /** Moteurs natifs dont les évènements du karaoké sont déjà écoutés (l'émetteur ne retire pas d'écouteur). */
 const boundEngines = new WeakSet();
 
@@ -58,6 +68,56 @@ function stop() {
   cur = null;
 }
 
+/** Cache des niveaux de la voix du fichier lu. */
+function voiceCache(p) {
+  const url = playedUrl(p);
+  if (voice.url !== url) voice = { url, cache: new Map() };
+  return voice.cache;
+}
+
+function triedFor(p) {
+  const url = playedUrl(p);
+  let set = triedVersions.get(url);
+  if (!set) { set = new Set(); triedVersions.set(url, set); }
+  return set;
+}
+
+/**
+ * Sous-titre qui ne colle pas aux voix (mauvaise version, autre montage) : on essaie les autres versions de la même langue sur
+ * le son déjà mesuré (quelques Ko de sous-titres, aucun son relu) et on garde celle qui colle le mieux. Null si aucune ne colle.
+ */
+async function betterVersion(c, samples) {
+  const p = c.p;
+  const track = subTrack(p);
+  if (!track || track.origin !== 'external' || !samples || !samples.length) return null;
+  const tried = triedFor(p);
+  tried.add(track.url);
+  const alts = (p.subs.external || []).filter((t) => t.url && t.id !== track.id && t.lang === track.lang && !tried.has(t.url)).slice(0, 4);
+  let best = null;
+  for (const t of alts) {
+    tried.add(t.url);
+    try {
+      const cues = await fetchTrackCues(t);
+      if (cur !== c) return null;
+      const r = cues.length ? findSync(samples, cues, { rates: mod.SYNC_RATES, maxShift: 90 }) : null;
+      if (syncTrusted(r) && (!best || r.score > best.r.score)) best = { t, r };
+    } catch (_) { /* version illisible : suivante */ }
+  }
+  return best;
+}
+
+/** Message du changement de version, avec « Annuler » qui revient à la version d'avant (sans la changer de nouveau). */
+function announceSwitch(p, extra) {
+  const sw = switched;
+  switched = null;
+  if (!sw || sw.media !== playedUrl(p)) return false;
+  S.ui.toast(tr('Autre version des sous-titres choisie, calée sur les voix ({label}){extra}', { label: sw.label, extra }), 7000, {
+    label: tr('Annuler'),
+    run: () => { if (S.P === p) void selectSubtitle(sw.prevId, true); },
+  });
+  return true;
+}
+
 /** Son du fichier lu, ouvert une fois et partagé par la synchro et le karaoké ; rejet si aucun son exploitable. */
 function readerOf(c) {
   if (!c.reader) {
@@ -82,27 +142,83 @@ async function autoSync(c, now, force = false) {
   const s = p.subs;
   try {
     const reader = await readerOf(c);
-    const res = await mod.syncFromAudio(reader, s.cues, now, (t) => videoTimeOfCue(t, s.offset + s.shift, s.rate), c.abort.signal);
+    const out = await mod.syncFromAudio(reader, s.cues, now, (t) => videoTimeOfCue(t, s.offset + s.shift, s.rate), c.abort.signal, voiceCache(p));
+    const res = out && out.result;
     if (cur !== c && !force) return 'unsure';
-    if (!syncTrusted(res)) return 'unsure';
+    if (!syncTrusted(res)) {
+      // Pas calable : une autre version de la même langue colle peut-être (sauf choix fait à la main juste avant).
+      if (!force && out) {
+        const track = subTrack(p);
+        const alt = await betterVersion(c, out.samples);
+        if (alt && cur === c && track) {
+          switched = { media: playedUrl(p), prevId: track.id, label: alt.t.label };
+          await selectSubtitle(alt.t.id, true);
+          return 'switched';
+        }
+      }
+      return 'unsure';
+    }
+    c.checkedAt = now;
     const offset = Math.round((res.offset - s.shift) * 10) / 10;
-    if (Math.abs(offset - s.offset) < (force ? 0.1 : 0.6) && Math.abs(res.rate - s.rate) < 1e-4) return 'same';
+    if (Math.abs(offset - s.offset) < (force ? 0.1 : 0.6) && Math.abs(res.rate - s.rate) < 1e-4) {
+      c.applied = { offset: s.offset, rate: s.rate };
+      announceSwitch(p, '');
+      return 'same';
+    }
     const before = { offset: s.offset, rate: s.rate, rateId: s.rateId };
     s.offset = offset;
     s.rate = res.rate;
     s.rateId = (RATE_CHOICES.find((r) => Math.abs(r.ratio - res.rate) < 1e-4) || RATE_CHOICES[0]).id;
+    c.applied = { offset: s.offset, rate: s.rate };
     saveSync();
     const sign = offset > 0 ? '+' : '';
-    s.sync = { state: 'idle', message: tr('Calé automatiquement sur les voix : {sign}{v} s{v2}.', { sign, v: offset.toFixed(1).replace('.', ','), v2: res.rate !== 1 ? ' ' + tr('et vitesse corrigée') : '' }) };
-    S.ui.toast(tr('Sous-titres recalés sur les voix ({sign}{v} s)', { sign, v: offset.toFixed(1).replace('.', ',') }), 6000, {
-      label: tr('Annuler'),
-      run: () => { Object.assign(s, before); saveSync(); S.ui.refreshPanel(); },
-    });
+    const v = offset.toFixed(1).replace('.', ',');
+    s.sync = { state: 'idle', message: tr('Calé automatiquement sur les voix : {sign}{v} s{v2}.', { sign, v, v2: res.rate !== 1 ? ' ' + tr('et vitesse corrigée') : '' }) };
+    if (!announceSwitch(p, ' ' + sign + v + ' s')) {
+      S.ui.toast(tr('Sous-titres recalés sur les voix ({sign}{v} s)', { sign, v }), 6000, {
+        label: tr('Annuler'),
+        run: () => { Object.assign(s, before); saveSync(); S.ui.refreshPanel(); },
+      });
+    }
     S.ui.refreshPanel();
     return 'applied';
   } catch (_) {
     return 'no-audio'; // pas de son exploitable : sous-titres laissés tels quels
   }
+}
+
+/**
+ * Vérification pendant la lecture, toutes les 10 minutes de film : un sous-titre d'un autre montage (scène coupée, générique
+ * plus long) ou qui dérive lentement se décale en cours de film. On remesure 45 s devant la lecture et on recale en silence
+ * (petit message) si l'écart dépasse une demi-seconde. Seulement si le calage vient de la synchro (jamais après un réglage à la main).
+ */
+async function recheck(c, now) {
+  const p = c.p;
+  const s = p.subs;
+  c.checking = true;
+  try {
+    const reader = await readerOf(c);
+    if (reader.duration > 0 && reader.size / reader.duration > RECHECK_MAX_BYTES_PER_S) { c.noRecheck = true; return; }
+    const cur0 = s.offset + s.shift;
+    const res = await mod.recheckFromAudio(reader, s.cues, now, cur0, s.rate, c.abort.signal, voiceCache(p));
+    if (cur !== c || !c.applied || s.offset !== c.applied.offset || s.rate !== c.applied.rate) return;
+    if (!syncTrusted(res) || Math.abs(res.offset - cur0) < 0.5) return;
+    s.offset = Math.round((res.offset - s.shift) * 10) / 10;
+    c.applied = { offset: s.offset, rate: s.rate };
+    saveSync();
+    const sign = s.offset > 0 ? '+' : '';
+    S.ui.toast(tr('Sous-titres recalés sur les voix ({sign}{v} s)', { sign, v: s.offset.toFixed(1).replace('.', ',') }), 3500);
+    S.ui.refreshPanel();
+  } catch (_) {
+    c.noRecheck = true;
+  } finally {
+    c.checking = false;
+  }
+}
+
+/** Faut-il revérifier le calage maintenant ? Pur (testé). */
+export function recheckDue(checkedAt, now, every = RECHECK_EVERY) {
+  return typeof checkedAt === 'number' && now >= checkedAt + every;
 }
 
 /**
@@ -207,6 +323,10 @@ function bindWordTap(c) {
   return () => root.removeEventListener('click', onClick, true);
 }
 
+function stopNativeSync() {
+  if (natSync) { natSync.abort.abort(); natSync = null; }
+}
+
 function stopNative() {
   if (!nat) return;
   nat.abort.abort();
@@ -232,11 +352,56 @@ function bindNative(e) {
   e.on('karaokeAdd', (d) => { if (nat && nat.engine === e && nat.ctl) nat.ctl.add(d); });
 }
 
+/** Synchro seule sur le lecteur natif (karaoké coupé) : { url, abort } de la piste en cours d'analyse. */
+let natSync = null;
+
+/**
+ * Lecteur natif Android sans karaoké : la piste externe choisie (OpenSubtitles…) est calée une fois sur les voix, comme sur le
+ * web ; libVLC ne sait que décaler (pas changer la vitesse), on n'applique donc qu'un décalage.
+ */
+function nativeSyncOnly(p, e) {
+  const track = typeof e.setSubtitleDelay === 'function' ? (e.subs || []).find((x) => x.selected && x.url && /^https?:/i.test(x.url)) : null;
+  if (natSync && (!track || natSync.url !== track.url)) { natSync.abort.abort(); natSync = null; }
+  if (!track || natSync || syncedUrls.has(track.url) || meteredNetwork()) return;
+  if (!mod) {
+    if (!loading) {
+      loading = true;
+      import('../karaoke/index').then((m) => { mod = m; }).catch(() => undefined).finally(() => { loading = false; });
+    }
+    return;
+  }
+  syncedUrls.add(track.url);
+  const n = { p, url: track.url, lang: track.lang || '', reader: null, abort: new AbortController() };
+  natSync = n;
+  void (async () => {
+    try {
+      const cues = parseSubtitles(await fetchText(track.url), track.url);
+      if (natSync !== n || !cues.length) return;
+      const out = await mod.syncFromAudio(await readerOf(n), cues, p.engine.state().time, (t) => t, n.abort.signal, voiceCache(p));
+      const res = out && out.result;
+      if (natSync !== n || !syncTrusted(res) || Math.abs(res.rate - 1) > 1e-4) return;
+      const delay = Math.round(res.offset * 10) / 10;
+      e.setSubtitleDelay(delay * 1000);
+      if (Math.abs(delay) >= 0.6) {
+        const sign = delay > 0 ? '+' : '';
+        S.ui.toast(tr('Sous-titres recalés sur les voix ({sign}{v} s)', { sign, v: delay.toFixed(1).replace('.', ',') }), 6000, {
+          label: tr('Annuler'),
+          run: () => e.setSubtitleDelay(0),
+        });
+      }
+    } catch (_) { /* pas de son exploitable : sous-titres laissés tels quels */ } finally {
+      if (n.reader) n.reader.then((x) => x.close(), () => undefined);
+      if (natSync === n) natSync = null;
+    }
+  })();
+}
+
 /** Lecteur natif : karaoké de la piste externe choisie (le natif la dessine), après une synchro par le son. */
 function nativeTick(p, st) {
   const e = p.engine;
   const track = p.subs.style.karaoke !== 'off' && typeof e.setKaraoke === 'function' ? (e.subs || []).find((x) => x.selected && x.url) : null;
-  if (!track) { stopNative(); return; }
+  if (!track) { stopNative(); nativeSyncOnly(p, e); return; }
+  stopNativeSync();
   const speakers = p.subs.style.speakers !== 'off';
   if (nat && (nat.p !== p || nat.engine !== e || nat.url !== track.url || nat.speakers !== speakers)) stopNative();
   if (!mod) {
@@ -276,12 +441,15 @@ function nativeTick(p, st) {
 export function karaokeTick(p, st) {
   if (p.engine.kind === 'native') { if (cur) stop(); nativeTick(p, st); return; }
   if (nat) stopNative();
+  stopNativeSync();
   const s = p.subs;
   const usable = !s.native && s.cues.length > 0 && (p.engine.kind === 'html' || p.engine.kind === 'mpv');
   const wantKaraoke = usable && s.style.karaoke !== 'off';
   const track = usable ? subTrack(p) : null;
   const wantSync = usable && !s.syncSaved && !!track && track.origin === 'external';
-  if (!wantKaraoke && !wantSync) { if (cur) stop(); return; }
+  // Synchro faite plus tôt dans la session : on garde le suivi (vérifications en cours de film).
+  const keep = usable && !!cur && cur.p === p && cur.cues === s.cues && !!cur.applied;
+  if (!wantKaraoke && !wantSync && !keep) { if (cur) stop(); return; }
   if (cur && (cur.p !== p || cur.cues !== s.cues)) stop();
   if (!mod) {
     if (!loading) {
@@ -299,6 +467,10 @@ export function karaokeTick(p, st) {
   }
   // Le karaoké attend la synchro : ses passages sont découpés d'après les heures des sous-titres.
   if (cur.sync !== 'done') return;
+  if (cur.applied && !cur.checking && !cur.noRecheck && track && track.origin === 'external' && !st.paused && !meteredNetwork()) {
+    if (st.time < cur.checkedAt) cur.checkedAt = st.time; // retour en arrière : on recompte
+    else if (recheckDue(cur.checkedAt, st.time)) { cur.checkedAt = st.time; void recheck(cur, st.time); }
+  }
   if (!wantKaraoke) {
     if (cur.engine) { cur.engine.dispose(); cur.view.stop(); if (cur.unbind) cur.unbind(); mod.closeWordPopover(); cur.engine = null; cur.view = null; cur.unbind = null; }
     return;
@@ -317,4 +489,5 @@ export function karaokeNudge() {
 export function stopKaraoke() {
   stop();
   stopNative();
+  stopNativeSync();
 }
