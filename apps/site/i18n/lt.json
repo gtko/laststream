@@ -645,8 +645,10 @@
  "today": "šiandien",
  "Soon": "Netrukus",
  "Soon<span class=\"prix-dot\">.</span>": "Netrukus<span class=\"prix-dot\">.</span>",
- "Paid offer": "Mokamas pasiūlymas",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Mokamas Laststream internete pasiūlymas pasirodys netrukus, visam namų ūkiui. Kodas lieka viešas: kiekvienas jau dabar gali jį paleisti namuose.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registracija tik su kvietimu. Paprašyk rekomendacijos bilieto žmogaus, kuris tau papasakojo apie Laststream: kiekviena paskyra turi 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Mokamas internetinės paslaugos pasiūlymas pasirodys netrukus. Jau dabar gali nemokamai paleisti Laststream savo serveryje: jo kodas viešas <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Debesijos pasiūlymas",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Viskas debesijoje: nieko nereikia diegti ar prižiūrėti.",
+ "Unlimited screens, for the whole household.": "Neribotas ekranų skaičius visam namų ūkiui.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream debesijos pasiūlymas pasirodys netrukus: nieko nereikia diegti, neribotas ekranų skaičius. Kodas lieka viešas: kiekvienas jau dabar gali jį paleisti namuose.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream debesijos pasiūlymas pasirodys netrukus: nieko nereikia diegti, neribotas ekranų skaičius. Jau dabar gali nemokamai paleisti Laststream savo serveryje: jo kodas viešas <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

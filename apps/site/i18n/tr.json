@@ -645,8 +645,10 @@
  "today": "bugün",
  "Soon": "Yakında",
  "Soon<span class=\"prix-dot\">.</span>": "Yakında<span class=\"prix-dot\">.</span>",
- "Paid offer": "Ücretli teklif",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream çevrim içi ücretli teklifi yakında geliyor, tüm hane için. Kod herkese açık kalıyor: herkes şimdiden evinde çalıştırabilir.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Kayıt yalnızca davetle yapılır. Sana Laststream'den bahseden kişiden bir tavsiye bileti iste: her hesapta 2 tane var.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Çevrim içi hizmetin ücretli teklifi yakında geliyor. Laststream'i şimdiden kendi sunucunda ücretsiz çalıştırabilirsin: kodu <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> üzerinde herkese açık."
+ "Cloud offer": "Bulut teklifi",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Her şey bulutta: kurulacak ya da bakımı yapılacak bir şey yok.",
+ "Unlimited screens, for the whole household.": "Sınırsız ekran, tüm hane için.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream bulut teklifi yakında geliyor: kurulum yok, sınırsız ekran. Kod herkese açık kalıyor: herkes şimdiden evinde çalıştırabilir.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream bulut teklifi yakında geliyor: kurulum yok, sınırsız ekran. Laststream'i şimdiden kendi sunucunda ücretsiz çalıştırabilirsin: kodu <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> üzerinde herkese açık."
 }
