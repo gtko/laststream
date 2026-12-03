@@ -14995,6 +14995,9 @@
  "Tu as reçu une invitation. Pas besoin de compte : choisis un pseudo et rejoins le salon.": [
   "src/ui/partyjoin.js"
  ],
+ "Tu as utilisé toutes tes questions à l’IA de ce mois. Elles reviennent le 1er du mois prochain.": [
+  "src/player/whoView.ts"
+ ],
  "Tu as vu toute la pile": [
   "src/ui/pickSwipe.js"
  ],

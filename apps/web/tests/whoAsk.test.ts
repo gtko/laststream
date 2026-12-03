@@ -59,4 +59,12 @@ describe('Demander à l’IA', () => {
     await flush();
     expect(root.querySelector('.lp-who-ai')!.textContent).toContain('pour aujourd’hui');
   });
+
+  it('limite du mois atteinte : message qui renvoie au mois prochain', async () => {
+    const root = open(vi.fn(async () => { throw Object.assign(new Error('quota'), { status: 429, code: 'ai_quota_month' }); }));
+    await flush();
+    root.querySelector<HTMLButtonElement>('.lp-who-ask-btn')!.click();
+    await flush();
+    expect(root.querySelector('.lp-who-ai')!.textContent).toContain('le 1er du mois prochain');
+  });
 });
