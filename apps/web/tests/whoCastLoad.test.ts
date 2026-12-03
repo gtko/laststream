@@ -152,3 +152,22 @@ describe('saut dans la barre pendant la pause', () => {
     Object.assign(S, { P: null, who: null });
   });
 });
+
+describe('isAnimated (LAST-1719)', () => {
+  it('genre Animation de la fiche, ou genres retenus au chargement du casting', () => {
+    expect(who.isAnimated({ model: { genreIds: [10765, 16], cast: [] } })).toBe(true);
+    expect(who.isAnimated({ model: null, whoGenres: [16] })).toBe(true);
+    expect(who.isAnimated({ model: { genreIds: [28, 878], cast: CAST } })).toBe(false);
+  });
+
+  it('genre inconnu : casting fait surtout de voix', () => {
+    const voices = ['Aang (voice)', 'Katara (voix)', 'Sokka (voice)', 'Toph'].map((role, i) => ({ id: i, name: 'N' + i, role, photo: 'x' }));
+    expect(who.isAnimated({ model: { cast: voices } })).toBe(true);
+    expect(who.isAnimated({ model: { cast: [...CAST, ...CAST, { id: 3, name: 'C', role: 'Narrateur (voice)', photo: 'x' }] } })).toBe(false);
+  });
+
+  it('dessin animé : le bouton reste offert, sans analyse automatique ni préparation des modèles', () => {
+    const p = { req: { type: 'tv', id: 246 }, model: { genreIds: [16], cast: CAST }, engine: { kind: 'html' } } as Record<string, unknown>;
+    expect(who.whoAvailable(p)).toBe(true);
+  });
+});
