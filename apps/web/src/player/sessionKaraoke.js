@@ -1,11 +1,13 @@
-/* Sous-titres calés sur la voix (LAST-1729), branchés sur le calque du lecteur (web, Windows mpv avec sous-titres externes) :
+/* Sous-titres calés sur la voix (LAST-1729), branchés sur le calque du lecteur (web, Windows mpv avec sous-titres externes),
+ * et sur le lecteur natif Android (piste externe choisie, dessinée par le natif : karaoke/nativeBridge.ts) :
  * 1. synchronisation automatique, une fois par sous-titre choisi (sauf calage mémorisé) : deux minutes de son décodées en
  *    avance suffisent, rien à lancer ;
  * 2. karaoké (réglage « Karaoké ») : moteur karaoke/engine.ts et dessin karaoke/view.ts.
  * Tout est chargé à la demande, au premier sous-titre affiché : rien dans le démarrage de l'app (budget de démarrage). */
 import { createRangeFetch, parseDebridUrl } from '../sources/debrid/http';
 import { t as tr } from '../i18n';
-import { activeCue } from './subs';
+import { activeCue, parseSubtitles } from './subs';
+import { nativeFetch } from './native';
 import { RATE_CHOICES, syncTrusted, videoTimeOfCue } from './subsync';
 import { allSubtitleTracks, saveSync } from './sessionTracks.js';
 import { S, headingFor } from './sessionState.js';
@@ -17,6 +19,12 @@ let loading = false;
 let rangeHttp = null;
 /** { p, cues, reader, sync: 'running'|'done', engine, view } du sous-titre en cours. */
 let cur = null;
+/** Lecteur natif Android : { p, engine, url, reader, abort, ctl } de la piste externe choisie. */
+let nat = null;
+/** Pistes déjà synchronisées par le son pendant la session (une fois par piste, le réglage du lecteur prend le relais). */
+const syncedUrls = new Set();
+/** Moteurs natifs dont les évènements du karaoké sont déjà écoutés (l'émetteur ne retire pas d'écouteur). */
+const boundEngines = new WeakSet();
 
 const debridRange = (url) => (parseDebridUrl(url) ? (rangeHttp = rangeHttp || createRangeFetch()) : null);
 
@@ -57,8 +65,8 @@ function readerOf(c) {
     c.reader = (async () => {
       if (!/^https?:/i.test(url) || meteredNetwork()) throw new Error('karaoke_no_audio');
       const fetchFn = debridRange(url) || ((u, init) => fetch(u, init));
-      const t = subTrack(c.p);
-      return mod.openAudio(mod.directFetchRange(url, fetchFn), (t && t.lang) || '', c.abort.signal);
+      const t = c.lang ? null : subTrack(c.p);
+      return mod.openAudio(mod.directFetchRange(url, fetchFn), c.lang || (t && t.lang) || '', c.abort.signal);
     })();
     c.reader.catch(() => undefined);
   }
@@ -189,8 +197,70 @@ function bindWordTap(c) {
   return () => root.removeEventListener('click', onClick, true);
 }
 
+function stopNative() {
+  if (!nat) return;
+  nat.abort.abort();
+  if (nat.ctl) nat.ctl.dispose();
+  if (nat.reader) nat.reader.then((x) => x.close(), () => undefined);
+  nat = null;
+}
+
+/** Texte d'une piste externe ; si la page ne peut pas la lire (CORS), demande au code natif. */
+async function fetchText(url) {
+  try {
+    const r = await fetch(url);
+    if (r.ok) return await r.text();
+  } catch (_) { /* repli natif */ }
+  const r = await nativeFetch(url, {}, 15000);
+  return r.text();
+}
+
+function bindNative(e) {
+  if (boundEngines.has(e)) return;
+  boundEngines.add(e);
+  e.on('karaokeWord', (d) => { if (nat && nat.engine === e && nat.ctl) nat.ctl.word(d); });
+  e.on('karaokeAdd', (d) => { if (nat && nat.engine === e && nat.ctl) nat.ctl.add(d); });
+}
+
+/** Lecteur natif : karaoké de la piste externe choisie (le natif la dessine), après une synchro par le son. */
+function nativeTick(p, st) {
+  const e = p.engine;
+  const track = p.subs.style.karaoke !== 'off' && typeof e.setKaraoke === 'function' ? (e.subs || []).find((x) => x.selected && x.url) : null;
+  if (!track) { stopNative(); return; }
+  if (nat && (nat.p !== p || nat.engine !== e || nat.url !== track.url)) stopNative();
+  if (!mod) {
+    if (!loading) {
+      loading = true;
+      import('../karaoke/index').then((m) => { mod = m; }).catch(() => undefined).finally(() => { loading = false; });
+    }
+    return;
+  }
+  if (!nat) {
+    bindNative(e);
+    const n = { p, engine: e, url: track.url, lang: track.lang || '', reader: null, abort: new AbortController(), ctl: null };
+    n.ctl = mod.createNativeKaraoke({
+      url: track.url,
+      lang: mod.langKey(track.lang) || 'en',
+      loadCues: () => fetchText(track.url).then((text) => parseSubtitles(text, track.url)),
+      openAudio: () => readerOf(n),
+      sync: !syncedUrls.has(track.url) && !meteredNetwork(),
+      send: (o) => e.setKaraoke(o),
+      setDelay: (ms) => e.setSubtitleDelay(ms),
+      wordInfo: (o) => e.karaokeWordInfo(o),
+      ui: getLocale().slice(0, 2),
+      title: headingFor(p).filter(Boolean).join(' · '),
+      mediaKey: (p.req && p.req.key) || '',
+    });
+    syncedUrls.add(track.url);
+    nat = n;
+  }
+  nat.ctl.update(st.time);
+}
+
 /** Appelé par la boucle d'interface (250 ms). */
 export function karaokeTick(p, st) {
+  if (p.engine.kind === 'native') { if (cur) stop(); nativeTick(p, st); return; }
+  if (nat) stopNative();
   const s = p.subs;
   const usable = !s.native && s.cues.length > 0 && (p.engine.kind === 'html' || p.engine.kind === 'mpv');
   const wantKaraoke = usable && s.style.karaoke !== 'off';
@@ -231,4 +301,5 @@ export function karaokeNudge() {
 /** Fin de session. */
 export function stopKaraoke() {
   stop();
+  stopNative();
 }

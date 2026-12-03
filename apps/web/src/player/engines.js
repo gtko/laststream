@@ -638,6 +638,9 @@ export class NativeEngine extends Emitter {
     on('whoFrame', (d) => this.emit('whoFrame', d));
     on('whoPerson', (d) => this.emit('whoPerson', d));
     on('whoCast', () => this.emit('whoCast'));
+    // Karaoké (LAST-1729) : mot touché dans le calque natif, ajout au carnet demandé.
+    on('karaokeWord', (d) => this.emit('karaokeWord', d));
+    on('karaokeAdd', (d) => this.emit('karaokeAdd', d));
   }
 
   setState(d) {
@@ -755,6 +758,11 @@ export class NativeEngine extends Emitter {
   /** Bouton « Qui est à l'écran ? » du natif, quand le casting arrive après l'ouverture (APK ancien : sans effet). */
   setWho(enabled) { this.optional('setWho', { enabled }); }
   setNotes(notes) { this.optional('setNotes', { notes }); }
+  /** Karaoké (LAST-1729) : répliques calées de la piste externe `url` (APK ancien : sans effet). */
+  setKaraoke(o) { this.optional('setKaraoke', o); }
+  karaokeWordInfo(o) { this.optional('karaokeWordInfo', o); }
+  /** Décalage des sous-titres de libVLC (synchro automatique), en millisecondes. */
+  setSubtitleDelay(ms) { this.optional('setSubtitleDelay', { ms: Math.round(ms) }); }
   pushMessage(m) { this.optional('pushMessage', m); }
   optional(name, arg) {
     try {

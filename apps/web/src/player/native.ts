@@ -58,7 +58,8 @@ export interface NativeEpisodes {
   items: NativeEpisode[];
 }
 
-export interface NativeTrack { id: number; label: string; lang: string; selected: boolean }
+/** `url` : adresse d'une piste de sous-titres externe (lecteur récent seulement), pour le karaoké. */
+export interface NativeTrack { id: number; label: string; lang: string; selected: boolean; url?: string }
 
 /** Spectateur ou auteur d'une note, affiché par le natif (avatars, marqueurs, bulles). `avatarUrl` absent : initiale. */
 export interface NativeViewer { id: string; name: string; initial?: string; avatarUrl?: string }
@@ -111,6 +112,10 @@ interface NativeEvents {
   whoPerson: { id: string };
   /** « Voir tout le casting » : fiche du titre (le lecteur est déjà en vignette). */
   whoCast: Record<string, never>;
+  /** Karaoké (LAST-1729) : mot touché (numéros de la réplique et du mot dans la liste envoyée). */
+  karaokeWord: { cue: number; word: number; position: number };
+  /** « Ajouter au carnet » touché dans la bulle du mot. */
+  karaokeAdd: { cue: number; word: number; position: number };
 }
 
 /** Réponse de la page à `whoFrame` : cadres en fractions de l'image, nom et rôle des acteurs sûrs, phrase à afficher. */
@@ -148,6 +153,9 @@ export interface LaststreamPlayerPlugin {
   /** « Qui est à l'écran ? » (LAST-1692). Optionnels : un APK ancien ne les connaît pas. */
   setWho?(options: { enabled: boolean }): Promise<void>;
   whoResult?(options: NativeWhoResult): Promise<void>;
+  /** Karaoké : `{ url, cues }` ou `{ url, from, cues }` ; réplique `{ s, e, w: mots, t: [début, fin…], p: calée }`. */
+  setKaraoke?(options: { url: string; from?: number; cues?: Array<{ s: number; e: number; w: string[]; t: number[]; p: boolean }> }): Promise<void>;
+  karaokeWordInfo?(options: { cue: number; word: number; title: string; lang: string; senses: string[]; note: string; added: boolean; busy: boolean }): Promise<void>;
   addListener<E extends keyof NativeEvents>(event: E, fn: (data: NativeEvents[E]) => void): Promise<PluginListenerHandle>;
 }
 

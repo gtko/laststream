@@ -9,3 +9,4 @@ export { syncFromAudio } from './sync';
 export { showWordPopover, closeWordPopover, wordPopoverOpen } from './wordPopover';
 export { langKey, resample } from './audio';
 export { toInt16 } from './notebook';
+export { createNativeKaraoke } from './nativeBridge';
