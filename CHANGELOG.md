@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.140 – 2026-12-03
+
+- Qui est à l'écran : dessins animés, personnages et voix au lieu de visages (LAST-1719) (#163) — @gtko
+
 ## v1.0.139 – 2026-12-03
 
 - LAST-1742 Synchro des sous-titres par le modèle de voix du karaoké (#162) — @gtko
