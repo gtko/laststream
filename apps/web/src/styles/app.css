@@ -205,6 +205,13 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 .ep:hover .ep-upto, .ep:focus-within .ep-upto { opacity: 1; }
 @media (hover: none) { .ep-upto { opacity: 1; } }
 .ep.is-seen .ep-still img { opacity: 0.45; filter: saturate(0.7); }
+/* Zéro spoiler (LAST-1735) : épisode non vu, résumé et vignette floutés jusqu'à « Révéler » (ui/ficheSections.js). */
+.ep.is-spoil:not(.is-seen) .ep-still img { filter: blur(18px) brightness(0.6); transform: scale(1.15); }
+.ep.is-spoil:not(.is-seen) .ep-ov { filter: blur(5px); user-select: none; cursor: pointer; }
+.ep-reveal { position: absolute; top: 158px; left: 10px; z-index: 2; padding: 6px 12px; border-radius: 999px; background: rgba(12, 11, 17, 0.78); border: 1px solid rgba(255, 255, 255, 0.3); font-size: 12px; font-weight: 700; }
+.ep-reveal:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
+.ep.is-seen .ep-reveal { display: none; }
+@media (max-width: 640px) { .ep-reveal { top: 108px; } }
 .ep.is-seen .ep-still::after { content: ""; position: absolute; inset: 0; background: rgba(12, 11, 17, 0.25); pointer-events: none; }
 .t-watched { position: absolute; top: 8px; right: 8px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
 .t-watched svg { width: 15px; height: 15px; }

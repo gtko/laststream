@@ -1,6 +1,6 @@
 import {
-  clearTrailerAutoplay, getAutoplay, getBandwidthSetting, getRegion, getSkipPref, getTrailerAutoplayStored, setAutoplay,
-  setBandwidthSetting, setRegion, setSkipPref, setTrailerAutoplay,
+  clearTrailerAutoplay, getAutoplay, getBandwidthSetting, getHideSpoilers, getRegion, getSkipPref, getTrailerAutoplayStored, setAutoplay,
+  setBandwidthSetting, setHideSpoilers, setRegion, setSkipPref, setTrailerAutoplay,
 } from './prefs';
 import { clearDubOnly, getLangPrefs, normalizeLangPrefs, setLangPrefs, LANG_PREFS_KEY, type LangPrefs } from './langPrefs';
 import { readTheme, resolveTheme, saveTheme } from './theme';
@@ -42,6 +42,7 @@ export function snapshotPrefs(): PrefsSnapshot {
     skipNext: getSkipPref('nextEpisode'),
     skipFiller: getSkipPref('filler'),
     lateNight: getSkipPref('lateNight'),
+    hideSpoilers: getHideSpoilers(),
     // Absent tant que le profil n'a pas réglé l'option : le défaut (profil enfant ou non) s'applique alors.
     trailerAutoplay: getTrailerAutoplayStored(),
     // Langues audio / sous-titres du profil (petit objet : bien sous la limite de 4 Ko par valeur).
@@ -69,6 +70,8 @@ export function applyPrefs(s: PrefsSnapshot): boolean {
   if (typeof s.skipNext === 'boolean') { setSkipPref('nextEpisode', s.skipNext); any = true; }
   if (typeof s.skipFiller === 'boolean') { setSkipPref('filler', s.skipFiller); any = true; }
   if (typeof s.lateNight === 'boolean') { setSkipPref('lateNight', s.lateNight); any = true; }
+  // Sans valeur pour ce profil : désactivé (jamais le choix d'un autre profil).
+  if (typeof s.hideSpoilers === 'boolean') { setHideSpoilers(s.hideSpoilers); any = true; } else setHideSpoilers(false);
   // Sans valeur pour ce profil, on repasse au défaut : le réglage d'un autre profil ne doit pas rester sur l'appareil.
   if (typeof s.trailerAutoplay === 'boolean') { setTrailerAutoplay(s.trailerAutoplay); any = true; } else clearTrailerAutoplay();
   if (s.langPrefs && typeof s.langPrefs === 'object' && !Array.isArray(s.langPrefs)) {
