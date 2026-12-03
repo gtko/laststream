@@ -92,6 +92,25 @@ describe('controller du son de repli', () => {
     expect(host.play).toHaveBeenCalledWith(expect.objectContaining({ index: 1 }));
   });
 
+  it('source choisie automatiquement, CORS refusé : la source au son lisible part d’office', async () => {
+    const autoSwitch = vi.fn(() => true);
+    const { host } = setup({ autoSwitch });
+    await startWebAudio(host, input, { probeRange: async () => 'denied' });
+    await vi.waitFor(() => expect(host.play).toHaveBeenCalledWith(expect.objectContaining({ index: 1 })));
+    expect(autoSwitch).toHaveBeenCalledTimes(1);
+    const [msg, ms, action] = (host.toast as ReturnType<typeof vi.fn>).mock.calls[1];
+    expect(msg).toContain('source 1');
+    expect(ms).toBe(6000);
+    expect(action).toBeUndefined();
+  });
+
+  it('source choisie à la main (autoSwitch faux) : seulement proposée', async () => {
+    const { host } = setup({ autoSwitch: () => false });
+    await startWebAudio(host, input, { probeRange: async () => 'denied' });
+    await vi.waitFor(() => expect((host.toast as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2));
+    expect(host.play).not.toHaveBeenCalled();
+  });
+
   it('CORS refusé sans alternative lisible : la note seule', async () => {
     const { host } = setup({ alternatives: () => [view(0, 'Film.DDP5.1.mkv'), view(2, 'Autre.DTS.mkv')] });
     await startWebAudio(host, input, { probeRange: async () => 'denied' });

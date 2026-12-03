@@ -5701,5 +5701,6 @@
  "Effacer la clé bêta": "Delete beta key",
  "La clé de <strong>{email}</strong> et ses traces seront effacées, et sa place retournera dans le stock.": "The key for <strong>{email}</strong> and its traces will be deleted, and its slot will return to the stock.",
  "Le compte créé avec cette clé reste valide.": "The account created with this key stays valid.",
- "Clé bêta effacée": "Beta key deleted"
+ "Clé bêta effacée": "Beta key deleted",
+ "{note} · Passage à une source avec du son : {view}": "{note} · Switching to a source with sound: {view}"
 }

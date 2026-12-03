@@ -369,6 +369,13 @@ function beginWebAudio(p, url, stale) {
     probeView: probeViewHeader,
     describe: describeView,
     play: (v) => { if (S.P === p) playView(v, p.engine ? p.engine.state().time : 0); },
+    // Source choisie par Laststream (pas à la main, hors watch party) : la première source au son lisible part d'office, une
+    // seule fois par titre.
+    autoSwitch: () => {
+      if (S.P !== p || p.manualPick || p.soundSwitched || partyBridge.isActive()) return false;
+      p.soundSwitched = true;
+      return true;
+    },
     setMode: (mode, note, link) => { p.audioMode = mode; p.audioNote = note; if (S.ui) { S.ui.setSoundNote(mode && mode !== 'app' ? note : '', link); S.ui.refreshPanel(); } },
   }, { url, nameCodec: fileCodecsOf(view).audio, stale }).then((h) => {
     if (stale()) h.dispose(); else p.webAudio = h;
