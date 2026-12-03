@@ -3,6 +3,7 @@ import { ensureSocial } from './socialHooks.js';
 import { listIdFrom, shareCodeFrom } from './shareModel.js';
 import { joinRouteOf } from '../party/join';
 import { canAdmin, hasCommunity, isForumVisitor, isKidProfile, kidSection } from '../data/auth';
+import { channelsOn } from '../data/flags';
 import { browseAllowed, showBrowse } from './registry.js';
 import { app, detailEl, toastError } from './dom.js';
 import { showFiche, teardownFiche } from './fiche.js';
@@ -54,6 +55,7 @@ const lazy = {
   calendar: lazyView('calendar', () => import('./calendarPage.js')),
   forum: lazyView('forum', () => import('./forum.js')),
   pick: lazyView('pick', () => import('./pick.js')),
+  channels: lazyView('channels', () => import('../channels/page.js')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
 let navToken = 0;
@@ -82,6 +84,7 @@ const teardownPartyJoin = () => loaded.partyjoin?.teardownPartyJoin();
 const teardownForum = () => loaded.forum?.teardownForum();
 const teardownPick = () => loaded.pick?.teardownPick();
 const teardownRetro = () => loaded.retro?.teardownRetro();
+const teardownChannels = () => loaded.channels?.teardownChannels();
 
 /** Page d'addon ouverte (catalogue ou fiche) : son `destroy()` est appelé en la quittant (voir teardownAddonView). */
 let addonView = null;
@@ -114,6 +117,10 @@ export function showView(r) {
   else if (r.kind === 'collection') showCollection(r.id);
   else if (r.kind === 'discover') open(lazy.discover, (m) => m.showDiscover());
   else if (r.kind === 'pick') open(lazy.pick, (m) => m.showPick(r.view));
+  else if (r.kind === 'channels') open(lazy.channels, (m) => m.showChannels(r.tab));
+  else if (r.kind === 'channelTv') open(lazy.channels, (m) => m.showTv());
+  else if (r.kind === 'channelVideo') open(lazy.channels, (m) => m.showVideo(r.id));
+  else if (r.kind === 'channelLive') open(lazy.channels, (m) => m.showLive(r.id));
   else if (r.kind === 'library') open(lazy.library, (m) => m.showLibrary());
   else if (r.kind === 'hidden') open(lazy.hidden, (m) => m.showHidden());
   else if (r.kind === 'stats') open(lazy.stats, (m) => m.showStats());
@@ -159,6 +166,8 @@ export function parseRoute() {
   }
   // Profil enfant : ni réglages ni TV en direct, ni amis ni salons publics (un salon privé s'ouvre par son lien).
   if (r && isKidProfile() && (r.kind === 'settings' || r.kind === 'hidden' || r.kind === 'stats' || r.kind === 'taste' || r.kind === 'retro' || r.kind === 'friends' || r.kind === 'friend' || r.kind === 'socialprofile' || r.kind === 'list' || r.kind === 'ensemble' || r.kind === 'forum' || (r.kind === 'tvlive' && !kidSection('tv')) || r.kind === 'calendar' || r.kind === 'shows' || r.kind === 'show' || r.kind === 'collections' || r.kind === 'collection' || r.kind === 'discover' || r.kind === 'downloads' || r.kind === 'hub')) return null;
+  // Chaînes YouTube et Twitch (flag « youtube-twitch ») : ni profil enfant, ni flag coupé.
+  if (r && (r.kind === 'channels' || r.kind === 'channelTv' || r.kind === 'channelVideo' || r.kind === 'channelLive') && (isKidProfile() || !channelsOn())) return null;
   // Forum : service en ligne seulement (serveur auto-hébergé : désactivé).
   // Visiteur du forum (sans compte ou sans abonnement) : lecture seule, avant la connexion.
   if (r && r.kind === 'forum' && !hasCommunity() && !isForumVisitor()) return null;
@@ -228,6 +237,13 @@ function parseRouteRaw() {
   if (r) return { kind: 'browse', id: r[1] };
   if (h === '#/search') return { kind: 'search' };
   if (h === '#/calendar') return { kind: 'calendar' };
+  if (h === '#/chaines/tv') return { kind: 'channelTv' };
+  r = /^#\/chaines(?:\/(yt|tw))?$/.exec(h);
+  if (r) return { kind: 'channels', tab: r[1] || '' };
+  r = /^#\/video\/yt\/([A-Za-z0-9_-]{11})$/.exec(h);
+  if (r) return { kind: 'channelVideo', id: r[1] };
+  r = /^#\/live\/tw\/([a-z0-9_]{3,25})$/.exec(h);
+  if (r) return { kind: 'channelLive', id: r[1] };
   if (h === '#/emissions') return { kind: 'shows' };
   r = /^#\/(films|series|documentaires)$/.exec(h);
   if (r) return { kind: 'hub', id: r[1] };
@@ -261,6 +277,7 @@ export function route() {
   teardownForum(); // forum quitté : un chargement en cours n'affiche plus rien
   teardownPick(); // choisir pour moi : relève des séances et bande-annonce arrêtées
   teardownRetro(); // rétrospective quittée : écrans plein écran fermés
+  teardownChannels(); // chaînes YouTube et Twitch : lecteurs officiels et écouteurs arrêtés
   if (r) {
     stopHomeLive(); // accueil masqué par la vue ouverte : pas de resynchronisation ni d'écouteurs d'accueil pendant ce temps
     if (!state.inDetail) {

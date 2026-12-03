@@ -5,6 +5,7 @@
  * - `beta` : phase bêta. Pas de tarifs, pas d'abonnement à prendre (l'inscription reste sur invitation).
  * - `tarifs` : prix visibles. Sans effet tant que `beta` est actif.
  * - `inscriptionLibre` (flag « inscription-libre ») : création de compte sans billet ni clé d'invitation.
+ * - `chaines` (flag « youtube-twitch ») : chaînes YouTube et Twitch suivies (source, accueil, lecteurs officiels, mode TV).
  * Un serveur sans flags (auto-hébergé, ancienne version) répond 404 : tout reste coupé, l'app se comporte comme avant. */
 import { getBase } from './config';
 
@@ -17,11 +18,12 @@ export interface Flags {
   beta: boolean;
   tarifs: boolean;
   inscriptionLibre: boolean;
+  chaines: boolean;
   posthog: PosthogConfig | null;
 }
 
 const STORAGE_KEY = 'laststream.flags';
-const OFF: Flags = { beta: false, tarifs: false, inscriptionLibre: false, posthog: null };
+const OFF: Flags = { beta: false, tarifs: false, inscriptionLibre: false, chaines: false, posthog: null };
 const TIMEOUT_MS = 5_000;
 /** Relecture quand l'app revient au premier plan, au plus une fois par minute (le serveur garde ses flags une minute). */
 const REFRESH_MS = 60_000;
@@ -34,7 +36,7 @@ function sanitize(raw: unknown): Flags {
     ph && typeof ph.key === 'string' && /^phc_[A-Za-z0-9]{20,64}$/.test(ph.key) && typeof ph.host === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(ph.host)
       ? { key: ph.key, host: ph.host }
       : null;
-  return { beta: r.beta === true, tarifs: r.tarifs === true, inscriptionLibre: r.inscriptionLibre === true, posthog };
+  return { beta: r.beta === true, tarifs: r.tarifs === true, inscriptionLibre: r.inscriptionLibre === true, chaines: r.chaines === true, posthog };
 }
 
 function readStored(): Flags {
@@ -57,6 +59,8 @@ export const flags = (): Flags => current;
 export const isBeta = (): boolean => current.beta;
 /** Inscription sans billet ni clé d'invitation. */
 export const isOpenSignup = (): boolean => current.inscriptionLibre;
+/** Chaînes YouTube et Twitch (flag « youtube-twitch »). */
+export const channelsOn = (): boolean => current.chaines;
 /** Prix et paiement visibles (jamais pendant la bêta). */
 export const showPrices = (): boolean => current.tarifs && !current.beta;
 

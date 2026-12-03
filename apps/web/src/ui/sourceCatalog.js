@@ -5,6 +5,7 @@
 import { BRAND_LOGOS } from './brandLogos.js';
 import { detectPlatform } from '../player/external';
 import { t as tr } from '../i18n';
+import { channelsOn } from '../data/flags';
 
 const svg = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 
@@ -15,6 +16,8 @@ const GENERIC = {
   link: svg('<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>'),
   m3u: svg('<rect x="3" y="5" width="18" height="12.5" rx="2.2"/><path d="M8.5 21h7M9 2.8l3 2.2 3-2.2"/><path d="M10.4 9v5l4-2.5z" fill="currentColor" stroke="none"/>'),
   cloud: svg('<path d="M7 18.5h10.2a4.3 4.3 0 0 0 .6-8.56A6 6 0 0 0 6.3 11a3.8 3.8 0 0 0 .7 7.5z"/>'),
+  youtube: svg('<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/>'),
+  twitch: svg('<path d="M5 3.5h15v10l-4 4h-4l-3 3v-3H5z"/><path d="M11 8v4M15.5 8v4"/>'),
 };
 
 /** Logo d'une source : celui de la marque, sinon le pictogramme générique. */
@@ -81,6 +84,13 @@ function catalog() {
         { id: 'torbox', kw: 'debrid débrideur', name: 'TorBox', desc: tr('Les films et séries déjà dans ton compte, lus tout de suite.'), status: debridStatus(true) },
       ],
     },
+    ...(channelsOn() ? [{
+      id: 'channels', title: tr('Chaînes vidéo'),
+      items: [
+        { id: 'youtube', kw: 'youtube chaîne abonnements vidéos', name: tr('Chaînes YouTube'), desc: tr('Les nouvelles vidéos de tes chaînes, dans le lecteur officiel.'), status: ready },
+        { id: 'twitch', kw: 'twitch live stream streamer direct', name: 'Twitch', desc: tr('Les lives des streamers que tu suis, avec leur chat.'), status: ready },
+      ],
+    }] : []),
     {
       id: 'tv', title: tr('TV en direct'),
       items: [
