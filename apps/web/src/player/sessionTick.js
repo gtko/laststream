@@ -31,7 +31,7 @@ import { continuesPart, ensureEpisodes } from './sessionOpen.js';
 import { reopenTick } from './sessionReopen.js';
 import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, refreshShareButton, socialTick } from './sessionSocial.js';
 import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState.js';
-import { finishAutoSync } from './sessionTracks.js';
+import { finishAutoSync, mpvSubTexts } from './sessionTracks.js';
 import { syncNative } from './sessionNative.js';
 import { karaokeTick, karaokeNudge, stopKaraoke } from './sessionKaraoke.js';
 import { t as tr } from '../i18n';
@@ -106,7 +106,7 @@ function tickContext() {
 function refreshCue() {
   const p = S.P;
   if (!p || !p.engine || !p.view) return;
-  p.subs.mpvText = p.engine.subTexts ? p.engine.subTexts() : null;
+  p.subs.mpvText = mpvSubTexts(p.engine);
   cueView.render(p.subs, p.engine.kind, p.engine.state().time, (html, style, html2) => S.ui.setCue(html, style, html2));
   karaokeNudge();
 }
@@ -147,7 +147,7 @@ function fastTick() {
   partyBridge.tick(partyAdapter(p)); // 250 ms ; le contrôleur limite lui-même suivi et sauts à 500 ms
   const s = p.subs;
   if (s.native && p.engine.kind === 'html' && fastN % 2 === 0) s.nativeCues = p.engine.nativeCues(); // 500 ms
-  s.mpvText = p.engine.subTexts ? p.engine.subTexts() : null;
+  s.mpvText = mpvSubTexts(p.engine);
   cueView.render(s, p.engine.kind, st.time, (html, style, html2) => S.ui.setCue(html, style, html2));
   karaokeTick(p, st);
   refreshUI(st);

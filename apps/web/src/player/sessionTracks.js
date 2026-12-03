@@ -282,10 +282,28 @@ export async function selectSubtitle(id, quiet) {
 }
 
 /** Retire le second sous-titre (et rend à mpv ses deux sous-titres dans l'ordre normal). */
+/** mpv donne le texte des sous-titres (coque récente : `sub-text` observé) ; une coque plus ancienne le refuse. */
+const mpvTextOk = (e) => e.kind === 'mpv' && !!e.p && typeof e.p['sub-text'] === 'string';
+
+/**
+ * Mode apprentissage sur mpv : la page dessine les deux sous-titres en un bloc sous l'image (mpv mettrait le second en haut,
+ * dans une autre police) ; mpv ne les affiche plus lui-même. Sans texte (coque ancienne), mpv garde l'affichage.
+ */
+function mpvDual(e, on) {
+  if (!mpvTextOk(e)) return;
+  e.mpvDual = on;
+  e.ipc.send('mpv-set-prop', ['sub-visibility', !on]);
+  e.ipc.send('mpv-set-prop', ['secondary-sub-visibility', !on]);
+}
+
+/** Texte des deux sous-titres lus par mpv quand la page les dessine, null sinon. */
+export const mpvSubTexts = (e) => (e.mpvDual && mpvTextOk(e) ? [String(e.p['sub-text'] || ''), String(e.p['secondary-sub-text'] || '')] : null);
+
 export function clearSecondary() {
   const p = S.P;
   if (!p) return;
   const s = p.subs;
+  if (p.engine.mpvDual) mpvDual(p.engine, false);
   if (s.secondaryId && p.engine.supportsSecondary && p.engine.supportsSecondary()) p.engine.setSecondarySubtitleTrack(null);
   Object.assign(s, { secondaryId: null, cues2: [], native2: false, shift2: 0, swapped: false });
   nudgeTick();
@@ -315,7 +333,7 @@ export async function selectSecondary(id) {
     if (!(p.engine.supportsSecondary && p.engine.supportsSecondary())) { fail('unsupported'); return; }
     s.native2 = true;
     // Page qui dessine les deux (coque récente) : pas d'échange, la langue apprise reste le premier sous-titre (en haut du bloc).
-    if (first && first.origin === 'embedded' && !first.url && s.native && !(p.engine.pageDrawsDual && p.engine.subTextOk)) {
+    if (first && first.origin === 'embedded' && !first.url && s.native && !mpvTextOk(p.engine)) {
       // Les deux pistes sont affichées par mpv : le second sous-titre y est en haut, donc la langue apprise.
       p.engine.setSubtitleTrack(track.id);
       p.engine.setSecondarySubtitleTrack(first.id);
@@ -323,6 +341,7 @@ export async function selectSecondary(id) {
     } else {
       p.engine.setSecondarySubtitleTrack(track.id);
     }
+    mpvDual(p.engine, true);
     S.ui.refreshPanel();
     return;
   }
