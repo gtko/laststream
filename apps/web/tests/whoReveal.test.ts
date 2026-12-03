@@ -34,15 +34,15 @@ describe('animation de recherche et de révélation', () => {
     await flush();
     // Les portraits du casting défilent (deux fois la liste, pour boucler).
     expect(root.querySelectorAll('.lp-who-reel-img')).toHaveLength(4);
-    // Analyse instantanée (LAST-1732, en points discrets façon iOS depuis LAST-1740) : les 68 repères apparaissent dès la
-    // détection, avant toute comparaison, en vague depuis le centre du visage ; ni maillage ni traits.
+    // Analyse instantanée (LAST-1732, en pointillés fins façon iOS depuis LAST-1740) : dès la détection, avant toute
+    // comparaison, des points réguliers suivent les traits du visage, avec un reflet décalé ; ni maillage ni portrait.
     hooks!.spotted([{ box, points }]);
     const dots = root.querySelector<SVGSVGElement>('.lp-who-dots')!;
     expect(dots).not.toBeNull();
     const circles = [...dots.querySelectorAll('circle')];
-    expect(circles).toHaveLength(68);
+    expect(circles.length).toBeGreaterThan(20);
     expect(dots.querySelectorAll('path')).toHaveLength(0);
-    expect(Number(circles[0].getAttribute('r'))).toBeLessThanOrEqual(1.6);
+    expect(Number(circles[0].getAttribute('r'))).toBeLessThanOrEqual(0.9);
     const delays = circles.map((c) => parseInt(c.style.getPropertyValue('--d'), 10));
     expect(Math.min(...delays)).toBeLessThan(Math.max(...delays));
     // Le même visage, retrouvé avec son empreinte, n'a pas de cadre de visée en plus de son tracé.

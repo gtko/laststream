@@ -137,10 +137,36 @@ function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
   return e;
 }
 
+/** Traits suivis par les pointillés : contour, sourcils, arête et base du nez, yeux, bouche (fermés ou non). */
+const TRAITS: [number, number, boolean][] = [[0, 16, false], [17, 21, false], [22, 26, false], [27, 30, false], [31, 35, false], [36, 41, true], [42, 47, true], [48, 59, true]];
+
+/** Points réguliers le long d'un trait : courbe de Catmull-Rom passant par les repères, un point tous les `step` pixels. */
+function along(ps: [number, number][], closed: boolean, step: number): [number, number][] {
+  const n = ps.length;
+  const at = (i: number) => (closed ? ps[(i + n) % n] : ps[Math.max(0, Math.min(n - 1, i))]);
+  const dense: [number, number][] = [];
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+    for (let k = 0; k < 8; k++) {
+      const t = k / 8, t2 = t * t, t3 = t2 * t;
+      const c = (j: 0 | 1) => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t3);
+      dense.push([c(0), c(1)]);
+    }
+  }
+  dense.push(closed ? ps[0] : ps[n - 1]);
+  const out: [number, number][] = [dense[0]];
+  let acc = 0;
+  for (let i = 1; i < dense.length; i++) {
+    acc += Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]);
+    if (acc >= step) { out.push(dense[i]); acc = 0; }
+  }
+  return out;
+}
+
 /**
- * Analyse du visage (LAST-1740, demandée par gregoire façon iOS / macOS) : les 68 repères en petits points blancs, qui
- * apparaissent en vague depuis le centre du visage puis scintillent doucement. Rien d'autre : ni maillage, ni portrait.
- * Tout est en CSS (opacité, transform) : joué par le compositeur pendant que le calcul continue. `pts` : pixels de l'écran.
+ * Analyse du visage (LAST-1740, façon iOS / macOS) : de fins pointillés réguliers suivent les traits du visage, et un
+ * reflet les parcourt en diagonale du front au menton tant que la comparaison dure. Ni maillage, ni portrait.
+ * Tout est en CSS (opacité) : joué par le compositeur pendant que le calcul continue. `pts` : 68 repères, pixels de l'écran.
  */
 function traceFace(pts: [number, number][], delay: number): SVGSVGElement | null {
   if (pts.length < 68) return null;
@@ -148,15 +174,16 @@ function traceFace(pts: [number, number][], delay: number): SVGSVGElement | null
   const pad = 4;
   const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
   const w = Math.max(...xs) + pad - x0, h = Math.max(...ys) + pad - y0;
-  // Point à l'échelle du visage, mais toujours fin : de 0,8 à 1,6 pixel de rayon.
-  const r = Math.max(0.8, Math.min(1.6, w / 120));
-  const cx = (x0 + w / 2), cy = (y0 + h / 2), far = Math.hypot(w, h) / 2 || 1;
+  // Pas et taille à l'échelle du visage, mais toujours fins : point de 0,5 à 0,9 pixel de rayon.
+  const step = Math.max(2.6, w / 44), r = Math.max(0.5, Math.min(0.9, w / 260));
   const svg = svgEl('svg', { class: 'lp-who-dots', viewBox: '0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1), width: w.toFixed(1), height: h.toFixed(1), 'aria-hidden': 'true' });
-  Object.assign(svg.style, { left: x0 + 'px', top: y0 + 'px' });
-  for (const [x, y] of pts) {
-    const dot = svgEl('circle', { cx: (x - x0).toFixed(1), cy: (y - y0).toFixed(1), r: r.toFixed(2) });
-    dot.style.setProperty('--d', Math.round(delay + 420 * Math.hypot(x - cx, y - cy) / far) + 'ms');
-    svg.append(dot);
+  Object.assign(svg.style, { left: x0 + 'px', top: y0 + 'px', animationDelay: delay + 'ms' });
+  for (const [a, b, closed] of TRAITS) {
+    for (const [x, y] of along(pts.slice(a, b + 1), closed, step)) {
+      const dot = svgEl('circle', { cx: (x - x0).toFixed(1), cy: (y - y0).toFixed(1), r: r.toFixed(2) });
+      dot.style.setProperty('--d', Math.round(delay + 700 * (((x - x0) / w) * 0.35 + ((y - y0) / h) * 0.65)) + 'ms');
+      svg.append(dot);
+    }
   }
   return svg;
 }

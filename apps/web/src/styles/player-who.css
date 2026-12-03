@@ -167,17 +167,17 @@
 .lp-who.is-pending .lp-who-side { bottom: auto; padding: 10px 14px; border-radius: 999px; width: auto; max-width: min(320px, calc(100% - 32px)); pointer-events: none; }
 .lp-who.is-pending .lp-who-body, .lp-who.is-pending .lp-who-foot { display: none; }
 
-/* Analyse du visage (LAST-1740, façon iOS / macOS) : dès la pause, les 68 repères apparaissent en petits points blancs, en
-   vague depuis le centre du visage, puis scintillent doucement tant que la comparaison dure. Opacité et transform seulement. */
+/* Analyse du visage (LAST-1740, façon iOS / macOS) : dès la pause, de fins pointillés suivent les traits du visage, et un
+   reflet les parcourt en diagonale tant que la comparaison dure. Opacité seulement. */
 .lp-who-trace { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.45s ease-out; }
 .lp-who-trace.is-done { opacity: 0; }
-.lp-who-dots { position: absolute; overflow: visible; filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.55)); }
-.lp-who-dots circle { fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center;
-  animation: lp-who-dot-in 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) var(--d, 0s) forwards, lp-who-dot-glow 1.6s ease-in-out calc(var(--d, 0s) + 0.5s) infinite alternate; }
-@keyframes lp-who-dot-in { from { opacity: 0; transform: scale(0.2); } to { opacity: 0.75; transform: scale(1); } }
-@keyframes lp-who-dot-glow { from { opacity: 0.75; } to { opacity: 0.35; } }
+.lp-who-dots { position: absolute; overflow: visible; animation: lp-who-dots-in 0.35s ease-out both; }
+.lp-who-dots circle { fill: #fff; opacity: 0.22; animation: lp-who-glint 2.4s ease-in-out var(--d, 0s) infinite; }
+@keyframes lp-who-dots-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lp-who-glint { 0%, 100% { opacity: 0.22; } 12% { opacity: 0.95; } 30% { opacity: 0.22; } }
 @media (prefers-reduced-motion: reduce) {
-  .lp-who-dots circle { animation: none; opacity: 0.6; }
+  .lp-who-dots, .lp-who-dots circle { animation: none; }
+  .lp-who-dots circle { opacity: 0.45; }
 }
 
 /* « Demander à l'IA » (LAST-1733) : bouton sous le visage choisi, puis réponse en fenêtre sur le film en pause : grande
