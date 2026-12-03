@@ -3075,6 +3075,9 @@
  "Chercher dans {name}": [
   "src/ui/avatar-studio.js"
  ],
+ "Chercher d’après cette description": [
+  "src/ui/search.js"
+ ],
  "Chercher la bande originale": [
   "src/music/musicView.ts"
  ],
@@ -5502,6 +5505,9 @@
  "Essai en cours : premier prélèvement annuel le {paidUntil}.": [
   "src/ui/subscribe-ui.js"
  ],
+ "Essaie de décrire autrement : l’histoire, un personnage, l’époque, le genre.": [
+  "src/ui/search.js"
+ ],
  "Essaie un autre mot, ou utilise un identifiant personnalisé.": [
   "src/ui/model-combobox.js"
  ],
@@ -7253,6 +7259,9 @@
  "La recherche ne répond pas. Réessaie.": [
   "src/ui/socialProfile.js"
  ],
+ "La recherche par description n’a pas répondu": [
+  "src/ui/search.js"
+ ],
  "La reconnaissance n’est pas disponible ici.": [
   "src/player/sessionWho.js",
   "src/player/whoView.ts"
@@ -7698,6 +7707,9 @@
  ],
  "Le pseudo fait de 2 à 20 caractères : lettres, chiffres, espace, _ ou -.": [
   "src/ui/socialProfileModel.js"
+ ],
+ "Le quota du jour est atteint. Réessaie demain, ou cherche par titre.": [
+  "src/ui/search.js"
  ],
  "Le quota par défaut va de 0 à 100.": [
   "src/ui/admin/system.js"
@@ -11165,6 +11177,9 @@
  "Que veux-tu ajouter ?": [
   "src/ui/settings-media.js"
  ],
+ "Quelques secondes, l’IA lit ta phrase et retrouve les titres qui correspondent.": [
+  "src/ui/search.js"
+ ],
  "Quelqu’un": [
   "src/ui/forumMarkdown.js",
   "src/ui/socialChat.js",
@@ -11401,6 +11416,9 @@
   "src/ui/shareDialog.js"
  ],
  "Recherche indisponible pour l’instant.": [
+  "src/ui/search.js"
+ ],
+ "Recherche par description en pause pour aujourd’hui": [
   "src/ui/search.js"
  ],
  "Recherche · Laststream": [
@@ -12295,6 +12313,9 @@
  ],
  "Réduire le lecteur (I)": [
   "src/player/ui.js"
+ ],
+ "Réessaie dans un instant.": [
+  "src/ui/search.js"
  ],
  "Réessaie dans {retryAfterSec} s.": [
   "src/ui/admin/common.js",
