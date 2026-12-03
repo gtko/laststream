@@ -270,7 +270,7 @@ body.modal-open { overflow: hidden; }
 .s-a .scrim {
   background:
     linear-gradient(90deg, var(--bg) 0%, rgba(12, 11, 17, 0.85) 35%, rgba(12, 11, 17, 0) 70%),
-    linear-gradient(0deg, var(--bg) 0%, rgba(12, 11, 17, 0) 40%);
+    linear-gradient(0deg, var(--bg) 0%, rgba(12, 11, 17, 0.94) 9%, rgba(12, 11, 17, 0.8) 18%, rgba(12, 11, 17, 0.58) 28%, rgba(12, 11, 17, 0.34) 38%, rgba(12, 11, 17, 0.14) 47%, rgba(12, 11, 17, 0) 56%);
 }
 .s-a .hero-content { position: relative; max-width: 600px; display: flex; flex-direction: column; gap: 18px; z-index: 1; }
 .s-a .hero-content .eyebrow { margin-bottom: 16px; }
@@ -361,7 +361,7 @@ body.modal-open { overflow: hidden; }
   .s-a .hero-bg, .s-a .scrim { top: var(--topbar-h); bottom: auto; height: var(--hero-media-h); }
   .s-a .hero-bg { overflow: hidden; }
   .s-a .scrim {
-    background: linear-gradient(0deg, rgba(12, 11, 17, 0.35) 0%, rgba(12, 11, 17, 0) 30%);
+    background: linear-gradient(0deg, var(--bg) 0%, rgba(12, 11, 17, 0.8) 12%, rgba(12, 11, 17, 0.4) 26%, rgba(12, 11, 17, 0) 42%);
   }
   .s-a .hero-content { align-items: flex-start; gap: 10px; text-align: start; }
   .s-a .hero-content .eyebrow { margin-bottom: 2px; padding: 4px 9px; font-size: 11px; }
