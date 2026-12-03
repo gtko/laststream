@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.139 – 2026-12-03
+
+- LAST-1742 Synchro des sous-titres par le modèle de voix du karaoké (#162) — @gtko
+- LAST-1745 Clés bêta : une clé par personne, valable 72 h puis 1 an d'accès (#161) — @gtko
+
 ## v1.0.138 – 2026-12-03
 
 - LAST-1744 Nouveau gabarit des e-mails : clé bêta et lien d'invitation avec logo (#160) — @gtko
