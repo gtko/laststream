@@ -5665,6 +5665,10 @@
   "other": "{n} words to review"
  },
  "À revoir": "Again",
+ "Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.": "Blurs the synopsis and image of episodes you haven’t watched yet. “Reveal” shows them.",
+ "Masquer les spoilers": "Hide spoilers",
+ "Révéler": "Reveal",
+ "Révéler le résumé de {code}": "Reveal the synopsis of {code}",
  "Activation…": "Turning on…",
  "Cet appareil ne peut pas recevoir de notifications push.": "This device can’t receive push notifications.",
  "Cet appareil n’est plus abonné : réactive les notifications.": "This device is no longer subscribed: turn notifications back on.",

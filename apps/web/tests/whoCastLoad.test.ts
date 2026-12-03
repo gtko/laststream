@@ -98,11 +98,15 @@ describe('saut dans la barre pendant la pause', () => {
     const emit = () => { who.whoOnState(engine); listeners.forEach((fn) => fn()); };
     return { st, emit };
   };
-  /** Laisse passer le délai, puis les imports dynamiques de l'ouverture (hors minuteurs simulés). */
-  const after = async (ms: number) => {
+  /**
+   * Laisse passer le délai, puis les imports dynamiques de l'ouverture (hors minuteurs simulés). Leur durée dépend de la
+   * machine (lente en CI) : quand on attend des ouvertures, on attend qu'elles arrivent plutôt qu'un nombre fixe de tours.
+   */
+  const after = async (ms: number, expected?: number) => {
     await vi.advanceTimersByTimeAsync(ms);
     vi.useRealTimers();
-    for (let i = 0; i < 20; i++) await flush();
+    if (expected === undefined) for (let i = 0; i < 20; i++) await flush();
+    else await vi.waitFor(() => expect(opened).toHaveLength(expected), { timeout: 5000 });
     vi.useFakeTimers();
   };
 
@@ -110,12 +114,13 @@ describe('saut dans la barre pendant la pause', () => {
     vi.useFakeTimers();
     const { st, emit } = setup('html');
     emit();
-    await vi.advanceTimersByTimeAsync(600);
+    // Moins que le délai de pause (300 ms) : la barre est glissée avant que l'analyse parte.
+    await vi.advanceTimersByTimeAsync(200);
     st.time = 50; // barre glissée
     emit();
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(200);
     expect(opened).toHaveLength(0); // pas d'analyse au milieu du geste
-    await after(600);
+    await after(600, 1);
     expect(opened).toHaveLength(1);
     vi.useRealTimers();
     Object.assign(S, { P: null, who: null });
@@ -125,13 +130,11 @@ describe('saut dans la barre pendant la pause', () => {
     vi.useFakeTimers();
     const { st, emit } = setup('mpv');
     emit();
-    await after(1100);
-    expect(opened).toHaveLength(1);
+    await after(1100, 1);
     st.time = 200;
     emit();
     expect(opened[0].close).toHaveBeenCalled();
-    await after(1100);
-    expect(opened).toHaveLength(2);
+    await after(1100, 2);
     vi.useRealTimers();
     Object.assign(S, { P: null, who: null });
   });
@@ -141,8 +144,7 @@ describe('saut dans la barre pendant la pause', () => {
     noFace.on = true;
     const { emit } = setup('html');
     emit();
-    await after(1100);
-    expect(opened).toHaveLength(1);
+    await after(1100, 1);
     for (let i = 0; i < 3; i++) { emit(); await after(1100); }
     expect(opened).toHaveLength(1);
     noFace.on = false;
