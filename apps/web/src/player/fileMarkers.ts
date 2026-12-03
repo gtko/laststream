@@ -63,8 +63,17 @@ function seg(kind: SkipKind, start: number | undefined, end: number | undefined)
 }
 
 /** Plex : `Marker[]` d'une fiche lue avec `includeMarkers=1` (type intro / credits, décalages en ms) et ses chapitres nommés. */
+const plexItem = (meta: unknown): Record<string, unknown> | undefined => (isObj(meta) && isObj(meta.MediaContainer) ? list(meta.MediaContainer.Metadata)[0] : isObj(meta) ? meta : undefined);
+
+/** Plex : chapitres nommés d'une fiche (`Chapter[]`, décalages en ms). */
+export function plexChapters(meta: unknown): NamedChapter[] {
+  const m = plexItem(meta);
+  if (!m) return [];
+  return list(m.Chapter).map((c) => ({ start: (num(c.startTimeOffset) ?? -1) / 1000, end: num(c.endTimeOffset) !== undefined ? (c.endTimeOffset as number) / 1000 : null, title: typeof c.tag === 'string' ? c.tag : '' })).filter((c) => c.start >= 0);
+}
+
 export function plexSegments(meta: unknown, duration: number): SkipSegment[] {
-  const m = isObj(meta) && isObj(meta.MediaContainer) ? list(meta.MediaContainer.Metadata)[0] : isObj(meta) ? meta : undefined;
+  const m = plexItem(meta);
   if (!m) return [];
   const out: SkipSegment[] = [];
   let creditsDone = false;
@@ -76,8 +85,7 @@ export function plexSegments(meta: unknown, duration: number): SkipSegment[] {
     const s = seg(kind, num(mk.startTimeOffset) !== undefined ? (mk.startTimeOffset as number) / 1000 : undefined, num(mk.endTimeOffset) !== undefined ? (mk.endTimeOffset as number) / 1000 : undefined);
     if (s && !out.some((o) => o.kind === kind)) { out.push(s); if (kind === 'credits') creditsDone = true; }
   }
-  const chapters = list(m.Chapter).map((c) => ({ start: (num(c.startTimeOffset) ?? -1) / 1000, end: num(c.endTimeOffset) !== undefined ? (c.endTimeOffset as number) / 1000 : null, title: typeof c.tag === 'string' ? c.tag : '' }));
-  return mergeSegments(out, segmentsFromChapters(chapters.filter((c) => c.start >= 0), duration));
+  return mergeSegments(out, segmentsFromChapters(plexChapters(meta), duration));
 }
 
 const TICKS = 1e7;
@@ -99,9 +107,17 @@ export function jellyfinSegments(data: unknown): SkipSegment[] {
  * Emby et Jellyfin plus ancien : chapitres de l'élément (`Fields=Chapters`). Emby pose des marqueurs (IntroStart, IntroEnd,
  * CreditsStart) ; sinon les chapitres nommés du fichier servent comme pour un MKV.
  */
+const embyList = (item: unknown): Array<{ at: number; marker: string; name: string }> => list(isObj(item) ? item.Chapters : undefined)
+  .map((c) => ({ at: (num(c.StartPositionTicks) ?? -1) / TICKS, marker: typeof c.MarkerType === 'string' ? c.MarkerType : '', name: typeof c.Name === 'string' ? c.Name : '' }))
+  .filter((c) => c.at >= 0).sort((a, b) => a.at - b.at);
+
+/** Emby / Jellyfin : chapitres nommés de l'élément (hors marqueurs d'intro et de générique). */
+export function embyChapters(item: unknown): NamedChapter[] {
+  return embyList(item).filter((c) => !c.marker || c.marker === 'Chapter').map((c, i, all) => ({ start: c.at, end: all[i + 1]?.at ?? null, title: c.name }));
+}
+
 export function embyChapterSegments(item: unknown, duration: number): SkipSegment[] {
-  const chapters = list(isObj(item) ? item.Chapters : undefined).map((c) => ({ at: (num(c.StartPositionTicks) ?? -1) / TICKS, marker: typeof c.MarkerType === 'string' ? c.MarkerType : '', name: typeof c.Name === 'string' ? c.Name : '' }))
-    .filter((c) => c.at >= 0).sort((a, b) => a.at - b.at);
+  const chapters = embyList(item);
   const out: SkipSegment[] = [];
   const introStart = chapters.find((c) => c.marker === 'IntroStart');
   const introEnd = chapters.find((c) => c.marker === 'IntroEnd');
@@ -111,8 +127,7 @@ export function embyChapterSegments(item: unknown, duration: number): SkipSegmen
   const end = duration > 0 ? duration : undefined;
   const cr = credits && end !== undefined ? seg('credits', credits.at, end) : null;
   if (cr) out.push(cr);
-  const named = chapters.filter((c) => !c.marker || c.marker === 'Chapter').map((c, i, all) => ({ start: c.at, end: all[i + 1]?.at ?? null, title: c.name }));
-  return mergeSegments(out, segmentsFromChapters(named, duration));
+  return mergeSegments(out, segmentsFromChapters(embyChapters(item), duration));
 }
 
 /**

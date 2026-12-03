@@ -1,7 +1,7 @@
 import { ByteSource } from '../thumbs/bytes';
 import { directFetchRange, type FetchFn } from '../thumbs/direct';
 import { readMkvChapters } from '../thumbs/mkvChapters';
-import { embyChapterSegments, jellyfinSegments, mergeSegments, plexSegments, segmentsFromChapters } from './fileMarkers';
+import { embyChapters, embyChapterSegments, jellyfinSegments, mergeSegments, plexChapters, plexSegments, segmentsFromChapters, type NamedChapter } from './fileMarkers';
 import type { SkipSegment } from './skip';
 
 /* Chargement des repères propres au fichier lu (voir fileMarkers.ts), depuis l'appareil, quel que soit le moteur (mpv, libVLC,
@@ -34,31 +34,37 @@ export function chapterCandidate(url: string): boolean {
   } catch { return false; }
 }
 
-async function chapterSegments(url: string, duration: number, debrid: DebridRange, signal?: AbortSignal): Promise<SkipSegment[]> {
-  if (!chapterCandidate(url)) return [];
+/** Repères du fichier et ses chapitres nommés (pour les chapitres automatiques, LAST-1737). */
+export interface FileMarkers { segments: SkipSegment[]; named: NamedChapter[] }
+
+const NONE: FileMarkers = { segments: [], named: [] };
+
+async function mkvMarkers(url: string, duration: number, debrid: DebridRange, signal?: AbortSignal): Promise<FileMarkers> {
+  if (!chapterCandidate(url)) return NONE;
   // Hébergeur débridé : navigateur puis pont natif (CORS) ; ailleurs (relais local, serveur de médias) : le navigateur seul.
   const fetchFn: FetchFn = debrid(url) ?? browserFetch;
   const src = new ByteSource(directFetchRange(url, fetchFn), { headBytes: HEAD_BYTES });
   await src.open(signal);
-  return segmentsFromChapters(await readMkvChapters(src, signal), duration);
+  const named = await readMkvChapters(src, signal);
+  return { segments: segmentsFromChapters(named, duration), named };
 }
 
-async function serverSegments(stream: MarkerInput['stream'], duration: number, signal?: AbortSignal): Promise<SkipSegment[]> {
+async function serverMarkers(stream: MarkerInput['stream'], duration: number, signal?: AbortSignal): Promise<FileMarkers> {
   const ref = stream?.mediaServer;
-  if (!ref?.item || !ref.id || (ref.kind !== 'plex' && ref.kind !== 'jellyfin' && ref.kind !== 'emby')) return [];
+  if (!ref?.item || !ref.id || (ref.kind !== 'plex' && ref.kind !== 'jellyfin' && ref.kind !== 'emby')) return NONE;
   const { mediaServerMarkers } = await import('../mediaServers/streams');
   const raw = await mediaServerMarkers(ref, signal);
-  if (!raw) return [];
-  if (raw.kind === 'plex') return plexSegments(raw.item, duration);
+  if (!raw) return NONE;
+  if (raw.kind === 'plex') return { segments: plexSegments(raw.item, duration), named: plexChapters(raw.item) };
   const found = jellyfinSegments(raw.segments);
-  return found.length ? found : embyChapterSegments(raw.item, duration);
+  return { segments: found.length ? found : embyChapterSegments(raw.item, duration), named: embyChapters(raw.item) };
 }
 
-/** Repères du fichier : serveur de médias, complétés par les chapitres du MKV. */
-export async function loadFileSegments(input: MarkerInput, debrid: DebridRange = () => null, signal?: AbortSignal): Promise<SkipSegment[]> {
-  const [server, chapters] = await Promise.all([
-    serverSegments(input.stream, input.duration, signal).catch(() => []),
-    chapterSegments(input.url, input.duration, debrid, signal).catch(() => []),
+/** Repères du fichier : serveur de médias, complétés par les chapitres du MKV ; chapitres nommés du serveur, sinon du MKV. */
+export async function loadFileMarkers(input: MarkerInput, debrid: DebridRange = () => null, signal?: AbortSignal): Promise<FileMarkers> {
+  const [server, mkv] = await Promise.all([
+    serverMarkers(input.stream, input.duration, signal).catch(() => NONE),
+    mkvMarkers(input.url, input.duration, debrid, signal).catch(() => NONE),
   ]);
-  return mergeSegments(server, chapters);
+  return { segments: mergeSegments(server.segments, mkv.segments), named: server.named.length ? server.named : mkv.named };
 }

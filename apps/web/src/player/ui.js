@@ -67,9 +67,11 @@ function skeleton() {
     '<div class="lp-resume" role="dialog" aria-label="' + tr('Reprise') + '" hidden></div>' +
     '<div class="lp-bottom">' +
       '<div class="lp-heat" aria-hidden="true" hidden></div>' +
+      // Rythme du film (LAST-1737) : courbe d'intensité au-dessus de la barre, la partie vue en couleur.
+      '<div class="lp-rhythm" aria-hidden="true" hidden><svg class="lp-rh-bg" viewBox="0 0 1000 100" preserveAspectRatio="none"><path/></svg><svg class="lp-rh-fg" viewBox="0 0 1000 100" preserveAspectRatio="none"><path/></svg><span class="lp-rh-peaks"></span></div>' +
       '<div class="lp-seek" data-seek role="slider" tabindex="0" aria-label="' + tr('Position') + '" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">' +
-        '<div class="lp-track"><span class="lp-buf"></span><span class="lp-played"></span><span class="lp-marks"></span><span class="lp-notes"></span></div>' +
-        '<span class="lp-thumb"></span><span class="lp-hover" hidden><canvas class="lp-hover-c" hidden></canvas><img class="lp-hover-i" alt="" hidden><b class="lp-hover-t"></b><i class="lp-hover-s"></i></span>' +
+        '<div class="lp-track"><span class="lp-buf"></span><span class="lp-played"></span><span class="lp-marks"></span><span class="lp-chaps"></span><span class="lp-notes"></span></div>' +
+        '<span class="lp-thumb"></span><span class="lp-hover" hidden><canvas class="lp-hover-c" hidden></canvas><img class="lp-hover-i" alt="" hidden><b class="lp-hover-t"></b><i class="lp-hover-s"></i><i class="lp-hover-q" hidden></i></span>' +
       '</div>' +
       '<div class="lp-row">' +
         '<div class="lp-grp">' +
@@ -210,6 +212,9 @@ export function createPlayerUI(h) {
   let pauseTimer = null;
   let pauseInfo = null;
   let markList = [];
+  /** Chapitres automatiques (LAST-1737) : { from, to (fractions), label, quote } ; rythme : intensités 0..1. */
+  let chapList = [];
+  let rhythmV = null;
 
   // ---------- Surcouches : masquage après UI_IDLE_MS d'inactivité (horloge unique, voir idle.ts) ----------
   function wake() {
@@ -283,6 +288,7 @@ export function createPlayerUI(h) {
   const hover = q('.lp-hover');
   const hoverT = q('.lp-hover-t');
   const hoverS = q('.lp-hover-s');
+  const hoverQ = q('.lp-hover-q');
   let previewTimer = null;
   let loadTimer = null;
   // Animations d'ouverture / de fermeture (player.css : lp-in, lp-out). Chaque fin repose sur animationend, avec un repli minuté.
@@ -319,14 +325,27 @@ export function createPlayerUI(h) {
     if (!last || !last.duration) return;
     const r = seek.getBoundingClientRect();
     const seg = markList.find((m) => f >= m.from && f <= m.to);
+    const chap = chapList.find((c) => f >= c.from && f < c.to) || (f >= 1 ? chapList[chapList.length - 1] : undefined);
     hover.hidden = false;
     hoverT.textContent = formatClock(time);
-    hoverS.textContent = seg ? MARK_LABEL[seg.kind] : '';
+    const strong = rhythmV && rhythmV[Math.min(rhythmV.length - 1, Math.floor(f * rhythmV.length))] >= 0.75;
+    hoverS.textContent = chap ? chap.label + (strong ? ' · ' + tr('temps fort') : '') : seg ? MARK_LABEL[seg.kind] : '';
+    hoverQ.textContent = chap && chap.quote ? '« ' + chap.quote + ' »' : '';
+    hoverQ.hidden = !hoverQ.textContent;
+    showChapter(chap);
     hover.style.left = clampTooltip(f * r.width, r.width, hover.offsetWidth || 120) + 'px';
     if (h.thumb) h.thumb(time);
   }
+  /** Chapitre survolé éclairé sur la barre. */
+  function showChapter(chap) {
+    const hl = q('.lp-chap-hl');
+    if (!hl) return;
+    hl.hidden = !chap;
+    if (chap) { hl.style.left = chap.from * 100 + '%'; hl.style.width = (chap.to - chap.from) * 100 + '%'; }
+  }
   function hideHover() {
     hover.hidden = true;
+    showChapter(null);
     if (h.thumbCancel) h.thumbCancel();
   }
   function previewSeek(f) {
@@ -545,6 +564,7 @@ export function createPlayerUI(h) {
       if (!dragging) {
         q('.lp-played').style.width = pct + '%';
         q('.lp-thumb').style.left = pct + '%';
+        if (rhythmV) q('.lp-rh-fg').style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
       }
       let bufEnd = st.time;
       for (const [s, e] of st.buffered) if (st.time >= s - 0.3 && st.time <= e) bufEnd = e;
@@ -603,6 +623,52 @@ export function createPlayerUI(h) {
       el.dataset.key = key;
       markList = marks;
       el.innerHTML = marks.map((m) => '<i class="lp-mark lp-mark-' + m.kind + '" title="' + MARK_LABEL[m.kind] + '" style="left:' + m.from * 100 + '%;width:' + Math.max(0.4, (m.to - m.from) * 100) + '%"></i>').join('');
+    },
+    /**
+     * Chapitres automatiques (LAST-1737) : `list` = { from, to } en fractions de la durée, `label`, `quote` ; la barre est
+     * coupée à chaque changement de scène et l'aperçu au survol nomme la scène. Liste vide : barre d'origine.
+     */
+    setChapters(list) {
+      const el = q('.lp-chaps');
+      const key = JSON.stringify(list);
+      if (el.dataset.key === key) return;
+      el.dataset.key = key;
+      chapList = list;
+      el.replaceChildren();
+      for (const c of list.slice(1)) {
+        const cut = document.createElement('i');
+        cut.className = 'lp-chap-cut';
+        cut.style.left = c.from * 100 + '%';
+        el.append(cut);
+      }
+      if (list.length) {
+        const hl = document.createElement('b');
+        hl.className = 'lp-chap-hl';
+        hl.hidden = true;
+        el.append(hl);
+      }
+    },
+    /** Rythme du film : { v: intensités 0..1, peaks: indices des temps forts } ou null (masqué). */
+    setRhythm(r) {
+      const box = q('.lp-rhythm');
+      const key = r ? r.v.join(',') : '';
+      if (box.dataset.key === key) return;
+      box.dataset.key = key;
+      rhythmV = r ? r.v : null;
+      box.hidden = !r;
+      if (!r) return;
+      const n = r.v.length;
+      const pts = r.v.map((v, i) => (n > 1 ? (i / (n - 1)) * 1000 : 0).toFixed(1) + ',' + (100 - v * 94).toFixed(1));
+      const d = 'M0,100 L' + pts.join(' L') + ' L1000,100 Z';
+      for (const sel of ['.lp-rh-bg path', '.lp-rh-fg path']) q(sel).setAttribute('d', d);
+      q('.lp-rh-peaks').replaceChildren(...r.peaks.map((i) => {
+        const dot = document.createElement('i');
+        dot.className = 'lp-rh-peak';
+        dot.style.left = (n > 1 ? (i / (n - 1)) * 100 : 0) + '%';
+        dot.style.bottom = Math.round(r.v[i] * 94) + '%';
+        return dot;
+      }));
+      if (last && last.duration) q('.lp-rh-fg').style.clipPath = 'inset(0 ' + (100 - Math.min(100, (last.time / last.duration) * 100)) + '% 0 0)';
     },
     /** Marqueurs des notes sur la piste (groupes de `clusterNotes`) ; un clic amène la lecture à la note. */
     setNoteMarkers(clusters) {
