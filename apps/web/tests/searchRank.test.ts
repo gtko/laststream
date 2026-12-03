@@ -117,6 +117,10 @@ describe('looksLikeDescription (LAST-1689)', () => {
     expect(looksLikeDescription('série où des chimistes vendent de la drogue')).toBe(true);
     expect(looksLikeDescription('movie about a shark attacking a beach town')).toBe(true);
     expect(looksLikeDescription('comédie française des années 90')).toBe(true);
+    // LAST-1731 : la phrase de gregoire, et des variantes plus courtes.
+    expect(looksLikeDescription('film avec un geant robot en dessins animé')).toBe(true);
+    expect(looksLikeDescription('robot géant en dessins animés')).toBe(true);
+    expect(looksLikeDescription('animated movie giant robot')).toBe(true);
   });
 
   it('laisse les titres à la recherche classique', () => {

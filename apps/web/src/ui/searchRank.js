@@ -111,8 +111,9 @@ export function splitBanned(list, isBanned) {
 const DESCRIBE_CUES = new Set([
   // français
   'qui', 'que', 'avec', 'ou', 'dont', 'quand', 'pendant', 'lequel', 'laquelle', 'parle', 'raconte', 'histoire', 'film', 'serie', 'dessin', 'anime', 'annees', 'acteur', 'actrice',
+  'dessins', 'animes', 'animation', 'personnage', 'heros', 'heroine', 'scene', 'ambiance', 'epoque', 'genre', 'comme', 'parce',
   // anglais
-  'who', 'with', 'where', 'which', 'when', 'about', 'movie', 'show', 'series', 'cartoon', 'actor', 'actress',
+  'who', 'with', 'where', 'which', 'when', 'about', 'movie', 'show', 'series', 'cartoon', 'actor', 'actress', 'animated', 'character', 'like', 'story',
   // allemand, espagnol, italien, portugais
   'mit', 'wo', 'con', 'donde', 'pelicula', 'dove', 'onde', 'filme',
 ]);

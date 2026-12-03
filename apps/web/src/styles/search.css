@@ -158,3 +158,10 @@
 @media (max-width: 640px) {
   .srch-ai-list { grid-template-columns: 1fr; }
 }
+
+/* Recherche par description, LAST-1731 : note d'attente, échec avec « Réessayer », proposition de lancer l'IA. */
+.srch-ai-note { margin: -4px 0 0; font-size: 14px; color: var(--muted); }
+.srch-ai-fail .srch-ai-retry { min-height: 44px; padding: 0 22px; }
+.srch-ai-offer { display: flex; }
+.srch-ai-offer-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 8px; }
+.srch-none .srch-ai-offer { justify-content: flex-start; margin-top: 16px; }

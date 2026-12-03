@@ -4,7 +4,9 @@ import { fakeLookup, json, mockUpstream, type MockUpstream, postJson, startApp, 
 const OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
 
 /** Réponse simulée du modèle, pilotée par test. */
-let reply: (payload: { messages: { role: string; content: string }[] }) => unknown = () => ({ items: [] });
+let reply: (payload: { messages: { role: string; content: string }[]; reasoning?: unknown }) => unknown = () => ({ items: [] });
+/** Réponse simulée complète (statut, forme), prioritaire sur `reply` quand elle est définie. */
+let raw: ((payload: Record<string, unknown>) => Response) | null = null;
 /** Garde de budget simulée : true = appel au modèle permis. */
 let quotaOpen = true;
 const quotaTakes: { provider: string; budget: number }[] = [];
@@ -15,6 +17,7 @@ let app: RunningApp;
 beforeAll(async () => {
   upstream = mockUpstream({
     [OPENROUTER]: (call) => {
+      if (raw !== null) return raw(JSON.parse(call.body) as Record<string, unknown>);
       const content = reply(JSON.parse(call.body) as Parameters<typeof reply>[0]);
       return json({ choices: [{ message: { content: typeof content === 'string' ? content : JSON.stringify(content) } }] });
     },
@@ -50,6 +53,7 @@ beforeEach(() => {
   quotaOpen = true;
   quotaTakes.length = 0;
   reply = () => ({ items: [] });
+  raw = null;
 });
 
 const post = (body: unknown): Promise<Response> => fetch(`${app.baseUrl}/${fullToken()}/lt/describe`, postJson(body));
@@ -109,4 +113,37 @@ describe('lt/describe', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ items: [] });
   });
+
+  it('coupe la réflexion du modèle : sinon un modèle qui réfléchit par défaut renvoie un contenu vide (LAST-1731)', async () => {
+    // Modèle qui réfléchit tant qu'on ne le lui interdit pas : contenu vide, toute la réponse part en réflexion.
+    raw = (payload) =>
+      json({
+        choices: [
+          {
+            message: isOff(payload.reasoning)
+              ? { content: JSON.stringify({ items: [{ t: 'Short Circuit', y: 1986, k: 'movie', r: 'Robot géant' }] }) }
+              : { content: null, reasoning: 'Hmm, un robot géant en dessin animé…' },
+          },
+        ],
+      });
+    const res = await post({ query: 'film avec un geant robot en dessins animé' });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { items: { id: number }[] }).items.map((i) => i.id)).toEqual([2605]);
+  });
+
+  it('modèle à réflexion obligatoire (400 sur le réglage) : rappelé une fois sans le réglage', async () => {
+    raw = (payload) =>
+      'reasoning' in payload
+        ? json({ error: { message: 'Reasoning is mandatory for this endpoint' } }, 400)
+        : json({ choices: [{ message: { content: JSON.stringify({ items: [{ t: 'Short Circuit', y: 1986, k: 'movie', r: 'Robot' }] }) } }] });
+    const before = upstream.callsTo(OPENROUTER).length;
+    const res = await post({ query: 'un robot qui devient vivant après un orage' });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { items: unknown[] }).items).toHaveLength(1);
+    expect(upstream.callsTo(OPENROUTER).length).toBe(before + 2);
+  });
 });
+
+function isOff(reasoning: unknown): boolean {
+  return typeof reasoning === 'object' && reasoning !== null && (reasoning as { enabled?: unknown }).enabled === false;
+}

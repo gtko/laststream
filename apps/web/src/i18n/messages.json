@@ -3105,6 +3105,9 @@
  "Chercher dans {name}": [
   "src/ui/avatar-studio.js"
  ],
+ "Chercher d’après cette description": [
+  "src/ui/search.js"
+ ],
  "Chercher la bande originale": [
   "src/music/musicView.ts"
  ],
@@ -4369,6 +4372,9 @@
  "Demande refusée": [
   "src/ui/socialSidebar.js"
  ],
+ "Demander à l’IA": [
+  "src/player/whoView.ts"
+ ],
  "Demander à rejoindre": [
   "src/ui/parties.js",
   "src/ui/socialCard.js"
@@ -4531,6 +4537,9 @@
  ],
  "Disney+ jeunesse": [
   "src/data/rows.ts"
+ ],
+ "Disparu à {n} ans": [
+  "src/player/whoView.ts"
  ],
  "Disponibilités : JustWatch via TMDB": [
   "src/ui/fiche.js"
@@ -5393,6 +5402,9 @@
  "Envoi vers le Chromecast impossible": [
   "src/player/sessionCast.js"
  ],
+ "Envoie cette image à l’IA de Google (Gemini) pour cette question seulement.": [
+  "src/player/whoView.ts"
+ ],
  "Envoi…": [
   "src/player/markbar.ts",
   "src/ui/feedback.js",
@@ -5537,6 +5549,9 @@
  ],
  "Essai en cours : premier prélèvement annuel le {paidUntil}.": [
   "src/ui/subscribe-ui.js"
+ ],
+ "Essaie de décrire autrement : l’histoire, un personnage, l’époque, le genre.": [
+  "src/ui/search.js"
  ],
  "Essaie un autre mot, ou utilise un identifiant personnalisé.": [
   "src/ui/model-combobox.js"
@@ -7295,6 +7310,9 @@
  "La recherche ne répond pas. Réessaie.": [
   "src/ui/socialProfile.js"
  ],
+ "La recherche par description n’a pas répondu": [
+  "src/ui/search.js"
+ ],
  "La reconnaissance n’est pas disponible ici.": [
   "src/player/sessionWho.js",
   "src/player/whoView.ts"
@@ -7743,6 +7761,9 @@
  ],
  "Le pseudo fait de 2 à 20 caractères : lettres, chiffres, espace, _ ou -.": [
   "src/ui/socialProfileModel.js"
+ ],
+ "Le quota du jour est atteint. Réessaie demain, ou cherche par titre.": [
+  "src/ui/search.js"
  ],
  "Le quota par défaut va de 0 à 100.": [
   "src/ui/admin/system.js"
@@ -8613,6 +8634,12 @@
  ],
  "L’API TV n’est pas encore branchée sur ce serveur.": [
   "src/ui/admin/common.js"
+ ],
+ "L’IA ne répond pas pour l’instant. Réessaie dans un moment.": [
+  "src/player/whoView.ts"
+ ],
+ "L’IA regarde l’image…": [
+  "src/player/whoView.ts"
  ],
  "L’abonnement de soutien couvre tout ton foyer. Laststream ne fournit aucune extension Stremio : tes sources restent les tiennes. Le code est public sur": [
   "src/ui/subscribe-ui.js"
@@ -9883,6 +9910,9 @@
  "Nuit": [
   "src/data/stats.ts"
  ],
+ "Né en {y}": [
+  "src/player/whoView.ts"
+ ],
  "Né le {birthday} · mort le {deathday} ({a} ans)": [
   "src/ui/person.js"
  ],
@@ -10100,6 +10130,9 @@
   "src/data/avatars.ts"
  ],
  "Page complète de l’acteur": [
+  "src/player/whoView.ts"
+ ],
+ "Page de l’acteur": [
   "src/player/whoView.ts"
  ],
  "Page de {pageHost}. Page vide ? Ouvre-la dans le navigateur.": [
@@ -11241,6 +11274,9 @@
  "Que veux-tu ajouter ?": [
   "src/ui/settings-media.js"
  ],
+ "Quelques secondes, l’IA lit ta phrase et retrouve les titres qui correspondent.": [
+  "src/ui/search.js"
+ ],
  "Quelqu’un": [
   "src/ui/forumMarkdown.js",
   "src/ui/socialChat.js",
@@ -11480,6 +11516,9 @@
   "src/ui/shareDialog.js"
  ],
  "Recherche indisponible pour l’instant.": [
+  "src/ui/search.js"
+ ],
+ "Recherche par description en pause pour aujourd’hui": [
   "src/ui/search.js"
  ],
  "Recherche · Laststream": [
@@ -12384,6 +12423,9 @@
  "Réduire le lecteur (I)": [
   "src/player/ui.js"
  ],
+ "Réessaie dans un instant.": [
+  "src/ui/search.js"
+ ],
  "Réessaie dans {retryAfterSec} s.": [
   "src/ui/admin/common.js",
   "src/ui/reset-ui.js"
@@ -12500,6 +12542,12 @@
  ],
  "Répondre…": [
   "src/player/messageBubble.ts"
+ ],
+ "Réponse de l’IA": [
+  "src/player/whoView.ts"
+ ],
+ "Réponse de {model}, elle peut se tromper.": [
+  "src/player/whoView.ts"
  ],
  "Réponse d’encodage invalide.": [
   "src/data/configApi.ts"
@@ -14913,6 +14961,9 @@
  "Tu as lancé une séance à plusieurs": [
   "src/ui/pick.js"
  ],
+ "Tu as posé assez de questions à l’IA pour aujourd’hui. Réessaie demain.": [
+  "src/player/whoView.ts"
+ ],
  "Tu as quitté la liste": [
   "src/ui/sharedList.js"
  ],
@@ -15265,6 +15316,9 @@
  ],
  "Un ancien membre": [
   "src/ui/socialConvModel.js"
+ ],
+ "Un autre rôle connu": [
+  "src/player/whoView.ts"
  ],
  "Un de tes genres préférés": [
   "src/ui/taste.js"
@@ -17216,6 +17270,9 @@
  ],
  "{n} ami{v} choisi{v} (de {GROUP_MEMBERS_MIN} à {GROUP_MEMBERS_MAX})": [
   "src/ui/socialConvList.js"
+ ],
+ "{n} ans": [
+  "src/player/whoView.ts"
  ],
  "{n} autre{v} membre{v} (jusqu’à {GROUP_MEMBERS_MAX})": [
   "src/ui/socialConvThread.js"
