@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.142 – 2026-12-03
+
+- Effacer une clé bêta et ses traces depuis l'administration (LAST-1747) (#166) — @gtko
+
 ## v1.0.141 – 2026-12-03
 
 - LAST-1746 Learning mode: translation small under the learned subtitle (#165) — @gtko
