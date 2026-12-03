@@ -95,9 +95,11 @@ export interface SubtitleStyle {
   font: 'sans' | 'serif' | 'mono';
   /** Bord de l'écran dont `position` mesure la distance. */
   edge: 'bottom' | 'top';
+  /** Karaoké : chaque mot s'allume quand il est prononcé (LAST-1729). */
+  karaoke: 'on' | 'off';
 }
 
-export const DEFAULT_SUB_STYLE: SubtitleStyle = { size: 100, position: 8, background: 'shadow', color: 'white', mode: 'auto', font: 'sans', edge: 'bottom' };
+export const DEFAULT_SUB_STYLE: SubtitleStyle = { size: 100, position: 8, background: 'shadow', color: 'white', mode: 'auto', font: 'sans', edge: 'bottom', karaoke: 'on' };
 const SUB_STYLE_KEY = 'laststream.player.subtitles';
 
 const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, n));
@@ -113,6 +115,7 @@ export function normalizeSubStyle(x: Partial<SubtitleStyle> | null | undefined):
     mode: o.mode === 'always' || o.mode === 'off' ? o.mode : 'auto',
     font: o.font === 'serif' || o.font === 'mono' ? o.font : 'sans',
     edge: o.edge === 'top' ? 'top' : 'bottom',
+    karaoke: o.karaoke === 'off' ? 'off' : 'on',
   };
 }
 
