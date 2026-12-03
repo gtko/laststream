@@ -645,8 +645,10 @@
  "today": "šodien",
  "Soon": "Drīzumā",
  "Soon<span class=\"prix-dot\">.</span>": "Drīzumā<span class=\"prix-dot\">.</span>",
- "Paid offer": "Maksas piedāvājums",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream tiešsaistes maksas piedāvājums būs drīzumā, visai mājsaimniecībai. Kods paliek publisks: ikviens jau tagad var to darbināt mājās.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Reģistrācija tikai ar ielūgumu. Palūdz ieteikuma biļeti cilvēkam, kurš tev pastāstīja par Laststream: katram kontam ir 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Tiešsaistes pakalpojuma maksas piedāvājums būs drīzumā. Jau tagad vari bez maksas darbināt Laststream savā serverī: tā kods ir publisks <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Mākoņa piedāvājums",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Viss mākonī: nekas nav jāinstalē vai jāuztur.",
+ "Unlimited screens, for the whole household.": "Neierobežots ekrānu skaits visai mājsaimniecībai.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream mākoņa piedāvājums būs drīzumā: nekas nav jāinstalē, neierobežots ekrānu skaits. Kods paliek publisks: ikviens jau tagad var to darbināt mājās.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream mākoņa piedāvājums būs drīzumā: nekas nav jāinstalē, neierobežots ekrānu skaits. Jau tagad vari bez maksas darbināt Laststream savā serverī: tā kods ir publisks <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

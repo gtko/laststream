@@ -645,8 +645,10 @@
  "today": "ഇന്ന്",
  "Soon": "ഉടൻ വരുന്നു",
  "Soon<span class=\"prix-dot\">.</span>": "ഉടൻ വരുന്നു<span class=\"prix-dot\">.</span>",
- "Paid offer": "പണമടച്ചുള്ള ഓഫർ",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream ഓൺലൈനിന്റെ പണമടച്ചുള്ള ഓഫർ ഉടൻ വരുന്നു, വീട്ടിലെ എല്ലാവർക്കും. കോഡ് പൊതുവായി തുടരും: ആർക്കും ഇപ്പോൾ തന്നെ ഇത് വീട്ടിൽ പ്രവർത്തിപ്പിക്കാം.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "സൈൻ-അപ്പ് ക്ഷണം വഴി മാത്രം. Laststream-നെക്കുറിച്ച് നിന്നോട് പറഞ്ഞയാളോട് ഒരു റഫറൽ ടിക്കറ്റ് ചോദിക്കൂ: ഓരോ അക്കൗണ്ടിനും 2 എണ്ണമുണ്ട്.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "ഓൺലൈൻ സേവനത്തിന്റെ പണമടച്ചുള്ള ഓഫർ ഉടൻ വരുന്നു. നിനക്ക് ഇപ്പോൾ തന്നെ സ്വന്തം സെർവറിൽ Laststream സൗജന്യമായി പ്രവർത്തിപ്പിക്കാം: അതിന്റെ കോഡ് <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>-ൽ പൊതുവായി ലഭ്യമാണ്."
+ "Cloud offer": "ക്ലൗഡ് ഓഫർ",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "എല്ലാം ക്ലൗഡിൽ: ഒന്നും ഇൻസ്റ്റാൾ ചെയ്യാനോ പരിപാലിക്കാനോ ഇല്ല.",
+ "Unlimited screens, for the whole household.": "പരിധിയില്ലാത്ത സ്ക്രീനുകൾ, വീട്ടിലെ എല്ലാവർക്കും.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream-ന്റെ ക്ലൗഡ് ഓഫർ ഉടൻ വരുന്നു: ഒന്നും ഇൻസ്റ്റാൾ ചെയ്യേണ്ട, പരിധിയില്ലാത്ത സ്ക്രീനുകൾ. കോഡ് പൊതുവായി തുടരും: ആർക്കും ഇപ്പോൾ തന്നെ ഇത് വീട്ടിൽ പ്രവർത്തിപ്പിക്കാം.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream-ന്റെ ക്ലൗഡ് ഓഫർ ഉടൻ വരുന്നു: ഒന്നും ഇൻസ്റ്റാൾ ചെയ്യേണ്ട, പരിധിയില്ലാത്ത സ്ക്രീനുകൾ. നിനക്ക് ഇപ്പോൾ തന്നെ സ്വന്തം സെർവറിൽ Laststream സൗജന്യമായി പ്രവർത്തിപ്പിക്കാം: അതിന്റെ കോഡ് <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>-ൽ പൊതുവായി ലഭ്യമാണ്."
 }

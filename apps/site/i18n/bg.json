@@ -645,8 +645,10 @@
  "today": "днес",
  "Soon": "Скоро",
  "Soon<span class=\"prix-dot\">.</span>": "Скоро<span class=\"prix-dot\">.</span>",
- "Paid offer": "Платена оферта",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Платената оферта на Laststream онлайн идва скоро, за цялото домакинство. Кодът остава публичен: всеки вече може да го пусне у дома си.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Регистрацията е само с покана. Поискай билет за препоръка от човека, който ти е разказал за Laststream: всеки акаунт има 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Платената оферта на онлайн услугата идва скоро. Вече можеш да пуснеш Laststream безплатно на собствения си сървър: кодът му е публичен в <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Облачна оферта",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Всичко в облака: нищо за инсталиране или поддръжка.",
+ "Unlimited screens, for the whole household.": "Неограничен брой екрани, за цялото домакинство.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Облачната оферта на Laststream идва скоро: нищо за инсталиране, неограничен брой екрани. Кодът остава публичен: всеки вече може да го пусне у дома си.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Облачната оферта на Laststream идва скоро: нищо за инсталиране, неограничен брой екрани. Вече можеш да пуснеш Laststream безплатно на собствения си сървър: кодът му е публичен в <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

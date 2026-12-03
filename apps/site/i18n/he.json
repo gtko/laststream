@@ -645,8 +645,10 @@
  "today": "היום",
  "Soon": "בקרוב",
  "Soon<span class=\"prix-dot\">.</span>": "בקרוב<span class=\"prix-dot\">.</span>",
- "Paid offer": "מסלול בתשלום",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "המסלול בתשלום של Laststream אונליין יגיע בקרוב, לכל משק הבית. הקוד נשאר פתוח: כל אחד יכול כבר עכשיו להריץ אותו בבית.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "ההרשמה בהזמנה בלבד. בקש כרטיס הפניה מהאדם שסיפר לך על Laststream: לכל חשבון יש 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "המסלול בתשלום של השירות המקוון יגיע בקרוב. כבר עכשיו אפשר להריץ את Laststream בחינם על שרת משלך: הקוד שלו פתוח ב-<a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "מסלול ענן",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "הכול בענן: אין מה להתקין או לתחזק.",
+ "Unlimited screens, for the whole household.": "מסכים ללא הגבלה, לכל משק הבית.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "מסלול הענן של Laststream יגיע בקרוב: בלי התקנה, מסכים ללא הגבלה. הקוד נשאר פתוח: כל אחד יכול כבר עכשיו להריץ אותו בבית.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "מסלול הענן של Laststream יגיע בקרוב: בלי התקנה, מסכים ללא הגבלה. כבר עכשיו אפשר להריץ את Laststream בחינם על שרת משלך: הקוד שלו פתוח ב-<a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

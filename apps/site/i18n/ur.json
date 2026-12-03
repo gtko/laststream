@@ -645,8 +645,10 @@
  "today": "آج",
  "Soon": "جلد آ رہا ہے",
  "Soon<span class=\"prix-dot\">.</span>": "جلد آ رہا ہے<span class=\"prix-dot\">.</span>",
- "Paid offer": "ادا شدہ پیشکش",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream آن لائن کی ادا شدہ پیشکش جلد آ رہی ہے، پورے گھر کے لیے۔ کوڈ عوامی ہی رہے گا: کوئی بھی اسے ابھی سے گھر پر چلا سکتا ہے۔",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "سائن اپ صرف دعوت سے ہوتا ہے۔ جس نے آپ کو Laststream کے بارے میں بتایا، اس سے ریفرل ٹکٹ مانگیں: ہر اکاؤنٹ کے پاس 2 ہوتے ہیں۔",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "آن لائن سروس کی ادا شدہ پیشکش جلد آ رہی ہے۔ آپ ابھی سے Laststream اپنے سرور پر مفت چلا سکتے ہیں: اس کا کوڈ <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> پر عوامی ہے۔"
+ "Cloud offer": "کلاؤڈ پیشکش",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "سب کچھ کلاؤڈ میں: نہ کچھ انسٹال کرنا، نہ کچھ سنبھالنا۔",
+ "Unlimited screens, for the whole household.": "لامحدود اسکرینیں، پورے گھر کے لیے۔",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream کی کلاؤڈ پیشکش جلد آ رہی ہے: کچھ انسٹال نہیں کرنا، لامحدود اسکرینیں۔ کوڈ عوامی ہی رہے گا: کوئی بھی اسے ابھی سے گھر پر چلا سکتا ہے۔",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream کی کلاؤڈ پیشکش جلد آ رہی ہے: کچھ انسٹال نہیں کرنا، لامحدود اسکرینیں۔ آپ ابھی سے Laststream اپنے سرور پر مفت چلا سکتے ہیں: اس کا کوڈ <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> پر عوامی ہے۔"
 }
