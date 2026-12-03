@@ -34,6 +34,12 @@ export interface WhoHandlers {
    * casting et ce que la reconnaissance locale a vu. Absent : pas de bouton.
    */
   askAi?(q: AskAi): Promise<AiAnswer>;
+  /**
+   * Titre d'animation (LAST-1719) : les visages dessinés ne ressemblent pas aux photos des comédiens de doublage, la
+   * reconnaissance ne servirait qu'à afficher des scores absurdes. Le panneau montre alors les personnages avec leur voix,
+   * et « Demander à l'IA ».
+   */
+  animated?: boolean;
   /** Le calque s'est fermé ; `byUser` : fermé à la main (bouton, Retour), pas par la reprise de la lecture. */
   closed(byUser: boolean): void;
 }
@@ -235,6 +241,11 @@ function photo(person: CastPerson, cls: string): HTMLElement {
   return img;
 }
 
+/** « Aang (voice) », « Aang (voix) » : le personnage seul, sans la mention de doublage. */
+export function characterName(role: string): string {
+  return role.replace(/\s*[([](?:voice|voix|voz|voce|stimme|uncredited|non crédité)[^)\]]*[)\]]/gi, '').trim();
+}
+
 /** Un visage affiché : l'acteur retenu (reconnu, ou choisi parmi les ressemblants) et ses ressemblants. */
 interface Face { match: FaceMatch; person: CastPerson | null; chosen: boolean }
 
@@ -398,7 +409,11 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   }
 
   function renderCast() {
-    body.append(el('h3', 'lp-who-name', tr('Casting')));
+    body.append(el('h3', 'lp-who-name', h.animated ? tr('Personnages') : tr('Casting')));
+    if (h.animated) {
+      body.append(el('p', 'lp-who-sub', tr('Dessin animé : je ne reconnais pas les visages dessinés. Voici les personnages et leurs voix.')));
+      if (h.askAi && shot) body.append(askRow());
+    }
     if (!castList) {
       if (castFailed) body.append(el('p', 'lp-who-sub', tr('Casting indisponible pour l’instant.')));
       else {
@@ -417,10 +432,14 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
         b.dataset.id = String(p.id);
         b.append(photo(p, 'lp-who-cand-img'));
         const txt = el('span', 'lp-who-cand-txt');
-        txt.append(el('b', '', p.name));
-        if (p.role) txt.append(el('em', '', p.role));
+        const who = h.animated ? characterName(p.role) : '';
+        if (who) txt.append(el('b', '', who), el('em', '', tr('Voix : {name}', { name: p.name })));
+        else {
+          txt.append(el('b', '', p.name));
+          if (p.role) txt.append(el('em', '', p.role));
+        }
         b.append(txt);
-        b.setAttribute('aria-label', p.role ? tr('{name}, {role}, voir sa filmographie', { name: p.name, role: p.role }) : tr('{name}, voir sa filmographie', { name: p.name }));
+        b.setAttribute('aria-label', who ? tr('{role}, voix de {name}, voir sa filmographie', { role: who, name: p.name }) : p.role ? tr('{name}, {role}, voir sa filmographie', { name: p.name, role: p.role }) : tr('{name}, voir sa filmographie', { name: p.name }));
         b.addEventListener('mouseenter', () => showFly(p));
         b.addEventListener('focus', () => showFly(p));
         b.addEventListener('click', () => {
@@ -433,7 +452,8 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     }
   }
 
-  const roleText = (p: CastPerson) => (p.role ? tr('dans le rôle de {role}', { role: p.role }) : '');
+  const roleText = (p: CastPerson) => (!p.role ? '' : h.animated && characterName(p.role)
+    ? tr('voix de {role}', { role: characterName(p.role) }) : tr('dans le rôle de {role}', { role: p.role }));
 
   function candidateButton(f: Face, c: Candidate): HTMLButtonElement {
     const b = el('button', 'lp-who-cand');
@@ -1025,6 +1045,19 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   // Délai maximal : au-delà, on arrête et on propose le casting (ce qui est déjà calculé sert à la pause suivante).
   deadline = setTimeout(() => { tooLong = true; stop.abort(); }, ANALYSIS_TIMEOUT_MS);
   void (async () => {
+    if (h.animated) {
+      // Dessin animé : l'image est gardée pour « Demander à l'IA », sans chercher de visages ni charger les modèles.
+      try {
+        shot = await source.grab();
+        frameSize = { width: shot.width, height: shot.height };
+      } catch (_) { shot = null; }
+      clearTimeout(deadline);
+      if (!open) return;
+      if (h.auto) { close(); return; }
+      show();
+      openCast();
+      return;
+    }
     setStatus(engineLoaded ? tr('Je regarde qui est à l’écran…') : tr('Préparation de la reconnaissance (environ 25 Mo, la première fois seulement)…'), true);
     try {
       const rec = await import('../faces/recognize');

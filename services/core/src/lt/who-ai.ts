@@ -102,6 +102,8 @@ interface Request {
   cast: CastLine[];
   local: LocalLine[];
   face: Box | null;
+  /** Titre d'animation (LAST-1719) : personnages dessinés, le casting est celui des voix. */
+  animated: boolean;
 }
 
 function requestOf(body: Record<string, unknown>): Request {
@@ -123,7 +125,7 @@ function requestOf(body: Record<string, unknown>): Request {
     if (!b || !isRecord(raw)) continue;
     local.push({ ...b, name: text(raw.name, 80), pct: typeof raw.pct === 'number' ? Math.max(0, Math.min(100, Math.round(raw.pct))) : 0 });
   }
-  return { image, type, id, season: int(body.season), episode: int(body.episode), time, lang, title: text(body.title, 120), cast, local, face: boxOf(body.face) };
+  return { image, type, id, season: int(body.season), episode: int(body.episode), time, lang, title: text(body.title, 120), cast, local, face: boxOf(body.face), animated: body.animated === true };
 }
 
 const pct = (v: number) => Math.round(v * 100) + ' %';
@@ -137,6 +139,11 @@ function promptOf(r: Request): string {
     `Reconnaissance locale :\n${r.local.map((l) => `- ${where(l)} : ${l.name ? `${l.name} (${l.pct} %)` : 'non identifié'}`).join('\n') || 'aucun visage'}`,
     r.face ? `Visage désigné : ${where(r.face)}` : 'Visage désigné : le principal',
   ];
+  if (r.animated) lines.push(
+    'Œuvre d’animation : les personnages sont dessinés ou en images de synthèse et le casting est celui des voix. ' +
+    'Identifie le personnage principal de l’image (character), puis donne le comédien qui lui prête sa voix dans la version ' +
+    'originale (actor, castId) ; actorNote dit que c’est sa voix. Ne compare pas les visages dessinés aux comédiens.',
+  );
   return lines.join('\n');
 }
 
