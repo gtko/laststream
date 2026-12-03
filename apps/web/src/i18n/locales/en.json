@@ -5683,6 +5683,7 @@
  "Révéler le résumé de {code}": "Reveal the synopsis of {code}",
  "Le site de cette source refuse d’être relu par le navigateur. Le clip marche dans l’application Windows ou Android.": "This source’s site won’t let the browser read it again. Clips work in the Windows or Android app.",
  "Détail : {code}": "Detail: {code}",
+ "Autre version des sous-titres choisie, calée sur les voix ({label}){extra}": "Picked another subtitle version that matches the voices ({label}){extra}",
  "Mots en surbrillance": "Highlighted words",
  "Améliorer l’image": "Enhance picture",
  "Anime ancien": "Classic anime",
