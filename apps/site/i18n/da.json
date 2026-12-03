@@ -645,8 +645,10 @@
  "today": "i dag",
  "Soon": "Snart",
  "Soon<span class=\"prix-dot\">.</span>": "Snart<span class=\"prix-dot\">.</span>",
- "Paid offer": "Betalt tilbud",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Det betalte tilbud for Laststream online kommer snart, til hele husstanden. Koden forbliver offentlig: alle kan allerede køre den derhjemme.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Tilmelding sker kun via invitation. Bed den person, der fortalte dig om Laststream, om en henvisningsbillet: hver konto har 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Det betalte tilbud for onlinetjenesten kommer snart. Du kan allerede køre Laststream gratis på din egen server: koden er offentlig på <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Cloudtilbud",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Alt i skyen: intet at installere eller vedligeholde.",
+ "Unlimited screens, for the whole household.": "Ubegrænsede skærme til hele husstanden.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststreams cloudtilbud kommer snart: intet at installere, ubegrænsede skærme. Koden forbliver offentlig: alle kan allerede køre den derhjemme.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststreams cloudtilbud kommer snart: intet at installere, ubegrænsede skærme. Du kan allerede køre Laststream gratis på din egen server: koden er offentlig på <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

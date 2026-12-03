@@ -301,3 +301,58 @@ describe('classement des sources selon les langues', () => {
     expect(r?.languageFallback).toBe(true);
   });
 });
+
+describe('apprentissage : sous-titres appris arrivés après coup', () => {
+  it('la piste anglaise externe remplace le repli français, qui passe en second', () => {
+    const calls: string[] = [];
+    const sink: TrackSink = { setAudio: () => {}, setSub: (id) => calls.push('sub:' + id), setSecondary: (id) => calls.push('2nd:' + id) };
+    const fr = { id: 'f', lang: 'fr', label: 'Français', codec: 'subrip', forced: false, origin: 'external' as const, renderable: true, selected: false, url: 'https://x/fr.srt' };
+    const en = { ...fr, id: 'e', lang: 'en', label: 'English', url: 'https://x/en.srt' };
+    const learn = prefs({ learn: true, learnLang: 'en' });
+    const ctx = { canSecondary: () => true };
+    const applier = new TrackApplier();
+    expect(applier.apply([], [fr], learn, ctx, sink, true)).toMatchObject({ subId: 'f', secondarySubId: null });
+    expect(applier.late([], [fr, en], learn, ctx, sink)).toMatchObject({ subId: 'e', secondarySubId: 'f' });
+    expect(calls).toEqual(['sub:f', 'sub:e', '2nd:f']);
+    expect(applier.late([], [fr, en], learn, ctx, sink)).toBeNull();
+  });
+});
+
+describe('apprentissage : traduction posée dès qu’elle arrive', () => {
+  const fr = { id: 'f', lang: 'fr', label: 'Français', codec: 'subrip', forced: false, origin: 'external' as const, renderable: true, selected: false, url: 'https://x/fr.srt' };
+  const en1 = { ...fr, id: 'e1', lang: 'en', label: 'English', url: 'https://x/en1.srt' };
+  const en2 = { ...fr, id: 'e2', lang: 'en', label: 'English 2', url: 'https://x/en2.srt', hashMatch: true };
+  const learn = prefs({ learn: true, learnLang: 'en' });
+  const ctx = { canSecondary: () => true };
+
+  it('le second suit le sous-titre affiché, même si une autre piste anglaise passerait devant', () => {
+    const calls: string[] = [];
+    const sink: TrackSink = { setAudio: () => {}, setSub: (id) => calls.push('sub:' + id), setSecondary: (id) => calls.push('2nd:' + id) };
+    const applier = new TrackApplier();
+    expect(applier.apply([], [en1], learn, ctx, sink, true)).toMatchObject({ subId: 'e1', secondarySubId: null });
+    applier.late([], [en1, en2, fr], learn, ctx, sink);
+    expect(calls).toEqual(['sub:e1', '2nd:f']);
+  });
+
+  it('après un choix manuel de l’anglais, le français arrivé ensuite passe dessous', () => {
+    const calls: string[] = [];
+    const sink: TrackSink = { setAudio: () => {}, setSub: (id) => calls.push('sub:' + id), setSecondary: (id) => calls.push('2nd:' + id) };
+    const applier = new TrackApplier();
+    applier.apply([], [en1], learn, ctx, sink, true);
+    applier.manualSub('e1', false, true);
+    expect(applier.late([], [en1, fr], learn, ctx, sink)).toBeNull(); // pas d'annonce automatique
+    expect(calls).toEqual(['sub:e1', '2nd:f']);
+    applier.late([], [en1, fr], learn, ctx, sink);
+    expect(calls).toEqual(['sub:e1', '2nd:f']);
+  });
+
+  it('un second retiré à la main n’est pas remis', () => {
+    const calls: string[] = [];
+    const sink: TrackSink = { setAudio: () => {}, setSub: (id) => calls.push('sub:' + id), setSecondary: (id) => calls.push('2nd:' + id) };
+    const applier = new TrackApplier();
+    applier.apply([], [en1], learn, ctx, sink, true);
+    applier.manualSecondary();
+    applier.late([], [en1, fr], learn, ctx, sink);
+    expect(calls).toEqual(['sub:e1']);
+  });
+});

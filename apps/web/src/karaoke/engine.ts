@@ -33,6 +33,8 @@ export interface Karaoke {
   update(time: number): void;
   /** Mots calés de la réplique `index` (null : pas encore). */
   times(index: number): CueTimes | null;
+  /** Vrai si les mots de la réplique `index` sont calés sur la voix (faux : répartition approchée ou rien encore). */
+  precise(index: number): boolean;
   state(): KaraokeState;
   /** Statistiques : passages faits, temps de calcul, durée de son traitée. */
   stats(): { chunks: number; ms: number; audio: number };
@@ -150,6 +152,18 @@ function alignInWorker(pcm: Float32Array, rate: number, words: string[]): Promis
     pending.set(id, { resolve, reject });
     getWorker().postMessage({ type: 'align', id, source: MODEL_SOURCE, pcm, rate, words } satisfies WorkerRequest, [pcm.buffer]);
   });
+}
+
+/**
+ * Détection de voix par le modèle : probabilité de parole de chaque trame de `pcm` (mono, fréquence `rate`), bien plus sûre que
+ * l'énergie dans les scènes bruyantes (musique, explosions). Charge le modèle s'il ne l'est pas (gardé ensuite en cache).
+ */
+export function speechInWorker(pcm: Float32Array, rate: number): Promise<Float32Array> {
+  const id = ++seq;
+  return new Promise<{ times: Float32Array; ms: number }>((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    getWorker().postMessage({ type: 'speech', id, source: MODEL_SOURCE, pcm, rate } satisfies WorkerRequest, [pcm.buffer]);
+  }).then((r) => r.times);
 }
 
 export function createKaraoke(opts: KaraokeOptions): Karaoke {
@@ -276,6 +290,7 @@ export function createKaraoke(opts: KaraokeOptions): Karaoke {
       // Pas de son, ou passage illisible : répartition approchée plutôt que rien.
       return state === 'approx' || chunks[chunkOf[i]].done ? approx(i) : null;
     },
+    precise: (i) => result.has(i),
     state: () => state,
     stats: () => ({ ...stat }),
     dispose() {

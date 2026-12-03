@@ -645,8 +645,10 @@
  "today": "اليوم",
  "Soon": "قريبًا",
  "Soon<span class=\"prix-dot\">.</span>": "قريبًا<span class=\"prix-dot\">.</span>",
- "Paid offer": "العرض المدفوع",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "العرض المدفوع لخدمة Laststream عبر الإنترنت قادم قريبًا، للأسرة كلها. الكود يبقى عامًا: يستطيع أي شخص تشغيله في منزله من الآن.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "التسجيل بالدعوة فقط. اسأل الشخص الذي أخبرك عن Laststream عن تذكرة إحالة: لكل حساب تذكرتان.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "العرض المدفوع للخدمة عبر الإنترنت قادم قريبًا. يمكنك من الآن تشغيل Laststream مجانًا على خادمك الخاص: الكود متاح للعامة على <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "العرض السحابي",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "كل شيء في السحابة: لا شيء لتثبيته ولا لصيانته.",
+ "Unlimited screens, for the whole household.": "شاشات غير محدودة، للأسرة كلها.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "العرض السحابي من Laststream قادم قريبًا: لا شيء لتثبيته، وشاشات غير محدودة. الكود يبقى عامًا: يستطيع أي شخص تشغيله في منزله من الآن.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "العرض السحابي من Laststream قادم قريبًا: لا شيء لتثبيته، وشاشات غير محدودة. يمكنك من الآن تشغيل Laststream مجانًا على خادمك الخاص: الكود متاح للعامة على <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

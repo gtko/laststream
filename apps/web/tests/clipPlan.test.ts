@@ -79,6 +79,7 @@ describe('clip : piste audio et erreurs', () => {
   });
   it('classe les erreurs', () => {
     expect(clipErrorCode(new Error('clip_codec'))).toBe('codec');
+    expect(clipErrorCode(new Error('clip_blocked'))).toBe('blocked');
     expect(clipErrorCode(new DOMException('x', 'AbortError'))).toBe('canceled');
     expect(clipErrorCode(new Error('range_http_404'))).toBe('source_unreadable');
     expect(clipErrorCode(new Error('boom'))).toBe('failed');

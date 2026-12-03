@@ -57,19 +57,85 @@ export function syncWindow(cues: readonly Pick<Cue, 'start'>[], now: number, toV
   return b - a >= 40 ? [a, b] : null;
 }
 
-/** Cherche le calage sur le son ; null si la fenêtre est trop courte. Le résultat n'est pas encore jugé (voir syncTrusted). */
-export async function syncFromAudio(
-  reader: AudioReader, cues: readonly Cue[], now: number, toVideo: (t: number) => number, signal?: AbortSignal,
-): Promise<SyncResult | null> {
-  const win = syncWindow(cues, now, toVideo, reader.duration);
-  if (!win) return null;
+/**
+ * Probabilités de parole du modèle (une par trame, sur `seconds` secondes) ramenées toutes les 100 ms (la plus forte de la
+ * case), à partir de `t0`. Pur.
+ */
+export function probLevels(probs: Float32Array, seconds: number, t0: number): LevelSample[] {
+  const out: LevelSample[] = [];
+  if (!probs.length || !(seconds > 0)) return out;
+  const frameSec = seconds / probs.length;
+  const n = Math.floor(seconds / STEP + 1e-9);
+  for (let k = 0; k < n; k++) {
+    const a = Math.floor((k * STEP) / frameSec);
+    const b = Math.min(probs.length, Math.max(a + 1, Math.floor(((k + 1) * STEP) / frameSec)));
+    let v = 0;
+    for (let i = a; i < b; i++) if (probs[i] > v) v = probs[i];
+    out.push({ t: t0 + k * STEP, v });
+  }
+  return out;
+}
+
+/** Niveaux de la voix déjà mesurés, par tranche de 20 s alignée (clé : début de la tranche) : une autre version du sous-titre
+ * ou une vérification plus tard réutilise le son déjà décodé sans le relire. Un cache par détecteur (énergie ou modèle). */
+type VoiceCache = Map<number, LevelSample[]>;
+
+/** Détecteur de voix par le modèle : son à 16 kHz → probabilité de parole par trame. */
+type SpeechDetector = (pcm16k: Float32Array) => Promise<Float32Array>;
+
+export interface VoiceOptions {
+  signal?: AbortSignal;
+  cache?: VoiceCache;
+  /** Modèle de voix ; sans lui, énergie dans la bande de la voix (moins sûre avec musique et effets). */
+  detector?: SpeechDetector;
+}
+
+const SLICE = 20;
+
+/** Mesure la voix sur [a, b) (heures de lecture), par tranches de 20 s alignées, en réutilisant le cache. */
+export async function voiceSamples(reader: AudioReader, a: number, b: number, o: VoiceOptions = {}): Promise<LevelSample[]> {
   const samples: LevelSample[] = [];
   // Par tranches de 20 s : la mémoire reste petite, même sur un téléphone.
-  for (let a = win[0]; a < win[1]; a += 20) {
-    const b = Math.min(win[1], a + 20);
-    const { data, rate } = await reader.read(a + reader.startTime, b + reader.startTime, signal);
-    if (!data.length) break;
-    samples.push(...voiceLevels(resample(data, rate), a));
+  for (let s0 = Math.floor(a / SLICE) * SLICE; s0 < b; s0 += SLICE) {
+    let part = o.cache?.get(s0);
+    if (!part) {
+      const { data, rate } = await reader.read(s0 + reader.startTime, s0 + SLICE + reader.startTime, o.signal);
+      if (!data.length) break;
+      const pcm = resample(data, rate);
+      part = o.detector ? probLevels(await o.detector(pcm), pcm.length / TARGET_RATE, s0) : voiceLevels(pcm, s0);
+      o.cache?.set(s0, part);
+    }
+    samples.push(...part);
   }
-  return findSync(samples, cues, { rates: [1, RATE_CHOICES[1].ratio, RATE_CHOICES[2].ratio] });
+  return samples;
+}
+
+/** Calages essayés : vitesse normale et corrections PAL. */
+export const SYNC_RATES: readonly number[] = [1, RATE_CHOICES[1].ratio, RATE_CHOICES[2].ratio];
+
+/**
+ * Cherche le calage sur le son ; null si la fenêtre est trop courte. Le résultat n'est pas encore jugé (voir syncTrusted).
+ * Décalage cherché jusqu'à ±90 s (version avec ou sans « Précédemment », logos en plus).
+ */
+export async function syncFromAudio(
+  reader: AudioReader, cues: readonly Cue[], now: number, toVideo: (t: number) => number, o: VoiceOptions = {},
+): Promise<{ result: SyncResult | null; samples: LevelSample[] } | null> {
+  const win = syncWindow(cues, now, toVideo, reader.duration);
+  if (!win) return null;
+  const samples = await voiceSamples(reader, win[0], win[1], o);
+  return { result: findSync(samples, cues, { rates: SYNC_RATES, maxShift: 90 }), samples };
+}
+
+/**
+ * Vérification en cours de lecture (dérive lente, scène coupée dans une autre version) : 45 s de son juste devant la
+ * lecture, décalage cherché à ±8 s autour du calage en cours, vitesse inchangée. Null si le film est presque fini.
+ */
+export async function recheckFromAudio(
+  reader: AudioReader, cues: readonly Cue[], now: number, offset: number, rate: number, o: VoiceOptions = {},
+): Promise<SyncResult | null> {
+  const a = now + 5;
+  const b = reader.duration > 0 ? Math.min(reader.duration, a + 45) : a + 45;
+  if (b - a < 25) return null;
+  const samples = await voiceSamples(reader, a, b, o);
+  return findSync(samples, cues, { rates: [rate], maxShift: 8, center: offset });
 }

@@ -1,5 +1,5 @@
 import type { LangPrefs } from '../data/langPrefs';
-import { pickTracks, type TrackContext, type TrackPick } from './langPolicy';
+import { pickTracks, secondaryFor, type TrackContext, type TrackPick } from './langPolicy';
 import type { AudioTrack, SubtitleTrack } from './tracks';
 
 /*
@@ -24,6 +24,8 @@ export class TrackApplier {
   private subId: string | null = null;
   private secondaryApplied = false;
   private wantedSecondary = false;
+  /** Mode apprentissage : le sous-titre appliqué est un repli (pas de piste dans la langue apprise au démarrage). */
+  private subFallback = false;
   /** Dernier choix calculé (pour le message de démarrage). */
   pick: TrackPick | null = null;
 
@@ -34,12 +36,32 @@ export class TrackApplier {
     this.subId = null;
     this.secondaryApplied = false;
     this.wantedSecondary = false;
+    this.subFallback = false;
     this.pick = null;
   }
 
   /** L'utilisateur a changé une piste à la main. */
   markManual(): void {
     this.manual = true;
+  }
+
+  /**
+   * L'utilisateur a choisi le sous-titre principal (`firstId`, null : « off ») ; `hasSecond` : un second a été posé tout de
+   * suite. En mode apprentissage, sans second (sous-titres externes pas encore là), `late` le posera dès qu'il arrive.
+   */
+  manualSub(firstId: string | null, hasSecond: boolean, learn: boolean): void {
+    this.manual = true;
+    this.subApplied = firstId !== null;
+    this.subId = firstId;
+    this.subFallback = false;
+    this.secondaryApplied = hasSecond;
+    this.wantedSecondary = learn && firstId !== null && !hasSecond;
+  }
+
+  /** L'utilisateur a choisi (ou retiré) lui-même le second sous-titre : il n'est plus complété automatiquement. */
+  manualSecondary(): void {
+    this.secondaryApplied = true;
+    this.wantedSecondary = false;
   }
 
   /**
@@ -58,6 +80,7 @@ export class TrackApplier {
     if (pick.secondarySubId !== null) { sink.setSecondary(pick.secondarySubId); this.secondaryApplied = true; }
     // Le mode apprentissage attend le second sous-titre (souvent externe) s'il n'est pas encore là.
     this.wantedSecondary = prefs.learn && pick.secondarySubId === null;
+    this.subFallback = pick.subId !== null && pick.learnSubMissing;
     return pick;
   }
 
@@ -66,15 +89,31 @@ export class TrackApplier {
    * sous-titre manquants. Renvoie le choix si quelque chose a été appliqué.
    */
   late(audio: readonly AudioTrack[], subs: readonly SubtitleTrack[], prefs: LangPrefs, ctx: TrackContext, sink: TrackSink): TrackPick | null {
-    if (!this.done || this.manual || (this.subApplied && (this.secondaryApplied || !this.wantedSecondary))) return null;
+    if (!this.done) return null;
+    const needSub = !this.manual && (!this.subApplied || this.subFallback);
+    const needSecond = this.wantedSecondary && !this.secondaryApplied;
+    if (!needSub && !needSecond) return null;
     // L'audio déjà en lecture sert de référence : un changement manuel d'audio n'est pas rejoué.
     const playing = audio.filter((t) => t.selected);
     const pick = pickTracks(playing.length ? playing : audio, subs, prefs, ctx);
     let changed = false;
-    if (!this.subApplied && pick.subId !== null) { sink.setSub(pick.subId); this.subApplied = true; this.subId = pick.subId; changed = true; }
-    if (!this.secondaryApplied && this.wantedSecondary && pick.secondarySubId !== null && pick.subId === this.subId) { sink.setSecondary(pick.secondarySubId); this.secondaryApplied = true; changed = true; }
+    if (needSub && !this.subApplied && pick.subId !== null) { sink.setSub(pick.subId); this.subApplied = true; this.subId = pick.subId; changed = true; }
+    // Mode apprentissage : la piste de la langue apprise arrive après coup (sous-titres externes) ; elle remplace le repli
+    // (souvent le français), qui passe en second sous-titre.
+    if (needSub && this.subFallback && !pick.learnSubMissing && pick.subId !== null && pick.subId !== this.subId) {
+      sink.setSub(pick.subId);
+      this.subId = pick.subId;
+      this.subFallback = false;
+      changed = true;
+    }
+    // Second sous-titre : calculé d'après le sous-titre réellement affiché (choisi automatiquement ou à la main), pas d'après
+    // un nouveau choix qui pourrait préférer une autre piste de la même langue.
+    if (this.wantedSecondary && !this.secondaryApplied && this.subId !== null) {
+      const second = secondaryFor(subs, prefs, this.subId, ctx.canSecondary);
+      if (second !== null) { sink.setSecondary(second); this.secondaryApplied = true; changed = true; }
+    }
     if (!changed) return null;
     this.pick = pick;
-    return pick;
+    return this.manual ? null : pick;
   }
 }

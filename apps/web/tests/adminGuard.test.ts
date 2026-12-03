@@ -81,7 +81,7 @@ describe('rendu de la console', () => {
       'Tableau de bord', 'À traiter', 'Comptes', 'Invitations', 'En ligne',
       'Sources et addons', 'Performance', 'Caches et stockage', 'Tâches planifiées', 'Clés des services',
       'Watch parties', 'Modération',
-      'Réglages', 'Annonces', 'Journal d’audit',
+      'Réglages', 'Clés bêta', 'Annonces', 'Journal d’audit',
     ]);
     expect(detail.querySelectorAll('.adm-kpi')).toHaveLength(8);
     expect(detail.querySelector('[data-adm-badge="reports"]')!.textContent).toBe('2');

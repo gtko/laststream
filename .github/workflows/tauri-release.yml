@@ -180,7 +180,7 @@ jobs:
           --file "dist/Laststream-$VERSION-$PLATFORM.app.tar.gz" --out "dist/tauri-$PLATFORM-latest.json"
         node apps/tauri/scripts/sign-update.mjs "dist/tauri-$PLATFORM-latest.json"
         ls -la dist
-    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+    - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
       with:
         name: tauri-${{ matrix.platform }}
         path: dist/*
@@ -250,7 +250,7 @@ jobs:
         node apps/tauri/scripts/sign-update.mjs dist/latest.json
         test -s dist/latest.json && test -s dist/latest.json.sig || { echo "::error::Flux de l'ancienne coque Windows absent"; exit 1; }
         ls -la dist
-    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+    - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
       with:
         name: tauri-windows-x86_64
         path: dist/*
@@ -301,7 +301,7 @@ jobs:
           --file "dist/Laststream-$VERSION-$PLATFORM.AppImage" --out "dist/tauri-$PLATFORM-latest.json"
         node apps/tauri/scripts/sign-update.mjs "dist/tauri-$PLATFORM-latest.json"
         ls -la dist
-    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+    - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
       with:
         name: tauri-linux-x86_64
         path: dist/*

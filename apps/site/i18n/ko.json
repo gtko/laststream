@@ -645,8 +645,10 @@
  "today": "오늘",
  "Soon": "곧 출시",
  "Soon<span class=\"prix-dot\">.</span>": "곧 출시<span class=\"prix-dot\">.</span>",
- "Paid offer": "유료 요금제",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream 온라인 유료 요금제가 곧 출시됩니다. 온 가족이 함께 쓸 수 있어요. 코드는 계속 공개되며, 누구나 지금 바로 집에서 실행할 수 있습니다.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "가입은 초대로만 가능합니다. Laststream을 알려 준 사람에게 추천 티켓을 요청하세요. 계정마다 2장이 있습니다.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "온라인 서비스의 유료 요금제가 곧 출시됩니다. 지금도 자신의 서버에서 Laststream을 무료로 실행할 수 있어요. 코드는 <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>에 공개되어 있습니다."
+ "Cloud offer": "클라우드 요금제",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "모든 것이 클라우드에서: 설치도 관리도 필요 없어요.",
+ "Unlimited screens, for the whole household.": "화면 수 무제한, 온 가족이 함께.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream 클라우드 요금제가 곧 출시됩니다. 설치 필요 없이, 화면 수 무제한. 코드는 계속 공개되며, 누구나 지금 바로 집에서 실행할 수 있습니다.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream 클라우드 요금제가 곧 출시됩니다. 설치 필요 없이, 화면 수 무제한. 지금도 자신의 서버에서 Laststream을 무료로 실행할 수 있어요. 코드는 <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>에 공개되어 있습니다."
 }

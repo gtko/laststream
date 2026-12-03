@@ -19,6 +19,25 @@ export function playerCast(p) {
   return p && Array.isArray(p.whoCast) ? p.whoCast : [];
 }
 
+/** Mention de doublage dans un rôle TMDB : « Aang (voice) », « (voix) », « (voz) »… */
+const VOICE_ROLE = /[([](?:voice|voix|voz|voce|stimme)\b/i;
+/** Genre « Animation » de TMDB (films et séries). */
+const ANIMATION_GENRE = 16;
+
+/**
+ * Titre d'animation (LAST-1719) : genre Animation sur TMDB, ou casting fait surtout de voix (genre inconnu). Les visages
+ * dessinés ne ressemblent pas aux photos des comédiens de doublage : pas de comparaison de visages pour ces titres.
+ */
+export function isAnimated(p) {
+  if (!p) return false;
+  const m = p.model;
+  const genres = (m && Array.isArray(m.genreIds) && m.genreIds) || (Array.isArray(p.whoGenres) && p.whoGenres) || [];
+  if (genres.map(Number).includes(ANIMATION_GENRE)) return true;
+  const top = playerCast(p).slice(0, 10);
+  const voiced = top.filter((c) => c && VOICE_ROLE.test(String(c.role || ''))).length;
+  return top.length >= 3 && voiced * 2 >= top.length;
+}
+
 /** Casting du titre avec photo : la reconnaissance ne compare qu'à ces personnes. */
 function castOf(p) {
   return playerCast(p).filter((c) => c && c.photo && c.id != null);
@@ -37,6 +56,8 @@ export function ensureWhoCast(p) {
   fetchFull(type, id).then((m) => {
     if (S.P !== p || !m || !Array.isArray(m.cast) || !m.cast.length) return;
     p.whoCast = m.cast;
+    if (Array.isArray(m.genreIds)) p.whoGenres = m.genreIds;
+    p.whoModel = m;
     if (S.ui) S.ui.setWhoAvailable(whoAvailable(p));
     if (p.engine && p.engine.kind === 'native' && typeof p.engine.setWho === 'function') p.engine.setWho(whoOffered(p));
   }, () => {});
@@ -146,6 +167,14 @@ function moreOf(person, p) {
   return m;
 }
 
+/** Images TMDB du titre où le comédien est identifié : en dessin animé, elles montrent son personnage (LAST-1719). */
+const stillsOf = (p) => (person) => moreOf(person, p).then((m) => m.stills || []);
+
+/** Personnages dessinés ou numériques préparés pendant la lecture (wiki, AniList, images du titre ; LAST-1719). */
+function warmCharacters(p) {
+  return import('./whoChars.js').then((w) => w.warmChars(p, wideCast(p), isAnimated(p), stillsOf(p), () => S.P === p, tmdb));
+}
+
 /** Premiers rôles préparés avec toutes leurs images (portraits, images du titre) : ceux que la pause comparera d'abord. */
 const WARM_RICH = 12;
 
@@ -162,6 +191,15 @@ async function warmWho(p) {
   if (!alive()) return;
   const rich = await Promise.all(cast.slice(0, WARM_RICH).map((person) => moreOf(person, p).then((m) => ({ ...person, photos: m.photos, stills: m.stills }), () => person)));
   await r.warm(rich, alive);
+}
+
+/**
+ * Préparation de la pause : dessin animé, seulement les personnages (pas de visages à comparer aux doubleurs) ; sinon les
+ * portraits du casting, puis les personnages numériques du wiki (la Chose…), une fois les visages prêts.
+ */
+function warmAll(p) {
+  const chars = () => warmCharacters(p).catch(() => {});
+  return isAnimated(p) ? chars() : warmWho(p).then(chars, chars);
 }
 
 /** Relance de la préparation, au plus une fois par minute. */
@@ -221,7 +259,7 @@ function preloadWho(p) {
     // Préparation déjà lancée : reprise si elle a pu s'arrêter (onglet caché), sans la relancer à chaque évènement.
     if (p.whoWarmAt && Date.now() - p.whoWarmAt > REWARM_MS && !document.hidden) {
       p.whoWarmAt = Date.now();
-      void warmWho(p).catch(() => {});
+      void warmAll(p);
     }
     return;
   }
@@ -230,7 +268,7 @@ function preloadWho(p) {
     if (S.P !== p || document.hidden) { p.whoPreload = 0; return; }
     S.whoUsed = true;
     p.whoWarmAt = Date.now();
-    void warmWho(p).catch(() => {});
+    void warmAll(p);
   }, PRELOAD_DELAY_MS);
 }
 
@@ -300,18 +338,25 @@ async function startWho(p, auto) {
   const source = p.engine.kind === 'mpv' ? mpvSource(p.engine, S.ui.root) : videoSource(S.ui.video);
   const at = p.engine.state().time;
   whoFrameTime = at;
+  const animated = isAnimated(p);
   S.who = openWho(S.ui.root, source, wideCast(p), {
     auto,
+    animated,
+    characters: (frame, opts) => import('./whoChars.js').then((w) => w.identifyCharsFor(p, wideCast(p), animated, stillsOf(p), () => S.P === p, tmdb, frame, opts)),
     morePhotos: (person) => moreOf(person, p),
     // Choix fait à la main : ce visage du film sert de référence aux pauses suivantes (mémoire, oubliée à la fermeture).
-    learn: (person, prints) => { void import('../faces/recognize').then((r) => r.learn(person.id, prints)).catch(() => {}); },
+    learn: (person, prints) => {
+      // Personnage choisi à la main (repli) : retenu pour le reste du film ; sinon visage d'acteur.
+      if (person.charKey) void import('../faces/characters').then((c) => c.learnChar(person.charKey, prints)).catch(() => {});
+      else void import('../faces/recognize').then((r) => r.learn(person.id, prints)).catch(() => {});
+    },
     person: openPerson,
     works: (person) => worksOf(person, p, tmdb),
     later: { has: inLater, toggle: (w) => toggleLaterToast(register(toItem(workRaw(w), w.type))) },
     title: openTitle,
     preview: previewOf,
     cast: () => S.ui.openPanel('info'),
-    askAi: (q) => askAi(p, at, q),
+    askAi: (q) => askAi(p, at, q, animated),
     closed: () => {
       // Fermé à la main, ou fermé seul faute de visage : pas de nouvelle analyse de la même image (sinon, à chaque
       // évènement du lecteur en pause, le calque se rouvrirait et se refermerait en boucle).
@@ -332,7 +377,7 @@ function aiLanguage() {
  * « Demander à l'IA » (LAST-1733) : titre, instant, casting et ce que l'app a vu partent avec l'image réduite ; le portrait
  * de l'acteur retenu revient en adresse TMDB complète.
  */
-async function askAi(p, at, q) {
+async function askAi(p, at, q, animated = false) {
   const req = p.req || {};
   const people = await wideCast(p);
   const a = await whoAi({
@@ -342,6 +387,7 @@ async function askAi(p, at, q) {
     episode: req.type === 'tv' && p.cur ? p.cur.episode : undefined,
     title: (p.model && p.model.name) || req.name || '',
     language: aiLanguage(),
+    animated: animated || undefined,
     cast: people.map((c) => ({ id: Number(c.id), name: c.name, role: c.role })),
   });
   if (a && a.actor) a.actor.photo = a.actor.profilePath ? IMG('h632', a.actor.profilePath) : '';
@@ -377,7 +423,10 @@ export function openPerson(id) {
 export function forgetWho() {
   closeWho();
   // Le moteur n'est importé que s'il a servi : sinon, rien à oublier et rien à charger.
-  if (S.whoUsed) void import('../faces/recognize').then((m) => m.forget()).catch(() => {});
+  if (S.whoUsed) {
+    void import('../faces/recognize').then((m) => m.forget()).catch(() => {});
+    void import('../faces/characters').then((m) => m.forgetChars()).catch(() => {});
+  }
 }
 
 // ---------- Lecteur natif Android : le natif prend l'image et dessine, la page reconnaît ----------
@@ -388,6 +437,27 @@ export async function onNativeWhoFrame(engine, d) {
   if (!p || p.engine !== engine || !d || typeof d.jpeg !== 'string') return;
   S.whoUsed = true;
   const reply = (faces, message) => engine.whoResult({ id: Number(d.id) || 0, faces, message });
+  if (isAnimated(p)) {
+    // Dessin animé : têtes comparées aux personnages (LAST-1719), jamais aux photos des doubleurs.
+    try {
+      const rec = await import('../faces/recognize');
+      const frame = await rec.frameFromJpeg(d.jpeg);
+      const w = await import('./whoChars.js');
+      const { matches } = await w.identifyCharsFor(p, wideCast(p), true, stillsOf(p), () => S.P === p, tmdb, frame, {});
+      if (S.P !== p) return;
+      const named = matches.filter((m) => m.person);
+      reply(named.map((m) => ({
+        x: m.box.x / frame.width, y: m.box.y / frame.height, w: m.box.width / frame.width, h: m.box.height / frame.height,
+        name: m.person.name + (m.likely && m.candidates[0] ? ' · ' + m.candidates[0].likeness + ' %' : ''),
+        role: m.person.role,
+        personId: String(m.person.id),
+      })), named.length ? tn(named.length, '{n} personnage reconnu', '{n} personnages reconnus')
+        : tr('Dessin animé : je ne reconnais aucun personnage avec certitude. Le casting du titre montre les personnages et leurs voix.'));
+    } catch (_) {
+      reply([], tr('Dessin animé : je ne reconnais pas les visages dessinés. Le casting du titre montre les personnages et leurs voix.'));
+    }
+    return;
+  }
   try {
     const rec = await import('../faces/recognize');
     const { identify } = await import('../faces/identify');

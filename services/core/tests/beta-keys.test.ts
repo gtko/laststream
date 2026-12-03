@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ipPrefix, resetGuardCaches } from '../src/beta/guard.js';
 import { canonicalInviteCode, generateBetaKey, normalizeEmail } from '../src/beta/keys.js';
 import type { MailMessage } from '../src/billing/mail.js';
 import { type RunningApp, startApp } from './lt-harness.js';
@@ -11,7 +12,8 @@ interface Status {
   open: boolean;
   total: number;
   remaining: number;
-  ttlDays: number;
+  ttlHours: number;
+  accessMonths: number;
   siteKey: string | null;
 }
 
@@ -20,14 +22,26 @@ let owner: Member;
 let sent: MailMessage[];
 let captchaCalls: URLSearchParams[];
 let mailFails: boolean;
+/** Réponses du DNS public (DNS over HTTPS) par domaine, et sorties Tor publiées. */
+let dns: Record<string, { Status: number; Answer?: { type: number; data: string }[] }>;
+let torExits: string[];
 
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 async function start(mailer = true) {
   sent = [];
+  dns = {};
+  torExits = [];
+  resetGuardCaches();
   captchaCalls = [];
   mailFails = false;
   const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = new URL(String(input));
+    if (url.host === 'cloudflare-dns.com') {
+      const answer = dns[url.searchParams.get('name') ?? ''];
+      return answer === undefined ? new Response('{}', { status: 503 }) : Response.json(answer);
+    }
+    if (url.host === 'check.torproject.org') return new Response(torExits.join('\n'));
     if (String(input) !== SITEVERIFY) return new Response('{}', { status: 404 });
     const form = new URLSearchParams(typeof init?.body === 'string' ? init.body : '');
     captchaCalls.push(form);
@@ -50,6 +64,8 @@ const keyOf = (m: MailMessage | undefined) => /LS(-[2-9A-Z]{4}){3}/.exec(m?.text
 beforeEach(async () => {
   vi.stubEnv('LASTADDON_BETA_KEYS', '3');
   vi.stubEnv('LASTADDON_PUBLIC_URL', 'https://app.example');
+  // Tous les tests passent par la même IP locale : les garde-fous « une clé par personne » ont leur propre bloc.
+  vi.stubEnv('LASTADDON_BETA_GUARDS', 'off');
   await start();
 });
 
@@ -69,6 +85,24 @@ describe('adresses et clés', () => {
     }
   });
 
+  it('ramène chaque adresse à sa boîte réelle : alias de domaine, règles Proton, Yahoo ; refuse jetables et relais d alias', () => {
+    expect(normalizeEmail('Jean.Dupont@proton.me')?.key).toBe('jeandupont@protonmail.com');
+    expect(normalizeEmail('jean_dupont@pm.me')?.key).toBe('jeandupont@protonmail.com');
+    expect(normalizeEmail('lea-films@yahoo.fr')?.key).toBe('lea@yahoo.fr');
+    expect(normalizeEmail('lea@me.com')?.key).toBe('lea@icloud.com');
+    expect(normalizeEmail('lea.martin@outlook.fr')?.key).toBe('lea.martin@outlook.fr');
+    for (const bad of ['x@duck.com', 'x@mozmail.com', 'x@abc.anonaddy.com', 'x@sub.yopmail.com', 'x@privaterelay.appleid.com', 'x@guerrillamail.info']) {
+      expect(normalizeEmail(bad), bad).toBeUndefined();
+    }
+  });
+
+  it('préfixe réseau : IPv4 entière, IPv6 ramenée à son /64', () => {
+    expect(ipPrefix('203.0.113.7')).toBe('203.0.113.7');
+    expect(ipPrefix('2001:db8:0:12:abcd::1')).toBe('2001:db8:0:12::/64');
+    expect(ipPrefix('2001:db8::1')).toBe('2001:db8:0:0::/64');
+    expect(ipPrefix('pas une ip')).toBeUndefined();
+  });
+
   it('tire des clés LS-XXXX-XXXX-XXXX sans caractères ambigus, toutes différentes', () => {
     const keys = new Set(Array.from({ length: 200 }, generateBetaKey));
     expect(keys.size).toBe(200);
@@ -80,7 +114,7 @@ describe('adresses et clés', () => {
 
 describe('stock', () => {
   it('compteur public ; une clé par adresse, envoyée par e-mail et jamais dans la réponse', async () => {
-    expect(await status()).toEqual({ open: true, total: 3, remaining: 3, ttlDays: 365, siteKey: null });
+    expect(await status()).toEqual({ open: true, total: 3, remaining: 3, ttlHours: 72, accessMonths: 12, siteKey: null });
     const first = await ask('Camille@Exemple.fr', { lang: 'fr' });
     expect(first.status).toBe(200);
     expect(first.body).toEqual({ sent: true, remaining: 2 });
@@ -167,10 +201,12 @@ describe('stock', () => {
     expect(sent).toHaveLength(3);
   });
 
-  it('clé non utilisée après 1 an : elle retourne dans le stock et ne sert plus', async () => {
+  it('clé non activée après 72 h : elle retourne dans le stock et ne sert plus', async () => {
     await ask('camille@exemple.fr');
     const key = keyOf(sent[0]);
-    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 366 * 86400_000 });
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 71 * 3600_000 });
+    expect((await status()).remaining).toBe(2);
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 2 * 3600_000 });
     expect((await status()).remaining).toBe(3);
     const reg = await request<{ error: string }>(app, 'POST', '/user/register', { body: { username: 'camille', password: PASSWORD, invite: key } });
     expect(reg.status).toBe(410);
@@ -199,6 +235,7 @@ describe('stock', () => {
   it('adresse refusée, corps invalide, champ piège rempli', async () => {
     expect((await ask('pas-une-adresse')).body.error).toBe('invalid_email');
     expect((await ask('x@mailinator.com')).status).toBe(400);
+    expect((await ask('x@duck.com')).status).toBe(400);
     expect((await request(app, 'POST', '/user/beta/keys', { raw: '[]' })).status).toBe(400);
     const bot = await ask('robot@exemple.fr', { website: 'https://spam.example' });
     expect(bot.body).toEqual({ sent: true, remaining: 3 });
@@ -225,6 +262,128 @@ describe('inscription avec une clé', () => {
     expect(again.body.error).toBe('beta_key_used');
     // Sans clé, l'inscription reste fermée.
     expect((await request(app, 'POST', '/user/register', { body: { username: 'sansclef', password: PASSWORD } })).status).toBe(403);
+  });
+});
+
+describe('accès donné par la clé', () => {
+  it('une clé activée donne un an d accès offert', async () => {
+    vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_fake');
+    vi.stubEnv('STRIPE_PRICE_ID', 'price_test');
+    vi.stubEnv('LASTADDON_BILLING_FREE_UNTIL', '');
+    await ask('camille@exemple.fr');
+    expect((await request(app, 'POST', '/user/register', { body: { username: 'camille', password: PASSWORD, invite: keyOf(sent[0]) } })).status).toBe(201);
+    const token = await loginAs(app, 'camille');
+    const profile = (await request<{ id: string }>(app, 'POST', '/user/profiles', { token, body: { name: 'Camille' } })).body.id;
+    const billing = await request<{ reason: string; compUntil: string }>(app, 'GET', '/user/billing', { token, headers: { 'x-profile-id': profile } });
+    expect(billing.body.reason).toBe('comp');
+    const days = (Date.parse(billing.body.compUntil) - Date.now()) / 86400_000;
+    expect(days).toBeGreaterThan(364);
+    expect(days).toBeLessThan(367);
+  });
+});
+
+describe('une clé par personne (LAST-1745)', () => {
+  const EDGE = 'secret-de-test-du-relais-0123456789';
+  /** Demande vue par le relais Cloudflare : IP, opérateur et pays du client, identifiant d'appareil et empreinte. */
+  const from = (email: string, net: { ip?: string; asn?: number; org?: string; country?: string } = {}, extra: Record<string, unknown> = {}) =>
+    request<{ sent?: boolean; waitlisted?: boolean; error?: string }>(app, 'POST', '/user/beta/keys', {
+      body: { email, ...extra },
+      headers: {
+        'x-laststream-edge': EDGE,
+        'x-laststream-client-ip': net.ip ?? '198.51.100.1',
+        'x-laststream-client-asn': String(net.asn ?? 3215),
+        'x-laststream-client-asorg': encodeURIComponent(net.org ?? 'Orange'),
+        'x-laststream-client-country': net.country ?? 'FR',
+      },
+    });
+
+  beforeEach(() => {
+    vi.stubEnv('LASTADDON_BETA_GUARDS', '');
+    vi.stubEnv('LASTADDON_EDGE_SECRET', EDGE);
+    vi.stubEnv('LASTADDON_BETA_KEYS', '10');
+  });
+
+  it('une seule adresse par connexion ; sa propre clé se redemande de partout', async () => {
+    expect((await from('a@exemple.fr')).body.sent).toBe(true);
+    const second = await from('b@exemple.fr');
+    expect(second.status).toBe(409);
+    expect(second.body.error).toBe('beta_already_claimed');
+    // Même /64 en IPv6 : même connexion.
+    expect((await from('c@exemple.fr', { ip: '2001:db8:1:2::10' })).body.sent).toBe(true);
+    expect((await from('d@exemple.fr', { ip: '2001:db8:1:2::99' })).status).toBe(409);
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 11 * 60_000 });
+    expect((await from('a@exemple.fr', { ip: '203.0.113.50' })).body.sent).toBe(true);
+    expect(sent.map((m) => m.to)).toEqual(['a@exemple.fr', 'c@exemple.fr', 'a@exemple.fr']);
+  });
+
+  it('une seule adresse par appareil (cookie et localStorage de la page), même en changeant de connexion', async () => {
+    const device = 'appareil-0123456789abcdef';
+    expect((await from('a@exemple.fr', { ip: '198.51.100.1' }, { device })).body.sent).toBe(true);
+    expect((await from('b@exemple.fr', { ip: '198.51.100.2' }, { device })).body.error).toBe('beta_already_claimed');
+    expect((await from('b@exemple.fr', { ip: '198.51.100.3' }, { device: 'autre-appareil-0123456789' })).body.sent).toBe(true);
+  });
+
+  it('l administration efface une clé et ses traces : place rendue au stock, l appareil peut redemander', async () => {
+    const device = 'appareil-0123456789abcdef';
+    expect((await from('a@exemple.fr', { ip: '198.51.100.1' }, { device })).body.sent).toBe(true);
+    expect((await from('b@exemple.fr', { ip: '198.51.100.2' }, { device })).body.error).toBe('beta_already_claimed');
+    expect((await status()).remaining).toBe(9);
+    const headers = { 'x-profile-id': owner.profile };
+    const list = await request<{ keys: { emailKey: string; status: string; guards: number }[]; waiting: number }>(app, 'GET', '/admin/beta/keys', { token: owner.token, headers });
+    expect(list.body).toMatchObject({ waiting: 0, keys: [{ emailKey: 'a@exemple.fr', status: 'active', guards: 2 }] });
+    expect(JSON.stringify(list.body)).not.toMatch(/LS-/);
+
+    const path = '/admin/beta/keys/' + encodeURIComponent('a@exemple.fr');
+    expect((await request(app, 'DELETE', path, { token: owner.token, headers })).status).toBe(403);
+    const elevation = (await request<{ token: string }>(app, 'POST', '/admin/elevate', { token: owner.token, headers, body: { password: PASSWORD } })).body.token;
+    const del = await request(app, 'DELETE', path, { token: owner.token, headers: { ...headers, 'x-admin-elevation': elevation } });
+    expect(del.status).toBe(204);
+    expect((await request(app, 'DELETE', path, { token: owner.token, headers: { ...headers, 'x-admin-elevation': elevation } })).status).toBe(404);
+    expect((await status()).remaining).toBe(10);
+    expect((await request<{ keys: unknown[] }>(app, 'GET', '/admin/beta/keys', { token: owner.token, headers })).body.keys).toEqual([]);
+    // Plus aucune trace : même appareil, même connexion, une autre adresse passe.
+    expect((await from('b@exemple.fr', { ip: '198.51.100.1' }, { device })).body.sent).toBe(true);
+  });
+
+  it('empreinte du navigateur : refusée chez le même opérateur, acceptée chez un autre (téléphones identiques)', async () => {
+    const fp = 'ab'.repeat(16);
+    expect((await from('a@exemple.fr', { ip: '198.51.100.1' }, { fp })).body.sent).toBe(true);
+    expect((await from('b@exemple.fr', { ip: '198.51.100.2' }, { fp })).body.error).toBe('beta_already_claimed');
+    expect((await from('b@exemple.fr', { ip: '192.0.2.9', asn: 12322, org: 'Free SAS' }, { fp })).body.sent).toBe(true);
+  });
+
+  it('la liste d attente suit la même règle', async () => {
+    vi.stubEnv('LASTADDON_BETA_KEYS', '1');
+    expect((await from('a@exemple.fr', { ip: '198.51.100.1' })).body.sent).toBe(true);
+    expect((await from('b@exemple.fr', { ip: '198.51.100.2' })).body.waitlisted).toBe(true);
+    expect((await from('c@exemple.fr', { ip: '198.51.100.2' })).body.error).toBe('beta_already_claimed');
+  });
+
+  it('refuse VPN, hébergeurs et Tor', async () => {
+    torExits = ['198.51.100.66'];
+    expect((await from('a@exemple.fr', { asn: 16276, org: 'OVH SAS' })).body.error).toBe('beta_vpn');
+    expect((await from('a@exemple.fr', { asn: 64500, org: 'Super VPN Ltd' })).body.error).toBe('beta_vpn');
+    expect((await from('a@exemple.fr', { asn: 13335, org: 'Cloudflare' })).body.error).toBe('beta_vpn');
+    expect((await from('a@exemple.fr', { country: 'T1' })).body.error).toBe('beta_tor');
+    expect((await from('a@exemple.fr', { ip: '198.51.100.66' })).body.error).toBe('beta_tor');
+    expect(sent).toHaveLength(0);
+    expect((await from('a@exemple.fr')).body.sent).toBe(true);
+  });
+
+  it('domaine sans boîte aux lettres ou posé sur un service jetable : refusé ; DNS en panne : accepté', async () => {
+    dns['inexistant-xyz.fr'] = { Status: 3 };
+    dns['jetable-neuf.fr'] = { Status: 0, Answer: [{ type: 15, data: '10 mx.mailinator.com.' }] };
+    dns['exemple.fr'] = { Status: 0, Answer: [{ type: 15, data: '10 mx.exemple.fr.' }] };
+    expect((await from('a@inexistant-xyz.fr')).body.error).toBe('invalid_email');
+    expect((await from('a@jetable-neuf.fr')).body.error).toBe('invalid_email');
+    expect((await from('a@exemple.fr')).body.sent).toBe(true);
+    expect((await from('b@sans-reponse.fr', { ip: '198.51.100.9' })).body.sent).toBe(true);
+  });
+
+  it('LASTADDON_BETA_GUARDS=off coupe les garde-fous', async () => {
+    vi.stubEnv('LASTADDON_BETA_GUARDS', 'off');
+    expect((await from('a@exemple.fr', { asn: 16276, org: 'OVH SAS' })).body.sent).toBe(true);
+    expect((await from('b@exemple.fr', { asn: 16276, org: 'OVH SAS' })).body.sent).toBe(true);
   });
 });
 

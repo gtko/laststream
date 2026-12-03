@@ -1,5 +1,52 @@
 # Changelog
 
+## v1.0.142 – 2026-12-03
+
+- Effacer une clé bêta et ses traces depuis l'administration (LAST-1747) (#166) — @gtko
+
+## v1.0.141 – 2026-12-03
+
+- LAST-1746 Learning mode: translation small under the learned subtitle (#165) — @gtko
+- LAST-1742 Sous-titres calés sur le début de la voix (plus en avance) (#164) — @gtko
+
+## v1.0.140 – 2026-12-03
+
+- Qui est à l'écran : dessins animés, personnages et voix au lieu de visages (LAST-1719) (#163) — @gtko
+
+## v1.0.139 – 2026-12-03
+
+- LAST-1742 Synchro des sous-titres par le modèle de voix du karaoké (#162) — @gtko
+- LAST-1745 Clés bêta : une clé par personne, valable 72 h puis 1 an d'accès (#161) — @gtko
+
+## v1.0.138 – 2026-12-03
+
+- LAST-1744 Nouveau gabarit des e-mails : clé bêta et lien d'invitation avec logo (#160) — @gtko
+
+## v1.0.137 – 2026-12-03
+
+- LAST-1743 CI : build Android résistant au portail Gradle, actions Node 24, macOS arm64 non bloquant (#159) — @gtko
+
+## v1.0.136 – 2026-12-03
+
+- LAST-1742 Sous-titres externes calés automatiquement sur les voix (#158) — @gtko
+
+## v1.0.135 – 2026-12-03
+
+- LAST-1741 Clip : relire la source en lecture (liens directs d'addon, proxy local) (#156) — @gtko
+- Qui est à l'écran : points d'analyse discrets, IA sur Gemini 4 Hydrogen avec limite mensuelle (#154) — @gtko
+- LAST-1737 Chapitres automatiques : barre découpée en scènes et rythme du film (#153) — @gtko
+- Accueil : fondu progressif sous le bandeau héros (LAST-1713) (#134) — @gtko
+- Offre cloud « Bientôt » : rien à installer, écrans illimités (LAST-1710) (#131) — @gtko
+
+## v1.0.134 – 2026-12-03
+
+- LAST-1729 Karaoké sur le lecteur natif Android (#152) — @gtko
+
+## v1.0.133 – 2026-12-03
+
+- Mode zéro spoiler : flouter résumés et vignettes des épisodes non vus (LAST-1735) (#151) — @gtko
+- Stabilise le test du saut pendant la pause (Qui est à l'écran) (#150) — @gtko
+
 ## v1.0.132 – 2026-12-03
 
 - LAST-1729 Sous-titres calés sur la voix : karaoké, synchro auto et carnet de mots (#149) — @gtko

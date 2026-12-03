@@ -4,8 +4,8 @@ import { fakeLookup, json, mockUpstream, type MockUpstream, postJson, startApp, 
 
 const OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
 let reply: () => unknown = () => ({});
-let quotaOpen: (provider: string) => boolean = () => true;
-const quotaTakes: { provider: string; budget: number }[] = [];
+let quotaOpen: (provider: string, period: string) => boolean = () => true;
+const quotaTakes: { provider: string; budget: number; period: string }[] = [];
 let upstream: MockUpstream;
 let app: RunningApp;
 
@@ -19,7 +19,7 @@ beforeAll(async () => {
   app = await startApp({
     fetch: upstream.fetch,
     lookupHost: fakeLookup(),
-    extra: { mdblistQuota: { take: (provider, budget) => { quotaTakes.push({ provider, budget }); return Promise.resolve(quotaOpen(provider)); } } },
+    extra: { mdblistQuota: { take: (provider, budget, period = 'day') => { quotaTakes.push({ provider, budget, period }); return Promise.resolve(quotaOpen(provider, period)); } } },
   });
 });
 afterAll(async () => { await app.close(); });
@@ -48,16 +48,18 @@ describe('lt/who-ai', () => {
     expect(a.character).toEqual({ name: 'Gus Polinski', note: 'Le roi de la polka' });
     expect(a.otherRole).toEqual({ title: 'Rasta Rockett', year: 1993 });
     expect(a.trivia).toHaveLength(2);
-    expect(a.model).toBe('google/gemini-3.1-flash-lite');
+    expect(a.model).toBe('google/gemini-4-hydrogen');
     const payload = JSON.parse(upstream.callsTo(OPENROUTER).at(-1)?.body ?? '{}') as Payload;
-    expect(payload.model).toBe('google/gemini-3.1-flash-lite');
-    expect(payload.reasoning).toEqual({ enabled: false });
+    expect(payload.model).toBe('google/gemini-4-hydrogen');
+    expect(payload.reasoning).toEqual({ effort: 'low' });
     expect(payload.max_tokens).toBeLessThanOrEqual(1200);
     const user = payload.messages[1]?.content ?? [];
     expect(user[0]?.text).toContain('7 : John Candy, Gus Polinski');
     expect(user[0]?.text).toContain('John Candy (53 %)');
     expect(user[1]?.image_url?.url).toBe(IMAGE);
-    expect(quotaTakes.map((q) => q.budget)).toEqual([5, 2000]);
+    // Mois du compte (plafond de 2 € par an), jour du compte, puis budget global du jour.
+    expect(quotaTakes.map((q) => [q.budget, q.period])).toEqual([[25, 'month'], [5, 'day'], [1000, 'day']]);
+    expect(quotaTakes[0]?.provider).toBe(quotaTakes[1]?.provider);
   });
 
   it('même titre, même instant : réponse en cache, sans nouvel appel ni quota', async () => {
@@ -71,6 +73,17 @@ describe('lt/who-ai', () => {
     expect(quotaTakes).toEqual([]);
   });
 
+  it('dessin animé (LAST-1719) : le modèle cherche le personnage et sa voix, pas un visage de comédien', async () => {
+    reply = () => ({ ok: true, castId: 7, actor: 'John Candy', actorNote: 'Sa voix', character: 'Aang', intro: 'C’est Aang.' });
+    const a = (await (await post(body({ animated: true, local: [], face: null }))).json()) as Answer;
+    expect(a.character).toMatchObject({ name: 'Aang' });
+    const text = (JSON.parse(upstream.callsTo(OPENROUTER).at(-1)?.body ?? '{}') as Payload).messages[1]?.content?.[0]?.text ?? '';
+    expect(text).toContain('Œuvre d’animation');
+    await post(body());
+    const live = (JSON.parse(upstream.callsTo(OPENROUTER).at(-1)?.body ?? '{}') as Payload).messages[1]?.content?.[0]?.text ?? '';
+    expect(live).not.toContain('Œuvre d’animation');
+  });
+
   it('acteur hors casting : cherché par son nom ; identifiant inconnu du casting ignoré', async () => {
     reply = () => ({ ok: true, castId: 999, actor: 'Hors Casting', intro: 'Figurant connu.' });
     const a = (await (await post(body())).json()) as Answer;
@@ -79,14 +92,25 @@ describe('lt/who-ai', () => {
 
   it('personne de reconnaissable : ok false avec la raison', async () => {
     reply = () => ({ ok: false, intro: 'Visage de dos.' });
-    expect(await (await post(body())).json()).toEqual({ ok: false, intro: 'Visage de dos.', model: 'google/gemini-3.1-flash-lite' });
+    expect(await (await post(body())).json()).toEqual({ ok: false, intro: 'Visage de dos.', model: 'google/gemini-4-hydrogen' });
   });
 
-  it('limite du compte atteinte : 429 ai_quota sans appel au modèle', async () => {
-    quotaOpen = (p) => p === 'openrouter-who';
+  it('limite du jour du compte atteinte : 429 ai_quota sans appel au modèle', async () => {
+    quotaOpen = (p, period) => p === 'openrouter-who' || period === 'month';
     const calls = upstream.callsTo(OPENROUTER).length;
     const res = await post(body());
     expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: 'ai_quota' });
+    expect(upstream.callsTo(OPENROUTER).length).toBe(calls);
+  });
+
+  it('limite du mois du compte atteinte : 429 ai_quota_month, sans entamer le jour ni appeler le modèle', async () => {
+    quotaOpen = (_p, period) => period !== 'month';
+    const calls = upstream.callsTo(OPENROUTER).length;
+    const res = await post(body());
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: 'ai_quota_month' });
+    expect(quotaTakes.map((q) => q.period)).toEqual(['month']);
     expect(upstream.callsTo(OPENROUTER).length).toBe(calls);
   });
 

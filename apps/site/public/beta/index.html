@@ -163,7 +163,7 @@
             <span class="bk-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
             <h2>Ta clé est en route.</h2>
             <p>Elle arrive à <strong data-sent-to>ton adresse</strong>. Ouvre l’e-mail et clique sur «&nbsp;Créer mon compte&nbsp;».</p>
-            <p class="bk-small">Rien reçu au bout de quelques minutes&nbsp;? Regarde tes indésirables. Ta clé reste réservée 1&nbsp;an.</p>
+            <p class="bk-small">Rien reçu au bout de quelques minutes&nbsp;? Regarde tes indésirables. Ta clé reste réservée 72&nbsp;h&nbsp;: crée ton compte avant.</p>
           </div>
 
           <div class="bk-state" id="bk-wait" hidden tabindex="-1">
@@ -195,7 +195,7 @@
             <p class="bk-key" data-key>LS-····-····-····</p>
             <div class="bk-card-bottom">
               <p><span class="bk-k">Clé n°</span><span class="bk-v" data-serial>···</span></p>
-              <p><span class="bk-k">Validité</span><span class="bk-v">1 an</span></p>
+              <p><span class="bk-k">Accès</span><span class="bk-v">1 an</span></p>
             </div>
             <span class="bk-stamp" data-stamp>Envoyée</span>
             <i class="bk-glare"></i>
@@ -255,10 +255,10 @@
       </div>
       <div>
         <ul class="bk-rules">
-          <li data-reveal style="--d:0"><strong>Une clé par personne.</strong> La même boîte e-mail ne reçoit jamais deux clés.</li>
-          <li data-reveal style="--d:1"><strong>Valable 1 an.</strong> Tu as le temps&nbsp;: ta clé t’attend jusqu’à ce que tu crées ton compte.</li>
+          <li data-reveal style="--d:0"><strong>Une clé par personne.</strong> Une boîte e-mail, un appareil, une connexion&nbsp;: une seule clé. Adresses jetables, VPN et Tor ne sont pas acceptés.</li>
+          <li data-reveal style="--d:1"><strong>72&nbsp;h pour l’activer, 1 an d’accès.</strong> Crée ton compte dans les 72&nbsp;heures, sinon la clé retourne dans le stock. Une fois activée, elle t’ouvre Laststream pendant 1 an.</li>
           <li data-reveal style="--d:2"><strong>À usage unique.</strong> Elle crée un compte, puis elle n’existe plus.</li>
-          <li data-reveal style="--d:3"><strong>Ton e-mail reste chez nous.</strong> Il sert à t’envoyer la clé et à vérifier qu’il n’y en a qu’une par personne. Rien d’autre.</li>
+          <li data-reveal style="--d:3"><strong>Ton e-mail reste chez nous.</strong> Il sert à t’envoyer la clé et à vérifier qu’il n’y en a qu’une par personne. Pour ce contrôle, on garde aussi une empreinte chiffrée de ton appareil et de ta connexion, jamais en clair, effacée au plus tard au bout d’un an (<a href="/confidentialite/#cles-beta">détails</a>). Rien d’autre.</li>
           <li data-reveal style="--d:4"><strong>Le compteur est vrai.</strong> Il se met à jour en direct. Quand il affiche zéro, il n’y a plus de clé.</li>
         </ul>
         <div class="card bk-ask" data-reveal>
@@ -298,6 +298,10 @@
   <p data-m="e-used">Cette adresse a déjà créé son compte avec sa clé.</p>
   <p data-m="e-rate">Trop de demandes d’un coup. Réessaie dans une minute.</p>
   <p data-m="e-mail">L’e-mail n’est pas parti. Ta clé est réservée : réessaie dans un instant.</p>
+  <p data-m="e-dup">Une clé a déjà été demandée depuis cet appareil ou cette connexion. C’est une clé par personne.</p>
+  <p data-m="e-vpn">Les demandes via un VPN, un proxy, le Relais privé iCloud ou un hébergeur ne sont pas acceptées. Coupe-le et réessaie.</p>
+  <p data-m="e-tor">Les demandes via Tor ne sont pas acceptées. Réessaie depuis ta connexion habituelle.</p>
+  <p data-m="e-mine">Tu as déjà demandé une clé sur cet appareil, pour cette adresse. Tu peux seulement en redemander l’envoi.</p>
   <p data-m="e-any">Ça n’a pas marché. Vérifie ta connexion et réessaie.</p>
 </div>
 

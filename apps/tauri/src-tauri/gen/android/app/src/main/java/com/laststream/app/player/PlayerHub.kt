@@ -214,6 +214,10 @@ object PlayerHub {
     @Volatile var mini: MiniPlayer? = null
     /** « Qui est à l'écran ? » (LAST-1692) proposé pour la lecture en cours : la page a un casting illustré à comparer. */
     @Volatile var whoEnabled = false
+    /** Karaoké (LAST-1729) : piste externe concernée (URL, vide sans karaoké) et répliques calées envoyées par la page. */
+    @Volatile var karaokeUrl = ""
+    @Volatile var karaokeCues: List<KaraokeCue> = emptyList()
+    @Volatile var karaokeStyle = "sweep"
     @Volatile var pending: OpenRequest? = null
 
     /** Lecture en cours, partagée entre le plein écran et la vignette. */

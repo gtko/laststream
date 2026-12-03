@@ -167,7 +167,7 @@ describe('Échap / Retour dans le lecteur', () => {
 
 describe('mpv par la coque', () => {
   // Propriétés et commandes acceptées par la coque (stremio_player/communication.rs).
-  const OBSERVABLE = ['pause', 'paused-for-cache', 'seeking', 'eof-reached', 'keepaspect', 'aid', 'vid', 'sid', 'time-pos', 'mute', 'volume', 'duration', 'sub-delay', 'sub-scale', 'cache-buffering-state', 'demuxer-cache-time', 'sub-pos', 'speed', 'panscan', 'ffmpeg-version', 'hwdec', 'metadata', 'mpv-version', 'path', 'track-list', 'video-params'];
+  const OBSERVABLE = ['pause', 'paused-for-cache', 'seeking', 'eof-reached', 'keepaspect', 'aid', 'vid', 'sid', 'time-pos', 'mute', 'volume', 'duration', 'sub-delay', 'sub-scale', 'cache-buffering-state', 'demuxer-cache-time', 'sub-pos', 'speed', 'panscan', 'ffmpeg-version', 'hwdec', 'metadata', 'mpv-version', 'path', 'track-list', 'video-params', 'sub-text', 'secondary-sub-text'];
   const COMMANDS = ['stop', 'loadfile', 'sub-add', 'sub-remove'];
 
   function setup() {

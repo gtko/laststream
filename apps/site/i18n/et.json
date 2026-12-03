@@ -645,8 +645,10 @@
  "today": "täna",
  "Soon": "Varsti",
  "Soon<span class=\"prix-dot\">.</span>": "Varsti<span class=\"prix-dot\">.</span>",
- "Paid offer": "Tasuline pakkumine",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream online'i tasuline pakkumine tuleb varsti, kogu leibkonnale. Kood jääb avalikuks: igaüks saab seda juba praegu kodus käitada.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Registreerumine käib ainult kutsega. Küsi soovituspiletit inimeselt, kes sulle Laststreamist rääkis: igal kontol on neid 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Võrguteenuse tasuline pakkumine tuleb varsti. Saad Laststreami juba praegu oma serveris tasuta käitada: selle kood on avalik saidil <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Pilvepakkumine",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Kõik pilves: midagi pole vaja paigaldada ega hooldada.",
+ "Unlimited screens, for the whole household.": "Piiramatult ekraane kogu leibkonnale.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststreami pilvepakkumine tuleb varsti: midagi pole vaja paigaldada, piiramatult ekraane. Kood jääb avalikuks: igaüks saab seda juba praegu kodus käitada.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststreami pilvepakkumine tuleb varsti: midagi pole vaja paigaldada, piiramatult ekraane. Saad Laststreami juba praegu oma serveris tasuta käitada: selle kood on avalik saidil <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

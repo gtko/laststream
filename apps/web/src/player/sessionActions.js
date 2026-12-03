@@ -13,6 +13,7 @@ import { APP_DOWNLOAD_URL } from './appDownload';
 import { CONVERSION_LABEL } from './engine';
 import { filterEpisodes, firstUnseen } from './episodes';
 import { manualSubPlan } from './langAnnounce';
+import { secondaryChoices } from './langPolicy';
 import { keyToAction, stepVolume } from './keys';
 import { MINI_ON_EXIT_KEY, miniOnExitEnabled } from './mini';
 import { isOfflineView } from './offlinePlay';
@@ -40,6 +41,7 @@ import { nightStored, storeNight } from './nightPref';
 import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
 import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';
+import { chapterKey, chaptersOn, toggleChapters } from './chapterHub.js';
 import { allSubtitleTracks, clearSecondary, effectiveSubMode, ensureExternalSubs, finishAutoSync, forceTranscoding, saveSync, selectSecondary, selectSubtitle, startAutoSync, stopAutoSync, trackContext, transcodeAction } from './sessionTracks.js';
 import { closeWho, isWhoOpen, openPerson, playerCast, toggleWho, toggleWhoAuto, whoAutoEnabled, whoAvailable, whoKey } from './sessionWho.js';
 import { isMusicOpen, musicKey, toggleMusic } from './sessionMusic.js';
@@ -297,9 +299,10 @@ export function onAction(act, data) {
     case 'sub': {
       const t = data.id ? allSubtitleTracks().find((x) => x.id === data.id) : null;
       remember(S.P.req.key, { sub: t ? t.lang || 'off' : 'off' });
-      S.P.applier.markManual();
       // Mode apprentissage : le second sous-titre (langue principale) reste, sauf si l'on choisit « off » ou la langue principale.
       const plan = manualSubPlan(allSubtitleTracks(), activeLangPrefs(), data.id || null, trackContext().canSecondary, !!s.secondaryId);
+      // Pas encore de piste dans la langue principale (sous-titres externes en route) : posée dès qu'elle arrive.
+      S.P.applier.manualSub(data.id || null, !!plan.secondaryId, !!activeLangPrefs().learn && !!t && !plan.toast);
       clearSecondary();
       selectSubtitle(data.id || null);
       if (plan.secondaryId) selectSecondary(plan.secondaryId);
@@ -307,6 +310,7 @@ export function onAction(act, data) {
       else if (keptNote()) S.ui.toast((t ? tr('Sous-titres : {label}', { label: t.label }) : tr('Sous-titres désactivés')) + keptNote());
       break;
     }
+    case 'sub2': S.P.applier.manualSecondary(); clearSecondary(); if (data.id) selectSecondary(data.id); break;
     case 'subsearch': ensureExternalSubs(false, true); break;
     case 'suboffset': s.offset = Math.max(-120, Math.min(120, Math.round((s.offset + Number(data.by)) * 10) / 10)); saveSync(); S.ui.refreshPanel(); break;
     case 'suboffset-reset': s.offset = 0; s.rate = 1; s.rateId = 'none'; s.rateHint = ''; saveSync(); S.ui.refreshPanel(); break;
@@ -330,6 +334,7 @@ export function onAction(act, data) {
       break;
     }
     case 'whoauto': toggleWhoAuto(); S.ui.refreshPanel(); break;
+    case 'chapters': toggleChapters(); break;
     case 'thumbs': storeSet(THUMBS_KEY, storeGet(THUMBS_KEY) === '0' ? '1' : '0'); S.thumbs.cancel(); cancelAddonThumb(); S.ui.refreshPanel(); break;
     case 'aspect': S.P.aspect = data.val; S.ui.video.style.objectFit = data.val; S.ui.refreshPanel(); break;
     case 'miniexit': storeSet(MINI_ON_EXIT_KEY, miniOnExitEnabled(storeGet(MINI_ON_EXIT_KEY)) ? '0' : '1'); S.ui.refreshPanel(); break;
@@ -408,7 +413,8 @@ export function panelData(name) {
         canTranscode: !tracks.length && !hasApi && p.choice && p.choice.engine === 'direct',
       },
       subs: {
-        sections: sectionSubtitleTracks(subTracks, [wantedSubLang(activeLangPrefs())], titles), selectedId: s.selectedId, offset: s.offset, rate: s.rateId, rateHint: s.rateHint,
+        sections: sectionSubtitleTracks(subTracks, [wantedSubLang(activeLangPrefs())], titles), selectedId: s.selectedId, secondaryId: s.secondaryId,
+        second: secondaryChoices(subTracks, activeLangPrefs(), s.selectedId, trackContext().canSecondary).map((t) => ({ id: t.id, label: t.label })), offset: s.offset, rate: s.rateId, rateHint: s.rateHint,
         style: { ...s.style, mode: effectiveSubMode() }, styleOpen: s.styleOpen, loading: s.loading,
         sync: {
           canAuto: !!s.selectedId && cues.length > 0 && sup.ok && p.engine.kind === 'html', reason: !s.selectedId ? tr('Choisis d’abord une piste de sous-titres.') : !cues.length ? tr('Pas de texte à caler pour cette piste.') : sup.reason || (p.engine.kind !== 'html' ? tr('Indisponible avec mpv.') : ''),
@@ -432,7 +438,7 @@ export function panelData(name) {
     if (p.choice) rows.push([tr('Moteur'), p.choice.label]);
     if (p.audioMode) rows.push([tr('Son'), { html: '<b class="lp-tag ' + (p.audioMode === 'app' ? 'is-sync' : 'is-warn') + '">' + (p.audioMode === 'app' ? tr('Décodé par l’app') : tr('Sans son')) + '</b>' }]);
     return {
-      rate: st.rate, source: rows, aspect: p.aspect, thumbs: storeGet(THUMBS_KEY) !== '0', whoAuto: whoAutoEnabled(), whoAvailable: whoAvailable(p), thumbsAvailable: thumbSourceOf(p).mode !== 'none', autoPip: storeGet(AUTOPIP_KEY) === '1', pipAvailable: p.engine.supportsPip(), autoPipAvailable: p.engine.kind !== 'mpv' && p.engine.supportsPip(),
+      rate: st.rate, source: rows, aspect: p.aspect, thumbs: storeGet(THUMBS_KEY) !== '0', whoAuto: whoAutoEnabled(), chapters: chaptersOn(), whoAvailable: whoAvailable(p), thumbsAvailable: thumbSourceOf(p).mode !== 'none', autoPip: storeGet(AUTOPIP_KEY) === '1', pipAvailable: p.engine.supportsPip(), autoPipAvailable: p.engine.kind !== 'mpv' && p.engine.supportsPip(),
       miniAvailable: canMinimize(), miniOnExit: miniOnExitEnabled(storeGet(MINI_ON_EXIT_KEY)),
       canMark: markAllowed(p),
       night: nightStored(), nightState: p.engine.nightState ? p.engine.nightState() : 'off',
@@ -546,6 +552,7 @@ export function onKey(e) {
     case 'mini': if (!minimizePlayer()) S.ui.toast(tr('Réduction indisponible ici')); break;
     case 'dialog': openDialogPanel(); break;
     case 'next': onAction('next'); break;
+    case 'chapter': chapterKey(action.dir); break;
     case 'back':
       switch (backStep({ panelOpen: !!S.ui.panel, shellFullscreen: !!S.shell && S.shellFullscreen, docFullscreen: !!document.fullscreenElement, shellPip: !!S.shell && S.shellPip })) {
         case 'panel': S.ui.closePanel(); break;

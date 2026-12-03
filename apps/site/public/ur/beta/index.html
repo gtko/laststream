@@ -161,7 +161,7 @@
             <span class="bk-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
             <h2>Your key is on its way.</h2>
             <p>It is heading to <strong data-sent-to>your address</strong>. Open the email and click "Create my account".</p>
-            <p class="bk-small">Nothing after a few minutes? Check your spam folder. Your key stays reserved for 1&nbsp;year.</p>
+            <p class="bk-small">Nothing after a few minutes? Check your spam folder. Your key stays reserved for 72&nbsp;hours: create your account before then.</p>
           </div>
 
           <div class="bk-state" id="bk-wait" hidden tabindex="-1">
@@ -193,7 +193,7 @@
             <p class="bk-key" data-key>LS-····-····-····</p>
             <div class="bk-card-bottom">
               <p><span class="bk-k">Key no.</span><span class="bk-v" data-serial>···</span></p>
-              <p><span class="bk-k">Valid for</span><span class="bk-v">1 year</span></p>
+              <p><span class="bk-k">Access</span><span class="bk-v">1 year</span></p>
             </div>
             <span class="bk-stamp" data-stamp>Sent</span>
             <i class="bk-glare"></i>
@@ -253,10 +253,10 @@
       </div>
       <div>
         <ul class="bk-rules">
-          <li data-reveal style="--d:0"><strong>One key per person.</strong> The same mailbox never receives two keys.</li>
-          <li data-reveal style="--d:1"><strong>Valid for 1 year.</strong> Take your time: your key waits until you create your account.</li>
+          <li data-reveal style="--d:0"><strong>One key per person.</strong> One mailbox, one device, one connection: one key. Disposable addresses, VPNs and Tor are not accepted.</li>
+          <li data-reveal style="--d:1"><strong>72 hours to activate it, 1 year of access.</strong> Create your account within 72 hours, or the key goes back into the stock. Once activated, it opens Laststream for 1 year.</li>
           <li data-reveal style="--d:2"><strong>Single use.</strong> It creates one account, then it no longer exists.</li>
-          <li data-reveal style="--d:3"><strong>Your email stays with us.</strong> It is used to send you the key and to check there is only one per person. Nothing else.</li>
+          <li data-reveal style="--d:3"><strong>Your email stays with us.</strong> It is used to send you the key and to check there is only one per person. For that check, we also keep an encrypted fingerprint of your device and connection, never in clear, deleted after one year at most (<a href="/ur/privacy/#cles-beta">details</a>). Nothing else.</li>
           <li data-reveal style="--d:4"><strong>The counter is real.</strong> It updates live. When it reads zero, there are no keys left.</li>
         </ul>
         <div class="card bk-ask" data-reveal>
@@ -296,6 +296,10 @@
   <p data-m="e-used">This address has already created its account with its key.</p>
   <p data-m="e-rate">Too many requests at once. Try again in a minute.</p>
   <p data-m="e-mail">The email could not be sent. Your key is reserved: try again in a moment.</p>
+  <p data-m="e-dup">A key was already requested from this device or this connection. It is one key per person.</p>
+  <p data-m="e-vpn">Requests through a VPN, a proxy, iCloud Private Relay or a hosting provider are not accepted. Turn it off and try again.</p>
+  <p data-m="e-tor">Requests through Tor are not accepted. Try again from your usual connection.</p>
+  <p data-m="e-mine">You already requested a key on this device, for this address. You can only ask for it to be sent again.</p>
   <p data-m="e-any">That did not work. Check your connection and try again.</p>
 </div>
 

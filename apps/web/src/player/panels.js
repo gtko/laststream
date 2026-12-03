@@ -8,6 +8,7 @@ import { RATE_CHOICES } from './subsync';
 import { isEpFolded } from './epfold.js';
 import { localDay } from './episodes';
 import { partLabel } from '../data/episodeParts';
+import { getHideSpoilers } from '../data/prefs';
 import '../ui/epStill.js'; // repli des vignettes cassées (écouteur global)
 import { t, intlLocale } from '../i18n';
 
@@ -66,7 +67,8 @@ export function tracksHtml(d) {
   const st = s.style;
   const style = '<details class="lp-det"' + (s.styleOpen ? ' open' : '') + '><summary>' + t('Style des sous-titres') + '</summary><div class="lp-opts">' +
     field(t('Taille'), seg('substyle', 'size', [[80, 'S'], [100, 'M'], [130, 'L'], [170, 'XL']].map(([v, l]) => [String(v), l]), String(st.size))) +
-    field(t('Karaoké'), seg('substyle', 'karaoke', [['on', t('Mots en surbrillance')], ['off', t('Non')]], st.karaoke)) +
+    field(t('Karaoké'), seg('substyle', 'karaoke', [['sweep', t('Balayage')], ['glow', t('Lueur')], ['pill', t('Pastille')], ['off', t('Non')]], st.karaoke)) +
+    (st.karaoke !== 'off' ? field(t('Personnages'), seg('substyle', 'speakers', [['on', t('Une couleur chacun')], ['off', t('Non')]], st.speakers)) : '') +
     field(t('Couleur'), seg('substyle', 'color', [['white', t('Blanc')], ['yellow', t('Jaune')]], st.color)) +
     field(t('Fond'), seg('substyle', 'background', [['none', t('Aucun')], ['shadow', t('Ombre')], ['box', t('Boîte')]], st.background)) +
     field(t('Police'), seg('substyle', 'font', [['sans', t('Sans')], ['serif', t('Serif')], ['mono', t('Mono')]], st.font)) +
@@ -80,7 +82,10 @@ export function tracksHtml(d) {
     s.sections.map(subRows).join('') +
     (s.loading ? '<p class="lp-empty">' + t('Recherche de sous-titres…') + '</p>' : '') +
     (!s.sections.length && !s.loading ? '<p class="lp-empty">' + t('Aucun sous-titre trouvé.') + '</p>' : '') +
-    '<button type="button" class="lp-more" data-act="subsearch">' + LI.info + t('Rechercher d’autres sous-titres') + '</button></div>' +
+    '<button type="button" class="lp-more" data-act="subsearch">' + LI.info + t('Rechercher d’autres sous-titres') + '</button>' +
+    // Mode apprentissage : traduction affichée sous le sous-titre appris (choix automatique modifiable).
+    (s.second && s.second.length ? '<h4 class="lp-sec-h">' + t('Traduction dessous') + '</h4>' + opt('sub2', { id: '' }, t('Aucune'), '', !s.secondaryId) +
+      s.second.map((it) => opt('sub2', { id: it.id }, it.label, '', it.id === s.secondaryId)).join('') : '') + '</div>' +
     '<div class="lp-below">' + syncBlock(s) + style + '</div></section>';
   return head(t('Audio et sous-titres')) + '<div class="lp-cols">' + audioCol + subCol + '</div>';
 }
@@ -117,8 +122,10 @@ export function episodesHtml(d) {
     const seenLabel = ep.watched ? t('Marquer comme non vu') : t('Marquer comme vu');
     const seen = ep.aired || ep.watched ? '<button type="button" class="lp-ep-seen' + (ep.watched ? ' is-on' : '') + '" data-act="ep-seen" data-season="' + d.season + '" data-episode="' + ep.episode + '" data-seen="' + (ep.watched ? '0' : '1') + '" title="' + seenLabel + '" aria-label="' + seenLabel + '">' + LI.check + '</button>' : '';
     const folded = !!ep.overview && isEpFolded(d.season, ep.episode);
+    // Zéro spoiler (LAST-1735) : ni vu ni entamé, synopsis et vignette floutés tant que « Plus » ne les déplie pas.
+    const spoil = !!ep.overview && !on && !ep.watched && !(ep.progress > 0) && getHideSpoilers();
     const more = ep.overview ? '<button type="button" class="lp-ep-more" data-season="' + d.season + '" data-episode="' + ep.episode + '" aria-expanded="' + (folded ? 'true' : 'false') + '" aria-label="' + t('Afficher le synopsis complet') + '" title="' + t('Plus') + '">' + LI.mini + '</button>' : '';
-    return '<div class="lp-ep-row' + (on ? ' is-on' : '') + (open ? '' : ' is-soon') + (ep.overview ? ' has-more' : '') + (folded ? ' is-open' : '') + '" data-ep="' + ep.episode + '">' +
+    return '<div class="lp-ep-row' + (on ? ' is-on' : '') + (open ? '' : ' is-soon') + (ep.overview ? ' has-more' : '') + (folded ? ' is-open' : '') + (spoil ? ' is-spoil' : '') + '" data-ep="' + ep.episode + '">' +
       '<button type="button" class="lp-ep" role="menuitem" data-act="episode" data-season="' + d.season + '" data-episode="' + ep.episode + '"' + (open ? '' : ' disabled') + '>' + still +
         '<span class="lp-ep-text"><span class="lp-ep-name"><b>É' + ep.episode + '</b> · ' + (ep.part ? '<span class="lp-ep-part">' + esc(partLabel(ep.part)) + '</span> · ' : '') + (ep.filler ? '<span class="lp-ep-part lp-ep-filler">' + (ep.filler === 'recap' ? t('Récap') : t('Filler')) + '</span> · ' : '') + esc((ep.part ? ep.part.title : ep.name) || t('Épisode {episode}', { episode: ep.episode })) + '</span>' +
         '<span class="lp-ep-meta">' + esc(meta) + '</span>' + (ep.overview ? '<span class="lp-ep-syn">' + esc(ep.overview) + '</span>' : '') + '</span></button>' +
@@ -156,6 +163,7 @@ export function settingsHtml(d) {
       '<p class="lp-hint">' + (d.night && d.nightState === 'unavailable' ? t('Indisponible pour cette source dans le navigateur : le son reste normal.') : t('Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.')) + '</p></section>' +
     '<section class="lp-sec"><h3>' + t('Image') + '</h3>' + seg('aspect', 'mode', [['contain', t('Ajuster')], ['cover', t('Remplir')], ['fill', '16:9']], d.aspect) +
       (d.thumbsAvailable === false ? '' : field(t('Aperçu sur la barre'), chip('thumbs', {}, d.thumbs ? t('Activé') : t('Désactivé'), d.thumbs))) +
+      field(t('Chapitres et rythme sur la barre'), chip('chapters', {}, d.chapters ? t('Activés') : t('Désactivés'), d.chapters)) +
       (d.whoAvailable ? field(t('Qui est à l’écran ? à la pause'), chip('whoauto', {}, d.whoAuto ? t('Activé') : t('Désactivé'), d.whoAuto)) : '') +
       (d.autoPipAvailable ? field(t('Image dans l’image automatique'), chip('autopip', {}, d.autoPip ? t('Activée') : t('Désactivée'), d.autoPip)) : '') + '</section>' +
     (d.miniAvailable ? '<section class="lp-sec"><h3>' + t('Quitter le lecteur') + '</h3><p class="lp-hint">' + t('Le retour réduit la lecture en cours en miniature ; en pause, il ferme le lecteur.') + '</p>' + field(t('Réduire en miniature en quittant'), chip('miniexit', {}, d.miniOnExit ? t('Activé') : t('Désactivé'), d.miniOnExit)) + '</section>' : '') +

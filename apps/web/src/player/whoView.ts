@@ -7,8 +7,7 @@
  * Chargé à la demande avec le lecteur ; le moteur de visages (../faces/recognize.ts et sface.ts, ~25 Mo) seulement au premier usage.
  */
 import '../styles/player-who.css';
-import { boxOnScreen, largerPhoto, likeness, overlapRatio, type Candidate, type CastPerson, type FaceMatch, type FaceSpot } from '../faces/match';
-import { FEATURES, MESH, screenScale, shapeOnScreen, similarity } from '../faces/morph';
+import { boxOnScreen, likeness, overlapRatio, screenScale, type Candidate, type CastPerson, type FaceMatch, type FaceSpot } from '../faces/match';
 import { t as tr, tn } from '../i18n';
 
 export interface WhoHandlers {
@@ -35,6 +34,17 @@ export interface WhoHandlers {
    * casting et ce que la reconnaissance locale a vu. Absent : pas de bouton.
    */
   askAi?(q: AskAi): Promise<AiAnswer>;
+  /**
+   * Titre d'animation (LAST-1719) : les visages dessinés ne ressemblent pas aux photos des comédiens de doublage, la
+   * reconnaissance ne servirait qu'à afficher des scores absurdes. Le panneau montre alors les personnages avec leur voix,
+   * et « Demander à l'IA ».
+   */
+  animated?: boolean;
+  /**
+   * Personnages dessinés ou numériques (LAST-1719, ../faces/characters.ts) : têtes de l'image comparées à des images des
+   * personnages. Dessin animé : remplace les visages ; sinon, complète les visages humains (la Chose, un robot…).
+   */
+  characters?(frame: HTMLCanvasElement, opts: { signal?: AbortSignal; skip?: FaceMatch['box'][]; progress?(done: number, total: number): void }): Promise<{ matches: FaceMatch[]; ranking: CastPerson[] }>;
   /** Le calque s'est fermé ; `byUser` : fermé à la main (bouton, Retour), pas par la reprise de la lecture. */
   closed(byUser: boolean): void;
 }
@@ -131,9 +141,6 @@ export function videoSource(video: HTMLVideoElement): WhoSource {
 }
 
 let engineLoaded = false;
-/** Moteur de visages, une fois chargé : repères des portraits pour le morphing (import différé, jamais au démarrage). */
-let recognizer: typeof import('../faces/recognize') | null = null;
-
 const SVG_NS = 'http://www.w3.org/2000/svg';
 function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
   const e = document.createElementNS(SVG_NS, tag);
@@ -141,47 +148,68 @@ function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
   return e;
 }
 
-/**
- * Tracé du scan sur un visage (LAST-1732, demandé par gregoire) : une ligne fine descend sur le visage et révèle le
- * maillage des 68 repères, en fils d'un pixel ; contour, sourcils, yeux, nez et lèvres se dessinent ensuite en orange fin.
- * Tout est en CSS (clip-path, stroke-dashoffset, transform) : joué par le compositeur pendant que le calcul continue.
- * `pts` : repères en pixels de l'écran.
- */
-function traceFace(pts: [number, number][], delay: number): HTMLElement | null {
-  if (pts.length < 68) return null;
-  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-  const pad = 6;
-  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
-  const w = Math.max(...xs) + pad - x0, h = Math.max(...ys) + pad - y0;
-  const wrap = el('div', 'lp-who-mesh-face');
-  Object.assign(wrap.style, { left: x0 + 'px', top: y0 + 'px', width: w + 'px', height: h + 'px' });
-  wrap.style.setProperty('--d', delay + 'ms');
-  const at = (i: number) => (pts[i][0] - x0).toFixed(1) + ' ' + (pts[i][1] - y0).toFixed(1);
-  const view = '0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1);
-  const mesh = svgEl('svg', { class: 'lp-who-mesh', viewBox: view, 'aria-hidden': 'true' });
-  mesh.append(svgEl('path', { class: 'lp-who-mesh-lines', d: MESH.map(([a, b]) => 'M' + at(a) + 'L' + at(b)).join('') }));
-  for (const p of pts) mesh.append(svgEl('circle', { cx: (p[0] - x0).toFixed(1), cy: (p[1] - y0).toFixed(1), r: 1.1 }));
-  const feats = svgEl('svg', { class: 'lp-who-feat', viewBox: view, 'aria-hidden': 'true' });
-  for (const [a, b, closed] of FEATURES) {
-    let d = 'M' + at(a);
-    for (let i = a + 1; i <= b; i++) d += 'L' + at(i);
-    feats.append(svgEl('path', { d: d + (closed ? 'Z' : ''), pathLength: 1 }));
+/** Traits suivis par les pointillés : contour, sourcils, arête et base du nez, yeux, bouche (fermés ou non). */
+const TRAITS: [number, number, boolean][] = [[0, 16, false], [17, 21, false], [22, 26, false], [27, 30, false], [31, 35, false], [36, 41, true], [42, 47, true], [48, 59, true]];
+
+/** Points réguliers le long d'un trait : courbe de Catmull-Rom passant par les repères, un point tous les `step` pixels. */
+function along(ps: [number, number][], closed: boolean, step: number): [number, number][] {
+  const n = ps.length;
+  const at = (i: number) => (closed ? ps[(i + n) % n] : ps[Math.max(0, Math.min(n - 1, i))]);
+  const dense: [number, number][] = [];
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+    for (let k = 0; k < 8; k++) {
+      const t = k / 8, t2 = t * t, t3 = t2 * t;
+      const c = (j: 0 | 1) => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t3);
+      dense.push([c(0), c(1)]);
+    }
   }
-  wrap.append(mesh, feats, el('span', 'lp-who-sweep'));
-  return wrap;
+  dense.push(closed ? ps[0] : ps[n - 1]);
+  const out: [number, number][] = [dense[0]];
+  let acc = 0;
+  for (let i = 1; i < dense.length; i++) {
+    acc += Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]);
+    if (acc >= step) { out.push(dense[i]); acc = 0; }
+  }
+  return out;
 }
 
-/** Morphing du portrait dans le visage (LAST-1727, recalé sur les repères en LAST-1732) : le cadre se verrouille ensuite. */
-const MORPH_MS = 1100;
+/**
+ * Analyse du visage (LAST-1740, façon iOS / macOS) : de fins pointillés réguliers suivent les traits du visage, et un
+ * reflet les parcourt en diagonale du front au menton tant que la comparaison dure. Ni maillage, ni portrait.
+ * Tout est en CSS (opacité) : joué par le compositeur pendant que le calcul continue. `pts` : 68 repères, pixels de l'écran.
+ */
+function traceFace(pts: [number, number][], delay: number): SVGSVGElement | null {
+  if (pts.length < 68) return null;
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const pad = 4;
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
+  const w = Math.max(...xs) + pad - x0, h = Math.max(...ys) + pad - y0;
+  // Pas et taille à l'échelle du visage, mais toujours fins : point de 0,5 à 0,9 pixel de rayon.
+  const step = Math.max(2.6, w / 44), r = Math.max(0.5, Math.min(0.9, w / 260));
+  const svg = svgEl('svg', { class: 'lp-who-dots', viewBox: '0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1), width: w.toFixed(1), height: h.toFixed(1), 'aria-hidden': 'true' });
+  Object.assign(svg.style, { left: x0 + 'px', top: y0 + 'px', animationDelay: delay + 'ms' });
+  for (const [a, b, closed] of TRAITS) {
+    for (const [x, y] of along(pts.slice(a, b + 1), closed, step)) {
+      const dot = svgEl('circle', { cx: (x - x0).toFixed(1), cy: (y - y0).toFixed(1), r: r.toFixed(2) });
+      dot.style.setProperty('--d', Math.round(delay + 700 * (((x - x0) / w) * 0.35 + ((y - y0) / h) * 0.65)) + 'ms');
+      svg.append(dot);
+    }
+  }
+  return svg;
+}
+
+/** Durée de la montée du score à la révélation. */
+const COUNT_MS = 1400;
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Score qui monte en direct jusqu'à sa valeur, pendant le morphing. */
+/** Score qui monte en direct jusqu'à sa valeur, à la révélation. */
 function countUp(node: HTMLElement, to: number, text: (v: number) => string) {
   if (reduceMotion() || typeof requestAnimationFrame !== 'function') return;
   const t0 = performance.now();
   const step = (now: number) => {
     if (!node.isConnected) return;
-    const k = Math.max(0, Math.min(1, (now - t0) / (MORPH_MS + 300)));
+    const k = Math.max(0, Math.min(1, (now - t0) / COUNT_MS));
     node.textContent = text(Math.round(to * (1 - (1 - k) ** 3)));
     if (k < 1) requestAnimationFrame(step);
   };
@@ -216,6 +244,11 @@ function photo(person: CastPerson, cls: string): HTMLElement {
   img.alt = '';
   img.loading = 'lazy';
   return img;
+}
+
+/** « Aang (voice) », « Aang (voix) » : le personnage seul, sans la mention de doublage. */
+export function characterName(role: string): string {
+  return role.replace(/\s*[([](?:voice|voix|voz|voce|stimme|uncredited|non crédité)[^)\]]*[)\]]/gi, '').trim();
 }
 
 /** Un visage affiché : l'acteur retenu (reconnu, ou choisi parmi les ressemblants) et ses ressemblants. */
@@ -381,7 +414,11 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   }
 
   function renderCast() {
-    body.append(el('h3', 'lp-who-name', tr('Casting')));
+    body.append(el('h3', 'lp-who-name', h.animated ? tr('Personnages') : tr('Casting')));
+    if (h.animated) {
+      body.append(el('p', 'lp-who-sub', tr('Dessin animé : je ne reconnais pas les visages dessinés. Voici les personnages et leurs voix.')));
+      if (h.askAi && shot) body.append(askRow());
+    }
     if (!castList) {
       if (castFailed) body.append(el('p', 'lp-who-sub', tr('Casting indisponible pour l’instant.')));
       else {
@@ -400,10 +437,14 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
         b.dataset.id = String(p.id);
         b.append(photo(p, 'lp-who-cand-img'));
         const txt = el('span', 'lp-who-cand-txt');
-        txt.append(el('b', '', p.name));
-        if (p.role) txt.append(el('em', '', p.role));
+        const who = h.animated ? characterName(p.role) : '';
+        if (who) txt.append(el('b', '', who), el('em', '', tr('Voix : {name}', { name: p.name })));
+        else {
+          txt.append(el('b', '', p.name));
+          if (p.role) txt.append(el('em', '', p.role));
+        }
         b.append(txt);
-        b.setAttribute('aria-label', p.role ? tr('{name}, {role}, voir sa filmographie', { name: p.name, role: p.role }) : tr('{name}, voir sa filmographie', { name: p.name }));
+        b.setAttribute('aria-label', who ? tr('{role}, voix de {name}, voir sa filmographie', { role: who, name: p.name }) : p.role ? tr('{name}, {role}, voir sa filmographie', { name: p.name, role: p.role }) : tr('{name}, voir sa filmographie', { name: p.name }));
         b.addEventListener('mouseenter', () => showFly(p));
         b.addEventListener('focus', () => showFly(p));
         b.addEventListener('click', () => {
@@ -416,7 +457,8 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     }
   }
 
-  const roleText = (p: CastPerson) => (p.role ? tr('dans le rôle de {role}', { role: p.role }) : '');
+  const roleText = (p: CastPerson) => (!p.role ? '' : p.charKey ? p.role : h.animated && characterName(p.role)
+    ? tr('voix de {role}', { role: characterName(p.role) }) : tr('dans le rôle de {role}', { role: p.role }));
 
   function candidateButton(f: Face, c: Candidate): HTMLButtonElement {
     const b = el('button', 'lp-who-cand');
@@ -493,7 +535,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     const mine = sheet;
     void h.preview!(w).then((d) => {
       if (sheet !== mine) return;
-      if (d.backdrop) box.style.setProperty('--bg', 'url("' + d.backdrop.replace(/"/g, '%22') + '")');
       if (d.poster && !w.poster) {
         const img = Object.assign(el('img', 'lp-who-sheet-poster'), { src: d.poster, alt: '' });
         poster.replaceWith(img);
@@ -653,7 +694,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       if (node) trace.append(node);
     });
   }
-  /** Fin du scan : le tracé s'efface pendant que le portrait se pose. */
+  /** Fin du scan : les points s'effacent pendant que le cadre se pose. */
   function endTrace() {
     if (!trace.childElementCount) return;
     trace.classList.add('is-done');
@@ -732,8 +773,11 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       }
     }, (e: unknown) => {
       if (sheet !== mine) return;
-      const quota = !!e && typeof e === 'object' && 'status' in e && (e as { status: unknown }).status === 429;
-      content.replaceChildren(el('p', 'lp-who-sheet-text', quota ? tr('Tu as posé assez de questions à l’IA pour aujourd’hui. Réessaie demain.') : tr('L’IA ne répond pas pour l’instant. Réessaie dans un moment.')));
+      const err = (e && typeof e === 'object' ? e : {}) as { status?: unknown; code?: unknown };
+      const msg = err.status !== 429 ? tr('L’IA ne répond pas pour l’instant. Réessaie dans un moment.')
+        : err.code === 'ai_quota_month' ? tr('Tu as utilisé toutes tes questions à l’IA de ce mois. Elles reviennent le 1er du mois prochain.')
+          : tr('Tu as posé assez de questions à l’IA pour aujourd’hui. Réessaie demain.');
+      content.replaceChildren(el('p', 'lp-who-sheet-text', msg));
     });
   }
 
@@ -821,7 +865,12 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       return;
     }
     body.append(el('h3', 'lp-who-name', tr('Non identifié')));
-    if (f.match.candidates.length) {
+    if (f.match.char && f.match.candidates.length) {
+      body.append(el('p', 'lp-who-sub', tr('Pas de certitude. Les personnages qui lui ressemblent le plus (choisis-le une fois, je le retiens pour la suite) :')));
+      const ul = el('div', 'lp-who-cands');
+      for (const c of f.match.candidates) ul.append(candidateButton(f, c));
+      body.append(ul);
+    } else if (f.match.candidates.length) {
       body.append(el('p', 'lp-who-sub', tr('Pas de certitude (maquillage, profil, pénombre…). Les acteurs qui lui ressemblent le plus :')));
       const ul = el('div', 'lp-who-cands');
       for (const c of f.match.candidates) ul.append(candidateButton(f, c));
@@ -864,40 +913,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       box.addEventListener('mouseenter', () => { if (i !== sel) hoverSelect(i); });
       faces.append(box);
       boxes.push(box);
-      // Morphing (LAST-1732) : le portrait de l'acteur, recalé sur le visage par ses repères et découpé en ovale, se pose
-      // sur le visage, prend la lumière de la scène et s'y fond ; le cadre se verrouille ensuite. Sans repères : pas de portrait.
-      const ghost = reveal && f.person && f.person.photo && !reduceMotion() ? ghostOf(f.match, f.person.photo, area, i * 140) : null;
-      if (ghost) {
-        faces.insertBefore(ghost, box);
-        box.style.animationDelay = i * 140 + MORPH_MS + 'ms';
-        ghost.addEventListener('animationend', (e) => { if (e.target === ghost) ghost.remove(); });
-      }
     });
-  }
-
-  /** Portrait recalé sur le visage de l'image (similitude sur yeux, nez, bouche), dans une couche de la taille de la vidéo. */
-  function ghostOf(m: FaceMatch, url: string, area: { left: number; top: number; width: number; height: number; fit: string }, delay: number): HTMLElement | null {
-    const ps = recognizer ? recognizer.photoShape(url) : null;
-    if (!ps || !m.shape) return null;
-    const scr = shapeOnScreen(m.shape, frameSize, { width: area.width, height: area.height }, area.fit);
-    const t = similarity(ps.shape.pts, scr.pts);
-    const ghost = el('span', 'lp-who-ghost');
-    Object.assign(ghost.style, { left: area.left + 'px', top: area.top + 'px', width: area.width + 'px', height: area.height + 'px', animationDelay: delay + 'ms' });
-    ghost.style.transformOrigin = scr.oval.cx + 'px ' + scr.oval.cy + 'px';
-    const img = el('img', 'lp-who-ghost-img');
-    img.src = largerPhoto(url);
-    img.alt = '';
-    const o = ps.shape.oval;
-    const mask = 'radial-gradient(ellipse ' + o.rx + 'px ' + o.ry + 'px at ' + o.cx + 'px ' + o.cy + 'px, #000 55%, transparent 100%)';
-    Object.assign(img.style, { width: ps.width + 'px', height: ps.height + 'px', transform: 'matrix(' + [t.a, t.b, -t.b, t.a, t.tx, t.ty].join(',') + ')', animationDelay: delay + 'ms' });
-    img.style.setProperty('-webkit-mask-image', mask);
-    img.style.setProperty('mask-image', mask);
-    // Lumière de la scène : le portrait (studio, éclairé) s'assombrit vers la luminosité du visage du film.
-    const k = m.shape.luma && ps.shape.luma ? Math.max(0.2, Math.min(1.6, m.shape.luma / ps.shape.luma)) : 1;
-    img.style.setProperty('--k', k.toFixed(3));
-    img.style.setProperty('--k0', Math.sqrt(k).toFixed(3));
-    ghost.append(img);
-    return ghost;
   }
 
   /** Le panneau va à gauche, sauf si le visage choisi serait caché dessous : il passe alors à droite. */
@@ -1034,15 +1050,66 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return false;
   }
 
+  /** Visages (et têtes de personnages) de gauche à droite ; le premier reconnu est choisi d'emblée. */
+  function showMatches(matches: FaceMatch[]) {
+    list = matches.map((m) => ({ match: m, person: m.person, chosen: false }));
+    sel = Math.max(0, list.findIndex((f) => f.person));
+    const named = list.filter((f) => f.person).length;
+    const chars = list.every((f) => f.match.char);
+    setStatus(chars
+      ? (named ? tn(named, '{n} personnage reconnu', '{n} personnages reconnus') + (named < list.length ? ' · ' + tn(list.length - named, '{n} personnage incertain', '{n} personnages incertains') : '')
+        : tn(list.length, '{n} personnage, pas de certitude', '{n} personnages, pas de certitude'))
+      : named ? tn(named, '{n} acteur reconnu', '{n} acteurs reconnus') + (named < list.length ? ' · ' + tn(list.length - named, '{n} visage incertain', '{n} visages incertains') : '')
+        : tn(list.length, '{n} visage, pas de certitude', '{n} visages, pas de certitude'));
+    setFoot(true);
+    reveal = true;
+    endTrace();
+    render();
+    reveal = false;
+    // Ouvert à la main (bouton, télécommande) : le visage choisi prend le focus. Ouverture automatique : on ne le vole pas.
+    if (!h.auto || (document.activeElement && root.contains(document.activeElement))) boxes[sel]?.focus({ preventScroll: true });
+  }
+
   setFoot(false);
   let tooLong = false;
   // Délai maximal : au-delà, on arrête et on propose le casting (ce qui est déjà calculé sert à la pause suivante).
   deadline = setTimeout(() => { tooLong = true; stop.abort(); }, ANALYSIS_TIMEOUT_MS);
   void (async () => {
+    if (h.animated) {
+      // Dessin animé : aucune comparaison aux photos des doubleurs. Les têtes sont comparées aux personnages eux-mêmes ;
+      // sans personnage reconnu, la liste des personnages (rangée par ressemblance si possible) et « Demander à l'IA ».
+      try {
+        shot = await source.grab();
+        frameSize = { width: shot.width, height: shot.height };
+      } catch (_) { shot = null; }
+      let found: { matches: FaceMatch[]; ranking: CastPerson[] } = { matches: [], ranking: [] };
+      if (shot && h.characters) {
+        setStatus(tr('Je cherche les personnages…'), true);
+        found = await h.characters(shot, {
+          signal: stop.signal,
+          progress: (d, t) => { if (open && t > 2) setStatus(tr('Je prépare les personnages ({done} sur {total})…', { done: d, total: t }), true); },
+        }).catch(() => found);
+      }
+      clearTimeout(deadline);
+      if (!open) return;
+      if (found.matches.some((m) => m.person) || (!h.auto && found.matches.length)) {
+        show();
+        showMatches(found.matches);
+        return;
+      }
+      if (h.auto) { close(); return; }
+      show();
+      if (found.ranking.length) {
+        const order = new Map(found.ranking.map((p, i) => [String(p.id), i]));
+        const people = await Promise.resolve(cast).catch(() => [] as CastPerson[]);
+        castList = [...people].sort((a, b) => (order.get(String(a.id)) ?? 999) - (order.get(String(b.id)) ?? 999));
+      }
+      openCast();
+      return;
+    }
     setStatus(engineLoaded ? tr('Je regarde qui est à l’écran…') : tr('Préparation de la reconnaissance (environ 25 Mo, la première fois seulement)…'), true);
     try {
       const rec = await import('../faces/recognize');
-      recognizer = rec;
       // Image prise tout de suite : c'est celle que la personne regarde, même si l'analyse prend un moment.
       let frame: HTMLCanvasElement;
       try {
@@ -1063,7 +1130,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       const people = await cast;
       if (!open) return;
       showScanner(people);
-      const { found, matches } = await identify(frame, people, {
+      const { found, matches: faceMatches } = await identify(frame, people, {
         morePhotos: h.morePhotos,
         signal: stop.signal,
         spotted(fs) {
@@ -1085,10 +1152,17 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
         },
       });
       scan = null;
+      let matches = faceMatches;
+      // Personnages numériques (la Chose…) : têtes sans visage humain reconnu, comparées aux images des personnages du wiki.
+      // Seuls les personnages reconnus sont gardés : une tête de dos ou un figurant ne s'affiche pas en « non identifié ».
+      if (h.characters && !stop.signal.aborted) {
+        const extra = await h.characters(frame, { signal: stop.signal, skip: found.map((f) => f.box) }).catch(() => null);
+        if (extra) matches = [...matches, ...extra.matches.filter((m) => m.person)].sort((a, b) => a.box.x - b.box.x);
+      }
       clearTimeout(deadline);
       if (!open) return;
       // Plus aucun visage après le tri (détections hésitantes que personne n'explique, LAST-1732) : comme sans visage.
-      if (!found.length || !matches.length) {
+      if (!matches.length) {
         trace.replaceChildren();
         if (h.auto) { close(); return; }
         body.replaceChildren();
@@ -1096,19 +1170,8 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
         setFoot(true);
         return;
       }
-      // Visages de gauche à droite ; le premier reconnu est choisi d’emblée.
-      list = matches.map((m) => ({ match: m, person: m.person, chosen: false }));
-      sel = Math.max(0, list.findIndex((f) => f.person));
-      const named = list.filter((f) => f.person).length;
-      setStatus(named ? tn(named, '{n} acteur reconnu', '{n} acteurs reconnus') + (named < list.length ? ' · ' + tn(list.length - named, '{n} visage incertain', '{n} visages incertains') : '')
-        : tn(list.length, '{n} visage, pas de certitude', '{n} visages, pas de certitude'));
-      setFoot(true);
-      reveal = true;
-      endTrace();
-      render();
-      reveal = false;
-      // Ouvert à la main (bouton, télécommande) : le visage choisi prend le focus. Ouverture automatique : on ne le vole pas.
-      if (!h.auto || (document.activeElement && root.contains(document.activeElement))) boxes[sel]?.focus({ preventScroll: true });
+      show();
+      showMatches(matches);
     } catch (_) {
       clearTimeout(deadline);
       // Modèles injoignables, WebGL refusé… : on ne laisse pas la personne sans réponse (sauf ouverture automatique).
