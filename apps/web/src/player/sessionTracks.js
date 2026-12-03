@@ -228,6 +228,16 @@ export async function ensureExternalSubs(auto, force) {
   }
 }
 
+/** Répliques d'une piste qui a une adresse (externe, ou extraite par le serveur), via le serveur quand il répond. */
+export async function fetchTrackCues(track) {
+  const p = S.P;
+  const up = !!p && !isOfflineView(p.view) && (await serverAlive());
+  const via = up && track.origin === 'external' ? subtitlesVttUrl(serverBase(), track.url) : track.url;
+  let text = '';
+  try { text = await (await fetch(via)).text(); } catch (_) { text = await (await fetch(track.url)).text(); }
+  return parseSubtitles(text, track.url);
+}
+
 export async function selectSubtitle(id, quiet) {
   const p = S.P;
   if (!p) return;
@@ -261,13 +271,9 @@ export async function selectSubtitle(id, quiet) {
     // Les sous-titres extraits par le serveur gardent l'heure du fichier d'origine, dont le premier paquet n'est pas toujours à 0.
     if (track.origin === 'embedded') s.shift = -p.probeTracks.startTime;
     try {
-      const up = !isOfflineView(p.view) && (await serverAlive());
-      const base = serverBase();
-      const via = up && track.origin === 'external' ? subtitlesVttUrl(base, track.url) : track.url;
-      let text = '';
-      try { text = await (await fetch(via)).text(); } catch (_) { text = await (await fetch(track.url)).text(); }
+      const cues = await fetchTrackCues(track);
       if (S.P === p && s.selectedId === id) {
-        s.cues = parseSubtitles(text, track.url);
+        s.cues = cues;
         if (!s.cues.length) S.ui.toast(tr('Ce sous-titre est vide ou illisible'));
         else initialSync(track);
       }
