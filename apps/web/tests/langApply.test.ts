@@ -301,3 +301,19 @@ describe('classement des sources selon les langues', () => {
     expect(r?.languageFallback).toBe(true);
   });
 });
+
+describe('apprentissage : sous-titres appris arrivés après coup', () => {
+  it('la piste anglaise externe remplace le repli français, qui passe en second', () => {
+    const calls: string[] = [];
+    const sink: TrackSink = { setAudio: () => {}, setSub: (id) => calls.push('sub:' + id), setSecondary: (id) => calls.push('2nd:' + id) };
+    const fr = { id: 'f', lang: 'fr', label: 'Français', codec: 'subrip', forced: false, origin: 'external' as const, renderable: true, selected: false, url: 'https://x/fr.srt' };
+    const en = { ...fr, id: 'e', lang: 'en', label: 'English', url: 'https://x/en.srt' };
+    const learn = prefs({ learn: true, learnLang: 'en' });
+    const ctx = { canSecondary: () => true };
+    const applier = new TrackApplier();
+    expect(applier.apply([], [fr], learn, ctx, sink, true)).toMatchObject({ subId: 'f', secondarySubId: null });
+    expect(applier.late([], [fr, en], learn, ctx, sink)).toMatchObject({ subId: 'e', secondarySubId: 'f' });
+    expect(calls).toEqual(['sub:f', 'sub:e', '2nd:f']);
+    expect(applier.late([], [fr, en], learn, ctx, sink)).toBeNull();
+  });
+});

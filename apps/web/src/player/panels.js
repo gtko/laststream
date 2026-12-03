@@ -67,7 +67,8 @@ export function tracksHtml(d) {
   const st = s.style;
   const style = '<details class="lp-det"' + (s.styleOpen ? ' open' : '') + '><summary>' + t('Style des sous-titres') + '</summary><div class="lp-opts">' +
     field(t('Taille'), seg('substyle', 'size', [[80, 'S'], [100, 'M'], [130, 'L'], [170, 'XL']].map(([v, l]) => [String(v), l]), String(st.size))) +
-    field(t('Karaoké'), seg('substyle', 'karaoke', [['on', t('Mots en surbrillance')], ['off', t('Non')]], st.karaoke)) +
+    field(t('Karaoké'), seg('substyle', 'karaoke', [['sweep', t('Balayage')], ['glow', t('Lueur')], ['pill', t('Pastille')], ['off', t('Non')]], st.karaoke)) +
+    (st.karaoke !== 'off' ? field(t('Personnages'), seg('substyle', 'speakers', [['on', t('Une couleur chacun')], ['off', t('Non')]], st.speakers)) : '') +
     field(t('Couleur'), seg('substyle', 'color', [['white', t('Blanc')], ['yellow', t('Jaune')]], st.color)) +
     field(t('Fond'), seg('substyle', 'background', [['none', t('Aucun')], ['shadow', t('Ombre')], ['box', t('Boîte')]], st.background)) +
     field(t('Police'), seg('substyle', 'font', [['sans', t('Sans')], ['serif', t('Serif')], ['mono', t('Mono')]], st.font)) +
@@ -159,6 +160,7 @@ export function settingsHtml(d) {
       '<p class="lp-hint">' + (d.night && d.nightState === 'unavailable' ? t('Indisponible pour cette source dans le navigateur : le son reste normal.') : t('Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.')) + '</p></section>' +
     '<section class="lp-sec"><h3>' + t('Image') + '</h3>' + seg('aspect', 'mode', [['contain', t('Ajuster')], ['cover', t('Remplir')], ['fill', '16:9']], d.aspect) +
       (d.thumbsAvailable === false ? '' : field(t('Aperçu sur la barre'), chip('thumbs', {}, d.thumbs ? t('Activé') : t('Désactivé'), d.thumbs))) +
+      field(t('Chapitres et rythme sur la barre'), chip('chapters', {}, d.chapters ? t('Activés') : t('Désactivés'), d.chapters)) +
       (d.whoAvailable ? field(t('Qui est à l’écran ? à la pause'), chip('whoauto', {}, d.whoAuto ? t('Activé') : t('Désactivé'), d.whoAuto)) : '') +
       (d.autoPipAvailable ? field(t('Image dans l’image automatique'), chip('autopip', {}, d.autoPip ? t('Activée') : t('Désactivée'), d.autoPip)) : '') + '</section>' +
     (d.miniAvailable ? '<section class="lp-sec"><h3>' + t('Quitter le lecteur') + '</h3><p class="lp-hint">' + t('Le retour réduit la lecture en cours en miniature ; en pause, il ferme le lecteur.') + '</p>' + field(t('Réduire en miniature en quittant'), chip('miniexit', {}, d.miniOnExit ? t('Activé') : t('Désactivé'), d.miniOnExit)) + '</section>' : '') +

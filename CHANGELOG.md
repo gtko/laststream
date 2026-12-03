@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.135 – 2026-12-03
+
+- LAST-1741 Clip : relire la source en lecture (liens directs d'addon, proxy local) (#156) — @gtko
+- Qui est à l'écran : points d'analyse discrets, IA sur Gemini 4 Hydrogen avec limite mensuelle (#154) — @gtko
+- LAST-1737 Chapitres automatiques : barre découpée en scènes et rythme du film (#153) — @gtko
+- Accueil : fondu progressif sous le bandeau héros (LAST-1713) (#134) — @gtko
+- Offre cloud « Bientôt » : rien à installer, écrans illimités (LAST-1710) (#131) — @gtko
+
+## v1.0.134 – 2026-12-03
+
+- LAST-1729 Karaoké sur le lecteur natif Android (#152) — @gtko
+
 ## v1.0.133 – 2026-12-03
 
 - Mode zéro spoiler : flouter résumés et vignettes des épisodes non vus (LAST-1735) (#151) — @gtko

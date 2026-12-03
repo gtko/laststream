@@ -645,8 +645,10 @@
  "today": "امروز",
  "Soon": "به‌زودی",
  "Soon<span class=\"prix-dot\">.</span>": "به‌زودی<span class=\"prix-dot\">.</span>",
- "Paid offer": "پیشنهاد پولی",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "پیشنهاد پولی Laststream آنلاین به‌زودی می‌آید، برای همهٔ خانواده. کد همچنان عمومی است: هر کسی از همین حالا می‌تواند آن را در خانه اجرا کند.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "ثبت‌نام فقط با دعوت‌نامه است. از کسی که Laststream را به تو معرفی کرد یک بلیت معرفی بخواه: هر حساب ۲ عدد دارد.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "پیشنهاد پولی سرویس آنلاین به‌زودی می‌آید. از همین حالا می‌توانی Laststream را رایگان روی سرور خودت اجرا کنی: کد آن در <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> عمومی است."
+ "Cloud offer": "پیشنهاد ابری",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "همه‌چیز در فضای ابری: چیزی برای نصب یا نگهداری نیست.",
+ "Unlimited screens, for the whole household.": "صفحه‌های نامحدود، برای همهٔ خانواده.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "پیشنهاد ابری Laststream به‌زودی می‌آید: بدون نصب، با صفحه‌های نامحدود. کد همچنان عمومی است: هر کسی از همین حالا می‌تواند آن را در خانه اجرا کند.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "پیشنهاد ابری Laststream به‌زودی می‌آید: بدون نصب، با صفحه‌های نامحدود. از همین حالا می‌توانی Laststream را رایگان روی سرور خودت اجرا کنی: کد آن در <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a> عمومی است."
 }

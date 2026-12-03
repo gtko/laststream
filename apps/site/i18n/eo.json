@@ -645,8 +645,10 @@
  "today": "hodiaŭ",
  "Soon": "Baldaŭ",
  "Soon<span class=\"prix-dot\">.</span>": "Baldaŭ<span class=\"prix-dot\">.</span>",
- "Paid offer": "Pagata oferto",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "La pagata oferto de Laststream rete venos baldaŭ, por la tuta hejmo. La kodo restas publika: ĉiu jam povas ruli ĝin hejme.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Aliĝo estas nur per invito. Petu rekomendan bileton de la persono, kiu rakontis al vi pri Laststream: ĉiu konto havas 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "La pagata oferto de la reta servo venos baldaŭ. Vi jam povas senpage ruli Laststream sur via propra servilo: ĝia kodo estas publika ĉe <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Nuba oferto",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Ĉio en la nubo: nenio por instali aŭ prizorgi.",
+ "Unlimited screens, for the whole household.": "Senlimaj ekranoj, por la tuta hejmo.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "La nuba oferto de Laststream venos baldaŭ: nenio por instali, senlimaj ekranoj. La kodo restas publika: ĉiu jam povas ruli ĝin hejme.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "La nuba oferto de Laststream venos baldaŭ: nenio por instali, senlimaj ekranoj. Vi jam povas senpage ruli Laststream sur via propra servilo: ĝia kodo estas publika ĉe <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

@@ -184,7 +184,7 @@ describe('sous-titres : lecture et affichage', () => {
     expect(stepOffset(59.9, 0.5)).toBe(60);
     expect(offsetLabel(0.5)).toBe('+0,5 s');
     expect(offsetLabel(-1)).toBe('-1,0 s');
-    expect(normalizeSubStyle({ size: 999, position: -3, background: 'box', color: 'yellow', mode: 'always' })).toEqual({ size: 200, position: 2, background: 'box', color: 'yellow', mode: 'always', font: 'sans', edge: 'bottom', karaoke: 'on' });
+    expect(normalizeSubStyle({ size: 999, position: -3, background: 'box', color: 'yellow', mode: 'always' })).toEqual({ size: 200, position: 2, background: 'box', color: 'yellow', mode: 'always', font: 'sans', edge: 'bottom', karaoke: 'sweep', speakers: 'on' });
     expect(normalizeSubStyle(null).mode).toBe('auto');
     expect(normalizeSubStyle({ karaoke: 'off' }).karaoke).toBe('off');
   });

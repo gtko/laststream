@@ -216,6 +216,10 @@ object PlayerHub {
     @Volatile var whoEnabled = false
     /** Floutage des scènes sensibles (LAST-1736) : réglage envoyé par la page pour la lecture en cours. */
     @Volatile var sensitive = SensitiveConfig()
+    /** Karaoké (LAST-1729) : piste externe concernée (URL, vide sans karaoké) et répliques calées envoyées par la page. */
+    @Volatile var karaokeUrl = ""
+    @Volatile var karaokeCues: List<KaraokeCue> = emptyList()
+    @Volatile var karaokeStyle = "sweep"
     @Volatile var pending: OpenRequest? = null
 
     /** Lecture en cours, partagée entre le plein écran et la vignette. */

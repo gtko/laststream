@@ -645,8 +645,10 @@
  "today": "இன்று",
  "Soon": "விரைவில்",
  "Soon<span class=\"prix-dot\">.</span>": "விரைவில்<span class=\"prix-dot\">.</span>",
- "Paid offer": "கட்டண சலுகை",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream ஆன்லைனின் கட்டண சலுகை விரைவில் வருகிறது, முழு குடும்பத்துக்கும். குறியீடு பொதுவாகவே இருக்கும்: யார் வேண்டுமானாலும் இப்போதே அதை வீட்டில் இயக்கலாம்.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "பதிவு அழைப்பின் மூலம் மட்டுமே. Laststream பற்றி உனக்குச் சொன்னவரிடம் பரிந்துரைச் சீட்டைக் கேள்: ஒவ்வொரு கணக்கிலும் 2 உள்ளன.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "ஆன்லைன் சேவையின் கட்டண சலுகை விரைவில் வருகிறது. நீ இப்போதே உன் சொந்த சர்வரில் Laststream-ஐ இலவசமாக இயக்கலாம்: அதன் குறியீடு <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>-இல் பொதுவில் உள்ளது."
+ "Cloud offer": "கிளவுட் சலுகை",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "எல்லாம் கிளவுடில்: எதையும் நிறுவவோ பராமரிக்கவோ தேவையில்லை.",
+ "Unlimited screens, for the whole household.": "வரம்பற்ற திரைகள், முழு குடும்பத்துக்கும்.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream-இன் கிளவுட் சலுகை விரைவில் வருகிறது: எதையும் நிறுவத் தேவையில்லை, வரம்பற்ற திரைகள். குறியீடு பொதுவாகவே இருக்கும்: யார் வேண்டுமானாலும் இப்போதே அதை வீட்டில் இயக்கலாம்.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream-இன் கிளவுட் சலுகை விரைவில் வருகிறது: எதையும் நிறுவத் தேவையில்லை, வரம்பற்ற திரைகள். நீ இப்போதே உன் சொந்த சர்வரில் Laststream-ஐ இலவசமாக இயக்கலாம்: அதன் குறியீடு <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>-இல் பொதுவில் உள்ளது."
 }

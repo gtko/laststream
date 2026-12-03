@@ -167,6 +167,31 @@ class LaststreamPlayerPlugin : Plugin() {
         call.resolve()
     }
 
+    /**
+     * Karaoké (LAST-1729) : `{ url, cues }` (liste complète) ou `{ url, from, cues }` (répliques recalées à partir de `from`).
+     * `url` vide : fin du karaoké. Le lecteur dessine alors lui-même la piste externe `url` si c'est celle qui est choisie.
+     */
+    @PluginMethod
+    fun setKaraoke(call: PluginCall) {
+        val d = call.data
+        val url = d.optString("url", "")
+        if (url != PlayerHub.karaokeUrl) PlayerHub.karaokeCues = emptyList()
+        PlayerHub.karaokeUrl = url
+        if (d.has("style")) PlayerHub.karaokeStyle = KaraokeLogic.parseStyle(d.optString("style"))
+        PlayerHub.karaokeCues = if (url.isEmpty()) emptyList() else KaraokeLogic.applyPatch(PlayerHub.karaokeCues, d)
+        main.post { PlayerHub.activity?.refreshKaraoke() }
+        call.resolve()
+    }
+
+    /** Sens du mot touché (réponse à `karaokeWord`) ou état de l'ajout au carnet (`added`). */
+    @PluginMethod
+    fun karaokeWordInfo(call: PluginCall) {
+        val i = KaraokeLogic.parseWordInfo(call.data)
+        if (i == null) { call.reject("réponse invalide", "bad_request"); return }
+        main.post { PlayerHub.activity?.onKaraokeWordInfo(i) }
+        call.resolve()
+    }
+
     @PluginMethod
     fun setSubtitleDelay(call: PluginCall) {
         val ms = call.getLong("ms") ?: 0L

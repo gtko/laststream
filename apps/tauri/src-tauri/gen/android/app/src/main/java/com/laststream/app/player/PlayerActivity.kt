@@ -61,6 +61,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     /** « Qui est à l'écran ? » (LAST-1692) : calque des visages et bouton de la barre haute. */
     private lateinit var who: WhoOverlay
     private lateinit var sensitive: SensitiveOverlay
+    private lateinit var karaoke: KaraokeOverlay
+    private val karaokeClock = KaraokeClock()
     private var whoButton: View? = null
     private lateinit var core: PlaybackCore
     private val player: MediaPlayer get() = core.player
@@ -296,6 +298,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         val host = PlayerHub.plugin?.activity ?: return false
         if (!MiniPlayer.supported(host)) return false
         rememberPosition()
+        // La vignette n'a pas de calque karaoké : libVLC y reprend la piste de sous-titres.
+        if (::karaoke.isInitialized) { karaoke.setCues(emptyList()); core.setKaraokeTrack("") }
         handedOff = true
         PlayerHub.pending = null
         core.ui = null
@@ -305,6 +309,7 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
             handedOff = false
             core.ui = this
             core.attach(videoLayout)
+            refreshKaraoke()
             return false
         }
         finish()
@@ -324,6 +329,7 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         if (player.isPlaying) { hideSpinner(); updatePlayIcons(true) } else if (c.errored) showSpinner("") else { hideSpinner(); updatePlayIcons(false) }
         updateMarks()
         c.refreshTracks()
+        refreshKaraoke()
         showControls()
     }
 
@@ -357,6 +363,19 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         // Au-dessus des contrôles, centré et à sa taille : les touchers autour continuent d'atteindre la vidéo.
         buildSpinner()
         buildGestureFeedback()
+
+        // Karaoké (LAST-1729) : au-dessus des commandes pour qu'un mot se touche toujours ; à côté des mots, le toucher passe dessous.
+        karaoke = KaraokeOverlay(
+            this, kit, ui,
+            time = { KaraokeLogic.subtitleTime(karaokeClock.now(player.time / 1000.0, player.isPlaying, rate, android.os.SystemClock.uptimeMillis()), subDelayMs) },
+            playing = { ::core.isInitialized && player.isPlaying },
+            onWord = { cue, word ->
+                setPlaying(false)
+                hideControls()
+                emitEvent("karaokeWord", JSObject().put("cue", cue).put("word", word).put("position", lastPos))
+            },
+            onAdd = { cue, word -> emitEvent("karaokeAdd", JSObject().put("cue", cue).put("word", word).put("position", lastPos)) },
+        )
 
         skipLabel = kit.text("", 14f, Tokens.TEXT, 700, sora = true)
         skipButton = skipStyleButton(R.drawable.ic_skip, skipLabel) { doSkip() }
@@ -1167,6 +1186,10 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
 
     override fun load(r: OpenRequest) {
         closeWho()
+        // Nouveau média : la page renverra le karaoké de sa piste s'il y a lieu.
+        PlayerHub.karaokeUrl = ""
+        PlayerHub.karaokeCues = emptyList()
+        if (::karaoke.isInitialized) karaoke.setCues(emptyList())
         refreshWho()
         handler.removeCallbacks(stalledRunnable)
         stalledPending = false
@@ -1285,6 +1308,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     // ---------- Boucle périodique : position, boutons de saut, évènements ----------
 
     private fun onTickUi() {
+        // En pause (saut, recul) la réplique se redessine au rythme de la boucle ; en lecture, l'animation s'en charge.
+        if (::karaoke.isInitialized && karaoke.active) { if (player.isPlaying) karaoke.wake() else karaoke.render() }
         scrubber.setProgress(if (lastDur > 0) lastPos / lastDur else 0.0)
         if (controlsVisible) {
             val ends = PlayerUiLogic.endsAtLabel(System.currentTimeMillis(), lastPos, lastDur, PlayerLogic.realCreditsStart(segments, lastDur), rate)
@@ -1311,7 +1336,23 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     override fun playing(playing: Boolean) {
         updatePlayIcons(playing)
         if (playing) { closeWho(); scheduleHide() }
+        if (::karaoke.isInitialized) { if (playing) karaoke.closeBubble(); karaoke.wake() }
     }
+
+    // ---------- Karaoké (LAST-1729) ----------
+
+    /** Répliques ou piste du karaoké changées par la page : libVLC laisse la piste au calque si c'est la piste choisie. */
+    fun refreshKaraoke() {
+        if (!::karaoke.isInitialized || !::core.isInitialized || handedOff) return
+        val on = core.setKaraokeTrack(PlayerHub.karaokeUrl)
+        karaoke.setStyle(PlayerHub.karaokeStyle)
+        karaoke.setCues(if (on) PlayerHub.karaokeCues else emptyList())
+        karaoke.render()
+    }
+
+    fun onKaraokeWordInfo(i: KaraokeWordInfo) { if (::karaoke.isInitialized) karaoke.onWordInfo(i) }
+
+    override fun karaokeStopped() { if (::karaoke.isInitialized) karaoke.setCues(emptyList()) }
 
     // ---------- « Qui est à l'écran ? » (LAST-1692) ----------
 
@@ -1337,7 +1378,11 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
 
     fun onSensitiveResult(hidden: Boolean, label: String) { if (::sensitive.isInitialized) sensitive.onResult(hidden, label) }
     override fun paused() { showControls() }
-    override fun tracksChanged() { if (panelName != null) refreshPanel() }
+    override fun tracksChanged() {
+        if (panelName != null) refreshPanel()
+        // Piste externe arrivée après la demande de karaoké de la page : le calque la reprend.
+        if (PlayerHub.karaokeUrl.isNotEmpty() && ::karaoke.isInitialized && !karaoke.active) refreshKaraoke()
+    }
     override fun durationChanged() { updateMarks() }
     override fun tick() { onTickUi() }
 
@@ -1411,6 +1456,7 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         val m = kit.dp(if (controlsVisible) 144 else 24)
         listOf(skipButton, endLayer).forEach { v -> (v.layoutParams as FrameLayout.LayoutParams).bottomMargin = m; v.requestLayout() }
         social?.setControlsVisible(controlsVisible)
+        if (::karaoke.isInitialized) karaoke.setRaised(controlsVisible)
     }
 
     private fun showControls() {
@@ -1481,6 +1527,7 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         when (k) {
             KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> {
                 if (panelName != null) closePanel()
+                else if (::karaoke.isInitialized && karaoke.bubbleOpen) karaoke.closeBubble()
                 else if (social?.fanOpen == true) social?.closeFan()
                 else if (!minimize()) finishWithClosed()
                 return true

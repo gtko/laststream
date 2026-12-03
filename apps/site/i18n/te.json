@@ -645,8 +645,10 @@
  "today": "ఈరోజు",
  "Soon": "త్వరలో",
  "Soon<span class=\"prix-dot\">.</span>": "త్వరలో<span class=\"prix-dot\">.</span>",
- "Paid offer": "చెల్లింపు ఆఫర్",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Laststream ఆన్‌లైన్ చెల్లింపు ఆఫర్ త్వరలో వస్తోంది, ఇంటిల్లిపాదికీ. కోడ్ పబ్లిక్‌గానే ఉంటుంది: ఎవరైనా ఇప్పుడే దాన్ని ఇంట్లో నడపవచ్చు.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "సైన్-అప్ ఆహ్వానం ద్వారా మాత్రమే. నీకు Laststream గురించి చెప్పిన వ్యక్తిని రిఫరల్ టికెట్ అడుగు: ప్రతి ఖాతాకు 2 ఉంటాయి.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "ఆన్‌లైన్ సేవ యొక్క చెల్లింపు ఆఫర్ త్వరలో వస్తోంది. నువ్వు ఇప్పుడే నీ సొంత సర్వర్‌లో Laststream‌ను ఉచితంగా నడపవచ్చు: దాని కోడ్ <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>‌లో పబ్లిక్‌గా ఉంది."
+ "Cloud offer": "క్లౌడ్ ఆఫర్",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "అంతా క్లౌడ్‌లోనే: ఏదీ ఇన్‌స్టాల్ చేయాల్సిన పనీ, నిర్వహించాల్సిన పనీ లేదు.",
+ "Unlimited screens, for the whole household.": "అపరిమిత స్క్రీన్‌లు, ఇంటిల్లిపాదికీ.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Laststream క్లౌడ్ ఆఫర్ త్వరలో వస్తోంది: ఏదీ ఇన్‌స్టాల్ చేయనక్కర్లేదు, అపరిమిత స్క్రీన్‌లు. కోడ్ పబ్లిక్‌గానే ఉంటుంది: ఎవరైనా ఇప్పుడే దాన్ని ఇంట్లో నడపవచ్చు.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Laststream క్లౌడ్ ఆఫర్ త్వరలో వస్తోంది: ఏదీ ఇన్‌స్టాల్ చేయనక్కర్లేదు, అపరిమిత స్క్రీన్‌లు. నువ్వు ఇప్పుడే నీ సొంత సర్వర్‌లో Laststream‌ను ఉచితంగా నడపవచ్చు: దాని కోడ్ <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>‌లో పబ్లిక్‌గా ఉంది."
 }

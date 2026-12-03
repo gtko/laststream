@@ -645,8 +645,10 @@
  "today": "heddiw",
  "Soon": "Cyn bo hir",
  "Soon<span class=\"prix-dot\">.</span>": "Cyn bo hir<span class=\"prix-dot\">.</span>",
- "Paid offer": "Cynnig taledig",
- "The paid offer for Laststream online is coming soon, for the whole household. The code stays public: anyone can already run it at home.": "Mae cynnig taledig Laststream ar-lein yn dod cyn bo hir, i'r aelwyd gyfan. Mae'r cod yn aros yn gyhoeddus: gall unrhyw un ei redeg gartref eisoes.",
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": "Drwy wahoddiad yn unig y mae cofrestru. Gofyn i'r person a soniodd wrthyt am Laststream am docyn atgyfeirio: mae gan bob cyfrif 2.",
- "The paid offer for the online service is coming soon. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Mae cynnig taledig y gwasanaeth ar-lein yn dod cyn bo hir. Gelli di eisoes redeg Laststream am ddim ar dy weinydd dy hun: mae ei god yn gyhoeddus ar <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
+ "Cloud offer": "Cynnig cwmwl",
+ "Everything in the cloud: nothing to install, nothing to maintain.": "Popeth yn y cwmwl: dim i'w osod na'i gynnal.",
+ "Unlimited screens, for the whole household.": "Sgriniau diderfyn, i'r aelwyd gyfan.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. The code stays public: anyone can already run it at home.": "Mae cynnig cwmwl Laststream yn dod cyn bo hir: dim i'w osod, sgriniau diderfyn. Mae'r cod yn aros yn gyhoeddus: gall unrhyw un ei redeg gartref eisoes.",
+ "The Laststream cloud offer is coming soon: nothing to install, unlimited screens. You can already run Laststream for free on your own server: its code is public on <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>.": "Mae cynnig cwmwl Laststream yn dod cyn bo hir: dim i'w osod, sgriniau diderfyn. Gelli di eisoes redeg Laststream am ddim ar dy weinydd dy hun: mae ei god yn gyhoeddus ar <a href=\"https://github.com/gtko/laststream\" rel=\"noopener\">GitHub</a>."
 }

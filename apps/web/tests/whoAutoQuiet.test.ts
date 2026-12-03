@@ -1,7 +1,7 @@
 // « Qui est à l'écran ? » à la pause : sur une image sans visage, rien ne s'affiche (pas de panneau qui clignote).
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {}, photoShape: () => null }));
+vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));
 const alice = { id: 1, name: 'Alice', role: 'Reine', photo: 'https://img/a.jpg' };
 const result = { found: [] as unknown[], matches: [] as unknown[], wait: null as Promise<void> | null };
 vi.mock('../src/faces/identify', () => ({

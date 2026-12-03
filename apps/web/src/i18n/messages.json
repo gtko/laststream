@@ -641,6 +641,9 @@
   "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
+ "Activés": [
+  "src/player/panels.js"
+ ],
  "Actrice": [
   "src/data/featured.ts",
   "src/ui/person.js"
@@ -1195,6 +1198,7 @@
  ],
  "Aperçu": [
   "src/player/clipView.ts",
+  "src/player/sessionChapters.js",
   "src/player/ui.js",
   "src/ui/admin/account-drawer.js",
   "src/ui/avatar-studio.js",
@@ -1995,6 +1999,9 @@
  ],
  "BILLET N° {number} · ADMIS": [
   "src/ui/referral-join.js"
+ ],
+ "Balayage": [
+  "src/player/panels.js"
  ],
  "Bande originale": [
   "src/music/musicView.ts"
@@ -2910,6 +2917,12 @@
  ],
  "Changer l’avatar": [
   "src/ui/socialProfile.js"
+ ],
+ "Chapitres désactivés dans les réglages": [
+  "src/player/chapterHub.js"
+ ],
+ "Chapitres et rythme sur la barre": [
+  "src/player/panels.js"
  ],
  "Chaque ami qui s’abonne avec un de tes billets t’offre {rewardMonths} mois, et paie sa première année à moitié prix.": [
   "src/ui/subscribe-ui.js"
@@ -4453,6 +4466,9 @@
  "Dernière présence": [
   "src/ui/admin/users.js"
  ],
+ "Dernière scène": [
+  "src/player/sessionChapters.js"
+ ],
  "Dernière source retrouvée": [
   "src/player/session.js"
  ],
@@ -5005,6 +5021,9 @@
  "Détail": [
   "src/ui/admin/system.js",
   "src/ui/ficheScore.js"
+ ],
+ "Détail : {code}": [
+  "src/player/clipView.ts"
  ],
  "Détail des notes": [
   "src/ui/ficheScore.js"
@@ -6288,6 +6307,7 @@
  ],
  "Générique": [
   "src/player/markbar.ts",
+  "src/player/sessionChapters.js",
   "src/player/ui.js",
   "src/ui/ficheModel.js"
  ],
@@ -6879,6 +6899,7 @@
  ],
  "Intro": [
   "src/player/markbar.ts",
+  "src/player/sessionChapters.js",
   "src/player/ui.js"
  ],
  "Intro passée": [
@@ -7863,6 +7884,9 @@
  "Le serveur « {name} » ne répond à aucune de ses adresses depuis cet appareil.": [
   "src/data/migration/plex.ts"
  ],
+ "Le site de cette source refuse d’être relu par le navigateur. Le clip marche dans l’application Windows ou Android.": [
+  "src/player/clipView.ts"
+ ],
  "Le son de ce fichier ne peut pas être lu ici.": [
   "src/music/musicView.ts"
  ],
@@ -8628,6 +8652,9 @@
  ],
  "Lorelei (visages)": [
   "src/data/avatars.ts"
+ ],
+ "Lueur": [
+  "src/player/panels.js"
  ],
  "Lumen": [
   "src/data/avatars.ts"
@@ -9550,9 +9577,6 @@
  "Mots calés sur la voix par le modèle NeMo Conformer-CTC de NVIDIA (CC BY 4.0), sur ton appareil. Définitions : Wiktionnaire (CC BY-SA 4.0).": [
   "src/ui/words.js"
  ],
- "Mots en surbrillance": [
-  "src/player/panels.js"
- ],
  "Muet": [
   "src/ui/partypanel.js"
  ],
@@ -10396,6 +10420,9 @@
  "Pas encore assez d’indices": [
   "src/ui/taste.js"
  ],
+ "Pas encore de chapitres pour cette vidéo": [
+  "src/player/chapterHub.js"
+ ],
  "Pas encore de choix récent sur ce profil.": [
   "src/ui/avatar-studio.js"
  ],
@@ -10505,6 +10532,9 @@
  "Passées": [
   "src/ui/ensembleTabs.js"
  ],
+ "Pastille": [
+  "src/player/panels.js"
+ ],
  "Patiente une minute, puis réessaie.": [
   "src/ui/foyer-join.js"
  ],
@@ -10550,6 +10580,7 @@
  ],
  "Personnages": [
   "src/data/avatars.ts",
+  "src/player/panels.js",
   "src/ui/avatar-studio.js"
  ],
  "Personnages populaires": [
@@ -10894,6 +10925,9 @@
  ],
  "Première diffusion": [
   "src/ui/fiche.js"
+ ],
+ "Première scène": [
+  "src/player/sessionChapters.js"
  ],
  "Prendre la position actuelle": [
   "src/ui/shareDialog.js"
@@ -12421,6 +12455,7 @@
  "Récap": [
   "src/player/markbar.ts",
   "src/player/panels.js",
+  "src/player/sessionChapters.js",
   "src/player/ui.js",
   "src/ui/ficheSections.js"
  ],
@@ -13032,7 +13067,11 @@
   "src/player/sessionSensitive.js"
  ],
  "Scène post-générique": [
+  "src/player/sessionChapters.js",
   "src/player/ui.js"
+ ],
+ "Scène {n}": [
+  "src/player/sessionChapters.js"
  ],
  "Scènes sensibles": [
   "src/ui/settings.js"
@@ -15050,6 +15089,9 @@
  "Tu as reçu une invitation. Pas besoin de compte : choisis un pseudo et rejoins le salon.": [
   "src/ui/partyjoin.js"
  ],
+ "Tu as utilisé toutes tes questions à l’IA de ce mois. Elles reviennent le 1er du mois prochain.": [
+  "src/player/whoView.ts"
+ ],
  "Tu as vu toute la pile": [
   "src/ui/pickSwipe.js"
  ],
@@ -15479,6 +15521,9 @@
  ],
  "Une clé enregistrée ici passe avant la variable du serveur, qui passe avant la clé saisie dans un compte. Laisse un champ vide pour garder la clé en place.": [
   "src/ui/admin/services.js"
+ ],
+ "Une couleur chacun": [
+  "src/player/panels.js"
  ],
  "Une date, un film, et tout le monde lance la lecture en même temps.": [
   "src/ui/forum.js"
@@ -16913,6 +16958,9 @@
  ],
  "ta personnalité suivie": [
   "src/ui/registry.js"
+ ],
+ "temps fort": [
+  "src/player/ui.js"
  ],
  "terminé": [
   "src/ui/socialFmt.js"
