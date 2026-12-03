@@ -8,6 +8,7 @@ import { RATE_CHOICES } from './subsync';
 import { isEpFolded } from './epfold.js';
 import { localDay } from './episodes';
 import { partLabel } from '../data/episodeParts';
+import { getHideSpoilers } from '../data/prefs';
 import '../ui/epStill.js'; // repli des vignettes cassées (écouteur global)
 import { t, intlLocale } from '../i18n';
 
@@ -116,8 +117,10 @@ export function episodesHtml(d) {
     const seenLabel = ep.watched ? t('Marquer comme non vu') : t('Marquer comme vu');
     const seen = ep.aired || ep.watched ? '<button type="button" class="lp-ep-seen' + (ep.watched ? ' is-on' : '') + '" data-act="ep-seen" data-season="' + d.season + '" data-episode="' + ep.episode + '" data-seen="' + (ep.watched ? '0' : '1') + '" title="' + seenLabel + '" aria-label="' + seenLabel + '">' + LI.check + '</button>' : '';
     const folded = !!ep.overview && isEpFolded(d.season, ep.episode);
+    // Zéro spoiler (LAST-1735) : ni vu ni entamé, synopsis et vignette floutés tant que « Plus » ne les déplie pas.
+    const spoil = !!ep.overview && !on && !ep.watched && !(ep.progress > 0) && getHideSpoilers();
     const more = ep.overview ? '<button type="button" class="lp-ep-more" data-season="' + d.season + '" data-episode="' + ep.episode + '" aria-expanded="' + (folded ? 'true' : 'false') + '" aria-label="' + t('Afficher le synopsis complet') + '" title="' + t('Plus') + '">' + LI.mini + '</button>' : '';
-    return '<div class="lp-ep-row' + (on ? ' is-on' : '') + (open ? '' : ' is-soon') + (ep.overview ? ' has-more' : '') + (folded ? ' is-open' : '') + '" data-ep="' + ep.episode + '">' +
+    return '<div class="lp-ep-row' + (on ? ' is-on' : '') + (open ? '' : ' is-soon') + (ep.overview ? ' has-more' : '') + (folded ? ' is-open' : '') + (spoil ? ' is-spoil' : '') + '" data-ep="' + ep.episode + '">' +
       '<button type="button" class="lp-ep" role="menuitem" data-act="episode" data-season="' + d.season + '" data-episode="' + ep.episode + '"' + (open ? '' : ' disabled') + '>' + still +
         '<span class="lp-ep-text"><span class="lp-ep-name"><b>É' + ep.episode + '</b> · ' + (ep.part ? '<span class="lp-ep-part">' + esc(partLabel(ep.part)) + '</span> · ' : '') + (ep.filler ? '<span class="lp-ep-part lp-ep-filler">' + (ep.filler === 'recap' ? t('Récap') : t('Filler')) + '</span> · ' : '') + esc((ep.part ? ep.part.title : ep.name) || t('Épisode {episode}', { episode: ep.episode })) + '</span>' +
         '<span class="lp-ep-meta">' + esc(meta) + '</span>' + (ep.overview ? '<span class="lp-ep-syn">' + esc(ep.overview) + '</span>' : '') + '</span></button>' +

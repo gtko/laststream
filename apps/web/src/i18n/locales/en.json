@@ -5613,5 +5613,9 @@
  "Le quota du jour est atteint. Réessaie demain, ou cherche par titre.": "Today’s quota is used up. Try again tomorrow, or search by title.",
  "Réessaie dans un instant.": "Try again in a moment.",
  "Chercher d’après cette description": "Search from this description",
- "Essaie de décrire autrement : l’histoire, un personnage, l’époque, le genre.": "Try describing it differently: the story, a character, the era, the genre."
+ "Essaie de décrire autrement : l’histoire, un personnage, l’époque, le genre.": "Try describing it differently: the story, a character, the era, the genre.",
+ "Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.": "Blurs the synopsis and image of episodes you haven’t watched yet. “Reveal” shows them.",
+ "Masquer les spoilers": "Hide spoilers",
+ "Révéler": "Reveal",
+ "Révéler le résumé de {code}": "Reveal the synopsis of {code}"
 }
