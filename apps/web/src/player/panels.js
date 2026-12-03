@@ -82,7 +82,10 @@ export function tracksHtml(d) {
     s.sections.map(subRows).join('') +
     (s.loading ? '<p class="lp-empty">' + t('Recherche de sous-titres…') + '</p>' : '') +
     (!s.sections.length && !s.loading ? '<p class="lp-empty">' + t('Aucun sous-titre trouvé.') + '</p>' : '') +
-    '<button type="button" class="lp-more" data-act="subsearch">' + LI.info + t('Rechercher d’autres sous-titres') + '</button></div>' +
+    '<button type="button" class="lp-more" data-act="subsearch">' + LI.info + t('Rechercher d’autres sous-titres') + '</button>' +
+    // Mode apprentissage : traduction affichée sous le sous-titre appris (choix automatique modifiable).
+    (s.second && s.second.length ? '<h4 class="lp-sec-h">' + t('Traduction dessous') + '</h4>' + opt('sub2', { id: '' }, t('Aucune'), '', !s.secondaryId) +
+      s.second.map((it) => opt('sub2', { id: it.id }, it.label, '', it.id === s.secondaryId)).join('') : '') + '</div>' +
     '<div class="lp-below">' + syncBlock(s) + style + '</div></section>';
   return head(t('Audio et sous-titres')) + '<div class="lp-cols">' + audioCol + subCol + '</div>';
 }
