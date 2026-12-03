@@ -1,4 +1,3 @@
-import type { FaceShape } from './morph';
 /*
  * « Qui est à l'écran ? » (LAST-1692) : rapprochement des visages d'une image avec le casting connu du titre.
  *
@@ -23,7 +22,7 @@ export interface CastRef { person: CastPerson; descriptors: Float32Array[] }
  * Visage trouvé : son empreinte, et d'autres prises du même visage (image d'origine sans correction des niveaux…).
  * `profile` : vu nettement de profil (voir isProfile). `score` : confiance du détecteur (0 à 1).
  */
-export interface FaceFound { box: FaceBox; descriptor: Float32Array; alt?: Float32Array[]; profile?: boolean; shape?: FaceShape; score?: number }
+export interface FaceFound { box: FaceBox; descriptor: Float32Array; alt?: Float32Array[]; profile?: boolean; score?: number }
 
 /** Visage repéré à la pause, avant toute comparaison : son cadre et ses 68 repères, pour le tracé du scan (LAST-1732). */
 export interface FaceSpot { box: FaceBox; points: [number, number][] }
@@ -36,7 +35,7 @@ export interface Candidate { person: CastPerson; distance: number; likeness: num
  * devant les autres, sans atteindre la certitude (l'interface affiche alors son score) ; `candidates`, les acteurs les plus
  * ressemblants (3 au plus), pour laisser choisir quand le visage est maquillé, de profil ou dans l'ombre.
  */
-export interface FaceMatch { box: FaceBox; person: CastPerson | null; likely: boolean; distance: number; candidates: Candidate[]; prints: Float32Array[]; profile?: boolean; shape?: FaceShape }
+export interface FaceMatch { box: FaceBox; person: CastPerson | null; likely: boolean; distance: number; candidates: Candidate[]; prints: Float32Array[]; profile?: boolean }
 
 /**
  * Le nez est presque au bord du visage : de chaque côté, distance du bout du nez (repère 30) au coin extérieur de l'œil
@@ -171,7 +170,6 @@ export function matchFaces(faces: FaceFound[], refs: CastRef[]): FaceMatch[] {
       .map((x) => ({ person: x.r.person, distance: x.d, likeness: likeness(x.d) }));
     const m: FaceMatch = { box: f.box, person: sure || likely ? first.r.person : null, likely, distance: first ? first.d : Infinity, candidates, prints };
     if (f.profile) m.profile = true;
-    if (f.shape) m.shape = f.shape;
     if (f.score !== undefined && f.score < UNNAMED_MIN_SCORE) weak.add(m);
     return m;
   });
@@ -230,6 +228,12 @@ export function largerPhoto(url: string): string {
  */
 export function boxOnScreen(box: FaceBox, src: { width: number; height: number }, el: { width: number; height: number }, fit: string): FaceBox {
   if (!src.width || !src.height) return { x: 0, y: 0, width: 0, height: 0 };
+  const { sx, sy, ox, oy } = screenScale(src, el, fit);
+  return { x: ox + box.x * sx, y: oy + box.y * sy, width: box.width * sx, height: box.height * sy };
+}
+
+/** Passage des coordonnées de l'image source à l'élément affiché (object-fit contain, cover ou fill) : échelle et décalage. */
+export function screenScale(src: { width: number; height: number }, el: { width: number; height: number }, fit: string): { sx: number; sy: number; ox: number; oy: number } {
   let sx = el.width / src.width;
   let sy = el.height / src.height;
   if (fit === 'contain' || fit === 'cover') {
@@ -237,7 +241,5 @@ export function boxOnScreen(box: FaceBox, src: { width: number; height: number }
     sx = s;
     sy = s;
   }
-  const ox = (el.width - src.width * sx) / 2;
-  const oy = (el.height - src.height * sy) / 2;
-  return { x: ox + box.x * sx, y: oy + box.y * sy, width: box.width * sx, height: box.height * sy };
+  return { sx, sy, ox: (el.width - src.width * sx) / 2, oy: (el.height - src.height * sy) / 2 };
 }

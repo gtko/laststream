@@ -15,19 +15,20 @@ import { digest, LtError, type LtContext, serviceKey, TTL } from './context.js';
 import { tmdbGet } from './providers.js';
 
 /**
- * Modèle par défaut (variable AI_WHO_MODEL pour en changer) : Gemini 3.1 Flash Lite, réflexion coupée, environ 0,1 centime
- * la question (0,25 $/M en entrée, 1,50 $/M en sortie). Plafond fixé par gregoire : 2 € par client et par an. Gemini 4
- * Hydrogen, plus malin, coûte environ 0,7 centime : avec lui, la limite de 5 par jour dépasserait ce plafond (régler
- * AI_WHO_ACCOUNT_DAILY à 1 au plus, et encore : 365 questions ≈ 2,5 $).
+ * Modèle par défaut (variable AI_WHO_MODEL pour en changer) : Gemini 4 Hydrogen, choisi par gregoire (Flash Lite jugé trop
+ * faible, LAST-1739). Réflexion au plus bas, environ 0,7 centime la question (1,50 $/M en entrée, 7,50 $/M en sortie).
  */
-const WHO_AI_MODEL_DEFAULT = 'google/gemini-3.1-flash-lite';
-/**
- * Questions par compte et par jour UTC (variable AI_WHO_ACCOUNT_DAILY). Les réponses en cache ne comptent pas. Au pire,
- * 5 × 365 questions à ~0,09 centime : ~1,6 $ par an, sous les 2 €.
- */
+const WHO_AI_MODEL_DEFAULT = 'google/gemini-4-hydrogen';
+/** Questions par compte et par jour UTC (variable AI_WHO_ACCOUNT_DAILY) : évite de vider le mois en une soirée. */
 const ACCOUNT_DAILY_DEFAULT = 5;
-/** Questions par jour UTC, tous comptes confondus (variable AI_WHO_DAILY_BUDGET) : garde-fou global, ~2 $ par jour avec Flash Lite. */
-const GLOBAL_DAILY_DEFAULT = 2000;
+/**
+ * Questions par compte et par mois UTC (variable AI_WHO_ACCOUNT_MONTHLY). Plafond fixé par gregoire : un client ne coûte pas
+ * plus de 2 € par an. Au pire 25 × 12 = 300 questions à ~0,7 centime : ~2,1 $, soit ~1,8 €. Les réponses en cache ne
+ * comptent pas.
+ */
+const ACCOUNT_MONTHLY_DEFAULT = 25;
+/** Questions par jour UTC, tous comptes confondus (variable AI_WHO_DAILY_BUDGET) : garde-fou global, ~7 $ par jour au plus. */
+const GLOBAL_DAILY_DEFAULT = 1000;
 const GLOBAL_QUOTA = 'openrouter-who';
 /** Image envoyée : JPEG en data URL, réduite par l'app (640 px de large) ; au-delà, refusée. */
 const MAX_IMAGE_CHARS = 60_000;
@@ -183,7 +184,8 @@ function answerOf(raw: string): Record<string, unknown> {
  * Question à l'IA sur l'image en pause. Corps : `image` (data URL JPEG), `tmdbId`, `type`, `season`, `episode`, `time`
  * (secondes), `language`, `title`, `cast` ([{id, name, role}]), `local` (visages vus par l'app, en fractions de l'image,
  * avec nom et ressemblance), `face` (visage choisi). Réponse en cache partagé 7 jours par titre, instant (à la seconde),
- * visage choisi (à 10 % près), langue et modèle. Limite du compte ou budget du jour atteints : 429 ai_quota.
+ * visage choisi (à 10 % près), langue et modèle. Limite du mois du compte atteinte : 429 ai_quota_month ; limite du jour du
+ * compte ou budget global du jour : 429 ai_quota.
  */
 export async function whoAi(ctx: LtContext, config: Config, account: string, body: Record<string, unknown>, now = Date.now()): Promise<WhoAiAnswer> {
   const r = requestOf(body);
@@ -193,7 +195,10 @@ export async function whoAi(ctx: LtContext, config: Config, account: string, bod
   const face = r.face ? [Math.round((r.face.x + r.face.w / 2) * 10), Math.round((r.face.y + r.face.h / 2) * 10)] : null;
   const key = digest({ v: 1, t: r.type, id: r.id, s: r.season, e: r.episode, at: Math.round(r.time), face, lang: r.lang, model });
   return ctx.state.cache.get(`whoai:${key}`, TTL.aiText, async () => {
-    if (!(await ctx.mdbQuota.take(`${GLOBAL_QUOTA}:${digest(account).slice(0, 24)}`, intEnv('AI_WHO_ACCOUNT_DAILY', ACCOUNT_DAILY_DEFAULT)))) throw new LtError(429, 'ai_quota');
+    const mine = `${GLOBAL_QUOTA}:${digest(account).slice(0, 24)}`;
+    // Le mois d'abord : une question refusée pour le mois ne consomme rien du jour.
+    if (!(await ctx.mdbQuota.take(mine, intEnv('AI_WHO_ACCOUNT_MONTHLY', ACCOUNT_MONTHLY_DEFAULT), 'month'))) throw new LtError(429, 'ai_quota_month');
+    if (!(await ctx.mdbQuota.take(mine, intEnv('AI_WHO_ACCOUNT_DAILY', ACCOUNT_DAILY_DEFAULT)))) throw new LtError(429, 'ai_quota');
     if (!(await ctx.mdbQuota.take(GLOBAL_QUOTA, intEnv('AI_WHO_DAILY_BUDGET', GLOBAL_DAILY_DEFAULT)))) throw new LtError(429, 'ai_quota');
     const raw = await complete(ctx, ai, {
       temperature: 0.3,

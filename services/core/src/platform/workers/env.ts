@@ -54,11 +54,13 @@ export interface WorkerEnv {
   MDBLIST_DAILY_BUDGET?: string;
   /** Budget quotidien global des appels au modèle de la recherche en langage naturel (entier) : absente, 3000 (lt/ai.ts). */
   AI_DESCRIBE_DAILY_BUDGET?: string;
-  /** « Demander à l'IA » en pause (lt/who-ai.ts) : modèle OpenRouter (absent : google/gemini-3.1-flash-lite). */
+  /** « Demander à l'IA » en pause (lt/who-ai.ts) : modèle OpenRouter (absent : google/gemini-4-hydrogen). */
   AI_WHO_MODEL?: string;
   /** Questions à l'IA par compte et par jour (entier) : absente, 5. */
   AI_WHO_ACCOUNT_DAILY?: string;
-  /** Questions à l'IA par jour, tous comptes confondus (entier) : absente, 2000. */
+  /** Questions à l'IA par compte et par mois (entier) : absente, 25 (plafond de 2 € par client et par an). */
+  AI_WHO_ACCOUNT_MONTHLY?: string;
+  /** Questions à l'IA par jour, tous comptes confondus (entier) : absente, 1000. */
   AI_WHO_DAILY_BUDGET?: string;
   /** Bucket R2 du catalogue TV et de l'EPG (alimenté par le Cron Trigger). */
   TV?: R2Bucket;

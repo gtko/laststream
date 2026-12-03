@@ -4,9 +4,15 @@
  * appel amont réel. Le temps est toujours passé en paramètre ou lu par la garde, jamais figé dans ce module.
  */
 
-/** Garde de budget : `take` consomme une unité du jour pour `provider` si le budget le permet (true), sinon refuse (false). */
+/** Période d'un budget : jour UTC (par défaut) ou mois UTC (limite mensuelle par compte de « Demander à l'IA », LAST-1739). */
+export type QuotaPeriod = 'day' | 'month';
+
+/**
+ * Garde de budget : `take` consomme une unité de la période (jour UTC par défaut) pour `provider` si le budget le permet
+ * (true), sinon refuse (false).
+ */
 export interface QuotaGate {
-  take(provider: string, budget: number): Promise<boolean>;
+  take(provider: string, budget: number, period?: QuotaPeriod): Promise<boolean>;
 }
 
 /**
@@ -29,6 +35,16 @@ export function utcDay(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+/** Mois UTC au format AAAA-MM. */
+function utcMonth(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 7);
+}
+
+/** Clé de période d'un budget : AAAA-MM-JJ pour un jour, AAAA-MM pour un mois (les deux se distinguent par leur longueur). */
+export function quotaPeriodKey(ms: number, period: QuotaPeriod = 'day'): string {
+  return period === 'month' ? utcMonth(ms) : utcDay(ms);
+}
+
 /** Millisecondes restantes jusqu'à minuit UTC suivant. */
 export function msUntilNextUtcDay(ms: number): number {
   const date = new Date(ms);
@@ -36,18 +52,19 @@ export function msUntilNextUtcDay(ms: number): number {
 }
 
 /**
- * Garde en mémoire de l'instance (Node, ou Workers sans Durable Object) : un compteur par fournisseur et par jour UTC.
+ * Garde en mémoire de l'instance (Node, ou Workers sans Durable Object) : un compteur par fournisseur et par période UTC.
  * Par instance seulement : le budget partagé entre instances passe par le Durable Object (voir platform/workers).
  */
 export function memoryQuotaGate(now: () => number = Date.now): QuotaGate {
   const counts = new Map<string, { day: string; used: number }>();
   return {
-    take(provider, budget) {
-      const day = utcDay(now());
-      const current = counts.get(provider);
+    take(provider, budget, period = 'day') {
+      const day = quotaPeriodKey(now(), period);
+      const slot = `${period}:${provider}`;
+      const current = counts.get(slot);
       const used = current !== undefined && current.day === day ? current.used : 0;
       if (used + 1 > budget) return Promise.resolve(false);
-      counts.set(provider, { day, used: used + 1 });
+      counts.set(slot, { day, used: used + 1 });
       return Promise.resolve(true);
     },
   };
