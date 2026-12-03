@@ -9,6 +9,7 @@ import { catalogMetas, findCatalog, parseSkip } from './catalog.js';
 import { type RowRuntime, serveRow } from './rows.js';
 import { libresOfDeps } from './libres.js';
 import { describeSearch, personWhy, recommend, vibe } from './ai.js';
+import { whoAi } from './who-ai.js';
 import { editorial } from './editorial.js';
 import { bodyOf, createLtContext, decodeFor, LtError, type LtContext, ltRequest, queryOf, serviceKey } from './context.js';
 import { seriesEpisodes } from './episodes.js';
@@ -348,6 +349,10 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
   lt.post('/person-why', async (c) => sendJson(c, await personWhy(ctx, await configOf(c), bodyOf(c))));
 
   lt.post('/vibe', async (c) => sendJson(c, await vibe(ctx, await configOf(c), bodyOf(c))));
+
+  // « Demander à l'IA » en pause (LAST-1733) : image envoyée à la demande au modèle de vision, réponse en cache partagé ;
+  // limite par compte (jeton de configuration) et budget global quotidien.
+  lt.post('/who-ai', async (c) => sendJson(c, await whoAi(ctx, await configOf(c), tokenOf(c), bodyOf(c))));
 
   // TV : valide la configuration de l'URL ; aucune clé de service requise.
   // Filtres : country, language, category, source, q. Pagination : page, limit (sans les deux : tout le catalogue).

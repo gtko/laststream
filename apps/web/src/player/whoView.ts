@@ -30,6 +30,11 @@ export interface WhoHandlers {
   preview?(work: Work): Promise<TitlePreview>;
   /** Ouvrir le casting complet (panneau Infos). */
   cast(): void;
+  /**
+   * « Demander à l'IA » (LAST-1733) : l'image en pause part, à la demande seulement, chez un modèle de vision, avec le
+   * casting et ce que la reconnaissance locale a vu. Absent : pas de bouton.
+   */
+  askAi?(q: AskAi): Promise<AiAnswer>;
   /** Le calque s'est fermé ; `byUser` : fermé à la main (bouton, Retour), pas par la reprise de la lecture. */
   closed(byUser: boolean): void;
 }
@@ -44,6 +49,50 @@ const PENDING_HINT_MS = 1500;
 
 /** Résumé d'un titre pour la fenêtre posée sur le film : textes déjà traduits, images en adresses complètes. */
 interface TitlePreview { name: string; year: string; tagline: string; overview: string; genres: string[]; minutes: number; seasons: number; vote: number; cert: string; poster: string; backdrop: string }
+
+/** Question « Demander à l'IA » : image réduite (JPEG en data URL) et visages vus par l'app, en fractions de l'image. */
+interface AskAi {
+  image: string;
+  local: { x: number; y: number; w: number; h: number; name: string; pct: number }[];
+  face: { x: number; y: number; w: number; h: number } | null;
+}
+
+/** Réponse du serveur (lt/who-ai.ts). `photo` : portrait TMDB en adresse complète, ajouté par la session. */
+interface AiAnswer {
+  ok: boolean;
+  intro: string;
+  actor?: { id: number | null; name: string; note: string; photo: string; birthday: string | null; deathday: string | null; age: number | null };
+  character?: { name: string; note: string };
+  otherRole?: { title: string; year: number | null } | null;
+  trivia?: string[];
+  model: string;
+}
+
+/** Image envoyée à l'IA : 640 pixels de large au plus, JPEG assez léger pour passer sous la limite du serveur (60 000 caractères). */
+const AI_IMAGE_WIDTH = 640;
+const AI_IMAGE_CHARS = 58000;
+function aiImage(frame: HTMLCanvasElement): string {
+  const scale = Math.min(1, AI_IMAGE_WIDTH / frame.width);
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(frame.width * scale));
+  c.height = Math.max(1, Math.round(frame.height * scale));
+  c.getContext('2d')?.drawImage(frame, 0, 0, c.width, c.height);
+  let url = '';
+  for (const q of [0.72, 0.6, 0.48, 0.36]) {
+    url = c.toDataURL('image/jpeg', q);
+    if (url.length <= AI_IMAGE_CHARS) break;
+  }
+  return url;
+}
+
+/** Nom lisible d'un modèle OpenRouter : « google/gemini-4-hydrogen » devient « Gemini 4 Hydrogen ». */
+function modelName(id: string): string {
+  const base = id.split('/').pop() || id;
+  return base.split(/[-_:]/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+/** Année d'une date TMDB (AAAA-MM-JJ), ou vide. */
+const yearOf = (d: string | null) => (d && /^\d{4}/.test(d) ? d.slice(0, 4) : '');
 
 /** Titre de la filmographie d'un acteur. */
 interface Work { key: string; id: number; type: 'movie' | 'tv'; title: string; year: string; poster: string; posterPath: string; role: string; current: boolean }
@@ -225,6 +274,8 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   let list: Face[] = [];
   let sel = 0;
   let frameSize = { width: 0, height: 0 };
+  /** Image analysée, gardée le temps du calque pour « Demander à l'IA » (jamais envoyée sans le bouton). */
+  let shot: HTMLCanvasElement | null = null;
   let boxes: HTMLButtonElement[] = [];
   /** Filmographies chargées pendant que le calque est ouvert (par acteur). */
   const filmos = new Map<string, { works: Work[] | null; failed: boolean; wait: Promise<void> }>();
@@ -630,8 +681,96 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   /** Premier affichage des résultats : les cadres se verrouillent sur les visages reconnus et le portrait apparaît. */
   let reveal = false;
 
-  /** Panneau du visage choisi. */
+  /** Panneau du visage choisi, puis « Demander à l'IA ». */
   function renderSide() {
+    renderFace();
+    if (!castMode && list[sel] && h.askAi && shot) body.append(askRow());
+  }
+
+  /** Bouton « Demander à l'IA » et ce qu'il envoie, dit en clair. */
+  function askRow(): HTMLElement {
+    const row = el('div', 'lp-who-ask');
+    const b = button('lp-who-btn lp-who-ask-btn', tr('Demander à l’IA'), () => openAi(b));
+    row.append(b, el('p', 'lp-who-ask-note', tr('Envoie cette image à l’IA de Google (Gemini) pour cette question seulement.')));
+    return row;
+  }
+
+  /** Fenêtre de la réponse de l'IA, posée sur le film en pause comme la fiche d'un titre. */
+  function openAi(back: HTMLElement) {
+    if (!h.askAi || !shot) return;
+    closeSheet(false);
+    const scrim = el('div', 'lp-who-sheet-scrim');
+    const box = el('div', 'lp-who-sheet lp-who-ai');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', tr('Réponse de l’IA'));
+    scrim.addEventListener('click', (e) => { if (e.target === scrim) closeSheet(true); });
+    const content = el('div', 'lp-who-ai-body');
+    content.append(el('p', 'lp-who-sheet-text is-loading', tr('L’IA regarde l’image…')));
+    const acts = el('div', 'lp-who-sheet-acts');
+    acts.append(button('lp-who-btn is-ghost', tr('Fermer'), () => closeSheet(true)));
+    box.append(content, acts);
+    scrim.append(box);
+    layer.append(scrim);
+    layer.classList.add('has-sheet');
+    sheet = { node: scrim, back };
+    acts.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    const mine = sheet;
+    const W = frameSize.width || 1, H = frameSize.height || 1;
+    const frac = (b: FaceMatch['box']) => ({ x: b.x / W, y: b.y / H, w: b.width / W, h: b.height / H });
+    const local = list.map((f) => {
+      const c = f.person ? f.match.candidates.find((x) => x.person === f.person) : f.match.candidates[0];
+      return { ...frac(f.match.box), name: f.person ? f.person.name : '', pct: c ? c.likeness : 0 };
+    });
+    const face = list[sel] ? frac(list[sel].match.box) : null;
+    void h.askAi({ image: aiImage(shot), local, face }).then((a) => {
+      if (sheet !== mine) return;
+      content.replaceChildren(...aiAnswer(a));
+      if (a.ok && a.actor && a.actor.id != null) {
+        const id = String(a.actor.id);
+        acts.prepend(button('lp-who-btn is-accent', tr('Page de l’acteur'), () => { close(); h.person(id); }));
+      }
+    }, (e: unknown) => {
+      if (sheet !== mine) return;
+      const quota = !!e && typeof e === 'object' && 'status' in e && (e as { status: unknown }).status === 429;
+      content.replaceChildren(el('p', 'lp-who-sheet-text', quota ? tr('Tu as posé assez de questions à l’IA pour aujourd’hui. Réessaie demain.') : tr('L’IA ne répond pas pour l’instant. Réessaie dans un moment.')));
+    });
+  }
+
+  /** Réponse de l'IA : grande photo de l'acteur, tuiles (personnage, autre rôle, dates), puis l'anecdote. */
+  function aiAnswer(a: AiAnswer): HTMLElement[] {
+    const out: HTMLElement[] = [];
+    if (a.intro) out.push(el('p', 'lp-who-ai-intro', a.intro));
+    if (a.ok && a.actor) {
+      const grid = el('div', 'lp-who-ai-grid');
+      const hero = el('div', 'lp-who-ai-hero');
+      if (a.actor.photo) hero.append(Object.assign(el('img', 'lp-who-ai-photo'), { src: a.actor.photo, alt: '' }));
+      const cap = el('div', 'lp-who-ai-cap');
+      cap.append(el('h2', 'lp-who-ai-name', a.actor.name));
+      if (a.actor.note) cap.append(el('p', '', a.actor.note));
+      hero.append(cap);
+      grid.append(hero);
+      const tile = (cls: string, title: string, sub: string) => {
+        const t = el('div', 'lp-who-ai-tile ' + cls);
+        t.append(el('b', '', title));
+        if (sub) t.append(el('span', '', sub));
+        return t;
+      };
+      if (a.character && a.character.name) grid.append(tile('is-wide', a.character.name, a.character.note));
+      if (a.otherRole) grid.append(tile('', a.otherRole.title + (a.otherRole.year ? ' (' + a.otherRole.year + ')' : ''), tr('Un autre rôle connu')));
+      const born = yearOf(a.actor.birthday), died = yearOf(a.actor.deathday);
+      if (born) {
+        const sub = died ? (a.actor.age != null ? tr('Disparu à {n} ans', { n: a.actor.age }) : '') : (a.actor.age != null ? tr('{n} ans', { n: a.actor.age }) : '');
+        grid.append(tile('', died ? born + ' – ' + died : tr('Né en {y}', { y: born }), sub));
+      }
+      out.push(grid);
+      for (const t of a.trivia || []) out.push(el('p', 'lp-who-ai-trivia', t));
+    }
+    out.push(el('p', 'lp-who-ai-model', tr('Réponse de {model}, elle peut se tromper.', { model: modelName(a.model) })));
+    return out;
+  }
+
+  function renderFace() {
     body.replaceChildren();
     if (castMode) { renderCast(); return; }
     const f = list[sel];
@@ -908,6 +1047,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       let frame: HTMLCanvasElement;
       try {
         frame = await source.grab();
+        shot = frame;
       } catch (e) {
         if (!open) return;
         if (h.auto) { close(); return; }

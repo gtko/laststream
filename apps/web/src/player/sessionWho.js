@@ -7,10 +7,10 @@ import { shellHasFrames } from './shell';
 import { grabMpvFrame } from './mpvFrame.js';
 import { fetchFull } from '../ui/ficheModel.js';
 import { IMG } from '../ui/constants.js';
-import { tmdb } from '../data/lt';
+import { tmdb, whoAi } from '../data/lt';
 import { register, toItem } from '../ui/catalog.js';
 import { inLater, toggleLaterToast } from '../ui/library.js';
-import { t as tr, tn } from '../i18n';
+import { getLocale, t as tr, tn } from '../i18n';
 
 /** Casting complet du titre : celui de la fiche ouverte, sinon celui chargé au lancement (lecture depuis l'accueil, « Reprendre »…). */
 export function playerCast(p) {
@@ -311,6 +311,7 @@ async function startWho(p, auto) {
     title: openTitle,
     preview: previewOf,
     cast: () => S.ui.openPanel('info'),
+    askAi: (q) => askAi(p, at, q),
     closed: () => {
       // Fermé à la main, ou fermé seul faute de visage : pas de nouvelle analyse de la même image (sinon, à chaque
       // évènement du lecteur en pause, le calque se rouvrirait et se refermerait en boucle).
@@ -318,6 +319,33 @@ async function startWho(p, auto) {
       if (S.who && !S.who.open) S.who = null;
     },
   });
+}
+
+/** Langue de la réponse de l'IA : celle de l'interface, au format accepté par le serveur (fr, fr-FR). */
+function aiLanguage() {
+  const raw = String(getLocale() || 'fr').replace('_', '-');
+  const [l, r] = raw.split('-');
+  return r && /^[a-zA-Z]{2}$/.test(r) ? l.toLowerCase() + '-' + r.toUpperCase() : l.toLowerCase().slice(0, 2);
+}
+
+/**
+ * « Demander à l'IA » (LAST-1733) : titre, instant, casting et ce que l'app a vu partent avec l'image réduite ; le portrait
+ * de l'acteur retenu revient en adresse TMDB complète.
+ */
+async function askAi(p, at, q) {
+  const req = p.req || {};
+  const people = await wideCast(p);
+  const a = await whoAi({
+    ...q,
+    tmdbId: req.id, type: req.type, time: at,
+    season: req.type === 'tv' && p.cur ? p.cur.season : undefined,
+    episode: req.type === 'tv' && p.cur ? p.cur.episode : undefined,
+    title: (p.model && p.model.name) || req.name || '',
+    language: aiLanguage(),
+    cast: people.map((c) => ({ id: Number(c.id), name: c.name, role: c.role })),
+  });
+  if (a && a.actor) a.actor.photo = a.actor.profilePath ? IMG('h632', a.actor.profilePath) : '';
+  return a;
 }
 
 /** Résumé d'un titre pour la fenêtre posée sur le film en pause (LAST-1718) : modèle de fiche, partagé avec la page du titre. */

@@ -146,6 +146,12 @@ export const personWhy = (tmdbId: number | string, language = 'fr-FR') =>
 export const vibe = (type: 'movie' | 'tv', tmdbId: number | string, language: string) =>
   postLt<{ words: string[] }>('vibe', { tmdbId: Number(tmdbId), type, language });
 
+/**
+ * « Demander à l'IA » en pause (LAST-1733) : image réduite, casting et visages vus par l'app ; réponse du modèle de vision
+ * complétée par TMDB (lt/who-ai.ts). 429 : limite du jour atteinte.
+ */
+export const whoAi = (body: Record<string, unknown>) => postLt<Json>('who-ai', body, { timeoutMs: 45_000 });
+
 // ---- TV en direct ----
 export interface TvChannel {
   id: string;
