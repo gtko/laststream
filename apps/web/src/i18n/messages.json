@@ -4481,6 +4481,9 @@
  "Descendre {name}": [
   "src/ui/settings-media.js"
  ],
+ "Dessin animé : je ne reconnais aucun personnage avec certitude. Le casting du titre montre les personnages et leurs voix.": [
+  "src/player/sessionWho.js"
+ ],
  "Dessin animé : je ne reconnais pas les visages dessinés. Le casting du titre montre les personnages et leurs voix.": [
   "src/player/sessionWho.js"
  ],
@@ -7101,6 +7104,9 @@
  "Je cherche d’après ta description…": [
   "src/ui/search.js"
  ],
+ "Je cherche les personnages…": [
+  "src/player/whoView.ts"
+ ],
  "Je compare au casting ({done} sur {total})…": [
   "src/player/whoView.ts"
  ],
@@ -7121,6 +7127,9 @@
  ],
  "Je participe": [
   "src/ui/forum.js"
+ ],
+ "Je prépare les personnages ({done} sur {total})…": [
+  "src/player/whoView.ts"
  ],
  "Je regarde qui est à l’écran…": [
   "src/player/whoView.ts"
@@ -7186,6 +7195,9 @@
  ],
  "Journal d’audit": [
   "src/ui/admin/system.js"
+ ],
+ "Joué par {name}": [
+  "src/faces/charRefs.ts"
  ],
  "Jusqu’au {e}": [
   "src/ui/admin/system.js"
@@ -10320,6 +10332,9 @@
   "src/player/whoView.ts"
  ],
  "Pas de certitude (maquillage, profil, pénombre…). Les acteurs qui lui ressemblent le plus :": [
+  "src/player/whoView.ts"
+ ],
+ "Pas de certitude. Les personnages qui lui ressemblent le plus (choisis-le une fois, je le retiens pour la suite) :": [
   "src/player/whoView.ts"
  ],
  "Pas de connexion. Vérifie le réseau puis scanne à nouveau.": [
@@ -15846,6 +15861,7 @@
   "src/ui/taste.js"
  ],
  "Voix : {name}": [
+  "src/faces/charRefs.ts",
   "src/player/whoView.ts"
  ],
  "Volume": [
@@ -17438,6 +17454,16 @@
  ],
  "{n} participant\u0005{n} participants": [
   "src/ui/pick.js"
+ ],
+ "{n} personnage incertain\u0005{n} personnages incertains": [
+  "src/player/whoView.ts"
+ ],
+ "{n} personnage reconnu\u0005{n} personnages reconnus": [
+  "src/player/sessionWho.js",
+  "src/player/whoView.ts"
+ ],
+ "{n} personnage, pas de certitude\u0005{n} personnages, pas de certitude": [
+  "src/player/whoView.ts"
  ],
  "{n} personnages": [
   "src/ui/avatar-studio.js"
