@@ -1,8 +1,10 @@
 /*
  * Page des clés bêta (LAST-1712). Le stock et les demandes passent par l'app (app.laststream.app/user/beta/keys) :
  *   GET  → { open, total, remaining, ttlDays, siteKey }
- *   POST { email, lang, token?, website } → { sent, remaining }, ou { waitlisted: true } quand le stock est vide (liste d'attente)
+ *   POST { email, lang, token?, website, device, fp } → { sent, remaining }, ou { waitlisted: true } quand le stock est vide
  * La clé n'apparaît jamais ici : elle part par e-mail. Les textes viennent de la page (#bk-msgs), donc de sa traduction.
+ * Une clé par personne (LAST-1745) : un identifiant d'appareil (cookie + localStorage) et une empreinte du navigateur
+ * accompagnent la demande ; le serveur ne garde que leur condensé chiffré. L'adresse déjà servie sur cet appareil est retenue.
  */
 (function () {
   'use strict';
@@ -42,6 +44,83 @@
   var totalEl = $('[data-total-n]');
 
   var state = { total: null, remaining: null, open: null, siteKey: null, sent: false, waiting: false, token: '', widget: null };
+
+  /* ---------- Une clé par personne : appareil, empreinte, demande déjà faite ---------- */
+  var DEVICE_KEY = 'ls-beta-device';
+  var SENT_KEY = 'ls-beta-sent';
+  function store(key, value) {
+    try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { /* stockage bloqué */ }
+    return null;
+  }
+  function cookie(name, value) {
+    try {
+      if (value === undefined) {
+        var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+        return m ? decodeURIComponent(m[1]) : null;
+      }
+      document.cookie = name + '=' + encodeURIComponent(value) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+    } catch (e) { /* cookies bloqués */ }
+    return null;
+  }
+  /** Identifiant d'appareil tiré au hasard, gardé à la fois en cookie et en localStorage (l'un restaure l'autre). */
+  function deviceId() {
+    var id = store(DEVICE_KEY) || cookie('ls_beta_dev');
+    if (!id || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) {
+      var bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      id = [].map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }
+    store(DEVICE_KEY, id);
+    cookie('ls_beta_dev', id);
+    return id;
+  }
+  /** Adresse déjà servie sur cet appareil (localStorage, sinon cookie), ou null. */
+  function sentBefore() {
+    return store(SENT_KEY) || cookie('ls_beta_sent');
+  }
+  function rememberSent(address) {
+    store(SENT_KEY, address);
+    cookie('ls_beta_sent', address);
+  }
+  /** Empreinte du navigateur : écran, système, langue, fuseau, rendu graphique et polices, hachés en SHA-256. */
+  function fingerprint() {
+    var parts = [
+      screen.width + 'x' + screen.height + 'x' + screen.colorDepth, window.devicePixelRatio, navigator.platform, navigator.hardwareConcurrency,
+      navigator.deviceMemory, navigator.maxTouchPoints, (navigator.languages || []).join(','), new Date().getTimezoneOffset(),
+    ];
+    try { parts.push(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) { /* ignoré */ }
+    try {
+      var c = document.createElement('canvas');
+      c.width = 240; c.height = 60;
+      var x = c.getContext('2d');
+      x.textBaseline = 'top'; x.font = '16px Arial'; x.fillStyle = '#f60'; x.fillRect(100, 1, 62, 20);
+      x.fillStyle = '#069'; x.fillText('Laststream, une clé 🔑 ∑', 2, 15);
+      x.fillStyle = 'rgba(102,204,0,0.7)'; x.fillText('Laststream, une clé 🔑 ∑', 4, 17);
+      parts.push(c.toDataURL());
+    } catch (e) { /* ignoré */ }
+    try {
+      var gl = document.createElement('canvas').getContext('webgl');
+      var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      if (dbg) parts.push(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL), gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL));
+    } catch (e) { /* ignoré */ }
+    try {
+      var span = document.createElement('span');
+      span.style.cssText = 'position:absolute;left:-9999px;font-size:72px;visibility:hidden';
+      span.textContent = 'mmmmmmmmmmlli';
+      document.body.appendChild(span);
+      var fonts = ['Arial', 'Calibri', 'Cambria', 'Consolas', 'Courier New', 'Georgia', 'Helvetica Neue', 'Menlo', 'Roboto', 'Segoe UI', 'SF Pro Text', 'Tahoma', 'Ubuntu', 'Verdana', 'Noto Sans', 'Comic Sans MS'];
+      fonts.forEach(function (f) { span.style.fontFamily = '"' + f + '",monospace'; parts.push(f + ':' + span.offsetWidth); });
+      document.body.removeChild(span);
+    } catch (e) { /* ignoré */ }
+    if (!window.crypto || !crypto.subtle) return Promise.resolve('');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('|')))
+      .then(function (buf) { return [].map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').slice(0, 32); })
+      .catch(function () { return ''; });
+  }
+  var device = deviceId();
+  var fp = fingerprint();
+  var previous = sentBefore();
+  if (previous) email.value = previous;
 
   /* ---------- Compteur à rouleaux ---------- */
   function odoBuild(digits) {
@@ -287,18 +366,23 @@
     if (submit.disabled) return;
     var address = email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address)) { fail(msg('e-email'), true); return; }
+    // Une clé par appareil : seule l'adresse déjà servie ici peut redemander l'envoi de la sienne.
+    var before = sentBefore();
+    if (before && before.toLowerCase() !== address.toLowerCase()) { email.value = before; fail(msg('e-mine'), true); return; }
     busy(true);
     say('');
     tokenReady().then(function (token) {
       if (state.siteKey && !token) { busy(false); fail(msg('e-captcha')); return null; }
-      var body = { email: address, lang: document.documentElement.lang || 'fr', website: form.elements.website.value };
+      var body = { email: address, lang: document.documentElement.lang || 'fr', website: form.elements.website.value, device: device };
       if (token) body.token = token;
-      return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit' })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j || {} }; }); })
+      return fp.then(function (print) {
+        if (print) body.fp = print;
+        return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit' })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j || {} }; }); })
         .then(function (res) {
           busy(false);
-          if (res.status === 200 && res.body.sent) { sent(address, res.body.remaining); return; }
-          if (res.status === 200 && res.body.waitlisted) { waitlisted(address); load(false); return; }
+          if (res.status === 200 && res.body.sent) { rememberSent(address); sent(address, res.body.remaining); return; }
+          if (res.status === 200 && res.body.waitlisted) { rememberSent(address); waitlisted(address); load(false); return; }
           captchaReset();
           var code = res.body.error;
           if (res.status === 410) { state.full = true; show('bk-sold'); return; }
@@ -306,10 +390,14 @@
           if (code === 'invalid_email') fail(msg('e-email'), true);
           else if (code === 'captcha_failed') fail(msg('e-captcha'));
           else if (code === 'beta_key_used') fail(msg('e-used'), true);
+          else if (code === 'beta_already_claimed') fail(msg('e-dup'));
+          else if (code === 'beta_vpn') fail(msg('e-vpn'));
+          else if (code === 'beta_tor') fail(msg('e-tor'));
           else if (res.status === 429) fail(msg('e-rate'));
           else if (code === 'mail_unavailable') fail(msg('e-mail'));
           else fail(msg('e-any'));
         });
+      });
     }).catch(function () { busy(false); captchaReset(); fail(msg('e-any')); });
   });
 
