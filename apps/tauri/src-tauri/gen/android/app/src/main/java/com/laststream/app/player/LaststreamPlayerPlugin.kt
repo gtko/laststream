@@ -145,6 +145,28 @@ class LaststreamPlayerPlugin : Plugin() {
         call.resolve()
     }
 
+    /** Floutage des scènes sensibles (LAST-1736) : `{ enabled, mode: 'blur'|'hide', fps, reveal }`. */
+    @PluginMethod
+    fun setSensitive(call: PluginCall) {
+        PlayerHub.sensitive = SensitiveConfig(
+            enabled = call.getBoolean("enabled") ?: false,
+            blur = call.getString("mode") != "hide",
+            fps = call.getInt("fps") ?: 3,
+            reveal = call.getBoolean("reveal") ?: false,
+        )
+        main.post { PlayerHub.activity?.refreshSensitive() }
+        call.resolve()
+    }
+
+    /** Décision de la page pour la dernière image `sensitiveFrame` : `{ hidden, label }`. */
+    @PluginMethod
+    fun sensitiveResult(call: PluginCall) {
+        val hidden = call.getBoolean("hidden") ?: false
+        val label = call.getString("label") ?: ""
+        main.post { PlayerHub.activity?.onSensitiveResult(hidden, label) }
+        call.resolve()
+    }
+
     @PluginMethod
     fun setSubtitleDelay(call: PluginCall) {
         val ms = call.getLong("ms") ?: 0L

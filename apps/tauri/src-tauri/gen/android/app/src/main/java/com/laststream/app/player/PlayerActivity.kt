@@ -60,6 +60,7 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     private lateinit var kit: UiKit
     /** « Qui est à l'écran ? » (LAST-1692) : calque des visages et bouton de la barre haute. */
     private lateinit var who: WhoOverlay
+    private lateinit var sensitive: SensitiveOverlay
     private var whoButton: View? = null
     private lateinit var core: PlaybackCore
     private val player: MediaPlayer get() = core.player
@@ -230,6 +231,7 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         try { unregisterReceiver(pipReceiver) } catch (_: Exception) { }
+        if (::sensitive.isInitialized) sensitive.destroy()
         if (PlayerHub.activity === this) PlayerHub.activity = null
         // Fermeture définitive : l'état social (désactivé par défaut) ne doit pas fuiter vers le prochain lecteur ; la réduction en vignette le garde.
         if (!socialResetDone && SocialLogic.shouldResetOnDestroy(isFinishing, handedOff, PlayerHub.socialOverlay === social)) PlayerHub.social = SocialState()
@@ -374,6 +376,8 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
         buildPanel()
         // Filmographie ou casting : pages web ; le lecteur passe d'abord en vignette (rien si c'est impossible ici).
         who = WhoOverlay(this, kit, ui, videoLayout) { event, data -> if (minimize()) { PlayerHub.emit(event, data); true } else false }
+        sensitive = SensitiveOverlay(this, kit, root, videoLayout) { ::core.isInitialized && player.isPlaying }
+        refreshSensitive()
 
         toast = kit.text("", 14f, Tokens.TEXT, 700).apply {
             visibility = View.GONE
@@ -1326,6 +1330,12 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     private fun closeWho() { if (::who.isInitialized) who.close() }
 
     fun onWhoResult(r: WhoResult) { if (::who.isInitialized) who.onResult(r) }
+
+    // ---------- Floutage des scènes sensibles (LAST-1736) ----------
+
+    fun refreshSensitive() { if (::sensitive.isInitialized) sensitive.configure(PlayerHub.sensitive) }
+
+    fun onSensitiveResult(hidden: Boolean, label: String) { if (::sensitive.isInitialized) sensitive.onResult(hidden, label) }
     override fun paused() { showControls() }
     override fun tracksChanged() { if (panelName != null) refreshPanel() }
     override fun durationChanged() { updateMarks() }

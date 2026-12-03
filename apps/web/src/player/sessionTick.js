@@ -34,6 +34,7 @@ import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState.js';
 import { finishAutoSync } from './sessionTracks.js';
 import { syncNative } from './sessionNative.js';
 import { karaokeTick, karaokeNudge, stopKaraoke } from './sessionKaraoke.js';
+import { sensitiveTick, stopSensitive } from './sessionSensitive.js';
 import { t as tr } from '../i18n';
 
 
@@ -128,6 +129,7 @@ export function stopTicks() {
   slowN = 0;
   cueView.forget();
   stopKaraoke();
+  stopSensitive();
 }
 /** Affichage à jour sans attendre la boucle d'interface (arrêtée en pause) : sous-titre après un saut, un choix de piste ou de style. */
 export const nudgeTick = () => loop.nudge();
@@ -160,6 +162,7 @@ function slowTick() {
   if (slowN % MEMORY_EVERY_SLOW_TICKS === 0) logMemory(p);
   friendChipTick(p, st);
   presenceTick(st);
+  sensitiveTick(p, st); // floutage des scènes sensibles (LAST-1736), si le profil l'a activé
   // Bouton « Partager » du clip (LAST-1725) : relu à chaque source chargée, une fois la durée connue.
   if (p.shareFor !== p.mediaUrl && st.duration > 0) { p.shareFor = p.mediaUrl; refreshShareButton(p); }
   if (!loop.running().fast) partyBridge.tick(partyAdapter(p)); // boucle d'interface arrêtée (pause, salon) : c'est la lente qui suit le salon
