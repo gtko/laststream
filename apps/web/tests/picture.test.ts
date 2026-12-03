@@ -6,6 +6,7 @@ import { evalRpn, fragmentSource, parseHooks } from '../src/player/picture/hooks
 import { fitRect } from '../src/player/picture/glPicture';
 import { MpvEngine } from '../src/player/engines.js';
 import { settingsHtml } from '../src/player/panels.js';
+import { enginePictureState, pictureHtml, setEnginePicture, setEngineSplit } from '../src/player/sessionPicture.js';
 import { recordPlayerCapabilities, resetShell } from '../src/player/shell';
 
 const SHADERS = join(__dirname, '../src/player/picture/shaders');
@@ -102,34 +103,34 @@ describe('mpv : profil d’image envoyé à la coque', () => {
 
   it('coque qui ne connaît pas les profils : rien n’est envoyé, état indisponible', async () => {
     const { sent, engine } = setup();
-    await engine.setPicture('film');
+    await setEnginePicture(engine, 'film');
     expect(pictures(sent)).toEqual([]);
-    expect(engine.pictureState()).toBe('unavailable');
+    expect(enginePictureState(engine)).toBe('unavailable');
   });
 
   it('profil envoyé avant loadfile ; Comparer bascule l’image entière', async () => {
     recordPlayerCapabilities({ backends: ['mpv'], picture: true });
     const { sent, engine } = setup();
-    engine.picture = 'anime';
+    await setEnginePicture(engine, 'anime');
     await engine.load({ url: 'http://127.0.0.1:11470/abc/1', startAt: 0, backend: 'mpv' });
     const idxPic = sent.findIndex(([e, a]) => e === 'mpv-set-prop' && (a as unknown[])[0] === 'picture');
     const idxLoad = sent.findIndex(([e, a]) => e === 'mpv-command' && (a as string[])[0] === 'loadfile');
     expect(idxPic).toBeGreaterThanOrEqual(0);
     expect(idxPic).toBeLessThan(idxLoad);
-    expect(engine.pictureState()).toBe('on');
-    engine.setPictureSplit(1);
-    engine.setPictureSplit(0);
-    engine.setPictureSplit(null);
-    await engine.setPicture('modern');
+    expect(enginePictureState(engine)).toBe('on');
+    setEngineSplit(engine, 1);
+    setEngineSplit(engine, 0);
+    setEngineSplit(engine, null);
+    await setEnginePicture(engine, 'modern');
     expect(pictures(sent)).toEqual(['anime', '', 'anime', 'anime', '']);
-    expect(engine.pictureState()).toBe('off');
+    expect(enginePictureState(engine)).toBe('off');
   });
 });
 
 describe('panneau Réglages → Image', () => {
   const base = { source: [], rate: 1, aspect: 'contain', thumbs: true, night: false };
   it('profils, explication et Comparer quand le traitement est actif', () => {
-    const html = settingsHtml({ ...base, picture: { available: true, choice: 'auto', profile: 'film', state: 'on', hint: 'Auto : Film ancien (sorti en 1962).', canCompare: true } });
+    const html = settingsHtml({ ...base, pictureHtml: pictureHtml({ available: true, choice: 'auto', profile: 'film', state: 'on', hint: 'Auto : Film ancien (sorti en 1962).', canCompare: true }) });
     expect(html).toContain('Améliorer l’image');
     expect(html).toContain('data-act="picture" data-key="val" data-val="anime"');
     expect(html).toContain('Auto : Film ancien (sorti en 1962).');
@@ -137,7 +138,7 @@ describe('panneau Réglages → Image', () => {
   });
 
   it('rien si le moteur ne sait pas traiter l’image (Android natif, TV)', () => {
-    const html = settingsHtml({ ...base, picture: { available: false, choice: 'auto', profile: 'modern', state: 'off', hint: '', canCompare: false } });
+    const html = settingsHtml({ ...base, pictureHtml: pictureHtml({ available: false, choice: 'auto', profile: 'modern', state: 'off', hint: '', canCompare: false }) });
     expect(html).not.toContain('Améliorer l’image');
   });
 });

@@ -5665,6 +5665,10 @@
   "other": "{n} words to review"
  },
  "À revoir": "Again",
+ "Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.": "Blurs the synopsis and image of episodes you haven’t watched yet. “Reveal” shows them.",
+ "Masquer les spoilers": "Hide spoilers",
+ "Révéler": "Reveal",
+ "Révéler le résumé de {code}": "Reveal the synopsis of {code}",
  "Améliorer l’image": "Enhance picture",
  "Anime ancien": "Classic anime",
  "Après": "After",

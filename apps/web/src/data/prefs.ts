@@ -70,6 +70,11 @@ export function getSkipPref(name: SkipPrefName): boolean {
 }
 export const setSkipPref = (name: SkipPrefName, enabled: boolean): void => write(skipPrefKey(name), enabled ? '1' : '0');
 
+// ---- Zéro spoiler (LAST-1735) : résumé et vignette des épisodes non vus floutés. Désactivé par défaut ----
+const SPOILERS_KEY = 'laststream.hideSpoilers';
+export const getHideSpoilers = (): boolean => read(SPOILERS_KEY) === '1';
+export const setHideSpoilers = (on: boolean): void => write(SPOILERS_KEY, on ? '1' : '0');
+
 // ---- Lancer la lecture après la bande-annonce (fiche) ----
 const TRAILER_AUTOPLAY_KEY = 'laststream.trailerAutoplay';
 /** Réglage explicite, ou undefined tant qu'il n'a jamais été réglé (le défaut dépend du profil : voir getTrailerAutoplay). */

@@ -8,6 +8,7 @@ import { RATE_CHOICES } from './subsync';
 import { isEpFolded } from './epfold.js';
 import { localDay } from './episodes';
 import { partLabel } from '../data/episodeParts';
+import { getHideSpoilers } from '../data/prefs';
 import '../ui/epStill.js'; // repli des vignettes cassées (écouteur global)
 import { t, intlLocale } from '../i18n';
 
@@ -26,8 +27,8 @@ const opt = (act, data, label, detail, on, extra = '', badges = []) =>
   (detail ? '<span class="lp-opt-detail">' + detail + '</span>' : '') + '</span>' +
   (badges.length ? '<span class="lp-badges">' + badges.map((b) => '<i>' + esc(b) + '</i>').join('') + '</span>' : '') + '</button>';
 
-const seg = (act, key, opts, cur) => '<span class="lp-seg" role="group">' + opts.map(([v, l]) => chip(act, { key, val: v }, esc(l), cur === v)).join('') + '</span>';
-const field = (label, body) => '<div class="lp-field"><span class="lp-field-l">' + esc(label) + '</span>' + body + '</div>';
+export const seg = (act, key, opts, cur) => '<span class="lp-seg" role="group">' + opts.map(([v, l]) => chip(act, { key, val: v }, esc(l), cur === v)).join('') + '</span>';
+export const field = (label, body) => '<div class="lp-field"><span class="lp-field-l">' + esc(label) + '</span>' + body + '</div>';
 
 // ---------- Audio et sous-titres ----------
 
@@ -117,8 +118,10 @@ export function episodesHtml(d) {
     const seenLabel = ep.watched ? t('Marquer comme non vu') : t('Marquer comme vu');
     const seen = ep.aired || ep.watched ? '<button type="button" class="lp-ep-seen' + (ep.watched ? ' is-on' : '') + '" data-act="ep-seen" data-season="' + d.season + '" data-episode="' + ep.episode + '" data-seen="' + (ep.watched ? '0' : '1') + '" title="' + seenLabel + '" aria-label="' + seenLabel + '">' + LI.check + '</button>' : '';
     const folded = !!ep.overview && isEpFolded(d.season, ep.episode);
+    // Zéro spoiler (LAST-1735) : ni vu ni entamé, synopsis et vignette floutés tant que « Plus » ne les déplie pas.
+    const spoil = !!ep.overview && !on && !ep.watched && !(ep.progress > 0) && getHideSpoilers();
     const more = ep.overview ? '<button type="button" class="lp-ep-more" data-season="' + d.season + '" data-episode="' + ep.episode + '" aria-expanded="' + (folded ? 'true' : 'false') + '" aria-label="' + t('Afficher le synopsis complet') + '" title="' + t('Plus') + '">' + LI.mini + '</button>' : '';
-    return '<div class="lp-ep-row' + (on ? ' is-on' : '') + (open ? '' : ' is-soon') + (ep.overview ? ' has-more' : '') + (folded ? ' is-open' : '') + '" data-ep="' + ep.episode + '">' +
+    return '<div class="lp-ep-row' + (on ? ' is-on' : '') + (open ? '' : ' is-soon') + (ep.overview ? ' has-more' : '') + (folded ? ' is-open' : '') + (spoil ? ' is-spoil' : '') + '" data-ep="' + ep.episode + '">' +
       '<button type="button" class="lp-ep" role="menuitem" data-act="episode" data-season="' + d.season + '" data-episode="' + ep.episode + '"' + (open ? '' : ' disabled') + '>' + still +
         '<span class="lp-ep-text"><span class="lp-ep-name"><b>É' + ep.episode + '</b> · ' + (ep.part ? '<span class="lp-ep-part">' + esc(partLabel(ep.part)) + '</span> · ' : '') + (ep.filler ? '<span class="lp-ep-part lp-ep-filler">' + (ep.filler === 'recap' ? t('Récap') : t('Filler')) + '</span> · ' : '') + esc((ep.part ? ep.part.title : ep.name) || t('Épisode {episode}', { episode: ep.episode })) + '</span>' +
         '<span class="lp-ep-meta">' + esc(meta) + '</span>' + (ep.overview ? '<span class="lp-ep-syn">' + esc(ep.overview) + '</span>' : '') + '</span></button>' +
@@ -147,12 +150,6 @@ export function episodesHtml(d) {
 // ---------- Réglages et qualité ----------
 
 /** Image améliorée (LAST-1726) : profil (Auto ou choisi), explication, et Comparer avant / après. */
-function pictureBlock(pic) {
-  return '<div class="lp-pic-set">' + field(t('Améliorer l’image'), seg('picture', 'val', [['auto', t('Auto')], ['anime', t('Anime ancien')], ['film', t('Film ancien')], ['modern', t('Moderne')]], pic.choice)) +
-    '<p class="lp-hint">' + esc(pic.hint) + '</p>' +
-    (pic.canCompare ? '<button type="button" class="lp-more" data-act="picture-compare">' + LI.compare + t('Comparer avant / après') + '</button>' : '') + '</div>';
-}
-
 export function settingsHtml(d) {
   const row = ([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + (typeof v === 'object' ? v.html : esc(v)) + '</dd></div>';
   return head(t('Réglages')) + '<div class="lp-scroll">' +
@@ -162,7 +159,7 @@ export function settingsHtml(d) {
     '<section class="lp-sec"><h3>' + t('Son') + '</h3>' + field(t('Mode nuit'), chip('night', {}, d.night ? t('Activé') : t('Désactivé'), d.night)) +
       '<p class="lp-hint">' + (d.night && d.nightState === 'unavailable' ? t('Indisponible pour cette source dans le navigateur : le son reste normal.') : t('Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.')) + '</p></section>' +
     '<section class="lp-sec"><h3>' + t('Image') + '</h3>' + seg('aspect', 'mode', [['contain', t('Ajuster')], ['cover', t('Remplir')], ['fill', '16:9']], d.aspect) +
-      (d.picture && d.picture.available ? pictureBlock(d.picture) : '') +
+      (d.pictureHtml || '') +
       (d.thumbsAvailable === false ? '' : field(t('Aperçu sur la barre'), chip('thumbs', {}, d.thumbs ? t('Activé') : t('Désactivé'), d.thumbs))) +
       (d.whoAvailable ? field(t('Qui est à l’écran ? à la pause'), chip('whoauto', {}, d.whoAuto ? t('Activé') : t('Désactivé'), d.whoAuto)) : '') +
       (d.autoPipAvailable ? field(t('Image dans l’image automatique'), chip('autopip', {}, d.autoPip ? t('Activée') : t('Désactivée'), d.autoPip)) : '') + '</section>' +

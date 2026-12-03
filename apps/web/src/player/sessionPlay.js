@@ -305,6 +305,7 @@ async function startPlan(p, plan, startAt, stale, cand) {
     p.engine = S.mpv;
     p.mpvBackend = choice.backend; // la réouverture (sessionReopen) recharge avec le même moteur de la coque
     S.ui.video.hidden = true;
+    preparePicture(p, S.mpv, choice.backend);
     await withDeadline(S.mpv.load({ url: media.url, startAt, backend: choice.backend }), ENGINE_LOAD_MS, loadTimeout);
     if (miniState.mini && S.lastMiniRect) S.mpv.setMini(S.lastMiniRect);
   } else {

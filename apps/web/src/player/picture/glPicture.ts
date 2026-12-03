@@ -7,6 +7,7 @@
 
 import type { PictureProfile } from '../picture';
 import { evalRpn, fragmentSource, parseHooks, samplerOf, type HookPass } from './hooks';
+import { routableSource } from '../nightPref';
 import restoreS from './shaders/anime4k/Anime4K_Restore_CNN_S.glsl?raw';
 import upscaleS from './shaders/anime4k/Anime4K_Upscale_CNN_x2_S.glsl?raw';
 import deband from './shaders/Laststream_Deband.glsl?raw';
@@ -334,4 +335,31 @@ export class PictureLayer {
     this.show(false);
     this.canvas.remove();
   }
+}
+
+/** Moteur navigateur vu par l'image améliorée (HtmlEngine d'engines.js). */
+interface HtmlPictureHost {
+  video: HTMLVideoElement;
+  picture: PictureProfile | null;
+  pictureNow: string;
+  pic: PictureLayer | null;
+  emit(event: string): void;
+}
+
+/** Applique le profil du moteur à la source en cours ; hors du moteur pour garder ce code hors du démarrage. */
+export function syncHtmlPicture(e: HtmlPictureHost): string {
+  const v = e.video;
+  const src = v.currentSrc || v.src;
+  if (!e.picture) e.pictureNow = 'off';
+  else if (src && !routableSource(src, v.crossOrigin, globalThis.location ? location.href : '')) e.pictureNow = 'unavailable';
+  else {
+    if (!e.pic) {
+      e.pic = new PictureLayer(v);
+      e.pic.onUnavailable = () => { e.pictureNow = 'unavailable'; e.emit('state'); };
+    }
+    try { e.pictureNow = e.pic.setProfile(e.picture) ? 'on' : 'unavailable'; } catch (_) { e.pictureNow = 'unavailable'; }
+  }
+  if (e.pictureNow !== 'on' && e.pic) e.pic.setProfile(null);
+  e.emit('state');
+  return e.pictureNow;
 }

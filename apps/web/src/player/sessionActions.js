@@ -37,7 +37,7 @@ import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSo
 import { clipOpen, closeClip } from './sessionClip.js';
 import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState.js';
 import { nightStored, storeNight } from './nightPref';
-import { choosePicture, closeCompare, isComparing, openCompare, picturePanel } from './sessionPicture.js';
+import { choosePicture, closeCompare, isComparing, openCompare, pictureHtml, picturePanel } from './sessionPicture.js';
 import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
 import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';
@@ -443,7 +443,7 @@ export function panelData(name) {
       miniAvailable: canMinimize(), miniOnExit: miniOnExitEnabled(storeGet(MINI_ON_EXIT_KEY)),
       canMark: markAllowed(p),
       night: nightStored(), nightState: p.engine.nightState ? p.engine.nightState() : 'off',
-      picture: picturePanel(p),
+      pictureHtml: pictureHtml(picturePanel(p)),
     };
   }
   if (name === 'episodes') {
