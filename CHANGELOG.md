@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.131 – 2026-12-03
+
+- LAST-1732/1733 Qui est à l'écran : scan instantané, morphing recalé, faux visages, Demander à l'IA (#147) — @gtko
+
 ## v1.0.130 – 2026-12-03
 
 - LAST-1731 Réparer la recherche par description (#146) — @gtko
