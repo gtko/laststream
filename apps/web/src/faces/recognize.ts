@@ -17,7 +17,6 @@ import recognitionManifest from '@vladmandic/face-api/model/face_recognition_mod
 import tinyBin from '@vladmandic/face-api/model/tiny_face_detector_model.bin?url';
 import tinyManifest from '@vladmandic/face-api/model/tiny_face_detector_model-weights_manifest.json?url';
 import { autoLevels } from './levels';
-import { shapeOf, type FaceShape } from './morph';
 import { prepareSface, sfacePrint } from './sface';
 import { distance, isProfile, largerPhoto, overlapRatio, plausibleFace, tiles, UNNAMED_MIN_SCORE, type CastPerson, type CastRef, type FaceFound, type FaceSpot } from './match';
 
@@ -207,44 +206,6 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Repères des portraits (par adresse), pour le morphing de la révélation ; oubliés à la fermeture. */
-const photoShapes = new Map<string, { shape: FaceShape; width: number; height: number }>();
-
-/**
- * Luminosité moyenne (0 à 255) de l'ovale du visage, sur une vignette de 24 pixels : le portrait prend ensuite la lumière
- * de la scène pendant le morphing, au lieu de rester une tache claire sur un visage dans l'ombre.
- */
-function ovalLuma(src: CanvasImageSource, oval: FaceShape['oval']): number | undefined {
-  try {
-    const n = 24;
-    const c = document.createElement('canvas');
-    c.width = n;
-    c.height = n;
-    const ctx = c.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return undefined;
-    ctx.drawImage(src, oval.cx - oval.rx, oval.cy - oval.ry, oval.rx * 2, oval.ry * 2, 0, 0, n, n);
-    const d = ctx.getImageData(0, 0, n, n).data;
-    let sum = 0, count = 0;
-    for (let y = 0; y < n; y++) {
-      for (let x = 0; x < n; x++) {
-        const u = (x + 0.5) / n * 2 - 1, v = (y + 0.5) / n * 2 - 1;
-        if (u * u + v * v > 0.6) continue; // cœur du visage : ni cheveux ni fond
-        const i = (y * n + x) * 4;
-        sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-        count++;
-      }
-    }
-    return count ? sum / count : undefined;
-  } catch (_) {
-    return undefined;
-  }
-}
-
-/** Repères d'un portrait déjà analysé (adresse en grande taille, voir largerPhoto), ou null. */
-export function photoShape(url: string): { shape: FaceShape; width: number; height: number } | null {
-  return photoShapes.get(largerPhoto(url)) || null;
-}
-
 /** Photos téléchargées d'avance (voir PREFETCH), le temps d'en calculer l'empreinte. */
 const images = new Map<string, Promise<HTMLImageElement>>();
 
@@ -262,10 +223,6 @@ async function printOfPhoto(url: string): Promise<Float32Array | null> {
       const all = await faceapi.detectAllFaces(img, detector()).withFaceLandmarks();
       const main = all.sort((a, b) => b.detection.box.area - a.detection.box.area)[0];
       if (!main) return null;
-      // Repères du portrait, pour le recaler sur le visage de la vidéo à la révélation (morphing, LAST-1732).
-      const shape = shapeOf(main.landmarks.positions);
-      if (shape) shape.luma = ovalLuma(img, shape.oval);
-      if (shape) photoShapes.set(url, { shape, width: img.naturalWidth || img.width, height: img.naturalHeight || img.height });
       return await printAt(img, main);
     });
   } catch (_) {
@@ -483,8 +440,6 @@ export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal, sp
     const alt = s.orig === s.src ? [] : [await inLane(() => printAt(s.orig, s.f))];
     const face: FaceFound = { box, descriptor, alt, score: s.f.detection.score };
     if (isProfile(s.f.landmarks.positions)) face.profile = true;
-    const shape = shapeOf(s.f.landmarks.positions, s.dx, s.dy);
-    if (shape) { shape.luma = ovalLuma(frame, shape.oval); face.shape = shape; }
     out.push(face);
   }
   return out;
@@ -541,7 +496,6 @@ export async function frameFromJpeg(base64: string): Promise<HTMLCanvasElement> 
 export function forget(): void {
   epoch++;
   readyRefs.clear();
-  photoShapes.clear();
   images.clear();
   photoPrints.clear();
   stillFaces.clear();

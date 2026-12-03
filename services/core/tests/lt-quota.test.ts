@@ -103,6 +103,18 @@ describe('quota : compteur mémoire', () => {
     clock = Date.parse('2026-10-19T00:00:01Z');
     expect(await gate.take('mdblist', 1)).toBe(true);
   });
+
+  it('budget du mois : compté à part du jour, remis à zéro au 1er du mois UTC', async () => {
+    let clock = Date.parse('2026-10-30T12:00:00Z');
+    const gate = memoryQuotaGate(() => clock);
+    expect(await gate.take('ia', 2, 'month')).toBe(true);
+    expect(await gate.take('ia', 1)).toBe(true); // le jour a son propre compteur
+    clock = Date.parse('2026-10-31T12:00:00Z');
+    expect(await gate.take('ia', 2, 'month')).toBe(true);
+    expect(await gate.take('ia', 2, 'month')).toBe(false);
+    clock = Date.parse('2026-11-01T00:00:01Z');
+    expect(await gate.take('ia', 2, 'month')).toBe(true);
+  });
 });
 
 describe('quota : passerelle Workers', () => {
@@ -119,6 +131,8 @@ describe('quota : passerelle Workers', () => {
     const gate = workersQuotaGate(recording as never, () => Date.parse('2026-10-18T23:30:00Z'));
     expect(await gate.take('mdblist', 800)).toBe(true);
     expect(calls).toEqual([['mdblist', '2026-10-18', 800]]);
+    expect(await gate.take('openrouter-who:abc', 25, 'month')).toBe(true);
+    expect(calls.at(-1)).toEqual(['openrouter-who:abc', '2026-10', 25]);
   });
 
   it('erreur du Durable Object : refus (échec fermé), jamais un appel non compté', async () => {

@@ -18,15 +18,54 @@ export interface CueSubs {
   shift2: number;
   rate: number;
   style: unknown;
+  /** mpv en double sous-titre : texte des deux pistes qu'il lit (la page les dessine), null sinon. */
+  mpvText?: readonly [string, string] | null;
 }
 
-/** Cue à montrer pour le premier et le second sous-titre ('' : rien). */
+/** Cues de `cues` (heures de lecture : `start + shift`) qui recouvrent [a, b] pour au moins 40 % de la plus courte. Pur. */
+function overlapping(cues: readonly Cue[], shift: number, a: number, b: number): Cue[] {
+  let lo = 0;
+  let hi = cues.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (cues[mid].start + shift < a - 30) lo = mid + 1; else hi = mid; }
+  const out: Cue[] = [];
+  for (let i = lo; i < cues.length && cues[i].start + shift < b; i++) {
+    const s = cues[i].start + shift;
+    const e = cues[i].end + shift;
+    const ov = Math.min(b, e) - Math.max(a, s);
+    if (ov > 0 && ov >= 0.4 * Math.min(b - a, e - s)) out.push(cues[i]);
+  }
+  return out;
+}
+
+/**
+ * Cue à montrer pour le premier et le second sous-titre ('' : rien). Le second suit le premier : tant qu'une réplique du
+ * premier est affichée, on montre les répliques du second qui lui correspondent (même moment), et elles disparaissent
+ * ensemble. Deux pistes découpées différemment ne donnent plus « tout en français, puis les deux, puis tout en anglais ».
+ */
 export function cueTexts(s: CueSubs, kind: string, time: number): [string, string] {
   const cues = s.native && kind === 'html' ? s.nativeCues ?? [] : s.cues;
   // Le lecteur natif affiche ses sous-titres lui-même ; mpv aussi quand la piste est intégrée.
-  const main = kind === 'native' || (s.native && kind === 'mpv') ? null : activeCue(cues, time, s.offset + s.shift, s.rate);
-  const second = s.secondaryId && !s.native2 && kind !== 'native' ? activeCue(s.cues2, time, s.shift2, 1) : null;
-  return [main ? main.text : '', second ? second.text : ''];
+  const own = !(kind === 'native' || (s.native && kind === 'mpv'));
+  const mpv = kind === 'mpv' && s.mpvText ? s.mpvText : null;
+  if (mpv && s.native) {
+    // Les deux lignes viennent de mpv (pistes intégrées) : la seconde est celle de la piste que la page a chargée, sinon mpv.
+    const second = s.native2 ? mpv[1] : (activeCue(s.cues2, time, s.shift2, 1)?.text ?? '');
+    return [mpv[0], second];
+  }
+  const main = own ? activeCue(cues, time, s.offset + s.shift, s.rate) : null;
+  if (mpv && s.native2) return [main ? main.text : '', mpv[1]];
+  const dual = !!s.secondaryId && !s.native2 && kind !== 'native';
+  if (!dual) return [main ? main.text : '', ''];
+  const rate = s.rate > 0 ? s.rate : 1;
+  const off = s.offset + s.shift;
+  if (main) {
+    const pair = overlapping(s.cues2, s.shift2, main.start * rate + off, main.end * rate + off).slice(0, 2);
+    return [main.text, pair.map((c) => c.text).join('\n')];
+  }
+  // Pas de réplique du premier : le second seul, sauf s'il appartient à une réplique du premier (pas encore ou déjà affichée).
+  const second = activeCue(s.cues2, time, s.shift2, 1);
+  if (!second || (own && overlapping(cues, 0, (second.start + s.shift2 - off) / rate, (second.end + s.shift2 - off) / rate).length)) return ['', ''];
+  return ['', second.text];
 }
 
 export interface CueView {
@@ -51,9 +90,16 @@ export function createCueView(toHtml: (text: string) => string = cueHtml): CueVi
   const html1 = memoHtml(toHtml);
   const html2 = memoHtml(toHtml);
   let shown: { a: string; b: string; style: unknown } | null = null;
+  let held = '';
+  let heldFor = '';
   return {
     render(s, kind, time, push) {
-      const [t1, t2] = cueTexts(s, kind, time);
+      const [t1, t] = cueTexts(s, kind, time);
+      // Texte lu en direct dans mpv : la traduction qui finit avant la réplique apprise reste affichée jusqu'à sa fin.
+      let t2 = t;
+      if (s.mpvText && t1) {
+        if (t2) { held = t2; heldFor = t1; } else if (heldFor === t1) t2 = held;
+      }
       const a = html1(t1);
       const b = html2(t2);
       if (shown && shown.a === a && shown.b === b && shown.style === s.style) return false;

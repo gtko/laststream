@@ -2,7 +2,7 @@
 // maximal, elle s'arrête d'elle-même et propose le casting.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {}, photoShape: () => null }));
+vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));
 const seen: AbortSignal[] = [];
 vi.mock('../src/faces/identify', () => ({
   // Analyse qui ne finit jamais d'elle-même : seul le signal d'arrêt la termine.

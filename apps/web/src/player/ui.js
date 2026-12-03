@@ -837,7 +837,7 @@ export function createPlayerUI(h) {
       const el = q('.lp-subs');
       const dual = !!(htmlText && bottomHtml);
       el.className = 'lp-subs bg-' + style.background + ' c-' + style.color + (dual ? ' is-dual' : '');
-      el.style.bottom = style.position + '%';
+      el.style.setProperty('--subs-pos', style.position + '%');
       el.style.setProperty('--subsize', String(style.size / 100));
       const key = htmlText + '\u0000' + bottomHtml;
       if (el.dataset.html === key) return;

@@ -1,7 +1,7 @@
 // « Qui est à l'écran ? » : un titre de la filmographie s'ouvre en fenêtre par-dessus le film en pause (LAST-1718).
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {}, photoShape: () => null }));
+vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));
 const alice = { id: 1, name: 'Alice', role: 'Reine', photo: 'https://img/a.jpg' };
 vi.mock('../src/faces/identify', () => ({
   identify: async () => ({ found: [{}], matches: [{ box: { x: 10, y: 10, width: 50, height: 50 }, person: alice, likely: false, distance: 0.3, candidates: [{ person: alice, distance: 0.3, likeness: 100 }] }] }),
