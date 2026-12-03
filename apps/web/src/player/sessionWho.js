@@ -171,8 +171,11 @@ const REWARM_MS = 60000;
 
 /** Réglage « Analyser à la pause » (Réglages du lecteur), activé par défaut. */
 const WHO_AUTO_KEY = 'laststream.player.whoAuto';
-/** Pause tenue au moins ce temps avant de lancer l'analyse : une pause éclair ne charge rien. */
-const AUTO_DELAY_MS = 1000;
+/**
+ * Pause tenue au moins ce temps avant de lancer l'analyse : une pause éclair ne lance rien. Court (LAST-1732) : le tracé
+ * des visages doit apparaître presque aussitôt la pause faite.
+ */
+const AUTO_DELAY_MS = 300;
 let autoTimer = 0;
 /** Position de la pause pour laquelle l'analyse est programmée. */
 let autoAt = null;

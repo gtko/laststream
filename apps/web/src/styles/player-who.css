@@ -167,9 +167,33 @@
 .lp-who.is-pending .lp-who-side { bottom: auto; padding: 10px 14px; border-radius: 999px; width: auto; max-width: min(320px, calc(100% - 32px)); pointer-events: none; }
 .lp-who.is-pending .lp-who-body, .lp-who.is-pending .lp-who-foot { display: none; }
 
-/* Morphing (LAST-1727, choisi par gregoire) : le portrait se pose sur le visage, net puis fondu dans l'image ; le cadre se
-   verrouille ensuite. Transform, opacity et filtre sur une petite image : joué par le compositeur. */
-.lp-who-ghost { position: absolute; z-index: 1; pointer-events: none; border-radius: 14px; overflow: hidden; opacity: 0; -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); animation: lp-who-morph 1.4s ease-in-out both; }
-.lp-who-ghost img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@keyframes lp-who-morph { 0% { opacity: 0; transform: scale(1.6); filter: blur(6px); } 35% { opacity: 0.95; transform: scale(1.05); filter: blur(0); } 70% { opacity: 0.6; transform: scale(1); } 100% { opacity: 0; transform: scale(1); filter: blur(1px); } }
-@media (prefers-reduced-motion: reduce) { .lp-who-ghost { display: none; } }
+/* Tracé du scan (LAST-1732) : dès la pause, une ligne fine descend sur chaque visage et révèle le maillage de ses 68
+   repères (fils d'un pixel), puis les traits se dessinent en orange fin. Clip-path, stroke-dashoffset et transform. */
+.lp-who-trace { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.45s ease-out; }
+.lp-who-trace.is-done { opacity: 0; }
+.lp-who-mesh-face { position: absolute; overflow: hidden; }
+.lp-who-mesh, .lp-who-feat { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lp-who-mesh { clip-path: inset(0 0 100% 0); animation: lp-who-unveil 0.6s cubic-bezier(0.3, 0.6, 0.3, 1) var(--d, 0s) both; }
+.lp-who-mesh-lines { fill: none; stroke: #fff; stroke-opacity: 0.26; stroke-width: 0.6; }
+.lp-who-mesh circle { fill: #fff; fill-opacity: 0.85; }
+.lp-who-feat path { fill: none; stroke: #ff7a5c; stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: lp-who-draw 0.7s ease-out calc(var(--d, 0s) + 0.25s) both; }
+/* Ligne de balayage : en bas d'un bloc de la hauteur du visage, qui glisse du haut vers le bas ; elle repasse doucement
+   tant que la comparaison dure. */
+.lp-who-sweep { position: absolute; left: 0; right: 0; top: 0; height: 100%; transform: translateY(-100%); animation: lp-who-sweep 1.8s ease-in-out var(--d, 0s) infinite; }
+.lp-who-sweep::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent); box-shadow: 0 -8px 14px -4px rgba(255, 122, 92, 0.35); }
+@keyframes lp-who-unveil { to { clip-path: inset(0 0 0 0); } }
+@keyframes lp-who-draw { to { stroke-dashoffset: 0; } }
+@keyframes lp-who-sweep { 0% { transform: translateY(-100%); opacity: 1; } 33% { transform: translateY(0); opacity: 1; } 40%, 100% { transform: translateY(0); opacity: 0; } }
+
+/* Morphing (LAST-1727, choisi par gregoire ; recalé en LAST-1732) : le portrait, recalé sur le visage par ses repères et
+   découpé en ovale, arrive un peu plus grand et flou, se cale net, prend la lumière de la scène puis s'efface dans le vrai
+   visage ; le cadre se verrouille ensuite. */
+.lp-who-ghost { position: absolute; z-index: 1; pointer-events: none; overflow: hidden; opacity: 0; animation: lp-who-morph 1.4s ease-in-out both; }
+.lp-who-ghost-img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; animation: lp-who-morph-light 1.4s ease-in-out both; }
+@keyframes lp-who-morph { 0% { opacity: 0; transform: scale(1.12); } 30% { opacity: 0.95; } 45% { transform: scale(1); } 58% { opacity: 0.95; } 100% { opacity: 0; transform: scale(1); } }
+@keyframes lp-who-morph-light { 0% { filter: blur(6px) brightness(var(--k0, 1)); } 40% { filter: blur(0) brightness(var(--k0, 1)); } 85%, 100% { filter: blur(0) brightness(var(--k, 1)); } }
+@media (prefers-reduced-motion: reduce) {
+  .lp-who-ghost { display: none; }
+  .lp-who-mesh, .lp-who-feat path { animation: none; clip-path: none; stroke-dashoffset: 0; }
+  .lp-who-sweep { display: none; }
+}

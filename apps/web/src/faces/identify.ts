@@ -5,7 +5,7 @@
  * supplémentaires que là où elles peuvent changer la réponse.
  */
 import { castPrints, facesIn, learn } from './recognize';
-import { matchFaces, type CastPerson, type CastRef, type FaceFound, type FaceMatch } from './match';
+import { matchFaces, type CastPerson, type CastRef, type FaceFound, type FaceMatch, type FaceSpot } from './match';
 
 /** Acteurs dont on va chercher d'autres photos, au plus, pour l'ensemble des visages incertains. */
 const MAX_EXTRA_PEOPLE = 8;
@@ -25,6 +25,8 @@ export interface IdentifyOptions {
   morePhotos?(person: CastPerson): Promise<{ photos: string[]; stills?: string[] }>;
   /** Étape en cours, pour l'affichage : `faces` (recherche des visages), `cast` (fait / total), `refine`. */
   progress?(step: 'faces' | 'cast' | 'refine', done?: number, total?: number, person?: CastPerson): void;
+  /** Visages sûrs de l'image entière et leurs repères, dès la détection : tracé du scan, avant les empreintes (LAST-1732). */
+  spotted?(faces: FaceSpot[]): void;
   /** Visages trouvés dans l'image, avant la comparaison au casting (cadres de balayage à l'écran). */
   found?(faces: FaceFound[]): void;
   /** Arrête l'analyse (Fermer, reprise, délai dépassé) : la promesse est rejetée par WhoAborted. */
@@ -49,7 +51,7 @@ export function peopleToRefine(matches: FaceMatch[], max = MAX_EXTRA_PEOPLE): Ca
 export async function identify(frame: HTMLCanvasElement, cast: CastPerson[], opts: IdentifyOptions = {}): Promise<Identified> {
   const { signal } = opts;
   opts.progress?.('faces');
-  const found = await facesIn(frame, signal);
+  const found = await facesIn(frame, signal, opts.spotted);
   if (!found.length) return { found, matches: [] };
   opts.found?.(found);
   const total = cast.length;
