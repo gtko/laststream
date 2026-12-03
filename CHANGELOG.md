@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.133 – 2026-12-03
+
+- Mode zéro spoiler : flouter résumés et vignettes des épisodes non vus (LAST-1735) (#151) — @gtko
+- Stabilise le test du saut pendant la pause (Qui est à l'écran) (#150) — @gtko
+
 ## v1.0.132 – 2026-12-03
 
 - LAST-1729 Sous-titres calés sur la voix : karaoké, synchro auto et carnet de mots (#149) — @gtko
