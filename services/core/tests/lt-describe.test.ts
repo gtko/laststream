@@ -9,6 +9,8 @@ let reply: (payload: { messages: { role: string; content: string }[]; reasoning?
 let raw: ((payload: Record<string, unknown>) => Response) | null = null;
 /** Garde de budget simulée : true = appel au modèle permis. */
 let quotaOpen = true;
+/** Limite du compte simulée : true = le compte peut encore chercher aujourd'hui. */
+let accountOpen = true;
 const quotaTakes: { provider: string; budget: number }[] = [];
 
 let upstream: MockUpstream;
@@ -38,7 +40,7 @@ beforeAll(async () => {
       mdblistQuota: {
         take: (provider, budget) => {
           quotaTakes.push({ provider, budget });
-          return Promise.resolve(quotaOpen);
+          return Promise.resolve(provider.includes(':') ? accountOpen : quotaOpen);
         },
       },
     },
@@ -51,6 +53,7 @@ afterAll(async () => {
 
 beforeEach(() => {
   quotaOpen = true;
+  accountOpen = true;
   quotaTakes.length = 0;
   reply = () => ({ items: [] });
   raw = null;
@@ -77,7 +80,10 @@ describe('lt/describe', () => {
     const payload = JSON.parse(upstream.callsTo(OPENROUTER).at(-1)?.body ?? '{}') as { messages: { content: string }[]; max_tokens: number };
     expect(payload.messages[1]?.content).toContain('Description : le film avec le robot qui tombe amoureux, années 80');
     expect(payload.max_tokens).toBeLessThanOrEqual(600);
-    expect(quotaTakes).toEqual([{ provider: 'openrouter-describe', budget: 3000 }]);
+    expect(quotaTakes).toEqual([
+      { provider: expect.stringMatching(/^openrouter-describe:[0-9a-f]{24}$/) as unknown as string, budget: 100 },
+      { provider: 'openrouter-describe', budget: 3000 },
+    ]);
   });
 
   it('met en cache par phrase normalisée : même phrase, casse et ponctuation près, sans nouvel appel ni budget', async () => {
@@ -88,7 +94,7 @@ describe('lt/describe', () => {
     expect(res.status).toBe(200);
     expect(((await res.json()) as { items: unknown[] }).items).toHaveLength(1);
     expect(upstream.callsTo(OPENROUTER).length).toBe(calls);
-    expect(quotaTakes).toHaveLength(1);
+    expect(quotaTakes).toHaveLength(2); // compte + global, une seule fois : le cache ne compte pas
   });
 
   it('budget du jour épuisé : 429 ai_quota, sans appel au modèle', async () => {
@@ -98,6 +104,16 @@ describe('lt/describe', () => {
     expect(res.status).toBe(429);
     expect(await res.json()).toEqual({ error: 'ai_quota' });
     expect(upstream.callsTo(OPENROUTER).length).toBe(calls);
+  });
+
+  it('100 recherches du compte atteintes : 429 ai_quota, sans appel au modèle ni budget global (LAST-1734)', async () => {
+    accountOpen = false;
+    const calls = upstream.callsTo(OPENROUTER).length;
+    const res = await post({ query: 'un film où un chien parle et sauve sa famille' });
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: 'ai_quota' });
+    expect(upstream.callsTo(OPENROUTER).length).toBe(calls);
+    expect(quotaTakes.map((t) => t.provider)).not.toContain('openrouter-describe');
   });
 
   it('phrase trop courte, trop longue ou langue invalide : 400', async () => {

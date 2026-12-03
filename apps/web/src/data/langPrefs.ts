@@ -119,9 +119,8 @@ export function normalizeLangPrefs(x: unknown, base: LangPrefs = DEFAULT_LANG_PR
     audio2: code(o.audio2, base.audio2, [LANG_VO, LANG_NONE]),
     subsOn: typeof o.subsOn === 'boolean' ? o.subsOn : base.subsOn,
     subs: code(o.subs, base.subs, [LANG_MAIN]),
-    // Mode apprentissage retiré de l'interface (LAST-184) : toujours coupé à la lecture, quelle que soit la valeur stockée.
-    // Le moteur (player/langPolicy.ts) le lit encore pour les réglages qu'on lui passe explicitement.
-    learn: false,
+    // Mode apprentissage : retiré en LAST-184, revenu avec le karaoké et le carnet de mots (LAST-1729).
+    learn: typeof o.learn === 'boolean' ? o.learn : base.learn,
     learnLang: code(o.learnLang, base.learnLang),
     ...(Object.fromEntries(GENRE_KINDS.map((k) => [k, normalizeGenre(o[k], base[k])])) as Record<GenreKind, GenrePrefs>),
     ...(typeof o.dubOnly === 'boolean' ? { dubOnly: o.dubOnly } : {}),

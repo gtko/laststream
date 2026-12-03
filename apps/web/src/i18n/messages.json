@@ -581,6 +581,9 @@
  "Active": [
   "src/ui/admin/system.js"
  ],
+ "Active « Karaoké » dans le style des sous-titres, puis touche un mot pendant le film.": [
+  "src/ui/words.js"
+ ],
  "Activer": [
   "src/ui/admin/system.js",
   "src/ui/settings-downloads.js",
@@ -838,6 +841,9 @@
   "src/ui/sharedList.js",
   "src/ui/socialCard.js"
  ],
+ "Ajouter au carnet": [
+  "src/karaoke/wordPopover.ts"
+ ],
  "Ajouter aux favoris": [
   "src/ui/ctxmenu.js"
  ],
@@ -948,6 +954,9 @@
  "Ajoutés récemment": [
   "src/ui/friendLibrary.js"
  ],
+ "Ajout…": [
+  "src/karaoke/wordPopover.ts"
+ ],
  "Ajuster": [
   "src/player/panels.js"
  ],
@@ -1011,6 +1020,9 @@
  ],
  "Analyse de la parole… {seconds} / {target} s de lecture": [
   "src/player/panels.js"
+ ],
+ "Analyse des voix…": [
+  "src/player/sessionTracks.js"
  ],
  "Analyse faite sur ton appareil : l’image n’est ni envoyée ni gardée.": [
   "src/player/whoView.ts"
@@ -1093,6 +1105,7 @@
   "src/player/markbar.ts",
   "src/player/notesView.ts",
   "src/player/panels.js",
+  "src/player/sessionKaraoke.js",
   "src/player/sessionTick.js",
   "src/player/ui.js",
   "src/ui/account-delete.js",
@@ -1265,6 +1278,10 @@
  ],
  "Appliquer à": [
   "src/ui/eveningForm.js"
+ ],
+ "Apprendre une langue": [
+  "src/ui/settings.js",
+  "src/ui/words.js"
  ],
  "Appui long pour réordonner": [
   "src/ui/socialProfile.js"
@@ -1806,6 +1823,9 @@
  "Audio : {label}": [
   "src/player/sessionActions.js"
  ],
+ "Audio dans la langue apprise quand elle existe, avec deux sous-titres : la langue apprise en haut, en karaoké, et ta langue dessous. Touche un mot pour sa traduction, il rejoint ton carnet de révisions.": [
+  "src/ui/settings.js"
+ ],
  "Audio et sous-titres": [
   "src/player/panels.js",
   "src/player/ui.js",
@@ -2087,7 +2107,8 @@
   "src/ui/migration.js"
  ],
  "Bien": [
-  "src/data/ratingSummary.ts"
+  "src/data/ratingSummary.ts",
+  "src/ui/words.js"
  ],
  "Bientôt": [
   "src/player/panels.js",
@@ -2294,12 +2315,18 @@
  "Calé automatiquement : {sign}{v} s{v2}.": [
   "src/player/sessionTracks.js"
  ],
+ "Calé automatiquement sur les voix : {sign}{v} s{v2}.": [
+  "src/player/sessionKaraoke.js"
+ ],
  "Calé sur {name}": [
   "src/player/sessionSocial.js"
  ],
  "Canada": [
   "src/data/prefs.ts",
   "src/ui/discover.js"
+ ],
+ "Carte de révision": [
+  "src/ui/words.js"
  ],
  "Carte du goût": [
   "src/ui/taste.js",
@@ -2972,6 +2999,9 @@
  ],
  "Chargement des téléchargements…": [
   "src/ui/downloads.js"
+ ],
+ "Chargement du carnet…": [
+  "src/ui/words.js"
  ],
  "Chargement du casting…": [
   "src/player/whoView.ts"
@@ -4305,6 +4335,9 @@
  "Dans ta bibliothèque (retirer)": [
   "src/ui/addonFiche.js"
  ],
+ "Dans ton carnet ✓": [
+  "src/karaoke/wordPopover.ts"
+ ],
  "Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.": [
   "src/ui/sourceCatalog.js"
  ],
@@ -4500,6 +4533,9 @@
  ],
  "Devenir ami avec {who} dès mon arrivée": [
   "src/ui/referral-join.js"
+ ],
+ "Difficile": [
+  "src/ui/words.js"
  ],
  "Diffusion TV le {airDate}": [
   "src/player/panels.js"
@@ -5683,6 +5719,9 @@
  "Fable": [
   "src/data/avatars.ts"
  ],
+ "Facile": [
+  "src/ui/words.js"
+ ],
  "Facultatif : URL d’un fichier .xml ou .xml.gz. Lu sur cet appareil, de maintenant à +24 h.": [
   "src/ui/settings-tv.js"
  ],
@@ -6061,6 +6100,9 @@
  ],
  "Flottantes": [
   "src/party/lobbyModel.ts"
+ ],
+ "Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.": [
+  "src/ui/settings.js"
  ],
  "Fluide": [
   "src/sources/badges.ts"
@@ -7229,6 +7271,9 @@
  "J’écoute la scène…": [
   "src/music/musicView.ts"
  ],
+ "Karaoké": [
+  "src/player/panels.js"
+ ],
  "Kaze": [
   "src/data/avatars.ts"
  ],
@@ -7482,6 +7527,9 @@
  ],
  "Langue annoncée par le nom de la release": [
   "src/sources/picker.js"
+ ],
+ "Langue apprise": [
+  "src/ui/settings.js"
  ],
  "Langue audio": [
   "src/ui/settings.js"
@@ -8298,6 +8346,9 @@
  "Les sources n’ont pas pu être chargées. Vérifie que lastAddon répond, puis réessaie.": [
   "src/sources/picker.js"
  ],
+ "Les sous-titres sont déjà calés sur les voix.": [
+  "src/player/sessionTracks.js"
+ ],
  "Les titres de ces genres sortent de l’accueil (films et séries).": [
   "src/ui/homeprefs.js"
  ],
@@ -9004,6 +9055,9 @@
  "Masquer les notes des amis au-delà de ma position": [
   "src/ui/socialProfile.js"
  ],
+ "Masquer les spoilers": [
+  "src/ui/settings.js"
+ ],
  "Masquer son activité": [
   "src/ui/socialCard.js"
  ],
@@ -9357,6 +9411,9 @@
  "Mode TV · Laststream": [
   "src/channels/page.js"
  ],
+ "Mode apprentissage": [
+  "src/ui/settings.js"
+ ],
  "Mode cinéma": [
   "src/player/cinemaView.ts",
   "src/player/playbackSocial.ts",
@@ -9493,6 +9550,15 @@
  "Mon année {year} sur Laststream": [
   "src/ui/retro.js"
  ],
+ "Mon carnet de mots": [
+  "src/ui/words.js"
+ ],
+ "Mon carnet de mots et révisions": [
+  "src/ui/settings.js"
+ ],
+ "Mon carnet de mots · Laststream": [
+  "src/ui/words.js"
+ ],
  "Mon identifiant": [
   "src/ui/socialSidebar.js"
  ],
@@ -9543,6 +9609,9 @@
  "Montré aux utilisateurs pendant la maintenance.": [
   "src/ui/admin/system.js"
  ],
+ "Mot : {w}": [
+  "src/karaoke/wordPopover.ts"
+ ],
  "Mot de passe": [
   "src/ui/account-delete.js",
   "src/ui/admin-dialog.js",
@@ -9586,6 +9655,12 @@
  ],
  "Motif (visible par l’équipe)": [
   "src/ui/forum.js"
+ ],
+ "Mots calés sur la voix par le modèle NeMo Conformer-CTC de NVIDIA (CC BY 4.0), sur ton appareil. Définitions : Wiktionnaire (CC BY-SA 4.0).": [
+  "src/ui/words.js"
+ ],
+ "Mots en surbrillance": [
+  "src/player/panels.js"
  ],
  "Muet": [
   "src/ui/partypanel.js"
@@ -9754,7 +9829,8 @@
   "src/ui/forum.js"
  ],
  "Non": [
-  "src/party/lobbyModel.ts"
+  "src/party/lobbyModel.ts",
+  "src/player/panels.js"
  ],
  "Non défini ici : chaque compte garde son modèle, sinon {DEFAULT_MODEL}.": [
   "src/ui/admin/services.js"
@@ -10368,6 +10444,12 @@
  ],
  "Pas de dates de visionnage sur cet appareil : le graphique apparaît avec l’historique du compte.": [
   "src/ui/stats.js"
+ ],
+ "Pas de définition gardée pour ce mot.": [
+  "src/ui/words.js"
+ ],
+ "Pas de définition trouvée pour ce mot.": [
+  "src/karaoke/wordPopover.ts"
  ],
  "Pas de lien d’installation dans le presse-papiers : copie le lien, puis colle-le dans le champ.": [
   "src/ui/addonConfig.js"
@@ -11544,6 +11626,9 @@
  "Recherche TMDB impossible : {message}": [
   "src/data/migration/runner.ts"
  ],
+ "Recherche dans le Wiktionnaire…": [
+  "src/karaoke/wordPopover.ts"
+ ],
  "Recherche de comptes impossible.": [
   "src/ui/admin-palette.js"
  ],
@@ -12071,6 +12156,9 @@
   "src/ui/tv.js",
   "src/ui/tvPanels.js"
  ],
+ "Retirer du carnet": [
+  "src/ui/words.js"
+ ],
  "Retirer la bannière": [
   "src/ui/socialProfile.js"
  ],
@@ -12152,6 +12240,9 @@
  ],
  "Retour (Échap)": [
   "src/player/ui.js"
+ ],
+ "Retour au carnet": [
+  "src/ui/words.js"
  ],
  "Retour à la liste des amis": [
   "src/ui/socialSidebar.js"
@@ -12251,6 +12342,9 @@
  ],
  "Rien à rembobiner pour {year}": [
   "src/ui/retro.js"
+ ],
+ "Rien à réviser : reviens plus tard.": [
+  "src/ui/words.js"
  ],
  "Rien à tester.": [
   "src/ui/settings.js"
@@ -12754,6 +12848,9 @@
  "Réussis : {ok} · Ignorés : {skipped} · Échoués : {failed} (sur {total})": [
   "src/data/migration/runner.ts"
  ],
+ "Réviser maintenant": [
+  "src/ui/words.js"
+ ],
  "Révocation impossible : réessaie.": [
   "src/ui/household.js"
  ],
@@ -12799,6 +12896,15 @@
  ],
  "Révoqués": [
   "src/ui/admin/users.js"
+ ],
+ "Révéler": [
+  "src/ui/ficheSections.js"
+ ],
+ "Révéler le résumé de {code}": [
+  "src/ui/ficheSections.js"
+ ],
+ "Réécouter la réplique": [
+  "src/ui/words.js"
  ],
  "SALLE ∞": [
   "src/ui/referral-join.js"
@@ -13502,6 +13608,9 @@
  ],
  "Sous-titres hors langue principale": [
   "src/ui/settings.js"
+ ],
+ "Sous-titres recalés sur les voix ({sign}{v} s)": [
+  "src/player/sessionKaraoke.js"
  ],
  "Sous-titres {subLang} activés": [
   "src/player/langPolicy.ts"
@@ -14546,6 +14655,9 @@
  "Ton billet est validé": [
   "src/ui/referral-join.js"
  ],
+ "Ton carnet est vide pour l’instant.": [
+  "src/ui/words.js"
+ ],
  "Ton choix ce soir": [
   "src/ui/pickDuel.js"
  ],
@@ -14693,6 +14805,9 @@
  ],
  "Torznab": [
   "src/ui/settings-sources.js"
+ ],
+ "Touche un mot dans les sous-titres karaoké pour voir son sens et le garder ici. Les révisions te font réentendre la vraie réplique du film, au bon moment pour ne pas l’oublier.": [
+  "src/ui/words.js"
  ],
  "Toujours": [
   "src/party/lobbyModel.ts",
@@ -15794,6 +15909,9 @@
  "Voir le rapport du dernier import": [
   "src/ui/migration.js"
  ],
+ "Voir le sens": [
+  "src/ui/words.js"
+ ],
  "Voir le sujet": [
   "src/ui/feedback.js"
  ],
@@ -15982,6 +16100,12 @@
  "Wikidata": [
   "src/data/imdbResolve.ts",
   "src/ui/credits.js"
+ ],
+ "Wiktionnaire": [
+  "src/karaoke/wordPopover.ts"
+ ],
+ "Wiktionnaire injoignable pour le moment.": [
+  "src/karaoke/wordPopover.ts"
  ],
  "Windows : dans le sélecteur, ouvre « Réseau » puis ton NAS, ou tape \\\\NAS\\partage dans la barre d’adresse.": [
   "src/ui/settings-media.js"
@@ -16396,6 +16520,7 @@
   "src/ui/syncTrakt.js"
  ],
  "et vitesse corrigée": [
+  "src/player/sessionKaraoke.js",
   "src/player/sessionTracks.js"
  ],
  "et {more} autre": [
@@ -17034,6 +17159,9 @@
  "{TITLE_MAX} caractères au maximum.": [
   "src/ui/eveningForm.js"
  ],
+ "{a} / {b}": [
+  "src/ui/words.js"
+ ],
  "{a} ans": [
   "src/ui/profile-editor.js"
  ],
@@ -17363,6 +17491,9 @@
  "{n} canaux": [
   "src/player/tracks.ts"
  ],
+ "{n} carte révisée\u0005{n} cartes révisées": [
+  "src/ui/words.js"
+ ],
  "{n} chaîne": [
   "src/ui/settings-tv.js"
  ],
@@ -17387,6 +17518,9 @@
  "{n} genre exclu\u0005{n} genres exclus": [
   "src/ui/homeprefs.js"
  ],
+ "{n} h": [
+  "src/ui/words.js"
+ ],
  "{n} inscrit\u0005{n} inscrits": [
   "src/ui/forum.js"
  ],
@@ -17405,7 +17539,8 @@
  ],
  "{n} jour\u0005{n} jours": [
   "src/ui/forum.js",
-  "src/ui/previously.js"
+  "src/ui/previously.js",
+  "src/ui/words.js"
  ],
  "{n} jours de séances": [
   "src/ui/retro.js"
@@ -17417,10 +17552,17 @@
   "src/ui/forum.js"
  ],
  "{n} min": [
-  "src/ui/util.js"
+  "src/ui/util.js",
+  "src/ui/words.js"
  ],
  "{n} mois\u0005{n} mois": [
   "src/ui/previously.js"
+ ],
+ "{n} mot dans le carnet\u0005{n} mots dans le carnet": [
+  "src/ui/words.js"
+ ],
+ "{n} mot à réviser\u0005{n} mots à réviser": [
+  "src/ui/words.js"
  ],
  "{n} nouveaux épisodes": [
   "src/ui/tiles.js",
@@ -17959,6 +18101,9 @@
   "src/channels/page.js",
   "src/ui/library.js",
   "src/ui/libraryPage.js"
+ ],
+ "À revoir": [
+  "src/ui/words.js"
  ],
  "À suivre": [
   "src/ui/continue.js"

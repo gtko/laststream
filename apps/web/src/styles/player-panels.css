@@ -131,6 +131,8 @@
 .lp-ep-meta { font-size: 12px; color: var(--dim); font-weight: 600; }
 .lp-ep-syn { font-size: 12.5px; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; transition: height 150ms ease; }
 .lp-ep-row.is-open .lp-ep-syn { display: block; }
+.lp-ep-row.is-spoil:not(.is-open) .lp-ep-syn { filter: blur(4px); user-select: none; }
+.lp-ep-row.is-spoil:not(.is-open) .lp-ep-still img { filter: blur(12px) brightness(0.6); }
 /* Vu : rond plein sur la vignette, toujours visible. Non vu : contour, visible au survol ou au focus de la ligne. */
 .lp-ep-seen { position: absolute; z-index: 1; top: 14px; left: calc(8px + var(--ep-still) - 30px); width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%; background: rgba(12, 11, 17, 0.55); color: var(--text); cursor: pointer; opacity: 0; transition: opacity 150ms ease; }
 .lp-ep-seen svg { width: 13px; height: 13px; }

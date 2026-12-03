@@ -7,7 +7,7 @@ import { DEFAULT_BASE, getBase, getConfig, getCustom, getMode, isAndroidApp, isC
 import { laststreamBase, PUBLIC_PROBE_MS, probeHealth, serverChoiceVisible, switchServer } from '../data/serverMode';
 import { clearCache } from '../data/transport';
 import {
-  BANDWIDTH_PRESETS_MBPS, getUiUpdateAuto, getUiUpdateNotify, setUiUpdateAuto, setUiUpdateNotify, getAutoplay, getBandwidthSetting, getRegion, getSkipPref, getVideoLangSetting, REGIONS, VIDEO_LANGS, setVideoLang,
+  BANDWIDTH_PRESETS_MBPS, getUiUpdateAuto, getUiUpdateNotify, setUiUpdateAuto, setUiUpdateNotify, getAutoplay, getBandwidthSetting, getRegion, getSkipPref, getHideSpoilers, setHideSpoilers, getVideoLangSetting, REGIONS, VIDEO_LANGS, setVideoLang,
   setAutoplay, setBandwidthSetting, getResolutionCap, setResolutionCap, RESOLUTION_CAPS, setRegion, setSkipPref, getTrailerAutoplay, setTrailerAutoplay,
   getPreferredExternal, setExternalPlayer, setPreferredExternal, getDesktopEngine, setDesktopEngine,
 } from '../data/prefs';
@@ -217,7 +217,8 @@ function playbackPanel() {
       switchRow(tr('Passer le récapitulatif'), tr('Saute le « précédemment » quand il est repéré.'), getSkipPref('recap'), 'data-set-pref="skip-recap"') +
       switchRow(tr('Enchaîner l’épisode suivant'), tr('Lance l’épisode suivant à la fin du générique.'), getSkipPref('nextEpisode'), 'data-set-pref="skip-next"') +
       switchRow(tr('Rappel tard le soir'), tr('Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.'), getSkipPref('lateNight'), 'data-set-pref="skip-late"') +
-      switchRow(tr('Passer les épisodes filler (anime)'), tr('L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.'), getSkipPref('filler'), 'data-set-pref="skip-filler"')) +
+      switchRow(tr('Passer les épisodes filler (anime)'), tr('L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.'), getSkipPref('filler'), 'data-set-pref="skip-filler"') +
+      switchRow(tr('Masquer les spoilers'), tr('Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.'), getHideSpoilers(), 'data-set-pref="hide-spoilers"')) +
     downloadsStorageCard();
 }
 
@@ -236,6 +237,10 @@ function audioPanel() {
     card(tr('Sous-titres'),
       switchRow(tr('Sous-titres hors langue principale'), tr('Les active quand l’audio n’est pas dans la langue principale.'), lp.subsOn, 'data-set-pref="lang-subs"') +
       fieldRow(tr('Langue des sous-titres'), tr('Pistes du fichier d’abord, puis sous-titres externes.'), langSelect('lang-subtitles', lp.subs, [[LANG_MAIN, tr('Identique à la langue principale')]], !lp.subsOn)), { attrs: 'data-lang-subs-card' }) +
+    card(tr('Apprendre une langue'),
+      switchRow(tr('Mode apprentissage'), tr('Audio dans la langue apprise quand elle existe, avec deux sous-titres : la langue apprise en haut, en karaoké, et ta langue dessous. Touche un mot pour sa traduction, il rejoint ton carnet de révisions.'), lp.learn, 'data-set-pref="lang-learn"') +
+      fieldRow(tr('Langue apprise'), '', langSelect('lang-learnlang', lp.learnLang, [], !lp.learn)) +
+      '<div class="set-row"><a class="btn btn-ghost" href="#/mots">' + tr('Mon carnet de mots et révisions') + '</a></div>') +
     langRulesCard();
 }
 
@@ -567,19 +572,22 @@ function applyToggle(pref, on) {
   else if (pref === 'skip-next') setSkipPref('nextEpisode', on);
   else if (pref === 'skip-filler') setSkipPref('filler', on);
   else if (pref === 'skip-late') setSkipPref('lateNight', on);
+  else if (pref === 'hide-spoilers') setHideSpoilers(on);
   else if (pref === 'trailer-autoplay') setTrailerAutoplay(on);
   else if (pref === 'dl-wifi' || pref === 'dl-after') applyDownloadToggle(pref, on);
-  else if (pref === 'lang-subs') {
-    setLangPrefs({ subsOn: on });
+  else if (pref === 'lang-subs' || pref === 'lang-learn') {
+    setLangPrefs(pref === 'lang-subs' ? { subsOn: on } : { learn: on });
     syncLangRows();
   } else langRulesToggle(pref, on);
 }
 
-/** La liste de la langue des sous-titres se grise avec son interrupteur. */
+/** Les listes de langue des sous-titres et de la langue apprise se grisent avec leur interrupteur. */
 function syncLangRows() {
   const lp = getLangPrefs();
   const subs = detailEl.querySelector('[data-set-pref="lang-subtitles"]');
+  const learn = detailEl.querySelector('[data-set-pref="lang-learnlang"]');
   if (subs) subs.disabled = !lp.subsOn;
+  if (learn) learn.disabled = !lp.learn;
 }
 
 // ---------- Événements (délégués, limités à la page) ----------
@@ -652,6 +660,7 @@ detailEl.addEventListener('change', (e) => {
   if (p === 'lang-audio') setLangPrefs({ audio: t.value });
   else if (p === 'lang-audio2') setLangPrefs({ audio2: t.value });
   else if (p === 'lang-subtitles') setLangPrefs({ subs: t.value });
+  else if (p === 'lang-learnlang') setLangPrefs({ learnLang: t.value });
   else if (langRulesChange(t)) { /* règles de langue par genre */ }
   else if (p === 'buffer-level') setBufferLevel(t.value);
   else if (p === 'bandwidth') setBandwidthSetting(t.value === 'auto' ? 'auto' : Number(t.value));

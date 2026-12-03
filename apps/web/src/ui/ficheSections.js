@@ -21,7 +21,7 @@ import { observeTiles, posterCard } from './tiles.js';
 import { progressResume, resumePillHTML } from './resume.js';
 import { esc, fmtDate, fmtMin, fmtNum } from './util.js';
 import { fillerKinds, playableSoon } from '../player/episodes';
-import { getVideoLang } from '../data/prefs';
+import { getHideSpoilers, getVideoLang } from '../data/prefs';
 import { t } from '../i18n';
 
 // ---------- Fiche : sections chargées après coup ----------
@@ -142,6 +142,29 @@ function markFillers(list, n, kinds) {
   }
 }
 
+// ---------- Zéro spoiler (LAST-1735) ----------
+/** Épisodes révélés pendant la session (clé titre:saison:épisode) : restent visibles au changement de saison. */
+const revealed = new Set();
+const ovHTML = (ov, sp) => (ov ? '<span class="ep-ov"' + (sp ? ' aria-hidden="true"' : '') + '>' + esc(ov) + '</span>' : '');
+const revealBtn = (sk, code) => '<button type="button" class="ep-reveal" data-reveal="' + esc(sk) + '" aria-label="' + esc(t('Révéler le résumé de {code}', { code })) + '">' + t('Révéler') + '</button>';
+
+// « Révéler », ou appui sur le résumé flouté (sans lancer la lecture) : avant le gestionnaire global (document).
+detailEl.addEventListener('click', (e) => {
+  const el = e.target instanceof Element ? e.target.closest('[data-reveal], .ep.is-spoil .ep-ov') : null;
+  const li = el && el.closest('.ep');
+  const btn = li && li.querySelector('[data-reveal]');
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  revealed.add(btn.dataset.reveal);
+  li.classList.remove('is-spoil');
+  const ov = li.querySelector('.ep-ov');
+  if (ov) ov.removeAttribute('aria-hidden');
+  const back = btn === document.activeElement && li.querySelector('button.ep-main, .soon-bell');
+  btn.remove();
+  if (back && back.focus) back.focus({ preventScroll: true });
+});
+
 export async function loadSeason(m, n, token, wantEp) {
   const list = detailEl.querySelector('#f-eplist');
   if (!list) return;
@@ -169,6 +192,7 @@ export async function loadSeason(m, n, token, wantEp) {
   }
   // Émission en plusieurs parties : « Partie 1/2 » dans la ligne de détails de chaque carte.
   const parts = episodeParts(eps.map((e) => ({ episode: e.episode_number, name: e.name || '' })));
+  const hide = getHideSpoilers();
   list.innerHTML = eps.map((e, idx) => {
     const code = 'É' + e.episode_number;
     const part = parts[idx];
@@ -184,17 +208,20 @@ export async function loadSeason(m, n, token, wantEp) {
     const meta = [part ? partLabel(part) : '', e.runtime ? fmtMin(e.runtime) : '', e.air_date ? fmtDate(e.air_date) : ''].filter(Boolean).join(' · ');
     if (future && !soonPlayable) {
       const real = !isPlaceholderTitle(e.name);
-      return '<li class="ep is-soon" data-ep="' + n + ':' + e.episode_number + '">' +
+      const sp = hide && !revealed.has(sk);
+      return '<li class="ep is-soon' + (sp ? ' is-spoil' : '') + '" data-ep="' + n + ':' + e.episode_number + '">' +
         '<div class="ep-main" role="group" aria-label="' + esc(t('{name}, saison {n}, épisode {episode_number}, {air_date}', { name: m.name, n, episode_number: e.episode_number, air_date: countdownText(e.air_date) })) + '">' +
         soonInnerHTML({ airDate: e.air_date, season: n, episode: e.episode_number, epTitle: e.name, still: e.still_path, backdrop: m.backdropPath, poster: data.poster_path || m.posterPath, logo: m.logo, name: m.name }) +
         '<span class="ep-title">' + esc(code + (real ? ' · ' + e.name : '')) + '</span>' +
         '<span class="ep-meta">' + esc(t('Le {air_date} · Bientôt', { air_date: fmtDate(e.air_date) }) + (e.runtime ? ' · ' + fmtMin(e.runtime) : '')) + '</span>' +
-        (e.overview ? '<span class="ep-ov">' + esc(e.overview) + '</span>' : '') + '</div>' + soonBell(m.key) + '</li>';
+        ovHTML(e.overview, sp) + '</div>' + (sp ? revealBtn(sk, code) : '') + soonBell(m.key) + '</li>';
     }
     // Reprise : pastille et barre d’après la progression ; un épisode vu garde son état « vu » (pastille masquée en CSS).
     const rs = progressResume(userStore.getProgress(m.key, n, e.episode_number));
     const resumeAria = rs && !done ? t(', reprise à {label}', { label: rs.label }) : '';
-    return '<li class="ep' + (done ? ' is-seen' : '') + '" data-ep="' + n + ':' + e.episode_number + '"' + (soonPlayable ? ' data-air="' + esc(e.air_date) + '"' : '') + '>' +
+    // Zéro spoiler (LAST-1735) : épisode ni vu ni entamé, résumé et vignette floutés jusqu'à « Révéler ».
+    const sp = hide && !done && !rs && !revealed.has(sk);
+    return '<li class="ep' + (done ? ' is-seen' : '') + (sp ? ' is-spoil' : '') + '" data-ep="' + n + ':' + e.episode_number + '"' + (soonPlayable ? ' data-air="' + esc(e.air_date) + '"' : '') + '>' +
       '<button type="button" class="ep-main" data-play aria-label="' + esc(t('Lire {code} :', { code }) + ' ' + (e.name || t('Épisode {episode_number}', { episode_number: e.episode_number })) + resumeAria) + '">' +
       '<span class="ep-still' + (img.fallback ? ' is-fb' : '') + '">' + (img.src ? '<img src="' + esc(img.src) + '" alt="" loading="lazy" decoding="async" data-still' + (bgFb ? ' data-fb="' + esc(bgFb) + '"' : '') + '>' : '') +
       '<span class="ep-num" aria-hidden="true">' + esc(code) + '</span>' +
@@ -202,7 +229,7 @@ export async function loadSeason(m, n, token, wantEp) {
       '<span class="ep-bar" aria-hidden="true"><span style="width:' + (done ? 100 : rs ? Math.round(rs.ratio * 100) : 0) + '%"></span></span></span>' +
       '<span class="ep-title">' + esc(code + (isPlaceholderTitle(e.name) ? '' : ' · ' + e.name)) + '</span>' +
       '<span class="ep-meta">' + esc(meta) + (soonPlayable ? ' ' + t('· déjà en ligne ?') : '') + '</span>' +
-      (e.overview ? '<span class="ep-ov">' + esc(e.overview) + '</span>' : '') + '</button>' +
+      ovHTML(e.overview, sp) + '</button>' + (sp ? revealBtn(sk, code) : '') +
       (future ? ''
         : '<button type="button" class="ep-upto" data-upto="' + n + ':' + e.episode_number + '" aria-label="' + esc(t('Marquer comme vu jusqu’à {code}', { code })) + '">' + t('Vu jusqu’ici') + '</button>' +
           '<button type="button" class="ep-seen" data-seen="' + esc(sk) + '" aria-pressed="' + done + '" aria-label="' + esc((done ? t('Marquer comme non vu :') + ' ' : t('Marquer comme vu :') + ' ') + code) + '">' + ICON.check + '</button>' +
