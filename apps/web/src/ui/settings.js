@@ -11,6 +11,7 @@ import {
   setAutoplay, setBandwidthSetting, getResolutionCap, setResolutionCap, RESOLUTION_CAPS, setRegion, setSkipPref, getTrailerAutoplay, setTrailerAutoplay,
   getPreferredExternal, setExternalPlayer, setPreferredExternal, getDesktopEngine, setDesktopEngine,
 } from '../data/prefs';
+import { getSensitive, setSensitive, SENSITIVE_CATEGORIES } from '../data/sensitivePrefs';
 import { testBandwidthKbps, readStoredBandwidth } from '../data/sources';
 import { capHeightOf, capLabel, screenShortSide } from '../sources/resolutionCap';
 import { getBufferLevel, setBufferLevel } from '../player/bufferLevel';
@@ -219,7 +220,29 @@ function playbackPanel() {
       switchRow(tr('Rappel tard le soir'), tr('Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.'), getSkipPref('lateNight'), 'data-set-pref="skip-late"') +
       switchRow(tr('Passer les épisodes filler (anime)'), tr('L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.'), getSkipPref('filler'), 'data-set-pref="skip-filler"') +
       switchRow(tr('Masquer les spoilers'), tr('Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.'), getHideSpoilers(), 'data-set-pref="hide-spoilers"')) +
+    sensitiveCard() +
     downloadsStorageCard();
+}
+
+/** Floutage des scènes sensibles (LAST-1736) : désactivé par défaut, une catégorie à la fois, propre au profil. */
+const SENSITIVE_ROWS = {
+  nudity: () => [tr('Nudité'), tr('Corps nus, scènes de sexe.')],
+  suggestive: () => [tr('Scènes suggestives'), tr('Sous-vêtements, maillots, scènes de lit sans nudité.')],
+  blood: () => [tr('Sang et blessures'), tr('Plaies, sang, scènes gore.')],
+  monster: () => [tr('Monstres'), tr('Créatures et visages effrayants.')],
+};
+function sensitiveCard() {
+  const sp = getSensitive();
+  const rows = SENSITIVE_CATEGORIES.map((c) => {
+    const [label, desc] = SENSITIVE_ROWS[c]();
+    return switchRow(label, desc, sp.categories.includes(c), 'data-set-pref="sensitive-' + c + '"');
+  }).join('');
+  const mode = fieldRow(tr('Masquage'), tr('Flouter garde les couleurs et les formes ; cacher remplace l’image par du noir.'), (id) =>
+    '<select class="set-input" id="' + id + '" data-set-pref="sensitive-mode"><option value="blur"' + (sp.mode === 'blur' ? ' selected' : '') + '>' + esc(tr('Flouter')) + '</option>' +
+    '<option value="hide"' + (sp.mode === 'hide' ? ' selected' : '') + '>' + esc(tr('Cacher')) + '</option></select>');
+  return card(tr('Scènes sensibles'), rows + mode, {
+    desc: tr('Pendant la lecture, l’image est analysée sur ton appareil et floutée dès qu’une scène choisie apparaît. Rien n’est envoyé. Le modèle (31 Mo) se télécharge une seule fois, dès que tu actives une catégorie.'),
+  });
 }
 
 const langOptions = (value, extra) => extra.map(([c, l]) => [c, l]).concat(LANG_CHOICES).map(([c, l]) => '<option value="' + c + '"' + (c === value ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
@@ -573,6 +596,13 @@ function applyToggle(pref, on) {
   else if (pref === 'skip-filler') setSkipPref('filler', on);
   else if (pref === 'skip-late') setSkipPref('lateNight', on);
   else if (pref === 'hide-spoilers') setHideSpoilers(on);
+  else if (pref.startsWith('sensitive-')) {
+    const cat = pref.slice('sensitive-'.length);
+    const sp = getSensitive();
+    setSensitive({ ...sp, categories: on ? [...sp.categories, cat] : sp.categories.filter((c) => c !== cat) });
+    // Première catégorie choisie : le modèle se télécharge tout de suite, la première lecture n'attend pas.
+    if (on && !sp.categories.length) void import('../sensitive/model').then((m) => m.loadSensitiveModel()).catch(() => undefined);
+  }
   else if (pref === 'trailer-autoplay') setTrailerAutoplay(on);
   else if (pref === 'dl-wifi' || pref === 'dl-after') applyDownloadToggle(pref, on);
   else if (pref === 'lang-subs' || pref === 'lang-learn') {
@@ -663,6 +693,7 @@ detailEl.addEventListener('change', (e) => {
   else if (p === 'lang-learnlang') setLangPrefs({ learnLang: t.value });
   else if (langRulesChange(t)) { /* règles de langue par genre */ }
   else if (p === 'buffer-level') setBufferLevel(t.value);
+  else if (p === 'sensitive-mode') setSensitive({ ...getSensitive(), mode: t.value === 'hide' ? 'hide' : 'blur' });
   else if (p === 'bandwidth') setBandwidthSetting(t.value === 'auto' ? 'auto' : Number(t.value));
   else if (p === 'max-resolution') {
     setResolutionCap(t.value);
