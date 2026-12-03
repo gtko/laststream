@@ -137,6 +137,14 @@ export interface AvatarAssets {
   serve(request: Request, key: string): Promise<Response | null>;
 }
 
+/**
+ * Films libres du mode démo (LAST-1751), servis sous /demo/media/<fichier> : vidéo MP4 et sous-titres. `file` est le nom
+ * déjà validé par la route. Renvoie la réponse (200, 206 pour une plage, 304), ou null si le fichier n'existe pas.
+ */
+export interface DemoMedia {
+  serve(request: Request, file: string): Promise<Response | null>;
+}
+
 /** Ensemble des services de plateforme. */
 export interface Platform {
   readonly env: RuntimeEnv;
@@ -184,4 +192,6 @@ export interface Platform {
    * sinon relais vers LASTADDON_PUBLIC_URL). Absent : /avatars/* répond 404.
    */
   avatarAssets?: AvatarAssets;
+  /** Films libres du mode démo (Workers : bucket R2 laststream-app-files, clés demo/). Absent : /demo/media/* répond 404. */
+  demoMedia?: DemoMedia;
 }

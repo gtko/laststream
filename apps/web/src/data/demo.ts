@@ -3,6 +3,7 @@ import { auth } from './auth';
 import { encodeConfig } from './configApi';
 import { PUBLIC_BASE, useMemorySettings } from './config';
 import { getServedOrigin } from './serverMode';
+import { seedDemoContent } from './demoMedia';
 import { LocalUserStore, PROFILES_KEY, PROFILE_CURRENT_KEY, setUserStore, type Profile } from './userStore';
 import { t } from '../i18n';
 
@@ -14,7 +15,7 @@ import { t } from '../i18n';
  *    ni la session ni les préférences d'un vrai utilisateur ne sont lues ou modifiées ;
  *  - garde réseau en liste blanche : vers le serveur, seulement les GET du catalogue public (/lt/tmdb, meta, top10, tv/channels...)
  *    et les fichiers statiques de l'app ; flux, sources, comptes, profils, invitations, parties et écritures sont refusés ;
- *  - lecture désactivée (voir `DEMO_BLOCKED_MSG`).
+ *  - lecture limitée aux films libres de la démo (voir demoMedia.ts), sinon `DEMO_FREE_ONLY_MSG`.
  */
 
 export { detectDemo };
@@ -36,8 +37,8 @@ export const DEMO_PROFILES: Profile[] = [
 
 /** Routes lt publiques du catalogue (les seules données autorisées vers le serveur ; `editorial` : collections de la semaine, sans donnée personnelle). */
 const LT_READ = /^\/[^/]+\/lt\/(?:editorial|tmdb\/[^/]+(?:\/[^/]+)*|top10\/[^/]+|mdblist\/[^/]+\/[^/]+|tvdb\/series\/[^/]+|series\/[^/]+\/episodes|meta\/[^/]+\/[^/]+|health|tv\/(?:channels|facets|epg))$/;
-/** Fichiers statiques de l'application (build) : racine, ou dossiers publics connus. */
-const STATIC = /^\/(?:(?:assets|app|badges|icons)\/[^/][^?#]*|[\w.-]+\.(?:js|mjs|css|png|svg|ico|webp|jpe?g|woff2?|json|webmanifest|map|html|txt|wasm)|)$/;
+/** Fichiers statiques de l'application (build) : racine, ou dossiers publics connus ; /demo/media : films libres de la démo. */
+const STATIC = /^\/(?:(?:assets|app|badges|icons|demo\/media)\/[^/][^?#]*|[\w.-]+\.(?:js|mjs|css|png|svg|ico|webp|jpe?g|woff2?|json|webmanifest|map|html|txt|wasm)|)$/;
 /** Serveur de développement Vite (modules, HMR) : seulement avec `dev`. */
 const DEV_STATIC = /^\/(?:src|@vite|@fs|@id|@react-refresh|node_modules|__vite_ping)(?:\/|$)/;
 /** Chemins aux détours classiques (double barre, point-point, séparateurs encodés) : refusés vers le serveur. */
@@ -155,6 +156,12 @@ export async function startDemo(): Promise<boolean> {
   auth.profiles = DEMO_PROFILES;
   auth.profile = wanted;
   installGuard([base, location.origin], dev && local);
+  // Tournage : `whoauto=0` coupe l'ouverture automatique de « Qui est à l'écran ? » à la pause (le bouton reste).
+  if (new URLSearchParams(location.search).get('whoauto') === '0') {
+    try { globalThis.localStorage.setItem('laststream.player.whoAuto', '0'); } catch { /* stockage en mémoire */ }
+  }
+  // Faux contenus (Reprendre, Ma liste, À regarder plus tard, notes) : 3 s au plus, l'accueil s'affiche même sans affiches.
+  await Promise.race([seedDemoContent(mem).catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]);
   // `#/demo` n'est pas une route de l'application : le hash est vidé (`?demo=1` reste dans l'URL).
   if (/^#\/?demo/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (document.body) paintBanner(); else document.addEventListener('DOMContentLoaded', paintBanner, { once: true });
