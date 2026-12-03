@@ -78,10 +78,10 @@ export function probLevels(probs: Float32Array, seconds: number, t0: number): Le
 
 /** Niveaux de la voix déjà mesurés, par tranche de 20 s alignée (clé : début de la tranche) : une autre version du sous-titre
  * ou une vérification plus tard réutilise le son déjà décodé sans le relire. Un cache par détecteur (énergie ou modèle). */
-export type VoiceCache = Map<number, LevelSample[]>;
+type VoiceCache = Map<number, LevelSample[]>;
 
 /** Détecteur de voix par le modèle : son à 16 kHz → probabilité de parole par trame. */
-export type SpeechDetector = (pcm16k: Float32Array) => Promise<Float32Array>;
+type SpeechDetector = (pcm16k: Float32Array) => Promise<Float32Array>;
 
 export interface VoiceOptions {
   signal?: AbortSignal;
