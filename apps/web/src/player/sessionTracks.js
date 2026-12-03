@@ -374,7 +374,8 @@ function initialSync(track) {
   const s = p.subs;
   const [file, sub] = s.syncKey.split('#');
   const saved = getSubSync(file, sub);
-  s.syncSaved = !!saved;
+  // Calage gardé tel quel s'il vient de la main ou de la synchro actuelle ; un ancien calage automatique est appliqué puis refait.
+  s.syncSaved = !!saved && (saved.by === 'hand' || saved.by === 'auto2');
   if (saved) {
     s.offset = saved.offset;
     s.rate = saved.rate;
@@ -394,11 +395,12 @@ function initialSync(track) {
   void track;
 }
 
-export function saveSync() {
+/** Mémorise le calage du sous-titre ; `by` : 'auto2' pour la synchro par le son, sinon réglage à la main. */
+export function saveSync(by = 'hand') {
   const s = S.P.subs;
   if (!s.syncKey) return;
   const [file, sub] = s.syncKey.split('#');
-  setSubSync(file, sub, { offset: s.offset, rate: s.rate });
+  setSubSync(file, sub, { offset: s.offset, rate: s.rate, by });
 }
 
 // ---------- Synchronisation automatique (parole ↔ sous-titres) ----------
@@ -449,7 +451,7 @@ export function finishAutoSync() {
     p.subs.offset = Math.round((res.offset - p.subs.shift) * 10) / 10;
     p.subs.rate = res.rate;
     p.subs.rateId = (RATE_CHOICES.find((r) => Math.abs(r.ratio - res.rate) < 1e-4) || RATE_CHOICES[0]).id;
-    saveSync();
+    saveSync('auto2');
     const sign = p.subs.offset > 0 ? '+' : '';
     p.subs.sync = { state: 'idle', message: tr('Calé automatiquement : {sign}{v} s{v2}.', { sign, v: p.subs.offset.toFixed(1).replace('.', ','), v2: (res.rate !== 1 ? ' ' + tr('et vitesse corrigée') : '') }) };
     S.ui.toast(tr('Sous-titres calés ({sign}{v} s)', { sign, v: p.subs.offset.toFixed(1).replace('.', ',') }), 4000);
