@@ -17,8 +17,9 @@ import recognitionManifest from '@vladmandic/face-api/model/face_recognition_mod
 import tinyBin from '@vladmandic/face-api/model/tiny_face_detector_model.bin?url';
 import tinyManifest from '@vladmandic/face-api/model/tiny_face_detector_model-weights_manifest.json?url';
 import { autoLevels } from './levels';
+import { shapeOf, type FaceShape } from './morph';
 import { prepareSface, sfacePrint } from './sface';
-import { distance, isProfile, largerPhoto, overlapRatio, tiles, type CastPerson, type CastRef, type FaceFound } from './match';
+import { distance, isProfile, largerPhoto, overlapRatio, plausibleFace, tiles, UNNAMED_MIN_SCORE, type CastPerson, type CastRef, type FaceFound, type FaceSpot } from './match';
 
 /** Visage trop petit dans l'image (pixels) : empreinte peu fiable, on l'ignore. */
 const MIN_FACE_PX = 36;
@@ -35,6 +36,11 @@ const TILE_UNTIL = 4;
  * laisse passer ne ressemblent à aucun acteur : ils restent « non identifiés », sans nom inventé.
  */
 const detector = () => new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35, maxResults: 12 });
+/**
+ * Seuil plus strict sur les tuiles (plans larges) : vu de près, un motif du décor ressemble vite à un petit visage
+ * (tapisserie de Maman, j'ai raté l'avion, LAST-1732).
+ */
+const tileDetector = () => new faceapi.SsdMobilenetv1Options({ minConfidence: 0.6, maxResults: 12 });
 /** Second détecteur, plus léger, quand le premier ne trouve rien (il voit mieux certains visages maquillés). */
 const fallbackDetector = () => new faceapi.TinyFaceDetectorOptions({ inputSize: 608, scoreThreshold: 0.5 });
 /** Photos par acteur au plus (profil TMDB + autres profils) : plus d'angles, au prix d'un calcul plus long. */
@@ -201,6 +207,44 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
+/** Repères des portraits (par adresse), pour le morphing de la révélation ; oubliés à la fermeture. */
+const photoShapes = new Map<string, { shape: FaceShape; width: number; height: number }>();
+
+/**
+ * Luminosité moyenne (0 à 255) de l'ovale du visage, sur une vignette de 24 pixels : le portrait prend ensuite la lumière
+ * de la scène pendant le morphing, au lieu de rester une tache claire sur un visage dans l'ombre.
+ */
+function ovalLuma(src: CanvasImageSource, oval: FaceShape['oval']): number | undefined {
+  try {
+    const n = 24;
+    const c = document.createElement('canvas');
+    c.width = n;
+    c.height = n;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return undefined;
+    ctx.drawImage(src, oval.cx - oval.rx, oval.cy - oval.ry, oval.rx * 2, oval.ry * 2, 0, 0, n, n);
+    const d = ctx.getImageData(0, 0, n, n).data;
+    let sum = 0, count = 0;
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const u = (x + 0.5) / n * 2 - 1, v = (y + 0.5) / n * 2 - 1;
+        if (u * u + v * v > 0.6) continue; // cœur du visage : ni cheveux ni fond
+        const i = (y * n + x) * 4;
+        sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+        count++;
+      }
+    }
+    return count ? sum / count : undefined;
+  } catch (_) {
+    return undefined;
+  }
+}
+
+/** Repères d'un portrait déjà analysé (adresse en grande taille, voir largerPhoto), ou null. */
+export function photoShape(url: string): { shape: FaceShape; width: number; height: number } | null {
+  return photoShapes.get(largerPhoto(url)) || null;
+}
+
 /** Photos téléchargées d'avance (voir PREFETCH), le temps d'en calculer l'empreinte. */
 const images = new Map<string, Promise<HTMLImageElement>>();
 
@@ -217,7 +261,12 @@ async function printOfPhoto(url: string): Promise<Float32Array | null> {
       // Plusieurs visages sur la photo (rare) : on garde le plus grand, celui de l'acteur.
       const all = await faceapi.detectAllFaces(img, detector()).withFaceLandmarks();
       const main = all.sort((a, b) => b.detection.box.area - a.detection.box.area)[0];
-      return main ? await printAt(img, main) : null;
+      if (!main) return null;
+      // Repères du portrait, pour le recaler sur le visage de la vidéo à la révélation (morphing, LAST-1732).
+      const shape = shapeOf(main.landmarks.positions);
+      if (shape) shape.luma = ovalLuma(img, shape.oval);
+      if (shape) photoShapes.set(url, { shape, width: img.naturalWidth || img.width, height: img.naturalHeight || img.height });
+      return await printAt(img, main);
     });
   } catch (_) {
     return null;
@@ -382,29 +431,40 @@ function leveled(frame: HTMLCanvasElement): HTMLCanvasElement {
  * niveaux corrigés (scènes sombres) ; l'empreinte est prise sur celle-ci et sur l'image d'origine, la comparaison retient
  * la plus proche (une image bien exposée n'est pas abîmée par la correction).
  */
-export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal): Promise<FaceFound[]> {
+export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal, spotted?: (faces: FaceSpot[]) => void): Promise<FaceFound[]> {
   await prepare();
   check(signal);
   const input = leveled(frame);
   // Visage repéré et l'image (entière ou tuile) où il l'a été, avec le décalage de cette image dans l'image entière.
   type Spot = { f: Located; src: HTMLCanvasElement; orig: HTMLCanvasElement; dx: number; dy: number };
   const spots: Spot[] = [];
-  const whole = await inLane(async () => faceapi.detectAllFaces(input, detector()).withFaceLandmarks());
+  // Repères qui ne dessinent pas un visage humain (motif, objet) : écartés avant tout calcul d'empreinte (LAST-1732).
+  const real = (f: Located) => plausibleFace(f.landmarks.positions, f.detection.box);
+  const whole = (await inLane(async () => faceapi.detectAllFaces(input, detector()).withFaceLandmarks())).filter(real);
   for (const f of whole) spots.push({ f, src: input, orig: frame, dx: 0, dy: 0 });
+  // Scan instantané (LAST-1732) : les visages sûrs de l'image entière sont tracés tout de suite, avant les tuiles et les
+  // empreintes ; le nom arrive ensuite dans le cadre déjà posé.
+  if (spotted) {
+    const sure = whole.filter((f) => f.detection.score >= UNNAMED_MIN_SCORE).map((f) => {
+      const b = f.detection.box;
+      return { box: { x: b.x, y: b.y, width: b.width, height: b.height }, points: f.landmarks.positions.map((q) => [q.x, q.y] as [number, number]) };
+    });
+    if (sure.length) spotted(sure);
+  }
   // Plan large : petits visages cherchés tuile par tuile (LAST-1717).
   if (whole.length < TILE_UNTIL) {
     for (const t of tiles(input.width, input.height)) {
       check(signal);
       const src = cropOf(input, t);
       const orig = input === frame ? src : cropOf(frame, t);
-      const found = await inLane(async () => faceapi.detectAllFaces(src, detector()).withFaceLandmarks());
-      for (const f of found) spots.push({ f, src, orig, dx: t.x, dy: t.y });
+      const found = await inLane(async () => faceapi.detectAllFaces(src, tileDetector()).withFaceLandmarks());
+      for (const f of found.filter(real)) spots.push({ f, src, orig, dx: t.x, dy: t.y });
     }
   }
   check(signal);
   if (!spots.length) {
     const found = await inLane(async () => faceapi.detectAllFaces(input, fallbackDetector()).withFaceLandmarks());
-    for (const f of found) spots.push({ f, src: input, orig: frame, dx: 0, dy: 0 });
+    for (const f of found.filter(real)) spots.push({ f, src: input, orig: frame, dx: 0, dy: 0 });
   }
   // Un visage vu sur l'image entière et sur une tuile (ou sur deux tuiles) : l'image entière d'abord (une tuile peut
   // couper un grand visage), puis la détection la plus sûre.
@@ -421,8 +481,10 @@ export async function facesIn(frame: HTMLCanvasElement, signal?: AbortSignal): P
     if (box.width < MIN_FACE_PX || box.height < MIN_FACE_PX) continue;
     const descriptor = await inLane(() => printAt(s.src, s.f));
     const alt = s.orig === s.src ? [] : [await inLane(() => printAt(s.orig, s.f))];
-    const face: FaceFound = { box, descriptor, alt };
+    const face: FaceFound = { box, descriptor, alt, score: s.f.detection.score };
     if (isProfile(s.f.landmarks.positions)) face.profile = true;
+    const shape = shapeOf(s.f.landmarks.positions, s.dx, s.dy);
+    if (shape) { shape.luma = ovalLuma(frame, shape.oval); face.shape = shape; }
     out.push(face);
   }
   return out;
@@ -479,6 +541,7 @@ export async function frameFromJpeg(base64: string): Promise<HTMLCanvasElement> 
 export function forget(): void {
   epoch++;
   readyRefs.clear();
+  photoShapes.clear();
   images.clear();
   photoPrints.clear();
   stillFaces.clear();

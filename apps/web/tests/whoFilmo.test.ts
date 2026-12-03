@@ -1,7 +1,7 @@
 // « Qui est à l'écran ? » : la filmographie s'affiche dans le panneau, sans quitter le film (LAST-1706).
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));
+vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {}, photoShape: () => null }));
 const alice = { id: 1, name: 'Alice', role: 'Reine', photo: 'https://img/a.jpg' };
 const bob = { id: 2, name: 'Bob', role: 'Roi', photo: 'https://img/b.jpg' };
 const face = (x: number, person: typeof alice) => ({ box: { x, y: 10, width: 50, height: 50 }, person, likely: false, distance: 0.3, candidates: [{ person, distance: 0.3, likeness: 100 }] });

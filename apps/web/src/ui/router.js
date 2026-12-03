@@ -54,6 +54,7 @@ const lazy = {
   calendar: lazyView('calendar', () => import('./calendarPage.js')),
   forum: lazyView('forum', () => import('./forum.js')),
   pick: lazyView('pick', () => import('./pick.js')),
+  words: lazyView('words', () => import('./words.js')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
 let navToken = 0;
@@ -82,6 +83,7 @@ const teardownPartyJoin = () => loaded.partyjoin?.teardownPartyJoin();
 const teardownForum = () => loaded.forum?.teardownForum();
 const teardownPick = () => loaded.pick?.teardownPick();
 const teardownRetro = () => loaded.retro?.teardownRetro();
+const teardownWords = () => loaded.words?.teardownWords();
 
 /** Page d'addon ouverte (catalogue ou fiche) : son `destroy()` est appelé en la quittant (voir teardownAddonView). */
 let addonView = null;
@@ -118,6 +120,7 @@ export function showView(r) {
   else if (r.kind === 'hidden') open(lazy.hidden, (m) => m.showHidden());
   else if (r.kind === 'stats') open(lazy.stats, (m) => m.showStats());
   else if (r.kind === 'taste') open(lazy.taste, (m) => m.showTaste());
+  else if (r.kind === 'words') open(lazy.words, (m) => m.showWords());
   else if (r.kind === 'retro') open(lazy.retro, (m) => m.showRetro(r.year, r.month));
   else if (r.kind === 'friends') openSidebar();
   else if (r.kind === 'friend') open(lazy.friendLibrary, (m) => m.showFriendLibrary(r.id));
@@ -196,6 +199,7 @@ function parseRouteRaw() {
   if (h === '#/hidden') return { kind: 'hidden' };
   if (h === '#/stats') return { kind: 'stats' };
   if (h === '#/gout') return { kind: 'taste' };
+  if (h === '#/mots') return { kind: 'words' };
   r = /^#\/retro(?:\/(20\d\d)(?:-(0[1-9]|1[0-2]))?)?$/.exec(h);
   if (r) return { kind: 'retro', year: r[1] ? Number(r[1]) : 0, month: r[2] ? Number(r[2]) : 0 };
   if (h === '#/friends') return { kind: 'friends' };
@@ -261,6 +265,7 @@ export function route() {
   teardownForum(); // forum quitté : un chargement en cours n'affiche plus rien
   teardownPick(); // choisir pour moi : relève des séances et bande-annonce arrêtées
   teardownRetro(); // rétrospective quittée : écrans plein écran fermés
+  teardownWords(); // carnet de mots quitté : extrait sonore arrêté
   if (r) {
     stopHomeLive(); // accueil masqué par la vue ouverte : pas de resynchronisation ni d'écouteurs d'accueil pendant ce temps
     if (!state.inDetail) {

@@ -121,7 +121,6 @@
 .lp-subs.is-dual > .lp-sub-top { font-size: 0.78em; font-style: italic; font-weight: 500; margin-bottom: 2px; }
 .lp-subs.is-dual.c-white > .lp-sub-top { color: #bcdcff; }
 .lp-subs.is-dual.c-yellow > .lp-sub-top { color: #ffd27a; }
-
 /* Boutons de saut, carte épisode suivant, reprise */
 .lp-skip {
   position: absolute; right: clamp(20px, 4vw, 64px); bottom: 132px; z-index: 5; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px;
