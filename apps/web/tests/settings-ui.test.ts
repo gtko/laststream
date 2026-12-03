@@ -250,12 +250,14 @@ describe('panneau « Audio et sous-titres »', () => {
     change(sel('lang-audio2'), 'vo');
   });
 
-  it('le mode apprentissage n’est plus proposé : aucune carte, et un réglage stocké à true reste à false', () => {
-    expect(page().querySelector('#set-p-audio [data-set-pref="lang-learn"]')).toBeNull();
-    expect(page().querySelector('#set-p-audio [data-set-pref="lang-learnlang"]')).toBeNull();
-    localStorage.setItem('laststream.langprefs', JSON.stringify({ audio: 'fr', learn: true, learnLang: 'ja' }));
-    change(sel('lang-audio'), 'fr');
-    expect(stored().learn).toBe(false);
+  it('mode apprentissage : l’interrupteur l’active et dégrise la langue apprise', () => {
+    const sw = page().querySelector('#set-p-audio [data-set-pref="lang-learn"]') as HTMLElement;
+    expect(sel('lang-learnlang').disabled).toBe(true);
+    click(sw);
+    expect(stored().learn).toBe(true);
+    expect(sel('lang-learnlang').disabled).toBe(false);
+    change(sel('lang-learnlang'), 'ja');
+    expect(stored().learnLang).toBe('ja');
   });
 
   it('l’interrupteur des sous-titres grise leur langue', () => {

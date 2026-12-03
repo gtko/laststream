@@ -34,6 +34,7 @@ import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, refreshSha
 import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState.js';
 import { finishAutoSync } from './sessionTracks.js';
 import { syncNative } from './sessionNative.js';
+import { karaokeTick, karaokeNudge, stopKaraoke } from './sessionKaraoke.js';
 import { t as tr } from '../i18n';
 
 
@@ -107,6 +108,7 @@ function refreshCue() {
   const p = S.P;
   if (!p || !p.engine || !p.view) return;
   cueView.render(p.subs, p.engine.kind, p.engine.state().time, (html, style, html2) => S.ui.setCue(html, style, html2));
+  karaokeNudge();
 }
 
 const loop = createTickLoop({
@@ -126,6 +128,7 @@ export function stopTicks() {
   fastN = 0;
   slowN = 0;
   cueView.forget();
+  stopKaraoke();
 }
 /** Affichage à jour sans attendre la boucle d'interface (arrêtée en pause) : sous-titre après un saut, un choix de piste ou de style. */
 export const nudgeTick = () => loop.nudge();
@@ -145,6 +148,7 @@ function fastTick() {
   const s = p.subs;
   if (s.native && p.engine.kind === 'html' && fastN % 2 === 0) s.nativeCues = p.engine.nativeCues(); // 500 ms
   cueView.render(s, p.engine.kind, st.time, (html, style, html2) => S.ui.setCue(html, style, html2));
+  karaokeTick(p, st);
   refreshUI(st);
 }
 
