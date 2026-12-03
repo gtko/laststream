@@ -323,6 +323,28 @@ describe('une clé par personne (LAST-1745)', () => {
     expect((await from('b@exemple.fr', { ip: '198.51.100.3' }, { device: 'autre-appareil-0123456789' })).body.sent).toBe(true);
   });
 
+  it('l administration efface une clé et ses traces : place rendue au stock, l appareil peut redemander', async () => {
+    const device = 'appareil-0123456789abcdef';
+    expect((await from('a@exemple.fr', { ip: '198.51.100.1' }, { device })).body.sent).toBe(true);
+    expect((await from('b@exemple.fr', { ip: '198.51.100.2' }, { device })).body.error).toBe('beta_already_claimed');
+    expect((await status()).remaining).toBe(9);
+    const headers = { 'x-profile-id': owner.profile };
+    const list = await request<{ keys: { emailKey: string; status: string; guards: number }[]; waiting: number }>(app, 'GET', '/admin/beta/keys', { token: owner.token, headers });
+    expect(list.body).toMatchObject({ waiting: 0, keys: [{ emailKey: 'a@exemple.fr', status: 'active', guards: 2 }] });
+    expect(JSON.stringify(list.body)).not.toMatch(/LS-/);
+
+    const path = '/admin/beta/keys/' + encodeURIComponent('a@exemple.fr');
+    expect((await request(app, 'DELETE', path, { token: owner.token, headers })).status).toBe(403);
+    const elevation = (await request<{ token: string }>(app, 'POST', '/admin/elevate', { token: owner.token, headers, body: { password: PASSWORD } })).body.token;
+    const del = await request(app, 'DELETE', path, { token: owner.token, headers: { ...headers, 'x-admin-elevation': elevation } });
+    expect(del.status).toBe(204);
+    expect((await request(app, 'DELETE', path, { token: owner.token, headers: { ...headers, 'x-admin-elevation': elevation } })).status).toBe(404);
+    expect((await status()).remaining).toBe(10);
+    expect((await request<{ keys: unknown[] }>(app, 'GET', '/admin/beta/keys', { token: owner.token, headers })).body.keys).toEqual([]);
+    // Plus aucune trace : même appareil, même connexion, une autre adresse passe.
+    expect((await from('b@exemple.fr', { ip: '198.51.100.1' }, { device })).body.sent).toBe(true);
+  });
+
   it('empreinte du navigateur : refusée chez le même opérateur, acceptée chez un autre (téléphones identiques)', async () => {
     const fp = 'ab'.repeat(16);
     expect((await from('a@exemple.fr', { ip: '198.51.100.1' }, { fp })).body.sent).toBe(true);

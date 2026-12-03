@@ -70,6 +70,17 @@ interface AdminSession {
 export type InviteStatus = 'active' | 'used' | 'expired' | 'revoked';
 
 /** Lien d'invitation, vue d'administration : identifiant et état, jamais le code. */
+export interface AdminBetaKey {
+  /** Adresse ramenée à sa boîte réelle : identifiant de la clé. */
+  emailKey: string;
+  email: string;
+  createdAt: string;
+  usedAt: string | null;
+  status: 'active' | 'used' | 'expired' | 'revoked';
+  /** Traces « une clé par personne » encore gardées (IP, appareil, empreinte). */
+  guards: number;
+}
+
 export interface AdminInvite {
   id: string;
   /** Nul pour une invitation « système » (créée par l'administration, sans parrain). */
@@ -355,6 +366,7 @@ const AUDIT_LABELS: Readonly<Partial<Record<string, string>>> = {
   elevate: 'Ré-authentification',
   'elevate.failed': 'Échec de ré-authentification',
   'invite.revoke': 'Invitation révoquée',
+  'beta.key.delete': 'Clé bêta effacée',
   'party.close_room': 'Salon fermé',
   'report.ignore': 'Signalement ignoré',
   'report.delete_message': 'Message signalé supprimé',
@@ -624,6 +636,46 @@ export class AdminStore {
       .prepare("INSERT INTO app_settings (key, value) VALUES ('admin_profile_id', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value")
       .run(JSON.stringify(profileId));
     return true;
+  }
+
+  // Clés bêta (page laststream.app/beta)
+
+  /** Clés bêta distribuées, récentes d'abord, avec l'état du lien et le nombre de traces « une clé par personne ». Jamais la clé. */
+  listBetaKeys(now: number): AdminBetaKey[] {
+    return this.db
+      .prepare(
+        `SELECT b.email_key, b.email, b.created_at, i.used_at, i.revoked_at, i.expires_at,
+           (SELECT COUNT(*) FROM beta_guards g WHERE g.email_key = b.email_key) AS guards
+         FROM beta_keys b LEFT JOIN invites i ON i.code = b.invite_code ORDER BY b.created_at DESC`,
+      )
+      .all()
+      .map((row) => {
+        const expiresAt = row.expires_at == null ? null : Number(row.expires_at);
+        const status: AdminBetaKey['status'] =
+          row.used_at != null ? 'used' : row.revoked_at != null ? 'revoked' : expiresAt !== null && expiresAt <= now ? 'expired' : 'active';
+        return { emailKey: String(row.email_key), email: String(row.email), createdAt: String(row.created_at), usedAt: textOrNull(row.used_at), status, guards: Number(row.guards ?? 0) };
+      });
+  }
+
+  /** Adresses en liste d'attente de la page bêta. */
+  betaWaitlistCount(): number {
+    return Number(this.db.prepare('SELECT COUNT(*) AS n FROM beta_waitlist').get()?.n ?? 0);
+  }
+
+  /**
+   * Efface une clé bêta et toutes ses traces (lien non utilisé, garde-fous IP/appareil/empreinte, liste d'attente) : sa place
+   * retourne dans le stock et l'adresse peut redemander une clé. Un lien déjà utilisé est gardé (le compte créé reste valide).
+   * Faux si l'adresse n'a ni clé ni place en liste d'attente.
+   */
+  deleteBetaKey(emailKey: string): boolean {
+    return this.db.transaction(() => {
+      const row = this.db.prepare('SELECT invite_code FROM beta_keys WHERE email_key = ?').get(emailKey);
+      if (row !== undefined) this.db.prepare('DELETE FROM invites WHERE code = ? AND used_at IS NULL').run(String(row.invite_code));
+      const keys = this.db.prepare('DELETE FROM beta_keys WHERE email_key = ?').run(emailKey).changes;
+      const waiting = this.db.prepare('DELETE FROM beta_waitlist WHERE email_key = ?').run(emailKey).changes;
+      this.db.prepare('DELETE FROM beta_guards WHERE email_key = ?').run(emailKey);
+      return Number(keys) + Number(waiting) > 0;
+    });
   }
 
   // Invitations

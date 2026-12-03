@@ -638,6 +638,7 @@
  ],
  "Activée": [
   "src/player/panels.js",
+  "src/ui/admin/system.js",
   "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
@@ -714,6 +715,7 @@
   "src/ui/invites.js"
  ],
  "Adresse": [
+  "src/ui/admin/system.js",
   "src/ui/settings-media.js",
   "src/ui/settings.js"
  ],
@@ -1674,6 +1676,9 @@
  ],
  "Aucune chaîne trouvée dans cette playlist.": [
   "src/data/tvBox.ts"
+ ],
+ "Aucune clé distribuée.": [
+  "src/ui/admin/system.js"
  ],
  "Aucune clé à importer dans ton compte": [
   "src/ui/admin/services.js"
@@ -3468,6 +3473,9 @@
  "Clé TheTVDB": [
   "src/ui/admin/services.js"
  ],
+ "Clé bêta effacée": [
+  "src/ui/admin/system.js"
+ ],
  "Clé d’API": [
   "src/ui/settings-media.js"
  ],
@@ -3497,6 +3505,9 @@
  ],
  "Clés des services enregistrées": [
   "src/ui/admin/services.js"
+ ],
+ "Clés distribuées par la page laststream.app/beta. Effacer une clé rend sa place au stock et retire ses traces (connexion, appareil, empreinte) : l’adresse et l’appareil peuvent redemander une clé.": [
+  "src/ui/admin/system.js"
  ],
  "Clés par préfixe ; « ≥ » quand le décompte est partiel.": [
   "src/ui/admin/platform.js"
@@ -4431,6 +4442,9 @@
  "Demandes d’amis": [
   "src/ui/socialProfile.js"
  ],
+ "Demandée le": [
+  "src/ui/admin/system.js"
+ ],
  "Depuis le début": [
   "src/ui/shareDialog.js"
  ],
@@ -5104,6 +5118,7 @@
  ],
  "Effacer": [
   "src/ui/admin/services.js",
+  "src/ui/admin/system.js",
   "src/ui/auth-ui.js",
   "src/ui/search.js",
   "src/ui/socialCard.js",
@@ -5114,6 +5129,9 @@
  ],
  "Effacer la clé": [
   "src/ui/admin/services.js"
+ ],
+ "Effacer la clé bêta": [
+  "src/ui/admin/system.js"
  ],
  "Effacer la recherche": [
   "src/ui/hidden.js",
@@ -5513,6 +5531,9 @@
  ],
  "Envoyé, en attente": [
   "src/ui/invites.js"
+ ],
+ "Envoyée": [
+  "src/ui/admin/system.js"
  ],
  "Envoyé{v} · pas encore ouvert": [
   "src/ui/invites.js"
@@ -7297,6 +7318,9 @@
  "La clé <strong>{v}</strong> enregistrée dans l’administration sera effacée. La variable du serveur, puis la clé de chaque compte, prendront le relais.": [
   "src/ui/admin/services.js"
  ],
+ "La clé de <strong>{email}</strong> et ses traces seront effacées, et sa place retournera dans le stock.": [
+  "src/ui/admin/system.js"
+ ],
  "La date de fin n’est pas valide.": [
   "src/data/eveningForm.ts"
  ],
@@ -7651,6 +7675,9 @@
  ],
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": [
   "src/ui/admin/community.js"
+ ],
+ "Le compte créé avec cette clé reste valide.": [
+  "src/ui/admin/system.js"
  ],
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": [
   "src/ui/admin/account-drawer.js"
@@ -12817,6 +12844,7 @@
   "src/ui/invites.js"
  ],
  "Révoquée": [
+  "src/ui/admin/system.js",
   "src/ui/household.js"
  ],
  "Révoqués": [
@@ -14910,6 +14938,9 @@
  ],
  "Toutes les émissions": [
   "src/ui/shows.js"
+ ],
+ "Traces": [
+  "src/ui/admin/system.js"
  ],
  "Traduction dessous": [
   "src/player/panels.js"
@@ -17406,6 +17437,9 @@
  "{n} acteur reconnu\u0005{n} acteurs reconnus": [
   "src/player/sessionWho.js",
   "src/player/whoView.ts"
+ ],
+ "{n} adresse(s) en liste d’attente.": [
+  "src/ui/admin/system.js"
  ],
  "{n} ami{v} choisi{v} (de {GROUP_MEMBERS_MIN} à {GROUP_MEMBERS_MAX})": [
   "src/ui/socialConvList.js"

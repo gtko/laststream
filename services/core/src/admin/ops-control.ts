@@ -330,6 +330,7 @@ const AUDIT_LABELS = new Map<string, string>([
   ['elevate.failed', 'Ré-authentification échouée'],
   ['inbox.dismiss', 'Élément de la boîte écarté'],
   ['invite.revoke', 'Invitation révoquée'],
+  ['beta.key.delete', 'Clé bêta effacée'],
   ['party.close_room', 'Salon fermé'],
   ['provider.test', 'Test de fournisseur'],
   ['report.delete_message', 'Message supprimé (signalement)'],
