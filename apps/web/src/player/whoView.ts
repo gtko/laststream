@@ -40,6 +40,11 @@ export interface WhoHandlers {
    * et « Demander à l'IA ».
    */
   animated?: boolean;
+  /**
+   * Personnages dessinés ou numériques (LAST-1719, ../faces/characters.ts) : têtes de l'image comparées à des images des
+   * personnages. Dessin animé : remplace les visages ; sinon, complète les visages humains (la Chose, un robot…).
+   */
+  characters?(frame: HTMLCanvasElement, opts: { signal?: AbortSignal; skip?: FaceMatch['box'][]; progress?(done: number, total: number): void }): Promise<{ matches: FaceMatch[]; ranking: CastPerson[] }>;
   /** Le calque s'est fermé ; `byUser` : fermé à la main (bouton, Retour), pas par la reprise de la lecture. */
   closed(byUser: boolean): void;
 }
@@ -452,7 +457,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     }
   }
 
-  const roleText = (p: CastPerson) => (!p.role ? '' : h.animated && characterName(p.role)
+  const roleText = (p: CastPerson) => (!p.role ? '' : p.charKey ? p.role : h.animated && characterName(p.role)
     ? tr('voix de {role}', { role: characterName(p.role) }) : tr('dans le rôle de {role}', { role: p.role }));
 
   function candidateButton(f: Face, c: Candidate): HTMLButtonElement {
@@ -860,7 +865,12 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       return;
     }
     body.append(el('h3', 'lp-who-name', tr('Non identifié')));
-    if (f.match.candidates.length) {
+    if (f.match.char && f.match.candidates.length) {
+      body.append(el('p', 'lp-who-sub', tr('Pas de certitude. Les personnages qui lui ressemblent le plus (choisis-le une fois, je le retiens pour la suite) :')));
+      const ul = el('div', 'lp-who-cands');
+      for (const c of f.match.candidates) ul.append(candidateButton(f, c));
+      body.append(ul);
+    } else if (f.match.candidates.length) {
       body.append(el('p', 'lp-who-sub', tr('Pas de certitude (maquillage, profil, pénombre…). Les acteurs qui lui ressemblent le plus :')));
       const ul = el('div', 'lp-who-cands');
       for (const c of f.match.candidates) ul.append(candidateButton(f, c));
@@ -1040,21 +1050,60 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return false;
   }
 
+  /** Visages (et têtes de personnages) de gauche à droite ; le premier reconnu est choisi d'emblée. */
+  function showMatches(matches: FaceMatch[]) {
+    list = matches.map((m) => ({ match: m, person: m.person, chosen: false }));
+    sel = Math.max(0, list.findIndex((f) => f.person));
+    const named = list.filter((f) => f.person).length;
+    const chars = list.every((f) => f.match.char);
+    setStatus(chars
+      ? (named ? tn(named, '{n} personnage reconnu', '{n} personnages reconnus') + (named < list.length ? ' · ' + tn(list.length - named, '{n} personnage incertain', '{n} personnages incertains') : '')
+        : tn(list.length, '{n} personnage, pas de certitude', '{n} personnages, pas de certitude'))
+      : named ? tn(named, '{n} acteur reconnu', '{n} acteurs reconnus') + (named < list.length ? ' · ' + tn(list.length - named, '{n} visage incertain', '{n} visages incertains') : '')
+        : tn(list.length, '{n} visage, pas de certitude', '{n} visages, pas de certitude'));
+    setFoot(true);
+    reveal = true;
+    endTrace();
+    render();
+    reveal = false;
+    // Ouvert à la main (bouton, télécommande) : le visage choisi prend le focus. Ouverture automatique : on ne le vole pas.
+    if (!h.auto || (document.activeElement && root.contains(document.activeElement))) boxes[sel]?.focus({ preventScroll: true });
+  }
+
   setFoot(false);
   let tooLong = false;
   // Délai maximal : au-delà, on arrête et on propose le casting (ce qui est déjà calculé sert à la pause suivante).
   deadline = setTimeout(() => { tooLong = true; stop.abort(); }, ANALYSIS_TIMEOUT_MS);
   void (async () => {
     if (h.animated) {
-      // Dessin animé : l'image est gardée pour « Demander à l'IA », sans chercher de visages ni charger les modèles.
+      // Dessin animé : aucune comparaison aux photos des doubleurs. Les têtes sont comparées aux personnages eux-mêmes ;
+      // sans personnage reconnu, la liste des personnages (rangée par ressemblance si possible) et « Demander à l'IA ».
       try {
         shot = await source.grab();
         frameSize = { width: shot.width, height: shot.height };
       } catch (_) { shot = null; }
+      let found: { matches: FaceMatch[]; ranking: CastPerson[] } = { matches: [], ranking: [] };
+      if (shot && h.characters) {
+        setStatus(tr('Je cherche les personnages…'), true);
+        found = await h.characters(shot, {
+          signal: stop.signal,
+          progress: (d, t) => { if (open && t > 2) setStatus(tr('Je prépare les personnages ({done} sur {total})…', { done: d, total: t }), true); },
+        }).catch(() => found);
+      }
       clearTimeout(deadline);
       if (!open) return;
+      if (found.matches.some((m) => m.person) || (!h.auto && found.matches.length)) {
+        show();
+        showMatches(found.matches);
+        return;
+      }
       if (h.auto) { close(); return; }
       show();
+      if (found.ranking.length) {
+        const order = new Map(found.ranking.map((p, i) => [String(p.id), i]));
+        const people = await Promise.resolve(cast).catch(() => [] as CastPerson[]);
+        castList = [...people].sort((a, b) => (order.get(String(a.id)) ?? 999) - (order.get(String(b.id)) ?? 999));
+      }
       openCast();
       return;
     }
@@ -1081,7 +1130,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       const people = await cast;
       if (!open) return;
       showScanner(people);
-      const { found, matches } = await identify(frame, people, {
+      const { found, matches: faceMatches } = await identify(frame, people, {
         morePhotos: h.morePhotos,
         signal: stop.signal,
         spotted(fs) {
@@ -1103,10 +1152,17 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
         },
       });
       scan = null;
+      let matches = faceMatches;
+      // Personnages numériques (la Chose…) : têtes sans visage humain reconnu, comparées aux images des personnages du wiki.
+      // Seuls les personnages reconnus sont gardés : une tête de dos ou un figurant ne s'affiche pas en « non identifié ».
+      if (h.characters && !stop.signal.aborted) {
+        const extra = await h.characters(frame, { signal: stop.signal, skip: found.map((f) => f.box) }).catch(() => null);
+        if (extra) matches = [...matches, ...extra.matches.filter((m) => m.person)].sort((a, b) => a.box.x - b.box.x);
+      }
       clearTimeout(deadline);
       if (!open) return;
       // Plus aucun visage après le tri (détections hésitantes que personne n'explique, LAST-1732) : comme sans visage.
-      if (!found.length || !matches.length) {
+      if (!matches.length) {
         trace.replaceChildren();
         if (h.auto) { close(); return; }
         body.replaceChildren();
@@ -1114,19 +1170,8 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
         setFoot(true);
         return;
       }
-      // Visages de gauche à droite ; le premier reconnu est choisi d’emblée.
-      list = matches.map((m) => ({ match: m, person: m.person, chosen: false }));
-      sel = Math.max(0, list.findIndex((f) => f.person));
-      const named = list.filter((f) => f.person).length;
-      setStatus(named ? tn(named, '{n} acteur reconnu', '{n} acteurs reconnus') + (named < list.length ? ' · ' + tn(list.length - named, '{n} visage incertain', '{n} visages incertains') : '')
-        : tn(list.length, '{n} visage, pas de certitude', '{n} visages, pas de certitude'));
-      setFoot(true);
-      reveal = true;
-      endTrace();
-      render();
-      reveal = false;
-      // Ouvert à la main (bouton, télécommande) : le visage choisi prend le focus. Ouverture automatique : on ne le vole pas.
-      if (!h.auto || (document.activeElement && root.contains(document.activeElement))) boxes[sel]?.focus({ preventScroll: true });
+      show();
+      showMatches(matches);
     } catch (_) {
       clearTimeout(deadline);
       // Modèles injoignables, WebGL refusé… : on ne laisse pas la personne sans réponse (sauf ouverture automatique).
