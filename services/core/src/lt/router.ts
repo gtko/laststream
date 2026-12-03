@@ -344,7 +344,8 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
 
   lt.post('/recommend', async (c) => sendJson(c, await recommend(ctx, await configOf(c), bodyOf(c))));
 
-  lt.post('/describe', async (c) => sendJson(c, await describeSearch(ctx, await configOf(c), bodyOf(c))));
+  // Recherche par description : limite par compte (jeton de configuration, LAST-1734) et budget global quotidien.
+  lt.post('/describe', async (c) => sendJson(c, await describeSearch(ctx, await configOf(c), tokenOf(c), bodyOf(c))));
 
   lt.post('/person-why', async (c) => sendJson(c, await personWhy(ctx, await configOf(c), bodyOf(c))));
 
