@@ -156,12 +156,12 @@ export function pickAudioIndex(languages: readonly string[], lang: string | null
 }
 
 /** Raison d'échec de l'encodage → message affiché. */
-export type ClipErrorCode = 'no_source' | 'no_webcodecs' | 'source_unreadable' | 'codec' | 'canceled' | 'failed';
+export type ClipErrorCode = 'no_source' | 'no_webcodecs' | 'source_unreadable' | 'blocked' | 'codec' | 'canceled' | 'failed';
 
 export function clipErrorCode(err: unknown): ClipErrorCode {
   const msg = String((err && typeof err === 'object' && 'message' in err ? (err as { message: unknown }).message : err) ?? '');
   if (/cancel|abort/i.test(msg) || (err && typeof err === 'object' && 'name' in err && /Abort|Cancel/.test(String((err as { name: unknown }).name)))) return 'canceled';
-  if (/^clip_(no_source|no_webcodecs|source_unreadable|codec)$/.test(msg)) return msg.slice(5) as ClipErrorCode;
+  if (/^clip_(no_source|no_webcodecs|source_unreadable|blocked|codec)$/.test(msg)) return msg.slice(5) as ClipErrorCode;
   if (/range_|mediabunny_size_unknown|range_auth|Failed to fetch|NetworkError|unsupported/i.test(msg)) return 'source_unreadable';
   return 'failed';
 }

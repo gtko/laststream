@@ -36,7 +36,7 @@ export interface ClipResult {
 const VIDEO_BITRATE = 2_500_000;
 const AUDIO_BITRATE = 128_000;
 
-const fail = (code: string): Error => new Error('clip_' + code);
+const fail = (code: string, cause?: unknown): Error => new Error('clip_' + code, cause === undefined ? undefined : { cause });
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
@@ -99,7 +99,7 @@ async function openInput(fetchRange: FetchRange, signal: AbortSignal): Promise<I
 
 async function videoTrackOf(input: Input): Promise<InputVideoTrack> {
   let track: InputVideoTrack | null;
-  try { track = await input.getPrimaryVideoTrack(); } catch { throw fail('source_unreadable'); }
+  try { track = await input.getPrimaryVideoTrack(); } catch (err) { throw err instanceof Error && err.message.startsWith('clip_') ? err : fail('source_unreadable', err); }
   if (!track) throw fail('source_unreadable');
   if (!(await track.canDecode())) throw fail('codec');
   return track;

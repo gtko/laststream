@@ -2,7 +2,7 @@
  * quand la source se relit par plages depuis cet appareil et que WebCodecs est là ; sinon, la fenêtre de partage sociale. */
 import { activeCue } from './subs';
 import { directFetchRange } from '../thumbs/direct';
-import { createRangeFetch, parseDebridUrl } from '../sources/debrid/http';
+import { createRangeFetch, nativeKind, parseDebridUrl, publicHttpsHost } from '../sources/debrid/http';
 import { loadAc3Decoder } from '../relay/player/ac3';
 import { isCasting } from './sessionCast.js';
 import { seekTo } from './sessionActions.js';
@@ -32,14 +32,59 @@ export function canClip(p) {
   return Number.isFinite(d) && d > 0;
 }
 
-/** Lecture des plages : liens débridés par le transport des miniatures (repli natif sur Windows et Android), le reste par fetch. */
-let debridHttp = null;
-function fetchRangeOf(url) {
-  if (parseDebridUrl(url)) {
-    if (!debridHttp) debridHttp = createRangeFetch();
-    return directFetchRange(url, debridHttp);
+/**
+ * Liens à relire, dans l'ordre : celui que lit le lecteur, puis le lien d'origine de l'addon quand le lecteur passe par le proxy du
+ * serveur de streaming (adresse locale que la page ne peut souvent pas lire : CORS).
+ */
+function clipUrlsOf(p) {
+  const out = [];
+  const first = clipUrlOf(p);
+  if (first) out.push(first);
+  const orig = p.view && p.view.stream && typeof p.view.stream.url === 'string' ? p.view.stream.url : '';
+  if (orig && !out.includes(orig) && /^https?:\/\//i.test(orig)) out.push(orig);
+  return out;
+}
+
+/**
+ * Lecture des plages : liens débridés et liens https d'un hôte public par le navigateur, puis par le pont natif (Windows,
+ * Android) quand l'hôte ferme le CORS ; le reste (serveur de streaming, serveur de médias du réseau local) par fetch.
+ */
+let rangeHttp = null;
+function readerFor(url) {
+  if (parseDebridUrl(url) || publicHttpsHost(url)) {
+    if (!rangeHttp) rangeHttp = createRangeFetch({}, { publicHosts: true });
+    return directFetchRange(url, rangeHttp);
   }
   return directFetchRange(url, (u, init) => fetch(u, init));
+}
+
+/** Essaie chaque lien jusqu'à la première plage lue, puis s'y tient. Échec partout : l'erreur du premier lien, la plus parlante. */
+function fetchRangeOf(urls) {
+  let idx = 0;
+  let locked = false;
+  let firstErr = null;
+  return async (start, end, signal) => {
+    for (;;) {
+      try {
+        const r = await readerFor(urls[idx])(start, end, signal);
+        locked = true;
+        return r;
+      } catch (err) {
+        if (signal && signal.aborted) throw err;
+        if (firstErr === null) firstErr = err;
+        if (locked || idx >= urls.length - 1) throw (locked ? err : clipReadError(firstErr));
+        idx += 1;
+      }
+    }
+  };
+}
+
+/** Échec de lecture traduit en code de clip : `blocked` quand le navigateur seul ne peut pas lire l'hôte (CORS fermé, pas de pont natif). */
+function clipReadError(err) {
+  const msg = String((err && (err.code || err.message)) || err || '');
+  const network = /network|timeout|Failed to fetch|NetworkError|Load failed|host_not_allowed/i.test(msg) || (err && err.name === 'TypeError');
+  if (network && nativeKind() === null) return new Error('clip_blocked');
+  return err;
 }
 
 /** Sous-titre principal affiché, figé à l'ouverture (cues, décalage, vitesse) ; null si le moteur les dessine lui-même. */
@@ -82,7 +127,7 @@ export async function openClip(sendToFriend) {
   try {
     const { openClipView } = await import('./clipView');
     if (S.P !== p) return;
-    const url = clipUrlOf(p);
+    const urls = clipUrlsOf(p);
     const st = p.engine.state();
     if (!st.paused) p.engine.pause();
     const subAt = subtitleSnapshot(p);
@@ -97,7 +142,7 @@ export async function openClip(sendToFriend) {
       hasSubs: !!subAt,
       subtitleAt: subAt || (() => null),
       audioLang: p.audioLang || '',
-      fetchRange: fetchRangeOf(url),
+      fetchRange: fetchRangeOf(urls),
       loadAc3: loadAc3Decoder,
       preview,
       stopPreview,

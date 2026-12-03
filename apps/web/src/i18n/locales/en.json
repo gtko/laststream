@@ -5671,5 +5671,7 @@
  "Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.": "Blurs the synopsis and image of episodes you haven’t watched yet. “Reveal” shows them.",
  "Masquer les spoilers": "Hide spoilers",
  "Révéler": "Reveal",
- "Révéler le résumé de {code}": "Reveal the synopsis of {code}"
+ "Révéler le résumé de {code}": "Reveal the synopsis of {code}",
+ "Le site de cette source refuse d’être relu par le navigateur. Le clip marche dans l’application Windows ou Android.": "This source’s site won’t let the browser read it again. Clips work in the Windows or Android app.",
+ "Détail : {code}": "Detail: {code}"
 }
