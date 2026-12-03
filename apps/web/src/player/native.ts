@@ -154,7 +154,7 @@ export interface LaststreamPlayerPlugin {
   setWho?(options: { enabled: boolean }): Promise<void>;
   whoResult?(options: NativeWhoResult): Promise<void>;
   /** Karaoké : `{ url, cues }` ou `{ url, from, cues }` ; réplique `{ s, e, w: mots, t: [début, fin…], p: calée }`. */
-  setKaraoke?(options: { url: string; from?: number; cues?: Array<{ s: number; e: number; w: string[]; t: number[]; p: boolean }> }): Promise<void>;
+  setKaraoke?(options: { url: string; from?: number; cues?: Array<{ s: number; e: number; w: string[]; t: number[]; p: boolean; k?: number[] }>; style?: string }): Promise<void>;
   karaokeWordInfo?(options: { cue: number; word: number; title: string; lang: string; senses: string[]; note: string; added: boolean; busy: boolean }): Promise<void>;
   addListener<E extends keyof NativeEvents>(event: E, fn: (data: NativeEvents[E]) => void): Promise<PluginListenerHandle>;
 }

@@ -314,7 +314,8 @@ export async function selectSecondary(id) {
   if (track.origin === 'embedded' && !track.url) {
     if (!(p.engine.supportsSecondary && p.engine.supportsSecondary())) { fail('unsupported'); return; }
     s.native2 = true;
-    if (first && first.origin === 'embedded' && !first.url && s.native) {
+    // Page qui dessine les deux (coque récente) : pas d'échange, la langue apprise reste le premier sous-titre (en haut du bloc).
+    if (first && first.origin === 'embedded' && !first.url && s.native && !(p.engine.pageDrawsDual && p.engine.subTextOk)) {
       // Les deux pistes sont affichées par mpv : le second sous-titre y est en haut, donc la langue apprise.
       p.engine.setSubtitleTrack(track.id);
       p.engine.setSecondarySubtitleTrack(first.id);

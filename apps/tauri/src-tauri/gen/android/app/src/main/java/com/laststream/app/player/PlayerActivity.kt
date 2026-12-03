@@ -1341,6 +1341,7 @@ class PlayerActivity : AppCompatActivity(), PlayerControl, PlaybackCore.Ui {
     fun refreshKaraoke() {
         if (!::karaoke.isInitialized || !::core.isInitialized || handedOff) return
         val on = core.setKaraokeTrack(PlayerHub.karaokeUrl)
+        karaoke.setStyle(PlayerHub.karaokeStyle)
         karaoke.setCues(if (on) PlayerHub.karaokeCues else emptyList())
         karaoke.render()
     }

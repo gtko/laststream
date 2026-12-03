@@ -92,4 +92,15 @@ class KaraokeLogicTest {
         assertEquals(10.5, c.now(10.3, true, 1.0, 3010), 1e-9) // petit recul ignoré
         assertEquals(2.0, c.now(2.0, false, 1.0, 3020), 1e-9) // saut en arrière
     }
+
+    @Test
+    fun colorsAndStyle() {
+        val c = KaraokeLogic.parseCue(JSONObject("""{"s":1,"e":2,"w":["- LÉA :","Viens"],"t":[1,1.4,1.4,2],"p":true,"k":[2,2]}"""))!!
+        assertEquals(KaraokeLogic.PALETTE[2], KaraokeLogic.colorOf(c, 1, 7))
+        val plain = KaraokeLogic.parseCue(JSONObject("""{"s":1,"e":2,"w":["a","b"],"k":[1]}"""))!!
+        assertEquals(null, plain.colors) // longueur fausse : pas de couleurs
+        assertEquals(7, KaraokeLogic.colorOf(plain, 0, 7))
+        assertEquals("pill", KaraokeLogic.parseStyle("pill"))
+        assertEquals("sweep", KaraokeLogic.parseStyle("on"))
+    }
 }

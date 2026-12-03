@@ -10,3 +10,4 @@ export { showWordPopover, closeWordPopover, wordPopoverOpen } from './wordPopove
 export { langKey, resample } from './audio';
 export { toInt16 } from './notebook';
 export { createNativeKaraoke } from './nativeBridge';
+export { speakerSlots, SPEAKER_COLORS } from './speakers';

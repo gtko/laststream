@@ -155,6 +155,7 @@ class LaststreamPlayerPlugin : Plugin() {
         val url = d.optString("url", "")
         if (url != PlayerHub.karaokeUrl) PlayerHub.karaokeCues = emptyList()
         PlayerHub.karaokeUrl = url
+        if (d.has("style")) PlayerHub.karaokeStyle = KaraokeLogic.parseStyle(d.optString("style"))
         PlayerHub.karaokeCues = if (url.isEmpty()) emptyList() else KaraokeLogic.applyPatch(PlayerHub.karaokeCues, d)
         main.post { PlayerHub.activity?.refreshKaraoke() }
         call.resolve()

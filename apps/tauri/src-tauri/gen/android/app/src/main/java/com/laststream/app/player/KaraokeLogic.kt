@@ -8,10 +8,14 @@ import org.json.JSONObject
  * affichés dans l'ordre et, pour chacun, début et fin (`times`, 2 valeurs par mot). `precise` : calée sur la voix par le modèle
  * (sinon répartition approchée en attendant).
  */
-data class KaraokeCue(val start: Double, val end: Double, val words: List<String>, val times: DoubleArray, val precise: Boolean) {
+data class KaraokeCue(
+    val start: Double, val end: Double, val words: List<String>, val times: DoubleArray, val precise: Boolean,
+    /** Couleur de chaque mot (numéro dans [KaraokeLogic.PALETTE], un par personnage) ; null : réglage coupé. */
+    val colors: IntArray? = null,
+) {
     override fun equals(other: Any?): Boolean = other is KaraokeCue && start == other.start && end == other.end && words == other.words &&
-        times.contentEquals(other.times) && precise == other.precise
-    override fun hashCode(): Int = (start.hashCode() * 31 + words.hashCode()) * 31 + times.contentHashCode()
+        times.contentEquals(other.times) && precise == other.precise && colors.contentEquals(other.colors)
+    override fun hashCode(): Int = ((start.hashCode() * 31 + words.hashCode()) * 31 + times.contentHashCode()) * 31 + colors.contentHashCode()
 }
 
 /** Bulle du mot touché : sens (déjà mis en forme par la page), traduction de la réplique, état de l'ajout au carnet. */
@@ -26,6 +30,23 @@ object KaraokeLogic {
     /** Un mot reste « en cours » jusqu'au début du suivant, 0,6 s au plus après sa fin (même règle que la page). */
     const val HOLD_S = 0.6
 
+    /** Couleurs des personnages, dans l'ordre d'apparition : même palette que la page (karaoke/speakers.ts). */
+    val PALETTE = intArrayOf(0xFFFFD84D.toInt(), 0xFF7FD8FF.toInt(), 0xFFFF8FB1.toInt(), 0xFF9DF59A.toInt(), 0xFFC9A7FF.toInt(), 0xFFFFB36B.toInt())
+
+    /** Styles : le mot se remplit de couleur (« sweep »), avec une lueur (« glow »), ou une pastille glisse dessous (« pill »). */
+    fun parseStyle(s: String?): String = if (s == "glow" || s == "pill") s else "sweep"
+
+    /** Couleur du mot `i` : celle de son personnage, sinon `fallback`. */
+    fun colorOf(cue: KaraokeCue, i: Int, fallback: Int): Int {
+        val k = cue.colors?.getOrNull(i) ?: return fallback
+        return PALETTE[Math.floorMod(k, PALETTE.size)]
+    }
+
+    private fun slots(a: JSONArray?, n: Int): IntArray? {
+        if (a == null || a.length() != n) return null
+        return IntArray(n) { a.optInt(it, 0) }
+    }
+
     private fun times(a: JSONArray?, n: Int): DoubleArray? {
         if (a == null || a.length() != n * 2) return null
         val out = DoubleArray(n * 2)
@@ -37,7 +58,7 @@ object KaraokeLogic {
         return out
     }
 
-    /** Une réplique `{ s, e, w: [mots], t: [début, fin, …], p }` ; null si mal formée. */
+    /** Une réplique `{ s, e, w: [mots], t: [début, fin, …], p, k: [couleur de chaque mot] }` ; null si mal formée. */
     fun parseCue(o: JSONObject?): KaraokeCue? {
         if (o == null) return null
         val s = o.optDouble("s", Double.NaN)
@@ -47,7 +68,7 @@ object KaraokeLogic {
         val words = (0 until w.length()).map { w.optString(it, "") }.filter { it.isNotEmpty() }
         if (words.isEmpty() || words.size != w.length()) return null
         val t = times(o.optJSONArray("t"), words.size) ?: spread(words.size, s, e)
-        return KaraokeCue(s, e, words, t, o.optBoolean("p", false))
+        return KaraokeCue(s, e, words, t, o.optBoolean("p", false), slots(o.optJSONArray("k"), words.size))
     }
 
     /**

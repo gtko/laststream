@@ -350,7 +350,11 @@ export class MpvEngine extends Emitter {
     this.hole = new PageHole();
     this.nativeSub = false;
     this.lastEmit = 0;
-    ['time-pos', 'volume', 'pause', 'seeking', 'eof-reached', 'duration', 'track-list', 'paused-for-cache', 'demuxer-cache-time', 'aid', 'sid', 'speed', 'mute', 'mpv-version', 'video-params'].forEach((n) => ipc.send('mpv-observe-prop', n));
+    // Mode apprentissage : la coque donne le texte des sous-titres (`sub-text`) ; la page dessine alors les deux langues en un
+    // bloc sous l'image. Une coque plus ancienne refuse ces propriétés : mpv garde l'affichage (second sous-titre en haut).
+    this.subTextOk = false;
+    this.dualOn = false;
+    ['time-pos', 'volume', 'pause', 'seeking', 'eof-reached', 'duration', 'track-list', 'paused-for-cache', 'demuxer-cache-time', 'aid', 'sid', 'speed', 'mute', 'mpv-version', 'video-params', 'sub-text', 'secondary-sub-text'].forEach((n) => ipc.send('mpv-observe-prop', n));
     ipc.on('mpv-prop-change', (a) => this.onProp(a));
     ipc.on('mpv-event-video-ready', (a) => this.onVideoReady(a));
     ipc.on('mpv-event-ended', (a) => {
@@ -369,6 +373,7 @@ export class MpvEngine extends Emitter {
     if (a.name === 'mpv-version') this.version = String(a.data || '');
     if (!this.live) return;
     this.p[a.name] = a.data;
+    if ((a.name === 'sub-text' || a.name === 'secondary-sub-text') && !this.subTextOk) { this.subTextOk = true; this.applyDualVisibility(); }
     // Paramètres vidéo connus : mpv a configuré sa sortie, la page peut devenir transparente (voir showVideo).
     if (a.name === 'video-params' && a.data) this.onVideoParams();
     if (a.name === 'track-list') { this.emit('tracks'); }
@@ -513,6 +518,8 @@ export class MpvEngine extends Emitter {
     this.ipc.send('mpv-command', ['loadfile', ...loadfileArgs(url, startAt || 0, mpvVersionAtLeast(this.version || '0.0', '0.39'))]);
     this.ipc.send('mpv-set-prop', ['sid', 'no']);
     this.ipc.send('mpv-set-prop', ['secondary-sid', 'no']);
+    this.dualOn = false;
+    this.applyDualVisibility();
     this.ipc.send('mpv-set-prop', ['pause', false]);
     this.ipc.send('mpv-set-prop', ['mute', 'no']);
   }
@@ -574,7 +581,20 @@ export class MpvEngine extends Emitter {
   setSubtitleTrack(id) { this.ipc.send('mpv-set-prop', ['sid', id === null ? 'no' : Number(id)]); }
   /** Second sous-titre affiché en haut de l'image (propriété `secondary-sid` de mpv, autorisée par la coque). */
   supportsSecondary() { return true; }
-  setSecondarySubtitleTrack(id) { this.ipc.send('mpv-set-prop', ['secondary-sid', id === null ? 'no' : Number(id)]); }
+  setSecondarySubtitleTrack(id) {
+    this.ipc.send('mpv-set-prop', ['secondary-sid', id === null ? 'no' : Number(id)]);
+    this.dualOn = id !== null;
+    this.applyDualVisibility();
+  }
+  /** Double sous-titre dessiné par la page (texte lu dans mpv) : la langue apprise en haut, la traduction dessous. */
+  pageDrawsDual() { return this.subTextOk && this.dualOn; }
+  /** Texte des deux sous-titres affichés par mpv, quand la page les dessine ; null sinon. */
+  subTexts() { return this.pageDrawsDual() ? [String(this.p['sub-text'] || ''), String(this.p['secondary-sub-text'] || '')] : null; }
+  applyDualVisibility() {
+    if (!this.subTextOk) return;
+    this.ipc.send('mpv-set-prop', ['sub-visibility', !this.dualOn]);
+    this.ipc.send('mpv-set-prop', ['secondary-sub-visibility', !this.dualOn]);
+  }
   nativeCues() { return []; }
   supportsPip() { return true; } // image dans l'image gérée par la coque (fenêtre réduite), voir session.togglePip
   togglePip() { return Promise.resolve(); }

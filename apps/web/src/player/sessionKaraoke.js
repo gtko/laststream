@@ -119,6 +119,14 @@ export async function audioSyncNow(p) {
   return r;
 }
 
+/** Couleur de chaque mot de la réplique `i` (un personnage, une couleur), null si le réglage est coupé. */
+function speakerColors(c, i) {
+  if (c.p.subs.style.speakers === 'off') return null;
+  if (!c.slots) c.slots = mod.speakerSlots(c.cues.map((x) => x.text));
+  const sl = c.slots[i];
+  return sl ? Array.from(sl, (k) => mod.SPEAKER_COLORS[k]) : null;
+}
+
 function startKaraoke(c) {
   const p = c.p;
   const s = p.subs;
@@ -140,9 +148,11 @@ function startKaraoke(c) {
       if (!c2) return null;
       const index = cues.indexOf(c2);
       const times = engine.times(index);
-      return times ? { index, times } : null;
+      return times ? { index, times, colors: speakerColors(c, index) } : null;
     },
     time: () => p.engine.state().time,
+    playing: () => { const x = p.engine.state(); return !x.paused && !x.buffering; },
+    style: () => s.style.karaoke,
   });
   c.engine = engine;
   c.view = view;
@@ -227,7 +237,8 @@ function nativeTick(p, st) {
   const e = p.engine;
   const track = p.subs.style.karaoke !== 'off' && typeof e.setKaraoke === 'function' ? (e.subs || []).find((x) => x.selected && x.url) : null;
   if (!track) { stopNative(); return; }
-  if (nat && (nat.p !== p || nat.engine !== e || nat.url !== track.url)) stopNative();
+  const speakers = p.subs.style.speakers !== 'off';
+  if (nat && (nat.p !== p || nat.engine !== e || nat.url !== track.url || nat.speakers !== speakers)) stopNative();
   if (!mod) {
     if (!loading) {
       loading = true;
@@ -237,7 +248,7 @@ function nativeTick(p, st) {
   }
   if (!nat) {
     bindNative(e);
-    const n = { p, engine: e, url: track.url, lang: track.lang || '', reader: null, abort: new AbortController(), ctl: null };
+    const n = { p, engine: e, url: track.url, lang: track.lang || '', reader: null, abort: new AbortController(), ctl: null, speakers, style: p.subs.style.karaoke };
     n.ctl = mod.createNativeKaraoke({
       url: track.url,
       lang: mod.langKey(track.lang) || 'en',
@@ -245,6 +256,8 @@ function nativeTick(p, st) {
       openAudio: () => readerOf(n),
       sync: !syncedUrls.has(track.url) && !meteredNetwork(),
       send: (o) => e.setKaraoke(o),
+      style: p.subs.style.karaoke,
+      speakers,
       setDelay: (ms) => e.setSubtitleDelay(ms),
       wordInfo: (o) => e.karaokeWordInfo(o),
       ui: getLocale().slice(0, 2),
@@ -254,6 +267,8 @@ function nativeTick(p, st) {
     syncedUrls.add(track.url);
     nat = n;
   }
+  // Style changé dans le panneau : le lecteur natif le reçoit seul, sans renvoyer les répliques.
+  if (nat.style !== p.subs.style.karaoke) { nat.style = p.subs.style.karaoke; e.setKaraoke({ url: track.url, style: nat.style }); }
   nat.ctl.update(st.time);
 }
 

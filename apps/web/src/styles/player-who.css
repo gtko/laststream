@@ -6,6 +6,8 @@
 .lp.is-who .lp-center { inset: auto 0 112px 0; gap: 24px; }
 .lp.is-who .lp-center .lp-big { transform: scale(0.72); }
 .lp.is-who .lp-center .lp-huge { transform: scale(0.78); }
+/* Le sous-titre passe au-dessus de ces boutons (112 px + bouton central de 92 px) : jamais de bouton par-dessus le texte. */
+.lp.is-ui.is-who .lp-subs { bottom: max(var(--subs-pos, 8%), 214px); }
 
 /* Cadres des visages, avec leur encart (nom et personnage, ou « Non identifié »). */
 .lp-who-face { position: absolute; padding: 0; border: 2px solid #fff; border-radius: 14px; background: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 6px 24px rgba(0, 0, 0, 0.35); pointer-events: auto; cursor: pointer; animation: lp-who-in 0.35s ease-out both; color: #fff; font: inherit; transition: border-color 0.15s, box-shadow 0.15s; }
@@ -84,6 +86,7 @@
   .lp-who-fly { top: auto; bottom: 96px; left: 8px; right: 8px; width: auto; max-height: 45%; z-index: 1; }
   .lp-who-fly-back { display: inline-block; }
   .lp.is-who .lp-center { display: none; }
+  .lp.is-ui.is-who .lp-subs { bottom: max(var(--subs-pos, 8%), calc(var(--lp-bar-h, 96px) + 10px)); }
   .lp-who-tag { min-width: 100px; padding: 5px 9px; } .lp-who-tag b { font-size: 13px; }
 }
 

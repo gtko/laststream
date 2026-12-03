@@ -66,7 +66,8 @@ export function tracksHtml(d) {
   const st = s.style;
   const style = '<details class="lp-det"' + (s.styleOpen ? ' open' : '') + '><summary>' + t('Style des sous-titres') + '</summary><div class="lp-opts">' +
     field(t('Taille'), seg('substyle', 'size', [[80, 'S'], [100, 'M'], [130, 'L'], [170, 'XL']].map(([v, l]) => [String(v), l]), String(st.size))) +
-    field(t('Karaoké'), seg('substyle', 'karaoke', [['on', t('Mots en surbrillance')], ['off', t('Non')]], st.karaoke)) +
+    field(t('Karaoké'), seg('substyle', 'karaoke', [['sweep', t('Balayage')], ['glow', t('Lueur')], ['pill', t('Pastille')], ['off', t('Non')]], st.karaoke)) +
+    (st.karaoke !== 'off' ? field(t('Personnages'), seg('substyle', 'speakers', [['on', t('Une couleur chacun')], ['off', t('Non')]], st.speakers)) : '') +
     field(t('Couleur'), seg('substyle', 'color', [['white', t('Blanc')], ['yellow', t('Jaune')]], st.color)) +
     field(t('Fond'), seg('substyle', 'background', [['none', t('Aucun')], ['shadow', t('Ombre')], ['box', t('Boîte')]], st.background)) +
     field(t('Police'), seg('substyle', 'font', [['sans', t('Sans')], ['serif', t('Serif')], ['mono', t('Mono')]], st.font)) +

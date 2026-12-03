@@ -6,6 +6,7 @@
  */
 import { createKaraoke, syllableTimes, type CueTimes, type Karaoke } from './engine';
 import { cueWords } from './words';
+import { speakerSlots } from './speakers';
 import { syncFromAudio } from './sync';
 import { lookupWord, lookupForm, sensesLines, type WordEntry } from './dict';
 import { addWord, toInt16 } from './notebook';
@@ -14,7 +15,7 @@ import type { Cue } from '../player/subs';
 import { syncTrusted } from '../player/subsync';
 
 /** Réplique telle que le lecteur natif la lit (voir KaraokeLogic.parseCue). */
-export interface NativeKaraokeCue { s: number; e: number; w: string[]; t: number[]; p: boolean }
+export interface NativeKaraokeCue { s: number; e: number; w: string[]; t: number[]; p: boolean; k?: number[] }
 
 export interface NativeKaraokeHost {
   /** Piste externe choisie dans le lecteur. */
@@ -26,7 +27,10 @@ export interface NativeKaraokeHost {
   openAudio(): Promise<AudioReader>;
   /** Synchro automatique à faire d'abord (une fois par piste). */
   sync: boolean;
-  send(o: { url: string; from?: number; cues?: NativeKaraokeCue[] }): void;
+  send(o: { url: string; from?: number; cues?: NativeKaraokeCue[]; style?: string }): void;
+  /** Style du karaoké (sweep, glow, pill) et couleur par personnage. */
+  style: string;
+  speakers: boolean;
   setDelay(ms: number): void;
   wordInfo(o: { cue: number; word: number; title: string; lang: string; senses: string[]; note: string; added: boolean; busy: boolean }): void;
   /** Langue de l'interface, titre du film et clé du média (carnet). */
@@ -38,12 +42,14 @@ export interface NativeKaraokeHost {
 }
 
 /** Réplique au format du natif : heures du fichier (heures de lecture moins `delay`), arrondies au centième. Pur. */
-export function nativeCue(cue: Pick<Cue, 'start' | 'end'>, words: string[], times: CueTimes | null, delay: number, precise: boolean): NativeKaraokeCue {
+export function nativeCue(cue: Pick<Cue, 'start' | 'end'>, words: string[], times: CueTimes | null, delay: number, precise: boolean, slots?: Uint8Array | null): NativeKaraokeCue {
   const r = (x: number): number => Math.round(x * 100) / 100;
   const t = times && times.length === words.length * 2
     ? Array.from(times, (x) => r(x - delay))
     : Array.from(syllableTimes(words, cue.start, cue.end), r);
-  return { s: r(cue.start), e: r(cue.end), w: words, t, p: precise && !!times };
+  const out: NativeKaraokeCue = { s: r(cue.start), e: r(cue.end), w: words, t, p: precise && !!times };
+  if (slots && slots.length === words.length) out.k = Array.from(slots);
+  return out;
 }
 
 /** Plage [premier, dernier] des répliques nouvellement calées (`precise` vrai, pas encore envoyées), null s'il n'y en a pas. Pur. */
@@ -66,6 +72,7 @@ export interface NativeKaraoke {
 export function createNativeKaraoke(h: NativeKaraokeHost): NativeKaraoke {
   let cues: Cue[] = [];
   let words: string[][] = [];
+  let slots: Uint8Array[] | null = null;
   let delay = 0;
   let engine: Karaoke | null = null;
   let sent = new Uint8Array(0);
@@ -84,7 +91,7 @@ export function createNativeKaraoke(h: NativeKaraokeHost): NativeKaraoke {
     for (let i = range[0]; i <= range[1]; i++) {
       const precise = engine.precise(i);
       if (precise) sent[i] = 1;
-      out.push(nativeCue(cues[i], words[i], precise ? engine.times(i) : null, delay, precise));
+      out.push(nativeCue(cues[i], words[i], precise ? engine.times(i) : null, delay, precise, slots?.[i]));
     }
     h.send({ url: h.url, from: range[0], cues: out });
   };
@@ -93,6 +100,7 @@ export function createNativeKaraoke(h: NativeKaraokeHost): NativeKaraoke {
     cues = await h.loadCues();
     if (disposed || !cues.length) return;
     words = cues.map((c) => cueWords(c.text));
+    slots = h.speakers ? speakerSlots(cues.map((c) => c.text)) : null;
     if (h.sync) {
       // Synchro par le son avant le calage des mots (les passages sont découpés d'après les heures des répliques).
       try {
@@ -107,7 +115,7 @@ export function createNativeKaraoke(h: NativeKaraokeHost): NativeKaraoke {
     if (disposed) return;
     // Liste complète tout de suite (mots étalés), les répliques calées suivent par morceaux.
     sent = new Uint8Array(cues.length);
-    h.send({ url: h.url, cues: cues.map((c, i) => nativeCue(c, words[i], null, delay, false)) });
+    h.send({ url: h.url, style: h.style, cues: cues.map((c, i) => nativeCue(c, words[i], null, delay, false, slots?.[i])) });
     engine = createKaraoke({
       cues,
       toVideo,

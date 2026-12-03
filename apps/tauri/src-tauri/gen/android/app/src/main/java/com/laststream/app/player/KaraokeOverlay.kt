@@ -1,13 +1,21 @@
 package com.laststream.app.player
 
 import android.annotation.SuppressLint
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.SystemClock
 import android.text.SpannableString
 import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.CharacterStyle
 import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
+import android.text.style.UpdateAppearance
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -16,7 +24,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * Sous-titre karaoké du lecteur natif (LAST-1729) : la réplique en cours est dessinée ici, chaque mot s'allume quand il est dit.
+ * Sous-titre karaoké du lecteur natif (LAST-1729) : la réplique en cours est dessinée ici. Le mot dit se remplit de couleur au
+ * rythme de la voix sans changer de taille (« sweep », avec une lueur : « glow »), ou une pastille glisse dessous (« pill ») ;
+ * une couleur par personnage quand la page les donne.
  * Toucher un mot met la lecture en pause et ouvre une bulle (sens du mot et « Ajouter au carnet ») remplie par la page.
  *
  * `time()` : heure du fichier de sous-titres ; `playing()` : lecture en cours (l'animation s'arrête en pause) ;
@@ -42,6 +52,15 @@ class KaraokeOverlay(
         visibility = View.GONE
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
     }
+    /** Pastille du style « pill » : un rectangle arrondi qui glisse vers le mot dit, dessiné sous la réplique. */
+    private val pillRect = RectF()
+    private val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var pillOn = false
+    private val pill = object : View(host) {
+        override fun onDraw(c: Canvas) {
+            if (pillOn) c.drawRoundRect(pillRect, kit.dp(6).toFloat(), kit.dp(6).toFloat(), pillPaint)
+        }
+    }
     private val bubbleLayer = FrameLayout(host).apply {
         visibility = View.GONE
         isClickable = true
@@ -64,10 +83,15 @@ class KaraokeOverlay(
     private var running = false
     private var raised = false
     private var info: KaraokeWordInfo? = null
+    private var style = "sweep"
+    private var sweep: SweepSpan? = null
+    private var sweepWord = -1
+    private var lastFrameMs = 0L
 
     val active: Boolean get() = cues.isNotEmpty()
 
     init {
+        parent.addView(pill, FrameLayout.LayoutParams(-1, -1))
         parent.addView(line, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = kit.dp(40); leftMargin = kit.dp(32); rightMargin = kit.dp(32) })
         bubbleLayer.addView(bubble, FrameLayout.LayoutParams(kit.dp(340), -2, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM).apply { bottomMargin = kit.dp(120) })
         parent.addView(bubbleLayer, FrameLayout.LayoutParams(-1, -1))
@@ -79,7 +103,16 @@ class KaraokeOverlay(
     fun setCues(list: List<KaraokeCue>) {
         cues = list
         lastKey = ""
-        if (list.isEmpty()) { line.visibility = View.GONE; shownCue = -1; closeBubble() } else wake()
+        if (list.isEmpty()) { line.visibility = View.GONE; shownCue = -1; hidePill(); closeBubble() } else wake()
+    }
+
+    /** Style choisi dans le panneau des sous-titres. */
+    fun setStyle(s: String) {
+        val v = KaraokeLogic.parseStyle(s)
+        if (v == style) return
+        style = v
+        lastKey = ""
+        render()
     }
 
     /** Commandes affichées : la réplique remonte au-dessus de la barre du bas. */
@@ -106,7 +139,7 @@ class KaraokeOverlay(
         }
     }
 
-    /** Dessine la réplique à l'heure courante ; les spans ne changent que si l'état d'un mot change. */
+    /** Dessine la réplique à l'heure courante ; les spans ne changent que si l'état d'un mot change, le remplissage à chaque image. */
     fun render() {
         if (!active) return
         val t = time()
@@ -114,6 +147,7 @@ class KaraokeOverlay(
         if (idx < 0) {
             if (line.visibility != View.GONE) line.visibility = View.GONE
             shownCue = -1
+            hidePill()
             return
         }
         val cue = cues[idx]
@@ -126,26 +160,71 @@ class KaraokeOverlay(
             line.contentDescription = s
         }
         val st = KaraokeLogic.wordStates(cue.times, t)
-        // Clé : états arrondis (la progression du mot en cours n'est pas dessinée, seulement sa couleur et sa taille).
-        val key = idx.toString() + ":" + st.joinToString("") { if (it < 0) "p" else if (it > 0) "n" else "f" } + picked
-        if (key == lastKey) return
-        lastKey = key
-        val sp = SpannableString(text)
-        for (i in st.indices) {
-            val a = ranges[2 * i]
-            val b = ranges[2 * i + 1]
-            val color = when {
-                i == picked && shownCue == info?.cue -> 0xFFFFD84D.toInt()
-                st[i] > 0 -> 0xFFFFD84D.toInt()
-                st[i] < 0 -> Color.WHITE
-                else -> 0x99FFFFFF.toInt()
+        val now = st.indexOfFirst { it > 0 }
+        // Clé : états arrondis (la progression du mot en cours est appliquée à part, sans refaire les spans).
+        val key = idx.toString() + ":" + st.joinToString("") { if (it < 0) "p" else if (it > 0) "n" else "f" } + picked + style
+        if (key != lastKey) {
+            lastKey = key
+            sweep = null
+            sweepWord = -1
+            val sp = SpannableString(text)
+            for (i in st.indices) {
+                val a = ranges[2 * i]
+                val b = ranges[2 * i + 1]
+                val own = KaraokeLogic.colorOf(cue, i, YELLOW)
+                when {
+                    i == picked && shownCue == info?.cue -> sp.setSpan(ForegroundColorSpan(YELLOW), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    st[i] > 0 && style == "pill" -> sp.setSpan(ForegroundColorSpan(DARK), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    st[i] > 0 -> SweepSpan(own, DIM, style == "glow").also { sweep = it; sweepWord = i; sp.setSpan(it, a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+                    st[i] < 0 -> sp.setSpan(ForegroundColorSpan(if (cue.colors != null) own else Color.WHITE), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    else -> sp.setSpan(ForegroundColorSpan(DIM), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                if (i == picked) sp.setSpan(StyleSpan(Typeface.BOLD_ITALIC), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
-            sp.setSpan(ForegroundColorSpan(color), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            if (st[i] > 0) sp.setSpan(RelativeSizeSpan(1.12f), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            if (i == picked) sp.setSpan(StyleSpan(Typeface.BOLD_ITALIC), a, b, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            line.text = sp
+            if (line.visibility != View.VISIBLE) line.visibility = View.VISIBLE
         }
-        line.text = sp
-        if (line.visibility != View.VISIBLE) line.visibility = View.VISIBLE
+        val layout = line.layout
+        val ready = layout != null && layout.text.length == text.length
+        // Remplissage du mot dit : position du bord dans le texte, mise à jour à chaque image sans relayout.
+        val sw = sweep
+        if (sw != null && sweepWord == now && ready) {
+            sw.x0 = layout!!.getPrimaryHorizontal(ranges[2 * now])
+            sw.x1 = sw.x0 + layout.paint.measureText(text, ranges[2 * now], ranges[2 * now + 1])
+            sw.p = st[now]
+            line.invalidate()
+        }
+        if (style == "pill" && now >= 0 && ready) movePill(cue, now, layout!!) else hidePill()
+    }
+
+    /** Pastille : rattrapage exponentiel vers le mot dit (pas de saut), dans les coordonnées du calque. */
+    private fun movePill(cue: KaraokeCue, w: Int, layout: android.text.Layout) {
+        val a = ranges[2 * w]
+        val l = layout.getLineForOffset(a)
+        val pad = kit.dp(4).toFloat()
+        val ox = line.x + line.totalPaddingLeft
+        val oy = line.y + line.totalPaddingTop
+        val x0 = ox + layout.getPrimaryHorizontal(a) - pad
+        val x1 = x0 + layout.paint.measureText(text, a, ranges[2 * w + 1]) + 2 * pad
+        val y0 = oy + layout.getLineTop(l)
+        val y1 = oy + layout.getLineBottom(l)
+        val nowMs = SystemClock.uptimeMillis()
+        val dt = if (lastFrameMs == 0L) 1f else ((nowMs - lastFrameMs) / 1000f).coerceIn(0f, 0.1f)
+        lastFrameMs = nowMs
+        if (!pillOn) pillRect.set(x0, y0, x1, y1) else {
+            val k = (dt * 18f).coerceAtMost(1f)
+            pillRect.set(pillRect.left + (x0 - pillRect.left) * k, y0, pillRect.right + (x1 - pillRect.right) * k, y1)
+        }
+        pillPaint.color = KaraokeLogic.colorOf(cue, w, YELLOW)
+        pillOn = true
+        pill.invalidate()
+    }
+
+    private fun hidePill() {
+        lastFrameMs = 0L
+        if (!pillOn) return
+        pillOn = false
+        pill.invalidate()
     }
 
     private fun wordUnder(e: MotionEvent): Int {
@@ -211,6 +290,32 @@ class KaraokeOverlay(
     }
 
     val bubbleOpen: Boolean get() = bubbleLayer.visibility == View.VISIBLE
+
+    /** Mot en cours de remplissage : la couleur avance de gauche à droite, bord adouci ; lueur de sa couleur en option. */
+    private class SweepSpan(val fill: Int, val rest: Int, val glow: Boolean) : CharacterStyle(), UpdateAppearance {
+        var x0 = 0f
+        var x1 = 0f
+        var p = 0.0
+
+        override fun updateDrawState(tp: TextPaint) {
+            if (x1 <= x0) { tp.color = rest; return }
+            val w = x1 - x0
+            val edge = x0 + w * (p * 1.16 - 0.08).toFloat()
+            val d = w * 0.08f
+            tp.color = Color.WHITE
+            tp.shader = LinearGradient(edge - d, 0f, edge + d, 0f, fill, rest, Shader.TileMode.CLAMP)
+            if (glow) {
+                val alpha = (minOf(1.0, p * 4) * 200).toInt()
+                tp.setShadowLayer(tp.textSize * 0.45f, 0f, 0f, (fill and 0xFFFFFF) or (alpha shl 24))
+            }
+        }
+    }
+
+    private companion object {
+        val YELLOW = 0xFFFFD84D.toInt()
+        val DIM = 0x99FFFFFF.toInt()
+        val DARK = 0xFF141218.toInt()
+    }
 
     fun closeBubble() {
         bubbleLayer.visibility = View.GONE
