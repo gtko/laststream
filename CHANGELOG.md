@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.0.130 – 2026-12-03
+
+- LAST-1731 Réparer la recherche par description (#146) — @gtko
+
+## v1.0.129 – 2026-12-03
+
+- LAST-1722 « C'est quoi cette musique ? » : reconnaître le morceau d'une scène (#145) — @gtko
+- LAST-1725 Partager un clip de 15 s (vidéo ou GIF) depuis le lecteur (#142) — @gtko
+
+## v1.0.128 – 2026-12-02
+
+- LAST-1724 « Précédemment » : résumé sans spoiler avant de reprendre une série (#143) — @gtko
+
 ## v1.0.127 – 2026-12-02
 
 - Qui est à l'écran : animation de morphing (LAST-1727) (#140) — @gtko

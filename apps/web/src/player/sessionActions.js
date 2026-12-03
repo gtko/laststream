@@ -34,6 +34,7 @@ import { externalAction } from './externalScreen.js';
 import { castAction, castSeekBy, castTogglePlay, endCasting, isCasting } from './sessionCast.js';
 import { AUDIO_MODE_LABEL, playView } from './sessionPlay.js';
 import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSocial.js';
+import { clipOpen, closeClip } from './sessionClip.js';
 import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState.js';
 import { nightStored, storeNight } from './nightPref';
 import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
@@ -41,6 +42,7 @@ import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';
 import { allSubtitleTracks, clearSecondary, effectiveSubMode, ensureExternalSubs, finishAutoSync, forceTranscoding, saveSync, selectSecondary, selectSubtitle, startAutoSync, stopAutoSync, trackContext, transcodeAction } from './sessionTracks.js';
 import { closeWho, isWhoOpen, openPerson, playerCast, toggleWho, toggleWhoAuto, whoAutoEnabled, whoAvailable, whoKey } from './sessionWho.js';
+import { isMusicOpen, musicKey, toggleMusic } from './sessionMusic.js';
 import { canMinimize, expandPlayer, leavePlayer, minimizePlayer, rememberVolume } from './sessionUi.js';
 import { t as tr, intlLocale } from '../i18n';
 
@@ -261,6 +263,7 @@ export function onAction(act, data) {
     case 'pip': togglePip(); break;
     case 'info': S.ui.togglePanel('info'); break;
     case 'who': void toggleWho(); break;
+    case 'music': void toggleMusic(); break;
     case 'skip': { const seg = activeSkip(S.P.segments, st.time); if (seg) { seekTo(seg.end); S.ui.toast(tr('Passé')); } break; }
     case 'skip-wrong': { const seg = activeSkip(S.P.segments, st.time); if (seg) sendSegment(seg.kind, seg.start, seg.end, true); break; }
     case 'next': { const nx = nextRef(); if (nx) playEpisode(nx.season, nx.episode); else { S.ui.toast(tr('Dernier épisode')); resumeNative(S.P); } break; }
@@ -500,8 +503,15 @@ export function onKey(e) {
     if ((e.key === 'i' || e.key === 'I') && !field && !e.ctrlKey && !e.altKey && !e.metaKey && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); expandPlayer(); }
     return;
   }
+  // Panneau de clip (LAST-1725) : il garde ses touches ; Échap le referme avant de quitter quoi que ce soit.
+  if (clipOpen()) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeClip(); return; }
+    if (t && t.closest('.lp-clip')) return;
+  }
   // Échap referme d'abord le marquage de segment (poignées sur la barre).
   // Échap referme le calque « Qui est à l'écran ? » avant de quitter quoi que ce soit.
+  // Même chose pour le panneau « C'est quoi cette musique ? ».
+  if (isMusicOpen() && !(t && t.closest('input, textarea, select')) && musicKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (e.key === 'Escape' && isWhoOpen()) { e.preventDefault(); e.stopImmediatePropagation(); closeWho(); return; }
   // Flèches, OK et Retour pilotent le calque (visages, panneau) au lieu de la lecture.
   if (isWhoOpen() && !(t && t.closest('input, textarea, select')) && whoKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
