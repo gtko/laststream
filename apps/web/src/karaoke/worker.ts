@@ -18,7 +18,9 @@ const scope = self as unknown as {
 
 export type WorkerRequest =
   | { type: 'prepare'; source: ModelSource }
-  | { type: 'align'; id: number; source: ModelSource; pcm: Float32Array; rate: number; words: string[] };
+  | { type: 'align'; id: number; source: ModelSource; pcm: Float32Array; rate: number; words: string[] }
+  /** Probabilité de parole par trame (1 − p(blanc)) : détection de voix du modèle, pour caler les sous-titres. */
+  | { type: 'speech'; id: number; source: ModelSource; pcm: Float32Array; rate: number };
 
 export type WorkerReply =
   | { type: 'progress'; loaded: number; total: number }
@@ -42,11 +44,11 @@ function prepare(source: ModelSource): Promise<{ session: ort.InferenceSession; 
   return model;
 }
 
-async function align(req: Extract<WorkerRequest, { type: 'align' }>): Promise<Float32Array> {
-  const { session, tokens } = await prepare(req.source);
-  const pcm = resample(req.pcm, req.rate);
+/** Sortie du modèle (log-probabilités [trames, classes]) pour un extrait à 16 kHz ; null si trop court. */
+async function logits(source: ModelSource, pcm: Float32Array): Promise<{ data: Float32Array; T: number; C: number; dispose(): void } | null> {
+  const { session } = await prepare(source);
   const { data, frames } = fbank(pcm);
-  if (frames < 4) return new Float32Array(req.words.length * 2).fill(NaN);
+  if (frames < 4) return null;
   // Le modèle attend [1, 80, trames].
   const x = new Float32Array(FBANK_BINS * frames);
   for (let f = 0; f < frames; f++) for (let b = 0; b < FBANK_BINS; b++) x[b * frames + f] = data[f * FBANK_BINS + b];
@@ -56,12 +58,41 @@ async function align(req: Extract<WorkerRequest, { type: 'align' }>): Promise<Fl
   });
   const lp = out[session.outputNames[0]];
   const [, T, C] = lp.dims as number[];
-  const words = alignWords(lp.data as Float32Array, T, C, req.words, tokens, pcm.length / 16000 / T);
-  for (const k of Object.keys(out)) out[k].dispose();
+  return { data: lp.data as Float32Array, T, C, dispose: () => { for (const k of Object.keys(out)) out[k].dispose(); } };
+}
+
+async function align(req: Extract<WorkerRequest, { type: 'align' }>): Promise<Float32Array> {
+  const { tokens } = await prepare(req.source);
+  const pcm = resample(req.pcm, req.rate);
+  const lp = await logits(req.source, pcm);
+  if (!lp) return new Float32Array(req.words.length * 2).fill(NaN);
+  const words = alignWords(lp.data, lp.T, lp.C, req.words, tokens, pcm.length / 16000 / lp.T);
+  lp.dispose();
   const times = new Float32Array(words.length * 2);
   words.forEach((w, i) => { times[2 * i] = w.start; times[2 * i + 1] = w.end; });
   return times;
 }
+
+async function speech(req: Extract<WorkerRequest, { type: 'speech' }>): Promise<Float32Array> {
+  const lp = await logits(req.source, resample(req.pcm, req.rate));
+  if (!lp) return new Float32Array(0);
+  const out = new Float32Array(lp.T);
+  const blank = lp.C - 1;
+  // Softmax recalculé sur la ligne : juste que la sortie soit des log-probabilités ou des scores bruts.
+  for (let t = 0; t < lp.T; t++) {
+    const row = t * lp.C;
+    let m = -Infinity;
+    for (let c = 0; c < lp.C; c++) if (lp.data[row + c] > m) m = lp.data[row + c];
+    let sum = 0;
+    for (let c = 0; c < lp.C; c++) sum += Math.exp(lp.data[row + c] - m);
+    out[t] = 1 - Math.exp(lp.data[row + blank] - m) / sum;
+  }
+  lp.dispose();
+  return out;
+}
+
+/** Une inférence à la fois (karaoké et synchro partagent la session). */
+let chain: Promise<unknown> = Promise.resolve();
 
 scope.onmessage = (e: MessageEvent<WorkerRequest>) => {
   const req = e.data;
@@ -69,9 +100,11 @@ scope.onmessage = (e: MessageEvent<WorkerRequest>) => {
     prepare(req.source).then(() => scope.postMessage({ type: 'ready' }), () => undefined);
     return;
   }
-  const t0 = performance.now();
-  align(req).then(
-    (times) => scope.postMessage({ type: 'done', id: req.id, times, ms: performance.now() - t0 }, [times.buffer]),
+  const run = (): Promise<Float32Array> => (req.type === 'speech' ? speech(req) : align(req));
+  const job = chain.then(() => { const t0 = performance.now(); return run().then((times) => ({ times, ms: performance.now() - t0 })); });
+  chain = job.catch(() => undefined);
+  job.then(
+    ({ times, ms }) => scope.postMessage({ type: 'done', id: req.id, times, ms }, [times.buffer]),
     (err: unknown) => scope.postMessage({ type: 'error', id: req.id, error: err instanceof Error ? err.message : String(err) }),
   );
 };
