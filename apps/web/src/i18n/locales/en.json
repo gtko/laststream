@@ -5691,5 +5691,15 @@
  "{role}, voix de {name}, voir sa filmographie": "{role}, voiced by {name}, see filmography",
  "voix de {role}": "voice of {role}",
  "Dessin animé : je ne reconnais pas les visages dessinés. Le casting du titre montre les personnages et leurs voix.": "Animation: I can’t recognize drawn faces. The title’s cast shows the characters and their voices.",
- "Traduction dessous": "Translation below"
+ "Traduction dessous": "Translation below",
+ "Clés distribuées par la page laststream.app/beta. Effacer une clé rend sa place au stock et retire ses traces (connexion, appareil, empreinte) : l’adresse et l’appareil peuvent redemander une clé.": "Keys handed out by the laststream.app/beta page. Deleting a key returns its slot to the stock and removes its traces (connection, device, fingerprint): the address and the device can request a key again.",
+ "Envoyée": "Sent",
+ "{n} adresse(s) en liste d’attente.": "{n} address(es) on the waiting list.",
+ "Aucune clé distribuée.": "No keys handed out.",
+ "Demandée le": "Requested on",
+ "Traces": "Traces",
+ "Effacer la clé bêta": "Delete beta key",
+ "La clé de <strong>{email}</strong> et ses traces seront effacées, et sa place retournera dans le stock.": "The key for <strong>{email}</strong> and its traces will be deleted, and its slot will return to the stock.",
+ "Le compte créé avec cette clé reste valide.": "The account created with this key stays valid.",
+ "Clé bêta effacée": "Beta key deleted"
 }

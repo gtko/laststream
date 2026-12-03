@@ -51,6 +51,15 @@ Tout est gratuit à l'usage (`src/beta/guard.ts`). Un service extérieur injoign
 - Captcha Cloudflare Turnstile : actif quand `TURNSTILE_SITE_KEY` (publique) et `TURNSTILE_SECRET_KEY` (secret) sont posés
   sur le Worker. Sans eux, la protection repose sur la limite de débit par IP, le champ piège et les garde-fous ci-dessus.
 
+## Effacer une clé (administration)
+
+/admin > Système > « Clés bêta » liste les clés distribuées (adresse, date, état, nombre de traces), jamais la clé elle-même.
+« Effacer » (`DELETE /admin/beta/keys/:emailKey`, ré-authentification exigée, journal d'audit `beta.key.delete`) supprime la
+clé, son lien s'il n'a pas servi, sa place en liste d'attente et ses traces `beta_guards` (connexion, appareil, empreinte) :
+la place retourne dans le stock et l'adresse comme l'appareil peuvent redemander une clé. Un lien déjà utilisé est gardé,
+le compte créé reste valide. La page retient aussi l'adresse servie dans le navigateur (cookie et localStorage) : pour un
+nouveau test depuis le même navigateur, effacer aussi les données du site laststream.app.
+
 ## Liste d'attente
 
 Stock vide : `POST /user/beta/keys` répond `{ sent: false, waitlisted: true, remaining: 0 }` et l'adresse entre dans la table
