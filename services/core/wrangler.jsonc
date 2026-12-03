@@ -71,7 +71,10 @@
     { "binding": "META", "bucket_name": "lastaddon-meta" },
     // Avatars par collections (catalog.json, c/, i/) : envoyés par scripts/avatars/upload.mjs, servis sur /avatars/*.
     // Bucket à créer une fois : npx wrangler r2 bucket create lastaddon-avatars
-    { "binding": "AVATARS", "bucket_name": "lastaddon-avatars" }
+    { "binding": "AVATARS", "bucket_name": "lastaddon-avatars" },
+    // Films libres du mode démo (LAST-1751) : clés demo/<fichier> du bucket des fichiers de l'app (déjà créé, partagé avec
+    // laststream-edge), servis sur /demo/media/*. Envoi : npx wrangler r2 object put laststream-app-files/demo/<fichier> --file <fichier> --remote
+    { "binding": "DEMO_MEDIA", "bucket_name": "laststream-app-files" }
   ],
   // TV : passe complète toutes les 6 h ; reprise toutes les 30 min (seules les sources en échec et les sondages restants,
   // voir src/lt/tv-passes.ts). Les deux déclencheurs coïncident à 00:00, 06:00… : la reprise s'efface alors.

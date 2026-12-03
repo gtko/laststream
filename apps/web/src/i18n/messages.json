@@ -4509,6 +4509,9 @@
  "Descendre {name}": [
   "src/ui/settings-media.js"
  ],
+ "Dessin animé : je ne reconnais aucun personnage avec certitude. Le casting du titre montre les personnages et leurs voix.": [
+  "src/player/sessionWho.js"
+ ],
  "Dessin animé : je ne reconnais pas les visages dessinés. Le casting du titre montre les personnages et leurs voix.": [
   "src/player/sessionWho.js"
  ],
@@ -4981,6 +4984,9 @@
  ],
  "Démo : requête bloquée": [
   "src/data/demo.ts"
+ ],
+ "Démo : seuls les films libres (Tears of Steel, Sprite Fright) se lisent.": [
+  "src/data/demoMedia.ts"
  ],
  "Départ dans quelques secondes…": [
   "src/ui/partylobby.js"
@@ -5971,6 +5977,15 @@
  ],
  "Film du mois": [
   "src/ui/retro.js"
+ ],
+ "Film libre": [
+  "src/player/session.js"
+ ],
+ "Film libre trouvé": [
+  "src/player/session.js"
+ ],
+ "Film libre · lecture directe": [
+  "src/player/session.js"
  ],
  "Filmographie": [
   "src/player/whoView.ts"
@@ -7147,6 +7162,9 @@
  "Je cherche d’après ta description…": [
   "src/ui/search.js"
  ],
+ "Je cherche les personnages…": [
+  "src/player/whoView.ts"
+ ],
  "Je compare au casting ({done} sur {total})…": [
   "src/player/whoView.ts"
  ],
@@ -7167,6 +7185,9 @@
  ],
  "Je participe": [
   "src/ui/forum.js"
+ ],
+ "Je prépare les personnages ({done} sur {total})…": [
+  "src/player/whoView.ts"
  ],
  "Je regarde qui est à l’écran…": [
   "src/player/whoView.ts"
@@ -7232,6 +7253,9 @@
  ],
  "Journal d’audit": [
   "src/ui/admin/system.js"
+ ],
+ "Joué par {name}": [
+  "src/faces/charRefs.ts"
  ],
  "Jusqu’au {e}": [
   "src/ui/admin/system.js"
@@ -8071,6 +8095,7 @@
   "src/player/session.js"
  ],
  "Lecture directe": [
+  "src/player/session.js",
   "src/sources/picker.js"
  ],
  "Lecture directe : piste audio par défaut. Pour une autre langue, choisis-la dans Audio (transcodage).": [
@@ -10388,6 +10413,9 @@
   "src/player/whoView.ts"
  ],
  "Pas de certitude (maquillage, profil, pénombre…). Les acteurs qui lui ressemblent le plus :": [
+  "src/player/whoView.ts"
+ ],
+ "Pas de certitude. Les personnages qui lui ressemblent le plus (choisis-le une fois, je le retiens pour la suite) :": [
   "src/player/whoView.ts"
  ],
  "Pas de connexion. Vérifie le réseau puis scanne à nouveau.": [
@@ -15922,6 +15950,7 @@
   "src/ui/taste.js"
  ],
  "Voix : {name}": [
+  "src/faces/charRefs.ts",
   "src/player/whoView.ts"
  ],
  "Volume": [
@@ -17520,6 +17549,16 @@
  ],
  "{n} participant\u0005{n} participants": [
   "src/ui/pick.js"
+ ],
+ "{n} personnage incertain\u0005{n} personnages incertains": [
+  "src/player/whoView.ts"
+ ],
+ "{n} personnage reconnu\u0005{n} personnages reconnus": [
+  "src/player/sessionWho.js",
+  "src/player/whoView.ts"
+ ],
+ "{n} personnage, pas de certitude\u0005{n} personnages, pas de certitude": [
+  "src/player/whoView.ts"
  ],
  "{n} personnages": [
   "src/ui/avatar-studio.js"

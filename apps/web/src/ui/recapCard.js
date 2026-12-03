@@ -44,7 +44,11 @@ const cache = new Map();
 function recapOf(period) {
   const key = profileId() + '|' + recapKey(period);
   if (!cache.has(key)) {
-    const p = import('./retro.js').then((m) => m.computeFor(period.year, period.month).then((r) => ({ r, m })));
+    // Module absent : chargement en échec neutralisé par preloadReload (la page se recharge), l'import rend alors undefined.
+    const p = import('./retro.js').then((m) => {
+      if (!m) throw new Error('retro.js indisponible');
+      return m.computeFor(period.year, period.month).then((r) => ({ r, m }));
+    });
     p.catch(() => cache.delete(key));
     cache.set(key, p);
   }
@@ -154,8 +158,8 @@ async function maybeNotify() {
   }
   if (r.empty || get(NOTIFIED_KEY + pid) === ym) return;
   set(NOTIFIED_KEY + pid, ym);
-  const { m } = await recapOf(period);
   try {
+    const { m } = await recapOf(period);
     const n = new N(m.recapTitle(r), { body: m.recapLine(r), icon: '/icons/icon-192.png', tag: 'laststream-recap-' + ym });
     n.onclick = () => {
       try { globalThis.focus(); } catch { /* fenêtre déjà au premier plan */ }
