@@ -69,7 +69,7 @@ export async function drainBetaWaitlist(deps: AppDeps, users: UserRepo, origin: 
     const base = publicBase(origin);
     for (const key of await users.takeBetaKeysToSend({ total, now: nowIso(), limit: DRAIN_BATCH })) {
       try {
-        await mailer.send(betaKeyEmail(key.email, key.code, `${base}/?invite=${encodeURIComponent(key.code)}`, key.lang));
+        await mailer.send(betaKeyEmail(key.email, key.code, `${base}/?invite=${encodeURIComponent(key.code)}`, key.lang, key.expiresAt));
       } catch (err) {
         await users.unmarkBetaKeyEmailed(key.emailKey).catch(() => undefined);
         console.error('[beta] e-mail de la liste d’attente non envoyé', err instanceof Error ? err.name : 'inconnu');
@@ -128,7 +128,7 @@ export function registerBetaKeyRoutes(router: App, deps: AppDeps, backend: UserB
     if (result.status === 'send') {
       const base = publicBase(new URL(c.req.url).origin);
       try {
-        await deps.mailer.send(betaKeyEmail(result.email, result.code, `${base}/?invite=${encodeURIComponent(result.code)}`, lang));
+        await deps.mailer.send(betaKeyEmail(result.email, result.code, `${base}/?invite=${encodeURIComponent(result.code)}`, lang, result.expiresAt));
       } catch (err) {
         await users.unmarkBetaKeyEmailed(email.key).catch(() => undefined);
         console.error('[beta] e-mail de la clé non envoyé', err instanceof Error ? err.name : 'inconnu');

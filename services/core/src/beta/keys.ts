@@ -186,6 +186,8 @@ export interface BetaKeyToSend {
   email: string;
   code: string;
   lang: string;
+  /** Fin de validité de la clé (ms epoch). */
+  expiresAt: number;
 }
 
 /**
@@ -205,9 +207,9 @@ export function takeBetaKeysToSend(db: SqlDb, input: { total: number; now: strin
       }
     }
     const out = db
-      .prepare(`SELECT b.email_key, b.email, b.invite_code, b.lang ${UNSENT} ORDER BY b.created_at, b.email_key LIMIT ?`)
+      .prepare(`SELECT b.email_key, b.email, b.invite_code, b.lang, i.expires_at ${UNSENT} ORDER BY b.created_at, b.email_key LIMIT ?`)
       .all(nowMs, input.limit)
-      .map((row) => ({ emailKey: String(row.email_key), email: String(row.email), code: String(row.invite_code), lang: String(row.lang) }));
+      .map((row) => ({ emailKey: String(row.email_key), email: String(row.email), code: String(row.invite_code), lang: String(row.lang), expiresAt: Number(row.expires_at) }));
     for (const k of out) db.prepare('UPDATE beta_keys SET email_sent_at = ? WHERE email_key = ?').run(input.now, k.emailKey);
     return out;
   });
