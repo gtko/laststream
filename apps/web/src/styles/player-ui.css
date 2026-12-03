@@ -16,6 +16,12 @@
 .lp-ripple { position: absolute; top: 50%; z-index: 5; transform: translateY(-50%); width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.18); font-weight: 800; pointer-events: none; opacity: 0; }
 .lp-ripple[hidden] { display: none; }
 .lp-ripple-l { left: 8%; }
+/* Gestes tactiles (LAST-1755) : l'image ne défile ni ne zoome, le doigt règle le volume ou la luminosité. */
+.lp:not(.is-mini) > video, .lp:not(.is-mini) .lp-center { touch-action: none; }
+.lp-level { position: absolute; top: 18%; left: 50%; z-index: 6; transform: translateX(-50%); display: grid; gap: 8px; min-width: 180px; padding: 10px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.62); color: #fff; font-weight: 700; font-size: 14px; text-align: center; pointer-events: none; }
+.lp-level[hidden] { display: none; }
+.lp-level-bar { display: block; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+.lp-level-bar b { display: block; height: 100%; width: 0; background: var(--accent, #ff5a36); }
 .lp-ripple-r { right: 8%; }
 .lp-ripple.is-on { animation: lp-pop 0.55s ease-out; }
 @keyframes lp-pop { 0% { opacity: 0.9; transform: translateY(-50%) scale(0.6); } 100% { opacity: 0; transform: translateY(-50%) scale(1.2); } }

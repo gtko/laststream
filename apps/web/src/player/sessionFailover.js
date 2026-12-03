@@ -8,12 +8,12 @@ import { isOfflineView, offlineFailureView } from './offlinePlay';
 import { forgetLaunch } from './launchCache';
 import { badSources, markBad, sourceKey } from './memory';
 import { getDesktopEngine } from '../data/prefs';
-import { shouldRetryOnLibvlc } from './engine';
+import { shouldRetryOnAv, shouldRetryOnLibvlc } from './engine';
 import { isNativePlayer } from './native';
 import { shellHasLibvlc } from './shell';
 import { searchAndPlay, searchInstead } from './session.js';
 import { loaderExtra } from './sessionOpen.js';
-import { playView, releaseLocal } from './sessionPlay.js';
+import { avUsable, playView, releaseLocal } from './sessionPlay.js';
 import { S, badKey, MAX_ATTEMPTS, originalLangOf } from './sessionState.js';
 import { languageChanged, partyFallbackNotice, roomLangOf } from '../party/sourceChoice';
 import { expandPlayer } from './sessionUi.js';
@@ -57,7 +57,7 @@ export function localFailure(kind, reason) {
   if (p.engine.kind === 'native') p.engine.closeNow();
   expandPlayer();
   S.ui.setLoading(null);
-  const platform = S.shell ? 'shell' : isNativePlayer() ? 'android' : 'web';
+  const platform = S.shell && S.shell.kind !== 'android' ? 'shell' : isNativePlayer() ? 'android' : 'web';
   const v = offlineFailureView({ kind, reason, platform, os: currentOs(), online: navigator.onLine !== false });
   S.ui.setError(v.title, v.text, v.actions);
 }
@@ -87,7 +87,8 @@ export function retryOnLibvlc(p, engine) {
   const key = sourceKey(p.view);
   const retry = shouldRetryOnLibvlc({
     mode: getDesktopEngine(), backend: p.choice && p.choice.backend, videoReady: !!p.videoReady,
-    libvlcAvailable: shellHasLibvlc(), alreadyRetried: p.libvlcTried.has(key),
+    // Android (LAST-1755) : l'ancien lecteur natif (libVLC) sert de repli à mpv.
+    libvlcAvailable: p.choice && p.choice.host === 'android' ? isNativePlayer() : shellHasLibvlc(), alreadyRetried: p.libvlcTried.has(key),
   });
   if (!retry) return false;
   p.libvlcTried.add(key);
@@ -95,6 +96,22 @@ export function retryOnLibvlc(p, engine) {
   p.attempts = Math.max(0, (p.attempts || 0) - 1);
   const time = engine.state().time;
   playView(p.view, time > 5 ? time : p.startAt || 0, { shellBackend: 'libvlc' });
+  return true;
+}
+
+/**
+ * Web (LAST-1755) : `<video>` refuse le fichier (format ou codec) → la même source repart une fois avec AVPlayer, à la même position.
+ * Vrai si la relance a eu lieu.
+ */
+export function retryOnAv(p, engine, error) {
+  if (!p || !p.view || !engine || engine.kind !== 'html') return false;
+  p.avTried = p.avTried || new Set();
+  const key = isOfflineView(p.view) ? 'local' : sourceKey(p.view);
+  if (!shouldRetryOnAv({ engine: p.choice && p.choice.engine, error: String(error || ''), av: avUsable(), alreadyRetried: p.avTried.has(key) })) return false;
+  p.avTried.add(key);
+  p.attempts = Math.max(0, (p.attempts || 0) - 1);
+  const time = engine.state().time;
+  playView(p.view, time > 5 ? time : p.startAt || 0, { avEngine: true, notice: t('Format refusé par le navigateur : décodage par l’app…') });
   return true;
 }
 

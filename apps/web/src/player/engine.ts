@@ -8,7 +8,7 @@ import { t } from '../i18n';
  * Choix du moteur de lecture : lecteur natif Android (libVLC), mpv (coque Windows), lecture directe HTML5, ou HLS via le serveur de streaming.
  * Logique pure (capacités du navigateur injectées), testée. */
 
-type EngineKind = 'mpv' | 'native' | 'direct' | 'hls';
+type EngineKind = 'mpv' | 'native' | 'direct' | 'hls' | 'av';
 
 export interface EngineChoice {
   engine: EngineKind;
@@ -21,6 +21,8 @@ export interface EngineChoice {
   unsupported?: string;
   /** Coque Windows (engine « mpv ») : moteur effectivement demandé à la coque, mpv ou libVLC intégré. */
   backend?: ShellBackend;
+  /** Application Android : `mpv` est le moteur de l'app (sous la page web), libVLC l'ancien lecteur natif. */
+  host?: 'android';
 }
 
 export interface EngineInput {
@@ -45,7 +47,15 @@ export interface EngineInput {
   desktopEngine?: DesktopEngine;
   /** La coque annonce libVLC intégré (`player-capabilities`). */
   libvlcAvailable?: boolean;
+  /** Application Android avec mpv (LAST-1755) : même lecteur que Windows ; « libVLC » dans les réglages garde l'ancien lecteur natif. */
+  androidMpv?: boolean;
+  /** Navigateur capable de faire tourner AVPlayer (libmedia, décodage WebAssembly), hors iPhone / iPad (LAST-1755). */
+  av?: boolean;
+  /** Relance de la source avec AVPlayer après un refus de `<video>` (format ou codec). */
+  forceAv?: boolean;
 }
+
+const AV_LABEL = (): string => t('AVPlayer (décodage dans le navigateur)');
 
 export interface PlayOptions {
   preferredLang?: string;
@@ -115,6 +125,14 @@ export function pickShellBackend(pref: DesktopEngine, libvlcAvailable: boolean):
   return pref === 'libvlc' && libvlcAvailable ? 'libvlc' : 'mpv';
 }
 
+/**
+ * Web (LAST-1755) : `<video>` refuse le fichier lu directement (format ou décodage, MediaError 3 ou 4) → la même source est relancée
+ * une fois avec AVPlayer. Pas pour le HLS du serveur (déjà converti), ni sur iPhone / iPad (`av` faux), ni deux fois.
+ */
+export function shouldRetryOnAv(i: { engine?: string; error: string; av: boolean; alreadyRetried: boolean }): boolean {
+  return i.engine === 'direct' && i.av && !i.alreadyRetried && /media-error:[34]\b/.test(i.error);
+}
+
 interface LibvlcRetryInput {
   /** Réglage de l'appareil : seul « auto » permet la bascule. */
   mode: DesktopEngine;
@@ -127,12 +145,18 @@ interface LibvlcRetryInput {
   alreadyRetried: boolean;
 }
 
-/** Mode auto : un échec de mpv avant que la vidéo soit prête (`ready`) relance la même source une seule fois avec libVLC. */
+/**
+ * Mode auto : un échec de mpv avant que la vidéo soit prête (`ready`) relance la même source une seule fois avec libVLC
+ * (intégré à la coque Windows, ou l'ancien lecteur natif sur Android).
+ */
 export function shouldRetryOnLibvlc(i: LibvlcRetryInput): boolean {
   return i.mode === 'auto' && i.backend === 'mpv' && !i.videoReady && i.libvlcAvailable && !i.alreadyRetried;
 }
 
 export function chooseEngine(i: EngineInput): EngineChoice {
+  if (i.native && i.androidMpv && pickShellBackend(i.desktopEngine ?? 'auto', true) === 'mpv') {
+    return { engine: 'mpv', backend: 'mpv', host: 'android', viaServer: false, label: t('mpv (application Android)'), reason: t('Application Android : mpv lit tous les formats, avec le même lecteur que sur le web et Windows.') };
+  }
   if (i.native) {
     return { engine: 'native', viaServer: false, label: t('libVLC (lecteur natif Android)'), reason: t('Application Android : le lecteur natif lit tous les formats (HEVC, AV1, DTS, TrueHD, AC3, EAC3).') };
   }
@@ -142,9 +166,13 @@ export function chooseEngine(i: EngineInput): EngineChoice {
       ? { engine: 'mpv', backend, viaServer: false, label: t('libVLC (application Windows)'), reason: t('Coque Windows : moteur libVLC choisi dans les réglages.') }
       : { engine: 'mpv', backend, viaServer: false, label: t('mpv (application Windows)'), reason: t('Coque Windows détectée : mpv lit tous les formats.') };
   }
+  if (i.forceAv && i.av) {
+    return { engine: 'av', viaServer: false, label: AV_LABEL(), reason: t('Le navigateur refuse ce format : décodage par l’app (FFmpeg en WebAssembly).') };
+  }
   if (i.local) {
     const v = localWebVerdict(i.local.container || (/\.([a-z0-9]{2,5})$/i.exec(i.local.name)?.[1] ?? ''), i.caps);
     const label = t('lecture hors ligne');
+    if (!v.ok && i.av) return { engine: 'av', viaServer: false, label: AV_LABEL(), reason: v.reason + ' ' + t('Décodage par l’app (FFmpeg en WebAssembly).') };
     return v.ok
       ? { engine: 'direct', viaServer: false, label, reason: t('Fichier téléchargé, lu depuis cet appareil.') }
       : { engine: 'direct', viaServer: false, label, reason: v.reason, unsupported: v.reason };

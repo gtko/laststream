@@ -113,10 +113,7 @@ function webFrame(c) {
 
 async function mpvFrameSmall(engine) {
   const f = await grabMpvFrame(engine, W, 1500);
-  const bin = atob(f.data);
-  const rgba = new Uint8ClampedArray(bin.length);
-  for (let i = 0; i < bin.length; i++) rgba[i] = bin.charCodeAt(i);
-  return { rgba, w: f.width, h: f.height };
+  return { rgba: f.rgba, w: f.width, h: f.height };
 }
 
 function push(c, t, img) {

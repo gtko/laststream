@@ -293,12 +293,8 @@ function mpvSource(engine, root) {
   return {
     async grab() {
       const f = await grabMpvFrame(engine, 1280);
-      // atob plutôt qu'un fetch de data: (la politique de contenu de la coque peut le refuser).
-      const bin = atob(f.data);
-      const rgba = new Uint8ClampedArray(bin.length);
-      for (let i = 0; i < bin.length; i++) rgba[i] = bin.charCodeAt(i);
       const rec = await import('../faces/recognize');
-      return rec.frameFromRgba(f.width, f.height, rgba);
+      return rec.frameFromRgba(f.width, f.height, f.rgba);
     },
     surface: () => ({ left: 0, top: 0, width: root.clientWidth, height: root.clientHeight, fit: 'contain' }),
     watch: () => () => {},

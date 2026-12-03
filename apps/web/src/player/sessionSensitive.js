@@ -112,9 +112,7 @@ function grabVideo() {
 
 async function grabMpv(engine) {
   const f = await grabMpvFrame(engine, SIZE, 2000);
-  const bin = atob(f.data);
-  const raw = new Uint8ClampedArray(bin.length);
-  for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+  const raw = f.rgba;
   const src = document.createElement('canvas');
   src.width = f.width;
   src.height = f.height;

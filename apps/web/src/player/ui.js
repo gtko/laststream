@@ -20,6 +20,7 @@ import { createMarkBar } from './markbar';
 import { markCovered } from './backdrop';
 import { hasMouse, keyboardFocusInOverlay, isTypingIn, OVERLAY_HOVER_SELECTOR, UI_IDLE_MS, WAKE_EVENT } from './idle';
 import { t as tr } from '../i18n';
+import { bindGestures } from './gestures.js';
 
 const btn = (act, icon, label, extra = '', cls = '') => '<button type="button" class="lp-btn' + (cls ? ' ' + cls : '') + '" data-act="' + act + '" aria-label="' + esc(label) + '" data-tip="' + esc(label) + '"' + extra + '>' + icon + '</button>';
 const tbtn = (act, icon, label, extra = '') => '<button type="button" class="lp-tbtn" data-act="' + act + '"' + extra + '>' + icon + '<span>' + esc(label) + '</span></button>';
@@ -61,6 +62,7 @@ function skeleton() {
       btn('back10', LI.back10, tr('Reculer de 10 s'), '', 'lp-big') + btn('toggle-play', LI.play, tr('Lecture / pause (Espace)'), ' data-role="bigplay"', 'lp-big lp-huge') + btn('fwd10', LI.fwd10, tr('Avancer de 10 s'), '', 'lp-big') +
     '</div>' +
     '<div class="lp-ripple lp-ripple-l" hidden>−10 s</div><div class="lp-ripple lp-ripple-r" hidden>+10 s</div>' +
+    '<div class="lp-level" hidden aria-hidden="true"><span class="lp-level-t"></span><i class="lp-level-bar"><b></b></i></div>' +
     '<button type="button" class="lp-skip" data-act="skip" hidden></button><button type="button" class="lp-skipno" data-act="skip-wrong" hidden></button>' +
     '<div class="lp-next" hidden></div>' +
     '<div class="lp-endrow" hidden></div>' +
@@ -245,6 +247,25 @@ export function createPlayerUI(h) {
     el.classList.add('is-on');
     setTimeout(() => { el.hidden = true; }, 600);
   }
+  /** Zone de l'image (vidéo, sous-titres, écran de pause), hors boutons et panneaux : touches et gestes. */
+  const onImage = (t) => t === video || t.classList.contains('lp-av') || !!t.closest('.lp-av') || t.classList.contains('lp-subs') || t.classList.contains('lp-pause') || t.classList.contains('lp-pause-in') || t.classList.contains('lp-center');
+  // Gestes tactiles (LAST-1755) : glisser à droite pour le volume, à gauche pour la luminosité (si l'appareil la règle).
+  const level = q('.lp-level');
+  let levelTimer = null;
+  const gestures = bindGestures(root, (t) => !root.classList.contains('is-mini') && !panelName && onImage(t), {
+    available: () => !!last && !!h.deviceLevel,
+    brightness: () => !!h.canBrightness && h.canBrightness(),
+    get: (kind) => h.deviceLevel(kind),
+    set: (kind, v) => h.setDeviceLevel(kind, v),
+    show: (kind, v) => {
+      clearTimeout(levelTimer);
+      level.hidden = false;
+      level.dataset.kind = kind;
+      q('.lp-level-t').textContent = (kind === 'brightness' ? tr('Luminosité') : tr('Volume')) + ' · ' + Math.round(v * 100) + ' %';
+      q('.lp-level-bar b').style.width = Math.round(v * 100) + '%';
+    },
+    end: () => { clearTimeout(levelTimer); levelTimer = setTimeout(() => { level.hidden = true; }, 700); },
+  });
   root.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
@@ -263,7 +284,8 @@ export function createPlayerUI(h) {
       h.action(act, a.dataset);
       return;
     }
-    if (t !== video && !t.classList.contains('lp-subs') && !t.classList.contains('lp-pause') && !t.classList.contains('lp-pause-in') && !t.classList.contains('lp-center')) return;
+    if (!onImage(t)) return;
+    if (gestures.justGestured()) return; // fin d'un glissement volume / luminosité : pas une touche
     if (panelName) { api.closePanel(); return; }
     const s = side(e);
     const touch = e.pointerType === 'touch';
