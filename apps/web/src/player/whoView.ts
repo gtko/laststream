@@ -7,8 +7,7 @@
  * Chargé à la demande avec le lecteur ; le moteur de visages (../faces/recognize.ts et sface.ts, ~25 Mo) seulement au premier usage.
  */
 import '../styles/player-who.css';
-import { boxOnScreen, largerPhoto, likeness, overlapRatio, type Candidate, type CastPerson, type FaceMatch, type FaceSpot } from '../faces/match';
-import { FEATURES, MESH, screenScale, shapeOnScreen, similarity } from '../faces/morph';
+import { boxOnScreen, likeness, overlapRatio, screenScale, type Candidate, type CastPerson, type FaceMatch, type FaceSpot } from '../faces/match';
 import { t as tr, tn } from '../i18n';
 
 export interface WhoHandlers {
@@ -131,9 +130,6 @@ export function videoSource(video: HTMLVideoElement): WhoSource {
 }
 
 let engineLoaded = false;
-/** Moteur de visages, une fois chargé : repères des portraits pour le morphing (import différé, jamais au démarrage). */
-let recognizer: typeof import('../faces/recognize') | null = null;
-
 const SVG_NS = 'http://www.w3.org/2000/svg';
 function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
   const e = document.createElementNS(SVG_NS, tag);
@@ -142,46 +138,40 @@ function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<strin
 }
 
 /**
- * Tracé du scan sur un visage (LAST-1732, demandé par gregoire) : une ligne fine descend sur le visage et révèle le
- * maillage des 68 repères, en fils d'un pixel ; contour, sourcils, yeux, nez et lèvres se dessinent ensuite en orange fin.
- * Tout est en CSS (clip-path, stroke-dashoffset, transform) : joué par le compositeur pendant que le calcul continue.
- * `pts` : repères en pixels de l'écran.
+ * Analyse du visage (LAST-1740, demandée par gregoire façon iOS / macOS) : les 68 repères en petits points blancs, qui
+ * apparaissent en vague depuis le centre du visage puis scintillent doucement. Rien d'autre : ni maillage, ni portrait.
+ * Tout est en CSS (opacité, transform) : joué par le compositeur pendant que le calcul continue. `pts` : pixels de l'écran.
  */
-function traceFace(pts: [number, number][], delay: number): HTMLElement | null {
+function traceFace(pts: [number, number][], delay: number): SVGSVGElement | null {
   if (pts.length < 68) return null;
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-  const pad = 6;
+  const pad = 4;
   const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
   const w = Math.max(...xs) + pad - x0, h = Math.max(...ys) + pad - y0;
-  const wrap = el('div', 'lp-who-mesh-face');
-  Object.assign(wrap.style, { left: x0 + 'px', top: y0 + 'px', width: w + 'px', height: h + 'px' });
-  wrap.style.setProperty('--d', delay + 'ms');
-  const at = (i: number) => (pts[i][0] - x0).toFixed(1) + ' ' + (pts[i][1] - y0).toFixed(1);
-  const view = '0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1);
-  const mesh = svgEl('svg', { class: 'lp-who-mesh', viewBox: view, 'aria-hidden': 'true' });
-  mesh.append(svgEl('path', { class: 'lp-who-mesh-lines', d: MESH.map(([a, b]) => 'M' + at(a) + 'L' + at(b)).join('') }));
-  for (const p of pts) mesh.append(svgEl('circle', { cx: (p[0] - x0).toFixed(1), cy: (p[1] - y0).toFixed(1), r: 1.1 }));
-  const feats = svgEl('svg', { class: 'lp-who-feat', viewBox: view, 'aria-hidden': 'true' });
-  for (const [a, b, closed] of FEATURES) {
-    let d = 'M' + at(a);
-    for (let i = a + 1; i <= b; i++) d += 'L' + at(i);
-    feats.append(svgEl('path', { d: d + (closed ? 'Z' : ''), pathLength: 1 }));
+  // Point à l'échelle du visage, mais toujours fin : de 0,8 à 1,6 pixel de rayon.
+  const r = Math.max(0.8, Math.min(1.6, w / 120));
+  const cx = (x0 + w / 2), cy = (y0 + h / 2), far = Math.hypot(w, h) / 2 || 1;
+  const svg = svgEl('svg', { class: 'lp-who-dots', viewBox: '0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1), width: w.toFixed(1), height: h.toFixed(1), 'aria-hidden': 'true' });
+  Object.assign(svg.style, { left: x0 + 'px', top: y0 + 'px' });
+  for (const [x, y] of pts) {
+    const dot = svgEl('circle', { cx: (x - x0).toFixed(1), cy: (y - y0).toFixed(1), r: r.toFixed(2) });
+    dot.style.setProperty('--d', Math.round(delay + 420 * Math.hypot(x - cx, y - cy) / far) + 'ms');
+    svg.append(dot);
   }
-  wrap.append(mesh, feats, el('span', 'lp-who-sweep'));
-  return wrap;
+  return svg;
 }
 
-/** Morphing du portrait dans le visage (LAST-1727, recalé sur les repères en LAST-1732) : le cadre se verrouille ensuite. */
-const MORPH_MS = 1100;
+/** Durée de la montée du score à la révélation. */
+const COUNT_MS = 1400;
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Score qui monte en direct jusqu'à sa valeur, pendant le morphing. */
+/** Score qui monte en direct jusqu'à sa valeur, à la révélation. */
 function countUp(node: HTMLElement, to: number, text: (v: number) => string) {
   if (reduceMotion() || typeof requestAnimationFrame !== 'function') return;
   const t0 = performance.now();
   const step = (now: number) => {
     if (!node.isConnected) return;
-    const k = Math.max(0, Math.min(1, (now - t0) / (MORPH_MS + 300)));
+    const k = Math.max(0, Math.min(1, (now - t0) / COUNT_MS));
     node.textContent = text(Math.round(to * (1 - (1 - k) ** 3)));
     if (k < 1) requestAnimationFrame(step);
   };
@@ -653,7 +643,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       if (node) trace.append(node);
     });
   }
-  /** Fin du scan : le tracé s'efface pendant que le portrait se pose. */
+  /** Fin du scan : les points s'effacent pendant que le cadre se pose. */
   function endTrace() {
     if (!trace.childElementCount) return;
     trace.classList.add('is-done');
@@ -867,40 +857,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       box.addEventListener('mouseenter', () => { if (i !== sel) hoverSelect(i); });
       faces.append(box);
       boxes.push(box);
-      // Morphing (LAST-1732) : le portrait de l'acteur, recalé sur le visage par ses repères et découpé en ovale, se pose
-      // sur le visage, prend la lumière de la scène et s'y fond ; le cadre se verrouille ensuite. Sans repères : pas de portrait.
-      const ghost = reveal && f.person && f.person.photo && !reduceMotion() ? ghostOf(f.match, f.person.photo, area, i * 140) : null;
-      if (ghost) {
-        faces.insertBefore(ghost, box);
-        box.style.animationDelay = i * 140 + MORPH_MS + 'ms';
-        ghost.addEventListener('animationend', (e) => { if (e.target === ghost) ghost.remove(); });
-      }
     });
-  }
-
-  /** Portrait recalé sur le visage de l'image (similitude sur yeux, nez, bouche), dans une couche de la taille de la vidéo. */
-  function ghostOf(m: FaceMatch, url: string, area: { left: number; top: number; width: number; height: number; fit: string }, delay: number): HTMLElement | null {
-    const ps = recognizer ? recognizer.photoShape(url) : null;
-    if (!ps || !m.shape) return null;
-    const scr = shapeOnScreen(m.shape, frameSize, { width: area.width, height: area.height }, area.fit);
-    const t = similarity(ps.shape.pts, scr.pts);
-    const ghost = el('span', 'lp-who-ghost');
-    Object.assign(ghost.style, { left: area.left + 'px', top: area.top + 'px', width: area.width + 'px', height: area.height + 'px', animationDelay: delay + 'ms' });
-    ghost.style.transformOrigin = scr.oval.cx + 'px ' + scr.oval.cy + 'px';
-    const img = el('img', 'lp-who-ghost-img');
-    img.src = largerPhoto(url);
-    img.alt = '';
-    const o = ps.shape.oval;
-    const mask = 'radial-gradient(ellipse ' + o.rx + 'px ' + o.ry + 'px at ' + o.cx + 'px ' + o.cy + 'px, #000 55%, transparent 100%)';
-    Object.assign(img.style, { width: ps.width + 'px', height: ps.height + 'px', transform: 'matrix(' + [t.a, t.b, -t.b, t.a, t.tx, t.ty].join(',') + ')', animationDelay: delay + 'ms' });
-    img.style.setProperty('-webkit-mask-image', mask);
-    img.style.setProperty('mask-image', mask);
-    // Lumière de la scène : le portrait (studio, éclairé) s'assombrit vers la luminosité du visage du film.
-    const k = m.shape.luma && ps.shape.luma ? Math.max(0.2, Math.min(1.6, m.shape.luma / ps.shape.luma)) : 1;
-    img.style.setProperty('--k', k.toFixed(3));
-    img.style.setProperty('--k0', Math.sqrt(k).toFixed(3));
-    ghost.append(img);
-    return ghost;
   }
 
   /** Le panneau va à gauche, sauf si le visage choisi serait caché dessous : il passe alors à droite. */
@@ -1045,7 +1002,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     setStatus(engineLoaded ? tr('Je regarde qui est à l’écran…') : tr('Préparation de la reconnaissance (environ 25 Mo, la première fois seulement)…'), true);
     try {
       const rec = await import('../faces/recognize');
-      recognizer = rec;
       // Image prise tout de suite : c'est celle que la personne regarde, même si l'analyse prend un moment.
       let frame: HTMLCanvasElement;
       try {

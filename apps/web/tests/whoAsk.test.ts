@@ -1,7 +1,7 @@
 // « Demander à l'IA » en pause (LAST-1733) : bouton dans le panneau, question envoyée seulement au clic, réponse en fenêtre.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {}, photoShape: () => null }));
+vi.mock('../src/faces/recognize', () => ({ prepare: async () => {}, FrameProtectedError: class extends Error {} }));
 const candy = { id: 7, name: 'John Candy', role: 'Gus Polinski', photo: 'https://img/c.jpg' };
 const box = { x: 320, y: 90, width: 64, height: 80 };
 vi.mock('../src/faces/identify', () => ({
