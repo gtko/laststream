@@ -377,6 +377,46 @@ async function tauriRoute(request, env, req) {
   return githubInstaller(request, { name: req.file, type: req.type, version: req.version });
 }
 
+/**
+ * Modèles chargés à la demande par l'app (LAST-1736) : /models/<famille>/<fichier>, relayés depuis la release GitHub
+ * `models-<famille>-v<N>` (pièces jointes publiées par le workflow models.yml), avec CORS pour l'app web. Noms stricts.
+ * Le .gz est servi tel quel (pas de content-encoding) : l'app le décompresse elle-même en comptant les octets.
+ */
+const MODEL_FILES = {
+  'sensitive/tinyclip40-vision-int8.onnx.gz': { tag: 'models-sensitive-v1', type: 'application/gzip' },
+};
+
+export function modelRequest(pathname) {
+  const m = /^\/models\/([a-z0-9-]+\/[a-z0-9._-]+)$/.exec(pathname);
+  return m && Object.hasOwn(MODEL_FILES, m[1]) ? { key: m[1], ...MODEL_FILES[m[1]] } : null;
+}
+
+const MODEL_CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, HEAD, OPTIONS', 'access-control-expose-headers': 'content-length, content-range' };
+
+async function modelRoute(request, model) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...MODEL_CORS, 'access-control-allow-headers': 'range', 'access-control-max-age': '86400' } });
+  if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'method_not_allowed' });
+  const name = model.key.split('/')[1];
+  let r;
+  try {
+    r = await fetch(`${RELEASE_DOWNLOAD}${model.tag}/${name}`, { redirect: 'follow', cf: { cacheTtl: 86400, cacheEverything: true } });
+  } catch {
+    return json(502, { error: 'upstream_unreachable' });
+  }
+  if (r.status !== 200) {
+    await r.body?.cancel();
+    return json(404, { error: 'not_found' });
+  }
+  const headers = new Headers({ ...MODEL_CORS, 'content-type': model.type, 'cache-control': 'public, max-age=604800, immutable' });
+  const len = r.headers.get('content-length');
+  if (len) headers.set('content-length', len);
+  if (request.method === 'HEAD') {
+    await r.body?.cancel();
+    return new Response(null, { status: 200, headers });
+  }
+  return new Response(r.body, { status: 200, headers });
+}
+
 /** Exception non gérée : journal et envoi Sentry (si SENTRY_DSN), puis 500 JSON sans détail. */
 function internalError(error, request, env, ctx) {
   reportUnhandledError(error, env, ctx, requestIdOf(request));
@@ -389,6 +429,8 @@ async function route(request, env) {
   if (pathname === '/app/android/latest.json') return androidFeed(request, env);
   const tauri = tauriRequest(pathname);
   if (tauri) return tauriRoute(request, env, tauri);
+  const model = modelRequest(pathname);
+  if (model) return modelRoute(request, model);
   const file = env.APP_FILES && appFile(pathname);
   if (file) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'method_not_allowed' });
