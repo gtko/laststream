@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { flagged, INPUT_SIZE, scoreEmbedding, toTensor, type Heads } from '../src/sensitive/classify';
 import { HOLD_MS, SceneGate } from '../src/sensitive/decide';
-import { getSensitive, normalizeSensitive, setSensitive } from '../src/data/prefs';
+import { getSensitive, normalizeSensitive, setSensitive } from '../src/data/sensitivePrefs';
 import headsFile from '../src/sensitive/heads.json';
 
 const head = (w: number[], b: number, threshold = 0.5) => ({ w, b, threshold });

@@ -75,25 +75,11 @@ const SPOILERS_KEY = 'laststream.hideSpoilers';
 export const getHideSpoilers = (): boolean => read(SPOILERS_KEY) === '1';
 export const setHideSpoilers = (on: boolean): void => write(SPOILERS_KEY, on ? '1' : '0');
 
-// ---- Scènes sensibles (LAST-1736) : floutées sur l'appareil pendant la lecture. Désactivé par défaut, réglé par profil ----
-export const SENSITIVE_CATEGORIES = ['nudity', 'suggestive', 'blood', 'monster'] as const;
-export type SensitiveCategory = (typeof SENSITIVE_CATEGORIES)[number];
-/** `blur` : image floutée ; `hide` : écran noir. */
-export type SensitiveMode = 'blur' | 'hide';
-export interface SensitivePrefs { categories: SensitiveCategory[]; mode: SensitiveMode }
+// ---- Scènes sensibles (LAST-1736) : valeur brute (JSON) pour la synchro du profil ; lecture et réglage dans sensitivePrefs.ts,
+// hors du démarrage de l'app ----
 const SENSITIVE_KEY = 'laststream.sensitive';
-export function normalizeSensitive(v: unknown): SensitivePrefs {
-  const o = v && typeof v === 'object' ? (v as { categories?: unknown; mode?: unknown }) : {};
-  const cats = Array.isArray(o.categories) ? o.categories : [];
-  return {
-    categories: SENSITIVE_CATEGORIES.filter((c) => cats.includes(c)),
-    mode: o.mode === 'hide' ? 'hide' : 'blur',
-  };
-}
-export function getSensitive(): SensitivePrefs {
-  try { return normalizeSensitive(JSON.parse(read(SENSITIVE_KEY) || '{}')); } catch { return normalizeSensitive(null); }
-}
-export const setSensitive = (p: SensitivePrefs): void => write(SENSITIVE_KEY, JSON.stringify(normalizeSensitive(p)));
+export const getSensitiveRaw = (): string => read(SENSITIVE_KEY) || '';
+export const setSensitiveRaw = (v: string): void => write(SENSITIVE_KEY, v);
 
 // ---- Lancer la lecture après la bande-annonce (fiche) ----
 const TRAILER_AUTOPLAY_KEY = 'laststream.trailerAutoplay';

@@ -3,7 +3,7 @@
  * reste tant que les images sont signalées et encore `HOLD_MS` après la dernière : une scène ne clignote pas quand une image
  * isolée passe sous le seuil. Un saut dans la vidéo repart de zéro : l'image d'avant ne dit rien de la nouvelle.
  */
-import type { SensitiveCategory } from '../data/prefs';
+import type { SensitiveCategory } from '../data/sensitivePrefs';
 
 export const HOLD_MS = 2000;
 

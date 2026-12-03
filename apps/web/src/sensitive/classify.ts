@@ -5,7 +5,7 @@
  * vecteur de 512 nombres ; une « tête » par catégorie (régression logistique, entraînée sur des images de films étiquetées à
  * la main, voir heads.json) en tire une probabilité. Banc et choix : LAST-1736.
  */
-import type { SensitiveCategory } from '../data/prefs';
+import type { SensitiveCategory } from '../data/sensitivePrefs';
 
 /** Côté de l'image donnée au modèle : l'image entière est réduite à 224 × 224, sans recadrage (rien ne sort du cadre). */
 export const INPUT_SIZE = 224;

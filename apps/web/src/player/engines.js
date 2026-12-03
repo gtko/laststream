@@ -639,8 +639,6 @@ export class NativeEngine extends Emitter {
     on('whoFrame', (d) => this.emit('whoFrame', d));
     on('whoPerson', (d) => this.emit('whoPerson', d));
     on('whoCast', () => this.emit('whoCast'));
-    // Floutage des scènes sensibles (LAST-1736) : image réduite à analyser par la page.
-    on('sensitiveFrame', (d) => this.emit('sensitiveFrame', d));
     // Karaoké (LAST-1729) : mot touché dans le calque natif, ajout au carnet demandé.
     on('karaokeWord', (d) => this.emit('karaokeWord', d));
     on('karaokeAdd', (d) => this.emit('karaokeAdd', d));
@@ -761,9 +759,6 @@ export class NativeEngine extends Emitter {
   /** Bouton « Qui est à l'écran ? » du natif, quand le casting arrive après l'ouverture (APK ancien : sans effet). */
   setWho(enabled) { this.optional('setWho', { enabled }); }
   setNotes(notes) { this.optional('setNotes', { notes }); }
-  /** Floutage des scènes sensibles (LAST-1736) : `{ enabled, mode, fps, reveal }` puis décisions `{ hidden, label }` (APK ancien : sans effet). */
-  setSensitive(s) { this.optional('setSensitive', s); }
-  sensitiveResult(r) { this.optional('sensitiveResult', r); }
   /** Karaoké (LAST-1729) : répliques calées de la piste externe `url` (APK ancien : sans effet). */
   setKaraoke(o) { this.optional('setKaraoke', o); }
   karaokeWordInfo(o) { this.optional('karaokeWordInfo', o); }

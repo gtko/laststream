@@ -1,6 +1,6 @@
 import {
-  clearTrailerAutoplay, getAutoplay, getBandwidthSetting, getHideSpoilers, getRegion, getSensitive, getSkipPref, getTrailerAutoplayStored, setAutoplay,
-  setBandwidthSetting, normalizeSensitive, setHideSpoilers, setRegion, setSensitive, setSkipPref, setTrailerAutoplay,
+  clearTrailerAutoplay, getAutoplay, getBandwidthSetting, getHideSpoilers, getRegion, getSensitiveRaw, getSkipPref, getTrailerAutoplayStored, setAutoplay,
+  setBandwidthSetting, setHideSpoilers, setRegion, setSensitiveRaw, setSkipPref, setTrailerAutoplay,
 } from './prefs';
 import { clearDubOnly, getLangPrefs, normalizeLangPrefs, setLangPrefs, LANG_PREFS_KEY, type LangPrefs } from './langPrefs';
 import { readTheme, resolveTheme, saveTheme } from './theme';
@@ -43,7 +43,7 @@ export function snapshotPrefs(): PrefsSnapshot {
     skipFiller: getSkipPref('filler'),
     lateNight: getSkipPref('lateNight'),
     hideSpoilers: getHideSpoilers(),
-    sensitive: getSensitive(),
+    sensitive: getSensitiveRaw() || undefined, // JSON brut, relu par sensitivePrefs.ts
     // Absent tant que le profil n'a pas réglé l'option : le défaut (profil enfant ou non) s'applique alors.
     trailerAutoplay: getTrailerAutoplayStored(),
     // Langues audio / sous-titres du profil (petit objet : bien sous la limite de 4 Ko par valeur).
@@ -74,7 +74,7 @@ export function applyPrefs(s: PrefsSnapshot): boolean {
   // Sans valeur pour ce profil : désactivé (jamais le choix d'un autre profil).
   if (typeof s.hideSpoilers === 'boolean') { setHideSpoilers(s.hideSpoilers); any = true; } else setHideSpoilers(false);
   // Scènes sensibles : idem, sans valeur pour ce profil rien n'est flouté.
-  if (s.sensitive && typeof s.sensitive === 'object') { setSensitive(normalizeSensitive(s.sensitive)); any = true; } else setSensitive({ categories: [], mode: 'blur' });
+  if (typeof s.sensitive === 'string') { setSensitiveRaw(s.sensitive); any = true; } else setSensitiveRaw('');
   // Sans valeur pour ce profil, on repasse au défaut : le réglage d'un autre profil ne doit pas rester sur l'appareil.
   if (typeof s.trailerAutoplay === 'boolean') { setTrailerAutoplay(s.trailerAutoplay); any = true; } else clearTrailerAutoplay();
   if (s.langPrefs && typeof s.langPrefs === 'object' && !Array.isArray(s.langPrefs)) {

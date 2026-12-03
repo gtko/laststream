@@ -9,12 +9,13 @@
  *
  * Un profil adulte peut afficher la scène (bouton « Afficher ») ; un profil enfant, non.
  */
-import { getSensitive } from '../data/prefs';
+import { getSensitive } from '../data/sensitivePrefs';
 import { isKidProfile } from '../data/auth';
 import { escapeHtml } from '../data/format';
 import { t as tr } from '../i18n';
 import { grabMpvFrame } from './mpvFrame.js';
 import { S } from './sessionState.js';
+import './sensitive.css';
 
 const SIZE = 224;
 /** Saut détecté par l'écart entre la position attendue et la position lue (relevé lent, 1 s). */
@@ -149,12 +150,14 @@ async function start(p) {
     stopSensitive();
     const engine = p.engine;
     const kind = engine.kind;
-    const c = { p, engine, kind, mod, scanner: null, layer: null, revealed: false, lastTime: null, failed: false, hasPreview: false, gate: null };
+    const c = { p, engine, kind, mod, scanner: null, layer: null, revealed: false, lastTime: null, failed: false, hasPreview: false, gate: null, listener: null };
     cur = c;
     if (kind === 'native') {
       // Le natif capture et masque ; la page n'analyse que les images qu'il envoie.
       c.gate = new (await import('../sensitive/decide')).SceneGate();
-      engine.setSensitive({ enabled: true, mode: getSensitive().mode, fps: mod.SCANS_PER_SECOND, reveal: !isKidProfile() });
+      // Écouteur posé ici plutôt que dans engines.js (chargé au démarrage) ; retiré à l'arrêt.
+      c.listener = engine.plugin.addListener('sensitiveFrame', (d) => { void onNativeSensitiveFrame(engine, d || {}); });
+      engine.optional('setSensitive', { enabled: true, mode: getSensitive().mode, fps: mod.SCANS_PER_SECOND, reveal: !isKidProfile() });
       return;
     }
     c.layer = makeLayer(S.ui.root);
@@ -192,11 +195,11 @@ function sensitiveSeeked() {
 }
 
 function reply(c, d) {
-  c.engine.sensitiveResult({ hidden: d.hidden, label: d.hidden ? sensitiveLabel(d.reasons) : '' });
+  c.engine.optional('sensitiveResult', { hidden: d.hidden, label: d.hidden ? sensitiveLabel(d.reasons) : '' });
 }
 
 /** Image envoyée par le lecteur natif (`{ jpeg }`, 224 × 224 au plus) : analysée, puis décision renvoyée au natif. */
-export async function onNativeSensitiveFrame(engine, d) {
+async function onNativeSensitiveFrame(engine, d) {
   const c = cur;
   if (!c || c.engine !== engine || !c.gate || !d || typeof d.jpeg !== 'string' || c.busy) return;
   c.busy = true;
@@ -209,7 +212,7 @@ export async function onNativeSensitiveFrame(engine, d) {
     const reason = err instanceof Error ? err.message : String(err);
     if (cur === c && reason !== 'sensitive_disposed') {
       c.failed = true;
-      engine.setSensitive({ enabled: false });
+      engine.optional('setSensitive', { enabled: false });
     }
   } finally {
     c.busy = false;
@@ -222,7 +225,10 @@ export function stopSensitive() {
   cur = null;
   if (!c) return;
   if (c.scanner) c.scanner.stop();
-  if (c.kind === 'native') { try { c.engine.setSensitive({ enabled: false }); } catch (_) { /* moteur fermé */ } }
+  if (c.kind === 'native') {
+    c.engine.optional('setSensitive', { enabled: false });
+    if (c.listener) Promise.resolve(c.listener).then((h) => h && h.remove(), () => undefined);
+  }
   const video = S.ui && S.ui.video;
   if (video) video.classList.remove('is-sensitive');
   if (c.layer) c.layer.remove();

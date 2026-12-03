@@ -9,8 +9,9 @@ import { clearCache } from '../data/transport';
 import {
   BANDWIDTH_PRESETS_MBPS, getUiUpdateAuto, getUiUpdateNotify, setUiUpdateAuto, setUiUpdateNotify, getAutoplay, getBandwidthSetting, getRegion, getSkipPref, getHideSpoilers, setHideSpoilers, getVideoLangSetting, REGIONS, VIDEO_LANGS, setVideoLang,
   setAutoplay, setBandwidthSetting, getResolutionCap, setResolutionCap, RESOLUTION_CAPS, setRegion, setSkipPref, getTrailerAutoplay, setTrailerAutoplay,
-  getPreferredExternal, setExternalPlayer, setPreferredExternal, getDesktopEngine, setDesktopEngine, getSensitive, setSensitive, SENSITIVE_CATEGORIES,
+  getPreferredExternal, setExternalPlayer, setPreferredExternal, getDesktopEngine, setDesktopEngine,
 } from '../data/prefs';
+import { getSensitive, setSensitive, SENSITIVE_CATEGORIES } from '../data/sensitivePrefs';
 import { testBandwidthKbps, readStoredBandwidth } from '../data/sources';
 import { capHeightOf, capLabel, screenShortSide } from '../sources/resolutionCap';
 import { getBufferLevel, setBufferLevel } from '../player/bufferLevel';

@@ -2,7 +2,7 @@
  * Floutage des scènes sensibles (LAST-1736), fil de l'interface : travailleur ONNX, têtes par catégorie, boucle d'analyse.
  * Chargé à la demande quand un profil a activé l'option et qu'une lecture démarre : rien au démarrage de l'app.
  */
-import type { SensitiveCategory } from '../data/prefs';
+import type { SensitiveCategory } from '../data/sensitivePrefs';
 import { flagged, scoreEmbedding, type Heads, type Scores } from './classify';
 import { SceneGate, type Decision } from './decide';
 import type { WorkerReply, WorkerRequest } from './worker';

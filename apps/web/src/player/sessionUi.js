@@ -1,7 +1,6 @@
 /* Création de l'interface du lecteur (une seule fois), mini-lecteur, coque Windows et branchement des événements du moteur. */
 import { HtmlEngine } from './engines.js';
 import { onNativeWhoCast, onNativeWhoFrame, onNativeWhoPerson, whoOnState } from './sessionWho.js';
-import { onNativeSensitiveFrame } from './sessionSensitive.js';
 import { MINI_ON_EXIT_KEY, exitMode, minimizeExits, miniOnExitEnabled } from './mini';
 import { connectShell, setShellFullscreen, startShellDrag } from './shell';
 import { hlsMasterUrl, newSessionId, serverBase } from './server';
@@ -257,8 +256,6 @@ export function bindEngine(e) {
   e.on('whoFrame', (d) => { void onNativeWhoFrame(e, d); });
   e.on('whoPerson', (d) => { if (S.P && S.P.engine === e) onNativeWhoPerson(d); });
   e.on('whoCast', () => { if (S.P && S.P.engine === e) onNativeWhoCast(); });
-  // Floutage des scènes sensibles (LAST-1736) : image du lecteur natif à analyser.
-  e.on('sensitiveFrame', (d) => { void onNativeSensitiveFrame(e, d); });
   e.on('selectEpisode', (d) => { if (S.P && S.P.engine === e) playEpisode(Number(d.season), Number(d.episode)); });
   e.on('loadSeason', (d) => { if (S.P && S.P.engine === e) ensureEpisodes(Number(d.season)).then(syncNative); });
   // Couche sociale du lecteur natif (LAST-1612) : réaction et réponse posées dans le natif, erreur à afficher.
