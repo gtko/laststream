@@ -13,6 +13,7 @@ import { APP_DOWNLOAD_URL } from './appDownload';
 import { CONVERSION_LABEL } from './engine';
 import { filterEpisodes, firstUnseen } from './episodes';
 import { manualSubPlan } from './langAnnounce';
+import { secondaryChoices } from './langPolicy';
 import { keyToAction, stepVolume } from './keys';
 import { MINI_ON_EXIT_KEY, miniOnExitEnabled } from './mini';
 import { isOfflineView } from './offlinePlay';
@@ -297,9 +298,10 @@ export function onAction(act, data) {
     case 'sub': {
       const t = data.id ? allSubtitleTracks().find((x) => x.id === data.id) : null;
       remember(S.P.req.key, { sub: t ? t.lang || 'off' : 'off' });
-      S.P.applier.markManual();
       // Mode apprentissage : le second sous-titre (langue principale) reste, sauf si l'on choisit « off » ou la langue principale.
       const plan = manualSubPlan(allSubtitleTracks(), activeLangPrefs(), data.id || null, trackContext().canSecondary, !!s.secondaryId);
+      // Pas encore de piste dans la langue principale (sous-titres externes en route) : posée dès qu'elle arrive.
+      S.P.applier.manualSub(data.id || null, !!plan.secondaryId, !!activeLangPrefs().learn && !!t && !plan.toast);
       clearSecondary();
       selectSubtitle(data.id || null);
       if (plan.secondaryId) selectSecondary(plan.secondaryId);
@@ -307,6 +309,7 @@ export function onAction(act, data) {
       else if (keptNote()) S.ui.toast((t ? tr('Sous-titres : {label}', { label: t.label }) : tr('Sous-titres désactivés')) + keptNote());
       break;
     }
+    case 'sub2': S.P.applier.manualSecondary(); clearSecondary(); if (data.id) selectSecondary(data.id); break;
     case 'subsearch': ensureExternalSubs(false, true); break;
     case 'suboffset': s.offset = Math.max(-120, Math.min(120, Math.round((s.offset + Number(data.by)) * 10) / 10)); saveSync(); S.ui.refreshPanel(); break;
     case 'suboffset-reset': s.offset = 0; s.rate = 1; s.rateId = 'none'; s.rateHint = ''; saveSync(); S.ui.refreshPanel(); break;
@@ -409,7 +412,8 @@ export function panelData(name) {
         canTranscode: !tracks.length && !hasApi && p.choice && p.choice.engine === 'direct',
       },
       subs: {
-        sections: sectionSubtitleTracks(subTracks, [wantedSubLang(activeLangPrefs())], titles), selectedId: s.selectedId, offset: s.offset, rate: s.rateId, rateHint: s.rateHint,
+        sections: sectionSubtitleTracks(subTracks, [wantedSubLang(activeLangPrefs())], titles), selectedId: s.selectedId, secondaryId: s.secondaryId,
+        second: secondaryChoices(subTracks, activeLangPrefs(), s.selectedId, trackContext().canSecondary).map((t) => ({ id: t.id, label: t.label })), offset: s.offset, rate: s.rateId, rateHint: s.rateHint,
         style: { ...s.style, mode: effectiveSubMode() }, styleOpen: s.styleOpen, loading: s.loading,
         sync: {
           canAuto: !!s.selectedId && cues.length > 0 && sup.ok && p.engine.kind === 'html', reason: !s.selectedId ? tr('Choisis d’abord une piste de sous-titres.') : !cues.length ? tr('Pas de texte à caler pour cette piste.') : sup.reason || (p.engine.kind !== 'html' ? tr('Indisponible avec mpv.') : ''),
