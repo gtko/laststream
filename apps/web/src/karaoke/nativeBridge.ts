@@ -37,6 +37,8 @@ export interface NativeKaraokeHost {
   ui: string;
   title: string;
   mediaKey: string;
+  /** Détecteur de voix par le modèle (le karaoké le charge de toute façon). */
+  detector?: (pcm16k: Float32Array) => Promise<Float32Array>;
   /** Synchro faite : décalage appliqué (s), pour le message éventuel. */
   onSynced?: (offset: number) => void;
 }
@@ -104,7 +106,7 @@ export function createNativeKaraoke(h: NativeKaraokeHost): NativeKaraoke {
     if (h.sync) {
       // Synchro par le son avant le calage des mots (les passages sont découpés d'après les heures des répliques).
       try {
-        const res = (await syncFromAudio(await h.openAudio(), cues, lastTime, toVideo))?.result ?? null;
+        const res = (await syncFromAudio(await h.openAudio(), cues, lastTime, toVideo, { detector: h.detector }))?.result ?? null;
         if (!disposed && res && syncTrusted(res) && Math.abs(res.rate - 1) < 1e-4 && Math.abs(res.offset) >= 0.6) {
           delay = Math.round(res.offset * 10) / 10;
           h.setDelay(delay * 1000);

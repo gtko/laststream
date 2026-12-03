@@ -154,6 +154,18 @@ function alignInWorker(pcm: Float32Array, rate: number, words: string[]): Promis
   });
 }
 
+/**
+ * Détection de voix par le modèle : probabilité de parole de chaque trame de `pcm` (mono, fréquence `rate`), bien plus sûre que
+ * l'énergie dans les scènes bruyantes (musique, explosions). Charge le modèle s'il ne l'est pas (gardé ensuite en cache).
+ */
+export function speechInWorker(pcm: Float32Array, rate: number): Promise<Float32Array> {
+  const id = ++seq;
+  return new Promise<{ times: Float32Array; ms: number }>((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    getWorker().postMessage({ type: 'speech', id, source: MODEL_SOURCE, pcm, rate } satisfies WorkerRequest, [pcm.buffer]);
+  }).then((r) => r.times);
+}
+
 export function createKaraoke(opts: KaraokeOptions): Karaoke {
   const cues = opts.cues;
   const words = cues.map((c) => cueWords(c.text));
