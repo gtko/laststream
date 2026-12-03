@@ -113,7 +113,7 @@ async function importCsv(file) {
   paintManage();
 }
 
-export function showChannels(tab) {
+function showChannels(tab) {
   teardownChannels();
   teardownFiche();
   state.kind = 'channels';
@@ -202,7 +202,7 @@ async function youtubePlayer(host, id, { onEnd, onReady } = {}) {
 
 const backBtn = () => '<button type="button" class="ch-round" data-ch-back aria-label="' + esc(tr('Retour')) + '">' + ICON.back + '</button>';
 
-export function showVideo(id) {
+function showVideo(id) {
   teardownChannels();
   teardownFiche();
   state.kind = 'channel-video';
@@ -256,7 +256,7 @@ function twitchFrames(login) {
   };
 }
 
-export function showLive(login) {
+function showLive(login) {
   teardownChannels();
   teardownFiche();
   state.kind = 'channel-live';
@@ -321,7 +321,7 @@ export function tvChannels(feed) {
   return out;
 }
 
-export function showTv() {
+function showTv() {
   teardownChannels();
   teardownFiche();
   state.kind = 'channel-tv';
@@ -432,3 +432,11 @@ export function showTv() {
   });
 }
 
+/** Adresse du routeur (#/chaines(/yt|/tw|/tv), #/video/yt/<id>, #/live/tw/<login>) vers la vue qui lui correspond. */
+export function showRoute(h) {
+  const [, a, b, c] = h.split('/');
+  if (a === 'video') showVideo(c);
+  else if (a === 'live') showLive(c);
+  else if (b === 'tv') showTv();
+  else showChannels(b || '');
+}
