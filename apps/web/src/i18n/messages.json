@@ -4972,6 +4972,9 @@
  "Démo : requête bloquée": [
   "src/data/demo.ts"
  ],
+ "Démo : seuls les films libres (Tears of Steel, Sprite Fright) se lisent.": [
+  "src/data/demoMedia.ts"
+ ],
  "Départ dans quelques secondes…": [
   "src/ui/partylobby.js"
  ],
@@ -5956,6 +5959,15 @@
  ],
  "Film du mois": [
   "src/ui/retro.js"
+ ],
+ "Film libre": [
+  "src/player/session.js"
+ ],
+ "Film libre trouvé": [
+  "src/player/session.js"
+ ],
+ "Film libre · lecture directe": [
+  "src/player/session.js"
  ],
  "Filmographie": [
   "src/player/whoView.ts"
@@ -8056,6 +8068,7 @@
   "src/player/session.js"
  ],
  "Lecture directe": [
+  "src/player/session.js",
   "src/sources/picker.js"
  ],
  "Lecture directe : piste audio par défaut. Pour une autre langue, choisis-la dans Audio (transcodage).": [

@@ -3,6 +3,7 @@ import { isConfigured } from '../data/config';
 import { api, skipSegments, tmdb } from '../data/lt';
 import { resumePosition } from '../data/watchWith';
 import { DEMO_BLOCKED_MSG, isDemo } from '../data/demo';
+import { demoFilmFor } from '../data/demoMedia';
 import { getVideoLang } from '../data/prefs';
 import { resolveImdbId } from '../data/imdbResolve';
 import { episodeIds } from '../data/series';
@@ -36,7 +37,7 @@ import { t } from '../i18n';
 
 /** Crée la session et ouvre le lecteur tout de suite, sans source : l'écran de chargement prend le relais. */
 export async function initSession(request, views, view, opts = {}) {
-  if (isDemo()) throw new Error(DEMO_BLOCKED_MSG); // mode démo : jamais de session de lecture
+  if (isDemo() && !demoFilmFor(request.key)) throw new Error(DEMO_BLOCKED_MSG); // mode démo : films libres de la démo seulement
   ensureUI();
   S.ui.syncFeedback();
   S.ui.closeMark(false);

@@ -1,13 +1,27 @@
 /* Chargement à la demande en échec (`vite:preloadError`) : un fichier a disparu après une mise en ligne, ou le réseau a coupé.
  * En ligne, un rechargement repart sur les bons fichiers ; hors ligne, il ne servirait à rien (l'état d'erreur s'affiche).
  * Un seul rechargement par fenêtre de 5 minutes (garde horodatée) : pas de boucle, mais un onglet resté ouvert qui
- * traverse deux mises en ligne peut se recharger de nouveau. */
+ * traverse deux mises en ligne peut se recharger de nouveau.
+ * Mode démo : sessionStorage est en mémoire et repart vide à chaque chargement, la garde horodatée n'y tient pas. La page
+ * ne se recharge alors que si elle n'est pas elle-même issue d'un rechargement (sinon boucle sans fin, LAST-1750). */
+import { demoState } from '../demoBoot';
+
 const KEY = 'ls-preload-reload';
 export const RELOAD_GUARD_MS = 5 * 60 * 1000;
 
-export function installPreloadReload(win = window) {
+/** Vrai si le document courant vient d'un rechargement (F5 ou location.reload). */
+function wasReloaded(win) {
+  try {
+    return win.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'reload';
+  } catch (_) {
+    return false;
+  }
+}
+
+export function installPreloadReload(win = window, { ephemeral = demoState.flags.on } = {}) {
   win.addEventListener('vite:preloadError', (e) => {
     if (win.navigator && win.navigator.onLine === false) return;
+    if (ephemeral && wasReloaded(win)) return;
     try {
       const last = Number(win.sessionStorage.getItem(KEY));
       const now = Date.now();

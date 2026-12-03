@@ -5718,5 +5718,9 @@
  "Effacer la clé bêta": "Delete beta key",
  "La clé de <strong>{email}</strong> et ses traces seront effacées, et sa place retournera dans le stock.": "The key for <strong>{email}</strong> and its traces will be deleted, and its slot will return to the stock.",
  "Le compte créé avec cette clé reste valide.": "The account created with this key stays valid.",
- "Clé bêta effacée": "Beta key deleted"
+ "Clé bêta effacée": "Beta key deleted",
+ "Démo : seuls les films libres (Tears of Steel, Sprite Fright) se lisent.": "Demo: only the free films (Tears of Steel, Sprite Fright) can be played.",
+ "Film libre": "Free film",
+ "Film libre trouvé": "Free film found",
+ "Film libre · lecture directe": "Free film · direct playback"
 }
