@@ -144,6 +144,7 @@ const DESCRIBE_FALLBACK_WORDS = 3;
 
 /** L'IA est sollicitée si la requête ressemble à une phrase (ou n'a rien donné), et qu'aucun des premiers titres ne correspond déjà. */
 function wantsDescribe(s) {
+  if (s.forceAi) return true;
   const none = s.done && !s.media.length && !s.people.length;
   if (!looksLikeDescription(s.q) && !(none && s.q.split(/\s+/).length >= DESCRIBE_FALLBACK_WORDS)) return false;
   return !s.media.slice(0, 5).some((it) => titleMatch(s.raw.get(it.key), s.q) >= TITLE_HIT_SCORE);
@@ -156,30 +157,76 @@ function aiLoadingHtml() {
   return '<section class="srch-ai" aria-busy="true" aria-labelledby="srch-ai-h">' +
     '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' +
     '<h2 class="row-title" id="srch-ai-h">' + tr('Je cherche d’après ta description…') + '</h2></div>' +
+    '<p class="srch-ai-note">' + tr('Quelques secondes, l’IA lit ta phrase et retrouve les titres qui correspondent.') + '</p>' +
     '<ul class="srch-ai-list">' + Array.from({ length: 3 }, () => '<li><span class="sk srch-ai-sk"></span></li>').join('') + '</ul></section>';
 }
 
-/** Code de la section IA selon son état : en cours, liste trouvée, ou rien. */
-const aiHtml = (s) => (s.ai === 'loading' ? aiLoadingHtml() : Array.isArray(s.ai) && s.ai.length ? s.aiHtml : '');
+/**
+ * Échec de la recherche par description : dit pourquoi et propose de réessayer, au lieu d'un « Aucun résultat » trompeur
+ * (LAST-1731 : une erreur du modèle était avalée et la page affichait « Aucun résultat »).
+ */
+function aiErrorHtml(code) {
+  const quota = code === 'ai_quota';
+  return '<section class="srch-ai srch-ai-fail" role="alert" aria-labelledby="srch-ai-h">' +
+    '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' +
+    '<h2 class="row-title" id="srch-ai-h">' + (quota ? tr('Recherche par description en pause pour aujourd’hui') : tr('La recherche par description n’a pas répondu')) + '</h2></div>' +
+    '<p class="srch-ai-note">' + (quota ? tr('Le quota du jour est atteint. Réessaie demain, ou cherche par titre.') : tr('Réessaie dans un instant.')) + '</p>' +
+    (quota ? '' : '<div data-nav><button type="button" class="btn btn-ghost srch-ai-retry" data-ai-retry>' + tr('Réessayer') + '</button></div>') +
+    '</section>';
+}
 
-/** Interroge le serveur, puis remplit la section (ou la retire si rien n'est trouvé). */
+/** Proposition de recherche par description, quand la requête n'a pas été reconnue comme une phrase (3 mots et plus). */
+function aiOfferHtml() {
+  return '<div class="srch-ai-offer" data-nav><button type="button" class="btn btn-ghost srch-ai-offer-btn" data-ai-force>' +
+    '<span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' + tr('Chercher d’après cette description') + '</button></div>';
+}
+
+/** Mots à partir desquels on propose la recherche par description quand elle n'a pas été lancée d'elle-même. */
+const DESCRIBE_OFFER_WORDS = 3;
+const offersDescribe = (s) => !s.ai && s.q.split(/\s+/).length >= DESCRIBE_OFFER_WORDS;
+
+/** Code de la section IA selon son état : en cours, liste trouvée, échec, proposition, ou rien. */
+const aiHtml = (s) =>
+  s.ai === 'loading' ? aiLoadingHtml()
+    : s.ai === 'error' ? aiErrorHtml(s.aiError)
+      : Array.isArray(s.ai) && s.ai.length ? s.aiHtml
+        : offersDescribe(s) ? aiOfferHtml() : '';
+
+/**
+ * Interroge le serveur, puis remplit la section : titres trouvés, échec avec « Réessayer », ou rien. Renvoie les titres
+ * trouvés (vide en cas d'échec).
+ */
 async function loadDescribe(s) {
   let items = [];
+  let failed = null;
   try {
     items = await describeItems(s.q, (raws) => filterAvailable(filterResults(raws, isKidProfile()).filter((r) => !isBannedGenre(homeFacts(r))).map((r) => register(toItem(r, r.media_type)))));
     if (isLive(s)) s.aiHtml = items.length ? describeHtml(items) : '';
-  } catch (_) {
-    items = []; // IA indisponible ou budget du jour épuisé : les résultats classiques suffisent
+  } catch (e) {
+    items = [];
+    failed = (e && e.code) || 'error'; // IA indisponible ou quota du jour atteint : on le dit, sans masquer les résultats classiques
   }
   if (!isLive(s)) return items;
-  s.ai = items;
-  if (!items.length && s.done && !s.media.length && !s.people.length && !s.quote) { paintNone(s); return items; }
-  const slot = aiSlot();
-  if (!slot) return items;
+  s.ai = failed ? 'error' : items;
+  s.aiError = failed;
+  if (!failed && !items.length && s.done && !s.media.length && !s.people.length && !s.quote) { paintNone(s); return items; }
+  // Seule la section IA était affichée (aucun résultat classique) : la page entière est redessinée.
+  if (!aiSlot()) { paintSession(s); return items; }
   // eslint-disable-next-line laststream/no-html-sink -- textes de l'IA et de TMDB échappés par esc() (describeHtml)
-  slot.innerHTML = aiHtml(s);
+  aiSlot().innerHTML = aiHtml(s);
   if (items.length) setStatus(tn(items.length, '{n} titre trouvé d’après ta description', '{n} titres trouvés d’après ta description'));
+  else if (failed) setStatus(tr('La recherche par description n’a pas répondu'));
   return items;
+}
+
+/** Lance (ou relance) la recherche par description sur la recherche affichée. */
+function startDescribe(s) {
+  s.ai = 'loading';
+  s.aiError = null;
+  const slot = aiSlot();
+  if (slot) slot.innerHTML = aiLoadingHtml(); // eslint-disable-line laststream/no-html-sink -- squelette sans texte externe
+  else paintSession(s);
+  return loadDescribe(s);
 }
 
 /** Ajoute un lot de résultats bruts : dédoublonnage, classement, filtres, disponibilité. Renvoie les titres, classés. */
@@ -502,7 +549,8 @@ function paintNone(s) {
   body.innerHTML = '<div class="srch-none">' +
     '<span class="srch-none-ico" aria-hidden="true">' + ICON.search + '</span>' +
     '<h2 class="srch-none-title">' + tr('Aucun résultat pour « {q} »', { q: esc(s.q) }) + '</h2>' +
-    '<p class="srch-none-hint">' + tr('Vérifie l’orthographe ou essaie le titre original.') + '</p></div>';
+    '<p class="srch-none-hint">' + (s.ai ? tr('Essaie de décrire autrement : l’histoire, un personnage, l’époque, le genre.') : tr('Vérifie l’orthographe ou essaie le titre original.')) + '</p>' +
+    (offersDescribe(s) ? aiOfferHtml() : '') + '</div>';
   setStatus(tr('Aucun résultat pour « {q} »', { q: s.q }));
 }
 
@@ -709,6 +757,7 @@ detailEl.addEventListener('click', (e) => {
   const more = t.closest('[data-more]');
   if (more && detailEl.contains(more)) { showMore(more.dataset.more, e.detail === 0); return; }
   if (t.closest('[data-search-retry]')) { session = null; run(state.searchQ); }
+  if (session && (t.closest('[data-ai-retry]') || t.closest('[data-ai-force]'))) { session.forceAi = true; startDescribe(session); }
 });
 
 // Raccourci « / » : place le curseur dans la barre de recherche quand on est sur la page.

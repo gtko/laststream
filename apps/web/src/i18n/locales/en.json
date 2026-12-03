@@ -5612,5 +5612,12 @@
  "Aucune réplique trouvée. Essaie d’autres mots, ou dans la langue d’origine.": "No matching line. Try other words, or the original language.",
  "« Je suis ton père »…": "“I am your father”…",
  "Réplique à chercher": "Line to find",
- "Je cherche qui dit ça…": "Looking for who says that…"
+ "Je cherche qui dit ça…": "Looking for who says that…",
+ "Quelques secondes, l’IA lit ta phrase et retrouve les titres qui correspondent.": "A few seconds: the AI reads your sentence and finds matching titles.",
+ "Recherche par description en pause pour aujourd’hui": "Search by description is paused for today",
+ "La recherche par description n’a pas répondu": "Search by description didn’t respond",
+ "Le quota du jour est atteint. Réessaie demain, ou cherche par titre.": "Today’s quota is used up. Try again tomorrow, or search by title.",
+ "Réessaie dans un instant.": "Try again in a moment.",
+ "Chercher d’après cette description": "Search from this description",
+ "Essaie de décrire autrement : l’histoire, un personnage, l’époque, le genre.": "Try describing it differently: the story, a character, the era, the genre."
 }
