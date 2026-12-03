@@ -35,6 +35,7 @@ import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState.js';
 import { finishAutoSync, mpvSubTexts } from './sessionTracks.js';
 import { syncNative } from './sessionNative.js';
 import { karaokeTick, karaokeNudge, stopKaraoke } from './sessionKaraoke.js';
+import { sensitiveTick, stopSensitive } from './sessionSensitive.js';
 import { t as tr } from '../i18n';
 
 
@@ -107,7 +108,7 @@ function tickContext() {
 function refreshCue() {
   const p = S.P;
   if (!p || !p.engine || !p.view) return;
-  p.subs.mpvText = mpvSubTexts(p.engine);
+  p.subs.mpvText = mpvSubTexts(p);
   cueView.render(p.subs, p.engine.kind, p.engine.state().time, (html, style, html2) => S.ui.setCue(html, style, html2));
   karaokeNudge();
 }
@@ -130,6 +131,7 @@ export function stopTicks() {
   slowN = 0;
   cueView.forget();
   stopKaraoke();
+  stopSensitive();
 }
 /** Affichage à jour sans attendre la boucle d'interface (arrêtée en pause) : sous-titre après un saut, un choix de piste ou de style. */
 export const nudgeTick = () => loop.nudge();
@@ -148,7 +150,7 @@ function fastTick() {
   partyBridge.tick(partyAdapter(p)); // 250 ms ; le contrôleur limite lui-même suivi et sauts à 500 ms
   const s = p.subs;
   if (s.native && p.engine.kind === 'html' && fastN % 2 === 0) s.nativeCues = p.engine.nativeCues(); // 500 ms
-  s.mpvText = mpvSubTexts(p.engine);
+  s.mpvText = mpvSubTexts(p);
   cueView.render(s, p.engine.kind, st.time, (html, style, html2) => S.ui.setCue(html, style, html2));
   karaokeTick(p, st);
   refreshUI(st);
@@ -163,6 +165,7 @@ function slowTick() {
   if (slowN % MEMORY_EVERY_SLOW_TICKS === 0) logMemory(p);
   friendChipTick(p, st);
   presenceTick(st);
+  sensitiveTick(p, st); // floutage des scènes sensibles (LAST-1736), si le profil l'a activé
   // Bouton « Partager » du clip (LAST-1725) : relu à chaque source chargée, une fois la durée connue.
   if (p.shareFor !== p.mediaUrl && st.duration > 0) { p.shareFor = p.mediaUrl; refreshShareButton(p); }
   if (!loop.running().fast) partyBridge.tick(partyAdapter(p)); // boucle d'interface arrêtée (pause, salon) : c'est la lente qui suit le salon

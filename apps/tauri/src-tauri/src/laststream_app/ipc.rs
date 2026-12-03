@@ -155,7 +155,7 @@ impl RPCResponse {
     /// Réponse à la poignée de main : capacités de la coque. `player_backends` est un tableau JSON
     /// des moteurs de lecture utilisables (`["mpv"]` ou `["mpv","libvlc"]`).
     pub fn get_handshake(streaming_server_url: Option<&str>, player_backends: &str) -> String {
-        let capabilities: [(&str, String); 8] = [
+        let capabilities: [(&str, String); 9] = [
             ("shellVersion", env!("CARGO_PKG_VERSION").to_owned()),
             (
                 "gpuVideoProcessing",
@@ -171,6 +171,8 @@ impl RPCResponse {
             ),
             ("nativeInterfaceScale", "true".to_owned()),
             ("nativeAssSubtitles", "true".to_owned()),
+            // Texte des sous-titres de mpv (`sub-text`, `secondary-sub-text`) : la page dessine le double sous-titre.
+            ("subtitleText", "true".to_owned()),
             ("downloadStore", "true".to_owned()),
             ("playerBackends", player_backends.to_owned()),
         ];

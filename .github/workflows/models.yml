@@ -1,0 +1,52 @@
+name: Modèles
+
+# Modèles téléchargés à la demande par l'app (LAST-1736), publiés en pièces jointes d'une release dédiée et servis par
+# laststream-edge sous /models/. Lancement manuel, une fois par version de modèle ; la release n'est jamais « latest ».
+#
+# models-sensitive-v1 : encodeur d'image de TinyCLIP-ViT-40M-32 (Microsoft, licence MIT, poids LAION-400M), extrait du
+# modèle ONNX d'onnx-community (révision épinglée), MatMul quantifiés en int8 (la convolution reste en float : ConvInteger
+# n'existe pas dans onnxruntime-web), compressé en gzip. Source et résultat vérifiés par leur empreinte.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sensitive:
+    name: Floutage des scènes sensibles (TinyCLIP-40M)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TAG: models-sensitive-v1
+      HF_REPO: onnx-community/TinyCLIP-ViT-40M-32-Text-19M-LAION400M-ONNX
+      HF_REV: 737108a175dc6c043d9e64cf738baa91a272f7cb
+      SOURCE_SHA256: 893cc6ae59654fb23d22747d3af35442bab5ed995a493834f65a58fc4af4cf84
+      ONNX_SHA256: dc2fdac7dc812af86cdb70be880c92223f6647189ad9bf2cbe73390e17ccb0cf
+      GZ_SHA256: c87ef293477cc6c7931b07e662028b924cb81731e4bcb7940b5764cf0112c5b6
+      NAME: tinyclip40-vision-int8.onnx
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extraction de l'encodeur d'image
+        run: |
+          pip install --quiet onnx==1.23.2 onnxruntime==1.29.0
+          curl -fsSL -o full.onnx "https://huggingface.co/$HF_REPO/resolve/$HF_REV/onnx/model.onnx"
+          echo "$SOURCE_SHA256  full.onnx" | sha256sum -c
+          python -c "import onnx.utils; onnx.utils.extract_model('full.onnx', 'vision.onnx', ['pixel_values'], ['image_embeds'])"
+          python -c "from onnxruntime.quantization import quantize_dynamic, QuantType; quantize_dynamic('vision.onnx', '$NAME', weight_type=QuantType.QInt8, op_types_to_quantize=['MatMul'])"
+          echo "$ONNX_SHA256  $NAME" | sha256sum -c
+          gzip -9 -n -c "$NAME" > "$NAME.gz"
+          echo "$GZ_SHA256  $NAME.gz" | sha256sum -c
+      - name: Publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$NAME.gz" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" "$NAME.gz" --repo "$GITHUB_REPOSITORY" --latest=false --title "Modèle : floutage des scènes sensibles (v1)" \
+              --notes "Encodeur d'image de TinyCLIP-ViT-40M-32 (Microsoft, licence MIT), MatMul int8, pour le floutage des scènes sensibles (LAST-1736). Servi par laststream-edge sous /models/sensitive/."
+          fi

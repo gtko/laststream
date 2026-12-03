@@ -62,3 +62,30 @@ describe('installPreloadReload', () => {
     expect(reload).not.toHaveBeenCalled();
   });
 });
+
+// LAST-1750 : en démo, sessionStorage est en mémoire et repart vide après chaque rechargement ; la garde horodatée ne tient pas.
+describe('installPreloadReload, stockage éphémère (mode démo)', () => {
+  function demoWin(navType: string) {
+    const w = Object.assign(new EventTarget(), {
+      navigator: { onLine: true },
+      location: { reload },
+      sessionStorage: { getItem: () => null, setItem: () => {} },
+      performance: { getEntriesByType: () => [{ type: navType }] },
+    }) as unknown as Window & typeof globalThis;
+    installPreloadReload(w, { ephemeral: true });
+    return w;
+  }
+  const fireOn = (w: Window) => { const e = new Event('vite:preloadError', { cancelable: true }); w.dispatchEvent(e); return e; };
+
+  it('premier chargement : un rechargement', () => {
+    const e = fireOn(demoWin('navigate'));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(e.defaultPrevented).toBe(true);
+  });
+
+  it('page déjà issue d’un rechargement : pas de nouveau rechargement (pas de boucle)', () => {
+    const e = fireOn(demoWin('reload'));
+    expect(reload).not.toHaveBeenCalled();
+    expect(e.defaultPrevented).toBe(false);
+  });
+});

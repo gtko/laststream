@@ -638,6 +638,7 @@
  ],
  "Activée": [
   "src/player/panels.js",
+  "src/ui/admin/system.js",
   "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
@@ -714,6 +715,7 @@
   "src/ui/invites.js"
  ],
  "Adresse": [
+  "src/ui/admin/system.js",
   "src/ui/settings-media.js",
   "src/ui/settings.js"
  ],
@@ -778,6 +780,9 @@
  ],
  "Affiche à nouveau le choix de qualité et de langues.": [
   "src/ui/settings-downloads.js"
+ ],
+ "Afficher": [
+  "src/player/sessionSensitive.js"
  ],
  "Afficher la discussion": [
   "src/ui/partypanel.js"
@@ -1644,6 +1649,7 @@
   "src/ui/admin/pilotage.js"
  ],
  "Aucune": [
+  "src/player/panels.js",
   "src/player/subsync.ts",
   "src/ui/settings.js"
  ],
@@ -1682,6 +1688,9 @@
  ],
  "Aucune chaîne trouvée dans cette playlist.": [
   "src/data/tvBox.ts"
+ ],
+ "Aucune clé distribuée.": [
+  "src/ui/admin/system.js"
  ],
  "Aucune clé à importer dans ton compte": [
   "src/ui/admin/services.js"
@@ -2284,6 +2293,9 @@
  "Cache vidé": [
   "src/ui/settings.js"
  ],
+ "Cacher": [
+  "src/ui/settings.js"
+ ],
  "Caches": [
   "src/ui/admin/platform.js"
  ],
@@ -2841,6 +2853,9 @@
  ],
  "Cette source ne permet pas d’analyser l’image.": [
   "src/player/whoView.ts"
+ ],
+ "Cette source ne permet pas l’analyse des images : le floutage des scènes sensibles est inactif.": [
+  "src/player/sessionSensitive.js"
  ],
  "Cette source ne s’ouvre pas dans un lecteur externe : lecture intégrée.": [
   "src/player/externalScreen.js"
@@ -3495,6 +3510,9 @@
  "Clé TheTVDB": [
   "src/ui/admin/services.js"
  ],
+ "Clé bêta effacée": [
+  "src/ui/admin/system.js"
+ ],
  "Clé d’API": [
   "src/ui/settings-media.js"
  ],
@@ -3524,6 +3542,9 @@
  ],
  "Clés des services enregistrées": [
   "src/ui/admin/services.js"
+ ],
+ "Clés distribuées par la page laststream.app/beta. Effacer une clé rend sa place au stock et retire ses traces (connexion, appareil, empreinte) : l’adresse et l’appareil peuvent redemander une clé.": [
+  "src/ui/admin/system.js"
  ],
  "Clés par préfixe ; « ≥ » quand le décompte est partiel.": [
   "src/ui/admin/platform.js"
@@ -4064,6 +4085,9 @@
  "Corail clair": [
   "src/ui/avatar-studio.js"
  ],
+ "Corps nus, scènes de sexe.": [
+  "src/ui/settings.js"
+ ],
  "Correct": [
   "src/ui/foyer-join.js",
   "src/ui/referral-join.js"
@@ -4179,6 +4203,9 @@
  ],
  "Créatrice": [
   "src/ui/person.js"
+ ],
+ "Créatures et visages effrayants.": [
+  "src/ui/settings.js"
  ],
  "Crédits": [
   "src/ui/credits.js"
@@ -4464,6 +4491,9 @@
  "Demandes d’amis": [
   "src/ui/socialProfile.js"
  ],
+ "Demandée le": [
+  "src/ui/admin/system.js"
+ ],
  "Depuis le début": [
   "src/ui/shareDialog.js"
  ],
@@ -4537,6 +4567,9 @@
  ],
  "Descendre {name}": [
   "src/ui/settings-media.js"
+ ],
+ "Dessin animé : je ne reconnais aucun personnage avec certitude. Le casting du titre montre les personnages et leurs voix.": [
+  "src/player/sessionWho.js"
  ],
  "Dessin animé : je ne reconnais pas les visages dessinés. Le casting du titre montre les personnages et leurs voix.": [
   "src/player/sessionWho.js"
@@ -5011,6 +5044,9 @@
  "Démo : requête bloquée": [
   "src/data/demo.ts"
  ],
+ "Démo : seuls les films libres (Tears of Steel, Sprite Fright) se lisent.": [
+  "src/data/demoMedia.ts"
+ ],
  "Départ dans quelques secondes…": [
   "src/ui/partylobby.js"
  ],
@@ -5140,6 +5176,7 @@
  ],
  "Effacer": [
   "src/ui/admin/services.js",
+  "src/ui/admin/system.js",
   "src/ui/auth-ui.js",
   "src/ui/search.js",
   "src/ui/socialCard.js",
@@ -5150,6 +5187,9 @@
  ],
  "Effacer la clé": [
   "src/ui/admin/services.js"
+ ],
+ "Effacer la clé bêta": [
+  "src/ui/admin/system.js"
  ],
  "Effacer la recherche": [
   "src/ui/hidden.js",
@@ -5551,6 +5591,9 @@
  ],
  "Envoyé, en attente": [
   "src/ui/invites.js"
+ ],
+ "Envoyée": [
+  "src/ui/admin/system.js"
  ],
  "Envoyé{v} · pas encore ouvert": [
   "src/ui/invites.js"
@@ -5994,6 +6037,15 @@
  "Film du mois": [
   "src/ui/retro.js"
  ],
+ "Film libre": [
+  "src/player/session.js"
+ ],
+ "Film libre trouvé": [
+  "src/player/session.js"
+ ],
+ "Film libre · lecture directe": [
+  "src/player/session.js"
+ ],
  "Filmographie": [
   "src/player/whoView.ts"
  ],
@@ -6130,6 +6182,12 @@
   "src/party/lobbyModel.ts"
  ],
  "Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.": [
+  "src/ui/settings.js"
+ ],
+ "Flouter": [
+  "src/ui/settings.js"
+ ],
+ "Flouter garde les couleurs et les formes ; cacher remplace l’image par du noir.": [
   "src/ui/settings.js"
  ],
  "Fluide": [
@@ -7183,6 +7241,9 @@
  "Je cherche d’après ta description…": [
   "src/ui/search.js"
  ],
+ "Je cherche les personnages…": [
+  "src/player/whoView.ts"
+ ],
  "Je compare au casting ({done} sur {total})…": [
   "src/player/whoView.ts"
  ],
@@ -7203,6 +7264,9 @@
  ],
  "Je participe": [
   "src/ui/forum.js"
+ ],
+ "Je prépare les personnages ({done} sur {total})…": [
+  "src/player/whoView.ts"
  ],
  "Je regarde qui est à l’écran…": [
   "src/player/whoView.ts"
@@ -7268,6 +7332,9 @@
  ],
  "Journal d’audit": [
   "src/ui/admin/system.js"
+ ],
+ "Joué par {name}": [
+  "src/faces/charRefs.ts"
  ],
  "Jusqu’au {e}": [
   "src/ui/admin/system.js"
@@ -7341,6 +7408,9 @@
  ],
  "La clé <strong>{v}</strong> enregistrée dans l’administration sera effacée. La variable du serveur, puis la clé de chaque compte, prendront le relais.": [
   "src/ui/admin/services.js"
+ ],
+ "La clé de <strong>{email}</strong> et ses traces seront effacées, et sa place retournera dans le stock.": [
+  "src/ui/admin/system.js"
  ],
  "La date de fin n’est pas valide.": [
   "src/data/eveningForm.ts"
@@ -7701,6 +7771,9 @@
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": [
   "src/ui/admin/community.js"
  ],
+ "Le compte créé avec cette clé reste valide.": [
+  "src/ui/admin/system.js"
+ ],
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": [
   "src/ui/admin/account-drawer.js"
  ],
@@ -7740,6 +7813,9 @@
  ],
  "Le fichier téléchargé ne se lit pas{v}. Supprime-le puis retélécharge-le depuis Téléchargements.": [
   "src/player/offlinePlay.ts"
+ ],
+ "Le floutage des scènes sensibles n’a pas pu démarrer.": [
+  "src/player/sessionSensitive.js"
  ],
  "Le format vidéo de cette source ne peut pas être découpé sur cet appareil. Essaie une autre source.": [
   "src/player/clipView.ts"
@@ -8108,6 +8184,7 @@
   "src/player/session.js"
  ],
  "Lecture directe": [
+  "src/player/session.js",
   "src/sources/picker.js"
  ],
  "Lecture directe : piste audio par défaut. Pour une autre langue, choisis-la dans Audio (transcodage).": [
@@ -9057,6 +9134,9 @@
  "Marqué « abandonné » sur Simkl": [
   "src/data/migration/simkl.ts"
  ],
+ "Masquage": [
+  "src/ui/settings.js"
+ ],
  "Masquer": [
   "src/player/cinemaView.ts",
   "src/player/messageBubble.ts",
@@ -9625,7 +9705,8 @@
   "src/player/tracks.ts"
  ],
  "Monstres": [
-  "src/data/featured.ts"
+  "src/data/featured.ts",
+  "src/ui/settings.js"
  ],
  "Monter la source {name}": [
   "src/ui/settings-sources.js"
@@ -10093,6 +10174,9 @@
  "Nova": [
   "src/data/avatars.ts"
  ],
+ "Nudité": [
+  "src/ui/settings.js"
+ ],
  "Nuit": [
   "src/data/stats.ts"
  ],
@@ -10472,6 +10556,9 @@
  "Pas de certitude (maquillage, profil, pénombre…). Les acteurs qui lui ressemblent le plus :": [
   "src/player/whoView.ts"
  ],
+ "Pas de certitude. Les personnages qui lui ressemblent le plus (choisis-le une fois, je le retiens pour la suite) :": [
+  "src/player/whoView.ts"
+ ],
  "Pas de connexion. Vérifie le réseau puis scanne à nouveau.": [
   "src/remote/phone.ts"
  ],
@@ -10694,6 +10781,9 @@
  "Pendant la lecture": [
   "src/ui/socialProfile.js"
  ],
+ "Pendant la lecture, l’image est analysée sur ton appareil et floutée dès qu’une scène choisie apparaît. Rien n’est envoyé. Le modèle (31 Mo) se télécharge une seule fois, dès que tu actives une catégorie.": [
+  "src/ui/settings.js"
+ ],
  "Pense à masquer les révélations avec ||spoiler||.": [
   "src/ui/forum.js"
  ],
@@ -10812,6 +10902,9 @@
  ],
  "Plafond de résolution : {capHeight} · les sources au-dessus restent disponibles. À régler dans Réglages › Lecture.": [
   "src/sources/picker.js"
+ ],
+ "Plaies, sang, scènes gore.": [
+  "src/ui/settings.js"
  ],
  "Planifier": [
   "src/ui/eveningForm.js"
@@ -12937,6 +13030,7 @@
   "src/ui/invites.js"
  ],
  "Révoquée": [
+  "src/ui/admin/system.js",
   "src/ui/household.js"
  ],
  "Révoqués": [
@@ -13100,6 +13194,9 @@
  "Samedi, dimanche : le canapé t’appartient.": [
   "src/data/retro.ts"
  ],
+ "Sang et blessures": [
+  "src/ui/settings.js"
+ ],
  "Sans": [
   "src/player/panels.js"
  ],
@@ -13194,12 +13291,24 @@
  "Screenplay": [
   "src/ui/ficheModel.js"
  ],
+ "Scène masquée": [
+  "src/player/sessionSensitive.js"
+ ],
+ "Scène masquée : {reasons}": [
+  "src/player/sessionSensitive.js"
+ ],
  "Scène post-générique": [
   "src/player/sessionChapters.js",
   "src/player/ui.js"
  ],
  "Scène {n}": [
   "src/player/sessionChapters.js"
+ ],
+ "Scènes sensibles": [
+  "src/ui/settings.js"
+ ],
+ "Scènes suggestives": [
+  "src/ui/settings.js"
  ],
  "Scénario": [
   "src/ui/fiche.js",
@@ -13666,6 +13775,9 @@
  ],
  "Sous-titres {subLang} et {secondaryLang} activés": [
   "src/player/langPolicy.ts"
+ ],
+ "Sous-vêtements, maillots, scènes de lit sans nudité.": [
+  "src/ui/settings.js"
  ],
  "Soutenir": [
   "src/ui/subscribe-ui.js"
@@ -15037,6 +15149,12 @@
  "Toutes les émissions": [
   "src/ui/shows.js"
  ],
+ "Traces": [
+  "src/ui/admin/system.js"
+ ],
+ "Traduction dessous": [
+  "src/player/panels.js"
+ ],
  "Trafic et erreurs · {name}": [
   "src/ui/admin/pilotage.js"
  ],
@@ -16026,6 +16144,7 @@
   "src/ui/taste.js"
  ],
  "Voix : {name}": [
+  "src/faces/charRefs.ts",
   "src/player/whoView.ts"
  ],
  "Volume": [
@@ -16859,6 +16978,9 @@
  "moitié prix la 1re année avec ton billet": [
   "src/ui/subscribe-ui.js"
  ],
+ "monstre": [
+  "src/player/sessionSensitive.js"
+ ],
  "mpv (application Windows)": [
   "src/player/engine.ts"
  ],
@@ -16891,6 +17013,9 @@
  ],
  "novembre": [
   "src/ui/retro.js"
+ ],
+ "nudité": [
+  "src/player/sessionSensitive.js"
  ],
  "néerlandais": [
   "src/player/langPolicy.ts"
@@ -17007,6 +17132,9 @@
  "réussis": [
   "src/ui/migrationReport.js"
  ],
+ "sang": [
+  "src/player/sessionSensitive.js"
+ ],
  "sans adresse": [
   "src/ui/settings-sources.js"
  ],
@@ -17021,6 +17149,9 @@
  ],
  "sans nom": [
   "src/ui/settings-sources.js"
+ ],
+ "scène suggestive": [
+  "src/player/sessionSensitive.js"
  ],
  "septembre": [
   "src/ui/retro.js"
@@ -17549,6 +17680,9 @@
   "src/player/sessionWho.js",
   "src/player/whoView.ts"
  ],
+ "{n} adresse(s) en liste d’attente.": [
+  "src/ui/admin/system.js"
+ ],
  "{n} ami{v} choisi{v} (de {GROUP_MEMBERS_MIN} à {GROUP_MEMBERS_MAX})": [
   "src/ui/socialConvList.js"
  ],
@@ -17640,6 +17774,16 @@
  ],
  "{n} participant\u0005{n} participants": [
   "src/ui/pick.js"
+ ],
+ "{n} personnage incertain\u0005{n} personnages incertains": [
+  "src/player/whoView.ts"
+ ],
+ "{n} personnage reconnu\u0005{n} personnages reconnus": [
+  "src/player/sessionWho.js",
+  "src/player/whoView.ts"
+ ],
+ "{n} personnage, pas de certitude\u0005{n} personnages, pas de certitude": [
+  "src/player/whoView.ts"
  ],
  "{n} personnages": [
   "src/ui/avatar-studio.js"

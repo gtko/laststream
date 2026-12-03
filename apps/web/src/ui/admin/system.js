@@ -60,6 +60,34 @@ function bindSettings(root, ctx) {
   if (form) form.addEventListener('submit', (e) => { e.preventDefault(); saveSettings(ctx, root, form); });
 }
 
+// ---------- Clés bêta ----------
+const BETA_STATUS = { active: [tr('Envoyée'), 'ok'], used: [tr('Activée'), 'ok'], expired: [tr('Expirée'), ''], revoked: [tr('Révoquée'), ''] };
+
+function betaKeysHTML(S) {
+  return sectionHead(tr('Clés bêta'), tr('Clés distribuées par la page laststream.app/beta. Effacer une clé rend sa place au stock et retire ses traces (connexion, appareil, empreinte) : l’adresse et l’appareil peuvent redemander une clé.'), '<button type="button" class="btn btn-ghost btn-sm" data-adm-reload>' + tr('Actualiser') + '</button>') +
+    loaded(S.betaKeys, (r) => (r.waiting ? '<p class="adm-banner" role="note">' + tr('{n} adresse(s) en liste d’attente.', { n: r.waiting }) + '</p>' : '') +
+      (!r.keys.length ? empty(tr('Aucune clé distribuée.')) :
+        table(tr('Clés bêta'), [tr('Adresse'), tr('Demandée le'), tr('État'), tr('Traces'), ''],
+          r.keys.map((k) => {
+            const st = BETA_STATUS[k.status] || [k.status, ''];
+            return { cells: [esc(k.email), esc(fmtDateTime(k.createdAt)), badge(st[0], st[1]), esc(String(k.guards)), '<button type="button" class="btn btn-ghost btn-sm" data-adm-betadel="' + esc(k.emailKey) + '">' + tr('Effacer') + '</button>'] };
+          }))));
+}
+
+async function removeBetaKey(ctx, emailKey) {
+  const k = ((ctx.S.betaKeys.value && ctx.S.betaKeys.value.keys) || []).find((x) => x.emailKey === emailKey);
+  if (!k) return;
+  const used = k.status === 'used' ? ' ' + tr('Le compte créé avec cette clé reste valide.') : '';
+  const ok = await confirmDialog({ title: tr('Effacer la clé bêta'), message: tr('La clé de <strong>{email}</strong> et ses traces seront effacées, et sa place retournera dans le stock.', { email: esc(k.email) }) + used, confirmLabel: tr('Effacer'), danger: true });
+  if (!ok) return;
+  if (await attempt(() => api.deleteBetaKey(emailKey), toast)) toast(tr('Clé bêta effacée'));
+  await loadInto(ctx, 'betaKeys', () => api.listBetaKeys(), true);
+}
+
+function bindBetaKeys(root, ctx) {
+  root.querySelectorAll('[data-adm-betadel]').forEach((b) => b.addEventListener('click', () => removeBetaKey(ctx, b.dataset.admBetadel)));
+}
+
 // ---------- Annonces ----------
 const ANNOUNCEMENT_TITLE_MAX = 80;
 const ANNOUNCEMENT_MESSAGE_MAX = 500;
@@ -249,6 +277,10 @@ export const systemSections = [
   {
     id: 'settings', group: 'system', label: tr('Réglages'), icon: 'sliders', render: settingsHTML, bind: bindSettings,
     load: (ctx, quiet) => ctx.fetch('settings', () => api.getSettings(), quiet),
+  },
+  {
+    id: 'beta', group: 'system', label: tr('Clés bêta'), icon: 'lock', render: betaKeysHTML, bind: bindBetaKeys,
+    load: (ctx, quiet) => loadInto(ctx, 'betaKeys', () => api.listBetaKeys(), quiet),
   },
   {
     id: 'announcements', group: 'system', label: tr('Annonces'), icon: 'megaphone', render: announcementsHTML, bind: bindAnnouncements,
