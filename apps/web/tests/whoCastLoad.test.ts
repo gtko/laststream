@@ -110,10 +110,12 @@ describe('saut dans la barre pendant la pause', () => {
     vi.useFakeTimers();
     const { st, emit } = setup('html');
     emit();
-    await vi.advanceTimersByTimeAsync(600);
+    // Sous le délai d'analyse (300 ms) : au-delà, l'analyse de la première image part et l'ouverture ne dépend plus que de
+    // la vitesse de l'import dynamique (test instable en CI).
+    await vi.advanceTimersByTimeAsync(200);
     st.time = 50; // barre glissée
     emit();
-    await vi.advanceTimersByTimeAsync(600);
+    await vi.advanceTimersByTimeAsync(200);
     expect(opened).toHaveLength(0); // pas d'analyse au milieu du geste
     await after(600);
     expect(opened).toHaveLength(1);
