@@ -58,9 +58,18 @@ function errorText(code: ReturnType<typeof clipErrorCode>): string {
   switch (code) {
     case 'no_webcodecs': return tr('Cet appareil ne sait pas encoder de vidéo. Essaie avec Chrome, Edge ou l’application.');
     case 'codec': return tr('Le format vidéo de cette source ne peut pas être découpé sur cet appareil. Essaie une autre source.');
+    case 'blocked': return tr('Le site de cette source refuse d’être relu par le navigateur. Le clip marche dans l’application Windows ou Android.');
     case 'source_unreadable': return tr('Impossible de relire ce passage depuis la source. Essaie une autre source.');
     default: return tr('Le clip n’a pas pu être créé. Réessaie.');
   }
+}
+
+/** Code court de l'échec, montré sous le message pour les signalements (jamais d'adresse). */
+function errorDetail(err: unknown): string {
+  const cause = err instanceof Error && err.cause ? err.cause : null;
+  if (cause) return errorDetail(cause);
+  const raw = err && typeof err === 'object' ? String((err as { code?: unknown }).code ?? (err as { message?: unknown }).message ?? '') : String(err ?? '');
+  return raw.replace(/\b[a-z]+:\/\/\S+/gi, '').replace(/\s+/g, ' ').trim().slice(0, 60);
 }
 
 let current: ClipViewApi | null = null;
@@ -324,14 +333,15 @@ export function openClipView(d: ClipDeps): ClipViewApi {
       if (!alive) return;
       const code = clipErrorCode(err);
       if (code === 'canceled') { paintPick(); return; }
-      paintError(errorText(code));
+      paintError(errorText(code), errorDetail(err));
     }
   }
 
-  function paintError(msg: string) {
+  function paintError(msg: string, detail: string) {
     body.textContent = '';
     const wrap = el('div', 'lp-clip-work');
     wrap.append(el('p', 'lp-clip-err', msg, { role: 'alert' }));
+    if (detail) wrap.append(el('p', 'lp-clip-note', tr('Détail : {code}', { code: detail })));
     const again = el('button', 'lp-clip-btn is-ghost', tr('Retour'), { type: 'button' });
     again.addEventListener('click', () => paintPick());
     wrap.append(again);

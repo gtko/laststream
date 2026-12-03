@@ -4991,6 +4991,9 @@
   "src/ui/admin/system.js",
   "src/ui/ficheScore.js"
  ],
+ "Détail : {code}": [
+  "src/player/clipView.ts"
+ ],
  "Détail des notes": [
   "src/ui/ficheScore.js"
  ],
@@ -7838,6 +7841,9 @@
  ],
  "Le serveur « {name} » ne répond à aucune de ses adresses depuis cet appareil.": [
   "src/data/migration/plex.ts"
+ ],
+ "Le site de cette source refuse d’être relu par le navigateur. Le clip marche dans l’application Windows ou Android.": [
+  "src/player/clipView.ts"
  ],
  "Le son de ce fichier ne peut pas être lu ici.": [
   "src/music/musicView.ts"

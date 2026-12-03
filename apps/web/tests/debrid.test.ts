@@ -3,7 +3,7 @@ import { createAllDebrid } from '../src/sources/debrid/alldebrid';
 import { createTorbox } from '../src/sources/debrid/torbox';
 import { createRealDebrid } from '../src/sources/debrid/realdebrid';
 import { pickFile } from '../src/sources/debrid/files';
-import { createHttp, createRangeFetch, debridHostAllowed, parseDebridUrl, type HttpFn, type HttpRequest, type HttpResponse } from '../src/sources/debrid/http';
+import { createHttp, createRangeFetch, debridHostAllowed, parseDebridUrl, publicHttpsHost, type HttpFn, type HttpRequest, type HttpResponse } from '../src/sources/debrid/http';
 import { DebridError, type DebridProvider, type ProviderId } from '../src/sources/debrid/types';
 import { DebridManager, MemoryStatusStore, type KeyValueStore } from '../src/sources/debridClient';
 import { applyVerdicts, clientCopiesOf, isClientStream, playableStreams, toSourceViews } from '../src/sources/info';
@@ -229,6 +229,25 @@ describe('transport : navigateur puis pont natif', () => {
     await range('https://e1.debrid.it/dl/f.mkv', { headers: { Range: 'bytes=3-5' } });
     expect(urls).toHaveLength(2);
     await expect(range('https://app.laststream.app/__laststream/range?u=x')).rejects.toMatchObject({ code: 'host_not_allowed' });
+  });
+  it('clip (publicHosts) : lien direct d addon https relu par le pont natif quand le CORS est fermé', async () => {
+    const urls: string[] = [];
+    const native: HttpFn = (r) => { urls.push(r.url); return Promise.resolve(res(206, 'abc', { 'content-range': 'bytes 0-2/10' })); };
+    const range = createRangeFetch({ fetchHttp: netFail, nativeHttp: native }, { publicHosts: true });
+    expect((await range('https://cdn.example.com/films/yoroi.mkv', { headers: { Range: 'bytes=0-2' } })).status).toBe(206);
+    expect(urls).toEqual(['https://cdn.example.com/films/yoroi.mkv']);
+    await expect(range('http://cdn.example.com/f.mkv')).rejects.toMatchObject({ code: 'host_not_allowed' });
+    await expect(range('https://192.168.1.10/f.mkv')).rejects.toMatchObject({ code: 'host_not_allowed' });
+    // Sans l'option, le comportement des miniatures ne change pas.
+    await expect(createRangeFetch({ fetchHttp: netFail, nativeHttp: native })('https://cdn.example.com/f.mkv')).rejects.toMatchObject({ code: 'host_not_allowed' });
+  });
+  it('hôte public https : nom public seulement', () => {
+    expect(publicHttpsHost('https://torrentio.strem.fun/rd/x/f.mkv')).toBe('torrentio.strem.fun');
+    expect(publicHttpsHost('https://localhost/f')).toBeNull();
+    expect(publicHttpsHost('https://nas.local/f')).toBeNull();
+    expect(publicHttpsHost('https://10.0.0.2/f')).toBeNull();
+    expect(publicHttpsHost('https://u:p@cdn.example.com/f')).toBeNull();
+    expect(publicHttpsHost('https://cdn.example.com:8443/f')).toBeNull();
   });
   it('sans pont natif ni CORS : le fetch échoue proprement (pas de miniatures)', async () => {
     const range = createRangeFetch({ fetchHttp: netFail, nativeHttp: null });
