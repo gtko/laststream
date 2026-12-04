@@ -3,6 +3,7 @@ import { HtmlEngine } from './engines.js';
 import { onNativeWhoCast, onNativeWhoFrame, onNativeWhoPerson, whoOnState } from './sessionWho.js';
 import { MINI_ON_EXIT_KEY, exitMode, minimizeExits, miniOnExitEnabled } from './mini';
 import { connectShell, setShellFullscreen, startShellDrag } from './shell';
+import { androidDevice, connectAndroidMpv, setAndroidDevice } from './androidMpv';
 import { hlsMasterUrl, newSessionId, serverBase } from './server';
 import { Thumbs } from './thumbview.js';
 import { debrid, PROVIDER_LABEL } from '../sources/debridClient';
@@ -14,7 +15,7 @@ import { getState as getSocialState, sendMessage as sendSocialMessage, subscribe
 import { onAction, onKey, panelData, playEpisode, playerFeedbackContext, seekTo, sendSegment, togglePlay } from './sessionActions.js';
 import { setFeedbackContext } from '../data/feedback';
 import { closePlayer } from './sessionClose.js';
-import { failover, retryOnLibvlc } from './sessionFailover.js';
+import { failover, retryOnAv, retryOnLibvlc } from './sessionFailover.js';
 import { externalAfterError } from './externalScreen.js';
 import { onNativeSource, onNativeTrack, syncNative } from './sessionNative.js';
 import { ensureEpisodes } from './sessionOpen.js';
@@ -37,6 +38,10 @@ export function ensureUI() {
     action: (act, data) => { onAction(act, data); nudgeTick(); },
     seekTo: (t) => seekTo(t),
     setVolume: (v) => { if (S.P && S.P.engine) { S.P.engine.setMuted(false); S.P.engine.setVolume(v); rememberVolume(v); } },
+    // Gestes tactiles (LAST-1755) : volume et luminosité du système sur Android (mpv), volume du lecteur ailleurs.
+    deviceLevel: (kind) => deviceLevel(kind),
+    setDeviceLevel: (kind, v) => setDeviceLevel(kind, v),
+    canBrightness: () => !!S.shell && S.shell.kind === 'android',
     panelData,
     panelOpened: (name) => {
       if (name === 'tracks') ensureExternalSubs();
@@ -189,7 +194,8 @@ function applyMini(on) {
 
 /** Événements de la coque : touches multimédia (lecture/pause, piste suivante) et état plein écran de la fenêtre. */
 function bindShell() {
-  connectShell().then((t) => {
+  // Coque Windows, sinon mpv de l'application Android (LAST-1755) : plein écran, image dans l'image et état de la fenêtre, même protocole.
+  connectShell().then((t) => t || connectAndroidMpv()).then((t) => {
     if (!t) return;
     S.shell = t;
     t.on('media-key', (action) => {
@@ -212,6 +218,37 @@ function bindShell() {
 
 export const rememberVolume = (v) => storeSet('laststream.player.volume', String(v));
 
+/** Niveau 0..1 du geste tactile : volume / luminosité du système (Android), sinon volume du lecteur. */
+async function deviceLevel(kind) {
+  if (S.shell && S.shell.kind === 'android') {
+    const d = await androidDevice();
+    if (d) return kind === 'brightness' ? (d.brightness >= 0 ? d.brightness : 0.5) : d.volume;
+  }
+  if (kind !== 'volume' || !S.P || !S.P.engine) return null;
+  const st = S.P.engine.state();
+  return st.muted ? 0 : st.volume;
+}
+
+let levelSend = null;
+function setDeviceLevel(kind, v) {
+  if (S.shell && S.shell.kind === 'android') {
+    // Un seul appel en vol : le doigt va plus vite que le pont, seule la dernière valeur compte.
+    const busy = !!levelSend;
+    levelSend = { kind, v };
+    if (!busy) void flushLevel();
+    return;
+  }
+  if (kind === 'volume' && S.P && S.P.engine) { S.P.engine.setMuted(false); S.P.engine.setVolume(v); rememberVolume(v); }
+}
+
+async function flushLevel() {
+  while (levelSend) {
+    const { kind, v } = levelSend;
+    await setAndroidDevice(kind === 'brightness' ? { brightness: v } : { volume: v });
+    if (levelSend && levelSend.kind === kind && levelSend.v === v) levelSend = null;
+  }
+}
+
 export function bindEngine(e) {
   let wasPaused = null;
   e.on('state', () => {
@@ -232,6 +269,7 @@ export function bindEngine(e) {
     if (!S.P || S.P.engine !== e) return;
     const msg = err && err.message ? err.message : 'inconnue';
     if (externalAfterError(S.P, msg)) return; // iPhone et iPad : format ou décodage refusé par le lecteur intégré → lecteur externe, sans changer de source
+    if (retryOnAv(S.P, e, msg)) return; // web : format refusé par <video> → AVPlayer (libmedia), une seule fois
     if (retryOnLibvlc(S.P, e)) return; // mode auto : mpv a échoué avant la première image → libVLC, une seule fois
     failover(tr('Erreur de lecture ({msg})', { msg }));
   });

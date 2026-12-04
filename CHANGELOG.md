@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.145 – 2026-12-04
+
+- Lecteur unifié : mpv sur Android sous l'interface web, AVPlayer en secours du web (LAST-1755) (#171) — @gtko
+
 ## v1.0.144 – 2026-12-03
 
 - LAST-1750 LAST-1751 Mode démo : plus de boucle de rechargement, films libres lisibles et faux contenus (#168) — @gtko

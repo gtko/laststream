@@ -12,7 +12,7 @@ import { getBufferLevel, hlsBuffer, mpvBufferProps } from './bufferLevel';
 import { t as tr } from '../i18n';
 import { mediaGraphOf, mpvNightAf, nightStored, routableSource, storeNight } from './nightPref';
 
-class Emitter {
+export class Emitter {
   constructor() { this.ls = new Map(); }
   on(ev, fn) { this.ls.set(ev, [...(this.ls.get(ev) || []), fn]); return this; }
   emit(ev, ...a) { (this.ls.get(ev) || []).forEach((fn) => { try { fn(...a); } catch (_) { /* un écouteur ne casse pas le moteur */ } }); }

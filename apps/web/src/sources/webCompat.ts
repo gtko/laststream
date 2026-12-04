@@ -20,6 +20,9 @@ export interface WebCompatContext {
   /** Vrai si cette source, quand le navigateur ne la lit pas, s'ouvrira dans un lecteur externe réglé sur l'appareil (VLC, Infuse,
    *  playlist…) : ce lecteur lit tout, elle n'est donc pas bloquée. Absent : lecture intégrée seulement. */
   external?: ((v: SourceView) => boolean) | null;
+  /** AVPlayer disponible (LAST-1755) : conteneur et vidéo illisibles par le navigateur passent par lui, si l'hébergeur autorise
+   *  les plages ; DTS aussi (TrueHD non : « à vérifier »). */
+  av?: boolean;
 }
 
 const OK: WebCompat = { level: 'ok', reason: '' };
@@ -32,6 +35,10 @@ export function webCompatOf(v: SourceView, ctx: WebCompatContext): WebCompat {
 
 /** Compatibilité avec le seul lecteur du navigateur. */
 function browserCompat(v: SourceView, ctx: WebCompatContext): WebCompat {
+  if (ctx.av && !ctx.serverUp && !ctx.rangeDenied(v.stream?.url)) {
+    if (v.appAudio === 'unsupported') return { level: 'check', reason: t('Son DTS / TrueHD décodé par l’app : le TrueHD peut rester muet') };
+    return OK;
+  }
   if (v.badContainer && !ctx.serverUp) return { level: 'blocked', reason: t('Format {badContainer} non pris en charge par ce navigateur', { badContainer: v.badContainer.toUpperCase() }) };
   if (v.convert === 'video' && !ctx.serverUp) {
     return { level: 'blocked', reason: t('Vidéo {v} non prise en charge par ce navigateur', { v: (v.codec || 'inconnue') }) };

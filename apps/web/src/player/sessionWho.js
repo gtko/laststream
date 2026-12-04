@@ -74,7 +74,7 @@ export function whoOffered(p) {
  */
 export function whoAvailable(p) {
   if (!p || !p.engine || !whoOffered(p)) return false;
-  return p.engine.kind === 'html' || (p.engine.kind === 'mpv' && shellHasFrames());
+  return p.engine.kind === 'html' || p.engine.kind === 'av' || (p.engine.kind === 'mpv' && shellHasFrames());
 }
 
 // ---------- Casting à comparer ----------
@@ -279,7 +279,22 @@ let whoFrameTime = null;
 const watched = new WeakSet();
 
 /** Image de mpv : rendue par la coque, affichée sous la page dans tout le lecteur, proportions gardées. */
-function mpvSource(engine, root) {
+/** AVPlayer (secours web, iPhone) : l'image vient de sa surface, placée où AVPlayer l'a posée. */
+function avSource(engine) {
+  watchEngine(engine);
+  return {
+    async grab() {
+      const f = await engine.grabFrame(1280);
+      const rec = await import('../faces/recognize');
+      return rec.frameFromRgba(f.width, f.height, f.rgba);
+    },
+    surface: () => { const s = engine.surface() || engine.box; return { left: s.offsetLeft, top: s.offsetTop, width: s.clientWidth, height: s.clientHeight, fit: 'fill' }; },
+    watch: () => () => {},
+  };
+}
+
+/** Reprise, ou saut pendant la pause : l'image analysée n'est plus à l'écran, le calque se ferme (moteurs sans <video>). */
+function watchEngine(engine) {
   if (!watched.has(engine)) {
     watched.add(engine);
     engine.on('state', () => {
@@ -290,15 +305,15 @@ function mpvSource(engine, root) {
       if (!st.paused || (whoFrameTime !== null && Math.abs(st.time - whoFrameTime) > 0.5)) closeWho();
     });
   }
+}
+
+function mpvSource(engine, root) {
+  watchEngine(engine);
   return {
     async grab() {
       const f = await grabMpvFrame(engine, 1280);
-      // atob plutôt qu'un fetch de data: (la politique de contenu de la coque peut le refuser).
-      const bin = atob(f.data);
-      const rgba = new Uint8ClampedArray(bin.length);
-      for (let i = 0; i < bin.length; i++) rgba[i] = bin.charCodeAt(i);
       const rec = await import('../faces/recognize');
-      return rec.frameFromRgba(f.width, f.height, rgba);
+      return rec.frameFromRgba(f.width, f.height, f.rgba);
     },
     surface: () => ({ left: 0, top: 0, width: root.clientWidth, height: root.clientHeight, fit: 'contain' }),
     watch: () => () => {},
@@ -335,7 +350,7 @@ async function startWho(p, auto) {
   autoTimer = 0;
   const [{ openWho, videoSource }, { worksOf, workRaw }] = await Promise.all([import('./whoView'), import('./whoWorks.js')]);
   if (S.P !== p || isWhoOpen()) return;
-  const source = p.engine.kind === 'mpv' ? mpvSource(p.engine, S.ui.root) : videoSource(S.ui.video);
+  const source = p.engine.kind === 'mpv' ? mpvSource(p.engine, S.ui.root) : p.engine.kind === 'av' ? avSource(p.engine) : videoSource(S.ui.video);
   const at = p.engine.state().time;
   whoFrameTime = at;
   const animated = isAnimated(p);

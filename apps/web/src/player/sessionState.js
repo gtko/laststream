@@ -31,6 +31,8 @@ export const S = {
   rangeFeed: null,
   html: null,
   mpv: null,
+  /** AVPlayer (libmedia, LAST-1755) : moteur de secours du web, créé à son premier usage. */
+  av: null,
   nativeEng: null,
   P: null, // session courante (null : lecteur fermé)
   shell: null, // transport de la coque Windows (null dans un navigateur)

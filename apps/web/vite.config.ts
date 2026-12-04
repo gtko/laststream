@@ -1,4 +1,7 @@
 import { execSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import pkg from './package.json' with { type: 'json' };
 
@@ -32,6 +35,21 @@ const versionFile = (build: string): Plugin => ({
   },
 });
 
+// AVPlayer (libmedia, LAST-1755) charge ses démultiplexeurs et décodeurs JS en morceaux webpack (« 749.avplayer.js »…) à côté de
+// son propre fichier (import.meta.url) : Vite ne les voit pas, ils sont copiés tels quels dans assets/. Sans eux, le secours
+// AVPlayer échoue à l'ouverture (« Loading chunk 749 failed », trouvé à la recette). Chargés seulement quand AVPlayer sert.
+const libmediaChunks = (): Plugin => ({
+  name: 'laststream-libmedia-chunks',
+  apply: 'build',
+  generateBundle() {
+    let dir: string;
+    try { dir = join(dirname(createRequire(import.meta.url).resolve('@libmedia/avplayer')), '..', 'esm'); } catch { return; }
+    for (const f of readdirSync(dir)) {
+      if (/^\d+\.avplayer\.js$/.test(f)) this.emitFile({ type: 'asset', fileName: 'assets/' + f, source: readFileSync(join(dir, f)) });
+    }
+  },
+});
+
 export default defineConfig(({ command }) => {
   const build = command === 'build' ? `${gitShort()}-${Date.now().toString(36)}` : 'dev';
   return {
@@ -40,7 +58,7 @@ export default defineConfig(({ command }) => {
     // manifest : dist/.vite/manifest.json, lu par scripts/startup-budget.mjs (budget des chunks chargés au démarrage).
     build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 700, manifest: true },
     define: { __APP_VERSION__: JSON.stringify(pkg.version), __BUILD_ID__: JSON.stringify(build) },
-    plugins: [versionFile(build)],
+    plugins: [versionFile(build), libmediaChunks()],
     test: {
       environment: 'jsdom',
       testTimeout: 120000,

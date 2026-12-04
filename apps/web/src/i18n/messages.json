@@ -416,6 +416,9 @@
  "AVC · H.264": [
   "src/sources/badges.ts"
  ],
+ "AVPlayer (décodage dans le navigateur)": [
+  "src/player/engine.ts"
+ ],
  "Abandonner": [
   "src/ui/migration.js"
  ],
@@ -1282,6 +1285,9 @@
  "Application Android : le lecteur natif lit tous les formats (HEVC, AV1, DTS, TrueHD, AC3, EAC3).": [
   "src/player/engine.ts"
  ],
+ "Application Android : mpv lit tous les formats, avec le même lecteur que sur le web et Windows.": [
+  "src/player/engine.ts"
+ ],
  "Appliquer": [
   "src/ui/invites.js"
  ],
@@ -1883,6 +1889,9 @@
   "src/ui/settings.js"
  ],
  "Automatique (selon l’écran)": [
+  "src/ui/settings.js"
+ ],
+ "Automatique : mpv, avec toutes les fonctions du lecteur, puis l’ancien lecteur VLC si la vidéo ne démarre pas. Appliqué à la prochaine lecture.": [
   "src/ui/settings.js"
  ],
  "Automatique : mpv, puis VLC si la vidéo ne démarre pas. Appliqué à la prochaine lecture.": [
@@ -4951,6 +4960,9 @@
  "Décevant": [
   "src/data/ratingSummary.ts"
  ],
+ "Décodage par l’app (FFmpeg en WebAssembly).": [
+  "src/player/engine.ts"
+ ],
  "Décodé par l’app": [
   "src/player/sessionActions.js"
  ],
@@ -6227,6 +6239,9 @@
  "Format peu courant sur Chromecast : l’image ou le son peuvent manquer.": [
   "src/player/castLogic.ts"
  ],
+ "Format refusé par le navigateur : décodage par l’app…": [
+  "src/player/sessionFailover.js"
+ ],
  "Format {badContainer} non pris en charge par ce navigateur": [
   "src/sources/webCompat.ts"
  ],
@@ -6924,7 +6939,7 @@
  "Indisponible : la source répond trop lentement": [
   "src/player/sessionPlay.js"
  ],
- "Indisponible avec mpv.": [
+ "Indisponible avec ce lecteur.": [
   "src/player/sessionActions.js"
  ],
  "Indisponible depuis un profil enfant.": [
@@ -6933,11 +6948,20 @@
  "Indisponible ici": [
   "src/ui/settings-media.js"
  ],
+ "Indisponible pour ce flux.": [
+  "src/player/sessionActions.js"
+ ],
  "Indisponible pour cette source dans le navigateur : le son reste normal.": [
   "src/player/panels.js"
  ],
+ "Indisponible pour un fichier lu depuis cet appareil.": [
+  "src/player/sessionActions.js"
+ ],
  "Indisponible pour un profil enfant.": [
   "src/data/socialText.ts"
+ ],
+ "Indisponible pour une piste intégrée au fichier : choisis une piste externe.": [
+  "src/player/sessionActions.js"
  ],
  "Info": [
   "src/data/tvChannelList.ts",
@@ -7862,6 +7886,9 @@
  "Le lecteur n’a pas pu ouvrir le fichier téléchargé{v}.": [
   "src/player/offlinePlay.ts"
  ],
+ "Le lecteur occupe déjà tout l’écran. Pour masquer les barres de Safari : Partager → Sur l’écran d’accueil, puis ouvre Laststream depuis son icône.": [
+  "src/player/sessionActions.js"
+ ],
  "Le lien a expiré. Le téléchargement reprendra avec un lien neuf.": [
   "src/downloads/viewModel.ts"
  ],
@@ -7908,11 +7935,17 @@
   "src/ui/downloads.js",
   "src/ui/settings-downloads.js"
  ],
+ "Le navigateur ne lit pas ce format : décodage par l’app (FFmpeg en WebAssembly).": [
+  "src/player/engine.ts"
+ ],
  "Le navigateur ne lit pas ce son (AC-3 / E-AC-3) : l’app le décode elle-même, sans serveur de streaming, si l’hébergeur de la source l’autorise": [
   "src/sources/picker.js"
  ],
  "Le navigateur n’a plus de place pour ce téléchargement. Supprime des téléchargements ou libère de l’espace : ce qui est déjà téléchargé reste intact et le téléchargement pourra reprendre.": [
   "src/downloads/webMessages.ts"
+ ],
+ "Le navigateur refuse ce format : décodage par l’app (FFmpeg en WebAssembly).": [
+  "src/player/engine.ts"
  ],
  "Le navigateur refuse d’enregistrer ce téléchargement (navigation privée ou stockage désactivé ?). Essaie hors navigation privée.": [
   "src/downloads/webMessages.ts"
@@ -8838,6 +8871,7 @@
   "src/data/avatars.ts"
  ],
  "Luminosité": [
+  "src/player/ui.js",
   "src/ui/settings-appearance.js"
  ],
  "Lun": [
@@ -13615,6 +13649,9 @@
   "src/player/panels.js",
   "src/player/sessionActions.js"
  ],
+ "Son DTS / TrueHD décodé par l’app : le TrueHD peut rester muet": [
+  "src/sources/webCompat.ts"
+ ],
  "Son DTS / TrueHD non pris en charge par ce navigateur": [
   "src/sources/webCompat.ts"
  ],
@@ -13626,6 +13663,9 @@
  ],
  "Son Dolby décodé par l’app : peut rester muet selon l’hébergeur": [
   "src/sources/webCompat.ts"
+ ],
+ "Son de cette source illisible : synchronisation automatique impossible.": [
+  "src/player/sessionTracks.js"
  ],
  "Son décodé par l’app": [
   "src/player/webaudio/controller.ts",
@@ -14060,6 +14100,9 @@
  ],
  "Sur cet appareil. Un tampon plus grand évite les saccades de chargement sur une source lente, mais utilise plus de mémoire et, sur Android, retarde le démarrage et les sauts de quelques secondes (jusqu’à 30 s en Maximum). Appliqué à la prochaine lecture.": [
   "src/ui/settings.js"
+ ],
+ "Sur iPhone et iPad, tous les navigateurs utilisent le moteur de Safari : aucun ne lit ce format. Lis ce titre en streaming, ou sur un ordinateur ou un téléphone Android.": [
+  "src/player/appDownload.ts"
  ],
  "Sur invitation uniquement": [
   "src/ui/referral-join.js"
@@ -16980,6 +17023,9 @@
  ],
  "monstre": [
   "src/player/sessionSensitive.js"
+ ],
+ "mpv (application Android)": [
+  "src/player/engine.ts"
  ],
  "mpv (application Windows)": [
   "src/player/engine.ts"
