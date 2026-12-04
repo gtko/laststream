@@ -14,7 +14,8 @@ import { t as tr } from '../i18n';
  * Événements mpv (mpv-command, mpv-set-prop, mpv-observe-prop, mpv-prop-change) : repris de stremio-video / ShellVideo. */
 
 export interface ShellTransport {
-  kind: 'webview2' | 'qt';
+  /** `android` : mpv de l'application Android (androidMpv.ts), même protocole que la coque Windows. */
+  kind: 'webview2' | 'qt' | 'android';
   send(event: string, args?: unknown): void;
   on(event: string, fn: (args: unknown) => void): void;
   /** Propriétés annoncées par la coque (version, adresse du serveur de streaming, sous-titres ASS natifs…). */

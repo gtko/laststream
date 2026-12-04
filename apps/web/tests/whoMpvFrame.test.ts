@@ -37,8 +37,11 @@ describe('grabMpvFrame', () => {
     expect(asks).toEqual([{ id: 1, maxWidth: 640 }, { id: 2, maxWidth: 1280 }]);
     signal('mpv-frame', { id: 2, width: 1, height: 1, data: 'AQID/w==' });
     signal('mpv-frame', { id: 1, error: 'unavailable' });
-    await expect(second).resolves.toEqual({ width: 1, height: 1, data: 'AQID/w==' });
-    await expect(first).rejects.toThrow('frame-unavailable');
+    // Pixels RGBA décodés du base64 (la coque Windows) ; l'app Android envoie un JPEG (`jpeg`), décodé de la même façon.
+    await Promise.all([
+      expect(second).resolves.toEqual({ width: 1, height: 1, rgba: new Uint8ClampedArray([1, 2, 3, 255]) }),
+      expect(first).rejects.toThrow('frame-unavailable'),
+    ]);
   });
 
   it('abandonne si la coque ne répond pas', async () => {

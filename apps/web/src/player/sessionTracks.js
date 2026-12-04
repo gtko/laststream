@@ -451,6 +451,8 @@ export function startAutoSync() {
 /** Synchro par l'écoute de la lecture (WebAudio) : repli quand le fichier ne se lit pas par plages. */
 function listenAutoSync() {
   const p = S.P;
+  // mpv : la vidéo n'est pas dans la page, rien à écouter ; seul le son lu par plages sert (audioSyncNow).
+  if (p.engine.kind !== 'html') { p.subs.sync = { state: 'idle', message: tr('Son de cette source illisible : synchronisation automatique impossible.') }; S.ui.refreshPanel(); return; }
   const sup = levelProbeSupported(S.ui.video);
   if (!sup.ok) { p.subs.sync = { state: 'idle', message: sup.reason }; S.ui.refreshPanel(); return; }
   const probe = createLevelProbe(S.ui.video);

@@ -89,10 +89,27 @@ export function togglePlay() {
 async function toggleFullscreen() {
   // Dans la coque, c'est la fenêtre qui passe en plein écran (mpv est dessous), pas un élément de la page.
   if (S.shell) { S.shellFullscreen = !S.shellFullscreen; setShellFullscreen(S.shell, S.shellFullscreen); refreshUI(); return; }
+  // iPhone : pas d'API plein écran pour un élément. <video> passe au plein écran natif d'iOS ; AVPlayer (canvas) occupe déjà toute la
+  // fenêtre : seul Safari garde ses barres, que l'app installée sur l'écran d'accueil n'a pas (conseil donné une fois).
+  if (typeof S.ui.root.requestFullscreen !== 'function') { iosFullscreen(); return; }
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await S.ui.root.requestFullscreen();
   } catch (_) { S.ui.toast(tr('Plein écran indisponible')); }
+}
+
+let standaloneHint = false;
+function iosFullscreen() {
+  const p = S.P;
+  const v = S.ui.video;
+  if (p && p.engine && p.engine.kind === 'html' && v && typeof v.webkitEnterFullscreen === 'function') {
+    try { v.webkitEnterFullscreen(); return; } catch (_) { /* repli ci-dessous */ }
+  }
+  const standalone = (globalThis.navigator && globalThis.navigator.standalone === true) || (globalThis.matchMedia && globalThis.matchMedia('(display-mode: standalone)').matches);
+  if (!standalone && !standaloneHint) {
+    standaloneHint = true;
+    S.ui.toast(tr('Le lecteur occupe déjà tout l’écran. Pour masquer les barres de Safari : Partager → Sur l’écran d’accueil, puis ouvre Laststream depuis son icône.'), 8000);
+  }
 }
 
 async function togglePip() {
@@ -399,6 +416,18 @@ function updateStyle(patch) {
 
 // ---------- Panneaux ----------
 
+
+/**
+ * Synchro automatique des sous-titres : pourquoi elle est impossible ici ('' si possible). Web : écoute de la lecture ou son lu par
+ * plages. mpv (Windows, Android) : son lu par plages depuis le lien de la source (LAST-1755) ; pas pour une piste que mpv dessine.
+ */
+function autoSyncBlock(p, sup) {
+  if (p.engine.kind === 'html') return sup.ok ? '' : sup.reason || tr('Indisponible pour ce flux.');
+  if (p.engine.kind !== 'mpv') return tr('Indisponible avec ce lecteur.');
+  if (p.subs.native) return tr('Indisponible pour une piste intégrée au fichier : choisis une piste externe.');
+  return /^https?:/i.test(p.mediaUrl || '') ? '' : tr('Indisponible pour un fichier lu depuis cet appareil.');
+}
+
 export function panelData(name) {
   const p = S.P;
   if (!p || !p.view) return {};
@@ -424,7 +453,7 @@ export function panelData(name) {
         second: secondaryChoices(subTracks, activeLangPrefs(), s.selectedId, trackContext().canSecondary).map((t) => ({ id: t.id, label: t.label })), offset: s.offset, rate: s.rateId, rateHint: s.rateHint,
         style: { ...s.style, mode: effectiveSubMode() }, styleOpen: s.styleOpen, loading: s.loading,
         sync: {
-          canAuto: !!s.selectedId && cues.length > 0 && sup.ok && p.engine.kind === 'html', reason: !s.selectedId ? tr('Choisis d’abord une piste de sous-titres.') : !cues.length ? tr('Pas de texte à caler pour cette piste.') : sup.reason || (p.engine.kind !== 'html' ? tr('Indisponible avec mpv.') : ''),
+          canAuto: !!s.selectedId && cues.length > 0 && autoSyncBlock(p, sup) === '', reason: !s.selectedId ? tr('Choisis d’abord une piste de sous-titres.') : !cues.length ? tr('Pas de texte à caler pour cette piste.') : autoSyncBlock(p, sup),
           state: sync.state, message: sync.message, seconds: sync.probe ? sync.probe.seconds() : 0, target: AUTOSYNC_TARGET,
         },
       },
