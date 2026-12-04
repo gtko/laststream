@@ -113,7 +113,7 @@ document.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t) return;
   if (t.closest('[data-rate-close]')) { e.preventDefault(); closeRatePrompt(); return; }
-  const b = t.closest('[data-rate]');
+  const b = t.closest('[data-rate][data-rkey]'); // les pastilles de vitesse du lecteur portent aussi data-rate
   if (b) {
     e.preventDefault();
     e.stopPropagation();

@@ -1,5 +1,6 @@
 /* Lecteur externe : choix du lecteur par appareil, schémas d'URL des apps iOS, coque Windows (VLC ou lecteur système),
  * intent Android, plugin Capacitor « Autre application » et playlist .m3u. Fonctions testées (tests/external.test.ts). */
+import { avUsable } from './avSupport';
 import { isIOS } from './appDownload';
 import { isAndroidApp } from '../data/config';
 import { getExternalPlayer } from '../data/prefs';
@@ -115,7 +116,8 @@ export function iosNeedsExternal(v: ExternalSourceInfo, url: string = v.stream?.
  * alors au lecteur préféré, VLC par défaut) ; lecture intégrée : null.
  */
 export function externalSourceRule(platform: Platform = detectPlatform(), playerId: string = currentPlayer(platform)): (() => boolean) | null {
-  if ((platform === 'ios' && playerId === 'auto') || isExternalChoice(playerId)) return () => true;
+  // iPhone en « auto » avec AVPlayer : il lit dans l'app ce que Safari refuse, le lecteur externe n'est plus le repli par défaut.
+  if ((platform === 'ios' && playerId === 'auto' && !avUsable()) || isExternalChoice(playerId)) return () => true;
   return null;
 }
 
