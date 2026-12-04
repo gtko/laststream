@@ -5,6 +5,7 @@ import { chooseEngine, detectCaps, shouldRetryOnAv, type EngineInput } from '../
 import { createAndroidTransport, decodePayload } from '../src/player/androidMpv';
 import { resetShell, shellHasFrames, shellHasLibvlc } from '../src/player/shell';
 import { gestureKind, isVertical, levelAfter } from '../src/player/gestures.js';
+import { extFromBytes } from '../src/player/avEngine.js';
 
 afterEach(() => { resetShell(); });
 
@@ -112,5 +113,21 @@ describe('gestes tactiles', () => {
     expect(isVertical(2, 30)).toBe(true);
     expect(isVertical(3, 8)).toBe(false);
     expect(isVertical(40, 30)).toBe(false);
+  });
+});
+
+describe('AVPlayer : conteneur reconnu aux premiers octets', () => {
+  const bytes = (...parts: (number[] | string)[]) => new Uint8Array(parts.flatMap((p) => (typeof p === 'string' ? [...p].map((c) => c.charCodeAt(0)) : p)));
+  it('MKV, MP4, FLV, Ogg, AVI', () => {
+    expect(extFromBytes(bytes([0x1a, 0x45, 0xdf, 0xa3, 0x9f]))).toBe('mkv');
+    expect(extFromBytes(bytes([0, 0, 0, 0x20], 'ftypisom'))).toBe('mp4');
+    expect(extFromBytes(bytes('FLV', [1, 5]))).toBe('flv');
+    expect(extFromBytes(bytes('OggS', [0]))).toBe('ogg');
+    expect(extFromBytes(bytes('RIFF', [0, 0, 0, 0], 'AVI '))).toBe('avi');
+  });
+  it('inconnu ou trop court : rien (AVPlayer garde l’extension de l’URL)', () => {
+    expect(extFromBytes(bytes('<html>'))).toBeUndefined();
+    expect(extFromBytes(bytes([0x1a]))).toBeUndefined();
+    expect(extFromBytes(undefined)).toBeUndefined();
   });
 });

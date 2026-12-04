@@ -229,6 +229,10 @@ export function createPlayerUI(h) {
     }, UI_IDLE_MS);
   }
   root.addEventListener('mousemove', wake);
+  // Commandes visibles au moment où le doigt se pose (avant le réveil ci-dessous) : un toucher les masque seulement si elles
+  // étaient déjà là ; sinon le réveil au pointerdown puis le clic les faisaient clignoter sans jamais rester (recette LAST-1755).
+  let uiAtDown = false;
+  root.addEventListener('pointerdown', () => { uiAtDown = root.classList.contains('is-ui'); }, true);
   root.addEventListener('pointerdown', wake);
   root.addEventListener('touchstart', wake, { passive: true });
   root.addEventListener(WAKE_EVENT, wake);
@@ -295,10 +299,11 @@ export function createPlayerUI(h) {
     if (touch) {
       if (dbl && s !== 'c') { h.action(s === 'l' ? 'back10' : 'fwd10'); ripple(s); lastTap = { t: 0, side: '' }; }
       else if (dbl) { h.action('toggle-play'); lastTap = { t: 0, side: '' }; }
-      else if (root.classList.contains('is-ui') && last && !last.paused) root.classList.remove('is-ui');
+      else if (uiAtDown && root.classList.contains('is-ui') && last && !last.paused) root.classList.remove('is-ui');
       return;
     }
-    if (dbl) { h.action('fullscreen'); lastTap = { t: 0, side: '' }; return; }
+    // Double-clic : plein écran, et le premier clic (lecture / pause) est annulé pour ne pas laisser le film en pause.
+    if (dbl) { h.action('toggle-play'); h.action('fullscreen'); lastTap = { t: 0, side: '' }; return; }
     h.action('toggle-play');
   });
 

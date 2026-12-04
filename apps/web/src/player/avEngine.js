@@ -11,6 +11,41 @@ import { audioTrackLabel, trackLang } from './tracks';
 const MEDIA_AUDIO = 1; // AVMediaType.AVMEDIA_TYPE_AUDIO
 const ms = (v) => Number(v || 0) / 1000;
 
+/**
+ * Conteneur reconnu à ses premiers octets, pour AVPlayer qui choisit sinon le démultiplexeur d'après l'extension de l'URL :
+ * un lien de débrideur sans extension, ou un MKV servi sous un nom en .mp4, n'ouvrirait pas (recette LAST-1755).
+ */
+export function extFromBytes(b) {
+  if (!b || b.length < 4) return undefined;
+  const at = (i, s) => [...s].every((c, k) => b[i + k] === c.charCodeAt(0));
+  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'mkv';
+  if (b.length >= 8 && at(4, 'ftyp')) return 'mp4';
+  if (at(0, 'FLV')) return 'flv';
+  if (at(0, 'OggS')) return 'ogg';
+  if (at(0, 'RIFF') && b.length >= 12 && at(8, 'AVI ')) return 'avi';
+  if (b[0] === 0x47 && (b.length < 189 || b[188] === 0x47)) return 'ts';
+  return undefined;
+}
+
+/** Premiers octets du fichier (requête partielle, 4 s au plus) ; undefined si le serveur ne répond pas. */
+async function sniffExt(url) {
+  if (typeof url !== 'string' || !/^https?:/i.test(url)) return undefined;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 4000);
+  try {
+    const r = await fetch(url, { headers: { Range: 'bytes=0-255' }, signal: ctl.signal });
+    if (!r.ok || !r.body) return undefined;
+    const reader = r.body.getReader();
+    const { value } = await reader.read();
+    reader.cancel().catch(() => undefined);
+    return extFromBytes(value);
+  } catch (_) {
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 let lib = null;
 function loadLib() {
   if (!lib) {
@@ -51,7 +86,7 @@ export class AvEngine extends Emitter {
     this.duration = 0;
     this.ended = false;
     this.buffering = true;
-    const AVPlayer = await loadLib();
+    const [AVPlayer, ext] = await Promise.all([loadLib(), sniffExt(url)]);
     const pl = new AVPlayer({ container: this.box, enableHardware: true, enableWebCodecs: true, enableWorker: true, loop: false });
     this.player = pl;
     const alive = () => this.live && this.player === pl;
@@ -65,7 +100,7 @@ export class AvEngine extends Emitter {
     pl.on('error', (e) => { if (alive()) this.emit('error', new Error('av:' + ((e && e.message) || 'erreur'))); });
     pl.on('changed', () => { if (alive()) this.emit('tracks'); });
     pl.on('firstVideoRendered', () => { if (alive()) { this.buffering = false; this.emit('state'); } });
-    await pl.load(url);
+    await pl.load(url, ext ? { ext } : undefined);
     if (!alive()) return;
     this.duration = ms(pl.getDuration());
     this.audioSel = pl.getSelectedAudioStreamId();
