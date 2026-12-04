@@ -17,7 +17,8 @@ const clipSupported = () => typeof VideoEncoder !== 'undefined' && typeof VideoD
  * serveur de médias). Pas de clip pour un flux HLS (TV en direct), un fichier hors ligne, un lecteur externe ni sans durée.
  */
 function clipUrlOf(p) {
-  if (!p || !p.view || !p.engine || p.local || !p.mediaUrl) return null;
+  // Fichier téléchargé : pas de relecture par plages. Exception : le film libre de la démo, servi en http comme un lien direct.
+  if (!p || !p.view || !p.engine || (p.local && !String(p.local.id || '').startsWith('demo:')) || !p.mediaUrl) return null;
   if (p.choice && p.choice.engine === 'external') return null;
   let u;
   try { u = new URL(p.mediaUrl, location.href); } catch { return null; }

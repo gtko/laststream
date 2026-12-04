@@ -6,8 +6,8 @@ const reload = vi.fn();
 let win: Window;
 let store: Record<string, string>;
 
-function fire() {
-  const e = new Event('vite:preloadError', { cancelable: true });
+function fire(payload?: unknown) {
+  const e = Object.assign(new Event('vite:preloadError', { cancelable: true }), { payload });
   win.dispatchEvent(e);
   return e;
 }
@@ -27,6 +27,18 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); });
 
 describe('installPreloadReload', () => {
+  it('erreur levée par le code chargé (réseau de l’app) : pas de rechargement, l’erreur repart vers l’appelant', () => {
+    const e = fire(Object.assign(new Error('network'), { name: 'UserApiError' }));
+    expect(reload).not.toHaveBeenCalled();
+    expect(e.defaultPrevented).toBe(false);
+  });
+
+  it('fichier introuvable après une mise en ligne : rechargement', () => {
+    const e = fire(new TypeError('Failed to fetch dynamically imported module: https://app.laststream.app/assets/retro-x.js'));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(e.defaultPrevented).toBe(true);
+  });
+
   it('premier échec : un rechargement, erreur neutralisée', () => {
     const e = fire();
     expect(reload).toHaveBeenCalledTimes(1);

@@ -8,6 +8,7 @@ import type { Lang, Stream } from '../data/stream';
 import { deviceAddonName, fetchDeviceStreams, mergeDeviceStreams } from './deviceFetch';
 import { browserCaps, inShell } from '../player/caps';
 import { externalSourceRule } from '../player/external';
+import { avUsable } from '../player/avSupport';
 import { serverLikelyUp } from '../player/server';
 import { rangeDenied } from './hostRange';
 import { webCompatOf, type WebCompatContext } from './webCompat';
@@ -416,7 +417,7 @@ function alsoAccepted(lp: LangPrefs): readonly Lang[] {
 /** Contexte de la règle de compatibilité web : navigateur seul, serveur de streaming présent ou non, hôtes refusés, lecteur externe réglé. */
 export function webCompatContext(): WebCompatContext {
   const web = !inShell();
-  return { web, serverUp: serverLikelyUp(), rangeDenied, external: web ? externalSourceRule() : null };
+  return { web, serverUp: serverLikelyUp(), rangeDenied, external: web ? externalSourceRule() : null, av: web && avUsable() };
 }
 
 /** `originalLang` : langue d'origine du titre (code à deux lettres) quand elle est connue ; sinon omise. `maxHeight` : plafond de résolution (ODY-236), par défaut celui de l'appareil. `lp` : réglages de langue effectifs du titre (animes : voir `resolveLangPrefs`), les réglages généraux à défaut. */
