@@ -5757,5 +5757,6 @@
  "Indisponible pour une piste intégrée au fichier : choisis une piste externe.": "Unavailable for a track built into the file: pick an external track.",
  "Le navigateur refuse ce format : décodage par l’app (FFmpeg en WebAssembly).": "The browser refuses this format: decoded by the app (FFmpeg in WebAssembly).",
  "Son de cette source illisible : synchronisation automatique impossible.": "This source’s audio can’t be read: automatic sync isn’t possible.",
- "mpv (application Android)": "mpv (Android app)"
+ "mpv (application Android)": "mpv (Android app)",
+ "Sur iPhone et iPad, tous les navigateurs utilisent le moteur de Safari : aucun ne lit ce format. Lis ce titre en streaming, ou sur un ordinateur ou un téléphone Android.": "On iPhone and iPad, every browser uses Safari's engine, so none of them can play this format. Stream this title instead, or play it on a computer or an Android phone."
 }

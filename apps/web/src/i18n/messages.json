@@ -13924,6 +13924,9 @@
  "Sur cet appareil. Un tampon plus grand évite les saccades de chargement sur une source lente, mais utilise plus de mémoire et, sur Android, retarde le démarrage et les sauts de quelques secondes (jusqu’à 30 s en Maximum). Appliqué à la prochaine lecture.": [
   "src/ui/settings.js"
  ],
+ "Sur iPhone et iPad, tous les navigateurs utilisent le moteur de Safari : aucun ne lit ce format. Lis ce titre en streaming, ou sur un ordinateur ou un téléphone Android.": [
+  "src/player/appDownload.ts"
+ ],
  "Sur invitation uniquement": [
   "src/ui/referral-join.js"
  ],

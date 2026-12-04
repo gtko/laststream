@@ -43,6 +43,8 @@ export function appOffer(os: Os): AppOffer {
   switch (os) {
     case 'windows': return { text: t('Installe l’app Windows : elle lit tous les formats.'), link: { label: t('Télécharger l’app Windows'), href: APP_DOWNLOAD_URL } };
     case 'android': return { text: t('Installe l’app Android : elle lit tous les formats.'), link: { label: t('Télécharger l’app Android'), href: APP_DOWNLOAD_URL } };
+    // iPhone / iPad : tous les navigateurs y utilisent le moteur de Safari, en changer ne sert à rien.
+    case 'ios': return { text: t('Sur iPhone et iPad, tous les navigateurs utilisent le moteur de Safari : aucun ne lit ce format. Lis ce titre en streaming, ou sur un ordinateur ou un téléphone Android.'), link: null };
     default: return { text: t('Il n’y a pas encore d’app pour ton système : ouvre Laststream dans Microsoft Edge sur Windows ou dans l’app Android.'), link: null };
   }
 }
