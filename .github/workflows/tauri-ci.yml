@@ -184,6 +184,10 @@ jobs:
         # Aucune dépendance ne doit pointer vers Homebrew.
         ! otool -L "$app"/Contents/Frameworks/*.dylib | grep -E "/opt/homebrew|/usr/local/(opt|Cellar)"
         ls -la dmg
+    # Signature (ad hoc, sans runtime renforcé) et lancement réel : dyld doit accepter libmpv (LAST-1756).
+    - name: Check the signature and launch the app
+      working-directory: .
+      run: bash apps/tauri/scripts/check-macos-bundle.sh apps/tauri/src-tauri/target/release/bundle/macos/Laststream.app
     - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
       with:
         name: ${{ matrix.artifact }}
