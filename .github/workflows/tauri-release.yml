@@ -143,6 +143,9 @@ jobs:
           echo "::warning::Empaquetage macOS échoué (essai $attempt), nouvel essai"
           sleep 15
         done
+    # Signature et lancement réel avant publication : une app que dyld refuse ne doit jamais partir (LAST-1756).
+    - name: Check the signature and launch the app
+      run: bash apps/tauri/scripts/check-macos-bundle.sh apps/tauri/src-tauri/target/release/bundle/macos/Laststream.app
     # Le .dmg lui-même : notarisé et agrafé à son tour, pour que Gatekeeper l'accepte hors ligne dès l'ouverture.
     - name: Notarize the disk image and check the signatures
       if: ${{ steps.apple.outputs.signed == 'true' }}
