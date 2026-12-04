@@ -13,7 +13,7 @@ import { connectShell, isShellEnvironment, openExternal } from './shell';
 /** Lecteur web et mpv de la coque PC (la page sait lire le fichier par plages). Pas le lecteur natif Android ni les bandes-annonces. */
 export function musicAvailable(p) {
   if (!p || !p.engine || p.addon || !p.req || (p.req.type !== 'movie' && p.req.type !== 'tv') || p.req.id == null) return false;
-  if (p.engine.kind !== 'html' && p.engine.kind !== 'mpv') return false;
+  if (p.engine.kind !== 'html' && p.engine.kind !== 'mpv' && p.engine.kind !== 'av') return false;
   return typeof OfflineAudioContext === 'function' && typeof AudioDecoder === 'function';
 }
 

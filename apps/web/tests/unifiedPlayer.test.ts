@@ -25,6 +25,12 @@ describe('choix du moteur', () => {
     expect(chooseEngine({ ...base, native: true }).engine).toBe('native');
   });
 
+  it('web sans serveur, format refusé par le navigateur : AVPlayer d’emblée ; avec serveur : transcodage', () => {
+    expect(chooseEngine({ ...base, name: 'film.avi', av: true }).engine).toBe('av');
+    expect(chooseEngine({ ...base, name: 'film.avi', av: false }).engine).toBe('direct');
+    expect(chooseEngine({ ...base, name: 'film.avi', av: true, serverUp: true }).engine).toBe('hls');
+  });
+
   it('web : fichier téléchargé dans un format refusé → AVPlayer s’il tourne ici, sinon message', () => {
     const local = { name: 'film.avi', container: 'avi' };
     expect(chooseEngine({ ...base, local, av: true }).engine).toBe('av');

@@ -178,6 +178,10 @@ export function chooseEngine(i: EngineInput): EngineChoice {
       : { engine: 'direct', viaServer: false, label, reason: v.reason, unsupported: v.reason };
   }
   const playable = i.forceTranscoding ? false : i.probe ? canPlayProbe(i.probe, i.caps, { preferredLang: i.preferredLang, audioTracksSupported: i.audioTracksSupported }) : guessWebPlayable(i.name, i.notWebReady);
+  // Navigateur seul et format qu'il ne lit pas : AVPlayer directement, sans tentative perdue dans <video>.
+  if (!playable && !i.serverUp && i.av) {
+    return { engine: 'av', viaServer: false, label: AV_LABEL(), reason: t('Le navigateur ne lit pas ce format : décodage par l’app (FFmpeg en WebAssembly).') };
+  }
   if (playable || !i.serverUp) {
     return {
       engine: 'direct', viaServer: false, label: t('lecture directe'),

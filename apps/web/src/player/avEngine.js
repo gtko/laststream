@@ -78,6 +78,30 @@ export class AvEngine extends Emitter {
     this.audioSel = -1;
   }
 
+  /** Surface affichée : canvas d'AVPlayer (rendu WebGL / WebGPU), ou sa balise <video> quand il passe par MSE. Lisible par drawImage. */
+  surface() {
+    return this.box.querySelector('video') || this.box.querySelector('canvas');
+  }
+
+  /**
+   * Image affichée, `maxW` pixels de large au plus : { width, height, rgba }, comme grabMpvFrame (Qui est à l'écran, floutage,
+   * chapitres). Rejette tant qu'aucune image n'est rendue.
+   */
+  async grabFrame(maxW = 1280) {
+    const s = this.surface();
+    const w0 = s ? s.videoWidth || s.width : 0;
+    const h0 = s ? s.videoHeight || s.height : 0;
+    if (!w0 || !h0) throw new Error('no-frame');
+    const k = Math.min(1, maxW / w0);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w0 * k));
+    c.height = Math.max(1, Math.round(h0 * k));
+    const g = c.getContext('2d', { willReadFrequently: true });
+    if (!g) throw new Error('no-canvas');
+    g.drawImage(s, 0, 0, c.width, c.height);
+    return { width: c.width, height: c.height, rgba: g.getImageData(0, 0, c.width, c.height).data };
+  }
+
   async load({ url, startAt }) {
     await this.teardown();
     this.live = true;

@@ -41,7 +41,7 @@ import { bindEngine } from './sessionUi.js';
 import { castSourceChanged } from './sessionCast.js';
 import { NOTE_NOT_EXTERNAL, externalPlan, openExternal } from './externalScreen.js';
 import { iosNeedsExternal } from './external';
-import { isIOS } from './appDownload';
+import { avUsable } from './avSupport';
 import { t } from '../i18n';
 
 
@@ -55,17 +55,7 @@ function clientError(e) {
   return t('Débridage impossible{v}.', { v: (code ? ' (' + code + ')' : '') });
 }
 
-/**
- * AVPlayer possible (LAST-1755) : WebAssembly et Web Audio, hors iPhone / iPad (le lecteur intégré y garde `<video>`, puis le lecteur externe).
- * Test sans charger libmedia.
- */
-export function avUsable() {
-  try {
-    return !isIOS() && typeof WebAssembly === 'object' && typeof globalThis.AudioContext === 'function' && typeof globalThis.Worker === 'function';
-  } catch (_) {
-    return false;
-  }
-}
+export { avUsable } from './avSupport';
 
 /** `fresh` : redemande le lien au débrideur de l'appareil (mémo et lien partagé ignorés), pour la reconnexion pendant la lecture. */
 export async function resolveMedia(view, signal, local = false, { fresh = false } = {}) {

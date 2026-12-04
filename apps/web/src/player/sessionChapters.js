@@ -96,9 +96,9 @@ export function clear(p) {
 
 // ---------- Images ----------
 
-function webFrame(c) {
-  const video = S.ui && S.ui.video;
-  if (!video || video.readyState < 2 || !video.videoWidth) return null;
+function webFrame(c, surface) {
+  const video = surface || (S.ui && S.ui.video);
+  if (!video || (surface ? !(surface.videoWidth || surface.width) : video.readyState < 2 || !video.videoWidth)) return null;
   if (!c.ctx) {
     const canvas = document.createElement('canvas');
     canvas.width = W;
@@ -130,8 +130,8 @@ function sample(p, st) {
   if (c.noFrames || c.busy || st.paused || st.seeking || st.buffering || p.reloading) { if (st.seeking) c.lastT = null; return; }
   const kind = p.engine.kind;
   const now = Date.now();
-  if (kind === 'html') {
-    try { push(c, st.time, webFrame(c)); } catch (_) { c.noFrames = true; }
+  if (kind === 'html' || kind === 'av') {
+    try { push(c, st.time, webFrame(c, kind === 'av' ? p.engine.surface() : null)); } catch (_) { c.noFrames = true; }
     return;
   }
   if (kind === 'mpv' && shellHasFrames() && p.engine.ipc) {

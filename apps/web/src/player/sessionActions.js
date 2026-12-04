@@ -88,10 +88,27 @@ export function togglePlay() {
 async function toggleFullscreen() {
   // Dans la coque, c'est la fenêtre qui passe en plein écran (mpv est dessous), pas un élément de la page.
   if (S.shell) { S.shellFullscreen = !S.shellFullscreen; setShellFullscreen(S.shell, S.shellFullscreen); refreshUI(); return; }
+  // iPhone : pas d'API plein écran pour un élément. <video> passe au plein écran natif d'iOS ; AVPlayer (canvas) occupe déjà toute la
+  // fenêtre : seul Safari garde ses barres, que l'app installée sur l'écran d'accueil n'a pas (conseil donné une fois).
+  if (typeof S.ui.root.requestFullscreen !== 'function') { iosFullscreen(); return; }
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await S.ui.root.requestFullscreen();
   } catch (_) { S.ui.toast(tr('Plein écran indisponible')); }
+}
+
+let standaloneHint = false;
+function iosFullscreen() {
+  const p = S.P;
+  const v = S.ui.video;
+  if (p && p.engine && p.engine.kind === 'html' && v && typeof v.webkitEnterFullscreen === 'function') {
+    try { v.webkitEnterFullscreen(); return; } catch (_) { /* repli ci-dessous */ }
+  }
+  const standalone = (globalThis.navigator && globalThis.navigator.standalone === true) || (globalThis.matchMedia && globalThis.matchMedia('(display-mode: standalone)').matches);
+  if (!standalone && !standaloneHint) {
+    standaloneHint = true;
+    S.ui.toast(tr('Le lecteur occupe déjà tout l’écran. Pour masquer les barres de Safari : Partager → Sur l’écran d’accueil, puis ouvre Laststream depuis son icône.'), 8000);
+  }
 }
 
 async function togglePip() {

@@ -5758,5 +5758,8 @@
  "Le navigateur refuse ce format : décodage par l’app (FFmpeg en WebAssembly).": "The browser refuses this format: decoded by the app (FFmpeg in WebAssembly).",
  "Son de cette source illisible : synchronisation automatique impossible.": "This source’s audio can’t be read: automatic sync isn’t possible.",
  "mpv (application Android)": "mpv (Android app)",
- "Sur iPhone et iPad, tous les navigateurs utilisent le moteur de Safari : aucun ne lit ce format. Lis ce titre en streaming, ou sur un ordinateur ou un téléphone Android.": "On iPhone and iPad, every browser uses Safari's engine, so none of them can play this format. Stream this title instead, or play it on a computer or an Android phone."
+ "Sur iPhone et iPad, tous les navigateurs utilisent le moteur de Safari : aucun ne lit ce format. Lis ce titre en streaming, ou sur un ordinateur ou un téléphone Android.": "On iPhone and iPad, every browser uses Safari's engine, so none of them can play this format. Stream this title instead, or play it on a computer or an Android phone.",
+ "Le lecteur occupe déjà tout l’écran. Pour masquer les barres de Safari : Partager → Sur l’écran d’accueil, puis ouvre Laststream depuis son icône.": "The player already fills the screen. To hide Safari's bars: Share → Add to Home Screen, then open Laststream from its icon.",
+ "Le navigateur ne lit pas ce format : décodage par l’app (FFmpeg en WebAssembly).": "The browser can't play this format: decoded by the app (FFmpeg in WebAssembly).",
+ "Son DTS / TrueHD décodé par l’app : le TrueHD peut rester muet": "DTS / TrueHD audio decoded by the app: TrueHD may stay silent"
 }

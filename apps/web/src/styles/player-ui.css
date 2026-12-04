@@ -118,3 +118,10 @@
 .lp.is-pip .lp-panel { display: none !important; }
 .lp.is-pip { cursor: move; }
 .lp.is-pip button, .lp.is-pip .lp-seek { cursor: pointer; }
+/* Téléphone en portrait : avec « Qui est à l'écran », la musique, la fenêtre flottante… la barre du haut dépassait de l'écran
+   (recette LAST-1755). Boutons serrés, 44 px gardés pour le doigt ; au-delà, ils passent sur une seconde ligne au lieu de sortir. */
+@media (max-width: 560px) {
+  .lp-top { gap: 6px; padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .lp-top .lp-btn { width: 44px; height: 44px; }
+  .lp-top-r { gap: 0; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+}

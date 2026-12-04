@@ -7800,6 +7800,9 @@
  "Le lecteur n’a pas pu ouvrir le fichier téléchargé{v}.": [
   "src/player/offlinePlay.ts"
  ],
+ "Le lecteur occupe déjà tout l’écran. Pour masquer les barres de Safari : Partager → Sur l’écran d’accueil, puis ouvre Laststream depuis son icône.": [
+  "src/player/sessionActions.js"
+ ],
  "Le lien a expiré. Le téléchargement reprendra avec un lien neuf.": [
   "src/downloads/viewModel.ts"
  ],
@@ -7845,6 +7848,9 @@
  "Le navigateur a refusé le stockage persistant": [
   "src/ui/downloads.js",
   "src/ui/settings-downloads.js"
+ ],
+ "Le navigateur ne lit pas ce format : décodage par l’app (FFmpeg en WebAssembly).": [
+  "src/player/engine.ts"
  ],
  "Le navigateur ne lit pas ce son (AC-3 / E-AC-3) : l’app le décode elle-même, sans serveur de streaming, si l’hébergeur de la source l’autorise": [
   "src/sources/picker.js"
@@ -13478,6 +13484,9 @@
  "Son": [
   "src/player/panels.js",
   "src/player/sessionActions.js"
+ ],
+ "Son DTS / TrueHD décodé par l’app : le TrueHD peut rester muet": [
+  "src/sources/webCompat.ts"
  ],
  "Son DTS / TrueHD non pris en charge par ce navigateur": [
   "src/sources/webCompat.ts"
