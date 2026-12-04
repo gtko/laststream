@@ -485,7 +485,7 @@ export function karaokeTick(p, st) {
   if (nat) stopNative();
   stopNativeSync();
   const s = p.subs;
-  const usable = !s.native && s.cues.length > 0 && (p.engine.kind === 'html' || p.engine.kind === 'mpv');
+  const usable = !s.native && s.cues.length > 0 && (p.engine.kind === 'html' || p.engine.kind === 'mpv' || p.engine.kind === 'av');
   const wantKaraoke = usable && s.style.karaoke !== 'off';
   const track = usable ? subTrack(p) : null;
   const wantSync = usable && !s.syncSaved && !!track && track.origin === 'external';

@@ -1,0 +1,79 @@
+package com.laststream.app.mpv
+
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MpvProtocolTest {
+    @Test fun knownPropertiesAreObservedAndSet() {
+        assertEquals(MpvProtocol.Call.Observe("time-pos", MpvProtocol.Kind.DOUBLE), MpvProtocol.parse("""["mpv-observe-prop","time-pos"]"""))
+        assertEquals(MpvProtocol.Call.Set("pause", true), MpvProtocol.parse("""["mpv-set-prop",["pause",true]]"""))
+        assertEquals(MpvProtocol.Call.Set("volume", 50.0), MpvProtocol.parse("""["mpv-set-prop",["volume",50]]"""))
+        assertEquals(MpvProtocol.Call.Set("sid", "no"), MpvProtocol.parse("""["mpv-set-prop",["sid","no"]]"""))
+        assertEquals(MpvProtocol.Call.Set("demuxer-max-bytes", "512MiB"), MpvProtocol.parse("""["mpv-set-prop",["demuxer-max-bytes","512MiB"]]"""))
+    }
+
+    @Test fun unknownOrDangerousCallsAreRefused() {
+        assertNull(MpvProtocol.parse("""["mpv-observe-prop","unknown-prop"]"""))
+        assertNull(MpvProtocol.parse("""["mpv-set-prop",["volume",null]]"""))
+        assertNull(MpvProtocol.parse("""["mpv-set-prop",["vo","gpu"]]"""))
+        assertNull(MpvProtocol.parse("""["mpv-set-prop",["af","lavfi=[amovie=/etc/passwd]"]]"""))
+        assertNull(MpvProtocol.parse("""["mpv-command",["run","calc"]]"""))
+        assertNull(MpvProtocol.parse("""["mpv-command",["loadfile","a","replace","-1","script=evil.lua"]]"""))
+        assertNull(MpvProtocol.parse("""["mpv-command",["loadfile","--script=x"]]"""))
+        assertNull(MpvProtocol.parse("""["mpv-command",["sub-remove","0"]]"""))
+        assertNull(MpvProtocol.parse("not json"))
+        assertNull(MpvProtocol.parse("""["exec","rm"]"""))
+    }
+
+    @Test fun nightPresetBecomesTheFilter() {
+        assertEquals(MpvProtocol.Call.Set("af", MpvProtocol.NIGHT_AUDIO_FILTER), MpvProtocol.parse("""["mpv-set-prop",["af","night"]]"""))
+        assertEquals(MpvProtocol.Call.Set("af", ""), MpvProtocol.parse("""["mpv-set-prop",["af",""]]"""))
+    }
+
+    @Test fun loadfileIsNormalised() {
+        assertEquals(MpvProtocol.Call.Command(listOf("loadfile", "https://x.y/a.mkv")), MpvProtocol.parse("""["mpv-command",["loadfile","https://x.y/a.mkv"]]"""))
+        assertEquals(
+            MpvProtocol.Call.Command(listOf("loadfile", "https://x.y/a.mkv", "replace", "-1", "start=+12.5")),
+            MpvProtocol.parse("""["mpv-command",["loadfile","https://x.y/a.mkv","replace","start=+12.5"]]"""),
+        )
+        assertEquals(
+            MpvProtocol.Call.Command(listOf("loadfile", "https://x.y/a.mkv", "replace", "-1", "start=+30")),
+            MpvProtocol.parse("""["mpv-command",["loadfile","https://x.y/a.mkv","replace","-1","start=+30"]]"""),
+        )
+        val stop = MpvProtocol.parse("""["mpv-command",["stop"]]""") as MpvProtocol.Call.Command
+        assertTrue(stop.changesMedia)
+    }
+
+    @Test fun framesAndWindowCalls() {
+        assertEquals(MpvProtocol.Call.Frame(4, 1280), MpvProtocol.parse("""["mpv-frame",{"id":4,"maxWidth":1280}]"""))
+        assertEquals(MpvProtocol.Call.Frame(5, 1920), MpvProtocol.parse("""["mpv-frame",{"id":5,"maxWidth":99999}]"""))
+        assertEquals(MpvProtocol.Call.Fullscreen(true), MpvProtocol.parse("""["win-set-visibility",{"fullscreen":true}]"""))
+        assertEquals(MpvProtocol.Call.Pip(true), MpvProtocol.parse("""["win-set-pip",{"pip":true}]"""))
+        assertEquals(MpvProtocol.Call.Ignored, MpvProtocol.parse("""["mpv-set-gpu-video-processing",false]"""))
+    }
+
+    @Test fun jsonPropertiesAreDecoded() {
+        val tracks = MpvProtocol.propValue("track-list", """[{"id":1,"type":"video"}]""")
+        assertTrue(tracks is JSONArray)
+        assertTrue(MpvProtocol.propValue("video-params", """{"w":1920}""") is JSONObject)
+        assertEquals("Bonjour", MpvProtocol.propValue("sub-text", "Bonjour"))
+        assertNull(MpvProtocol.propValue("time-pos", Double.NaN))
+    }
+
+    @Test fun endReasonsAndSizes() {
+        assertEquals("eof", MpvProtocol.ended(0).getString("reason"))
+        assertEquals("error", MpvProtocol.ended(4).getString("reason"))
+        assertTrue(MpvProtocol.ended(4).has("error"))
+        assertEquals(4, MpvProtocol.endReasonOf(false, false, 0.0, 0.0))
+        assertEquals(0, MpvProtocol.endReasonOf(true, true, 10.0, 100.0))
+        assertEquals(0, MpvProtocol.endReasonOf(true, false, 99.0, 100.0))
+        assertEquals(2, MpvProtocol.endReasonOf(true, false, 40.0, 100.0))
+        assertEquals(1280 to 720, MpvProtocol.scaledSize(1920, 1080, 1280))
+        assertEquals(640 to 360, MpvProtocol.scaledSize(640, 360, 1280))
+        assertEquals(0 to 0, MpvProtocol.scaledSize(0, 10, 1280))
+    }
+}

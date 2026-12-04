@@ -149,14 +149,24 @@ function playerCardHTML(platform) {
     '<select class="set-input" id="' + id + '" data-set-pref="external-player">' + opts + '</select>'), { attrs: 'data-player-card' });
 }
 
-/** Moteurs de lecture de la coque Windows : libellés des choix (réglage « laststream.desktopEngine »). */
+/** Moteurs de lecture de la coque Windows et de l'app Android : libellés des choix (réglage « laststream.desktopEngine »). */
 const ENGINE_CHOICES = [['auto', tr('Automatique')], ['mpv', 'mpv'], ['libvlc', tr('VLC intégré')]];
 
-/** Carte « Moteur de lecture » : seulement dans la coque Windows, et seulement si elle annonce libVLC (ancienne coque : mpv seul). */
+/** APK avec mpv (LAST-1755) : test sans charger Capacitor dans ce module. */
+const androidHasMpv = () => { try { return !!globalThis.Capacitor?.isPluginAvailable?.('LaststreamMpv'); } catch (_) { return false; } };
+
+/**
+ * Carte « Moteur de lecture » : dans la coque Windows qui annonce libVLC (ancienne coque : mpv seul), et dans l'app Android avec mpv
+ * (VLC y est l'ancien lecteur natif).
+ */
 function engineCardHTML(platform) {
-  if (platform !== 'shell' || !shellHasLibvlc()) return '';
+  const android = platform === 'android-app' && androidHasMpv();
+  if (!android && (platform !== 'shell' || !shellHasLibvlc())) return '';
   const cur = getDesktopEngine();
-  return card(tr('Moteur de lecture'), fieldRow(tr('Moteur'), tr('Automatique : mpv, puis VLC si la vidéo ne démarre pas. Appliqué à la prochaine lecture.'), (id) =>
+  const desc = android
+    ? tr('Automatique : mpv, avec toutes les fonctions du lecteur, puis l’ancien lecteur VLC si la vidéo ne démarre pas. Appliqué à la prochaine lecture.')
+    : tr('Automatique : mpv, puis VLC si la vidéo ne démarre pas. Appliqué à la prochaine lecture.');
+  return card(tr('Moteur de lecture'), fieldRow(tr('Moteur'), desc, (id) =>
     '<select class="set-input" id="' + id + '" data-set-pref="desktop-engine">' +
     ENGINE_CHOICES.map(([c, l]) => '<option value="' + c + '"' + (c === cur ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>'), { attrs: 'data-engine-card' });
 }

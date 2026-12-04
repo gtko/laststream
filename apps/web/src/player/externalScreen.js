@@ -4,6 +4,7 @@ import { S } from './sessionState.js';
 import { stopWebAudio } from './sessionPlay.js';
 import { currentPlayer, detectPlatform, iosNeedsExternal, isExternalChoice, launch, planLaunch, playerOptions } from './external';
 import { getPreferredExternal } from '../data/prefs';
+import { avUsable } from './avSupport';
 import { mark } from '../ui/watched.js';
 import { isOfflineView } from './offlinePlay';
 import { webCompatContext } from '../sources/load';
@@ -56,6 +57,8 @@ export function externalPlan(view, media) {
   const platform = detectPlatform();
   let playerId = currentPlayer(platform);
   if (platform === 'ios' && playerId === 'auto') {
+    // AVPlayer lit dans l'app (avec réactions, karaoké, Qui est à l'écran…) ce que Safari refuse ; le lecteur externe reste un choix.
+    if (avUsable()) return null;
     if (!iosNeedsExternal(view, media.url) && browserReads(view)) return null;
     playerId = getPreferredExternal();
   }

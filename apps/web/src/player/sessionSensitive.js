@@ -70,14 +70,15 @@ function paint(d, preview) {
   const hide = d.hidden && !c.revealed;
   if (!d.hidden) c.revealed = false; // scène terminée : la suivante sera de nouveau masquée
   const mode = getSensitive().mode;
-  const video = c.kind === 'html' ? S.ui && S.ui.video : null;
-  if (video) video.classList.toggle('is-sensitive', hide && mode === 'blur');
+  // Image dans la page (<video>, surface d'AVPlayer) : floutée en CSS ; mpv sous la page : calque opaque qui redessine l'image.
+  const surface = c.kind === 'html' ? S.ui && S.ui.video : c.kind === 'av' ? c.engine.box : null;
+  if (surface) surface.classList.toggle('is-sensitive', hide && mode === 'blur');
   c.layer.hidden = !hide;
-  c.layer.classList.toggle('is-hide', mode === 'hide' || c.kind !== 'html' && !preview && !c.hasPreview);
-  c.layer.classList.toggle('is-over', c.kind !== 'html');
+  c.layer.classList.toggle('is-hide', mode === 'hide' || !surface && !preview && !c.hasPreview);
+  c.layer.classList.toggle('is-over', !surface);
   if (hide) {
     c.layer.querySelector('.lp-sensitive-t').textContent = sensitiveLabel(d.reasons);
-    if (preview && c.kind !== 'html' && mode === 'blur') {
+    if (preview && !surface && mode === 'blur') {
       const g = c.layer.querySelector('canvas').getContext('2d');
       if (g) { g.drawImage(preview, 0, 0, SIZE, SIZE); c.hasPreview = true; }
     }
@@ -110,11 +111,20 @@ function grabVideo() {
   }
 }
 
+/** AVPlayer : sa surface (canvas ou <video>) se lit comme la balise <video>. */
+async function grabAv(engine) {
+  const s = engine.surface();
+  if (!s || !(s.videoWidth || s.width)) return null;
+  try {
+    return { rgba: new Uint8ClampedArray(rgbaOf(s)) };
+  } catch (_) {
+    throw new Error('frame-protected');
+  }
+}
+
 async function grabMpv(engine) {
   const f = await grabMpvFrame(engine, SIZE, 2000);
-  const bin = atob(f.data);
-  const raw = new Uint8ClampedArray(bin.length);
-  for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+  const raw = f.rgba;
   const src = document.createElement('canvas');
   src.width = f.width;
   src.height = f.height;
@@ -162,7 +172,7 @@ async function start(p) {
     }
     c.layer = makeLayer(S.ui.root);
     c.scanner = mod.startScanner({
-      grab: () => (kind === 'mpv' ? grabMpv(engine) : Promise.resolve(grabVideo())),
+      grab: () => (kind === 'mpv' ? grabMpv(engine) : kind === 'av' ? grabAv(engine) : Promise.resolve(grabVideo())),
       apply: (d, preview) => { if (cur === c) paint(d, preview); },
       playing: () => { try { const st = engine.state(); return !st.paused && !st.seeking; } catch (_) { return false; } },
       wanted,

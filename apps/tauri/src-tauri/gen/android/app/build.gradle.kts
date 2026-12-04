@@ -104,9 +104,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    // libVLC : bibliothèques natives non compressées, comme dans l'app Capacitor.
+    // libVLC : bibliothèques natives non compressées, comme dans l'app Capacitor. libVLC et libmpv livrent chacun
+    // libc++_shared.so : une seule copie (celle du premier arrivé, même ABI du NDK).
     packaging {
         jniLibs.useLegacyPackaging = true
+        jniLibs.pickFirsts += "**/libc++_shared.so"
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -140,6 +142,8 @@ dependencies {
     // Notifications push (LAST-1701) : FCM, initialisé à l'exécution avec les identifiants envoyés par le serveur
     // (push/PushSetup.kt) ; ni google-services.json ni plugin Gradle google-services.
     implementation("com.google.firebase:firebase-messaging:26.0.2")
+    // Lecteur unifié (LAST-1755) : libmpv sous la page web, comme sur PC (GPL-3.0+, compatible avec l'AGPL du dépôt).
+    implementation("dev.jdtech.mpv:libmpv:1.0.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     androidTestImplementation("androidx.test.ext:junit:1.1.4")

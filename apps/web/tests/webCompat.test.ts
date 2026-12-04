@@ -21,6 +21,12 @@ const views = (list: Stream[], appAudio = true): SourceView[] => withWebPlayback
 const ctx = (over: Partial<WebCompatContext> = {}): WebCompatContext => ({ web: true, serverUp: false, rangeDenied: () => false, ...over });
 
 describe('webCompatOf : vidéo et son dans le navigateur', () => {
+  it('AVPlayer disponible : HEVC lu par l’app, DTS à vérifier, hébergeur sans plages toujours bloqué', () => {
+    expect(webCompatOf(views([hevc])[0], ctx({ av: true })).level).toBe('ok');
+    expect(webCompatOf(views([dts])[0], ctx({ av: true })).level).toBe('check');
+    expect(webCompatOf(views([hevc])[0], ctx({ av: true, rangeDenied: () => true })).level).toBe('blocked');
+  });
+
   const direct = mk('Film.1080p.WEB.AAC.mp4');
   const hevc = mk('Film.2160p.WEB.HEVC.AAC.mkv', { resolution: '2160p', height: 2160, codec: 'HEVC' });
   const dts = mk('Film.1080p.BluRay.DTS.mkv');

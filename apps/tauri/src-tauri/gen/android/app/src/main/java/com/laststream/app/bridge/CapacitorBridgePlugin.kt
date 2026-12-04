@@ -18,6 +18,8 @@ import com.getcapacitor.PluginCall
 import com.laststream.app.BuildConfig
 import com.laststream.app.display.DisplayPlugin
 import com.laststream.app.downloads.DownloadsPlugin
+import com.laststream.app.mpv.LaststreamMpvPlugin
+import com.laststream.app.mpv.MpvHost
 import com.laststream.app.player.LaststreamPlayerPlugin
 import com.laststream.app.push.PushPlugin
 import com.laststream.app.update.AppUpdatePlugin
@@ -46,6 +48,8 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
 
     init {
         bridge.register(LaststreamPlayerPlugin())
+        // Lecteur unifié (LAST-1755) : mpv sous la page, piloté comme la coque PC.
+        bridge.register(LaststreamMpvPlugin())
         // Version Google Play : mises à jour par le Play Store seulement (règles de Google).
         if (!isPlayStore) bridge.register(AppUpdatePlugin())
         bridge.register(DownloadsPlugin())
@@ -58,6 +62,7 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
 
     override fun load(webView: WebView) {
         bridge.webView = webView
+        MpvHost.attach(activity as AppCompatActivity, webView)
         // L'interface (chargée depuis le serveur) masque alors achat et mise à jour : voir apps/web/src/data/distribution.ts.
         if (isPlayStore) {
             val ua = webView.settings.userAgentString.orEmpty()

@@ -3,7 +3,10 @@
      Ressources (src/main/res) et plugins natifs (src/main/java/com/laststream/app) repris de cette app. -->
 <!-- API 36 : retour prédictif désactivé (enableOnBackInvokedCallback="false") : le lecteur natif et la télécommande TV
      reçoivent toujours KEYCODE_BACK ; le retour de l'interface passe par OnBackPressedDispatcher (AppPlugin). -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- libmpv (LAST-1755) demande Android 8 : l'app reste installable dès Android 7, mpv n'y est simplement pas chargé (MpvHost). -->
+    <uses-sdk tools:overrideLibrary="dev.jdtech.mpv" />
 
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -23,6 +26,8 @@
 
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
             android:name=".MainActivity"
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"

@@ -27,6 +27,7 @@
     LaststreamUpdate: ['getVersion', 'canInstall', 'install'],
     LaststreamDisplay: ['getOutput'],
     LaststreamPush: ['register', 'token', 'checkPermissions', 'requestPermissions'],
+    LaststreamMpv: ['isAvailable', 'connect', 'send', 'getDevice', 'setDevice'],
     CapacitorHttp: ['request', 'get', 'post', 'put', 'patch', 'delete'],
     App: ['exitApp', 'getInfo', 'getState', 'minimizeApp', 'getLaunchUrl'],
   };
