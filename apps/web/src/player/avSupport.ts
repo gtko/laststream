@@ -4,11 +4,16 @@
  */
 import { isIOS } from './appDownload';
 
+/** AVPlayer (FFmpeg en WebAssembly) sur le web : coupé. Les liens de débrideur refusent le CORS, et la version web doit rester simple. */
+const AV_ON_WEB = false;
+
 /**
  * WebAssembly, Web Audio et workers. Sur iPhone / iPad, il faut en plus le décodage vidéo matériel (WebCodecs, Safari 16.4+) :
  * le HEVC en WebAssembly seul y serait trop lent. Il y remplace alors le lecteur externe, qui perd toute l'interface du lecteur.
  */
 export function avUsable(): boolean {
+  // Version web simplifiée (choix de gregoire, 2026-12-05) : plus d'AVPlayer, le navigateur lit ce qu'il sait lire.
+  if (!AV_ON_WEB) return false;
   try {
     const g = globalThis as unknown as Record<string, unknown>;
     if (typeof WebAssembly !== 'object' || typeof g.AudioContext !== 'function' || typeof g.Worker !== 'function') return false;
