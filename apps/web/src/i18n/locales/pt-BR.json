@@ -4890,5 +4890,6 @@
  "🐞 Signalé depuis l’app par {reporters}": "🐞 Denunciado pelo app por {reporters}",
  "🔒 Ce sujet est verrouillé : on ne peut plus y répondre.": "🔒 Este tópico está bloqueado: não é mais possível responder.",
  "🔒 Débloquer": "🔒 Desbloquear",
- "🔒 Séance réservée": "🔒 Sessão exclusiva"
+ "🔒 Séance réservée": "🔒 Sessão exclusiva",
+ "{note} · Passage à une source avec du son : {view}": "{note} · Mudando para uma fonte com som: {view}"
 }

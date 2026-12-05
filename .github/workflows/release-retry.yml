@@ -1,0 +1,48 @@
+name: Release retry
+
+# Relance une release restée en brouillon parce qu'un job n'a jamais obtenu de machine GitHub (LAST-1754).
+# Cas typique : « The job was not acquired by Runner of type hosted even after multiple attempts » sur macOS arm64
+# (capacité limitée chez GitHub) : le job est annulé sans aucune étape, publish est sauté et la release reste en brouillon.
+# Règles :
+#  - seulement si un job du run a fini annulé ou en échec SANS AUCUNE ÉTAPE (machine jamais obtenue) : un vrai échec de
+#    build n'est jamais relancé ;
+#  - au plus 2 relances (run_attempt < 3) ;
+#  - pas de relance si une release plus récente est en cours ou publiée : publish marque la release « latest », relancer
+#    l'ancienne la ferait passer devant.
+# La relance reprend les jobs annulés ou en échec et ceux qui en dépendent (publish), sur le même tag.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  retry:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      CREATED: ${{ github.event.workflow_run.created_at }}
+      WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+    steps:
+    - name: Relancer les jobs sans machine
+      run: |
+        set -euo pipefail
+        if [ "$ATTEMPT" -ge 3 ]; then echo "Déjà relancé $((ATTEMPT - 1)) fois : on s'arrête."; exit 0; fi
+        no_runner=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+          --jq '[.jobs[] | select((.conclusion == "cancelled" or .conclusion == "failure") and ((.steps // []) | length) == 0) | .name] | join(", ")')
+        if [ -z "$no_runner" ]; then echo "Aucun job privé de machine : vrai échec, pas de relance."; exit 0; fi
+        echo "Jobs sans machine : $no_runner"
+        newer=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?per_page=20" \
+          --jq "[.workflow_runs[] | select(.id != $RUN_ID and .created_at > \"$CREATED\" and (.status != \"completed\" or .conclusion == \"success\"))] | length")
+        if [ "$newer" != "0" ]; then echo "Une release plus récente est en cours ou publiée : pas de relance."; exit 0; fi
+        gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+        echo "::notice::Release relancée (tentative $((ATTEMPT + 1))) : $no_runner"

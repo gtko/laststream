@@ -34,6 +34,9 @@ val lsKeystore = findProperty("lsKeystore") as String?
 val lsStore = (findProperty("lsStore") as String?)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: "direct"
 val lsPlay = lsStore == "play"
 val lsUploadKeystore = findProperty("lsUploadKeystore") as String?
+// Modèle de floutage embarqué (LAST-1736) : -PlsModels=<dossier> contenant models/<nom> (scripts/fetch-models.sh, release
+// CI), ajouté aux assets de l'APK et lu par la coque (src/models.rs). Sans lui, l'app télécharge le modèle à l'activation.
+val lsModels = (findProperty("lsModels") as String?)?.let { file(it) }?.takeIf { it.isDirectory }
 
 android {
     compileSdk = 36
@@ -65,6 +68,9 @@ android {
             }
         }
     }
+    if (lsModels != null) sourceSets.getByName("main").assets.srcDir(lsModels)
+    // Déjà compressé (gzip) : stocké tel quel dans l'APK.
+    androidResources { noCompress += "gz" }
     if (lsPlay) {
         // Surcouche du manifeste pour la version Play seulement (l'APK direct garde la mise à jour en un tap).
         sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")

@@ -5,6 +5,7 @@
 pub mod laststream_app;
 #[cfg(mobile)]
 mod mobile;
+mod models;
 
 #[cfg(desktop)]
 mod commands;
@@ -161,7 +162,7 @@ fn run_desktop() {
     );
 
     let startup_opt = opt.clone();
-    tauri::Builder::default()
+    models::register(tauri::Builder::default())
         // Instance unique : un second lancement ramène la fenêtre existante au premier plan, puis s'arrête.
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             window_ops::show(app);

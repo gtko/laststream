@@ -362,7 +362,12 @@
         <h2 id="etapes-title" class="display fill">Trīs soļi. Dažas minūtes.</h2>
       </div>
       <ol class="steps">
-        <li class="step" data-reveal>
+        <li class="step" data-reveal data-tarifs-bientot>
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Request your beta key</h3>
+          <p>Leave your email on the beta page: your key arrives within seconds, with the link to create your account.</p>
+        </li>
+        <li class="step" data-reveal data-tarifs-prix>
           <span class="step-num" aria-hidden="true">1</span>
           <h3>Saņem uzaicinājumu</h3>
           <p>Draugs, kurš jau ir dalībnieks, nosūta tev savu ieteikuma saiti. Atver to, izvēlies lietotājvārdu, un tavs konts tiek izveidots.</p>
@@ -425,7 +430,32 @@
   </section>
 
   <!-- INVITATIONS -->
-  <section class="section" id="invitations" aria-labelledby="invit-title">
+  <!-- Pendant la bêta (data-tarifs="bientot") : la clé bêta remplace le parrainage (LAST-1753). -->
+  <section class="section" id="cle-beta" aria-labelledby="cle-beta-title" data-tarifs-bientot>
+    <div class="wrap split split-rev">
+      <div class="split-copy">
+        <p class="eyebrow">Private beta</p>
+        <h2 id="cle-beta-title" class="display fill">One key per person. Not one more.</h2>
+        <p class="lead">During the beta, you can't sign up freely: each account opens with a key, handed out in limited numbers.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>One key, one account.</strong> It arrives by email with the sign-up link, then it's gone.</li>
+          <li data-reveal style="--d:1"><strong>72 hours to activate it.</strong> After that, it goes back to the stock for someone else.</li>
+          <li data-reveal style="--d:1"><strong>1 year of access, on us.</strong> The whole app, on all your screens, no credit card.</li>
+          <li data-reveal style="--d:2"><strong>Out of keys?</strong> Leave your email anyway: your key goes out at the next opening.</li>
+        </ul>
+        <p style="margin-top:28px"><a class="btn btn-primary" href="/lv/beta/">Get my key</a></p>
+      </div>
+      <div class="invites" data-reveal aria-hidden="true">
+        <p class="invites-title">Your beta key</p>
+        <ul>
+          <li><span class="inv-n">Key</span><code>LS-••••-••••-••••</code><span class="pill pill-free">Sent</span></li>
+          <li><span class="inv-n">Access</span><code>1 year · all your screens</code><span class="pill pill-used">Active</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="invitations" aria-labelledby="invit-title" data-tarifs-prix>
     <div class="wrap split split-rev">
       <div class="split-copy">
         <p class="eyebrow">Pēc uzaicinājuma</p>
@@ -627,7 +657,7 @@
       </div>
       <div class="faq">
         <details><summary>How do I get a beta key?</summary><p>During the beta, a limited stock of invitation keys is handed out on the <a href="/lv/beta/">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, to activate within 72 hours, for 1 year of access. If none are left, leave your email anyway: your key goes out at the next opening.</p></details>
-        <details data-tarifs-bientot><summary>Kā iegūt kontu?</summary><p>Reģistrācija tikai ar ielūgumu. Palūdz ieteikuma biļeti cilvēkam, kurš tev pastāstīja par Laststream: katram kontam ir 2.</p></details>
+        <details data-tarifs-bientot><summary>Kā iegūt kontu?</summary><p>During the beta, each account opens with a beta key. Request yours on the <a href="/lv/beta/">Beta key</a> page: it arrives by email with the link to create your account.</p></details>
         <details data-tarifs-bientot><summary>Cik maksā Laststream?</summary><p>Laststream mākoņa piedāvājums būs drīzumā: nekas nav jāinstalē, neierobežots ekrānu skaits. Jau tagad vari bez maksas darbināt Laststream savā serverī: tā kods ir publisks <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details data-tarifs-prix><summary>Kā iegūt kontu?</summary><p>Reģistrēšanās notiek pēc uzaicinājuma. Lūdz cilvēkam, kas tev pastāstīja par Laststream, ieteikuma ielūgumu: katram kontam ir 2. Nav ielūguma? Abonē šajā lapā: reģistrācijas saiti saņemsi uzreiz pēc maksājuma, ekrānā un e-pastā.</p></details>
         <details data-tarifs-prix><summary>Cik maksā Laststream?</summary><p>Tiešsaistes pakalpojums maksā 24 € gadā (2 € mēnesī), kā atbalstītāja abonements, kas sedz visu mājsaimniecību. Patīk? Ar „Atbalsts, man patīk” vari izvēlēties savu gada summu, no 24 € bez augšējās robežas. Ja uzaicina draugs, tavs pirmais gads maksā 12 €. Vari arī lietot Laststream bez maksas savā serverī: tā kods ir publisks <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>

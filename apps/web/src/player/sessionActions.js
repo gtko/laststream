@@ -133,8 +133,10 @@ export function showSourcesPanel(reasons = []) {
     host, views: p.views, pending: p.pending || [], imdb: p.imdb, currentIndex: p.view ? p.view.index : null, notice: reasons, originalLang: originalLangOf(p), lp: langPrefsOf(p),
     onPick: (view, views) => {
       if (!S.P || S.P.token !== p.token) return;
-      // Choix manuel : la bascule salon et son filtre de repli ne s'appliquent plus.
+      // Choix manuel : la bascule salon et son filtre de repli ne s'appliquent plus, ni la bascule d'office vers une source
+      // au son lisible (voir autoSwitch dans sessionPlay.js).
       p.fallbackFilter = null;
+      p.manualPick = true;
       S.ui.closePanel(true);
       p.views = views;
       p.ranked = [...views];

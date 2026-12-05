@@ -29,6 +29,9 @@ Reprise et limites :
 
 - Si l'étape `prepare` échoue après le push du tag, « Re-run » ne refait rien : `main` pointe déjà sur le commit `release: vX.Y.Z`.
   Relancer via Actions → Release → Run workflow avec `tag` = `vX.Y.Z` (rejoue les builds et la publication, sans nouveau bump).
+- Un job qui n'obtient jamais de machine GitHub (fréquent sur macOS arm64, « The job was not acquired by Runner ») laisse la
+  release en brouillon. `release-retry.yml` relance alors les jobs annulés (2 fois au plus), sauf si une release plus récente
+  est en cours ou publiée. Un vrai échec de build n'est jamais relancé.
 - Deux merges très rapprochés peuvent être livrés dans la même release : le second n'apparaît pas dans le changelog et ses labels
   `release:*` sont ignorés.
 - Les PR venant de forks ne déclenchent pas de release ; leur commit est repris dans le changelog de la release suivante.

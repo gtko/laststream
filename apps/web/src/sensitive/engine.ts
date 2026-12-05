@@ -5,6 +5,7 @@
 import type { SensitiveCategory } from '../data/sensitivePrefs';
 import { flagged, scoreEmbedding, type Heads, type Scores } from './classify';
 import { SceneGate, type Decision } from './decide';
+import { loadBundledModel } from './bundled';
 import type { WorkerReply, WorkerRequest } from './worker';
 import headsFile from './heads.json';
 
@@ -42,7 +43,12 @@ function prepareSensitive(onProgress?: (loaded: number, total: number) => void):
         else if (r.type === 'error' && r.id === 0) { w.removeEventListener('message', onMsg); reject(new Error(r.error)); }
       };
       w.addEventListener('message', onMsg);
-      w.postMessage({ type: 'prepare' } satisfies WorkerRequest);
+      // Modèle livré avec l'app (Windows, Android) : lu ici et confié au travailleur, sinon il le télécharge.
+      loadBundledModel().catch(() => null).then((model) => {
+        if (worker !== w) return;
+        if (model) w.postMessage({ type: 'prepare', model } satisfies WorkerRequest, [model]);
+        else w.postMessage({ type: 'prepare' } satisfies WorkerRequest);
+      });
     });
     ready.catch(() => { ready = null; });
   }

@@ -67,3 +67,14 @@ describe('floutage : réglage du profil', () => {
     localStorage.removeItem('laststream.sensitive');
   });
 });
+
+describe('modèle livré avec l’app', () => {
+  it('adresse du protocole lsmodel selon la coque', async () => {
+    const { bundledModelUrl } = await import('../src/sensitive/bundled');
+    const file = '/sensitive/tinyclip40-vision-int8.onnx.gz';
+    expect(bundledModelUrl(false, false, 'Mozilla/5.0 (Windows NT 10.0)')).toBeNull();
+    expect(bundledModelUrl(true, false, 'Mozilla/5.0 (Linux; Android 14)')).toBe('http://lsmodel.localhost' + file);
+    expect(bundledModelUrl(false, true, 'Mozilla/5.0 (Windows NT 10.0) Edg/131')).toBe('http://lsmodel.localhost' + file);
+    expect(bundledModelUrl(false, true, 'Mozilla/5.0 (Macintosh)')).toBe('lsmodel://localhost' + file);
+  });
+});
