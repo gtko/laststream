@@ -1,4 +1,5 @@
 /* Fermeture du lecteur. */
+import { closeCompare } from './sessionPicture.js';
 import { chaptersFlush } from './chapterHub.js';
 import { emitDataEvent } from '../data/events';
 import { showRatePrompt } from '../ui/rate.js';
@@ -67,6 +68,7 @@ export async function teardown(silent) {
 
 export function closePlayer() {
   if (!S.P) return;
+  closeCompare();
   // Fenêtre de la coque restée en plein écran : on la rend à sa taille normale en quittant le lecteur.
   if (S.shell && S.shellFullscreen) { S.shellFullscreen = false; setShellFullscreen(S.shell, false); }
   if (S.shell && S.shellPip) setShellPip(S.shell, false);

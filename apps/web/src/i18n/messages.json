@@ -1019,6 +1019,9 @@
  "Amis, messages et activité": [
   "src/ui/socialSidebar.js"
  ],
+ "Améliorer l’image": [
+  "src/player/sessionPicture.js"
+ ],
  "Analyse de la parole… {seconds} / {target} s de lecture": [
   "src/player/panels.js"
  ],
@@ -1059,6 +1062,10 @@
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/ui/libraryPage.js"
+ ],
+ "Anime ancien": [
+  "src/player/picture.ts",
+  "src/player/sessionPicture.js"
  ],
  "Animés": [
   "src/ui/settings-langrules.js",
@@ -1293,6 +1300,9 @@
  ],
  "Appuie encore sur Retour pour quitter Laststream": [
   "src/ui/webosKeys.js"
+ ],
+ "Après": [
+  "src/player/sessionPicture.js"
  ],
  "Après un changement ici, clique sur « Enregistrer » en bas de la page.": [
   "src/ui/settings.js"
@@ -1861,7 +1871,11 @@
  "Auto": [
   "src/data/tvBox.ts",
   "src/player/panels.js",
+  "src/player/sessionPicture.js",
   "src/ui/tvControls.js"
+ ],
+ "Auto : {profile}": [
+  "src/player/sessionPicture.js"
  ],
  "Automatique": [
   "src/ui/settings.js"
@@ -1948,6 +1962,9 @@
  "Avancer de 10 secondes": [
   "src/remote/phone.ts",
   "src/ui/shareDialog.js"
+ ],
+ "Avant": [
+  "src/player/sessionPicture.js"
  ],
  "Avant 1970": [
   "src/ui/discover.js"
@@ -2223,6 +2240,9 @@
  ],
  "Braquages": [
   "src/data/featured.ts"
+ ],
+ "Bruit et grain atténués, aplats lissés, image plus nette et couleurs ravivées.": [
+  "src/player/sessionPicture.js"
  ],
  "Brésil": [
   "src/ui/discover.js"
@@ -3638,6 +3658,9 @@
  "Communauté": [
   "src/ui/admin/sections.js",
   "src/ui/forum.js"
+ ],
+ "Comparer avant / après": [
+  "src/player/sessionPicture.js"
  ],
  "Complet": [
   "src/ui/parties.js"
@@ -5999,6 +6022,10 @@
   "src/ui/tiles.js",
   "src/ui/util.js"
  ],
+ "Film ancien": [
+  "src/player/picture.ts",
+  "src/player/sessionPicture.js"
+ ],
  "Film de l’année": [
   "src/ui/retro.js"
  ],
@@ -6656,6 +6683,9 @@
  "Image (PGS) : non pris en charge dans le navigateur": [
   "src/player/trackgroups.ts"
  ],
+ "Image améliorée indisponible pour cette source": [
+  "src/player/sessionActions.js"
+ ],
  "Image dans l’image": [
   "index.html"
  ],
@@ -6670,6 +6700,9 @@
  ],
  "Image dans l’image refusée par le navigateur": [
   "src/player/sessionActions.js"
+ ],
+ "Image d’origine, sans traitement.": [
+  "src/player/sessionPicture.js"
  ],
  "Image enregistrée : {name}": [
   "src/ui/retro.js"
@@ -6892,6 +6925,9 @@
  ],
  "Indisponible pour ce flux.": [
   "src/player/sessionActions.js"
+ ],
+ "Indisponible pour cette source : l’image reste d’origine.": [
+  "src/player/sessionPicture.js"
  ],
  "Indisponible pour cette source dans le navigateur : le son reste normal.": [
   "src/player/panels.js"
@@ -9501,6 +9537,10 @@
  "Mode élevé ·": [
   "src/ui/admin/shell.js"
  ],
+ "Moderne": [
+  "src/player/picture.ts",
+  "src/player/sessionPicture.js"
+ ],
  "Modification non enregistrée, réessaie plus tard": [
   "src/player/sessionSocial.js"
  ],
@@ -10999,6 +11039,9 @@
  ],
  "Position de lecture absente": [
   "src/data/migration/runner.ts"
+ ],
+ "Position du curseur avant / après": [
+  "src/player/sessionPicture.js"
  ],
  "Position verticale de la bannière": [
   "src/ui/socialProfile.js"
@@ -14421,6 +14464,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Terminer": [
+  "src/player/sessionPicture.js",
   "src/ui/retro.js"
  ],
  "Terminer la séance": [
@@ -15076,6 +15120,9 @@
  ],
  "Trailer": [
   "src/data/trailers.ts"
+ ],
+ "Traits redessinés et image agrandie par Anime4K, aplats lissés.": [
+  "src/player/sessionPicture.js"
  ],
  "Tranches de {v} min.": [
   "src/ui/admin/platform.js"
@@ -16308,6 +16355,9 @@
  "ajoutés": [
   "src/ui/migrationReport.js"
  ],
+ "animation de {year}": [
+  "src/player/picture.ts"
+ ],
  "annulé": [
   "src/player/sessionState.js"
  ],
@@ -17089,6 +17139,9 @@
  ],
  "son indisponible : délai dépassé": [
   "src/player/webaudio/engine.ts"
+ ],
+ "sorti en {year}": [
+  "src/player/picture.ts"
  ],
  "source trouvée": [
   "src/party/lobbyModel.ts",
