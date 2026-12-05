@@ -284,6 +284,7 @@ export function onAction(act, data) {
     case 'pip': togglePip(); break;
     case 'info': S.ui.togglePanel('info'); break;
     case 'who': void toggleWho(); break;
+    case 'dialog': openDialogPanel(); break;
     case 'music': void toggleMusic(); break;
     case 'skip': { const seg = activeSkip(S.P.segments, st.time); if (seg) { seekTo(seg.end); S.ui.toast(tr('Passé')); } break; }
     case 'skip-wrong': { const seg = activeSkip(S.P.segments, st.time); if (seg) sendSegment(seg.kind, seg.start, seg.end, true); break; }
@@ -554,6 +555,8 @@ export function onKey(e) {
   if (isWhoOpen() && !(t && t.closest('input, textarea, select')) && whoKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (e.key === 'Escape' && S.ui.isMarkOpen()) { e.preventDefault(); e.stopImmediatePropagation(); S.ui.closeMark(true); return; }
   const typing = !!(t && t.closest('input[type="text"], textarea, select'));
+  // Recherche dans les dialogues : le panneau gère haut et bas entre le champ et les résultats.
+  if (S.ui.panel === 'dialog' && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && t && t.closest('.lp-dlg')) return;
   // Le sélecteur de sources (dans un panneau) gère lui-même ses flèches ; Échap le ferme.
   if (S.ui.panel === 'sources' && e.key !== 'Escape' && e.key !== 'Backspace' && /^(Arrow|Home$|End$)/.test(e.key)) return;
   const action = keyToAction(e.key, { panelOpen: !!S.ui.panel, typing }, { ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey, shift: e.shiftKey });
@@ -578,6 +581,7 @@ export function onKey(e) {
     case 'pip': togglePip(); break;
     case 'panel': S.ui.togglePanel(action.name); break;
     case 'mini': if (!minimizePlayer()) S.ui.toast(tr('Réduction indisponible ici')); break;
+    case 'dialog': openDialogPanel(); break;
     case 'next': onAction('next'); break;
     case 'chapter': chapterKey(action.dir); break;
     case 'back':
@@ -591,6 +595,15 @@ export function onKey(e) {
       break;
     default: break;
   }
+}
+
+// ---------- Recherche dans les dialogues (LAST-1723) ----------
+
+/** Panneau « Chercher une réplique » : module chargé au premier usage (hors démarrage). */
+function openDialogPanel() {
+  if (!S.P || !S.P.view || !S.P.engine) return;
+  if (S.P.engine.kind === 'native') { S.ui.toast(tr('Recherche dans les dialogues indisponible avec ce lecteur')); return; }
+  void import('./sessionDialog.js').then((m) => m.toggleDialog()).catch(() => S.ui.toast(tr('Recherche dans les dialogues indisponible')));
 }
 
 // ---------- Feedback (LAST-1654) ----------
