@@ -4,7 +4,8 @@
 //! Appels reçus :
 //! - `["mpv-observe-prop", nom]` : suivre une propriété (le format de lecture dépend de la propriété, voir
 //!   [`PROPERTIES`]) ;
-//! - `["mpv-set-prop", [nom, valeur]]` : valeur booléenne, numérique ou texte ;
+//! - `["mpv-set-prop", [nom, valeur]]` : valeur booléenne, numérique ou texte ; `["picture", profil]` choisit un profil
+//!   d'image (LAST-1726, voir [`picture`](super::picture)) ;
 //! - `["mpv-command", [commande, arguments…]]` : `stop`, `loadfile`, `sub-add`, `sub-remove` (voir [`MediaCommand`]) ;
 //! - `["mpv-set-gpu-video-processing", booléen]` : accepté et ignoré (traitement NVIDIA non proposé) ;
 //! - `["mpv-frame", {id, maxWidth}]` : copie de l'image affichée, pour « Qui est à l'écran ? » (LAST-1692).
@@ -111,6 +112,18 @@ fn audio_filter(value: &Setting) -> Option<Setting> {
             Some(Setting::Text(NIGHT_AUDIO_FILTER.to_owned()))
         }
         Setting::Text(preset) if preset.is_empty() => Some(Setting::Text(String::new())),
+        _ => None,
+    }
+}
+
+/// Réglage `picture` (LAST-1726) : profil d'image, jamais une liste de shaders venue de la page. Le nom est réservé à la
+/// coque (ce n'est pas une propriété de mpv) ; la coque le traduit en `glsl-shaders` et `deband`.
+pub const PICTURE: &str = "picture";
+
+/// Profil d'image envoyé par la page : `anime`, `film` ou `""` (image d'origine). Tout autre texte est refusé.
+fn picture_profile(value: &Value) -> Option<Setting> {
+    match value.as_str()? {
+        profile @ ("anime" | "film" | "") => Some(Setting::Text(profile.to_owned())),
         _ => None,
     }
 }
@@ -280,6 +293,9 @@ impl PlayerCall {
                 Ok(PlayerCall::Observe(name, kind))
             }
             "mpv-set-prop" => match param.as_array().map(Vec::as_slice) {
+                Some([name, value]) if name.as_str() == Some(PICTURE) => picture_profile(value)
+                    .map(|profile| PlayerCall::Set(PICTURE, profile))
+                    .ok_or_else(|| "profil d'image inconnu".into()),
                 Some([name, value]) => {
                     let (name, _) = known_property(name)?;
                     let value = Setting::from_json(value).ok_or("valeur non prise en charge")?;
@@ -378,11 +394,12 @@ pub fn video_ready(load_id: u64, ready: bool) -> Value {
     )
 }
 
-/// `player-capabilities` : cette coque n'a que mpv, et sait rendre l'image affichée (`mpv-frame`).
+/// `player-capabilities` : cette coque n'a que mpv, sait rendre l'image affichée (`mpv-frame`) et appliquer les profils
+/// d'image (`picture`).
 pub fn capabilities() -> Value {
     signal(
         "player-capabilities",
-        json!({ "backends": ["mpv"], "frame": true }),
+        json!({ "backends": ["mpv"], "frame": true, "picture": true }),
     )
 }
 
@@ -516,6 +533,25 @@ mod tests {
     }
 
     #[test]
+    fn picture_accepts_only_profiles() {
+        for profile in ["anime", "film", ""] {
+            assert_eq!(
+                PlayerCall::parse(&format!(r#"["mpv-set-prop",["picture","{profile}"]]"#)),
+                Ok(PlayerCall::Set(PICTURE, Setting::Text(profile.to_owned())))
+            );
+        }
+        for refused in [
+            r#"["mpv-set-prop",["picture","C:/shaders/x.glsl"]]"#,
+            r#"["mpv-set-prop",["picture","modern"]]"#,
+            r#"["mpv-set-prop",["picture",true]]"#,
+            r#"["mpv-set-prop",["glsl-shaders","/tmp/x.glsl"]]"#,
+            r#"["mpv-observe-prop","picture"]"#,
+        ] {
+            assert!(PlayerCall::parse(refused).is_err(), "{refused}");
+        }
+    }
+
+    #[test]
     fn commands_are_whitelisted() {
         let parse = |raw: &str| match PlayerCall::parse(raw) {
             Ok(PlayerCall::Command(command)) => Some(command),
@@ -606,7 +642,7 @@ mod tests {
         assert!(property_changed("time-pos", PropertyData::Double(f64::NAN)).is_err());
         assert_eq!(
             capabilities(),
-            json!(["player-capabilities", { "backends": ["mpv"], "frame": true }])
+            json!(["player-capabilities", { "backends": ["mpv"], "frame": true, "picture": true }])
         );
         assert_eq!(
             active_backend(),

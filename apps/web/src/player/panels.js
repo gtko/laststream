@@ -27,8 +27,8 @@ const opt = (act, data, label, detail, on, extra = '', badges = []) =>
   (detail ? '<span class="lp-opt-detail">' + detail + '</span>' : '') + '</span>' +
   (badges.length ? '<span class="lp-badges">' + badges.map((b) => '<i>' + esc(b) + '</i>').join('') + '</span>' : '') + '</button>';
 
-const seg = (act, key, opts, cur) => '<span class="lp-seg" role="group">' + opts.map(([v, l]) => chip(act, { key, val: v }, esc(l), cur === v)).join('') + '</span>';
-const field = (label, body) => '<div class="lp-field"><span class="lp-field-l">' + esc(label) + '</span>' + body + '</div>';
+export const seg = (act, key, opts, cur) => '<span class="lp-seg" role="group">' + opts.map(([v, l]) => chip(act, { key, val: v }, esc(l), cur === v)).join('') + '</span>';
+export const field = (label, body) => '<div class="lp-field"><span class="lp-field-l">' + esc(label) + '</span>' + body + '</div>';
 
 // ---------- Audio et sous-titres ----------
 
@@ -153,6 +153,7 @@ export function episodesHtml(d) {
 
 // ---------- Réglages et qualité ----------
 
+/** Image améliorée (LAST-1726) : profil (Auto ou choisi), explication, et Comparer avant / après. */
 export function settingsHtml(d) {
   const row = ([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + (typeof v === 'object' ? v.html : esc(v)) + '</dd></div>';
   return head(t('Réglages')) + '<div class="lp-scroll">' +
@@ -162,6 +163,7 @@ export function settingsHtml(d) {
     '<section class="lp-sec"><h3>' + t('Son') + '</h3>' + field(t('Mode nuit'), chip('night', {}, d.night ? t('Activé') : t('Désactivé'), d.night)) +
       '<p class="lp-hint">' + (d.night && d.nightState === 'unavailable' ? t('Indisponible pour cette source dans le navigateur : le son reste normal.') : t('Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.')) + '</p></section>' +
     '<section class="lp-sec"><h3>' + t('Image') + '</h3>' + seg('aspect', 'mode', [['contain', t('Ajuster')], ['cover', t('Remplir')], ['fill', '16:9']], d.aspect) +
+      (d.pictureHtml || '') +
       (d.thumbsAvailable === false ? '' : field(t('Aperçu sur la barre'), chip('thumbs', {}, d.thumbs ? t('Activé') : t('Désactivé'), d.thumbs))) +
       field(t('Chapitres et rythme sur la barre'), chip('chapters', {}, d.chapters ? t('Activés') : t('Désactivés'), d.chapters)) +
       (d.whoAvailable ? field(t('Qui est à l’écran ? à la pause'), chip('whoauto', {}, d.whoAuto ? t('Activé') : t('Désactivé'), d.whoAuto)) : '') +
