@@ -5,6 +5,7 @@ import type { BillingState } from '../billing/access.js';
 import * as billingSql from '../billing/store.js';
 import * as syncSql from '../sync/store.js';
 import * as pickSql from '../pick/store.js';
+import * as pushSql from '../push/store.js';
 import type { SyncLinkRecord, SyncService } from '../sync/types.js';
 import { readAppSettings } from './app-settings.js';
 import {
@@ -1611,6 +1612,32 @@ export class UserStore {
   /** Écritures venues du service (vus, liste, reprises) en une seule transaction. */
   applySyncWrites(profileId: string, writes: syncSql.SyncLocalWrites): void {
     this.transaction(() => syncSql.applySyncWrites(this.db, profileId, writes));
+  }
+
+  // ---- Notifications push (LAST-1701, voir push/store.ts) ----
+
+  savePushSubscription(id: string, input: pushSql.PushSubscriptionInput): void {
+    pushSql.savePushSubscription(this.db, id, input);
+  }
+
+  pushSubscriptionTopics(id: string, profileId: string): pushSql.PushTopic[] | null {
+    return pushSql.pushSubscriptionTopics(this.db, id, profileId);
+  }
+
+  pushTarget(id: string, profileId: string): pushSql.PushTarget | undefined {
+    return pushSql.pushTarget(this.db, id, profileId);
+  }
+
+  removePushSubscription(id: string, profileId: string): boolean {
+    return pushSql.removePushSubscription(this.db, id, profileId);
+  }
+
+  recordPushResults(results: { gone: readonly string[]; failed: readonly string[]; ok: readonly string[] }): void {
+    pushSql.recordPushResults(this.db, results);
+  }
+
+  claimRecapPush(key: string, from: string, to: string, now: number, limit: number): { jobs: pushSql.RecapPushJob[]; more: boolean } {
+    return pushSql.claimRecapPush(this.db, key, from, to, now, limit);
   }
 
   // ---- Séances de choix à plusieurs (LAST-1693, voir pick/store.ts) ----

@@ -87,6 +87,8 @@ function accountPanel() {
     (owner && !auth.isOwner ? rowHTML(tr('Supprimer le compte'), '', () => '<button type="button" class="btn btn-ghost btn-sm sub-danger" data-set-delete>' + tr('Supprimer') + '</button>') : '')) + '<div data-bill-slot></div>' + parentalCard() + adminCard() +
     // Trakt (LAST-1684) : propre à chaque profil, y compris les profils du foyer.
     '<div data-sync-slot></div>' +
+    // Notifications push de cet appareil (LAST-1701), carte chargée à la demande (settings-push.js).
+    '<div data-push-slot></div>' +
     (owner ? invitesCard() + householdInvitesCard() : '') + data +
     (owner ? migrationCard() : '');
 }
@@ -421,6 +423,7 @@ let mediaCards = null;
 function mountLazyCards() {
   if (isServerMode()) void import('./subscribe-ui.js').then((m) => m.refreshBillingCard()).catch(() => undefined);
   if (isServerMode()) void import('./syncTrakt.js').then((m) => m.mountSyncCard()).catch(() => undefined);
+  if (isServerMode()) void import('./settings-push.js').then((m) => m.mountPushCard()).catch(() => undefined);
   if (!detailEl.querySelector('#ms-card')) return;
   void import('./settings-media.js').then((m) => { mediaCards = m; m.mountMediaServers(); }).catch(() => undefined);
 }
@@ -597,6 +600,7 @@ function applyToggle(pref, on) {
   // Mises à jour de l'interface : réglages propres à l'appareil, jamais envoyés au compte.
   if (pref === 'uiupdate-notify') { setUiUpdateNotify(on); return; }
   if (pref === 'uiupdate-auto') { setUiUpdateAuto(on); return; }
+  if (pref === 'push-recap') { void import('./settings-push.js').then((m) => m.togglePush(on)).catch(() => undefined); return; }
   if (pref === 'ambient') { try { localStorage.setItem('laststream.ambient', on ? '1' : '0'); } catch (_) { /* stockage indisponible */ } return; }
   setTimeout(pushPrefs, 0);
   if (pref === 'autoplay') setAutoplay(on);

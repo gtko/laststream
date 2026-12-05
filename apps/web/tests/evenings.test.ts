@@ -164,6 +164,14 @@ describe('cartes', () => {
 });
 
 describe('onglets de la page Ensemble', () => {
+  // « Ce soir » = soirées du jour : à 23 h, une soirée prévue dans 2 h tombe le lendemain. Heure figée à midi (Paris),
+  // seule la date est simulée pour que les attentes (setTimeout) restent réelles.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-06-15T10:00:00Z'));
+  });
+  afterEach(() => vi.useRealTimers());
+
   const mount = async (tab: string) => { detail().innerHTML = ''; showEnsemble(tab); await tick(); };
 
   it('états vides honnêtes quand le serveur ne renvoie rien', async () => {
