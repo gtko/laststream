@@ -7501,6 +7501,9 @@
  "La source met trop de temps à démarrer": [
   "src/player/sessionTick.js"
  ],
+ "La source refuse la lecture par l’app (CORS) : lecteur du navigateur.": [
+  "src/player/sessionPlay.js"
+ ],
  "La source s’ouvre dans une autre application.": [
   "src/player/externalScreen.js"
  ],
@@ -16817,7 +16820,8 @@
   "src/player/webaudio/reader.ts"
  ],
  "lecture directe": [
-  "src/player/engine.ts"
+  "src/player/engine.ts",
+  "src/player/sessionPlay.js"
  ],
  "lecture directe (démarrage rapide)": [
   "src/player/sessionPlay.js"
