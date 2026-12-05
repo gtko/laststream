@@ -24,7 +24,8 @@ async function readBody(res: Response, url: string, onProgress?: Progress): Prom
   return new Response(body).arrayBuffer();
 }
 
-async function fetchFirst(urls: readonly string[], onProgress?: Progress): Promise<ArrayBuffer> {
+/** Premier fichier lisible parmi `urls`, sans passer par le cache. */
+export async function fetchFirst(urls: readonly string[], onProgress?: Progress): Promise<ArrayBuffer> {
   let last: unknown = new Error('model_no_source');
   for (const url of urls) {
     try {

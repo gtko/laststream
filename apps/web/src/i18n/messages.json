@@ -17719,6 +17719,9 @@
  "{nb} spectateur": [
   "src/ui/homeSocialRows.js"
  ],
+ "{note} · Passage à une source avec du son : {view}": [
+  "src/player/webaudio/controller.ts"
+ ],
  "{note} · Source avec un son lisible : {view}": [
   "src/player/webaudio/controller.ts"
  ],
