@@ -13,6 +13,7 @@ les apps et le site lisent le serveur.
 | `beta` | actif | Phase bêta : accès sans abonnement (raison d'accès `beta`), tarifs masqués partout. L'inscription reste sur invitation. |
 | `tarifs` | coupé | Prix et paiement visibles : section tarif du site, page `/paiement/`, encart « Laststream en ligne », carte d'abonnement des réglages. Sans effet tant que `beta` est actif. |
 | `inscription-libre` | coupé | Création de compte sans billet ni clé d'invitation (écran « Créer un compte » dans l'app). |
+| `youtube-twitch` | actif | Chaînes YouTube et Twitch suivies : tuiles de la médiathèque, rangées « En direct maintenant » et « Nouvelles vidéos » de l'accueil, lecteurs officiels, chat Twitch, mode TV. Coupé : tout disparaît de l'app et les routes `lt/channels/*` répondent 404. Repli : `LASTADDON_CHAINES=1`. |
 
 Un flag supprimé ou désactivé vaut « coupé ». Les flags valent pour tout le service : pas de ciblage par personne.
 
@@ -22,7 +23,7 @@ Un flag supprimé ou désactivé vaut « coupé ». Les flags valent pour tout l
   garde le résultat une minute, applique `beta` (accès) et `inscription-libre` (inscription) lui-même. PostHog injoignable :
   la dernière valeur lue reste ; jamais lue : repli `LASTADDON_BETA=1`, `LASTADDON_TARIFS=1`, `LASTADDON_OPEN_SIGNUP=1`
   (coupés sinon). Sans `POSTHOG_KEY` (serveur auto-hébergé), seul le repli compte : rien ne change.
-- **`GET /flags`** (public, CORS ouvert, cache 60 s) : `{ beta, tarifs, inscriptionLibre, posthog: { key, host } | null }`.
+- **`GET /flags`** (public, CORS ouvert, cache 60 s) : `{ beta, tarifs, inscriptionLibre, chaines, posthog: { key, host } | null }`.
 - **App** (web, Windows, Android ; `apps/web/src/data/flags.ts`) : lit `/flags` au démarrage et au retour au premier plan,
   garde la dernière réponse sur l'appareil. Aucun SDK au démarrage.
 - **Site** (`apps/site/src/worker.js`) : lit `/flags` via le service APP. Prix visibles → retire `data-tarifs="bientot"` de

@@ -40,6 +40,11 @@ import { renderTvRows } from './shows.js';
 import { renderLive } from './tv.js';
 import { cut, esc } from './util.js';
 import { t } from '../i18n';
+import { channelsOn, onFlags } from '../data/flags';
+
+// Flag « youtube-twitch » lu après le premier affichage : les rangées des chaînes apparaissent ou disparaissent sans recharger.
+const mountChan = () => void import('../channels/homeRows.js').then((m) => m.mountChannelRows(), () => {});
+onFlags((f) => { if (!f.chaines) document.getElementById('chan-slot')?.replaceChildren(); else mountChan(); });
 
 /**
  * Complète une liste visible (`first`) avec les pages suivantes de `path` jusqu'à `want` titres retenus par `ok`.
@@ -252,6 +257,7 @@ export function viewA(d) {
     '<div class="rows">' +
     '<div id="cont-slot">' + continueSection() + '</div>' +
     '<div id="later-slot"></div>' +
+    '<div id="chan-slot"></div>' +
     homeSocialSlotHTML() +
     '<div id="follow-slot"></div>' +
     '<div id="ai-slot"></div>' +
@@ -347,7 +353,7 @@ export function renderHome() {
   renderAI();
   if (!state.data.kids) renderFeatured();
   renderLive();
-  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo.js').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial.js').then((m) => m.mountHomeEditorial(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); }
+  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo.js').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial.js').then((m) => m.mountHomeEditorial(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); if (channelsOn()) mountChan(); }
   observeTiles(app);
   setupPreviews();
   if (!state.data.kids) { mountRail(); mountHomeSocial(); syncContinueSocial(true); watchHeroSocial(() => (state.data && state.data.heroes) || []); } // social : rail d'amis et ligne du héros

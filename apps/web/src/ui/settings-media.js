@@ -626,6 +626,7 @@ function openFlow(kind) {
   ui.find = '';
   if (kind === 'stremio') { goStremio(); return; }
   if (kind === 'm3u') { goM3u(); return; }
+  if (kind === 'youtube' || kind === 'twitch') { ui.adding = ''; location.hash = kind === 'twitch' ? '#/chaines/tw' : '#/chaines/yt'; return; }
   if (kind === 'share') kind = 'webdav';
   if (kind === 'plex') { addPlex(); return; }
   if (kind === 'folder') { ui.adding = ''; paint(); addFolder(); return; }
