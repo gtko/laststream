@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.149 – 2026-12-05
+
+- LAST-1726 Image améliorée : Anime4K, débruitage des vieux films, avant/après (#144) — @gtko
+
 ## v1.0.148 – 2026-12-05
 
 - Bêta : son sur le web, landing en mode clé bêta, relance des releases sans machine (LAST-1752, 1753, 1754) (#169) — @gtko
