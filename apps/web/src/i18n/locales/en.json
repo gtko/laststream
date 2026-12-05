@@ -5762,5 +5762,6 @@
  "Le lecteur occupe déjà tout l’écran. Pour masquer les barres de Safari : Partager → Sur l’écran d’accueil, puis ouvre Laststream depuis son icône.": "The player already fills the screen. To hide Safari's bars: Share → Add to Home Screen, then open Laststream from its icon.",
  "Le navigateur ne lit pas ce format : décodage par l’app (FFmpeg en WebAssembly).": "The browser can't play this format: decoded by the app (FFmpeg in WebAssembly).",
  "Son DTS / TrueHD décodé par l’app : le TrueHD peut rester muet": "DTS / TrueHD audio decoded by the app: TrueHD may stay silent",
- "{note} · Passage à une source avec du son : {view}": "{note} · Switching to a source with sound: {view}"
+ "{note} · Passage à une source avec du son : {view}": "{note} · Switching to a source with sound: {view}",
+ "La source refuse la lecture par l’app (CORS) : lecteur du navigateur.": "The source refuses playback by the app (CORS): browser player."
 }
