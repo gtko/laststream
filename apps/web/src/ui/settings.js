@@ -614,8 +614,9 @@ function applyToggle(pref, on) {
     const cat = pref.slice('sensitive-'.length);
     const sp = getSensitive();
     setSensitive({ ...sp, categories: on ? [...sp.categories, cat] : sp.categories.filter((c) => c !== cat) });
-    // Première catégorie choisie : le modèle se télécharge tout de suite, la première lecture n'attend pas.
-    if (on && !sp.categories.length) void import('../sensitive/model').then((m) => m.loadSensitiveModel()).catch(() => undefined);
+    // Première catégorie choisie : le modèle se télécharge tout de suite (sauf s'il est livré avec l'app), la première
+    // lecture n'attend pas.
+    if (on && !sp.categories.length) void import('../sensitive/bundled').then((m) => m.prefetchSensitiveModel()).catch(() => undefined);
   }
   else if (pref === 'trailer-autoplay') setTrailerAutoplay(on);
   else if (pref === 'dl-wifi' || pref === 'dl-after') applyDownloadToggle(pref, on);

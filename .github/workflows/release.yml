@@ -286,8 +286,11 @@ jobs:
         ORG_GRADLE_PROJECT_lsVersionCode: ${{ needs.prepare.outputs.version_code }}
         ORG_GRADLE_PROJECT_lsVersionName: ${{ needs.prepare.outputs.version }}
         ORG_GRADLE_PROJECT_lsKeystore: ${{ runner.temp }}/ls-signing.keystore
+        ORG_GRADLE_PROJECT_lsModels: ${{ runner.temp }}/bundled-models
       run: |
         npm ci
+        # Modèle de floutage (LAST-1736) dans les assets de l'APK s'il est publié, sinon téléchargé par l'app.
+        bash scripts/fetch-models.sh "$ORG_GRADLE_PROJECT_lsModels"
         bash scripts/retry-network.sh npx tauri android build --target aarch64 --target armv7 --apk
     # Garde-fou : l'APK doit porter le certificat du keystore, sinon les téléphones refusent la mise à jour.
     - name: Check the APK signing certificate
@@ -410,12 +413,14 @@ jobs:
         ORG_GRADLE_PROJECT_lsVersionCode: ${{ needs.prepare.outputs.version_code }}
         ORG_GRADLE_PROJECT_lsVersionName: ${{ needs.prepare.outputs.version }}
         ORG_GRADLE_PROJECT_lsStore: play
+        ORG_GRADLE_PROJECT_lsModels: ${{ runner.temp }}/bundled-models
         ORG_GRADLE_PROJECT_lsUploadKeystore: ${{ runner.temp }}/play-upload.keystore
         ORG_GRADLE_PROJECT_lsUploadStorePassword: ${{ secrets.PLAY_UPLOAD_STORE_PASSWORD }}
         ORG_GRADLE_PROJECT_lsUploadKeyAlias: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
         ORG_GRADLE_PROJECT_lsUploadKeyPassword: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
       run: |
         npm ci
+        bash scripts/fetch-models.sh "$ORG_GRADLE_PROJECT_lsModels"
         bash scripts/retry-network.sh npx tauri android build --target aarch64 --target armv7 --aab
     # Garde-fous : un seul AAB, signé (jarsigner), sans la permission d'installation de paquets.
     - name: Check and rename the AAB

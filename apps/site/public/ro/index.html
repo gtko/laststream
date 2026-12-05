@@ -362,7 +362,12 @@
         <h2 id="etapes-title" class="display fill">Trei pași. Câteva minute.</h2>
       </div>
       <ol class="steps">
-        <li class="step" data-reveal>
+        <li class="step" data-reveal data-tarifs-bientot>
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Request your beta key</h3>
+          <p>Leave your email on the beta page: your key arrives within seconds, with the link to create your account.</p>
+        </li>
+        <li class="step" data-reveal data-tarifs-prix>
           <span class="step-num" aria-hidden="true">1</span>
           <h3>Obține o invitație</h3>
           <p>Un prieten care este deja membru îți trimite linkul lui de recomandare. Deschide-l, alege un nume de utilizator, și contul tău este creat.</p>
@@ -425,7 +430,32 @@
   </section>
 
   <!-- INVITATIONS -->
-  <section class="section" id="invitations" aria-labelledby="invit-title">
+  <!-- Pendant la bêta (data-tarifs="bientot") : la clé bêta remplace le parrainage (LAST-1753). -->
+  <section class="section" id="cle-beta" aria-labelledby="cle-beta-title" data-tarifs-bientot>
+    <div class="wrap split split-rev">
+      <div class="split-copy">
+        <p class="eyebrow">Private beta</p>
+        <h2 id="cle-beta-title" class="display fill">One key per person. Not one more.</h2>
+        <p class="lead">During the beta, you can't sign up freely: each account opens with a key, handed out in limited numbers.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>One key, one account.</strong> It arrives by email with the sign-up link, then it's gone.</li>
+          <li data-reveal style="--d:1"><strong>72 hours to activate it.</strong> After that, it goes back to the stock for someone else.</li>
+          <li data-reveal style="--d:1"><strong>1 year of access, on us.</strong> The whole app, on all your screens, no credit card.</li>
+          <li data-reveal style="--d:2"><strong>Out of keys?</strong> Leave your email anyway: your key goes out at the next opening.</li>
+        </ul>
+        <p style="margin-top:28px"><a class="btn btn-primary" href="/ro/beta/">Get my key</a></p>
+      </div>
+      <div class="invites" data-reveal aria-hidden="true">
+        <p class="invites-title">Your beta key</p>
+        <ul>
+          <li><span class="inv-n">Key</span><code>LS-••••-••••-••••</code><span class="pill pill-free">Sent</span></li>
+          <li><span class="inv-n">Access</span><code>1 year · all your screens</code><span class="pill pill-used">Active</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="invitations" aria-labelledby="invit-title" data-tarifs-prix>
     <div class="wrap split split-rev">
       <div class="split-copy">
         <p class="eyebrow">Pe invitație</p>
@@ -627,7 +657,7 @@
       </div>
       <div class="faq">
         <details><summary>How do I get a beta key?</summary><p>During the beta, a limited stock of invitation keys is handed out on the <a href="/ro/beta/">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, to activate within 72 hours, for 1 year of access. If none are left, leave your email anyway: your key goes out at the next opening.</p></details>
-        <details data-tarifs-bientot><summary>Cum îmi fac un cont?</summary><p>Înscrierea se face doar pe bază de invitație. Cere un bilet de recomandare persoanei care ți-a spus despre Laststream: fiecare cont are 2.</p></details>
+        <details data-tarifs-bientot><summary>Cum îmi fac un cont?</summary><p>During the beta, each account opens with a beta key. Request yours on the <a href="/ro/beta/">Beta key</a> page: it arrives by email with the link to create your account.</p></details>
         <details data-tarifs-bientot><summary>Cât costă Laststream?</summary><p>Oferta cloud Laststream vine în curând: nimic de instalat, ecrane nelimitate. Poți deja rula Laststream gratuit pe propriul server: codul său este public pe <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>
         <details data-tarifs-prix><summary>Cum îmi fac un cont?</summary><p>Înscrierea se face pe invitație. Cere-i persoanei care ți-a vorbit despre Laststream un bilet de recomandare: fiecare cont are 2. Nu ai invitație? Abonează-te de pe această pagină: primești linkul de înscriere imediat după plată, pe ecran și pe e-mail.</p></details>
         <details data-tarifs-prix><summary>Cât costă Laststream?</summary><p>Serviciul online costă 24 € pe an (2 € pe lună), ca abonament de susținător care acoperă toată gospodăria. Îți place? Cu „Susține, îmi place” îți alegi suma anuală, de la 24 € fără plafon. Invitat de un prieten, primul tău an costă 12 €. Poți și să rulezi Laststream gratuit pe serverul tău: codul său este public pe <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>.</p></details>

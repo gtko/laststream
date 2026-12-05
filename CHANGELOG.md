@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.147 – 2026-12-05
+
+- LAST-1736 Modèle de floutage livré avec l'installeur Windows et l'APK (#170) — @gtko
+
+## v1.0.146 – 2026-12-04
+
+- LAST-1756 App macOS : plus de plantage au lancement (libmpv refusée par dyld) (#172) — @gtko
+
 ## v1.0.145 – 2026-12-04
 
 - Lecteur unifié : mpv sur Android sous l'interface web, AVPlayer en secours du web (LAST-1755) (#171) — @gtko
