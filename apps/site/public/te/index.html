@@ -362,7 +362,12 @@
         <h2 id="etapes-title" class="display fill">మూడు దశలు. కొన్ని నిమిషాలు.</h2>
       </div>
       <ol class="steps">
-        <li class="step" data-reveal>
+        <li class="step" data-reveal data-tarifs-bientot>
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Request your beta key</h3>
+          <p>Leave your email on the beta page: your key arrives within seconds, with the link to create your account.</p>
+        </li>
+        <li class="step" data-reveal data-tarifs-prix>
           <span class="step-num" aria-hidden="true">1</span>
           <h3>ఆహ్వానం పొందు</h3>
           <p>ఇప్పటికే సభ్యుడైన ఒక స్నేహితుడు మీకు వారి రిఫరల్ లింక్‌ను పంపుతారు. దాన్ని తెరిచి, వినియోగదారు పేరును ఎంచుకో, మీ ఖాతా సృష్టించబడుతుంది.</p>
@@ -425,7 +430,32 @@
   </section>
 
   <!-- INVITATIONS -->
-  <section class="section" id="invitations" aria-labelledby="invit-title">
+  <!-- Pendant la bêta (data-tarifs="bientot") : la clé bêta remplace le parrainage (LAST-1753). -->
+  <section class="section" id="cle-beta" aria-labelledby="cle-beta-title" data-tarifs-bientot>
+    <div class="wrap split split-rev">
+      <div class="split-copy">
+        <p class="eyebrow">Private beta</p>
+        <h2 id="cle-beta-title" class="display fill">One key per person. Not one more.</h2>
+        <p class="lead">During the beta, you can't sign up freely: each account opens with a key, handed out in limited numbers.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>One key, one account.</strong> It arrives by email with the sign-up link, then it's gone.</li>
+          <li data-reveal style="--d:1"><strong>72 hours to activate it.</strong> After that, it goes back to the stock for someone else.</li>
+          <li data-reveal style="--d:1"><strong>1 year of access, on us.</strong> The whole app, on all your screens, no credit card.</li>
+          <li data-reveal style="--d:2"><strong>Out of keys?</strong> Leave your email anyway: your key goes out at the next opening.</li>
+        </ul>
+        <p style="margin-top:28px"><a class="btn btn-primary" href="/te/beta/">Get my key</a></p>
+      </div>
+      <div class="invites" data-reveal aria-hidden="true">
+        <p class="invites-title">Your beta key</p>
+        <ul>
+          <li><span class="inv-n">Key</span><code>LS-••••-••••-••••</code><span class="pill pill-free">Sent</span></li>
+          <li><span class="inv-n">Access</span><code>1 year · all your screens</code><span class="pill pill-used">Active</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="invitations" aria-labelledby="invit-title" data-tarifs-prix>
     <div class="wrap split split-rev">
       <div class="split-copy">
         <p class="eyebrow">ఆహ్వానం ద్వారా</p>
@@ -627,7 +657,7 @@
       </div>
       <div class="faq">
         <details><summary>How do I get a beta key?</summary><p>During the beta, a limited stock of invitation keys is handed out on the <a href="/te/beta/">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, to activate within 72 hours, for 1 year of access. If none are left, leave your email anyway: your key goes out at the next opening.</p></details>
-        <details data-tarifs-bientot><summary>ఖాతా ఎలా పొందాలి?</summary><p>సైన్-అప్ ఆహ్వానం ద్వారా మాత్రమే. నీకు Laststream గురించి చెప్పిన వ్యక్తిని రిఫరల్ టికెట్ అడుగు: ప్రతి ఖాతాకు 2 ఉంటాయి.</p></details>
+        <details data-tarifs-bientot><summary>ఖాతా ఎలా పొందాలి?</summary><p>During the beta, each account opens with a beta key. Request yours on the <a href="/te/beta/">Beta key</a> page: it arrives by email with the link to create your account.</p></details>
         <details data-tarifs-bientot><summary>Laststream ఖర్చు ఎంత?</summary><p>Laststream క్లౌడ్ ఆఫర్ త్వరలో వస్తోంది: ఏదీ ఇన్‌స్టాల్ చేయనక్కర్లేదు, అపరిమిత స్క్రీన్‌లు. నువ్వు ఇప్పుడే నీ సొంత సర్వర్‌లో Laststream‌ను ఉచితంగా నడపవచ్చు: దాని కోడ్ <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>‌లో పబ్లిక్‌గా ఉంది.</p></details>
         <details data-tarifs-prix><summary>ఖాతా ఎలా పొందాలి?</summary><p>నమోదు ఆహ్వానం ద్వారా మాత్రమే. రిఫరల్ టికెట్ కోసం మీకు Laststream గురించి చెప్పిన వ్యక్తిని అడుగు: ప్రతి ఖాతాకు 2 ఉంటాయి. ఆహ్వానం లేదా? ఈ పేజీ నుంచే సబ్‌స్క్రైబ్ చేయండి: చెల్లింపు అయిన వెంటనే నమోదు లింక్ స్క్రీన్‌పై, ఈమెయిల్‌లో అందుతుంది.</p></details>
         <details data-tarifs-prix><summary>Laststream ఖర్చు ఎంత?</summary><p>ఆన్‌లైన్ సేవ ఏడాదికి €24 (నెలకు €2), మీ మొత్తం కుటుంబాన్ని కవర్ చేసే మద్దతుదారు సబ్‌స్క్రిప్షన్‌గా. ఇష్టమా? “మద్దతు ఇవ్వు, నాకు ఇది చాలా ఇష్టం”తో మీరు మీ స్వంత వార్షిక మొత్తాన్ని ఎంచుకోవచ్చు, €24 నుండి, పరిమితి లేకుండా. స్నేహితుడు ఆహ్వానిస్తే, మీ మొదటి ఏడాది €12. మీరు మీ స్వంత సర్వర్‌లో Laststreamను ఉచితంగా నడపవచ్చు కూడా: దాని కోడ్ <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>లో పబ్లిక్‌గా ఉంది.</p></details>

@@ -184,6 +184,10 @@ jobs:
         # Aucune dépendance ne doit pointer vers Homebrew.
         ! otool -L "$app"/Contents/Frameworks/*.dylib | grep -E "/opt/homebrew|/usr/local/(opt|Cellar)"
         ls -la dmg
+    # Signature (ad hoc, sans runtime renforcé) et lancement réel : dyld doit accepter libmpv (LAST-1756).
+    - name: Check the signature and launch the app
+      working-directory: .
+      run: bash apps/tauri/scripts/check-macos-bundle.sh apps/tauri/src-tauri/target/release/bundle/macos/Laststream.app
     - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
       with:
         name: ${{ matrix.artifact }}
@@ -229,7 +233,14 @@ jobs:
       shell: bash
       run: |
         npm ci
-        npx tauri build --bundles nsis --config '{"bundle":{"resources":{"target/mpv-win/libmpv-2.dll":"libmpv-2.dll"}}}'
+        # Modèle de floutage (LAST-1736) embarqué s'il est publié (release models-sensitive-v1), sinon téléchargé par l'app.
+        bash scripts/fetch-models.sh src-tauri/target/bundled-models
+        model=tinyclip40-vision-int8.onnx.gz
+        resources='"target/mpv-win/libmpv-2.dll":"libmpv-2.dll"'
+        if [ -s "src-tauri/target/bundled-models/models/$model" ]; then
+          resources="$resources,\"target/bundled-models/models/$model\":\"models/$model\""
+        fi
+        npx tauri build --bundles nsis --config "{\"bundle\":{\"resources\":{$resources}}}"
     - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
       with:
         name: laststream-windows-x64

@@ -34,6 +34,9 @@ export interface WebAudioHost<V extends SourceLike = SourceLike> {
   probeView(view: V, signal: AbortSignal): Promise<FileCodecs | null>;
   describe(view: V): string;
   play(view: V): void;
+  /** Vrai quand la source en cours a été choisie automatiquement (pas à la main) et qu'aucune bascule « son » n'a encore eu
+   *  lieu pour ce titre : la source au son lisible est alors lancée d'office au lieu d'être seulement proposée. Absent : faux. */
+  autoSwitch?(): boolean;
   setMode(mode: AudioMode, note: string, link?: SoundNoteLink): void;
 }
 
@@ -70,6 +73,11 @@ export async function startWebAudio<V extends SourceLike>(host: WebAudioHost<V>,
   const propose = async (note: string): Promise<void> => {
     const alt = await pickReadableAlternative(host.alternatives(), host.currentIndex(), host.caps, { probe: host.probeView }).catch(() => null);
     if (stale() || !alt) return;
+    if (host.autoSwitch?.()) {
+      host.toast(t('{note} · Passage à une source avec du son : {view}', { note, view: host.describe(alt.view) }), 6000);
+      host.play(alt.view);
+      return;
+    }
     host.toast(t('{note} · Source avec un son lisible : {view}', { note, view: host.describe(alt.view) }), 20_000, { label: t('Essayer'), run: () => host.play(alt.view) });
   };
 

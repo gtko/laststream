@@ -362,7 +362,12 @@
         <h2 id="etapes-title" class="display fill">তিনটি ধাপ। কয়েক মিনিট।</h2>
       </div>
       <ol class="steps">
-        <li class="step" data-reveal>
+        <li class="step" data-reveal data-tarifs-bientot>
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Request your beta key</h3>
+          <p>Leave your email on the beta page: your key arrives within seconds, with the link to create your account.</p>
+        </li>
+        <li class="step" data-reveal data-tarifs-prix>
           <span class="step-num" aria-hidden="true">1</span>
           <h3>একটি আমন্ত্রণ পাও</h3>
           <p>যে বন্ধু ইতিমধ্যে সদস্য, সে তোমাকে তার রেফারেল লিংক পাঠাবে। সেটি খোলো, একটি ইউজারনেম বেছে নাও, আর তোমার অ্যাকাউন্ট তৈরি হয়ে যাবে।</p>
@@ -425,7 +430,32 @@
   </section>
 
   <!-- INVITATIONS -->
-  <section class="section" id="invitations" aria-labelledby="invit-title">
+  <!-- Pendant la bêta (data-tarifs="bientot") : la clé bêta remplace le parrainage (LAST-1753). -->
+  <section class="section" id="cle-beta" aria-labelledby="cle-beta-title" data-tarifs-bientot>
+    <div class="wrap split split-rev">
+      <div class="split-copy">
+        <p class="eyebrow">Private beta</p>
+        <h2 id="cle-beta-title" class="display fill">One key per person. Not one more.</h2>
+        <p class="lead">During the beta, you can't sign up freely: each account opens with a key, handed out in limited numbers.</p>
+        <ul class="checklist">
+          <li data-reveal><strong>One key, one account.</strong> It arrives by email with the sign-up link, then it's gone.</li>
+          <li data-reveal style="--d:1"><strong>72 hours to activate it.</strong> After that, it goes back to the stock for someone else.</li>
+          <li data-reveal style="--d:1"><strong>1 year of access, on us.</strong> The whole app, on all your screens, no credit card.</li>
+          <li data-reveal style="--d:2"><strong>Out of keys?</strong> Leave your email anyway: your key goes out at the next opening.</li>
+        </ul>
+        <p style="margin-top:28px"><a class="btn btn-primary" href="/bn/beta/">Get my key</a></p>
+      </div>
+      <div class="invites" data-reveal aria-hidden="true">
+        <p class="invites-title">Your beta key</p>
+        <ul>
+          <li><span class="inv-n">Key</span><code>LS-••••-••••-••••</code><span class="pill pill-free">Sent</span></li>
+          <li><span class="inv-n">Access</span><code>1 year · all your screens</code><span class="pill pill-used">Active</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="invitations" aria-labelledby="invit-title" data-tarifs-prix>
     <div class="wrap split split-rev">
       <div class="split-copy">
         <p class="eyebrow">আমন্ত্রণে</p>
@@ -627,7 +657,7 @@
       </div>
       <div class="faq">
         <details><summary>How do I get a beta key?</summary><p>During the beta, a limited stock of invitation keys is handed out on the <a href="/bn/beta/">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, to activate within 72 hours, for 1 year of access. If none are left, leave your email anyway: your key goes out at the next opening.</p></details>
-        <details data-tarifs-bientot><summary>কীভাবে অ্যাকাউন্ট পাব?</summary><p>সাইন-আপ শুধু আমন্ত্রণে। যিনি আপনাকে Laststream-এর কথা বলেছেন, তাঁর কাছে একটি রেফারেল টিকিট চান: প্রতিটি অ্যাকাউন্টে 2টি আছে।</p></details>
+        <details data-tarifs-bientot><summary>কীভাবে অ্যাকাউন্ট পাব?</summary><p>During the beta, each account opens with a beta key. Request yours on the <a href="/bn/beta/">Beta key</a> page: it arrives by email with the link to create your account.</p></details>
         <details data-tarifs-bientot><summary>Laststream-এর দাম কত?</summary><p>Laststream-এর ক্লাউড অফার শীঘ্রই আসছে: কিছু ইনস্টল করতে হবে না, সীমাহীন স্ক্রিন। আপনি এখনই নিজের সার্ভারে Laststream বিনামূল্যে চালাতে পারেন: এর কোড <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>-এ উন্মুক্ত।</p></details>
         <details data-tarifs-prix><summary>কীভাবে অ্যাকাউন্ট পাব?</summary><p>সাইন-আপ আমন্ত্রণের মাধ্যমে। একটি রেফারেল টিকিটের জন্য যিনি তোমাকে Laststream-এর কথা বলেছেন তাকে জিজ্ঞাসা করো: প্রতি অ্যাকাউন্টে ২টি। আমন্ত্রণ নেই? এই পৃষ্ঠা থেকেই সাবস্ক্রাইব করো: পেমেন্টের পরপরই স্ক্রিনে ও ইমেইলে তোমার সাইন-আপ লিংক পেয়ে যাবে।</p></details>
         <details data-tarifs-prix><summary>Laststream-এর দাম কত?</summary><p>অনলাইন সেবার দাম বছরে €২৪ (মাসে €২), একটি সমর্থক সাবস্ক্রিপশন হিসেবে যা পুরো পরিবারকে কভার করে। পছন্দ হয়েছে? “সমর্থন করো, আমি ভালোবাসি” দিয়ে তুমি নিজের বার্ষিক পরিমাণ বেছে নাও, €২৪ থেকে কোনো সীমা ছাড়াই। বন্ধুর আমন্ত্রণে তোমার প্রথম বছর €১২। তুমি নিজের সার্ভারে বিনামূল্যেও Laststream চালাতে পারো: এর কোড <a href="https://github.com/gtko/laststream" rel="noopener">GitHub</a>-এ সর্বসাধারণের জন্য উন্মুক্ত।</p></details>

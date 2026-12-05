@@ -39,7 +39,7 @@ fn capacitor_plugin<R: Runtime>() -> TauriPlugin<R> {
 }
 
 pub fn run() {
-    tauri::Builder::default()
+    crate::models::register(tauri::Builder::default())
         .plugin(capacitor_plugin())
         .setup(|app| {
             let handle = app.handle().clone();
