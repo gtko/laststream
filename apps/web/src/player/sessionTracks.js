@@ -123,7 +123,7 @@ export const transcodeAction = () => (S.P && !S.P.forceHls ? { label: tr('Transc
  */
 function announceLearn() {
   const p = S.P;
-  if (!p || p.learnToast || !p.applier.pick) return;
+  if (!p || !p.engine || p.learnToast || !p.applier.pick) return;
   const lp = activeLangPrefs();
   const audioUnknown = lp.learn && p.engine.kind === 'html' && !p.engine.audioTracks().length;
   const view = p.view;
@@ -145,7 +145,7 @@ function armLearnTimer(p) {
 /** Piste audio et sous-titres initiaux d'après les langues du profil, une seule fois par source (quand le moteur a annoncé ses pistes). */
 function applyDefaultTracks(force) {
   const p = S.P;
-  if (!p || p.defaultsDone) return;
+  if (!p || !p.engine || p.defaultsDone) return;
   const audio = p.engine.audioTracks();
   const subs = allSubtitleTracks();
   if (!audio.length && !subs.length && !force) return;
@@ -164,7 +164,8 @@ function applyDefaultTracks(force) {
 /** Sous-titres externes arrivés après le démarrage : complètent ce qui manquait, sans rien changer à un choix déjà fait. */
 function lateTracks() {
   const p = S.P;
-  if (!p || !p.defaultsDone) return;
+  // Lecteur externe : pas de moteur dans la page, les sous-titres arrivés ensuite n'ont rien à compléter.
+  if (!p || !p.engine || !p.defaultsDone) return;
   const pick = p.applier.late(p.engine.audioTracks(), p.engine.kind === 'native' ? p.engine.subtitleTracks() : allSubtitleTracks(), activeLangPrefs(), trackContext(), trackSink());
   if (pick) { p.autoAppliedAt = Date.now(); announceAuto(pick); }
   announceLearn();
@@ -176,7 +177,7 @@ function scheduleNativeApply() {
   if (!p || p.applier.done) return;
   clearTimeout(p.nativeApplyTimer);
   p.nativeApplyTimer = setTimeout(() => {
-    if (!S.P || S.P !== p || p.applier.done) return;
+    if (!S.P || S.P !== p || !p.engine || p.applier.done) return;
     const audio = p.engine.audioTracks();
     const subs = p.engine.subtitleTracks();
     if (!audio.length && !subs.length) return;

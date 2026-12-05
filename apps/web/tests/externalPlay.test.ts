@@ -132,6 +132,8 @@ const thumbsOpts = () => (S as unknown as { thumbs: { opts: { duration(): number
 beforeEach(() => {
   localStorage.clear();
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'CFG' }));
+  // Sur le web, le serveur de streaming n'est utilisé que s'il est réglé à la main (version web simple, 2026-12-05).
+  localStorage.setItem('laststream.streamingServer', 'http://127.0.0.1:11470');
   reloadSettings(); clearCache(); clearSourceCache();
   const proto = HTMLMediaElement.prototype as unknown as Record<string, unknown>;
   proto.play = () => Promise.resolve();

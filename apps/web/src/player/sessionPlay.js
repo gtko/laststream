@@ -147,6 +147,9 @@ async function prepareView(p, cand, signal, local = false, opts = {}) {
   return { shell: shell || (choice.host === 'android' ? android : null), media, probe, choice, conversion, hlsUrl, hlsId, direct: !!direct };
 }
 
+/** Décodage du son par l'app sur le web (./webaudio) : coupé, la version web reste simple. */
+const WEB_AUDIO_ON = false;
+
 /** Choix du lecteur du navigateur quand la source refuse la lecture par l'app (CORS). */
 const DIRECT_NO_CORS = () => ({ engine: 'direct', viaServer: false, label: t('lecture directe'), reason: t('La source refuse la lecture par l’app (CORS) : lecteur du navigateur.') });
 
@@ -356,7 +359,8 @@ async function startPlan(p, plan, startAt, stale, cand) {
     preparePicture(p, S.html);
     await withDeadline(S.html.load({ url: plan.hlsUrl || media.url, hls: !!plan.hlsUrl, startAt }), ENGINE_LOAD_MS, loadTimeout);
     // Web sans serveur de streaming : si le navigateur ne décode pas la piste son, l'app la joue elle-même (voir ./webaudio).
-    if (!plan.hlsUrl && !shell && !isNativePlayer()) beginWebAudio(p, media.url, stale);
+    // Version web simple (2026-12-05) : plus de décodage du son par l'app, le navigateur joue la piste qu'il sait lire.
+    if (WEB_AUDIO_ON && !plan.hlsUrl && !shell && !isNativePlayer()) beginWebAudio(p, media.url, stale);
   }
   if (stale()) return;
   p.reloading = false;

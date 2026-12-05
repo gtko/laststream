@@ -1,4 +1,5 @@
 import { isNativePlayer, nativeFetch } from './native';
+import { isShellEnvironment } from './shell';
 import { t } from '../i18n';
 
 /* Client du serveur de streaming Stremio (HLS, probe, proxy, sous-titres ; jamais de torrent : les sources passent par un débrideur).
@@ -71,13 +72,25 @@ async function getJson<T>(url: string, timeoutMs = 8000, init?: RequestInit): Pr
 
 let aliveCache: { at: number; ok: boolean } | null = null;
 
+/** Version web simple (2026-12-05) : sans coque ni app Android, et sans adresse réglée, aucun sondage du serveur de streaming. */
+function plainWebWithoutServer(): boolean {
+  try {
+    return !isNativePlayer() && !isShellEnvironment() && customBase() === '';
+  } catch {
+    return false;
+  }
+}
+
 /** Réponse du dernier sondage, sans réseau : vrai si le serveur répondait, ou si une adresse est réglée et pas encore sondée. */
 export function serverLikelyUp(): boolean {
+  if (plainWebWithoutServer()) return false;
   return aliveCache ? aliveCache.ok : customBase() !== '';
 }
 
 /** Le serveur répond-il ? Teste les adresses candidates et retient la première qui répond (résultat gardé 30 s). */
 export async function serverAlive(now = Date.now()): Promise<boolean> {
+  // Navigateur seul : pas de serveur de streaming (ni transcodage, ni relais) tant qu'aucune adresse n'est réglée à la main.
+  if (plainWebWithoutServer()) return false;
   if (aliveCache && now - aliveCache.at < 30_000) return aliveCache.ok;
   let ok = false;
   for (const base of serverCandidates()) {
