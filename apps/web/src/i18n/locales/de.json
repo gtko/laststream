@@ -4957,5 +4957,6 @@
   "one": "{n} Woche",
   "other": "{n} Wochen"
  },
- "Ça fait {duree} : un petit rappel sans spoiler avant {ep} ?": "Schon {duree} her: ein kurzer Rückblick ohne Spoiler vor {ep}?"
+ "Ça fait {duree} : un petit rappel sans spoiler avant {ep} ?": "Schon {duree} her: ein kurzer Rückblick ohne Spoiler vor {ep}?",
+ "{note} · Passage à une source avec du son : {view}": "{note} · Wechsel zu einer Quelle mit Ton: {view}"
 }
