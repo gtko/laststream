@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.148 – 2026-12-05
+
+- Bêta : son sur le web, landing en mode clé bêta, relance des releases sans machine (LAST-1752, 1753, 1754) (#169) — @gtko
+
 ## v1.0.147 – 2026-12-05
 
 - LAST-1736 Modèle de floutage livré avec l'installeur Windows et l'APK (#170) — @gtko

@@ -33,6 +33,7 @@ import { loaderExtra } from './sessionOpen.js';
 import { partyAdapter, resolveRelayUrl } from './sessionSocial.js';
 import { roomAudioLang } from '../party/sourceChoice';
 import { originalLangOf } from './sessionState.js';
+import { applyPicture, closeCompare, preparePicture } from './sessionPicture.js';
 import { S, abortError, audioPreference, badKey, describeView, getCaps, hasEpisodesPanel, miniState, nextRef, sourceLine, storeGet } from './sessionState.js';
 import { refreshAddonThumbs } from './sessionThumbs.js';
 import { refreshUI, syncTicks } from './sessionTick.js';
@@ -327,6 +328,7 @@ async function startPlan(p, plan, startAt, stale, cand) {
     S.ui.video.hidden = true;
     // Android : lecteur plein écran (barres système masquées, paysage), comme l'ancien lecteur natif ; la vignette le quitte.
     if (choice.host === 'android' && !miniState.mini && S.shell && !S.shellFullscreen) { S.shellFullscreen = true; setShellFullscreen(S.shell, true); }
+    preparePicture(p, S.mpv, choice.backend);
     await withDeadline(S.mpv.load({ url: media.url, startAt, backend: choice.backend }), ENGINE_LOAD_MS, loadTimeout);
     if (miniState.mini && S.lastMiniRect) S.mpv.setMini(S.lastMiniRect);
   } else if (choice.engine === 'av') {
@@ -351,6 +353,7 @@ async function startPlan(p, plan, startAt, stale, cand) {
     p.hlsQuery = plan.hlsUrl ? hlsQuery(media.url, getCaps(), p.forceHls) : '';
     p.hlsId = plan.hlsId;
     p.mediaBase = media.base;
+    preparePicture(p, S.html);
     await withDeadline(S.html.load({ url: plan.hlsUrl || media.url, hls: !!plan.hlsUrl, startAt }), ENGINE_LOAD_MS, loadTimeout);
     // Web sans serveur de streaming : si le navigateur ne décode pas la piste son, l'app la joue elle-même (voir ./webaudio).
     if (!plan.hlsUrl && !shell && !isNativePlayer()) beginWebAudio(p, media.url, stale);
@@ -358,6 +361,9 @@ async function startPlan(p, plan, startAt, stale, cand) {
   if (stale()) return;
   p.reloading = false;
   p.memStart = false;
+  // Image améliorée (LAST-1726) : profil du titre (Auto : genre et année) appliqué au moteur qui vient de démarrer.
+  closeCompare();
+  void applyPicture(p);
   // Relance (ODY-206) : la source qui vient de démarrer est mémorisée pour la prochaine fois (choix manuel compris), sauf en salon.
   if (!isOfflineView(p.view) && !p.noLaunchCache && !p.partySwitch && !p.addon) {
     rememberLaunch(requestKey(p.req), { source: sourceKey(p.view), stream: p.view.stream, imdb: p.imdb || p.req.imdb || '', lang: launchLang(p) });

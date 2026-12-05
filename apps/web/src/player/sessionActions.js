@@ -38,6 +38,7 @@ import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSo
 import { clipOpen, closeClip } from './sessionClip.js';
 import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState.js';
 import { nightStored, storeNight } from './nightPref';
+import { choosePicture, closeCompare, isComparing, openCompare, pictureHtml, picturePanel } from './sessionPicture.js';
 import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
 import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';
@@ -351,6 +352,13 @@ export function onAction(act, data) {
       });
       break;
     }
+    case 'picture':
+      Promise.resolve(choosePicture(data.val)).then((st) => {
+        S.ui.refreshPanel();
+        if (st === 'unavailable') S.ui.toast(tr('Image améliorée indisponible pour cette source'), 4500);
+      });
+      break;
+    case 'picture-compare': S.ui.closePanel(true); openCompare(); break;
     case 'whoauto': toggleWhoAuto(); S.ui.refreshPanel(); break;
     case 'chapters': toggleChapters(); break;
     case 'thumbs': storeSet(THUMBS_KEY, storeGet(THUMBS_KEY) === '0' ? '1' : '0'); S.thumbs.cancel(); cancelAddonThumb(); S.ui.refreshPanel(); break;
@@ -472,6 +480,7 @@ export function panelData(name) {
       miniAvailable: canMinimize(), miniOnExit: miniOnExitEnabled(storeGet(MINI_ON_EXIT_KEY)),
       canMark: markAllowed(p),
       night: nightStored(), nightState: p.engine.nightState ? p.engine.nightState() : 'off',
+      pictureHtml: pictureHtml(picturePanel(p)),
     };
   }
   if (name === 'episodes') {
@@ -532,6 +541,8 @@ export function onKey(e) {
   // Panneau et bandeau du salon : Échap y replie d'abord leur menu (ou rend le focus), et leurs cases et boutons radio gardent
   // Espace et les flèches. Sans cela, Échap quittait le lecteur, donc le salon.
   if (t && t.closest('.lp-party, .ps-band') && (e.key === 'Escape' || t.closest('input:not([type="text"]), select'))) return;
+  // Comparer avant / après : Échap le referme sans quitter le lecteur.
+  if (e.key === 'Escape' && isComparing()) { e.preventDefault(); e.stopImmediatePropagation(); closeCompare(); return; }
   // Recherche d'épisode : Échap referme le champ (et vide le filtre) sans fermer le panneau (ODY-202).
   if (e.key === 'Escape' && t && t.closest('.lp-search')) { e.preventDefault(); e.stopImmediatePropagation(); onAction('ep-search'); return; }
   // Mini-lecteur : aucun raccourci global, sauf « I » pour agrandir (jamais pendant une saisie).
