@@ -56,6 +56,13 @@ glib = "0.18"
 winapi = { version = "0.3.9", features = ["unknwnbase", "guiddef", "minwindef", "winerror", "dxgitype", "ntdef", "fileapi", "ntdef", "winbase", "winuser", "jobapi2", "handleapi", "libloaderapi", "d3d11", "d3dcommon", "dxgi", "dxgiformat", "dxgitype", "wingdi"] }
 winreg = "0.52"
 
+# Modèle embarqué dans l'APK (models.rs), lu par l'AssetManager : mêmes versions que la coque Tauri.
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+ndk = "0.9"
+ndk-context = "0.1"
+ndk-sys = "0.6"
+
 [dev-dependencies]
 serde_test = "1.0"
 

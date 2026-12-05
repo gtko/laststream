@@ -14,7 +14,7 @@ const scope = self as unknown as {
 };
 
 export type WorkerRequest =
-  | { type: 'prepare' }
+  | { type: 'prepare'; model?: ArrayBuffer }
   | { type: 'embed'; id: number; rgba: Uint8ClampedArray };
 
 export type WorkerReply =
@@ -25,11 +25,15 @@ export type WorkerReply =
 
 let session: Promise<ort.InferenceSession> | null = null;
 
-function prepare(): Promise<ort.InferenceSession> {
+/** `model` : modèle livré avec l'app (lu par le fil de l'interface) ; sinon téléchargé ou repris du cache. */
+function prepare(model?: ArrayBuffer): Promise<ort.InferenceSession> {
   if (!session) {
     ort.env.wasm.numThreads = 1; // sans isolation cross-origin, pas de threads
     ort.env.wasm.wasmPaths = { wasm: wasmUrl, mjs: glueUrl };
-    session = loadSensitiveModel((loaded, total) => scope.postMessage({ type: 'progress', loaded, total }))
+    const bytes = model
+      ? Promise.resolve(new Uint8Array(model))
+      : loadSensitiveModel((loaded, total) => scope.postMessage({ type: 'progress', loaded, total }));
+    session = bytes
       .then((bytes) => ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }));
     session.catch(() => { session = null; });
   }
@@ -50,7 +54,7 @@ async function embed(rgba: Uint8ClampedArray): Promise<Float32Array> {
 scope.onmessage = (e) => {
   const req = e.data;
   if (req.type === 'prepare') {
-    prepare().then(() => scope.postMessage({ type: 'ready' }), (err) => scope.postMessage({ type: 'error', id: 0, error: String(err && err.message || err) }));
+    prepare(req.model).then(() => scope.postMessage({ type: 'ready' }), (err) => scope.postMessage({ type: 'error', id: 0, error: String(err && err.message || err) }));
     return;
   }
   const t0 = performance.now();
