@@ -23,7 +23,7 @@
     "tv:health": "tsx scripts/tv-health-check.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "stripe:setup": "tsx scripts/stripe-setup.ts",
-    "lint": "eslint --cache --cache-location node_modules/.cache/eslint/ .",
+    "lint": "oxlint --deny-warnings .",
     "knip": "knip",
     "bundle": "node scripts/bundle.mjs"
   },
@@ -38,15 +38,11 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.4.4",
     "@cloudflare/workers-types": "^5.20261018.1",
-    "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.5",
     "esbuild": "^0.28.2",
-    "eslint": "^10.13.0",
-    "globals": "^17.13.0",
     "knip": "6.42.1",
     "tsx": "^4.23.15",
     "typescript": "7.0.2",
-    "typescript-eslint": "^8.71.2",
     "vitest": "5.0.5",
     "wrangler": "4.151.1"
   }
