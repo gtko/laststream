@@ -1,2 +1,6 @@
 # Dépendances et sorties de build de chaque projet : voir aussi les .gitignore de apps/* et services/*.
 node_modules/
+.claude/
+.video-beta/
+.env
+.DS_Store
