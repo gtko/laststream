@@ -113,6 +113,9 @@ jobs:
         echo "Identité de signature : $identity"
         echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
         echo "signed=true" >> "$GITHUB_OUTPUT"
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.4
     - name: Build the app
       working-directory: apps/tauri
       env:
@@ -124,7 +127,7 @@ jobs:
         APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       run: |
         set -euo pipefail
-        npm ci --ignore-scripts
+        bun install --frozen-lockfile --ignore-scripts
         config=src-tauri/target/mpv-stage/frameworks.json
         if [ "$SIGNED" = "true" ]; then
           # Bibliothèques mpv + identité Developer ID, runtime renforcé et droits (une seule configuration fusionnée).
@@ -227,10 +230,13 @@ jobs:
         mkdir -p apps/tauri/src-tauri/target/mpv-win
         unzip -o -j apps/tauri/mpv/libmpv-2_x64.zip "*libmpv-2.dll" -d apps/tauri/src-tauri/target/mpv-win
         test -s apps/tauri/src-tauri/target/mpv-win/libmpv-2.dll
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.4
     - name: Build the installer
       working-directory: apps/tauri
       run: |
-        npm ci --ignore-scripts
+        bun install --frozen-lockfile --ignore-scripts
         # Modèle de floutage (LAST-1736) embarqué s'il est publié (release models-sensitive-v1), sinon téléchargé par l'app.
         bash scripts/fetch-models.sh src-tauri/target/bundled-models
         model=tinyclip40-vision-int8.onnx.gz
@@ -291,12 +297,15 @@ jobs:
     - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       with:
         workspaces: apps/tauri/src-tauri
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.4
     - name: Build the packages
       working-directory: apps/tauri
       env:
         APPIMAGE_EXTRACT_AND_RUN: '1'
       run: |
-        npm ci --ignore-scripts
+        bun install --frozen-lockfile --ignore-scripts
         npx tauri build --bundles appimage,deb
     - name: Name the files, build and sign the feed
       env:

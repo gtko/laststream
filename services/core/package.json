@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.5",
-    "@laststream/protocol": "file:../../packages/protocol",
+    "@laststream/protocol": "workspace:*",
     "@sentry/cloudflare": "^11.4.0",
     "hono": "^4.13.13",
     "undici": "^7.30.1",
@@ -43,11 +43,11 @@
     "esbuild": "^0.28.2",
     "eslint": "^10.13.0",
     "globals": "^17.13.0",
-    "knip": "6.41.0",
+    "knip": "6.42.1",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.3",
+    "typescript": "7.0.2",
     "typescript-eslint": "^8.71.2",
-    "vitest": "^5.0.5",
-    "wrangler": "^4.151.1"
+    "vitest": "5.0.5",
+    "wrangler": "4.151.1"
   }
 }

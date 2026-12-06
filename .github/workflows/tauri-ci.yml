@@ -45,11 +45,14 @@ jobs:
       run: cargo clippy --locked -- -D warnings -A clippy::new-without-default
     - name: Tests
       run: cargo test --locked
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.4
     - name: Script tests (bridge.js in a simulated WebView2, capacitor.js, update feed and its signature)
       working-directory: apps/tauri
       run: |
-        npm ci --ignore-scripts
-        node --test scripts/*.test.mjs
+        bun install --frozen-lockfile --ignore-scripts
+        npm test
     - name: Build the Linux packages (AppImage, .deb)
       working-directory: apps/tauri
       env:
@@ -97,12 +100,15 @@ jobs:
       run: cargo clippy --locked --target aarch64-linux-android -- -D warnings
       env:
         NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.2.12479018
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.4
     - name: Build the APK
       working-directory: apps/tauri
       env:
         NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.2.12479018
       run: |
-        npm ci --ignore-scripts
+        bun install --frozen-lockfile --ignore-scripts
         # Erreur réseau de Gradle (portail de plugins) : jusqu'à 3 essais (scripts/retry-network.sh).
         bash scripts/retry-network.sh npx tauri android build --target aarch64 --target armv7 --apk
     # Version Google Play (-PlsStore=play) : l'AAB se construit et ne demande pas REQUEST_INSTALL_PACKAGES (signé ici avec la
@@ -160,12 +166,15 @@ jobs:
     # Tests liés à la libmpv de Homebrew (chemin absolu) : la copie préparée (@rpath) ne se trouve que dans le paquet.
     - name: Tests
       run: cargo test --locked
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.4
     - name: Build the app (.app, .dmg)
       working-directory: apps/tauri
       env:
         LASTSTREAM_MPV_LIB_DIR: ${{ github.workspace }}/apps/tauri/src-tauri/target/mpv-stage
       run: |
-        npm ci --ignore-scripts
+        bun install --frozen-lockfile --ignore-scripts
         # hdiutil échoue parfois sur les runners macOS (« create failed - Resource busy ») : nouvel essai, la compilation
         # reste en cache et seul l'empaquetage est refait.
         for attempt in 1 2 3; do
@@ -228,11 +237,14 @@ jobs:
       working-directory: apps/tauri
       shell: bash
       run: node --test scripts/tauri-feed.test.mjs scripts/windows-manifest.test.mjs
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.4
     - name: Build the installer (NSIS)
       working-directory: apps/tauri
       shell: bash
       run: |
-        npm ci --ignore-scripts
+        bun install --frozen-lockfile --ignore-scripts
         # Modèle de floutage (LAST-1736) embarqué s'il est publié (release models-sensitive-v1), sinon téléchargé par l'app.
         bash scripts/fetch-models.sh src-tauri/target/bundled-models
         model=tinyclip40-vision-int8.onnx.gz
