@@ -94,8 +94,13 @@ describe('flux d’activité : préférences et relations de S2', () => {
     });
     await relation(cast.bob, cast.alice.pid, { hideActivity: true });
     await relation(cast.alice, cast.bob.pid, { hideActivity: true });
-    const friends = (await as<{ friends: { pid: string; watching?: { title: string } }[] }>(app, cast.alice, 'GET', '/user/social/friends')).body.friends;
-    expect(friends.find((friend) => friend.pid === cast.bob.pid)?.watching?.title).toBe('Film');
+    const friends = (await as<{ friends: { pid: string; watching?: { title: string }; hideActivity?: boolean }[] }>(app, cast.alice, 'GET', '/user/social/friends')).body.friends;
+    const bobView = friends.find((friend) => friend.pid === cast.bob.pid);
+    expect(bobView?.watching?.title).toBe('Film');
+    expect(bobView?.hideActivity).toBe(true);
+    await relation(cast.alice, cast.bob.pid, { hideActivity: false });
+    const after = (await as<{ friends: { pid: string; hideActivity?: boolean }[] }>(app, cast.alice, 'GET', '/user/social/friends')).body.friends;
+    expect(after.find((friend) => friend.pid === cast.bob.pid)?.hideActivity).toBeUndefined();
   });
 
   it('muted (posé par bob sur alice) retire l’activité d’alice de son flux', async () => {

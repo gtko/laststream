@@ -5,6 +5,7 @@ import {
   beforeSendFilter,
   beforeSendTransactionFilter,
   isExpectedError,
+  runWithWorkerOrigin,
   scrubHeaders,
   scrubText,
   scrubUrl,
@@ -86,6 +87,24 @@ describe('scrubUrl : hôtes hors du Worker', () => {
   it('sans origine de Worker enregistrée : aucune URL absolue ne garde son chemin', () => {
     setWorkerOrigin(undefined);
     expect(scrubUrl(`${HOST}/stream/movie/tt1.json`)).toBe('[host]');
+  });
+
+  it('runWithWorkerOrigin isole deux requêtes concurrentes sans écrasement croisé', async () => {
+    setWorkerOrigin(undefined);
+    const originA = 'https://a.example.test';
+    const originB = 'https://b.example.test';
+    const [resA, resB] = await Promise.all([
+      runWithWorkerOrigin(originA, async () => {
+        await new Promise((r) => setTimeout(r, 15));
+        return [scrubUrl(`${originA}/stream/1`), scrubUrl(`${originB}/stream/2`)];
+      }),
+      runWithWorkerOrigin(originB, async () => {
+        await new Promise((r) => setTimeout(r, 5));
+        return [scrubUrl(`${originA}/stream/1`), scrubUrl(`${originB}/stream/2`)];
+      }),
+    ]);
+    expect(resA).toEqual([`${originA}/stream/1`, '[host]']);
+    expect(resB).toEqual(['[host]', `${originB}/stream/2`]);
   });
 
   it('URL relative au schéma (« //hôte ») : traitée comme une URL https', () => {

@@ -29,5 +29,21 @@
     "no-control-regex": "off",
     "unicorn/no-useless-spread": "off",
     "unicorn/no-new-array": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/**/*.ts"
+      ],
+      "jsPlugins": [
+        {
+          "name": "laststream",
+          "specifier": "./scripts/eslint-html-sink.mjs"
+        }
+      ],
+      "rules": {
+        "laststream/no-html-sink": "error"
+      }
+    }
+  ]
 }

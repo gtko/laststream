@@ -1,5 +1,5 @@
 import type { FriendRequest, FriendView, MediaRef, Message, Note } from './socialV2Api';
-import type { ActivityItem, EveningEvent, Poll, Reaction } from './socialV3Api';
+import type { ActivityItem, EveningEvent, PartyInviteSender, Poll, Reaction } from './socialV3Api';
 
 /* Canal temps réel du Social v2 et v3 : une WebSocket par profil actif (ticket à 60 s, même mécanisme que les salons).
  * Ping toutes les 25 s, attente de pong (10 s), reconnexion avec backoff exponentiel plafonné à 60 s, avec gigue. Tant que
@@ -41,7 +41,7 @@ export type LiveEvent =
   | { t: 'list'; listId: string }
   | { t: 'join_request'; from: FriendView }
   | { t: 'join_answer'; pid: string; accept: boolean; partyId?: string }
-  | { t: 'party_invite'; from: FriendView; partyId: string; title: string }
+  | { t: 'party_invite'; from: PartyInviteSender; partyId: string; title: string }
   | { t: 'activity'; item: ActivityItem }
   /** Trame d'une soirée planifiée (LAST-198) : l'évènement est discriminé par son propre `type`. */
   | { t: 'evening'; event: EveningEvent };
@@ -189,8 +189,9 @@ export function parseLiveEvent(data: unknown): LiveEvent | null {
         ? { t: 'join_answer', pid: v.pid, accept: v.accept, partyId: v.partyId }
         : { t: 'join_answer', pid: v.pid, accept: v.accept };
     case 'party_invite':
-      return hasPid(v.from) && typeof v.partyId === 'string' && typeof v.title === 'string'
-        ? { t: 'party_invite', from: v.from as unknown as FriendView, partyId: v.partyId, title: v.title } : null;
+      return isRec(v.from) && typeof v.from.pid === 'string' && isRec(v.from.handle) && typeof v.from.handle.full === 'string'
+        && typeof v.from.avatarColor === 'string' && typeof v.partyId === 'string' && typeof v.title === 'string'
+        ? { t: 'party_invite', from: v.from as unknown as PartyInviteSender, partyId: v.partyId, title: v.title } : null;
     case 'activity':
       return isRec(v.item) && typeof v.item.id === 'string' ? { t: 'activity', item: v.item as unknown as ActivityItem } : null;
     case 'evening':

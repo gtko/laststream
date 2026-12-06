@@ -94,6 +94,7 @@ export function openClipView(d: ClipDeps): ClipViewApi {
   const titles = el('div', 'lp-clip-titles');
   titles.append(el('h2', 'lp-clip-t', tr('Créer un clip')), el('p', 'lp-clip-sub', tr('{title} · {max} s maximum', { title: d.title, max: CLIP_MAX })));
   const xBtn = el('button', 'lp-clip-x', null, { type: 'button', 'aria-label': tr('Fermer') });
+  // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
   xBtn.innerHTML = SVG.close;
   xBtn.addEventListener('click', () => close());
   head.append(titles, xBtn);
@@ -228,6 +229,7 @@ export function openClipView(d: ClipDeps): ClipViewApi {
     ui.len = el('span', 'lp-clip-len');
     info.append(ui.label, ui.len);
     const prev = el('button', 'lp-clip-btn is-ghost', null, { type: 'button' });
+    // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
     prev.innerHTML = SVG.play;
     prev.append(document.createTextNode(' ' + tr('Aperçu')));
     prev.addEventListener('click', () => d.preview(st.range));
@@ -253,6 +255,7 @@ export function openClipView(d: ClipDeps): ClipViewApi {
     const acts = el('div', 'lp-clip-acts');
     if (d.sendToFriend) {
       const fr = el('button', 'lp-clip-btn is-ghost', null, { type: 'button' });
+      // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
       fr.innerHTML = SVG.friend;
       fr.append(document.createTextNode(' ' + tr('Envoyer ce moment à un ami')));
       fr.addEventListener('click', () => { const go = d.sendToFriend; close(); go?.(); });
@@ -375,6 +378,7 @@ export function openClipView(d: ClipDeps): ClipViewApi {
     const acts = el('div', 'lp-clip-acts is-col');
     if (canShare && file) {
       const sh = el('button', 'lp-clip-btn is-main', null, { type: 'button' });
+      // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
       sh.innerHTML = SVG.share;
       sh.append(document.createTextNode(' ' + tr('Partager')));
       sh.addEventListener('click', () => {
@@ -385,6 +389,7 @@ export function openClipView(d: ClipDeps): ClipViewApi {
       acts.append(sh);
     }
     const sv = el('button', 'lp-clip-btn ' + (canShare ? 'is-ghost' : 'is-main'), null, { type: 'button' });
+    // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
     sv.innerHTML = SVG.save;
     sv.append(document.createTextNode(' ' + tr('Enregistrer')));
     sv.addEventListener('click', save);

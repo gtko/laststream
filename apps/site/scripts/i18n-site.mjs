@@ -16,9 +16,9 @@
  */
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const SITE = new URL('..', import.meta.url).pathname;
+const SITE = fileURLToPath(new URL('..', import.meta.url));
 const PUB = join(SITE, 'public');
 const I18N = join(SITE, 'i18n');
 const ORIGIN = 'https://laststream.app';

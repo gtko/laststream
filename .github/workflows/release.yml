@@ -262,7 +262,7 @@ jobs:
         restore-keys: gradle-${{ runner.os }}-
     - name: Rust Android targets
       run: rustup target add aarch64-linux-android armv7-linux-androideabi
-    - uses: Swatinem/rust-cache@v2
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       with:
         workspaces: apps/tauri/src-tauri
     # Cle de signature stable (signingConfigs.publish, -PlsKeystore) : la meme a chaque release, sinon Android refuse la mise a jour.
@@ -288,7 +288,7 @@ jobs:
         ORG_GRADLE_PROJECT_lsKeystore: ${{ runner.temp }}/ls-signing.keystore
         ORG_GRADLE_PROJECT_lsModels: ${{ runner.temp }}/bundled-models
       run: |
-        npm ci
+        npm ci --ignore-scripts
         # Modèle de floutage (LAST-1736) dans les assets de l'APK s'il est publié, sinon téléchargé par l'app.
         bash scripts/fetch-models.sh "$ORG_GRADLE_PROJECT_lsModels"
         bash scripts/retry-network.sh npx tauri android build --target aarch64 --target armv7 --apk
@@ -391,7 +391,7 @@ jobs:
     - name: Rust Android targets
       if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
       run: rustup target add aarch64-linux-android armv7-linux-androideabi
-    - uses: Swatinem/rust-cache@v2
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       if: ${{ env.HAS_UPLOAD_KEY == 'true' }}
       with:
         workspaces: apps/tauri/src-tauri
@@ -419,7 +419,7 @@ jobs:
         ORG_GRADLE_PROJECT_lsUploadKeyAlias: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
         ORG_GRADLE_PROJECT_lsUploadKeyPassword: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
       run: |
-        npm ci
+        npm ci --ignore-scripts
         bash scripts/fetch-models.sh "$ORG_GRADLE_PROJECT_lsModels"
         bash scripts/retry-network.sh npx tauri android build --target aarch64 --target armv7 --aab
     # Garde-fous : un seul AAB, signé (jarsigner), sans la permission d'installation de paquets.
@@ -445,7 +445,7 @@ jobs:
         retention-days: 30
     - name: Send the AAB to the Play internal track (draft)
       if: ${{ env.HAS_UPLOAD_KEY == 'true' && env.HAS_SERVICE_ACCOUNT == 'true' }}
-      uses: r0adkll/upload-google-play@v1
+      uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
       with:
         serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         packageName: com.laststream.app

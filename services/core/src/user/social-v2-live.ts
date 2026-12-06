@@ -1,4 +1,4 @@
-import type { EveningEvent } from '@laststream/protocol/social';
+import type { EveningEvent, PartyInviteSender } from '@laststream/protocol/social';
 import type { ActivityItem } from './social-v2-activity.js';
 import type { SocialEvent } from './social-v2-events.js';
 import {
@@ -70,7 +70,7 @@ export type LiveFrame =
   | { t: 'typing'; conv: string; pid: string }
   | { t: 'join_request'; from: FriendView }
   | { t: 'join_answer'; pid: string; accept: boolean; partyId?: string }
-  | { t: 'party_invite'; from: { pid: string; handle: Handle; avatarColor: string; avatar?: string }; partyId: string; title: string }
+  | { t: 'party_invite'; from: PartyInviteSender; partyId: string; title: string }
   | { t: 'activity'; item: ActivityItem }
   /** Soirées : la trame est l'`EveningEvent` du protocole, discriminée par `type` (et non `t`). */
   | EveningEvent;
@@ -98,6 +98,7 @@ function subjectOut(view: SubjectView): SubjectView {
 function friendOut(view: FriendView): FriendView {
   const out: FriendView = { ...subjectOut(view), household: view.household === true, favorite: view.favorite === true, muted: view.muted === true };
   if (view.nickname !== undefined) out.nickname = view.nickname;
+  if (view.hideActivity === true) out.hideActivity = true;
   return out;
 }
 

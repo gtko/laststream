@@ -35,7 +35,7 @@ jobs:
       run: |
         sudo apt-get update -qq
         sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libmpv-dev pkg-config
-    - uses: Swatinem/rust-cache@v2
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       with:
         workspaces: apps/tauri/src-tauri
     - name: Format
@@ -48,7 +48,7 @@ jobs:
     - name: Script tests (bridge.js in a simulated WebView2, capacitor.js, update feed and its signature)
       working-directory: apps/tauri
       run: |
-        npm ci
+        npm ci --ignore-scripts
         node --test scripts/*.test.mjs
     - name: Build the Linux packages (AppImage, .deb)
       working-directory: apps/tauri
@@ -90,7 +90,7 @@ jobs:
         restore-keys: gradle-${{ runner.os }}-
     - name: Rust Android targets
       run: rustup target add aarch64-linux-android armv7-linux-androideabi
-    - uses: Swatinem/rust-cache@v2
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       with:
         workspaces: apps/tauri/src-tauri
     - name: Clippy (Android)
@@ -102,7 +102,7 @@ jobs:
       env:
         NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.2.12479018
       run: |
-        npm ci
+        npm ci --ignore-scripts
         # Erreur réseau de Gradle (portail de plugins) : jusqu'à 3 essais (scripts/retry-network.sh).
         bash scripts/retry-network.sh npx tauri android build --target aarch64 --target armv7 --apk
     # Version Google Play (-PlsStore=play) : l'AAB se construit et ne demande pas REQUEST_INSTALL_PACKAGES (signé ici avec la
@@ -148,7 +148,7 @@ jobs:
         fetch-depth: 1
         persist-credentials: false
     # Cache restauré avant la préparation de libmpv : la restauration remplace target/.
-    - uses: Swatinem/rust-cache@v2
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       with:
         workspaces: apps/tauri/src-tauri
     - name: mpv (Homebrew)
@@ -165,7 +165,7 @@ jobs:
       env:
         LASTSTREAM_MPV_LIB_DIR: ${{ github.workspace }}/apps/tauri/src-tauri/target/mpv-stage
       run: |
-        npm ci
+        npm ci --ignore-scripts
         # hdiutil échoue parfois sur les runners macOS (« create failed - Resource busy ») : nouvel essai, la compilation
         # reste en cache et seul l'empaquetage est refait.
         for attempt in 1 2 3; do
@@ -207,7 +207,7 @@ jobs:
         fetch-depth: 1
         persist-credentials: false
     # Cache restauré avant la préparation de libmpv : la restauration remplace target/.
-    - uses: Swatinem/rust-cache@v2
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       with:
         workspaces: apps/tauri/src-tauri
     - name: libmpv (Git LFS)
@@ -232,7 +232,7 @@ jobs:
       working-directory: apps/tauri
       shell: bash
       run: |
-        npm ci
+        npm ci --ignore-scripts
         # Modèle de floutage (LAST-1736) embarqué s'il est publié (release models-sensitive-v1), sinon téléchargé par l'app.
         bash scripts/fetch-models.sh src-tauri/target/bundled-models
         model=tinyclip40-vision-int8.onnx.gz

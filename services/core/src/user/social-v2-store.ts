@@ -89,6 +89,7 @@ export interface FriendView extends SubjectView {
   favorite: boolean;
   nickname?: string;
   muted: boolean;
+  hideActivity?: boolean;
 }
 
 /** Préférences d'un profil (contrat SocialPrefs, S2). */
@@ -1296,6 +1297,7 @@ export class SocialV2Store {
       muted: relation !== undefined && Number(relation.muted) === 1,
     };
     if (relation?.nickname) out.nickname = relation.nickname;
+    if (relation !== undefined && Number(relation.hide_activity) === 1) out.hideActivity = true;
     if (!this.activityVisibleTo(row.pid, viewerPid)) {
       delete out.watching;
       delete out.lastSeen;

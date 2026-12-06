@@ -19,6 +19,9 @@ describe('parseLiveEvent (v3)', () => {
     expect(parseLiveEvent({ t: 'join_answer', pid: 'p2', accept: false })).toEqual({ t: 'join_answer', pid: 'p2', accept: false });
     expect(parseLiveEvent({ t: 'party_invite', from: friend, partyId: 'pty2', title: 'Dune' }))
       .toEqual({ t: 'party_invite', from: friend, partyId: 'pty2', title: 'Dune' });
+    const minimalSender = { pid: 'p2', handle: { name: 'Zoe', tag: '2345', full: 'Zoe#2345' }, avatarColor: '#a00' };
+    expect(parseLiveEvent({ t: 'party_invite', from: minimalSender, partyId: 'pty3', title: 'Alien' }))
+      .toEqual({ t: 'party_invite', from: minimalSender, partyId: 'pty3', title: 'Alien' });
     const item = { id: 'a1', pid: 'p2', handle: friend.handle, avatarColor: '#a00', kind: 'started', media: { type: 'movie', tmdbId: 603, title: 'Matrix' }, at: 5 };
     expect(parseLiveEvent({ t: 'activity', item })).toEqual({ t: 'activity', item });
   });
@@ -36,6 +39,7 @@ describe('parseLiveEvent (v3)', () => {
     expect(parseLiveEvent({ t: 'join_request', from: { handle: friend.handle } })).toBeNull();
     expect(parseLiveEvent({ t: 'join_answer', pid: 'p2', accept: 'oui' })).toBeNull();
     expect(parseLiveEvent({ t: 'party_invite', from: friend, partyId: 'pty2' })).toBeNull();
+    expect(parseLiveEvent({ t: 'party_invite', from: { pid: 'p2' }, partyId: 'pty2', title: 'Dune' })).toBeNull();
     expect(parseLiveEvent({ t: 'activity', item: 'a1' })).toBeNull();
   });
 });

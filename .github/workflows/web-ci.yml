@@ -41,7 +41,7 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
 
       - name: Installer les dépendances
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # Incrémental : le cache tsc est écrit dans node_modules/.cache.
       - name: Typecheck
@@ -88,7 +88,7 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
 
       - name: Installer les dépendances
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # PR : seuls les tests liés aux fichiers modifiés (vitest relance tout si la config ou package.json changent).
       - name: Tests sur PR (fichiers concernés)
