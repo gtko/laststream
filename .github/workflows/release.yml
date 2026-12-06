@@ -298,7 +298,7 @@ jobs:
         bun install --frozen-lockfile --ignore-scripts
         # Modèle de floutage (LAST-1736) dans les assets de l'APK s'il est publié, sinon téléchargé par l'app.
         bash scripts/fetch-models.sh "$ORG_GRADLE_PROJECT_lsModels"
-        bash scripts/retry-network.sh npx tauri android build --target aarch64 --target armv7 --apk
+        bash scripts/retry-network.sh bunx tauri android build --target aarch64 --target armv7 --apk
     # Garde-fou : l'APK doit porter le certificat du keystore, sinon les téléphones refusent la mise à jour.
     - name: Check the APK signing certificate
       run: |
@@ -433,7 +433,7 @@ jobs:
       run: |
         bun install --frozen-lockfile --ignore-scripts
         bash scripts/fetch-models.sh "$ORG_GRADLE_PROJECT_lsModels"
-        bash scripts/retry-network.sh npx tauri android build --target aarch64 --target armv7 --aab
+        bash scripts/retry-network.sh bunx tauri android build --target aarch64 --target armv7 --aab
     # Garde-fous : un seul AAB, signé (jarsigner), sans la permission d'installation de paquets.
     - name: Check and rename the AAB
       if: ${{ env.HAS_UPLOAD_KEY == 'true' }}

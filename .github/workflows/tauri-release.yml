@@ -141,7 +141,7 @@ jobs:
         # hdiutil échoue parfois sur les runners macOS (« create failed - Resource busy ») : nouvel essai, la compilation
         # reste en cache et seul l'empaquetage est refait.
         for attempt in 1 2 3; do
-          npx tauri build --bundles app,dmg --config "$config" && break
+          bunx tauri build --bundles app,dmg --config "$config" && break
           [ "$attempt" -lt 3 ] || exit 1
           echo "::warning::Empaquetage macOS échoué (essai $attempt), nouvel essai"
           sleep 15
@@ -244,7 +244,7 @@ jobs:
         if [ -s "src-tauri/target/bundled-models/models/$model" ]; then
           resources="$resources,\"target/bundled-models/models/$model\":\"models/$model\""
         fi
-        npx tauri build --bundles nsis --config "{\"bundle\":{\"resources\":{$resources}}}"
+        bunx tauri build --bundles nsis --config "{\"bundle\":{\"resources\":{$resources}}}"
     - name: Name the installer, build and sign the feed
       env:
         LASTSTREAM_UPDATE_SIGNING_KEY: ${{ secrets.LASTSTREAM_UPDATE_SIGNING_KEY }}
@@ -306,7 +306,7 @@ jobs:
         APPIMAGE_EXTRACT_AND_RUN: '1'
       run: |
         bun install --frozen-lockfile --ignore-scripts
-        npx tauri build --bundles appimage,deb
+        bunx tauri build --bundles appimage,deb
     - name: Name the files, build and sign the feed
       env:
         LASTSTREAM_UPDATE_SIGNING_KEY: ${{ secrets.LASTSTREAM_UPDATE_SIGNING_KEY }}
