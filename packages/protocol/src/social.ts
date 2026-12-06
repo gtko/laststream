@@ -66,10 +66,15 @@ export interface FriendView {
   favorite: boolean;
   nickname?: string;
   muted: boolean;
+  /** Masquage de l'activité de cet ami posé par le profil agissant (`PUT /friends/:pid/relation`). Présent quand `true`. */
+  hideActivity?: boolean;
 }
 
 /** Fiche ami (contrat v3) : même forme que `FriendView`, qui porte déjà les réglages de relation côté serveur. */
 export type FriendV3 = FriendView;
+
+/** Expéditeur minimal d'une invitation à un salon de visionnage (`party_invite` sur `/user/social/live`). */
+export type PartyInviteSender = Pick<FriendView, 'pid' | 'handle' | 'avatarColor' | 'avatar'>;
 
 // ---- Accueil social (`/user/social/home/*`) ----
 

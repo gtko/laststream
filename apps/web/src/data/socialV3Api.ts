@@ -1,7 +1,7 @@
 import { SOCIAL, social, withQuery } from './socialHttp';
 import { call, type MediaKind } from './userApi';
 import type {
-  ActivityItem, ConversationV3, CustomStatus, FriendView, GroupConversation, Handle, ListDetail, ListSummary, MessageKind,
+  ActivityItem, ConversationV3, CustomStatus, FriendV3, GroupConversation, Handle, ListDetail, ListSummary, MessageKind,
   MessageV3, MissedSummary, MomentRef, MyShareLink, NotifyPrefs, Poll, PartyRef, ProfileBanner, ProfileFavorite,
   Reaction, ShareLinkCreated, ShareLinkView, SocialPrefs, SocialProfile, TitleRef,
   HomeProgressResponse, HomeRecommendationsResponse, HomeWatchingResponse, RecommendationInput,
@@ -17,7 +17,7 @@ import type {
  * restent ici. */
 
 export type {
-  ActivityItem, ConversationV3, GroupConversation, ListDetail, ListSummary, MessageV3, MissedSummary, MyShareLink, Poll, PlaybackSocial, Reaction,
+  ActivityItem, ConversationV3, FriendV3, GroupConversation, ListDetail, ListSummary, MessageV3, MissedSummary, MyShareLink, PartyInviteSender, Poll, PlaybackSocial, Reaction,
   ShareLinkCreated, ShareLinkView, SocialPrefs, SocialProfile,
   HomeProgressResponse, HomeRecommendationsResponse, HomeWatchingResponse, RecommendationInput,
   CreateEveningBody, Evening, EveningEvent, EveningPage, EveningResponse, UpdateEveningBody,
@@ -41,8 +41,6 @@ export const DEFAULT_PREFS: SocialPrefs = {
   notify: { messages: true, requests: true, parties: true, friendStarts: false, vibrate: false, sound: false },
 };
 
-/** Fiche ami v3 : `FriendView` plus `hideActivity`, lu par l'interface et absent du protocole (voir la note de la réponse). */
-export type FriendV3 = FriendView & { hideActivity?: boolean };
 /** `PUT /friends/:pid/relation` : `nickname` ≤ 32 caractères, `null` pour l'effacer. */
 export type RelationPatch = { favorite?: boolean; nickname?: string | null; muted?: boolean; hideActivity?: boolean };
 export type BlockedPerson = { pid: string; handle: Handle };
