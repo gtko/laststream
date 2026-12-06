@@ -74,7 +74,7 @@ describe('getTitleVariants : TMDB (en-US, fr-FR, original)', () => {
     expect(urls).toContain(`${API}/movie/693134?language=fr-FR`);
     expect(urls.some((url) => url.includes(TOKEN))).toBe(false);
     const init = mock.mock.calls[0]?.[1];
-    expect((init?.headers as Record<string, string>).Authorization).toBe(`Bearer ${TOKEN}`);
+    expect((init?.headers as Record<string, string> | undefined)?.Authorization).toBe(`Bearer ${TOKEN}`);
   });
 
   it('série : name et original_name (dédupliqués), année de première diffusion', async () => {

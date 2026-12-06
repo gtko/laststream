@@ -9,5 +9,7 @@
   ],
   "project": ["src/**/*.ts", "scripts/**/*.{ts,mjs}", "tests/**/*.ts", "tests-workers/**/*.ts"],
   // `cloudflare:workers` est un module virtuel fourni par le runtime Workers, pas un paquet npm (knip le nomme « cloudflare »).
-  "ignoreDependencies": ["cloudflare"]
+  "ignoreDependencies": ["cloudflare"],
+  // `oxlint` est installé à la racine du workspace Bun (package.json racine).
+  "ignoreBinaries": ["oxlint"]
 }

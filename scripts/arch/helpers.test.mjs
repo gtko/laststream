@@ -1,0 +1,249 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import {
+  assertExactRatchet,
+  evaluateRatchet,
+  extractLocalStorageKeys,
+  extractStaticImports,
+  findForbiddenNodeImports,
+  findInterDomainSCCs,
+  findTarjanSCCs,
+  findUnpinnedWorkflowActions,
+  hasDebridReference,
+  hasProcessEnvUsage,
+  resolveRelativeImport,
+  stripJsComments,
+} from './helpers.mjs';
+
+test('assertExactRatchet: passes on exact match, fails on new violation, fails on stale baseline', () => {
+  // Exact match passes
+  assert.doesNotThrow(() => {
+    assertExactRatchet({
+      label: 'exact',
+      actual: ['a.ts', 'b.ts'],
+      baseline: ['b.ts', 'a.ts'],
+    });
+  });
+
+  // New violation MUST fail
+  assert.throws(
+    () => {
+      assertExactRatchet({
+        label: 'new-violation',
+        actual: ['a.ts', 'b.ts', 'c.ts'],
+        baseline: ['a.ts', 'b.ts'],
+      });
+    },
+    (err) => {
+      assert.match(err.message, /NEW violation\(s\)/);
+      assert.match(err.message, /\+ c\.ts/);
+      return true;
+    },
+  );
+
+  // Stale baseline entry (debt paid down) MUST fail to force ratchet shrinkage
+  assert.throws(
+    () => {
+      assertExactRatchet({
+        label: 'stale-baseline',
+        actual: ['a.ts'],
+        baseline: ['a.ts', 'b.ts'],
+      });
+    },
+    (err) => {
+      assert.match(err.message, /STALE baseline/);
+      assert.match(err.message, /- b\.ts/);
+      return true;
+    },
+  );
+
+  // Both new and stale reported together
+  const res = evaluateRatchet({ actual: ['a.ts', 'x.ts'], baseline: ['a.ts', 'old.ts'] });
+  assert.equal(res.ok, false);
+  assert.deepEqual(res.unexpected, ['x.ts']);
+  assert.deepEqual(res.stale, ['old.ts']);
+});
+
+test('hasProcessEnvUsage: detects real usage and ignores comments and strings', () => {
+  // Clean: only in comments or strings
+  assert.equal(
+    hasProcessEnvUsage(`
+      // process.env.SECRET
+      /* multi-line
+         process.env.OTHER */
+      const doc = "never read process.env directly";
+      const tpl = \`avoid process.env\`;
+      export const x = 1;
+    `),
+    false,
+  );
+
+  // Violations
+  assert.equal(hasProcessEnvUsage('const k = process.env.API_KEY;'), true);
+  assert.equal(hasProcessEnvUsage('const k = process . env["API_KEY"];'), true);
+  assert.equal(
+    hasProcessEnvUsage(`
+      // comment
+      export function port() { return Number(process.env.PORT || 3000); }
+    `),
+    true,
+  );
+});
+
+test('findForbiddenNodeImports: catches static, dynamic, require, bare and node: prefixed imports; ignores comments', () => {
+  const forbidden = ['fs', 'fs/promises', 'child_process', 'http'];
+
+  assert.deepEqual(
+    findForbiddenNodeImports(
+      `
+      // import fs from 'node:fs';
+      /* require('child_process') */
+      import path from 'node:path';
+      export const ok = true;
+    `,
+      forbidden,
+    ),
+    [],
+  );
+
+  assert.deepEqual(
+    findForbiddenNodeImports(
+      `
+      import { readFile } from 'node:fs/promises';
+      import http from 'http';
+      const cp = require('node:child_process');
+      async function load() { return await import('fs'); }
+    `,
+      forbidden,
+    ),
+    ['fs', 'http', 'node:child_process', 'node:fs/promises'],
+  );
+});
+
+test('extractStaticImports: handles multiline, type, re-export, side-effect; ignores dynamic import() and strings', () => {
+  const src = `
+    // import fake from './commented.js';
+    import './side-effect.js';
+    import type { Foo } from './types.ts';
+    import {
+      a,
+      b,
+    } from '../ui/dom.js';
+    export * from './reexport.ts';
+    export { bar } from './named.js';
+    export const msg = "imported from './not-an-import.js'";
+    const lazy = () => import('./dynamic.js');
+    const url = import.meta.url;
+  `;
+  assert.deepEqual(extractStaticImports(src), [
+    './side-effect.js',
+    './types.ts',
+    '../ui/dom.js',
+    './reexport.ts',
+    './named.js',
+  ]);
+});
+
+test('resolveRelativeImport: resolves TS/JS extensions and index files', () => {
+  const files = new Set([
+    'apps/web/src/player/a.ts',
+    'apps/web/src/ui/dom.js',
+    'apps/web/src/data/index.ts',
+    'apps/web/src/sources/info.ts',
+  ]);
+  assert.equal(resolveRelativeImport('apps/web/src/player/a.ts', '../ui/dom.js', files), 'apps/web/src/ui/dom.js');
+  assert.equal(resolveRelativeImport('apps/web/src/player/a.ts', '../data', files), 'apps/web/src/data/index.ts');
+  assert.equal(resolveRelativeImport('apps/web/src/player/a.ts', '../sources/info.js', files), 'apps/web/src/sources/info.ts');
+  assert.equal(resolveRelativeImport('apps/web/src/player/a.ts', 'external-pkg', files), null);
+});
+
+test('findTarjanSCCs & findInterDomainSCCs: detects synthetic multi-node and inter-domain cycles, ignores DAGs and intra-domain cycles', () => {
+  // Pure DAG -> 0 SCCs
+  const dag = new Map([
+    ['a/1.ts', ['b/1.ts']],
+    ['b/1.ts', ['c/1.ts']],
+    ['c/1.ts', []],
+  ]);
+  assert.deepEqual(findTarjanSCCs(dag), []);
+
+  // Synthetic graph with:
+  // - 1 intra-domain cycle (data/a.ts <-> data/b.ts)
+  // - 1 inter-domain 3-node cycle (party/a.ts -> relay/b.ts -> player/c.ts -> party/a.ts)
+  const cyclic = new Map([
+    ['data/a.ts', ['data/b.ts']],
+    ['data/b.ts', ['data/a.ts']],
+    ['party/a.ts', ['relay/b.ts']],
+    ['relay/b.ts', ['player/c.ts']],
+    ['player/c.ts', ['party/a.ts']],
+    ['ui/d.ts', ['party/a.ts']],
+  ]);
+
+  const allSccs = findTarjanSCCs(cyclic);
+  assert.deepEqual(allSccs, [
+    ['data/a.ts', 'data/b.ts'],
+    ['party/a.ts', 'player/c.ts', 'relay/b.ts'],
+  ]);
+
+  const interDomain = findInterDomainSCCs(cyclic, (f) => f.split('/')[0]);
+  assert.equal(interDomain.length, 1);
+  assert.deepEqual(interDomain[0].domains, ['party', 'player', 'relay']);
+  assert.deepEqual(interDomain[0].files, ['party/a.ts', 'player/c.ts', 'relay/b.ts']);
+});
+
+test('extractLocalStorageKeys: detects literal and const keys, ignores comments', () => {
+  const src = `
+    // localStorage.getItem('ls_commented')
+    const LEGACY_KEY = 'ls_bad_key';
+    const GOOD_KEY = 'laststream.good';
+    localStorage.getItem(LEGACY_KEY);
+    localStorage.setItem('ls.another', '1');
+    localStorage.removeItem(GOOD_KEY);
+    localStorage.getItem('laststream.ok');
+  `;
+  const keys = extractLocalStorageKeys(src);
+  assert.deepEqual(keys, ['laststream.good', 'laststream.ok', 'ls.another', 'ls_bad_key']);
+  const nonConforming = keys.filter((k) => !k.startsWith('laststream.'));
+  assert.deepEqual(nonConforming, ['ls.another', 'ls_bad_key']);
+});
+
+test('findUnpinnedWorkflowActions: catches tag/branch/short-SHA uses: and allows 40-hex SHA and local ./ actions', () => {
+  const yaml = `
+name: CI
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: ./.github/actions/setup
+      # - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
+      - uses: actions/cache@main
+      - uses: docker/login-action@abcdef1234
+      - name: Quoted tag
+        uses: "softprops/action-gh-release@v2"
+`;
+  const violations = findUnpinnedWorkflowActions(yaml);
+  assert.deepEqual(violations, [
+    { line: 10, ref: 'actions/setup-node@v4' },
+    { line: 11, ref: 'actions/cache@main' },
+    { line: 12, ref: 'docker/login-action@abcdef1234' },
+    { line: 14, ref: 'softprops/action-gh-release@v2' },
+  ]);
+});
+
+test('hasDebridReference: catches case-insensitive alldebrid and debrid.it in code, ignores comments', () => {
+  assert.equal(hasDebridReference('// Never call AllDebrid or debrid.it from server\nexport const x = 1;'), false);
+  assert.equal(hasDebridReference('const host = "api.alldebrid.com";'), true);
+  assert.equal(hasDebridReference('const url = "https://x.DEBRID.IT/link";'), true);
+  assert.equal(hasDebridReference('const name = "AllDebrid";'), true);
+});
+
+test('stripJsComments: preserves strings containing // and /* */', () => {
+  const src = `const url = "https://example.com/*keep*/"; // strip me\n/* strip block */\nconst y = 'a//b';`;
+  const stripped = stripJsComments(src);
+  assert.match(stripped, /https:\/\/example\.com\/\*keep\*\//);
+  assert.match(stripped, /'a\/\/b'/);
+  assert.doesNotMatch(stripped, /strip me/);
+  assert.doesNotMatch(stripped, /strip block/);
+});

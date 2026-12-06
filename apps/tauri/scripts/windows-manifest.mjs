@@ -5,7 +5,7 @@
 // `version`, `versionDesc` et `files[]`, que lit deja l'updater natif (src-tauri/src/laststream_app/updater.rs, meme code que l'ancienne coque) : le meme fichier
 // sert d'endpoint et de descripteur. Aucun secret ni reseau : le script ne fait que lire et hacher des fichiers.
 import { createHash } from 'node:crypto';
-import { createReadStream, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, statSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -35,7 +35,7 @@ export function buildManifest({ name, sha256, size, notes = '', publishedAt, bas
   if (!/^[0-9a-f]{64}$/.test(sha256)) throw new Error('sha256 invalide (64 caracteres hexadecimaux minuscules attendus)');
   if (!Number.isInteger(size) || size <= 0) throw new Error('size invalide (entier > 0 attendu)');
   const base = baseUrl.replace(/\/+$/, '');
-  if (!/^https:\/\//.test(base)) throw new Error('baseUrl doit etre en https');
+  if (!base.startsWith('https://')) throw new Error('baseUrl doit etre en https');
   const url = `${base}/${name}`;
   return {
     version,

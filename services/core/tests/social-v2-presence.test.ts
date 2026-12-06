@@ -192,13 +192,13 @@ describe('lecture figée : plus « en train de regarder » après 10 minutes', (
     await beat(cast.bob, watchingNow({ paused: true }));
     expect(emitted).toHaveLength(1);
     expect(emitted[0]?.event).toMatchObject({ t: 'presence', friend: { pid: cast.bob.pid, status: 'online' } });
-    expect((emitted[0]?.event as { friend: ViewBody }).friend.watching).toBeUndefined();
+    expect((emitted[0]?.event as { friend: ViewBody } | undefined)?.friend.watching).toBeUndefined();
     vi.setSystemTime(START + IDLE + 26_000);
     await beat(cast.bob, watchingNow({ paused: true }));
     expect(emitted).toHaveLength(1);
     await beat(cast.bob, watchingNow({ paused: false }));
     expect(emitted).toHaveLength(2);
-    expect((emitted[1]?.event as { friend: ViewBody }).friend.watching?.title).toBe('Game of Thrones');
+    expect((emitted[1]?.event as { friend: ViewBody } | undefined)?.friend.watching?.title).toBe('Game of Thrones');
   });
 });
 

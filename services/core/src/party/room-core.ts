@@ -273,7 +273,7 @@ export class RoomCore {
   }
 
   private setPrep(accountId: string, prep: PrepState): void {
-    this.data.prep = { ...(this.data.prep ?? {}), [accountId]: prep };
+    this.data.prep = { ...this.data.prep, [accountId]: prep };
     this.dirty.add('room');
   }
 
@@ -394,7 +394,7 @@ export class RoomCore {
   private displaceNamesakes(member: Member): Effect[] {
     const wanted = canonicalName(member.username);
     const effects: Effect[] = [];
-    for (const guest of [...this.members.values()]) {
+    for (const guest of Array.from(this.members.values())) {
       if (guest.guest !== true || canonicalName(guest.username) !== wanted) continue;
       this.members.delete(guest.accountId);
       this.forgetTimedOut(guest.accountId);
@@ -441,7 +441,7 @@ export class RoomCore {
 
   /** Mémorise le pseudo d'un invité pour ses reconnexions, borné à GUEST_NAMES_MAX entrées (les plus anciennes sont oubliées). */
   private rememberGuest(member: Member): void {
-    const names: Record<string, string> = { ...(this.data.guestNames ?? {}) };
+    const names: Record<string, string> = { ...this.data.guestNames };
     delete names[member.accountId];
     names[member.accountId] = member.username;
     this.data.guestNames = this.trimGuestNames(names);
@@ -477,7 +477,7 @@ export class RoomCore {
     if (reserved === undefined) return;
     const now = this.clock();
     const kept: Record<string, number> = {};
-    const names = { ...(this.data.guestNames ?? {}) };
+    const names = { ...this.data.guestNames };
     let changed = false;
     for (const [key, at] of Object.entries(reserved)) {
       if (now - at < RESERVATION_MS || this.members.has(key)) {
@@ -567,10 +567,10 @@ export class RoomCore {
         .join('')
         .trimEnd()}${suffix}`;
     }
-    const names: Record<string, string> = { ...(this.data.guestNames ?? {}) };
+    const names: Record<string, string> = { ...this.data.guestNames };
     names[`${GUEST_KEY_PREFIX}${guestId}`] = name;
     this.data.guestNames = this.trimGuestNames(names);
-    this.data.guestReserved = { ...(this.data.guestReserved ?? {}), [`${GUEST_KEY_PREFIX}${guestId}`]: now };
+    this.data.guestReserved = { ...this.data.guestReserved, [`${GUEST_KEY_PREFIX}${guestId}`]: now };
     this.data.linkGuests = [...(this.data.linkGuests ?? []).filter((key) => key !== `${GUEST_KEY_PREFIX}${guestId}`), `${GUEST_KEY_PREFIX}${guestId}`].slice(-GUEST_NAMES_MAX);
     this.dirty.add('room');
     return { ok: true, name, exp: this.linkExpiry() };

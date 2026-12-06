@@ -5,10 +5,10 @@ name: Edge CI
 on:
   push:
     branches: [main]
-    paths: ['services/edge/**', '.github/workflows/edge-ci.yml']
+    paths: ['services/edge/**', 'package.json', 'bun.lock', '.github/workflows/edge-ci.yml']
   pull_request:
     branches: [main]
-    paths: ['services/edge/**', '.github/workflows/edge-ci.yml']
+    paths: ['services/edge/**', 'package.json', 'bun.lock', '.github/workflows/edge-ci.yml']
 
 permissions:
   contents: read
@@ -38,10 +38,17 @@ jobs:
         with:
           node-version: 22
 
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+
+      - working-directory: .
+        run: bun install --frozen-lockfile --ignore-scripts
+
       - run: npm test
 
       # Compilation à blanc : --dry-run ne téléverse rien vers Cloudflare (aucun déploiement dans ce workflow).
-      # Version épinglée comme celle de lastaddon (package-lock.json) ; pas de secret nécessaire.
-      - run: npx --yes wrangler@4.151.1 deploy --dry-run --outdir dist-dryrun
+      # Version épinglée en devDependencies (bun.lock racine) ; pas de secret nécessaire.
+      - run: npx --no-install wrangler deploy --dry-run --outdir dist-dryrun
         env:
           WRANGLER_SEND_METRICS: "false"

@@ -49,7 +49,7 @@
   var DEVICE_KEY = 'ls-beta-device';
   var SENT_KEY = 'ls-beta-sent';
   function store(key, value) {
-    try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { /* stockage bloqué */ }
+    try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (_e) { /* stockage bloqué */ }
     return null;
   }
   function cookie(name, value) {
@@ -59,7 +59,7 @@
         return m ? decodeURIComponent(m[1]) : null;
       }
       document.cookie = name + '=' + encodeURIComponent(value) + '; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
-    } catch (e) { /* cookies bloqués */ }
+    } catch (_e) { /* cookies bloqués */ }
     return null;
   }
   /** Identifiant d'appareil tiré au hasard, gardé à la fois en cookie et en localStorage (l'un restaure l'autre). */
@@ -88,7 +88,7 @@
       screen.width + 'x' + screen.height + 'x' + screen.colorDepth, window.devicePixelRatio, navigator.platform, navigator.hardwareConcurrency,
       navigator.deviceMemory, navigator.maxTouchPoints, (navigator.languages || []).join(','), new Date().getTimezoneOffset(),
     ];
-    try { parts.push(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) { /* ignoré */ }
+    try { parts.push(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (_e) { /* ignoré */ }
     try {
       var c = document.createElement('canvas');
       c.width = 240; c.height = 60;
@@ -97,12 +97,12 @@
       x.fillStyle = '#069'; x.fillText('Laststream, une clé 🔑 ∑', 2, 15);
       x.fillStyle = 'rgba(102,204,0,0.7)'; x.fillText('Laststream, une clé 🔑 ∑', 4, 17);
       parts.push(c.toDataURL());
-    } catch (e) { /* ignoré */ }
+    } catch (_e) { /* ignoré */ }
     try {
       var gl = document.createElement('canvas').getContext('webgl');
       var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
       if (dbg) parts.push(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL), gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL));
-    } catch (e) { /* ignoré */ }
+    } catch (_e) { /* ignoré */ }
     try {
       var span = document.createElement('span');
       span.style.cssText = 'position:absolute;left:-9999px;font-size:72px;visibility:hidden';
@@ -111,7 +111,7 @@
       var fonts = ['Arial', 'Calibri', 'Cambria', 'Consolas', 'Courier New', 'Georgia', 'Helvetica Neue', 'Menlo', 'Roboto', 'Segoe UI', 'SF Pro Text', 'Tahoma', 'Ubuntu', 'Verdana', 'Noto Sans', 'Comic Sans MS'];
       fonts.forEach(function (f) { span.style.fontFamily = '"' + f + '",monospace'; parts.push(f + ':' + span.offsetWidth); });
       document.body.removeChild(span);
-    } catch (e) { /* ignoré */ }
+    } catch (_e) { /* ignoré */ }
     if (!window.crypto || !crypto.subtle) return Promise.resolve('');
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('|')))
       .then(function (buf) { return [].map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').slice(0, 32); })

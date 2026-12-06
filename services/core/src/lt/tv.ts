@@ -427,7 +427,7 @@ function hlsRewrite(ctx: LtContext, scope: string, text: string, baseUrl: string
       const trimmed = line.trim();
       if (!trimmed) return line;
       if (trimmed.startsWith('#')) {
-        if (/^#EXT-X-STREAM-INF/.test(trimmed)) nextIsVariant = true;
+        if (trimmed.startsWith('#EXT-X-STREAM-INF')) nextIsVariant = true;
         return line.replace(/URI="([^"]*)"/g, (whole: string, uri: string) => {
           const absolute = abs(uri);
           if (absolute === null) return whole;

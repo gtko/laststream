@@ -31,7 +31,7 @@ export const HOOK_TIMEOUT_MS = 30_000;
 
 /** Requête vers une route v2, au nom du profil agissant. */
 export function as<T = unknown>(app: RunningApp, who: Acting, method: string, path: string, options: Omit<RequestOptions, 'token'> = {}): Promise<Reply<T>> {
-  const headers: Record<string, string> = { ...(options.headers ?? {}), 'x-profile-id': who.profile };
+  const headers: Record<string, string> = { ...options.headers, 'x-profile-id': who.profile };
   return request<T>(app, method, path, { ...options, token: who.token, headers });
 }
 

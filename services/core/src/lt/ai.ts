@@ -423,7 +423,7 @@ function isExcluded(hit: Record<string, unknown>, exclude: readonly Exclusion[])
 
 /** Applique `load` à chaque élément, au plus `limit` à la fois. Ordre des résultats conservé. */
 async function mapLimit<T, R>(items: readonly T[], limit: number, load: (item: T) => Promise<R>): Promise<R[]> {
-  const results: R[] = new Array<R>(items.length);
+  const results: R[] = Array.from({ length: items.length });
   let next = 0;
   const worker = async (): Promise<void> => {
     while (next < items.length) {
