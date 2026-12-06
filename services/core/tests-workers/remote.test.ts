@@ -15,7 +15,7 @@ let counter = 0;
 const nextIp = (): string => `10.77.${Math.floor(counter / 250) % 250}.${(counter += 1) % 250}`;
 
 async function api(method: string, path: string, options: { token?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<{ status: number; body: any }> {
-  const headers: Record<string, string> = { 'cf-connecting-ip': nextIp(), ...(options.headers ?? {}) };
+  const headers: Record<string, string> = { 'cf-connecting-ip': nextIp(), ...options.headers };
   if (options.token !== undefined) headers.authorization = `Bearer ${options.token}`;
   if (options.body !== undefined) headers['content-type'] = 'application/json';
   const res = await worker.fetch(`https://worker.test${path}`, { method, headers, body: options.body === undefined ? undefined : JSON.stringify(options.body) });

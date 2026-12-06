@@ -504,8 +504,8 @@ function parseStoredPrefs(raw: string): Partial<SocialPrefs> | undefined {
 
 /** Préférences complètes à partir d'une écriture partielle : ce qui manque prend la valeur par défaut. */
 function prefsFrom(input: Partial<SocialPrefs> | undefined): SocialPrefs {
-  const notify = { ...DEFAULT_SOCIAL_PREFS.notify, ...(input?.notify ?? {}) };
-  return { ...DEFAULT_SOCIAL_PREFS, ...(input ?? {}), notify };
+  const notify = { ...DEFAULT_SOCIAL_PREFS.notify, ...input?.notify };
+  return { ...DEFAULT_SOCIAL_PREFS, ...input, notify };
 }
 
 function viewOf(row: ViewRow, now: number): SubjectView {
@@ -1330,7 +1330,7 @@ export class SocialV2Store {
   updatePrefs(pid: string, patch: SocialPrefsPatch): SocialPrefs {
     return this.db.transaction((): SocialPrefs => {
       const current = this.prefsOf(pid);
-      const next = prefsFrom({ ...current, ...patch, notify: { ...current.notify, ...(patch.notify ?? {}) } });
+      const next = prefsFrom({ ...current, ...patch, notify: { ...current.notify, ...patch.notify } });
       this.db
         .prepare('INSERT INTO social_prefs (profile_pid, prefs) VALUES (?, ?) ON CONFLICT(profile_pid) DO UPDATE SET prefs = excluded.prefs')
         .run(pid, JSON.stringify(next));

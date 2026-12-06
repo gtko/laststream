@@ -270,7 +270,7 @@ export class ThumbService {
     if (outcome === 'end') {
       // Au-delà de la fin du média : cette tranche et les suivantes n'existent pas.
       source.count = Math.min(source.count, index);
-      for (const slot of [...this.waiters.keys()]) if (slot.startsWith(`${source.key}:`)) this.notifySlot(slot);
+      for (const slot of Array.from(this.waiters.keys())) if (slot.startsWith(`${source.key}:`)) this.notifySlot(slot);
     } else if (outcome === 'fail') {
       const tries = (source.attempts.get(index) ?? 0) + 1;
       source.attempts.set(index, tries);
@@ -302,7 +302,7 @@ export class ThumbService {
   /** Abandonne les sources que plus personne ne demande (inactivité). */
   async sweep(): Promise<void> {
     const at = this.now();
-    for (const source of [...this.sources.values()]) {
+    for (const source of Array.from(this.sources.values())) {
       if (at - source.lastAccess >= this.idleMs && source.inflight.size === 0) await this.drop(source);
     }
   }
@@ -315,7 +315,7 @@ export class ThumbService {
   async close(): Promise<void> {
     this.closed = true;
     clearInterval(this.sweeper);
-    for (const source of [...this.sources.values()]) await this.drop(source);
+    for (const source of Array.from(this.sources.values())) await this.drop(source);
     for (const list of this.waiters.values()) for (const wake of list) wake();
     this.waiters.clear();
   }

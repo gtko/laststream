@@ -230,7 +230,7 @@ describe('statistiques KV', () => {
     const kv = {
       list: () => {
         calls += 1;
-        return Promise.resolve({ keys: new Array(1000).fill({ name: 'k' }), list_complete: false, cursor: `c${calls}` });
+        return Promise.resolve({ keys: Array.from({ length: 1000 }, () => ({ name: 'k' })), list_complete: false, cursor: `c${calls}` });
       },
     };
     const namespace = workerEnv.METRICS;
@@ -245,7 +245,7 @@ describe('statistiques KV', () => {
 const adminProfiles = new Map<string, string>();
 let ipCounter = 0;
 async function api<T = any>(method: string, path: string, options: { token?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<{ status: number; body: T }> {
-  const headers: Record<string, string> = { 'cf-connecting-ip': `198.51.100.${(ipCounter += 1) % 250}`, ...(options.headers ?? {}) };
+  const headers: Record<string, string> = { 'cf-connecting-ip': `198.51.100.${(ipCounter += 1) % 250}`, ...options.headers };
   if (options.token !== undefined) headers.authorization = `Bearer ${options.token}`;
   if (options.token !== undefined && path.startsWith('/admin/') && adminProfiles.has(options.token) && headers['x-profile-id'] === undefined) headers['x-profile-id'] = adminProfiles.get(options.token) as string;
   if (options.body !== undefined) headers['content-type'] = 'application/json';

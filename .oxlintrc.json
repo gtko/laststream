@@ -1,0 +1,125 @@
+{
+  "$schema": "./apps/web/node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/dist-bundle/**",
+    "**/node_modules/**",
+    "**/coverage/**",
+    "**/.wrangler/**",
+    "apps/tauri/src-tauri/target/**",
+    "apps/tauri/src-tauri/gen/**",
+    "apps/site/public/*/**",
+    "apps/web/archive/**",
+    "services/core/archive/**",
+    "services/core/worker-ui/**"
+  ],
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_",
+        "ignoreRestSiblings": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "apps/web/**",
+        "apps/site/public/*.js",
+        "apps/webos/**"
+      ],
+      "env": {
+        "browser": true,
+        "es2024": true
+      }
+    },
+    {
+      "files": [
+        "apps/web/**"
+      ],
+      "rules": {
+        "no-unused-vars": [
+          "error",
+          {
+            "args": "none",
+            "caughtErrors": "none",
+            "varsIgnorePattern": "^_",
+            "ignoreRestSiblings": true
+          }
+        ],
+        "no-control-regex": "off",
+        "unicorn/no-useless-spread": "off",
+        "unicorn/no-new-array": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/web/src/**/*.ts"
+      ],
+      "jsPlugins": [
+        {
+          "name": "laststream",
+          "specifier": "./apps/web/scripts/eslint-html-sink.mjs"
+        }
+      ],
+      "rules": {
+        "laststream/no-html-sink": "error"
+      }
+    },
+    {
+      "files": [
+        "services/core/**",
+        "services/edge/**",
+        "packages/protocol/**",
+        "apps/site/src/**",
+        "apps/site/scripts/**",
+        "apps/site/test/**",
+        "apps/tauri/scripts/**",
+        "apps/webos/scripts/**",
+        "scripts/release/**"
+      ],
+      "env": {
+        "node": true,
+        "es2024": true
+      },
+      "globals": {
+        "WebSocketPair": "readonly"
+      }
+    },
+    {
+      "files": [
+        "services/core/src/**"
+      ],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "process",
+            "property": "env",
+            "message": "Utiliser RuntimeEnv (src/platform/types.ts) plutôt que process.env directement."
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "services/core/src/platform/node/env.ts"
+      ],
+      "rules": {
+        "no-restricted-properties": "off"
+      }
+    }
+  ]
+}

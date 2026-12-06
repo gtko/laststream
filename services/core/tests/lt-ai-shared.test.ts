@@ -190,7 +190,7 @@ describe('lt/recommend : lot partagé par empreinte de goûts', () => {
     expect(titles).toHaveLength(80);
     const calls = upstream.callsTo(OPENROUTER).slice(before).map((call) => JSON.parse(call.body) as Payload);
     expect(calls.map((call) => askedCount(call.messages[0]?.content ?? ''))).toEqual([19, 19, 19, 19, 19]);
-    expect(calls.map((call) => call.max_tokens)).toEqual(new Array(5).fill(19 * 75 + 200));
+    expect(calls.map((call) => call.max_tokens)).toEqual(Array.from({ length: 5 }, () => 19 * 75 + 200));
   });
 
   it('clé et valeur partagées sans donnée personnelle : pas d identifiant de profil, de nom, de jeton ni de clé', async () => {

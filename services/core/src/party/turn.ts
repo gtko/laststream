@@ -35,7 +35,7 @@ function secret(value: unknown): string | undefined {
 function usableUrl(url: string): boolean {
   if (!/^turns?:/i.test(url)) return false;
   const hostPort = url.split('?')[0] ?? '';
-  return !/:53$/.test(hostPort);
+  return !hostPort.endsWith(':53');
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

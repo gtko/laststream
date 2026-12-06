@@ -220,7 +220,7 @@
       })
       .then(function (j) {
         if (seq !== state.seq) return;
-        if (typeof j.url === 'string' && /^https:\/\/checkout\.stripe\.com\//.test(j.url)) {
+        if (typeof j.url === 'string' && j.url.startsWith('https://checkout.stripe.com/')) {
           // Page de paiement pas encore activée côté serveur : le bouton mène à la page Stripe hébergée.
           state.hosted = j.url;
           preview();

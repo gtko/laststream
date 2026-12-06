@@ -255,7 +255,7 @@ try {
     const s = stats[t];
     console.log(t.padEnd(17), String(s.active).padStart(7), String(s.source).padStart(7), String(after[t]).padStart(7), `${String(s.added).padStart(8)} ${String(s.replaced).padStart(9)} ${String(s.kept).padStart(6)}`);
   }
-  for (const n of [...new Set(notes)]) console.log('note :', n);
+  for (const n of new Set(notes)) console.log('note :', n);
   console.log('integrity_check :', Object.values(integrity)[0], '| foreign_key_check :', fk.length);
   if (problems.length) throw new Error('Contrôles échoués : ' + problems.join(', '));
 
