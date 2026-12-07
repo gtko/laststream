@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildChapters, candidates, chapterAt, chapterJump, cleanText, cuesOnVideo, isGenericTitle, isSoundOnly, peaksOf, rhythmCurve, shortQuote, targetCount } from '../src/player/chapters';
+import { buildChapters, candidates, chapterAt, chapterJump, cleanText, cuesOnVideo, isGenericTitle, isSoundOnly, shortQuote, targetCount } from '../src/player/chapters';
 import { addRange, coveredIn, CutDetector, decodeCuts, encodeCuts, frameSignature, mergeCuts, sigDistance } from '../src/player/sceneCuts';
 import type { Cue } from '../src/player/subs';
 import { keyToAction } from '../src/player/keys';
@@ -140,31 +140,7 @@ describe('navigation entre scènes', () => {
   });
 });
 
-describe('rhythmCurve', () => {
-  it('monte sur les scènes d’action décrites dans les sous-titres et les plans rapides', () => {
-    const D = 3600;
-    const cues: Cue[] = [...talk(0, 1700, 'On parle tranquillement de choses et d’autres')];
-    for (let t = 1800; t < 2100; t += 2) cues.push({ start: t, end: t + 1, text: t % 4 ? '[Explosion]' : 'Cours !' });
-    cues.push(...talk(2200, 3600, 'Encore une longue conversation calme ici'));
-    const cuts = Array.from({ length: 150 }, (_, i) => ({ t: 1800 + i * 2, s: 0.6 }));
-    const r = rhythmCurve({ duration: D, cues, cuts, covered: [[1700, 2200]] }, 60)!;
-    expect(r.v).toHaveLength(60);
-    const at = (t: number): number => r.v[Math.floor(t / 60)];
-    expect(at(1950)).toBeGreaterThan(0.8);
-    expect(at(600)).toBeLessThan(0.3);
-    expect(r.peaks.length).toBeGreaterThanOrEqual(1);
-    expect(r.peaks.some((p) => p >= 30 && p <= 35)).toBe(true);
-  });
-
-  it('rien sans sous-titres ni images vues', () => {
-    expect(rhythmCurve({ duration: 3600, cues: [], cuts: [], covered: [] })).toBeNull();
-  });
-
-  it('garde les sommets espacés, 3 au plus', () => {
-    const v = Array.from({ length: 40 }, (_, i) => ([5, 6, 15, 25, 35].includes(i) ? 0.9 : 0.1));
-    expect(peaksOf(v)).toEqual([5, 15, 25]);
-  });
-
+describe('sous-titres décalés', () => {
   it('remet les sous-titres décalés à l’heure de la vidéo', () => {
     expect(cuesOnVideo([{ start: 10, end: 12, text: 'a' }], 2, 1)).toEqual([{ start: 12, end: 14, text: 'a' }]);
   });

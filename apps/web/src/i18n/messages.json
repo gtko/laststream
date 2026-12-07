@@ -3008,7 +3008,7 @@
  "Chapitres désactivés dans les réglages": [
   "src/player/chapterHub.js"
  ],
- "Chapitres et rythme sur la barre": [
+ "Chapitres sur la barre": [
   "src/player/panels.js"
  ],
  "Chaque ami qui s’abonne avec un de tes billets t’offre {rewardMonths} mois, et paie sa première année à moitié prix.": [
@@ -17529,9 +17529,6 @@
  ],
  "ta personnalité suivie": [
   "src/ui/registry.js"
- ],
- "temps fort": [
-  "src/player/ui.js"
  ],
  "terminé": [
   "src/ui/socialFmt.js"

@@ -7,7 +7,7 @@ const KEY = 'laststream.player.chapters';
 let mod = null;
 let loading = null;
 
-/** Chapitres et rythme sur la barre : activés par défaut. */
+/** Chapitres sur la barre : activés par défaut. */
 export const chaptersOn = () => storeGet(KEY) !== '0';
 
 function load() {
