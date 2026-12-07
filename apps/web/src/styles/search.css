@@ -158,6 +158,10 @@
 @media (max-width: 640px) {
   .srch-ai-list { grid-template-columns: 1fr; }
 }
+/* Réplique citée (LAST-1723) : carte du film ou de l'épisode, réplique, « Lire à ce moment ». */
+.srch-quote-card { max-width: 640px; }
+.srch-quote-line { font-size: 15px; line-height: 1.45; color: var(--soft); font-style: italic; }
+.srch-quote-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 
 /* Recherche par description, LAST-1731 : note d'attente, échec avec « Réessayer », proposition de lancer l'IA. */
 .srch-ai-note { margin: -4px 0 0; font-size: 14px; color: var(--muted); }

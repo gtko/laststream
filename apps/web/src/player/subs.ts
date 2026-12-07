@@ -1,63 +1,9 @@
 /* Sous-titres : lecture de SRT / WebVTT / ASS en cues, recherche de la cue active avec décalage, réglages d'affichage. */
 
-export interface Cue {
-  start: number;
-  end: number;
-  text: string;
-}
+import type { Cue } from '@laststream/protocol/dialog';
 
-/** « 00:01:02,500 » ou « 1:02.5 » → secondes ; NaN si illisible. */
-function parseTimestamp(raw: string): number {
-  const m = /^\s*(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[.,](\d{1,3}))?\s*$/.exec(raw);
-  if (!m) return NaN;
-  const frac = m[4] ? Number('0.' + m[4].padEnd(3, '0')) : 0;
-  return Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) + frac;
-}
-
-const TIME_LINE = /([\d:.,]+)\s*-->\s*([\d:.,]+)/;
-
-/** SRT et WebVTT partagent le découpage en blocs « minutage / texte ». */
-export function parseCues(source: string): Cue[] {
-  const text = source.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
-  const cues: Cue[] = [];
-  for (const block of text.split(/\n{2,}/)) {
-    const lines = block.split('\n');
-    const i = lines.findIndex((l) => TIME_LINE.test(l));
-    if (i < 0) continue;
-    const m = TIME_LINE.exec(lines[i]);
-    if (!m) continue;
-    const start = parseTimestamp(m[1]);
-    const end = parseTimestamp(m[2]);
-    const body = lines.slice(i + 1).join('\n').trim();
-    if (Number.isFinite(start) && Number.isFinite(end) && body) cues.push({ start, end, text: body });
-  }
-  return cues.sort((a, b) => a.start - b.start);
-}
-
-/** ASS / SSA : lignes `Dialogue:` ; les balises de style sont retirées, `\N` devient un retour à la ligne. */
-export function parseAss(source: string): Cue[] {
-  const lines = source.replace(/^﻿/, '').replace(/\r\n?/g, '\n').split('\n');
-  let format: string[] = [];
-  const cues: Cue[] = [];
-  for (const line of lines) {
-    if (/^Format:/i.test(line) && format.length === 0 && /Start/i.test(line)) format = line.slice(7).split(',').map((s) => s.trim().toLowerCase());
-    if (!/^Dialogue:/i.test(line)) continue;
-    const cols = format.length ? format : ['layer', 'start', 'end', 'style', 'name', 'marginl', 'marginr', 'marginv', 'effect', 'text'];
-    const parts = line.slice(9).split(',');
-    const textIdx = cols.indexOf('text');
-    const body = parts.slice(textIdx).join(',');
-    const start = parseTimestamp(parts[cols.indexOf('start')] ?? '');
-    const end = parseTimestamp(parts[cols.indexOf('end')] ?? '');
-    const clean = body.replace(/\{[^}]*\}/g, '').replace(/\\N/g, '\n').replace(/\\n/g, '\n').replace(/\\h/g, ' ').trim();
-    if (Number.isFinite(start) && Number.isFinite(end) && clean) cues.push({ start, end, text: clean });
-  }
-  return cues.sort((a, b) => a.start - b.start);
-}
-
-export function parseSubtitles(source: string, hint = ''): Cue[] {
-  if (/\[Script Info\]|^Dialogue:/im.test(source) || /\.(ass|ssa)(\?|$)/i.test(hint)) return parseAss(source);
-  return parseCues(source);
-}
+// Lecture SRT / WebVTT / ASS : partagée avec le serveur (recherche dans les dialogues, LAST-1723).
+export { parseAss, parseCues, parseSubtitles, type Cue } from '@laststream/protocol/dialog';
 
 /** Cue visible à l'instant `time` avec un décalage `offset` (secondes : positif = sous-titres plus tard) et un rapport de vitesse. */
 export function activeCue(cues: readonly Cue[], time: number, offset = 0, rate = 1): Cue | null {
