@@ -5860,5 +5860,7 @@
  "{name} est en direct": "{name} is live",
  "{name} est suivie.": "Now following {name}.",
  "{n} chaînes ajoutées.": "{n} channels added.",
- "{n} spectateurs": "{n} viewers"
+ "{n} spectateurs": "{n} viewers",
+ "Films {studio}": "{studio} movies",
+ "Tous les films produits par les studios {studio}, les plus regardés d’abord.": "Every movie made by {studio} studios, most watched first."
 }

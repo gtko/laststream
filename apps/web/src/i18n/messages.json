@@ -6154,6 +6154,9 @@
  "Films vus": [
   "src/ui/stats.js"
  ],
+ "Films {studio}": [
+  "src/ui/search.js"
+ ],
  "Films, séries et animes (JSON ou CSV).": [
   "src/ui/migration.js"
  ],
@@ -15144,6 +15147,9 @@
  ],
  "Tous les fichiers téléchargés sur cet appareil seront effacés.": [
   "src/ui/settings-downloads.js"
+ ],
+ "Tous les films produits par les studios {studio}, les plus regardés d’abord.": [
+  "src/ui/search.js"
  ],
  "Tous les pays": [
   "src/ui/tv.js"
