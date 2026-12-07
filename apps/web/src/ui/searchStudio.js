@@ -5,17 +5,17 @@
 import { normTitle } from './searchRank.js';
 
 /** Lettres minimales d'une requête pour chercher un studio (« fo » ne doit pas déclencher Fox). */
-export const STUDIO_MIN_CHARS = 3;
+const STUDIO_MIN_CHARS = 3;
 /** Mots au plus : au-delà, c'est un titre ou une description, pas un nom de studio. */
-export const STUDIO_MAX_WORDS = 3;
+const STUDIO_MAX_WORDS = 3;
 /** Pages de sociétés lues au plus (20 par page) : « disney » en compte des dizaines (Animation, Pictures, Disneytoon…). */
-export const STUDIO_COMPANY_PAGES = 3;
+const STUDIO_COMPANY_PAGES = 3;
 /** Sociétés gardées au plus dans le filtre with_companies (longueur d'URL). */
-export const STUDIO_MAX_COMPANIES = 60;
+const STUDIO_MAX_COMPANIES = 60;
 /** Films à afficher au moins pour montrer la section : écarte les petites sociétés homonymes (« Batman Productions »). */
 export const STUDIO_MIN_FILMS = 8;
 /** Votes minimum d'un film du studio : retire les fiches vides sans masquer les classiques. */
-export const STUDIO_MIN_VOTES = '30';
+const STUDIO_MIN_VOTES = '30';
 
 /** La requête peut-elle être un nom de studio ? */
 export function studioQueryOk(q) {
