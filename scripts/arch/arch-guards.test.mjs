@@ -99,7 +99,6 @@ const WEB_NON_UI_IMPORTING_UI_BASELINE = [
   'apps/web/src/player/sessionCast.js',
   'apps/web/src/player/sessionClose.js',
   'apps/web/src/player/sessionLoader.js',
-  'apps/web/src/player/sessionMusic.js',
   'apps/web/src/player/sessionOpen.js',
   'apps/web/src/player/sessionPicture.js',
   'apps/web/src/player/sessionSocial.js',

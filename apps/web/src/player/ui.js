@@ -29,7 +29,6 @@ const REMAIN_KEY = 'laststream.player.remaining';
 const MARK_LABEL = { intro: tr('Intro'), recap: tr('Récap'), credits: tr('Générique'), postcredits: tr('Scène post-générique'), preview: tr('Aperçu') };
 const CINEMA_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9M12.4 3.4l3.1 4M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>';
 // Visage dans un cadre de visée : « Qui est à l'écran ? » (LAST-1692).
-const MUSIC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
 const WHO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="10" r="3"/><path d="M7 18c.8-2.300 2.700-3.500 5-3.500s4.200 1.200 5 3.500"/></svg>';
 // Crochets [ ] : début et fin d'un segment à marquer sur la barre.
 const MARK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3M9 12h6"/></svg>';
@@ -56,7 +55,7 @@ function skeleton() {
     '<div class="lp-top">' +
       btn('close', LI.back, tr('Retour (Échap)'), ' data-role="back"', 'lp-close') +
       '<div class="lp-heading"><p class="lp-title"></p><p class="lp-sub"></p></div>' +
-      '<div class="lp-top-r">' + btn('party', LI.people, tr('Watch party'), ' data-role="party" hidden') + btn('minimize', LI.mini, tr('Réduire le lecteur (I)'), ' data-role="mini" hidden') + btn('feedback', LI.feedback, tr('Signaler un problème'), ' data-role="feedback" hidden') + btn('who', WHO_ICON, tr('Qui est à l’écran ?'), ' data-role="who" hidden') + btn('music', MUSIC_ICON, tr('C’est quoi cette musique ?'), ' data-role="music" hidden') + btn('dialog', LI.dialog, tr('Chercher une réplique (D)'), ' data-role="dialog"') + btn('info', LI.info, tr('Infos')) + btn('pip', LI.pip, tr('Image dans l’image (P)'), ' data-role="pip"') + btn('cast', LI.cast, tr('Caster'), ' data-role="cast" hidden') + btn('panel:settings', LI.gear, tr('Réglages (vitesse, options)'), ' data-role="speed"') + '</div>' +
+      '<div class="lp-top-r">' + btn('party', LI.people, tr('Watch party'), ' data-role="party" hidden') + btn('minimize', LI.mini, tr('Réduire le lecteur (I)'), ' data-role="mini" hidden') + btn('feedback', LI.feedback, tr('Signaler un problème'), ' data-role="feedback" hidden') + btn('who', WHO_ICON, tr('Qui est à l’écran ?'), ' data-role="who" hidden') + btn('dialog', LI.dialog, tr('Chercher une réplique (D)'), ' data-role="dialog"') + btn('info', LI.info, tr('Infos')) + btn('pip', LI.pip, tr('Image dans l’image (P)'), ' data-role="pip"') + btn('cast', LI.cast, tr('Caster'), ' data-role="cast" hidden') + btn('panel:settings', LI.gear, tr('Réglages (vitesse, options)'), ' data-role="speed"') + '</div>' +
     '</div>' +
     '<div class="lp-center">' +
       btn('back10', LI.back10, tr('Reculer de 10 s'), '', 'lp-big') + btn('toggle-play', LI.play, tr('Lecture / pause (Espace)'), ' data-role="bigplay"', 'lp-big lp-huge') + btn('fwd10', LI.fwd10, tr('Avancer de 10 s'), '', 'lp-big') +
@@ -846,8 +845,6 @@ export function createPlayerUI(h) {
     setPipAvailable(ok) { q('[data-role="pip"]').hidden = !ok; },
     /** « Qui est à l'écran ? » : lecteur web avec un casting illustré (voir sessionWho.js). */
     setWhoAvailable(ok) { q('[data-role="who"]').hidden = !ok; },
-    /** « C'est quoi cette musique ? » : lecteur web et mpv, film ou série (voir sessionMusic.js). */
-    setMusicAvailable(ok) { q('[data-role="music"]').hidden = !ok; },
     /** Bouton « Caster » : un appareil Chromecast est visible et la source est lue dans la page. */
     setCastAvailable(ok) { q('[data-role="cast"]').hidden = !ok; },
     /** Écran de diffusion : { label, time, duration, paused, backdrop } pendant la lecture sur le téléviseur, null sinon. */

@@ -45,7 +45,6 @@ import { refreshUI, saveProgress } from './sessionTick.js';
 import { chapterKey, chaptersOn, toggleChapters } from './chapterHub.js';
 import { allSubtitleTracks, clearSecondary, effectiveSubMode, ensureExternalSubs, finishAutoSync, forceTranscoding, saveSync, selectSecondary, selectSubtitle, startAutoSync, stopAutoSync, trackContext, transcodeAction } from './sessionTracks.js';
 import { closeWho, isWhoOpen, openPerson, playerCast, toggleWho, toggleWhoAuto, whoAutoEnabled, whoAvailable, whoKey } from './sessionWho.js';
-import { isMusicOpen, musicKey, toggleMusic } from './sessionMusic.js';
 import { canMinimize, expandPlayer, leavePlayer, minimizePlayer, rememberVolume } from './sessionUi.js';
 import { t as tr, intlLocale } from '../i18n';
 
@@ -286,7 +285,6 @@ export function onAction(act, data) {
     case 'info': S.ui.togglePanel('info'); break;
     case 'who': void toggleWho(); break;
     case 'dialog': openDialogPanel(); break;
-    case 'music': void toggleMusic(); break;
     case 'skip': { const seg = activeSkip(S.P.segments, st.time); if (seg) { seekTo(seg.end); S.ui.toast(tr('Passé')); } break; }
     case 'skip-wrong': { const seg = activeSkip(S.P.segments, st.time); if (seg) sendSegment(seg.kind, seg.start, seg.end, true); break; }
     case 'next': { const nx = nextRef(); if (nx) playEpisode(nx.season, nx.episode); else { S.ui.toast(tr('Dernier épisode')); resumeNative(S.P); } break; }
@@ -562,8 +560,6 @@ export function onKey(e) {
   }
   // Échap referme d'abord le marquage de segment (poignées sur la barre).
   // Échap referme le calque « Qui est à l'écran ? » avant de quitter quoi que ce soit.
-  // Même chose pour le panneau « C'est quoi cette musique ? ».
-  if (isMusicOpen() && !(t && t.closest('input, textarea, select')) && musicKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (e.key === 'Escape' && isWhoOpen()) { e.preventDefault(); e.stopImmediatePropagation(); closeWho(); return; }
   // Flèches, OK et Retour pilotent le calque (visages, panneau) au lieu de la lecture.
   if (isWhoOpen() && !(t && t.closest('input, textarea, select')) && whoKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
