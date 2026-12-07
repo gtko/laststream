@@ -1,5 +1,5 @@
 import { isNativePlayer, nativeFetch } from './native';
-import { isShellEnvironment } from './shell';
+import { isShellEnvironment } from './shellEnv';
 import { t } from '../i18n';
 
 /* Client du serveur de streaming Stremio (HLS, probe, proxy, sous-titres ; jamais de torrent : les sources passent par un débrideur).
