@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.150 – 2026-12-05
+
+- Lecture web : repli sur le lecteur du navigateur quand la source refuse le CORS (#173) — @gtko
+
 ## v1.0.149 – 2026-12-05
 
 - LAST-1726 Image améliorée : Anime4K, débruitage des vieux films, avant/après (#144) — @gtko

@@ -10,7 +10,7 @@ import type { Mailer } from './billing/mail.js';
 import type { App } from './http/app-env.js';
 import { DebridEgressBlockedError, runWithEgressContext, SERVER_SIDE_DISABLED, setDebridBlockReporter } from './egress/debrid-guard.js';
 import { workerSentryOptions } from './observability/options.js';
-import { setWorkerOrigin } from './observability/scrub.js';
+import { runWithWorkerOrigin } from './observability/scrub.js';
 import { setUnhandledErrorReporter, setWarningReporter } from './observability/report.js';
 import { isFullPassWindow, TV_RESUME_CRON } from './lt/tv-passes.js';
 import { LIBRES_CRON, refreshLibresFromEnv } from './platform/workers/libres-refresh.js';
@@ -117,8 +117,6 @@ function logPrewarmFailure(err: unknown): void {
 
 /** Traite une requête (hors contexte de sortie : voir `worker.fetch`). */
 async function handleFetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
-  // Origine du Worker pour la supervision : ses propres URL gardent leur chemin épuré, les autres sont réduites à l'hôte.
-  setWorkerOrigin(new URL(request.url).origin);
   if (new URL(request.url).pathname.startsWith(ADMIN_PREFIX)) {
     const secret = typeof env.ADMIN_SECRET === 'string' ? env.ADMIN_SECRET : undefined;
     return handleAdmin(request, secret, (operation) => env.USER_STORE.getByName(USER_STORE_NAME).admin(operation));
@@ -163,12 +161,17 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx: ExecutionConte
 }
 
 const worker = {
-  fetch: (request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> =>
+  fetch: (request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> => {
+    const reqUrl = new URL(request.url);
     // Garde de sortie : un appel bloqué pendant la requête est rattaché à son identifiant (cf-ray).
-    runWithEgressContext({ trigger: 'request', requestId: request.headers.get('cf-ray') ?? crypto.randomUUID() }, () =>
-      // LAST-138 : opérations KV / R2 de la requête, une ligne JSON « storage_ops » en fin de requête (voir docs/storage-cost.md).
-      withStorageOps(routeLabel(new URL(request.url).pathname), () => handleFetch(request, countedEnv(env), ctx)),
-    ),
+    return runWithEgressContext({ trigger: 'request', requestId: request.headers.get('cf-ray') ?? crypto.randomUUID() }, () =>
+      // Origine du Worker isolée par requête pour la supervision Sentry (ses propres URL gardent leur chemin épuré).
+      runWithWorkerOrigin(reqUrl.origin, () =>
+        // LAST-138 : opérations KV / R2 de la requête, une ligne JSON « storage_ops » en fin de requête (voir docs/storage-cost.md).
+        withStorageOps(routeLabel(reqUrl.pathname), () => handleFetch(request, countedEnv(env), ctx)),
+      ),
+    );
+  },
 
   /**
    * Cron Trigger (wrangler.jsonc, « triggers ») : toutes les 6 h, reconstruit le catalogue TV et l'EPG réduit dans R2, en

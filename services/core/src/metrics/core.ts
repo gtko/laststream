@@ -276,7 +276,7 @@ export class MetricsAccumulator implements MetricsSink {
   outbound(provider: ProviderName, outcome: OutboundOutcome, ms: number): void {
     if (!isProvider(provider) || (outcome !== 'ok' && outcome !== 'fail')) return;
     const now = this.now();
-    const latency = new Array<number>(LATENCY_BOUNDS_MS.length + 1).fill(0);
+    const latency = Array.from({ length: LATENCY_BOUNDS_MS.length + 1 }, () => 0);
     if (outcome === 'ok') latency[latencyIndex(Number.isFinite(ms) ? Math.max(0, ms) : Number.POSITIVE_INFINITY)] = 1;
     addProviderHourRow(this.healthRows, {
       hour: hourOf(now),
@@ -406,7 +406,7 @@ export function quantile(histogram: readonly number[], q: number): number | null
   return LATENCY_BOUNDS_MS[LATENCY_BOUNDS_MS.length - 1] ?? null;
 }
 
-const emptyHistogram = (): number[] => new Array<number>(LATENCY_BOUNDS_MS.length + 1).fill(0);
+const emptyHistogram = (): number[] => Array.from({ length: LATENCY_BOUNDS_MS.length + 1 }, () => 0);
 const emptyStatus = (): Record<StatusClass, number> => ({ '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0 });
 
 interface GroupAcc {

@@ -35,7 +35,7 @@ jobs:
       run: |
         sudo apt-get update -qq
         sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libmpv-dev pkg-config
-    - uses: Swatinem/rust-cache@v2
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       with:
         workspaces: apps/tauri/src-tauri
     - name: Format
@@ -45,16 +45,19 @@ jobs:
       run: cargo clippy --locked -- -D warnings -A clippy::new-without-default
     - name: Tests
       run: cargo test --locked
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.4
     - name: Script tests (bridge.js in a simulated WebView2, capacitor.js, update feed and its signature)
       working-directory: apps/tauri
       run: |
-        npm ci
-        node --test scripts/*.test.mjs
+        bun install --frozen-lockfile --ignore-scripts
+        npm test
     - name: Build the Linux packages (AppImage, .deb)
       working-directory: apps/tauri
       env:
         APPIMAGE_EXTRACT_AND_RUN: '1'
-      run: npx tauri build --bundles appimage,deb
+      run: bunx tauri build --bundles appimage,deb
     - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
       with:
         name: laststream-linux-x64
@@ -90,21 +93,24 @@ jobs:
         restore-keys: gradle-${{ runner.os }}-
     - name: Rust Android targets
       run: rustup target add aarch64-linux-android armv7-linux-androideabi
-    - uses: Swatinem/rust-cache@v2
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       with:
         workspaces: apps/tauri/src-tauri
     - name: Clippy (Android)
       run: cargo clippy --locked --target aarch64-linux-android -- -D warnings
       env:
         NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.2.12479018
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.4
     - name: Build the APK
       working-directory: apps/tauri
       env:
         NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.2.12479018
       run: |
-        npm ci
+        bun install --frozen-lockfile --ignore-scripts
         # Erreur réseau de Gradle (portail de plugins) : jusqu'à 3 essais (scripts/retry-network.sh).
-        bash scripts/retry-network.sh npx tauri android build --target aarch64 --target armv7 --apk
+        bash scripts/retry-network.sh bunx tauri android build --target aarch64 --target armv7 --apk
     # Version Google Play (-PlsStore=play) : l'AAB se construit et ne demande pas REQUEST_INSTALL_PACKAGES (signé ici avec la
     # clé de debug de la machine ; la release le signe avec la clé d'importation Play).
     - name: Build the Google Play AAB
@@ -114,7 +120,7 @@ jobs:
         ORG_GRADLE_PROJECT_lsStore: play
       run: |
         set -euo pipefail
-        bash scripts/retry-network.sh npx tauri android build --target aarch64 --target armv7 --aab
+        bash scripts/retry-network.sh bunx tauri android build --target aarch64 --target armv7 --aab
         aab="$(find src-tauri/gen/android/app/build/outputs/bundle -name '*release*.aab' | head -n 1)"
         test -s "$aab"
         if unzip -p "$aab" base/manifest/AndroidManifest.xml | grep -a -q 'REQUEST_INSTALL_PACKAGES'; then
@@ -148,7 +154,7 @@ jobs:
         fetch-depth: 1
         persist-credentials: false
     # Cache restauré avant la préparation de libmpv : la restauration remplace target/.
-    - uses: Swatinem/rust-cache@v2
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       with:
         workspaces: apps/tauri/src-tauri
     - name: mpv (Homebrew)
@@ -160,16 +166,19 @@ jobs:
     # Tests liés à la libmpv de Homebrew (chemin absolu) : la copie préparée (@rpath) ne se trouve que dans le paquet.
     - name: Tests
       run: cargo test --locked
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.4
     - name: Build the app (.app, .dmg)
       working-directory: apps/tauri
       env:
         LASTSTREAM_MPV_LIB_DIR: ${{ github.workspace }}/apps/tauri/src-tauri/target/mpv-stage
       run: |
-        npm ci
+        bun install --frozen-lockfile --ignore-scripts
         # hdiutil échoue parfois sur les runners macOS (« create failed - Resource busy ») : nouvel essai, la compilation
         # reste en cache et seul l'empaquetage est refait.
         for attempt in 1 2 3; do
-          npx tauri build --bundles app,dmg --config src-tauri/target/mpv-stage/frameworks.json && break
+          bunx tauri build --bundles app,dmg --config src-tauri/target/mpv-stage/frameworks.json && break
           [ "$attempt" -lt 3 ] || exit 1
           echo "::warning::Empaquetage macOS échoué (essai $attempt), nouvel essai"
           sleep 15
@@ -207,7 +216,7 @@ jobs:
         fetch-depth: 1
         persist-credentials: false
     # Cache restauré avant la préparation de libmpv : la restauration remplace target/.
-    - uses: Swatinem/rust-cache@v2
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       with:
         workspaces: apps/tauri/src-tauri
     - name: libmpv (Git LFS)
@@ -228,11 +237,14 @@ jobs:
       working-directory: apps/tauri
       shell: bash
       run: node --test scripts/tauri-feed.test.mjs scripts/windows-manifest.test.mjs
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.4
     - name: Build the installer (NSIS)
       working-directory: apps/tauri
       shell: bash
       run: |
-        npm ci
+        bun install --frozen-lockfile --ignore-scripts
         # Modèle de floutage (LAST-1736) embarqué s'il est publié (release models-sensitive-v1), sinon téléchargé par l'app.
         bash scripts/fetch-models.sh src-tauri/target/bundled-models
         model=tinyclip40-vision-int8.onnx.gz
@@ -240,7 +252,7 @@ jobs:
         if [ -s "src-tauri/target/bundled-models/models/$model" ]; then
           resources="$resources,\"target/bundled-models/models/$model\":\"models/$model\""
         fi
-        npx tauri build --bundles nsis --config "{\"bundle\":{\"resources\":{$resources}}}"
+        bunx tauri build --bundles nsis --config "{\"bundle\":{\"resources\":{$resources}}}"
     - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
       with:
         name: laststream-windows-x64

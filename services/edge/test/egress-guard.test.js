@@ -190,11 +190,43 @@ describe('guardedFetch : redirections', () => {
     });
   });
 
-  it('redirection relative sur le même hôte : réponse renvoyée telle quelle', async () => {
-    const spy = spyFetchFn(() => new Response(null, { status: 301, headers: { location: '/nouveau' } }));
+  it('redirection relative sur le même hôte : suivie saut par saut en redirect manual jusqu’à la réponse finale', async () => {
+    const spy = spyFetchFn((input) =>
+      String(input).endsWith('/nouveau')
+        ? new Response('ok', { status: 200 })
+        : new Response(null, { status: 301, headers: { location: '/nouveau' } }),
+    );
     const response = await guardedFetch(spy.fn, 'https://relais.example.org/a', { trigger: 't', env: {}, requestId: 'r' });
-    assert.equal(response.status, 301);
-    assert.equal(response.headers.get('location'), '/nouveau');
+    assert.equal(response.status, 200);
+    assert.equal(spy.calls.length, 2);
+    assert.equal(spy.calls[0].init.redirect, 'manual');
+    assert.equal(spy.calls[1].input, 'https://relais.example.org/nouveau');
+    assert.equal(spy.calls[1].init.redirect, 'manual');
+  });
+
+  it('mode follow : force redirect manual et bloque un 2e saut vers un débrideur avant tout envoi vers cet hôte', async () => {
+    const logs = captureLogs();
+    const spy = spyFetchFn((input) => {
+      if (String(input) === 'https://relais.example.org/a') {
+        return new Response(null, { status: 302, headers: { location: 'https://cdn.example.org/b' } });
+      }
+      return new Response(null, { status: 302, headers: { location: `https://api.alldebrid.com/v4/user?apikey=${DEBRID_KEY}` } });
+    });
+    await assert.rejects(
+      guardedFetch(spy.fn, 'https://relais.example.org/a', { init: { redirect: 'follow', headers: { authorization: 'Bearer tok' } }, trigger: 'sortie', env: {}, requestId: 'r' }),
+      (error) => {
+        assert.ok(error instanceof DebridEgressBlockedError);
+        assert.equal(error.host, 'api.alldebrid.com');
+        return true;
+      },
+    );
+    assert.equal(spy.calls.length, 2);
+    assert.equal(spy.calls[0].init.redirect, 'manual');
+    assert.equal(spy.calls[1].input, 'https://cdn.example.org/b');
+    assert.equal(spy.calls[1].init.redirect, 'manual');
+    assert.equal(new Headers(spy.calls[1].init.headers).has('authorization'), false);
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0].includes(DEBRID_KEY), false);
   });
 });
 
@@ -329,6 +361,45 @@ describe('intégration Worker : aucun appel vers un débrideur depuis le Worker'
     assert.equal(res.headers.get('location'), 'https://x.debrid.it/dl/abc');
     assert.deepEqual(sent, []);
     assert.equal(logs.length, 0);
+  });
+
+  it('ANDROID_FEED_URL visant un débrideur : bloqué avant envoi, 502 server_side_disabled, un seul événement Sentry', async () => {
+    const logs = captureLogs();
+    const ctx = fakeCtx();
+    const sent = fakeGlobalFetch();
+    const res = await worker.fetch(
+      new Request('https://laststream.example/app/android/latest.json'),
+      { ANDROID_FEED_URL: `https://api.alldebrid.com/v4/user?apikey=${DEBRID_KEY}`, SENTRY_DSN },
+      ctx,
+    );
+    await ctx.settle();
+    assert.equal(res.status, 502);
+    assert.deepEqual(await res.json(), { error: 'server_side_disabled' });
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].input, SENTRY_ENVELOPE_URL);
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0].includes(DEBRID_KEY), false);
+  });
+
+  it('ANDROID_FEED_URL redirigeant (302) vers un débrideur : bloqué avant le 2e saut, 502 server_side_disabled', async () => {
+    const logs = captureLogs();
+    const ctx = fakeCtx();
+    const sent = fakeGlobalFetch((input) => {
+      if (String(input) === SENTRY_ENVELOPE_URL) return new Response('ok');
+      return new Response(null, { status: 302, headers: { location: 'https://x.debrid.it/dl/abc' } });
+    });
+    const res = await worker.fetch(
+      new Request('https://laststream.example/app/android/latest.json'),
+      { ANDROID_FEED_URL: 'https://github.com/gtko/laststream/releases/latest/download/android-latest.json', SENTRY_DSN },
+      ctx,
+    );
+    await ctx.settle();
+    assert.equal(res.status, 502);
+    assert.deepEqual(await res.json(), { error: 'server_side_disabled' });
+    assert.equal(sent.length, 2);
+    assert.equal(sent[0].init.redirect, 'manual');
+    assert.equal(sent[1].input, SENTRY_ENVELOPE_URL);
+    assert.equal(logs.length, 1);
   });
 });
 

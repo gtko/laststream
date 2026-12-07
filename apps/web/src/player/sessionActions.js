@@ -305,6 +305,7 @@ export function onAction(act, data) {
     case 'restart': chooseResume(false); break;
     case 'retry': { const v = S.P.view; S.P.tried = new Set(); S.P.attempts = 0; playView(v, st.time > 5 ? st.time : 0); break; }
     case 'audio': {
+      if (!S.P.engine) break;
       const t = S.P.engine.audioTracks().find((x) => x.id === data.id);
       if (t && t.lang) remember(S.P.req.key, { audio: t.lang });
       S.P.applier.markManual();
@@ -434,6 +435,8 @@ export function panelData(name) {
   const p = S.P;
   if (!p || !p.view) return {};
   if (name === 'tracks') {
+    // Lecteur externe (VLC…) : aucun moteur dans la page, donc aucune piste à lister.
+    if (!p.engine) return {};
     const tracks = p.engine.audioTracks();
     const hasApi = p.engine.kind !== 'html' || !!S.ui.video.audioTracks || !!p.engine.hls;
     const titles = {};

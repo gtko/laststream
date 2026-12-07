@@ -42,7 +42,7 @@ import { bindEngine } from './sessionUi.js';
 import { castSourceChanged } from './sessionCast.js';
 import { NOTE_NOT_EXTERNAL, externalPlan, openExternal } from './externalScreen.js';
 import { iosNeedsExternal } from './external';
-import { avUsable } from './avSupport';
+import { avUsable, corsReadable, isFetchRefusal } from './avSupport';
 import { t } from '../i18n';
 
 
@@ -121,6 +121,12 @@ async function prepareView(p, cand, signal, local = false, opts = {}) {
     desktopEngine: cand.shellBackend ? 'libvlc' : getDesktopEngine(), libvlcAvailable: shellHasLibvlc(), androidMpv: !!android,
     av: !shell && !native && avUsable(), forceAv: !!cand.avEngine,
   });
+  // AVPlayer lit par fetch() (règle CORS) : un lien de débrideur sans en-tête CORS ne s'ouvre qu'avec <video>.
+  if (choice.engine === 'av' && !cand.avEngine && !(await corsReadable(media.url, { signal }))) {
+    if (signal.aborted) throw abortError();
+    choice = DIRECT_NO_CORS();
+  }
+  if (signal.aborted) throw abortError();
   if (!direct && choice.engine === 'hls') {
     // Démarrage rapide possible : la vidéo passe telle quelle dans le navigateur, seul l'audio demande le transcodage.
     p.hint = { url: media.url, probe, fastDirect: !p.forceHls && directVideoOk(probe, getCaps()) };
@@ -140,6 +146,12 @@ async function prepareView(p, cand, signal, local = false, opts = {}) {
   console.debug('[player] session', { source: describeView(view), engine: choice.engine, conversion, direct: !!direct, hls: hlsUrl ? hlsId : null });
   return { shell: shell || (choice.host === 'android' ? android : null), media, probe, choice, conversion, hlsUrl, hlsId, direct: !!direct };
 }
+
+/** Décodage du son par l'app sur le web (./webaudio) : coupé, la version web reste simple. */
+const WEB_AUDIO_ON = false;
+
+/** Choix du lecteur du navigateur quand la source refuse la lecture par l'app (CORS). */
+const DIRECT_NO_CORS = () => ({ engine: 'direct', viaServer: false, label: t('lecture directe'), reason: t('La source refuse la lecture par l’app (CORS) : lecteur du navigateur.') });
 
 /**
  * Préparation d'un candidat, avec repli sur le déblocage local : un lien partagé qui échoue à la préparation (session refusée,
@@ -277,7 +289,8 @@ export function releaseLocal(p) {
 
 /** Charge la source préparée dans le moteur choisi. */
 async function startPlan(p, plan, startAt, stale, cand) {
-  const { shell, media, probe, choice } = plan;
+  const { shell, media, probe } = plan;
+  let { choice } = plan;
   p.directNotified = !!(cand && cand.direct);
   p.mediaUrl = media.url;
   p.mediaBase = media.base;
@@ -327,8 +340,17 @@ async function startPlan(p, plan, startAt, stale, cand) {
     if (stale()) return;
     p.engine = S.av;
     S.ui.video.hidden = true;
-    await withDeadline(S.av.load({ url: media.url, startAt }), ENGINE_LOAD_MS, loadTimeout);
-  } else {
+    try {
+      await withDeadline(S.av.load({ url: media.url, startAt }), ENGINE_LOAD_MS, loadTimeout);
+    } catch (err) {
+      // Lecture refusée par le navigateur (CORS) : la même source passe par <video>, qui n'y est pas soumis.
+      if (stale() || !isFetchRefusal(err)) throw err;
+      S.av.destroy();
+      choice = DIRECT_NO_CORS();
+      p.choice = choice;
+    }
+  }
+  if (choice.engine !== 'av' && choice.engine !== 'native' && choice.engine !== 'mpv') {
     p.engine = S.html;
     S.ui.video.hidden = false;
     p.hlsQuery = plan.hlsUrl ? hlsQuery(media.url, getCaps(), p.forceHls) : '';
@@ -337,7 +359,8 @@ async function startPlan(p, plan, startAt, stale, cand) {
     preparePicture(p, S.html);
     await withDeadline(S.html.load({ url: plan.hlsUrl || media.url, hls: !!plan.hlsUrl, startAt }), ENGINE_LOAD_MS, loadTimeout);
     // Web sans serveur de streaming : si le navigateur ne décode pas la piste son, l'app la joue elle-même (voir ./webaudio).
-    if (!plan.hlsUrl && !shell && !isNativePlayer()) beginWebAudio(p, media.url, stale);
+    // Version web simple (2026-12-05) : plus de décodage du son par l'app, le navigateur joue la piste qu'il sait lire.
+    if (WEB_AUDIO_ON && !plan.hlsUrl && !shell && !isNativePlayer()) beginWebAudio(p, media.url, stale);
   }
   if (stale()) return;
   p.reloading = false;

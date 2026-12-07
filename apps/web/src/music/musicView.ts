@@ -60,6 +60,7 @@ export function openMusic(root: HTMLElement, h: MusicHandlers): MusicView {
   layer.setAttribute('aria-label', tr('C’est quoi cette musique ?'));
   const head = el('div', 'lp-music-head');
   const icon = el('span', 'lp-music-icon');
+  // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
   icon.innerHTML = ICON_NOTE;
   head.append(icon, el('h2', 'lp-music-title', tr('C’est quoi cette musique ?')), button('lp-music-x', '×', () => close(true)));
   (head.lastChild as HTMLButtonElement).setAttribute('aria-label', tr('Fermer'));
