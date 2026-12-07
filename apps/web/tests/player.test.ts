@@ -261,6 +261,25 @@ describe('segments de saut', () => {
     expect(nextEpisodeCard([], D - 24, D, true, true).show).toBe(true);
   });
 
+  it('repère sûr ou posé à la main : générique long accepté (30 %, 12 min au plus)', () => {
+    const D = 2535; // épisode de 42 min, générique illustré de 8 min
+    const credits = (extra: Record<string, unknown> = {}) => [{ kind: 'credits' as const, start: 2055, end: D, ...extra }];
+    expect(creditsStart(credits({ confidence: 0.8 }), D)).toBe(D - 25);
+    expect(creditsStart(credits({ confidence: 0.95 }), D)).toBe(2055);
+    expect(creditsStart(credits({ own: true }), D)).toBe(2055);
+    // Même sûr, un générique à mi-épisode reste écarté.
+    expect(creditsStart([{ kind: 'credits', start: 1300, end: D, own: true }], D)).toBe(D - 25);
+  });
+
+  it('la barre ne grise pas un générique que le lecteur écarte', () => {
+    const D = 2535;
+    // Générique annoncé 11 min avant la fin par une base externe : ni carte, ni repère sur la barre.
+    expect(chapterMarks([{ kind: 'credits', start: 1850, end: D }], D)).toEqual([]);
+    expect(chapterMarks([{ kind: 'credits', start: 2400, end: D, inferred: true }], D)).toEqual([]);
+    expect(chapterMarks([{ kind: 'credits', start: 2400, end: D }], D)).toHaveLength(1);
+    expect(chapterMarks([{ kind: 'intro', start: 60, end: 120, confidence: 0.3 }], D)).toEqual([]);
+  });
+
   it('jamais pendant une intro ou un récap', () => {
     const segs = normalizeSkip({ segments: [{ kind: 'intro', start: 1400, end: 1420 }, { kind: 'credits', start: 1380, end: 1430 }] });
     expect(nextEpisodeCard(segs, 1410, 1436, true, false).show).toBe(false);

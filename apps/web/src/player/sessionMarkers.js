@@ -8,12 +8,26 @@ let rangeHttp = null;
 /** Hébergeur débridé : navigateur puis pont natif (CORS), comme les miniatures ; null pour les autres adresses. */
 const debridRange = (url) => (parseDebridUrl(url) ? (rangeHttp = rangeHttp || createRangeFetch()) : null);
 
-/** Recalcule `p.segments` (fichier d'abord, puis lastAddon pour les types que le fichier ne couvre pas ; voir mergeSegments). */
+/**
+ * Recalcule `p.segments` : repères posés à la main d'abord, puis ceux du fichier, puis lastAddon, chacun pour les types
+ * que les précédents ne couvrent pas (voir mergeSegments).
+ */
 function apply(p) {
-  const own = p.fileSegments || [];
-  const kinds = new Set(own.map((s) => s.kind));
-  p.segments = [...own, ...(p.remoteSegments || []).filter((s) => !kinds.has(s.kind))].sort((a, b) => a.start - b.start);
+  const out = [];
+  const kinds = new Set();
+  for (const layer of [p.ownSegments || [], p.fileSegments || [], p.remoteSegments || []]) {
+    const add = layer.filter((s) => !kinds.has(s.kind));
+    out.push(...add);
+    for (const s of add) kinds.add(s.kind);
+  }
+  p.segments = out.sort((a, b) => a.start - b.start);
   if (S.P === p) syncNative();
+}
+
+/** Repères posés à la main pour l'épisode (voir ownMarks.ts). */
+export function setOwnSegments(p, segments) {
+  p.ownSegments = segments;
+  apply(p);
 }
 
 /** Réponse de lastAddon (`/skip/...`) pour la session `p`. */
