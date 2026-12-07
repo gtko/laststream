@@ -11,6 +11,7 @@ import {
   findTarjanSCCs,
   findUnpinnedWorkflowActions,
   hasDebridReference,
+  hasNpmCiUsage,
   hasProcessEnvUsage,
   resolveRelativeImport,
   stripJsComments,
@@ -246,4 +247,13 @@ test('stripJsComments: preserves strings containing // and /* */', () => {
   assert.match(stripped, /'a\/\/b'/);
   assert.doesNotMatch(stripped, /strip me/);
   assert.doesNotMatch(stripped, /strip block/);
+});
+
+test('hasNpmCiUsage: detects npm ci in JS, YAML and Dockerfile while ignoring comments', () => {
+  assert.equal(hasNpmCiUsage('// replaced npm ci with bun install\nexport const ok = true;'), false);
+  assert.equal(hasNpmCiUsage('/* npm ci */\nrun("bun install");'), false);
+  assert.equal(hasNpmCiUsage('run("npm ci", web);'), true);
+  assert.equal(hasNpmCiUsage('# old: npm ci\nrun: bun install --frozen-lockfile', { isYaml: true }), false);
+  assert.equal(hasNpmCiUsage('steps:\n  - run: npm ci --no-audit', { isYaml: true }), true);
+  assert.equal(hasNpmCiUsage('RUN npm ci', { isYaml: true }), true);
 });

@@ -602,3 +602,40 @@ export function hasDebridReference(src) {
   const code = stripJsComments(src);
   return /alldebrid|debrid\.it/i.test(code);
 }
+
+/**
+ * Strips `#` comments outside single/double quotes (for YAML, Dockerfile, shell, PowerShell).
+ * @param {string} src
+ * @returns {string}
+ */
+function stripHashComments(src) {
+  return src
+    .split(/\r?\n/)
+    .map((rawLine) => {
+      let line = '';
+      let inSingle = false;
+      let inDouble = false;
+      for (let i = 0; i < rawLine.length; i++) {
+        const c = rawLine[i];
+        if (c === "'" && !inDouble) inSingle = !inSingle;
+        else if (c === '"' && !inSingle) inDouble = !inDouble;
+        else if (c === '#' && !inSingle && !inDouble && (i === 0 || /\s/.test(rawLine[i - 1]))) {
+          break;
+        }
+        line += c;
+      }
+      return line;
+    })
+    .join('\n');
+}
+
+/**
+ * Detects `npm ci` invocations in non-comment code (JS/TS or YAML/Dockerfile/shell).
+ * @param {string} src
+ * @param {{ isYaml?: boolean }} [options]
+ * @returns {boolean}
+ */
+export function hasNpmCiUsage(src, { isYaml = false } = {}) {
+  const code = isYaml ? stripHashComments(src) : stripJsComments(src);
+  return /\bnpm\s+ci\b/.test(code);
+}
