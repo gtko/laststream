@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.0.151 – 2026-12-07
+
+- Espace TV façon télé connectée et espace Streaming dans le menu (#182) — @gtko
+- Générique de fin : la barre ne grise plus une scène du film (#181) — @gtko
+- fix(cloudflare): migrer build-cloudflare sur Bun et garde-fou anti-npm ci (#177) — @gtko
+- chore: socle Bun workspaces, oxlint unifié et garde-fous d'architecture (#176) — @gtko
+- fix: cohérence codebase — Lot 1 (egress-guard, observabilité, contrats, CI, garde-fous) (#175) — @gtko
+- Web simple : lecteur du navigateur seul, sans AVPlayer ni transcodage (#174) — @gtko
+- LAST-1738 Chaînes YouTube et Twitch (flag youtube-twitch) (#155) — @gtko
+- LAST-1723 Recherche dans les dialogues : retrouver une scène par une réplique (#141) — @gtko
+
 ## v1.0.150 – 2026-12-05
 
 - Lecture web : repli sur le lecteur du navigateur quand la source refuse le CORS (#173) — @gtko
