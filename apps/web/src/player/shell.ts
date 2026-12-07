@@ -1,6 +1,9 @@
 import { trackLang, audioTrackLabel, codecLabel, langName, type AudioTrack, type SubtitleTrack } from './tracks';
 import { setShellServerAddress } from './server';
+import { isShellEnvironment, type ShellWindow } from './shellEnv';
 import { t as tr } from '../i18n';
+
+export { isShellEnvironment, type ShellWindow };
 
 /* Coque Windows : détection du transport et conversion des données mpv.
  *
@@ -26,24 +29,7 @@ const MSG_SIGNAL = 1;
 const MSG_INIT = 3;
 const MSG_INVOKE = 6;
 
-interface WebviewLike {
-  postMessage(message: string): void;
-  addEventListener(type: 'message', fn: (ev: { data: unknown }) => void): void;
-  removeEventListener?(type: 'message', fn: (ev: { data: unknown }) => void): void;
-}
-
-export interface ShellWindow {
-  chrome?: { webview?: WebviewLike };
-  qt?: { webChannelTransport?: { onmessage?: (ev: unknown) => void } };
-  QWebChannel?: new (transport: unknown, cb: (channel: { objects: Record<string, unknown> }) => void) => unknown;
-}
-
 const asShellWindow = (): ShellWindow => window as unknown as ShellWindow;
-
-/** WebView2 (laststream-shell-ng) ou Qt WebChannel (laststream-shell). */
-export function isShellEnvironment(win: ShellWindow = asShellWindow()): boolean {
-  return typeof win.chrome?.webview?.postMessage === 'function' || (typeof win.qt !== 'undefined' && !!win.qt?.webChannelTransport);
-}
 
 /** Message d'appel d'une méthode de la coque : `["mpv-command", ["stop"]]` → `{ id: 0, type: 6, args: [...] }`. */
 export function encodeInvoke(event: string, args?: unknown): string {

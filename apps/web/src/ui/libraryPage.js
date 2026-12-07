@@ -25,6 +25,7 @@ import { fillMissingPosters } from './posters.js';
 import { observeTiles, posterCard } from './tiles.js';
 import { loadVisibility, sharingAvailable, shareControlsHTML, visButtonHTML } from './libshare.js';
 import { t as tr, intlLocale } from '../i18n';
+import { channelsOn } from '../data/flags';
 
 const MODES = ['later', 'library', 'watched'];
 
@@ -276,8 +277,11 @@ export function showLibrary() {
     '<h1 class="svc-title" id="svc-title" tabindex="-1">' + tr('Ma liste') + '</h1><p class="svc-eyebrow">' + eyebrow + '</p>' +
     '<div class="lib-controls">' + controlsHTML() + '</div></div></header>' +
     (socialAvailable() ? '' : libraryDownloadsCardHTML()) + // sans compte social : accès aux téléchargements (la barre mobile est pleine)
+    (mode === 'later' && channelsOn() ? '<div id="lib-videos"></div>' : '') +
     '<div class="lib-grid" id="lib-grid" data-nav></div></article>';
   syncPills();
+  const videos = detailEl.querySelector('#lib-videos');
+  if (videos) void import('./channels/laterRow.js').then((m) => m.mountLaterVideos(videos), () => {});
   const auto = detailEl.querySelector('[data-libauto]');
   if (auto) auto.addEventListener('change', () => setAutoRemove(auto.checked));
   const h1 = detailEl.querySelector('#svc-title');

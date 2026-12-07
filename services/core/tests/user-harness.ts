@@ -19,7 +19,7 @@ export interface RequestOptions {
 
 /** Requête HTTP vers l'application de test. Le corps est typé par l'appelant (aucune validation ici). */
 export async function request<T = unknown>(app: RunningApp, method: string, path: string, options: RequestOptions = {}): Promise<Reply<T>> {
-  const headers: Record<string, string> = { ...(options.headers ?? {}) };
+  const headers: Record<string, string> = { ...options.headers };
   if (options.token !== undefined) headers.authorization = `Bearer ${options.token}`;
   let payload: string | undefined = options.raw;
   if (options.body !== undefined) {

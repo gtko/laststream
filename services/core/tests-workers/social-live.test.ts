@@ -23,7 +23,7 @@ interface Reply<T = Record<string, unknown>> {
 }
 
 async function api<T = Record<string, any>>(method: string, path: string, options: { token?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<Reply<T>> {
-  const headers: Record<string, string> = { 'cf-connecting-ip': nextIp(), ...(options.headers ?? {}) };
+  const headers: Record<string, string> = { 'cf-connecting-ip': nextIp(), ...options.headers };
   if (options.token !== undefined) headers.authorization = `Bearer ${options.token}`;
   if (options.body !== undefined) headers['content-type'] = 'application/json';
   const res = await worker.fetch(`https://worker.test${path}`, { method, headers, body: options.body === undefined ? undefined : JSON.stringify(options.body) });

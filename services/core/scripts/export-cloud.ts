@@ -40,11 +40,12 @@ function adminSecret(): string {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- script ad hoc, réponses JSON non typées
 async function call(secret: string, method: 'GET' | 'POST', path: string, body?: unknown): Promise<{ status: number; data: any }> {
-  const response = await fetch(`${baseUrl}/__admin/${path}`, {
+  const init: RequestInit = {
     method,
     headers: { 'x-admin-secret': secret, 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  };
+  if (body !== undefined) init.body = JSON.stringify(body);
+  const response = await fetch(`${baseUrl}/__admin/${path}`, init);
   const data: unknown = await response.json().catch(() => ({}));
   return { status: response.status, data };
 }

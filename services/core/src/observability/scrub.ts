@@ -4,13 +4,21 @@
  * ni configuration d'addon (segment de chemin encodé), ni lien débridé, ni lien magnet, ni clé d'API.
  * Module pur (aucun import du SDK à l'exécution) : testé sous Node.
  */
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { scrubText as scrubTextWith, scrubUrl as scrubUrlWith } from '@laststream/protocol/scrub';
 import type { Breadcrumb, ErrorEvent, Event as SentryEvent, EventHint, Exception, RequestEventData, Stacktrace } from '@sentry/cloudflare';
 
 /** Profondeur maximale parcourue dans les contextes et données libres (protection contre les cycles). */
 const MAX_DEPTH = 8;
-/** Origine publique du Worker, posée à chaque requête (worker.ts) : ses propres URL gardent leur chemin épuré. */
+/** Origine publique du Worker par défaut (repli hors contexte asynchrone, utile en tests). */
 let workerOrigin: string | undefined;
+/** Origine isolée par requête (AsyncLocalStorage) pour éviter tout écrasement concurrent dans un isolat Workers. */
+const workerOriginStore = new AsyncLocalStorage<{ origin: string | undefined }>();
+
+function currentWorkerOrigin(): string | undefined {
+  const scoped = workerOriginStore.getStore();
+  return scoped !== undefined ? scoped.origin : workerOrigin;
+}
 
 /** En-têtes supprimés : authentification, cookies, profil, adresses IP. */
 const DROPPED_HEADER = /^(authorization|proxy-authorization|cookie|set-cookie|x-profile-id|cf-connecting-ip|x-forwarded-for|x-real-ip|true-client-ip)$/i;
@@ -23,19 +31,24 @@ const SECRET_HEADER_NAME = /token|key|secret/i;
 const DROPPED_KEY =
   /body|cookie|query|token|secret|authorization|x-profile-id|connecting-ip|forwarded-for|real-ip|true-client-ip|api[_-]?key|ip_address|^ip$|^email$|^env$|^vars$/i;
 
-/** Enregistre l'origine du Worker qui traite la requête courante (undefined : aucune requête). */
+/** Enregistre l'origine du Worker par défaut (undefined : aucune requête). */
 export function setWorkerOrigin(origin: string | undefined): void {
   workerOrigin = origin;
 }
 
+/** Exécute `work` avec l'origine publique du Worker isolée à cette requête. */
+export function runWithWorkerOrigin<T>(origin: string | undefined, work: () => T): T {
+  return workerOriginStore.run({ origin }, work);
+}
+
 /** URL réduite à origine + chemin : sans identifiant, sans chaîne de requête, sans fragment, segments de config masqués. */
 export function scrubUrl(raw: string): string {
-  return scrubUrlWith(raw, { origin: workerOrigin });
+  return scrubUrlWith(raw, { origin: currentWorkerOrigin() });
 }
 
 /** Texte libre (message, description, valeur) : URL réduites, magnet, clés d'API, jetons, chemins de configuration. */
 export function scrubText(text: string): string {
-  return scrubTextWith(text, { origin: workerOrigin });
+  return scrubTextWith(text, { origin: currentWorkerOrigin() });
 }
 
 /** En-têtes filtrés : les identifiants, cookies, profils et adresses IP disparaissent ; les autres valeurs sont épurées. */

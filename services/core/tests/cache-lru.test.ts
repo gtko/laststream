@@ -166,7 +166,7 @@ describe('stableStringify et hashConfigKey', () => {
     expect(key).not.toContain('SECRET');
     const cache = new LruCache<string>({ max: 4, ttlMs: 60_000 });
     cache.set(key, 'valeur');
-    expect([...cache.dump().map((entry) => entry.key)]).toEqual([key]);
+    expect(cache.dump().map((entry) => entry.key)).toEqual([key]);
     expect(cache.dump()[0]?.key).not.toContain(secret);
   });
 });

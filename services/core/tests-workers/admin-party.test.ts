@@ -12,7 +12,7 @@ let ipCounter = 0;
 const profileOf = new Map<string, string>();
 
 async function api<T = any>(method: string, path: string, options: { token?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<{ status: number; body: T }> {
-  const headers: Record<string, string> = { 'cf-connecting-ip': `192.0.2.${(ipCounter += 1) % 250}`, ...(options.headers ?? {}) };
+  const headers: Record<string, string> = { 'cf-connecting-ip': `192.0.2.${(ipCounter += 1) % 250}`, ...options.headers };
   if (options.token !== undefined) headers.authorization = `Bearer ${options.token}`;
   const profile = options.token === undefined ? undefined : profileOf.get(options.token);
   if (profile !== undefined && path.startsWith('/admin/') && headers['x-profile-id'] === undefined) headers['x-profile-id'] = profile;

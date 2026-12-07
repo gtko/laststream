@@ -4,6 +4,7 @@ import type { AppDeps } from '../deps.js';
 import { type App, type AppEnv, type Ctx, newApp } from '../http/app-env.js';
 import { sendBody, sendJson } from '../http/respond.js';
 import { recordMetaEvent } from '../metrics/index.js';
+import { reportUnhandledError } from '../observability/report.js';
 import { platform, runtimeEnv, type ThumbPort, type UserBackend } from '../platform/index.js';
 import { catalogMetas, findCatalog, parseSkip } from './catalog.js';
 import { type RowRuntime, serveRow } from './rows.js';
@@ -22,6 +23,8 @@ import { MAX_REPORT_DURATION, MIN_REPORT_DURATION, validateMediaUrl } from './de
 import type { AutoDetector } from './detect/index.js';
 import { parseSkipTarget } from './skip.js';
 import { createSkipCommunity } from './skip-community.js';
+import { channelFeed, idList, MAX_TW_CHANNELS, MAX_YT_CHANNELS, resolveChannel, TW_LOGIN_PATTERN, YT_ID_PATTERN } from './channels.js';
+import { ensureFlags } from '../flags/flags.js';
 import { parseMusicTitle, PREVIEW_MAX_BYTES, previewUrl, soundtrackOf } from './music.js';
 import type { FrameResult, Registration } from './thumbs/index.js';
 import { parseTvQuery, signTvUrl, tvChannels, tvEpg, tvFacets, tvHls, tvImport, tvStats } from './tv.js';
@@ -46,7 +49,7 @@ const PRIVATE_CACHE_MAX_AGE_S = 300;
 const THUMB_WAIT_MS = 9000;
 
 /** Erreurs des routes lt : `{ error: code }` (+ `service` si une clé manque). Aucun détail amont. */
-const ltErrorHandler: ErrorHandler<AppEnv> = (err, c) => {
+export const ltErrorHandler: ErrorHandler<AppEnv> = (err, c) => {
   c.header('Cache-Control', NO_STORE);
   if (err instanceof LtError) {
     const status = err.status as ContentfulStatusCode;
@@ -57,6 +60,8 @@ const ltErrorHandler: ErrorHandler<AppEnv> = (err, c) => {
     }
     return sendJson(c, err.service === undefined ? { error: err.code } : { error: err.code, service: err.service }, status);
   }
+  c.set('failure', err instanceof Error ? `${err.name}: ${err.message}` : 'erreur inconnue');
+  reportUnhandledError(err);
   console.error('[lt] erreur interne', err instanceof Error ? err.name : 'inconnue');
   return sendJson(c, { error: 'internal' }, 500);
 };
@@ -307,6 +312,32 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
     const soundtrack = await soundtrackOf(ctx, title);
     cacheable(c);
     return sendJson(c, soundtrack);
+  });
+
+  // Chaînes YouTube et Twitch suivies (LAST-1738), derrière le flag PostHog « youtube-twitch » : flux RSS YouTube et
+  // lives Twitch (Helix), lus avec le cache partagé. La lecture se fait dans les lecteurs officiels, côté app.
+  const channelsOn = async (): Promise<void> => {
+    if (!(await ensureFlags()).chaines) throw new LtError(404, 'feature_off');
+  };
+
+  lt.get('/channels/resolve', async (c) => {
+    await configOf(c);
+    await channelsOn();
+    const q = queryOf(c);
+    const info = await resolveChannel(ctx, q.q ?? '', q.p === 'tw' ? 'tw' : 'yt');
+    cacheable(c);
+    return sendJson(c, info);
+  });
+
+  lt.get('/channels/feed', async (c) => {
+    await configOf(c);
+    await channelsOn();
+    const q = queryOf(c);
+    const yt = idList(q.yt, YT_ID_PATTERN, MAX_YT_CHANNELS);
+    const tw = idList(q.tw, TW_LOGIN_PATTERN, MAX_TW_CHANNELS, true);
+    const feed = await channelFeed(ctx, yt, tw);
+    c.header('Cache-Control', 'private, max-age=60');
+    return sendJson(c, feed);
   });
 
   // Miniatures de la barre : on enregistre une source autorisée (serveur de streaming local ou lien émis par lastAddon),

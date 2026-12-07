@@ -9,7 +9,7 @@ import type {
 import * as v3 from './socialV3Api';
 import type {
   ActivityItem, BlockedPerson, ConversationV3, FriendV3, GroupConversation, JoinAnswer, ListDetail, ListItemInput, ListSummary, MediaQuery,
-  MessageV3, NewMessage, PrefsPatch, ProfilePatch, Reaction, RelationPatch, ReportInput, ShareInput, SocialPrefs,
+  MessageV3, NewMessage, PartyInviteSender, PrefsPatch, ProfilePatch, Reaction, RelationPatch, ReportInput, ShareInput, SocialPrefs,
   SocialProfile, Poll, TagResult,
 } from './socialV3Api';
 import { handleEveningEvent, resetEvenings } from './eveningsStore';
@@ -32,7 +32,7 @@ const TYPING_MUTE_MS = 60_000;
 export type NoteListener = (media: MediaRef, note: Note) => void;
 export type NoteRemovedListener = (media: MediaRef, id: string) => void;
 export type JoinAnswerListener = (ev: { pid: string; accept: boolean; partyId?: string }) => void;
-export type PartyInviteListener = (ev: { from: FriendView; partyId: string; title: string }) => void;
+export type PartyInviteListener = (ev: { from: PartyInviteSender; partyId: string; title: string }) => void;
 
 /** Échéance du mode cinéma : fin du film (levée par `endCinema`), epoch ms, ou toujours. */
 export type CinemaUntil = 'film' | 'always' | number;

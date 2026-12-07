@@ -2,6 +2,9 @@
   "name": "laststream-release-scripts",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --test *.test.mjs"
+  },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2"
   }

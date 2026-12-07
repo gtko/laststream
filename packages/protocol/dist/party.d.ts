@@ -30,16 +30,16 @@ export declare const PARTY_WAIT_MAX_MS = 45000;
 /** Signalisation WebRTC : donnée opaque de 16 Ko au plus (UTF-8), trame de 64 Kio au plus. */
 export declare const RTC_MAX_DATA_BYTES: number;
 export declare const RTC_MAX_FRAME_CHARS: number;
-export declare const REACTIONS: readonly ["👍", "❤️", "😂", "😮", "😢", "👏", "🔥", "🎉", "😱", "🤯", "😭", "🥹", "😍", "🙌", "💀", "🍿"];
+export declare const REACTIONS: readonly ['👍', '❤️', '😂', '😮', '😢', '👏', '🔥', '🎉', '😱', '🤯', '😭', '🥹', '😍', '🙌', '💀', '🍿'];
 /** Préparation : état déclaré par chaque participant avant le départ (message `status`). */
-export declare const PREP_STATUSES: readonly ["searching", "ready", "buffering"];
+export declare const PREP_STATUSES: readonly ['searching', 'ready', 'buffering'];
 export type PrepStatus = (typeof PREP_STATUSES)[number];
 /** Réglages du salon, modifiés par l'hôte (`settings`). Les défauts reproduisent le comportement antérieur. */
-export declare const CONTROL_MODES: readonly ["all", "host"];
+export declare const CONTROL_MODES: readonly ['all', 'host'];
 export type ControlMode = (typeof CONTROL_MODES)[number];
-export declare const WAIT_LATE_MODES: readonly ["off", "10s", "always"];
+export declare const WAIT_LATE_MODES: readonly ['off', '10s', 'always'];
 export type WaitLateMode = (typeof WAIT_LATE_MODES)[number];
-export declare const REACTION_MODES: readonly ["float", "discreet", "off"];
+export declare const REACTION_MODES: readonly ['float', 'discreet', 'off'];
 export type ReactionMode = (typeof REACTION_MODES)[number];
 export interface PartySettings {
     control: ControlMode;
@@ -58,7 +58,7 @@ export declare const VOTE_MIN_OPTIONS = 2;
 export declare const VOTE_MAX_OPTIONS = 6;
 export declare const VOTE_TITLE_MAX = 200;
 /** Événements lisibles diffusés aux participants (`event`). */
-export declare const EVENT_KINDS: readonly ["pause", "play", "seek", "join", "leave"];
+export declare const EVENT_KINDS: readonly ['pause', 'play', 'seek', 'join', 'leave'];
 export type EventKind = (typeof EVENT_KINDS)[number];
 /** Codes de fermeture WebSocket propres au salon (4000-4999). */
 export declare const CLOSE: {

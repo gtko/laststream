@@ -1,7 +1,9 @@
+import type { ExecutionContext } from '@cloudflare/workers-types';
 import { env } from 'cloudflare:workers';
 import { closeApp, createApp } from '../src/app.js';
 import type { AppDeps } from '../src/deps.js';
 import type { App } from '../src/http/app-env.js';
+import { runInRequest } from '../src/platform/workers/scheduler.js';
 import { createDurableObjectUserBackend } from '../src/platform/workers/user-backend.js';
 import type { WorkerEnv } from '../src/platform/workers/env.js';
 import { DEFAULT_USER_RATE_LIMITS, SECRET, type RunningApp } from '../tests/harness-core.js';
@@ -13,15 +15,24 @@ export * from '../tests/harness-core.js';
  * (un objet neuf par application, donc une base vide) et appelée sans réseau. Les requêtes `fetch` vers l'adresse
  * factice d'une application sont routées vers elle ; les autres passent au `fetch` réel.
  */
-const apps = new Map<string, App>();
+const apps = new Map<string, { app: App; pending: Promise<unknown>[] }>();
 const realFetch = globalThis.fetch.bind(globalThis);
 let counter = 0;
 
 globalThis.fetch = ((input: Parameters<typeof fetch>[0], init?: RequestInit): Promise<Response> => {
   const request = new Request(input, init);
-  const app = apps.get(new URL(request.url).origin);
-  if (app === undefined) return realFetch(request);
-  return Promise.resolve(app.fetch(request, { clientIp: '203.0.113.7' }));
+  const entry = apps.get(new URL(request.url).origin);
+  if (entry === undefined) return realFetch(request);
+  const ctx: ExecutionContext = {
+    waitUntil(promise: Promise<unknown>): void {
+      entry.pending.push(Promise.resolve(promise).catch(() => undefined));
+    },
+    passThroughOnException(): void {
+      // no-op en tests
+    },
+    props: {},
+  };
+  return runInRequest(ctx, () => Promise.resolve(entry.app.fetch(request, { clientIp: '203.0.113.7' }, ctx)));
 }) as typeof fetch;
 
 /** Démarre l'application (options de tests Node reprises ; celles propres à l'hôte local sont sans objet). */
@@ -46,13 +57,17 @@ export function startApp(options: {
     userBackend: createDurableObjectUserBackend((env as unknown as WorkerEnv).USER_STORE, `test-${crypto.randomUUID()}`),
     ...options.extra,
   });
-  apps.set(baseUrl, app);
+  const pending: Promise<unknown>[] = [];
+  apps.set(baseUrl, { app, pending });
   return Promise.resolve({
     baseUrl,
-    close: () => {
+    close: async () => {
       apps.delete(baseUrl);
       closeApp(app);
-      return Promise.resolve();
+      while (pending.length > 0) {
+        const batch = pending.splice(0);
+        await Promise.allSettled(batch);
+      }
     },
   });
 }

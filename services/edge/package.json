@@ -8,5 +8,8 @@
     "test": "node --test \"test/*.test.js\"",
     "deploy": "node scripts/deploy.mjs",
     "release": "node scripts/release.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.151.1"
   }
 }

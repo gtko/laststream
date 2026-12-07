@@ -182,5 +182,5 @@
 function pageI18N() {
   var el = document.getElementById('ls-i18n');
   if (!el) return null;
-  try { return JSON.parse(el.textContent); } catch (e) { return null; }
+  try { return JSON.parse(el.textContent); } catch (_e) { return null; }
 }

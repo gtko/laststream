@@ -9,7 +9,6 @@ import {
 import { sortStreams } from '../data/sources';
 import type { Stream } from '../data/stream';
 import { browserCaps, inShell } from '../player/caps';
-import { serverLikelyUp } from '../player/server';
 import { deviceHttp, fetchDeviceStreams } from './deviceFetch';
 import type { HttpFn } from './debrid/http';
 import { debrid } from './debridClient';
@@ -131,7 +130,7 @@ export async function loadAddonSources(entry: Pick<AddonCatalogEntry, 'manifestU
     // Torrents sans lien : lus seulement si l'appareil a un débrideur (clé locale, jamais le serveur).
     const clientOk = debrid().hasAny();
     const streams = sortStreams(playableStreams(all, clientOk));
-    const views = withWebPlayback(toSourceViews(streams), inShell() ? null : browserCaps(), { appAudio: !inShell() && !serverLikelyUp() });
+    const views = withWebPlayback(toSourceViews(streams), inShell() ? null : browserCaps(), { appAudio: false });
     return clientOk ? await annotateClientViews(views) : views;
   } catch {
     return [];

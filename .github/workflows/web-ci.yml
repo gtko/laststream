@@ -5,10 +5,10 @@ name: Web CI
 on:
   push:
     branches: [main]
-    paths: ['apps/web/**', 'packages/protocol/**', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
+    paths: ['apps/web/**', 'packages/protocol/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
   pull_request:
     branches: [main]
-    paths: ['apps/web/**', 'packages/protocol/**', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
+    paths: ['apps/web/**', 'packages/protocol/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
 
 permissions:
   contents: read
@@ -37,11 +37,14 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
 
       - name: Installer les dépendances
-        run: npm ci
+        working-directory: .
+        run: bun install --frozen-lockfile --ignore-scripts
 
       # Incrémental : le cache tsc est écrit dans node_modules/.cache.
       - name: Typecheck
@@ -84,11 +87,14 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
 
       - name: Installer les dépendances
-        run: npm ci
+        working-directory: .
+        run: bun install --frozen-lockfile --ignore-scripts
 
       # PR : seuls les tests liés aux fichiers modifiés (vitest relance tout si la config ou package.json changent).
       - name: Tests sur PR (fichiers concernés)

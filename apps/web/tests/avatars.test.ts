@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -11,7 +11,12 @@ import { SETTINGS_STORAGE_KEY, reloadSettings } from '../src/data/config';
 import { reloadSession } from '../src/data/session';
 import type { Profile } from '../src/data/userStore';
 
-const DICEBEAR = join(__dirname, '..', 'node_modules', '@dicebear');
+const DICEBEAR =
+  [
+    join(__dirname, '..', 'node_modules', '@dicebear'),
+    join(__dirname, '..', '..', '..', 'node_modules', '@dicebear'),
+    join(__dirname, '..', '..', '..', 'node_modules', '.bun', 'node_modules', '@dicebear'),
+  ].find((dir) => existsSync(join(dir, 'lorelei', 'LICENSE'))) ?? join(__dirname, '..', 'node_modules', '@dicebear');
 
 /** Licence de l'illustration déclarée dans le LICENSE du paquet @dicebear/<style>. */
 function packageLicense(id: string): AvatarLicense | 'autre' {
