@@ -3167,8 +3167,8 @@
  ],
  "Chaînes": [
   "index.html",
-  "src/ui/channels/page.js",
   "src/ui/admin/platform.js",
+  "src/ui/channels/page.js",
   "src/ui/fiche.js",
   "src/ui/player.js",
   "src/ui/settings-sources.js",
@@ -5328,8 +5328,8 @@
   "src/ui/person.js"
  ],
  "En direct": [
-  "src/ui/channels/page.js",
   "src/ui/admin/pilotage.js",
+  "src/ui/channels/page.js",
   "src/ui/forum.js",
   "src/ui/shows.js",
   "src/ui/tv.js",
@@ -6673,8 +6673,8 @@
   "src/ui/feedback.js"
  ],
  "Ignorer": [
-  "src/ui/channels/homeRows.js",
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.js",
+  "src/ui/channels/homeRows.js"
  ],
  "Ignoré": [
   "src/data/migration/runner.ts",
@@ -11980,9 +11980,9 @@
   "src/ui/search.js"
  ],
  "Recherche…": [
-  "src/ui/channels/page.js",
   "src/ui/admin-palette.js",
   "src/ui/avatar-studio.js",
+  "src/ui/channels/page.js",
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
   "src/ui/partyCreate.js",
@@ -12438,11 +12438,11 @@
   "src/ui/channels/cards.js"
  ],
  "Retour": [
-  "src/ui/channels/page.js",
   "src/player/clipView.ts",
   "src/player/externalScreen.js",
   "src/remote/phone.ts",
   "src/ui/avatar-studio.js",
+  "src/ui/channels/page.js",
   "src/ui/fiche.js",
   "src/ui/foyer-join.js",
   "src/ui/fragments.js",
