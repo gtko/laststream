@@ -2,6 +2,7 @@
  * Le rendu est fonctionnel : les appelants passent les indicateurs (enfant, amis, propriétaire, serveur). */
 import { hasCommunity, isKidProfile, isProfileLocked, signOut } from '../data/auth';
 import { feedbackAvailable } from '../data/feedback';
+import { channelsOn } from '../data/flags';
 import { userStore } from '../data/userStore';
 import { avatarAttrs } from './avatar-art.js';
 import { ICON } from './icons.js';
@@ -17,16 +18,20 @@ const TOP_DROP = '.topbar [data-drop]';
 const menuLink = (href, attrs, icon, label) =>
   '<a href="' + href + '"' + attrs + '>' + ICON[icon] + '<span>' + label + '</span></a>';
 
-/** Menu principal : [identifiant, adresse, attributs du lien, icône, libellé]. Les services de streaming restent dans Collections. */
-const MAIN_NAV = [
+/** Menu principal : [identifiant, adresse, attributs du lien, icône, libellé]. Les services de streaming restent dans Collections.
+ * « TV » regroupe le direct, le guide, la soirée, le replay et les émissions ; « Streaming » les chaînes YouTube et Twitch
+ * (seulement avec le flag « youtube-twitch »). */
+const NAV_TV = ['tv', '#/tele', ' data-go', 'play', tr('TV')];
+const NAV_STREAMING = ['streaming', '#/streaming', ' data-go', 'tv', tr('Streaming')];
+const mainNav = () => [
   ['series', '#/series', ' data-go', 'layers', tr('Séries')],
   ['films', '#/films', ' data-go', 'film', tr('Films')],
-  ['direct', '#/tv-live', ' data-tvlive', 'play', tr('Direct')],
-  ['emissions', '#/emissions', ' data-showsnav', 'tv', tr('Émissions TV')],
+  NAV_TV,
+  ...(channelsOn() ? [NAV_STREAMING] : []),
   ['documentaires', '#/documentaires', ' data-go', 'info', tr('Documentaires')],
 ];
 
-/** Attributs d'état du lien de la page affichée (`current` : identifiant de MAIN_NAV). */
+/** Attributs d'état du lien de la page affichée (`current` : identifiant de mainNav()). */
 const currentAttrs = (id, current) => (id === current ? ' aria-current="page"' : '');
 
 /** Entrée « Ensemble » (comptes connectés hors profil enfant) : [identifiant, adresse, attributs, icône, libellé], après Documentaires. */
@@ -35,7 +40,7 @@ const ENSEMBLE_NAV = ['ensemble', '#/ensemble', ' data-go', 'users', tr('Ensembl
 /** Menu « Explorer » : les entrées hors menu principal ; sous 1100 px, les entrées du menu principal (et Ensemble si social) s'y ajoutent (classe nav-pop-compact). */
 function exploreMenuHTML(idSuffix, current, social) {
   const compact = '<ul class="nav-pop-list nav-pop-compact">' +
-    (social ? [...MAIN_NAV, ENSEMBLE_NAV] : MAIN_NAV).map(([id, href, attrs, icon, label]) => '<li>' + menuLink(href, attrs + currentAttrs(id, current), icon, label) + '</li>').join('') + '</ul>';
+    (social ? [...mainNav(), ENSEMBLE_NAV] : mainNav()).map(([id, href, attrs, icon, label]) => '<li>' + menuLink(href, attrs + currentAttrs(id, current), icon, label) + '</li>').join('') + '</ul>';
   const main = '<ul class="nav-pop-list">' +
     '<li>' + menuLink('#/library', ' data-libnav', 'list', tr('Ma liste')) + '</li>' +
     '<li>' + menuLink('#/collections', ' data-go', 'grid', tr('Collections')) + '</li>' +
@@ -49,7 +54,7 @@ function exploreMenuHTML(idSuffix, current, social) {
 }
 
 /**
- * Liens de la barre du haut (adulte) : Séries, Films, Direct, Émissions TV, Documentaires, Ensemble (point d'accent, si `social`), puis le menu « Explorer ».
+ * Liens de la barre du haut (adulte) : Séries, Films, TV, Streaming (flag), Documentaires, Ensemble (point d'accent, si `social`), puis le menu « Explorer ».
  * `current` : identifiant de l'entrée de la page affichée (soulignée, aria-current), vide sur l'accueil (le logo y ramène).
  * `social` : compte connecté hors profil enfant (voir socialAvailable).
  */
@@ -58,7 +63,7 @@ export function mainNavHTML({ current = '', idSuffix = '', social = false } = {}
     ? '<a href="' + ENSEMBLE_NAV[1] + '"' + ENSEMBLE_NAV[2] + ' class="nav-wide nav-ens' + (current === 'ensemble' ? ' is-current' : '') + '"' + currentAttrs('ensemble', current) +
       '><span class="nav-dot" aria-hidden="true"></span>' + tr('Ensemble') + '</a>'
     : '';
-  return MAIN_NAV.map(([id, href, attrs, , label]) =>
+  return mainNav().map(([id, href, attrs, , label]) =>
     '<a href="' + href + '"' + attrs + ' class="nav-wide' + (id === current ? ' is-current' : '') + '"' + currentAttrs(id, current) + '>' + label + '</a>').join('') +
     ens + exploreMenuHTML(idSuffix, current, social);
 }
