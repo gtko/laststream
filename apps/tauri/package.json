@@ -6,7 +6,8 @@
     "tauri": "tauri",
     "dev": "tauri dev",
     "build": "tauri build",
-    "icons": "tauri icon images/laststream.png -o src-tauri/icons"
+    "icons": "tauri icon images/laststream.png -o src-tauri/icons",
+    "test": "node --test scripts/*.test.mjs"
   },
   "devDependencies": {
     "@capacitor/core": "7.6.9",

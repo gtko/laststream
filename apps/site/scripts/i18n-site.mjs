@@ -16,9 +16,9 @@
  */
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const SITE = new URL('..', import.meta.url).pathname;
+const SITE = fileURLToPath(new URL('..', import.meta.url));
 const PUB = join(SITE, 'public');
 const I18N = join(SITE, 'i18n');
 const ORIGIN = 'https://laststream.app';
@@ -229,7 +229,6 @@ function extract() {
 }
 
 const tagsOf = (s) => [...String(s).matchAll(/<\/?([a-zA-Z][\w-]*)[^>]*>/g)].map((m) => m[0].replace(/\s(alt|title|aria-label)="[^"]*"/g, '')).sort().join('|');
-const entityOf = (s) => [...String(s).matchAll(/&(lt|gt|amp|quot);/g)].length;
 
 function check() {
   const messages = readJson(join(I18N, 'messages.json'), {});
@@ -364,6 +363,7 @@ function build() {
       const navs = [];
       html = html.replace(/<nav class="lang"[\s\S]*?<\/nav>/g, (m) => { navs.push(m); return '\u0000nav' + (navs.length - 1) + '\u0000'; });
       html = html.split(ORIGIN + '/en/').join(ORIGIN + '/' + l.code + '/').replace(/(href|src|action)="\/en\//g, '$1="/' + l.code + '/');
+      // oxlint-disable-next-line no-control-regex -- sentinelle NUL interne pour préserver la nav
       html = html.replace(/\u0000nav(\d+)\u0000/g, (m, i) => navs[Number(i)]);
       // Ressources relatives des guides (captures, extrait vidéo) : celles de la page anglaise.
       html = html.replace(/(src|href|poster)="\.\/([^"]+)"/g, (m, a, p) => a + '="' + g.en + p + '"');

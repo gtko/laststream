@@ -4,6 +4,7 @@ import type { AppDeps } from '../deps.js';
 import { type App, type AppEnv, type Ctx, newApp } from '../http/app-env.js';
 import { sendBody, sendJson } from '../http/respond.js';
 import { recordMetaEvent } from '../metrics/index.js';
+import { reportUnhandledError } from '../observability/report.js';
 import { platform, runtimeEnv, type ThumbPort, type UserBackend } from '../platform/index.js';
 import { catalogMetas, findCatalog, parseSkip } from './catalog.js';
 import { type RowRuntime, serveRow } from './rows.js';
@@ -46,7 +47,7 @@ const PRIVATE_CACHE_MAX_AGE_S = 300;
 const THUMB_WAIT_MS = 9000;
 
 /** Erreurs des routes lt : `{ error: code }` (+ `service` si une clé manque). Aucun détail amont. */
-const ltErrorHandler: ErrorHandler<AppEnv> = (err, c) => {
+export const ltErrorHandler: ErrorHandler<AppEnv> = (err, c) => {
   c.header('Cache-Control', NO_STORE);
   if (err instanceof LtError) {
     const status = err.status as ContentfulStatusCode;
@@ -57,6 +58,8 @@ const ltErrorHandler: ErrorHandler<AppEnv> = (err, c) => {
     }
     return sendJson(c, err.service === undefined ? { error: err.code } : { error: err.code, service: err.service }, status);
   }
+  c.set('failure', err instanceof Error ? `${err.name}: ${err.message}` : 'erreur inconnue');
+  reportUnhandledError(err);
   console.error('[lt] erreur interne', err instanceof Error ? err.name : 'inconnue');
   return sendJson(c, { error: 'internal' }, 500);
 };

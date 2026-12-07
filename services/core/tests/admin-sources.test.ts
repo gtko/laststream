@@ -118,7 +118,7 @@ describe('POST /admin/providers/:id/test : gardes et refus', () => {
     expect(JSON.stringify(res.body)).not.toContain('or-cle-secrete');
     expect(fake.calls).toHaveLength(1);
     expect(fake.calls[0]?.url).toBe('https://openrouter.ai/api/v1/auth/key');
-    expect((fake.calls[0]?.init.headers as Record<string, string>).authorization).toBe('Bearer or-cle-secrete-abcdef123456');
+    expect((fake.calls[0]?.init.headers as Record<string, string> | undefined)?.authorization).toBe('Bearer or-cle-secrete-abcdef123456');
     const audit = await rig.call<any>('GET', '/admin/audit?action=provider.test');
     expect(audit.body.entries).toHaveLength(1);
     expect(audit.body.entries[0]).toMatchObject({ target: 'openrouter', actor: 'alice' });

@@ -2,7 +2,7 @@
 // Si core est injoignable, la page d'attente (503) est servie. Hors rapports Sentry, le Worker ne contacte que core.
 // Exceptions non gérées : journal et Sentry (egress-guard.js). Le Worker n'appelle aucun débrideur.
 
-import { reportUnhandledError } from './egress-guard.js';
+import { DebridEgressBlockedError, guardedFetch, reportUnhandledError } from './egress-guard.js';
 
 // Le relais TV HLS de lastAddon (/:config/lt/tv/hls) ne doit pas faire transiter la vidéo par Cloudflare.
 const BLOCKED_PATH = /(^|\/)lt\/tv\/hls(\/|$)/;
@@ -52,6 +52,11 @@ export function isBlockedPath(pathname) {
 
 /** Identifiant de requête pour les journaux : cf-ray (tronqué) ou UUID aléatoire. */
 const requestIdOf = (request) => (request.headers.get('cf-ray') ?? '').slice(0, 64) || crypto.randomUUID();
+
+/** Appel sortant protégé par la garde de sortie (refus avant envoi, redirections suivies saut par saut). */
+function egressFetch(target, init, { trigger, request, env, ctx }) {
+  return guardedFetch(fetch, target, { init, trigger, env, ctx, requestId: requestIdOf(request) });
+}
 
 function upstreamHeaders(request, publicHost, env) {
   const headers = new Headers();
@@ -219,10 +224,10 @@ function isAndroidFeed(j) {
  * /app/android/latest.json : relu depuis la dernière release GitHub (côté serveur : pas de CORS pour l'app ni le site),
  * cache de 5 minutes. Flux absent, illisible ou invalide : la requête suit le relais habituel (ancien flux servi avec l'app).
  */
-async function androidFeed(request, env) {
+async function androidFeed(request, env, ctx) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'method_not_allowed' });
   try {
-    const r = await fetch(env.ANDROID_FEED_URL || ANDROID_FEED_URL, { redirect: 'follow', cf: { cacheTtl: 300, cacheEverything: true } });
+    const r = await egressFetch(env.ANDROID_FEED_URL || ANDROID_FEED_URL, { redirect: 'follow', cf: { cacheTtl: 300, cacheEverything: true } }, { trigger: 'android_feed', request, env, ctx });
     if (r.ok) {
       const feed = await r.json();
       if (isAndroidFeed(feed)) {
@@ -230,7 +235,8 @@ async function androidFeed(request, env) {
         return new Response(request.method === 'HEAD' ? null : JSON.stringify(feed), { status: 200, headers });
       }
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof DebridEgressBlockedError) throw error;
     // GitHub injoignable ou réponse illisible : repli ci-dessous.
   }
   return relay(request, env);
@@ -260,21 +266,22 @@ function windowsFeedVersion(text) {
  * rendu octet pour octet (sa signature ed25519 porte sur ces octets) et la signature est celle du tag qu'il annonce.
  * Null si GitHub est injoignable ou le flux invalide : l'appelant sert alors la copie de R2 (téléversement manuel).
  */
-async function windowsFeed(request, env, sig) {
+async function windowsFeed(request, env, ctx, sig) {
   try {
-    const r = await fetch(env.WINDOWS_FEED_URL || WINDOWS_FEED_URL, { redirect: 'follow', cf: { cacheTtl: 300, cacheEverything: true } });
+    const r = await egressFetch(env.WINDOWS_FEED_URL || WINDOWS_FEED_URL, { redirect: 'follow', cf: { cacheTtl: 300, cacheEverything: true } }, { trigger: 'windows_feed', request, env, ctx });
     if (!r.ok) return null;
     const text = await r.text();
     const version = text.length <= FEED_MAX_CHARS ? windowsFeedVersion(text) : null;
     if (version === null) return null;
     const head = request.method === 'HEAD';
     if (!sig) return new Response(head ? null : text, { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
-    const s = await fetch(`${RELEASE_DOWNLOAD}v${version}/latest.json.sig`, { redirect: 'follow', cf: { cacheTtl: 300, cacheEverything: true } });
+    const s = await egressFetch(`${RELEASE_DOWNLOAD}v${version}/latest.json.sig`, { redirect: 'follow', cf: { cacheTtl: 300, cacheEverything: true } }, { trigger: 'windows_feed_sig', request, env, ctx });
     if (!s.ok) return null;
     const signature = await s.text();
     if (signature.length > FEED_MAX_CHARS) return null;
     return new Response(head ? null : signature, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' } });
-  } catch {
+  } catch (error) {
+    if (error instanceof DebridEgressBlockedError) throw error;
     return null;
   }
 }
@@ -283,14 +290,15 @@ async function windowsFeed(request, env, sig) {
  * Installeur Windows absent de R2 : relayé en flux depuis la release GitHub du même numéro (plages comprises). Pas de
  * redirection : l'updater natif refuse tout hôte hors de sa liste, et le lien du site reste sur ce domaine.
  */
-async function githubInstaller(request, file) {
+async function githubInstaller(request, env, ctx, file) {
   const version = file.version ?? /^Laststream-Setup-(\d+\.\d+\.\d+)\.exe$/.exec(file.name)?.[1];
   if (!version) return json(404, { error: 'not_found' });
   const range = request.headers.get('range');
   let r;
   try {
-    r = await fetch(`${RELEASE_DOWNLOAD}v${version}/${file.name}`, { redirect: 'follow', headers: range ? { range } : {} });
-  } catch {
+    r = await egressFetch(`${RELEASE_DOWNLOAD}v${version}/${file.name}`, { redirect: 'follow', headers: range ? { range } : {} }, { trigger: 'github_installer', request, env, ctx });
+  } catch (error) {
+    if (error instanceof DebridEgressBlockedError) throw error;
     return json(502, { error: 'upstream_unreachable' });
   }
   if (r.status !== 200 && r.status !== 206) {
@@ -353,28 +361,29 @@ export function tauriFeedVersion(text, platform) {
   return typeof j.sha256 === 'string' && /^[0-9a-f]{64}$/.test(j.sha256) ? j.version : null;
 }
 
-async function tauriRoute(request, env, req) {
+async function tauriRoute(request, env, ctx, req) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'method_not_allowed' });
   const head = request.method === 'HEAD';
   const cached = { redirect: 'follow', cf: { cacheTtl: 300, cacheEverything: true } };
   try {
     if (req.feed) {
-      const r = await fetch(`${RELEASE_LATEST}tauri-${req.platform}-latest.json`, cached);
+      const r = await egressFetch(`${RELEASE_LATEST}tauri-${req.platform}-latest.json`, cached, { trigger: 'tauri_feed', request, env, ctx });
       if (!r.ok) return json(404, { error: 'not_found' });
       const text = await r.text();
       const version = text.length <= FEED_MAX_CHARS ? tauriFeedVersion(text, req.platform) : null;
       if (version === null) return json(404, { error: 'not_found' });
       if (req.feed === 'json') return new Response(head ? null : text, { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
-      const s = await fetch(`${RELEASE_DOWNLOAD}v${version}/tauri-${req.platform}-latest.json.sig`, cached);
+      const s = await egressFetch(`${RELEASE_DOWNLOAD}v${version}/tauri-${req.platform}-latest.json.sig`, cached, { trigger: 'tauri_feed_sig', request, env, ctx });
       if (!s.ok) return json(404, { error: 'not_found' });
       const signature = await s.text();
       if (signature.length > FEED_MAX_CHARS) return json(404, { error: 'not_found' });
       return new Response(head ? null : signature, { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' } });
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof DebridEgressBlockedError) throw error;
     return json(502, { error: 'upstream_unreachable' });
   }
-  return githubInstaller(request, { name: req.file, type: req.type, version: req.version });
+  return githubInstaller(request, env, ctx, { name: req.file, type: req.type, version: req.version });
 }
 
 /**
@@ -393,14 +402,15 @@ export function modelRequest(pathname) {
 
 const MODEL_CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, HEAD, OPTIONS', 'access-control-expose-headers': 'content-length, content-range' };
 
-async function modelRoute(request, model) {
+async function modelRoute(request, env, ctx, model) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...MODEL_CORS, 'access-control-allow-headers': 'range', 'access-control-max-age': '86400' } });
   if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'method_not_allowed' });
   const name = model.key.split('/')[1];
   let r;
   try {
-    r = await fetch(`${RELEASE_DOWNLOAD}${model.tag}/${name}`, { redirect: 'follow', cf: { cacheTtl: 86400, cacheEverything: true } });
-  } catch {
+    r = await egressFetch(`${RELEASE_DOWNLOAD}${model.tag}/${name}`, { redirect: 'follow', cf: { cacheTtl: 86400, cacheEverything: true } }, { trigger: 'model_download', request, env, ctx });
+  } catch (error) {
+    if (error instanceof DebridEgressBlockedError) throw error;
     return json(502, { error: 'upstream_unreachable' });
   }
   if (r.status !== 200) {
@@ -423,24 +433,24 @@ function internalError(error, request, env, ctx) {
   return json(500, { error: 'internal' });
 }
 
-async function route(request, env) {
+async function route(request, env, ctx) {
   const { pathname } = new URL(request.url);
   // Fichiers d'application (trop gros pour les Workers Assets) : servis depuis R2, nom strict, en lecture seule.
-  if (pathname === '/app/android/latest.json') return androidFeed(request, env);
+  if (pathname === '/app/android/latest.json') return androidFeed(request, env, ctx);
   const tauri = tauriRequest(pathname);
-  if (tauri) return tauriRoute(request, env, tauri);
+  if (tauri) return tauriRoute(request, env, ctx, tauri);
   const model = modelRequest(pathname);
-  if (model) return modelRoute(request, model);
+  if (model) return modelRoute(request, env, ctx, model);
   const file = env.APP_FILES && appFile(pathname);
   if (file) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'method_not_allowed' });
     // Flux Windows : la dernière release GitHub d'abord ; R2 (téléversement manuel) seulement en repli.
     if (file.feed) {
-      const fresh = await windowsFeed(request, env, file.feed === 'sig');
+      const fresh = await windowsFeed(request, env, ctx, file.feed === 'sig');
       if (fresh) return fresh;
     }
     const obj = await env.APP_FILES.get(file.key, { range: request.headers });
-    if (!obj) return file.attachment ? githubInstaller(request, file) : json(404, { error: 'not_found' });
+    if (!obj) return file.attachment ? githubInstaller(request, env, ctx, file) : json(404, { error: 'not_found' });
     const headers = new Headers();
     obj.writeHttpMetadata(headers);
     headers.set('content-type', file.type);
@@ -465,8 +475,9 @@ async function route(request, env) {
 export default {
   async fetch(request, env, ctx) {
     try {
-      return await route(request, env);
+      return await route(request, env, ctx);
     } catch (error) {
+      if (error instanceof DebridEgressBlockedError) return json(502, { error: error.code });
       return internalError(error, request, env, ctx);
     }
   },

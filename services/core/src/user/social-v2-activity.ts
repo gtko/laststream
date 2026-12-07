@@ -73,7 +73,7 @@ export function progressActivityKinds(before: ProgressState | undefined, after: 
  * tombe dans la dernière tranche ; sans durée connue, tout tombe dans la première.
  */
 export function heatmapBuckets(positions: readonly number[], duration: number, buckets: number): number[] {
-  const counts = new Array<number>(buckets).fill(0);
+  const counts = Array.from({ length: buckets }, () => 0);
   for (const pos of positions) {
     const index = duration > 0 ? Math.min(buckets - 1, Math.max(0, Math.floor((pos / duration) * buckets))) : 0;
     counts[index] = (counts[index] ?? 0) + 1;

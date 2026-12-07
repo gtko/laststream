@@ -151,7 +151,7 @@ describe('réservations des jetons de séance', () => {
     // Plus de GUEST_NAMES_MAX pseudos anciens : le plus ancien connecté reste.
     const connected = fx.enter('Premier');
     const premier = connected.connect() as Member;
-    const names = { ...(fx.core.data.guestNames ?? {}) };
+    const names = { ...fx.core.data.guestNames };
     for (let i = 0; i < 250; i += 1) names[`guest:old${i}`.padEnd(30, 'x')] = `ancien${i}`;
     fx.core.data.guestNames = names;
     const other = fx.enter('Nouveau');

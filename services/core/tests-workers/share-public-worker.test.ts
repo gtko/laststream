@@ -24,7 +24,7 @@ interface CallOptions {
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de test non typés */
 async function call(method: string, path: string, options: CallOptions = {}): Promise<{ status: number; body: Record<string, any> }> {
-  const headers: Record<string, string> = { ...(options.headers ?? {}) };
+  const headers: Record<string, string> = { ...options.headers };
   if (options.ip !== undefined) headers['cf-connecting-ip'] = options.ip;
   if (options.body !== undefined) headers['content-type'] = 'application/json';
   const res = await worker.fetch(`https://worker.test${path}`, { method, headers, body: options.body === undefined ? undefined : JSON.stringify(options.body) });

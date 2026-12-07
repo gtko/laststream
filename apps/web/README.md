@@ -129,6 +129,6 @@ L'application Android est l'app Tauri (`apps/tauri`, section Android de son READ
 
 L'interface web n'a pas de Worker à elle : son build (`dist/`) est copié dans le Worker Cloudflare **lastaddon-core** (`services/core` du mono-repo), qui la sert en Workers Assets sur `core.laststream.app`. `app.laststream.app` passe par **laststream-edge** (`services/edge`), qui relaie vers lastaddon-core (Service Binding `CORE`).
 
-Chaque push sur `main` qui touche `apps/web`, `services/core` ou `packages/protocol` redéploie lastaddon-core avec l'interface du même commit : Cloudflare Workers Builds (dossier racine `services/core`) lance `npm run build:cloudflare` (build de `apps/web` copié dans `worker-ui/`), puis `npx wrangler deploy`. Procédure complète : `services/core/docs/deploiement.md`.
+Chaque push sur `main` qui touche `apps/web`, `services/core` ou `packages/protocol` redéploie lastaddon-core avec l'interface du même commit : Cloudflare Workers Builds (dossier racine `/`) lance `bun run --cwd services/core build:cloudflare` (build de `apps/web` copié dans `worker-ui/`), puis `bunx wrangler deploy --config services/core/wrangler.jsonc`. Procédure complète : `services/core/docs/deploiement.md`.
 
 À la main, depuis un PC : `npm run build` dans `apps/web`, puis `git checkout core-vX.Y.Z` et `npm run deploy:worker` dans `services/core` (`--dry-run` : vérifications seules). La garde refuse si le mono-repo n'est pas propre, ou si HEAD n'est pas un tag `core-vX.Y.Z` égal à `origin/main`. Elle ne vérifie pas que `dist/` vient de ce commit : reconstruire juste avant.

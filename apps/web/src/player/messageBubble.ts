@@ -143,6 +143,7 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
   send.type = 'submit';
   send.disabled = true;
   send.setAttribute('aria-label', tr('Envoyer'));
+  // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
   send.innerHTML = SEND_ICON;
   const emojiBtns = REPLY_EMOJIS.map(({ e, label }) => {
     const b = el('button', 'lp-bubble-emo', e);
@@ -153,6 +154,7 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
   const dismiss = el('button', 'lp-bubble-x');
   dismiss.type = 'button';
   dismiss.setAttribute('aria-label', tr('Masquer'));
+  // eslint-disable-next-line laststream/no-html-sink -- icône SVG statique interne
   dismiss.innerHTML = CLOSE_ICON;
   const open = el('button', 'lp-bubble-open', tr('Ouvrir la discussion'));
   open.type = 'button';

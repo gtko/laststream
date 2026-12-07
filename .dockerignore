@@ -4,6 +4,8 @@
 **/.wrangler
 **/.env
 .git
+.claude
+.video-beta
 apps/tauri
 apps/site
 apps/webos

@@ -1,0 +1,24 @@
+{
+  "name": "laststream-monorepo",
+  "private": true,
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "services/*",
+    "scripts/release"
+  ],
+  "trustedDependencies": [
+    "workerd"
+  ],
+  "scripts": {
+    "protocol:build": "bun run --filter @laststream/protocol build",
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "oxlint -c .oxlintrc.json --deny-warnings packages/protocol services/core services/edge apps/web/src apps/web/tests apps/site/src apps/site/scripts apps/site/test apps/site/public apps/webos/scripts apps/tauri/scripts scripts/release",
+    "check:arch": "node --test scripts/arch/*.test.mjs",
+    "test": "bun run --filter '*' test"
+  },
+  "devDependencies": {
+    "oxlint": "1.96.0"
+  }
+}

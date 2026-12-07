@@ -4,21 +4,25 @@
 
 # 1. Interface web (Vite) ----------------------------------------------------------------------------------------------
 FROM node:22-slim AS web
+COPY --from=oven/bun:1-slim /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /src
+COPY package.json bun.lock ./
 COPY packages/protocol packages/protocol
-COPY apps/web/package.json apps/web/package-lock.json apps/web/
-RUN cd apps/web && npm ci --no-audit --no-fund --ignore-scripts
+COPY apps/web/package.json apps/web/
+RUN bun install --frozen-lockfile --ignore-scripts
 COPY apps/web apps/web
-RUN cd apps/web && npm run build:ci
+RUN cd apps/web && bun run build:ci
 
 # 2. Serveur (bundle mono-fichier esbuild) -----------------------------------------------------------------------------
 FROM node:22-slim AS core
+COPY --from=oven/bun:1-slim /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /src
+COPY package.json bun.lock ./
 COPY packages/protocol packages/protocol
-COPY services/core/package.json services/core/package-lock.json services/core/
-RUN cd services/core && npm ci --no-audit --no-fund --ignore-scripts
+COPY services/core/package.json services/core/
+RUN bun install --frozen-lockfile --ignore-scripts
 COPY services/core services/core
-RUN cd services/core && npm run bundle
+RUN cd services/core && bun run bundle
 
 # 3. Image finale : Node seul, sans node_modules -----------------------------------------------------------------------
 FROM node:22-slim

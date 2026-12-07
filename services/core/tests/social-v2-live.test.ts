@@ -96,8 +96,12 @@ describe('formes JSON du contrat', () => {
     expect(frameFor(BOB_PID, { t: 'request', request })).toEqual({ t: 'request', request });
   });
 
-  it('nouvel ami : { t, friend }', () => {
+  it('nouvel ami : { t, friend } (préserve hideActivity quand actif)', () => {
     expect(frameFor(ALICE_PID, { t: 'friend', friend: { ...bob, household: false } })).toEqual({ t: 'friend', friend: { ...bob, household: false } });
+    expect(frameFor(ALICE_PID, { t: 'friend', friend: { ...bob, household: false, hideActivity: true } })).toEqual({
+      t: 'friend',
+      friend: { ...bob, household: false, hideActivity: true },
+    });
   });
 
   it('invitation à un salon : { t, from, partyId, title } ; l’auteur n’expose que pid, pseudo et couleur', () => {
