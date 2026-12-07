@@ -45,13 +45,14 @@ function backBtn() {
   return '<button type="button" class="f-round" data-back data-tip="' + t('Retour') + '" aria-label="' + t('Retour à l’accueil') + '">' + ICON.back + '</button>';
 }
 
-export function topBar(withActions) {
+/** Barre fixe du haut : retour, accueil, amis ; `center` : onglets d'un espace (TV, Streaming), au centre. */
+export function topBar(withActions, center = '') {
   const friends = friendsButtonHTML('f-round'); // vide hors compte connecté (profil enfant, mode local)
   const actions = withActions
     ? '<button type="button" class="f-round" data-share data-tip="' + t('Partager') + '" aria-label="' + t('Partager') + '">' + ICON.share + '</button>' +
       '<button type="button" class="f-round" data-fsound hidden aria-pressed="false" data-tip="' + t('Activer le son') + '" aria-label="' + t('Activer le son') + '">' + ICON.mute + '</button>'
     : '';
-  return '<div class="f-top" data-nav><div class="f-top-l">' + backBtn() + homeLink() + '</div>' +
+  return '<div class="f-top' + (center ? ' has-tabs' : '') + '" data-nav><div class="f-top-l">' + backBtn() + homeLink() + '</div>' + center +
     (friends || actions ? '<div class="f-top-r">' + friends + actions + '</div>' : '') + '</div>';
 }
 export function svcError(msg) {

@@ -20,6 +20,8 @@ import { isOfflineView } from './offlinePlay';
 import { remember } from './memory';
 import { backStep, setShellFullscreen, setShellPip } from './shell';
 import { activeSkip, buildSubmission } from './skip';
+import { dropOwnMark, ownMarksKey, saveOwnMark } from './ownMarks';
+import { setOwnSegments } from './sessionMarkers.js';
 import { serverBase } from './server';
 import { normalizeSubStyle, writeSubStyle } from './subs';
 import { rateChoice } from './subsync';
@@ -223,12 +225,16 @@ export async function sendSegment(kind, start, end, negative) {
   if (!body) { S.ui.toast(tr('Segment invalide : il doit durer au moins 3 s')); return false; }
   try {
     await postLt('skip/submit', body);
+    const key = ownMarksKey(body.imdbId, body.season, body.episode);
     if (negative) {
-      p.segments = p.segments.filter((s) => !(s.kind === kind && s.inferred));
+      dropOwnMark(key, kind);
+      p.ownSegments = (p.ownSegments || []).filter((s) => s.kind !== kind);
+      p.segments = p.segments.filter((s) => !(s.kind === kind && (s.inferred || s.own)));
       S.ui.setSkip(null);
       S.ui.toast(tr('Merci, signalé : ce segment ne sera plus proposé'));
     } else {
-      p.segments = [...p.segments.filter((s) => s.kind !== kind), { kind, start: body.start, end: body.end }].sort((a, b) => a.start - b.start);
+      // Gardé sur l'appareil : il prime au prochain visionnage, même si une base externe dit autre chose.
+      setOwnSegments(p, saveOwnMark(key, kind, body.start, body.end));
       S.ui.toast(tr('Merci, segment envoyé et utilisable tout de suite'));
     }
     return true;
