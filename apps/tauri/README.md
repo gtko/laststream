@@ -145,6 +145,14 @@ servis par laststream-edge depuis la dernière release GitHub :
 `src-tauri/mac/Entitlements.plist`), fait notariser et agrafer l'app puis le `.dmg`, dès que ces 5 secrets du dépôt existent
 (Settings → Secrets and variables → Actions). Aucun : build ad hoc comme avant. Une partie seulement : la release échoue.
 
+La build ad hoc garde `bundle.macOS.hardenedRuntime: false` (`tauri.conf.json`) : avec le runtime renforcé, macOS exige que
+chaque bibliothèque de `Contents/Frameworks` ait le même Team ID que l'app, ce qu'une signature ad hoc n'a pas, et dyld
+refuse libmpv au lancement (LAST-1756). La release signée Developer ID le réactive. `scripts/check-macos-bundle.sh` vérifie
+la signature et lance l'app quelques secondes, en CI comme avant chaque release.
+
+Contournement sur un Mac où une ancienne version refuse de démarrer :
+`codesign --force --deep --sign - /Applications/Laststream.app` puis `xattr -dr com.apple.quarantine /Applications/Laststream.app`.
+
 | Secret | Contenu |
 |---|---|
 | `APPLE_CERTIFICATE` | certificat **Developer ID Application** exporté en `.p12` depuis le Trousseau (avec sa clé privée), encodé en base64 : `base64 -i certificat.p12 \| pbcopy` |

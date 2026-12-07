@@ -12,7 +12,7 @@ import { getBufferLevel, hlsBuffer, mpvBufferProps } from './bufferLevel';
 import { t as tr } from '../i18n';
 import { mediaGraphOf, mpvNightAf, nightStored, routableSource, storeNight } from './nightPref';
 
-class Emitter {
+export class Emitter {
   constructor() { this.ls = new Map(); }
   on(ev, fn) { this.ls.set(ev, [...(this.ls.get(ev) || []), fn]); return this; }
   emit(ev, ...a) { (this.ls.get(ev) || []).forEach((fn) => { try { fn(...a); } catch (_) { /* un écouteur ne casse pas le moteur */ } }); }
@@ -55,6 +55,12 @@ export class HtmlEngine extends Emitter {
     this.nightNow = 'off';
     /** Chargement direct en CORS sur un élément déjà relié à Web Audio (sinon le navigateur le rendrait muet). */
     this.corsTry = null;
+    /** Image améliorée (LAST-1726, réglée par ./sessionPicture) : profil voulu ('anime', 'film' ou null), état réel, calque
+     * WebGL2 et resynchronisation à chaque nouvelle source. */
+    this.picture = null;
+    this.pictureNow = 'off';
+    this.pic = null;
+    this.pictureSync = null;
     VIDEO_EVENTS.forEach((e) => video.addEventListener(e, () => this.emit('state')));
     video.addEventListener('ended', () => this.emit('ended'));
     video.addEventListener('error', () => {
@@ -62,7 +68,7 @@ export class HtmlEngine extends Emitter {
       if (this.corsTry && this.retryWithoutCors()) return;
       this.emit('error', new Error('media-error:' + (video.error ? video.error.code : '?')));
     });
-    video.addEventListener('loadedmetadata', () => { this.corsTry = null; void this.syncNight(); });
+    video.addEventListener('loadedmetadata', () => { this.corsTry = null; void this.syncNight(); if (this.pictureSync) this.pictureSync(); });
     video.addEventListener('loadedmetadata', () => {
       if (this.pendingStart > 0 && !this.hls) { try { video.currentTime = this.pendingStart; } catch (_) { /* ignoré */ } }
       this.pendingStart = 0;
@@ -76,6 +82,7 @@ export class HtmlEngine extends Emitter {
   async load({ url, hls, startAt }) {
     this.teardown();
     const v = this.video;
+    if (this.pic) this.pic.reset();
     this.pendingStart = startAt || 0;
     this.night = nightStored();
     this.nightNow = this.night ? 'unavailable' : 'off'; // confirmé à l'arrivée des métadonnées (syncNight)
@@ -136,7 +143,8 @@ export class HtmlEngine extends Emitter {
     const v = this.video;
     this.corsTry = null;
     const base = globalThis.location ? location.href : '';
-    if (mediaGraphOf(v) && !routableSource(url, null, base)) {
+    // Image améliorée voulue : le navigateur ne laisse lire les pixels d'un média d'une autre origine qu'en CORS.
+    if ((mediaGraphOf(v) || this.picture) && !routableSource(url, null, base)) {
       v.crossOrigin = 'anonymous';
       this.corsTry = { url, startAt: startAt || 0 };
     } else {
@@ -154,6 +162,9 @@ export class HtmlEngine extends Emitter {
     this.pendingStart = t.startAt;
     v.src = t.url;
     safePlay(v);
+    if (this.picture) this.pictureNow = 'unavailable';
+    // Sans graphe Web Audio (seule l'image le demandait), le son n'est pas touché : rien à signaler.
+    if (!mediaGraphOf(v)) return true;
     this.nightNow = 'unavailable';
     this.emit('notice', { kind: 'cors-silent', message: tr('Cette source refuse le traitement du son : recharge la page pour l’entendre.') });
     return true;

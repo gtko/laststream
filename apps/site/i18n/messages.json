@@ -247,6 +247,12 @@
  "<span class=\"hero-line\"><span class=\"hero-word\" style=\"--d:1\">What are we</span></span> <span class=\"hero-line\"><span class=\"hero-word grad\" style=\"--d:3\">watching tonight?</span></span>": [
   "/en/"
  ],
+ "<span class=\"inv-n\">Access</span><code>1 year · all your screens</code><span class=\"pill pill-used\">Active</span>": [
+  "/en/"
+ ],
+ "<span class=\"inv-n\">Key</span><code>LS-••••-••••-••••</code><span class=\"pill pill-free\">Sent</span>": [
+  "/en/"
+ ],
  "<span class=\"inv-n\">Link 1</span><code>laststream…/?invite=••••</code><span class=\"pill pill-free\">Free</span>": [
   "/en/"
  ],
@@ -276,11 +282,17 @@
  "<strong>.deb (Debian, Ubuntu):</strong> <code>sudo apt install ./Laststream-*.deb</code>. Updates then come with the next .deb.": [
   "/en/"
  ],
+ "<strong>1 year of access, on us.</strong> The whole app, on all your screens, no credit card.": [
+  "/en/"
+ ],
  "<strong>2 tickets per account.</strong> You'll find them in Settings, under \"My invitations\".": [
   "/en/"
  ],
  "<strong>72 hours to activate it, 1 year of access.</strong> Create your account within 72 hours, or the key goes back into the stock. Once activated, it opens Laststream for 1 year.": [
   "/en/beta/"
+ ],
+ "<strong>72 hours to activate it.</strong> After that, it goes back to the stock for someone else.": [
+  "/en/"
  ],
  "<strong>A cinema-style home screen</strong> A large featured poster, rows to browse, trailers, collections. Open the app, pick something.": [
   "/en/"
@@ -340,7 +352,13 @@
  "<strong>One key per person.</strong> One mailbox, one device, one connection: one key. Disposable addresses, VPNs and Tor are not accepted.": [
   "/en/beta/"
  ],
+ "<strong>One key, one account.</strong> It arrives by email with the sign-up link, then it's gone.": [
+  "/en/"
+ ],
  "<strong>One profile per person.</strong> Library, playback progress and settings are separate; extensions are shared.": [
+  "/en/"
+ ],
+ "<strong>Out of keys?</strong> Leave your email anyway: your key goes out at the next opening.": [
   "/en/"
  ],
  "<strong>Payment</strong>: by card, through Stripe, on the website or the web app. One subscription covers the whole household of the account.": [
@@ -917,6 +935,12 @@
  "During the beta, a limited stock of invitation keys is handed out on the <a href=\"/en/beta/\">Beta key</a> page. Leave your email: if a key is left, it reaches you right away, with the link to create your account. One key per person, to activate within 72 hours, for 1 year of access. If none are left, leave your email anyway: your key goes out at the next opening.": [
   "/en/"
  ],
+ "During the beta, each account opens with a beta key. Request yours on the <a href=\"/en/beta/\">Beta key</a> page: it arrives by email with the link to create your account.": [
+  "/en/"
+ ],
+ "During the beta, you can't sign up freely: each account opens with a key, handed out in limited numbers.": [
+  "/en/"
+ ],
  "EN": [
   "/en/"
  ],
@@ -1109,6 +1133,7 @@
   "/en/guides/"
  ],
  "Get my key": [
+  "/en/",
   "/en/beta/"
  ],
  "Getting started": [
@@ -1495,6 +1520,9 @@
  "Laststream, published by <strong>laststream.app</strong> (see the <a href=\"/en/legal-notice/\">legal notice</a>), is an app that organizes your movies and shows: catalog, profiles, library, progress, player, conversations with friends and forum. Laststream does not host, provide or sell any video content. The app only plays the sources you add yourself: you alone are responsible for their legality and for respecting the rights of the content you watch.": [
   "/en/terms/"
  ],
+ "Leave your email on the beta page: your key arrives within seconds, with the link to create your account.": [
+  "/en/"
+ ],
  "Leave your email. If the stock is not empty, a key is drawn and reserved for you.": [
   "/en/beta/"
  ],
@@ -1696,6 +1724,9 @@
  ],
  "One key per person, sent by email. No credit card, no newsletter.": [
   "/en/beta/"
+ ],
+ "One key per person. Not one more.": [
+  "/en/"
  ],
  "One profile per person, and a kids profile protected by a code.": [
   "/en/"
@@ -1899,6 +1930,7 @@
   "/en/privacy/"
  ],
  "Private beta": [
+  "/en/",
   "/en/beta/"
  ],
  "Processing payment…": [
@@ -1940,6 +1972,9 @@
  ],
  "Remove titles and genres you don’t want to see on Home.": [
   "/en/guides/"
+ ],
+ "Request your beta key": [
+  "/en/"
  ],
  "Request your invitation key for the Laststream private beta. Limited stock, one key per person, sent by email.": [
   "/en/beta/"
@@ -2074,9 +2109,6 @@
  ],
  "Short step-by-step guides to get started with Laststream: profiles, Stremio sources, live TV, friends, watch parties and settings.": [
   "/en/guides/"
- ],
- "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2.": [
-  "/en/"
  ],
  "Sign-up is by invitation. Ask the person who told you about Laststream for a referral ticket: each account has 2. No invitation? Subscribe on this page: you get your sign-up link right after payment, on screen and by email.": [
   "/en/"
@@ -2761,6 +2793,9 @@
  "Your amount per year, in euros": [
   "/en/",
   "/en/payment/"
+ ],
+ "Your beta key": [
+  "/en/"
  ],
  "Your browser cannot play this video. <a href=\"/assets/demo/demo-en.mp4\">Download the demo (MP4)</a>.": [
   "/en/"

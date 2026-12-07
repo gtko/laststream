@@ -34,6 +34,9 @@ val lsKeystore = findProperty("lsKeystore") as String?
 val lsStore = (findProperty("lsStore") as String?)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: "direct"
 val lsPlay = lsStore == "play"
 val lsUploadKeystore = findProperty("lsUploadKeystore") as String?
+// Modèle de floutage embarqué (LAST-1736) : -PlsModels=<dossier> contenant models/<nom> (scripts/fetch-models.sh, release
+// CI), ajouté aux assets de l'APK et lu par la coque (src/models.rs). Sans lui, l'app télécharge le modèle à l'activation.
+val lsModels = (findProperty("lsModels") as String?)?.let { file(it) }?.takeIf { it.isDirectory }
 
 android {
     compileSdk = 36
@@ -65,6 +68,9 @@ android {
             }
         }
     }
+    if (lsModels != null) sourceSets.getByName("main").assets.srcDir(lsModels)
+    // Déjà compressé (gzip) : stocké tel quel dans l'APK.
+    androidResources { noCompress += "gz" }
     if (lsPlay) {
         // Surcouche du manifeste pour la version Play seulement (l'APK direct garde la mise à jour en un tap).
         sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
@@ -104,9 +110,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    // libVLC : bibliothèques natives non compressées, comme dans l'app Capacitor.
+    // libVLC : bibliothèques natives non compressées, comme dans l'app Capacitor. libVLC et libmpv livrent chacun
+    // libc++_shared.so : une seule copie (celle du premier arrivé, même ABI du NDK).
     packaging {
         jniLibs.useLegacyPackaging = true
+        jniLibs.pickFirsts += "**/libc++_shared.so"
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -137,6 +145,8 @@ dependencies {
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.2.0")
     // Moteur de lecture natif (décodage matériel, HEVC / AV1 / DTS / TrueHD / AC3 / EAC3), comme l'app Capacitor.
     implementation("org.videolan.android:libvlc-all:3.6.5")
+    // Lecteur unifié (LAST-1755) : libmpv sous la page web, comme sur PC (GPL-3.0+, compatible avec l'AGPL du dépôt).
+    implementation("dev.jdtech.mpv:libmpv:1.0.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     androidTestImplementation("androidx.test.ext:junit:1.1.4")

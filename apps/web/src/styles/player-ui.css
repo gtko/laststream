@@ -16,6 +16,12 @@
 .lp-ripple { position: absolute; top: 50%; z-index: 5; transform: translateY(-50%); width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.18); font-weight: 800; pointer-events: none; opacity: 0; }
 .lp-ripple[hidden] { display: none; }
 .lp-ripple-l { left: 8%; }
+/* Gestes tactiles (LAST-1755) : l'image ne défile ni ne zoome, le doigt règle le volume ou la luminosité. */
+.lp:not(.is-mini) > video, .lp:not(.is-mini) .lp-center { touch-action: none; }
+.lp-level { position: absolute; top: 18%; left: 50%; z-index: 6; transform: translateX(-50%); display: grid; gap: 8px; min-width: 180px; padding: 10px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.62); color: #fff; font-weight: 700; font-size: 14px; text-align: center; pointer-events: none; }
+.lp-level[hidden] { display: none; }
+.lp-level-bar { display: block; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+.lp-level-bar b { display: block; height: 100%; width: 0; background: var(--accent, #ff5a36); }
 .lp-ripple-r { right: 8%; }
 .lp-ripple.is-on { animation: lp-pop 0.55s ease-out; }
 @keyframes lp-pop { 0% { opacity: 0.9; transform: translateY(-50%) scale(0.6); } 100% { opacity: 0; transform: translateY(-50%) scale(1.2); } }
@@ -112,3 +118,33 @@
 .lp.is-pip .lp-panel { display: none !important; }
 .lp.is-pip { cursor: move; }
 .lp.is-pip button, .lp.is-pip .lp-seek { cursor: pointer; }
+/* Téléphone en portrait (recette LAST-1755) : tout tient en deux lignes en haut et trois bandes fines en bas.
+   Haut : retour + icônes sur une ligne (40 px), titre en entier dessous. */
+@media (max-width: 560px) {
+  .lp-top { flex-wrap: wrap; gap: 0 2px; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)); }
+  .lp-top .lp-btn { width: 40px; height: 40px; }
+  .lp-top .lp-btn > svg { width: 22px; height: 22px; }
+  .lp-top-r { gap: 0; margin-inline-start: auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+  .lp-heading { order: 3; flex: 1 0 100%; padding: 0 6px; }
+  .lp-title { font-size: 17px; }
+  .lp-sub { font-size: 13px; }
+  .lp::before { height: 120px; }
+}
+/* Bas, au doigt : lecture et ±10 s sont déjà au centre de l'image ; la barre garde une seule ligne
+   (temps, heure de fin, son, partage, sous-titres, pistes, plein écran). */
+@media (max-width: 700px) and (pointer: coarse) {
+  .lp.is-ui .lp-center { opacity: 1; }
+  .lp.is-ui .lp-center .lp-btn { pointer-events: auto; }
+  .lp:not(.is-who) .lp-row [data-act="toggle-play"], .lp:not(.is-who) .lp-row [data-act="back10"], .lp:not(.is-who) .lp-row [data-act="fwd10"] { display: none; }
+  .lp-bottom { padding: 0 max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .lp-rhythm { height: 14px; margin-bottom: 0; }
+  .lp-seek { height: 24px; }
+  .lp:not(.is-who) .lp-row { flex-wrap: nowrap; gap: 4px; }
+  .lp:not(.is-who) .lp-row .lp-grp { flex-wrap: nowrap; gap: 0; }
+  .lp-row .lp-btn { width: 42px; height: 42px; }
+  .lp-time, .lp-grp:not(.lp-grp-r):has(.lp-ends:not([hidden])) .lp-time { order: 0; width: auto; margin: 0 4px 0 2px; font-size: 13px; }
+  .lp-grp:not(.lp-grp-r):has(.lp-ends:not([hidden]))::before { display: none; }
+  .lp-ends { order: 1; font-size: 12px; padding: 0; }
+  .lp-vol { order: 2; }
+  .lp::after { height: 170px; }
+}

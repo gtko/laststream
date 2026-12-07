@@ -1,0 +1,149 @@
+name: Monorepo Misc CI
+
+# Vérifie les sous-projets hors apps/web, services/core et services/edge, ainsi que les garde-fous transverses :
+# - packages/protocol : typecheck, tests, build et fraîcheur de dist/
+# - apps/site : tests et cohérence i18n (y compris quand apps/web/src/i18n/locales.ts change)
+# - scripts/release : tests des scripts de versionnement et changelog
+# - scripts/arch + .oxlintrc.json : garde-fous d'architecture exécutables et oxlint racine
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/protocol/**'
+      - 'apps/site/**'
+      - 'apps/web/src/i18n/locales.ts'
+      - 'scripts/release/**'
+      - 'scripts/arch/**'
+      - '.oxlintrc.json'
+      - 'services/*/src/**'
+      - 'apps/*/src/**'
+      - '.github/workflows/**'
+      - 'package.json'
+      - 'bun.lock'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/protocol/**'
+      - 'apps/site/**'
+      - 'apps/web/src/i18n/locales.ts'
+      - 'scripts/release/**'
+      - 'scripts/arch/**'
+      - '.oxlintrc.json'
+      - 'services/*/src/**'
+      - 'apps/*/src/**'
+      - '.github/workflows/**'
+      - 'package.json'
+      - 'bun.lock'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  protocol:
+    name: Protocol (typecheck, tests, dist/)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/protocol
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+
+      - working-directory: .
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - run: npm run typecheck
+
+      - run: npm test
+
+      - name: Vérifier que dist/ est synchronisé avec src/
+        run: |
+          npm run build
+          git diff --exit-code -- dist/ && test -z "$(git status --porcelain -- dist/)" || { echo "::error::packages/protocol/dist/ n'est pas à jour : lance npm run build dans packages/protocol"; exit 1; }
+
+  site:
+    name: Site (tests et i18n)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/site
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+
+      - run: npm test
+
+      - run: npm run i18n:check
+
+  release-scripts:
+    name: Scripts de release (tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: scripts/release
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+
+      - working-directory: .
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - run: npm test
+
+  arch-and-lint:
+    name: Garde-fous d'architecture et oxlint racine
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+
+      - run: bun install --frozen-lockfile --ignore-scripts
+
+      - run: bun run check:arch
+
+      - run: bun run lint

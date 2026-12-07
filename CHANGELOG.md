@@ -1,5 +1,38 @@
 # Changelog
 
+## v1.0.150 – 2026-12-05
+
+- Lecture web : repli sur le lecteur du navigateur quand la source refuse le CORS (#173) — @gtko
+
+## v1.0.149 – 2026-12-05
+
+- LAST-1726 Image améliorée : Anime4K, débruitage des vieux films, avant/après (#144) — @gtko
+
+## v1.0.148 – 2026-12-05
+
+- Bêta : son sur le web, landing en mode clé bêta, relance des releases sans machine (LAST-1752, 1753, 1754) (#169) — @gtko
+
+## v1.0.147 – 2026-12-05
+
+- LAST-1736 Modèle de floutage livré avec l'installeur Windows et l'APK (#170) — @gtko
+
+## v1.0.146 – 2026-12-04
+
+- LAST-1756 App macOS : plus de plantage au lancement (libmpv refusée par dyld) (#172) — @gtko
+
+## v1.0.145 – 2026-12-04
+
+- Lecteur unifié : mpv sur Android sous l'interface web, AVPlayer en secours du web (LAST-1755) (#171) — @gtko
+
+## v1.0.144 – 2026-12-03
+
+- LAST-1750 LAST-1751 Mode démo : plus de boucle de rechargement, films libres lisibles et faux contenus (#168) — @gtko
+- LAST-1736 Floutage local des scènes sensibles (option par profil) (#157) — @gtko
+
+## v1.0.143 – 2026-12-03
+
+- Qui est à l'écran : reconnaissance des personnages dessinés et numériques (LAST-1719) (#167) — @gtko
+
 ## v1.0.142 – 2026-12-03
 
 - Effacer une clé bêta et ses traces depuis l'administration (LAST-1747) (#166) — @gtko

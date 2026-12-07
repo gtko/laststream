@@ -8,6 +8,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.laststream.app.mpv.MpvHost
 import com.laststream.app.player.MiniPlayer
 
 /**
@@ -59,9 +60,17 @@ class MainActivity : TauriActivity() {
     }
 
     // Mini-lecteur natif : quitter l'application pendant la vignette passe en image dans l'image (sinon pause).
+    // Lecteur unifié (mpv sous la page) : la lecture en cours passe en image dans l'image comme le faisait l'ancien lecteur.
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        MiniPlayer.onHostLeaving(this)
+        if (!MpvHost.onUserLeaveHint()) MiniPlayer.onHostLeaving(this)
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        MpvHost.onPipChanged(isInPictureInPictureMode)
+        // Fenêtre d'image dans l'image fermée (croix) : l'activité ne revient pas au premier plan, la lecture se met en pause.
+        if (!isInPictureInPictureMode) window.decorView.postDelayed({ if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) MpvHost.onHostStopped() }, 400)
     }
 
     override fun onStart() {
@@ -72,6 +81,7 @@ class MainActivity : TauriActivity() {
     override fun onStop() {
         super.onStop()
         MiniPlayer.onHostStopped()
+        MpvHost.onHostStopped()
     }
 
     override fun onDestroy() {

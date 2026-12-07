@@ -14,7 +14,8 @@ import { isOfflineView } from './offlinePlay';
 import { rememberLaunch } from './launchCache';
 import { markBad, sourceKey } from './memory';
 import { NativePlayer, isNativePlayer } from './native';
-import { connectShell, shellHasLibvlc } from './shell';
+import { connectShell, setShellFullscreen, shellHasLibvlc } from './shell';
+import { connectAndroidMpv } from './androidMpv';
 import { getDesktopEngine } from '../data/prefs';
 import { fetchProbe, hlsMasterUrl, hlsQuery, newSessionId, proxyUrl, SERVER_STORAGE_KEY as SERVER_KEY, serverAlive, serverBase, setShellServerAddress } from './server';
 import { parseProbe } from './tracks';
@@ -32,6 +33,7 @@ import { loaderExtra } from './sessionOpen.js';
 import { partyAdapter, resolveRelayUrl } from './sessionSocial.js';
 import { roomAudioLang } from '../party/sourceChoice';
 import { originalLangOf } from './sessionState.js';
+import { applyPicture, closeCompare, preparePicture } from './sessionPicture.js';
 import { S, abortError, audioPreference, badKey, describeView, getCaps, hasEpisodesPanel, miniState, nextRef, sourceLine, storeGet } from './sessionState.js';
 import { refreshAddonThumbs } from './sessionThumbs.js';
 import { refreshUI, syncTicks } from './sessionTick.js';
@@ -40,6 +42,7 @@ import { bindEngine } from './sessionUi.js';
 import { castSourceChanged } from './sessionCast.js';
 import { NOTE_NOT_EXTERNAL, externalPlan, openExternal } from './externalScreen.js';
 import { iosNeedsExternal } from './external';
+import { avUsable, corsReadable, isFetchRefusal } from './avSupport';
 import { t } from '../i18n';
 
 
@@ -52,6 +55,8 @@ function clientError(e) {
   if (code === 'not_ready') return t('Cette source n’est pas encore prête chez le débrideur (pas en cache).');
   return t('Débridage impossible{v}.', { v: (code ? ' (' + code + ')' : '') });
 }
+
+export { avUsable } from './avSupport';
 
 /** `fresh` : redemande le lien au débrideur de l'appareil (mémo et lien partagé ignorés), pour la reconnexion pendant la lecture. */
 export async function resolveMedia(view, signal, local = false, { fresh = false } = {}) {
@@ -90,6 +95,8 @@ async function prepareView(p, cand, signal, local = false, opts = {}) {
   const { view, direct } = cand;
   const shell = await connectShell();
   const native = !shell && isNativePlayer();
+  // Android avec mpv (LAST-1755) : même moteur et même interface que la coque Windows ; l'ancien lecteur natif reste en repli.
+  const android = native ? await connectAndroidMpv() : null;
   // Android : le serveur de streaming Stremio tourne sur le même PC que lastAddon (port 11470), sauf réglage contraire.
   if (native && !storeGet(SERVER_KEY)) { const b = streamingServerFor(getBase()); if (b) setShellServerAddress(b); }
   if (signal.aborted) throw abortError();
@@ -111,8 +118,15 @@ async function prepareView(p, cand, signal, local = false, opts = {}) {
     shell: !!shell, native, serverUp: media.up, probe, caps: getCaps(), notWebReady: view.notWebReady,
     name: view.filename || media.url, forceTranscoding: p.forceHls && !direct,
     preferredLang: roomAudioLang(p.launchOpts && p.launchOpts.partyLang, originalLangOf(p)) || audioPreference()[0], audioTracksSupported: !!S.ui.video.audioTracks,
-    desktopEngine: cand.shellBackend ? 'libvlc' : getDesktopEngine(), libvlcAvailable: shellHasLibvlc(),
+    desktopEngine: cand.shellBackend ? 'libvlc' : getDesktopEngine(), libvlcAvailable: shellHasLibvlc(), androidMpv: !!android,
+    av: !shell && !native && avUsable(), forceAv: !!cand.avEngine,
   });
+  // AVPlayer lit par fetch() (règle CORS) : un lien de débrideur sans en-tête CORS ne s'ouvre qu'avec <video>.
+  if (choice.engine === 'av' && !cand.avEngine && !(await corsReadable(media.url, { signal }))) {
+    if (signal.aborted) throw abortError();
+    choice = DIRECT_NO_CORS();
+  }
+  if (signal.aborted) throw abortError();
   if (!direct && choice.engine === 'hls') {
     // Démarrage rapide possible : la vidéo passe telle quelle dans le navigateur, seul l'audio demande le transcodage.
     p.hint = { url: media.url, probe, fastDirect: !p.forceHls && directVideoOk(probe, getCaps()) };
@@ -130,8 +144,14 @@ async function prepareView(p, cand, signal, local = false, opts = {}) {
     await res.text();
   }
   console.debug('[player] session', { source: describeView(view), engine: choice.engine, conversion, direct: !!direct, hls: hlsUrl ? hlsId : null });
-  return { shell, media, probe, choice, conversion, hlsUrl, hlsId, direct: !!direct };
+  return { shell: shell || (choice.host === 'android' ? android : null), media, probe, choice, conversion, hlsUrl, hlsId, direct: !!direct };
 }
+
+/** Décodage du son par l'app sur le web (./webaudio) : coupé, la version web reste simple. */
+const WEB_AUDIO_ON = false;
+
+/** Choix du lecteur du navigateur quand la source refuse la lecture par l'app (CORS). */
+const DIRECT_NO_CORS = () => ({ engine: 'direct', viaServer: false, label: t('lecture directe'), reason: t('La source refuse la lecture par l’app (CORS) : lecteur du navigateur.') });
 
 /**
  * Préparation d'un candidat, avec repli sur le déblocage local : un lien partagé qui échoue à la préparation (session refusée,
@@ -147,6 +167,7 @@ async function prepareWithLocalFallback(p, cand, signal, opts = {}) {
 }
 
 /** `opts.shellBackend` : relance de cette source avec ce moteur de la coque (bascule automatique vers libVLC).
+ *  `opts.avEngine` : relance avec AVPlayer, après un refus de `<video>` (LAST-1755).
  *  `opts.fresh` : la reconnexion redemande le lien au débrideur pour chaque candidat (voir resolveMedia). */
 export async function playView(view, startAt, opts = {}) {
   const p = S.P;
@@ -194,11 +215,11 @@ export async function playView(view, startAt, opts = {}) {
   // Carte affichée avant de relancer les boucles : leur premier relevé (synchrone) ne doit jamais passer après elle (LAST-1669).
   if (!isOfflineView(view)) S.ui.setLoading(p.meta.title || t('Lecture'), opts.notice || t('Préparation du lien…'), loaderExtra(2, { source: line(view), ...(p.memStart ? { steps: MEMORY_STEPS } : {}) }));
   syncTicks(); // le moteur est détruit, la phase repasse à « loading » : le démarrage doit être surveillé même si la boucle dormait (pause, onglet caché)
-  if (isOfflineView(view)) { await playLocal(p, view, startAt, stale); return; }
+  if (isOfflineView(view)) { if (p.local) p.local.avEngine = opts.avEngine === true; await playLocal(p, view, startAt, stale); return; }
   // Course : la source choisie démarre seule ; passé 6 s, la suivante part en parallèle, la première prête gagne (12 s au plus
   // par candidat, 25 s ou 3 échecs au total).
   const race = raceCandidates({
-    first: { view, direct: false, shellBackend: opts.shellBackend },
+    first: { view, direct: false, shellBackend: opts.shellBackend, avEngine: opts.avEngine === true },
     next: (tried) => nextCandidate(p, tried),
     run: (cand, signal) => prepareWithLocalFallback(p, cand, signal, { fresh: opts.fresh === true }),
     onProgress: ({ attempt, max, slow, candidate }) => {
@@ -245,14 +266,16 @@ async function playLocal(p, view, startAt, stale) {
   try {
     const sh = await connectShell();
     const native = !sh && isNativePlayer();
+    const android = native ? await connectAndroidMpv() : null;
     const choice = chooseEngine({
       shell: !!sh, native, serverUp: false, probe: null, caps: getCaps(), notWebReady: false, name: view.filename || p.local.url,
       local: { name: view.filename, container: view.container },
-      desktopEngine: getDesktopEngine(), libvlcAvailable: shellHasLibvlc(),
+      desktopEngine: getDesktopEngine(), libvlcAvailable: shellHasLibvlc(), androidMpv: !!android,
+      av: !sh && !native && avUsable(), forceAv: !!(p.local && p.local.avEngine),
     });
     if (stale()) return;
     if (choice.unsupported) { localFailure('container', choice.unsupported); return; }
-    await startPlan(p, { shell: sh, media: { url: p.local.url, up: false, base: '' }, probe: null, choice, conversion: 'none', hlsUrl: null, hlsId: '', direct: false }, startAt, stale, null);
+    await startPlan(p, { shell: sh || (choice.host === 'android' ? android : null), media: { url: p.local.url, up: false, base: '' }, probe: null, choice, conversion: 'none', hlsUrl: null, hlsId: '', direct: false }, startAt, stale, null);
   } catch (err) {
     if (!stale()) localFailure('error', err && err.message);
   }
@@ -266,7 +289,8 @@ export function releaseLocal(p) {
 
 /** Charge la source préparée dans le moteur choisi. */
 async function startPlan(p, plan, startAt, stale, cand) {
-  const { shell, media, probe, choice } = plan;
+  const { shell, media, probe } = plan;
+  let { choice } = plan;
   p.directNotified = !!(cand && cand.direct);
   p.mediaUrl = media.url;
   p.mediaBase = media.base;
@@ -305,21 +329,45 @@ async function startPlan(p, plan, startAt, stale, cand) {
     p.engine = S.mpv;
     p.mpvBackend = choice.backend; // la réouverture (sessionReopen) recharge avec le même moteur de la coque
     S.ui.video.hidden = true;
+    // Android : lecteur plein écran (barres système masquées, paysage), comme l'ancien lecteur natif ; la vignette le quitte.
+    if (choice.host === 'android' && !miniState.mini && S.shell && !S.shellFullscreen) { S.shellFullscreen = true; setShellFullscreen(S.shell, true); }
+    preparePicture(p, S.mpv, choice.backend);
     await withDeadline(S.mpv.load({ url: media.url, startAt, backend: choice.backend }), ENGINE_LOAD_MS, loadTimeout);
     if (miniState.mini && S.lastMiniRect) S.mpv.setMini(S.lastMiniRect);
-  } else {
+  } else if (choice.engine === 'av') {
+    // AVPlayer (LAST-1755) : chargé à la première lecture qui en a besoin, jamais au démarrage.
+    if (!S.av) { const { AvEngine } = await import('./avEngine.js'); if (!S.av) { S.av = new AvEngine(S.ui.video); bindEngine(S.av); } }
+    if (stale()) return;
+    p.engine = S.av;
+    S.ui.video.hidden = true;
+    try {
+      await withDeadline(S.av.load({ url: media.url, startAt }), ENGINE_LOAD_MS, loadTimeout);
+    } catch (err) {
+      // Lecture refusée par le navigateur (CORS) : la même source passe par <video>, qui n'y est pas soumis.
+      if (stale() || !isFetchRefusal(err)) throw err;
+      S.av.destroy();
+      choice = DIRECT_NO_CORS();
+      p.choice = choice;
+    }
+  }
+  if (choice.engine !== 'av' && choice.engine !== 'native' && choice.engine !== 'mpv') {
     p.engine = S.html;
     S.ui.video.hidden = false;
     p.hlsQuery = plan.hlsUrl ? hlsQuery(media.url, getCaps(), p.forceHls) : '';
     p.hlsId = plan.hlsId;
     p.mediaBase = media.base;
+    preparePicture(p, S.html);
     await withDeadline(S.html.load({ url: plan.hlsUrl || media.url, hls: !!plan.hlsUrl, startAt }), ENGINE_LOAD_MS, loadTimeout);
     // Web sans serveur de streaming : si le navigateur ne décode pas la piste son, l'app la joue elle-même (voir ./webaudio).
-    if (!plan.hlsUrl && !shell && !isNativePlayer()) beginWebAudio(p, media.url, stale);
+    // Version web simple (2026-12-05) : plus de décodage du son par l'app, le navigateur joue la piste qu'il sait lire.
+    if (WEB_AUDIO_ON && !plan.hlsUrl && !shell && !isNativePlayer()) beginWebAudio(p, media.url, stale);
   }
   if (stale()) return;
   p.reloading = false;
   p.memStart = false;
+  // Image améliorée (LAST-1726) : profil du titre (Auto : genre et année) appliqué au moteur qui vient de démarrer.
+  closeCompare();
+  void applyPicture(p);
   // Relance (ODY-206) : la source qui vient de démarrer est mémorisée pour la prochaine fois (choix manuel compris), sauf en salon.
   if (!isOfflineView(p.view) && !p.noLaunchCache && !p.partySwitch && !p.addon) {
     rememberLaunch(requestKey(p.req), { source: sourceKey(p.view), stream: p.view.stream, imdb: p.imdb || p.req.imdb || '', lang: launchLang(p) });
@@ -369,6 +417,13 @@ function beginWebAudio(p, url, stale) {
     probeView: probeViewHeader,
     describe: describeView,
     play: (v) => { if (S.P === p) playView(v, p.engine ? p.engine.state().time : 0); },
+    // Source choisie par Laststream (pas à la main, hors watch party) : la première source au son lisible part d'office, une
+    // seule fois par titre.
+    autoSwitch: () => {
+      if (S.P !== p || p.manualPick || p.soundSwitched || partyBridge.isActive()) return false;
+      p.soundSwitched = true;
+      return true;
+    },
     setMode: (mode, note, link) => { p.audioMode = mode; p.audioNote = note; if (S.ui) { S.ui.setSoundNote(mode && mode !== 'app' ? note : '', link); S.ui.refreshPanel(); } },
   }, { url, nameCodec: fileCodecsOf(view).audio, stale }).then((h) => {
     if (stale()) h.dispose(); else p.webAudio = h;

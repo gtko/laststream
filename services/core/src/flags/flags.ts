@@ -8,19 +8,22 @@ import { runtimeEnv } from '../platform/index.js';
  * - `beta` : phase bêta. Accès sans abonnement, tarifs masqués. L'inscription reste sur invitation (billet ou clé bêta).
  * - `tarifs` : prix et paiement visibles (site, encart de l'app). Sans effet tant que `beta` est actif.
  * - `inscription-libre` : inscription sans billet ni clé d'invitation.
+ * - `youtube-twitch` : chaînes YouTube et Twitch suivies (source, rangées de l'accueil, lecteurs officiels, mode TV). Coupé :
+ *   tout est masqué dans l'app et les routes lt/channels répondent 404.
  *
  * Réglages : POSTHOG_KEY (clé de projet phc_…, publique par nature), POSTHOG_HOST (https://eu.i.posthog.com par défaut).
  * Sans clé, ou si PostHog ne répond pas et qu'aucune valeur n'a encore été lue : LASTADDON_BETA=1 et LASTADDON_TARIFS=1
- * et LASTADDON_OPEN_SIGNUP=1 donnent les valeurs de repli (coupés sinon). Un serveur auto-hébergé sans clé garde donc son comportement habituel.
+ * et LASTADDON_OPEN_SIGNUP=1 et LASTADDON_CHAINES=1 donnent les valeurs de repli (coupés sinon). Un serveur auto-hébergé sans clé garde donc son comportement habituel.
  */
 export interface FeatureFlags {
   beta: boolean;
   tarifs: boolean;
   inscriptionLibre: boolean;
+  chaines: boolean;
 }
 
 /** Clé de chaque flag dans PostHog. */
-const FLAG_KEYS: Readonly<Record<keyof FeatureFlags, string>> = { beta: 'beta', tarifs: 'tarifs', inscriptionLibre: 'inscription-libre' };
+const FLAG_KEYS: Readonly<Record<keyof FeatureFlags, string>> = { beta: 'beta', tarifs: 'tarifs', inscriptionLibre: 'inscription-libre', chaines: 'youtube-twitch' };
 
 export interface PosthogSettings {
   key: string;
@@ -57,7 +60,7 @@ export function posthogSettings(): PosthogSettings | undefined {
 
 /** Valeurs de repli (variables d'environnement). */
 function defaultFlags(): FeatureFlags {
-  return { beta: env('LASTADDON_BETA') === '1', tarifs: env('LASTADDON_TARIFS') === '1', inscriptionLibre: env('LASTADDON_OPEN_SIGNUP') === '1' };
+  return { beta: env('LASTADDON_BETA') === '1', tarifs: env('LASTADDON_TARIFS') === '1', inscriptionLibre: env('LASTADDON_OPEN_SIGNUP') === '1', chaines: env('LASTADDON_CHAINES') === '1' };
 }
 
 let cache: { flags: FeatureFlags; until: number } | undefined;

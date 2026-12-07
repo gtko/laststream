@@ -38,6 +38,7 @@ import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSo
 import { clipOpen, closeClip } from './sessionClip.js';
 import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState.js';
 import { nightStored, storeNight } from './nightPref';
+import { choosePicture, closeCompare, isComparing, openCompare, pictureHtml, picturePanel } from './sessionPicture.js';
 import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
 import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';
@@ -88,10 +89,27 @@ export function togglePlay() {
 async function toggleFullscreen() {
   // Dans la coque, c'est la fenêtre qui passe en plein écran (mpv est dessous), pas un élément de la page.
   if (S.shell) { S.shellFullscreen = !S.shellFullscreen; setShellFullscreen(S.shell, S.shellFullscreen); refreshUI(); return; }
+  // iPhone : pas d'API plein écran pour un élément. <video> passe au plein écran natif d'iOS ; AVPlayer (canvas) occupe déjà toute la
+  // fenêtre : seul Safari garde ses barres, que l'app installée sur l'écran d'accueil n'a pas (conseil donné une fois).
+  if (typeof S.ui.root.requestFullscreen !== 'function') { iosFullscreen(); return; }
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await S.ui.root.requestFullscreen();
   } catch (_) { S.ui.toast(tr('Plein écran indisponible')); }
+}
+
+let standaloneHint = false;
+function iosFullscreen() {
+  const p = S.P;
+  const v = S.ui.video;
+  if (p && p.engine && p.engine.kind === 'html' && v && typeof v.webkitEnterFullscreen === 'function') {
+    try { v.webkitEnterFullscreen(); return; } catch (_) { /* repli ci-dessous */ }
+  }
+  const standalone = (globalThis.navigator && globalThis.navigator.standalone === true) || (globalThis.matchMedia && globalThis.matchMedia('(display-mode: standalone)').matches);
+  if (!standalone && !standaloneHint) {
+    standaloneHint = true;
+    S.ui.toast(tr('Le lecteur occupe déjà tout l’écran. Pour masquer les barres de Safari : Partager → Sur l’écran d’accueil, puis ouvre Laststream depuis son icône.'), 8000);
+  }
 }
 
 async function togglePip() {
@@ -115,8 +133,10 @@ export function showSourcesPanel(reasons = []) {
     host, views: p.views, pending: p.pending || [], imdb: p.imdb, currentIndex: p.view ? p.view.index : null, notice: reasons, originalLang: originalLangOf(p), lp: langPrefsOf(p),
     onPick: (view, views) => {
       if (!S.P || S.P.token !== p.token) return;
-      // Choix manuel : la bascule salon et son filtre de repli ne s'appliquent plus.
+      // Choix manuel : la bascule salon et son filtre de repli ne s'appliquent plus, ni la bascule d'office vers une source
+      // au son lisible (voir autoSwitch dans sessionPlay.js).
       p.fallbackFilter = null;
+      p.manualPick = true;
       S.ui.closePanel(true);
       p.views = views;
       p.ranked = [...views];
@@ -286,6 +306,7 @@ export function onAction(act, data) {
     case 'restart': chooseResume(false); break;
     case 'retry': { const v = S.P.view; S.P.tried = new Set(); S.P.attempts = 0; playView(v, st.time > 5 ? st.time : 0); break; }
     case 'audio': {
+      if (!S.P.engine) break;
       const t = S.P.engine.audioTracks().find((x) => x.id === data.id);
       if (t && t.lang) remember(S.P.req.key, { audio: t.lang });
       S.P.applier.markManual();
@@ -333,6 +354,13 @@ export function onAction(act, data) {
       });
       break;
     }
+    case 'picture':
+      Promise.resolve(choosePicture(data.val)).then((st) => {
+        S.ui.refreshPanel();
+        if (st === 'unavailable') S.ui.toast(tr('Image améliorée indisponible pour cette source'), 4500);
+      });
+      break;
+    case 'picture-compare': S.ui.closePanel(true); openCompare(); break;
     case 'whoauto': toggleWhoAuto(); S.ui.refreshPanel(); break;
     case 'chapters': toggleChapters(); break;
     case 'thumbs': storeSet(THUMBS_KEY, storeGet(THUMBS_KEY) === '0' ? '1' : '0'); S.thumbs.cancel(); cancelAddonThumb(); S.ui.refreshPanel(); break;
@@ -392,10 +420,24 @@ function updateStyle(patch) {
 
 // ---------- Panneaux ----------
 
+
+/**
+ * Synchro automatique des sous-titres : pourquoi elle est impossible ici ('' si possible). Web : écoute de la lecture ou son lu par
+ * plages. mpv (Windows, Android) : son lu par plages depuis le lien de la source (LAST-1755) ; pas pour une piste que mpv dessine.
+ */
+function autoSyncBlock(p, sup) {
+  if (p.engine.kind === 'html') return sup.ok ? '' : sup.reason || tr('Indisponible pour ce flux.');
+  if (p.engine.kind !== 'mpv') return tr('Indisponible avec ce lecteur.');
+  if (p.subs.native) return tr('Indisponible pour une piste intégrée au fichier : choisis une piste externe.');
+  return /^https?:/i.test(p.mediaUrl || '') ? '' : tr('Indisponible pour un fichier lu depuis cet appareil.');
+}
+
 export function panelData(name) {
   const p = S.P;
   if (!p || !p.view) return {};
   if (name === 'tracks') {
+    // Lecteur externe (VLC…) : aucun moteur dans la page, donc aucune piste à lister.
+    if (!p.engine) return {};
     const tracks = p.engine.audioTracks();
     const hasApi = p.engine.kind !== 'html' || !!S.ui.video.audioTracks || !!p.engine.hls;
     const titles = {};
@@ -417,7 +459,7 @@ export function panelData(name) {
         second: secondaryChoices(subTracks, activeLangPrefs(), s.selectedId, trackContext().canSecondary).map((t) => ({ id: t.id, label: t.label })), offset: s.offset, rate: s.rateId, rateHint: s.rateHint,
         style: { ...s.style, mode: effectiveSubMode() }, styleOpen: s.styleOpen, loading: s.loading,
         sync: {
-          canAuto: !!s.selectedId && cues.length > 0 && sup.ok && p.engine.kind === 'html', reason: !s.selectedId ? tr('Choisis d’abord une piste de sous-titres.') : !cues.length ? tr('Pas de texte à caler pour cette piste.') : sup.reason || (p.engine.kind !== 'html' ? tr('Indisponible avec mpv.') : ''),
+          canAuto: !!s.selectedId && cues.length > 0 && autoSyncBlock(p, sup) === '', reason: !s.selectedId ? tr('Choisis d’abord une piste de sous-titres.') : !cues.length ? tr('Pas de texte à caler pour cette piste.') : autoSyncBlock(p, sup),
           state: sync.state, message: sync.message, seconds: sync.probe ? sync.probe.seconds() : 0, target: AUTOSYNC_TARGET,
         },
       },
@@ -442,6 +484,7 @@ export function panelData(name) {
       miniAvailable: canMinimize(), miniOnExit: miniOnExitEnabled(storeGet(MINI_ON_EXIT_KEY)),
       canMark: markAllowed(p),
       night: nightStored(), nightState: p.engine.nightState ? p.engine.nightState() : 'off',
+      pictureHtml: pictureHtml(picturePanel(p)),
     };
   }
   if (name === 'episodes') {
@@ -502,6 +545,8 @@ export function onKey(e) {
   // Panneau et bandeau du salon : Échap y replie d'abord leur menu (ou rend le focus), et leurs cases et boutons radio gardent
   // Espace et les flèches. Sans cela, Échap quittait le lecteur, donc le salon.
   if (t && t.closest('.lp-party, .ps-band') && (e.key === 'Escape' || t.closest('input:not([type="text"]), select'))) return;
+  // Comparer avant / après : Échap le referme sans quitter le lecteur.
+  if (e.key === 'Escape' && isComparing()) { e.preventDefault(); e.stopImmediatePropagation(); closeCompare(); return; }
   // Recherche d'épisode : Échap referme le champ (et vide le filtre) sans fermer le panneau (ODY-202).
   if (e.key === 'Escape' && t && t.closest('.lp-search')) { e.preventDefault(); e.stopImmediatePropagation(); onAction('ep-search'); return; }
   // Mini-lecteur : aucun raccourci global, sauf « I » pour agrandir (jamais pendant une saisie).

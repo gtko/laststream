@@ -1,6 +1,9 @@
 import { trackLang, audioTrackLabel, codecLabel, langName, type AudioTrack, type SubtitleTrack } from './tracks';
 import { setShellServerAddress } from './server';
+import { isShellEnvironment, type ShellWindow } from './shellEnv';
 import { t as tr } from '../i18n';
+
+export { isShellEnvironment, type ShellWindow };
 
 /* Coque Windows : détection du transport et conversion des données mpv.
  *
@@ -14,7 +17,8 @@ import { t as tr } from '../i18n';
  * Événements mpv (mpv-command, mpv-set-prop, mpv-observe-prop, mpv-prop-change) : repris de stremio-video / ShellVideo. */
 
 export interface ShellTransport {
-  kind: 'webview2' | 'qt';
+  /** `android` : mpv de l'application Android (androidMpv.ts), même protocole que la coque Windows. */
+  kind: 'webview2' | 'qt' | 'android';
   send(event: string, args?: unknown): void;
   on(event: string, fn: (args: unknown) => void): void;
   /** Propriétés annoncées par la coque (version, adresse du serveur de streaming, sous-titres ASS natifs…). */
@@ -25,24 +29,7 @@ const MSG_SIGNAL = 1;
 const MSG_INIT = 3;
 const MSG_INVOKE = 6;
 
-interface WebviewLike {
-  postMessage(message: string): void;
-  addEventListener(type: 'message', fn: (ev: { data: unknown }) => void): void;
-  removeEventListener?(type: 'message', fn: (ev: { data: unknown }) => void): void;
-}
-
-export interface ShellWindow {
-  chrome?: { webview?: WebviewLike };
-  qt?: { webChannelTransport?: { onmessage?: (ev: unknown) => void } };
-  QWebChannel?: new (transport: unknown, cb: (channel: { objects: Record<string, unknown> }) => void) => unknown;
-}
-
 const asShellWindow = (): ShellWindow => window as unknown as ShellWindow;
-
-/** WebView2 (laststream-shell-ng) ou Qt WebChannel (laststream-shell). */
-export function isShellEnvironment(win: ShellWindow = asShellWindow()): boolean {
-  return typeof win.chrome?.webview?.postMessage === 'function' || (typeof win.qt !== 'undefined' && !!win.qt?.webChannelTransport);
-}
 
 /** Message d'appel d'une méthode de la coque : `["mpv-command", ["stop"]]` → `{ id: 0, type: 6, args: [...] }`. */
 export function encodeInvoke(event: string, args?: unknown): string {
@@ -169,13 +156,22 @@ let backends: ShellBackend[] | null = null;
 /** La coque sait rendre l'image affichée par mpv (`mpv-frame`, LAST-1692) ; faux pour une coque qui ne l'annonce pas. */
 let frames = false;
 
-/** Enregistre `{ backends: ["mpv", "libvlc"], frame? }` ; une charge invalide ne change rien, les moteurs inconnus sont ignorés. */
+/** La coque applique les profils d'image (`["mpv-set-prop", ["picture", …]]`, LAST-1726). */
+let pictures = false;
+
+/** Enregistre `{ backends: ["mpv", "libvlc"], frame?, picture? }` ; une charge invalide ne change rien, les moteurs inconnus sont ignorés. */
 export function recordPlayerCapabilities(payload: unknown): void {
-  const p = payload as { backends?: unknown; frame?: unknown } | null | undefined;
+  const p = payload as { backends?: unknown; frame?: unknown; picture?: unknown } | null | undefined;
   const list = p?.backends;
   if (!Array.isArray(list)) return;
   backends = SHELL_BACKENDS.filter((b) => list.includes(b));
   frames = p?.frame === true;
+  pictures = p?.picture === true;
+}
+
+/** Image améliorée possible avec mpv : la coque connaît les profils d'image. */
+export function shellHasPictures(): boolean {
+  return pictures;
 }
 
 /** « Qui est à l'écran ? » possible avec mpv : la coque rend l'image affichée. */
@@ -213,6 +209,7 @@ export function resetShell(): void {
   announced = false;
   backends = null;
   frames = false;
+  pictures = false;
 }
 
 // ---------- Événements envoyés à la coque ----------

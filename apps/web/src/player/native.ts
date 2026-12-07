@@ -108,6 +108,7 @@ interface NativeEvents {
   nightMode: { enabled: boolean };
   /** « Qui est à l'écran ? » (LAST-1692) : image en pause (JPEG base64) à analyser par la page. */
   whoFrame: { id: number; width: number; height: number; jpeg: string };
+  sensitiveFrame: { jpeg: string };
   /** Étiquette touchée : filmographie de l'acteur (le lecteur est déjà en vignette). */
   whoPerson: { id: string };
   /** « Voir tout le casting » : fiche du titre (le lecteur est déjà en vignette). */
@@ -153,6 +154,9 @@ export interface LaststreamPlayerPlugin {
   /** « Qui est à l'écran ? » (LAST-1692). Optionnels : un APK ancien ne les connaît pas. */
   setWho?(options: { enabled: boolean }): Promise<void>;
   whoResult?(options: NativeWhoResult): Promise<void>;
+  /** Floutage des scènes sensibles (LAST-1736) : capture périodique (`fps`) et masque natif ; décisions de la page. */
+  setSensitive?(options: { enabled: boolean; mode?: 'blur' | 'hide'; fps?: number; reveal?: boolean }): Promise<void>;
+  sensitiveResult?(options: { hidden: boolean; label: string }): Promise<void>;
   /** Karaoké : `{ url, cues }` ou `{ url, from, cues }` ; réplique `{ s, e, w: mots, t: [début, fin…], p: calée }`. */
   setKaraoke?(options: { url: string; from?: number; cues?: Array<{ s: number; e: number; w: string[]; t: number[]; p: boolean; k?: number[] }>; style?: string }): Promise<void>;
   karaokeWordInfo?(options: { cue: number; word: number; title: string; lang: string; senses: string[]; note: string; added: boolean; busy: boolean }): Promise<void>;

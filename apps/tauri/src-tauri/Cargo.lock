@@ -2347,7 +2347,7 @@ dependencies = [
 
 [[package]]
 name = "laststream-tauri"
-version = "1.0.142"
+version = "1.0.150"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -2360,9 +2360,13 @@ dependencies = [
  "gdk",
  "glib",
  "gtk",
+ "jni",
  "libc",
  "libmpv2",
  "libmpv2-sys",
+ "ndk",
+ "ndk-context",
+ "ndk-sys",
  "once_cell",
  "open",
  "pkg-config",

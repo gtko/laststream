@@ -21,11 +21,12 @@
   var PLUGINS = {
     LaststreamPlayer: ['isAvailable', 'open', 'update', 'addSubtitles', 'play', 'pause', 'seek', 'setRate', 'setAudioTrack',
       'setSubtitleTrack', 'setSubtitleDelay', 'getState', 'close', 'minimize', 'expand', 'setSocial', 'setNotes', 'pushMessage', 'setNightMode',
-      'setWho', 'whoResult', 'setKaraoke', 'karaokeWordInfo'],
+      'setWho', 'whoResult', 'setKaraoke', 'karaokeWordInfo', 'setSensitive', 'sensitiveResult'],
     LaststreamDownloads: ['start', 'cancel', 'size', 'truncate', 'write', 'finalize', 'remove', 'usage', 'localPath',
       'requestNotifications', 'checkPermissions', 'requestPermissions'],
     LaststreamUpdate: ['getVersion', 'canInstall', 'install'],
     LaststreamDisplay: ['getOutput'],
+    LaststreamMpv: ['isAvailable', 'connect', 'send', 'getDevice', 'setDevice'],
     CapacitorHttp: ['request', 'get', 'post', 'put', 'patch', 'delete'],
     App: ['exitApp', 'getInfo', 'getState', 'minimizeApp', 'getLaunchUrl'],
   };

@@ -246,7 +246,7 @@ describe('scripts/sentry-alerts.mjs : création et mise à jour idempotentes', (
     expect(recorded.every((r) => r.auth === `Bearer ${TOKEN}`)).toBe(true);
     expect(noToken(result)).toBe(true);
     for (const [project, detectorId] of [['lastaddon-core', 101], ['laststream-web', 202]] as const) {
-      const mine = posts.filter((r) => (r.body?.detector_ids as number[])[0] === detectorId);
+      const mine = posts.filter((r) => (r.body?.detector_ids as number[] | undefined)?.[0] === detectorId);
       expect(mine.map((r) => r.body?.name).sort()).toEqual(namesFor(project).sort());
       const detectorCall = recorded.find((r) => r.path.endsWith('/detectors/') && r.query.get('project') === project);
       expect(detectorCall?.query.get('type')).toBe('issue_stream');
@@ -275,7 +275,7 @@ describe('scripts/sentry-alerts.mjs : création et mise à jour idempotentes', (
 
   it('alerte « pic d’événements » : every_event en déclencheur, seuil et fenêtre en filtre, action e-mail propriétaires', async () => {
     await run([], live());
-    const spike = recorded.find((r) => r.method === 'POST' && (r.body?.name as string).includes('pic'));
+    const spike = recorded.find((r) => r.method === 'POST' && (r.body?.name as string | undefined)?.includes('pic'));
     expect(spike?.body?.config).toEqual({ frequency: 30 });
     expect(spike?.body?.enabled).toBe(true);
     expect(spike?.body?.triggers).toEqual({
@@ -301,7 +301,7 @@ describe('scripts/sentry-alerts.mjs : création et mise à jour idempotentes', (
 
   it('alerte « nouvelle issue » : déclencheur first_seen_event', async () => {
     await run([], live());
-    const fresh = recorded.find((r) => r.method === 'POST' && (r.body?.name as string).includes('nouvelle'));
+    const fresh = recorded.find((r) => r.method === 'POST' && (r.body?.name as string | undefined)?.includes('nouvelle'));
     expect(fresh?.body?.triggers).toEqual({
       logicType: 'any-short',
       conditions: [{ type: 'first_seen_event', comparison: true, conditionResult: true }],
@@ -310,7 +310,7 @@ describe('scripts/sentry-alerts.mjs : création et mise à jour idempotentes', (
 
   it('alerte DebridEgressBlockedError : chaque événement (every_event) filtré sur exception.type', async () => {
     await run([], live());
-    const debrid = recorded.find((r) => r.method === 'POST' && (r.body?.name as string).includes('DebridEgressBlockedError'));
+    const debrid = recorded.find((r) => r.method === 'POST' && (r.body?.name as string | undefined)?.includes('DebridEgressBlockedError'));
     expect(debrid?.body?.triggers).toEqual({
       logicType: 'any-short',
       conditions: [{ type: 'every_event', comparison: true, conditionResult: true }],
@@ -339,7 +339,7 @@ describe('scripts/sentry-alerts.mjs : filtres de l’API ignorés', () => {
     for (const post of recorded.filter((r) => r.method === 'POST')) {
       const name = post.body?.name as string;
       const expected = name.endsWith('(lastaddon-core)') ? 101 : 202;
-      expect((post.body?.detector_ids as number[])[0]).toBe(expected);
+      expect((post.body?.detector_ids as number[] | undefined)?.[0]).toBe(expected);
     }
     expect(recorded.filter((r) => r.method === 'POST')).toHaveLength(4);
   });

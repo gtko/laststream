@@ -8,6 +8,7 @@ import type { Lang, Stream } from '../data/stream';
 import { deviceAddonName, fetchDeviceStreams, mergeDeviceStreams } from './deviceFetch';
 import { browserCaps, inShell } from '../player/caps';
 import { externalSourceRule } from '../player/external';
+import { avUsable } from '../player/avSupport';
 import { serverLikelyUp } from '../player/server';
 import { rangeDenied } from './hostRange';
 import { webCompatOf, type WebCompatContext } from './webCompat';
@@ -140,12 +141,12 @@ function startDeviceFetch(key: string, targets: readonly DeviceTarget[], now = D
 
 /** Fiche d'une source déjà connue (relance d'un épisode, ODY-206) : mêmes capacités web que dans `fetchSources`, sans contrôle du cache débrideur. */
 export function viewFromStream(stream: Stream): SourceView {
-  return withWebPlayback(toSourceViews([stream]), inShell() ? null : browserCaps(), { appAudio: !inShell() && !serverLikelyUp() })[0];
+  return withWebPlayback(toSourceViews([stream]), inShell() ? null : browserCaps(), { appAudio: false })[0];
 }
 
 /** Liste faite des seuls fichiers des serveurs de l'utilisateur (lastAddon injoignable, titre sans IMDb, film pas encore sorti). */
 function ownOnly(own: readonly Stream[], imdb: string): LoadedSources {
-  return { imdb, views: withWebPlayback(toSourceViews(sortStreams([...own])), inShell() ? null : browserCaps(), { appAudio: !inShell() && !serverLikelyUp() }), pending: [] };
+  return { imdb, views: withWebPlayback(toSourceViews(sortStreams([...own])), inShell() ? null : browserCaps(), { appAudio: false }), pending: [] };
 }
 
 async function fetchSources(req: SourceRequest, retry: boolean): Promise<LoadedSources> {
@@ -189,7 +190,7 @@ async function fetchSources(req: SourceRequest, retry: boolean): Promise<LoadedS
   const all = skipAddons ? [...own] : mergeDeviceStreams(own, addons);
   const streams = yet ? [] : sortStreams(playableStreams(all, clientOk));
   // Web sans serveur de streaming : le son AC-3 / E-AC-3 est décodé par l'app (moteur audio de repli), le DTS ne l'est pas.
-  let views = withWebPlayback(toSourceViews(streams), inShell() ? null : browserCaps(), { appAudio: !inShell() && !serverLikelyUp() });
+  let views = withWebPlayback(toSourceViews(streams), inShell() ? null : browserCaps(), { appAudio: false });
   if (clientOk) views = await annotateClientViews(views, { onlyCached: res.onlyCached });
   return {
     imdb, views,
@@ -416,7 +417,7 @@ function alsoAccepted(lp: LangPrefs): readonly Lang[] {
 /** Contexte de la règle de compatibilité web : navigateur seul, serveur de streaming présent ou non, hôtes refusés, lecteur externe réglé. */
 export function webCompatContext(): WebCompatContext {
   const web = !inShell();
-  return { web, serverUp: serverLikelyUp(), rangeDenied, external: web ? externalSourceRule() : null };
+  return { web, serverUp: serverLikelyUp(), rangeDenied, external: web ? externalSourceRule() : null, av: web && avUsable() };
 }
 
 /** `originalLang` : langue d'origine du titre (code à deux lettres) quand elle est connue ; sinon omise. `maxHeight` : plafond de résolution (ODY-236), par défaut celui de l'appareil. `lp` : réglages de langue effectifs du titre (animes : voir `resolveLangPrefs`), les réglages généraux à défaut. */

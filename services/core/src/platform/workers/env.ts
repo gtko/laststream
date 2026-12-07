@@ -68,6 +68,8 @@ export interface WorkerEnv {
   META?: R2Bucket;
   /** Bucket R2 des avatars par collections (catalog.json, c/, i/ ; voir scripts/avatars) : absent, /avatars/* répond 404. */
   AVATARS?: R2Bucket;
+  /** Bucket R2 des fichiers de l'app (laststream-app-files), clés demo/ : films libres du mode démo, servis sur /demo/media/*. */
+  DEMO_MEDIA?: R2Bucket;
   /** DSN Sentry (secret) : absent, aucune remontée d'erreur. */
   SENTRY_DSN?: string;
   /** Relais TURN Cloudflare Realtime (secrets) : identifiant de clé et jeton d'API ; absents, la watch party reste en STUN seul (voir src/party/turn.ts). */
