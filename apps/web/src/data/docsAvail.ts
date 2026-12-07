@@ -7,12 +7,12 @@ import { fetchStreamsResult, fetchStreamStatus, type DeviceTarget, type StreamsR
  * Exception à la règle générale (on n'interroge pas les sources pour remplir une rangée) voulue par gregoire : les
  * documentaires sont rares dans les addons, une fiche vide déçoit. Seules les extensions sont interrogées, jamais le
  * débrideur : lastAddon ne l'appelle jamais, et les addons interrogés depuis l'appareil le sont sans clé de débrideur.
- * Les requêtes sont bridées (MAX_PARALLEL à la fois) et les réponses mémorisées sur l'appareil (CACHE_*_MS).
+ * Les requêtes sont bridées (MAX_PARALLEL à la fois) et les réponses mémorisées sur l'appareil (3 jours à 3 mois, voir ttlOf).
  */
 
 export type Verdict = 'yes' | 'no' | 'unknown';
 
-interface Item { type: 'movie' | 'tv'; id: string | number; key: string }
+interface Item { type: 'movie' | 'tv'; id: string | number; key: string; date?: string }
 
 export interface DocsAvailDeps {
   imdbOf: (type: 'movie' | 'tv', id: string | number) => Promise<string | null | undefined>;
@@ -25,9 +25,26 @@ export interface DocsAvailDeps {
   store: Pick<Storage, 'getItem' | 'setItem'> | null;
 }
 
-/** Disponible : revérifié après 3 jours. Absent : après 24 h (les addons ajoutent des copies). Incertain : jamais mémorisé. */
-const CACHE_YES_MS = 3 * 24 * 3_600_000;
-export const CACHE_NO_MS = 24 * 3_600_000;
+/**
+ * Durée de mémoire d'un verdict. Titre récent : disponible 3 jours, absent 24 h (les copies arrivent vite après la sortie).
+ * Titre sorti depuis plus de 6 mois (ou sans date) : disponible 3 mois, absent 30 jours (ça ne bouge presque plus).
+ * Incertain : jamais mémorisé.
+ */
+const DAY_MS = 24 * 3_600_000;
+export const CACHE_NO_MS = DAY_MS;
+const CACHE_YES_MS = 3 * DAY_MS;
+export const CACHE_OLD_NO_MS = 30 * DAY_MS;
+const CACHE_OLD_YES_MS = 90 * DAY_MS;
+/** Au-delà de 6 mois après la sortie, un titre est « ancien ». */
+const OLD_AFTER_MS = 183 * DAY_MS;
+
+/** Le titre est-il sorti depuis plus de 6 mois ? Date inconnue ou invalide : non (règle prudente des titres récents). */
+export function isOldRelease(date: string | undefined, now: number): boolean {
+  const t = date ? Date.parse(date) : NaN;
+  return Number.isFinite(t) && now - t > OLD_AFTER_MS;
+}
+
+const ttlOf = (ok: boolean, old: boolean): number => (old ? (ok ? CACHE_OLD_YES_MS : CACHE_OLD_NO_MS) : (ok ? CACHE_YES_MS : CACHE_NO_MS));
 /** Vérifications simultanées au plus, toutes rangées confondues. */
 export const MAX_PARALLEL = 3;
 /** Recherche encore en cours côté serveur (indexeurs lents) : on repasse voir après ces délais. */
@@ -76,7 +93,7 @@ export function keylessStreamUrl(raw: string): string | null {
 
 const memory = new Map<string, { ok: boolean; at: number }>();
 
-function readCache(store: DocsAvailDeps['store'], key: string, now: number): Verdict | null {
+function readCache(store: DocsAvailDeps['store'], key: string, now: number, old: boolean): Verdict | null {
   let e = memory.get(key);
   if (!e && store) {
     try {
@@ -85,7 +102,7 @@ function readCache(store: DocsAvailDeps['store'], key: string, now: number): Ver
       if (parsed && typeof parsed.ok === 'boolean' && typeof parsed.at === 'number') e = { ok: parsed.ok, at: parsed.at };
     } catch { /* stockage indisponible */ }
   }
-  if (!e || now - e.at > (e.ok ? CACHE_YES_MS : CACHE_NO_MS) || e.at > now) return null;
+  if (!e || now - e.at > ttlOf(e.ok, old) || e.at > now) return null;
   memory.set(key, e);
   return e.ok ? 'yes' : 'no';
 }
@@ -144,11 +161,14 @@ async function probe(type: 'movie' | 'tv', id: string | number, deps: DocsAvailD
   return 'unknown';
 }
 
-/** Verdict d'un titre : mémoire d'abord, sinon une vérification bridée (partagée entre appels simultanés). */
-export function docVerdict(type: 'movie' | 'tv', id: string | number, deps: DocsAvailDeps): Promise<Verdict> {
+/**
+ * Verdict d'un titre : mémoire d'abord, sinon une vérification bridée (partagée entre appels simultanés). `date` (sortie,
+ * AAAA-MM-JJ) fixe la durée de mémoire (voir ttlOf).
+ */
+export function docVerdict(type: 'movie' | 'tv', id: string | number, deps: DocsAvailDeps, date?: string): Promise<Verdict> {
   const key = `${type}:${id}`;
   const now = deps.now();
-  const known = readCache(deps.store, key, now);
+  const known = readCache(deps.store, key, now, isOldRelease(date, now));
   if (known) return Promise.resolve(known);
   const pending = inflight.get(key);
   if (pending) return pending;
@@ -173,7 +193,7 @@ export async function filterDocsAvailable<T extends Item>(items: readonly T[], n
   let answered = 0;
   for (let i = 0; i < items.length && out.length < need; i += MAX_PARALLEL) {
     const batch = items.slice(i, i + MAX_PARALLEL);
-    const verdicts = await Promise.all(batch.map((it) => docVerdict(it.type, it.id, deps)));
+    const verdicts = await Promise.all(batch.map((it) => docVerdict(it.type, it.id, deps, it.date)));
     batch.forEach((it, j) => {
       if (verdicts[j] !== 'unknown') answered += 1;
       if (verdicts[j] === 'yes') out.push(it);

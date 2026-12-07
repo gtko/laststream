@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CACHE_NO_MS, clearDocsAvailMemory, docVerdict, filterDocsAvailable, keylessStreamUrl, MAX_PARALLEL, type DocsAvailDeps } from '../src/data/docsAvail';
+import { CACHE_NO_MS, CACHE_OLD_NO_MS, isOldRelease, clearDocsAvailMemory, docVerdict, filterDocsAvailable, keylessStreamUrl, MAX_PARALLEL, type DocsAvailDeps } from '../src/data/docsAvail';
 import type { StreamsResult } from '../src/data/sources';
 
 function memStore(): Pick<Storage, 'getItem' | 'setItem'> & { data: Map<string, string> } {
@@ -65,6 +65,30 @@ describe('docVerdict', () => {
     clearDocsAvailMemory();
     await docVerdict('movie', 2, d);
     expect(d.calls).toEqual(['tt2', 'tt2']);
+  });
+
+  it('titre sorti depuis plus de 6 mois : absent gardé 30 jours, disponible 3 mois', async () => {
+    let now = Date.parse('2026-12-07');
+    const d = deps({ now: () => now, results: { tt8: one } });
+    expect(await docVerdict('movie', 7, d, '2020-01-01')).toBe('no');
+    expect(await docVerdict('movie', 8, d, '2020-01-01')).toBe('yes');
+    now += CACHE_OLD_NO_MS - 1000;
+    clearDocsAvailMemory();
+    await docVerdict('movie', 7, d, '2020-01-01');
+    expect(d.calls).toEqual(['tt7', 'tt8']);
+    now += 2000;
+    clearDocsAvailMemory();
+    await docVerdict('movie', 7, d, '2020-01-01');
+    await docVerdict('movie', 8, d, '2020-01-01');
+    expect(d.calls).toEqual(['tt7', 'tt8', 'tt7']);
+  });
+
+  it('ancienneté : plus de 6 mois après la sortie, date inconnue comptée récente', () => {
+    const now = Date.parse('2026-12-07');
+    expect(isOldRelease('2026-05-01', now)).toBe(true);
+    expect(isOldRelease('2026-10-01', now)).toBe(false);
+    expect(isOldRelease(undefined, now)).toBe(false);
+    expect(isOldRelease('n/a', now)).toBe(false);
   });
 
   it('interroge depuis l’appareil seulement les adresses sans clé', async () => {
