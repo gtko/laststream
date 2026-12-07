@@ -93,7 +93,8 @@
   "src/ui/tv.js"
  ],
  ", ensuite : {title}": [
-  "src/ui/tv.js"
+  "src/ui/tv.js",
+  "src/ui/tvHub.js"
  ],
  ", gratuitement.": [
   "src/ui/subscribe-ui.js"
@@ -842,6 +843,9 @@
  "Ajout impossible pour le moment": [
   "src/ui/shareDialog.js"
  ],
+ "Ajoute des chaînes YouTube ou des streamers Twitch : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.": [
+  "src/ui/channels/streaming.js"
+ ],
  "Ajoute des films ou séries à ta bibliothèque pour les proposer ici.": [
   "src/ui/invites.js"
  ],
@@ -849,6 +853,7 @@
   "src/ui/socialConvList.js"
  ],
  "Ajouter": [
+  "src/ui/channels/streaming.js",
   "src/ui/sharedList.js",
   "src/ui/socialCard.js"
  ],
@@ -871,7 +876,8 @@
  ],
  "Ajouter des chaînes": [
   "src/ui/channels/homeRows.js",
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.js",
+  "src/ui/channels/streaming.js"
  ],
  "Ajouter la playlist": [
   "src/ui/settings-tv.js"
@@ -1741,6 +1747,9 @@
  "Aucune de ces émissions n’est annoncée au guide TV pour le moment.": [
   "src/ui/shows.js"
  ],
+ "Aucune de tes chaînes n’est en direct pour le moment.": [
+  "src/ui/channels/streaming.js"
+ ],
  "Aucune diffusion annoncée au guide TV pour le moment": [
   "src/ui/shows.js"
  ],
@@ -1842,6 +1851,9 @@
  ],
  "Aucune table.": [
   "src/ui/admin/platform.js"
+ ],
+ "Aucune vidéo mise de côté : touche l’horloge d’une vidéo pour la garder ici.": [
+  "src/ui/channels/streaming.js"
  ],
  "Aucune vidéo trouvée dans ce dossier.": [
   "src/ui/settings-media.js"
@@ -2704,8 +2716,10 @@
   "src/ui/calendarPage.js",
   "src/ui/ensembleTabs.js",
   "src/ui/eveningCard.js",
+  "src/ui/hubTabs.js",
   "src/ui/shows.js",
-  "src/ui/soon.js"
+  "src/ui/soon.js",
+  "src/ui/tvHub.js"
  ],
  "Ce soir {start} · {name}": [
   "src/ui/shows.js"
@@ -2714,7 +2728,11 @@
   "src/data/calendar.ts"
  ],
  "Ce soir à la TV": [
-  "src/ui/shows.js"
+  "src/ui/shows.js",
+  "src/ui/tvHub.js"
+ ],
+ "Ce soir à la TV · Laststream": [
+  "src/ui/tvHub.js"
  ],
  "Ce sous-titre est vide ou illisible": [
   "src/player/sessionTracks.js"
@@ -3028,7 +3046,8 @@
   "src/ui/publicTitle.js"
  ],
  "Chargement de tes chaînes…": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.js",
+  "src/ui/channels/streaming.js"
  ],
  "Chargement de tes liens…": [
   "src/ui/shareDialog.js"
@@ -4486,8 +4505,12 @@
   "src/ui/shows.js",
   "src/ui/soon.js"
  ],
+ "Demain soir": [
+  "src/ui/tvHub.js"
+ ],
  "Demain soir à la TV": [
-  "src/ui/shows.js"
+  "src/ui/shows.js",
+  "src/ui/tvHub.js"
  ],
  "Demande acceptée": [
   "src/ui/socialSidebar.js"
@@ -4603,6 +4626,9 @@
  "Dernières erreurs 5xx": [
   "src/ui/admin/platform.js"
  ],
+ "Des chaînes qui s’enchaînent toutes seules. Haut et bas pour changer, comme à la télé.": [
+  "src/ui/channels/streaming.js"
+ ],
  "Descendre la source {name}": [
   "src/ui/settings-sources.js"
  ],
@@ -4633,6 +4659,9 @@
  "Deux titres côte à côte, tu choisis. En 5 tours, on trouve le bon.": [
   "src/ui/pick.js"
  ],
+ "Deuxième partie de soirée": [
+  "src/ui/tvHub.js"
+ ],
  "Devenir ami avec {who} dès mon arrivée": [
   "src/ui/referral-join.js"
  ],
@@ -4661,8 +4690,7 @@
   "src/data/stats.ts"
  ],
  "Direct": [
-  "src/party/lobbyModel.ts",
-  "src/ui/topnav.js"
+  "src/party/lobbyModel.ts"
  ],
  "Dis ce que vous regarderez et comment le trouver. Les membres s’inscrivent, et tu ouvres le salon à partir de 15 minutes avant le début.": [
   "src/ui/forum.js"
@@ -5212,7 +5240,8 @@
   "src/data/migration/stremio.ts"
  ],
  "EN DIRECT": [
-  "src/ui/channels/cards.js"
+  "src/ui/channels/cards.js",
+  "src/ui/channels/streaming.js"
  ],
  "EPG reconstruit": [
   "src/ui/admin/platform.js"
@@ -5345,9 +5374,12 @@
  "En direct": [
   "src/ui/admin/pilotage.js",
   "src/ui/channels/page.js",
+  "src/ui/channels/streaming.js",
   "src/ui/forum.js",
+  "src/ui/hubTabs.js",
   "src/ui/shows.js",
   "src/ui/tv.js",
+  "src/ui/tvHub.js",
   "src/ui/tvStatus.js"
  ],
  "En direct chez tes amis<em>{length}</em>": [
@@ -5358,7 +5390,9 @@
  ],
  "En direct maintenant": [
   "src/ui/channels/homeRows.js",
-  "src/ui/tv.js"
+  "src/ui/channels/streaming.js",
+  "src/ui/tv.js",
+  "src/ui/tvHub.js"
  ],
  "En direct · {chan}": [
   "src/ui/shows.js"
@@ -5547,7 +5581,8 @@
   "src/ui/player.js"
  ],
  "Ensuite : {title}": [
-  "src/ui/tv.js"
+  "src/ui/tv.js",
+  "src/ui/tvHub.js"
  ],
  "Ensuite : {title} · {start}": [
   "src/ui/player.js"
@@ -6226,6 +6261,9 @@
  "Fin à {heure}": [
   "src/player/sessionTick.js"
  ],
+ "Fin à {stop}": [
+  "src/ui/tvHub.js"
+ ],
  "Fini vers {heure} si tu lances maintenant": [
   "src/ui/ficheEnds.js"
  ],
@@ -6436,6 +6474,9 @@
   "src/ui/model-combobox.js",
   "src/ui/providers.js"
  ],
+ "Gratuit, sur le site ou l’application de la chaîne.": [
+  "src/ui/tvHub.js"
+ ],
  "Greg": [
   "src/data/userStore.ts"
  ],
@@ -6458,8 +6499,13 @@
   "src/data/homeFilters.ts"
  ],
  "Guide TV": [
+  "src/ui/hubTabs.js",
   "src/ui/shows.js",
-  "src/ui/tv.js"
+  "src/ui/tv.js",
+  "src/ui/tvHub.js"
+ ],
+ "Guide TV complet": [
+  "src/ui/tvHub.js"
  ],
  "Guide des programmes (XMLTV)": [
   "src/ui/settings-tv.js"
@@ -6481,7 +6527,8 @@
  ],
  "Gérer": [
   "src/ui/channels/homeRows.js",
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.js",
+  "src/ui/tvHub.js"
  ],
  "Gérer les membres": [
   "src/ui/socialConvThread.js"
@@ -7469,6 +7516,9 @@
  "La TV en direct n’a pas pu être chargée.": [
   "src/ui/tv.js"
  ],
+ "La TV n’a pas pu être chargée.": [
+  "src/ui/tvHub.js"
+ ],
  "La bande originale n’est pas disponible pour le moment.": [
   "src/music/musicView.ts"
  ],
@@ -7681,7 +7731,8 @@
  ],
  "Lancer le mode TV": [
   "src/ui/channels/homeRows.js",
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.js",
+  "src/ui/channels/streaming.js"
  ],
  "Lancer le vote": [
   "src/ui/partylobby.js"
@@ -7822,6 +7873,9 @@
  "Lavande": [
   "src/ui/avatar-studio.js"
  ],
+ "Le chat officiel s’affiche à côté du live : touche C pour le masquer.": [
+  "src/ui/channels/streaming.js"
+ ],
  "Le choix sera proposé au prochain téléchargement": [
   "src/ui/settings-downloads.js"
  ],
@@ -7922,8 +7976,14 @@
  "Le groupe n’a pas pu être modifié. Réessaie.": [
   "src/ui/socialChat.js"
  ],
+ "Le guide ne donne aucun programme en cours pour le moment. Le guide TV complet reste disponible.": [
+  "src/ui/tvHub.js"
+ ],
  "Le guide ne donne pas encore de programme pour tes chaînes favorites : voici la sélection du soir.": [
   "src/ui/shows.js"
+ ],
+ "Le guide ne donne pas encore le programme de la soirée.": [
+  "src/ui/tvHub.js"
  ],
  "Le jeton reste en mémoire le temps de l’import.": [
   "src/ui/migration.js"
@@ -8040,6 +8100,9 @@
  ],
  "Le profil « {prof} » t’attend dans son foyer Laststream : ton identifiant, ta bibliothèque, ton historique. Les extensions du foyer sont déjà prêtes.": [
   "src/ui/foyer-join.js"
+ ],
+ "Le programme du soir n’a pas pu être chargé.": [
+  "src/ui/tvHub.js"
  ],
  "Le propriétaire ne peut être ni suspendu ni supprimé.": [
   "src/ui/admin/common.js"
@@ -8464,6 +8527,9 @@
  "Les listes IPTV se règlent sur le profil principal, dans TV en direct.": [
   "src/ui/settings-media.js"
  ],
+ "Les lives Twitch ne sont pas disponibles sur ce serveur pour le moment.": [
+  "src/ui/channels/streaming.js"
+ ],
  "Les lives de tes streamers apparaissent dans « En direct maintenant » dès qu’ils démarrent.": [
   "src/ui/channels/page.js"
  ],
@@ -8482,6 +8548,9 @@
  ],
  "Les nouvelles vidéos de tes chaînes, dans le lecteur officiel.": [
   "src/ui/sourceCatalog.js"
+ ],
+ "Les nouvelles vidéos et les lives de tes chaînes YouTube et Twitch.": [
+  "src/ui/channels/streaming.js"
  ],
  "Les nouvelles vidéos et les lives de tes chaînes arrivent sur l’accueil. Tout se lit dans les lecteurs officiels de YouTube et de Twitch : les publicités et les règles des créateurs restent les leurs.": [
   "src/ui/channels/page.js"
@@ -8581,6 +8650,9 @@
  ],
  "Les vidéos de ton pCloud, avec ton adresse e-mail et ton mot de passe.": [
   "src/ui/sourceCatalog.js"
+ ],
+ "Les vidéos mises de côté, aussi dans Ma liste.": [
+  "src/ui/channels/streaming.js"
  ],
  "Les visages de ton année": [
   "src/ui/retro.js"
@@ -9395,7 +9467,8 @@
   "src/ui/invites.js"
  ],
  "Mes chaînes": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.js",
+  "src/ui/hubTabs.js"
  ],
  "Mes chaînes · Laststream": [
   "src/ui/channels/page.js"
@@ -9626,6 +9699,9 @@
  ],
  "Mode TV": [
   "src/ui/channels/page.js"
+ ],
+ "Mode TV : zappe entre tes créateurs": [
+  "src/ui/channels/streaming.js"
  ],
  "Mode TV · Laststream": [
   "src/ui/channels/page.js"
@@ -10276,7 +10352,8 @@
   "src/ui/tiles.js"
  ],
  "Nouvelles vidéos de tes chaînes": [
-  "src/ui/channels/homeRows.js"
+  "src/ui/channels/homeRows.js",
+  "src/ui/channels/streaming.js"
  ],
  "Nova": [
   "src/data/avatars.ts"
@@ -10686,6 +10763,9 @@
  ],
  "Pas de lien vers du contenu piraté : ces messages sont retirés.": [
   "src/ui/forum.js"
+ ],
+ "Pas de nouvelle vidéo pour le moment.": [
+  "src/ui/channels/streaming.js"
  ],
  "Pas de ressource « stream »": [
   "src/ui/settings-sources.js"
@@ -11229,7 +11309,8 @@
   "src/ui/taste.js"
  ],
  "Pour toi": [
-  "src/ui/avatar-studio.js"
+  "src/ui/avatar-studio.js",
+  "src/ui/hubTabs.js"
  ],
  "Pour toi, {name}": [
   "src/ui/kids.js"
@@ -11251,6 +11332,9 @@
  ],
  "Première diffusion": [
   "src/ui/fiche.js"
+ ],
+ "Première partie de soirée": [
+  "src/ui/tvHub.js"
  ],
  "Première scène": [
   "src/player/sessionChapters.js"
@@ -11846,6 +11930,9 @@
  "Rapprocher du bord": [
   "src/player/panels.js"
  ],
+ "Rattrape en replay": [
+  "src/ui/tvHub.js"
+ ],
  "Real-Debrid": [
   "src/sources/debrid/realdebrid.ts",
   "src/sources/debrid/types.ts",
@@ -12149,17 +12236,22 @@
  ],
  "Regarder en direct": [
   "src/ui/shows.js",
-  "src/ui/tv.js"
+  "src/ui/tv.js",
+  "src/ui/tvHub.js"
  ],
  "Regarder le générique": [
   "src/player/ui.js"
+ ],
+ "Regarder le live": [
+  "src/ui/channels/streaming.js"
  ],
  "Regarder plus tard": [
   "src/player/whoView.ts",
   "src/ui/library.js"
  ],
  "Regarder {name}": [
-  "src/ui/tv.js"
+  "src/ui/tv.js",
+  "src/ui/tvHub.js"
  ],
  "Rejoindre": [
   "src/ui/ensemble.js",
@@ -12267,8 +12359,17 @@
  "Renseigne l’e-mail et le mot de passe de ton compte Stremio.": [
   "src/ui/migration.js"
  ],
+ "Replay": [
+  "src/ui/tvHub.js"
+ ],
+ "Replay et émissions": [
+  "src/ui/hubTabs.js"
+ ],
  "Replay sur <strong>{name}</strong>": [
   "src/ui/shows.js"
+ ],
+ "Replay sur {name}": [
+  "src/ui/tvHub.js"
  ],
  "Reprendre": [
   "src/ui/ctxmenu.js",
@@ -13488,6 +13589,12 @@
  "Sections": [
   "src/data/adminPalette.ts"
  ],
+ "Sections Streaming": [
+  "src/ui/hubTabs.js"
+ ],
+ "Sections TV": [
+  "src/ui/hubTabs.js"
+ ],
  "Sections d’Ensemble": [
   "src/ui/ensemble.js"
  ],
@@ -14032,6 +14139,10 @@
  "Story": [
   "src/ui/ficheModel.js"
  ],
+ "Streaming": [
+  "src/ui/channels/streaming.js",
+  "src/ui/topnav.js"
+ ],
  "Streaming sur <strong>{name}</strong>": [
   "src/ui/shows.js"
  ],
@@ -14073,6 +14184,9 @@
  ],
  "Suis tes chaînes préférées : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.": [
   "src/ui/channels/homeRows.js"
+ ],
+ "Suis tes créateurs préférés": [
+  "src/ui/channels/streaming.js"
  ],
  "Suisse": [
   "src/data/prefs.ts"
@@ -14464,6 +14578,10 @@
  "S’ouvre chez eux à {pos}": [
   "src/ui/shareDialog.js"
  ],
+ "TV": [
+  "src/ui/topnav.js",
+  "src/ui/tvHub.js"
+ ],
  "TV en direct": [
   "src/ui/settings-ui.js",
   "src/ui/sourceCatalog.js",
@@ -14476,6 +14594,9 @@
   "src/data/kid.ts",
   "src/ui/kids.js",
   "src/ui/search.js"
+ ],
+ "TV · Laststream": [
+  "src/ui/tvHub.js"
  ],
  "TVDB {tvdb}": [
   "src/data/migration/resolve.ts"
@@ -14689,11 +14810,15 @@
  "Tes amis te trouvent avec": [
   "src/ui/socialProfile.js"
  ],
+ "Tes chaînes": [
+  "src/ui/channels/streaming.js"
+ ],
  "Tes chaînes YouTube et Twitch": [
   "src/ui/channels/homeRows.js"
  ],
  "Tes chaînes favorites": [
-  "src/ui/shows.js"
+  "src/ui/shows.js",
+  "src/ui/tvHub.js"
  ],
  "Tes conversations apparaîtront ici.": [
   "src/ui/socialSidebar.js"
@@ -15197,6 +15322,9 @@
  "Tout le monde est prêt": [
   "src/party/lobbyModel.ts"
  ],
+ "Tout le replay": [
+  "src/ui/tvHub.js"
+ ],
  "Tout mettre en pause": [
   "src/ui/downloads.js"
  ],
@@ -15231,6 +15359,7 @@
  "Tout voir": [
   "src/ui/admin/pilotage.js",
   "src/ui/avatar-studio.js",
+  "src/ui/channels/streaming.js",
   "src/ui/collections.js",
   "src/ui/home.js",
   "src/ui/library.js",
@@ -15247,6 +15376,9 @@
  ],
  "Toute la famille, sans rien installer.": [
   "src/ui/cloud-promo.js"
+ ],
+ "Toute la soirée": [
+  "src/ui/tvHub.js"
  ],
  "Toute la série": [
   "src/ui/eveningActions.js",
@@ -15289,7 +15421,8 @@
   "src/ui/tv.js"
  ],
  "Toutes les émissions": [
-  "src/ui/shows.js"
+  "src/ui/shows.js",
+  "src/ui/tvHub.js"
  ],
  "Traces": [
   "src/ui/admin/system.js"
@@ -16157,7 +16290,9 @@
   "src/sources/webCompat.ts"
  ],
  "Vidéos": [
-  "src/ui/channels/laterRow.js"
+  "src/ui/channels/laterRow.js",
+  "src/ui/channels/streaming.js",
+  "src/ui/hubTabs.js"
  ],
  "Vidéos à regarder plus tard": [
   "src/ui/channels/page.js"
@@ -16459,6 +16594,9 @@
  "Yara": [
   "src/data/avatars.ts"
  ],
+ "Zapper": [
+  "src/ui/tvHub.js"
+ ],
  "Zephyr": [
   "src/data/avatars.ts"
  ],
@@ -16752,6 +16890,12 @@
  ],
  "depuis le <strong>{cinemaSince}</strong> · pas encore disponible en streaming": [
   "src/ui/fiche.js"
+ ],
+ "depuis {h} h {m}": [
+  "src/ui/channels/streaming.js"
+ ],
+ "depuis {m} min": [
+  "src/ui/channels/streaming.js"
  ],
  "dernière activité sur 24 h": [
   "src/ui/admin/pilotage.js"
@@ -17769,7 +17913,8 @@
  ],
  "{name} est en direct": [
   "src/ui/channels/cards.js",
-  "src/ui/channels/homeRows.js"
+  "src/ui/channels/homeRows.js",
+  "src/ui/channels/streaming.js"
  ],
  "{name} est suivie.": [
   "src/ui/channels/page.js"
@@ -17805,6 +17950,9 @@
  ],
  "{name}, Prochainement, le {upDate}{v}, {cd}": [
   "src/ui/tiles.js"
+ ],
+ "{name}, en direct : {title}": [
+  "src/ui/tvHub.js"
  ],
  "{name}, saison {n}, épisode {episode_number}, {air_date}": [
   "src/ui/ficheSections.js"
@@ -17973,7 +18121,8 @@
   "src/ui/forum.js"
  ],
  "{n} spectateurs": [
-  "src/ui/channels/cards.js"
+  "src/ui/channels/cards.js",
+  "src/ui/channels/streaming.js"
  ],
  "{n} sujet\u0005{n} sujets": [
   "src/ui/forum.js"
@@ -18013,6 +18162,9 @@
  ],
  "{n} titres, renouvelés chaque jour": [
   "src/ui/recs-ui.js"
+ ],
+ "{n} vidéos": [
+  "src/ui/channels/streaming.js"
  ],
  "{n} visage incertain\u0005{n} visages incertains": [
   "src/player/whoView.ts"
@@ -18470,6 +18622,9 @@
   "src/ui/hero.js",
   "src/ui/shows.js"
  ],
+ "À la une en ce moment": [
+  "src/ui/tvHub.js"
+ ],
  "À plusieurs": [
   "src/ui/pick.js",
   "src/ui/pickSwipe.js"
@@ -18477,6 +18632,8 @@
  "À regarder plus tard": [
   "src/ui/channels/cards.js",
   "src/ui/channels/page.js",
+  "src/ui/channels/streaming.js",
+  "src/ui/hubTabs.js",
   "src/ui/library.js",
   "src/ui/libraryPage.js"
  ],
@@ -18610,14 +18767,14 @@
   "src/ui/shows.js"
  ],
  "Émissions TV": [
-  "src/ui/shows.js",
-  "src/ui/topnav.js"
+  "src/ui/shows.js"
  ],
  "Émissions TV · Laststream": [
   "src/ui/shows.js"
  ],
  "Émissions du moment": [
-  "src/ui/shows.js"
+  "src/ui/shows.js",
+  "src/ui/tvHub.js"
  ],
  "Émotion garantie": [
   "src/data/pick.ts"
