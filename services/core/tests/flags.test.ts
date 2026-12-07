@@ -10,7 +10,7 @@ import { PASSWORD, request } from './user-harness.js';
 
 const KEY = 'phc_CdUtwtpNQWprmURfmQJRsJRMyeUiqTyUyfaWsRFX7v5a';
 const SETTINGS = { key: KEY, host: 'https://eu.i.posthog.com' };
-const OFF = { beta: false, tarifs: false, inscriptionLibre: false };
+const OFF = { beta: false, tarifs: false, inscriptionLibre: false, chaines: false };
 
 const reply = (body: unknown, status = 200) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
 
@@ -35,18 +35,18 @@ describe('réglages PostHog', () => {
 describe('fetchFlags', () => {
   it('lit le format v2 et envoie la clé avec l identifiant du serveur', async () => {
     const f = reply({ flags: { beta: { key: 'beta', enabled: true }, tarifs: { key: 'tarifs', enabled: false }, 'inscription-libre': { enabled: true } } });
-    expect(await fetchFlags(SETTINGS, OFF, f)).toEqual({ beta: true, tarifs: false, inscriptionLibre: true });
+    expect(await fetchFlags(SETTINGS, OFF, f)).toEqual({ beta: true, tarifs: false, inscriptionLibre: true, chaines: false });
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('https://eu.i.posthog.com/flags/?v=2');
     expect(JSON.parse(String(init.body))).toEqual({ api_key: KEY, distinct_id: 'laststream-server' });
   });
 
   it('lit l ancien format (featureFlags), variante = actif', async () => {
-    expect(await fetchFlags(SETTINGS, OFF, reply({ featureFlags: { beta: 'ouverte', tarifs: true } }))).toEqual({ beta: true, tarifs: true, inscriptionLibre: false });
+    expect(await fetchFlags(SETTINGS, OFF, reply({ featureFlags: { beta: 'ouverte', tarifs: true } }))).toEqual({ beta: true, tarifs: true, inscriptionLibre: false, chaines: false });
   });
 
   it('flag absent : coupé, sauf erreur de calcul chez PostHog (valeur précédente gardée)', async () => {
-    const on = { beta: true, tarifs: true, inscriptionLibre: true };
+    const on = { beta: true, tarifs: true, inscriptionLibre: true, chaines: true };
     expect(await fetchFlags(SETTINGS, on, reply({ flags: {} }))).toEqual(OFF);
     expect(await fetchFlags(SETTINGS, on, reply({ flags: {}, errorsWhileComputingFlags: true }))).toEqual(on);
   });
@@ -127,7 +127,7 @@ describe('inscription-libre : inscription sans billet (HTTP)', () => {
     const flags = await request<any>(app, 'GET', '/flags');
     expect(flags.status).toBe(200);
     expect(flags.headers.get('access-control-allow-origin')).toBe('*');
-    expect(flags.body).toEqual({ beta: true, tarifs: false, inscriptionLibre: true, posthog: null });
+    expect(flags.body).toEqual({ beta: true, tarifs: false, inscriptionLibre: true, chaines: false, posthog: null });
     const created = await request<any>(app, 'POST', '/user/register', { body: { username: 'camille', password: PASSWORD } });
     expect(created.status).toBe(201);
     expect(created.body.account.username).toBe('camille');
