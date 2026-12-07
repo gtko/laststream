@@ -1,0 +1,53 @@
+/* Espace TV (ui/tvHub.js) : accueil « En direct » et soirée. Classes tvh-*. */
+.tvh { position: relative; display: flex; flex-direction: column; gap: 36px; padding: 96px 0 96px; outline: none; }
+.tvh-sk { display: flex; flex-direction: column; gap: 18px; padding: 0 var(--gutter); }
+.tvh-row { padding-inline-start: var(--gutter); }
+.tvh-sec { display: flex; flex-direction: column; gap: 14px; padding: 0 var(--gutter); min-width: 0; }
+.tvh-small { margin: 0; font-family: var(--ff-title); font-size: 15px; font-weight: 600; color: var(--dim); }
+.tvh-h2 { margin: 0; font-family: var(--ff-title); font-size: 20px; font-weight: 700; }
+.tvh-head { display: flex; flex-direction: column; gap: 8px; padding: 0 var(--gutter); }
+.tvh-h1 { margin: 0; font-family: var(--ff-title); font-size: clamp(32px, 4vw, 48px); letter-spacing: -0.02em; outline: none; }
+.tvh-lead { margin: 0; color: var(--muted); max-width: 70ch; line-height: 1.5; }
+.tvh-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ff8a6b; }
+
+/* À la une : image à gauche, infos à droite */
+.tvh-hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); margin: 0 var(--gutter); border-radius: 22px; overflow: hidden; background: var(--surface); border: 1px solid var(--line-2); min-height: 340px; }
+.tvh-hero-media { position: relative; overflow: hidden; background: linear-gradient(160deg, #2b2440, #15121d); min-height: 260px; }
+.tvh-hero-media > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tvh-blur { object-fit: cover; filter: blur(26px) saturate(1.2); transform: scale(1.2); opacity: 0.6; }
+.tvh-fit { object-fit: contain; }
+.tvh-hero-media .t-badge.show-live { top: 18px; left: 18px; }
+.tvh-hero-chan { position: absolute; top: 16px; right: 16px; padding: 6px 10px; border-radius: 10px; background: rgba(12, 11, 17, 0.75); }
+.tvh-hero-body { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 32px 36px; min-width: 0; }
+.tvh-hero-title { margin: 0; font-family: var(--ff-title); font-size: clamp(26px, 3vw, 40px); line-height: 1.08; letter-spacing: -0.02em; outline: none; overflow-wrap: anywhere; }
+.tvh-meta, .tvh-next { margin: 0; color: var(--muted); font-size: 15px; }
+.tvh-next { color: var(--dim); font-size: 14px; }
+.tvh-syn { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.progress.tvh-bar { position: relative; display: block; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.progress.tvh-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+.tvh-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+
+/* Zapping : pastilles des chaînes */
+.tvh-zap { display: flex; gap: 10px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.tvh-zap::-webkit-scrollbar { display: none; }
+.tvh-chip { position: relative; flex: none; width: 84px; height: 64px; display: grid; place-items: center; border-radius: 16px; border: 1px solid var(--line-2); background: var(--surface); transition: border-color 0.2s, transform 0.15s; }
+.tvh-chip:hover { border-color: var(--accent); transform: translateY(-2px); }
+.tvh-chip img { max-width: 58px; max-height: 30px; padding: 3px 6px; border-radius: 6px; background: #fff; object-fit: contain; }
+.tvh-chip b { position: absolute; bottom: 4px; right: 7px; font-family: var(--ff-title); font-size: 11px; color: var(--muted); }
+.tvh-chip-n { font-size: 12px; font-weight: 700; padding: 0 6px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 76px; }
+
+/* Replay : affiche + badge + logo du service gratuit */
+.tvh-replay .t-badge.tvh-replay-b { top: 10px; left: 10px; background: var(--text); color: var(--bg); }
+.tvh-prov { position: absolute; right: 8px; bottom: 8px; width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+
+/* Soirée : grille de cartes paysage */
+.tvh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 22px 18px; }
+.tvh-grid .card { width: 100%; flex: none; }
+
+@media (max-width: 900px) {
+  .tvh { padding-top: 84px; gap: 28px; }
+  .tvh-hero { grid-template-columns: 1fr; margin: 0 16px; }
+  .tvh-hero-media { aspect-ratio: 16 / 9; min-height: 0; }
+  .tvh-hero-body { padding: 22px 20px 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .tvh-chip, .tvh-chip:hover { transition: none; transform: none; } }

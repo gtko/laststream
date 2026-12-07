@@ -13,6 +13,8 @@ export interface SkipSegment {
   inferred?: boolean;
   /** Confiance de la source (0 à 1), si elle la donne. */
   confidence?: number;
+  /** Posé à la main par l'utilisateur sur cet appareil (outil « Marquer ») : prime sur tout le reste. */
+  own?: boolean;
 }
 
 const KINDS: readonly string[] = ['intro', 'recap', 'credits', 'postcredits', 'preview'];
@@ -56,11 +58,21 @@ const CREDITS_MIN_CONFIDENCE = 0.6;
 /** Sans données fiables, la carte « épisode suivant » n'apparaît que dans les dernières secondes. */
 const FALLBACK_TAIL_SECONDS = 25;
 
-/** Un générique n'est retenu que s'il est fiable (ni déduit, ni peu sûr) et commence dans les 15 % finaux (4 min au plus). */
+/** Repère sûr (marque posée à la main, chapitre nommé du fichier, serveur de médias) : fenêtre élargie aux longs génériques. */
+const TRUSTED_CONFIDENCE = 0.9;
+const TRUSTED_WINDOW = { share: 0.3, max: 720 };
+const DEFAULT_WINDOW = { share: 0.15, max: 240 };
+
+/**
+ * Un générique n'est retenu que s'il est fiable (ni déduit, ni peu sûr) et commence dans les 15 % finaux (4 min au plus) ;
+ * un repère sûr peut commencer plus tôt (30 %, 12 min au plus : génériques illustrés des séries Marvel ou Star Wars).
+ */
 function validCredits(seg: SkipSegment, duration: number): boolean {
   if (seg.kind !== 'credits' || seg.inferred) return false;
   if (typeof seg.confidence === 'number' && seg.confidence < CREDITS_MIN_CONFIDENCE) return false;
-  return seg.start >= duration - Math.min(duration * 0.15, 240) && seg.start < duration;
+  const trusted = seg.own === true || (typeof seg.confidence === 'number' && seg.confidence >= TRUSTED_CONFIDENCE);
+  const w = trusted ? TRUSTED_WINDOW : DEFAULT_WINDOW;
+  return seg.start >= duration - Math.min(duration * w.share, w.max) && seg.start < duration;
 }
 
 /** Début du générique de fin quand il est vraiment repéré (pas de repli sur les dernières secondes), sinon null. */
@@ -128,10 +140,15 @@ export function autoSkipEnabled(kind: SkipKind, pref: (n: SkipPrefName) => boole
   return false;
 }
 
-/** Repères de chapitres sur la barre de lecture, en fraction de la durée. */
+/**
+ * Repères de chapitres sur la barre de lecture, en fraction de la durée. La barre ne montre que ce que le lecteur retient :
+ * un générique écarté (déduit, peu sûr, trop tôt) n'y apparaît pas, sinon elle grise une scène du film.
+ */
 export function chapterMarks(segments: readonly SkipSegment[], duration: number): Array<{ kind: SkipKind; from: number; to: number }> {
   if (!duration) return [];
-  return segments.map((s) => ({ kind: s.kind, from: Math.min(1, s.start / duration), to: Math.min(1, s.end / duration) }));
+  return segments
+    .filter((s) => (s.kind === 'credits' ? validCredits(s, duration) : confidentEnough(s)))
+    .map((s) => ({ kind: s.kind, from: Math.min(1, s.start / duration), to: Math.min(1, s.end / duration) }));
 }
 
 // ---------- Analyse et nouvelle interrogation des segments ----------

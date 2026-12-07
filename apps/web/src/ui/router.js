@@ -57,6 +57,7 @@ const lazy = {
   pick: lazyView('pick', () => import('./pick.js')),
   channels: lazyView('channels', () => import('./channels/page.js')),
   words: lazyView('words', () => import('./words.js')),
+  tvHub: lazyView('tvHub', () => import('./tvHub.js')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
 let navToken = 0;
@@ -87,6 +88,7 @@ const teardownPick = () => loaded.pick?.teardownPick();
 const teardownRetro = () => loaded.retro?.teardownRetro();
 const teardownChannels = () => loaded.channels?.teardownChannels();
 const teardownWords = () => loaded.words?.teardownWords();
+const teardownTvHub = () => loaded.tvHub?.teardownTvHub();
 
 /** Page d'addon ouverte (catalogue ou fiche) : son `destroy()` est appelé en la quittant (voir teardownAddonView). */
 let addonView = null;
@@ -141,7 +143,8 @@ export function showView(r) {
   else if (r.kind === 'search') open(lazy.search, (m) => m.showSearch());
   else if (r.kind === 'calendar') open(lazy.calendar, (m) => m.showCalendar());
   else if (r.kind === 'person') open(lazy.person, (m) => m.showPerson(r.id));
-  else if (r.kind === 'tvlive') showTvLive();
+  else if (r.kind === 'tvlive') showTvLive({ fav: !!r.fav });
+  else if (r.kind === 'tele') open(lazy.tvHub, (m) => m.showRoute(r.view));
   else if (r.kind === 'shows') showShowsPage();
   else if (r.kind === 'show') showShow(r.id);
   else if (r.kind === 'hub') open(lazy.hubs, (m) => m.showHub(r.id));
@@ -165,7 +168,7 @@ export function parseRoute() {
     return null;
   }
   // Profil enfant : ni réglages ni TV en direct, ni amis ni salons publics (un salon privé s'ouvre par son lien).
-  if (r && isKidProfile() && (r.kind === 'settings' || r.kind === 'hidden' || r.kind === 'stats' || r.kind === 'taste' || r.kind === 'retro' || r.kind === 'friends' || r.kind === 'friend' || r.kind === 'socialprofile' || r.kind === 'list' || r.kind === 'ensemble' || r.kind === 'forum' || (r.kind === 'tvlive' && !kidSection('tv')) || r.kind === 'calendar' || r.kind === 'shows' || r.kind === 'show' || r.kind === 'collections' || r.kind === 'collection' || r.kind === 'discover' || r.kind === 'downloads' || r.kind === 'hub')) return null;
+  if (r && isKidProfile() && (r.kind === 'settings' || r.kind === 'hidden' || r.kind === 'stats' || r.kind === 'taste' || r.kind === 'retro' || r.kind === 'friends' || r.kind === 'friend' || r.kind === 'socialprofile' || r.kind === 'list' || r.kind === 'ensemble' || r.kind === 'forum' || (r.kind === 'tvlive' && !kidSection('tv')) || r.kind === 'calendar' || r.kind === 'shows' || r.kind === 'show' || r.kind === 'tele' || r.kind === 'collections' || r.kind === 'collection' || r.kind === 'discover' || r.kind === 'downloads' || r.kind === 'hub')) return null;
   // Chaînes YouTube et Twitch (flag « youtube-twitch ») : ni profil enfant, ni flag coupé.
   if (r && r.kind === 'ch' && (isKidProfile() || !channelsOn())) return null;
   // Forum : service en ligne seulement (serveur auto-hébergé : désactivé).
@@ -238,8 +241,13 @@ function parseRouteRaw() {
   if (r) return { kind: 'browse', id: r[1] };
   if (h === '#/search') return { kind: 'search' };
   if (h === '#/calendar') return { kind: 'calendar' };
-  // Chaînes YouTube et Twitch : #/chaines(/yt|/tw|/tv), #/video/yt/<id>, #/live/tw/<login> (détail dans channels/page.js).
-  if (/^#\/(chaines(\/(yt|tw|tv))?|video\/yt\/[\w-]{11}|live\/tw\/[a-z0-9_]{3,25})$/.test(h)) return { kind: 'ch', h };
+  // Chaînes YouTube et Twitch : #/chaines(/yt|/tw|/tv), #/video/yt/<id>, #/live/tw/<login>, espace Streaming
+  // #/streaming(/live|/videos|/plus-tard) (détail dans channels/page.js).
+  if (/^#\/(chaines(\/(yt|tw|tv))?|video\/yt\/[\w-]{11}|live\/tw\/[a-z0-9_]{3,25}|streaming(\/(live|videos|plus-tard))?)$/.test(h)) return { kind: 'ch', h };
+  // Espace TV : #/tele (en direct), #/tele/soir (soirée), #/tele/chaines (guide sur les favoris).
+  if (h === '#/tele/chaines') return { kind: 'tvlive', fav: true };
+  r = /^#\/tele(?:\/(soir))?$/.exec(h);
+  if (r) return { kind: 'tele', view: r[1] || '' };
   if (h === '#/emissions') return { kind: 'shows' };
   r = /^#\/(films|series|documentaires)$/.exec(h);
   if (r) return { kind: 'hub', id: r[1] };
@@ -275,6 +283,7 @@ export function route() {
   teardownRetro(); // rétrospective quittée : écrans plein écran fermés
   teardownChannels(); // chaînes YouTube et Twitch : lecteurs officiels et écouteurs arrêtés
   teardownWords(); // carnet de mots quitté : extrait sonore arrêté
+  teardownTvHub(); // espace TV quitté : plus de mise à jour des barres de progression
   if (r) {
     stopHomeLive(); // accueil masqué par la vue ouverte : pas de resynchronisation ni d'écouteurs d'accueil pendant ce temps
     if (!state.inDetail) {

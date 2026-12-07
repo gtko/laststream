@@ -15,7 +15,8 @@ import { state as appState } from '../ui/state.js';
 import { applyFillers, isAired, isPlayable, localDay, markParts, nextPart, normalizeCanonical } from './episodes';
 import { TrackApplier } from './trackApply';
 import { resumeDecision } from './progress';
-import { setRemoteSegments } from './sessionMarkers.js';
+import { setOwnSegments, setRemoteSegments } from './sessionMarkers.js';
+import { loadOwnMarks, ownMarksKey } from './ownMarks';
 import { readSubStyle } from './subs';
 import { parseProbe } from './tracks';
 import { nextPhase } from './phase';
@@ -171,6 +172,8 @@ function loadSideData(token) {
           p.streamEp = { of: (p.req.season ?? 1) + ':' + (p.req.episode ?? 1), season: ids.season, episode: ids.episode };
         }
         const ep = streamEpisode(p);
+        // Repères posés à la main sur cet appareil : appliqués tout de suite, avant la réponse de lastAddon.
+        if (alive()) setOwnSegments(p, loadOwnMarks(ownMarksKey(p.imdb, ep.season, ep.episode)));
         const r = await skipSegments(p.req.type === 'tv' ? 'series' : 'movie', p.imdb, ep.season, ep.episode);
         if (alive()) {
           setRemoteSegments(p, r);
