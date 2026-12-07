@@ -1588,6 +1588,9 @@
  "Aucun signalement dans cette liste.": [
   "src/ui/admin/community.js"
  ],
+ "Aucun sous-titre lisible pour ce titre : la recherche dans les dialogues n’est pas possible.": [
+  "src/player/sessionDialog.js"
+ ],
  "Aucun sous-titre sur cette chaîne.": [
   "src/ui/tvPanels.js"
  ],
@@ -1782,6 +1785,9 @@
  ],
  "Aucune requête sur cette période.": [
   "src/ui/admin/platform.js"
+ ],
+ "Aucune réplique trouvée. Essaie d’autres mots, ou dans la langue d’origine.": [
+  "src/player/sessionDialog.js"
  ],
  "Aucune session ouverte.": [
   "src/ui/admin/account-drawer.js"
@@ -3247,6 +3253,12 @@
  ],
  "Chercher un épisode": [
   "src/player/panels.js"
+ ],
+ "Chercher une réplique": [
+  "src/player/sessionDialog.js"
+ ],
+ "Chercher une réplique (D)": [
+  "src/player/ui.js"
  ],
  "Chercher une source": [
   "src/ui/settings-media.js"
@@ -4751,6 +4763,9 @@
  ],
  "Distribution": [
   "src/player/panels.js"
+ ],
+ "Dite dans": [
+  "src/ui/search.js"
  ],
  "Divertissement": [
   "src/data/tvChannelList.ts",
@@ -7304,6 +7319,9 @@
  "Je cherche les personnages…": [
   "src/player/whoView.ts"
  ],
+ "Je cherche qui dit ça…": [
+  "src/ui/search.js"
+ ],
  "Je compare au casting ({done} sur {total})…": [
   "src/player/whoView.ts"
  ],
@@ -8255,6 +8273,9 @@
  "Lecture depuis l’appareil": [
   "src/player/session.js"
  ],
+ "Lecture des sous-titres…": [
+  "src/player/sessionDialog.js"
+ ],
  "Lecture directe": [
   "src/player/session.js",
   "src/sources/picker.js"
@@ -8809,6 +8830,9 @@
  "Lire le fichier": [
   "src/ui/migration.js"
  ],
+ "Lire le film": [
+  "src/ui/search.js"
+ ],
  "Lire le forum de la communauté": [
   "src/ui/subscribe-ui.js"
  ],
@@ -8817,6 +8841,9 @@
  ],
  "Lire l’historique": [
   "src/ui/migration.js"
+ ],
+ "Lire l’épisode": [
+  "src/ui/search.js"
  ],
  "Lire ma bibliothèque": [
   "src/ui/migration.js"
@@ -8836,6 +8863,9 @@
  ],
  "Lire {title}": [
   "src/ui/socialConvDom.js"
+ ],
+ "Lire à {time}": [
+  "src/ui/search.js"
  ],
  "Lisa Wischofsky": [
   "src/data/avatars.ts"
@@ -11846,6 +11876,12 @@
  "Recherche dans le Wiktionnaire…": [
   "src/karaoke/wordPopover.ts"
  ],
+ "Recherche dans les dialogues indisponible": [
+  "src/player/sessionActions.js"
+ ],
+ "Recherche dans les dialogues indisponible avec ce lecteur": [
+  "src/player/sessionActions.js"
+ ],
  "Recherche de comptes impossible.": [
   "src/ui/admin-palette.js"
  ],
@@ -12477,6 +12513,9 @@
  "Retrouve tes profils, ta bibliothèque et ta progression.": [
   "src/ui/auth-ui.js"
  ],
+ "Retrouvée au bon moment": [
+  "src/ui/search.js"
+ ],
  "Revenir à la liste": [
   "src/ui/model-combobox.js"
  ],
@@ -12917,6 +12956,15 @@
   "src/sources/picker.js",
   "src/ui/friendLibrary.js",
   "src/ui/settings-appearance.js"
+ ],
+ "Réplique": [
+  "src/ui/search.js"
+ ],
+ "Réplique à chercher": [
+  "src/player/sessionDialog.js"
+ ],
+ "Réplique à {time}": [
+  "src/player/sessionDialog.js"
  ],
  "Répondre": [
   "src/ui/forum.js",
@@ -14276,7 +14324,8 @@
   "src/ui/retro.js"
  ],
  "S{s} É{e}": [
-  "src/ui/previously.js"
+  "src/ui/previously.js",
+  "src/ui/search.js"
  ],
  "SÉANCE QUAND TU VEUX": [
   "src/ui/referral-join.js"
@@ -14537,6 +14586,9 @@
  ],
  "Tape le préfixe de cache à purger.": [
   "src/ui/admin-palette.js"
+ ],
+ "Tape une réplique, même approximative, ou quelques mots de la scène.": [
+  "src/player/sessionDialog.js"
  ],
  "Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.": [
   "src/ui/settings.js"
@@ -18203,6 +18255,9 @@
  ],
  "« Idées et demandes »": [
   "src/ui/feedback.js"
+ ],
+ "« Je suis ton père »…": [
+  "src/player/sessionDialog.js"
  ],
  "« Ne plus proposer » (fiche d’un titre, menu contextuel) le retire de l’accueil ; il apparaît alors ici.": [
   "src/ui/hidden.js"
