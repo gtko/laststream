@@ -148,7 +148,7 @@ export function wordSimilarity(q, w, last = false) {
         return q.length >= 4 ? 0.85 : 0.7;
     if (w.length >= 4 && q.startsWith(w) && q.length - w.length <= 2)
         return 0.8;
-    if (q.length >= 4 && w.length >= 4 && w.length - q.length <= 3 && w.startsWith(q.slice(0, -1)) && q.length >= 5)
+    if (q.length >= 5 && w.length >= 4 && w.length - q.length <= 3 && w.startsWith(q.slice(0, -1)))
         return 0.75;
     if (q.length >= 5) {
         const max = q.length >= 8 ? 2 : 1;
