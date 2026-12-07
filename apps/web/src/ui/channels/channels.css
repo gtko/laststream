@@ -113,3 +113,62 @@
 .ch-toast-t strong { font-size: 14px; }
 .ch-toast-t span { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ch-toast-a { display: flex; gap: 8px; margin-top: 4px; }
+
+/* ---------- Espace Streaming (#/streaming, streaming.js) : classes st-* ---------- */
+.f-top.has-tabs + .ch-page { padding-top: 100px; }
+.st-page { display: flex; flex-direction: column; gap: 34px; padding: 96px 0 96px; outline: none; }
+.st-pad, .st-sec, .st-head { padding: 0 var(--gutter); }
+.st-row { padding-inline-start: var(--gutter); }
+.st-row .ch-row { margin-inline-end: 0; padding-inline-end: var(--gutter); }
+.st-head { display: flex; flex-direction: column; gap: 8px; }
+.st-h1 { margin: 0; font-family: var(--ff-title); font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.02em; outline: none; }
+.st-lead { margin: 0; color: var(--muted); max-width: 70ch; line-height: 1.5; }
+.st-sec { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.st-small { margin: 0; font-family: var(--ff-title); font-size: 15px; font-weight: 600; color: var(--dim); }
+.st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 24px 18px; }
+.st-grid .ch-card, .st-grid .ch-card.is-live { width: auto; flex: none; }
+.st-grid-live { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+
+/* Live mis en avant */
+.st-hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); margin: 0 var(--gutter); border-radius: 22px; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); }
+.st-hero-media { position: relative; display: block; aspect-ratio: 16 / 9; background: #241c38; }
+.st-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.st-hero-body { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 30px 32px; min-width: 0; }
+.st-who { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.st-who > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.st-who span { color: var(--dim); font-size: 13px; }
+.st-ava { width: 44px; height: 44px; font-size: 15px; }
+.st-hero-title { margin: 0; font-family: var(--ff-title); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.12; outline: none; overflow-wrap: anywhere; }
+.st-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.st-hint { margin: 0; color: var(--dim); font-size: 13px; }
+
+/* Tes chaînes : pastilles */
+.st-avas { display: flex; gap: 14px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.st-avas::-webkit-scrollbar { display: none; }
+.st-ava-b { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text); text-decoration: none; }
+.st-ring { display: flex; padding: 3px; border-radius: 50%; border: 2px solid transparent; }
+.st-ring.is-live { border-color: #e0262b; }
+.st-ava-lg { width: 62px; height: 62px; font-size: 20px; }
+.st-plus { background: var(--surface); border: 1px dashed var(--input-border); color: var(--text); }
+.st-plus svg { width: 22px; height: 22px; }
+.st-ava-n { max-width: 84px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Bloc mode TV */
+.st-tv { display: flex; flex-direction: column; gap: 18px; margin: 0 var(--gutter); padding: 28px 30px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line-2); }
+.st-tv-top { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.st-tv-top > div { flex: 1 1 320px; }
+.st-tv h2 { margin: 0 0 6px; font-family: var(--ff-title); font-size: 22px; }
+.st-tv p { margin: 0; color: var(--muted); }
+.st-tv-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 12px; }
+.st-tv-list a { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); text-decoration: none; }
+.st-tv-list a:hover { border-color: var(--accent); }
+.st-tv-list b { font-family: var(--ff-title); font-size: 22px; }
+.st-tv-list span { font-size: 12px; color: var(--muted); }
+.st-empty { align-items: flex-start; }
+.st-empty h2 { margin: 0; }
+
+@media (max-width: 900px) {
+  .st-hero { grid-template-columns: 1fr; margin: 0 16px; }
+  .st-hero-body { padding: 20px; }
+  .st-tv { margin: 0 16px; padding: 22px 18px; }
+}

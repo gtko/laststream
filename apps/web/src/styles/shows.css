@@ -168,3 +168,24 @@
   .sf-eps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
   .sf-next-big { font-size: 30px; }
 }
+
+/* ---------- Onglets des espaces TV et Streaming (ui/hubTabs.js) : pilule au centre de la barre fixe du haut (.f-top) ---------- */
+.hub-tabs {
+  position: absolute; top: 22px; left: 50%; transform: translateX(-50%); pointer-events: auto;
+  display: flex; gap: 4px; padding: 4px; max-width: calc(100vw - 2 * var(--gutter) - 300px); overflow-x: auto; scrollbar-width: none;
+  border-radius: 999px; background: rgba(23, 21, 31, 0.72); border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.hub-tabs::-webkit-scrollbar { display: none; }
+.hub-tab { flex: none; padding: 10px 18px; border-radius: 999px; font-family: var(--ff-title); font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+.hub-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+.hub-tab.is-current { background: var(--text); color: var(--bg); }
+.hub-tab:focus-visible { outline: var(--focus-ring-key); outline-offset: 2px; }
+/* Écran étroit : les onglets passent sur une 2e ligne de la barre, qui défile avec la page ; la page descend d'autant. */
+@media (max-width: 1100px) {
+  .f-top.has-tabs { position: absolute; flex-wrap: wrap; row-gap: 10px; }
+  .f-top.has-tabs .hub-tabs { position: static; transform: none; order: 3; flex: 1 0 100%; max-width: 100%; width: max-content; }
+  /* Décalage sans marge : une marge du 1er enfant fusionnerait avec celle de #detail et descendrait aussi la barre. */
+  .f-top.has-tabs + * { position: relative; top: 58px; margin-bottom: 58px; }
+}
+@media (prefers-reduced-motion: reduce) { .hub-tab { transition: none; } }
