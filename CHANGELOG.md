@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.152 – 2026-12-07
+
+- Lecteur : retirer la courbe de rythme au-dessus de la barre (#180) — @gtko
+
 ## v1.0.151 – 2026-12-07
 
 - Espace TV façon télé connectée et espace Streaming dans le menu (#182) — @gtko
