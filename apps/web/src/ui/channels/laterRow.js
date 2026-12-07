@@ -2,8 +2,8 @@
  * Chargé à la demande quand l'onglet s'ouvre et que le flag « youtube-twitch » est actif. Une vidéo vue en entier part
  * d'elle-même (voir page.js), comme un film. */
 import { laterCardHTML } from './cards.js';
-import { getLaterVideos, loadChannels, onChannelsChange } from '../data/channels';
-import { t as tr } from '../i18n';
+import { getLaterVideos, loadChannels, onChannelsChange } from '../../data/channels';
+import { t as tr } from '../../i18n';
 
 let unsub = null;
 

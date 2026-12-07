@@ -55,7 +55,7 @@ const lazy = {
   calendar: lazyView('calendar', () => import('./calendarPage.js')),
   forum: lazyView('forum', () => import('./forum.js')),
   pick: lazyView('pick', () => import('./pick.js')),
-  channels: lazyView('channels', () => import('../channels/page.js')),
+  channels: lazyView('channels', () => import('./channels/page.js')),
   words: lazyView('words', () => import('./words.js')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */

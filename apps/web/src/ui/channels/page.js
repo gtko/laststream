@@ -8,16 +8,16 @@ import { avatarHTML, laterCardHTML, videoCardHTML } from './cards.js';
 import {
   followChannel, followMany, getChannels, getLaterVideos, isLaterVideo, isTwitchLogin, isYoutubeVideoId, loadChannels, loadFeed, MAX_CHANNELS,
   onChannelsChange, parseTakeoutCsv, removeLaterVideo, resolveChannel, unfollowChannel,
-} from '../data/channels';
-import { channelsOn } from '../data/flags';
-import { t as tr } from '../i18n';
-import { detailEl, toastError } from '../ui/dom.js';
-import { teardownFiche } from '../ui/fiche.js';
-import { topBar } from '../ui/fragments.js';
-import { ICON } from '../ui/icons.js';
-import { goBack } from '../ui/router.js';
-import { state } from '../ui/state.js';
-import { esc } from '../ui/util.js';
+} from '../../data/channels';
+import { channelsOn } from '../../data/flags';
+import { t as tr } from '../../i18n';
+import { detailEl, toastError } from '../dom.js';
+import { teardownFiche } from '../fiche.js';
+import { topBar } from '../fragments.js';
+import { ICON } from '../icons.js';
+import { goBack } from '../router.js';
+import { state } from '../state.js';
+import { esc } from '../util.js';
 
 /** Nettoyage de la page affichée (lecteurs, écouteurs) : appelé en la quittant. */
 let cleanup = null;

@@ -3,10 +3,10 @@
  * deux minutes tant que l'accueil est affiché ; un streamer suivi qui démarre fait apparaître un bandeau discret (jamais
  * pendant une lecture : l'accueil est alors masqué). */
 import { avatarHTML, liveCardHTML, videoCardHTML } from './cards.js';
-import { getChannels, loadChannels, loadFeed, onChannelsChange } from '../data/channels';
-import { channelsOn } from '../data/flags';
-import { t as tr } from '../i18n';
-import { esc } from '../ui/util.js';
+import { getChannels, loadChannels, loadFeed, onChannelsChange } from '../../data/channels';
+import { channelsOn } from '../../data/flags';
+import { t as tr } from '../../i18n';
+import { esc } from '../util.js';
 
 const REFRESH_MS = 2 * 60e3;
 const SEEN_KEY = 'laststream.ch.liveSeen';

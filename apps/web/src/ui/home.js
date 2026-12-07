@@ -43,7 +43,7 @@ import { t } from '../i18n';
 import { channelsOn, onFlags } from '../data/flags';
 
 // Flag « youtube-twitch » lu après le premier affichage : les rangées des chaînes apparaissent ou disparaissent sans recharger.
-const mountChan = () => void import('../channels/homeRows.js').then((m) => m.mountChannelRows(), () => {});
+const mountChan = () => void import('./channels/homeRows.js').then((m) => m.mountChannelRows(), () => {});
 onFlags((f) => { if (!f.chaines) document.getElementById('chan-slot')?.replaceChildren(); else mountChan(); });
 
 /**
