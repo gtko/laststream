@@ -11,6 +11,7 @@ import {
   findInterDomainSCCs,
   findUnpinnedWorkflowActions,
   hasDebridReference,
+  hasNpmCiUsage,
   hasProcessEnvUsage,
   resolveRelativeImport,
   walkFiles,
@@ -276,5 +277,53 @@ test('guard 6: no alldebrid or debrid.it references in services/*/src/ or apps/s
     label: 'monorepo anti-debrid guard (services/*/src & apps/site/src)',
     actual: violations,
     baseline: DEBRID_LEGACY_BASELINE,
+  });
+});
+
+// ============================================================================
+// 7. Monorepo Bun — Zéro `npm ci` dans les scripts, Dockerfile et workflows CI
+// ============================================================================
+test('guard 7: no npm ci in scripts, Dockerfile, or .github/workflows/', () => {
+  const SCRIPT_EXTS = ['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '.sh', '.ps1'];
+  const HASH_COMMENT_EXTS = new Set(['.yml', '.yaml', '.sh', '.ps1']);
+  const violations = [];
+
+  for (const wf of walkFiles(REPO_ROOT, '.github/workflows', { extensions: ['.yml', '.yaml'] })) {
+    if (hasNpmCiUsage(readRepoFile(wf), { isYaml: true })) {
+      violations.push(wf);
+    }
+  }
+
+  if (fs.existsSync(path.join(REPO_ROOT, 'Dockerfile'))) {
+    if (hasNpmCiUsage(readRepoFile('Dockerfile'), { isYaml: true })) {
+      violations.push('Dockerfile');
+    }
+  }
+
+  const scriptRoots = ['scripts'];
+  for (const group of ['apps', 'services', 'packages']) {
+    const groupDir = path.join(REPO_ROOT, group);
+    if (!fs.existsSync(groupDir)) continue;
+    for (const entry of fs.readdirSync(groupDir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        scriptRoots.push(`${group}/${entry.name}/scripts`);
+      }
+    }
+  }
+
+  for (const root of scriptRoots.sort()) {
+    for (const file of walkFiles(REPO_ROOT, root, { extensions: SCRIPT_EXTS })) {
+      if (file.startsWith('scripts/arch/')) continue;
+      const isYaml = HASH_COMMENT_EXTS.has(path.extname(file));
+      if (hasNpmCiUsage(readRepoFile(file), { isYaml })) {
+        violations.push(file);
+      }
+    }
+  }
+
+  assertExactRatchet({
+    label: 'no npm ci in scripts, Dockerfile, or workflows',
+    actual: violations,
+    baseline: [],
   });
 });
