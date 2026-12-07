@@ -236,8 +236,7 @@ const FINGERPRINT_DISLIKED = 5;
 const FINGERPRINT_KEY_CHARS = 60;
 /** Résolutions TMDB simultanées (les résultats de recherche sont mis en cache par tmdbGet). */
 const RESOLVE_CONCURRENCY = 6;
-/** Budget de jetons par titre demandé : sortie compacte {t,y,k,r} (recherche), {t,y,k,a,r} pour les recommandations. */
-const TOKENS_PER_ITEM = 60;
+/** Budget de jetons par titre demandé pour les recommandations : sortie compacte {t,y,k,a,r}. */
 const RECOMMEND_TOKENS_PER_ITEM = 75;
 
 interface Suggestion {
