@@ -5,6 +5,7 @@
  *  - #/chaines/tv       : mode TV, les vidéos s'enchaînent comme une chaîne ; ▲▼ change de chaîne, ◀▶ de vidéo.
  * Le serveur ne relaie aucune vidéo : tout passe par les lecteurs intégrés des plateformes et leurs règles. */
 import { avatarHTML, laterCardHTML, videoCardHTML } from './cards.js';
+import { showStreaming } from './streaming.js';
 import {
   followChannel, followMany, getChannels, getLaterVideos, isLaterVideo, isTwitchLogin, isYoutubeVideoId, loadChannels, loadFeed, MAX_CHANNELS,
   onChannelsChange, parseTakeoutCsv, removeLaterVideo, resolveChannel, unfollowChannel,
@@ -14,6 +15,7 @@ import { t as tr } from '../../i18n';
 import { detailEl, toastError } from '../dom.js';
 import { teardownFiche } from '../fiche.js';
 import { topBar } from '../fragments.js';
+import { streamingTabsHTML } from '../hubTabs.js';
 import { ICON } from '../icons.js';
 import { goBack } from '../router.js';
 import { state } from '../state.js';
@@ -42,7 +44,7 @@ function manageHTML() {
     ? list.map((c) => '<div class="ch-item">' + avatarHTML(c.id, c.n) + '<div class="ch-item-t"><strong>' + esc(c.n) + '</strong><span class="ch-hint">' + (c.p === 'yt' ? 'YouTube' : 'Twitch') + '</span></div>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-ch-unfollow="' + c.p + ':' + esc(c.id) + '" aria-label="' + esc(tr('Ne plus suivre {name}', { name: c.n })) + '">' + tr('Ne plus suivre') + '</button></div>').join('')
     : '<p class="ch-msg">' + tr('Aucune chaîne pour l’instant.') + '</p>';
-  return topBar(false) + '<article class="ch-page" aria-labelledby="ch-h1"><header><h1 id="ch-h1" tabindex="-1">' + tr('Mes chaînes') + '</h1>' +
+  return topBar(false, streamingTabsHTML('chaines')) + '<article class="ch-page" aria-labelledby="ch-h1"><header><h1 id="ch-h1" tabindex="-1">' + tr('Mes chaînes') + '</h1>' +
     '<p class="ch-lead">' + tr('Les nouvelles vidéos et les lives de tes chaînes arrivent sur l’accueil. Tout se lit dans les lecteurs officiels de YouTube et de Twitch : les publicités et les règles des créateurs restent les leurs.') + '</p></header>' +
     '<section class="ch-box" aria-labelledby="ch-add-h"><h2 id="ch-add-h">' + tr('Ajouter une chaîne') + '</h2>' +
     '<div class="ch-tabs" role="tablist">' + tab('yt', 'YouTube') + tab('tw', 'Twitch') + '</div>' +
@@ -432,10 +434,19 @@ function showTv() {
   });
 }
 
+/** Espace Streaming (#/streaming[/live|/videos|/plus-tard]). */
+function openStreaming(tab) {
+  teardownChannels();
+  teardownFiche();
+  if (!channelsOn()) { off(); return; }
+  cleanup = showStreaming(tab || 'pour-toi', tvChannels);
+}
+
 /** Adresse du routeur (#/chaines(/yt|/tw|/tv), #/video/yt/<id>, #/live/tw/<login>) vers la vue qui lui correspond. */
 export function showRoute(h) {
   const [, a, b, c] = h.split('/');
-  if (a === 'video') showVideo(c);
+  if (a === 'streaming') openStreaming(b || '');
+  else if (a === 'video') showVideo(c);
   else if (a === 'live') showLive(c);
   else if (b === 'tv') showTv();
   else showChannels(b || '');

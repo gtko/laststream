@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { auth } from '../src/data/auth';
 import { userStore } from '../src/data/userStore';
+import { resetFlagsForTests } from '../src/data/flags';
 
 // Les modules d'interface lisent le gabarit de index.html à l'import : on le charge avant.
 let headerA: () => string;
@@ -49,9 +50,9 @@ afterEach(() => {
 });
 
 describe('barre du haut : liens', () => {
-  it('menu principal : Séries, Films, Direct, Émissions TV, Documentaires (le logo ramène à l’accueil)', () => {
-    expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'Direct', 'Émissions TV', 'Documentaires']);
-    expect($$('.topbar .nav > a').map((a) => a.getAttribute('href'))).toEqual(['#/series', '#/films', '#/tv-live', '#/emissions', '#/documentaires']);
+  it('menu principal : Séries, Films, TV, Documentaires (le logo ramène à l’accueil)', () => {
+    expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'TV', 'Documentaires']);
+    expect($$('.topbar .nav > a').map((a) => a.getAttribute('href'))).toEqual(['#/series', '#/films', '#/tele', '#/documentaires']);
     expect($('.topbar .nav > a.is-current')).toBeNull(); // accueil : aucune entrée active
     expect($('.brand').getAttribute('href')).toBe('#/');
   });
@@ -64,9 +65,18 @@ describe('barre du haut : liens', () => {
     expect($('#nav-explore [href="#/services"]')).toBeNull();
   });
 
-  it('les cinq entrées principales restent accessibles dans Explorer pour les écrans étroits', () => {
-    expect(labels('#nav-explore .nav-pop-compact a')).toEqual(['Séries', 'Films', 'Direct', 'Émissions TV', 'Documentaires']);
-    expect($$('.nav-wide')).toHaveLength(5);
+  it('les entrées principales restent accessibles dans Explorer pour les écrans étroits', () => {
+    expect(labels('#nav-explore .nav-pop-compact a')).toEqual(['Séries', 'Films', 'TV', 'Documentaires']);
+    expect($$('.nav-wide')).toHaveLength(4);
+  });
+
+  it('Streaming (chaînes YouTube et Twitch) après TV, seulement avec le flag « youtube-twitch »', () => {
+    resetFlagsForTests({ chaines: true });
+    try {
+      mount(headerA());
+      expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'TV', 'Streaming', 'Documentaires']);
+      expect($$('.topbar .nav > a').map((a) => a.getAttribute('href'))).toContain('#/streaming');
+    } finally { resetFlagsForTests(); }
   });
 
   it('la page affichée est marquée (aria-current) dans la barre et dans Explorer', () => {
@@ -81,7 +91,7 @@ describe('barre du haut : liens', () => {
     expect($('.nav-party')).toBeNull();
     setAccount(ADULT);
     mount(headerA());
-    expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'Direct', 'Émissions TV', 'Documentaires', 'Ensemble']);
+    expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'TV', 'Documentaires', 'Ensemble']);
     expect($('.nav-ens').getAttribute('href')).toBe('#/ensemble');
     expect($('.nav-ens .nav-dot')).not.toBeNull();
     expect($('.nav-ens').nextElementSibling!.classList.contains('nav-drop')).toBe(true); // Explorer vient juste après
@@ -132,7 +142,7 @@ describe('menu Explorer : accessibilité', () => {
     press(document.activeElement!, 'ArrowDown');
     expect(document.activeElement!.textContent).toContain('Films');
     press(document.activeElement!, 'ArrowDown');
-    expect(document.activeElement!.textContent).toContain('Direct');
+    expect(document.activeElement!.textContent).toContain('TV');
     press(document.activeElement!, 'ArrowUp');
     expect(document.activeElement!.textContent).toContain('Films');
     press(document.activeElement!, 'ArrowUp');

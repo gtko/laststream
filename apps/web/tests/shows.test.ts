@@ -310,9 +310,9 @@ describe('émissions TV (interface)', () => {
     expect(byGenre[0].get('with_origin_country')).toBe('FR');
   });
 
-  it('accueil : entrée de menu, « Ce soir à la TV » et « Émissions du moment »', () => {
+  it('accueil : entrée de menu TV, « Ce soir à la TV » et « Émissions du moment »', () => {
     const app = document.getElementById('app')!;
-    expect(app.querySelector('.nav [data-showsnav]')).not.toBeNull();
+    expect(app.querySelector('.nav a[href="#/tele"]')).not.toBeNull(); // les émissions sont dans l'espace TV
     const rowCards = Array.from(app.querySelectorAll('#emissions .show-card'));
     const byId = (id: string) => rowCards.find((c) => c.getAttribute('data-showopen') === id)!;
     expect(byId('1001').querySelector('.card-meta')!.textContent).toBe('En direct · TF1');

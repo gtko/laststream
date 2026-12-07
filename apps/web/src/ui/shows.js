@@ -13,6 +13,7 @@ import { ficheHeroShell, ficheSkeleton, teardownFiche } from './fiche.js';
 import { STATUS_FR } from './ficheModel.js';
 import { followBtn } from './follows.js';
 import { svcError, topBar } from './fragments.js';
+import { tvTabsHTML } from './hubTabs.js';
 import { ICON } from './icons.js';
 import { openPlayer } from './player.js';
 import { fetchProviders, providersHTML } from './providers.js';
@@ -110,7 +111,7 @@ function favoriteChannels() {
 }
 
 /** Programme en cours de chaque chaîne favorite (guide demandé pour elles seules : aucune n'est forcément au guide principal). */
-async function favoriteAirings(now) {
+export async function favoriteAirings(now) {
   const chs = favoriteChannels().slice(0, FAV_FETCH_MAX); // seules FAV_ROW_MAX cartes s'affichent : pas de 2e requête de guide
   if (!chs.length) return [];
   await ensureEpg(chs);
@@ -333,7 +334,7 @@ export async function showShowsPage() {
     : '<header class="svc-head svc-head-plain"><div class="svc-head-t">' +
       '<h1 class="svc-title" id="svc-title" tabindex="-1">' + tr('Émissions TV') + '</h1>' +
       '<p class="svc-eyebrow">' + tr('Divertissement, jeux, talk-shows et téléréalité : quand et où les regarder') + '</p></div></header>';
-  detailEl.innerHTML = topBar(false) +
+  detailEl.innerHTML = topBar(false, tvTabsHTML('emissions')) +
     '<article class="svc-page shows-page" aria-labelledby="svc-title">' + head + (tabs.length ? tabsHTML(tabs, genre) : '') +
     '<div class="sv-zone" id="sv-zone">' + zoneHTML(data.shows, genre, now, more) + '</div></article>';
   // Un clic sur un genre redessine seulement la zone filtrée, sans nouvel appel réseau.
