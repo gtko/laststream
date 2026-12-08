@@ -16,13 +16,14 @@ const TOKEN_MAX = 512;
 export function parseJoinHash(hash: string): JoinRoute | null {
   const m = /^#\/party\/join\/([A-Za-z0-9_-]{1,64})\?t=([^&#\s]{8,700})$/.exec(hash);
   if (!m) return null;
+  const [, roomId = '', raw = ''] = m;
   let token: string;
   try {
-    token = decodeURIComponent(m[2]);
+    token = decodeURIComponent(raw);
   } catch {
     return null;
   }
-  return token.length >= TOKEN_MIN && token.length <= TOKEN_MAX ? { roomId: m[1], token } : null;
+  return token.length >= TOKEN_MIN && token.length <= TOKEN_MAX ? { roomId, token } : null;
 }
 
 /**
@@ -33,8 +34,8 @@ export function parseJoinHash(hash: string): JoinRoute | null {
 export function joinRouteOf(hash: string, hasSession: (roomId: string) => boolean = (id) => loadGuestSession(id) !== null): JoinRoute | null {
   const full = parseJoinHash(hash);
   if (full) return full;
-  const m = /^#\/party\/join\/([A-Za-z0-9_-]{1,64})$/.exec(hash);
-  return m && hasSession(m[1]) ? { roomId: m[1], token: '' } : null;
+  const roomId = /^#\/party\/join\/([A-Za-z0-9_-]{1,64})$/.exec(hash)?.[1];
+  return roomId && hasSession(roomId) ? { roomId, token: '' } : null;
 }
 
 /** Adresse sans le jeton : `#/party/join/<id>?t=<jeton>` -> `#/party/join/<id>` ; toute autre adresse est rendue telle quelle. */

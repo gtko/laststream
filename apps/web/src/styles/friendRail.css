@@ -4,7 +4,7 @@
 .hero-social { display: flex; align-items: center; gap: 12px; margin-top: 4px; font-size: 14px; line-height: 1.4; color: var(--soft); }
 .hero-social:empty { display: none; }
 .hs-stack { display: inline-flex; flex: none; }
-.hs-av { width: 32px; height: 32px; margin-inline-start: -8px; border-radius: 50%; border: 2px solid var(--bg); box-sizing: border-box; display: inline-grid; place-items: center; font-family: var(--ff-body); font-size: 12px; font-weight: 600; color: #fff; }
+.hs-av { width: 32px; height: 32px; margin-inline-start: -8px; border-radius: 50%; border: 2px solid var(--bg); box-sizing: border-box; display: inline-grid; place-items: center; font-family: var(--ff-body); font-size: 12px; font-weight: 600; color: var(--text-hi); }
 .hs-av:first-child { margin-inline-start: 0; }
 .hs-text b { color: var(--text); font-weight: 700; }
 .hs-evening { display: contents; }

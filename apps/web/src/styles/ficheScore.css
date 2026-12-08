@@ -3,9 +3,9 @@
 .score-sum { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .ss-ring {
   --p: 0; position: relative; display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 50%;
-  background: conic-gradient(var(--tone) calc(var(--p) * 1%), rgba(255, 255, 255, 0.14) 0);
+  background: conic-gradient(var(--tone) calc(var(--p) * 1%), rgba(var(--ink-rgb), 0.14) 0);
 }
-.ss-ring::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: rgba(12, 11, 17, 0.88); }
+.ss-ring::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: rgba(var(--bg-rgb), 0.88); }
 .ss-ring strong { position: relative; font-family: var(--ff-title); font-weight: 800; font-size: 19px; letter-spacing: -0.02em; color: var(--text); }
 .ss-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ss-label { font-family: var(--ff-title); font-weight: 700; font-size: 17px; color: var(--text); }

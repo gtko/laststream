@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.0.169 – 2026-12-08
+
+- Typage durci : sensitive, clip, i18n, observability (10 erreurs strictes → 0) (#211) — @gtko
+
+## v1.0.168 – 2026-12-08
+
+- Personnaliser l'accueil : ordre, rangées masquées, rangées et collections ajoutées (#213) — @gtko
+
+## v1.0.167 – 2026-12-08
+
+- Typage durci : relay/ (20 erreurs strictes → 0) (#214) — @gtko
+- Typage durci : party/ (8 erreurs strictes → 0) (#212) — @gtko
+- Documentaires : page rapide (mémoire partagée, délai max 2,5 s) (#208) — @gtko
+- Prévenir quand un épisode sort en VF (#203) — @gtko
+
 ## v1.0.166 – 2026-12-08
 
 - Typage durci : downloads/ (13 erreurs strictes → 0) (#210) — @gtko

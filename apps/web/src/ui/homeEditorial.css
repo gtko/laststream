@@ -22,7 +22,7 @@
   margin-inline-end: calc(-1 * var(--gutter)); padding-inline-end: var(--gutter);
 }
 .wk-day { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; scroll-snap-align: start; }
-.wk-day + .wk-day { margin-inline-start: 18px; padding-inline-start: 18px; border-inline-start: 1px solid var(--line, rgba(255, 255, 255, 0.08)); }
+.wk-day + .wk-day { margin-inline-start: 18px; padding-inline-start: 18px; border-inline-start: 1px solid var(--line, rgba(var(--ink-rgb), 0.08)); }
 .wk-head { display: flex; align-items: baseline; gap: 6px; margin: 0; font-size: 14px; white-space: nowrap; }
 .wk-dow { font-family: var(--ff-title); font-weight: 700; color: var(--text); text-transform: capitalize; }
 .wk-date { color: var(--dim); font-size: 13px; }
@@ -47,7 +47,7 @@
 .wk-card:hover { transform: scale(1.04); }
 .wk-badge {
   position: absolute; inset-inline-start: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 2px 7px; border-radius: 999px;
-  font-size: 10.5px; font-weight: 800; color: #0c0b11; background: #f4f2f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 10.5px; font-weight: 800; color: var(--on-accent); background: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .wk-badge.wk-cinema { background: #ffd166; }
 .wk-badge.wk-digital { background: #7ee0c3; }

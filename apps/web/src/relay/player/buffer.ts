@@ -149,16 +149,16 @@ export class ReadAheadReader implements RangeReader {
     this.positionSec = positionSec;
     if (this.bytesPerSec <= 0) return;
     const posBytes = Math.floor(Math.min(this.fileSize, Math.max(0, positionSec * this.bytesPerSec)));
-    const windowStart = this.chunks.length > 0 ? this.chunks[0].start : this.frontier;
+    const windowStart = this.chunks[0]?.start ?? this.frontier;
     if (posBytes < windowStart || posBytes > this.frontier) {
       this.chunks = [];
       this.held = 0;
       this.frontier = posBytes;
       this.generation++;
     } else {
-      while (this.chunks.length > 0 && this.chunks[0].end <= posBytes - BEHIND_BYTES) {
-        const dropped = this.chunks.shift();
-        this.held -= dropped?.bytes.byteLength ?? 0;
+      for (let head = this.chunks[0]; head && head.end <= posBytes - BEHIND_BYTES; head = this.chunks[0]) {
+        this.chunks.shift();
+        this.held -= head.bytes.byteLength;
       }
     }
     this.kick();

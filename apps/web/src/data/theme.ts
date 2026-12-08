@@ -1,5 +1,7 @@
 /** Thèmes : même format de stockage que l'application précédente (`laststream.theme` = JSON {id, accent}). */
 import { t } from '../i18n';
+import { DEFAULT_PALETTE_ID, MAX_CUSTOM_PALETTES, PALETTES, paletteTokens, sanitizePalette, type PaletteDef } from './palettes';
+
 const THEME_STORAGE_KEY = 'laststream.theme';
 const DEFAULT_THEME_ID = 'laststream';
 export const CUSTOM_THEME_ID = 'custom';
@@ -12,8 +14,8 @@ export interface ThemePreset {
 }
 
 export const PRESETS: readonly [ThemePreset, ...ThemePreset[]] = [
-  { id: 'laststream', label: 'Laststream', accent: '#FF5A36' },
-  { id: 'stremio', label: 'Stremio', accent: '#7B5BF5' },
+  { id: 'laststream', label: t('Du thème'), accent: '#FF5A36' },
+  { id: 'stremio', label: t('Violet'), accent: '#7B5BF5' },
   { id: 'teal', label: t('Teal'), accent: '#19C3A6' },
   { id: 'amber', label: t('Amber'), accent: '#F5B700' },
 ];
@@ -25,33 +27,7 @@ export interface Theme {
 
 export const isHexColor = (v: unknown): v is string => typeof v === 'string' && HEX.test(v);
 
-const rgb = (hex: string): [number, number, number] =>
-  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
-
-function luminance(hex: string): number {
-  const [r, g, b] = rgb(hex).map((c) => {
-    const v = c / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** Rapport de contraste WCAG entre deux couleurs #RRGGBB (1 à 21). */
-export function contrastRatio(a: string, b: string): number {
-  const la = luminance(a);
-  const lb = luminance(b);
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-}
-
-/** Texte sur l'accent : le fond sombre du thème tant qu'il tient 4,5:1, sinon blanc. */
-export function onAccent(accent: string, dark = '#0c0b11'): string {
-  return contrastRatio(accent, dark) >= 4.5 ? dark : '#ffffff';
-}
-
-/** Éclaircit l'accent de 11 % vers le blanc pour l'état survol. */
-function hoverOf(accent: string): string {
-  return '#' + rgb(accent).map((c) => Math.round(c + (255 - c) * 0.11).toString(16).padStart(2, '0')).join('');
-}
+export { contrastRatio, onAccent } from './palettes';
 
 export function resolveTheme(id: unknown, accent: unknown): Theme {
   if (id === CUSTOM_THEME_ID && isHexColor(accent)) return { id: CUSTOM_THEME_ID, accent: accent.toLowerCase() };
@@ -85,14 +61,103 @@ export function saveTheme(theme: Theme): void {
   }
 }
 
-/** Applique le thème en variables CSS. Le thème par défaut retire les surcharges : la feuille de style fait foi. */
-export function applyTheme(theme: Theme, root: HTMLElement = document.documentElement): void {
-  const props = ['--accent', '--accent-hover', '--on-accent'];
-  if (theme.id === DEFAULT_THEME_ID) {
-    props.forEach((p) => root.style.removeProperty(p));
-  } else {
-    root.style.setProperty('--accent', theme.accent);
-    root.style.setProperty('--accent-hover', hoverOf(theme.accent));
-    root.style.setProperty('--on-accent', onAccent(theme.accent));
+// ---------- Ambiance (thème complet), par profil comme l'accent ----------
+const PALETTE_STORAGE_KEY = 'laststream.palette';
+const CUSTOM_STORAGE_KEY = 'laststream.palettes.custom';
+
+/** Ambiances créées ou importées par le profil (au plus 8), relues et revalidées à chaque lecture. */
+export function readCustomPalettes(): PaletteDef[] {
+  try {
+    const list: unknown = JSON.parse(globalThis.localStorage?.getItem(CUSTOM_STORAGE_KEY) ?? '[]');
+    if (!Array.isArray(list)) return [];
+    return list.map(sanitizePalette).filter((p): p is PaletteDef => p !== null).slice(0, MAX_CUSTOM_PALETTES);
+  } catch {
+    return [];
   }
+}
+
+export function saveCustomPalettes(list: readonly unknown[]): void {
+  const clean = list.map(sanitizePalette).filter((p): p is PaletteDef => p !== null).slice(0, MAX_CUSTOM_PALETTES);
+  try {
+    globalThis.localStorage?.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(clean.map(({ name, colors, fontTitle, credit }) => ({ name, colors, fontTitle, credit }))));
+  } catch {
+    // Stockage indisponible.
+  }
+}
+
+/** Ajoute ou remplace (même nom) une ambiance personnelle ; la plus récente en premier. */
+export function upsertCustomPalette(p: PaletteDef): void {
+  saveCustomPalettes([p, ...readCustomPalettes().filter((x) => x.id !== p.id)]);
+}
+
+export function removeCustomPalette(id: string): void {
+  saveCustomPalettes(readCustomPalettes().filter((x) => x.id !== id));
+}
+
+/** Ambiance par identifiant, intégrées puis personnelles ; inconnue : Laststream. */
+export function findPalette(id: unknown): PaletteDef {
+  return PALETTES.find((p) => p.id === id) ?? readCustomPalettes().find((p) => p.id === id) ?? PALETTES[0];
+}
+
+export function readPalette(): PaletteDef {
+  try {
+    return findPalette(globalThis.localStorage?.getItem(PALETTE_STORAGE_KEY) ?? DEFAULT_PALETTE_ID);
+  } catch {
+    return PALETTES[0];
+  }
+}
+
+export function savePalette(id: string): void {
+  try {
+    globalThis.localStorage?.setItem(PALETTE_STORAGE_KEY, findPalette(id).id);
+  } catch {
+    // Stockage indisponible.
+  }
+}
+
+/** Accent réellement affiché : celui de l'ambiance pour « Du thème », sinon le choix de l'utilisateur. */
+const effectiveAccent = (theme: Theme, palette: PaletteDef): string =>
+  theme.id === DEFAULT_THEME_ID ? palette.colors.accent : theme.accent.toLowerCase();
+
+const STYLE_ID = 'ls-theme';
+const loadedFonts = new Set<string>();
+
+/** Police de titre d'une ambiance : feuille Google Fonts chargée une fois, à la demande. */
+function loadFont(family: string): void {
+  if (loadedFonts.has(family) || typeof document === 'undefined') return;
+  loadedFonts.add(family);
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(family).replace(/%20/g, '+') + ':wght@600;700&display=swap';
+  document.head.appendChild(link);
+}
+
+/**
+ * Applique ambiance et accent. Les jetons vont dans une feuille <style id="ls-theme"> (et non en style en ligne) :
+ * la teinte du film (ui/tint.js) pose --bg en ligne par-dessus et la retire sans effacer l'ambiance.
+ * Ambiance et accent par défaut : rien n'est posé, la feuille de style fait foi.
+ */
+export function applyTheme(theme: Theme, root: HTMLElement = document.documentElement, palette: PaletteDef = readPalette()): void {
+  const doc = root.ownerDocument;
+  let el = doc.getElementById(STYLE_ID);
+  const isDefault = palette.id === DEFAULT_PALETTE_ID && theme.id === DEFAULT_THEME_ID;
+  root.dataset.themeBase = palette.base;
+  if (isDefault) {
+    el?.remove();
+    delete root.dataset.theme;
+    return;
+  }
+  const tokens = paletteTokens(palette, effectiveAccent(theme, palette));
+  if (palette.fontTitle) {
+    loadFont(palette.fontTitle);
+    tokens['--ff-title'] = "'" + palette.fontTitle + "', system-ui, -apple-system, 'Segoe UI', sans-serif";
+  }
+  const css = ':root{color-scheme:' + palette.base + ';' + Object.entries(tokens).map(([k, v]) => k + ':' + v).join(';') + '}';
+  if (!el) {
+    el = doc.createElement('style');
+    el.id = STYLE_ID;
+    doc.head.appendChild(el);
+  }
+  if (el.textContent !== css) el.textContent = css;
+  root.dataset.theme = palette.id;
 }

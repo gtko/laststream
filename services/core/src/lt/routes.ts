@@ -19,8 +19,11 @@ import { seriesEpisodes } from './episodes.js';
 import { seriesFillers } from './filler.js';
 import { ifNoneMatchHits, metaTargetOf, type MetaRuntime, type MetaServices, serveMetaFiche } from './meta.js';
 import { mdblistCached } from './mdblist.js';
+import { importList } from './list-import.js';
+import { getServerServices, serverServicesEnv } from '../config/server-services.js';
 import { tmdbGet, tmdbPublicParams, tvdbSeries } from './providers.js';
 import { isTopType, top10Page, topWindowOf } from './top10.js';
+import { createDocsAvailStore, parseKeys, parseVerdicts, sourceProfile } from './docs-avail.js';
 import { MAX_REPORT_DURATION, MIN_REPORT_DURATION, validateMediaUrl } from './detect/media-url.js';
 import type { AutoDetector } from '../platform/node/media/detect/index.js';
 import { parseSkipTarget } from './skip.js';
@@ -113,6 +116,7 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
       ...deps.skipDetect,
     }) ?? null;
   const community = createSkipCommunity(ctx, openStore, detector ?? undefined);
+  const docsAvail = createDocsAvailStore(ctx.blobs);
   // Miniatures de la barre (ffmpeg, cache disque) : désactivées sans LASTADDON_FFMPEG valide, ou si la plateforme n'a pas ffmpeg.
   const thumbs: ThumbPort = capabilities.thumbs ? (platform().localMedia?.createThumbs({ ...deps.thumbs, issued: deps.thumbs?.issued ?? issuedUrls() }) ?? DISABLED_THUMBS) : DISABLED_THUMBS;
   // Segment de configuration de l'URL (jeton base64url), présent sur toutes les routes lt et catalogue.
@@ -166,6 +170,22 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
     return sendJson(c, body);
   });
 
+  // Documentaires disponibles (lt/docs-avail.ts) : verdicts partagés par profil de sources. GET `?keys=movie:1,tv:2` (60 au
+  // plus) rend `{ verdicts: { clé: [1|0, date en s] } }` ; POST `{ verdicts: [{ key, ok }] }` ajoute ceux qu'un appareil a
+  // vérifiés. Sans source configurée : rien de gardé, réponse vide.
+  lt.get('/docs-avail', async (c) => {
+    const profile = sourceProfile(await configOf(c));
+    const keys = parseKeys(queryOf(c).keys);
+    if (profile === null || keys.length === 0) return sendJson(c, { verdicts: {} });
+    return sendJson(c, { verdicts: await docsAvail.read(profile, keys) });
+  });
+  lt.post('/docs-avail', async (c) => {
+    const profile = sourceProfile(await configOf(c));
+    const verdicts = parseVerdicts(bodyOf(c));
+    if (profile !== null && verdicts.length > 0) platform().scheduler.background(docsAvail.write(profile, verdicts));
+    return sendJson(c, { ok: true });
+  });
+
   // Classiques libres (lt/libres.ts) : une page de 20 films libres de droits partout ayant une fiche TMDB, du plus connu au
   // moins connu. `page` : 1 à 100. Liste vide tant que l'index n'est pas construit.
   lt.get('/libres', async (c) => {
@@ -182,6 +202,19 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
     const body = await mdblistCached(ctx, apiKey, c.req.param('type'), c.req.param('id'));
     // Réponse dégradée (quota) : jamais mise en cache par le navigateur.
     if (body.unavailable !== true) cacheable(c);
+    return sendJson(c, body);
+  });
+
+  // Liste publique d'un autre service (MDBList, Trakt, TMDB) pour une rangée de l'accueil (lt/list-import.ts).
+  lt.get('/list-import', async (c) => {
+    const { services } = await configOf(c);
+    const server = await getServerServices(serverServicesEnv(deps.secret, backend.users()));
+    const body = await importList(ctx, queryOf(c).url ?? '', {
+      tmdbToken: services.tmdbToken,
+      mdblistApiKey: services.mdblistApiKey,
+      traktClientId: server.traktClientId,
+    });
+    cacheable(c);
     return sendJson(c, body);
   });
 
