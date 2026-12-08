@@ -375,6 +375,10 @@ const HUB_PARALLEL = 4;
  * Pages du menu principal (Films, Séries, Documentaires) : prépare les rangées `ids` en parallèle (HUB_PARALLEL à la fois) et les
  * affiche dans l'ordre dans `slot`, chacune dès qu'elle et celles d'avant sont prêtes, sans toucher au chargement progressif de
  * l'accueil. S'arrête dès que `alive()` est faux (page quittée). Renvoie le nombre de rangées affichées.
+ * @param {string[]} ids
+ * @param {HTMLElement} slot
+ * @param {() => boolean} alive
+ * @returns {Promise<number>}
  */
 export async function loadHubRows(ids, slot, alive) {
   const ctx = makeCtx(getRegion().code, kidMaxAge());
@@ -389,6 +393,7 @@ export async function loadHubRows(ids, slot, alive) {
     );
   };
   // File bornée : la rangée i ne démarre que quand une place se libère, dans l'ordre de la page.
+  /** @type {Array<Promise<{ title: string, items: Array<{ key: string }> } | null>>} */
   const jobs = [];
   let next = 0;
   const launch = () => {
@@ -410,11 +415,12 @@ export async function loadHubRows(ids, slot, alive) {
     const res = await jobs[i];
     if (!alive()) return shown;
     const def = defs[i];
+    if (!def || !res) continue;
     // Un titre n'apparaît pas deux fois de suite ni plus de deux fois sur la page.
-    const items = res ? res.items.filter((it) => appear.canShow(it.key) && !prev.has(it.key)) : [];
+    const items = res.items.filter((/** @type {{ key: string }} */ it) => appear.canShow(it.key) && !prev.has(it.key));
     if (items.length < (def.minItems || MIN_ITEMS)) continue;
-    items.forEach((it) => appear.commit(it.key));
-    prev = new Set(items.map((it) => it.key));
+    items.forEach((/** @type {{ key: string }} */ it) => appear.commit(it.key));
+    prev = new Set(items.map((/** @type {{ key: string }} */ it) => it.key));
     const holder = document.createElement('div');
     holder.innerHTML = renderDef(def, res.title, items);
     const el = holder.firstElementChild;

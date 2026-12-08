@@ -59,6 +59,24 @@ export function parseVerdicts(body: Record<string, unknown>): Array<{ key: strin
 
 const isEntry = (v: unknown): v is Entry => Array.isArray(v) && v.length === 2 && (v[0] === 0 || v[0] === 1) && typeof v[1] === 'number';
 
+/** Entrées valides d'un objet JSON lu dans le store. */
+function tableOf(parsed: unknown): Table {
+  const table: Table = {};
+  if (!parsed || typeof parsed !== 'object') return table;
+  for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) if (KEY.test(k) && isEntry(v)) table[k] = v;
+  return table;
+}
+
+/** Table d'un profil lue dans le store ; absente ou store en panne : undefined (jamais de levée). */
+async function readTable(blobs: MetaBlobStore, key: string): Promise<Table | undefined> {
+  try {
+    const blob = await blobs.get(key);
+    return blob ? tableOf(JSON.parse(blob.body)) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export interface DocsAvailStore {
   /** Verdicts connus des clés demandées : `{ clé: [1|0, date en s] }` (clés inconnues absentes). */
   read(profile: string, keys: readonly string[]): Promise<Table>;
@@ -73,19 +91,8 @@ export function createDocsAvailStore(blobs: MetaBlobStore | undefined, now: () =
   async function load(profile: string, fresh: boolean): Promise<Table> {
     const known = memory.get(profile);
     if (known && (!blobs || (!fresh && now() - known.at < MEMORY_MS))) return known.table;
-    let table: Table = known?.table ?? {};
-    if (blobs) {
-      try {
-        const blob = await blobs.get(blobKey(profile));
-        if (blob) {
-          const parsed: unknown = JSON.parse(blob.body);
-          table = {};
-          if (parsed && typeof parsed === 'object') {
-            for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) if (KEY.test(k) && isEntry(v)) table[k] = v;
-          }
-        }
-      } catch { /* store en panne : mémoire seule */ }
-    }
+    const stored = blobs ? await readTable(blobs, blobKey(profile)) : undefined;
+    const table: Table = stored ?? known?.table ?? {};
     memory.set(profile, { table, at: now() });
     return table;
   }
