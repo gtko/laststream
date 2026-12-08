@@ -3,7 +3,7 @@ import { createReadStream, statSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
-import { locateTools, type MediaTools } from '../src/lt/detect/tools.js';
+import { locateTools, type MediaTools } from '../src/platform/node/media/detect/tools.js';
 
 /** Générateur pseudo-aléatoire déterministe (mulberry32). */
 export function rng(seed: number): () => number {

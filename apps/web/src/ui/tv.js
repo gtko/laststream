@@ -118,7 +118,7 @@ export function boxStatus(c) {
 }
 export const boxLocked = (c) => !boxStatus(c).ok;
 const FAV_SNAP_KEY = 'ls_tv_favch';
-const FILTERS_KEY = 'ls_tv_filters';
+const FILTERS_KEY = 'laststream.tvFilters';
 const PAGE_LIMIT = 500; // maximum accepté par le serveur : la liste est classée ici, il faut donc tout le catalogue du pays
 const BASE_CATS = ['Toutes', 'Favoris', 'Ma playlist'];
 // Catégories locales : s'y ajoutent « Ma box » et les group-title des playlists de l'utilisateur (voir syncBox).
@@ -188,7 +188,7 @@ export function tvWindow() {
 }
 
 export function loadUserPlaylist() {
-  const cfg = store('ls_tv_playlist');
+  const cfg = store('laststream.tvPlaylist');
   if (!cfg) { tv.user = []; return Promise.resolve(); }
   return tvImport(cfg).then((j) => { tv.user = j.channels || []; }).catch(() => { tv.user = []; });
 }
@@ -419,7 +419,7 @@ export function filtersHTML() {
 }
 
 export function settingsHTML() {
-  const cfg = store('ls_tv_playlist') || { type: 'm3u' };
+  const cfg = store('laststream.tvPlaylist') || { type: 'm3u' };
   const x = cfg.type === 'xtream';
   const v = (k) => esc(cfg[k] || '');
   return '<form id="tv-form" class="tv-form" autocomplete="off"><h2 class="f-sub">' + tr('Ma playlist') + '</h2>' +
@@ -592,7 +592,7 @@ export async function tvTest(save) {
     const j = await tvImport(cfg);
     msg.textContent = tr('{count} chaîne{v} trouvée{v}.', { count: j.count, v: (j.count > 1 ? 's' : '') });
     if (save) {
-      store('ls_tv_playlist', cfg);
+      store('laststream.tvPlaylist', cfg);
       tv.user = j.channels || [];
       refreshCats();
       renderEpgGrid();

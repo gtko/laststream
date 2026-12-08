@@ -239,7 +239,9 @@ describe('pipeline v2 : filtres de contenu (TMDB, Cinemeta)', () => {
 });
 
 describe('pipeline v2 : cache LRU des résultats', () => {
-  it('second appel identique : aucun fetch, moins de 10 ms, clés de cache hachées', async () => {
+  // Pas de mesure de durée (dépend de la charge de la machine, instable sous couverture) : le cache est prouvé par
+  // l'absence de tout appel réseau au second passage.
+  it('second appel identique : aucun fetch, même résultat, clés de cache hachées', async () => {
     const lru = new LruCache<PipelineResult>({ max: 200, ttlMs: 5 * 60 * 1000 });
     const { fetch, calls } = routedFetch([CINEMETA, upstreamWith(THREE_COPIES)]);
     const config = cfg({ sources: [UPSTREAM] });
@@ -249,12 +251,9 @@ describe('pipeline v2 : cache LRU des résultats', () => {
     expect(calls.length).toBeGreaterThan(0);
     calls.length = 0;
 
-    const started = performance.now();
     const second = await getStreams(config, ref, ctxFor(fetch, { cache: lru }));
-    const elapsed = performance.now() - started;
 
     expect(calls).toHaveLength(0);
-    expect(elapsed).toBeLessThan(10);
     expect(second).toEqual(first);
     expect(lru.dump().every((entry) => /^[0-9a-f]{64}$/.test(entry.key))).toBe(true);
   });

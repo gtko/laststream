@@ -157,15 +157,16 @@ function audioAllowed(c: Candidate, config: Config): boolean {
   return true;
 }
 
+/** Contexte du titre filtré : ses métadonnées et l'instant de référence (ms), fourni par l'appelant. */
+interface FilterContext {
+  meta: ContentMeta | undefined;
+  now: number;
+}
+
 /**
  * Applique tous les filtres. `byLanguage` : applique aussi le filtre de langue (sinon toute langue passe).
  */
-function applyFilters(
-  cands: Candidate[],
-  config: Config,
-  byLanguage: boolean,
-  meta: ContentMeta | undefined,
-): Candidate[] {
+function applyFilters(cands: Candidate[], config: Config, byLanguage: boolean, { meta, now }: FilterContext): Candidate[] {
   const { filters, languages, resolutions, audio } = config;
   const allowed = new Set<Resolution>(resolutions.allowed);
   const maxRank = resolutions.max === undefined ? undefined : RESOLUTION_RANK[resolutions.max];
@@ -173,7 +174,6 @@ function applyFilters(
   const qualities = new Set<string>(filters.qualities);
   const bannedWords = compileWords(filters.bannedWords);
   const threeDWords = filters.allow3d ? [] : compileWords(THREE_D_WORDS);
-  const now = Date.now();
   const verifiedOnly = audio.verifiedLanguagesOnly;
 
   return cands.filter((c) => {
@@ -203,16 +203,17 @@ function applyFilters(
  * Repli (languages.fallbackToOthers, vrai par défaut) : si aucun candidat ne correspond à une langue préférée
  * après tous les filtres, on renvoie les candidats des autres langues (mêmes filtres de qualité, taille,
  * tags exclus et cache), marqués `languageFallback`. Sinon, comportement strict.
+ * `now` (ms) : instant de référence du filtre de sortie, passé par l'appelant (fonction pure, sans horloge).
  */
-export function filterCandidates(cands: Candidate[], config: Config, meta?: ContentMeta): Candidate[] {
-  const strict = applyFilters(cands, config, true, meta);
+export function filterCandidates(cands: Candidate[], config: Config, meta: ContentMeta | undefined, now: number): Candidate[] {
+  const strict = applyFilters(cands, config, true, { meta, now });
   const { preferred, fallbackToOthers } = config.languages;
   const verifiedOnly = config.audio.verifiedLanguagesOnly;
   if (!fallbackToOthers || preferred.length === 0 || strict.some((c) => matchesPreferred(c, preferred, verifiedOnly))) {
     return strict;
   }
   // Aucun candidat préféré n'a survécu : les candidats retenus sans filtre de langue ne sont pas préférés.
-  return applyFilters(cands, config, false, meta).map((c) => ({ ...c, languageFallback: true }));
+  return applyFilters(cands, config, false, { meta, now }).map((c) => ({ ...c, languageFallback: true }));
 }
 
 /**

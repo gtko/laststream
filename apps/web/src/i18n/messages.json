@@ -669,7 +669,7 @@
   "src/ui/parties.js"
  ],
  "Actualité": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "Actualités": [
   "src/data/homeFilters.ts",
@@ -1718,7 +1718,7 @@
   "src/data/tvBox.ts"
  ],
  "Aucune chaîne trouvée. Essaie un autre nom, ou colle son lien.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "Aucune clé distribuée.": [
   "src/ui/admin/system.js"
@@ -1997,7 +1997,7 @@
  ],
  "Avancer de 10 s": [
   "src/player/ui.js",
-  "src/ui/channels/page.js",
+  "src/ui/channels/ytWatch.ts",
   "src/ui/guestplayer.js"
  ],
  "Avancer de 10 secondes": [
@@ -3455,7 +3455,7 @@
  ],
  "Cinéma": [
   "src/data/tvChannelList.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/discover.ts",
   "src/ui/tv.js"
  ],
  "Cinéma chinois": [
@@ -4205,7 +4205,7 @@
  "Couper le son (M)": [
   "index.html",
   "src/player/ui.js",
-  "src/ui/channels/page.js",
+  "src/ui/channels/ytWatch.ts",
   "src/ui/guestplayer.js"
  ],
  "Couper ses notifications": [
@@ -4347,7 +4347,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Cuisine": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "Cyra": [
   "src/data/avatars.ts"
@@ -5254,7 +5254,7 @@
  ],
  "EN DIRECT": [
   "src/ui/channels/cards.js",
-  "src/ui/channels/page.js",
+  "src/ui/channels/discover.ts",
   "src/ui/channels/streaming.js"
  ],
  "EPG reconstruit": [
@@ -5271,7 +5271,7 @@
   "src/ui/admin/services.js",
   "src/ui/admin/system.js",
   "src/ui/auth-ui.js",
-  "src/ui/channels/page.js",
+  "src/ui/channels/discover.ts",
   "src/ui/search.js",
   "src/ui/socialCard.js",
   "src/ui/socialProfile.js"
@@ -5401,7 +5401,7 @@
   "src/ui/parties.js"
  ],
  "En direct en français": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "En direct jusqu’à {stop}": [
   "src/ui/shows.js"
@@ -6644,7 +6644,7 @@
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/discover.ts",
   "src/ui/constants.js",
   "src/ui/discover.js"
  ],
@@ -6687,7 +6687,7 @@
   "src/ui/forum.js"
  ],
  "Humour": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "Héros": [
   "src/data/avatars.ts",
@@ -7460,7 +7460,7 @@
   "src/ui/tv.js"
  ],
  "Jeux vidéo": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "Jinx": [
   "src/data/avatars.ts"
@@ -7652,10 +7652,10 @@
   "src/ui/settings.js"
  ],
  "La recherche Twitch n’est pas encore disponible sur ce serveur. Tape le nom exact du streamer puis Entrée pour le suivre.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "La recherche ne répond pas pour le moment. Réessaie dans un instant, ou colle le lien de la chaîne.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "La recherche ne répond pas. Réessaie.": [
   "src/ui/socialProfile.js"
@@ -8306,7 +8306,7 @@
   "src/player/sessionLoader.js"
  ],
  "Lecteur officiel YouTube": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/ytWatch.ts"
  ],
  "Lecteur par défaut du système": [
   "src/player/external.ts"
@@ -8345,7 +8345,7 @@
  ],
  "Lecture / pause (Espace)": [
   "src/player/ui.js",
-  "src/ui/channels/page.js"
+  "src/ui/channels/ytWatch.ts"
  ],
  "Lecture dans {label}…": [
   "src/player/externalScreen.js"
@@ -10002,7 +10002,7 @@
   "src/data/rows.ts",
   "src/data/taste.ts",
   "src/data/tvChannelList.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/discover.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/tv.js"
@@ -10068,6 +10068,7 @@
   "src/ui/follows.js"
  ],
  "Ne plus suivre {name}": [
+  "src/ui/channels/discover.ts",
   "src/ui/channels/page.js"
  ],
  "Ne plus utiliser la télécommande sur cet écran": [
@@ -10587,7 +10588,7 @@
   "src/ui/calendarPage.js"
  ],
  "Ouvrir sur YouTube": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/ytWatch.ts"
  ],
  "Ouvrir un salon pour ce titre": [
   "src/ui/watchWith.js"
@@ -11171,7 +11172,7 @@
  "Plein écran (F)": [
   "index.html",
   "src/player/ui.js",
-  "src/ui/channels/page.js",
+  "src/ui/channels/ytWatch.ts",
   "src/ui/guestplayer.js"
  ],
  "Plein écran indisponible": [
@@ -11286,7 +11287,7 @@
   "src/player/panels.js",
   "src/player/ui.js",
   "src/remote/phone.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/ytWatch.ts",
   "src/ui/guestplayer.js"
  ],
  "Position dans le film": [
@@ -12198,7 +12199,7 @@
  ],
  "Reculer de 10 s": [
   "src/player/ui.js",
-  "src/ui/channels/page.js",
+  "src/ui/channels/ytWatch.ts",
   "src/ui/guestplayer.js"
  ],
  "Reculer de 10 secondes": [
@@ -12529,7 +12530,7 @@
  ],
  "Retirer de « À regarder plus tard »": [
   "src/ui/channels/cards.js",
-  "src/ui/channels/page.js",
+  "src/ui/channels/ytWatch.ts",
   "src/ui/library.js"
  ],
  "Retirer des amis": [
@@ -12626,7 +12627,8 @@
  ],
  "Retour (Échap)": [
   "src/player/ui.js",
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.js",
+  "src/ui/channels/ytWatch.ts"
  ],
  "Retour au carnet": [
   "src/ui/words.js"
@@ -12722,7 +12724,7 @@
   "src/ui/migration.js"
  ],
  "Rien à montrer pour le moment.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "Rien à prévisualiser.": [
   "src/ui/forum.js"
@@ -13217,7 +13219,7 @@
  ],
  "Résultats pour « {q} »": [
   "src/ui/avatar-studio.js",
-  "src/ui/channels/page.js",
+  "src/ui/channels/discover.ts",
   "src/ui/forum.js"
  ],
  "Résumé": [
@@ -13555,7 +13557,7 @@
   "src/data/rows.ts"
  ],
  "Sciences": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "Screenplay": [
   "src/ui/ficheModel.js"
@@ -14029,7 +14031,7 @@
   "src/ui/tvPanels.js"
  ],
  "Sous-titres (C)": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/ytWatch.ts"
  ],
  "Sous-titres : vitesse corrigée ({label})": [
   "src/player/sessionTracks.js"
@@ -14093,7 +14095,7 @@
  "Sport": [
   "src/data/featured.ts",
   "src/data/tvChannelList.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/discover.ts",
   "src/ui/tv.js"
  ],
  "Spécial Halloween": [
@@ -14253,14 +14255,14 @@
   "src/ui/admin/platform.js"
  ],
  "Suivie": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "Suivre": [
-  "src/ui/channels/page.js",
+  "src/ui/channels/discover.ts",
   "src/ui/follows.js"
  ],
  "Suivre {name}": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "Sujet déplacé.": [
   "src/ui/forum.js"
@@ -14787,7 +14789,7 @@
   "src/ui/ficheModel.js"
  ],
  "Tech": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "Teinte": [
   "src/ui/settings-appearance.js"
@@ -14974,7 +14976,7 @@
   "src/ui/settings.js"
  ],
  "Thèmes": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "Tigrou": [
   "src/data/avatars.ts"
@@ -15779,6 +15781,7 @@
   "src/ui/socialConvDom.js"
  ],
  "Tu suis déjà {n} chaînes, le maximum.": [
+  "src/ui/channels/discover.ts",
   "src/ui/channels/page.js"
  ],
  "Tu suis {title}": [
@@ -16490,7 +16493,7 @@
   "index.html",
   "src/player/ui.js",
   "src/remote/phone.ts",
-  "src/ui/channels/page.js",
+  "src/ui/channels/ytWatch.ts",
   "src/ui/guestplayer.js"
  ],
  "Volume {v} %": [
@@ -17974,6 +17977,7 @@
   "src/ui/channels/streaming.js"
  ],
  "{name} est suivie.": [
+  "src/ui/channels/discover.ts",
   "src/ui/channels/page.js"
  ],
  "{name} ne peut pas t’accueillir pour le moment.": [
@@ -18661,7 +18665,7 @@
   "src/ui/shareDialog.js"
  ],
  "À découvrir": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/discover.ts"
  ],
  "À explorer : {genre}": [
   "src/ui/taste.js"
@@ -18691,8 +18695,8 @@
  ],
  "À regarder plus tard": [
   "src/ui/channels/cards.js",
-  "src/ui/channels/page.js",
   "src/ui/channels/streaming.js",
+  "src/ui/channels/ytWatch.ts",
   "src/ui/hubTabs.js",
   "src/ui/library.js",
   "src/ui/libraryPage.js"

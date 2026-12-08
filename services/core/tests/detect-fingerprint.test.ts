@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { classifyChapterTitle, segmentsFromChapters } from '../src/lt/detect/chapters.js';
-import { parseCreditsOutput } from '../src/lt/detect/credits.js';
+import { classifyChapterTitle, segmentsFromChapters } from '../src/platform/node/media/detect/chapters.js';
+import { parseCreditsOutput } from '../src/platform/node/media/detect/credits.js';
 import {
   chromaprintFingerprint,
   type Fingerprint,
@@ -10,7 +10,7 @@ import {
   RATE,
   snapToSilence,
   spectralFingerprint,
-} from '../src/lt/detect/fingerprint.js';
+} from '../src/platform/node/media/detect/fingerprint.js';
 import { validateMediaUrl } from '../src/lt/detect/media-url.js';
 import { episodeAudio, requiredMediaTools, toPcm16 } from './detect-fixtures.js';
 

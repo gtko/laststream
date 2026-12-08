@@ -53,7 +53,7 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 const clamp = (v: number, lo: number, hi: number): number => Math.min(Math.max(v, lo), hi);
 
 /** Clé du volume de la watch party, mémorisé sur cet appareil (0 à 1). */
-export const PARTY_VOLUME_KEY = 'lastream-party-volume';
+export const PARTY_VOLUME_KEY = 'laststream.partyVolume';
 
 /** Volume mémorisé ; absent, illisible ou stockage indisponible : plein volume. */
 function readStoredVolume(): number {
