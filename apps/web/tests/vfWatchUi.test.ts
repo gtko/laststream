@@ -5,6 +5,8 @@ const toast = vi.fn();
 vi.mock('../src/ui/dom.js', () => ({ toast: (...a: unknown[]) => toast(...a) }));
 const runVfChecks = vi.fn(async () => 0);
 vi.mock('../src/data/vfWatch', () => ({ configureVfChecks: () => undefined, runVfChecks: (...a: unknown[]) => runVfChecks(...(a as [])) }));
+const openSources = vi.fn();
+vi.mock('../src/ui/sources-ui.js', () => ({ openSources: (...a: unknown[]) => openSources(...a) }));
 const continueWatching = vi.fn(() => [] as Array<Record<string, unknown>>);
 vi.mock('../src/data/userStore', () => ({ userStore: { currentProfile: () => ({ id: 'p1' }), continueWatching: () => continueWatching() } }));
 
@@ -88,5 +90,45 @@ describe('Calendrier', () => {
   it('annonce : message avec « Regarder »', () => {
     ui.announce({ key: 'tv:9', title: 'A', poster: '', season: 2, episode: 8, date: '2026-12-10', tag: 'VFF' });
     expect(toast).toHaveBeenCalledWith('A S2 É8 est sorti en VF (VFF)', expect.objectContaining({ action: expect.objectContaining({ label: 'Regarder' }) }));
+  });
+});
+
+describe('annonce et passages', () => {
+  beforeEach(() => { localStorage.clear(); toast.mockClear(); runVfChecks.mockClear(); });
+
+  it('« Regarder » ouvre les sources de l’épisode ; notification système si l’app est cachée', async () => {
+    const shown: Array<{ title: string; body?: string; onclick?: () => void; close: () => void }> = [];
+    class FakeN {
+      static permission = 'granted';
+      onclick?: () => void;
+      constructor(public title: string, o: { body?: string }) { shown.push(Object.assign(this, { body: o.body, close: () => undefined })); }
+    }
+    vi.stubGlobal('Notification', FakeN);
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    ui.announce({ key: 'tv:9', title: 'A', poster: '', season: 2, episode: 8, date: '2026-12-10', tag: 'VF' });
+    expect(shown[0]).toMatchObject({ title: 'VF disponible', body: 'A S2 É8 est sorti en VF (VF)' });
+    shown[0]?.onclick?.();
+    expect(location.hash).toBe('#/calendar');
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    vi.unstubAllGlobals();
+    const opts = toast.mock.calls[0]?.[1] as { action: { run: () => void } };
+    opts.action.run();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(openSources).toHaveBeenCalledWith(expect.objectContaining({ type: 'tv', id: '9', season: 2, episode: 8 }), null);
+  });
+
+  it('passages réguliers : seulement s’il y a des épisodes attendus', async () => {
+    vi.useFakeTimers();
+    ui.scheduleVfChecks();
+    await vi.advanceTimersByTimeAsync(31_000);
+    expect(runVfChecks).not.toHaveBeenCalled();
+    store.addWatch('p1', { key: 'tv:9', title: 'A', poster: '', season: 1, episode: 1, series: true }, 1);
+    await vi.advanceTimersByTimeAsync(3 * 3_600_000);
+    expect(runVfChecks).toHaveBeenCalledWith(undefined, undefined);
+    runVfChecks.mockClear();
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(runVfChecks).toHaveBeenCalled();
+    vi.useRealTimers();
   });
 });

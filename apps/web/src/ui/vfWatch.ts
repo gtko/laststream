@@ -156,8 +156,9 @@ function vfClick(e: Event): void {
 registerCtxItems(vfCtxItems);
 if (typeof document !== 'undefined') document.addEventListener('click', vfClick);
 
-// Vérifications : un peu après le lancement, puis régulièrement, et au retour sur l'app.
-if (typeof window !== 'undefined' && typeof document !== 'undefined' && !import.meta.env?.VITEST) {
+/** Vérifications : un peu après le lancement, puis régulièrement, et au retour sur l'app. */
+export function scheduleVfChecks(): void {
   setTimeout(() => { void runChecks(); setInterval(() => { void runChecks(); }, RUN_EVERY_MS); }, FIRST_RUN_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void runChecks(); });
 }
+if (typeof document !== 'undefined' && !import.meta.env?.VITEST) scheduleVfChecks();

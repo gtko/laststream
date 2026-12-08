@@ -143,7 +143,7 @@ export function runVfChecks(deps: VfCheckDeps = defaultDeps(), force?: string): 
 // ---------- Recherche réelle ----------
 
 /** Recherche de l'épisode : lastAddon, puis les addons à interroger depuis l'appareil (sans clé de débrideur). */
-async function searchDub(w: VfWatch, deps: { streams: (imdb: string, w: VfWatch) => Promise<StreamsResult>; device: (t: DeviceTarget[]) => Promise<Stream[]>; wait: (ms: number) => Promise<void> }): Promise<string | null | undefined> {
+export async function searchDub(w: VfWatch, deps: { streams: (imdb: string, w: VfWatch) => Promise<StreamsResult>; device: (t: DeviceTarget[]) => Promise<Stream[]>; wait: (ms: number) => Promise<void> }): Promise<string | null | undefined> {
   const id = w.key.slice(3);
   const found = await resolveImdbId('tv', id);
   if (!found.imdb) return found.failed ? undefined : null;
