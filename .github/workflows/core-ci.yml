@@ -5,10 +5,10 @@ name: Core CI
 on:
   push:
     branches: [main]
-    paths: ['services/core/**', 'packages/protocol/**', 'package.json', 'bun.lock', '.github/workflows/core-ci.yml', '!services/core/docs/**', '!**/*.md']
+    paths: ['services/core/**', 'packages/protocol/**', 'scripts/arch/**', 'package.json', 'bun.lock', '.github/workflows/core-ci.yml', '!services/core/docs/**', '!**/*.md']
   pull_request:
     branches: [main]
-    paths: ['services/core/**', 'packages/protocol/**', 'package.json', 'bun.lock', '.github/workflows/core-ci.yml', '!services/core/docs/**', '!**/*.md']
+    paths: ['services/core/**', 'packages/protocol/**', 'scripts/arch/**', 'package.json', 'bun.lock', '.github/workflows/core-ci.yml', '!services/core/docs/**', '!**/*.md']
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Runners hébergés par GitHub (ubuntu-latest) : machine neuve à chaque job, cache npm de setup-node.
-# PR : seuls les tests des fichiers modifiés depuis origin/main (--changed). Push sur main : suites complètes.
+# Suites complètes sur chaque PR comme sur main : chaque merge part en release, une PR ne teste pas que ses fichiers.
 jobs:
   test:
     name: Typecheck, lint, knip, tests Node
@@ -52,13 +52,16 @@ jobs:
 
       - run: npm run knip
 
-      - name: Tests des fichiers modifiés (PR)
-        if: github.event_name == 'pull_request'
-        run: npm test -- --changed origin/main --passWithNoTests
+      - name: Suite complète (avec couverture)
+        run: npm test -- --coverage
 
-      - name: Suite complète (push sur main)
-        if: github.event_name != 'pull_request'
-        run: npm test
+      # Concept 7 : au moins 90 % des lignes modifiées par la PR sont exécutées par les tests.
+      - name: Couverture des lignes modifiées
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/arch/diff-coverage.mjs "origin/$BASE_REF" services/core services/core/coverage/lcov.info
 
   workers:
     name: Tests Workers
@@ -81,10 +84,64 @@ jobs:
       - working-directory: .
         run: bun install --frozen-lockfile
 
-      - name: Tests Workers des fichiers modifiés (PR)
-        if: github.event_name == 'pull_request'
-        run: npm run test:workers -- --changed origin/main --passWithNoTests
-
-      - name: Suite Workers complète (push sur main)
-        if: github.event_name != 'pull_request'
+      - name: Suite Workers complète
         run: npm run test:workers
+
+  # Concept 9 : tests de mutation (Stryker) sur les fichiers du cœur pur (engine/, parse/) modifiés par la PR.
+  # Chaque fichier doit garder au moins son score enregistré dans scripts/arch/baselines.json (nouveau fichier : 80 %).
+  mutation:
+    name: Tests de mutation (cœur modifié)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+
+      - working-directory: .
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Stryker sur les fichiers du cœur modifiés
+        working-directory: .
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/arch/mutation-pr.mjs "origin/$BASE_REF"
+
+  # Concept 10 : TLC explore tous les états des modèles TLA+ (services/core/spec/) et prouve leurs invariants.
+  # tla2tools.jar épinglé (version + SHA-256) ; Java est préinstallé sur ubuntu-latest.
+  formal:
+    name: Preuve formelle (TLA+ / TLC)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TLA_VERSION: v1.8.0
+      TLA_SHA256: 28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+
+      - name: Télécharger et vérifier tla2tools.jar
+        working-directory: .
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" "https://github.com/tlaplus/tlaplus/releases/download/$TLA_VERSION/tla2tools.jar"
+          echo "$TLA_SHA256  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+
+      - name: Vérifier les modèles avec TLC
+        working-directory: .
+        run: node scripts/arch/formal-check.mjs "$RUNNER_TEMP/tla2tools.jar"

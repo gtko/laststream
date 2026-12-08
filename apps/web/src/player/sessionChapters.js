@@ -1,10 +1,10 @@
-/* Chapitres automatiques et rythme du film (LAST-1737) côté session, chargé à la demande par chapterHub.js.
+/* Chapitres automatiques (LAST-1737) côté session, chargé à la demande par chapterHub.js.
  *
  * Sans IA ni service payant, tout sur l'appareil :
  * - une image minuscule par seconde (32 × 18, lecteur du navigateur) ou toutes les deux secondes (mpv de la coque PC) pendant
  *   la lecture, pour repérer les changements de plan (sceneCuts.ts). Seuls l'instant et la force des coupures sont gardés,
  *   en mémoire locale, par fichier ;
- * - les sous-titres (la piste affichée, sinon une piste chargée en silence) pour situer les changements de scène et le rythme ;
+ * - les sous-titres (la piste affichée, sinon une piste chargée en silence) pour situer les changements de scène ;
  * - les chapitres nommés du fichier et les repères d'intro / de générique.
  * Le découpage (chapters.ts) est refait toutes les 20 s quand quelque chose a changé. */
 import '../styles/chapters.css';
@@ -13,7 +13,7 @@ import { shellHasFrames } from './shell';
 import { grabMpvFrame } from './mpvFrame.js';
 import { fileKey } from './memory';
 import { addRange, CutDetector, decodeCuts, encodeCuts, frameSignature, MAX_GAP, mergeCuts } from './sceneCuts';
-import { buildChapters, chapterJump, cuesOnVideo, rhythmCurve } from './chapters';
+import { buildChapters, chapterJump, cuesOnVideo } from './chapters';
 import { parseSubtitles } from './subs';
 import { allSubtitleTracks } from './sessionTracks.js';
 import { formatClock } from './progress';
@@ -26,7 +26,6 @@ const W = 32;
 const H = 18;
 const REBUILD_MS = 20_000;
 const SAVE_MS = 45_000;
-const RHYTHM_BINS = 120;
 
 const KIND_LABEL = () => ({ intro: tr('Intro'), recap: tr('Récap'), credits: tr('Générique'), postcredits: tr('Scène post-générique'), preview: tr('Aperçu') });
 
@@ -87,11 +86,11 @@ export function flush(p) {
   if (p && p.chap && p.chap.unsaved) save(p.chap);
 }
 
-/** Retire chapitres et courbe (réglage désactivé). */
+/** Retire les chapitres (réglage désactivé). */
 export function clear(p) {
   if (p) flush(p);
   if (p && p.chap) p.chap.chapters = [];
-  if (S.ui) { S.ui.setChapters([]); S.ui.setRhythm(null); }
+  if (S.ui) S.ui.setChapters([]);
 }
 
 // ---------- Images ----------
@@ -198,7 +197,6 @@ function rebuild(p, st) {
   c.changed = false;
   c.segSig = segSig(p);
   S.ui.setChapters(c.chapters.map((ch) => ({ from: ch.start / d, to: Math.min(1, ch.end / d), label: chapterLabel(ch), quote: ch.quote || '' })));
-  S.ui.setRhythm(rhythmCurve(input, RHYTHM_BINS));
 }
 
 const segSig = (p) => (p.segments || []).map((s) => s.kind + s.start).join() + '|' + (p.fileChapters || []).length;

@@ -68,8 +68,6 @@ function skeleton() {
     '<div class="lp-resume" role="dialog" aria-label="' + tr('Reprise') + '" hidden></div>' +
     '<div class="lp-bottom">' +
       '<div class="lp-heat" aria-hidden="true" hidden></div>' +
-      // Rythme du film (LAST-1737) : courbe d'intensité au-dessus de la barre, la partie vue en couleur.
-      '<div class="lp-rhythm" aria-hidden="true" hidden><svg class="lp-rh-bg" viewBox="0 0 1000 100" preserveAspectRatio="none"><path/></svg><svg class="lp-rh-fg" viewBox="0 0 1000 100" preserveAspectRatio="none"><path/></svg><span class="lp-rh-peaks"></span></div>' +
       '<div class="lp-seek" data-seek role="slider" tabindex="0" aria-label="' + tr('Position') + '" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">' +
         '<div class="lp-track"><span class="lp-buf"></span><span class="lp-played"></span><span class="lp-marks"></span><span class="lp-chaps"></span><span class="lp-notes"></span></div>' +
         '<span class="lp-thumb"></span><span class="lp-hover" hidden><canvas class="lp-hover-c" hidden></canvas><img class="lp-hover-i" alt="" hidden><b class="lp-hover-t"></b><i class="lp-hover-s"></i><i class="lp-hover-q" hidden></i></span>' +
@@ -213,9 +211,8 @@ export function createPlayerUI(h) {
   let pauseTimer = null;
   let pauseInfo = null;
   let markList = [];
-  /** Chapitres automatiques (LAST-1737) : { from, to (fractions), label, quote } ; rythme : intensités 0..1. */
+  /** Chapitres automatiques (LAST-1737) : { from, to (fractions), label, quote }. */
   let chapList = [];
-  let rhythmV = null;
 
   // ---------- Surcouches : masquage après UI_IDLE_MS d'inactivité (horloge unique, voir idle.ts) ----------
   function wake() {
@@ -354,8 +351,7 @@ export function createPlayerUI(h) {
     const chap = chapList.find((c) => f >= c.from && f < c.to) || (f >= 1 ? chapList[chapList.length - 1] : undefined);
     hover.hidden = false;
     hoverT.textContent = formatClock(time);
-    const strong = rhythmV && rhythmV[Math.min(rhythmV.length - 1, Math.floor(f * rhythmV.length))] >= 0.75;
-    hoverS.textContent = chap ? chap.label + (strong ? ' · ' + tr('temps fort') : '') : seg ? MARK_LABEL[seg.kind] : '';
+    hoverS.textContent = chap ? chap.label : seg ? MARK_LABEL[seg.kind] : '';
     hoverQ.textContent = chap && chap.quote ? '« ' + chap.quote + ' »' : '';
     hoverQ.hidden = !hoverQ.textContent;
     showChapter(chap);
@@ -591,7 +587,6 @@ export function createPlayerUI(h) {
       if (!dragging) {
         q('.lp-played').style.width = pct + '%';
         q('.lp-thumb').style.left = pct + '%';
-        if (rhythmV) q('.lp-rh-fg').style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
       }
       let bufEnd = st.time;
       for (const [s, e] of st.buffered) if (st.time >= s - 0.3 && st.time <= e) bufEnd = e;
@@ -674,28 +669,6 @@ export function createPlayerUI(h) {
         hl.hidden = true;
         el.append(hl);
       }
-    },
-    /** Rythme du film : { v: intensités 0..1, peaks: indices des temps forts } ou null (masqué). */
-    setRhythm(r) {
-      const box = q('.lp-rhythm');
-      const key = r ? r.v.join(',') : '';
-      if (box.dataset.key === key) return;
-      box.dataset.key = key;
-      rhythmV = r ? r.v : null;
-      box.hidden = !r;
-      if (!r) return;
-      const n = r.v.length;
-      const pts = r.v.map((v, i) => (n > 1 ? (i / (n - 1)) * 1000 : 0).toFixed(1) + ',' + (100 - v * 94).toFixed(1));
-      const d = 'M0,100 L' + pts.join(' L') + ' L1000,100 Z';
-      for (const sel of ['.lp-rh-bg path', '.lp-rh-fg path']) q(sel).setAttribute('d', d);
-      q('.lp-rh-peaks').replaceChildren(...r.peaks.map((i) => {
-        const dot = document.createElement('i');
-        dot.className = 'lp-rh-peak';
-        dot.style.left = (n > 1 ? (i / (n - 1)) * 100 : 0) + '%';
-        dot.style.bottom = Math.round(r.v[i] * 94) + '%';
-        return dot;
-      }));
-      if (last && last.duration) q('.lp-rh-fg').style.clipPath = 'inset(0 ' + (100 - Math.min(100, (last.time / last.duration) * 100)) + '% 0 0)';
     },
     /** Marqueurs des notes sur la piste (groupes de `clusterNotes`) ; un clic amène la lecture à la note. */
     setNoteMarkers(clusters) {

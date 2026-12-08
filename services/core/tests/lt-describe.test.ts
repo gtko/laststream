@@ -79,7 +79,7 @@ describe('lt/describe', () => {
     ]);
     const payload = JSON.parse(upstream.callsTo(OPENROUTER).at(-1)?.body ?? '{}') as { messages: { content: string }[]; max_tokens: number };
     expect(payload.messages[1]?.content).toContain('Description : le film avec le robot qui tombe amoureux, années 80');
-    expect(payload.max_tokens).toBeLessThanOrEqual(600);
+    expect(payload.max_tokens).toBeLessThanOrEqual(720); // 24 titres sans raison : sortie toujours courte
     expect(quotaTakes).toEqual([
       { provider: expect.stringMatching(/^openrouter-describe:[0-9a-f]{24}$/) as unknown as string, budget: 100 },
       { provider: 'openrouter-describe', budget: 3000 },

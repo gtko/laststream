@@ -3,16 +3,24 @@ import test from 'node:test';
 
 import {
   assertExactRatchet,
+  countLines,
   evaluateRatchet,
   extractLocalStorageKeys,
   extractStaticImports,
+  extractTestTargets,
   findForbiddenNodeImports,
   findInterDomainSCCs,
+  findQueriesThatWrite,
+  findRatchetLoosening,
   findTarjanSCCs,
   findUnpinnedWorkflowActions,
   hasDebridReference,
   hasNpmCiUsage,
   hasProcessEnvUsage,
+  hasRuntimeLogic,
+  parseAddedLines,
+  mutationScores,
+  parseLcov,
   resolveRelativeImport,
   stripJsComments,
 } from './helpers.mjs';
@@ -256,4 +264,99 @@ test('hasNpmCiUsage: detects npm ci in JS, YAML and Dockerfile while ignoring co
   assert.equal(hasNpmCiUsage('# old: npm ci\nrun: bun install --frozen-lockfile', { isYaml: true }), false);
   assert.equal(hasNpmCiUsage('steps:\n  - run: npm ci --no-audit', { isYaml: true }), true);
   assert.equal(hasNpmCiUsage('RUN npm ci', { isYaml: true }), true);
+});
+
+test('countLines: ignores the trailing newline', () => {
+  assert.equal(countLines(''), 0);
+  assert.equal(countLines('a'), 1);
+  assert.equal(countLines('a\n'), 1);
+  assert.equal(countLines('a\nb\n'), 2);
+  assert.equal(countLines('a\n\nb'), 3);
+});
+
+test('extractTestTargets: static, dynamic and vi.mock specifiers, ignoring comments and templates', () => {
+  const src = [
+    "import { a } from './a.js';",
+    "const b = await import('./b.js');",
+    "vi.mock('../c.js', () => ({}));",
+    "vi.doMock(\"./d.js\");",
+    "// import('./commented.js')",
+    'const e = await import(`./${name}.js`);',
+  ].join('\n');
+  assert.deepEqual(extractTestTargets(src).sort(), ['../c.js', './a.js', './b.js', './d.js']);
+});
+
+test('hasRuntimeLogic: types and constants only are not logic', () => {
+  assert.equal(hasRuntimeLogic('export type A = { x: number };\nexport interface B { y: string }'), false);
+  assert.equal(hasRuntimeLogic("export const X = 3; // function in comment\nconst s = 'class =>';"), false);
+  assert.equal(hasRuntimeLogic('export function f() {}'), true);
+  assert.equal(hasRuntimeLogic('export const f = (x) => x;'), true);
+  assert.equal(hasRuntimeLogic('export class C {}'), true);
+});
+
+test('findRatchetLoosening: shrinking passes, adding or raising fails', () => {
+  const before = { list: ['a', 'b'], sizes: { 'x.ts': 900, 'y.ts': 1000 } };
+  assert.deepEqual(findRatchetLoosening(before, { list: ['a'], sizes: { 'x.ts': 850 } }), []);
+  assert.deepEqual(findRatchetLoosening(before, { ...before, extra: ['new ratchet ok'] }), []);
+  assert.deepEqual(findRatchetLoosening(before, { list: ['a', 'b', 'c'], sizes: { 'x.ts': 901, 'y.ts': 1000, 'z.ts': 801 } }), [
+    'list: + c',
+    'sizes: + z.ts',
+    'sizes: x.ts 900 -> 901',
+  ]);
+  assert.deepEqual(findRatchetLoosening(before, { list: ['a'] }), ['sizes: ratchet supprimé']);
+  const floors = { floors: { e2e: 8, props: 3 } };
+  assert.deepEqual(findRatchetLoosening(floors, { floors: { e2e: 9, props: 3, extra: 1 } }), []);
+  assert.deepEqual(findRatchetLoosening(floors, { floors: { e2e: 7 } }), ['floors: - props', 'floors: e2e 8 -> 7']);
+});
+
+test('findQueriesThatWrite: flags query methods and GET routes that write, ignores pure reads', () => {
+  const src = `
+class Store {
+  getUser(id: string): User { return this.db.prepare('SELECT * FROM users WHERE id = ?').get(id); }
+  listThings() { this.db.prepare('INSERT INTO log VALUES (1)').run(); return []; }
+  findOrCreate(x) { return this.createThing(x); }
+  createThing(x) { this.db.prepare('INSERT INTO things VALUES (?)').run(x); }
+}
+router.get('/ok', async (c) => { return c.json(store.getUser('1')); });
+router.get('/bad', async (c) => { store.deleteAll(); return c.json({}); });
+router.post('/fine', async (c) => { store.deleteAll(); });
+`;
+  assert.deepEqual(findQueriesThatWrite(src), ['GET /bad', 'méthode findOrCreate', 'méthode listThings']);
+});
+
+test('parseLcov and parseAddedLines: what diff-coverage reads', () => {
+  const lcov = 'TN:\nSF:src/a.ts\nDA:1,3\nDA:2,0\nend_of_record\nSF:src\\b.ts\nDA:5,1\nend_of_record\n';
+  const cov = parseLcov(lcov);
+  assert.deepEqual([...cov.get('src/a.ts')], [[1, 3], [2, 0]]);
+  assert.deepEqual([...cov.get('src/b.ts')], [[5, 1]]);
+  const diff = [
+    'diff --git a/x/src/a.ts b/x/src/a.ts',
+    '--- a/x/src/a.ts',
+    '+++ b/x/src/a.ts',
+    '@@ -1,0 +2,2 @@',
+    '+foo',
+    '+bar',
+    '@@ -9 +10 @@',
+    '-old',
+    '+new',
+    'diff --git a/x/src/gone.ts b/x/src/gone.ts',
+    '--- a/x/src/gone.ts',
+    '+++ /dev/null',
+    '@@ -1,3 +0,0 @@',
+  ].join('\n');
+  assert.deepEqual([...parseAddedLines(diff)], [['x/src/a.ts', [2, 3, 10]]]);
+});
+
+test('mutationScores: killed and timeout over valid mutants, per file', () => {
+  const report = {
+    files: {
+      'src/a.ts': { mutants: [{ status: 'Killed' }, { status: 'Timeout' }, { status: 'Survived' }, { status: 'CompileError' }] },
+      'src/b.ts': { mutants: [{ status: 'Ignored' }] },
+      'src/c.ts': { mutants: [{ status: 'NoCoverage' }, { status: 'Killed' }] },
+    },
+  };
+  assert.deepEqual(mutationScores(report), { 'src/a.ts': 66.6, 'src/c.ts': 50 });
+  assert.deepEqual(findRatchetLoosening({ 'mutation-score-floors': { x: 80 } }, { 'mutation-score-floors': { x: 79.9 } }), [
+    'mutation-score-floors: x 80 -> 79.9',
+  ]);
 });

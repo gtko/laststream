@@ -3002,7 +3002,7 @@
  "Chapitres désactivés dans les réglages": [
   "src/player/chapterHub.js"
  ],
- "Chapitres et rythme sur la barre": [
+ "Chapitres sur la barre": [
   "src/player/panels.js"
  ],
  "Chaque ami qui s’abonne avec un de tes billets t’offre {rewardMonths} mois, et paie sa première année à moitié prix.": [
@@ -6171,6 +6171,9 @@
  ],
  "Films vus": [
   "src/ui/stats.js"
+ ],
+ "Films {studio}": [
+  "src/ui/search.js"
  ],
  "Films, séries et animes (JSON ou CSV).": [
   "src/ui/migration.js"
@@ -15223,6 +15226,9 @@
  "Tous les fichiers téléchargés sur cet appareil seront effacés.": [
   "src/ui/settings-downloads.js"
  ],
+ "Tous les films produits par les studios {studio}, les plus regardés d’abord.": [
+  "src/ui/search.js"
+ ],
  "Tous les pays": [
   "src/ui/tv.js"
  ],
@@ -17479,9 +17485,6 @@
  ],
  "ta personnalité suivie": [
   "src/ui/registry.js"
- ],
- "temps fort": [
-  "src/player/ui.js"
  ],
  "terminé": [
   "src/ui/socialFmt.js"

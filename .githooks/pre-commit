@@ -1,0 +1,14 @@
+#!/bin/sh
+# Contrôles rapides avant chaque commit (≈ 2 s) : oxlint sur tout le périmètre + garde-fous d'architecture.
+# Installé par `bun install` (script prepare → core.hooksPath=.githooks). La CI refait les mêmes contrôles :
+# contourner le hook (--no-verify) ne fait que repousser l'échec à la PR.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+if ! command -v bun >/dev/null 2>&1; then
+  echo "pre-commit : bun introuvable, contrôles sautés (la CI les fera)." >&2
+  exit 0
+fi
+
+bun run --silent lint
+node --test --test-reporter=dot scripts/arch/*.test.mjs
