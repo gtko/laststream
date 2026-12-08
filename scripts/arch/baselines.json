@@ -35,7 +35,7 @@
     "services/core/src/admin/ops-platform.ts :: GET /tasks",
     "services/core/src/party/routes.ts :: GET /",
     "services/core/src/routes/play.ts :: GET /:config/play/c/:token",
-    "services/core/src/user/social-v2-store.ts :: m\u00e9thode readConv"
+    "services/core/src/user/social-v2-store.ts :: méthode readConv"
   ],
   "cross-package-relative-imports": [],
   "debrid-legacy": [
@@ -271,10 +271,10 @@
     "services/core/src/user/store.ts": 1663
   },
   "floors": {
-    "unit-test-files": 689,
+    "unit-test-files": 691,
     "integration-test-files": 20,
     "e2e-steps": 10,
-    "fast-check-properties": 10,
+    "fast-check-properties": 11,
     "formal-models": 1,
     "formal-invariants": 5
   },
@@ -692,6 +692,21 @@
     "apps/web/src/ui/partyjoin.js",
     "apps/web/src/ui/settings-sources.js"
   ],
+  "mutation-score-floors": {
+    "services/core/src/engine/audio.ts": 78.2,
+    "services/core/src/engine/cinemeta.ts": 54.1,
+    "services/core/src/engine/filter.ts": 91.6,
+    "services/core/src/engine/format.ts": 67.8,
+    "services/core/src/engine/group.ts": 77,
+    "services/core/src/engine/probe-step.ts": 68.9,
+    "services/core/src/engine/score.ts": 87.8,
+    "services/core/src/engine/templates.ts": 88.5,
+    "services/core/src/engine/tmdb-meta.ts": 63.7,
+    "services/core/src/parse/index.ts": 57.6,
+    "services/core/src/parse/meta.ts": 83.8,
+    "services/core/src/parse/scope.ts": 81.5,
+    "services/core/src/parse/video.ts": 87.5
+  },
   "pure-core-effects": [
     "services/core/src/engine/cinemeta.ts :: minuterie",
     "services/core/src/engine/filter.ts :: horloge",
@@ -964,7 +979,7 @@
     "apps/web/src/ui/heroVideo.js": 38,
     "apps/web/src/ui/hidden.js": 42,
     "apps/web/src/ui/home.js": 84,
-    "apps/web/src/ui/homeEditorial.js": 77,
+    "apps/web/src/ui/homeEditorial.js": 80,
     "apps/web/src/ui/homeprefs.js": 11,
     "apps/web/src/ui/homeSocialRows.js": 37,
     "apps/web/src/ui/household.js": 74,
@@ -1788,20 +1803,5 @@
     "apps/web/src/player/ui.js",
     "apps/web/src/remote/screen.ts",
     "apps/web/src/sources/picker.js"
-  ],
-  "mutation-score-floors": {
-    "services/core/src/engine/audio.ts": 78.2,
-    "services/core/src/engine/cinemeta.ts": 54.1,
-    "services/core/src/engine/filter.ts": 91.6,
-    "services/core/src/engine/format.ts": 67.8,
-    "services/core/src/engine/group.ts": 77,
-    "services/core/src/engine/probe-step.ts": 68.9,
-    "services/core/src/engine/score.ts": 87.8,
-    "services/core/src/engine/templates.ts": 88.5,
-    "services/core/src/engine/tmdb-meta.ts": 63.7,
-    "services/core/src/parse/index.ts": 57.6,
-    "services/core/src/parse/meta.ts": 83.8,
-    "services/core/src/parse/scope.ts": 81.5,
-    "services/core/src/parse/video.ts": 87.5
-  }
+  ]
 }
