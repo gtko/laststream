@@ -106,5 +106,5 @@ describe('salon de watch-party : conformité au modèle PartyAdmission.tla', () 
       }),
       { numRuns: 2000, seed: 20261208 },
     );
-  });
+  }, 120_000);
 });

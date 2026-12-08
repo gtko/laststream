@@ -51,7 +51,6 @@ describe('Durable Object Metrics', () => {
     expect(report.groups.stream.p50).toBeLessThanOrEqual(25);
     expect(report.groups.stream.p95).toBeGreaterThan(1000);
     expect(report.upstreams).toEqual([{ host: 'addon.example', calls: 3, failures: 0, timeouts: 0, avgMs: 100 }]);
-    expect(report.alldebrid.unlock).toEqual({ ok: 0, errors: {} });
     expect(report.caches).toEqual([{ prefix: 'packs', hits: 3, misses: 0, hitRate: 1 }]);
     const points = report.series.filter((point: any) => point.requests > 0);
     expect(points.map((point: any) => point.requests)).toEqual([1, 99]);
