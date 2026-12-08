@@ -132,34 +132,45 @@ export async function enablePush(profileId: string, topics: PushTopic[] = ['reca
     return 'error';
   }
   try {
-    if (channel === 'android') {
-      if (!server.fcm) return 'unavailable';
-      const { token, granted } = await NativePush.register(server.fcm);
-      if (!granted) return 'denied';
-      await save(profileId, { kind: 'fcm', token }, topics);
-      return true;
-    }
-    if (!server.web) return 'unavailable';
-    const permission = await globalThis.Notification.requestPermission();
-    if (permission !== 'granted') return 'denied';
-    const reg = await registration();
-    if (!reg) return 'unsupported';
-    let sub = await reg.pushManager.getSubscription();
-    // Abonnement fait avec une autre clé (serveur changé) : on le refait.
-    const key = sub?.options.applicationServerKey;
-    if (sub && key && btoa(String.fromCharCode(...new Uint8Array(key))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') !== server.web.publicKey) {
-      await sub.unsubscribe().catch(() => false);
-      sub = null;
-    }
-    sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(server.web.publicKey) });
-    await save(profileId, { kind: 'web', sub }, topics);
-    return true;
+    return channel === 'android' ? await enableAndroid(profileId, server, topics) : await enableWeb(profileId, server, topics);
   } catch (err) {
-    const code = (err as { code?: string } | null)?.code;
-    if (code === 'unavailable') return 'unsupported';
-    if ((err as { name?: string } | null)?.name === 'NotAllowedError') return 'denied';
-    return 'error';
+    return failureOf(err);
   }
+}
+
+async function enableAndroid(profileId: string, server: ServerPush, topics: PushTopic[]): Promise<true | PushFailure> {
+  if (!server.fcm) return 'unavailable';
+  const { token, granted } = await NativePush.register(server.fcm);
+  if (!granted) return 'denied';
+  await save(profileId, { kind: 'fcm', token }, topics);
+  return true;
+}
+
+async function enableWeb(profileId: string, server: ServerPush, topics: PushTopic[]): Promise<true | PushFailure> {
+  if (!server.web) return 'unavailable';
+  const permission = await globalThis.Notification.requestPermission();
+  if (permission !== 'granted') return 'denied';
+  const reg = await registration();
+  if (!reg) return 'unsupported';
+  let sub = await reg.pushManager.getSubscription();
+  // Abonnement fait avec une autre clé (serveur changé) : on le refait.
+  const key = sub?.options.applicationServerKey;
+  if (sub && key && toB64url(new Uint8Array(key)) !== server.web.publicKey) {
+    await sub.unsubscribe().catch(() => false);
+    sub = null;
+  }
+  sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(server.web.publicKey) });
+  await save(profileId, { kind: 'web', sub }, topics);
+  return true;
+}
+
+const toB64url = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+/** Échec du plugin natif (`unavailable` : APK sans Firebase) ou du navigateur (permission refusée en cours de route). */
+function failureOf(err: unknown): PushFailure {
+  if ((err as { code?: string } | null)?.code === 'unavailable') return 'unsupported';
+  if ((err as { name?: string } | null)?.name === 'NotAllowedError') return 'denied';
+  return 'error';
 }
 
 /** Coupe les notifications de ce profil sur cet appareil (l'abonnement du navigateur reste pour les autres profils). */

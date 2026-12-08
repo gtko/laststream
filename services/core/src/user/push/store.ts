@@ -128,6 +128,15 @@ function recapJob(db: SqlDb, row: SqlRow, from: string, to: string): RecapPushJo
   return { profileId, name: String(row.name), plays, titles: Number(stats?.titles ?? 0), seconds: Math.round(Number(stats?.seconds ?? 0)), targets };
 }
 
+/** Lot de récaps à réserver (voir PushStore.claimRecapPush). */
+export interface RecapClaim {
+  key: string;
+  from: string;
+  to: string;
+  now: number;
+  limit: number;
+}
+
 /** Abonnements et envois push d'un profil. Appelé par les routes et les jobs via PushRepo (voir user/repo.ts). */
 export class PushStore {
   constructor(private readonly db: SqlDb) {}
@@ -185,13 +194,14 @@ export class PushStore {
   }
 
   /**
-   * Réserve un lot de profils à prévenir de leur récap (`key` : « recap:AAAA-MM », lectures entre `from` inclus et `to`
-   * exclu, dates ISO). Profils adultes ayant un appareil abonné au sujet « recap » et pas encore servis pour cette clé.
+   * Réserve un lot d'au plus `limit` profils à prévenir de leur récap (`key` : « recap:AAAA-MM », lectures entre `from`
+   * inclus et `to` exclu, dates ISO ; `now` : horodatage des marques). Profils adultes ayant un appareil abonné au sujet « recap » et pas encore servis pour cette clé.
    * Chaque profil examiné est marqué servi dans la même transaction, qu'il ait des lectures ou non : un job relancé ne le
    * reprend pas. Seuls ceux qui ont regardé quelque chose dans le mois sont renvoyés.
    * `more` : d'autres profils restent à examiner.
    */
-  claimRecapPush(key: string, from: string, to: string, now: number, limit: number): { jobs: RecapPushJob[]; more: boolean } {
+  claimRecapPush(claim: RecapClaim): { jobs: RecapPushJob[]; more: boolean } {
+    const { key, from, to, now, limit } = claim;
     const db = this.db;
     return db.transaction(() => {
       const candidates = db.prepare(RECAP_CANDIDATES_SQL).all(key, limit + 1);

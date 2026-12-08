@@ -69,7 +69,7 @@ export async function runRecapPush(push: PushRepo, now: number, config: PushConf
   let sent = 0;
   let attempts = 0;
   for (;;) {
-    const { jobs, more } = await push.claimRecapPush(`recap:${ym}`, from, to, now, RECAP_BATCH);
+    const { jobs, more } = await push.claimRecapPush({ key: `recap:${ym}`, from, to, now, limit: RECAP_BATCH });
     attempts += jobs.reduce((n, job) => n + job.targets.length, 0);
     sent += await deliver(push, jobs.map((job) => ({ targets: job.targets, message: (target) => recapMessage(job, period, target.lang) })), config, doFetch);
     if (!more || attempts >= MAX_SENDS_PER_RUN) break;
