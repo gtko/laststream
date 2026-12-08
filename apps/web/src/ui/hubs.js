@@ -41,7 +41,7 @@ export async function showHub(id) {
   const slot = detailEl.querySelector('#hub-rows');
   const page = detailEl.querySelector('.hub-page');
   const alive = () => token === state.token && slot.isConnected && !detailEl.hidden;
-  const shown = await loadHubRows(hub.rows, slot, alive);
+  const shown = await loadHubRows(hub.rows, /** @type {HTMLElement} */ (slot), alive);
   if (!alive()) return;
   page.removeAttribute('aria-busy');
   page.querySelectorAll('.hub-sk, [role="status"]').forEach((el) => el.remove());

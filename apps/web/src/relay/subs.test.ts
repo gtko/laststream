@@ -74,6 +74,12 @@ const VTT_A = 'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nBonjour\n\n';
 const VTT_B = 'WEBVTT\n\n00:00:03.000 --> 00:00:04.000\nAu revoir\n\n';
 
 /** Messages SUBS reçus sur le canal (réassemblés et validés), dans l'ordre. */
+/** Canal ouvert par la connexion `pc` (échoue clairement si la connexion ou le canal manque). */
+function channelOf(pc: FakePc | undefined): OpeningChannel {
+  if (!pc?.channel) throw new Error('canal absent');
+  return pc.channel;
+}
+
 function received(ch: OpeningChannel): Array<PartySubtitleTrack[] | null> {
   const asm = new SubsAssembler();
   const out: Array<PartySubtitleTrack[] | null> = [];
@@ -115,7 +121,7 @@ describe('sous-titres de l’hôte : liaison', () => {
     host.setSubtitles(encodeSubs(encodePartySubtitles(tracksOf(VTT_A))));
     hello('g1');
     await settle();
-    const first = pcs[0].channel!;
+    const first = channelOf(pcs[0]);
     expect(first.sent).toEqual([]);
 
     first.open();
@@ -129,7 +135,7 @@ describe('sous-titres de l’hôte : liaison', () => {
 
     hello('g2');
     await settle();
-    const second = pcs[1].channel!;
+    const second = channelOf(pcs[1]);
     expect(second.sent).toEqual([]);
     second.open();
     expect(received(second)).toEqual([[]]);
@@ -157,7 +163,7 @@ describe('sous-titres de l’hôte : liaison', () => {
     });
     handlers.forEach((cb) => cb('g1', { t: 'hello' }));
     await settle();
-    const ch = pcs[0].channel!;
+    const ch = channelOf(pcs[0]);
     ch.open();
     ch.close();
     expect(() => host.setSubtitles(encodeSubs(encodePartySubtitles(tracksOf(VTT_A))))).not.toThrow();

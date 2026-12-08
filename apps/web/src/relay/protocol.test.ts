@@ -88,7 +88,7 @@ describe('décodage défensif', () => {
 
   it('drapeau de fin : bit 0 seulement', () => {
     const frame = encodeData(1, 0, Uint8Array.from([9]), true);
-    expect(frame[13] & FLAG_FIN).toBe(FLAG_FIN);
+    expect((frame[13] ?? 0) & FLAG_FIN).toBe(FLAG_FIN);
   });
 });
 
@@ -145,7 +145,7 @@ describe('trames SUBS (sous-titres, hôte -> invité)', () => {
   });
 
   it('rejette les trames malformées : trop courte, drapeau inconnu, charge trop grande', () => {
-    const ok = encodeSubs(Uint8Array.from([1, 2, 3]))[0];
+    const [ok = new Uint8Array(0)] = encodeSubs(Uint8Array.from([1, 2, 3]));
     const withFlags = (flags: number) => {
       const copy = ok.slice();
       copy[5] = flags;
