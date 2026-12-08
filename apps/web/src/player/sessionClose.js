@@ -6,7 +6,7 @@ import { showRatePrompt } from '../ui/rate.js';
 import { onWatched } from '../downloads/afterWatch';
 import { setShellFullscreen, setShellPip } from './shell';
 import { partyBridge } from '../party/bridge';
-import { setPresenceMedia } from './presenceV2';
+import { setPresenceMedia } from '../data/presenceV2';
 import { forgetExternal } from './externalScreen.js';
 import { endCasting } from './sessionCast.js';
 import { releaseLocal, stopWebAudio } from './sessionPlay.js';
