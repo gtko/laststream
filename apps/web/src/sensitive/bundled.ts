@@ -6,6 +6,7 @@
  */
 import { isAndroidApp } from '../data/config';
 import { fetchFirst } from '../ml/modelCache';
+import { httpFetch } from '../data/network';
 
 const PATH = '/sensitive/tinyclip40-vision-int8.onnx.gz';
 
@@ -22,7 +23,7 @@ let bundled: Promise<boolean> | null = null;
 export function hasBundledModel(): Promise<boolean> {
   const url = bundledModelUrl();
   if (!url) return Promise.resolve(false);
-  bundled ??= fetch(url, { method: 'HEAD', mode: 'cors', credentials: 'omit' }).then((r) => r.ok, () => false);
+  bundled ??= httpFetch(url, { method: 'HEAD', mode: 'cors', credentials: 'omit' }).then((r) => r.ok, () => false);
   return bundled;
 }
 

@@ -1,5 +1,6 @@
 import { langName, normalizeLang, type SubtitleTrack } from './tracks';
 import { t as tr } from '../i18n';
+import { httpFetch } from '../data/network';
 
 /** Mots d'un nom de release (« Show.S01E03.1080p.WEB-DL.x264-GRP » → show, s01e03, 1080p, web, dl, x264, grp). */
 function releaseTokens(name: string): string[] {
@@ -93,7 +94,7 @@ async function getJson(url: string, timeoutMs: number): Promise<unknown> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: ctl.signal });
+    const res = await httpFetch(url, { signal: ctl.signal });
     return res.ok ? await res.json() : null;
   } catch {
     return null;

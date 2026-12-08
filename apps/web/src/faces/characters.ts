@@ -8,8 +8,9 @@
  * la lecture (forgetChars à la fermeture). L'image en pause n'est ni gardée ni envoyée. Les modèles tournent dans un
  * travailleur (charWorker.ts) : la page et la vidéo restent fluides, et tout s'arrête dès qu'on referme ou reprend.
  */
-import { charLikeness, EMB_SIZE, HEAD_SIZE, headSquare, parseHeads, pooled, rankChars, rgbaToChw, verdict, type CharPrints, type HeadBox } from './charModel';
+import { charLikeness, DINO_URL, EMB_SIZE, HEAD_SIZE, HEADS_URL, headSquare, parseHeads, pooled, rankChars, rgbaToChw, verdict, type CharPrints, type HeadBox } from './charModel';
 import { overlapRatio, type CastPerson, type FaceBox, type FaceMatch } from './match';
+import { netFetch } from './net';
 
 /** Images d'un personnage : `named`, image du personnage lui-même (wiki, AniList) ; sinon image du titre où il figure. */
 export interface CharImage { url: string; named: boolean }
@@ -63,21 +64,43 @@ function startWorker(): Worker {
   return w;
 }
 
-function call(op: 'load' | 'embed' | 'heads', data?: Float32Array): Promise<Reply> {
+interface Models { dino: ArrayBuffer; heads: ArrayBuffer }
+
+function call(op: 'load' | 'embed' | 'heads', data?: Float32Array, models?: Models): Promise<Reply> {
   const run = chain.then(() => new Promise<Reply>((resolve, reject) => {
     if (!worker) worker = startWorker();
     const id = ++seq;
     waiting.set(id, { resolve, reject });
-    worker.postMessage({ id, op, data }, data ? [data.buffer] : []);
+    worker.postMessage({ id, op, data, models }, data ? [data.buffer] : models ? [models.dino, models.heads] : []);
   }));
   chain = run.catch(() => undefined);
   return run;
 }
 
+const MODEL_CACHE = 'laststream-char-models-v1';
+
+/** Modèle depuis le cache du navigateur, sinon téléchargé (port réseau du domaine) puis mis en cache. */
+export async function charModel(url: string): Promise<ArrayBuffer> {
+  const cache = await openModelCache();
+  const hit = cache ? await cache.match(url).catch(() => undefined) : undefined;
+  if (hit) return hit.arrayBuffer();
+  const res = await netFetch(url, { mode: 'cors', credentials: 'omit' });
+  if (!res.ok) throw new Error('model-http-' + res.status);
+  const buf = await res.arrayBuffer();
+  if (cache) await cache.put(url, new Response(buf.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).catch(() => {});
+  return buf;
+}
+
+async function openModelCache(): Promise<Cache | null> {
+  try { return typeof caches === 'undefined' ? null : await caches.open(MODEL_CACHE); } catch { return null; }
+}
+
 /** Charge les deux modèles (environ 34 Mo la première fois, puis depuis le cache du navigateur). */
 export function prepareChars(): Promise<void> {
   if (!ready) {
-    ready = call('load').then(() => undefined);
+    ready = Promise.all([charModel(DINO_URL), charModel(HEADS_URL)])
+      .then(([dino, heads]) => call('load', undefined, { dino, heads }))
+      .then(() => undefined);
     ready.catch(() => { ready = null; });
   }
   return ready;
