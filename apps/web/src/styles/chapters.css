@@ -3,11 +3,11 @@
 /* Barre coupée à chaque changement de scène : une fente sombre dans la piste, et la scène survolée éclairée. */
 .lp-chaps { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .lp-chap-cut { position: absolute; top: -1px; bottom: -1px; width: 3px; margin-left: -1.5px; background: rgba(6, 6, 10, 0.92); }
-.lp-chap-hl { position: absolute; top: -2px; bottom: -2px; border-radius: 3px; background: rgba(255, 255, 255, 0.22); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.lp-chap-hl { position: absolute; top: -2px; bottom: -2px; border-radius: 3px; background: rgba(var(--on-media-rgb), 0.22); box-shadow: 0 0 0 1px rgba(var(--on-media-rgb), 0.25); }
 .lp-chap-hl[hidden] { display: none; }
 
 /* Aperçu : nom de la scène (pastille corail existante) et première réplique en dessous. */
-.lp-hover-q { font-size: 12px; font-style: italic; line-height: 1.3; color: rgba(255, 255, 255, 0.72); max-width: 240px; padding: 0 8px 4px; text-wrap: balance; }
+.lp-hover-q { font-size: 12px; font-style: italic; line-height: 1.3; color: rgba(var(--on-media-rgb), 0.72); max-width: 240px; padding: 0 8px 4px; text-wrap: balance; }
 .lp-hover-q[hidden] { display: none; }
 
 @media (max-width: 700px) { .lp-hover-q { max-width: 180px; } }

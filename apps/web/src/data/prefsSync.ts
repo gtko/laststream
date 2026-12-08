@@ -3,7 +3,8 @@ import {
   setBandwidthSetting, setHideSpoilers, setRegion, setSensitiveRaw, setSkipPref, setTrailerAutoplay,
 } from './prefs';
 import { clearDubOnly, getLangPrefs, normalizeLangPrefs, setLangPrefs, LANG_PREFS_KEY, type LangPrefs } from './langPrefs';
-import { readTheme, resolveTheme, saveTheme } from './theme';
+import { readCustomPalettes, readPalette, readTheme, resolveTheme, saveCustomPalettes, savePalette, saveTheme } from './theme';
+import { DEFAULT_PALETTE_ID } from './palettes';
 
 /**
  * Langues retenues par série (player/memory.ts) : copie des plus récentes, envoyée telle quelle au compte ; celle reçue
@@ -34,6 +35,10 @@ export function snapshotPrefs(): PrefsSnapshot {
   const dubOnly = getLangPrefs().dubOnly;
   return {
     theme: { id: t.id, accent: t.accent },
+    // Ambiance (thème complet) : absente = Laststream.
+    palette: readPalette().id,
+    // Ambiances créées ou importées (au plus 8, quelques centaines d'octets chacune).
+    customPalettes: readCustomPalettes().map(({ name, colors, fontTitle, credit }) => ({ name, colors, fontTitle, credit })),
     region: getRegion().code,
     autoplay: getAutoplay(),
     bandwidth: getBandwidthSetting(),
@@ -63,6 +68,10 @@ export function applyPrefs(s: PrefsSnapshot): boolean {
     saveTheme(resolveTheme(th.id, th.accent));
     any = true;
   }
+  // Ambiances personnelles d'abord : l'ambiance choisie peut en être une. Sans valeur : aucune (jamais celles d'un autre profil).
+  saveCustomPalettes(Array.isArray(s.customPalettes) ? s.customPalettes : []);
+  // Sans ambiance pour ce profil : Laststream (jamais celle d'un autre profil).
+  if (typeof s.palette === 'string') { savePalette(s.palette); any = true; } else savePalette(DEFAULT_PALETTE_ID);
   if (typeof s.region === 'string') { setRegion(s.region); any = true; }
   if (typeof s.autoplay === 'boolean') { setAutoplay(s.autoplay); any = true; }
   if (s.bandwidth === 'auto' || typeof s.bandwidth === 'number') { setBandwidthSetting(s.bandwidth as 'auto' | number); any = true; }

@@ -26,10 +26,10 @@
 .search-clear {
   flex: none; width: 32px; height: 32px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: rgba(255, 255, 255, 0.1); color: var(--text); transition: background-color 0.2s;
+  background: rgba(var(--ink-rgb), 0.1); color: var(--text); transition: background-color 0.2s;
 }
 .search-clear[hidden] { display: none; }
-.search-clear:hover { background: rgba(255, 255, 255, 0.2); }
+.search-clear:hover { background: rgba(var(--ink-rgb), 0.2); }
 .search-clear:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .search-clear svg { width: 14px; height: 14px; }
 
@@ -41,9 +41,9 @@
 .srch-filters .pill { min-height: 36px; padding: 0 14px; font-size: 14px; }
 .srch-n {
   display: inline-block; min-width: 1.6em; margin-inline-start: 2px; padding: 0 6px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12); font-size: 12px; line-height: 1.6; text-align: center;
+  background: rgba(var(--ink-rgb), 0.12); font-size: 12px; line-height: 1.6; text-align: center;
 }
-.pill[aria-pressed="true"] .srch-n { background: rgba(12, 11, 17, 0.15); }
+.pill[aria-pressed="true"] .srch-n { background: rgba(var(--bg-rgb), 0.15); }
 
 /* Meilleur résultat : bandeau compact (vignette 16:9, titre, méta, synopsis sur deux lignes, bouton). */
 .srch-best {

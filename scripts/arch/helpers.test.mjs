@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
   assertExactRatchet,
   countLines,
+  countRawColors,
   evaluateRatchet,
   extractLocalStorageKeys,
   extractStaticImports,
@@ -409,4 +410,15 @@ test('hasNetworkCall: calls count, port method signatures do not', () => {
   assert.equal(hasNetworkCall('type S = { fetch(forwarded: Request): Promise<Response> }'), false);
   assert.equal(hasNetworkCall('deps.fetch(url)'), false);
   assert.equal(hasNetworkCall('const f = deps.fetch ?? platform().http.fetch'), false);
+});
+
+test('countRawColors: counts literal colors in declarations, not selectors, comments or tokens', () => {
+  const css = `/* #fff en commentaire */
+:root { --bg: #0c0b11; --ink-rgb: 255, 255, 255; }
+#app .card { color: #fff; background: rgba(0, 0, 0, 0.5); border: 1px solid var(--line); }
+.x{fill:white;box-shadow:0 0 0 1px rgba(var(--ink-rgb), 0.1), 0 2px hsl(200 50% 50%)}
+.y:hover { color: var(--text); white-space: nowrap; }`;
+  assert.equal(countRawColors(css, { tokensFile: true }), 4);
+  assert.equal(countRawColors(css), 5);
+  assert.equal(countRawColors('.a { color: rgba(var(--accent-rgb), .2); }'), 0);
 });

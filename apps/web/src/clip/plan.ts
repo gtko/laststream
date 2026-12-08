@@ -135,9 +135,9 @@ export function wrapLines(text: string, maxWidth: number, measure: (s: string) =
     if (line) out.push(line);
   }
   if (out.length <= maxLines) return out;
-  const kept = out.slice(0, maxLines);
-  kept[maxLines - 1] = kept[maxLines - 1].replace(/\s*\S*$/, '') + '…';
-  return kept;
+  const kept = out.slice(0, maxLines - 1);
+  const last = out[maxLines - 1] ?? '';
+  return [...kept, last.replace(/\s*\S*$/, '') + '…'];
 }
 
 /** Codes de langue à deux lettres → codes ISO 639-2 des pistes (MKV, MP4). */

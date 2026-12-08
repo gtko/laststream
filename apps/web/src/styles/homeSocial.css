@@ -20,8 +20,8 @@
 
 .hsr-img { flex: none; width: 64px; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: var(--surface-2); }
 .hsr-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hsr-img.no-img span { padding: 4px; font-size: 10px; font-weight: 700; line-height: 1.2; text-align: center; color: #fff; overflow-wrap: anywhere; }
-.hsr-av, .hsr-who { flex: none; width: 28px; height: 28px; margin-inline-start: -8px; border-radius: 50%; border: 2px solid var(--surface); box-sizing: border-box; display: inline-grid; place-items: center; font-size: 11px; font-weight: 600; color: #fff; }
+.hsr-img.no-img span { padding: 4px; font-size: 10px; font-weight: 700; line-height: 1.2; text-align: center; color: var(--text-hi); overflow-wrap: anywhere; }
+.hsr-av, .hsr-who { flex: none; width: 28px; height: 28px; margin-inline-start: -8px; border-radius: 50%; border: 2px solid var(--surface); box-sizing: border-box; display: inline-grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--text-hi); }
 .hsr-who { background: #3b3750; margin-inline-start: 0; }
 .hsr-stack { display: inline-flex; padding-inline-start: 8px; }
 
@@ -53,7 +53,7 @@
 .cont-mark {
   position: absolute; z-index: 6; bottom: 6px; left: clamp(11px, var(--p, 0%), calc(100% - 11px)); transform: translateX(-50%);
   width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--bg); pointer-events: none;
-  display: grid; place-items: center; font-size: 10px; font-weight: 700; line-height: 1; color: #fff;
+  display: grid; place-items: center; font-size: 10px; font-weight: 700; line-height: 1; color: var(--text-hi);
 }
 
 /* ---------- Accueil mobile (moins de 768 px) : carte « regarde en ce moment » ---------- */

@@ -589,9 +589,9 @@ describe('interface portée', () => {
   it('affiche les réglages lastAddon', async () => {
     document.getElementById('modal-close')!.click();
     location.hash = '#/settings';
-    await settle(300);
+    // Attendre la page plutôt qu'un délai fixe : sous couverture, la CI peut mettre plus de 300 ms à l'afficher.
+    await vi.waitFor(() => expect(document.querySelector('#detail .set-page')).not.toBeNull(), { timeout: 5000 });
     const page = document.querySelector('#detail .set-page')!;
-    expect(page).not.toBeNull();
     expect(page.querySelector('input[name="base"]')).not.toBeNull();
     // Les clés des services se règlent dans l'administration : plus aucun champ de clé dans les réglages.
     expect(page.querySelector('input[name^="svc."]')).toBeNull();

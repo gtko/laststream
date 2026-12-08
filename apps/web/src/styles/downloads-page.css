@@ -9,12 +9,12 @@
   min-height: 300px;
 }
 .dl-hero.is-na { opacity: 0.55; }
-.dl-hero-bg { position: absolute; inset: 0; z-index: -1; background: linear-gradient(135deg, #2b2440, #15121d); }
+.dl-hero-bg { position: absolute; inset: 0; z-index: -1; background: linear-gradient(135deg, var(--surface-3), var(--surface-low)); }
 .dl-hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; opacity: 0.55; }
 .dl-hero-bg::after {
   content: ''; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(12, 11, 17, 0.96) 0%, rgba(12, 11, 17, 0.82) 45%, rgba(12, 11, 17, 0.45) 100%),
-    linear-gradient(0deg, rgba(12, 11, 17, 0.85) 0%, transparent 55%);
+  background: linear-gradient(90deg, rgba(var(--bg-rgb), 0.96) 0%, rgba(var(--bg-rgb), 0.82) 45%, rgba(var(--bg-rgb), 0.45) 100%),
+    linear-gradient(0deg, rgba(var(--bg-rgb), 0.85) 0%, transparent 55%);
 }
 .dl-hero-main { min-width: 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .dl-hero-k { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
@@ -23,30 +23,30 @@
 .dl-hero.is-paused .dl-hero-k, .dl-hero.is-pending .dl-hero-k { color: var(--muted); text-transform: none; letter-spacing: 0; font-size: 13px; }
 @keyframes dl-pulse { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, currentColor 0%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .dl-hero.is-running .dl-hero-k::before { animation: none; } }
-.dl-hero-t { font-family: var(--ff-title); font-size: 34px; font-weight: 700; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5); }
+.dl-hero-t { font-family: var(--ff-title); font-size: 34px; font-weight: 700; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; text-shadow: 0 2px 18px rgba(var(--shade-rgb), 0.5); }
 .dl-hero-t span { color: var(--muted); font-size: 0.62em; font-weight: 600; white-space: nowrap; }
 .dl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .dl-chips:empty { display: none; }
-.dl-chip { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--soft, var(--text)); background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.08); white-space: nowrap; }
+.dl-chip { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--soft, var(--text)); background: rgba(var(--ink-rgb), 0.1); border: 1px solid rgba(var(--ink-rgb), 0.08); white-space: nowrap; }
 .dl-chip.is-q { background: var(--accent); border-color: transparent; color: var(--on-accent); }
 .dl-file { max-width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dl-hero-prog { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-.dl-hero-prog .dl-bar { max-width: none; height: 8px; border-radius: 4px; margin: 0; background: rgba(255, 255, 255, 0.12); }
+.dl-hero-prog .dl-bar { max-width: none; height: 8px; border-radius: 4px; margin: 0; background: rgba(var(--ink-rgb), 0.12); }
 .dl-hero-pct { font-size: 14px; color: var(--muted); }
 .dl-hero-pct b { color: var(--text); font-size: 18px; margin-inline-end: 6px; }
 .dl-stats { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
-.dl-stat { min-width: 0; padding: 10px 12px; border-radius: 12px; background: rgba(12, 11, 17, 0.55); border: 1px solid rgba(255, 255, 255, 0.06); backdrop-filter: blur(6px); }
+.dl-stat { min-width: 0; padding: 10px 12px; border-radius: 12px; background: rgba(var(--bg-rgb), 0.55); border: 1px solid rgba(var(--ink-rgb), 0.06); backdrop-filter: blur(6px); }
 .dl-stat dt { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
 .dl-stat dd { margin: 4px 0 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dl-stat dd[data-dl-stat="where"] { font-size: 13px; font-weight: 600; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
 .dl-hero-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .dl-hero-btn, .dl-reveal { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 .dl-hero-btn svg, .dl-reveal svg { width: 18px; height: 18px; }
-.dl-hero-btn:not(.btn-primary):not(.btn-ghost) { background: rgba(255, 255, 255, 0.16); color: var(--text); }
+.dl-hero-btn:not(.btn-primary):not(.btn-ghost) { background: rgba(var(--ink-rgb), 0.16); color: var(--text); }
 .dl-hero-acts .btn:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 
 /* Graphe du débit (dernière minute) */
-.dl-graph { align-self: end; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px; background: rgba(12, 11, 17, 0.62); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); }
+.dl-graph { align-self: end; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px; background: rgba(var(--bg-rgb), 0.62); border: 1px solid rgba(var(--ink-rgb), 0.08); backdrop-filter: blur(8px); }
 .dl-graph-h, .dl-graph-f { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--dim); }
 .dl-graph-h span { font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .dl-graph-h b { font-size: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -69,7 +69,7 @@
 .dl-speed:empty { display: none; }
 .dl-order { display: flex; flex-direction: column; gap: 4px; flex: none; }
 .dl-order .dl-ibtn { width: 32px; height: 32px; border-radius: 8px; background: none; color: var(--muted); }
-.dl-order .dl-ibtn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+.dl-order .dl-ibtn:hover:not(:disabled) { background: rgba(var(--ink-rgb), 0.1); color: var(--text); }
 .dl-order .dl-ibtn:disabled { opacity: 0.25; cursor: default; }
 .dl-order .dl-ibtn svg { width: 18px; height: 18px; }
 .dl-row.is-done .dl-poster { width: 44px; height: 66px; }
