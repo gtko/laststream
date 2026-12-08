@@ -213,6 +213,7 @@ export class DownloadManager {
   /** Ajoute un téléchargement. Idempotent : un identifiant déjà présent renvoie l'item existant, sans contrôle de quota. */
   async enqueue(req: EnqueueRequest): Promise<DownloadItem> {
     const [item] = await this.enqueueMany([req]);
+    if (!item) throw new DownloadError('content', false);
     return item;
   }
 

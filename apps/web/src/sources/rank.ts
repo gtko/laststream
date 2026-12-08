@@ -168,6 +168,15 @@ export function recommend(views: readonly SourceView[], bwKbps: number | null, p
   return { ...rec, ...(atCap ? { atCap } : {}), ...(capped.hidden === 0 ? {} : { reason: t('{reason} · plafond {label}', { reason: rec.reason, label }) }) };
 }
 
+/** Mention de la façon dont le navigateur lira la source (lecture directe, son décodé par l’app, conversion…). */
+function playbackNote(view: SourceView): string {
+  if (view.web === 'direct') return ' ' + t('· lecture directe');
+  if (view.appAudio === 'app') return ' ' + t('· son décodé par l’app');
+  if (view.appAudio === 'unsupported') return ' ' + t('· sans son (DTS)');
+  if (view.convert === 'video') return ' ' + t('· avec réencodage vidéo');
+  return view.web === 'convert' ? ' ' + t('· avec conversion audio') : '';
+}
+
 /** Choix parmi des sources lisibles déjà filtrées par le plafond de résolution. */
 function recommendPool(playable: readonly SourceView[], bwKbps: number | null, preferred: Lang, opts: RecommendOptions): Recommendation | null {
   if (!playable.length) return null;
@@ -186,19 +195,21 @@ function recommendPool(playable: readonly SourceView[], bwKbps: number | null, p
       const pool = withLang.length ? withLang : [...fitting].sort(webOrder);
       const aac = opts.preferAac ? aacInstead(pool) : null;
       const view = aac ?? pool[0];
+      if (!view) return null;
       const fallback = withLang.length ? false : playable.some(langOk) ? 'vf-too-heavy' : 'no-vf';
       const soundNote = aac ? ' ' + t('· son AAC plutôt que Dolby') : '';
-      return { view, languageFallback: fallback !== false, reason: recommendationReason(view, bwKbps, preferred, fallback) + (view.web === 'direct' ? ' ' + t('· lecture directe') : view.appAudio === 'app' ? ' ' + t('· son décodé par l’app') : view.appAudio === 'unsupported' ? ' ' + t('· sans son (DTS)') : view.convert === 'video' ? ' ' + t('· avec réencodage vidéo') : view.web === 'convert' ? ' ' + t('· avec conversion audio') : '') + soundNote };
+      return { view, languageFallback: fallback !== false, reason: recommendationReason(view, bwKbps, preferred, fallback) + playbackNote(view) + soundNote };
     }
   } else {
     const streams = playable.map((v) => v.stream);
     const pick = pickAutoplay(streams, bwKbps, preferred, opts.alsoAccept);
-    if (pick) {
-      const view = playable[streams.indexOf(pick.stream)];
+    const view = pick && playable[streams.indexOf(pick.stream)];
+    if (pick && view) {
       return { view, languageFallback: pick.languageFallback, reason: recommendationReason(view, bwKbps, preferred, pick.languageFallback ? pick.fallbackReason ?? 'no-vf' : false) };
     }
   }
-  const lightest = [...playable].sort((a, b) => (a.bitrateKbps ?? Infinity) - (b.bitrateKbps ?? Infinity) || b.score - a.score)[0];
+  const lighter = (a: SourceView, b: SourceView): number => (a.bitrateKbps ?? Infinity) - (b.bitrateKbps ?? Infinity) || b.score - a.score;
+  const lightest = playable.reduce((best, v) => (lighter(v, best) < 0 ? v : best));
   const usable = budget === Infinity ? 0 : Math.round(budget / 1000);
   return { view: lightest, languageFallback: !lightest.hasFrench, reason: t('Aucune source ne tient dans ta connexion{v} : la moins lourde est proposée', { v: (usable ? ' ' + t('({usable} Mb/s utiles)', { usable }) : '') }) };
 }

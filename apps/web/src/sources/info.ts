@@ -165,9 +165,10 @@ function providerOf(info: LastStreamInfo | null, text: string): string {
   if (info?.provider) return info.provider;
   const m = PROVIDERS.exec(text);
   if (!m) return '';
-  const k = m[1].toLowerCase().replace('-', '');
+  const found = m[1] ?? '';
+  const k = found.toLowerCase().replace('-', '');
   const names: Record<string, string> = { alldebrid: 'AllDebrid', realdebrid: tr('Real-Debrid'), premiumize: 'Premiumize', torbox: 'TorBox', debridlink: tr('Debrid-Link'), offcloud: tr('Offcloud') };
-  return names[k] ?? m[1];
+  return names[k] ?? found;
 }
 
 /** Hôtes des trackers d'un stream torrent (`sources: ['tracker:udp://x:80', …]`). */
@@ -193,7 +194,7 @@ export function originsOf(info: LastStreamInfo | null, stream: Stream): Origin[]
   let list: Origin[] = [];
   if (info?.origins?.length) list = info.origins.map((o) => ({ ...o }));
   else if (typeof stream.name === 'string') {
-    const first = stream.name.split('\n')[0].trim();
+    const first = (stream.name.split('\n')[0] ?? '').trim();
     if (first) list = [{ kind: 'addon', name: first }];
   }
   const seen = new Set<string>();
