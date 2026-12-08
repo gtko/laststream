@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.158 – 2026-12-08
+
+- README : mise à jour globale, offre cloud « bientôt » sans prix (#198) — @gtko
+- Remet les garde-fous d'architecture au vert après l'espace TV / Streaming (#191) — @gtko
+- Cœur pur : plus aucune exception (horloge, minuteries, crypto sortis du cœur) (#188) — @gtko
+- Bandeau d'accueil : note détaillée comme sur la fiche (#185) — @gtko
+- Documentaires : n'afficher que ceux qu'une extension propose (#179) — @gtko
+
+## v1.0.157 – 2026-12-08
+
+- Héritage : modules Node dans platform/node, clés du stockage local migrées (16 → 0) (#194) — @gtko
+
 ## v1.0.156 – 2026-12-08
 
 - TV et Streaming : galerie du direct, chaîne qui tourne, replay, avatars, recherche de chaînes, lecteurs, reprise (#187) — @gtko

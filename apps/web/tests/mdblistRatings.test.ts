@@ -158,7 +158,9 @@ describe('notes MDBList à la demande', () => {
     await new Promise((r) => setTimeout(r, 550)); // 500 ms de survol stable
     await settle(() => mdbFor(9301) === 1);
     expect(mdbCalls).toEqual(['mdblist/movie/tt9301']);
-    expect(document.querySelector('#app .hero-slide.is-current .rates-hero')?.innerHTML).toContain('rate-sum');
+    // Notes reçues : le bloc détaillé de la fiche (anneau, appréciation, « Détail ») remplace la puce.
+    await settle(() => !!document.querySelector('#app .hero-slide.is-current .rates-hero .score-sum'));
+    expect(document.querySelector('#app .hero-slide.is-current .rates-hero .ss-ring')).not.toBeNull();
   });
 
   it('mise en avant d’un titre unique (profil enfant) : ses notes ne partent qu’après un survol stable', async () => {
@@ -172,7 +174,9 @@ describe('notes MDBList à la demande', () => {
     await new Promise((r) => setTimeout(r, 550));
     await settle(() => mdbFor(9401) === 1);
     expect(mdbFor(9401)).toBe(1);
-    expect(document.querySelector('#app .rates-hero')?.innerHTML).toContain('rate-sum');
+    // Notes reçues : le bloc détaillé de la fiche (anneau, appréciation, « Détail ») remplace la puce.
+    await settle(() => !!document.querySelector('#app .rates-hero .score-sum'));
+    expect(document.querySelector('#app .rates-hero .ss-ring')).not.toBeNull();
   });
 });
 
