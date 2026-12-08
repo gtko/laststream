@@ -56,6 +56,14 @@ describe('searchDub', () => {
   });
 });
 
+describe('searchDub en anglais', () => {
+  it('cherche le doublage de la langue de l’attente', async () => {
+    resolveImdbId.mockResolvedValue({ imdb: 'tt1' });
+    const streams = vi.fn(async () => res([{ name: 'Show S02E08 VFF' }, { name: 'Show S02E08 English Dub 1080p' }]));
+    expect(await searchDub({ ...w, lang: 'en' }, { streams, device: vi.fn(), wait: vi.fn() })).toBe('EN');
+  });
+});
+
 describe('passage avec les vraies dépendances', () => {
   beforeEach(() => { localStorage.clear(); fetchStreamsResult.mockReset(); resolveImdbId.mockResolvedValue({ imdb: 'tt1' }); });
 

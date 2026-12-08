@@ -14,6 +14,8 @@ export interface VfWatch {
   episode: number;
   /** Vrai : après cet épisode, on attend le suivant (toute la série). */
   series: boolean;
+  /** Langue du doublage attendu (`fr`, `en`, `es`, `de`, `it`) ; absente = `fr` (premières attentes). */
+  lang?: string;
   addedAt: number;
   /** Dernière vérification des sources (ms). */
   checkedAt?: number;
@@ -27,9 +29,14 @@ export interface VfFound {
   episode: number;
   /** Jour où la VF a été repérée (AAAA-MM-JJ, heure locale). */
   date: string;
-  /** Étiquette de la copie trouvée (« VFF », « MULTI »…). */
+  /** Étiquette de la copie trouvée (« VFF », « MULTI », « EN »…). */
   tag: string;
+  /** Langue du doublage (absente = `fr`). */
+  lang?: string;
 }
+
+/** Langues de doublage que les noms de copies permettent de reconnaître (parseur de @laststream/protocol). */
+export const DUB_LANGS: readonly string[] = ['fr', 'en', 'es', 'de', 'it'];
 
 const WATCH_KEY = 'laststream.vfwatch.';
 const FOUND_KEY = 'laststream.vffound.';

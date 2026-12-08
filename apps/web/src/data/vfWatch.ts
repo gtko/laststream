@@ -1,7 +1,8 @@
 /*
- * « Prévenir quand la VF sort » : vérifie, depuis l'appareil, si une copie en français (doublage) d'un épisode attendu
- * est apparue dans les extensions de l'utilisateur. Aucune date de doublage n'existe en source gratuite (TMDB n'en a pas) :
- * on regarde donc les copies elles-mêmes (« VFF », « TRUEFRENCH », « MULTI »…), comme à l'ouverture d'une fiche.
+ * « Prévenir quand la VF sort » : vérifie, depuis l'appareil, si une copie doublée dans la langue audio du profil (VF pour
+ * le français) d'un épisode attendu est apparue dans les extensions de l'utilisateur. Aucune date de doublage n'existe en
+ * source gratuite (TMDB n'en a pas) : on regarde donc les copies elles-mêmes (« VFF », « MULTI », « English »…), comme à
+ * l'ouverture d'une fiche.
  * Règles : jamais le débrideur (les addons interrogés depuis l'appareil le sont sans clé, comme pour les documentaires),
  * jamais de relais, une recherche par épisode attendu toutes les 12 h au plus, quand l'app est ouverte.
  * Chargé à la demande : n'alourdit pas le démarrage.
@@ -45,10 +46,27 @@ export function frenchDubTag(stream: Stream): string | null {
   return parsed.languages.includes('multi') ? 'MULTI' : 'VF';
 }
 
-/** Première copie doublée en français d'une liste. */
-export function firstDub(streams: readonly Stream[]): string | null {
+/** « English Sub », « ESP SUBS », « German Subbed » : sous-titres dans cette langue, pas un doublage. */
+const LANG_SUBS = /\b(?:english|eng|spanish|esp|castellano|latino|german|deutsch|ger|italian|ita)[\s._-]*sub(?:s|bed|titles?)?\b/i;
+
+/**
+ * Étiquette d'une copie doublée dans la langue voulue, ou null. Français : variantes VFF, VFQ, MULTI… (voir frenchDubTag) ;
+ * autres langues : langue annoncée dans le nom (« English », « ESP », « German »…), hors mentions de sous-titres.
+ */
+export function dubTag(stream: Stream, lang: string): string | null {
+  if (lang === 'fr') return frenchDubTag(stream);
+  const text = streamText(stream);
+  const info = getLaststream(stream);
+  if (info?.languageFallback === true) return null;
+  const languages: string[] = info ? info.languages : parseLanguages(text).languages;
+  if (!languages.includes(lang) || LANG_SUBS.test(text) || MULTI_SUBS.test(text)) return null;
+  return lang.toUpperCase();
+}
+
+/** Première copie doublée dans la langue voulue (français par défaut). */
+export function firstDub(streams: readonly Stream[], lang = 'fr'): string | null {
   for (const s of streams) {
-    const tag = frenchDubTag(s);
+    const tag = dubTag(s, lang);
     if (tag) return tag;
   }
   return null;
@@ -96,7 +114,7 @@ export async function checkOne(w: VfWatch, deps: VfCheckDeps): Promise<{ keep: V
   const tag = await deps.dubOf(w);
   if (tag === undefined) return { keep: w, found: null };
   if (tag === null) return { keep: { ...w, checkedAt: deps.now() }, found: null };
-  const found: VfFound = { key: w.key, title: w.title, poster: w.poster, season: w.season, episode: w.episode, date: today, tag };
+  const found: VfFound = { key: w.key, title: w.title, poster: w.poster, season: w.season, episode: w.episode, date: today, tag, ...(w.lang ? { lang: w.lang } : {}) };
   if (!w.series) return { keep: null, found };
   const next = nextEpisode(canon, w.season, w.episode, today);
   // Fin connue de la série : l'attente s'arrête avec ce dernier épisode.
@@ -145,24 +163,25 @@ export function runVfChecks(deps: VfCheckDeps = defaultDeps(), force?: string): 
 /** Recherche de l'épisode : lastAddon, puis les addons à interroger depuis l'appareil (sans clé de débrideur). */
 export async function searchDub(w: VfWatch, deps: { streams: (imdb: string, w: VfWatch) => Promise<StreamsResult>; device: (t: DeviceTarget[]) => Promise<Stream[]>; wait: (ms: number) => Promise<void> }): Promise<string | null | undefined> {
   const id = w.key.slice(3);
+  const lang = w.lang ?? 'fr';
   const found = await resolveImdbId('tv', id);
   if (!found.imdb) return found.failed ? undefined : null;
   let res = await deps.streams(found.imdb, w);
-  let tag = firstDub(res.streams);
+  let tag = firstDub(res.streams, lang);
   if (tag) return tag;
   const targets = (res.deviceFetch ?? []).flatMap((t) => {
     const url = keylessStreamUrl(t.url);
     return url ? [{ addonId: t.addonId, url }] : [];
   });
   if (targets.length) {
-    tag = firstDub(await deps.device(targets));
+    tag = firstDub(await deps.device(targets), lang);
     if (tag) return tag;
   }
   // Indexeurs encore en cours côté serveur : un second regard quelques secondes plus tard.
   if (res.pending.length) {
     await deps.wait(6_000);
     res = await deps.streams(found.imdb, w);
-    tag = firstDub(res.streams);
+    tag = firstDub(res.streams, lang);
     if (tag) return tag;
   }
   return null;

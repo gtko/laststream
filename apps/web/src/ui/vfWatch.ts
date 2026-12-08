@@ -3,8 +3,9 @@
  * bandeau « VF attendue » et sorties VF du Calendrier, vérifications périodiques quand l'app est ouverte, annonce quand
  * une VF est trouvée. La recherche elle-même (data/vfWatch.ts) est chargée à la demande.
  */
-import { addWatch, removeWatch, vfCalendarEvents, vfFound, vfWatches, watchOf, type VfFound } from '../data/vfWatchStore';
+import { addWatch, DUB_LANGS, removeWatch, vfCalendarEvents, vfFound, vfWatches, watchOf, type VfFound } from '../data/vfWatchStore';
 import { userStore } from '../data/userStore';
+import { getLangPrefs } from '../data/langPrefs';
 import { episodeLabel } from '../data/calendar';
 import { toast } from './dom.js';
 import { ICON } from './icons.js';
@@ -13,11 +14,26 @@ import { esc } from './util.js';
 import { t as tr } from '../i18n';
 
 type VfModule = typeof import('../data/vfWatch');
-interface EpisodeMeta { key: string; title: string; poster?: string; season: number; episode: number }
+interface EpisodeMeta { key: string; title: string; poster?: string; season: number; episode: number; lang: string }
 interface CtxItem { id: string; label: string; icon: string; run: () => void }
 interface CtxTarget { kind: string; key?: string; inContinue?: boolean; season?: number; episode?: number; model?: { type?: string; key: string; name: string; posterPath?: string } | null }
 
 const profileId = (): string => userStore.currentProfile()?.id || 'default';
+
+/** Langue de doublage à attendre : la langue audio principale du profil, si les noms de copies permettent de la reconnaître. */
+export function wantedDubLang(): string | null {
+  const audio = getLangPrefs().audio;
+  return DUB_LANGS.includes(audio) ? audio : null;
+}
+
+/** « VF », « version anglaise »… : nom du doublage dans les messages. */
+export function dubName(lang = 'fr'): string {
+  if (lang === 'en') return tr('version anglaise');
+  if (lang === 'es') return tr('version espagnole');
+  if (lang === 'de') return tr('version allemande');
+  if (lang === 'it') return tr('version italienne');
+  return tr('VF');
+}
 /** Premier passage après le lancement, puis toutes les 3 h tant que l'app est ouverte (chaque épisode : 12 h au plus souvent). */
 const FIRST_RUN_MS = 30_000;
 const RUN_EVERY_MS = 3 * 3_600_000;
@@ -45,13 +61,13 @@ function openEpisode(f: VfFound): void {
 /** Une VF trouvée : message dans l'app avec « Regarder », et notification système si l'app est en arrière-plan. */
 export function announce(f: VfFound): void {
   const ep = episodeLabel(f.season, f.episode);
-  const msg = tr('{title} {ep} est sorti en VF ({tag})', { title: f.title, ep, tag: f.tag });
+  const msg = tr('{title} {ep} est sorti en {v} ({tag})', { title: f.title, ep, v: dubName(f.lang), tag: f.tag });
   changed();
   toast(msg, { ms: 10000, action: { label: tr('Regarder'), run: () => openEpisode(f) } });
   const N = globalThis.Notification;
   if (typeof N !== 'function' || N.permission !== 'granted' || !document.hidden) return;
   try {
-    const n = new N(tr('VF disponible'), { body: msg, icon: '/icons/icon-192.png', tag: 'laststream-vf-' + f.key + '-' + f.season + '-' + f.episode });
+    const n = new N(tr('Doublage disponible'), { body: msg, icon: '/icons/icon-192.png', tag: 'laststream-vf-' + f.key + '-' + f.season + '-' + f.episode });
     n.onclick = () => {
       try { globalThis.focus(); } catch { /* fenêtre déjà au premier plan */ }
       location.hash = '#/calendar';
@@ -75,11 +91,11 @@ function askNotify(): void {
 
 /** Active l'attente de la VF à partir de cet épisode, puis les suivants ; vérifie tout de suite. */
 export function startWatch(meta: EpisodeMeta): boolean {
-  const ok = addWatch(profileId(), { key: meta.key, title: meta.title, poster: meta.poster || '', season: meta.season, episode: meta.episode, series: true }, Date.now());
-  if (!ok) { toast(tr('Trop d’épisodes en attente de VF : retires-en un depuis le Calendrier')); return false; }
+  const ok = addWatch(profileId(), { key: meta.key, title: meta.title, poster: meta.poster || '', season: meta.season, episode: meta.episode, series: true, lang: meta.lang }, Date.now());
+  if (!ok) { toast(tr('Trop d’épisodes en attente de doublage : retires-en un depuis le Calendrier')); return false; }
   askNotify();
   const ep = episodeLabel(meta.season, meta.episode);
-  toast(tr('On te prévient quand {ep} sort en VF, puis les suivants. Tu le verras aussi dans le Calendrier.', { ep }), {
+  toast(tr('On te prévient quand {ep} sort en {v}, puis les suivants. Tu le verras aussi dans le Calendrier.', { ep, v: dubName(meta.lang) }), {
     ms: 8000,
     action: { label: tr('Seulement cet épisode'), run: () => onlyThisEpisode(meta.key, ep) },
   });
@@ -97,15 +113,20 @@ function onlyThisEpisode(key: string, ep: string): void {
 
 function stopWatch(key: string): void {
   removeWatch(profileId(), key);
-  toast(tr('Tu ne seras plus prévenu de la VF de ce titre'));
+  toast(tr('Tu ne seras plus prévenu du doublage de ce titre'));
   changed();
 }
 
-/** Entrée du menu pour un épisode d'une série : attendre sa VF, ou ne plus attendre si la série est déjà attendue. */
-function itemFor(meta: EpisodeMeta): CtxItem[] {
+/**
+ * Entrée du menu pour un épisode d'une série : attendre son doublage dans la langue audio du profil, ou ne plus attendre si
+ * la série est déjà attendue. Rien quand la langue principale est la VO ou une langue que les noms de copies ne disent pas.
+ */
+function itemFor(meta: Omit<EpisodeMeta, 'lang'>): CtxItem[] {
   const w = watchOf(profileId(), meta.key);
-  if (w) return [{ id: 'vfwatch', label: tr('Ne plus attendre la VF ({ep})', { ep: episodeLabel(w.season, w.episode) }), icon: ICON.bellOn, run: () => stopWatch(meta.key) }];
-  return [{ id: 'vfwatch', label: tr('Prévenir quand la VF sort'), icon: ICON.bell, run: () => { startWatch(meta); } }];
+  if (w) return [{ id: 'vfwatch', label: tr('Ne plus attendre la {v} ({ep})', { v: dubName(w.lang), ep: episodeLabel(w.season, w.episode) }), icon: ICON.bellOn, run: () => stopWatch(meta.key) }];
+  const lang = wantedDubLang();
+  if (!lang) return [];
+  return [{ id: 'vfwatch', label: tr('Prévenir quand la {v} sort', { v: dubName(lang) }), icon: ICON.bell, run: () => { startWatch({ ...meta, lang }); } }];
 }
 
 /** Entrées du menu contextuel : épisode d'une fiche de série, carte « Reprendre la lecture » d'une série. */
@@ -124,7 +145,7 @@ export function vfCtxItems(t: CtxTarget): CtxItem[] {
 
 // ---------- Calendrier ----------
 
-/** Sorties VF du mois pour le Calendrier. */
+/** Doublages trouvés dans le mois, pour le Calendrier. */
 export const vfMonthEvents = (from: string, to: string): ReturnType<typeof vfCalendarEvents> => vfCalendarEvents(vfFound(profileId()), from, to);
 
 /** Sorties du mois, avec les VF trouvées ajoutées (même forme que les sorties des suivis). */
@@ -140,10 +161,10 @@ export const vfNothing = (): boolean => !vfWatches(profileId()).length && !vfFou
 export function vfWaitingHTML(): string {
   const list = vfWatches(profileId());
   if (!list.length) return '';
-  return '<section class="cal-vf" aria-labelledby="cal-vf-h" data-nav><h2 id="cal-vf-h">' + tr('VF attendue') + '</h2>' +
-    '<p class="cal-vf-sub">' + tr('Aucune date de doublage n’est publiée : l’app vérifie tes sources toutes les 12 h et inscrit ici le jour où la VF apparaît.') + '</p>' +
-    '<ul>' + list.map((w) => '<li><span class="cal-vf-t"><b>' + esc(w.title) + '</b> ' + esc(episodeLabel(w.season, w.episode)) + (w.series ? ' ' + tr('et les suivants') : '') + '</span>' +
-      '<button type="button" class="cal-vf-x" data-vfstop="' + esc(w.key) + '" aria-label="' + esc(tr('Ne plus attendre la VF :') + ' ' + w.title) + '">' + ICON.close + '</button></li>').join('') + '</ul></section>';
+  return '<section class="cal-vf" aria-labelledby="cal-vf-h" data-nav><h2 id="cal-vf-h">' + tr('Doublages attendus') + '</h2>' +
+    '<p class="cal-vf-sub">' + tr('Aucune date de doublage n’est publiée : l’app vérifie tes sources toutes les 12 h et inscrit ici le jour où le doublage apparaît.') + '</p>' +
+    '<ul>' + list.map((w) => '<li><span class="cal-vf-t"><b>' + esc(w.title) + '</b> ' + esc(episodeLabel(w.season, w.episode)) + (w.series ? ' ' + tr('et les suivants') : '') + ' · ' + esc(dubName(w.lang)) + '</span>' +
+      '<button type="button" class="cal-vf-x" data-vfstop="' + esc(w.key) + '" aria-label="' + esc(tr('Ne plus attendre le doublage :') + ' ' + w.title) + '">' + ICON.close + '</button></li>').join('') + '</ul></section>';
 }
 
 /** Clic sur la croix d'un épisode attendu (bandeau du Calendrier). */

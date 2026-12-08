@@ -1,6 +1,6 @@
 // « Prévenir quand la VF sort » : détection d'une copie doublée, épisode suivant, passages de vérification, stockage.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkOne, dueWatches, CHECK_EVERY_MS, firstDub, frenchDubTag, MAX_PER_RUN, nextEpisode, notAiredYet, runVfChecks, type VfCheckDeps } from '../src/data/vfWatch';
+import { checkOne, dubTag, dueWatches, CHECK_EVERY_MS, firstDub, frenchDubTag, MAX_PER_RUN, nextEpisode, notAiredYet, runVfChecks, type VfCheckDeps } from '../src/data/vfWatch';
 import { addWatch, removeWatch, vfCalendarEvents, vfFound, vfWatches, watchOf, WATCH_MAX, type VfWatch } from '../src/data/vfWatchStore';
 import type { Canon } from '../src/data/series';
 import type { Stream } from '../src/data/stream';
@@ -26,6 +26,20 @@ describe('frenchDubTag', () => {
   it('firstDub renvoie la première copie doublée', () => {
     expect(firstDub([s('A VOSTFR'), s('B FRENCH 1080p WEB')])).toBe('VF');
     expect(firstDub([s('A VOSTFR')])).toBeNull();
+  });
+});
+
+describe('dubTag : autres langues', () => {
+  it('anglais, espagnol, allemand annoncés dans le nom ; sous-titres écartés', () => {
+    expect(dubTag(s('[Anime] Black Clover - 08 English Dub 1080p'), 'en')).toBe('EN');
+    expect(dubTag(s('Show S01E01 1080p WEB SPANISH'), 'es')).toBe('ES');
+    expect(dubTag(s('Show.S01E01.German.DL.1080p'), 'de')).toBe('DE');
+    expect(dubTag(s('Show - 08 [English Sub] 1080p'), 'en')).toBeNull();
+    expect(dubTag(s('Show - 08 1080p MULTi-Subs ENG'), 'en')).toBeNull();
+    expect(dubTag(s('Show S01E01 VOSTFR'), 'en')).toBeNull();
+    expect(dubTag(s('x', info(['en'], { languageFallback: true })), 'en')).toBeNull();
+    expect(dubTag(s('x', info(['it'])), 'it')).toBe('IT');
+    expect(firstDub([s('Show VOSTFR'), s('Show ITALIAN 1080p')], 'it')).toBe('IT');
   });
 });
 
@@ -68,6 +82,8 @@ describe('checkOne', () => {
   it('VF trouvée en mode série : passe à l’épisode suivant', async () => {
     const r = await checkOne(watch(), deps({ dubOf: async () => 'VFF' }));
     expect(r.found).toMatchObject({ season: 1, episode: 1, date: '2026-12-08', tag: 'VFF' });
+    expect(r.found?.lang).toBeUndefined();
+    expect((await checkOne(watch({ lang: 'en' }), deps({ dubOf: async () => 'EN' }))).found?.lang).toBe('en');
     expect(r.keep).toMatchObject({ season: 1, episode: 2 });
     expect(r.keep?.checkedAt).toBeUndefined();
   });

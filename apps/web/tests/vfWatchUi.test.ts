@@ -10,6 +10,9 @@ vi.mock('../src/ui/sources-ui.js', () => ({ openSources: (...a: unknown[]) => op
 const continueWatching = vi.fn(() => [] as Array<Record<string, unknown>>);
 vi.mock('../src/data/userStore', () => ({ userStore: { currentProfile: () => ({ id: 'p1' }), continueWatching: () => continueWatching() } }));
 
+const langPrefs = { audio: 'fr' };
+vi.mock('../src/data/langPrefs', () => ({ getLangPrefs: () => langPrefs }));
+
 const ui = await import('../src/ui/vfWatch');
 const store = await import('../src/data/vfWatchStore');
 
@@ -34,7 +37,7 @@ describe('menu « … »', () => {
   });
 
   it('« Seulement cet épisode » coupe la suite de la série', () => {
-    ui.startWatch({ key: 'tv:1', title: 'T', season: 1, episode: 3 });
+    ui.startWatch({ key: 'tv:1', title: 'T', season: 1, episode: 3, lang: 'fr' });
     const opts = toast.mock.calls[0]?.[1] as { action: { run: () => void } };
     opts.action.run();
     expect(store.watchOf('p1', 'tv:1')?.series).toBe(false);
@@ -57,8 +60,34 @@ describe('menu « … »', () => {
 
   it('liste pleine : message, rien d’ajouté', () => {
     for (let i = 0; i < store.WATCH_MAX; i++) store.addWatch('p1', { key: 'tv:' + (i + 10), title: '', poster: '', season: 1, episode: 1, series: false }, 1);
-    expect(ui.startWatch({ key: 'tv:1', title: 'T', season: 1, episode: 1 })).toBe(false);
+    expect(ui.startWatch({ key: 'tv:1', title: 'T', season: 1, episode: 1, lang: 'fr' })).toBe(false);
     expect(store.watchOf('p1', 'tv:1')).toBeNull();
+  });
+});
+
+describe('autres langues', () => {
+  beforeEach(() => { localStorage.clear(); toast.mockClear(); langPrefs.audio = 'fr'; });
+
+  it('langue audio du profil : anglais attendu, nommé « version anglaise »', () => {
+    langPrefs.audio = 'en';
+    const [item] = ui.vfCtxItems({ kind: 'episode', season: 1, episode: 2, model });
+    expect(item?.label).toBe('Prévenir quand la version anglaise sort');
+    item?.run();
+    expect(store.watchOf('p1', 'tv:73223')?.lang).toBe('en');
+    expect(ui.vfWaitingHTML()).toContain('version anglaise');
+    ui.announce({ key: 'tv:9', title: 'A', poster: '', season: 1, episode: 2, date: '2026-12-10', tag: 'EN', lang: 'en' });
+    expect(toast).toHaveBeenLastCalledWith('A S1 É2 est sorti en version anglaise (EN)', expect.any(Object));
+  });
+
+  it('noms des doublages ; VO ou langue non reconnue : pas d’entrée, mais l’attente existante reste annulable', () => {
+    expect(['fr', 'en', 'es', 'de', 'it', undefined].map((l) => ui.dubName(l))).toEqual(['VF', 'version anglaise', 'version espagnole', 'version allemande', 'version italienne', 'VF']);
+    langPrefs.audio = 'vo';
+    expect(ui.wantedDubLang()).toBeNull();
+    expect(ui.vfCtxItems({ kind: 'episode', season: 1, episode: 2, model })).toEqual([]);
+    store.addWatch('p1', { key: 'tv:73223', title: 'B', poster: '', season: 1, episode: 2, series: true }, 1);
+    expect(ui.vfCtxItems({ kind: 'episode', season: 1, episode: 2, model })[0]?.label).toBe('Ne plus attendre la VF (S1 É2)');
+    langPrefs.audio = 'ja';
+    expect(ui.wantedDubLang()).toBeNull();
   });
 });
 
@@ -70,9 +99,9 @@ describe('Calendrier', () => {
     expect(ui.vfNothing()).toBe(true);
     store.addWatch('p1', { key: 'tv:9', title: 'A <b>', poster: '', season: 2, episode: 8, series: true }, 1);
     const html = ui.vfWaitingHTML();
-    expect(html).toContain('VF attendue');
+    expect(html).toContain('Doublages attendus');
     expect(html).toContain('A &lt;b&gt;');
-    expect(html).toContain('S2 É8 et les suivants');
+    expect(html).toContain('S2 É8 et les suivants · VF');
     document.body.innerHTML = html;
     const changed = vi.fn();
     document.addEventListener(ui.VF_CHANGED, changed);
@@ -106,7 +135,7 @@ describe('annonce et passages', () => {
     vi.stubGlobal('Notification', FakeN);
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
     ui.announce({ key: 'tv:9', title: 'A', poster: '', season: 2, episode: 8, date: '2026-12-10', tag: 'VF' });
-    expect(shown[0]).toMatchObject({ title: 'VF disponible', body: 'A S2 É8 est sorti en VF (VF)' });
+    expect(shown[0]).toMatchObject({ title: 'Doublage disponible', body: 'A S2 É8 est sorti en VF (VF)' });
     shown[0]?.onclick?.();
     expect(location.hash).toBe('#/calendar');
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
