@@ -39,8 +39,9 @@ function sourceLangTag(v: SourceView): string {
   if (v.hasFrench) return 'VF';
   const langs = v.info?.languages ?? [];
   if (langs.includes('multi')) return 'multi';
-  if (langs.includes('original') || langs.length === 0) return 'VO';
-  return 'VO ' + langs[0].toUpperCase();
+  const [first] = langs;
+  if (langs.includes('original') || !first) return 'VO';
+  return 'VO ' + first.toUpperCase();
 }
 
 /** Libellé court d'une source, « VF · 1080p ». Unique source de ce libellé (comparaison avec l'hôte, avis de bascule). */
