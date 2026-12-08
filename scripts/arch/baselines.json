@@ -267,7 +267,7 @@
     "services/core/src/user/store.ts": 1663
   },
   "floors": {
-    "unit-test-files": 691,
+    "unit-test-files": 692,
     "integration-test-files": 20,
     "e2e-steps": 10,
     "fast-check-properties": 11,
@@ -582,7 +582,7 @@
     "services/core/src/lt/meta.ts": 10,
     "services/core/src/lt/music.ts": 2,
     "services/core/src/lt/providers.ts": 5,
-    "services/core/src/lt/router.ts": 1,
+    "services/core/src/lt/routes.ts": 1,
     "services/core/src/lt/rows.ts": 1,
     "services/core/src/lt/skip-community.ts": 2,
     "services/core/src/lt/skip.ts": 2,
@@ -648,19 +648,8 @@
     "services/edge/src/egress-guard.js": 1,
     "services/edge/src/index.js": 3
   },
-  "hexa-core-direct-network": [
-    "services/core/src/lt/libres.ts",
-    "services/core/src/party/backend.ts",
-    "services/core/src/remote/backend.ts",
-    "services/core/src/streaming-proxy.ts",
-    "services/core/src/worker.ts"
-  ],
-  "hexa-core-hono-outside-http": [
-    "services/core/src/admin/maintenance.ts",
-    "services/core/src/config/edge.ts",
-    "services/core/src/lt/router.ts",
-    "services/core/src/metrics/middleware.ts"
-  ],
+  "hexa-core-direct-network": [],
+  "hexa-core-hono-outside-http": [],
   "hexa-web-direct-network": [
     "apps/web/src/downloads/webHttp.ts",
     "apps/web/src/faces/charWorker.ts",
@@ -1276,7 +1265,6 @@
     "packages/protocol/src/dialog.ts": 21,
     "packages/protocol/tests/dialog.test.ts": 9,
     "packages/protocol/tests/social.test.ts": 4,
-    "services/core/src/admin/maintenance.ts": 1,
     "services/core/src/app.ts": 2,
     "services/core/src/engine/group.ts": 6,
     "services/core/src/lt/ai.ts": 1,
@@ -1409,7 +1397,6 @@
     "apps/web/src/ui/words.js",
     "services/core/src/admin/api.ts",
     "services/core/src/admin/data-migration.ts",
-    "services/core/src/admin/maintenance.ts",
     "services/core/src/admin/ops-announcements.ts",
     "services/core/src/admin/ops-platform.ts",
     "services/core/src/admin/routes.ts",
@@ -1418,7 +1405,6 @@
     "services/core/src/billing/config.ts",
     "services/core/src/billing/routes.ts",
     "services/core/src/billing/store.ts",
-    "services/core/src/config/edge.ts",
     "services/core/src/config/secrets.ts",
     "services/core/src/engine/audio.ts",
     "services/core/src/forum/routes.ts",
@@ -1434,7 +1420,6 @@
     "services/core/src/lt/tv.ts",
     "services/core/src/mail/layout.ts",
     "services/core/src/metrics/cache.ts",
-    "services/core/src/metrics/middleware.ts",
     "services/core/src/party/create-room.ts",
     "services/core/src/party/refuse.ts",
     "services/core/src/party/routes.ts",

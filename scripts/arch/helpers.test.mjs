@@ -16,6 +16,7 @@ import {
   findTarjanSCCs,
   findUnpinnedWorkflowActions,
   hasDebridReference,
+  hasNetworkCall,
   hasNpmCiUsage,
   hasProcessEnvUsage,
   hasRuntimeLogic,
@@ -378,4 +379,15 @@ test('findRatchetLoosening: a moved file (git mv) keeps its entries under its ne
   assert.deepEqual(findRatchetLoosening(before, { ...moved, 'mutation-score-floors': {} }, renames), ['mutation-score-floors: - src/a.ts']);
   // « src/engine/ab.ts » ne commence pas par « src/engine/a.ts » suivi d'une espace : intact.
   assert.deepEqual(applyRenames(before, renames).list, ['src/a.ts :: minuterie', 'src/engine/ab.ts :: minuterie']);
+});
+
+test('hasNetworkCall: calls count, port method signatures do not', () => {
+  assert.equal(hasNetworkCall('await fetch(url, { method: "GET" })'), true);
+  assert.equal(hasNetworkCall('fetch(ok ? a : b)'), true);
+  assert.equal(hasNetworkCall('const ws = new WebSocket(u)'), true);
+  assert.equal(hasNetworkCall('new EventSource(u)'), true);
+  assert.equal(hasNetworkCall('interface P { fetch(request: Request): Promise<Response>; }'), false);
+  assert.equal(hasNetworkCall('type S = { fetch(forwarded: Request): Promise<Response> }'), false);
+  assert.equal(hasNetworkCall('deps.fetch(url)'), false);
+  assert.equal(hasNetworkCall('const f = deps.fetch ?? platform().http.fetch'), false);
 });
