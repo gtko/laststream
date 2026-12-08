@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.162 – 2026-12-08
+
+- Typage durci : player/ en .ts (140 → 0 erreurs strictes) (#202) — @gtko
+- Serveur : plus aucune mention d'AllDebrid, textes génériques (5 → 0) (#195) — @gtko
+
 ## v1.0.161 – 2026-12-08
 
 - Page en erreur : revenir à l’accueil (#201) — @gtko
