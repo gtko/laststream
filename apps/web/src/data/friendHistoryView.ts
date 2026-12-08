@@ -32,7 +32,9 @@ export async function enrichHistory(items: readonly HistoryItem[], fetchMeta: Me
   let next = 0;
   const worker = async (): Promise<void> => {
     while (next < jobs.length) {
-      const [key, { kind, id }] = jobs[next++];
+      const job = jobs[next++];
+      if (!job) break;
+      const [key, { kind, id }] = job;
       try {
         const raw = await fetchMeta(kind, id);
         const title = (raw && (raw.title || raw.name)) || '';

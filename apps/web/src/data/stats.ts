@@ -8,6 +8,7 @@
 import { pad2 } from './format';
 import type { WatchedTitle } from './watchedHistory';
 import { t as tr, intlLocale } from '../i18n';
+import { addAt, countAt } from './arrays';
 
 /** Titres détaillés au plus par calcul : le reste est estimé (appels TMDB limités). */
 export const DETAIL_LIMIT = 50;
@@ -116,7 +117,7 @@ export function localDayKey(ts: number): string {
 
 /** Numéro de jour (depuis l'époque, minuit UTC) d'une clé « AAAA-MM-JJ ». Deux jours consécutifs diffèrent de 1. */
 const dayNumber = (key: string): number => {
-  const [y, m, d] = key.split('-').map(Number);
+  const [y = 0, m = 1, d = 1] = key.split('-').map(Number);
   return Date.UTC(y, m - 1, d) / DAY_MS;
 };
 
@@ -166,7 +167,7 @@ export function median(values: readonly number[], fallback: number): number {
   const v = values.filter((x) => x > 0).sort((a, b) => a - b);
   if (!v.length) return fallback;
   const mid = v.length >> 1;
-  return v.length % 2 ? v[mid] : Math.round((v[mid - 1] + v[mid]) / 2);
+  return v.length % 2 ? countAt(v, mid) : Math.round((countAt(v, mid - 1) + countAt(v, mid)) / 2);
 }
 
 /** Tranche de la journée d'une heure locale : 0 matin, 1 après-midi, 2 soirée, 3 nuit. */
@@ -284,8 +285,8 @@ export function computeStats({ titles: all, metas, ratings, now }: StatsInput): 
       const mk = localDayKey(t.lastWatchedAt).slice(0, 7);
       monthMinutes.set(mk, (monthMinutes.get(mk) ?? 0) + minutes);
       const d = new Date(t.lastWatchedAt);
-      weekday[(d.getDay() + 6) % 7] += minutes;
-      dayparts[daypartOf(d.getHours())] += minutes;
+      addAt(weekday, (d.getDay() + 6) % 7, minutes);
+      addAt(dayparts, daypartOf(d.getHours()), minutes);
       if (!lastWatch || t.lastWatchedAt > lastWatch.at) lastWatch = { key: t.key, type: t.type, name: meta?.name ?? null, at: t.lastWatchedAt };
     }
     if (t.type === 'tv' && meta && (!topSeries || t.watched > topSeries.watched || (t.watched === topSeries.watched && minutes > topSeries.minutes))) {

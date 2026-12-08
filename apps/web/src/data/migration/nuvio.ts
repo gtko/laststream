@@ -56,7 +56,7 @@ function episodeOf(o: Record<string, unknown>, sKey: string, eKey: string): Epis
 }
 
 function progressEntry(o: Record<string, unknown>): MigrationItem[] {
-  const id = str(o.parentMetaId) || str(o.videoId).split(':')[0];
+  const id = str(o.parentMetaId) || (str(o.videoId).split(':')[0] ?? '');
   const type = typeOf(o.parentMetaType ?? o.contentType);
   const ref = refOf(o, id);
   const title = str(o.title) || id;

@@ -19,7 +19,7 @@ const refused = (err: unknown): boolean => err instanceof UserApiError && err.co
 const kindOf = (t: 'movie' | 'tv'): MediaKind => (t === 'tv' ? 'series' : 'movie');
 const typeOf = (k: MediaKind): 'movie' | 'tv' => (k === 'series' ? 'tv' : 'movie');
 /** Nombre vu d'après la réponse d'un titre : 1 pour un film vu, épisodes terminés hors saison 0 pour une série. */
-function watchedCountOf(type: string, res: WatchedDto): number {
+function watchedCountOf(type: string | undefined, res: WatchedDto): number {
   if (type !== 'tv') return res.movie ? 1 : 0;
   return (res.episodes ?? []).filter((e) => e.finished !== false && e.season > 0).length;
 }
@@ -34,7 +34,7 @@ const chunkRefs = (list: WatchedRef[], size: number): WatchedRef[][] => {
 /** Chemin d'affiche TMDB (/abc.jpg) depuis l'URL stockée par le serveur ; vide si l'URL n'est pas TMDB. */
 export function posterPathOf(url: string | null): string {
   const m = url ? /\/t\/p\/[^/]+(\/[^/?#]+)$/.exec(url) : null;
-  return m ? m[1] : '';
+  return m?.[1] ?? '';
 }
 export const posterUrlOf = (path: string): string | null => (path ? TMDB_IMG + path : null);
 
@@ -165,10 +165,8 @@ export class ServerUserStore implements UserStore {
    */
   private async resolveImported(items: LibraryItemDto[]): Promise<void> {
     const todo = items.filter((i) => i.tmdbId == null && i.imdbId);
-    let next = 0;
     const worker = async (): Promise<void> => {
-      while (next < todo.length) {
-        const i = todo[next++];
+      for (let i = todo.shift(); i; i = todo.shift()) {
         try {
           const found = await tmdb<any>(`find/${i.imdbId}`, { external_source: 'imdb_id' });
           const hit = i.type === 'series' ? found.tv_results?.[0] : found.movie_results?.[0];
@@ -394,8 +392,8 @@ export class ServerUserStore implements UserStore {
   }
   addToLibrary(entry: Omit<LibraryEntry, 'addedAt'> & { addedAt?: number }): void {
     if (this.inLibrary(`${entry.type}:${entry.id}`)) return;
-    this.library.push({ ...entry, addedAt: entry.addedAt ?? Date.now() });
-    const added = this.library[this.library.length - 1];
+    const added: LibraryEntry = { ...entry, addedAt: entry.addedAt ?? Date.now() };
+    this.library.push(added);
     const key = `${entry.type}:${entry.id}`;
     const pid = this.active.id;
     this.send(putLibrary(pid, kindOf(entry.type), entry.id, { title: entry.title || String(entry.id), poster: posterUrlOf(entry.poster) }).catch((err) => {

@@ -71,7 +71,8 @@ function parseJson(root: Record<string, unknown>): MigrationItem[] {
 
 /** Découpe un CSV (guillemets doublés, virgule ou point-virgule). */
 export function parseCsv(text: string): string[][] {
-  const sep = (text.split('\n', 1)[0].match(/;/g)?.length ?? 0) > (text.split('\n', 1)[0].match(/,/g)?.length ?? 0) ? ';' : ',';
+  const head = text.split('\n', 1)[0] ?? '';
+  const sep = (head.match(/;/g)?.length ?? 0) > (head.match(/,/g)?.length ?? 0) ? ';' : ',';
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = '';

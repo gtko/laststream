@@ -6,7 +6,7 @@ const TOKEN = /^[A-Za-z0-9_-]{16,256}$/;
 export function resetTokenFromLocation(search: string, hash: string, pathname = ''): string {
   const h = /^#\/reset\/([^/?#]+)/.exec(hash || '');
   if (h) {
-    let raw = h[1];
+    let raw = h[1] ?? '';
     try { raw = decodeURIComponent(raw); } catch { return ''; }
     return TOKEN.test(raw) ? raw : '';
   }

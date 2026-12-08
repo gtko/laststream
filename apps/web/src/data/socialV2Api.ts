@@ -36,8 +36,8 @@ export function validateHandle(input: string): Handle | null {
   if (typeof input !== 'string') return null;
   const parts = input.split('#');
   if (parts.length !== 2) return null;
-  const name = parts[0].trim().normalize('NFC');
-  const tag = parts[1].trim().toUpperCase();
+  const name = (parts[0] ?? '').trim().normalize('NFC');
+  const tag = (parts[1] ?? '').trim().toUpperCase();
   const nameLength = Array.from(name).length;
   if (nameLength < NAME_MIN || nameLength > NAME_MAX || !NAME_RE.test(name)) return null;
   if (tag.length !== TAG_LENGTH || !Array.from(tag).every((c) => TAG_ALPHABET.includes(c))) return null;
