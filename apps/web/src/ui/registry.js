@@ -270,8 +270,23 @@ const rowWant = (def) => (def.kind === 'top10' ? TOP_COUNT : def.docs ? DOCS_ROW
  */
 async function playable(def, items, need) {
   const ok = await filterAvailable(items, { cinema: def.cinema });
-  return def.docs ? filterDocsAvailable(ok, need) : ok;
+  return def.docs ? filterDocsAvailable(ok, need, undefined, { onAbsent: dropDocTile }) : ok;
 }
+
+/**
+ * Documentaire affiché avant la fin de sa vérification puis trouvé absent : sa tuile quitte les rangées de documentaires.
+ * @param {string} key
+ */
+function dropDocTile(key) {
+  document.querySelectorAll('[data-docs] [data-tile="' + CSS.escape(key) + '"]').forEach((tile) => tile.remove());
+}
+
+/**
+ * Marque une rangée (ou une grille) de documentaires : ses tuiles peuvent être retirées après coup (dropDocTile).
+ * @param {{ docs?: boolean }} def
+ * @param {Element | null} el
+ */
+const markDocs = (def, el) => { if (def.docs && el) el.setAttribute('data-docs', ''); };
 
 async function loadNext() {
   const def = reg.queue.shift();
@@ -297,6 +312,7 @@ async function loadNext() {
     const holder = document.createElement('div');
     holder.innerHTML = renderDef(def, res.title, items);
     const el = holder.firstElementChild;
+    markDocs(def, el);
     reg.sentinel.parentNode.insertBefore(el, reg.sentinel);
     observeTiles(el);
     reg.loaded += 1;
@@ -352,40 +368,60 @@ export function startRegistry(opts = {}) {
   pump();
 }
 
+/** Rangées d'une page du menu préparées en même temps (requêtes et vérifications), affichées ensuite dans l'ordre. */
+const HUB_PARALLEL = 4;
+
 /**
- * Pages du menu principal (Films, Séries, Documentaires) : charge les rangées `ids` l'une après l'autre dans `slot`, sans toucher
- * au chargement progressif de l'accueil. S'arrête dès que `alive()` est faux (page quittée). Renvoie le nombre de rangées affichées.
+ * Pages du menu principal (Films, Séries, Documentaires) : prépare les rangées `ids` en parallèle (HUB_PARALLEL à la fois) et les
+ * affiche dans l'ordre dans `slot`, chacune dès qu'elle et celles d'avant sont prêtes, sans toucher au chargement progressif de
+ * l'accueil. S'arrête dès que `alive()` est faux (page quittée). Renvoie le nombre de rangées affichées.
  */
 export async function loadHubRows(ids, slot, alive) {
   const ctx = makeCtx(getRegion().code, kidMaxAge());
+  const defs = ids.map((id) => rowById(id)).filter((def) => def && (!def.when || def.when(ctx)));
+  /** @param {any} def */
+  const prepare = async (def) => {
+    if (!(await rowAvailable(def))) return null;
+    return fillRow(
+      async (page) => (alive() ? resolveHomeRow(def, page, ctx) : null),
+      rowWant(def),
+      async (fresh, need) => (def.fetch.k === 'top10' ? fresh : playable(def, fresh, need)),
+    );
+  };
+  // File bornée : la rangée i ne démarre que quand une place se libère, dans l'ordre de la page.
+  const jobs = [];
+  let next = 0;
+  const launch = () => {
+    if (next >= defs.length || !alive()) return;
+    const def = defs[next++];
+    const job = prepare(def).catch(() => null);
+    jobs.push(job);
+    job.finally(launch);
+  };
+  for (let i = 0; i < HUB_PARALLEL; i += 1) launch();
   const appear = new Appearances();
   let prev = new Set();
   let shown = 0;
-  for (const id of ids) {
-    if (!alive()) return shown;
-    const def = rowById(id);
-    if (!def || (def.when && !def.when(ctx))) continue;
-    try {
-      if (!(await rowAvailable(def))) continue;
-      const res = await fillRow(
-        async (page) => (alive() ? resolveHomeRow(def, page, ctx) : null),
-        rowWant(def),
-        async (fresh, need) => {
-          const open = fresh.filter((it) => appear.canShow(it.key) && !prev.has(it.key));
-          return def.fetch.k === 'top10' ? open : playable(def, open, need);
-        },
-      );
+  for (let i = 0; i < defs.length; i += 1) {
+    while (!jobs[i]) {
       if (!alive()) return shown;
-      if (!res || res.items.length < (def.minItems || MIN_ITEMS)) continue;
-      res.items.forEach((it) => appear.commit(it.key));
-      prev = new Set(res.items.map((it) => it.key));
-      const holder = document.createElement('div');
-      holder.innerHTML = renderDef(def, res.title, res.items);
-      const el = holder.firstElementChild;
-      slot.append(el);
-      observeTiles(el);
-      shown += 1;
-    } catch (_) { /* rangée absente */ }
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    const res = await jobs[i];
+    if (!alive()) return shown;
+    const def = defs[i];
+    // Un titre n'apparaît pas deux fois de suite ni plus de deux fois sur la page.
+    const items = res ? res.items.filter((it) => appear.canShow(it.key) && !prev.has(it.key)) : [];
+    if (items.length < (def.minItems || MIN_ITEMS)) continue;
+    items.forEach((it) => appear.commit(it.key));
+    prev = new Set(items.map((it) => it.key));
+    const holder = document.createElement('div');
+    holder.innerHTML = renderDef(def, res.title, items);
+    const el = holder.firstElementChild;
+    markDocs(def, el);
+    slot.append(el);
+    observeTiles(el);
+    shown += 1;
   }
   return shown;
 }
@@ -411,6 +447,7 @@ export async function showBrowse(id) {
   const h1 = detailEl.querySelector('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
   const box = detailEl.querySelector('#browse-grid');
+  if (def) markDocs(def, box);
   if (!def) { box.innerHTML = '<p class="row-msg">' + tr('Cette section n’est pas disponible.') + '</p>'; return; }
   const ctx = makeCtx(getRegion().code, kidMaxAge());
   const token = state.token;

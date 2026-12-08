@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CACHE_NO_MS, CACHE_OLD_NO_MS, isOldRelease, clearDocsAvailMemory, docVerdict, filterDocsAvailable, keylessStreamUrl, MAX_PARALLEL, type DocsAvailDeps } from '../src/data/docsAvail';
+import { CACHE_NO_MS, DEADLINE_MS, CACHE_OLD_NO_MS, isOldRelease, clearDocsAvailMemory, docVerdict, filterDocsAvailable, keylessStreamUrl, MAX_PARALLEL, type DocsAvailDeps } from '../src/data/docsAvail';
 import type { StreamsResult } from '../src/data/sources';
 
 function memStore(): Pick<Storage, 'getItem' | 'setItem'> & { data: Map<string, string> } {
@@ -16,7 +16,9 @@ function deps(over: Partial<DocsAvailDeps> & { results?: Record<string, StreamsR
     streams: async (_t, imdb) => { calls.push(imdb); return results[imdb] ?? { streams: [], pending: [] }; },
     status: async () => ({ pending: [], count: 0 }),
     device: async () => 0,
-    wait: async () => {},
+    sharedRead: async () => ({}),
+    sharedWrite: async () => {},
+    wait: (ms) => (ms === DEADLINE_MS ? new Promise<void>(() => {}) : Promise.resolve()),
     now: () => 1_000_000_000,
     store: memStore(),
     ...over,
@@ -117,11 +119,11 @@ describe('docVerdict', () => {
 });
 
 describe('filterDocsAvailable', () => {
-  it('garde l’ordre et s’arrête une fois assez de titres confirmés', async () => {
+  it('garde l’ordre, ne vérifie que ce qu’il faut pour remplir la rangée', async () => {
     const d = deps({ results: { tt1: one, tt3: one, tt4: one, tt5: one } });
     const out = await filterDocsAvailable([1, 2, 3, 4, 5, 6, 7, 8].map(item), 2, d);
     expect(out.map((i) => i.id)).toEqual([1, 3]);
-    expect(d.calls.length).toBe(MAX_PARALLEL);
+    expect(d.calls).toEqual(['tt1', 'tt2', 'tt3']);
   });
 
   it('serveur injoignable : rien n’est masqué', async () => {
@@ -130,11 +132,45 @@ describe('filterDocsAvailable', () => {
     expect(out.map((i) => i.id)).toEqual([1, 2]);
   });
 
+  it('mémoire partagée : aucune vérification pour les titres déjà connus du serveur', async () => {
+    const now = 1_000_000_000_000;
+    const d = deps({ now: () => now, sharedRead: async () => ({ 'movie:1': [0, now / 1000 - 60], 'movie:2': [1, now / 1000 - 60], 'movie:3': [1, now / 1000 - 60] }) });
+    const out = await filterDocsAvailable([1, 2, 3].map(item), 5, d);
+    expect(out.map((i) => i.id)).toEqual([2, 3]);
+    expect(d.calls).toEqual([]);
+  });
+
+  it('verdict partagé trop vieux pour un titre récent : revérifié', async () => {
+    const now = Date.parse('2026-12-07');
+    const d = deps({ now: () => now, results: { tt1: one }, sharedRead: async () => ({ 'movie:1': [0, now / 1000 - 2 * 86_400] }) });
+    const out = await filterDocsAvailable([{ ...item(1), date: '2026-12-01' }], 5, d);
+    expect(out.map((i) => i.id)).toEqual([1]);
+    expect(d.calls).toEqual(['tt1']);
+  });
+
+  it('au-delà du délai : affiche les titres en cours, puis signale ceux qui sont absents', async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => { release = r; });
+    const absent: string[] = [];
+    const d = deps({
+      results: { tt1: one },
+      streams: async (_t, imdb) => { if (imdb === 'tt2') await gate; return imdb === 'tt1' ? one : { streams: [], pending: [] }; },
+      wait: (ms) => new Promise((r) => setTimeout(r, ms === 1000 ? 20 : 0)),
+    });
+    const out = await filterDocsAvailable([1, 2].map(item), 5, d, { deadlineMs: 1000, onAbsent: (k) => absent.push(k) });
+    expect(out.map((i) => i.id)).toEqual([1, 2]);
+    release();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(absent).toEqual(['movie:2']);
+  });
+
   it('ne lance jamais plus de MAX_PARALLEL vérifications à la fois', async () => {
     let live = 0;
     let peak = 0;
     const d = deps({ streams: async () => { live += 1; peak = Math.max(peak, live); await new Promise((r) => setTimeout(r, 5)); live -= 1; return one; } });
-    await Promise.all([filterDocsAvailable([1, 2, 3].map(item), 3, d), filterDocsAvailable([4, 5, 6].map(item), 3, d)]);
+    const ids = Array.from({ length: 2 * MAX_PARALLEL }, (_, i) => i + 1);
+    await Promise.all([filterDocsAvailable(ids.slice(0, MAX_PARALLEL).map(item), MAX_PARALLEL, d), filterDocsAvailable(ids.slice(MAX_PARALLEL).map(item), MAX_PARALLEL, d)]);
     expect(peak).toBeLessThanOrEqual(MAX_PARALLEL);
   });
 });
