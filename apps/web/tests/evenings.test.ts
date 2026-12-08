@@ -164,6 +164,9 @@ describe('cartes', () => {
 });
 
 describe('onglets de la page Ensemble', () => {
+  // Horloge figée à 19 h : « dans 10 minutes » doit rester « ce soir » (à 23 h 55, cela passait au lendemain).
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 25, 19, 0)); });
+  afterEach(() => { vi.useRealTimers(); });
   const mount = async (tab: string) => { detail().innerHTML = ''; showEnsemble(tab); await tick(); };
 
   it('états vides honnêtes quand le serveur ne renvoie rien', async () => {
