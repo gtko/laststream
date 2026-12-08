@@ -9,6 +9,8 @@
  * bonnes réponses, 90 % quand la marge avec le 2e dépasse 0,04 ; la Chose (Les 4 Fantastiques) reconnue 4 fois sur 6.
  */
 
+import { val as v } from './num';
+
 export const DINO_URL = 'https://huggingface.co/onnx-community/dinov2-small/resolve/8b1f705a3a7f6f062f6bdd21986c1583d3ef105d/onnx/model_quantized.onnx';
 export const HEADS_URL = 'https://huggingface.co/deepghs/anime_head_detection/resolve/06604feee81983792a57c21081e539c0ae229833/head_detect_v2.0_n_yv11/model.onnx';
 
@@ -43,8 +45,8 @@ export function rgbaToChw(rgba: ArrayLike<number>, width: number, height: number
   const out = new Float32Array(3 * n);
   for (let i = 0; i < n; i++) {
     for (let c = 0; c < 3; c++) {
-      const v = rgba[i * 4 + c] / 255;
-      out[c * n + i] = normalize ? (v - MEAN[c]) / STD[c] : v;
+      const x = v(rgba, i * 4 + c) / 255;
+      out[c * n + i] = normalize ? (x - v(MEAN, c)) / v(STD, c, 1) : x;
     }
   }
   return out;
@@ -60,12 +62,12 @@ export function unit(v: Float32Array): Float32Array {
 /** Empreinte tirée de la dernière couche de DINOv2 (jetons × 384) : CLS puis moyenne des morceaux d'image, norme 1. */
 export function pooled(hidden: Float32Array, tokens: number): Float32Array {
   const out = new Float32Array(EMB_DIM);
-  for (let d = 0; d < HIDDEN; d++) out[d] = hidden[d];
+  for (let d = 0; d < HIDDEN; d++) out[d] = v(hidden, d);
   for (let t = 1; t < tokens; t++) {
     const base = t * HIDDEN;
-    for (let d = 0; d < HIDDEN; d++) out[HIDDEN + d] += hidden[base + d];
+    for (let d = 0; d < HIDDEN; d++) out[HIDDEN + d] = v(out, HIDDEN + d) + v(hidden, base + d);
   }
-  for (let d = 0; d < HIDDEN; d++) out[HIDDEN + d] /= Math.max(1, tokens - 1);
+  for (let d = 0; d < HIDDEN; d++) out[HIDDEN + d] = v(out, HIDDEN + d) / Math.max(1, tokens - 1);
   return unit(out);
 }
 
@@ -85,9 +87,9 @@ function iou(a: HeadBox, b: HeadBox): number {
 export function parseHeads(out: ArrayLike<number>, n: number, scale: number, threshold = HEAD_THRESHOLD, max = MAX_HEADS): HeadBox[] {
   const found: HeadBox[] = [];
   for (let i = 0; i < n; i++) {
-    const score = out[4 * n + i];
+    const score = v(out, 4 * n + i);
     if (score < threshold) continue;
-    const cx = out[i], cy = out[n + i], w = out[2 * n + i], h = out[3 * n + i];
+    const cx = v(out, i), cy = v(out, n + i), w = v(out, 2 * n + i), h = v(out, 3 * n + i);
     found.push({ x: (cx - w / 2) / scale, y: (cy - h / 2) / scale, width: w / scale, height: h / scale, score });
   }
   found.sort((a, b) => b.score - a.score);
@@ -109,7 +111,7 @@ export function headSquare(b: { x: number; y: number; width: number; height: num
 
 function cosine(a: Float32Array, b: Float32Array): number {
   let s = 0;
-  for (let i = 0; i < a.length; i++) s += a[i] * b[i];
+  for (let i = 0; i < a.length; i++) s += v(a, i) * v(b, i);
   return s;
 }
 

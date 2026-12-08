@@ -7,6 +7,8 @@
  * propose les acteurs qui lui ressemblent le plus. Rien ici ne garde quoi que ce soit : ce module ne fait que des calculs sur ce qu'on lui passe.
  */
 
+import { pointAt, val as v } from './num';
+
 export interface FaceBox { x: number; y: number; width: number; height: number }
 
 /**
@@ -70,10 +72,10 @@ export function plausibleFace(points: { x: number; y: number }[], box: FaceBox):
   if (points.length < 68) return false;
   const mean = (a: number, b: number) => {
     let x = 0, y = 0;
-    for (let i = a; i < b; i++) { x += points[i].x; y += points[i].y; }
+    for (let i = a; i < b; i++) { const p = pointAt(points, i); x += p.x; y += p.y; }
     return { x: x / (b - a), y: y / (b - a) };
   };
-  const eyeL = mean(36, 42), eyeR = mean(42, 48), nose = points[30], chin = points[8];
+  const eyeL = mean(36, 42), eyeR = mean(42, 48), nose = pointAt(points, 30), chin = pointAt(points, 8);
   const mouth = mean(48, 60);
   const eyes = Math.hypot(eyeR.x - eyeL.x, eyeR.y - eyeL.y);
   if (eyes < box.width * 0.12 || eyes > box.width * 0.8) return false;
@@ -82,7 +84,8 @@ export function plausibleFace(points: { x: number; y: number }[], box: FaceBox):
   if (!(eyeY < nose.y && nose.y < mouth.y + eyes * 0.1 && mouth.y < chin.y)) return false;
   const height = chin.y - eyeY;
   if (height < eyes * 0.7 || height > eyes * 2.8) return false;
-  const mouthW = Math.hypot(points[54].x - points[48].x, points[54].y - points[48].y);
+  const m0 = pointAt(points, 48), m1 = pointAt(points, 54);
+  const mouthW = Math.hypot(m1.x - m0.x, m1.y - m0.y);
   return mouthW > eyes * 0.3 && mouthW < eyes * 1.6;
 }
 
@@ -91,13 +94,15 @@ const PROFILE_OUTSIDE = 0.1;
 
 export function isProfile(points: { x: number; y: number }[]): boolean {
   if (points.length < 46) return false;
-  const nose = points[30].x;
-  const a = Math.abs(nose - points[36].x);
-  const b = Math.abs(points[45].x - nose);
+  const nose = pointAt(points, 30).x;
+  const left = pointAt(points, 36).x;
+  const right = pointAt(points, 45).x;
+  const a = Math.abs(nose - left);
+  const b = Math.abs(right - nose);
   const big = Math.max(a, b);
   // Nez nettement hors de l'intervalle des yeux : profil franc.
-  const lo = Math.min(points[36].x, points[45].x);
-  const hi = Math.max(points[36].x, points[45].x);
+  const lo = Math.min(left, right);
+  const hi = Math.max(left, right);
   const margin = (hi - lo) * PROFILE_OUTSIDE;
   if (nose < lo - margin || nose > hi + margin) return true;
   return big > 0 && Math.min(a, b) / big < PROFILE_RATIO;
@@ -132,7 +137,7 @@ const DLIB = 128;
 function l2(a: ArrayLike<number>, b: ArrayLike<number>, n: number): number {
   let s = 0;
   for (let i = 0; i < n; i++) {
-    const d = a[i] - b[i];
+    const d = v(a, i) - v(b, i);
     s += d * d;
   }
   return Math.sqrt(s);
@@ -146,7 +151,7 @@ function l2(a: ArrayLike<number>, b: ArrayLike<number>, n: number): number {
 export function distance(a: ArrayLike<number>, b: ArrayLike<number>): number {
   if (a.length === 2 * DLIB && b.length === 2 * DLIB) {
     let dot = 0;
-    for (let i = DLIB; i < 2 * DLIB; i++) dot += a[i] * b[i];
+    for (let i = DLIB; i < 2 * DLIB; i++) dot += v(a, i) * v(b, i);
     return (l2(a, b, DLIB) + 0.942 * (1 - dot)) / 2;
   }
   return l2(a, b, Math.min(a.length, b.length, DLIB));
@@ -171,7 +176,7 @@ export function matchFaces(faces: FaceFound[], refs: CastRef[]): FaceMatch[] {
     const ranked = usable.map((r) => ({ r, d: distanceTo(prints, r) })).sort((a, b) => a.d - b.d);
     const first = ranked[0];
     const second = ranked[1];
-    const gap = second ? second.d - first.d : Infinity;
+    const gap = first && second ? second.d - first.d : Infinity;
     const sure = !!first && ((first.d <= MAX_DISTANCE && gap >= MIN_MARGIN) || (!!second && first.d <= LOOSE_DISTANCE && gap >= LOOSE_MARGIN));
     // De profil : seul un nom sûr passe (visage déjà vu de ce côté dans la lecture) ; ni nom probable ni ressemblants.
     const likely = !f.profile && !sure && !!first && !!second && first.d <= LIKELY_DISTANCE && gap >= LIKELY_MARGIN;

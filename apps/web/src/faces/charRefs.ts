@@ -93,8 +93,8 @@ export function wikiCandidates(info: TitleInfo): string[] {
   const add = (w: string) => { if (w && /^[a-z0-9-]{2,40}$/.test(w) && !out.includes(w)) out.push(w); };
   for (const [re, wiki] of STUDIO_WIKIS) if (info.companies.some((c) => re.test(c))) add(wiki);
   // Grand studio reconnu (Marvel…) : son wiki d'abord ; sinon le titre (avatar.fandom.com plutôt que nickelodeon).
-  const studio = out.length && ['marvel', 'starwars', 'dc'].includes(out[0]);
-  const fromTitle = [words[0], words.slice(0, 2).join(''), words.join('')];
+  const studio = ['marvel', 'starwars', 'dc'].includes(out[0] ?? '');
+  const fromTitle = [words[0] ?? '', words.slice(0, 2).join(''), words.join('')];
   if (studio) fromTitle.forEach(add);
   else { const s = out.splice(0); fromTitle.forEach(add); s.forEach(add); }
   return out.slice(0, 5);
@@ -243,7 +243,7 @@ export async function charRefs(cast: CastPerson[], info: TitleInfo, deps: RefsDe
         if (url) found[String(c.id)] = [url];
       }
     }
-    const wiki = alive() ? await findWiki(deps, info, characterNames(people[0].role)[0]).catch(() => null) : null;
+    const wiki = alive() ? await findWiki(deps, info, characterNames(people[0]?.role ?? '')[0] ?? '').catch(() => null) : null;
     if (wiki) {
       for (const c of people) {
         if (!alive()) return [];
