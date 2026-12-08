@@ -18,6 +18,8 @@ import {
   hasNpmCiUsage,
   hasProcessEnvUsage,
   hasRuntimeLogic,
+  parseAddedLines,
+  parseLcov,
   resolveRelativeImport,
   stripJsComments,
 } from './helpers.mjs';
@@ -316,4 +318,27 @@ router.get('/bad', async (c) => { store.deleteAll(); return c.json({}); });
 router.post('/fine', async (c) => { store.deleteAll(); });
 `;
   assert.deepEqual(findQueriesThatWrite(src), ['GET /bad', 'méthode findOrCreate', 'méthode listThings']);
+});
+
+test('parseLcov and parseAddedLines: what diff-coverage reads', () => {
+  const lcov = 'TN:\nSF:src/a.ts\nDA:1,3\nDA:2,0\nend_of_record\nSF:src\\b.ts\nDA:5,1\nend_of_record\n';
+  const cov = parseLcov(lcov);
+  assert.deepEqual([...cov.get('src/a.ts')], [[1, 3], [2, 0]]);
+  assert.deepEqual([...cov.get('src/b.ts')], [[5, 1]]);
+  const diff = [
+    'diff --git a/x/src/a.ts b/x/src/a.ts',
+    '--- a/x/src/a.ts',
+    '+++ b/x/src/a.ts',
+    '@@ -1,0 +2,2 @@',
+    '+foo',
+    '+bar',
+    '@@ -9 +10 @@',
+    '-old',
+    '+new',
+    'diff --git a/x/src/gone.ts b/x/src/gone.ts',
+    '--- a/x/src/gone.ts',
+    '+++ /dev/null',
+    '@@ -1,3 +0,0 @@',
+  ].join('\n');
+  assert.deepEqual([...parseAddedLines(diff)], [['x/src/a.ts', [2, 3, 10]]]);
 });

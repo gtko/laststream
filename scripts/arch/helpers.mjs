@@ -765,3 +765,48 @@ export function findQueriesThatWrite(src) {
   }
   return [...new Set(out)].sort();
 }
+
+/**
+ * Parses an lcov report into { file -> Map(line -> hits) } (paths kept as written in SF:).
+ * @param {string} lcov
+ * @returns {Map<string, Map<number, number>>}
+ */
+export function parseLcov(lcov) {
+  const files = new Map();
+  let current = null;
+  for (const raw of lcov.split('\n')) {
+    const line = raw.trim();
+    if (line.startsWith('SF:')) {
+      current = new Map();
+      files.set(line.slice(3).replace(/\\/g, '/'), current);
+    } else if (line.startsWith('DA:') && current) {
+      const [ln, hits] = line.slice(3).split(',');
+      const n = Number(ln);
+      current.set(n, Math.max(current.get(n) ?? 0, Number(hits)));
+    } else if (line === 'end_of_record') current = null;
+  }
+  return files;
+}
+
+/**
+ * Added line numbers per file from a `git diff --unified=0` output.
+ * @param {string} diff
+ * @returns {Map<string, number[]>}
+ */
+export function parseAddedLines(diff) {
+  const out = new Map();
+  let file = null;
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('+++ ')) {
+      file = line.startsWith('+++ b/') ? line.slice(6) : null;
+      if (file && !out.has(file)) out.set(file, []);
+    } else if (file && line.startsWith('@@')) {
+      const m = /\+(\d+)(?:,(\d+))?/.exec(line);
+      if (!m) continue;
+      const start = Number(m[1]);
+      const count = m[2] === undefined ? 1 : Number(m[2]);
+      for (let i = 0; i < count; i++) out.get(file).push(start + i);
+    }
+  }
+  return out;
+}

@@ -39,6 +39,7 @@
     "@cloudflare/vitest-plugin": "^1.4.4",
     "@cloudflare/workers-types": "^5.20261018.1",
     "@types/node": "^22.20.5",
+    "@vitest/coverage-v8": "5.0.5",
     "esbuild": "^0.28.2",
     "knip": "6.42.1",
     "tsx": "^4.23.15",

@@ -52,8 +52,16 @@ jobs:
 
       - run: npm run knip
 
-      - name: Suite complète
-        run: npm test
+      - name: Suite complète (avec couverture)
+        run: npm test -- --coverage
+
+      # Concept 7 : au moins 90 % des lignes modifiées par la PR sont exécutées par les tests.
+      - name: Couverture des lignes modifiées
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/arch/diff-coverage.mjs "origin/$BASE_REF" services/core services/core/coverage/lcov.info
 
   workers:
     name: Tests Workers
