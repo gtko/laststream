@@ -153,16 +153,19 @@ const LANES = [
 /**
  * Date de sortie d'un film dans la région pour des types TMDB donnés (2-3 salle, 4 numérique), comprise dans [from, to].
  * Null si le film n'en a pas : il ne sort pas cette semaine dans la région.
+ * Seule une première sortie compte : un film déjà sorti avant dans la région (même type, ou en numérique, DVD ou télé
+ * pour une sortie en salle) n'est pas une nouveauté. TMDB contient des « sorties en salle » qui sont en fait des
+ * diffusions télé (ex. un film de 2023 noté « Au cinéma » le jour de son passage sur W9).
  */
 export function regionalRelease(detail, region, types, from, to) {
   const all = (detail && detail.release_dates && detail.release_dates.results) || [];
   const own = all.find((r) => r.iso_3166_1 === region);
-  const dates = ((own && own.release_dates) || [])
-    .filter((r) => types.includes(r.type))
-    .map((r) => String(r.release_date || '').slice(0, 10))
-    .filter((d) => d >= from && d <= to)
-    .sort();
-  return dates[0] || null;
+  const rows = ((own && own.release_dates) || []).map((r) => ({ type: r.type, date: String(r.release_date || '').slice(0, 10) })).filter((r) => r.date);
+  const blocking = types.some((t) => t === 2 || t === 3) ? [...types, 4, 5, 6] : types;
+  const dates = rows.filter((r) => types.includes(r.type) && r.date >= from && r.date <= to).map((r) => r.date).sort();
+  const first = dates[0];
+  if (!first) return null;
+  return rows.some((r) => blocking.includes(r.type) && r.date < first) ? null : first;
 }
 
 let weekData = null; // { monday, events } de la session

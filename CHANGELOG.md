@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.154 – 2026-12-08
+
+- Frise « Au cinéma » : retirer les vieux films (#186) — @gtko
+
 ## v1.0.153 – 2026-12-08
 
 - Recherche : tous les films d'un studio (Disney, Pixar…) et IA en grandes jaquettes (#178) — @gtko
