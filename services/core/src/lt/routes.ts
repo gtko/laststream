@@ -19,6 +19,8 @@ import { seriesEpisodes } from './episodes.js';
 import { seriesFillers } from './filler.js';
 import { ifNoneMatchHits, metaTargetOf, type MetaRuntime, type MetaServices, serveMetaFiche } from './meta.js';
 import { mdblistCached } from './mdblist.js';
+import { importList } from './list-import.js';
+import { getServerServices, serverServicesEnv } from '../config/server-services.js';
 import { tmdbGet, tmdbPublicParams, tvdbSeries } from './providers.js';
 import { isTopType, top10Page, topWindowOf } from './top10.js';
 import { createDocsAvailStore, parseKeys, parseVerdicts, sourceProfile } from './docs-avail.js';
@@ -200,6 +202,19 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
     const body = await mdblistCached(ctx, apiKey, c.req.param('type'), c.req.param('id'));
     // Réponse dégradée (quota) : jamais mise en cache par le navigateur.
     if (body.unavailable !== true) cacheable(c);
+    return sendJson(c, body);
+  });
+
+  // Liste publique d'un autre service (MDBList, Trakt, TMDB) pour une rangée de l'accueil (lt/list-import.ts).
+  lt.get('/list-import', async (c) => {
+    const { services } = await configOf(c);
+    const server = await getServerServices(serverServicesEnv(deps.secret, backend.users()));
+    const body = await importList(ctx, queryOf(c).url ?? '', {
+      tmdbToken: services.tmdbToken,
+      mdblistApiKey: services.mdblistApiKey,
+      traktClientId: server.traktClientId,
+    });
+    cacheable(c);
     return sendJson(c, body);
   });
 
