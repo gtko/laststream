@@ -646,6 +646,14 @@
     "apps/web/src/ui/partyjoin.js",
     "apps/web/src/ui/settings-sources.js"
   ],
+  "pure-core-effects": [
+    "services/core/src/engine/cinemeta.ts :: minuterie",
+    "services/core/src/engine/filter.ts :: horloge",
+    "services/core/src/engine/probe-step.ts :: import ../egress/debrid-guard.js",
+    "services/core/src/engine/probe-step.ts :: import node:crypto",
+    "services/core/src/engine/probe-step.ts :: minuterie",
+    "services/core/src/remote/core.ts :: import node:crypto"
+  ],
   "strict-type-errors": {
     "apps/web/src/clip/encode.ts": 1,
     "apps/web/src/clip/plan.ts": 1,
