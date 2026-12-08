@@ -384,7 +384,7 @@ function ytText(raw: unknown): string {
 }
 
 /** Objet JSON `ytInitialData` d'une page YouTube (null s'il manque ou ne se lit pas). */
-export function ytInitialData(html: string): unknown {
+function ytInitialData(html: string): unknown {
   const start = /(?:var |window\[["'])ytInitialData["']?\]?\s*=\s*/.exec(html);
   if (start === null) return null;
   const from = start.index + start[0].length;
@@ -440,7 +440,7 @@ export function parseTwitchSearch(data: unknown[]): ChannelHit[] {
 }
 
 /** Thèmes de la découverte YouTube : chacun est une recherche de chaînes en français. */
-export const YT_BROWSE: Record<string, string> = {
+const YT_BROWSE: Record<string, string> = {
   sciences: 'vulgarisation scientifique',
   jeux: 'jeux vidéo',
   humour: 'humour',
