@@ -21,7 +21,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem('ls_migration_open', '1');
+  localStorage.setItem('laststream.migrationOpen', '1');
   tmdbMock.mockReset();
   detail.innerHTML = renderCard();
   const back = detail.querySelector<HTMLElement>('[data-mg-back], [data-mg-new]');

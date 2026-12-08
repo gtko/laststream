@@ -1,5 +1,3 @@
-import { realpathSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { installEgressGuard } from './egress/debrid-guard.js';
@@ -8,6 +6,7 @@ import { assertStartupEnv, configuredPublicUrl, configuredStreamingServer, confi
 import { isPlainAllowed } from './config/secret.js';
 import { type RuntimeEnv, setPlatform } from './platform/index.js';
 import { assertUiDir, createNodePlatform } from './platform/node/index.js';
+import { isEntryModule } from './platform/node/paths.js';
 import { getSecret, loadEnvFile } from './platform/node/secret-file.js';
 import { runPushJobs } from './user/push/jobs.js';
 import { pushConfig, pushEnabled } from './user/push/send.js';
@@ -22,16 +21,6 @@ export function resolvePort(raw: string | undefined): number {
     throw new Error('PORT invalide : entier entre 1 et 65535 attendu');
   }
   return port;
-}
-
-function isDirectRun(): boolean {
-  const entry = process.argv[1];
-  if (!entry) return false;
-  try {
-    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
-  } catch {
-    return false;
-  }
 }
 
 /** Reporte les options de ligne de commande dans l'environnement (prioritaires sur .env et sur l'environnement hérité). */
@@ -102,6 +91,6 @@ export function start(argv: readonly string[] = process.argv.slice(2)): void {
   });
 }
 
-if (isDirectRun()) {
+if (isEntryModule(import.meta.url)) {
   start();
 }

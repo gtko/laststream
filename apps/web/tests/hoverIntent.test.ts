@@ -202,7 +202,9 @@ describe('mise en avant (carrousel)', () => {
     vi.advanceTimersByTime(1);
     await until(() => mdbFor(9911) === 1);
     expect(mdbFor(9911)).toBe(1);
-    expect(document.querySelector('#app .hero-slide.is-current .rates-hero')?.innerHTML).toContain('rate-sum');
+    // Notes reçues : le bloc détaillé de la fiche (anneau, appréciation, « Détail ») remplace la puce.
+    await until(() => !!document.querySelector('#app .hero-slide.is-current .rates-hero .score-sum'));
+    expect(document.querySelector('#app .hero-slide.is-current .rates-hero .ss-ring')).not.toBeNull();
 
     hero.go(1, true);
     vi.advanceTimersByTime(500);
@@ -238,7 +240,9 @@ describe('mise en avant simple (profil enfant)', () => {
     vi.advanceTimersByTime(500);
     await until(() => mdbFor(9941) === 1);
     expect(mdbFor(9941)).toBe(1);
-    expect(document.querySelector('#app .rates-hero')?.innerHTML).toContain('rate-sum');
+    // Notes reçues : le bloc détaillé de la fiche (anneau, appréciation, « Détail ») remplace la puce.
+    await until(() => !!document.querySelector('#app .rates-hero .score-sum'));
+    expect(document.querySelector('#app .rates-hero .ss-ring')).not.toBeNull();
   });
 });
 

@@ -36,7 +36,7 @@ import { pushLayer } from './backStack.js';
 import { t as tr } from '../i18n';
 
 const LONG_PRESS_MS = 500;
-const HINT_KEY = 'ls.ctxHintSeen';
+const HINT_KEY = 'laststream.ctxHintSeen';
 
 /** Téléchargement proposé dans le menu (ODY-238) : profil adulte et appareil compatible seulement. */
 function canDownload() {

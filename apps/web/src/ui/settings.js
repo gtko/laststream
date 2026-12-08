@@ -734,7 +734,7 @@ detailEl.addEventListener('change', (e) => {
     setTimeout(() => location.reload(), 600);
   } else if (p === 'region') {
     setRegion(t.value);
-    try { localStorage.removeItem('ls_tv_filters'); } catch (_) { /* ignoré */ }
+    try { localStorage.removeItem('laststream.tvFilters'); } catch (_) { /* ignoré */ }
     clearCache();
     toast(tr('Région mise à jour : rechargement…'));
     setTimeout(() => location.reload(), 600);

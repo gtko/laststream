@@ -272,7 +272,7 @@ export function resolveChannel(q: string, prefer: ChannelPlatform): Promise<Reso
 // ---------- Avatars, recherche et découverte ----------
 
 /** Chaîne proposée par la recherche ou la découverte. */
-interface ChannelHit {
+export interface ChannelHit {
   platform: ChannelPlatform;
   id: string;
   name: string;

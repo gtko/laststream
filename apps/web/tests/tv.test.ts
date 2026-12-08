@@ -55,6 +55,7 @@ function mockFetch(url: string): Response {
     const ids = String(u.searchParams.get('ids') || '').split(',').filter(Boolean);
     return json(ids.map((id) => ({ channelId: id, start: now - 600, stop: now + 1800, title: 'Journal de test', desc: '', icon: '', category: 'Info' })));
   }
+  if (u.pathname.endsWith('/lt/tv/import')) return json({ count: 1, channels: [ch('fr:Perso.fr', 'Perso')] });
   if (u.pathname.includes('/lt/tmdb/')) return json({ results: [] });
   return json({ error: 'not_found' }, 404);
 }
@@ -68,7 +69,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: 'http://localhost:7000', config: 'CFG_tv-1' }));
   // Un ancien réglage enregistré avec « fr » doit être migré, pas envoyé tel quel.
-  localStorage.setItem('ls_tv_filters', JSON.stringify({ country: 'FR', language: 'fr', source: '', q: '', reliable: true }));
+  localStorage.setItem('laststream.tvFilters', JSON.stringify({ country: 'FR', language: 'fr', source: '', q: '', reliable: true }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
@@ -221,5 +222,16 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
     expect(opened[0].url).toBe('https://up.example/fr:Direct.fr.m3u8'); // flux principal conservé, même marqué « exige le relais »
     closePlayer(true);
     delete (globalThis as unknown as { Capacitor?: unknown }).Capacitor;
+  });
+
+  it('liste M3U perso : enregistrée puis effacée sous la clé laststream.tvPlaylist', async () => {
+    const detail = document.querySelector('#detail')!;
+    detail.innerHTML = '<form id="tv-form"><input name="ttype" value="m3u"><input name="url" value="https://exemple.test/liste.m3u"></form>'
+      + '<p id="tv-form-msg"></p><button type="button" data-tvclear>Effacer</button>';
+    detail.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await settle(200);
+    expect(JSON.parse(localStorage.getItem('laststream.tvPlaylist') || 'null')).toEqual({ type: 'm3u', url: 'https://exemple.test/liste.m3u' });
+    (detail.querySelector('[data-tvclear]') as HTMLElement).click();
+    expect(localStorage.getItem('laststream.tvPlaylist')).toBeNull();
   });
 });

@@ -15,7 +15,10 @@ import { t as tr } from '../i18n';
 
 const placeholder = (t) => !t || /^\s*(é|e)pisode\s*\d+\s*$/i.test(t);
 
-/** Empreinte de ce qui s'affiche sur une carte : une carte inchangée est gardée telle quelle lors d'un rafraîchissement. */
+/**
+ * Empreinte de ce qui s'affiche sur une carte : une carte inchangée est gardée telle quelle lors d'un rafraîchissement.
+ * @param {Record<string, any>} p progression (userStore) ou vidéo YouTube commencée
+ */
 export function continueSig(p) {
   return [p.key, p.position, p.duration, p.updatedAt, p.finished ? 1 : 0, p.suggested ? 1 : 0, p.season, p.episode, p.title, p.poster, p.backdrop].join('|');
 }
@@ -24,7 +27,10 @@ export function continueSig(p) {
 const endedSigs = new Set();
 export const isSeriesEnded = (p) => endedSigs.has(continueSig(p));
 
-/** Vidéo YouTube commencée (espace Streaming) : miniature, chaîne, temps restant ; s'ouvre dans le lecteur YouTube. */
+/**
+ * Vidéo YouTube commencée (espace Streaming) : miniature, chaîne, temps restant ; s'ouvre dans le lecteur YouTube.
+ * @param {{ key: string, id: string, title: string, channel: string, position: number, duration: number }} p
+ */
 function videoContinueHTML(p) {
   const pct = Math.max(0, Math.min(100, Math.round((p.position / p.duration) * 100)));
   const left = Math.max(1, Math.round((p.duration - p.position) / 60));

@@ -1,5 +1,5 @@
-import { fetchText } from '../sources/http.js';
-import type { TitleInfo } from '../sources/indexers.js';
+import { fetchText } from './http.js';
+import type { TitleInfo } from './indexers.js';
 import type { ContentRef } from '../types.js';
 import { sharedCache, type TtlCache } from '../cache/ttl-cache.js';
 
