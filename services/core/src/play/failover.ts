@@ -53,8 +53,10 @@ export interface FailoverOptions {
   budgetMs?: number;
   /** Horloge en millisecondes (défaut : Date.now). Injectable pour les tests. */
   now?: () => number;
-  isHostDown: (host: string) => boolean;
-  markHostDown: (host: string) => void;
+  /** Hôte connu comme en panne (copie sautée). Défaut : aucun. */
+  isHostDown?: (host: string) => boolean;
+  /** Signalement d'un hôte en panne (host_unavailable). Défaut : rien n'est retenu. */
+  markHostDown?: (host: string) => void;
   /** Annulation de l'appelant : la tentative en cours est interrompue et le résultat est `aborted`. */
   signal?: AbortSignal;
 }
@@ -153,7 +155,7 @@ export async function resolveWithFailover(options: FailoverOptions): Promise<Fai
     if (remaining <= 0) return fail('timeout');
 
     const host = hostOf(copy);
-    if (host !== undefined && isHostDown(host)) {
+    if (host !== undefined && isHostDown?.(host) === true) {
       attempts.push({ index, outcome: 'host_down' });
       continue;
     }
@@ -168,7 +170,7 @@ export async function resolveWithFailover(options: FailoverOptions): Promise<Fai
     attempts.push({ index, outcome: reason });
     if (reason === 'timeout' || reason === 'aborted' || isGlobalCode(reason)) return fail(reason);
     lastFailure = reason;
-    if (reason === 'host_unavailable' && host !== undefined) markHostDown(host);
+    if (reason === 'host_unavailable' && host !== undefined) markHostDown?.(host);
   }
 
   // Aucune copie n'a abouti : on rend la dernière erreur propre aux copies, ou host_unavailable si toutes étaient sautées.

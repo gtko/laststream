@@ -2,6 +2,7 @@
  * Personnages dessinés ou numériques (LAST-1719) côté lecteur : titre lu, personnages et images de référence, préparation
  * pendant la lecture. Chargé à la demande par sessionWho.js (rien au démarrage) ; les calculs sont dans ../faces/characters.ts.
  */
+import { httpFetch } from '../data/network';
 
 const titleOf = (p) => p.model || p.whoModel || null;
 
@@ -23,7 +24,7 @@ async function titleInfo(p, animated, tmdb) {
 
 const storage = () => { try { return window.localStorage; } catch (_) { return null; } };
 
-const fetchJson = (url, init) => fetch(url, { ...init, credentials: 'omit', referrerPolicy: 'no-referrer' })
+const fetchJson = (url, init) => httpFetch(url, { ...init, credentials: 'omit', referrerPolicy: 'no-referrer' })
   .then((r) => (r.ok ? r.json() : Promise.reject(new Error('http-' + r.status))));
 
 /**

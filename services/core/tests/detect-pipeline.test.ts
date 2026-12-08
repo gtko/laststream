@@ -4,14 +4,14 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createAutoDetector } from '../src/platform/node/media/detect/index.js';
 import { runProcess } from '../src/platform/node/media/detect/proc.js';
-import { locateTools, type MediaTools } from '../src/platform/node/media/detect/tools.js';
+import type { MediaTools } from '../src/platform/node/media/detect/tools.js';
 import { openUserDb } from '../src/platform/node/user-db.js';
 import { type SkipRepo, asyncRepo } from '../src/user/repo.js';
 import { SkipSegmentStore } from '../src/user/skip-segments.js';
-import { episodeAudio, ffmpegSync, type FileServer, serveDir, writeChapters, writeWav } from './detect-fixtures.js';
+import { episodeAudio, ffmpegSync, type FileServer, requiredMediaTools, serveDir, writeChapters, writeWav } from './detect-fixtures.js';
 import { fakeLookup, json, mockUpstream, postJson, startApp, tokenFor, type RunningApp } from './lt-harness.js';
 
-const tools = await locateTools();
+const tools = await requiredMediaTools();
 const RATE = 11025;
 const THEME = 7;
 const TOKEN = 'SECRETTOKEN123';
@@ -21,7 +21,6 @@ let server: FileServer;
 
 /** Fichiers : trois épisodes de 400 s partageant un thème de 40 s (à 20, 35 et 10 s), chapitres, noir de fin. */
 beforeAll(() => {
-  if (tools === undefined) return;
   dir = mkdtempSync(join(tmpdir(), 'lastaddon-detect-'));
   const episode = (name: string, themeAt: number, seed: number, gain: number): void => {
     const wav = join(dir, `${name}.wav`);
@@ -73,7 +72,7 @@ function detectorFor(store: SkipRepo, media: MediaTools, extra: { byteBudget?: n
 
 const target = (imdbId: string, episode: number) => ({ type: 'series' as const, imdbId, season: 1, episode });
 
-describe.skipIf(tools === undefined)('détection locale (ffmpeg réel, serveur HTTP local)', () => {
+describe('détection locale (ffmpeg réel, serveur HTTP local)', () => {
   beforeAll(async () => {
     server = await serveDir(dir);
   });
@@ -81,7 +80,7 @@ describe.skipIf(tools === undefined)('détection locale (ffmpeg réel, serveur H
   it('1. chapitres : intro et générique exacts, confiance 0,95, aucune URL dans les journaux', async () => {
     const spies = (['log', 'warn', 'error', 'info'] as const).map((name) => vi.spyOn(console, name));
     const store = asyncRepo(new SkipSegmentStore(openUserDb(':memory:')));
-    const { detector } = detectorFor(store, tools!);
+    const { detector } = detectorFor(store, tools);
     const result = await detector.report({ target: target('tt1000001', 1), url: mediaUrl('chapters.mkv'), duration: 130 });
     expect(result).toEqual({ queued: true });
     expect(detector.analyzing(target('tt1000001', 1))).toBe(true);
@@ -101,12 +100,12 @@ describe.skipIf(tools === undefined)('détection locale (ffmpeg réel, serveur H
   }, 60_000);
 
   describe.each([
-    ['Chromaprint (ffmpeg)', tools?.chromaprint === true ? tools : undefined, 'tt1000010'],
-    ['empreinte spectrale interne', tools === undefined ? undefined : { ...tools, chromaprint: false }, 'tt1000011'],
-  ])('2. empreinte audio entre épisodes : %s', (_label, media, imdb) => {
-    it.skipIf(media === undefined)('appariement de deux épisodes puis propagation à un troisième', async () => {
+    ['Chromaprint (ffmpeg)', tools, 'tt1000010'],
+    ['empreinte spectrale interne', { ...tools, chromaprint: false }, 'tt1000011'],
+  ] as [string, MediaTools, string][])('2. empreinte audio entre épisodes : %s', (_label, media, imdb) => {
+    it('appariement de deux épisodes puis propagation à un troisième', async () => {
       const store = asyncRepo(new SkipSegmentStore(openUserDb(':memory:')));
-      const { detector, tick } = detectorFor(store, media!);
+      const { detector, tick } = detectorFor(store, media);
       // Un seul épisode connu : rien à comparer, on attend.
       await detector.report({ target: target(imdb, 1), url: mediaUrl('ep1.mka'), duration: 400 });
       await detector.idle();
@@ -140,7 +139,7 @@ describe.skipIf(tools === undefined)('détection locale (ffmpeg réel, serveur H
 
   it('3. fichier unique : générique de fin par noir et silence (confiance ≥ 0,6)', async () => {
     const store = asyncRepo(new SkipSegmentStore(openUserDb(':memory:')));
-    const { detector } = detectorFor(store, tools!);
+    const { detector } = detectorFor(store, tools);
     await detector.report({ target: { type: 'movie', imdbId: 'tt1000020', season: 0, episode: 0 }, url: mediaUrl('credits.mkv'), duration: 150 });
     await detector.idle();
     const [credits] = await store.autoSegmentsFor('tt1000020', 0, 0);
@@ -155,7 +154,7 @@ describe.skipIf(tools === undefined)('détection locale (ffmpeg réel, serveur H
   it('4. budget d’octets : la lecture est coupée, rien n’est enregistré', async () => {
     const before = server.served();
     const store = asyncRepo(new SkipSegmentStore(openUserDb(':memory:')));
-    const { detector } = detectorFor(store, tools!, { byteBudget: 150_000 });
+    const { detector } = detectorFor(store, tools, { byteBudget: 150_000 });
     await detector.report({ target: target('tt1000030', 1), url: mediaUrl('ep1.mka'), duration: 400 });
     await detector.idle();
     expect(await store.autoSegmentsFor('tt1000030', 1, 1)).toEqual([]);
@@ -165,7 +164,7 @@ describe.skipIf(tools === undefined)('détection locale (ffmpeg réel, serveur H
 
   it('5. débit : au plus 2 jobs par minute', async () => {
     const store = asyncRepo(new SkipSegmentStore(openUserDb(':memory:')));
-    const { detector, tick } = detectorFor(store, tools!);
+    const { detector, tick } = detectorFor(store, tools);
     const send = (episode: number) => detector.report({ target: target('tt1000040', episode), url: mediaUrl('ep1.mka'), duration: 400 });
     expect((await send(1)).queued).toBe(true);
     expect((await send(2)).queued).toBe(true);
@@ -192,8 +191,8 @@ describe.skipIf(tools === undefined)('détection locale (ffmpeg réel, serveur H
         'https://api.skipdb.tv/api/segments': () => json({ error: 'not found' }, 404),
         'https://arm.haglund.dev/api/v2/imdb': () => json({ error: 'not found' }, 404),
       });
-      app = await startApp({ fetch: upstream.fetch, lookupHost: fakeLookup(), skipDetect: { tools: tools!, allowLocal: local } });
-      strict = await startApp({ fetch: upstream.fetch, lookupHost: fakeLookup(), skipDetect: { tools: tools!, byteBudget: 1000 } });
+      app = await startApp({ fetch: upstream.fetch, lookupHost: fakeLookup(), skipDetect: { tools: tools, allowLocal: local } });
+      strict = await startApp({ fetch: upstream.fetch, lookupHost: fakeLookup(), skipDetect: { tools: tools, byteBudget: 1000 } });
     });
     afterAll(async () => {
       await app.close();

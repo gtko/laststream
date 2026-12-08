@@ -6,6 +6,7 @@
 import type { Folder, Source } from './engine';
 import focaleUrl from './focale.json?url';
 import { t as tr } from '../../i18n';
+import { swap } from '../arrays';
 
 export interface Category {
   id: string;
@@ -173,7 +174,7 @@ function seededShuffle<T>(items: readonly T[], seed: number): T[] {
   const r = rng(seed);
   for (let i = a.length - 1; i > 0; i -= 1) {
     const j = Math.floor(r() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    swap(a, i, j);
   }
   return a;
 }

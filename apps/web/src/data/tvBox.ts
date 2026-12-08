@@ -64,7 +64,7 @@ function qualityOf(label: string, url: string): QualityKey {
 /** Attributs `clé="valeur"` d'une ligne #EXTINF. */
 function attrsOf(head: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const m of head.matchAll(/([A-Za-z0-9_-]+)="([^"]*)"/g)) out[m[1].toLowerCase()] = m[2];
+  for (const m of head.matchAll(/([A-Za-z0-9_-]+)="([^"]*)"/g)) out[(m[1] ?? '').toLowerCase()] = m[2] ?? '';
   return out;
 }
 
@@ -86,10 +86,10 @@ export function parseTitle(raw: string): { num: number; name: string; label: str
   let title = raw.replace(/\s+/g, ' ').trim();
   let label = '';
   const q = QUALITY_SUFFIX.exec(title);
-  if (q) { label = q[1]; title = title.slice(0, q.index).trim(); }
+  if (q) { label = q[1] ?? ''; title = title.slice(0, q.index).trim(); }
   let num = 0;
   const n = /^(\d{1,4})\s*[-–.:]\s*(.+)$/.exec(title);
-  if (n) { num = Number(n[1]); title = n[2].trim(); }
+  if (n) { num = Number(n[1]); title = (n[2] ?? '').trim(); }
   // « France 2 HD » et « France 2 » sont la même chaîne.
   const name = title.replace(/\s+(HD|UHD|4K)$/i, '').trim();
   return { num, name, label };
@@ -125,7 +125,7 @@ export function parseM3u(text: string, opts: ParseOptions = {}): BoxChannel[] {
       const chno = Number(a['tvg-chno']);
       pending = t.name ? {
         name: t.name, label: t.label, num: t.num || (Number.isInteger(chno) && chno > 0 && chno < 10000 ? chno : 0),
-        logo: /^https?:\/\//i.test(a['tvg-logo'] ?? '') ? a['tvg-logo'] : '', group: (a['group-title'] ?? '').trim(), tvgId: (a['tvg-id'] ?? '').trim(),
+        logo: /^https?:\/\//i.test(a['tvg-logo'] ?? '') ? (a['tvg-logo'] ?? '') : '', group: (a['group-title'] ?? '').trim(), tvgId: (a['tvg-id'] ?? '').trim(),
       } : null;
       continue;
     }

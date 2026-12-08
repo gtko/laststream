@@ -3,6 +3,7 @@ import { createReadStream, statSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
+import { locateTools, type MediaTools } from '../src/platform/node/media/detect/tools.js';
 
 /** Générateur pseudo-aléatoire déterministe (mulberry32). */
 export function rng(seed: number): () => number {
@@ -169,4 +170,15 @@ export async function serveDir(dir: string): Promise<FileServer> {
         server.close(() => resolve());
       }),
   };
+}
+
+/**
+ * ffmpeg (avec le muxer chromaprint) et ffprobe, exigés par les tests d'intégration média : jamais ignorés en silence.
+ * CI : installés par la CI (apt-get install ffmpeg) ; en local, installer ffmpeg.
+ */
+export async function requiredMediaTools(): Promise<MediaTools> {
+  const tools = await locateTools();
+  if (tools === undefined) throw new Error('ffmpeg et ffprobe sont requis pour les tests média : installer ffmpeg.');
+  if (!tools.chromaprint) throw new Error('ffmpeg doit être compilé avec chromaprint pour les tests d\'empreinte audio.');
+  return tools;
 }

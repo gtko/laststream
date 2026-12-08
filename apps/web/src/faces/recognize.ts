@@ -19,6 +19,7 @@ import tinyManifest from '@vladmandic/face-api/model/tiny_face_detector_model-we
 import { autoLevels } from './levels';
 import { prepareSface, sfacePrint } from './sface';
 import { distance, isProfile, largerPhoto, overlapRatio, plausibleFace, tiles, UNNAMED_MIN_SCORE, type CastPerson, type CastRef, type FaceFound, type FaceSpot } from './match';
+import { netFetch } from './net';
 
 /** Visage trop petit dans l'image (pixels) : empreinte peu fiable, on l'ignore. */
 const MIN_FACE_PX = 36;
@@ -92,8 +93,8 @@ interface ManifestGroup { weights: Parameters<typeof faceapi.tf.io.decodeWeights
 
 async function loadNet(net: { loadFromWeightMap(m: faceapi.tf.NamedTensorMap): void }, binUrl: string, manifestUrl: string): Promise<void> {
   const [bin, manifest] = await Promise.all([
-    fetch(binUrl).then((r) => { if (!r.ok) throw new Error('model-http-' + r.status); return r.arrayBuffer(); }),
-    fetch(manifestUrl).then((r) => r.json() as Promise<ManifestGroup[]>),
+    netFetch(binUrl).then((r) => { if (!r.ok) throw new Error('model-http-' + r.status); return r.arrayBuffer(); }),
+    netFetch(manifestUrl).then((r) => r.json() as Promise<ManifestGroup[]>),
   ]);
   net.loadFromWeightMap(faceapi.tf.io.decodeWeights(bin, manifest.flatMap((g) => g.weights)));
 }

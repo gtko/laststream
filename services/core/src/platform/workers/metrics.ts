@@ -21,8 +21,8 @@ interface MetricsRpc {
   report(range: MetricsRange, endAt?: number): Promise<MetricsReport>;
   providerHours(): Promise<ProviderHourRow[]>;
   startPurge(prefix: string): Promise<PurgeJob>;
-  purgeJob(id: string): Promise<PurgeJob | undefined>;
-  purgeJobs(): Promise<PurgeJob[]>;
+  getPurgeJob(id: string): Promise<PurgeJob | undefined>;
+  listPurgeJobs(): Promise<PurgeJob[]>;
   quotaTake(provider: string, day: string, budget: number): Promise<boolean>;
 }
 
@@ -102,7 +102,7 @@ export function createKvCacheAdmin(kv: KVNamespace, namespace: DurableObjectName
   return {
     stats: () => Promise.all(CACHE_PREFIXES.map(countPrefix)),
     startPurge: (prefix: CachePrefix) => rpc(namespace).startPurge(prefix),
-    purgeJob: (id) => rpc(namespace).purgeJob(id),
-    purgeJobs: () => rpc(namespace).purgeJobs(),
+    getPurgeJob: (id) => rpc(namespace).getPurgeJob(id),
+    listPurgeJobs: () => rpc(namespace).listPurgeJobs(),
   };
 }

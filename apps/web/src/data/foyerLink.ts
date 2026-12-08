@@ -11,5 +11,5 @@ export function foyerLink(base: string, token: string): string {
 /** Jeton d'une adresse `#/foyer/<jeton>` (base64url, 20 à 64 caractères), ou null si l'adresse n'est pas une invitation. */
 export function parseFoyerToken(hash: string): string | null {
   const m = HASH_RE.exec(hash);
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }

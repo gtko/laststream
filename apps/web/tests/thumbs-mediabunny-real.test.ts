@@ -4,20 +4,14 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { requireFfmpeg } from './ffmpeg';
 import { ByteSource, MAX_CHUNK, openMp4, openVideoIndex, type FetchRange } from '../src/thumbs';
 import { openMediabunnyIndex } from '../src/thumbs/mediabunny';
 
 /* MP4 fragmenté H.264 généré par ffmpeg local dans un dossier temporaire (rien de binaire commité).
- * Sans ffmpeg sur la machine, la suite est ignorée. mediabunny réel : pas de simulation ici. */
+ * ffmpeg est exigé (tests/ffmpeg.ts). mediabunny réel : pas de simulation ici. */
 
-const hasFfmpeg = (): boolean => {
-  try {
-    execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-};
+requireFfmpeg();
 
 /** Fichier servi par plages, journalise (début, fin incluse). */
 function served(file: Uint8Array): { fetchRange: FetchRange; log: [number, number][] } {
@@ -42,7 +36,7 @@ function hasIdr(sample: Uint8Array): boolean {
   return false;
 }
 
-describe.skipIf(!hasFfmpeg())('MP4 fragmenté (ffmpeg local) : repli mediabunny', () => {
+describe('MP4 fragmenté (ffmpeg local) : repli mediabunny', () => {
   let dir = '';
   let frag = new Uint8Array(0);
 

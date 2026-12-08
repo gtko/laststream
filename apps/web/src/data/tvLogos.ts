@@ -34,7 +34,7 @@ export function cleanName(name: unknown): string {
 }
 
 const tntKeyOf = (norm: string): string => {
-  for (const e of NATIONAL.FR) if (e.keys.includes(norm)) return `n${e.num}`;
+  for (const e of NATIONAL.FR ?? []) if (e.keys.includes(norm)) return `n${e.num}`;
   return '';
 };
 
@@ -69,7 +69,7 @@ function tntByNumber(c: LogoChannel): string {
   const num = Number(c.num || (c.box && c.box.num) || 0);
   if (!num) return '';
   const norm = normText(cleanName(c.name));
-  const e = NATIONAL.FR.find((x) => x.num === num);
+  const e = NATIONAL.FR?.find((x) => x.num === num);
   return e && norm && e.keys.some((k) => k.length >= 3 && norm.includes(k)) ? `n${num}` : '';
 }
 
@@ -125,10 +125,11 @@ const hash = (s: string): number => {
 export function initials(name: unknown): string {
   const words = cleanName(name).split(/[^a-z0-9]+/).filter(Boolean);
   if (!words.length) return '?';
-  if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
-  const last = words[words.length - 1];
+  const [firstWord = ''] = words;
+  if (words.length === 1) return firstWord.slice(0, 3).toUpperCase();
+  const last = words[words.length - 1] ?? '';
   // « FAST Sport 10 » → « F10 » : le numéro distingue les chaînes d'une même série.
-  if (words.length > 2 && /^\d{1,2}$/.test(last)) return (words[0][0] + last).toUpperCase();
+  if (words.length > 2 && /^\d{1,2}$/.test(last)) return (firstWord.charAt(0) + last).toUpperCase();
   return words.slice(0, 3).map((w) => w[0]).join('').toUpperCase();
 }
 

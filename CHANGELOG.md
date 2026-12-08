@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.159 – 2026-12-08
+
+- Ma liste : trier à la main (glisser, appui long, OK maintenu) (#189) — @gtko
+
 ## v1.0.158 – 2026-12-08
 
 - README : mise à jour globale, offre cloud « bientôt » sans prix (#198) — @gtko

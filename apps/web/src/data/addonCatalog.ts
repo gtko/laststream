@@ -285,7 +285,7 @@ export function setAddonCatalog(key: string, entry: AddonCatalogEntry | null): v
 export function pruneAddonCatalogs(keys: readonly string[]): void {
   const addons = readAddonCatalogs();
   const known = new Set(keys);
-  const stale = Object.keys(addons).filter((k) => !known.has(k) && addons[k].imported !== true);
+  const stale = Object.keys(addons).filter((k) => !known.has(k) && addons[k]?.imported !== true);
   if (!stale.length) return;
   for (const k of stale) delete addons[k];
   writeAddonCatalogs(addons);

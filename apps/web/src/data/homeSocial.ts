@@ -114,7 +114,7 @@ export function eveningDay(ts: number, now: number = Date.now()): string {
   const days = Math.round((dayStart(d) - dayStart(new Date(now))) / 86_400_000);
   if (days <= 0) return t('Ce soir');
   if (days === 1) return t('Demain');
-  if (days < 7) return WEEKDAYS[d.getDay()];
+  if (days < 7) return WEEKDAYS[d.getDay()] ?? '';
   return d.getDate() + '/' + String(d.getMonth() + 1).padStart(2, '0');
 }
 

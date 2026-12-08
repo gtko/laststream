@@ -473,7 +473,7 @@ export function registerControlRoutes(router: App, ctx: ControlRouteContext): vo
       attempt(async () => metrics()?.report('1h')),
       attempt(() => admin().listAccounts({ filter: 'noInvites', order: 'newest', limit: QUOTA_SCAN_LIMIT }, { withCounts: false })),
       cronReading(deps, now),
-      attempt(async () => caches()?.purgeJobs()),
+      attempt(async () => caches()?.listPurgeJobs()),
       attempt(() => admin().listDismissedKeys()),
       providersOf(ctx, now),
     ]);

@@ -95,7 +95,7 @@ const react = (who: Acting, conv: string, id: string, emoji: string) =>
 const vote = (who: Acting, conv: string, pollId: string, optionId: string) =>
   as<{ poll: PollBody } & ErrorBodyV2>(app, who, 'POST', `/user/social/conv/${conv}/polls/${pollId}/vote`, { body: { optionId } });
 const typing = (who: Acting, conv: string) => as<ErrorBodyV2>(app, who, 'POST', `/user/social/conv/${conv}/typing`);
-const readConv = (who: Acting, conv: string) => as<ErrorBodyV2>(app, who, 'PUT', `/user/social/conv/${conv}/read`);
+const markConvRead = (who: Acting, conv: string) => as<ErrorBodyV2>(app, who, 'PUT', `/user/social/conv/${conv}/read`);
 const conversationsOf = (who: Acting) =>
   as<{ conversations: ConversationBody[] } & ErrorBodyV2>(app, who, 'GET', '/user/social/conversations');
 
@@ -324,9 +324,9 @@ describe('lecture de la conversation', () => {
     await text(cast.alice, dm(cast.bob.pid), 'un');
     emitted.length = 0;
     at(21_000);
-    expect((await readConv(cast.bob, dm(cast.alice.pid))).status).toBe(204);
+    expect((await markConvRead(cast.bob, dm(cast.alice.pid))).status).toBe(204);
     expect(emitted).toEqual([{ pids: [cast.alice.pid], event: { t: 'read', pid: cast.bob.pid, at: START + 21_000 } }]);
-    expect((await readConv(cast.bob, dm(cast.alice.pid))).status).toBe(204);
+    expect((await markConvRead(cast.bob, dm(cast.alice.pid))).status).toBe(204);
     expect(emitted).toHaveLength(1);
   });
 });
@@ -338,7 +338,7 @@ describe('droits et formes de conversation', () => {
     expect(outsider.body.error).toBe('not_friend');
     expect((await text(cast.carol, dm(cast.bob.pid), 'salut')).body.error).toBe('not_friend');
     expect((await typing(cast.carol, dm(cast.bob.pid))).body.error).toBe('not_friend');
-    expect((await readConv(cast.carol, dm(cast.bob.pid))).body.error).toBe('not_friend');
+    expect((await markConvRead(cast.carol, dm(cast.bob.pid))).body.error).toBe('not_friend');
 
     expect((await listConv(cast.alice, dm(cast.alice.pid))).body.error).toBe('self');
     expect((await listConv(cast.alice, 'dm:AAAAAAAAAAAAAAAA')).body.error).toBe('profile_not_found');

@@ -12,13 +12,13 @@ export function normalizeInviteCode(raw: string): string {
   if (/^ls(-[0-9a-z]{4}){3}$/i.test(text)) return text.toUpperCase();
   if (CODE_RE.test(text)) return text;
   const m = /[?&]invite=([A-Za-z0-9_-]{4,64})/.exec(text) ?? /#\/join\/([A-Za-z0-9_-]{4,64})/.exec(text);
-  return m ? m[1] : '';
+  return m?.[1] ?? '';
 }
 
 /** Code d'invitation de l'adresse courante (`search` et `hash` de la page), ou une chaîne vide. */
 export function parseInviteCode(search: string, hash: string): string {
   const m = /^#\/join\/([A-Za-z0-9_-]{4,64})\/?$/.exec(hash);
-  if (m) return m[1];
+  if (m?.[1]) return m[1];
   const q = new URLSearchParams(search).get('invite');
   return q && CODE_RE.test(q) ? q : '';
 }

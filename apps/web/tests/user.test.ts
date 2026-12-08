@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { startCoreServer } from '../scripts/smoke-e2e/core-server.mjs';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { certAge, kidAllows } from '../src/data/kid';
 import { posterPathOf, libraryFromDto } from '../src/data/serverUserStore';
@@ -71,9 +72,13 @@ describe('préférences synchronisées', () => {
   });
 });
 
-// Intégration réelle : LASTADDON_USER_TEST_URL=http://localhost:7099 (serveur isolé avec LASTADDON_ALLOW_SIGNUP=1).
-const REAL = process.env.LASTADDON_USER_TEST_URL;
-describe.skipIf(!REAL)('API utilisateur lastAddon (serveur réel)', () => {
+// Intégration réelle : vrai serveur services/core (dossier de données neuf, inscription ouverte), démarré pour la suite.
+describe('API utilisateur lastAddon (serveur réel)', () => {
+  const server = startCoreServer(7188, { LASTADDON_ALLOW_SIGNUP: '1' });
+  const REAL = server.base;
+  beforeAll(() => server.ready, 60_000);
+  afterAll(() => server.stop());
+
   it('inscription, profils, PIN, bibliothèque, progression, réglages', async () => {
     localStorage.clear();
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: REAL, config: 'x' }));
@@ -88,21 +93,22 @@ describe.skipIf(!REAL)('API utilisateur lastAddon (serveur réel)', () => {
     expect(status).toBe('needs-profile');
     expect(auth.profiles).toHaveLength(0);
 
+    // Premier profil = profil principal ; lui seul crée les autres profils, une fois choisi (PIN déverrouillé).
     await saveProfile(null, { name: 'Greg', avatarColor: '#ff5a36', pin: '1234' });
-    await saveProfile(null, { name: 'Léo', isKid: true, kidMaxAge: 10, avatarColor: '#19c3a6' });
-    expect(auth.profiles.map((p) => p.name)).toEqual(['Greg', 'Léo']);
     const greg = auth.profiles.find((p) => p.name === 'Greg')!;
-    const leo = auth.profiles.find((p) => p.name === 'Léo')!;
     expect(greg.hasPin).toBe(true);
-    expect(leo).toMatchObject({ isKid: true, kidMaxAge: 10 });
-    expect(adultsWithPin().map((p) => p.id)).toEqual([greg.id]);
-
     await expect(chooseProfile(greg.id)).rejects.toMatchObject({ code: 'pin_required' });
     await expect(unlock(greg.id, '0000')).rejects.toMatchObject({ code: 'invalid_pin' });
     await unlock(greg.id, '1234');
     await chooseProfile(greg.id);
     expect(auth.status).toBe('ready');
     expect(isKidProfile()).toBe(false);
+
+    await saveProfile(null, { name: 'Léo', isKid: true, kidMaxAge: 10, avatarColor: '#19c3a6' });
+    expect(auth.profiles.map((p) => p.name)).toEqual(['Greg', 'Léo']);
+    const leo = auth.profiles.find((p) => p.name === 'Léo')!;
+    expect(leo).toMatchObject({ isKid: true, kidMaxAge: 10 });
+    expect(adultsWithPin().map((p) => p.id)).toEqual([greg.id]);
 
     // Migration de la bibliothèque locale vers le profil serveur.
     expect(userStore.getLibrary().map((e) => e.id)).toEqual([550]);

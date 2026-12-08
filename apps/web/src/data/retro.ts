@@ -9,6 +9,7 @@ import { pad2 } from './format';
 import { daypartOf, localDayKey, type TitleMeta } from './stats';
 import type { YearPlayDto } from './userApi';
 import { t as tr, intlLocale } from '../i18n';
+import { addAt, countAt } from './arrays';
 
 /** Fiches TMDB chargées au plus pour une rétrospective (les titres les plus regardés d'abord). */
 const RETRO_DETAIL_LIMIT = 80;
@@ -213,13 +214,13 @@ function pickPersona(r: Omit<RetroResult, 'persona'>, seriesMinutes: number, dis
   const monthly = r.month !== null;
   const total = r.totals.minutes;
   if (total <= 0) return { id: 'curious' };
-  if (r.dayparts[3] / total >= 0.3) return { id: 'night' };
+  if (countAt(r.dayparts, 3) / total >= 0.3) return { id: 'night' };
   if (r.binge && r.binge.episodes >= 6) return { id: 'marathon' };
   if (seriesMinutes / total >= 0.75 && r.totals.series >= 2) return { id: 'series' };
   if ((total - seriesMinutes) / total >= 0.6 && r.totals.movies >= (monthly ? 4 : 12)) return { id: 'cinephile' };
   if (r.decade !== null && r.decade < 2000) return { id: 'nostalgic' };
   if (distinctGenres >= (monthly ? 6 : 10)) return { id: 'explorer' };
-  if ((r.weekday[5] + r.weekday[6]) / total >= 0.5) return { id: 'weekend' };
+  if ((countAt(r.weekday, 5) + countAt(r.weekday, 6)) / total >= 0.5) return { id: 'weekend' };
   if (r.genres[0] && r.genres[0].share >= 0.4) return { id: 'loyal', genre: r.genres[0].name };
   return { id: 'curious' };
 }
@@ -253,9 +254,9 @@ export function computeRetro({ plays, metas, year, month = null }: { plays: read
     if (m.estimated) estimated += m.minutes;
     if (p.type === 'tv') seriesMinutes += m.minutes;
     const d = new Date(p.at);
-    months[d.getMonth()] += m.minutes;
-    weekday[(d.getDay() + 6) % 7] += m.minutes;
-    dayparts[daypartOf(d.getHours())] += m.minutes;
+    addAt(months, d.getMonth(), m.minutes);
+    addAt(weekday, (d.getDay() + 6) % 7, m.minutes);
+    addAt(dayparts, daypartOf(d.getHours()), m.minutes);
     const day = localDayKey(p.at);
     const dayStat = days.get(day) ?? { minutes: 0, titles: new Set<string>() };
     dayStat.minutes += m.minutes;
@@ -299,7 +300,7 @@ export function computeRetro({ plays, metas, year, month = null }: { plays: read
   const genreTotal = sum([...genres.values()]);
   let binge: RetroResult['binge'] = null;
   for (const [bk, eps] of bingeEps) {
-    const [day, key] = bk.split('|');
+    const [day = '', key = ''] = bk.split('|');
     const n = eps.length;
     if (!binge || n > binge.episodes || (n === binge.episodes && day < binge.day)) {
       const t = titles.get(key);
