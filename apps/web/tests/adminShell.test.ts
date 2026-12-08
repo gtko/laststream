@@ -215,3 +215,20 @@ describe('puce d’élévation : compte à rebours', () => {
     expect(box().textContent).toBe('Mode élevé · 10:00');
   });
 });
+
+describe('watch parties : lecture et nettoyage séparés', () => {
+  it('liste les salons puis demande le nettoyage de l’annuaire par une commande POST', async () => {
+    asOwner();
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const u = new URL(String(url));
+      calls.push(`${init?.method ?? 'GET'} ${u.pathname}`);
+      if (u.pathname === '/admin/party/rooms') return new Response(JSON.stringify({ rooms: [{ id: 'r1' }] }), { status: 200 });
+      return new Response(JSON.stringify({ removed: 1 }), { status: 200 });
+    }));
+    const { loadRooms } = await import('../src/ui/admin/community.js');
+    expect(await loadRooms()).toEqual({ rooms: [{ id: 'r1' }] });
+    await settle();
+    expect(calls).toEqual(['GET /admin/party/rooms', 'POST /admin/party/rooms/prune']);
+  });
+});

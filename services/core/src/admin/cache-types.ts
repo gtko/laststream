@@ -32,8 +32,8 @@ export interface CacheAdmin {
   stats(): Promise<CacheStat[]>;
   /** Démarre une purge par lots, asynchrone ; une purge déjà en cours pour ce préfixe est renvoyée telle quelle. */
   startPurge(prefix: CachePrefix): Promise<PurgeJob>;
-  purgeJob(id: string): Promise<PurgeJob | undefined>;
-  purgeJobs(): Promise<PurgeJob[]>;
+  getPurgeJob(id: string): Promise<PurgeJob | undefined>;
+  listPurgeJobs(): Promise<PurgeJob[]>;
 }
 
 /** Dernier passage du cron TV (catalogue et EPG reconstruits dans R2). Aucune donnée de chaîne ni d'URL. */

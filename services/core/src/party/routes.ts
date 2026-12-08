@@ -186,17 +186,12 @@ export function registerPartyRoutes(app: App, deps: AppDeps, backend: UserBacken
       if (profile.isKid) throw new UserApiError(403, 'kid_profile');
     }
     const page = await social().listPublicRooms({ limit: query.limit, cursor: query.cursor, language: query.language });
-    const rooms: ReturnType<typeof publicRow>[] = [];
     const infos = await Promise.all(page.rooms.map((record) => party.room(record.id).info()));
-    for (const [index, record] of page.rooms.entries()) {
+    // Salon terminé ou expiré : masqué. Lecture seule ; l'annuaire est nettoyé à la création d'un salon.
+    const rooms = page.rooms.flatMap((record, index) => {
       const info = infos[index] ?? null;
-      if (info === null) {
-        // Salon terminé ou expiré : retiré de l'annuaire au passage.
-        await social().deletePartyRoom(record.id);
-        continue;
-      }
-      rooms.push(publicRow(record, info));
-    }
+      return info === null ? [] : [publicRow(record, info)];
+    });
     return sendJson(c, { rooms, nextCursor: page.nextCursor });
   });
 

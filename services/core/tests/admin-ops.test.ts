@@ -169,6 +169,35 @@ describe('/admin/party', () => {
     expect((await rig.call<any>('GET', '/admin/party/rooms')).body.rooms).toEqual([]);
   });
 
+  it('CQRS : la lecture n\'écrit pas, le nettoyage de l\'annuaire est une commande à part', async () => {
+    const party = fakeParty();
+    const admin = await startAdmin({ party });
+    rig = admin;
+    const bob = await inviteAndRegister(admin.app, admin.owner, 'bob');
+    await inviteAndRegister(admin.app, admin.owner, 'carol');
+    const carolId = (await admin.call<{ accounts: { id: string; username: string }[] }>('GET', '/admin/accounts?q=carol')).body.accounts.find((a) => a.username === 'carol')?.id ?? '';
+    // Entrée d'annuaire d'un autre hôte, plus vieille que l'âge maximal d'un salon : retirée par la création suivante (commande).
+    const old = new Date(Date.now() - 13 * 3600_000).toISOString();
+    await admin.backend.social().addPartyRoom({ id: 'salon-expire', hostId: carolId, visibility: 'public', title: 'Ancien', poster: null, language: 'fr', mediaType: 'movie', createdAt: old });
+    const ids: string[] = [];
+    for (const title of ['Matrix', 'Alien']) {
+      const created = await request<{ room: { id: string } }>(admin.app, 'POST', '/party', {
+        token: bob.token,
+        body: { profileId: bob.profile, visibility: 'public', title, media: { type: 'movie', tmdbId: 603 } },
+      });
+      ids.push(created.body.room.id);
+    }
+    // Le salon « Alien » se termine sans passer par l'administration : il reste dans l'annuaire.
+    party.rooms.delete(ids[1]);
+    const listed = async () => (await admin.call<{ rooms: { id: string }[] }>('GET', '/admin/party/rooms')).body.rooms.map((r) => r.id);
+    expect(await listed()).toEqual([ids[0]]);
+    // Deux lectures de suite : l'annuaire n'a pas bougé, le salon terminé est toujours à nettoyer.
+    expect(await listed()).toEqual([ids[0]]);
+    expect((await admin.call<{ removed: number }>('POST', '/admin/party/rooms/prune')).body).toEqual({ removed: 1 });
+    expect((await admin.call<{ removed: number }>('POST', '/admin/party/rooms/prune')).body).toEqual({ removed: 0 });
+    expect(await listed()).toEqual([ids[0]]);
+  });
+
   it('suppression d\'un compte : ses salons sont fermés', async () => {
     const party = fakeParty();
     rig = await startAdmin({ party });

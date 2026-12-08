@@ -102,18 +102,18 @@ describe('Durable Object Metrics', () => {
       expect(outcome).toBe('refusé');
     }
 
-    let job = await stub.purgeJob(first.id);
+    let job = await stub.getPurgeJob(first.id);
     const deadline = Date.now() + 20_000;
     while (job.status === 'running' && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 100));
-      job = await stub.purgeJob(first.id);
+      job = await stub.getPurgeJob(first.id);
     }
     expect(job.status).toBe('done');
     expect(job.deleted).toBeGreaterThanOrEqual(230);
     expect((await workerEnv.CACHE.list({ prefix: 'packs:' })).keys).toHaveLength(0);
     expect((await workerEnv.CACHE.list({ prefix: 'hosts:' })).keys.length).toBeGreaterThanOrEqual(5);
-    expect((await stub.purgeJobs())[0].id).toBe(first.id);
-    expect(await stub.purgeJob(crypto.randomUUID())).toBeUndefined();
+    expect((await stub.listPurgeJobs())[0].id).toBe(first.id);
+    expect(await stub.getPurgeJob(crypto.randomUUID())).toBeUndefined();
     for (let i = 0; i < 5; i += 1) await workerEnv.CACHE.delete(`hosts:${tag}:${i}`);
   });
 });

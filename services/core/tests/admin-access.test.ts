@@ -16,6 +16,7 @@ const ROUTES: [string, string][] = [
   ['GET', '/admin/caches'],
   ['GET', '/admin/audit'],
   ['GET', '/admin/party/rooms'],
+  ['POST', '/admin/party/rooms/prune'],
   ['GET', '/admin/party/reports'],
   ['GET', '/admin/tv'],
 ];
