@@ -346,3 +346,210 @@ export async function channelFeed(ctx: LtContext, yt: string[], tw: string[]): P
   const { lives, twitch } = await live;
   return { videos: videos.slice(0, MAX_VIDEOS), lives, names, twitch, partial };
 }
+
+// ---------- Avatars, recherche et découverte ----------
+
+/** Chaîne proposée par la recherche ou la découverte (« Mes chaînes »). */
+export interface ChannelHit {
+  platform: ChannelPlatform;
+  id: string;
+  name: string;
+  avatar: string | null;
+  /** Abonnés (YouTube), jeu et spectateurs (Twitch)… : une courte ligne. */
+  meta: string;
+  live: boolean;
+}
+
+/** Avatars lus au plus par requête sans clé YouTube (une page publique par chaîne) : le reste vient aux appels suivants. */
+export const MAX_AVATARS = 20;
+const AVATAR_TTL_MS = 7 * 24 * 3600e3;
+const AVATAR_MISS_TTL_MS = 24 * 3600e3;
+const SEARCH_TTL_MS = 24 * 3600e3;
+const BROWSE_TW_TTL_MS = 5 * 60e3;
+const MAX_HITS = 24;
+
+/** Adresse https d'une image YouTube (les pages donnent souvent « //yt3… »), agrandie à `size` px. */
+function ytImage(raw: unknown, size = 176): string | null {
+  if (typeof raw !== 'string') return null;
+  const url = raw.startsWith('//') ? 'https:' + raw : raw;
+  if (!/^https:\/\/yt3\.(ggpht|googleusercontent)\.com\//.test(url)) return null;
+  return url.replace(/=s\d+(-[^/?#]*)?$/, `=s${size}$1`);
+}
+
+/** Texte d'un champ YouTube ({ simpleText } ou { runs: [{ text }] }). */
+function ytText(raw: unknown): string {
+  if (!isRecord(raw)) return '';
+  if (typeof raw.simpleText === 'string') return raw.simpleText;
+  return Array.isArray(raw.runs) ? raw.runs.map((r) => (isRecord(r) && typeof r.text === 'string' ? r.text : '')).join('') : '';
+}
+
+/** Objet JSON `ytInitialData` d'une page YouTube (null s'il manque ou ne se lit pas). */
+export function ytInitialData(html: string): unknown {
+  const start = /(?:var |window\[["'])ytInitialData["']?\]?\s*=\s*/.exec(html);
+  if (start === null) return null;
+  const from = start.index + start[0].length;
+  const end = html.indexOf(';</script>', from);
+  if (end < 0) return null;
+  try {
+    return JSON.parse(html.slice(from, end));
+  } catch {
+    return null;
+  }
+}
+
+/** Chaînes d'une page de résultats de recherche YouTube (blocs `channelRenderer`, où qu'ils soient). */
+export function parseYoutubeSearch(html: string): ChannelHit[] {
+  const out: ChannelHit[] = [];
+  const seen = new Set<string>();
+  const walk = (node: unknown, depth: number): void => {
+    if (depth > 40 || out.length >= MAX_HITS) return;
+    if (Array.isArray(node)) { for (const x of node) walk(x, depth + 1); return; }
+    if (!isRecord(node)) return;
+    const r = node.channelRenderer;
+    if (isRecord(r) && typeof r.channelId === 'string' && YT_ID.test(r.channelId) && !seen.has(r.channelId)) {
+      seen.add(r.channelId);
+      const thumbs = isRecord(r.thumbnail) && Array.isArray(r.thumbnail.thumbnails) ? r.thumbnail.thumbnails : [];
+      const last = thumbs[thumbs.length - 1];
+      // Nouvelle mise en page : `subscriberCountText` porte le @pseudo et `videoCountText` les abonnés.
+      const meta = [ytText(r.videoCountText), ytText(r.subscriberCountText)].map((s) => text(s, 60)).find((s) => s && !s.startsWith('@') && /\d/.test(s)) ?? '';
+      out.push({ platform: 'yt', id: r.channelId, name: text(ytText(r.title), 80) || r.channelId, avatar: ytImage(isRecord(last) ? last.url : undefined), meta, live: false });
+      return;
+    }
+    for (const v of Object.values(node)) walk(v, depth + 1);
+  };
+  walk(ytInitialData(html), 0);
+  return out;
+}
+
+/** Résultats de /helix/search/channels. */
+export function parseTwitchSearch(data: unknown[]): ChannelHit[] {
+  const out: ChannelHit[] = [];
+  for (const raw of data) {
+    if (!isRecord(raw) || typeof raw.broadcaster_login !== 'string' || !TW_LOGIN.test(raw.broadcaster_login)) continue;
+    const avatar = typeof raw.thumbnail_url === 'string' && raw.thumbnail_url.startsWith('https://') ? raw.thumbnail_url : null;
+    out.push({
+      platform: 'tw',
+      id: raw.broadcaster_login.toLowerCase(),
+      name: text(typeof raw.display_name === 'string' ? raw.display_name : raw.broadcaster_login, 60),
+      avatar,
+      meta: text(typeof raw.game_name === 'string' ? raw.game_name : '', 60),
+      live: raw.is_live === true,
+    });
+  }
+  return out.slice(0, MAX_HITS);
+}
+
+/** Thèmes de la découverte YouTube : chacun est une recherche de chaînes en français. */
+export const YT_BROWSE: Record<string, string> = {
+  sciences: 'vulgarisation scientifique',
+  jeux: 'jeux vidéo',
+  humour: 'humour',
+  cuisine: 'recettes de cuisine',
+  tech: 'high-tech',
+  histoire: 'histoire',
+  cinema: 'cinéma critique',
+  musique: 'musique',
+  actu: 'actualité',
+  sport: 'sport',
+};
+
+async function youtubeSearch(ctx: LtContext, q: string): Promise<ChannelHit[]> {
+  return ctx.state.cache.get(`ch:yts:${q.toLowerCase()}`, (v: ChannelHit[]) => (v.length ? SEARCH_TTL_MS : FEED_EMPTY_TTL_MS), async () => {
+    // Filtre « Chaînes » de la page de recherche (sp=EgIQAg==), en français : gratuit, sans quota.
+    const html = await youtubePage(ctx, 'results?' + new URLSearchParams({ search_query: q, sp: 'EgIQAg==', hl: 'fr', gl: 'FR' }).toString());
+    return parseYoutubeSearch(html);
+  });
+}
+
+async function twitchSearch(ctx: LtContext, q: string): Promise<ChannelHit[] | null> {
+  return ctx.state.cache.get(`ch:tws:${q.toLowerCase()}`, 10 * 60e3, async () => {
+    const data = await helix(ctx, 'search/channels?' + new URLSearchParams({ query: q, first: '24' }).toString());
+    return data === undefined ? null : parseTwitchSearch(data);
+  });
+}
+
+/** Avatars Twitch d'une liste de logins (/helix/users, 100 par appel). */
+async function twitchUsers(ctx: LtContext, logins: string[]): Promise<Record<string, string> | null> {
+  if (!logins.length) return {};
+  const key = 'ch:twa:' + [...logins].sort().join(',');
+  return ctx.state.cache.get(key, AVATAR_MISS_TTL_MS, async () => {
+    const data = await helix(ctx, 'users?' + logins.slice(0, 100).map((l) => 'login=' + encodeURIComponent(l)).join('&'));
+    if (data === undefined) return null;
+    const out: Record<string, string> = {};
+    for (const u of data) {
+      if (isRecord(u) && typeof u.login === 'string' && typeof u.profile_image_url === 'string' && u.profile_image_url.startsWith('https://')) out[u.login.toLowerCase()] = u.profile_image_url;
+    }
+    return out;
+  });
+}
+
+/** GET /channels/search?q=…&p=yt|tw : chaînes trouvées par leur nom. `twitch: false` : Twitch n'est pas configuré. */
+export async function searchChannels(ctx: LtContext, raw: string, p: ChannelPlatform): Promise<{ hits: ChannelHit[]; twitch: boolean }> {
+  const q = text(raw, 80);
+  if (q.length < 2) throw new LtError(400, 'invalid_query');
+  if (p === 'tw') {
+    const hits = await twitchSearch(ctx, q);
+    return { hits: hits ?? [], twitch: hits !== null };
+  }
+  return { hits: await youtubeSearch(ctx, q), twitch: env('TWITCH_CLIENT_ID') !== undefined };
+}
+
+/** GET /channels/browse?p=yt&cat=sciences | p=tw : chaînes à découvrir (thème YouTube, lives Twitch en français). */
+export async function browseChannels(ctx: LtContext, p: ChannelPlatform, cat: string): Promise<{ hits: ChannelHit[]; twitch: boolean }> {
+  if (p === 'yt') {
+    const q = YT_BROWSE[cat];
+    if (q === undefined) throw new LtError(400, 'invalid_category');
+    return { hits: await youtubeSearch(ctx, q), twitch: env('TWITCH_CLIENT_ID') !== undefined };
+  }
+  const hits = await ctx.state.cache.get('ch:twb:fr', BROWSE_TW_TTL_MS, async () => {
+    const data = await helix(ctx, 'streams?language=fr&type=live&first=' + MAX_HITS);
+    if (data === undefined) return null;
+    const lives = parseTwitchStreams(data);
+    const avatars = (await twitchUsers(ctx, lives.map((l) => l.login)).catch(() => null)) ?? {};
+    return lives.map((l): ChannelHit => ({
+      platform: 'tw', id: l.login, name: l.channel, avatar: avatars[l.login] ?? null,
+      meta: [l.game, l.viewers ? new Intl.NumberFormat('fr-FR').format(l.viewers) + ' spectateurs' : ''].filter(Boolean).join(' · '), live: true,
+    }));
+  });
+  return { hits: hits ?? [], twitch: hits !== null };
+}
+
+/** Image d'une chaîne YouTube : API YouTube Data si une clé est posée (lot de 50, 1 unité), sinon sa page publique. */
+async function youtubeAvatars(ctx: LtContext, ids: string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  if (!ids.length) return out;
+  const key = env('YOUTUBE_API_KEY');
+  if (key !== undefined) {
+    const got = await ctx.state.cache.get('ch:yta:' + [...ids].sort().join(','), AVATAR_TTL_MS, async () => {
+      const body = await getJson(ctx, `https://www.googleapis.com/youtube/v3/channels?${new URLSearchParams({ part: 'snippet', id: ids.slice(0, 50).join(','), key })}`, {}, 8_000);
+      const map: Record<string, string> = {};
+      for (const item of isRecord(body) && Array.isArray(body.items) ? body.items : []) {
+        if (!isRecord(item) || typeof item.id !== 'string') continue;
+        const thumbs = isRecord(item.snippet) && isRecord(item.snippet.thumbnails) ? item.snippet.thumbnails : {};
+        const url = isRecord(thumbs.medium) ? thumbs.medium.url : isRecord(thumbs.default) ? thumbs.default.url : undefined;
+        if (typeof url === 'string' && url.startsWith('https://')) map[item.id] = url;
+      }
+      return map;
+    }).catch(() => ({}));
+    return got;
+  }
+  const queue = ids.slice(0, MAX_AVATARS);
+  const worker = async (): Promise<void> => {
+    for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
+      const cid = id;
+      const url = await ctx.state.cache.get(`ch:ava:${cid}`, (v: string) => (v ? AVATAR_TTL_MS : AVATAR_MISS_TTL_MS), async () => {
+        const page = await youtubePage(ctx, 'channel/' + cid).then(parseChannelPage, () => null);
+        return page?.avatar ?? '';
+      }).catch(() => '');
+      if (url) out[cid] = ytImage(url) ?? url;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(YT_CONCURRENCY, queue.length) }, worker));
+  return out;
+}
+
+/** GET /channels/avatars?yt=UC…&tw=login : images des chaînes suivies (identifiant → adresse). */
+export async function channelAvatars(ctx: LtContext, yt: string[], tw: string[]): Promise<Record<string, string>> {
+  const [y, t] = await Promise.all([youtubeAvatars(ctx, yt), twitchUsers(ctx, tw).catch(() => null)]);
+  return { ...y, ...t };
+}

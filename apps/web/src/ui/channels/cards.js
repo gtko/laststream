@@ -1,6 +1,6 @@
 /* Chaînes YouTube et Twitch (LAST-1738) : cartes 16:9 partagées par l'accueil, Ma liste et le mode TV. */
 import './channels.css';
-import { isLaterVideo, toggleLaterVideo } from '../../data/channels';
+import { avatarOf, isLaterVideo, toggleLaterVideo } from '../../data/channels';
 import { toast, toastError } from '../dom.js';
 import { intlLocale, t as tr } from '../../i18n';
 import { ICON } from '../icons.js';
@@ -8,14 +8,37 @@ import { esc } from '../util.js';
 
 const PALETTE = ['#7dd3fc', '#fcd34d', '#c4b5fd', '#fca5a5', '#86efac', '#fdba74', '#f9a8d4', '#a5b4fc'];
 
-/** Pastille d'une chaîne : initiales sur une couleur stable tirée de son identifiant. */
+/** Pastille d'une chaîne : son image si on la connaît, posée sur ses initiales (couleur stable tirée de l'identifiant). */
 export function avatarHTML(id, name, cls = 'ch-ava') {
   let h = 0;
   for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const words = String(name || id).replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/);
   const ini = ((words[0] || '?')[0] + (words[1] ? words[1][0] : (words[0] || '')[1] || '')).toUpperCase();
-  return '<span class="' + cls + '" aria-hidden="true" style="background:' + PALETTE[h % PALETTE.length] + '">' + esc(ini) + '</span>';
+  const url = avatarOf(String(id));
+  return '<span class="' + cls + '" aria-hidden="true" data-ava="' + esc(String(id)) + '" style="background:' + PALETTE[h % PALETTE.length] + '">' + esc(ini) +
+    (url ? '<img class="ch-ava-img" src="' + esc(url) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '</span>';
 }
+
+/** Ajoute les images arrivées après l'affichage (loadAvatars) aux pastilles de `root`. */
+export function paintAvatars(root) {
+  root.querySelectorAll('[data-ava]').forEach((el) => {
+    if (el.querySelector('.ch-ava-img')) return;
+    const url = avatarOf(el.getAttribute('data-ava') || '');
+    if (!url) return;
+    const img = document.createElement('img');
+    img.className = 'ch-ava-img';
+    img.alt = '';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.src = url;
+    el.appendChild(img);
+  });
+}
+
+// Image qui ne charge pas (chaîne renommée, lien expiré) : les initiales restent.
+document.addEventListener('error', (e) => {
+  if (e.target instanceof HTMLImageElement && e.target.classList.contains('ch-ava-img')) e.target.remove();
+}, true);
 
 /** « il y a 3 heures », « hier »… dans la langue de l'interface. */
 function ago(iso, now = Date.now()) {

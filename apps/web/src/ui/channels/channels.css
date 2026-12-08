@@ -17,7 +17,8 @@
 .ch-meta-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ch-title { font-weight: 700; font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ch-sub { font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ch-ava { width: 32px; height: 32px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; color: #0c0b11; }
+.ch-ava { width: 32px; height: 32px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; color: #0c0b11; position: relative; overflow: hidden; }
+.ch-ava-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .ch-later { position: absolute; top: 8px; inset-inline-end: 8px; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .62); color: #fff; z-index: 1; }
 .ch-later svg { width: 18px; height: 18px; }
 .ch-later[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
@@ -172,3 +173,48 @@
   .st-hero-body { padding: 20px; }
   .st-tv { margin: 0 16px; padding: 22px 18px; }
 }
+
+/* Mes chaînes : recherche et découverte (thèmes YouTube, lives Twitch en français) */
+.ch-search-f { position: relative; flex: 1 1 260px; min-width: 0; display: flex; }
+.ch-search-f .set-input { flex: 1; min-width: 0; }
+.ch-search-i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--dim); pointer-events: none; }
+.ch-search-i svg { width: 18px; height: 18px; display: block; }
+.ch-search .set-input { padding-inline-start: 42px; }
+@media (max-width: 600px) { .ch-search .btn { flex: 1 0 100%; } }
+.ch-disc { display: flex; flex-direction: column; gap: 14px; }
+.ch-disc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ch-disc-head h3 { margin: 0; font-family: var(--ff-title); font-size: 16px; }
+.ch-themes { gap: 6px; }
+.ch-themes .ch-tab { padding: 7px 13px; font-size: 13px; }
+.ch-hits { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.ch-hit { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line-2); text-align: center; min-width: 0; }
+.ch-hit.sk { height: 196px; }
+.ch-hit-ava { padding: 3px; border-radius: 50%; }
+.ch-hit-ava.is-live { background: #ff3b3b; }
+.ch-ava.ch-ava-xl { width: 76px; height: 76px; font-size: 24px; border: 3px solid var(--surface); }
+.ch-hit-live { position: absolute; top: 88px; padding: 1px 7px; border-radius: 6px; background: #ff3b3b; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+.ch-hit-n { font-size: 14px; line-height: 1.25; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; }
+.ch-hit-m { font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 1.2em; }
+.ch-hit .btn { margin-top: 4px; min-width: 96px; }
+.ch-hit .btn.is-on { color: var(--soft); }
+@media (max-width: 600px) { .ch-hits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Lecteurs YouTube et Twitch habillés comme le lecteur des films (classes lp-* de player.css) */
+.ch-lp { z-index: 80; }
+.ch-lp .ch-frame { position: absolute; inset: 0; }
+/* Capte souris et clics au-dessus de l'iframe (contrôles YouTube masqués) ; coin bas droit laissé libre pour « Passer l'annonce ». */
+.ch-catch { position: absolute; inset: 0; z-index: 1; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 170px), calc(100% - 300px) calc(100% - 170px), calc(100% - 300px) 100%, 0 100%); cursor: pointer; }
+.ch-lp:not(.is-ui) .ch-catch { cursor: none; }
+.ch-lp.is-fallback .ch-catch, .ch-lp.is-fallback .lp-bottom, .ch-lp.is-fallback .lp-center { display: none; }
+.ch-lp .lp-center { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.ch-lp.is-paused .lp-center { opacity: 1; }
+.ch-lp .lp-center .lp-btn { pointer-events: auto; width: 88px; height: 88px; background: rgba(23, 21, 31, .6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.ch-lp .lp-center .lp-btn svg { width: 40px; height: 40px; }
+.ch-lp:not(.is-paused):not(.is-ui) .lp-center { opacity: 0; }
+.ch-lp a.lp-btn { color: var(--text); }
+/* Twitch : seule la barre du haut est à nous ; la zone du haut la réveille au survol. */
+.ch-live .ch-lp { position: relative; inset: auto; flex: 1; min-width: 0; min-height: 0; }
+.ch-live .ch-lp::after { display: none; }
+.ch-wake { position: absolute; top: 0; left: 0; right: 0; height: 96px; z-index: 3; }
+.ch-lp.is-ui .ch-wake { pointer-events: none; }
+.ch-live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff3b3b; margin-inline-end: 6px; vertical-align: 1px; }

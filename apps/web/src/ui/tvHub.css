@@ -38,11 +38,24 @@
 
 /* Replay : affiche + badge + logo du service gratuit */
 .tvh-replay .t-badge.tvh-replay-b { top: 10px; left: 10px; background: var(--text); color: var(--bg); }
-.tvh-prov { position: absolute; right: 8px; bottom: 8px; width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+/* Pastille du service (TF1+, M6+…) : petite, en bas à droite, jamais étirée par la règle générique .card-media > img. */
+.tvh-replay .card-media::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(8, 7, 12, 0.7)); pointer-events: none; }
+.tvh-prov { position: absolute; z-index: 3; right: 10px; bottom: 10px; display: grid; place-items: center; width: 40px; height: 40px; padding: 4px; border-radius: 10px; background: rgba(12, 11, 17, 0.82); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+.tvh-prov > img { width: 100%; height: 100%; border-radius: 6px; object-fit: contain; }
+.tvh-replay .card-media.is-poster > img.tn-blur { object-fit: cover; filter: blur(22px) saturate(1.2); transform: scale(1.2); opacity: 0.65; }
+.tvh-replay .card-media.is-poster > img.tvh-rep-img { object-fit: contain; }
+
+/* Direct en galerie : grille sur toute la largeur */
+.tvh-row.tvh-gal { padding-inline-end: var(--gutter); }
+
+/* Aperçu vivant de la une : la vidéo recouvre l'image une fois qu'elle joue */
+.tvh-live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; opacity: 0; transition: opacity 0.6s ease; }
+.tvh-live.is-on { opacity: 1; }
+.tvh-hero-media .t-badge, .tvh-hero-chan { z-index: 2; }
 
 /* Soirée : grille de cartes paysage */
 .tvh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 22px 18px; }
-.tvh-grid .card { width: 100%; flex: none; }
+.tvh .tvh-grid .card { width: 100%; flex: none; }
 
 @media (max-width: 900px) {
   .tvh { padding-top: 84px; gap: 28px; }
