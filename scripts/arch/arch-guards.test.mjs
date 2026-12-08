@@ -1,14 +1,10 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import {
   assertExactRatchet,
-  countLines,
   extractLocalStorageKeys,
-  extractTestTargets,
   extractStaticImports,
   findForbiddenNodeImports,
   findInterDomainSCCs,
@@ -16,29 +12,10 @@ import {
   hasDebridReference,
   hasNpmCiUsage,
   hasProcessEnvUsage,
-  hasRuntimeLogic,
   resolveRelativeImport,
   walkFiles,
 } from './helpers.mjs';
-
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const JS_TS_EXTS = ['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs', '.cts', '.cjs'];
-
-// Listes d'exceptions (dette existante). Elles ne peuvent que rétrécir : voir ratchet-shrink-only.mjs (CI sur PR).
-const BASELINES_FILE = 'scripts/arch/baselines.json';
-const BASELINES = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, BASELINES_FILE), 'utf8'));
-
-const fileCache = new Map();
-
-/** @param {string} relPath */
-function readRepoFile(relPath) {
-  let content = fileCache.get(relPath);
-  if (content === undefined) {
-    content = fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
-    fileCache.set(relPath, content);
-  }
-  return content;
-}
+import { JS_TS_EXTS, REPO_ROOT, listRatchet, readRepoFile } from './repo.mjs';
 
 // ============================================================================
 // 1. services/core — Zéro process.env hors services/core/src/platform/node/env.ts
@@ -65,8 +42,6 @@ test('guard 1: services/core has zero process.env outside platform/node/env.ts',
 // ============================================================================
 // 2. services/core — Frontière node:fs / node:child_process / node:http hors src/platform/node/
 // ============================================================================
-const CORE_NODE_BUILTINS_BASELINE = BASELINES['core-node-builtins'];
-
 test('guard 2: services/core node:fs / node:child_process / node:http ratchet outside platform/node/', () => {
   const FORBIDDEN_MODULES = ['fs', 'fs/promises', 'child_process', 'http'];
   const files = walkFiles(REPO_ROOT, 'services/core/src', { extensions: JS_TS_EXTS });
@@ -80,20 +55,12 @@ test('guard 2: services/core node:fs / node:child_process / node:http ratchet ou
     }
   }
 
-  assertExactRatchet({
-    label: 'services/core node:fs/child_process/http outside platform/node/',
-    actual: violations,
-    baseline: CORE_NODE_BUILTINS_BASELINE,
-  });
+  listRatchet('core-node-builtins', 'services/core node:fs/child_process/http outside platform/node/', violations);
 });
 
 // ============================================================================
 // 3. apps/web — Frontière src/ui/ et cycles statiques inter-domaines (Tarjan SCC)
 // ============================================================================
-const WEB_NON_UI_IMPORTING_UI_BASELINE = BASELINES['web-non-ui-importing-ui'];
-
-const WEB_INTER_DOMAIN_SCC_BASELINE = BASELINES['web-inter-domain-scc'];
-
 let cachedWebGraph = null;
 
 function buildWebStaticImportGraph() {
@@ -140,28 +107,18 @@ function buildWebStaticImportGraph() {
 
 test('guard 3a: apps/web non-ui files statically importing src/ui/ ratchet', () => {
   const { nonUiImportingUi } = buildWebStaticImportGraph();
-  assertExactRatchet({
-    label: 'apps/web non-ui files statically importing src/ui/',
-    actual: nonUiImportingUi,
-    baseline: WEB_NON_UI_IMPORTING_UI_BASELINE,
-  });
+  listRatchet('web-non-ui-importing-ui', 'apps/web non-ui files statically importing src/ui/', nonUiImportingUi);
 });
 
 test('guard 3b: apps/web inter-domain static import cycles (Tarjan SCC) ratchet', () => {
   const { graph, getDomain } = buildWebStaticImportGraph();
   const sccs = findInterDomainSCCs(graph, getDomain);
-  assertExactRatchet({
-    label: 'apps/web inter-domain Tarjan SCCs',
-    actual: sccs.map((s) => s.signature),
-    baseline: WEB_INTER_DOMAIN_SCC_BASELINE,
-  });
+  listRatchet('web-inter-domain-scc', 'apps/web inter-domain Tarjan SCCs', sccs.map((s) => s.signature));
 });
 
 // ============================================================================
 // 4. apps/web — Convention de préfixe localStorage (laststream.*)
 // ============================================================================
-const WEB_LOCALSTORAGE_LEGACY_BASELINE = BASELINES['web-localstorage-legacy'];
-
 test('guard 4: apps/web localStorage keys must use laststream. prefix (ratchet on legacy keys)', () => {
   const files = walkFiles(REPO_ROOT, 'apps/web/src', { extensions: JS_TS_EXTS });
   const violations = [];
@@ -175,11 +132,7 @@ test('guard 4: apps/web localStorage keys must use laststream. prefix (ratchet o
     }
   }
 
-  assertExactRatchet({
-    label: 'apps/web localStorage keys outside laststream.* convention',
-    actual: violations,
-    baseline: WEB_LOCALSTORAGE_LEGACY_BASELINE,
-  });
+  listRatchet('web-localstorage-legacy', 'apps/web localStorage keys outside laststream.* convention', violations);
 });
 
 // ============================================================================
@@ -210,8 +163,6 @@ const DEBRID_GUARD_ALLOWED = new Set([
   'services/core/src/egress/debrid-guard.ts',
 ]);
 
-const DEBRID_LEGACY_BASELINE = BASELINES['debrid-legacy'];
-
 test('guard 6: no alldebrid or debrid.it references in services/*/src/ or apps/site/src/ outside egress guards', () => {
   const servicesDir = path.join(REPO_ROOT, 'services');
   const roots = ['apps/site/src'];
@@ -234,11 +185,7 @@ test('guard 6: no alldebrid or debrid.it references in services/*/src/ or apps/s
     }
   }
 
-  assertExactRatchet({
-    label: 'monorepo anti-debrid guard (services/*/src & apps/site/src)',
-    actual: violations,
-    baseline: DEBRID_LEGACY_BASELINE,
-  });
+  listRatchet('debrid-legacy', 'monorepo anti-debrid guard (services/*/src & apps/site/src)', violations);
 });
 
 // ============================================================================
@@ -286,78 +233,5 @@ test('guard 7: no npm ci in scripts, Dockerfile, or .github/workflows/', () => {
     label: 'no npm ci in scripts, Dockerfile, or workflows',
     actual: violations,
     baseline: [],
-  });
-});
-
-// ============================================================================
-// Périmètre « code source » commun aux gardes 8 à 10
-// ============================================================================
-const SOURCE_ROOTS = ['apps/web/src', 'services/core/src', 'services/edge/src', 'packages/protocol/src', 'apps/site/src'];
-const TEST_FILE_RE = /\.(test|spec)\.[cm]?[jt]sx?$/;
-const isTestSide = (file) => TEST_FILE_RE.test(file) || /(^|\/)(tests?|tests-workers|__tests__|__mocks__)\//.test(file);
-const isDeclaration = (file) => /\.d\.[cm]?ts$/.test(file);
-
-function sourceFiles() {
-  return SOURCE_ROOTS.flatMap((root) => walkFiles(REPO_ROOT, root, { extensions: JS_TS_EXTS })).filter(
-    (f) => !isTestSide(f) && !isDeclaration(f),
-  );
-}
-
-// ============================================================================
-// 8. Taille des fichiers : 800 lignes max ; les fichiers déjà au-dessus ne peuvent pas grossir
-// ============================================================================
-const MAX_FILE_LINES = 800;
-
-test(`guard 8: source files stay under ${MAX_FILE_LINES} lines (legacy files may not grow)`, () => {
-  const ceilings = BASELINES['file-size-ceilings'];
-  const problems = [];
-  const stillBig = new Set();
-  for (const file of sourceFiles()) {
-    const lines = countLines(readRepoFile(file));
-    if (lines <= MAX_FILE_LINES) continue;
-    stillBig.add(file);
-    const ceiling = ceilings[file];
-    if (ceiling === undefined) problems.push(`+ ${file} : ${lines} lignes (max ${MAX_FILE_LINES}) — découper le fichier`);
-    else if (lines > ceiling) problems.push(`+ ${file} : ${lines} lignes, plafond ${ceiling} — ce fichier ne doit plus grossir, extraire du code`);
-  }
-  for (const file of Object.keys(ceilings)) {
-    if (!stillBig.has(file)) problems.push(`- ${file} : sous ${MAX_FILE_LINES} lignes ou supprimé, retirer l'entrée de ${BASELINES_FILE}`);
-  }
-  assert.deepEqual(problems, [], `Taille des fichiers :\n${problems.join('\n')}`);
-});
-
-// ============================================================================
-// 9. apps/web : tout nouveau code en TypeScript (les .js existants sont gelés, à convertir)
-// ============================================================================
-test('guard 9: no new JavaScript source file in apps/web/src', () => {
-  const jsFiles = sourceFiles().filter((f) => f.startsWith('apps/web/src/') && /\.[cm]?jsx?$/.test(f));
-  assertExactRatchet({
-    label: 'apps/web JavaScript source files (écrire en .ts)',
-    actual: jsFiles,
-    baseline: BASELINES['web-js-files'],
-  });
-});
-
-// ============================================================================
-// 10. Tout fichier source avec de la logique est importé directement par au moins un test
-// ============================================================================
-const TEST_ROOTS = ['apps/web', 'services/core', 'services/edge', 'packages/protocol', 'apps/site'];
-
-test('guard 10: every source file with runtime logic is imported by at least one test', () => {
-  const allFiles = TEST_ROOTS.flatMap((root) => walkFiles(REPO_ROOT, root, { extensions: JS_TS_EXTS }));
-  const fileSet = new Set(allFiles);
-  const tested = new Set();
-  for (const file of allFiles) {
-    if (!isTestSide(file)) continue;
-    for (const spec of extractTestTargets(readRepoFile(file))) {
-      const resolved = resolveRelativeImport(file, spec, fileSet);
-      if (resolved) tested.add(resolved);
-    }
-  }
-  const untested = sourceFiles().filter((f) => !tested.has(f) && hasRuntimeLogic(readRepoFile(f)));
-  assertExactRatchet({
-    label: 'source files without any test importing them (ajouter un test)',
-    actual: untested,
-    baseline: BASELINES['untested-files'],
   });
 });
