@@ -37,7 +37,7 @@ export function saveGuestAvatar(value: string, storage?: Pick<Storage, 'setItem'
 }
 
 /** Avatar de départ de l'écran d'entrée : le choix mémorisé, sinon le premier de la grille (jamais de grille sans sélection). */
-export const initialGuestAvatar = (): string => loadGuestAvatar() ?? GUEST_AVATARS[0];
+export const initialGuestAvatar = (): string => loadGuestAvatar() ?? GUEST_AVATARS[0] ?? '';
 
 /** Avatar valide pour l'envoi au serveur, sinon undefined (le serveur garde alors la lettre sur la couleur fixe). */
 export const guestAvatarToSend = (value: unknown): string | undefined => (isGuestAvatar(value) && parseHero(value) ? value : undefined);

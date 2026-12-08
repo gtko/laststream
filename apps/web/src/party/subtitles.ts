@@ -63,7 +63,7 @@ function cleanLine(line: string): string {
     if (tok.startsWith('<') && tok.endsWith('>')) {
       const m = /^<(\/?)(i|b|u)\s*>$/i.exec(tok);
       if (!m) continue;
-      const name = m[2].toLowerCase();
+      const name = (m[2] ?? '').toLowerCase();
       if (m[1] === '') {
         open.push(name);
         out += `<${name}>`;
