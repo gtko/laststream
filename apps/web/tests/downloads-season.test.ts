@@ -247,7 +247,7 @@ describe('mise en file de la saison', () => {
     const plan = await planSeasonDownload(saison(3));
     const items = await requestSeasonDownload(plan);
     expect(items.map((i) => i.id).sort()).toEqual(['tv:1399:1:1', 'tv:1399:1:2', 'tv:1399:1:3']);
-    expect(items[0].source.ref?.match.filename).toBe('a.mkv');
+    expect(items[0]!.source.ref?.match.filename).toBe('a.mkv');
     expect((await enCours()).map((i) => i.id).sort()).toEqual(['tv:1399:1:1', 'tv:1399:1:2', 'tv:1399:1:3']);
   });
 

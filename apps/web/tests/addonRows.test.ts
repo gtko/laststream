@@ -80,20 +80,20 @@ describe('rangées d’accueil des catalogues d’addon', () => {
     const http = vi.fn(async (_req: { url: string }) => reply({ metas: METAS }));
     const res = await resolveAddonRow(def, 1, http);
     expect(http).toHaveBeenCalledTimes(1);
-    expect(http.mock.calls[0][0].url).toBe(`${BASE}/catalog/movie/top.json`);
+    expect(http.mock.calls[0]![0].url).toBe(`${BASE}/catalog/movie/top.json`);
     expect(res?.title).toBe('Populaires · Addon test');
     expect(res?.raw).toBe(2);
     expect(res?.items.map((it: { name: string }) => it.name)).toEqual(['Premier film', 'Deuxième film']);
     expect(res?.items[0]).toMatchObject({ key: expect.stringMatching(/^addon:/), href: addonMetaHash(KEY, 'movie', 'tt0000001'), poster: 'https://img.example.test/1.jpg', year: '2019', genre: 'Drame' });
     // Affiche non http(s) écartée.
-    expect(res?.items[1].poster).toBe('');
+    expect(res?.items[1]!.poster).toBe('');
   });
 
   it('la page suivante d’une rangée est vide : la rangée ne lit qu’une page', async () => {
     setAddonCatalog(KEY, entryOf([TOP]));
     const def = addonHomeRows()[0];
     const http = vi.fn(async () => reply({ metas: METAS }));
-    expect(await resolveAddonRow(def, 2, http)).toEqual({ title: def.title, raw: 0, items: [] });
+    expect(await resolveAddonRow(def, 2, http)).toEqual({ title: def!.title, raw: 0, items: [] });
     expect(http).not.toHaveBeenCalled();
   });
 

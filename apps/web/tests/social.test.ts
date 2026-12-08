@@ -126,7 +126,7 @@ describe('écran d’inscription', () => {
   it('#/join/<code> est lu aussi : billet d’un parrain (écran « Ta place est réservée »)', async () => {
     const ticket = { valid: true, inviter: { name: 'carl', handle: 'carl#A1B2', avatar: null }, message: null, picks: [], expiresAt: null, number: 1003 };
     await openAuth('/#/join/Zp9abcd', (c) => (c.path.startsWith('/user/invites/check') ? json(ticket) : undefined));
-    expect(calls[0].path).toBe('/user/invites/check?code=Zp9abcd');
+    expect(calls[0]!.path).toBe('/user/invites/check?code=Zp9abcd');
     expect(overlay().textContent).toContain('Ta place est réservée');
     expect(overlay().textContent).toContain('carl#A1B2');
   });
@@ -350,18 +350,18 @@ describe('Mes invitations', () => {
     await mod.refreshInvites();
     expect(rows()).toHaveLength(4);
     expect(rows().map((r) => r.className.match(/tk-is-(free|sent|used)/)![1])).toEqual(['free', 'sent', 'used', 'free']);
-    expect(rows()[2].textContent).toContain('Validé');
-    expect(rows()[2].textContent).toContain('bob');
-    expect(rows()[0].textContent).toContain('Offrir ce billet');
-    expect(rows()[1].textContent).toContain('Envoyé · expire dans 9 j');
-    expect(rows()[0].textContent).toContain('1039');
-    expect(rows()[3].textContent).toContain('1042');
+    expect(rows()[2]!.textContent).toContain('Validé');
+    expect(rows()[2]!.textContent).toContain('bob');
+    expect(rows()[0]!.textContent).toContain('Offrir ce billet');
+    expect(rows()[1]!.textContent).toContain('Envoyé · expire dans 9 j');
+    expect(rows()[0]!.textContent).toContain('1039');
+    expect(rows()[3]!.textContent).toContain('1042');
     // Carte repliée par défaut, aucun billet présélectionné : pas de composeur tant qu'on n'a pas choisi un billet libre.
     expect(document.querySelector('#detail #tk-fold-b')!.getAttribute('aria-expanded')).toBe('false');
     expect(document.querySelector('#detail #tk-msg')).toBeNull();
     (document.querySelector('#detail #tk-fold-b') as HTMLElement).click();
     expect(document.querySelector('#detail #tk-fold-b')!.getAttribute('aria-expanded')).toBe('true');
-    rows()[0].click();
+    rows()[0]!.click();
     await tick(10);
     // Le billet libre choisi propose le composeur ; le lien n'est plus affiché en clair.
     expect(document.querySelector('#detail #tk-msg')).not.toBeNull();
@@ -371,13 +371,13 @@ describe('Mes invitations', () => {
   it('Copier met le lien dans le presse-papiers et marque « envoyé »', async () => {
     await mod.refreshInvites();
     (document.querySelector('#detail #tk-fold-b') as HTMLElement).click();
-    rows()[0].click();
+    rows()[0]!.click();
     await tick(10);
     (document.querySelector('#detail [data-tk-copy]') as HTMLElement).click();
     await tick(60);
     expect((navigator.clipboard.writeText as any).mock.calls[0][0]).toMatch(/\/\?invite=FreeCode1$/);
     expect(calls.find((c) => c.path === '/user/invites/i1/sent')!.body).toEqual({ sent: true });
-    expect(rows()[0].className).toContain('tk-is-sent');
+    expect(rows()[0]!.className).toContain('tk-is-sent');
   });
 
   it('Partager utilise navigator.share quand il existe, sinon copie', async () => {
@@ -396,7 +396,7 @@ describe('Mes invitations', () => {
     await mod.refreshInvites();
     expect(await mod.revokeOne('i1')).toBe(true);
     expect(calls.some((c) => c.method === 'DELETE' && c.path === '/user/invites/i1')).toBe(true);
-    expect(rows()[0].className).toContain('tk-is-free');
+    expect(rows()[0]!.className).toContain('tk-is-free');
     expect(await mod.copyInvite('i1')).toBe(true); // le billet annulé porte un nouveau lien
     expect((navigator.clipboard.writeText as any).mock.calls.at(-1)[0]).toMatch(/\/\?invite=NewCode99$/);
     expect(await mod.revokeOne('i3')).toBe(false);

@@ -77,7 +77,7 @@ describe('partage de lecture : quel lien ouvre le relais', () => {
     bridge.client = hostClient(true);
     bridge.tick(adapter(DIRECT));
     expect(relay.ctor).toHaveBeenCalledTimes(1);
-    const opts = relay.ctor.mock.calls[0][0] as { client: unknown; source: { size: unknown; read: unknown } };
+    const opts = relay.ctor.mock.calls[0]![0] as { client: unknown; source: { size: unknown; read: unknown } };
     expect(opts.client).toBe(bridge.client);
     expect(typeof opts.source.size).toBe('function');
     expect(typeof opts.source.read).toBe('function');
@@ -180,18 +180,18 @@ describe('partage : l’invité qui arrive est admis tout de suite', () => {
     await bridge.connect('r1', 'p1');
     await flush();
     const ws = sockets[0];
-    ws.recv({ t: 'welcome', you: { username: 'alice', host: true, muted: false }, room: { id: 'r1', title: 'Nosferatu', media: { type: 'movie', tmdbId: 653 } }, state: { playing: false, pos: 0, at: 0, rev: 1 }, serverTime: 0, participants: [{ username: 'alice', host: true, peerId: 'h1' }], chat: [] });
+    ws!.recv({ t: 'welcome', you: { username: 'alice', host: true, muted: false }, room: { id: 'r1', title: 'Nosferatu', media: { type: 'movie', tmdbId: 653 } }, state: { playing: false, pos: 0, at: 0, rev: 1 }, serverTime: 0, participants: [{ username: 'alice', host: true, peerId: 'h1' }], chat: [] });
     bridge.controller = { tick: () => undefined, reset: () => undefined, arm: () => undefined, release: () => undefined };
     // Le lecteur de l'hôte tourne, sans invité : rien n'est ouvert.
     bridge.tick(adapter(DIRECT));
     expect(relay.ctor).not.toHaveBeenCalled();
 
     // L'invité arrive, son hello suit aussitôt : aucun tick entre les deux.
-    ws.recv({ t: 'join', participant: { username: 'bob', guest: true, peerId: 'p1', host: false, muted: false } });
-    ws.recv({ type: 'rtc', from: 'p1', data: { t: 'hello' } });
+    ws!.recv({ t: 'join', participant: { username: 'bob', guest: true, peerId: 'p1', host: false, muted: false } });
+    ws!.recv({ type: 'rtc', from: 'p1', data: { t: 'hello' } });
     await flush();
     expect(relay.ctor).toHaveBeenCalledTimes(1);
-    expect(ws.sent).toContainEqual({ type: 'rtc', to: 'p1', data: { t: 'offer', sdp: 'OFFER' } });
+    expect(ws!.sent).toContainEqual({ type: 'rtc', to: 'p1', data: { t: 'offer', sdp: 'OFFER' } });
   });
 });
 

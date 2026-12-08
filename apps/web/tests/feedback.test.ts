@@ -84,8 +84,8 @@ describe('contexte joint', () => {
     const ctx = fb.collectContext();
     expect(Object.keys(ctx)).toEqual(['application', 'appareil', 'lecteur']);
     expect(ctx.application).toMatchObject({ Profil: 'principal' });
-    expect(ctx.lecteur.Titre).toBe('Les Gardiens du phare');
-    expect(String(ctx.lecteur.Fichier)).not.toContain('debrid.example/dl');
+    expect(ctx.lecteur!.Titre).toBe('Les Gardiens du phare');
+    expect(String(ctx.lecteur!.Fichier)).not.toContain('debrid.example/dl');
     expect(ctx.lecteur).not.toHaveProperty('Vide');
   });
 

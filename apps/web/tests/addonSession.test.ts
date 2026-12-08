@@ -125,7 +125,7 @@ describe('session : titre d’addon', () => {
     const { playBest } = await import('../src/player/session.js');
     void playBest(REQUEST({ addon: { ...(REQUEST().addon), title: '' } }), null, { force: true }).catch(() => undefined);
     await vi.waitFor(() => expect(videoSrc()).toBe(MP4), { timeout: 15_000 });
-    expect(vi.mocked(loadAddonSources).mock.calls[0][0].name).toBe('Addon');
+    expect(vi.mocked(loadAddonSources).mock.calls[0]![0].name).toBe('Addon');
   });
 
   it('titre d’addon de série : pas de panneau Épisodes, mais l’épisode suivant reste proposé', async () => {

@@ -272,7 +272,7 @@ describe('« L’émission de la soirée » : héros', () => {
 
   it('ce soir : surtitre, titre h1 (cible du focus), diffusion, fiche et suivi', () => {
     const s = show({ id: 1003, name: 'Top Chef', overview: 'Cuisine.', airings: [airing(M6, 'Top Chef', at(21, 10), at(23, 15))] });
-    const root = mountAll(heroHTML({ show: s, airing: s.airings[0], tonight: true }, at(21, 0)));
+    const root = mountAll(heroHTML({ show: s, airing: s.airings[0]!, tonight: true }, at(21, 0)));
     expect(root.querySelector('.sv-kicker')!.textContent).toBe('L’émission de la soirée');
     const h1 = root.querySelector('h1')!;
     expect(h1.id).toBe('svc-title');
@@ -288,7 +288,7 @@ describe('« L’émission de la soirée » : héros', () => {
 
   it('en direct : « Regarder en direct » à la place du suivi, ligne « En direct »', () => {
     const s = show({ id: 1001, name: 'La France a un incroyable talent', airings: [airing(TF1, 'LFAT', at(21, 10), at(23, 15))] });
-    const root = mountAll(heroHTML({ show: s, airing: s.airings[0], tonight: true }, at(21, 30)));
+    const root = mountAll(heroHTML({ show: s, airing: s.airings[0]!, tonight: true }, at(21, 30)));
     expect(root.querySelector('.sv-hero-line')!.textContent).toBe('En direct · TF1 · 2 h 05');
     expect(root.querySelector('[data-showwatch="fr:TF1.fr"]')!.textContent).toContain('Regarder en direct');
     expect(root.querySelector('[data-follow]')).toBeNull();

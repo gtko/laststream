@@ -132,7 +132,7 @@ describe('playAt', () => {
   it('position négative ou absente : démarrage à 0', () => {
     const launch = fakeLaunch();
     playAt({ launch, toast: vi.fn() }, { type: 'movie', tmdbId: 5 }, -4);
-    expect(launch.mock.calls[0][2]).toEqual({ resume: 'none', startAt: 0 });
+    expect(launch.mock.calls[0]![2]).toEqual({ resume: 'none', startAt: 0 });
   });
 });
 
@@ -169,7 +169,7 @@ describe('createWatchWithHandler', () => {
     const launch = fakeLaunch();
     const f = friend({ watching: watching({ pos: 100, paused: false, at: 1_000_000 }) });
     createWatchWithHandler({ launch, toast: vi.fn() })(f);
-    const { startAt } = launch.mock.calls[0][2] as { startAt: WatchPoint };
+    const { startAt } = launch.mock.calls[0]![2] as { startAt: WatchPoint };
     // Quarante secondes de chargement après le clic : la position estimée est celle du démarrage.
     expect(resumePosition(startAt, 1_040_000)).toBeCloseTo(140, 5);
     expect(resumePosition(startAt, 1_000_000)).toBeCloseTo(100, 5);
@@ -179,8 +179,8 @@ describe('createWatchWithHandler', () => {
     const launch = fakeLaunch();
     const f = friend({ watching: watching({ pos: 42, paused: true, at: 0 }) });
     createWatchWithHandler({ launch, toast: vi.fn() })(f);
-    const { startAt } = launch.mock.calls[0][2] as { startAt: WatchPoint };
-    expect(launch.mock.calls[0][2]).toEqual({ resume: 'none', startAt: { pos: 42, at: 0, paused: true, duration: undefined } });
+    const { startAt } = launch.mock.calls[0]![2] as { startAt: WatchPoint };
+    expect(launch.mock.calls[0]![2]).toEqual({ resume: 'none', startAt: { pos: 42, at: 0, paused: true, duration: undefined } });
     expect(resumePosition(startAt, 999_999)).toBe(42);
   });
 });

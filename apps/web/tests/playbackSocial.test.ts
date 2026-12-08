@@ -92,9 +92,9 @@ describe('carte de chaleur et anti-spoiler', () => {
     const bars = heatBars([0, 2, 5, 10, NaN, -3]);
     expect(bars).toHaveLength(6);
     expect(bars[3]).toEqual({ h: 1, level: 3 });
-    expect(bars[2].level).toBe(2);
-    expect(bars[1].level).toBe(0);
-    expect(bars[4].h).toBe(0);
+    expect(bars[2]!.level).toBe(2);
+    expect(bars[1]!.level).toBe(0);
+    expect(bars[4]!.h).toBe(0);
     expect(heatBars([0, 0, 0])).toEqual([]);
     expect(heatBars([])).toEqual([]);
   });
@@ -122,13 +122,13 @@ describe('carte de chaleur et anti-spoiler', () => {
     renderNoteMarkers(box, [{ pct: 10, notes: [note('a', 100)] }, { pct: 80, notes: [note('b', 800)] }], () => undefined);
     fadeFutureMarkers(box, 200, true);
     const [first, second] = Array.from(box.children) as HTMLElement[];
-    expect(first.classList.contains('is-future')).toBe(false);
-    expect(first.getAttribute('aria-label')).toContain('secret');
-    expect(second.classList.contains('is-future')).toBe(true);
-    expect(second.getAttribute('aria-label')).not.toContain('secret');
+    expect(first!.classList.contains('is-future')).toBe(false);
+    expect(first!.getAttribute('aria-label')).toContain('secret');
+    expect(second!.classList.contains('is-future')).toBe(true);
+    expect(second!.getAttribute('aria-label')).not.toContain('secret');
     fadeFutureMarkers(box, 200, false);
-    expect(second.classList.contains('is-future')).toBe(false);
-    expect(second.getAttribute('aria-label')).toContain('secret');
+    expect(second!.classList.contains('is-future')).toBe(false);
+    expect(second!.getAttribute('aria-label')).toContain('secret');
   });
 });
 
@@ -143,9 +143,9 @@ describe('« regarde aussi »', () => {
 
   it('position estimée avec le temps écoulé, figée en pause, bornée à la durée', () => {
     const media = { type: 'movie' as const, tmdbId: 7 };
-    expect(friendsWatching(s([friend('lea', watch())]), media, NOW)[0].pos).toBeCloseTo(110, 1);
-    expect(friendsWatching(s([friend('lea', watch({ paused: true }))]), media, NOW)[0].pos).toBe(100);
-    expect(friendsWatching(s([friend('lea', watch({ duration: 105 }))]), media, NOW)[0].pos).toBe(105);
+    expect(friendsWatching(s([friend('lea', watch())]), media, NOW)[0]!.pos).toBeCloseTo(110, 1);
+    expect(friendsWatching(s([friend('lea', watch({ paused: true }))]), media, NOW)[0]!.pos).toBe(100);
+    expect(friendsWatching(s([friend('lea', watch({ duration: 105 }))]), media, NOW)[0]!.pos).toBe(105);
   });
 
   it('même média seulement (épisode compris), relevé récent, avec position', () => {
@@ -164,7 +164,7 @@ describe('« regarde aussi »', () => {
     const a = friend('a', watch(), { nickname: 'Lélé' });
     const out = friendsWatching(s([a], [a]), { type: 'movie', tmdbId: 7 }, NOW);
     expect(out).toHaveLength(1);
-    expect(out[0].name).toBe('Lélé');
+    expect(out[0]!.name).toBe('Lélé');
   });
 
   it('en salon : les amis déjà dans le salon ne sont pas proposés (nom, « compte · profil », nom complet ou surnom)', () => {

@@ -55,8 +55,8 @@ describe('charRefs', () => {
     const cast = [{ id: 7, name: 'Ebon Moss-Bachrach', role: 'Ben Grimm / The Thing' }, { id: 8, name: 'Pedro Pascal', role: 'Reed Richards' }];
     const refs = await charRefs(cast, info(), { fetchJson, storage });
     expect(refs).toHaveLength(1);
-    expect(refs[0].person).toMatchObject({ id: 7, name: 'Ben Grimm / The Thing', role: 'Joué par Ebon Moss-Bachrach', charKey: '7:Ben Grimm/The Thing' });
-    expect(refs[0].images).toEqual([{ url: 'https://static.wikia.nocookie.net/a.jpg', named: true }]);
+    expect(refs[0]!.person).toMatchObject({ id: 7, name: 'Ben Grimm / The Thing', role: 'Joué par Ebon Moss-Bachrach', charKey: '7:Ben Grimm/The Thing' });
+    expect(refs[0]!.images).toEqual([{ url: 'https://static.wikia.nocookie.net/a.jpg', named: true }]);
     const calls = fetchJson.mock.calls.length;
     const again = await charRefs(cast, info(), { fetchJson, storage });
     expect(again).toHaveLength(1);
@@ -67,7 +67,7 @@ describe('charRefs', () => {
     const refs = await charRefs([{ id: 1, name: 'Zach Tyler Eisen', role: 'Aang (voice)' }], info({ key: 'tv:2', english: 'Avatar', companies: [], animated: true }), {
       fetchJson: async () => ({ query: { search: [] } }), stillsOf: async () => ['https://image.tmdb.org/t/p/w1280/s.jpg'], storage: null,
     });
-    expect(refs[0].person).toMatchObject({ name: 'Aang', role: 'Voix : Zach Tyler Eisen' });
-    expect(refs[0].images).toEqual([{ url: 'https://image.tmdb.org/t/p/w1280/s.jpg', named: false }]);
+    expect(refs[0]!.person).toMatchObject({ name: 'Aang', role: 'Voix : Zach Tyler Eisen' });
+    expect(refs[0]!.images).toEqual([{ url: 'https://image.tmdb.org/t/p/w1280/s.jpg', named: false }]);
   });
 });

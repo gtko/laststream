@@ -132,11 +132,11 @@ describe('rangée de billets et panneau', () => {
   it('composeur seulement après le choix d’un billet disponible ; choisi à nouveau, il se referme', async () => {
     localStorage.setItem(OPEN_KEY, '1');
     await mount();
-    tickets()[1].click();
+    tickets()[1]!.click();
     expect($('#tk-msg')).toBeNull();
     expect($('.tk-panel-sent')).not.toBeNull();
-    tickets()[0].click();
-    expect(tickets()[0].getAttribute('aria-pressed')).toBe('true');
+    tickets()[0]!.click();
+    expect(tickets()[0]!.getAttribute('aria-pressed')).toBe('true');
     expect($('#tk-msg')).not.toBeNull();
     expect($('.tk-count')!.textContent).toBe('0 / 280');
     expect($('[data-tk-copy]')!.textContent).toBe('Copier le lien');
@@ -146,9 +146,9 @@ describe('rangée de billets et panneau', () => {
     expect($('.tk-picks-n')!.textContent).toBe('0 / 3');
     // Bureau : panneau sous la rangée, pas de fenêtre modale.
     expect($('.tk-compose')!.getAttribute('role')).toBeNull();
-    tickets()[0].click();
+    tickets()[0]!.click();
     expect($('#tk-msg')).toBeNull();
-    expect(tickets()[0].getAttribute('aria-pressed')).toBe('false');
+    expect(tickets()[0]!.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('états explicites : texte et icône sur chaque billet, légende sous la rangée', async () => {
@@ -167,9 +167,9 @@ describe('rangée de billets et panneau', () => {
     localStorage.setItem(OPEN_KEY, '1');
     await mount();
     const gone = tickets()[4];
-    expect(gone.getAttribute('aria-disabled')).toBe('true');
-    expect(gone.hasAttribute('aria-pressed')).toBe(false);
-    gone.click();
+    expect(gone!.getAttribute('aria-disabled')).toBe('true');
+    expect(gone!.hasAttribute('aria-pressed')).toBe(false);
+    gone!.click();
     expect($('[data-tk-pane]')).toBeNull();
   });
 });
@@ -178,23 +178,23 @@ describe('clavier', () => {
   it('flèches gauche/droite, Début et Fin déplacent le focus dans la rangée (bornes comprises)', async () => {
     localStorage.setItem(OPEN_KEY, '1');
     await mount();
-    tickets()[0].focus();
-    expect(key(tickets()[0], 'ArrowRight').defaultPrevented).toBe(true);
+    tickets()[0]!.focus();
+    expect(key(tickets()[0]!, 'ArrowRight').defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(tickets()[1]);
-    key(tickets()[1], 'ArrowLeft');
+    key(tickets()[1]!, 'ArrowLeft');
     expect(document.activeElement).toBe(tickets()[0]);
-    key(tickets()[0], 'ArrowLeft');
+    key(tickets()[0]!, 'ArrowLeft');
     expect(document.activeElement).toBe(tickets()[0]);
-    key(tickets()[0], 'End');
+    key(tickets()[0]!, 'End');
     expect(document.activeElement).toBe(tickets()[4]);
-    key(tickets()[4], 'Home');
+    key(tickets()[4]!, 'Home');
     expect(document.activeElement).toBe(tickets()[0]);
   });
 
   it('Échap ferme le panneau, rend le focus au billet et ne remonte pas à la navigation globale', async () => {
     localStorage.setItem(OPEN_KEY, '1');
     await mount();
-    tickets()[3].click();
+    tickets()[3]!.click();
     const field = $('#tk-msg') as HTMLTextAreaElement;
     field.focus();
     const outer = vi.fn();
@@ -210,8 +210,8 @@ describe('clavier', () => {
   it('Échap sans panneau ouvert : laissé à la navigation globale', async () => {
     localStorage.setItem(OPEN_KEY, '1');
     await mount();
-    tickets()[0].focus();
-    expect(key(tickets()[0], 'Escape').defaultPrevented).toBe(false);
+    tickets()[0]!.focus();
+    expect(key(tickets()[0]!, 'Escape').defaultPrevented).toBe(false);
   });
 });
 
@@ -220,7 +220,7 @@ describe('mobile', () => {
     mobile = true;
     localStorage.setItem(OPEN_KEY, '1');
     await mount();
-    tickets()[0].click();
+    tickets()[0]!.click();
     const sheet = $('[data-tk-sheet]')!;
     expect(sheet.getAttribute('role')).toBe('dialog');
     expect(sheet.getAttribute('aria-modal')).toBe('true');
@@ -229,7 +229,7 @@ describe('mobile', () => {
     key(document.activeElement!, 'Escape');
     expect($('[data-tk-sheet]')).toBeNull();
     expect(document.activeElement).toBe(tickets()[0]);
-    tickets()[0].click();
+    tickets()[0]!.click();
     $('.tk-close')!.click();
     expect($('[data-tk-sheet]')).toBeNull();
     expect(document.activeElement).toBe(tickets()[0]);
@@ -239,13 +239,13 @@ describe('mobile', () => {
     mobile = true;
     localStorage.setItem(OPEN_KEY, '1');
     await mount();
-    tickets()[0].click();
+    tickets()[0]!.click();
     const sheet = $('[data-tk-sheet]')!;
     const items = Array.from(sheet.querySelectorAll<HTMLElement>('button:not([disabled]), textarea'));
     items.at(-1)!.focus();
     expect(key(items.at(-1)!, 'Tab').defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(items[0]);
-    expect(key(items[0], 'Tab', { shiftKey: true }).defaultPrevented).toBe(true);
+    expect(key(items[0]!, 'Tab', { shiftKey: true }).defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(items.at(-1));
   });
 

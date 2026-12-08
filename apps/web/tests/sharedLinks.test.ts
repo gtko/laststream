@@ -75,10 +75,10 @@ describe('lecture du partage', () => {
     const sent = stubApi(() => ({ status: 200, body: { url: URL_SRV, expiresAt: EXP } }));
     expect(await getSharedLink(`${H1}:0`)).toEqual({ url: URL_SRV, expiresAt: EXP });
     expect(sent).toHaveLength(1);
-    expect(sent[0].method).toBe('GET');
-    expect(sent[0].url).toBe(`https://srv.example/user/debrid-links?sourceKey=${encodeURIComponent(`${H1}:0`)}`);
-    expect(sent[0].headers.authorization).toBe('Bearer tok');
-    expect(sent[0].headers['x-profile-id']).toBe('p1');
+    expect(sent[0]!.method).toBe('GET');
+    expect(sent[0]!.url).toBe(`https://srv.example/user/debrid-links?sourceKey=${encodeURIComponent(`${H1}:0`)}`);
+    expect(sent[0]!.headers.authorization).toBe('Bearer tok');
+    expect(sent[0]!.headers['x-profile-id']).toBe('p1');
   });
 
   it.each([404, 401, 500])('réponse %i : aucun lien, sans lever', async (status) => {
@@ -116,8 +116,8 @@ describe('invalidation du partage', () => {
     const sent = stubApi(() => ({ status: 200, body: { ok: true } }));
     await forgetSharedLink(`${H1}:0`);
     expect(sent).toHaveLength(1);
-    expect(sent[0].method).toBe('DELETE');
-    expect(sent[0].url).toContain('/debrid-links/' + encodeURIComponent(`${H1}:0`));
+    expect(sent[0]!.method).toBe('DELETE');
+    expect(sent[0]!.url).toContain('/debrid-links/' + encodeURIComponent(`${H1}:0`));
 
     stubApi(() => 'throw');
     await expect(forgetSharedLink(`${H1}:0`)).resolves.toBeUndefined();
@@ -129,15 +129,15 @@ describe('publication du partage', () => {
     const sent = stubApi(() => ({ status: 200, body: { expiresAt: EXP } }));
     await publishSharedLink(`${H1}:0`, URL_DEV);
     expect(sent).toHaveLength(1);
-    expect(sent[0].method).toBe('PUT');
-    expect(sent[0].url).toBe('https://srv.example/user/debrid-links');
-    expect(sent[0].body).toEqual({ sourceKey: `${H1}:0`, url: URL_DEV });
+    expect(sent[0]!.method).toBe('PUT');
+    expect(sent[0]!.url).toBe('https://srv.example/user/debrid-links');
+    expect(sent[0]!.body).toEqual({ sourceKey: `${H1}:0`, url: URL_DEV });
   });
 
   it('ajoute expiresAt quand elle est connue', async () => {
     const sent = stubApi(() => ({ status: 200, body: { expiresAt: EXP } }));
     await publishSharedLink(`${H1}:0`, URL_DEV, EXP);
-    expect(sent[0].body).toEqual({ sourceKey: `${H1}:0`, url: URL_DEV, expiresAt: EXP });
+    expect(sent[0]!.body).toEqual({ sourceKey: `${H1}:0`, url: URL_DEV, expiresAt: EXP });
   });
 
   it('échec serveur ou coupure réseau : ne lève pas', async () => {
@@ -192,8 +192,8 @@ describe('résolution sur l’appareil et partage', () => {
     const r = await manager(ad).resolve([{ infoHash: H1, fileIdx: 0 }]);
     expect(r).toMatchObject({ url: URL_DEV, provider: 'alldebrid' });
     expect(ad.resolveCalls).toBe(1);
-    expect(sent[0].method).toBe('GET');
-    expect(sent[0].url).toContain('sourceKey=' + encodeURIComponent(`${H1}:0`));
+    expect(sent[0]!.method).toBe('GET');
+    expect(sent[0]!.url).toContain('sourceKey=' + encodeURIComponent(`${H1}:0`));
     await vi.waitFor(() => expect(sent.filter((s) => s.method === 'PUT')).toHaveLength(1));
     expect(sent.find((s) => s.method === 'PUT')?.body).toEqual({ sourceKey: `${H1}:0`, url: URL_DEV });
   });
@@ -228,8 +228,8 @@ describe('résolution sur l’appareil et partage', () => {
     const r = await manager(ad).recoverShared([{ infoHash: H1, fileIdx: 0, filename: 'f.mkv', size: 7 }]);
     expect(r).toMatchObject({ url: URL_DEV, provider: 'alldebrid' });
     expect(ad.resolveCalls).toBe(1);
-    expect(sent[0].method).toBe('DELETE');
-    expect(sent[0].url).toContain('/debrid-links/' + encodeURIComponent(`${H1}:0`));
+    expect(sent[0]!.method).toBe('DELETE');
+    expect(sent[0]!.url).toContain('/debrid-links/' + encodeURIComponent(`${H1}:0`));
     expect(sent.some((s) => s.method === 'GET')).toBe(false);
     await vi.waitFor(() => expect(sent.filter((s) => s.method === 'PUT')).toHaveLength(1));
     expect(sent.find((s) => s.method === 'PUT')?.body).toEqual({ sourceKey: `${H1}:0`, url: URL_DEV });

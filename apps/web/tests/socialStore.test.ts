@@ -83,7 +83,7 @@ describe('reduceLiveEvent', () => {
     const once = reduceLiveEvent(s, { t: 'message', message: msg('m3', 'p1', 'me', 700) });
     const twice = reduceLiveEvent(once, { t: 'message', message: msg('m3', 'p1', 'me', 700) });
     expect(twice.unread).toBe(1);
-    expect(twice.messages.p1.map((m) => m.id)).toEqual(['m3']);
+    expect(twice.messages.p1!.map((m) => m.id)).toEqual(['m3']);
   });
 
   it('message d’une personne inconnue : conversations inchangées (le store relira la liste)', () => {
@@ -98,10 +98,10 @@ describe('reduceLiveEvent', () => {
       messages: { p1: [msg('a', 'me', 'p1', 100), msg('b', 'me', 'p1', 300), msg('c', 'p1', 'me', 120)] },
     };
     const r = reduceLiveEvent(s, { t: 'read', pid: 'p1', at: 200 });
-    const byId = Object.fromEntries(r.messages.p1.map((m) => [m.id, m]));
-    expect(byId.a.readAt).toBe(200);
-    expect(byId.b.readAt).toBeUndefined();
-    expect(byId.c.readAt).toBeUndefined();
+    const byId = Object.fromEntries(r.messages.p1!.map((m) => [m.id, m]));
+    expect(byId.a!.readAt).toBe(200);
+    expect(byId.b!.readAt).toBeUndefined();
+    expect(byId.c!.readAt).toBeUndefined();
   });
 
   it('pong et note ne changent pas l’état', () => {
@@ -123,10 +123,10 @@ describe('expireIdleWatching', () => {
     };
     expect(expireIdleWatching(s, t0 + WATCHING_IDLE_MS)).toBe(s);
     const out = expireIdleWatching(s, t0 + WATCHING_IDLE_MS + 1);
-    expect(out.friends[0].watching).toBeUndefined();
-    expect(out.friends[0].status).toBe('online');
+    expect(out.friends[0]!.watching).toBeUndefined();
+    expect(out.friends[0]!.status).toBe('online');
     expect(out.friends[1]).toBe(s.friends[1]);
-    expect(out.household[0].watching).toBeUndefined();
+    expect(out.household[0]!.watching).toBeUndefined();
   });
 
   it('un ancien serveur sans movedAt : inchangé', () => {
@@ -184,7 +184,7 @@ function defaultRoutes(): Record<string, (c: Call) => Reply> {
 async function startConnected(): Promise<FakeWS> {
   start();
   await flush();
-  const ws = FakeWS.instances[FakeWS.instances.length - 1];
+  const ws = FakeWS.instances[FakeWS.instances.length - 1]!;
   ws.open();
   await flush();
   return ws;
@@ -225,7 +225,7 @@ describe('démarrage et temps réel', () => {
     expect(s.unread).toBe(2);
     expect(s.badge).toBe(3);
     expect(s.live).toBe('open');
-    expect(FakeWS.instances[0].url).toBe('ws://localhost:7000/user/social/live?ticket=T');
+    expect(FakeWS.instances[0]!.url).toBe('ws://localhost:7000/user/social/live?ticket=T');
   });
 
   it('lecture figée : l’ami quitte « regarde » sans événement après 10 min, et y revient à la reprise', async () => {
@@ -236,13 +236,13 @@ describe('démarrage et temps réel', () => {
       const w = (movedAt: number) => ({ type: 'movie' as const, tmdbId: 1, title: 'Dune', pos: 10, paused: true, at: t0, movedAt });
       routes['GET /user/social/friends'] = () => ({ body: { friends: [friend('p1', { watching: w(t0) })], household: [], incoming: [], outgoing: [] } });
       const ws = await startConnected();
-      expect(getState().friends[0].watching?.title).toBe('Dune');
+      expect(getState().friends[0]!.watching?.title).toBe('Dune');
       vi.setSystemTime(t0 + WATCHING_IDLE_MS);
       vi.advanceTimersByTime(30_000);
-      expect(getState().friends[0].watching).toBeUndefined();
-      expect(getState().friends[0].status).toBe('online');
+      expect(getState().friends[0]!.watching).toBeUndefined();
+      expect(getState().friends[0]!.status).toBe('online');
       ws.emit({ t: 'presence', friend: friend('p1', { watching: w(t0 + WATCHING_IDLE_MS + 40_000) }) });
-      expect(getState().friends[0].watching?.title).toBe('Dune');
+      expect(getState().friends[0]!.watching?.title).toBe('Dune');
     } finally {
       vi.useRealTimers();
     }
@@ -260,7 +260,7 @@ describe('démarrage et temps réel', () => {
     ws.emit({ t: 'request', request: request('p3') });
     expect(getState().incoming.map((r) => r.pid)).toEqual(['p2', 'p3']);
     ws.emit({ t: 'presence', friend: friend('p1', { status: 'dnd' }) });
-    expect(getState().friends[0].status).toBe('dnd');
+    expect(getState().friends[0]!.status).toBe('dnd');
     ws.emit({ t: 'note', media: { type: 'movie', tmdbId: 603 }, note: note('n1') });
     expect(notes.map((n) => n.id)).toEqual(['n1']);
     ws.emit({ t: 'unfriend', pid: 'p1' });
@@ -318,7 +318,7 @@ describe('actions', () => {
     routes['POST /user/social/requests'] = () => ({ status: 201, body: { request: request('p3') } });
     const out = await sendRequest('Zoe#2345');
     expect('request' in out).toBe(true);
-    expect(callsTo('POST', '/user/social/requests')[0].body).toEqual({ handle: 'Zoe#2345' });
+    expect(callsTo('POST', '/user/social/requests')[0]!.body).toEqual({ handle: 'Zoe#2345' });
     expect(getState().outgoing.map((r) => r.pid)).toEqual(['p3']);
 
     routes['POST /user/social/requests'] = () => ({ status: 200, body: { friend: friend('p4') } });
@@ -359,7 +359,7 @@ describe('actions', () => {
     routes['POST /user/social/messages/p1'] = () => ({ status: 201, body: { message: msg('m9', 'me', 'p1', 600) } });
     const m = await sendMessage('p1', '  bonjour  ');
     expect(m.id).toBe('m9');
-    expect(callsTo('POST', '/user/social/messages/p1')[0].body).toEqual({ body: 'bonjour' });
+    expect(callsTo('POST', '/user/social/messages/p1')[0]!.body).toEqual({ body: 'bonjour' });
     expect(getState().messages.p1).toBeUndefined();
     expect(getState().conversations[0]).toMatchObject({ pid: 'p1', unread: 2, last: { id: 'm9' } });
   });
@@ -377,7 +377,7 @@ describe('actions', () => {
     routes['GET /user/social/messages/p1'] = () => ({ body: { messages: [msg('m2', 'me', 'p1', 200), msg('m1', 'p1', 'me', 100)] } });
     const list = await loadMessages('p1');
     expect(list.map((m) => m.id)).toEqual(['m1', 'm2']);
-    expect(getState().messages.p1.map((m) => m.id)).toEqual(['m1', 'm2']);
+    expect(getState().messages.p1!.map((m) => m.id)).toEqual(['m1', 'm2']);
 
     await loadMessages('p1', { before: 100, limit: 10 });
     expect(callsTo('GET', '/user/social/messages/p1').at(-1)?.path).toBe('/user/social/messages/p1?before=100&limit=10');
@@ -390,12 +390,12 @@ describe('actions', () => {
     routes['PUT /user/social/messages/p1/read'] = () => ({ status: 204 });
     await markRead('p1');
     const s = getState();
-    expect(s.conversations[0].unread).toBe(0);
+    expect(s.conversations[0]!.unread).toBe(0);
     expect(s.unread).toBe(0);
     expect(s.badge).toBe(1);
-    const byId = Object.fromEntries(s.messages.p1.map((m) => [m.id, m]));
-    expect(byId.m1.readAt).toBeTypeOf('number');
-    expect(byId.m2.readAt).toBeUndefined();
+    const byId = Object.fromEntries(s.messages.p1!.map((m) => [m.id, m]));
+    expect(byId.m1!.readAt).toBeTypeOf('number');
+    expect(byId.m2!.readAt).toBeUndefined();
   });
 
   it('setStatus envoie le statut et le répercute sur moi', async () => {

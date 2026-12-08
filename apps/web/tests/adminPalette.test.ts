@@ -144,14 +144,14 @@ describe('palette (interface)', () => {
   it('↑ et ↓ déplacent l’option active, bouclent et mettent à jour aria-activedescendant', () => {
     openPalette(makeDeps());
     const field = input();
-    expect(options()[0].getAttribute('aria-selected')).toBe('true');
-    expect(field.getAttribute('aria-activedescendant')).toBe(options()[0].id);
+    expect(options()[0]!.getAttribute('aria-selected')).toBe('true');
+    expect(field.getAttribute('aria-activedescendant')).toBe(options()[0]!.id);
     press(field, 'ArrowDown');
-    expect(field.getAttribute('aria-activedescendant')).toBe(options()[1].id);
-    expect(options()[1].classList.contains('is-active')).toBe(true);
+    expect(field.getAttribute('aria-activedescendant')).toBe(options()[1]!.id);
+    expect(options()[1]!.classList.contains('is-active')).toBe(true);
     press(field, 'ArrowUp');
     press(field, 'ArrowUp');
-    expect(field.getAttribute('aria-activedescendant')).toBe(options()[4].id);
+    expect(field.getAttribute('aria-activedescendant')).toBe(options()[4]!.id);
   });
 
   it('Entrée exécute l’élément actif et ferme la palette', () => {
@@ -191,7 +191,7 @@ describe('palette (interface)', () => {
     press(input(), 'Enter');
     await vi.waitFor(() => expect(deps.confirm).toHaveBeenCalledTimes(1));
     await flush();
-    expect(deps.actions[0].run).not.toHaveBeenCalled();
+    expect(deps.actions[0]!.run).not.toHaveBeenCalled();
     expect(deps.elevate).not.toHaveBeenCalled();
     expect(isOpen()).toBe(false);
   });
@@ -201,11 +201,11 @@ describe('palette (interface)', () => {
     openPalette(deps);
     type('maint');
     press(input(), 'Enter');
-    await vi.waitFor(() => expect(deps.actions[0].run).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(deps.actions[0]!.run).toHaveBeenCalledTimes(1));
     expect(deps.confirm).toHaveBeenCalledTimes(1);
     expect(deps.elevate).toHaveBeenCalledTimes(1);
-    expect(deps.confirm.mock.invocationCallOrder[0]).toBeLessThan(deps.elevate.mock.invocationCallOrder[0]);
-    expect(deps.elevate.mock.invocationCallOrder[0]).toBeLessThan(deps.actions[0].run.mock.invocationCallOrder[0]);
+    expect(deps.confirm.mock.invocationCallOrder[0]).toBeLessThan(deps.elevate.mock.invocationCallOrder[0]!);
+    expect(deps.elevate.mock.invocationCallOrder[0]).toBeLessThan(deps.actions[0]!.run.mock.invocationCallOrder[0]!);
     expect(deps.notify).toHaveBeenCalledWith('Maintenance activée.');
   });
 
@@ -214,7 +214,7 @@ describe('palette (interface)', () => {
     openPalette(deps);
     type('publier');
     press(input(), 'Enter');
-    await vi.waitFor(() => expect(deps.actions[1].run).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(deps.actions[1]!.run).toHaveBeenCalledTimes(1));
     expect(deps.confirm).not.toHaveBeenCalled();
   });
 

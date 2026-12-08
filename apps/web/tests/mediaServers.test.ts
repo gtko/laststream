@@ -92,15 +92,15 @@ describe('dossiers : association aux fiches', () => {
     const nfos = { 'Dune (2021)/Dune.2021.nfo': '<movie><uniqueid type="tmdb">438631</uniqueid></movie>' };
     const idx = await indexFolder(files, nfos, {}, fn);
     const byId = Object.fromEntries(idx.titles.map((x) => [x.type + ':' + x.tmdb, x]));
-    expect(byId['movie:438631'].files?.[0].ref).toBe('Dune (2021)/Dune.2021.mkv');
-    expect(byId['movie:194'].files?.[0].size).toBe(20);
-    expect(Object.keys(byId['tv:70523'].episodes ?? {})).toEqual(['1:1', '1:2']);
+    expect(byId['movie:438631']!.files?.[0]!.ref).toBe('Dune (2021)/Dune.2021.mkv');
+    expect(byId['movie:194']!.files?.[0]!.size).toBe(20);
+    expect(Object.keys(byId['tv:70523']!.episodes ?? {})).toEqual(['1:1', '1:2']);
     expect(calls.filter((c) => c.startsWith('search/tv'))).toHaveLength(1);
     expect(idx.unmatched.map((u) => u.ref)).toEqual(['Vacances 2019/IMG_0001.mp4']);
     // Association à la main : le fichier rejoint sa fiche.
     const again = await indexFolder(files, nfos, { 'Vacances 2019/IMG_0001.mp4': 'movie:42' }, fn);
     expect(again.unmatched).toEqual([]);
-    expect(again.titles.find((x) => x.tmdb === 42)?.files?.[0].ref).toBe('Vacances 2019/IMG_0001.mp4');
+    expect(again.titles.find((x) => x.tmdb === 42)?.files?.[0]!.ref).toBe('Vacances 2019/IMG_0001.mp4');
   });
 
   it('recherche TMDB : un titre trop différent n’est pas associé', async () => {
@@ -120,7 +120,7 @@ describe('Plex', () => {
     expect(t).toMatchObject({ type: 'movie', tmdb: 438631, imdb: 'tt1160419', key: '101', year: 2021 });
     expect(t?.files?.[0]).toMatchObject({ ref: '/library/parts/55/1700000/file.mkv', name: 'Dune.2021.mkv', height: 2160, codec: 'hevc', channels: '6', durationSec: 9360 });
     expect(plexTitle({ ratingKey: '9', title: 'Vidéo perso', Media: movie.Media }, 'movie')).toBeNull();
-    expect(plexStreamUrl(PLEX, t!.files![0])).toBe(PLEX.url + '/library/parts/55/1700000/file.mkv?download=0&X-Plex-Token=PLEXTOKEN');
+    expect(plexStreamUrl(PLEX, t!.files![0]!)).toBe(PLEX.url + '/library/parts/55/1700000/file.mkv?download=0&X-Plex-Token=PLEXTOKEN');
   });
 
   it('lit les bibliothèques page par page, avec le jeton en en-tête', async () => {
@@ -156,7 +156,7 @@ describe('Jellyfin et Emby', () => {
     const t = jellyfinTitle(item);
     expect(t).toMatchObject({ type: 'movie', tmdb: 194, imdb: 'tt0211915', year: 2001 });
     expect(t?.files?.[0]).toMatchObject({ ref: 'abc', sourceId: 'ms1', height: 1080, audio: 'ac3', channels: '6', langs: ['fr', 'en'], durationSec: 732, bitrateKbps: 12000 });
-    expect(jellyfinStreamUrl(JF, t!.files![0])).toBe('http://192.168.1.20:8096/Videos/abc/stream.mkv?static=true&MediaSourceId=ms1&api_key=JFTOKEN&ApiKey=JFTOKEN');
+    expect(jellyfinStreamUrl(JF, t!.files![0]!)).toBe('http://192.168.1.20:8096/Videos/abc/stream.mkv?static=true&MediaSourceId=ms1&api_key=JFTOKEN&ApiKey=JFTOKEN');
     expect(apiBase('emby', 'http://nas:8096/emby/')).toBe('http://nas:8096/emby');
     expect(Object.keys(authHeaders('jellyfin', 'T'))).toEqual(['Authorization']);
     expect(Object.keys(authHeaders('emby', 'T'))).toEqual(['X-Emby-Authorization', 'X-Emby-Token']);

@@ -50,8 +50,8 @@ describe('filmographie dans le panneau', () => {
     expect(h.works).toHaveBeenCalledTimes(1);
     const rows = root.querySelectorAll('.lp-who-work-row');
     expect(rows.length).toBe(3);
-    expect(rows[0].classList.contains('is-current')).toBe(true);
-    expect(rows[0].querySelector('.lp-who-later')).toBeNull(); // pas « plus tard » pour le titre qu'on regarde
+    expect(rows[0]!.classList.contains('is-current')).toBe(true);
+    expect(rows[0]!.querySelector('.lp-who-later')).toBeNull(); // pas « plus tard » pour le titre qu'on regarde
     expect(h.person).not.toHaveBeenCalled();
   });
 
@@ -69,10 +69,10 @@ describe('filmographie dans le panneau', () => {
     const { root, h } = setup();
     await flush();
     const boxes = root.querySelectorAll<HTMLButtonElement>('.lp-who-face');
-    boxes[1].dispatchEvent(new MouseEvent('mouseenter'));
+    boxes[1]!.dispatchEvent(new MouseEvent('mouseenter'));
     await flush();
     expect(root.querySelector('.lp-who-card .lp-who-name')!.textContent).toBe('Bob');
-    expect(boxes[1].classList.contains('is-sel')).toBe(true);
+    expect(boxes[1]!.classList.contains('is-sel')).toBe(true);
     expect(root.querySelectorAll('.lp-who-face')[1]).toBe(boxes[1]); // cadres pas redessinés sous la souris
     expect(h.works).toHaveBeenCalledTimes(2);
     expect(root.querySelectorAll('.lp-who-work-row').length).toBe(1);
@@ -82,14 +82,14 @@ describe('filmographie dans le panneau', () => {
     const { root, h, view } = setup();
     await flush();
     const works = root.querySelectorAll<HTMLButtonElement>('.lp-who-work');
-    works[1].focus();
+    works[1]!.focus();
     expect(view.key(new KeyboardEvent('keydown', { key: 'ArrowRight' }))).toBe(true);
-    expect(document.activeElement).toBe(works[1].parentElement!.querySelector('.lp-who-later'));
+    expect(document.activeElement).toBe(works[1]!.parentElement!.querySelector('.lp-who-later'));
     view.key(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
-    expect(document.activeElement).toBe(works[2].parentElement!.querySelector('.lp-who-later'));
+    expect(document.activeElement).toBe(works[2]!.parentElement!.querySelector('.lp-who-later'));
     view.key(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
     expect(document.activeElement).toBe(works[2]);
-    works[2].click();
+    works[2]!.click();
     expect(h.title).toHaveBeenCalledWith('movie:9');
     expect(view.open).toBe(false);
   });
@@ -106,7 +106,7 @@ describe('« Voir tout le casting » dans le panneau', () => {
     const rows = root.querySelectorAll<HTMLButtonElement>('.lp-who-castrow');
     expect([...rows].map((r) => r.querySelector('b')!.textContent)).toEqual(['Alice', 'Bob']);
     expect(h.cast).not.toHaveBeenCalled();
-    rows[1].dispatchEvent(new MouseEvent('mouseenter'));
+    rows[1]!.dispatchEvent(new MouseEvent('mouseenter'));
     await flush();
     const fly = root.querySelector<HTMLElement>('.lp-who-fly')!;
     expect(fly.hidden).toBe(false);
@@ -121,7 +121,7 @@ describe('« Voir tout le casting » dans le panneau', () => {
     castBtn(root).click();
     await flush();
     const row = root.querySelectorAll<HTMLButtonElement>('.lp-who-castrow')[0];
-    row.focus();
+    row!.focus();
     await flush();
     view.key(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     expect(document.activeElement!.classList.contains('lp-who-work')).toBe(true);

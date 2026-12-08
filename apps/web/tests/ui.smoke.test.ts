@@ -148,22 +148,22 @@ describe('interface portée', () => {
     expect(slides.length).toBeGreaterThanOrEqual(6);
     expect(slides.length).toBeLessThanOrEqual(8);
     // Films et séries en alternance, rang propre à chaque classement.
-    expect(slides[0].querySelector('.eyebrow')!.textContent).toBe('Tendance n°1 · Film');
-    expect(slides[1].querySelector('.eyebrow')!.textContent).toBe('Tendance n°1 · Série');
-    expect(slides[2].querySelector('.eyebrow')!.textContent).toBe('Tendance n°2 · Film');
-    expect(slides[1].querySelector('.hero-note')!.textContent).toMatch(/^Nouvel épisode le /);
-    expect(slides[0].querySelector('[data-heroplay]')).not.toBeNull();
-    expect(slides[0].querySelectorAll('.hero-actions .btn-ghost').length).toBeGreaterThanOrEqual(2); // Bande-annonce et Plus d’infos
+    expect(slides[0]!.querySelector('.eyebrow')!.textContent).toBe('Tendance n°1 · Film');
+    expect(slides[1]!.querySelector('.eyebrow')!.textContent).toBe('Tendance n°1 · Série');
+    expect(slides[2]!.querySelector('.eyebrow')!.textContent).toBe('Tendance n°2 · Film');
+    expect(slides[1]!.querySelector('.hero-note')!.textContent).toMatch(/^Nouvel épisode le /);
+    expect(slides[0]!.querySelector('[data-heroplay]')).not.toBeNull();
+    expect(slides[0]!.querySelectorAll('.hero-actions .btn-ghost').length).toBeGreaterThanOrEqual(2); // Bande-annonce et Plus d’infos
     expect(hero.querySelectorAll('.hero-slide.is-current')).toHaveLength(1);
-    expect(slides[1].hasAttribute('inert')).toBe(true);
+    expect(slides[1]!.hasAttribute('inert')).toBe(true);
     (hero.querySelector('[data-hero-go="2"]') as HTMLElement).click();
-    expect(slides[2].classList.contains('is-current')).toBe(true);
-    expect(slides[2].hasAttribute('inert')).toBe(false);
+    expect(slides[2]!.classList.contains('is-current')).toBe(true);
+    expect(slides[2]!.hasAttribute('inert')).toBe(false);
     (hero.querySelector('[data-hero-step="1"]') as HTMLElement).click();
-    expect(slides[3].classList.contains('is-current')).toBe(true);
+    expect(slides[3]!.classList.contains('is-current')).toBe(true);
     hero.focus();
     hero.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
-    expect(slides[2].classList.contains('is-current')).toBe(true);
+    expect(slides[2]!.classList.contains('is-current')).toBe(true);
     expect(hero.querySelector('.hero-dot.is-current')!.textContent).toBe('3');
   });
 
@@ -223,7 +223,7 @@ describe('interface portée', () => {
     state.ai = { status: 'idle', items: [] };
     await loadAI();
     expect(recCalls).toHaveLength(1);
-    const body = JSON.parse(recCalls[0]);
+    const body = JSON.parse(recCalls[0]!);
     expect(body.count).toBe(50);
     expect(body.exclude).toEqual(expect.arrayContaining([expect.objectContaining({ tmdbId: expect.any(Number) })]));
     expect(state.ai.items.length).toBeGreaterThanOrEqual(50);
@@ -340,23 +340,23 @@ describe('interface portée', () => {
     const soon = Array.from(document.querySelectorAll('#detail .ep.is-soon')) as HTMLElement[];
     expect(soon).toHaveLength(1);
     const [a] = soon;
-    expect(a.querySelector('.soon-date b')!.textContent).toMatch(/^\d+$/);
-    expect(a.querySelector('.soon-date i')!.textContent).toMatch(/^[A-ZÉÛ]+$/);
-    expect(a.querySelector('.soon-count')!.textContent).toBe('Dans 20 jours');
-    expect(a.querySelector('.soon-code')!.textContent).toBe('S1 · É5');
-    expect(a.querySelector('.soon-title')!.textContent).toBe('Le grand retour');
-    expect(a.querySelector('.ep-meta')!.textContent).toMatch(/^Le .+ · Bientôt$/);
-    expect(a.querySelector('.soon-bg img')!.getAttribute('src')).toContain('/w500/s5.jpg'); // visuel de l'épisode
-    expect(a.querySelector('.soon.is-blur')).toBeNull(); // le flou n'est que le dernier repli
-    expect(a.querySelector('.soon-poster')!.getAttribute('src')).toContain('/w342/'); // affiche de la série en vignette
-    expect(a.querySelector('.soon-series')!.textContent!.length).toBeGreaterThan(0); // nom de la série au-dessus de S1 · É5
-    expect(a.classList.contains('is-seen')).toBe(false);
-    expect(a.querySelector('.soon-bell')).not.toBeNull();
-    expect(a.querySelector('.ep-seen')).toBeNull();
+    expect(a!.querySelector('.soon-date b')!.textContent).toMatch(/^\d+$/);
+    expect(a!.querySelector('.soon-date i')!.textContent).toMatch(/^[A-ZÉÛ]+$/);
+    expect(a!.querySelector('.soon-count')!.textContent).toBe('Dans 20 jours');
+    expect(a!.querySelector('.soon-code')!.textContent).toBe('S1 · É5');
+    expect(a!.querySelector('.soon-title')!.textContent).toBe('Le grand retour');
+    expect(a!.querySelector('.ep-meta')!.textContent).toMatch(/^Le .+ · Bientôt$/);
+    expect(a!.querySelector('.soon-bg img')!.getAttribute('src')).toContain('/w500/s5.jpg'); // visuel de l'épisode
+    expect(a!.querySelector('.soon.is-blur')).toBeNull(); // le flou n'est que le dernier repli
+    expect(a!.querySelector('.soon-poster')!.getAttribute('src')).toContain('/w342/'); // affiche de la série en vignette
+    expect(a!.querySelector('.soon-series')!.textContent!.length).toBeGreaterThan(0); // nom de la série au-dessus de S1 · É5
+    expect(a!.classList.contains('is-seen')).toBe(false);
+    expect(a!.querySelector('.soon-bell')).not.toBeNull();
+    expect(a!.querySelector('.ep-seen')).toBeNull();
     // « Me prévenir » suit la série.
-    (a.querySelector('.soon-bell') as HTMLElement).click();
+    (a!.querySelector('.soon-bell') as HTMLElement).click();
     expect(JSON.parse(localStorage.getItem('laststream.follows')!).some((f: { id: number }) => f.id === 101)).toBe(true);
-    expect(a.querySelector('.soon-bell')!.textContent).toBe('Suivi');
+    expect(a!.querySelector('.soon-bell')!.textContent).toBe('Suivi');
     // L'épisode déjà sorti reste une carte normale.
     expect(document.querySelector('#detail .ep[data-ep="1:1"] .ep-seen')).not.toBeNull();
     location.hash = '#/';
@@ -372,9 +372,9 @@ describe('interface portée', () => {
     expect(pills).toEqual(['Saison 1', 'Saison 2']); // et non les saisons TMDB
     const eps = Array.from(d.querySelectorAll('#f-eplist .ep')) as HTMLElement[];
     expect(eps.map((e) => e.dataset.ep)).toEqual(['1:1', '1:2', '1:3']); // épisodes canoniques de la saison 1
-    expect(eps[0].querySelector('.ep-still img')!.getAttribute('src')).toBe('https://img.example/s1e1.jpg'); // visuel rattaché par le serveur
-    expect(eps[0].querySelector('.ep-title')!.textContent).toBe('É1 · Début');
-    expect(eps[1].querySelector('.ep-title')!.textContent).toBe('É2'); // titre générique non répété
+    expect(eps[0]!.querySelector('.ep-still img')!.getAttribute('src')).toBe('https://img.example/s1e1.jpg'); // visuel rattaché par le serveur
+    expect(eps[0]!.querySelector('.ep-title')!.textContent).toBe('É1 · Début');
+    expect(eps[1]!.querySelector('.ep-title')!.textContent).toBe('É2'); // titre générique non répété
     // Prochain épisode : le premier épisode à paraître de la numérotation canonique.
     expect(d.querySelector('#f-next')!.textContent).toMatch(/S2 · É2/);
     // Compteur : 4 épisodes diffusés, aucun vu -> 0 ; marquer S1 É1 comme vu -> 3 nouveaux.

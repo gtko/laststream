@@ -37,7 +37,7 @@ describe('catégorie Anime (Animation et origine japonaise)', () => {
 
   it('une série japonaise sans animation n’est pas un anime', () => {
     setGenreBanned(['anime'], true);
-    expect(keepVisible([items[4]])).toHaveLength(1);
+    expect(keepVisible([items[4]!])).toHaveLength(1);
   });
 
   it('sans langue ni pays connus, rien n’est exclu (pas de faux positif)', () => {

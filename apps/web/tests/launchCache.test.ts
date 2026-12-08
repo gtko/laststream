@@ -102,7 +102,7 @@ describe('mémorisation de la source lancée', () => {
 
 describe('launchUsable : la source mémorisée est-elle encore valable ?', () => {
   const plain = { formats: ['mp4', 'matroska,webm', 'webm'], videoCodecs: ['h264'], audioCodecs: ['aac', 'mp3', 'opus'], maxAudioChannels: 6 };
-  const view = (s: Stream): SourceView => withWebPlayback(toSourceViews([s]), plain, { appAudio: true })[0];
+  const view = (s: Stream): SourceView => withWebPlayback(toSourceViews([s]), plain, { appAudio: true })[0]!;
   const check = (over: Partial<LaunchCheck> = {}): LaunchCheck => ({
     compat: { web: true, serverUp: false, rangeDenied: () => false }, hasDebrid: true, bad: new Set<string>(), keyOf: sourceKey, ...over,
   });

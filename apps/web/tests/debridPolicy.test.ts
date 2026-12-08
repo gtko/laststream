@@ -62,7 +62,7 @@ describe('politique débrideur : filtrage des sources', () => {
     fakeAddon({ streams: [direct(1)], notice: 'Configure AllDebrid : les sources torrent ne sont lues que via un débrideur.' });
     const r = await loadSources(REQ);
     expect(r.views).toHaveLength(1);
-    expect(r.views[0].status).toBe('direct');
+    expect(r.views[0]!.status).toBe('direct');
     expect(r.notice).toContain('Configure AllDebrid');
   });
 
@@ -97,10 +97,10 @@ describe('politique débrideur : failover', () => {
   it('ne retombe jamais sur une source torrent (ni en reprise, ni dans la course)', () => {
     const streams = [debrided(1), torrentOnly(1), debrided(2), torrentOnly(2), direct(1)];
     const views = toSourceViews(streams);
-    const order = failoverOrder(views, views[0], new Set([0]));
+    const order = failoverOrder(views, views[0]!, new Set([0]));
     expect(order.map((v) => v.index)).toEqual([2, 4]);
     expect(order.some((v) => typeof v.stream.infoHash === 'string')).toBe(false);
-    const cand = pickRaceCandidate(views, views[0], new Set([0, 2, 4]), new Set(), (v) => String(v.index));
+    const cand = pickRaceCandidate(views, views[0]!, new Set([0, 2, 4]), new Set(), (v) => String(v.index));
     expect(cand).toBeNull();
   });
 });

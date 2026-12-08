@@ -19,7 +19,7 @@ describe('loadCatalog', () => {
     const { loadCatalog, buildCatalog } = await import('../src/data/collections/catalog');
     const cat = await loadCatalog();
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toBe(focaleUrl);
+    expect(fetchMock.mock.calls[0]![0]).toBe(focaleUrl);
     expect(cat.categories.length).toBeGreaterThan(0);
     expect(cat.categories).toEqual(buildCatalog(JSON.parse(body)).categories);
   });

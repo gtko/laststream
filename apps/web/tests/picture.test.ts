@@ -51,8 +51,8 @@ describe('shaders au format mpv', () => {
     expect(passes[0]).toMatchObject({ hook: 'MAIN', binds: ['MAIN'], save: 'conv2d_tf', width: 'MAIN.w' });
     const last = passes[passes.length - 1];
     expect(last).toMatchObject({ binds: ['MAIN', 'conv2d_last_tf'], save: 'MAIN', width: 'conv2d_last_tf.w 2 *' });
-    expect(last.body).toContain('vec4 hook()');
-    expect(last.body).not.toContain('MIT License');
+    expect(last!.body).toContain('vec4 hook()');
+    expect(last!.body).not.toContain('MIT License');
   });
 
   it('tous les fichiers embarqués se découpent en passes', () => {
@@ -75,7 +75,7 @@ describe('shaders au format mpv', () => {
   });
 
   it('macros mpv fournies au shader (NAME_tex, NAME_texOff, NAME_pt…)', () => {
-    const src = fragmentSource(parseHooks(read('Laststream_Film_Denoise.glsl'))[0]);
+    const src = fragmentSource(parseHooks(read('Laststream_Film_Denoise.glsl'))[0]!);
     expect(src.startsWith('#version 300 es')).toBe(true);
     expect(src).toContain('#define HOOKED_texOff(off) HOOKED_tex(v_pos + HOOKED_pt * vec2(off))');
     expect(src).toContain('uniform vec2 HOOKED_size;');

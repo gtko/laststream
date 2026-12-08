@@ -100,7 +100,7 @@ describe('synchro auto des sous-titres externes', () => {
     const probs = new Float32Array(25).map((_, i) => (i >= 10 && i < 15 ? 0.9 : 0.05));
     const lv = probLevels(probs, 1, 30);
     expect(lv.length).toBe(10);
-    expect(lv[0].t).toBe(30);
+    expect(lv[0]!.t).toBe(30);
     expect(lv.map((x) => x.v > 0.5)).toEqual([false, false, false, false, true, true, false, false, false, false]);
   });
 

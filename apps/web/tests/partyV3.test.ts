@@ -30,8 +30,8 @@ async function connect(me = 'bob', host = false, over: Record<string, unknown> =
   const client = new PartyClient({ connect: async () => { const s = new FakeSocket(); sockets.push(s); return s; } });
   client.start();
   await new Promise((r) => setTimeout(r, 0));
-  sockets[0].open();
-  sockets[0].recv(welcome(me, host, over));
+  sockets[0]!.open();
+  sockets[0]!.recv(welcome(me, host, over));
   return { client, socket: sockets[0] };
 }
 
@@ -58,15 +58,15 @@ describe('protocole v3 : réception', () => {
     client.on('countdown', (at) => seen.push('countdown:' + at));
     client.on('vote', (v) => seen.push('vote:' + (v ? v.length : 'null')));
     client.on('event', (e) => seen.push('event:' + e.kind + ':' + e.by + ':' + e.delta));
-    socket.recv({ t: 'prep', user: 'bob', ready: true, quality: '1080p', status: 'ready' });
+    socket!.recv({ t: 'prep', user: 'bob', ready: true, quality: '1080p', status: 'ready' });
     expect(client.participants.find((p) => p.username === 'bob')).toMatchObject({ ready: true, quality: '1080p', status: 'ready' });
-    socket.recv({ t: 'settings', settings: { control: 'host', waitLate: 'off', reactions: 'discreet' }, by: 'alice' });
-    socket.recv({ t: 'countdown', at: 9000, by: 'alice' });
+    socket!.recv({ t: 'settings', settings: { control: 'host', waitLate: 'off', reactions: 'discreet' }, by: 'alice' });
+    socket!.recv({ t: 'countdown', at: 9000, by: 'alice' });
     expect(client.countdownAt).toBe(9000);
-    socket.recv({ t: 'countdown', at: null, by: 'alice' });
-    socket.recv({ t: 'vote', open: true, options: [{ id: 'o0', type: 'movie', tmdbId: 1, title: 'A', votes: 0 }] });
-    socket.recv({ t: 'vote', open: false, options: [] });
-    socket.recv({ t: 'event', kind: 'seek', by: 'hugo', pos: 100, delta: -10 });
+    socket!.recv({ t: 'countdown', at: null, by: 'alice' });
+    socket!.recv({ t: 'vote', open: true, options: [{ id: 'o0', type: 'movie', tmdbId: 1, title: 'A', votes: 0 }] });
+    socket!.recv({ t: 'vote', open: false, options: [] });
+    socket!.recv({ t: 'event', kind: 'seek', by: 'hugo', pos: 100, delta: -10 });
     expect(seen).toEqual(['settings:host', 'countdown:9000', 'countdown:null', 'vote:1', 'vote:null', 'event:seek:hugo:-10']);
     expect(client.vote).toBeNull();
   });
@@ -75,8 +75,8 @@ describe('protocole v3 : réception', () => {
     const { client, socket } = await connect();
     const got: any[] = [];
     client.on('react', (r) => got.push(r));
-    socket.recv({ t: 'react', user: 'léa', by: 'léa', emoji: '🔥', at: 5, pos: 4352 });
-    socket.recv({ t: 'react', user: 'tom', emoji: '👍', at: 6 });
+    socket!.recv({ t: 'react', user: 'léa', by: 'léa', emoji: '🔥', at: 5, pos: 4352 });
+    socket!.recv({ t: 'react', user: 'tom', emoji: '👍', at: 6 });
     expect(got[0]).toMatchObject({ by: 'léa', pos: 4352 });
     expect(got[1]).toMatchObject({ by: 'tom', pos: null });
   });
@@ -92,36 +92,36 @@ describe('protocole v3 : réception', () => {
 describe('protocole v3 : envoi', () => {
   it('chat et réaction : `pos` joint seulement s’il est connu (rien de plus pour un serveur antérieur)', async () => {
     const { client, socket } = await connect();
-    const before = socket.sent.length;
+    const before = socket!.sent.length;
     client.sendChat('salut');
     client.sendChat('au ciné', 4352.46);
     client.sendReact('🔥');
     client.sendReact('🔥', 12);
-    expect(socket.sent.slice(before)).toEqual([
+    expect(socket!.sent.slice(before)).toEqual([
       { t: 'chat', text: 'salut' }, { t: 'chat', text: 'au ciné', pos: 4352.5 }, { t: 'react', emoji: '🔥' }, { t: 'react', emoji: '🔥', pos: 12 },
     ]);
   });
 
   it('préparation : ready, status ; réglages, départ et vote réservés à l’hôte', async () => {
     const guest = await connect('bob', false);
-    const n = guest.socket.sent.length;
+    const n = guest.socket!.sent.length;
     expect(guest.client.sendReady(true, '1080p')).toBe(true);
     expect(guest.client.sendStatus('searching')).toBe(true);
     expect(guest.client.sendSettings({ control: 'host' })).toBe(false);
     expect(guest.client.startPlayback(5)).toBe(false);
     expect(guest.client.openVote([])).toBe(false);
     expect(guest.client.castVote('o1')).toBe(true);
-    expect(guest.socket.sent.slice(n)).toEqual([{ t: 'ready', ready: true, quality: '1080p' }, { t: 'status', status: 'searching' }, { t: 'vote', optionId: 'o1' }]);
+    expect(guest.socket!.sent.slice(n)).toEqual([{ t: 'ready', ready: true, quality: '1080p' }, { t: 'status', status: 'searching' }, { t: 'vote', optionId: 'o1' }]);
 
     const host = await connect('alice', true);
-    const h = host.socket.sent.length;
+    const h = host.socket!.sent.length;
     expect(host.client.sendSettings({ waitLate: '10s', reactions: 'off' })).toBe(true);
     expect(host.client.sendSettings({})).toBe(false);
     expect(host.client.startPlayback(5)).toBe(true);
     expect(host.client.startPlayback(99)).toBe(true);
     expect(host.client.openVote([{ type: 'movie', tmdbId: 1, title: 'A' }, { type: 'series', tmdbId: 2, title: 'B' }])).toBe(true);
     expect(host.client.closeVote()).toBe(true);
-    expect(host.socket.sent.slice(h)).toEqual([
+    expect(host.socket!.sent.slice(h)).toEqual([
       { t: 'settings', waitLate: '10s', reactions: 'off' }, { t: 'start', countdown: 5 }, { t: 'start', countdown: 10 },
       { t: 'vote_open', options: [{ type: 'movie', tmdbId: 1, title: 'A' }, { type: 'series', tmdbId: 2, title: 'B' }] }, { t: 'vote_close' },
     ]);
@@ -186,7 +186,7 @@ describe('modèle du salon d’attente', () => {
     expect(syncText(null).text).toBe('Synchronisés');
     expect(syncText(-3).ok).toBe(false);
     const options = [{ votes: 3 }, { votes: 1 }];
-    expect(voteShare(options[0], options)).toBe(75);
+    expect(voteShare(options[0]!, options)).toBe(75);
     expect(voteShare({ votes: 0 }, [{ votes: 0 }])).toBe(0);
     expect(qualityLabel({ quality: '4K', hdr: ['HDR10'] })).toBe('4K HDR10');
     expect(qualityLabel(null)).toBe('');

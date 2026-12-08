@@ -106,11 +106,11 @@ describe('magasin des soirées', () => {
     api.getEvening.mockResolvedValueOnce(ev({ guests: [{ profile: friend('p3', 'Léa'), response: 'no' }] }));
     store.handleEveningEvent({ type: 'evening_response', eveningId: 'e1', pid: 'p3', response: 'no' });
     await tick();
-    expect(store.getEveningList('upcoming').items[0].guests[0].response).toBe('no');
+    expect(store.getEveningList('upcoming').items[0]!.guests[0]!.response).toBe('no');
     api.getEvening.mockResolvedValueOnce(ev({ status: 'cancelled' }));
     store.handleEveningEvent({ type: 'evening_update', eveningId: 'e1', change: 'cancelled' });
     await tick();
-    expect(store.getEveningList('upcoming').items[0].status).toBe('cancelled');
+    expect(store.getEveningList('upcoming').items[0]!.status).toBe('cancelled');
     store.handleEveningEvent({ type: 'evening_x', eveningId: 'e1' } as any);
     expect(api.getEvening).toHaveBeenCalledTimes(2);
     api.getEvening.mockRejectedValueOnce(new UserApiError(404, 'evening_not_found'));

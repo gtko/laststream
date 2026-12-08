@@ -60,9 +60,9 @@ describe('synchro par le son', () => {
     for (let i = 8000; i < 16000; i++) pcm[i] = 0.3 * Math.sin((2 * Math.PI * 1000 * i) / 16000);
     const lv = voiceLevels(pcm, 10);
     expect(lv.length).toBe(10);
-    expect(lv[0].t).toBe(10);
-    expect(lv[9].t).toBeCloseTo(10.9);
-    expect(lv[8].v).toBeGreaterThan(lv[1].v + 0.3);
+    expect(lv[0]!.t).toBe(10);
+    expect(lv[9]!.t).toBeCloseTo(10.9);
+    expect(lv[8]!.v).toBeGreaterThan(lv[1]!.v + 0.3);
     expect(lv.every((x) => x.v >= 0 && x.v <= 1)).toBe(true);
   });
 });

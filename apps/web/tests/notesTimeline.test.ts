@@ -91,14 +91,14 @@ describe('positionnement et regroupement sur la barre', () => {
   it('regroupe les notes qui se touchent sur la barre et place le groupe à la moyenne', () => {
     const clusters = clusterNotes([note('a', 10), note('b', 10.5), note('c', 500)], 1000);
     expect(clusters.map((c) => c.notes.length)).toEqual([2, 1]);
-    expect(clusters[0].pct).toBeCloseTo(1.025, 5);
-    expect(clusters[1].pct).toBeCloseTo(50, 5);
+    expect(clusters[0]!.pct).toBeCloseTo(1.025, 5);
+    expect(clusters[1]!.pct).toBeCloseTo(50, 5);
   });
 
   it('enchaîne les proximités en un seul groupe', () => {
     const clusters = clusterNotes([note('a', 0), note('b', 9), note('c', 18), note('d', 27)], 1000);
     expect(clusters).toHaveLength(1);
-    expect(clusters[0].notes.map((n) => n.id)).toEqual(['a', 'b', 'c', 'd']);
+    expect(clusters[0]!.notes.map((n) => n.id)).toEqual(['a', 'b', 'c', 'd']);
   });
 
   it('ignore les notes hors de la vidéo et renvoie rien sans durée', () => {

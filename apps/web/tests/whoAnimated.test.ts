@@ -86,7 +86,7 @@ describe('Qui est à l’écran, dessin animé', () => {
     expect(tags).toContain('Aang');
     expect(root.querySelector('.lp-who-card .lp-who-role')!.textContent).toBe('Voix : Zach Tyler Eisen');
     // Tête incertaine : les personnages qui lui ressemblent, à choisir une fois.
-    root.querySelectorAll<HTMLButtonElement>('.lp-who-face')[1].click();
+    root.querySelectorAll<HTMLButtonElement>('.lp-who-face')[1]!.click();
     await flush();
     expect(root.querySelector('.lp-who-body')!.textContent).toContain('je le retiens pour la suite');
     root.querySelector<HTMLButtonElement>('.lp-who-cands .lp-who-cand')!.click();
@@ -98,7 +98,7 @@ describe('Qui est à l’écran, dessin animé', () => {
     document.body.append(root);
     const canvas = document.createElement('canvas');
     const source = { grab: async () => canvas, surface: () => ({ left: 0, top: 0, width: 1, height: 1, fit: 'contain' as const }), watch: () => () => {} };
-    const characters = vi.fn(async () => ({ matches: [], ranking: [cast[1]] }));
+    const characters = vi.fn(async () => ({ matches: [], ranking: [cast[1]!] }));
     openWho(root, source, Promise.resolve(cast), { animated: true, characters, person: vi.fn(), cast: vi.fn(), closed: vi.fn() });
     await flush();
     expect([...root.querySelectorAll('.lp-who-castrow')].map((r) => (r as HTMLElement).dataset.id)).toEqual(['2', '1']);

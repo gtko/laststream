@@ -126,7 +126,7 @@ function memoryStore(capacity?: number) {
           if (offset > bytes.length) throw new Error('écriture au-delà de la fin');
           const grow = Math.max(0, offset + chunk.byteLength - bytes.length);
           if (capacity !== undefined && used() + grow > capacity) throw new DownloadError('store_full', false);
-          for (let i = 0; i < chunk.byteLength; i += 1) bytes[offset + i] = chunk[i];
+          for (let i = 0; i < chunk.byteLength; i += 1) bytes[offset + i] = chunk[i]!;
         },
         async truncate(len) {
           bytes.length = len;
@@ -874,7 +874,7 @@ describe('DownloadManager : validateurs, suppression, cache d’espace et fermet
       await until(() => expect(m.get(id)?.state).toBe('done'));
 
       expect(signals).toHaveLength(2);
-      expect(getEventListeners(signals[0], 'abort')).toHaveLength(0);
+      expect(getEventListeners(signals[0]!, 'abort')).toHaveLength(0);
     } finally {
       vi.useRealTimers();
     }

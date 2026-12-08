@@ -173,7 +173,7 @@ describe('moteur audio de repli : démarrage et attente du tampon', () => {
     expect(live.length).toBeGreaterThan(20);
     for (let i = 1; i < live.length; i++) {
       const prev = live[i - 1];
-      expect(live[i].when).toBeCloseTo(prev.when + prev.chunk.duration - prev.offset, 9);
+      expect(live[i]!.when).toBeCloseTo(prev!.when + prev!.chunk.duration - prev!.offset, 9);
     }
     expect(engine.stats().gaps).toBe(0);
     expect(engine.stats().late).toBe(0);
@@ -271,7 +271,7 @@ describe('moteur audio de repli : pause, lecture, seek, vitesse', () => {
     expect(fast.length).toBeGreaterThan(3);
     // Un segment de 0,1 s à vitesse 2 occupe 0,05 s de contexte.
     const sorted = [...fast].sort((a, b) => a.chunk.timestamp - b.chunk.timestamp);
-    expect(sorted[2].when - sorted[1].when).toBeCloseTo(0.05, 6);
+    expect(sorted[2]!.when - sorted[1]!.when).toBeCloseTo(0.05, 6);
     expect(engine.stats().gaps).toBe(0);
   });
 
@@ -399,7 +399,7 @@ describe('moteur audio de repli : dérive et panne', () => {
     expect(errors).not.toHaveBeenCalled();
     await run(1.5);
     expect(errors).toHaveBeenCalledTimes(1);
-    expect(errors.mock.calls[0][0].message).toContain('délai dépassé');
+    expect(errors.mock.calls[0]![0].message).toContain('délai dépassé');
     expect(engine.isFailed).toBe(true);
     expect(engine.holding).toBe(false);
     expect(video.paused).toBe(false);

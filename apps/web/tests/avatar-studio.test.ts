@@ -47,7 +47,7 @@ function serve({ down = false } = {}) {
     const u = String(url).replace(BASE, '');
     if (u === '/avatars/catalog.json') return down ? new Response('', { status: 503 }) : json(RAW_CATALOG);
     const m = /^\/avatars\/c\/([a-z0-9-]+)\.json$/.exec(u);
-    if (m && CHARACTERS[m[1]]) return json({ id: m[1], characters: CHARACTERS[m[1]] });
+    if (m && CHARACTERS[m[1]!]) return json({ id: m[1], characters: CHARACTERS[m[1]!] });
     return new Response('{}', { status: 404 });
   });
 }
@@ -186,7 +186,7 @@ describe('studio d’avatars', () => {
     await tick();
     const all = [...studio().querySelectorAll('button, input')].filter((el) => !el.closest('[hidden]')) as HTMLElement[];
     const last = all[all.length - 1];
-    last.focus();
+    last!.focus();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     expect(document.activeElement).toBe(all[0]);
   });
@@ -197,7 +197,7 @@ describe('éditeur de profil : entrées vers le studio', () => {
     const a = await import('../src/data/auth');
     const ui = await import('../src/ui/auth-ui.js');
     a.auth.profiles = [profile('gtko', { isMainProfile: true }), p];
-    a.auth.profile = a.auth.profiles[0];
+    a.auth.profile = a.auth.profiles[0]!;
     a.auth.status = 'ready';
     ui.openPicker();
     (document.querySelector('[data-pf-manage]') as HTMLElement).click();

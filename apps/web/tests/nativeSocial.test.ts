@@ -34,7 +34,7 @@ describe('pont social natif : mapping', () => {
   });
 
   it('sans profil connu, aucune note n’est « mine »', () => {
-    expect(toNativeNotes([note('n1', 'me', 1, '😂')], null)[0].mine).toBe(false);
+    expect(toNativeNotes([note('n1', 'me', 1, '😂')], null)[0]!.mine).toBe(false);
   });
 
   it('rangées : quick = maquette (5), more = le reste (10) ; rien d’autre', () => {

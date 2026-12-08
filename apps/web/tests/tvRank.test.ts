@@ -32,20 +32,20 @@ describe('classement des chaînes', () => {
     expect(out.slice(0, 13).map((x) => x.name)).toEqual(['TF1', 'France 3', 'Canal+', 'France 5', 'M6', 'C8', 'TMC', 'BFM TV', 'CNews', 'L’Equipe', 'RMC Découverte', 'Franceinfo', 'France 3 Alsace']);
     const nums = out.filter((x) => x.num).map((x) => x.num);
     expect(nums).toEqual([1, 3, 4, 5, 6, 8, 10, 15, 16, 21, 24, 27]);
-    expect(out[out.length - 1].name).toBe('Zoo'); // instable : en dernier
+    expect(out[out.length - 1]!.name).toBe('Zoo'); // instable : en dernier
     expect(out.findIndex((x) => x.name === 'Allociné')).toBeLessThan(out.findIndex((x) => x.name === '4 Afghanistan'));
   });
 
   it('un doublon instable d’une chaîne nationale ne prend pas le numéro', () => {
     const out = rankChannels([c('Arte', { id: 'fr:ARTEFrench.fr', epgId: 'ARTEFrench.fr', flaky: true }), c('arte', { id: 'fr:arte.fr', epgId: 'arte.fr' })], 'FR');
-    expect(out[0].id).toBe('fr:arte.fr');
-    expect(out[0].num).toBe(7);
-    expect(out[1].num).toBeNull();
+    expect(out[0]!.id).toBe('fr:arte.fr');
+    expect(out[0]!.num).toBe(7);
+    expect(out[1]!.num).toBeNull();
   });
 
   it('pays sans table : popularité de la catégorie, instables en dernier', () => {
     const out = rankChannels([c('Musique X', { categories: [{ id: 'musique' }] }), c('Info Y', { categories: [{ id: 'actualites' }] }), c('Gen Z', { categories: [{ id: 'generaliste' }] })], 'ES');
     expect(out.map((x) => x.name)).toEqual(['Gen Z', 'Info Y', 'Musique X']);
-    expect(nationalEntry(out[0], 'ES')).toBeNull();
+    expect(nationalEntry(out[0]!, 'ES')).toBeNull();
   });
 });

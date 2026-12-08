@@ -207,7 +207,7 @@ describe('feuille des choix', () => {
     expect(state.loadCalls).toBe(1);
     const next = await listSourceChoices(MOVIE, { exclude: { filename: 'a.mkv', size: GB, addon: 'Lumio' } });
     expect(next.map((c) => c.view.filename)).toEqual(['b.mkv']);
-    expect(next[0].key).toBe(sourceKeyOf(state.views[1]));
+    expect(next[0]!.key).toBe(sourceKeyOf(state.views[1]!));
     expect(state.loadCalls).toBe(1);
   });
 
@@ -249,7 +249,7 @@ describe('feuille des choix', () => {
     try {
       expect(choices).toHaveLength(2);
       expect(recommendedChoice(choices, null)?.group).toBe('1080p');
-      expect(recommendedChoice([choices[0]], null)?.group).toBe('2160p'); // rien d'autre : le plafond ne bloque pas
+      expect(recommendedChoice([choices[0]!], null)?.group).toBe('2160p'); // rien d'autre : le plafond ne bloque pas
     } finally {
       setResolutionCap('auto');
     }

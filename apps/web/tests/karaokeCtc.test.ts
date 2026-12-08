@@ -34,10 +34,10 @@ describe('alignement CTC', () => {
   it('place les mots et comble ceux sans jeton', () => {
     const lp = fake(30, [[1, 3], [2, 6], [3, 15], [4, 18]]);
     const w = alignWords(lp, 30, 13, ['Hello', '…', 'world'], TOKENS, 0.04);
-    expect(w[0].start).toBeCloseTo(0.12);
-    expect(w[2].start).toBeCloseTo(0.6);
-    expect(w[1].start).toBeGreaterThanOrEqual(w[0].end);
-    expect(w[1].end).toBeLessThanOrEqual(w[2].start + 1e-9);
+    expect(w[0]!.start).toBeCloseTo(0.12);
+    expect(w[2]!.start).toBeCloseTo(0.6);
+    expect(w[1]!.start).toBeGreaterThanOrEqual(w[0]!.end);
+    expect(w[1]!.end).toBeLessThanOrEqual(w[2]!.start + 1e-9);
   });
 
   it('ne place rien si le texte est trop long pour l’extrait', () => {

@@ -162,7 +162,7 @@ describe('envoi', () => {
     input.value = 'a'.repeat(600);
     submit();
     expect(port.sendChat).toHaveBeenCalledTimes(1);
-    expect(port.sendChat.mock.calls[0][0]).toHaveLength(500);
+    expect(port.sendChat.mock.calls[0]![0]).toHaveLength(500);
   });
 
   it('le texte est épuré des espaces ; un message vide n’est pas envoyé ; la saisie est vidée après envoi', () => {
@@ -195,7 +195,7 @@ describe('réactions', () => {
     const buttons = Array.from(stage.querySelectorAll('.gc-emoji')) as HTMLButtonElement[];
     expect(buttons.map((b) => b.textContent)).toEqual(REACTION_BAR);
     expect(buttons).toHaveLength(6);
-    buttons[0].click();
+    buttons[0]!.click();
     expect(port.sendReact).toHaveBeenCalledWith(REACTION_BAR[0]);
   });
 

@@ -233,8 +233,8 @@ describe('colonne latérale', () => {
     await mount();
     const rows = $$('.ens-frow');
     expect(rows).toHaveLength(1);
-    expect(rows[0].textContent).toContain('Léa');
-    expect(rows[0].textContent).toContain('regarde Arrival');
+    expect(rows[0]!.textContent).toContain('Léa');
+    expect(rows[0]!.textContent).toContain('regarde Arrival');
     $<HTMLButtonElement>('[data-ens-invite="F1"]').click();
     expect(invited).toEqual(['F1']);
     expect($('.ens-all').textContent).toContain('3 amis');

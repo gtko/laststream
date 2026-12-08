@@ -89,53 +89,53 @@ describe('cartes de sources', () => {
     await vi.waitFor(() => {
       const all = document.querySelectorAll('#detail .src-card');
       expect(all).toHaveLength(3);
-      expect(all[2].querySelector('.src-logo img')?.getAttribute('src')).toBe('https://x.example/l.png');
+      expect(all[2]!.querySelector('.src-logo img')?.getAttribute('src')).toBe('https://x.example/l.png');
     }, { timeout: 5000 });
     const cards = Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
     expect(cards).toHaveLength(3);
-    expect(cards[0].querySelector('.src-pos')!.textContent).toBe('1');
-    expect(cards[0].querySelector('.src-name')!.textContent).toBe('Mon Addon'); // nom pris dans le manifest
-    expect(cards[0].querySelector('.src-logo img')!.getAttribute('src')).toBe('https://addon.example/logo.png');
-    expect(cards[0].querySelector('.src-sub')!.textContent).toContain('v2.1.0');
-    expect(cards[0].querySelector('.src-sub')!.textContent).toContain('Films, Séries');
-    expect(cards[0].querySelector('.src-dot')!.classList.contains('is-ok')).toBe(true);
-    expect(cards[0].querySelector('.src-edit')!.hasAttribute('hidden')).toBe(true); // compacte
+    expect(cards[0]!.querySelector('.src-pos')!.textContent).toBe('1');
+    expect(cards[0]!.querySelector('.src-name')!.textContent).toBe('Mon Addon'); // nom pris dans le manifest
+    expect(cards[0]!.querySelector('.src-logo img')!.getAttribute('src')).toBe('https://addon.example/logo.png');
+    expect(cards[0]!.querySelector('.src-sub')!.textContent).toContain('v2.1.0');
+    expect(cards[0]!.querySelector('.src-sub')!.textContent).toContain('Films, Séries');
+    expect(cards[0]!.querySelector('.src-dot')!.classList.contains('is-ok')).toBe(true);
+    expect(cards[0]!.querySelector('.src-edit')!.hasAttribute('hidden')).toBe(true); // compacte
     // Torznab : icône générique et indexeur.
-    expect(cards[1].querySelector('.src-logo svg')).not.toBeNull();
-    expect(cards[1].querySelector('.src-sub')!.textContent).toContain('prowlarr.example');
+    expect(cards[1]!.querySelector('.src-logo svg')).not.toBeNull();
+    expect(cards[1]!.querySelector('.src-sub')!.textContent).toContain('prowlarr.example');
     // CORS : lastAddon a testé la source à la place du navigateur.
-    expect(cards[2].querySelector('.src-name')!.textContent).toBe('Bloqué'); // nom choisi par l’utilisateur : conservé
-    expect(cards[2].querySelector('.src-logo img')!.getAttribute('src')).toBe('https://x.example/l.png');
-    expect(cards[2].querySelector('.src-sub')!.textContent).toContain('v3.0.0');
-    expect(cards[2].querySelector('.src-dot')!.classList.contains('is-ok')).toBe(true);
-    expect((posts[0].body as { config: { sources: Array<{ url: string }> } }).config.sources[0].url).toBe('https://blocked.example/manifest.json');
+    expect(cards[2]!.querySelector('.src-name')!.textContent).toBe('Bloqué'); // nom choisi par l’utilisateur : conservé
+    expect(cards[2]!.querySelector('.src-logo img')!.getAttribute('src')).toBe('https://x.example/l.png');
+    expect(cards[2]!.querySelector('.src-sub')!.textContent).toContain('v3.0.0');
+    expect(cards[2]!.querySelector('.src-dot')!.classList.contains('is-ok')).toBe(true);
+    expect((posts[0]!.body as { config: { sources: Array<{ url: string }> } }).config.sources[0]!.url).toBe('https://blocked.example/manifest.json');
   });
 
   it('désactive une source (case et menu) sans la perdre', async () => {
     const { serializeSources } = await import('../src/ui/settings-sources.js');
     const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
-    expect(cards()[2].classList.contains('is-off')).toBe(true); // enabled:false du serveur
-    const box = cards()[0].querySelector('[data-src-enabled]') as HTMLInputElement;
+    expect(cards()[2]!.classList.contains('is-off')).toBe(true); // enabled:false du serveur
+    const box = cards()[0]!.querySelector('[data-src-enabled]') as HTMLInputElement;
     box.checked = false;
     box.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(cards()[0].classList.contains('is-off')).toBe(true);
+    expect(cards()[0]!.classList.contains('is-off')).toBe(true);
     expect(serializeSources().map((s) => s.enabled)).toEqual([false, undefined, false]);
     // Menu « … » : Activer.
-    (cards()[0].querySelector('[data-src-menu]') as HTMLElement).click();
-    expect(cards()[0].querySelector('.ep-menu')!.hasAttribute('hidden')).toBe(false);
-    (cards()[0].querySelector('[data-src-toggle]') as HTMLElement).click();
-    expect(cards()[0].classList.contains('is-off')).toBe(false);
+    (cards()[0]!.querySelector('[data-src-menu]') as HTMLElement).click();
+    expect(cards()[0]!.querySelector('.ep-menu')!.hasAttribute('hidden')).toBe(false);
+    (cards()[0]!.querySelector('[data-src-toggle]') as HTMLElement).click();
+    expect(cards()[0]!.classList.contains('is-off')).toBe(false);
     expect(serializeSources()[0]).not.toHaveProperty('enabled');
   });
 
   it('réordonne par boutons et au clavier ; l’ordre est enregistré comme priorité', async () => {
     const { serializeSources } = await import('../src/ui/settings-sources.js');
     const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
-    (cards()[0].querySelector('[data-src-down]') as HTMLElement).click();
+    (cards()[0]!.querySelector('[data-src-down]') as HTMLElement).click();
     expect(names()).toEqual(['Prowlarr', 'Mon Addon', 'Bloqué']);
     expect(cards().map((c) => c.querySelector('.src-pos')!.textContent)).toEqual(['1', '2', '3']);
     // Clavier sur la poignée.
-    const handle = cards()[2].querySelector('[data-src-handle]') as HTMLElement;
+    const handle = cards()[2]!.querySelector('[data-src-handle]') as HTMLElement;
     handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
     expect(names()).toEqual(['Prowlarr', 'Bloqué', 'Mon Addon']);
     expect(document.getElementById('src-live')!.textContent).toMatch(/déplacée en position 2 sur 3/);
@@ -150,16 +150,16 @@ describe('cartes de sources', () => {
     (document.querySelector('[data-set-addsrc="upstream"]') as HTMLElement).click();
     expect(cards()).toHaveLength(4);
     const fresh = cards()[3];
-    expect(fresh.querySelector('.src-edit')!.hasAttribute('hidden')).toBe(false);
-    const url = fresh.querySelector('[data-sf="url"]') as HTMLInputElement;
+    expect(fresh!.querySelector('.src-edit')!.hasAttribute('hidden')).toBe(false);
+    const url = fresh!.querySelector('[data-sf="url"]') as HTMLInputElement;
     url.value = 'stremio://nostream.example/manifest.json';
     url.dispatchEvent(new Event('change', { bubbles: true }));
     await settle(200);
-    expect(cards()[3].querySelector('.src-name')!.textContent).toBe('Catalogue seul');
-    expect(cards()[3].querySelector('.src-dot')!.classList.contains('is-warn')).toBe(true); // pas de ressource « stream »
+    expect(cards()[3]!.querySelector('.src-name')!.textContent).toBe('Catalogue seul');
+    expect(cards()[3]!.querySelector('.src-dot')!.classList.contains('is-warn')).toBe(true); // pas de ressource « stream »
     // Retirer.
-    (cards()[3].querySelector('[data-src-menu]') as HTMLElement).click();
-    (cards()[3].querySelector('[data-src-remove]') as HTMLElement).click();
+    (cards()[3]!.querySelector('[data-src-menu]') as HTMLElement).click();
+    (cards()[3]!.querySelector('[data-src-remove]') as HTMLElement).click();
     expect(cards()).toHaveLength(3);
   });
 });
@@ -185,34 +185,34 @@ describe('configuration de l’addon', () => {
     expect(cards()).toHaveLength(3);
     expect(cards().every((c) => c.querySelector('.src-cfg') === null)).toBe(true); // aucun addon configurable
     (document.querySelector('[data-set-addsrc="upstream"]') as HTMLElement).click();
-    const url = cards()[3].querySelector('[data-sf="url"]') as HTMLInputElement;
+    const url = cards()[3]!.querySelector('[data-sf="url"]') as HTMLInputElement;
     url.value = 'stremio://configurable.example/cfg123/manifest.json';
     url.dispatchEvent(new Event('change', { bubbles: true }));
     await settle(200);
-    expect(cards()[3].querySelector('.src-name')!.textContent).toBe('Addon configurable');
-    expect(cards()[3].querySelector('.src-cfg')).not.toBeNull();
+    expect(cards()[3]!.querySelector('.src-name')!.textContent).toBe('Addon configurable');
+    expect(cards()[3]!.querySelector('.src-cfg')).not.toBeNull();
     expect(url.value).toBe('https://configurable.example/cfg123/manifest.json'); // stremio:// converti dans le champ
   });
 
   it('l’engrenage ouvre l’avertissement (aucune page chargée) ; le menu propose ouvrir et copier', () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     const card = cards()[3];
-    (card.querySelector('.src-cfg') as HTMLElement).click();
+    (card!.querySelector('.src-cfg') as HTMLElement).click();
     expect(document.querySelector('#modal .addon-cfg-warn')).not.toBeNull();
     expect(document.querySelector('#modal iframe')).toBeNull();
     expect(open).not.toHaveBeenCalled();
     (document.querySelector('[data-acw-cancel]') as HTMLElement).click();
     expect((document.getElementById('modal') as HTMLElement).hidden).toBe(true);
-    (card.querySelector('[data-src-menu]') as HTMLElement).click();
-    expect(card.querySelector('[data-src-open-config]')).not.toBeNull();
-    expect(card.querySelector('[data-src-copy]')).not.toBeNull();
+    (card!.querySelector('[data-src-menu]') as HTMLElement).click();
+    expect(card!.querySelector('[data-src-open-config]')).not.toBeNull();
+    expect(card!.querySelector('[data-src-copy]')).not.toBeNull();
     open.mockRestore();
   });
 
   it('« Coller » dans la fenêtre remplit le champ de la carte, relit le manifest et ferme ; sans lien, le dit', async () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clip });
     const card = cards()[3];
-    (card.querySelector('.src-cfg') as HTMLElement).click();
+    (card!.querySelector('.src-cfg') as HTMLElement).click();
     (document.querySelector('[data-acw-go]') as HTMLElement).click();
     clip.readText.mockResolvedValueOnce('bonjour');
     (document.querySelector('[data-acw-paste]') as HTMLElement).click();
@@ -220,13 +220,13 @@ describe('configuration de l’addon', () => {
     expect(document.querySelector('.addon-cfg-status')!.textContent).toContain('Pas de lien d’installation');
     (document.querySelector('[data-acw-paste]') as HTMLElement).click();
     await settle(200);
-    const url = card.querySelector('[data-sf="url"]') as HTMLInputElement;
+    const url = card!.querySelector('[data-sf="url"]') as HTMLInputElement;
     expect(url.value).toBe('https://configurable.example/cfg456/manifest.json');
     expect((document.getElementById('modal') as HTMLElement).hidden).toBe(true);
   });
 
   it('un clic sur le fond ne ferme pas la fenêtre de configuration', () => {
-    (cards()[3].querySelector('.src-cfg') as HTMLElement).click();
+    (cards()[3]!.querySelector('.src-cfg') as HTMLElement).click();
     (document.querySelector('[data-acw-go]') as HTMLElement).click();
     const m = document.getElementById('modal') as HTMLElement;
     m.click();
@@ -237,11 +237,11 @@ describe('configuration de l’addon', () => {
 
   it('« Copier l’URL » copie l’adresse du manifest ; retirer ramène à trois sources', async () => {
     const card = cards()[3];
-    (card.querySelector('[data-src-menu]') as HTMLElement).click();
-    (card.querySelector('[data-src-copy]') as HTMLElement).click();
+    (card!.querySelector('[data-src-menu]') as HTMLElement).click();
+    (card!.querySelector('[data-src-copy]') as HTMLElement).click();
     expect(clip.writeText).toHaveBeenCalledWith('https://configurable.example/cfg456/manifest.json');
-    (cards()[3].querySelector('[data-src-menu]') as HTMLElement).click();
-    (cards()[3].querySelector('[data-src-remove]') as HTMLElement).click();
+    (cards()[3]!.querySelector('[data-src-menu]') as HTMLElement).click();
+    (cards()[3]!.querySelector('[data-src-remove]') as HTMLElement).click();
     expect(cards()).toHaveLength(3);
   });
 });
@@ -277,22 +277,22 @@ describe('avertissement « torrents seulement » (diagnostic quotidien)', () => 
       { type: 'upstream', name: 'Lisible', url: 'https://opaque.example/3f2b8c1e-aaaa-4bbb-8ccc-1234567890ab/manifest.json' },
     ]);
     const [torrents, keyed, readable] = cards();
-    expect(row(torrents).hasAttribute('hidden')).toBe(false);
-    expect(row(torrents).textContent).toContain('Ne renvoie que des torrents : aucune source lisible');
-    expect(torrents.querySelector('[data-safe-config]')).not.toBeNull();
+    expect(row(torrents!).hasAttribute('hidden')).toBe(false);
+    expect(row(torrents!).textContent).toContain('Ne renvoie que des torrents : aucune source lisible');
+    expect(torrents!.querySelector('[data-safe-config]')).not.toBeNull();
     // Une clé dans l’adresse ne prouve rien : c’est la réponse de l’addon qui compte, et la clé n’est jamais affichée.
-    expect(row(keyed).hasAttribute('hidden')).toBe(false);
-    expect(row(keyed).textContent).not.toContain(KEY);
+    expect(row(keyed!).hasAttribute('hidden')).toBe(false);
+    expect(row(keyed!).textContent).not.toContain(KEY);
     // Lien lisible : rien d’affiché, pas de badge vert.
-    expect(row(readable).hasAttribute('hidden')).toBe(true);
-    expect(row(readable).textContent).toBe('');
-    expect(readable.querySelector('[data-safe-config]')).toBeNull();
+    expect(row(readable!).hasAttribute('hidden')).toBe(true);
+    expect(row(readable!).textContent).toBe('');
+    expect(readable!.querySelector('[data-safe-config]')).toBeNull();
   });
 
   it('« Configurer » ouvre l’avertissement de configuration, pas le navigateur', async () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     const torrents = cards()[0];
-    (torrents.querySelector('[data-safe-config]') as HTMLElement).click();
+    (torrents!.querySelector('[data-safe-config]') as HTMLElement).click();
     expect(document.querySelector('#modal .addon-cfg-warn')).not.toBeNull();
     expect(document.querySelector('#modal iframe')).toBeNull();
     expect(open).not.toHaveBeenCalled();
@@ -305,11 +305,11 @@ describe('avertissement « torrents seulement » (diagnostic quotidien)', () => 
     const before = streamCalls('/jour1/stream/');
     await openPage(sources);
     expect(streamCalls('/jour1/stream/') - before).toBe(1);
-    expect(row(cards()[0]).hasAttribute('hidden')).toBe(false);
+    expect(row(cards()[0]!).hasAttribute('hidden')).toBe(false);
     await openPage(sources); // même jour : rien relancé, l’avertissement vient du stockage local
     await openPage(sources);
     expect(streamCalls('/jour1/stream/') - before).toBe(1);
-    expect(row(cards()[0]).hasAttribute('hidden')).toBe(false);
+    expect(row(cards()[0]!).hasAttribute('hidden')).toBe(false);
     // Le lendemain : un nouveau diagnostic.
     const spy = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + DAY + 60_000);
     await openPage(sources);

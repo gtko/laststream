@@ -209,7 +209,7 @@ describe('écho et filtre de salon (LAST-1615)', () => {
     const eng = { kind: 'native', state: () => ({ time: 100, duration: 7200 }), pushMessage: vi.fn(), setNotes: vi.fn(), setSocial: vi.fn() };
     S.P = { ...player(), engine: eng };
     startNotes(S.P);
-    handlers.react({ user: 'bob', by: 'bob', emoji: '🔥', at: 1, pos: null });
+    handlers.react!({ user: 'bob', by: 'bob', emoji: '🔥', at: 1, pos: null });
     expect(eng.pushMessage).toHaveBeenCalledTimes(1);
     stopNotes(S.P);
     expect(handlers.react).toBeUndefined();
@@ -221,9 +221,9 @@ describe('réaction de salon au lecteur natif (LAST-1615)', () => {
     const eng = { kind: 'native', state: () => ({ time: 100, duration: 7200 }), pushMessage: vi.fn(), setNotes: vi.fn(), setSocial: vi.fn() };
     S.P = { ...player(), engine: eng };
     startNotes(S.P);
-    handlers.react({ user: 'bob', by: 'bob', emoji: '🔥', at: 1, pos: null });
+    handlers.react!({ user: 'bob', by: 'bob', emoji: '🔥', at: 1, pos: null });
     expect(eng.pushMessage).toHaveBeenCalledTimes(1);
-    expect(eng.pushMessage.mock.calls[0][0]).toMatchObject({ from: { name: 'bob' }, body: '🔥' });
+    expect(eng.pushMessage.mock.calls[0]![0]).toMatchObject({ from: { name: 'bob' }, body: '🔥' });
   });
 
   it('réglage « réactions désactivées » : rien n’arrive au natif', () => {
@@ -231,7 +231,7 @@ describe('réaction de salon au lecteur natif (LAST-1615)', () => {
     const eng = { kind: 'native', state: () => ({ time: 100, duration: 7200 }), pushMessage: vi.fn(), setNotes: vi.fn(), setSocial: vi.fn() };
     S.P = { ...player(), engine: eng };
     startNotes(S.P);
-    handlers.react({ user: 'bob', by: 'bob', emoji: '🔥', at: 1, pos: null });
+    handlers.react!({ user: 'bob', by: 'bob', emoji: '🔥', at: 1, pos: null });
     expect(eng.pushMessage).not.toHaveBeenCalled();
   });
 

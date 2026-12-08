@@ -97,7 +97,7 @@ describe('sections sociales de l’accueil', () => {
     expect(slot.querySelector('#h-ensemble-ce-soir')?.textContent).toBe('Ensemble, ce soir');
     const join = slot.querySelectorAll<HTMLAnchorElement>('a.hsr-btn[href^="#/party/"]');
     expect(join).toHaveLength(1);
-    expect(join[0].getAttribute('href')).toBe('#/party/r%2F1');
+    expect(join[0]!.getAttribute('href')).toBe('#/party/r%2F1');
     expect(slot.textContent).toContain('En direct · 2 spectateurs');
     expect(slot.querySelector('button[data-evening-new].hsr-btn')?.textContent).toBe('Proposer une soirée');
   });
@@ -171,12 +171,12 @@ describe('sections sociales de l’accueil', () => {
     const slot = await mountWith();
     const cards = slot.querySelectorAll<HTMLAnchorElement>('#amis-regardent a.hsr-po');
     expect(cards).toHaveLength(2); // l'item sans titre est écarté
-    expect(cards[0].getAttribute('href')).toBe('#/tv/42');
-    expect(cards[0].textContent).toContain('S3·E6');
-    expect(cards[0].querySelector('.hsr-live')?.textContent).toBe('En cours');
-    expect(cards[0].querySelector('b')).toBeNull(); // le titre n’injecte pas de balise
-    expect(cards[1].getAttribute('href')).toBe('#/movie/7');
-    expect(cards[1].textContent).toContain('25 %');
+    expect(cards[0]!.getAttribute('href')).toBe('#/tv/42');
+    expect(cards[0]!.textContent).toContain('S3·E6');
+    expect(cards[0]!.querySelector('.hsr-live')?.textContent).toBe('En cours');
+    expect(cards[0]!.querySelector('b')).toBeNull(); // le titre n’injecte pas de balise
+    expect(cards[1]!.getAttribute('href')).toBe('#/movie/7');
+    expect(cards[1]!.textContent).toContain('25 %');
   });
 
   it('ce que regardent les amis : une ou deux activités en cartes compactes, trois et plus en rangée', async () => {
