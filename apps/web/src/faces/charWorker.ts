@@ -37,12 +37,8 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     if (op === 'load') { self.postMessage({ id, ok: true }); return; }
     const session = op === 'embed' ? s.dino : s.heads;
     const side = op === 'embed' ? EMB_SIZE : HEAD_SIZE;
-    const [inName] = session.inputNames;
-    const [outName] = session.outputNames;
-    if (!inName || !outName) throw new Error('model_io');
-    const out = await session.run({ [inName]: new ort.Tensor('float32', data as Float32Array, [1, 3, side, side]) });
-    const t = out[outName];
-    if (!t) throw new Error('model_io');
+    const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', data as Float32Array, [1, 3, side, side]) });
+    const t = out[session.outputNames[0]];
     const values = new Float32Array(t.data as Float32Array); // copie : la sortie peut être une vue sur la mémoire du moteur
     (self as unknown as Worker).postMessage({ id, ok: true, out: values, dims: t.dims }, [values.buffer]);
   } catch (err) {

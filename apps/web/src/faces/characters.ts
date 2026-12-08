@@ -129,7 +129,7 @@ async function embed(src: Src, zone?: { x: number; y: number; width: number; hei
   ctx.drawImage(src, z.x, z.y, z.width, z.height, 0, 0, EMB_SIZE, EMB_SIZE);
   const px = ctx.getImageData(0, 0, EMB_SIZE, EMB_SIZE).data;
   const r = await call('embed', rgbaToChw(px, EMB_SIZE, EMB_SIZE, true));
-  const tokens = r.dims?.[1] ?? (r.out as Float32Array).length / 384;
+  const tokens = r.dims ? r.dims[1] : (r.out as Float32Array).length / 384;
   return pooled(r.out as Float32Array, tokens);
 }
 
@@ -143,7 +143,7 @@ async function headsIn(src: Src): Promise<HeadBox[]> {
   ctx.drawImage(src, 0, 0, Math.round(width * scale), Math.round(height * scale));
   const px = ctx.getImageData(0, 0, HEAD_SIZE, HEAD_SIZE).data;
   const r = await call('heads', rgbaToChw(px, HEAD_SIZE, HEAD_SIZE, false));
-  const n = r.dims?.[2] ?? (r.out as Float32Array).length / 5;
+  const n = r.dims ? r.dims[2] : (r.out as Float32Array).length / 5;
   return parseHeads(r.out as Float32Array, n, scale);
 }
 
@@ -179,8 +179,7 @@ async function imagePrints(image: CharImage): Promise<Float32Array[]> {
   const img = await loadImage(image.url);
   const heads = await headsIn(img);
   const { width, height } = sizeOf(img);
-  const [only] = heads;
-  if (!image.named) return heads.length === 1 && only ? [await embed(img, headSquare(only, width, height))] : [];
+  if (!image.named) return heads.length === 1 ? [await embed(img, headSquare(heads[0], width, height))] : [];
   const out = [await embed(img)];
   if (heads[0]) out.push(await embed(img, headSquare(heads[0], width, height)));
   return out;
@@ -275,10 +274,9 @@ export async function identifyChars(frame: HTMLCanvasElement, refs: CharRef[], o
     const inTime = () => alive() && Date.now() < until;
     // D'abord une image par personnage (tout le monde a sa chance), puis les autres, tant que le temps le permet.
     for (const pass of [1, MAX_IMAGES]) {
-      for (const [i, ref] of cold.entries()) {
-        if (!inTime()) break;
+      for (let i = 0; i < cold.length && inTime(); i++) {
         opts.progress?.(i, cold.length);
-        await warmOne({ ...ref, images: ref.images.slice(0, pass) }, at, inTime, false);
+        await warmOne({ ...cold[i], images: cold[i].images.slice(0, pass) }, at, inTime, false);
       }
     }
     check();
