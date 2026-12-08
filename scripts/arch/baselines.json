@@ -1432,10 +1432,7 @@
     "services/core/src/user/social-validation.ts",
     "services/core/src/user/stremio.ts"
   ],
-  "web-inter-domain-scc": [
-    "data <-> player :: apps/web/src/data/auth.ts, apps/web/src/data/eveningsStore.ts, apps/web/src/data/socialHttp.ts, apps/web/src/data/socialLive.ts, apps/web/src/data/socialStore.ts, apps/web/src/data/socialV2Api.ts, apps/web/src/data/socialV3Api.ts, apps/web/src/player/presenceV2.ts",
-    "player <-> sources :: apps/web/src/player/native.ts, apps/web/src/player/server.ts, apps/web/src/player/tracks.ts, apps/web/src/sources/direct.ts, apps/web/src/sources/info.ts"
-  ],
+  "web-inter-domain-scc": [],
   "web-js-files": [
     "apps/web/src/main.js",
     "apps/web/src/player/audiolevel.js",

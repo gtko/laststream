@@ -1,6 +1,6 @@
 /* Social pendant la lecture : salon (watch party), présence, réactions horodatées, cinéma, messages manqués. */
 import { relayableUrl } from '../relay/sourceUrl';
-import { setPresenceMedia } from './presenceV2';
+import { setPresenceMedia } from '../data/presenceV2';
 import { deleteNote, getNotes, postNote, updateNote } from '../data/socialV2Api';
 import { getHeatmap, getMissed } from '../data/socialV3Api';
 import { cinemaOn, endCinema, getState as getSocialState, loadPrefs, onNote, onNoteRemoved, sendMessage as sendSocialMessage, setCinemaHidden, startCinema, subscribe as subscribeSocial } from '../data/socialStore';
