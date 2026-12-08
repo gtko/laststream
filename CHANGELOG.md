@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.153 – 2026-12-08
+
+- Recherche : tous les films d'un studio (Disney, Pixar…) et IA en grandes jaquettes (#178) — @gtko
+
 ## v1.0.152 – 2026-12-07
 
 - Lecteur : retirer la courbe de rythme au-dessus de la barre (#180) — @gtko
