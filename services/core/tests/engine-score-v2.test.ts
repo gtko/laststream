@@ -244,7 +244,7 @@ describe('filterCandidates puis rankCandidates : bout en bout', () => {
         cand({ raw: { title: 'Movie.2024.1080p.WEB-DL' } }),
         cand({ raw: { title: 'Movie.2024.REPACK.1080p.WEB-DL' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(rankCandidates(kept, config))).toEqual(['Movie.2024.REPACK.1080p.WEB-DL', 'Movie.2024.1080p.WEB-DL']);
   });

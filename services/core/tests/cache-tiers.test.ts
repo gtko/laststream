@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type CacheEvent, type CacheProvider, REFRESH_RETRY_MS, TtlCache } from '../src/cache/ttl-cache.js';
-import { getRuntimeSeconds } from '../src/engine/cinemeta.js';
+import { getRuntimeSeconds } from '../src/sources/cinemeta.js';
 import { createLtContext } from '../src/lt/context.js';
 import type { KvCache } from '../src/platform/types.js';
 import type { ContentRef } from '../src/types.js';

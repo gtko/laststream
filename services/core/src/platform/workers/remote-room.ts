@@ -3,6 +3,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { REMOTE_TOKEN_HEADER } from '../../remote/backend.js';
 import { type ClaimResult, type PairData, type Role, arm, authenticate, claim, createPair, pairExpired, pruneRemotes, remoteList } from '../../remote/core.js';
 import { MAX_FRAME_CHARS, REMOTE_CLOSE, parsePhoneMessage, parseScreenMessage } from '../../remote/protocol.js';
+import { nodeSecrets } from '../../remote/secrets.js';
 import { refusedSocket } from '../../party/refuse.js';
 import { logRefusal } from '../../rate-limit-shared.js';
 import { createSlidingWindow } from '../../ws-limits.js';
@@ -43,7 +44,7 @@ export class RemoteRoom extends DurableObject {
 
   async init(accountId: string, screenToken: string): Promise<'ok' | 'exists'> {
     if (this.data !== undefined) return 'exists';
-    this.data = createPair(accountId, screenToken, Date.now());
+    this.data = createPair(accountId, screenToken, Date.now(), nodeSecrets);
     await this.save();
     await this.ctx.storage.setAlarm(Date.now() + SWEEP_MS);
     return 'ok';
@@ -52,7 +53,7 @@ export class RemoteRoom extends DurableObject {
   async claim(key: string, name: string): Promise<ClaimResult | { ok: false; reason: 'not_found' }> {
     const data = this.data;
     if (data === undefined || pairExpired(data, Date.now())) return { ok: false, reason: 'not_found' };
-    const result = claim(data, key, name, Date.now());
+    const result = claim(data, key, name, Date.now(), nodeSecrets);
     await this.save();
     // L'écran affiche le nouveau téléphone (et retire le QR code, devenu inutile).
     if (result.ok) this.notifyScreen();
@@ -65,7 +66,7 @@ export class RemoteRoom extends DurableObject {
     const data = this.data;
     if (data === undefined) return refusedSocket(REMOTE_CLOSE.ended, 'ended');
     const now = Date.now();
-    const role = authenticate(data, request.headers.get(REMOTE_TOKEN_HEADER) ?? '', now);
+    const role = authenticate(data, request.headers.get(REMOTE_TOKEN_HEADER) ?? '', now, nodeSecrets);
     if (role === undefined) return refusedSocket(REMOTE_CLOSE.unauthorized, 'unauthorized');
 
     // Une nouvelle connexion remplace la précédente du même écran ou du même téléphone.
@@ -119,7 +120,7 @@ export class RemoteRoom extends DurableObject {
           this.send(ws, { t: 'pong' });
           break;
         case 'arm': {
-          const { key, exp } = arm(data, now);
+          const { key, exp } = arm(data, now, nodeSecrets);
           await this.save();
           this.send(ws, { t: 'armed', k: key, exp });
           break;

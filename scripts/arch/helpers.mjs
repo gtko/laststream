@@ -676,14 +676,43 @@ export function hasRuntimeLogic(src) {
 }
 
 /**
+ * Rewrites the file paths of a baselines object after `git mv` (`renames`: old path -> new path), so a moved file
+ * keeps its exceptions and floors under its new name instead of counting as one entry removed plus one added.
+ * An entry matches when it is the old path itself or starts with it followed by a space (« chemin :: détail »).
+ * @param {Record<string, unknown>} baselines
+ * @param {Map<string, string>} renames
+ * @returns {Record<string, unknown>}
+ */
+export function applyRenames(baselines, renames) {
+  if (renames.size === 0) return baselines;
+  const move = (item) => {
+    for (const [from, to] of renames) {
+      if (item === from) return to;
+      if (item.startsWith(`${from} `)) return to + item.slice(from.length);
+    }
+    return item;
+  };
+  const out = {};
+  for (const [key, value] of Object.entries(baselines)) {
+    if (Array.isArray(value)) out[key] = value.map((v) => (typeof v === 'string' ? move(v) : v));
+    else if (value !== null && typeof value === 'object') out[key] = Object.fromEntries(Object.entries(value).map(([k, v]) => [move(k), v]));
+    else out[key] = value;
+  }
+  return out;
+}
+
+/**
  * Compares a baseline file at two revisions: a ratchet may only shrink.
- * Arrays: no new entry. Objects (entry -> ceiling): no new key and no ceiling raised.
- * Keys present in `after` but absent from `before` are new ratchets: allowed.
- * @param {Record<string, string[] | Record<string, number>>} before
+ * Arrays: no new entry. Objects (entry -> ceiling): no new key and no ceiling raised. Floors (`floors`, `*-floors`):
+ * no key removed and no value lowered. Keys present in `after` but absent from `before` are new ratchets: allowed.
+ * `renames` (old path -> new path, from `git diff -M`) lets a moved file keep its entries under its new name.
+ * @param {Record<string, string[] | Record<string, number>>} beforeRaw
  * @param {Record<string, string[] | Record<string, number>>} after
+ * @param {Map<string, string>} [renames]
  * @returns {string[]} human-readable violations
  */
-export function findRatchetLoosening(before, after) {
+export function findRatchetLoosening(beforeRaw, after, renames = new Map()) {
+  const before = applyRenames(beforeRaw, renames);
   const out = [];
   for (const [key, prev] of Object.entries(before)) {
     if (!(key in after)) {
