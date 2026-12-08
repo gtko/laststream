@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.155 – 2026-12-08
+
+- CI : les 10 concepts « code IA clean » vérifiés en règles déterministes (#184) — @gtko
+
 ## v1.0.154 – 2026-12-08
 
 - Frise « Au cinéma » : retirer les vieux films (#186) — @gtko

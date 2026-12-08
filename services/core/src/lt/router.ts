@@ -24,7 +24,7 @@ import { MAX_REPORT_DURATION, MIN_REPORT_DURATION, validateMediaUrl } from './de
 import type { AutoDetector } from './detect/index.js';
 import { parseSkipTarget } from './skip.js';
 import { createSkipCommunity } from './skip-community.js';
-import { channelFeed, idList, MAX_TW_CHANNELS, MAX_YT_CHANNELS, resolveChannel, TW_LOGIN_PATTERN, YT_ID_PATTERN } from './channels.js';
+import { browseChannels, channelAvatars, channelFeed, idList, MAX_AVATARS, MAX_TW_CHANNELS, MAX_YT_CHANNELS, resolveChannel, searchChannels, TW_LOGIN_PATTERN, YT_ID_PATTERN } from './channels.js';
 import { ensureFlags } from '../flags/flags.js';
 import type { FrameResult, Registration } from './thumbs/index.js';
 import { parseTvQuery, signTvUrl, tvChannels, tvEpg, tvFacets, tvHls, tvImport, tvStats } from './tv.js';
@@ -307,6 +307,35 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
     const info = await resolveChannel(ctx, q.q ?? '', q.p === 'tw' ? 'tw' : 'yt');
     cacheable(c);
     return sendJson(c, info);
+  });
+
+  lt.get('/channels/search', async (c) => {
+    await configOf(c);
+    await channelsOn();
+    const q = queryOf(c);
+    const out = await searchChannels(ctx, q.q ?? '', q.p === 'tw' ? 'tw' : 'yt');
+    cacheable(c);
+    return sendJson(c, out);
+  });
+
+  lt.get('/channels/browse', async (c) => {
+    await configOf(c);
+    await channelsOn();
+    const q = queryOf(c);
+    const out = await browseChannels(ctx, q.p === 'tw' ? 'tw' : 'yt', q.cat ?? '');
+    cacheable(c);
+    return sendJson(c, out);
+  });
+
+  lt.get('/channels/avatars', async (c) => {
+    await configOf(c);
+    await channelsOn();
+    const q = queryOf(c);
+    const yt = idList(q.yt, YT_ID_PATTERN, MAX_AVATARS);
+    const tw = idList(q.tw, TW_LOGIN_PATTERN, MAX_TW_CHANNELS, true);
+    const out = await channelAvatars(ctx, yt, tw);
+    cacheable(c);
+    return sendJson(c, out);
   });
 
   lt.get('/channels/feed', async (c) => {
