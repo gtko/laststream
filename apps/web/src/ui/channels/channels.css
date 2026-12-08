@@ -22,6 +22,17 @@
 .ch-later { position: absolute; top: 8px; inset-inline-end: 8px; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .62); color: #fff; z-index: 1; }
 .ch-later svg { width: 18px; height: 18px; }
 .ch-later[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+/* Vu / pas vu : pastille « VU » et image assombrie, barre rouge des vidéos entamées, coche visible au survol (toujours au doigt). */
+.ch-badge.is-seen { top: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 4px; }
+.ch-badge.is-seen svg { width: 13px; height: 13px; }
+.ch-card.is-seen .ch-thumb img { opacity: .55; }
+.ch-prog { position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .28); }
+.ch-prog > span { display: block; height: 100%; background: #e0262b; }
+.ch-seen { position: absolute; top: 8px; inset-inline-end: 56px; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .62); color: #fff; z-index: 1; opacity: 0; transition: opacity var(--m-fast, .15s) ease; }
+.ch-seen svg { width: 18px; height: 18px; }
+.ch-card:hover .ch-seen, .ch-card:focus-within .ch-seen { opacity: 1; }
+.ch-seen[aria-pressed="true"] { background: #fff; color: #111; }
+@media (hover: none) { .ch-seen { opacity: 1; } }
 .ch-head { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; }
 .ch-head .row-title { margin: 0; }
 .ch-dot { width: 10px; height: 10px; border-radius: 50%; background: #e0262b; display: inline-block; }

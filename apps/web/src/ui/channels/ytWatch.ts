@@ -3,6 +3,7 @@
  * l'image. La position est gardée pour « Reprendre la lecture » (data/videoResume). */
 import { getLaterVideos, isLaterVideo, removeLaterVideo } from '../../data/channels';
 import { removeVideoResume, saveVideoResume, videoResumeAt } from '../../data/videoResume';
+import { SEEN_RATIO, setVideoSeen } from '../../data/videoSeen';
 import { intlLocale, t as tr } from '../../i18n';
 import { LI } from '../../player/icons.js';
 import { ICON } from '../icons.js';
@@ -104,7 +105,11 @@ class YtWatch {
     const p = this.player;
     if (!p) return;
     const dur = p.getDuration() || 0;
-    if (dur > 0) saveVideoResume({ id: this.id, t: this.meta.t, c: this.meta.c, pos: p.getCurrentTime() || 0, dur });
+    if (!(dur > 0)) return;
+    const pos = p.getCurrentTime() || 0;
+    saveVideoResume({ id: this.id, t: this.meta.t, c: this.meta.c, pos, dur });
+    // Regardée à 90 % (écran de fin et générique compris) : cochée « Vu » sur toutes les cartes et les autres appareils.
+    if (pos / dur >= SEEN_RATIO) void setVideoSeen(this.id, true).catch(() => undefined);
   }
 
   paint(): void {
@@ -226,6 +231,7 @@ class YtWatch {
   ended(): void {
     // Une vidéo vue en entier quitte « À regarder plus tard » et « Reprendre la lecture », comme un film.
     void removeLaterVideo(this.id).catch(() => undefined);
+    void setVideoSeen(this.id, true).catch(() => undefined);
     removeVideoResume(this.id);
   }
 

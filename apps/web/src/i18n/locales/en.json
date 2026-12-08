@@ -5910,5 +5910,14 @@
  "Suivre {name}": "Follow {name}",
  "Tech": "Tech",
  "Thèmes": "Topics",
- "À découvrir": "Discover"
+ "À découvrir": "Discover",
+ "Aucune vidéo YouTube trouvée dans ce fichier.": "No YouTube videos found in this file.",
+ "Dans le même export, choisis historique/watch-history (JSON ou HTML) : les vidéos que tu as vues sur YouTube sont cochées « Vu », sur tous tes appareils.": "From the same export, pick history/watch-history (JSON or HTML): videos you watched on YouTube get marked “Watched” on all your devices.",
+ "Importer mon historique YouTube": "Import my YouTube history",
+ "Impossible d’enregistrer cette vidéo comme vue.": "Couldn't mark this video as watched.",
+ "Marquer comme pas vu": "Mark as unwatched",
+ "Marquée comme pas vue": "Marked as unwatched",
+ "Marquée comme vue": "Marked as watched",
+ "VU": "WATCHED",
+ "{n} vidéos marquées comme vues.": "{n} videos marked as watched."
 }

@@ -6,6 +6,7 @@ import { auth, isServerMode } from './auth';
 import { ltUrl } from './config';
 import { requestJson } from './transport';
 import * as api from './userApi';
+import { applySeenSetting, SEEN_SETTING } from './videoSeen';
 
 export type ChannelPlatform = 'yt' | 'tw';
 
@@ -181,6 +182,7 @@ export function loadChannels(force = false): Promise<void> {
     if (id !== profileId()) return;
     if (settings[KEY] !== undefined) { channels = cleanChannels(settings[KEY]); writeLocal(KEY, channels); }
     if (settings[LATER_KEY] !== undefined) { later = cleanLater(settings[LATER_KEY]); writeLocal(LATER_KEY, later); }
+    applySeenSetting(settings[SEEN_SETTING]);
     notify();
   }, () => undefined);
   return loading;
