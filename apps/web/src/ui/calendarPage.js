@@ -14,6 +14,7 @@ import { state } from './state.js';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';
 import { loadEvents } from './calendar.js';
+import { VF_CHANGED, withVfEvents, vfNothing, vfWaitingHTML } from './vfWatch';
 
 const MONTHS = ['janvier', tr('février'), 'mars', 'avril', 'mai', 'juin', 'juillet', tr('août'), 'septembre', 'octobre', 'novembre', tr('décembre')];
 const DOW = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
@@ -148,6 +149,7 @@ function mainHTML() {
     '<h2 class="cal-title" id="cal-title" aria-live="polite">' + MONTHS[view.m - 1] + ' ' + view.y + '</h2>' +
     '<button type="button" class="cal-step" data-calstep="1" aria-label="' + tr('Mois suivant') + '">' + ICON.chev + '</button></div>' +
     '<div class="cal-chips" role="group" aria-label="' + tr('Filtrer par type') + '">' + CAL_KINDS.map((k) => chipHTML(k, counts)).join('') + '</div></div>' +
+    vfWaitingHTML() +
     '<div id="cal-body" class="cal-body' + (view.loading ? ' is-loading' : '') + '" aria-busy="' + view.loading + '">' + (view.mode === 'month' ? monthHTML() : agendaHTML()) + '</div>';
 }
 
@@ -174,7 +176,8 @@ async function loadMonth() {
   rerender();
   const [from, to] = monthRange(view.y, view.m);
   let events = [];
-  try { events = await loadEvents(from, to); } catch (_) { events = []; }
+  try { events = userStore.getFollows().length ? await loadEvents(from, to) : []; } catch (_) { events = []; }
+  events = withVfEvents(events, from, to);
   if (token !== view.token || state.kind !== 'calendar') return;
   view.events = events;
   view.loading = false;
@@ -228,7 +231,7 @@ export function showCalendar() {
     view.sel = pickSelectedDate(view.y, view.m, view.events, todayStr());
     view.picked = false;
   }
-  const empty = !userStore.getFollows().length;
+  const empty = !userStore.getFollows().length && vfNothing();
   detailEl.innerHTML = topBar(false) +
     '<article class="svc-page cal-page" aria-labelledby="svc-title"><div class="cal-wrap"><header class="cal-top"><div class="cal-ttl">' +
     '<h1 id="svc-title" tabindex="-1">' + tr('Calendrier') + '</h1><p class="cal-sub">' + tr('Les sorties de ce que tu suis') + '</p></div>' +
@@ -284,3 +287,6 @@ detailEl.addEventListener('keydown', (e) => {
   e.stopPropagation();
   if (to !== from) selectDate(to, true);
 });
+
+// Attente de VF ajoutée, retirée ou trouvée : la page ouverte se met à jour.
+document.addEventListener(VF_CHANGED, () => { if (document.getElementById('cal-main')) loadMonth(); });

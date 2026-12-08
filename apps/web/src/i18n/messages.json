@@ -1759,6 +1759,9 @@
  "Aucune connexion : seul le fichier téléchargé est disponible": [
   "src/player/sessionFailover.js"
  ],
+ "Aucune date de doublage n’est publiée : l’app vérifie tes sources toutes les 12 h et inscrit ici le jour où la VF apparaît.": [
+  "src/ui/vfWatch.ts"
+ ],
  "Aucune de ces émissions n’est annoncée au guide TV pour le moment.": [
   "src/ui/shows.js"
  ],
@@ -10034,6 +10037,12 @@
  "Ne plus afficher": [
   "src/ui/cloud-promo.js"
  ],
+ "Ne plus attendre la VF ({ep})": [
+  "src/ui/vfWatch.ts"
+ ],
+ "Ne plus attendre la VF :": [
+  "src/ui/vfWatch.ts"
+ ],
  "Ne plus proposer": [
   "src/ui/ctxmenu.js"
  ],
@@ -10438,6 +10447,12 @@
  ],
  "On rembobine ton mois…": [
   "src/ui/retro.js"
+ ],
+ "On te prévient quand {ep} sort en VF, puis les suivants. Tu le verras aussi dans le Calendrier.": [
+  "src/ui/vfWatch.ts"
+ ],
+ "On te prévient seulement pour {ep}": [
+  "src/ui/vfWatch.ts"
  ],
  "On te rappellera la sortie": [
   "src/ui/events.js"
@@ -11624,6 +11639,9 @@
  "Prévenir des mises à jour de l’interface": [
   "src/ui/settings.js"
  ],
+ "Prévenir quand la VF sort": [
+  "src/ui/vfWatch.ts"
+ ],
  "Prévu": [
   "src/ui/ficheModel.js"
  ],
@@ -12229,7 +12247,8 @@
   "src/ui/ctxmenu.js",
   "src/ui/settings-appearance.js",
   "src/ui/shows.js",
-  "src/ui/tv.js"
+  "src/ui/tv.js",
+  "src/ui/vfWatch.ts"
  ],
  "Regarder avec {f}": [
   "src/ui/socialSidebar.js"
@@ -13787,6 +13806,9 @@
  ],
  "Seulement avec une clé v4 personnelle.": [
   "src/ui/admin/services.js"
+ ],
+ "Seulement cet épisode": [
+  "src/ui/vfWatch.ts"
  ],
  "Seulement les favoris": [
   "src/ui/socialProfile.js"
@@ -15579,6 +15601,9 @@
  "Trop d’invitations : réessaie dans un instant.": [
   "src/ui/partyfriends.js"
  ],
+ "Trop d’épisodes en attente de VF : retires-en un depuis le Calendrier": [
+  "src/ui/vfWatch.ts"
+ ],
  "Trop grand pour ton espace libre ({free})": [
   "src/ui/downloadBtn.js"
  ],
@@ -15714,6 +15739,9 @@
  ],
  "Tu ne peux écrire qu’à tes amis et à ton foyer.": [
   "src/ui/socialChat.js"
+ ],
+ "Tu ne seras plus prévenu de la VF de ce titre": [
+  "src/ui/vfWatch.ts"
  ],
  "Tu ne suis encore rien. Utilise « Suivre » sur une fiche, une affiche ou une personnalité pour la retrouver ici.": [
   "src/ui/calendarPage.js"
@@ -16215,6 +16243,12 @@
  ],
  "VALIDÉ · BIENVENUE": [
   "src/ui/referral-join.js"
+ ],
+ "VF attendue": [
+  "src/ui/vfWatch.ts"
+ ],
+ "VF disponible": [
+  "src/ui/vfWatch.ts"
  ],
  "VLC intégré": [
   "src/ui/settings.js"
@@ -17027,6 +17061,9 @@
  ],
  "est à S{fSeason} · É": [
   "src/data/homeSocial.ts"
+ ],
+ "et les suivants": [
+  "src/ui/vfWatch.ts"
  ],
  "et saisis ce code :": [
   "src/ui/syncTrakt.js"
@@ -18318,6 +18355,9 @@
  ],
  "{title} sur Laststream": [
   "src/ui/shareModel.js"
+ ],
+ "{title} {ep} est sorti en VF ({tag})": [
+  "src/ui/vfWatch.ts"
  ],
  "{title} · Forum · Laststream": [
   "src/ui/forum.js"
