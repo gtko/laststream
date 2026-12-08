@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AppDeps } from '../src/deps.js';
 import { newApp } from '../src/http/app-env.js';
 import { openUserDb } from '../src/platform/node/user-db.js';
-import { resetFcmTokenCache, sendFcm, serviceAccountAssertion } from '../src/user/push/fcm.js';
+import { parseServiceAccount, resetFcmTokenCache, sendFcm, serviceAccountAssertion } from '../src/user/push/fcm.js';
 import { recapMessage, recapPushPeriod, runPushJobs, runRecapPush } from '../src/user/push/jobs.js';
 import type { PushConfig } from '../src/user/push/send.js';
 import { registerPushRoutes } from '../src/user/push/routes.js';
@@ -55,6 +55,8 @@ async function vapidKeys() {
   return { publicKey, privateKey: d!, subject: 'https://laststream.app', verifyKey: pair.publicKey };
 }
 
+
+afterEach(() => vi.restoreAllMocks());
 describe('chiffrement Web Push (RFC 8291)', () => {
   it('reproduit l’exemple de la RFC 8291', async () => {
     const body = await encryptPayload(
@@ -139,6 +141,28 @@ describe('FCM', () => {
     ]);
     expect(JSON.parse(calls[1]!.body)).toEqual({ message: { token: 'tok-1', data: { title: 'T' }, android: { priority: 'normal', ttl: '86400s' } } });
   });
+
+  it('lit la clé du compte de service, et ignore une clé absente ou incomplète', () => {
+    const pem = '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n';
+    const json = { project_id: 'p', client_email: 'e@p.iam.gserviceaccount.com', private_key: pem };
+    expect(parseServiceAccount(JSON.stringify(json))).toEqual({ projectId: 'p', clientEmail: 'e@p.iam.gserviceaccount.com', privateKey: pem });
+    expect(parseServiceAccount(undefined)).toBeUndefined();
+    expect(parseServiceAccount('{pas du json')).toBeUndefined();
+    expect(parseServiceAccount(JSON.stringify({ ...json, client_email: 1 }))).toBeUndefined();
+    expect(parseServiceAccount(JSON.stringify({ ...json, private_key: 'secret' }))).toBeUndefined();
+  });
+
+  it('jeton OAuth refusé : envoi en erreur, sans toucher FCM', async () => {
+    const { account } = serviceAccount();
+    const urls: string[] = [];
+    const fake = (async (url: string) => {
+      urls.push(url);
+      return new Response('non', { status: 400 });
+    }) as typeof fetch;
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(await sendFcm('tok-1', { title: 'T' }, account, fake)).toBe('error');
+    expect(urls).toEqual(['https://oauth2.googleapis.com/token']);
+  });
 });
 
 describe('texte et fenêtre du récap', () => {
@@ -217,6 +241,21 @@ describe('job du récap mensuel', () => {
     // Hors fenêtre : le job ne lit même pas la base.
     await runPushJobs(users, Date.UTC(2026, 11, 5), config, fake);
     expect(sent).toHaveLength(1);
+  });
+
+  it('un abonnement sans sujet est retiré, et un job en panne ne fait pas tomber le cron', async () => {
+    const { push } = seeded();
+    const id = await pushSubscriptionId('p1', 'token-alice');
+    push.savePushSubscription(id, { profileId: 'p1', kind: 'fcm', endpoint: 'token-alice', topics: ['recap'], lang: 'fr', now: 1 });
+    expect(push.pushSubscriptionTopics(id, 'p1')).toEqual(['recap']);
+    push.savePushSubscription(id, { profileId: 'p1', kind: 'fcm', endpoint: 'token-alice', topics: [], lang: 'fr', now: 2 });
+    expect(push.pushSubscriptionTopics(id, 'p1')).toBeNull();
+
+    const broken = { ...asyncRepo(push), claimRecapPush: () => Promise.reject(new Error('base indisponible')) };
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const config: PushConfig = { fcm: serviceAccount().account };
+    await expect(runPushJobs(broken, Date.UTC(2026, 11, 1, 17, 41), config)).resolves.toBeUndefined();
+    expect(errors).toHaveBeenCalledWith('[push] récap échoué', 'Error');
   });
 });
 
