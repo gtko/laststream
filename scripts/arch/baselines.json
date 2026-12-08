@@ -606,6 +606,46 @@
     "services/edge/src/egress-guard.js": 1,
     "services/edge/src/index.js": 3
   },
+  "hexa-core-direct-network": [
+    "services/core/src/lt/libres.ts",
+    "services/core/src/party/backend.ts",
+    "services/core/src/remote/backend.ts",
+    "services/core/src/streaming-proxy.ts",
+    "services/core/src/worker.ts"
+  ],
+  "hexa-core-hono-outside-http": [
+    "services/core/src/admin/maintenance.ts",
+    "services/core/src/config/edge.ts",
+    "services/core/src/lt/router.ts",
+    "services/core/src/metrics/middleware.ts"
+  ],
+  "hexa-web-direct-network": [
+    "apps/web/src/downloads/webHttp.ts",
+    "apps/web/src/faces/charWorker.ts",
+    "apps/web/src/faces/recognize.ts",
+    "apps/web/src/karaoke/dict.ts",
+    "apps/web/src/ml/modelCache.ts",
+    "apps/web/src/music/scene.ts",
+    "apps/web/src/party/bridge.ts",
+    "apps/web/src/player/avEngine.js",
+    "apps/web/src/player/extsubs.ts",
+    "apps/web/src/player/fileMarkersLoad.ts",
+    "apps/web/src/player/server.ts",
+    "apps/web/src/player/sessionChapters.js",
+    "apps/web/src/player/sessionClip.js",
+    "apps/web/src/player/sessionKaraoke.js",
+    "apps/web/src/player/sessionMusic.js",
+    "apps/web/src/player/sessionPlay.js",
+    "apps/web/src/player/sessionThumbs.js",
+    "apps/web/src/player/sessionTracks.js",
+    "apps/web/src/player/webaudio/policy.ts",
+    "apps/web/src/player/whoChars.js",
+    "apps/web/src/remote/phone.ts",
+    "apps/web/src/remote/screen.ts",
+    "apps/web/src/sensitive/bundled.ts",
+    "apps/web/src/ui/partyjoin.js",
+    "apps/web/src/ui/settings-sources.js"
+  ],
   "strict-type-errors": {
     "apps/web/src/clip/encode.ts": 1,
     "apps/web/src/clip/plan.ts": 1,
