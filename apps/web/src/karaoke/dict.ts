@@ -37,7 +37,7 @@ export function stripWikitext(s: string): string {
   for (let i = 0; i < 6 && /\{\{/.test(out); i++) {
     out = out.replace(/\{\{([^{}]*)\}\}/g, (_, body: string) => {
       const parts = body.split('|');
-      const name = parts[0].trim().toLowerCase();
+      const name = (parts[0] ?? '').trim().toLowerCase();
       if (name === 'w' || name === 'lien' || name === 'l' || name === 'm' || name === 'term') return parts[name === 'l' || name === 'm' ? 2 : 1] ?? '';
       if (name === 'variante de' || name === 'pluriel de' || name === 'forme de') return parts[1] ? `${name} ${parts[1]}` : '';
       return '';
@@ -61,11 +61,11 @@ export function parseFrWiktionary(wikitext: string, lang: string): WordSense[] {
   let cur: WordSense | null = null;
   for (const line of lines) {
     const l2 = /^==\s*\{\{langue\|([^}|]+)\}\}\s*==\s*$/.exec(line);
-    if (l2) { inLang = l2[1].trim() === lang; cur = null; continue; }
+    if (l2) { inLang = (l2[1] ?? '').trim() === lang; cur = null; continue; }
     if (!inLang) continue;
     const l3 = /^===\s*\{\{S\|([^}|]+)(?:\|[^}]*)?\}\}\s*===\s*$/.exec(line);
     if (l3) {
-      const pos = l3[1].trim();
+      const pos = (l3[1] ?? '').trim();
       // Sections de sens seulement (pas « étymologie », « traductions », « prononciation »…).
       cur = /^(nom|verbe|adjectif|adverbe|pronom|préposition|conjonction|interjection|article|locution|nom propre|prénom|particule)/i.test(pos)
         ? { pos: pos.charAt(0).toUpperCase() + pos.slice(1), senses: [] }
@@ -117,7 +117,7 @@ function writeCache(key: string, e: WordEntry | null): void {
     c[key] = { at: Date.now(), e };
     const keys = Object.keys(c);
     // 400 mots au plus : les plus anciens partent.
-    if (keys.length > 400) keys.sort((a, b) => c[a].at - c[b].at).slice(0, keys.length - 400).forEach((k) => delete c[k]);
+    if (keys.length > 400) keys.sort((a, b) => (c[a]?.at ?? 0) - (c[b]?.at ?? 0)).slice(0, keys.length - 400).forEach((k) => delete c[k]);
     globalThis.localStorage?.setItem(CACHE_KEY, JSON.stringify(c));
   } catch { /* stockage plein : on redemandera */ }
 }
