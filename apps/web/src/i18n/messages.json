@@ -1771,6 +1771,9 @@
  "Aucune connexion : seul le fichier téléchargé est disponible": [
   "src/player/sessionFailover.js"
  ],
+ "Aucune date de doublage n’est publiée : l’app vérifie tes sources toutes les 12 h et inscrit ici le jour où le doublage apparaît.": [
+  "src/ui/vfWatch.ts"
+ ],
  "Aucune de ces émissions n’est annoncée au guide TV pour le moment.": [
   "src/ui/shows.js"
  ],
@@ -4960,6 +4963,12 @@
  ],
  "Dossier « {name} »": [
   "src/ui/downloads.js"
+ ],
+ "Doublage disponible": [
+  "src/ui/vfWatch.ts"
+ ],
+ "Doublages attendus": [
+  "src/ui/vfWatch.ts"
  ],
  "Doublé dans ma langue (VF)": [
   "src/data/langRules.ts"
@@ -10172,6 +10181,12 @@
  "Ne plus afficher": [
   "src/ui/cloud-promo.js"
  ],
+ "Ne plus attendre la {v} ({ep})": [
+  "src/ui/vfWatch.ts"
+ ],
+ "Ne plus attendre le doublage :": [
+  "src/ui/vfWatch.ts"
+ ],
  "Ne plus proposer": [
   "src/ui/ctxmenu.js"
  ],
@@ -10581,6 +10596,12 @@
  ],
  "On rembobine ton mois…": [
   "src/ui/retro.js"
+ ],
+ "On te prévient quand {ep} sort en {v}, puis les suivants. Tu le verras aussi dans le Calendrier.": [
+  "src/ui/vfWatch.ts"
+ ],
+ "On te prévient seulement pour {ep}": [
+  "src/ui/vfWatch.ts"
  ],
  "On te rappellera la sortie": [
   "src/ui/events.js"
@@ -11803,6 +11824,9 @@
  "Prévenir des mises à jour de l’interface": [
   "src/ui/settings.js"
  ],
+ "Prévenir quand la {v} sort": [
+  "src/ui/vfWatch.ts"
+ ],
  "Prévu": [
   "src/ui/ficheModel.js"
  ],
@@ -12421,7 +12445,8 @@
   "src/ui/ctxmenu.js",
   "src/ui/settings-appearance.js",
   "src/ui/shows.js",
-  "src/ui/tv.js"
+  "src/ui/tv.js",
+  "src/ui/vfWatch.ts"
  ],
  "Regarder avec {f}": [
   "src/ui/socialSidebar.js"
@@ -13998,6 +14023,9 @@
  ],
  "Seulement avec une clé v4 personnelle.": [
   "src/ui/admin/services.js"
+ ],
+ "Seulement cet épisode": [
+  "src/ui/vfWatch.ts"
  ],
  "Seulement les favoris": [
   "src/ui/socialProfile.js"
@@ -15837,6 +15865,9 @@
  "Trop d’invitations : réessaie dans un instant.": [
   "src/ui/partyfriends.js"
  ],
+ "Trop d’épisodes en attente de doublage : retires-en un depuis le Calendrier": [
+  "src/ui/vfWatch.ts"
+ ],
  "Trop grand pour ton espace libre ({free})": [
   "src/ui/downloadBtn.js"
  ],
@@ -15972,6 +16003,9 @@
  ],
  "Tu ne peux écrire qu’à tes amis et à ton foyer.": [
   "src/ui/socialChat.js"
+ ],
+ "Tu ne seras plus prévenu du doublage de ce titre": [
+  "src/ui/vfWatch.ts"
  ],
  "Tu ne suis encore rien. Utilise « Suivre » sur une fiche, une affiche ou une personnalité pour la retrouver ici.": [
   "src/ui/calendarPage.js"
@@ -16481,6 +16515,9 @@
  ],
  "VALIDÉ · BIENVENUE": [
   "src/ui/referral-join.js"
+ ],
+ "VF": [
+  "src/ui/vfWatch.ts"
  ],
  "VLC intégré": [
   "src/ui/settings.js"
@@ -17310,6 +17347,9 @@
  "est à S{fSeason} · É": [
   "src/data/homeSocial.ts"
  ],
+ "et les suivants": [
+  "src/ui/vfWatch.ts"
+ ],
  "et saisis ce code :": [
   "src/ui/syncTrakt.js"
  ],
@@ -17928,6 +17968,18 @@
  ],
  "validé": [
   "src/ui/invites.js"
+ ],
+ "version allemande": [
+  "src/ui/vfWatch.ts"
+ ],
+ "version anglaise": [
+  "src/ui/vfWatch.ts"
+ ],
+ "version espagnole": [
+  "src/ui/vfWatch.ts"
+ ],
+ "version italienne": [
+  "src/ui/vfWatch.ts"
  ],
  "version originale": [
   "src/ui/downloadBtn.js"
@@ -18609,6 +18661,9 @@
  ],
  "{title} sur Laststream": [
   "src/ui/shareModel.js"
+ ],
+ "{title} {ep} est sorti en {v} ({tag})": [
+  "src/ui/vfWatch.ts"
  ],
  "{title} · Forum · Laststream": [
   "src/ui/forum.js"

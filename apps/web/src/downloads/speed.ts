@@ -10,6 +10,9 @@ export const GRAPH_POINTS = 60;
 
 interface Sample { t: number; bytes: number }
 
+/** Vrai quand la plus ancienne mesure peut partir : il en reste deux et la deuxième couvre déjà la fenêtre. */
+const staleHead = (list: readonly Sample[], now: number): boolean => list.length > 2 && now - (list[1]?.t ?? now) >= RATE_WINDOW_MS;
+
 /** Mesure du débit par téléchargement et au total, à partir d'échantillons d'octets reçus. */
 export class SpeedMeter {
   private readonly samples = new Map<string, Sample[]>();
@@ -32,7 +35,7 @@ export class SpeedMeter {
       if (last && bytes < last.bytes) list.length = 0;
       else if (last) delta += bytes - last.bytes;
       list.push({ t: now, bytes });
-      while (list.length > 2 && now - list[1].t >= RATE_WINDOW_MS) list.shift();
+      while (staleHead(list, now)) list.shift();
       this.samples.set(id, list);
       total += bytes;
     }
@@ -46,16 +49,15 @@ export class SpeedMeter {
   /** Débit lissé d'un téléchargement (octets/s), null tant qu'il n'y a pas deux mesures. */
   rate(id: string): number | null {
     const list = this.samples.get(id);
-    if (!list || list.length < 2) return null;
-    const first = list[0];
-    const last = list[list.length - 1];
-    if (last.t <= first.t) return null;
+    const first = list?.[0];
+    const last = list?.[list.length - 1];
+    if (!first || !last || last.t <= first.t) return null;
     return Math.max(0, ((last.bytes - first.bytes) * 1000) / (last.t - first.t));
   }
 
   /** Débit total le plus récent (octets/s). */
   current(): number {
-    return this.history.length ? this.history[this.history.length - 1] : 0;
+    return this.history[this.history.length - 1] ?? 0;
   }
 
   /** Débit maximal de l'historique (octets/s). */

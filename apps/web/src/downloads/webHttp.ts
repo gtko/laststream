@@ -39,7 +39,8 @@ const blocked = (status = BLOCKED_STATUS): { status: number; headers: Record<str
 });
 
 const concat = (parts: Uint8Array[], total: number): Uint8Array => {
-  if (parts.length === 1) return parts[0];
+  const [only] = parts;
+  if (parts.length === 1 && only) return only;
   const out = new Uint8Array(total);
   let at = 0;
   for (const p of parts) {
