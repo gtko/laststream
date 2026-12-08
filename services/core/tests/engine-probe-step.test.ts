@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { enrichWithProbe, newResolverHostMemo } from '../src/engine/probe-step.js';
+import { enrichWithProbe, newResolverHostMemo } from '../src/probe-step.js';
 import type { Ranked } from '../src/engine/types.js';
 import { resetDebridReportThrottle, setDebridBlockReporter } from '../src/egress/debrid-guard.js';
 import type { FetchFn } from '../src/sources/http.js';

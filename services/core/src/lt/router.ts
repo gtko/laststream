@@ -4,6 +4,7 @@ import type { AppDeps } from '../deps.js';
 import { type App, type AppEnv, type Ctx, newApp } from '../http/app-env.js';
 import { sendBody, sendJson } from '../http/respond.js';
 import { recordMetaEvent } from '../metrics/index.js';
+import { issuedUrls } from '../play/issued.js';
 import { reportUnhandledError } from '../observability/report.js';
 import { platform, runtimeEnv, type ThumbPort, type UserBackend } from '../platform/index.js';
 import { catalogMetas, findCatalog, parseSkip } from './catalog.js';
@@ -21,12 +22,12 @@ import { mdblistCached } from './mdblist.js';
 import { tmdbGet, tmdbPublicParams, tvdbSeries } from './providers.js';
 import { isTopType, top10Page, topWindowOf } from './top10.js';
 import { MAX_REPORT_DURATION, MIN_REPORT_DURATION, validateMediaUrl } from './detect/media-url.js';
-import type { AutoDetector } from './detect/index.js';
+import type { AutoDetector } from '../platform/node/media/detect/index.js';
 import { parseSkipTarget } from './skip.js';
 import { createSkipCommunity } from './skip-community.js';
 import { browseChannels, channelAvatars, channelFeed, idList, MAX_AVATARS, MAX_TW_CHANNELS, MAX_YT_CHANNELS, resolveChannel, searchChannels, TW_LOGIN_PATTERN, YT_ID_PATTERN } from './channels.js';
 import { ensureFlags } from '../flags/flags.js';
-import type { FrameResult, Registration } from './thumbs/index.js';
+import type { FrameResult, Registration } from '../platform/node/media/thumbs/index.js';
 import { parseTvQuery, signTvUrl, tvChannels, tvEpg, tvFacets, tvHls, tvImport, tvStats } from './tv.js';
 import type { TvAlternative, TvChannel } from './tv-catalog.js';
 
@@ -113,7 +114,7 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
     }) ?? null;
   const community = createSkipCommunity(ctx, openStore, detector ?? undefined);
   // Miniatures de la barre (ffmpeg, cache disque) : désactivées sans LASTADDON_FFMPEG valide, ou si la plateforme n'a pas ffmpeg.
-  const thumbs: ThumbPort = capabilities.thumbs ? (platform().localMedia?.createThumbs(deps.thumbs) ?? DISABLED_THUMBS) : DISABLED_THUMBS;
+  const thumbs: ThumbPort = capabilities.thumbs ? (platform().localMedia?.createThumbs({ ...deps.thumbs, issued: deps.thumbs?.issued ?? issuedUrls() }) ?? DISABLED_THUMBS) : DISABLED_THUMBS;
   // Segment de configuration de l'URL (jeton base64url), présent sur toutes les routes lt et catalogue.
   const tokenOf = (c: Ctx): string => c.req.param('config') ?? '';
   const configOf = (c: Ctx) => decodeFor(deps, backend, tokenOf(c));

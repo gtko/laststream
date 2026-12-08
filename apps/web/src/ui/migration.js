@@ -23,7 +23,7 @@ import { detailEl, toast } from './dom.js';
 import { esc } from './util.js';
 import { t as tr, intlLocale } from '../i18n';
 
-const OPEN_KEY = 'ls_migration_open';
+const OPEN_KEY = 'laststream.migrationOpen';
 /** Page publique du programme bêta des migrants (site laststream.app). */
 export const BETA_URL = 'https://laststream.app/beta-migrants/';
 const PLEX_POLL_MS = 2000;

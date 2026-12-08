@@ -397,6 +397,16 @@ function ytInitialData(html: string): unknown {
   }
 }
 
+/** Bloc `channelRenderer` d'une page de recherche YouTube → chaîne proposée (null s'il est illisible). */
+function channelHitOf(r: unknown): ChannelHit | null {
+  if (!isRecord(r) || typeof r.channelId !== 'string' || !YT_ID.test(r.channelId)) return null;
+  const thumbs = isRecord(r.thumbnail) && Array.isArray(r.thumbnail.thumbnails) ? r.thumbnail.thumbnails : [];
+  const last: unknown = thumbs[thumbs.length - 1];
+  // Nouvelle mise en page : `subscriberCountText` porte le @pseudo et `videoCountText` les abonnés.
+  const meta = [ytText(r.videoCountText), ytText(r.subscriberCountText)].map((s) => text(s, 60)).find((s) => s && !s.startsWith('@') && /\d/.test(s)) ?? '';
+  return { platform: 'yt', id: r.channelId, name: text(ytText(r.title), 80) || r.channelId, avatar: ytImage(isRecord(last) ? last.url : undefined), meta, live: false };
+}
+
 /** Chaînes d'une page de résultats de recherche YouTube (blocs `channelRenderer`, où qu'ils soient). */
 export function parseYoutubeSearch(html: string): ChannelHit[] {
   const out: ChannelHit[] = [];
@@ -405,14 +415,9 @@ export function parseYoutubeSearch(html: string): ChannelHit[] {
     if (depth > 40 || out.length >= MAX_HITS) return;
     if (Array.isArray(node)) { for (const x of node) walk(x, depth + 1); return; }
     if (!isRecord(node)) return;
-    const r = node.channelRenderer;
-    if (isRecord(r) && typeof r.channelId === 'string' && YT_ID.test(r.channelId) && !seen.has(r.channelId)) {
-      seen.add(r.channelId);
-      const thumbs = isRecord(r.thumbnail) && Array.isArray(r.thumbnail.thumbnails) ? r.thumbnail.thumbnails : [];
-      const last = thumbs[thumbs.length - 1];
-      // Nouvelle mise en page : `subscriberCountText` porte le @pseudo et `videoCountText` les abonnés.
-      const meta = [ytText(r.videoCountText), ytText(r.subscriberCountText)].map((s) => text(s, 60)).find((s) => s && !s.startsWith('@') && /\d/.test(s)) ?? '';
-      out.push({ platform: 'yt', id: r.channelId, name: text(ytText(r.title), 80) || r.channelId, avatar: ytImage(isRecord(last) ? last.url : undefined), meta, live: false });
+    const hit = 'channelRenderer' in node ? channelHitOf(node.channelRenderer) : null;
+    if (hit) {
+      if (!seen.has(hit.id)) { seen.add(hit.id); out.push(hit); }
       return;
     }
     for (const v of Object.values(node)) walk(v, depth + 1);

@@ -11,6 +11,7 @@ import {
   findForbiddenNodeImports,
   findInterDomainSCCs,
   findQueriesThatWrite,
+  applyRenames,
   deadCodeTestAllowance,
   findRatchetLoosening,
   findTarjanSCCs,
@@ -295,21 +296,6 @@ test('hasRuntimeLogic: types and constants only are not logic', () => {
   assert.equal(hasRuntimeLogic('export class C {}'), true);
 });
 
-test('findRatchetLoosening: shrinking passes, adding or raising fails', () => {
-  const before = { list: ['a', 'b'], sizes: { 'x.ts': 900, 'y.ts': 1000 } };
-  assert.deepEqual(findRatchetLoosening(before, { list: ['a'], sizes: { 'x.ts': 850 } }), []);
-  assert.deepEqual(findRatchetLoosening(before, { ...before, extra: ['new ratchet ok'] }), []);
-  assert.deepEqual(findRatchetLoosening(before, { list: ['a', 'b', 'c'], sizes: { 'x.ts': 901, 'y.ts': 1000, 'z.ts': 801 } }), [
-    'list: + c',
-    'sizes: + z.ts',
-    'sizes: x.ts 900 -> 901',
-  ]);
-  assert.deepEqual(findRatchetLoosening(before, { list: ['a'] }), ['sizes: ratchet supprimé']);
-  const floors = { floors: { e2e: 8, props: 3 } };
-  assert.deepEqual(findRatchetLoosening(floors, { floors: { e2e: 9, props: 3, extra: 1 } }), []);
-  assert.deepEqual(findRatchetLoosening(floors, { floors: { e2e: 7 } }), ['floors: - props', 'floors: e2e 8 -> 7']);
-});
-
 test('deadCodeTestAllowance: only tests that imported deleted code lower the floors', () => {
   const isTest = (f) => /\.test\.ts$/.test(f) || f.includes('/tests');
   const files = {
@@ -323,10 +309,24 @@ test('deadCodeTestAllowance: only tests that imported deleted code lower the flo
   });
   assert.deepEqual(deadCodeTestAllowance(['apps/web/tests/other.test.ts'], (f) => files[f], isTest), { floors: {} });
   const floors = { floors: { 'unit-test-files': 10 } };
-  assert.deepEqual(findRatchetLoosening(floors, { floors: { 'unit-test-files': 9 } }, { floors: { 'unit-test-files': 1 } }), []);
-  assert.deepEqual(findRatchetLoosening(floors, { floors: { 'unit-test-files': 8 } }, { floors: { 'unit-test-files': 1 } }), [
-    'floors: unit-test-files 10 -> 8',
+  const allow = { floors: { 'unit-test-files': 1 } };
+  assert.deepEqual(findRatchetLoosening(floors, { floors: { 'unit-test-files': 9 } }, new Map(), allow), []);
+  assert.deepEqual(findRatchetLoosening(floors, { floors: { 'unit-test-files': 8 } }, new Map(), allow), ['floors: unit-test-files 10 -> 8']);
+});
+
+test('findRatchetLoosening: shrinking passes, adding or raising fails', () => {
+  const before = { list: ['a', 'b'], sizes: { 'x.ts': 900, 'y.ts': 1000 } };
+  assert.deepEqual(findRatchetLoosening(before, { list: ['a'], sizes: { 'x.ts': 850 } }), []);
+  assert.deepEqual(findRatchetLoosening(before, { ...before, extra: ['new ratchet ok'] }), []);
+  assert.deepEqual(findRatchetLoosening(before, { list: ['a', 'b', 'c'], sizes: { 'x.ts': 901, 'y.ts': 1000, 'z.ts': 801 } }), [
+    'list: + c',
+    'sizes: + z.ts',
+    'sizes: x.ts 900 -> 901',
   ]);
+  assert.deepEqual(findRatchetLoosening(before, { list: ['a'] }), ['sizes: ratchet supprimé']);
+  const floors = { floors: { e2e: 8, props: 3 } };
+  assert.deepEqual(findRatchetLoosening(floors, { floors: { e2e: 9, props: 3, extra: 1 } }), []);
+  assert.deepEqual(findRatchetLoosening(floors, { floors: { e2e: 7 } }), ['floors: - props', 'floors: e2e 8 -> 7']);
 });
 
 test('findQueriesThatWrite: flags query methods and GET routes that write, ignores pure reads', () => {
@@ -379,4 +379,22 @@ test('mutationScores: killed and timeout over valid mutants, per file', () => {
   assert.deepEqual(findRatchetLoosening({ 'mutation-score-floors': { x: 80 } }, { 'mutation-score-floors': { x: 79.9 } }), [
     'mutation-score-floors: x 80 -> 79.9',
   ]);
+});
+
+test('findRatchetLoosening: a moved file (git mv) keeps its entries under its new name', () => {
+  const renames = new Map([['src/engine/a.ts', 'src/a.ts']]);
+  const before = {
+    list: ['src/engine/a.ts :: minuterie', 'src/engine/ab.ts :: minuterie'],
+    sizes: { 'src/engine/a.ts': 900 },
+    'mutation-score-floors': { 'src/engine/a.ts': 70 },
+  };
+  const moved = { list: ['src/a.ts :: minuterie', 'src/engine/ab.ts :: minuterie'], sizes: { 'src/a.ts': 900 }, 'mutation-score-floors': { 'src/a.ts': 70 } };
+  assert.deepEqual(findRatchetLoosening(before, moved, renames), []);
+  // Sans le renommage, le déplacement ressemble à un ajout + un plancher perdu.
+  assert.ok(findRatchetLoosening(before, moved).length > 0);
+  // Le renommage ne masque ni un plafond relevé ni un plancher abandonné.
+  assert.deepEqual(findRatchetLoosening(before, { ...moved, sizes: { 'src/a.ts': 901 } }, renames), ['sizes: src/a.ts 900 -> 901']);
+  assert.deepEqual(findRatchetLoosening(before, { ...moved, 'mutation-score-floors': {} }, renames), ['mutation-score-floors: - src/a.ts']);
+  // « src/engine/ab.ts » ne commence pas par « src/engine/a.ts » suivi d'une espace : intact.
+  assert.deepEqual(applyRenames(before, renames).list, ['src/a.ts :: minuterie', 'src/engine/ab.ts :: minuterie']);
 });
