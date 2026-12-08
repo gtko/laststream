@@ -25,7 +25,6 @@
     "services/core/src/metrics/core.ts",
     "services/core/src/parse/scope.ts",
     "services/core/src/parse/video.ts",
-    "services/core/src/party/room-core.ts",
     "services/core/src/remote/core.ts"
   ],
   "cqrs-queries-that-write": [
@@ -275,7 +274,9 @@
     "unit-test-files": 689,
     "integration-test-files": 20,
     "e2e-steps": 10,
-    "fast-check-properties": 10
+    "fast-check-properties": 10,
+    "formal-models": 1,
+    "formal-invariants": 5
   },
   "function-complexity-ceilings": {
     "apps/site/src/worker.js": 1,

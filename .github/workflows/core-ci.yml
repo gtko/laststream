@@ -117,3 +117,31 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/arch/mutation-pr.mjs "origin/$BASE_REF"
 
+  # Concept 10 : TLC explore tous les états des modèles TLA+ (services/core/spec/) et prouve leurs invariants.
+  # tla2tools.jar épinglé (version + SHA-256) ; Java est préinstallé sur ubuntu-latest.
+  formal:
+    name: Preuve formelle (TLA+ / TLC)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TLA_VERSION: v1.8.0
+      TLA_SHA256: 28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+
+      - name: Télécharger et vérifier tla2tools.jar
+        working-directory: .
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" "https://github.com/tlaplus/tlaplus/releases/download/$TLA_VERSION/tla2tools.jar"
+          echo "$TLA_SHA256  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+
+      - name: Vérifier les modèles avec TLC
+        working-directory: .
+        run: node scripts/arch/formal-check.mjs "$RUNNER_TEMP/tla2tools.jar"
