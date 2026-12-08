@@ -251,6 +251,11 @@
     "services/core/src/user/social-v2-store.ts": 2818,
     "services/core/src/user/store.ts": 1663
   },
+  "floors": {
+    "unit-test-files": 689,
+    "integration-test-files": 20,
+    "e2e-steps": 10
+  },
   "function-complexity-ceilings": {
     "apps/site/src/worker.js": 1,
     "apps/web/src/data/appUpdate.ts": 1,

@@ -5,10 +5,10 @@ name: Web CI
 on:
   push:
     branches: [main]
-    paths: ['apps/web/**', 'packages/protocol/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
+    paths: ['apps/web/**', 'packages/protocol/**', 'services/core/src/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
   pull_request:
     branches: [main]
-    paths: ['apps/web/**', 'packages/protocol/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
+    paths: ['apps/web/**', 'packages/protocol/**', 'services/core/src/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
 
 permissions:
   contents: read
@@ -119,3 +119,8 @@ jobs:
 
       - name: Test de fumée e2e
         run: npm run smoke:e2e
+
+      # Concept 8 : parcours clés contre le vrai serveur (services/core en Node + SQLite) : premier compte, profil,
+      # accueil hors ligne, déconnexion, mauvais mot de passe, reconnexion.
+      - name: Parcours e2e
+        run: npm run e2e:journeys

@@ -691,6 +691,14 @@ export function findRatchetLoosening(before, after) {
       continue;
     }
     const next = after[key];
+    if (key === 'floors') {
+      // Planchers (nombre minimal de tests e2e, de tests de propriétés…) : ne peuvent que monter.
+      for (const [item, floor] of Object.entries(prev)) {
+        if (!(item in (next ?? {}))) out.push(`floors: - ${item}`);
+        else if (next[item] < floor) out.push(`floors: ${item} ${floor} -> ${next[item]}`);
+      }
+      continue;
+    }
     if (Array.isArray(prev)) {
       if (!Array.isArray(next)) {
         out.push(`${key}: type changé`);

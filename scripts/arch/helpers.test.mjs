@@ -303,6 +303,9 @@ test('findRatchetLoosening: shrinking passes, adding or raising fails', () => {
     'sizes: x.ts 900 -> 901',
   ]);
   assert.deepEqual(findRatchetLoosening(before, { list: ['a'] }), ['sizes: ratchet supprimé']);
+  const floors = { floors: { e2e: 8, props: 3 } };
+  assert.deepEqual(findRatchetLoosening(floors, { floors: { e2e: 9, props: 3, extra: 1 } }), []);
+  assert.deepEqual(findRatchetLoosening(floors, { floors: { e2e: 7 } }), ['floors: - props', 'floors: e2e 8 -> 7']);
 });
 
 test('findQueriesThatWrite: flags query methods and GET routes that write, ignores pure reads', () => {

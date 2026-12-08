@@ -95,3 +95,17 @@ export function testFiles() {
   testCache ??= TEST_ROOTS.flatMap((root) => walkFiles(REPO_ROOT, root, { extensions: JS_TS_EXTS })).filter(isTestSide);
   return testCache;
 }
+
+/**
+ * Plancher : une mesure (nombre de scénarios e2e, de tests de propriétés…) ne peut pas descendre sous sa valeur
+ * enregistrée dans baselines.json (« floors »). En mode mise à jour, le plancher monte à la valeur actuelle.
+ * @param {string} name
+ * @param {number} actual
+ * @param {string} label
+ */
+export function floorRatchet(name, actual, label) {
+  const floors = loadBaselines().floors ?? {};
+  if (UPDATE) return writeBaseline('floors', { ...floors, [name]: Math.max(actual, floors[name] ?? 0) });
+  const floor = floors[name] ?? 0;
+  assert.ok(actual >= floor, `${label} : ${actual} < plancher ${floor} (on ne retire pas de tests)`);
+}
