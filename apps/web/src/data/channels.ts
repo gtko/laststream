@@ -269,6 +269,97 @@ export function resolveChannel(q: string, prefer: ChannelPlatform): Promise<Reso
   return requestJson<ResolvedChannel>(ltUrl('channels/resolve', { q, p: prefer }), { timeoutMs: 15_000 });
 }
 
+// ---------- Avatars, recherche et découverte ----------
+
+/** Chaîne proposée par la recherche ou la découverte. */
+interface ChannelHit {
+  platform: ChannelPlatform;
+  id: string;
+  name: string;
+  avatar: string | null;
+  meta: string;
+  live: boolean;
+}
+
+export interface ChannelHits {
+  hits: ChannelHit[];
+  /** Twitch est configuré sur le serveur (sinon la recherche Twitch ne répond rien). */
+  twitch: boolean;
+}
+
+/** Thèmes de la découverte YouTube (identifiants compris par lt/channels/browse). */
+export const YT_THEMES = ['sciences', 'jeux', 'humour', 'cuisine', 'tech', 'histoire', 'cinema', 'musique', 'actu', 'sport'] as const;
+
+export function searchChannels(q: string, p: ChannelPlatform): Promise<ChannelHits> {
+  return requestJson<ChannelHits>(ltUrl('channels/search', { q, p }), { timeoutMs: 15_000 }).then((r) => { rememberAvatars(r.hits); return r; });
+}
+
+export function browseChannels(p: ChannelPlatform, cat = ''): Promise<ChannelHits> {
+  return requestJson<ChannelHits>(ltUrl('channels/browse', p === 'tw' ? { p } : { p, cat }), { timeoutMs: 15_000 }).then((r) => { rememberAvatars(r.hits); return r; });
+}
+
+/** Avatars connus sur l'appareil (identifiant → [adresse, date]) : hors des réglages du profil, limités à 4 Ko. */
+const AVATARS_KEY = 'laststream.channelAvatars';
+const AVATAR_TTL_MS = 7 * 24 * 3600e3;
+const AVATAR_RETRY_MS = 6 * 3600e3;
+let avatars: Record<string, [string, number]> | null = null;
+let avatarsLoading: Promise<boolean> | null = null;
+let avatarsTriedAt = 0;
+
+function avatarMap(): Record<string, [string, number]> {
+  if (avatars) return avatars;
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(AVATARS_KEY) || '{}');
+    avatars = raw && typeof raw === 'object' ? (raw as Record<string, [string, number]>) : {};
+  } catch {
+    avatars = {};
+  }
+  return avatars;
+}
+
+function saveAvatars(): void {
+  try { localStorage.setItem(AVATARS_KEY, JSON.stringify(avatarMap())); } catch { /* stockage plein ou indisponible */ }
+}
+
+/** Image d'une chaîne (identifiant UC… ou login Twitch), si on la connaît. */
+export function avatarOf(id: string): string | null {
+  const v = avatarMap()[id];
+  return Array.isArray(v) && typeof v[0] === 'string' && v[0].startsWith('https://') ? v[0] : null;
+}
+
+/** Garde les images reçues avec des résultats de recherche ou une chaîne résolue. */
+export function rememberAvatars(list: { id: string; avatar: string | null }[]): void {
+  const map = avatarMap();
+  let changed = false;
+  for (const x of list) {
+    if (x.avatar && x.avatar.startsWith('https://') && map[x.id]?.[0] !== x.avatar) { map[x.id] = [x.avatar, Date.now()]; changed = true; }
+  }
+  if (changed) saveAvatars();
+}
+
+/** Demande les images manquantes (ou vieilles d'une semaine) des chaînes suivies. Renvoie true si de nouvelles sont arrivées. */
+export function loadAvatars(): Promise<boolean> {
+  if (avatarsLoading) return avatarsLoading;
+  const map = avatarMap();
+  const now = Date.now();
+  const stale = getChannels().filter((c) => { const v = map[c.id]; return !v || now - v[1] > AVATAR_TTL_MS; });
+  if (!stale.length || now - avatarsTriedAt < 60e3) return Promise.resolve(false);
+  avatarsTriedAt = now;
+  const yt = stale.filter((c) => c.p === 'yt').slice(0, 20).map((c) => c.id);
+  const tw = stale.filter((c) => c.p === 'tw').map((c) => c.id);
+  avatarsLoading = requestJson<Record<string, string>>(ltUrl('channels/avatars', { yt: yt.join(','), tw: tw.join(',') }), { timeoutMs: 20_000 })
+    .then((got) => {
+      const list = Object.entries(got || {}).map(([id, avatar]) => ({ id, avatar }));
+      // Sans image (chaîne sans avatar, page illisible) : on réessaie dans quelques heures, pas à chaque page.
+      for (const c of [...yt, ...tw]) if (!got?.[c] && !map[c]) map[c] = ['', now - AVATAR_TTL_MS + AVATAR_RETRY_MS];
+      rememberAvatars(list);
+      saveAvatars();
+      return list.length > 0;
+    }, () => false)
+    .finally(() => { avatarsLoading = null; });
+  return avatarsLoading;
+}
+
 /** Tests : oublie l'état en mémoire. */
 export function resetChannelsForTests(): void {
   channels = null;
@@ -276,5 +367,8 @@ export function resetChannelsForTests(): void {
   loadedFor = '';
   loading = null;
   feedCache = null;
+  avatars = null;
+  avatarsLoading = null;
+  avatarsTriedAt = 0;
   listeners.clear();
 }
