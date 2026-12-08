@@ -19,6 +19,7 @@ import { fetchProviders } from './providers.js';
 import { favoriteAirings, showCard, tonightTile } from './shows.js';
 import { state } from './state.js';
 import { playerEl } from './tv.js';
+import { startLivePreview, stopLivePreview } from './tvLivePreview.js';
 import { fallbackHTML } from './typo.js';
 import { esc, fmtMin } from './util.js';
 
@@ -29,9 +30,25 @@ let tick = 0;
 export function teardownTvHub() {
   clearInterval(tick);
   tick = 0;
+  stopLivePreview();
 }
 
-/** Image du guide : seulement une adresse web (le guide peut en fournir de relatives ou vides). */
+/**
+ * Aperçu vivant de la chaîne à la une (relancé après la fermeture du lecteur plein écran).
+ * @param {HTMLElement} page
+ * @param {import('../data/showsApi').Guide} guide
+ */
+function heroPreview(page, guide) {
+  const box = page.querySelector('.tvh-hero-media[data-live]');
+  if (!(box instanceof HTMLElement) || !playerEl.hidden) return;
+  const id = box.getAttribute('data-live') || '';
+  startLivePreview(box, id, guide.catalog.get(id));
+}
+
+/**
+ * Image du guide : seulement une adresse web (le guide peut en fournir de relatives ou vides).
+ * @param {string | undefined} u
+ */
 const guideImg = (u) => (/^https?:\/\//.test(u || '') ? u : '');
 
 /** Programme en cours et suivant de chaque chaîne du guide (chaînes sans programme en cours écartées). */
@@ -95,7 +112,7 @@ function heroHTML(h, now) {
   const dur = fmtMin(Math.round((cur.stop - cur.start) / 60));
   const meta = [cur.category, dur, hhmm(cur.start) + ' – ' + hhmm(cur.stop)].filter(Boolean).join(' · ');
   return '<section class="tvh-hero" aria-labelledby="tvh-title">' +
-    '<div class="tvh-hero-media' + (img ? '' : ' no-img') + '">' +
+    '<div class="tvh-hero-media' + (img ? '' : ' no-img') + '" data-live="' + esc(ch.playId) + '">' +
     (img ? '<img class="tvh-blur" src="' + esc(img) + '" alt="" decoding="async"><img class="tvh-fit" src="' + esc(img) + '" alt="" decoding="async" fetchpriority="high">'
       : ch.logo ? '<span class="tn-plate"><img src="' + esc(ch.logo) + '" alt="" decoding="async"></span>' : '') +
     '<span class="t-badge show-live">' + tr('En direct') + '</span>' +
@@ -119,9 +136,26 @@ function zapHTML(guide) {
       (c.num ? '<b>' + esc(String(c.num)) + '</b>' : '') + '</button>').join('') + '</div></section>';
 }
 
+/**
+ * Rangée titrée de l'accueil TV.
+ * @param {string} id
+ * @param {string} title
+ * @param {[string, string] | null} link adresse et libellé du lien « Tout voir »
+ * @param {string} body
+ */
 const sectionHTML = (id, title, link, body, hint = '') => '<section class="row-section tvh-row" aria-labelledby="' + id + '"><h2 class="row-title" id="' + id + '">' + esc(title) +
   (link ? ' <a class="row-link" href="' + link[0] + '" data-hubtab>' + esc(link[1]) + '</a>' : '') + '</h2>' + (hint ? '<p class="row-hint">' + esc(hint) + '</p>' : '') +
   '<div class="row" data-nav>' + body + '</div></section>';
+
+/**
+ * Section en galerie (grille qui passe à la ligne) plutôt qu'en rangée qui défile.
+ * @param {string} id
+ * @param {string} title
+ * @param {[string, string] | null} link
+ * @param {string} body
+ */
+const gallerySectionHTML = (id, title, link, body) => sectionHTML(id, title, link, body)
+  .replace('class="row-section tvh-row"', 'class="row-section tvh-row tvh-gal"').replace('<div class="row" data-nav>', '<div class="tvh-grid" data-nav>');
 
 /** Soirée : `late` après 23 h (celle du lendemain). */
 const eveningDate = (now) => {
@@ -137,18 +171,20 @@ async function replayItems(shows) {
 }
 
 function replayCard({ s, free }) {
-  const src = IMG('w342', s.poster);
+  // Image de l'émission en paysage (fond TMDB), sinon son affiche ; le logo du service reste une petite pastille.
+  const src = s.backdrop ? IMG('w780', s.backdrop) : s.poster ? IMG('w342', s.poster) : '';
   const sub = tr('Replay sur {name}', { name: free.name });
-  return '<button type="button" class="card tile show-card tvh-replay" data-showopen="' + esc(String(s.id)) + '" aria-label="' + esc(s.name + ', ' + sub) + '">' +
-    '<span class="card-media' + (s.poster ? '' : ' no-img') + '">' + (s.poster ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '') +
+  return '<button type="button" class="card tile tile-land show-card tvh-replay" data-showopen="' + esc(String(s.id)) + '" aria-label="' + esc(s.name + ', ' + sub) + '">' +
+    '<span class="card-media' + (src ? '' : ' no-img') + (s.backdrop ? '' : ' is-poster') + '">' +
+    (src ? (s.backdrop ? '' : '<img class="tn-blur" src="' + esc(src) + '" alt="" loading="lazy" decoding="async">') + '<img class="tvh-rep-img" src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' : '') +
     fallbackHTML({ name: s.name, type: 'tv' }) + '<span class="t-badge tvh-replay-b" aria-hidden="true">' + tr('Replay') + '</span>' +
-    (free.logo ? '<img class="tvh-prov" src="' + esc(free.logo) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>' +
+    (free.logo ? '<span class="tvh-prov"><img src="' + esc(free.logo) + '" alt="" loading="lazy" decoding="async"></span>' : '') + '</span>' +
     '<span class="card-title" aria-hidden="true">' + esc(s.name) + '</span><span class="card-meta" aria-hidden="true">' + esc(sub) + '</span></button>';
 }
 
 /** Barres de progression : avancement recalculé, programme terminé = rechargement de la page (la suite prend sa place). */
-function startTick(page) {
-  teardownTvHub();
+function startTick(page, guide) {
+  clearInterval(tick);
   tick = window.setInterval(() => {
     if (!page.isConnected) { teardownTvHub(); return; }
     const now = nowSec();
@@ -160,6 +196,7 @@ function startTick(page) {
       if (bar instanceof HTMLElement) bar.style.width = progressPct(p, now) + '%';
     });
     if (ended && document.visibilityState === 'visible' && playerEl.hidden) void showTvHome(true);
+    else heroPreview(page, guide);
   }, 60_000);
 }
 
@@ -190,14 +227,19 @@ export async function showTvHome(quiet = false) {
   const scrollY = window.scrollY;
   // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (ce fichier, shows.js, fragments.js)
   detailEl.innerHTML = topBar(false, tvTabsHTML('direct')) + '<article class="tvh" aria-labelledby="tvh-title">' + heroHTML(hero, now) + zapHTML(guide) +
-    (items.length ? sectionHTML('tvh-now-h', tr('En direct maintenant'), ['#/tv-live', tr('Guide TV complet')], items.map((x) => nowCard(x, now)).join('')) : '') +
+    (items.length ? gallerySectionHTML('tvh-now-h', tr('En direct maintenant'), ['#/tv-live', tr('Guide TV complet')], items.map((x) => nowCard(x, now)).join('')) : '') +
     '<div id="tvh-favs"></div>' +
     (prime.length ? sectionHTML('tvh-soir-h', late ? tr('Demain soir à la TV') : tr('Ce soir à la TV'), ['#/tele/soir', tr('Toute la soirée')], prime.slice(0, 16).map((a) => tonightTile(a, null, now)).join('')) : '') +
     '<div id="tvh-replay"></div><div id="tvh-shows"></div></article>';
   const page = detailEl.querySelector('.tvh');
   if (quiet) window.scrollTo(0, scrollY);
   else { const h1 = detailEl.querySelector('#tvh-title'); if (h1) h1.focus({ preventScroll: true }); }
-  if (page) startTick(page);
+  if (page) {
+    startTick(page, guide);
+    heroPreview(page, guide);
+    // Le lecteur plein écran prend la main : un seul flux ouvert à la fois.
+    page.addEventListener('click', (e) => { if (e.target instanceof Element && e.target.closest('[data-showwatch]')) stopLivePreview(); }, true);
+  }
   void fillExtras(token, now);
 }
 
@@ -274,7 +316,7 @@ export async function showTonight() {
   if (h1) h1.focus({ preventScroll: true });
   if (isKidProfile()) return;
   const page = detailEl.querySelector('.tvh');
-  if (page) startTick(page);
+  if (page) startTick(page, guide);
 }
 
 /** Adresse du routeur (#/tele, #/tele/soir) vers la vue qui lui correspond. */

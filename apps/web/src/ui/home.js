@@ -11,6 +11,7 @@ import { startRegistry, stopRegistry } from './registry.js';
 import { canAdmin, isKidProfile, isServerMode, refreshRemote } from '../data/auth';
 import { isConfigured, subscribe } from '../data/config';
 import { onDataEvent } from '../data/events';
+import { RESUME_EVENT, videoResumeList } from '../data/videoResume';
 import { recommend, tmdb, top10 } from '../data/lt';
 import { userStore } from '../data/userStore';
 import { keepVisible, onHomeChange } from '../data/homeFilters';
@@ -399,7 +400,11 @@ export function recoSeed() {
  * le reste de l'accueil) ni les séries dont la carte a été retirée. Rien tant qu'il n'y en a pas.
  */
 function continueList() {
-  return keepVisible(userStore.continueWatching()).filter((p) => !isSeriesEnded(p));
+  const real = keepVisible(userStore.continueWatching()).filter((p) => !isSeriesEnded(p));
+  if (!channelsOn() || isKidProfile()) return real;
+  // Vidéos YouTube commencées (espace Streaming) : mêmes cartes, rangées par date de lecture avec le reste.
+  const yt = videoResumeList().map((v) => ({ kind: 'yt', key: 'yt:' + v.id, id: v.id, title: v.t, channel: v.c, position: v.pos, duration: v.dur, updatedAt: v.at }));
+  return yt.length ? [...real, ...yt].sort((a, b) => b.updatedAt - a.updatedAt) : real;
 }
 
 export function continueSection() {
@@ -465,6 +470,8 @@ function syncHomeData() {
   renderLibrary();
   renderLater();
 }
+
+window.addEventListener(RESUME_EVENT, () => syncHomeData());
 
 onDataEvent((e) => {
   // Lecteur fermé : la progression vient d'être écrite, l'accueil la relit aussitôt (sans attendre le prochain tour).
