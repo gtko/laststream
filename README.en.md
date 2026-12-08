@@ -89,15 +89,14 @@ you from the TV to the phone, and the best available source played automatically
 
 ## Two ways to use it
 
-| | ☁️ **Hosted** at [app.laststream.app](https://app.laststream.app) | 🏠 **Self-hosted**, on your server |
+| | ☁️ **Cloud plan** (coming soon) | 🏠 **Self-hosted**, on your server |
 | --- | --- | --- |
-| Setup | None: create an account and go | One Docker command ([below](#self-host-with-one-command)) |
-| Updates | Automatic, a new release with every change | `docker compose up -d --build` |
-| Availability | Everywhere, even when your PC is off | While your server runs |
-| Price | **€24 a year** (€2 a month) for the whole household, 48-hour trial for €0.50, no ads | Free, no subscription |
+| Setup | Nothing to install | One Docker command ([below](#self-host-with-one-command)) |
+| Updates | Automatic | `docker compose up -d --build` |
+| Availability | Everywhere, on unlimited screens, even when your PC is off | While your server runs |
+| Price | Coming soon | Free |
 
-The hosted service is the easiest way in, and the subscription funds development. The apps connect to it by default and
-can point to your own server in their settings.
+The apps (Windows, macOS, Linux, Android, LG) can point to your own server in their settings.
 
 ## Download the apps
 

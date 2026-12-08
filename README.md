@@ -88,17 +88,14 @@ reprise synchronisée entre les écrans et la lecture de la meilleure source dis
 
 ## Deux façons de l'utiliser
 
-| | ☁️ **En ligne** sur [app.laststream.app](https://app.laststream.app) | 🏠 **Chez soi**, sur votre serveur |
+| | ☁️ **Offre cloud** (bientôt) | 🏠 **Chez soi**, sur votre serveur |
 | --- | --- | --- |
-| Installation | Aucune : un compte et c'est parti | Une commande Docker ([voir plus bas](#installer-chez-soi-en-une-commande)) |
-| Mises à jour | Automatiques, une nouvelle version à chaque évolution | `docker compose up -d --build` |
-| Disponible | Partout, même quand votre PC est éteint | Tant que votre serveur tourne |
-| Prix | **24 € par an** (2 € par mois) pour tout le foyer, essai 48 h à 0,50 € | Gratuit, sans abonnement |
-| S'abonner | [laststream.app/paiement](https://laststream.app/paiement/) | — |
+| Installation | Rien à installer | Une commande Docker ([voir plus bas](#installer-chez-soi-en-une-commande)) |
+| Mises à jour | Automatiques | `docker compose up -d --build` |
+| Disponible | Partout, sur un nombre d'écrans illimité, même PC éteint | Tant que votre serveur tourne |
+| Prix | Bientôt | Gratuit |
 
-La version en ligne est la plus simple : rien à installer ni à maintenir, et l'abonnement soutient le développement. Les
-apps (Windows, macOS, Linux, Android, LG) se connectent par défaut au service en ligne, et peuvent pointer vers votre
-propre serveur dans leurs réglages.
+Les apps (Windows, macOS, Linux, Android, LG) peuvent pointer vers votre propre serveur dans leurs réglages.
 
 ## Télécharger les apps
 
