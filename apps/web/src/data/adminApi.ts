@@ -215,6 +215,8 @@ export const getPurge = (id: string) => adminCall<PurgeJob>('/caches/purges/' + 
 export const getTv = () => adminCall<{ lastCron: unknown }>('/tv');
 export const rerunTv = () => adminCall<unknown>('/tv/rerun', { method: 'POST' });
 export const listRooms = () => adminCall<{ rooms: PartyRoomRow[] }>('/party/rooms');
+/** Retire de l'annuaire les salons terminés (commande séparée de la lecture). */
+export const pruneRooms = () => adminCall<{ removed: number }>('/party/rooms/prune', { method: 'POST' });
 export const closeRoom = (id: string) => adminAction<void>('/party/rooms/' + E(id), { method: 'DELETE' });
 export const listReports = (status = 'open') => adminCall<{ reports: Report[] }>('/party/reports', { query: { status } });
 export const reportAction = (id: string, action: 'delete' | 'suspend' | 'ignore') =>

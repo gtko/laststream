@@ -4,6 +4,7 @@ import { type App, type Ctx, newApp } from '../http/app-env.js';
 import { queryParams, sendEmpty, sendJson } from '../http/respond.js';
 import { metricsService } from '../metrics/index.js';
 import type { PartyBackend } from '../party/backend.js';
+import type { RoomInfo } from '../party/protocol.js';
 import { platform, runtimeEnv } from '../platform/index.js';
 import { createRateLimiter } from '../rate-limit.js';
 import { createSharedLimiter } from '../rate-limit-shared.js';
@@ -12,7 +13,7 @@ import type { AdminRepo, UserBackend, UserRepo } from '../user/repo.js';
 import { assertNotLocked, assertUnlocked, nowIso, type Session, sessionOf } from '../user/session.js';
 import { userErrorHandler } from '../user/routes.js';
 import { parseWith, UserApiError } from '../user/validation.js';
-import { RESET_TTL_MS } from '../user/admin-store.js';
+import { RESET_TTL_MS, type RegisteredRoom } from '../user/admin-store.js';
 import { MAX_INVITE_QUOTA } from '../user/social-store.js';
 import { isCachePrefix } from './cache-types.js';
 import { registerAnnouncementAdminRoutes } from './ops-announcements.js';
@@ -448,14 +449,14 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     await owner(c);
     const caches = cachesOf();
     if (caches === undefined) throw new UserApiError(501, 'cache_admin_unavailable');
-    return sendJson(c, { jobs: await caches.purgeJobs() });
+    return sendJson(c, { jobs: await caches.listPurgeJobs() });
   });
 
   router.get('/caches/purges/:id', async (c) => {
     await owner(c);
     const caches = cachesOf();
     if (caches === undefined) throw new UserApiError(501, 'cache_admin_unavailable');
-    const job = await caches.purgeJob(parseWith(purgeIdParam, c.req.param('id')));
+    const job = await caches.getPurgeJob(parseWith(purgeIdParam, c.req.param('id')));
     if (job === undefined) throw new UserApiError(404, 'purge_not_found');
     return sendJson(c, job);
   });
@@ -501,34 +502,52 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
 
   // Salons de visionnage
 
-  /** Salons actifs (tous, privés compris) : l'annuaire est recoupé avec les salons réellement vivants, les terminés en sont retirés. */
+  /** Salons de l'annuaire et leur état réel (null : salon terminé ou injoignable), sondés par lots. */
+  async function probeRegisteredRooms(backend: PartyBackend): Promise<{ room: RegisteredRoom; info: RoomInfo | null }[]> {
+    const registered = await admin().listRegisteredRooms(ROOMS_LISTED);
+    const probed: { room: RegisteredRoom; info: RoomInfo | null }[] = [];
+    for (let start = 0; start < registered.length; start += ROOM_PARALLEL) {
+      const slice = registered.slice(start, start + ROOM_PARALLEL);
+      const infos = await Promise.all(slice.map((room) => backend.room(room.id).info().catch(() => null)));
+      for (const [index, room] of slice.entries()) probed.push({ room, info: infos[index] ?? null });
+    }
+    return probed;
+  }
+
+  /** Salons actifs (tous, privés compris) : l'annuaire recoupé avec les salons réellement vivants. Lecture seule. */
   router.get('/party/rooms', async (c) => {
     await owner(c);
     if (party === undefined) throw new UserApiError(501, 'party_unavailable');
-    const registered = await admin().listRegisteredRooms(ROOMS_LISTED);
-    const rooms: unknown[] = [];
-    for (let start = 0; start < registered.length; start += ROOM_PARALLEL) {
-      const slice = registered.slice(start, start + ROOM_PARALLEL);
-      const infos = await Promise.all(slice.map((room) => party.room(room.id).info().catch(() => null)));
-      for (const [index, room] of slice.entries()) {
-        const info = infos[index];
-        if (info === null || info === undefined) {
-          await admin().deleteRegisteredRoom(room.id);
-          continue;
-        }
-        rooms.push({
-          id: room.id,
-          host: room.host,
-          visibility: room.visibility,
-          title: room.title,
-          mediaType: room.mediaType,
-          createdAt: room.createdAt,
-          participants: info.participants,
-          maxParticipants: info.maxParticipants,
-        });
-      }
-    }
+    const rooms = (await probeRegisteredRooms(party)).flatMap(({ room, info }) =>
+      info === null
+        ? []
+        : [
+            {
+              id: room.id,
+              host: room.host,
+              visibility: room.visibility,
+              title: room.title,
+              mediaType: room.mediaType,
+              createdAt: room.createdAt,
+              participants: info.participants,
+              maxParticipants: info.maxParticipants,
+            },
+          ],
+    );
     return sendJson(c, { rooms });
+  });
+
+  /** Retire de l'annuaire les salons terminés (commande séparée de la lecture). */
+  router.post('/party/rooms/prune', async (c) => {
+    await owner(c);
+    if (party === undefined) throw new UserApiError(501, 'party_unavailable');
+    let removed = 0;
+    for (const { room, info } of await probeRegisteredRooms(party)) {
+      if (info !== null) continue;
+      await admin().deleteRegisteredRoom(room.id);
+      removed++;
+    }
+    return sendJson(c, { removed });
   });
 
   router.delete('/party/rooms/:id', async (c) => {
