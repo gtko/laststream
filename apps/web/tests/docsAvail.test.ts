@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CACHE_NO_MS, DEADLINE_MS, CACHE_OLD_NO_MS, isOldRelease, clearDocsAvailMemory, docVerdict, filterDocsAvailable, keylessStreamUrl, MAX_PARALLEL, type DocsAvailDeps } from '../src/data/docsAvail';
 import type { StreamsResult } from '../src/data/sources';
 
@@ -172,5 +172,22 @@ describe('filterDocsAvailable', () => {
     const ids = Array.from({ length: 2 * MAX_PARALLEL }, (_, i) => i + 1);
     await Promise.all([filterDocsAvailable(ids.slice(0, MAX_PARALLEL).map(item), MAX_PARALLEL, d), filterDocsAvailable(ids.slice(MAX_PARALLEL).map(item), MAX_PARALLEL, d)]);
     expect(peak).toBeLessThanOrEqual(MAX_PARALLEL);
+  });
+});
+
+describe('envoi au serveur', () => {
+  it('regroupe les verdicts vérifiés ici et les envoie en un lot', async () => {
+    vi.useFakeTimers();
+    try {
+      const sent: Array<Array<{ key: string; ok: boolean }>> = [];
+      const d = deps({ results: { tt1: one }, sharedWrite: async (v) => { sent.push(v); } });
+      await docVerdict('movie', 1, d);
+      await docVerdict('movie', 2, d);
+      expect(sent).toEqual([]);
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(sent).toEqual([[{ key: 'movie:1', ok: true }, { key: 'movie:2', ok: false }]]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

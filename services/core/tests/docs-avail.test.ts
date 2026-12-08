@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { encodeConfig } from '../src/config/codec.js';
 import { createDocsAvailStore, parseKeys, parseVerdicts, sourceProfile } from '../src/lt/docs-avail.js';
 import type { MetaBlob, MetaBlobStore } from '../src/lt/meta.js';
+import { fakeLookup, type RunningApp, SECRET, startApp, tokenFor } from './lt-harness.js';
 
 const up = (url: string, enabled = true) => ({ type: 'upstream' as const, name: 'x', url, enabled });
 
@@ -61,5 +63,49 @@ describe('createDocsAvailStore', () => {
     const s = createDocsAvailStore(undefined, () => 1_800_000_000_000);
     await s.write('p', [{ key: 'movie:9', ok: true }]);
     expect(await s.read('p', ['movie:9'])).toEqual({ 'movie:9': [1, 1_800_000_000] });
+  });
+});
+
+describe('createDocsAvailStore : plafond', () => {
+  it('garde les 20 000 verdicts les plus récents', async () => {
+    let now = 1_800_000_000_000;
+    const s = createDocsAvailStore(undefined, () => now);
+    await s.write('p', [{ key: 'movie:1', ok: true }]);
+    now += 1000;
+    for (let i = 0; i < 20_000; i += 60) {
+      await s.write('p', Array.from({ length: 60 }, (_, j) => ({ key: `tv:${i + j + 1}`, ok: true })));
+    }
+    expect(await s.read('p', ['movie:1', 'tv:1'])).toEqual({ 'tv:1': [1, 1_800_000_001] });
+  });
+});
+
+describe('routes lt/docs-avail', () => {
+  let running: RunningApp | undefined;
+  afterEach(async () => { await running?.close(); running = undefined; });
+
+  const withSources = (url: string) => encodeConfig({ services: {}, sources: [{ type: 'upstream', name: 'x', url }] } as never, SECRET);
+
+  it('POST puis GET : verdicts partagés entre comptes du même profil, pas avec un autre', async () => {
+    running = await startApp({ lookupHost: fakeLookup() });
+    const a = withSources('https://addon.example/alldebrid=K1/manifest.json');
+    const b = withSources('https://addon.example/realdebrid=K2/manifest.json');
+    const other = withSources('https://autre.example/manifest.json');
+    const post = await fetch(`${running.baseUrl}/${a}/lt/docs-avail`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ verdicts: [{ key: 'movie:42', ok: true }, { key: 'tv:7', ok: false }] }) });
+    expect(post.status).toBe(200);
+    await new Promise((r) => setTimeout(r, 20));
+    const got = (await (await fetch(`${running.baseUrl}/${b}/lt/docs-avail?keys=movie:42,tv:7,movie:1`)).json()) as { verdicts: Record<string, [number, number]> };
+    expect(Object.keys(got.verdicts).sort()).toEqual(['movie:42', 'tv:7']);
+    expect(got.verdicts['movie:42']?.[0]).toBe(1);
+    expect(got.verdicts['tv:7']?.[0]).toBe(0);
+    const none = (await (await fetch(`${running.baseUrl}/${other}/lt/docs-avail?keys=movie:42`)).json()) as { verdicts: object };
+    expect(none.verdicts).toEqual({});
+  });
+
+  it('sans source configurée : rien de gardé', async () => {
+    running = await startApp({ lookupHost: fakeLookup() });
+    const t = tokenFor();
+    await fetch(`${running.baseUrl}/${t}/lt/docs-avail`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ verdicts: [{ key: 'movie:42', ok: true }] }) });
+    const got = (await (await fetch(`${running.baseUrl}/${t}/lt/docs-avail?keys=movie:42`)).json()) as { verdicts: object };
+    expect(got.verdicts).toEqual({});
   });
 });
