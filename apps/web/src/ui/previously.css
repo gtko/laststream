@@ -28,7 +28,7 @@
 .pv-body p { margin: 0; line-height: 1.5; }
 .pv-brief p { color: var(--muted); }
 .pv-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.pv-item { padding-inline-start: 14px; border-inline-start: 2px solid var(--line-2, rgba(255, 255, 255, 0.14)); }
+.pv-item { padding-inline-start: 14px; border-inline-start: 2px solid var(--line-2, rgba(var(--ink-rgb), 0.14)); }
 .pv-item p { color: var(--muted); font-size: 15px; }
 .pv-item.is-last { border-inline-start-color: var(--accent); }
 .pv-item.is-last p { color: var(--text); font-size: 16px; }

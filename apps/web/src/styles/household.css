@@ -2,8 +2,8 @@
  * l’éditeur de profil, liste « Invitations du foyer » des réglages. Couleurs et polices : jetons de styles.css. */
 
 .hh-back {
-  --hh-ok: #19c3a6;
-  --hh-ok-ink: #0c0b11;
+  --hh-ok: var(--teal);
+  --hh-ok-ink: var(--bg);
   --hh-soft: #ff9a80;
   position: fixed;
   inset: 0;
@@ -32,7 +32,7 @@
   background: var(--surface);
   color: var(--text);
   font-family: var(--ff-body);
-  box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 40px 120px -30px rgba(var(--shade-rgb), 0.8);
   animation: hhSlide 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 

@@ -61,7 +61,7 @@
 .fo-post-name { font-weight: 800; }
 .fo-badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; }
 .fo-badge.is-owner { background: var(--accent); color: var(--on-accent); }
-.fo-badge.is-mod { background: #2c7a5b; color: #fff; }
+.fo-badge.is-mod { background: #2c7a5b; color: var(--text-hi); }
 .fo-post-body { min-width: 0; }
 .fo-gone { margin: 0; color: var(--dim); font-style: italic; }
 .fo-post-acts { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -74,7 +74,7 @@
 .fo-react { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
 .fo-react.is-mine { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
 .fo-react-add { color: var(--muted); }
-.fo-palette { position: absolute; z-index: 5; bottom: calc(100% + 6px); left: 0; display: flex; gap: 2px; padding: 6px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); }
+.fo-palette { position: absolute; z-index: 5; bottom: calc(100% + 6px); left: 0; display: flex; gap: 2px; padding: 6px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 12px 30px rgba(var(--shade-rgb), 0.45); }
 .fo-palette[hidden] { display: none; }
 .fo-pal { width: 34px; height: 34px; border-radius: 8px; border: 0; background: none; font-size: 18px; cursor: pointer; }
 .fo-pal:hover { background: var(--bg); }
@@ -242,7 +242,7 @@
 }
 
 /* Sujet alimenté par le bouton feedback de l'app (LAST-1654). */
-.fo-fbpanel { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03); }
+.fo-fbpanel { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(var(--ink-rgb), 0.03); }
 .fo-fbpanel-t { margin: 0; font-weight: 600; color: var(--soft); }
 .fo-fbpanel-refs { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
 .fo-fbpanel-refs code { font-family: ui-monospace, Menlo, Consolas, monospace; user-select: all; }

@@ -1,6 +1,6 @@
 /* Page du téléphone télécommande (LAST-1690) : chargée seule, sans les styles de l'application. Pensée pour le pouce :
  * grosses cibles, croix directionnelle au centre, lecture en haut quand l'écran lit quelque chose. */
-:root { color-scheme: dark; --rp-bg: #0c0b11; --rp-surface: #17151f; --rp-surface-2: #221f2c; --rp-text: #f4f2f8; --rp-muted: #a39fb0; --rp-accent: #ff5a36; --rp-ok: #3ddc84; }
+:root { color-scheme: dark; --rp-bg: var(--bg); --rp-surface: var(--surface); --rp-surface-2: #221f2c; --rp-text: #f4f2f8; --rp-muted: #a39fb0; --rp-accent: var(--accent); --rp-ok: #3ddc84; }
 .rp-body { margin: 0; min-height: 100dvh; background: var(--rp-bg); color: var(--rp-text); font: 16px/1.4 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
 .rp { max-width: 460px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); display: grid; gap: 18px; }
 .rp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -21,13 +21,13 @@
 .rp-transport { gap: 22px; }
 .rp-btn { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--rp-surface-2); color: var(--rp-text); cursor: pointer; touch-action: manipulation; }
 .rp-btn:active, .rp-chip:active, .rp-ok:active { transform: scale(0.94); filter: brightness(1.25); }
-.rp-big { width: 72px; height: 72px; background: var(--rp-accent); color: #fff; }
+.rp-big { width: 72px; height: 72px; background: var(--rp-accent); color: var(--text-hi); }
 .rp-sm { width: 44px; height: 44px; flex: 0 0 auto; }
 .rp-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--rp-surface-2); color: var(--rp-text); font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
 .rp-chip svg { width: 18px; height: 18px; }
 .rp-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .rp-tracks label { display: grid; gap: 4px; font-size: 13px; color: var(--rp-muted); min-width: 0; }
-.rp-tracks select { width: 100%; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid #2f2b3b; background: var(--rp-surface-2); color: var(--rp-text); font: inherit; }
+.rp-tracks select { width: 100%; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--raise); background: var(--rp-surface-2); color: var(--rp-text); font: inherit; }
 .rp-vol { display: flex; align-items: center; gap: 12px; }
 .rp-pad { display: grid; gap: 16px; justify-items: center; }
 .rp-dpad { display: grid; grid-template: 'a u b' 76px 'l o r' 76px 'c d e' 76px / 76px 76px 76px; gap: 6px; padding: 10px; border-radius: 50%; background: var(--rp-surface); }

@@ -3,14 +3,14 @@
  * viennent de styles.css / app.css (rangée d'accueil). */
 
 /* Bandeau plein largeur (~520 px), fond TMDB et dégradé sombre vers le bas, à l'esprit de `.f-bg`. */
-.sv-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 520px; overflow: hidden; padding: 140px var(--gutter) 48px; background: linear-gradient(160deg, #2b2440, #15121d); }
+.sv-hero { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 520px; overflow: hidden; padding: 140px var(--gutter) 48px; background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); }
 .sv-hero-bg { position: absolute; inset: 0; z-index: 0; }
 .sv-hero-bg > img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .sv-hero-bg::after {
   content: ""; position: absolute; inset: 0;
   background:
-    linear-gradient(0deg, var(--bg) 0%, rgba(12, 11, 17, 0.6) 45%, rgba(12, 11, 17, 0.15) 100%),
-    linear-gradient(90deg, rgba(12, 11, 17, 0.7) 0%, rgba(12, 11, 17, 0) 65%);
+    linear-gradient(0deg, var(--bg) 0%, rgba(var(--bg-rgb), 0.6) 45%, rgba(var(--bg-rgb), 0.15) 100%),
+    linear-gradient(90deg, rgba(var(--bg-rgb), 0.7) 0%, rgba(var(--bg-rgb), 0) 65%);
 }
 .sv-hero-info { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; max-width: 680px; min-width: 0; }
 .sv-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
@@ -20,7 +20,7 @@
 .sv-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 
 /* Onglets de genre : texte souligné en accent pour l'onglet actif. */
-.sv-tabs { display: flex; flex-wrap: wrap; gap: 6px 26px; padding: 22px var(--gutter) 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.sv-tabs { display: flex; flex-wrap: wrap; gap: 6px 26px; padding: 22px var(--gutter) 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
 .sv-tab { appearance: none; margin: 0; padding: 10px 2px 9px; border: 0; border-bottom: 3px solid transparent; border-radius: 4px 4px 0 0; background: none; font: inherit; font-family: var(--ff-title); font-size: 16px; font-weight: 700; color: var(--muted); white-space: nowrap; cursor: pointer; }
 .sv-tab:hover { color: var(--text); }
 .sv-tab[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
@@ -38,15 +38,15 @@
 .sv-tile { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; margin: 0; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--surface); color: var(--text); font: inherit; text-align: start; cursor: pointer; transition: transform 0.2s; }
 .sv-tile:hover, .sv-tile:focus-visible { transform: scale(1.02); }
 .sv-tile:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
-.sv-tile-media { position: absolute; inset: 0; background: linear-gradient(160deg, #2b2440, #15121d); }
+.sv-tile-media { position: absolute; inset: 0; background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); }
 .sv-tile-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
 .sv-tile:hover .sv-tile-media > img { transform: scale(1.04); }
 .sv-tile .t-badge.show-live { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 .sv-tile .card-fallback .tp-title, .sv-tile .card-fallback .tp-sub { display: none; } /* le titre est déjà en bas de la tuile */
-.sv-tile-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(0deg, rgba(12, 11, 17, 0.92) 0%, rgba(12, 11, 17, 0.35) 50%, rgba(12, 11, 17, 0) 100%); }
+.sv-tile-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(0deg, rgba(var(--bg-rgb), 0.92) 0%, rgba(var(--bg-rgb), 0.35) 50%, rgba(var(--bg-rgb), 0) 100%); }
 .sv-tile-text { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .sv-tile-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-.sv-tile-title { font-family: var(--ff-title); font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: -0.01em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+.sv-tile-title { font-family: var(--ff-title); font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: -0.01em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 2px 12px rgba(var(--shade-rgb), 0.6); }
 .sv-tile-sub { font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Top 10 : rangée horizontale de grands numéros */
@@ -67,22 +67,22 @@
 /* ---------- Fiche d'une émission (#/emission/{id}) : classes sf-* ----------
  * Bandeau de 560 px (fond TMDB, dégradé de gauche à droite), carte « Prochaine diffusion » à droite, puis deux colonnes
  * (diffusions, derniers épisodes), présentation et où regarder. */
-.sf-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 560px; overflow: hidden; padding: 128px var(--gutter) 44px; background: linear-gradient(160deg, #2b2440, #15121d); }
+.sf-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 560px; overflow: hidden; padding: 128px var(--gutter) 44px; background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); }
 .sf-hero .f-bg { position: absolute; inset: 0; width: auto; height: auto; z-index: 0; }
 .sf-hero .f-bg > img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
 .sf-hero .f-scrim {
   position: absolute; inset: 0; width: auto; height: auto; z-index: 1;
   background:
-    linear-gradient(90deg, var(--bg) 0%, rgba(12, 11, 17, 0.84) 34%, rgba(12, 11, 17, 0.32) 72%, rgba(12, 11, 17, 0.5) 100%),
-    linear-gradient(0deg, var(--bg) 0%, rgba(12, 11, 17, 0) 45%);
+    linear-gradient(90deg, var(--bg) 0%, rgba(var(--bg-rgb), 0.84) 34%, rgba(var(--bg-rgb), 0.32) 72%, rgba(var(--bg-rgb), 0.5) 100%),
+    linear-gradient(0deg, var(--bg) 0%, rgba(var(--bg-rgb), 0) 45%);
 }
 .sf-hero-in { position: relative; z-index: 2; width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 40px; }
 .sf-info { display: flex; flex: 1 1 460px; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 680px; min-width: 0; }
 .sf-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-.sf-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(36px, 5vw, 60px); line-height: 1.02; letter-spacing: -0.03em; overflow-wrap: break-word; outline: none; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); }
+.sf-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(36px, 5vw, 60px); line-height: 1.02; letter-spacing: -0.03em; overflow-wrap: break-word; outline: none; text-shadow: 0 4px 30px rgba(var(--shade-rgb), 0.5); }
 .sf-meta { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 15px; font-weight: 600; color: var(--soft); }
 .sf-meta li + li::before { content: '·'; margin: 0 10px; color: var(--dim); }
-.sf-syn { margin: 0; font-size: 16px; line-height: 1.55; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6); }
+.sf-syn { margin: 0; font-size: 16px; line-height: 1.55; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 12px rgba(var(--shade-rgb), 0.6); }
 .sf-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; max-width: 100%; margin-top: 6px; }
 /* Trois boutons de même hauteur sur une ligne : gabarit compact (comme .f-actions) pour tenir dans la colonne d'infos */
 .sf-actions .btn-pill { flex: 0 1 auto; min-width: 0; min-height: 52px; padding: 0 24px; font-size: 16px; }
@@ -95,7 +95,7 @@
 .sf-next-big { margin: 4px 0 0; font-family: var(--ff-title); font-weight: 800; font-size: 34px; line-height: 1.05; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
 .sf-next-sub { margin: 0; font-size: 15px; font-weight: 600; color: var(--soft); }
 .sf-next-acc { margin: 8px 0 0; font-size: 15px; font-weight: 800; color: var(--accent); }
-.sf-bar { display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.sf-bar { display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: rgba(var(--ink-rgb), 0.14); overflow: hidden; }
 .sf-bar > span { display: block; height: 100%; background: var(--accent); }
 .sf-next-where { display: flex; flex-direction: column; gap: 4px; margin: 14px 0 0; padding: 12px 0 0; list-style: none; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .sf-next-where strong { color: var(--text); font-weight: 800; }
@@ -132,8 +132,8 @@
 .sf-ep:focus-visible { outline: none; }
 .sf-ep-fb { font-family: var(--ff-title); font-weight: 800; font-size: 18px; color: var(--muted); }
 .sf-ep-media.is-fb > img, .sf-ep:hover .sf-ep-media.is-fb > img { filter: brightness(0.42) saturate(0.7) blur(3px); transform: scale(1.08); }
-.sf-ep-media.is-fb .sf-ep-fb { position: relative; z-index: 1; color: rgba(255, 255, 255, 0.92); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
-.sf-ep-dur { position: absolute; right: 8px; bottom: 8px; z-index: 1; padding: 2px 8px; border-radius: 6px; background: rgba(12, 11, 17, 0.82); font-size: 12px; font-weight: 700; color: var(--text); }
+.sf-ep-media.is-fb .sf-ep-fb { position: relative; z-index: 1; color: rgba(var(--ink-rgb), 0.92); text-shadow: 0 2px 8px rgba(var(--shade-rgb), 0.6); }
+.sf-ep-dur { position: absolute; right: 8px; bottom: 8px; z-index: 1; padding: 2px 8px; border-radius: 6px; background: rgba(var(--bg-rgb), 0.82); font-size: 12px; font-weight: 700; color: var(--text); }
 .sf-ep-code { font-size: 12px; font-weight: 700; color: var(--accent); }
 .sf-ep-title { font-size: 15px; font-weight: 700; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .sf-sk-ep { aspect-ratio: 16 / 9; height: auto; }
@@ -173,12 +173,12 @@
 .hub-tabs {
   position: absolute; top: 22px; left: 50%; transform: translateX(-50%); pointer-events: auto;
   display: flex; gap: 4px; padding: 4px; max-width: calc(100vw - 2 * var(--gutter) - 300px); overflow-x: auto; scrollbar-width: none;
-  border-radius: 999px; background: rgba(23, 21, 31, 0.72); border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px; background: rgba(var(--surface-rgb), 0.72); border: 1px solid rgba(var(--ink-rgb), 0.14);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
 .hub-tabs::-webkit-scrollbar { display: none; }
 .hub-tab { flex: none; padding: 10px 18px; border-radius: 999px; font-family: var(--ff-title); font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
-.hub-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+.hub-tab:hover { color: var(--text); background: rgba(var(--ink-rgb), 0.08); }
 .hub-tab.is-current { background: var(--text); color: var(--bg); }
 .hub-tab:focus-visible { outline: var(--focus-ring-key); outline-offset: 2px; }
 /* Écran étroit : les onglets passent sur une 2e ligne de la barre, qui défile avec la page ; la page descend d'autant. */

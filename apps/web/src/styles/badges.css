@@ -25,8 +25,8 @@
 .bdg-bit10 { background: #1e293b; color: #e2e8f0; border-color: #64748b; }
 
 /* HDR : DV en noir (liseré clair), HDR10/HDR10+/HDR en dégradé chaud */
-.bdg-dv { background: #000; color: #f5f5f5; border-color: #8a8a8a; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; }
-.bdg-hdr10p { background: linear-gradient(90deg, #fbbf24, #f97316); color: #1c0a00; border-color: #fcd34d; }
+.bdg-dv { background: var(--shade); color: #f5f5f5; border-color: #8a8a8a; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; }
+.bdg-hdr10p { background: linear-gradient(90deg, var(--warning), #f97316); color: #1c0a00; border-color: #fcd34d; }
 .bdg-hdr10 { background: linear-gradient(90deg, #fcd34d, #fb923c); color: #1c0a00; border-color: #fde68a; }
 .bdg-hlg { background: #7c2d12; color: #fed7aa; border-color: #c2410c; }
 .bdg-hdr { background: #9a3412; color: #ffedd5; border-color: #ea580c; }
@@ -51,9 +51,9 @@
 .s-fit { margin-inline-start: 0; font-size: 12px; }
 .s-fit-g { font-size: 12px; font-weight: 900; }
 .fit-fluid { background: #d1fae5; color: #064e3b; border-color: #6ee7b7; }
-.fit-tight { background: #fbbf24; color: #1c1917; border-color: #fcd34d; }
+.fit-tight { background: var(--warning); color: #1c1917; border-color: #fcd34d; }
 .fit-risky { background: #7f1d1d; color: #fee2e2; border-color: #fca5a5; }
-.fit-unknown { background: transparent; color: #c9c4d6; border: 1px dashed #8a8499; font-weight: 700; }
+.fit-unknown { background: transparent; color: var(--muted); border: 1px dashed #8a8499; font-weight: 700; }
 
 /* Logos officiels (public/badges/*.svg, sources et marques dans SOURCES.md) : même hauteur, plaque sombre commune.
  * Les logos noirs (.bdg-mono) passent en blanc ; les autres gardent leurs couleurs. */

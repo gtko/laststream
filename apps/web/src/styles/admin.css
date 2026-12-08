@@ -5,14 +5,14 @@
 .adm-shell, .adm-layer {
   --adm-s1: var(--accent);
   --adm-s2: #7b5bf5;
-  --adm-s3: #19c3a6;
+  --adm-s3: var(--teal);
   --adm-s4: #ef4444;
-  --adm-st-2xx: #19c3a6;
+  --adm-st-2xx: var(--teal);
   --adm-st-3xx: #3b82f6;
-  --adm-st-4xx: #f5b700;
+  --adm-st-4xx: var(--gold);
   --adm-st-5xx: #ef4444;
-  --adm-ok: #19c3a6;
-  --adm-warn: #f5b700;
+  --adm-ok: var(--teal);
+  --adm-warn: var(--gold);
   --adm-bad: #ef4444;
   --adm-ok-text: #4fe0c6;
   --adm-warn-text: #f5c93a;
@@ -22,11 +22,11 @@
   --adm-top: #100f16;
   --adm-well: #1d1a26;
   --adm-side: #121118;
-  --adm-chip: rgba(255, 255, 255, 0.08);
-  --adm-track: rgba(255, 255, 255, 0.07);
-  --adm-hover: rgba(255, 255, 255, 0.03);
+  --adm-chip: rgba(var(--ink-rgb), 0.08);
+  --adm-track: rgba(var(--ink-rgb), 0.07);
+  --adm-hover: rgba(var(--ink-rgb), 0.03);
   --adm-scrim: rgba(5, 4, 8, 0.72);
-  --adm-shadow: rgba(0, 0, 0, 0.6);
+  --adm-shadow: rgba(var(--shade-rgb), 0.6);
 }
 
 .btn-danger { background: color-mix(in srgb, var(--adm-bad) 22%, transparent); color: var(--adm-bad-soft); border: 1px solid color-mix(in srgb, var(--adm-bad) 55%, transparent); }

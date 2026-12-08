@@ -30,7 +30,7 @@
 #ms-dyn .ms-peek strong { color: var(--text); }
 #ms-dyn .ms-none { padding-top: 12px; }
 /* Pastille du logo : fond clair pour que les vraies couleurs des marques restent lisibles en thème sombre comme clair. */
-#ms-dyn .ms-ic { flex: none; width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; color: var(--ms-c, var(--accent)); background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+#ms-dyn .ms-ic { flex: none; width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; color: var(--ms-c, var(--accent)); background: var(--text-hi); box-shadow: inset 0 0 0 1px rgba(var(--shade-rgb), .08); }
 #ms-dyn .ms-ic svg { width: 24px; height: 24px; }
 #ms-dyn .ms-ic img { width: 26px; height: auto; }
 #ms-dyn .ms-ic[data-kind="pcloud"] svg, #ms-dyn .ms-ic[data-kind="torbox"] svg { width: 28px; height: 28px; }
@@ -94,5 +94,5 @@
 /* Partage réseau : choix du protocole (WebDAV, FTP, SMB). */
 #ms-dyn .ms-proto { display: inline-flex; align-self: flex-start; width: fit-content; gap: 4px; margin: 4px 0 10px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
 #ms-dyn .ms-proto button { padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--soft); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-#ms-dyn .ms-proto button[aria-selected="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+#ms-dyn .ms-proto button[aria-selected="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(var(--shade-rgb), .2); }
 #ms-dyn .ms-proto button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

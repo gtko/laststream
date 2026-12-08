@@ -3,14 +3,14 @@
 @property --bg { syntax: '<color>'; inherits: true; initial-value: #0c0b11; }
 @property --ls-glow { syntax: '<color>'; inherits: true; initial-value: rgba(0, 0, 0, 0); }
 
-:root { --ls-glow: rgba(0, 0, 0, 0); transition: --bg 0.9s ease, --ls-glow 0.9s ease; }
+:root { --ls-glow: rgba(var(--shade-rgb), 0); transition: --bg 0.9s ease, --ls-glow 0.9s ease; }
 @media (prefers-reduced-motion: reduce) { :root { transition: none; } }
 
 /* Fiche : les dégradés qui fondent l'image dans la page prennent la teinte, et un halo coloré monte du bas à gauche,
    derrière le titre et les boutons. */
 .is-tinted .f-scrim::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(110% 75% at 0% 100%, var(--ls-glow), rgba(0, 0, 0, 0) 62%);
+  background: radial-gradient(110% 75% at 0% 100%, var(--ls-glow), rgba(var(--shade-rgb), 0) 62%);
 }
 @supports (color: color-mix(in srgb, red 50%, transparent)) {
   .is-tinted .f-scrim {
@@ -30,9 +30,9 @@
 /* Accueil : halo de la teinte de la diapositive courante, sous le texte de la mise en avant. */
 .is-tinted .s-a .hero::after {
   content: ''; position: absolute; inset: auto 0 0 0; height: 55%; pointer-events: none;
-  background: radial-gradient(70% 100% at 22% 72%, var(--ls-glow), rgba(0, 0, 0, 0) 70%);
+  background: radial-gradient(70% 100% at 22% 72%, var(--ls-glow), rgba(var(--shade-rgb), 0) 70%);
   /* Le halo s'efface avant le bas du bandeau : sinon sa couleur s'arrêtait net sur le fond de page (LAST-1713). */
-  -webkit-mask-image: linear-gradient(0deg, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 50%);
-  mask-image: linear-gradient(0deg, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 50%);
+  -webkit-mask-image: linear-gradient(0deg, transparent 0%, rgba(var(--shade-rgb), 0.35) 18%, var(--shade) 50%);
+  mask-image: linear-gradient(0deg, transparent 0%, rgba(var(--shade-rgb), 0.35) 18%, var(--shade) 50%);
 }
 .is-tinted .s-a .hero.is-cinema::after { opacity: 0; }

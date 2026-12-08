@@ -87,12 +87,13 @@ export function saveTheme(theme: Theme): void {
 
 /** Applique le thème en variables CSS. Le thème par défaut retire les surcharges : la feuille de style fait foi. */
 export function applyTheme(theme: Theme, root: HTMLElement = document.documentElement): void {
-  const props = ['--accent', '--accent-hover', '--on-accent'];
+  const props = ['--accent', '--accent-hover', '--on-accent', '--accent-rgb'];
   if (theme.id === DEFAULT_THEME_ID) {
     props.forEach((p) => root.style.removeProperty(p));
   } else {
     root.style.setProperty('--accent', theme.accent);
     root.style.setProperty('--accent-hover', hoverOf(theme.accent));
     root.style.setProperty('--on-accent', onAccent(theme.accent));
+    root.style.setProperty('--accent-rgb', rgb(theme.accent).join(', '));
   }
 }

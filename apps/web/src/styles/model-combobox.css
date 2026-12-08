@@ -1,11 +1,11 @@
 /* Choix du modèle OpenRouter (ui/model-combobox.js) : champ combobox, liste déroulante groupée, feuille du bas sur mobile.
  * Jetons de styles.css (--bg, --surface, --line, --line-2, --text, --muted, --dim, --accent). Anneau de focus fin, au clavier seulement. */
 
-.mcb { position: relative; width: 100%; min-width: 0; --mcb-ring: color-mix(in srgb, var(--accent) 75%, #fff); }
+.mcb { position: relative; width: 100%; min-width: 0; --mcb-ring: color-mix(in srgb, var(--accent) 75%, var(--text-hi)); }
 
 /* ---------- Champ ---------- */
 .mcb-field { display: flex; align-items: center; gap: 8px; min-height: 44px; width: 100%; padding: 0 6px 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); transition: border-color 0.15s; }
-.mcb-field:hover { border-color: #3a3646; }
+.mcb-field:hover { border-color: var(--line-3); }
 .mcb.is-open:not(.is-sheet) .mcb-field-main { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); }
 .mcb.is-free .mcb-field { padding-inline-end: 14px; }
 .mcb-input { flex: 1 1 auto; min-width: 0; height: 42px; padding: 0; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 15px; }
@@ -13,7 +13,7 @@
 .mcb-curprice { flex: none; font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mcb-curprice:empty { display: none; }
 .mcb-chev { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; color: var(--dim); transition: background-color 0.15s, color 0.15s; }
-.mcb-chev:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+.mcb-chev:hover { background: rgba(var(--ink-rgb), 0.06); color: var(--text); }
 .mcb.is-open:not(.is-sheet) .mcb-field-main .mcb-chev svg { transform: rotate(180deg); }
 .mcb.is-free .mcb-field-main .mcb-chev { display: none; }
 
@@ -32,7 +32,7 @@
 
 /* ---------- Liste ---------- */
 /* Sous le champ (44 px + bordures), et non sous l'estimation qui suit. */
-.mcb-pop { position: absolute; left: 0; right: 0; top: 52px; z-index: 40; display: flex; flex-direction: column; max-height: min(480px, 70vh); border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55); overflow: hidden; }
+.mcb-pop { position: absolute; left: 0; right: 0; top: 52px; z-index: 40; display: flex; flex-direction: column; max-height: min(480px, 70vh); border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 18px 44px rgba(var(--shade-rgb), 0.55); overflow: hidden; }
 .mcb-pop[hidden], .mcb-veil[hidden] { display: none; }
 .mcb-sheet-h { display: none; }
 .mcb-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--line); }
@@ -47,7 +47,7 @@
 .mcb-list[hidden] { display: none; }
 .mcb-grp { padding: 10px 14px 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
 .mcb-opt { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; min-height: 44px; padding: 8px 14px 8px 12px; border-inline-start: 2px solid transparent; cursor: pointer; }
-.mcb-opt:hover, .mcb-opt.is-act { background: rgba(255, 255, 255, 0.05); }
+.mcb-opt:hover, .mcb-opt.is-act { background: rgba(var(--ink-rgb), 0.05); }
 .mcb-opt.is-cur { background: color-mix(in srgb, var(--accent) 9%, transparent); border-inline-start-color: var(--accent); }
 .mcb-opt.is-cur.is-act, .mcb-opt.is-cur:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); }
 .mcb.is-kbd .mcb-opt.is-act { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--mcb-ring) 55%, transparent); }
@@ -77,7 +77,7 @@
 
 .mcb-foot { flex: none; padding: 6px; border-top: 1px solid var(--line); }
 .mcb-link { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 8px; border-radius: 8px; color: var(--text); font-size: 13px; font-weight: 600; text-align: start; }
-.mcb-link:hover { background: rgba(255, 255, 255, 0.05); }
+.mcb-link:hover { background: rgba(var(--ink-rgb), 0.05); }
 .mcb-back { display: inline-flex; align-items: center; min-height: 28px; padding: 0 4px; border-radius: 6px; color: var(--mcb-ring); font-size: inherit; font-weight: 700; }
 .mcb-back:hover { text-decoration: underline; }
 
@@ -97,7 +97,7 @@
 .mcb-veil { position: fixed; inset: 0; z-index: 2000; background: rgba(5, 4, 8, 0.62); }
 .mcb.is-sheet .mcb-pop { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 2001; height: 80vh; height: 80dvh; max-height: none; border-radius: 18px 18px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .mcb.is-sheet .mcb-sheet-h { display: block; flex: none; padding: 0 12px 8px; }
-.mcb-handle { width: 38px; height: 4px; margin: 8px auto 10px; border-radius: 2px; background: #3a3646; }
+.mcb-handle { width: 38px; height: 4px; margin: 8px auto 10px; border-radius: 2px; background: var(--line-3); }
 .mcb.is-sheet .mcb-sheet-h .mcb-chev { width: 44px; height: 44px; }
 .mcb.is-sheet .mcb-opt { min-height: 56px; }
 .mcb.is-sheet .mcb-link { min-height: 48px; }
