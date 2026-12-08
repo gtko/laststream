@@ -89,7 +89,7 @@ function onClick(e: Event): void {
 
 let wired = false;
 /** Branche le bouton coche et la mise à jour des cartes (une seule fois). */
-export function wireSeenMarks(): void {
+function wireSeenMarks(): void {
   if (wired) return;
   wired = true;
   document.addEventListener('click', onClick, true);
