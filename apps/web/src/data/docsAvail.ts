@@ -1,5 +1,8 @@
 import { fetchDeviceStreams } from '../sources/deviceFetch';
 import { resolveImdbId } from './imdbResolve';
+import { ltUrl } from './config';
+import { postLt } from './lt';
+import { requestJson } from './transport';
 import { fetchStreamsResult, fetchStreamStatus, type DeviceTarget, type StreamsResult, type StreamsStatus } from './sources';
 
 /*
@@ -7,7 +10,9 @@ import { fetchStreamsResult, fetchStreamStatus, type DeviceTarget, type StreamsR
  * Exception à la règle générale (on n'interroge pas les sources pour remplir une rangée) voulue par gregoire : les
  * documentaires sont rares dans les addons, une fiche vide déçoit. Seules les extensions sont interrogées, jamais le
  * débrideur : lastAddon ne l'appelle jamais, et les addons interrogés depuis l'appareil le sont sans clé de débrideur.
- * Les requêtes sont bridées (MAX_PARALLEL à la fois) et les réponses mémorisées sur l'appareil (3 jours à 3 mois, voir ttlOf).
+ * Les requêtes sont bridées (MAX_PARALLEL à la fois) et les réponses mémorisées sur l'appareil (3 jours à 3 mois, voir ttlOf)
+ * et sur le serveur, partagées entre comptes qui ont les mêmes extensions (lt/docs-avail.ts côté services/core) : en général,
+ * une rangée s'affiche sans aucune vérification. Une rangée n'attend jamais plus de DEADLINE_MS.
  */
 
 export type Verdict = 'yes' | 'no' | 'unknown';
@@ -20,6 +25,10 @@ export interface DocsAvailDeps {
   status: (type: 'movie' | 'tv', imdb: string) => Promise<StreamsStatus | null>;
   /** Nombre de flux renvoyés par les addons interrogés depuis l'appareil (URL sans clé de débrideur). */
   device: (targets: DeviceTarget[]) => Promise<number>;
+  /** Verdicts partagés connus du serveur (GET lt/docs-avail). */
+  sharedRead: (keys: string[]) => Promise<SharedTable>;
+  /** Envoie au serveur les verdicts vérifiés ici (POST lt/docs-avail). */
+  sharedWrite: (verdicts: Array<{ key: string; ok: boolean }>) => Promise<void>;
   wait: (ms: number) => Promise<void>;
   now: () => number;
   store: Pick<Storage, 'getItem' | 'setItem'> | null;
@@ -46,9 +55,11 @@ export function isOldRelease(date: string | undefined, now: number): boolean {
 
 const ttlOf = (ok: boolean, old: boolean): number => (old ? (ok ? CACHE_OLD_YES_MS : CACHE_OLD_NO_MS) : (ok ? CACHE_YES_MS : CACHE_NO_MS));
 /** Vérifications simultanées au plus, toutes rangées confondues. */
-export const MAX_PARALLEL = 3;
+export const MAX_PARALLEL = 6;
+/** Addons interrogés depuis l'appareil : 8 s suffisent pour dire « il y a une copie » (la lecture garde 15 s). */
+const DEVICE_TIMEOUT_MS = 8_000;
 /** Recherche encore en cours côté serveur (indexeurs lents) : on repasse voir après ces délais. */
-const STATUS_RETRY_MS = [3_000, 5_000];
+const STATUS_RETRY_MS = [4_000];
 const STORE_PREFIX = 'laststream.docAvail:';
 
 // ---------- Adresse sans clé de débrideur ----------
@@ -117,6 +128,9 @@ function writeCache(store: DocsAvailDeps['store'], key: string, ok: boolean, now
 export function clearDocsAvailMemory(): void {
   memory.clear();
   inflight.clear();
+  outbox.clear();
+  if (flushTimer !== undefined) clearTimeout(flushTimer);
+  flushTimer = undefined;
 }
 
 // ---------- Bridage ----------
@@ -175,7 +189,10 @@ export function docVerdict(type: 'movie' | 'tv', id: string | number, deps: Docs
   const run = limited(() => probe(type, id, deps))
     .catch((): Verdict => 'unknown')
     .then((v) => {
-      if (v !== 'unknown') writeCache(deps.store, key, v === 'yes', deps.now());
+      if (v !== 'unknown') {
+        writeCache(deps.store, key, v === 'yes', deps.now());
+        queueShared(key, v === 'yes', deps);
+      }
       return v;
     })
     .finally(() => inflight.delete(key));
@@ -183,24 +200,95 @@ export function docVerdict(type: 'movie' | 'tv', id: string | number, deps: Docs
   return run;
 }
 
-/**
- * Garde, dans l'ordre, les titres qu'une extension propose. S'arrête dès que `need` titres sont confirmés (les suivants ne
- * sont pas vérifiés). Si aucune vérification n'aboutit (serveur injoignable, pas de configuration), la liste est rendue telle
- * quelle : on ne vide pas la page sur une panne.
- */
-export async function filterDocsAvailable<T extends Item>(items: readonly T[], need: number, deps: DocsAvailDeps = defaultDeps()): Promise<T[]> {
-  const out: T[] = [];
-  let answered = 0;
-  for (let i = 0; i < items.length && out.length < need; i += MAX_PARALLEL) {
-    const batch = items.slice(i, i + MAX_PARALLEL);
-    const verdicts = await Promise.all(batch.map((it) => docVerdict(it.type, it.id, deps, it.date)));
-    batch.forEach((it, j) => {
-      if (verdicts[j] !== 'unknown') answered += 1;
-      if (verdicts[j] === 'yes') out.push(it);
-    });
+// ---------- Mémoire partagée (serveur) ----------
+
+/** Verdicts lus sur le serveur : `{ clé: [1|0, date en s] }`. */
+type SharedTable = Record<string, [number, number]>;
+
+/** Verdicts vérifiés par cet appareil, envoyés au serveur par lots (une écriture toutes les FLUSH_MS au plus). */
+const outbox = new Map<string, boolean>();
+let flushTimer: ReturnType<typeof setTimeout> | undefined;
+const FLUSH_MS = 4_000;
+const SHARED_BATCH = 60;
+
+function queueShared(key: string, ok: boolean, deps: DocsAvailDeps): void {
+  outbox.set(key, ok);
+  if (flushTimer !== undefined) return;
+  flushTimer = setTimeout(() => {
+    flushTimer = undefined;
+    const all = [...outbox].map(([k, v]) => ({ key: k, ok: v }));
+    outbox.clear();
+    for (let i = 0; i < all.length; i += SHARED_BATCH) deps.sharedWrite(all.slice(i, i + SHARED_BATCH)).catch(() => {});
+  }, FLUSH_MS);
+}
+
+/** Lit les verdicts partagés des titres encore inconnus de l'appareil et les range dans sa mémoire. */
+async function preloadShared(items: readonly Item[], deps: DocsAvailDeps): Promise<void> {
+  const now = deps.now();
+  const unknown = items.filter((it) => !readCache(deps.store, `${it.type}:${it.id}`, now, isOldRelease(it.date, now)));
+  for (let i = 0; i < unknown.length; i += SHARED_BATCH) {
+    const part = unknown.slice(i, i + SHARED_BATCH);
+    let table: SharedTable;
+    try { table = await deps.sharedRead(part.map((it) => `${it.type}:${it.id}`)); } catch { return; }
+    for (const it of part) {
+      const key = `${it.type}:${it.id}`;
+      const e = table[key];
+      if (!Array.isArray(e) || (e[0] !== 0 && e[0] !== 1) || typeof e[1] !== 'number') continue;
+      const at = Math.min(e[1] * 1000, now);
+      if (now - at <= ttlOf(e[0] === 1, isOldRelease(it.date, now))) writeCache(deps.store, key, e[0] === 1, at);
+    }
   }
-  if (answered === 0 && items.length) return items.slice(0, need);
-  return out.slice(0, need);
+}
+
+// ---------- Filtre d'une rangée ----------
+
+/** Attente maximale avant d'afficher une rangée : au-delà, les titres pas encore vérifiés sont montrés, puis retirés s'ils sont absents. */
+export const DEADLINE_MS = 2_500;
+
+export interface DocsFilterOpts {
+  deadlineMs?: number;
+  /** Titre montré avant sa vérification, puis trouvé absent : l'interface le retire. */
+  onAbsent?: (key: string) => void;
+}
+
+/**
+ * Titres à afficher, dans l'ordre : les `need` premiers qui ne sont pas connus absents. Mémoire de l'appareil, puis mémoire
+ * partagée du serveur (une requête), puis vérifications bridées. On attend au plus `deadlineMs` : les titres encore en cours
+ * sont alors affichés et `onAbsent` signale ceux qui se révèlent absents. Une panne ne masque rien.
+ */
+export async function filterDocsAvailable<T extends Item>(items: readonly T[], need: number, deps: DocsAvailDeps = defaultDeps(), opts: DocsFilterOpts = {}): Promise<T[]> {
+  const deadline = opts.deadlineMs ?? DEADLINE_MS;
+  let timedOut = false;
+  const expired = deps.wait(deadline).then(() => { timedOut = true; });
+  await Promise.race([preloadShared(items, deps), expired]);
+  const verdicts = new Map<string, Verdict | Promise<Verdict>>();
+  const verdictOf = (it: T): Verdict | Promise<Verdict> => {
+    const known = verdicts.get(it.key);
+    if (known) return known;
+    const p = docVerdict(it.type, it.id, deps, it.date).then((v) => { verdicts.set(it.key, v); return v; });
+    verdicts.set(it.key, p);
+    return p;
+  };
+  for (;;) {
+    // Candidats : les `need` premiers titres qui ne sont pas absents.
+    const picked: T[] = [];
+    const waiting: Array<Promise<Verdict>> = [];
+    for (const it of items) {
+      if (picked.length >= need) break;
+      const v = verdictOf(it);
+      if (v === 'no') continue;
+      picked.push(it);
+      if (typeof v !== 'string') waiting.push(v);
+    }
+    if (!waiting.length || timedOut) {
+      for (const it of picked) {
+        const v = verdicts.get(it.key);
+        if (typeof v !== 'string' && v) v.then((r) => { if (r === 'no') opts.onAbsent?.(it.key); });
+      }
+      return picked;
+    }
+    await Promise.race([...waiting, expired]);
+  }
 }
 
 function defaultDeps(): DocsAvailDeps {
@@ -213,9 +301,11 @@ function defaultDeps(): DocsAvailDeps {
     status: (type, imdb) => fetchStreamStatus(type, imdb, type === 'tv' ? 1 : null, type === 'tv' ? 1 : null),
     device: async (targets) => {
       let n = 0;
-      await fetchDeviceStreams(targets, { onAddon: (_t, streams) => { n += streams.length; } });
+      await fetchDeviceStreams(targets, { timeoutMs: DEVICE_TIMEOUT_MS, onAddon: (_t, streams) => { n += streams.length; } });
       return n;
     },
+    sharedRead: async (keys) => (await requestJson<{ verdicts?: SharedTable }>(ltUrl('docs-avail', { keys: keys.join(',') }), { timeoutMs: 4_000 }))?.verdicts ?? {},
+    sharedWrite: async (verdicts) => { await postLt('docs-avail', { verdicts }, { timeoutMs: 8_000 }); },
     wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     now: () => Date.now(),
     store: globalThis.localStorage ?? null,
