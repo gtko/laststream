@@ -8,7 +8,11 @@ import { esc } from '../util.js';
 
 const PALETTE = ['#7dd3fc', '#fcd34d', '#c4b5fd', '#fca5a5', '#86efac', '#fdba74', '#f9a8d4', '#a5b4fc'];
 
-/** Pastille d'une chaîne : son image si on la connaît, posée sur ses initiales (couleur stable tirée de l'identifiant). */
+/**
+ * Pastille d'une chaîne : son image si on la connaît, posée sur ses initiales (couleur stable tirée de l'identifiant).
+ * @param {string} id identifiant UC… ou login Twitch
+ * @param {string} name
+ */
 export function avatarHTML(id, name, cls = 'ch-ava') {
   let h = 0;
   for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -19,7 +23,10 @@ export function avatarHTML(id, name, cls = 'ch-ava') {
     (url ? '<img class="ch-ava-img" src="' + esc(url) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') + '</span>';
 }
 
-/** Ajoute les images arrivées après l'affichage (loadAvatars) aux pastilles de `root`. */
+/**
+ * Ajoute les images arrivées après l'affichage (loadAvatars) aux pastilles de `root`.
+ * @param {ParentNode} root
+ */
 export function paintAvatars(root) {
   root.querySelectorAll('[data-ava]').forEach((el) => {
     if (el.querySelector('.ch-ava-img')) return;
