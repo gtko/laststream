@@ -9,10 +9,12 @@ import { modal } from './dom.js';
 import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments.js';
 import { ICON } from './icons.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
-import { metaHTML, summaryChip } from './ratings.js';
+import { metaHTML, ratingList, summaryChip } from './ratings.js';
+import { summarize } from '../data/ratingSummary';
+import { vibe } from '../data/lt';
 import { trailersAllowed } from '../player/playerState';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc, fmtNum } from './util.js';
 import { intentTimer } from './intent.js';
 import { heroEveningHTML, heroSocialHTML } from './heroSocial.js';
 import { t as tr } from '../i18n';
@@ -27,7 +29,17 @@ const playBtn = (it) => {
 };
 
 /** Note TMDB de repli (en pourcentage) quand MDBList ne fournit pas la note. */
-const tmdbFallback = (it) => (it.vote ? Number(it.vote.replace(',', '.')) * 10 : 0);
+const tmdbFallback = (/** @type {{ vote?: string }} */ it) => (it.vote ? Number(it.vote.replace(',', '.')) * 10 : 0);
+
+/** Bloc des notes d'une diapositive : puce du score tout de suite (place réservée), bloc détaillé une fois les notes MDBList reçues (rateNow). */
+/**
+ * @param {{ vote?: string }} it
+ * @param {{ ratings?: unknown }} d
+ */
+function heroRatesHTML(it, d) {
+  const chip = summaryChip(d.ratings, tmdbFallback(it));
+  return '<div class="rates-hero" role="group" aria-label="' + tr('Notes') + '">' + (chip ? '<ul class="rates">' + chip + '</ul>' : '') + '</div>';
+}
 
 /** Contenu d'une diapositive : badge, titre ou logo, méta, notes, fournisseurs, synopsis, boutons. */
 export function heroContentHTML(it, eyebrow) {
@@ -37,7 +49,7 @@ export function heroContentHTML(it, eyebrow) {
     titleEl(it, d, 'hero-title') +
     '<ul class="meta">' + metaHTML(it, d) + '</ul>' +
     (d.note ? '<p class="hero-note">' + esc(d.note) + '</p>' : '') +
-    '<ul class="rates rates-hero" aria-label="' + tr('Notes') + '">' + summaryChip(d.ratings, tmdbFallback(it)) + '</ul>' +
+    heroRatesHTML(it, d) +
     (d.providers && d.providers.length
       ? '<div class="prov-mini" aria-label="' + tr('Disponible en streaming {where}', { where: getRegion().where }) + '">' + d.providers.map((l) =>
         '<img src="' + esc(l.logo) + '" alt="' + esc(l.name) + '" title="' + esc(l.name) + '" width="32" height="32">').join('') + '</div>' : '') +
@@ -115,13 +127,29 @@ let root = null;
 /** Titre dont les notes sont demandées : la diapositive affichée, ou la mise en avant simple. */
 const shownItem = () => (hero.el ? hero.items[hero.i] : single);
 
-/** Notes MDBList de la diapositive affichée ; seule la liste des notes de cette diapositive est remplacée. */
+/** Bloc des notes de la diapositive de `it` encore affichée, ou null. */
+const heroSlot = (/** @type {{ key: string }} */ it) => {
+  const slide = Array.from(document.querySelectorAll('#app .hero-slide')).find((s) => s.dataset.slideKey === it.key);
+  return (slide && slide.querySelector('.rates-hero')) || null;
+};
+
+/**
+ * Notes MDBList de la diapositive affichée : la puce du premier affichage laisse place au même bloc que la fiche
+ * (anneau du score, appréciation, avis en 3 mots, nombre de notes, « Détail »), module chargé à la demande.
+ */
 function rateNow(it) {
   if (!it) return;
-  getDetail(it, { ratings: true }).then((d) => {
-    const slide = Array.from(document.querySelectorAll('#app .hero-slide')).find((s) => s.dataset.slideKey === it.key);
-    const list = slide && slide.querySelector('.rates-hero');
-    if (d && list) list.innerHTML = summaryChip(d.ratings, tmdbFallback(it));
+  getDetail(it, { ratings: true }).then(async (d) => {
+    const slot = heroSlot(it);
+    if (!d || !slot) return;
+    const fallback = tmdbFallback(it);
+    const summary = summarize(d.ratings, fallback);
+    if (!summary) { slot.innerHTML = ''; return; }
+    const mod = await import('./ficheScore.js').catch(() => null);
+    const now = heroSlot(it);
+    if (!mod || !now || now.querySelector('.score-sum')) return;
+    const alive = () => heroSlot(it) === now;
+    mod.renderScore(now, { m: it, summary, score: fmtNum(summary.score, 1), detail: ratingList(d.ratings, fallback), alive, vibe, esc });
   });
 }
 

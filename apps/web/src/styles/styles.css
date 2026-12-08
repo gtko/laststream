@@ -519,6 +519,9 @@ body.modal-open { overflow: hidden; }
 .mc-y { background: #FFCC33; color: #000; }
 .mc-r { background: #FF0000; }
 .rates-hero { margin-top: 2px; }
+/* Place de l'anneau du bloc détaillé (ficheScore.css) réservée dès la puce : rien ne saute quand il arrive. */
+.rates-hero:not(:empty) { display: flex; align-items: center; min-height: 56px; }
+.rates-hero .score-sum { gap: 12px; }
 /* Note d'ensemble (LAST-1695) : un seul score sur 10, coloré selon l'appréciation. */
 .tone-hi { --tone: #46d369; }
 .tone-mid { --tone: #f5c518; }

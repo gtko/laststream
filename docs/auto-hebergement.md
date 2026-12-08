@@ -4,8 +4,7 @@ Laststream peut tourner sur votre propre machine (serveur, NAS, mini-PC, VPS) : 
 l'interface web et garde les comptes, profils, listes et reprises dans une base SQLite. Sans clés Stripe, il ne demande
 aucun abonnement.
 
-> Plus simple : la version en ligne sur [app.laststream.app](https://app.laststream.app) (24 € par an pour tout le foyer)
-> ne demande ni installation ni maintenance.
+> Bientôt : l'offre cloud, sans installation ni maintenance.
 
 ## Avec Docker (recommandé)
 

@@ -51,6 +51,8 @@ export interface RowDef {
   upcoming?: boolean;
   /** Films uniquement en salle (« Au cinéma en ce moment »). */
   cinema?: boolean;
+  /** Documentaires : un titre n'est affiché que si une extension en propose une copie (data/docsAvail.ts). */
+  docs?: boolean;
 }
 
 export const MIN_ITEMS = 8;
@@ -71,6 +73,8 @@ export function pickSeed<T extends { key: string }>(candidates: T[], used: Reado
   return candidates.find((c) => !used.has(c.key));
 }
 export const ROW_MAX = 20;
+/** Rangée de documentaires : 12 titres suffisent, chacun coûte une vérification auprès des extensions. */
+export const DOCS_ROW_MAX = 12;
 /** Un titre apparaît au plus deux fois sur la page. */
 const MAX_REPEAT = 2;
 
@@ -89,6 +93,9 @@ const tv = (id: string, title: string, params: (c: RowCtx) => Params, extra: Par
   ({ id, title, kind: 'poster', fetch: { k: 'discover', type: 'tv', params: (c) => ({ ...POP, ...AVAIL(c), without_genres: '10763,10767,10764', 'vote_count.gte': '100', ...params(c) }) }, ...extra });
 const list = (id: string, title: string, path: string, extra: Partial<RowDef> = {}): RowDef =>
   ({ id, title, kind: 'poster', fetch: { k: 'list', path }, ...extra });
+
+/** Rangées de documentaires : titres vérifiés auprès des extensions, rangée affichée dès 6 titres disponibles. */
+const DOCS: Partial<RowDef> = { docs: true, minItems: 6 };
 
 const inMonths = (...months: number[]) => (c: RowCtx): boolean => months.includes(c.month);
 
@@ -136,8 +143,8 @@ export const ADULT_ROWS: RowDef[] = [
   { ...tv('ended', t('Séries terminées à binger'), () => ({ with_status: '3', sort_by: 'vote_average.desc', 'vote_average.gte': '7.5', 'vote_count.gte': '300' }), { needs: ['with_status', 'vote_average.gte'] }) },
   { ...tv('korean', t('Séries coréennes'), () => ({ with_original_language: 'ko', 'vote_count.gte': '50' })) },
   { ...tv('anime', t('Anime'), () => ({ with_genres: '16', with_original_language: 'ja', 'vote_count.gte': '100' })) },
-  { ...movie('docs', t('Documentaires'), () => ({ with_genres: '99', 'vote_count.gte': '100' })) },
-  { ...tv('docuseries', t('Docu-séries'), () => ({ with_genres: '99', 'vote_count.gte': '50' })) },
+  { ...movie('docs', t('Documentaires'), () => ({ with_genres: '99', 'vote_count.gte': '100' })), ...DOCS },
+  { ...tv('docuseries', t('Docu-séries'), () => ({ with_genres: '99', 'vote_count.gte': '50' })), ...DOCS },
   { ...movie('standup', t('Stand-up'), () => ({ with_keywords: '9716' }), { needs: ['with_keywords'] }) },
   { id: 'sagas', title: t('Sagas cultes'), kind: 'poster', fetch: { k: 'collections', ids: [10, 1241, 119, 645, 87359, 9485, 86311, 328, 2344, 295, 84, 10194, 263] }, noBrowse: true },
   { ...movie('a24', 'A24', () => ({ with_companies: '41077' }), { needs: ['with_companies'] }) },
@@ -198,12 +205,12 @@ const HUB_EXTRA_ROWS: RowDef[] = [
   { ...tv('tv-crime', t('Séries policières'), () => ({ with_genres: '80' })) },
   { ...tv('tv-comedy', t('Séries comiques'), () => ({ with_genres: '35' })) },
   { ...tv('tv-scifi', t('Science-fiction et fantastique'), () => ({ with_genres: '10765' })) },
-  { ...movie('docs-recent', t('Documentaires récents'), (c) => ({ with_genres: '99', sort_by: 'primary_release_date.desc', 'primary_release_date.lte': c.today, 'primary_release_date.gte': daysAgo(c.today, 1100) })) },
-  { ...movie('docs-fr', t('Documentaires français'), () => ({ with_genres: '99', with_original_language: 'fr' })) },
-  { ...movie('docs-crime', t('Enquêtes et faits divers'), () => ({ with_genres: '99,80' })) },
-  { ...movie('docs-history', t('Histoire'), () => ({ with_genres: '99,36' })) },
-  { ...movie('docs-music', t('Musique'), () => ({ with_genres: '99,10402' })) },
-  { ...tv('docuseries-crime', t('Docu-séries : enquêtes'), () => ({ with_genres: '99,80', 'vote_count.gte': '50' })) },
+  { ...movie('docs-recent', t('Documentaires récents'), (c) => ({ with_genres: '99', sort_by: 'primary_release_date.desc', 'primary_release_date.lte': c.today, 'primary_release_date.gte': daysAgo(c.today, 1100) })), ...DOCS },
+  { ...movie('docs-fr', t('Documentaires français'), () => ({ with_genres: '99', with_original_language: 'fr' })), ...DOCS },
+  { ...movie('docs-crime', t('Enquêtes et faits divers'), () => ({ with_genres: '99,80' })), ...DOCS },
+  { ...movie('docs-history', t('Histoire'), () => ({ with_genres: '99,36' })), ...DOCS },
+  { ...movie('docs-music', t('Musique'), () => ({ with_genres: '99,10402' })), ...DOCS },
+  { ...tv('docuseries-crime', t('Docu-séries : enquêtes'), () => ({ with_genres: '99,80', 'vote_count.gte': '50' })), ...DOCS },
 ];
 
 export type HubId = 'films' | 'series' | 'documentaires';
@@ -270,12 +277,13 @@ export interface RowPage<T> {
 
 /**
  * Remplit une rangée jusqu'à `want` titres en lisant les pages suivantes quand le filtre en a retiré (au plus `maxPages`).
- * `load` renvoie null si la rangée n'existe pas ; `accept` filtre chaque lot (disponibilité, répétitions…).
+ * `load` renvoie null si la rangée n'existe pas ; `accept` filtre chaque lot (disponibilité, répétitions…) et reçoit le
+ * nombre de titres qui manquent encore (inutile d'en vérifier plus).
  */
 export async function fillRow<T extends { key: string }>(
   load: (page: number) => Promise<RowPage<T> | null>,
   want: number,
-  accept: (fresh: T[]) => Promise<T[]>,
+  accept: (fresh: T[], need: number) => Promise<T[]>,
   maxPages = ROW_PAGES_MAX,
 ): Promise<{ title: string; items: T[] } | null> {
   const out: T[] = [];
@@ -287,7 +295,7 @@ export async function fillRow<T extends { key: string }>(
     if (page === 1) title = res.title;
     const fresh = res.items.filter((it) => !seen.has(it.key));
     fresh.forEach((it) => seen.add(it.key));
-    out.push(...(await accept(fresh)));
+    out.push(...(await accept(fresh, want - out.length)));
     if (res.raw === 0) break;
   }
   return { title, items: out.slice(0, want) };

@@ -5,6 +5,7 @@ import { isKidProfile } from '../data/auth';
 import { userStore } from '../data/userStore';
 import { register, toItem } from './catalog.js';
 import { toast } from './dom.js';
+import { applyOrder, getOrder } from '../data/listOrder';
 import { ICON } from './icons.js';
 import { row } from './fragments.js';
 import { keepRowState } from './rows.js';
@@ -76,6 +77,19 @@ export function toggleLaterToast(it) {
 }
 
 // ---- Rangées de l'accueil ----
+/**
+ * Derniers ajouts d'abord, ou l'ordre choisi à la main dans « Ma liste » (data/listOrder).
+ * @template {{ key: string, added: number }} T
+ * @param {T[]} items
+ * @param {import('../data/listOrder').OrderedList} list
+ * @returns {T[]}
+ */
+export function inChosenOrder(items, list) {
+  const sorted = items.sort((a, b) => b.added - a.added);
+  const order = getOrder(list);
+  return order ? applyOrder(sorted, order) : sorted;
+}
+
 const itemsOf = (list) => list.map((x) => {
   const raw = { id: x.id, poster_path: x.poster };
   raw[x.type === 'tv' ? 'name' : 'title'] = x.title;
@@ -104,13 +118,16 @@ function paintRow(slotId, id, title, items, cardOpts) {
 }
 
 export function renderLibrary() {
-  paintRow('lib-slot', 'bibliotheque', isKidProfile() ? tr('Mes favoris') : tr('Ma bibliothèque'), libItems().sort((a, b) => b.added - a.added), () => undefined);
+  paintRow('lib-slot', 'bibliotheque', isKidProfile() ? tr('Mes favoris') : tr('Ma bibliothèque'), inChosenOrder(libItems(), 'library'), () => undefined);
 }
 
 /** « À regarder plus tard », juste sous « Reprendre » : derniers ajouts d'abord, films déjà vus en fin de rangée. */
 export function renderLater() {
   const seen = (it) => (it.type === 'movie' && userStore.isWatched(it.key) ? 1 : 0);
-  paintRow('later-slot', 'plus-tard', tr('À regarder plus tard'), laterItems().sort((a, b) => seen(a) - seen(b) || b.added - a.added), (it) => (seen(it) ? { watched: true } : undefined));
+  const ordered = inChosenOrder(laterItems(), 'later');
+  const rank = new Map(ordered.map((it, i) => [it, i]));
+  const at = (/** @type {typeof ordered[number]} */ it) => rank.get(it) ?? 0;
+  paintRow('later-slot', 'plus-tard', tr('À regarder plus tard'), ordered.sort((a, b) => seen(a) - seen(b) || at(a) - at(b)), (it) => (seen(it) ? { watched: true } : undefined));
 }
 
 // Page #/library chargée à la demande.
