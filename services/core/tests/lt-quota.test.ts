@@ -4,7 +4,7 @@ import { createLtContext, LtError, type LtContext } from '../src/lt/context.js';
 import { mdblistCached } from '../src/lt/mdblist.js';
 import { mdblistRatings } from '../src/lt/providers.js';
 import { MDBLIST_DAILY_BUDGET_DEFAULT, memoryQuotaGate, msUntilNextUtcDay, parseDailyBudget, type QuotaGate, utcDay } from '../src/lt/quota.js';
-import { workersQuotaGate } from '../src/platform/workers/metrics.js';
+import { createKvCacheAdmin, workersQuotaGate } from '../src/platform/workers/metrics.js';
 import type { KvCache } from '../src/platform/types.js';
 import { fakeLookup, json, mockUpstream, type MockUpstream, SECRET } from './lt-harness.js';
 
@@ -242,5 +242,29 @@ describe('quota MDBList : notes des fiches (mdblistRatings) soumises à la même
     expect(ctx.state.mdbBreakerUntil).toBe(0);
     // Budget intact : les 5 prises du jour restent disponibles.
     for (let i = 0; i < 5; i += 1) expect(await ctx.mdbQuota.take('mdblist', 5)).toBe(true);
+  });
+});
+
+describe('administration des caches (Workers) : lectures des purges', () => {
+  it('getPurgeJob / listPurgeJobs lisent le Durable Object sans rien lancer', async () => {
+    const job = { id: 'p1', prefix: 'meta', status: 'done' };
+    const calls: string[] = [];
+    const namespace = {
+      getByName: () => ({
+        getPurgeJob: (id: string) => {
+          calls.push(`get ${id}`);
+          return Promise.resolve(id === 'p1' ? job : undefined);
+        },
+        listPurgeJobs: () => {
+          calls.push('list');
+          return Promise.resolve([job]);
+        },
+      }),
+    };
+    const admin = createKvCacheAdmin({} as never, namespace as never);
+    expect(await admin.getPurgeJob('p1')).toEqual(job);
+    expect(await admin.getPurgeJob('inconnu')).toBeUndefined();
+    expect(await admin.listPurgeJobs()).toEqual([job]);
+    expect(calls).toEqual(['get p1', 'get inconnu', 'list']);
   });
 });

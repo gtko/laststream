@@ -2094,12 +2094,6 @@
  "Balayage": [
   "src/player/panels.js"
  ],
- "Bande originale": [
-  "src/music/musicView.ts"
- ],
- "Bande originale · {album}": [
-  "src/music/musicView.ts"
- ],
  "Bande-annonce": [
   "src/ui/ctxmenu.js",
   "src/ui/ficheModel.js",
@@ -3273,9 +3267,6 @@
  "Chercher d’après cette description": [
   "src/ui/search.js"
  ],
- "Chercher la bande originale": [
-  "src/music/musicView.ts"
- ],
  "Chercher ou ajouter Nom#TAG": [
   "src/ui/socialSidebar.js"
  ],
@@ -4395,10 +4386,6 @@
   "src/ui/recapCard.js",
   "src/ui/settings-push.ts"
  ],
- "C’est quoi cette musique ?": [
-  "src/music/musicView.ts",
-  "src/player/ui.js"
- ],
  "C’est résilié : plus aucun prélèvement. Ton accès reste ouvert jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
  ],
@@ -4444,9 +4431,6 @@
  ],
  "Dans les deux sens. Rien n’est jamais retiré de l’historique par la synchro.": [
   "src/ui/syncTrakt.js"
- ],
- "Dans les sous-titres": [
-  "src/music/musicView.ts"
  ],
  "Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.": [
   "src/ui/sourceCatalog.js"
@@ -6004,7 +5988,6 @@
  ],
  "Fermer": [
   "index.html",
-  "src/music/musicView.ts",
   "src/player/cinemaView.ts",
   "src/player/clipView.ts",
   "src/player/externalScreen.js",
@@ -7436,20 +7419,8 @@
  "Je compare au casting ({done} sur {total})…": [
   "src/player/whoView.ts"
  ],
- "Je compare à {n} morceau de la bande originale…\u0005Je compare à {n} morceaux de la bande originale…": [
-  "src/music/musicView.ts"
- ],
- "Je ne connais que 30 secondes de chaque morceau : si la scène passe un autre moment du morceau, cherche-le dans la liste.": [
-  "src/music/musicView.ts"
- ],
- "Je ne reconnais pas ce passage parmi {n} morceaux de la bande originale.": [
-  "src/music/musicView.ts"
- ],
  "Je ne reconnais personne du casting avec certitude.": [
   "src/player/sessionWho.js"
- ],
- "Je n’arrive pas à écouter cette scène.": [
-  "src/music/musicView.ts"
  ],
  "Je participe": [
   "src/ui/forum.js"
@@ -7557,9 +7528,6 @@
  "J’ai un lien d’invitation": [
   "src/ui/auth-ui.js"
  ],
- "J’écoute la scène…": [
-  "src/music/musicView.ts"
- ],
  "Karaoké": [
   "src/player/panels.js"
  ],
@@ -7585,9 +7553,6 @@
  ],
  "La TV n’a pas pu être chargée.": [
   "src/ui/tvHub.js"
- ],
- "La bande originale n’est pas disponible pour le moment.": [
-  "src/music/musicView.ts"
  ],
  "La bibliothèque de ton Kodi : ses films et séries, lus depuis Kodi allumé.": [
   "src/ui/sourceCatalog.js"
@@ -8262,9 +8227,6 @@
  ],
  "Le site de cette source refuse d’être relu par le navigateur. Le clip marche dans l’application Windows ou Android.": [
   "src/player/clipView.ts"
- ],
- "Le son de ce fichier ne peut pas être lu ici.": [
-  "src/music/musicView.ts"
  ],
  "Le son de ce fichier n’est pas lu par ce navigateur.": [
   "src/player/offlinePlay.ts"
@@ -10817,9 +10779,6 @@
  "Pas d'audio": [
   "src/player/langPolicy.ts"
  ],
- "Pas de bande originale trouvée pour ce titre.": [
-  "src/music/musicView.ts"
- ],
  "Pas de bande-annonce pour ce titre": [
   "src/ui/ctxmenu.js"
  ],
@@ -10973,9 +10932,6 @@
  ],
  "Passage en transcodage…": [
   "src/player/sessionTracks.js"
- ],
- "Passage repéré à {at} dans l’extrait du morceau. Comparé sur l’appareil, rien n’est envoyé.": [
-  "src/music/musicView.ts"
  ],
  "Passages automatiques du serveur et purges de cache.": [
   "src/ui/admin/platform.js"
@@ -12254,9 +12210,6 @@
  ],
  "Reconnexion…": [
   "src/remote/phone.ts"
- ],
- "Reconnu à l’oreille": [
-  "src/music/musicView.ts"
  ],
  "Reculer de 10 s": [
   "src/player/ui.js",
@@ -16885,9 +16838,6 @@
  ],
  "avril": [
   "src/ui/retro.js"
- ],
- "bande originale": [
-  "src/music/musicView.ts"
  ],
  "canal {num}": [
   "src/ui/shows.js"

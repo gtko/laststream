@@ -9,7 +9,6 @@ import { type FailoverReason, type ResolveErrorCode, type ResolvedLink, resolveW
 import { type PlayFailureReason, renderFailure } from '../play/errors.js';
 import { hostFromUrl } from '../play/hosts.js';
 import { issuedUrls } from '../play/issued.js';
-import { defaultPlayState, type PlayState } from '../play/state.js';
 import { type PlayCopy, decodeCopiesToken } from '../play/token.js';
 
 /** Raison affichée pour chaque motif du failover. `not_ready` et `aborted` n'ont pas de page dédiée. */
@@ -56,7 +55,7 @@ function sendFailure(c: Ctx, reason: PlayFailureReason, accept: string | undefin
  * Seules les copies à lien direct sont jouées : le serveur n'appelle jamais AllDebrid (les liens débridés et les torrents
  * sont résolus par l'appareil). Succès : 302 vers le lien. Erreurs : pages ou JSON génériques, sans clé ni URL.
  */
-export function registerPlayRoutes(app: App, deps: AppDeps, state: PlayState = defaultPlayState()): void {
+export function registerPlayRoutes(app: App, deps: AppDeps): void {
   app.get('/:config/play/c/:token', async (c) => {
     c.header('Cache-Control', 'no-store');
     const accept = c.req.header('accept');
@@ -87,17 +86,10 @@ export function registerPlayRoutes(app: App, deps: AppDeps, state: PlayState = d
       return { url: copy.url, filename: copy.filename, size: copy.size };
     };
 
-    // Hébergeurs signalés en panne par d'autres instances (cache partagé), avant les contrôles synchrones du failover.
-    await state.hostHealth.warm(copies.flatMap((copy) => (copy.url === undefined ? [] : [hostFromUrl(copy.url) ?? ''])));
-
     const result = await resolveWithFailover({
       copies,
       resolve: resolveCopy,
       budgetMs: config.play.budgetMs,
-      isHostDown: (host) => state.hostHealth.isDown(host),
-      markHostDown: (host) => {
-        state.hostHealth.markDown(host);
-      },
     });
 
     if (!result.ok) {

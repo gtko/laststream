@@ -4,6 +4,8 @@
  * Windows). Les adresses sont essayées dans l'ordre ; une adresse finissant par « .gz » est décompressée sur l'appareil.
  */
 
+import { netFetch } from './net';
+
 export type Progress = (loaded: number, total: number) => void;
 
 export async function openModelCache(name: string): Promise<Cache | null> {
@@ -29,7 +31,7 @@ export async function fetchFirst(urls: readonly string[], onProgress?: Progress)
   let last: unknown = new Error('model_no_source');
   for (const url of urls) {
     try {
-      const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+      const res = await netFetch(url, { mode: 'cors', credentials: 'omit' });
       if (!res.ok) throw new Error('model_http_' + res.status);
       return await readBody(res, url, onProgress);
     } catch (err) {

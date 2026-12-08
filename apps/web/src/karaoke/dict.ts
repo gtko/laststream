@@ -5,6 +5,7 @@
  * « definition », sens en anglais). Réponses gardées en mémoire et dans le stockage local (30 jours).
  */
 import { plainWord } from './ctc';
+import { netFetch } from '../ml/net';
 
 export interface WordSense {
   /** Nature du mot (« Nom commun », « Verb »…), vide si inconnue. */
@@ -124,14 +125,14 @@ function writeCache(key: string, e: WordEntry | null): void {
 
 async function fetchFr(word: string, lang: string, signal?: AbortSignal): Promise<WordSense[] | null> {
   const url = `https://fr.wiktionary.org/w/api.php?action=parse&format=json&formatversion=2&prop=wikitext&redirects=1&origin=*&page=${encodeURIComponent(word)}`;
-  const r = await fetch(url, { signal });
+  const r = await netFetch(url, { signal });
   if (!r.ok) return null;
   const j = (await r.json()) as { parse?: { wikitext?: string } };
   return j.parse?.wikitext ? parseFrWiktionary(j.parse.wikitext, lang) : null;
 }
 
 async function fetchEn(word: string, lang: string, signal?: AbortSignal): Promise<WordSense[] | null> {
-  const r = await fetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`, { signal });
+  const r = await netFetch(`https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`, { signal });
   if (!r.ok) return null;
   return parseEnRest(await r.json(), lang);
 }

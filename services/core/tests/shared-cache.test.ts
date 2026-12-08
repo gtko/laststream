@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createMemoryKvCache } from '../src/platform/memory-kv-cache.js';
 import { IssuedUrls } from '../src/play/issued.js';
-import { HostHealth } from '../src/play/hosts.js';
 import { PackStore } from '../src/play/packs.js';
+import { defaultPlayState } from '../src/play/state.js';
 import { fetchTorrent, TorrentCache, type FetchedTorrent } from '../src/torrent/fetch-torrent.js';
 
 
@@ -44,19 +44,6 @@ describe('packs et hébergeurs partagés entre instances', () => {
     await b.warm([HASH, 'pas-un-hash']);
     expect(b.findEpisode(HASH, 1, 2)).toEqual({ idx: 1, name: 'Serie.S01E02.mkv', size: 200 });
   });
-
-  it('un hébergeur en panne signalé par une instance est vu par une autre après warm()', async () => {
-    const kv = createMemoryKvCache();
-    const pending: Promise<unknown>[] = [];
-    const a = new HostHealth({ kv, background: (work) => void pending.push(work) });
-    const b = new HostHealth({ kv });
-    a.markDown('Hoster.Example.com.');
-    await Promise.all(pending);
-    expect(b.isDown('hoster.example.com')).toBe(false);
-    await b.warm(['hoster.example.com', 'autre.example.com']);
-    expect(b.isDown('hoster.example.com')).toBe(true);
-    expect(b.isDown('autre.example.com')).toBe(false);
-  });
 });
 
 describe('.torrent partagés entre instances', () => {
@@ -93,5 +80,14 @@ describe('.torrent partagés entre instances', () => {
     const result = await fetchTorrent('https://indexeur.example.com/t.torrent', { fetch: fetchImpl, guid: 'guid', cache: new TorrentCache({ kv }) });
     expect(result.kind).toBe('magnet');
     expect(downloads).toBe(0);
+  });
+});
+
+describe('état de /stream par processus', () => {
+  it('un seul état partagé (packs et .torrent), créé au premier appel', () => {
+    const state = defaultPlayState();
+    expect(state.packStore).toBeInstanceOf(PackStore);
+    expect(state.torrentCache).toBeInstanceOf(TorrentCache);
+    expect(defaultPlayState()).toBe(state);
   });
 });

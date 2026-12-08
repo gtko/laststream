@@ -765,9 +765,9 @@ export class SocialStore {
     return removed;
   }
 
-  // Annuaire des salons (le temps réel vit dans le Durable Object PartyRoom)
-
-  addPartyRoom(room: Omit<PartyRoomRecord, 'hostUsername'>): void {
+  // Annuaire des salons (temps réel : Durable Object PartyRoom). L'inscription retire ceux créés avant `expiredBefore` (expirés).
+  addPartyRoom(room: Omit<PartyRoomRecord, 'hostUsername'>, expiredBefore?: string): void {
+    if (expiredBefore !== undefined) this.db.prepare('DELETE FROM party_rooms WHERE created_at < ?').run(expiredBefore);
     this.db
       .prepare('INSERT INTO party_rooms (id, host_id, visibility, title, poster, language, media_type, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .run(room.id, room.hostId, room.visibility, room.title, room.poster, room.language, room.mediaType, room.createdAt);

@@ -58,6 +58,7 @@ describe('/admin sous Node', () => {
       expect(report.status).toBe(200);
       expect(report.body.totals.requests).toBeGreaterThan(0);
       expect((await rig.call('GET', '/admin/party/rooms')).status).toBe(501);
+      expect((await rig.call('POST', '/admin/party/rooms/prune')).status).toBe(501);
     } finally {
       await rig.app.close();
     }
