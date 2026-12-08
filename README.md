@@ -69,11 +69,15 @@ reprise synchronisée entre les écrans et la lecture de la meilleure source dis
 
 | | |
 | --- | --- |
-| 🎬 **Toutes vos sources** | Plex (connexion par code), Jellyfin, Emby, dossiers réseau et NAS, extensions au format Stremio, TV en direct (M3U + guide XMLTV), classiques du domaine public |
-| ▶️ **Lecteur intégré** | Pistes audio, sous-titres, image dans l'image, mini-lecteur ; mpv sur ordinateur, libVLC sur Android |
-| 👨‍👩‍👧 **Toute la famille** | Profils, profil enfant, reprise et listes synchronisées entre tous les appareils, téléchargements hors ligne |
-| 🍿 **Ensemble** | Amis, messages, bibliothèques partagées, watch party synchronisée (invités sans compte), forum avec séances programmées |
-| ✨ **Et aussi** | Recommandations du jour par profil, calendrier des sorties, statistiques, thèmes, 60 langues d'interface |
+| 🎬 **Toutes vos sources** | Plex (connexion par code), Jellyfin, Emby, dossiers réseau et NAS, extensions au format Stremio, classiques du domaine public |
+| 📺 **TV** | Chaînes en direct (M3U + guide XMLTV) et chaînes gratuites, émissions et replay réunis dans un espace façon télé connectée |
+| ▶️ **Lecteur intégré** | mpv sur ordinateur et Android, lecteur du navigateur sur le web ; pistes audio, sous-titres, image dans l'image, mini-lecteur, passer l'intro et le générique, mode nuit audio, image améliorée (Anime4K, vieux films) |
+| 🗨️ **Sous-titres** | Synchro automatique sur les voix, sous-titres karaoké avec traduction dessous et carnet de mots, recherche d'une scène par une réplique |
+| ⏸️ **En pause** | « Qui est à l'écran ? » : acteurs et personnages reconnus sur l'appareil, filmographie, anecdotes à la demande |
+| 👨‍👩‍👧 **Toute la famille** | Profils, profil enfant protégé par un code, floutage local des scènes sensibles (option par profil), règles de langue par profil, reprise et listes synchronisées, téléchargements hors ligne |
+| 🧭 **Choisir quoi regarder** | Accueil éditorialisé (sélection de la semaine, sorties), recommandations expliquées, recherche par description, « Choisir pour moi » seul ou à plusieurs, « À regarder plus tard » synchronisé avec Trakt et Simkl |
+| 🍿 **Ensemble** | Amis, messages, bibliothèques partagées, watch party synchronisée (invités sans compte), forum avec séances programmées, clip de 15 s à partager |
+| ✨ **Et aussi** | « Précédemment » sans spoiler avant de reprendre une série, heure de fin, rétrospective de l'année, calendrier des sorties, thèmes, 60 langues d'interface |
 
 <table>
   <tr>
@@ -88,17 +92,14 @@ reprise synchronisée entre les écrans et la lecture de la meilleure source dis
 
 ## Deux façons de l'utiliser
 
-| | ☁️ **En ligne** sur [app.laststream.app](https://app.laststream.app) | 🏠 **Chez soi**, sur votre serveur |
+| | ☁️ **Offre cloud** (bientôt) | 🏠 **Chez soi**, sur votre serveur |
 | --- | --- | --- |
-| Installation | Aucune : un compte et c'est parti | Une commande Docker ([voir plus bas](#installer-chez-soi-en-une-commande)) |
-| Mises à jour | Automatiques, une nouvelle version à chaque évolution | `docker compose up -d --build` |
-| Disponible | Partout, même quand votre PC est éteint | Tant que votre serveur tourne |
-| Prix | **24 € par an** (2 € par mois) pour tout le foyer, essai 48 h à 0,50 € | Gratuit, sans abonnement |
-| S'abonner | [laststream.app/paiement](https://laststream.app/paiement/) | — |
+| Installation | Rien à installer | Une commande Docker ([voir plus bas](#installer-chez-soi-en-une-commande)) |
+| Mises à jour | Automatiques | `docker compose up -d --build` |
+| Disponible | Partout, sur un nombre d'écrans illimité, même PC éteint | Tant que votre serveur tourne |
+| Prix | Bientôt | Gratuit |
 
-La version en ligne est la plus simple : rien à installer ni à maintenir, et l'abonnement soutient le développement. Les
-apps (Windows, macOS, Linux, Android, LG) se connectent par défaut au service en ligne, et peuvent pointer vers votre
-propre serveur dans leurs réglages.
+Les apps (Windows, macOS, Linux, Android, LG) peuvent pointer vers votre propre serveur dans leurs réglages.
 
 ## Télécharger les apps
 
@@ -169,7 +170,7 @@ Des pas-à-pas illustrés sont sur [laststream.app/guides](https://laststream.ap
 | Dossier | Contenu | Mise en production |
 | --- | --- | --- |
 | [`apps/web`](apps/web) | Interface (Vite, TypeScript et JavaScript) | servie par `services/core` |
-| [`apps/tauri`](apps/tauri/README.md) | App Tauri : Windows, macOS, Linux, Android (lecteur mpv ou libVLC) | release automatique `vX.Y.Z` |
+| [`apps/tauri`](apps/tauri/README.md) | App Tauri : Windows, macOS, Linux, Android (lecteur mpv) | release automatique `vX.Y.Z` |
 | [`apps/webos`](apps/webos/README.md) | App TV et projecteurs LG (`.ipk`) | release automatique `vX.Y.Z` |
 | [`apps/site`](apps/site/README.md) | Site vitrine [laststream.app](https://laststream.app) et guides | Workers Builds (`laststream-www`) |
 | [`services/core`](services/core/README.md) | Serveur : API, comptes, salons, sert l'interface (Node ou Cloudflare Worker) | Workers Builds (`lastaddon-core`) |
@@ -178,10 +179,13 @@ Des pas-à-pas illustrés sont sur [laststream.app/guides](https://laststream.ap
 
 ### Lancer en développement
 
+Le dépôt est un espace de travail [Bun](https://bun.sh) (Node.js 22.13 ou plus récent reste requis pour lancer le serveur).
+
 ```bash
 git clone https://github.com/gtko/laststream && cd laststream
-(cd services/core && npm ci && npm run dev)   # serveur sur http://localhost:7000
-(cd apps/web && npm ci && npm run dev)        # interface sur http://localhost:8080
+bun install                                   # installe tout et active le hook pre-commit
+(cd services/core && bun run dev)             # serveur sur http://localhost:7000
+(cd apps/web && bun run dev)                  # interface sur http://localhost:8080
 ```
 
 Les binaires libmpv de Windows (`apps/tauri/mpv`) sont en Git LFS : `git lfs install` avant de cloner pour l'app Tauri,
@@ -189,14 +193,20 @@ ou `GIT_LFS_SKIP_SMUDGE=1 git clone …` pour s'en passer.
 
 ### Vérifications
 
-Chaque projet a ses propres scripts ; la CI (`.github/workflows/`) lance seulement ceux du dossier modifié.
+La qualité du code est tenue par des règles déterministes, pas par des consignes écrites : chaque règle est un test qui
+fait échouer la CI.
 
-| Projet | Commandes |
+| Commande (à la racine) | Ce qu'elle vérifie |
 | --- | --- |
-| `apps/web` | `npm run typecheck` · `npm run lint` · `npm test` · `npm run knip` · `npm run i18n:check` |
-| `services/core` | `npm run typecheck` · `npm run lint` · `npm test` · `npm run test:workers` · `npm run knip` |
-| `packages/protocol` | `npm run typecheck` · `npm test` |
-| `apps/site`, `services/edge`, `apps/webos`, `scripts/release` | `npm test` |
+| `bun run lint` | oxlint sur tout le dépôt, avertissements bloquants |
+| `bun run typecheck` · `bun run test` | types et tests de chaque projet |
+| `bun run check:arch` | garde-fous d'architecture : les [10 concepts](scripts/arch) (domaines, fonctions courtes, contrats typés, hexagonal, cœur pur, CQRS, TDD, pyramide de tests, mutation, preuve formelle) |
+| `bun run check:concepts` | tableau de bord des 10 concepts |
+
+Les exceptions existantes sont gelées dans [`scripts/arch/baselines.json`](scripts/arch/baselines.json) : en PR, elles
+peuvent seulement diminuer. Le hook pre-commit (oxlint + garde-fous, quelques secondes) refait ces contrôles avant chaque
+commit. Chaque projet garde aussi ses scripts propres (`knip`, `i18n:check`, `test:workers`…), lancés par la CI quand
+son dossier change.
 
 ### Releases
 

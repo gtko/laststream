@@ -785,6 +785,12 @@
   "src/ui/calendarPage.js",
   "src/ui/libraryPage.js"
  ],
+ "Affiche posée en position {n} sur {total}": [
+  "src/ui/listReorder.ts"
+ ],
+ "Affiche soulevée. Flèches pour la déplacer, OK pour la poser, Retour pour annuler.": [
+  "src/ui/listReorder.ts"
+ ],
  "Affiche une bannière en bas quand une nouvelle version est disponible.": [
   "src/ui/settings.js"
  ],
@@ -1319,6 +1325,9 @@
  ],
  "Appui long pour réordonner": [
   "src/ui/socialProfile.js"
+ ],
+ "Appui long sur une affiche, puis glisse-la à sa nouvelle place.": [
+  "src/ui/libraryPage.js"
  ],
  "Appuie encore sur Retour pour quitter Laststream": [
   "src/ui/webosKeys.js"
@@ -6486,6 +6495,9 @@
  "Glisse les poignées sur la barre pour régler le début et la fin.": [
   "src/player/markbar.ts"
  ],
+ "Glisse une affiche pour la déplacer.": [
+  "src/ui/libraryPage.js"
+ ],
  "Glisser pour changer la priorité": [
   "src/ui/settings-sources.js"
  ],
@@ -9923,6 +9935,9 @@
  "Mon mois de {period} sur Laststream": [
   "src/ui/retro.js"
  ],
+ "Mon ordre": [
+  "src/ui/libraryPage.js"
+ ],
  "Mon profil": [
   "src/ui/socialSidebar.js"
  ],
@@ -10537,6 +10552,9 @@
  ],
  "Ordre de l’addon": [
   "src/ui/addonCatalogPage.js"
+ ],
+ "Ordre gardé sur cet appareil : le compte n’a pas répondu.": [
+  "src/ui/libraryPage.js"
  ],
  "Origine": [
   "src/player/sessionActions.js",
@@ -11341,6 +11359,9 @@
  ],
  "Position verticale de la bannière": [
   "src/ui/socialProfile.js"
+ ],
+ "Position {n} sur {total}": [
+  "src/ui/listReorder.ts"
  ],
  "Pouces": [
   "src/data/avatars.ts"
@@ -12535,6 +12556,9 @@
  ],
  "Ressemblance {pct} %": [
   "src/player/whoView.ts"
+ ],
+ "Reste appuyé sur OK pour déplacer une affiche, puis flèches et OK pour la poser.": [
+  "src/ui/libraryPage.js"
  ],
  "Rester": [
   "src/ui/eveningActions.js"
