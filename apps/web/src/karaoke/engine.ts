@@ -10,6 +10,7 @@ import type { AudioReader } from './audio';
 import { MODEL_SOURCE } from './model';
 import { cueWords } from './words';
 import type { WorkerReply, WorkerRequest } from './worker';
+import { val as v } from './num';
 
 /** Instants d'une réplique : [début, fin] de chaque mot, en secondes de lecture. */
 export type CueTimes = Float32Array;
@@ -56,10 +57,12 @@ const AHEAD = 90;
 export function chunksOf(cues: readonly Pick<Cue, 'start' | 'end'>[]): Array<{ first: number; last: number }> {
   const out: Array<{ first: number; last: number }> = [];
   let cur: { first: number; last: number } | null = null;
-  for (let i = 0; i < cues.length; i++) {
-    if (cur && cues[i].start - cues[cur.last].end <= MAX_GAP && cues[i].end - cues[cur.first].start <= MAX_SPAN) cur.last = i;
+  cues.forEach((cue, i) => {
+    const lastEnd = cur ? cues[cur.last]?.end ?? -Infinity : -Infinity;
+    const firstStart = cur ? cues[cur.first]?.start ?? Infinity : Infinity;
+    if (cur && cue.start - lastEnd <= MAX_GAP && cue.end - firstStart <= MAX_SPAN) cur.last = i;
     else { cur = { first: i, last: i }; out.push(cur); }
-  }
+  });
   return out;
 }
 
@@ -83,9 +86,9 @@ export function syllableTimes(words: readonly string[], start: number, end: numb
   const b = end - Math.min(0.35, (end - start) * 0.12);
   const out = new Float32Array(words.length * 2);
   let acc = 0;
-  words.forEach((_, i) => {
+  weights.forEach((weight, i) => {
     out[2 * i] = a + ((b - a) * acc) / total;
-    acc += weights[i];
+    acc += weight;
     out[2 * i + 1] = a + ((b - a) * acc) / total;
   });
   return out;
@@ -187,10 +190,10 @@ export function createKaraoke(opts: KaraokeOptions): Karaoke {
   const onProgress = (l: number, t: number): void => { if (state === 'idle' || state === 'model') { state = 'model'; opts.onProgress?.(l, t); } };
   progressListeners.add(onProgress);
 
-  const approx = (i: number): CueTimes => {
-    const c = cues[i];
-    return syllableTimes(words[i], opts.toVideo(c.start), opts.toVideo(c.end));
-  };
+  const wordsOf = (i: number): readonly string[] => words[i] ?? [];
+  const startOf = (i: number): number => opts.toVideo(cues[i]?.start ?? 0);
+  const endOf = (i: number): number => opts.toVideo(cues[i]?.end ?? 0);
+  const approx = (i: number): CueTimes => syllableTimes(wordsOf(i), startOf(i), endOf(i));
 
   function store(): void {
     if (!key) return;
@@ -221,14 +224,14 @@ export function createKaraoke(opts: KaraokeOptions): Karaoke {
   async function runChunk(ch: Chunk): Promise<void> {
     const r = await ensureReader();
     if (!r || disposed) return;
-    const t0 = opts.toVideo(cues[ch.first].start) - PAD;
-    const t1 = opts.toVideo(cues[ch.last].end) + PAD;
+    const t0 = startOf(ch.first) - PAD;
+    const t1 = endOf(ch.last) + PAD;
     const from = Math.max(0, t0);
     const { data, rate } = await r.read(from + r.startTime, t1 + r.startTime, abort.signal);
     if (disposed) return;
     const list: string[] = [];
     const owner: number[] = [];
-    for (let i = ch.first; i <= ch.last; i++) for (const w of words[i]) { list.push(w); owner.push(i); }
+    for (let i = ch.first; i <= ch.last; i++) for (const w of wordsOf(i)) { list.push(w); owner.push(i); }
     if (data.length < rate * 0.3 || !list.length) { ch.done = true; return; }
     if (state !== 'model') state = 'working';
     const { times, ms } = await alignInWorker(new Float32Array(data), rate, list);
@@ -239,9 +242,9 @@ export function createKaraoke(opts: KaraokeOptions): Karaoke {
     state = 'ready';
     let k = 0;
     for (let i = ch.first; i <= ch.last; i++) {
-      const n = words[i].length;
+      const n = wordsOf(i).length;
       const out = new Float32Array(n * 2);
-      for (let j = 0; j < n; j++, k++) { out[2 * j] = from + times[2 * k]; out[2 * j + 1] = from + times[2 * k + 1]; }
+      for (let j = 0; j < n; j++, k++) { out[2 * j] = from + v(times, 2 * k); out[2 * j + 1] = from + v(times, 2 * k + 1); }
       result.set(i, out);
       saved[i] = Array.from(out, (v) => Math.round(v * 1000) / 1000);
     }
@@ -255,10 +258,10 @@ export function createKaraoke(opts: KaraokeOptions): Karaoke {
     let best: Chunk | null = null;
     for (const ch of chunks) {
       if (ch.done) continue;
-      const a = opts.toVideo(cues[ch.first].start);
-      const b = opts.toVideo(cues[ch.last].end);
+      const a = startOf(ch.first);
+      const b = endOf(ch.last);
       if (b < now - 2 || a > now + AHEAD) continue;
-      if (!best || a < opts.toVideo(cues[best.first].start)) best = ch;
+      if (!best || a < startOf(best.first)) best = ch;
     }
     return best;
   }
@@ -288,7 +291,7 @@ export function createKaraoke(opts: KaraokeOptions): Karaoke {
       const t = result.get(i);
       if (t) return t;
       // Pas de son, ou passage illisible : répartition approchée plutôt que rien.
-      return state === 'approx' || chunks[chunkOf[i]].done ? approx(i) : null;
+      return state === 'approx' || chunks[chunkOf[i] ?? -1]?.done ? approx(i) : null;
     },
     precise: (i) => result.has(i),
     state: () => state,

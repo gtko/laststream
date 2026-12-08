@@ -31,12 +31,13 @@ export function cueTurns(text: string): Array<{ turn: number; name: string }> {
   const turns: number[][] = [];
   words.forEach((w, i) => {
     if (i === 0 || DASH.test(w)) turns.push([i]);
-    else turns[turns.length - 1].push(i);
+    else turns.at(-1)?.push(i);
   });
   const out: Array<{ turn: number; name: string }> = [];
   turns.forEach((idx, turn) => {
-    const tokens = idx.map((i) => words[i]);
-    if (DASH.test(tokens[0])) { tokens[0] = tokens[0].replace(DASH, ''); if (!tokens[0]) tokens.shift(); }
+    const tokens = idx.map((i) => words[i] ?? '');
+    const head = tokens[0] ?? '';
+    if (DASH.test(head)) { tokens[0] = head.replace(DASH, ''); if (!tokens[0]) tokens.shift(); }
     const name = turnName(tokens);
     for (let k = 0; k < idx.length; k++) out.push({ turn, name });
   });

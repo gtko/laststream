@@ -5,6 +5,8 @@
  * Vérifié contre kaldi-native-fbank (tests/karaokeFbank.test.ts). Calcul pur, sans dépendance.
  */
 
+import { val as v } from './num';
+
 const SAMPLE_RATE = 16000;
 const FRAME = 400; // 25 ms
 const SHIFT = 160; // 10 ms
@@ -59,8 +61,12 @@ function fft(re: Float64Array, im: Float64Array): void {
     for (; j & bit; bit >>= 1) j ^= bit;
     j ^= bit;
     if (i < j) {
-      [re[i], re[j]] = [re[j], re[i]];
-      [im[i], im[j]] = [im[j], im[i]];
+      const r = v(re, i);
+      re[i] = v(re, j);
+      re[j] = r;
+      const m = v(im, i);
+      im[i] = v(im, j);
+      im[j] = m;
     }
   }
   const tw = twiddle as { cos: Float64Array; sin: Float64Array };
@@ -69,16 +75,20 @@ function fft(re: Float64Array, im: Float64Array): void {
     const halfLen = len >> 1;
     for (let i = 0; i < n; i += len) {
       for (let k = 0; k < halfLen; k++) {
-        const c = tw.cos[k * step];
-        const s = tw.sin[k * step];
+        const c = v(tw.cos, k * step);
+        const s = v(tw.sin, k * step);
         const a = i + k;
         const b = a + halfLen;
-        const tr = re[b] * c - im[b] * s;
-        const ti = re[b] * s + im[b] * c;
-        re[b] = re[a] - tr;
-        im[b] = im[a] - ti;
-        re[a] += tr;
-        im[a] += ti;
+        const reA = v(re, a);
+        const imA = v(im, a);
+        const reB = v(re, b);
+        const imB = v(im, b);
+        const tr = reB * c - imB * s;
+        const ti = reB * s + imB * c;
+        re[b] = reA - tr;
+        im[b] = imA - ti;
+        re[a] = reA + tr;
+        im[a] = imA + ti;
       }
     }
   }
@@ -93,7 +103,7 @@ export function frameCount(n: number): number {
 function at(x: Float32Array, i: number): number {
   const n = x.length;
   while (i < 0 || i >= n) i = i < 0 ? -i - 1 : 2 * n - 1 - i;
-  return x[i];
+  return v(x, i);
 }
 
 /**
@@ -111,34 +121,34 @@ export function fbank(samples: Float32Array, normalize = true): { data: Float32A
   for (let f = 0; f < frames; f++) {
     const start = f * SHIFT + SHIFT / 2 - FRAME / 2;
     let mean = 0;
-    for (let i = 0; i < FRAME; i++) { re[i] = at(samples, start + i) * 32768; mean += re[i]; }
+    for (let i = 0; i < FRAME; i++) { const x = at(samples, start + i) * 32768; re[i] = x; mean += x; }
     mean /= FRAME;
-    for (let i = 0; i < FRAME; i++) re[i] -= mean;
-    for (let i = FRAME - 1; i > 0; i--) re[i] -= PREEMPH * re[i - 1];
-    re[0] -= PREEMPH * re[0];
-    for (let i = 0; i < FRAME; i++) re[i] *= w[i];
+    for (let i = 0; i < FRAME; i++) re[i] = v(re, i) - mean;
+    for (let i = FRAME - 1; i > 0; i--) re[i] = v(re, i) - PREEMPH * v(re, i - 1);
+    re[0] = v(re, 0) * (1 - PREEMPH);
+    for (let i = 0; i < FRAME; i++) re[i] = v(re, i) * v(w, i);
     re.fill(0, FRAME);
     im.fill(0);
     fft(re, im);
-    for (let b = 0; b < BINS; b++) {
-      const { first, w: weights } = bk[b];
+    bk.forEach(({ first, w: weights }, b) => {
       let e = 0;
       for (let k = 0; k < weights.length; k++) {
-        const i = first + k;
-        e += weights[k] * (re[i] * re[i] + im[i] * im[i]);
+        const r = v(re, first + k);
+        const m = v(im, first + k);
+        e += v(weights, k) * (r * r + m * m);
       }
       out[f * BINS + b] = Math.log(Math.max(e, EPS));
-    }
+    });
   }
   if (normalize && frames > 0) {
     for (let b = 0; b < BINS; b++) {
       let m = 0;
-      for (let f = 0; f < frames; f++) m += out[f * BINS + b];
+      for (let f = 0; f < frames; f++) m += v(out, f * BINS + b);
       m /= frames;
-      let v = 0;
-      for (let f = 0; f < frames; f++) { const d = out[f * BINS + b] - m; v += d * d; }
-      const sd = Math.sqrt(v / frames) + 1e-5;
-      for (let f = 0; f < frames; f++) out[f * BINS + b] = (out[f * BINS + b] - m) / sd;
+      let sq = 0;
+      for (let f = 0; f < frames; f++) { const d = v(out, f * BINS + b) - m; sq += d * d; }
+      const sd = Math.sqrt(sq / frames) + 1e-5;
+      for (let f = 0; f < frames; f++) out[f * BINS + b] = (v(out, f * BINS + b) - m) / sd;
     }
   }
   return { data: out, frames };

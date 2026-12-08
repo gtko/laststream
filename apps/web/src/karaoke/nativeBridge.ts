@@ -91,9 +91,11 @@ export function createNativeKaraoke(h: NativeKaraokeHost): NativeKaraoke {
     if (!range) return;
     const out: NativeKaraokeCue[] = [];
     for (let i = range[0]; i <= range[1]; i++) {
+      const cue = cues[i];
+      if (!cue) continue;
       const precise = engine.precise(i);
       if (precise) sent[i] = 1;
-      out.push(nativeCue(cues[i], words[i], precise ? engine.times(i) : null, delay, precise, slots?.[i]));
+      out.push(nativeCue(cue, words[i] ?? [], precise ? engine.times(i) : null, delay, precise, slots?.[i]));
     }
     h.send({ url: h.url, from: range[0], cues: out });
   };
@@ -117,7 +119,7 @@ export function createNativeKaraoke(h: NativeKaraokeHost): NativeKaraoke {
     if (disposed) return;
     // Liste complète tout de suite (mots étalés), les répliques calées suivent par morceaux.
     sent = new Uint8Array(cues.length);
-    h.send({ url: h.url, style: h.style, cues: cues.map((c, i) => nativeCue(c, words[i], null, delay, false, slots?.[i])) });
+    h.send({ url: h.url, style: h.style, cues: cues.map((c, i) => nativeCue(c, words[i] ?? [], null, delay, false, slots?.[i])) });
     engine = createKaraoke({
       cues,
       toVideo,
@@ -159,7 +161,7 @@ export function createNativeKaraoke(h: NativeKaraokeHost): NativeKaraoke {
           if (data.length) clip = toInt16(resample(data, rate));
         } catch { /* pas de son : la carte garde la réplique sans l'extrait */ }
         await addWord({
-          word: e?.word ?? (lookupForm(w) || w), lang: h.lang, sentence: words[cue].join(' '), sentenceTr: '', senses: sensesLines(e),
+          word: e?.word ?? (lookupForm(w) || w), lang: h.lang, sentence: (words[cue] ?? []).join(' '), sentenceTr: '', senses: sensesLines(e),
           title: h.title, mediaKey: h.mediaKey, time: toVideo(c.start), ...(clip ? { clip } : {}),
         });
         if (!disposed) h.wordInfo({ cue, word, title: e?.word ?? (lookupForm(w) || w), lang: h.lang, senses: sensesLines(e), note: '', added: true, busy: false });

@@ -7,6 +7,7 @@
  * lecteur : on ne fait que découper ses nœuds de texte, il n'y a donc rien à échapper.
  */
 import type { CueTimes } from './engine';
+import { val as v } from './num';
 
 export interface KaraokeViewSource {
   /** Élément du sous-titre principal (la ligne en haut en double sous-titre), null si rien n'est affiché. */
@@ -67,9 +68,10 @@ export function wordStates(times: CueTimes, t: number): number[] {
   const n = times.length / 2;
   const out: number[] = [];
   for (let i = 0; i < n; i++) {
-    const a = times[2 * i];
+    const a = v(times, 2 * i);
+    const end = v(times, 2 * i + 1);
     // Un mot reste « en cours » jusqu'au début du suivant (pas de trou entre deux mots).
-    const b = i + 1 < n ? Math.max(times[2 * i + 1], Math.min(times[2 * i + 2], times[2 * i + 1] + 0.6)) : times[2 * i + 1];
+    const b = i + 1 < n ? Math.max(end, Math.min(v(times, 2 * i + 2), end + 0.6)) : end;
     out.push(t >= b ? -1 : t >= a ? Math.max(0.001, Math.min(1, (t - a) / Math.max(0.05, b - a))) : 0);
   }
   return out;
@@ -123,14 +125,14 @@ export function createKaraokeView(src: KaraokeViewSource): KaraokeView {
     if (t !== lastT) {
       lastT = t;
       const st = wordStates(cur.times, t);
-      for (let i = 0; i < spans.length; i++) {
-        const s = st[i];
+      spans.forEach((span, i) => {
+        const s = st[i] ?? 0;
         const cls = s < 0 ? 'kw kw-past' : s > 0 ? 'kw kw-now' : 'kw';
-        if (spans[i].className !== cls) spans[i].className = cls;
-        if (s > 0) { spans[i].style.setProperty('--kp', s.toFixed(3)); current = i; }
+        if (span.className !== cls) span.className = cls;
+        if (s > 0) { span.style.setProperty('--kp', s.toFixed(3)); current = i; }
         const c = cur.colors?.[i] ?? '';
-        if (spans[i].dataset.kc !== c) { spans[i].dataset.kc = c; if (c) spans[i].style.setProperty('--kc', c); else spans[i].style.removeProperty('--kc'); }
-      }
+        if (span.dataset.kc !== c) { span.dataset.kc = c; if (c) span.style.setProperty('--kc', c); else span.style.removeProperty('--kc'); }
+      });
     } else current = spans.findIndex((s) => s.classList.contains('kw-now'));
     movePill(el, style === 'pill' ? spans[current] ?? null : null, dt);
     raf = requestAnimationFrame(frame);
