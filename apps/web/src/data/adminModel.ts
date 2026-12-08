@@ -107,16 +107,6 @@ export function upstreamRows(m: Pick<Metrics, 'upstreams'>) {
     .sort((a, b) => b.failures - a.failures || b.calls - a.calls);
 }
 
-const ALLDEBRID_LABEL: Record<string, string> = { unlock: tr('Déblocage de lien'), magnet: tr('Magnets'), other: tr('Autres appels') };
-export function alldebridRows(m: Pick<Metrics, 'alldebrid'>) {
-  return Object.entries(m.alldebrid ?? {}).map(([id, v]) => {
-    const errors = Object.entries(v.errors ?? {}).map(([code, n]) => ({ code, n })).sort((a, b) => b.n - a.n);
-    const errTotal = errors.reduce((s, e) => s + e.n, 0);
-    const total = (v.ok ?? 0) + errTotal;
-    return { id, label: ALLDEBRID_LABEL[id] ?? id, ok: v.ok ?? 0, errTotal, errors, successRate: total > 0 ? (v.ok ?? 0) / total : null };
-  });
-}
-
 // ---- Pagination à curseur (comptes, journal) ----
 /** Pile de curseurs : « Suivant » empile le curseur renvoyé par la page courante, « Précédent » dépile. */
 export class CursorPager {

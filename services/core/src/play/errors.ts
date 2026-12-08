@@ -27,7 +27,7 @@ export const PLAY_FAILURES: Readonly<Record<PlayFailureReason, PlayFailureInfo>>
   not_cached: {
     status: 404,
     title: 'Pas en cache',
-    explanation: 'Ce contenu n’est pas encore disponible en cache chez AllDebrid.',
+    explanation: 'Ce contenu n’est pas encore disponible en cache chez le débrideur.',
     advice: 'Réessayez plus tard ou choisissez un autre flux.',
   },
   dead_link: {
@@ -50,15 +50,15 @@ export const PLAY_FAILURES: Readonly<Record<PlayFailureReason, PlayFailureInfo>>
   },
   subscription_expired: {
     status: 402,
-    title: 'Abonnement AllDebrid expiré',
-    explanation: 'Votre abonnement AllDebrid n’est plus actif.',
-    advice: 'Renouvelez votre abonnement AllDebrid, puis réessayez.',
+    title: 'Abonnement au débrideur expiré',
+    explanation: 'Votre abonnement au débrideur n’est plus actif.',
+    advice: 'Renouvelez votre abonnement au débrideur, puis réessayez.',
   },
   invalid_key: {
     status: 401,
     title: 'Clé API invalide',
-    explanation: 'La clé API AllDebrid de la configuration est refusée.',
-    advice: 'Vérifiez la clé API AllDebrid dans la configuration de l’addon.',
+    explanation: 'La clé API du débrideur de la configuration est refusée.',
+    advice: 'Vérifiez la clé API du débrideur dans la configuration de l’addon.',
   },
   file_not_found: {
     status: 404,
