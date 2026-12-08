@@ -2,21 +2,18 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { locateTools } from '../src/lt/detect/tools.js';
 import { isWebp } from '../src/lt/thumbs/service.js';
-import { ffmpegSync, type FileServer, serveDir } from './detect-fixtures.js';
+import { ffmpegSync, type FileServer, requiredMediaTools, serveDir } from './detect-fixtures.js';
 import { fullToken, startApp, type RunningApp } from './lt-harness.js';
 
 /** Intégration : vrai ffmpeg, petit fichier servi par un serveur HTTP de test sur 127.0.0.1 (ajouté par injection). */
-const tools = await locateTools();
-const run = tools === undefined ? describe.skip : describe;
+const tools = await requiredMediaTools();
 
 let dir: string;
 let files: FileServer;
 let app: RunningApp;
 
 beforeAll(async () => {
-  if (tools === undefined) return;
   dir = mkdtempSync(join(tmpdir(), 'lastaddon-thumbs-it-'));
   // 75 s d'image mouvante : tranches 0 (2 s), 1 (30 s) et 2 (60 s).
   ffmpegSync(tools.ffmpeg, ['-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=5:d=75', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', join(dir, 'film.mp4')]);
@@ -38,7 +35,7 @@ afterAll(async () => {
   if (dir !== undefined) rmSync(dir, { recursive: true, force: true });
 });
 
-run('miniatures : génération réelle avec ffmpeg', () => {
+describe('miniatures : génération réelle avec ffmpeg', () => {
   it('génère deux miniatures WebP à 30 s d\'intervalle, puis les sert depuis le cache', async () => {
     const token = fullToken();
     const registered = await fetch(`${app.baseUrl}/${token}/lt/thumbs`, {

@@ -96,6 +96,10 @@ jobs:
         working-directory: .
         run: bun install --frozen-lockfile --ignore-scripts
 
+      # Tests média réels (ffmpeg avec chromaprint) : exigés, jamais ignorés. ubuntu-latest ne fournit plus ffmpeg.
+      - name: Installer ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+
       # Suite complète et e2e sur chaque PR comme sur main (≈ 3-4 min) : une PR ne peut pas fusionner
       # en ne testant que les fichiers qu'elle touche, puisque chaque merge part en release.
       - name: Tests (avec couverture)
