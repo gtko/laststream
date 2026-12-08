@@ -91,7 +91,8 @@ export function canPlayProbe(probe: Probe, caps: MediaCaps, opts: PlayOptions = 
   // `audioTracks` (ou le transcodage) permet de l'atteindre.
   if (audios.length >= 2 && opts.preferredLang) {
     const want = audios.findIndex((s) => trackLang(s.language ?? s.lang, s.title) === opts.preferredLang);
-    if (want > 0 && !(opts.audioTracksSupported && audioOk(audios[want]))) return false;
+    const wanted = audios[want];
+    if (want > 0 && wanted && !(opts.audioTracksSupported && audioOk(wanted))) return false;
   }
   return formatOk && streamsOk && !hasSubs;
 }
@@ -99,7 +100,7 @@ export function canPlayProbe(probe: Probe, caps: MediaCaps, opts: PlayOptions = 
 /** Sans probe : extension du fichier + indice de l'addon. */
 export function guessWebPlayable(name: string, notWebReady: boolean): boolean {
   if (notWebReady) return false;
-  const clean = name.split('?')[0].split('#')[0];
+  const [clean = ''] = name.split(/[?#]/);
   return /\.(mp4|m4v|webm)$/i.test(clean);
 }
 

@@ -288,8 +288,8 @@ export function mpvSubtitleTracks(list: readonly MpvTrack[]): SubtitleTrack[] {
 /** Version mpv « 0.39.0 » ≥ « 0.39 » : la syntaxe de `loadfile` change à partir de 0.39. */
 export function mpvVersionAtLeast(version: string, min: string): boolean {
   const p = (v: string): number[] => v.replace(/^mpv\s*/i, '').split('.').slice(0, 2).map((x) => parseInt(x, 10) || 0);
-  const [a0, a1] = p(version);
-  const [b0, b1] = p(min);
+  const [a0 = 0, a1 = 0] = p(version);
+  const [b0 = 0, b1 = 0] = p(min);
   return a0 > b0 || (a0 === b0 && a1 >= b1);
 }
 

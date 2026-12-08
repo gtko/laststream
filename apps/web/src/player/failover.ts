@@ -182,7 +182,7 @@ export class SlowLinkWatch {
       this.runTicks++;
       if (this.runTicks === 1) this.runStart = now;
       else if (this.runTicks === 2) this.episodes.push({ start: this.runStart, end: now });
-      else this.episodes[this.episodes.length - 1].end = now;
+      else { const ep = this.episodes.at(-1); if (ep) ep.end = now; }
     } else {
       this.runTicks = 0;
     }
@@ -240,5 +240,5 @@ export function pickRaceCandidate(
   // La même release chez un autre fournisseur passe avant tout le reste (même fichier : même langue, même lecture navigateur).
   const score = (v: SourceView): number => (sameRelease(v, current) ? 0 : 1000) + (v.hasFrench === current.hasFrench ? 0 : 100) + ease(v) * 10 + (v.status === 'cached' ? 0 : 1);
   const sorted = open.map((v, i) => ({ v, i })).sort((a, b) => score(a.v) - score(b.v) || a.i - b.i);
-  return sorted.length ? sorted[0].v : null;
+  return sorted[0]?.v ?? null;
 }

@@ -154,7 +154,7 @@ const TRAITS: [number, number, boolean][] = [[0, 16, false], [17, 21, false], [2
 /** Points réguliers le long d'un trait : courbe de Catmull-Rom passant par les repères, un point tous les `step` pixels. */
 function along(ps: [number, number][], closed: boolean, step: number): [number, number][] {
   const n = ps.length;
-  const at = (i: number) => (closed ? ps[(i + n) % n] : ps[Math.max(0, Math.min(n - 1, i))]);
+  const at = (i: number): [number, number] => (closed ? ps[(i + n) % n] : ps[Math.max(0, Math.min(n - 1, i))]) ?? [0, 0];
   const dense: [number, number][] = [];
   for (let i = 0; i < (closed ? n : n - 1); i++) {
     const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
@@ -164,13 +164,14 @@ function along(ps: [number, number][], closed: boolean, step: number): [number, 
       dense.push([c(0), c(1)]);
     }
   }
-  dense.push(closed ? ps[0] : ps[n - 1]);
-  const out: [number, number][] = [dense[0]];
+  dense.push(at(closed ? 0 : n - 1));
+  const out: [number, number][] = [];
   let acc = 0;
-  for (let i = 1; i < dense.length; i++) {
-    acc += Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]);
-    if (acc >= step) { out.push(dense[i]); acc = 0; }
-  }
+  dense.forEach((p, i) => {
+    const prev = dense[i - 1];
+    acc += prev ? Math.hypot(p[0] - prev[0], p[1] - prev[1]) : step;
+    if (acc >= step) { out.push(p); acc = 0; }
+  });
   return out;
 }
 
@@ -388,8 +389,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     side.classList.remove('is-cast');
     setFoot(footNote);
     render();
-    if (boxes[sel]) boxes[sel].focus({ preventScroll: true });
-    else focusables()[0]?.focus({ preventScroll: true });
+    (boxes[sel] ?? focusables()[0])?.focus({ preventScroll: true });
   }
 
   /** Filmographie de l'acteur survolé (ou choisi à la télécommande) dans la liste du casting. */
@@ -763,7 +763,8 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       const c = f.person ? f.match.candidates.find((x) => x.person === f.person) : f.match.candidates[0];
       return { ...frac(f.match.box), name: f.person ? f.person.name : '', pct: c ? c.likeness : 0 };
     });
-    const face = list[sel] ? frac(list[sel].match.box) : null;
+    const chosen = list[sel];
+    const face = chosen ? frac(chosen.match.box) : null;
     void h.askAi({ image: aiImage(shot), local, face }).then((a) => {
       if (sheet !== mine) return;
       content.replaceChildren(...aiAnswer(a));
@@ -826,8 +827,7 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
         el('span', '', tr('Visage {n} sur {total}', { n: sel + 1, total: list.length })),
         button('lp-who-step', '›', () => select(sel + 1)),
       );
-      nav.querySelectorAll('button')[0].setAttribute('aria-label', tr('Visage précédent'));
-      nav.querySelectorAll('button')[1].setAttribute('aria-label', tr('Visage suivant'));
+      nav.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-label', i ? tr('Visage suivant') : tr('Visage précédent')));
       body.append(nav);
     }
     const others = f.match.candidates.filter((c) => c.person !== f.person);
@@ -998,14 +998,13 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       const at = items.indexOf(from as HTMLElement);
       const next = at < 0 ? (e.key === 'ArrowDown' ? 0 : items.length - 1) : (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
       let target = items[next];
-      if (onLater && target.classList.contains('lp-who-work')) target = target.parentElement!.querySelector<HTMLElement>('.lp-who-later') || target;
-      target.focus({ preventScroll: true });
-      target.scrollIntoView?.({ block: 'nearest' });
+      if (target && onLater && target.classList.contains('lp-who-work')) target = target.parentElement!.querySelector<HTMLElement>('.lp-who-later') || target;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView?.({ block: 'nearest' });
       return true;
     }
     if ((e.key === 'Enter' || e.key === 'OK') && !inLayer) {
-      if (boxes[sel]) boxes[sel].focus({ preventScroll: true });
-      else focusables()[0]?.focus({ preventScroll: true });
+      (boxes[sel] ?? focusables()[0])?.focus({ preventScroll: true });
       return true;
     }
     return false;

@@ -26,13 +26,14 @@ export interface CueSubs {
 function overlapping(cues: readonly Cue[], shift: number, a: number, b: number): Cue[] {
   let lo = 0;
   let hi = cues.length;
-  while (lo < hi) { const mid = (lo + hi) >> 1; if (cues[mid].start + shift < a - 30) lo = mid + 1; else hi = mid; }
+  while (lo < hi) { const mid = (lo + hi) >> 1; if ((cues[mid]?.start ?? Infinity) + shift < a - 30) lo = mid + 1; else hi = mid; }
   const out: Cue[] = [];
-  for (let i = lo; i < cues.length && cues[i].start + shift < b; i++) {
-    const s = cues[i].start + shift;
-    const e = cues[i].end + shift;
+  for (const cue of cues.slice(lo)) {
+    const s = cue.start + shift;
+    if (s >= b) break;
+    const e = cue.end + shift;
     const ov = Math.min(b, e) - Math.max(a, s);
-    if (ov > 0 && ov >= 0.4 * Math.min(b - a, e - s)) out.push(cues[i]);
+    if (ov > 0 && ov >= 0.4 * Math.min(b - a, e - s)) out.push(cue);
   }
   return out;
 }

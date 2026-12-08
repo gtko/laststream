@@ -10,7 +10,7 @@ const strip = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '').
 export function variantOf(title: string | undefined | null): string {
   const t = strip(title ?? '');
   const m = /\b(vff|vfq|vfi|vf|truefrench|vo|vostfr)\b/.exec(t);
-  return m ? m[1].toUpperCase().replace('TRUEFRENCH', 'VF') : '';
+  return (m?.[1] ?? '').toUpperCase().replace('TRUEFRENCH', 'VF');
 }
 
 interface AudioItem {

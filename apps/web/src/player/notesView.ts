@@ -46,8 +46,7 @@ function cardOf(notes: readonly Note[], clock: string): HTMLElement {
 }
 
 /** Libellé accessible d'un marqueur : heure et contenu de la première note du groupe. */
-function labelOf(notes: readonly Note[], clock: string): string {
-  const first = notes[0];
+function labelOf(first: Note, notes: readonly Note[], clock: string): string {
   if (notes.length === 1) return tr('Réaction de {name} à {clock} : {body}', { name: first.author.handle.name, clock, body: first.body });
   return tr('{length} réactions à {clock}, la première de {name}', { length: notes.length, clock, name: first.author.handle.name });
 }
@@ -66,15 +65,14 @@ const editable = (own: OwnNotes, notes: readonly Note[]): Note[] => notes.filter
  * Si le groupe contient des notes du profil actif, ce même clic ouvre aussi le menu Modifier / Supprimer ; les notes des
  * autres gardent l'aperçu seul.
  */
-function markerOf(c: NoteCluster, onSeek: (pos: number) => void, own?: OwnNotes): HTMLButtonElement {
-  const first = c.notes[0];
+function markerOf(first: Note, c: NoteCluster, onSeek: (pos: number) => void, own?: OwnNotes): HTMLButtonElement {
   const clock = formatClock(first.pos);
   const mine = own ? editable(own, c.notes) : [];
   const b = el('button', 'lp-note' + (c.pct < 12 ? ' is-left' : c.pct > 88 ? ' is-right' : '') + (c.notes.length > 1 ? ' is-multi' : ''));
   b.type = 'button';
   b.style.left = c.pct.toFixed(3) + '%';
   b.dataset.pos = String(first.pos);
-  b.dataset.label = labelOf(c.notes, clock);
+  b.dataset.label = labelOf(first, c.notes, clock);
   b.dataset.futureLabel = tr('Réaction à venir à {clock}', { clock });
   b.setAttribute('aria-label', b.dataset.label);
   b.append(dotOf(first, 'lp-note-dot'));
@@ -112,7 +110,7 @@ export function nearestMarker(markers: readonly HTMLElement[], pos: string): HTM
 
 /** Remplace les marqueurs du conteneur (la couche `.lp-notes` de la piste) par ceux des groupes donnés. */
 export function renderNoteMarkers(container: HTMLElement, clusters: readonly NoteCluster[], onSeek: (pos: number) => void, own?: OwnNotes): void {
-  container.replaceChildren(...clusters.map((c) => markerOf(c, onSeek, own)));
+  container.replaceChildren(...clusters.flatMap((c) => (c.notes[0] ? [markerOf(c.notes[0], c, onSeek, own)] : [])));
 }
 
 /**
