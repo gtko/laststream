@@ -89,5 +89,10 @@ describe('carte des notifications push', () => {
     await settle();
     expect(testButton()).toBeNull();
     expect(message()).toMatch(/n’est plus abonné/);
+    await mod.mountPushCard();
+    push.test.mockResolvedValueOnce('error');
+    testButton()?.click();
+    await settle();
+    expect(message()).toMatch(/Impossible pour le moment/);
   });
 });

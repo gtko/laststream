@@ -216,3 +216,33 @@ describe('notifications push de l’app Android (FCM)', () => {
     expect(await push.pushStateHere('p1')).toBe(false);
   });
 });
+
+describe('cas limites (navigateur)', () => {
+  it('stockage local inaccessible : rien n’est retenu, rien ne plante', async () => {
+    const push = await import('../src/data/push');
+    const desc = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => { throw new Error('bloqué'); } });
+    try {
+      expect(await push.enablePush('p1')).toBe(true);
+      expect(push.pushOnHere('p1')).toBe(false);
+    } finally {
+      if (desc) Object.defineProperty(globalThis, 'localStorage', desc);
+    }
+  });
+
+  it('service worker introuvable, et aucune voie : rien à retirer côté serveur', async () => {
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { getRegistration: async () => undefined, register: async () => undefined, ready: Promise.resolve(registration) },
+    });
+    let push = await import('../src/data/push');
+    expect(await push.enablePush('p1')).toBe('unsupported');
+    vi.resetModules();
+    vi.stubGlobal('__TAURI_INTERNALS__', {});
+    push = await import('../src/data/push');
+    localStorage.setItem('ls.push.on.p1', '1');
+    await push.disablePush('p1');
+    expect(calls.some((c) => c.path.endsWith('/remove'))).toBe(false);
+    expect(push.pushOnHere('p1')).toBe(false);
+  });
+});
