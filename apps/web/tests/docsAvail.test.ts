@@ -1,0 +1,140 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { CACHE_NO_MS, CACHE_OLD_NO_MS, isOldRelease, clearDocsAvailMemory, docVerdict, filterDocsAvailable, keylessStreamUrl, MAX_PARALLEL, type DocsAvailDeps } from '../src/data/docsAvail';
+import type { StreamsResult } from '../src/data/sources';
+
+function memStore(): Pick<Storage, 'getItem' | 'setItem'> & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => { data.set(k, v); } };
+}
+
+function deps(over: Partial<DocsAvailDeps> & { results?: Record<string, StreamsResult> } = {}): DocsAvailDeps & { calls: string[] } {
+  const calls: string[] = [];
+  const results = over.results ?? {};
+  return {
+    calls,
+    imdbOf: async (_t, id) => `tt${id}`,
+    streams: async (_t, imdb) => { calls.push(imdb); return results[imdb] ?? { streams: [], pending: [] }; },
+    status: async () => ({ pending: [], count: 0 }),
+    device: async () => 0,
+    wait: async () => {},
+    now: () => 1_000_000_000,
+    store: memStore(),
+    ...over,
+  };
+}
+
+const item = (id: number) => ({ type: 'movie' as const, id, key: `movie:${id}` });
+const one = { streams: [{ name: 'x' }], pending: [] };
+
+beforeEach(() => clearDocsAvailMemory());
+
+describe('keylessStreamUrl', () => {
+  it('retire les clés de débrideur d’une configuration Torrentio', () => {
+    expect(keylessStreamUrl('https://torrentio.strem.fun/providers=yts,eztv|language=french|alldebrid=AbCdEf1234567890XyZ/stream/movie/tt123.json'))
+      .toBe('https://torrentio.strem.fun/providers=yts,eztv%7Clanguage=french/stream/movie/tt123.json');
+    expect(keylessStreamUrl('https://torrentio.strem.fun/realdebrid=ABCDEFGHIJKLMNOPQRSTUVWXYZ12/stream/movie/tt1.json'))
+      .toBe('https://torrentio.strem.fun/stream/movie/tt1.json');
+  });
+
+  it('refuse une configuration opaque, un jeton inconnu ou des paramètres de requête', () => {
+    expect(keylessStreamUrl('https://comet.example/eyJkZWJyaWRBcGlLZXkiOiJhYmMifQ/stream/movie/tt1.json')).toBeNull();
+    expect(keylessStreamUrl('https://x.example/apikey=AbCdEf1234567890XyZ12345/stream/movie/tt1.json')).toBeNull();
+    expect(keylessStreamUrl('https://x.example/stream/movie/tt1.json?key=1')).toBeNull();
+    expect(keylessStreamUrl('pas une url')).toBeNull();
+  });
+
+  it('garde une adresse sans configuration', () => {
+    expect(keylessStreamUrl('https://addon.example/stream/series/tt1%3A1%3A1.json')).toBe('https://addon.example/stream/series/tt1%3A1%3A1.json');
+  });
+});
+
+describe('docVerdict', () => {
+  it('disponible dès qu’un flux revient, et mémorisé', async () => {
+    const d = deps({ results: { tt1: one } });
+    expect(await docVerdict('movie', 1, d)).toBe('yes');
+    clearDocsAvailMemory();
+    expect(await docVerdict('movie', 1, d)).toBe('yes');
+    expect(d.calls).toEqual(['tt1']);
+  });
+
+  it('absent revérifié après 24 h', async () => {
+    let now = 1_000_000_000;
+    const d = deps({ now: () => now });
+    expect(await docVerdict('movie', 2, d)).toBe('no');
+    now += CACHE_NO_MS + 1;
+    clearDocsAvailMemory();
+    await docVerdict('movie', 2, d);
+    expect(d.calls).toEqual(['tt2', 'tt2']);
+  });
+
+  it('titre sorti depuis plus de 6 mois : absent gardé 30 jours, disponible 3 mois', async () => {
+    let now = Date.parse('2026-12-07');
+    const d = deps({ now: () => now, results: { tt8: one } });
+    expect(await docVerdict('movie', 7, d, '2020-01-01')).toBe('no');
+    expect(await docVerdict('movie', 8, d, '2020-01-01')).toBe('yes');
+    now += CACHE_OLD_NO_MS - 1000;
+    clearDocsAvailMemory();
+    await docVerdict('movie', 7, d, '2020-01-01');
+    expect(d.calls).toEqual(['tt7', 'tt8']);
+    now += 2000;
+    clearDocsAvailMemory();
+    await docVerdict('movie', 7, d, '2020-01-01');
+    await docVerdict('movie', 8, d, '2020-01-01');
+    expect(d.calls).toEqual(['tt7', 'tt8', 'tt7']);
+  });
+
+  it('ancienneté : plus de 6 mois après la sortie, date inconnue comptée récente', () => {
+    const now = Date.parse('2026-12-07');
+    expect(isOldRelease('2026-05-01', now)).toBe(true);
+    expect(isOldRelease('2026-10-01', now)).toBe(false);
+    expect(isOldRelease(undefined, now)).toBe(false);
+    expect(isOldRelease('n/a', now)).toBe(false);
+  });
+
+  it('interroge depuis l’appareil seulement les adresses sans clé', async () => {
+    const seen: string[][] = [];
+    const d = deps({
+      results: { tt3: { streams: [], pending: [], deviceFetch: [
+        { addonId: 'Torrentio', url: 'https://torrentio.strem.fun/alldebrid=AbCdEf1234567890XyZ/stream/movie/tt3.json' },
+        { addonId: 'Comet', url: 'https://comet.example/eyJkZWJyaWRBcGlLZXkiOiJhYmMifQ/stream/movie/tt3.json' },
+      ] } },
+      device: async (targets) => { seen.push(targets.map((t) => t.url)); return 2; },
+    });
+    expect(await docVerdict('movie', 3, d)).toBe('yes');
+    expect(seen).toEqual([['https://torrentio.strem.fun/stream/movie/tt3.json']]);
+  });
+
+  it('recherche lente : repasse voir l’état, incertain non mémorisé', async () => {
+    const d = deps({ results: { tt4: { streams: [], pending: ['slow'] } }, status: async () => ({ pending: ['slow'], count: 0 }) });
+    expect(await docVerdict('movie', 4, d)).toBe('unknown');
+    const ok = deps({ results: { tt5: { streams: [], pending: ['slow'] } }, status: async () => ({ pending: [], count: 3 }) });
+    expect(await docVerdict('movie', 5, ok)).toBe('yes');
+  });
+
+  it('sans identifiant IMDb : absent', async () => {
+    expect(await docVerdict('movie', 6, deps({ imdbOf: async () => null }))).toBe('no');
+  });
+});
+
+describe('filterDocsAvailable', () => {
+  it('garde l’ordre et s’arrête une fois assez de titres confirmés', async () => {
+    const d = deps({ results: { tt1: one, tt3: one, tt4: one, tt5: one } });
+    const out = await filterDocsAvailable([1, 2, 3, 4, 5, 6, 7, 8].map(item), 2, d);
+    expect(out.map((i) => i.id)).toEqual([1, 3]);
+    expect(d.calls.length).toBe(MAX_PARALLEL);
+  });
+
+  it('serveur injoignable : rien n’est masqué', async () => {
+    const d = deps({ streams: async () => { throw new Error('offline'); } });
+    const out = await filterDocsAvailable([1, 2].map(item), 5, d);
+    expect(out.map((i) => i.id)).toEqual([1, 2]);
+  });
+
+  it('ne lance jamais plus de MAX_PARALLEL vérifications à la fois', async () => {
+    let live = 0;
+    let peak = 0;
+    const d = deps({ streams: async () => { live += 1; peak = Math.max(peak, live); await new Promise((r) => setTimeout(r, 5)); live -= 1; return one; } });
+    await Promise.all([filterDocsAvailable([1, 2, 3].map(item), 3, d), filterDocsAvailable([4, 5, 6].map(item), 3, d)]);
+    expect(peak).toBeLessThanOrEqual(MAX_PARALLEL);
+  });
+});
