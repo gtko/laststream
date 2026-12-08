@@ -24,7 +24,24 @@ export function continueSig(p) {
 const endedSigs = new Set();
 export const isSeriesEnded = (p) => endedSigs.has(continueSig(p));
 
+/** Vidéo YouTube commencée (espace Streaming) : miniature, chaîne, temps restant ; s'ouvre dans le lecteur YouTube. */
+function videoContinueHTML(p) {
+  const pct = Math.max(0, Math.min(100, Math.round((p.position / p.duration) * 100)));
+  const left = Math.max(1, Math.round((p.duration - p.position) / 60));
+  const restTxt = 'reste ' + (left >= 60 ? fmtMin(left) : tr('{left} min', { left }));
+  return '<div role="button" tabindex="0" class="card tile tile-land cont-card cont-yt" data-tile="' + esc(p.key) + '" data-resume="' + esc(p.key) + '" data-next="" data-season="" data-episode=""' +
+    ' data-sig="' + esc(continueSig(p)) + '" aria-label="' + esc(tr('Reprendre {title}', { title: p.title }) + (p.channel ? ', ' + p.channel : '') + tr(', reste {left} min', { left })) + '">' +
+    '<span class="card-media"><img class="cont-img" src="https://i.ytimg.com/vi/' + esc(p.id) + '/hqdefault.jpg" alt="" loading="lazy" decoding="async">' +
+    '<span class="cont-shade" aria-hidden="true"></span><span class="cont-src" aria-hidden="true">YouTube</span>' +
+    '<span class="cont-play" aria-hidden="true">' + ICON.play + '</span>' +
+    '<span class="cont-info"><span class="cont-name cont-name-yt">' + esc(p.title) + '</span>' +
+    '<span class="cont-code">' + esc(p.channel || 'YouTube') + '</span><span class="cont-left">' + esc(restTxt) + '</span></span>' +
+    removeButtonHTML(p.key, p.title) +
+    '<span class="progress" aria-hidden="true"><span style="width:' + pct + '%"></span></span></span></div>';
+}
+
 export function continueCardHTML(p) {
+  if (p.kind === 'yt') return videoContinueHTML(p);
   const sig = continueSig(p);
   const raw = { id: p.id, poster_path: p.poster, backdrop_path: p.backdrop || '' };
   raw[p.type === 'tv' ? 'name' : 'title'] = p.title;
@@ -134,7 +151,7 @@ function removeCard(card) {
 /** Complète les cartes affichées : épisode en cours, visuel, logo, « Nouveau ». */
 export function hydrateContinue(root) {
   if (!root) return;
-  root.querySelectorAll('.cont-card').forEach((c) => { if (!c.dataset.hyd) { c.dataset.hyd = '1'; hydrateCard(c); } });
+  root.querySelectorAll('.cont-card:not(.cont-yt)').forEach((c) => { if (!c.dataset.hyd) { c.dataset.hyd = '1'; hydrateCard(c); } });
 }
 
 /** Reprend la lecture à la position enregistrée, sans passer par le tiroir de sources quand une source convient. */
@@ -156,5 +173,7 @@ document.addEventListener('click', (e) => {
   if (!card) return;
   e.preventDefault();
   e.stopPropagation();
+  const key = card.dataset.resume || '';
+  if (key.startsWith('yt:')) { location.hash = '#/video/yt/' + key.slice(3); return; }
   resumeCard(card);
 }, true);

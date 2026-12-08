@@ -1,8 +1,8 @@
 /* Espace « Streaming » (barre du haut, flag « youtube-twitch ») : les chaînes YouTube et Twitch suivies, présentées comme
  * une télé. Onglets : Pour toi (#/streaming), En direct (/live), Vidéos (/videos), Mes chaînes (#/chaines, page.js),
  * À regarder plus tard (/plus-tard). Tout se lit dans les lecteurs officiels (page.js) : aucun relais serveur. */
-import { avatarHTML, laterCardHTML, liveCardHTML, videoCardHTML } from './cards.js';
-import { getChannels, getLaterVideos, loadChannels, loadFeed, onChannelsChange } from '../../data/channels';
+import { avatarHTML, laterCardHTML, liveCardHTML, paintAvatars, videoCardHTML } from './cards.js';
+import { getChannels, getLaterVideos, loadAvatars, loadChannels, loadFeed, onChannelsChange } from '../../data/channels';
 import { intlLocale, t as tr } from '../../i18n';
 import { detailEl } from '../dom.js';
 import { topBar } from '../fragments.js';
@@ -120,7 +120,11 @@ export function showStreaming(tab, tvChannels) {
     });
   };
   paint(true);
-  void loadChannels().then(() => refresh(false));
+  void loadChannels().then(() => {
+    refresh(false);
+    // Images des chaînes : demandées une fois, ajoutées aux pastilles déjà affichées.
+    void loadAvatars().then((got) => { if (got && detailEl.querySelector('.st-page')) paintAvatars(detailEl); });
+  });
   const unsub = onChannelsChange(() => refresh(true));
   return () => { token++; unsub(); };
 }

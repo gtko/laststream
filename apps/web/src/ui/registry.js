@@ -29,7 +29,7 @@ const AHEAD_PX = 700; // environ deux rangées d'avance
 const probes = new Map();
 
 /** Vérifie une fois (avec une valeur impossible) que lastAddon applique bien le paramètre ; sinon la rangée est masquée. */
-function supports(param) {
+export function supports(param) {
   const spec = PROBES[param];
   if (!spec) return Promise.resolve(true); // paramètre historique de la liste blanche
   if (!probes.has(param)) {

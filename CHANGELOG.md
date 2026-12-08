@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.0.155 – 2026-12-08
+
+- CI : les 10 concepts « code IA clean » vérifiés en règles déterministes (#184) — @gtko
+
+## v1.0.154 – 2026-12-08
+
+- Frise « Au cinéma » : retirer les vieux films (#186) — @gtko
+
+## v1.0.153 – 2026-12-08
+
+- Recherche : tous les films d'un studio (Disney, Pixar…) et IA en grandes jaquettes (#178) — @gtko
+
+## v1.0.152 – 2026-12-07
+
+- Lecteur : retirer la courbe de rythme au-dessus de la barre (#180) — @gtko
+
 ## v1.0.151 – 2026-12-07
 
 - Espace TV façon télé connectée et espace Streaming dans le menu (#182) — @gtko

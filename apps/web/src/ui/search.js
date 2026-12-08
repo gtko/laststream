@@ -28,6 +28,8 @@ import { getLocale, t as tr, tn } from '../i18n';
 import { dialogClock, looksLikeQuote } from '@laststream/protocol/dialog';
 import { playAt } from '../data/watchWith';
 import { playBest } from '../player/sessionLoader.js';
+import { supports } from './registry.js';
+import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio.js';
 
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;
@@ -131,8 +133,98 @@ async function run(raw) {
   if (wantsDescribe(s) || s.quote === 'loading') s.ai = 'loading';
   if (s.done && !s.media.length && !s.people.length && !s.ai && !s.quote) { paintNone(s); return; }
   paintSession(s);
+  if (!s.quote) void loadStudio(s);
   const described = s.ai ? loadDescribe(s) : Promise.resolve([]);
   if (s.quote === 'loading') void described.then((items) => loadQuote(s, items));
+}
+
+// ---------- Films d'un studio (« disney », « pixar », « ghibli »…) ----------
+
+/** Pages TMDB lues au départ pour la section studio (20 films par page). */
+const STUDIO_FIRST_PAGES = 2;
+
+/** Ajoute la page suivante des films du studio (disponibles, sans genre banni, sans doublon). */
+async function studioNext(st) {
+  const page = st.page + 1;
+  const json = await tmdb('discover/movie', studioParams(st.ids, page));
+  st.page = page;
+  st.done = page >= Math.min(Number(json.total_pages) || 1, 500);
+  const fresh = (json.results || []).filter((r) => r && r.id != null && !st.seen.has(r.id) && st.seen.add(r.id)).map((r) => ({ ...r, media_type: 'movie' }));
+  const items = await filterAvailable(filterResults(fresh, isKidProfile()).map((r) => register(toItem(r, 'movie'))));
+  st.items.push(...items.filter((it) => !isBannedGenre(it)));
+}
+
+/**
+ * Cherche si la requête est un studio et, si oui, ajoute la section « Films {studio} » au-dessus des groupes.
+ * Silencieux en cas d'échec : la recherche classique reste affichée telle quelle.
+ */
+async function loadStudio(s) {
+  let st = null;
+  try {
+    if (!(await supports('with_companies'))) return;
+    const found = await findStudio(s.q, tmdb);
+    if (!found || !isLive(s)) return;
+    st = { ...found, items: [], seen: new Set(), page: 0, done: false, lots: 0, loading: false, failed: false };
+    for (let i = 0; i < STUDIO_FIRST_PAGES && !st.done; i += 1) await studioNext(st);
+  } catch (_) {
+    return;
+  }
+  if (!isLive(s) || st.items.length < STUDIO_MIN_FILMS) return;
+  s.studio = st;
+  const slot = detailEl.querySelector('#srch-studio');
+  // Page « aucun résultat » déjà affichée : elle est redessinée avec la section studio.
+  if (!slot) { if (s.ai !== 'loading') paintSession(s); return; }
+  slot.innerHTML = studioHtml(s); // eslint-disable-line laststream/no-html-sink -- titres TMDB échappés par posterCard/esc
+  observeTiles(slot);
+}
+
+const studioLimit = (s) => sectionLimit('movie', s.filter, s.studio.lots);
+
+/** Section « Films {studio} » : grille des films produits, avec son propre « Charger plus ». Vue Tout et Films seulement. */
+function studioHtml(s) {
+  const st = s.studio;
+  if (!st || (s.filter !== 'all' && s.filter !== 'movie')) return '';
+  const limit = studioLimit(s);
+  let more = '';
+  if (hasMore(st.items.length, limit, st.done)) {
+    const label = st.loading ? tr('Chargement…') : st.failed ? tr('Réessayer') : moreLabel(st.items.length, limit, st.done);
+    more = '<div class="srch-more" data-nav><button type="button" class="btn btn-ghost srch-more-btn" data-studio-more' +
+      (st.loading ? ' aria-disabled="true" aria-busy="true"' : '') + '>' + esc(label) + '</button></div>';
+  }
+  return '<section class="srch-group srch-studio" aria-labelledby="srch-h-studio">' +
+    '<h2 class="row-title" id="srch-h-studio">' + esc(tr('Films {studio}', { studio: st.name })) + '</h2>' +
+    '<p class="srch-ai-note">' + esc(tr('Tous les films produits par les studios {studio}, les plus regardés d’abord.', { studio: st.name })) + '</p>' +
+    '<div class="srch-grid" id="srch-grid-studio" data-nav>' + st.items.slice(0, limit).map((it) => posterCard(it)).join('') + '</div>' + more + '</section>';
+}
+
+/** « Charger plus » de la section studio : lot suivant, après avoir chargé les pages manquantes. */
+async function showMoreStudio(keyboard) {
+  const s = session;
+  const st = s && s.studio;
+  if (!st || st.loading || !isLive(s)) return;
+  st.failed = false;
+  const prev = Math.min(st.items.length, studioLimit(s));
+  const next = sectionLimit('movie', s.filter, st.lots + 1);
+  const slot = () => detailEl.querySelector('#srch-studio');
+  if (needsMore(st.items.length, next, st.done)) {
+    st.loading = true;
+    if (slot()) slot().innerHTML = studioHtml(s); // eslint-disable-line laststream/no-html-sink -- titres échappés
+    try {
+      for (let i = 0; i < MAX_PAGES_PER_CLICK && needsMore(st.items.length, next, st.done); i += 1) await studioNext(st);
+    } catch (_) {
+      st.failed = true;
+    }
+    st.loading = false;
+    if (!isLive(s) || s.studio !== st) return;
+  }
+  if (!st.failed) st.lots += 1;
+  const el = slot();
+  if (!el) return;
+  el.innerHTML = studioHtml(s); // eslint-disable-line laststream/no-html-sink -- titres échappés
+  observeTiles(el);
+  const fresh = el.querySelector('#srch-grid-studio') && el.querySelector('#srch-grid-studio').children[prev];
+  const target = (fresh && (fresh.matches('[tabindex], button, a[href]') ? fresh : fresh.querySelector('[tabindex], button, a[href]'))) || el.querySelector('[data-studio-more]');
+  if (target) target.focus({ preventScroll: !keyboard });
 }
 
 // ---------- Recherche en langage naturel (LAST-1689) ----------
@@ -158,7 +250,7 @@ function aiLoadingHtml() {
     '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' +
     '<h2 class="row-title" id="srch-ai-h">' + tr('Je cherche d’après ta description…') + '</h2></div>' +
     '<p class="srch-ai-note">' + tr('Quelques secondes, l’IA lit ta phrase et retrouve les titres qui correspondent.') + '</p>' +
-    '<ul class="srch-ai-list">' + Array.from({ length: 3 }, () => '<li><span class="sk srch-ai-sk"></span></li>').join('') + '</ul></section>';
+    '<div class="srch-grid">' + Array.from({ length: 6 }, () => '<span class="sk sk-card"></span>').join('') + '</div></section>';
 }
 
 /**
@@ -209,11 +301,12 @@ async function loadDescribe(s) {
   if (!isLive(s)) return items;
   s.ai = failed ? 'error' : items;
   s.aiError = failed;
-  if (!failed && !items.length && s.done && !s.media.length && !s.people.length && !s.quote) { paintNone(s); return items; }
+  if (!failed && !items.length && s.done && !s.media.length && !s.people.length && !s.quote && !s.studio) { paintNone(s); return items; }
   // Seule la section IA était affichée (aucun résultat classique) : la page entière est redessinée.
   if (!aiSlot()) { paintSession(s); return items; }
   // eslint-disable-next-line laststream/no-html-sink -- textes de l'IA et de TMDB échappés par esc() (describeHtml)
   aiSlot().innerHTML = aiHtml(s);
+  observeTiles(aiSlot());
   if (items.length) setStatus(tn(items.length, '{n} titre trouvé d’après ta description', '{n} titres trouvés d’après ta description'));
   else if (failed) setStatus(tr('La recherche par description n’a pas répondu'));
   return items;
@@ -335,23 +428,12 @@ async function describeItems(query, prepare) {
   return prepare(Array.isArray(json && json.items) ? json.items : []);
 }
 
-/** Une suggestion : affiche, titre, type et année, puis ce qui correspond à la description. */
-function aiItemHtml(it) {
-  const meta = [it.type === 'tv' ? tr('Série') : tr('Film'), it.year].filter(Boolean).join(' · ');
-  const poster = it.poster || '';
-  return '<li><button type="button" class="srch-ai-item" data-open="' + esc(it.key) + '">' +
-    '<span class="srch-ai-poster' + (poster ? '' : ' no-img') + '">' + (poster ? '<img src="' + esc(poster) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>' +
-    '<span class="srch-ai-text"><span class="srch-ai-name">' + esc(it.name) + '</span>' +
-    '<span class="srch-ai-meta">' + esc(meta) + '</span>' +
-    (it.reason ? '<span class="srch-ai-why">' + esc(it.reason) + '</span>' : '') + '</span></button></li>';
-}
-
-/** Section « D'après ta description » : liste des titres, du plus probable au moins probable. */
+/** Section « D'après ta description » : grande jaquette de chaque titre, comme les autres résultats, du plus probable au moins probable. */
 function describeHtml(items) {
   return '<section class="srch-ai" aria-labelledby="srch-ai-h">' +
     '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' +
     '<h2 class="row-title" id="srch-ai-h">' + tr('D’après ta description') + '</h2></div>' +
-    '<ul class="srch-ai-list" data-nav>' + items.map(aiItemHtml).join('') + '</ul></section>';
+    '<div class="srch-grid" data-nav>' + items.map((it) => posterCard(it)).join('') + '</div></section>';
 }
 
 // ---------- Réplique citée (LAST-1723) ----------
@@ -383,7 +465,7 @@ async function loadQuote(s, described = []) {
   }
   if (!isLive(s)) return;
   s.quote = found;
-  if (!found && s.shown && s.done && !s.media.length && !s.people.length && !(Array.isArray(s.ai) && s.ai.length) && s.ai !== 'loading') { paintNone(s); return; }
+  if (!found && s.shown && s.done && !s.media.length && !s.people.length && !(Array.isArray(s.ai) && s.ai.length) && s.ai !== 'loading' && !s.studio) { paintNone(s); return; }
   const slot = detailEl.querySelector('#srch-quote');
   // eslint-disable-next-line laststream/no-html-sink -- textes de l'IA, des sous-titres et de TMDB échappés par esc() (quoteHtml)
   if (slot) slot.innerHTML = quoteHtml(s);
@@ -514,13 +596,13 @@ function groupsHtml(s) {
     else if (s.filter !== 'all' || !s.done) h += groupHtml(k, emptyMsg(s), s);
   }
   if (s.filter === 'all' && s.done && !gridItems(s).length) h += emptyMsg(s);
-  return h + peopleHtml(s);
+  return '<div id="srch-studio">' + studioHtml(s) + '</div>' + h + peopleHtml(s);
 }
 
 function bodyHtml(s) {
   const slot = '<div class="srch-ai-slot" id="srch-quote">' + quoteHtml(s) + '</div><div class="srch-ai-slot" id="srch-ai">' + aiHtml(s) + '</div>';
   // Aucun résultat classique : seules les sections IA s'affichent (sans filtres à zéro ni groupes vides).
-  if ((s.ai || s.quote) && s.done && !s.media.length && !s.people.length) return slot;
+  if ((s.ai || s.quote || s.studio) && s.done && !s.media.length && !s.people.length) return slot + '<div id="srch-studio">' + studioHtml(s) + '</div>';
   return slot + '<div class="srch-top" id="srch-top">' + topHtml(s) + '</div>' +
     '<div class="srch-groups" id="srch-groups">' + groupsHtml(s) + '</div>';
 }
@@ -754,6 +836,7 @@ detailEl.addEventListener('click', (e) => {
   }
   const qp = t.closest('[data-quote-play]');
   if (qp && detailEl.contains(qp)) { playQuote(qp); return; }
+  if (t.closest('[data-studio-more]')) { showMoreStudio(e.detail === 0); return; }
   const more = t.closest('[data-more]');
   if (more && detailEl.contains(more)) { showMore(more.dataset.more, e.detail === 0); return; }
   if (t.closest('[data-search-retry]')) { session = null; run(state.searchQ); }

@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import {
   assertExactRatchet,
@@ -16,21 +15,7 @@ import {
   resolveRelativeImport,
   walkFiles,
 } from './helpers.mjs';
-
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const JS_TS_EXTS = ['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs', '.cts', '.cjs'];
-
-const fileCache = new Map();
-
-/** @param {string} relPath */
-function readRepoFile(relPath) {
-  let content = fileCache.get(relPath);
-  if (content === undefined) {
-    content = fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
-    fileCache.set(relPath, content);
-  }
-  return content;
-}
+import { JS_TS_EXTS, REPO_ROOT, listRatchet, readRepoFile } from './repo.mjs';
 
 // ============================================================================
 // 1. services/core — Zéro process.env hors services/core/src/platform/node/env.ts
@@ -57,16 +42,6 @@ test('guard 1: services/core has zero process.env outside platform/node/env.ts',
 // ============================================================================
 // 2. services/core — Frontière node:fs / node:child_process / node:http hors src/platform/node/
 // ============================================================================
-const CORE_NODE_BUILTINS_BASELINE = [
-  'services/core/src/anime/mapping.ts',
-  'services/core/src/lt/detect/proc.ts',
-  'services/core/src/lt/detect/proxy.ts',
-  'services/core/src/lt/detect/tools.ts',
-  'services/core/src/lt/thumbs/cache.ts',
-  'services/core/src/lt/thumbs/service.ts',
-  'services/core/src/server.ts',
-];
-
 test('guard 2: services/core node:fs / node:child_process / node:http ratchet outside platform/node/', () => {
   const FORBIDDEN_MODULES = ['fs', 'fs/promises', 'child_process', 'http'];
   const files = walkFiles(REPO_ROOT, 'services/core/src', { extensions: JS_TS_EXTS });
@@ -80,43 +55,12 @@ test('guard 2: services/core node:fs / node:child_process / node:http ratchet ou
     }
   }
 
-  assertExactRatchet({
-    label: 'services/core node:fs/child_process/http outside platform/node/',
-    actual: violations,
-    baseline: CORE_NODE_BUILTINS_BASELINE,
-  });
+  listRatchet('core-node-builtins', 'services/core node:fs/child_process/http outside platform/node/', violations);
 });
 
 // ============================================================================
 // 3. apps/web — Frontière src/ui/ et cycles statiques inter-domaines (Tarjan SCC)
 // ============================================================================
-const WEB_NON_UI_IMPORTING_UI_BASELINE = [
-  'apps/web/src/main.js',
-  'apps/web/src/player/externalScreen.js',
-  'apps/web/src/player/panels.js',
-  'apps/web/src/player/session.js',
-  'apps/web/src/player/sessionActions.js',
-  'apps/web/src/player/sessionCast.js',
-  'apps/web/src/player/sessionClose.js',
-  'apps/web/src/player/sessionLoader.js',
-  'apps/web/src/player/sessionMusic.js',
-  'apps/web/src/player/sessionOpen.js',
-  'apps/web/src/player/sessionPicture.js',
-  'apps/web/src/player/sessionSocial.js',
-  'apps/web/src/player/sessionState.js',
-  'apps/web/src/player/sessionTick.js',
-  'apps/web/src/player/sessionUi.js',
-  'apps/web/src/player/sessionWho.js',
-  'apps/web/src/player/ui.js',
-  'apps/web/src/remote/screen.ts',
-  'apps/web/src/sources/picker.js',
-];
-
-const WEB_INTER_DOMAIN_SCC_BASELINE = [
-  'data <-> player :: apps/web/src/data/auth.ts, apps/web/src/data/eveningsStore.ts, apps/web/src/data/socialHttp.ts, apps/web/src/data/socialLive.ts, apps/web/src/data/socialStore.ts, apps/web/src/data/socialV2Api.ts, apps/web/src/data/socialV3Api.ts, apps/web/src/player/presenceV2.ts',
-  'player <-> sources :: apps/web/src/player/native.ts, apps/web/src/player/server.ts, apps/web/src/player/tracks.ts, apps/web/src/sources/direct.ts, apps/web/src/sources/info.ts',
-];
-
 let cachedWebGraph = null;
 
 function buildWebStaticImportGraph() {
@@ -163,38 +107,18 @@ function buildWebStaticImportGraph() {
 
 test('guard 3a: apps/web non-ui files statically importing src/ui/ ratchet', () => {
   const { nonUiImportingUi } = buildWebStaticImportGraph();
-  assertExactRatchet({
-    label: 'apps/web non-ui files statically importing src/ui/',
-    actual: nonUiImportingUi,
-    baseline: WEB_NON_UI_IMPORTING_UI_BASELINE,
-  });
+  listRatchet('web-non-ui-importing-ui', 'apps/web non-ui files statically importing src/ui/', nonUiImportingUi);
 });
 
 test('guard 3b: apps/web inter-domain static import cycles (Tarjan SCC) ratchet', () => {
   const { graph, getDomain } = buildWebStaticImportGraph();
   const sccs = findInterDomainSCCs(graph, getDomain);
-  assertExactRatchet({
-    label: 'apps/web inter-domain Tarjan SCCs',
-    actual: sccs.map((s) => s.signature),
-    baseline: WEB_INTER_DOMAIN_SCC_BASELINE,
-  });
+  listRatchet('web-inter-domain-scc', 'apps/web inter-domain Tarjan SCCs', sccs.map((s) => s.signature));
 });
 
 // ============================================================================
 // 4. apps/web — Convention de préfixe localStorage (laststream.*)
 // ============================================================================
-const WEB_LOCALSTORAGE_LEGACY_BASELINE = [
-  'apps/web/src/data/tvBox.ts :: ls_tv_box_quality',
-  'apps/web/src/data/tvBox.ts :: ls_tv_boxes',
-  'apps/web/src/data/tvXmltv.ts :: ls_tv_guide',
-  'apps/web/src/relay/player/player.test.ts :: lastream-party-volume',
-  'apps/web/src/ui/ctxmenu.js :: ls.ctxHintSeen',
-  'apps/web/src/ui/events.js :: ls_tv_playlist',
-  'apps/web/src/ui/migration.js :: ls_migration_open',
-  'apps/web/src/ui/settings.js :: ls_tv_filters',
-  'apps/web/src/ui/socialArt.js :: ls:social-art:v1',
-];
-
 test('guard 4: apps/web localStorage keys must use laststream. prefix (ratchet on legacy keys)', () => {
   const files = walkFiles(REPO_ROOT, 'apps/web/src', { extensions: JS_TS_EXTS });
   const violations = [];
@@ -208,11 +132,7 @@ test('guard 4: apps/web localStorage keys must use laststream. prefix (ratchet o
     }
   }
 
-  assertExactRatchet({
-    label: 'apps/web localStorage keys outside laststream.* convention',
-    actual: violations,
-    baseline: WEB_LOCALSTORAGE_LEGACY_BASELINE,
-  });
+  listRatchet('web-localstorage-legacy', 'apps/web localStorage keys outside laststream.* convention', violations);
 });
 
 // ============================================================================
@@ -243,14 +163,6 @@ const DEBRID_GUARD_ALLOWED = new Set([
   'services/core/src/egress/debrid-guard.ts',
 ]);
 
-const DEBRID_LEGACY_BASELINE = [
-  'services/core/src/admin/ops-platform.ts',
-  'services/core/src/config/schema.ts',
-  'services/core/src/engine/templates.ts',
-  'services/core/src/metrics/core.ts',
-  'services/core/src/play/errors.ts',
-];
-
 test('guard 6: no alldebrid or debrid.it references in services/*/src/ or apps/site/src/ outside egress guards', () => {
   const servicesDir = path.join(REPO_ROOT, 'services');
   const roots = ['apps/site/src'];
@@ -273,11 +185,7 @@ test('guard 6: no alldebrid or debrid.it references in services/*/src/ or apps/s
     }
   }
 
-  assertExactRatchet({
-    label: 'monorepo anti-debrid guard (services/*/src & apps/site/src)',
-    actual: violations,
-    baseline: DEBRID_LEGACY_BASELINE,
-  });
+  listRatchet('debrid-legacy', 'monorepo anti-debrid guard (services/*/src & apps/site/src)', violations);
 });
 
 // ============================================================================
