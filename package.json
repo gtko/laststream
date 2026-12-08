@@ -16,7 +16,9 @@
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "oxlint -c .oxlintrc.json --deny-warnings packages/protocol services/core services/edge apps/web/src apps/web/tests apps/site/src apps/site/scripts apps/site/test apps/site/public apps/webos/scripts apps/tauri/scripts scripts/release",
     "check:arch": "node --test scripts/arch/*.test.mjs",
-    "test": "bun run --filter '*' test"
+    "check:arch:shrink": "node scripts/arch/ratchet-shrink-only.mjs origin/main",
+    "test": "bun run --filter '*' test",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
   },
   "devDependencies": {
     "oxlint": "1.96.0"

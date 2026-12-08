@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Runners hébergés par GitHub (ubuntu-latest) : machine neuve à chaque job, cache npm de setup-node.
-# PR : seuls les tests des fichiers modifiés depuis origin/main (--changed). Push sur main : suites complètes.
+# Suites complètes sur chaque PR comme sur main : chaque merge part en release, une PR ne teste pas que ses fichiers.
 jobs:
   test:
     name: Typecheck, lint, knip, tests Node
@@ -52,12 +52,7 @@ jobs:
 
       - run: npm run knip
 
-      - name: Tests des fichiers modifiés (PR)
-        if: github.event_name == 'pull_request'
-        run: npm test -- --changed origin/main --passWithNoTests
-
-      - name: Suite complète (push sur main)
-        if: github.event_name != 'pull_request'
+      - name: Suite complète
         run: npm test
 
   workers:
@@ -81,10 +76,5 @@ jobs:
       - working-directory: .
         run: bun install --frozen-lockfile
 
-      - name: Tests Workers des fichiers modifiés (PR)
-        if: github.event_name == 'pull_request'
-        run: npm run test:workers -- --changed origin/main --passWithNoTests
-
-      - name: Suite Workers complète (push sur main)
-        if: github.event_name != 'pull_request'
+      - name: Suite Workers complète
         run: npm run test:workers

@@ -18,6 +18,9 @@ on:
       - '.oxlintrc.json'
       - 'services/*/src/**'
       - 'apps/*/src/**'
+      - 'apps/*/tests/**'
+      - 'services/*/tests/**'
+      - 'services/*/tests-workers/**'
       - '.github/workflows/**'
       - 'package.json'
       - 'bun.lock'
@@ -32,6 +35,9 @@ on:
       - '.oxlintrc.json'
       - 'services/*/src/**'
       - 'apps/*/src/**'
+      - 'apps/*/tests/**'
+      - 'services/*/tests/**'
+      - 'services/*/tests-workers/**'
       - '.github/workflows/**'
       - 'package.json'
       - 'bun.lock'
@@ -131,7 +137,8 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          fetch-depth: 1
+          # fetch-depth 0 : la comparaison des exceptions lit scripts/arch/baselines.json sur la branche cible.
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
@@ -145,5 +152,12 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
 
       - run: bun run check:arch
+
+      # Les exceptions de scripts/arch/baselines.json ne peuvent que rétrécir : une PR ne peut pas « autoriser » une nouvelle dette.
+      - name: Exceptions d'architecture en baisse seulement
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/arch/ratchet-shrink-only.mjs "origin/$BASE_REF"
 
       - run: bun run lint

@@ -639,3 +639,75 @@ export function hasNpmCiUsage(src, { isYaml = false } = {}) {
   const code = isYaml ? stripHashComments(src) : stripJsComments(src);
   return /\bnpm\s+ci\b/.test(code);
 }
+
+/**
+ * Counts lines the way editors do: a trailing newline does not open an extra line.
+ * @param {string} src
+ * @returns {number}
+ */
+export function countLines(src) {
+  if (src.length === 0) return 0;
+  const n = src.split('\n').length;
+  return src.endsWith('\n') ? n - 1 : n;
+}
+
+/**
+ * Module specifiers a test file points at: static imports/exports, literal dynamic `import('x')`,
+ * and literal `vi.mock('x')` / `vi.doMock('x')` / `vi.importActual('x')`.
+ * @param {string} src
+ * @returns {string[]}
+ */
+export function extractTestTargets(src) {
+  const specs = new Set(extractStaticImports(src));
+  const code = stripJsComments(src);
+  const re = /(?:\bimport|\bvi\.(?:mock|doMock|importActual|importMock))\s*\(\s*(['"`])([^'"`$\n]+)\1/g;
+  for (const m of code.matchAll(re)) specs.add(m[2]);
+  return [...specs];
+}
+
+/**
+ * True when the source holds runtime code (function, arrow, class), false for type-only or constant-only modules.
+ * @param {string} src
+ * @returns {boolean}
+ */
+export function hasRuntimeLogic(src) {
+  const code = stripJsCommentsAndStrings(src);
+  return /\bfunction\b|=>|\bclass\b/.test(code);
+}
+
+/**
+ * Compares a baseline file at two revisions: a ratchet may only shrink.
+ * Arrays: no new entry. Objects (entry -> ceiling): no new key and no ceiling raised.
+ * Keys present in `after` but absent from `before` are new ratchets: allowed.
+ * @param {Record<string, string[] | Record<string, number>>} before
+ * @param {Record<string, string[] | Record<string, number>>} after
+ * @returns {string[]} human-readable violations
+ */
+export function findRatchetLoosening(before, after) {
+  const out = [];
+  for (const [key, prev] of Object.entries(before)) {
+    if (!(key in after)) {
+      out.push(`${key}: ratchet supprimé`);
+      continue;
+    }
+    const next = after[key];
+    if (Array.isArray(prev)) {
+      if (!Array.isArray(next)) {
+        out.push(`${key}: type changé`);
+        continue;
+      }
+      const prevSet = new Set(prev);
+      for (const item of next) if (!prevSet.has(item)) out.push(`${key}: + ${item}`);
+    } else {
+      if (Array.isArray(next) || typeof next !== 'object' || next === null) {
+        out.push(`${key}: type changé`);
+        continue;
+      }
+      for (const [item, ceiling] of Object.entries(next)) {
+        if (!(item in prev)) out.push(`${key}: + ${item}`);
+        else if (ceiling > prev[item]) out.push(`${key}: ${item} ${prev[item]} -> ${ceiling}`);
+      }
+    }
+  }
+  return out.sort();
+}

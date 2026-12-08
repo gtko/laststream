@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -5,7 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 import {
   assertExactRatchet,
+  countLines,
   extractLocalStorageKeys,
+  extractTestTargets,
   extractStaticImports,
   findForbiddenNodeImports,
   findInterDomainSCCs,
@@ -13,12 +16,17 @@ import {
   hasDebridReference,
   hasNpmCiUsage,
   hasProcessEnvUsage,
+  hasRuntimeLogic,
   resolveRelativeImport,
   walkFiles,
 } from './helpers.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const JS_TS_EXTS = ['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs', '.cts', '.cjs'];
+
+// Listes d'exceptions (dette existante). Elles ne peuvent que rétrécir : voir ratchet-shrink-only.mjs (CI sur PR).
+const BASELINES_FILE = 'scripts/arch/baselines.json';
+const BASELINES = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, BASELINES_FILE), 'utf8'));
 
 const fileCache = new Map();
 
@@ -57,15 +65,7 @@ test('guard 1: services/core has zero process.env outside platform/node/env.ts',
 // ============================================================================
 // 2. services/core — Frontière node:fs / node:child_process / node:http hors src/platform/node/
 // ============================================================================
-const CORE_NODE_BUILTINS_BASELINE = [
-  'services/core/src/anime/mapping.ts',
-  'services/core/src/lt/detect/proc.ts',
-  'services/core/src/lt/detect/proxy.ts',
-  'services/core/src/lt/detect/tools.ts',
-  'services/core/src/lt/thumbs/cache.ts',
-  'services/core/src/lt/thumbs/service.ts',
-  'services/core/src/server.ts',
-];
+const CORE_NODE_BUILTINS_BASELINE = BASELINES['core-node-builtins'];
 
 test('guard 2: services/core node:fs / node:child_process / node:http ratchet outside platform/node/', () => {
   const FORBIDDEN_MODULES = ['fs', 'fs/promises', 'child_process', 'http'];
@@ -90,32 +90,9 @@ test('guard 2: services/core node:fs / node:child_process / node:http ratchet ou
 // ============================================================================
 // 3. apps/web — Frontière src/ui/ et cycles statiques inter-domaines (Tarjan SCC)
 // ============================================================================
-const WEB_NON_UI_IMPORTING_UI_BASELINE = [
-  'apps/web/src/main.js',
-  'apps/web/src/player/externalScreen.js',
-  'apps/web/src/player/panels.js',
-  'apps/web/src/player/session.js',
-  'apps/web/src/player/sessionActions.js',
-  'apps/web/src/player/sessionCast.js',
-  'apps/web/src/player/sessionClose.js',
-  'apps/web/src/player/sessionLoader.js',
-  'apps/web/src/player/sessionMusic.js',
-  'apps/web/src/player/sessionOpen.js',
-  'apps/web/src/player/sessionPicture.js',
-  'apps/web/src/player/sessionSocial.js',
-  'apps/web/src/player/sessionState.js',
-  'apps/web/src/player/sessionTick.js',
-  'apps/web/src/player/sessionUi.js',
-  'apps/web/src/player/sessionWho.js',
-  'apps/web/src/player/ui.js',
-  'apps/web/src/remote/screen.ts',
-  'apps/web/src/sources/picker.js',
-];
+const WEB_NON_UI_IMPORTING_UI_BASELINE = BASELINES['web-non-ui-importing-ui'];
 
-const WEB_INTER_DOMAIN_SCC_BASELINE = [
-  'data <-> player :: apps/web/src/data/auth.ts, apps/web/src/data/eveningsStore.ts, apps/web/src/data/socialHttp.ts, apps/web/src/data/socialLive.ts, apps/web/src/data/socialStore.ts, apps/web/src/data/socialV2Api.ts, apps/web/src/data/socialV3Api.ts, apps/web/src/player/presenceV2.ts',
-  'player <-> sources :: apps/web/src/player/native.ts, apps/web/src/player/server.ts, apps/web/src/player/tracks.ts, apps/web/src/sources/direct.ts, apps/web/src/sources/info.ts',
-];
+const WEB_INTER_DOMAIN_SCC_BASELINE = BASELINES['web-inter-domain-scc'];
 
 let cachedWebGraph = null;
 
@@ -183,17 +160,7 @@ test('guard 3b: apps/web inter-domain static import cycles (Tarjan SCC) ratchet'
 // ============================================================================
 // 4. apps/web — Convention de préfixe localStorage (laststream.*)
 // ============================================================================
-const WEB_LOCALSTORAGE_LEGACY_BASELINE = [
-  'apps/web/src/data/tvBox.ts :: ls_tv_box_quality',
-  'apps/web/src/data/tvBox.ts :: ls_tv_boxes',
-  'apps/web/src/data/tvXmltv.ts :: ls_tv_guide',
-  'apps/web/src/relay/player/player.test.ts :: lastream-party-volume',
-  'apps/web/src/ui/ctxmenu.js :: ls.ctxHintSeen',
-  'apps/web/src/ui/events.js :: ls_tv_playlist',
-  'apps/web/src/ui/migration.js :: ls_migration_open',
-  'apps/web/src/ui/settings.js :: ls_tv_filters',
-  'apps/web/src/ui/socialArt.js :: ls:social-art:v1',
-];
+const WEB_LOCALSTORAGE_LEGACY_BASELINE = BASELINES['web-localstorage-legacy'];
 
 test('guard 4: apps/web localStorage keys must use laststream. prefix (ratchet on legacy keys)', () => {
   const files = walkFiles(REPO_ROOT, 'apps/web/src', { extensions: JS_TS_EXTS });
@@ -243,13 +210,7 @@ const DEBRID_GUARD_ALLOWED = new Set([
   'services/core/src/egress/debrid-guard.ts',
 ]);
 
-const DEBRID_LEGACY_BASELINE = [
-  'services/core/src/admin/ops-platform.ts',
-  'services/core/src/config/schema.ts',
-  'services/core/src/engine/templates.ts',
-  'services/core/src/metrics/core.ts',
-  'services/core/src/play/errors.ts',
-];
+const DEBRID_LEGACY_BASELINE = BASELINES['debrid-legacy'];
 
 test('guard 6: no alldebrid or debrid.it references in services/*/src/ or apps/site/src/ outside egress guards', () => {
   const servicesDir = path.join(REPO_ROOT, 'services');
@@ -325,5 +286,78 @@ test('guard 7: no npm ci in scripts, Dockerfile, or .github/workflows/', () => {
     label: 'no npm ci in scripts, Dockerfile, or workflows',
     actual: violations,
     baseline: [],
+  });
+});
+
+// ============================================================================
+// Périmètre « code source » commun aux gardes 8 à 10
+// ============================================================================
+const SOURCE_ROOTS = ['apps/web/src', 'services/core/src', 'services/edge/src', 'packages/protocol/src', 'apps/site/src'];
+const TEST_FILE_RE = /\.(test|spec)\.[cm]?[jt]sx?$/;
+const isTestSide = (file) => TEST_FILE_RE.test(file) || /(^|\/)(tests?|tests-workers|__tests__|__mocks__)\//.test(file);
+const isDeclaration = (file) => /\.d\.[cm]?ts$/.test(file);
+
+function sourceFiles() {
+  return SOURCE_ROOTS.flatMap((root) => walkFiles(REPO_ROOT, root, { extensions: JS_TS_EXTS })).filter(
+    (f) => !isTestSide(f) && !isDeclaration(f),
+  );
+}
+
+// ============================================================================
+// 8. Taille des fichiers : 800 lignes max ; les fichiers déjà au-dessus ne peuvent pas grossir
+// ============================================================================
+const MAX_FILE_LINES = 800;
+
+test(`guard 8: source files stay under ${MAX_FILE_LINES} lines (legacy files may not grow)`, () => {
+  const ceilings = BASELINES['file-size-ceilings'];
+  const problems = [];
+  const stillBig = new Set();
+  for (const file of sourceFiles()) {
+    const lines = countLines(readRepoFile(file));
+    if (lines <= MAX_FILE_LINES) continue;
+    stillBig.add(file);
+    const ceiling = ceilings[file];
+    if (ceiling === undefined) problems.push(`+ ${file} : ${lines} lignes (max ${MAX_FILE_LINES}) — découper le fichier`);
+    else if (lines > ceiling) problems.push(`+ ${file} : ${lines} lignes, plafond ${ceiling} — ce fichier ne doit plus grossir, extraire du code`);
+  }
+  for (const file of Object.keys(ceilings)) {
+    if (!stillBig.has(file)) problems.push(`- ${file} : sous ${MAX_FILE_LINES} lignes ou supprimé, retirer l'entrée de ${BASELINES_FILE}`);
+  }
+  assert.deepEqual(problems, [], `Taille des fichiers :\n${problems.join('\n')}`);
+});
+
+// ============================================================================
+// 9. apps/web : tout nouveau code en TypeScript (les .js existants sont gelés, à convertir)
+// ============================================================================
+test('guard 9: no new JavaScript source file in apps/web/src', () => {
+  const jsFiles = sourceFiles().filter((f) => f.startsWith('apps/web/src/') && /\.[cm]?jsx?$/.test(f));
+  assertExactRatchet({
+    label: 'apps/web JavaScript source files (écrire en .ts)',
+    actual: jsFiles,
+    baseline: BASELINES['web-js-files'],
+  });
+});
+
+// ============================================================================
+// 10. Tout fichier source avec de la logique est importé directement par au moins un test
+// ============================================================================
+const TEST_ROOTS = ['apps/web', 'services/core', 'services/edge', 'packages/protocol', 'apps/site'];
+
+test('guard 10: every source file with runtime logic is imported by at least one test', () => {
+  const allFiles = TEST_ROOTS.flatMap((root) => walkFiles(REPO_ROOT, root, { extensions: JS_TS_EXTS }));
+  const fileSet = new Set(allFiles);
+  const tested = new Set();
+  for (const file of allFiles) {
+    if (!isTestSide(file)) continue;
+    for (const spec of extractTestTargets(readRepoFile(file))) {
+      const resolved = resolveRelativeImport(file, spec, fileSet);
+      if (resolved) tested.add(resolved);
+    }
+  }
+  const untested = sourceFiles().filter((f) => !tested.has(f) && hasRuntimeLogic(readRepoFile(f)));
+  assertExactRatchet({
+    label: 'source files without any test importing them (ajouter un test)',
+    actual: untested,
+    baseline: BASELINES['untested-files'],
   });
 });
