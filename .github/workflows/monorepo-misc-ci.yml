@@ -153,6 +153,10 @@ jobs:
 
       - run: bun run check:arch
 
+      # Tableau de bord des 10 concepts (résumé du job) : règles vérifiées et dette restante.
+      - name: Tableau de bord des 10 concepts
+        run: bun run check:concepts
+
       # Les exceptions de scripts/arch/baselines.json ne peuvent que rétrécir : une PR ne peut pas « autoriser » une nouvelle dette.
       - name: Exceptions d'architecture en baisse seulement
         if: github.event_name == 'pull_request'
