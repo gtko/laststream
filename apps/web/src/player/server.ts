@@ -1,6 +1,7 @@
 import { isNativePlayer, nativeFetch } from './native';
 import { isShellEnvironment } from './shellEnv';
 import { t } from '../i18n';
+import { httpFetch } from '../data/network';
 
 /* Client du serveur de streaming Stremio (HLS, probe, proxy, sous-titres ; jamais de torrent : les sources passent par un débrideur).
  * Protocole repris de stremio-video (withStreamingServer, fetchVideoParams, buildProxyUrl). */
@@ -57,7 +58,7 @@ async function getJson<T>(url: string, timeoutMs = 8000, init?: RequestInit): Pr
     if (init.signal.aborted) ctl.abort(); else init.signal.addEventListener('abort', () => ctl.abort(), { once: true });
   }
   try {
-    const res = isNativePlayer() ? await nativeFetch(url, init, timeoutMs) : await fetch(url, { ...init, signal: ctl.signal });
+    const res = isNativePlayer() ? await nativeFetch(url, init, timeoutMs) : await httpFetch(url, { ...init, signal: ctl.signal });
     if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
     const json = (await res.json()) as T & { error?: unknown };
     if (json && typeof json === 'object' && 'error' in json && json.error) {

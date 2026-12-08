@@ -16,7 +16,7 @@ const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"'
 export const decodeXml = (s: string): string =>
   s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
     if (e[0] === '#') {
-      const code = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      const code = e.charAt(1).toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
       return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : m;
     }
     return ENTITIES[e.toLowerCase()] ?? m;
@@ -38,7 +38,7 @@ const attr = (tag: string, name: string): string => {
 };
 const inner = (xml: string, tag: string): string => {
   const m = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`).exec(xml);
-  return m ? decodeXml(m[1]).trim() : '';
+  return m ? decodeXml(m[1] ?? '').trim() : '';
 };
 
 export interface ParsedGuide {
@@ -77,7 +77,7 @@ export async function parseXmltv(chunks: AsyncIterable<string> | Iterable<string
       if (isChannel) {
         const id = attr(open, 'id');
         if (id) {
-          const list = [...xml.matchAll(/<display-name(?:\s[^>]*)?>([\s\S]*?)<\/display-name>/g)].map((m) => decodeXml(m[1]).trim()).filter(Boolean);
+          const list = [...xml.matchAll(/<display-name(?:\s[^>]*)?>([\s\S]*?)<\/display-name>/g)].map((m) => decodeXml(m[1] ?? '').trim()).filter(Boolean);
           names.set(id, list);
         }
         continue;

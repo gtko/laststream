@@ -253,12 +253,20 @@ function renderDef(def, title, items) {
   return section(def.id, title, items, () => html).replace('</h2>', link + '</h2>');
 }
 
-/** Titres d'une rangée à afficher : Top 10 complet, documentaires limités (chacun est vérifié auprès des extensions). */
+/**
+ * Titres d'une rangée à afficher : Top 10 complet, documentaires limités (chacun est vérifié auprès des extensions).
+ * @param {{ kind: string, docs?: boolean }} def
+ * @returns {number}
+ */
 const rowWant = (def) => (def.kind === 'top10' ? TOP_COUNT : def.docs ? DOCS_ROW_MAX : ROW_MAX);
 
 /**
  * Titres jouables d'un lot : contrôle TMDB (films récents), puis, pour les documentaires, seulement ceux qu'une extension
  * propose (au plus `need`).
+ * @param {{ docs?: boolean, cinema?: boolean }} def
+ * @param {any[]} items
+ * @param {number} need
+ * @returns {Promise<any[]>}
  */
 async function playable(def, items, need) {
   const ok = await filterAvailable(items, { cinema: def.cinema });

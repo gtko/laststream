@@ -21,7 +21,7 @@ import { readSubStyle } from './subs';
 import { parseProbe } from './tracks';
 import { nextPhase } from './phase';
 import { partyBridge } from '../party/bridge';
-import { setPresenceMedia } from './presenceV2';
+import { setPresenceMedia } from '../data/presenceV2';
 import { markAllowed, streamEpisode } from './sessionActions.js';
 import { teardown } from './sessionClose.js';
 import { syncNative } from './sessionNative.js';

@@ -60,8 +60,8 @@ export function fakeCacheAdmin(counts: Partial<Record<CachePrefix, number>> = {}
       jobs.unshift(job);
       return Promise.resolve(job);
     },
-    purgeJob: (id) => Promise.resolve(jobs.find((job) => job.id === id)),
-    purgeJobs: () => Promise.resolve([...jobs]),
+    getPurgeJob: (id) => Promise.resolve(jobs.find((job) => job.id === id)),
+    listPurgeJobs: () => Promise.resolve([...jobs]),
     finish(id) {
       const job = jobs.find((entry) => entry.id === id);
       if (job === undefined) return;

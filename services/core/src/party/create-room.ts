@@ -4,7 +4,7 @@ import type { ProfileRecord } from '../user/store.js';
 import { UserApiError } from '../user/validation.js';
 import type { PartyBackend } from './backend.js';
 import { displayName, memberKey } from './keys.js';
-import { type Fingerprint, MAX_ROOMS_PER_HOST, type RoomInfo, type RoomMeta } from './protocol.js';
+import { type Fingerprint, MAX_ROOMS_PER_HOST, ROOM_MAX_AGE_MS, type RoomInfo, type RoomMeta } from './protocol.js';
 
 /** Hôte d'un salon : son compte et le profil qui l'ouvre. */
 export interface RoomHost {
@@ -41,7 +41,7 @@ export async function participantOf(
 
 /**
  * Crée un salon de visionnage (route `POST /party` et ouverture d'une soirée). Limite de salons ouverts par hôte, comptés sur
- * le compte : les salons terminés sont retirés de l'annuaire au passage (429 `too_many_rooms` au plafond). 409 `room_exists`
+ * le compte : les salons terminés (de l'hôte, ou tous ceux qui ont dépassé leur âge maximal) sont retirés de l'annuaire au passage (429 `too_many_rooms` au plafond). 409 `room_exists`
  * si l'identifiant tiré existe déjà. Renvoie l'identifiant et la description du salon.
  */
 export async function createPartyRoom(
@@ -84,15 +84,20 @@ export async function createPartyRoom(
     memberKeys: 'profile',
   };
   if ((await party.room(meta.id).init(meta)) !== 'ok') throw new UserApiError(409, 'room_exists');
-  await backend.social().addPartyRoom({
-    id: meta.id,
-    hostId: account.id,
-    visibility: meta.visibility,
-    title: meta.title,
-    poster: meta.poster,
-    language: meta.language,
-    mediaType: meta.media.type,
-    createdAt: new Date(meta.createdAt).toISOString(),
-  });
+  // Annuaire : les salons qui ont dépassé leur âge maximal sont retirés ici (commande), jamais par une lecture.
+  const expiredBefore = new Date(meta.createdAt - ROOM_MAX_AGE_MS).toISOString();
+  await backend.social().addPartyRoom(
+    {
+      id: meta.id,
+      hostId: account.id,
+      visibility: meta.visibility,
+      title: meta.title,
+      poster: meta.poster,
+      language: meta.language,
+      mediaType: meta.media.type,
+      createdAt: new Date(meta.createdAt).toISOString(),
+    },
+    expiredBefore,
+  );
   return { id: meta.id, info: await party.room(meta.id).info() };
 }

@@ -358,8 +358,9 @@ export async function searchCharacters(cat: Catalog, query: string, limit = 60):
     const batch = ordered.slice(i, i + CONCURRENCY);
     const loaded = await Promise.all(batch.map(({ c }) => loadCollection(c.id).catch(() => null)));
     loaded.forEach((data, k) => {
-      if (!data) return;
-      const { c, named } = batch[k];
+      const entry = batch[k];
+      if (!data || !entry) return;
+      const { c, named } = entry;
       for (const ch of data.characters) {
         if (hits.length >= limit) break;
         if (named || normalizeText(ch.name).includes(q)) hits.push({ colId: c.id, charId: ch.id, name: ch.name, colName: c.name });

@@ -1,22 +1,16 @@
 // @vitest-environment node
 // Lecture d'en-tête réelle (mediabunny) : fichiers générés par ffmpeg local dans un dossier temporaire (rien de binaire commité).
-// Sans ffmpeg sur la machine, la suite est ignorée.
+// ffmpeg est exigé (tests/ffmpeg.ts) : la suite n'est jamais ignorée.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { requireFfmpeg } from './ffmpeg';
 import { probeSource } from '../src/party/headerCodecs';
 import type { RangeReader } from '../src/relay/player/types';
 
-const hasFfmpeg = (): boolean => {
-  try {
-    execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-};
+requireFfmpeg();
 
 /** Lecteur de plages sur un fichier local : seules les plages demandées sont lues, comme un lien HTTP. */
 function rangeReader(bytes: Uint8Array): RangeReader {
@@ -26,7 +20,7 @@ function rangeReader(bytes: Uint8Array): RangeReader {
   };
 }
 
-describe.skipIf(!hasFfmpeg())('en-tête réel : codecs lus par mediabunny', () => {
+describe('en-tête réel : codecs lus par mediabunny', () => {
   let dir = '';
   let mp4 = new Uint8Array();
   let mkv = new Uint8Array();

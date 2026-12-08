@@ -24,7 +24,7 @@ vi.mock('../src/data/socialStore', async (importOriginal) => ({
 vi.mock('../src/data/socialV2Api', () => ({ deleteNote: vi.fn(), getNotes: () => new Promise(() => undefined), postNote: vi.fn(), updateNote: vi.fn() }));
 vi.mock('../src/data/socialV3Api', () => ({ getHeatmap: () => new Promise(() => undefined), getMissed: vi.fn() }));
 vi.mock('../src/relay/sourceUrl', () => ({ relayableUrl: vi.fn() }));
-vi.mock('../src/player/presenceV2', () => ({ setPresenceMedia: vi.fn() }));
+vi.mock('../src/data/presenceV2', () => ({ setPresenceMedia: vi.fn() }));
 vi.mock('../src/ui/socialHooks.js', () => ({ openShareDialog: vi.fn() }));
 vi.mock('../src/player/sessionActions.js', () => ({ seekTo: vi.fn() }));
 vi.mock('../src/player/sessionClip.js', () => ({ canClip: () => false, openClip: vi.fn() }));

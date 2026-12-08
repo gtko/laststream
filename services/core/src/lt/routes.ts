@@ -14,7 +14,7 @@ import { describeSearch, personWhy, recommend, vibe } from './ai.js';
 import { quoteSearch } from './dialog.js';
 import { whoAi } from './who-ai.js';
 import { editorial } from './editorial.js';
-import { bodyOf, createLtContext, decodeFor, LtError, type LtContext, ltRequest, queryOf, serviceKey } from './context.js';
+import { bodyOf, createLtContext, decodeFor, LtError, type LtContext, queryOf, serviceKey } from './context.js';
 import { seriesEpisodes } from './episodes.js';
 import { seriesFillers } from './filler.js';
 import { ifNoneMatchHits, metaTargetOf, type MetaRuntime, type MetaServices, serveMetaFiche } from './meta.js';
@@ -27,7 +27,6 @@ import { parseSkipTarget } from './skip.js';
 import { createSkipCommunity } from './skip-community.js';
 import { browseChannels, channelAvatars, channelFeed, idList, MAX_AVATARS, MAX_TW_CHANNELS, MAX_YT_CHANNELS, resolveChannel, searchChannels, TW_LOGIN_PATTERN, YT_ID_PATTERN } from './channels.js';
 import { ensureFlags } from '../flags/flags.js';
-import { parseMusicTitle, PREVIEW_MAX_BYTES, previewUrl, soundtrackOf } from './music.js';
 import type { FrameResult, Registration } from '../platform/node/media/thumbs/index.js';
 import { parseTvQuery, signTvUrl, tvChannels, tvEpg, tvFacets, tvHls, tvImport, tvStats } from './tv.js';
 import type { TvAlternative, TvChannel } from './tv-catalog.js';
@@ -295,26 +294,6 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
 
   // Proposition de segment (ou vote négatif). Débit limité comme les autres POST lt ; clés IntroDB et SkipDB facultatives.
   lt.post('/skip/submit', async (c) => sendJson(c, await community.submit((await configOf(c)).services, bodyOf(c))));
-
-  // « C'est quoi cette musique ? » (LAST-1722) : bande originale du titre (iTunes Search, gratuit, sans clé), avec les
-  // extraits de 30 s que l'appareil compare au son de la scène. Aucune donnée de compte.
-  lt.get('/music/preview', async (c) => {
-    await configOf(c);
-    const url = previewUrl(queryOf(c).u);
-    if (url === null) throw new LtError(400, 'invalid_preview');
-    const res = await ltRequest(ctx, url, {}, 15_000, { maxBytes: PREVIEW_MAX_BYTES });
-    if (!res.ok) throw new LtError(502, `upstream_${res.status}`, undefined, 'itunes');
-    c.header('Cache-Control', 'private, max-age=86400');
-    return c.body(new Uint8Array(res.bytes), 200, { 'Content-Type': 'audio/mp4' });
-  });
-
-  lt.get('/music/:type/:id', async (c) => {
-    await configOf(c);
-    const title = parseMusicTitle(c.req.param('type'), c.req.param('id'), queryOf(c));
-    const soundtrack = await soundtrackOf(ctx, title);
-    cacheable(c);
-    return sendJson(c, soundtrack);
-  });
 
   // Chaînes YouTube et Twitch suivies (LAST-1738), derrière le flag PostHog « youtube-twitch » : flux RSS YouTube et
   // lives Twitch (Helix), lus avec le cache partagé. La lecture se fait dans les lecteurs officiels, côté app.

@@ -196,12 +196,12 @@ export class Metrics extends DurableObject {
     return toJob(this.db.prepare('SELECT * FROM purge_jobs WHERE id = ?').get(id) as unknown as JobRow);
   }
 
-  purgeJob(id: string): PurgeJob | undefined {
+  getPurgeJob(id: string): PurgeJob | undefined {
     const row = this.db.prepare('SELECT * FROM purge_jobs WHERE id = ?').get(id) as JobRow | undefined;
     return row === undefined ? undefined : toJob(row);
   }
 
-  purgeJobs(): PurgeJob[] {
+  listPurgeJobs(): PurgeJob[] {
     return (this.db.prepare('SELECT * FROM purge_jobs ORDER BY started_at DESC LIMIT ?').all(MAX_JOBS_KEPT) as unknown as JobRow[]).map(toJob);
   }
 

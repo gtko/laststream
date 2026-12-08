@@ -62,10 +62,17 @@ function bindModeration(root, ctx) {
   }));
 }
 
+/** Liste des salons, puis nettoyage de l'annuaire en arrière-plan (salons terminés) : la lecture n'écrit pas. */
+export async function loadRooms() {
+  const result = await api.listRooms();
+  api.pruneRooms().catch(() => {});
+  return result;
+}
+
 export const communitySections = [
   {
     id: 'parties', group: 'community', label: t('Watch parties'), icon: 'party', render: partiesHTML, bind: bindParties,
-    load: (ctx, quiet) => ctx.fetch('rooms', () => api.listRooms(), quiet),
+    load: (ctx, quiet) => ctx.fetch('rooms', loadRooms, quiet),
   },
   {
     id: 'moderation', group: 'community', label: t('Modération'), icon: 'flag', render: moderationHTML, bind: bindModeration,

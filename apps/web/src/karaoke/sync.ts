@@ -7,6 +7,7 @@
 import type { Cue } from '../player/subs';
 import { findSync, RATE_CHOICES, type LevelSample, type SyncResult } from '../player/subsync';
 import { TARGET_RATE, resample, type AudioReader } from './audio';
+import { val as v } from './num';
 
 const STEP = 0.1;
 /** Durée de son analysée (s). */
@@ -36,7 +37,7 @@ export function voiceLevels(pcm: Float32Array, t0: number): LevelSample[] {
   for (let start = 0; start + hop <= pcm.length; start += hop) {
     let e = 0;
     for (let i = start; i < start + hop; i++) {
-      const x = pcm[i];
+      const x = v(pcm, i);
       const y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2;
       x2 = x1; x1 = x; y2 = y1; y1 = y;
       e += y * y;
@@ -69,9 +70,9 @@ export function probLevels(probs: Float32Array, seconds: number, t0: number): Le
   for (let k = 0; k < n; k++) {
     const a = Math.floor((k * STEP) / frameSec);
     const b = Math.min(probs.length, Math.max(a + 1, Math.floor(((k + 1) * STEP) / frameSec)));
-    let v = 0;
-    for (let i = a; i < b; i++) if (probs[i] > v) v = probs[i];
-    out.push({ t: t0 + k * STEP, v });
+    let peak = 0;
+    for (let i = a; i < b; i++) peak = Math.max(peak, v(probs, i));
+    out.push({ t: t0 + k * STEP, v: peak });
   }
   return out;
 }
@@ -111,7 +112,7 @@ export async function voiceSamples(reader: AudioReader, a: number, b: number, o:
 }
 
 /** Calages essayés : vitesse normale et corrections PAL. */
-export const SYNC_RATES: readonly number[] = [1, RATE_CHOICES[1].ratio, RATE_CHOICES[2].ratio];
+export const SYNC_RATES: readonly number[] = RATE_CHOICES.map((c) => c.ratio);
 
 /**
  * Cherche le calage sur le son ; null si la fenêtre est trop courte. Le résultat n'est pas encore jugé (voir syncTrusted).

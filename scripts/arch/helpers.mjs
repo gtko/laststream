@@ -720,9 +720,11 @@ export function applyRenames(baselines, renames) {
  * @param {Record<string, string[] | Record<string, number>>} beforeRaw
  * @param {Record<string, string[] | Record<string, number>>} after
  * @param {Map<string, string>} [renames]
+ * @param {Record<string, Record<string, number>>} [allowance] floors that may drop by that amount (tests removed with
+ *   the code they covered, see deadCodeTestAllowance)
  * @returns {string[]} human-readable violations
  */
-export function findRatchetLoosening(beforeRaw, after, renames = new Map()) {
+export function findRatchetLoosening(beforeRaw, after, renames = new Map(), allowance = {}) {
   const before = applyRenames(beforeRaw, renames);
   const out = [];
   for (const [key, prev] of Object.entries(before)) {
@@ -735,7 +737,7 @@ export function findRatchetLoosening(beforeRaw, after, renames = new Map()) {
       // Planchers (nombre minimal de tests e2e, de tests de propriétés…) : ne peuvent que monter.
       for (const [item, floor] of Object.entries(prev)) {
         if (!(item in (next ?? {}))) out.push(`${key}: - ${item}`);
-        else if (next[item] < floor) out.push(`${key}: ${item} ${floor} -> ${next[item]}`);
+        else if (next[item] < floor - (allowance[key]?.[item] ?? 0)) out.push(`${key}: ${item} ${floor} -> ${next[item]}`);
       }
       continue;
     }
@@ -879,4 +881,31 @@ export function mutationScores(report) {
     if (valid > 0) out[file.replace(/\\/g, '/')] = Math.floor((detected / valid) * 1000) / 10;
   }
   return out;
+}
+
+/**
+ * Tests supprimés avec le code qu'ils testaient : on ne garde pas de tests sur du code mort, donc les planchers
+ * « unit-test-files » et « integration-test-files » peuvent baisser d'autant. Un fichier de test supprimé compte
+ * seulement s'il importait (import relatif) au moins un fichier source supprimé dans le même diff.
+ * @param {string[]} deleted chemins supprimés (relatifs au dépôt)
+ * @param {(testFile: string) => string} contentOf contenu du fichier de test avant suppression
+ * @param {(file: string) => boolean} isTest
+ * @returns {Record<string, Record<string, number>>}
+ */
+export function deadCodeTestAllowance(deleted, contentOf, isTest) {
+  const stem = (f) => f.replace(/\.[cm]?[jt]sx?$/, '');
+  const deadSources = new Set(deleted.filter((f) => !isTest(f)).map(stem));
+  let unit = 0;
+  let integration = 0;
+  for (const file of deleted.filter((f) => /\.(test|spec)\.[cm]?[jt]sx?$/.test(f))) {
+    const dir = path.posix.dirname(file);
+    const specs = [...contentOf(file).matchAll(/\bfrom\s+['"](\.{1,2}\/[^'"]+)['"]/g)].map((m) => m[1]);
+    if (!specs.some((spec) => deadSources.has(stem(path.posix.join(dir, spec))))) continue;
+    if (file.startsWith('services/core/tests-workers/')) integration++;
+    else unit++;
+  }
+  const floors = {};
+  if (unit > 0) floors['unit-test-files'] = unit;
+  if (integration > 0) floors['integration-test-files'] = integration;
+  return { floors };
 }

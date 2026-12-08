@@ -1,5 +1,5 @@
-import { deletePresence, putPresence, type Status, type Watching } from '../data/socialV2Api';
-import { getState, subscribe } from '../data/socialStore';
+import { deletePresence, putPresence, type Status, type Watching } from './socialV2Api';
+import { getState, subscribe } from './socialStore';
 
 /* Présence v2 (contrat social-v2 : PUT / DELETE `/user/social/presence`). C'est le seul émetteur de présence de
  * l'application : pendant la lecture il envoie le titre regardé (position, pause), et hors lecture le battement reste

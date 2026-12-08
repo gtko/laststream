@@ -208,7 +208,7 @@ function drawWeighted<T extends { w: number }>(pool: readonly T[], n: number, rn
     let x = rnd() * total;
     let idx = left.length - 1;
     for (let i = 0; i < left.length; i++) {
-      x -= left[i].w;
+      x -= left[i]?.w ?? 0;
       if (x < 0) {
         idx = i;
         break;

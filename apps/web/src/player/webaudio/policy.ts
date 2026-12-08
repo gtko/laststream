@@ -2,6 +2,7 @@ import type { DecodeCap } from '../../relay/protocol';
 import { chooseCompatibleSource, fileCodecsOf, type ChoiceResult, type FileCodecs, type SourceLike } from '../../party/compat';
 import type { MediaCaps } from '../server';
 import { t } from '../../i18n';
+import { httpFetch } from '../../data/network';
 
 /* Son en lecture web sans serveur de streaming : qui joue la piste audio ?
  *  - `native`      : le navigateur la décode (rien à faire) ;
@@ -98,7 +99,7 @@ export type RangeProbe = 'ok' | 'denied' | 'norange' | 'error';
  * échoue (TypeError) ; une réponse 200 veut dire que le serveur ignore `Range` ; 4xx / 5xx : source en erreur.
  * Aucune URL dans le résultat.
  */
-export async function probeRange(url: string, fetchImpl: typeof fetch = (i, n) => fetch(i, n), timeoutMs = 8000, signal?: AbortSignal): Promise<RangeProbe> {
+export async function probeRange(url: string, fetchImpl: typeof fetch = httpFetch, timeoutMs = 8000, signal?: AbortSignal): Promise<RangeProbe> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   const onAbort = (): void => ctl.abort();

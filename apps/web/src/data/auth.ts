@@ -4,7 +4,7 @@ import { clearElevation } from './adminApi';
 import { emitDataEvent } from './events';
 import { applyAccountFilters, loadServerHidden, setFiltersPusher, setHiddenBackend } from './homeFilters';
 import { apiHiddenBackend } from './hiddenApi';
-import { startPresenceV2, stopPresenceV2 } from '../player/presenceV2';
+import { startPresenceV2, stopPresenceV2 } from './presenceV2';
 import { claimLocalConfig, clearLocalAccountData, CONFIG_SETTING_KEY, configForAccount, reconcileConfig } from './configSync';
 import { sectionAllowed } from './kid';
 import { applyPrefs, snapshotPrefs } from './prefsSync';

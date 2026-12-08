@@ -140,7 +140,7 @@ export interface ParsedColAvatar { colId: string; charId: string }
 export function parseColAvatar(value: unknown): ParsedColAvatar | null {
   if (typeof value !== 'string') return null;
   const m = COL_PATTERN.exec(value);
-  return m ? { colId: m[1], charId: m[2] } : null;
+  return m?.[1] && m[2] ? { colId: m[1], charId: m[2] } : null;
 }
 
 /** Vrai pour tout avatar stocké reconnu : DiceBear autorisé, Héros ou collection (format). */
@@ -179,7 +179,7 @@ export interface ParsedAvatar { style: AvatarStyle; seed: string }
 /** Lit un avatar stocké ; null si le format est invalide, le style inconnu ou sa licence non autorisée. */
 export function parseAvatar(value: unknown): ParsedAvatar | null {
   if (typeof value !== 'string' || !AVATAR_PATTERN.test(value)) return null;
-  const [, id, seed] = value.split(':');
+  const [, id, seed = ''] = value.split(':');
   const style = usableStyles().find((st) => st.id === id);
   return style ? { style, seed } : null;
 }

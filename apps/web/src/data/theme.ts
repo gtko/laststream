@@ -11,7 +11,7 @@ export interface ThemePreset {
   accent: string;
 }
 
-export const PRESETS: readonly ThemePreset[] = [
+export const PRESETS: readonly [ThemePreset, ...ThemePreset[]] = [
   { id: 'laststream', label: 'Laststream', accent: '#FF5A36' },
   { id: 'stremio', label: 'Stremio', accent: '#7B5BF5' },
   { id: 'teal', label: t('Teal'), accent: '#19C3A6' },

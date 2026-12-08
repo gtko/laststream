@@ -2325,7 +2325,7 @@ export class SocialV2Store {
    * Marque lu. DM : les messages reçus de l'autre profil (`count`, `peer`). Groupe : le moment de lecture du membre ;
    * `count` = messages postés depuis sa lecture précédente.
    */
-  readConv(viewer: string, scope: ConvScope, now: number): ReadOutcome {
+  markConvRead(viewer: string, scope: ConvScope, now: number): ReadOutcome {
     return this.db.transaction((): ReadOutcome => {
       const access = this.accessOf(viewer, scope);
       if (access !== 'ok') return { result: access };

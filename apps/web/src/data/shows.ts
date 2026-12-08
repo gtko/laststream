@@ -91,7 +91,7 @@ export function foldText(s: unknown): string {
 /** « La France a un incroyable talent » → « france a un incroyable talent » (sans accents, ponctuation ni article initial). */
 export function titleKey(s: unknown): string {
   const words = foldText(s).split(' ').filter(Boolean);
-  while (words.length > 1 && ARTICLES.has(words[0])) words.shift();
+  while (words.length > 1 && ARTICLES.has(words[0] ?? '')) words.shift();
   return words.join(' ');
 }
 
@@ -102,7 +102,7 @@ function splitProgram(raw: string): { full: string; head: string } {
   t = t.replace(/\b(?:s|saison|season)\s*\d+\s*(?:e|ep|episode|épisode)?\s*\d*\b/gi, ' ');
   t = t.replace(/\b(?:épisode|episode|ep\.?)\s*\d+(?:\s*\/\s*\d+)?/gi, ' ');
   t = t.replace(/\b(?:inédit|inedit|rediffusion|replay|en direct)\b/gi, ' ');
-  return { full: t, head: t.split(/\s[:\-–—]\s|:\s|\s[-–—]\s/)[0] };
+  return { full: t, head: t.split(/\s[:\-–—]\s|:\s|\s[-–—]\s/)[0] ?? t };
 }
 
 /** Variantes normalisées d'un titre de programme : sans « Saison 2 », « Épisode 5 », « S2E5 », parenthèses, « inédit »… */
@@ -218,14 +218,14 @@ export function primeTime(
   date: string,
 ): Airing[] {
   const best = new Map<string, { a: Airing; overlap: number }>();
+  const [y = 0, m = 1, d = 1] = date.split('-').map(Number);
+  const from = new Date(y, m - 1, d, 20, 45).getTime() / 1000;
+  const to = new Date(y, m - 1, d, 22, 45).getTime() / 1000;
   programs.forEach((p) => {
     if (localDate(p.start) !== date && localDate(p.stop - 1) !== date) return;
     if (FILLER.test(p.title.trim())) return;
     const channel = channelOf(p);
     if (!channel || (channel.num != null && NEWS_NUMS.has(channel.num))) return;
-    const [y, m, d] = date.split('-').map(Number);
-    const from = new Date(y, m - 1, d, 20, 45).getTime() / 1000;
-    const to = new Date(y, m - 1, d, 22, 45).getTime() / 1000;
     const overlap = Math.min(p.stop, to) - Math.max(p.start, from);
     if (overlap < 20 * 60) return;
     const cur = best.get(channel.epgId);

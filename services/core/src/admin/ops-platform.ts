@@ -278,7 +278,7 @@ export function registerOpsRoutes(router: App, ctx: OpsRouteContext): void {
         overdue = false;
       }
     }
-    const purges = (await settle(() => ctx.caches()?.purgeJobs())) ?? [];
+    const purges = (await settle(() => ctx.caches()?.listPurgeJobs())) ?? [];
     return sendJson(c, {
       tv: { lastCron, nextRunAt: tvAdmin === undefined ? null : nextTvRun(now), overdue },
       purges: purges.map((job: PurgeJob) => ({ ...job, progress: job.status === 'done' ? 1 : null })),
