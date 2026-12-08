@@ -85,7 +85,7 @@ function jellyfinFiles(item: Record<string, unknown>): MediaFile[] {
       ...(s(audio?.Codec) ? { audio: s(audio?.Codec) } : {}),
       ...(n(audio?.Channels) ? { channels: String(n(audio?.Channels)) } : {}),
       ...(langs.length ? { langs } : {}),
-      ...(s(src.Container) ? { container: s(src.Container).split(',')[0].toLowerCase() } : {}),
+      ...(s(src.Container) ? { container: s(src.Container).replace(/,.*$/s, '').toLowerCase() } : {}),
       ...(ticks ? { durationSec: Math.round(ticks / 1e7) } : {}),
       ...(n(src.Bitrate) ? { bitrateKbps: Math.round((n(src.Bitrate) as number) / 1000) } : {}),
       ...(hdr.length ? { hdr } : {}),

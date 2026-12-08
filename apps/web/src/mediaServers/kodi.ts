@@ -33,6 +33,12 @@ export async function checkKodi(server: KodiServer): Promise<void> {
 const PROPS = ['file', 'streamdetails', 'runtime'];
 
 /** Fichier Kodi → fichier de la médiathèque. Les listes `stack://` (film en plusieurs parties) et les extensions ne se relaient pas. */
+/** Conteneur d'après l'extension du fichier (« film.MKV » → `mkv`). */
+function containerOf(name: string): { container?: string } {
+  const ext = /\.([a-z0-9]+)$/i.exec(name)?.[1];
+  return ext ? { container: ext.toLowerCase() } : {};
+}
+
 function fileOf(raw: Record<string, unknown>): MediaFile | null {
   const file = s(raw.file);
   if (!file || /^(stack|plugin|upnp|http|https):\/\//i.test(file) || !VIDEO_EXT.test(file)) return null;
@@ -50,7 +56,7 @@ function fileOf(raw: Record<string, unknown>): MediaFile | null {
     ...(audio[0] && s(audio[0].codec) ? { audio: s(audio[0].codec) } : {}),
     ...(audio[0] && pos(audio[0].channels) ? { channels: String(pos(audio[0].channels)) } : {}),
     ...(langs.length ? { langs } : {}),
-    ...(/\.([a-z0-9]+)$/i.exec(name) ? { container: /\.([a-z0-9]+)$/i.exec(name)![1].toLowerCase() } : {}),
+    ...containerOf(name),
     ...(pos(raw.runtime) ? { durationSec: pos(raw.runtime) } : {}),
     ...(hdr ? { hdr: [hdr.toUpperCase()] } : {}),
   };

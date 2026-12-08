@@ -66,9 +66,11 @@ export function removeServer(id: string): void {
 export function moveServer(id: string, dir: -1 | 1): void {
   const list = getServers();
   const i = list.findIndex((x) => x.id === id);
-  const j = i + dir;
-  if (i < 0 || j < 0 || j >= list.length) return;
-  [list[i], list[j]] = [list[j], list[i]];
+  const a = list[i];
+  const b = list[i + dir];
+  if (i < 0 || !a || !b) return;
+  list[i] = b;
+  list[i + dir] = a;
   saveServers(list);
 }
 

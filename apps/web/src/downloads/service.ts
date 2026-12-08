@@ -494,8 +494,9 @@ export async function requestDownload(t: DownloadTarget, choice?: { quality?: st
     quality = choice ? choice.quality : settings.quality;
     langs = choice ? choice.langs : settings.langs;
     const pool = narrow(await downloadableViews(t), quality, langs);
-    if (pool.length === 0) throw new DownloadError('content', false);
-    pick = pool[0];
+    const [first] = pool;
+    if (!first) throw new DownloadError('content', false);
+    pick = first;
   }
   const source = sourceOf(pick, t, quality, langs);
   const item = await manager.enqueue({
@@ -602,7 +603,8 @@ export async function planSeasonDownload(
     while (next < planned && !stale() && !opts.signal?.aborted) {
       const i = next;
       next += 1;
-      choices[i] = await seasonChoice(candidates[i]);
+      const target = candidates[i];
+      if (target) choices[i] = await seasonChoice(target);
       done += 1;
       report();
     }
