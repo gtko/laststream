@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DEFAULT_IGNORE_DIRS = new Set(['node_modules', 'dist', 'build', '.git', '.astro', 'coverage']);
+const DEFAULT_IGNORE_DIRS = new Set(['node_modules', 'dist', 'build', '.git', '.astro', 'coverage', '.stryker-tmp', 'reports']);
 
 /**
  * Recursively walks `rootDir` and returns sorted POSIX-relative paths (relative to `repoRoot`).
@@ -638,4 +638,205 @@ function stripHashComments(src) {
 export function hasNpmCiUsage(src, { isYaml = false } = {}) {
   const code = isYaml ? stripHashComments(src) : stripJsComments(src);
   return /\bnpm\s+ci\b/.test(code);
+}
+
+/**
+ * Counts lines the way editors do: a trailing newline does not open an extra line.
+ * @param {string} src
+ * @returns {number}
+ */
+export function countLines(src) {
+  if (src.length === 0) return 0;
+  const n = src.split('\n').length;
+  return src.endsWith('\n') ? n - 1 : n;
+}
+
+/**
+ * Module specifiers a test file points at: static imports/exports, literal dynamic `import('x')`,
+ * and literal `vi.mock('x')` / `vi.doMock('x')` / `vi.importActual('x')`.
+ * @param {string} src
+ * @returns {string[]}
+ */
+export function extractTestTargets(src) {
+  const specs = new Set(extractStaticImports(src));
+  const code = stripJsComments(src);
+  const re = /(?:\bimport|\bvi\.(?:mock|doMock|importActual|importMock))\s*\(\s*(['"`])([^'"`$\n]+)\1/g;
+  for (const m of code.matchAll(re)) specs.add(m[2]);
+  return [...specs];
+}
+
+/**
+ * True when the source holds runtime code (function, arrow, class), false for type-only or constant-only modules.
+ * @param {string} src
+ * @returns {boolean}
+ */
+export function hasRuntimeLogic(src) {
+  const code = stripJsCommentsAndStrings(src);
+  return /\bfunction\b|=>|\bclass\b/.test(code);
+}
+
+/**
+ * Compares a baseline file at two revisions: a ratchet may only shrink.
+ * Arrays: no new entry. Objects (entry -> ceiling): no new key and no ceiling raised.
+ * Keys present in `after` but absent from `before` are new ratchets: allowed.
+ * @param {Record<string, string[] | Record<string, number>>} before
+ * @param {Record<string, string[] | Record<string, number>>} after
+ * @returns {string[]} human-readable violations
+ */
+export function findRatchetLoosening(before, after) {
+  const out = [];
+  for (const [key, prev] of Object.entries(before)) {
+    if (!(key in after)) {
+      out.push(`${key}: ratchet supprimé`);
+      continue;
+    }
+    const next = after[key];
+    if (key === 'floors' || key.endsWith('-floors')) {
+      // Planchers (nombre minimal de tests e2e, de tests de propriétés…) : ne peuvent que monter.
+      for (const [item, floor] of Object.entries(prev)) {
+        if (!(item in (next ?? {}))) out.push(`${key}: - ${item}`);
+        else if (next[item] < floor) out.push(`${key}: ${item} ${floor} -> ${next[item]}`);
+      }
+      continue;
+    }
+    if (Array.isArray(prev)) {
+      if (!Array.isArray(next)) {
+        out.push(`${key}: type changé`);
+        continue;
+      }
+      const prevSet = new Set(prev);
+      for (const item of next) if (!prevSet.has(item)) out.push(`${key}: + ${item}`);
+    } else {
+      if (Array.isArray(next) || typeof next !== 'object' || next === null) {
+        out.push(`${key}: type changé`);
+        continue;
+      }
+      for (const [item, ceiling] of Object.entries(next)) {
+        if (!(item in prev)) out.push(`${key}: + ${item}`);
+        else if (ceiling > prev[item]) out.push(`${key}: ${item} ${prev[item]} -> ${ceiling}`);
+      }
+    }
+  }
+  return out.sort();
+}
+
+/**
+ * Returns the text of the `{ … }` block starting at the first `{` at or after `from` (brace matching on code
+ * whose comments were stripped; braces inside strings are skipped).
+ * @param {string} code
+ * @param {number} from
+ * @returns {string | null}
+ */
+export function blockAfter(code, from) {
+  const start = code.indexOf('{', from);
+  if (start < 0) return null;
+  let depth = 0;
+  let quote = null;
+  for (let i = start; i < code.length; i++) {
+    const ch = code[i];
+    if (quote) {
+      if (ch === '\\') i++;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === '`') quote = ch;
+    else if (ch === '{') depth++;
+    else if (ch === '}' && --depth === 0) return code.slice(start, i + 1);
+  }
+  return null;
+}
+
+const QUERY_METHOD_RE =
+  /^[ \t]*(?:(?:public|private|protected|static|async|override|readonly)\s+)*((?:get|list|find|count|has|load|read|search|is)[A-Z]\w*)\s*(?:<[^>\n]*>)?\s*\(/gm;
+const WRITE_SQL_RE = /\b(INSERT\s+(OR\s+\w+\s+)?INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|REPLACE\s+INTO)\b/i;
+const THIS_COMMAND_RE = /\bthis\.(?:\w+\.)?(create|insert|update|delete|remove|save|set|put|add|record|mark|touch|upsert|write|clear|purge)[A-Z]\w*\s*\(/;
+const GET_ROUTE_RE = /\b\w+\.get\(\s*['"`]\//g;
+const ANY_COMMAND_RE = /\.(create|insert|update|delete|remove|save|upsert|purge|record|mark)[A-Z]\w*\s*\(/;
+
+/**
+ * CQRS check: query-named methods and GET route handlers must not write.
+ * @param {string} src
+ * @returns {string[]} names of offending units (`méthode getX`, `GET /path`)
+ */
+export function findQueriesThatWrite(src) {
+  const code = stripJsComments(src);
+  const out = [];
+  for (const m of code.matchAll(QUERY_METHOD_RE)) {
+    const body = blockAfter(code, m.index + m[0].length);
+    if (body && (WRITE_SQL_RE.test(body) || THIS_COMMAND_RE.test(body))) out.push(`méthode ${m[1]}`);
+  }
+  for (const m of code.matchAll(GET_ROUTE_RE)) {
+    const path = /['"`]([^'"`]*)/.exec(code.slice(m.index + m[0].length - 2))?.[1] ?? '?';
+    const arrow = code.indexOf('=>', m.index);
+    const body = arrow >= 0 ? blockAfter(code, arrow) : null;
+    if (body && (WRITE_SQL_RE.test(body) || ANY_COMMAND_RE.test(body))) out.push(`GET ${path}`);
+  }
+  return [...new Set(out)].sort();
+}
+
+/**
+ * Parses an lcov report into { file -> Map(line -> hits) } (paths kept as written in SF:).
+ * @param {string} lcov
+ * @returns {Map<string, Map<number, number>>}
+ */
+export function parseLcov(lcov) {
+  const files = new Map();
+  let current = null;
+  for (const raw of lcov.split('\n')) {
+    const line = raw.trim();
+    if (line.startsWith('SF:')) {
+      current = new Map();
+      files.set(line.slice(3).replace(/\\/g, '/'), current);
+    } else if (line.startsWith('DA:') && current) {
+      const [ln, hits] = line.slice(3).split(',');
+      const n = Number(ln);
+      current.set(n, Math.max(current.get(n) ?? 0, Number(hits)));
+    } else if (line === 'end_of_record') current = null;
+  }
+  return files;
+}
+
+/**
+ * Added line numbers per file from a `git diff --unified=0` output.
+ * @param {string} diff
+ * @returns {Map<string, number[]>}
+ */
+export function parseAddedLines(diff) {
+  const out = new Map();
+  let file = null;
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('+++ ')) {
+      file = line.startsWith('+++ b/') ? line.slice(6) : null;
+      if (file && !out.has(file)) out.set(file, []);
+    } else if (file && line.startsWith('@@')) {
+      const m = /\+(\d+)(?:,(\d+))?/.exec(line);
+      if (!m) continue;
+      const start = Number(m[1]);
+      const count = m[2] === undefined ? 1 : Number(m[2]);
+      for (let i = 0; i < count; i++) out.get(file).push(start + i);
+    }
+  }
+  return out;
+}
+
+/**
+ * Mutation score per file from a Stryker JSON report (mutation-testing-report-schema), in percent with one decimal.
+ * Score = (killed + timeout) / (killed + timeout + survived + no coverage). Files without valid mutants are skipped.
+ * @param {{ files: Record<string, { mutants: { status: string }[] }> }} report
+ * @returns {Record<string, number>}
+ */
+export function mutationScores(report) {
+  const out = {};
+  for (const [file, { mutants }] of Object.entries(report.files)) {
+    let detected = 0;
+    let valid = 0;
+    for (const { status } of mutants) {
+      if (status === 'Killed' || status === 'Timeout') {
+        detected++;
+        valid++;
+      } else if (status === 'Survived' || status === 'NoCoverage') valid++;
+    }
+    if (valid > 0) out[file.replace(/\\/g, '/')] = Math.floor((detected / valid) * 1000) / 10;
+  }
+  return out;
 }

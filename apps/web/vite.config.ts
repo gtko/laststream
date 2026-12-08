@@ -65,6 +65,8 @@ export default defineConfig(({ command }) => {
       hookTimeout: 120000,
       include: ['tests/**/*.test.ts', 'src/relay/*.test.ts', 'src/relay/mesh/*.test.ts', 'src/relay/player/**/*.test.ts'],
       exclude: ['**/node_modules/**', '**/dist/**'],
+      // --coverage (CI) : lcov lu par scripts/arch/diff-coverage.mjs (90 % des lignes modifiées par une PR).
+      coverage: { provider: 'v8', reporter: ['lcov', 'text-summary'], include: ['src/**'], exclude: ['src/**/*.test.*'], reportsDirectory: 'coverage' },
     },
   };
 });

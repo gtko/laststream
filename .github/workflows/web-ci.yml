@@ -5,10 +5,10 @@ name: Web CI
 on:
   push:
     branches: [main]
-    paths: ['apps/web/**', 'packages/protocol/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
+    paths: ['apps/web/**', 'packages/protocol/**', 'services/core/src/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
   pull_request:
     branches: [main]
-    paths: ['apps/web/**', 'packages/protocol/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
+    paths: ['apps/web/**', 'packages/protocol/**', 'services/core/src/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
 
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # fetch-depth 0 : les tests sur PR comparent à origin/main (--changed).
+      # fetch-depth 0 : historique complet disponible pour les étapes qui comparent à origin/main.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
@@ -96,27 +96,31 @@ jobs:
         working-directory: .
         run: bun install --frozen-lockfile --ignore-scripts
 
-      # PR : seuls les tests liés aux fichiers modifiés (vitest relance tout si la config ou package.json changent).
-      - name: Tests sur PR (fichiers concernés)
+      # Suite complète et e2e sur chaque PR comme sur main (≈ 3-4 min) : une PR ne peut pas fusionner
+      # en ne testant que les fichiers qu'elle touche, puisque chaque merge part en release.
+      - name: Tests (avec couverture)
+        run: npm test -- --coverage
+
+      # Concept 7 : au moins 90 % des lignes modifiées par la PR sont exécutées par les tests.
+      - name: Couverture des lignes modifiées
         if: github.event_name == 'pull_request'
-        run: npx vitest run --changed origin/main --passWithNoTests
+        working-directory: .
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/arch/diff-coverage.mjs "origin/$BASE_REF" apps/web apps/web/coverage/lcov.info
 
-      # push sur main : suite complète.
-      - name: Tests
-        if: github.event_name != 'pull_request'
-        run: npm test
-
-      # e2e : push sur main seulement (compromis à valider pour rester sous une minute sur PR).
       # Le smoke lit dist/ ; dist/ n'est pas partagé entre jobs, on le reconstruit ici.
       - name: Build pour l'e2e
-        if: github.event_name != 'pull_request'
         run: npm run build:ci
 
       # Chromium de Playwright, headless, avec ses bibliothèques système (runner Linux neuf).
       - name: Navigateur de test e2e
-        if: github.event_name != 'pull_request'
         run: npx playwright install --with-deps chromium
 
       - name: Test de fumée e2e
-        if: github.event_name != 'pull_request'
         run: npm run smoke:e2e
+
+      # Concept 8 : parcours clés contre le vrai serveur (services/core en Node + SQLite) : premier compte, profil,
+      # accueil hors ligne, déconnexion, mauvais mot de passe, reconnexion.
+      - name: Parcours e2e
+        run: npm run e2e:journeys
