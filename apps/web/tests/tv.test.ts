@@ -68,7 +68,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: 'http://localhost:7000', config: 'CFG_tv-1' }));
   // Un ancien réglage enregistré avec « fr » doit être migré, pas envoyé tel quel.
-  localStorage.setItem('ls_tv_filters', JSON.stringify({ country: 'FR', language: 'fr', source: '', q: '', reliable: true }));
+  localStorage.setItem('laststream.tvFilters', JSON.stringify({ country: 'FR', language: 'fr', source: '', q: '', reliable: true }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
