@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.169 – 2026-12-08
+
+- Typage durci : sensitive, clip, i18n, observability (10 erreurs strictes → 0) (#211) — @gtko
+
 ## v1.0.168 – 2026-12-08
 
 - Personnaliser l'accueil : ordre, rangées masquées, rangées et collections ajoutées (#213) — @gtko
