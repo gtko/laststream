@@ -111,7 +111,7 @@ export function mapFilters(f: SourceFilters = {}, media: Media, region: string, 
 /** Tri TMDB d'une source ; les valeurs propres au catalogue (original, rank…) donnent la popularité. */
 function sourceSort(sort: string | undefined, media: Media): string {
   const m = /^(popularity|vote_average|vote_count|revenue|primary_release_date|first_air_date)\.(asc|desc)$/.exec(sort ?? '');
-  if (m) return m[1].endsWith('date') ? `${dateKey(media)}.${m[2]}` : sort!;
+  if (m && sort) return m[1]?.endsWith('date') ? `${dateKey(media)}.${m[2]}` : sort;
   if (sort === 'released') return `${dateKey(media)}.desc`;
   return 'popularity.desc';
 }
@@ -236,7 +236,7 @@ const keyOf = (r: RawTitle) => `${r.media_type}:${r.id}`;
 export function interleave<T>(lists: T[][]): T[] {
   const out: T[] = [];
   const max = Math.max(0, ...lists.map((l) => l.length));
-  for (let i = 0; i < max; i += 1) for (const l of lists) if (i < l.length) out.push(l[i]);
+  for (let i = 0; i < max; i += 1) for (const l of lists) { const x = l[i]; if (i < l.length && x !== undefined) out.push(x); }
   return out;
 }
 

@@ -25,6 +25,7 @@ import { partyCreateErrorText } from './createError';
 import { sourceLabel, sourceLangCode } from './sourceChoice';
 import type { SourceView } from '../sources/info';
 import type { LoadedSources } from '../sources/load';
+import { openSocket } from '../data/network';
 
 /* Lien entre le salon (client WebSocket, contrôleur de synchronisation) et le lecteur. Un seul salon actif à la fois.
  * Le lecteur (player/session.js) appelle `sessionOpened`, `viewReady`, `tick`, `sessionClosed` ; l'interface appelle
@@ -338,7 +339,7 @@ class PartyBridge {
         // Le premier ticket est déjà en main ; les suivants (reconnexion) sont demandés à chaque tentative.
         const t = ticket ?? (await joinParty(roomId, profileId));
         ticket = null;
-        return new WebSocket(socketUrl(requireBase(), t.wsPath)) as unknown as SocketLike;
+        return openSocket(socketUrl(requireBase(), t.wsPath)) as unknown as SocketLike;
       },
     });
     this.client = client;

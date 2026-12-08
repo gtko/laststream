@@ -9,6 +9,7 @@ import { alignWords, parseTokens } from './ctc';
 import { fbank, FBANK_BINS } from './fbank';
 import { resample } from './audio';
 import { loadModelFiles, type ModelSource } from './model';
+import { val as v } from './num';
 
 /** Portée du travailleur, typée au minimum (le projet est compilé avec les types du DOM). */
 const scope = self as unknown as {
@@ -51,14 +52,19 @@ async function logits(source: ModelSource, pcm: Float32Array): Promise<{ data: F
   if (frames < 4) return null;
   // Le modèle attend [1, 80, trames].
   const x = new Float32Array(FBANK_BINS * frames);
-  for (let f = 0; f < frames; f++) for (let b = 0; b < FBANK_BINS; b++) x[b * frames + f] = data[f * FBANK_BINS + b];
+  for (let f = 0; f < frames; f++) for (let b = 0; b < FBANK_BINS; b++) x[b * frames + f] = v(data, f * FBANK_BINS + b);
+  const [inName, lenName] = session.inputNames;
+  const [outName] = session.outputNames;
+  if (!inName || !lenName || !outName) throw new Error('model_io');
   const out = await session.run({
-    [session.inputNames[0]]: new ort.Tensor('float32', x, [1, FBANK_BINS, frames]),
-    [session.inputNames[1]]: new ort.Tensor('int64', BigInt64Array.from([BigInt(frames)]), [1]),
+    [inName]: new ort.Tensor('float32', x, [1, FBANK_BINS, frames]),
+    [lenName]: new ort.Tensor('int64', BigInt64Array.from([BigInt(frames)]), [1]),
   });
-  const lp = out[session.outputNames[0]];
-  const [, T, C] = lp.dims as number[];
-  return { data: lp.data as Float32Array, T, C, dispose: () => { for (const k of Object.keys(out)) out[k].dispose(); } };
+  const dispose = (): void => { for (const t of Object.values(out)) t.dispose(); };
+  const lp = out[outName];
+  if (!lp) { dispose(); return null; }
+  const [, T = 0, C = 0] = lp.dims;
+  return { data: lp.data as Float32Array, T, C, dispose };
 }
 
 async function align(req: Extract<WorkerRequest, { type: 'align' }>): Promise<Float32Array> {
@@ -82,10 +88,10 @@ async function speech(req: Extract<WorkerRequest, { type: 'speech' }>): Promise<
   for (let t = 0; t < lp.T; t++) {
     const row = t * lp.C;
     let m = -Infinity;
-    for (let c = 0; c < lp.C; c++) if (lp.data[row + c] > m) m = lp.data[row + c];
+    for (let c = 0; c < lp.C; c++) m = Math.max(m, v(lp.data, row + c, -Infinity));
     let sum = 0;
-    for (let c = 0; c < lp.C; c++) sum += Math.exp(lp.data[row + c] - m);
-    out[t] = 1 - Math.exp(lp.data[row + blank] - m) / sum;
+    for (let c = 0; c < lp.C; c++) sum += Math.exp(v(lp.data, row + c, -Infinity) - m);
+    out[t] = 1 - Math.exp(v(lp.data, row + blank, -Infinity) - m) / sum;
   }
   lp.dispose();
   return out;

@@ -5,6 +5,8 @@
  * (IndexedDB « laststream-mots »).
  */
 
+import { val as v } from './num';
+
 export type Grade = 0 | 1 | 2 | 3; // à revoir, difficile, bien, facile
 
 export interface Srs {
@@ -41,6 +43,7 @@ export const CLIP_RATE = 16000;
 const DAY = 86400e3;
 /** Délais d'apprentissage (minutes) avant de passer en révision par jours. */
 const LEARN_STEPS = [1, 10];
+const FIRST_STEP = 1;
 
 export function newSrs(now: number): Srs {
   return { due: now, interval: 0, ease: 2.5, reps: 0, lapses: 0 };
@@ -53,13 +56,13 @@ export function schedule(s: Srs, grade: Grade, now: number): Srs {
     // Oublié : retour en apprentissage, facilité baissée.
     lapses += interval > 0 ? 1 : 0;
     ease = Math.max(1.3, ease - (interval > 0 ? 0.2 : 0));
-    return { due: now + LEARN_STEPS[0] * 60e3, interval: 0, ease, reps: 0, lapses };
+    return { due: now + FIRST_STEP * 60e3, interval: 0, ease, reps: 0, lapses };
   }
   if (interval === 0) {
     // En apprentissage : « difficile » refait la deuxième étape, « bien » passe à 1 jour après deux réussites, « facile » à 4 jours.
     if (grade === 3) return { due: now + 4 * DAY, interval: 4, ease: ease + 0.15, reps: reps + 1, lapses };
     if (grade === 2 && reps >= 1) return { due: now + DAY, interval: 1, ease, reps: reps + 1, lapses };
-    const step = LEARN_STEPS[Math.min(reps + (grade === 2 ? 1 : 0), LEARN_STEPS.length - 1)];
+    const step = LEARN_STEPS[Math.min(reps + (grade === 2 ? 1 : 0), LEARN_STEPS.length - 1)] ?? FIRST_STEP;
     return { due: now + step * 60e3, interval: 0, ease, reps: grade === 2 ? reps + 1 : reps, lapses };
   }
   if (grade === 1) {
@@ -85,7 +88,7 @@ const cardId = (word: string, lang: string): string => `${lang}|${word.toLowerCa
 /** PCM flottant (16 kHz) en 16 bits. Pur. */
 export function toInt16(x: Float32Array): Int16Array {
   const out = new Int16Array(x.length);
-  for (let i = 0; i < x.length; i++) out[i] = Math.max(-32768, Math.min(32767, Math.round(x[i] * 32767)));
+  for (let i = 0; i < x.length; i++) out[i] = Math.max(-32768, Math.min(32767, Math.round(v(x, i) * 32767)));
   return out;
 }
 

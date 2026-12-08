@@ -66,9 +66,9 @@ function searchRank(c: PanelChannel, q: string): number {
   const name = normText(c.name);
   const num = c.num ? String(c.num) : '';
   const hay = `${name}${normText(c.cat)}`;
-  if (toks.length === 1 && /^\d+$/.test(toks[0]) && num === toks[0]) return 0;
+  if (toks.length === 1 && /^\d+$/.test(toks[0] ?? '') && num === toks[0]) return 0;
   if (!toks.every((t) => hay.includes(t))) return -1;
-  return name.startsWith(toks.join('')) || name.startsWith(toks[0]) ? 1 : 2;
+  return name.startsWith(toks.join('')) || name.startsWith(toks[0] ?? '') ? 1 : 2;
 }
 
 /** Chaînes correspondant à la puce et à la recherche, dans l'ordre d'origine (la recherche remonte les meilleurs rangs). */

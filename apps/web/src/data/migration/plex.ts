@@ -178,6 +178,7 @@ export async function readPlexHistory(server: PlexServer, userToken: string, opt
   const worker = async (): Promise<void> => {
     while (next < keys.length) {
       const k = keys[next++];
+      if (k === undefined) break;
       const ratingKey = k.slice(k.indexOf(':') + 1);
       try {
         const meta = metadataOf(await getJson(base + '/library/metadata/' + encodeURIComponent(ratingKey) + '?includeGuids=1', { headers: headers(server.token) }, fetchFn))[0];
@@ -193,9 +194,11 @@ export async function readPlexHistory(server: PlexServer, userToken: string, opt
   for (const k of keys) {
     const group = rows.filter((r) => r.type + ':' + r.key === k);
     const ref = refs.get(k) ?? {};
-    const isMovie = group[0].type === 'movie';
+    const [head] = group;
+    if (!head) continue;
+    const isMovie = head.type === 'movie';
     const at = Math.max(...group.map((r) => r.viewedAt));
-    const title = group[0].title || t('Sans titre');
+    const title = head.title || t('Sans titre');
     const uid = 'plex:' + server.name + ':' + k;
     if (!hasRef(ref)) {
       items.push({ uid, action: 'watched', type: isMovie ? 'movie' : 'tv', ref, title, at, skipReason: t('Fiche Plex sans identifiant IMDb, TMDB ni TVDB (agent local ou fiche supprimée)') });

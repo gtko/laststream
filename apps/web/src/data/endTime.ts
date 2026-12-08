@@ -71,7 +71,7 @@ const EVENING_FROM_HOUR = 18;
 export function seriesPlan(now: number, episodes: readonly number[], firstWatchedSec = 0): SeriesPlan | null {
   const list = episodes.filter((s) => s > 0);
   if (!list.length) return null;
-  const lens = list.map((s, i) => (i === 0 && episodes[0] > 0 ? Math.max(60, s - Math.max(0, firstWatchedSec)) : s));
+  const lens = list.map((s, i) => (i === 0 && (episodes[0] ?? 0) > 0 ? Math.max(60, s - Math.max(0, firstWatchedSec)) : s));
   const remainingSec = lens.reduce((a, b) => a + b, 0);
   const hour = new Date(now).getHours();
   let beforeMidnight: number | null = null;

@@ -46,7 +46,7 @@ async function episodeCount(id: string): Promise<number> {
  */
 export async function leaveIfWatched(key: string, total?: number): Promise<boolean> {
   if (!autoRemoveOn() || !userStore.inLater(key)) return false;
-  const [type, id] = key.split(':');
+  const [type, id = ''] = key.split(':');
   let done: boolean;
   if (type === 'movie') done = userStore.isWatched(key);
   else {

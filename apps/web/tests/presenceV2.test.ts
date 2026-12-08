@@ -6,7 +6,7 @@ import { setStatus } from '../src/data/socialStore';
 import {
   CHECK_MS, DEBOUNCE_MS, HEARTBEAT_MS, buildWatching, isJump, mediaKey, presenceTick, reasonFor, setPresenceMedia, setPresenceSender,
   setPresenceStatusSource, startPresenceV2, stopPresenceV2, type MediaInfo,
-} from '../src/player/presenceV2';
+} from '../src/data/presenceV2';
 
 const MOVIE: MediaInfo = { type: 'movie', tmdbId: 603, title: 'Matrix', imdbId: 'tt0133093', poster: '/abc.jpg' };
 const EPISODE: MediaInfo = { type: 'series', tmdbId: 95396, title: 'Severance', season: 2, episode: 4 };

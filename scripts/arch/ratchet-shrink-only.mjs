@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { findRatchetLoosening } from './helpers.mjs';
+import { deadCodeTestAllowance, findRatchetLoosening } from './helpers.mjs';
+import { isTestSide } from './repo.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FILE = 'scripts/arch/baselines.json';
@@ -32,7 +33,12 @@ const renames = new Map(
     .map((line) => line.split('\t'))
     .map(([, from, to]) => [from, to]),
 );
-const violations = findRatchetLoosening(before, after, renames);
+// Tests supprimés avec le code qu'ils testaient (pas de tests sur du code mort) : les planchers de tests baissent d'autant.
+const git = (...args) => execFileSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+const deleted = git('diff', '--name-only', '--diff-filter=D', `${baseRef}...HEAD`).split('\n').filter(Boolean);
+const allowance = deadCodeTestAllowance(deleted, (f) => git('show', `${baseRef}:${f}`), isTestSide);
+for (const [item, n] of Object.entries(allowance.floors)) console.log(`floors: ${item} peut baisser de ${n} (tests supprimés avec leur code).`);
+const violations = findRatchetLoosening(before, after, renames, allowance);
 if (violations.length > 0) {
   console.error(`::error::${FILE} ne peut que rétrécir. Corriger le code au lieu d'ajouter une exception :`);
   for (const v of violations) console.error(`  ${v}`);

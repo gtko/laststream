@@ -70,7 +70,7 @@ export function registerSocialV2MessageRoutes(router: App, deps: AppDeps, backen
   router.put('/social/messages/:pid/read', async (c) => {
     const me = await actor(c);
     const scope = directScope(c);
-    const outcome = await social().readConv(me.pid, scope, Date.now());
+    const outcome = await social().markConvRead(me.pid, scope, Date.now());
     if (outcome.result !== 'ok') throw convError(scope, outcome.result);
     if (outcome.count > 0 && outcome.peer !== undefined) emitSocialEvent(deps.socialEvents, [outcome.peer], { t: 'read', pid: me.pid, at: outcome.at });
     return sendEmpty(c, 204);

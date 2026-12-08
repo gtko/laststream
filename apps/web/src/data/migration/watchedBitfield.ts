@@ -58,7 +58,7 @@ export async function decodeWatched(serialized: string, videos: readonly Bitfiel
   const anchorIdx = sorted.findIndex((v) => v.id === anchorId);
   if (anchorIdx < 0) return [];
   const bits = await inflate(base64Bytes(packed));
-  const get = (i: number): boolean => i >= 0 && (i >> 3) < bits.length && ((bits[i >> 3] >> (i & 7)) & 1) === 1;
+  const get = (i: number): boolean => i >= 0 && (i >> 3) < bits.length && (((bits[i >> 3] ?? 0) >> (i & 7)) & 1) === 1;
   const offset = anchorLength - anchorIdx - 1;
   const out: EpisodeRef[] = [];
   sorted.forEach((v, i) => {

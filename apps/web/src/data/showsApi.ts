@@ -321,7 +321,8 @@ export interface ShowsData {
 const rankShow = (s: ShowEntry, now: number, today: string): number => {
   const live = s.airings.find((a) => a.start <= now && now < a.stop);
   if (live) return 0;
-  if (s.airings.length) return s.airings[0].start - now + 1;
+  const first = s.airings[0];
+  if (first) return first.start - now + 1;
   if (s.next && s.next.date >= today) return 1e9 + Date.parse(s.next.date) / 1000;
   return 2e9 - s.popularity;
 };
@@ -332,13 +333,14 @@ const sortShows = (shows: ShowEntry[], now: number): void => {
 
 let showsCache: { at: number; p: Promise<ShowsData> } | null = null;
 
-async function mapLimit<T, R>(items: readonly T[], n: number, fn: (x: T) => Promise<R>): Promise<PromiseSettledResult<R>[]> {
-  const out: PromiseSettledResult<R>[] = new Array(items.length);
-  let i = 0;
+/** `fn` sur chaque élément, `n` à la fois ; résultats dans l'ordre des éléments, chacun avec son élément. */
+async function mapLimit<T, R>(items: readonly T[], n: number, fn: (x: T) => Promise<R>): Promise<Array<{ item: T; result: PromiseSettledResult<R> }>> {
+  const queue = items.map((item, k) => ({ item, k }));
+  const out: Array<{ item: T; result: PromiseSettledResult<R> }> = [];
   const worker = async (): Promise<void> => {
-    while (i < items.length) {
-      const k = i; i += 1;
-      try { out[k] = { status: 'fulfilled', value: await fn(items[k]) }; } catch (reason) { out[k] = { status: 'rejected', reason }; }
+    for (let job = queue.shift(); job; job = queue.shift()) {
+      const { item, k } = job;
+      try { out[k] = { item, result: { status: 'fulfilled', value: await fn(item) } }; } catch (reason) { out[k] = { item, result: { status: 'rejected', reason } }; }
     }
   };
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker));
@@ -375,23 +377,23 @@ export function loadShows(force = false): Promise<ShowsData> {
       pending.push(seed);
     });
     const resolved = await mapLimit(pending, 4, resolveSeed);
-    resolved.forEach((r, i) => {
-      if (r.status === 'fulfilled' && r.value) add(r.value, [pending[i].name, ...(pending[i].aliases ?? [])], pending[i].streaming ?? '');
+    resolved.forEach(({ item: seed, result: r }) => {
+      if (r.status === 'fulfilled' && r.value) add(r.value, [seed.name, ...(seed.aliases ?? [])], seed.streaming ?? '');
     });
     // Émissions du guide sans fiche : les 25 plus diffusées sont cherchées sur TMDB ; celles dont le nom correspond prennent sa fiche.
     const guideOnly = guideShows(guide, [...byId.values()], now);
     const toSearch = [...guideOnly].sort((a, b) => b.airings.length - a.airings.length).slice(0, 25);
     const found = await mapLimit(toSearch, 4, (g) => resolveGuideShow(g.name));
     const promoted = new Set<string>();
-    found.forEach((r, i) => {
-      if (r.status === 'fulfilled' && r.value) { add(r.value, [toSearch[i].name]); promoted.add(String(toSearch[i].id)); }
+    found.forEach(({ item: g, result: r }) => {
+      if (r.status === 'fulfilled' && r.value) { add(r.value, [g.name]); promoted.add(String(g.id)); }
     });
     const shows = [...byId.values()];
     shows.forEach((s) => { s.airings = airingsFor({ name: s.name, aliases: s.aliases }, guide.programs, guide.channelOf, now); });
     // Sans diffusion au guide : prochain épisode TMDB (émissions de streaming), pour les plus populaires seulement.
     const streaming = shows.filter((s) => !s.airings.length).sort((a, b) => Number(!!b.platform) - Number(!!a.platform) || b.popularity - a.popularity).slice(0, 8);
     const details = await mapLimit(streaming, 4, (s) => showDetail(s.id));
-    details.forEach((r, i) => { if (r.status === 'fulfilled') streaming[i].next = r.value.next; });
+    details.forEach(({ item: s, result: r }) => { if (r.status === 'fulfilled') s.next = r.value.next; });
     const all = [...shows, ...guideOnly.filter((g) => !promoted.has(String(g.id)))];
     sortShows(all, now);
     return { shows: all, guide, cursor: disc.cursor, hasMore: disc.cursor.next <= disc.cursor.totalPages };

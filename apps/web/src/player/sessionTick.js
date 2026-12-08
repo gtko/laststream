@@ -24,7 +24,7 @@ import { MEMORY_EVERY_TICKS, MemoryWatch, memorySnapshot } from './memoryProbe';
 import { createCueView } from './cueView';
 import { createTickLoop, tickPlan } from './tickLoop';
 import { partyBridge } from '../party/bridge';
-import { presenceTick } from './presenceV2';
+import { presenceTick } from '../data/presenceV2';
 import { playEpisode, submitTarget } from './sessionActions.js';
 import { closePlayer } from './sessionClose.js';
 import { failover } from './sessionFailover.js';

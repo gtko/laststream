@@ -12,6 +12,7 @@ import { ICON } from './icons.js';
 import { detailEl, toast } from './dom.js';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';
+import { httpFetch } from '../data/network';
 
 const TRACKER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>';
 const DEFAULT_NAMES = [tr('Addon amont'), tr('Torznab'), ''];
@@ -69,7 +70,7 @@ async function fetchManifest(url) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
-    const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+    const res = await httpFetch(url, { cache: 'no-store', signal: ctrl.signal });
     if (!res.ok) throw new Error(tr('HTTP {status}', { status: res.status }));
     return await res.json();
   } finally {
@@ -369,7 +370,7 @@ async function probeStreams(manifest) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
-    const res = await fetch(base + TEST_STREAM, { cache: 'no-store', signal: ctrl.signal });
+    const res = await httpFetch(base + TEST_STREAM, { cache: 'no-store', signal: ctrl.signal });
     if (!res.ok) return 'unknown';
     const body = await res.json();
     return classifyStreams(body && body.streams, u.origin);

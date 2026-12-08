@@ -12,10 +12,9 @@ import {
   spectralFingerprint,
 } from '../src/platform/node/media/detect/fingerprint.js';
 import { validateMediaUrl } from '../src/lt/detect/media-url.js';
-import { locateTools } from '../src/platform/node/media/detect/tools.js';
-import { episodeAudio, toPcm16 } from './detect-fixtures.js';
+import { episodeAudio, requiredMediaTools, toPcm16 } from './detect-fixtures.js';
 
-const tools = await locateTools();
+const tools = await requiredMediaTools();
 
 /** Deux épisodes de 150 s : thème de 45 s à 30 s dans A, à 55 s dans B ; gain et bruit différents. */
 const THEME = 7;
@@ -51,16 +50,16 @@ describe('empreinte spectrale interne', () => {
   });
 });
 
-describe.skipIf(tools === undefined || !tools.chromaprint)('empreinte Chromaprint (ffmpeg)', () => {
+describe('empreinte Chromaprint (ffmpeg)', () => {
   it('retrouve le thème partagé entre deux épisodes', async () => {
-    const [a, b] = await Promise.all([chromaprintFingerprint(tools!, episodeA), chromaprintFingerprint(tools!, episodeB)]);
+    const [a, b] = await Promise.all([chromaprintFingerprint(tools, episodeA), chromaprintFingerprint(tools, episodeB)]);
     expect(a).toBeDefined();
     expect(b).toBeDefined();
     check(a!, b!);
   });
 
   it('ne trouve rien entre deux épisodes sans thème commun', async () => {
-    const [a, b] = await Promise.all([chromaprintFingerprint(tools!, episodeA), chromaprintFingerprint(tools!, other)]);
+    const [a, b] = await Promise.all([chromaprintFingerprint(tools, episodeA), chromaprintFingerprint(tools, other)]);
     expect(longestRun(a!, b!, Math.ceil(15 / ITEM_SECONDS))).toBeUndefined();
   });
 });

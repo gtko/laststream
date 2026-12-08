@@ -1,5 +1,6 @@
 import { copiesOf, formatBitrate, formatSize, getQualityGroupKey, languageLabel, type QualityGroupKey } from '../data/sources';
 import type { MediaCaps } from '../player/server';
+import type { SourceStatus } from '../player/native';
 import { appAudioOf, conversionOf, unreadableContainer, webPlayback, type AppAudio, type WebPlayback } from './direct';
 import { parseDebridUrl } from './debrid/hosts';
 import { getLaststream, type Lang, type LastStreamInfo, type Resolution, type Stream } from '../data/stream';
@@ -7,9 +8,6 @@ import { t as tr } from '../i18n';
 
 /* Fiche détaillée d'une source : transforme un stream lastAddon (objet `laststream` + indices Stremio) en
  * données d'affichage prêtes à l'emploi pour le sélecteur de sources. Fonctions pures, testées. */
-
-/** `cached` / `uncached` : lien débridé (AllDebrid), en cache ou à la demande ; `direct` : lien HTTP fourni tel quel par un addon. Jamais de P2P. */
-export type SourceStatus = 'cached' | 'uncached' | 'direct';
 
 export interface Origin {
   kind: 'addon';

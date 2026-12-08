@@ -122,7 +122,7 @@ export class CursorPager {
     return true;
   };
   reset = (): void => { this.stack = [null]; };
-  get cursor(): string | null { return this.stack[this.stack.length - 1]; }
+  get cursor(): string | null { return this.stack[this.stack.length - 1] ?? null; }
   get page(): number { return this.stack.length; }
   get hasPrev(): boolean { return this.stack.length > 1; }
 }
@@ -332,5 +332,6 @@ const ROUTE_ALIAS: Record<string, string> = { metrics: 'performance' };
 export function routeSection(route: string | null | undefined): string | null {
   const m = /^#?\/?admin\/([a-z-]+)\/?$/.exec(String(route ?? '').trim());
   if (!m) return null;
-  return ROUTE_ALIAS[m[1]] ?? m[1];
+  const key = m[1] ?? '';
+  return ROUTE_ALIAS[key] ?? key;
 }
