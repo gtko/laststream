@@ -647,11 +647,11 @@ function libresFor(key: object, make: () => LibresRuntime): LibresService {
   return service;
 }
 
-/** Service de l'application : stockage des rangées (R2 sous Workers, absent sous Node), fetch injecté ou global. */
+/** Service de l'application : stockage des rangées (R2 sous Workers, absent sous Node), fetch injecté ou celui de la plateforme. */
 export function libresOfDeps(deps: { rowBlobs?: RowBlobStore; fetch?: typeof fetch }): LibresService {
   return libresFor(deps, () => ({
     store: deps.rowBlobs ?? platform().rowBlobs,
-    fetch: deps.fetch ?? ((input, init) => fetch(input, init)),
+    fetch: deps.fetch ?? platform().http.fetch,
     now: () => Date.now(),
     background: (work) => platform().scheduler.background(work),
   }));
