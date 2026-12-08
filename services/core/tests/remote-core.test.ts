@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { arm, authenticate, claim, createPair, pairExpired, pruneRemotes, remoteList } from '../src/remote/core.js';
-import { ARM_TTL_MS, MAX_REMOTES, REMOTE_IDLE_MS, SCREEN_IDLE_MS, cleanName, parseCommand, parsePhoneMessage, parseScreenMessage } from '../src/remote/protocol.js';
+import { newPairId, newToken, nodeSecrets as S } from '../src/remote/secrets.js';
+import { ARM_TTL_MS, MAX_REMOTES, PAIR_KEY, TOKEN, REMOTE_IDLE_MS, SCREEN_IDLE_MS, cleanName, parseCommand, parsePhoneMessage, parseScreenMessage } from '../src/remote/protocol.js';
 
 const SCREEN = 'S'.repeat(43);
 const T0 = 1_800_000_000_000;
@@ -38,42 +39,79 @@ describe('télécommande : protocole', () => {
 
 describe('télécommande : appairage', () => {
   it('la clé du QR code ne sert qu’une fois et donne un jeton de téléphone', () => {
-    const data = createPair('acc', SCREEN, T0);
-    expect(authenticate(data, SCREEN, T0)).toEqual({ role: 'screen' });
-    const { key } = arm(data, T0);
-    const first = claim(data, key, 'Pixel', T0 + 1000);
+    const data = createPair('acc', SCREEN, T0, S);
+    expect(authenticate(data, SCREEN, T0, S)).toEqual({ role: 'screen' });
+    const { key } = arm(data, T0, S);
+    const first = claim(data, key, 'Pixel', T0 + 1000, S);
     expect(first.ok).toBe(true);
     if (!first.ok) return;
-    expect(authenticate(data, first.token, T0 + 2000)).toEqual({ role: 'remote', rid: first.rid, name: 'Pixel' });
-    expect(claim(data, key, 'Autre', T0 + 3000)).toEqual({ ok: false, reason: 'expired' });
+    expect(authenticate(data, first.token, T0 + 2000, S)).toEqual({ role: 'remote', rid: first.rid, name: 'Pixel' });
+    expect(claim(data, key, 'Autre', T0 + 3000, S)).toEqual({ ok: false, reason: 'expired' });
     // Rien n'est gardé en clair.
     expect(JSON.stringify(data)).not.toContain(first.token);
     expect(JSON.stringify(data)).not.toContain(key);
   });
 
   it('clé fausse ou expirée refusée', () => {
-    const data = createPair('acc', SCREEN, T0);
-    const { key } = arm(data, T0);
-    expect(claim(data, 'A'.repeat(22), 'x', T0)).toEqual({ ok: false, reason: 'invalid' });
-    expect(claim(data, 'court', 'x', T0)).toEqual({ ok: false, reason: 'invalid' });
-    expect(claim(data, key, 'x', T0 + ARM_TTL_MS + 1)).toEqual({ ok: false, reason: 'expired' });
+    const data = createPair('acc', SCREEN, T0, S);
+    const { key } = arm(data, T0, S);
+    expect(claim(data, 'A'.repeat(22), 'x', T0, S)).toEqual({ ok: false, reason: 'invalid' });
+    expect(claim(data, 'court', 'x', T0, S)).toEqual({ ok: false, reason: 'invalid' });
+    expect(claim(data, key, 'x', T0 + ARM_TTL_MS + 1, S)).toEqual({ ok: false, reason: 'expired' });
   });
 
   it('au plus MAX_REMOTES téléphones', () => {
-    const data = createPair('acc', SCREEN, T0);
-    for (let i = 0; i < MAX_REMOTES; i++) expect(claim(data, arm(data, T0).key, `t${i}`, T0).ok).toBe(true);
-    expect(claim(data, arm(data, T0).key, 'trop', T0)).toEqual({ ok: false, reason: 'full' });
+    const data = createPair('acc', SCREEN, T0, S);
+    for (let i = 0; i < MAX_REMOTES; i++) expect(claim(data, arm(data, T0, S).key, `t${i}`, T0, S).ok).toBe(true);
+    expect(claim(data, arm(data, T0, S).key, 'trop', T0, S)).toEqual({ ok: false, reason: 'full' });
     expect(remoteList(data, new Set()).map((r) => r.name)).toEqual(['t0', 't1', 't2', 't3']);
   });
 
   it('téléphone inactif 12 h : jeton refusé puis retiré ; écran absent 30 jours : appairage expiré', () => {
-    const data = createPair('acc', SCREEN, T0);
-    const result = claim(data, arm(data, T0).key, 'Pixel', T0);
+    const data = createPair('acc', SCREEN, T0, S);
+    const result = claim(data, arm(data, T0, S).key, 'Pixel', T0, S);
     if (!result.ok) throw new Error('claim');
-    expect(authenticate(data, result.token, T0 + REMOTE_IDLE_MS + 1)).toBeUndefined();
+    expect(authenticate(data, result.token, T0 + REMOTE_IDLE_MS + 1, S)).toBeUndefined();
     expect(pruneRemotes(data, T0 + REMOTE_IDLE_MS + 1)).toBe(true);
     expect(Object.keys(data.remotes)).toHaveLength(0);
     expect(pairExpired(data, T0 + SCREEN_IDLE_MS + 1)).toBe(true);
-    expect(authenticate(data, SCREEN, T0 + SCREEN_IDLE_MS + 1)).toBeUndefined();
+    expect(authenticate(data, SCREEN, T0 + SCREEN_IDLE_MS + 1, S)).toBeUndefined();
+  });
+});
+
+describe('télécommande : cœur pur, secrets injectés', () => {
+  it('mêmes secrets, même résultat : le cœur ne tire rien au hasard lui-même', () => {
+    let n = 0;
+    const fake = { hash: (s: string) => `h:${s}`, pairKey: () => 'K'.repeat(22), rid: () => `r${++n}`, token: () => 'T'.repeat(43) };
+    const run = () => {
+      n = 0;
+      const data = createPair('acc', SCREEN, T0, fake);
+      const { key } = arm(data, T0, fake);
+      return { result: claim(data, key, 'Pixel', T0, fake), data };
+    };
+    expect(run()).toEqual(run());
+    expect(run().result).toEqual({ ok: true, rid: 'r1', token: 'T'.repeat(43) });
+  });
+
+  it('coquille : clés, jetons et identifiants au bon format', () => {
+    expect(PAIR_KEY.test(S.pairKey())).toBe(true);
+    expect(TOKEN.test(newToken())).toBe(true);
+    expect(newPairId()).toMatch(/^[\w-]{22}$/);
+    expect(S.rid()).toMatch(/^[\w-]{12}$/);
+    expect(S.hash('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    expect(newToken()).not.toBe(newToken());
+  });
+});
+
+describe('télécommande : appairage branché sur les vrais secrets (coquille)', () => {
+  it('écran, QR code, téléphone : le parcours complet avec SHA-256 et node:crypto', async () => {
+    const pairing = await import('../src/remote/pairing.js');
+    const data = pairing.createPair('acc', SCREEN, T0);
+    expect(pairing.authenticate(data, SCREEN, T0)).toEqual({ role: 'screen' });
+    const { key } = pairing.arm(data, T0);
+    const result = pairing.claim(data, key, 'Pixel', T0);
+    if (!result.ok) throw new Error('appairage refusé');
+    expect(pairing.authenticate(data, result.token, T0)).toEqual({ role: 'remote', rid: result.rid, name: 'Pixel' });
+    expect(pairing.remoteList(data, new Set([result.rid]))).toEqual([{ rid: result.rid, name: 'Pixel', online: true }]);
   });
 });

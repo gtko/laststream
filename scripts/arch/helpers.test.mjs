@@ -11,6 +11,7 @@ import {
   findForbiddenNodeImports,
   findInterDomainSCCs,
   findQueriesThatWrite,
+  applyRenames,
   findRatchetLoosening,
   findTarjanSCCs,
   findUnpinnedWorkflowActions,
@@ -359,4 +360,22 @@ test('mutationScores: killed and timeout over valid mutants, per file', () => {
   assert.deepEqual(findRatchetLoosening({ 'mutation-score-floors': { x: 80 } }, { 'mutation-score-floors': { x: 79.9 } }), [
     'mutation-score-floors: x 80 -> 79.9',
   ]);
+});
+
+test('findRatchetLoosening: a moved file (git mv) keeps its entries under its new name', () => {
+  const renames = new Map([['src/engine/a.ts', 'src/a.ts']]);
+  const before = {
+    list: ['src/engine/a.ts :: minuterie', 'src/engine/ab.ts :: minuterie'],
+    sizes: { 'src/engine/a.ts': 900 },
+    'mutation-score-floors': { 'src/engine/a.ts': 70 },
+  };
+  const moved = { list: ['src/a.ts :: minuterie', 'src/engine/ab.ts :: minuterie'], sizes: { 'src/a.ts': 900 }, 'mutation-score-floors': { 'src/a.ts': 70 } };
+  assert.deepEqual(findRatchetLoosening(before, moved, renames), []);
+  // Sans le renommage, le déplacement ressemble à un ajout + un plancher perdu.
+  assert.ok(findRatchetLoosening(before, moved).length > 0);
+  // Le renommage ne masque ni un plafond relevé ni un plancher abandonné.
+  assert.deepEqual(findRatchetLoosening(before, { ...moved, sizes: { 'src/a.ts': 901 } }, renames), ['sizes: src/a.ts 900 -> 901']);
+  assert.deepEqual(findRatchetLoosening(before, { ...moved, 'mutation-score-floors': {} }, renames), ['mutation-score-floors: - src/a.ts']);
+  // « src/engine/ab.ts » ne commence pas par « src/engine/a.ts » suivi d'une espace : intact.
+  assert.deepEqual(applyRenames(before, renames).list, ['src/a.ts :: minuterie', 'src/engine/ab.ts :: minuterie']);
 });

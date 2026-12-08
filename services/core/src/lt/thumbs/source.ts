@@ -1,6 +1,8 @@
 import type { IssuedUrls } from '../../play/issued.js';
-import { isLiteralSafe } from '../guard.js';
 import { defaultLocalPolicy, type LocalUrlPolicy } from '../detect/media-url.js';
+import { isLiteralSafe } from '../guard.js';
+
+export type { IssuedUrls } from '../../play/issued.js';
 
 const MAX_URL_LENGTH = 4096;
 const STREAMING_PORT = '11470';
