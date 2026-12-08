@@ -1,7 +1,7 @@
 import type { DurableObjectState, WebSocket as CfWebSocket } from '@cloudflare/workers-types';
 import { DurableObject } from 'cloudflare:workers';
 import { REMOTE_TOKEN_HEADER } from '../../remote/backend.js';
-import { type ClaimResult, type PairData, type Role, arm, authenticate, claim, createPair, pairExpired, pruneRemotes, remoteList } from '../../remote/core.js';
+import { type ClaimResult, type PairData, type Role, arm, authenticate, claim, createPair, pairExpired, pruneRemotes, remoteList } from '../../remote/pairing.js';
 import { MAX_FRAME_CHARS, REMOTE_CLOSE, parsePhoneMessage, parseScreenMessage } from '../../remote/protocol.js';
 import { refusedSocket } from '../../party/refuse.js';
 import { logRefusal } from '../../rate-limit-shared.js';

@@ -12,7 +12,7 @@ describe('filterCandidates : résolutions', () => {
         cand({ parsed: { resolution: 'unknown' }, raw: { title: 'unk' } }),
         cand({ parsed: { resolution: 'SD' }, raw: { title: 'sd' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['fhd', 'unk']);
   });
@@ -26,7 +26,7 @@ describe('filterCandidates : résolutions', () => {
         cand({ parsed: { resolution: 'SD' }, raw: { title: 'sd' } }),
         cand({ parsed: { resolution: 'unknown' }, raw: { title: 'unk' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['hd', 'sd', 'unk']);
   });
@@ -41,7 +41,7 @@ describe('filterCandidates : tags exclus', () => {
         cand({ parsed: { source: 'TS' }, raw: { title: 'ts' } }),
         cand({ parsed: { source: 'WEB-DL' }, raw: { title: 'web' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['web']);
   });
@@ -56,7 +56,7 @@ describe('filterCandidates : tags exclus', () => {
         cand({ raw: { title: 'Movie.2024', filename: 'movie.scr.mkv' } }),
         cand({ raw: { title: 'Movie.2024', name: 'x.SCR' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['Tsunami.2024.1080p', 'Movie.CAMERA.edition']);
   });
@@ -73,7 +73,7 @@ describe('filterCandidates : taille', () => {
         cand({ parsed: { sizeBytes: 10.5 * GB }, raw: { title: 'big' } }),
         cand({ parsed: { sizeBytes: undefined }, raw: { title: 'unknown-size' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['min', 'max', 'unknown-size']);
   });
@@ -87,7 +87,7 @@ describe('filterCandidates : taille', () => {
         cand({ parsed: { resolution: '720p', sizeBytes: 4 * GB }, raw: { title: 'hd-big' } }),
         cand({ parsed: { resolution: 'unknown', sizeBytes: 4 * GB }, raw: { title: 'unk-big' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['fhd-ok', 'hd-big', 'unk-big']);
   });
@@ -102,7 +102,7 @@ describe('filterCandidates : langues', () => {
         cand({ parsed: { languages: ['multi'], multi: true, frVariant: undefined }, raw: { title: 'multi' } }),
         cand({ parsed: { languages: ['en'], frVariant: undefined }, raw: { title: 'en' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['vff', 'multi']);
   });
@@ -111,7 +111,7 @@ describe('filterCandidates : langues', () => {
     const config = cfg({ languages: { preferred: ['fr', 'multi'], acceptVostfr: true, fallbackToOthers: false } });
     const result = filterCandidates(
       [cand({ parsed: { languages: ['en'], subsFr: false, frVariant: undefined }, raw: { title: 'vo' } })],
-      config,
+      config, undefined, Date.now(),
     );
     expect(result).toEqual([]);
   });
@@ -121,15 +121,15 @@ describe('filterCandidates : langues', () => {
       parsed: { languages: ['en'], subsFr: true, frVariant: 'VOSTFR' },
       raw: { title: 'vostfr' },
     });
-    expect(titles(filterCandidates([vostfr], cfg({ languages: { acceptVostfr: true } })))).toEqual(['vostfr']);
-    expect(filterCandidates([vostfr], cfg({ languages: { acceptVostfr: false, fallbackToOthers: false } }))).toEqual([]);
+    expect(titles(filterCandidates([vostfr], cfg({ languages: { acceptVostfr: true } }), undefined, Date.now()))).toEqual(['vostfr']);
+    expect(filterCandidates([vostfr], cfg({ languages: { acceptVostfr: false, fallbackToOthers: false } }), undefined, Date.now())).toEqual([]);
   });
 
   it('ne filtre pas sur la langue si la liste preferred est vide', () => {
     const config = cfg({ languages: { preferred: [], acceptVostfr: false } });
     const result = filterCandidates(
       [cand({ parsed: { languages: ['en'], subsFr: false, frVariant: undefined }, raw: { title: 'vo' } })],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['vo']);
   });
@@ -145,7 +145,7 @@ describe('filterCandidates : onlyCached', () => {
         cand({ raw: { title: 'direct', sourceKind: 'upstream', url: 'https://up.example.com/v.mkv' } }),
         cand({ raw: { title: 'torrent-unknown' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['torrent-c', 'direct']);
   });

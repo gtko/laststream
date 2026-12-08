@@ -1,5 +1,5 @@
-import type { SkipRepo } from '../../user/repo.js';
-import type { AutoKind, AutoMethod } from '../../user/skip-segments.js';
+import type { SkipRepo } from '../../../../user/repo.js';
+import type { AutoKind, AutoMethod } from '../../../../user/skip-segments.js';
 import { CHAPTER_CONFIDENCE, type Found, probeChapters, segmentsFromChapters } from './chapters.js';
 import { parseCreditsOutput } from './credits.js';
 import {
@@ -12,7 +12,7 @@ import {
   type Run,
   snapToSilence,
 } from './fingerprint.js';
-import type { LocalUrlPolicy } from './media-url.js';
+import type { LocalUrlPolicy } from '../../../../lt/detect/media-url.js';
 import { runProcess } from './proc.js';
 import { ByteBudget, jobByteBudget, openSource, type SourceProxy } from './proxy.js';
 import type { MediaTools } from './tools.js';

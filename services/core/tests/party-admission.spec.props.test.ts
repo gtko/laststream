@@ -106,5 +106,6 @@ describe('salon de watch-party : conformité au modèle PartyAdmission.tla', () 
       }),
       { numRuns: 2000, seed: 20261208 },
     );
+    // 2 000 séquences à graine fixe : quelques secondes, davantage sous couverture en CI.
   }, 120_000);
 });

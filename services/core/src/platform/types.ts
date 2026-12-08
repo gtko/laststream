@@ -4,8 +4,9 @@
  * plateforme active (voir `platform()` dans ./index.ts). Les implémentations vivent dans ./node (et, plus tard, ./workers).
  */
 
-import type { AutoDetectOptions, AutoDetector } from '../lt/detect/index.js';
-import type { ThumbOptions, ThumbService } from '../lt/thumbs/index.js';
+import type { AutoDetectOptions, AutoDetector } from './node/media/detect/index.js';
+import type { ThumbOptions, ThumbService } from './node/media/thumbs/index.js';
+import type { IssuedUrls } from '../lt/thumbs/source.js';
 import type { CacheAdmin, MetaAdmin } from '../admin/cache-types.js';
 import type { MetricsService } from '../metrics/core.js';
 import type { PartyBackend } from '../party/backend.js';
@@ -98,7 +99,7 @@ export type ThumbPort = Pick<ThumbService, 'enabled' | 'register' | 'frame' | 'c
 /** Services ffmpeg locaux, injectés par la plateforme pour que le code Worker n'importe ni child_process ni fs. */
 export interface LocalMedia {
   /** Service de miniatures de la barre de lecture. */
-  createThumbs(options: ThumbOptions | undefined): ThumbPort;
+  createThumbs(options: ThumbOptions & { issued: IssuedUrls }): ThumbPort;
   /** Détecteur automatique des segments de saut. */
   createDetector(openSkips: () => SkipRepo, options: AutoDetectOptions): AutoDetector;
 }
