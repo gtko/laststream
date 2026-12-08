@@ -24,7 +24,7 @@
  * par-dessus le texte, comme le calque d'état de Material : à cette opacité il reste lisible. */
 .m-ripples { opacity: 0.2; }
 .btn-primary > .m-ripples, .hc-play > .m-ripples { opacity: 0.28; }
-.card-media > .m-ripples { opacity: 0.26; color: #fff; z-index: 3; }
+.card-media > .m-ripples { opacity: 0.26; color: var(--text-hi); z-index: 3; }
 
 /* Toucher : pas de flash gris natif, l'onde le remplace. */
 button, a, [role="button"], .card { -webkit-tap-highlight-color: transparent; }

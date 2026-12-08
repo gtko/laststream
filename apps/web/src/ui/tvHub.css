@@ -12,18 +12,18 @@
 
 /* À la une : image à gauche, infos à droite */
 .tvh-hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); margin: 0 var(--gutter); border-radius: 22px; overflow: hidden; background: var(--surface); border: 1px solid var(--line-2); min-height: 340px; }
-.tvh-hero-media { position: relative; overflow: hidden; background: linear-gradient(160deg, #2b2440, #15121d); min-height: 260px; }
+.tvh-hero-media { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); min-height: 260px; }
 .tvh-hero-media > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tvh-blur { object-fit: cover; filter: blur(26px) saturate(1.2); transform: scale(1.2); opacity: 0.6; }
 .tvh-fit { object-fit: contain; }
 .tvh-hero-media .t-badge.show-live { top: 18px; left: 18px; }
-.tvh-hero-chan { position: absolute; top: 16px; right: 16px; padding: 6px 10px; border-radius: 10px; background: rgba(12, 11, 17, 0.75); }
+.tvh-hero-chan { position: absolute; top: 16px; right: 16px; padding: 6px 10px; border-radius: 10px; background: rgba(var(--bg-rgb), 0.75); }
 .tvh-hero-body { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 32px 36px; min-width: 0; }
 .tvh-hero-title { margin: 0; font-family: var(--ff-title); font-size: clamp(26px, 3vw, 40px); line-height: 1.08; letter-spacing: -0.02em; outline: none; overflow-wrap: anywhere; }
 .tvh-meta, .tvh-next { margin: 0; color: var(--muted); font-size: 15px; }
 .tvh-next { color: var(--dim); font-size: 14px; }
 .tvh-syn { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.progress.tvh-bar { position: relative; display: block; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.progress.tvh-bar { position: relative; display: block; height: 5px; border-radius: 5px; background: rgba(var(--ink-rgb), 0.14); overflow: hidden; }
 .progress.tvh-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
 .tvh-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 
@@ -32,7 +32,7 @@
 .tvh-zap::-webkit-scrollbar { display: none; }
 .tvh-chip { position: relative; flex: none; width: 84px; height: 64px; display: grid; place-items: center; border-radius: 16px; border: 1px solid var(--line-2); background: var(--surface); transition: border-color 0.2s, transform 0.15s; }
 .tvh-chip:hover { border-color: var(--accent); transform: translateY(-2px); }
-.tvh-chip img { max-width: 58px; max-height: 30px; padding: 3px 6px; border-radius: 6px; background: #fff; object-fit: contain; }
+.tvh-chip img { max-width: 58px; max-height: 30px; padding: 3px 6px; border-radius: 6px; background: var(--text-hi); object-fit: contain; }
 .tvh-chip b { position: absolute; bottom: 4px; right: 7px; font-family: var(--ff-title); font-size: 11px; color: var(--muted); }
 .tvh-chip-n { font-size: 12px; font-weight: 700; padding: 0 6px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 76px; }
 
@@ -40,7 +40,7 @@
 .tvh-replay .t-badge.tvh-replay-b { top: 10px; left: 10px; background: var(--text); color: var(--bg); }
 /* Pastille du service (TF1+, M6+…) : petite, en bas à droite, jamais étirée par la règle générique .card-media > img. */
 .tvh-replay .card-media::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(8, 7, 12, 0.7)); pointer-events: none; }
-.tvh-prov { position: absolute; z-index: 3; right: 10px; bottom: 10px; display: grid; place-items: center; width: 40px; height: 40px; padding: 4px; border-radius: 10px; background: rgba(12, 11, 17, 0.82); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+.tvh-prov { position: absolute; z-index: 3; right: 10px; bottom: 10px; display: grid; place-items: center; width: 40px; height: 40px; padding: 4px; border-radius: 10px; background: rgba(var(--bg-rgb), 0.82); box-shadow: 0 2px 10px rgba(var(--shade-rgb), 0.4); }
 .tvh-prov > img { width: 100%; height: 100%; border-radius: 6px; object-fit: contain; }
 .tvh-replay .card-media.is-poster > img.tn-blur { object-fit: cover; filter: blur(22px) saturate(1.2); transform: scale(1.2); opacity: 0.65; }
 .tvh-replay .card-media.is-poster > img.tvh-rep-img { object-fit: contain; }
@@ -49,7 +49,7 @@
 .tvh-row.tvh-gal { padding-inline-end: var(--gutter); }
 
 /* Aperçu vivant de la une : la vidéo recouvre l'image une fois qu'elle joue */
-.tvh-live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; opacity: 0; transition: opacity 0.6s ease; }
+.tvh-live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--shade); opacity: 0; transition: opacity 0.6s ease; }
 .tvh-live.is-on { opacity: 1; }
 .tvh-hero-media .t-badge, .tvh-hero-chan { z-index: 2; }
 

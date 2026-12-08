@@ -11,9 +11,9 @@
 .he-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .he-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .he-row { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; touch-action: pan-y; }
-.he-row.is-grabbed, .he-row.is-lifted { border-color: var(--accent); background: var(--surface-2); transform: scale(1.015); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55); position: relative; z-index: 1; }
+.he-row.is-grabbed, .he-row.is-lifted { border-color: var(--accent); background: var(--surface-2); transform: scale(1.015); box-shadow: 0 14px 30px rgba(var(--shade-rgb), 0.55); position: relative; z-index: 1; }
 .he-list.is-dragging { user-select: none; touch-action: none; }
-.he-grip { color: #6b6680; cursor: grab; display: flex; flex: none; }
+.he-grip { color: var(--input-border); cursor: grab; display: flex; flex: none; }
 .is-dragging .he-grip { cursor: grabbing; }
 .he-grab { flex: 0 1 240px; min-width: 0; min-height: 48px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; text-align: left; padding: 4px 8px; border-radius: 10px; color: var(--text); }
 .he-title { font-weight: 700; font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -22,14 +22,14 @@
 .he-thumbs img, .he-ph { width: 42px; height: 63px; flex: none; border-radius: 6px; object-fit: cover; background: var(--line-2); }
 .he-acts { display: flex; gap: 6px; flex: none; }
 .he-ib { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg); color: var(--soft); }
-.he-ib:hover { border-color: var(--input-border); color: #fff; }
+.he-ib:hover { border-color: var(--input-border); color: var(--text-hi); }
 .he-hidden { display: flex; flex-wrap: wrap; gap: 8px; }
 .he-hidden-h { margin-top: 14px; }
 .he-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; border-radius: 12px; border: 1px dashed var(--input-border); color: var(--muted); font-weight: 600; font-size: 14px; }
-.he-chip:hover { color: #fff; border-color: var(--muted); }
+.he-chip:hover { color: var(--text-hi); border-color: var(--muted); }
 .he-empty { margin: 0; padding: 14px; border: 1px dashed var(--line-2); border-radius: 14px; color: var(--dim); font-size: 14px; list-style: none; }
 
-.he-add { flex: 1 1 340px; max-width: 420px; display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 20px; background: #121019; border: 1px solid var(--line); position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow: auto; }
+.he-add { flex: 1 1 340px; max-width: 420px; display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 20px; background: var(--surface-low); border: 1px solid var(--line); position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow: auto; }
 .he-add-h { margin: 0; font-family: var(--ff-title); font-size: 18px; font-weight: 600; }
 .he-ai { display: flex; flex-direction: column; gap: 8px; }
 .he-ai label, .he-f label { font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -41,7 +41,7 @@
 .he-place .pill, .he-tabs .pill, .he-add .pills .pill { min-height: 36px; padding: 0 12px; font-size: 13px; }
 .he-add .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .he-add-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.he-add-item { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: #141219; color: var(--text); text-align: left; }
+.he-add-item { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-low); color: var(--text); text-align: left; }
 .he-add-item:hover { border-color: var(--accent); }
 .he-add-item svg { color: var(--accent); flex: none; margin-inline-start: auto; }
 .he-add-t { font-weight: 600; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

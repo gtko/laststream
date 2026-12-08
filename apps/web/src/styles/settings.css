@@ -55,7 +55,7 @@
 
 /* ---------- Champs ---------- */
 .set-input { width: 100%; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font: inherit; font-size: 15px; transition: border-color 0.15s; }
-.set-input:hover { border-color: #3a3646; }
+.set-input:hover { border-color: var(--line-3); }
 .set-input:focus-visible { outline: var(--focus-ring-field); outline-offset: var(--focus-ring-offset); }
 .set-input::placeholder { color: var(--dim); }
 select.set-input { appearance: none; -webkit-appearance: none; padding-inline-end: 40px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a19dae' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; }
@@ -63,8 +63,8 @@ select.set-input { appearance: none; -webkit-appearance: none; padding-inline-en
 .set-row:not(.is-stack) .set-row-c .set-input-sm { width: 120px; min-width: 0; text-align: end; }
 
 /* ---------- Interrupteur ---------- */
-.set-switch { position: relative; flex: none; width: 48px; height: 28px; border-radius: 999px; background: #3a3646; transition: background-color 0.18s; }
-.set-switch-k { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); transition: transform 0.18s ease; }
+.set-switch { position: relative; flex: none; width: 48px; height: 28px; border-radius: 999px; background: var(--line-3); transition: background-color 0.18s; }
+.set-switch-k { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--text-hi); box-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.4); transition: transform 0.18s ease; }
 .set-switch[aria-checked="true"] { background: var(--accent); }
 .set-switch[aria-checked="true"] .set-switch-k { transform: translateX(20px); }
 .set-switch:disabled, .set-input:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -85,14 +85,14 @@ select.set-input { appearance: none; -webkit-appearance: none; padding-inline-en
 /* Thèmes et couleur personnalisée : settings-appearance.css. */
 
 /* ---------- Divers ---------- */
-.set-badge { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); color: var(--muted); font-size: 12.5px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.set-badge { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(var(--ink-rgb), 0.07); color: var(--muted); font-size: 12.5px; font-weight: 700; line-height: 1; white-space: nowrap; }
 .set-badge.is-on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 .set-icon-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line-2); color: var(--muted); transition: border-color 0.15s, color 0.15s; }
 .set-icon-btn svg { width: 20px; height: 20px; }
 .set-icon-btn:hover, .set-icon-btn:focus-visible { border-color: var(--accent); color: var(--text); }
 
 /* ---------- Barre d'enregistrement (serveur et sources) ---------- */
-.set-savebar { position: sticky; bottom: 14px; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px 12px 20px; border-radius: 16px; background: rgba(23, 21, 31, 0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--line-2); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
+.set-savebar { position: sticky; bottom: 14px; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px 12px 20px; border-radius: 16px; background: rgba(var(--surface-rgb), 0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--line-2); box-shadow: 0 12px 32px rgba(var(--shade-rgb), 0.45); }
 .set-savebar-t { min-width: 0; }
 .set-savebar .btn { flex: none; }
 

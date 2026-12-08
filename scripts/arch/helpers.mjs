@@ -909,3 +909,26 @@ export function deadCodeTestAllowance(deleted, contentOf, isTest) {
   if (integration > 0) floors['integration-test-files'] = integration;
   return { floors };
 }
+
+const RAW_COLOR_RE = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(\s*[\d.]|(?<![-\w])(?:white|black)(?![-\w])/gi;
+
+/**
+ * Nombre de couleurs écrites en dur dans les déclarations d'une feuille de style (hex, rgb()/hsl() à valeurs
+ * littérales, white/black). Les sélecteurs (#id) et les commentaires ne comptent pas ; `rgba(var(--x), .5)` non plus.
+ * Les déclarations de jetons `--nom: …` du premier bloc `:root` sont ignorées quand `tokensFile` est vrai :
+ * c'est là que les couleurs du thème sont définies.
+ * @param {string} css
+ * @param {{ tokensFile?: boolean }} [opts]
+ * @returns {number}
+ */
+export function countRawColors(css, { tokensFile = false } = {}) {
+  let code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  if (tokensFile) code = code.replace(/:root\s*\{[^}]*\}/, '');
+  let n = 0;
+  // Un morceau terminé par « ; » ou « } » est une déclaration ; terminé par « { », c'est un sélecteur.
+  for (const [, chunk, end] of code.matchAll(/([^{};]*)([{};])/g)) {
+    if (end === '{' || !chunk.includes(':')) continue;
+    n += chunk.match(RAW_COLOR_RE)?.length ?? 0;
+  }
+  return n;
+}

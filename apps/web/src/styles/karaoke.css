@@ -1,13 +1,13 @@
 /* Karaoké des sous-titres et bulle du mot touché (LAST-1729), chargés avec le module karaoké, hors du démarrage. */
 /* Couleurs : --kc (personnage) si connu ; sinon jaune, ou blanc sur des sous-titres jaunes. Le mot ne change jamais de taille. */
-.lp-subs.c-white { --kbase: #fff; --kdef: #ffd84d; }
-.lp-subs.c-yellow { --kbase: #ffe066; --kdef: #fff; }
+.lp-subs.c-white { --kbase: var(--on-media); --kdef: #ffd84d; }
+.lp-subs.c-yellow { --kbase: #ffe066; --kdef: var(--on-media); }
 .lp-subs.is-karaoke .kw { --fill: var(--kc, var(--kdef)); color: color-mix(in srgb, var(--kbase) 58%, transparent); transition: color 0.12s; }
 .lp-subs.is-karaoke .kw-past { color: var(--kc, var(--kbase)); }
 /* Balayage (et lueur) : la couleur remplit le mot de gauche à droite au rythme de la voix, bord adouci. */
 .lp-subs.is-karaoke .kw-now { position: relative; color: transparent; text-shadow: none; transition: none; background-image: linear-gradient(90deg, var(--fill) calc(var(--kp, 0) * 116% - 8%), color-mix(in srgb, var(--kbase) 58%, transparent) calc(var(--kp, 0) * 116% + 8%)); -webkit-background-clip: text; background-clip: text; }
 /* Ombre du mot en cours, dessinée dessous (une ombre posée sur le mot couvrirait le remplissage). */
-.lp-subs.is-karaoke .kw-now::before { content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: transparent; text-shadow: 0 0 4px #000, 0 0 8px #000, 0 2px 3px #000; pointer-events: none; }
+.lp-subs.is-karaoke .kw-now::before { content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: transparent; text-shadow: 0 0 4px var(--shade), 0 0 8px var(--shade), 0 2px 3px var(--shade); pointer-events: none; }
 .lp-subs.is-karaoke.bg-box .kw-now::before { content: none; }
 .lp-subs.is-karaoke.k-glow .kw-now::after { content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: transparent; text-shadow: 0 0 0.45em var(--fill), 0 0 0.12em var(--fill); opacity: min(1, calc(var(--kp, 0) * 4)); pointer-events: none; }
 /* Pastille : un fond de couleur glisse d'un mot à l'autre (position mise à jour par karaoke/view.ts). */
@@ -15,13 +15,13 @@
 .lp-subs.is-karaoke.k-pill .kw-now::before { content: none; }
 .lp-subs .kw-pill { position: absolute; left: 0; top: 0; z-index: -1; border-radius: 0.3em; background: var(--kc, var(--kdef, #ffd84d)); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
 .lp-subs.is-karaoke.is-dual > .lp-sub-top { font-size: 1em; font-style: normal; font-weight: 600; }
-.lp-subs.is-karaoke.is-dual.c-white > .lp-sub-top { color: #fff; }
+.lp-subs.is-karaoke.is-dual.c-white > .lp-sub-top { color: var(--on-media); }
 .lp-subs.is-karaoke.is-dual > .lp-sub-bot { font-size: 0.72em; opacity: 0.85; }
 /* Mot touché : bulle de sens et ajout au carnet (LAST-1729). */
 .lp-subs.is-karaoke .kw { pointer-events: auto; cursor: pointer; border-radius: 4px; }
 @media (hover: hover) { .lp-subs.is-karaoke .kw:hover { text-decoration: underline dotted 2px; text-underline-offset: 4px; } }
 .lp-subs.is-karaoke .kw.kw-picked { color: var(--kc, var(--kbase)); background: rgba(255, 216, 77, 0.28); -webkit-background-clip: border-box; background-clip: border-box; }
-.lp-word { position: absolute; z-index: 9; padding: 14px 16px; border-radius: 14px; background: rgba(23, 21, 31, 0.97); border: 1px solid var(--line-2); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); font-size: 14px; line-height: 1.45; text-align: left; animation: lp-word-in 0.16s ease-out both; }
+.lp-word { position: absolute; z-index: 9; padding: 14px 16px; border-radius: 14px; background: rgba(var(--surface-rgb), 0.97); border: 1px solid var(--line-2); box-shadow: 0 12px 40px rgba(var(--shade-rgb), 0.5); font-size: 14px; line-height: 1.45; text-align: left; animation: lp-word-in 0.16s ease-out both; }
 .lp-word-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
 .lp-word-head strong { font-size: 20px; }
 .lp-word-lang { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--muted, #a9a3b8); }

@@ -14,19 +14,19 @@
 .lp-note:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .lp-note-dot {
   position: absolute; inset: 0; box-sizing: border-box; border-radius: 50%;
-  border: 2px solid rgba(12, 11, 17, 0.9); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  border: 2px solid rgba(var(--bg-rgb), 0.9); box-shadow: 0 0 0 1px rgba(var(--ink-rgb), 0.25);
 }
 .lp-note-n {
   position: absolute; left: 50%; bottom: calc(100% + 2px); transform: translateX(-50%);
-  padding: 2px 5px; border-radius: 7px; background: rgba(12, 11, 17, 0.92); border: 1px solid var(--line-2);
+  padding: 2px 5px; border-radius: 7px; background: rgba(var(--bg-rgb), 0.92); border: 1px solid var(--line-2);
   color: var(--text); font-size: 11px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
 }
 /* Aperçu : affiché au survol ou au focus du marqueur, au-dessus de la barre. */
 .lp-note-card {
   display: none; position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%);
   box-sizing: border-box; width: max-content; min-width: 180px; max-width: min(300px, 70vw); padding: 8px 10px;
-  border-radius: 10px; background: rgba(12, 11, 17, 0.94); border: 1px solid var(--line-2);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); color: var(--text); cursor: default;
+  border-radius: 10px; background: rgba(var(--bg-rgb), 0.94); border: 1px solid var(--line-2);
+  box-shadow: 0 10px 30px rgba(var(--shade-rgb), 0.5); color: var(--text); cursor: default;
 }
 .lp-note:hover .lp-note-card, .lp-note:focus-visible .lp-note-card { display: block; }
 .lp-note.is-left .lp-note-card { left: 0; transform: none; }
@@ -50,7 +50,7 @@
 .lp-nf { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; animation: lp-nf-life 4s ease both; }
 .lp-nf-b {
   display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 14px; border-radius: 14px;
-  background: rgba(12, 11, 17, 0.92); border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  background: rgba(var(--bg-rgb), 0.92); border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgba(var(--shade-rgb), 0.45);
   font-size: 15px;
 }
 .lp-nf-d { flex: none; width: 10px; height: 10px; border-radius: 50%; }
@@ -58,7 +58,7 @@
 .lp-nf-b .lp-nf-w { color: var(--text); font-size: 13px; white-space: nowrap; }
 .lp-nf-t { min-width: 0; overflow-wrap: anywhere; color: var(--text); }
 .lp-nf-e {
-  display: inline-block; font-size: 44px; line-height: 1; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  display: inline-block; font-size: 44px; line-height: 1; filter: drop-shadow(0 6px 14px rgba(var(--shade-rgb), 0.5));
   animation: lp-nf-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
 @keyframes lp-nf-life {
@@ -77,7 +77,7 @@
   position: absolute; right: clamp(20px, 4vw, 64px); bottom: calc(var(--lp-bar-h, 110px) + 16px); z-index: 7;
   display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; width: min(380px, calc(100% - 40px));
   padding: 14px; border-radius: 16px; background: rgba(17, 15, 24, 0.97); border: 1px solid var(--line-2);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 20px 60px rgba(var(--shade-rgb), 0.6);
 }
 .lp-react[hidden] { display: none; }
 .lp-react-t { margin: 0; color: var(--soft); font-size: 14px; font-weight: 700; }
@@ -85,9 +85,9 @@
 .lp-react-emo { display: flex; flex-wrap: wrap; gap: 6px; }
 .lp-react-e {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 12px;
-  border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.06); font-size: 24px; line-height: 1; cursor: pointer;
+  border: 1px solid var(--line-2); background: rgba(var(--ink-rgb), 0.06); font-size: 24px; line-height: 1; cursor: pointer;
 }
-.lp-react-e:hover, .lp-react-e:focus-visible { background: rgba(255, 255, 255, 0.16); outline: none; box-shadow: 0 0 0 2px var(--accent); }
+.lp-react-e:hover, .lp-react-e:focus-visible { background: rgba(var(--ink-rgb), 0.16); outline: none; box-shadow: 0 0 0 2px var(--accent); }
 .lp-react-f { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .lp-react-in {
   flex: 1 1 180px; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 10px;
@@ -104,7 +104,7 @@
   position: absolute; right: clamp(20px, 4vw, 64px); bottom: calc(var(--lp-bar-h, 110px) + 16px); z-index: 7;
   display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; width: min(380px, calc(100% - 40px));
   padding: 14px; border-radius: 16px; background: rgba(17, 15, 24, 0.97); border: 1px solid var(--line-2);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 20px 60px rgba(var(--shade-rgb), 0.6);
 }
 .lp-notemenu[hidden] { display: none; }
 .lp-nm-t { margin: 0; color: var(--soft); font-size: 14px; font-weight: 700; }
@@ -117,9 +117,9 @@
 .lp-nm-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .lp-nm-b {
   min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2);
-  background: rgba(255, 255, 255, 0.06); color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
+  background: rgba(var(--ink-rgb), 0.06); color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
 }
-.lp-nm-b:hover { background: rgba(255, 255, 255, 0.16); }
+.lp-nm-b:hover { background: rgba(var(--ink-rgb), 0.16); }
 .lp-nm-b:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .lp-nm-b.is-danger { border-color: var(--danger); color: var(--danger-text); }
 .lp-nm-b.is-primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
@@ -141,11 +141,11 @@
 }
 .lp-rx-e {
   font-size: clamp(64px, 14vh, 160px); line-height: 1;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 8px 18px rgba(var(--shade-rgb), 0.55));
 }
 .lp-rx-w {
   max-width: 14em; padding: 2px 8px; border-radius: 999px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: clamp(11px, 1.6vh, 15px); font-weight: 800; color: #fff; background: rgba(12, 11, 17, 0.7);
+  font-size: clamp(11px, 1.6vh, 15px); font-weight: 800; color: var(--text-hi); background: rgba(var(--bg-rgb), 0.7);
 }
 .lp:fullscreen .lp-rx-e, .lp.is-fullscreen .lp-rx-e { font-size: clamp(96px, 20vh, 240px); }
 .lp.lp-hide-notes .lp-rx, .lp.is-mini .lp-rx { display: none; }

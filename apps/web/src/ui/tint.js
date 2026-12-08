@@ -107,7 +107,8 @@ let shown = '';
 function show(key, url) {
   if (key === shown) return;
   shown = key;
-  if (!key) { clear(); return; }
+  // Ambiance claire : la teinte (fond sombre teinté) n'a pas de sens, on garde le fond du thème.
+  if (!key || root.dataset.themeBase === 'light') { clear(); return; }
   toneOf(key, url).then((tone) => {
     if (shown !== key) return;
     if (!tone) { clear(); return; }
