@@ -1003,6 +1003,9 @@
  "Amber": [
   "src/data/theme.ts"
  ],
+ "Ambiance": [
+  "src/ui/settings-appearance.js"
+ ],
  "Ambre": [
   "src/ui/socialProfileModel.js"
  ],
@@ -2749,6 +2752,9 @@
  "Celle de la barre d’adresse quand tu ouvres {kind}, par exemple http://192.168.1.20:8096.": [
   "src/ui/settings-media.js"
  ],
+ "Celle de l’ambiance, une autre palette, ou compose ta couleur.": [
+  "src/ui/settings-appearance.js"
+ ],
  "Celle de ton Nextcloud dans le navigateur, par exemple https://cloud.exemple.fr.": [
   "src/ui/settings-media.js"
  ],
@@ -3014,6 +3020,9 @@
  ],
  "Chaque invité consomme ~ le débit du fichier en envoi depuis votre connexion.": [
   "src/ui/partypanel.js"
+ ],
+ "Chaque profil garde la sienne.": [
+  "src/ui/settings-appearance.js"
  ],
  "Chaque semaine": [
   "src/ui/eveningForm.js"
@@ -3407,9 +3416,6 @@
  "Choisis une date et une heure.": [
   "src/data/eveningForm.ts"
  ],
- "Choisis une palette ou compose ta couleur.": [
-  "src/ui/settings-appearance.js"
- ],
  "Choix": [
   "index.html"
  ],
@@ -3460,6 +3466,9 @@
  ],
  "Citer": [
   "src/ui/forum.js"
+ ],
+ "Clair": [
+  "src/ui/settings-appearance.js"
  ],
  "Classification {label}": [
   "src/ui/fiche.js"
@@ -4172,11 +4181,11 @@
  "Couleur du profil": [
   "src/ui/avatar-studio.js"
  ],
+ "Couleur d’accent": [
+  "src/ui/settings-appearance.js"
+ ],
  "Couleur {v}": [
   "src/ui/profile-editor.js"
- ],
- "Couleurs de l’application": [
-  "src/ui/settings-appearance.js"
  ],
  "Coupe le social, rien n’est perdu": [
   "src/player/cinemaView.ts"
@@ -4910,6 +4919,9 @@
  ],
  "Du plus fort au plus faible : la langue retenue pour une série, puis la règle de son genre, puis les réglages ci-dessus.": [
   "src/ui/settings-langrules.js"
+ ],
+ "Du thème": [
+  "src/data/theme.ts"
  ],
  "Durée": [
   "src/player/cinemaView.ts",
@@ -6298,6 +6310,9 @@
  ],
  "Fond : {l}": [
   "src/ui/avatar-studio.js"
+ ],
+ "Fond, textes et couleurs de toute l’application.": [
+  "src/ui/settings-appearance.js"
  ],
  "Forcés": [
   "src/ui/tvControls.js"
@@ -9200,6 +9215,9 @@
  "Maintenant": [
   "src/ui/ensembleTabs.js"
  ],
+ "Maison": [
+  "src/ui/settings-appearance.js"
+ ],
  "Making-of": [
   "src/ui/ficheModel.js"
  ],
@@ -10593,6 +10611,9 @@
  ],
  "Palette de commandes": [
   "src/ui/admin-palette.js"
+ ],
+ "Palette {name} : {credit}, licence MIT.": [
+  "src/ui/settings-appearance.js"
  ],
  "Panneau": [
   "src/player/ui.js"
@@ -15110,9 +15131,6 @@
  "Ton choix est gardé sur cet appareil.": [
   "src/ui/settings-appearance.js"
  ],
- "Ton choix est gardé sur ton compte.": [
-  "src/ui/settings-appearance.js"
- ],
  "Ton choix n’a pas pu être envoyé.": [
   "src/ui/pickSwipe.js"
  ],
@@ -16320,6 +16338,7 @@
   "src/data/heroes/render.ts"
  ],
  "Violet": [
+  "src/data/theme.ts",
   "src/ui/socialProfileModel.js"
  ],
  "Visage de profil, impossible de reconnaître": [

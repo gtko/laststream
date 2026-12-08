@@ -1,7 +1,8 @@
 /* Réglages > Apparence : cartes de thème (radiogroup, flèches du clavier) et panneau « Personnalisé »
  * (code couleur, teinte, luminosité, contraste du texte sombre, aperçu en direct). Styles : styles/settings-appearance.css. */
 import '../styles/settings-appearance.css'; // chargée avec la page Réglages (hors démarrage)
-import { applyTheme, CUSTOM_THEME_ID, isHexColor, onAccent, PRESETS, readTheme, resolveTheme, saveTheme } from '../data/theme';
+import { applyTheme, CUSTOM_THEME_ID, isHexColor, onAccent, PRESETS, readPalette, readTheme, resolveTheme, savePalette, saveTheme } from '../data/theme';
+import { PALETTES, paletteTokens } from '../data/palettes';
 import { AA_TEXT, brightenForText, formatRatio, hexToHsl, hslToHex, textContrast } from '../data/color';
 import { isServerMode, pushPrefs } from '../data/auth';
 import { onNavKey } from './events.js';
@@ -48,6 +49,23 @@ function themeCard(id, label, accent, on) {
     '<span class="set-ap-th-f"><span class="set-ap-sw" aria-hidden="true"></span><span class="set-ap-th-n">' + esc(label) + '</span><span class="set-ap-ck" aria-hidden="true">' + CHECK + '</span></span></button>';
 }
 
+/**
+ * Carte d'ambiance : mini-écran dans les couleurs du thème (fond, affiches, lignes de texte), puis nom et origine.
+ * @param {import('../data/palettes').PaletteDef} p
+ * @param {boolean} on
+ */
+function paletteCard(p, on) {
+  const k = paletteTokens(p);
+  const vars = '--p-bg:' + k['--bg'] + ';--p-surf:' + k['--surface'] + ';--p-text:' + k['--text'] + ';--p-dim:' + k['--dim'] + ';--p-acc:' + k['--accent'];
+  return '<button type="button" class="set-ap-pal" role="radio" aria-checked="' + on + '" tabindex="' + (on ? '0' : '-1') + '" data-set-palette="' + esc(p.id) + '" style="' + vars + '">' +
+    '<span class="set-ap-pal-scr" aria-hidden="true"><span class="set-ap-pal-posters"><i></i><i class="is-acc"></i><i></i></span><span class="set-ap-pal-l"></span><span class="set-ap-pal-l is-dim"></span></span>' +
+    '<span class="set-ap-pal-f"><span class="set-ap-th-n">' + esc(p.name) + '</span><span class="set-ap-pal-o">' + (p.origin === 'MIT' ? 'MIT' : p.base === 'light' ? tr('Clair') : tr('Maison')) + '</span>' +
+    '<span class="set-ap-ck" aria-hidden="true">' + CHECK + '</span></span></button>';
+}
+
+/** @param {import('../data/palettes').PaletteDef} p */
+const paletteCredit = (p) => (p.credit ? tr('Palette {name} : {credit}, licence MIT.', { name: p.name, credit: p.credit }) : '');
+
 function customPanel(hex, open) {
   const r = textContrast(hex);
   const ok = r >= AA_TEXT;
@@ -84,11 +102,17 @@ export function appearancePanel() {
   if (custom) lastCustom = th.accent;
   const hex = custom ? th.accent : (lastCustom || th.accent.toLowerCase());
   Object.assign(hsl, hexToHsl(hex));
-  const cards = PRESETS.map((p) => themeCard(p.id, p.label, p.accent, th.id === p.id)).join('') +
+  const pal = readPalette();
+  const palettes = PALETTES.map((p) => paletteCard(p, p.id === pal.id)).join('');
+  const cards = PRESETS.map((p) => themeCard(p.id, p.label, p.id === DEFAULT_ID ? pal.colors.accent : p.accent, th.id === p.id)).join('') +
     themeCard(CUSTOM_THEME_ID, tr('Personnalisé'), custom ? th.accent : '', custom);
   return card(tr('Thème'), '<div class="set-ap">' +
-    '<div class="set-ap-head"><span class="set-row-l" id="set-ap-l">' + tr('Couleurs de l’application') + '</span>' +
-    '<span class="set-row-d">' + tr('Choisis une palette ou compose ta couleur.') + ' ' + (isServerMode() ? tr('Ton choix est gardé sur ton compte.') : tr('Ton choix est gardé sur cet appareil.')) + '</span></div>' +
+    '<div class="set-ap-head"><span class="set-row-l" id="set-ap-pl">' + tr('Ambiance') + '</span>' +
+    '<span class="set-row-d">' + tr('Fond, textes et couleurs de toute l’application.') + ' ' + (isServerMode() ? tr('Chaque profil garde la sienne.') : tr('Ton choix est gardé sur cet appareil.')) + '</span></div>' +
+    '<div class="set-ap-pals" role="radiogroup" aria-labelledby="set-ap-pl" data-nav>' + palettes + '</div>' +
+    '<p class="set-ap-credit" data-set-ap-credit>' + esc(paletteCredit(pal)) + '</p>' +
+    '<div class="set-ap-head"><span class="set-row-l" id="set-ap-l">' + tr('Couleur d’accent') + '</span>' +
+    '<span class="set-row-d">' + tr('Celle de l’ambiance, une autre palette, ou compose ta couleur.') + '</span></div>' +
     '<div class="set-ap-grid" role="radiogroup" aria-labelledby="set-ap-l" data-nav>' + cards + '</div>' +
     customPanel(hex, custom) + '</div>');
 }
@@ -97,10 +121,15 @@ const q = (sel) => detailEl.querySelector(sel);
 
 /** Cartes : état coché, tabindex itinérant, couleur de la carte « Personnalisé » ; panneau visible si Personnalisé. */
 function syncCards(theme) {
-  detailEl.querySelectorAll('.set-ap-th').forEach((b) => {
+  /** @type {NodeListOf<HTMLElement>} */ (detailEl.querySelectorAll('.set-ap-th')).forEach((b) => {
     const on = b.dataset.setTheme === theme.id;
     b.setAttribute('aria-checked', String(on));
     b.tabIndex = on ? 0 : -1;
+    if (b.dataset.setTheme === DEFAULT_ID) {
+      const acc = readPalette().colors.accent;
+      b.style.setProperty('--a', acc);
+      b.style.setProperty('--a-on', onAccent(acc));
+    }
     if (b.dataset.setTheme === CUSTOM_THEME_ID) {
       b.classList.toggle('is-rainbow', !on);
       if (on) { b.style.setProperty('--a', theme.accent); b.style.setProperty('--a-on', onAccent(theme.accent)); } else { b.style.removeProperty('--a'); b.style.removeProperty('--a-on'); }
@@ -108,6 +137,23 @@ function syncCards(theme) {
   });
   const panel = q('[data-set-ap-custom]');
   if (panel) panel.hidden = theme.id !== CUSTOM_THEME_ID;
+}
+
+/** @param {string} id */
+function choosePalette(id) {
+  if (!detailEl) return;
+  savePalette(id);
+  const pal = readPalette();
+  applyTheme(readTheme());
+  pushPrefs();
+  /** @type {NodeListOf<HTMLElement>} */ (detailEl.querySelectorAll('.set-ap-pal')).forEach((b) => {
+    const on = b.dataset.setPalette === pal.id;
+    b.setAttribute('aria-checked', String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  const credit = q('[data-set-ap-credit]');
+  if (credit) credit.textContent = paletteCredit(pal);
+  syncCards(readTheme());
 }
 
 function syncContrast(hex) {
@@ -217,6 +263,8 @@ detailEl.addEventListener('click', (e) => {
   if (!(t instanceof Element) || !t.closest('.set-ap')) return;
   const th = t.closest('[data-set-theme]');
   if (th) { e.preventDefault(); choose(th.dataset.setTheme); return; }
+  const pal = t.closest('[data-set-palette]');
+  if (pal) { e.preventDefault(); choosePalette(pal.dataset.setPalette); return; }
   const fix = t.closest('[data-set-ap-fix]');
   if (fix) {
     e.preventDefault();
@@ -245,8 +293,8 @@ detailEl.addEventListener('keydown', (e) => {
     e.stopPropagation();
     return;
   }
-  if (!t.matches('.set-ap-th')) return;
-  const radios = Array.from(t.parentElement.querySelectorAll('.set-ap-th'));
+  if (!t.matches('.set-ap-th, .set-ap-pal')) return;
+  const radios = Array.from(/** @type {NodeListOf<HTMLElement>} */ (t.parentElement.querySelectorAll(t.matches('.set-ap-pal') ? '.set-ap-pal' : '.set-ap-th')));
   const i = radios.indexOf(t);
   let next = null;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -270,7 +318,8 @@ detailEl.addEventListener('keydown', (e) => {
   e.preventDefault();
   e.stopPropagation(); // sinon la navigation spatiale (events.js) déplacerait encore le focus
   if (next !== t) {
-    choose(next.dataset.setTheme);
+    if (next.dataset.setPalette) choosePalette(next.dataset.setPalette);
+    else choose(next.dataset.setTheme);
     next.focus();
   }
 });

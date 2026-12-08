@@ -5910,5 +5910,14 @@
  "Suivre {name}": "Follow {name}",
  "Tech": "Tech",
  "Thèmes": "Topics",
- "À découvrir": "Discover"
+ "À découvrir": "Discover",
+ "Ambiance": "Theme",
+ "Celle de l’ambiance, une autre palette, ou compose ta couleur.": "The theme's own, another palette, or mix your own color.",
+ "Chaque profil garde la sienne.": "Each profile keeps its own.",
+ "Clair": "Light",
+ "Couleur d’accent": "Accent color",
+ "Du thème": "Theme's",
+ "Fond, textes et couleurs de toute l’application.": "Background, text and colors across the whole app.",
+ "Maison": "Original",
+ "Palette {name} : {credit}, licence MIT.": "{name} palette: {credit}, MIT license."
 }

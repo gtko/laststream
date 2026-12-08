@@ -20,7 +20,9 @@ const radio = (id: string) => page().querySelector('.set-ap-th[data-set-theme="'
 const radios = () => Array.from(page().querySelectorAll('.set-ap-th')) as HTMLElement[];
 const panel = () => page().querySelector('[data-set-ap-custom]') as HTMLElement;
 const hexInput = () => page().querySelector('[data-set-ap-hex]') as HTMLInputElement;
-const accentVar = () => document.documentElement.style.getPropertyValue('--accent');
+/** Accent posé par le thème : feuille <style id="ls-theme"> (absente pour le thème par défaut). */
+const accentVar = () => /--accent:([^;}]+)/.exec(document.getElementById('ls-theme')?.textContent ?? '')?.[1] ?? '';
+const palette = (id: string) => page().querySelector('.set-ap-pal[data-set-palette="' + id + '"]') as HTMLElement;
 const key = (el: Element, k: string) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 const typeHex = (v: string, commit = false) => {
   const el = hexInput();
@@ -42,7 +44,8 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  // Point de départ commun : thème Laststream.
+  // Point de départ commun : ambiance et thème Laststream.
+  if (palette('laststream').getAttribute('aria-checked') !== 'true') palette('laststream').click();
   if (radio('laststream').getAttribute('aria-checked') !== 'true') radio('laststream').click();
 });
 
@@ -94,7 +97,7 @@ describe('cartes de thème', () => {
   it('un clic choisit le thème et l’applique', () => {
     radio('teal').click();
     expect(readTheme()).toEqual({ id: 'teal', accent: '#19C3A6' });
-    expect(accentVar()).toBe('#19C3A6');
+    expect(accentVar()).toBe('#19c3a6');
     expect(radio('teal').getAttribute('aria-checked')).toBe('true');
     expect(radio('teal').tabIndex).toBe(0);
     expect(radio('laststream').tabIndex).toBe(-1);
@@ -256,5 +259,49 @@ describe('télécommande dans le panneau Personnalisé', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+});
+
+describe('ambiances', () => {
+  it('12 ambiances, Laststream cochée par défaut, sans feuille de thème', () => {
+    const ids = Array.from(page().querySelectorAll('.set-ap-pal')).map((b) => (b as HTMLElement).dataset.setPalette);
+    expect(ids).toHaveLength(12);
+    expect(ids[0]).toBe('laststream');
+    expect(palette('laststream').getAttribute('aria-checked')).toBe('true');
+    expect(document.getElementById('ls-theme')).toBeNull();
+  });
+
+  it('un clic applique toute l’ambiance (fond, texte, accent du thème) et la garde', () => {
+    palette('nord').click();
+    expect(localStorage.getItem('laststream.palette')).toBe('nord');
+    const css = document.getElementById('ls-theme')!.textContent!;
+    expect(css).toContain('--bg:#2e3440');
+    expect(css).toContain('--accent:#88c0d0');
+    expect(document.documentElement.dataset.theme).toBe('nord');
+    expect(palette('nord').getAttribute('aria-checked')).toBe('true');
+    expect(palette('laststream').tabIndex).toBe(-1);
+    // « Du thème » montre l'accent de l'ambiance.
+    expect(radio('laststream').style.getPropertyValue('--a')).toBe('#88c0d0');
+    expect(page().querySelector('[data-set-ap-credit]')!.textContent).toContain('MIT');
+  });
+
+  it('un accent choisi s’applique par-dessus l’ambiance', () => {
+    palette('dracula').click();
+    radio('amber').click();
+    expect(accentVar()).toBe('#f5b700');
+    expect(document.getElementById('ls-theme')!.textContent).toContain('--bg:#282a36');
+  });
+
+  it('ambiance claire : base claire annoncée au navigateur', () => {
+    palette('affiche').click();
+    expect(document.documentElement.dataset.themeBase).toBe('light');
+    expect(document.getElementById('ls-theme')!.textContent).toContain('color-scheme:light');
+  });
+
+  it('flèches du clavier : passent d’une ambiance à l’autre', () => {
+    palette('laststream').focus();
+    key(palette('laststream'), 'ArrowRight');
+    expect(document.activeElement).toBe(palette('salle'));
+    expect(localStorage.getItem('laststream.palette')).toBe('salle');
   });
 });
