@@ -19,6 +19,7 @@ import {
   hasProcessEnvUsage,
   hasRuntimeLogic,
   parseAddedLines,
+  mutationScores,
   parseLcov,
   resolveRelativeImport,
   stripJsComments,
@@ -344,4 +345,18 @@ test('parseLcov and parseAddedLines: what diff-coverage reads', () => {
     '@@ -1,3 +0,0 @@',
   ].join('\n');
   assert.deepEqual([...parseAddedLines(diff)], [['x/src/a.ts', [2, 3, 10]]]);
+});
+
+test('mutationScores: killed and timeout over valid mutants, per file', () => {
+  const report = {
+    files: {
+      'src/a.ts': { mutants: [{ status: 'Killed' }, { status: 'Timeout' }, { status: 'Survived' }, { status: 'CompileError' }] },
+      'src/b.ts': { mutants: [{ status: 'Ignored' }] },
+      'src/c.ts': { mutants: [{ status: 'NoCoverage' }, { status: 'Killed' }] },
+    },
+  };
+  assert.deepEqual(mutationScores(report), { 'src/a.ts': 66.6, 'src/c.ts': 50 });
+  assert.deepEqual(findRatchetLoosening({ 'mutation-score-floors': { x: 80 } }, { 'mutation-score-floors': { x: 79.9 } }), [
+    'mutation-score-floors: x 80 -> 79.9',
+  ]);
 });

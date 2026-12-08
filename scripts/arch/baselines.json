@@ -8,6 +8,26 @@
     "services/core/src/lt/thumbs/service.ts",
     "services/core/src/server.ts"
   ],
+  "core-without-property-tests": [
+    "packages/protocol/src/dialog.ts",
+    "packages/protocol/src/language.ts",
+    "packages/protocol/src/scrub.ts",
+    "packages/protocol/src/sync.ts",
+    "services/core/src/engine/audio.ts",
+    "services/core/src/engine/cinemeta.ts",
+    "services/core/src/engine/format.ts",
+    "services/core/src/engine/group.ts",
+    "services/core/src/engine/probe-step.ts",
+    "services/core/src/engine/score.ts",
+    "services/core/src/engine/templates.ts",
+    "services/core/src/engine/tmdb-meta.ts",
+    "services/core/src/engine/types.ts",
+    "services/core/src/metrics/core.ts",
+    "services/core/src/parse/scope.ts",
+    "services/core/src/parse/video.ts",
+    "services/core/src/party/room-core.ts",
+    "services/core/src/remote/core.ts"
+  ],
   "cqrs-queries-that-write": [
     "services/core/src/admin/api.ts :: GET /caches/purges",
     "services/core/src/admin/api.ts :: GET /caches/purges/:id",
@@ -16,7 +36,7 @@
     "services/core/src/admin/ops-platform.ts :: GET /tasks",
     "services/core/src/party/routes.ts :: GET /",
     "services/core/src/routes/play.ts :: GET /:config/play/c/:token",
-    "services/core/src/user/social-v2-store.ts :: méthode readConv"
+    "services/core/src/user/social-v2-store.ts :: m\u00e9thode readConv"
   ],
   "cross-package-relative-imports": [],
   "debrid-legacy": [
@@ -254,7 +274,8 @@
   "floors": {
     "unit-test-files": 689,
     "integration-test-files": 20,
-    "e2e-steps": 10
+    "e2e-steps": 10,
+    "fast-check-properties": 10
   },
   "function-complexity-ceilings": {
     "apps/site/src/worker.js": 1,
@@ -1766,5 +1787,20 @@
     "apps/web/src/player/ui.js",
     "apps/web/src/remote/screen.ts",
     "apps/web/src/sources/picker.js"
-  ]
+  ],
+  "mutation-score-floors": {
+    "services/core/src/engine/audio.ts": 78.2,
+    "services/core/src/engine/cinemeta.ts": 54.1,
+    "services/core/src/engine/filter.ts": 91.6,
+    "services/core/src/engine/format.ts": 67.8,
+    "services/core/src/engine/group.ts": 77,
+    "services/core/src/engine/probe-step.ts": 68.9,
+    "services/core/src/engine/score.ts": 87.8,
+    "services/core/src/engine/templates.ts": 88.5,
+    "services/core/src/engine/tmdb-meta.ts": 63.7,
+    "services/core/src/parse/index.ts": 57.6,
+    "services/core/src/parse/meta.ts": 83.8,
+    "services/core/src/parse/scope.ts": 81.5,
+    "services/core/src/parse/video.ts": 87.5
+  }
 }

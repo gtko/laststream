@@ -11,3 +11,5 @@ worker-ui/
 
 # Sortie du pipeline d avatars (scripts/avatars) : générée, jamais versionnée
 .avatars-build/
+.stryker-tmp/
+reports/

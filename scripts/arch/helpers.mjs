@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DEFAULT_IGNORE_DIRS = new Set(['node_modules', 'dist', 'build', '.git', '.astro', 'coverage']);
+const DEFAULT_IGNORE_DIRS = new Set(['node_modules', 'dist', 'build', '.git', '.astro', 'coverage', '.stryker-tmp', 'reports']);
 
 /**
  * Recursively walks `rootDir` and returns sorted POSIX-relative paths (relative to `repoRoot`).
@@ -691,11 +691,11 @@ export function findRatchetLoosening(before, after) {
       continue;
     }
     const next = after[key];
-    if (key === 'floors') {
+    if (key === 'floors' || key.endsWith('-floors')) {
       // Planchers (nombre minimal de tests e2e, de tests de propriétés…) : ne peuvent que monter.
       for (const [item, floor] of Object.entries(prev)) {
-        if (!(item in (next ?? {}))) out.push(`floors: - ${item}`);
-        else if (next[item] < floor) out.push(`floors: ${item} ${floor} -> ${next[item]}`);
+        if (!(item in (next ?? {}))) out.push(`${key}: - ${item}`);
+        else if (next[item] < floor) out.push(`${key}: ${item} ${floor} -> ${next[item]}`);
       }
       continue;
     }
@@ -815,6 +815,28 @@ export function parseAddedLines(diff) {
       const count = m[2] === undefined ? 1 : Number(m[2]);
       for (let i = 0; i < count; i++) out.get(file).push(start + i);
     }
+  }
+  return out;
+}
+
+/**
+ * Mutation score per file from a Stryker JSON report (mutation-testing-report-schema), in percent with one decimal.
+ * Score = (killed + timeout) / (killed + timeout + survived + no coverage). Files without valid mutants are skipped.
+ * @param {{ files: Record<string, { mutants: { status: string }[] }> }} report
+ * @returns {Record<string, number>}
+ */
+export function mutationScores(report) {
+  const out = {};
+  for (const [file, { mutants }] of Object.entries(report.files)) {
+    let detected = 0;
+    let valid = 0;
+    for (const { status } of mutants) {
+      if (status === 'Killed' || status === 'Timeout') {
+        detected++;
+        valid++;
+      } else if (status === 'Survived' || status === 'NoCoverage') valid++;
+    }
+    if (valid > 0) out[file.replace(/\\/g, '/')] = Math.floor((detected / valid) * 1000) / 10;
   }
   return out;
 }
