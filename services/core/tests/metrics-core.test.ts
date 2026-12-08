@@ -180,7 +180,7 @@ describe('rétention de 7 jours', () => {
   });
 });
 
-describe('upstreams, AllDebrid, erreurs', () => {
+describe('upstreams, erreurs', () => {
   it('santé par hôte : appels, échecs, timeouts, latence moyenne', () => {
     const acc = new MetricsAccumulator(() => T0);
     acc.upstream('addon.example', 'ok', 100);
@@ -193,20 +193,6 @@ describe('upstreams, AllDebrid, erreurs', () => {
       { host: 'addon.example', calls: 3, failures: 1, timeouts: 1, avgMs: Math.round(8400 / 3) },
       { host: 'autre.example', calls: 1, failures: 0, timeouts: 0, avgMs: 50 },
     ]);
-  });
-
-  it('AllDebrid : forme stable du rapport (zéro sans donnée) et lignes antérieures lues par code et par opération', () => {
-    const empty = buildReport([], [], '1h', T0);
-    expect(empty.alldebrid).toEqual({ unlock: { ok: 0, errors: {} }, magnet: { ok: 0, errors: {} }, other: { ok: 0, errors: {} } });
-    const rows = [
-      { bucket: T0, name: 'ad|unlock|ok', value: 2 },
-      { bucket: T0, name: 'ad|unlock|err|LINK_HOST_NOT_SUPPORTED', value: 1 },
-      { bucket: T0, name: 'ad|magnet|err|MAGNET_INVALID_URI', value: 1 },
-      { bucket: T0, name: 'ad|magnet|err|not_ready', value: 1 },
-    ];
-    const report = buildReport(rows, [], '1h', T0);
-    expect(report.alldebrid.unlock).toEqual({ ok: 2, errors: { LINK_HOST_NOT_SUPPORTED: 1 } });
-    expect(report.alldebrid.magnet.errors).toEqual({ MAGNET_INVALID_URI: 1, not_ready: 1 });
   });
 
   it('garde les 100 dernières erreurs 5xx, les plus récentes d\'abord, sans donnée sensible', () => {

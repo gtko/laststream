@@ -459,9 +459,9 @@ async function sharedFor(list: readonly ClientCopy[], episode: { season?: number
   if (keyed.length === 0) return null;
   const found = await Promise.all(keyed.map(({ key }) => getSharedLink(key)));
   const i = found.findIndex((link) => link !== null);
-  const link = i >= 0 ? found[i] : null;
-  if (!link) return null;
-  const copy = keyed[i].copy;
+  const link = found[i];
+  const copy = keyed[i]?.copy;
+  if (!link || !copy) return null;
   return { url: link.url, filename: copy.filename ?? '', size: copy.size ?? 0 };
 }
 

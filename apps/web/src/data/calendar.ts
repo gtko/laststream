@@ -2,6 +2,7 @@
 
 import { pad2 } from './format';
 import { t as tr, intlLocale } from '../i18n';
+import { lastOf } from './arrays';
 
 export interface CalEvent {
   /** AAAA-MM-JJ. */
@@ -38,7 +39,7 @@ export function monthGrid(year: number, month: number): Array<Array<{ date: stri
   for (let i = 0; i < days; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     if (i % 7 === 0) weeks.push([]);
-    weeks[weeks.length - 1].push({ date: isoDate(d.getFullYear(), d.getMonth() + 1, d.getDate()), inMonth: d.getMonth() === month - 1 });
+    lastOf(weeks)?.push({ date: isoDate(d.getFullYear(), d.getMonth() + 1, d.getDate()), inMonth: d.getMonth() === month - 1 });
   }
   return weeks;
 }
@@ -140,8 +141,9 @@ export function pickSelectedDate(year: number, month: number, events: ReadonlyAr
 export function moveSelection(sel: string, key: string, year: number, month: number): string {
   const [first, last] = monthBounds(year, month);
   const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-  if (key in step) {
-    const t = addIso(sel, step[key]);
+  const delta = step[key];
+  if (delta !== undefined) {
+    const t = addIso(sel, delta);
     return t < first || t > last ? sel : t;
   }
   if (key === 'Home' || key === 'End') {

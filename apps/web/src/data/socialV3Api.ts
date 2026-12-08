@@ -160,7 +160,7 @@ const mapPool = async <T, R>(items: readonly T[], limit: number, fn: (item: T) =
     while (!failed && next < items.length) {
       const i = next++;
       try {
-        out[i] = await fn(items[i]);
+        out[i] = await fn(items[i] as T);
       } catch (e) {
         failed = true;
         throw e;

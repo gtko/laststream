@@ -46,27 +46,31 @@ const key = (stem: string): string => stem.normalize('NFD').replace(/[̀-ͯ]/g, 
  */
 export function episodeParts(list: readonly { season?: number; episode: number; name: string }[]): (EpisodePart | null)[] {
   const out: (EpisodePart | null)[] = list.map(() => null);
-  const order = list.map((_, i) => i).sort((a, b) => (list[a].season ?? 0) - (list[b].season ?? 0) || list[a].episode - list[b].episode);
-  const parsed = order.map((i) => parse(list[i].name));
+  const order = list.map((ep, i) => ({ ep, i })).sort((a, b) => (a.ep.season ?? 0) - (b.ep.season ?? 0) || a.ep.episode - b.ep.episode);
+  const parsed = order.map(({ ep }) => parse(ep.name));
   for (let k = 0; k < order.length; k++) {
     const first = parsed[k];
     if (!first || first.index !== 1) continue;
     const run = [k];
     for (let j = k + 1; j < order.length; j++) {
       const p = parsed[j];
-      const prev = list[order[j - 1]];
-      const cur = list[order[j]];
-      if (!p || p.index !== run.length + 1 || key(p.stem) !== key(first.stem) || (cur.season ?? 0) !== (prev.season ?? 0) || cur.episode !== prev.episode + 1) break;
+      const prev = order[j - 1]?.ep;
+      const cur = order[j]?.ep;
+      if (!p || !prev || !cur || p.index !== run.length + 1 || key(p.stem) !== key(first.stem) || (cur.season ?? 0) !== (prev.season ?? 0) || cur.episode !== prev.episode + 1) break;
       run.push(j);
     }
     const explicit = first.total;
     if (run.length < 2 && !(explicit && explicit >= 2)) continue;
     const total = Math.max(run.length, explicit ?? 0);
-    run.forEach((j, n) => { out[order[j]] = { index: n + 1, total, title: parsed[j]!.stem }; });
+    run.forEach((j, n) => {
+      const at = order[j];
+      const part = parsed[j];
+      if (at && part) out[at.i] = { index: n + 1, total, title: part.stem };
+    });
     k += run.length - 1;
   }
   // « 2/2 » dont la partie 1 n'est pas dans la liste (fenêtre tronquée) : l'indication reste fiable.
-  order.forEach((i, k) => {
+  order.forEach(({ i }, k) => {
     const p = parsed[k];
     if (!out[i] && p && p.total && p.total >= 2) out[i] = { index: p.index, total: p.total, title: p.stem };
   });

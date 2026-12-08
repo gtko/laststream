@@ -32,7 +32,7 @@ export interface DemoFilm {
 }
 
 /** Films libres lisibles en démo. Les noms de fichiers sont ceux du bucket R2 (préfixe demo/), voir services/core. */
-export const DEMO_FILMS: readonly DemoFilm[] = [
+export const DEMO_FILMS: readonly [DemoFilm, ...DemoFilm[]] = [
   {
     key: 'movie:133701', id: 133701, title: 'Tears of Steel', file: 'tears-of-steel-1080p.mp4',
     subs: [{ lang: 'en', file: 'tears-of-steel-en.srt' }, { lang: 'fr', file: 'tears-of-steel-fr.srt' }],
@@ -73,7 +73,7 @@ async function brief(type: 'movie' | 'tv', id: number): Promise<TmdbBrief | null
   }
 }
 
-const entryOf = (type: 'movie' | 'tv', id: number, b: TmdbBrief | null, fallback: string, addedAt: number): LibraryEntry => ({
+const entryOf = (type: 'movie' | 'tv', id: number, b: TmdbBrief | null | undefined, fallback: string, addedAt: number): LibraryEntry => ({
   id, type, title: b?.title || b?.name || fallback, poster: b?.poster_path || '', year: (b?.release_date || b?.first_air_date || '').slice(0, 4) || undefined, addedAt,
 });
 
@@ -102,7 +102,9 @@ export async function seedDemoContent(mem: Storage, now = Date.now()): Promise<v
     },
   };
   const rated = (i: number, rating: number, days: number): RatingEntry | null => {
-    const e = entryOf(SHOWCASE[i].type, SHOWCASE[i].id, shows[i], '', 0);
+    const s = SHOWCASE[i];
+    if (!s) return null;
+    const e = entryOf(s.type, s.id, shows[i], '', 0);
     return e.title ? { type: e.type, id: e.id, title: e.title, year: e.year ?? '', rating, updatedAt: now - days * 24 * 60 * minute } : null;
   };
   const ratings = [rated(2, 5, 9), rated(4, 4.5, 12)].filter((r): r is RatingEntry => r !== null);

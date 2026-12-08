@@ -61,7 +61,8 @@ export class ByteSource {
       got += data.length;
       if (data.length < n) break;
     }
-    if (parts.length === 1) return parts[0];
+    const [only] = parts;
+    if (parts.length === 1 && only) return only;
     const out = new Uint8Array(got);
     let o = 0;
     for (const p of parts) { out.set(p, o); o += p.length; }

@@ -19,6 +19,8 @@ export function plainWord(w: string): string {
     .replace(/[^a-z0-9']/g, '');
 }
 
+import { val as v } from './num';
+
 const DIGITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
 /** Table des jetons du modèle (fichier tokens.txt : « jeton numéro » par ligne). */
@@ -26,14 +28,14 @@ export function parseTokens(text: string): Map<string, number> {
   const map = new Map<string, number>();
   for (const line of text.split('\n')) {
     const m = /^(\S+)\s+(\d+)\s*$/.exec(line);
-    if (m) map.set(m[1], Number(m[2]));
+    if (m?.[1]) map.set(m[1], Number(m[2]));
   }
   return map;
 }
 
 /** Jetons d'un mot (plus long morceau connu d'abord), « ▁ » marquant le début du mot. Les chiffres sont épelés en anglais. */
 export function tokenize(word: string, tokens: Map<string, number>): number[] {
-  const plain = plainWord(word).replace(/[0-9]/g, (d) => DIGITS[Number(d)]);
+  const plain = plainWord(word).replace(/[0-9]/g, (d) => DIGITS[Number(d)] ?? '');
   if (!plain) return [];
   const s = '▁' + plain;
   const out: number[] = [];
@@ -60,15 +62,15 @@ export function ctcAlign(logp: Float32Array, frames: number, classes: number, se
   const last = new Int32Array(L).fill(-1);
   if (L === 0 || frames === 0) return { first, last };
   const ext = new Int32Array(S);
-  for (let s = 0; s < S; s++) ext[s] = s % 2 === 0 ? blank : seq[(s - 1) >> 1];
+  for (let s = 0; s < S; s++) ext[s] = s % 2 === 0 ? blank : v(seq, (s - 1) >> 1);
   const skip = new Uint8Array(S);
   for (let s = 2; s < S; s++) skip[s] = ext[s] !== blank && ext[s] !== ext[s - 2] ? 1 : 0;
   const NEG = -1e30;
   let prev = new Float64Array(S).fill(NEG);
   let cur = new Float64Array(S);
   const back = new Uint8Array(frames * S); // 0 : même état, 1 : état précédent, 2 : saut du vide
-  prev[0] = logp[ext[0]];
-  if (S > 1) prev[1] = logp[ext[1]];
+  prev[0] = v(logp, v(ext, 0));
+  if (S > 1) prev[1] = v(logp, v(ext, 1));
   for (let t = 1; t < frames; t++) {
     const row = t * classes;
     // Les états trop loin du début ou de la fin ne peuvent pas être atteints : bornes pour gagner du temps.
@@ -76,24 +78,26 @@ export function ctcAlign(logp: Float32Array, frames: number, classes: number, se
     const hi = Math.min(S - 1, 2 * t + 1);
     cur.fill(NEG);
     for (let s = lo; s <= hi; s++) {
-      let best = prev[s];
+      let best = v(prev, s, NEG);
       let arg = 0;
-      if (s >= 1 && prev[s - 1] > best) { best = prev[s - 1]; arg = 1; }
-      if (skip[s] && prev[s - 2] > best) { best = prev[s - 2]; arg = 2; }
-      cur[s] = best + logp[row + ext[s]];
+      const stay = v(prev, s - 1, NEG);
+      if (s >= 1 && stay > best) { best = stay; arg = 1; }
+      const jump = v(prev, s - 2, NEG);
+      if (skip[s] && jump > best) { best = jump; arg = 2; }
+      cur[s] = best + v(logp, row + v(ext, s));
       back[t * S + s] = arg;
     }
     [prev, cur] = [cur, prev];
   }
-  let s = S === 1 || prev[S - 1] >= prev[S - 2] ? S - 1 : S - 2;
-  if (prev[s] <= NEG / 2) return { first, last }; // texte trop long pour l'extrait
+  let s = S === 1 || v(prev, S - 1, NEG) >= v(prev, S - 2, NEG) ? S - 1 : S - 2;
+  if (v(prev, s, NEG) <= NEG / 2) return { first, last }; // texte trop long pour l'extrait
   for (let t = frames - 1; t >= 0; t--) {
     if (s % 2 === 1) {
       const k = (s - 1) >> 1;
-      last[k] = last[k] < 0 ? t : last[k];
+      if (v(last, k) < 0) last[k] = t;
       first[k] = t;
     }
-    s -= back[t * S + s];
+    s -= v(back, t * S + s);
   }
   return { first, last };
 }
@@ -123,13 +127,15 @@ export function alignWords(
   // Début d'un mot : la trame la plus sûre de son premier jeton. Un jeton peut « s'étirer » sur des trames de bruit avant
   // le mot (chemin aussi probable) ; son pic, lui, tombe sur le mot.
   const peak = (k: number): number => {
-    let best = first[k];
-    for (let t = first[k] + 1; t <= last[k]; t++) if (logp[t * classes + seq[k]] > logp[best * classes + seq[k]]) best = t;
+    const token = v(seq, k);
+    const score = (t: number): number => v(logp, t * classes + token, -Infinity);
+    let best = v(first, k);
+    for (let t = best + 1; t <= v(last, k); t++) if (score(t) > score(best)) best = t;
     return best;
   };
   const out: WordTime[] = span.map(([a, b]) => {
-    if (b === a || first[a] < 0) return { start: NaN, end: NaN };
-    return { start: peak(a) * frameSec, end: (last[b - 1] + 1) * frameSec };
+    if (b === a || v(first, a) < 0) return { start: NaN, end: NaN };
+    return { start: peak(a) * frameSec, end: (v(last, b - 1) + 1) * frameSec };
   });
   return fillGaps(out, 0, frames * frameSec);
 }
@@ -137,13 +143,14 @@ export function alignWords(
 /** Place les mots sans instant entre leurs voisins connus, à parts égales. */
 export function fillGaps(times: WordTime[], t0: number, t1: number): WordTime[] {
   const out = times.map((t) => ({ ...t }));
+  const placed = (k: number): boolean => Number.isFinite(out[k]?.start);
   let i = 0;
   while (i < out.length) {
-    if (Number.isFinite(out[i].start)) { i++; continue; }
+    if (placed(i)) { i++; continue; }
     let j = i;
-    while (j < out.length && !Number.isFinite(out[j].start)) j++;
-    const from = i > 0 ? out[i - 1].end : t0;
-    const to = j < out.length ? out[j].start : t1;
+    while (j < out.length && !placed(j)) j++;
+    const from = out[i - 1]?.end ?? t0;
+    const to = out[j]?.start ?? t1;
     const step = Math.max(0, to - from) / (j - i);
     for (let k = i; k < j; k++) out[k] = { start: from + (k - i) * step, end: from + (k - i + 1) * step };
     i = j;

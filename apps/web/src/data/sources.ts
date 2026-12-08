@@ -346,9 +346,10 @@ export function pickAutoplay<T extends object>(streams: readonly T[], bwKbps: nu
     if (info) scored.push({ stream, info });
   });
   const fitting = scored.filter(({ info }) => info.estBitrateKbps === null || info.estBitrateKbps <= budget);
-  if (fitting.length === 0) return null;
+  const [first] = fitting;
+  if (!first) return null;
   const pref = fitting.find(({ info }) => matchesLanguage(info, preferred, alsoAccept));
   if (pref) return { stream: pref.stream, languageFallback: false };
   const anyPref = scored.some(({ info }) => matchesLanguage(info, preferred, alsoAccept));
-  return { stream: fitting[0].stream, languageFallback: true, fallbackReason: anyPref ? 'vf-too-heavy' : 'no-vf' };
+  return { stream: first.stream, languageFallback: true, fallbackReason: anyPref ? 'vf-too-heavy' : 'no-vf' };
 }

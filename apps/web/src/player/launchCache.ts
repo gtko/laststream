@@ -48,9 +48,9 @@ function write(all: Store): void {
   try {
     const keys = Object.keys(all);
     // On ne garde que les plus récentes.
-    const keep = keys.sort((a, b) => all[b].at - all[a].at).slice(0, MAX_ENTRIES);
+    const keep = keys.sort((a, b) => (all[b]?.at ?? 0) - (all[a]?.at ?? 0)).slice(0, MAX_ENTRIES);
     const out: Store = {};
-    for (const k of keep) out[k] = all[k];
+    for (const k of keep) { const e = all[k]; if (e) out[k] = e; }
     globalThis.localStorage?.setItem(KEY, JSON.stringify(out));
   } catch { /* stockage indisponible ou plein : la relance refera la recherche */ }
 }

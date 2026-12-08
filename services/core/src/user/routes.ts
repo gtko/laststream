@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { currentFlags } from '../flags/flags.js';
-import { type MaintenanceGate, maintenanceResponse } from '../admin/maintenance.js';
+import { type MaintenanceGate, maintenanceResponse } from '../admin/maintenance-middleware.js';
 import type { ErrorHandler } from 'hono';
 import { type App, type AppEnv, type Ctx, newApp } from '../http/app-env.js';
 import { errorHandler } from '../http/common.js';

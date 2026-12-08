@@ -29,7 +29,7 @@ export function setDemoFlags(next: DemoFlags): void {
 
 export const DEMO_BLOCKED_MSG = t('Démo : la lecture est désactivée.');
 
-export const DEMO_PROFILES: Profile[] = [
+export const DEMO_PROFILES: [Profile, ...Profile[]] = [
   { id: 'demo-alex', name: t('Alex'), avatarColor: '#ff5a36', isMainProfile: true },
   { id: 'demo-sam', name: t('Sam'), avatarColor: '#7b5bf5', isMainProfile: false },
   { id: 'demo-leo', name: t('Léo'), avatarColor: '#19c3a6', isKid: true, kidMaxAge: 10, isMainProfile: false },
@@ -46,7 +46,7 @@ const SNEAKY = /\/\/|\.\.|%2e|%2f|%5c|\\/i;
 
 const rawPath = (s: string): string => {
   const m = /^[a-z][a-z0-9+.-]*:\/\/[^/?#]*([^?#]*)/i.exec(s);
-  return m ? m[1] : s.split(/[?#]/)[0];
+  return m?.[1] ?? s.split(/[?#]/)[0] ?? s;
 };
 
 /**

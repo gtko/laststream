@@ -139,9 +139,9 @@ const m3uDataUri = (m3u: string): string =>
 /** Intent Android : garde le schéma réel (http ou https) de l'URL. */
 function intentHref(url: string, title: string): string {
   // Le fragment (#…) de l'URL est retiré : un « # » avant « #Intent » tronquerait l'intent.
-  const bare = url.split('#')[0];
+  const [bare = ''] = url.split('#');
   const m = /^(https?):\/\//i.exec(bare);
-  const scheme = m ? m[1].toLowerCase() : 'https';
+  const scheme = m?.[1]?.toLowerCase() ?? 'https';
   const rest = m ? bare.slice(m[0].length) : bare;
   return `intent://${rest}#Intent;scheme=${scheme};type=video/*;S.title=${encodeURIComponent(title)};end`;
 }
@@ -209,6 +209,6 @@ const UNPLAYABLE_EXT = /\.(mkv|avi|wmv|flv|ts|m2ts)$/i;
 
 /** Conteneur que le lecteur intégré de iOS ne lit pas (MKV, AVI, WMV, FLV, MPEG-TS) : d'après le nom, ou le chemin de l'URL sans sa query. */
 export function looksUnplayableOnIOS(url: string, name: string): boolean {
-  const path = url.split(/[?#]/)[0].replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]*/i, '');
+  const path = (url.split(/[?#]/)[0] ?? '').replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]*/i, '');
   return UNPLAYABLE_EXT.test(path) || UNPLAYABLE_EXT.test(name) || /\bmkv\b/i.test(name);
 }

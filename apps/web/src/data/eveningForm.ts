@@ -39,7 +39,7 @@ export function parseLocal(date: string, time = '00:00'): number {
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   const t = /^(\d{2}):(\d{2})$/.exec(time);
   if (!d || !t) return NaN;
-  const [y, mo, da, h, mi] = [+d[1], +d[2], +d[3], +t[1], +t[2]];
+  const [y, mo, da, h, mi] = [Number(d[1]), Number(d[2]), Number(d[3]), Number(t[1]), Number(t[2])];
   const at = new Date(y, mo - 1, da, h, mi);
   return at.getFullYear() === y && at.getMonth() === mo - 1 && at.getDate() === da && at.getHours() === h && at.getMinutes() === mi ? at.getTime() : NaN;
 }
@@ -124,5 +124,5 @@ export const EVENING_FALLBACK = tr('Cette action est impossible pour le moment.'
 
 /** Texte humain d'une erreur du serveur des soirées ; un code inconnu donne le texte générique. */
 export function eveningErrorText(err: unknown): string {
-  return err instanceof UserApiError && ERRORS[err.code] ? ERRORS[err.code] : EVENING_FALLBACK;
+  return (err instanceof UserApiError && ERRORS[err.code]) || EVENING_FALLBACK;
 }

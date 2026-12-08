@@ -16,7 +16,7 @@ export function certAge(cert: string | null | undefined): number | null {
   if (/^\d{1,2}\+?$/.test(c)) return Number(c.replace('+', ''));
   const m = /^(?:FSK|BBFC|ESRB)[ -]?(\d{1,2})$/.exec(c);
   if (m) return Number(m[1]);
-  return c in TEXT_AGES ? TEXT_AGES[c] : null;
+  return TEXT_AGES[c] ?? null;
 }
 
 /**
@@ -51,7 +51,7 @@ const CERT_LTE: Record<string, Array<[number, string]>> = {
 export function certLteFor(region: string, maxAge: number): string | null {
   const table = CERT_LTE[region.toUpperCase()];
   if (!table) return null;
-  return (table.find(([age]) => maxAge <= age) ?? table[table.length - 1])[1];
+  return (table.find(([age]) => maxAge <= age) ?? table[table.length - 1])?.[1] ?? null;
 }
 
 /** Sections du catalogue enfant que le parent peut activer. `tv` (TV jeunesse) est désactivée par défaut. */

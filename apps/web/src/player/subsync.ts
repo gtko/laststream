@@ -31,14 +31,17 @@ export interface RateChoice {
 }
 
 const FILM = 24000 / 1001; // 23,976 i/s
+const NO_RATE: RateChoice = { id: 'none', ratio: 1, label: tr('Aucune') };
+const PAL_UP: RateChoice = { id: 'pal-up', ratio: FILM / 25, label: '23,976 → 25 i/s' };
+
 export const RATE_CHOICES: readonly RateChoice[] = [
-  { id: 'none', ratio: 1, label: tr('Aucune') },
+  NO_RATE,
   { id: 'pal-down', ratio: 25 / FILM, label: '25 → 23,976 i/s' },
-  { id: 'pal-up', ratio: FILM / 25, label: '23,976 → 25 i/s' },
+  PAL_UP,
 ];
 
 export function rateChoice(id: string): RateChoice {
-  return RATE_CHOICES.find((r) => r.id === id) ?? RATE_CHOICES[0];
+  return RATE_CHOICES.find((r) => r.id === id) ?? NO_RATE;
 }
 
 /**
@@ -47,14 +50,13 @@ export function rateChoice(id: string): RateChoice {
  * durées concordent à 1,5 % près ou si aucune correction ne rend la fin des sous-titres plausible.
  */
 export function suggestRate(lastCueEnd: number, duration: number): RateChoice {
-  if (!(lastCueEnd > 0) || !(duration > 0)) return RATE_CHOICES[0];
+  if (!(lastCueEnd > 0) || !(duration > 0)) return NO_RATE;
   const ratio = lastCueEnd / duration;
   // Sous-titres qui finissent après la fin du film : trop longs, il faut les comprimer.
   if (ratio > 1.015) {
-    const r = RATE_CHOICES[2];
-    return lastCueEnd * r.ratio <= duration + 1 ? r : RATE_CHOICES[0];
+    return lastCueEnd * PAL_UP.ratio <= duration + 1 ? PAL_UP : NO_RATE;
   }
-  return RATE_CHOICES[0];
+  return NO_RATE;
 }
 
 // ---------- Synchronisation automatique ----------
@@ -93,16 +95,16 @@ export function speechGrid(samples: readonly LevelSample[], step: number): { t0:
   const level = new Float32Array(n).fill(-1);
   for (const s of samples) {
     const i = Math.round((s.t - t0) / step);
-    if (i >= 0 && i < n && s.v > level[i]) level[i] = s.v;
+    if (i >= 0 && i < n && s.v > (level[i] ?? -1)) level[i] = s.v;
   }
   const seen = Array.from(level).filter((x) => x >= 0).sort((a, b) => a - b);
   if (!seen.length) return { t0, active: new Uint8Array(n) };
   // Seuil adaptatif : au-dessus du bruit de fond (25e centile) d'une marge qui suit la dynamique du signal.
-  const lo = seen[Math.floor(seen.length * 0.25)];
-  const hi = seen[Math.floor(seen.length * 0.9)];
+  const lo = seen[Math.floor(seen.length * 0.25)] ?? 0;
+  const hi = seen[Math.floor(seen.length * 0.9)] ?? lo;
   const thr = lo + (hi - lo) * 0.35;
   const active = new Uint8Array(n);
-  for (let i = 0; i < n; i++) active[i] = level[i] >= 0 ? (level[i] > thr ? 1 : 0) : 2; // 2 : pas de mesure
+  level.forEach((x, i) => { active[i] = x >= 0 ? (x > thr ? 1 : 0) : 2; }); // 2 : pas de mesure
   return { t0, active };
 }
 
@@ -117,7 +119,7 @@ export function findSync(samples: readonly LevelSample[], cues: readonly Pick<Cu
   const rates = opts.rates ?? [1];
   const { t0, active } = speechGrid(samples, gridStep);
   const points: Array<{ t: number; a: number }> = [];
-  for (let i = 0; i < active.length; i++) if (active[i] !== 2) points.push({ t: t0 + i * gridStep, a: active[i] });
+  active.forEach((a, i) => { if (a !== 2) points.push({ t: t0 + i * gridStep, a }); });
   if (points.length < 200 || !cues.length) return null;
   const sorted = [...cues].sort((a, b) => a.start - b.start);
   const starts = sorted.map((c) => c.start);
@@ -129,9 +131,9 @@ export function findSync(samples: readonly LevelSample[], cues: readonly Pick<Cu
     let best = -1;
     while (lo <= hi) {
       const m = (lo + hi) >> 1;
-      if (starts[m] <= x) { best = m; lo = m + 1; } else hi = m - 1;
+      if ((starts[m] ?? Infinity) <= x) { best = m; lo = m + 1; } else hi = m - 1;
     }
-    return best >= 0 && prefixEnd[best] > x;
+    return (prefixEnd[best] ?? -Infinity) > x;
   };
   const results: SyncResult[] = [];
   const center = opts.center ?? 0;
@@ -158,7 +160,7 @@ export function findSync(samples: readonly LevelSample[], cues: readonly Pick<Cu
   if (!results.length) return null;
   let best = results.reduce((a, b) => (b.score > a.score ? b : a));
   const scores = results.map((r) => r.score).sort((a, b) => a - b);
-  const median = scores[Math.floor(scores.length / 2)];
+  const median = scores[Math.floor(scores.length / 2)] ?? best.score;
   // Une réplique reste affichée après la phrase (temps de lecture) : tous les décalages où la voix tient dans les répliques ont
   // presque le même score. Le bon est le plus tardif de ce plateau (réplique qui commence avec la voix) ; le plus tôt ferait
   // apparaître les sous-titres jusqu'à 1 ou 2 s en avance.

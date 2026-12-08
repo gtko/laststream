@@ -21,7 +21,7 @@ const $$ = (sel: string) => Array.from(document.querySelectorAll<HTMLElement>(se
 
 const GRP = { requests: 120, status: { '2xx': 100, '3xx': 0, '4xx': 10, '5xx': 10 }, p50: 20, p95: 300, avgMs: 45 };
 const METRICS = {
-  range: '24h', from: NOW - 86_400_000, to: NOW, stepSec: 300, totals: GRP, groups: { stream: GRP }, upstreams: [], alldebrid: {}, caches: [], errors: [],
+  range: '24h', from: NOW - 86_400_000, to: NOW, stepSec: 300, totals: GRP, groups: { stream: GRP }, upstreams: [], caches: [], errors: [],
   series: [{ t: ago(60), requests: 10, errors5xx: 1, p95: 300 }],
 };
 const SERIES = {

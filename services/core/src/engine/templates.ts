@@ -236,7 +236,7 @@ function shortSourceOf(view: StreamView): string | undefined {
 /** Statut du flux en description compacte. */
 function compactStatus(view: StreamView): string {
   if (view.direct === true) return hosterLabelOf(view) ?? 'Direct';
-  if (view.debrid === true) return view.cached === true ? 'AllDebrid (en cache)' : 'AllDebrid (pas en cache)';
+  if (view.debrid === true) return view.cached === true ? 'Débrideur (en cache)' : 'Débrideur (pas en cache)';
   const seeders = seedersText(view.seeders);
   return seeders === undefined ? 'P2P' : `P2P (${seeders})`;
 }

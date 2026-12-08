@@ -18,6 +18,20 @@ export interface HookPass {
   body: string;
 }
 
+/** Directive `//!KEY valeur` appliquée à la passe en cours. */
+function applyDirective(cur: HookPass, key: string, val: string): void {
+  switch (key.toUpperCase()) {
+    case 'DESC': cur.desc = val; break;
+    case 'HOOK': cur.hook = val; break;
+    case 'BIND': cur.binds.push(val); break;
+    case 'SAVE': cur.save = val; break;
+    case 'WIDTH': cur.width = val; break;
+    case 'HEIGHT': cur.height = val; break;
+    case 'WHEN': cur.when = val; break;
+    default: break; // COMPONENTS, OFFSET… : sans effet ici (textures toujours RGBA flottantes)
+  }
+}
+
 /** Découpe un fichier en passes : chaque bloc de directives `//!` qui suit du code ouvre une nouvelle passe. */
 export function parseHooks(src: string): HookPass[] {
   const passes: HookPass[] = [];
@@ -31,17 +45,8 @@ export function parseHooks(src: string): HookPass[] {
         passes.push(cur);
         code = false;
       }
-      const [, key, val] = m;
-      switch (key.toUpperCase()) {
-        case 'DESC': cur.desc = val; break;
-        case 'HOOK': cur.hook = val; break;
-        case 'BIND': cur.binds.push(val); break;
-        case 'SAVE': cur.save = val; break;
-        case 'WIDTH': cur.width = val; break;
-        case 'HEIGHT': cur.height = val; break;
-        case 'WHEN': cur.when = val; break;
-        default: break; // COMPONENTS, OFFSET… : sans effet ici (textures toujours RGBA flottantes)
-      }
+      const [, key = '', val = ''] = m;
+      applyDirective(cur, key, val);
       continue;
     }
     if (!cur) continue; // en-tête de licence avant la première passe
@@ -64,9 +69,10 @@ export function evalRpn(expr: string, size: SizeOf): number {
   for (const tok of expr.trim().split(/\s+/).filter(Boolean)) {
     const ref = /^(\w+)\.(w|width|h|height)$/.exec(tok);
     if (ref) {
-      const s = size(ref[1]);
-      if (!s) throw new Error('rpn: texture inconnue ' + ref[1]);
-      st.push(ref[2][0] === 'w' ? s.w : s.h);
+      const [, name = '', dim = ''] = ref;
+      const s = size(name);
+      if (!s) throw new Error('rpn: texture inconnue ' + name);
+      st.push(dim.startsWith('w') ? s.w : s.h);
       continue;
     }
     if (tok === '!') { st.push(pop() ? 0 : 1); continue; }
@@ -80,8 +86,9 @@ export function evalRpn(expr: string, size: SizeOf): number {
     if (!Number.isFinite(n)) throw new Error('rpn: jeton ' + tok);
     st.push(n);
   }
-  if (st.length !== 1) throw new Error('rpn: expression incomplète');
-  return st[0];
+  const [result] = st;
+  if (st.length !== 1 || result === undefined) throw new Error('rpn: expression incomplète');
+  return result;
 }
 
 /** Uniformes et macros GLSL d'une texture liée, comme mpv les fournit (`NAME_tex`, `NAME_pos`, `NAME_size`, `NAME_pt`, `NAME_texOff`). */

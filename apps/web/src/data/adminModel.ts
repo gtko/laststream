@@ -107,16 +107,6 @@ export function upstreamRows(m: Pick<Metrics, 'upstreams'>) {
     .sort((a, b) => b.failures - a.failures || b.calls - a.calls);
 }
 
-const ALLDEBRID_LABEL: Record<string, string> = { unlock: tr('Déblocage de lien'), magnet: tr('Magnets'), other: tr('Autres appels') };
-export function alldebridRows(m: Pick<Metrics, 'alldebrid'>) {
-  return Object.entries(m.alldebrid ?? {}).map(([id, v]) => {
-    const errors = Object.entries(v.errors ?? {}).map(([code, n]) => ({ code, n })).sort((a, b) => b.n - a.n);
-    const errTotal = errors.reduce((s, e) => s + e.n, 0);
-    const total = (v.ok ?? 0) + errTotal;
-    return { id, label: ALLDEBRID_LABEL[id] ?? id, ok: v.ok ?? 0, errTotal, errors, successRate: total > 0 ? (v.ok ?? 0) / total : null };
-  });
-}
-
 // ---- Pagination à curseur (comptes, journal) ----
 /** Pile de curseurs : « Suivant » empile le curseur renvoyé par la page courante, « Précédent » dépile. */
 export class CursorPager {
@@ -132,7 +122,7 @@ export class CursorPager {
     return true;
   };
   reset = (): void => { this.stack = [null]; };
-  get cursor(): string | null { return this.stack[this.stack.length - 1]; }
+  get cursor(): string | null { return this.stack[this.stack.length - 1] ?? null; }
   get page(): number { return this.stack.length; }
   get hasPrev(): boolean { return this.stack.length > 1; }
 }
@@ -342,5 +332,6 @@ const ROUTE_ALIAS: Record<string, string> = { metrics: 'performance' };
 export function routeSection(route: string | null | undefined): string | null {
   const m = /^#?\/?admin\/([a-z-]+)\/?$/.exec(String(route ?? '').trim());
   if (!m) return null;
-  return ROUTE_ALIAS[m[1]] ?? m[1];
+  const key = m[1] ?? '';
+  return ROUTE_ALIAS[key] ?? key;
 }

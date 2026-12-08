@@ -6,6 +6,7 @@
  */
 import type { AudioSample, InputAudioTrack } from 'mediabunny';
 import { ByteSource, type FetchRange } from '../thumbs/bytes';
+import { val as v } from './num';
 
 export const TARGET_RATE = 16000;
 
@@ -24,7 +25,7 @@ export interface AudioReader {
 /** Codes de langue comparables (« eng », « en-US » → « en »). */
 const ISO3: Record<string, string> = { eng: 'en', fre: 'fr', fra: 'fr', spa: 'es', ger: 'de', deu: 'de', ita: 'it', por: 'pt', dut: 'nl', nld: 'nl', jpn: 'ja', kor: 'ko', rus: 'ru', chi: 'zh', zho: 'zh' };
 export function langKey(code: string | undefined | null): string {
-  const c = (code ?? '').toLowerCase().split(/[-_]/)[0];
+  const c = (code ?? '').toLowerCase().split(/[-_]/)[0] ?? '';
   return ISO3[c] ?? c;
 }
 
@@ -48,7 +49,7 @@ export function monoOf(sample: Pick<AudioSample, 'numberOfFrames' | 'numberOfCha
   const out = new Float32Array(n);
   for (let c = 0; c < ch; c++) {
     sample.copyTo(plane, { planeIndex: c, format: 'f32-planar' });
-    for (let i = 0; i < n; i++) out[i] += plane[i] / ch;
+    for (let i = 0; i < n; i++) out[i] = v(out, i) + v(plane, i) / ch;
   }
   return out;
 }
@@ -75,7 +76,7 @@ export function resample(x: Float32Array, rate: number, target = TARGET_RATE): F
       kernel[p * width + k] = sinc * w;
       sum += sinc * w;
     }
-    for (let k = 0; k < width; k++) kernel[p * width + k] /= sum;
+    for (let k = 0; k < width; k++) kernel[p * width + k] = v(kernel, p * width + k) / sum;
   }
   for (let j = 0; j < n; j++) {
     const pos = j * ratio;
@@ -84,9 +85,9 @@ export function resample(x: Float32Array, rate: number, target = TARGET_RATE): F
     let acc = 0;
     const base = c - span;
     if (base >= 0 && base + width <= x.length) {
-      for (let k = 0; k < width; k++) acc += x[base + k] * kernel[row + k];
+      for (let k = 0; k < width; k++) acc += v(x, base + k) * v(kernel, row + k);
     } else {
-      for (let k = 0; k < width; k++) { const i = base + k; if (i >= 0 && i < x.length) acc += x[i] * kernel[row + k]; }
+      for (let k = 0; k < width; k++) { const i = base + k; if (i >= 0 && i < x.length) acc += v(x, i) * v(kernel, row + k); }
     }
     out[j] = acc;
   }
@@ -122,7 +123,8 @@ export function blockCachedRange(fetchRange: FetchRange, block = BLOCK, maxBlock
       if (from < to) parts.push(r.data.subarray(from, to));
       if (r.data.length < block) break;
     }
-    if (parts.length === 1) return { data: parts[0], total };
+    const [only] = parts;
+    if (parts.length === 1 && only) return { data: only, total };
     const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
     let o = 0;
     for (const p of parts) { out.set(p, o); o += p.length; }

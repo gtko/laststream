@@ -14,8 +14,8 @@ import { type R2BucketName, R2_BUCKET_NAMES, type R2Usage, nextTvRun, r2UsageOf,
 
 /**
  * Sources, stockage et tâches de l'administration (/admin/providers, /admin/storage, /admin/tasks). Ces routes sont
- * enregistrées par registerAdminRoutes (api.ts) avec ses gardes (propriétaire, journal d'audit). Aucun appel AllDebrid
- * ne part du serveur : AllDebrid est refusé d'office par le test fournisseur.
+ * enregistrées par registerAdminRoutes (api.ts) avec ses gardes (propriétaire, journal d'audit). Aucun appel de
+ * débridage ne part du serveur : tout service de débridage est refusé d'office par le test fournisseur.
  */
 
 /** Délai unique d'une requête de test fournisseur (ms). */
@@ -24,8 +24,8 @@ const PROVIDER_TEST_TIMEOUT_MS = 4000;
 const PROVIDER_TEST_PER_MIN = 10;
 /** Durée de vie des statistiques de stockage (ms), par instance. */
 const STORAGE_TTL_MS = 5 * 60_000;
-/** Fournisseur refusé d'office : jamais d'appel AllDebrid depuis le serveur (compte suspendu pour appels depuis Cloudflare). */
-const ALLDEBRID = 'alldebrid';
+/** Services de débridage refusés d'office : jamais d'appel depuis le serveur (comptes suspendus pour appels depuis Cloudflare). */
+const DEBRID_SERVICE = /debrid/i;
 
 /** Erreur d'un test : délai, réseau, clé refusée (401/403), autre statut HTTP en échec. */
 type ProviderTestError = 'timeout' | 'network' | 'rejected' | 'http';
@@ -244,7 +244,7 @@ export function registerOpsRoutes(router: App, ctx: OpsRouteContext): void {
     const session = await owner(c);
     elevated(c, session);
     const id = c.req.param('id');
-    if (id === ALLDEBRID) throw new UserApiError(400, 'not_testable');
+    if (DEBRID_SERVICE.test(id)) throw new UserApiError(400, 'not_testable');
     if (!isProvider(id)) throw new UserApiError(404, 'provider_not_found');
     const probe = PROBES[id](await ctx.serverKeys());
     if (probe === undefined) throw new UserApiError(400, 'not_testable');

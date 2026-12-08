@@ -40,7 +40,7 @@ function perMillion(v: unknown): number | null {
   return Math.round(n * 1e6 * 1e6) / 1e6;
 }
 
-const titleCase = (slug: string) => slug.split(/[-_]/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+const titleCase = (slug: string) => slug.split(/[-_]/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 /** Réponse brute → modèles triés par nom, sans doublon d'identifiant. Toute entrée sans identifiant est ignorée. */
 export function parseModels(json: unknown): OrModel[] {

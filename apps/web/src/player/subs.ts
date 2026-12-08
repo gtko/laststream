@@ -13,10 +13,10 @@ export function activeCue(cues: readonly Cue[], time: number, offset = 0, rate =
   let best = -1;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
-    if (cues[mid].start <= t) { best = mid; lo = mid + 1; } else hi = mid - 1;
+    if ((cues[mid]?.start ?? Infinity) <= t) { best = mid; lo = mid + 1; } else hi = mid - 1;
   }
   // Les cues peuvent se chevaucher : on remonte de quelques positions.
-  for (let i = best; i >= 0 && i > best - 4; i--) if (t < cues[i].end) return cues[i];
+  for (let i = best; i >= 0 && i > best - 4; i--) { const c = cues[i]; if (c && t < c.end) return c; }
   return null;
 }
 

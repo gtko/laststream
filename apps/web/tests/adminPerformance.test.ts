@@ -7,7 +7,7 @@ const metrics = {
   range: '24h', from: '2026-10-18T10:00:00.000Z', to: '2026-10-19T10:00:00.000Z', stepSec: 3600,
   totals: stats, groups: { ui: stats },
   series: [{ t: '2026-10-18T10:00:00.000Z', requests: 4, errors5xx: 0, p95: 80 }, { t: '2026-10-18T11:00:00.000Z', requests: 6, errors5xx: 0, p95: 90 }],
-  upstreams: [], alldebrid: {}, caches: [], errors: [],
+  upstreams: [], caches: [], errors: [],
 };
 const entry = (provider: string, over: Record<string, number | null>) => ({
   provider, calls: 0, l1Hits: 0, l2Hits: 0, stale: 0, coalesced: 0, r2Hits: 0, r2Misses: 0, notModified: 0, hitRate: null, r2HitRate: null, ...over,

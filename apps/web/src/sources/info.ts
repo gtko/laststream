@@ -1,5 +1,6 @@
 import { copiesOf, formatBitrate, formatSize, getQualityGroupKey, languageLabel, type QualityGroupKey } from '../data/sources';
 import type { MediaCaps } from '../player/server';
+import type { SourceStatus } from '../player/native';
 import { appAudioOf, conversionOf, unreadableContainer, webPlayback, type AppAudio, type WebPlayback } from './direct';
 import { parseDebridUrl } from './debrid/hosts';
 import { getLaststream, type Lang, type LastStreamInfo, type Resolution, type Stream } from '../data/stream';
@@ -7,9 +8,6 @@ import { t as tr } from '../i18n';
 
 /* Fiche détaillée d'une source : transforme un stream lastAddon (objet `laststream` + indices Stremio) en
  * données d'affichage prêtes à l'emploi pour le sélecteur de sources. Fonctions pures, testées. */
-
-/** `cached` / `uncached` : lien débridé (AllDebrid), en cache ou à la demande ; `direct` : lien HTTP fourni tel quel par un addon. Jamais de P2P. */
-export type SourceStatus = 'cached' | 'uncached' | 'direct';
 
 export interface Origin {
   kind: 'addon';
@@ -167,9 +165,10 @@ function providerOf(info: LastStreamInfo | null, text: string): string {
   if (info?.provider) return info.provider;
   const m = PROVIDERS.exec(text);
   if (!m) return '';
-  const k = m[1].toLowerCase().replace('-', '');
+  const found = m[1] ?? '';
+  const k = found.toLowerCase().replace('-', '');
   const names: Record<string, string> = { alldebrid: 'AllDebrid', realdebrid: tr('Real-Debrid'), premiumize: 'Premiumize', torbox: 'TorBox', debridlink: tr('Debrid-Link'), offcloud: tr('Offcloud') };
-  return names[k] ?? m[1];
+  return names[k] ?? found;
 }
 
 /** Hôtes des trackers d'un stream torrent (`sources: ['tracker:udp://x:80', …]`). */
@@ -195,7 +194,7 @@ export function originsOf(info: LastStreamInfo | null, stream: Stream): Origin[]
   let list: Origin[] = [];
   if (info?.origins?.length) list = info.origins.map((o) => ({ ...o }));
   else if (typeof stream.name === 'string') {
-    const first = stream.name.split('\n')[0].trim();
+    const first = (stream.name.split('\n')[0] ?? '').trim();
     if (first) list = [{ kind: 'addon', name: first }];
   }
   const seen = new Set<string>();

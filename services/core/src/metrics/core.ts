@@ -378,8 +378,6 @@ export interface MetricsReport {
   /** Une entrée par pas de temps (début de tranche) : requêtes, erreurs 5xx, p95 global. */
   series: { t: string; requests: number; errors5xx: number; p95: number | null }[];
   upstreams: { host: string; calls: number; failures: number; timeouts: number; avgMs: number | null }[];
-  /** Forme conservée pour l'administration : le serveur n'enregistre plus d'appel AllDebrid. Seules les lignes antérieures, dans la rétention, sont lues. */
-  alldebrid: Record<'unlock' | 'magnet' | 'other', { ok: number; errors: Record<string, number> }>;
   caches: { prefix: string; hits: number; misses: number; hitRate: number | null }[];
   /** Compteurs par fournisseur et par jour sur les PROVIDER_DAYS derniers jours (indépendants de `range`). */
   providers: ProviderReport;
@@ -452,12 +450,11 @@ export function buildReport(
   const steps = new Map<number, { requests: number; errors5xx: number; histogram: number[] }>();
   for (let t = Math.floor(from / stepMs) * stepMs; t < to; t += stepMs) steps.set(t, { requests: 0, errors5xx: 0, histogram: emptyHistogram() });
   const upstreams = new Map<string, { calls: number; failures: number; timeouts: number; ms: number }>();
-  const alldebrid: MetricsReport['alldebrid'] = { unlock: { ok: 0, errors: {} }, magnet: { ok: 0, errors: {} }, other: { ok: 0, errors: {} } };
   const caches = new Map<string, { hits: number; misses: number }>();
 
   for (const row of rows) {
     if (row.bucket < from || row.bucket >= to) continue;
-    const [kind, a, b, c] = row.name.split('|');
+    const [kind, a, b] = row.name.split('|');
     const step = steps.get(Math.floor(row.bucket / stepMs) * stepMs);
     if (kind === 'rq' && isGroup(a)) {
       groups[a].requests += row.value;
@@ -487,9 +484,6 @@ export function buildReport(
       else if (b === 'timeout') entry.timeouts += row.value;
       else if (b === 'ms') entry.ms += row.value;
       upstreams.set(a, entry);
-    } else if (kind === 'ad' && (a === 'unlock' || a === 'magnet' || a === 'other')) {
-      if (b === 'ok') alldebrid[a].ok += row.value;
-      else if (b === 'err' && c !== undefined) alldebrid[a].errors[c] = (alldebrid[a].errors[c] ?? 0) + row.value;
     } else if (kind === 'ch' && a !== undefined && (b === 'hit' || b === 'miss')) {
       const entry = caches.get(a) ?? { hits: 0, misses: 0 };
       if (b === 'hit') entry.hits += row.value;
@@ -512,7 +506,6 @@ export function buildReport(
       .map(([host, u]) => ({ host, calls: u.calls, failures: u.failures, timeouts: u.timeouts, avgMs: u.calls === 0 ? null : Math.round(u.ms / u.calls) }))
       .sort((x, y) => y.calls - x.calls)
       .slice(0, 100),
-    alldebrid,
     caches: [...caches.entries()]
       .map(([prefix, c]) => ({ prefix, hits: c.hits, misses: c.misses, hitRate: c.hits + c.misses === 0 ? null : Math.round((c.hits / (c.hits + c.misses)) * 1000) / 1000 }))
       .sort((x, y) => x.prefix.localeCompare(y.prefix)),

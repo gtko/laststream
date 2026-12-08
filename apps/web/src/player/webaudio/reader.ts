@@ -79,12 +79,12 @@ export class PrefetchReader implements RangeReader {
     this.pos = to;
     const parts = await Promise.all(Array.from({ length: last - first + 1 }, (_, i) => this.getBlock(first + i, total)));
     const out = new Uint8Array(to - start);
-    for (let i = 0; i < parts.length; i++) {
+    parts.forEach((part, i) => {
       const blockStart = (first + i) * this.block;
       const from = Math.max(start, blockStart);
-      const upTo = Math.min(to, blockStart + parts[i].byteLength);
-      out.set(parts[i].subarray(from - blockStart, upTo - blockStart), from - start);
-    }
+      const upTo = Math.min(to, blockStart + part.byteLength);
+      out.set(part.subarray(from - blockStart, upTo - blockStart), from - start);
+    });
     this.pump(total);
     return out;
   }

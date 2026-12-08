@@ -39,7 +39,7 @@ function sendUnavailable(c: Ctx): Response {
 }
 
 /** Relaie une requête GET ou HEAD : en-têtes de lecture (Range, 206) et corps en flux, sans tampon. */
-async function relay(base: URL, c: Ctx): Promise<Response> {
+async function relay(base: URL, c: Ctx, fetchFn: typeof fetch): Promise<Response> {
   const upstream = upstreamUrl(base, originalUrl(c));
   const headers = new Headers();
   for (const name of FORWARDED_REQUEST_HEADERS) {
@@ -57,7 +57,7 @@ async function relay(base: URL, c: Ctx): Promise<Response> {
   const headersTimer = setTimeout(() => controller.abort(), HEADERS_TIMEOUT_MS);
   let upstreamRes: Response;
   try {
-    upstreamRes = await fetch(upstream, { method: c.req.method, headers, redirect: 'manual', signal: controller.signal });
+    upstreamRes = await fetchFn(upstream, { method: c.req.method, headers, redirect: 'manual', signal: controller.signal });
   } catch {
     clearTimeout(headersTimer);
     clientSignal.removeEventListener('abort', onClientGone);
@@ -81,9 +81,10 @@ async function relay(base: URL, c: Ctx): Promise<Response> {
 
 /**
  * Relais same-origin /_ss/* vers le serveur de streaming local (le serveur Stremio n'envoie du CORS qu'aux domaines
- * strem.io). Méthodes GET et HEAD seulement. À monter avant les routes statiques de l'interface.
+ * strem.io). Méthodes GET et HEAD seulement. À monter avant les routes statiques de l'interface. `fetchFn` : le fetch de
+ * la plateforme (port réseau), passé par la racine de composition (app.ts).
  */
-export function registerStreamingProxy(app: App, target: string): void {
+export function registerStreamingProxy(app: App, target: string, fetchFn: typeof fetch): void {
   const base = new URL(target);
   const handler = async (c: Ctx): Promise<Response> => {
     if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
@@ -91,7 +92,7 @@ export function registerStreamingProxy(app: App, target: string): void {
       return c.body(null, 405);
     }
     try {
-      return await relay(base, c);
+      return await relay(base, c, fetchFn);
     } catch {
       return sendUnavailable(c);
     }

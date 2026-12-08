@@ -1,11 +1,13 @@
 import { Capacitor, CapacitorHttp, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
-import type { SourceStatus } from '../sources/info';
 import type { SkipSegment } from './skip';
 import { normalizeLang, trackLang, type AudioTrack, type SubtitleTrack } from './tracks';
 import { t as tr } from '../i18n';
 
 /* Pont vers le lecteur natif Android (plugin Capacitor `LaststreamPlayer`, libVLC). Comme pour mpv dans la coque Windows,
  * la lecture est déléguée : la session JS garde la progression, les segments et l'épisode suivant, et réagit aux évènements. */
+
+/** `cached` / `uncached` : lien débridé, en cache ou à la demande ; `direct` : lien HTTP fourni tel quel par un addon. Jamais de P2P. */
+export type SourceStatus = 'cached' | 'uncached' | 'direct';
 
 export interface NativeOpenOptions {
   url: string;
