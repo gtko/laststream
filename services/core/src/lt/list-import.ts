@@ -30,7 +30,7 @@ export interface ImportKeys {
 }
 
 /** Titres gardés au plus par liste. */
-export const IMPORT_MAX_ITEMS = 500;
+const IMPORT_MAX_ITEMS = 500;
 const IMPORT_TTL_MS = 12 * 3600e3;
 const SEGMENT = /^[A-Za-z0-9._~-]{1,120}$/;
 

@@ -12,7 +12,7 @@ import { GENRE_OPTIONS } from './homeFilters';
 import { getLocale } from '../i18n';
 
 /** Titres demandés au plus pour une rangée (une rangée en montre une vingtaine). */
-export const ROW_WANT = 24;
+const ROW_WANT = 24;
 const DESCRIBE_TIMEOUT_MS = 25_000;
 const PARALLEL = 6;
 
