@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.168 – 2026-12-08
+
+- Personnaliser l'accueil : ordre, rangées masquées, rangées et collections ajoutées (#213) — @gtko
+
 ## v1.0.167 – 2026-12-08
 
 - Typage durci : relay/ (20 erreurs strictes → 0) (#214) — @gtko
