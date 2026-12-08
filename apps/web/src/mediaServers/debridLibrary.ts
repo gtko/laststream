@@ -132,7 +132,8 @@ async function scanRealDebrid(key: string, onProgress?: (n: number) => void): Pr
     if (links.length !== chosen.length) continue;
     chosen.forEach((f, i) => {
       const p = pathOf(str(info.filename) || name, str(f.path), chosen.length === 1);
-      if (VIDEO_EXT.test(p) && links[i].startsWith('https://')) out.push({ p, ref: links[i], ...(num(f.bytes) ? { s: num(f.bytes) } : {}) });
+      const ref = links[i] ?? '';
+      if (VIDEO_EXT.test(p) && ref.startsWith('https://')) out.push({ p, ref, ...(num(f.bytes) ? { s: num(f.bytes) } : {}) });
     });
     onProgress?.(out.length);
   }
@@ -207,7 +208,7 @@ export function withDebridRefs(titles: IndexedTitle[], files: readonly DebridFil
 
 async function unlock(p: DebridLib, key: string, ref: string): Promise<string> {
   if (p === 'torbox') {
-    const [tid, fid] = ref.split(':');
+    const [tid = '', fid = ''] = ref.split(':');
     // `token` en paramètre : exigé par requestdl (comme dans le client TorBox). L'adresse n'est ni gardée ni journalisée.
     const url = await call('torbox', key, 'GET', '/torrents/requestdl?token=' + encodeURIComponent(key) + '&torrent_id=' + encodeURIComponent(tid) + '&file_id=' + encodeURIComponent(fid) + '&zip_link=false');
     return typeof url === 'string' ? url : '';

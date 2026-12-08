@@ -21,12 +21,15 @@ const SEASON_DIR = /^(?:season|saison|staffel|temporada|stagione|s)\s*0*(\d{1,3}
 const SPECIALS_DIR = /^(specials?|extras?|bonus|featurettes?|behind the scenes|deleted scenes|trailers?|samples?)$/i;
 
 /** Nom sans extension, séparateurs de release remplacés par des espaces. */
-function cleanName(name: string): string {
+/** Premier groupe capturé par `re` dans `text`, vide sans correspondance. */
+const firstGroup = (re: RegExp, text: string): string => re.exec(text)?.[1] ?? '';
+
+function cleanName(name = ''): string {
   return name.replace(VIDEO_EXT, '').replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 /** Titre lisible : coupe avant les mots de release, retire crochets et groupes en fin. */
-function titleOf(words: string): string {
+function titleOf(words = ''): string {
   const cut = words.replace(/\[[^\]]*\]|\{[^}]*\}/g, ' ').replace(/\((?!\d{4}\))[^)]*\)/g, ' ').split(/\s+/).filter(Boolean);
   const out: string[] = [];
   for (const w of cut) {
@@ -42,9 +45,11 @@ function yearIn(text: string): { year: number; index: number } | null {
   const re = /(?:^|[\s([])((?:19|20)\d{2})(?=$|[\s)\]])/g;
   let found: { year: number; index: number } | null = null;
   for (let m = re.exec(text); m; m = re.exec(text)) {
-    const y = Number(m[1]);
+    const digits = m[1] ?? '';
+    const y = Number(digits);
+    const at = m.index + m[0].indexOf(digits);
     // La dernière année du nom (« 2001 l'odyssée de l'espace 1968 » → 1968), sauf en tout début.
-    if (y >= 1900 && y <= max && m.index + m[0].indexOf(m[1]) > 0) found = { year: y, index: m.index + m[0].indexOf(m[1]) };
+    if (y >= 1900 && y <= max && at > 0) found = { year: y, index: at };
   }
   return found;
 }
@@ -106,8 +111,8 @@ export interface NfoIds {
 /** Identifiants d'un .nfo (XML Kodi, ou simple texte avec un lien IMDb / TMDB). */
 export function parseNfo(text: string): NfoIds {
   const out: NfoIds = {};
-  const root = /<\s*(movie|tvshow|episodedetails)\b/i.exec(text);
-  if (root) out.root = root[1].toLowerCase();
+  const root = firstGroup(/<\s*(movie|tvshow|episodedetails)\b/i, text);
+  if (root) out.root = root.toLowerCase();
   const tag = (name: string): string => (new RegExp('<\\s*' + name + '\\b[^>]*>\\s*([^<]+?)\\s*<\\s*/\\s*' + name + '\\s*>', 'i').exec(text)?.[1] ?? '');
   const unique = (type: string): string => (new RegExp('<\\s*uniqueid\\b[^>]*type\\s*=\\s*["\']' + type + '["\'][^>]*>\\s*([^<]+?)\\s*<', 'i').exec(text)?.[1] ?? '');
   const tmdb = pos(unique('tmdb') || tag('tmdbid') || /themoviedb\.org\/(?:movie|tv)\/(\d+)/i.exec(text)?.[1]);
