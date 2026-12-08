@@ -95,7 +95,7 @@ describe('POST /admin/providers/:id/test : gardes et refus', () => {
     expect((await rig.call<any>('GET', '/admin/audit?action=provider.test')).body.entries).toEqual([]);
   });
 
-  it('fournisseur inconnu 404 ; AllDebrid et fournisseurs sans clé refusés 400, sans aucun appel', async () => {
+  it('fournisseur inconnu 404 ; débrideurs et fournisseurs sans clé refusés 400, sans aucun appel', async () => {
     const fake = fakeFetch(() => new Response('{}', { status: 200 }));
     rig = await startAdmin({ fetch: fake.fn });
     expect((await rig.call<any>('POST', '/admin/providers/inconnu/test', { elevation: await rig.elevate() })).body.error).toBe('provider_not_found');
@@ -103,6 +103,7 @@ describe('POST /admin/providers/:id/test : gardes et refus', () => {
     const alldebrid = await rig.call<any>('POST', '/admin/providers/alldebrid/test', { elevation: await rig.elevate() });
     expect(alldebrid.status).toBe(400);
     expect(alldebrid.body.error).toBe('not_testable');
+    expect((await rig.call<any>('POST', '/admin/providers/realdebrid/test', { elevation: await rig.elevate() })).body.error).toBe('not_testable');
     expect((await rig.call('POST', '/admin/providers/rows/test', { elevation: await rig.elevate() })).status).toBe(400);
     expect((await rig.call('POST', '/admin/providers/tmdb/test', { elevation: await rig.elevate() })).status).toBe(400);
     expect(fake.calls).toHaveLength(0);

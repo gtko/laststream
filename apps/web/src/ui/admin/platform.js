@@ -2,7 +2,7 @@
  * caches et stockage (purge, KV, R2, base du Durable Object), tâches planifiées (cron TV, purges avec progression).
  * Les données passent par `loadInto` (view-state.js) ; l'état des tests de fournisseurs vit dans `ctx.S.providerTests`. */
 import * as api from '../../data/adminApi';
-import { alldebridRows, fmtAgo, fmtDateTime, fmtInt, fmtMs, fmtPct, groupRows, purgeList, purgeView, serviceStatusLabel, STATUS_KEYS, summarize, toMs, upstreamRows } from '../../data/adminModel';
+import { fmtAgo, fmtDateTime, fmtInt, fmtMs, fmtPct, groupRows, purgeList, purgeView, serviceStatusLabel, STATUS_KEYS, summarize, toMs, upstreamRows } from '../../data/adminModel';
 import { UserApiError } from '../../data/userApi';
 import '../../styles/admin-platform.css';
 import { lineChart, simpleBar, stackedBar } from '../admin-charts.js';
@@ -41,12 +41,6 @@ function upstreamsCard(m) {
   { desc: tr('Un hôte par addon, sans chemin ni jeton.') });
 }
 
-function alldebridCard(m) {
-  const rows = alldebridRows(m);
-  return admCard('AllDebrid', rows.length ? table(tr('Appels AllDebrid'), [tr('Appel'), { label: tr('Succès'), num: true }, { label: tr('Erreurs'), num: true }, { label: tr('Taux de succès'), num: true }, tr('Codes d’erreur')],
-    rows.map((r) => ({ cells: [esc(r.label), fmtInt(r.ok), fmtInt(r.errTotal), fmtPct(r.successRate, 1), r.errors.length ? r.errors.map((e) => '<code>' + esc(e.code) + '</code> × ' + fmtInt(e.n)).join(', ') : '—'] }))) : empty(tr('Aucun appel AllDebrid sur cette période.')));
-}
-
 function errorsCard(m) {
   const errs = m.errors || [];
   return admCard(tr('Dernières erreurs 5xx'), errs.length ? table(tr('Dernières erreurs'), [tr('Quand'), tr('Route'), { label: tr('Statut'), num: true }, tr('Message')],
@@ -79,7 +73,7 @@ export function performanceHTML(S) {
           '<ul class="adm-legend" aria-hidden="true"><li><i class="adm-key adm-s3"></i>p50</li><li><i class="adm-key adm-s2"></i>p95</li></ul></div></div>' : empty(tr('Aucune requête sur cette période.'))) +
           table(tr('Détail par groupe de routes'), [tr('Groupe'), { label: tr('Requêtes'), num: true }, { label: '2xx', num: true }, { label: '3xx', num: true }, { label: '4xx', num: true }, { label: '5xx', num: true }, { label: 'p50', num: true }, { label: 'p95', num: true }],
             rows.map((g) => ({ cells: [esc(g.label), fmtInt(g.requests), fmtInt(g.status['2xx']), fmtInt(g.status['3xx']), fmtInt(g.status['4xx']), fmtInt(g.status['5xx']), fmtMs(g.p50), fmtMs(g.p95)] })))) +
-        upstreamsCard(m) + providersCard(m) + alldebridCard(m) + errorsCard(m);
+        upstreamsCard(m) + providersCard(m) + errorsCard(m);
     });
 }
 

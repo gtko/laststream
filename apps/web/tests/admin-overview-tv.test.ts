@@ -140,17 +140,16 @@ describe('performance : rendu d’un rapport au format du serveur', () => {
     },
     series: Array.from({ length: 12 }, (_, i) => ({ t: new Date(Date.parse(from) + i * 300_000).toISOString(), requests: 10, errors5xx: i === 3 ? 5 : 0, p95: 300 })),
     upstreams: [{ host: 'addon.example', calls: 40, failures: 2, timeouts: 1, avgMs: 120 }],
-    alldebrid: { unlock: { ok: 5, errors: {} }, magnet: { ok: 0, errors: { AUTH_BAD_APIKEY: 2 } }, other: { ok: 0, errors: {} } },
     caches: [{ prefix: 'packs', hits: 3, misses: 1, hitRate: 0.75 }],
     errors: [{ at: '2026-10-18T10:20:00.000Z', route: '/:config/stream/:type/:id', status: 500, message: 'boom' }],
   };
 
-  it('rend le résumé, les groupes, les addons, AllDebrid et les erreurs', () => {
+  it('rend le résumé, les groupes, les addons et les erreurs', () => {
     const html = performanceHTML({ range: '1h', updatedAt: NOW, perf: { status: 'ready', error: '', value: report } });
     expect(html).toContain('Erreurs 5xx');
     expect(html).toContain(fmtInt(120));
     expect(html).toContain('addon.example');
-    expect(html).toContain('AUTH_BAD_APIKEY');
+    expect(html).not.toContain('AllDebrid');
     expect(html).toContain('/:config/stream/:type/:id');
     expect(html).not.toContain('Erreur (');
   });
@@ -161,7 +160,7 @@ describe('performance : rendu d’un rapport au format du serveur', () => {
       totals: { requests: 0, status: { '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0 }, p50: null, p95: null, avgMs: null } as never,
       groups: { stream: { requests: 0, status: { '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0 }, p50: null, p95: null, avgMs: null } as never },
       series: report.series.map((s) => ({ ...s, requests: 0, errors5xx: 0, p95: null })) as never,
-      upstreams: [], alldebrid: { unlock: { ok: 0, errors: {} } }, caches: [], errors: [],
+      upstreams: [], caches: [], errors: [],
     };
     const html = performanceHTML({ range: '1h', updatedAt: NOW, perf: { status: 'ready', error: '', value: empty } });
     expect(html).toContain('Aucun appel amont sur cette période.');

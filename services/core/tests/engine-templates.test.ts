@@ -184,7 +184,7 @@ describe('renderTemplate : Compact', () => {
   it('reproduit le nom sur une ligne et la description de référence', () => {
     expect(render('compact', DETAILED)).toEqual({
       name: '4K · REMUX · 🇫🇷🇬🇧✓ · 54 Go',
-      description: 'AllDebrid (en cache) · HEVC 10bit · TrueHD Atmos 7.1',
+      description: 'Débrideur (en cache) · HEVC 10bit · TrueHD Atmos 7.1',
     });
   });
 
@@ -199,9 +199,9 @@ describe('renderTemplate : Compact', () => {
     expect(render('compact', view({ languages: [{ code: 'fr', verified: false }] })).name).toBe('1080p · WEB-DL · 🇫🇷?');
   });
 
-  it('statut : P2P avec seeders, AllDebrid non caché, Direct', () => {
+  it('statut : P2P avec seeders, débrideur non caché, Direct', () => {
     expect(render('compact', view({ seeders: 12 })).description).toBe('P2P (12 seeders)');
-    expect(render('compact', view({ debrid: true, cached: false })).description).toBe('AllDebrid (pas en cache)');
+    expect(render('compact', view({ debrid: true, cached: false })).description).toBe('Débrideur (pas en cache)');
     expect(render('compact', view({ direct: true })).description).toBe('Direct');
   });
 });

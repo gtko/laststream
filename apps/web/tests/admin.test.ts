@@ -4,7 +4,7 @@ import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { setActiveProfile, setSession } from '../src/data/session';
 import * as admin from '../src/data/adminApi';
 import {
-  adminAllowed, aggregateGroups, alldebridRows, CursorPager, downsample, fmtMs, fmtPct, groupRows, purgeList, purgeView, summarize, upstreamRows,
+  adminAllowed, aggregateGroups, CursorPager, downsample, fmtMs, fmtPct, groupRows, purgeList, purgeView, summarize, upstreamRows,
 } from '../src/data/adminModel';
 import { passwordIssue, resetTokenFromLocation } from '../src/data/reset';
 import { UserApiError } from '../src/data/userApi';
@@ -195,13 +195,10 @@ describe('formatage des métriques', () => {
     expect(rows[1].errorRate).toBeCloseTo(0.04);
   });
 
-  it('santé des addons et AllDebrid', () => {
+  it('santé des addons', () => {
     const up = upstreamRows({ upstreams: [{ host: 'a.io', calls: 100, failures: 2, timeouts: 1, avgMs: 120 }, { host: 'b.io', calls: 10, failures: 5, timeouts: 0, avgMs: 900 }] });
     expect(up.map((u) => u.host)).toEqual(['b.io', 'a.io']);
     expect(up[0].failureRate).toBe(0.5);
-    const ad = alldebridRows({ alldebrid: { unlock: { ok: 90, errors: { LINK_DOWN: 2, AUTH_BAD_APIKEY: 8 } } } });
-    expect(ad[0]).toMatchObject({ label: 'Déblocage de lien', ok: 90, errTotal: 10, successRate: 0.9 });
-    expect(ad[0].errors[0]).toEqual({ code: 'AUTH_BAD_APIKEY', n: 8 });
   });
 
   it('formats FR', () => {

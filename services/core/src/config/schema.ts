@@ -152,7 +152,7 @@ const FiltersSchema = z
     }),
     includeHosterLinks: z.boolean().default(true).meta({
       title: 'Inclure les liens directs (hébergeurs)',
-      description: 'Garde les liens des hébergeurs débridés par AllDebrid (ex. 1fichier), vérifiés avant affichage.',
+      description: 'Garde les liens des hébergeurs débridés par le débrideur (ex. 1fichier), vérifiés avant affichage.',
     }),
   })
   .meta({ title: 'Filtres', description: 'Critères de sélection des flux.' })
@@ -382,7 +382,7 @@ const ConfigSchema = z.object({
     }),
   debrid: z
     .object({
-      service: z.literal('alldebrid'),
+      service: z.string().min(1).max(40),
       apiKey: z.string().min(1).max(500),
     })
     .optional(),

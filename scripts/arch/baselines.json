@@ -19,13 +19,7 @@
   ],
   "cqrs-queries-that-write": [],
   "cross-package-relative-imports": [],
-  "debrid-legacy": [
-    "services/core/src/admin/ops-platform.ts",
-    "services/core/src/config/schema.ts",
-    "services/core/src/engine/templates.ts",
-    "services/core/src/metrics/core.ts",
-    "services/core/src/play/errors.ts"
-  ],
+  "debrid-legacy": [],
   "disabled-tests": {},
   "domain-dependencies": [
     "core: admin -> <racine>",

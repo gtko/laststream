@@ -1289,13 +1289,7 @@
   "src/ui/profile-editor.js",
   "src/ui/settings-ui.js"
  ],
- "Appel": [
-  "src/ui/admin/platform.js"
- ],
  "Appels": [
-  "src/ui/admin/platform.js"
- ],
- "Appels AllDebrid": [
   "src/ui/admin/platform.js"
  ],
  "Appels par fournisseur": [
@@ -1440,9 +1434,6 @@
  ],
  "Aucun ami pour l’instant. Ajoute-en depuis la barre des amis.": [
   "src/ui/partyfriends.js"
- ],
- "Aucun appel AllDebrid sur cette période.": [
-  "src/ui/admin/platform.js"
  ],
  "Aucun appel amont sur cette période.": [
   "src/ui/admin/platform.js"
@@ -1988,9 +1979,6 @@
   "src/player/native.ts",
   "src/ui/downloadBtn.js",
   "src/ui/shareDialog.js"
- ],
- "Autres appels": [
-  "src/data/adminModel.ts"
  ],
  "Autres applis": [
   "src/ui/shareDialog.js"
@@ -3677,9 +3665,6 @@
  "Codecs, pistes audio ou sous-titres non gérés par le navigateur.": [
   "src/player/engine.ts"
  ],
- "Codes d’erreur": [
-  "src/ui/admin/platform.js"
- ],
  "Colle d’abord le lien d’installation.": [
   "src/ui/addonConfig.js"
  ],
@@ -4974,9 +4959,6 @@
  "Débit réseau sur la dernière minute": [
   "src/ui/downloads.js"
  ],
- "Déblocage de lien": [
-  "src/data/adminModel.ts"
- ],
  "Débridage impossible{v}.": [
   "src/player/sessionPlay.js"
  ],
@@ -5725,9 +5707,6 @@
  ],
  "Erreur, réessayer : {ep}": [
   "src/ui/downloadBtn.js"
- ],
- "Erreurs": [
-  "src/ui/admin/platform.js"
  ],
  "Erreurs 5xx": [
   "src/ui/admin/pilotage.js",
@@ -9208,9 +9187,6 @@
  ],
  "Magazines et actu": [
   "src/ui/shows.js"
- ],
- "Magnets": [
-  "src/data/adminModel.ts"
  ],
  "Maintenance active": [
   "src/ui/admin/system.js"

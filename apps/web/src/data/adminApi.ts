@@ -179,7 +179,6 @@ export interface Metrics {
   totals: GroupStats; groups: Record<string, GroupStats>;
   series: Array<{ t: number | string; requests: number; errors5xx: number; p95: number }>;
   upstreams: Array<{ host: string; calls: number; failures: number; timeouts: number; avgMs: number }>;
-  alldebrid: Record<string, { ok: number; errors: Record<string, number> }>;
   caches: Array<{ prefix: string; hits: number; misses: number; hitRate: number }>;
   /** Absent sur les serveurs qui ne publient pas encore ces compteurs. */
   providers?: ProviderReport;

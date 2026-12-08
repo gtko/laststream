@@ -321,7 +321,7 @@ describe('GET /admin/providers : santé mesurée, sans fuite de clé', () => {
       const res = await rig.call<any>('GET', '/admin/metrics?range=1h');
       expect(res.status).toBe(200);
       expect(Object.keys(res.body).sort()).toEqual(
-        ['alldebrid', 'caches', 'errors', 'from', 'groups', 'providers', 'range', 'series', 'stepSec', 'to', 'totals', 'upstreams'].sort(),
+        ['caches', 'errors', 'from', 'groups', 'providers', 'range', 'series', 'stepSec', 'to', 'totals', 'upstreams'].sort(),
       );
       expect(res.body.providers.totals).toEqual([]);
     } finally {
