@@ -5859,6 +5859,8 @@
  "{name} est suivie.": "Now following {name}.",
  "{n} chaînes ajoutées.": "{n} channels added.",
  "{n} spectateurs": "{n} viewers",
+ "Films {studio}": "{studio} movies",
+ "Tous les films produits par les studios {studio}, les plus regardés d’abord.": "Every movie made by {studio} studios, most watched first.",
  "Chapitres sur la barre": "Chapters on the seek bar",
  "Ajoute des chaînes YouTube ou des streamers Twitch : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.": "Add YouTube channels or Twitch streamers: their new videos and lives show up here, played in the official players.",
  "Aucune de tes chaînes n’est en direct pour le moment.": "None of your channels is live right now.",
