@@ -1,12 +1,15 @@
 import { generateKeyPairSync, type webcrypto } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AppDeps } from '../src/deps.js';
+import { newApp } from '../src/http/app-env.js';
 import { openUserDb } from '../src/platform/node/user-db.js';
-import { resetFcmTokenCache, sendFcm, serviceAccountAssertion } from '../src/push/fcm.js';
-import { recapMessage, recapPushPeriod, runPushJobs, runRecapPush } from '../src/push/jobs.js';
-import type { PushConfig } from '../src/push/send.js';
-import { pushSubscriptionId } from '../src/push/store.js';
-import { encryptPayload, fromB64url, isAllowedPushEndpoint, toB64url, vapidToken } from '../src/push/webpush.js';
-import { asyncRepo } from '../src/user/repo.js';
+import { resetFcmTokenCache, sendFcm, serviceAccountAssertion } from '../src/user/push/fcm.js';
+import { recapMessage, recapPushPeriod, runPushJobs, runRecapPush } from '../src/user/push/jobs.js';
+import type { PushConfig } from '../src/user/push/send.js';
+import { registerPushRoutes } from '../src/user/push/routes.js';
+import { PushStore, pushSubscriptionId } from '../src/user/push/store.js';
+import { encryptPayload, fromB64url, isAllowedPushEndpoint, toB64url, vapidToken } from '../src/user/push/webpush.js';
+import { asyncRepo, type UserBackend } from '../src/user/repo.js';
 import { type ProgressWrite, UserStore } from '../src/user/store.js';
 import { type RunningApp, startApp } from './lt-harness.js';
 import { createProfileVia, loginAs, PASSWORD, request } from './user-harness.js';
@@ -170,7 +173,7 @@ describe('job du récap mensuel', () => {
               ('p2', 'a1', 'Léo', '#00ff00', 0, NULL, '[]', '2026-01-02T00:00:00.000Z'),
               ('p3', 'a1', 'Zoé', '#0000ff', 1, 10, '[]', '2026-01-02T00:00:00.000Z')`,
     );
-    return new UserStore(db);
+    return { store: new UserStore(db), push: new PushStore(db) };
   }
   const play = (over: Partial<ProgressWrite>): ProgressWrite => ({
     profileId: 'p1', type: 'movie', tmdbId: 603, imdbId: null, season: 0, episode: 0, positionSec: 7000, durationSec: 7200,
@@ -178,10 +181,10 @@ describe('job du récap mensuel', () => {
   });
 
   it('prévient une fois les profils adultes abonnés qui ont regardé quelque chose, et oublie les appareils morts', async () => {
-    const store = seeded();
-    const users = asyncRepo(store);
+    const { store, push } = seeded();
+    const users = asyncRepo(push);
     const fcmSub = (pid: string, token: string) =>
-      pushSubscriptionId(pid, token).then((id) => store.savePushSubscription(id, { profileId: pid, kind: 'fcm', endpoint: token, topics: ['recap'], lang: pid === 'p2' ? 'en' : 'fr', now: 1 }));
+      pushSubscriptionId(pid, token).then((id) => push.savePushSubscription(id, { profileId: pid, kind: 'fcm', endpoint: token, topics: ['recap'], lang: pid === 'p2' ? 'en' : 'fr', now: 1 }));
     await fcmSub('p1', 'token-alice-phone');
     await fcmSub('p1', 'token-alice-old');
     await fcmSub('p2', 'token-leo');
@@ -208,7 +211,7 @@ describe('job du récap mensuel', () => {
     expect(await runRecapPush(users, now, config, fake)).toBe(1);
     // Léo n'a fait qu'ouvrir un film en novembre, Zoé est un profil enfant.
     expect(sent).toEqual([{ token: 'token-alice-phone', title: 'Alice, ton récap de novembre est prêt' }]);
-    expect(store.pushTarget(await pushSubscriptionId('p1', 'token-alice-old'), 'p1')).toBeUndefined();
+    expect(push.pushTarget(await pushSubscriptionId('p1', 'token-alice-old'), 'p1')).toBeUndefined();
     // Relancé : rien de plus.
     expect(await runRecapPush(users, now + 3_600_000, config, fake)).toBe(0);
     // Hors fenêtre : le job ne lit même pas la base.
@@ -245,6 +248,18 @@ describe('routes /user/profiles/:id/push', () => {
   });
 
   const path = (rest = '') => `/user/profiles/${profile}/push${rest}`;
+
+  it('déclare les routes des appareils d’un profil', () => {
+    const router = newApp();
+    registerPushRoutes(router, {} as AppDeps, {} as UserBackend);
+    expect(router.routes.map((r) => `${r.method} ${r.path}`)).toEqual([
+      'GET /profiles/:id/push',
+      'POST /profiles/:id/push/lookup',
+      'PUT /profiles/:id/push',
+      'POST /profiles/:id/push/remove',
+      'POST /profiles/:id/push/test',
+    ]);
+  });
 
   it('annonce les voies disponibles', async () => {
     const res = await request<{ web: { publicKey: string } | null; fcm: unknown }>(app, 'GET', path(), { token });

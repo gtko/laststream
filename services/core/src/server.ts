@@ -9,8 +9,8 @@ import { isPlainAllowed } from './config/secret.js';
 import { type RuntimeEnv, setPlatform } from './platform/index.js';
 import { assertUiDir, createNodePlatform } from './platform/node/index.js';
 import { getSecret, loadEnvFile } from './platform/node/secret-file.js';
-import { runPushJobs } from './push/jobs.js';
-import { pushConfig, pushEnabled } from './push/send.js';
+import { runPushJobs } from './user/push/jobs.js';
+import { pushConfig, pushEnabled } from './user/push/send.js';
 import { sameOriginsFor } from './ui.js';
 
 const DEFAULT_PORT = 7000;
@@ -95,7 +95,7 @@ export function start(argv: readonly string[] = process.argv.slice(2)): void {
     console.log(`LASTADDON_READY port=${port}`);
   });
   // Notifications push (LAST-1701) : passage horaire des jobs, seulement si une voie est configurée (clés VAPID ou FCM).
-  if (pushEnabled(pushConfig())) nodePlatform.scheduler.every(60 * 60_000, () => runPushJobs(userBackend.users()));
+  if (pushEnabled(pushConfig())) nodePlatform.scheduler.every(60 * 60_000, () => runPushJobs(userBackend.push()));
   server.on('error', (err: NodeJS.ErrnoException) => {
     console.error(`Impossible de démarrer sur le port ${port} : ${err.code ?? err.name}`);
     process.exit(1);

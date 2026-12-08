@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import type { AppDeps } from '../deps.js';
-import type { App } from '../http/app-env.js';
-import { sendJson } from '../http/respond.js';
-import type { UserBackend } from '../user/repo.js';
-import { scopeOf } from '../user/session.js';
-import { parseWith, UserApiError } from '../user/validation.js';
+import type { AppDeps } from '../../deps.js';
+import type { App } from '../../http/app-env.js';
+import { sendJson } from '../../http/respond.js';
+import type { UserBackend } from '../repo.js';
+import { scopeOf } from '../session.js';
+import { parseWith, UserApiError } from '../validation.js';
 import { pushConfig, sendTo } from './send.js';
 import { PUSH_TOPICS, pushSubscriptionId } from './store.js';
 import { isAllowedPushEndpoint } from './webpush.js';
@@ -41,6 +41,7 @@ const deviceSchema = z.object({ endpoint: ENDPOINT });
 
 export function registerPushRoutes(router: App, deps: AppDeps, backend: UserBackend): void {
   const users = () => backend.users();
+  const push = () => backend.push();
 
   router.get('/profiles/:id/push', async (c) => {
     await scopeOf(users(), c, deps.secret, false);
@@ -51,7 +52,7 @@ export function registerPushRoutes(router: App, deps: AppDeps, backend: UserBack
   router.post('/profiles/:id/push/lookup', async (c) => {
     const { profile } = await scopeOf(users(), c, deps.secret, false);
     const { endpoint } = parseWith(deviceSchema, c.get('body'));
-    return sendJson(c, { topics: await users().pushSubscriptionTopics(await pushSubscriptionId(profile.id, endpoint), profile.id) });
+    return sendJson(c, { topics: await push().pushSubscriptionTopics(await pushSubscriptionId(profile.id, endpoint), profile.id) });
   });
 
   router.put('/profiles/:id/push', async (c) => {
@@ -62,7 +63,7 @@ export function registerPushRoutes(router: App, deps: AppDeps, backend: UserBack
     // Le serveur postera vers cette adresse : seuls les services de push des navigateurs sont acceptés.
     if (body.kind === 'web' && !isAllowedPushEndpoint(body.endpoint)) throw new UserApiError(400, 'push_endpoint_refused');
     const topics = [...new Set(body.topics)];
-    await users().savePushSubscription(await pushSubscriptionId(profile.id, body.endpoint), {
+    await push().savePushSubscription(await pushSubscriptionId(profile.id, body.endpoint), {
       profileId: profile.id,
       kind: body.kind,
       endpoint: body.endpoint,
@@ -78,14 +79,14 @@ export function registerPushRoutes(router: App, deps: AppDeps, backend: UserBack
   router.post('/profiles/:id/push/remove', async (c) => {
     const { profile } = await scopeOf(users(), c, deps.secret, false);
     const { endpoint } = parseWith(deviceSchema, c.get('body'));
-    await users().removePushSubscription(await pushSubscriptionId(profile.id, endpoint), profile.id);
+    await push().removePushSubscription(await pushSubscriptionId(profile.id, endpoint), profile.id);
     return sendJson(c, { topics: null });
   });
 
   router.post('/profiles/:id/push/test', async (c) => {
     const { profile } = await scopeOf(users(), c, deps.secret, false);
     const { endpoint } = parseWith(deviceSchema, c.get('body'));
-    const target = await users().pushTarget(await pushSubscriptionId(profile.id, endpoint), profile.id);
+    const target = await push().pushTarget(await pushSubscriptionId(profile.id, endpoint), profile.id);
     if (target === undefined) throw new UserApiError(404, 'push_not_subscribed');
     const en = target.lang === 'en';
     const result = await sendTo(
@@ -99,7 +100,7 @@ export function registerPushRoutes(router: App, deps: AppDeps, backend: UserBack
       pushConfig(),
       deps.fetch ?? fetch,
     );
-    if (result === 'gone') await users().removePushSubscription(target.id, profile.id);
+    if (result === 'gone') await push().removePushSubscription(target.id, profile.id);
     return sendJson(c, { result });
   });
 }

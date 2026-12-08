@@ -583,7 +583,7 @@
   "src/ui/hidden.js"
  ],
  "Activation…": [
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Active": [
   "src/ui/admin/system.js"
@@ -2793,13 +2793,13 @@
   "src/player/sessionSocial.js"
  ],
  "Cet appareil ne peut pas recevoir de notifications push.": [
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Cet appareil ne sait pas encoder de vidéo. Essaie avec Chrome, Edge ou l’application.": [
   "src/player/clipView.ts"
  ],
  "Cet appareil n’est plus abonné : réactive les notifications.": [
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Cet avatar n'est pas disponible pour un profil enfant : choisis-en un autre.": [
   "src/ui/profile-editor.js"
@@ -4384,7 +4384,7 @@
  ],
  "C’est noté : tu seras prévenu au début de chaque mois.": [
   "src/ui/recapCard.js",
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "C’est quoi cette musique ?": [
   "src/music/musicView.ts",
@@ -5658,7 +5658,7 @@
   "src/player/markbar.ts",
   "src/ui/feedback.js",
   "src/ui/parties.js",
-  "src/ui/settings-push.js",
+  "src/ui/settings-push.ts",
   "src/ui/socialSidebar.js"
  ],
  "Envoyer": [
@@ -5669,7 +5669,7 @@
   "src/ui/guestchat.js",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
-  "src/ui/settings-push.js",
+  "src/ui/settings-push.ts",
   "src/ui/shareDialog.js",
   "src/ui/shareModel.js",
   "src/ui/socialChat.js",
@@ -5717,7 +5717,7 @@
   "src/ui/admin/system.js"
  ],
  "Envoyée : elle arrive dans quelques secondes.": [
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Envoyé{v} · pas encore ouvert": [
   "src/ui/invites.js"
@@ -7034,7 +7034,7 @@
   "src/ui/recapCard.js"
  ],
  "Impossible pour le moment : vérifie ta connexion et réessaie.": [
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Impossible pour le moment.": [
   "src/ui/socialConvDialog.js"
@@ -7935,7 +7935,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Le 1er de chaque mois au soir, sur cet appareil, même app fermée.": [
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Le chat officiel s’affiche à côté du live : touche C pour le masquer.": [
   "src/ui/channels/streaming.js"
@@ -8609,7 +8609,7 @@
   "src/ui/settings-media.js"
  ],
  "Les notifications ne sont pas encore disponibles sur ce serveur.": [
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Les nouvelles vidéos de tes chaînes, dans le lecteur officiel.": [
   "src/ui/sourceCatalog.js"
@@ -10278,17 +10278,17 @@
   "src/ui/friendNotes.js"
  ],
  "Notification d’essai": [
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Notifications": [
-  "src/ui/settings-push.js",
+  "src/ui/settings-push.ts",
   "src/ui/socialProfile.js"
  ],
  "Notifications Android": [
   "src/ui/socialProfile.js"
  ],
  "Notifications bloquées pour ce site : autorise-les dans les réglages du navigateur.": [
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Notifications coupées": [
   "src/ui/socialCard.js"
@@ -10309,7 +10309,7 @@
   "src/ui/recapCard.js"
  ],
  "Notifications refusées par le système : autorise-les pour Laststream, puis réessaie.": [
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Notifications réactivées": [
   "src/ui/socialCard.js"
@@ -12993,7 +12993,7 @@
  ],
  "Récap du mois": [
   "src/ui/retro.js",
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Récap passé": [
   "src/player/sessionTick.js"
@@ -16597,7 +16597,7 @@
   "src/ui/search.js"
  ],
  "Vérifie que les notifications arrivent bien ici.": [
-  "src/ui/settings-push.js"
+  "src/ui/settings-push.ts"
  ],
  "Vérifier les extensions": [
   "src/ui/settings.js"

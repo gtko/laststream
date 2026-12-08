@@ -1,5 +1,5 @@
-import { runtimeEnv } from '../platform/index.js';
-import type { UserRepo } from '../user/repo.js';
+import { runtimeEnv } from '../../platform/index.js';
+import type { PushRepo } from '../repo.js';
 import { parseServiceAccount, sendFcm, type ServiceAccount } from './fcm.js';
 import type { PushTarget } from './store.js';
 import { sendWebPush, type SendResult, type VapidKeys } from './webpush.js';
@@ -70,7 +70,7 @@ const CONCURRENCY = 8;
  * Renvoie le nombre d'envois remis.
  */
 export async function deliver(
-  users: UserRepo,
+  push: PushRepo,
   batch: ReadonlyArray<{ targets: readonly PushTarget[]; message: (target: PushTarget) => PushMessage }>,
   config: PushConfig,
   doFetch: typeof fetch = fetch,
@@ -88,7 +88,7 @@ export async function deliver(
     }
   };
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, work.length) }, worker));
-  if (ok.length + gone.length + failed.length > 0) await users.recordPushResults({ ok, gone, failed });
+  if (ok.length + gone.length + failed.length > 0) await push.recordPushResults({ ok, gone, failed });
   if (gone.length + failed.length > 0) console.warn('[push] bilan', { ok: ok.length, gone: gone.length, failed: failed.length });
   return ok.length;
 }

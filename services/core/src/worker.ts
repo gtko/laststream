@@ -3,7 +3,7 @@ import * as Sentry from '@sentry/cloudflare';
 import type { ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
 import { ADMIN_PREFIX, handleAdmin } from './admin/routes.js';
 import { createDurableObjectUserBackend, USER_STORE_NAME } from './platform/workers/user-backend.js';
-import { PUSH_CRON, runPushJobs } from './push/jobs.js';
+import { PUSH_CRON, runPushJobs } from './user/push/jobs.js';
 import { createApp, serverRelease } from './app.js';
 import { isPlainAllowed, secretFromEnv } from './config/secret.js';
 import type { AppDeps } from './deps.js';
@@ -194,7 +194,7 @@ const worker = {
       }
       if (controller.cron === PUSH_CRON) {
         ensureWorkersPlatform(env);
-        ctx.waitUntil(runPushJobs(createDurableObjectUserBackend(env.USER_STORE).users(), controller.scheduledTime));
+        ctx.waitUntil(runPushJobs(createDurableObjectUserBackend(env.USER_STORE).push(), controller.scheduledTime));
         return;
       }
       if (controller.cron === TV_RESUME_CRON) {

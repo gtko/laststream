@@ -89,7 +89,7 @@ export function mountRecapCard() {
     slot.querySelector('[data-recap-notify]')?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      void askPermission(e.currentTarget);
+      void askPermission(/** @type {HTMLButtonElement} */ (e.currentTarget));
     });
   }, () => slot.remove());
 }
@@ -97,6 +97,7 @@ export function mountRecapCard() {
 /**
  * Bouton « Me prévenir chaque mois » : appareil pas encore abonné aux notifications push pour ce profil (navigateur ou app
  * Android), ou à défaut navigateur qui sait notifier localement et à qui la question n'a pas été posée.
+ * @param {boolean} push l'appareil a une voie de push vers ce serveur
  */
 function notifyOffer(push) {
   if (push) return !pushOnHere(profileId()) && !pushBlocked();
@@ -115,15 +116,17 @@ async function askLocalPermission() {
   }
 }
 
+/** @param {HTMLButtonElement} btn */
 async function askPermission(btn) {
   btn.disabled = true;
+  /** @type {true | import('../data/push').PushFailure | 'local'} */
   let result = await enablePush(profileId());
   if (result === 'unavailable' || result === 'unsupported') {
     const local = await askLocalPermission();
     result = local === 'granted' ? 'local' : local === 'denied' ? 'denied' : 'unavailable';
   }
   btn.hidden = true;
-  const note = btn.parentElement?.querySelector('[data-recap-note]');
+  const note = /** @type {HTMLElement | null | undefined} */ (btn.parentElement?.querySelector('[data-recap-note]'));
   if (note) {
     note.textContent = result === true
       ? tr('C’est noté : tu seras prévenu au début de chaque mois, même app fermée.')

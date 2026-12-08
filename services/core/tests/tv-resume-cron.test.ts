@@ -11,14 +11,14 @@ const mocks = vi.hoisted(() => ({
   runPush: vi.fn((): Promise<void> => Promise.resolve()),
 }));
 
-vi.mock('../src/push/jobs.js', () => ({
+vi.mock('../src/user/push/jobs.js', () => ({
   PUSH_CRON: '41 * * * *',
   runPushJobs: mocks.runPush,
 }));
 
 vi.mock('../src/platform/workers/user-backend.js', () => ({
   USER_STORE_NAME: 'users',
-  createDurableObjectUserBackend: () => ({ users: () => ({}) }),
+  createDurableObjectUserBackend: () => ({ users: () => ({}), push: () => ({}) }),
 }));
 
 vi.mock('../src/platform/workers/libres-refresh.js', () => ({

@@ -1,4 +1,4 @@
-import type { UserRepo } from '../user/repo.js';
+import type { PushRepo } from '../repo.js';
 import { deliver, type PushConfig, type PushMessage, pushConfig, pushEnabled } from './send.js';
 import type { RecapPushJob } from './store.js';
 
@@ -60,7 +60,7 @@ export function recapMessage(job: Pick<RecapPushJob, 'name' | 'titles' | 'second
 const RECAP_BATCH = 200;
 const MAX_SENDS_PER_RUN = 3000;
 
-export async function runRecapPush(users: UserRepo, now: number, config: PushConfig, doFetch: typeof fetch = fetch): Promise<number> {
+export async function runRecapPush(push: PushRepo, now: number, config: PushConfig, doFetch: typeof fetch = fetch): Promise<number> {
   const period = recapPushPeriod(now);
   if (period === undefined) return 0;
   const ym = `${period.year}-${String(period.month).padStart(2, '0')}`;
@@ -69,9 +69,9 @@ export async function runRecapPush(users: UserRepo, now: number, config: PushCon
   let sent = 0;
   let attempts = 0;
   for (;;) {
-    const { jobs, more } = await users.claimRecapPush(`recap:${ym}`, from, to, now, RECAP_BATCH);
+    const { jobs, more } = await push.claimRecapPush(`recap:${ym}`, from, to, now, RECAP_BATCH);
     attempts += jobs.reduce((n, job) => n + job.targets.length, 0);
-    sent += await deliver(users, jobs.map((job) => ({ targets: job.targets, message: (target) => recapMessage(job, period, target.lang) })), config, doFetch);
+    sent += await deliver(push, jobs.map((job) => ({ targets: job.targets, message: (target) => recapMessage(job, period, target.lang) })), config, doFetch);
     if (!more || attempts >= MAX_SENDS_PER_RUN) break;
   }
   if (sent > 0) console.log('[push] récap', ym, { sent });
@@ -79,10 +79,10 @@ export async function runRecapPush(users: UserRepo, now: number, config: PushCon
 }
 
 /** Passage horaire : tous les jobs, chacun isolé (l'échec de l'un n'empêche pas les autres). */
-export async function runPushJobs(users: UserRepo, now: number = Date.now(), config: PushConfig = pushConfig(), doFetch: typeof fetch = fetch): Promise<void> {
+export async function runPushJobs(push: PushRepo, now: number = Date.now(), config: PushConfig = pushConfig(), doFetch: typeof fetch = fetch): Promise<void> {
   if (!pushEnabled(config)) return;
   try {
-    await runRecapPush(users, now, config, doFetch);
+    await runRecapPush(push, now, config, doFetch);
   } catch (err) {
     console.error('[push] récap échoué', err instanceof Error ? err.name : 'inconnue');
   }

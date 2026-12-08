@@ -23,13 +23,13 @@ export function androidBackAction(s) {
 }
 
 /** Route interne d'une notification touchée (« #/retro/2026-11 ») ; toute autre valeur est ignorée. */
-const pushRoute = (url) => (typeof url === 'string' && /^#\/[\w\-/.?=&]*$/.test(url) ? url : null);
+const pushRoute = (/** @type {unknown} */ url) => (typeof url === 'string' && /^#\/[\w\-/.?=&]*$/.test(url) ? url : null);
 
 export function startAndroidBack() {
   try {
     // Notification push touchée (LAST-1701) : l'app s'ouvre sur la route du message, même si elle a démarré pour elle.
     if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('LaststreamPush')) {
-      void registerPlugin('LaststreamPush').addListener('open', (e) => { const r = pushRoute(e && e.url); if (r) location.hash = r; });
+      void registerPlugin('LaststreamPush').addListener('open', (/** @type {{ url?: unknown } | undefined} */ e) => { const r = pushRoute(e && e.url); if (r) location.hash = r; });
     }
   } catch (_) { /* pas de pont natif */ }
   try {
