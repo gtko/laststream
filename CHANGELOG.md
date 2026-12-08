@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.164 – 2026-12-08
+
+- Typage durci : thumbs/ (65 → 0 erreurs strictes) (#205) — @gtko
+
 ## v1.0.163 – 2026-12-08
 
 - Typage durci : faces/, fichiers purs (54 erreurs strictes en moins) (#204) — @gtko
