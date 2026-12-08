@@ -38,6 +38,28 @@ describe('frise : dates', () => {
     expect(regionalRelease(detail, 'BE', [4], '2026-11-30', '2026-12-06')).toBeNull();
   });
 
+  it('regionalRelease écarte les films déjà sortis avant dans la région (fausse sortie en salle le jour d\'une diffusion télé)', () => {
+    const jeff = { release_dates: { results: [
+      { iso_3166_1: 'FR', release_dates: [
+        { type: 3, release_date: '2023-12-20T00:00:00.000Z' },
+        { type: 4, release_date: '2024-08-09T00:00:00.000Z' },
+        { type: 6, release_date: '2026-08-21T00:00:00.000Z' },
+        { type: 3, release_date: '2026-12-10T00:00:00.000Z', note: 'W9' },
+      ] },
+    ] } };
+    expect(regionalRelease(jeff, 'FR', [2, 3], '2026-12-07', '2026-12-13')).toBeNull();
+    // Déjà en numérique, puis une « sortie en salle » : pas une nouveauté non plus.
+    const vod = { release_dates: { results: [{ iso_3166_1: 'FR', release_dates: [
+      { type: 4, release_date: '2026-11-01T00:00:00.000Z' }, { type: 3, release_date: '2026-12-09T00:00:00.000Z' },
+    ] }] } };
+    expect(regionalRelease(vod, 'FR', [2, 3], '2026-12-07', '2026-12-13')).toBeNull();
+    // Avant-première (type 1) puis vraie sortie : gardée.
+    const neuf = { release_dates: { results: [{ iso_3166_1: 'FR', release_dates: [
+      { type: 1, release_date: '2026-11-20T00:00:00.000Z' }, { type: 3, release_date: '2026-12-09T00:00:00.000Z' },
+    ] }] } };
+    expect(regionalRelease(neuf, 'FR', [2, 3], '2026-12-07', '2026-12-13')).toBe('2026-12-09');
+  });
+
   it('hasReadableTitle écarte les titres restés dans une langue étrangère', () => {
     expect(hasReadableTitle({ title: 'டிரெயின்', original_title: 'டிரெயின்', original_language: 'ta' }, 'fr')).toBe(false);
     expect(hasReadableTitle({ title: 'Le Voyage', original_title: '旅', original_language: 'ja' }, 'fr')).toBe(true);
