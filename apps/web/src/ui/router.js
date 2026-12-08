@@ -11,7 +11,8 @@ import { ensembleTabOf } from './ensembleTabs.js';
 import { ficheHash, parseFicheHash } from './ficheRoute.js';
 import { topBar } from './fragments.js';
 import { closeHover } from './hover.js';
-import { renderContinue, startHomeLive, stopHomeLive } from './home.js';
+import { renderContinue, renderHome, startHomeLive, stopHomeLive } from './home.js';
+import { consumeLayoutDirty } from '../data/homeLayout';
 import { notifyHomeChange } from '../data/homeFilters';
 import { renderLater, renderLibrary } from './library.js';
 import { closeModal } from './modal.js';
@@ -32,6 +33,7 @@ const lazyView = (name, loader) => { const f = () => loader().then((m) => { load
 const lazy = {
   library: lazyView('library', () => import('./libraryPage.js')),
   hidden: lazyView('hidden', () => import('./hidden.js')),
+  homeEdit: lazyView('homeEdit', () => import('./homeEdit')),
   stats: lazyView('stats', () => import('./stats.js')),
   taste: lazyView('taste', () => import('./taste.js')),
   retro: lazyView('retro', () => import('./retro.js')),
@@ -128,6 +130,7 @@ export function showView(r) {
   else if (r.kind === 'ch') open(lazy.channels, (m) => m.showRoute(r.h));
   else if (r.kind === 'library') open(lazy.library, (m) => m.showLibrary());
   else if (r.kind === 'hidden') open(lazy.hidden, (m) => m.showHidden());
+  else if (r.kind === 'homeedit') open(lazy.homeEdit, /** @param {{ showHomeEdit: () => void }} m */ (m) => m.showHomeEdit());
   else if (r.kind === 'stats') open(lazy.stats, (m) => m.showStats());
   else if (r.kind === 'taste') open(lazy.taste, (m) => m.showTaste());
   else if (r.kind === 'words') open(lazy.words, (m) => m.showWords());
@@ -172,7 +175,7 @@ export function parseRoute() {
     return null;
   }
   // Profil enfant : ni réglages ni TV en direct, ni amis ni salons publics (un salon privé s'ouvre par son lien).
-  if (r && isKidProfile() && (r.kind === 'settings' || r.kind === 'hidden' || r.kind === 'stats' || r.kind === 'taste' || r.kind === 'retro' || r.kind === 'friends' || r.kind === 'friend' || r.kind === 'socialprofile' || r.kind === 'list' || r.kind === 'ensemble' || r.kind === 'forum' || (r.kind === 'tvlive' && !kidSection('tv')) || r.kind === 'calendar' || r.kind === 'shows' || r.kind === 'show' || r.kind === 'tele' || r.kind === 'collections' || r.kind === 'collection' || r.kind === 'discover' || r.kind === 'downloads' || r.kind === 'hub')) return null;
+  if (r && isKidProfile() && (r.kind === 'settings' || r.kind === 'hidden' || r.kind === 'homeedit' || r.kind === 'stats' || r.kind === 'taste' || r.kind === 'retro' || r.kind === 'friends' || r.kind === 'friend' || r.kind === 'socialprofile' || r.kind === 'list' || r.kind === 'ensemble' || r.kind === 'forum' || (r.kind === 'tvlive' && !kidSection('tv')) || r.kind === 'calendar' || r.kind === 'shows' || r.kind === 'show' || r.kind === 'tele' || r.kind === 'collections' || r.kind === 'collection' || r.kind === 'discover' || r.kind === 'downloads' || r.kind === 'hub')) return null;
   // Chaînes YouTube et Twitch (flag « youtube-twitch ») : ni profil enfant, ni flag coupé.
   if (r && r.kind === 'ch' && (isKidProfile() || !channelsOn())) return null;
   // Forum : service en ligne seulement (serveur auto-hébergé : désactivé).
@@ -210,6 +213,7 @@ function parseRouteRaw() {
   if (r) return { kind: 'pick', view: r[1] || '' };
   if (h === '#/library') return { kind: 'library' };
   if (h === '#/hidden') return { kind: 'hidden' };
+  if (h === '#/accueil/modifier') return { kind: 'homeedit' };
   if (h === '#/stats') return { kind: 'stats' };
   if (h === '#/gout') return { kind: 'taste' };
   if (h === '#/mots') return { kind: 'words' };
@@ -314,6 +318,7 @@ export function route() {
     detailEl.innerHTML = '';
     app.hidden = false;
     document.title = 'Laststream';
+    if (consumeLayoutDirty() && state.status === 'ready') renderHome(); // accueil réorganisé pendant l'absence : redessiné
     window.scrollTo(0, state.homeScroll);
     setupPreviews();
     renderLibrary();

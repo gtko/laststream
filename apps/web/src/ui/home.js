@@ -42,6 +42,7 @@ import { renderLive } from './tv.js';
 import { cut, esc } from './util.js';
 import { t } from '../i18n';
 import { channelsOn, onFlags } from '../data/flags';
+import { arrangeHome } from './homeBlocks';
 
 // Flag « youtube-twitch » lu après le premier affichage : les rangées des chaînes apparaissent ou disparaissent sans recharger.
 const mountChan = () => void import('./channels/homeRows.js').then((m) => m.mountChannelRows(), () => {});
@@ -255,24 +256,26 @@ export function viewA(d) {
   const r = d.rows;
   // Le rail (fixe à droite) est posé juste après l'en-tête : la tabulation l'atteint avant les rangées.
   return '<main id="main" class="page-a' + (socialEnabled() ? ' has-rail' : '') + '">' + headerA() + railSlotHTML() + stripSlotHTML() + homeSocialMobileSlotHTML() + heroCarousel(d.heroes) +
-    '<div class="rows">' +
-    '<div id="cont-slot">' + continueSection() + '</div>' +
-    '<div id="later-slot"></div>' +
-    '<div id="chan-slot"></div>' +
-    homeSocialSlotHTML() +
-    '<div id="follow-slot"></div>' +
-    '<div id="ai-slot"></div>' +
-    section('top10', t('Top 10 aujourd’hui'), r.top, (l) => row(l.map((it, i) => topCard(it, i + 1)).join(''))) +
-    '<div id="promo-slot"></div>' +
-    '<div id="feat-slot"></div>' +
-    '<div id="up-slot"></div>' +
-    '<div id="live-slot"></div>' +
-    '<div id="tonight-slot"></div>' +
-    '<div id="shows-slot"></div>' +
-    '<div id="reg-slot"></div>' +
-    '<div id="svc-slot"></div>' +
-    '<div id="col-slot"></div>' +
-    '<div id="lib-slot"></div>' +
+    '<div class="rows">' + arrangeHome({
+    cont: '<div id="cont-slot">' + continueSection() + '</div>',
+    later: '<div id="later-slot"></div>',
+    chan: '<div id="chan-slot"></div>',
+    social: homeSocialSlotHTML(),
+    follow: '<div id="follow-slot"></div>',
+    ai: '<div id="ai-slot"></div>',
+    top: '<div id="top-slot">' + section('top10', t('Top 10 aujourd’hui'), r.top, (l) => row(l.map((it, i) => topCard(it, i + 1)).join(''))) + '</div>',
+    ed: '<div id="ed-slot"></div>',
+    feat: '<div id="feat-slot"></div>',
+    wk: '<div id="wk-slot"></div>',
+    up: '<div id="up-slot"></div>',
+    live: '<div id="live-slot"></div>',
+    tonight: '<div id="tonight-slot"></div>',
+    shows: '<div id="shows-slot"></div>',
+    reg: '<div id="reg-slot"></div>',
+    svc: '<div id="svc-slot"></div>',
+    col: '<div id="col-slot"></div>',
+    lib: '<div id="lib-slot"></div>',
+  }, { social: socialAvailable(), channels: true }, '<div id="promo-slot"></div>') +
     '</div></main>';
 }
 
@@ -354,7 +357,7 @@ export function renderHome() {
   renderAI();
   if (!state.data.kids) renderFeatured();
   renderLive();
-  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo.js').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial.js').then((m) => m.mountHomeEditorial(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); if (channelsOn()) mountChan(); }
+  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo.js').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial.js').then((m) => m.mountHomeEditorial(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
   observeTiles(app);
   setupPreviews();
   if (!state.data.kids) { mountRail(); mountHomeSocial(); syncContinueSocial(true); watchHeroSocial(() => (state.data && state.data.heroes) || []); } // social : rail d'amis et ligne du héros
