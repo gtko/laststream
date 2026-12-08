@@ -5,7 +5,7 @@
  * dans Réglages > Apparence. Aucune ne reprend de nom, logo ou image d'un autre media center.
  */
 
-export const THEME_FORMAT = 'laststream-theme/1';
+const THEME_FORMAT = 'laststream-theme/1';
 
 export interface PaletteDef {
   id: string;
@@ -151,10 +151,10 @@ const CODE_PREFIX = 'lstheme1.';
 export const MAX_CUSTOM_PALETTES = 8;
 
 /** Base claire si le fond est clair (luminance relative au-dessus de 0,4). */
-export const baseOf = (bg: string): PaletteDef['base'] => (luminance(bg) > 0.4 ? 'light' : 'dark');
+const baseOf = (bg: string): PaletteDef['base'] => (luminance(bg) > 0.4 ? 'light' : 'dark');
 
 /** Identifiant d'une ambiance personnelle, stable pour un nom donné. */
-export function customId(name: string): string {
+function customId(name: string): string {
   const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
   return 'perso-' + (slug || 'ambiance');
 }

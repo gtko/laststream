@@ -83,7 +83,7 @@ function openDrawer(which: 'editor' | 'importer', html: string): HTMLElement | n
 }
 
 /** Ouvre l'éditeur sur une ambiance (l'actuelle, ou une palette importée). */
-export function openEditor(p: PaletteDef, note?: string): void {
+function openEditor(p: PaletteDef, note?: string): void {
   const box = openDrawer('editor', editorHTML(p, note));
   if (!box) return;
   preview();
@@ -124,7 +124,7 @@ function addPalette(p: PaletteDef): void {
  * Texte importé → ambiance : un .lstheme ou un code s'ajoute tel quel ; un CSS ou un XML de Kodi ouvre l'éditeur avec
  * la palette devinée, à ajuster et nommer. Rien d'exploitable : false.
  */
-export function importText(text: string): boolean {
+function importText(text: string): boolean {
   const theme = decodeTheme(text);
   if (theme) {
     addPalette(theme);

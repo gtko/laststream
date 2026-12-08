@@ -94,7 +94,7 @@ function byName(colors: FoundColor[], role: keyof PaletteGuess['colors']): strin
  * fond = couleur fréquente la plus sombre (ou la plus claire si le texte est sombre), texte = la plus contrastée
  * avec le fond, accent = la plus saturée, surface = voisine du fond. Moins de 2 couleurs : null.
  */
-export function guessPalette(colors: FoundColor[], source: PaletteGuess['source']): PaletteGuess | null {
+function guessPalette(colors: FoundColor[], source: PaletteGuess['source']): PaletteGuess | null {
   const distinct = new Map<string, number>();
   for (const c of colors) distinct.set(c.hex, (distinct.get(c.hex) ?? 0) + c.count);
   if (distinct.size < 2) return null;

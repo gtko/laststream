@@ -116,7 +116,7 @@ export function savePalette(id: string): void {
 }
 
 /** Accent réellement affiché : celui de l'ambiance pour « Du thème », sinon le choix de l'utilisateur. */
-export const effectiveAccent = (theme: Theme, palette: PaletteDef): string =>
+const effectiveAccent = (theme: Theme, palette: PaletteDef): string =>
   theme.id === DEFAULT_THEME_ID ? palette.colors.accent : theme.accent.toLowerCase();
 
 const STYLE_ID = 'ls-theme';
