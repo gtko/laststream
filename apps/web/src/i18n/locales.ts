@@ -117,7 +117,7 @@ export function matchLocale(pref: string, allowed: ReadonlySet<string>): string 
     return info && allowed.has(info.code) ? info.code : null;
   };
   const parts = raw.split('-');
-  const lang = parts[0];
+  const lang = parts[0] ?? raw;
   const script = parts.find((p, i) => i > 0 && p.length === 4);
   return ok(raw)
     ?? (LATAM.test(raw) ? ok('es-419') : null)

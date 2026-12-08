@@ -21,8 +21,8 @@ let starting = false;
 export function routeUrl(href: string): string {
   try {
     const url = new URL(href);
-    const route = /^#\/([a-z0-9-]+)/i.exec(url.hash);
-    return url.origin + '/' + (route ? '#/' + route[1].toLowerCase() : '');
+    const route = /^#\/([a-z0-9-]+)/i.exec(url.hash)?.[1];
+    return url.origin + '/' + (route ? '#/' + route.toLowerCase() : '');
   } catch {
     return '';
   }
