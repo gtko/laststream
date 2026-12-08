@@ -20,9 +20,11 @@ const LANG_NAMES: Record<string, string> = {
 export function normalizeLang(raw: string | undefined | null): string {
   const t = (raw ?? '').trim().toLowerCase();
   if (!t) return '';
-  if (t in LANG_ALIASES) return LANG_ALIASES[t];
-  const base = t.split(/[-_]/)[0];
-  if (base in LANG_ALIASES) return LANG_ALIASES[base];
+  const direct = LANG_ALIASES[t];
+  if (direct !== undefined) return direct;
+  const [base = ''] = t.split(/[-_]/);
+  const alias = LANG_ALIASES[base];
+  if (alias !== undefined) return alias;
   return /^[a-z]{2}$/.test(base) ? base : base.length === 3 ? '' : base;
 }
 
@@ -161,7 +163,7 @@ export function pickDefaultAudio(tracks: readonly AudioTrack[], preferred: reado
     const matches = tracks.map((t, i) => ({ t, i })).filter(({ t }) => t.lang === lang);
     if (matches.length) {
       // À langue égale, la piste la plus riche (canaux) que le navigateur peut décoder, la première en cas d'égalité.
-      return matches.sort((a, b) => b.t.channels - a.t.channels || a.i - b.i)[0].i;
+      return matches.sort((a, b) => b.t.channels - a.t.channels || a.i - b.i)[0]?.i ?? -1;
     }
   }
   return 0;
@@ -183,10 +185,9 @@ export function pickDefaultSubtitle(tracks: readonly SubtitleTrack[], preferredL
     const forced = mine.find(({ t }) => t.forced);
     return forced ? forced.i : -1;
   }
-  if (!mine.length) return -1;
   // Hors « forcés » d'abord : une piste complète vaut mieux qu'une piste qui ne traduit que les passages étrangers.
   const full = mine.find(({ t }) => !t.forced);
-  return (full ?? mine[0]).i;
+  return (full ?? mine[0])?.i ?? -1;
 }
 
 /** Sous-titres mémorisés pour le titre : `off`, ou première piste complète dans la langue mémorisée (-1 si absente). */

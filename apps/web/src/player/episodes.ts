@@ -115,7 +115,7 @@ export function fillerKinds(resp: unknown): Map<string, EpisodeFiller> {
 /** Marque les épisodes filler et récap d'après la réponse de lastAddon (voir fillerKinds). */
 export function applyFillers(episodes: ReadonlyMap<number, readonly EpisodeInfo[]>, resp: unknown): void {
   for (const [key, kind] of fillerKinds(resp)) {
-    const [season, episode] = key.split(':').map(Number);
+    const [season = 0, episode] = key.split(':').map(Number);
     const info = episodes.get(season)?.find((e) => e.episode === episode);
     if (info) info.filler = kind;
   }
@@ -123,7 +123,7 @@ export function applyFillers(episodes: ReadonlyMap<number, readonly EpisodeInfo[
 
 /** Marque les épisodes qui sont les parties d'une même émission (la liste est celle d'une saison, triée). */
 export function markParts(list: EpisodeInfo[]): EpisodeInfo[] {
-  episodeParts(list).forEach((part, i) => { if (part) list[i].part = part; });
+  episodeParts(list).forEach((part, i) => { const ep = list[i]; if (part && ep) ep.part = part; });
   return list;
 }
 

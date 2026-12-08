@@ -90,9 +90,11 @@ export function candidates(input: ChapterInput): Candidate[] {
   const dialog = input.cues.filter((c) => !isSoundOnly(c.text)).sort((a, b) => a.start - b.start);
   const out: Candidate[] = [];
   const cutsIn = (a: number, b: number): Cut[] => input.cuts.filter((c) => c.t > a && c.t < b);
-  for (let i = 0; i + 1 < dialog.length; i++) {
-    const a = dialog[i].end;
-    const b = dialog[i + 1].start;
+  for (const [i, cur] of dialog.entries()) {
+    const nxt = dialog[i + 1];
+    if (!nxt) break;
+    const a = cur.end;
+    const b = nxt.start;
     const gap = b - a;
     if (gap < GAP_MIN) continue;
     const inGap = cutsIn(a, b);
@@ -155,9 +157,9 @@ export function buildChapters(input: ChapterInput): Chapter[] {
   if (!at.length) return [];
   const cuts = [...new Set([0, d, ...at, ...fixed.flatMap((s) => [s.start, s.end])])].sort((a, b) => a - b);
   const pieces: Chapter[] = [];
-  for (let i = 0; i + 1 < cuts.length; i++) {
-    const start = cuts[i];
+  for (const [i, start] of cuts.entries()) {
     const end = cuts[i + 1];
+    if (end === undefined) break;
     const seg = fixed.find((s) => start >= s.start - 0.01 && end <= s.end + 0.01);
     const last = pieces[pieces.length - 1];
     if (end - start < MIN_PIECE && last) { last.end = end; continue; }
@@ -187,8 +189,9 @@ export function chapterJump(chapters: readonly Chapter[], t: number, dir: 1 | -1
   const i = chapterAt(chapters, t);
   if (i < 0) return null;
   if (dir > 0) return chapters[i + 1] ?? null;
-  if (t - chapters[i].start > 5) return chapters[i];
-  return chapters[i - 1] ?? chapters[i];
+  const here = chapters[i] ?? null;
+  if (here && t - here.start > 5) return here;
+  return chapters[i - 1] ?? here;
 }
 
 /** Cues ramenées à l'heure de la vidéo : affichée à `t` → cue à `(t - offset) / rate`, donc vidéo = cue × rate + offset. */

@@ -344,7 +344,7 @@ export class WebAudioFallback {
     const now = this.ctx.currentTime;
     // Les segments joués depuis plus d'un quart de seconde quittent la file (mémoire bornée).
     const keepFrom = this.video.currentTime - 0.25;
-    while (this.queue.length && this.queue[0].timestamp + this.queue[0].duration < keepFrom && !this.nodesOf(this.queue[0])) {
+    for (let head = this.queue[0]; head && head.timestamp + head.duration < keepFrom && !this.nodesOf(head); head = this.queue[0]) {
       const old = this.queue.shift() as PcmChunk;
       this.scheduled.delete(old);
       this.queuedBytes -= old.bytes;

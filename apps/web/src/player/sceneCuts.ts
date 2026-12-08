@@ -15,6 +15,14 @@ export interface FrameSig {
 }
 
 /** Empreinte d'une image RGBA `w` × `h` (lignes de `w * 4` octets). */
+/** Ajoute `x` à la case `i` d'un tableau d'accumulation. */
+function bump(a: Float32Array, i: number, x: number): void {
+  a[i] = (a[i] ?? 0) + x;
+}
+
+/** Lecture d'un tableau numérique, 0 hors du tableau. */
+const at = (a: ArrayLike<number>, i: number): number => a[i] ?? 0;
+
 export function frameSignature(rgba: ArrayLike<number>, w: number, h: number): FrameSig {
   const luma = new Float32Array(SIG_W * SIG_H);
   const count = new Float32Array(SIG_W * SIG_H);
@@ -27,32 +35,32 @@ export function frameSignature(rgba: ArrayLike<number>, w: number, h: number): F
     const cy = Math.min(SIG_H - 1, Math.floor((y * SIG_H) / h));
     for (let x = 0; x < w; x += step) {
       const i = (y * w + x) * 4;
-      const r = rgba[i];
-      const g = rgba[i + 1];
-      const b = rgba[i + 2];
+      const r = at(rgba, i);
+      const g = at(rgba, i + 1);
+      const b = at(rgba, i + 2);
       const l = 0.299 * r + 0.587 * g + 0.114 * b;
       const c = cy * SIG_W + Math.min(SIG_W - 1, Math.floor((x * SIG_W) / w));
-      luma[c] += l;
-      count[c] += 1;
-      hist[(r * BINS) >> 8] += 1;
-      hist[BINS + ((g * BINS) >> 8)] += 1;
-      hist[2 * BINS + ((b * BINS) >> 8)] += 1;
+      bump(luma, c, l);
+      bump(count, c, 1);
+      bump(hist, (r * BINS) >> 8, 1);
+      bump(hist, BINS + ((g * BINS) >> 8), 1);
+      bump(hist, 2 * BINS + ((b * BINS) >> 8), 1);
       total += l;
       n += 1;
     }
   }
-  for (let i = 0; i < luma.length; i++) luma[i] = count[i] ? luma[i] / count[i] : 0;
-  if (n) for (let i = 0; i < hist.length; i++) hist[i] /= n;
+  for (let i = 0; i < luma.length; i++) { const k = at(count, i); luma[i] = k ? at(luma, i) / k : 0; }
+  if (n) for (let i = 0; i < hist.length; i++) hist[i] = at(hist, i) / n;
   return { luma, hist, mean: n ? total / n : 0 };
 }
 
 /** Écart entre deux images, de 0 (identiques) à 1 : moitié forme (luminance par zone), moitié couleurs (histogrammes). */
 export function sigDistance(a: FrameSig, b: FrameSig): number {
   let dl = 0;
-  for (let i = 0; i < a.luma.length; i++) dl += Math.abs(a.luma[i] - b.luma[i]);
+  for (let i = 0; i < a.luma.length; i++) dl += Math.abs(at(a.luma, i) - at(b.luma, i));
   dl /= a.luma.length * 255;
   let dh = 0;
-  for (let i = 0; i < a.hist.length; i++) dh += Math.abs(a.hist[i] - b.hist[i]);
+  for (let i = 0; i < a.hist.length; i++) dh += Math.abs(at(a.hist, i) - at(b.hist, i));
   dh /= 6; // trois canaux, écart L1 de deux distributions ≤ 2
   return Math.min(1, dl * 1.6 * 0.5 + dh * 0.5);
 }
@@ -104,7 +112,7 @@ export class CutDetector {
 function median(xs: readonly number[]): number {
   if (!xs.length) return 0;
   const s = [...xs].sort((a, b) => a - b);
-  return s[s.length >> 1];
+  return at(s, s.length >> 1);
 }
 
 /** Plages couvertes (s), triées et fusionnées ; ajoute [a, b]. */

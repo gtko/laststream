@@ -343,7 +343,8 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     if (!fresh.length) return;
     fresh.sort((a, b) => a.createdAt - b.createdAt);
     // Un lot : seul le plus récent compte (une seule place), les anciens du lot ne s'empilent pas.
-    offer(fresh[fresh.length - 1]);
+    const latest = fresh.at(-1);
+    if (latest) offer(latest);
   }
 
   function submitBody(body: string): void {
@@ -404,7 +405,7 @@ export function createMessageBubble(host: HTMLElement, deps: BubbleDeps): Messag
     deps.openConversation(m.from);
   });
   dismiss.addEventListener('click', () => hide());
-  for (let i = 0; i < emojiBtns.length; i++) emojiBtns[i].addEventListener('click', () => submitBody(REPLY_EMOJIS[i].e));
+  emojiBtns.forEach((btn, i) => btn.addEventListener('click', () => submitBody(REPLY_EMOJIS[i]?.e ?? '')));
 
   input.addEventListener('focus', () => { replying = true; clearTimer(); });
   input.addEventListener('input', () => {

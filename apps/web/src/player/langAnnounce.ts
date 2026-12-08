@@ -40,7 +40,8 @@ export function learnAnnouncement(pick: TrackPick, prefs: LangPrefs, opts: Learn
       const idx = probe.findIndex((t) => t.lang === normalizeLang(prefs.learnLang));
       // « Pas d'audio X » seulement si toutes les pistes ont une langue connue ; une piste sans étiquette peut être la bonne.
       const allLabeled = probe.every((t) => !!t.lang);
-      if (idx < 0 && allLabeled) adjusted = { ...pick, learnAudioMissing: true, audioLang: probe[0].lang };
+      const firstLang = probe[0]?.lang;
+      if (idx < 0 && allLabeled && firstLang) adjusted = { ...pick, learnAudioMissing: true, audioLang: firstLang };
       audioUnknown = idx > 0 || (idx < 0 && !allLabeled);
     } else if (opts.directNotified) {
       audioUnknown = false;

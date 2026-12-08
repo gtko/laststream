@@ -52,7 +52,7 @@ export function nextEpisode(seasons: ReadonlyArray<{ season: number; count: numb
   const list = seasons.filter((s) => s.season > 0 && s.count > 0).sort((a, b) => a.season - b.season);
   const i = list.findIndex((s) => s.season === cur.season);
   if (i < 0) return null;
-  if (cur.episode < list[i].count) return { season: cur.season, episode: cur.episode + 1 };
+  if (cur.episode < (list[i]?.count ?? 0)) return { season: cur.season, episode: cur.episode + 1 };
   const n = list[i + 1];
   return n ? { season: n.season, episode: 1 } : null;
 }
