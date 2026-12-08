@@ -161,7 +161,7 @@ function manualTransport(): { transport: SignalTransport; sent: Array<{ to: stri
 
 class IcePc extends FakePc {
   added = 0;
-  async addIceCandidate(): Promise<void> {
+  override async addIceCandidate(): Promise<void> {
     this.added += 1;
   }
 }

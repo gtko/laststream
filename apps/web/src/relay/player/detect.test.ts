@@ -131,7 +131,7 @@ describe('checkSupport', () => {
       () => true,
     );
     await checkSupport({ video: { ...AVC, width: 0, height: 0, description: undefined }, audio: null }, env);
-    const sent = vi.mocked(env.VideoDecoder!.isConfigSupported).mock.calls[0][0];
+    const sent = vi.mocked(env.VideoDecoder!.isConfigSupported).mock.calls[0]?.[0];
     expect(sent).toEqual({ codec: 'avc1.64001f' });
   });
 });

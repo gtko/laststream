@@ -93,6 +93,7 @@ const PING_BURST_MS = 250;
 const PING_EVERY_MS = 25_000;
 export const PONG_TIMEOUT_MS = 10_000;
 export const BACKOFF_MS = [500, 1000, 2000, 4000, 8000, 15_000] as const;
+const MAX_BACKOFF_MS = 15_000;
 /** Lignes de chat gardées en mémoire (l'historique reçu à la connexion compris). */
 export const CHAT_MEMORY_LINES = 200;
 
@@ -229,7 +230,7 @@ export class PartyClient {
   private scheduleReconnect(): void {
     if (this.closedByUs) return;
     this.setStatus('reconnecting');
-    const delay = BACKOFF_MS[Math.min(this.attempt, BACKOFF_MS.length - 1)];
+    const delay = BACKOFF_MS[Math.min(this.attempt, BACKOFF_MS.length - 1)] ?? MAX_BACKOFF_MS;
     this.attempt += 1;
     const id = this.setTimer(() => { this.timers.delete(id); if (!this.closedByUs) this.open(); }, delay);
     this.timers.add(id);
