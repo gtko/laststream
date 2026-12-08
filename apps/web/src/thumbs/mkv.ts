@@ -6,6 +6,7 @@ import { ByteSource, Cursor } from './bytes';
 import { codecStringFor, type VideoCodec } from './codec';
 import { nearest } from './mp4';
 import type { KeyframeRef, VideoIndex, VideoInfo } from './types';
+import { val as v } from './num';
 
 const ID = {
   EBML: 0x1a45dfa3, Segment: 0x18538067, SeekHead: 0x114d9b74, Seek: 0x4dbb, SeekID: 0x53ab, SeekPosition: 0x53ac,
@@ -23,35 +24,35 @@ const CLUSTER_ID_BYTES = [0x1f, 0x43, 0xb6, 0x75];
 /** Identifiant d'élément (marqueur conservé) à `p`, ou null. */
 export function readId(b: Uint8Array, p: number): { id: number; len: number } | null {
   if (p >= b.length) return null;
-  const first = b[p];
+  const first = v(b, p);
   if (first === 0) return null;
   const len = Math.clz32(first) - 23; // 1..4 pour first ≥ 0x10
   if (len < 1 || len > 4 || p + len > b.length) return null;
   let id = 0;
-  for (let i = 0; i < len; i += 1) id = id * 256 + b[p + i];
+  for (let i = 0; i < len; i += 1) id = id * 256 + v(b, p + i);
   return { id, len };
 }
 
 /** Taille d'élément à `p` : valeur sans marqueur ; -1 si « inconnue » (tous les bits à 1). */
 export function readSize(b: Uint8Array, p: number): { value: number; len: number } | null {
   if (p >= b.length) return null;
-  const first = b[p];
+  const first = v(b, p);
   if (first === 0) return null;
   const len = Math.clz32(first) - 23;
   if (len < 1 || len > 8 || p + len > b.length) return null;
   let value = first & (0xff >> len);
   let allOnes = value === 0xff >> len;
   for (let i = 1; i < len; i += 1) {
-    value = value * 256 + b[p + i];
+    value = value * 256 + v(b, p + i);
     if (b[p + i] !== 0xff) allOnes = false;
   }
   return { value: allOnes ? -1 : value, len };
 }
 
 export const uint = (b: Uint8Array, s: number, e: number): number => {
-  let v = 0;
-  for (let i = s; i < e; i += 1) v = v * 256 + b[i];
-  return v;
+  let n = 0;
+  for (let i = s; i < e; i += 1) n = n * 256 + v(b, i);
+  return n;
 };
 
 function float(b: Uint8Array, s: number, e: number): number {
@@ -142,20 +143,20 @@ function parseBlock(body: Uint8Array, simple: boolean): Block | null {
   const t = readSize(body, 0);
   if (t === null || t.value < 0 || body.length < t.len + 3) return null;
   const p = t.len;
-  const timecode = (body[p] << 24 >> 16) | body[p + 1];
-  const flags = body[p + 2];
+  const timecode = (v(body, p) << 24 >> 16) | v(body, p + 1);
+  const flags = v(body, p + 2);
   let pos = p + 3;
   const lacing = (flags >> 1) & 3;
   let end = body.length;
   if (lacing !== 0) {
-    const n = body[pos] + 1;
+    const n = v(body, pos) + 1;
     pos += 1;
     const sizes: number[] = [];
     if (lacing === 1) {
       for (let i = 0; i < n - 1; i += 1) {
         let s = 0;
         while (pos < body.length && body[pos] === 255) { s += 255; pos += 1; }
-        s += body[pos++];
+        s += v(body, pos++);
         sizes.push(s);
       }
     } else if (lacing === 3) {
@@ -167,7 +168,7 @@ function parseBlock(body: Uint8Array, simple: boolean): Block | null {
         const d = readSize(body, pos);
         if (d === null) return null;
         pos += d.len;
-        sizes.push(sizes[i - 1] + d.value - (2 ** (7 * d.len - 1) - 1));
+        sizes.push(v(sizes, i - 1) + d.value - (2 ** (7 * d.len - 1) - 1));
       }
     } else {
       sizes.push(Math.floor((body.length - pos) / n));

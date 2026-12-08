@@ -5,16 +5,17 @@
 import { ByteSource, Cursor } from './bytes';
 import { codecStringFor, type VideoCodec } from './codec';
 import type { KeyframeRef, VideoIndex, VideoInfo } from './types';
+import { val as v } from './num';
 
 const MAX_MOOV_BYTES = 64 * 1024 * 1024;
 
 interface Box { type: string; start: number; payload: number; end: number }
 
-const fourcc = (b: Uint8Array, p: number): string => String.fromCharCode(b[p], b[p + 1], b[p + 2], b[p + 3]);
-const u32 = (b: Uint8Array, p: number): number => ((b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3]) >>> 0;
-const i32 = (b: Uint8Array, p: number): number => (b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3];
+const fourcc = (b: Uint8Array, p: number): string => String.fromCharCode(v(b, p), v(b, p + 1), v(b, p + 2), v(b, p + 3));
+const u32 = (b: Uint8Array, p: number): number => ((v(b, p) << 24) | (v(b, p + 1) << 16) | (v(b, p + 2) << 8) | v(b, p + 3)) >>> 0;
+const i32 = (b: Uint8Array, p: number): number => (v(b, p) << 24) | (v(b, p + 1) << 16) | (v(b, p + 2) << 8) | v(b, p + 3);
 const u64 = (b: Uint8Array, p: number): number => u32(b, p) * 4294967296 + u32(b, p + 4);
-const u16 = (b: Uint8Array, p: number): number => (b[p] << 8) | b[p + 1];
+const u16 = (b: Uint8Array, p: number): number => (v(b, p) << 8) | v(b, p + 1);
 
 /** Boîtes enfants dans [start, end) ; s'arrête sur une boîte tronquée ou malformée. */
 function* boxes(b: Uint8Array, start: number, end: number): Generator<Box> {
@@ -140,7 +141,7 @@ function parseVideoTrack(b: Uint8Array, trak: Box): Tables | null {
     for (let i = 0; i < n; i += 1) {
       const at = elst.payload + 8 + i * (ver === 1 ? 20 : 12);
       const mt = ver === 1 ? u64(b, at + 8) : i32(b, at + 4);
-      if (mt >= 0 && !(ver === 1 && b[at + 8] & 0x80)) { mediaTime = mt; break; }
+      if (mt >= 0 && !(ver === 1 && v(b, at + 8) & 0x80)) { mediaTime = mt; break; }
     }
   }
 
@@ -160,30 +161,30 @@ function buildKeyframes(t: Tables): { time: number; offset: number; size: number
   let cIdx = 0, cAcc = 0, cEntry = 0;
   for (const s of sync) {
     if (s < 0 || s >= t.sampleCount) continue;
-    while (sEntry * 2 < t.stts.length && s >= sIdx + t.stts[sEntry * 2]) {
-      sAcc += t.stts[sEntry * 2] * t.stts[sEntry * 2 + 1];
-      sIdx += t.stts[sEntry * 2];
+    while (sEntry * 2 < t.stts.length && s >= sIdx + v(t.stts, sEntry * 2)) {
+      sAcc += v(t.stts, sEntry * 2) * v(t.stts, sEntry * 2 + 1);
+      sIdx += v(t.stts, sEntry * 2);
       sEntry += 1;
     }
     if (sEntry * 2 >= t.stts.length) break;
-    const dts = sAcc + (s - sIdx) * t.stts[sEntry * 2 + 1];
+    const dts = sAcc + (s - sIdx) * v(t.stts, sEntry * 2 + 1);
     let cts = 0;
     if (t.ctts !== null) {
-      while (cEntry * 2 < t.ctts.length && s >= cIdx + t.ctts[cEntry * 2]) {
-        cAcc += t.ctts[cEntry * 2];
-        cIdx += t.ctts[cEntry * 2];
+      while (cEntry * 2 < t.ctts.length && s >= cIdx + v(t.ctts, cEntry * 2)) {
+        cAcc += v(t.ctts, cEntry * 2);
+        cIdx += v(t.ctts, cEntry * 2);
         cEntry += 1;
       }
-      if (cEntry * 2 < t.ctts.length) cts = t.ctts[cEntry * 2 + 1];
+      if (cEntry * 2 < t.ctts.length) cts = v(t.ctts, cEntry * 2 + 1);
     }
     // Chunk contenant l'échantillon : dernier dont le premier échantillon est ≤ s (recherche dichotomique).
     let lo = 0, hi = t.chunkFirstSample.length - 1;
     while (lo < hi) {
       const mid = (lo + hi + 1) >> 1;
-      if (t.chunkFirstSample[mid] <= s) lo = mid; else hi = mid - 1;
+      if (v(t.chunkFirstSample, mid) <= s) lo = mid; else hi = mid - 1;
     }
-    let offset = t.chunkOffsets[lo];
-    for (let i = t.chunkFirstSample[lo]; i < s; i += 1) offset += t.sampleSize(i);
+    let offset = v(t.chunkOffsets, lo);
+    for (let i = v(t.chunkFirstSample, lo); i < s; i += 1) offset += t.sampleSize(i);
     out.push({ time: Math.max(0, (dts + cts - t.mediaTime) / t.timescale), offset, size: t.sampleSize(s) });
   }
   out.sort((a, b) => a.time - b.time);
@@ -196,10 +197,11 @@ export function nearest<T extends { time: number }>(list: readonly T[], time: nu
   let lo = 0, hi = list.length - 1;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if (list[mid].time < time) lo = mid + 1; else hi = mid;
+    if ((list[mid]?.time ?? Infinity) < time) lo = mid + 1; else hi = mid;
   }
-  const after = list[lo];
-  const before = lo > 0 ? list[lo - 1] : null;
+  const after = list[lo] ?? null;
+  const before = list[lo - 1] ?? null;
+  if (!after) return before;
   return before !== null && time - before.time <= after.time - time ? before : after;
 }
 
