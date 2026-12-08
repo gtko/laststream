@@ -126,6 +126,13 @@ function pcFactory(role: 'host' | 'guest', wire: { ch?: { host: MemoryChannel; g
 }
 
 /** Lecteur factice : enregistre les appels, lit tout le fichier au chargement (comme un décodeur), applique les états du salon. */
+/** Premier élément d'une liste, avec une erreur claire si elle est vide. */
+function firstOf<T>(list: readonly T[]): T {
+  const [item] = list;
+  if (item === undefined) throw new Error('liste vide');
+  return item;
+}
+
 function fakePlayer(cb: PlayerCallbacks, plan: PlaybackPlan) {
   const log = { got: null as Uint8Array | null, applied: [] as RoomState[], plays: 0, destroyed: 0 };
   const player: GuestPlayerLike = {
@@ -195,7 +202,7 @@ async function chain(plan: PlaybackPlan | PlaybackPlan[] = { kind: 'native' }, s
   const guest = new GuestRelaySession({
     connect: async () => room.socket('p1'),
     createPlayer: (cb) => {
-      const f = fakePlayer(cb, plans[Math.min(players.length, plans.length - 1)]);
+      const f = fakePlayer(cb, plans[Math.min(players.length, plans.length - 1)] ?? { kind: 'native' });
       players.push(f);
       return f.player;
     },
@@ -300,7 +307,7 @@ describe('session invité', () => {
     const { room, hostRelay, guest, players, bytes } = await chain();
     await waitFor(() => guest.tick().phase === 'ready');
 
-    const player = players[0];
+    const player = firstOf(players);
     expect(player.log.got).not.toBeNull();
     let mismatches = 0;
     for (let i = 0; i < bytes.byteLength; i += 1) if (player.log.got![i] !== bytes[i]) mismatches += 1;
@@ -359,7 +366,7 @@ describe('session invité', () => {
     // L'hôte lance sa lecture : la session de partage démarre ; la prochaine tentative de l'invité aboutit.
     const hostRelay = new HostRelaySession({ client: hostClient, source: sourceOf(bytes), createPc: pcFactory('host', wire) });
     await waitFor(() => guest.tick().phase === 'ready', 6000);
-    expect(Array.from(players[0].log.got ?? [])).toEqual(Array.from(bytes));
+    expect(Array.from(players[0]?.log.got ?? [])).toEqual(Array.from(bytes));
     guest.destroy();
     hostRelay.close();
     hostClient.close();
@@ -387,7 +394,7 @@ describe('session invité', () => {
     const unsupported: PlaybackPlan = { kind: 'unsupported', message: 'Format non pris en charge dans ce navigateur (codec hevc).' };
     const { hostClient, hostRelay, guest, wire, bytes, players } = await chain([unsupported, { kind: 'native' }]);
     await waitFor(() => guest.tick().phase === 'unsupported');
-    expect(players[0].log.destroyed).toBe(1);
+    expect(players[0]?.log.destroyed).toBe(1);
 
     // L'hôte bascule sur une source compatible : sa liaison se ferme (le canal de l'invité aussi), puis sa nouvelle session existe.
     hostRelay.close();
@@ -446,7 +453,7 @@ describe('session invité', () => {
 
     guest.leave();
     expect(guest.tick()).toMatchObject({ phase: 'left', message: leftText(), meshPeers: 0, playing: false });
-    expect(players[0].log.destroyed).toBe(1);
+    expect(players[0]?.log.destroyed).toBe(1);
     expect(room.get('p1')!.closed).toBe(true);
 
     guest.start();

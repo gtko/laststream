@@ -37,7 +37,7 @@ export function mediaClock(anchorMedia: number, anchorClock: number, clockNow: n
 export function pickFrame(timestamps: readonly number[], now: number): number {
   let idx = -1;
   for (let i = 0; i < timestamps.length; i++) {
-    if (timestamps[i] <= now + FRAME_EPSILON_S) idx = i;
+    if ((timestamps[i] ?? Infinity) <= now + FRAME_EPSILON_S) idx = i;
     else break;
   }
   return idx;

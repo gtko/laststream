@@ -109,9 +109,9 @@ describe('registerFallback (point d’extension)', () => {
     try {
       const plan = await resolvePlayback({ video: HEVC, audio: AAC }, hevcRefused);
       expect(plan).toEqual({ kind: 'native' });
-      const ctx = handler.mock.calls[0][0];
-      expect(ctx.tracks.video).toBe(HEVC);
-      expect(ctx.support).toMatchObject({ ok: false, codec: 'H.265 (HEVC)' });
+      const ctx = handler.mock.calls[0]?.[0];
+      expect(ctx?.tracks.video).toBe(HEVC);
+      expect(ctx?.support).toMatchObject({ ok: false, codec: 'H.265 (HEVC)' });
     } finally {
       unregister();
     }

@@ -340,7 +340,7 @@ describe('maillage : repli vers l’hôte', () => {
     const { r, a, b } = await pair();
     const cache = (a as unknown as { cache: PieceCache }).cache;
     const bad = r.bytes.slice(0, PIECE_BYTES);
-    bad[1000] ^= 0xff;
+    bad[1000] = (bad[1000] ?? 0) ^ 0xff;
     cache.put(0, bad);
     const out = await readAll(b, 3 * MIB);
     expect(same(out, r.bytes)).toBe(true);
