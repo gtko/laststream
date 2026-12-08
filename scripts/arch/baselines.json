@@ -26,15 +26,7 @@
     "services/core/src/metrics/core.ts",
     "services/core/src/play/errors.ts"
   ],
-  "disabled-tests": {
-    "apps/web/tests/partyHeaderReal.test.ts": 1,
-    "apps/web/tests/thumbs-mediabunny-real.test.ts": 1,
-    "apps/web/tests/user.test.ts": 1,
-    "services/core/tests/admin-meta-delete.test.ts": 2,
-    "services/core/tests/detect-fingerprint.test.ts": 1,
-    "services/core/tests/detect-pipeline.test.ts": 2,
-    "services/core/tests/thumbs-ffmpeg.test.ts": 1
-  },
+  "disabled-tests": {},
   "domain-dependencies": [
     "core: admin -> <racine>",
     "core: admin -> beta",

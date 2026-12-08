@@ -4,15 +4,14 @@
 // Aucun réseau externe : seule l'origine du serveur local est autorisée.
 //
 // Usage : npm run build:ci && npm run e2e:journeys
-import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
+import { startCoreServer } from './core-server.mjs';
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const core = join(root, '..', '..', 'services', 'core');
 const PORT = 7187;
 const base = `http://127.0.0.1:${PORT}`;
 const STEP_TIMEOUT_MS = 30_000;
@@ -36,41 +35,7 @@ async function check(name, fn) {
   }
 }
 
-function startServer(dataDir) {
-  const tsx = join(core, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');
-  const child = spawn(tsx, ['src/server.ts'], {
-    cwd: core,
-    shell: process.platform === 'win32',
-    env: {
-      ...process.env,
-      NODE_ENV: 'test',
-      PORT: String(PORT),
-      HOST: '127.0.0.1',
-      LASTADDON_DATA_DIR: dataDir,
-      LASTADDON_ENV_FILE: join(dataDir, '.env'),
-      LASTADDON_UI_DIR: join(root, 'dist'),
-    },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  let log = '';
-  const ready = new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`serveur pas prêt en 60 s :\n${log}`)), 60_000);
-    const onData = (chunk) => {
-      log += chunk;
-      if (log.includes('LASTADDON_READY')) {
-        clearTimeout(timer);
-        resolve();
-      }
-    };
-    child.stdout.on('data', onData);
-    child.stderr.on('data', onData);
-    child.on('exit', (code) => reject(new Error(`serveur arrêté (code ${code}) :\n${log}`)));
-  });
-  return { child, ready };
-}
-
-const dataDir = mkdtempSync(join(tmpdir(), 'laststream-e2e-'));
-const server = startServer(dataDir);
+const server = startCoreServer(PORT, { LASTADDON_UI_DIR: join(root, 'dist') });
 let browser;
 try {
   await server.ready;
@@ -146,8 +111,7 @@ try {
   }
 } finally {
   await browser?.close();
-  server.child.kill();
-  rmSync(dataDir, { recursive: true, force: true });
+  server.stop();
 }
 
 if (failures.length > 0) {

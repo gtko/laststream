@@ -26,18 +26,13 @@ describe('DELETE /admin/meta/:type/:id', () => {
   // La plateforme décide de la présence de R2 : sous Node elle n'en fournit pas (501), sous Workers elle lie META (200).
   const platformHasMeta = platformInstalled() && platform().metaAdmin !== undefined;
 
-  it.skipIf(platformHasMeta)('501 meta_admin_unavailable hors Workers (pas de R2 fournie)', async () => {
+  // Même fichier sous Node et sous Workers (vitest.suites.ts) : chaque environnement vérifie le comportement de sa plateforme.
+  it(`sans fiches injectées : ${platformHasMeta ? '200 et nombre de couches supprimées (R2 META de Workers)' : '501 meta_admin_unavailable (Node, pas de R2)'}`, async () => {
     rig = await startAdmin();
-    const res = await rig.call<{ error: string }>('DELETE', '/admin/meta/movie/7', { elevation: await rig.elevate() });
-    expect(res.status).toBe(501);
-    expect(res.body.error).toBe('meta_admin_unavailable');
-  });
-
-  it.runIf(platformHasMeta)('sur Workers, R2 META fournie par la plateforme : 200 et nombre de couches supprimées (0 pour une fiche absente)', async () => {
-    rig = await startAdmin();
-    const res = await rig.call<{ deleted: number }>('DELETE', '/admin/meta/movie/7', { elevation: await rig.elevate() });
-    expect(res.status).toBe(200);
-    expect(res.body.deleted).toBe(0);
+    const res = await rig.call<{ deleted?: number; error?: string }>('DELETE', '/admin/meta/movie/7', { elevation: await rig.elevate() });
+    expect({ status: res.status, body: res.body }).toEqual(
+      platformHasMeta ? { status: 200, body: expect.objectContaining({ deleted: 0 }) } : { status: 501, body: expect.objectContaining({ error: 'meta_admin_unavailable' }) },
+    );
   });
 
   it('type ou identifiant invalide : erreur de validation, aucune suppression', async () => {
