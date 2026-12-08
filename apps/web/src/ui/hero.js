@@ -29,13 +29,12 @@ const playBtn = (it) => {
 };
 
 /** Note TMDB de repli (en pourcentage) quand MDBList ne fournit pas la note. */
-const tmdbFallback = (it) => (it.vote ? Number(it.vote.replace(',', '.')) * 10 : 0);
+const tmdbFallback = (/** @type {{ vote?: string }} */ it) => (it.vote ? Number(it.vote.replace(',', '.')) * 10 : 0);
 
+/** Bloc des notes d'une diapositive : puce du score tout de suite (place réservée), bloc détaillé une fois les notes MDBList reçues (rateNow). */
 /**
- * Bloc des notes d'une diapositive : puce du score tout de suite (place réservée), bloc détaillé une fois les notes MDBList reçues (rateNow).
  * @param {{ vote?: string }} it
- * @param {{ ratings?: any }} d
- * @returns {string}
+ * @param {{ ratings?: unknown }} d
  */
 function heroRatesHTML(it, d) {
   const chip = summaryChip(d.ratings, tmdbFallback(it));
@@ -128,13 +127,9 @@ let root = null;
 /** Titre dont les notes sont demandées : la diapositive affichée, ou la mise en avant simple. */
 const shownItem = () => (hero.el ? hero.items[hero.i] : single);
 
-/**
- * Bloc des notes de la diapositive de `it` encore affichée, ou null.
- * @param {{ key: string }} it
- * @returns {HTMLElement | null}
- */
-const heroSlot = (it) => {
-  const slide = Array.from(document.querySelectorAll('#app .hero-slide')).filter((s) => s instanceof HTMLElement).find((s) => s.dataset.slideKey === it.key);
+/** Bloc des notes de la diapositive de `it` encore affichée, ou null. */
+const heroSlot = (/** @type {{ key: string }} */ it) => {
+  const slide = Array.from(document.querySelectorAll('#app .hero-slide')).find((s) => s.dataset.slideKey === it.key);
   return (slide && slide.querySelector('.rates-hero')) || null;
 };
 

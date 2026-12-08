@@ -198,7 +198,7 @@ export function scheduleHover(tile, ms) {
   hv.intent.arm(() => prefetchHover(tile));
   hv.openTimer = setTimeout(() => {
     hv.openTimer = null;
-    if (state.dragRow && state.dragRow.moved) return;
+    if ((state.dragRow && state.dragRow.moved) || state.reordering) return;
     if (!tile.isConnected) return;
     if (tile.classList.contains('is-icon-hover')) { scheduleHover(tile, ms); return; } // souris sur ✕ / ••• : pas d'aperçu
     openHover(tile);
@@ -207,7 +207,7 @@ export function scheduleHover(tile, ms) {
 
 /** Données de la carte de survol (détail TMDB et notes MDBList), demandées après l'intention ; la carte les réutilise. */
 function prefetchHover(tile) {
-  if (!tile.isConnected || (state.dragRow && state.dragRow.moved) || !modal.hidden || !playerEl.hidden || state.ctxMenu) return;
+  if (!tile.isConnected || (state.dragRow && state.dragRow.moved) || state.reordering || !modal.hidden || !playerEl.hidden || state.ctxMenu) return;
   const it = state.byKey.get(tile.dataset.tile);
   if (it) getDetail(it, { ratings: true }).catch(() => null);
 }

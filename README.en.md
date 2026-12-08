@@ -68,11 +68,15 @@ you from the TV to the phone, and the best available source played automatically
 
 | | |
 | --- | --- |
-| 🎬 **All your sources** | Plex (PIN sign-in), Jellyfin, Emby, network folders and NAS, Stremio-compatible add-ons, live TV (M3U + XMLTV guide), public-domain classics |
-| ▶️ **Built-in player** | Audio tracks, subtitles, picture-in-picture, mini player; mpv on desktop, libVLC on Android |
-| 👨‍👩‍👧 **For the whole family** | Profiles, kids profile, progress and lists synced across devices, offline downloads |
-| 🍿 **Together** | Friends, messages, shared libraries, synced watch parties (guests need no account), forum with scheduled screenings |
-| ✨ **And more** | Daily picks per profile, release calendar, stats, themes, 60 interface languages |
+| 🎬 **All your sources** | Plex (sign in with a code), Jellyfin, Emby, network and NAS folders, Stremio-format add-ons, public-domain classics |
+| 📺 **TV** | Live channels (M3U + XMLTV guide) and free channels, shows and replay together in a smart-TV style space |
+| ▶️ **Built-in player** | mpv on desktop and Android, the browser's player on the web; audio tracks, subtitles, picture-in-picture, mini player, skip intro and credits, night audio mode, enhanced picture (Anime4K, old films) |
+| 🗨️ **Subtitles** | Automatic sync to the voices, karaoke subtitles with a translation underneath and a word notebook, find a scene from a line of dialogue |
+| ⏸️ **On pause** | "Who's on screen?": actors and characters recognised on the device, filmography, trivia on demand |
+| 👨‍👩‍👧 **The whole family** | Profiles, PIN-protected kids profile, on-device blurring of sensitive scenes (per profile), language rules per profile, synced progress and lists, offline downloads |
+| 🧭 **Picking what to watch** | Curated home (pick of the week, releases), explained recommendations, search by description, "Pick for me" alone or together, "Watch later" synced with Trakt and Simkl |
+| 🍿 **Together** | Friends, messages, shared libraries, synced watch parties (guests need no account), forum with scheduled screenings, 15-second clips to share |
+| ✨ **And more** | Spoiler-free "Previously" before resuming a series, end time, year in review, release calendar, themes, 60 interface languages |
 
 <table>
   <tr>
@@ -89,15 +93,14 @@ you from the TV to the phone, and the best available source played automatically
 
 ## Two ways to use it
 
-| | ☁️ **Hosted** at [app.laststream.app](https://app.laststream.app) | 🏠 **Self-hosted**, on your server |
+| | ☁️ **Cloud plan** (coming soon) | 🏠 **Self-hosted**, on your server |
 | --- | --- | --- |
-| Setup | None: create an account and go | One Docker command ([below](#self-host-with-one-command)) |
-| Updates | Automatic, a new release with every change | `docker compose up -d --build` |
-| Availability | Everywhere, even when your PC is off | While your server runs |
-| Price | **€24 a year** (€2 a month) for the whole household, 48-hour trial for €0.50, no ads | Free, no subscription |
+| Setup | Nothing to install | One Docker command ([below](#self-host-with-one-command)) |
+| Updates | Automatic | `docker compose up -d --build` |
+| Availability | Everywhere, on unlimited screens, even when your PC is off | While your server runs |
+| Price | Coming soon | Free |
 
-The hosted service is the easiest way in, and the subscription funds development. The apps connect to it by default and
-can point to your own server in their settings.
+The apps (Windows, macOS, Linux, Android, LG) can point to your own server in their settings.
 
 ## Download the apps
 
@@ -157,23 +160,31 @@ see [docs/auto-hebergement.md](docs/auto-hebergement.md#sans-docker).
 | Folder | Content |
 | --- | --- |
 | [`apps/web`](apps/web) | Interface (Vite, TypeScript and JavaScript) |
-| [`apps/tauri`](apps/tauri/README.md) | Tauri app: Windows, macOS, Linux, Android (mpv or libVLC player) |
+| [`apps/tauri`](apps/tauri/README.md) | Tauri app: Windows, macOS, Linux, Android (mpv player) |
 | [`apps/webos`](apps/webos/README.md) | LG webOS TV app (`.ipk`) |
 | [`apps/site`](apps/site/README.md) | Website [laststream.app](https://laststream.app) and guides |
 | [`services/core`](services/core/README.md) | Server: API, accounts, watch parties; serves the interface (Node.js or Cloudflare Workers) |
 | [`services/edge`](services/edge/README.md) | Worker for `app.laststream.app`: APK and installers from releases |
 | [`packages/protocol`](packages/protocol/README.md) | Types shared by the interface and the server |
 
+The repository is a [Bun](https://bun.sh) workspace (Node.js 22.13 or newer is still needed to run the server).
+
 ```bash
 git clone https://github.com/gtko/laststream && cd laststream
-(cd services/core && npm ci && npm run dev)   # server on http://localhost:7000
-(cd apps/web && npm ci && npm run dev)        # interface on http://localhost:8080
+bun install                                   # installs everything and enables the pre-commit hook
+(cd services/core && bun run dev)             # server on http://localhost:7000
+(cd apps/web && bun run dev)                  # interface on http://localhost:8080
 ```
 
-Windows builds of the Tauri app need Git LFS (`git lfs install` before cloning) for the bundled libmpv. Each project has
-its own `typecheck`, `lint`, `test` and `knip` scripts; CI runs only those of the folders a change touches. Every pull
-request merged into `main` publishes a release ([docs/releases.md](docs/releases.md)). Code, docs and commit messages are
-written in French.
+Windows builds of the Tauri app need Git LFS (`git lfs install` before cloning) for the bundled libmpv.
+
+Code quality is enforced by deterministic rules, not written guidelines: every rule is a test that fails CI.
+`bun run lint` (oxlint, warnings block), `bun run typecheck`, `bun run test`, and `bun run check:arch` for the
+architecture guards covering [10 concepts](scripts/arch) (domains, short functions, typed contracts, hexagonal, pure core,
+CQRS, TDD, test pyramid, mutation, formal proof). Existing exceptions are frozen in
+[`scripts/arch/baselines.json`](scripts/arch/baselines.json) and can only shrink in a pull request; a pre-commit hook runs
+the fast checks. Every pull request merged into `main` publishes a release ([docs/releases.md](docs/releases.md)). Code,
+docs and commit messages are written in French.
 
 ## License
 
