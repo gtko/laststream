@@ -50,7 +50,8 @@ function takeHint() {
     return true;
   } catch (_) { return false; }
 }
-let pressTimer = null;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let pressTimer;
 
 /** Autres modules (suivis, notes…) ajoutent leurs entrées : (cible) => [{ id, label, icon, run }]. */
 const extrasOf = () => state.ctxExtras || [];
@@ -492,6 +493,11 @@ document.addEventListener('click', (e) => {
   }
   if (state.ctxMenu && !el.closest('.ctxmenu')) closeCtx(false);
 }, true);
+
+/** Annule l'appui long en cours (« Ma liste » : l'appui long sert à déplacer une affiche, le menu s'ouvre au relâcher). */
+export function cancelLongPress() {
+  clearTimeout(pressTimer);
+}
 
 // Appui long (tactile / stylet).
 document.addEventListener('pointerdown', (e) => {
