@@ -1,8 +1,8 @@
 /* Espace « Streaming » (barre du haut, flag « youtube-twitch ») : les chaînes YouTube et Twitch suivies, présentées comme
  * une télé. Onglets : Pour toi (#/streaming), En direct (/live), Vidéos (/videos), Mes chaînes (#/chaines, page.js),
  * À regarder plus tard (/plus-tard). Tout se lit dans les lecteurs officiels (page.js) : aucun relais serveur. */
-import { avatarHTML, laterCardHTML, liveCardHTML, videoCardHTML } from './cards.js';
-import { getChannels, getLaterVideos, loadChannels, loadFeed, onChannelsChange } from '../../data/channels';
+import { avatarHTML, laterCardHTML, liveCardHTML, paintAvatars, videoCardHTML } from './cards.js';
+import { getChannels, getLaterVideos, loadAvatars, loadChannels, loadFeed, onChannelsChange } from '../../data/channels';
 import { intlLocale, t as tr } from '../../i18n';
 import { detailEl } from '../dom.js';
 import { topBar } from '../fragments.js';
@@ -12,9 +12,13 @@ import { state } from '../state.js';
 import { esc } from '../util.js';
 
 const TITLES = { 'pour-toi': () => tr('Streaming'), live: () => tr('En direct'), videos: () => tr('Vidéos'), 'plus-tard': () => tr('À regarder plus tard') };
+/** @param {number} n */
 const fmtCount = (n) => new Intl.NumberFormat(intlLocale(), { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
 
-/** Depuis combien de temps un live a démarré : « depuis 2 h 14 ». */
+/**
+ * Depuis combien de temps un live a démarré : « depuis 2 h 14 ».
+ * @param {string} iso
+ */
 function since(iso) {
   const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60e3));
   if (!Number.isFinite(min)) return '';
@@ -34,6 +38,10 @@ function heroHTML(l) {
     '<p class="st-hint">' + tr('Le chat officiel s’affiche à côté du live : touche C pour le masquer.') + '</p></div></section>';
 }
 
+/**
+ * @param {string} title
+ * @param {string} [lead]
+ */
 const headHTML = (title, lead) => '<header class="st-head"><h1 class="st-h1" id="st-h1" tabindex="-1">' + esc(title) + '</h1>' + (lead ? '<p class="st-lead">' + esc(lead) + '</p>' : '') + '</header>';
 
 /** Tes chaînes : une pastille par chaîne, anneau rouge et lien vers le live quand elle est en direct. */
@@ -120,7 +128,11 @@ export function showStreaming(tab, tvChannels) {
     });
   };
   paint(true);
-  void loadChannels().then(() => refresh(false));
+  void loadChannels().then(() => {
+    refresh(false);
+    // Images des chaînes : demandées une fois, ajoutées aux pastilles déjà affichées.
+    void loadAvatars().then((got) => { if (got && detailEl.querySelector('.st-page')) paintAvatars(detailEl); });
+  });
   const unsub = onChannelsChange(() => refresh(true));
   return () => { token++; unsub(); };
 }

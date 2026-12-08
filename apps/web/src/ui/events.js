@@ -100,7 +100,7 @@ document.addEventListener('click', (e) => {
   if (t.closest('[data-tvtest]')) { e.preventDefault(); tvTest(false); return; }
   if (t.closest('[data-tvclear]')) {
     e.preventDefault();
-    try { localStorage.removeItem('ls_tv_playlist'); } catch (_) { /* ignoré */ }
+    try { localStorage.removeItem('laststream.tvPlaylist'); } catch (_) { /* ignoré */ }
     tv.user = [];
     const msg = detailEl.querySelector('#tv-form-msg');
     if (msg) msg.textContent = tx('Playlist retirée.');
