@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { newApp } from '../src/http/app-env.js';
 import { errorHandler } from '../src/http/common.js';
 import { LtError } from '../src/lt/context.js';
-import { ltErrorHandler } from '../src/lt/router.js';
+import { ltErrorHandler } from '../src/lt/routes.js';
 import { reportUnhandledError, setUnhandledErrorReporter } from '../src/observability/report.js';
 
 afterEach(() => {

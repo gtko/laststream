@@ -580,3 +580,4 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 /* Page qui n'a pas pu être chargée (chargement à la demande en échec) : message et bouton « Réessayer » (LAST-129). */
 .load-error { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 72px 20px; text-align: center; }
 .load-error p { margin: 0; color: var(--muted, inherit); }
+.load-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

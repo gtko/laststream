@@ -4,7 +4,7 @@ import { ConfigDecodeError, decodeConfig } from '../config/codec.js';
 import { serverServicesEnv, withServerServices } from '../config/server-services.js';
 import { type Config, ConfigValidationError } from '../config/schema.js';
 import type { AppDeps } from '../deps.js';
-import { isEdgeRequest } from '../config/edge.js';
+import { isEdgeRequest } from '../config/edge-middleware.js';
 import { platform, type UserBackend } from '../platform/index.js';
 import { configuredProbeHosts, configuredPublicUrl, isPublicMode, isTrustProxy } from '../config/runtime-env.js';
 import { getStreams, getStreamsStatus, type PipelineContext } from '../pipeline.js';

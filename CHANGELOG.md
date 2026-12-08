@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.0.161 – 2026-12-08
+
+- Page en erreur : revenir à l’accueil (#201) — @gtko
+- Hexagonal côté core : plus d'appel réseau ni de Hono hors des adaptateurs (9 → 0) (#193) — @gtko
+
+## v1.0.160 – 2026-12-08
+
+- Typage durci : karaoke/ (144 → 0 erreurs strictes) (#200) — @gtko
+- Typage durci : data/ (147 → 0 erreurs strictes) (#199) — @gtko
+- Hexagonal web : le réseau passe par un port (25 → 12) (#197) — @gtko
+- Web : plus aucun cycle entre domaines (2 → 0) (#196) — @gtko
+- Tests : plus aucun test désactivé (9 → 0) (#192) — @gtko
+- CQRS : plus aucune lecture qui écrit (8 → 0) (#190) — @gtko
+- Retire « C'est quoi cette musique ? » (#183) — @gtko
+
 ## v1.0.159 – 2026-12-08
 
 - Ma liste : trier à la main (glisser, appui long, OK maintenu) (#189) — @gtko

@@ -652,6 +652,17 @@ export function countLines(src) {
 }
 
 /**
+ * True when code (comments and strings already stripped) calls the network directly: `fetch(…)`, `new WebSocket(…)`,
+ * `XMLHttpRequest`, `new EventSource(…)`. A method signature such as `fetch(request: Request): …` (interface of a port)
+ * is a declaration, not a call, and does not count.
+ * @param {string} code
+ * @returns {boolean}
+ */
+export function hasNetworkCall(code) {
+  return /(?<![.\w])fetch\s*\((?!\s*\w+\s*\??\s*:)|\bnew\s+WebSocket\s*\(|\bXMLHttpRequest\b|\bnew\s+EventSource\s*\(/.test(code);
+}
+
+/**
  * Module specifiers a test file points at: static imports/exports, literal dynamic `import('x')`,
  * and literal `vi.mock('x')` / `vi.doMock('x')` / `vi.importActual('x')`.
  * @param {string} src

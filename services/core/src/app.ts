@@ -4,7 +4,7 @@ import { ConfigDecodeError, decodeConfig, encodeConfig } from './config/codec.js
 import { serverServicesEnv, withServerServices } from './config/server-services.js';
 import { presetCatalog } from './config/presets.js';
 import { ConfigValidationError, configJsonSchema } from './config/schema.js';
-import { edgeTrust } from './config/edge.js';
+import { edgeTrust } from './config/edge-middleware.js';
 import { allowedOrigins, configuredStreamingServer, isTrustProxy } from './config/runtime-env.js';
 import { maskConfig, mergeSecrets } from './config/secrets.js';
 import type { AppDeps } from './deps.js';
@@ -14,7 +14,7 @@ import { errorHandler, etag, notFound } from './http/common.js';
 import { DEFAULT_JSON_LIMIT, jsonBody } from './http/json-body.js';
 import { sendJson } from './http/respond.js';
 import { catalogEntries } from './lt/catalog.js';
-import { closeLtRoutes, registerLtRoutes } from './lt/router.js';
+import { closeLtRoutes, registerLtRoutes } from './lt/routes.js';
 import { platform, runtimeEnv, type UserBackend } from './platform/index.js';
 import { startEveningTicker } from './user/social-evenings-live.js';
 import { createHealthReporter } from './health/probes.js';
@@ -27,7 +27,8 @@ import { registerUserRoutes } from './user/routes.js';
 import { registerBillingWebhook } from './billing/routes.js';
 import { registerAdminRoutes } from './admin/api.js';
 import { registerPublicAnnouncementRoute } from './admin/ops-announcements.js';
-import { createMaintenanceGate, maintenanceMiddleware } from './admin/maintenance.js';
+import { createMaintenanceGate } from './admin/maintenance.js';
+import { maintenanceMiddleware } from './admin/maintenance-middleware.js';
 import { metricsMiddleware } from './metrics/middleware.js';
 import { installCacheCounters } from './metrics/index.js';
 import { registerStreamingProxy } from './streaming-proxy.js';
@@ -331,7 +332,7 @@ export function createApp(deps: AppDeps): App {
   const ui = deps.ui ?? platform().uiAssets ?? (deps.uiDir === undefined ? undefined : platform().uiAssetsFromDir?.(deps.uiDir));
   if (ui !== undefined) {
     // Le serveur de streaming local n'existe que sur une machine (Node) : pas de relais /_ss sur Workers.
-    if (platform().localMedia !== undefined) registerStreamingProxy(app, deps.streamingServer ?? configuredStreamingServer());
+    if (platform().localMedia !== undefined) registerStreamingProxy(app, deps.streamingServer ?? configuredStreamingServer(), platform().http.fetch);
     registerUiRoutes(app, ui);
   }
 
