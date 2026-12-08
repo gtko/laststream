@@ -191,6 +191,9 @@ describe('/admin/party', () => {
     party.rooms.delete(ids[1]);
     const listed = async () => (await admin.call<{ rooms: { id: string }[] }>('GET', '/admin/party/rooms')).body.rooms.map((r) => r.id);
     expect(await listed()).toEqual([ids[0]]);
+    // Annuaire public : le salon terminé est masqué, sans être retiré.
+    const publicRooms = async () => (await request<{ rooms: { id: string }[] }>(admin.app, 'GET', '/party', { token: bob.token })).body.rooms.map((r) => r.id);
+    expect(await publicRooms()).toEqual([ids[0]]);
     // Deux lectures de suite : l'annuaire n'a pas bougé, le salon terminé est toujours à nettoyer.
     expect(await listed()).toEqual([ids[0]]);
     expect((await admin.call<{ removed: number }>('POST', '/admin/party/rooms/prune')).body).toEqual({ removed: 1 });

@@ -226,9 +226,14 @@ describe('watch parties : lecture et nettoyage séparés', () => {
       if (u.pathname === '/admin/party/rooms') return new Response(JSON.stringify({ rooms: [{ id: 'r1' }] }), { status: 200 });
       return new Response(JSON.stringify({ removed: 1 }), { status: 200 });
     }));
-    const { loadRooms } = await import('../src/ui/admin/community.js');
+    const { communitySections, loadRooms } = await import('../src/ui/admin/community.js');
     expect(await loadRooms()).toEqual({ rooms: [{ id: 'r1' }] });
     await settle();
     expect(calls).toEqual(['GET /admin/party/rooms', 'POST /admin/party/rooms/prune']);
+    // La section « Watch parties » charge ses salons par ce même chemin.
+    const fetched: [string, unknown][] = [];
+    const ctx = { fetch: (key: string, loader: () => Promise<unknown>) => loader().then((value) => void fetched.push([key, value])) };
+    await communitySections.find((s: any) => s.id === 'parties')!.load(ctx, true);
+    expect(fetched).toEqual([['rooms', { rooms: [{ id: 'r1' }] }]]);
   });
 });
