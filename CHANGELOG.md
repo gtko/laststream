@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.167 – 2026-12-08
+
+- Typage durci : relay/ (20 erreurs strictes → 0) (#214) — @gtko
+- Typage durci : party/ (8 erreurs strictes → 0) (#212) — @gtko
+- Documentaires : page rapide (mémoire partagée, délai max 2,5 s) (#208) — @gtko
+- Prévenir quand un épisode sort en VF (#203) — @gtko
+
 ## v1.0.166 – 2026-12-08
 
 - Typage durci : downloads/ (13 erreurs strictes → 0) (#210) — @gtko
