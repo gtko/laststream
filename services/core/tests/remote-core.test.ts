@@ -102,3 +102,16 @@ describe('télécommande : cœur pur, secrets injectés', () => {
     expect(newToken()).not.toBe(newToken());
   });
 });
+
+describe('télécommande : appairage branché sur les vrais secrets (coquille)', () => {
+  it('écran, QR code, téléphone : le parcours complet avec SHA-256 et node:crypto', async () => {
+    const pairing = await import('../src/remote/pairing.js');
+    const data = pairing.createPair('acc', SCREEN, T0);
+    expect(pairing.authenticate(data, SCREEN, T0)).toEqual({ role: 'screen' });
+    const { key } = pairing.arm(data, T0);
+    const result = pairing.claim(data, key, 'Pixel', T0);
+    if (!result.ok) throw new Error('appairage refusé');
+    expect(pairing.authenticate(data, result.token, T0)).toEqual({ role: 'remote', rid: result.rid, name: 'Pixel' });
+    expect(pairing.remoteList(data, new Set([result.rid]))).toEqual([{ rid: result.rid, name: 'Pixel', online: true }]);
+  });
+});
