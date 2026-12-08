@@ -77,13 +77,25 @@ describe('routeur : vues chargées à la demande', () => {
     await flush();
     const detail = document.getElementById('detail')!;
     expect(detail.textContent).toContain('Impossible de charger cette page.');
-    const btn = detail.querySelector('button') as HTMLButtonElement;
+    const btn = detail.querySelector('[data-load-retry]') as HTMLButtonElement;
     expect(btn.textContent).toBe('Réessayer');
     detail.insertAdjacentHTML('beforeend', '<i id="marque"></i>');
     btn.click(); // la route est rejouée : l'import échoue encore ici, l'état d'erreur est redessiné
     await flush();
     expect(detail.querySelector('#marque')).toBeNull();
-    expect(detail.querySelector('button')).not.toBeNull();
+    expect(detail.querySelector('[data-load-retry]')).not.toBeNull();
+  });
+
+  it('échec d’import : le menu du haut et « Retour à l’accueil » ramènent à l’accueil', async () => {
+    location.hash = '#/hidden';
+    router.route();
+    await flush();
+    const detail = document.getElementById('detail')!;
+    expect(detail.querySelector('.brand')).not.toBeNull();
+    const home = detail.querySelector('[data-load-home]') as HTMLButtonElement;
+    expect(home.textContent).toBe('Retour à l’accueil');
+    home.click();
+    expect(location.hash).toBe('#/');
   });
 
   it('échec d’une vue abandonnée : pas d’état d’erreur sur la page suivante', async () => {

@@ -63,11 +63,15 @@ const lazy = {
 let navToken = 0;
 /** Abandonne la vue chargée à la demande encore en route (navigation ailleurs ou retour à l'accueil). */
 function cancelPendingView() { navToken++; }
-/** Page qui n'a pas pu être chargée (réseau, module introuvable) : message et bouton pour réessayer. */
+/** Page qui n'a pas pu être chargée (réseau, module introuvable) : menu du haut, message, Réessayer et Retour à l'accueil. */
 function showLoadError() {
-  detailEl.innerHTML = '<div class="load-error" role="alert"><p>' + tr('Impossible de charger cette page.') + '</p><button type="button" class="btn" data-load-retry>' + tr('Réessayer') + '</button></div>';
-  const b = detailEl.querySelector('[data-load-retry]');
+  const el = detailEl;
+  if (!el) return;
+  // eslint-disable-next-line laststream/no-html-sink -- HTML fixe (barre du haut + textes traduits)
+  el.innerHTML = topBar(false) + '<div class="load-error" role="alert"><p>' + tr('Impossible de charger cette page.') + '</p><div class="load-error-actions"><button type="button" class="btn" data-load-retry>' + tr('Réessayer') + '</button><button type="button" class="btn btn-ghost" data-load-home>' + tr('Retour à l’accueil') + '</button></div></div>';
+  const b = el.querySelector('button[data-load-retry]');
   if (b) { b.addEventListener('click', () => route()); b.focus({ preventScroll: true }); }
+  el.querySelector('[data-load-home]')?.addEventListener('click', () => { location.hash = '#/'; });
 }
 /** Charge la vue puis l'ouvre, sauf si l'utilisateur a navigué ailleurs entre-temps ; un échec de chargement s'affiche. */
 function open(load, run) {

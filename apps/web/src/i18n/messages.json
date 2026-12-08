@@ -12617,6 +12617,7 @@
   "src/ui/addonFiche.js",
   "src/ui/fragments.js",
   "src/ui/retro.js",
+  "src/ui/router.js",
   "src/ui/stats.js",
   "src/ui/taste.js"
  ],
