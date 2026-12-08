@@ -80,8 +80,8 @@ function sizeOf(t: string, hints: Record<string, unknown>): number | undefined {
   if (typeof hints.videoSize === 'number' && hints.videoSize > 0) return hints.videoSize;
   const m = /(\d+(?:[.,]\d+)?)\s*(tb|to|gb|go|mb|mo)\b/i.exec(t);
   if (!m) return undefined;
-  const n = Number(m[1].replace(',', '.'));
-  const unit = m[2].toLowerCase();
+  const n = Number((m[1] ?? '').replace(',', '.'));
+  const unit = (m[2] ?? '').toLowerCase();
   const mult = unit === 'tb' || unit === 'to' ? 1e12 : unit === 'gb' || unit === 'go' ? 1e9 : 1e6;
   return Math.round(n * mult);
 }

@@ -108,10 +108,11 @@ export function createRealDebrid(o: RealDebridOptions): DebridProvider {
           if (current.status !== 'downloaded') throw new DebridError('not_ready', 'content');
         }
         const links = Array.isArray(current.links) ? current.links.filter((l): l is string => typeof l === 'string') : [];
-        if (links.length === 0) throw new DebridError('no_file', 'content');
+        const [link] = links;
+        if (link === undefined) throw new DebridError('no_file', 'content');
         const selected = files.filter((f) => isRec(current) && Array.isArray(current.files) && (current.files as Rec[]).some((x) => String(x.id) === f.key && x.selected === 1));
         const chosen = selected.length ? pickFile(selected, hint) : pickFile(files, hint);
-        const un = await call('POST', '/unrestrict/link', new URLSearchParams({ link: links[0] }), signal);
+        const un = await call('POST', '/unrestrict/link', new URLSearchParams({ link }), signal);
         if (!isRec(un) || typeof un.download !== 'string' || !/^https:\/\//i.test(un.download)) throw new DebridError('invalid_response', 'transient');
         // Un lien débloqué reste valable : le torrent n'a plus à rester au compte.
         void dropTorrent(id);

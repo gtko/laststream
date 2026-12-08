@@ -141,7 +141,9 @@ function startDeviceFetch(key: string, targets: readonly DeviceTarget[], now = D
 
 /** Fiche d'une source déjà connue (relance d'un épisode, ODY-206) : mêmes capacités web que dans `fetchSources`, sans contrôle du cache débrideur. */
 export function viewFromStream(stream: Stream): SourceView {
-  return withWebPlayback(toSourceViews([stream]), inShell() ? null : browserCaps(), { appAudio: false })[0];
+  const [view] = withWebPlayback(toSourceViews([stream]), inShell() ? null : browserCaps(), { appAudio: false });
+  if (!view) throw new Error('source_view');
+  return view;
 }
 
 /** Liste faite des seuls fichiers des serveurs de l'utilisateur (lastAddon injoignable, titre sans IMDb, film pas encore sorti). */
