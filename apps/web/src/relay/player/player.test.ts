@@ -98,16 +98,16 @@ describe('GuestPlayer : volume et sourdine', () => {
     expect(player.getVolume()).toBe(1);
     player.setVolume(0.4);
     expect(player.getVolume()).toBe(0.4);
-    expect(localStorage.getItem('lastream-party-volume')).toBe('0.4');
+    expect(localStorage.getItem('laststream.partyVolume')).toBe('0.4');
     player.setVolume(3);
     expect(player.getVolume()).toBe(1);
     player.destroy();
   });
 
   it('relit le volume mémorisé à la création ; une valeur illisible donne le plein volume', () => {
-    localStorage.setItem('lastream-party-volume', '0.25');
+    localStorage.setItem('laststream.partyVolume', '0.25');
     expect(new GuestPlayer({ env: env(true) }).getVolume()).toBe(0.25);
-    localStorage.setItem('lastream-party-volume', 'n/a');
+    localStorage.setItem('laststream.partyVolume', 'n/a');
     expect(new GuestPlayer({ env: env(true) }).getVolume()).toBe(1);
   });
 

@@ -1,12 +1,9 @@
-import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
 import { fetchBytes, type FetchFn, isRecord, SourceError } from '../sources/http.js';
 
 /** Liste Fribb (anime-lists, version mini) : correspondances anime ↔ IMDb / TVDB / TMDB et saison. */
 export const FRIBB_ANIME_LIST_URL = 'https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-mini.json';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const LIST_MAX_AGE_MS = DAY_MS;
 const DEFAULT_MEMORY_TTL_MS = DAY_MS;
 const DEFAULT_RETRY_AFTER_MS = 10 * 60 * 1000;
 const DEFAULT_TIMEOUT_MS = 10_000;
@@ -125,62 +122,16 @@ function indexByImdb(entries: readonly AnimeEntry[]): Index {
   return index;
 }
 
-/** Contenu d'un fichier de cache, ou undefined si absent, illisible, ou plus vieux que maxAgeMs. */
-async function readCacheFile(file: string, now: number, maxAgeMs?: number): Promise<string | undefined> {
-  try {
-    if (maxAgeMs !== undefined) {
-      const info = await stat(file);
-      if (now - info.mtimeMs >= maxAgeMs) return undefined;
-    }
-    return await readFile(file, 'utf8');
-  } catch {
-    return undefined;
-  }
-}
-
-/** Écriture atomique (fichier temporaire puis renommage). Le cache disque est facultatif : erreurs ignorées. */
-async function writeCacheFile(file: string, text: string): Promise<void> {
-  try {
-    await mkdir(dirname(file), { recursive: true });
-    const temporary = `${file}.tmp`;
-    await writeFile(temporary, text, 'utf8');
-    await rename(temporary, file);
-  } catch {
-    // Pas de cache disque : la liste reste utilisable en mémoire.
-  }
-}
-
-function tryParseList(text: string | undefined): AnimeEntry[] | undefined {
-  if (text === undefined) return undefined;
-  try {
-    return parseFribbList(JSON.parse(text));
-  } catch {
-    return undefined;
-  }
-}
-
 export interface FribbListOptions {
   fetch?: FetchFn;
-  /** Fichier de cache disque. Frais (< 24 h) : lu sans réseau. Réseau en panne : le cache périmé sert de repli. */
-  cacheFile?: string;
   timeoutMs?: number;
-  now?: () => number;
 }
 
 /**
- * Charge la liste Fribb. Ordre : cache disque frais, puis téléchargement (corps borné, redirections revalidées),
- * puis cache disque périmé si le téléchargement échoue. Lève SourceError si aucune source n'est utilisable.
- * Les URL et messages d'erreur ne sont jamais exposés.
+ * Télécharge la liste Fribb (corps borné, redirections revalidées). La garder en mémoire revient à AnimeMapper (ttlMs).
+ * Lève SourceError si elle est indisponible. Les URL et messages d'erreur ne sont jamais exposés.
  */
 export async function fetchFribbList(opts: FribbListOptions = {}): Promise<AnimeEntry[]> {
-  const now = opts.now ?? Date.now;
-  const cacheFile = opts.cacheFile;
-
-  if (cacheFile !== undefined) {
-    const fresh = tryParseList(await readCacheFile(cacheFile, now(), LIST_MAX_AGE_MS));
-    if (fresh !== undefined) return fresh;
-  }
-
   try {
     const result = await fetchBytes(
       opts.fetch ?? fetch,
@@ -190,15 +141,8 @@ export async function fetchFribbList(opts: FribbListOptions = {}): Promise<Anime
       { maxBytes: LIST_MAX_BYTES },
     );
     if (!result.ok) throw new SourceError(`liste anime indisponible (HTTP ${result.status})`);
-    const text = new TextDecoder('utf-8').decode(result.bytes);
-    const entries = parseFribbList(JSON.parse(text));
-    if (cacheFile !== undefined) await writeCacheFile(cacheFile, text);
-    return entries;
+    return parseFribbList(JSON.parse(new TextDecoder('utf-8').decode(result.bytes)));
   } catch (err) {
-    if (cacheFile !== undefined) {
-      const stale = tryParseList(await readCacheFile(cacheFile, now()));
-      if (stale !== undefined) return stale;
-    }
     if (err instanceof SourceError) throw err;
     throw new SourceError('liste anime indisponible');
   }

@@ -1,5 +1,5 @@
-import { createAutoDetector } from '../../lt/detect/index.js';
-import { ThumbService } from '../../lt/thumbs/index.js';
+import { createAutoDetector } from './media/detect/index.js';
+import { ThumbService } from './media/thumbs/index.js';
 import type { LocalMedia } from '../types.js';
 
 /** ffmpeg local (miniatures, détection des segments de saut) : processus enfants et disque, propres à Node. */
