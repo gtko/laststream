@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.161 – 2026-12-08
+
+- Page en erreur : revenir à l’accueil (#201) — @gtko
+- Hexagonal côté core : plus d'appel réseau ni de Hono hors des adaptateurs (9 → 0) (#193) — @gtko
+
 ## v1.0.160 – 2026-12-08
 
 - Typage durci : karaoke/ (144 → 0 erreurs strictes) (#200) — @gtko
