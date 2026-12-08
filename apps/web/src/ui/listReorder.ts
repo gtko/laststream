@@ -110,7 +110,7 @@ function flip(c: HTMLElement, from: DOMRect): void {
 }
 
 /** Place la case `cell` à l'indice `to` parmi les cases, en animant les voisines. */
-export function moveCell(grid: HTMLElement, cell: HTMLElement, to: number): boolean {
+function moveCell(grid: HTMLElement, cell: HTMLElement, to: number): boolean {
   const cells = cellsOf(grid);
   const from = cells.indexOf(cell);
   const target = cells[to];
