@@ -59,7 +59,7 @@ function parseChapters(b: Uint8Array): FileChapter[] {
   if (!pick) return [];
   const list = [...pick.chapters].sort((x, y) => x.start - y.start);
   // Fin absente : début du chapitre suivant.
-  return list.map((c, i) => ({ ...c, end: c.end ?? (list[i + 1] ? list[i + 1].start : null) }));
+  return list.map((c, i) => ({ ...c, end: c.end ?? list[i + 1]?.start ?? null }));
 }
 
 /** Chapitres d'un MKV / WebM ; [] si le fichier n'en a pas ou n'est pas un Matroska. */
@@ -118,7 +118,7 @@ export async function readMkvChapters(src: ByteSource, signal?: AbortSignal): Pr
     }
     off = h.data + h.size;
   }
-  if (chaptersAt < 0 && seekTargets.length) chaptersAt = seekTargets[0];
+  if (chaptersAt < 0) chaptersAt = seekTargets[0] ?? -1;
   if (chaptersAt < 0) return [];
   const h = await header(chaptersAt);
   if (h === null || h.id !== ID.Chapters) return [];

@@ -70,6 +70,7 @@ import './ui/ctxmenu.js';
 import './ui/hover.js';
 import './ui/follows.js';
 import './ui/rate.js';
+import './ui/vfWatch';
 import './ui/calendar.js';
 import './ui/sources-ui.js';
 import { announceShellReady } from './player/shell';

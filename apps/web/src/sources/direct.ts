@@ -38,7 +38,7 @@ function audioCodecOf(info: LastStreamInfo | null, text: string): string | null 
 
 function containerOf(name: string): string {
   const m = /\.([a-z0-9]{2,4})(?:\?|#|$)/i.exec(name.trim());
-  return m ? m[1].toLowerCase() : '';
+  return (m?.[1] ?? '').toLowerCase();
 }
 
 function channelsOf(info: LastStreamInfo | null, text: string): number | null {

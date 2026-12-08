@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.0.166 – 2026-12-08
+
+- Typage durci : downloads/ (13 erreurs strictes → 0) (#210) — @gtko
+- Typage durci : mediaServers/ (16 erreurs strictes → 0) (#209) — @gtko
+
+## v1.0.165 – 2026-12-08
+
+- Typage durci : sources/ (26 erreurs strictes → 0) (#207) — @gtko
+
+## v1.0.164 – 2026-12-08
+
+- Typage durci : thumbs/ (65 → 0 erreurs strictes) (#205) — @gtko
+
 ## v1.0.163 – 2026-12-08
 
 - Typage durci : faces/, fichiers purs (54 erreurs strictes en moins) (#204) — @gtko

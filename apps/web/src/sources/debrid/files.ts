@@ -46,6 +46,8 @@ const largest = (files: readonly FlatFile[]): FlatFile => files.reduce((best, f)
  * Choisit le fichier vidéo. Ordre : nom attendu, taille attendue, épisode demandé, index Stremio (seulement si sa taille
  * correspond), puis le plus gros fichier vidéo. Lève `no_file` (content) si rien ne convient.
  */
+const soleOf = <T>(list: readonly T[]): T | undefined => (list.length === 1 ? list[0] : undefined);
+
 export function pickFile(files: readonly FlatFile[], hint: FileHint): FlatFile {
   const videos = files.filter((f) => isVideo(f.name));
   if (videos.length === 0) throw new DebridError('no_file', 'content');
@@ -59,7 +61,8 @@ export function pickFile(files: readonly FlatFile[], hint: FileHint): FlatFile {
   let candidates = videos;
   if (size !== undefined && size > 0) {
     const sized = videos.filter((f) => f.size === size);
-    if (sized.length === 1) return sized[0];
+    const only = soleOf(sized);
+    if (only) return only;
     if (sized.length > 1) candidates = sized;
   }
   if (season !== undefined && episode !== undefined) {
@@ -68,9 +71,7 @@ export function pickFile(files: readonly FlatFile[], hint: FileHint): FlatFile {
     // Pack de plusieurs vidéos sans l'épisode demandé : le plus gros fichier serait un autre épisode.
     if (candidates.length > 1) throw new DebridError('no_file', 'content');
   }
-  if (fileIdx !== undefined && size !== undefined && fileIdx >= 0 && fileIdx < files.length) {
-    const indexed = files[fileIdx];
-    if (isVideo(indexed.name) && indexed.size === size) return indexed;
-  }
+  const indexed = files[fileIdx ?? -1];
+  if (indexed && isVideo(indexed.name) && indexed.size === size) return indexed;
   return largest(candidates);
 }

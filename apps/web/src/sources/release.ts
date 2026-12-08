@@ -85,7 +85,7 @@ export interface ReleaseGroup {
  * d'un groupe est `prefer(members)` si elle en renvoie une, sinon le premier membre.
  */
 export function groupReleases(views: readonly SourceView[], prefer?: (members: SourceView[]) => SourceView | undefined): ReleaseGroup[] {
-  const groups: SourceView[][] = [];
+  const groups: [SourceView, ...SourceView[]][] = [];
   for (const v of views) {
     const g = groups.find((members) => members.some((m) => sameRelease(m, v)));
     if (g) g.push(v); else groups.push([v]);

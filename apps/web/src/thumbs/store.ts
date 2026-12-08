@@ -36,7 +36,7 @@ export interface SourceRef {
 export function stableSourceId(ref: SourceRef): string | null {
   const hash = typeof ref.infoHash === 'string' ? ref.infoHash.trim().toLowerCase() : '';
   if (hash !== '') return `ih:${hash}:${Number.isInteger(ref.fileIdx) ? ref.fileIdx : ''}`;
-  if (typeof ref.url === 'string' && ref.url !== '') return `url:${hashText(ref.url.split(/[?#]/)[0])}`;
+  if (typeof ref.url === 'string' && ref.url !== '') return `url:${hashText(ref.url.split(/[?#]/)[0] ?? '')}`;
   return null;
 }
 
