@@ -1,5 +1,5 @@
-import type { AutoKind } from '../../user/skip-segments.js';
-import { isRecord } from '../../sources/http.js';
+import type { AutoKind } from '../../../../user/skip-segments.js';
+import { isRecord } from '../../../../sources/http.js';
 import { runProcess } from './proc.js';
 import type { MediaTools } from './tools.js';
 

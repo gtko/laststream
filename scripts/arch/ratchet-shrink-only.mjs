@@ -24,7 +24,15 @@ try {
   process.exit(0);
 }
 const after = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, FILE), 'utf8'));
-const violations = findRatchetLoosening(before, after);
+// Fichiers déplacés (git mv) : leurs exceptions et planchers suivent le nouveau chemin.
+const renames = new Map(
+  execFileSync('git', ['diff', '-M', '--name-status', '--diff-filter=R', `${baseRef}...HEAD`], { cwd: REPO_ROOT, encoding: 'utf8' })
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => line.split('\t'))
+    .map(([, from, to]) => [from, to]),
+);
+const violations = findRatchetLoosening(before, after, renames);
 if (violations.length > 0) {
   console.error(`::error::${FILE} ne peut que rétrécir. Corriger le code au lieu d'ajouter une exception :`);
   for (const v of violations) console.error(`  ${v}`);

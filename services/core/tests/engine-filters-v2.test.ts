@@ -15,8 +15,8 @@ describe('filterCandidates : compatibilité', () => {
       cand({ raw: { title: 'Movie.2024.1080p.WEB-DL.DDP5.1.HEVC' } }),
       cand({ parsed: { resolution: '720p' }, raw: { title: 'Movie.2024.720p.BluRay' } }),
     ];
-    expect(titles(filterCandidates(input, config))).toEqual(titles(filterCandidates(input, config, undefined)));
-    expect(titles(filterCandidates(input, config))).toEqual(['Movie.2024.1080p.WEB-DL.DDP5.1.HEVC', 'Movie.2024.720p.BluRay']);
+    expect(titles(filterCandidates(input, config, undefined, Date.now()))).toEqual(titles(filterCandidates(input, config, undefined, Date.now())));
+    expect(titles(filterCandidates(input, config, undefined, Date.now()))).toEqual(['Movie.2024.1080p.WEB-DL.DDP5.1.HEVC', 'Movie.2024.720p.BluRay']);
   });
 });
 
@@ -26,7 +26,7 @@ describe('filterCandidates : limite d\'âge', () => {
   it('avec une limite, garde la certification égale ou inférieure à la limite', () => {
     const config = cfg({ filters: { ageLimit: 12 } });
     const keep = (certificationFr: ContentMeta['certificationFr']) =>
-      filterCandidates(candidates, config, { certificationFr }).length === 1;
+      filterCandidates(candidates, config, { certificationFr }, Date.now()).length === 1;
     expect(keep(0)).toBe(true);
     expect(keep(10)).toBe(true);
     expect(keep(12)).toBe(true);
@@ -36,15 +36,15 @@ describe('filterCandidates : limite d\'âge', () => {
 
   it('exclut un titre sans certification FR connue quand une limite est active', () => {
     const config = cfg({ filters: { ageLimit: 18 } });
-    expect(filterCandidates(candidates, config, {})).toEqual([]);
-    expect(filterCandidates(candidates, config, { certificationFr: 'none' })).toEqual([]);
-    expect(filterCandidates(candidates, config)).toEqual([]);
+    expect(filterCandidates(candidates, config, {}, Date.now())).toEqual([]);
+    expect(filterCandidates(candidates, config, { certificationFr: 'none' }, Date.now())).toEqual([]);
+    expect(filterCandidates(candidates, config, undefined, Date.now())).toEqual([]);
   });
 
   it('sans limite (none), garde tout, certification connue ou non', () => {
     const config = cfg({ filters: { ageLimit: 'none' } });
-    expect(filterCandidates(candidates, config)).toHaveLength(1);
-    expect(filterCandidates(candidates, config, { certificationFr: 18 })).toHaveLength(1);
+    expect(filterCandidates(candidates, config, undefined, Date.now())).toHaveLength(1);
+    expect(filterCandidates(candidates, config, { certificationFr: 18 }, Date.now())).toHaveLength(1);
   });
 });
 
@@ -54,15 +54,15 @@ describe('filterCandidates : sortie non publiée', () => {
   it('masque une date de sortie future par défaut, garde une date passée ou inconnue', () => {
     const config = cfg({});
     expect(config.filters.hideUnreleased).toBe(true);
-    expect(filterCandidates(candidates, config, { releaseDate: '2999-01-01' })).toEqual([]);
-    expect(filterCandidates(candidates, config, { releaseDate: '2000-01-01' })).toHaveLength(1);
-    expect(filterCandidates(candidates, config, {})).toHaveLength(1);
-    expect(filterCandidates(candidates, config, { releaseDate: 'pas-une-date' })).toHaveLength(1);
+    expect(filterCandidates(candidates, config, { releaseDate: '2999-01-01' }, Date.now())).toEqual([]);
+    expect(filterCandidates(candidates, config, { releaseDate: '2000-01-01' }, Date.now())).toHaveLength(1);
+    expect(filterCandidates(candidates, config, {}, Date.now())).toHaveLength(1);
+    expect(filterCandidates(candidates, config, { releaseDate: 'pas-une-date' }, Date.now())).toHaveLength(1);
   });
 
   it('garde les sorties futures quand hideUnreleased est désactivé', () => {
     const config = cfg({ filters: { hideUnreleased: false } });
-    expect(filterCandidates(candidates, config, { releaseDate: '2999-01-01' })).toHaveLength(1);
+    expect(filterCandidates(candidates, config, { releaseDate: '2999-01-01' }, Date.now())).toHaveLength(1);
   });
 });
 
@@ -76,7 +76,7 @@ describe('filterCandidates : qualités autorisées', () => {
         cand({ parsed: { source: 'WEBRip' }, raw: { title: 'webrip' } }),
         cand({ parsed: { source: 'unknown' }, raw: { title: 'unk' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['bluray', 'webdl']);
   });
@@ -89,7 +89,7 @@ describe('filterCandidates : qualités autorisées', () => {
         cand({ parsed: { source: 'TS' }, raw: { title: 'ts' } }),
         cand({ parsed: { source: 'REMUX' }, raw: { title: 'remux' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['remux']);
   });
@@ -116,11 +116,11 @@ describe('filterCandidates : débit', () => {
   const meta: ContentMeta = { runtimeSeconds: HOUR_SECONDS };
 
   it('applique le minimum et le maximum avec la durée réelle', () => {
-    expect(titles(filterCandidates(candidates, cfg({ filters: { bitrate: { minMbps: 3 } } }), meta))).toEqual([
+    expect(titles(filterCandidates(candidates, cfg({ filters: { bitrate: { minMbps: 3 } } }), meta, Date.now()))).toEqual([
       'four-mbps',
       'size-unknown',
     ]);
-    expect(titles(filterCandidates(candidates, cfg({ filters: { bitrate: { maxMbps: 3 } } }), meta))).toEqual([
+    expect(titles(filterCandidates(candidates, cfg({ filters: { bitrate: { maxMbps: 3 } } }), meta, Date.now()))).toEqual([
       'two-mbps',
       'size-unknown',
     ]);
@@ -128,7 +128,7 @@ describe('filterCandidates : débit', () => {
 
   it('est ignoré sans durée réelle connue', () => {
     const config = cfg({ filters: { bitrate: { minMbps: 3 } } });
-    expect(titles(filterCandidates(candidates, config))).toEqual(['two-mbps', 'four-mbps', 'size-unknown']);
+    expect(titles(filterCandidates(candidates, config, undefined, Date.now()))).toEqual(['two-mbps', 'four-mbps', 'size-unknown']);
   });
 });
 
@@ -168,13 +168,13 @@ describe('filterCandidates : 3D', () => {
         cand({ raw: { title: 'Movie.2024.HOU.1080p' } }),
         cand({ raw: { title: 'Movie.2024.1080p.WEB' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['Movie.2024.1080p.WEB']);
   });
 
   it('garde les flux 3D si allow3d est vrai', () => {
-    const result = filterCandidates([cand({ raw: { title: 'Movie.2024.3D.HSBS' } })], cfg({ filters: { allow3d: true } }));
+    const result = filterCandidates([cand({ raw: { title: 'Movie.2024.3D.HSBS' } })], cfg({ filters: { allow3d: true } }), undefined, Date.now());
     expect(result).toHaveLength(1);
   });
 });
@@ -189,7 +189,7 @@ describe('filterCandidates : mots interdits', () => {
         cand({ raw: { title: 'Movie.YTSArchive.1080p' } }),
         cand({ raw: { title: 'Movie.DualAudioless.1080p' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['Movie.YTSArchive.1080p', 'Movie.DualAudioless.1080p']);
   });
@@ -202,8 +202,8 @@ describe('filterCandidates : liens directs vérifiés', () => {
     const torrent = cand({ raw: { title: 'torrent' } });
     const input = [direct, verified, torrent];
 
-    expect(titles(filterCandidates(input, cfg({})))).toEqual(['direct-raw', 'direct-ok', 'torrent']);
-    expect(titles(filterCandidates(input, cfg({ filters: { directVerifiedOnly: true } })))).toEqual(['direct-ok', 'torrent']);
+    expect(titles(filterCandidates(input, cfg({}), undefined, Date.now()))).toEqual(['direct-raw', 'direct-ok', 'torrent']);
+    expect(titles(filterCandidates(input, cfg({ filters: { directVerifiedOnly: true } }), undefined, Date.now()))).toEqual(['direct-ok', 'torrent']);
   });
 });
 
@@ -215,20 +215,20 @@ describe('filterCandidates : canaux audio', () => {
     const config = cfg({ audio: { multichannel: 'require5_1' } });
     const result = filterCandidates(
       [withChannels('5.1', 'a51'), withChannels('7.1', 'a71'), withChannels('2.0', 'a20'), withChannels(undefined, 'anone')],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['a51', 'a71']);
   });
 
   it('require7_1 ne garde que le 7.1', () => {
     const config = cfg({ audio: { multichannel: 'require7_1' } });
-    const result = filterCandidates([withChannels('5.1', 'a51'), withChannels('7.1', 'a71')], config);
+    const result = filterCandidates([withChannels('5.1', 'a51'), withChannels('7.1', 'a71')], config, undefined, Date.now());
     expect(titles(result)).toEqual(['a71']);
   });
 
   it('prefer5_1 n\'exclut rien', () => {
     const config = cfg({ audio: { multichannel: 'prefer5_1' } });
-    const result = filterCandidates([withChannels('2.0', 'a20'), withChannels(undefined, 'anone')], config);
+    const result = filterCandidates([withChannels('2.0', 'a20'), withChannels(undefined, 'anone')], config, undefined, Date.now());
     expect(titles(result)).toEqual(['a20', 'anone']);
   });
 });
@@ -242,7 +242,7 @@ describe('filterCandidates : Atmos', () => {
         cand({ parsed: { audio: ['AAC'] }, raw: { title: 'Movie.Atmos.1080p' } }),
         cand({ parsed: { audio: ['DDP'] }, raw: { title: 'plain' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['with-atmos', 'Movie.Atmos.1080p']);
   });
@@ -260,14 +260,14 @@ describe('filterCandidates : formats audio non supportés', () => {
         cand({ parsed: { audio: ['DTS'] }, raw: { title: 'plain-dts' } }),
         cand({ parsed: { audio: ['AAC'] }, raw: { title: 'Movie.DTS-HD.MA.1080p' } }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['plain-dts']);
   });
 
   it('mode deprioritize ne retire rien (le déclassement est testé dans le classement)', () => {
     const config = cfg({ audio: { unsupportedFormats: ['TrueHD'], unsupportedMode: 'deprioritize' } });
-    const result = filterCandidates([cand({ parsed: { audio: ['TrueHD'] }, raw: { title: 'truehd' } })], config);
+    const result = filterCandidates([cand({ parsed: { audio: ['TrueHD'] }, raw: { title: 'truehd' } })], config, undefined, Date.now());
     expect(titles(result)).toEqual(['truehd']);
   });
 });
@@ -279,14 +279,14 @@ describe('filterCandidates : langues vérifiées seulement', () => {
   });
 
   it('exclut un flux non sondé même si son titre annonce le français', () => {
-    const result = filterCandidates([cand({ parsed: { languages: ['fr'] }, raw: { title: 'unprobed' } })], strict);
+    const result = filterCandidates([cand({ parsed: { languages: ['fr'] }, raw: { title: 'unprobed' } })], strict, undefined, Date.now());
     expect(result).toEqual([]);
   });
 
   it('garde un flux dont la langue préférée est vérifiée par sonde', () => {
     const result = filterCandidates(
       [cand({ parsed: { languages: ['fr'] }, raw: { title: 'probed-fr' }, verifiedLanguages: ['fr'] })],
-      strict,
+      strict, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['probed-fr']);
   });
@@ -294,7 +294,7 @@ describe('filterCandidates : langues vérifiées seulement', () => {
   it('n\'accepte pas une langue préférée annoncée mais non vérifiée par sonde', () => {
     const result = filterCandidates(
       [cand({ parsed: { languages: ['fr'] }, raw: { title: 'claims-fr' }, verifiedLanguages: ['en'] })],
-      strict,
+      strict, undefined, Date.now(),
     );
     expect(result).toEqual([]);
   });
@@ -302,14 +302,14 @@ describe('filterCandidates : langues vérifiées seulement', () => {
   it('une piste multi vérifiée compte comme français', () => {
     const result = filterCandidates(
       [cand({ parsed: { languages: ['multi'] }, raw: { title: 'multi' }, verifiedLanguages: ['multi'] })],
-      strict,
+      strict, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['multi']);
   });
 
   it('sans l\'option, un flux non sondé est gardé', () => {
     const config = cfg({ languages: { preferred: ['fr'], acceptVostfr: false, fallbackToOthers: false } });
-    expect(titles(filterCandidates([cand({ parsed: { languages: ['fr'] }, raw: { title: 'unprobed' } })], config))).toEqual([
+    expect(titles(filterCandidates([cand({ parsed: { languages: ['fr'] }, raw: { title: 'unprobed' } })], config, undefined, Date.now()))).toEqual([
       'unprobed',
     ]);
   });
@@ -321,7 +321,7 @@ describe('filterCandidates : langues vérifiées seulement', () => {
         cand({ parsed: { languages: ['en'] }, raw: { title: 'en-unprobed' } }),
         cand({ parsed: { languages: ['en'] }, raw: { title: 'en-probed' }, verifiedLanguages: ['en'] }),
       ],
-      config,
+      config, undefined, Date.now(),
     );
     expect(titles(result)).toEqual(['en-probed']);
     expect(result[0]?.languageFallback).toBe(true);
@@ -342,7 +342,7 @@ describe('filterCandidates : réglages cumulés', () => {
         cand({ parsed: { source: 'BluRay', sizeBytes: 20 * GB }, raw: { title: 'too-big' } }),
       ],
       config,
-      meta,
+      meta, Date.now(),
     );
     expect(titles(result)).toEqual(['ok']);
   });
@@ -359,20 +359,20 @@ describe('filterCandidates : sortie du jour au fuseau de diffusion', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-18T10:00:00Z'));
     const episode: ContentMeta = { releaseDate: '2026-11-01', releaseWindowDays: 14 };
-    expect(filterCandidates(candidates, cfg({}), episode)).toHaveLength(1);
-    expect(filterCandidates(candidates, cfg({}), { ...episode, releaseDate: '2026-11-02' })).toEqual([]);
+    expect(filterCandidates(candidates, cfg({}), episode, Date.now())).toHaveLength(1);
+    expect(filterCandidates(candidates, cfg({}), { ...episode, releaseDate: '2026-11-02' }, Date.now())).toEqual([]);
   });
 
   it('film : sans fenêtre, une sortie à venir reste masquée jusqu’à son jour', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-18T10:00:00Z'));
-    expect(filterCandidates(candidates, cfg({}), { releaseDate: '2026-10-19' })).toEqual([]);
-    expect(filterCandidates(candidates, cfg({}), { releaseDate: '2026-10-18' })).toHaveLength(1);
+    expect(filterCandidates(candidates, cfg({}), { releaseDate: '2026-10-19' }, Date.now())).toEqual([]);
+    expect(filterCandidates(candidates, cfg({}), { releaseDate: '2026-10-18' }, Date.now())).toHaveLength(1);
   });
 
   it('épisode diffusé aujourd’hui à Paris (01 h 03 le 19, 23 h 03 UTC la veille) : gardé', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-18T23:03:00Z'));
-    expect(filterCandidates(candidates, cfg({}), { releaseDate: '2026-10-19' })).toHaveLength(1);
+    expect(filterCandidates(candidates, cfg({}), { releaseDate: '2026-10-19' }, Date.now())).toHaveLength(1);
   });
 });

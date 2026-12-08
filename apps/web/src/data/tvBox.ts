@@ -237,8 +237,8 @@ export function activeChannels(lists: readonly BoxList[]): BoxChannel[] {
 
 export const newListId = (): string => `pl${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 
-const BOX_KEY = 'ls_tv_boxes';
-const BOX_QUALITY_KEY = 'ls_tv_box_quality';
+const BOX_KEY = 'laststream.tvBoxes';
+const BOX_QUALITY_KEY = 'laststream.tvBoxQuality';
 
 export function loadLists(): BoxList[] {
   try {
