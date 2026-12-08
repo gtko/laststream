@@ -168,7 +168,7 @@ export async function indexFolder(files: readonly ScannedFile[], nfos: Record<st
   // 4 fichiers à la fois : les recherches TMDB passent par lastAddon, qui a ses propres limites.
   let next = 0;
   const sorted = [...files].sort((a, b) => a.p.localeCompare(b.p));
-  await Promise.all(Array.from({ length: 4 }, async () => { while (next < sorted.length) await one(sorted[next++]); }));
+  await Promise.all(Array.from({ length: 4 }, async () => { for (let f = sorted[next++]; f; f = sorted[next++]) await one(f); }));
   return { titles: [...byKey.values()], unmatched };
 }
 
@@ -176,8 +176,8 @@ export async function indexFolder(files: readonly ScannedFile[], nfos: Record<st
 export function tmdbRefOf(raw: unknown, type: 'movie' | 'tv' = 'movie'): string {
   const v = String(raw ?? '').trim();
   const m = /themoviedb\.org\/(movie|tv)\/(\d+)/i.exec(v);
-  if (m) return m[1].toLowerCase() + ':' + m[2];
+  if (m) return (m[1] ?? '').toLowerCase() + ':' + m[2];
   const k = /^(movie|tv|film|serie|série)\s*[:/ ]\s*(\d+)$/i.exec(v);
-  if (k) return (/^(tv|serie|série)$/i.test(k[1]) ? 'tv' : 'movie') + ':' + k[2];
+  if (k) return (/^(tv|serie|série)$/i.test(k[1] ?? '') ? 'tv' : 'movie') + ':' + k[2];
   return /^\d+$/.test(v) ? type + ':' + v : '';
 }

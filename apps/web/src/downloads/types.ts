@@ -31,7 +31,7 @@ export class DownloadError extends Error {
   constructor(
     readonly code: DownloadErrorCode,
     readonly retryable: boolean,
-    readonly cause?: unknown,
+    override readonly cause?: unknown,
   ) {
     // Le message ne contient jamais d'URL : seulement le code.
     super(code);

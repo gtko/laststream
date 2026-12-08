@@ -59,8 +59,8 @@ const MIME: Record<string, string> = {
 
 /** Extension en minuscules d'un nom de fichier (sans requête ni fragment), ou chaîne vide. */
 export function extensionOf(name: string): string {
-  const m = /\.([a-z0-9]{2,5})$/i.exec(name.split('?')[0].split('#')[0]);
-  return m ? m[1].toLowerCase() : '';
+  const m = /\.([a-z0-9]{2,5})$/i.exec(name.replace(/[?#].*$/s, ''));
+  return (m?.[1] ?? '').toLowerCase();
 }
 
 const containerOf = (item: DownloadItem): string => {
