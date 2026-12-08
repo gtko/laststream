@@ -3,21 +3,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 /** Notifications push (LAST-1701) : abonnement de l'appareil pour un profil, côté navigateur (Web Push). */
 
 const calls: Array<{ path: string; method: string; body?: unknown }> = [];
-let server: { web: { publicKey: string } | null; fcm: null } = { web: { publicKey: 'BAAA' }, fcm: null };
+let server: { web: { publicKey: string } | null; fcm: { projectId: string; appId: string; apiKey: string; senderId: string } | null } = { web: { publicKey: 'BAAA' }, fcm: null };
+/** Réponses du serveur à varier par test : chemin (fin) en échec, résultat de l'essai, sujets retrouvés. */
+const reply = { failing: null as string | null, test: 'ok' as string, topics: ['recap'] as string[] | null };
 
 vi.mock('../src/data/userApi', () => ({
   call: vi.fn(async (path: string, o: { method?: string; body?: unknown } = {}) => {
     calls.push({ path, method: o.method ?? 'GET', body: o.body });
+    if (reply.failing !== null && path.endsWith(reply.failing)) throw new Error('hors ligne');
     if (path.endsWith('/push') && (o.method ?? 'GET') === 'GET') return server;
-    if (path.endsWith('/lookup')) return { topics: ['recap'] };
-    if (path.endsWith('/test')) return { result: 'ok' };
+    if (path.endsWith('/lookup')) return { topics: reply.topics };
+    if (path.endsWith('/test')) return { result: reply.test };
     return { topics: ['recap'] };
   }),
 }));
 
 const sub = {
   endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
-  options: { applicationServerKey: null },
+  options: { applicationServerKey: null as ArrayBuffer | null },
   toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'p'.repeat(87), auth: 'a'.repeat(22) } }),
   unsubscribe: vi.fn(async () => true),
 };
@@ -35,6 +38,8 @@ beforeEach(() => {
   vi.resetModules();
   calls.length = 0;
   current = null;
+  Object.assign(reply, { failing: null, test: 'ok', topics: ['recap'] });
+  sub.options.applicationServerKey = null;
   server = { web: { publicKey: 'BAAA' }, fcm: null };
   localStorage.clear();
   Object.defineProperty(navigator, 'serviceWorker', {
@@ -106,5 +111,108 @@ describe('notifications push du navigateur', () => {
     const push = await import('../src/data/push');
     expect(await push.pushAvailable('p1')).toBe(false);
     expect(await push.enablePush('p1')).toBe('unsupported');
+  });
+});
+
+describe('état, essai et erreurs (navigateur)', () => {
+  it('envoie une notification d’essai et oublie un appareil que le serveur ne connaît plus', async () => {
+    const push = await import('../src/data/push');
+    expect(await push.sendTestPush('p1')).toBe('gone');
+    await push.enablePush('p1');
+    expect(await push.sendTestPush('p1')).toBe('ok');
+    expect(calls.at(-1)).toEqual({ path: '/profiles/p1/push/test', method: 'POST', body: { endpoint: sub.endpoint } });
+    reply.test = 'gone';
+    expect(await push.sendTestPush('p1')).toBe('gone');
+    expect(push.pushOnHere('p1')).toBe(false);
+    reply.failing = '/test';
+    expect(await push.sendTestPush('p1')).toBe('error');
+  });
+
+  it('état réel selon le serveur, repère local hors ligne', async () => {
+    const push = await import('../src/data/push');
+    expect(await push.pushStateHere('p1')).toBe(false);
+    await push.enablePush('p1');
+    expect(await push.pushStateHere('p1')).toBe(true);
+    reply.topics = null;
+    expect(await push.pushStateHere('p1')).toBe(false);
+    expect(push.pushOnHere('p1')).toBe(false);
+    localStorage.setItem('ls.push.on.p1', '1');
+    reply.failing = '/lookup';
+    expect(await push.pushStateHere('p1')).toBe(true);
+  });
+
+  it('refait l’abonnement fait avec une autre clé du serveur', async () => {
+    current = sub;
+    sub.options.applicationServerKey = new Uint8Array([1, 2, 3]).buffer;
+    const push = await import('../src/data/push');
+    expect(await push.enablePush('p1')).toBe(true);
+    expect(sub.unsubscribe).toHaveBeenCalled();
+    expect(pushManager.subscribe).toHaveBeenCalled();
+  });
+
+  it('erreurs : serveur injoignable, refus du navigateur, panne', async () => {
+    let push = await import('../src/data/push');
+    reply.failing = '/push';
+    expect(await push.pushAvailable('p1')).toBe(false);
+    expect(await push.enablePush('p1')).toBe('error');
+    reply.failing = null;
+    pushManager.subscribe.mockRejectedValueOnce(Object.assign(new Error('non'), { name: 'NotAllowedError' }));
+    expect(await push.enablePush('p1')).toBe('denied');
+    pushManager.subscribe.mockRejectedValueOnce(new Error('panne'));
+    expect(await push.enablePush('p1')).toBe('error');
+    vi.resetModules();
+    push = await import('../src/data/push');
+    expect(await push.pushAvailable('p1')).toBe(true);
+  });
+
+  it('renvoi quotidien : appareil désabonné entre-temps, le repère local est retiré', async () => {
+    const push = await import('../src/data/push');
+    localStorage.setItem('ls.push.on.p1', '1');
+    await push.refreshPush('p1');
+    expect(push.pushOnHere('p1')).toBe(false);
+  });
+});
+
+describe('notifications push de l’app Android (FCM)', () => {
+  const native = {
+    register: vi.fn(async () => ({ token: 'fcm-token', granted: true })),
+    token: vi.fn(async (): Promise<{ token: string | null; granted: boolean }> => ({ token: 'fcm-token', granted: true })),
+  };
+  beforeEach(() => {
+    native.register.mockClear();
+    vi.doMock('@capacitor/core', () => ({
+      Capacitor: { isNativePlatform: () => true, isPluginAvailable: (name: string) => name === 'LaststreamPush' },
+      registerPlugin: () => native,
+    }));
+    server = { web: null, fcm: { projectId: 'laststream', appId: 'app', apiKey: 'key', senderId: '1' } };
+  });
+  afterEach(() => {
+    vi.doUnmock('@capacitor/core');
+  });
+
+  it('abonne avec le jeton de l’appareil, puis le retrouve, l’essaie et le retire', async () => {
+    const push = await import('../src/data/push');
+    expect(await push.pushAvailable('p1')).toBe(true);
+    expect(await push.enablePush('p1')).toBe(true);
+    expect(native.register).toHaveBeenCalledWith(server.fcm);
+    expect(calls.find((c) => c.method === 'PUT')?.body).toMatchObject({ kind: 'fcm', endpoint: 'fcm-token', topics: ['recap'] });
+    expect(await push.pushStateHere('p1')).toBe(true);
+    expect(await push.sendTestPush('p1')).toBe('ok');
+    await push.disablePush('p1');
+    expect(calls.at(-1)).toEqual({ path: '/profiles/p1/push/remove', method: 'POST', body: { endpoint: 'fcm-token' } });
+  });
+
+  it('refus du système, serveur sans Firebase, appareil sans jeton', async () => {
+    const push = await import('../src/data/push');
+    native.register.mockResolvedValueOnce({ token: '', granted: false });
+    expect(await push.enablePush('p1')).toBe('denied');
+    native.register.mockRejectedValueOnce(Object.assign(new Error('absent'), { code: 'unavailable' }));
+    expect(await push.enablePush('p1')).toBe('unsupported');
+    server = { web: null, fcm: null };
+    expect(await push.enablePush('p1')).toBe('unavailable');
+    native.token.mockResolvedValueOnce({ token: null, granted: false });
+    expect(await push.sendTestPush('p1')).toBe('gone');
+    native.token.mockRejectedValueOnce(new Error('pont natif'));
+    expect(await push.pushStateHere('p1')).toBe(false);
   });
 });
