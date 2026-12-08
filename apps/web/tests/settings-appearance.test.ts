@@ -305,3 +305,51 @@ describe('ambiances', () => {
     expect(localStorage.getItem('laststream.palette')).toBe('salle');
   });
 });
+
+describe('mes ambiances : éditeur et import', () => {
+  const click = (sel: string) => (page().querySelector(sel) as HTMLElement).click();
+  const setVal = (sel: string, v: string) => {
+    const el = page().querySelector(sel) as HTMLInputElement;
+    el.value = v;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  it('créer une ambiance : aperçu en direct, enregistrée, choisie et visible dans la galerie', () => {
+    click('[data-ap-new]');
+    expect((page().querySelector('[data-ap-editor]') as HTMLElement).hidden).toBe(false);
+    setVal('#ap-ed-name', 'Forêt');
+    setVal('#ap-ed-bg', '#0f1a14');
+    expect(document.getElementById('ls-theme')!.textContent).toContain('--bg:#0f1a14');
+    (page().querySelector('[data-ap-form]') as HTMLFormElement).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(localStorage.getItem('laststream.palette')).toBe('perso-foret');
+    expect(palette('perso-foret').getAttribute('aria-checked')).toBe('true');
+    // Ambiance personnelle choisie : modifier, exporter, partager, supprimer.
+    expect(page().querySelector('[data-ap-export]')).not.toBeNull();
+    click('[data-ap-delete]');
+    expect(palette('perso-foret')).toBeNull();
+    expect(localStorage.getItem('laststream.palette')).toBe('laststream');
+  });
+
+  it('Annuler rend l’ambiance d’avant', () => {
+    click('[data-ap-new]');
+    setVal('#ap-ed-bg', '#203040');
+    click('[data-ap-cancel]');
+    expect(document.getElementById('ls-theme')).toBeNull();
+  });
+
+  it('importer un CSS de thème : l’éditeur s’ouvre avec la palette trouvée', () => {
+    click('[data-ap-import]');
+    (page().querySelector('[data-ap-code]') as HTMLTextAreaElement).value = ':root{--theme-background:#101418;--card-background:#1b222a;--text-color:#e6edf3;--accent-color:#3fa7d6}';
+    click('[data-ap-read]');
+    expect((page().querySelector('#ap-ed-accent') as HTMLInputElement).value).toBe('#3fa7d6');
+    expect(page().querySelector('.set-ap-ed-note')!.textContent).toContain('4 couleurs trouvées');
+    click('[data-ap-cancel]');
+  });
+
+  it('contenu sans couleur : message d’erreur', () => {
+    click('[data-ap-import]');
+    (page().querySelector('[data-ap-code]') as HTMLTextAreaElement).value = 'bonjour';
+    click('[data-ap-read]');
+    expect((page().querySelector('[data-ap-imp-err]') as HTMLElement).hidden).toBe(false);
+  });
+});

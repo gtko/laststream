@@ -109,8 +109,7 @@
 }
 
 /* ---------- Ambiances (thèmes complets) : chaque carte reçoit ses couleurs dans --p-* (style en ligne). ---------- */
-.set-ap-pals { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-@container (max-width: 720px) { .set-ap-pals { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.set-ap-pals { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
 @container (max-width: 460px) { .set-ap-pals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .set-ap-pal {
   position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 44px; padding: 0; overflow: hidden;
@@ -128,10 +127,28 @@
 .set-ap-pal-l { height: 5px; width: 72%; border-radius: 3px; background: var(--p-text); opacity: 0.85; }
 .set-ap-pal-l.is-dim { width: 46%; background: var(--p-dim); opacity: 1; }
 .set-ap-pal-f { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: var(--p-surf); }
-.set-ap-pal-o { flex: none; font-size: 11px; font-weight: 600; color: var(--p-dim); }
+.set-ap-pal .set-ap-th-n { font-size: 12.5px; }
+.set-ap-pal-o { position: absolute; top: 6px; inset-inline-end: 6px; padding: 1px 6px; border-radius: 999px; background: var(--p-bg); font-size: 10.5px; font-weight: 600; color: var(--p-dim); }
 .set-ap-pal .set-ap-ck { border-color: var(--p-dim); color: var(--on-accent); }
 .set-ap-pal .set-ap-ck svg { opacity: 0; }
 .set-ap-pal[aria-checked="true"] .set-ap-ck { border-color: var(--accent); background: var(--accent); }
 .set-ap-pal[aria-checked="true"] .set-ap-ck svg { opacity: 1; }
-.set-ap-credit { margin: -6px 0 4px; font-size: 12.5px; color: var(--dim); }
+.set-ap-credit { margin: 10px 0 0; font-size: 12.5px; color: var(--dim); }
 .set-ap-credit:empty { display: none; }
+
+/* ---------- Mes ambiances : éditeur et import (ui/settings-theme-editor.js) ---------- */
+.set-ap-mine { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.set-ap-del { color: var(--danger); }
+.set-ap-editor, .set-ap-import { padding: 16px; border-radius: 14px; background: var(--surface-low); border: 1px solid var(--line-2); }
+.set-ap-ed, .set-ap-imp { display: flex; flex-direction: column; gap: 14px; }
+.set-ap-ed-note { font-size: 13.5px; color: var(--soft); }
+.set-ap-ed-row { display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+.set-ap-ed-colors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@container (max-width: 460px) { .set-ap-ed-colors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.set-ap-ed-c { display: flex; flex-direction: column; gap: 6px; }
+.set-ap-ed-sw { width: 100%; height: 44px; padding: 3px; border-radius: 10px; border: 1.5px solid var(--input-border); background: var(--surface); cursor: pointer; }
+.set-ap-ed-check { font-size: 13px; color: var(--muted); }
+.set-ap-ed-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.set-ap-file { position: relative; align-self: flex-start; }
+.set-ap-code { width: 100%; min-height: 72px; resize: vertical; font-family: ui-monospace, monospace; font-size: 12.5px; }
+.set-ap-imp .btn-primary { align-self: flex-start; }

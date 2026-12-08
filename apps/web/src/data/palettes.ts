@@ -10,8 +10,8 @@ export const THEME_FORMAT = 'laststream-theme/1';
 export interface PaletteDef {
   id: string;
   name: string;
-  /** « maison » : faite pour Laststream ; sinon licence de la palette d'origine. */
-  origin: 'maison' | 'MIT';
+  /** « maison » : faite pour Laststream ; « perso » : créée ou importée par l'utilisateur ; sinon licence d'origine. */
+  origin: 'maison' | 'MIT' | 'perso';
   /** Auteur et adresse de la palette d'origine (crédit affiché). */
   credit?: string;
   base: 'dark' | 'light';
@@ -139,4 +139,78 @@ export function paletteTokens(p: PaletteDef, accent: string = p.colors.accent): 
 /** Texte sur l'accent : le fond sombre donné tant qu'il tient 4,5:1, sinon blanc. */
 export function onAccent(accent: string, dark = '#0c0b11'): string {
   return contrastRatio(accent, dark) >= 4.5 ? dark : '#ffffff';
+}
+
+// ---------- Ambiances personnelles : validation, fichier .lstheme et code de partage ----------
+
+/** Polices de titre proposées (Google Fonts, licence OFL). Toute autre valeur est ignorée. */
+export const TITLE_FONTS = ['Sora', 'Fraunces', 'Space Grotesk', 'Bricolage Grotesque', 'Outfit', 'DM Serif Display'] as const;
+
+const HEX6 = /^#[0-9a-f]{6}$/i;
+const CODE_PREFIX = 'lstheme1.';
+export const MAX_CUSTOM_PALETTES = 8;
+
+/** Base claire si le fond est clair (luminance relative au-dessus de 0,4). */
+export const baseOf = (bg: string): PaletteDef['base'] => (luminance(bg) > 0.4 ? 'light' : 'dark');
+
+/** Identifiant d'une ambiance personnelle, stable pour un nom donné. */
+export function customId(name: string): string {
+  const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24);
+  return 'perso-' + (slug || 'ambiance');
+}
+
+/**
+ * Ambiance personnelle à partir de données non fiables (fichier, code, réglages du compte) : seules des couleurs
+ * #rrggbb, un nom court et une police de la liste sont gardés. Rien d'autre (pas de CSS, pas d'adresse) n'est lu.
+ */
+export function sanitizePalette(raw: unknown): PaletteDef | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as { name?: unknown; colors?: unknown; fontTitle?: unknown; credit?: unknown };
+  const c = (r.colors ?? {}) as Record<string, unknown>;
+  const pick = (k: string): string | undefined => (typeof c[k] === 'string' && HEX6.test(c[k] as string) ? (c[k] as string).toLowerCase() : undefined);
+  const bg = pick('bg');
+  const surface = pick('surface');
+  const text = pick('text');
+  const accent = pick('accent');
+  if (!bg || !surface || !text || !accent) return null;
+  const name = (typeof r.name === 'string' ? r.name : '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40) || 'Mon ambiance';
+  const font = TITLE_FONTS.find((f) => f === r.fontTitle);
+  const credit = typeof r.credit === 'string' ? r.credit.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 80) : '';
+  return {
+    id: customId(name), name, origin: 'perso', base: baseOf(bg), colors: { bg, surface, text, accent },
+    ...(font ? { fontTitle: font } : {}), ...(credit ? { credit } : {}),
+  };
+}
+
+/** Contenu d'un fichier .lstheme (JSON lisible). */
+export function themeFile(p: PaletteDef): string {
+  const { bg, surface, text, accent } = p.colors;
+  return JSON.stringify({ format: THEME_FORMAT, name: p.name, colors: { bg, surface, text, accent }, ...(p.fontTitle ? { fontTitle: p.fontTitle } : {}) }, null, 2) + '\n';
+}
+
+/** Code de partage compact : « lstheme1. » + JSON en base64url. */
+export function encodeTheme(p: PaletteDef): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(JSON.parse(themeFile(p))));
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return CODE_PREFIX + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/** Lit un code de partage, un lien qui en contient un, ou le texte d'un fichier .lstheme. Invalide : null. */
+export function decodeTheme(input: string): PaletteDef | null {
+  const text = input.trim();
+  try {
+    if (text.startsWith('{')) {
+      const obj = JSON.parse(text) as { format?: unknown };
+      return obj.format === THEME_FORMAT ? sanitizePalette(obj) : null;
+    }
+    const m = /lstheme1\.([A-Za-z0-9_-]{8,4000})/.exec(text);
+    if (!m) return null;
+    const bin = atob(m[1]!.replace(/-/g, '+').replace(/_/g, '/'));
+    const json = new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0)));
+    const obj = JSON.parse(json) as { format?: unknown };
+    return obj.format === THEME_FORMAT ? sanitizePalette(obj) : null;
+  } catch {
+    return null;
+  }
 }

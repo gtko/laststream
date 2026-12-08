@@ -149,6 +149,8 @@ if (isKidProfile()) {
 }
 applyDeviceMode(); // mode TV (ODY-234) : data-device sur <html>
 applyTheme(readTheme()); // après la synchronisation des préférences du profil
+// Lien de partage d'une ambiance (?theme=…) : ajoutée au profil, Réglages > Apparence s'ouvre.
+if (/[?&]theme=lstheme1\./.test(location.search)) void import('./ui/themeLink').then((m) => m.receiveThemeLink());
 // Social (amis, discussions, partage, salon d'attente) : chargé quand l'accueil est affiché, ou au premier usage d'un de ses points d'entrée.
 setSocialNotifier(toast);
 setSocialLoader(() => import('./ui/socialBoot.js').then((m) => m.bootSocial()));

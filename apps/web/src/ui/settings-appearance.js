@@ -3,6 +3,8 @@
 import '../styles/settings-appearance.css'; // chargée avec la page Réglages (hors démarrage)
 import { applyTheme, CUSTOM_THEME_ID, isHexColor, onAccent, PRESETS, readPalette, readTheme, resolveTheme, savePalette, saveTheme } from '../data/theme';
 import { PALETTES, paletteTokens } from '../data/palettes';
+import { readCustomPalettes } from '../data/theme';
+import { customBar, onPalettesChanged } from './settingsThemeEditor';
 import { AA_TEXT, brightenForText, formatRatio, hexToHsl, hslToHex, textContrast } from '../data/color';
 import { isServerMode, pushPrefs } from '../data/auth';
 import { onNavKey } from './events.js';
@@ -59,7 +61,7 @@ function paletteCard(p, on) {
   const vars = '--p-bg:' + k['--bg'] + ';--p-surf:' + k['--surface'] + ';--p-text:' + k['--text'] + ';--p-dim:' + k['--dim'] + ';--p-acc:' + k['--accent'];
   return '<button type="button" class="set-ap-pal" role="radio" aria-checked="' + on + '" tabindex="' + (on ? '0' : '-1') + '" data-set-palette="' + esc(p.id) + '" style="' + vars + '">' +
     '<span class="set-ap-pal-scr" aria-hidden="true"><span class="set-ap-pal-posters"><i></i><i class="is-acc"></i><i></i></span><span class="set-ap-pal-l"></span><span class="set-ap-pal-l is-dim"></span></span>' +
-    '<span class="set-ap-pal-f"><span class="set-ap-th-n">' + esc(p.name) + '</span><span class="set-ap-pal-o">' + (p.origin === 'MIT' ? 'MIT' : p.base === 'light' ? tr('Clair') : tr('Maison')) + '</span>' +
+    '<span class="set-ap-pal-f"><span class="set-ap-th-n">' + esc(p.name) + '</span><span class="set-ap-pal-o">' + (p.origin === 'MIT' ? 'MIT' : p.origin === 'perso' ? tr('Perso') : p.base === 'light' ? tr('Clair') : tr('Maison')) + '</span>' +
     '<span class="set-ap-ck" aria-hidden="true">' + CHECK + '</span></span></button>';
 }
 
@@ -95,6 +97,27 @@ function customPanel(hex, open) {
   '</div>';
 }
 
+/** Ambiances (intégrées puis personnelles), crédit de la palette choisie et barre « Mes ambiances ». */
+function palettesBlock() {
+  const pal = readPalette();
+  const palettes = [...PALETTES, ...readCustomPalettes()].map((p) => paletteCard(p, p.id === pal.id)).join('');
+  return '<div class="set-ap-head"><span class="set-row-l" id="set-ap-pl">' + tr('Ambiance') + '</span>' +
+    '<span class="set-row-d">' + tr('Fond, textes et couleurs de toute l’application.') + ' ' + (isServerMode() ? tr('Chaque profil garde la sienne.') : tr('Ton choix est gardé sur cet appareil.')) + '</span></div>' +
+    '<div class="set-ap-pals" role="radiogroup" aria-labelledby="set-ap-pl" data-nav>' + palettes + '</div>' +
+    '<p class="set-ap-credit" data-set-ap-credit>' + esc(paletteCredit(pal)) + '</p>' + customBar();
+}
+
+/** Redessine les ambiances (après un choix, un ajout ou une suppression) en gardant le focus sur l'ambiance choisie. */
+function rerenderPalettes(focus = false) {
+  const wrap = q('[data-set-ap-palwrap]');
+  if (!wrap) return;
+  // eslint-disable-next-line laststream/no-html-sink -- gabarit local, noms et textes échappés par esc
+  wrap.innerHTML = palettesBlock();
+  syncCards(readTheme());
+  if (focus) /** @type {HTMLElement | null} */ (wrap.querySelector('.set-ap-pal[aria-checked="true"]'))?.focus();
+}
+onPalettesChanged(() => rerenderPalettes(true));
+
 /** Panneau Apparence complet (rendu par settings.js). */
 export function appearancePanel() {
   const th = readTheme();
@@ -103,14 +126,10 @@ export function appearancePanel() {
   const hex = custom ? th.accent : (lastCustom || th.accent.toLowerCase());
   Object.assign(hsl, hexToHsl(hex));
   const pal = readPalette();
-  const palettes = PALETTES.map((p) => paletteCard(p, p.id === pal.id)).join('');
   const cards = PRESETS.map((p) => themeCard(p.id, p.label, p.id === DEFAULT_ID ? pal.colors.accent : p.accent, th.id === p.id)).join('') +
     themeCard(CUSTOM_THEME_ID, tr('Personnalisé'), custom ? th.accent : '', custom);
   return card(tr('Thème'), '<div class="set-ap">' +
-    '<div class="set-ap-head"><span class="set-row-l" id="set-ap-pl">' + tr('Ambiance') + '</span>' +
-    '<span class="set-row-d">' + tr('Fond, textes et couleurs de toute l’application.') + ' ' + (isServerMode() ? tr('Chaque profil garde la sienne.') : tr('Ton choix est gardé sur cet appareil.')) + '</span></div>' +
-    '<div class="set-ap-pals" role="radiogroup" aria-labelledby="set-ap-pl" data-nav>' + palettes + '</div>' +
-    '<p class="set-ap-credit" data-set-ap-credit>' + esc(paletteCredit(pal)) + '</p>' +
+    '<div class="set-ap-palwrap" data-set-ap-palwrap>' + palettesBlock() + '</div>' +
     '<div class="set-ap-head"><span class="set-row-l" id="set-ap-l">' + tr('Couleur d’accent') + '</span>' +
     '<span class="set-row-d">' + tr('Celle de l’ambiance, une autre palette, ou compose ta couleur.') + '</span></div>' +
     '<div class="set-ap-grid" role="radiogroup" aria-labelledby="set-ap-l" data-nav>' + cards + '</div>' +
@@ -139,21 +158,12 @@ function syncCards(theme) {
   if (panel) panel.hidden = theme.id !== CUSTOM_THEME_ID;
 }
 
-/** @param {string} id */
-function choosePalette(id) {
-  if (!detailEl) return;
+/** @param {string} id @param {boolean} [focus] */
+function choosePalette(id, focus = false) {
   savePalette(id);
-  const pal = readPalette();
   applyTheme(readTheme());
   pushPrefs();
-  /** @type {NodeListOf<HTMLElement>} */ (detailEl.querySelectorAll('.set-ap-pal')).forEach((b) => {
-    const on = b.dataset.setPalette === pal.id;
-    b.setAttribute('aria-checked', String(on));
-    b.tabIndex = on ? 0 : -1;
-  });
-  const credit = q('[data-set-ap-credit]');
-  if (credit) credit.textContent = paletteCredit(pal);
-  syncCards(readTheme());
+  rerenderPalettes(focus);
 }
 
 function syncContrast(hex) {
@@ -318,8 +328,8 @@ detailEl.addEventListener('keydown', (e) => {
   e.preventDefault();
   e.stopPropagation(); // sinon la navigation spatiale (events.js) déplacerait encore le focus
   if (next !== t) {
-    if (next.dataset.setPalette) choosePalette(next.dataset.setPalette);
-    else choose(next.dataset.setTheme);
+    if (next.dataset.setPalette) { choosePalette(next.dataset.setPalette, true); return; }
+    choose(next.dataset.setTheme);
     next.focus();
   }
 });

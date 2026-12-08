@@ -1,6 +1,6 @@
 /** Thèmes : même format de stockage que l'application précédente (`laststream.theme` = JSON {id, accent}). */
 import { t } from '../i18n';
-import { DEFAULT_PALETTE_ID, paletteById, paletteTokens, type PaletteDef } from './palettes';
+import { DEFAULT_PALETTE_ID, MAX_CUSTOM_PALETTES, PALETTES, paletteTokens, sanitizePalette, type PaletteDef } from './palettes';
 
 const THEME_STORAGE_KEY = 'laststream.theme';
 const DEFAULT_THEME_ID = 'laststream';
@@ -63,18 +63,53 @@ export function saveTheme(theme: Theme): void {
 
 // ---------- Ambiance (thème complet), par profil comme l'accent ----------
 const PALETTE_STORAGE_KEY = 'laststream.palette';
+const CUSTOM_STORAGE_KEY = 'laststream.palettes.custom';
+
+/** Ambiances créées ou importées par le profil (au plus 8), relues et revalidées à chaque lecture. */
+export function readCustomPalettes(): PaletteDef[] {
+  try {
+    const list: unknown = JSON.parse(globalThis.localStorage?.getItem(CUSTOM_STORAGE_KEY) ?? '[]');
+    if (!Array.isArray(list)) return [];
+    return list.map(sanitizePalette).filter((p): p is PaletteDef => p !== null).slice(0, MAX_CUSTOM_PALETTES);
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomPalettes(list: readonly unknown[]): void {
+  const clean = list.map(sanitizePalette).filter((p): p is PaletteDef => p !== null).slice(0, MAX_CUSTOM_PALETTES);
+  try {
+    globalThis.localStorage?.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(clean.map(({ name, colors, fontTitle, credit }) => ({ name, colors, fontTitle, credit }))));
+  } catch {
+    // Stockage indisponible.
+  }
+}
+
+/** Ajoute ou remplace (même nom) une ambiance personnelle ; la plus récente en premier. */
+export function upsertCustomPalette(p: PaletteDef): void {
+  saveCustomPalettes([p, ...readCustomPalettes().filter((x) => x.id !== p.id)]);
+}
+
+export function removeCustomPalette(id: string): void {
+  saveCustomPalettes(readCustomPalettes().filter((x) => x.id !== id));
+}
+
+/** Ambiance par identifiant, intégrées puis personnelles ; inconnue : Laststream. */
+export function findPalette(id: unknown): PaletteDef {
+  return PALETTES.find((p) => p.id === id) ?? readCustomPalettes().find((p) => p.id === id) ?? PALETTES[0];
+}
 
 export function readPalette(): PaletteDef {
   try {
-    return paletteById(globalThis.localStorage?.getItem(PALETTE_STORAGE_KEY) ?? DEFAULT_PALETTE_ID);
+    return findPalette(globalThis.localStorage?.getItem(PALETTE_STORAGE_KEY) ?? DEFAULT_PALETTE_ID);
   } catch {
-    return paletteById(DEFAULT_PALETTE_ID);
+    return PALETTES[0];
   }
 }
 
 export function savePalette(id: string): void {
   try {
-    globalThis.localStorage?.setItem(PALETTE_STORAGE_KEY, paletteById(id).id);
+    globalThis.localStorage?.setItem(PALETTE_STORAGE_KEY, findPalette(id).id);
   } catch {
     // Stockage indisponible.
   }
