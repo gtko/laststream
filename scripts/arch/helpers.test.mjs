@@ -11,6 +11,7 @@ import {
   findForbiddenNodeImports,
   findInterDomainSCCs,
   findQueriesThatWrite,
+  deadCodeTestAllowance,
   findRatchetLoosening,
   findTarjanSCCs,
   findUnpinnedWorkflowActions,
@@ -307,6 +308,25 @@ test('findRatchetLoosening: shrinking passes, adding or raising fails', () => {
   const floors = { floors: { e2e: 8, props: 3 } };
   assert.deepEqual(findRatchetLoosening(floors, { floors: { e2e: 9, props: 3, extra: 1 } }), []);
   assert.deepEqual(findRatchetLoosening(floors, { floors: { e2e: 7 } }), ['floors: - props', 'floors: e2e 8 -> 7']);
+});
+
+test('deadCodeTestAllowance: only tests that imported deleted code lower the floors', () => {
+  const isTest = (f) => /\.test\.ts$/.test(f) || f.includes('/tests');
+  const files = {
+    'apps/web/tests/music.test.ts': "import { a } from '../src/music/view';",
+    'apps/web/tests/other.test.ts': "import { b } from '../src/still/here';",
+    'services/core/tests-workers/music.test.ts': "import { c } from '../src/lt/music.js';\nimport { h } from './harness.js';",
+  };
+  const deleted = ['apps/web/src/music/view.ts', 'services/core/src/lt/music.ts', ...Object.keys(files)];
+  assert.deepEqual(deadCodeTestAllowance(deleted, (f) => files[f], isTest), {
+    floors: { 'unit-test-files': 1, 'integration-test-files': 1 },
+  });
+  assert.deepEqual(deadCodeTestAllowance(['apps/web/tests/other.test.ts'], (f) => files[f], isTest), { floors: {} });
+  const floors = { floors: { 'unit-test-files': 10 } };
+  assert.deepEqual(findRatchetLoosening(floors, { floors: { 'unit-test-files': 9 } }, { floors: { 'unit-test-files': 1 } }), []);
+  assert.deepEqual(findRatchetLoosening(floors, { floors: { 'unit-test-files': 8 } }, { floors: { 'unit-test-files': 1 } }), [
+    'floors: unit-test-files 10 -> 8',
+  ]);
 });
 
 test('findQueriesThatWrite: flags query methods and GET routes that write, ignores pure reads', () => {
