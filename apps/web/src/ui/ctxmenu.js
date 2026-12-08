@@ -21,6 +21,7 @@ import { inLater, inLib, laterButton, libButton, toggleLaterToast, toggleLibToas
 import { openTrailer, openVideo } from './modal.js';
 import { hv } from './hover.js';
 import { go } from './router.js';
+import { removeVideoResume } from '../data/videoResume';
 import { openPartyDialog } from './partylaunch.js';
 import { socialAvailable } from './socialButton.js';
 import { openShareDialog } from './socialHooks.js';
@@ -35,7 +36,7 @@ import { pushLayer } from './backStack.js';
 import { t as tr } from '../i18n';
 
 const LONG_PRESS_MS = 500;
-const HINT_KEY = 'ls.ctxHintSeen';
+const HINT_KEY = 'laststream.ctxHintSeen';
 
 /** Téléchargement proposé dans le menu (ODY-238) : profil adulte et appareil compatible seulement. */
 function canDownload() {
@@ -134,6 +135,13 @@ export async function playTitle(key, opener, fromStart) {
 
 /** Retire un titre de « Reprendre la lecture » (la progression est conservée), avec annulation possible. */
 export async function removeFromContinue(key) {
+  if (key.startsWith('yt:')) {
+    // Vidéo YouTube : la position est oubliée (pas de liste masquée à part).
+    removeVideoResume(key.slice(3));
+    void import('./home.js').then((h) => h.renderContinue());
+    toast(tr('Retiré de « Reprendre la lecture »'));
+    return;
+  }
   const ok = await userStore.hideContinue(key);
   if (!ok) { toast(tr('Impossible de retirer ce titre')); return; }
   const refresh = () => import('./home.js').then((h) => h.renderContinue());

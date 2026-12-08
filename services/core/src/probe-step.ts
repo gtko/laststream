@@ -35,13 +35,13 @@
  */
 
 import { createHash } from 'node:crypto';
-import { assertNotDebrid, DebridEgressBlockedError, isDebridResolverUrl } from '../egress/debrid-guard.js';
-import type { FetchFn } from '../sources/http.js';
-import { type MediaProbe, probeMedia } from '../media/probe.js';
-import { ProbeCache, peekProbeWithCache, probeCacheKey, probeWithCache } from '../media/probe-cache.js';
-import type { AudioTrack } from '../media/tracks.js';
-import type { Lang } from '../types.js';
-import { type Ranked, type VerifiedAudio, fileIdxOf, infoHashOf, isDirect } from './types.js';
+import { assertNotDebrid, DebridEgressBlockedError, isDebridResolverUrl } from './egress/debrid-guard.js';
+import type { FetchFn } from './sources/http.js';
+import { type MediaProbe, probeMedia } from './media/probe.js';
+import { ProbeCache, peekProbeWithCache, probeCacheKey, probeWithCache } from './media/probe-cache.js';
+import type { AudioTrack } from './media/tracks.js';
+import type { Lang } from './types.js';
+import { type Ranked, type VerifiedAudio, fileIdxOf, infoHashOf, isDirect } from './engine/types.js';
 
 /** Sondes simultanées au plus. */
 const PROBE_CONCURRENCY = 3;

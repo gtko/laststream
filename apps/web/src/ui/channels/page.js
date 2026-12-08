@@ -4,14 +4,18 @@
  *  - #/live/tw/<login>  : un live dans le lecteur officiel Twitch, avec le chat officiel en panneau masquable (touche C) ;
  *  - #/chaines/tv       : mode TV, les vidéos s'enchaînent comme une chaîne ; ▲▼ change de chaîne, ◀▶ de vidéo.
  * Le serveur ne relaie aucune vidéo : tout passe par les lecteurs intégrés des plateformes et leurs règles. */
-import { avatarHTML, laterCardHTML, videoCardHTML } from './cards.js';
+import { avatarHTML, laterCardHTML, paintAvatars, videoCardHTML } from './cards.js';
 import { showStreaming } from './streaming.js';
 import {
-  followChannel, followMany, getChannels, getLaterVideos, isLaterVideo, isTwitchLogin, isYoutubeVideoId, loadChannels, loadFeed, MAX_CHANNELS,
-  onChannelsChange, parseTakeoutCsv, removeLaterVideo, resolveChannel, unfollowChannel,
+  followChannel, followMany, getChannels, getLaterVideos, isTwitchLogin, isYoutubeVideoId, loadAvatars, loadChannels, loadFeed, MAX_CHANNELS,
+  onChannelsChange, parseTakeoutCsv, rememberAvatars, resolveChannel, unfollowChannel,
 } from '../../data/channels';
 import { channelsOn } from '../../data/flags';
 import { t as tr } from '../../i18n';
+import { LI } from '../../player/icons.js';
+import { idleBars, lpBtn } from './watchChrome';
+import { mountYoutubeWatch } from './ytWatch';
+import { Discover } from './discover';
 import { detailEl, toastError } from '../dom.js';
 import { teardownFiche } from '../fiche.js';
 import { topBar } from '../fragments.js';
@@ -24,6 +28,13 @@ import { esc } from '../util.js';
 /** Nettoyage de la page affichée (lecteurs, écouteurs) : appelé en la quittant. */
 let cleanup = null;
 const view = { tab: 'yt', msg: '', err: false, busy: false };
+/** Recherche et découverte de chaînes (discover.ts). */
+const discover = new Discover({
+  root: () => detailEl,
+  tab: () => (view.tab === 'tw' ? 'tw' : 'yt'),
+  followed: (msg, err, focusSel) => { view.msg = msg; view.err = err; paintManage(focusSel); },
+  failed: (err) => toastError(tr('Impossible de modifier tes chaînes.'), err, 'chaines'),
+});
 
 export function teardownChannels() {
   if (cleanup) { const f = cleanup; cleanup = null; f(); }
@@ -48,10 +59,12 @@ function manageHTML() {
     '<p class="ch-lead">' + tr('Les nouvelles vidéos et les lives de tes chaînes arrivent sur l’accueil. Tout se lit dans les lecteurs officiels de YouTube et de Twitch : les publicités et les règles des créateurs restent les leurs.') + '</p></header>' +
     '<section class="ch-box" aria-labelledby="ch-add-h"><h2 id="ch-add-h">' + tr('Ajouter une chaîne') + '</h2>' +
     '<div class="ch-tabs" role="tablist">' + tab('yt', 'YouTube') + tab('tw', 'Twitch') + '</div>' +
-    '<form class="ch-add" data-ch-form><label class="sr-only" for="ch-q">' + (yt ? tr('Lien de la chaîne ou @pseudo') : tr('Lien de la chaîne ou nom du streamer')) + '</label>' +
-    '<input id="ch-q" class="set-input" name="q" autocomplete="off" spellcheck="false" placeholder="' + esc(yt ? tr('Colle le lien d’une chaîne ou son @pseudo') : tr('Colle le lien Twitch ou le nom du streamer')) + '">' +
-    '<button type="submit" class="btn btn-primary"' + (view.busy ? ' disabled' : '') + '>' + (view.busy ? tr('Recherche…') : tr('Suivre')) + '</button></form>' +
+    '<form class="ch-add ch-search" data-ch-form role="search"><label class="sr-only" for="ch-q">' + (yt ? tr('Cherche une chaîne YouTube, ou colle son lien') : tr('Cherche un streamer Twitch, ou colle son lien')) + '</label>' +
+    '<span class="ch-search-f"><span class="ch-search-i" aria-hidden="true">' + ICON.search + '</span>' +
+    '<input id="ch-q" class="set-input" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="' + esc(yt ? tr('Cherche une chaîne YouTube, ou colle son lien') : tr('Cherche un streamer Twitch, ou colle son lien')) + '"></span>' +
+    '<button type="submit" class="btn btn-primary"' + (view.busy ? ' disabled' : '') + '>' + (view.busy ? tr('Recherche…') : tr('Chercher')) + '</button></form>' +
     '<p class="ch-msg' + (view.err ? ' is-err' : '') + '" role="status">' + esc(view.msg) + '</p>' +
+    '<div id="ch-results" class="ch-disc">' + discover.html() + '</div>' +
     (yt
       ? '<div class="ch-add"><span class="btn btn-ghost ch-file">' + tr('Importer mes abonnements YouTube') + '<input type="file" accept=".csv,text/csv" data-ch-import aria-label="' + esc(tr('Importer mes abonnements YouTube')) + '"></span></div>' +
         '<p class="ch-hint">' + tr('Dans Google Takeout, exporte « YouTube et YouTube Music », puis choisis le fichier subscriptions.csv. Il reste sur cet appareil : rien n’est lu sur ton compte Google.') + '</p>'
@@ -73,11 +86,13 @@ function paintManage(focusSel) {
   if (state.kind !== 'channels') return;
   const keep = detailEl.querySelector('#ch-q');
   const value = keep instanceof HTMLInputElement ? keep.value : '';
+  if (!focusSel && keep && document.activeElement === keep) focusSel = '#ch-q';
   // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc()
   detailEl.innerHTML = manageHTML();
   const q = detailEl.querySelector('#ch-q');
   if (q instanceof HTMLInputElement) q.value = value;
   if (focusSel) detailEl.querySelector(focusSel)?.focus({ preventScroll: true });
+  void loadAvatars().then((got) => { if (got && state.kind === 'channels') paintAvatars(detailEl); });
 }
 
 async function submitFollow(raw) {
@@ -87,6 +102,7 @@ async function submitFollow(raw) {
   paintManage('#ch-q');
   try {
     const ch = await resolveChannel(q, view.tab === 'tw' ? 'tw' : 'yt');
+    rememberAvatars([ch]);
     const ok = await followChannel({ p: ch.platform, id: ch.id, n: ch.name });
     view.msg = ok ? tr('{name} est suivie.', { name: ch.name }) : tr('Tu suis déjà {n} chaînes, le maximum.', { n: MAX_CHANNELS });
     view.err = !ok;
@@ -123,14 +139,22 @@ function showChannels(tab) {
   if (!channelsOn()) { off(); return; }
   if (tab === 'yt' || tab === 'tw') view.tab = tab;
   view.msg = '';
+  discover.q = '';
   paintManage('#ch-h1');
+  void discover.load();
   void loadChannels().then(() => paintManage());
   const unsub = onChannelsChange(() => paintManage());
   const onClick = (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t || !t.closest('.ch-page')) return;
     const tabB = t.closest('[data-ch-tab]');
-    if (tabB) { view.tab = tabB.getAttribute('data-ch-tab') === 'tw' ? 'tw' : 'yt'; view.msg = ''; paintManage('[data-ch-tab][aria-selected="true"]'); return; }
+    if (tabB) {
+      view.tab = tabB.getAttribute('data-ch-tab') === 'tw' ? 'tw' : 'yt'; view.msg = ''; discover.q = '';
+      paintManage('[data-ch-tab][aria-selected="true"]');
+      discover.reset();
+      return;
+    }
+    if (discover.click(t)) return;
     const un = t.closest('[data-ch-unfollow]');
     if (un) {
       const [p, id] = (un.getAttribute('data-ch-unfollow') || '').split(':');
@@ -142,7 +166,11 @@ function showChannels(tab) {
     if (!form) return;
     e.preventDefault();
     const q = form.querySelector('#ch-q');
-    if (q instanceof HTMLInputElement && !view.busy) void submitFollow(q.value);
+    if (!(q instanceof HTMLInputElement) || view.busy) return;
+    if (!discover.submit(q.value)) void submitFollow(q.value);
+  };
+  const onInput = (e) => {
+    if (e.target instanceof HTMLInputElement && e.target.id === 'ch-q') discover.type(e.target.value);
   };
   const onChange = (e) => {
     const input = e.target instanceof HTMLInputElement && e.target.matches('[data-ch-import]') ? e.target : null;
@@ -152,8 +180,11 @@ function showChannels(tab) {
   detailEl.addEventListener('click', onClick);
   detailEl.addEventListener('submit', onSubmit);
   detailEl.addEventListener('change', onChange);
+  detailEl.addEventListener('input', onInput);
   cleanup = () => {
     unsub();
+    discover.stop();
+    detailEl.removeEventListener('input', onInput);
     detailEl.removeEventListener('click', onClick);
     detailEl.removeEventListener('submit', onSubmit);
     detailEl.removeEventListener('change', onChange);
@@ -179,7 +210,7 @@ function loadYoutubeApi() {
 }
 
 /** Lecteur YouTube dans `host` ; `onEnd` à la fin de la vidéo. Renvoie le lecteur (ou null si l'API n'a pas pu charger). */
-async function youtubePlayer(host, id, { onEnd, onReady } = {}) {
+async function youtubePlayer(host, id, { onEnd, onReady, onState, vars } = {}) {
   try {
     const YT = await loadYoutubeApi();
     if (!host.isConnected) return null;
@@ -188,10 +219,10 @@ async function youtubePlayer(host, id, { onEnd, onReady } = {}) {
     return new YT.Player(div, {
       videoId: id,
       host: 'https://www.youtube-nocookie.com',
-      playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin },
+      playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin, ...vars },
       events: {
         onReady: (e) => onReady?.(e.target),
-        onStateChange: (e) => { if (e.data === 0) onEnd?.(); },
+        onStateChange: (e) => { onState?.(e.data); if (e.data === 0) onEnd?.(); },
       },
     });
   } catch {
@@ -202,49 +233,14 @@ async function youtubePlayer(host, id, { onEnd, onReady } = {}) {
   }
 }
 
-const backBtn = () => '<button type="button" class="ch-round" data-ch-back aria-label="' + esc(tr('Retour')) + '">' + ICON.back + '</button>';
-
+/** Vidéo YouTube dans le lecteur officiel, habillée comme le lecteur des films (ytWatch.ts). */
 function showVideo(id) {
   teardownChannels();
   teardownFiche();
   state.kind = 'channel-video';
   if (!channelsOn() || !isYoutubeVideoId(id)) { off(); return; }
   document.title = 'YouTube · Laststream';
-  const later = isLaterVideo(id);
-  const label = later ? tr('Retirer de « À regarder plus tard »') : tr('À regarder plus tard');
-  // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
-  detailEl.innerHTML = '<div class="ch-watch" role="dialog" aria-modal="true" aria-label="YouTube"><div class="ch-stage"><div class="ch-frame" data-ch-frame></div>' +
-    '<div class="ch-bar">' + backBtn() + '<div class="ch-bar-t"><strong data-ch-title>YouTube</strong><span data-ch-sub>' + tr('Lecteur officiel YouTube') + '</span></div>' +
-    '<button type="button" class="ch-round ch-later" style="position:static" data-ch-later="' + esc(id) + '" data-ch-t="" data-ch-c="" aria-pressed="' + later + '" aria-label="' + esc(label) + '" data-tip="' + esc(label) + '">' + ICON.clock + '</button>' +
-    '<a class="btn btn-ghost btn-sm" href="https://www.youtube.com/watch?v=' + esc(id) + '" target="_blank" rel="noopener noreferrer">' + tr('Ouvrir sur YouTube') + '</a></div></div></div>';
-  const frame = detailEl.querySelector('[data-ch-frame]');
-  let player = null;
-  void youtubePlayer(frame, id, {
-    onReady: (p) => {
-      const data = typeof p.getVideoData === 'function' ? p.getVideoData() : null;
-      if (!data || !data.title) return;
-      const t = detailEl.querySelector('[data-ch-title]');
-      const s = detailEl.querySelector('[data-ch-sub]');
-      if (t) t.textContent = data.title;
-      if (s && data.author) s.textContent = data.author;
-      document.title = data.title + ' · Laststream';
-      detailEl.querySelectorAll('[data-ch-later]').forEach((b) => { b.setAttribute('data-ch-t', data.title); b.setAttribute('data-ch-c', data.author || ''); });
-    },
-    // Une vidéo vue en entier quitte « À regarder plus tard », comme un film.
-    onEnd: () => { void removeLaterVideo(id).catch(() => undefined); },
-  }).then((p) => { player = p; });
-  const onKey = (e) => {
-    if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); goBack(); }
-  };
-  const onClick = (e) => { if (e.target instanceof Element && e.target.closest('[data-ch-back]')) goBack(); };
-  document.addEventListener('keydown', onKey);
-  detailEl.addEventListener('click', onClick);
-  detailEl.querySelector('[data-ch-back]')?.focus({ preventScroll: true });
-  cleanup = () => {
-    document.removeEventListener('keydown', onKey);
-    detailEl.removeEventListener('click', onClick);
-    try { player?.destroy(); } catch { /* lecteur déjà parti */ }
-  };
+  cleanup = mountYoutubeWatch(detailEl, id, { create: youtubePlayer, back: goBack });
 }
 
 const CHAT_KEY = 'laststream.ch.chat';
@@ -269,13 +265,19 @@ function showLive(login) {
   const shown = chatShown();
   const chatLabel = (on) => (on ? tr('Masquer le chat (C)') : tr('Afficher le chat (C)'));
   // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
-  detailEl.innerHTML = '<div class="ch-watch" role="dialog" aria-modal="true" aria-label="Twitch"><div class="ch-stage"><div class="ch-frame">' +
+  detailEl.innerHTML = '<div class="ch-watch ch-live" role="dialog" aria-modal="true" aria-label="Twitch"><div class="lp ch-lp ch-stage is-ui"><div class="ch-frame">' +
     '<iframe src="' + esc(urls.player) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(tr('Live de {name}', { name })) + '"></iframe></div>' +
-    '<div class="ch-bar">' + backBtn() + '<div class="ch-bar-t"><strong>' + esc(name) + '</strong><span>' + tr('Lecteur officiel Twitch') + '</span></div>' +
-    '<button type="button" class="btn btn-primary btn-sm" data-ch-chat aria-pressed="' + shown + '">' + chatLabel(shown) + '</button></div></div>' +
+    // Zone du haut : réveille la barre au survol (l'iframe Twitch garde ses propres contrôles en bas).
+    '<div class="ch-wake" aria-hidden="true"></div>' +
+    '<div class="lp-top">' + lpBtn('back', LI.back, tr('Retour (Échap)'), { extra: ' data-ch-back', cls: 'lp-close' }) +
+      '<div class="lp-heading"><p class="lp-title">' + esc(name) + '</p><p class="lp-sub"><span class="ch-live-dot" aria-hidden="true"></span>' + tr('En direct sur Twitch') + '</p></div>' +
+      '<div class="lp-top-r">' + lpBtn('chat', LI.dialog, chatLabel(shown), { extra: ' data-ch-chat aria-pressed="' + shown + '"', cls: shown ? 'is-active' : '' }) + '</div></div></div>' +
     '<aside class="ch-chat" aria-label="' + esc(tr('Chat du live')) + '"' + (shown ? '' : ' hidden') + '><div class="ch-chat-h"><strong>' + tr('Chat') + '</strong><span>' + tr('Chat officiel Twitch') + '</span>' +
     '<button type="button" class="ch-round" data-ch-chat aria-label="' + esc(tr('Masquer le chat')) + '">' + ICON.close + '</button></div>' +
     (shown ? '<iframe src="' + esc(urls.chat) + '" title="' + esc(tr('Chat du live')) + '"></iframe>' : '') + '</aside></div>';
+  const stage = detailEl.querySelector('.ch-lp');
+  const bars = idleBars(stage, () => false);
+  stage.querySelector('.ch-wake')?.addEventListener('pointerenter', bars.wake);
   const toggleChat = () => {
     const aside = detailEl.querySelector('.ch-chat');
     if (!aside) return;
@@ -284,8 +286,8 @@ function showLive(login) {
     // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
     if (on && !aside.querySelector('iframe')) aside.insertAdjacentHTML('beforeend', '<iframe src="' + esc(urls.chat) + '" title="' + esc(tr('Chat du live')) + '"></iframe>');
     try { localStorage.setItem(CHAT_KEY, on ? '1' : '0'); } catch { /* réglage gardé pour cette page */ }
-    const b = detailEl.querySelector('.ch-bar [data-ch-chat]');
-    if (b) { b.setAttribute('aria-pressed', String(on)); b.textContent = chatLabel(on); }
+    const b = detailEl.querySelector('.lp-top [data-ch-chat]');
+    if (b) { b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-active', on); b.setAttribute('aria-label', chatLabel(on)); b.setAttribute('data-tip', chatLabel(on)); }
   };
   const onKey = (e) => {
     const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
@@ -302,6 +304,7 @@ function showLive(login) {
   detailEl.addEventListener('click', onClick);
   detailEl.querySelector('[data-ch-back]')?.focus({ preventScroll: true });
   cleanup = () => {
+    bars.stop();
     document.removeEventListener('keydown', onKey);
     detailEl.removeEventListener('click', onClick);
   };

@@ -1,8 +1,5 @@
-import { mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   AnimeMapper,
   type AnimeEntry,
@@ -239,69 +236,26 @@ describe('AnimeMapper : cache mémoire, échecs et concurrence', () => {
 });
 
 describe('fetchFribbList', () => {
-  let dir: string;
-
-  beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'anime-mapping-'));
-  });
-
-  afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
+  afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('télécharge la liste, la parse, et écrit le cache disque', async () => {
-    const cacheFile = join(dir, 'nested', 'anime-list.json');
+  it('télécharge la liste et la parse', async () => {
     const http = fetchStub(listResponse);
-    const entries = await fetchFribbList({ fetch: http.fetch, cacheFile });
+    const entries = await fetchFribbList({ fetch: http.fetch });
     expect(entries).toHaveLength(4);
     expect(http.calls).toEqual([FRIBB_ANIME_LIST_URL]);
-    expect(JSON.parse(await readFile(cacheFile, 'utf8'))).toEqual(LIST_FIXTURE);
   });
 
-  it('cache disque frais (< 24 h) : aucune requête réseau', async () => {
-    const cacheFile = join(dir, 'anime-list.json');
-    await writeFile(cacheFile, JSON.stringify(LIST_FIXTURE), 'utf8');
-    const http = fetchStub(() => {
-      throw new Error('ne doit pas être appelé');
-    });
-    const entries = await fetchFribbList({ fetch: http.fetch, cacheFile, now: () => Date.now() + 23 * HOUR });
-    expect(entries).toHaveLength(4);
-    expect(http.calls).toEqual([]);
-  });
-
-  it('cache disque périmé : téléchargement, puis cache mis à jour', async () => {
-    const cacheFile = join(dir, 'anime-list.json');
-    await writeFile(cacheFile, '[]', 'utf8');
-    const past = new Date(Date.now() - 3 * DAY);
-    await utimes(cacheFile, past, past);
-    const http = fetchStub(listResponse);
-    const entries = await fetchFribbList({ fetch: http.fetch, cacheFile });
-    expect(entries).toHaveLength(4);
-    expect(http.calls).toHaveLength(1);
-    expect((await stat(cacheFile)).size).toBeGreaterThan(2);
-  });
-
-  it('réseau en panne : le cache disque périmé sert de repli', async () => {
-    const cacheFile = join(dir, 'anime-list.json');
-    await writeFile(cacheFile, JSON.stringify(LIST_FIXTURE), 'utf8');
-    const http = fetchStub(() => {
-      throw new TypeError('fetch failed');
-    });
-    const entries = await fetchFribbList({ fetch: http.fetch, cacheFile, now: () => Date.now() + 5 * DAY });
-    expect(entries).toHaveLength(4);
-    expect(http.calls).toHaveLength(1);
-  });
-
-  it('réponse HTTP en erreur sans cache : SourceError sans URL dans le message', async () => {
+  it('réponse HTTP en erreur : SourceError sans URL dans le message', async () => {
     const http = fetchStub(() => new Response('oops', { status: 503 }));
-    const failure = fetchFribbList({ fetch: http.fetch, cacheFile: join(dir, 'absent.json') });
+    const failure = fetchFribbList({ fetch: http.fetch });
     await expect(failure).rejects.toBeInstanceOf(SourceError);
     await expect(failure).rejects.toThrow('HTTP 503');
     await expect(failure).rejects.not.toThrow('githubusercontent');
   });
 
-  it('réseau en panne et aucun cache : SourceError générique, sans URL ni détail brut', async () => {
+  it('réseau en panne : SourceError générique, sans URL ni détail brut', async () => {
     const http = fetchStub(() => {
       throw new TypeError('getaddrinfo ENOTFOUND raw.githubusercontent.com');
     });
@@ -311,36 +265,11 @@ describe('fetchFribbList', () => {
     await expect(failure).rejects.not.toThrow('ENOTFOUND');
   });
 
-  it('cache disque corrompu : ignoré, téléchargement utilisé', async () => {
-    const cacheFile = join(dir, 'anime-list.json');
-    await writeFile(cacheFile, '{pas du json', 'utf8');
+  it('branché sur AnimeMapper : remappage de bout en bout, une seule requête pour plusieurs appels', async () => {
     const http = fetchStub(listResponse);
-    const entries = await fetchFribbList({ fetch: http.fetch, cacheFile });
-    expect(entries).toHaveLength(4);
-    expect(http.calls).toHaveLength(1);
-  });
-
-  it('réseau en panne et cache corrompu : SourceError, sans contenu du cache', async () => {
-    const cacheFile = join(dir, 'anime-list.json');
-    await writeFile(cacheFile, '{"secret":"valeur-confidentielle"', 'utf8');
-    const http = fetchStub(() => {
-      throw new TypeError('down');
-    });
-    const failure = fetchFribbList({ fetch: http.fetch, cacheFile, now: () => Date.now() + 5 * DAY });
-    await expect(failure).rejects.toBeInstanceOf(SourceError);
-    await expect(failure).rejects.not.toThrow('valeur-confidentielle');
-  });
-
-  it('branché sur AnimeMapper : remappage de bout en bout, sans réseau pendant la fraîcheur du cache', async () => {
-    const cacheFile = join(dir, 'anime-list.json');
-    await writeFile(cacheFile, JSON.stringify(LIST_FIXTURE), 'utf8');
-    const http = fetchStub(() => {
-      throw new Error('ne doit pas être appelé');
-    });
-    const mapper = new AnimeMapper({
-      loadMap: () => fetchFribbList({ fetch: http.fetch, cacheFile, now: () => Date.now() }),
-    });
+    const mapper = new AnimeMapper({ loadMap: () => fetchFribbList({ fetch: http.fetch }) });
     expect(await mapper.toAbsolute('tt0222222', 1, 4)).toBe(4);
-    expect(http.calls).toEqual([]);
+    expect(await mapper.toAbsolute('tt0222222', 1, 4)).toBe(4);
+    expect(http.calls).toHaveLength(1);
   });
 });

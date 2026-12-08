@@ -1,7 +1,7 @@
-import type { SkipRepo } from '../../user/repo.js';
-import type { SkipTarget } from '../skip.js';
+import type { SkipRepo } from '../../../../user/repo.js';
+import type { SkipTarget } from '../../../../lt/skip.js';
 import { analyzeEpisode, type AnalyzeDeps, type EpisodeRef, type Outcome } from './analyze.js';
-import { defaultLocalPolicy, type LocalUrlPolicy } from './media-url.js';
+import { defaultLocalPolicy, type LocalUrlPolicy } from '../../../../lt/detect/media-url.js';
 import { locateTools, type MediaTools } from './tools.js';
 
 /** Débit maximal : jobs démarrés par minute. */

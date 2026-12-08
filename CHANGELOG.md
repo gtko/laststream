@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.156 – 2026-12-08
+
+- TV et Streaming : galerie du direct, chaîne qui tourne, replay, avatars, recherche de chaînes, lecteurs, reprise (#187) — @gtko
+
 ## v1.0.155 – 2026-12-08
 
 - CI : les 10 concepts « code IA clean » vérifiés en règles déterministes (#184) — @gtko

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { decodeEntities, idList, parseChannelInput, parseChannelPage, parseTwitchStreams, parseYoutubeFeed, TW_LOGIN_PATTERN, YT_ID_PATTERN } from '../src/lt/channels.js';
+import { decodeEntities, idList, parseChannelInput, parseChannelPage, parseTwitchSearch, parseTwitchStreams, parseYoutubeFeed, parseYoutubeSearch, TW_LOGIN_PATTERN, YT_ID_PATTERN } from '../src/lt/channels.js';
 import { fakeLookup, json, mockUpstream, type MockUpstream, type RunningApp, startApp, tokenFor } from './lt-harness.js';
 
 const CH = 'UCsXVk37bltHxD1rDPwtNM8Q';
@@ -73,6 +73,38 @@ describe('parseTwitchStreams', () => {
   });
 });
 
+const searchPage = (renderers: unknown[]) =>
+  `<html><script>var ytInitialData = ${JSON.stringify({ contents: { twoColumnSearchResultsRenderer: { primaryContents: { sectionListRenderer: { contents: [{ itemSectionRenderer: { contents: renderers } }] } } } } })};</script></html>`;
+const channelRenderer = (id: string, title: string, subs: string) => ({
+  channelRenderer: {
+    channelId: id,
+    title: { simpleText: title },
+    thumbnail: { thumbnails: [{ url: '//yt3.googleusercontent.com/abc=s88-c-k-c0x00ffffff-no-rj', width: 88 }] },
+    subscriberCountText: { simpleText: '@' + title },
+    videoCountText: { simpleText: subs },
+  },
+});
+
+describe('parseYoutubeSearch', () => {
+  it('lit les chaînes de ytInitialData, avatar en https agrandi', () => {
+    const out = parseYoutubeSearch(searchPage([channelRenderer(CH, 'Science', '1,2 M d’abonnés'), { videoRenderer: { videoId: 'x' } }, channelRenderer(CH, 'Doublon', '1')]));
+    expect(out).toEqual([{ platform: 'yt', id: CH, name: 'Science', avatar: 'https://yt3.googleusercontent.com/abc=s176-c-k-c0x00ffffff-no-rj', meta: '1,2 M d’abonnés', live: false }]);
+  });
+  it('page sans données : aucune chaîne', () => {
+    expect(parseYoutubeSearch('<html></html>')).toEqual([]);
+  });
+});
+
+describe('parseTwitchSearch', () => {
+  it('garde login, nom, avatar et état du live', () => {
+    const out = parseTwitchSearch([
+      { broadcaster_login: 'ZeratoR', display_name: 'ZeratoR', thumbnail_url: 'https://static-cdn.jtvnw.net/a.png', is_live: true, game_name: 'Just Chatting' },
+      { broadcaster_login: 'x' },
+    ]);
+    expect(out).toEqual([{ platform: 'tw', id: 'zerator', name: 'ZeratoR', avatar: 'https://static-cdn.jtvnw.net/a.png', meta: 'Just Chatting', live: true }]);
+  });
+});
+
 describe('idList et decodeEntities', () => {
   it('filtre, dédoublonne et borne', () => {
     expect(idList(`${CH},bad,${CH},${CH2}`, YT_ID_PATTERN, 5)).toEqual([CH, CH2]);
@@ -95,6 +127,8 @@ describe('routes /channels', () => {
         call.url.search.includes(CH) ? new Response(feed(entry('bbbbbbbbbbb', 'Récente', '2026-12-01T10:00:00+00:00')), { status: 200 }) : new Response('nope', { status: 404 }),
       'https://www.youtube.com/@science': () => new Response(`<link rel="canonical" href="https://www.youtube.com/channel/${CH}"><meta property="og:title" content="Science">`, { status: 200 }),
       'https://api.twitch.tv/helix/streams': () => json({ data: [] }),
+      'https://www.youtube.com/results': () => new Response(searchPage([channelRenderer(CH2, 'Histoire', '300 k abonnés')]), { status: 200 }),
+      [`https://www.youtube.com/channel/${CH}`]: () => new Response(`<link rel="canonical" href="https://www.youtube.com/channel/${CH}"><meta property="og:title" content="Science"><meta property="og:image" content="https://yt3.googleusercontent.com/ava=s900-c-k-c0x00ffffff-no-rj">`, { status: 200 }),
     });
     app = await startApp({ fetch: upstream.fetch, lookupHost: fakeLookup() });
   });
@@ -118,6 +152,27 @@ describe('routes /channels', () => {
     expect(yt).toMatchObject({ id: CH, name: 'Science' });
     const tw = (await (await fetch(`${app.baseUrl}/${config}/lt/channels/resolve?p=tw&q=ZeratoR`)).json()) as { id: string; platform: string };
     expect(tw).toMatchObject({ platform: 'tw', id: 'zerator' });
+  });
+
+  it('cherche des chaînes YouTube par leur nom et par thème', async () => {
+    const res = await fetch(`${app.baseUrl}/${config}/lt/channels/search?q=histoire`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { hits: { id: string; meta: string }[]; twitch: boolean };
+    expect(body.hits).toMatchObject([{ id: CH2, meta: '300 k abonnés' }]);
+    const browse = (await (await fetch(`${app.baseUrl}/${config}/lt/channels/browse?p=yt&cat=histoire`)).json()) as { hits: unknown[] };
+    expect(browse.hits).toHaveLength(1);
+    expect((await fetch(`${app.baseUrl}/${config}/lt/channels/browse?p=yt&cat=nope`)).status).toBe(400);
+    expect((await fetch(`${app.baseUrl}/${config}/lt/channels/search?q=a`)).status).toBe(400);
+  });
+
+  it('Twitch non configuré : recherche vide, twitch false', async () => {
+    const body = (await (await fetch(`${app.baseUrl}/${config}/lt/channels/search?p=tw&q=zerator`)).json()) as { hits: unknown[]; twitch: boolean };
+    expect(body).toEqual({ hits: [], twitch: false });
+  });
+
+  it('donne l’avatar des chaînes suivies', async () => {
+    const body = (await (await fetch(`${app.baseUrl}/${config}/lt/channels/avatars?yt=${CH}&tw=zerator`)).json()) as Record<string, string>;
+    expect(body).toEqual({ [CH]: 'https://yt3.googleusercontent.com/ava=s176-c-k-c0x00ffffff-no-rj' });
   });
 
   it('400 pour une entrée illisible', async () => {

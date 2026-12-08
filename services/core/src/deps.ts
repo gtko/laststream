@@ -1,5 +1,5 @@
-import type { AutoDetectOptions } from './lt/detect/index.js';
-import type { ThumbOptions } from './lt/thumbs/index.js';
+import type { AutoDetectOptions } from './platform/node/media/detect/index.js';
+import type { ThumbOptions } from './platform/node/media/thumbs/index.js';
 import type { CacheAdmin, MetaAdmin, TvAdmin } from './admin/cache-types.js';
 import type { OpsPorts } from './admin/ops-stats.js';
 import type { MetricsService } from './metrics/core.js';

@@ -1,6 +1,6 @@
 import { TtlCache } from '../src/cache/ttl-cache.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getRuntimeSeconds, parseRuntimeSeconds } from '../src/engine/cinemeta.js';
+import { getRuntimeSeconds, parseRuntimeSeconds } from '../src/sources/cinemeta.js';
 import type { ContentRef } from '../src/types.js';
 
 const movie: ContentRef = { type: 'movie', id: 'tt0111161', imdbId: 'tt0111161' };
