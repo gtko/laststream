@@ -177,11 +177,12 @@ function mirrored(src: HTMLCanvasElement): HTMLCanvasElement {
  */
 async function printAt(input: HTMLCanvasElement | HTMLImageElement, face: Located): Promise<Float32Array> {
   const [crop] = await faceapi.extractFaces(input, [face.alignedRect]);
+  if (!crop) throw new Error('no-face');
   const a = (await faceapi.computeFaceDescriptor(crop)) as Float32Array;
   await breathe();
   const b = (await faceapi.computeFaceDescriptor(mirrored(crop))) as Float32Array;
   const dlib = new Float32Array(a.length);
-  for (let i = 0; i < a.length; i++) dlib[i] = (a[i] + b[i]) / 2;
+  for (let i = 0; i < a.length; i++) dlib[i] = ((a[i] ?? 0) + (b[i] ?? 0)) / 2;
   // Second avis SFace accolé à l'empreinte dlib (256 valeurs) ; s'il manque, dlib seul (voir match.ts, distance).
   if (!sfaceOn) return dlib;
   try {
@@ -314,11 +315,11 @@ export async function castPrints(cast: CastPerson[], progress?: (done: number, t
   const out: CastRef[] = [];
   // Acteurs déjà calculés pendant la lecture d'abord (instantané) : un premier nom sort sans attendre les autres.
   const order = [...cast.filter(isReady), ...cast.filter((p) => !isReady(p))];
-  for (let i = 0; i < order.length; i++) {
+  for (const [i, person] of order.entries()) {
     check(signal);
     prefetch(order.slice(i + 1, i + 1 + PREFETCH));
-    out.push(await refOf(order[i]));
-    if (progress) progress(i + 1, order.length, order[i]);
+    out.push(await refOf(person));
+    if (progress) progress(i + 1, order.length, person);
   }
   check(signal);
   return out;

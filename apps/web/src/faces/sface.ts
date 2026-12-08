@@ -10,6 +10,7 @@ import * as ort from 'onnxruntime-web/wasm';
 import wasmUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 import glueUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
 import modelUrl from './models/sface_2021dec_int8.onnx?url';
+import { pointAt, val as v } from './num';
 
 interface Point { x: number; y: number }
 
@@ -36,7 +37,7 @@ const mean = (pts: Point[]): Point => ({ x: pts.reduce((s, p) => s + p.x, 0) / p
 
 /** Cinq repères tirés des 68 de face-api : centres des yeux, bout du nez, coins de la bouche. */
 export function fivePoints(p: Point[]): Point[] {
-  return [mean(p.slice(36, 42)), mean(p.slice(42, 48)), p[30], p[48], p[54]];
+  return [mean(p.slice(36, 42)), mean(p.slice(42, 48)), pointAt(p, 30), pointAt(p, 48), pointAt(p, 54)];
 }
 
 /**
@@ -49,15 +50,16 @@ export function similarity(src: Point[], dst: Point[]): { a: number; b: number; 
   let re = 0;
   let im = 0;
   let den = 0;
-  for (let i = 0; i < src.length; i++) {
-    const sx = src[i].x - ms.x;
-    const sy = src[i].y - ms.y;
-    const dx = dst[i].x - md.x;
-    const dy = dst[i].y - md.y;
+  src.forEach((s, i) => {
+    const d = pointAt(dst, i);
+    const sx = s.x - ms.x;
+    const sy = s.y - ms.y;
+    const dx = d.x - md.x;
+    const dy = d.y - md.y;
     re += sx * dx + sy * dy;
     im += sx * dy - sy * dx;
     den += sx * sx + sy * sy;
-  }
+  });
   const a = den ? re / den : 1;
   const b = den ? im / den : 0;
   return { a, b, tx: md.x - (a * ms.x - b * ms.y), ty: md.y - (b * ms.x + a * ms.y) };
@@ -78,9 +80,9 @@ function aligned(input: CanvasImageSource, landmarks: Point[], mirror: boolean):
   const n = SIZE * SIZE;
   const out = new Float32Array(3 * n);
   for (let i = 0; i < n; i++) {
-    out[i] = px[i * 4 + 2];
-    out[n + i] = px[i * 4 + 1];
-    out[2 * n + i] = px[i * 4];
+    out[i] = v(px, i * 4 + 2);
+    out[n + i] = v(px, i * 4 + 1);
+    out[2 * n + i] = v(px, i * 4);
   }
   return out;
 }
@@ -96,12 +98,15 @@ function unit(v: Float32Array): Float32Array {
 export async function sfacePrint(input: CanvasImageSource, landmarks: Point[]): Promise<Float32Array> {
   const s = await prepareSface();
   const run = async (mirror: boolean) => {
-    const feeds: Record<string, ort.Tensor> = {};
-    feeds[s.inputNames[0]] = new ort.Tensor('float32', aligned(input, landmarks, mirror), [1, 3, SIZE, SIZE]);
-    const out = await s.run(feeds);
-    return unit(out[s.outputNames[0]].data as Float32Array);
+    const [inName] = s.inputNames;
+    const [outName] = s.outputNames;
+    if (!inName || !outName) throw new Error('model_io');
+    const out = await s.run({ [inName]: new ort.Tensor('float32', aligned(input, landmarks, mirror), [1, 3, SIZE, SIZE]) });
+    const t = out[outName];
+    if (!t) throw new Error('model_io');
+    return unit(t.data as Float32Array);
   };
   const a = await run(false);
   const b = await run(true);
-  return unit(a.map((v, i) => v + b[i]));
+  return unit(a.map((x, i) => x + v(b, i)));
 }
