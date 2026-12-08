@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.163 – 2026-12-08
+
+- Typage durci : faces/, fichiers purs (54 erreurs strictes en moins) (#204) — @gtko
+
 ## v1.0.162 – 2026-12-08
 
 - Typage durci : player/ en .ts (140 → 0 erreurs strictes) (#202) — @gtko
