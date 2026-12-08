@@ -2,9 +2,12 @@
  * les textes figés de index.html, puis charge l'application (main.js). Ainsi `t()` est prêt dès l'évaluation des modules,
  * constantes comprises. En français (langue source), aucun catalogue n'est chargé. Un échec laisse l'interface en français. */
 import { wireNetwork } from './composition';
+import { migrateLegacyStorage } from './data/storageMigration';
 import { initI18n } from './i18n';
 import { translateStatic } from './i18n/dom';
 
+// Anciennes clés du stockage local renommées (convention « laststream. ») avant que l'application ne les lise.
+migrateLegacyStorage();
 wireNetwork();
 
 initI18n()

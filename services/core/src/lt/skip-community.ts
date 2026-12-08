@@ -2,7 +2,7 @@ import type { Config } from '../config/schema.js';
 import { isRecord } from '../sources/http.js';
 import type { SkipRepo } from '../user/repo.js';
 import type { AutoSegment, CommunityKind, CommunitySegment, Proposal } from '../user/skip-segments.js';
-import type { AutoDetector } from './detect/index.js';
+import type { AutoDetector } from '../platform/node/media/detect/index.js';
 import { seriesEpisodes, type SeriesEpisode } from './episodes.js';
 import { LtError, type LtContext, ltRequest, TTL } from './context.js';
 import {

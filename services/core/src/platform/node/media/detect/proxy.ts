@@ -2,9 +2,9 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { type EnvLike, platform, runtimeEnv } from '../../platform/index.js';
-import { isLiteralSafe } from '../guard.js';
-import type { LocalUrlPolicy } from './media-url.js';
+import { type EnvLike, platform, runtimeEnv } from '../../../index.js';
+import { isLiteralSafe } from '../../../../lt/guard.js';
+import type { LocalUrlPolicy } from '../../../../lt/detect/media-url.js';
 
 /** Plafond d'octets téléchargés par job : 400 Mo par défaut (audio entrelacé avec la vidéo), LASTADDON_SKIP_DETECT_MAX_MB le règle. */
 const DEFAULT_JOB_MB = 400;

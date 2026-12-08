@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { locateTools } from '../src/lt/detect/tools.js';
-import { isWebp } from '../src/lt/thumbs/service.js';
+import { locateTools } from '../src/platform/node/media/detect/tools.js';
+import { isWebp } from '../src/platform/node/media/thumbs/service.js';
 import { ffmpegSync, type FileServer, serveDir } from './detect-fixtures.js';
 import { fullToken, startApp, type RunningApp } from './lt-harness.js';
 

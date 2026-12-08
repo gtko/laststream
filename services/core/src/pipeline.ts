@@ -1,11 +1,11 @@
 import { runtimeEnv } from './platform/index.js';
 import { LruCache, hashConfigKey } from './cache/lru.js';
 import type { Config } from './config/schema.js';
-import { getCinemetaTitle, getRuntimeSeconds, getSeasonEpisodeCounts } from './engine/cinemeta.js';
+import { getCinemetaTitle, getRuntimeSeconds, getSeasonEpisodeCounts } from './sources/cinemeta.js';
 import { type FormatItem, type PlayableCopy, formatStreams } from './engine/format.js';
 import { type CopyRef, type GroupedCandidate, groupCopies } from './engine/group.js';
 import { filterCandidates, limitPerResolution } from './engine/filter.js';
-import { enrichWithProbe } from './engine/probe-step.js';
+import { enrichWithProbe } from './probe-step.js';
 import type { probeMedia } from './media/probe.js';
 import { rankCandidates } from './engine/score.js';
 import { getContentMeta } from './engine/tmdb-meta.js';
@@ -601,7 +601,7 @@ async function computeStreams(config: Config, ref: ContentRef, ctx: PipelineCont
   }
   const sources = indexSources(candidates);
   const pool = candidates;
-  const firstPass = await settle(() => filterCandidates(pool, firstPassConfig(config), meta), []);
+  const firstPass = await settle(() => filterCandidates(pool, firstPassConfig(config), meta, Date.now()), []);
   const groups: Grouped[] = await settle(() => groupCopies(firstPass), []);
   lap('d.filtre1');
   debugStage(ref, 'd.filtre1', { entree: pool.length, apresFiltres: firstPass.length, apresGroupement: groups.length });
@@ -623,7 +623,7 @@ async function computeStreams(config: Config, ref: ContentRef, ctx: PipelineCont
   );
   lap('g.sonde');
   const unflagged = probed.map(withoutLanguageFallback);
-  const verified = withCopies(await settle(() => filterCandidates(unflagged, config, meta), unflagged));
+  const verified = withCopies(await settle(() => filterCandidates(unflagged, config, meta, Date.now()), unflagged));
   const finalRanked = limitPerResolution(rankWithCopies(verified, config), config);
   lap('h.filtre2');
   debugStage(ref, 'h.final', { sonde: probed.length, apresFiltre2: verified.length, final: finalRanked.length });

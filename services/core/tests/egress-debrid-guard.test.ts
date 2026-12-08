@@ -10,7 +10,7 @@ import {
   SERVER_SIDE_DISABLED,
   setDebridBlockReporter,
 } from '../src/egress/debrid-guard.js';
-import { enrichWithProbe } from '../src/engine/probe-step.js';
+import { enrichWithProbe } from '../src/probe-step.js';
 import type { MediaProbe } from '../src/media/probe.js';
 import { ProbeCache } from '../src/media/probe-cache.js';
 import { applyDirect } from '../src/lt/tv-build.js';

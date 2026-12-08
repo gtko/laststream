@@ -1,14 +1,13 @@
-import { type EnvLike, runtimeEnv } from '../../platform/index.js';
+import { type EnvLike, runtimeEnv } from '../../../index.js';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { type IssuedUrls, issuedUrls } from '../../play/issued.js';
-import { userDbPath } from '../../platform/node/user-db.js';
+import { userDbPath } from '../../user-db.js';
 import { runProcess, type RunResult } from '../detect/proc.js';
 import { ByteBudget, openSource, type SourceProxy } from '../detect/proxy.js';
-import { defaultLocalPolicy, type LocalUrlPolicy } from '../detect/media-url.js';
+import { defaultLocalPolicy, type LocalUrlPolicy } from '../../../../lt/detect/media-url.js';
 import { DEFAULT_CACHE_BYTES, ThumbCache } from './cache.js';
-import { resolveThumbSource } from './source.js';
+import { type IssuedUrls, resolveThumbSource } from '../../../../lt/thumbs/source.js';
 import { ffmpegArgs, generationOrder, sliceCount, sliceTime, SLICE_SECONDS } from './slices.js';
 
 export type Runner = (command: string, args: readonly string[], options: { timeoutMs: number; maxStdout: number }) => Promise<RunResult>;
@@ -19,7 +18,7 @@ export interface ThumbOptions {
   /** Dossier du cache. Absent : <LASTADDON_DATA_DIR>/thumbs. */
   cacheDir?: string;
   maxCacheBytes?: number;
-  /** Registre des URL émises. Absent : celui du processus. */
+  /** Registre des URL émises par lastAddon (play/issued.ts). Obligatoire à la construction : fourni par l'appelant. */
   issued?: IssuedUrls;
   /** Origines locales supplémentaires (tests) ; la règle par défaut (serveur de streaming local) reste en vigueur. */
   allowLocal?: LocalUrlPolicy;
@@ -103,10 +102,10 @@ export class ThumbService {
   private closed = false;
   private readonly sweeper: NodeJS.Timeout;
 
-  constructor(options: ThumbOptions = {}) {
+  constructor(options: ThumbOptions & { issued: IssuedUrls }) {
     this.ffmpeg = options.ffmpeg === undefined ? ffmpegFromEnv() : options.ffmpeg;
     this.cache = new ThumbCache(options.cacheDir ?? join(dirname(userDbPath()), 'thumbs'), options.maxCacheBytes ?? DEFAULT_CACHE_BYTES);
-    this.issued = options.issued ?? issuedUrls();
+    this.issued = options.issued;
     this.extraLocal = options.allowLocal;
     this.concurrency = Math.min(2, Math.max(1, options.concurrency ?? 2));
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;

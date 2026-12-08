@@ -8,7 +8,7 @@ import { userErrorHandler } from '../user/routes.js';
 import { sessionOf } from '../user/session.js';
 import { parseWith, UserApiError } from '../user/validation.js';
 import type { RemoteBackend } from './backend.js';
-import { newPairId, newToken } from './core.js';
+import { newPairId, newToken } from './secrets.js';
 import { cleanName, PAIR_ID } from './protocol.js';
 
 const REMOTE_MOUNT = '/remote';
