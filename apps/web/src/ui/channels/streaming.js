@@ -12,9 +12,13 @@ import { state } from '../state.js';
 import { esc } from '../util.js';
 
 const TITLES = { 'pour-toi': () => tr('Streaming'), live: () => tr('En direct'), videos: () => tr('Vidéos'), 'plus-tard': () => tr('À regarder plus tard') };
+/** @param {number} n */
 const fmtCount = (n) => new Intl.NumberFormat(intlLocale(), { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
 
-/** Depuis combien de temps un live a démarré : « depuis 2 h 14 ». */
+/**
+ * Depuis combien de temps un live a démarré : « depuis 2 h 14 ».
+ * @param {string} iso
+ */
 function since(iso) {
   const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60e3));
   if (!Number.isFinite(min)) return '';
@@ -34,6 +38,10 @@ function heroHTML(l) {
     '<p class="st-hint">' + tr('Le chat officiel s’affiche à côté du live : touche C pour le masquer.') + '</p></div></section>';
 }
 
+/**
+ * @param {string} title
+ * @param {string} [lead]
+ */
 const headHTML = (title, lead) => '<header class="st-head"><h1 class="st-h1" id="st-h1" tabindex="-1">' + esc(title) + '</h1>' + (lead ? '<p class="st-lead">' + esc(lead) + '</p>' : '') + '</header>';
 
 /** Tes chaînes : une pastille par chaîne, anneau rouge et lien vers le live quand elle est en direct. */

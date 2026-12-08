@@ -4,7 +4,7 @@
 
 import { normText } from './tvRank';
 
-const GUIDE_KEY = 'ls_tv_guide';
+const GUIDE_KEY = 'laststream.tvGuide';
 const GUIDE_WINDOW_SEC = 24 * 3600;
 
 interface GuideProg { start: number; stop: number; title: string; desc: string }

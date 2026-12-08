@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { IssuedUrls } from '../src/play/issued.js';
-import { ThumbCache } from '../src/lt/thumbs/cache.js';
-import { ffmpegFromEnv, ThumbService, type Runner } from '../src/lt/thumbs/service.js';
-import { ffmpegArgs, generationOrder, MAX_SLICES, sliceCount, sliceTime } from '../src/lt/thumbs/slices.js';
+import { ThumbCache } from '../src/platform/node/media/thumbs/cache.js';
+import { ffmpegFromEnv, ThumbService, type Runner } from '../src/platform/node/media/thumbs/service.js';
+import { ffmpegArgs, generationOrder, MAX_SLICES, sliceCount, sliceTime } from '../src/platform/node/media/thumbs/slices.js';
 import { resolveThumbSource } from '../src/lt/thumbs/source.js';
 import { fullToken, startApp, type RunningApp } from './lt-harness.js';
 
@@ -140,7 +140,7 @@ describe('miniatures : service', () => {
     expect(ffmpegFromEnv({})).toBeNull();
     expect(ffmpegFromEnv({ LASTADDON_FFMPEG: join(dir, 'absent.exe') })).toBeNull();
     expect(ffmpegFromEnv({ LASTADDON_FFMPEG: process.execPath })).toBe(process.execPath);
-    const service = new ThumbService({ ffmpeg: null, cacheDir: join(dir, 'c') });
+    const service = new ThumbService({ ffmpeg: null, cacheDir: join(dir, 'c'), issued: new IssuedUrls() });
     expect(service.enabled).toBe(false);
     expect(await service.register('http://127.0.0.1:11470/a')).toBeNull();
     expect((await service.frame('0'.repeat(40), 0)).status).toBe('unknown');
@@ -156,6 +156,7 @@ describe('miniatures : service', () => {
     const service = new ThumbService({
       ffmpeg: process.execPath,
       cacheDir: join(dir, 'c'),
+      issued: new IssuedUrls(),
       concurrency: 1,
       run,
       allowLocal: (u) => u.hostname === '127.0.0.1' && u.port === '45678',
@@ -180,6 +181,7 @@ describe('miniatures : service', () => {
     const service = new ThumbService({
       ffmpeg: process.execPath,
       cacheDir: join(dir, 'c'),
+      issued: new IssuedUrls(),
       concurrency: 1,
       run,
       allowLocal: (u) => u.port === '45678',
@@ -197,6 +199,7 @@ describe('miniatures : service', () => {
     const service = new ThumbService({
       ffmpeg: process.execPath,
       cacheDir: join(dir, 'c'),
+      issued: new IssuedUrls(),
       concurrency: 1,
       run,
       now: () => now,

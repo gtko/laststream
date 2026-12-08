@@ -3,7 +3,7 @@
  * mémoire et un cache local (les chemins d'images changent peu). Aucun appel ne lève : sans image, la carte garde son repli. */
 import { tmdb } from '../data/lt';
 
-const KEY = 'ls:social-art:v1';
+const KEY = 'laststream.socialArt.v1';
 const MAX_ENTRIES = 300;
 const PATH = /^\/[\w-]+\.(?:jpe?g|png|webp)$/i;
 

@@ -4,12 +4,13 @@ import { infiniteList } from './infinite.js';
 import { applyRestore } from './router.js';
 import { closeHover } from './hover.js';
 import { filterAvailable } from './avail.js';
+import { filterDocsAvailable } from '../data/docsAvail';
 import { isReleasedItem, releasedParams, todayStr } from './dates.js';
 import { isKidProfile, kidMaxAge, kidSection } from '../data/auth';
 import { libres, tmdb, top10 } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { keepVisible } from '../data/homeFilters';
-import { activeRows, Appearances, fillRow, passesQuality, pickSeed, rankTop, kidBase, makeCtx, MIN_ITEMS, PROBES, ROW_MAX, rowById, TOP_COUNT } from '../data/rows';
+import { activeRows, Appearances, fillRow, passesQuality, pickSeed, rankTop, kidBase, makeCtx, DOCS_ROW_MAX, MIN_ITEMS, PROBES, ROW_MAX, rowById, TOP_COUNT } from '../data/rows';
 import { userStore } from '../data/userStore';
 import { listOf, register } from './catalog.js';
 import { detailEl } from './dom.js';
@@ -250,6 +251,18 @@ function renderDef(def, title, items) {
   return section(def.id, title, items, () => html).replace('</h2>', link + '</h2>');
 }
 
+/** Titres d'une rangée à afficher : Top 10 complet, documentaires limités (chacun est vérifié auprès des extensions). */
+const rowWant = (def) => (def.kind === 'top10' ? TOP_COUNT : def.docs ? DOCS_ROW_MAX : ROW_MAX);
+
+/**
+ * Titres jouables d'un lot : contrôle TMDB (films récents), puis, pour les documentaires, seulement ceux qu'une extension
+ * propose (au plus `need`).
+ */
+async function playable(def, items, need) {
+  const ok = await filterAvailable(items, { cinema: def.cinema });
+  return def.docs ? filterDocsAvailable(ok, need) : ok;
+}
+
 async function loadNext() {
   const def = reg.queue.shift();
   const token = reg.token;
@@ -259,11 +272,11 @@ async function loadNext() {
     // Les titres retirés par le filtre (déjà vus, masqués, genres bannis) sont remplacés par ceux des pages suivantes.
     const res = await fillRow(
       async (page) => (token === reg.token ? resolveHomeRow(def, page, reg.ctx) : null),
-      def.kind === 'top10' ? TOP_COUNT : ROW_MAX,
-      async (fresh) => {
+      rowWant(def),
+      async (fresh, need) => {
         const open = fresh.filter((it) => reg.appear.canShow(it.key) && !reg.prevKeys.has(it.key));
         // Top 10 et catalogues d'addon : pas de contrôle de disponibilité TMDB (déjà filtré côté serveur, ou identifiants propres à l'addon).
-        return def.fetch.k === 'top10' || def.fetch.k === 'addon' ? open : filterAvailable(open, { cinema: def.cinema });
+        return def.fetch.k === 'top10' || def.fetch.k === 'addon' ? open : playable(def, open, need);
       },
     );
     if (token !== reg.token || !res) return;
@@ -346,10 +359,10 @@ export async function loadHubRows(ids, slot, alive) {
       if (!(await rowAvailable(def))) continue;
       const res = await fillRow(
         async (page) => (alive() ? resolveHomeRow(def, page, ctx) : null),
-        def.kind === 'top10' ? TOP_COUNT : ROW_MAX,
-        async (fresh) => {
+        rowWant(def),
+        async (fresh, need) => {
           const open = fresh.filter((it) => appear.canShow(it.key) && !prev.has(it.key));
-          return def.fetch.k === 'top10' ? open : filterAvailable(open, { cinema: def.cinema });
+          return def.fetch.k === 'top10' ? open : playable(def, open, need);
         },
       );
       if (!alive()) return shown;
@@ -405,7 +418,7 @@ export async function showBrowse(id) {
         if (!res || res.raw === 0) return { html: '', done: true, };
         if (page === 1 && tries === 0 && h1) h1.textContent = res.title;
         const fresh = res.items.filter((it) => !have.has(it.key));
-        const items = def.fetch.k === 'top10' ? fresh : (await filterAvailable(fresh, { cinema: def.cinema }));
+        const items = def.fetch.k === 'top10' ? fresh : (await playable(def, fresh, ROW_MAX));
         if (items.length) return { html: items.map(card).join(''), done: false, advance: p - page + 1 };
       }
       return { html: '', done: true };

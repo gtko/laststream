@@ -33,7 +33,11 @@ export function teardownTvHub() {
   stopLivePreview();
 }
 
-/** Aperçu vivant de la chaîne à la une (relancé après la fermeture du lecteur plein écran). */
+/**
+ * Aperçu vivant de la chaîne à la une (relancé après la fermeture du lecteur plein écran).
+ * @param {HTMLElement} page
+ * @param {import('../data/showsApi').Guide} guide
+ */
 function heroPreview(page, guide) {
   const box = page.querySelector('.tvh-hero-media[data-live]');
   if (!(box instanceof HTMLElement) || !playerEl.hidden) return;
@@ -41,7 +45,10 @@ function heroPreview(page, guide) {
   startLivePreview(box, id, guide.catalog.get(id));
 }
 
-/** Image du guide : seulement une adresse web (le guide peut en fournir de relatives ou vides). */
+/**
+ * Image du guide : seulement une adresse web (le guide peut en fournir de relatives ou vides).
+ * @param {string | undefined} u
+ */
 const guideImg = (u) => (/^https?:\/\//.test(u || '') ? u : '');
 
 /** Programme en cours et suivant de chaque chaîne du guide (chaînes sans programme en cours écartées). */
@@ -129,11 +136,24 @@ function zapHTML(guide) {
       (c.num ? '<b>' + esc(String(c.num)) + '</b>' : '') + '</button>').join('') + '</div></section>';
 }
 
+/**
+ * Rangée titrée de l'accueil TV.
+ * @param {string} id
+ * @param {string} title
+ * @param {[string, string] | null} link adresse et libellé du lien « Tout voir »
+ * @param {string} body
+ */
 const sectionHTML = (id, title, link, body, hint = '') => '<section class="row-section tvh-row" aria-labelledby="' + id + '"><h2 class="row-title" id="' + id + '">' + esc(title) +
   (link ? ' <a class="row-link" href="' + link[0] + '" data-hubtab>' + esc(link[1]) + '</a>' : '') + '</h2>' + (hint ? '<p class="row-hint">' + esc(hint) + '</p>' : '') +
   '<div class="row" data-nav>' + body + '</div></section>';
 
-/** Section en galerie (grille qui passe à la ligne) plutôt qu'en rangée qui défile. */
+/**
+ * Section en galerie (grille qui passe à la ligne) plutôt qu'en rangée qui défile.
+ * @param {string} id
+ * @param {string} title
+ * @param {[string, string] | null} link
+ * @param {string} body
+ */
 const gallerySectionHTML = (id, title, link, body) => sectionHTML(id, title, link, body)
   .replace('class="row-section tvh-row"', 'class="row-section tvh-row tvh-gal"').replace('<div class="row" data-nav>', '<div class="tvh-grid" data-nav>');
 
