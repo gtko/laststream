@@ -1,4 +1,5 @@
 import { auth, isServerMode } from './auth';
+import { lastOf } from './arrays';
 import { pad2 } from './format';
 import { getSettings, putSettings } from './userApi';
 import { userStore } from './userStore';
@@ -81,7 +82,8 @@ function genres(v: unknown): number[] {
 export function packRecs(recs: DailyRecs): Record<string, unknown> {
   const chunks: RecItem[][] = [[]];
   for (const it of recs.items) {
-    const cur = chunks[chunks.length - 1];
+    const cur = lastOf(chunks);
+    if (!cur) break;
     if (cur.length && JSON.stringify([...cur, it]).length > CHUNK_BYTES) chunks.push([it]);
     else cur.push(it);
   }
@@ -158,7 +160,7 @@ export function excludeList(): Array<{ type: 'movie' | 'tv'; tmdbId: number }> {
   userStore.continueWatching().forEach((p) => add(p.type, p.id));
   const rated = (userStore as unknown as { getRatings?: () => Array<{ type: string; id: number }> }).getRatings?.() ?? [];
   rated.forEach((r) => add(r.type, r.id));
-  userStore.getSeen().forEach((k) => { const [t, id] = k.split(':'); add(t, Number(id)); });
+  userStore.getSeen().forEach((k) => { const [t = '', id] = k.split(':'); add(t, Number(id)); });
   // Le serveur ne lit que 500 entrées : un gros historique de titres vus passe en dernier.
   return [...map.values()].slice(0, 500);
 }

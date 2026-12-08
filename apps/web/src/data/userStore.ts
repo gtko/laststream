@@ -400,7 +400,7 @@ export class LocalUserStore implements UserStore {
   watchedEpisodes(key: string): WatchedRef[] {
     const pre = key + ':';
     return this.getSeen().filter((k) => k.startsWith(pre)).map((k) => k.slice(pre.length).split(':').map(Number))
-      .filter((p) => p.length === 2 && p.every(Number.isFinite)).map(([season, episode]) => ({ season, episode }));
+      .filter((p) => p.length === 2 && p.every(Number.isFinite)).map(([season = 0, episode = 0]) => ({ season, episode }));
   }
 
   watchedTitles(): WatchedTitle[] {
@@ -442,7 +442,7 @@ export class LocalUserStore implements UserStore {
     } catch {
       id = null;
     }
-    return profiles.find((p) => p.id === id) ?? profiles[0];
+    return profiles.find((p) => p.id === id) ?? profiles[0] ?? { id: 'default', name: tr('Greg') };
   }
 
   setProfile(id: string): void {

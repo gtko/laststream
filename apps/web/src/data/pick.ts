@@ -6,6 +6,7 @@ import { kidGenreOk } from './kid';
 import { tmdb } from './lt';
 import { call } from './userApi';
 import { t as tr } from '../i18n';
+import { swap } from './arrays';
 
 type PickMedia = 'movie' | 'tv';
 
@@ -120,7 +121,7 @@ function shuffle<T>(list: readonly T[], rand: () => number = Math.random): T[] {
   const out = list.slice();
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
+    swap(out, i, j);
   }
   return out;
 }
@@ -182,9 +183,9 @@ export function affinity(cand: PickTitle, winners: readonly PickTitle[], losers:
 
 /** Premier tour : deux titres populaires de genres différents (pour que le choix dise quelque chose). */
 export function startDuel(pool: readonly PickTitle[], rounds = 5): DuelState | null {
-  if (pool.length < 2) return null;
-  const left = pool[0];
-  const right = pool.slice(1).find((x) => !x.genreIds.some((g) => left.genreIds.includes(g))) ?? pool[1];
+  const [left, second] = pool;
+  if (!left || !second) return null;
+  const right = pool.slice(1).find((x) => !x.genreIds.some((g) => left.genreIds.includes(g))) ?? second;
   return { pool: pool.slice(), left, right, round: 1, rounds: Math.min(rounds, pool.length - 1), winners: [], losers: [] };
 }
 
@@ -197,8 +198,8 @@ export function chooseDuel(s: DuelState, side: 'left' | 'right'): DuelState | nu
   if (s.round >= s.rounds) return null;
   const taken = used({ winners, losers });
   const rest = s.pool.filter((x) => !taken.has(x.key));
-  if (!rest.length) return null;
   let best = rest[0];
+  if (!best) return null;
   let bestScore = -Infinity;
   for (const c of rest) {
     const sc = affinity(c, winners, losers);

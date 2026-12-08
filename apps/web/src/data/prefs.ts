@@ -142,7 +142,7 @@ export function getVideoLang(): VideoLang {
   const region = getRegion().code;
   const chosen = read(VIDEO_LANG_KEY);
   const lang = VIDEO_LANGS.some(([c]) => c === chosen) ? (chosen as string) : 'fr';
-  const country = lang === 'fr' ? (region === 'CA' ? 'CA' : 'FR') : ({ en: 'US', es: 'ES', de: 'DE', it: 'IT' } as Record<string, string>)[lang];
+  const country = lang === 'fr' ? (region === 'CA' ? 'CA' : 'FR') : (({ en: 'US', es: 'ES', de: 'DE', it: 'IT' } as Record<string, string>)[lang] ?? 'US');
   return { lang, tag: `${lang}-${country}`, country };
 }
 export const setVideoLang = (code: string): void => {
