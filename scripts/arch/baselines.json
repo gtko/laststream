@@ -8,6 +8,16 @@
     "services/core/src/lt/thumbs/service.ts",
     "services/core/src/server.ts"
   ],
+  "cqrs-queries-that-write": [
+    "services/core/src/admin/api.ts :: GET /caches/purges",
+    "services/core/src/admin/api.ts :: GET /caches/purges/:id",
+    "services/core/src/admin/api.ts :: GET /party/rooms",
+    "services/core/src/admin/ops-control.ts :: GET /inbox",
+    "services/core/src/admin/ops-platform.ts :: GET /tasks",
+    "services/core/src/party/routes.ts :: GET /",
+    "services/core/src/routes/play.ts :: GET /:config/play/c/:token",
+    "services/core/src/user/social-v2-store.ts :: méthode readConv"
+  ],
   "cross-package-relative-imports": [],
   "debrid-legacy": [
     "services/core/src/admin/ops-platform.ts",

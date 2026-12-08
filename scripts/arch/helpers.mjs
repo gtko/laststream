@@ -711,3 +711,57 @@ export function findRatchetLoosening(before, after) {
   }
   return out.sort();
 }
+
+/**
+ * Returns the text of the `{ … }` block starting at the first `{` at or after `from` (brace matching on code
+ * whose comments were stripped; braces inside strings are skipped).
+ * @param {string} code
+ * @param {number} from
+ * @returns {string | null}
+ */
+export function blockAfter(code, from) {
+  const start = code.indexOf('{', from);
+  if (start < 0) return null;
+  let depth = 0;
+  let quote = null;
+  for (let i = start; i < code.length; i++) {
+    const ch = code[i];
+    if (quote) {
+      if (ch === '\\') i++;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === '`') quote = ch;
+    else if (ch === '{') depth++;
+    else if (ch === '}' && --depth === 0) return code.slice(start, i + 1);
+  }
+  return null;
+}
+
+const QUERY_METHOD_RE =
+  /^[ \t]*(?:(?:public|private|protected|static|async|override|readonly)\s+)*((?:get|list|find|count|has|load|read|search|is)[A-Z]\w*)\s*(?:<[^>\n]*>)?\s*\(/gm;
+const WRITE_SQL_RE = /\b(INSERT\s+(OR\s+\w+\s+)?INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|REPLACE\s+INTO)\b/i;
+const THIS_COMMAND_RE = /\bthis\.(?:\w+\.)?(create|insert|update|delete|remove|save|set|put|add|record|mark|touch|upsert|write|clear|purge)[A-Z]\w*\s*\(/;
+const GET_ROUTE_RE = /\b\w+\.get\(\s*['"`]\//g;
+const ANY_COMMAND_RE = /\.(create|insert|update|delete|remove|save|upsert|purge|record|mark)[A-Z]\w*\s*\(/;
+
+/**
+ * CQRS check: query-named methods and GET route handlers must not write.
+ * @param {string} src
+ * @returns {string[]} names of offending units (`méthode getX`, `GET /path`)
+ */
+export function findQueriesThatWrite(src) {
+  const code = stripJsComments(src);
+  const out = [];
+  for (const m of code.matchAll(QUERY_METHOD_RE)) {
+    const body = blockAfter(code, m.index + m[0].length);
+    if (body && (WRITE_SQL_RE.test(body) || THIS_COMMAND_RE.test(body))) out.push(`méthode ${m[1]}`);
+  }
+  for (const m of code.matchAll(GET_ROUTE_RE)) {
+    const path = /['"`]([^'"`]*)/.exec(code.slice(m.index + m[0].length - 2))?.[1] ?? '?';
+    const arrow = code.indexOf('=>', m.index);
+    const body = arrow >= 0 ? blockAfter(code, arrow) : null;
+    if (body && (WRITE_SQL_RE.test(body) || ANY_COMMAND_RE.test(body))) out.push(`GET ${path}`);
+  }
+  return [...new Set(out)].sort();
+}

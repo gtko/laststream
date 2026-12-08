@@ -10,6 +10,7 @@ import {
   extractTestTargets,
   findForbiddenNodeImports,
   findInterDomainSCCs,
+  findQueriesThatWrite,
   findRatchetLoosening,
   findTarjanSCCs,
   findUnpinnedWorkflowActions,
@@ -300,4 +301,19 @@ test('findRatchetLoosening: shrinking passes, adding or raising fails', () => {
     'sizes: x.ts 900 -> 901',
   ]);
   assert.deepEqual(findRatchetLoosening(before, { list: ['a'] }), ['sizes: ratchet supprimé']);
+});
+
+test('findQueriesThatWrite: flags query methods and GET routes that write, ignores pure reads', () => {
+  const src = `
+class Store {
+  getUser(id: string): User { return this.db.prepare('SELECT * FROM users WHERE id = ?').get(id); }
+  listThings() { this.db.prepare('INSERT INTO log VALUES (1)').run(); return []; }
+  findOrCreate(x) { return this.createThing(x); }
+  createThing(x) { this.db.prepare('INSERT INTO things VALUES (?)').run(x); }
+}
+router.get('/ok', async (c) => { return c.json(store.getUser('1')); });
+router.get('/bad', async (c) => { store.deleteAll(); return c.json({}); });
+router.post('/fine', async (c) => { store.deleteAll(); });
+`;
+  assert.deepEqual(findQueriesThatWrite(src), ['GET /bad', 'méthode findOrCreate', 'méthode listThings']);
 });
