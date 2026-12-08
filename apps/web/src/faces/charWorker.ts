@@ -1,37 +1,25 @@
 /*
  * Calcul des modèles de personnages (LAST-1719) hors de la page : une inférence DINOv2 prend 200 à 400 ms en WebAssembly,
  * elle figerait l'interface et la vidéo si elle tournait sur le fil principal. La page prépare les pixels (characters.ts),
- * le travailleur exécute les modèles et renvoie les sorties brutes. Les modèles viennent de Hugging Face à une révision
- * figée et sont gardés dans le cache du navigateur (ce ne sont pas des données personnelles).
+ * le travailleur exécute les modèles et renvoie les sorties brutes. La page lui transmet les octets des deux modèles
+ * (téléchargés par characters.ts) : le travailleur ne touche pas au réseau.
  */
 import * as ort from 'onnxruntime-web/wasm';
 import wasmUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 import glueUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
-import { DINO_URL, EMB_SIZE, HEAD_SIZE, HEADS_URL } from './charModel';
-
-const CACHE = 'laststream-char-models-v1';
-
-/** Modèle depuis le cache du navigateur, sinon téléchargé puis mis en cache. */
-async function model(url: string): Promise<Uint8Array> {
-  let cache: Cache | null = null;
-  try { cache = await caches.open(CACHE); } catch (_) { cache = null; }
-  const hit = cache ? await cache.match(url).catch(() => undefined) : undefined;
-  if (hit) return new Uint8Array(await hit.arrayBuffer());
-  const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
-  if (!res.ok) throw new Error('model-http-' + res.status);
-  const buf = await res.arrayBuffer();
-  if (cache) await cache.put(url, new Response(buf.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })).catch(() => {});
-  return new Uint8Array(buf);
-}
+import { EMB_SIZE, HEAD_SIZE } from './charModel';
 
 let sessions: Promise<{ dino: ort.InferenceSession; heads: ort.InferenceSession }> | null = null;
 
-function load() {
+interface Models { dino: ArrayBuffer; heads: ArrayBuffer }
+
+function load(models?: Models) {
   if (!sessions) {
+    if (!models) return Promise.reject(new Error('char-models-missing'));
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.wasmPaths = { wasm: wasmUrl, mjs: glueUrl };
     sessions = (async () => {
-      const [d, h] = await Promise.all([model(DINO_URL), model(HEADS_URL)]);
+      const [d, h] = [new Uint8Array(models.dino), new Uint8Array(models.heads)];
       const opts = { executionProviders: ['wasm'] };
       return { dino: await ort.InferenceSession.create(d, opts), heads: await ort.InferenceSession.create(h, opts) };
     })();
@@ -40,12 +28,12 @@ function load() {
   return sessions;
 }
 
-interface Job { id: number; op: 'load' | 'embed' | 'heads'; data?: Float32Array }
+interface Job { id: number; op: 'load' | 'embed' | 'heads'; data?: Float32Array; models?: Models }
 
 self.onmessage = async (e: MessageEvent<Job>) => {
-  const { id, op, data } = e.data;
+  const { id, op, data, models } = e.data;
   try {
-    const s = await load();
+    const s = await load(models);
     if (op === 'load') { self.postMessage({ id, ok: true }); return; }
     const session = op === 'embed' ? s.dino : s.heads;
     const side = op === 'embed' ? EMB_SIZE : HEAD_SIZE;

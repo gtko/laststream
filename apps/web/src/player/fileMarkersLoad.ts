@@ -3,6 +3,7 @@ import { directFetchRange, type FetchFn } from '../thumbs/direct';
 import { readMkvChapters } from '../thumbs/mkvChapters';
 import { embyChapters, embyChapterSegments, jellyfinSegments, mergeSegments, plexChapters, plexSegments, segmentsFromChapters, type NamedChapter } from './fileMarkers';
 import type { SkipSegment } from './skip';
+import { httpFetch } from '../data/network';
 
 /* Chargement des repères propres au fichier lu (voir fileMarkers.ts), depuis l'appareil, quel que soit le moteur (mpv, libVLC,
  * lecteur web, TV LG) : le serveur de médias d'abord, puis les chapitres du MKV lus par plages. Toute erreur donne [] : les
@@ -20,7 +21,7 @@ export interface MarkerInput {
 /** Les chapitres sont dans l'en-tête : 64 Ko suffisent presque toujours, et une seule requête de plus au besoin. */
 const HEAD_BYTES = 64 * 1024;
 
-const browserFetch: FetchFn = (url, init) => fetch(url, init);
+const browserFetch: FetchFn = (url, init) => httpFetch(url, init);
 
 /** Lecture de plages chez un hébergeur débridé (navigateur puis pont natif), fournie par l'appelant ; null ailleurs. */
 export type DebridRange = (url: string) => FetchFn | null;

@@ -61,6 +61,7 @@ export default defineConfig(({ command }) => {
     plugins: [versionFile(build), libmediaChunks()],
     test: {
       environment: 'jsdom',
+      setupFiles: ['tests/setup-network.ts'],
       testTimeout: 120000,
       hookTimeout: 120000,
       include: ['tests/**/*.test.ts', 'src/relay/*.test.ts', 'src/relay/mesh/*.test.ts', 'src/relay/player/**/*.test.ts'],

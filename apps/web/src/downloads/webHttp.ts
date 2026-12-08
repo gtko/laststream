@@ -10,6 +10,7 @@
  * Seuls les hôtes des débrideurs sont contactés (`allowHost` pour les tests). Ni lien, ni corps, ni en-tête n'est journalisé. */
 import { parseDebridUrl } from '../sources/debrid/hosts';
 import { MAX_FULL_BODY_BYTES, type HttpFn } from './types';
+import { httpFetch } from '../data/network';
 
 /** Statut synthétique : le navigateur ne peut pas lire ce lien (hôte refusé, CORS) ; `fetchChunks` le classe en `content`. */
 export const BLOCKED_STATUS = 0;
@@ -49,7 +50,7 @@ const concat = (parts: Uint8Array[], total: number): Uint8Array => {
 };
 
 export function createWebDownloadHttp(opts: WebHttpOptions = {}): HttpFn {
-  const fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));
+  const fetchImpl = opts.fetchImpl ?? ((input, init) => httpFetch(input, init));
   const allow = opts.allowHost ?? defaultAllow;
   const allowedUrl = (raw: string): boolean => {
     try {
