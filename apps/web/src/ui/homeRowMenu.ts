@@ -76,7 +76,8 @@ export function openRowMenu(btn: HTMLElement, deps: MenuDeps): void {
     if (act) void runAction(act, id, btn, deps);
   });
   menu.addEventListener('keydown', (e) => menuKeys(e, menu));
-  menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+  menu.scrollIntoView?.({ block: 'nearest' });
 }
 
 /** Flèches haut et bas dans le menu, Échap pour le fermer. */

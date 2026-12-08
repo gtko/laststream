@@ -66,3 +66,5 @@
   .he-add { position: static; max-height: none; max-width: none; padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .he-row, .hb-more { transition: none; } }
+.he-add > * { flex-shrink: 0; }
+.he-page h1:focus { outline: none; }
