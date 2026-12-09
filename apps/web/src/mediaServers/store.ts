@@ -62,16 +62,19 @@ export function removeServer(id: string): void {
   void dbOp('readwrite', (st) => st.delete(id));
 }
 
-/** Monte (−1) ou descend (+1) un serveur : l'ordre est celui des sources proposées. */
-export function moveServer(id: string, dir: -1 | 1): void {
+/**
+ * Applique l'ordre de la liste unique des Sources : `ids` dans l'ordre voulu (les serveurs absents gardent leur place
+ * relative, en fin de liste) et `after` les serveurs rangés sous une extension. N'écrit que si quelque chose change.
+ */
+export function setServerOrder(ids: readonly string[], after: readonly string[]): void {
   const list = getServers();
-  const i = list.findIndex((x) => x.id === id);
-  const a = list[i];
-  const b = list[i + dir];
-  if (i < 0 || !a || !b) return;
-  list[i] = b;
-  list[i + dir] = a;
-  saveServers(list);
+  const rank = (s: MediaServer): number => { const i = ids.indexOf(s.id); return i < 0 ? ids.length : i; };
+  const next = [...list].sort((a, b) => rank(a) - rank(b)).map((s): MediaServer => {
+    const { afterAddons, ...rest } = s;
+    return after.includes(s.id) ? { ...rest, afterAddons: true } : afterAddons === undefined ? s : rest;
+  });
+  const same = next.every((s: MediaServer, i) => s.id === list[i]?.id && !!s.afterAddons === !!list[i]?.afterAddons);
+  if (!same) saveServers(next);
 }
 
 // ---------- Index ----------

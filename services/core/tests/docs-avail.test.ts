@@ -29,7 +29,7 @@ describe('sourceProfile', () => {
 
 describe('parseKeys / parseVerdicts', () => {
   it('ne garde que les clés valides, distinctes, 60 au plus', () => {
-    expect(parseKeys('movie:12,tv:3,movie:12,film:1,movie:0,tv:abc')).toEqual(['movie:12', 'tv:3']);
+    expect(parseKeys('movie:12,tv:3,movie:12,film:1,movie:0,tv:abc,show:9,show:x')).toEqual(['movie:12', 'tv:3', 'show:9']);
     expect(parseKeys(Array.from({ length: 80 }, (_, i) => `movie:${i + 1}`).join(',')).length).toBe(60);
     expect(parseVerdicts({ verdicts: [{ key: 'movie:1', ok: true }, { key: 'x', ok: true }, { key: 'tv:2', ok: 'oui' }, null] })).toEqual([{ key: 'movie:1', ok: true }]);
     expect(parseVerdicts({})).toEqual([]);

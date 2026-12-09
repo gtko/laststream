@@ -5,6 +5,7 @@ import { loadGuide, loadMoreShows, loadShows, pastEpisodes, showDetail } from '.
 import { airingsFor, dayLabel, epgIdOf, foldText, hhmm, isLiveNow, isShowCategory, localDate, matchKnown, primeTime, progressPct, seedFor, showKey } from '../data/shows';
 import { episodeParts, partLabel } from '../data/episodeParts';
 import { favAirings } from '../data/tvFavRow';
+import { replayAvail } from '../data/showsAvail';
 import { playBest } from '../player/sessionLoader';
 import { register, toItem } from './catalog.js';
 import { GENRE_FR, IMG } from './constants.js';
@@ -286,6 +287,7 @@ let moreLoading = false;
  * diffusion annoncée, avec leur compte et le bouton « Voir plus » tant que TMDB a des pages suivantes).
  */
 function zoneHTML(shows, genre, now, more) {
+  if (!shows.length) return '<section class="sv-sec"><div class="lib-grid"><p class="row-msg">' + tr('Aucune émission n’est proposée par tes extensions pour le moment.') + '</p></div></section>';
   const list = ofGenre(shows, genre);
   const week = weekPicks(list, now);
   const top = [...list].sort((a, b) => b.popularity - a.popularity).slice(0, 10);
@@ -312,31 +314,48 @@ function tabsHTML(tabs, genre) {
       (String(genre) === String(id)) + '">' + esc(label) + '</button>').join('') + '</div>';
 }
 
+/** En-tête sans émission de la soirée. */
+const PLAIN_HEAD = () => '<header class="svc-head svc-head-plain"><div class="svc-head-t">' +
+  '<h1 class="svc-title" id="svc-title" tabindex="-1">' + tr('Replay') + '</h1>' +
+  '<p class="svc-eyebrow">' + tr('Les émissions à revoir, proposées par tes extensions') + '</p></div></header>';
+
+/**
+ * Émissions du moment puis vérification dans les extensions : seules celles qu'une extension propose (3 derniers ou
+ * 3 premiers épisodes, data/showsAvail.ts) restent. null si la page a changé entre-temps ou si le chargement a échoué.
+ * @param {number} token
+ */
+async function loadReplay(token) {
+  let data;
+  try { data = await loadShows(); } catch (_) {
+    if (token === state.token && detailEl) detailEl.innerHTML = svcError(tr('Les émissions n’ont pas pu être chargées.'));
+    return null;
+  }
+  if (token !== state.token) return null;
+  const avail = replayAvail();
+  await avail.keep(data.shows);
+  return token === state.token ? { data, avail } : null;
+}
+
 export async function showShowsPage() {
   teardownFiche();
   moreLoading = false; // une page quittée pendant « Voir plus » ne doit pas bloquer la suivante
   const token = state.token;
   state.kind = 'shows';
-  document.title = tr('Émissions TV · Laststream');
+  document.title = tr('Replay · Laststream');
   detailEl.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>';
-  let data;
-  try { data = await loadShows(); } catch (_) {
-    if (token === state.token) detailEl.innerHTML = svcError(tr('Les émissions n’ont pas pu être chargées.'));
-    return;
-  }
-  if (token !== state.token) return;
+  const got = await loadReplay(token);
+  if (!got) return;
+  const { data, avail } = got;
+  const visible = (list = data.shows) => avail.visible(list);
   const now = nowSec();
-  const hero = heroShow(data.shows, now);
-  const tabs = genreTabs(data.shows);
+  const hero = heroShow(visible(), now);
+  const tabs = genreTabs(visible());
   let genre = 'all';
   let more = data.hasMore;
-  const head = hero ? heroHTML(hero, now)
-    : '<header class="svc-head svc-head-plain"><div class="svc-head-t">' +
-      '<h1 class="svc-title" id="svc-title" tabindex="-1">' + tr('Émissions TV') + '</h1>' +
-      '<p class="svc-eyebrow">' + tr('Divertissement, jeux, talk-shows et téléréalité : quand et où les regarder') + '</p></div></header>';
+  const head = hero ? heroHTML(hero, now) : PLAIN_HEAD();
   detailEl.innerHTML = topBar(false, tvTabsHTML('emissions')) +
     '<article class="svc-page shows-page" aria-labelledby="svc-title">' + head + (tabs.length ? tabsHTML(tabs, genre) : '') +
-    '<div class="sv-zone" id="sv-zone">' + zoneHTML(data.shows, genre, now, more) + '</div></article>';
+    '<div class="sv-zone" id="sv-zone">' + zoneHTML(visible(), genre, now, more) + '</div></article>';
   // Un clic sur un genre redessine seulement la zone filtrée, sans nouvel appel réseau.
   const bar = detailEl.querySelector('.sv-tabs');
   const zone = detailEl.querySelector('#sv-zone');
@@ -348,12 +367,13 @@ export async function showShowsPage() {
       btn.disabled = busy;
       if (busy) { btn.setAttribute('aria-busy', 'true'); btn.textContent = tr('Chargement…'); } else { btn.removeAttribute('aria-busy'); btn.textContent = MORE_LABEL; }
     };
+    const drawZone = () => { zone.innerHTML = zoneHTML(visible(), genre, nowSec(), more); };
     bar.addEventListener('click', (e) => {
       const b = e.target instanceof Element ? e.target.closest('[data-genre]') : null;
       if (!b) return;
       genre = b.dataset.genre === 'all' ? 'all' : Number(b.dataset.genre);
       bar.querySelectorAll('[data-genre]').forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
-      zone.innerHTML = zoneHTML(data.shows, genre, nowSec(), more);
+      drawZone();
       // Un « Voir plus » encore en cours reste occupé dans la zone redessinée (le bouton neuf n'est pas relancé).
       if (moreLoading) setMoreBusy(true);
     });
@@ -366,17 +386,18 @@ export async function showShowsPage() {
         if (token === state.token) { setMoreBusy(false); zone.querySelector('#sv-more')?.focus({ preventScroll: true }); }
         return;
       }
+      try { await avail.keep(r.added); } catch (_) { /* une panne ne masque rien de plus */ }
       moreLoading = false;
       if (token !== state.token) return;
       const at = nowSec();
       const grid = zone.querySelector('#sv-stream-grid');
-      const fresh = ofGenre(r.added, genre).filter((s) => !s.airings.length);
+      const fresh = ofGenre(visible(r.added), genre).filter((s) => !s.airings.length);
       if (grid && fresh.length) {
         grid.querySelector('.row-msg')?.remove();
         grid.insertAdjacentHTML('beforeend', fresh.map((s) => showCard(s, at)).join(''));
       }
       const count = zone.querySelector('#sv-stream-count');
-      if (count) count.textContent = countLabel(ofGenre(data.shows, genre).filter((s) => !s.airings.length).length);
+      if (count) count.textContent = countLabel(ofGenre(visible(), genre).filter((s) => !s.airings.length).length);
       more = r.hasMore;
       if (more) {
         setMoreBusy(false);
@@ -391,9 +412,23 @@ export async function showShowsPage() {
       const btn = e.target instanceof Element ? e.target.closest('#sv-more') : null;
       if (btn && !btn.disabled && !moreLoading) loadMore();
     });
+    avail.onChange = () => { if (token === state.token && !moreLoading) redrawKeepingFocus(zone, drawZone); };
   }
   const h1 = detailEl.querySelector('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
+}
+
+/**
+ * Émissions trouvées absentes après l'affichage : zone redessinée, focus rendu à la même carte si elle reste.
+ * @param {HTMLElement} zone
+ * @param {() => void} draw
+ */
+function redrawKeepingFocus(zone, draw) {
+  const el = document.activeElement;
+  const focused = el instanceof HTMLElement && zone.contains(el) ? el.dataset.showopen || '' : '';
+  draw();
+  const back = focused ? zone.querySelector('[data-showopen="' + CSS.escape(focused) + '"]') : null;
+  if (back instanceof HTMLElement) back.focus({ preventScroll: true });
 }
 
 // ---------- Fiche d'une émission (classes sf-*) ----------
@@ -675,7 +710,13 @@ document.addEventListener('click', (e) => {
   const ep = t.closest('[data-showep]');
   if (ep) { e.preventDefault(); e.stopPropagation(); playEpisode(ep); return; }
   const open = t.closest('[data-showopen]');
-  if (open) { e.preventDefault(); e.stopPropagation(); go('#/emission/' + open.dataset.showopen, open); return; }
+  if (open) {
+    e.preventDefault(); e.stopPropagation();
+    // Page Replay et émissions : la fiche de l'émission (#/tv/{id}), là où ses épisodes se lancent.
+    const id = open.dataset.showopen;
+    go((open.closest('.shows-page') && /^\d+$/.test(id) ? '#/tv/' : '#/emission/') + id, open);
+    return;
+  }
   const nav = t.closest('[data-showsnav]');
   if (nav) { e.preventDefault(); e.stopPropagation(); go('#/emissions', nav); }
 }, true);

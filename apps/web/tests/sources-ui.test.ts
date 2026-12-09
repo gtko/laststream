@@ -4,6 +4,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 const posts: Array<{ url: string; body: unknown }> = [];
+const encodes: Array<{ config?: { sources?: Array<{ name?: string; url?: string }> } }> = [];
 
 function mockFetch(url: string, init?: RequestInit): Response {
   const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
@@ -33,6 +34,10 @@ function mockFetch(url: string, init?: RequestInit): Response {
       ],
     });
   }
+  if (u.pathname === '/config/encode') {
+    encodes.push(JSON.parse(String(init?.body ?? '{}')));
+    return json({ config: 'CFG2' });
+  }
   if (u.pathname === '/config/test') {
     posts.push({ url, body: JSON.parse(String(init?.body ?? '{}')) });
     return json({ sources: [{ name: 'Bloqué', type: 'upstream', ok: true, manifest: { name: 'Addon via lastAddon', logo: 'https://x.example/l.png', version: '3.0.0' } }], services: [] });
@@ -41,6 +46,12 @@ function mockFetch(url: string, init?: RequestInit): Response {
 }
 
 const settle = (ms = 200) => new Promise((r) => setTimeout(r, ms));
+/** « + Ajouter une source » puis la tuile « Extension Stremio » : nouvelle ligne, champ d'adresse ouvert. */
+async function addExtension() {
+  (document.querySelector('[data-src-add]') as HTMLElement).click();
+  await vi.waitFor(() => expect(document.querySelector('[data-ms-add="stremio"]')).not.toBeNull());
+  (document.querySelector('[data-ms-add="stremio"]') as HTMLElement).click();
+}
 const names = () => Array.from(document.querySelectorAll('#detail .src-card .src-name')).map((n) => n.textContent);
 
 beforeAll(async () => {
@@ -52,7 +63,7 @@ beforeAll(async () => {
   Element.prototype.scrollIntoView = () => undefined;
   location.hash = '#/settings';
   await import('../src/main');
-  await vi.waitFor(() => expect(document.querySelector('[data-set-addsrc="upstream"]')).not.toBeNull(), { timeout: 10000 });
+  await vi.waitFor(() => expect(document.querySelector('[data-src-add]')).not.toBeNull(), { timeout: 10000 });
 });
 
 describe('manifest', () => {
@@ -68,16 +79,18 @@ describe('manifest', () => {
 });
 
 describe('cartes de sources', () => {
-  it('Sources : seulement les addons Stremio et « Préférences de lecture » (qualité maximale) ; plus de débrideurs', () => {
-    expect(document.querySelector('[data-set-addsrc="torznab"]')).toBeNull();
-    expect(document.querySelector('[data-set-addsrc="upstream"]')!.textContent).toContain('Ajouter une extension');
-    // « Ma médiathèque » (#ms-card) arrive à la demande, après le rendu : testée dans settings-media.test.ts.
-    const titles = Array.from(document.querySelectorAll('#set-p-sources h3')).filter((h) => !h.closest('#ms-card')).map((h) => h.textContent);
-    expect(titles).toEqual(['Extensions Stremio', 'Préférences de lecture']);
+  it('Sources : une seule liste, la TV et « Préférences de lecture » (qualité maximale) ; plus de débrideurs', () => {
+    expect(document.querySelector('[data-set-addsrc]')).toBeNull();
+    expect(document.querySelector('[data-src-add]')!.textContent).toContain('Ajouter une source');
+    const titles = Array.from(document.querySelectorAll('#set-p-sources h3')).filter((h) => !h.closest('#ms-card, #tv-sources .set-card')).map((h) => h.textContent);
+    expect(titles).toEqual(['Mes sources', 'TV et chaînes', 'Préférences de lecture']);
+    // Plus de catégorie « TV en direct » à part : tout passe par Sources.
+    expect(document.querySelector('#set-p-tv')).toBeNull();
+    expect(document.querySelector('#src-summary')!.textContent).toBe('3 source(s) · 2 activée(s)');
     const max = document.querySelector('#set-p-sources select[name="resMax"]') as HTMLSelectElement;
     expect(Array.from(max.options).map((o) => o.textContent)).toEqual(['Aucune limite', '4K', '1080p', '720p']);
     const panel = document.querySelector('#set-p-sources')!.cloneNode(true) as HTMLElement;
-    panel.querySelectorAll('.src-card, #ms-card').forEach((c) => c.remove()); // sources existantes de la configuration, serveurs de médias
+    panel.querySelectorAll('.src-card, #ms-card, #tv-sources').forEach((c) => c.remove()); // sources existantes de la configuration, serveurs de médias
     const text = panel.textContent!;
     expect(text).not.toMatch(/Prowlarr|indexeur|AllDebrid|TorBox|Real-Debrid|Débridage|Résolutions|Tailles/i);
     expect(document.querySelector('#detail details.set-adv, #set-debrid, [name="onlyCached"], [name="minGb"], [name="maxResults"]')).toBeNull();
@@ -111,14 +124,20 @@ describe('cartes de sources', () => {
     expect((posts[0]!.body as { config: { sources: Array<{ url: string }> } }).config.sources[0]!.url).toBe('https://blocked.example/manifest.json');
   });
 
-  it('désactive une source (case et menu) sans la perdre', async () => {
+  it('désactive une source (interrupteur et menu) sans la perdre, et enregistre tout seul', async () => {
     const { serializeSources } = await import('../src/ui/settings-sources.js');
     const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
     expect(cards()[2]!.classList.contains('is-off')).toBe(true); // enabled:false du serveur
-    const box = cards()[0]!.querySelector('[data-src-enabled]') as HTMLInputElement;
-    box.checked = false;
-    box.dispatchEvent(new Event('change', { bubbles: true }));
+    const sw = cards()[0]!.querySelector('[data-src-enabled]') as HTMLElement;
+    expect(sw.getAttribute('role')).toBe('switch');
+    encodes.length = 0;
+    sw.click();
     expect(cards()[0]!.classList.contains('is-off')).toBe(true);
+    expect(cards()[0]!.querySelector('[data-src-enabled]')!.getAttribute('aria-checked')).toBe('false');
+    expect(document.querySelector('#src-summary')!.textContent).toBe('3 source(s) · 1 activée(s)');
+    await vi.waitFor(() => expect(encodes.length).toBeGreaterThan(0), { timeout: 3000 });
+    expect(encodes.at(-1)!.config!.sources!.map((x) => x.name)).toEqual(['Mon Addon', 'Prowlarr', 'Bloqué']);
+    await vi.waitFor(() => expect(document.querySelector('#src-saved')!.textContent).toBe('Enregistré.'));
     expect(serializeSources().map((s) => s.enabled)).toEqual([false, undefined, false]);
     // Menu « … » : Activer.
     (cards()[0]!.querySelector('[data-src-menu]') as HTMLElement).click();
@@ -128,9 +147,10 @@ describe('cartes de sources', () => {
     expect(serializeSources()[0]).not.toHaveProperty('enabled');
   });
 
-  it('réordonne par boutons et au clavier ; l’ordre est enregistré comme priorité', async () => {
+  it('réordonne par le menu et au clavier ; l’ordre est enregistré comme priorité', async () => {
     const { serializeSources } = await import('../src/ui/settings-sources.js');
     const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
+    (cards()[0]!.querySelector('[data-src-menu]') as HTMLElement).click();
     (cards()[0]!.querySelector('[data-src-down]') as HTMLElement).click();
     expect(names()).toEqual(['Prowlarr', 'Mon Addon', 'Bloqué']);
     expect(cards().map((c) => c.querySelector('.src-pos')!.textContent)).toEqual(['1', '2', '3']);
@@ -147,7 +167,7 @@ describe('cartes de sources', () => {
 
   it('modifier ouvre l’édition ; une nouvelle URL relit le manifest et préremplit le nom', async () => {
     const cards = () => Array.from(document.querySelectorAll('#detail .src-card')) as HTMLElement[];
-    (document.querySelector('[data-set-addsrc="upstream"]') as HTMLElement).click();
+    await addExtension();
     expect(cards()).toHaveLength(4);
     const fresh = cards()[3];
     expect(fresh!.querySelector('.src-edit')!.hasAttribute('hidden')).toBe(false);
@@ -184,7 +204,7 @@ describe('configuration de l’addon', () => {
   it('bouton « Configurer » seulement pour un manifest configurable', async () => {
     expect(cards()).toHaveLength(3);
     expect(cards().every((c) => c.querySelector('.src-cfg') === null)).toBe(true); // aucun addon configurable
-    (document.querySelector('[data-set-addsrc="upstream"]') as HTMLElement).click();
+    await addExtension();
     const url = cards()[3]!.querySelector('[data-sf="url"]') as HTMLInputElement;
     url.value = 'stremio://configurable.example/cfg123/manifest.json';
     url.dispatchEvent(new Event('change', { bubbles: true }));

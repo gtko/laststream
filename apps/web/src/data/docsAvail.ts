@@ -17,12 +17,25 @@ import { fetchStreamsResult, fetchStreamStatus, type DeviceTarget, type StreamsR
 
 export type Verdict = 'yes' | 'no' | 'unknown';
 
-interface Item { type: 'movie' | 'tv'; id: string | number; key: string; date?: string }
+/** Épisode à vérifier : [saison, épisode]. */
+export type Ep = readonly [number, number];
+
+/**
+ * Titre à vérifier. `ns` : espace des verdicts mémorisés (par défaut `type`) ; les émissions utilisent `show`, car leur
+ * vérification (plusieurs épisodes, voir `episodes`) n'est pas celle des documentaires (S1E1 seulement).
+ */
+interface Item { type: 'movie' | 'tv'; id: string | number; key: string; date?: string; ns?: string; episodes?: () => Promise<readonly Ep[]> }
+
+/**
+ * Options d'une vérification : espace de mémoire, épisodes à interroger (séries ; S1E1 par défaut) et date de sortie
+ * (AAAA-MM-JJ, fixe la durée de mémoire, voir ttlOf).
+ */
+export interface VerdictOpts { ns?: string; episodes?: () => Promise<readonly Ep[]>; date?: string }
 
 export interface DocsAvailDeps {
   imdbOf: (type: 'movie' | 'tv', id: string | number) => Promise<string | null | undefined>;
-  streams: (type: 'movie' | 'tv', imdb: string) => Promise<StreamsResult>;
-  status: (type: 'movie' | 'tv', imdb: string) => Promise<StreamsStatus | null>;
+  streams: (type: 'movie' | 'tv', imdb: string, ep?: Ep) => Promise<StreamsResult>;
+  status: (type: 'movie' | 'tv', imdb: string, ep?: Ep) => Promise<StreamsStatus | null>;
   /** Nombre de flux renvoyés par les addons interrogés depuis l'appareil (URL sans clé de débrideur). */
   device: (targets: DeviceTarget[]) => Promise<number>;
   /** Verdicts partagés connus du serveur (GET lt/docs-avail). */
@@ -153,10 +166,9 @@ async function limited<T>(work: () => Promise<T>): Promise<T> {
 
 const inflight = new Map<string, Promise<Verdict>>();
 
-async function probe(type: 'movie' | 'tv', id: string | number, deps: DocsAvailDeps): Promise<Verdict> {
-  const imdb = await deps.imdbOf(type, id);
-  if (!imdb) return imdb === null ? 'no' : 'unknown';
-  const res = await deps.streams(type, imdb);
+/** Un épisode (ou le film) : 'yes' s'il a une copie, sinon 'no', ou `pending` si des indexeurs cherchent encore. */
+async function probeOne(type: 'movie' | 'tv', imdb: string, ep: Ep | undefined, deps: DocsAvailDeps): Promise<'yes' | 'no' | 'pending'> {
+  const res = await deps.streams(type, imdb, ep);
   if (res.streams.length > 0) return 'yes';
   if (res.notYetDigital) return 'no';
   const targets = (res.deviceFetch ?? []).flatMap((t) => {
@@ -164,13 +176,31 @@ async function probe(type: 'movie' | 'tv', id: string | number, deps: DocsAvailD
     return url ? [{ addonId: t.addonId, url }] : [];
   });
   if (targets.length && (await deps.device(targets)) > 0) return 'yes';
-  if (!res.pending.length) return 'no';
+  return res.pending.length ? 'pending' : 'no';
+}
+
+/** Vérifie le film, ou les épisodes l'un après l'autre (arrêt au premier qui a une copie). */
+async function probe(type: 'movie' | 'tv', id: string | number, deps: DocsAvailDeps, opts: VerdictOpts): Promise<Verdict> {
+  const imdb = await deps.imdbOf(type, id);
+  if (!imdb) return imdb === null ? 'no' : 'unknown';
+  const eps: ReadonlyArray<Ep | undefined> = type === 'movie' ? [undefined] : opts.episodes ? await opts.episodes() : [[1, 1]];
+  const pending: Array<Ep | undefined> = [];
+  for (const ep of eps) {
+    const r = await probeOne(type, imdb, ep, deps);
+    if (r === 'yes') return 'yes';
+    if (r === 'pending') pending.push(ep);
+  }
+  if (!pending.length) return 'no';
   for (const ms of STATUS_RETRY_MS) {
     await deps.wait(ms);
-    const st = await deps.status(type, imdb);
-    if (!st) return 'unknown';
-    if (st.count > 0) return 'yes';
-    if (!st.pending.length) return 'no';
+    let still = false;
+    for (const ep of pending) {
+      const st = await deps.status(type, imdb, ep);
+      if (!st) return 'unknown';
+      if (st.count > 0) return 'yes';
+      if (st.pending.length) still = true;
+    }
+    if (!still) return 'no';
   }
   return 'unknown';
 }
@@ -179,14 +209,14 @@ async function probe(type: 'movie' | 'tv', id: string | number, deps: DocsAvailD
  * Verdict d'un titre : mémoire d'abord, sinon une vérification bridée (partagée entre appels simultanés). `date` (sortie,
  * AAAA-MM-JJ) fixe la durée de mémoire (voir ttlOf).
  */
-export function docVerdict(type: 'movie' | 'tv', id: string | number, deps: DocsAvailDeps, date?: string): Promise<Verdict> {
-  const key = `${type}:${id}`;
+export function docVerdict(type: 'movie' | 'tv', id: string | number, deps: DocsAvailDeps, opts: VerdictOpts = {}): Promise<Verdict> {
+  const key = `${opts.ns ?? type}:${id}`;
   const now = deps.now();
-  const known = readCache(deps.store, key, now, isOldRelease(date, now));
+  const known = readCache(deps.store, key, now, isOldRelease(opts.date, now));
   if (known) return Promise.resolve(known);
   const pending = inflight.get(key);
   if (pending) return pending;
-  const run = limited(() => probe(type, id, deps))
+  const run = limited(() => probe(type, id, deps, opts))
     .catch((): Verdict => 'unknown')
     .then((v) => {
       if (v !== 'unknown') {
@@ -225,13 +255,14 @@ function queueShared(key: string, ok: boolean, deps: DocsAvailDeps): void {
 /** Lit les verdicts partagés des titres encore inconnus de l'appareil et les range dans sa mémoire. */
 async function preloadShared(items: readonly Item[], deps: DocsAvailDeps): Promise<void> {
   const now = deps.now();
-  const unknown = items.filter((it) => !readCache(deps.store, `${it.type}:${it.id}`, now, isOldRelease(it.date, now)));
+  const keyOf = (it: Item): string => `${it.ns ?? it.type}:${it.id}`;
+  const unknown = items.filter((it) => !readCache(deps.store, keyOf(it), now, isOldRelease(it.date, now)));
   for (let i = 0; i < unknown.length; i += SHARED_BATCH) {
     const part = unknown.slice(i, i + SHARED_BATCH);
     let table: SharedTable;
-    try { table = await deps.sharedRead(part.map((it) => `${it.type}:${it.id}`)); } catch { return; }
+    try { table = await deps.sharedRead(part.map(keyOf)); } catch { return; }
     for (const it of part) {
-      const key = `${it.type}:${it.id}`;
+      const key = keyOf(it);
       const e = table[key];
       if (!Array.isArray(e) || (e[0] !== 0 && e[0] !== 1) || typeof e[1] !== 'number') continue;
       const at = Math.min(e[1] * 1000, now);
@@ -265,7 +296,7 @@ export async function filterDocsAvailable<T extends Item>(items: readonly T[], n
   const verdictOf = (it: T): Verdict | Promise<Verdict> => {
     const known = verdicts.get(it.key);
     if (known) return known;
-    const p = docVerdict(it.type, it.id, deps, it.date).then((v) => { verdicts.set(it.key, v); return v; });
+    const p = docVerdict(it.type, it.id, deps, { ns: it.ns, episodes: it.episodes, date: it.date }).then((v) => { verdicts.set(it.key, v); return v; });
     verdicts.set(it.key, p);
     return p;
   };
@@ -297,8 +328,8 @@ function defaultDeps(): DocsAvailDeps {
       const r = await resolveImdbId(type, id);
       return r.imdb ?? (r.failed ? undefined : null);
     },
-    streams: (type, imdb) => fetchStreamsResult(type, imdb, type === 'tv' ? 1 : null, type === 'tv' ? 1 : null),
-    status: (type, imdb) => fetchStreamStatus(type, imdb, type === 'tv' ? 1 : null, type === 'tv' ? 1 : null),
+    streams: (type, imdb, ep) => fetchStreamsResult(type, imdb, type === 'tv' ? ep?.[0] ?? 1 : null, type === 'tv' ? ep?.[1] ?? 1 : null),
+    status: (type, imdb, ep) => fetchStreamStatus(type, imdb, type === 'tv' ? ep?.[0] ?? 1 : null, type === 'tv' ? ep?.[1] ?? 1 : null),
     device: async (targets) => {
       let n = 0;
       await fetchDeviceStreams(targets, { timeoutMs: DEVICE_TIMEOUT_MS, onAddon: (_t, streams) => { n += streams.length; } });
