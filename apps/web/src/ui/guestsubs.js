@@ -3,7 +3,7 @@
  * GuestRelaySession.onSubtitles) ; le VTT est lu avec parseCues et la cue active suit la position de lecture (tick).
  * Habillage du lecteur principal : classes `lp-subs` (player.css) et réglages lus avec src/player/subs.ts. Le dernier choix de
  * langue est mémorisé dans ce seul navigateur. Aucune URL ici. */
-import { LI } from '../player/icons.js';
+import { LI } from '../player/icons';
 import { activeCue, cueHtml, parseCues, readSubStyle } from '../player/subs';
 import { t as tr } from '../i18n';
 

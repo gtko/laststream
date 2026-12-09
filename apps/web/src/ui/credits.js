@@ -5,7 +5,7 @@
  */
 import { avatarCredits, LICENSE_LABEL, LICENSE_URL } from '../data/avatars';
 import { esc } from './util.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { t } from '../i18n';
 
 const EXT = 'target="_blank" rel="noopener noreferrer"';

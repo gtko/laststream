@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { friendsButtonHTML } from './socialButton.js';
 import { esc } from './util.js';
 import { t } from '../i18n';

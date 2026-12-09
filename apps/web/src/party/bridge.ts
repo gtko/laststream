@@ -395,7 +395,7 @@ class PartyBridge {
     if (!room) return;
     const req = requestOfRoom(room);
     if (!req) throw new UserApiError(0, 'media_unsupported');
-    // Le lanceur est posé au chargement de sessionLoader.js : absent, on le dit plutôt que de rendre la main en silence.
+    // Le lanceur est posé au chargement de sessionLoader.ts : absent, on le dit plutôt que de rendre la main en silence.
     if (!this.launcher) throw new UserApiError(0, 'player_unavailable');
     await this.launcher(req, this.launchOptions());
   }

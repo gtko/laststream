@@ -13,7 +13,7 @@ import { getSensitive } from '../data/sensitivePrefs';
 import { isKidProfile } from '../data/auth';
 import { escapeHtml } from '../data/format';
 import { t as tr } from '../i18n';
-import { grabMpvFrame } from './mpvFrame.js';
+import { grabMpvFrame } from './mpvFrame';
 import { S } from './sessionState.js';
 import './sensitive.css';
 

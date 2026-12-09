@@ -8,7 +8,7 @@ import { rememberAddonName } from '../sources/deviceFetch';
 import { parseManifestCatalogs } from '../data/addonCatalog';
 import { catalogBoxHTML, refreshCatalogs, setCatalogHome, toggleCatalogs } from './addonCatalogSettings.js';
 import { openAddonConfig } from './addonConfig.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { detailEl, toast } from './dom.js';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';

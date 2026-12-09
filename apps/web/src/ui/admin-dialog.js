@@ -2,7 +2,7 @@
  * Piège le focus, se ferme avec Échap ou le fond, rend le focus à l'élément d'origine. Plusieurs calques peuvent s'empiler
  * (confirmation par-dessus le panneau). Hors de #detail : les événements du contenu sont gérés par l'appelant. */
 import { esc } from './util.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { t } from '../i18n';
 
 const stack = [];

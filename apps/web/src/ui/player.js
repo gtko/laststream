@@ -3,7 +3,7 @@ import { DEMO_BLOCKED_MSG, isDemo } from '../data/demo';
 import { tvHlsUrl } from '../data/lt';
 import { toast } from './dom.js';
 import { getBoxReach } from '../data/tvBox';
-import { LI } from '../player/icons.js';
+import { LI } from '../player/icons';
 import { stopPreview } from './preview.js';
 import { exitExternalFullscreen, externalControls, externalKind, externalSample, startExternal, stopExternal } from './tvExternal.js';
 import { bannerEl, ensureEpg, epgKey, fmtHM, getFavs, logoHTML, nowNext, perrEl, playableChannels, playerEl, setChannelDown, statusEl, toggleFav, tv, videoEl } from './tv.js';
@@ -29,7 +29,7 @@ export function loadHls() {
 
 export const curChannel = () => (tv.play ? tv.play.list[tv.play.idx] : null);
 
-// Icônes de la barre : mêmes glyphes que le lecteur des films (src/player/icons.js) ; chevrons et CC propres au direct.
+// Icônes de la barre : mêmes glyphes que le lecteur des films (src/player/icons.ts) ; chevrons et CC propres au direct.
 const stroke = (d, w = 2) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const CC_ICON = stroke('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/>');
 const ICON = { play: LI.play, pause: LI.pause, vol: LI.vol, mute: LI.mute, full: LI.full, fullExit: LI.fullExit };

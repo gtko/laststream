@@ -3,7 +3,7 @@
  * bref dans le cadre. Les messages sont posés en texte (textContent) : aucun balisage venu du salon n'est interprété.
  * Le port vient de GuestRelaySession.chatPort() (client du salon) ; rien d'autre (ni jeton, ni adresse) n'entre ici. */
 import { CHAT_MAX_CHARS, REACTIONS } from '../party/protocol';
-import { LI } from '../player/icons.js';
+import { LI } from '../player/icons';
 import { pad2 } from '../data/format';
 import { t as tr } from '../i18n';
 

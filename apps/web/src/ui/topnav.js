@@ -5,7 +5,7 @@ import { feedbackAvailable } from '../data/feedback';
 import { channelsOn } from '../data/flags';
 import { userStore } from '../data/userStore';
 import { avatarAttrs } from './avatar-art.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { friendsButtonHTML } from './socialButton.js';
 import { downloadsNavHTML } from './downloadBtn.js';
 import { esc } from './util.js';

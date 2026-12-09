@@ -3,7 +3,7 @@ import './channels.css';
 import { avatarOf, isLaterVideo, toggleLaterVideo } from '../../data/channels';
 import { toast, toastError } from '../dom.js';
 import { intlLocale, t as tr } from '../../i18n';
-import { ICON } from '../icons.js';
+import { ICON } from '../icons';
 import { esc } from '../util.js';
 
 const PALETTE = ['#7dd3fc', '#fcd34d', '#c4b5fd', '#fca5a5', '#86efac', '#fdba74', '#f9a8d4', '#a5b4fc'];

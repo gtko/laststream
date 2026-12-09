@@ -3,7 +3,7 @@ import { followBtn } from './follows.js';
 import { certLabel, getDetail } from './catalog.js';
 import { REDUCE, STILL, ambientOn } from './constants.js';
 import { modal } from './dom.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { inLib, laterButtonHTML, libButton } from './library.js';
 import { ambientSrc, noCaptions, postYT, whenEnded, whenPlaying } from './preview.js';
 import { textFade } from './playback.js';

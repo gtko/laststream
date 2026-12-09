@@ -4,8 +4,8 @@
 import { getLaterVideos, isLaterVideo, removeLaterVideo } from '../../data/channels';
 import { removeVideoResume, saveVideoResume, videoResumeAt } from '../../data/videoResume';
 import { intlLocale, t as tr } from '../../i18n';
-import { LI } from '../../player/icons.js';
-import { ICON } from '../icons.js';
+import { LI } from '../../player/icons';
+import { ICON } from '../icons';
 import { esc } from '../util.js';
 import { CC_ICON, clock, idleBars, lpBtn, type IdleBars } from './watchChrome';
 
@@ -131,7 +131,7 @@ class YtWatch {
     this.playing = on;
     this.root.classList.toggle('is-paused', !on);
     this.root.querySelectorAll('[data-yt="toggle"] svg').forEach((svg) => {
-      // eslint-disable-next-line laststream/no-html-sink -- icônes fixes (player/icons.js)
+      // eslint-disable-next-line laststream/no-html-sink -- icônes fixes (player/icons.ts)
       svg.outerHTML = on ? LI.pause : LI.play;
     });
     if (!on) { this.bars.wake(); this.save(); }
@@ -165,7 +165,7 @@ class YtWatch {
     if (!p) return;
     const muted = p.isMuted();
     const b = this.q('[data-yt="mute"]');
-    // eslint-disable-next-line laststream/no-html-sink -- icônes fixes (player/icons.js)
+    // eslint-disable-next-line laststream/no-html-sink -- icônes fixes (player/icons.ts)
     if (b) b.innerHTML = muted ? LI.mute : LI.vol;
     const sl = this.q<HTMLInputElement>('.lp-vslider');
     if (sl) sl.value = String(muted ? 0 : p.getVolume());

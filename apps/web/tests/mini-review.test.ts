@@ -1,7 +1,7 @@
 // Mini-lecteur : correctifs de relecture (éléments fixes, enfants ajoutés tard, sortie du plein écran de la coque).
 import { afterEach, describe, expect, it } from 'vitest';
 import { minimizeExits } from '../src/player/mini';
-import { PageHole } from '../src/player/minihole.js';
+import { PageHole } from '../src/player/minihole';
 
 const box = (el: HTMLElement, l: number, t: number, w: number, h: number) => {
   el.getBoundingClientRect = () => ({ left: l, top: t, width: w, height: h, right: l + w, bottom: t + h, x: l, y: t, toJSON() { return {}; } });

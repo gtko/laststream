@@ -2,7 +2,7 @@
 import { addonUrl, isConfigured } from '../data/config';
 import { wantedSubLang } from '../data/langPrefs';
 import { episodeStreamId } from '../data/sources';
-import { createLevelProbe, levelProbeSupported } from './audiolevel.js';
+import { createLevelProbe, levelProbeSupported } from './audiolevel';
 import { fetchExternalSubtitles, normalizeExternal } from './extsubs';
 import { beginSubsLoad, endSubsLoad, isCurrentSubsLoad } from './subsLoad';
 import { autoSubsToast } from './langPolicy';

@@ -12,7 +12,7 @@ import {
 } from '../../data/channels';
 import { channelsOn } from '../../data/flags';
 import { t as tr } from '../../i18n';
-import { LI } from '../../player/icons.js';
+import { LI } from '../../player/icons';
 import { idleBars, lpBtn } from './watchChrome';
 import { mountYoutubeWatch } from './ytWatch';
 import { Discover } from './discover';
@@ -20,7 +20,7 @@ import { detailEl, toastError } from '../dom.js';
 import { teardownFiche } from '../fiche.js';
 import { topBar } from '../fragments.js';
 import { streamingTabsHTML } from '../hubTabs.js';
-import { ICON } from '../icons.js';
+import { ICON } from '../icons';
 import { goBack } from '../router.js';
 import { state } from '../state.js';
 import { esc } from '../util.js';

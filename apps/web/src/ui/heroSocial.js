@@ -4,7 +4,7 @@
 import { getState, subscribe } from '../data/socialStore';
 import { eveningFor, eveningTime, friendName, hasEveningJoin, joinEvening, wantNames, wantVerb, wantersOf } from '../data/homeSocial';
 import { toast } from './dom.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { socialAvailable } from './socialButton.js';
 import { esc } from './util.js';
 import { t } from '../i18n';

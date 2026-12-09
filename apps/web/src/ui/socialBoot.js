@@ -10,7 +10,7 @@ import './partylobby.js'; // enregistre inviteToParty et openPartyLobby
 import { configureShareDialog } from './shareDialog.js';
 import { markSocialReady, registerSocialHook } from './socialHooks.js';
 import { createWatchWithHandler } from '../data/watchWith';
-import { playBest } from '../player/sessionLoader.js';
+import { playBest } from '../player/sessionLoader';
 
 export { openSidebar };
 

@@ -327,6 +327,6 @@ export function playSource(request, views, view, opener, opts = {}) {
   return startSession(request, views, view, { opener, resume: opts.resume || 'ask' });
 }
 
-// Salon (watch party) : le pont se branche sur le titre en cours et la bascule de source ; le lanceur est posé par sessionLoader.js.
+// Salon (watch party) : le pont se branche sur le titre en cours et la bascule de source ; le lanceur est posé par sessionLoader.ts.
 partyBridge.adapter = () => partyAdapter();
 partyBridge.switcher = (view, allow) => switchToView(view, allow);

@@ -4,7 +4,7 @@
  * retour Android s'applique (couche, lecteur, page précédente) et, sur l'accueil, un second appui rend la main à la TV.
  * Les touches média de la télécommande (lecture, pause, stop, avance, retour rapides) portent des keyCode propres à LG :
  * elles sont renvoyées sous leur nom standard (MediaPlay…), que le lecteur reconnaît (player/keys.ts). */
-import { isPlayerFull, leavePlayer } from '../player/sessionLoader.js';
+import { isPlayerFull, leavePlayer } from '../player/sessionLoader';
 import { hasLayers } from './backStack.js';
 import { isWebOs } from './device.js';
 import { toast } from './dom.js';

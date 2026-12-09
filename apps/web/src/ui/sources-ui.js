@@ -1,7 +1,7 @@
 /* « Lecture » : branche les boutons de l'interface sur le sélecteur de sources (src/sources) et le lecteur (src/player). */
 import { getAutoplay } from '../data/prefs';
 import { canonAiredOn } from '../data/series';
-import { closePlayer, playBest } from '../player/sessionLoader.js';
+import { closePlayer, playBest } from '../player/sessionLoader';
 import { prefetchSources } from '../sources/load';
 import { nextToWatch } from './fiche.js';
 import { hv } from './hover.js';

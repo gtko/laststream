@@ -8,7 +8,7 @@ const tmdb = vi.fn();
 
 
 
-const { worksOf } = await import('../src/player/whoWorks.js');
+const { worksOf } = await import('../src/player/whoWorks');
 
 describe('worksOf', () => {
   it('trie par notoriété, enlève plateaux et « lui-même », marque le titre en cours', async () => {

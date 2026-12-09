@@ -14,7 +14,7 @@ import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { svcError, topBar } from './fragments.js';
 import { tvTabsHTML } from './hubTabs.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { fetchProviders } from './providers.js';
 import { favoriteAirings, showCard, tonightTile } from './shows.js';
 import { state } from './state.js';

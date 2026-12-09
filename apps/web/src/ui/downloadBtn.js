@@ -5,7 +5,7 @@ import { isKidProfile } from '../data/auth';
 import { downloadDestination, downloadIdFor, getDownloads, getSpace, listDownloads, listSourceChoices, planSeasonDownload, platformAvailability, recommendedChoice, requestDownload, requestSeasonDownload, subscribeDownloads } from '../downloads/service';
 import { getDownloadSettings, isCellular, LIMIT_CHOICES, setDownloadSettings } from '../downloads/settings';
 import { buttonState, errorMessage, formatBytes, gauge } from '../downloads/viewModel';
-import { playBest } from '../player/sessionLoader.js';
+import { playBest } from '../player/sessionLoader';
 import { elKey, runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
 import { saveSeasonToDevice, saveToDevice } from './deviceSave.js';
 import { detailEl, toast, toastError } from './dom.js';

@@ -3,7 +3,7 @@
  * l'accueil l'app passe en arrière-plan comme le ferait Android. Sans le plugin (APK plus ancien), rien n'est branché. */
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
-import { isPlayerFull, leavePlayer } from '../player/sessionLoader.js';
+import { isPlayerFull, leavePlayer } from '../player/sessionLoader';
 import { hasLayers } from './backStack.js';
 import { goBack } from './router.js';
 import { state } from './state.js';

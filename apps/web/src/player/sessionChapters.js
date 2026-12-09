@@ -10,7 +10,7 @@
 import '../styles/chapters.css';
 import { S, storeGet, storeSet } from './sessionState.js';
 import { shellHasFrames } from './shell';
-import { grabMpvFrame } from './mpvFrame.js';
+import { grabMpvFrame } from './mpvFrame';
 import { fileKey } from './memory';
 import { addRange, CutDetector, decodeCuts, encodeCuts, frameSignature, MAX_GAP, mergeCuts } from './sceneCuts';
 import { buildChapters, chapterJump, cuesOnVideo } from './chapters';

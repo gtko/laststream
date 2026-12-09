@@ -8,8 +8,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 const player = vi.hoisted(() => ({ open: false }));
 const remote = vi.hoisted(() => ({ refreshRemote: vi.fn(async (): Promise<void> => undefined) }));
 vi.mock('hls.js', () => ({ default: class { static isSupported = () => false; } }));
-vi.mock('../src/player/sessionLoader.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../src/player/sessionLoader.js')>()),
+vi.mock('../src/player/sessionLoader', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/player/sessionLoader')>()),
   isPlayerOpen: () => player.open,
 }));
 vi.mock('../src/data/auth', async (importOriginal) => ({

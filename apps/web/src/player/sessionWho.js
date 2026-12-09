@@ -4,7 +4,7 @@ import { S, miniState, storeGet, storeSet } from './sessionState.js';
 import { closePlayer } from './sessionClose.js';
 import { minimizePlayer } from './sessionUi.js';
 import { shellHasFrames } from './shell';
-import { grabMpvFrame } from './mpvFrame.js';
+import { grabMpvFrame } from './mpvFrame';
 import { fetchFull } from '../ui/ficheModel.js';
 import { IMG } from '../ui/constants.js';
 import { tmdb, whoAi } from '../data/lt';
@@ -348,7 +348,7 @@ async function startWho(p, auto) {
   S.whoUsed = true;
   clearTimeout(autoTimer);
   autoTimer = 0;
-  const [{ openWho, videoSource }, { worksOf, workRaw }] = await Promise.all([import('./whoView'), import('./whoWorks.js')]);
+  const [{ openWho, videoSource }, { worksOf, workRaw }] = await Promise.all([import('./whoView'), import('./whoWorks')]);
   if (S.P !== p || isWhoOpen()) return;
   const source = p.engine.kind === 'mpv' ? mpvSource(p.engine, S.ui.root) : p.engine.kind === 'av' ? avSource(p.engine) : videoSource(S.ui.video);
   const at = p.engine.state().time;

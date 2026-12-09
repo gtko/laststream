@@ -6,14 +6,14 @@ import { addonBaseOf, mappedIds, readAddonCatalogs } from '../data/addonCatalog'
 import { isKidProfile } from '../data/auth';
 import { addonTitleKey, isInAddonLibrary, toggleAddonLibrary } from '../data/addonUserStore';
 import { numberedVideos } from '../player/addonRequest';
-import { playBest, playSource } from '../player/sessionLoader.js';
+import { playBest, playSource } from '../player/sessionLoader';
 import { fetchAddonMeta, loadAddonSources } from '../sources/addonSources';
 import { openSourcePicker } from '../sources/picker.js';
 import { addonPreviewKey, addonTypeLabel, previewOf } from './addonRows.js';
 import { addonSlug } from './addonRoutes.js';
 import { ficheHash } from './ficheRoute.js';
 import { topBar } from './fragments.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { esc } from './util.js';
 import { t } from '../i18n';
 

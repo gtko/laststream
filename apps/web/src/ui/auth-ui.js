@@ -9,7 +9,7 @@ import { getBase, isOfficialBase } from '../data/config';
 import { me as readMe, UserApiError } from '../data/userApi';
 import { avatarAttrs } from './avatar-art.js';
 import { brand } from './fragments.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { openProfileEditor, PROFILE_COLORS as COLORS } from './profile-editor.js';
 import { mountReferral, referralReasonText } from './referral-join.js';
 import { esc } from './util.js';
