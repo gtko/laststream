@@ -77,7 +77,7 @@ export interface ChannelFeed {
   partial: boolean;
 }
 
-function text(value: string | undefined, max = MAX_TEXT): string {
+export function text(value: string | undefined, max = MAX_TEXT): string {
   return (value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
@@ -173,13 +173,13 @@ export function parseChannelInput(raw: string, prefer: ChannelPlatform): Channel
   return handle ? { platform: 'yt', kind: 'handle', value: handle[1] as string } : null;
 }
 
-function env(name: string): string | undefined {
+export function env(name: string): string | undefined {
   const raw = runtimeEnv().get(name)?.trim();
   return raw ? raw : undefined;
 }
 
 /** Page publique YouTube (avec le cookie qui évite la page de consentement européenne). */
-async function youtubePage(ctx: LtContext, path: string): Promise<string> {
+export async function youtubePage(ctx: LtContext, path: string): Promise<string> {
   const res = await ltRequest(ctx, 'https://www.youtube.com/' + path, { headers: { cookie: 'SOCS=CAI', 'accept-language': 'fr,en;q=0.8' } }, 10_000, { maxBytes: PAGE_MAX_BYTES });
   if (res.status === 404) throw new LtError(404, 'channel_not_found');
   if (!res.ok) throw new LtError(502, `upstream_${res.status}`, undefined, 'youtube');
@@ -223,7 +223,7 @@ async function resolveYoutube(ctx: LtContext, input: Exclude<ChannelInput, { pla
 let twitchToken: { token: string; exp: number; client: string } | undefined;
 
 /** Jeton d'application Twitch (client credentials), gardé jusqu'à une minute avant son expiration. Undefined sans réglages. */
-async function twitchAuth(ctx: LtContext): Promise<{ client: string; token: string } | undefined> {
+export async function twitchAuth(ctx: LtContext): Promise<{ client: string; token: string } | undefined> {
   const client = env('TWITCH_CLIENT_ID');
   const secret = env('TWITCH_CLIENT_SECRET');
   if (client === undefined || secret === undefined) return undefined;
@@ -239,7 +239,7 @@ async function twitchAuth(ctx: LtContext): Promise<{ client: string; token: stri
   return { client, token: body.access_token };
 }
 
-async function helix(ctx: LtContext, path: string): Promise<unknown[] | undefined> {
+export async function helix(ctx: LtContext, path: string): Promise<unknown[] | undefined> {
   const auth = await twitchAuth(ctx);
   if (auth === undefined) return undefined;
   const body = await getJson(ctx, 'https://api.twitch.tv/helix/' + path, { headers: { 'client-id': auth.client, authorization: 'Bearer ' + auth.token } }, 8_000);
@@ -285,7 +285,7 @@ export async function resolveChannel(ctx: LtContext, raw: string, prefer: Channe
 
 // ---------- Flux ----------
 
-async function youtubeFeed(ctx: LtContext, id: string): Promise<{ name: string; videos: ChannelVideo[] }> {
+export async function youtubeFeed(ctx: LtContext, id: string): Promise<{ name: string; videos: ChannelVideo[] }> {
   return ctx.state.cache.get(
     `ch:yt:${id}`,
     (v: { videos: ChannelVideo[] }) => (v.videos.length ? FEED_TTL_MS : FEED_EMPTY_TTL_MS),

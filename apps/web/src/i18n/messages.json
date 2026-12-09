@@ -1960,6 +1960,9 @@
   "src/ui/homeEditorial.js",
   "src/ui/shows.js"
  ],
+ "Aujourd’hui · {h}": [
+  "src/ui/channels/upcoming.ts"
+ ],
  "Aujourd’hui · {ms}": [
   "src/ui/socialConvModel.js"
  ],
@@ -4589,6 +4592,7 @@
   "src/ui/watchWith.js"
  ],
  "Dans {m} min": [
+  "src/ui/channels/upcoming.ts",
   "src/ui/shows.js"
  ],
  "Dans {n} jours": [
@@ -4649,6 +4653,9 @@
  "Demain soir à la TV": [
   "src/ui/shows.js",
   "src/ui/tvHub.js"
+ ],
+ "Demain · {h}": [
+  "src/ui/channels/upcoming.ts"
  ],
  "Demande acceptée": [
   "src/ui/socialSidebar.js"
@@ -5388,6 +5395,9 @@
  ],
  "D’après {n} titres notés, vus ou dans ta liste.": [
   "src/ui/taste.js"
+ ],
+ "D’un instant à l’autre": [
+  "src/ui/channels/upcoming.ts"
  ],
  "E-mail Stremio": [
   "src/ui/migration.js"
@@ -9265,6 +9275,9 @@
   "src/ui/partylaunch.js",
   "src/ui/partypanel.js"
  ],
+ "Live": [
+  "src/ui/channels/upcoming.ts"
+ ],
  "Live de {name}": [
   "src/ui/channels/page.js"
  ],
@@ -11751,6 +11764,9 @@
  "Pourquoi {length} pas été importé": [
   "src/ui/migrationReport.js"
  ],
+ "Première": [
+  "src/ui/channels/upcoming.ts"
+ ],
  "Première diffusion": [
   "src/ui/fiche.js"
  ],
@@ -11835,6 +11851,7 @@
   "src/ui/tiles.js"
  ],
  "Prochaines diffusions": [
+  "src/ui/channels/upcoming.ts",
   "src/ui/shows.js"
  ],
  "Prochaines soirées": [
@@ -15940,6 +15957,7 @@
   "src/ui/admin/pilotage.js",
   "src/ui/avatar-studio.js",
   "src/ui/channels/streaming.js",
+  "src/ui/channels/upcoming.ts",
   "src/ui/collections.js",
   "src/ui/home.js",
   "src/ui/library.js",

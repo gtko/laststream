@@ -30,6 +30,7 @@ import type { AutoDetector } from '../platform/node/media/detect/index.js';
 import { parseSkipTarget } from './skip.js';
 import { createSkipCommunity } from './skip-community.js';
 import { browseChannels, channelAvatars, channelFeed, idList, MAX_AVATARS, MAX_TW_CHANNELS, MAX_YT_CHANNELS, resolveChannel, searchChannels, TW_LOGIN_PATTERN, YT_ID_PATTERN } from './channels.js';
+import { channelUpcoming } from './channelsUpcoming.js';
 import { ensureFlags } from '../flags/flags.js';
 import type { FrameResult, Registration } from '../platform/node/media/thumbs/index.js';
 import { parseTvQuery, signTvUrl, tvChannels, tvEpg, tvFacets, tvHls, tvImport, tvStats } from './tv.js';
@@ -382,6 +383,15 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
     const feed = await channelFeed(ctx, yt, tw);
     c.header('Cache-Control', 'private, max-age=60');
     return sendJson(c, feed);
+  });
+
+  lt.get('/channels/upcoming', async (c) => {
+    await configOf(c);
+    await channelsOn();
+    const q = queryOf(c);
+    const out = await channelUpcoming(ctx, idList(q.yt, YT_ID_PATTERN, MAX_YT_CHANNELS), idList(q.tw, TW_LOGIN_PATTERN, MAX_TW_CHANNELS, true));
+    c.header('Cache-Control', 'private, max-age=300');
+    return sendJson(c, out);
   });
 
   // Miniatures de la barre : on enregistre une source autorisée (serveur de streaming local ou lien émis par lastAddon),

@@ -6121,5 +6121,10 @@
  "L’accueil de l’écran est vide pour l’instant.": "The screen’s home page is empty for now.",
  "L’écran n’a pas pu répondre. Réessaie.": "The screen couldn’t answer. Try again.",
  "Ouvrir la fiche sur l’écran": "Open the details on the screen",
- "Pavé": "Pad"
+ "Pavé": "Pad",
+ "Aujourd’hui · {h}": "Today · {h}",
+ "Demain · {h}": "Tomorrow · {h}",
+ "D’un instant à l’autre": "Any minute now",
+ "Live": "Live",
+ "Première": "Premiere"
 }

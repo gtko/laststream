@@ -931,7 +931,6 @@
     "apps/web/src/ui/channels/homeRows.js",
     "apps/web/src/ui/channels/laterRow.js",
     "apps/web/src/ui/channels/page.js",
-    "apps/web/src/ui/channels/streaming.js",
     "apps/web/src/ui/discover.js",
     "apps/web/src/ui/ensembleSide.js",
     "apps/web/src/ui/ensembleTabs.js",

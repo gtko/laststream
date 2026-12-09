@@ -141,6 +141,14 @@
 .st-grid .ch-card, .st-grid .ch-card.is-live { width: auto; flex: none; }
 .st-grid-live { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
 
+/* Prochaines diffusions (upcoming.ts) */
+.ch-badge.is-when { top: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 5px; background: var(--accent); color: var(--on-accent); }
+.ch-badge.is-when svg { width: 13px; height: 13px; }
+.ch-up-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, var(--line-2), var(--surface) 72%); }
+.ch-up-ava { width: 76px; height: 76px; font-size: 24px; box-shadow: 0 0 0 4px var(--surface); }
+.ch-card.is-upcoming:hover .ch-up-ava, .ch-card.is-upcoming:focus-visible .ch-up-ava { transform: scale(1.06); }
+.ch-up-ava { transition: transform var(--m-med, .25s) ease; }
+
 /* Live mis en avant */
 .st-hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); margin: 0 var(--gutter); border-radius: 22px; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); }
 .st-hero-media { position: relative; display: block; aspect-ratio: 16 / 9; background: #241c38; }
