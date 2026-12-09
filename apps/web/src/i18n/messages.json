@@ -1085,13 +1085,13 @@
   "src/player/panels.ts"
  ],
  "Analyse des voix…": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Analyse faite sur ton appareil : l’image n’est ni envoyée ni gardée.": [
   "src/player/whoView.ts"
  ],
  "Analyse lancée : laisse la lecture avancer": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Ancienne source": [
   "src/ui/settings-sources.js"
@@ -1685,7 +1685,7 @@
   "src/ui/settings-downloads.js"
  ],
  "Aucun visage assez net sur cette image.": [
-  "src/player/sessionWho.js",
+  "src/player/sessionWho.ts",
   "src/player/whoView.ts"
  ],
  "Aucun visionnage dans l’historique de ce serveur.": [
@@ -1951,6 +1951,9 @@
   "src/ui/calendarPage.js",
   "src/ui/homeEditorial.js",
   "src/ui/shows.js"
+ ],
+ "Aujourd’hui · {h}": [
+  "src/ui/channels/upcoming.ts"
  ],
  "Aujourd’hui · {ms}": [
   "src/ui/socialConvModel.js"
@@ -2412,7 +2415,7 @@
   "src/ui/socialProfile.js"
  ],
  "Calage mémorisé pour ce fichier.": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Calcul de ta carte…": [
   "src/ui/taste.js"
@@ -2442,7 +2445,7 @@
   "src/ui/calendarPage.js"
  ],
  "Calé automatiquement : {sign}{v} s{v2}.": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Calé automatiquement sur les voix : {sign}{v} s{v2}.": [
   "src/player/sessionKaraoke.js"
@@ -2800,7 +2803,7 @@
   "src/ui/tvHub.js"
  ],
  "Ce sous-titre est vide ou illisible": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Ce sujet est verrouillé.": [
   "src/ui/forum.js"
@@ -4600,6 +4603,7 @@
   "src/ui/watchWith.js"
  ],
  "Dans {m} min": [
+  "src/ui/channels/upcoming.ts",
   "src/ui/shows.js"
  ],
  "Dans {n} jours": [
@@ -4660,6 +4664,9 @@
  "Demain soir à la TV": [
   "src/ui/shows.js",
   "src/ui/tvHub.js"
+ ],
+ "Demain · {h}": [
+  "src/ui/channels/upcoming.ts"
  ],
  "Demande acceptée": [
   "src/ui/socialSidebar.js"
@@ -4790,10 +4797,10 @@
   "src/ui/homeEdit.ts"
  ],
  "Dessin animé : je ne reconnais aucun personnage avec certitude. Le casting du titre montre les personnages et leurs voix.": [
-  "src/player/sessionWho.js"
+  "src/player/sessionWho.ts"
  ],
  "Dessin animé : je ne reconnais pas les visages dessinés. Le casting du titre montre les personnages et leurs voix.": [
-  "src/player/sessionWho.js"
+  "src/player/sessionWho.ts"
  ],
  "Dessin animé : je ne reconnais pas les visages dessinés. Voici les personnages et leurs voix.": [
   "src/player/whoView.ts"
@@ -5392,6 +5399,9 @@
  ],
  "D’après {n} titres notés, vus ou dans ta liste.": [
   "src/ui/taste.js"
+ ],
+ "D’un instant à l’autre": [
+  "src/ui/channels/upcoming.ts"
  ],
  "E-mail Stremio": [
   "src/ui/migration.js"
@@ -7132,7 +7142,7 @@
   "src/player/audiolevel.ts"
  ],
  "Impossible de charger ce sous-titre": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Impossible de charger cet écran, vérifiez la connexion.": [
   "src/ui/events.js",
@@ -7645,7 +7655,7 @@
   "src/player/whoView.ts"
  ],
  "Je ne reconnais personne du casting avec certitude.": [
-  "src/player/sessionWho.js"
+  "src/player/sessionWho.ts"
  ],
  "Je participe": [
   "src/ui/forum.js"
@@ -7893,7 +7903,7 @@
   "src/ui/search.js"
  ],
  "La reconnaissance n’est pas disponible ici.": [
-  "src/player/sessionWho.js",
+  "src/player/sessionWho.ts",
   "src/player/whoView.ts"
  ],
  "La remise du billet de parrainage vaut pour le tarif de base.": [
@@ -7904,6 +7914,9 @@
  ],
  "La saison {season} en bref": [
   "src/ui/previously.js"
+ ],
+ "La scène du jour": [
+  "src/ui/homeScenes.ts"
  ],
  "La scène se lit dans le lecteur, depuis tes sources. À la fin, elle se met en pause : Lecture continue le film juste après.": [
   "src/ui/scenes.ts"
@@ -8930,7 +8943,7 @@
   "src/sources/picker.ts"
  ],
  "Les sous-titres sont déjà calés sur les voix.": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Les titres de ces genres sortent de l’accueil (films et séries).": [
   "src/ui/homeprefs.js"
@@ -9323,6 +9336,9 @@
   "src/ui/partyCreate.js",
   "src/ui/partylaunch.js",
   "src/ui/partypanel.js"
+ ],
+ "Live": [
+  "src/ui/channels/upcoming.ts"
  ],
  "Live de {name}": [
   "src/ui/channels/page.js"
@@ -11329,7 +11345,7 @@
   "src/ui/friendLibrary.js"
  ],
  "Passage en transcodage…": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Passages automatiques du serveur et purges de cache.": [
   "src/ui/admin/platform.js"
@@ -11816,6 +11832,9 @@
  "Pourquoi {length} pas été importé": [
   "src/ui/migrationReport.js"
  ],
+ "Première": [
+  "src/ui/channels/upcoming.ts"
+ ],
  "Première diffusion": [
   "src/ui/fiche.js"
  ],
@@ -11900,6 +11919,7 @@
   "src/ui/tiles.js"
  ],
  "Prochaines diffusions": [
+  "src/ui/channels/upcoming.ts",
   "src/ui/shows.js"
  ],
  "Prochaines soirées": [
@@ -13715,7 +13735,7 @@
   "src/ui/settings.js"
  ],
  "Résultat peu fiable : réessaie sur une scène avec beaucoup de dialogues.": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Résultats": [
   "src/ui/admin-palette.js",
@@ -14102,6 +14122,10 @@
   "src/ui/scenes.ts",
   "src/ui/topnav.js"
  ],
+ "Scènes cultes du jour": [
+  "src/data/homeLayout.ts",
+  "src/ui/homeScenes.ts"
+ ],
  "Scènes cultes · Laststream": [
   "src/ui/scenes.ts"
  ],
@@ -14448,7 +14472,7 @@
   "src/sources/webCompat.ts"
  ],
  "Son de cette source illisible : synchronisation automatique impossible.": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Son décodé par l’app": [
   "src/player/webaudio/controller.ts",
@@ -14575,21 +14599,21 @@
   "src/ui/channels/ytWatch.ts"
  ],
  "Sous-titres : vitesse corrigée ({label})": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Sous-titres : {label}": [
   "src/player/sessionActions.js",
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Sous-titres calés ({sign}{v} s)": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Sous-titres décalés": [
   "src/ui/feedback.js"
  ],
  "Sous-titres désactivés": [
   "src/player/sessionActions.js",
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Sous-titres hors langue principale": [
   "src/ui/settings.js"
@@ -16042,8 +16066,10 @@
   "src/ui/admin/pilotage.js",
   "src/ui/avatar-studio.js",
   "src/ui/channels/streaming.js",
+  "src/ui/channels/upcoming.ts",
   "src/ui/collections.js",
   "src/ui/home.js",
+  "src/ui/homeScenes.ts",
   "src/ui/library.js",
   "src/ui/registry.js"
  ],
@@ -16128,7 +16154,7 @@
   "src/ui/admin/platform.js"
  ],
  "Transcodage": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Transcodage probable": [
   "src/sources/picker.ts"
@@ -16818,6 +16844,12 @@
  "Une rangée par catalogue sur l’accueil.": [
   "src/ui/addonCatalogSettings.js"
  ],
+ "Une réplique, une minute": [
+  "src/data/homeLayout.ts"
+ ],
+ "Une réplique, une minute, et l’envie de voir le film.": [
+  "src/ui/homeScenes.ts"
+ ],
  "Une réplique, une minute, et l’envie de voir le film. Chaque scène se lit depuis tes sources, puis le film continue si tu veux.": [
   "src/ui/scenes.ts"
  ],
@@ -17063,7 +17095,7 @@
   "src/ui/libshare.js"
  ],
  "Vitesse corrigée automatiquement ({label}) : ces sous-titres semblent calés pour une autre cadence.": [
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "Vitesse de lecture": [
   "src/player/panels.ts"
@@ -17085,6 +17117,7 @@
   "src/ui/addonFiche.js"
  ],
  "Voir la scène": [
+  "src/ui/homeScenes.ts",
   "src/ui/scenes.ts"
  ],
  "Voir le rapport du dernier import": [
@@ -17587,7 +17620,7 @@
   "src/ui/socialProfileModel.js"
  ],
  "dans le rôle de {role}": [
-  "src/player/sessionWho.js",
+  "src/player/sessionWho.ts",
   "src/player/whoView.ts"
  ],
  "dans un titre": [
@@ -17747,7 +17780,7 @@
  ],
  "et vitesse corrigée": [
   "src/player/sessionKaraoke.js",
-  "src/player/sessionTracks.js"
+  "src/player/sessionTracks.ts"
  ],
  "et {more} autre": [
   "src/sources/rank.ts"
@@ -18747,7 +18780,7 @@
   "src/player/webaudio/controller.ts"
  ],
  "{n} acteur reconnu\u0005{n} acteurs reconnus": [
-  "src/player/sessionWho.js",
+  "src/player/sessionWho.ts",
   "src/player/whoView.ts"
  ],
  "{n} adresse(s) en liste d’attente.": [
@@ -18864,7 +18897,7 @@
   "src/player/whoView.ts"
  ],
  "{n} personnage reconnu\u0005{n} personnages reconnus": [
-  "src/player/sessionWho.js",
+  "src/player/sessionWho.ts",
   "src/player/whoView.ts"
  ],
  "{n} personnage, pas de certitude\u0005{n} personnages, pas de certitude": [

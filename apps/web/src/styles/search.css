@@ -115,8 +115,8 @@
   .srch-best-desc { display: none; }
 }
 
-/* Barre de la page Recherche : le champ prend de la place, les cinq entrées du menu principal passent dans Explorer sous 1400 px. */
-@media (max-width: 1399px) {
+/* Barre de la page Recherche : le champ prend de la place, les cinq entrées du menu principal passent dans Explorer sous 1520 px. */
+@media (max-width: 1519px) {
   .search-topbar .nav-wide { display: none; }
   .search-topbar .nav-pop-compact { display: grid; }
 }

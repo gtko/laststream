@@ -42,7 +42,7 @@ describe('ordre dans la page', () => {
     const l = addRow(setHidden(defaultLayout(), 'later', true), custom, 'top');
     document.body.innerHTML = '<div class="rows">' + arrangeHome(SLOTS, { social: false, channels: true }, '<div id="promo-slot"></div>', l) + '</div>';
     const ids = [...document.querySelectorAll<HTMLElement>('.hb')].map((e) => e.dataset.hb);
-    expect(ids.slice(0, 3)).toEqual(['u1', 'cont', 'chan']);
+    expect(ids.slice(0, 3)).toEqual(['u1', 'cont', 'scenes']);
     expect(ids).not.toContain('later');
     expect(ids).not.toContain('social');
     expect(document.querySelector('.rows > :nth-child(4)')?.id).toBe('promo-slot');

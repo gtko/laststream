@@ -2,7 +2,8 @@
  * une télé. Onglets : Pour toi (#/streaming), En direct (/live), Vidéos (/videos), Mes chaînes (#/chaines, page.js),
  * À regarder plus tard (/plus-tard). Tout se lit dans les lecteurs officiels (page.js) : aucun relais serveur. */
 import { avatarHTML, laterCardHTML, liveCardHTML, paintAvatars, videoCardHTML } from './cards.js';
-import { browseChannels, followChannel, getChannels, getLaterVideos, loadAvatars, loadChannels, loadFeed, MAX_CHANNELS, onChannelsChange } from '../../data/channels';
+import { browseChannels, followChannel, getChannels, getLaterVideos, loadAvatars, loadChannels, loadFeed, loadUpcoming, MAX_CHANNELS, onChannelsChange } from '../../data/channels';
+import { upcomingGridHTML, upcomingRowHTML, withoutUpcoming } from './upcoming';
 import { intlLocale, t as tr } from '../../i18n';
 import { detailEl } from '../dom.js';
 import { topBar } from '../fragments.js';
@@ -155,13 +156,34 @@ const videosHTML = (list) => headHTML(TITLES.videos()) +
   '<p class="row-msg st-pad st-more" role="status" aria-live="polite"></p>';
 
 /**
+ * Onglet « Pour toi » : live à la une, tes chaînes, lives, prochaines diffusions, nouvelles vidéos, mode TV, plus tard.
+ * @param {import('../../data/channels').Feed} feed
+ * @param {{ name: string, items: unknown[] }[]} themes
+ * @param {import('../../data/channels').UpcomingItem[] | null} up prochaines diffusions (null tant qu'elles n'ont pas répondu)
+ */
+function pourToiHTML(feed, themes, up) {
+  const later = getLaterVideos();
+  const fresh = withoutUpcoming(feed.videos, up);
+  const lives = feed.lives.slice().sort((a, b) => b.viewers - a.viewers);
+  const top = lives[0];
+  return (top ? heroHTML(top) : headHTML(tr('Streaming'), tr('Les nouvelles vidéos et les lives de tes chaînes YouTube et Twitch.'))) +
+    avatarsHTML(feed) +
+    (!lives.length && !fresh.length && !up?.length ? voidHTML({ icon: ICON.play, title: tr('Rien de neuf pour le moment'), text: tr('Les nouvelles vidéos et les lives de tes chaînes apparaîtront ici. Suis-en d’autres pour avoir plus à regarder.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true), compact: true }) : '') +
+    (lives.length > 1 ? rowHTML('st-live-h', '<span class="ch-dot" aria-hidden="true"></span> ' + tr('En direct maintenant'), lives.slice(1).map(liveCardHTML).join('')) : '') +
+    upcomingRowHTML(up) +
+    (fresh.length ? gridHTML('st-new-h', tr('Nouvelles vidéos de tes chaînes'), fresh.slice(0, 12).map((v) => videoCardHTML(v)).join('')) : '') +
+    tvBlockHTML(themes) +
+    (later.length ? rowHTML('st-later-h', tr('À regarder plus tard'), later.map(laterCardHTML).join(''), '<a class="row-link" href="#/streaming/plus-tard" data-hubtab>' + tr('Tout voir') + '</a>') : '');
+}
+
+/**
  * @param {string} tab
  * @param {import('../../data/channels').Feed | null} feed
  * @param {{ name: string, items: unknown[] }[]} themes
- * @param {{ popular: import('../../data/channels').ChannelHit[] | null | false, videos: import('../../data/channels').FeedVideo[] | null }} extra
- *   lives populaires (En direct) ; vidéos de l'onglet Vidéos (défilement infini)
+ * @param {{ popular: import('../../data/channels').ChannelHit[] | null | false, videos: import('../../data/channels').FeedVideo[] | null, up: import('../../data/channels').UpcomingItem[] | null }} extra
+ *   lives populaires (En direct) ; vidéos de l'onglet Vidéos (défilement infini) ; prochaines diffusions (Pour toi, En direct)
  */
-function bodyHTML(tab, feed, themes, { popular, videos }) {
+function bodyHTML(tab, feed, themes, { popular, videos, up }) {
   const later = getLaterVideos();
   if (tab === 'plus-tard') {
     return headHTML(TITLES[tab](), tr('Les vidéos mises de côté, aussi dans Ma liste.')) +
@@ -172,17 +194,9 @@ function bodyHTML(tab, feed, themes, { popular, videos }) {
     return headHTML(TITLES[tab]()) + voidHTML({ icon: ICON.play, title: tr('Suis tes créateurs préférés'), text: tr('Ajoute des chaînes YouTube ou des streamers Twitch : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true) });
   }
   if (!feed) return headHTML(TITLES[tab]()) + '<p class="st-wait st-pad" role="status">' + tr('Chargement de tes chaînes…') + '</p>';
-  if (tab === 'live') return liveBodyHTML(feed, popular);
+  if (tab === 'live') return liveBodyHTML(feed, popular) + (feed.twitch ? upcomingGridHTML(up) : '');
   if (tab === 'videos') return videosHTML(videos ?? feed.videos);
-  const lives = feed.lives.slice().sort((a, b) => b.viewers - a.viewers);
-  const top = lives[0];
-  return (top ? heroHTML(top) : headHTML(tr('Streaming'), tr('Les nouvelles vidéos et les lives de tes chaînes YouTube et Twitch.'))) +
-    avatarsHTML(feed) +
-    (!lives.length && !feed.videos.length ? voidHTML({ icon: ICON.play, title: tr('Rien de neuf pour le moment'), text: tr('Les nouvelles vidéos et les lives de tes chaînes apparaîtront ici. Suis-en d’autres pour avoir plus à regarder.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true), compact: true }) : '') +
-    (lives.length > 1 ? rowHTML('st-live-h', '<span class="ch-dot" aria-hidden="true"></span> ' + tr('En direct maintenant'), lives.slice(1).map(liveCardHTML).join('')) : '') +
-    (feed.videos.length ? gridHTML('st-new-h', tr('Nouvelles vidéos de tes chaînes'), feed.videos.slice(0, 12).map((v) => videoCardHTML(v)).join('')) : '') +
-    tvBlockHTML(themes) +
-    (later.length ? rowHTML('st-later-h', tr('À regarder plus tard'), later.map(laterCardHTML).join(''), '<a class="row-link" href="#/streaming/plus-tard" data-hubtab>' + tr('Tout voir') + '</a>') : '');
+  return pourToiHTML(feed, themes, up);
 }
 
 /**
@@ -221,6 +235,8 @@ export function showStreaming(tab, tvChannels) {
   /** @type {import('../../data/channels').ChannelHit[] | null | false} */
   let popular = null;
   let popAsked = false;
+  /** @type {import('../../data/channels').UpcomingItem[] | null} */
+  let up = null;
   let token = 0;
   /** @type {MoreVideos | null} */
   let more = null;
@@ -240,14 +256,18 @@ export function showStreaming(tab, tvChannels) {
   /** @param {boolean} focus */
   const paint = (focus) => {
     // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, ce fichier)
-    detailEl.innerHTML = topBar(false, streamingTabsHTML(id, twitchOff ? ['live'] : [])) + '<article class="st-page" aria-labelledby="st-h1">' + bodyHTML(id, feed, feed ? tvChannels(feed) : [], { popular, videos: more ? more.videos : null }) + '</article>';
+    detailEl.innerHTML = topBar(false, streamingTabsHTML(id, twitchOff ? ['live'] : [])) + '<article class="st-page" aria-labelledby="st-h1">' + bodyHTML(id, feed, feed ? tvChannels(feed) : [], { popular, videos: more ? more.videos : null, up }) + '</article>';
     if (focus) detailEl.querySelector('#st-h1')?.focus({ preventScroll: true });
     more?.attach();
   };
   /** @param {boolean} force */
   const refresh = (force) => {
     const mine = ++token;
-    if (!getChannels().length) { feed = null; more?.stop(); more = null; paint(false); askPopular(); return; }
+    if (!getChannels().length) { feed = null; up = null; more?.stop(); more = null; paint(false); askPopular(); return; }
+    // Prochaines diffusions : à part, pour ne pas retarder les vidéos et les lives (pages vidéo et plannings plus lents).
+    if (id === 'pour-toi' || id === 'live') {
+      loadUpcoming().then((items) => { if (mine === token && detailEl.querySelector('.st-page')) { up = items; if (feed) paint(false); } }, () => undefined);
+    }
     loadFeed(force).then((f) => { if (mine === token && detailEl.querySelector('.st-page')) { feed = f; twitchOff = !f.twitch; setMore(f); paint(false); askPopular(); } }, () => {
       if (mine === token && detailEl.querySelector('.st-page') && !feed) { feed = { videos: [], lives: [], names: {}, twitch: false, partial: true }; setMore(feed); paint(false); }
     });

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PlayerSession } from '../src/player/sessionTypes';
 
 const fetchFull = vi.fn();
 vi.mock('../src/ui/ficheModel.js', () => ({ fetchFull: (...a: unknown[]) => fetchFull(...a) }));
@@ -11,7 +12,7 @@ vi.mock('../src/ui/library.js', () => ({ inLater: () => false, toggleLaterToast:
 vi.mock('../src/player/shell', async (orig) => ({ ...(await orig<Record<string, unknown>>()), shellHasFrames: () => true }));
 
 const { S } = await import('../src/player/sessionState');
-const who = await import('../src/player/sessionWho.js');
+const who = await import('../src/player/sessionWho');
 
 const CAST = [{ id: 1, name: 'A', role: 'R', photo: 'https://img/a.jpg' }];
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -21,7 +22,7 @@ describe('ensureWhoCast', () => {
 
   it('charge le casting quand la lecture démarre sans fiche, puis affiche le bouton', async () => {
     const setWhoAvailable = vi.fn();
-    const p = { req: { type: 'movie', id: 42 }, model: null, engine: { kind: 'html' } } as Record<string, unknown>;
+    const p = { req: { type: 'movie', id: 42 }, model: null, engine: { kind: 'html' } } as unknown as PlayerSession;
     Object.assign(S, { P: p, ui: { setWhoAvailable } });
     expect(who.whoAvailable(p)).toBe(false);
     fetchFull.mockResolvedValue({ cast: CAST });
@@ -34,7 +35,7 @@ describe('ensureWhoCast', () => {
 
   it('prévient le lecteur natif', async () => {
     const setWho = vi.fn();
-    const p = { req: { type: 'tv', id: 7 }, model: null, engine: { kind: 'native', setWho } } as Record<string, unknown>;
+    const p = { req: { type: 'tv', id: 7 }, model: null, engine: { kind: 'native', setWho } } as unknown as PlayerSession;
     Object.assign(S, { P: p, ui: { setWhoAvailable: vi.fn() } });
     fetchFull.mockResolvedValue({ cast: CAST });
     who.ensureWhoCast(p);
@@ -43,8 +44,8 @@ describe('ensureWhoCast', () => {
   });
 
   it('ne recharge rien si la fiche a déjà un casting, ni pour un titre d’addon', () => {
-    who.ensureWhoCast({ req: { type: 'movie', id: 1 }, model: { cast: CAST } });
-    who.ensureWhoCast({ req: { type: 'movie', id: 1 }, addon: { id: 'x' } });
+    who.ensureWhoCast({ req: { type: 'movie', id: 1 }, model: { cast: CAST } } as never);
+    who.ensureWhoCast({ req: { type: 'movie', id: 1 }, addon: { id: 'x' } } as never);
     expect(fetchFull).not.toHaveBeenCalled();
   });
 });
@@ -56,10 +57,10 @@ describe('préchargement des modèles pendant la lecture', () => {
     vi.doMock('../src/faces/recognize', () => ({ prepare, warm }));
     vi.useFakeTimers();
     const engine = { kind: 'html', state: () => ({ paused: false, time: 10 }) };
-    const p = { req: { type: 'movie', id: 7 }, model: { cast: CAST }, engine } as Record<string, unknown>;
+    const p = { req: { type: 'movie', id: 7 }, model: { cast: CAST }, engine } as unknown as PlayerSession;
     Object.assign(S, { P: p });
-    who.whoOnState(engine);
-    who.whoOnState(engine);
+    who.whoOnState(engine as never);
+    who.whoOnState(engine as never);
     expect(prepare).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(8000);
     vi.useRealTimers();
@@ -93,9 +94,9 @@ describe('saut dans la barre pendant la pause', () => {
     const listeners: (() => void)[] = [];
     const st = { paused: true, time: 10 };
     const engine = { kind, state: () => st, on: (_: string, fn: () => void) => listeners.push(fn), pause: vi.fn() };
-    const p = { req: { type: 'movie', id: 9 }, model: { cast: CAST }, engine, startedAt: 1, whoPreload: 1 } as Record<string, unknown>;
+    const p = { req: { type: 'movie', id: 9 }, model: { cast: CAST }, engine, startedAt: 1, whoPreload: 1 } as unknown as PlayerSession;
     Object.assign(S, { P: p, ui: { root: document.createElement('div'), video: document.createElement('video'), panel: null }, who: null });
-    const emit = () => { who.whoOnState(engine); listeners.forEach((fn) => fn()); };
+    const emit = () => { who.whoOnState(engine as never); listeners.forEach((fn) => fn()); };
     return { st, emit };
   };
   /**
@@ -155,19 +156,19 @@ describe('saut dans la barre pendant la pause', () => {
 
 describe('isAnimated (LAST-1719)', () => {
   it('genre Animation de la fiche, ou genres retenus au chargement du casting', () => {
-    expect(who.isAnimated({ model: { genreIds: [10765, 16], cast: [] } })).toBe(true);
-    expect(who.isAnimated({ model: null, whoGenres: [16] })).toBe(true);
-    expect(who.isAnimated({ model: { genreIds: [28, 878], cast: CAST } })).toBe(false);
+    expect(who.isAnimated({ model: { genreIds: [10765, 16], cast: [] } } as never)).toBe(true);
+    expect(who.isAnimated({ model: null, whoGenres: [16] } as never)).toBe(true);
+    expect(who.isAnimated({ model: { genreIds: [28, 878], cast: CAST } } as never)).toBe(false);
   });
 
   it('genre inconnu : casting fait surtout de voix', () => {
     const voices = ['Aang (voice)', 'Katara (voix)', 'Sokka (voice)', 'Toph'].map((role, i) => ({ id: i, name: 'N' + i, role, photo: 'x' }));
-    expect(who.isAnimated({ model: { cast: voices } })).toBe(true);
-    expect(who.isAnimated({ model: { cast: [...CAST, ...CAST, { id: 3, name: 'C', role: 'Narrateur (voice)', photo: 'x' }] } })).toBe(false);
+    expect(who.isAnimated({ model: { cast: voices } } as never)).toBe(true);
+    expect(who.isAnimated({ model: { cast: [...CAST, ...CAST, { id: 3, name: 'C', role: 'Narrateur (voice)', photo: 'x' }] } } as never)).toBe(false);
   });
 
   it('dessin animé : le bouton reste offert, sans analyse automatique ni préparation des modèles', () => {
-    const p = { req: { type: 'tv', id: 246 }, model: { genreIds: [16], cast: CAST }, engine: { kind: 'html' } } as Record<string, unknown>;
+    const p = { req: { type: 'tv', id: 246 }, model: { genreIds: [16], cast: CAST }, engine: { kind: 'html' } } as unknown as PlayerSession;
     expect(who.whoAvailable(p)).toBe(true);
   });
 });

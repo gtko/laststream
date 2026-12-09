@@ -43,6 +43,9 @@ const PAGE_MAX_BYTES = 4 * 1024 * 1024;
 export const MAX_AVATARS = 20;
 const AVATAR_TTL_MS = 7 * 24 * 3600e3;
 const AVATAR_MISS_TTL_MS = 24 * 3600e3;
+/** Image YouTube introuvable : nouvel essai au bout d'une heure ; recherches de secours au plus par requête. */
+const YT_AVATAR_MISS_TTL_MS = 3600e3;
+const YT_AVATAR_SEARCHES = 6;
 
 export type ChannelPlatform = 'yt' | 'tw';
 
@@ -87,7 +90,7 @@ export interface ChannelFeed {
   partial: boolean;
 }
 
-function text(value: string | undefined, max = MAX_TEXT): string {
+export function text(value: string | undefined, max = MAX_TEXT): string {
   return (value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
@@ -183,13 +186,13 @@ export function parseChannelInput(raw: string, prefer: ChannelPlatform): Channel
   return handle ? { platform: 'yt', kind: 'handle', value: handle[1] as string } : null;
 }
 
-function env(name: string): string | undefined {
+export function env(name: string): string | undefined {
   const raw = runtimeEnv().get(name)?.trim();
   return raw ? raw : undefined;
 }
 
 /** Page publique YouTube (avec le cookie qui évite la page de consentement européenne). */
-async function youtubePage(ctx: LtContext, path: string): Promise<string> {
+export async function youtubePage(ctx: LtContext, path: string): Promise<string> {
   const res = await ltRequest(ctx, 'https://www.youtube.com/' + path, { headers: { cookie: 'SOCS=CAI', 'accept-language': 'fr,en;q=0.8' } }, 10_000, { maxBytes: PAGE_MAX_BYTES });
   if (res.status === 404) throw new LtError(404, 'channel_not_found');
   if (!res.ok) throw new LtError(502, `upstream_${res.status}`, undefined, 'youtube');
@@ -201,8 +204,25 @@ export function parseChannelPage(html: string): ChannelInfo | null {
   const id = /<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[A-Za-z0-9_-]{22})"/.exec(html)?.[1] ?? /"externalId":"(UC[A-Za-z0-9_-]{22})"/.exec(html)?.[1];
   if (id === undefined) return null;
   const meta = (prop: string): string => decodeEntities(new RegExp(`<meta property="${prop}" content="([^"]*)"`).exec(html)?.[1] ?? '');
-  const avatar = meta('og:image');
-  return { platform: 'yt', id, name: text(meta('og:title'), 80) || id, avatar: /^https:\/\/yt3\.(ggpht|googleusercontent)\.com\//.test(avatar) ? avatar : null };
+  return { platform: 'yt', id, name: text(meta('og:title'), 80) || id, avatar: parseChannelAvatar(html) };
+}
+
+/**
+ * Image d'une chaîne dans sa page publique : og:image, sinon twitter:image, thumbnailUrl ou l'avatar de l'en-tête
+ * (ytInitialData). Plusieurs balises, car la page servie aux serveurs n'a pas toujours les mêmes.
+ */
+export function parseChannelAvatar(html: string): string | null {
+  const found = [
+    /<meta[^>]+property="og:image"[^>]+content="([^"]*)"/.exec(html)?.[1],
+    /<meta[^>]+name="twitter:image"[^>]+content="([^"]*)"/.exec(html)?.[1],
+    /<link[^>]+itemprop="thumbnailUrl"[^>]+href="([^"]*)"/.exec(html)?.[1],
+    /"avatar":\{"thumbnails":\[\{"url":"([^"]+)"/.exec(html)?.[1],
+  ];
+  for (const raw of found) {
+    const url = ytImage(decodeEntities((raw ?? '').replace(/\\u0026/g, '&')));
+    if (url) return url;
+  }
+  return null;
 }
 
 async function resolveYoutube(ctx: LtContext, input: Exclude<ChannelInput, { platform: 'tw' }>): Promise<ChannelInfo> {
@@ -233,7 +253,7 @@ async function resolveYoutube(ctx: LtContext, input: Exclude<ChannelInput, { pla
 let twitchToken: { token: string; exp: number; client: string } | undefined;
 
 /** Jeton d'application Twitch (client credentials), gardé jusqu'à une minute avant son expiration. Undefined sans réglages. */
-async function twitchAuth(ctx: LtContext): Promise<{ client: string; token: string } | undefined> {
+export async function twitchAuth(ctx: LtContext): Promise<{ client: string; token: string } | undefined> {
   const client = env('TWITCH_CLIENT_ID');
   const secret = env('TWITCH_CLIENT_SECRET');
   if (client === undefined || secret === undefined) return undefined;
@@ -249,7 +269,7 @@ async function twitchAuth(ctx: LtContext): Promise<{ client: string; token: stri
   return { client, token: body.access_token };
 }
 
-async function helix(ctx: LtContext, path: string): Promise<unknown[] | undefined> {
+export async function helix(ctx: LtContext, path: string): Promise<unknown[] | undefined> {
   const auth = await twitchAuth(ctx);
   if (auth === undefined) return undefined;
   const body = await getJson(ctx, 'https://api.twitch.tv/helix/' + path, { headers: { 'client-id': auth.client, authorization: 'Bearer ' + auth.token } }, 8_000);
@@ -325,7 +345,7 @@ export async function resolveChannel(ctx: LtContext, raw: string, prefer: Channe
 
 // ---------- Flux ----------
 
-async function youtubeFeed(ctx: LtContext, id: string): Promise<{ name: string; videos: ChannelVideo[] }> {
+export async function youtubeFeed(ctx: LtContext, id: string): Promise<{ name: string; videos: ChannelVideo[] }> {
   return ctx.state.cache.get(
     `ch:yt:${id}`,
     (v: { videos: ChannelVideo[] }) => (v.videos.length ? FEED_TTL_MS : FEED_EMPTY_TTL_MS),
@@ -726,12 +746,19 @@ async function youtubeAvatars(ctx: LtContext, ids: string[]): Promise<Record<str
     return got;
   }
   const queue = ids.slice(0, MAX_AVATARS);
+  let searches = YT_AVATAR_SEARCHES;
   const worker = async (): Promise<void> => {
     for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
       const cid = id;
-      const url = await ctx.state.cache.get(`ch:ava:${cid}`, (v: string) => (v ? AVATAR_TTL_MS : AVATAR_MISS_TTL_MS), async () => {
-        const page = await youtubePage(ctx, 'channel/' + cid).then(parseChannelPage, () => null);
-        return page?.avatar ?? '';
+      // ava2 : les absences gardées par l'ancienne lecture (og:image seule) sont oubliées.
+      const url = await ctx.state.cache.get(`ch:ava2:${cid}`, (v: string) => (v ? AVATAR_TTL_MS : YT_AVATAR_MISS_TTL_MS), async () => {
+        const fromPage = await youtubePage(ctx, 'channel/' + cid).then(parseChannelAvatar, () => null);
+        if (fromPage) return fromPage;
+        // Page illisible depuis le serveur : la recherche « Chaînes » (celle de Découvrir) donne aussi l'image.
+        if (searches <= 0) return '';
+        searches--;
+        const hits = await youtubeSearch(ctx, cid).catch(() => []);
+        return hits.find((h) => h.id === cid)?.avatar ?? '';
       }).catch(() => '');
       if (url) out[cid] = ytImage(url) ?? url;
     }

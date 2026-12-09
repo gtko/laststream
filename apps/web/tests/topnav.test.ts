@@ -50,31 +50,31 @@ afterEach(() => {
 });
 
 describe('barre du haut : liens', () => {
-  it('menu principal : Séries, Films, TV, Documentaires (le logo ramène à l’accueil)', () => {
-    expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'TV', 'Documentaires']);
-    expect($$('.topbar .nav > a').map((a) => a.getAttribute('href'))).toEqual(['#/series', '#/films', '#/tele', '#/documentaires']);
+  it('menu principal : Séries, Films, Scènes cultes, TV, Documentaires (le logo ramène à l’accueil)', () => {
+    expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'Scènes cultes', 'TV', 'Documentaires']);
+    expect($$('.topbar .nav > a').map((a) => a.getAttribute('href'))).toEqual(['#/series', '#/films', '#/scenes', '#/tele', '#/documentaires']);
     expect($('.topbar .nav > a.is-current')).toBeNull(); // accueil : aucune entrée active
     expect($('.brand').getAttribute('href')).toBe('#/');
   });
 
-  it('menu Explorer : Ma liste, Collections, Découvrir, Choisir pour moi, Scènes cultes, Calendrier ; plus de Services', () => {
+  it('menu Explorer : Ma liste, Collections, Découvrir, Choisir pour moi, Calendrier ; plus de Services (Scènes cultes passe dans le menu principal)', () => {
     const items = labels('#nav-explore .nav-pop-list:not(.nav-pop-compact) a');
-    expect(items).toEqual(['Ma liste', 'Collections', 'Découvrir', 'Choisir pour moi', 'Scènes cultes', 'Calendrier']);
+    expect(items).toEqual(['Ma liste', 'Collections', 'Découvrir', 'Choisir pour moi', 'Calendrier']);
     expect(items).not.toContain('Services');
-    expect($$('#nav-explore .nav-pop-list:not(.nav-pop-compact) svg')).toHaveLength(6);
+    expect($$('#nav-explore .nav-pop-list:not(.nav-pop-compact) svg')).toHaveLength(5);
     expect($('#nav-explore [href="#/services"]')).toBeNull();
   });
 
   it('les entrées principales restent accessibles dans Explorer pour les écrans étroits', () => {
-    expect(labels('#nav-explore .nav-pop-compact a')).toEqual(['Séries', 'Films', 'TV', 'Documentaires']);
-    expect($$('.nav-wide')).toHaveLength(4);
+    expect(labels('#nav-explore .nav-pop-compact a')).toEqual(['Séries', 'Films', 'Scènes cultes', 'TV', 'Documentaires']);
+    expect($$('.nav-wide')).toHaveLength(5);
   });
 
   it('Streaming (chaînes YouTube et Twitch) après TV, seulement avec le flag « youtube-twitch »', () => {
     resetFlagsForTests({ chaines: true });
     try {
       mount(headerA());
-      expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'TV', 'Streaming', 'Documentaires']);
+      expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'Scènes cultes', 'TV', 'Streaming', 'Documentaires']);
       expect($$('.topbar .nav > a').map((a) => a.getAttribute('href'))).toContain('#/streaming');
     } finally { resetFlagsForTests(); }
   });
@@ -91,7 +91,7 @@ describe('barre du haut : liens', () => {
     expect($('.nav-party')).toBeNull();
     setAccount(ADULT);
     mount(headerA());
-    expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'TV', 'Documentaires', 'Ensemble']);
+    expect(labels('.topbar .nav > a')).toEqual(['Séries', 'Films', 'Scènes cultes', 'TV', 'Documentaires', 'Ensemble']);
     expect($('.nav-ens').getAttribute('href')).toBe('#/ensemble');
     expect($('.nav-ens .nav-dot')).not.toBeNull();
     expect($('.nav-ens').nextElementSibling!.classList.contains('nav-drop')).toBe(true); // Explorer vient juste après
@@ -142,7 +142,7 @@ describe('menu Explorer : accessibilité', () => {
     press(document.activeElement!, 'ArrowDown');
     expect(document.activeElement!.textContent).toContain('Films');
     press(document.activeElement!, 'ArrowDown');
-    expect(document.activeElement!.textContent).toContain('TV');
+    expect(document.activeElement!.textContent).toContain('Scènes cultes');
     press(document.activeElement!, 'ArrowUp');
     expect(document.activeElement!.textContent).toContain('Films');
     press(document.activeElement!, 'ArrowUp');

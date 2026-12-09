@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { decodeEntities, idList, mergeChannelVideos, parseChannelInput, parseChannelPage, parseTwitchPage, parseTwitchSearch, parseTwitchStreams, parseYoutubeFeed, parseYoutubeSearch, parseYoutubeUploads, relativeAge, TW_LOGIN_PATTERN, YT_ID_PATTERN } from '../src/lt/channels.js';
+import { decodeEntities, idList, mergeChannelVideos, parseChannelAvatar, parseChannelInput, parseChannelPage, parseTwitchPage, parseTwitchSearch, parseTwitchStreams, parseYoutubeFeed, parseYoutubeSearch, parseYoutubeUploads, relativeAge, TW_LOGIN_PATTERN, YT_ID_PATTERN } from '../src/lt/channels.js';
 import { fakeLookup, json, mockUpstream, type MockUpstream, type RunningApp, startApp, tokenFor } from './lt-harness.js';
 
 const CH = 'UCsXVk37bltHxD1rDPwtNM8Q';
@@ -126,10 +126,22 @@ describe('parseTwitchPage', () => {
   });
 });
 
+describe('parseChannelAvatar', () => {
+  it("trouve l'image sans og:image : twitter:image, thumbnailUrl ou avatar de l'en-tête", () => {
+    expect(parseChannelAvatar('<meta name="twitter:image" content="https://yt3.googleusercontent.com/t=s900-c-k">')).toBe('https://yt3.googleusercontent.com/t=s176-c-k');
+    expect(parseChannelAvatar('<link itemprop="thumbnailUrl" href="https://yt3.ggpht.com/u=s900">')).toBe('https://yt3.ggpht.com/u=s176');
+    expect(parseChannelAvatar('var ytInitialData = {"header":{"avatar":{"thumbnails":[{"url":"https://yt3.googleusercontent.com/v=s88-c"}]}}}')).toBe('https://yt3.googleusercontent.com/v=s176-c');
+  });
+  it("refuse une image qui n'est pas celle d'une chaîne", () => {
+    expect(parseChannelAvatar('<meta property="og:image" content="https://www.youtube.com/img/desktop/yt_1200.png">')).toBeNull();
+    expect(parseChannelAvatar('<html></html>')).toBeNull();
+  });
+});
+
 describe('parseChannelPage', () => {
   it('lit identifiant canonique, nom et image', () => {
     const html = `<link rel="canonical" href="https://www.youtube.com/channel/${CH}"><meta property="og:title" content="Science &amp; Co"><meta property="og:image" content="https://yt3.googleusercontent.com/abc=s900">`;
-    expect(parseChannelPage(html)).toEqual({ platform: 'yt', id: CH, name: 'Science & Co', avatar: 'https://yt3.googleusercontent.com/abc=s900' });
+    expect(parseChannelPage(html)).toEqual({ platform: 'yt', id: CH, name: 'Science & Co', avatar: 'https://yt3.googleusercontent.com/abc=s176' });
     expect(parseChannelPage('<html></html>')).toBeNull();
   });
 });
@@ -263,6 +275,11 @@ describe('routes /channels', () => {
   it('donne l’avatar des chaînes suivies', async () => {
     const body = (await (await fetch(`${app.baseUrl}/${config}/lt/channels/avatars?yt=${CH}&tw=zerator`)).json()) as Record<string, string>;
     expect(body).toEqual({ [CH]: 'https://yt3.googleusercontent.com/ava=s176-c-k-c0x00ffffff-no-rj' });
+  });
+
+  it('avatar YouTube par la recherche quand la page de la chaîne ne le donne pas', async () => {
+    const body = (await (await fetch(`${app.baseUrl}/${config}/lt/channels/avatars?yt=${CH2}`)).json()) as Record<string, string>;
+    expect(body[CH2]).toMatch(/^https:\/\/yt3\.googleusercontent\.com\/abc=s\d+-c-k/);
   });
 
   it('400 pour une entrée illisible', async () => {

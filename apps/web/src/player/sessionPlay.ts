@@ -1,6 +1,6 @@
 /* Lancement d'une source : lien, préparation, course entre candidats, lecture locale, moteur et son décodé par l'app. */
 import { getBase } from '../data/config';
-import { ensureWhoCast, whoAvailable } from './sessionWho.js';
+import { ensureWhoCast, whoAvailable } from './sessionWho';
 import { streamingServerFor } from '../data/lan';
 import { requestKey } from '../sources/load';
 import { clientCopiesOf, isClientStream } from '../sources/info';
@@ -36,7 +36,7 @@ import { applyPicture, closeCompare, preparePicture } from './sessionPicture';
 import { S, abortError, audioPreference, badKey, describeView, getCaps, hasEpisodesPanel, miniState, nextRef, sourceLine, storeGet } from './sessionState';
 import { refreshAddonThumbs } from './sessionThumbs';
 import { refreshUI, syncTicks } from './sessionTick';
-import { clearSecondary, stopAutoSync, toastBusy } from './sessionTracks.js';
+import { clearSecondary, stopAutoSync, toastBusy } from './sessionTracks';
 import { bindEngine } from './sessionUi';
 import { castSourceChanged } from './sessionCast';
 import { NOTE_NOT_EXTERNAL, externalPlan, openExternal } from './externalScreen';

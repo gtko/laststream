@@ -22,10 +22,14 @@ const menuLink = (href, attrs, icon, label) =>
  * « TV » regroupe le direct, le guide, la soirée, le replay et les émissions ; « Streaming » les chaînes YouTube et Twitch
  * (seulement avec le flag « youtube-twitch »). */
 const NAV_TV = ['tv', '#/tele', ' data-go', 'play', tr('TV')];
+/** « Scènes cultes » (LAST-1728) : dans le menu principal, juste après Films, pour la mettre en avant (jamais sur le profil enfant,
+ * dont la barre ne passe pas par mainNav). */
+const NAV_SCENES = ['scenes', '#/scenes', ' data-go', 'film', tr('Scènes cultes')];
 const NAV_STREAMING = ['streaming', '#/streaming', ' data-go', 'tv', tr('Streaming')];
 const mainNav = () => [
   ['series', '#/series', ' data-go', 'layers', tr('Séries')],
   ['films', '#/films', ' data-go', 'film', tr('Films')],
+  NAV_SCENES,
   NAV_TV,
   ...(channelsOn() ? [NAV_STREAMING] : []),
   ['documentaires', '#/documentaires', ' data-go', 'info', tr('Documentaires')],
@@ -37,7 +41,7 @@ const currentAttrs = (id, current) => (id === current ? ' aria-current="page"' :
 /** Entrée « Ensemble » (comptes connectés hors profil enfant) : [identifiant, adresse, attributs, icône, libellé], après Documentaires. */
 const ENSEMBLE_NAV = ['ensemble', '#/ensemble', ' data-go', 'users', tr('Ensemble')];
 
-/** Menu « Explorer » : les entrées hors menu principal ; sous 1100 px, les entrées du menu principal (et Ensemble si social) s'y ajoutent (classe nav-pop-compact). */
+/** Menu « Explorer » : les entrées hors menu principal ; sous 1220 px, les entrées du menu principal (et Ensemble si social) s'y ajoutent (classe nav-pop-compact). */
 function exploreMenuHTML(idSuffix, current, social) {
   const compact = '<ul class="nav-pop-list nav-pop-compact">' +
     (social ? [...mainNav(), ENSEMBLE_NAV] : mainNav()).map(([id, href, attrs, icon, label]) => '<li>' + menuLink(href, attrs + currentAttrs(id, current), icon, label) + '</li>').join('') + '</ul>';
@@ -46,7 +50,6 @@ function exploreMenuHTML(idSuffix, current, social) {
     '<li>' + menuLink('#/collections', ' data-go', 'grid', tr('Collections')) + '</li>' +
     '<li>' + menuLink('#/discover', ' data-go', 'compass', tr('Découvrir')) + '</li>' +
     '<li>' + menuLink('#/choisir', ' data-go', 'star', tr('Choisir pour moi')) + '</li>' +
-    '<li>' + menuLink('#/scenes', ' data-go', 'film', tr('Scènes cultes')) + '</li>' +
     '<li>' + menuLink('#/calendar', ' data-calnav', 'calendar', tr('Calendrier')) + '</li>' +
     (social && hasCommunity() ? '<li>' + menuLink('#/forum', ' data-go' + currentAttrs('forum', current), 'forum', tr('Forum')) + '</li>' : '') + '</ul>';
   return '<div class="nav-drop" data-drop>' +
@@ -55,7 +58,7 @@ function exploreMenuHTML(idSuffix, current, social) {
 }
 
 /**
- * Liens de la barre du haut (adulte) : Séries, Films, TV, Streaming (flag), Documentaires, Ensemble (point d'accent, si `social`), puis le menu « Explorer ».
+ * Liens de la barre du haut (adulte) : Séries, Films, Scènes cultes, TV, Streaming (flag), Documentaires, Ensemble (point d'accent, si `social`), puis le menu « Explorer ».
  * `current` : identifiant de l'entrée de la page affichée (soulignée, aria-current), vide sur l'accueil (le logo y ramène).
  * `social` : compte connecté hors profil enfant (voir socialAvailable).
  */

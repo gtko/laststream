@@ -816,7 +816,7 @@ export function createPlayerUI(h) {
       q('[data-role="next"]').hidden = !hasNext;
     },
     setPipAvailable(ok) { q('[data-role="pip"]').hidden = !ok; },
-    /** « Qui est à l'écran ? » : lecteur web avec un casting illustré (voir sessionWho.js). */
+    /** « Qui est à l'écran ? » : lecteur web avec un casting illustré (voir sessionWho.ts). */
     setWhoAvailable(ok) { q('[data-role="who"]').hidden = !ok; },
     /** Bouton « Caster » : un appareil Chromecast est visible et la source est lue dans la page. */
     setCastAvailable(ok) { q('[data-role="cast"]').hidden = !ok; },
