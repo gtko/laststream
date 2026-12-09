@@ -49,7 +49,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', fetchMock);
   window.scrollTo = () => undefined;
   location.hash = '#/settings';
-  await import('../src/main.js');
+  await import('../src/main');
   await settle(900);
   ({ showSettings: openSettings } = await import('../src/ui/settings.js'));
 });

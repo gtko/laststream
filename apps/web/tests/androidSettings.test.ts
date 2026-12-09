@@ -41,7 +41,7 @@ beforeAll(async () => {
   Element.prototype.scrollIntoView = function scroll() { /* défilement sans effet en test */ };
   setRelaunch(relaunch);
   location.hash = '#/settings';
-  await import('../src/main.js');
+  await import('../src/main');
   await settle(900);
 });
 
