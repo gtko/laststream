@@ -1,6 +1,6 @@
 /* Fermeture du lecteur. */
 import { closeCompare } from './sessionPicture.js';
-import { chaptersFlush } from './chapterHub.js';
+import { chaptersFlush } from './chapterHub';
 import { emitDataEvent } from '../data/events';
 import { showRatePrompt } from '../ui/rate.js';
 import { onWatched } from '../downloads/afterWatch';
@@ -18,14 +18,17 @@ import { stopAutoSync } from './sessionTracks.js';
 import { resetMini } from './sessionUi.js';
 import { forgetWho } from './sessionWho.js';
 import * as playerState from './playerState';
+import type { NativeEngine } from './engines.js';
+import type { PlayerEngine, PlayerUI } from './sessionTypes';
 
 
 // ---------- Fermeture ----------
 
-export async function teardown(silent) {
+export async function teardown(silent: boolean): Promise<void> {
   const p = S.P;
   if (!p) return;
-  const fromMini = S.ui.isMini(); // fermeture depuis la vignette : pas d'animation plein écran
+  const ui = S.ui as PlayerUI; // une session ouverte a toujours son interface
+  const fromMini = ui.isMini(); // fermeture depuis la vignette : pas d'animation plein écran
   stopNotes(p);
   forgetWho();
   if (S.bubble) S.bubble.stop();
@@ -37,7 +40,7 @@ export async function teardown(silent) {
   chaptersFlush(p);
   endCasting(p, 'close'); // fermeture du lecteur : le Chromecast s'arrête aussi (la progression vient d'être écrite)
   stopTicks();
-  clearTimeout(p.resumeTimer);
+  clearTimeout(p.resumeTimer as ReturnType<typeof setTimeout>); // null : sans effet
   if (p.race) { p.race.cancel(); p.race = null; } // fermeture pendant « Préparation du lien » : les candidats ne courent plus
   stopAutoSync();
   if (S.thumbs) S.thumbs.reset();
@@ -45,7 +48,8 @@ export async function teardown(silent) {
   if (S.rangeFeed) S.rangeFeed.reset();
   stopWebAudio(p);
   forgetExternal();
-  try { if (silent && p.engine.kind === 'native') p.engine.detach(); else p.engine.destroy(); } catch (_) { /* ignoré */ }
+  const eng = p.engine as PlayerEngine; // jamais null pendant une session (moteur HTML au départ)
+  try { if (silent && eng.kind === 'native') (eng as NativeEngine).detach(); else eng.destroy(); } catch (_) { /* ignoré */ }
   releaseLocal(p);
   if (p.deleteAfterWatch) { const d = p.deleteAfterWatch; p.deleteAfterWatch = null; void onWatched(d.key, d.season, d.episode).catch(() => {}); }
   if (document.pictureInPictureElement) { try { await document.exitPictureInPicture(); } catch (_) { /* ignoré */ } }
@@ -57,7 +61,7 @@ export async function teardown(silent) {
     if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (_) { /* ignoré */ } }
     // Fondu de fermeture : la page réapparaît sous le lecteur, qui s'efface. Une réouverture pendant ce temps reprend la main
     // (hide résout false) : on ne défait alors rien de la nouvelle session.
-    if (await S.ui.hide(fromMini)) {
+    if (await ui.hide(fromMini)) {
       document.body.classList.remove('modal-open', 'lp-open');
       playerState.set({ open: false, mini: false });
     }
@@ -75,7 +79,7 @@ export function closePlayer() {
   const key = p.req.key;
   const opener = p.opener;
   teardown(false).then(() => {
-    if (!S.P && opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
+    if (!S.P && opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
     if (!S.P && watched && !p.finished && !p.addon) setTimeout(() => showRatePrompt(key), 600); // titre d'addon : pas de note
   });
 }

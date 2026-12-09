@@ -3081,7 +3081,7 @@
   "src/ui/socialProfile.js"
  ],
  "Chapitres désactivés dans les réglages": [
-  "src/player/chapterHub.js"
+  "src/player/chapterHub.ts"
  ],
  "Chapitres sur la barre": [
   "src/player/panels.js"
@@ -4077,7 +4077,7 @@
   "src/downloads/viewModel.ts"
  ],
  "Connexion lente, reconnexion…": [
-  "src/player/sessionReopen.js"
+  "src/player/sessionReopen.ts"
  ],
  "Connexion par la page Dropbox, sans saisir ton mot de passe ici. Les vidéos restent dans ta Dropbox.": [
   "src/ui/sourceCatalog.js"
@@ -11180,7 +11180,7 @@
   "src/ui/taste.js"
  ],
  "Pas encore de chapitres pour cette vidéo": [
-  "src/player/chapterHub.js"
+  "src/player/chapterHub.ts"
  ],
  "Pas encore de choix récent sur ce profil.": [
   "src/ui/avatar-studio.js"

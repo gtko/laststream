@@ -1,4 +1,4 @@
-/* Chapitres automatiques (LAST-1737) côté session, chargé à la demande par chapterHub.js.
+/* Chapitres automatiques (LAST-1737) côté session, chargé à la demande par chapterHub.ts.
  *
  * Sans IA ni service payant, tout sur l'appareil :
  * - une image minuscule par seconde (32 × 18, lecteur du navigateur) ou toutes les deux secondes (mpv de la coque PC) pendant

@@ -16,14 +16,14 @@ import type { ShellTransport } from './shell';
 import type { SkipSegment } from './skip';
 import type { Cue, SubtitleStyle } from './subs';
 import type { ThumbFeed } from './thumbfeed';
-import type { Thumbs } from './thumbview.js';
+import type { Thumbs } from './thumbview';
 import type { TrackApplier } from './trackApply';
 import type { ProbeTracks } from './tracks';
 import type { WhoView } from './whoView';
 import type { createPlayerUI } from './ui.js';
 
-type PlayerUI = ReturnType<typeof createPlayerUI>;
-type PlayerEngine = HtmlEngine | MpvEngine | NativeEngine | AvEngine;
+export type PlayerUI = ReturnType<typeof createPlayerUI>;
+export type PlayerEngine = HtmlEngine | MpvEngine | NativeEngine | AvEngine;
 
 /** Filtre des sources de repli (salon : sources proches de celle de l'hôte). */
 interface ViewFilter { (v: SourceView): boolean }
@@ -159,6 +159,8 @@ export interface PlayerSession {
   clipArmed?: boolean;
   partySwitch?: boolean;
   mediaProxied?: boolean;
+  /** Le serveur de streaming local répondait au lancement de ce média. */
+  mediaUp?: boolean;
   conversion?: string;
   debridVia?: string;
   /** Course entre les sources candidates (race.ts) ; annulée à la fermeture. */
@@ -192,7 +194,20 @@ export interface PlayerSession {
   lateAsk?: boolean;
   lateNote?: string;
   shareFor?: string;
-  deleteAfterWatch?: unknown;
+  /** Fichier téléchargé vu : supprimé à la fermeture (le supprimer pendant la lecture la casserait). */
+  deleteAfterWatch?: { key: string; season?: number; episode?: number } | null;
+  /** Lien lent rouvert (sessionReopen.ts) : compteur, position et pistes à rétablir. */
+  reopenCount?: number;
+  reopenLast?: number;
+  reopenAt?: number;
+  reopenStale?: number;
+  reopenFrom?: number;
+  reopenRestarted?: boolean;
+  reopenSeeking?: boolean;
+  reopenPos?: number;
+  reopenTracks?: { audio: string | number | null; primary: string | number | null; second: string | number | null; at: number } | null;
+  /** Coque Windows : moteur demandé (mpv ou libVLC intégré). */
+  mpvBackend?: string;
   /** Diffusion sur un appareil (Chromecast…) en cours. */
   casting?: { device: unknown; progress: ReturnType<typeof createCastProgress>; startAt: number; unfollow(): void } | null;
   castStarting?: boolean;

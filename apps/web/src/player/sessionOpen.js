@@ -15,7 +15,7 @@ import { state as appState } from '../ui/state.js';
 import { applyFillers, isAired, isPlayable, localDay, markParts, nextPart, normalizeCanonical } from './episodes';
 import { TrackApplier } from './trackApply';
 import { resumeDecision } from './progress';
-import { setOwnSegments, setRemoteSegments } from './sessionMarkers.js';
+import { setOwnSegments, setRemoteSegments } from './sessionMarkers';
 import { loadOwnMarks, ownMarksKey } from './ownMarks';
 import { readSubStyle } from './subs';
 import { parseProbe } from './tracks';
@@ -23,7 +23,7 @@ import { nextPhase } from './phase';
 import { partyBridge } from '../party/bridge';
 import { setPresenceMedia } from '../data/presenceV2';
 import { markAllowed, streamEpisode } from './sessionActions.js';
-import { teardown } from './sessionClose.js';
+import { teardown } from './sessionClose';
 import { syncNative } from './sessionNative.js';
 import { playView } from './sessionPlay.js';
 import { presenceMediaOf, startNotes, startSocialPlayback } from './sessionSocial.js';
@@ -156,7 +156,7 @@ export function chooseResume(resume) {
 
 /** Données annexes chargées en parallèle : segments de saut, saisons. */
 function loadSideData(token) {
-  const p = S.P;
+  const p = /** @type {import('./sessionTypes').PlayerSession} */ (S.P); // appelée juste après la création de la session
   const alive = () => S.P && S.P.token === token;
   // Titre d'addon : ni IMDb ni segments de saut (lastAddon les indexe par IMDb) ; les épisodes viennent de la fiche de l'addon.
   if (p.addon) { S.ui.setSeries(hasEpisodesPanel(p), !!nextRef()); return; }

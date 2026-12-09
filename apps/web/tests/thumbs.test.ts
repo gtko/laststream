@@ -148,7 +148,7 @@ describe('aperçu sur la barre : taille au ratio de la vidéo (ODY-191)', () => 
 
 describe('Thumbs : débounce, annulation, masquage', () => {
   async function make(allowed = true) {
-    const { Thumbs } = await import('../src/player/thumbview.js');
+    const { Thumbs } = await import('../src/player/thumbview');
     const canvas = document.createElement('canvas');
     (canvas as any).getContext = () => ({ drawImage: () => {} });
     canvas.hidden = true;
@@ -221,7 +221,7 @@ describe('Thumbs : débounce, annulation, masquage', () => {
   });
 
   it('ODY-239 : survol qui s’arrête pendant l’attente de la source : la vidéo créée ensuite est quand même détruite', async () => {
-    const { Thumbs } = await import('../src/player/thumbview.js');
+    const { Thumbs } = await import('../src/player/thumbview');
     const canvas = document.createElement('canvas');
     (canvas as any).getContext = () => ({ drawImage: () => {} });
     let resolve!: (v: { url: string; hls: boolean }) => void;

@@ -9,7 +9,7 @@ import { t } from '../i18n';
 /** Source du lecteur pour un fichier local : même forme qu'une source du sélecteur, sans lien ni réseau. */
 export type OfflineView = SourceView & { local: true; container: string };
 
-export const isOfflineView = (v: { local?: unknown } | null | undefined): v is OfflineView => v?.local === true;
+export const isOfflineView = (v: object | null | undefined): v is OfflineView => (v as { local?: unknown } | null | undefined)?.local === true;
 
 export function offlineView(src: OfflineSource): OfflineView {
   const sizeBytes = src.size;

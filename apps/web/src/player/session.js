@@ -33,10 +33,10 @@ import { partyAdapter } from './sessionSocial.js';
 import { S, badKey, langPrefsOf, originalLangOf, sourceLine } from './sessionState';
 import { t } from '../i18n';
 
-// API publique du lecteur : `startSession`, `playBest` et `playSource` ci-dessous, la fermeture dans sessionClose.js.
-export { closePlayer, isPlayerOpen } from './sessionClose.js';
+// API publique du lecteur : `startSession`, `playBest` et `playSource` ci-dessous, la fermeture dans sessionClose.ts.
+export { closePlayer, isPlayerOpen } from './sessionClose';
 export { isPlayerFull, leavePlayer } from './sessionUi.js';
-export { remoteControl, remoteSnapshot } from './sessionRemote.js';
+export { remoteControl, remoteSnapshot } from './sessionRemote';
 
 /** Lance le lecteur sur `view` (sources déjà connues, par exemple choisies dans un tiroir). */
 export async function startSession(request, views, view, opts = {}) {

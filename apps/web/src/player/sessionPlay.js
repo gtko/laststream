@@ -34,7 +34,7 @@ import { roomAudioLang } from '../party/sourceChoice';
 import { originalLangOf } from './sessionState';
 import { applyPicture, closeCompare, preparePicture } from './sessionPicture.js';
 import { S, abortError, audioPreference, badKey, describeView, getCaps, hasEpisodesPanel, miniState, nextRef, sourceLine, storeGet } from './sessionState';
-import { refreshAddonThumbs } from './sessionThumbs.js';
+import { refreshAddonThumbs } from './sessionThumbs';
 import { refreshUI, syncTicks } from './sessionTick.js';
 import { clearSecondary, stopAutoSync, toastBusy } from './sessionTracks.js';
 import { bindEngine } from './sessionUi.js';
