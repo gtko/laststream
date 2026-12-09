@@ -49,7 +49,9 @@
 .cal-vf h2 { font-size: 16px; font-weight: 800; margin: 0 0 4px; }
 .cal-vf-sub { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
 .cal-vf ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.cal-vf li { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 4px 0 14px; border-radius: 999px; background: rgba(var(--ink-rgb), 0.1); font-size: 14px; }
+.cal-vf li { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 40px; padding: 4px 4px 4px 14px; border-radius: 20px; background: rgba(var(--ink-rgb), 0.1); font-size: 14px; }
+.cal-vf-p { color: var(--muted); font-size: 13px; }
+.cal-vf-p a { color: inherit; text-decoration: underline; }
 .cal-vf-x { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--dim); }
 .cal-vf-x:hover, .cal-vf-x:focus-visible { color: var(--text); background: rgba(var(--ink-rgb), 0.14); }
 .cal-vf-x svg { width: 14px; height: 14px; }
