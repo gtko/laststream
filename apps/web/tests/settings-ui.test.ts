@@ -31,7 +31,7 @@ beforeAll(async () => {
 describe('navigation latérale', () => {
   it('liste les catégories et active la première', () => {
     const items = Array.from(page().querySelectorAll('[data-set-cat]')) as HTMLElement[];
-    expect(items.map((i) => i.dataset.setCat)).toEqual(['account', 'appearance', 'region', 'playback', 'audio', 'home', 'tv', 'server', 'sources']);
+    expect(items.map((i) => i.dataset.setCat)).toEqual(['account', 'appearance', 'region', 'playback', 'audio', 'home', 'server', 'sources']);
     expect(items.filter((i) => i.getAttribute('aria-current') === 'true').map((i) => i.dataset.setCat)).toEqual(['account']);
     expect(page().querySelector('#set-p-sources')).not.toBeNull();
   });
@@ -71,7 +71,7 @@ describe('menu : libellés, groupes, clavier, sélecteur mobile', () => {
     const w = document.createElement('div');
     w.innerHTML = navHTML(CATEGORIES.filter((c) => c.group !== 'server'), 'account');
     expect(Array.from(w.querySelectorAll('.set-nav-gt')).map((e) => e.textContent)).toEqual(['Compte et apparence', 'Lecture', 'Contenu']);
-    expect(w.querySelectorAll('.set-nav-list [data-set-cat]').length).toBe(7);
+    expect(w.querySelectorAll('.set-nav-list [data-set-cat]').length).toBe(6);
   });
 
   it('pastille ambre seulement avec une donnée réelle', async () => {
@@ -103,7 +103,7 @@ describe('menu : libellés, groupes, clavier, sélecteur mobile', () => {
     expect(document.activeElement).toBe(items[0]);
   });
 
-  it('le sélecteur mobile s’ouvre, affiche « n sur 9 » et choisit une catégorie', () => {
+  it('le sélecteur mobile s’ouvre, affiche « n sur 8 » et choisit une catégorie', () => {
     const btn = page().querySelector('[data-set-sel]') as HTMLElement;
     expect(btn.getAttribute('aria-haspopup')).toBe('listbox');
     expect(btn.getAttribute('aria-expanded')).toBe('false');
@@ -115,7 +115,7 @@ describe('menu : libellés, groupes, clavier, sélecteur mobile', () => {
     click(list.querySelector('[data-set-opt="audio"]'));
     expect(list.hidden).toBe(true);
     expect(scrolled).toContain('set-p-audio');
-    expect(btn.querySelector('[data-sel-pos]')!.textContent).toBe('5 sur 9');
+    expect(btn.querySelector('[data-sel-pos]')!.textContent).toBe('5 sur 8');
     expect(btn.querySelector('[data-sel-name]')!.textContent).toBe('Audio');
   });
 

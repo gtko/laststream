@@ -72,16 +72,16 @@ describe('docVerdict', () => {
   it('titre sorti depuis plus de 6 mois : absent gardé 30 jours, disponible 3 mois', async () => {
     let now = Date.parse('2026-12-07');
     const d = deps({ now: () => now, results: { tt8: one } });
-    expect(await docVerdict('movie', 7, d, '2020-01-01')).toBe('no');
-    expect(await docVerdict('movie', 8, d, '2020-01-01')).toBe('yes');
+    expect(await docVerdict('movie', 7, d, { date: '2020-01-01' })).toBe('no');
+    expect(await docVerdict('movie', 8, d, { date: '2020-01-01' })).toBe('yes');
     now += CACHE_OLD_NO_MS - 1000;
     clearDocsAvailMemory();
-    await docVerdict('movie', 7, d, '2020-01-01');
+    await docVerdict('movie', 7, d, { date: '2020-01-01' });
     expect(d.calls).toEqual(['tt7', 'tt8']);
     now += 2000;
     clearDocsAvailMemory();
-    await docVerdict('movie', 7, d, '2020-01-01');
-    await docVerdict('movie', 8, d, '2020-01-01');
+    await docVerdict('movie', 7, d, { date: '2020-01-01' });
+    await docVerdict('movie', 8, d, { date: '2020-01-01' });
     expect(d.calls).toEqual(['tt7', 'tt8', 'tt7']);
   });
 

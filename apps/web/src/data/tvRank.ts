@@ -1,5 +1,6 @@
 /* TV en direct : pertinence des chaînes (TNT gratuite dans l'ordre officiel d'abord), numéro de chaîne, codes de langue.
- * Logique pure, testée. */
+ * Logique pure, testée ; seul le filtre des sources masquées (tvHiddenSources) lit le stockage. */
+import { withoutHiddenSources } from './tvHiddenSources';
 
 /** Minuscules, sans accents ni ponctuation : « L'Équipe » → « lequipe ». */
 export const normText = (s: unknown): string =>
@@ -112,8 +113,10 @@ const isLow = (c: RankableChannel): boolean => !!(c.lowRel || c.flaky);
  * Classe les chaînes par pertinence : chaînes nationales gratuites dans l'ordre officiel (le meilleur flux de chaque
  * numéro porte `num`), France 3 régionales, puis popularité de la catégorie ; les chaînes instables passent en dernier.
  * Le tri est stable et ne modifie pas la liste d'origine (seul `num` est posé sur les chaînes).
+ * Les chaînes des sources gratuites masquées par l'utilisateur (tvHiddenSources) sont retirées.
  */
-export function rankChannels<T extends RankableChannel>(list: readonly T[], country: string): T[] {
+export function rankChannels<T extends RankableChannel>(all: readonly T[], country: string): T[] {
+  const list = withoutHiddenSources(all); // Pluto TV / Samsung TV Plus retirés dans Réglages > Sources
   const cc = String(country || '').toUpperCase();
   const regional = REGIONAL[cc];
   const best = new Map<number, T>();

@@ -6,7 +6,7 @@ import { normalizeServerUrl, setMediaHttp } from '../src/mediaServers/http';
 import { apiBase, authHeaders, jellyfinEpisodes, jellyfinStreamUrl, jellyfinTitle, loginJellyfin } from '../src/mediaServers/jellyfin';
 import { guessFromPath, parseNfo, titleSimilarity } from '../src/mediaServers/parseName';
 import { plexEpisodes, plexStreamUrl, plexTitle, scanPlex } from '../src/mediaServers/plex';
-import { addServer, findTitle, getServers, moveServer, removeServer, saveIndex, setMediaStorage } from '../src/mediaServers/store';
+import { addServer, findTitle, getServers, removeServer, saveIndex, setMediaStorage, setServerOrder } from '../src/mediaServers/store';
 import { clearEpisodeCache, fileToStream, mediaServerStreams } from '../src/mediaServers/streams';
 import type { MediaServer } from '../src/mediaServers/types';
 import { clearSourceCache, loadSources, type SourceRequest } from '../src/sources/load';
@@ -185,10 +185,27 @@ describe('liste des serveurs et sources', () => {
   it('ajout, ordre, retrait', () => {
     addServer(PLEX);
     addServer(JF);
-    moveServer('j1', -1);
+    setServerOrder(['j1', 'p1'], []);
     expect(getServers().map((x) => x.id)).toEqual(['j1', 'p1']);
     removeServer('j1');
     expect(getServers().map((x) => x.id)).toEqual(['p1']);
+  });
+
+  it('ordre de la liste unique des Sources : réordonne et marque les serveurs rangés sous une extension', () => {
+    addServer(PLEX);
+    addServer(JF);
+    setServerOrder(['j1', 'p1'], ['p1']);
+    expect(getServers().map((x) => [x.id, !!x.afterAddons])).toEqual([['j1', false], ['p1', true]]);
+    setServerOrder(['j1'], []);
+    expect(getServers().map((x) => [x.id, x.afterAddons])).toEqual([['j1', undefined], ['p1', undefined]]);
+    const before = localStorage.getItem('ls.mediaServers.v1');
+    setServerOrder(['j1', 'p1'], []);
+    expect(localStorage.getItem('ls.mediaServers.v1')).toBe(before);
+  });
+
+  it('serveur rangé sous une extension : ses fichiers passent après les addons', () => {
+    const st = fileToStream({ ...JF, afterAddons: true }, { ref: 'abc', name: 'Amelie.2001.mkv', height: 1080 }, 'http://192.168.1.20:8096/Videos/abc/stream.mkv', 0);
+    expect(getLaststream(st)!.score).toBeLessThan(0);
   });
 
   it('source d’un fichier : en tête, qualité et langues du serveur', () => {

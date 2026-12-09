@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.0.184 – 2026-12-09
+
+- Replay et émissions : le clic ouvre la fiche, seules les émissions disponibles restent (#239) — @gtko
+
+## v1.0.183 – 2026-12-09
+
+- Streaming : pages vides illustrées et lives populaires dans En direct (#240) — @gtko
+
+## v1.0.182 – 2026-12-09
+
+- Migration TypeScript du lecteur, lot 8 : session, sessionPlay (#241) — @gtko
+- Streaming › Vidéos : défilement infini (100 vidéos par chaîne) (#238) — @gtko
+
 ## v1.0.181 – 2026-12-09
 
 - Chaînes Twitch : afficher la photo de profil sans application Twitch (#237) — @gtko
