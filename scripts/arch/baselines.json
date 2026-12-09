@@ -1067,7 +1067,6 @@
     "desktop/recherche: label-content-name-mismatch",
     "desktop/recherche: nested-interactive",
     "desktop/reglages-account: link-in-text-block",
-    "desktop/reglages-sources: aria-required-children",
     "desktop/series: label-content-name-mismatch",
     "desktop/series: nested-interactive",
     "desktop/tv-guide: label-content-name-mismatch",
@@ -1082,7 +1081,6 @@
     "mobile/recherche: label-content-name-mismatch",
     "mobile/recherche: nested-interactive",
     "mobile/reglages-account: link-in-text-block",
-    "mobile/reglages-sources: aria-required-children",
     "mobile/series: label-content-name-mismatch",
     "mobile/series: nested-interactive",
     "mobile/tv: label-content-name-mismatch",
@@ -1096,7 +1094,6 @@
     "tv/recherche: label-content-name-mismatch",
     "tv/recherche: nested-interactive",
     "tv/reglages-account: link-in-text-block",
-    "tv/reglages-sources: aria-required-children",
     "tv/series: label-content-name-mismatch",
     "tv/series: nested-interactive",
     "tv/tv: label-content-name-mismatch"
