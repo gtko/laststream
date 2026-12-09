@@ -1,6 +1,7 @@
 /*
  * Travailleur du karaoké : rééchantillonnage, banc de filtres, modèle CTC (ONNX Runtime, WebAssembly, un seul fil) et
- * alignement des mots, hors du fil de l'interface. Le modèle est téléchargé une fois puis gardé dans le cache du navigateur.
+ * alignement des mots, hors du fil de l'interface. Le modèle est téléchargé par le fil de l'interface (seul à avoir le
+ * réseau, branché par composition.ts) puis confié ici en octets par le message « prepare ».
  */
 import * as ort from 'onnxruntime-web/wasm';
 import wasmUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
@@ -8,7 +9,6 @@ import glueUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threa
 import { alignWords, parseTokens } from './ctc';
 import { fbank, FBANK_BINS } from './fbank';
 import { resample } from './audio';
-import { loadModelFiles, type ModelSource } from './model';
 import { val as v } from './num';
 
 /** Portée du travailleur, typée au minimum (le projet est compilé avec les types du DOM). */
@@ -18,36 +18,39 @@ const scope = self as unknown as {
 };
 
 export type WorkerRequest =
-  | { type: 'prepare'; source: ModelSource }
-  | { type: 'align'; id: number; source: ModelSource; pcm: Float32Array; rate: number; words: string[] }
+  /** Fichiers du modèle lus par le fil de l'interface, ou l'erreur de téléchargement. */
+  | { type: 'prepare'; model: Uint8Array; tokens: string }
+  | { type: 'prepare'; error: string }
+  | { type: 'align'; id: number; pcm: Float32Array; rate: number; words: string[] }
   /** Probabilité de parole par trame (1 − p(blanc)) : détection de voix du modèle, pour caler les sous-titres. */
-  | { type: 'speech'; id: number; source: ModelSource; pcm: Float32Array; rate: number };
+  | { type: 'speech'; id: number; pcm: Float32Array; rate: number };
 
 export type WorkerReply =
-  | { type: 'progress'; loaded: number; total: number }
   | { type: 'ready' }
   | { type: 'done'; id: number; times: Float32Array; ms: number }
   | { type: 'error'; id: number; error: string };
 
-let model: Promise<{ session: ort.InferenceSession; tokens: Map<string, number> }> | null = null;
+type Loaded = { session: ort.InferenceSession; tokens: Map<string, number> };
 
-function prepare(source: ModelSource): Promise<{ session: ort.InferenceSession; tokens: Map<string, number> }> {
-  if (!model) {
+/** Modèle prêt : attend le message « prepare » (les demandes peuvent arriver avant lui, elles patientent). */
+let deliver: (files: { model: Uint8Array; tokens: string } | { error: string }) => void = () => undefined;
+const model: Promise<Loaded> = new Promise<{ model: Uint8Array; tokens: string } | { error: string }>((resolve) => { deliver = resolve; })
+  .then(async (files) => {
+    if ('error' in files) throw new Error(files.error);
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.wasmPaths = { wasm: wasmUrl, mjs: glueUrl };
-    model = loadModelFiles(source, (loaded, total) => scope.postMessage({ type: 'progress', loaded, total }))
-      .then(async ({ model: bytes, tokens }) => ({
-        session: await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }),
-        tokens: parseTokens(tokens),
-      }));
-    model.catch(() => { model = null; });
-  }
-  return model;
-}
+    return {
+      session: await ort.InferenceSession.create(files.model, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }),
+      tokens: parseTokens(files.tokens),
+    };
+  });
+model.catch(() => undefined);
+
+const prepare = (): Promise<Loaded> => model;
 
 /** Sortie du modèle (log-probabilités [trames, classes]) pour un extrait à 16 kHz ; null si trop court. */
-async function logits(source: ModelSource, pcm: Float32Array): Promise<{ data: Float32Array; T: number; C: number; dispose(): void } | null> {
-  const { session } = await prepare(source);
+async function logits(pcm: Float32Array): Promise<{ data: Float32Array; T: number; C: number; dispose(): void } | null> {
+  const { session } = await prepare();
   const { data, frames } = fbank(pcm);
   if (frames < 4) return null;
   // Le modèle attend [1, 80, trames].
@@ -68,9 +71,9 @@ async function logits(source: ModelSource, pcm: Float32Array): Promise<{ data: F
 }
 
 async function align(req: Extract<WorkerRequest, { type: 'align' }>): Promise<Float32Array> {
-  const { tokens } = await prepare(req.source);
+  const { tokens } = await prepare();
   const pcm = resample(req.pcm, req.rate);
-  const lp = await logits(req.source, pcm);
+  const lp = await logits(pcm);
   if (!lp) return new Float32Array(req.words.length * 2).fill(NaN);
   const words = alignWords(lp.data, lp.T, lp.C, req.words, tokens, pcm.length / 16000 / lp.T);
   lp.dispose();
@@ -80,7 +83,7 @@ async function align(req: Extract<WorkerRequest, { type: 'align' }>): Promise<Fl
 }
 
 async function speech(req: Extract<WorkerRequest, { type: 'speech' }>): Promise<Float32Array> {
-  const lp = await logits(req.source, resample(req.pcm, req.rate));
+  const lp = await logits(resample(req.pcm, req.rate));
   if (!lp) return new Float32Array(0);
   const out = new Float32Array(lp.T);
   const blank = lp.C - 1;
@@ -103,7 +106,8 @@ let chain: Promise<unknown> = Promise.resolve();
 scope.onmessage = (e: MessageEvent<WorkerRequest>) => {
   const req = e.data;
   if (req.type === 'prepare') {
-    prepare(req.source).then(() => scope.postMessage({ type: 'ready' }), () => undefined);
+    deliver('error' in req ? { error: req.error } : { model: req.model, tokens: req.tokens });
+    model.then(() => scope.postMessage({ type: 'ready' }), () => undefined);
     return;
   }
   const run = (): Promise<Float32Array> => (req.type === 'speech' ? speech(req) : align(req));
