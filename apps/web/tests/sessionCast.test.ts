@@ -20,7 +20,7 @@ vi.mock('../src/player/cast', () => ({
   followRemote: async (onState: typeof cast.onState, onEnd: typeof cast.onEnd) => { cast.onState = onState; cast.onEnd = onEnd; return cast.unfollow; },
 }));
 const tick = vi.hoisted(() => ({ markWatched: vi.fn(), refreshUI: vi.fn(), saveProgress: vi.fn(), syncTicks: vi.fn() }));
-vi.mock('../src/player/sessionTick.js', () => tick);
+vi.mock('../src/player/sessionTick', () => tick);
 const party = vi.hoisted(() => ({ active: false }));
 vi.mock('../src/party/bridge', () => ({ partyBridge: { isActive: () => party.active } }));
 

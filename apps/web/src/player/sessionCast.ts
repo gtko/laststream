@@ -11,7 +11,7 @@ import { isOfflineView } from './offlinePlay';
 import { isWatched } from './progress';
 import { serverBase } from './server';
 import { S, headingFor } from './sessionState';
-import { markWatched, refreshUI, saveProgress, syncTicks } from './sessionTick.js';
+import { markWatched, refreshUI, saveProgress, syncTicks } from './sessionTick';
 import { t as tr } from '../i18n';
 import type { RemoteState } from './castLogic';
 import type { PlayerSession, PlayerUI } from './sessionTypes';

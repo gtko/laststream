@@ -28,24 +28,41 @@ import { syncNative } from './sessionNative';
 import { playView } from './sessionPlay.js';
 import { presenceMediaOf, startNotes, startSocialPlayback } from './sessionSocial.js';
 import { S, hasEpisodesPanel, headingFor, nextRef, notesAllowed } from './sessionState';
-import { memoryWatch, stopTicks, syncTicks } from './sessionTick.js';
-import { ensureUI, resetMini } from './sessionUi.js';
+import { memoryWatch, stopTicks, syncTicks } from './sessionTick';
+import { ensureUI, resetMini } from './sessionUi';
 import * as playerState from './playerState';
 import { t } from '../i18n';
+import type { SourceRequest } from '../sources/load';
+import type { AddonPlayback } from './addonRequest';
+import type { SourceView } from '../sources/info';
+import type { MediaInfo } from '../data/presenceV2';
+import type { SeasonInfo } from './episodes';
+import type { PlayerSession, PlayerUI } from './sessionTypes';
+
+/** Options d'ouverture et de reprise (session.js, actions du lecteur). */
+interface OpenOpts { opener?: Element | null; notice?: string; resume?: string; startAt?: unknown }
+/** Fiche du titre ouverte dans l'app (ui/state.js), si c'est celle qu'on lit. */
+type AppModel = NonNullable<PlayerSession['model']> & { seasons?: Array<{ season_number: number; episode_count?: number }> };
+/** Épisode d'une saison TMDB (champs lus). */
+interface TmdbEpisode { episode_number: number; name?: string; runtime?: number; overview?: string; still_path?: string; air_date?: string }
+/** Interface du lecteur : créée par ensureUI à l'ouverture. */
+const ui = (): PlayerUI => S.ui as PlayerUI;
+/** Session en cours : ces fonctions ne servent que session ouverte. */
+const cur = (): PlayerSession => S.P as PlayerSession;
 
 
 // ---------- Ouverture ----------
 
 /** Crée la session et ouvre le lecteur tout de suite, sans source : l'écran de chargement prend le relais. */
-export async function initSession(request, views, view, opts = {}) {
+export async function initSession(request: SourceRequest & { addon?: Partial<AddonPlayback> | null }, views: SourceView[], view: SourceView | null, opts: OpenOpts = {}): Promise<PlayerSession> {
   if (isDemo() && !demoFilmFor(request.key)) throw new Error(DEMO_BLOCKED_MSG); // mode démo : films libres de la démo seulement
   ensureUI();
-  S.ui.syncFeedback();
-  S.ui.closeMark(false);
+  ui().syncFeedback();
+  ui().closeMark(false);
   resetMini();
   if (S.P) await teardown(true);
   const token = Symbol('session');
-  S.P = {
+  const p = {
     token, req: request, views, ranked: [...views], cur: { season: request.season, episode: request.episode },
     view, tried: new Set(), attempts: 0, engine: S.html, choice: null, probe: null, probeTracks: parseProbe(null), mediaUrl: '',
     segments: [], remoteSegments: [], fileSegments: [], markersFor: '', nextDismissed: false, lastSave: 0, watchedMarked: false, finished: false,
@@ -57,52 +74,54 @@ export async function initSession(request, views, view, opts = {}) {
     notice: opts.notice || '', forceHls: false, startedAt: 0, resumeTimer: null, imdb: addonOf(request) ? '' : request.imdb || '', addon: addonOf(request), epQuery: '', epSearchOpen: false, canonical: false, pickMine: false,
     aspect: 'contain', local: null, localFailed: false,
     skipPoll: { analyzing: false, polls: 0, lastAt: 0 }, analyzed: false,
-  };
+  } as unknown as PlayerSession;
+  S.P = p;
   const meta = appState.byKey.get(request.key) || {};
-  const model = appState.model && appState.model.key === request.key ? appState.model : null;
-  S.P.model = model;
-  S.P.meta = {
+  const appModel = (appState as { model?: AppModel | null }).model;
+  const model = appModel && appModel.key === request.key ? appModel : null;
+  p.model = model;
+  p.meta = {
     poster: meta.posterPath || (model && model.posterPath) || '', backdrop: meta.backdropPath || (model && model.backdropPath) || '', title: request.name || meta.name || '',
     logo: (model && model.logo) || '', overview: (model && model.overview) || meta.overview || '',
   };
-  startNotes(S.P);
+  startNotes(p);
   // Présence (titre regardé) et bulle des messages : ni l'une ni l'autre pour un profil enfant ou hors mode serveur.
-  const social = notesAllowed() && !S.P.addon; // titre d'addon : ni présence, ni bulles, ni salon (ils exigent un id TMDB)
-  setPresenceMedia(social ? presenceMediaOf(S.P) : null);
+  const social = notesAllowed() && !p.addon; // titre d'addon : ni présence, ni bulles, ni salon (ils exigent un id TMDB)
+  setPresenceMedia(social ? presenceMediaOf(p) as MediaInfo | null : null);
   if (social && S.bubble) S.bubble.start();
   startSocialPlayback(S.P, social);
   document.body.classList.add('modal-open', 'lp-open');
-  S.P.phase = nextPhase('ready', 'open');
-  S.ui.setPhase(S.P.phase);
-  S.ui.root.classList.toggle('is-searching', !view);
-  S.ui.root.classList.remove('is-mpv', 'is-video');
-  S.ui.setMiniAvailable(true);
-  S.ui.video.hidden = false;
-  S.ui.video.style.objectFit = 'contain';
-  S.ui.setHeading(...headingFor(S.P));
-  S.ui.setSeries(hasEpisodesPanel(S.P), false);
-  S.ui.setError(null);
-  S.ui.setResume(null);
-  S.ui.setSkip(null);
-  S.ui.setNextCard(null);
-  S.ui.setEndRow(false);
-  S.ui.setCue('', S.P.subs.style);
-  S.ui.show();
+  p.phase = nextPhase('ready', 'open');
+  ui().setPhase(p.phase);
+  ui().root.classList.toggle('is-searching', !view);
+  ui().root.classList.remove('is-mpv', 'is-video');
+  ui().setMiniAvailable(true);
+  ui().video.hidden = false;
+  ui().video.style.objectFit = 'contain';
+  ui().setHeading(...headingFor(p));
+  ui().setSeries(hasEpisodesPanel(p), false);
+  ui().setError(null);
+  ui().setResume(null);
+  ui().setSkip(null);
+  ui().setNextCard(null);
+  ui().setEndRow(false);
+  ui().setCue('', p.subs.style);
+  ui().show();
   playerState.set({ open: true, mini: false }); // après show() : le fondu d'ouverture retarde lp-covered
-  S.ui.focusFirst();
-  S.ui.setPartyAvailable(partyBridge.available() && !S.P.addon);
+  ui().focusFirst();
+  ui().setPartyAvailable(partyBridge.available() && !p.addon);
   stopTicks();
   memoryWatch.reset();
   syncTicks(); // boucles d'interface (250 ms) et lente (1 s), arrêtées en pause ou onglet caché
   loadSideData(token);
   updatePauseScreen();
   if (request.type === 'tv') ensureEpisodes(request.season);
-  return S.P;
+  return p;
 }
 
 /** Données du chargeur : logo, fond, épisode, étapes (sources trouvées → choix → lien) et ligne de source. */
-export function loaderExtra(step, over = {}) {
-  const p = S.P;
+export function loaderExtra(step: number, over: Record<string, unknown> = {}) {
+  const p = cur();
   const found = p.views.length;
   return {
     logo: p.meta.logo, backdrop: p.meta.backdrop ? IMG('w1280', p.meta.backdrop) : '', episode: headingFor(p)[1], cancel: true,
@@ -112,23 +131,23 @@ export function loaderExtra(step, over = {}) {
 }
 
 /** Position de départ demandée : un nombre, ou le relevé d'un ami estimé à l'instant présent (« Regarder avec lui »). */
-function seekPositionOf(start) {
+function seekPositionOf(start: unknown): number | null {
   if (typeof start === 'number') return start;
-  return start && typeof start === 'object' ? resumePosition(start, Date.now()) : null;
+  return start && typeof start === 'object' ? resumePosition(start as Parameters<typeof resumePosition>[0], Date.now()) : null;
 }
 
 /** Progression enregistrée du titre en cours : stockage des addons (`addonUserStore`) pour un titre d'addon, `userStore` sinon. */
-function savedProgressOf(p) {
+function savedProgressOf(p: PlayerSession) {
   if (p.addon) return addonResumeSource(getAddonProgress(addonProgressKey(p.addon)), p.cur);
   return userStore.getProgress(p.req.key, p.req.season ?? undefined, p.req.episode ?? undefined);
 }
 
 /** Poursuit la session avec la source choisie : reprise éventuelle puis lecture. */
-export function continueWith(view, opts = {}) {
-  const p = S.P;
+export function continueWith(view: SourceView, opts: OpenOpts = {}) {
+  const p = cur();
   p.view = view;
   p.notice = opts.notice || p.notice;
-  S.ui.root.classList.remove('is-searching');
+  ui().root.classList.remove('is-searching');
   const saved = savedProgressOf(p);
   const rd = resumeDecision(saved);
   const mode = opts.resume || 'ask';
@@ -136,34 +155,34 @@ export function continueWith(view, opts = {}) {
   p.seekStart = null; // appliquée une seule fois : une reprise ultérieure suit la progression, pas l'ancienne demande
   if (typeof at === 'number') return playView(view, at);
   if (rd.prompt && mode === 'ask') {
-    S.ui.setLoading(null);
-    S.ui.setResume(rd.position);
+    ui().setLoading(null);
+    ui().setResume(rd.position);
     p.resumeTimer = setTimeout(() => chooseResume(true), 12_000);
     return undefined;
   }
   return playView(view, rd.prompt && mode === 'auto' ? rd.position : 0);
 }
 
-export function chooseResume(resume) {
+export function chooseResume(resume: boolean): void {
   if (!S.P || !S.P.resumeTimer) return;
   clearTimeout(S.P.resumeTimer);
   S.P.resumeTimer = null;
   const saved = savedProgressOf(S.P);
   const rd = resumeDecision(saved);
-  S.ui.setResume(null);
+  ui().setResume(null);
   playView(S.P.view, resume ? rd.position : 0);
 }
 
 /** Données annexes chargées en parallèle : segments de saut, saisons. */
-function loadSideData(token) {
-  const p = /** @type {import('./sessionTypes').PlayerSession} */ (S.P); // appelée juste après la création de la session
+function loadSideData(token: symbol): void {
+  const p = cur(); // appelée juste après la création de la session
   const alive = () => S.P && S.P.token === token;
   // Titre d'addon : ni IMDb ni segments de saut (lastAddon les indexe par IMDb) ; les épisodes viennent de la fiche de l'addon.
-  if (p.addon) { S.ui.setSeries(hasEpisodesPanel(p), !!nextRef()); return; }
+  if (p.addon) { ui().setSeries(hasEpisodesPanel(p), !!nextRef()); return; }
   (async () => {
     try {
       if (!p.imdb) p.imdb = (await resolveImdbId(p.req.type, p.req.id)).imdb || '';
-      if (alive()) S.ui.setMarkAvailable(markAllowed(p));
+      if (alive()) ui().setMarkAvailable(markAllowed(p));
       if (p.imdb && isConfigured()) {
         // Série : segments indexés en numérotation IMDb (celle des sources), pas en numérotation d'affichage (anime MAL).
         if (p.req.type === 'tv') {
@@ -182,7 +201,7 @@ function loadSideData(token) {
       }
     } catch (_) { /* pas de segments : aucun bouton de saut */ }
   })();
-  if (p.req.type === 'tv') loadSeasons().then(() => { if (alive()) { S.ui.setSeries(true, !!nextRef()); syncNative(); } });
+  if (p.req.type === 'tv') loadSeasons().then(() => { if (alive()) { ui().setSeries(true, !!nextRef()); syncNative(); } });
 }
 
 /** Saisons : réponse canonique de lastAddon (TVDB / groupes TMDB), sinon saisons TMDB. */
@@ -194,26 +213,26 @@ async function loadSeasons() {
     if (c && S.P === p) { p.seasons = c.seasons; p.episodes = c.episodes; p.canonical = true; loadFillers(p); return; }
   } catch (_) { /* repli TMDB */ }
   const m = p.model;
-  let list = m && Array.isArray(m.seasons) ? m.seasons : null;
+  let list = m && Array.isArray((m as AppModel).seasons) ? (m as AppModel).seasons : null;
   if (!list) {
     try { const d = await tmdb('tv/' + p.req.id); list = d && d.seasons; } catch (_) { list = null; }
   }
   if (S.P !== p) return;
-  p.seasons = (list || []).map((s) => ({ season: s.season_number, count: s.episode_count || 0 })).filter((s) => s.season > 0 && s.count > 0);
+  p.seasons = ((list || []) as NonNullable<AppModel['seasons']>).map((s): SeasonInfo => ({ season: s.season_number, count: s.episode_count || 0 })).filter((s) => s.season > 0 && s.count > 0);
 }
 
 /** Épisodes filler et récap d'un anime (lastAddon, d'après MyAnimeList), en arrière-plan : badge et saut optionnel. */
-function loadFillers(p) {
+function loadFillers(p: PlayerSession): void {
   api('series/' + p.req.id + '/fillers', { language: getVideoLang().tag })
-    .then((r) => { if (S.P === p) { applyFillers(p.episodes, r); S.ui.refreshPanel(); } })
+    .then((r) => { if (S.P === p) { applyFillers(p.episodes, r); ui().refreshPanel(); } })
     .catch(() => { /* pas de données filler : aucun badge */ });
 }
 
-export async function ensureEpisodes(season, reveal) {
+export async function ensureEpisodes(season?: number | null, reveal?: boolean): Promise<void> {
   const p = S.P;
   if (!p || p.addon || p.req.type !== 'tv') return; // titre d'addon : pas de TMDB, pas de liste d'épisodes
   // « Chargement… » dès l'ouverture, y compris pendant la liste canonique des saisons.
-  if (!p.seasons.length) { p.episodesLoading = true; p.episodesError = false; S.ui.refreshPanel(); }
+  if (!p.seasons.length) { p.episodesLoading = true; p.episodesError = false; ui().refreshPanel(); }
   await loadSeasons();
   if (S.P !== p) return;
   const s = season ?? p.cur.season ?? 1;
@@ -221,12 +240,12 @@ export async function ensureEpisodes(season, reveal) {
   if (!p.episodes.has(s)) {
     p.episodesLoading = true;
     p.episodesError = false;
-    S.ui.refreshPanel();
+    ui().refreshPanel();
     try {
       const d = await tmdb('tv/' + p.req.id + '/season/' + s);
       if (S.P !== p) return;
       const today = localDay(new Date());
-      p.episodes.set(s, markParts((d.episodes || []).map((e) => ({
+      p.episodes.set(s, markParts((d.episodes || []).map((e: TmdbEpisode) => ({
         episode: e.episode_number, name: e.name || '', runtime: e.runtime || null, overview: e.overview || '', still: IMG('w300', e.still_path),
         airDate: e.air_date || '', aired: isAired(e.air_date || '', today), playable: isPlayable(e.air_date || '', today),
       }))));
@@ -234,25 +253,25 @@ export async function ensureEpisodes(season, reveal) {
     if (S.P === p) p.episodesLoading = false;
   } else p.episodesLoading = false;
   if (S.P !== p) return;
-  S.ui.setHeading(...headingFor(p));
+  ui().setHeading(...headingFor(p));
   updatePauseScreen();
-  S.ui.refreshPanel();
+  ui().refreshPanel();
   syncNative();
-  if (reveal) S.ui.revealEpisode(s === p.cur.season ? p.cur.episode : 0);
+  if (reveal) ui().revealEpisode(s === p.cur.season ? p.cur.episode : 0);
 }
 
 /** Écran de pause : « Vous regardez… » avec le résumé de l'épisode (ou du film). */
 function updatePauseScreen() {
   const p = S.P;
   if (!p) return;
-  const eps = p.episodes.get(p.cur.season);
+  const eps = p.episodes.get(p.cur.season as number);
   const ep = eps && eps.find((e) => e.episode === p.cur.episode);
   const [title, sub] = headingFor(p);
-  S.ui.setPauseScreen({ title, logo: p.meta.logo, episode: sub, synopsis: (ep && ep.overview) || p.meta.overview || '', backdrop: p.meta.backdrop ? IMG('w1280', p.meta.backdrop) : '' });
+  ui().setPauseScreen({ title, logo: p.meta.logo, episode: sub, synopsis: (ep && ep.overview) || p.meta.overview || '', backdrop: p.meta.backdrop ? IMG('w1280', p.meta.backdrop) : '' });
 }
 
 /** `nx` est la partie suivante de l'émission en cours (« Partie 1/2 » → « Partie 2/2 »). */
-export function continuesPart(p, nx) {
-  const next = nx.season === p.cur.season ? nextPart(p.episodes.get(nx.season), p.cur.episode) : null;
+export function continuesPart(p: PlayerSession, nx: { season: number; episode: number }): boolean {
+  const next = nx.season === p.cur.season ? nextPart(p.episodes.get(nx.season), p.cur.episode as number) : null;
   return !!next && next.episode === nx.episode;
 }
