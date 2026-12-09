@@ -1918,9 +1918,6 @@
  "Aucune vidéo YouTube trouvée dans ce fichier.": [
   "src/ui/channels/seenMarks.ts"
  ],
- "Aucune vidéo mise de côté : touche l’horloge d’une vidéo pour la garder ici.": [
-  "src/ui/channels/streaming.js"
- ],
  "Aucune vidéo trouvée dans ce dossier.": [
   "src/ui/settings-media.js"
  ],
@@ -3369,6 +3366,9 @@
  "Chercher un film ou une série…": [
   "src/ui/partyCreate.js",
   "src/ui/partylobby.js"
+ ],
+ "Chercher un streamer": [
+  "src/ui/channels/streaming.js"
  ],
  "Chercher un épisode": [
   "src/player/panels.ts"
@@ -5103,6 +5103,9 @@
  "Dystopie": [
   "src/data/featured.ts"
  ],
+ "Dès qu’un de tes streamers lance un live, il apparaît ici. En attendant, jette un œil à ceux qui sont en direct.": [
+  "src/ui/channels/streaming.js"
+ ],
  "Dès {s}": [
   "src/ui/admin/system.js"
  ],
@@ -5561,7 +5564,8 @@
   "src/ui/parties.js"
  ],
  "En direct en français": [
-  "src/ui/channels/discover.ts"
+  "src/ui/channels/discover.ts",
+  "src/ui/channels/streaming.js"
  ],
  "En direct jusqu’à {stop}": [
   "src/ui/shows.js"
@@ -8791,7 +8795,10 @@
  "Les listes IPTV se règlent sur le profil principal, dans TV en direct.": [
   "src/ui/settings-media.js"
  ],
- "Les lives Twitch ne sont pas disponibles sur ce serveur pour le moment.": [
+ "Les lives Twitch ne sont pas encore ouverts sur ce serveur. En attendant, les vidéos de tes chaînes t’attendent.": [
+  "src/ui/channels/streaming.js"
+ ],
+ "Les lives arrivent bientôt": [
   "src/ui/channels/streaming.js"
  ],
  "Les lives de tes streamers apparaissent dans « En direct maintenant » dès qu’ils démarrent.": [
@@ -8815,6 +8822,9 @@
   "src/ui/sourceCatalog.js"
  ],
  "Les nouvelles vidéos et les lives de tes chaînes YouTube et Twitch.": [
+  "src/ui/channels/streaming.js"
+ ],
+ "Les nouvelles vidéos et les lives de tes chaînes apparaîtront ici. Suis-en d’autres pour avoir plus à regarder.": [
   "src/ui/channels/streaming.js"
  ],
  "Les nouvelles vidéos et les lives de tes chaînes arrivent sur l’accueil. Tout se lit dans les lecteurs officiels de YouTube et de Twitch : les publicités et les règles des créateurs restent les leurs.": [
@@ -8843,6 +8853,9 @@
  ],
  "Les prochaines soirées et les invitations en attente apparaîtront ici.": [
   "src/ui/eveningsPane.js"
+ ],
+ "Les prochaines vidéos de tes chaînes arriveront ici.": [
+  "src/ui/channels/streaming.js"
  ],
  "Les profils enfants n’ont pas de profil social.": [
   "src/ui/socialProfile.js"
@@ -9794,6 +9807,7 @@
  ],
  "Mes chaînes": [
   "src/ui/channels/page.js",
+  "src/ui/channels/streaming.js",
   "src/ui/hubTabs.js"
  ],
  "Mes chaînes · Laststream": [
@@ -13112,8 +13126,14 @@
  "Reçu des pairs": [
   "src/ui/guestplayer.js"
  ],
+ "Rien de côté pour l’instant": [
+  "src/ui/channels/streaming.js"
+ ],
  "Rien de disponible maintenant dans ce filtre.": [
   "src/ui/libraryPage.js"
+ ],
+ "Rien de neuf pour le moment": [
+  "src/ui/channels/streaming.js"
  ],
  "Rien de nouveau pendant ce film.": [
   "src/player/cinemaView.ts"
@@ -14727,10 +14747,16 @@
  "Succès": [
   "src/ui/admin/platform.js"
  ],
+ "Suis des chaînes YouTube, puis touche l’horloge d’une vidéo : elle se range ici pour la regarder quand tu as le temps.": [
+  "src/ui/channels/streaming.js"
+ ],
  "Suis tes chaînes préférées : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.": [
   "src/ui/channels/homeRows.js"
  ],
  "Suis tes créateurs préférés": [
+  "src/ui/channels/streaming.js"
+ ],
+ "Suis tes streamers préférés": [
   "src/ui/channels/streaming.js"
  ],
  "Suisse": [
@@ -14754,14 +14780,17 @@
   "src/ui/admin/platform.js"
  ],
  "Suivie": [
-  "src/ui/channels/discover.ts"
+  "src/ui/channels/discover.ts",
+  "src/ui/channels/streaming.js"
  ],
  "Suivre": [
   "src/ui/channels/discover.ts",
+  "src/ui/channels/streaming.js",
   "src/ui/follows.js"
  ],
  "Suivre {name}": [
-  "src/ui/channels/discover.ts"
+  "src/ui/channels/discover.ts",
+  "src/ui/channels/streaming.js"
  ],
  "Sujet déplacé.": [
   "src/ui/forum.js"
@@ -15839,6 +15868,9 @@
  "Torznab": [
   "src/ui/settings-sources.js"
  ],
+ "Touche l’horloge d’une vidéo YouTube : elle se range ici, et dans Ma liste, pour la regarder quand tu as le temps.": [
+  "src/ui/channels/streaming.js"
+ ],
  "Touche un mot dans les sous-titres karaoké pour voir son sens et le garder ici. Les révisions te font réentendre la vraie réplique du film, au bon moment pour ne pas l’oublier.": [
   "src/ui/words.js"
  ],
@@ -16294,6 +16326,9 @@
  "Tu ne seras plus prévenu du doublage de ce titre": [
   "src/ui/vfWatch.ts"
  ],
+ "Tu ne suis encore aucune chaîne Twitch. Choisis-en parmi celles en direct en ce moment, ou cherche un streamer par son nom.": [
+  "src/ui/channels/streaming.js"
+ ],
  "Tu ne suis encore rien. Utilise « Suivre » sur une fiche, une affiche ou une personnalité pour la retrouver ici.": [
   "src/ui/calendarPage.js"
  ],
@@ -16338,7 +16373,8 @@
  ],
  "Tu suis déjà {n} chaînes, le maximum.": [
   "src/ui/channels/discover.ts",
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.js",
+  "src/ui/channels/streaming.js"
  ],
  "Tu suis {title}": [
   "src/ui/follows.js"
@@ -17013,6 +17049,9 @@
  ],
  "Voir le sujet": [
   "src/ui/feedback.js"
+ ],
+ "Voir les nouvelles vidéos": [
+  "src/ui/channels/streaming.js"
  ],
  "Voir les sources": [
   "src/ui/ctxmenu.js"

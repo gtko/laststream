@@ -112,7 +112,7 @@ describe('espace Streaming', () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
       const body = String(url).includes('channels/upcoming')
         ? { items: [{ ...yt, start: new Date(Date.now() + 3 * 3600e3).toISOString() }], twitch: false }
-        : String(url).includes('channels/feed') ? { videos: [video('upcomingAAA'), video('zzzzzzzzzzz')], lives: [], names: {}, twitch: false, partial: false } : {};
+        : String(url).includes('channels/feed') ? { videos: [video('upcomingAAA'), video('zzzzzzzzzzz')], lives: [], names: {}, twitch: true, partial: false } : {};
       return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
     }));
     const { showStreaming } = await import('../src/ui/channels/streaming.js');

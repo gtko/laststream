@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.182 – 2026-12-09
+
+- Migration TypeScript du lecteur, lot 8 : session, sessionPlay (#241) — @gtko
+- Streaming › Vidéos : défilement infini (100 vidéos par chaîne) (#238) — @gtko
+
 ## v1.0.181 – 2026-12-09
 
 - Chaînes Twitch : afficher la photo de profil sans application Twitch (#237) — @gtko

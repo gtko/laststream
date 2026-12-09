@@ -1,6 +1,6 @@
 [package]
 name = "laststream-tauri"
-version = "1.0.181"
+version = "1.0.182"
 edition = "2021"
 description = "Laststream : app Tauri (macOS, Windows, Linux, Android)"
 publish = false

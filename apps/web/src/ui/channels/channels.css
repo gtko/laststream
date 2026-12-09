@@ -186,8 +186,42 @@
 .st-tv-list a:hover { border-color: var(--accent); }
 .st-tv-list b { font-family: var(--ff-title); font-size: 22px; }
 .st-tv-list span { font-size: 12px; color: var(--muted); }
-.st-empty { align-items: flex-start; }
-.st-empty h2 { margin: 0; }
+.st-wait { margin: 0; color: var(--dim); }
+.st-pop-go { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; color: var(--text); text-decoration: none; }
+.st-pop-go:hover .ch-hit-n { color: var(--accent); }
+.st-pop:has(.st-pop-go:hover) { border-color: rgba(var(--accent-rgb), .45); }
+.st-void.is-compact { flex-direction: row; flex-wrap: wrap; align-items: center; text-align: start; gap: 6px 20px; margin: 0 var(--gutter); padding: 22px 26px; border-radius: 20px;
+  background: linear-gradient(120deg, rgba(var(--accent-rgb), .14), transparent 55%), var(--surface); border: 1px solid var(--line-2); }
+.st-void.is-compact .st-void-art { display: none; }
+.st-void.is-compact h2 { margin: 0; flex: 1 1 100%; font-size: 21px; }
+.st-void.is-compact p { flex: 1 1 360px; }
+.st-void.is-compact .st-actions { margin: 0; }
+
+/* État vide illustré (voidHTML, streaming.js) : cartes fantômes en éventail + picto en pastille, centré. */
+.st-void { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding-block: clamp(24px, 8vh, 80px); }
+.st-void h2 { margin: 8px 0 0; font-family: var(--ff-title); font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.01em; }
+.st-void p { margin: 0; max-width: 46ch; color: var(--muted); line-height: 1.55; }
+.st-void .st-actions { justify-content: center; margin-top: 8px; }
+.st-void-art { position: relative; width: 260px; height: 168px; margin-bottom: 6px; }
+.st-void-card { position: absolute; left: 50%; top: 18px; width: 176px; aspect-ratio: 16 / 9; margin-left: -88px; border-radius: 14px; border: 1px solid var(--line-2);
+  background: linear-gradient(135deg, var(--surface-2), var(--surface)); box-shadow: 0 14px 30px rgba(var(--shade-rgb), .35); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.st-void-card:nth-child(1) { transform: translateX(-46px) rotate(-11deg) scale(.88); opacity: .55; }
+.st-void-card:nth-child(2) { transform: translateX(46px) rotate(10deg) scale(.88); opacity: .55; }
+.st-void-card:nth-child(3) { background: linear-gradient(140deg, rgba(var(--accent-rgb), .30), rgba(var(--accent-rgb), .06) 60%), var(--surface-2); border-color: rgba(var(--accent-rgb), .35); }
+.st-void-card i { position: absolute; left: 14px; height: 7px; border-radius: 4px; background: rgba(var(--ink-rgb), .16); }
+.st-void-card i:first-child { bottom: 24px; width: 58%; }
+.st-void-card i:last-child { bottom: 12px; width: 34%; background: rgba(var(--ink-rgb), .09); }
+.st-void-pin { position: absolute; left: 50%; bottom: 0; width: 58px; height: 58px; margin-left: -29px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 6px var(--bg), 0 10px 26px rgba(var(--accent-rgb), .45); }
+.st-void-pin svg { width: 28px; height: 28px; }
+.st-void-pin::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(var(--accent-rgb), .55); animation: st-void-ping 2.6s ease-out infinite; }
+@keyframes st-void-ping { 0% { transform: scale(.9); opacity: .9; } 70%, 100% { transform: scale(1.45); opacity: 0; } }
+.st-void:hover .st-void-card:nth-child(1) { transform: translateX(-58px) rotate(-14deg) scale(.88); }
+.st-void:hover .st-void-card:nth-child(2) { transform: translateX(58px) rotate(13deg) scale(.88); }
+@media (prefers-reduced-motion: reduce) {
+  .st-void-pin::after { animation: none; opacity: 0; }
+  .st-void-card { transition: none; }
+}
 
 @media (max-width: 900px) {
   .st-hero { grid-template-columns: 1fr; margin: 0 16px; }
