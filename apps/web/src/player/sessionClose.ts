@@ -1,5 +1,5 @@
 /* Fermeture du lecteur. */
-import { closeCompare } from './sessionPicture.js';
+import { closeCompare } from './sessionPicture';
 import { chaptersFlush } from './chapterHub';
 import { emitDataEvent } from '../data/events';
 import { showRatePrompt } from '../ui/rate.js';
@@ -8,7 +8,7 @@ import { setShellFullscreen, setShellPip } from './shell';
 import { partyBridge } from '../party/bridge';
 import { setPresenceMedia } from '../data/presenceV2';
 import { forgetExternal } from './externalScreen.js';
-import { endCasting } from './sessionCast.js';
+import { endCasting } from './sessionCast';
 import { releaseLocal, stopWebAudio } from './sessionPlay.js';
 import { stopNotes, stopSocialPlayback } from './sessionSocial.js';
 import { closeClip } from './sessionClip';

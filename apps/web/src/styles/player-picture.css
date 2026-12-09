@@ -1,4 +1,4 @@
-/* Image améliorée (LAST-1726) : chargé avec la session du lecteur (sessionPicture.js), hors démarrage. */
+/* Image améliorée (LAST-1726) : chargé avec la session du lecteur (sessionPicture.ts), hors démarrage. */
 /* Image améliorée (LAST-1726) : canevas WebGL2 posé sur la vidéo ; le <video> reste dessous, transparent, et continue de jouer. */
 .lp-pic { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; background: var(--shade); }
 .lp-pic[hidden] { display: none; }

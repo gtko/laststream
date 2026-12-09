@@ -4,7 +4,7 @@ import { activeCue } from './subs';
 import { directFetchRange } from '../thumbs/direct';
 import { createRangeFetch, nativeKind, parseDebridUrl, publicHttpsHost } from '../sources/debrid/http';
 import { loadAc3Decoder } from '../relay/player/ac3';
-import { isCasting } from './sessionCast.js';
+import { isCasting } from './sessionCast';
 import { seekTo } from './sessionActions.js';
 import { S } from './sessionState';
 import { t as tr } from '../i18n';

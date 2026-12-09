@@ -7,17 +7,21 @@
  */
 import { Emitter } from './engines.js';
 import { audioTrackLabel, trackLang } from './tracks';
+import type AVPlayer from '@libmedia/avplayer';
+
+/** Image extraite de la surface : même forme que grabMpvFrame. */
+export interface AvFrame { width: number; height: number; rgba: Uint8ClampedArray }
 
 const MEDIA_AUDIO = 1; // AVMediaType.AVMEDIA_TYPE_AUDIO
-const ms = (v) => Number(v || 0) / 1000;
+const ms = (v: bigint | number | null | undefined): number => Number(v || 0) / 1000;
 
 /**
  * Conteneur reconnu à ses premiers octets, pour AVPlayer qui choisit sinon le démultiplexeur d'après l'extension de l'URL :
  * un lien de débrideur sans extension, ou un MKV servi sous un nom en .mp4, n'ouvrirait pas (recette LAST-1755).
  */
-export function extFromBytes(b) {
+export function extFromBytes(b: Uint8Array | null | undefined): string | undefined {
   if (!b || b.length < 4) return undefined;
-  const at = (i, s) => [...s].every((c, k) => b[i + k] === c.charCodeAt(0));
+  const at = (i: number, s: string): boolean => [...s].every((c, k) => b[i + k] === c.charCodeAt(0));
   if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'mkv';
   if (b.length >= 8 && at(4, 'ftyp')) return 'mp4';
   if (at(0, 'FLV')) return 'flv';
@@ -28,7 +32,7 @@ export function extFromBytes(b) {
 }
 
 /** Premiers octets du fichier (requête partielle, 4 s au plus) ; undefined si le serveur ne répond pas. */
-async function sniffExt(url) {
+async function sniffExt(url: unknown): Promise<string | undefined> {
   if (typeof url !== 'string' || !/^https?:/i.test(url)) return undefined;
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 4000);
@@ -46,8 +50,8 @@ async function sniffExt(url) {
   }
 }
 
-let lib = null;
-function loadLib() {
+let lib: Promise<typeof AVPlayer> | null = null;
+function loadLib(): Promise<typeof AVPlayer> {
   if (!lib) {
     lib = import('@libmedia/avplayer').then((m) => m.default);
     lib.catch(() => { lib = null; });
@@ -56,10 +60,24 @@ function loadLib() {
 }
 
 export class AvEngine extends Emitter {
+  readonly kind = 'av' as const;
+  box: HTMLDivElement;
+  player: AVPlayer | null;
+  time: number;
+  duration: number;
+  paused: boolean;
+  ended: boolean;
+  seeking: boolean;
+  buffering: boolean;
+  volume: number;
+  muted: boolean;
+  rate: number;
+  live: boolean;
+  audioSel: number;
+
   /** `anchor` : l'élément `<video>` du lecteur ; la surface d'AVPlayer prend sa place (mêmes classes, même calque). */
-  constructor(anchor) {
+  constructor(anchor: Element) {
     super();
-    this.kind = 'av';
     this.box = document.createElement('div');
     this.box.className = 'lp-video lp-av';
     this.box.hidden = true;
@@ -79,7 +97,7 @@ export class AvEngine extends Emitter {
   }
 
   /** Surface affichée : canvas d'AVPlayer (rendu WebGL / WebGPU), ou sa balise <video> quand il passe par MSE. Lisible par drawImage. */
-  surface() {
+  surface(): HTMLVideoElement | HTMLCanvasElement | null {
     return this.box.querySelector('video') || this.box.querySelector('canvas');
   }
 
@@ -87,11 +105,11 @@ export class AvEngine extends Emitter {
    * Image affichée, `maxW` pixels de large au plus : { width, height, rgba }, comme grabMpvFrame (Qui est à l'écran, floutage,
    * chapitres). Rejette tant qu'aucune image n'est rendue.
    */
-  async grabFrame(maxW = 1280) {
+  async grabFrame(maxW = 1280): Promise<AvFrame> {
     const s = this.surface();
-    const w0 = s ? s.videoWidth || s.width : 0;
-    const h0 = s ? s.videoHeight || s.height : 0;
-    if (!w0 || !h0) throw new Error('no-frame');
+    const w0 = s instanceof HTMLVideoElement ? s.videoWidth : s ? s.width : 0;
+    const h0 = s instanceof HTMLVideoElement ? s.videoHeight : s ? s.height : 0;
+    if (!s || !w0 || !h0) throw new Error('no-frame');
     const k = Math.min(1, maxW / w0);
     const c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(w0 * k));
@@ -102,7 +120,7 @@ export class AvEngine extends Emitter {
     return { width: c.width, height: c.height, rgba: g.getImageData(0, 0, c.width, c.height).data };
   }
 
-  async load({ url, startAt }) {
+  async load({ url, startAt }: { url: string; startAt?: number }): Promise<void> {
     await this.teardown();
     this.live = true;
     this.box.hidden = false;
@@ -121,7 +139,7 @@ export class AvEngine extends Emitter {
     pl.on('seeked', () => { if (alive()) { this.seeking = false; this.emit('state'); } });
     pl.on('loading', () => { if (alive()) { this.buffering = true; this.emit('state'); } });
     pl.on('ended', () => { if (alive()) { this.ended = true; this.paused = true; this.emit('state'); this.emit('ended'); } });
-    pl.on('error', (e) => { if (alive()) this.emit('error', new Error('av:' + ((e && e.message) || 'erreur'))); });
+    pl.on('error', (e: { message?: string } | null) => { if (alive()) this.emit('error', new Error('av:' + ((e && e.message) || 'erreur'))); });
     pl.on('changed', () => { if (alive()) this.emit('tracks'); });
     pl.on('firstVideoRendered', () => { if (alive()) { this.buffering = false; this.emit('state'); } });
     await pl.load(url, ext ? { ext } : undefined);
@@ -129,7 +147,7 @@ export class AvEngine extends Emitter {
     this.duration = ms(pl.getDuration());
     this.audioSel = pl.getSelectedAudioStreamId();
     pl.setVolume(this.muted ? 0 : this.volume);
-    if (startAt > 0) await pl.seek(BigInt(Math.round(startAt * 1000)));
+    if (startAt && startAt > 0) await pl.seek(BigInt(Math.round(startAt * 1000)));
     await pl.play();
     if (!alive()) return;
     this.paused = false;
@@ -138,28 +156,28 @@ export class AvEngine extends Emitter {
     this.emit('state');
   }
 
-  async teardown() {
+  async teardown(): Promise<void> {
     const pl = this.player;
     this.player = null;
     this.live = false;
     if (pl) { try { await pl.destroy(); } catch (_) { /* déjà arrêté */ } }
   }
 
-  destroy() {
+  destroy(): void {
     void this.teardown();
     this.box.hidden = true;
   }
 
-  play() { this.paused = false; this.emit('state'); return this.player ? this.player.play().catch(() => undefined) : Promise.resolve(); }
-  pause() { this.paused = true; this.emit('state'); if (this.player) this.player.pause().catch(() => undefined); }
-  seek(t) {
+  play(): Promise<void> { this.paused = false; this.emit('state'); return this.player ? this.player.play().catch(() => undefined) : Promise.resolve(); }
+  pause(): void { this.paused = true; this.emit('state'); if (this.player) this.player.pause().catch(() => undefined); }
+  seek(t: number): void {
     this.time = Math.max(0, t);
     this.ended = false;
     if (this.player) this.player.seek(BigInt(Math.round(this.time * 1000))).catch(() => undefined);
   }
-  setVolume(v) { this.volume = Math.min(1, Math.max(0, v)); if (this.player && !this.muted) this.player.setVolume(this.volume); this.emit('state'); }
-  setMuted(m) { this.muted = !!m; if (this.player) this.player.setVolume(this.muted ? 0 : this.volume); this.emit('state'); }
-  setRate(r) { this.rate = r; if (this.player) this.player.setPlaybackRate(r); this.emit('state'); }
+  setVolume(v: number): void { this.volume = Math.min(1, Math.max(0, v)); if (this.player && !this.muted) this.player.setVolume(this.volume); this.emit('state'); }
+  setMuted(m: boolean): void { this.muted = !!m; if (this.player) this.player.setVolume(this.muted ? 0 : this.volume); this.emit('state'); }
+  setRate(r: number): void { this.rate = r; if (this.player) this.player.setPlaybackRate(r); this.emit('state'); }
 
   state() {
     const t = this.time;
@@ -192,7 +210,7 @@ export class AvEngine extends Emitter {
     });
   }
 
-  setAudioTrack(id) {
+  setAudioTrack(id: string | number): boolean {
     if (!this.player) return false;
     this.audioSel = Number(id);
     this.player.selectAudio(this.audioSel).catch(() => undefined);
@@ -200,12 +218,12 @@ export class AvEngine extends Emitter {
     return true;
   }
 
-  subtitleTracks() { return []; }
-  setSubtitleTrack() {}
-  nativeCues() { return []; }
-  supportsSecondary() { return false; }
-  supportsPip() { return false; }
-  togglePip() { return Promise.resolve(); }
-  nightState() { return 'unavailable'; }
-  setNight() { return Promise.resolve('unavailable'); }
+  subtitleTracks(): never[] { return []; }
+  setSubtitleTrack(): void {}
+  nativeCues(): never[] { return []; }
+  supportsSecondary(): boolean { return false; }
+  supportsPip(): boolean { return false; }
+  togglePip(): Promise<void> { return Promise.resolve(); }
+  nightState(): 'unavailable' { return 'unavailable'; }
+  setNight(): Promise<'unavailable'> { return Promise.resolve('unavailable'); }
 }

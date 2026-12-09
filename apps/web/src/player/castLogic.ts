@@ -2,7 +2,7 @@ import { shouldSave } from './progress';
 import { t as tr } from '../i18n';
 
 /* Chromecast (LAST-347) : décisions sans le SDK Google Cast, testées. Le branchement au SDK est dans ./cast, celui à la session
- * dans ./sessionCast.js. Le Chromecast va chercher la source lui-même : il ne voit ni l'appareil, ni son serveur de streaming. */
+ * dans ./sessionCast.ts. Le Chromecast va chercher la source lui-même : il ne voit ni l'appareil, ni son serveur de streaming. */
 
 /** Messages de refus, affichés tels quels. */
 export const CAST_REFUSED = {

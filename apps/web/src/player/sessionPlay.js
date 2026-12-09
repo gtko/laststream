@@ -32,13 +32,13 @@ import { loaderExtra } from './sessionOpen.js';
 import { partyAdapter, resolveRelayUrl } from './sessionSocial.js';
 import { roomAudioLang } from '../party/sourceChoice';
 import { originalLangOf } from './sessionState';
-import { applyPicture, closeCompare, preparePicture } from './sessionPicture.js';
+import { applyPicture, closeCompare, preparePicture } from './sessionPicture';
 import { S, abortError, audioPreference, badKey, describeView, getCaps, hasEpisodesPanel, miniState, nextRef, sourceLine, storeGet } from './sessionState';
 import { refreshAddonThumbs } from './sessionThumbs';
 import { refreshUI, syncTicks } from './sessionTick.js';
 import { clearSecondary, stopAutoSync, toastBusy } from './sessionTracks.js';
 import { bindEngine } from './sessionUi.js';
-import { castSourceChanged } from './sessionCast.js';
+import { castSourceChanged } from './sessionCast';
 import { NOTE_NOT_EXTERNAL, externalPlan, openExternal } from './externalScreen.js';
 import { iosNeedsExternal } from './external';
 import { avUsable, corsReadable, isFetchRefusal } from './avSupport';
@@ -335,7 +335,7 @@ async function startPlan(p, plan, startAt, stale, cand) {
     if (miniState.mini && S.lastMiniRect) S.mpv.setMini(S.lastMiniRect);
   } else if (choice.engine === 'av') {
     // AVPlayer (LAST-1755) : chargé à la première lecture qui en a besoin, jamais au démarrage.
-    if (!S.av) { const { AvEngine } = await import('./avEngine.js'); if (!S.av) { S.av = new AvEngine(S.ui.video); bindEngine(S.av); } }
+    if (!S.av) { const { AvEngine } = await import('./avEngine'); if (!S.av) { S.av = new AvEngine(S.ui.video); bindEngine(S.av); } }
     if (stale()) return;
     p.engine = S.av;
     S.ui.video.hidden = true;

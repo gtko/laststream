@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const chapters = { tick: vi.fn(), clear: vi.fn(), jump: vi.fn(() => true), flush: vi.fn() };
-vi.mock('../src/player/sessionChapters.js', () => chapters);
+vi.mock('../src/player/sessionChapters', () => chapters);
 
 const { S } = await import('../src/player/sessionState');
 const { chapterKey, chaptersFlush, chaptersOn, chaptersTick, toggleChapters } = await import('../src/player/chapterHub');
@@ -27,9 +27,9 @@ describe('chapitres automatiques', () => {
   });
 
   it('charge le module à la première lecture qui a une durée, puis lui passe les relevés', async () => {
-    chaptersTick(p, { duration: 0 });
-    chaptersTick(p, { duration: 120 });
-    await vi.waitFor(() => { chaptersTick(p, { duration: 120 }); expect(chapters.tick).toHaveBeenCalledWith(p, { duration: 120 }); });
+    chaptersTick(p, { time: 0, duration: 0 });
+    chaptersTick(p, { time: 0, duration: 120 });
+    await vi.waitFor(() => { chaptersTick(p, { time: 0, duration: 120 }); expect(chapters.tick).toHaveBeenCalledWith(p, { time: 0, duration: 120 }); });
     chapterKey(-1);
     expect(chapters.jump).toHaveBeenCalledWith(p, -1);
     expect(ui.toast).not.toHaveBeenCalled();
@@ -46,7 +46,7 @@ describe('chapitres automatiques', () => {
     expect(chaptersOn()).toBe(false);
     expect(chapters.clear).toHaveBeenCalledWith(p);
     expect(ui.refreshPanel).toHaveBeenCalled();
-    chaptersTick(p, { duration: 120 });
+    chaptersTick(p, { time: 0, duration: 120 });
     expect(chapters.tick).not.toHaveBeenCalled();
     chapterKey(1);
     expect(ui.toast).toHaveBeenCalledWith('Chapitres désactivés dans les réglages');

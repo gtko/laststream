@@ -18,6 +18,42 @@ import { parseSubtitles } from './subs';
 import { allSubtitleTracks } from './sessionTracks.js';
 import { formatClock } from './progress';
 import { getLocale, t as tr } from '../i18n';
+import type { Chapter } from './chapters';
+import type { Cut } from './sceneCuts';
+import type { Cue } from './subs';
+import type { AvEngine } from './avEngine';
+import type { PlayerSession, PlayerUI } from './sessionTypes';
+
+/** État du découpage d'une source : coupures vues, plages parcourues, répliques, chapitres affichés. */
+interface ChapState {
+  url: string | null | undefined;
+  key: string;
+  cuts: Cut[];
+  ranges: Array<[number, number]>;
+  det: CutDetector;
+  lastT: number | null;
+  busy: boolean;
+  noFrames: boolean;
+  sampledAt: number;
+  cues: Cue[];
+  cueSig: string;
+  silentTrack: Cue[] | null;
+  silentTried: boolean;
+  changed: boolean;
+  builtAt: number;
+  savedAt: number;
+  unsaved: boolean;
+  chapters: Chapter[];
+  ctx: CanvasRenderingContext2D | null;
+  segSig?: string;
+}
+type MpvIpcEngine = Parameters<typeof grabMpvFrame>[0];
+type ChapSession = PlayerSession & { chap?: ChapState | null };
+/** Relevé du moteur utile ici. */
+interface TickState { time: number; duration: number; paused?: boolean; seeking?: boolean; buffering?: boolean }
+interface SmallFrame { rgba: ArrayLike<number>; w: number; h: number }
+/** Interface du lecteur : ouverte pendant la lecture. */
+const ui = (): PlayerUI => S.ui as PlayerUI;
 
 const STORE = 'laststream.chapters.v1.';
 const INDEX = 'laststream.chapters.v1';
@@ -27,36 +63,36 @@ const H = 18;
 const REBUILD_MS = 20_000;
 const SAVE_MS = 45_000;
 
-const KIND_LABEL = () => ({ intro: tr('Intro'), recap: tr('Récap'), credits: tr('Générique'), postcredits: tr('Scène post-générique'), preview: tr('Aperçu') });
+const KIND_LABEL = (): Record<string, string> => ({ intro: tr('Intro'), recap: tr('Récap'), credits: tr('Générique'), postcredits: tr('Scène post-générique'), preview: tr('Aperçu') });
 
 /** Nom affiché d'un chapitre : titre du fichier, type (intro…), sinon « Scène 4 ». */
-export function chapterLabel(c) {
+export function chapterLabel(c: Chapter): string {
   if (c.title) return c.title;
   if (c.kind !== 'scene') return KIND_LABEL()[c.kind] || '';
   return tr('Scène {n}', { n: c.n });
 }
 
 /** Petit condensé d'une chaîne (adresse d'un fichier sans nom) : la clé locale ne garde pas d'adresse en clair. */
-function digest(s) {
+function digest(s: string): string {
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
   return h.toString(36);
 }
 
-function keyOf(p) {
-  const v = p.view || {};
+function keyOf(p: PlayerSession): string {
+  const v = (p.view || {}) as { filename?: string; sizeBytes?: number };
   return v.filename ? fileKey(v.filename, v.sizeBytes || 0) : 'u' + digest(String(p.mediaUrl || (p.meta && p.meta.title) || ''));
 }
 
-function load(key) {
+function load(key: string): { cuts: Cut[]; ranges: Array<[number, number]> } {
   try { return decodeCuts(JSON.parse(storeGet(STORE + key) || 'null')); } catch (_) { return { cuts: [], ranges: [] }; }
 }
 
-function save(c) {
+function save(c: ChapState): void {
   if (!c.cuts.length && !c.ranges.length) return;
   storeSet(STORE + c.key, JSON.stringify(encodeCuts(c.cuts, c.ranges)));
   // Liste des fichiers gardés, du plus ancien au plus récent : au-delà de MAX_FILES, les plus anciens sont oubliés.
-  let list = [];
+  let list: string[] = [];
   try { list = JSON.parse(storeGet(INDEX) || '[]'); } catch (_) { list = []; }
   if (!Array.isArray(list)) list = [];
   list = list.filter((k) => k !== c.key);
@@ -70,7 +106,7 @@ function save(c) {
   c.unsaved = false;
 }
 
-function init(p) {
+function init(p: ChapSession): void {
   if (p.chap) flush(p);
   const key = keyOf(p);
   const { cuts, ranges } = load(key);
@@ -82,12 +118,12 @@ function init(p) {
 }
 
 /** Enregistre ce qui n'a pas encore été gardé (changement de source, fermeture). */
-export function flush(p) {
+export function flush(p: ChapSession | null): void {
   if (p && p.chap && p.chap.unsaved) save(p.chap);
 }
 
 /** Retire les chapitres (réglage désactivé). */
-export function clear(p) {
+export function clear(p: ChapSession | null): void {
   if (p) flush(p);
   if (p && p.chap) p.chap.chapters = [];
   if (S.ui) S.ui.setChapters([]);
@@ -95,9 +131,9 @@ export function clear(p) {
 
 // ---------- Images ----------
 
-function webFrame(c, surface) {
+function webFrame(c: ChapState, surface: HTMLVideoElement | HTMLCanvasElement | null): SmallFrame | null {
   const video = surface || (S.ui && S.ui.video);
-  if (!video || (surface ? !(surface.videoWidth || surface.width) : video.readyState < 2 || !video.videoWidth)) return null;
+  if (!video || (surface ? !((surface as HTMLVideoElement).videoWidth || surface.width) : (video as HTMLVideoElement).readyState < 2 || !(video as HTMLVideoElement).videoWidth)) return null;
   if (!c.ctx) {
     const canvas = document.createElement('canvas');
     canvas.width = W;
@@ -110,12 +146,12 @@ function webFrame(c, surface) {
   return { rgba: c.ctx.getImageData(0, 0, W, H).data, w: W, h: H };
 }
 
-async function mpvFrameSmall(engine) {
+async function mpvFrameSmall(engine: MpvIpcEngine): Promise<SmallFrame> {
   const f = await grabMpvFrame(engine, W, 1500);
   return { rgba: f.rgba, w: f.width, h: f.height };
 }
 
-function push(c, t, img) {
+function push(c: ChapState, t: number, img: SmallFrame | null): void {
   if (!img) return;
   const sig = frameSignature(img.rgba, img.w, img.h);
   if (c.lastT !== null && t > c.lastT && t - c.lastT <= MAX_GAP) { c.ranges = addRange(c.ranges, c.lastT, t); c.unsaved = true; }
@@ -124,21 +160,22 @@ function push(c, t, img) {
   if (cut) { c.cuts = mergeCuts(c.cuts, [cut]); c.changed = true; c.unsaved = true; }
 }
 
-function sample(p, st) {
-  const c = p.chap;
+function sample(p: ChapSession, st: TickState): void {
+  const c = p.chap as ChapState; // tick : init juste avant
   if (c.noFrames || c.busy || st.paused || st.seeking || st.buffering || p.reloading) { if (st.seeking) c.lastT = null; return; }
-  const kind = p.engine.kind;
+  const eng = p.engine as NonNullable<PlayerSession['engine']>; // tick : moteur présent
+  const kind = eng.kind;
   const now = Date.now();
   if (kind === 'html' || kind === 'av') {
-    try { push(c, st.time, webFrame(c, kind === 'av' ? p.engine.surface() : null)); } catch (_) { c.noFrames = true; }
+    try { push(c, st.time, webFrame(c, kind === 'av' ? (eng as AvEngine).surface() : null)); } catch (_) { c.noFrames = true; }
     return;
   }
-  if (kind === 'mpv' && shellHasFrames() && p.engine.ipc) {
+  if (kind === 'mpv' && shellHasFrames() && (eng as MpvIpcEngine).ipc) {
     if (now - c.sampledAt < 1900) return;
     c.sampledAt = now;
     c.busy = true;
     const t = st.time;
-    mpvFrameSmall(p.engine).then((img) => { if (p.chap === c) push(c, t, img); }).catch(() => undefined).finally(() => { c.busy = false; });
+    mpvFrameSmall(eng as MpvIpcEngine).then((img) => { if (p.chap === c) push(c, t, img); }).catch(() => undefined).finally(() => { c.busy = false; });
     return;
   }
   // Lecteur natif Android, TV : pas d'image à lire, les sous-titres seuls servent.
@@ -148,15 +185,15 @@ function sample(p, st) {
 // ---------- Sous-titres ----------
 
 /** Piste à lire en silence pour découper quand aucun sous-titre n'est affiché : langue de l'interface, puis anglais, puis la première. */
-function pickSilentTrack() {
-  let tracks = [];
-  try { tracks = allSubtitleTracks().filter((t) => typeof t.url === 'string' && /^(https?:|blob:)/.test(t.url)); } catch (_) { return null; }
+function pickSilentTrack(): { url: string; lang?: string } | null {
+  let tracks: Array<{ url: string; lang?: string }> = [];
+  try { tracks = allSubtitleTracks().filter((t: { url?: unknown }) => typeof t.url === 'string' && /^(https?:|blob:)/.test(t.url)); } catch (_) { return null; }
   const loc = String(getLocale() || 'fr').slice(0, 2).toLowerCase();
-  const lang = (t) => String(t.lang || '').slice(0, 2).toLowerCase();
+  const lang = (t: { lang?: string }): string => String(t.lang || '').slice(0, 2).toLowerCase();
   return tracks.find((t) => lang(t) === loc) || tracks.find((t) => lang(t) === 'en') || tracks[0] || null;
 }
 
-function currentCues(p) {
+function currentCues(p: PlayerSession): Cue[] | null {
   const s = p.subs;
   if (!s) return null;
   const shown = s.native ? s.nativeCues || [] : s.cues || [];
@@ -164,8 +201,8 @@ function currentCues(p) {
   return null;
 }
 
-function refreshCues(p) {
-  const c = p.chap;
+function refreshCues(p: ChapSession): void {
+  const c = p.chap as ChapState;
   let cues = currentCues(p);
   if (!cues) {
     if (c.silentTrack) cues = c.silentTrack;
@@ -182,30 +219,30 @@ function refreshCues(p) {
     }
   }
   cues = cues || [];
-  const sig = cues.length + ':' + (cues[0] ? cues[0].start : '') + ':' + (cues.length ? cues[cues.length - 1].end : '');
+  const sig = cues.length + ':' + (cues[0] ? cues[0].start : '') + ':' + (cues.length ? (cues[cues.length - 1] as Cue).end : '');
   if (sig !== c.cueSig) { c.cueSig = sig; c.cues = cues; c.changed = true; }
 }
 
 // ---------- Découpage et rendu ----------
 
-function rebuild(p, st) {
-  const c = p.chap;
+function rebuild(p: ChapSession, st: TickState): void {
+  const c = p.chap as ChapState;
   const d = st.duration;
   const input = { duration: d, cues: c.cues, cuts: c.cuts, covered: c.ranges, segments: p.segments || [], named: p.fileChapters || [] };
   c.chapters = buildChapters(input);
   c.builtAt = Date.now();
   c.changed = false;
   c.segSig = segSig(p);
-  S.ui.setChapters(c.chapters.map((ch) => ({ from: ch.start / d, to: Math.min(1, ch.end / d), label: chapterLabel(ch), quote: ch.quote || '' })));
+  ui().setChapters(c.chapters.map((ch) => ({ from: ch.start / d, to: Math.min(1, ch.end / d), label: chapterLabel(ch), quote: ch.quote || '' })));
 }
 
-const segSig = (p) => (p.segments || []).map((s) => s.kind + s.start).join() + '|' + (p.fileChapters || []).length;
+const segSig = (p: PlayerSession): string => (p.segments || []).map((s) => s.kind + s.start).join() + '|' + (p.fileChapters || []).length;
 
 /** Relevé lent (1 s). */
-export function tick(p, st) {
+export function tick(p: ChapSession, st: TickState): void {
   if (!p || !p.engine || !p.view || !(st.duration > 0)) return;
   if (!p.chap || p.chap.url !== p.mediaUrl) init(p);
-  const c = p.chap;
+  const c = p.chap as ChapState;
   sample(p, st);
   refreshCues(p);
   if (segSig(p) !== c.segSig) c.changed = true;
@@ -216,15 +253,15 @@ export function tick(p, st) {
 }
 
 /** Saute à la scène suivante ou précédente ; false s'il n'y a pas de chapitres. */
-export function jump(p, dir) {
+export function jump(p: ChapSession | null, dir: 1 | -1): boolean {
   const c = p && p.chap;
-  if (!c || !c.chapters.length || !p.engine) return false;
+  if (!c || !c.chapters.length || !p || !p.engine) return false;
   const st = p.engine.state();
   const to = chapterJump(c.chapters, st.time, dir);
-  if (!to) { S.ui.toast(dir > 0 ? tr('Dernière scène') : tr('Première scène'), 1500); return true; }
+  if (!to) { ui().toast(dir > 0 ? tr('Dernière scène') : tr('Première scène'), 1500); return true; }
   p.engine.seek(to.start + 0.05);
   if (c.det) c.det.reset();
   c.lastT = null;
-  S.ui.toast(chapterLabel(to) + ' · ' + formatClock(to.start), 1800);
+  ui().toast(chapterLabel(to) + ' · ' + formatClock(to.start), 1800);
   return true;
 }

@@ -5,7 +5,7 @@ import type { OfflineSource } from '../downloads/offline';
 import type { AddonPlayback } from './addonRequest';
 import type { EpisodeInfo, SeasonInfo } from './episodes';
 import type { HtmlEngine, MpvEngine, NativeEngine } from './engines.js';
-import type { AvEngine } from './avEngine.js';
+import type { AvEngine } from './avEngine';
 import type { SlowLinkWatch, StallWatch } from './failover';
 import type { NamedChapter } from './fileMarkers';
 import type { createCastProgress } from './castLogic';
@@ -219,7 +219,7 @@ export interface PlayerSession {
   /** Coque Windows : moteur demandé (mpv ou libVLC intégré). */
   mpvBackend?: string;
   /** Diffusion sur un appareil (Chromecast…) en cours. */
-  casting?: { device: unknown; progress: ReturnType<typeof createCastProgress>; startAt: number; unfollow(): void } | null;
+  casting?: { device: string; progress: ReturnType<typeof createCastProgress>; startAt: number; unfollow(): void } | null;
   castStarting?: boolean;
   /** « Qui est à l'écran ? » : modèle du titre chargé pour le calque, personnages et images de référence. */
   whoModel?: FicheModel | null;
