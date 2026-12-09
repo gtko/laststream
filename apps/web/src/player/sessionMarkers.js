@@ -2,7 +2,7 @@
 import { createRangeFetch, parseDebridUrl } from '../sources/debrid/http';
 import { normalizeSkip } from './skip';
 import { syncNative } from './sessionNative.js';
-import { S } from './sessionState.js';
+import { S } from './sessionState';
 
 let rangeHttp = null;
 /** Hébergeur débridé : navigateur puis pont natif (CORS), comme les miniatures ; null pour les autres adresses. */

@@ -13,8 +13,10 @@ import { getMemory } from './memory';
 import { nextEpisode } from './progress';
 import { langFromTitle, normalizeLang } from './tracks';
 import { t } from '../i18n';
-
-export const S = {
+import type { EffectiveLangPrefs, GenreKind } from '../data/langPrefs';
+import type { SourceView } from '../sources/info';
+import type { EpisodeRef, PlayerSession, PlayerState } from './sessionTypes';
+export const S: PlayerState = {
   ui: null,
   /** Calque « Qui est à l'écran ? » ouvert (LAST-1692), et moteur de visages déjà chargé pendant cette visite. */
   who: null,
@@ -46,8 +48,8 @@ export const MAX_ATTEMPTS = 6;
 export const AUTOSYNC_TARGET = 90;
 export const AUTOSYNC_MIN = 25;
 
-export const storeGet = (k) => { try { return globalThis.localStorage.getItem(k); } catch (_) { return null; } };
-export const storeSet = (k, v) => { try { globalThis.localStorage.setItem(k, v); } catch (_) { /* ignoré */ } };
+export const storeGet = (k: string): string | null => { try { return globalThis.localStorage.getItem(k); } catch (_) { return null; } };
+export const storeSet = (k: string, v: string): void => { try { globalThis.localStorage.setItem(k, v); } catch (_) { /* ignoré */ } };
 export const getCaps = browserCaps;
 export const miniState = new MiniState({
   getItem: (k) => storeGet(k),
@@ -55,7 +57,7 @@ export const miniState = new MiniState({
 });
 
 /** Genres du titre pour les règles de langue : fiche complète (TMDB) et élément de catalogue d'où la lecture est lancée. */
-function titleKinds(p) {
+function titleKinds(p: PlayerSession): GenreKind[] {
   const m = p.model;
   const it = appState.byKey.get(p.req.key);
   const type = p.req.type;
@@ -70,7 +72,7 @@ function titleKinds(p) {
  * Réglages de langue d'un titre : « Toujours dans ma langue » (profil enfant par défaut), langue retenue pour la série,
  * règle du genre (animes, dessins animés, documentaires, séries), réglages généraux sinon.
  */
-export const langPrefsOf = (p) => resolveTitleLangPrefs(getLangPrefs(), p
+export const langPrefsOf = (p: PlayerSession | null): EffectiveLangPrefs => resolveTitleLangPrefs(getLangPrefs(), p
   ? { kinds: titleKinds(p), kid: isKidProfile(), rememberedAudio: getMemory(p.req.key).audio }
   : { kinds: [], kid: isKidProfile() });
 export const activeLangPrefs = () => langPrefsOf(S.P);
@@ -83,37 +85,37 @@ export function audioPreference() {
 }
 
 /** Langue d'origine du titre (code à deux lettres), '' si inconnue. */
-export function originalLangOf(p) {
+export function originalLangOf(p: PlayerSession): string {
   const origName = p.model && p.model.origLang ? String(p.model.origLang) : '';
   return origName ? langFromTitle(origName) || normalizeLang(origName) : '';
 }
 
-const seLabel = (r) => (r.season != null ? 'S' + r.season + ':É' + r.episode : '');
+const seLabel = (r: EpisodeRef): string => (r.season != null ? 'S' + r.season + ':É' + r.episode : '');
 
 /** Titre de la barre haute : « Série » puis « S2:É5 « Titre » ». */
-export function headingFor(p) {
+export function headingFor(p: PlayerSession): [string, string] {
   if (p.req.season == null) return [p.meta.title || p.req.name || '', ''];
-  const eps = p.episodes.get(p.cur.season);
+  const eps = p.episodes.get(p.cur.season ?? -1);
   const ep = eps && eps.find((e) => e.episode === p.cur.episode);
   // Émission en plusieurs parties : titre de l'épisode sans son « (1) », puis « Partie 1/2 ».
   const name = ep && ep.part ? ep.part.title : ep && ep.name;
   return [p.meta.title || p.req.name || '', seLabel(p.cur) + (name ? ' « ' + name + ' »' : '') + (ep && ep.part ? ' · ' + partLabel(ep.part) : '')];
 }
 
-export const sourceLine = (v) => [v.quality, v.langs.map((l) => l.label).join('/'), v.provider, originSummary(v.origins, 1)].filter(Boolean).join(' · ');
+export const sourceLine = (v: SourceView): string => [v.quality, v.langs.map((l) => l.label).join('/'), v.provider, originSummary(v.origins, 1)].filter(Boolean).join(' · ');
 
-export const nextRef = () => (S.P && S.P.addon ? addonNextEpisode(S.P.addon.videos, S.P.cur) : S.P && S.P.req.type === 'tv' && S.P.cur.season != null ? nextEpisode(S.P.seasons, { season: S.P.cur.season, episode: S.P.cur.episode }) : null);
+export const nextRef = () => (S.P && S.P.addon ? addonNextEpisode(S.P.addon.videos, S.P.cur) : S.P && S.P.req.type === 'tv' && S.P.cur.season != null ? nextEpisode(S.P.seasons, { season: S.P.cur.season, episode: S.P.cur.episode as number }) : null);
 
 /** Bouton et panneau Épisodes : séries TMDB seulement. Un titre d'addon n'a pas de saisons TMDB ; son épisode suivant reste donné par `nextRef`. */
-export const hasEpisodesPanel = (p) => p.req.type === 'tv' && !p.addon;
+export const hasEpisodesPanel = (p: PlayerSession): boolean => p.req.type === 'tv' && !p.addon;
 
 // ---------- Chargement d'une source ----------
 
 export const abortError = () => new Error(t('annulé'));
 
 /** Clé « titre + épisode » des sources lentes ou en échec (mémorisées 24 h). */
-export const badKey = (p) => p.req.key + ':' + (p.cur.season ?? '') + ':' + (p.cur.episode ?? '');
-export const describeView = (v) => [v.quality, v.sourceType, v.langs.map((l) => l.label).join('/'), v.provider].filter(Boolean).join(' · ') || t('Source');
+export const badKey = (p: PlayerSession): string => p.req.key + ':' + (p.cur.season ?? '') + ':' + (p.cur.episode ?? '');
+export const describeView = (v: SourceView): string => [v.quality, v.sourceType, v.langs.map((l) => l.label).join('/'), v.provider].filter(Boolean).join(' · ') || t('Source');
 
 // ---------- Notes de la timeline (Social v2) ----------
 

@@ -8,7 +8,7 @@
  * - les chapitres nommés du fichier et les repères d'intro / de générique.
  * Le découpage (chapters.ts) est refait toutes les 20 s quand quelque chose a changé. */
 import '../styles/chapters.css';
-import { S, storeGet, storeSet } from './sessionState.js';
+import { S, storeGet, storeSet } from './sessionState';
 import { shellHasFrames } from './shell';
 import { grabMpvFrame } from './mpvFrame.js';
 import { fileKey } from './memory';

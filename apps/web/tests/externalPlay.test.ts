@@ -44,7 +44,7 @@ document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, index
 const { clearSourceCache } = await import('../src/sources/load');
 const { loadAddonSources } = await import('../src/sources/addonSources');
 // Lecture de l'état de session : la session est ouverte dans chaque test (pas de null à ce moment).
-const { S } = (await import('../src/player/sessionState.js')) as unknown as {
+const { S } = (await import('../src/player/sessionState')) as unknown as {
   S: { ui: { video: HTMLVideoElement; root: HTMLElement }; P: { engine: unknown }; html: { emit(ev: string, err: Error): void } };
 };
 const { saveProgress, stopTicks } = await import('../src/player/sessionTick.js');

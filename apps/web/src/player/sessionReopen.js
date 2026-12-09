@@ -3,7 +3,7 @@
  * Palier 2 : la source est relancée avec un lien neuf du débrideur de l'appareil. Au-delà : rien, le failover prend le relais. */
 import { isOfflineView } from './offlinePlay';
 import { playView } from './sessionPlay.js';
-import { S } from './sessionState.js';
+import { S } from './sessionState';
 import { t as tr } from '../i18n';
 
 /** Sans verdict lent (réouverture ou verdict ignoré) pendant ce délai, le compteur repart à zéro. */
