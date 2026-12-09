@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.185 – 2026-12-09
+
+- Scènes cultes plus en avant : menu principal + rangée en haut de l'accueil (#247) — @gtko
+- Chaînes YouTube : retrouver les photos de profil (#245) — @gtko
+- Migration TypeScript du lecteur, lot 9 : pistes et sous-titres, « Qui est à l'écran ? » (#244) — @gtko
+- TV › En direct : aperçu à la une en 16:9, sans bandes noires (#243) — @gtko
+- Streaming : prochaines diffusions des chaînes suivies dans « Pour toi » (#242) — @gtko
+
 ## v1.0.184 – 2026-12-09
 
 - Replay et émissions : le clic ouvre la fiche, seules les émissions disponibles restent (#239) — @gtko
