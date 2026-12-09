@@ -7,7 +7,7 @@ import { originSummary } from '../sources/info';
 import { getMemory, remember } from './memory';
 import { toNativeEpisodes, toNativeSegments, toNativeSources } from './native';
 import { getBufferLevel, vlcNetworkCachingMs } from './bufferLevel';
-import { playView } from './sessionPlay.js';
+import { playView } from './sessionPlay';
 import { S, activeLangPrefs, audioPreference, headingFor, nextRef, sourceLine } from './sessionState';
 import { effectiveSubMode } from './sessionTracks.js';
 import type { NativeEngine } from './engines.js';

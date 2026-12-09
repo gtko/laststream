@@ -29,13 +29,13 @@ import { groupAudioTracks, sectionSubtitleTracks } from './trackgroups';
 import { partyBridge } from '../party/bridge';
 import { togglePartyPanel } from '../ui/partypanel.js';
 import { toggleOpen } from '../ui/disclosure.js';
-import { playBest } from './session.js';
+import { playBest } from './session';
 import { closePlayer } from './sessionClose';
 import { streamInstead } from './sessionFailover';
 import { chooseResume, continueWith, ensureEpisodes } from './sessionOpen';
 import { externalAction } from './externalScreen';
 import { castAction, castSeekBy, castTogglePlay, endCasting, isCasting } from './sessionCast';
-import { AUDIO_MODE_LABEL, playView } from './sessionPlay.js';
+import { AUDIO_MODE_LABEL, playView } from './sessionPlay';
 import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSocial.js';
 import { clipOpen, closeClip } from './sessionClip';
 import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState';
@@ -135,7 +135,7 @@ export function showSourcesPanel(reasons = []) {
     onPick: (view, views) => {
       if (!S.P || S.P.token !== p.token) return;
       // Choix manuel : la bascule salon et son filtre de repli ne s'appliquent plus, ni la bascule d'office vers une source
-      // au son lisible (voir autoSwitch dans sessionPlay.js).
+      // au son lisible (voir autoSwitch dans sessionPlay.ts).
       p.fallbackFilter = null;
       p.manualPick = true;
       S.ui.closePanel(true);

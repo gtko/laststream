@@ -351,7 +351,7 @@ function applyChoice(opts = {}) {
   c.sendStatus('ready');
 }
 
-/** Sources choisies d'office : celles que le navigateur lit (comme player/session.js), sans les mémorisées en échec ; toute la liste si rien ne reste. */
+/** Sources choisies d'office : celles que le navigateur lit (comme player/session.ts), sans les mémorisées en échec ; toute la liste si rien ne reste. */
 function eligibleViews(views) {
   const req = roomRequest();
   const bad = req ? badSources(req.key + ':' + (req.season ?? '') + ':' + (req.episode ?? '')) : new Map();

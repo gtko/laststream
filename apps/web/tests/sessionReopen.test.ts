@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlayerSession } from '../src/player/sessionTypes';
 
 const { playView } = vi.hoisted(() => ({ playView: vi.fn(async () => undefined) }));
-vi.mock('../src/player/sessionPlay.js', () => ({ playView }));
+vi.mock('../src/player/sessionPlay', () => ({ playView }));
 
 // Les modules de lecture lisent le DOM de l'interface au chargement : on monte le même squelette que les autres tests.
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');

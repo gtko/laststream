@@ -25,7 +25,7 @@ import { setPresenceMedia } from '../data/presenceV2';
 import { markAllowed, streamEpisode } from './sessionActions.js';
 import { teardown } from './sessionClose';
 import { syncNative } from './sessionNative';
-import { playView } from './sessionPlay.js';
+import { playView } from './sessionPlay';
 import { presenceMediaOf, startNotes, startSocialPlayback } from './sessionSocial.js';
 import { S, hasEpisodesPanel, headingFor, nextRef, notesAllowed } from './sessionState';
 import { memoryWatch, stopTicks, syncTicks } from './sessionTick';
@@ -39,7 +39,7 @@ import type { MediaInfo } from '../data/presenceV2';
 import type { SeasonInfo } from './episodes';
 import type { PlayerSession, PlayerUI } from './sessionTypes';
 
-/** Options d'ouverture et de reprise (session.js, actions du lecteur). */
+/** Options d'ouverture et de reprise (session.ts, actions du lecteur). */
 interface OpenOpts { opener?: Element | null; notice?: string; resume?: string; startAt?: unknown }
 /** Fiche du titre ouverte dans l'app (ui/state.js), si c'est celle qu'on lit. */
 type AppModel = NonNullable<PlayerSession['model']> & { seasons?: Array<{ season_number: number; episode_count?: number }> };
@@ -170,7 +170,7 @@ export function chooseResume(resume: boolean): void {
   const saved = savedProgressOf(S.P);
   const rd = resumeDecision(saved);
   ui().setResume(null);
-  playView(S.P.view, resume ? rd.position : 0);
+  playView(S.P.view as SourceView, resume ? rd.position : 0);
 }
 
 /** Données annexes chargées en parallèle : segments de saut, saisons. */

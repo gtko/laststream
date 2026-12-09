@@ -6126,5 +6126,8 @@
  "Demain · {h}": "Tomorrow · {h}",
  "D’un instant à l’autre": "Any minute now",
  "Live": "Live",
- "Première": "Premiere"
+ "Première": "Premiere",
+ "Chargement de vidéos plus anciennes…": "Loading older videos…",
+ "Les vidéos plus anciennes n’ont pas pu être chargées.": "Older videos couldn’t be loaded.",
+ "Tu as tout vu : ce sont les plus anciennes vidéos de tes chaînes.": "You’ve seen it all: these are your channels’ oldest videos."
 }

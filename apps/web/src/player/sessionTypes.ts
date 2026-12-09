@@ -182,7 +182,9 @@ export interface PlayerSession {
   avTried?: Set<string>;
   pending?: LoadedSources['pending'];
   /** Sources chargées (réponse en cours de complétion) et boucle de complétion active. */
-  loaded?: LoadedSources;
+  loaded?: LoadedSources | null;
+  /** Source mémorisée lancée avant la liste complète : fusionnée à son arrivée (session.ts). */
+  cacheMerge?: SourceView | null;
   pollSeq?: number;
   /** Son : mode de lecture audio (app, système…) et note affichée. */
   audioMode?: string | null;

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { decodeEntities, idList, parseChannelInput, parseChannelPage, parseTwitchSearch, parseTwitchStreams, parseYoutubeFeed, parseYoutubeSearch, TW_LOGIN_PATTERN, YT_ID_PATTERN } from '../src/lt/channels.js';
+import { decodeEntities, idList, mergeChannelVideos, parseChannelInput, parseChannelPage, parseTwitchPage, parseTwitchSearch, parseTwitchStreams, parseYoutubeFeed, parseYoutubeSearch, parseYoutubeUploads, relativeAge, TW_LOGIN_PATTERN, YT_ID_PATTERN } from '../src/lt/channels.js';
 import { fakeLookup, json, mockUpstream, type MockUpstream, type RunningApp, startApp, tokenFor } from './lt-harness.js';
 
 const CH = 'UCsXVk37bltHxD1rDPwtNM8Q';
@@ -14,6 +14,66 @@ const entry = (id: string, title: string, published: string, extra = '') => `<en
 </entry>`;
 
 const feed = (entries: string) => `<?xml version="1.0" encoding="UTF-8"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><title>Kurzgesagt &amp; co</title>${entries}</feed>`;
+
+
+const lockup = (id: string, title: string, age: string, views = '1 234 vues') => ({
+  lockupViewModel: {
+    contentId: id,
+    contentType: 'LOCKUP_CONTENT_TYPE_VIDEO',
+    metadata: { lockupMetadataViewModel: { title: { content: title }, metadata: { contentMetadataViewModel: { metadataRows: [
+      { metadataParts: [{ text: { content: 'Science' } }] },
+      { metadataParts: [{ text: { content: '1,2 k' }, accessibilityLabel: views }, { text: { content: age }, accessibilityLabel: age }] },
+    ] } } } },
+  },
+});
+const uploadsPage = (items: unknown[]) => `<script>var ytInitialData = ${JSON.stringify({ contents: { a: [{ b: items }] } })};</script>`;
+const NOW = Date.parse('2026-12-09T12:00:00Z');
+
+describe('relativeAge', () => {
+  it('lit le français et l anglais', () => {
+    expect(relativeAge('il y a 11 minutes')).toBe(11 * 60e3);
+    expect(relativeAge('il y a 1 h')).toBe(3600e3);
+    expect(relativeAge('Diffusé il y a 3 jours')).toBe(3 * 86400e3);
+    expect(relativeAge('il y a 2 semaines')).toBe(14 * 86400e3);
+    expect(relativeAge('il y a 4 mois')).toBe(120 * 86400e3);
+    expect(relativeAge('il y a 2 ans')).toBe(730 * 86400e3);
+    expect(relativeAge('5 months ago')).toBe(150 * 86400e3);
+    expect(relativeAge('1 year ago')).toBe(365 * 86400e3);
+  });
+  it('null sans date relative', () => {
+    expect(relativeAge('Première le 12/12')).toBeNull();
+    expect(relativeAge('il y a longtemps')).toBeNull();
+    expect(relativeAge('il y a 3 trucs')).toBeNull();
+  });
+});
+
+describe('parseYoutubeUploads', () => {
+  it('lit les vidéos de la page Vidéos, dans l ordre de la chaîne', () => {
+    const html = uploadsPage([lockup('aaaaaaaaaaa', 'Neuve', 'il y a 2 jours'), lockup('bbbbbbbbbbb', 'Même jour', 'il y a 2 jours', '8 vues'), lockup('ccccccccccc', 'Vieille', 'il y a 1 an'), lockup('bad', 'x', 'il y a 1 an'), lockup('ddddddddddd', 'Bientôt', 'Première demain')]);
+    const out = parseYoutubeUploads(html, CH, NOW);
+    expect(out.map((v) => v.id)).toEqual(['aaaaaaaaaaa', 'bbbbbbbbbbb', 'ccccccccccc']);
+    expect(out[0]).toMatchObject({ title: 'Neuve', channel: 'Science', channelId: CH, views: 1234, thumb: 'https://i.ytimg.com/vi/aaaaaaaaaaa/mqdefault.jpg' });
+    expect(out[1]?.views).toBe(8);
+    expect(Date.parse(out[0]?.published ?? '')).toBeGreaterThan(Date.parse(out[1]?.published ?? ''));
+    expect(out[2]?.published.startsWith('2025-12-09')).toBe(true);
+  });
+  it('lit aussi l ancien bloc playlistVideoRenderer', () => {
+    const html = uploadsPage([{ playlistVideoRenderer: { videoId: 'eeeeeeeeeee', title: { runs: [{ text: 'Ancienne' }] }, shortBylineText: { runs: [{ text: 'Science' }] }, videoInfo: { runs: [{ text: '12 vues' }, { text: ' • ' }, { text: 'il y a 3 semaines' }] } } }]);
+    expect(parseYoutubeUploads(html, CH, NOW)).toMatchObject([{ id: 'eeeeeeeeeee', title: 'Ancienne', channel: 'Science', views: 12 }]);
+  });
+  it('page illisible : rien', () => {
+    expect(parseYoutubeUploads('<html></html>', CH, NOW)).toEqual([]);
+  });
+});
+
+describe('mergeChannelVideos', () => {
+  it('garde la première version d une vidéo et trie de la plus récente à la plus ancienne', () => {
+    const v = (id: string, published: string, title = id) => ({ platform: 'yt' as const, id, title, channelId: CH, channel: 'S', published, thumb: '', views: null });
+    const out = mergeChannelVideos([[v('bbbbbbbbbbb', '2026-12-01T00:00:00.000Z', 'rss')], [v('bbbbbbbbbbb', '2026-11-30T00:00:00.000Z', 'page'), v('aaaaaaaaaaa', '2026-11-01T00:00:00.000Z'), v('ccccccccccc', '2026-11-01T00:00:00.000Z')]]);
+    expect(out.map((x) => x.id)).toEqual(['bbbbbbbbbbb', 'aaaaaaaaaaa', 'ccccccccccc']);
+    expect(out[0]?.title).toBe('rss');
+  });
+});
 
 describe('parseYoutubeFeed', () => {
   it('lit les vidéos, les plus récentes d abord, sans les Shorts', () => {
@@ -50,6 +110,19 @@ describe('parseChannelInput', () => {
     expect(parseChannelInput('https://www.youtube.com/watch?v=abc', 'yt')).toBeNull();
     expect(parseChannelInput('https://www.twitch.tv/directory', 'tw')).toBeNull();
     expect(parseChannelInput('a b', 'tw')).toBeNull();
+  });
+});
+
+describe('parseTwitchPage', () => {
+  it("lit l'image de profil de la page publique d'une chaîne Twitch", () => {
+    const img = 'https://static-cdn.jtvnw.net/jtv_user_pictures/abc-profile_image-300x300.png';
+    expect(parseTwitchPage(`<head><meta property="og:image" content="${img}"/></head>`)).toBe(img);
+    expect(parseTwitchPage(`<meta content="${img}" property="og:image">`)).toBe(img);
+  });
+  it("refuse l'image générique ou une adresse d'ailleurs", () => {
+    expect(parseTwitchPage('<meta property="og:image" content="https://static-cdn.jtvnw.net/ttv-static-metadata/twitch_logo3.jpg">')).toBeNull();
+    expect(parseTwitchPage('<meta property="og:image" content="https://evil.example/x.png">')).toBeNull();
+    expect(parseTwitchPage('<html></html>')).toBeNull();
   });
 });
 
@@ -125,6 +198,10 @@ describe('routes /channels', () => {
     upstream = mockUpstream({
       'https://www.youtube.com/feeds/videos.xml': (call) =>
         call.url.search.includes(CH) ? new Response(feed(entry('bbbbbbbbbbb', 'Récente', '2026-12-01T10:00:00+00:00')), { status: 200 }) : new Response('nope', { status: 404 }),
+      'https://www.youtube.com/playlist': (call) =>
+        call.url.search.includes('UULF' + CH.slice(2))
+          ? new Response(uploadsPage(Array.from({ length: 60 }, (_, i) => lockup(('v' + String(i).padStart(10, '0')).slice(0, 11), 'Vidéo ' + i, 'il y a ' + (i + 1) + ' semaines'))), { status: 200 })
+          : new Response('nope', { status: 500 }),
       'https://www.youtube.com/@science': () => new Response(`<link rel="canonical" href="https://www.youtube.com/channel/${CH}"><meta property="og:title" content="Science">`, { status: 200 }),
       'https://api.twitch.tv/helix/streams': () => json({ data: [] }),
       'https://www.youtube.com/results': () => new Response(searchPage([channelRenderer(CH2, 'Histoire', '300 k abonnés')]), { status: 200 }),
@@ -145,6 +222,19 @@ describe('routes /channels', () => {
     expect(body.names['yt:' + CH]).toBe('Kurzgesagt & co');
     expect(body.lives).toEqual([]);
     expect(body.twitch).toBe(false);
+  });
+
+  it('onglet Vidéos : flux et page Vidéos fusionnés, par pages', async () => {
+    const first = (await (await fetch(`${app.baseUrl}/${config}/lt/channels/videos?yt=${CH},${CH2}`)).json()) as { videos: { id: string }[]; more: boolean; partial: boolean };
+    expect(first.videos).toHaveLength(48);
+    expect(first.videos.map((v) => v.id)).toContain('bbbbbbbbbbb');
+    expect(first.videos[0]?.id).toBe('v0000000000');
+    expect(first.more).toBe(true);
+    expect(first.partial).toBe(true);
+    const next = (await (await fetch(`${app.baseUrl}/${config}/lt/channels/videos?yt=${CH}&offset=48`)).json()) as { videos: { id: string }[]; more: boolean };
+    expect(next.videos).toHaveLength(13);
+    expect(next.more).toBe(false);
+    expect(new Set([...first.videos, ...next.videos].map((v) => v.id)).size).toBe(61);
   });
 
   it('résout un @pseudo YouTube et un login Twitch', async () => {

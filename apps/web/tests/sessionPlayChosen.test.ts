@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { clearCache } from '../src/data/transport';
-import { toSourceViews } from '../src/sources/info';
+import { toSourceViews, type SourceView } from '../src/sources/info';
 
 vi.mock('../src/data/sources', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/data/sources')>();
@@ -77,7 +77,7 @@ describe('playChosen : source choisie dans le salon d’attente', () => {
   it('source choisie non jouable : la recherche habituelle prend le relais', async () => {
     const { playBest } = await import('../src/player/session.js');
     const loaded = loadedOf([stream(CHOSEN_URL, ['fr'], 60)]);
-    const chosen = { ...loaded.views[0], playable: false };
+    const chosen = { ...loaded.views[0], playable: false } as SourceView;
     void playBest({ ...REQUEST }, null, { force: true, resume: 'none', partyLang: 'fr', chosen, chosenLoaded: loaded }).catch(() => undefined);
     await videoWith(SEARCH_URL);
     expect(searched()).toBe(true);

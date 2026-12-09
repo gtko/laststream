@@ -2,7 +2,7 @@
  * Palier 1 : même lien, repris 2 s avant la position ; la piste audio et les sous-titres natifs sont rétablis.
  * Palier 2 : la source est relancée avec un lien neuf du débrideur de l'appareil. Au-delà : rien, le failover prend le relais. */
 import { isOfflineView } from './offlinePlay';
-import { playView } from './sessionPlay.js';
+import { playView } from './sessionPlay';
 import { S } from './sessionState';
 import { t as tr } from '../i18n';
 import type { MpvEngine } from './engines.js';
@@ -122,7 +122,7 @@ export async function reopenLink(p: PlayerSession | null, now = Date.now()): Pro
       // Même remise à zéro que le bouton « Réessayer » : la source repart comme une nouvelle lecture, avec un lien neuf.
       p.tried = new Set();
       p.attempts = 0;
-      await playView(p.view, t, { fresh: true });
+      await playView(p.view as NonNullable<typeof p.view>, t, { fresh: true });
     }
   } catch (_) {
     p.reopening = false;
