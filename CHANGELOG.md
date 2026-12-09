@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.186 – 2026-12-09
+
+- Menu Explorer allégé : « Ce soir ? » et Recherche qui explore (#248) — @gtko
+
 ## v1.0.185 – 2026-12-09
 
 - Scènes cultes plus en avant : menu principal + rangée en haut de l'accueil (#247) — @gtko
