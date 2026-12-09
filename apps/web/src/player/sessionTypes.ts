@@ -19,10 +19,12 @@ import type { Cue, SubtitleStyle } from './subs';
 import type { ThumbFeed } from './thumbfeed';
 import type { Thumbs } from './thumbview';
 import type { TrackApplier } from './trackApply';
-import type { ProbeTracks } from './tracks';
+import type { ProbeTracks, SubtitleTrack } from './tracks';
+import type { LevelProbe } from './audiolevel';
 import type { WhoView } from './whoView';
 import type { DialogResult, DialogSource } from './dialogFind';
 import type { CharRef } from '../faces/characters';
+import type { CastPerson } from '../faces/match';
 import type { createPlayerUI } from './ui.js';
 
 export type PlayerUI = ReturnType<typeof createPlayerUI>;
@@ -37,7 +39,7 @@ export interface EpisodeRef { season: number | null | undefined; episode: number
 
 /** Sous-titres de la session : pistes externes, piste secondaire, décalage, vitesse, style et synchro automatique. */
 interface SessionSubs {
-  external: Array<{ id: string; label: string; lang?: string; url?: string; [k: string]: unknown }>;
+  external: SubtitleTrack[];
   loadedFor: number | null;
   loading: boolean;
   loadSeq: number;
@@ -59,8 +61,10 @@ interface SessionSubs {
   /** Textes des sous-titres lus par mpv (piste principale, secondaire), relus à chaque relevé. */
   mpvText?: readonly [string, string] | null;
   styleOpen: boolean;
-  sync: { state: string; message: string; probe?: { seconds(): number } | null };
+  sync: { state: string; message: string; probe?: LevelProbe | null };
   syncKey: string;
+  /** Calage mémorisé gardé tel quel (à la main, ou synchro actuelle par le son). */
+  syncSaved?: boolean;
 }
 
 /** Modèle de la fiche d'où la lecture est lancée (ui/fiche.js) : champs lus par le lecteur. */
@@ -230,6 +234,15 @@ export interface PlayerSession {
   castStarting?: boolean;
   /** « Qui est à l'écran ? » : modèle du titre chargé pour le calque, personnages et images de référence. */
   whoModel?: FicheModel | null;
+  /** Casting chargé sans passer par la fiche, genres TMDB, casting élargi (série : épisode et saisons) et autres images par acteur. */
+  whoCast?: CastPerson[];
+  whoGenres?: number[];
+  whoCastAsked?: boolean;
+  whoWide?: { key: string; list: Promise<CastPerson[]> } | null;
+  whoMore?: Map<string, Promise<{ photos: string[]; stills: string[] }>>;
+  /** Préparation pendant la lecture : minuteur du préchargement, dernière relance. */
+  whoPreload?: ReturnType<typeof setTimeout> | 0;
+  whoWarmAt?: number;
   whoChars?: Promise<CharRef[]> | null;
   whoCharsReady?: boolean;
   /** « Chercher une réplique » (sessionDialog.ts) : sources lues, recherche et résultats. */

@@ -15,7 +15,7 @@ import { fileKey } from './memory';
 import { addRange, CutDetector, decodeCuts, encodeCuts, frameSignature, MAX_GAP, mergeCuts } from './sceneCuts';
 import { buildChapters, chapterJump, cuesOnVideo } from './chapters';
 import { parseSubtitles } from './subs';
-import { allSubtitleTracks } from './sessionTracks.js';
+import { allSubtitleTracks } from './sessionTracks';
 import { formatClock } from './progress';
 import { getLocale, t as tr } from '../i18n';
 import type { Chapter } from './chapters';
@@ -187,7 +187,7 @@ function sample(p: ChapSession, st: TickState): void {
 /** Piste à lire en silence pour découper quand aucun sous-titre n'est affiché : langue de l'interface, puis anglais, puis la première. */
 function pickSilentTrack(): { url: string; lang?: string } | null {
   let tracks: Array<{ url: string; lang?: string }> = [];
-  try { tracks = allSubtitleTracks().filter((t: { url?: unknown }) => typeof t.url === 'string' && /^(https?:|blob:)/.test(t.url)); } catch (_) { return null; }
+  try { tracks = allSubtitleTracks().filter((t) => typeof t.url === 'string' && /^(https?:|blob:)/.test(t.url)) as Array<{ url: string; lang?: string }>; } catch (_) { return null; }
   const loc = String(getLocale() || 'fr').slice(0, 2).toLowerCase();
   const lang = (t: { lang?: string }): string => String(t.lang || '').slice(0, 2).toLowerCase();
   return tracks.find((t) => lang(t) === loc) || tracks.find((t) => lang(t) === 'en') || tracks[0] || null;

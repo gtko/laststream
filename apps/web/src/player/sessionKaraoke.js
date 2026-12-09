@@ -9,7 +9,7 @@ import { t as tr } from '../i18n';
 import { activeCue, parseSubtitles } from './subs';
 import { nativeFetch } from './native';
 import { RATE_CHOICES, findSync, syncTrusted, videoTimeOfCue } from './subsync';
-import { allSubtitleTracks, fetchTrackCues, saveSync, selectSubtitle } from './sessionTracks.js';
+import { allSubtitleTracks, fetchTrackCues, saveSync, selectSubtitle } from './sessionTracks';
 import { S, headingFor } from './sessionState';
 import { getLangPrefs } from '../data/langPrefs';
 import { getLocale } from '../i18n';

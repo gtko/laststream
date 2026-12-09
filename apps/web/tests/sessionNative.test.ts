@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const playView = vi.hoisted(() => vi.fn());
 vi.mock('../src/player/sessionPlay', () => ({ playView }));
-vi.mock('../src/player/sessionWho.js', () => ({ whoOffered: () => false }));
-vi.mock('../src/player/sessionTracks.js', () => ({ effectiveSubMode: () => 'auto' }));
+vi.mock('../src/player/sessionWho', () => ({ whoOffered: () => false }));
+vi.mock('../src/player/sessionTracks', () => ({ effectiveSubMode: () => 'auto' }));
 const poll = vi.hoisted(() => ({ next: [] as unknown[] }));
 vi.mock('../src/sources/load', async (orig) => ({
   ...(await orig<typeof import('../src/sources/load')>()),

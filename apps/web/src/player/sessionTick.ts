@@ -32,7 +32,7 @@ import { continuesPart, ensureEpisodes } from './sessionOpen';
 import { reopenTick } from './sessionReopen';
 import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, refreshShareButton, socialTick } from './sessionSocial.js';
 import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState';
-import { finishAutoSync, mpvSubTexts } from './sessionTracks.js';
+import { finishAutoSync, mpvSubTexts } from './sessionTracks';
 import { syncNative } from './sessionNative';
 import { karaokeTick, karaokeNudge, stopKaraoke } from './sessionKaraoke.js';
 import { sensitiveTick, stopSensitive } from './sessionSensitive';

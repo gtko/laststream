@@ -5,7 +5,7 @@ const tracks = vi.hoisted(() => ({
   list: [] as Array<{ id: string; lang: string; url: string; origin: string; selected?: boolean }>,
   ensureExternalSubs: vi.fn(async (_force: boolean) => undefined),
 }));
-vi.mock('../src/player/sessionTracks.js', () => ({ allSubtitleTracks: () => tracks.list, ensureExternalSubs: tracks.ensureExternalSubs }));
+vi.mock('../src/player/sessionTracks', () => ({ allSubtitleTracks: () => tracks.list, ensureExternalSubs: tracks.ensureExternalSubs }));
 const seekTo = vi.hoisted(() => vi.fn());
 vi.mock('../src/player/sessionActions.js', () => ({ seekTo }));
 vi.mock('../src/player/server', async (orig) => ({ ...(await orig<typeof import('../src/player/server')>()), serverAlive: async () => false }));
