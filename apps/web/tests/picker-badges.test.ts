@@ -13,7 +13,7 @@ vi.mock('../src/data/sources', async (importOriginal) => {
 // Même squelette que sources-ui.test.ts : le corps de index.html (sans scripts) avant de charger le sélecteur.
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, indexHtml.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-const { openSourcePicker } = await import('../src/sources/picker.js');
+const { openSourcePicker } = await import('../src/sources/picker');
 const { toSourceViews } = await import('../src/sources/info');
 import type { Stream } from '../src/data/stream';
 
@@ -47,7 +47,7 @@ describe('sélecteur : pastilles de débit et badges', () => {
   it('débit mesuré : une pastille par niveau, badges de format sur la carte', async () => {
     measure.mockResolvedValue(50000); // 50 Mb/s : 8 → fluide, 40 → juste (80 %), 48 → risque (96 %)
     const host = newHost();
-    await openSourcePicker({ name: 'Film' }, null, { host, views: views() });
+    await openSourcePicker({ type: 'movie', id: '1', key: 'movie:1', name: 'Film' }, null, { host, views: views() });
     await vi.waitFor(() => expect(host.querySelector('.fit-risky')).not.toBeNull());
 
     expect(host.querySelectorAll('.fit-fluid')).toHaveLength(1);
@@ -67,7 +67,7 @@ describe('sélecteur : pastilles de débit et badges', () => {
   it('débit inconnu : pastilles neutres, « Mesurer » relance la mesure et rafraîchit', async () => {
     measure.mockResolvedValueOnce(null).mockResolvedValueOnce(178000);
     const host = newHost();
-    await openSourcePicker({ name: 'Film' }, null, { host, views: views() });
+    await openSourcePicker({ type: 'movie', id: '1', key: 'movie:1', name: 'Film' }, null, { host, views: views() });
 
     expect(host.querySelectorAll('.fit-unknown')).toHaveLength(3);
     expect(host.querySelector('.fit-unknown')!.textContent).toContain('Débit inconnu');

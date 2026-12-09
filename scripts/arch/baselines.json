@@ -408,7 +408,7 @@
     "apps/web/src/sources/direct.ts": 2,
     "apps/web/src/sources/info.ts": 2,
     "apps/web/src/sources/load.ts": 4,
-    "apps/web/src/sources/picker.js": 6,
+    "apps/web/src/sources/picker.ts": 6,
     "apps/web/src/sources/rank.ts": 1,
     "apps/web/src/sources/release.ts": 1,
     "apps/web/src/thumbs/decode.ts": 1,
@@ -692,7 +692,6 @@
     "apps/web/src/player/whoWorks.js": 10,
     "apps/web/src/relay/player/player.ts": 1,
     "apps/web/src/sensitive/worker.ts": 3,
-    "apps/web/src/sources/picker.js": 80,
     "apps/web/src/ui/account-delete.js": 5,
     "apps/web/src/ui/addonCatalogPage.js": 31,
     "apps/web/src/ui/addonCatalogSettings.js": 17,
@@ -1202,7 +1201,6 @@
     "apps/web/src/player/ui.js",
     "apps/web/src/player/whoChars.js",
     "apps/web/src/player/whoWorks.js",
-    "apps/web/src/sources/picker.js",
     "apps/web/src/ui/account-delete.js",
     "apps/web/src/ui/addonCatalogPage.js",
     "apps/web/src/ui/addonCatalogSettings.js",
@@ -1448,6 +1446,6 @@
     "apps/web/src/player/sessionWho.js",
     "apps/web/src/player/ui.js",
     "apps/web/src/remote/screen.ts",
-    "apps/web/src/sources/picker.js"
+    "apps/web/src/sources/picker.ts"
   ]
 }

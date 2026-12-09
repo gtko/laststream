@@ -10,7 +10,7 @@ vi.mock('../src/data/sources', async (importOriginal) => {
 
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, indexHtml.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-const { openSourcePicker } = await import('../src/sources/picker.js');
+const { openSourcePicker } = await import('../src/sources/picker');
 const { toSourceViews } = await import('../src/sources/info');
 const { setResolutionCap } = await import('../src/data/prefs');
 import type { Stream } from '../src/data/stream';
@@ -42,7 +42,7 @@ describe('sélecteur : résolution maximale', () => {
   it('la taille est à côté de la résolution, la puce 2K filtre les sources 1440p', async () => {
     setResolutionCap('2160p');
     const host = newHost();
-    await openSourcePicker({ name: 'Film' }, null, { host, views: list() });
+    await openSourcePicker({ type: 'movie', id: '1', key: 'movie:1', name: 'Film' }, null, { host, views: list() });
     await vi.waitFor(() => expect(host.querySelector('.is-rec')).not.toBeNull());
 
     const row = (name: string) => Array.from(host.querySelectorAll('.src2')).find((b) => b.textContent!.includes(name))!;
@@ -61,7 +61,7 @@ describe('sélecteur : résolution maximale', () => {
   it('plafond 1080p : le 1080p est recommandé, les plus lourdes restent choisissables et signalées', async () => {
     setResolutionCap('1080p');
     const host = newHost();
-    await openSourcePicker({ name: 'Film' }, null, { host, views: list() });
+    await openSourcePicker({ type: 'movie', id: '1', key: 'movie:1', name: 'Film' }, null, { host, views: list() });
     await vi.waitFor(() => expect(host.querySelector('.is-rec')).not.toBeNull());
 
     expect(host.querySelector('.is-rec')!.textContent).toContain('Film.1080p.mkv');
