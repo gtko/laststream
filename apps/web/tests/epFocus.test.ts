@@ -44,7 +44,7 @@ describe('centerLeft : défilement horizontal', () => {
 
 describe('panneau Épisodes du lecteur : repli', () => {
   const d = (still: string, backdrop: string) => ({
-    title: 'S', logo: '', season: 1, seasons: [{ season: 1, count: 1 }], total: 1, watchedCount: 0, query: '', loading: false, error: '', backdrop,
+    title: 'S', logo: '', season: 1, seasons: [{ season: 1, count: 1 }], total: 1, watchedCount: 0, query: '', loading: false, error: false, backdrop,
     current: { season: 1, episode: 1 },
     episodes: [{ episode: 7, name: 'X', overview: '', airDate: '2020-01-01', runtime: 0, still, aired: true, watched: false, progress: 0 }],
   });

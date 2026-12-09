@@ -1,5 +1,5 @@
 /* Floutage des scènes sensibles (LAST-1736) : flou sur la vidéo (web) ou calque opaque au-dessus de mpv (Windows).
- * Chargé avec player/sessionSensitive.js, hors du démarrage. */
+ * Chargé avec player/sessionSensitive.ts, hors du démarrage. */
 .lp-video.is-sensitive { filter: blur(48px) saturate(0.6); transform: scale(1.08); }
 .lp-sensitive { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 .lp-sensitive[hidden] { display: none; }

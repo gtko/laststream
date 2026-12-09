@@ -16,23 +16,62 @@ import { t as tr } from '../i18n';
 import { grabMpvFrame } from './mpvFrame';
 import { S } from './sessionState';
 import './sensitive.css';
+import type { PlayerSession, PlayerUI } from './sessionTypes';
+
+type EngineModule = typeof import('../sensitive/engine');
+/* Types de sensitive/ redits ici : un import de type créerait une dépendance player → sensitive (le module reste chargé à la demande). */
+/** Décision d'analyse : image à masquer, catégories en cause. */
+interface Decision { hidden: boolean; reasons: string[] }
+/** Analyse périodique de l'image (web, Windows). */
+interface Scanner { seeked(): void; stop(): void }
+/** Filtre de scène (Android) : lisse les décisions image par image. */
+interface SceneGate { reset(): void; state(now: number): Decision; push(flags: string[], now: number): Decision }
+/** Image lue par l'analyse (vidéo, surface d'AVPlayer, image décodée). */
+type FrameSource = CanvasImageSource & { videoWidth?: number; width?: number };
+/** Image envoyée par le lecteur natif. */
+interface NativeFrame { jpeg?: unknown }
+/** Ce que l'analyse lit du moteur en cours, selon son type (html, mpv, av, native). */
+interface SensitiveEngine {
+  kind: string;
+  state(): { paused: boolean; seeking?: boolean };
+  optional(cmd: string, args: unknown): unknown;
+  plugin: { addListener(ev: string, fn: (d: NativeFrame | undefined) => void): unknown };
+  surface(): FrameSource | null;
+  box: HTMLElement;
+}
+/** Lecture en cours analysée. */
+interface SensitiveRun {
+  p: PlayerSession;
+  engine: SensitiveEngine;
+  kind: string;
+  mod: EngineModule;
+  scanner: Scanner | null;
+  layer: HTMLDivElement | null;
+  revealed: boolean;
+  lastTime: number | null;
+  failed: boolean;
+  hasPreview: boolean;
+  gate: SceneGate | null;
+  listener: unknown;
+  busy?: boolean;
+}
 
 const SIZE = 224;
 /** Saut détecté par l'écart entre la position attendue et la position lue (relevé lent, 1 s). */
 const SEEK_JUMP_S = 3;
 
 /** { p, engine, kind, scanner, mod, layer, revealed, lastTime, failed } de la lecture en cours. */
-let cur = null;
+let cur: SensitiveRun | null = null;
 let starting = false;
 
-const CATEGORY_LABELS = {
+const CATEGORY_LABELS: Record<string, () => string> = {
   nudity: () => tr('nudité'),
   suggestive: () => tr('scène suggestive'),
   blood: () => tr('sang'),
   monster: () => tr('monstre'),
 };
 
-function sensitiveLabel(reasons) {
+function sensitiveLabel(reasons: readonly string[]): string {
   const names = reasons.map((r) => (CATEGORY_LABELS[r] ? CATEGORY_LABELS[r]() : r));
   return names.length ? tr('Scène masquée : {reasons}', { reasons: names.join(', ') }) : tr('Scène masquée');
 }
@@ -42,7 +81,7 @@ const sensitiveActive = () => wanted().length > 0;
 
 // ---------- Calque (web et Windows) ----------
 
-function makeLayer(root) {
+function makeLayer(root: HTMLElement): HTMLDivElement {
   const el = document.createElement('div');
   el.className = 'lp-sensitive';
   el.hidden = true;
@@ -60,11 +99,11 @@ function makeLayer(root) {
 function reveal() {
   if (!cur) return;
   cur.revealed = true;
-  paint({ hidden: false, reasons: [] });
+  paint({ hidden: false, reasons: [] }, undefined);
 }
 
 /** Pose ou retire le masque. `preview` : image analysée (Windows), redessinée floutée dans le calque. */
-function paint(d, preview) {
+function paint(d: Decision, preview: CanvasImageSource | undefined): void {
   const c = cur;
   if (!c || !c.layer) return;
   const hide = d.hidden && !c.revealed;
@@ -77,9 +116,9 @@ function paint(d, preview) {
   c.layer.classList.toggle('is-hide', mode === 'hide' || !surface && !preview && !c.hasPreview);
   c.layer.classList.toggle('is-over', !surface);
   if (hide) {
-    c.layer.querySelector('.lp-sensitive-t').textContent = sensitiveLabel(d.reasons);
+    (c.layer.querySelector('.lp-sensitive-t') as HTMLElement).textContent = sensitiveLabel(d.reasons);
     if (preview && !surface && mode === 'blur') {
-      const g = c.layer.querySelector('canvas').getContext('2d');
+      const g = (c.layer.querySelector('canvas') as HTMLCanvasElement).getContext('2d');
       if (g) { g.drawImage(preview, 0, 0, SIZE, SIZE); c.hasPreview = true; }
     }
   }
@@ -87,15 +126,15 @@ function paint(d, preview) {
 
 // ---------- Images ----------
 
-let scratch = null;
-function canvas224() {
+let scratch: HTMLCanvasElement | null = null;
+function canvas224(): HTMLCanvasElement {
   if (!scratch) { scratch = document.createElement('canvas'); scratch.width = SIZE; scratch.height = SIZE; }
   return scratch;
 }
 
-function rgbaOf(source) {
+function rgbaOf(source: CanvasImageSource): Uint8ClampedArray {
   const cv = canvas224();
-  const g = cv.getContext('2d', { willReadFrequently: true });
+  const g = cv.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
   g.drawImage(source, 0, 0, SIZE, SIZE);
   return g.getImageData(0, 0, SIZE, SIZE).data;
 }
@@ -112,7 +151,7 @@ function grabVideo() {
 }
 
 /** AVPlayer : sa surface (canvas ou <video>) se lit comme la balise <video>. */
-async function grabAv(engine) {
+async function grabAv(engine: SensitiveEngine) {
   const s = engine.surface();
   if (!s || !(s.videoWidth || s.width)) return null;
   try {
@@ -122,17 +161,17 @@ async function grabAv(engine) {
   }
 }
 
-async function grabMpv(engine) {
-  const f = await grabMpvFrame(engine, SIZE, 2000);
+async function grabMpv(engine: SensitiveEngine) {
+  const f = await grabMpvFrame(engine as unknown as Parameters<typeof grabMpvFrame>[0], SIZE, 2000);
   const raw = f.rgba;
   const src = document.createElement('canvas');
   src.width = f.width;
   src.height = f.height;
-  src.getContext('2d').putImageData(new ImageData(raw, f.width, f.height), 0, 0);
+  (src.getContext('2d') as CanvasRenderingContext2D).putImageData(new ImageData(raw, f.width, f.height), 0, 0);
   return { rgba: new Uint8ClampedArray(rgbaOf(src)), preview: src };
 }
 
-async function rgbaFromJpeg(b64) {
+async function rgbaFromJpeg(b64: string): Promise<Uint8ClampedArray> {
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -142,30 +181,30 @@ async function rgbaFromJpeg(b64) {
 
 // ---------- Cycle de vie ----------
 
-function failed(reason) {
+function failed(reason: string): void {
   if (!cur || cur.failed) return;
   cur.failed = true;
-  paint({ hidden: false, reasons: [] });
+  paint({ hidden: false, reasons: [] }, undefined);
   const msg = reason === 'frame-protected'
     ? tr('Cette source ne permet pas l’analyse des images : le floutage des scènes sensibles est inactif.')
     : tr('Le floutage des scènes sensibles n’a pas pu démarrer.');
   announce(msg);
 }
 
-/** Annonce d’échec, la même sur toutes les plateformes. @param {string} msg */
-function announce(msg) {
+/** Annonce d’échec, la même sur toutes les plateformes. */
+function announce(msg: string): void {
   if (S.ui) S.ui.toast(msg, 6000);
 }
 
-async function start(p) {
+async function start(p: PlayerSession): Promise<void> {
   starting = true;
   try {
     const mod = await import('../sensitive/engine');
-    if (S.P !== p || !sensitiveActive() || (cur && cur.p === p && cur.engine === p.engine)) return;
+    if (S.P !== p || !sensitiveActive() || (cur && cur.p === p && cur.engine === (p.engine as unknown as SensitiveEngine))) return;
     stopSensitive();
-    const engine = p.engine;
+    const engine = p.engine as unknown as SensitiveEngine;
     const kind = engine.kind;
-    const c = { p, engine, kind, mod, scanner: null, layer: null, revealed: false, lastTime: null, failed: false, hasPreview: false, gate: null, listener: null };
+    const c: SensitiveRun = { p, engine, kind, mod, scanner: null, layer: null, revealed: false, lastTime: null, failed: false, hasPreview: false, gate: null, listener: null };
     cur = c;
     if (kind === 'native') {
       // Le natif capture et masque ; la page n'analyse que les images qu'il envoie.
@@ -175,7 +214,7 @@ async function start(p) {
       engine.optional('setSensitive', { enabled: true, mode: getSensitive().mode, fps: mod.SCANS_PER_SECOND, reveal: !isKidProfile() });
       return;
     }
-    c.layer = makeLayer(S.ui.root);
+    c.layer = makeLayer((S.ui as PlayerUI).root);
     c.scanner = mod.startScanner({
       grab: () => (kind === 'mpv' ? grabMpv(engine) : kind === 'av' ? grabAv(engine) : Promise.resolve(grabVideo())),
       apply: (d, preview) => { if (cur === c) paint(d, preview); },
@@ -191,10 +230,11 @@ async function start(p) {
 }
 
 /** Relevé lent (1 s) : démarre ou arrête l'analyse selon le réglage du profil, repère les sauts dans la vidéo. */
-export function sensitiveTick(p, st) {
+export function sensitiveTick(p: PlayerSession, st: { time: number; rate?: number }): void {
   if (!sensitiveActive()) { if (cur) stopSensitive(); return; }
-  if (!cur || cur.p !== p || cur.engine !== p.engine) {
-    if (!starting && !(cur && cur.failed && cur.p === p && cur.engine === p.engine)) void start(p);
+  const engine = p.engine as unknown as SensitiveEngine;
+  if (!cur || cur.p !== p || cur.engine !== engine) {
+    if (!starting && !(cur && cur.failed && cur.p === p && cur.engine === engine)) void start(p);
     return;
   }
   const prev = cur.lastTime;
@@ -209,12 +249,12 @@ function sensitiveSeeked() {
   if (cur.gate) { cur.gate.reset(); reply(cur, cur.gate.state(Date.now())); }
 }
 
-function reply(c, d) {
+function reply(c: SensitiveRun, d: Decision): void {
   c.engine.optional('sensitiveResult', { hidden: d.hidden, label: d.hidden ? sensitiveLabel(d.reasons) : '' });
 }
 
 /** Image envoyée par le lecteur natif (`{ jpeg }`, 224 × 224 au plus) : analysée, puis décision renvoyée au natif. */
-async function onNativeSensitiveFrame(engine, d) {
+async function onNativeSensitiveFrame(engine: SensitiveEngine, d: NativeFrame): Promise<void> {
   const c = cur;
   if (!c || c.engine !== engine || !c.gate || !d || typeof d.jpeg !== 'string' || c.busy) return;
   c.busy = true;
@@ -222,7 +262,7 @@ async function onNativeSensitiveFrame(engine, d) {
     const scores = await c.mod.analyzeFrame(await rgbaFromJpeg(d.jpeg));
     if (cur !== c) return;
     const { flagged } = await import('../sensitive/classify');
-    reply(c, c.gate.push(flagged(scores, c.mod.HEADS, wanted()), Date.now()));
+    reply(c, (c.gate as SceneGate).push(flagged(scores, c.mod.HEADS, wanted()), Date.now()));
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     if (cur === c && reason !== 'sensitive_disposed') {
@@ -244,7 +284,7 @@ export function stopSensitive() {
   if (c.scanner) c.scanner.stop();
   if (c.kind === 'native') {
     c.engine.optional('setSensitive', { enabled: false });
-    if (c.listener) Promise.resolve(c.listener).then((h) => h && h.remove(), () => undefined);
+    if (c.listener) Promise.resolve(c.listener as Promise<{ remove(): void } | null>).then((h) => h && h.remove(), () => undefined);
   }
   const video = S.ui && S.ui.video;
   if (video) video.classList.remove('is-sensitive');

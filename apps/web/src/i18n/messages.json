@@ -143,7 +143,7 @@
   "src/ui/socialConv.js"
  ],
  ". Aucune autre source à essayer automatiquement.": [
-  "src/player/sessionFailover.js"
+  "src/player/sessionFailover.ts"
  ],
  ". Données : TMDb.": [
   "src/ui/collections.js"
@@ -643,16 +643,16 @@
   "src/ui/ensembleSide.js"
  ],
  "Activé": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Activée": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/admin/system.js",
   "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
  "Activés": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Actrice": [
   "src/data/featured.ts",
@@ -800,7 +800,7 @@
   "src/ui/settings-downloads.js"
  ],
  "Afficher": [
-  "src/player/sessionSensitive.js"
+  "src/player/sessionSensitive.ts"
  ],
  "Afficher la discussion": [
   "src/ui/partypanel.js"
@@ -819,7 +819,7 @@
   "src/ui/foyer-join.js"
  ],
  "Afficher le synopsis complet": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Afficher le temps restant": [
   "src/player/ui.js"
@@ -852,7 +852,7 @@
   "src/player/miniview.ts"
  ],
  "Aide la communauté : signale où commencent et finissent l’intro, le récap ou le générique de cet épisode. Les poignées se règlent directement sur la barre de progression.": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Ajout impossible pour le moment": [
   "src/ui/shareDialog.js"
@@ -1002,7 +1002,7 @@
   "src/karaoke/wordPopover.ts"
  ],
  "Ajuster": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Alex": [
   "src/data/demo.ts"
@@ -1084,7 +1084,7 @@
   "src/player/sessionPicture.ts"
  ],
  "Analyse de la parole… {seconds} / {target} s de lecture": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Analyse des voix…": [
   "src/player/sessionTracks.js"
@@ -1173,7 +1173,7 @@
   "src/player/clipView.ts",
   "src/player/markbar.ts",
   "src/player/notesView.ts",
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/sessionKaraoke.js",
   "src/player/sessionTick.js",
   "src/player/ui.js",
@@ -1296,7 +1296,7 @@
   "src/ui/profile-editor.js"
  ],
  "Aperçu sur la barre": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Aperçu vidéo sans son": [
   "src/ui/hover.js",
@@ -1441,7 +1441,7 @@
   "src/sources/picker.ts"
  ],
  "Aucun": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/remote/phoneView.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js"
@@ -1648,7 +1648,7 @@
   "src/ui/tvPanels.js"
  ],
  "Aucun sous-titre trouvé.": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Aucun sujet pour l’instant. Lance la discussion !": [
   "src/ui/forum.js"
@@ -1715,13 +1715,13 @@
   "src/data/migration/runner.ts"
  ],
  "Aucun épisode{v}.": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Aucun événement récent.": [
   "src/ui/admin/pilotage.js"
  ],
  "Aucune": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/subsync.ts",
   "src/ui/homeCreate.ts",
   "src/ui/settings.js"
@@ -1796,7 +1796,7 @@
   "src/player/offlinePlay.ts"
  ],
  "Aucune connexion : seul le fichier téléchargé est disponible": [
-  "src/player/sessionFailover.js"
+  "src/player/sessionFailover.ts"
  ],
  "Aucune couleur exploitable dans ce contenu.": [
   "src/ui/settingsThemeEditor.ts"
@@ -1925,7 +1925,7 @@
   "src/ui/settings-media.js"
  ],
  "Audio": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/sessionActions.js",
   "src/remote/phoneView.ts",
   "src/ui/guestplayer.js",
@@ -1940,7 +1940,7 @@
   "src/ui/settings.js"
  ],
  "Audio et sous-titres": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/ui.js",
   "src/remote/phoneView.ts",
   "src/ui/player.js",
@@ -1955,7 +1955,7 @@
  ],
  "Aujourd’hui": [
   "src/data/calendar.ts",
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/calendarPage.js",
   "src/ui/homeEditorial.js",
   "src/ui/shows.js"
@@ -1971,7 +1971,7 @@
  ],
  "Auto": [
   "src/data/tvBox.ts",
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/sessionPicture.ts",
   "src/ui/tvControls.js"
  ],
@@ -2048,10 +2048,10 @@
   "src/data/pick.ts"
  ],
  "Avancer de 0,1 s": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Avancer de 1 s": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Avancer de 10 s": [
   "src/player/ui.js",
@@ -2141,7 +2141,7 @@
   "src/remote/phoneView.ts"
  ],
  "Balayage": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Bande-annonce": [
   "src/remote/phoneBrowse.ts",
@@ -2188,7 +2188,7 @@
   "src/ui/forum.js"
  ],
  "Bas": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/remote/phoneView.ts"
  ],
  "Bas débit": [
@@ -2238,7 +2238,7 @@
   "src/ui/words.js"
  ],
  "Bientôt": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/cloud-promo.js",
   "src/ui/settings-media.js"
  ],
@@ -2298,7 +2298,7 @@
   "src/ui/socialProfile.js"
  ],
  "Blanc": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Blaze": [
   "src/data/avatars.ts"
@@ -2337,7 +2337,7 @@
   "src/ui/tv.js"
  ],
  "Boîte": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Braquages": [
   "src/data/featured.ts"
@@ -2988,10 +2988,10 @@
   "src/player/whoView.ts"
  ],
  "Cette source ne permet pas l’analyse des images : le floutage des scènes sensibles est inactif.": [
-  "src/player/sessionSensitive.js"
+  "src/player/sessionSensitive.ts"
  ],
  "Cette source ne s’ouvre pas dans un lecteur externe : lecture intégrée.": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "Cette source n’a pas de lien lisible : un débrideur (AllDebrid) est nécessaire, la lecture torrent est désactivée.": [
   "src/player/sessionPlay.js"
@@ -3009,7 +3009,7 @@
   "src/player/castLogic.ts"
  ],
  "Cette source passe par notre serveur et ne peut pas s’ouvrir dans un lecteur externe. Essaie une autre source.": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "Cette source refuse le traitement du son : recharge la page pour l’entendre.": [
   "src/player/engines.js"
@@ -3047,7 +3047,7 @@
  ],
  "Changement de source…": [
   "src/player/sessionActions.js",
-  "src/player/sessionFailover.js"
+  "src/player/sessionFailover.ts"
  ],
  "Changer": [
   "src/ui/partyCreate.js",
@@ -3060,14 +3060,14 @@
   "src/ui/downloads.js"
  ],
  "Changer de lecteur": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "Changer de profil": [
   "src/ui/settings.js",
   "src/ui/topnav.js"
  ],
  "Changer de source": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Changer de sélection": [
   "src/ui/pickDuel.js",
@@ -3089,7 +3089,7 @@
   "src/player/chapterHub.ts"
  ],
  "Chapitres sur la barre": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Chaque ami qui s’abonne avec un de tes billets t’offre {rewardMonths} mois, et paie sa première année à moitié prix.": [
   "src/ui/subscribe-ui.js"
@@ -3188,7 +3188,7 @@
   "src/ui/search.js"
  ],
  "Chargement…": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/whoView.ts",
   "src/remote/phoneBrowse.ts",
   "src/ui/admin/account-drawer.js",
@@ -3365,7 +3365,7 @@
   "src/ui/partylobby.js"
  ],
  "Chercher un épisode": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Chercher une collection": [
   "src/ui/homeAdd.ts"
@@ -4168,7 +4168,7 @@
   "src/ui/partylobby.js"
  ],
  "Copie impossible": [
-  "src/player/externalScreen.js",
+  "src/player/externalScreen.ts",
   "src/ui/events.js",
   "src/ui/settings-sources.js"
  ],
@@ -4205,7 +4205,7 @@
   "src/ui/shareDialog.js"
  ],
  "Copier le lien": [
-  "src/player/externalScreen.js",
+  "src/player/externalScreen.ts",
   "src/ui/ctxmenu.js",
   "src/ui/household.js",
   "src/ui/invites.js",
@@ -4270,7 +4270,7 @@
   "src/ui/referral-join.js"
  ],
  "Corriger la vitesse (PAL)": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Corée du Sud": [
   "src/ui/discover.js"
@@ -4280,7 +4280,7 @@
   "src/player/tracks.ts"
  ],
  "Couleur": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/profile-editor.js"
  ],
  "Couleur de l’avatar": [
@@ -4567,7 +4567,7 @@
   "src/ui/shows.js"
  ],
  "Dans quelle application ouvrir cette source ? Le réglage ne change pas.": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "Dans ta bibliothèque": [
   "src/ui/addonFiche.js",
@@ -4813,10 +4813,10 @@
   "src/ui/words.js"
  ],
  "Diffusion TV le {airDate}": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Diffusion TV le {airDate} · peut-être déjà en ligne": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Diffusion TV le {iso} · déjà en ligne ?": [
   "src/ui/soon.js"
@@ -4825,7 +4825,7 @@
   "src/data/calendar.ts"
  ],
  "Diffusé aujourd’hui": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Dim": [
   "src/ui/stats.js"
@@ -4934,7 +4934,7 @@
   "src/ui/services.js"
  ],
  "Distribution": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Dite dans": [
   "src/ui/search.js"
@@ -5311,18 +5311,18 @@
   "src/ui/admin-palette.js"
  ],
  "Désactivé": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Désactivé : les liens d’invitation sont refusés.": [
   "src/ui/admin/system.js"
  ],
  "Désactivée": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/admin/system.js",
   "src/ui/settings-sources.js"
  ],
  "Désactivés": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/guestsubs.js",
   "src/ui/tvControls.js",
   "src/ui/tvExternal.js"
@@ -5505,7 +5505,7 @@
   "src/ui/friendLibrary.js"
  ],
  "En cours": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/ficheModel.js",
   "src/ui/forum.js",
   "src/ui/migration.js"
@@ -5950,8 +5950,8 @@
   "src/player/webaudio/controller.ts"
  ],
  "Essayer une autre source": [
-  "src/player/externalScreen.js",
-  "src/player/sessionFailover.js"
+  "src/player/externalScreen.ts",
+  "src/player/sessionFailover.ts"
  ],
  "Et maintenant ?": [
   "src/ui/pickDuel.js"
@@ -6140,10 +6140,10 @@
   "index.html",
   "src/player/cinemaView.ts",
   "src/player/clipView.ts",
-  "src/player/externalScreen.js",
+  "src/player/externalScreen.ts",
   "src/player/miniview.ts",
   "src/player/offlinePlay.ts",
-  "src/player/sessionFailover.js",
+  "src/player/sessionFailover.ts",
   "src/player/whoView.ts",
   "src/remote/phoneView.ts",
   "src/ui/admin-dialog.js",
@@ -6176,7 +6176,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Fermer la recherche": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Fermer la suggestion": [
   "src/ui/cloud-promo.js"
@@ -6189,7 +6189,7 @@
   "src/player/miniview.ts"
  ],
  "Fermer le panneau": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/partypanel.js"
  ],
  "Fermer le salon": [
@@ -6272,7 +6272,7 @@
   "src/ui/downloads.js"
  ],
  "Filler": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/ficheSections.js"
  ],
  "Filleuls": [
@@ -6497,7 +6497,7 @@
   "src/ui/admin/common.js"
  ],
  "Fond": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/settingsThemeEditor.ts"
  ],
  "Fond : {l}": [
@@ -6522,7 +6522,7 @@
   "src/player/castLogic.ts"
  ],
  "Format refusé par le navigateur : décodage par l’app…": [
-  "src/player/sessionFailover.js"
+  "src/player/sessionFailover.ts"
  ],
  "Format {badContainer} non pris en charge par ce navigateur": [
   "src/sources/webCompat.ts"
@@ -6808,7 +6808,7 @@
   "src/ui/forum.js"
  ],
  "Haut": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/remote/phoneView.ts"
  ],
  "Havoc": [
@@ -7016,7 +7016,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Image": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Image (PGS) : non pris en charge dans le navigateur": [
   "src/player/trackgroups.ts"
@@ -7031,7 +7031,7 @@
   "src/player/ui.js"
  ],
  "Image dans l’image automatique": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Image dans l’image indisponible ici": [
   "src/player/sessionActions.js"
@@ -7153,7 +7153,7 @@
   "src/ui/eveningsPane.js"
  ],
  "Impossible de charger les épisodes. Change de saison ou rouvre le panneau pour réessayer.": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Impossible de charger tes chaînes.": [
   "src/ui/channels/page.js"
@@ -7299,7 +7299,7 @@
   "src/player/sessionPicture.ts"
  ],
  "Indisponible pour cette source dans le navigateur : le son reste normal.": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Indisponible pour un fichier lu depuis cet appareil.": [
   "src/player/sessionActions.js"
@@ -7319,7 +7319,7 @@
   "src/ui/announcement-banner.js"
  ],
  "Infos": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/ui.js",
   "src/ui/fiche.js"
  ],
@@ -7589,7 +7589,7 @@
   "src/data/avatars.ts"
  ],
  "Jamais": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/socialProfileModel.js"
  ],
  "Jamais en mode cinéma": [
@@ -7606,7 +7606,7 @@
   "src/player/tracks.ts"
  ],
  "Jaune": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/avatar-studio.js"
  ],
  "Je cherche d’après ta description…": [
@@ -7734,7 +7734,7 @@
   "src/ui/auth-ui.js"
  ],
  "Karaoké": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Kaze": [
   "src/data/avatars.ts"
@@ -7901,7 +7901,7 @@
   "src/player/sessionPlay.js"
  ],
  "La source s’ouvre dans une autre application.": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "La suppression a échoué": [
   "src/ui/downloadBtn.js"
@@ -7940,7 +7940,7 @@
   "src/ui/settings-sources.js"
  ],
  "Lance la lecture : le décalage est cherché en comparant la parole aux sous-titres.": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Lance la tienne : choisis un titre, invite tes amis ou ouvre-la au public. Chacun lit avec sa propre source, vos lectures restent calées ensemble.": [
   "src/ui/parties.js"
@@ -8056,7 +8056,7 @@
   "src/sources/picker.ts"
  ],
  "Langues": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Langues audio": [
   "src/ui/fiche.js"
@@ -8196,7 +8196,7 @@
   "src/player/offlinePlay.ts"
  ],
  "Le floutage des scènes sensibles n’a pas pu démarrer.": [
-  "src/player/sessionSensitive.js"
+  "src/player/sessionSensitive.ts"
  ],
  "Le format vidéo de cette source ne peut pas être découpé sur cet appareil. Essaie une autre source.": [
   "src/player/clipView.ts"
@@ -8369,7 +8369,7 @@
   "src/ui/admin/users.js"
  ],
  "Le retour réduit la lecture en cours en miniature ; en pause, il ferme le lecteur.": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Le récap compte les films et les épisodes lus dans Laststream ce mois-là. Les titres seulement marqués « vu » n’y figurent pas.": [
   "src/ui/retro.js"
@@ -8503,7 +8503,7 @@
   "src/ui/settings.js"
  ],
  "Lecteur externe ({playerId})": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "Lecteur externe préféré": [
   "src/ui/settings.js"
@@ -8529,12 +8529,12 @@
  ],
  "Lecture": [
   "src/data/adminModel.ts",
-  "src/player/externalScreen.js",
+  "src/player/externalScreen.ts",
   "src/player/miniview.ts",
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/session.js",
   "src/player/sessionActions.js",
-  "src/player/sessionFailover.js",
+  "src/player/sessionFailover.ts",
   "src/player/sessionPlay.js",
   "src/player/ui.js",
   "src/remote/phoneView.ts",
@@ -8557,7 +8557,7 @@
   "src/ui/channels/ytWatch.ts"
  ],
  "Lecture dans {label}…": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "Lecture dans {left} s": [
   "src/ui/trailerPlay.js"
@@ -8624,7 +8624,7 @@
   "src/player/offlinePlay.ts"
  ],
  "Lecture impossible": [
-  "src/player/sessionFailover.js"
+  "src/player/sessionFailover.ts"
  ],
  "Lecture impossible : {v}.": [
   "src/ui/migration.js"
@@ -8981,7 +8981,7 @@
   "src/ui/addonConfig.js"
  ],
  "Lien copié": [
-  "src/player/externalScreen.js",
+  "src/player/externalScreen.ts",
   "src/ui/admin/account-drawer.js",
   "src/ui/ctxmenu.js",
   "src/ui/events.js",
@@ -9158,7 +9158,7 @@
   "src/player/offlinePlay.ts"
  ],
  "Lire en transcodage (toutes les pistes)": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Lire hors ligne": [
   "src/ui/downloadBtn.js"
@@ -9287,7 +9287,7 @@
   "src/data/avatars.ts"
  ],
  "Lueur": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Lumen": [
   "src/data/avatars.ts"
@@ -9532,7 +9532,7 @@
   "src/ui/stats.js"
  ],
  "Marquer comme non vu": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/ctxmenu.js"
  ],
  "Marquer comme non vu :": [
@@ -9545,8 +9545,8 @@
   "src/ui/channels/seenMarks.ts"
  ],
  "Marquer comme vu": [
-  "src/player/externalScreen.js",
-  "src/player/panels.js",
+  "src/player/externalScreen.ts",
+  "src/player/panels.ts",
   "src/ui/channels/seenMarks.ts",
   "src/ui/ctxmenu.js"
  ],
@@ -9563,7 +9563,7 @@
   "src/ui/watched.js"
  ],
  "Marquer la saison comme vue": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/fiche.js",
   "src/ui/watched.js"
  ],
@@ -9574,7 +9574,7 @@
   "src/ui/ctxmenu.js"
  ],
  "Marquer sur la barre": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Marquer toute la série comme non vue": [
   "src/ui/fiche.js"
@@ -9584,7 +9584,7 @@
  ],
  "Marquer un segment": [
   "src/player/markbar.ts",
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Marquer un segment (intro, récap, générique)": [
   "src/player/ui.js"
@@ -9596,7 +9596,7 @@
   "src/player/playbackSocial.ts"
  ],
  "Marqué comme vu": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "Marqué comme vu jusqu’à É": [
   "src/ui/watched.js"
@@ -10058,7 +10058,7 @@
   "src/ui/admin/pilotage.js"
  ],
  "Mode nuit": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Mode nuit indisponible pour cette source dans le navigateur": [
   "src/player/sessionActions.js"
@@ -10216,7 +10216,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Mono": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/tracks.ts"
  ],
  "Monstres": [
@@ -10478,7 +10478,7 @@
  ],
  "Non": [
   "src/party/lobbyModel.ts",
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Non défini ici : chaque compte garde son modèle, sinon {DEFAULT_MODEL}.": [
   "src/ui/admin/services.js"
@@ -10506,7 +10506,7 @@
   "src/player/sessionActions.js"
  ],
  "Normale": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Note": [
   "src/player/notesView.ts",
@@ -10766,7 +10766,7 @@
   "src/data/retro.ts"
  ],
  "Ombre": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "On continue": [
   "src/player/sessionTick.js"
@@ -10892,7 +10892,7 @@
   "src/ui/addonConfig.js"
  ],
  "Ouvrir dans {label}": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "Ouvrir la configuration": [
   "src/ui/settings-sources.js"
@@ -10991,7 +10991,7 @@
   "src/player/ui.js"
  ],
  "Par défaut": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/trackgroups.ts"
  ],
  "Par défaut, ta bibliothèque est privée. L’œil sur une affiche la rend visible par tes amis.": [
@@ -11310,7 +11310,7 @@
   "src/ui/ensembleTabs.js"
  ],
  "Pastille": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Patiente une minute, puis réessaie.": [
   "src/ui/foyer-join.js"
@@ -11366,7 +11366,7 @@
  ],
  "Personnages": [
   "src/data/avatars.ts",
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/whoView.ts",
   "src/ui/avatar-studio.js"
  ],
@@ -11551,7 +11551,7 @@
   "src/data/migration/plex.ts"
  ],
  "Plus": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/fiche.js"
  ],
  "Plus anciens": [
@@ -11634,7 +11634,7 @@
   "src/ui/homeAdd.ts"
  ],
  "Police": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Police des titres": [
   "src/ui/settingsThemeEditor.ts"
@@ -11666,7 +11666,7 @@
   "src/player/notesView.ts"
  ],
  "Position": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/ui.js",
   "src/remote/phoneView.ts",
   "src/ui/channels/ytWatch.ts",
@@ -11811,7 +11811,7 @@
   "src/ui/tvStatus.js"
  ],
  "Prochain non vu": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Prochain passage": [
   "src/ui/admin/platform.js"
@@ -12228,7 +12228,7 @@
   "src/player/whoView.ts"
  ],
  "Qui est à l’écran ? à la pause": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Qui peut m’écrire": [
   "src/ui/socialProfile.js"
@@ -12266,7 +12266,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Quitter le lecteur": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Quitter le mode TV": [
   "src/ui/channels/page.js"
@@ -12365,7 +12365,7 @@
   "src/ui/migration.js"
  ],
  "Rapprocher du bord": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Rattrape en replay": [
   "src/ui/tvHub.js"
@@ -12411,10 +12411,10 @@
  ],
  "Recherche de la meilleure source…": [
   "src/player/session.js",
-  "src/player/sessionFailover.js"
+  "src/player/sessionFailover.ts"
  ],
  "Recherche de sous-titres…": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Recherche de ta Freebox…": [
   "src/ui/settings-tv.js"
@@ -12482,7 +12482,7 @@
   "src/ui/friendLibrary.js"
  ],
  "Rechercher d’autres sous-titres": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Rechercher parmi les titres masqués": [
   "src/ui/hidden.js"
@@ -12770,10 +12770,10 @@
   "src/ui/syncTrakt.js"
  ],
  "Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Remplir": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Remux seul (aucune conversion)": [
   "src/player/engine.ts"
@@ -12862,7 +12862,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Reprise enregistrée à {position}": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "Repères": [
   "src/ui/stats.js"
@@ -12918,10 +12918,10 @@
   "src/party/lobbyModel.ts"
  ],
  "Retarder de 0,1 s": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Retarder de 1 s": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Retirer": [
   "src/ui/forum.js",
@@ -13030,7 +13030,7 @@
  ],
  "Retour": [
   "src/player/clipView.ts",
-  "src/player/externalScreen.js",
+  "src/player/externalScreen.ts",
   "src/remote/phoneView.ts",
   "src/ui/avatar-studio.js",
   "src/ui/fiche.js",
@@ -13370,7 +13370,7 @@
  ],
  "Récap": [
   "src/player/markbar.ts",
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/sessionChapters.ts",
   "src/player/ui.js",
   "src/ui/ficheSections.js"
@@ -13412,7 +13412,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Réduire en miniature en quittant": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Réduire le lecteur (I)": [
   "src/player/ui.js"
@@ -13429,7 +13429,7 @@
  ],
  "Réessayer": [
   "src/player/offlinePlay.ts",
-  "src/player/sessionFailover.js",
+  "src/player/sessionFailover.ts",
   "src/ui/addonCatalogPage.js",
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/common.js",
@@ -13488,7 +13488,7 @@
   "src/ui/syncTrakt.js"
  ],
  "Réglages": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/admin/system.js",
   "src/ui/home.js",
   "src/ui/settings.js",
@@ -13516,10 +13516,10 @@
   "src/ui/settings.js"
  ],
  "Régler dans Audio et sous-titres": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Réinitialiser": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/sources/picker.ts",
   "src/ui/friendLibrary.js",
   "src/ui/homeEdit.ts",
@@ -13780,7 +13780,7 @@
   "src/ui/addonCatalogPage.js"
  ],
  "Saison": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/addonFiche.js",
   "src/ui/fiche.js",
   "src/ui/partyCreate.js"
@@ -13816,10 +13816,10 @@
  ],
  "Saison {season}": [
   "src/player/native.ts",
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Saison {season} · {total} épisode{v} · {watchedCount} vu": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Saison {season} · épisode {episode}": [
   "src/ui/addonFiche.js"
@@ -13828,7 +13828,7 @@
   "src/ui/addonFiche.js"
  ],
  "Saison {v} →": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Saisons et prochain épisode.": [
   "src/ui/admin/services.js"
@@ -13904,7 +13904,7 @@
   "src/ui/settings.js"
  ],
  "Sans": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Sans connexion : le fichier est lu sur cet appareil.": [
   "src/ui/migration.js"
@@ -14004,10 +14004,10 @@
   "src/ui/scenes.ts"
  ],
  "Scène masquée": [
-  "src/player/sessionSensitive.js"
+  "src/player/sessionSensitive.ts"
  ],
  "Scène masquée : {reasons}": [
-  "src/player/sessionSensitive.js"
+  "src/player/sessionSensitive.ts"
  ],
  "Scène post-générique": [
   "src/player/sessionChapters.ts",
@@ -14116,7 +14116,7 @@
   "src/data/homeLayout.ts"
  ],
  "Serif": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Sert à choisir une source que ta connexion peut lire.": [
   "src/ui/settings.js"
@@ -14353,7 +14353,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Son": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/sessionActions.js"
  ],
  "Son DTS / TrueHD décodé par l’app : le TrueHD peut rester muet": [
@@ -14440,7 +14440,7 @@
   "src/ui/homeEditorial.js"
  ],
  "Source": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/sessionState.ts",
   "src/ui/settings-sources.js",
   "src/ui/tv.js",
@@ -14485,7 +14485,7 @@
   "src/party/subtitles.ts",
   "src/player/engines.js",
   "src/player/extsubs.ts",
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/shell.ts",
   "src/player/trackgroups.ts",
   "src/player/tracks.ts",
@@ -14695,7 +14695,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Style des sous-titres": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Stéréo": [
   "src/player/tracks.ts"
@@ -14934,19 +14934,19 @@
   "src/ui/syncTrakt.js"
  ],
  "Synchronisation": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Synchronisation automatique indisponible pour ce flux.": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Synchroniser automatiquement": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Synchroniser maintenant": [
   "src/ui/syncTrakt.js"
  ],
  "Synchronisé avec ce fichier": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/trackgroups.ts"
  ],
  "Synchronisés": [
@@ -15217,7 +15217,7 @@
   "src/ui/socialProfile.js"
  ],
  "Taille": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/sessionActions.js",
   "src/sources/rank.ts",
   "src/ui/admin/platform.js"
@@ -15333,7 +15333,7 @@
   "src/ui/partypanel.js"
  ],
  "Terminer maintenant": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Terminer pour tous": [
   "src/ui/partypanel.js"
@@ -15820,7 +15820,7 @@
  ],
  "Toujours": [
   "src/party/lobbyModel.ts",
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Toujours (réglage du profil)": [
   "src/player/cinemaView.ts"
@@ -16008,7 +16008,7 @@
   "src/ui/admin/system.js"
  ],
  "Traduction dessous": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Trafic et erreurs · {name}": [
   "src/ui/admin/pilotage.js"
@@ -16650,7 +16650,7 @@
   "src/ui/admin/services.js"
  ],
  "Une couleur chacun": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Une date, un film, et tout le monde lance la lecture en même temps.": [
   "src/ui/forum.js"
@@ -16956,7 +16956,7 @@
   "src/player/sessionTracks.js"
  ],
  "Vitesse de lecture": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Voir": [
   "src/ui/downloadBtn.js"
@@ -17706,7 +17706,7 @@
   "src/ui/downloads.js"
  ],
  "hors langue du salon": [
-  "src/player/sessionFailover.js"
+  "src/player/sessionFailover.ts"
  ],
  "hors ligne": [
   "src/ui/remoteDialog.js"
@@ -17780,7 +17780,7 @@
   "src/ui/foyer-join.js"
  ],
  "la playlist": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "lastAddon a répondu HTTP {status}": [
   "src/ui/ctxmenu.js"
@@ -17822,7 +17822,7 @@
   "src/player/sessionPlay.js"
  ],
  "le lecteur par défaut": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "le serveur de streaming a refusé la session ({status})": [
   "src/player/sessionPlay.js"
@@ -17907,7 +17907,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "monstre": [
-  "src/player/sessionSensitive.js"
+  "src/player/sessionSensitive.ts"
  ],
  "mpv (application Android)": [
   "src/player/engine.ts"
@@ -17919,7 +17919,7 @@
   "src/ui/admin/pilotage.js"
  ],
  "ne correspond à « {query} »": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "ne vient pas": [
   "src/ui/eveningCard.js"
@@ -17946,7 +17946,7 @@
   "src/ui/retro.js"
  ],
  "nudité": [
-  "src/player/sessionSensitive.js"
+  "src/player/sessionSensitive.ts"
  ],
  "néerlandais": [
   "src/player/langPolicy.ts"
@@ -18067,7 +18067,7 @@
   "src/ui/migrationReport.js"
  ],
  "sang": [
-  "src/player/sessionSensitive.js"
+  "src/player/sessionSensitive.ts"
  ],
  "sans adresse": [
   "src/ui/settings-sources.js"
@@ -18088,7 +18088,7 @@
   "src/ui/scenes.ts"
  ],
  "scène suggestive": [
-  "src/player/sessionSensitive.js"
+  "src/player/sessionSensitive.ts"
  ],
  "septembre": [
   "src/ui/retro.js"
@@ -18217,7 +18217,7 @@
   "src/ui/ctxmenu.js"
  ],
  "trop lente à démarrer": [
-  "src/player/sessionFailover.js"
+  "src/player/sessionFailover.ts"
  ],
  "trop long ({v} s)": [
   "src/player/race.ts"
@@ -18249,7 +18249,7 @@
   "src/ui/socialConvModel.js"
  ],
  "une autre application": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "validé": [
   "src/ui/invites.js"
@@ -18615,7 +18615,7 @@
   "src/player/whoView.ts"
  ],
  "{name}, voir sa filmographie": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/whoView.ts"
  ],
  "{name}, {role}, ressemblance {pct} %": [
@@ -18868,7 +18868,7 @@
   "src/ui/admin/pilotage.js"
  ],
  "{playerId} n’est peut-être pas installé.": [
-  "src/player/externalScreen.js"
+  "src/player/externalScreen.ts"
  ],
  "{prefix} · choisis ton montant": [
   "src/ui/subscribe-ui.js"
@@ -18898,7 +18898,7 @@
   "src/ui/admin/platform.js"
  ],
  "{runtime} min": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "{r} demande à rejoindre ta watch party": [
   "src/ui/socialSidebar.js"
@@ -19356,7 +19356,7 @@
   "src/ui/eveningsPane.js"
  ],
  "À venir · {airDate}": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "À voir": [
   "src/data/migration/types.ts"
@@ -19449,7 +19449,7 @@
   "src/ui/socialProfile.js"
  ],
  "Éloigner du bord": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "Éléments": [
   "src/ui/admin/pilotage.js",
@@ -19507,12 +19507,12 @@
   "src/ui/ficheSections.js"
  ],
  "Épisode {episode}": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/ui/addonFiche.js",
   "src/ui/shows.js"
  ],
  "Épisodes": [
-  "src/player/panels.js",
+  "src/player/panels.ts",
   "src/player/ui.js",
   "src/ui/addonFiche.js",
   "src/ui/fiche.js"
@@ -19674,7 +19674,7 @@
   "src/ui/admin/common.js"
  ],
  "← Saison {v}": [
-  "src/player/panels.js"
+  "src/player/panels.ts"
  ],
  "−1 invitation": [
   "src/ui/admin/users.js"

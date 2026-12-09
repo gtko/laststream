@@ -1,6 +1,6 @@
 /* Session de lecture : s'ouvre tout de suite (écran de chargement), cherche et choisit la source à l'intérieur du lecteur,
  * choisit le moteur, suit la progression, saute les génériques, bascule sur une autre copie en cas d'échec, gère pistes
- * audio, sous-titres (calage compris), épisodes. L'interface est dans ui.js et panels.js. */
+ * audio, sous-titres (calage compris), épisodes. L'interface est dans ui.js et panels.ts. */
 import { isDemo } from '../data/demo';
 import { DEMO_FREE_ONLY_MSG, demoFilmFor, demoMediaUrl } from '../data/demoMedia';
 import { getBase } from '../data/config';
@@ -26,7 +26,7 @@ import { debrid } from '../sources/debridClient';
 import { partyBridge } from '../party/bridge';
 import { LANG_WAIT_MS, bestSource, choiceReason, chooseSource, languageChanged, languageFallbackNotice, roomLangOf, sourceLabel } from '../party/sourceChoice';
 import { notYetAiredMessage, showSourcesPanel } from './sessionActions.js';
-import { switchToView, withoutBad } from './sessionFailover.js';
+import { switchToView, withoutBad } from './sessionFailover';
 import { pollMoreSources, syncNative } from './sessionNative';
 import { continueWith, initSession, loaderExtra } from './sessionOpen.js';
 import { partyAdapter } from './sessionSocial.js';

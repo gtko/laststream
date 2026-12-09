@@ -8,7 +8,7 @@ import { autoPicture, effectivePicture, mpvPicture, pictureChoice, pictureLabel,
 import { shellHasPictures } from './shell';
 import { S } from './sessionState';
 import { esc } from '../ui/util.js';
-import { field, seg } from './panels.js';
+import { field, seg } from './panels';
 import { t } from '../i18n';
 import type { PictureChoice, PictureProfile } from './picture';
 import type { PlayerSession, PlayerUI } from './sessionTypes';

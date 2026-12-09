@@ -7,7 +7,7 @@ import { setOpenState } from '../ui/disclosure.js';
 import { LI } from './icons';
 import { feedbackAvailable, noteError } from '../data/feedback';
 import { clampTooltip } from './thumbs';
-import { episodesHtml, head, infoHtml, settingsHtml, tracksHtml } from './panels.js';
+import { episodesHtml, head, infoHtml, settingsHtml, tracksHtml } from './panels';
 import { bindEpisodeFold } from './epfold';
 import { formatClock } from './progress';
 import { skipLabel } from './skip';
@@ -399,7 +399,7 @@ export function createPlayerUI(h) {
   vs.addEventListener('input', () => h.setVolume(Number(vs.value) / 100));
   vs.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) e.stopPropagation(); });
 
-  // ---------- Panneaux (HTML dans panels.js) ----------
+  // ---------- Panneaux (HTML dans panels.ts) ----------
   const focusKeyOf = (el) => (el.dataset ? [el.dataset.act, el.dataset.id, el.dataset.key, el.dataset.val, el.dataset.by, el.dataset.rate, el.dataset.season, el.dataset.episode, el.tagName === 'SELECT' || el.tagName === 'INPUT' ? el.tagName : '', el.dataset.kind, el.dataset.seen].join('|') : '');
 
   function renderPanel() {
