@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.172 – 2026-12-09
+
+- Floutage des scènes sensibles : publier enfin le modèle (#219) — @gtko
+
 ## v1.0.171 – 2026-12-09
 
 - Date prévue des doublages par recherche web (Gemini + Google) (#218) — @gtko
