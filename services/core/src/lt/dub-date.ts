@@ -50,7 +50,7 @@ const SYSTEM =
 interface Episode { season: number; episode: number; airDate: string; name: string }
 interface Request { id: string; lang: string; title: string; originalTitle: string; episodes: Episode[] }
 
-export interface DubDate { season: number; episode: number; date: string; sure: boolean }
+interface DubDate { season: number; episode: number; date: string; sure: boolean }
 export interface DubDateAnswer { ok: boolean; episodes: DubDate[]; platform: string; source: string; note: string; model: string }
 
 const text = (value: unknown, max: number): string => (typeof value === 'string' ? plainText(value.replace(/[*_#`]/g, '')).slice(0, max) : '');
