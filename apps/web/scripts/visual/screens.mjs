@@ -49,6 +49,7 @@ export const SCREENS = [
   { id: 'explorer', hash: '#/discover', route: 'discover', ready: '#detail h1' },
   { id: 'calendrier', hash: '#/calendar', route: 'calendar', ready: '#detail h1', viewports: ['desktop', 'mobile'] },
   { id: 'choisir', hash: '#/choisir', route: 'pick', ready: '#detail h1', viewports: ['desktop', 'mobile'] },
+  { id: 'scenes-cultes', hash: '#/scenes', route: 'scenes', ready: '#detail h1', viewports: ['desktop', 'mobile'] },
   { id: 'telechargements', hash: '#/downloads', route: 'downloads', ready: '#detail h1', viewports: ['desktop'] },
   // Autres pages, au format bureau seulement (temps de CI) : la mise en page commune est déjà couverte sur mobile et TV.
   ...[
