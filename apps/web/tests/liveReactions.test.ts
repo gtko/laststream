@@ -26,7 +26,7 @@ vi.mock('../src/data/socialV3Api', () => ({ getHeatmap: () => new Promise(() => 
 vi.mock('../src/relay/sourceUrl', () => ({ relayableUrl: vi.fn() }));
 vi.mock('../src/data/presenceV2', () => ({ setPresenceMedia: vi.fn() }));
 vi.mock('../src/ui/socialHooks.js', () => ({ openShareDialog: vi.fn() }));
-vi.mock('../src/player/sessionActions.js', () => ({ seekTo: vi.fn() }));
+vi.mock('../src/player/sessionActions', () => ({ seekTo: vi.fn() }));
 vi.mock('../src/player/sessionClip', () => ({ canClip: () => false, openClip: vi.fn() }));
 vi.mock('../src/player/sessionPlay', () => ({ resolveMedia: vi.fn() }));
 vi.mock('../src/player/sessionTracks', () => ({ allSubtitleTracks: () => [] }));

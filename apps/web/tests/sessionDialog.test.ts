@@ -7,7 +7,7 @@ const tracks = vi.hoisted(() => ({
 }));
 vi.mock('../src/player/sessionTracks', () => ({ allSubtitleTracks: () => tracks.list, ensureExternalSubs: tracks.ensureExternalSubs }));
 const seekTo = vi.hoisted(() => vi.fn());
-vi.mock('../src/player/sessionActions.js', () => ({ seekTo }));
+vi.mock('../src/player/sessionActions', () => ({ seekTo }));
 vi.mock('../src/player/server', async (orig) => ({ ...(await orig<typeof import('../src/player/server')>()), serverAlive: async () => false }));
 
 const { S } = await import('../src/player/sessionState');

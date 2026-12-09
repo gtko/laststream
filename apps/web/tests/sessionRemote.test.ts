@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const actions = { onAction: vi.fn(), seekTo: vi.fn() };
-vi.mock('../src/player/sessionActions.js', () => actions);
+vi.mock('../src/player/sessionActions', () => actions);
 vi.mock('../src/player/sessionTracks', () => ({
   allSubtitleTracks: () => [{ id: 3, label: 'Français', selected: true }, { id: 4, lang: 'en' }],
 }));

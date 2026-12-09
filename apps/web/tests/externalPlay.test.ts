@@ -51,7 +51,7 @@ const { saveProgress, stopTicks } = await import('../src/player/sessionTick');
 const { fetchProbe } = await import('../src/player/server');
 const { chooseEngine } = await import('../src/player/engine');
 const { closePlayer } = await import('../src/player/session.js');
-const { onKey, seekTo, togglePlay } = await import('../src/player/sessionActions.js');
+const { onKey, seekTo, togglePlay } = await import('../src/player/sessionActions');
 const { NOTE_NOT_EXTERNAL } = await import('../src/player/externalScreen');
 
 const STREAM_URL = 'https://addon.test/stream/anime/fk%3A123.json';
