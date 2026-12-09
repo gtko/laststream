@@ -957,7 +957,6 @@
     "apps/web/src/player/shellEnv.ts",
     "apps/web/src/player/whoChars.js",
     "apps/web/src/relay/stats.ts",
-    "apps/web/src/remote/screen.ts",
     "apps/web/src/sensitive/model.ts",
     "apps/web/src/sensitive/worker.ts",
     "apps/web/src/sources/debrid/hosts.ts",

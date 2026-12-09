@@ -14,6 +14,7 @@ import { goBack } from '../ui/router.js';
 import { state } from '../ui/state.js';
 import { CLOSE, SCREEN_KEY, pairUrl, readPair, writePair, type StoredPair } from './link';
 import { spatialMove } from './spatial';
+import { showRemoteFocus, withVisibleFocus } from './visibleFocus';
 import { t } from '../i18n';
 
 export interface RemotePhone { rid: string; name: string; online: boolean }
@@ -235,7 +236,7 @@ const KEYS: Record<string, string> = { up: 'ArrowUp', down: 'ArrowDown', left: '
 function press(key: string): boolean {
   const target = document.activeElement instanceof HTMLElement ? document.activeElement : document.body;
   const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, composed: true });
-  target.dispatchEvent(ev);
+  withVisibleFocus(() => target.dispatchEvent(ev));
   return ev.defaultPrevented || document.activeElement !== target;
 }
 
@@ -292,5 +293,6 @@ async function execute(c: Command): Promise<void> {
     case 'search': await searchFor(typeof c.q === 'string' ? c.q : ''); break;
     default: break;
   }
+  showRemoteFocus();
   publishSoon();
 }
