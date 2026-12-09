@@ -11,8 +11,9 @@
 .tvh-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #ff8a6b; }
 
 /* À la une : image à gauche, infos à droite */
-.tvh-hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); margin: 0 var(--gutter); border-radius: 22px; overflow: hidden; background: var(--surface); border: 1px solid var(--line-2); min-height: 340px; }
-.tvh-hero-media { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); min-height: 260px; }
+.tvh-hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); margin: 0 var(--gutter); border-radius: 22px; overflow: hidden; background: var(--surface); border: 1px solid var(--line-2); align-items: stretch; }
+/* Le cadre suit le format 16:9 des chaînes : la hauteur de la carte vient de l'image, plus de bandes noires sur les côtés. */
+.tvh-hero-media { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); aspect-ratio: 16 / 9; }
 .tvh-hero-media > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tvh-blur { object-fit: cover; filter: blur(26px) saturate(1.2); transform: scale(1.2); opacity: 0.6; }
 .tvh-fit { object-fit: contain; }
@@ -49,7 +50,8 @@
 .tvh-row.tvh-gal { padding-inline-end: var(--gutter); }
 
 /* Aperçu vivant de la une : la vidéo recouvre l'image une fois qu'elle joue */
-.tvh-live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--shade); opacity: 0; transition: opacity 0.6s ease; }
+/* cover : si le texte rend la carte plus haute que 16:9 (écran étroit), l'image est à peine rognée au lieu de bandes noires. */
+.tvh-live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--shade); opacity: 0; transition: opacity 0.6s ease; }
 .tvh-live.is-on { opacity: 1; }
 .tvh-hero-media .t-badge, .tvh-hero-chan { z-index: 2; }
 
@@ -60,7 +62,6 @@
 @media (max-width: 900px) {
   .tvh { padding-top: 84px; gap: 28px; }
   .tvh-hero { grid-template-columns: 1fr; margin: 0 16px; }
-  .tvh-hero-media { aspect-ratio: 16 / 9; min-height: 0; }
   .tvh-hero-body { padding: 22px 20px 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .tvh-chip, .tvh-chip:hover { transition: none; transform: none; } }
