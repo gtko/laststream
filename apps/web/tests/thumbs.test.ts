@@ -1,4 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+const hlsMade: Array<{ handlers: Map<string, (e: unknown, d: unknown) => void>; loadSource: ReturnType<typeof vi.fn>; audioTrack: number }> = [];
+vi.mock('hls.js', () => {
+  class FakeHls {
+    static isSupported = () => true;
+    static Events = { ERROR: 'error', MANIFEST_PARSED: 'manifest' };
+    handlers = new Map<string, (e: unknown, d: unknown) => void>();
+    loadSource = vi.fn();
+    attachMedia = vi.fn();
+    destroy = vi.fn();
+    audioTrack = 0;
+    constructor() { hlsMade.push(this); }
+    on(ev: string, fn: (e: unknown, d: unknown) => void) { this.handlers.set(ev, fn); }
+  }
+  return { default: FakeHls };
+});
 import { bucketOf, bucketTime, CACHE_FRAMES, clampTooltip, FrameCache, IDLE_TEARDOWN_MS, MIN_SEEK_INTERVAL_MS, REST_MS, shouldSeek, thumbsAllowed, thumbSize, thumbSource, THUMB_HLS_WIDTH } from '../src/player/thumbs';
 
 describe('aperçu sur la barre : seaux et cache', () => {
@@ -159,6 +174,21 @@ describe('Thumbs : débounce, annulation, masquage', () => {
 
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); document.querySelectorAll('video').forEach((v) => v.remove()); });
+
+  it('source HLS : aperçu par hls.js, abandonné après une erreur fatale', async () => {
+    const { Thumbs } = await import('../src/player/thumbview');
+    const canvas = document.createElement('canvas');
+    (canvas as any).getContext = () => ({ drawImage: () => {} });
+    const t = new Thumbs(canvas, { allowed: () => true, duration: () => 1400, source: async () => ({ url: 'http://x/a.m3u8', hls: true }) });
+    t.request(100);
+    await vi.advanceTimersByTimeAsync(600);
+    const h = hlsMade.at(-1)!;
+    expect(h.loadSource).toHaveBeenCalledWith('http://x/a.m3u8');
+    h.handlers.get('manifest')!(null, null);
+    expect(h.audioTrack).toBe(-1);
+    h.handlers.get('error')!(null, { fatal: true });
+    expect(t.dead).toBe(true);
+  });
 
   it('pas de vignette sans image', async () => {
     const { t, canvas } = await make();
