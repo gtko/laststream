@@ -201,7 +201,7 @@ describe('Thumbs : débounce, annulation, masquage', () => {
     await vi.advanceTimersByTimeAsync(200);
     expect(document.querySelectorAll('video')).toHaveLength(0);
     expect(t.video).toBeNull();
-    expect(t.idleTimer).toBeNull();
+    expect(t.idleTimer).toBeUndefined();
     t.request(400);
     await vi.advanceTimersByTimeAsync(600);
     expect(document.querySelectorAll('video')).toHaveLength(1);
