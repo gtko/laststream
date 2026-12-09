@@ -1908,6 +1908,9 @@
  "Aucune table.": [
   "src/ui/admin/platform.js"
  ],
+ "Aucune vidéo YouTube trouvée dans ce fichier.": [
+  "src/ui/channels/seenMarks.ts"
+ ],
  "Aucune vidéo mise de côté : touche l’horloge d’une vidéo pour la garder ici.": [
   "src/ui/channels/streaming.js"
  ],
@@ -4516,6 +4519,9 @@
  "Dans la même veine": [
   "src/ui/pickDuel.js"
  ],
+ "Dans le même export, choisis historique/watch-history (JSON ou HTML) : les vidéos que tu as vues sur YouTube sont cochées « Vu », sur tous tes appareils.": [
+  "src/ui/channels/page.js"
+ ],
  "Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.": [
   "src/ui/sourceCatalog.js"
  ],
@@ -7051,6 +7057,9 @@
  "Importer mes abonnements YouTube": [
   "src/ui/channels/page.js"
  ],
+ "Importer mon historique YouTube": [
+  "src/ui/channels/page.js"
+ ],
  "Importer un fichier": [
   "src/ui/settings-tv.js"
  ],
@@ -7121,7 +7130,8 @@
   "src/ui/socialSidebar.js"
  ],
  "Impossible de lire ce fichier.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.js",
+  "src/ui/channels/seenMarks.ts"
  ],
  "Impossible de lire la configuration enregistrée (serveur injoignable ou clé de chiffrement différente).": [
   "src/ui/settings.js"
@@ -7164,6 +7174,9 @@
  ],
  "Impossible d’ajouter à ta liste.": [
   "src/ui/socialConvThread.js"
+ ],
+ "Impossible d’enregistrer cette vidéo comme vue.": [
+  "src/ui/channels/seenMarks.ts"
  ],
  "Impossible d’obtenir le fichier pour le moment.": [
   "src/downloads/viewModel.ts"
@@ -9455,9 +9468,13 @@
  "Marquer comme non vu : É": [
   "src/ui/watched.js"
  ],
+ "Marquer comme pas vu": [
+  "src/ui/channels/seenMarks.ts"
+ ],
  "Marquer comme vu": [
   "src/player/externalScreen.js",
   "src/player/panels.js",
+  "src/ui/channels/seenMarks.ts",
   "src/ui/ctxmenu.js"
  ],
  "Marquer comme vu :": [
@@ -9513,6 +9530,12 @@
  ],
  "Marqué « abandonné » sur Simkl": [
   "src/data/migration/simkl.ts"
+ ],
+ "Marquée comme pas vue": [
+  "src/ui/channels/seenMarks.ts"
+ ],
+ "Marquée comme vue": [
+  "src/ui/channels/seenMarks.ts"
  ],
  "Masquage": [
   "src/ui/settings.js"
@@ -16646,6 +16669,9 @@
  "VP9 · codec vidéo libre": [
   "src/sources/badges.ts"
  ],
+ "VU": [
+  "src/ui/channels/seenMarks.ts"
+ ],
  "Valable 14 jours après l’envoi · révocable · le billet revient si personne ne l’utilise": [
   "src/ui/invites.js"
  ],
@@ -18665,6 +18691,9 @@
  ],
  "{n} vidéos": [
   "src/ui/channels/streaming.js"
+ ],
+ "{n} vidéos marquées comme vues.": [
+  "src/ui/channels/seenMarks.ts"
  ],
  "{n} visage incertain\u0005{n} visages incertains": [
   "src/player/whoView.ts"

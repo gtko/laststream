@@ -974,7 +974,6 @@
     "apps/web/src/ui/admin/users.js",
     "apps/web/src/ui/admin/view-state.js",
     "apps/web/src/ui/avatar-picker.js",
-    "apps/web/src/ui/channels/cards.js",
     "apps/web/src/ui/channels/homeRows.js",
     "apps/web/src/ui/channels/laterRow.js",
     "apps/web/src/ui/channels/page.js",
