@@ -204,6 +204,9 @@ describe('branchement des entrées : menu du profil, onglet mobile, route', () =
     const { auth } = await import('../src/data/auth');
     expect(tabHref('Stats')).toBe('#/stats');
     expect(tabData('Stats')).toBe(' data-go');
+    // L'ancien onglet « Découvrir » mène à la Recherche (qui contient Découvrir et les Collections).
+    expect(tabHref('Rechercher')).toBe('#/search');
+    expect(tabData('Rechercher')).toBe(' data-go');
     auth.status = 'ready';
     auth.profile = KID as unknown as typeof auth.profile;
     expect(tabHref('Stats')).toBe('#/');

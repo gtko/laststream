@@ -169,3 +169,13 @@
 .srch-ai-offer { display: flex; }
 .srch-ai-offer-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 8px; }
 .srch-none .srch-ai-offer { justify-content: flex-start; margin-top: 16px; }
+
+/* Champ vide : Sélections, Collections et filtres libres (ui/searchExplore.ts, ex-pages Découvrir et Collections).
+ * Le corps de la recherche a déjà sa marge : les blocs des collections perdent la leur. */
+.srch-explore { margin-top: 14px; }
+.srch-explore .ct-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 17vw, 240px), 1fr)); padding-inline: 0; }
+.srch-explore .ct-tools, .srch-explore .dc-form, .srch-explore .ct-sec > .row-title, .srch-explore .ct-sec > .cf-count, .srch-explore .dc-form + .cf-count { padding-inline: 0; }
+.srch-explore .ct-hub { padding-bottom: 12px; }
+.srch-explore .ct-credit { padding-inline: 0; }
+.srch-cols .row { padding-bottom: 14px; }
+.srch-explore .dc-grid { padding-inline: 0; }

@@ -18,7 +18,8 @@ const TOP_DROP = '.topbar [data-drop]';
 const menuLink = (href, attrs, icon, label) =>
   '<a href="' + href + '"' + attrs + '>' + ICON[icon] + '<span>' + label + '</span></a>';
 
-/** Menu principal : [identifiant, adresse, attributs du lien, icône, libellé]. Les services de streaming restent dans Collections.
+/** Menu principal : [identifiant, adresse, attributs du lien, icône, libellé].
+ * Collections et Découvrir vivent dans la Recherche (vide) et sur l'accueil ; « Choisir pour moi » est le bouton « Ce soir ? ».
  * « TV » regroupe le direct, le guide, la soirée, le replay et les émissions ; « Streaming » les chaînes YouTube et Twitch
  * (seulement avec le flag « youtube-twitch »). */
 const NAV_TV = ['tv', '#/tele', ' data-go', 'play', tr('TV')];
@@ -47,9 +48,6 @@ function exploreMenuHTML(idSuffix, current, social) {
     (social ? [...mainNav(), ENSEMBLE_NAV] : mainNav()).map(([id, href, attrs, icon, label]) => '<li>' + menuLink(href, attrs + currentAttrs(id, current), icon, label) + '</li>').join('') + '</ul>';
   const main = '<ul class="nav-pop-list">' +
     '<li>' + menuLink('#/library', ' data-libnav', 'list', tr('Ma liste')) + '</li>' +
-    '<li>' + menuLink('#/collections', ' data-go', 'grid', tr('Collections')) + '</li>' +
-    '<li>' + menuLink('#/discover', ' data-go', 'compass', tr('Découvrir')) + '</li>' +
-    '<li>' + menuLink('#/choisir', ' data-go', 'star', tr('Choisir pour moi')) + '</li>' +
     '<li>' + menuLink('#/calendar', ' data-calnav', 'calendar', tr('Calendrier')) + '</li>' +
     (social && hasCommunity() ? '<li>' + menuLink('#/forum', ' data-go' + currentAttrs('forum', current), 'forum', tr('Forum')) + '</li>' : '') + '</ul>';
   return '<div class="nav-drop" data-drop>' +
@@ -71,6 +69,10 @@ export function mainNavHTML({ current = '', idSuffix = '', social = false } = {}
     '<a href="' + href + '"' + attrs + ' class="nav-wide' + (id === current ? ' is-current' : '') + '"' + currentAttrs(id, current) + '>' + label + '</a>').join('') +
     ens + exploreMenuHTML(idSuffix, current, social);
 }
+
+/** Bouton « Ce soir ? » (#/choisir) : un titre proposé tout de suite. Libellé masqué sur les écrans étroits (icône seule). */
+const tonightButtonHTML = () =>
+  '<a href="#/choisir" data-go class="nav-tonight" aria-label="' + tr('Ce soir ? Choisir pour moi') + '">' + ICON.dice + '<span>' + tr('Ce soir ?') + '</span></a>';
 
 /**
  * Recherche (loupe, ou champ fourni par `search` : page Recherche), Amis (si social), puis l'avatar qui ouvre le menu du profil.
@@ -96,7 +98,7 @@ export function topActionsHTML({ kid = false, social = false, server = false, ow
     server && !isProfileLocked() ? '<button type="button" class="nav-pop-item" data-nav-switch>' + ICON.switch + '<span>' + tr('Changer de profil') + '</span></button>' : '',
     server && !kid ? '<button type="button" class="nav-pop-item" data-nav-logout>' + ICON.logout + '<span>' + tr('Se déconnecter') + '</span></button>' : '',
   ].join('');
-  return '<div class="top-actions">' +
+  return '<div class="top-actions">' + (kid || search ? '' : tonightButtonHTML()) +
     (search || '<button type="button" class="icon-btn" data-search aria-label="' + tr('Rechercher') + '">' + ICON.search + '</button>') +
     (kid ? '' : downloadsNavHTML()) +
     (social ? friendsButtonHTML('icon-btn') : '') +

@@ -57,12 +57,22 @@ describe('barre du haut : liens', () => {
     expect($('.brand').getAttribute('href')).toBe('#/');
   });
 
-  it('menu Explorer : Ma liste, Collections, Découvrir, Choisir pour moi, Calendrier ; plus de Services (Scènes cultes passe dans le menu principal)', () => {
+  it('menu Explorer : Ma liste, Calendrier ; Collections, Découvrir et Choisir pour moi n’y sont plus (Scènes cultes passe dans le menu principal)', () => {
     const items = labels('#nav-explore .nav-pop-list:not(.nav-pop-compact) a');
-    expect(items).toEqual(['Ma liste', 'Collections', 'Découvrir', 'Choisir pour moi', 'Calendrier']);
+    expect(items).toEqual(['Ma liste', 'Calendrier']);
     expect(items).not.toContain('Services');
-    expect($$('#nav-explore .nav-pop-list:not(.nav-pop-compact) svg')).toHaveLength(5);
+    expect($$('#nav-explore .nav-pop-list:not(.nav-pop-compact) svg')).toHaveLength(2);
     expect($('#nav-explore [href="#/services"]')).toBeNull();
+  });
+
+  it('bouton « Ce soir ? » vers #/choisir, avant la loupe ; absent de la barre de recherche', async () => {
+    const btn = $('.top-actions .nav-tonight');
+    expect(btn.getAttribute('href')).toBe('#/choisir');
+    expect(btn.textContent).toBe('Ce soir ?');
+    expect(btn.getAttribute('aria-label')).toBe('Ce soir ? Choisir pour moi');
+    expect(btn.nextElementSibling!.matches('[data-search]')).toBe(true);
+    const { topActionsHTML } = await import('../src/ui/topnav.js');
+    expect(topActionsHTML({ search: '<input>' })).not.toContain('nav-tonight');
   });
 
   it('les entrées principales restent accessibles dans Explorer pour les écrans étroits', () => {
@@ -248,6 +258,7 @@ describe('profil enfant', () => {
     expect(text).not.toContain('Calendrier');
     expect(text).not.toContain('Collections');
     expect(text).not.toContain('Documentaires');
+    expect($('.nav-tonight')).toBeNull();
   });
 });
 

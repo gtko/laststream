@@ -56,7 +56,7 @@ const message = (text) => '<p class="row-msg" role="status">' + esc(text) + '</p
 
 /** Action « Créer une watch party » : point d'entrée unique (la fenêtre de proposition avec recherche la remplacera, ODY-173). */
 export function openCreateParty() {
-  try { location.hash = '#/discover'; } catch (_) { /* adresse inchangée */ }
+  try { location.hash = '#/search'; } catch (_) { /* adresse inchangée */ }
   toast(tr('Choisis un titre, puis clique sur Watch party sur sa fiche.'));
 }
 

@@ -166,3 +166,28 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
   .pk-card, .pk-duel-card, .pk-mood, .pk-mode { transition: none; }
   .pk-live-dot, .pk-card-sk, .pk-match-in { animation: none; }
 }
+
+/* ---------- « Ce soir ? » : titre proposé ---------- */
+.pk-page #pk-tn, .pk-page #pk-len, .pk-page #pk-modes { padding: 0 var(--gutter); }
+.pk-note { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
+.pk-note:empty { display: none; }
+.pk-tn-host { margin-top: 24px; }
+.pk-tn {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); max-height: 460px; border-radius: 20px; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line-2);
+}
+.pk-tn-media { display: block; min-height: 300px; overflow: hidden; background: var(--surface-2); }
+.pk-tn-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pk-tn-body { display: flex; flex-direction: column; gap: 12px; padding: 26px; min-width: 0; }
+.pk-tn-eyebrow { margin: 0; color: var(--accent); font-weight: 800; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+.pk-tn-title { margin: 0; font-family: var(--ff-title); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.1; }
+.pk-tn-title a { color: inherit; }
+.pk-tn-meta { margin: 0; color: var(--muted); font-size: 15px; }
+.pk-tn-ov { margin: 0; color: var(--text); font-size: 15px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.pk-tn-actions { margin-top: auto; padding-top: 6px; }
+.pk-tn-sk .pk-tn-media { border-radius: 0; }
+@media (max-width: 760px) {
+  .pk-tn { grid-template-columns: 1fr; max-height: none; }
+  .pk-tn-media { min-height: 0; aspect-ratio: 16 / 9; }
+  .pk-tn-body { padding: 18px; }
+}

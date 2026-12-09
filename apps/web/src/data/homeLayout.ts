@@ -15,6 +15,7 @@ import { t as tr } from '../i18n';
 export const BLOCKS = [
   { id: 'cont', slot: 'cont-slot', label: tr('Reprendre la lecture'), kind: tr('Tes lectures en cours') },
   { id: 'scenes', slot: 'scenes-slot', label: tr('Scènes cultes du jour'), kind: tr('Une réplique, une minute') },
+  { id: 'pick', slot: 'pick-slot', label: tr('Pas d’idée pour ce soir ?'), kind: tr('Choisir pour moi') },
   { id: 'later', slot: 'later-slot', label: tr('À regarder plus tard'), kind: tr('Ta liste') },
   { id: 'chan', slot: 'chan-slot', label: tr('Tes chaînes'), kind: tr('YouTube et Twitch') },
   { id: 'social', slot: 'social-slot', label: tr('Tes amis regardent'), kind: tr('Ensemble') },

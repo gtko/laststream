@@ -119,6 +119,28 @@ export function searchCatalog(cat: Catalog, o: { category?: string; query?: stri
   return out;
 }
 
+/**
+ * Dossiers dont le nom (ou une source) contient la recherche, pour la rangée « Collections » des résultats de la
+ * Recherche : au moins 3 caractères, les noms qui commencent par la recherche d'abord, `max` au plus, sans doublon.
+ */
+export function matchingFolders(cat: Catalog, query: string, max = 12): Folder[] {
+  const q = normalizeText(query);
+  if (q.length < 3) return [];
+  const seen = new Set<string>();
+  const hits: Array<{ f: Folder; rank: number }> = [];
+  for (const c of cat.categories) {
+    for (const f of c.folders) {
+      if (seen.has(f.id)) continue;
+      const name = normalizeText(f.title);
+      const rank = name.startsWith(q) ? 0 : name.includes(q) ? 1 : f.sources.some((s) => !!s.name && normalizeText(s.name).includes(q)) ? 2 : -1;
+      if (rank < 0) continue;
+      seen.add(f.id);
+      hits.push({ f, rank });
+    }
+  }
+  return hits.sort((a, b) => a.rank - b.rank).slice(0, max).map((h) => h.f);
+}
+
 // ---- Rotations ----
 
 const CYCLE_MS = 14 * 24 * 60 * 60 * 1000;
