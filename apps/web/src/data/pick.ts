@@ -113,7 +113,7 @@ export interface PickTitle {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-function toPickTitle(raw: any, media: PickMedia): PickTitle | null {
+export function toPickTitle(raw: any, media: PickMedia): PickTitle | null {
   if (!raw || typeof raw.id !== 'number') return null;
   return {
     key: media + ':' + raw.id,

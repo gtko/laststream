@@ -68,12 +68,9 @@ function paintHub() {
     pillsHTML('pkmedia', [['movie', t('Films')], ['tv', t('Séries')]], sel.media, t('Type de titre')) + '</section>' +
     '<section class="pk-sec" aria-labelledby="pk-h-mood"><h2 class="pk-h" id="pk-h-mood">' + t('Ton humeur') + '</h2>' +
     '<div class="pk-moods" data-nav>' + moodCard('', t('Surprends-moi'), t('Un peu de tout')) + MOODS.map((m) => moodCard(m.id, m.label, m.hint)).join('') + '</div></section>' +
+    '<section class="pk-sec" aria-labelledby="pk-h-len"><h2 class="pk-h" id="pk-h-len">' + (sel.media === 'tv' ? t('Durée d’un épisode') : t('Durée')) + '</h2>' +
+    pillsHTML('pklen', lengths, sel.length, t('Durée')) + '</section>' +
     '<p class="pk-note" role="status">' + esc(tonightNote(filters(), new Date())) + '</p>';
-  // La durée passe sous la proposition : on voit le titre proposé sans faire défiler.
-  const len = detailEl.querySelector('#pk-len');
-  // eslint-disable-next-line laststream/no-html-sink -- libellés traduits du catalogue
-  if (len) len.innerHTML = '<section class="pk-sec" aria-labelledby="pk-h-len"><h2 class="pk-h" id="pk-h-len">' + (sel.media === 'tv' ? t('Durée d’un épisode') : t('Durée')) + '</h2>' +
-    pillsHTML('pklen', lengths, sel.length, t('Durée')) + '</section>';
 }
 
 /** Les autres façons de choisir, sous la proposition. */
@@ -110,7 +107,7 @@ function showHub() {
     '<article class="svc-page pk-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
     '<p class="svc-eyebrow">' + t('Ce soir ?') + '</p><h1 class="svc-title" id="svc-title" tabindex="-1">' + t('Qu’est-ce qu’on regarde ?') + '</h1>' +
     '<p class="pk-lead">' + t('Une humeur, et on te propose un titre tout de suite. Pas convaincu ? « Un autre ».') + '</p></div></header>' +
-    '<div id="pk-live" data-nav hidden></div><div id="pk-form"></div><div class="pk-tn-host" id="pk-tn" data-nav></div><div id="pk-len"></div><div id="pk-modes">' + modesHTML() + '</div></article>';
+    '<div id="pk-live" data-nav hidden></div><div id="pk-form"></div><div class="pk-tn-host" id="pk-tn" data-nav></div><div id="pk-modes">' + modesHTML() + '</div></article>';
   paintHub();
   tonight = mountTonight(detailEl, filters());
   const h1 = detailEl.querySelector('#svc-title');

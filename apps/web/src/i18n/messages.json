@@ -3395,6 +3395,9 @@
  "Choisi par toi": [
   "src/player/whoView.ts"
  ],
+ "Choisi pour toi par l’IA · n° {n}": [
+  "src/ui/pickTonight.ts"
+ ],
  "Choisir": [
   "src/player/notesView.ts",
   "src/ui/socialProfile.js"
@@ -6996,10 +6999,19 @@
  "Il est {heure}": [
   "src/player/sessionTick.ts"
  ],
- "Il est {time} : un film qui finit vers minuit.": [
+ "Il est {time} : un film court, pour ne pas finir trop tard.": [
   "src/ui/pickTonight.ts"
  ],
- "Il est {time}. Choisis une humeur, on te propose un titre qui finit vers minuit.": [
+ "Il est {time} : un film de moins de 2 h, pour finir avant minuit.": [
+  "src/ui/pickTonight.ts"
+ ],
+ "Il est {time} : un film d’1 h 30 au plus, pour finir avant minuit.": [
+  "src/ui/pickTonight.ts"
+ ],
+ "Il est {time}. Choisis une humeur, on te propose un titre court.": [
+  "src/ui/pickCard.ts"
+ ],
+ "Il est {time}. Choisis une humeur, on te propose un titre fini avant minuit.": [
   "src/ui/pickCard.ts"
  ],
  "Il ne reste que des épisodes filler": [

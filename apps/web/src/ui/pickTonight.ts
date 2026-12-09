@@ -1,8 +1,10 @@
 /* « Ce soir ? » : en tête de #/choisir, un titre proposé tout de suite pour l'humeur choisie, avec Lire et Un autre.
- * La pile vient de buildDeck (vus et masqués retirés) ; sans durée choisie, elle est déduite de l'heure (autoLength) pour
- * qu'un film finisse vers minuit. Le titre affiché est complété par sa fiche TMDB (durée, genres) : heure de fin. */
+ * La pile : d'abord les titres trouvés par l'IA (récents, proches des goûts du profil, data/pickAi.ts), puis buildDeck
+ * (vus et masqués retirés, récents d'abord). Sans durée choisie, elle est déduite de l'heure (autoLength) pour ne pas
+ * finir trop tard. Le titre affiché est complété par sa fiche TMDB (durée, genres) : heure de fin. */
 import { autoLength, buildDeck, type PickFilters, type PickTitle } from '../data/pick';
 import { clockAt, endsAt } from '../data/endTime';
+import { aiDeck, mergeDecks } from '../data/pickAi';
 import { tmdb } from '../data/lt';
 import { t } from '../i18n';
 import { IMG } from './constants.js';
@@ -47,11 +49,19 @@ export function tonightFilters(f: PickFilters, now: Date): PickFilters {
   return length ? { ...f, length } : f;
 }
 
-/** Phrase sous les filtres quand la durée vient de l'heure (« Il est 22:10 : un film qui finit vers minuit »). */
+/**
+ * Phrase sous les filtres quand la durée vient de l'heure. Honnête sur l'heure de fin : « finir avant minuit » seulement
+ * s'il reste assez de temps pour un film de cette durée, sinon « un film court ».
+ */
 export function tonightNote(sel: LooseFilters, now: Date): string {
   const f = toFilters(sel);
-  if (f.length || !autoLength(f.media, now)) return '';
-  return t('Il est {time} : un film qui finit vers minuit.', { time: clockAt(now.getTime()) });
+  const auto = f.length ? '' : autoLength(f.media, now);
+  if (!auto) return '';
+  const time = clockAt(now.getTime());
+  const left = 24 * 60 - (now.getHours() * 60 + now.getMinutes());
+  if (auto === 'moyen') return t('Il est {time} : un film de moins de 2 h, pour finir avant minuit.', { time });
+  if (now.getHours() >= 18 && left >= 95) return t('Il est {time} : un film d’1 h 30 au plus, pour finir avant minuit.', { time });
+  return t('Il est {time} : un film court, pour ne pas finir trop tard.', { time });
 }
 
 const duration = (min: number): string => (min >= 60 ? Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0') : min + ' min');
@@ -67,16 +77,16 @@ export function metaLine(it: PickTitle, d: TonightDetail, now: Date): string {
 }
 
 /** Carte du titre proposé (pur). `n` : rang du tirage, à partir de 1. */
-export function cardHTML(it: PickTitle, d: TonightDetail, now: Date, n: number): string {
+export function cardHTML(it: PickTitle & { ai?: boolean }, d: TonightDetail, now: Date, n: number): string {
   const img = IMG('w1280', it.backdropPath) || IMG('w780', it.posterPath);
   return '<article class="pk-tn" aria-labelledby="pk-tn-t">' +
     '<a class="pk-tn-media" href="' + esc(ficheHash(it.type, it.id)) + '" data-go tabindex="-1" aria-hidden="true">' +
     (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '') + '</a>' +
-    '<div class="pk-tn-body"><p class="pk-tn-eyebrow">' + esc(t('Proposition n° {n}', { n })) + '</p>' +
+    '<div class="pk-tn-body"><p class="pk-tn-eyebrow">' + esc(it.ai ? t('Choisi pour toi par l’IA · n° {n}', { n }) : t('Proposition n° {n}', { n })) + '</p>' +
     '<h2 class="pk-tn-title" id="pk-tn-t"><a href="' + esc(ficheHash(it.type, it.id)) + '" data-go>' + esc(it.name) + '</a></h2>' +
     '<p class="pk-tn-meta">' + esc(metaLine(it, d, now)) + '</p>' +
     (it.overview ? '<p class="pk-tn-ov">' + esc(it.overview) + '</p>' : '') +
-    '<div class="f-actions pk-tn-actions" data-nav><button type="button" class="btn btn-primary" data-tn-play>' + esc(t('Lire maintenant')) + '</button>' +
+    '<div class="pk-tn-actions" data-nav><button type="button" class="btn btn-primary" data-tn-play>' + esc(t('Lire maintenant')) + '</button>' +
     '<button type="button" class="btn btn-ghost" data-tn-next>' + esc(t('Un autre')) + '</button></div></div></article>';
 }
 
@@ -141,7 +151,11 @@ export function mountTonight(root: ParentNode | null, sel: LooseFilters, deps: T
 
 /** Dépendances réelles (playTitle chargé à la demande pour ne pas tirer le menu contextuel avec la page). */
 export const liveDeps = (): TonightDeps => ({
-  deck: (f) => buildDeck(f, 30),
+  deck: async (f) => {
+    const now = new Date();
+    const [ai, base] = await Promise.all([aiDeck(f, now), buildDeck(f, 30).catch(() => [])]);
+    return mergeDecks(ai, base, now);
+  },
   detail: fetchDetail,
   play: (key, opener) => { void import('./ctxmenu.js').then((m) => m.playTitle(key, opener, false)); },
   now: () => new Date(),
