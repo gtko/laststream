@@ -32,6 +32,14 @@ describe('modèles', () => {
     assert.equal(await r.text(), 'gz');
   });
 
+  it('ne garde pas un 404 en cache (release publiée après coup)', async () => {
+    const opts = [];
+    await get('/models/sensitive/tinyclip40-vision-int8.onnx.gz', (_u, o) => { opts.push(o); return new Response('nf', { status: 404 }); });
+    const cf = opts[0].cf;
+    assert.equal(cf.cacheTtl, undefined);
+    assert.deepEqual(cf.cacheTtlByStatus, { '200-299': 86400, '300-599': 0 });
+  });
+
   it('pré-vol CORS, méthode refusée, fichier absent', async () => {
     const pre = await get('/models/sensitive/tinyclip40-vision-int8.onnx.gz', () => { throw new Error('pas d’appel'); }, { method: 'OPTIONS' });
     assert.equal(pre.status, 204);

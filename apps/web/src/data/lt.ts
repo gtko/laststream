@@ -152,6 +152,9 @@ export const vibe = (type: 'movie' | 'tv', tmdbId: number | string, language: st
  */
 export const whoAi = (body: Record<string, unknown>) => postLt<Json>('who-ai', body, { timeoutMs: 45_000 });
 
+/** Date prévue du doublage des prochains épisodes (lt/dub-date.ts, recherche web, cache partagé). 429 : limite atteinte. */
+export const dubDate = (body: Record<string, unknown>) => postLt<Json>('dub-date', body, { timeoutMs: 60_000 });
+
 // ---- TV en direct ----
 export interface TvChannel {
   id: string;
