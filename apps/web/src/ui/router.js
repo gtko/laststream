@@ -128,7 +128,7 @@ export function showView(r) {
   else if (r.kind === 'collections') showCollections(r.cat);
   else if (r.kind === 'collection') showCollection(r.id);
   else if (r.kind === 'discover') open(lazy.discover, (m) => m.showDiscover());
-  else if (r.kind === 'pick') open(lazy.pick, (m) => m.showPick(r.view));
+  else if (r.kind === 'pick') open(lazy.pick, (m) => m.showPick(r.view, r.mood));
   else if (r.kind === 'scenes') open(lazy.scenes, /** @param {{ showScenes: () => void }} m */ (m) => m.showScenes());
   else if (r.kind === 'ch') open(lazy.channels, (m) => m.showRoute(r.h));
   else if (r.kind === 'library') open(lazy.library, (m) => m.showLibrary());
@@ -212,8 +212,8 @@ function parseRouteRaw() {
   r = /^#\/collection\/([A-Za-z0-9_-]{1,64})$/.exec(h);
   if (r) return { kind: 'collection', id: r[1] };
   if (h === '#/discover') return { kind: 'discover' };
-  r = /^#\/choisir(?:\/(swipe|ensemble|duel))?$/.exec(h);
-  if (r) return { kind: 'pick', view: r[1] || '' };
+  r = /^#\/choisir(?:\/(swipe|ensemble|duel)|\/humeur\/([a-z]{1,20}))?$/.exec(h);
+  if (r) return { kind: 'pick', view: r[1] || '', mood: r[2] || '' };
   if (h === '#/scenes') return { kind: 'scenes' };
   if (h === '#/library') return { kind: 'library' };
   if (h === '#/hidden') return { kind: 'hidden' };

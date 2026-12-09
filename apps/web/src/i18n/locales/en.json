@@ -6124,5 +6124,20 @@
  "Pavé": "Pad",
  "Chargement de vidéos plus anciennes…": "Loading older videos…",
  "Les vidéos plus anciennes n’ont pas pu être chargées.": "Older videos couldn’t be loaded.",
- "Tu as tout vu : ce sont les plus anciennes vidéos de tes chaînes.": "You’ve seen it all: these are your channels’ oldest videos."
+ "Tu as tout vu : ce sont les plus anciennes vidéos de tes chaînes.": "You’ve seen it all: these are your channels’ oldest videos.",
+ "Ce soir ?": "Tonight?",
+ "Ce soir ? Choisir pour moi": "Tonight? Pick for me",
+ "Choisis une humeur, on te propose un titre tout de suite.": "Pick a mood and we suggest a title right away.",
+ "Il est {time} : un film qui finit vers minuit.": "It's {time}: a movie that ends around midnight.",
+ "Il est {time}. Choisis une humeur, on te propose un titre qui finit vers minuit.": "It's {time}. Pick a mood and we suggest a title that ends around midnight.",
+ "Ou choisis autrement": "Or choose another way",
+ "Pas d’idée pour ce soir ?": "No idea for tonight?",
+ "Plus d’options": "More options",
+ "Proposition n° {n}": "Suggestion #{n}",
+ "Rien trouvé pour cette humeur. Essaie une autre durée ou « Surprends-moi ».": "Nothing found for this mood. Try another length or “Surprise me”.",
+ "Studios, sagas, services, réalisateurs et thèmes.": "Studios, franchises, services, directors and themes.",
+ "Un autre": "Another one",
+ "Une humeur, et on te propose un titre tout de suite. Pas convaincu ? « Un autre ».": "Pick a mood and we suggest a title right away. Not convinced? “Another one”.",
+ "fini vers {time}": "ends around {time}",
+ "{d} par épisode": "{d} per episode"
 }

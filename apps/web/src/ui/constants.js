@@ -17,7 +17,7 @@ export const ambientOn = () => {
 /** Onglets : identifiants en français (voir tabHref), libellés traduits à l'affichage. */
 export const TABS = [
   [N_('Accueil'), 'home', true],
-  [N_('Découvrir'), 'compass', false],
+  [N_('Rechercher'), 'search', false],
   [N_('Bibliothèque'), 'list', false],
   [N_('Stats'), 'stats', false],
   [N_('Profil'), '', false],
