@@ -335,13 +335,13 @@ function mediaCardHTML(id, pos) {
 
 function rowsHTML() {
   const { order, byKey } = currentOrder();
-  if (!order.length) return emptyHTML();
+  if (!order.length) return mediaRow ? '' : emptyHTML(); // la grille d'ajout, ouverte d'emblée, suffit
   return order.map((k, i) => (isMediaKey(k) ? mediaCardHTML(keyId(k), i + 1) : cardHTML(byKey.get(k), i + 1, k))).join('');
 }
 
 export function sourcesHTML() {
   return '<div id="set-sources" class="src-list" role="list" aria-label="' + tr('Sources, par ordre de priorité') + '">' + rowsHTML() + '</div>' +
-    '<p class="set-hint src-order-hint">' + tr('Pour chaque titre, on cherche dans cet ordre. Glisse une ligne ou passe par « … » pour la déplacer ; ce qui est placé sous une extension passe après les extensions.') + '</p>' +
+    '<p class="set-hint src-order-hint"' + (currentOrder().order.length > 1 ? '' : ' hidden') + '>' + tr('Pour chaque titre, on cherche dans cet ordre. Glisse une ligne ou passe par « … » pour la déplacer ; ce qui est placé sous une extension passe après les extensions.') + '</p>' +
     '<p class="sr-only" id="src-live" aria-live="polite"></p>';
 }
 
@@ -351,6 +351,8 @@ export function renderSources() {
   if (!box) return;
   syncFromDom();
   box.innerHTML = rowsHTML();
+  const hint = /** @type {HTMLElement | null} */ (box.parentElement?.querySelector('.src-order-hint') ?? null);
+  if (hint) hint.hidden = currentOrder().order.length < 2;
   renderSummary();
 }
 
