@@ -10,7 +10,7 @@ import { castStartPosition, castTarget, castingLabel, createCastProgress } from 
 import { isOfflineView } from './offlinePlay';
 import { isWatched } from './progress';
 import { serverBase } from './server';
-import { S, headingFor } from './sessionState.js';
+import { S, headingFor } from './sessionState';
 import { markWatched, refreshUI, saveProgress, syncTicks } from './sessionTick.js';
 import { t as tr } from '../i18n';
 

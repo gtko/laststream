@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SourceRequest } from '../src/sources/load';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { clearCache } from '../src/data/transport';
 
@@ -12,12 +13,12 @@ vi.mock('../src/data/sources', async (importOriginal) => {
 
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, indexHtml.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-const { openSourcePicker, closeSourcePicker } = await import('../src/sources/picker.js');
+const { openSourcePicker, closeSourcePicker } = await import('../src/sources/picker');
 const { clearSourceCache } = await import('../src/sources/load');
 
 const ADDON_URL = 'https://mur.example.test/stream/movie/tt0013442.json';
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-const REQUEST = { type: 'movie', id: '10', name: 'Nosferatu', key: 'movie:10', imdb: 'tt0013442' };
+const REQUEST: SourceRequest = { type: 'movie', id: '10', name: 'Nosferatu', key: 'movie:10', imdb: 'tt0013442' };
 
 function network(addon: () => Response | Promise<Response>) {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {

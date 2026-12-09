@@ -20,7 +20,7 @@ import { externalAfterError } from './externalScreen.js';
 import { onNativeSource, onNativeTrack, syncNative } from './sessionNative.js';
 import { ensureEpisodes } from './sessionOpen.js';
 import { deleteReaction, editReaction, onCinema, onNativeReact, onNativeReply, onNativeReplyText, partyAdapter, postReact, socialHidden } from './sessionSocial.js';
-import { S, AUTOPIP_KEY, getCaps, miniState, storeGet, storeSet } from './sessionState.js';
+import { S, AUTOPIP_KEY, getCaps, miniState, storeGet, storeSet } from './sessionState';
 import { addonThumb, cancelAddonThumb, rangeThumb, thumbsAllowedNow, thumbSourceOf } from './sessionThumbs.js';
 import * as playerState from './playerState';
 import { nudgeTick, onEnded, refreshUI, saveProgress, syncTicks, ticksAsleep } from './sessionTick.js';

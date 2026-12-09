@@ -44,7 +44,7 @@ vi.mock('../src/player/sessionActions.js', () => ({ seekTo: vi.fn() }));
 vi.mock('../src/player/sessionClip.js', () => ({ canClip: () => false, openClip: vi.fn() }));
 vi.mock('../src/player/sessionPlay.js', () => ({ resolveMedia: vi.fn() }));
 vi.mock('../src/player/sessionTracks.js', () => ({ allSubtitleTracks: () => [] }));
-vi.mock('../src/player/sessionState.js', () => ({ S: h.S, notesAllowed: () => h.allowed.value }));
+vi.mock('../src/player/sessionState', () => ({ S: h.S, notesAllowed: () => h.allowed.value }));
 vi.mock('../src/player/playbackSocial', async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), isTouchLayout: () => false }));
 
 import type { Note } from '../src/data/socialV2Api';

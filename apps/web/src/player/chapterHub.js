@@ -1,6 +1,6 @@
 /* Chapitres automatiques (LAST-1737) : réglage et porte d'entrée légère. Le travail (images, sous-titres, découpage, rendu)
  * est dans sessionChapters.js, chargé à la première lecture qui a une durée : rien de plus au démarrage de l'app. */
-import { S, storeGet, storeSet } from './sessionState.js';
+import { S, storeGet, storeSet } from './sessionState';
 import { t as tr } from '../i18n';
 
 const KEY = 'laststream.player.chapters';

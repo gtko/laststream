@@ -10,7 +10,7 @@ vi.mock('../src/data/sources', async (importOriginal) => {
 
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, indexHtml.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-const { openSourcePicker } = await import('../src/sources/picker.js');
+const { openSourcePicker } = await import('../src/sources/picker');
 const { toSourceViews, withWebPlayback } = await import('../src/sources/info');
 import type { Stream } from '../src/data/stream';
 
@@ -37,7 +37,7 @@ beforeEach(() => {
 describe('sélecteur : compatibilité navigateur', () => {
   it('une source DTS reste visible, grisée, non sélectionnable, avec son motif ; la compatible est recommandée', async () => {
     const host = newHost();
-    await openSourcePicker({ name: 'Film' }, null, { host, views: views([mk('Film.1080p.BluRay.DTS.mkv', { score: 90 }), mk('Film.720p.WEB.AAC.mp4', { resolution: '720p', height: 720 })]) });
+    await openSourcePicker({ type: 'movie', id: '1', key: 'movie:1', name: 'Film' }, null, { host, views: views([mk('Film.1080p.BluRay.DTS.mkv', { score: 90 }), mk('Film.720p.WEB.AAC.mp4', { resolution: '720p', height: 720 })]) });
     await vi.waitFor(() => expect(host.querySelector('.is-rec')).not.toBeNull());
 
     const blocked = host.querySelector('.src2.is-incompatible') as HTMLButtonElement;
@@ -51,7 +51,7 @@ describe('sélecteur : compatibilité navigateur', () => {
 
   it('aucune source compatible : message et lien de téléchargement selon l’OS, rien de recommandé', async () => {
     const host = newHost();
-    await openSourcePicker({ name: 'Film' }, null, { host, views: views([mk('Film.1080p.BluRay.DTS.mkv'), mk('Film.2160p.WEB.HEVC.AAC.mkv', { codec: 'HEVC', resolution: '2160p', height: 2160 })]) });
+    await openSourcePicker({ type: 'movie', id: '1', key: 'movie:1', name: 'Film' }, null, { host, views: views([mk('Film.1080p.BluRay.DTS.mkv'), mk('Film.2160p.WEB.HEVC.AAC.mkv', { codec: 'HEVC', resolution: '2160p', height: 2160 })]) });
     await vi.waitFor(() => expect(host.querySelector('.s-nocompat')).not.toBeNull());
 
     expect(host.querySelector('.is-rec')).toBeNull();

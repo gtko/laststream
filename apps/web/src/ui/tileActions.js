@@ -7,7 +7,7 @@ import { t as tr } from '../i18n';
 
 /** Bouton « ••• » (menu contextuel, géré par délégation dans ctxmenu.js). */
 export const moreButtonHTML = (title) =>
-  '<button type="button" class="t-more" aria-label="' + esc(tr('Plus d’actions pour {title}', { title })) + '" title="' + esc(tr('Plus d’actions pour {title}', { title })) + '">•••</button>';
+  '<button type="button" class="t-more" aria-label="' + esc(tr('Plus d’actions pour {title}', { title })) + '" title="' + esc(tr('Plus d’actions pour {title}', { title })) + '">' + ICON.dots + '</button>';
 
 /** Bouton ✕ (retire de « Reprendre », géré par délégation dans ctxmenu.js via data-continue-remove). */
 export const removeButtonHTML = (key, title) =>

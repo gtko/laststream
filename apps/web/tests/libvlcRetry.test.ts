@@ -13,7 +13,7 @@ vi.mock('../src/player/shell', () => ({ shellHasLibvlc: () => true }));
 vi.mock('../src/data/prefs', () => ({ getDesktopEngine: () => mode }));
 
 const { retryOnLibvlc, failover } = await import('../src/player/sessionFailover.js');
-const { S, MAX_ATTEMPTS } = await import('../src/player/sessionState.js');
+const { S, MAX_ATTEMPTS } = await import('../src/player/sessionState');
 
 const view = (index: number, hash: string) => ({ index, playable: true, hasFrench: true, quality: '1080p', sourceType: 'torrent', langs: [], stream: { infoHash: hash } });
 const X = view(0, 'aaa');

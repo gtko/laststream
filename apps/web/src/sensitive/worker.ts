@@ -7,6 +7,12 @@ import wasmUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threa
 import glueUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
 import { INPUT_SIZE, toTensor } from './classify';
 import { loadSensitiveModel } from './model';
+import { httpFetch } from '../data/network';
+import { provideFetch } from '../ml/net';
+
+// Un travailleur a sa propre portée globale : le réseau branché par composition.ts n'y existe pas, on le branche ici
+// (sans quoi le téléchargement du modèle échouait en « network_not_provided »).
+provideFetch(httpFetch);
 
 const scope = self as unknown as {
   postMessage(message: WorkerReply, transfer?: Transferable[]): void;

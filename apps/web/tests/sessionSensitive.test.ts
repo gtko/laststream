@@ -5,7 +5,7 @@ const toast = vi.fn();
 const S: { ui: unknown; P: unknown } = { ui: null, P: null };
 
 vi.mock('../src/player/sessionState.js', () => ({ S }));
-vi.mock('../src/player/mpvFrame.js', () => ({ grabMpvFrame: vi.fn() }));
+vi.mock('../src/player/mpvFrame', () => ({ grabMpvFrame: vi.fn() }));
 vi.mock('../src/data/sensitivePrefs', () => ({ getSensitive: () => ({ categories: ['blood'], mode: 'blur' }) }));
 vi.mock('../src/data/auth', () => ({ isKidProfile: () => false }));
 vi.mock('../src/sensitive/engine', () => ({

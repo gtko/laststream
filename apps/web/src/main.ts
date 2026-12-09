@@ -48,7 +48,7 @@ import { applyTheme, readTheme } from './data/theme';
 import { applyDeviceMode } from './ui/device.js';
 import { resetToken, runResetFlow } from './ui/reset-ui.js';
 import { ensureServerSetup } from './ui/server-setup.js';
-import { app, detailEl, toast } from './ui/dom.js';
+import { app as appNode, detailEl as detailNode, toast } from './ui/dom.js';
 import { state } from './ui/state.js';
 import { load } from './ui/home.js';
 import { parseRoute, showView } from './ui/router.js';
@@ -85,6 +85,9 @@ import { initTrailersGate } from './ui/trailersGate.js';
 import { stripReloadParam } from './data/uiUpdate';
 import { initAnnouncementBanner } from './ui/announcement-banner.js';
 import { isDemo, setDemoFlags, startDemo } from './data/demo';
+
+const app = appNode as HTMLElement; // #app et #detail : toujours présents dans index.html
+const detailEl = detailNode as HTMLElement;
 
 initBackdrop(); // lecteur plein écran : fond inerte et masqué (LAST-173)
 initTrailersGate(); // …et bandes-annonces coupées pendant la lecture

@@ -14,7 +14,7 @@ import { shellHasLibvlc } from './shell';
 import { searchAndPlay, searchInstead } from './session.js';
 import { loaderExtra } from './sessionOpen.js';
 import { avUsable, playView, releaseLocal } from './sessionPlay.js';
-import { S, badKey, MAX_ATTEMPTS, originalLangOf } from './sessionState.js';
+import { S, badKey, MAX_ATTEMPTS, originalLangOf } from './sessionState';
 import { languageChanged, partyFallbackNotice, roomLangOf } from '../party/sourceChoice';
 import { expandPlayer } from './sessionUi.js';
 import { t } from '../i18n';

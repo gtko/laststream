@@ -18,7 +18,7 @@ import { partyBridge } from '../party/bridge';
 import { localFailure } from './sessionFailover.js';
 import { playView } from './sessionPlay.js';
 import { nudgeTick } from './sessionTick.js';
-import { S, activeLangPrefs, originalLangOf } from './sessionState.js';
+import { S, activeLangPrefs, originalLangOf } from './sessionState';
 import { t as tr } from '../i18n';
 
 

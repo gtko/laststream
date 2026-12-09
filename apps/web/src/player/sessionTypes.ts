@@ -1,0 +1,222 @@
+/* Types de la session de lecture : état partagé S (sessionState.ts) et session en cours S.P. */
+import type { SourceView } from '../sources/info';
+import type { SourceRequest } from '../sources/load';
+import type { AddonPlayback } from './addonRequest';
+import type { EpisodeInfo, SeasonInfo } from './episodes';
+import type { HtmlEngine, MpvEngine, NativeEngine } from './engines.js';
+import type { AvEngine } from './avEngine.js';
+import type { SlowLinkWatch, StallWatch } from './failover';
+import type { NamedChapter } from './fileMarkers';
+import type { createCastProgress } from './castLogic';
+import type { MessageBubble } from './messageBubble';
+import type { Rect } from './mini';
+import type { Phase } from './phase';
+import type { Probe } from './server';
+import type { ShellTransport } from './shell';
+import type { SkipSegment } from './skip';
+import type { Cue, SubtitleStyle } from './subs';
+import type { ThumbFeed } from './thumbfeed';
+import type { Thumbs } from './thumbview.js';
+import type { TrackApplier } from './trackApply';
+import type { ProbeTracks } from './tracks';
+import type { WhoView } from './whoView';
+import type { createPlayerUI } from './ui.js';
+
+type PlayerUI = ReturnType<typeof createPlayerUI>;
+type PlayerEngine = HtmlEngine | MpvEngine | NativeEngine | AvEngine;
+
+/** Filtre des sources de repli (salon : sources proches de celle de l'hôte). */
+interface ViewFilter { (v: SourceView): boolean }
+interface Unsubscribe { (): void }
+
+/** Épisode demandé ou en cours (séries) ; vide pour un film. */
+export interface EpisodeRef { season?: number | null; episode?: number | null }
+
+/** Sous-titres de la session : pistes externes, piste secondaire, décalage, vitesse, style et synchro automatique. */
+interface SessionSubs {
+  external: Array<{ id: string; label: string; lang?: string; url?: string; [k: string]: unknown }>;
+  loadedFor: number | null;
+  loading: boolean;
+  loadSeq: number;
+  selectedId: string | null;
+  secondaryId: string | null;
+  cues2: Cue[];
+  native2: boolean;
+  shift2: number;
+  swapped: boolean;
+  cues: Cue[];
+  offset: number;
+  rate: number;
+  rateId: string;
+  shift: number;
+  rateHint: string;
+  style: SubtitleStyle;
+  native: boolean;
+  nativeCues: Cue[];
+  styleOpen: boolean;
+  sync: { state: string; message: string };
+  syncKey: string;
+}
+
+/** Modèle de la fiche d'où la lecture est lancée (ui/fiche.js) : champs lus par le lecteur. */
+interface FicheModel {
+  key: string;
+  name?: string;
+  year?: string;
+  minutes?: number;
+  genreIds?: number[];
+  origLang?: string;
+  origLangCode?: string;
+  originCountry?: string[];
+  posterPath?: string;
+  backdropPath?: string;
+  logo?: string;
+  overview?: string;
+  cast?: Array<{ id: number; name: string; character?: string; profilePath?: string; [k: string]: unknown }>;
+}
+
+/** Fiche du titre en cours (affiche, fond, logo, résumé). */
+interface SessionMeta { poster: string; backdrop: string; title: string; logo: string; overview: string }
+
+/**
+ * Session de lecture (S.P) : créée par initSession (sessionOpen.js), enrichie par chaque module du lecteur.
+ * Les champs facultatifs sont posés en cours de lecture par le module qui les gère.
+ */
+export interface PlayerSession {
+  token: symbol;
+  req: SourceRequest;
+  views: SourceView[];
+  ranked: SourceView[];
+  cur: EpisodeRef;
+  view: SourceView | null;
+  tried: Set<string>;
+  attempts: number;
+  engine: PlayerEngine | null;
+  choice: { engine: string; viaServer: boolean; label: string; reason: string; backend?: string; host?: string; unsupported?: string } | null;
+  probe: Probe | null;
+  probeTracks: ProbeTracks;
+  mediaUrl: string;
+  segments: SkipSegment[];
+  remoteSegments: SkipSegment[];
+  fileSegments: SkipSegment[];
+  ownSegments?: SkipSegment[];
+  markersFor: string;
+  nextDismissed: boolean;
+  endDismissed?: boolean;
+  lastSave: number;
+  watchedMarked: boolean;
+  finished: boolean;
+  subs: SessionSubs;
+  defaultsDone: boolean;
+  applier: TrackApplier;
+  autoToast: boolean;
+  autoAppliedAt: number;
+  seasons: SeasonInfo[];
+  episodes: Map<number, EpisodeInfo[]>;
+  opener: Element | null;
+  failing: boolean;
+  notice: string;
+  forceHls: boolean;
+  startedAt: number;
+  resumeTimer: ReturnType<typeof setTimeout> | null;
+  imdb: string;
+  addon: AddonPlayback | null;
+  epQuery: string;
+  epSearchOpen: boolean;
+  canonical: boolean;
+  pickMine: boolean;
+  aspect: string;
+  local: { url: string; [k: string]: unknown } | null;
+  localFailed: boolean;
+  skipPoll: { analyzing: boolean; polls: number; lastAt: number };
+  analyzed: boolean;
+  model?: FicheModel | null;
+  meta: SessionMeta;
+  phase?: Phase;
+  duration?: number;
+  watch?: StallWatch;
+  slowLink?: SlowLinkWatch;
+  mediaBase?: string;
+  hlsId?: string;
+  hlsQuery?: string;
+  /** Options de lancement (reprise, départ, salon…) gardées pour une relance. */
+  launchOpts?: Record<string, unknown>;
+  resumeMode?: string;
+  startAt?: number;
+  seekStart?: number | null;
+  stopAt?: number;
+  stopFrom?: number;
+  playId?: number;
+  reloading?: boolean;
+  reopening?: boolean;
+  videoReady?: boolean;
+  memStart?: boolean;
+  autoNexting?: boolean;
+  noLaunchCache?: boolean;
+  manualPick?: boolean;
+  fromCache?: boolean;
+  directNotified?: boolean;
+  clipArmed?: boolean;
+  partySwitch?: boolean;
+  mediaProxied?: boolean;
+  conversion?: string;
+  debridVia?: string;
+  /** Course entre les sources candidates (race.ts) ; annulée à la fermeture. */
+  race?: { cancel(): void } | null;
+  /** Sonde du lien déjà fait pour l'adresse en cours : lecture directe possible ? */
+  hint?: { url: string; probe: Probe | null; fastDirect: boolean } | null;
+  fallbackFilter?: ViewFilter | null;
+  pending?: unknown[];
+  /** Son : mode de lecture audio (app, système…) et note affichée. */
+  audioMode?: string | null;
+  audioNote?: string;
+  audioLang?: string;
+  /** Épisodes : chargement, erreur et saison montrée dans le panneau. */
+  episodesLoading?: boolean;
+  episodesError?: boolean;
+  panelSeason?: number;
+  streamEp?: { of: string; season: number; episode: number };
+  /** Repères : segment passé, annulation, chapitres nommés du fichier. */
+  skipped?: number | null;
+  undone?: number;
+  fileChapters?: NamedChapter[];
+  /** Sous-titres externes : réglage terminé, apprentissage du décalage. */
+  extSettled?: boolean;
+  learnToast?: boolean;
+  learnTimer?: ReturnType<typeof setTimeout>;
+  learnShowTimer?: ReturnType<typeof setTimeout>;
+  learnNativeTimer?: ReturnType<typeof setTimeout>;
+  nativeApplyTimer?: ReturnType<typeof setTimeout>;
+  demoSubs?: Array<{ id: string; url: string; lang: string; [k: string]: unknown }>;
+  toastBusyUntil?: number;
+  lateAsk?: boolean;
+  lateNote?: string;
+  shareFor?: string;
+  deleteAfterWatch?: unknown;
+  /** Diffusion sur un appareil (Chromecast…) en cours. */
+  casting?: { device: unknown; progress: ReturnType<typeof createCastProgress>; startAt: number; unfollow(): void } | null;
+  castStarting?: boolean;
+  /** Notes de la timeline (sessionSocial.js). */
+  notes?: { media: unknown; key: string; list: unknown[]; fired: Set<string>; quiet: Set<string>; last: unknown; version: number; renderKey: string; unsub: Unsubscribe | null } | null;
+}
+
+/** État partagé du lecteur : interface, moteurs, aperçus, session en cours et fenêtre de la coque. */
+export interface PlayerState {
+  ui: PlayerUI | null;
+  who: WhoView | null;
+  whoUsed: boolean;
+  bubble: MessageBubble | null;
+  thumbs: Thumbs | null;
+  feed: ThumbFeed | null;
+  rangeFeed: ThumbFeed | null;
+  html: HtmlEngine | null;
+  mpv: MpvEngine | null;
+  av: AvEngine | null;
+  nativeEng: NativeEngine | null;
+  P: PlayerSession | null;
+  shell: ShellTransport | null;
+  shellFullscreen: boolean;
+  shellPip: boolean;
+  nativeMini: boolean;
+  lastMiniRect: Rect | null;
+}

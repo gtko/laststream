@@ -15,7 +15,7 @@ import { clusterNotes, crossing, liveFlashDue, mediaKey, rearmed, upsertNotes } 
 import { seekTo } from './sessionActions.js';
 import { canClip, openClip } from './sessionClip.js';
 import { resolveMedia } from './sessionPlay.js';
-import { S, notesAllowed } from './sessionState.js';
+import { S, notesAllowed } from './sessionState';
 import { allSubtitleTracks } from './sessionTracks.js';
 import { t as tr } from '../i18n';
 

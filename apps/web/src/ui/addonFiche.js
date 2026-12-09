@@ -8,7 +8,7 @@ import { addonTitleKey, isInAddonLibrary, toggleAddonLibrary } from '../data/add
 import { numberedVideos } from '../player/addonRequest';
 import { playBest, playSource } from '../player/sessionLoader';
 import { fetchAddonMeta, loadAddonSources } from '../sources/addonSources';
-import { openSourcePicker } from '../sources/picker.js';
+import { openSourcePicker } from '../sources/picker';
 import { addonPreviewKey, addonTypeLabel, previewOf } from './addonRows.js';
 import { addonSlug } from './addonRoutes.js';
 import { ficheHash } from './ficheRoute.js';

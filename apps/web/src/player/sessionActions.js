@@ -6,7 +6,7 @@ import { setLangPrefs, wantedSubLang } from '../data/langPrefs';
 import { getSkipPref } from '../data/prefs';
 import { userStore } from '../data/userStore';
 import { addonVideoOf } from './addonRequest';
-import { openSourcePicker } from '../sources/picker.js';
+import { openSourcePicker } from '../sources/picker';
 import { IMG } from '../ui/constants.js';
 import { levelProbeSupported } from './audiolevel';
 import { APP_DOWNLOAD_URL } from './appDownload';
@@ -38,7 +38,7 @@ import { castAction, castSeekBy, castTogglePlay, endCasting, isCasting } from '.
 import { AUDIO_MODE_LABEL, playView } from './sessionPlay.js';
 import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSocial.js';
 import { clipOpen, closeClip } from './sessionClip.js';
-import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState.js';
+import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState';
 import { nightStored, storeNight } from './nightPref';
 import { choosePicture, closeCompare, isComparing, openCompare, pictureHtml, picturePanel } from './sessionPicture.js';
 import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
