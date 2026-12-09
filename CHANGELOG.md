@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.179 – 2026-12-09
+
+- Migration TypeScript du lecteur, lot 6 : bascule de source, panneaux, lecteur externe, floutage (#234) — @gtko
+
 ## v1.0.178 – 2026-12-09
 
 - Migration TypeScript : lecteur, lot 5 (Chromecast, chapitres, image améliorée, AVPlayer) (#233) — @gtko
