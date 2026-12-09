@@ -26,7 +26,7 @@ import { markAllowed, streamEpisode } from './sessionActions.js';
 import { teardown } from './sessionClose';
 import { syncNative } from './sessionNative';
 import { playView } from './sessionPlay';
-import { presenceMediaOf, startNotes, startSocialPlayback } from './sessionSocial.js';
+import { presenceMediaOf, startNotes, startSocialPlayback } from './sessionSocial';
 import { S, hasEpisodesPanel, headingFor, nextRef, notesAllowed } from './sessionState';
 import { memoryWatch, stopTicks, syncTicks } from './sessionTick';
 import { ensureUI, resetMini } from './sessionUi';

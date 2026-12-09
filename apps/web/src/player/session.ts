@@ -29,7 +29,7 @@ import { notYetAiredMessage, showSourcesPanel } from './sessionActions.js';
 import { switchToView, withoutBad } from './sessionFailover';
 import { pollMoreSources, syncNative } from './sessionNative';
 import { continueWith, initSession, loaderExtra } from './sessionOpen';
-import { partyAdapter } from './sessionSocial.js';
+import { partyAdapter } from './sessionSocial';
 import { S, badKey, langPrefsOf, originalLangOf, sourceLine } from './sessionState';
 import { t } from '../i18n';
 import type { LoadedSources, SourceRequest } from '../sources/load';

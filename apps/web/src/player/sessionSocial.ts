@@ -18,10 +18,29 @@ import { resolveMedia } from './sessionPlay';
 import { S, notesAllowed } from './sessionState';
 import { allSubtitleTracks } from './sessionTracks';
 import { t as tr } from '../i18n';
+import type { MediaRef, Note } from '../data/socialV2Api';
+import type { CinemaElement, SocialState } from '../data/socialStore';
+import type { CinemaDuration } from './playbackSocial';
+import type { NativeReplyTextHandlers, NativeSocialHandlers } from './nativeSocial';
+import type { SessionAdapter } from '../party/bridge';
+import type { NativeEngine } from './engines.js';
+import type { SourceView } from '../sources/info';
+import type { NotesTimeline, PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
+
+/** Interface du lecteur : posée à l'ouverture, avant tout évènement social. */
+const ui = (): PlayerUI => S.ui as PlayerUI;
+/** Moteur de la session en cours (posé : les appelants vérifient la source en cours). */
+const eng = (p: PlayerSession): PlayerEngine => p.engine as PlayerEngine;
+/** Média lu au format de la présence (film ou épisode). */
+interface PresenceMedia { type: 'movie' | 'series'; tmdbId: number; title: string; imdbId?: string; poster?: string; season?: number; episode?: number }
+/** Réaction posée depuis le popover « Réagir » : position, emoji ou texte, ami à qui l'envoyer aussi. */
+interface ReactInput { pos: number; kind: Note['kind']; body: string; also?: string | null }
+/** Erreur de l'API sociale (statut HTTP, code du serveur). */
+type ApiError = { status?: number; code?: string } | null | undefined;
 
 
 /** Titre en cours de lecture, tel que le salon (watch party) le voit : identité, source choisie, moteur. Jamais de lien. */
-export function partyAdapter(p = S.P) {
+export function partyAdapter(p: PlayerSession | null = S.P): SessionAdapter | null {
   if (!p || p.addon) return null; // ODY-252 : le salon identifie les titres par id TMDB, pas ceux d'un addon
   return {
     req: p.req, cur: p.cur, view: p.view, poster: p.meta ? p.meta.poster : '', engine: p.engine,
@@ -35,14 +54,14 @@ export function partyAdapter(p = S.P) {
     // Sources déjà chargées du titre, classées : le salon y cherche une source compatible avec tous les invités.
     sources: () => p.ranked || p.views || [],
     // Lien lisible d'une source pour en lire l'en-tête seulement (sans lancer la lecture) ; jamais un torrent ni un proxy.
-    resolveUrl: (view, signal) => resolveRelayUrl(view, signal),
+    resolveUrl: (view, signal) => resolveRelayUrl(view as SourceView, signal),
     // Sous-titre texte choisi et chargé : partagé aux invités (texte seulement, jamais son adresse).
     subtitle: () => partySubtitle(p),
   };
 }
 
 /** Sous-titre texte choisi et chargé par l'hôte (cues en mémoire), pour le partage aux invités ; null pour mpv ou sans cues. */
-function partySubtitle(p) {
+function partySubtitle(p: PlayerSession) {
   const s = p.subs;
   if (!s || !s.selectedId || s.native || !s.cues.length) return null;
   const track = allSubtitleTracks().find((t) => t.id === s.selectedId);
@@ -50,18 +69,18 @@ function partySubtitle(p) {
 }
 
 /** Lien HTTP(S) lisible d'une source (débridé ou direct), ou null : sert à lire son en-tête avant de la proposer. */
-export async function resolveRelayUrl(view, signal) {
+export async function resolveRelayUrl(view: SourceView, signal: AbortSignal): Promise<string | null> {
   const media = await resolveMedia(view, signal, false);
   return relayableUrl(media.url, view.stream);
 }
 
 /** Média lu au format de la présence : film, ou série avec saison et épisode en cours. Null si le média n'est pas identifiable. */
-export function presenceMediaOf(p) {
+export function presenceMediaOf(p: PlayerSession): PresenceMedia | null {
   if (p.addon) return null; // id d'addon : la présence exige un id TMDB
   const id = Number(p.req.id);
   if (!p.req.id || !Number.isFinite(id)) return null;
   const series = p.req.type === 'tv';
-  const m = { type: series ? 'series' : 'movie', tmdbId: id, title: p.req.name || p.meta.title || '' };
+  const m: PresenceMedia = { type: series ? 'series' : 'movie', tmdbId: id, title: p.req.name || p.meta.title || '' };
   if (p.imdb) m.imdbId = p.imdb;
   if (p.meta.poster && p.meta.poster.startsWith('/')) m.poster = p.meta.poster;
   if (series && p.cur.season != null) m.season = p.cur.season;
@@ -70,7 +89,7 @@ export function presenceMediaOf(p) {
 }
 
 /** Média lu au format des notes (film, ou série avec saison et épisode). Null si le média n'est pas identifiable. */
-function noteMediaOf(p) {
+function noteMediaOf(p: PlayerSession): MediaRef | null {
   if (p.addon) return null;
   const id = Number(p.req.id);
   if (!p.req.id || !Number.isFinite(id)) return null;
@@ -80,20 +99,20 @@ function noteMediaOf(p) {
 }
 
 /** Ajoute des notes à la liste (une note de même identifiant remplace l'ancienne : édition) et signale le changement aux marqueurs. */
-function putNotes(nt, notes) {
+function putNotes(nt: NotesTimeline, notes: readonly Note[]): void {
   nt.list = upsertNotes(nt.list, notes);
   nt.version += 1;
   syncNativeNotes(nt);
 }
 
-function removeNote(nt, id) {
+function removeNote(nt: NotesTimeline, id: string): void {
   nt.list = nt.list.filter((n) => n.id !== id);
   nt.version += 1;
   syncNativeNotes(nt);
 }
 
 /** Vrai si l'auteur de la note est dans le salon actif (ou est moi) : sa réaction y a déjà son écho. */
-function fromRoom(note) {
+function fromRoom(note: Note): boolean {
   const me = getSocialState().me;
   if (me && note.author.pid === me.pid) return true;
   const c = partyBridge.client;
@@ -103,7 +122,7 @@ function fromRoom(note) {
 }
 
 /** Charge les notes du média lu et écoute celles qui arrivent en direct. Erreurs silencieuses : la lecture n'en dépend pas. */
-export function startNotes(p) {
+export function startNotes(p: PlayerSession): void {
   const media = notesAllowed() ? noteMediaOf(p) : null;
   // Écho des réactions de salon suivi pour tout titre lu, avec ou sans notes (LAST-1615) ; retiré à la fin de la session (stopNotes).
   if (p.partyEcho) p.partyEcho();
@@ -111,10 +130,10 @@ export function startNotes(p) {
   bindPartyReact();
   p.partyEcho = () => { unsubParty(); unbindPartyReact(); p.partyEcho = null; };
   // En salon, « Réagir » reste visible sans notes : la réaction de salon marche sans note (seul le salon actif la garde).
-  if (!media) { S.ui.setNotesAvailable(partyBridge.isActive()); return; }
-  const nt = { media, key: mediaKey(media), list: [], fired: new Set(), quiet: new Set(), last: null, version: 0, renderKey: '', unsub: null };
+  if (!media) { ui().setNotesAvailable(partyBridge.isActive()); return; }
+  const nt: NotesTimeline = { media, key: mediaKey(media), list: [], fired: new Set(), quiet: new Set(), last: null, version: 0, renderKey: '', unsub: null };
   p.notes = nt;
-  S.ui.setNotesAvailable(true);
+  ui().setNotesAvailable(true);
   nt.unsub = onNote((m, note) => {
     if (p.notes !== nt || mediaKey(m) !== nt.key) return;
     // En salon, l'emoji d'un participant du salon n'est pas affiché : l'écho du salon le montre déjà. Il reste un marqueur ; celui d'un
@@ -124,7 +143,7 @@ export function startNotes(p) {
     const me = getSocialState().me;
     const due = liveFlashDue(note, p.engine ? p.engine.state().time : NaN, { now: Date.now(), mePid: me ? me.pid : null, known: nt.list });
     putNotes(nt, [note]);
-    if (due) { nt.fired.add(note.id); S.ui.showNoteFlash(note); }
+    if (due) { nt.fired.add(note.id); ui().showNoteFlash(note); }
   });
   const unsubRemoved = onNoteRemoved((m, id) => {
     if (p.notes !== nt || mediaKey(m) !== nt.key || !nt.list.some((n) => n.id === id)) return;
@@ -140,20 +159,20 @@ export function startNotes(p) {
 }
 
 /** Fin de session ou changement de média : désabonnement, marqueurs et popover retirés. */
-export function stopNotes(p) {
+export function stopNotes(p: PlayerSession | null): void {
   if (p && p.partyEcho) p.partyEcho();
   const nt = p && p.notes;
   if (!nt) return;
   p.notes = null;
   if (nt.unsub) nt.unsub();
-  S.ui.setNoteMarkers([]);
-  S.ui.setHeat([]);
-  S.ui.setFriendChip(null);
-  S.ui.setNotesAvailable(false);
+  ui().setNoteMarkers([]);
+  ui().setHeat([]);
+  ui().setFriendChip(null);
+  ui().setNotesAvailable(false);
 }
 
 /** Relevé d'interface (250 ms) : les notes franchies par une lecture normale s'affichent ; un retour en arrière les relâche. */
-export function notesTick(p, st) {
+export function notesTick(p: PlayerSession, st: { time: number; paused?: boolean }): void {
   const nt = p.notes;
   if (!nt) return;
   const prev = nt.last;
@@ -163,43 +182,43 @@ export function notesTick(p, st) {
   if (st.paused) return;
   for (const n of crossing(prev, st.time, nt.list, { fired: nt.fired })) {
     nt.fired.add(n.id);
-    S.ui.showNoteFlash(n);
+    ui().showNoteFlash(n);
   }
 }
 
 /** Carte de chaleur des réactions (60 tranches), rechargée après chaque note posée. Erreurs silencieuses. */
-function loadHeat(p) {
+function loadHeat(p: PlayerSession): void {
   const nt = p.notes;
   if (!nt) return;
   getHeatmap({ ...nt.media, buckets: 60 }).then(({ buckets }) => {
-    if (p.notes === nt) S.ui.setHeat(heatBars(buckets));
+    if (p.notes === nt) ui().setHeat(heatBars(buckets));
   }).catch(() => undefined);
 }
 
 /** Marqueurs redessinés seulement quand la liste ou la durée changent. */
-export function refreshNoteMarkers(nt, duration) {
+export function refreshNoteMarkers(nt: NotesTimeline, duration: number): void {
   const dur = Number.isFinite(duration) ? duration : 0;
   const key = nt.version + ':' + Math.round(dur);
   if (key === nt.renderKey) return;
   nt.renderKey = key;
-  S.ui.setNoteMarkers(clusterNotes(nt.list, dur));
+  ui().setNoteMarkers(clusterNotes(nt.list, dur));
 }
 
 /** « Réagir ici » : popover pour la position courante, figée à l'ouverture. */
 export function openReactHere() {
   // En salon, la réaction ne dépend pas des notes du titre (LAST-1615) : le popover s'ouvre aussi sans notes.
   if (!S.P || !S.P.view || (!S.P.notes && !partyBridge.isActive())) return;
-  S.ui.closeCinemaMenu(false);
+  ui().closeCinemaMenu(false);
   const peer = S.bubble ? S.bubble.lastPeer() : null;
   const friend = peer ? { pid: peer.pid, name: peer.who.replace(/#.*$/, '') } : null;
-  S.ui.openReact(S.P.engine.state().time, { friend, touch: isTouchLayout() });
+  ui().openReact(eng(S.P).state().time, { friend, touch: isTouchLayout() });
 }
 
 /**
  * Envoie une réaction à la position du popover. Si le profil connecté est connu, la note apparaît tout de suite (optimiste,
  * avec sa bulle) puis est remplacée par celle du serveur ; en cas d'échec elle disparaît et un toast explique.
  */
-export function postReact({ pos, kind, body, also = null }) {
+export function postReact({ pos, kind, body, also = null }: ReactInput): void {
   const p = S.P;
   const nt = p && p.notes;
   const at = Math.round(Math.max(0, pos) * 10) / 10;
@@ -209,7 +228,7 @@ export function postReact({ pos, kind, body, also = null }) {
     if (!partyReactLimit.ready()) return;
     if (partyBridge.client.sendReact(body, at)) {
       partyReactLimit.sent();
-      if (also && nt) sendSocialMessage(also, body, { ...nt.media, pos: at }).catch(() => S.ui.toast(tr('Message non envoyé, réessaie plus tard'), 3500));
+      if (also && nt) sendSocialMessage(also, body, { ...nt.media, pos: at }).catch(() => ui().toast(tr('Message non envoyé, réessaie plus tard'), 3500));
       if (nt) postQuietNote(p, nt, { ...nt.media, pos: at, kind, body });
       return;
     }
@@ -220,25 +239,25 @@ export function postReact({ pos, kind, body, also = null }) {
   if (me) {
     const local = { id: tmp, author: { pid: me.pid, handle: me.handle, avatarColor: me.avatarColor, ...(me.avatar ? { avatar: me.avatar } : {}) }, pos: at, kind, body, createdAt: Date.now() };
     putNotes(nt, [local]);
-    S.ui.showNoteFlash(local);
+    ui().showNoteFlash(local);
   }
-  if (also) sendSocialMessage(also, body, { ...nt.media, pos: at }).catch(() => S.ui.toast(tr('Message non envoyé, réessaie plus tard'), 3500));
+  if (also) sendSocialMessage(also, body, { ...nt.media, pos: at }).catch(() => ui().toast(tr('Message non envoyé, réessaie plus tard'), 3500));
   postNote({ ...nt.media, pos: at, kind, body }).then(({ note }) => {
     if (p.notes !== nt) return;
     loadHeat(p);
     if (tmp) removeNote(nt, tmp);
     nt.fired.add(note.id);
     putNotes(nt, [note]);
-    if (!tmp) S.ui.showNoteFlash(note);
+    if (!tmp) ui().showNoteFlash(note);
   }, (err) => {
     if (p.notes !== nt) return;
     if (tmp) removeNote(nt, tmp);
-    S.ui.toast(err && err.status === 429 ? tr('Trop de réactions : réessaie dans une minute') : tr('Réaction non envoyée, réessaie plus tard'), 3500);
+    ui().toast(err && err.status === 429 ? tr('Trop de réactions : réessaie dans une minute') : tr('Réaction non envoyée, réessaie plus tard'), 3500);
   });
 }
 
 /** Note de réaction de salon posée sans affichage : marqueur et carte de chaleur seulement, erreurs silencieuses (LAST-1615). */
-function postQuietNote(p, nt, data) {
+function postQuietNote(p: PlayerSession, nt: NotesTimeline, data: Parameters<typeof postNote>[0]): void {
   postNote(data).then(({ note }) => {
     if (p.notes !== nt) return;
     loadHeat(p);
@@ -248,8 +267,8 @@ function postQuietNote(p, nt, data) {
 }
 
 /** Écho des réactions de salon (LAST-1615) : suivi du client du salon, rebranché à chaque changement du salon. */
-let partyClient = null;
-let partyOff = null;
+let partyClient: typeof partyBridge.client = null;
+let partyOff: (() => void) | null = null;
 let partyReactSeq = 0;
 function bindPartyReact() {
   const c = partyBridge.isActive() ? partyBridge.client : null;
@@ -271,7 +290,7 @@ function onPartyChange() {
 }
 
 /** Réaction de salon reçue : au natif, une bulle (pas de réactions flottantes) ; le web l'affiche déjà (LAST-1615). */
-function onPartyReact(d) {
+function onPartyReact(d: { by?: string; user?: string } | null): void {
   const eng = nativeEngineOf(S.P);
   if (!eng || socialHidden().has('bubbles')) return;
   const c = partyBridge.client;
@@ -284,13 +303,13 @@ function onPartyReact(d) {
 }
 
 /** Échec d'une modification ou d'une suppression : note absente côté serveur → retrait local, sinon retour en arrière. */
-const noteGone = (err) => !!err && err.status === 404 && err.code === 'note_not_found';
+const noteGone = (err: ApiError): boolean => !!err && err.status === 404 && err.code === 'note_not_found';
 
 /**
  * Modifie le contenu (emoji ou texte) d'une de mes réactions ; l'horodatage ne change pas. Mise à jour optimiste, retour
  * arrière et toast en cas d'échec. La bulle n'est pas rejouée après une édition.
  */
-export function editReaction(id, kind, body) {
+export function editReaction(id: string, kind: Note['kind'], body: string): void {
   const p = S.P;
   const nt = p && p.notes;
   const prev = nt && nt.list.find((n) => n.id === id);
@@ -304,15 +323,15 @@ export function editReaction(id, kind, body) {
     loadHeat(p);
   }, (err) => {
     if (p.notes !== nt) return;
-    if (noteGone(err)) { removeNote(nt, id); loadHeat(p); S.ui.toast(tr('Réaction introuvable'), 3500); return; }
+    if (noteGone(err)) { removeNote(nt, id); loadHeat(p); ui().toast(tr('Réaction introuvable'), 3500); return; }
     // Retour arrière seulement si la note est encore la version optimiste : une modification plus récente n'est pas écrasée.
     if (nt.list.find((n) => n.id === id) === optimistic) putNotes(nt, [prev]);
-    S.ui.toast(tr('Modification non enregistrée, réessaie plus tard'), 3500);
+    ui().toast(tr('Modification non enregistrée, réessaie plus tard'), 3500);
   });
 }
 
 /** Supprime une de mes réactions (déjà confirmée dans le menu) : retrait immédiat, remise en place si le serveur refuse. */
-export function deleteReaction(id) {
+export function deleteReaction(id: string): void {
   const p = S.P;
   const nt = p && p.notes;
   const prev = nt && nt.list.find((n) => n.id === id);
@@ -322,17 +341,17 @@ export function deleteReaction(id) {
     if (p.notes === nt) loadHeat(p);
   }, (err) => {
     if (p.notes !== nt) return;
-    if (noteGone(err)) { loadHeat(p); S.ui.toast(tr('Réaction introuvable'), 3500); return; }
+    if (noteGone(err)) { loadHeat(p); ui().toast(tr('Réaction introuvable'), 3500); return; }
     putNotes(nt, [prev]);
-    S.ui.toast(tr('Suppression non enregistrée, réessaie plus tard'), 3500);
+    ui().toast(tr('Suppression non enregistrée, réessaie plus tard'), 3500);
   });
 }
 
 // ---------- Pont natif Android (LAST-1612) : le lecteur natif affiche le social, le web garde le réseau ----------
 
 /** Moteur natif de la session, ou null : le pont ne lui parle que lorsqu'il est actif. */
-const nativeEngineOf = (p) => (p && p.engine && p.engine.kind === 'native' ? p.engine : null);
-const nativeMeId = () => (getSocialState().me ? getSocialState().me.pid : null);
+const nativeEngineOf = (p: PlayerSession | null): NativeEngine | null => (p && p.engine && p.engine.kind === 'native' ? p.engine as NativeEngine : null);
+const nativeMeId = (): string | null => { const me = getSocialState().me; return me ? me.pid : null; };
 /** Salon actif avec son client : la réaction native et les avatars passent par lui (LAST-1627). */
 const inParty = () => partyBridge.isActive() && !!partyBridge.client;
 /** Mon nom dans le salon actif (participant « moi »), ou null si le salon ne l'a pas encore donné. */
@@ -340,14 +359,14 @@ const roomMeName = () => (partyBridge.client && partyBridge.client.you ? partyBr
 /** Social disponible pour le titre lu (réglé par startSocialPlayback). */
 let socialLive = false;
 /** Messages déjà traités pour le natif, et début du mode : mêmes principes que la bulle web. */
-let nativeSeen = new Set();
+let nativeSeen = new Set<string>();
 let nativeSince = 0;
 /** Dernière charge utile `setSocial` envoyée (comparée par contenu) et dernière version des marqueurs envoyée. */
 let nativeSocialKey = '';
-let nativeNotesSent = { nt: null, version: -1 };
+let nativeNotesSent: { nt: NotesTimeline | null; version: number } = { nt: null, version: -1 };
 
 /** Marqueurs au natif, seulement quand la liste a changé. Sans moteur natif, rien. */
-function syncNativeNotes(nt) {
+function syncNativeNotes(nt: NotesTimeline): void {
   const p = S.P;
   const eng = p && p.notes === nt ? nativeEngineOf(p) : null;
   if (!eng || (nativeNotesSent.nt === nt && nativeNotesSent.version === nt.version)) return;
@@ -359,9 +378,10 @@ function syncNativeNotes(nt) {
  * Couche sociale au natif (emojis, spectateurs, activation) et marqueurs en retard : appelé à chaque relevé lent et à chaque
  * changement du store. N'envoie que ce qui a changé.
  */
-function syncNativeSocial(p = S.P) {
-  const eng = nativeEngineOf(p);
+function syncNativeSocial(q: PlayerSession | null = S.P): void {
+  const eng = nativeEngineOf(q);
   if (!eng) return;
+  const p = q as PlayerSession; // moteur natif trouvé : session posée
   if (p.notes) syncNativeNotes(p.notes);
   const now = Date.now();
   const st = getSocialState();
@@ -372,7 +392,7 @@ function syncNativeSocial(p = S.P) {
     ? (shown ? roomViewers(roomMembers() || [], roomMeName()) : [])
     : (socialLive && shown ? watchingViewers(st, presenceMediaOf(p), now, eng.state().duration, roomMembers()) : []);
   // État du salon (LAST-1632) : membres, rôle, synchro (attente de tampon ou écart du contrôleur). Seul l'état change la clé, pas l'écart exact.
-  const roomState = room ? nativeRoomOf(partyBridge.client, partyBridge.controller ? partyBridge.controller.drift : null) : null;
+  const roomState = room ? nativeRoomOf(partyBridge.client as NonNullable<typeof partyBridge.client>, partyBridge.controller ? partyBridge.controller.drift : null) : null;
   const payload = nativeSocialOf({ available: socialLive, kid: isKidProfile(), status: st.status, cinema: cinemaOn(st.cinema, now), room }, viewers, roomState);
   const key = JSON.stringify(payload);
   if (key === nativeSocialKey) return;
@@ -388,7 +408,7 @@ function nativeSocialOn() {
 }
 
 /** Messages entrants au natif (bulles) : règles de la bulle web, rien quand les bulles sont masquées (mode cinéma). */
-function pushNativeMessages(p, st) {
+function pushNativeMessages(p: PlayerSession, st: SocialState): void {
   const eng = nativeEngineOf(p);
   if (!eng || !socialLive) return;
   const fresh = freshIncoming(st, nativeSeen, nativeSince);
@@ -402,55 +422,55 @@ function nativeReactOn() {
 }
 
 /** Réaction posée dans le natif : même chemin que « Réagir ici » (note optimiste, 429 affiché en toast). */
-export function onNativeReact(d) {
+export function onNativeReact(d: unknown): void {
   if (!nativeReactOn()) return;
   handleNativeReact(d, { react: (pos, emoji) => postReact({ pos, kind: 'emoji', body: emoji }) });
 }
 
 /** Réponse rapide dans le natif à un message affiché : même envoi que la bulle web. */
-export function onNativeReply(d) {
+export function onNativeReply(d: unknown): void {
   if (!nativeSocialOn()) return;
   handleNativeReply(d, {
     messageOf: (id) => knownMessages(getSocialState()).find((m) => m.id === id),
     send: sendSocialMessage,
-    error: (message) => S.ui.toast(message, 3500),
-  });
+    error: (message: string) => ui().toast(message, 3500),
+  } as NativeSocialHandlers);
 }
 
 /** Réponse texte saisie dans le natif (LAST-1632) : au chat du salon en salon (profil enfant exclu), sinon à l'auteur du message. */
-export function onNativeReplyText(d) {
+export function onNativeReplyText(d: unknown): void {
   const room = inParty();
   if (room ? isKidProfile() : !nativeSocialOn()) return;
   const c = partyBridge.client;
   const eng = nativeEngineOf(S.P);
   handleNativeReplyText(d, {
-    chat: room && c ? (text) => c.sendChat(text, eng ? eng.state().time : null) : null,
+    chat: room && c ? (text: string) => c.sendChat(text, eng ? eng.state().time : null) : null,
     messageOf: (id) => knownMessages(getSocialState()).find((m) => m.id === id),
     send: sendSocialMessage,
-    error: (message) => S.ui.toast(message, 3500),
-  });
+    error: (message: string) => ui().toast(message, 3500),
+  } as NativeReplyTextHandlers);
 }
 
 // ---------- Social pendant la lecture (Social v3) : mode cinéma, anti-spoiler, « regarde aussi » ----------
 
 /** Éléments sociaux masqués par le réglage « messages seulement » du profil (le mode cinéma s'y ajoute). */
-let quietHidden = [];
-let socialUnsub = null;
+let quietHidden: CinemaElement[] = [];
+let socialUnsub: (() => void) | null = null;
 let socialKey = '';
-let cinemaSince = null;
+let cinemaSince: number | null = null;
 let cinemaQuietEnd = false;
 let chipPid = '';
-const cinemaDraft = { duration: 'film', hidden: [] };
+const cinemaDraft: { duration: CinemaDuration; hidden: CinemaElement[] } = { duration: 'film', hidden: [] };
 
 export const socialHidden = () => hiddenElements(getSocialState().cinema, Date.now(), quietHidden);
 const antiSpoilerOn = () => { const pr = getSocialState().prefs; return pr ? pr.antiSpoiler : true; };
 
-export function startSocialPlayback(p, social) {
+export function startSocialPlayback(p: PlayerSession, social: boolean): void {
   stopSocialPlayback(true);
   socialLive = !!social;
   nativeSeen = new Set(knownMessages(getSocialState()).map((m) => m.id));
   nativeSince = Date.now();
-  S.ui.setSocialButtons({ cinema: social, share: shareVisible(p) });
+  ui().setSocialButtons({ cinema: social, share: shareVisible(p) });
   if (!social) return;
   const c0 = getSocialState().cinema;
   cinemaDraft.duration = 'film';
@@ -459,9 +479,9 @@ export function startSocialPlayback(p, social) {
   socialKey = '';
   cinemaSince = c0.active ? c0.since : null;
   socialUnsub = subscribeSocial(onSocialChange);
-  const applyPolicy = (prefs) => {
+  const applyPolicy = (prefs: SocialState['prefs']) => {
     if (S.P !== p) return;
-    const pol = startPolicy(prefs && prefs.playbackSocial);
+    const pol = startPolicy((prefs && prefs.playbackSocial) as Parameters<typeof startPolicy>[0]);
     quietHidden = pol.quiet;
     if (pol.cinema && !getSocialState().cinema.active) startCinema('always', cinemaDraft.hidden);
     onSocialChange(getSocialState());
@@ -472,26 +492,26 @@ export function startSocialPlayback(p, social) {
 }
 
 /** Fin de session : abonnement retiré, mode cinéma levé sans résumé (les messages restent non lus dans la discussion). */
-export function stopSocialPlayback(silent) {
+export function stopSocialPlayback(silent?: boolean): void {
   if (socialUnsub) { socialUnsub(); socialUnsub = null; }
   socialLive = false;
   nativeSocialKey = '';
   nativeNotesSent = { nt: null, version: -1 };
-  if (cinemaEndsOnTeardown(silent, getSocialState().cinema.active)) { cinemaQuietEnd = true; endCinema(); cinemaQuietEnd = false; }
+  if (cinemaEndsOnTeardown(!!silent, getSocialState().cinema.active)) { cinemaQuietEnd = true; endCinema(); cinemaQuietEnd = false; }
   cinemaSince = null;
   quietHidden = [];
   socialKey = '';
   chipPid = '';
-  S.ui.setSocialHidden(new Set());
-  S.ui.setCinemaIndicator(null);
-  S.ui.setCinemaActive(false);
-  S.ui.closeCinemaMenu(false);
-  S.ui.hideCinemaSummary();
-  S.ui.setSocialButtons({ cinema: false, share: false });
+  ui().setSocialHidden(new Set());
+  ui().setCinemaIndicator(null);
+  ui().setCinemaActive(false);
+  ui().closeCinemaMenu(false);
+  ui().hideCinemaSummary();
+  ui().setSocialButtons({ cinema: false, share: false });
 }
 
 /** Le store change : visibilité du social, indicateur, présence ; la fin du mode (échéance) déclenche le résumé. */
-function onSocialChange(st) {
+function onSocialChange(st: SocialState): void {
   const p = S.P;
   if (!p) return;
   pushNativeMessages(p, st);
@@ -507,27 +527,27 @@ function onSocialChange(st) {
   const key = [...hidden].sort().join(',') + '|' + c.active + '|' + (hidden.has('bubbles') ? c.count : 0);
   if (key === socialKey) return;
   socialKey = key;
-  S.ui.setSocialHidden(hidden);
-  S.ui.setCinemaActive(c.active);
-  S.ui.setCinemaIndicator(c.active ? (hidden.has('bubbles') ? c.count : 0) : null);
+  ui().setSocialHidden(hidden);
+  ui().setCinemaActive(c.active);
+  ui().setCinemaIndicator(c.active ? (hidden.has('bubbles') ? c.count : 0) : null);
   setPresenceMedia(notesAllowed() && !hidden.has('myPresence') ? presenceMediaOf(p) : null);
-  if (S.ui.isCinemaMenuOpen()) S.ui.renderCinemaMenu(cinemaModel());
+  if (ui().isCinemaMenuOpen()) ui().renderCinemaMenu(cinemaModel());
 }
 
 /** Résumé de fin de mode : ce que les amis ont envoyé et posé depuis since. */
-function showMissed(p, since) {
+function showMissed(p: PlayerSession, since: number): void {
   const media = noteMediaOf(p);
   if (!media) return;
   getMissed({ ...media, since }).then((sum) => {
     if (S.P !== p) return;
-    if (sum.messages > 0 || sum.notes.length > 0) S.ui.showCinemaSummary(sum);
-    else S.ui.toast(tr('Mode cinéma terminé, rien de manqué'), 3000);
-  }).catch(() => { if (S.P === p) S.ui.toast(tr('Mode cinéma terminé'), 3000); });
+    if (sum.messages > 0 || sum.notes.length > 0) ui().showCinemaSummary(sum);
+    else ui().toast(tr('Mode cinéma terminé, rien de manqué'), 3000);
+  }).catch(() => { if (S.P === p) ui().toast(tr('Mode cinéma terminé'), 3000); });
 }
 
 function cinemaModel() {
   const c = getSocialState().cinema;
-  const st = S.P && S.P.engine ? S.P.engine.state() : null;
+  const st = S.P && S.P.engine ? eng(S.P).state() : null;
   const left = st && Number.isFinite(st.duration) ? st.duration - st.time : 0;
   return {
     active: c.active,
@@ -539,31 +559,31 @@ function cinemaModel() {
 
 export function toggleCinemaMenu() {
   if (!S.P || !S.P.view) return;
-  if (S.ui.isCinemaMenuOpen()) S.ui.closeCinemaMenu(true); else S.ui.openCinemaMenu(cinemaModel());
+  if (ui().isCinemaMenuOpen()) ui().closeCinemaMenu(true); else ui().openCinemaMenu(cinemaModel());
 }
 
 /** Rappels du menu du mode cinéma (interrupteur, durée, cases « Masquer »). */
-export function onCinema(kind, v) {
+export function onCinema(kind: string, v: unknown): void {
   const c = getSocialState().cinema;
   if (kind === 'switch') {
     if (v) startCinema(untilFor(cinemaDraft.duration, Date.now()), cinemaDraft.hidden);
     else endCinema();
   } else if (kind === 'duration') {
-    if (!c.active) cinemaDraft.duration = v;
+    if (!c.active) cinemaDraft.duration = v as CinemaDuration;
   } else if (kind === 'toggle') {
-    const next = toggleElement(c.active ? c.hidden : cinemaDraft.hidden, v);
+    const next = toggleElement(c.active ? c.hidden : cinemaDraft.hidden, v as CinemaElement);
     cinemaDraft.hidden = next;
     if (c.active) setCinemaHidden(next);
   }
-  if (S.ui.isCinemaMenuOpen()) S.ui.renderCinemaMenu(cinemaModel());
+  if (ui().isCinemaMenuOpen()) ui().renderCinemaMenu(cinemaModel());
 }
 
 /** Relevé d'interface (250 ms) : fin du film levant le mode, position pour l'anti-spoiler. */
-export function socialTick(p, st) {
+export function socialTick(p: PlayerSession, st: { time: number; duration: number }): void {
   if (!p.notes) return;
   const c = getSocialState().cinema;
   if (c.active && filmEnded(c.until, st)) { endCinema(); return; }
-  S.ui.setSocialTime(st.time, st.duration, antiSpoilerOn());
+  ui().setSocialTime(st.time, st.duration, antiSpoilerOn());
 }
 
 /** Participants du salon courant (vide hors salon) : les amis qui y sont déjà ne sont pas proposés par la puce « regarde aussi ». */
@@ -572,36 +592,36 @@ function roomMembers() {
 }
 
 /** Relevé lent (1 s) : puce « regarde aussi ». */
-export function friendChipTick(p, st) {
+export function friendChipTick(p: PlayerSession, st: { time: number; duration: number }): void {
   syncNativeSocial(p);
   if (!p.notes) return;
-  if (socialHidden().has('friendsPresence')) { S.ui.setFriendChip(null); chipPid = ''; return; }
+  if (socialHidden().has('friendsPresence')) { ui().setFriendChip(null); chipPid = ''; return; }
   const peers = friendsWatching(getSocialState(), presenceMediaOf(p), Date.now(), st.duration, roomMembers());
-  if (!peers.length) { S.ui.setFriendChip(null); chipPid = ''; return; }
+  if (!peers.length) { ui().setFriendChip(null); chipPid = ''; return; }
   const f = peers[0];
   chipPid = f.pid;
-  S.ui.setFriendChip({ name: f.name, initial: initialOf(f.name), color: f.color, pos: f.pos, more: peers.length - 1 });
+  ui().setFriendChip({ name: f.name, initial: initialOf(f.name), color: f.color, pos: f.pos, more: peers.length - 1 });
 }
 
 /** « Se caler sur elle » : saute à la position estimée de l'ami affiché. */
 export function catchUp() {
   if (!S.P || !S.P.view || !chipPid) return;
-  const st = S.P.engine.state();
+  const st = eng(S.P).state();
   const peer = friendsWatching(getSocialState(), presenceMediaOf(S.P), Date.now(), st.duration, roomMembers()).find((x) => x.pid === chipPid);
-  if (!peer) { S.ui.toast(tr('Cet ami ne regarde plus'), 2500); return; }
+  if (!peer) { ui().toast(tr('Cet ami ne regarde plus'), 2500); return; }
   seekTo(peer.pos);
-  S.ui.toast(tr('Calé sur {name}', { name: peer.name }), 2000);
+  ui().toast(tr('Calé sur {name}', { name: peer.name }), 2000);
 }
 
 /** Bouton « Partager » visible : partage social du titre, ou clip vidéo / GIF de la source lue (LAST-1725). */
-function shareVisible(p) {
+function shareVisible(p: PlayerSession): boolean {
   return (socialLive && !!presenceMediaOf(p)) || canClip(p);
 }
 
 /** La source est chargée (lien connu, durée lue) : le bouton « Partager » peut apparaître pour le clip. */
-export function refreshShareButton(p) {
+export function refreshShareButton(p: PlayerSession | null): void {
   if (!p || S.P !== p || !S.ui) return;
-  S.ui.setSocialButtons({ cinema: socialLive, share: shareVisible(p) });
+  ui().setSocialButtons({ cinema: socialLive, share: shareVisible(p) });
 }
 
 /** Bouton « Partager » : panneau de clip quand la source s'y prête (l'envoi à un ami y reste proposé), sinon la fenêtre sociale. */
@@ -617,11 +637,11 @@ function shareSocial() {
   if (!S.P || !S.P.view) return;
   const m = presenceMediaOf(S.P);
   if (!m) return;
-  const media = { type: m.type, tmdbId: m.tmdbId, title: m.title };
+  const media: { type: string; tmdbId: number; title: string; poster?: string; backdrop?: string; season?: number; episode?: number } = { type: m.type, tmdbId: m.tmdbId, title: m.title };
   if (m.poster) media.poster = m.poster;
   if (typeof S.P.meta.backdrop === 'string' && S.P.meta.backdrop.startsWith('/')) media.backdrop = S.P.meta.backdrop;
   if (m.season != null) media.season = m.season;
   if (m.episode != null) media.episode = m.episode;
-  const st = S.P.engine.state();
+  const st = eng(S.P).state();
   openShareDialog({ media, pos: Math.round(st.time), duration: Number.isFinite(st.duration) && st.duration > 0 ? Math.floor(st.duration) : undefined });
 }

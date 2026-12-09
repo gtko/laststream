@@ -19,7 +19,7 @@ import { failover, retryOnAv, retryOnLibvlc } from './sessionFailover';
 import { externalAfterError } from './externalScreen';
 import { onNativeSource, onNativeTrack, syncNative } from './sessionNative';
 import { ensureEpisodes } from './sessionOpen';
-import { deleteReaction, editReaction, onCinema, onNativeReact, onNativeReply, onNativeReplyText, partyAdapter, postReact, socialHidden } from './sessionSocial.js';
+import { deleteReaction, editReaction, onCinema, onNativeReact, onNativeReply, onNativeReplyText, partyAdapter, postReact, socialHidden } from './sessionSocial';
 import { S, AUTOPIP_KEY, getCaps, miniState, storeGet, storeSet } from './sessionState';
 import { addonThumb, cancelAddonThumb, rangeThumb, thumbsAllowedNow, thumbSourceOf } from './sessionThumbs';
 import * as playerState from './playerState';

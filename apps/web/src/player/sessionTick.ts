@@ -30,7 +30,7 @@ import { closePlayer } from './sessionClose';
 import { failover } from './sessionFailover';
 import { continuesPart, ensureEpisodes } from './sessionOpen';
 import { reopenTick } from './sessionReopen';
-import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, refreshShareButton, socialTick } from './sessionSocial.js';
+import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, refreshShareButton, socialTick } from './sessionSocial';
 import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState';
 import { finishAutoSync, mpvSubTexts } from './sessionTracks';
 import { syncNative } from './sessionNative';

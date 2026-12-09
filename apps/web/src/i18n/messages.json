@@ -2449,7 +2449,7 @@
   "src/player/sessionKaraoke.ts"
  ],
  "Calé sur {name}": [
-  "src/player/sessionSocial.js"
+  "src/player/sessionSocial.ts"
  ],
  "Canada": [
   "src/data/prefs.ts",
@@ -2856,7 +2856,7 @@
   "src/ui/socialCard.js"
  ],
  "Cet ami ne regarde plus": [
-  "src/player/sessionSocial.js"
+  "src/player/sessionSocial.ts"
  ],
  "Cet appareil ne sait pas encoder de vidéo. Essaie avec Chrome, Edge ou l’application.": [
   "src/player/clipView.ts"
@@ -9908,7 +9908,7 @@
  ],
  "Message non envoyé, réessaie plus tard": [
   "src/player/messageBubble.ts",
-  "src/player/sessionSocial.js"
+  "src/player/sessionSocial.ts"
  ],
  "Message non envoyé. Réessaie.": [
   "src/ui/socialChat.js"
@@ -10115,10 +10115,10 @@
   "src/player/cinemaView.ts"
  ],
  "Mode cinéma terminé": [
-  "src/player/sessionSocial.js"
+  "src/player/sessionSocial.ts"
  ],
  "Mode cinéma terminé, rien de manqué": [
-  "src/player/sessionSocial.js"
+  "src/player/sessionSocial.ts"
  ],
  "Mode cinéma · {count} message{v} en attente": [
   "src/player/playbackSocial.ts"
@@ -10143,7 +10143,7 @@
   "src/player/sessionPicture.ts"
  ],
  "Modification non enregistrée, réessaie plus tard": [
-  "src/player/sessionSocial.js"
+  "src/player/sessionSocial.ts"
  ],
  "Modifications non enregistrées": [
   "src/ui/profile-editor.js",
@@ -13358,13 +13358,13 @@
   "src/party/protocol.ts"
  ],
  "Réaction introuvable": [
-  "src/player/sessionSocial.js"
+  "src/player/sessionSocial.ts"
  ],
  "Réaction non envoyée : connexion au salon en cours.": [
   "src/ui/guestchat.js"
  ],
  "Réaction non envoyée, réessaie plus tard": [
-  "src/player/sessionSocial.js"
+  "src/player/sessionSocial.ts"
  ],
  "Réaction non envoyée.": [
   "src/ui/socialChat.js"
@@ -14873,7 +14873,7 @@
   "src/data/rows.ts"
  ],
  "Suppression non enregistrée, réessaie plus tard": [
-  "src/player/sessionSocial.js"
+  "src/player/sessionSocial.ts"
  ],
  "Supprime les réponses mémorisées du catalogue ; rien d’autre n’est effacé.": [
   "src/ui/settings.js"
@@ -16222,7 +16222,7 @@
   "src/ui/admin/common.js"
  ],
  "Trop de réactions : réessaie dans une minute": [
-  "src/player/sessionSocial.js"
+  "src/player/sessionSocial.ts"
  ],
  "Trop de réactions d’un coup : patiente un instant.": [
   "src/ui/socialChat.js"
