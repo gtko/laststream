@@ -32,7 +32,7 @@ vi.mock('../src/player/sessionPlay', () => ({ resolveMedia: vi.fn() }));
 vi.mock('../src/player/sessionTracks', () => ({ allSubtitleTracks: () => [] }));
 vi.mock('../src/player/sessionState', () => ({ S: h.S, notesAllowed: () => true }));
 
-import { startNotes } from '../src/player/sessionSocial.js';
+import { startNotes } from '../src/player/sessionSocial';
 import { LIVE_WINDOW_SEC, liveFlashDue } from '../src/player/notesTimeline';
 import { createReactionQueue } from '../src/player/reactionFx';
 

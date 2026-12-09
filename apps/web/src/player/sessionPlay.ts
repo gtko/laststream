@@ -29,7 +29,7 @@ import { markAllowed, showSourcesPanel } from './sessionActions.js';
 import { failover, localFailure, nextCandidate, recordRace } from './sessionFailover';
 import { nativeOptions, pollMoreSources } from './sessionNative';
 import { loaderExtra } from './sessionOpen';
-import { partyAdapter, resolveRelayUrl } from './sessionSocial.js';
+import { partyAdapter, resolveRelayUrl } from './sessionSocial';
 import { roomAudioLang } from '../party/sourceChoice';
 import { originalLangOf } from './sessionState';
 import { applyPicture, closeCompare, preparePicture } from './sessionPicture';

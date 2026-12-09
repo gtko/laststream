@@ -48,7 +48,7 @@ vi.mock('../src/player/sessionState', () => ({ S: h.S, notesAllowed: () => h.all
 vi.mock('../src/player/playbackSocial', async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), isTouchLayout: () => false }));
 
 import type { Note } from '../src/data/socialV2Api';
-import { friendChipTick, notesTick, onNativeReact, openReactHere, postReact, startNotes, stopNotes } from '../src/player/sessionSocial.js';
+import { friendChipTick, notesTick, onNativeReact, openReactHere, postReact, startNotes, stopNotes } from '../src/player/sessionSocial';
 import { partyBridge } from '../src/party/bridge';
 import { partyReactLimit } from '../src/party/reactLimit';
 import { partyReactMessageOf } from '../src/player/nativeSocial';

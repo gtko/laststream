@@ -9,7 +9,7 @@ vi.mock('../src/data/lt', () => ({ api: (...a: unknown[]) => api(...a), tmdb: (.
 vi.mock('../src/data/userStore', () => ({ userStore: { getProgress: (...a: unknown[]) => getProgress(...a) } }));
 vi.mock('../src/player/sessionPlay', () => ({ playView }));
 vi.mock('../src/player/sessionNative', () => ({ syncNative: vi.fn() }));
-vi.mock('../src/player/sessionSocial.js', () => ({ presenceMediaOf: vi.fn(), startNotes: vi.fn(), startSocialPlayback: vi.fn() }));
+vi.mock('../src/player/sessionSocial', () => ({ presenceMediaOf: vi.fn(), startNotes: vi.fn(), startSocialPlayback: vi.fn() }));
 vi.mock('../src/player/sessionActions.js', () => ({ markAllowed: () => false, streamEpisode: () => ({}) }));
 vi.mock('../src/player/sessionClose', () => ({ teardown: vi.fn() }));
 vi.mock('../src/player/sessionTick', () => ({ memoryWatch: { reset: vi.fn() }, stopTicks: vi.fn(), syncTicks: vi.fn() }));

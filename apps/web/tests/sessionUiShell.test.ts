@@ -29,7 +29,7 @@ vi.mock('../src/player/sessionActions.js', () => ({
   onAction: vi.fn(), onKey: vi.fn(), panelData: vi.fn(), playEpisode: vi.fn(), playerFeedbackContext: vi.fn(), seekTo, sendSegment, togglePlay: vi.fn(),
 }));
 vi.mock('../src/player/sessionWho', () => ({ onNativeWhoCast: vi.fn(), onNativeWhoFrame: vi.fn(), onNativeWhoPerson: vi.fn(), whoOnState: vi.fn() }));
-vi.mock('../src/player/sessionSocial.js', () => ({
+vi.mock('../src/player/sessionSocial', () => ({
   deleteReaction: vi.fn(), editReaction: vi.fn(), onCinema: vi.fn(), onNativeReact: vi.fn(), onNativeReply: vi.fn(), onNativeReplyText: vi.fn(),
   partyAdapter: vi.fn(), postReact: vi.fn(), socialHidden: () => new Set(),
 }));

@@ -36,7 +36,7 @@ import { chooseResume, continueWith, ensureEpisodes } from './sessionOpen';
 import { externalAction } from './externalScreen';
 import { castAction, castSeekBy, castTogglePlay, endCasting, isCasting } from './sessionCast';
 import { AUDIO_MODE_LABEL, playView } from './sessionPlay';
-import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSocial.js';
+import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSocial';
 import { clipOpen, closeClip } from './sessionClip';
 import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState';
 import { nightStored, storeNight } from './nightPref';

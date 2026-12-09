@@ -10,7 +10,7 @@ import { setPresenceMedia } from '../data/presenceV2';
 import { forgetExternal } from './externalScreen';
 import { endCasting } from './sessionCast';
 import { releaseLocal, stopWebAudio } from './sessionPlay';
-import { stopNotes, stopSocialPlayback } from './sessionSocial.js';
+import { stopNotes, stopSocialPlayback } from './sessionSocial';
 import { closeClip } from './sessionClip';
 import { S } from './sessionState';
 import { saveProgress, stopTicks } from './sessionTick';
