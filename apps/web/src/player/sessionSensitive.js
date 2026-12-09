@@ -223,6 +223,8 @@ async function onNativeSensitiveFrame(engine, d) {
     if (cur === c && reason !== 'sensitive_disposed') {
       c.failed = true;
       engine.optional('setSensitive', { enabled: false });
+      // Même annonce que sur le web et Windows : sans elle, un modèle introuvable passait inaperçu sur Android.
+      if (S.ui) S.ui.toast(tr('Le floutage des scènes sensibles n’a pas pu démarrer.'), 6000);
     }
   } finally {
     c.busy = false;
