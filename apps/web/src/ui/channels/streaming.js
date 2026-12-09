@@ -2,7 +2,7 @@
  * une télé. Onglets : Pour toi (#/streaming), En direct (/live), Vidéos (/videos), Mes chaînes (#/chaines, page.js),
  * À regarder plus tard (/plus-tard). Tout se lit dans les lecteurs officiels (page.js) : aucun relais serveur. */
 import { avatarHTML, laterCardHTML, liveCardHTML, paintAvatars, videoCardHTML } from './cards.js';
-import { getChannels, getLaterVideos, loadAvatars, loadChannels, loadFeed, onChannelsChange } from '../../data/channels';
+import { browseChannels, followChannel, getChannels, getLaterVideos, loadAvatars, loadChannels, loadFeed, MAX_CHANNELS, onChannelsChange } from '../../data/channels';
 import { intlLocale, t as tr } from '../../i18n';
 import { detailEl } from '../dom.js';
 import { topBar } from '../fragments.js';
@@ -11,6 +11,10 @@ import { ICON } from '../icons';
 import { state } from '../state.js';
 import { esc } from '../util.js';
 
+/** Le serveur n'a pas Twitch (secrets absents) : l'onglet En direct se tait. Retenu pour la session. */
+let twitchOff = false;
+
+/** @type {Record<string, () => string>} */
 const TITLES = { 'pour-toi': () => tr('Streaming'), live: () => tr('En direct'), videos: () => tr('Vidéos'), 'plus-tard': () => tr('À regarder plus tard') };
 /** @param {number} n */
 const fmtCount = (n) => new Intl.NumberFormat(intlLocale(), { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
@@ -75,31 +79,97 @@ function tvBlockHTML(themes) {
       esc(tr('{n} vidéos', { n: t.items.length })) + '</span></a></li>').join('') + '</ol></section>';
 }
 
-function emptyHTML() {
-  return '<section class="ch-box st-empty"><h2>' + tr('Suis tes créateurs préférés') + '</h2><p class="ch-msg">' +
-    tr('Ajoute des chaînes YouTube ou des streamers Twitch : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.') + '</p>' +
-    '<a class="btn btn-primary" href="#/chaines" data-hubtab>' + tr('Ajouter des chaînes') + '</a></section>';
+
+/**
+ * État vide illustré : trois cartes vidéo fantômes en éventail, un picto en pastille, un titre, une phrase et des boutons.
+ * `compact` : sans illustration, en bandeau, quand du contenu suit (lives populaires).
+ * @param {{ icon: string, title: string, text: string, actions?: string, compact?: boolean }} o
+ */
+const voidHTML = ({ icon, title, text, actions = '', compact = false }) => '<section class="st-void st-pad' + (compact ? ' is-compact' : '') + '" aria-labelledby="st-void-h">' +
+  '<div class="st-void-art" aria-hidden="true"><span class="st-void-card"></span><span class="st-void-card"></span>' +
+  '<span class="st-void-card"><i></i><i></i></span><span class="st-void-pin">' + icon + '</span></div>' +
+  '<h2 id="st-void-h">' + esc(title) + '</h2><p>' + esc(text) + '</p>' +
+  (actions ? '<div class="st-actions" data-nav>' + actions + '</div>' : '') + '</section>';
+
+/**
+ * @param {string} href
+ * @param {string} label
+ * @param {boolean} [primary]
+ */
+const voidBtn = (href, label, primary = false) => '<a class="btn ' + (primary ? 'btn-primary' : 'btn-ghost') + '" href="' + href + '" data-hubtab>' + esc(label) + '</a>';
+
+function laterEmptyHTML() {
+  return getChannels().length
+    ? voidHTML({ icon: ICON.clock, title: tr('Rien de côté pour l’instant'), text: tr('Touche l’horloge d’une vidéo YouTube : elle se range ici, et dans Ma liste, pour la regarder quand tu as le temps.'), actions: voidBtn('#/streaming/videos', tr('Voir les nouvelles vidéos'), true) + voidBtn('#/chaines', tr('Mes chaînes')) })
+    : voidHTML({ icon: ICON.clock, title: tr('Rien de côté pour l’instant'), text: tr('Suis des chaînes YouTube, puis touche l’horloge d’une vidéo : elle se range ici pour la regarder quand tu as le temps.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true) });
 }
 
-function bodyHTML(tab, feed, themes) {
+/**
+ * Lives Twitch en français du moment (lt/channels/browse) : regarder d'un clic, suivre d'un autre.
+ * @param {import('../../data/channels').ChannelHit[] | null | false} list null : chargement ; false : indisponible
+ */
+function popularHTML(list) {
+  if (list === false || (Array.isArray(list) && !list.length)) return '';
+  const followed = new Set(getChannels().filter((c) => c.p === 'tw').map((c) => c.id));
+  const body = list === null
+    ? '<div class="ch-hits" aria-busy="true">' + '<span class="ch-hit sk"></span>'.repeat(6) + '</div>'
+    : '<div class="ch-hits" data-nav>' + list.slice(0, 12).map((h) => {
+      const on = followed.has(h.id);
+      return '<div class="ch-hit st-pop"><a class="st-pop-go" href="#/live/tw/' + esc(h.id) + '" data-go aria-label="' + esc(tr('{name} est en direct', { name: h.name })) + '">' +
+        '<span class="ch-hit-ava is-live">' + avatarHTML(h.id, h.name, 'ch-ava ch-ava-xl') + '</span><span class="ch-hit-live">' + tr('EN DIRECT') + '</span>' +
+        '<strong class="ch-hit-n">' + esc(h.name) + '</strong><span class="ch-hint ch-hit-m">' + esc(h.meta || 'Twitch') + '</span></a>' +
+        (on ? '<span class="btn btn-sm btn-ghost is-on">✓ ' + tr('Suivie') + '</span>'
+          : '<button type="button" class="btn btn-sm btn-primary" data-st-follow="' + esc(h.id) + '" data-st-n="' + esc(h.name) + '" aria-label="' + esc(tr('Suivre {name}', { name: h.name })) + '">' + tr('Suivre') + '</button>') + '</div>';
+    }).join('') + '</div>';
+  return '<section class="st-sec" aria-labelledby="st-pop-h"><h2 class="row-title" id="st-pop-h"><span class="ch-dot" aria-hidden="true"></span> ' + tr('En direct en français') + '</h2>' + body + '</section>';
+}
+
+const noTwitchFollowedHTML = () => voidHTML({ icon: ICON.tv, title: tr('Suis tes streamers préférés'), text: tr('Tu ne suis encore aucune chaîne Twitch. Choisis-en parmi celles en direct en ce moment, ou cherche un streamer par son nom.'), actions: voidBtn('#/chaines', tr('Chercher un streamer'), true), compact: true });
+
+/**
+ * Onglet En direct : les lives de tes chaînes, sinon un mot et les lives populaires à suivre.
+ * @param {import('../../data/channels').Feed} feed
+ * @param {import('../../data/channels').ChannelHit[] | null | false} popular
+ */
+function liveBodyHTML(feed, popular) {
+  if (!feed.twitch) {
+    return headHTML(TITLES.live()) + voidHTML({ icon: ICON.tv, title: tr('Les lives arrivent bientôt'), text: tr('Les lives Twitch ne sont pas encore ouverts sur ce serveur. En attendant, les vidéos de tes chaînes t’attendent.'), actions: voidBtn('#/streaming/videos', tr('Voir les nouvelles vidéos'), true) });
+  }
+  if (feed.lives.length) return headHTML(TITLES.live()) + '<div class="st-grid st-pad st-grid-live" data-nav>' + feed.lives.map(liveCardHTML).join('') + '</div>';
+  const hasTw = getChannels().some((c) => c.p === 'tw');
+  return headHTML(TITLES.live()) +
+    (hasTw
+      ? voidHTML({ icon: ICON.tv, title: tr('Aucune de tes chaînes n’est en direct pour le moment.'), text: tr('Dès qu’un de tes streamers lance un live, il apparaît ici. En attendant, jette un œil à ceux qui sont en direct.'), compact: true })
+      : noTwitchFollowedHTML()) +
+    popularHTML(popular);
+}
+
+/**
+ * @param {string} tab
+ * @param {import('../../data/channels').Feed | null} feed
+ * @param {{ name: string, items: unknown[] }[]} themes
+ * @param {import('../../data/channels').ChannelHit[] | null | false} popular
+ */
+function bodyHTML(tab, feed, themes, popular) {
   const later = getLaterVideos();
   if (tab === 'plus-tard') {
     return headHTML(TITLES[tab](), tr('Les vidéos mises de côté, aussi dans Ma liste.')) +
-      (later.length ? '<div class="st-grid st-pad" data-nav>' + later.map(laterCardHTML).join('') + '</div>' : '<p class="row-msg st-pad">' + tr('Aucune vidéo mise de côté : touche l’horloge d’une vidéo pour la garder ici.') + '</p>');
+      (later.length ? '<div class="st-grid st-pad" data-nav>' + later.map(laterCardHTML).join('') + '</div>' : laterEmptyHTML());
   }
-  if (!getChannels().length) return headHTML(TITLES[tab]()) + '<div class="st-pad">' + emptyHTML() + '</div>';
-  if (!feed) return headHTML(TITLES[tab]()) + '<p class="row-msg st-pad" role="status">' + tr('Chargement de tes chaînes…') + '</p>';
-  if (tab === 'live') {
-    return headHTML(TITLES[tab](), feed.twitch ? '' : tr('Les lives Twitch ne sont pas disponibles sur ce serveur pour le moment.')) +
-      (feed.lives.length ? '<div class="st-grid st-pad st-grid-live" data-nav>' + feed.lives.map(liveCardHTML).join('') + '</div>' : '<p class="row-msg st-pad">' + tr('Aucune de tes chaînes n’est en direct pour le moment.') + '</p>');
+  if (!getChannels().length) {
+    if (tab === 'live') return headHTML(TITLES[tab]()) + noTwitchFollowedHTML() + popularHTML(popular);
+    return headHTML(TITLES[tab]()) + voidHTML({ icon: ICON.play, title: tr('Suis tes créateurs préférés'), text: tr('Ajoute des chaînes YouTube ou des streamers Twitch : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true) });
   }
+  if (!feed) return headHTML(TITLES[tab]()) + '<p class="st-wait st-pad" role="status">' + tr('Chargement de tes chaînes…') + '</p>';
+  if (tab === 'live') return liveBodyHTML(feed, popular);
   if (tab === 'videos') {
-    return headHTML(TITLES[tab]()) + (feed.videos.length ? '<div class="st-grid st-pad" data-nav>' + feed.videos.map((v) => videoCardHTML(v)).join('') + '</div>' : '<p class="row-msg st-pad">' + tr('Pas de nouvelle vidéo pour le moment.') + '</p>');
+    return headHTML(TITLES[tab]()) + (feed.videos.length ? '<div class="st-grid st-pad" data-nav>' + feed.videos.map((v) => videoCardHTML(v)).join('') + '</div>' : voidHTML({ icon: ICON.play, title: tr('Pas de nouvelle vidéo pour le moment.'), text: tr('Les prochaines vidéos de tes chaînes arriveront ici.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true) }));
   }
   const lives = feed.lives.slice().sort((a, b) => b.viewers - a.viewers);
   const top = lives[0];
   return (top ? heroHTML(top) : headHTML(tr('Streaming'), tr('Les nouvelles vidéos et les lives de tes chaînes YouTube et Twitch.'))) +
     avatarsHTML(feed) +
+    (!lives.length && !feed.videos.length ? voidHTML({ icon: ICON.play, title: tr('Rien de neuf pour le moment'), text: tr('Les nouvelles vidéos et les lives de tes chaînes apparaîtront ici. Suis-en d’autres pour avoir plus à regarder.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true), compact: true }) : '') +
     (lives.length > 1 ? rowHTML('st-live-h', '<span class="ch-dot" aria-hidden="true"></span> ' + tr('En direct maintenant'), lives.slice(1).map(liveCardHTML).join('')) : '') +
     (feed.videos.length ? gridHTML('st-new-h', tr('Nouvelles vidéos de tes chaînes'), feed.videos.slice(0, 12).map((v) => videoCardHTML(v)).join('')) : '') +
     tvBlockHTML(themes) +
@@ -109,21 +179,59 @@ function bodyHTML(tab, feed, themes) {
 /**
  * Affiche un onglet de l'espace Streaming. `tvChannels` vient de page.js (chaînes du mode TV) ; renvoie la fonction de nettoyage.
  */
+/**
+ * Bouton Suivre des lives populaires : suit la chaîne (la page se repeint via onChannelsChange).
+ * @param {() => import('../../data/channels').ChannelHit[] | null | false} list
+ * @returns {(e: MouseEvent) => void}
+ */
+function followClick(list) {
+  return (e) => {
+    const b = e.target instanceof Element ? e.target.closest('[data-st-follow]') : null;
+    if (!(b instanceof HTMLButtonElement)) return;
+    const login = b.getAttribute('data-st-follow') || '';
+    const hits = list();
+    const hit = Array.isArray(hits) ? hits.find((h) => h.id === login) : undefined;
+    if (!hit) return;
+    b.disabled = true;
+    followChannel({ p: 'tw', id: hit.id, n: hit.name }).then((ok) => {
+      if (!ok) { b.disabled = false; b.textContent = tr('Tu suis déjà {n} chaînes, le maximum.', { n: MAX_CHANNELS }); }
+    }, () => { b.disabled = false; });
+  };
+}
+
+/**
+ * @param {string} tab
+ * @param {(feed: import('../../data/channels').Feed) => { name: string, items: unknown[] }[]} tvChannels
+ */
 export function showStreaming(tab, tvChannels) {
   const id = TITLES[tab] ? tab : 'pour-toi';
   state.kind = 'streaming';
   document.title = TITLES[id]() + ' · Laststream';
+  /** @type {import('../../data/channels').Feed | null} */
   let feed = null;
+  /** @type {import('../../data/channels').ChannelHit[] | null | false} */
+  let popular = null;
+  let popAsked = false;
   let token = 0;
+  /** Onglet En direct sans live : les lives populaires, demandés une fois. */
+  const askPopular = () => {
+    const none = !getChannels().length;
+    if (popAsked || id !== 'live' || (!none && (!feed || !feed.twitch || feed.lives.length))) return;
+    popAsked = true;
+    browseChannels('tw').then((r) => { popular = r.twitch ? r.hits : false; if (!r.twitch) twitchOff = true; }, () => { popular = false; })
+      .then(() => { if (detailEl.querySelector('.st-page')) paint(false); });
+  };
+  /** @param {boolean} focus */
   const paint = (focus) => {
     // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, ce fichier)
-    detailEl.innerHTML = topBar(false, streamingTabsHTML(id)) + '<article class="st-page" aria-labelledby="st-h1">' + bodyHTML(id, feed, feed ? tvChannels(feed) : []) + '</article>';
+    detailEl.innerHTML = topBar(false, streamingTabsHTML(id, twitchOff ? ['live'] : [])) + '<article class="st-page" aria-labelledby="st-h1">' + bodyHTML(id, feed, feed ? tvChannels(feed) : [], popular) + '</article>';
     if (focus) detailEl.querySelector('#st-h1')?.focus({ preventScroll: true });
   };
+  /** @param {boolean} force */
   const refresh = (force) => {
     const mine = ++token;
-    if (!getChannels().length) { feed = null; paint(false); return; }
-    loadFeed(force).then((f) => { if (mine === token && detailEl.querySelector('.st-page')) { feed = f; paint(false); } }, () => {
+    if (!getChannels().length) { feed = null; paint(false); askPopular(); return; }
+    loadFeed(force).then((f) => { if (mine === token && detailEl.querySelector('.st-page')) { feed = f; twitchOff = !f.twitch; paint(false); askPopular(); } }, () => {
       if (mine === token && detailEl.querySelector('.st-page') && !feed) { feed = { videos: [], lives: [], names: {}, twitch: false, partial: true }; paint(false); }
     });
   };
@@ -134,5 +242,7 @@ export function showStreaming(tab, tvChannels) {
     void loadAvatars().then((got) => { if (got && detailEl.querySelector('.st-page')) paintAvatars(detailEl); });
   });
   const unsub = onChannelsChange(() => refresh(true));
-  return () => { token++; unsub(); };
+  const onClick = followClick(() => popular);
+  detailEl.addEventListener('click', onClick);
+  return () => { token++; unsub(); detailEl.removeEventListener('click', onClick); };
 }
