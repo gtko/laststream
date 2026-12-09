@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.187 – 2026-12-09
+
+- Migration TypeScript du lecteur, lot 10 : sous-titres karaoké et synchro sur les voix (#249) — @gtko
+
 ## v1.0.186 – 2026-12-09
 
 - Menu Explorer allégé : « Ce soir ? » et Recherche qui explore (#248) — @gtko
