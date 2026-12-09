@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.181 – 2026-12-09
+
+- Chaînes Twitch : afficher la photo de profil sans application Twitch (#237) — @gtko
+- TV : retirer l'onglet « Mes chaînes » (#236) — @gtko
+
 ## v1.0.180 – 2026-12-09
 
 - Migration TypeScript du lecteur, lot 7 : ouverture, interface, boucle de lecture (#235) — @gtko
