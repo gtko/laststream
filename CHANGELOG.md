@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.0.181 – 2026-12-09
+
+- Chaînes Twitch : afficher la photo de profil sans application Twitch (#237) — @gtko
+- TV : retirer l'onglet « Mes chaînes » (#236) — @gtko
+
+## v1.0.180 – 2026-12-09
+
+- Migration TypeScript du lecteur, lot 7 : ouverture, interface, boucle de lecture (#235) — @gtko
+
+## v1.0.179 – 2026-12-09
+
+- Migration TypeScript du lecteur, lot 6 : bascule de source, panneaux, lecteur externe, floutage (#234) — @gtko
+
+## v1.0.178 – 2026-12-09
+
+- Migration TypeScript : lecteur, lot 5 (Chromecast, chapitres, image améliorée, AVPlayer) (#233) — @gtko
+- Tests visuels bloquants en CI : captures bureau, mobile et TV, pages sans style détectées (#227) — @gtko
+
+## v1.0.177 – 2026-12-09
+
+- Migration TypeScript : lecteur, lot 3 (télécommande, repères, fermeture, chapitres, miniatures) (#231) — @gtko
+
 ## v1.0.176 – 2026-12-09
 
 - Migration TypeScript : lecteur, lot 1 (8 petits modules) (#228) — @gtko

@@ -1,8 +1,8 @@
 /* « Qui est à l'écran ? » (LAST-1692) côté session : disponibilité du bouton, ouverture du calque, fermeture du lecteur. */
 import { isTvDevice } from '../ui/device.js';
 import { S, miniState, storeGet, storeSet } from './sessionState';
-import { closePlayer } from './sessionClose.js';
-import { minimizePlayer } from './sessionUi.js';
+import { closePlayer } from './sessionClose';
+import { minimizePlayer } from './sessionUi';
 import { shellHasFrames } from './shell';
 import { grabMpvFrame } from './mpvFrame';
 import { fetchFull } from '../ui/ficheModel.js';
@@ -172,7 +172,7 @@ const stillsOf = (p) => (person) => moreOf(person, p).then((m) => m.stills || []
 
 /** Personnages dessinés ou numériques préparés pendant la lecture (wiki, AniList, images du titre ; LAST-1719). */
 function warmCharacters(p) {
-  return import('./whoChars.js').then((w) => w.warmChars(p, wideCast(p), isAnimated(p), stillsOf(p), () => S.P === p, tmdb));
+  return import('./whoChars').then((w) => w.warmChars(p, wideCast(p), isAnimated(p), stillsOf(p), () => S.P === p, tmdb));
 }
 
 /** Premiers rôles préparés avec toutes leurs images (portraits, images du titre) : ceux que la pause comparera d'abord. */
@@ -357,7 +357,7 @@ async function startWho(p, auto) {
   S.who = openWho(S.ui.root, source, wideCast(p), {
     auto,
     animated,
-    characters: (frame, opts) => import('./whoChars.js').then((w) => w.identifyCharsFor(p, wideCast(p), animated, stillsOf(p), () => S.P === p, tmdb, frame, opts)),
+    characters: (frame, opts) => import('./whoChars').then((w) => w.identifyCharsFor(p, wideCast(p), animated, stillsOf(p), () => S.P === p, tmdb, frame, opts)),
     morePhotos: (person) => moreOf(person, p),
     // Choix fait à la main : ce visage du film sert de référence aux pauses suivantes (mémoire, oubliée à la fermeture).
     learn: (person, prints) => {
@@ -457,7 +457,7 @@ export async function onNativeWhoFrame(engine, d) {
     try {
       const rec = await import('../faces/recognize');
       const frame = await rec.frameFromJpeg(d.jpeg);
-      const w = await import('./whoChars.js');
+      const w = await import('./whoChars');
       const { matches } = await w.identifyCharsFor(p, wideCast(p), true, stillsOf(p), () => S.P === p, tmdb, frame, {});
       if (S.P !== p) return;
       const named = matches.filter((m) => m.person);

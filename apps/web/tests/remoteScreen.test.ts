@@ -6,7 +6,7 @@ vi.mock('../src/data/userApi', () => ({
   UserApiError: class extends Error { status = 0; },
 }));
 vi.mock('../src/data/config', () => ({ requireBase: () => 'https://app.test' }));
-vi.mock('../src/player/sessionLoader.js', () => ({
+vi.mock('../src/player/sessionLoader', () => ({
   closePlayer: vi.fn(), isPlayerFull: () => false, isPlayerOpen: () => false, leavePlayer: vi.fn(), loadedPlayer: () => null,
 }));
 vi.mock('../src/ui/dom.js', () => ({ toast: vi.fn() }));

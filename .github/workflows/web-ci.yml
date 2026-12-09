@@ -5,10 +5,10 @@ name: Web CI
 on:
   push:
     branches: [main]
-    paths: ['apps/web/**', 'packages/protocol/**', 'services/core/src/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
+    paths: ['apps/web/**', 'packages/protocol/**', 'services/core/src/**', 'apps/site/guides-capture/**', 'apps/site/public/assets/fonts/**', 'scripts/arch/baselines.json', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
   pull_request:
     branches: [main]
-    paths: ['apps/web/**', 'packages/protocol/**', 'services/core/src/**', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
+    paths: ['apps/web/**', 'packages/protocol/**', 'services/core/src/**', 'apps/site/guides-capture/**', 'apps/site/public/assets/fonts/**', 'scripts/arch/baselines.json', 'package.json', 'bun.lock', '.github/workflows/web-ci.yml', '!apps/web/docs/**', '!**/*.md']
 
 permissions:
   contents: read
@@ -128,3 +128,77 @@ jobs:
       # accueil hors ligne, déconnexion, mauvais mot de passe, reconnexion.
       - name: Parcours e2e
         run: npm run e2e:journeys
+
+  # Tests visuels bloquants (apps/web/scripts/visual) : build de production en mode démo, catalogue et réseau factices,
+  # chaque écran clé en bureau, mobile et TV. Échoue sur : erreur JS ou console, CSS non chargé, bloc sans style (classe
+  # sans règle CSS), textes ou boutons collés, chevauchement, débordement, accessibilité (axe-core), ou capture différente
+  # de sa référence (tests/visual/). Captures, références et différences : artefact « captures-visuelles » (index.html).
+  # Changement d'interface voulu : en échec, les captures du run sont poussées sur la branche visual-refs/<branche de la PR> ;
+  # node apps/web/scripts/visual/accept.mjs --branch <branche> les installe comme références, puis commiter tests/visual/
+  # (GitHub montre alors avant/après de chaque image dans la PR).
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # contents: write seulement pour publier les captures proposées sur visual-refs/<branche> (choix de gregoire, 2026-12-09).
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Installer les dépendances
+        working-directory: .
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      # ffmpeg : petit clip vidéo des films libres de la démo (aucune vidéo lourde dans le dépôt).
+      - name: Installer ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+
+      - name: Build de production
+        run: npm run build:ci
+
+      - name: Navigateur de test
+        run: npx playwright install --with-deps chromium
+
+      # Le détecteur doit voir la panne de production du 2026-12-08 (CSS des Réglages absent) par le rendu lui-même :
+      # s'il ne la voit plus, c'est le contrôle qui est cassé, et la CI échoue.
+      - name: Autotest du détecteur (Réglages sans CSS)
+        run: npm run visual -- --self-test --only reglages-appearance,reglages-account
+
+      - name: Tests visuels
+        run: npm run visual
+
+      - name: Publier les captures
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: captures-visuelles
+          path: apps/web/visual-out
+          retention-days: 30
+
+      # Captures de ce run proposées comme références : branche à part (visual-refs/<branche>, un seul commit écrasé à
+      # chaque run), jamais la branche de la PR. Les références viennent ainsi toujours de la machine de CI.
+      - name: Proposer les captures comme références
+        if: failure() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        working-directory: apps/web/visual-out
+        env:
+          BRANCH: ${{ github.head_ref }}
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          test -f exceptions-vues.json || exit 0
+          git init -q -b refs .
+          git add actual exceptions-vues.json rapport.md
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Captures proposées par le run $RUN_ID"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/visual-refs/${BRANCH}"
+          echo "Captures proposées : branche visual-refs/${BRANCH} (node apps/web/scripts/visual/accept.mjs --branch ${BRANCH})" >> "$GITHUB_STEP_SUMMARY"

@@ -2,7 +2,7 @@
  *  - #/tele      : à la une en ce moment, zapping par numéro, ce qui passe sur chaque chaîne, tes favoris, ce soir,
  *                  replay gratuit des chaînes (liens officiels, aucun relais), émissions du moment ;
  *  - #/tele/soir : la soirée chaîne par chaîne (première partie, puis la suite).
- * Le guide (#/tv-live), les émissions (#/emissions) et « Mes chaînes » (#/tele/chaines) restent dans tv.js et shows.js.
+ * Le guide (#/tv-live), les émissions (#/emissions) et le guide des favoris (#/tele/chaines) restent dans tv.js et shows.js.
  * Données : guide des chaînes principales (loadGuide, partagé avec les rangées d'accueil) et émissions (loadShows). */
 import './tvHub.css';
 import { isKidProfile } from '../data/auth';

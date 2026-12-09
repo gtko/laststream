@@ -40,6 +40,9 @@ describe('garde réseau : liste blanche', () => {
     expect(demoAllows(`${BASE}/CFG/lt/meta/movie/550`, 'GET', b)).toBe(true);
     expect(demoAllows(`${BASE}/CFG/lt/tv/channels`, 'GET', b)).toBe(true);
     expect(demoAllows(`${BASE}/assets/index-abc.js`, 'GET', b)).toBe(true);
+    expect(demoAllows(`${BASE}/flags`, 'GET', b)).toBe(true); // interrupteurs publics : mêmes espaces que l'app publiée
+    expect(demoAllows(`${BASE}/flags`, 'POST', b)).toBe(false);
+    expect(demoAllows(`${BASE}/CFG/flags`, 'GET', b)).toBe(false);
     expect(demoAllows(`${BASE}/demo/media/tears-of-steel-fr.srt`, 'GET', b)).toBe(true); // films libres (LAST-1751)
     expect(demoAllows(`${BASE}/demo/media/tears-of-steel-fr.srt`, 'POST', b)).toBe(false);
     expect(demoAllows(`${BASE}/demo/x`, 'GET', b)).toBe(false);
@@ -107,6 +110,8 @@ describe('session existante dans le vrai stockage', () => {
 
 describe('mode démo démarré', () => {
   const fetchMock = vi.fn(async (_u: unknown, _i?: unknown) => new Response('{}', { status: 200 }));
+  let flagsRead = false;
+  let whoAuto: string | null = null;
 
   beforeAll(async () => {
     const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
@@ -117,7 +122,11 @@ describe('mode démo démarré', () => {
     globalThis.fetch = fetchMock as unknown as typeof fetch;
     substituteStorage();
     setDemoFlags({ on: true, clean: true, profile: 'leo' });
+    history.replaceState(null, '', '/?demo=1&whoauto=0'); // tournage : « Qui est à l'écran ? » automatique coupé
     expect(await startDemo()).toBe(true);
+    whoAuto = localStorage.getItem('laststream.player.whoAuto');
+    history.replaceState(null, '', '/');
+    flagsRead = fetchMock.mock.calls.some(([u]) => String(u) === `${BASE}/flags`);
   });
   afterAll(() => {
     removeGuard();
@@ -125,6 +134,15 @@ describe('mode démo démarré', () => {
     globalThis.fetch = realFetch;
     setDemoFlags(OFF);
     realStorage.clear();
+  });
+
+  it('relit les interrupteurs publics sur le serveur de la démo', () => {
+    expect(flagsRead).toBe(true);
+  });
+
+  it('whoauto=0 coupe « Qui est à l’écran ? » automatique, dans le stockage en mémoire seulement', () => {
+    expect(whoAuto).toBe('0');
+    expect(realStorage.getItem('laststream.player.whoAuto')).toBeNull();
   });
 
   it('profils factices, jamais un nom réel, profil enfant Léo demandé', () => {

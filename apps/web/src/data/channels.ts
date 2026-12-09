@@ -26,7 +26,7 @@ export interface LaterVideo {
   c: string;
 }
 
-interface FeedVideo {
+export interface FeedVideo {
   platform: 'yt';
   id: string;
   title: string;
@@ -266,6 +266,20 @@ export function loadFeed(force = false): Promise<Feed> {
   return feed;
 }
 
+export interface VideosPage {
+  videos: FeedVideo[];
+  /** Il reste des vidéos plus anciennes. */
+  more: boolean;
+  partial: boolean;
+}
+
+/** Onglet Vidéos : toutes les vidéos des chaînes YouTube suivies, plus récentes d'abord, à partir de `offset`. */
+export async function loadMoreVideos(offset: number): Promise<VideosPage> {
+  const yt = getChannels().filter((c) => c.p === 'yt').map((c) => c.id);
+  if (!yt.length) return { videos: [], more: false, partial: false };
+  return requestJson<VideosPage>(ltUrl('channels/videos', { yt: yt.join(','), offset: String(offset) }), { timeoutMs: 30_000 });
+}
+
 /** Une adresse, un @pseudo ou un login devient une chaîne (nom, image). Lève si elle est introuvable. */
 export function resolveChannel(q: string, prefer: ChannelPlatform): Promise<ResolvedChannel> {
   return requestJson<ResolvedChannel>(ltUrl('channels/resolve', { q, p: prefer }), { timeoutMs: 15_000 });
@@ -301,7 +315,8 @@ export function browseChannels(p: ChannelPlatform, cat = ''): Promise<ChannelHit
 }
 
 /** Avatars connus sur l'appareil (identifiant → [adresse, date]) : hors des réglages du profil, limités à 4 Ko. */
-const AVATARS_KEY = 'laststream.channelAvatars';
+// v2 : les images Twitch arrivent aussi sans application Twitch sur le serveur ; les « pas d'image » gardés avant sont oubliés.
+const AVATARS_KEY = 'laststream.channelAvatars.v2';
 const AVATAR_TTL_MS = 7 * 24 * 3600e3;
 const AVATAR_RETRY_MS = 6 * 3600e3;
 let avatars: Record<string, [string, number]> | null = null;
@@ -311,6 +326,7 @@ let avatarsTriedAt = 0;
 function avatarMap(): Record<string, [string, number]> {
   if (avatars) return avatars;
   try {
+    localStorage.removeItem('laststream.channelAvatars');
     const raw: unknown = JSON.parse(localStorage.getItem(AVATARS_KEY) || '{}');
     avatars = raw && typeof raw === 'object' ? (raw as Record<string, [string, number]>) : {};
   } catch {

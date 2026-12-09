@@ -3,19 +3,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const playView = vi.fn();
 let mode = 'auto';
-vi.mock('../src/player/sessionPlay.js', () => ({ playView, releaseLocal: vi.fn() }));
-vi.mock('../src/player/sessionUi.js', () => ({ expandPlayer: vi.fn() }));
-vi.mock('../src/player/session.js', () => ({ searchAndPlay: vi.fn(), searchInstead: vi.fn() }));
-vi.mock('../src/player/sessionOpen.js', () => ({ loaderExtra: vi.fn() }));
+vi.mock('../src/player/sessionPlay', () => ({ playView, releaseLocal: vi.fn() }));
+vi.mock('../src/player/sessionUi', () => ({ expandPlayer: vi.fn() }));
+vi.mock('../src/player/session', () => ({ searchAndPlay: vi.fn(), searchInstead: vi.fn() }));
+vi.mock('../src/player/sessionOpen', () => ({ loaderExtra: vi.fn() }));
 vi.mock('../src/sources/load', () => ({ requestKey: () => 'req', webCompatContext: () => ({}) }));
 vi.mock('../src/sources/webCompat', () => ({ failoverCandidates: (pool: unknown[]) => pool }));
 vi.mock('../src/player/shell', () => ({ shellHasLibvlc: () => true }));
 vi.mock('../src/data/prefs', () => ({ getDesktopEngine: () => mode }));
 
-const { retryOnLibvlc, failover } = await import('../src/player/sessionFailover.js');
+const { retryOnLibvlc, failover } = await import('../src/player/sessionFailover');
 const { S, MAX_ATTEMPTS } = await import('../src/player/sessionState');
+import type { PlayerEngine, PlayerSession } from '../src/player/sessionTypes';
+import type { SourceView } from '../src/sources/info';
 
-const view = (index: number, hash: string) => ({ index, playable: true, hasFrench: true, quality: '1080p', sourceType: 'torrent', langs: [], stream: { infoHash: hash } });
+const view = (index: number, hash: string) => ({ index, playable: true, hasFrench: true, quality: '1080p', sourceType: 'torrent', langs: [], stream: { infoHash: hash } }) as unknown as SourceView;
 const X = view(0, 'aaa');
 const Y = view(1, 'bbb');
 const Z = view(2, 'ccc');
@@ -28,7 +30,7 @@ function session(v: ReturnType<typeof view>, extra: Record<string, unknown> = {}
   };
   (S as { P: unknown }).P = p;
   (S as { ui: unknown }).ui = { toast: vi.fn(), setLoading: vi.fn(), setError: vi.fn() };
-  return { p, engine };
+  return { p: p as unknown as PlayerSession, engine: engine as unknown as PlayerEngine };
 }
 
 beforeEach(() => { playView.mockClear(); mode = 'auto'; });

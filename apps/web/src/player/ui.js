@@ -1,17 +1,17 @@
 /* Interface du lecteur plein écran, dans l'esprit Netflix / Nuvio : barre haute (retour, titre, icônes), boutons centraux,
  * barre de position fine qui s'épaissit au survol, pastilles de saut, carte « épisode suivant » avec compte à rebours,
  * panneaux latéraux (épisodes ; audio et sous-titres sur deux colonnes ; vitesse ; infos), écran de pause.
- * Aucune logique de lecture ici : tout passe par les gestionnaires `h` fournis par session.js. */
+ * Aucune logique de lecture ici : tout passe par les gestionnaires `h` fournis par session.ts. */
 import { esc } from '../ui/util.js';
 import { setOpenState } from '../ui/disclosure.js';
 import { LI } from './icons';
 import { feedbackAvailable, noteError } from '../data/feedback';
 import { clampTooltip } from './thumbs';
-import { episodesHtml, head, infoHtml, settingsHtml, tracksHtml } from './panels.js';
+import { episodesHtml, head, infoHtml, settingsHtml, tracksHtml } from './panels';
 import { bindEpisodeFold } from './epfold';
 import { formatClock } from './progress';
 import { skipLabel } from './skip';
-import { createMiniView } from './miniview.js';
+import { createMiniView } from './miniview';
 import { createReactionQueue } from './reactionFx';
 import { createNoteMenu, createReactPanel, fadeFutureMarkers, nearestMarker, noteFlashEl, renderNoteMarkers } from './notesView';
 import { createCinemaIndicator, createCinemaMenu, createCinemaSummary } from './cinemaView';
@@ -399,7 +399,7 @@ export function createPlayerUI(h) {
   vs.addEventListener('input', () => h.setVolume(Number(vs.value) / 100));
   vs.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) e.stopPropagation(); });
 
-  // ---------- Panneaux (HTML dans panels.js) ----------
+  // ---------- Panneaux (HTML dans panels.ts) ----------
   const focusKeyOf = (el) => (el.dataset ? [el.dataset.act, el.dataset.id, el.dataset.key, el.dataset.val, el.dataset.by, el.dataset.rate, el.dataset.season, el.dataset.episode, el.tagName === 'SELECT' || el.tagName === 'INPUT' ? el.tagName : '', el.dataset.kind, el.dataset.seen].join('|') : '');
 
   function renderPanel() {

@@ -74,7 +74,7 @@ describe('fiche d’addon : film', () => {
       }),
       expect.anything(),
     );
-    const request = vi.mocked(playBest).mock.calls[0]![0] as Record<string, unknown>;
+    const request = vi.mocked(playBest).mock.calls[0]![0] as unknown as Record<string, unknown>;
     expect(request).not.toHaveProperty('imdb');
     expect(request).not.toHaveProperty('streamId');
   });

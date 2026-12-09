@@ -4,7 +4,7 @@ import { normalizeLang, type AudioTrack, type SubtitleTrack } from './tracks';
 
 /*
  * Décisions de messages du mode apprentissage, sans lecteur : quand annoncer, quoi dire, que faire du second sous-titre
- * après un choix manuel. session.js ne fait que les appliquer (toast, moteur).
+ * après un choix manuel. session.ts ne fait que les appliquer (toast, moteur).
  */
 
 export interface LearnAnnounceOpts {

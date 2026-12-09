@@ -47,12 +47,12 @@ const { loadAddonSources } = await import('../src/sources/addonSources');
 const { S } = (await import('../src/player/sessionState')) as unknown as {
   S: { ui: { video: HTMLVideoElement; root: HTMLElement }; P: { engine: unknown }; html: { emit(ev: string, err: Error): void } };
 };
-const { saveProgress, stopTicks } = await import('../src/player/sessionTick.js');
+const { saveProgress, stopTicks } = await import('../src/player/sessionTick');
 const { fetchProbe } = await import('../src/player/server');
 const { chooseEngine } = await import('../src/player/engine');
 const { closePlayer } = await import('../src/player/session.js');
 const { onKey, seekTo, togglePlay } = await import('../src/player/sessionActions.js');
-const { NOTE_NOT_EXTERNAL } = await import('../src/player/externalScreen.js');
+const { NOTE_NOT_EXTERNAL } = await import('../src/player/externalScreen');
 
 const STREAM_URL = 'https://addon.test/stream/anime/fk%3A123.json';
 const CDN = 'https://cdn.test/ep1';
@@ -97,7 +97,7 @@ async function start(stream: Record<string, unknown>, request: Record<string, un
   const views = await loadAddonSources({ manifestUrl: 'https://addon.test/manifest.json', name: 'Addon' }, 'anime', 'fk:123');
   views[0]!.stream.behaviorHints = { ...views[0]!.stream.behaviorHints, ...hints };
   const { playSource } = await import('../src/player/session.js');
-  await playSource(request, views, views[0], null, { resume: 'none' });
+  await playSource(request as never, views, views[0], null, { resume: 'none' });
 }
 
 const videoSrc = () => S.ui.video.getAttribute('src');

@@ -8,6 +8,7 @@ import { detailEl } from '../dom.js';
 import { topBar } from '../fragments.js';
 import { streamingTabsHTML } from '../hubTabs.js';
 import { ICON } from '../icons';
+import { MoreVideos, VideoPager } from './moreVideos';
 import { state } from '../state.js';
 import { esc } from '../util.js';
 
@@ -81,7 +82,16 @@ function emptyHTML() {
     '<a class="btn btn-primary" href="#/chaines" data-hubtab>' + tr('Ajouter des chaînes') + '</a></section>';
 }
 
-function bodyHTML(tab, feed, themes) {
+/**
+ * Onglet Vidéos : la grille, puis la ligne du bas où arrivent les vidéos plus anciennes (moreVideos.ts).
+ * @param {import('../../data/channels').FeedVideo[]} list
+ */
+const videosHTML = (list) => headHTML(TITLES.videos()) +
+  (list.length ? '<div class="st-grid st-pad st-grid-videos" data-nav>' + list.map((v) => videoCardHTML(v)).join('') + '</div>' : '<p class="row-msg st-pad">' + tr('Pas de nouvelle vidéo pour le moment.') + '</p>') +
+  '<p class="row-msg st-pad st-more" role="status" aria-live="polite"></p>';
+
+/** @param {import('../../data/channels').FeedVideo[] | null} [videos] vidéos de l'onglet Vidéos (défilement infini) */
+function bodyHTML(tab, feed, themes, videos = null) {
   const later = getLaterVideos();
   if (tab === 'plus-tard') {
     return headHTML(TITLES[tab](), tr('Les vidéos mises de côté, aussi dans Ma liste.')) +
@@ -93,9 +103,7 @@ function bodyHTML(tab, feed, themes) {
     return headHTML(TITLES[tab](), feed.twitch ? '' : tr('Les lives Twitch ne sont pas disponibles sur ce serveur pour le moment.')) +
       (feed.lives.length ? '<div class="st-grid st-pad st-grid-live" data-nav>' + feed.lives.map(liveCardHTML).join('') + '</div>' : '<p class="row-msg st-pad">' + tr('Aucune de tes chaînes n’est en direct pour le moment.') + '</p>');
   }
-  if (tab === 'videos') {
-    return headHTML(TITLES[tab]()) + (feed.videos.length ? '<div class="st-grid st-pad" data-nav>' + feed.videos.map((v) => videoCardHTML(v)).join('') + '</div>' : '<p class="row-msg st-pad">' + tr('Pas de nouvelle vidéo pour le moment.') + '</p>');
-  }
+  if (tab === 'videos') return videosHTML(videos ?? feed.videos);
   const lives = feed.lives.slice().sort((a, b) => b.viewers - a.viewers);
   const top = lives[0];
   return (top ? heroHTML(top) : headHTML(tr('Streaming'), tr('Les nouvelles vidéos et les lives de tes chaînes YouTube et Twitch.'))) +
@@ -115,16 +123,24 @@ export function showStreaming(tab, tvChannels) {
   document.title = TITLES[id]() + ' · Laststream';
   let feed = null;
   let token = 0;
+  /** @type {MoreVideos | null} */
+  let more = null;
+  /** @param {import('../../data/channels').Feed} f */
+  const setMore = (f) => {
+    more?.stop();
+    more = id === 'videos' ? new MoreVideos(new VideoPager(f.videos), { root: detailEl, card: (v) => videoCardHTML(v), repaint: () => paint(false) }) : null;
+  };
   const paint = (focus) => {
     // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, ce fichier)
-    detailEl.innerHTML = topBar(false, streamingTabsHTML(id)) + '<article class="st-page" aria-labelledby="st-h1">' + bodyHTML(id, feed, feed ? tvChannels(feed) : []) + '</article>';
+    detailEl.innerHTML = topBar(false, streamingTabsHTML(id)) + '<article class="st-page" aria-labelledby="st-h1">' + bodyHTML(id, feed, feed ? tvChannels(feed) : [], more ? more.videos : null) + '</article>';
     if (focus) detailEl.querySelector('#st-h1')?.focus({ preventScroll: true });
+    more?.attach();
   };
   const refresh = (force) => {
     const mine = ++token;
-    if (!getChannels().length) { feed = null; paint(false); return; }
-    loadFeed(force).then((f) => { if (mine === token && detailEl.querySelector('.st-page')) { feed = f; paint(false); } }, () => {
-      if (mine === token && detailEl.querySelector('.st-page') && !feed) { feed = { videos: [], lives: [], names: {}, twitch: false, partial: true }; paint(false); }
+    if (!getChannels().length) { feed = null; more?.stop(); more = null; paint(false); return; }
+    loadFeed(force).then((f) => { if (mine === token && detailEl.querySelector('.st-page')) { feed = f; setMore(f); paint(false); } }, () => {
+      if (mine === token && detailEl.querySelector('.st-page') && !feed) { feed = { videos: [], lives: [], names: {}, twitch: false, partial: true }; setMore(feed); paint(false); }
     });
   };
   paint(true);
@@ -134,5 +150,5 @@ export function showStreaming(tab, tvChannels) {
     void loadAvatars().then((got) => { if (got && detailEl.querySelector('.st-page')) paintAvatars(detailEl); });
   });
   const unsub = onChannelsChange(() => refresh(true));
-  return () => { token++; unsub(); };
+  return () => { token++; unsub(); more?.stop(); };
 }

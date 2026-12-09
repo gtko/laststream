@@ -1,4 +1,4 @@
-/* Chapitres automatiques (LAST-1737). Chargé avec player/sessionChapters.js, hors démarrage. */
+/* Chapitres automatiques (LAST-1737). Chargé avec player/sessionChapters.ts, hors démarrage. */
 
 /* Barre coupée à chaque changement de scène : une fente sombre dans la piste, et la scène survolée éclairée. */
 .lp-chaps { position: absolute; inset: 0; pointer-events: none; z-index: 1; }

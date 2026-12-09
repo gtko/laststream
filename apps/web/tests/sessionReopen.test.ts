@@ -2,14 +2,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PlayerSession } from '../src/player/sessionTypes';
 
 const { playView } = vi.hoisted(() => ({ playView: vi.fn(async () => undefined) }));
-vi.mock('../src/player/sessionPlay.js', () => ({ playView }));
+vi.mock('../src/player/sessionPlay', () => ({ playView }));
 
 // Les modules de lecture lisent le DOM de l'interface au chargement : on monte le même squelette que les autres tests.
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, indexHtml.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-const { reopenEligible, reopenLink, reopenTick, reopenTracksEvent } = await import('../src/player/sessionReopen.js');
+const { reopenEligible, reopenLink, reopenTick, reopenTracksEvent } = await import('../src/player/sessionReopen');
 const { S } = await import('../src/player/sessionState');
 
 const MIN = 60_000;
@@ -31,7 +32,7 @@ function fakeMpv(time = 100) {
   };
 }
 
-/** Session factice : les champs lus par sessionReopen.js, surchargés au besoin. */
+/** Session factice : les champs lus par sessionReopen.ts, surchargés au besoin. */
 function session(over: Record<string, unknown> = {}) {
   const base = {
     engine: fakeMpv(),
@@ -43,7 +44,7 @@ function session(over: Record<string, unknown> = {}) {
     slowLink: { reset: vi.fn(), seeked: vi.fn(), tick: vi.fn(() => 'ok') },
     reopening: false,
   };
-  return Object.assign(base, over) as typeof base;
+  return Object.assign(base, over) as unknown as typeof base & PlayerSession;
 }
 
 /** Relevé du moteur à la position `time`, lecture en cours. */

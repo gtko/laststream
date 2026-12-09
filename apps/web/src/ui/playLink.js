@@ -2,7 +2,7 @@
  * celles des extensions, puis lancée comme un titre d'extension (progression à part, jamais mêlée aux fiches TMDB). */
 import { toSourceViews, withWebPlayback } from '../sources/info';
 import { browserCaps, inShell } from '../player/caps';
-import { playSource } from '../player/session.js';
+import { playSource } from '../player/session';
 
 /**
  * @param {import('../data/stream').Stream} stream

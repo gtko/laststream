@@ -58,7 +58,7 @@ describe('lecture automatique (playBest réel) : repli appareil', () => {
     proto.pause = () => undefined;
     proto.load = () => undefined;
     network(() => json({ streams: [{ name: 'Domaine public', title: 'Nosferatu (1922) 1080p MP4\narchive.org', url: 'https://archive.org/download/n/n.mp4' }] }));
-    const { playBest } = await import('../src/player/session.js');
+    const { playBest } = await import('../src/player/session');
     void playBest({ ...REQUEST }, null, { force: true }).catch(() => undefined);
     await vi.waitFor(() => {
       const src = Array.from(document.querySelectorAll('video')).map((v) => v.getAttribute('src') || v.src).find((s) => s);

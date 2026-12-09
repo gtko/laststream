@@ -1,10 +1,10 @@
-/* Point d'entrée léger du lecteur pour l'interface : le lecteur (session.js et tout ce qu'il tire, dont mediabunny)
+/* Point d'entrée léger du lecteur pour l'interface : le lecteur (session.ts et tout ce qu'il tire, dont mediabunny)
  * est chargé par `import()` au premier appel, pas au démarrage de l'application (LAST-129). */
 import { toast } from '../ui/dom.js';
 import { partyBridge } from '../party/bridge';
 import { t } from '../i18n';
 
-type SessionModule = typeof import('./session.js');
+type SessionModule = typeof import('./session');
 type Launch = 'playBest' | 'playSource';
 
 let mod: SessionModule | null = null;
@@ -15,7 +15,7 @@ let generation = 0;
 /** Charge le lecteur (une seule fois) et rend son module ; un échec est signalé et un nouvel essai reste possible. */
 function loadSession(): Promise<SessionModule> {
   if (!pending) {
-    pending = import('./session.js').then((m) => {
+    pending = import('./session').then((m) => {
       if (!m) { pending = null; return m; } // import détourné (preventDefault de Vite) : rien à mémoriser
       mod = m;
       return m;
@@ -37,7 +37,7 @@ export const loadedPlayer = () => mod;
 /** Lecteur affiché en grand (pas en miniature) ; faux tant que le module n'est pas chargé. */
 export const isPlayerFull = () => !!mod && mod.isPlayerFull();
 
-/** Retour du téléphone pendant la lecture : la lecture se réduit en miniature, ou le lecteur se ferme (voir sessionUi.js). */
+/** Retour du téléphone pendant la lecture : la lecture se réduit en miniature, ou le lecteur se ferme (voir sessionUi.ts). */
 export function leavePlayer() {
   if (mod) mod.leavePlayer();
 }

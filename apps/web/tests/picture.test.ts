@@ -5,8 +5,8 @@ import { autoPicture, effectivePicture, mpvPicture, pictureChoice, storePictureC
 import { evalRpn, fragmentSource, parseHooks } from '../src/player/picture/hooks';
 import { fitRect } from '../src/player/picture/glPicture';
 import { MpvEngine } from '../src/player/engines.js';
-import { settingsHtml } from '../src/player/panels.js';
-import { enginePictureState, pictureHtml, setEnginePicture, setEngineSplit } from '../src/player/sessionPicture.js';
+import { settingsHtml } from '../src/player/panels';
+import { enginePictureState, pictureHtml, setEnginePicture, setEngineSplit } from '../src/player/sessionPicture';
 import { recordPlayerCapabilities, resetShell } from '../src/player/shell';
 
 const SHADERS = join(__dirname, '../src/player/picture/shaders');
