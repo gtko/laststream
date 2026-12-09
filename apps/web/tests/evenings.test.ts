@@ -164,6 +164,9 @@ describe('cartes', () => {
 });
 
 describe('onglets de la page Ensemble', () => {
+  // « Ce soir » dépend de l'heure : une soirée à +2 h tombe le lendemain si le test tourne après 22 h. Horloge figée à midi.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-25T11:00:00Z')); });
+  afterEach(() => { vi.useRealTimers(); });
   const mount = async (tab: string) => { detail().innerHTML = ''; showEnsemble(tab); await tick(); };
 
   it('états vides honnêtes quand le serveur ne renvoie rien', async () => {
