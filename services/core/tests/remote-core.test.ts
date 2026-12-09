@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arm, authenticate, claim, createPair, pairExpired, pruneRemotes, remoteList } from '../src/remote/core.js';
+import { arm, authenticate, claim, createPair, isRemoteOf, pairExpired, pruneRemotes, remoteList } from '../src/remote/core.js';
 import { newPairId, newToken, nodeSecrets as S } from '../src/remote/secrets.js';
 import { ARM_TTL_MS, MAX_REMOTES, PAIR_KEY, TOKEN, REMOTE_IDLE_MS, SCREEN_IDLE_MS, cleanName, parseCommand, parsePhoneMessage, parseScreenMessage } from '../src/remote/protocol.js';
 
@@ -21,6 +21,21 @@ describe('télécommande : protocole', () => {
     expect((parseCommand({ a: 'search', q: 'x'.repeat(500) }) as { q: string }).q).toHaveLength(200);
   });
 
+  it('commandes « Parcourir » : clé de titre stricte, numéro de demande borné', () => {
+    expect(parseCommand({ a: 'browse', r: 3, x: 1 })).toEqual({ a: 'browse', r: 3 });
+    expect(parseCommand({ a: 'browse' })).toBeUndefined();
+    expect(parseCommand({ a: 'find', q: 'dune', r: 4 })).toEqual({ a: 'find', q: 'dune', r: 4 });
+    expect(parseCommand({ a: 'find', q: 'dune' })).toBeUndefined();
+    expect(parseCommand({ a: 'find', q: 5, r: 4 })).toBeUndefined();
+    expect(parseCommand({ a: 'detail', key: 'tv:1399', r: 1 })).toEqual({ a: 'detail', key: 'tv:1399', r: 1 });
+    expect(parseCommand({ a: 'detail', key: 'person:1', r: 1 })).toBeUndefined();
+    expect(parseCommand({ a: 'detail', key: 'movie:603' })).toBeUndefined();
+    expect(parseCommand({ a: 'open', key: 'movie:603', play: true })).toEqual({ a: 'open', key: 'movie:603', play: true });
+    expect(parseCommand({ a: 'open', key: 'movie:603', play: 'yes' })).toEqual({ a: 'open', key: 'movie:603', play: false });
+    expect(parseCommand({ a: 'open', key: '../x' })).toBeUndefined();
+    expect(parseCommand({ a: 'browse', r: -1 })).toBeUndefined();
+  });
+
   it('trames : JSON objet seulement, rôle par rôle', () => {
     expect(parsePhoneMessage('{"t":"cmd","c":{"a":"toggle"}}')).toEqual({ t: 'cmd', c: { a: 'toggle' } });
     expect(parsePhoneMessage('{"t":"arm"}')).toBeUndefined();
@@ -28,6 +43,16 @@ describe('télécommande : protocole', () => {
     expect(parseScreenMessage('{"t":"state","s":{"title":"Matrix"}}')).toEqual({ t: 'state', s: { title: 'Matrix' } });
     expect(parseScreenMessage('{"t":"state","s":[1]}')).toBeUndefined();
     expect(parseScreenMessage('{"t":"cmd","c":{"a":"ok"}}')).toBeUndefined();
+    expect(parseScreenMessage('{"t":"data","rid":"r1","d":{"kind":"rows"}}')).toEqual({ t: 'data', rid: 'r1', d: { kind: 'rows' } });
+    expect(parseScreenMessage('{"t":"data","rid":"","d":{}}')).toBeUndefined();
+    expect(parseScreenMessage('{"t":"data","rid":"r1","d":[1]}')).toBeUndefined();
+  });
+
+  it('réponse « Parcourir » : seulement pour la connexion du téléphone qui demande', () => {
+    expect(isRemoteOf({ role: 'remote', rid: 'a', name: 'P' }, 'a')).toBe(true);
+    expect(isRemoteOf({ role: 'remote', rid: 'b', name: 'P' }, 'a')).toBe(false);
+    expect(isRemoteOf({ role: 'screen' }, 'a')).toBe(false);
+    expect(isRemoteOf(null, 'a')).toBe(false);
   });
 
   it('nom du téléphone nettoyé, « Téléphone » par défaut', () => {

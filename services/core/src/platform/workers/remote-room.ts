@@ -1,7 +1,7 @@
 import type { DurableObjectState, WebSocket as CfWebSocket } from '@cloudflare/workers-types';
 import { DurableObject } from 'cloudflare:workers';
 import { REMOTE_TOKEN_HEADER } from '../../remote/backend.js';
-import { type ClaimResult, type PairData, type Role, arm, authenticate, claim, createPair, pairExpired, pruneRemotes, remoteList } from '../../remote/pairing.js';
+import { type ClaimResult, type PairData, type Role, arm, isRemoteOf, authenticate, claim, createPair, pairExpired, pruneRemotes, remoteList } from '../../remote/pairing.js';
 import { MAX_FRAME_CHARS, REMOTE_CLOSE, parsePhoneMessage, parseScreenMessage } from '../../remote/protocol.js';
 import { refusedSocket } from '../../party/refuse.js';
 import { logRefusal } from '../../rate-limit-shared.js';
@@ -132,6 +132,8 @@ export class RemoteRoom extends DurableObject {
             await this.save();
           }
           break;
+        // Réponse « Parcourir » : au seul téléphone qui l'a demandée.
+        case 'data': for (const r of this.sockets()) if (isRemoteOf(r.deserializeAttachment() as Attachment | null, m.rid)) this.send(r, { t: 'data', d: m.d }); break;
         case 'revoke':
           await this.revoke(m.rid === '' ? [] : [m.rid]);
           break;

@@ -2,7 +2,8 @@
 // onglets Naviguer / Lecture, feuilles recherche et pistes, volume), avec un faux serveur (fetch + WebSocket).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { advance, attachTouchpad, OK_RADIUS, REPEAT_DELAY, REPEAT_EVERY, STEP, swipeDir, zoneAt, type PadAction } from '../src/remote/touchpad';
-import { fillList, fmt, stepVolume } from '../src/remote/phoneView';
+import { fillList, fmt, pageHTML, stepVolume } from '../src/remote/phoneView';
+import { mountBrowse } from '../src/remote/phoneBrowse';
 
 describe('pavé tactile : décisions', () => {
   it('le centre vaut OK, les bords valent une flèche', () => {
@@ -48,6 +49,22 @@ describe('affichage du téléphone : petits calculs', () => {
     const first = box.firstElementChild;
     fillList(box, 'subs', [{ id: 's1', label: 'Français', on: false }], 'Aucun');
     expect(box.firstElementChild).toBe(first);
+  });
+});
+
+describe('Parcourir : réponses de l’écran', () => {
+  it('une réponse d’un genre inconnu ou sans demande en cours est ignorée', () => {
+    // eslint-disable-next-line laststream/no-html-sink -- gabarit fixe de la page
+    document.body.innerHTML = pageHTML();
+    const sent: unknown[] = [];
+    const b = mountBrowse(document.body, (c) => sent.push(c), () => undefined, () => undefined);
+    b.onData({ kind: 'weird', r: 1 });
+    b.onData({ kind: 'find', r: 1, items: [{ k: 'movie:1', n: 'x', p: '', y: '' }] });
+    expect(document.querySelectorAll('.rp-poster').length).toBe(0);
+    b.shown();
+    expect(sent).toEqual([{ a: 'browse', r: 1 }]);
+    b.closed();
+    document.body.replaceChildren();
   });
 });
 
@@ -171,7 +188,7 @@ describe('page du téléphone', () => {
     expect(ws.url).toContain('/remote/' + ID + '/ws?t=tok');
     expect($('[data-live]').hidden).toBe(false);
     expect($('[data-panel="pad"]').hidden).toBe(false);
-    expect($('[data-tab-toggle]').hidden).toBe(true);
+    expect($('[data-tab="play"]').hidden).toBe(true);
     $('[data-pad-key="ok"]').click();
     $('[data-cmd="back"]').click();
     $('[data-cmd="home"]').click();
@@ -214,7 +231,7 @@ describe('page du téléphone', () => {
     expect(ws.sent.at(-1)).toEqual({ a: 'seekTo', t: 300 });
 
     // Retour au pavé pendant la lecture : la carte « en cours » garde la pause sous la main.
-    $('[data-tab-toggle]').click();
+    $('[data-tab="pad"]').click();
     expect($('[data-panel="pad"]').hidden).toBe(false);
     expect($('[data-mini]').hidden).toBe(false);
     $('.rp-mini-open').click();
@@ -224,26 +241,71 @@ describe('page du téléphone', () => {
     ws.push({ t: 'state', s: { player: null } });
     expect($('[data-panel="pad"]').hidden).toBe(false);
     expect($('[data-sheet="tracks"]').hidden).toBe(true);
-    expect($('[data-tab-toggle]').hidden).toBe(true);
+    expect($('[data-tab="play"]').hidden).toBe(true);
   });
 
-  it('recherche : feuille du haut, texte envoyé en direct puis à la validation', async () => {
+  it('Parcourir : accueil de l’écran, recherche, fiche courte, bande-annonce, lecture sur l’écran', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       const ws = await mount();
-      $('[data-sheet-open="search"]').click();
-      expect($('[data-sheet="search"]').hidden).toBe(false);
-      const q = $('[data-q]') as HTMLInputElement;
-      q.value = 'dune';
+      const item = (k: string, n: string) => ({ k, n, p: '/a.jpg', y: '2024' });
+      $('[data-tab="browse"]').click();
+      expect($('[data-panel="browse"]').hidden).toBe(false);
+      expect(ws.sent).toEqual([{ a: 'browse', r: 1 }]);
+      expect($('[data-bstatus]').textContent).toBe('Chargement…');
+      ws.push({ t: 'data', d: { kind: 'rows', r: 0, rows: [] } }); // réponse périmée : ignorée
+      ws.push({ t: 'data', d: { kind: 'rows', r: 1, rows: [{ t: 'Top 10', items: [item('movie:1', 'Dune'), item('bad', 'x'), { k: 'tv:2', n: 'Arcane', p: 'javascript:1', y: 'x' }] }] } });
+      expect([...document.querySelectorAll('.rp-row h2')].map((h) => h.textContent)).toEqual(['Top 10']);
+      const posters = [...document.querySelectorAll<HTMLElement>('.rp-poster')];
+      expect(posters.map((p) => p.dataset.key)).toEqual(['movie:1', 'tv:2']);
+      expect(posters[0]?.querySelector('img')?.getAttribute('src')).toBe('https://image.tmdb.org/t/p/w185/a.jpg');
+      expect(posters[1]?.querySelector('img')).toBeNull();
+
+      // Recherche : envoyée après une courte pause, résultats en grille.
+      const q = $('[data-fq]') as HTMLInputElement;
+      q.value = 'arc';
       q.dispatchEvent(new Event('input'));
-      vi.advanceTimersByTime(450);
-      expect(ws.sent).toEqual([{ a: 'search', q: 'dune' }]);
-      $('[data-search]').dispatchEvent(new Event('submit', { cancelable: true }));
-      expect(ws.sent.length).toBe(2);
-      expect($('[data-sheet="search"]').hidden).toBe(true);
-      $('[data-sheet-open="search"]').click();
-      $('[data-sheet-close]').click();
-      expect($('[data-sheet="search"]').hidden).toBe(true);
+      vi.advanceTimersByTime(400);
+      expect(ws.sent.at(-1)).toEqual({ a: 'find', q: 'arc', r: 2 });
+      ws.push({ t: 'data', d: { kind: 'find', r: 2, items: [] } });
+      expect($('[data-bstatus]').textContent).toContain('Aucun résultat');
+      ws.push({ t: 'data', d: { kind: 'find', r: 2, items: [item('tv:2', 'Arcane')] } });
+      expect(document.querySelectorAll('.rp-grid .rp-poster').length).toBe(1);
+
+      // Fiche courte du titre touché, puis bande-annonce sur le téléphone.
+      ($('.rp-grid .rp-poster')).click();
+      expect($('[data-sheet="title"]').hidden).toBe(false);
+      expect($('[data-t-name]').textContent).toBe('Arcane');
+      expect(ws.sent.at(-1)).toEqual({ a: 'detail', key: 'tv:2', r: 3 });
+      ws.push({ t: 'data', d: { kind: 'detail', r: 3, title: { k: 'tv:2', n: 'Arcane', y: '2021', p: '/a.jpg', b: '/b.jpg', o: 'Résumé', g: ['Animation'], rt: '', s: 2, tr: ['abcdefghijk', '<bad>'] } } });
+      expect($('[data-t-meta]').textContent).toBe('Série · 2021 · 2 saisons · Animation');
+      expect($('[data-t-ov]').textContent).toBe('Résumé');
+      expect(($('[data-hero-img]') as HTMLImageElement).src).toBe('https://image.tmdb.org/t/p/w780/b.jpg');
+      $('[data-trailer]').click();
+      expect($('[data-hero-video] iframe')?.getAttribute('src')).toContain('youtube-nocookie.com/embed/abcdefghijk');
+
+      // Lire sur l'écran : la fiche se ferme (et la vidéo avec), la commande part.
+      $('[data-open="play"]').click();
+      expect(ws.sent.at(-1)).toEqual({ a: 'open', key: 'tv:2', play: true });
+      expect($('[data-sheet="title"]').hidden).toBe(true);
+      expect($('[data-hero-video]').children.length).toBe(0);
+
+      // Fiche ouverte sur l'écran : retour au pavé pour s'y déplacer.
+      $('[data-tab="browse"]').click();
+      ($('.rp-grid .rp-poster')).click();
+      ws.push({ t: 'data', d: { kind: 'detail', r: 4, title: null } });
+      expect($('[data-t-meta]').textContent).toBe('Détails indisponibles.');
+      $('[data-open="fiche"]').click();
+      expect(ws.sent.at(-1)).toEqual({ a: 'open', key: 'tv:2', play: false });
+      expect($('[data-panel="pad"]').hidden).toBe(false);
+
+      // Effacer la recherche : retour aux rangées ; erreur de l'écran affichée.
+      $('[data-tab="browse"]').click();
+      $('[data-fq-clear]').click();
+      expect(document.querySelectorAll('.rp-row').length).toBe(1);
+      ws.push({ t: 'data', d: { kind: 'error', r: 9 } });
+      expect($('[data-bstatus]').textContent).toContain('n’a pas pu répondre');
+      $('[data-find]').dispatchEvent(new Event('submit', { cancelable: true }));
     } finally { vi.useRealTimers(); }
   });
 
