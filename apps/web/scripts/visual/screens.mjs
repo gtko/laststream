@@ -1,0 +1,74 @@
+// Écrans couverts par les tests visuels (scripts/visual/run.mjs) : pour chacun, l'adresse ouverte en mode démo, la route
+// du routeur (src/ui/router.js, `kind`) qu'il couvre, et les formats où il est capturé. Une capture de référence par
+// écran et par format vit dans tests/visual/<format>/<écran>.png (règle cliquet : scripts/arch/visual-coverage.test.mjs).
+//
+// Données pures (aucun import) : la règle cliquet lit ce fichier sans lancer de navigateur.
+
+/** Formats d'écran. `tv` : agent utilisateur webOS, l'app passe en mode TV (src/ui/device.js). */
+export const VIEWPORTS = {
+  desktop: { viewport: { width: 1280, height: 800 } },
+  mobile: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  tv: {
+    viewport: { width: 1280, height: 720 },
+    userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 WebAppManager',
+  },
+};
+
+const ALL = ['desktop', 'mobile', 'tv'];
+const SETTINGS = ['account', 'appearance', 'region', 'playback', 'audio', 'home', 'tv', 'server', 'sources'];
+
+/**
+ * @typedef {object} Screen
+ * @property {string} id nom du fichier de référence
+ * @property {string} hash adresse ouverte (après `?demo=1&clean=1`)
+ * @property {string} route `kind` du routeur couvert (`home` : accueil, hors routeur)
+ * @property {string} ready sélecteur attendu avant la capture
+ * @property {string[]} [viewports] formats (tous par défaut)
+ * @property {string} [profile] profil de démo (alex par défaut)
+ * @property {string} [shot] sélecteur de l'élément capturé (sinon la fenêtre)
+ * @property {Array<{click?: string, optional?: boolean, expandAll?: string, hash?: string, wait?: string, key?: string}>} [steps]
+ *   actions avant la capture
+ */
+
+/** @type {Screen[]} */
+export const SCREENS = [
+  { id: 'accueil', hash: '#/', route: 'home', ready: '.row-title' },
+  { id: 'accueil-enfant', hash: '#/', route: 'home', profile: 'leo', ready: '.row-title', viewports: ['desktop'] },
+  { id: 'fiche-film', hash: '#/movie/1001', route: 'fiche', ready: '#detail h1' },
+  { id: 'fiche-serie', hash: '#/tv/2001', route: 'fiche', ready: '#detail h1' },
+  { id: 'films', hash: '#/films', route: 'hub', ready: '#detail .row-title' },
+  { id: 'series', hash: '#/series', route: 'hub', ready: '#detail .row-title' },
+  { id: 'documentaires', hash: '#/documentaires', route: 'hub', ready: '#detail h1' },
+  { id: 'tv', hash: '#/tele', route: 'tele', ready: '#detail h1' },
+  { id: 'tv-guide', hash: '#/tv-live', route: 'tvlive', ready: '#detail h1', viewports: ['desktop'] },
+  // Streaming dépend d'un interrupteur lu après le démarrage : l'adresse est ouverte une fois l'accueil affiché.
+  { id: 'streaming', hash: '#/', route: 'ch', ready: '.row-title', steps: [{ hash: '#/streaming', wait: '#detail h1' }] },
+  { id: 'ma-liste', hash: '#/library', route: 'library', ready: '#detail h1' },
+  { id: 'accueil-modifier', hash: '#/accueil/modifier', route: 'homeedit', ready: '#detail h1' },
+  { id: 'recherche', hash: '#/search', route: 'search', ready: '#detail input' },
+  { id: 'explorer', hash: '#/discover', route: 'discover', ready: '#detail h1' },
+  { id: 'calendrier', hash: '#/calendar', route: 'calendar', ready: '#detail h1', viewports: ['desktop', 'mobile'] },
+  { id: 'choisir', hash: '#/choisir', route: 'pick', ready: '#detail h1', viewports: ['desktop', 'mobile'] },
+  { id: 'scenes-cultes', hash: '#/scenes', route: 'scenes', ready: '#detail h1', viewports: ['desktop', 'mobile'] },
+  { id: 'telechargements', hash: '#/downloads', route: 'downloads', ready: '#detail h1', viewports: ['desktop'] },
+  // Autres pages, au format bureau seulement (temps de CI) : la mise en page commune est déjà couverte sur mobile et TV.
+  ...[
+    ['collections', '#/collections', 'collections'], ['masques', '#/hidden', 'hidden'], ['statistiques', '#/stats', 'stats'],
+    ['gout', '#/gout', 'taste'], ['mots', '#/mots', 'words'], ['retrospective', '#/retro', 'retro'],
+    ['emissions', '#/emissions', 'shows'], ['ensemble', '#/ensemble', 'ensemble'],
+  ].map(([id, hash, route]) => ({ id, hash, route, ready: '#detail h1', viewports: ['desktop'] })),
+  ...SETTINGS.map((cat) => ({
+    id: `reglages-${cat}`, hash: '#/settings', route: 'settings', ready: `#set-p-${cat}`, shot: `#set-p-${cat}`,
+    steps: [{ click: `.set-nav-list [data-set-cat="${cat}"]`, optional: true }, { expandAll: `#set-p-${cat}` }],
+  })),
+  {
+    id: 'reglages-ambiance-editeur', hash: '#/settings', route: 'settings', ready: '#set-p-appearance', shot: '#set-p-appearance',
+    viewports: ['desktop'],
+    steps: [{ click: '#set-p-appearance button:has-text("Créer une ambiance")' }],
+  },
+];
+
+/** Paires (écran, format) attendues : une référence chacune. */
+export function expectedShots() {
+  return SCREENS.flatMap((s) => (s.viewports ?? ALL).map((v) => ({ screen: s, viewport: v, file: `${v}/${s.id}.png` })));
+}
