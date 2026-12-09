@@ -2,7 +2,9 @@
 
 import type { FetchRange, RangeResponse } from './bytes';
 
-export type FetchFn = (url: string, init?: { signal?: AbortSignal; headers?: Record<string, string> }) => Promise<Pick<Response, 'status' | 'headers' | 'arrayBuffer'>>;
+export type FetchFn = (url: string, init?: { signal?: AbortSignal; headers?: Record<string, string> }) => Promise<HttpRangeReply>;
+/** Réponse d'une lecture de plage : `fetch` ou pont natif (seul l'en-tête Content-Range est lu). */
+interface HttpRangeReply { status: number; headers: { get(name: string): string | null }; arrayBuffer(): Promise<ArrayBuffer> }
 
 /** La source refuse la lecture (401, 403 : lien expiré) : l'appelant demande une nouvelle source. */
 export class RangeAuthError extends Error {
@@ -15,7 +17,7 @@ export function totalFromContentRange(value: string | null): number | null {
   return m === null ? null : Number(m[1]);
 }
 
-async function toResult(res: Pick<Response, 'status' | 'headers' | 'arrayBuffer'>): Promise<RangeResponse> {
+async function toResult(res: HttpRangeReply): Promise<RangeResponse> {
   if (res.status === 416) return { data: new Uint8Array(0), total: totalFromContentRange(res.headers.get('content-range')) };
   if (res.status === 401 || res.status === 403) throw new RangeAuthError();
   if (res.status !== 206) throw new Error(`range_http_${res.status}`);

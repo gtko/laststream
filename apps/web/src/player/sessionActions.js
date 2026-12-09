@@ -21,7 +21,7 @@ import { remember } from './memory';
 import { backStep, setShellFullscreen, setShellPip } from './shell';
 import { activeSkip, buildSubmission } from './skip';
 import { dropOwnMark, ownMarksKey, saveOwnMark } from './ownMarks';
-import { setOwnSegments } from './sessionMarkers.js';
+import { setOwnSegments } from './sessionMarkers';
 import { serverBase } from './server';
 import { normalizeSubStyle, writeSubStyle } from './subs';
 import { rateChoice } from './subsync';
@@ -30,21 +30,21 @@ import { partyBridge } from '../party/bridge';
 import { togglePartyPanel } from '../ui/partypanel.js';
 import { toggleOpen } from '../ui/disclosure.js';
 import { playBest } from './session.js';
-import { closePlayer } from './sessionClose.js';
+import { closePlayer } from './sessionClose';
 import { streamInstead } from './sessionFailover.js';
 import { chooseResume, continueWith, ensureEpisodes } from './sessionOpen.js';
 import { externalAction } from './externalScreen.js';
 import { castAction, castSeekBy, castTogglePlay, endCasting, isCasting } from './sessionCast.js';
 import { AUDIO_MODE_LABEL, playView } from './sessionPlay.js';
 import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSocial.js';
-import { clipOpen, closeClip } from './sessionClip.js';
+import { clipOpen, closeClip } from './sessionClip';
 import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState';
 import { nightStored, storeNight } from './nightPref';
 import { choosePicture, closeCompare, isComparing, openCompare, pictureHtml, picturePanel } from './sessionPicture.js';
-import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs.js';
+import { cancelAddonThumb, thumbSourceOf } from './sessionThumbs';
 import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick.js';
-import { chapterKey, chaptersOn, toggleChapters } from './chapterHub.js';
+import { chapterKey, chaptersOn, toggleChapters } from './chapterHub';
 import { allSubtitleTracks, clearSecondary, effectiveSubMode, ensureExternalSubs, finishAutoSync, forceTranscoding, saveSync, selectSecondary, selectSubtitle, startAutoSync, stopAutoSync, trackContext, transcodeAction } from './sessionTracks.js';
 import { closeWho, isWhoOpen, openPerson, playerCast, toggleWho, toggleWhoAuto, whoAutoEnabled, whoAvailable, whoKey } from './sessionWho.js';
 import { canMinimize, expandPlayer, leavePlayer, minimizePlayer, rememberVolume } from './sessionUi.js';
@@ -619,7 +619,7 @@ export function onKey(e) {
 function openDialogPanel() {
   if (!S.P || !S.P.view || !S.P.engine) return;
   if (S.P.engine.kind === 'native') { S.ui.toast(tr('Recherche dans les dialogues indisponible avec ce lecteur')); return; }
-  void import('./sessionDialog.js').then((m) => m.toggleDialog()).catch(() => S.ui.toast(tr('Recherche dans les dialogues indisponible')));
+  void import('./sessionDialog').then((m) => m.toggleDialog()).catch(() => S.ui.toast(tr('Recherche dans les dialogues indisponible')));
 }
 
 // ---------- Feedback (LAST-1654) ----------

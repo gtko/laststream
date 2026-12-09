@@ -1,9 +1,4 @@
 {
-  "src/player/miniview.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
   "src/player/ui.js": {
     "laststream/no-html-sink": {
       "count": 15

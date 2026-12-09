@@ -7,7 +7,7 @@ import {
 } from '../src/player/mini';
 import { keyToAction } from '../src/player/keys';
 import { MpvEngine } from '../src/player/engines.js';
-import { createMiniView } from '../src/player/miniview.js';
+import { createMiniView } from '../src/player/miniview';
 
 const WIN = { width: 1920, height: 1080 };
 

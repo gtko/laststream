@@ -5,6 +5,11 @@ import { isOfflineView } from './offlinePlay';
 import { playView } from './sessionPlay.js';
 import { S } from './sessionState';
 import { t as tr } from '../i18n';
+import type { MpvEngine } from './engines.js';
+import type { PlayerSession, PlayerUI } from './sessionTypes';
+
+/** Relevé du moteur utile ici. */
+interface TickState { time: number; seeking?: boolean; buffering?: boolean; paused?: boolean; ended?: boolean; cacheTime?: number | null }
 
 /** Sans verdict lent (réouverture ou verdict ignoré) pendant ce délai, le compteur repart à zéro. */
 const REOPEN_WINDOW_MS = 600_000;
@@ -18,7 +23,7 @@ const REOPEN_MAX_MS = 30_000;
 const LOCAL_HOSTS = ['127.0.0.1', 'localhost', '[::1]'];
 
 /** Vrai seulement pour un lien HTTP(S) débridé, lu par mpv, hors serveur local, hors lien relayé par le serveur et hors fichier téléchargé. */
-export function reopenEligible(p) {
+export function reopenEligible(p: PlayerSession | null): boolean {
   if (!p || !p.engine || p.engine.kind !== 'mpv') return false;
   if (typeof p.mediaUrl !== 'string' || !/^https?:\/\//i.test(p.mediaUrl)) return false;
   if (p.mediaProxied === true || isOfflineView(p.view)) return false;
@@ -26,7 +31,7 @@ export function reopenEligible(p) {
 }
 
 /** Compteur des réouvertures : repart à zéro après REOPEN_WINDOW_MS sans verdict lent. Renvoie le palier (1 ou 2), 0 au-delà. */
-function nextPalier(p, now) {
+function nextPalier(p: PlayerSession, now: number): number {
   if (p.reopenLast !== undefined && now - p.reopenLast > REOPEN_WINDOW_MS) p.reopenCount = 0;
   const n = (p.reopenCount || 0) + 1;
   // Verdict ignoré : il compte pour la fenêtre, pour que le compteur ne reparte pas tant que le lien reste lent.
@@ -37,9 +42,9 @@ function nextPalier(p, now) {
 }
 
 /** Palier 1 : même lien, repris à `p.reopenFrom`. mpv repart sans sous-titres ni piste audio choisie : on les rétablit. */
-async function reloadSameLink(p, now) {
-  const eng = p.engine;
-  const s = p.subs || {};
+async function reloadSameLink(p: PlayerSession, now: number): Promise<void> {
+  const eng = p.engine as MpvEngine; // reopenEligible : moteur mpv
+  const s = p.subs;
   const audio = eng.audioTracks().find((t) => t.selected);
   // Seuls les sous-titres que mpv affiche lui-même (natifs) sont rétablis ; ceux que la page affiche ne bougent pas.
   // Avec les deux sous-titres inversés, le principal est celui de mpv en second.
@@ -59,11 +64,11 @@ async function reloadSameLink(p, now) {
  * liste n'existe. Réapplique une fois celles dont la valeur observée diffère ; attend une liste non vide, et n'agit plus au-delà
  * de REOPEN_MAX_MS.
  */
-export function reopenTracksEvent(p, now = Date.now()) {
+export function reopenTracksEvent(p: PlayerSession | null, now = Date.now()): void {
   const want = p && p.reopenTracks;
   if (!want || !p.engine) return;
   if (now - want.at > REOPEN_MAX_MS) { p.reopenTracks = null; return; }
-  const eng = p.engine;
+  const eng = p.engine as MpvEngine;
   const audios = eng.audioTracks();
   if (!audios.length) return;
   p.reopenTracks = null;
@@ -78,34 +83,38 @@ export function reopenTracksEvent(p, now = Date.now()) {
 }
 
 /** Fin de la réouverture : le StallWatch repart de zéro, la pause de rechargement ne doit pas compter comme un blocage. */
-function endReopen(p, now) {
+function endReopen(p: PlayerSession, now: number): void {
   p.reopening = false;
   p.reopenRestarted = false;
   if (p.watch) p.watch.reset(now);
 }
 
 /** Le drapeau tombe quand mpv a repris la lecture après le rechargement : la position revient en arrière, puis avance. */
-function clearReopen(p, time, now) {
+function clearReopen(p: PlayerSession, time: number, now: number): void {
   if (!p.reopening) return;
-  if (now - p.reopenAt > REOPEN_MAX_MS) { endReopen(p, now); return; }
+  // Posés ensemble par reopenLink avec `reopening`.
+  const at = p.reopenAt as number;
+  const stale = p.reopenStale as number;
+  const from = p.reopenFrom as number;
+  if (now - at > REOPEN_MAX_MS) { endReopen(p, now); return; }
   if (!p.reopenRestarted) {
-    if (time < p.reopenStale - 1) p.reopenRestarted = true;
+    if (time < stale - 1) p.reopenRestarted = true;
     return;
   }
-  if (time > p.reopenFrom + 1) endReopen(p, now);
+  if (time > from + 1) endReopen(p, now);
 }
 
 /**
  * Réouverture après un verdict « lent » du SlowLinkWatch. Les erreurs sont avalées : en cas d'échec, le StallWatch et le failover
  * reprennent le relais. Renvoie le palier lancé, 0 si rien n'a été fait.
  */
-export async function reopenLink(p, now = Date.now()) {
+export async function reopenLink(p: PlayerSession | null, now = Date.now()): Promise<number> {
   if (!p || !p.engine) return 0;
   const palier = nextPalier(p, now);
   if (palier === 0) return 0;
   const t = p.engine.state().time;
   Object.assign(p, { reopening: true, reopenAt: now, reopenStale: t, reopenFrom: palier === 1 ? Math.max(0, t - 2) : t, reopenRestarted: false });
-  S.ui.toast(tr('Connexion lente, reconnexion…'), 3000);
+  (S.ui as PlayerUI).toast(tr('Connexion lente, reconnexion…'), 3000);
   try {
     if (palier === 1) {
       await reloadSameLink(p, now);
@@ -124,7 +133,7 @@ export async function reopenLink(p, now = Date.now()) {
 /**
  * Relevé de la boucle lente (1 s) : suit la fin de la réouverture, puis le SlowLinkWatch du lien. Renvoie la réouverture lancée, le cas échéant.
  */
-export function reopenTick(p, st, now = Date.now()) {
+export function reopenTick(p: PlayerSession, st: TickState, now = Date.now()): Promise<number> | undefined {
   clearReopen(p, st.time, now);
   const seeking = !!st.seeking;
   const seekEnded = p.reopenSeeking === true && !seeking;

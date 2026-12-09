@@ -13,7 +13,7 @@ import { openShareDialog } from '../ui/socialHooks.js';
 import { cinemaEndsOnTeardown, durationOf, filmEnded, friendsWatching, heatBars, hiddenElements, initialOf, isTouchLayout, menuSelection, remainingLabel, roomNames, startPolicy, toggleElement, untilFor } from './playbackSocial';
 import { clusterNotes, crossing, liveFlashDue, mediaKey, rearmed, upsertNotes } from './notesTimeline';
 import { seekTo } from './sessionActions.js';
-import { canClip, openClip } from './sessionClip.js';
+import { canClip, openClip } from './sessionClip';
 import { resolveMedia } from './sessionPlay.js';
 import { S, notesAllowed } from './sessionState';
 import { allSubtitleTracks } from './sessionTracks.js';
