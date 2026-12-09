@@ -1175,7 +1175,7 @@
   "src/player/notesView.ts",
   "src/player/panels.ts",
   "src/player/sessionKaraoke.js",
-  "src/player/sessionTick.js",
+  "src/player/sessionTick.ts",
   "src/player/ui.js",
   "src/ui/account-delete.js",
   "src/ui/addonConfig.js",
@@ -3516,7 +3516,7 @@
  ],
  "Choix de la meilleure source": [
   "src/player/session.js",
-  "src/player/sessionOpen.js"
+  "src/player/sessionOpen.ts"
  ],
  "Choix de la meilleure source…": [
   "src/player/session.js"
@@ -5882,7 +5882,7 @@
   "src/ui/tvStatus.js"
  ],
  "Erreur de lecture ({msg})": [
-  "src/player/sessionUi.js"
+  "src/player/sessionUi.ts"
  ],
  "Erreur inconnue": [
   "src/data/migration/runner.ts"
@@ -6450,7 +6450,7 @@
   "src/ui/eveningForm.js"
  ],
  "Fin de l’extrait": [
-  "src/player/sessionTick.js",
+  "src/player/sessionTick.ts",
   "src/ui/shareDialog.js"
  ],
  "Fin du clip": [
@@ -6460,7 +6460,7 @@
   "src/player/markbar.ts"
  ],
  "Fin à {heure}": [
-  "src/player/sessionTick.js"
+  "src/player/sessionTick.ts"
  ],
  "Fin à {stop}": [
   "src/ui/tvHub.js"
@@ -6985,7 +6985,7 @@
   "src/ui/migration.js"
  ],
  "Il est {heure}": [
-  "src/player/sessionTick.js"
+  "src/player/sessionTick.ts"
  ],
  "Il ne reste que des épisodes filler": [
   "src/player/sessionActions.js"
@@ -7405,7 +7405,7 @@
   "src/player/ui.js"
  ],
  "Intro passée": [
-  "src/player/sessionTick.js"
+  "src/player/sessionTick.ts"
  ],
  "Intro, récapitulatif et générique. Facultatives : sans clé, les repères se lisent quand même.": [
   "src/ui/admin/services.js"
@@ -7808,7 +7808,7 @@
   "src/ui/partylobby.js"
  ],
  "La lecture est bloquée": [
-  "src/player/sessionTick.js"
+  "src/player/sessionTick.ts"
  ],
  "La lecture est partagée : pause, reprise et sauts valent pour tout le salon. Seul l’hôte change d’épisode.": [
   "src/ui/partypanel.js"
@@ -7898,7 +7898,7 @@
   "src/ui/settings.js"
  ],
  "La source met trop de temps à démarrer": [
-  "src/player/sessionTick.js"
+  "src/player/sessionTick.ts"
  ],
  "La source refuse la lecture par l’app (CORS) : lecteur du navigateur.": [
   "src/player/sessionPlay.js"
@@ -9440,7 +9440,7 @@
   "src/ui/shows.js"
  ],
  "L’épisode suivant finirait à {heure}. On continue ?": [
-  "src/player/sessionTick.js"
+  "src/player/sessionTick.ts"
  ],
  "L’équipe a reçu ton message avec les détails techniques.": [
   "src/ui/feedback.js"
@@ -10772,7 +10772,7 @@
   "src/player/panels.ts"
  ],
  "On continue": [
-  "src/player/sessionTick.js"
+  "src/player/sessionTick.ts"
  ],
  "On continue avec l’épisode suivant": [
   "src/player/ui.js"
@@ -12014,7 +12014,7 @@
  ],
  "Préparation du lien": [
   "src/player/session.js",
-  "src/player/sessionOpen.js"
+  "src/player/sessionOpen.ts"
  ],
  "Préparation du lien…": [
   "src/player/sessionPlay.js"
@@ -12391,7 +12391,7 @@
   "src/ui/settings.js"
  ],
  "Recharger": [
-  "src/player/sessionUi.js"
+  "src/player/sessionUi.ts"
  ],
  "Recherche": [
   "src/ui/search.js",
@@ -12423,7 +12423,7 @@
   "src/ui/settings-tv.js"
  ],
  "Recherche des sources": [
-  "src/player/sessionOpen.js"
+  "src/player/sessionOpen.ts"
  ],
  "Recherche des sources…": [
   "src/ui/addonFiche.js",
@@ -13388,7 +13388,7 @@
   "src/ui/retro.js"
  ],
  "Récap passé": [
-  "src/player/sessionTick.js"
+  "src/player/sessionTick.ts"
  ],
  "Récemment": [
   "src/ui/socialCard.js"
@@ -17163,7 +17163,7 @@
   "src/ui/ctxmenu.js"
  ],
  "Watch party indisponible pour cette lecture": [
-  "src/player/sessionUi.js"
+  "src/player/sessionUi.ts"
  ],
  "Watch party · Laststream": [
   "src/ui/parties.js"
@@ -18385,7 +18385,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "{found} source{v} trouvée": [
-  "src/player/sessionOpen.js"
+  "src/player/sessionOpen.ts"
  ],
  "{free} disponible": [
   "src/ui/invites.js"
@@ -19046,7 +19046,7 @@
   "src/ui/socialConvModel.js"
  ],
  "{v} indisponible → {v2}": [
-  "src/player/sessionUi.js"
+  "src/player/sessionUi.ts"
  ],
  "{v} k téléch.": [
   "src/player/trackgroups.ts"

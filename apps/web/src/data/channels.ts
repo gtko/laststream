@@ -301,7 +301,8 @@ export function browseChannels(p: ChannelPlatform, cat = ''): Promise<ChannelHit
 }
 
 /** Avatars connus sur l'appareil (identifiant → [adresse, date]) : hors des réglages du profil, limités à 4 Ko. */
-const AVATARS_KEY = 'laststream.channelAvatars';
+// v2 : les images Twitch arrivent aussi sans application Twitch sur le serveur ; les « pas d'image » gardés avant sont oubliés.
+const AVATARS_KEY = 'laststream.channelAvatars.v2';
 const AVATAR_TTL_MS = 7 * 24 * 3600e3;
 const AVATAR_RETRY_MS = 6 * 3600e3;
 let avatars: Record<string, [string, number]> | null = null;
@@ -311,6 +312,7 @@ let avatarsTriedAt = 0;
 function avatarMap(): Record<string, [string, number]> {
   if (avatars) return avatars;
   try {
+    localStorage.removeItem('laststream.channelAvatars');
     const raw: unknown = JSON.parse(localStorage.getItem(AVATARS_KEY) || '{}');
     avatars = raw && typeof raw === 'object' ? (raw as Record<string, [string, number]>) : {};
   } catch {

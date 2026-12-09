@@ -28,14 +28,14 @@ import { LANG_WAIT_MS, bestSource, choiceReason, chooseSource, languageChanged, 
 import { notYetAiredMessage, showSourcesPanel } from './sessionActions.js';
 import { switchToView, withoutBad } from './sessionFailover';
 import { pollMoreSources, syncNative } from './sessionNative';
-import { continueWith, initSession, loaderExtra } from './sessionOpen.js';
+import { continueWith, initSession, loaderExtra } from './sessionOpen';
 import { partyAdapter } from './sessionSocial.js';
 import { S, badKey, langPrefsOf, originalLangOf, sourceLine } from './sessionState';
 import { t } from '../i18n';
 
 // API publique du lecteur : `startSession`, `playBest` et `playSource` ci-dessous, la fermeture dans sessionClose.ts.
 export { closePlayer, isPlayerOpen } from './sessionClose';
-export { isPlayerFull, leavePlayer } from './sessionUi.js';
+export { isPlayerFull, leavePlayer } from './sessionUi';
 export { remoteControl, remoteSnapshot } from './sessionRemote';
 
 /** Lance le lecteur sur `view` (sources déjà connues, par exemple choisies dans un tiroir). */

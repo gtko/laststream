@@ -56,8 +56,10 @@ interface SessionSubs {
   style: SubtitleStyle;
   native: boolean;
   nativeCues: Cue[];
+  /** Textes des sous-titres lus par mpv (piste principale, secondaire), relus à chaque relevé. */
+  mpvText?: readonly [string, string] | null;
   styleOpen: boolean;
-  sync: { state: string; message: string };
+  sync: { state: string; message: string; probe?: { seconds(): number } | null };
   syncKey: string;
 }
 
@@ -85,7 +87,7 @@ interface FicheModel {
 interface SessionMeta { poster: string; backdrop: string; title: string; logo: string; overview: string }
 
 /**
- * Session de lecture (S.P) : créée par initSession (sessionOpen.js), enrichie par chaque module du lecteur.
+ * Session de lecture (S.P) : créée par initSession (sessionOpen.ts), enrichie par chaque module du lecteur.
  * Les champs facultatifs sont posés en cours de lecture par le module qui les gère.
  */
 export interface PlayerSession {

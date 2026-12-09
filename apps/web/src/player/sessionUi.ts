@@ -1,5 +1,5 @@
 /* Création de l'interface du lecteur (une seule fois), mini-lecteur, coque Windows et branchement des événements du moteur. */
-import { HtmlEngine } from './engines.js';
+import { HtmlEngine, type NativeEngine } from './engines.js';
 import { onNativeWhoCast, onNativeWhoFrame, onNativeWhoPerson, whoOnState } from './sessionWho.js';
 import { MINI_ON_EXIT_KEY, exitMode, minimizeExits, miniOnExitEnabled } from './mini';
 import { connectShell, setShellFullscreen, startShellDrag } from './shell';
@@ -18,38 +18,50 @@ import { closePlayer } from './sessionClose';
 import { failover, retryOnAv, retryOnLibvlc } from './sessionFailover';
 import { externalAfterError } from './externalScreen';
 import { onNativeSource, onNativeTrack, syncNative } from './sessionNative';
-import { ensureEpisodes } from './sessionOpen.js';
+import { ensureEpisodes } from './sessionOpen';
 import { deleteReaction, editReaction, onCinema, onNativeReact, onNativeReply, onNativeReplyText, partyAdapter, postReact, socialHidden } from './sessionSocial.js';
 import { S, AUTOPIP_KEY, getCaps, miniState, storeGet, storeSet } from './sessionState';
 import { addonThumb, cancelAddonThumb, rangeThumb, thumbsAllowedNow, thumbSourceOf } from './sessionThumbs';
 import * as playerState from './playerState';
-import { nudgeTick, onEnded, refreshUI, saveProgress, syncTicks, ticksAsleep } from './sessionTick.js';
+import { nudgeTick, onEnded, refreshUI, saveProgress, syncTicks, ticksAsleep } from './sessionTick';
 import { ensureExternalSubs, onReady, onTracks } from './sessionTracks.js';
 import { reopenTracksEvent } from './sessionReopen';
 import { partyBridge } from '../party/bridge';
 import { toast as pageToast } from '../ui/dom.js';
 import { t as tr } from '../i18n';
+import type { Rect } from './mini';
+import type { ShellTransport } from './shell';
+import type { PlayerEngine, PlayerUI } from './sessionTypes';
+
+/** Données d'un événement du moteur (natif surtout) : champs lus selon l'événement. */
+type EngineEvent = { message?: string; season?: number | string; episode?: number | string } | null;
+/** Geste tactile : volume ou luminosité. */
+type LevelKind = 'volume' | 'brightness';
+/** État de la fenêtre envoyé par la coque (plein écran, image dans l'image). */
+interface ShellWindowState { isFullscreen?: unknown; fullscreen?: unknown; pip?: unknown }
+/** Interface du lecteur : créée par ensureUI, avant tout le reste. */
+const ui = (): PlayerUI => S.ui as PlayerUI;
 
 
 export function ensureUI() {
   if (S.ui) return;
   setFeedbackContext('lecteur', playerFeedbackContext); // état du lecteur joint au feedback (LAST-1654), null hors lecture
   S.ui = createPlayerUI({
-    action: (act, data) => { onAction(act, data); nudgeTick(); },
-    seekTo: (t) => seekTo(t),
-    setVolume: (v) => { if (S.P && S.P.engine) { S.P.engine.setMuted(false); S.P.engine.setVolume(v); rememberVolume(v); } },
+    action: (act: string, data: unknown) => { onAction(act, data); nudgeTick(); },
+    seekTo: (t: number) => seekTo(t),
+    setVolume: (v: number) => { if (S.P && S.P.engine) { S.P.engine.setMuted(false); S.P.engine.setVolume(v); rememberVolume(v); } },
     // Gestes tactiles (LAST-1755) : volume et luminosité du système sur Android (mpv), volume du lecteur ailleurs.
-    deviceLevel: (kind) => deviceLevel(kind),
-    setDeviceLevel: (kind, v) => setDeviceLevel(kind, v),
+    deviceLevel: (kind: LevelKind) => deviceLevel(kind),
+    setDeviceLevel: (kind: LevelKind, v: number) => setDeviceLevel(kind, v),
     canBrightness: () => !!S.shell && S.shell.kind === 'android',
     panelData,
-    panelOpened: (name) => {
+    panelOpened: (name: string) => {
       if (name === 'tracks') ensureExternalSubs();
       if (name === 'episodes') ensureEpisodes(S.P && S.P.cur.season, true);
     },
     // Fermer le panneau des sources sans avoir choisi (recherche initiale) annule la lecture : retour à la fiche.
-    panelClosed: (name) => { if (name === 'sources' && S.P && !S.P.view) closePlayer(); },
-    thumb: (t) => {
+    panelClosed: (name: string) => { if (name === 'sources' && S.P && !S.P.view) closePlayer(); },
+    thumb: (t: number) => {
       if (!S.P || !S.P.view) return;
       const mode = thumbSourceOf(S.P).mode;
       if (mode === 'range') rangeThumb(t);
@@ -63,19 +75,19 @@ export function ensureUI() {
     myPid: () => { const me = getSocialState().me; return me ? me.pid : null; },
     editNote: editReaction,
     deleteNote: deleteReaction,
-    markSend: (kind, start, end) => sendSegment(kind, start, end, false),
+    markSend: (kind: string, start: number, end: number) => sendSegment(kind, start, end, false),
     cinema: onCinema,
   });
   miniState.onChange(applyMini);
   // Bascule automatique entre débrideurs : « AllDebrid indisponible → TorBox ».
-  debrid().setHandlers({ onSwitch: (from, to) => S.ui.toast(tr('{v} indisponible → {v2}', { v: PROVIDER_LABEL[from], v2: PROVIDER_LABEL[to] }), 6000) });
+  debrid().setHandlers({ onSwitch: (from, to) => ui().toast(tr('{v} indisponible → {v2}', { v: PROVIDER_LABEL[from], v2: PROVIDER_LABEL[to] }), 6000) });
   mountPartyPanel(S.ui.root, { adapter: () => partyAdapter() });
   S.thumbs = new Thumbs(S.ui.thumbCanvas, {
     allowed: () => thumbsAllowedNow(),
     duration: () => (S.P && S.P.engine ? S.P.engine.state().duration : 0),
     // Vidéo d'aperçu : lien direct, ou seconde session HLS basse résolution du serveur (jamais celle de la lecture).
     source: async () => {
-      const p = S.P;
+      const p = S.P as NonNullable<typeof S.P>;
       const src = thumbSourceOf(p);
       if (src.mode === 'direct') return { url: p.mediaUrl, hls: false };
       if (src.mode === 'hls') return { url: hlsMasterUrl(p.mediaBase || serverBase(), newSessionId(), p.mediaUrl, getCaps(), src.forceTranscoding, src.maxWidth), hls: true };
@@ -121,12 +133,13 @@ export function minimizePlayer() {
   // Plein écran (document ou fenêtre de la coque) quitté d'abord : la vignette serait sinon perdue dans l'écran.
   const exits = minimizeExits({ docFullscreen: !!document.fullscreenElement, shell: !!S.shell, shellFullscreen: S.shellFullscreen });
   if (exits.exitDoc) document.exitFullscreen().catch(() => {});
-  if (exits.exitShell) { S.shellFullscreen = false; setShellFullscreen(S.shell, false); }
+  if (exits.exitShell) { S.shellFullscreen = false; setShellFullscreen(S.shell as ShellTransport, false); }
   saveProgress(true);
-  const native = S.P.engine.kind === 'native';
+  const engine = (S.P as NonNullable<typeof S.P>).engine as PlayerEngine;
+  const native = engine.kind === 'native';
   const ok = miniState.minimize();
   // Lecteur natif Android : la vignette est une vue native ; si elle n'est pas disponible (télévision), on revient au plein écran.
-  if (ok && native) S.P.engine.minimize().then((on) => { if (!on && S.nativeMini) { S.nativeMini = false; miniState.expand(); } });
+  if (ok && native) (engine as NativeEngine).minimize().then((on: boolean) => { if (!on && S.nativeMini) { S.nativeMini = false; miniState.expand(); } });
   return ok;
 }
 
@@ -163,13 +176,13 @@ export function resetMini() {
 }
 
 /** Nouvelle position de la vignette : mpv recale son image (marges) et la page est percée au même endroit. */
-function onMiniLayout(video) {
+function onMiniLayout(video: Rect): void {
   S.lastMiniRect = video;
   if (S.mpv) S.mpv.setMini(video);
 }
 
 /** Bascule visuelle réduit / plein lecteur (la lecture, elle, n'est jamais interrompue). */
-function applyMini(on) {
+function applyMini(on: boolean): void {
   if (!S.ui) return;
   S.nativeMini = on && !!S.P && !!S.P.engine && S.P.engine.kind === 'native';
   S.ui.root.classList.toggle('is-native-mini', S.nativeMini);
@@ -184,7 +197,7 @@ function applyMini(on) {
     const a = document.activeElement;
     if (a instanceof HTMLElement && S.ui.root.contains(a)) a.blur();
     const opener = S.P && S.P.opener;
-    if (opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
+    if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
   } else {
     if (S.mpv) S.mpv.setMini(null);
     S.lastMiniRect = null;
@@ -204,22 +217,22 @@ function bindShell() {
       else if (action === 'next-track') onAction('next');
       else if (action === 'previous-track') seekTo(0);
     });
-    t.on('win-visibility-changed', (v) => { if (v && typeof v.isFullscreen === 'boolean') { S.shellFullscreen = v.isFullscreen; if (S.P) refreshUI(); } });
-    t.on('win-pip-changed', (v) => {
+    t.on('win-visibility-changed', (a: unknown) => { const v = a as ShellWindowState | null; if (v && typeof v.isFullscreen === 'boolean') { S.shellFullscreen = v.isFullscreen; if (S.P) refreshUI(); } });
+    t.on('win-pip-changed', (a: unknown) => { const v = a as ShellWindowState | null;
       if (!v || typeof v.pip !== 'boolean') return;
-      S.shellPip = v.pip;
+      S.shellPip = v.pip as boolean;
       if (S.shellPip) S.shellFullscreen = false;
       if (S.ui) S.ui.root.classList.toggle('is-pip', S.shellPip);
       if (S.P) refreshUI();
     });
-    t.on('win-set-visibility', (v) => { if (v && typeof v.fullscreen === 'boolean') { S.shellFullscreen = v.fullscreen; if (S.P) refreshUI(); } });
+    t.on('win-set-visibility', (a: unknown) => { const v = a as ShellWindowState | null; if (v && typeof v.fullscreen === 'boolean') { S.shellFullscreen = v.fullscreen; if (S.P) refreshUI(); } });
   });
 }
 
-export const rememberVolume = (v) => storeSet('laststream.player.volume', String(v));
+export const rememberVolume = (v: number) => storeSet('laststream.player.volume', String(v));
 
 /** Niveau 0..1 du geste tactile : volume / luminosité du système (Android), sinon volume du lecteur. */
-async function deviceLevel(kind) {
+async function deviceLevel(kind: LevelKind): Promise<number | null> {
   if (S.shell && S.shell.kind === 'android') {
     const d = await androidDevice();
     if (d) return kind === 'brightness' ? (d.brightness >= 0 ? d.brightness : 0.5) : d.volume;
@@ -229,8 +242,8 @@ async function deviceLevel(kind) {
   return st.muted ? 0 : st.volume;
 }
 
-let levelSend = null;
-function setDeviceLevel(kind, v) {
+let levelSend: { kind: LevelKind; v: number } | null = null;
+function setDeviceLevel(kind: LevelKind, v: number): void {
   if (S.shell && S.shell.kind === 'android') {
     // Un seul appel en vol : le doigt va plus vite que le pont, seule la dernière valeur compte.
     const busy = !!levelSend;
@@ -249,8 +262,8 @@ async function flushLevel() {
   }
 }
 
-export function bindEngine(e) {
-  let wasPaused = null;
+export function bindEngine(e: PlayerEngine): void {
+  let wasPaused: boolean | null = null;
   e.on('state', () => {
     if (!S.P || S.P.engine !== e) return;
     refreshUI();
@@ -265,7 +278,7 @@ export function bindEngine(e) {
     whoOnState(e); // « Qui est à l'écran ? » : analyse après une seconde de pause
   });
   e.on('ended', () => { if (S.P && S.P.engine === e) onEnded(); });
-  e.on('error', (err) => {
+  e.on('error', (err: EngineEvent) => {
     if (!S.P || S.P.engine !== e) return;
     const msg = err && err.message ? err.message : 'inconnue';
     if (externalAfterError(S.P, msg)) return; // iPhone et iPad : format ou décodage refusé par le lecteur intégré → lecteur externe, sans changer de source
@@ -279,10 +292,10 @@ export function bindEngine(e) {
   // Lecteur natif Android : fermeture par l'utilisateur, bouton « Épisode suivant », changement de piste dans le panneau natif.
   e.on('closed', () => { if (S.P && S.P.engine === e) closePlayer(); });
   e.on('next', () => { if (S.P && S.P.engine === e) onAction('next'); });
-  e.on('trackChanged', (d) => { if (S.P && S.P.engine === e) onNativeTrack(d); });
+  e.on('trackChanged', (d: EngineEvent) => { if (S.P && S.P.engine === e) onNativeTrack(d as Parameters<typeof onNativeTrack>[0]); });
   // Vignette native : réduite ou agrandie depuis le natif (tap, bouton retour, geste), l'état web suit.
-  e.on('mini', (on) => { if (S.P && S.P.engine === e) { if (on) { saveProgress(true); miniState.minimize(); } else { S.nativeMini = false; miniState.expand(); } } });
-  e.on('selectSource', (d) => { if (S.P && S.P.engine === e) onNativeSource(d); });
+  e.on('mini', (on: boolean) => { if (S.P && S.P.engine === e) { if (on) { saveProgress(true); miniState.minimize(); } else { S.nativeMini = false; miniState.expand(); } } });
+  e.on('selectSource', (d: EngineEvent) => { if (S.P && S.P.engine === e) onNativeSource(d as Parameters<typeof onNativeSource>[0]); });
   // Boutons « Watch party » et « Amis » du lecteur natif : il est déjà réduit en vignette, la page ouvre le panneau.
   e.on('openParty', () => {
     if (!S.P || S.P.engine !== e) return;
@@ -291,16 +304,16 @@ export function bindEngine(e) {
   });
   e.on('openFriends', () => { if (S.P && S.P.engine === e) openSidebar(); });
   // « Qui est à l'écran ? » du lecteur natif (LAST-1692).
-  e.on('whoFrame', (d) => { void onNativeWhoFrame(e, d); });
-  e.on('whoPerson', (d) => { if (S.P && S.P.engine === e) onNativeWhoPerson(d); });
+  e.on('whoFrame', (d: EngineEvent) => { void onNativeWhoFrame(e, d); });
+  e.on('whoPerson', (d: EngineEvent) => { if (S.P && S.P.engine === e) onNativeWhoPerson(d); });
   e.on('whoCast', () => { if (S.P && S.P.engine === e) onNativeWhoCast(); });
-  e.on('selectEpisode', (d) => { if (S.P && S.P.engine === e) playEpisode(Number(d.season), Number(d.episode)); });
-  e.on('loadSeason', (d) => { if (S.P && S.P.engine === e) ensureEpisodes(Number(d.season)).then(syncNative); });
+  e.on('selectEpisode', (d: NonNullable<EngineEvent>) => { if (S.P && S.P.engine === e) playEpisode(Number(d.season), Number(d.episode)); });
+  e.on('loadSeason', (d: NonNullable<EngineEvent>) => { if (S.P && S.P.engine === e) ensureEpisodes(Number(d.season)).then(syncNative); });
   // Couche sociale du lecteur natif (LAST-1612) : réaction et réponse posées dans le natif, erreur à afficher.
-  e.on('react', (d) => { if (S.P && S.P.engine === e) onNativeReact(d); });
-  e.on('reply', (d) => { if (S.P && S.P.engine === e) onNativeReply(d); });
-  e.on('replyText', (d) => { if (S.P && S.P.engine === e) onNativeReplyText(d); });
-  e.on('socialError', (d) => { if (S.P && S.P.engine === e && d && d.message) S.ui.toast(String(d.message), 3500); });
+  e.on('react', (d: EngineEvent) => { if (S.P && S.P.engine === e) onNativeReact(d); });
+  e.on('reply', (d: EngineEvent) => { if (S.P && S.P.engine === e) onNativeReply(d); });
+  e.on('replyText', (d: EngineEvent) => { if (S.P && S.P.engine === e) onNativeReplyText(d); });
+  e.on('socialError', (d: EngineEvent) => { if (S.P && S.P.engine === e && d && d.message) ui().toast(String(d.message), 3500); });
   // Mode nuit : source chargée sans CORS sur un élément déjà relié à Web Audio (son coupé par le navigateur).
-  e.on('notice', (d) => { if (S.P && S.P.engine === e && d && d.message) S.ui.toast(String(d.message), 9000, { label: tr('Recharger'), run: () => location.reload() }); });
+  e.on('notice', (d: EngineEvent) => { if (S.P && S.P.engine === e && d && d.message) ui().toast(String(d.message), 9000, { label: tr('Recharger'), run: () => location.reload() }); });
 }

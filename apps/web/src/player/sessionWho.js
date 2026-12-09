@@ -2,7 +2,7 @@
 import { isTvDevice } from '../ui/device.js';
 import { S, miniState, storeGet, storeSet } from './sessionState';
 import { closePlayer } from './sessionClose';
-import { minimizePlayer } from './sessionUi.js';
+import { minimizePlayer } from './sessionUi';
 import { shellHasFrames } from './shell';
 import { grabMpvFrame } from './mpvFrame';
 import { fetchFull } from '../ui/ficheModel.js';

@@ -37,7 +37,7 @@ export const loadedPlayer = () => mod;
 /** Lecteur affiché en grand (pas en miniature) ; faux tant que le module n'est pas chargé. */
 export const isPlayerFull = () => !!mod && mod.isPlayerFull();
 
-/** Retour du téléphone pendant la lecture : la lecture se réduit en miniature, ou le lecteur se ferme (voir sessionUi.js). */
+/** Retour du téléphone pendant la lecture : la lecture se réduit en miniature, ou le lecteur se ferme (voir sessionUi.ts). */
 export function leavePlayer() {
   if (mod) mod.leavePlayer();
 }

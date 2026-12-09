@@ -14,7 +14,7 @@ const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf
 document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, indexHtml.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
 const { clearSourceCache } = await import('../src/sources/load');
 const { loadAddonSources } = await import('../src/sources/addonSources');
-const { stopTicks, syncTicks, ticksAsleep } = await import('../src/player/sessionTick.js');
+const { stopTicks, syncTicks, ticksAsleep } = await import('../src/player/sessionTick');
 
 const STREAM_URL = 'https://addon.test/stream/anime/fk%3A123.json';
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
