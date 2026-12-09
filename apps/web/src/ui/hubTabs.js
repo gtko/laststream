@@ -22,7 +22,12 @@ const streamingTabs = () => [
   ['plus-tard', '#/streaming/plus-tard', tr('À regarder plus tard')],
 ];
 
-/** Barre d'onglets ; `current` : identifiant de l'onglet affiché. */
+/**
+ * Barre d'onglets ; `current` : identifiant de l'onglet affiché.
+ * @param {string} label
+ * @param {string[][]} tabs
+ * @param {string} current
+ */
 function hubTabsHTML(label, tabs, current) {
   return '<nav class="hub-tabs" aria-label="' + esc(label) + '" data-nav>' + tabs.map(([id, href, text]) =>
     '<a href="' + href + '" data-hubtab class="hub-tab' + (id === current ? ' is-current" aria-current="page' : '') + '">' + esc(text) + '</a>').join('') + '</nav>';
@@ -32,7 +37,12 @@ function hubTabsHTML(label, tabs, current) {
 export const tvTabsHTML = (current) => (isKidProfile() ? '' : hubTabsHTML(tr('Sections TV'), tvTabs(), current));
 
 /** Onglets de l'espace Streaming : seulement si le flag est actif. */
-export const streamingTabsHTML = (current) => (!channelsOn() || isKidProfile() ? '' : hubTabsHTML(tr('Sections Streaming'), streamingTabs(), current));
+/**
+ * `hide` : onglets à taire (En direct quand le serveur n'a pas Twitch).
+ * @param {string} current
+ * @param {string[]} [hide]
+ */
+export const streamingTabsHTML = (current, hide = []) => (!channelsOn() || isKidProfile() ? '' : hubTabsHTML(tr('Sections Streaming'), streamingTabs().filter(([id]) => id === current || !hide.includes(id)), current));
 
 document.addEventListener('click', (e) => {
   const a = e.target instanceof Element ? e.target.closest('a[data-hubtab]') : null;
