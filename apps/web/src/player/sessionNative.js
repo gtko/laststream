@@ -8,7 +8,7 @@ import { getMemory, remember } from './memory';
 import { toNativeEpisodes, toNativeSegments, toNativeSources } from './native';
 import { getBufferLevel, vlcNetworkCachingMs } from './bufferLevel';
 import { playView } from './sessionPlay.js';
-import { S, activeLangPrefs, audioPreference, headingFor, nextRef, sourceLine } from './sessionState.js';
+import { S, activeLangPrefs, audioPreference, headingFor, nextRef, sourceLine } from './sessionState';
 import { effectiveSubMode } from './sessionTracks.js';
 
 

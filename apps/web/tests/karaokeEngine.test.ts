@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AudioReader } from '../src/karaoke/audio';
 import { createKaraoke } from '../src/karaoke/engine';
 
+// Pas de téléchargement du modèle dans ces tests : le travailleur est factice.
+vi.mock('../src/karaoke/model', async (orig) => ({ ...(await orig<object>()), loadModelFiles: () => new Promise(() => undefined) }));
+
 const cue = (start: number, end: number, text: string) => ({ start, end, text });
 
 /** Travailleur factice : chaque mot dure 0,5 s depuis le début de l'extrait. */

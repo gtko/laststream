@@ -15,6 +15,7 @@ export const state = {
   depth: 0, // 1 si la fiche a été ouverte depuis l'accueil (history.back() y revient)
   token: 0, // jeton de rendu de la fiche
   ficheKey: '',
+  kind: '', // page affichée dans la vue détail (library, fiche, calendar…), vide à l'accueil
   libView: { type: 'all', sort: 'date' },
   libMode: 'later', // onglet de « Ma liste » : « later » (À regarder plus tard), « library » (Ma bibliothèque) ou « watched » (Vus)
   scrolls: new Map(), curHash: '', popping: false, restoreY: null, pp: null,

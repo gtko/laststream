@@ -64,7 +64,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 describe('playChosen : source choisie dans le salon d’attente', () => {
   it('la source est lancée telle quelle, sans loadSources ni recherche, et la liste chargée sert de repli', async () => {
     const { playBest } = await import('../src/player/session.js');
-    const { S } = await import('../src/player/sessionState.js');
+    const { S } = await import('../src/player/sessionState');
     const loaded = loadedOf([stream(CHOSEN_URL, ['fr'], 60), stream(OTHER_URL, ['fr'], 50)]);
     void playBest({ ...REQUEST }, null, { force: true, resume: 'none', partyLang: 'fr', chosen: loaded.views[0], chosenLoaded: loaded }).catch(() => undefined);
     await videoWith(CHOSEN_URL);

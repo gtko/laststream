@@ -73,7 +73,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
-  await import('../src/main.js');
+  await import('../src/main');
   await settle(300);
 });
 

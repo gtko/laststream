@@ -8,7 +8,7 @@ import { ThumbFeed, serverHasThumbs } from './thumbfeed';
 import { createRangeFetch, parseDebridUrl } from '../sources/debrid/http';
 import { makeLocalFeed, webCodecsAvailable, IdbThumbStore, stableSourceId } from '../thumbs';
 import { knownBandwidthKbps } from '../sources/load';
-import { S, storeGet, THUMBS_KEY } from './sessionState.js';
+import { S, storeGet, THUMBS_KEY } from './sessionState';
 
 let addonThumbs = false;
 let rangeLocal = null;

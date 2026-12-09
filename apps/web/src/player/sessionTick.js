@@ -31,7 +31,7 @@ import { failover } from './sessionFailover.js';
 import { continuesPart, ensureEpisodes } from './sessionOpen.js';
 import { reopenTick } from './sessionReopen.js';
 import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, refreshShareButton, socialTick } from './sessionSocial.js';
-import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState.js';
+import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState';
 import { finishAutoSync, mpvSubTexts } from './sessionTracks.js';
 import { syncNative } from './sessionNative.js';
 import { karaokeTick, karaokeNudge, stopKaraoke } from './sessionKaraoke.js';

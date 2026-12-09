@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.0.174 – 2026-12-09
+
+- Floutage et karaoké : les travailleurs ne pouvaient plus télécharger leur modèle (#225) — @gtko
+
+## v1.0.173 – 2026-12-09
+
+- Réparer main : JSON invalide dans en.json + test des catalogues (#224) — @gtko
+- Scènes cultes : 10 scènes du jour, humeurs et lecture de la scène (LAST-1728) (#223) — @gtko
+- Réglages sans style en production : redemander une feuille de style en échec (#217) — @gtko
+- Vidéos YouTube : coche « Vu » synchronisée et import de l'historique (#206) — @gtko
+
 ## v1.0.172 – 2026-12-09
 
 - Floutage des scènes sensibles : publier enfin le modèle (#219) — @gtko

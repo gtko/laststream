@@ -64,7 +64,8 @@ export function spatialMove(dir: Dir): boolean {
     target = i >= 0 ? others[i] : undefined;
   }
   if (!target) return false;
-  target.focus({ preventScroll: true });
+  // Focus « visible » : l'anneau s'affiche même si le dernier geste sur l'écran était un clic (voir visibleFocus.ts).
+  target.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
   target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   return true;
 }

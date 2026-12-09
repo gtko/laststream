@@ -7,7 +7,7 @@
  */
 import type { Cue } from '../player/subs';
 import type { AudioReader } from './audio';
-import { MODEL_SOURCE } from './model';
+import { loadModelFiles, MODEL_SOURCE } from './model';
 import { cueWords } from './words';
 import type { WorkerReply, WorkerRequest } from './worker';
 import { val as v } from './num';
@@ -133,10 +133,10 @@ const progressListeners = new Set<(loaded: number, total: number) => void>();
 
 function getWorker(): Worker {
   if (!worker) {
-    worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = (e: MessageEvent<WorkerReply>) => {
+    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    worker = w;
+    w.onmessage = (e: MessageEvent<WorkerReply>) => {
       const m = e.data;
-      if (m.type === 'progress') { for (const l of progressListeners) l(m.loaded, m.total); return; }
       if (m.type === 'ready') return;
       const p = pending.get(m.id);
       if (!p) return;
@@ -144,6 +144,15 @@ function getWorker(): Worker {
       if (m.type === 'done') p.resolve({ times: m.times, ms: m.ms });
       else p.reject(new Error(m.error));
     };
+    // Le modèle est téléchargé ici (le travailleur n'a pas le réseau) puis confié au travailleur, sans copie.
+    // Échec : le travailleur rejette les demandes en cours, et le prochain appel en crée un neuf qui retente.
+    loadModelFiles(MODEL_SOURCE, (loaded, total) => { for (const l of progressListeners) l(loaded, total); }).then(
+      ({ model, tokens }) => w.postMessage({ type: 'prepare', model, tokens } satisfies WorkerRequest, [model.buffer]),
+      (err: unknown) => {
+        w.postMessage({ type: 'prepare', error: err instanceof Error ? err.message : String(err) } satisfies WorkerRequest);
+        if (worker === w) worker = null;
+      },
+    );
   }
   return worker;
 }
@@ -153,7 +162,7 @@ function alignInWorker(pcm: Float32Array, rate: number, words: string[]): Promis
   const id = ++seq;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    getWorker().postMessage({ type: 'align', id, source: MODEL_SOURCE, pcm, rate, words } satisfies WorkerRequest, [pcm.buffer]);
+    getWorker().postMessage({ type: 'align', id, pcm, rate, words } satisfies WorkerRequest, [pcm.buffer]);
   });
 }
 
@@ -165,7 +174,7 @@ export function speechInWorker(pcm: Float32Array, rate: number): Promise<Float32
   const id = ++seq;
   return new Promise<{ times: Float32Array; ms: number }>((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    getWorker().postMessage({ type: 'speech', id, source: MODEL_SOURCE, pcm, rate } satisfies WorkerRequest, [pcm.buffer]);
+    getWorker().postMessage({ type: 'speech', id, pcm, rate } satisfies WorkerRequest, [pcm.buffer]);
   }).then((r) => r.times);
 }
 
