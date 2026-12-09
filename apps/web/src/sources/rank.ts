@@ -11,7 +11,7 @@ export type SortKey = 'recommended' | 'quality' | 'size' | 'bitrate';
 export const SORT_LABELS: Record<SortKey, string> = { recommended: t('Recommandé'), quality: t('Qualité'), size: t('Taille'), bitrate: t('Débit') };
 export const SORT_KEYS: readonly SortKey[] = ['recommended', 'quality', 'size', 'bitrate'];
 
-type LangFilter = 'fr' | 'vo' | 'multi';
+export type LangFilter = 'fr' | 'vo' | 'multi';
 
 export interface SourceFilters {
   resolutions: ReadonlySet<QualityGroupKey>;
