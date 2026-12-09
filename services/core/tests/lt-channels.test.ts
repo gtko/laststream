@@ -277,6 +277,11 @@ describe('routes /channels', () => {
     expect(body).toEqual({ [CH]: 'https://yt3.googleusercontent.com/ava=s176-c-k-c0x00ffffff-no-rj' });
   });
 
+  it('avatar YouTube par la recherche quand la page de la chaîne ne le donne pas', async () => {
+    const body = (await (await fetch(`${app.baseUrl}/${config}/lt/channels/avatars?yt=${CH2}`)).json()) as Record<string, string>;
+    expect(body[CH2]).toMatch(/^https:\/\/yt3\.googleusercontent\.com\/abc=s\d+-c-k/);
+  });
+
   it('400 pour une entrée illisible', async () => {
     const res = await fetch(`${app.baseUrl}/${config}/lt/channels/resolve?q=${encodeURIComponent('https://example.com')}`);
     expect(res.status).toBe(400);
