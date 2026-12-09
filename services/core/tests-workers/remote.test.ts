@@ -121,6 +121,12 @@ describe('télécommande sur Workers', () => {
     screen.send({ t: 'state', s: { title: 'Matrix', paused: false } });
     expect((await phone.type('state')).s).toEqual({ title: 'Matrix', paused: false });
 
+    // Parcourir : la demande du téléphone arrive à l'écran, la réponse ne va qu'à ce téléphone.
+    phone.send({ t: 'cmd', c: { a: 'detail', key: 'movie:603', r: 7 } });
+    expect((await screen.type('cmd')).c).toEqual({ a: 'detail', key: 'movie:603', r: 7 });
+    screen.send({ t: 'data', rid: claimed.body.rid, d: { kind: 'detail', r: 7, name: 'Matrix' } });
+    expect((await phone.type('data')).d).toEqual({ kind: 'detail', r: 7, name: 'Matrix' });
+
     screen.send({ t: 'revoke', rid: claimed.body.rid });
     expect((await phone.whenClosed()).code).toBe(4003);
     const again = await worker.fetch(`https://worker.test/remote/${id}/ws?t=${claimed.body.token}`, { headers: { upgrade: 'websocket', 'cf-connecting-ip': nextIp() } });

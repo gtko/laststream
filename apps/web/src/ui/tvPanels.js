@@ -3,8 +3,8 @@
  * favoris, liste fenêtrée pour des centaines de chaînes, clavier et télécommande). Le DOM est dessiné ici ; les données
  * (chaînes, programmes, favoris, lecture) arrivent par `deps`, ce qui permet de l'essayer hors du lecteur. */
 import { centerScroll, chipList, filterChannels, windowRange } from '../data/tvChannelList';
-import { ICON } from './icons.js';
-import { LI } from '../player/icons.js';
+import { ICON } from './icons';
+import { LI } from '../player/icons';
 import { tracksModel } from './tvControls.js';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';

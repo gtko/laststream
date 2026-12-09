@@ -7,14 +7,16 @@
  * repart vers les téléphones tant qu'au moins un est connecté. */
 import { call, UserApiError } from '../data/userApi';
 import { requireBase } from '../data/config';
-import { closePlayer, isPlayerFull, isPlayerOpen, leavePlayer, loadedPlayer } from '../player/sessionLoader.js';
+import { closePlayer, isPlayerFull, isPlayerOpen, leavePlayer, loadedPlayer } from '../player/sessionLoader';
 import { toast } from '../ui/dom.js';
 import { hasLayers } from '../ui/backStack.js';
 import { goBack } from '../ui/router.js';
 import { state } from '../ui/state.js';
 import { CLOSE, SCREEN_KEY, pairUrl, readPair, writePair, type StoredPair } from './link';
 import { spatialMove } from './spatial';
+import { showRemoteFocus, withVisibleFocus } from './visibleFocus';
 import { t } from '../i18n';
+import { findTitles, homeRows, openTitle, titleDetail } from '../ui/remoteBrowse';
 
 export interface RemotePhone { rid: string; name: string; online: boolean }
 type Command = { a: string; [k: string]: unknown };
@@ -178,7 +180,7 @@ function onMessage(raw: string): void {
       if (m.armed === false) arm();
       break;
     case 'cmd':
-      if (m.c && typeof m.c === 'object') void execute(m.c as Command);
+      if (m.c && typeof m.c === 'object') void (BROWSE[(m.c as Command).a] ? answer(m.c as Command, String(m.rid || '')) : execute(m.c as Command));
       break;
     default:
       break;
@@ -235,7 +237,7 @@ const KEYS: Record<string, string> = { up: 'ArrowUp', down: 'ArrowDown', left: '
 function press(key: string): boolean {
   const target = document.activeElement instanceof HTMLElement ? document.activeElement : document.body;
   const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, composed: true });
-  target.dispatchEvent(ev);
+  withVisibleFocus(() => target.dispatchEvent(ev));
   return ev.defaultPrevented || document.activeElement !== target;
 }
 
@@ -274,6 +276,25 @@ async function searchFor(q: string): Promise<void> {
   input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+/** Demandes « Parcourir » du téléphone : réponse adressée à lui seul (trame data), la page de l'écran ne bouge pas. */
+const BROWSE: Record<string, (c: Command) => Promise<Record<string, unknown> | null>> = {
+  browse: async () => ({ kind: 'rows', rows: homeRows() }),
+  find: async (c) => ({ kind: 'find', q: String(c.q || ''), items: await findTitles(String(c.q || '')) }),
+  detail: async (c) => ({ kind: 'detail', title: await titleDetail(String(c.key)) }),
+  open: async (c) => {
+    if (isPlayerOpen()) closePlayer();
+    await openTitle(String(c.key), c.play === true);
+    publishSoon();
+    return null;
+  },
+};
+
+async function answer(c: Command, rid: string): Promise<void> {
+  let d: Record<string, unknown> | null;
+  try { d = await (BROWSE[c.a] as (c: Command) => Promise<Record<string, unknown> | null>)(c); } catch (_) { d = { kind: 'error' }; }
+  if (d && rid) send({ t: 'data', rid, d: { ...d, r: c.r } });
+}
+
 async function execute(c: Command): Promise<void> {
   const player = isPlayerOpen() ? loadedPlayer() : null;
   if (player && player.remoteControl(c)) { publishSoon(); return; }
@@ -292,5 +313,6 @@ async function execute(c: Command): Promise<void> {
     case 'search': await searchFor(typeof c.q === 'string' ? c.q : ''); break;
     default: break;
   }
+  showRemoteFocus();
   publishSoon();
 }

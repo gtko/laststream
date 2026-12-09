@@ -1,5 +1,5 @@
 /* Mini-lecteur : calculs purs (géométrie de la vignette, aimantation aux coins, marges mpv, découpe de la page) et petit
- * contrôleur d'état. Aucun accès au DOM ici : le rendu est dans miniview.ts, le perçage de la page dans minihole.js. */
+ * contrôleur d'état. Aucun accès au DOM ici : le rendu est dans miniview.ts, le perçage de la page dans minihole.ts. */
 
 export type Corner = 'tl' | 'tr' | 'bl' | 'br';
 

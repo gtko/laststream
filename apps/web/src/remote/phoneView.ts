@@ -10,7 +10,7 @@ export interface PlayerState {
   title: string; sub: string; ready: boolean; paused: boolean; time: number; dur: number; vol: number; muted: boolean;
   audio: Track[]; subs: Track[]; canNext: boolean; canSkip: boolean;
 }
-export type Tab = 'pad' | 'play';
+export type Tab = 'pad' | 'browse' | 'play';
 
 const ICON = {
   up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', left: '<path d="M15 6l-6 6 6 6"/>', right: '<path d="M9 6l6 6-6 6"/>',
@@ -21,6 +21,7 @@ const ICON = {
   vol: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 010 6"/>', mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/>',
   minus: '<path d="M5 12h14"/>', plus: '<path d="M12 5v14M5 12h14"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', pad: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3"/>',
+  grid: '<rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/><rect x="13" y="15" width="7" height="5" rx="1.5"/>',
   tracks: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 13h4M13 13h4M7 16h7"/>', skip: '<path d="M4 6l7 6-7 6zM12 6l7 6-7 6z" fill="currentColor"/>',
 };
 type IconName = keyof typeof ICON;
@@ -49,6 +50,14 @@ function padHTML(): string {
     '<button type="button" class="rp-pad-ok" data-pad-key="ok">' + t('OK') + '</button></div></section>';
 }
 
+function browseHTML(): string {
+  return '<section class="rp-panel rp-panel-browse" data-panel="browse" hidden aria-label="' + t('Parcourir') + '">' +
+    '<form class="rp-search" data-find role="search"><span aria-hidden="true">' + svg('search') + '</span>' +
+    '<input type="search" enterkeyhint="search" autocomplete="off" maxlength="200" placeholder="' + t('Film, série…') + '" aria-label="' + t('Rechercher un titre') + '" data-fq>' +
+    '<button type="button" class="rp-x" data-fq-clear hidden aria-label="' + t('Effacer') + '">' + svg('close') + '</button></form>' +
+    '<div class="rp-browse" data-browse><p class="rp-empty" data-bstatus></p><div data-blist></div></div></section>';
+}
+
 function playHTML(): string {
   return '<section class="rp-panel rp-panel-play" data-panel="play" hidden aria-label="' + t('Lecture') + '">' +
     '<div class="rp-play-head"><p class="rp-now-t" data-now-title></p><p class="rp-now-s" data-now-sub></p></div>' +
@@ -69,11 +78,14 @@ function playHTML(): string {
 
 function sheetsHTML(): string {
   return '<div class="rp-scrim" data-scrim hidden></div>' +
-    '<section class="rp-sheet" data-sheet="search" hidden role="dialog" aria-label="' + t('Rechercher sur l’écran') + '">' +
-    '<form class="rp-search" data-search role="search"><span aria-hidden="true">' + svg('search') + '</span>' +
-    '<input type="search" enterkeyhint="search" autocomplete="off" maxlength="200" placeholder="' + t('Rechercher sur l’écran…') + '" aria-label="' + t('Rechercher sur l’écran') + '" data-q>' +
-    '<button type="button" class="rp-x" data-sheet-close aria-label="' + t('Fermer') + '">' + svg('close') + '</button></form>' +
-    '<p class="rp-sheet-note">' + t('Le texte s’écrit en direct sur l’écran.') + '</p></section>' +
+    '<section class="rp-sheet rp-sheet-title" data-sheet="title" hidden role="dialog" aria-labelledby="rp-t-name">' +
+    '<div class="rp-hero" data-hero><img alt="" data-hero-img hidden><div class="rp-hero-video" data-hero-video></div>' +
+    '<button type="button" class="rp-hero-play" data-trailer hidden>' + svg('play') + '<span>' + t('Bande-annonce') + '</span></button>' +
+    '<button type="button" class="rp-x rp-hero-x" data-sheet-close aria-label="' + t('Fermer') + '">' + svg('close') + '</button></div>' +
+    '<div class="rp-t-body"><h2 id="rp-t-name" data-t-name></h2><p class="rp-t-meta" data-t-meta></p>' +
+    '<div class="rp-t-actions"><button type="button" class="rp-cta" data-open="play">' + svg('play') + t('Lire sur l’écran') + '</button>' +
+    '<button type="button" class="rp-cta2" data-open="fiche">' + t('Ouvrir la fiche sur l’écran') + '</button></div>' +
+    '<p class="rp-t-ov" data-t-ov></p></div></section>' +
     '<section class="rp-sheet" data-sheet="tracks" hidden role="dialog" aria-label="' + t('Audio et sous-titres') + '">' +
     '<div class="rp-sheet-head"><h2>' + t('Audio et sous-titres') + '</h2><button type="button" class="rp-x" data-sheet-close aria-label="' + t('Fermer') + '">' + svg('close') + '</button></div>' +
     '<div class="rp-lists"><div><h3>' + t('Audio') + '</h3><div class="rp-list" data-list="audio" role="radiogroup" aria-label="' + t('Audio') + '"></div></div>' +
@@ -84,10 +96,10 @@ export function pageHTML(): string {
   return '<main class="rp" aria-labelledby="rp-title">' +
     '<header class="rp-head"><h1 id="rp-title">' + t('Télécommande') + '</h1><span class="rp-pill" data-status></span></header>' +
     '<p class="rp-msg" data-msg hidden></p>' +
-    '<div class="rp-live" data-live hidden>' + nowCardHTML() + '<div class="rp-stage">' + padHTML() + playHTML() + '</div>' +
+    '<div class="rp-live" data-live hidden>' + nowCardHTML() + '<div class="rp-stage">' + padHTML() + browseHTML() + playHTML() + '</div>' +
     '<nav class="rp-dock" aria-label="' + t('Actions') + '">' + dockBtn('data-cmd="back"', 'back', t('Retour')) + dockBtn('data-cmd="home"', 'home', t('Accueil')) +
-    dockBtn('data-sheet-open="search"', 'search', t('Rechercher')) +
-    dockBtn('data-tab-toggle hidden', 'play', t('Lecture')) + '</nav></div>' + sheetsHTML() + '</main>';
+    dockBtn('data-tab="pad" aria-pressed="true"', 'pad', t('Pavé')) + dockBtn('data-tab="browse" aria-pressed="false"', 'grid', t('Parcourir')) +
+    dockBtn('data-tab="play" aria-pressed="false" hidden', 'play', t('Lecture')) + '</nav></div>' + sheetsHTML() + '</main>';
 }
 
 export const fmt = (s: number): string => {
@@ -157,16 +169,17 @@ export function renderTime(root: ParentNode, at: number, dur: number, dragging: 
   seek.style.setProperty('--rp-fill', (dur ? Math.min(100, (shown / dur) * 100) : 0).toFixed(1) + '%');
 }
 
-/** Onglet affiché : le pavé, ou les commandes du lecteur (seulement si l'écran lit quelque chose). */
-export function showTab(root: ParentNode, tab: Tab, playing: boolean): void {
-  const cur: Tab = playing ? tab : 'pad';
-  (root.querySelector('[data-panel="pad"]') as HTMLElement).hidden = cur !== 'pad';
-  (root.querySelector('[data-panel="play"]') as HTMLElement).hidden = cur !== 'play';
-  (root.querySelector('[data-mini]') as HTMLElement).hidden = !playing || cur !== 'pad';
-  const toggle = root.querySelector('[data-tab-toggle]') as HTMLElement;
-  toggle.hidden = !playing;
-  // eslint-disable-next-line laststream/no-html-sink -- icône et libellé fixes
-  toggle.innerHTML = cur === 'play' ? svg('pad') + '<span>' + t('Naviguer') + '</span>' : svg('play') + '<span>' + t('Lecture') + '</span>';
+/** Onglet affiché : le pavé, Parcourir, ou les commandes du lecteur (seulement si l'écran lit quelque chose). */
+export function showTab(root: ParentNode, tab: Tab, playing: boolean): Tab {
+  const cur: Tab = tab === 'play' && !playing ? 'pad' : tab;
+  for (const name of ['pad', 'browse', 'play'] as const) {
+    (root.querySelector('[data-panel="' + name + '"]') as HTMLElement).hidden = cur !== name;
+    const b = root.querySelector('[data-tab="' + name + '"]') as HTMLElement;
+    b.setAttribute('aria-pressed', String(cur === name));
+  }
+  (root.querySelector('[data-tab="play"]') as HTMLElement).hidden = !playing;
+  (root.querySelector('[data-mini]') as HTMLElement).hidden = !playing || cur === 'play';
+  return cur;
 }
 
 /** Ouvre une feuille du bas (recherche, pistes) ou les ferme toutes (null). */

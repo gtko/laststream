@@ -5,7 +5,7 @@ import { userStore } from '../data/userStore';
 import { getDetail, register, toItem } from './catalog.js';
 import { IMG } from './constants.js';
 import { dayDiff } from './dates.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { progressResume } from './resume.js';
 import { isSoonPlayable, playableBadge } from './soon.js';
 import { playDirect } from './sources-ui.js';

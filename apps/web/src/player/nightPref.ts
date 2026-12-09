@@ -36,7 +36,7 @@ export function routableSource(src: string, crossOrigin: string | null, base: st
 
 /**
  * Graphe Web Audio d'un élément `<video>`, posé une seule fois pour toute sa vie (le navigateur ne permet pas de le retirer)
- * et partagé entre le mode nuit et l'analyse du niveau sonore (`audiolevel.js`). La source part vers les enceintes ;
+ * et partagé entre le mode nuit et l'analyse du niveau sonore (`audiolevel.ts`). La source part vers les enceintes ;
  * `night` (le détour par le compresseur) n'est créé qu'au premier usage, par `nightAudio.ts` (chargé à la demande).
  */
 export interface MediaGraph {

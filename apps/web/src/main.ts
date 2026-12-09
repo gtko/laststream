@@ -57,7 +57,7 @@ import { startAndroidBack } from './ui/androidBack.js';
 import { startWebOsKeys } from './ui/webosKeys.js';
 import { ensureSocial, setSocialLoader, setSocialNotifier } from './ui/socialHooks.js';
 import { shareCodeFrom } from './ui/shareModel.js';
-import { isPlayerOpen } from './player/sessionLoader.js';
+import { isPlayerOpen } from './player/sessionLoader';
 import { joinRouteOf } from './party/join';
 import { parseFoyerToken } from './data/foyerLink';
 import './ui/events.js';

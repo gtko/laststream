@@ -14,7 +14,7 @@ import { teardownFiche } from './fiche.js';
 import { row, svcError, topBar } from './fragments.js';
 import { externalKind } from './tvExternal.js';
 import { tvTabsHTML } from './hubTabs.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { initialStatus } from './tvStatus.js';
 import { state } from './state.js';
 import { esc, names, store } from './util.js';

@@ -6,7 +6,7 @@ import { infiniteList, stopInfinite } from './infinite.js';
 import { hiddenTitles, onHomeChange, restoreHidden, unhideTitles } from '../data/homeFilters';
 import { hiddenCounts, hiddenView } from '../data/hiddenView';
 import { isKidProfile } from '../data/auth';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { IMG } from './constants.js';
 import { register, toItem } from './catalog.js';
 import { detailEl, toast } from './dom.js';

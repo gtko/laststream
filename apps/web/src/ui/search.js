@@ -16,7 +16,7 @@ import { detailEl, modal, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { brand } from './fragments.js';
 import { tabbar } from './home.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
 import { mainNavHTML, topActionsHTML } from './topnav.js';
@@ -27,7 +27,7 @@ import { homeFacts, isBannedGenre } from '../data/homeFilters';
 import { getLocale, t as tr, tn } from '../i18n';
 import { dialogClock, looksLikeQuote } from '@laststream/protocol/dialog';
 import { playAt } from '../data/watchWith';
-import { playBest } from '../player/sessionLoader.js';
+import { playBest } from '../player/sessionLoader';
 import { supports } from './registry.js';
 import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio.js';
 

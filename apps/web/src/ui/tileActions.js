@@ -1,7 +1,7 @@
 // LAST-162 : ••• et ✕ des cartes sont de vrais <button> (focusables, nommés), et la carte elle-même est un
 // role="button" (un <button> ne peut pas en contenir un autre : le HTML fermerait la carte avant eux).
 // Boutons dans une carte role=button (axe nested-interactive) : compromis assumé, refonte en surcouche suivie dans une issue séparée.
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';
 

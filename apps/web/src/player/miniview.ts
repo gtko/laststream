@@ -1,7 +1,7 @@
 /* Vue du mini-lecteur : le même élément #lsplayer (donc le même <video>, sans rechargement) devient une vignette fixe 16:9
  * en bas à droite (barre pleine largeur sous 640 px). Ici : boîte et position, glissement avec aimantation aux 4 coins,
  * contrôles de la vignette (lecture/pause, agrandir, fermer, progression) et accessibilité. La géométrie est dans mini.ts. */
-import { LI } from './icons.js';
+import { LI } from './icons';
 import { clampBox, holeClipFor, isBarLayout, miniLayout, snapCorner, type MiniLayout, type MiniState, type Rect } from './mini';
 import { t as tr } from '../i18n';
 

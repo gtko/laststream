@@ -7,7 +7,7 @@ import { nativeAudioTracks, nativeSubtitleTracks } from './native';
 import { loadfileArgs, mpvAudioTracks, mpvSubtitleTracks, mpvVersionAtLeast, shellHasLibvlc } from './shell';
 import { marginProps, mpvMargins, sameMargins, ZERO_MARGINS } from './mini';
 import { isFull } from './playerState';
-import { PageHole } from './minihole.js';
+import { PageHole } from './minihole';
 import { getBufferLevel, hlsBuffer, mpvBufferProps } from './bufferLevel';
 import { t as tr } from '../i18n';
 import { mediaGraphOf, mpvNightAf, nightStored, routableSource, storeNight } from './nightPref';

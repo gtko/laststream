@@ -1610,6 +1610,9 @@
  "Aucun résultat pour « {q} »": [
   "src/ui/search.js"
  ],
+ "Aucun résultat pour « {q} ».": [
+  "src/remote/phoneBrowse.ts"
+ ],
  "Aucun résultat.": [
   "src/ui/avatar-studio.js",
   "src/ui/partyCreate.js",
@@ -2141,6 +2144,8 @@
   "src/player/panels.js"
  ],
  "Bande-annonce": [
+  "src/remote/phoneBrowse.ts",
+  "src/remote/phoneView.ts",
   "src/ui/ctxmenu.js",
   "src/ui/ficheModel.js",
   "src/ui/fragments.js",
@@ -2671,7 +2676,7 @@
   "src/player/engine.ts"
  ],
  "Ce navigateur n’a pas WebAudio.": [
-  "src/player/audiolevel.js"
+  "src/player/audiolevel.ts"
  ],
  "Ce navigateur n’expose pas les pistes audio d’un fichier lu directement.": [
   "src/player/sessionActions.js"
@@ -3185,6 +3190,7 @@
  "Chargement…": [
   "src/player/panels.js",
   "src/player/whoView.ts",
+  "src/remote/phoneBrowse.ts",
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/common.js",
   "src/ui/calendarPage.js",
@@ -4891,7 +4897,7 @@
   "src/data/tvBox.ts"
  ],
  "Disponible en lecture convertie (HLS) ; ce flux direct vient d’une autre origine.": [
-  "src/player/audiolevel.js"
+  "src/player/audiolevel.ts"
  ],
  "Disponible en streaming {where}": [
   "src/ui/hero.js"
@@ -5353,6 +5359,9 @@
  "Détails (facultatif)": [
   "src/ui/socialCard.js"
  ],
+ "Détails indisponibles.": [
+  "src/remote/phoneBrowse.ts"
+ ],
  "Détails techniques joints": [
   "src/ui/feedback.js"
  ],
@@ -5402,6 +5411,7 @@
   "src/ui/socialStatusEditor.js"
  ],
  "Effacer": [
+  "src/remote/phoneView.ts",
   "src/ui/admin/services.js",
   "src/ui/admin/system.js",
   "src/ui/auth-ui.js",
@@ -6272,6 +6282,7 @@
   "src/data/calendar.ts",
   "src/data/friendHistoryView.ts",
   "src/player/whoView.ts",
+  "src/remote/phoneBrowse.ts",
   "src/ui/addonRows.js",
   "src/ui/continue.js",
   "src/ui/hidden.js",
@@ -6310,6 +6321,9 @@
  ],
  "Film libre · lecture directe": [
   "src/player/session.js"
+ ],
+ "Film, série…": [
+  "src/remote/phoneView.ts"
  ],
  "Filmographie": [
   "src/player/whoView.ts"
@@ -7101,7 +7115,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Impossible de brancher l’analyse audio sur cette vidéo.": [
-  "src/player/audiolevel.js"
+  "src/player/audiolevel.ts"
  ],
  "Impossible de charger ce sous-titre": [
   "src/player/sessionTracks.js"
@@ -8449,9 +8463,6 @@
  "Le texte sera difficile à lire": [
   "src/ui/settings-appearance.js"
  ],
- "Le texte s’écrit en direct sur l’écran.": [
-  "src/remote/phoneView.ts"
- ],
  "Le titre": [
   "src/ui/shareDialog.js"
  ],
@@ -8501,7 +8512,7 @@
   "src/ui/partyjoin.js"
  ],
  "Lecteur indisponible, vérifiez la connexion.": [
-  "src/player/sessionLoader.js"
+  "src/player/sessionLoader.ts"
  ],
  "Lecteur officiel YouTube": [
   "src/ui/channels/ytWatch.ts"
@@ -9185,6 +9196,9 @@
   "src/player/ui.js",
   "src/ui/settings-media.js"
  ],
+ "Lire sur l’écran": [
+  "src/remote/phoneView.ts"
+ ],
  "Lire un lien": [
   "src/ui/settings-media.js"
  ],
@@ -9318,6 +9332,9 @@
  "L’abonnement de soutien couvre tout ton foyer. Laststream ne fournit aucune extension Stremio : tes sources restent les tiennes. Le code est public sur": [
   "src/ui/subscribe-ui.js"
  ],
+ "L’accueil de l’écran est vide pour l’instant.": [
+  "src/remote/phoneBrowse.ts"
+ ],
  "L’addon a répondu par une erreur (HTTP {status}).": [
   "src/data/migration/addons.ts"
  ],
@@ -9412,6 +9429,9 @@
  ],
  "L’écran ne répond pas : vérifie que Laststream y est ouvert.": [
   "src/remote/phone.ts"
+ ],
+ "L’écran n’a pas pu répondre. Réessaie.": [
+  "src/remote/phoneBrowse.ts"
  ],
  "L’émission de la soirée": [
   "src/ui/shows.js"
@@ -10342,9 +10362,6 @@
  "Navigation principale": [
   "src/ui/home.js"
  ],
- "Naviguer": [
-  "src/remote/phoneView.ts"
- ],
  "Ne pas déranger": [
   "src/ui/socialFmt.js",
   "src/ui/socialProfileModel.js"
@@ -10895,6 +10912,9 @@
  "Ouvrir la fiche : {title}": [
   "src/ui/sharedList.js"
  ],
+ "Ouvrir la fiche sur l’écran": [
+  "src/remote/phoneView.ts"
+ ],
  "Ouvrir le dossier": [
   "src/ui/downloads.js"
  ],
@@ -10993,6 +11013,7 @@
   "src/ui/registry.js"
  ],
  "Parcourir": [
+  "src/remote/phoneView.ts",
   "src/ui/collections.js"
  ],
  "Parcourir le catalogue": [
@@ -11304,6 +11325,9 @@
  "Pause (Espace)": [
   "index.html",
   "src/ui/guestplayer.js"
+ ],
+ "Pavé": [
+  "src/remote/phoneView.ts"
  ],
  "Pavé de navigation": [
   "src/remote/phoneView.ts"
@@ -12440,7 +12464,6 @@
   "src/ui/search.js"
  ],
  "Rechercher": [
-  "src/remote/phoneView.ts",
   "src/ui/addonCatalogPage.js",
   "src/ui/admin/users.js",
   "src/ui/home.js",
@@ -12463,12 +12486,6 @@
  ],
  "Rechercher parmi les titres masqués": [
   "src/ui/hidden.js"
- ],
- "Rechercher sur l’écran": [
-  "src/remote/phoneView.ts"
- ],
- "Rechercher sur l’écran…": [
-  "src/remote/phoneView.ts"
  ],
  "Rechercher un avatar": [
   "src/ui/avatar-studio.js"
@@ -12499,6 +12516,7 @@
   "src/ui/forum.js"
  ],
  "Rechercher un titre": [
+  "src/remote/phoneView.ts",
   "src/ui/socialProfile.js"
  ],
  "Rechercher un titre masqué…": [
@@ -12520,6 +12538,7 @@
   "src/ui/search.js"
  ],
  "Recherche…": [
+  "src/remote/phoneBrowse.ts",
   "src/ui/admin-palette.js",
   "src/ui/avatar-studio.js",
   "src/ui/channels/page.js",
@@ -14994,6 +15013,7 @@
   "src/data/calendar.ts",
   "src/data/friendHistoryView.ts",
   "src/player/whoView.ts",
+  "src/remote/phoneBrowse.ts",
   "src/ui/addonRows.js",
   "src/ui/hidden.js",
   "src/ui/home.js",
@@ -15290,7 +15310,8 @@
   "src/ui/hero.js"
  ],
  "Tendances": [
-  "src/data/homeLayout.ts"
+  "src/data/homeLayout.ts",
+  "src/ui/remoteBrowse.ts"
  ],
  "Tendances aujourd’hui": [
   "src/data/rows.ts"
@@ -18747,6 +18768,7 @@
  ],
  "{n} saison\u0005{n} saisons": [
   "src/player/whoView.ts",
+  "src/remote/phoneBrowse.ts",
   "src/ui/fiche.js",
   "src/ui/hover.js"
  ],
