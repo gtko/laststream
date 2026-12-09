@@ -111,6 +111,7 @@ describe('session existante dans le vrai stockage', () => {
 describe('mode démo démarré', () => {
   const fetchMock = vi.fn(async (_u: unknown, _i?: unknown) => new Response('{}', { status: 200 }));
   let flagsRead = false;
+  let whoAuto: string | null = null;
 
   beforeAll(async () => {
     const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
@@ -121,7 +122,10 @@ describe('mode démo démarré', () => {
     globalThis.fetch = fetchMock as unknown as typeof fetch;
     substituteStorage();
     setDemoFlags({ on: true, clean: true, profile: 'leo' });
+    history.replaceState(null, '', '/?demo=1&whoauto=0'); // tournage : « Qui est à l'écran ? » automatique coupé
     expect(await startDemo()).toBe(true);
+    whoAuto = localStorage.getItem('laststream.player.whoAuto');
+    history.replaceState(null, '', '/');
     flagsRead = fetchMock.mock.calls.some(([u]) => String(u) === `${BASE}/flags`);
   });
   afterAll(() => {
@@ -134,6 +138,11 @@ describe('mode démo démarré', () => {
 
   it('relit les interrupteurs publics sur le serveur de la démo', () => {
     expect(flagsRead).toBe(true);
+  });
+
+  it('whoauto=0 coupe « Qui est à l’écran ? » automatique, dans le stockage en mémoire seulement', () => {
+    expect(whoAuto).toBe('0');
+    expect(realStorage.getItem('laststream.player.whoAuto')).toBeNull();
   });
 
   it('profils factices, jamais un nom réel, profil enfant Léo demandé', () => {
