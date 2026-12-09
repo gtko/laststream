@@ -10,8 +10,8 @@ import type { MetaBlobStore } from './meta.js';
  * relu au plus une fois par minute par isolat ; mémoire seule sans store (Node).
  */
 
-/** Clé d'un titre : `movie:<id TMDB>` ou `tv:<id TMDB>`. */
-const KEY = /^(?:movie|tv):[1-9]\d{0,9}$/;
+/** Clé d'un titre : `movie:<id TMDB>`, `tv:<id TMDB>` (documentaire, S1E1) ou `show:<id TMDB>` (émission, 3 premiers ou 3 derniers épisodes). */
+const KEY = /^(?:movie|tv|show):[1-9]\d{0,9}$/;
 /** Titres par requête, au plus. */
 const MAX_KEYS = 60;
 /** Titres gardés par profil (les plus anciens verdicts partent d'abord). */

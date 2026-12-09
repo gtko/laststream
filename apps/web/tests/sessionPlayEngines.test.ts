@@ -20,7 +20,7 @@ const h = vi.hoisted(() => ({
 /** Moteur simulé : toute méthode existe et ne fait rien ; `load` et `closeNow` sont suivis. */
 function fakeEngine(kind: string) {
   h.created.push(kind);
-  const base: Record<string, unknown> = { kind, load: h.load, closeNow: h.closeNow, state: () => ({ paused: false, time: 0, duration: 0 }), supportsPip: () => false };
+  const base: Record<string, unknown> = { kind, load: h.load, closeNow: h.closeNow, state: () => ({ paused: false, time: 0, duration: 0, buffered: [], volume: 1, muted: false, buffering: false }), supportsPip: () => false };
   return new Proxy(base, { get: (t, k) => (k in t ? t[k as string] : k === 'then' ? undefined : () => undefined) });
 }
 
