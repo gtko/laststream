@@ -133,11 +133,15 @@ jobs:
   # chaque écran clé en bureau, mobile et TV. Échoue sur : erreur JS ou console, CSS non chargé, bloc sans style (classe
   # sans règle CSS), textes ou boutons collés, chevauchement, débordement, accessibilité (axe-core), ou capture différente
   # de sa référence (tests/visual/). Captures, références et différences : artefact « captures-visuelles » (index.html).
-  # Changement d'interface voulu : node apps/web/scripts/visual/accept.mjs <id-du-run>, puis commiter tests/visual/
+  # Changement d'interface voulu : en échec, les captures du run sont poussées sur la branche visual-refs/<branche de la PR> ;
+  # node apps/web/scripts/visual/accept.mjs --branch <branche> les installe comme références, puis commiter tests/visual/
   # (GitHub montre alors avant/après de chaque image dans la PR).
   visual:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # contents: write seulement pour publier les captures proposées sur visual-refs/<branche> (choix de gregoire, 2026-12-09).
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -180,3 +184,21 @@ jobs:
           name: captures-visuelles
           path: apps/web/visual-out
           retention-days: 30
+
+      # Captures de ce run proposées comme références : branche à part (visual-refs/<branche>, un seul commit écrasé à
+      # chaque run), jamais la branche de la PR. Les références viennent ainsi toujours de la machine de CI.
+      - name: Proposer les captures comme références
+        if: failure() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        working-directory: apps/web/visual-out
+        env:
+          BRANCH: ${{ github.head_ref }}
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          test -f exceptions-vues.json || exit 0
+          git init -q -b refs .
+          git add actual exceptions-vues.json rapport.md
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Captures proposées par le run $RUN_ID"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/visual-refs/${BRANCH}"
+          echo "Captures proposées : branche visual-refs/${BRANCH} (node apps/web/scripts/visual/accept.mjs --branch ${BRANCH})" >> "$GITHUB_STEP_SUMMARY"

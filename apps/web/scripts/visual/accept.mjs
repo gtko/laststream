@@ -4,6 +4,7 @@
 //
 // Usage (racine du dépôt) :
 //   node apps/web/scripts/visual/accept.mjs <id-du-run>        télécharge l'artefact avec `gh api` (dépôt courant)
+//   node apps/web/scripts/visual/accept.mjs --branch <branche> captures poussées par la CI sur visual-refs/<branche>
 //   node apps/web/scripts/visual/accept.mjs <dossier>          artefact déjà décompressé (visual-out/)
 //   options : --only <écran>[,<écran>]   --exceptions (reporte aussi les exceptions vues dans baselines.json)
 // Puis relire les images (git diff) et commiter tests/visual/.
@@ -19,11 +20,13 @@ const BASELINES = join(REPO, 'scripts', 'arch', 'baselines.json');
 const ARTIFACT = 'captures-visuelles';
 
 const args = process.argv.slice(2);
-const source = args.find((a) => !a.startsWith('--'));
-const onlyAt = args.indexOf('--only');
-const only = new Set(onlyAt >= 0 ? args[onlyAt + 1].split(',') : []);
-if (!source) {
-  console.error('usage : node apps/web/scripts/visual/accept.mjs <id-du-run|dossier> [--only écrans] [--exceptions]');
+const valueOf = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
+const branch = valueOf('--branch');
+const onlyArg = valueOf('--only');
+const source = branch ? null : args.find((a, i) => !a.startsWith('--') && !['--only', '--branch'].includes(args[i - 1]));
+const only = new Set(onlyArg ? onlyArg.split(',') : []);
+if (!source && !branch) {
+  console.error('usage : node apps/web/scripts/visual/accept.mjs <id-du-run|dossier> | --branch <branche> [--only écrans] [--exceptions]');
   process.exit(2);
 }
 
@@ -41,7 +44,15 @@ function download(runId) {
   return dir;
 }
 
-const dir = /^\d+$/.test(source) ? download(source) : resolve(source);
+/** Captures poussées par la CI (job visual, en échec) sur la branche visual-refs/<branche>. */
+function fromBranch(name) {
+  const dir = mkdtempSync(join(tmpdir(), 'visual-'));
+  execFileSync('git', ['fetch', '-q', 'origin', `refs/heads/visual-refs/${name}`], { cwd: REPO });
+  execFileSync('sh', ['-c', `git archive FETCH_HEAD | tar -x -C "${dir}"`], { cwd: REPO });
+  return dir;
+}
+
+const dir = branch ? fromBranch(branch) : /^\d+$/.test(source) ? download(source) : resolve(source);
 const actual = join(dir, 'actual');
 if (!existsSync(actual)) throw new Error(`${actual} introuvable : est-ce bien l'artefact « ${ARTIFACT} » ?`);
 let n = 0;
