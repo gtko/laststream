@@ -43,7 +43,7 @@ export const firstCategory = (cat: Catalog): string =>
 /** HTML des sections du champ vide (pur) : Sélections, Collections, emplacement des filtres libres. */
 export function exploreHTML(cat: Catalog): string {
   return '<section class="row-section srch-explore" aria-labelledby="srch-sel-h"><h2 class="row-title" id="srch-sel-h">' + esc(t('Sélections')) + '</h2>' +
-    '<div class="ct-grid" data-nav>' + discoverFolders(cat).map((f) => folderTile(f)).join('') + '</div></section>' +
+    '<div class="row ct-row" data-nav>' + discoverFolders(cat).map((f) => folderTile(f)).join('') + '</div></section>' +
     '<section class="row-section srch-explore" aria-labelledby="srch-col-h"><h2 class="row-title" id="srch-col-h">' + esc(t('Collections')) + '</h2>' +
     '<p class="srch-ai-note">' + esc(t('Studios, sagas, services, réalisateurs et thèmes.')) + '</p><div class="ct-hub" id="srch-hub"></div></section>' +
     '<div class="srch-explore" id="srch-free"></div>';
