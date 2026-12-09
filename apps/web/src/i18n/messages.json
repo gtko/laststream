@@ -1921,6 +1921,9 @@
  "Aucune vidéo trouvée dans ce dossier.": [
   "src/ui/settings-media.js"
  ],
+ "Aucune émission n’est proposée par tes extensions pour le moment.": [
+  "src/ui/shows.js"
+ ],
  "Audio": [
   "src/player/panels.ts",
   "src/player/sessionActions.js",
@@ -4946,9 +4949,6 @@
   "src/data/tvChannelList.ts",
   "src/ui/shows.js",
   "src/ui/tv.js"
- ],
- "Divertissement, jeux, talk-shows et téléréalité : quand et où les regarder": [
-  "src/ui/shows.js"
  ],
  "Docu-séries": [
   "src/data/rows.ts"
@@ -8958,6 +8958,9 @@
  "Les émissions n’ont pas pu être chargées.": [
   "src/ui/shows.js"
  ],
+ "Les émissions à revoir, proposées par tes extensions": [
+  "src/ui/shows.js"
+ ],
  "Les épisodes n’ont pas pu être chargés.": [
   "src/ui/ficheSections.js",
   "src/ui/shows.js"
@@ -12822,16 +12825,18 @@
   "src/ui/migration.js"
  ],
  "Replay": [
+  "src/ui/hubTabs.js",
+  "src/ui/shows.js",
   "src/ui/tvHub.js"
- ],
- "Replay et émissions": [
-  "src/ui/hubTabs.js"
  ],
  "Replay sur <strong>{name}</strong>": [
   "src/ui/shows.js"
  ],
  "Replay sur {name}": [
   "src/ui/tvHub.js"
+ ],
+ "Replay · Laststream": [
+  "src/ui/shows.js"
  ],
  "Reprendre": [
   "src/ui/ctxmenu.js",
@@ -19511,12 +19516,6 @@
   "src/ui/shows.js"
  ],
  "Émission TV": [
-  "src/ui/shows.js"
- ],
- "Émissions TV": [
-  "src/ui/shows.js"
- ],
- "Émissions TV · Laststream": [
   "src/ui/shows.js"
  ],
  "Émissions du moment": [
