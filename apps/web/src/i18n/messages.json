@@ -23,7 +23,7 @@
   "src/player/tracks.ts"
  ],
  "(lecture directe)": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "(les mêmes erreurs sont regroupées)": [
   "src/ui/feedback.js"
@@ -685,7 +685,7 @@
  ],
  "Addon": [
   "src/data/migration/stremio.ts",
-  "src/player/session.js",
+  "src/player/session.ts",
   "src/ui/addonCatalogSettings.js",
   "src/ui/addonFiche.js"
  ],
@@ -1313,7 +1313,7 @@
   "src/remote/phone.ts"
  ],
  "Appareil du compte": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Appareil inconnu": [
   "src/ui/admin/account-drawer.js"
@@ -1514,7 +1514,7 @@
   "src/mediaServers/folder.ts"
  ],
  "Aucun débrideur configuré : ajoute une clé dans Réglages > Sources > Avancé.": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Aucun favori pour le moment : clique sur l’étoile d’une chaîne.": [
   "src/ui/tv.js"
@@ -2554,7 +2554,7 @@
   "src/ui/settings-media.js"
  ],
  "Ce débrideur ne peut pas être appelé depuis le navigateur : utilise l’application Windows ou Android.": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Ce débrideur ne répond qu’aux apps Laststream (ordinateur et Android), pas à un navigateur.": [
   "src/mediaServers/debridLibrary.ts"
@@ -2980,7 +2980,7 @@
   "src/player/externalScreen.ts"
  ],
  "Cette source n’a pas de lien lisible : un débrideur (AllDebrid) est nécessaire, la lecture torrent est désactivée.": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Cette source n’est joignable que depuis cet appareil : le Chromecast ne peut pas la lire.": [
   "src/player/castLogic.ts"
@@ -2989,7 +2989,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Cette source n’est pas encore prête chez le débrideur (pas en cache).": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Cette source passe par notre serveur : le Chromecast ne peut pas la lire. Essaie une autre source.": [
   "src/player/castLogic.ts"
@@ -3123,6 +3123,9 @@
  ],
  "Chargement de ton profil social…": [
   "src/ui/socialProfile.js"
+ ],
+ "Chargement de vidéos plus anciennes…": [
+  "src/ui/channels/moreVideos.ts"
  ],
  "Chargement des avatars…": [
   "src/ui/avatar-studio.js"
@@ -3501,11 +3504,11 @@
   "src/ui/settings-downloads.js"
  ],
  "Choix de la meilleure source": [
-  "src/player/session.js",
+  "src/player/session.ts",
   "src/player/sessionOpen.ts"
  ],
  "Choix de la meilleure source…": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Chromecast déconnecté : lecture en pause ici": [
   "src/player/sessionCast.ts"
@@ -4742,7 +4745,7 @@
   "src/player/sessionChapters.ts"
  ],
  "Dernière source retrouvée": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Dernière synchro": [
   "src/ui/syncTrakt.js"
@@ -5110,7 +5113,7 @@
   "src/ui/downloads.js"
  ],
  "Débridage impossible{v}.": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Débrideur": [
   "src/sources/info.ts",
@@ -6243,7 +6246,7 @@
   "src/ui/migration.js"
  ],
  "Fichier téléchargé trouvé": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Fichier téléchargé, lu depuis cet appareil.": [
   "src/player/engine.ts"
@@ -6300,13 +6303,13 @@
   "src/ui/retro.js"
  ],
  "Film libre": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Film libre trouvé": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Film libre · lecture directe": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Film, série…": [
   "src/remote/phoneView.ts"
@@ -7154,7 +7157,7 @@
   "src/ui/syncTrakt.js"
  ],
  "Impossible de lancer la lecture": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Impossible de lancer la lecture.": [
   "src/data/watchWith.ts",
@@ -7267,10 +7270,10 @@
   "src/ui/downloadBtn.js"
  ],
  "Indisponible : la source refuse la lecture du son par le navigateur": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Indisponible : la source répond trop lentement": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Indisponible avec ce lecteur.": [
   "src/player/sessionActions.js"
@@ -7890,7 +7893,7 @@
   "src/player/sessionTick.ts"
  ],
  "La source refuse la lecture par l’app (CORS) : lecteur du navigateur.": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "La source s’ouvre dans une autre application.": [
   "src/player/externalScreen.ts"
@@ -7923,7 +7926,7 @@
   "src/sources/picker.ts"
  ],
  "La vidéo est lisible telle quelle ; piste audio du fichier par défaut.": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "La vidéo se lance tout de suite, sans être ajoutée à ta médiathèque.": [
   "src/ui/settings-media.js"
@@ -8524,10 +8527,10 @@
   "src/player/externalScreen.ts",
   "src/player/miniview.ts",
   "src/player/panels.ts",
-  "src/player/session.js",
+  "src/player/session.ts",
   "src/player/sessionActions.js",
   "src/player/sessionFailover.ts",
-  "src/player/sessionPlay.js",
+  "src/player/sessionPlay.ts",
   "src/player/ui.js",
   "src/remote/phoneView.ts",
   "src/ui/addonFiche.js",
@@ -8570,17 +8573,17 @@
   "src/ui/migration.js"
  ],
  "Lecture depuis l’appareil": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Lecture des sous-titres…": [
   "src/player/sessionDialog.ts"
  ],
  "Lecture directe": [
-  "src/player/session.js",
+  "src/player/session.ts",
   "src/sources/picker.ts"
  ],
  "Lecture directe : piste audio par défaut. Pour une autre langue, choisis-la dans Audio (transcodage).": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Lecture directe</b>": [
   "src/player/sessionActions.js"
@@ -8590,7 +8593,7 @@
   "src/ui/settings-media.js"
  ],
  "Lecture du fichier téléchargé…": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Lecture du fichier…": [
   "src/ui/migration.js"
@@ -8613,7 +8616,7 @@
   "src/ui/settings-media.js"
  ],
  "Lecture hors langue du salon : {view}": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Lecture hors ligne impossible": [
   "src/player/offlinePlay.ts"
@@ -8918,6 +8921,9 @@
  ],
  "Les vidéos mises de côté, aussi dans Ma liste.": [
   "src/ui/channels/streaming.js"
+ ],
+ "Les vidéos plus anciennes n’ont pas pu être chargées.": [
+  "src/ui/channels/moreVideos.ts"
  ],
  "Les visages de ton année": [
   "src/ui/retro.js"
@@ -10350,7 +10356,7 @@
  ],
  "Même version que l’hôte du salon": [
   "src/party/sourceChoice.ts",
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "NOUVEAU": [
   "src/ui/channels/cards.js"
@@ -10502,7 +10508,7 @@
   "src/ui/admin/platform.js"
  ],
  "Non pris en charge par le navigateur": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Non sélectionné.": [
   "src/data/migration/addons.ts"
@@ -12009,14 +12015,14 @@
   "src/ui/remoteDialog.js"
  ],
  "Préparation du fichier": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Préparation du lien": [
-  "src/player/session.js",
+  "src/player/session.ts",
   "src/player/sessionOpen.ts"
  ],
  "Préparation du lien…": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Préparation du résumé…": [
   "src/ui/previously.js"
@@ -12409,7 +12415,7 @@
   "src/ui/admin-palette.js"
  ],
  "Recherche de la meilleure source…": [
-  "src/player/session.js",
+  "src/player/session.ts",
   "src/player/sessionFailover.ts"
  ],
  "Recherche de sous-titres…": [
@@ -12853,7 +12859,7 @@
   "src/player/ui.js"
  ],
  "Reprise de la dernière source…": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Reprise de l’abonnement…": [
   "src/ui/subscribe-ui.js"
@@ -13433,6 +13439,7 @@
   "src/ui/addonCatalogPage.js",
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/common.js",
+  "src/ui/channels/moreVideos.ts",
   "src/ui/downloadBtn.js",
   "src/ui/downloads.js",
   "src/ui/eveningsPane.js",
@@ -14382,7 +14389,7 @@
   "src/sources/picker.ts"
  ],
  "Son décodé par l’app (le navigateur ne le lit pas)": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Son favori": [
   "src/ui/socialCard.js"
@@ -14450,7 +14457,7 @@
   "src/ui/tvControls.js"
  ],
  "Source choisie dans le salon…": [
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Source dans la langue du salon": [
   "src/party/sourceChoice.ts"
@@ -15882,7 +15889,7 @@
   "src/ui/sharedList.js"
  ],
  "Tous tes débrideurs sont indisponibles pour le moment (compte suspendu, quota ou clé invalide). Voir Réglages > Sources > Avancé.": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Tout": [
   "src/ui/collections.js",
@@ -16223,6 +16230,9 @@
  "Tu as reçu une invitation. Pas besoin de compte : choisis un pseudo et rejoins le salon.": [
   "src/ui/partyjoin.js"
  ],
+ "Tu as tout vu : ce sont les plus anciennes vidéos de tes chaînes.": [
+  "src/ui/channels/moreVideos.ts"
+ ],
  "Tu as utilisé toutes tes questions à l’IA de ce mois. Elles reviennent le 1er du mois prochain.": [
   "src/player/whoView.ts"
  ],
@@ -16493,7 +16503,7 @@
  ],
  "Téléchargé · hors ligne": [
   "src/player/offlinePlay.ts",
-  "src/player/session.js"
+  "src/player/session.ts"
  ],
  "Téléchargés": [
   "src/ui/home.js"
@@ -17630,10 +17640,10 @@
   "src/player/notesView.ts"
  ],
  "essai d’une autre source": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "essai en lecture directe": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "est à S{fSeason} · É": [
   "src/data/homeSocial.ts"
@@ -17840,13 +17850,13 @@
   "src/player/sessionCast.ts"
  ],
  "le lecteur ne répond pas ({v} s)": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "le lecteur par défaut": [
   "src/player/externalScreen.ts"
  ],
  "le serveur de streaming a refusé la session ({status})": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "le titre": [
   "src/ui/shareDialog.js"
@@ -17856,10 +17866,10 @@
  ],
  "lecture directe": [
   "src/player/engine.ts",
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "lecture directe (démarrage rapide)": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "lecture hors ligne": [
   "src/player/engine.ts"
@@ -19389,7 +19399,7 @@
   "src/ui/previously.js"
  ],
  "Ça prend du temps… {v} ({attempt}/{max})": [
-  "src/player/sessionPlay.js"
+  "src/player/sessionPlay.ts"
  ],
  "Échap": [
   "src/ui/admin-palette.js"

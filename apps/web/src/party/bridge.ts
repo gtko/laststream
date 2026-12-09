@@ -28,7 +28,7 @@ import type { LoadedSources } from '../sources/load';
 import { openSocket } from '../data/network';
 
 /* Lien entre le salon (client WebSocket, contrôleur de synchronisation) et le lecteur. Un seul salon actif à la fois.
- * Le lecteur (player/session.js) appelle `sessionOpened`, `viewReady`, `tick`, `sessionClosed` ; l'interface appelle
+ * Le lecteur (player/session.ts) appelle `sessionOpened`, `viewReady`, `tick`, `sessionClosed` ; l'interface appelle
  * `create`, `join`, `leave`. Aucun lien de lecture ne passe jamais par ici : seulement l'identité du titre et l'empreinte. */
 
 /** Ce que le lecteur expose du titre en cours de lecture. */

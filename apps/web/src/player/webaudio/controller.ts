@@ -16,7 +16,7 @@ type AudioMode = 'app' | 'unsupported' | 'cors' | 'error' | null;
 /** Lien joint à la note persistante (page de téléchargement de l'app). */
 export interface SoundNoteLink { label: string; href: string }
 
-/** Source Dolby sans son : lien vers la page de téléchargement de l'app (affiché seulement en lecture web, voir `session.js`). */
+/** Source Dolby sans son : lien vers la page de téléchargement de l'app (affiché seulement en lecture web, voir `session.ts`). */
 export const DOLBY_LINK: SoundNoteLink = { label: t('Télécharger l’app'), href: APP_DOWNLOAD_URL };
 
 export interface WebAudioHost<V extends SourceLike = SourceLike> {

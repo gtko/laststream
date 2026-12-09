@@ -11,7 +11,6 @@ const tvTabs = () => [
   ['guide', '#/tv-live', tr('Guide TV')],
   ['soir', '#/tele/soir', tr('Ce soir')],
   ['emissions', '#/emissions', tr('Replay et émissions')],
-  ['chaines', '#/tele/chaines', tr('Mes chaînes')],
 ];
 
 /** Espace Streaming (chaînes YouTube et Twitch, flag « youtube-twitch »). */

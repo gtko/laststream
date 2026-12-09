@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  cleanChannels, cleanLater, fitSetting, followChannel, followMany, getChannels, getLaterVideos, isLaterVideo, loadFeed, MAX_CHANNELS, parseTakeoutCsv,
+  cleanChannels, cleanLater, fitSetting, followChannel, followMany, getChannels, getLaterVideos, isLaterVideo, loadFeed, loadMoreVideos, MAX_CHANNELS, parseTakeoutCsv,
   resetChannelsForTests, toggleLaterVideo, unfollowChannel,
 } from '../src/data/channels';
 import { flags, resetFlagsForTests } from '../src/data/flags';
@@ -79,6 +79,13 @@ describe('suivre et mettre de côté (hors compte : sur l appareil)', () => {
 
   it('rien de suivi : flux vide sans appel', async () => {
     expect(await loadFeed()).toEqual({ videos: [], lives: [], names: {}, twitch: false, partial: false });
+  });
+
+  it('vidéos plus anciennes : rien sans chaîne YouTube ; serveur non configuré : échec', async () => {
+    await followChannel({ p: 'tw', id: 'zerator', n: 'ZeratoR' });
+    expect(await loadMoreVideos(0)).toEqual({ videos: [], more: false, partial: false });
+    await followChannel({ p: 'yt', id: CH, n: 'Science' });
+    await expect(loadMoreVideos(48)).rejects.toThrow();
   });
 });
 

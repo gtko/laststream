@@ -18,7 +18,7 @@ function mount() {
   return createPlayerUI({ miniState, action: () => undefined, miniLayout: () => undefined, panelOpened: () => undefined, panelClosed: () => undefined, thumb: () => undefined, thumbCancel: () => undefined });
 }
 
-/** Ouverture comme session.js : show() puis état plein écran. */
+/** Ouverture comme session.ts : show() puis état plein écran. */
 function open() {
   ui.show();
   ps.set({ open: true, mini: false });

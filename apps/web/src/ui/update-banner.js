@@ -114,7 +114,7 @@ const busyWith = (isPlayerOpen) => () => {
 };
 
 /**
- * Bannière + surveillance de l'interface web. `deps.isPlayerOpen` vient de main.js (session.js, trop lourd à importer ici) ; le
+ * Bannière + surveillance de l'interface web. `deps.isPlayerOpen` vient de main.js (session.ts, trop lourd à importer ici) ; le
  * reste substitue le réseau, l'horloge et l'application de la mise à jour en test. Renvoie `{ check, refresh, destroy }` (ou null
  * hors interface déployée) ; `destroy` arrête minuteries et écouteurs, et retire la bannière.
  */

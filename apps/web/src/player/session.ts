@@ -32,6 +32,42 @@ import { continueWith, initSession, loaderExtra } from './sessionOpen';
 import { partyAdapter } from './sessionSocial.js';
 import { S, badKey, langPrefsOf, originalLangOf, sourceLine } from './sessionState';
 import { t } from '../i18n';
+import type { LoadedSources, SourceRequest } from '../sources/load';
+import type { SourceView } from '../sources/info';
+import type { Recommendation } from '../sources/rank';
+import type { DemoFilm } from '../data/demoMedia';
+import type { AddonPlayback } from './addonRequest';
+import type { NativeEngine } from './engines.js';
+import type { PlayerSession, PlayerUI } from './sessionTypes';
+
+/** Demande de lecture : titre TMDB, ou titre d'addon (`addon`). */
+type PlayRequest = SourceRequest & { addon?: Partial<AddonPlayback> | null };
+/** Demande venue des écrans (.js) : type de titre en chaîne libre, comme la fiche le construit. */
+type LooseRequest = Omit<PlayRequest, 'type'> & { type?: string };
+/** Options de lancement (fiche, salon, extrait partagé, reprise). */
+interface PlayOpts {
+  opener?: Element | null;
+  picker?: boolean;
+  force?: boolean;
+  noCache?: boolean;
+  resume?: string;
+  notice?: string;
+  /** Position de départ : secondes, ou relevé d'un ami (« Regarder avec lui »). */
+  startAt?: unknown;
+  stopAt?: number;
+  notYetAired?: Parameters<typeof notYetAiredMessage>[0];
+  /** Salon : version de l'hôte, source choisie dans le salon d'attente, langue imposée. */
+  prefer?: ((views: SourceView[]) => unknown) | null;
+  chosen?: SourceView | null;
+  chosenLoaded?: LoadedSources | null;
+  partyLang?: string | null;
+  partyFingerprint?: Parameters<typeof chooseSource>[1]['fingerprint'];
+  hostLabel?: string | null;
+}
+/** Recommandation, éventuellement imposée par le salon (`party`). */
+type Rec = Recommendation & { party?: boolean };
+/** Interface du lecteur : créée à l'ouverture de la session. */
+const ui = (): PlayerUI => S.ui as PlayerUI;
 
 // API publique du lecteur : `startSession`, `playBest` et `playSource` ci-dessous, la fermeture dans sessionClose.ts.
 export { closePlayer, isPlayerOpen } from './sessionClose';
@@ -39,10 +75,11 @@ export { isPlayerFull, leavePlayer } from './sessionUi';
 export { remoteControl, remoteSnapshot } from './sessionRemote';
 
 /** Lance le lecteur sur `view` (sources déjà connues, par exemple choisies dans un tiroir). */
-export async function startSession(request, views, view, opts = {}) {
+export async function startSession(req: LooseRequest, views: SourceView[], view: SourceView | null | undefined, opts: PlayOpts = {}) {
+  const request = req as PlayRequest;
   if (isDemo()) { toast(DEMO_FREE_ONLY_MSG); return undefined; } // démo : seuls les films libres, par le bouton « Lecture »
-  await initSession(request, views, view, opts);
-  return continueWith(view, opts);
+  await initSession(request, views, view as SourceView | null, opts);
+  return continueWith(view as SourceView, opts);
 }
 
 // ---------- Lecture automatique (bouton « Lecture ») ----------
@@ -52,7 +89,8 @@ export async function startSession(request, views, view, opts = {}) {
  * se font dans l'écran de chargement. Réglage « lecture automatique » désactivé, aucune source ou aucune qui convienne :
  * le sélecteur s'ouvre dans un panneau du lecteur. « Annuler » ramène à la fiche.
  */
-export async function playBest(request, opener, opts = {}) {
+export async function playBest(req: LooseRequest, opener: Element | null, opts: PlayOpts = {}): Promise<void> {
+  const request = req as PlayRequest;
   // Mode démo : aucune recherche de source ; seuls les films libres de la démo se lisent (LAST-1751).
   const demoFilm = isDemo() ? demoFilmFor(request.key) : null;
   if (isDemo() && !demoFilm) { toast(DEMO_FREE_ONLY_MSG); return; }
@@ -64,17 +102,17 @@ export async function playBest(request, opener, opts = {}) {
   }
   const p = await initSession(request, [], null, { opener });
   p.resumeMode = opts.resume || 'ask';
-  p.seekStart = opts.startAt ?? null;
+  p.seekStart = (opts.startAt ?? null) as number | null;
   // Extrait partagé : arrêt unique à `stopAt` (clipTick), seulement avec une position de départ chiffrée.
   p.stopAt = typeof opts.stopAt === 'number' && typeof opts.startAt === 'number' && opts.stopAt > opts.startAt ? opts.stopAt : undefined;
   p.stopFrom = typeof opts.startAt === 'number' ? opts.startAt : 0;
   p.clipArmed = false;
-  p.launchOpts = opts;
+  p.launchOpts = opts as Record<string, unknown>;
   p.noLaunchCache = !!opts.prefer; // salon : chacun suit la version de l'hôte, sans toucher à la source mémorisée
   if (demoFilm) { await playDemoFilm(p, demoFilm); return; }
   // Salon : la source choisie dans le salon d'attente est lancée telle quelle, sans seconde recherche (le failover habituel reste).
   if (opts.chosen && (await playChosen(p, request, opts))) return;
-  S.ui.setLoading(p.meta.title || t('Lecture'), t('Recherche de la meilleure source…'), loaderExtra(0));
+  ui().setLoading(p.meta.title || t('Lecture'), t('Recherche de la meilleure source…'), loaderExtra(0));
   // Titre téléchargé : lu depuis l'appareil, sans recherche de source ni serveur de streaming (sauf salon : chacun suit la version de l'hôte).
   if (!opts.prefer && !opts.picker && !p.addon && (await playDownloaded(p, request))) return;
   await searchAndPlay(p, request, opts);
@@ -84,7 +122,7 @@ export async function playBest(request, opener, opts = {}) {
  * Salon : lance la source choisie dans le salon d'attente avec la liste déjà chargée (repli, panneau Sources), sans recherche.
  * Faux (la recherche habituelle prend le relais) si le choix n'est plus jouable. Hors de la langue du salon, l'avis le dit.
  */
-async function playChosen(p, request, opts) {
+async function playChosen(p: PlayerSession, request: PlayRequest, opts: PlayOpts): Promise<boolean> {
   const token = p.token;
   const view = opts.chosen;
   if (!view || !view.playable) return false;
@@ -99,7 +137,7 @@ async function playChosen(p, request, opts) {
   p.ranked = [...views];
   const roomLang = opts.partyLang ? roomLangOf(opts.partyLang, originalLangOf(p)) : null;
   const notice = languageChanged(view, roomLang) ? t('Lecture hors langue du salon : {view}', { view: sourceLabel(view) }) : '';
-  S.ui.setLoading(p.meta.title || t('Lecture'), t('Source choisie dans le salon…'), loaderExtra(2, { source: sourceLine(view) + (view.status === 'cached' ? ' ⚡' : '') }));
+  ui().setLoading(p.meta.title || t('Lecture'), t('Source choisie dans le salon…'), loaderExtra(2, { source: sourceLine(view) + (view.status === 'cached' ? ' ⚡' : '') }));
   await continueWith(view, { resume: p.resumeMode, notice });
   return true;
 }
@@ -108,7 +146,7 @@ async function playChosen(p, request, opts) {
  * Film libre de la démo (LAST-1751) : lu comme une copie locale (pas de course de sources ni de serveur de streaming), depuis
  * /demo/media/ sur le serveur Laststream, avec ses sous-titres officiels.
  */
-async function playDemoFilm(p, film) {
+async function playDemoFilm(p: PlayerSession, film: DemoFilm): Promise<void> {
   const base = getBase();
   p.local = { id: 'demo:' + film.id, platform: 'web', url: demoMediaUrl(base, film.file), filename: film.file, container: 'mp4', quality: '1080p', size: 0, release() {} };
   p.demoSubs = film.subs.map((s) => ({ id: s.file, url: demoMediaUrl(base, s.file), lang: s.lang, release: film.title }));
@@ -116,12 +154,12 @@ async function playDemoFilm(p, film) {
   p.views = [view];
   p.ranked = [view];
   p.pending = [];
-  S.ui.setLoading(p.meta.title || film.title, t('Film libre · lecture directe'), loaderExtra(2, { source: film.credit, steps: [t('Film libre trouvé'), t('Lecture directe'), t('Préparation du fichier')] }));
+  ui().setLoading(p.meta.title || film.title, t('Film libre · lecture directe'), loaderExtra(2, { source: film.credit, steps: [t('Film libre trouvé'), t('Lecture directe'), t('Préparation du fichier')] }));
   await continueWith(view, { resume: p.resumeMode });
 }
 
 /** Lit la copie téléchargée du titre si elle existe et se lit sur cette plateforme ; faux sinon (la recherche de sources prend le relais). */
-async function playDownloaded(p, request) {
+async function playDownloaded(p: PlayerSession, request: PlayRequest): Promise<boolean> {
   const token = p.token;
   let src = null;
   try {
@@ -141,7 +179,7 @@ async function playDownloaded(p, request) {
   p.views = [view];
   p.ranked = [view];
   p.pending = [];
-  S.ui.setLoading(p.meta.title || t('Lecture'), t('Lecture du fichier téléchargé…'), loaderExtra(2, { source: t('Téléchargé · hors ligne'), steps: [t('Fichier téléchargé trouvé'), t('Lecture depuis l’appareil'), t('Préparation du fichier')] }));
+  ui().setLoading(p.meta.title || t('Lecture'), t('Lecture du fichier téléchargé…'), loaderExtra(2, { source: t('Téléchargé · hors ligne'), steps: [t('Fichier téléchargé trouvé'), t('Lecture depuis l’appareil'), t('Préparation du fichier')] }));
   await continueWith(view, { resume: p.resumeMode });
   return true;
 }
@@ -149,10 +187,10 @@ async function playDownloaded(p, request) {
 export const MEMORY_STEPS = [t('Dernière source retrouvée'), t('Choix de la meilleure source'), t('Préparation du lien')];
 
 /** Fiche de `view` dans la liste chargée (même source), sinon `view` : la vue reconstruite de la mémoire n'a pas l'indice du panneau. */
-export const listed = (p, view) => p.views.find((v) => sourceKey(v) === sourceKey(view)) || view;
+export const listed = (p: PlayerSession, view: SourceView): SourceView => p.views.find((v) => sourceKey(v) === sourceKey(view)) || view;
 
 /** Langue de source visée par les préférences : une source mémorisée sous une autre langue n'est plus la bonne. */
-export const launchLang = (p) => sourceLangFor(langPrefsOf(p), originalLangOf(p) || undefined);
+export const launchLang = (p: PlayerSession): string => sourceLangFor(langPrefsOf(p), originalLangOf(p) || undefined);
 
 /**
  * Relance (ODY-206) : reprend directement la source mémorisée pour cet épisode (6 h, même appareil), sans la recherche ni le choix.
@@ -160,12 +198,12 @@ export const launchLang = (p) => sourceLangFor(langPrefsOf(p), originalLangOf(p)
  * `launchUsable`) : la recherche complète prend le relais. La liste des sources se charge en arrière-plan (panneau « Sources »,
  * repli) ; un échec de la source mémorisée retombe sur la recherche complète (voir `searchInstead`).
  */
-async function playRemembered(p, request) {
+async function playRemembered(p: PlayerSession, request: PlayRequest): Promise<boolean> {
   const token = p.token;
   const episode = requestKey(request);
   const entry = recallLaunch(episode, launchLang(p));
   if (!entry) return false;
-  let view;
+  let view: SourceView;
   try {
     view = { ...viewFromStream(entry.stream), index: MEMORY_INDEX };
     const ok = sourceKey(view) === entry.source
@@ -185,7 +223,7 @@ async function playRemembered(p, request) {
   p.memStart = true; // jusqu'au premier démarrage réussi
   p.fromCache = true; // jusqu'à l'arrivée de la liste complète
   p.cacheMerge = view;
-  S.ui.setLoading(p.meta.title || t('Lecture'), t('Reprise de la dernière source…'), loaderExtra(2, { source: sourceLine(view) + (view.status === 'cached' ? ' ⚡' : ''), steps: MEMORY_STEPS }));
+  ui().setLoading(p.meta.title || t('Lecture'), t('Reprise de la dernière source…'), loaderExtra(2, { source: sourceLine(view) + (view.status === 'cached' ? ' ⚡' : ''), steps: MEMORY_STEPS }));
   const started = continueWith(view, { resume: p.resumeMode });
   loadSources(request).then((loaded) => mergeRemembered(p, loaded)).catch(() => undefined);
   await started;
@@ -193,7 +231,7 @@ async function playRemembered(p, request) {
 }
 
 /** La liste complète arrive pendant (ou après) la lecture de la source mémorisée : panneau « Sources » et repli la voient. */
-function mergeRemembered(p, loaded) {
+function mergeRemembered(p: PlayerSession, loaded: LoadedSources): void {
   if (!S.P || S.P.token !== p.token || !p.cacheMerge) return;
   const mine = p.cacheMerge;
   p.cacheMerge = null;
@@ -212,7 +250,7 @@ function mergeRemembered(p, loaded) {
 }
 
 /** Repli silencieux : la source mémorisée n'a pas démarré, recherche complète comme au premier lancement (reprise à `startAt`). */
-export function searchInstead(p, startAt) {
+export function searchInstead(p: PlayerSession, startAt?: number | null) {
   forgetLaunch(requestKey(p.req));
   p.fromCache = false;
   p.memStart = false;
@@ -227,16 +265,16 @@ export function searchInstead(p, startAt) {
   p.attempts = 0;
   if (p.engine) {
     try { p.engine.pause(); } catch (_) { /* ignoré */ }
-    if (p.engine.kind === 'native') p.engine.closeNow(); // sinon l'image figée du lecteur natif reste sous le chargeur
+    if (p.engine.kind === 'native') (p.engine as NativeEngine).closeNow(); // sinon l'image figée du lecteur natif reste sous le chargeur
   }
-  S.ui.root.classList.add('is-searching');
-  S.ui.setLoading(p.meta.title || t('Lecture'), t('Recherche de la meilleure source…'), loaderExtra(0));
+  ui().root.classList.add('is-searching');
+  ui().setLoading(p.meta.title || t('Lecture'), t('Recherche de la meilleure source…'), loaderExtra(0));
   return searchAndPlay(p, p.req, { ...p.launchOpts, noCache: true });
 }
 
 /** Sources d'un titre d'addon : directement chez l'addon (appareil), au format de `loadSources`. Aucune étape TMDB / IMDb. */
-async function loadAddonLoaded(p, request) {
-  const a = p.addon;
+async function loadAddonLoaded(p: PlayerSession, request: PlayRequest): Promise<LoadedSources> {
+  const a = p.addon as AddonPlayback;
   // Repli hors registre : nom générique, jamais l'adresse de l'addon (elle peut porter un jeton).
   const entry = readAddonCatalogs()[addonKeyOf(a.base)] || { manifestUrl: a.base + '/manifest.json', name: t('Addon') };
   const views = await loadAddonSources(entry, a.type, addonStreamIdOf(request));
@@ -244,12 +282,12 @@ async function loadAddonLoaded(p, request) {
 }
 
 /** Recherche des sources, choix de la meilleure et lancement (écran de chargement du lecteur). */
-export async function searchAndPlay(p, request, opts) {
+export async function searchAndPlay(p: PlayerSession, request: PlayRequest, opts: PlayOpts): Promise<void> {
   const token = p.token;
   const alive = () => S.P && S.P.token === token;
   if (!p.addon && !opts.noCache && !p.noLaunchCache && !opts.picker && (getAutoplay() || opts.force) && (await playRemembered(p, request))) return;
   if (!alive()) return;
-  let loaded = null;
+  let loaded: LoadedSources | null = null;
   try {
     if (p.addon) loaded = await loadAddonLoaded(p, request);
     else {
@@ -260,7 +298,7 @@ export async function searchAndPlay(p, request, opts) {
   if (!alive()) return;
   // Liste vide sans recherche en cours : le panneau explique pourquoi ; vide mais encore en cours : on attend la suite.
   if (!loaded || (!loaded.views.length && !loaded.pending.length)) {
-    if (opts.notYetAired) S.ui.toast(notYetAiredMessage(opts.notYetAired));
+    if (opts.notYetAired) ui().toast(notYetAiredMessage(opts.notYetAired));
     showSourcesPanel();
     return;
   }
@@ -271,7 +309,7 @@ export async function searchAndPlay(p, request, opts) {
   p.loaded = loaded;
   p.ranked = [...loaded.views];
   if (opts.picker || (!getAutoplay() && !opts.force)) { showSourcesPanel(); return; }
-  S.ui.setLoading(p.meta.title || t('Lecture'), t('Choix de la meilleure source…'), loaderExtra(1));
+  ui().setLoading(p.meta.title || t('Lecture'), t('Choix de la meilleure source…'), loaderExtra(1));
   const t0 = Date.now();
   const bw = await measureBandwidthKbps().catch(() => null);
   if (!alive()) return;
@@ -279,21 +317,21 @@ export async function searchAndPlay(p, request, opts) {
   const compatCtx = webCompatContext();
   // Salon à langue imposée : la version de l'hôte, puis la langue du salon (et non les préférences personnelles).
   const roomLang = opts.partyLang ? roomLangOf(opts.partyLang, originalLangOf(p)) : null;
-  const recommend = (views) => {
-    const usable = withoutBad(p, views);
+  const recommend = (views: readonly SourceView[]): Rec | null => {
+    const usable = withoutBad(p, views as SourceView[]);
     if (roomLang) {
       // Navigateur : seules les sources compatibles sont choisies (comme recommendFor).
       const pool = compatCtx.web ? usable.filter((v) => webCompatOf(v, compatCtx).level === 'ok') : usable;
       const choice = chooseSource(pool, { fingerprint: opts.partyFingerprint, hostLabel: opts.hostLabel, roomLanguage: roomLang });
       if (choice.view) return { view: choice.view, languageFallback: false, reason: choiceReason(choice.motif), party: choice.motif === 'fingerprint' };
       const best = bestSource(pool);
-      return best ? { view: best, languageFallback: true, reason: languageFallbackNotice(best, opts.partyLang) } : null;
+      return best ? { view: best, languageFallback: true, reason: languageFallbackNotice(best, opts.partyLang as string) } : null;
     }
     // Navigateur : la version de l'hôte n'est suivie que si elle passe ici (sinon la meilleure source compatible).
-    const same = opts.prefer ? opts.prefer(usable.filter((v) => webCompatOf(v, compatCtx).level === 'ok')) : null;
-    return same ? { view: same, reason: t('Même version que l’hôte du salon'), party: true } : recommendFor(usable, bw, originalLangOf(p) || undefined, undefined, langPrefsOf(p));
+    const same = opts.prefer ? (opts.prefer as (views: SourceView[]) => SourceView | null)(usable.filter((v) => webCompatOf(v, compatCtx).level === 'ok')) : null;
+    return same ? { view: same, languageFallback: false, reason: t('Même version que l’hôte du salon'), party: true } : recommendFor(usable, bw, originalLangOf(p) || undefined, undefined, langPrefsOf(p));
   };
-  const good = (r) => !!r && (r.party === true || isGoodMatch(r));
+  const good = (r: Rec | null) => !!r && (r.party === true || isGoodMatch(r));
   // Lancement sans attendre tous les addons : voir awaitLaunchable. Les addons restants alimentent le panneau Sources.
   const { rec } = await awaitLaunchable(loaded, {
     request,
@@ -309,7 +347,7 @@ export async function searchAndPlay(p, request, opts) {
       p.loaded = next;
       p.ranked = [...next.views];
     },
-    onWait: (next, r) => S.ui.setLoading(
+    onWait: (next, r) => ui().setLoading(
       p.meta.title || t('Lecture'),
       r ? describeLaunch(next.views.length, next.pending) : describePending(next.pending),
       loaderExtra(r ? 1 : 0, { slow: true }),
@@ -317,16 +355,16 @@ export async function searchAndPlay(p, request, opts) {
   });
   if (!alive() || p.pickMine) return;
   if (!rec) { showSourcesPanel(); return; }
-  S.ui.setLoading(p.meta.title || t('Lecture'), rec.reason, loaderExtra(2, { source: sourceLine(rec.view) + (rec.view.status === 'cached' ? ' ⚡' : '') }));
+  ui().setLoading(p.meta.title || t('Lecture'), rec.reason, loaderExtra(2, { source: sourceLine(rec.view) + (rec.view.status === 'cached' ? ' ⚡' : '') }));
   await continueWith(rec.view, { resume: p.resumeMode, notice: rec.languageFallback ? rec.reason : '' });
 }
 
 /** Lance une source choisie dans le sélecteur de la fiche. */
-export function playSource(request, views, view, opener, opts = {}) {
+export function playSource(request: LooseRequest, views: SourceView[], view: SourceView | null | undefined, opener: Element | null, opts: PlayOpts = {}) {
   if (isDemo()) { toast(DEMO_FREE_ONLY_MSG); return Promise.resolve(); }
   return startSession(request, views, view, { opener, resume: opts.resume || 'ask' });
 }
 
 // Salon (watch party) : le pont se branche sur le titre en cours et la bascule de source ; le lanceur est posé par sessionLoader.ts.
 partyBridge.adapter = () => partyAdapter();
-partyBridge.switcher = (view, allow) => switchToView(view, allow);
+partyBridge.switcher = (view, allow) => switchToView(view as SourceView, allow as (v: SourceView) => boolean);
