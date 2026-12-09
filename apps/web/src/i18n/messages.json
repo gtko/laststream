@@ -1924,6 +1924,9 @@
  "Aucune vidéo trouvée dans ce dossier.": [
   "src/ui/settings-media.js"
  ],
+ "Aucune émission n’est proposée par tes extensions pour le moment.": [
+  "src/ui/shows.js"
+ ],
  "Audio": [
   "src/player/panels.ts",
   "src/player/sessionActions.js",
