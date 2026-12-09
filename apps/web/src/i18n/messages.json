@@ -52,6 +52,9 @@
  "+ Ajouter une option": [
   "src/ui/socialConvThread.js"
  ],
+ "+ Ajouter une source": [
+  "src/ui/settings.js"
+ ],
  "+ Ma liste": [
   "src/ui/socialConvDom.js"
  ],
@@ -147,9 +150,6 @@
  ],
  ". Données : TMDb.": [
   "src/ui/collections.js"
- ],
- ". Lecture du guide des programmes…": [
-  "src/ui/settings-tv.js"
  ],
  ". Tes amis restent tes amis.": [
   "src/ui/socialProfile.js"
@@ -597,7 +597,7 @@
   "src/ui/admin/system.js",
   "src/ui/settings-downloads.js",
   "src/ui/settings-sources.js",
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Activer la maintenance": [
   "src/ui/admin-palette.js",
@@ -659,7 +659,7 @@
   "src/ui/person.js"
  ],
  "Actualisation…": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Actualiser": [
   "src/ui/admin/community.js",
@@ -668,7 +668,7 @@
   "src/ui/admin/system.js",
   "src/ui/admin/users.js",
   "src/ui/settings-media.js",
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Actualiser la liste": [
   "src/ui/parties.js"
@@ -733,9 +733,6 @@
  ],
  "Adresse : <b>{laststream}</b>. Le catalogue, les notes et les sources passent par ce serveur.": [
   "src/ui/settings.js"
- ],
- "Adresse de la playlist": [
-  "src/ui/settings-tv.js"
  ],
  "Adresse de la vidéo ou lien magnet": [
   "src/ui/settings-media.js"
@@ -869,9 +866,13 @@
  "Ajoute d’abord des amis pour créer un groupe.": [
   "src/ui/socialConvList.js"
  ],
+ "Ajoute tes films (un dossier, un NAS, Plex, Jellyfin…) ou une extension Stremio avec « Ajouter une source ».": [
+  "src/ui/settings-sources.js"
+ ],
  "Ajouter": [
   "src/ui/channels/streaming.js",
   "src/ui/homeAdd.ts",
+  "src/ui/settingsTv.ts",
   "src/ui/sharedList.js",
   "src/ui/socialCard.js"
  ],
@@ -897,8 +898,8 @@
   "src/ui/channels/page.js",
   "src/ui/channels/streaming.js"
  ],
- "Ajouter la playlist": [
-  "src/ui/settings-tv.js"
+ "Ajouter les chaînes": [
+  "src/ui/settingsTv.ts"
  ],
  "Ajouter un ami": [
   "src/ui/friendRail.js",
@@ -922,20 +923,11 @@
  "Ajouter une chaîne": [
   "src/ui/channels/page.js"
  ],
- "Ajouter une extension": [
-  "src/ui/settings.js"
- ],
  "Ajouter une invitation": [
   "src/ui/admin/account-drawer.js"
  ],
- "Ajouter une playlist M3U": [
-  "src/ui/settings-tv.js"
- ],
  "Ajouter une rangée": [
   "src/ui/homeAdd.ts"
- ],
- "Ajouter une source": [
-  "src/ui/settings-media.js"
  ],
  "Ajouter {title} à « À regarder plus tard »": [
   "src/player/whoView.ts"
@@ -991,6 +983,9 @@
  ],
  "Ajoutée par toi": [
   "src/ui/homeEdit.ts"
+ ],
+ "Ajoutée · {n}": [
+  "src/ui/settingsTv.ts"
  ],
  "Ajoutée à « À regarder plus tard »": [
   "src/ui/channels/cards.js"
@@ -1363,9 +1358,6 @@
  ],
  "Après": [
   "src/player/sessionPicture.ts"
- ],
- "Après un changement ici, clique sur « Enregistrer » en bas de la page.": [
-  "src/ui/settings.js"
  ],
  "Après visionnage": [
   "src/ui/rate.js"
@@ -1825,9 +1817,6 @@
  "Aucune exclusion en cours.": [
   "src/ui/forum.js"
  ],
- "Aucune extension pour l’instant": [
-  "src/ui/settings-sources.js"
- ],
  "Aucune invitation sur un profil ces 30 derniers jours.": [
   "src/ui/household.js"
  ],
@@ -1839,9 +1828,6 @@
  ],
  "Aucune personnalité pour cette recherche.": [
   "src/ui/search.js"
- ],
- "Aucune playlist ajoutée.": [
-  "src/ui/settings-tv.js"
  ],
  "Aucune purge récente.": [
   "src/ui/admin/platform.js"
@@ -1890,6 +1876,9 @@
  ],
  "Aucune source n’est disponible pour cette saison.": [
   "src/ui/downloadBtn.js"
+ ],
+ "Aucune source pour l’instant": [
+  "src/ui/settings-sources.js"
  ],
  "Aucune source trouvée": [
   "src/party/lobbyModel.ts"
@@ -2741,9 +2730,6 @@
  "Ce que regardent tes amis": [
   "src/ui/homeSocialRows.js"
  ],
- "Ce que tu as déjà : un serveur Plex, Jellyfin ou Emby, un dossier, un NAS ou ton cloud. Ils passent avant les extensions. Tout reste sur cet appareil.": [
-  "src/ui/settings-media.js"
- ],
  "Ce que tu as manqué": [
   "src/player/cinemaView.ts"
  ],
@@ -3289,11 +3275,11 @@
  "Chaînes YouTube": [
   "src/ui/sourceCatalog.js"
  ],
- "Chaînes de ta box et playlists M3U, lues par cet appareil.": [
-  "src/ui/settings.js"
- ],
  "Chaînes gratuites, FAST et ta playlist": [
   "src/ui/tv.js"
+ ],
+ "Chaînes gratuites, déjà incluses dans l’onglet TV.": [
+  "src/ui/settingsTv.ts"
  ],
  "Chaînes suivies": [
   "src/ui/channels/page.js"
@@ -3378,6 +3364,9 @@
  ],
  "Chercher une source": [
   "src/ui/settings-media.js"
+ ],
+ "Chercher à nouveau": [
+  "src/ui/settingsTv.ts"
  ],
  "Chine": [
   "src/ui/discover.js"
@@ -3770,6 +3759,9 @@
  "Codecs, pistes audio ou sous-titres non gérés par le navigateur.": [
   "src/player/engine.ts"
  ],
+ "Colle ce que ton fournisseur t’a donné : un lien de playlist M3U ou ton compte Xtream (adresse avec username et password). Enregistré chiffré sur ton compte, jamais affiché.": [
+  "src/ui/settingsTv.ts"
+ ],
  "Colle d’abord le lien d’installation.": [
   "src/ui/addonConfig.js"
  ],
@@ -3870,6 +3862,9 @@
  ],
  "Compte Stremio": [
   "src/ui/migration.js"
+ ],
+ "Compte Xtream reconnu : toutes les chaînes et le guide des programmes seront ajoutés.": [
+  "src/ui/settingsTv.ts"
  ],
  "Compte et apparence": [
   "src/ui/settings-ui.js"
@@ -4194,9 +4189,6 @@
  ],
  "Copie impossible, sélectionne le tag à la main.": [
   "src/ui/socialProfile.js"
- ],
- "Copie l’adresse d’une extension Stremio (elle commence souvent par stremio:// ou finit par manifest.json), puis clique sur « Ajouter une extension ». Tu peux aussi n’utiliser que ta médiathèque.": [
-  "src/ui/settings-sources.js"
  ],
  "Copier": [
   "src/ui/admin/account-drawer.js",
@@ -4768,16 +4760,12 @@
   "src/ui/channels/streaming.js"
  ],
  "Descendre": [
-  "src/ui/homeRowMenu.ts"
- ],
- "Descendre la source {name}": [
+  "src/ui/homeRowMenu.ts",
+  "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
  "Descendre {label} dans la file": [
   "src/ui/downloads.js"
- ],
- "Descendre {name}": [
-  "src/ui/settings-media.js"
  ],
  "Descendre {title}": [
   "src/ui/homeEdit.ts"
@@ -5244,6 +5232,9 @@
  "Déjà dans ma bibliothèque": [
   "src/ui/socialCard.js"
  ],
+ "Déjà inclus, gratuit": [
+  "src/ui/settingsTv.ts"
+ ],
  "Déjà présent sur cet appareil.": [
   "src/data/migration/addons.ts"
  ],
@@ -5305,7 +5296,7 @@
  "Désactiver": [
   "src/ui/admin/system.js",
   "src/ui/settings-sources.js",
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Désactiver la maintenance": [
   "src/ui/admin-palette.js"
@@ -5364,12 +5355,6 @@
  ],
  "Détails techniques joints": [
   "src/ui/feedback.js"
- ],
- "Détecte les chaînes de ta Freebox quand tu es chez toi.": [
-  "src/ui/settings-tv.js"
- ],
- "Détecter ma Freebox": [
-  "src/ui/settings-tv.js"
  ],
  "Déverrouille d’abord ton profil (code PIN).": [
   "src/ui/admin/common.js"
@@ -5438,6 +5423,9 @@
  ],
  "Elle reste sur cet appareil et sert seulement à lire ta bibliothèque : rien n’est ajouté ni supprimé de ton compte.": [
   "src/ui/settings-media.js"
+ ],
+ "Elles ne servent pas aux films et séries : elles remplissent l’onglet TV.": [
+  "src/ui/settings.js"
  ],
  "Ember": [
   "src/data/avatars.ts"
@@ -5730,6 +5718,12 @@
  "Enregistré dans « {name} » : {name2}": [
   "src/ui/deviceSave.js"
  ],
+ "Enregistré tout seul : pas besoin de bouton « Enregistrer ».": [
+  "src/ui/settings.js"
+ ],
+ "Enregistré.": [
+  "src/ui/settings.js"
+ ],
  "Enregistrée": [
   "src/ui/admin/services.js",
   "src/ui/settings-sources.js"
@@ -6021,10 +6015,8 @@
   "src/ui/admin/users.js"
  ],
  "Extension Stremio": [
+  "src/ui/settings-sources.js",
   "src/ui/sourceCatalog.js"
- ],
- "Extensions Stremio": [
-  "src/ui/settings.js"
  ],
  "Extensions du foyer incluses": [
   "src/ui/foyer-join.js"
@@ -6056,17 +6048,11 @@
  "Facile": [
   "src/ui/words.js"
  ],
- "Facultatif : URL d’un fichier .xml ou .xml.gz. Lu sur cet appareil, de maintenant à +24 h.": [
-  "src/ui/settings-tv.js"
- ],
  "Facultatif : sans identifiant, la connexion est anonyme.": [
   "src/ui/settings-media.js"
  ],
  "Facultatif si le partage est public.": [
   "src/ui/settings-media.js"
- ],
- "Facultatif.": [
-  "src/ui/settings-tv.js"
  ],
  "Facultatif. Ces 4 chiffres seront demandés pour ouvrir ce profil.": [
   "src/ui/profile-editor.js"
@@ -6242,7 +6228,7 @@
   "src/ui/migration.js"
  ],
  "Fichier importé sur cet appareil": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Fichier inaccessible : supprime-le et relance.": [
   "src/ui/downloadBtn.js"
@@ -6565,14 +6551,17 @@
   "src/ui/parties.js"
  ],
  "Freebox": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Freebox détectée sur cet appareil": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Frissons": [
   "src/data/pick.ts",
   "src/ui/scenes.ts"
+ ],
+ "Fritz!Box (câble)": [
+  "src/ui/settingsTv.ts"
  ],
  "Full HD": [
   "src/ui/tvControls.js"
@@ -6728,7 +6717,7 @@
   "src/ui/tvHub.js"
  ],
  "Guide des programmes (XMLTV)": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Générer le lien": [
   "src/ui/admin/account-drawer.js"
@@ -7102,8 +7091,8 @@
  "Importer mon historique YouTube": [
   "src/ui/channels/page.js"
  ],
- "Importer un fichier": [
-  "src/ui/settings-tv.js"
+ "Importer un fichier .m3u": [
+  "src/ui/settingsTv.ts"
  ],
  "Importer {total}": [
   "src/ui/migration.js"
@@ -7752,6 +7741,9 @@
  ],
  "Kodi ({host})": [
   "src/ui/settings-media.js"
+ ],
+ "La TNT de ton antenne, sans abonnement.": [
+  "src/ui/settingsTv.ts"
  ],
  "La TV en direct n’a pas pu être chargée.": [
   "src/ui/tv.js"
@@ -8569,7 +8561,7 @@
   "src/ui/migration.js"
  ],
  "Lecture de la playlist…": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Lecture de l’historique de « {name} »…": [
   "src/ui/migration.js"
@@ -8602,6 +8594,9 @@
  ],
  "Lecture du fichier…": [
   "src/ui/migration.js"
+ ],
+ "Lecture du guide des programmes…": [
+  "src/ui/settingsTv.ts"
  ],
  "Lecture du manifest impossible.": [
   "src/data/migration/addons.ts"
@@ -8689,6 +8684,9 @@
  "Les avatars illustrés sont l’œuvre de leurs auteurs, utilisés selon leurs licences.": [
   "src/ui/credits.js"
  ],
+ "Les box et tuners qui partagent leurs chaînes, trouvés tout seuls. Rien à taper.": [
+  "src/ui/settingsTv.ts"
+ ],
  "Les changements s’appliquent dès l’enregistrement.": [
   "src/ui/admin/system.js"
  ],
@@ -8696,10 +8694,13 @@
   "src/ui/channels/page.js"
  ],
  "Les chaînes de la box existent en plusieurs qualités ; HD par défaut, sinon la meilleure disponible.": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
- "Les chaînes de ta box s’ajoutent à la TV en direct avec le badge « Box » et sont lues par l’app sur le réseau de ta box.": [
-  "src/ui/settings-tv.js"
+ "Les chaînes de ta box Free, lues sur ton réseau.": [
+  "src/ui/settingsTv.ts"
+ ],
+ "Les chaînes du câble de ta Fritz!Box.": [
+  "src/ui/settingsTv.ts"
  ],
  "Les chaînes n’ont pas pu être chargées.": [
   "src/ui/tv.js"
@@ -8775,9 +8776,6 @@
  "Les liens d’invitation seront refusés : personne ne pourra créer de compte tant que les inscriptions sont fermées.": [
   "src/ui/admin/system.js"
  ],
- "Les listes IPTV se règlent sur le profil principal, dans TV en direct.": [
-  "src/ui/settings-media.js"
- ],
  "Les lives Twitch ne sont pas disponibles sur ce serveur pour le moment.": [
   "src/ui/channels/streaming.js"
  ],
@@ -8811,7 +8809,7 @@
   "src/ui/household.js"
  ],
  "Les playlists du compte sont gérées par le profil principal.": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Les plus choisis": [
   "src/ui/avatar-studio.js"
@@ -8943,6 +8941,9 @@
   "src/ui/ficheSections.js",
   "src/ui/shows.js"
  ],
+ "Leur TV ne sort pas sur le réseau sous forme lisible : utilise l’app de ton opérateur, ou un tuner TNT réseau.": [
+  "src/ui/settingsTv.ts"
+ ],
  "Lever": [
   "src/ui/forum.js"
  ],
@@ -8997,6 +8998,9 @@
  "Lien de partage": [
   "src/ui/settingsThemeEditor.ts",
   "src/ui/shareDialog.js"
+ ],
+ "Lien de playlist : le guide des programmes sera cherché dans la playlist.": [
+  "src/ui/settingsTv.ts"
  ],
  "Lien de réinitialisation": [
   "src/ui/admin/account-drawer.js"
@@ -9079,6 +9083,9 @@
  ],
  "Lien ou code d’invitation": [
   "src/ui/auth-ui.js"
+ ],
+ "Lien ou compte": [
+  "src/ui/settingsTv.ts"
  ],
  "Lien personnel à usage unique": [
   "src/ui/foyer-join.js"
@@ -9268,6 +9275,9 @@
  "Live de {name}": [
   "src/ui/channels/page.js"
  ],
+ "Livebox, Bbox, box SFR": [
+  "src/ui/settingsTv.ts"
+ ],
  "Location": [
   "src/ui/providers.js"
  ],
@@ -9285,6 +9295,9 @@
  ],
  "Lorelei (visages)": [
   "src/data/avatars.ts"
+ ],
+ "Lues par cet appareil, jamais par le serveur.": [
+  "src/ui/settingsTv.ts"
  ],
  "Lueur": [
   "src/player/panels.ts"
@@ -9421,9 +9434,6 @@
  "L’invitation ne sert qu’une fois : {name} devient ton ami automatiquement.": [
   "src/ui/publicTitle.js"
  ],
- "L’ordre est la priorité : l’extension 1 est interrogée en premier.": [
-  "src/ui/settings-sources.js"
- ],
  "L’écran a déconnecté ce téléphone. Scanne à nouveau le QR code pour le piloter.": [
   "src/remote/phone.ts"
  ],
@@ -9449,7 +9459,7 @@
   "src/player/clipView.ts"
  ],
  "Ma Freebox": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Ma bibliothèque": [
   "src/data/homeLayout.ts",
@@ -9459,9 +9469,6 @@
  ],
  "Ma box": [
   "src/ui/tv.js"
- ],
- "Ma box TV": [
-  "src/ui/settings-tv.js"
  ],
  "Ma collection": [
   "src/ui/homeCreate.ts"
@@ -9474,12 +9481,6 @@
  ],
  "Ma liste · Laststream": [
   "src/ui/libraryPage.js"
- ],
- "Ma médiathèque": [
-  "src/ui/settings-media.js"
- ],
- "Ma médiathèque, par ordre de priorité": [
-  "src/ui/settings-media.js"
  ],
  "Ma playlist": [
   "src/ui/tv.js",
@@ -9777,6 +9778,9 @@
   "src/ui/channels/page.js",
   "src/ui/hubTabs.js"
  ],
+ "Mes chaînes et playlists": [
+  "src/ui/settingsTv.ts"
+ ],
  "Mes chaînes · Laststream": [
   "src/ui/channels/page.js"
  ],
@@ -9798,6 +9802,9 @@
  ],
  "Mes réactions": [
   "src/player/notesView.ts"
+ ],
+ "Mes sources": [
+  "src/ui/settings.js"
  ],
  "Message": [
   "src/ui/admin/platform.js",
@@ -9936,7 +9943,6 @@
   "src/ui/scenes.ts"
  ],
  "Mettre à jour": [
-  "src/ui/settings-tv.js",
   "src/ui/update-banner.js"
  ],
  "Mettre à jour automatiquement quand l’app est inactive": [
@@ -10224,9 +10230,8 @@
   "src/ui/settings.js"
  ],
  "Monter": [
-  "src/ui/homeRowMenu.ts"
- ],
- "Monter la source {name}": [
+  "src/ui/homeRowMenu.ts",
+  "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
  "Monter le volume": [
@@ -10234,9 +10239,6 @@
  ],
  "Monter {label} dans la file": [
   "src/ui/downloads.js"
- ],
- "Monter {name}": [
-  "src/ui/settings-media.js"
  ],
  "Monter {title}": [
   "src/ui/homeEdit.ts"
@@ -10246,6 +10248,9 @@
  ],
  "Monteuse": [
   "src/ui/person.js"
+ ],
+ "Montrer {name}": [
+  "src/ui/settingsTv.ts"
  ],
  "Montré aux utilisateurs pendant la maintenance.": [
   "src/ui/admin/system.js"
@@ -10415,8 +10420,8 @@
   "src/ui/homeCreate.ts",
   "src/ui/model-combobox.js",
   "src/ui/settings-sources.js",
-  "src/ui/settings-tv.js",
-  "src/ui/settingsThemeEditor.ts"
+  "src/ui/settingsThemeEditor.ts",
+  "src/ui/settingsTv.ts"
  ],
  "Nom (A à Z)": [
   "src/ui/addonCatalogPage.js"
@@ -10438,7 +10443,7 @@
   "src/ui/sharedList.js"
  ],
  "Nom de la playlist": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Nom de profil": [
   "src/ui/referral-join.js"
@@ -10463,6 +10468,9 @@
  ],
  "Nom d’utilisateur ou mot de passe refusé par le serveur.": [
   "src/mediaServers/jellyfin.ts"
+ ],
+ "Nom et guide des programmes (facultatif)": [
+  "src/ui/settingsTv.ts"
  ],
  "Nom#TAG du membre": [
   "src/ui/forum.js"
@@ -10944,9 +10952,6 @@
  ],
  "Ouvrir ›": [
   "src/ui/friendNotes.js"
- ],
- "Où Laststream trouve tes films et séries : ta médiathèque d’abord, puis tes extensions Stremio.": [
-  "src/ui/settings.js"
  ],
  "Où enregistrer": [
   "src/ui/downloads.js"
@@ -11507,26 +11512,20 @@
  ],
  "Playlist": [
   "src/data/tvBox.ts",
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Playlist illisible.": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Playlist inaccessible ou refusée. Vérifie l’adresse et tes identifiants.": [
   "src/ui/tv.js"
  ],
  "Playlist retirée.": [
   "src/ui/events.js",
-  "src/ui/settings-tv.js"
- ],
- "Playlists M3U": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Playlists actualisées.": [
-  "src/ui/settings-tv.js"
- ],
- "Playlists que tu as choisies toi-même. Lues par cet appareil, jamais par le serveur.": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Plein écran": [
   "index.html",
@@ -11704,6 +11703,9 @@
  ],
  "Pour chaque fichier, colle le lien de sa fiche sur themoviedb.org (par exemple https://www.themoviedb.org/movie/603). Pour une série, un seul épisode suffit.": [
   "src/ui/settings-media.js"
+ ],
+ "Pour chaque titre, on cherche dans cet ordre. Glisse une ligne ou passe par « … » pour la déplacer ; ce qui est placé sous une extension passe après les extensions.": [
+  "src/ui/settings-sources.js"
  ],
  "Pour confirmer, saisis le nom du profil : <strong>{name}</strong>": [
   "src/ui/profile-editor.js"
@@ -12157,7 +12159,7 @@
   "src/ui/settings-downloads.js"
  ],
  "Qualité préférée": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "Qualité standard": [
   "src/ui/tvControls.js"
@@ -12173,9 +12175,6 @@
  ],
  "Quand un ami me rejoint": [
   "src/ui/socialProfile.js"
- ],
- "Quand un film est à plusieurs endroits, la source du haut passe en premier.": [
-  "src/ui/settings-media.js"
  ],
  "Quasar": [
   "src/data/avatars.ts"
@@ -12416,9 +12415,6 @@
  "Recherche de sous-titres…": [
   "src/player/panels.ts"
  ],
- "Recherche de ta Freebox…": [
-  "src/ui/settings-tv.js"
- ],
  "Recherche des sources": [
   "src/player/sessionOpen.ts"
  ],
@@ -12546,6 +12542,7 @@
   "src/ui/forum.js",
   "src/ui/partyCreate.js",
   "src/ui/partylobby.js",
+  "src/ui/settingsTv.ts",
   "src/ui/shareDialog.js",
   "src/ui/socialProfile.js"
  ],
@@ -12929,7 +12926,7 @@
   "src/ui/partylobby.js",
   "src/ui/settings-media.js",
   "src/ui/settings-sources.js",
-  "src/ui/settings-tv.js",
+  "src/ui/settingsTv.ts",
   "src/ui/sharedList.js",
   "src/ui/socialCard.js",
   "src/ui/socialProfile.js"
@@ -13131,6 +13128,9 @@
  "Rien pour l’instant. Ce que regardent et notent tes amis apparaîtra ici.": [
   "src/ui/ensembleSide.js",
   "src/ui/socialActivity.js"
+ ],
+ "Rien trouvé": [
+  "src/ui/settingsTv.ts"
  ],
  "Rien à afficher pour le moment.": [
   "src/ui/search.js"
@@ -14281,6 +14281,9 @@
  "Seulement pour une application « Server apps & services ». Gardé chiffré sur le serveur.": [
   "src/ui/admin/services.js"
  ],
+ "Seulement si ton fournisseur ne l’annonce pas : on le cherche d’abord tout seul.": [
+  "src/ui/settingsTv.ts"
+ ],
  "Seules les annonces actives et dans leur fenêtre sont montrées aux utilisateurs.": [
   "src/ui/admin/system.js"
  ],
@@ -14464,7 +14467,7 @@
  "Source injoignable": [
   "src/ui/settings-sources.js"
  ],
- "Source retirée : {v} (enregistre pour valider)": [
+ "Source retirée : {v}": [
   "src/ui/settings-sources.js"
  ],
  "Sources": [
@@ -14852,6 +14855,9 @@
  "Sur les autres téléphones du foyer, ouvre Explorer puis Choisir pour moi : la séance apparaît, il suffit de la rejoindre.": [
   "src/ui/pickSwipe.js"
  ],
+ "Sur ton réseau": [
+  "src/ui/settingsTv.ts"
+ ],
  "Sur ton téléphone ou ton ordinateur, ouvre": [
   "src/ui/syncTrakt.js"
  ],
@@ -15123,12 +15129,14 @@
   "src/ui/tvHub.js"
  ],
  "TV en direct": [
-  "src/ui/settings-ui.js",
   "src/ui/sourceCatalog.js",
   "src/ui/tv.js"
  ],
  "TV en direct · Laststream": [
   "src/ui/tv.js"
+ ],
+ "TV et chaînes": [
+  "src/ui/settings.js"
  ],
  "TV jeunesse": [
   "src/data/kid.ts",
@@ -15170,6 +15178,9 @@
  ],
  "Ta liste du jour apparaît ici": [
   "src/ui/recs-ui.js"
+ ],
+ "Ta médiathèque (dossier, NAS, Plex, Jellyfin…) et tes extensions Stremio. Ton débrideur se règle dans l’extension elle-même.": [
+  "src/ui/settings.js"
  ],
  "Ta note": [
   "src/ui/rate.js"
@@ -15629,6 +15640,9 @@
  "Ton PC peut enfin dormir.": [
   "src/ui/cloud-promo.js"
  ],
+ "Ton abonnement IPTV": [
+  "src/ui/settingsTv.ts"
+ ],
  "Ton abonnement de soutien est arrivé à échéance. Renouvelle-le pour retrouver tes profils et ta bibliothèque.": [
   "src/ui/subscribe-ui.js"
  ],
@@ -15883,6 +15897,9 @@
   "src/ui/search.js",
   "src/ui/shows.js",
   "src/ui/socialProfileModel.js"
+ ],
+ "Tout ce que Laststream peut lire, au même endroit : tes films, tes extensions et tes chaînes TV.": [
+  "src/ui/settings.js"
  ],
  "Tout ce qui se regarde à plusieurs : salons ouverts, soirées planifiées, amis disponibles.": [
   "src/ui/ensemble.js"
@@ -16139,6 +16156,9 @@
  "Trouvée par cet appareil : l’addon refusait le serveur": [
   "src/sources/picker.ts"
  ],
+ "Trouvée sur ton réseau · {n}": [
+  "src/ui/settingsTv.ts"
+ ],
  "TrueHD · audio sans perte": [
   "src/sources/badges.ts"
  ],
@@ -16318,14 +16338,14 @@
  "Tu t’es arrêté il y a {duree}.": [
   "src/ui/previously.js"
  ],
- "Tu utilises Stremio ? Ajoute l’adresse de tes extensions (addons) : elles cherchent des sources pour chaque film et série. Ton débrideur se règle dans l’extension elle-même.": [
-  "src/ui/settings.js"
- ],
  "Tu évites plutôt": [
   "src/ui/taste.js"
  ],
  "Tueurs en série": [
   "src/data/featured.ts"
+ ],
+ "Tuner TNT réseau (HDHomeRun)": [
+  "src/ui/settingsTv.ts"
  ],
  "Turc": [
   "src/data/langPrefs.ts",
@@ -16516,9 +16536,6 @@
  "URL de l’addon amont": [
   "src/ui/settings-sources.js"
  ],
- "URL http(s) d’un fichier M3U. Elle peut contenir des identifiants : enregistrée chiffrée sur ton compte, jamais affichée.": [
-  "src/ui/settings-tv.js"
- ],
  "Ultra HD 4K": [
   "src/ui/tvControls.js"
  ],
@@ -16596,8 +16613,8 @@
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js"
  ],
- "Un navigateur ne peut pas joindre ta box ni la plupart des playlists : disponible dans les apps Windows et Android.": [
-  "src/ui/settings-tv.js"
+ "Un navigateur ne peut pas joindre ta box : la recherche se fait dans les apps Windows et Android.": [
+  "src/ui/settingsTv.ts"
  ],
  "Un navigateur ne peut pas joindre une adresse http : utilise l’adresse https du serveur, ou l’app ordinateur ou Android.": [
   "src/mediaServers/http.ts",
@@ -16746,7 +16763,8 @@
   "src/ui/model-combobox.js"
  ],
  "Utiliser {name}": [
-  "src/ui/settings-media.js"
+  "src/ui/settings-media.js",
+  "src/ui/settings-sources.js"
  ],
  "Utiliser « {q} » comme identifiant": [
   "src/ui/model-combobox.js"
@@ -17115,7 +17133,7 @@
  "Vérifier": [
   "src/ui/homeCreate.ts"
  ],
- "Vérifier les extensions": [
+ "Vérifier les sources": [
   "src/ui/settings.js"
  ],
  "Vérifier à nouveau": [
@@ -17559,7 +17577,7 @@
   "src/ui/settings-sources.js"
  ],
  "désactivée": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "d’après 1 note": [
   "src/ui/ficheScore.js"
@@ -17690,6 +17708,9 @@
  "gardé pour les prochains épisodes": [
   "src/player/sessionActions.js"
  ],
+ "guide des programmes": [
+  "src/ui/settingsTv.ts"
+ ],
  "h": [
   "src/ui/retro.js"
  ],
@@ -17745,7 +17766,7 @@
   "src/player/whoView.ts"
  ],
  "injoignable pour l’instant": [
-  "src/ui/settings-tv.js"
+  "src/ui/settingsTv.ts"
  ],
  "inscrit le {usedAt}": [
   "src/ui/admin/account-drawer.js"
@@ -18159,6 +18180,9 @@
  "suédois": [
   "src/player/langPolicy.ts"
  ],
+ "synchronisée avec le compte": [
+  "src/ui/settingsTv.ts"
+ ],
  "sélectionné": [
   "src/ui/admin/users.js"
  ],
@@ -18468,12 +18492,6 @@
   "src/ui/continue.js",
   "src/ui/fiche.js"
  ],
- "{length} ajoutée": [
-  "src/ui/settings-tv.js"
- ],
- "{length} ajoutée{v}, guide à jour.": [
-  "src/ui/settings-tv.js"
- ],
  "{length} amis seront invités dans le salon d’attente.": [
   "src/ui/partyCreate.js"
  ],
@@ -18492,9 +18510,6 @@
  "{length} en salle": [
   "src/ui/partypanel.js"
  ],
- "{length} importée{v} (gardées sur cet appareil).": [
-  "src/ui/settings-tv.js"
- ],
  "{length} propriétaires ignorés": [
   "src/ui/admin/users.js"
  ],
@@ -18506,9 +18521,6 @@
  ],
  "{length} sur {length2}": [
   "src/ui/hidden.js"
- ],
- "{length} trouvée{v}. Elles sont dans la TV en direct, catégorie « Ma box ».": [
-  "src/ui/settings-tv.js"
  ],
  "{length} téléchargements ont échoué.": [
   "src/ui/downloads.js"
@@ -18643,6 +18655,15 @@
  "{n} adresse(s) en liste d’attente.": [
   "src/ui/admin/system.js"
  ],
+ "{n} ajoutée(s) : elles sont dans l’onglet TV.": [
+  "src/ui/settingsTv.ts"
+ ],
+ "{n} ajoutée(s), guide à jour.": [
+  "src/ui/settingsTv.ts"
+ ],
+ "{n} ajoutée(s).": [
+  "src/ui/settingsTv.ts"
+ ],
  "{n} ami{v} choisi{v} (de {GROUP_MEMBERS_MIN} à {GROUP_MEMBERS_MAX})": [
   "src/ui/socialConvList.js"
  ],
@@ -18658,8 +18679,8 @@
  "{n} carte révisée\u0005{n} cartes révisées": [
   "src/ui/words.js"
  ],
- "{n} chaîne": [
-  "src/ui/settings-tv.js"
+ "{n} chaîne(s)": [
+  "src/ui/settingsTv.ts"
  ],
  "{n} chaînes ajoutées.": [
   "src/ui/channels/page.js"
@@ -18687,6 +18708,9 @@
  ],
  "{n} h": [
   "src/ui/words.js"
+ ],
+ "{n} importée(s) (gardées sur cet appareil).": [
+  "src/ui/settingsTv.ts"
  ],
  "{n} inscrit\u0005{n} inscrits": [
   "src/ui/forum.js"
@@ -18992,6 +19016,9 @@
  "{total} compte{v} · profondeur {roots}": [
   "src/ui/admin/users.js"
  ],
+ "{total} source(s) · {on} activée(s)": [
+  "src/ui/settings-sources.js"
+ ],
  "{total} élément(s)": [
   "src/ui/admin/pilotage.js"
  ],
@@ -19165,9 +19192,6 @@
  "· billet valable jusqu’au {left}": [
   "src/ui/referral-join.js"
  ],
- "· box injoignable (hors du réseau local)": [
-  "src/ui/settings-tv.js"
- ],
  "· de {pos} à {end}": [
   "src/ui/shareModel.js"
  ],
@@ -19188,9 +19212,6 @@
  ],
  "· foyer de {host}": [
   "src/ui/foyer-join.js"
- ],
- "· guide : {guideUrl}": [
-  "src/ui/settings-tv.js"
  ],
  "· hôte": [
   "src/ui/partylobby.js"
@@ -19248,9 +19269,6 @@
  ],
  "· suite de l’émission": [
   "src/player/episodes.ts"
- ],
- "· synchronisée avec le compte": [
-  "src/ui/settings-tv.js"
  ],
  "· terminée": [
   "src/ui/stats.js"

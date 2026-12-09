@@ -1,5 +1,7 @@
-/* Réglages > lastAddon > Sources : cartes compactes (logo, nom, état), priorité par glisser-déposer ou boutons,
- * activation par source, informations lues dans le manifest de l'addon amont. */
+/* Réglages > Sources : une seule liste pour la médiathèque (serveurs de médias, sur l'appareil) et les extensions Stremio
+ * (configuration du compte), rangée par glisser-déposer, clavier ou menu « … ». Activation par interrupteur, informations
+ * lues dans le manifest de l'addon amont, enregistrement automatique (voir setSourcesAutosave). Les lignes de la
+ * médiathèque sont dessinées par settings-media.js (chargé à la demande) via setMediaRowRenderer. */
 import { getBase, isAndroidApp } from '../data/config';
 import { isMask, testSource } from '../data/configApi';
 import { connectShell, isShellEnvironment, openExternal } from '../player/shell';
@@ -13,6 +15,8 @@ import { detailEl, toast } from './dom.js';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';
 import { httpFetch } from '../data/network';
+import { getServers, setServerOrder } from '../mediaServers/store';
+import { addonKey, isMediaKey, keyId, mergeOrder, moveKey, parseOrder, splitOrder } from '../sources/unifiedOrder';
 
 const TRACKER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>';
 const DEFAULT_NAMES = [tr('Addon amont'), tr('Torznab'), ''];
@@ -22,6 +26,82 @@ let list = [];
 const info = new Map();
 const safety = new Map(); // verdict « torrents seulement » par source (id de session), issu du diagnostic quotidien
 let seq = 0;
+
+// ---------- Liste unique (médiathèque + extensions) ----------
+const ORDER_KEY = 'laststream.sourcesOrder';
+/** Ligne d'un serveur de médias (settings-media.js), une fois ce module chargé. @type {((id: string) => string) | null} */
+let mediaRow = null;
+/** Enregistrement automatique (settings.js), appelé après chaque changement de la liste. @type {(() => void) | null} */
+let autosave = null;
+
+/** settings-media.js fournit le contenu des lignes de la médiathèque ; la liste est redessinée avec.
+ * @param {(id: string) => string} fn */
+export function setMediaRowRenderer(fn) {
+  mediaRow = fn;
+  renderSources();
+}
+
+/** settings.js branche ici l'enregistrement de la configuration (plus de bouton « Enregistrer » pour les sources).
+ * @param {() => void} fn */
+export function setSourcesAutosave(fn) {
+  autosave = fn;
+}
+
+function changed() {
+  renderSummary();
+  if (autosave) autosave();
+}
+
+function readOrder() {
+  try { return parseOrder(localStorage.getItem(ORDER_KEY)); } catch (_) { return []; }
+}
+
+/** Clé stable d'une extension (adresse du manifest) ; une même adresse deux fois reçoit un suffixe. */
+function addonKeys() {
+  const seen = new Map();
+  return list.map((s) => {
+    const base = s.type === 'torznab' ? 't:' + (s.baseUrl || s.id) : normalizeManifestUrl(s.url) || 'new:' + s.id;
+    const n = seen.get(base) || 0;
+    seen.set(base, n + 1);
+    return n ? base + '#' + n : base;
+  });
+}
+
+/** Ordre affiché : clés `m:` (serveurs) et `a:` (extensions), et la table clé → extension. */
+function currentOrder() {
+  const keys = addonKeys();
+  const byKey = new Map(keys.map((k, i) => [addonKey(k), list[i]]));
+  return { order: mergeOrder(readOrder(), getServers().map((x) => x.id), keys), byKey };
+}
+
+/** Applique un nouvel ordre : extensions (compte), serveurs (appareil), puis enregistre.
+ * @param {string[]} next @param {Map<string, any>} byKey */
+function applyOrder(next, byKey) {
+  try { localStorage.setItem(ORDER_KEY, JSON.stringify(next)); } catch (_) { /* stockage plein : l'ordre reste celui des deux listes */ }
+  const split = splitOrder(next);
+  list = split.addons.map((k) => byKey.get(addonKey(k))).filter(Boolean);
+  setServerOrder(split.media, split.after);
+  renderSources();
+  changed();
+}
+
+/** « 6 sources · 3 activées » en tête de la liste. */
+export function boardSummaryHTML() {
+  return '<p class="src-summary" id="src-summary" aria-live="polite">' + esc(summaryText()) + '</p>';
+}
+
+function summaryText() {
+  const servers = getServers();
+  const total = servers.length + list.length;
+  if (!total) return tr('Aucune source pour l’instant');
+  const on = servers.filter((x) => x.enabled).length + list.filter((x) => x.enabled).length;
+  return tr('{total} source(s) · {on} activée(s)', { total, on });
+}
+
+function renderSummary() {
+  const el = detailEl.querySelector('#src-summary');
+  if (el) el.textContent = summaryText();
+}
 
 // ---------- Manifest ----------
 /** `stremio://…` → `https://…` (les autres adresses sont inchangées, espaces retirés). */
@@ -123,7 +203,8 @@ export function initSources(sources) {
   list.forEach((s, i) => { if (s.type === 'upstream' && s.url) setTimeout(() => { void loadInfo(s); void checkDaily(s); }, 150 * i); });
 }
 
-function addSource(type) {
+/** Nouvelle extension, panneau d'édition ouvert (tuile « Extension Stremio » de « Ajouter une source »). */
+export function addSource() {
   syncFromDom();
   const s = toModel({ type: 'upstream', name: tr('Addon amont'), url: '' });
   s.open = true;
@@ -180,7 +261,7 @@ function cardParts(s, pos) {
   const status = i.status || 'unk';
   const name = s.name || i.name || (t ? tr('Ancienne source') : tr('Addon amont'));
   const types = (i.types || []).map((x) => TYPE_FR[x] || x).join(', ');
-  const sub = t ? tr('Ancienne source (inactive) ·') + ' ' + (host(s.baseUrl) || tr('sans adresse')) : [i.version ? 'v' + i.version : '', types, i.desc].filter(Boolean).join(' · ') || host(s.url) || tr('Addon amont');
+  const sub = t ? tr('Ancienne source (inactive) ·') + ' ' + (host(s.baseUrl) || tr('sans adresse')) : [tr('Extension Stremio'), i.version ? 'v' + i.version : '', types, i.desc].filter(Boolean).join(' · ') || host(s.url);
   const logo = !t && i.logo ? '<img src="' + esc(i.logo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : t ? TRACKER_ICON : ICON.film;
   return { status, name, sub, logo, err: i.error || '' , pos };
 }
@@ -204,13 +285,13 @@ function headHTML(s, pos) {
     '<span class="src-logo' + (s.type === 'torznab' ? ' is-generic' : '') + '">' + p.logo + '</span>' +
     '<span class="src-meta"><strong class="src-name">' + esc(p.name) + '</strong><span class="src-sub">' + esc(p.sub) + '</span></span>' +
     '<span class="src-dot is-' + p.status + '" role="img" aria-label="' + esc(STATUS_LABEL[p.status] + (p.err ? ' : ' + p.err : '')) + '" title="' + esc(STATUS_LABEL[p.status] + (p.err ? ' : ' + p.err : '')) + '"></span>' +
-    '<label class="src-toggle"><input type="checkbox" data-src-enabled' + (s.enabled ? ' checked' : '') + '> <span>' + (s.enabled ? tr('Activée') : tr('Désactivée')) + '</span></label>' +
+    '<button type="button" class="set-switch" role="switch" data-src-enabled aria-checked="' + (s.enabled ? 'true' : 'false') + '" aria-label="' + esc(tr('Utiliser {name}', { name: p.name })) + '" title="' + (s.enabled ? tr('Activée') : tr('Désactivée')) + '"><span class="set-switch-k"></span></button>' +
     (cfg ? '<button type="button" class="src-cfg" data-src-config aria-label="' + tr('Configurer l’addon {name}', { name: esc(p.name) }) + '" title="' + tr('Configurer l’addon') + '">' + ICON.gear + '</button>' : '') +
-    '<span class="src-move"><button type="button" data-src-up aria-label="' + tr('Monter la source {name}', { name: esc(p.name) }) + '">↑</button><button type="button" data-src-down aria-label="' + tr('Descendre la source {name}', { name: esc(p.name) }) + '">↓</button></span>' +
     '<span class="ep-menu-wrap"><button type="button" class="src-more" data-src-menu aria-haspopup="menu" aria-expanded="false" aria-label="' + tr('Plus d’actions pour {name}', { name: esc(p.name) }) + '">…</button>' +
     '<span class="ep-menu glass" role="menu" hidden><button type="button" role="menuitem" data-src-edit>' + tr('Modifier') + '</button>' +
     (cfg ? '<button type="button" role="menuitem" data-src-open-config>' + tr('Ouvrir la configuration') + '</button>' : '') +
     (copy ? '<button type="button" role="menuitem" data-src-copy>' + tr('Copier l’URL') + '</button>' : '') +
+    '<button type="button" role="menuitem" data-src-up>' + tr('Monter') + '</button><button type="button" role="menuitem" data-src-down>' + tr('Descendre') + '</button>' +
     '<button type="button" role="menuitem" data-src-toggle>' + (s.enabled ? tr('Désactiver') : tr('Activer')) + '</button>' +
     '<button type="button" role="menuitem" data-src-remove>' + tr('Retirer') + '</button></span></span>';
 }
@@ -225,30 +306,52 @@ function editHTML(s) {
       : f(tr('URL de l’addon amont'), '<input type="text" inputmode="url" data-sf="url" value="' + esc(s.url || '') + '" placeholder="' + tr('https://addon.exemple/manifest.json ou stremio://…') + '">', tr('Le manifest est lu à la saisie : nom, logo et état s’affichent.')) + catalogBoxHTML(normalizeManifestUrl(s.url), info.get(s.id)));
 }
 
-function cardHTML(s, pos) {
+/** @param {any} s @param {number} pos @param {string} key */
+function cardHTML(s, pos, key) {
   const status = (info.get(s.id) || {}).status || 'unk';
-  return '<div class="src-card' + (s.enabled ? '' : ' is-off') + (s.open ? ' is-open' : '') + '" data-srcid="' + s.id + '" data-status="' + status + '">' +
+  return '<div class="src-card' + (s.enabled ? '' : ' is-off') + (s.open ? ' is-open' : '') + '" role="listitem" data-srcid="' + s.id + '" data-srckey="' + esc(key) + '" data-status="' + status + '">' +
     '<div class="src-head">' + headHTML(s, pos) + '</div>' +
     (s.type === 'torznab' ? '' : safetyRow(s.id)) +
     '<div class="src-edit"' + (s.open ? '' : ' hidden') + '>' + editHTML(s) + '</div></div>';
 }
 
-/** Aucune extension : explique quoi coller et où le trouver. */
+/** Aucune source : explique quoi ajouter. */
 function emptyHTML() {
-  return '<div class="src-empty"><p class="set-row-l">' + tr('Aucune extension pour l’instant') + '</p><p class="set-hint">' +
-    tr('Copie l’adresse d’une extension Stremio (elle commence souvent par stremio:// ou finit par manifest.json), puis clique sur « Ajouter une extension ». Tu peux aussi n’utiliser que ta médiathèque.') + '</p></div>';
+  return '<div class="src-empty"><p class="set-row-l">' + tr('Aucune source pour l’instant') + '</p><p class="set-hint">' +
+    tr('Ajoute tes films (un dossier, un NAS, Plex, Jellyfin…) ou une extension Stremio avec « Ajouter une source ».') + '</p></div>';
+}
+
+/** Ligne d'un serveur de médias : poignée et position, puis le contenu dessiné par settings-media.js.
+ * @param {string} id @param {number} pos */
+function mediaCardHTML(id, pos) {
+  const sv = getServers().find((x) => x.id === id);
+  if (!sv) return '';
+  const inner = mediaRow ? mediaRow(id) : '<div class="ms-item"><div class="ms-head"><span class="src-meta"><strong class="src-name">' + esc(sv.name) + '</strong></span></div></div>';
+  return '<div class="src-card src-card-media' + (sv.enabled ? '' : ' is-off') + '" role="listitem" data-srckey="m:' + esc(id) + '">' +
+    '<span class="src-pos" aria-label="' + tr('Priorité {pos}', { pos }) + '">' + pos + '</span>' +
+    '<button type="button" class="src-handle" data-src-handle aria-label="' + tr('Déplacer la source {name} (flèches haut et bas)', { name: esc(sv.name) }) + '" title="' + tr('Glisser pour changer la priorité') + '">⋮⋮</button>' +
+    inner + '</div>';
+}
+
+function rowsHTML() {
+  const { order, byKey } = currentOrder();
+  if (!order.length) return emptyHTML();
+  return order.map((k, i) => (isMediaKey(k) ? mediaCardHTML(keyId(k), i + 1) : cardHTML(byKey.get(k), i + 1, k))).join('');
 }
 
 export function sourcesHTML() {
-  return '<div id="set-sources" class="src-list" role="list" aria-label="' + tr('Sources, par ordre de priorité') + '">' +
-    (list.length ? list.map((s, i) => cardHTML(s, i + 1)).join('') : emptyHTML()) + '</div>' +
-    (list.length > 1 ? '<p class="set-hint src-order-hint">' + tr('L’ordre est la priorité : l’extension 1 est interrogée en premier.') + '</p>' : '') + '<p class="sr-only" id="src-live" aria-live="polite"></p>';
+  return '<div id="set-sources" class="src-list" role="list" aria-label="' + tr('Sources, par ordre de priorité') + '">' + rowsHTML() + '</div>' +
+    '<p class="set-hint src-order-hint">' + tr('Pour chaque titre, on cherche dans cet ordre. Glisse une ligne ou passe par « … » pour la déplacer ; ce qui est placé sous une extension passe après les extensions.') + '</p>' +
+    '<p class="sr-only" id="src-live" aria-live="polite"></p>';
 }
 
-function renderSources() {
+/** Redessine toute la liste (les champs ouverts sont relus avant). Exportée : la médiathèque l'appelle quand ses serveurs changent. */
+export function renderSources() {
   const box = detailEl.querySelector('#set-sources');
   if (!box) return;
-  box.innerHTML = list.length ? list.map((s, i) => cardHTML(s, i + 1)).join('') : emptyHTML();
+  syncFromDom();
+  box.innerHTML = rowsHTML();
+  renderSummary();
 }
 
 /** Met à jour une carte en place (pastille, nom, logo) sans toucher aux champs en cours de saisie. */
@@ -256,7 +359,7 @@ function paintCard(id) {
   const card = detailEl.querySelector('.src-card[data-srcid="' + id + '"]');
   const s = list.find((x) => x.id === id);
   if (!card || !s) return;
-  const pos = list.indexOf(s) + 1;
+  const pos = currentOrder().order.indexOf(card.dataset.srckey) + 1;
   const head = card.querySelector('.src-head');
   const open = !card.querySelector('.ep-menu').hidden;
   head.innerHTML = headHTML(s, pos);
@@ -269,21 +372,27 @@ function paintCard(id) {
 }
 
 // ---------- Réordonner ----------
-function move(id, to) {
+/** Déplace la ligne `key` à l'index `to` de la liste unique.
+ * @param {string} key @param {number} to */
+function move(key, to) {
   syncFromDom();
-  const from = list.findIndex((x) => x.id === id);
-  const dest = Math.max(0, Math.min(list.length - 1, to));
-  if (from < 0 || from === dest) return false;
-  const [s] = list.splice(from, 1);
-  list.splice(dest, 0, s);
-  renderSources();
+  const { order, byKey } = currentOrder();
+  const next = moveKey(order, key, to);
+  if (next.every((k, i) => k === order[i])) return false;
+  applyOrder(next, byKey);
+  const dest = next.indexOf(key);
   const live = detailEl.querySelector('#src-live');
-  if (live) live.textContent = (s.name || tr('Source')) + ' ' + tr('déplacée en position {v} sur {length}', { v: (dest + 1), length: list.length });
+  const card = detailEl.querySelector('.src-card[data-srckey="' + CSS.escape(key) + '"] .src-name');
+  if (live) live.textContent = ((card && card.textContent) || tr('Source')) + ' ' + tr('déplacée en position {v} sur {length}', { v: (dest + 1), length: next.length });
   return true;
 }
 
-function focusHandle(id, selector) {
-  const el = detailEl.querySelector('.src-card[data-srcid="' + id + '"] ' + selector);
+/** @param {string} key @param {number} by */
+const step = (key, by) => move(key, currentOrder().order.indexOf(key) + by);
+
+/** @param {string} key */
+function focusHandle(key) {
+  const el = detailEl.querySelector('.src-card[data-srckey="' + CSS.escape(key) + '"] [data-src-handle]');
   if (el) el.focus();
 }
 
@@ -296,7 +405,7 @@ detailEl.addEventListener('pointerdown', (e) => {
 detailEl.addEventListener('dragstart', (e) => {
   const card = e.target instanceof Element && e.target.closest('.src-card');
   if (!card) return;
-  dragId = card.dataset.srcid;
+  dragId = card.dataset.srckey;
   card.classList.add('is-drag');
   if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); }
 });
@@ -306,16 +415,16 @@ detailEl.addEventListener('dragover', (e) => {
   if (!card) return;
   e.preventDefault();
   detailEl.querySelectorAll('.src-card.is-over').forEach((c) => c.classList.remove('is-over'));
-  if (card.dataset.srcid !== dragId) card.classList.add('is-over');
+  if (card.dataset.srckey !== dragId) card.classList.add('is-over');
 });
 detailEl.addEventListener('drop', (e) => {
   const card = e.target instanceof Element && e.target.closest('.src-card');
   if (!dragId || !card) return;
   e.preventDefault();
-  const to = list.findIndex((x) => x.id === card.dataset.srcid);
-  const id = dragId;
+  const to = currentOrder().order.indexOf(card.dataset.srckey);
+  const key = dragId;
   dragId = null;
-  move(id, to);
+  move(key, to);
 });
 detailEl.addEventListener('dragend', () => {
   dragId = null;
@@ -345,6 +454,7 @@ async function applyInstallLink(card, s, link) {
   const n = card.querySelector('[data-sf="name"]');
   if (n && s.name) n.value = s.name;
   const i = info.get(s.id) || {};
+  changed();
   return { status: i.status === 'ok' || i.status === 'warn' ? i.status : 'ko', error: i.error || '' };
 }
 
@@ -433,20 +543,23 @@ function toggleEnabled(id, on) {
   if (card) {
     card.classList.toggle('is-off', !on);
     const wasOpen = !card.querySelector('.ep-menu').hidden;
-    card.querySelector('.src-head').innerHTML = headHTML(s, list.indexOf(s) + 1);
+    card.querySelector('.src-head').innerHTML = headHTML(s, currentOrder().order.indexOf(card.dataset.srckey) + 1);
     if (wasOpen) card.querySelector('.ep-menu').hidden = false;
   }
+  changed();
 }
 
 detailEl.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || !t.closest('.set-page')) return;
-  const add = t.closest('[data-set-addsrc]');
-  if (add) { e.preventDefault(); e.stopImmediatePropagation(); addSource(add.dataset.setAddsrc); return; }
   const card = t.closest('.src-card');
   if (!t.closest('.ep-menu-wrap')) closeMenus();
   if (!card) return;
+  const key = card.dataset.srckey;
+  if (t.closest('[data-src-up]')) { e.preventDefault(); closeMenus(); if (step(key, -1)) focusHandle(key); return; }
+  if (t.closest('[data-src-down]')) { e.preventDefault(); closeMenus(); if (step(key, 1)) focusHandle(key); return; }
   const id = card.dataset.srcid;
+  if (!id) return; // ligne de la médiathèque : ses actions sont dans settings-media.js
   const menu = t.closest('[data-src-menu]');
   if (menu) {
     e.preventDefault();
@@ -489,6 +602,7 @@ detailEl.addEventListener('click', (e) => {
     if (s.open) { const inp = card.querySelector('[data-sf]'); if (inp) inp.focus(); }
     return;
   }
+  if (t.closest('[data-src-enabled]')) { e.preventDefault(); const s = list.find((x) => x.id === id); if (s) toggleEnabled(id, !s.enabled); return; }
   if (t.closest('[data-src-toggle]')) {
     e.preventDefault();
     closeMenus();
@@ -504,26 +618,25 @@ detailEl.addEventListener('click', (e) => {
     info.delete(id);
     safety.delete(id);
     renderSources();
-    toast(tr('Source retirée : {v} (enregistre pour valider)', { v: (s.name || tr('sans nom')) }));
-    return;
+    changed();
+    toast(tr('Source retirée : {v}', { v: (s.name || tr('sans nom')) }));
   }
-  if (t.closest('[data-src-up]')) { e.preventDefault(); const i = list.findIndex((x) => x.id === id); if (move(id, i - 1)) focusHandle(id, '[data-src-up]'); return; }
-  if (t.closest('[data-src-down]')) { e.preventDefault(); const i = list.findIndex((x) => x.id === id); if (move(id, i + 1)) focusHandle(id, '[data-src-down]'); }
 }, true);
 
 detailEl.addEventListener('change', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || !t.closest('.src-card')) return;
   const card = t.closest('.src-card');
-  if (t.matches('[data-src-enabled]')) { toggleEnabled(card.dataset.srcid, t.checked); return; }
   if (t.matches('[data-addon-cat-home]')) { const s = list.find((x) => x.id === card.dataset.srcid); setCatalogHome(t, s ? normalizeManifestUrl(s.url) : ''); return; }
   if (t.matches('[data-sf="url"]')) {
     const s = list.find((x) => x.id === card.dataset.srcid);
     const https = toHttpsUrl(t.value);
     if (https !== t.value) t.value = https; // stremio:// → https://
-    syncFromDom();
-    if (s) loadInfo(s).then(() => { const n = card.querySelector('[data-sf="name"]'); if (n && s.name) n.value = s.name; });
+    renderSources(); // nouvelle adresse : nouvelle clé de la ligne dans l'ordre unique
+    if (s) loadInfo(s).then(() => { const n = card.querySelector('[data-sf="name"]'); if (n && s.name) n.value = s.name; changed(); });
+    return;
   }
+  if (t.matches('[data-sf]')) { syncFromDom(); changed(); }
 });
 
 // Clavier sur la poignée : flèches haut / bas déplacent la source.
@@ -532,9 +645,8 @@ detailEl.addEventListener('keydown', (e) => {
   if (!h || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
   e.preventDefault();
   e.stopPropagation();
-  const id = h.closest('.src-card').dataset.srcid;
-  const i = list.findIndex((x) => x.id === id);
-  if (move(id, i + (e.key === 'ArrowUp' ? -1 : 1))) focusHandle(id, '[data-src-handle]');
+  const key = h.closest('.src-card').dataset.srckey;
+  if (step(key, e.key === 'ArrowUp' ? -1 : 1)) focusHandle(key);
 });
 
 document.addEventListener('keydown', (e) => {

@@ -26,6 +26,8 @@ export interface MediaServer {
   overrides?: Record<string, string>;
   enabled: boolean;
   addedAt: number;
+  /** Rangé sous une extension dans Réglages > Sources : ses fichiers passent après ceux des extensions. */
+  afterAddons?: boolean;
 }
 
 /** Fichier vidéo d'un serveur. `ref` : ce qu'il faut pour construire son adresse (clé de partie Plex, identifiants Jellyfin, chemin relatif d'un dossier). */
