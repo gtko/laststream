@@ -224,10 +224,11 @@ body.kid-mode .btn, body.kid-mode .pill { border-radius: 999px; }
 /* LAST-162 : ••• et ✕ sont de vrais <button> à zone cliquable de 44 px ; le disque visible (28 px) et la pastille (34 x 24 px) sont dessinés par ::before, la mise en page ne bouge pas. */
 .card[role="button"] { cursor: pointer; color: inherit; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .t-more, .t-remove { position: absolute; z-index: 3; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; display: grid; place-items: center; color: var(--text); opacity: 0; transition: opacity 0.15s; cursor: pointer; }
-.t-more { top: 0; right: 3px; font-size: 11px; letter-spacing: 0.1em; }
+.t-more { top: 0; right: 3px; }
+.t-more svg { width: 18px; height: 18px; }
 .t-remove { top: 0; left: 0; }
 .t-more::before, .t-remove::before { content: ""; position: absolute; z-index: -1; background: rgba(var(--bg-rgb), 0.8); border: 1px solid rgba(var(--ink-rgb), 0.28); transition: background-color 0.15s; }
-.t-more::before { top: 8px; bottom: 12px; left: 5px; right: 5px; border-radius: 999px; }
+.t-more::before { top: 10px; bottom: 10px; left: 5px; right: 5px; border-radius: 999px; }
 .t-remove::before { top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%; }
 .t-remove svg { width: 14px; height: 14px; }
 .t-remove:hover::before { background: var(--accent); }
