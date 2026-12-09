@@ -1170,7 +1170,7 @@
   "src/player/markbar.ts",
   "src/player/notesView.ts",
   "src/player/panels.ts",
-  "src/player/sessionKaraoke.js",
+  "src/player/sessionKaraoke.ts",
   "src/player/sessionTick.ts",
   "src/player/ui.js",
   "src/ui/account-delete.js",
@@ -2025,7 +2025,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Autre version des sous-titres choisie, calée sur les voix ({label}){extra}": [
-  "src/player/sessionKaraoke.js"
+  "src/player/sessionKaraoke.ts"
  ],
  "Autres": [
   "src/data/adminModel.ts",
@@ -2446,7 +2446,7 @@
   "src/player/sessionTracks.ts"
  ],
  "Calé automatiquement sur les voix : {sign}{v} s{v2}.": [
-  "src/player/sessionKaraoke.js"
+  "src/player/sessionKaraoke.ts"
  ],
  "Calé sur {name}": [
   "src/player/sessionSocial.js"
@@ -14610,7 +14610,7 @@
   "src/ui/settings.js"
  ],
  "Sous-titres recalés sur les voix ({sign}{v} s)": [
-  "src/player/sessionKaraoke.js"
+  "src/player/sessionKaraoke.ts"
  ],
  "Sous-titres {subLang} activés": [
   "src/player/langPolicy.ts"
@@ -15028,10 +15028,10 @@
   "src/ui/syncTrakt.js"
  ],
  "Synchro automatique : pas assez nette sur ce passage. « Synchroniser automatiquement » réessaie sur une scène plus parlée.": [
-  "src/player/sessionKaraoke.js"
+  "src/player/sessionKaraoke.ts"
  ],
  "Synchro automatique impossible : le son de ce fichier ne peut pas être lu à l'avance.": [
-  "src/player/sessionKaraoke.js"
+  "src/player/sessionKaraoke.ts"
  ],
  "Synchro de l’historique, de « À regarder plus tard » et de la lecture en cours.": [
   "src/ui/syncTrakt.js"
@@ -17774,7 +17774,7 @@
   "src/ui/syncTrakt.js"
  ],
  "et vitesse corrigée": [
-  "src/player/sessionKaraoke.js",
+  "src/player/sessionKaraoke.ts",
   "src/player/sessionTracks.ts"
  ],
  "et {more} autre": [

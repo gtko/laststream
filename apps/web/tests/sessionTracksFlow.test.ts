@@ -21,7 +21,7 @@ vi.mock('../src/player/sessionState', async (orig) => ({
 vi.mock('../src/player/sessionPlay', () => ({ playView: vi.fn() }));
 vi.mock('../src/player/sessionFailover', () => ({ localFailure: vi.fn() }));
 vi.mock('../src/player/sessionTick', () => ({ nudgeTick: vi.fn() }));
-vi.mock('../src/player/sessionKaraoke.js', () => ({ audioSyncNow: vi.fn(async () => h.audioSync) }));
+vi.mock('../src/player/sessionKaraoke', () => ({ audioSyncNow: vi.fn(async () => h.audioSync) }));
 vi.mock('../src/player/server', async (orig) => ({ ...(await orig<object>()), serverAlive: async () => false }));
 vi.mock('../src/player/extsubs', async (orig) => ({ ...(await orig<object>()), fetchExternalSubtitles: vi.fn(async () => h.external) }));
 vi.mock('../src/player/audiolevel', () => ({ levelProbeSupported: () => h.supported, createLevelProbe: () => h.probe }));
