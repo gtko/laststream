@@ -226,7 +226,7 @@ describe('panneaux Sources et Épisodes du lecteur natif', () => {
       release: 'Film.2160p.REMUX.mkv', releaseGroup: 'GRP', status: 'cached', statusLabel: 'En cache', provider: 'AllDebrid',
       origins: ['Torrentio', 'Comet'], copies: 2,
     });
-    expect(s.langs).toEqual([{ label: 'VF', verified: true }, { label: 'VO', verified: false }]);
+    expect(s!.langs).toEqual([{ label: 'VF', verified: true }, { label: 'VO', verified: false }]);
     // Sans détail, la source part dans la forme historique : aucun champ vide ni `undefined` sur le fil (JSON).
     const [plain] = toNativeSources([{ index: 1, group: 'other', playable: true, sizeLabel: '', bitrateLabel: '' }], null, () => 'x', () => '');
     expect(JSON.parse(JSON.stringify(plain))).toStrictEqual({ id: '1', label: 'x', detail: '', current: false, group: 'Autres' });

@@ -69,8 +69,8 @@ describe('préchargement des modèles pendant la lecture', () => {
     expect(prepare).toHaveBeenCalledTimes(1);
     // Tout le casting, puis les premiers rôles avec leurs autres images (portraits, images du titre) : prêts pour la pause.
     await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(2), { timeout: 5000 });
-    expect(warm.mock.calls[0][0]).toEqual(CAST);
-    expect(warm.mock.calls[1][0]).toEqual([expect.objectContaining({ id: 1, photos: expect.any(Array), stills: expect.any(Array) })]);
+    expect(warm.mock.calls[0]![0]).toEqual(CAST);
+    expect(warm.mock.calls[1]![0]).toEqual([expect.objectContaining({ id: 1, photos: expect.any(Array), stills: expect.any(Array) })]);
     Object.assign(S, { P: null });
   });
 });
@@ -133,7 +133,7 @@ describe('saut dans la barre pendant la pause', () => {
     await after(1100, 1);
     st.time = 200;
     emit();
-    expect(opened[0].close).toHaveBeenCalled();
+    expect(opened[0]!.close).toHaveBeenCalled();
     await after(1100, 2);
     vi.useRealTimers();
     Object.assign(S, { P: null, who: null });

@@ -61,7 +61,7 @@ function serve(overrides: Record<string, () => unknown> = {}) {
     if (overrides[path]) return overrides[path]();
     if (path === '/avatars/catalog.json') return reply(RAW_CATALOG);
     const m = /^\/avatars\/c\/([a-z0-9-]+)\.json$/.exec(path);
-    if (m && CHARACTERS[m[1]]) return reply({ id: m[1], characters: CHARACTERS[m[1]] });
+    if (m && CHARACTERS[m[1]!]) return reply({ id: m[1], characters: CHARACTERS[m[1]!] });
     return reply({ error: 'not_found' }, 404);
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -129,12 +129,12 @@ describe('catalogue', () => {
   it('charge /avatars/catalog.json, normalise et garde les « featured » valides', async () => {
     const fetchMock = serve();
     const cat = await loadCatalog();
-    expect(fetchMock.mock.calls[0][0]).toBe(BASE + '/avatars/catalog.json');
+    expect(fetchMock.mock.calls[0]![0]).toBe(BASE + '/avatars/catalog.json');
     expect(cat.version).toBe('2026-10-20');
     expect(cat.families.map((f) => f.id)).toEqual(['games', 'heroes', 'disney']);
     expect(cat.collections).toHaveLength(5);
     expect(cat.collections[0]).toMatchObject({ id: 'pokemon-officiel', group: 'pokemon', style: 'Artwork officiel', kid: true });
-    expect(cat.collections[2].group).toBeUndefined();
+    expect(cat.collections[2]!.group).toBeUndefined();
     expect(cat.featured).toEqual(['col:pokemon-officiel:pikachu', 'col:marvel-heros:iron-man']);
   });
 
@@ -210,10 +210,10 @@ describe('regroupement et profil enfant', () => {
     const groups = groupCollections(catalog());
     expect(groups.map((g) => g.id)).toEqual(['pokemon', 'marvel-heros', 'disney-classiques', 'mario-amiibo']);
     const pokemon = groups[0];
-    expect(pokemon.name).toBe('Pokémon');
-    expect(pokemon.family).toBe('games');
-    expect(pokemon.styles.map((s) => s.style)).toEqual(['Artwork officiel', 'HOME 3D']);
-    expect(groups[1].styles.map((s) => s.id)).toEqual(['marvel-heros']);
+    expect(pokemon!.name).toBe('Pokémon');
+    expect(pokemon!.family).toBe('games');
+    expect(pokemon!.styles.map((s) => s.style)).toEqual(['Artwork officiel', 'HOME 3D']);
+    expect(groups[1]!.styles.map((s) => s.id)).toEqual(['marvel-heros']);
   });
 
   it('kidCollections ne garde que les collections enfant', () => {
@@ -315,7 +315,7 @@ describe('recherche', () => {
   it('personnages : au plus 6 chargements simultanés', async () => {
     const cat = catalog();
     const ids = Array.from({ length: 10 }, (_, i) => 'serie-' + i);
-    cat.collections = ids.map((id) => ({ ...cat.collections[2], id, name: 'Série ' + id, aliases: [], previews: [] }));
+    cat.collections = ids.map((id) => ({ ...cat.collections[2]!, id, name: 'Série ' + id, aliases: [], previews: [] }));
     let inFlight = 0;
     let peak = 0;
     const fetchMock = vi.fn(async (url: string) => {

@@ -46,7 +46,7 @@ describe('createDownloadHttp : transport selon la plateforme (LAST-182)', () => 
     const bridge = fakeBridge();
     const res = await createDownloadHttp('shell', { fetchImpl: fetchSpy, shell: bridge })(req(DEBRID_LINK));
     expect(bridge).toHaveBeenCalledTimes(1);
-    expect(bridge.mock.calls[0][0].url).toBe(DEBRID_LINK);
+    expect(bridge.mock.calls[0]![0].url).toBe(DEBRID_LINK);
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(res.status).toBe(206);
   });
@@ -56,7 +56,7 @@ describe('createDownloadHttp : transport selon la plateforme (LAST-182)', () => 
     const bridge = fakeBridge();
     const res = await createDownloadHttp('shell', { fetchImpl: fetchSpy, shell: bridge })(req(ADDON_LINK));
     expect(bridge).toHaveBeenCalledTimes(1);
-    expect(bridge.mock.calls[0][0].url).toBe(ADDON_LINK);
+    expect(bridge.mock.calls[0]![0].url).toBe(ADDON_LINK);
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(res.status).toBe(206);
   });

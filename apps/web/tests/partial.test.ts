@@ -22,9 +22,9 @@ function fakeAddon(steps: Array<{ streams: unknown[]; pending?: string[] }>) {
     if (url.includes('/lt/streams/status/')) {
       const next = steps[Math.min(i + 1, steps.length - 1)];
       i = Math.min(i + 1, steps.length - 1);
-      return new Response(JSON.stringify({ pending: next.pending ?? [], count: next.streams.length }), { status: 200 });
+      return new Response(JSON.stringify({ pending: next!.pending ?? [], count: next!.streams.length }), { status: 200 });
     }
-    return new Response(JSON.stringify({ streams: step.streams, ...(step.pending ? { pending: step.pending } : {}) }), { status: 200 });
+    return new Response(JSON.stringify({ streams: step!.streams, ...(step!.pending ? { pending: step!.pending } : {}) }), { status: 200 });
   }));
   return calls;
 }

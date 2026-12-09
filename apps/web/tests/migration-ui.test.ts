@@ -63,7 +63,7 @@ describe('carte de migration', () => {
     expect(q('[data-mg-run]').textContent).toBe('Importer 4 éléments');
     expect(q<HTMLInputElement>('[data-mg-addons-on]').checked).toBe(false);
     // Décocher « À voir » : la liste n'est pas importée.
-    cats[1].click();
+    cats[1]!.click();
     expect(q('[data-mg-run]').textContent).toBe('Importer 2 éléments');
     click('[data-mg-run]');
     await settle(20);

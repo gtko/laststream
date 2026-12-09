@@ -20,7 +20,7 @@ describe('résolveur de titre', () => {
     const storage = memoryStorage();
     const fetchMeta = vi.fn<MetaFetcher>(async () => ({ name: 'The Bear', poster_path: '/b.jpg' }));
     expect(await createTitleResolver(fetchMeta, { storage })('tv', 136315)).toEqual({ name: 'The Bear', poster_path: '/b.jpg' });
-    expect(JSON.parse(storage.data[TITLE_CACHE_KEY])['tv:136315']).toEqual({ t: 'The Bear', p: '/b.jpg' });
+    expect(JSON.parse(storage.data[TITLE_CACHE_KEY]!)['tv:136315']).toEqual({ t: 'The Bear', p: '/b.jpg' });
     const again = vi.fn<MetaFetcher>();
     expect(await createTitleResolver(again, { storage })('tv', 136315)).toEqual({ title: 'The Bear', poster_path: '/b.jpg' });
     expect(again).not.toHaveBeenCalled();
@@ -38,7 +38,7 @@ describe('résolveur de titre', () => {
     const storage = memoryStorage();
     const r = createTitleResolver(async (_k, id) => ({ title: 'T' + id }), { storage, max: 2 });
     await r('movie', 1); await r('movie', 2); await r('movie', 3);
-    expect(Object.keys(JSON.parse(storage.data[TITLE_CACHE_KEY]))).toEqual(['movie:2', 'movie:3']);
+    expect(Object.keys(JSON.parse(storage.data[TITLE_CACHE_KEY]!))).toEqual(['movie:2', 'movie:3']);
     const bad = memoryStorage({ [TITLE_CACHE_KEY]: '{pas du json' });
     expect(await createTitleResolver(async () => ({ title: 'X' }), { storage: bad })('movie', 9)).toEqual({ title: 'X' });
     expect(await createTitleResolver(async () => ({ title: 'Y' }), { storage: null })('movie', 9)).toEqual({ title: 'Y' });

@@ -36,7 +36,7 @@ describe('fiche d’un titre en fenêtre sur le film', () => {
   it('s’ouvre par-dessus sans quitter le film ni le panneau, et se remplit', async () => {
     const { root, h, view } = setup();
     await flush();
-    root.querySelectorAll<HTMLButtonElement>('.lp-who-work')[1].click();
+    root.querySelectorAll<HTMLButtonElement>('.lp-who-work')[1]!.click();
     expect(h.title).not.toHaveBeenCalled();
     expect(view.open).toBe(true);
     const sheet = root.querySelector<HTMLElement>('.lp-who-sheet')!;
@@ -56,7 +56,7 @@ describe('fiche d’un titre en fenêtre sur le film', () => {
     const { root, view } = setup();
     await flush();
     const go = root.querySelectorAll<HTMLButtonElement>('.lp-who-work')[1];
-    go.click();
+    go!.click();
     expect(view.key(new KeyboardEvent('keydown', { key: 'Backspace' }))).toBe(true);
     expect(root.querySelector('.lp-who-sheet')).toBeNull();
     expect(view.open).toBe(true);
@@ -66,7 +66,7 @@ describe('fiche d’un titre en fenêtre sur le film', () => {
   it('les touches du lecteur ne passent pas sous la fenêtre ; les flèches vont d’un bouton à l’autre', async () => {
     const { root, view } = setup();
     await flush();
-    root.querySelectorAll<HTMLButtonElement>('.lp-who-work')[1].click();
+    root.querySelectorAll<HTMLButtonElement>('.lp-who-work')[1]!.click();
     const btns = root.querySelectorAll<HTMLButtonElement>('.lp-who-sheet button');
     expect(document.activeElement).toBe(btns[0]);
     expect(view.key(new KeyboardEvent('keydown', { key: ' ' }))).toBe(true);
@@ -77,10 +77,10 @@ describe('fiche d’un titre en fenêtre sur le film', () => {
   it('« Voir la fiche complète » ouvre la page du titre ; « plus tard » suit la ligne de la filmographie', async () => {
     const { root, h, view } = setup();
     await flush();
-    root.querySelectorAll<HTMLButtonElement>('.lp-who-work')[1].click();
+    root.querySelectorAll<HTMLButtonElement>('.lp-who-work')[1]!.click();
     root.querySelector<HTMLButtonElement>('.lp-who-sheet-later')!.click();
     expect(h.later.toggle).toHaveBeenCalledWith(expect.objectContaining({ key: 'movie:8' }));
-    expect(root.querySelectorAll<HTMLButtonElement>('.lp-who-later')[0].getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelectorAll<HTMLButtonElement>('.lp-who-later')[0]!.getAttribute('aria-pressed')).toBe('true');
     [...root.querySelectorAll<HTMLButtonElement>('.lp-who-sheet button')].find((b) => b.textContent === 'Voir la fiche complète')!.click();
     expect(h.title).toHaveBeenCalledWith('movie:8');
     expect(view.open).toBe(false);
@@ -89,7 +89,7 @@ describe('fiche d’un titre en fenêtre sur le film', () => {
   it('fiche injoignable : message à la place du résumé, la fenêtre reste utilisable', async () => {
     const { root } = setup(vi.fn(async () => { throw new Error('x'); }));
     await flush();
-    root.querySelectorAll<HTMLButtonElement>('.lp-who-work')[1].click();
+    root.querySelectorAll<HTMLButtonElement>('.lp-who-work')[1]!.click();
     await flush();
     expect(root.querySelector('.lp-who-sheet-text')!.textContent).toBe('Impossible de charger la fiche pour l’instant.');
   });

@@ -108,7 +108,7 @@ describe('format stocké hero:<famille>:<graine>', () => {
       expect(tiles.slice(0, 48).every((t) => t.value.startsWith('hero:' + fam + ':'))).toBe(true);
       expect(new Set(tiles.map((t) => t.value)).size).toBe(tiles.length);
     }
-    expect(tabTiles('heroes', 'Zélie', 'vilains')[0].value).toBe('hero:vilains:Zelie');
+    expect(tabTiles('heroes', 'Zélie', 'vilains')[0]!.value).toBe('hero:vilains:Zelie');
     expect(tabTiles('heroes').map((t) => t.value)).toEqual(tabTiles('heroes').map((t) => t.value));
   });
 });

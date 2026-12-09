@@ -29,7 +29,7 @@ describe('défilement infini', () => {
       load: (page: number) => new Promise((resolve) => { seen.push(page); resolvers.push(resolve); }),
     });
     expect(host.querySelectorAll('[data-inf-sk]')).toHaveLength(2); // squelettes pendant le chargement
-    resolvers[0]({ html: '<i class="item"></i><i class="item"></i>', done: false });
+    resolvers[0]!({ html: '<i class="item"></i><i class="item"></i>', done: false });
     await list.ready;
     expect(host.querySelectorAll('.item')).toHaveLength(2);
     expect(host.querySelectorAll('[data-inf-sk]')).toHaveLength(0);
@@ -38,7 +38,7 @@ describe('défilement infini', () => {
     fire!();
     fire!(); // un second déclenchement pendant le chargement n'en lance pas un autre
     expect(seen).toEqual([1, 2]);
-    resolvers[1]({ html: '<i class="item"></i>', done: true });
+    resolvers[1]!({ html: '<i class="item"></i>', done: true });
     await tick();
     expect(host.querySelectorAll('.item')).toHaveLength(3);
     expect(document.querySelector('.inf-end')!.hasAttribute('hidden')).toBe(false);

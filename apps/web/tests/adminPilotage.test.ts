@@ -129,20 +129,20 @@ describe('tuiles de santé', () => {
     const tiles = $$('.adm-health-t');
     expect(tiles).toHaveLength(5);
     expect(tiles.map((t) => t.querySelector('.adm-health-n')!.textContent)).toEqual(['API Worker', 'Base comptes', 'Cache KV', 'Addons amont', 'Cron TV']);
-    expect(tiles[0].textContent).toContain('182 ms');
-    expect(tiles[0].textContent).toContain('p95 · 0,4 % 5xx');
-    expect(tiles[0].classList.contains('is-ok')).toBe(true);
-    expect(tiles[3].classList.contains('is-warn')).toBe(true);
-    expect(tiles[3].textContent).toContain('5 / 6');
-    expect(tiles[3].querySelector('.adm-health-st')!.textContent).toBe('Dégradé');
+    expect(tiles[0]!.textContent).toContain('182 ms');
+    expect(tiles[0]!.textContent).toContain('p95 · 0,4 % 5xx');
+    expect(tiles[0]!.classList.contains('is-ok')).toBe(true);
+    expect(tiles[3]!.classList.contains('is-warn')).toBe(true);
+    expect(tiles[3]!.textContent).toContain('5 / 6');
+    expect(tiles[3]!.querySelector('.adm-health-st')!.textContent).toBe('Dégradé');
   });
 
   it('service absent du rapport : tuile « Inconnu », valeur « — », aucune valeur inventée', async () => {
     await openSection('overview', { '/admin/status': () => ({ status: 'ok', services: [{ id: 'api', status: 'ok', value: '90 ms', detail: '' }] }) });
     const kv = $$('.adm-health-t')[2];
-    expect(kv.querySelector('.adm-health-v')!.textContent).toBe('—');
-    expect(kv.querySelector('.adm-health-st')!.textContent).toBe('Inconnu');
-    expect(kv.classList.contains('is-neutral')).toBe(true);
+    expect(kv!.querySelector('.adm-health-v')!.textContent).toBe('—');
+    expect(kv!.querySelector('.adm-health-st')!.textContent).toBe('Inconnu');
+    expect(kv!.classList.contains('is-neutral')).toBe(true);
   });
 
   it('pastille dégradée en ambre ; si l’état du serveur est indisponible, « Inconnu » et les autres blocs restent affichés', async () => {
@@ -152,7 +152,7 @@ describe('tuiles de santé', () => {
     });
     expect($('[data-adm-status]')!.textContent).toBe('Inconnu');
     expect($('.adm-health-wrap .adm-error')).not.toBeNull();
-    expect($$('.adm-kpi')[0].querySelector('.adm-kpi-v')!.textContent).toBe('42');
+    expect($$('.adm-kpi')[0]!.querySelector('.adm-kpi-v')!.textContent).toBe('42');
     expect($('[data-adm-status]')!.classList.contains('is-warn')).toBe(false);
 
     stub({ '/admin/status': () => ({ status: 'degraded', services: [] }) });
@@ -252,8 +252,8 @@ describe('En direct', () => {
     expect(counts).toEqual(['12', '7', '2']);
     const rows = $$('.adm-feed li');
     expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toContain('marine');
-    expect(rows[0].textContent).toContain('a lancé une watch party (4 personnes)');
+    expect(rows[0]!.textContent).toContain('marine');
+    expect(rows[0]!.textContent).toContain('a lancé une watch party (4 personnes)');
   });
 
   it('flux vide : « Aucun événement récent. »', async () => {
@@ -433,7 +433,7 @@ describe('fonctions pures du centre de contrôle', () => {
     const mk = (key: string, severity: string) => ({ key, kind: 'quota', severity, title: key, detail: '', at: null, action: { label: 'x', route: '#/admin/system' } }) as any;
     const groups = M.inboxGroups([mk('a', 'info'), mk('b', 'critical'), mk('c', 'bizarre')]);
     expect(groups.map((g) => g.id)).toEqual(['critical', 'info']);
-    expect(groups[1].items.map((i) => i.key)).toEqual(['a', 'c']);
+    expect(groups[1]!.items.map((i) => i.key)).toEqual(['a', 'c']);
     const inbox = { items: [mk('a', 'info'), mk('b', 'critical')], total: 5 };
     expect(M.inboxWithout(inbox, 'b')).toEqual({ items: [mk('a', 'info')], total: 4 });
     expect(M.inboxWithout(inbox, 'zzz')).toEqual(inbox);
@@ -451,7 +451,7 @@ describe('fonctions pures du centre de contrôle', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ label: 'inscription', target: '' });
     expect(M.feedRows(null)).toEqual([]);
-    expect(M.feedRows([{ at: 'x', kind: 'audit', label: 'y', target: 'lucas' }])[0].at).toBe('—');
+    expect(M.feedRows([{ at: 'x', kind: 'audit', label: 'y', target: 'lucas' }])[0]!.at).toBe('—');
   });
 
   it('libellés des sections du registre inchangés (Pilotage en tête)', () => {
@@ -468,10 +468,10 @@ describe('tableau de bord : ligne du bas des tuiles et mini-courbes', () => {
       ] }),
     });
     const tiles = $$('.adm-health-t');
-    expect(tiles[0].querySelector('.adm-health-st')!.textContent).toBe('Opérationnel');
-    expect(tiles[0].textContent!.split('Opérationnel').length - 1).toBe(1);
-    expect(tiles[0].querySelector('.adm-health-s')).toBeNull();
-    expect(tiles[1].querySelector('.adm-health-s')).toBeNull();
+    expect(tiles[0]!.querySelector('.adm-health-st')!.textContent).toBe('Opérationnel');
+    expect(tiles[0]!.textContent!.split('Opérationnel').length - 1).toBe(1);
+    expect(tiles[0]!.querySelector('.adm-health-s')).toBeNull();
+    expect(tiles[1]!.querySelector('.adm-health-s')).toBeNull();
   });
 
   it('mini-courbes : une par KPI qui a une série (requêtes, 5xx, p95), aucune sans série', async () => {

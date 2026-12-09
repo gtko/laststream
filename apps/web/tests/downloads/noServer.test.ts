@@ -35,7 +35,7 @@ function memoryStore(): DownloadStore & { files: Map<string, number[]> } {
           return b.length;
         },
         async write(offset, chunk) {
-          for (let i = 0; i < chunk.byteLength; i += 1) b[offset + i] = chunk[i];
+          for (let i = 0; i < chunk.byteLength; i += 1) b[offset + i] = chunk[i]!;
         },
         async truncate(len) {
           b.length = len;

@@ -151,7 +151,7 @@ describe('sonde Range d’un octet (CORS)', () => {
   it('206 : plage lisible ; le fetch reçoit Range bytes=0-0', async () => {
     const f = vi.fn().mockResolvedValue(res(206));
     expect(await probeRange('https://h/f', f as unknown as typeof fetch)).toBe('ok');
-    expect(f.mock.calls[0][1].headers).toEqual({ Range: 'bytes=0-0' });
+    expect(f.mock.calls[0]![1].headers).toEqual({ Range: 'bytes=0-0' });
   });
 
   it('TypeError du fetch (refus CORS) : denied', async () => {
@@ -246,7 +246,7 @@ describe('sélecteur de sources en mode web : badge et priorité', () => {
     expect(rec2.view.index).toBe(1); // le DTS 1080p mieux noté ne passe pas devant l’E-AC-3
     expect(rec2.reason).toContain('son décodé par l’app');
     // Seule une source DTS : elle est recommandée à défaut.
-    const solo = withWebPlayback(toSourceViews([list[0]]), caps, { appAudio: true });
+    const solo = withWebPlayback(toSourceViews([list[0]!]), caps, { appAudio: true });
     expect(recommend(solo, 100_000, 'fr', { preferDirect: true })!.view.index).toBe(0);
   });
 });

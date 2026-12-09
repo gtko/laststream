@@ -36,7 +36,7 @@ describe('résultats de genre banni dans la recherche', () => {
     expect(idsOf(ranked)[0]).toBe(1); // le classement seul le met en tête
     const { keep, banned } = splitBanned(ranked, isBanned);
     const ordered = [...keep, ...banned];
-    expect(isBanned(ordered[0])).toBe(false);
+    expect(isBanned(ordered[0]!)).toBe(false);
     expect(idsOf(ordered)).toEqual([2, 1]);
   });
 

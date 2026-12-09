@@ -120,9 +120,9 @@ describe('calcul de tranche au repos du navigateur', () => {
     const run = vi.fn();
     const cancel = idleSchedule(run);
     expect(requested).toHaveLength(1);
-    expect(requested[0].timeout).toBe(IDLE_TIMEOUT_MS);
+    expect(requested[0]!.timeout).toBe(IDLE_TIMEOUT_MS);
     expect(run).not.toHaveBeenCalled();
-    requested[0].run();
+    requested[0]!.run();
     expect(run).toHaveBeenCalledTimes(1);
     cancel();
     expect(cancelled).toEqual([7]);
@@ -155,7 +155,7 @@ describe('calcul de tranche au repos du navigateur', () => {
     await tick();
     expect(schedule).toHaveBeenCalledTimes(1);
     expect(probe.created).toBe(0);
-    slots[0]();
+    slots[0]!();
     expect((await pending).status).toBe(200);
     expect(probe.created).toBe(1);
   });
@@ -231,7 +231,7 @@ describe('annulation sans reste', () => {
     ctl.abort();
     expect(cancelled).toHaveBeenCalledTimes(1);
     expect((await pending).status).toBe(499);
-    slots[0]();
+    slots[0]!();
     await tick();
     expect(probe.created).toBe(0);
   });

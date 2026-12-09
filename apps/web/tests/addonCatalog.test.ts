@@ -343,7 +343,7 @@ describe('fetchCatalogPage', () => {
     const pending = fetchCatalogPage({ manifestUrl: MANIFEST }, TOP, {}, http);
     await vi.advanceTimersByTimeAsync(CATALOG_TIMEOUT_MS);
     await expect(pending).resolves.toEqual({ metas: [], error: 'timeout' });
-    expect(http.mock.calls[0][0].signal?.aborted).toBe(true);
+    expect(http.mock.calls[0]![0].signal?.aborted).toBe(true);
   });
 
   it('adresse d’addon invalide : error invalid, sans appel', async () => {
@@ -358,7 +358,7 @@ describe('fetchCatalogPage', () => {
     const page = await fetchCatalogPage({ manifestUrl: MANIFEST }, TOP, { genre: 'Drame' });
     expect(page.metas.map((m) => m.id)).toEqual(['tt1']);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const url = String(fetchMock.mock.calls[0][0]);
+    const url = String(fetchMock.mock.calls[0]![0]);
     expect(url).toBe(`${BASE}/catalog/movie/top/genre=Drame.json`);
     expect(url).not.toContain('/config/test');
   });

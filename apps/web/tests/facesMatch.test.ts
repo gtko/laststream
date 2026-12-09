@@ -17,17 +17,17 @@ describe('matchFaces', () => {
     const faces: FaceFound[] = [{ box: box(300), descriptor: v(0.92, 0.08, 0) }, { box: box(20), descriptor: v(0.05, 0, 0) }];
     const out = matchFaces(faces, refs);
     expect(out.map((m) => m.person && m.person.name)).toEqual(['Alice', 'Bob']);
-    expect(out[1].distance).toBeLessThan(0.05); // plus proche des deux photos de Bob
+    expect(out[1]!.distance).toBeLessThan(0.05); // plus proche des deux photos de Bob
   });
 
   it('ne nomme personne quand c’est trop loin', () => {
-    const out = matchFaces([{ box: box(0), descriptor: v(0, 0, MAX_DISTANCE + 0.01) }], [refs[0]]);
-    expect(out[0].person).toBeNull();
+    const out = matchFaces([{ box: box(0), descriptor: v(0, 0, MAX_DISTANCE + 0.01) }], [refs[0]!]);
+    expect(out[0]!.person).toBeNull();
   });
 
   it('ne nomme personne quand deux acteurs sont trop proches l’un de l’autre', () => {
     const out = matchFaces([{ box: box(0), descriptor: v(0.45, 0, 0) }], refs);
-    expect(out[0].person).toBeNull();
+    expect(out[0]!.person).toBeNull();
   });
 
   it('un acteur ne nomme qu’un visage : le plus proche', () => {
@@ -36,7 +36,7 @@ describe('matchFaces', () => {
   });
 
   it('sans casting exploitable, aucun nom', () => {
-    expect(matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], [refs[2]])[0].person).toBeNull();
+    expect(matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], [refs[2]!])[0]!.person).toBeNull();
   });
 });
 
@@ -67,15 +67,15 @@ describe('outils', () => {
 describe('candidats et nouvelles règles', () => {
   it('visage incertain : les acteurs ressemblants, du plus proche au moins proche, avec une ressemblance', () => {
     const out = matchFaces([{ box: box(0), descriptor: v(0.45, 0, 0) }], refs);
-    expect(out[0].person).toBeNull();
-    expect(out[0].likely).toBe(false);
-    expect(out[0].candidates.map((c) => c.person.name)).toEqual(['Alice', 'Bob']);
-    expect(out[0].candidates[0].likeness).toBeGreaterThan(out[0].candidates[1].likeness);
+    expect(out[0]!.person).toBeNull();
+    expect(out[0]!.likely).toBe(false);
+    expect(out[0]!.candidates.map((c) => c.person.name)).toEqual(['Alice', 'Bob']);
+    expect(out[0]!.candidates[0]!.likeness).toBeGreaterThan(out[0]!.candidates[1]!.likeness);
   });
 
   it('un peu plus loin mais très nettement devant le suivant : nommé', () => {
     const out = matchFaces([{ box: box(0), descriptor: v(0, 0.58, 0) }], refs);
-    expect(out[0].person && out[0].person.name).toBe('Alice');
+    expect(out[0]!.person && out[0]!.person.name).toBe('Alice');
   });
 
   it('pas sûr mais nettement en tête (74 % contre 53 %) : nom annoncé comme probable', () => {
@@ -85,60 +85,60 @@ describe('candidats et nouvelles règles', () => {
       { person: { id: 4, name: 'Carol', role: '' }, descriptors: [v(0, 0.62, 0)] },
     ];
     const out = matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], three);
-    expect(out[0].person && out[0].person.name).toBe('Alice');
-    expect(out[0].likely).toBe(true);
-    expect(out[0].candidates.map((c) => c.likeness)).toEqual([74, 53, 45]);
+    expect(out[0]!.person && out[0]!.person.name).toBe('Alice');
+    expect(out[0]!.likely).toBe(true);
+    expect(out[0]!.candidates.map((c) => c.likeness)).toEqual([74, 53, 45]);
   });
 
   it('55 % avec 12 points d’avance : nom annoncé comme probable', () => {
     const two: CastRef[] = [{ person: alice, descriptors: [v(0.58, 0, 0)] }, { person: bob, descriptors: [v(-0.628, 0, 0)] }];
     const out = matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], two);
-    expect(out[0].person && out[0].person.name).toBe('Alice');
-    expect(out[0].likely).toBe(true);
-    expect(out[0].candidates.map((c) => c.likeness)).toEqual([55, 43]);
+    expect(out[0]!.person && out[0]!.person.name).toBe('Alice');
+    expect(out[0]!.likely).toBe(true);
+    expect(out[0]!.candidates.map((c) => c.likeness)).toEqual([55, 43]);
   });
 
   it('48 % avec 12 points d’avance (Ryu pris pour un autre) : non identifié', () => {
     const two: CastRef[] = [{ person: alice, descriptors: [v(0.608, 0, 0)] }, { person: bob, descriptors: [v(-0.656, 0, 0)] }];
-    expect(matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], two)[0].person).toBeNull();
+    expect(matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], two)[0]!.person).toBeNull();
   });
 
   it('candidats à moins de 10 points l’un de l’autre : non identifié', () => {
     const two: CastRef[] = [{ person: alice, descriptors: [v(0.58, 0, 0)] }, { person: bob, descriptors: [v(-0.62, 0, 0)] }];
-    expect(matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], two)[0].person).toBeNull();
+    expect(matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], two)[0]!.person).toBeNull();
   });
 
   it('autre prise du même visage (image d’origine) : la plus proche compte', () => {
     const out = matchFaces([{ box: box(0), descriptor: v(0.5, 0.5, 0), alt: [v(0.02, 0, 0)] }], refs);
-    expect(out[0].person && out[0].person.name).toBe('Alice');
-    expect(out[0].prints.length).toBe(2);
+    expect(out[0]!.person && out[0]!.person.name).toBe('Alice');
+    expect(out[0]!.prints.length).toBe(2);
   });
 
   it('nom sûr : pas marqué probable', () => {
     const out = matchFaces([{ box: box(0), descriptor: v(0.05, 0, 0) }], refs);
-    expect(out[0].likely).toBe(false);
+    expect(out[0]!.likely).toBe(false);
   });
 
   it('en tête mais trop faible : non identifié', () => {
     const weak: CastRef[] = [{ person: alice, descriptors: [v(0.65, 0, 0)] }, { person: bob, descriptors: [v(-0.8, 0, 0)] }];
     const out = matchFaces([{ box: box(0), descriptor: v(0, 0, 0) }], weak);
-    expect(out[0].person).toBeNull();
-    expect(out[0].likely).toBe(false);
+    expect(out[0]!.person).toBeNull();
+    expect(out[0]!.likely).toBe(false);
   });
 
   it('un nom sûr passe avant le même nom probable sur un autre visage', () => {
     const two: CastRef[] = [{ person: alice, descriptors: [v(0, 0, 0)] }, { person: bob, descriptors: [v(0.6, 0, 0)] }];
     // Visage de gauche : Alice probable (0,45 contre 0,53), plus proche que le visage de droite, où Alice est sûre (0,5 contre 1,1).
     const out = matchFaces([{ box: box(0), descriptor: v(0.2347, 0.384, 0) }, { box: box(100), descriptor: v(-0.5, 0, 0) }], two);
-    expect(out[1].person && out[1].person.name).toBe('Alice');
-    expect(out[0].person).toBeNull();
-    expect(out[0].likely).toBe(false);
+    expect(out[1]!.person && out[1]!.person.name).toBe('Alice');
+    expect(out[0]!.person).toBeNull();
+    expect(out[0]!.likely).toBe(false);
   });
 
   it('trop loin de tous : ni nom ni candidat', () => {
     const out = matchFaces([{ box: box(0), descriptor: v(0, 0, 3) }], refs);
-    expect(out[0].person).toBeNull();
-    expect(out[0].candidates).toEqual([]);
+    expect(out[0]!.person).toBeNull();
+    expect(out[0]!.candidates).toEqual([]);
   });
 
   it('ressemblance : 100 % très proche, 0 % au-delà de 0,8', () => {
@@ -174,7 +174,7 @@ describe('visage de profil (LAST-1714)', () => {
     const [doubt] = matchFaces([{ box, descriptor: Float32Array.from([0.47, 0.33, 0]), profile: true }], refs);
     expect(doubt).toMatchObject({ person: null, likely: false, candidates: [], profile: true });
     const [sure] = matchFaces([{ box, descriptor: Float32Array.from([0.05, 0, 0]), profile: true }], refs);
-    expect(sure.person).toBe(a);
+    expect(sure!.person).toBe(a);
   });
 });
 
@@ -185,7 +185,7 @@ describe('petits visages des plans larges (LAST-1717)', () => {
     expect(t.length).toBeGreaterThan(1);
     expect(Math.max(...t.map((b) => b.x + b.width))).toBe(1920);
     expect(Math.max(...t.map((b) => b.y + b.height))).toBe(800);
-    expect(t[1].x).toBeLessThan(t[0].x + t[0].width); // chevauchement
+    expect(t[1]!.x).toBeLessThan(t[0]!.x + t[0]!.width); // chevauchement
     expect(tiles(640, 360)).toEqual([]); // petite image : pas de tuiles
   });
   it('reconnaît un même visage vu deux fois', async () => {
@@ -217,7 +217,7 @@ describe('faux visages du décor (LAST-1732)', () => {
       { box: box(200), descriptor: v(0.6, 0.6, 0.6), score: 0.9 },
     ], refs);
     expect(out.map((m) => m.box.x)).toEqual([100, 200]);
-    expect(out[0].person).not.toBeNull();
-    expect(out[1].person).toBeNull();
+    expect(out[0]!.person).not.toBeNull();
+    expect(out[1]!.person).toBeNull();
   });
 });

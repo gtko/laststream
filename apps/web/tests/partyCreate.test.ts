@@ -88,12 +88,12 @@ describe('fenêtre', () => {
     (document.querySelectorAll('.wpc-r')[1] as HTMLElement).click();
     await tick(10);
     const [season, episode] = [...document.querySelectorAll('.wpc-eps select')] as HTMLSelectElement[];
-    expect(season.options.length).toBe(2);
-    season.value = '2';
-    season.dispatchEvent(new Event('change'));
-    expect(episode.options.length).toBe(6);
-    episode.value = '4';
-    episode.dispatchEvent(new Event('change'));
+    expect(season!.options.length).toBe(2);
+    season!.value = '2';
+    season!.dispatchEvent(new Event('change'));
+    expect(episode!.options.length).toBe(6);
+    episode!.value = '4';
+    episode!.dispatchEvent(new Event('change'));
     (document.querySelector('.cvd-foot .is-accent') as HTMLButtonElement).click();
     await tick(10);
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ type: 'tv', id: '90', season: 2, episode: 4 }), null, 'private', expect.anything(), ['f1']);
@@ -113,7 +113,7 @@ describe('fenêtre', () => {
     (document.querySelectorAll('.wpc-r')[1] as HTMLElement).click();
     await tick();
     const [season] = [...document.querySelectorAll('.wpc-eps select')] as HTMLSelectElement[];
-    expect(season.options.length).toBe(2);
+    expect(season!.options.length).toBe(2);
     expect(tmdb.mock.calls.filter((c) => c[0] === 'search/multi').length).toBe(1);
     // Un seul des deux blocs reste dans le DOM (piège de focus).
     expect(document.querySelector('.wpc-search')).toBeNull();

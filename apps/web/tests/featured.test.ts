@@ -121,7 +121,7 @@ function run(now: Date, extra: FeaturedCollectionsOptions = {}) {
 async function sourceOf(id: string): Promise<Source> {
   const folder = await generatedFolder(id, fakeTmdb([]));
   if (!folder) throw new Error(`dossier attendu pour ${id}`);
-  return folder.sources[0];
+  return folder.sources[0]!;
 }
 
 beforeEach(() => {
@@ -269,7 +269,7 @@ describe('En vedette (collections) : dossiers du moteur (generatedFolder)', () =
     ]);
     const crew = await generatedFolder('gen-crew-525', fakeTmdb([]));
     expect(crew?.title).toBe('Christopher Nolan');
-    expect(crew?.sources[0].filters).toEqual({ withCrew: '525' });
+    expect(crew?.sources[0]!.filters).toEqual({ withCrew: '525' });
   });
 
   it('thème, classique et décennie : titres et sources discover', async () => {
@@ -292,7 +292,7 @@ describe('En vedette (collections) : dossiers du moteur (generatedFolder)', () =
 
     const decade = await generatedFolder('gen-decade-1980', fakeTmdb([]));
     expect(decade?.title).toBe('Les années 80');
-    expect(decade?.sources[0].filters).toEqual({ releaseDateGte: '1980-01-01', releaseDateLte: '1989-12-31', voteCountGte: 500 });
+    expect(decade?.sources[0]!.filters).toEqual({ releaseDateGte: '1980-01-01', releaseDateLte: '1989-12-31', voteCountGte: 500 });
   });
 
   it('identifiants invalides ou hors liste : null', async () => {

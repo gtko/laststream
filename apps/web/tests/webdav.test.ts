@@ -47,8 +47,8 @@ describe('WebDAV', () => {
     expect(files).toEqual([{ p: 'Films/Dune (2021).mkv', s: 99 }]);
     expect(Object.keys(nfos)).toEqual(['Films/Dune (2021).nfo']);
     expect(calls.filter((c) => c.method === 'PROPFIND').map((c) => decodeURIComponent(new URL(c.url).pathname))).toEqual([root, root + 'Films/']);
-    expect(calls[0].headers?.Authorization).toBe('Basic ' + btoa('alex:mdp'));
-    expect(calls[0].headers?.Depth).toBe('1');
+    expect(calls[0]!.headers?.Authorization).toBe('Basic ' + btoa('alex:mdp'));
+    expect(calls[0]!.headers?.Depth).toBe('1');
   });
 
   it('refus du partage : message clair', async () => {

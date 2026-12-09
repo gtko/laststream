@@ -104,7 +104,7 @@ describe('panneau de la watch party : lien d’invitation', () => {
     (panelOf().querySelector('[data-wp-invite]') as HTMLElement).click();
     await tick();
     expect(calls).toEqual([{ method: 'POST', path: '/party/r1/invite-link' }]);
-    const copied = clip.writeText.mock.calls[0][0] as string;
+    const copied = clip.writeText.mock.calls[0]![0] as string;
     expect(copied).toMatch(/#\/party\/join\/r1\?t=tok-abcdefgh12$/);
     // Le lien copié est bien un lien invité que la route relit.
     expect(parseJoinHash(copied.slice(copied.indexOf('#')))).toEqual({ roomId: 'r1', token: 'tok-abcdefgh12' });
@@ -146,7 +146,7 @@ describe('panneau de la watch party : lien d’invitation', () => {
     (panelOf().querySelector('[data-wp-copy]') as HTMLElement).click();
     await tick();
     expect(calls).toHaveLength(0);
-    const copied = clip.writeText.mock.calls[0][0] as string;
+    const copied = clip.writeText.mock.calls[0]![0] as string;
     expect(copied).toMatch(/\/#\/party\/r1$/);
     expect(copied).not.toContain('/party/join/');
   });
@@ -226,7 +226,7 @@ describe('création du salon : le créateur copie son lien d’invitation', () =
     await tick();
     expect(calls).toEqual([{ method: 'POST', path: '/party/r1/invite-link' }]);
     expect(clip.writeText).toHaveBeenCalledTimes(1);
-    const copied = clip.writeText.mock.calls[0][0] as string;
+    const copied = clip.writeText.mock.calls[0]![0] as string;
     expect(copied).toMatch(/#\/party\/join\/r1\?t=tok-abcdefgh12$/);
     expect(copied).not.toMatch(/#\/party\/r1$/);
   });
@@ -263,7 +263,7 @@ describe('création du salon : le créateur copie son lien d’invitation', () =
       expect(spy).toHaveBeenCalledTimes(1);
       spy.mockRestore();
       expect(calls).toEqual([{ method: 'POST', path: '/party/r1/invite-link' }]);
-      expect(clip.writeText.mock.calls[0][0]).toMatch(/#\/party\/join\/r1\?t=tok-abcdefgh12$/);
+      expect(clip.writeText.mock.calls[0]![0]).toMatch(/#\/party\/join\/r1\?t=tok-abcdefgh12$/);
     } finally {
       adapterStub = null;
     }

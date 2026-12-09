@@ -185,20 +185,20 @@ describe('page Calendrier : rendu et interactions', () => {
     const cards = $$('.cal-panel .cal-ev');
     expect(cards).toHaveLength(4);
     const ep = cards[0];
-    expect(ep.querySelector('.cal-evk')!.textContent).toBe('Série');
-    expect(ep.querySelector('.cal-evt')!.textContent).toBe('Horizon 9');
-    expect(ep.querySelector('.cal-evs')!.textContent).toBe('S1 É50 · Retour à la base');
-    expect(ep.querySelector('.cal-st')!.textContent).toBe('Ce soir');
-    expect(ep.querySelector('.cal-st')!.classList.contains('hot')).toBe(true);
-    const go = ep.querySelector('.cal-go') as HTMLElement;
+    expect(ep!.querySelector('.cal-evk')!.textContent).toBe('Série');
+    expect(ep!.querySelector('.cal-evt')!.textContent).toBe('Horizon 9');
+    expect(ep!.querySelector('.cal-evs')!.textContent).toBe('S1 É50 · Retour à la base');
+    expect(ep!.querySelector('.cal-st')!.textContent).toBe('Ce soir');
+    expect(ep!.querySelector('.cal-st')!.classList.contains('hot')).toBe(true);
+    const go = ep!.querySelector('.cal-go') as HTMLElement;
     expect(go.textContent).toBe('Ouvrir l’épisode');
     expect([go.dataset.open, go.dataset.openSeason, go.dataset.openEpisode]).toEqual(['tv:1', '1', '50']);
-    expect(ep.querySelector('img')!.getAttribute('src')).toBe('https://image.tmdb.org/t/p/w185/h.jpg');
-    expect(cards[1].querySelector('.cal-go')!.textContent).toBe('Ouvrir la fiche'); // tri par titre : film
-    expect(cards[1].querySelector('.cal-st')!.textContent).toBe('Aujourd’hui');
-    expect(cards[2].querySelector('.cal-evs')!.textContent).toBe('S2 É8'); // titre générique : pas répété
-    expect(cards[2].querySelector('img')).toBeNull();
-    expect(cards[2].querySelector('.cal-th b')!.textContent).toBe('MR');
+    expect(ep!.querySelector('img')!.getAttribute('src')).toBe('https://image.tmdb.org/t/p/w185/h.jpg');
+    expect(cards[1]!.querySelector('.cal-go')!.textContent).toBe('Ouvrir la fiche'); // tri par titre : film
+    expect(cards[1]!.querySelector('.cal-st')!.textContent).toBe('Aujourd’hui');
+    expect(cards[2]!.querySelector('.cal-evs')!.textContent).toBe('S2 É8'); // titre générique : pas répété
+    expect(cards[2]!.querySelector('img')).toBeNull();
+    expect(cards[2]!.querySelector('.cal-th b')!.textContent).toBe('MR');
     expect($$('.cal-panel [data-remindkey]')).toHaveLength(0); // pas de cloche pour aujourd’hui
   });
 
@@ -262,16 +262,16 @@ describe('page Calendrier : rendu et interactions', () => {
     expect($('[data-calmode="agenda"]').getAttribute('aria-pressed')).toBe('true');
     const days = $$('.cal-ag-day');
     expect(days).toHaveLength(3); // 19, 21, 22
-    expect(days[0].classList.contains('is-past')).toBe(true);
-    expect(days[1].classList.contains('is-today')).toBe(true);
-    expect(days[1].querySelector('.cal-dn')!.textContent).toBe('21');
-    expect(days[1].querySelector('.cal-dfull')!.textContent).toBe('mercredi 21 octobre');
-    expect(days[1].querySelector('.cal-now')!.textContent).toBe('Aujourd’hui');
-    expect(days[1].querySelectorAll('.cal-ev')).toHaveLength(4);
+    expect(days[0]!.classList.contains('is-past')).toBe(true);
+    expect(days[1]!.classList.contains('is-today')).toBe(true);
+    expect(days[1]!.querySelector('.cal-dn')!.textContent).toBe('21');
+    expect(days[1]!.querySelector('.cal-dfull')!.textContent).toBe('mercredi 21 octobre');
+    expect(days[1]!.querySelector('.cal-now')!.textContent).toBe('Aujourd’hui');
+    expect(days[1]!.querySelectorAll('.cal-ev')).toHaveLength(4);
     expect(document.querySelectorAll('#cal-body button button')).toHaveLength(0);
-    const hit = days[1].querySelector('.cal-hit') as HTMLElement;
+    const hit = days[1]!.querySelector('.cal-hit') as HTMLElement;
     expect([hit.dataset.open, hit.dataset.openSeason, hit.dataset.openEpisode]).toEqual(['tv:1', '1', '50']);
-    expect(days[2].querySelector('.cal-bell')!.getAttribute('aria-label')).toBe('Me rappeler : Horizon 9');
+    expect(days[2]!.querySelector('.cal-bell')!.getAttribute('aria-label')).toBe('Me rappeler : Horizon 9');
     $('[data-calmode="month"]').click();
     expect($$('.cal-cell')).toHaveLength(31);
   });

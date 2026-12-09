@@ -57,11 +57,11 @@ describe('QR code local', () => {
     expect((n - 17) % 4).toBe(0);
     expect(n).toBeGreaterThanOrEqual(25);
     for (const [cx, cy] of [[3, 3], [n - 4, 3], [3, n - 4]]) {
-      expect(m[cy][cx]).toBe(true); // centre sombre
-      expect(m[cy][cx + 2]).toBe(false); // anneau clair
-      expect(m[cy][cx + 3]).toBe(true); // anneau sombre
+      expect(m[cy!]![cx!]).toBe(true); // centre sombre
+      expect(m[cy!]![cx! + 2]).toBe(false); // anneau clair
+      expect(m[cy!]![cx! + 3]).toBe(true); // anneau sombre
     }
-    expect(m[n - 8][8]).toBe(true); // module sombre fixe
+    expect(m[n - 8]![8]).toBe(true); // module sombre fixe
     expect(m.every((r) => r.length === n)).toBe(true);
   });
 
