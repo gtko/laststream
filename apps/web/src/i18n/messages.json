@@ -3139,7 +3139,7 @@
   "src/ui/socialProfile.js"
  ],
  "Chargement de vidéos plus anciennes…": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/moreVideos.ts"
  ],
  "Chargement des avatars…": [
   "src/ui/avatar-studio.js"
@@ -8925,7 +8925,7 @@
   "src/ui/channels/streaming.js"
  ],
  "Les vidéos plus anciennes n’ont pas pu être chargées.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/moreVideos.ts"
  ],
  "Les visages de ton année": [
   "src/ui/retro.js"
@@ -13439,7 +13439,7 @@
   "src/ui/addonCatalogPage.js",
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/common.js",
-  "src/ui/channels/streaming.js",
+  "src/ui/channels/moreVideos.ts",
   "src/ui/downloadBtn.js",
   "src/ui/downloads.js",
   "src/ui/eveningsPane.js",
@@ -16211,7 +16211,7 @@
   "src/ui/partyjoin.js"
  ],
  "Tu as tout vu : ce sont les plus anciennes vidéos de tes chaînes.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/moreVideos.ts"
  ],
  "Tu as utilisé toutes tes questions à l’IA de ce mois. Elles reviennent le 1er du mois prochain.": [
   "src/player/whoView.ts"
