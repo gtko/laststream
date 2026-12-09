@@ -25,10 +25,15 @@ export const MAX_YT_CHANNELS = 40;
 export const MAX_TW_CHANNELS = 100;
 const YT_CONCURRENCY = 6;
 /** Vidéos gardées par chaîne (le flux en donne 15) et dans la réponse. */
-const PER_CHANNEL = 8;
+const PER_CHANNEL = 15;
 const MAX_VIDEOS = 120;
 const FEED_TTL_MS = 20 * 60e3;
 const FEED_EMPTY_TTL_MS = 5 * 60e3;
+/** Liste « Vidéos » d'une chaîne (100 dernières, page publique) : relue toutes les 6 h. */
+const UPLOADS_TTL_MS = 6 * 3600e3;
+/** Vidéos par page du défilement infini de l'onglet Vidéos. */
+const MORE_PAGE = 48;
+const MAX_OFFSET = 5000;
 const LIVE_TTL_MS = 60e3;
 const RESOLVE_TTL_MS = 7 * 24 * 3600e3;
 const MAX_TEXT = 200;
@@ -380,6 +385,157 @@ export async function channelFeed(ctx: LtContext, yt: string[], tw: string[]): P
   videos.sort((a, b) => b.published.localeCompare(a.published));
   const { lives, twitch } = await live;
   return { videos: videos.slice(0, MAX_VIDEOS), lives, names, twitch, partial };
+}
+
+// ---------- Défilement infini : les vidéos plus anciennes ----------
+
+const AGE_UNITS: [RegExp, number][] = [
+  [/^(sec|second)/, 1e3],
+  [/^(min|minute)/, 60e3],
+  [/^(h|heure|hour)/, 3600e3],
+  [/^(jour|day)/, 86400e3],
+  [/^(semaine|week)/, 7 * 86400e3],
+  [/^(mois|month)/, 30 * 86400e3],
+  [/^(an|year)/, 365 * 86400e3],
+];
+
+/**
+ * Âge en millisecondes d'un texte relatif de YouTube (« il y a 2 semaines », « Diffusé il y a 3 jours », « 5 months ago »),
+ * null s'il ne se lit pas. La page publique ne donne pas de date exacte : l'ordre reste juste à l'unité près.
+ */
+export function relativeAge(label: string): number | null {
+  const m = /(\d+)\s*([a-zA-Zé]+)/.exec(label.replace(/[\u00a0\u202f]/g, ' ').toLowerCase());
+  if (m === null || !/il y a|ago/i.test(label)) return null;
+  const unit = AGE_UNITS.find(([re]) => re.test(m[2] ?? ''));
+  return unit ? Number(m[1]) * unit[1] : null;
+}
+
+/** Nombre de vues d'un libellé entier (« 1 234 vues », « 8 views ») ; null pour un nombre abrégé (« 1,2 k vues »). */
+function viewsOf(label: string): number | null {
+  const m = /^([\d\s\u00a0\u202f.,]+)\s*(vues?|views?)$/i.exec(label.trim());
+  if (m === null) return null;
+  const n = Number((m[1] ?? '').replace(/\D/g, ''));
+  return Number.isFinite(n) ? n : null;
+}
+
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+const at = (v: unknown, ...path: string[]): unknown => path.reduce<unknown>((o, k) => (isRecord(o) ? o[k] : undefined), v);
+
+/** Une vidéo lue dans la page « Vidéos » d'une chaîne (bloc lockupViewModel ou ancien playlistVideoRenderer). */
+interface UploadItem { id: string; title: string; channel: string; age: string; views: string }
+
+function uploadItemOf(key: string, node: unknown): UploadItem | null {
+  if (key === 'lockupViewModel') {
+    if (at(node, 'contentType') !== 'LOCKUP_CONTENT_TYPE_VIDEO') return null;
+    const meta = at(node, 'metadata', 'lockupMetadataViewModel');
+    const rows = at(meta, 'metadata', 'contentMetadataViewModel', 'metadataRows');
+    const parts = (Array.isArray(rows) ? rows : []).flatMap((r) => {
+      const p = at(r, 'metadataParts');
+      return Array.isArray(p) ? p.map((x) => str(at(x, 'accessibilityLabel')) || str(at(x, 'text', 'content'))) : [];
+    });
+    return {
+      id: str(at(node, 'contentId')),
+      title: str(at(meta, 'title', 'content')),
+      channel: parts[0] ?? '',
+      age: parts.find((x) => /il y a|ago/i.test(x)) ?? '',
+      views: parts.find((x) => /vues?$|views?$/i.test(x.trim())) ?? '',
+    };
+  }
+  if (key === 'playlistVideoRenderer') {
+    const info = ytText(at(node, 'videoInfo'));
+    return {
+      id: str(at(node, 'videoId')),
+      title: ytText(at(node, 'title')),
+      channel: ytText(at(node, 'shortBylineText')),
+      age: info.split('•').find((x) => /il y a|ago/i.test(x)) ?? '',
+      views: info.split('•').find((x) => /vues?\s*$|views?\s*$/i.test(x)) ?? '',
+    };
+  }
+  return null;
+}
+
+/**
+ * Vidéos de la page publique « Vidéos » d'une chaîne (liste UULF… : sans les Shorts), les plus récentes d'abord. La date
+ * vient du texte relatif ; chaque vidéo garde une seconde d'écart avec la précédente pour que l'ordre de la chaîne tienne.
+ */
+export function parseYoutubeUploads(html: string, channelId: string, now: number): ChannelVideo[] {
+  const out: ChannelVideo[] = [];
+  const seen = new Set<string>();
+  const walk = (node: unknown, depth: number): void => {
+    if (depth > 60 || out.length >= 100) return;
+    if (Array.isArray(node)) { for (const x of node) walk(x, depth + 1); return; }
+    if (!isRecord(node)) return;
+    for (const [k, v] of Object.entries(node)) {
+      const item = uploadItemOf(k, v);
+      if (item === null) { walk(v, depth + 1); continue; }
+      const age = relativeAge(item.age);
+      if (!YT_VIDEO_ID.test(item.id) || seen.has(item.id) || age === null) continue;
+      seen.add(item.id);
+      out.push({
+        platform: 'yt',
+        id: item.id,
+        title: text(item.title),
+        channelId,
+        channel: text(item.channel, 80),
+        published: new Date(now - age - out.length * 1e3).toISOString(),
+        thumb: `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`,
+        views: viewsOf(item.views),
+      });
+    }
+  };
+  walk(ytInitialData(html), 0);
+  return out;
+}
+
+async function youtubeUploads(ctx: LtContext, id: string): Promise<ChannelVideo[]> {
+  return ctx.state.cache.get(
+    `ch:ytu:${id}`,
+    (v: ChannelVideo[]) => (v.length ? UPLOADS_TTL_MS : FEED_EMPTY_TTL_MS),
+    async () => {
+      const url = 'https://www.youtube.com/playlist?list=UULF' + id.slice(2);
+      const res = await ltRequest(ctx, url, { headers: { cookie: 'SOCS=CAI', 'accept-language': 'fr,en;q=0.8' } }, 10_000, { maxBytes: PAGE_MAX_BYTES });
+      if (res.status === 404) return [];
+      if (!res.ok) throw new LtError(502, `upstream_${res.status}`, undefined, 'youtube');
+      return parseYoutubeUploads(Buffer.from(res.bytes).toString('utf8'), id, Date.now());
+    },
+    { swr: true },
+  );
+}
+
+export interface ChannelVideosPage {
+  videos: ChannelVideo[];
+  /** Il reste des vidéos après cette page. */
+  more: boolean;
+  partial: boolean;
+}
+
+/**
+ * Fusionne le flux RSS (dates exactes) et la page « Vidéos » (dates relatives) : une vidéo présente dans les deux garde
+ * la date exacte du flux. Les plus récentes d'abord ; à âge égal, l'identifiant départage (ordre stable entre deux pages).
+ */
+export function mergeChannelVideos(lists: ChannelVideo[][]): ChannelVideo[] {
+  const byId = new Map<string, ChannelVideo>();
+  for (const list of lists) for (const v of list) if (!byId.has(v.id)) byId.set(v.id, v);
+  return [...byId.values()].sort((a, b) => b.published.localeCompare(a.published) || a.id.localeCompare(b.id));
+}
+
+/** GET /channels/videos?yt=UC…&offset=N : toutes les vidéos des chaînes suivies, page par page (onglet Vidéos). */
+export async function channelVideos(ctx: LtContext, yt: string[], offset: number): Promise<ChannelVideosPage> {
+  const start = Math.min(Math.max(0, Math.floor(offset) || 0), MAX_OFFSET);
+  const lists: ChannelVideo[][] = [];
+  let partial = false;
+  const queue = [...yt];
+  const worker = async (): Promise<void> => {
+    for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
+      const [feed, uploads] = await Promise.allSettled([youtubeFeed(ctx, id), youtubeUploads(ctx, id)]);
+      if (feed.status === 'fulfilled') lists.unshift(feed.value.videos);
+      if (uploads.status === 'fulfilled') lists.push(uploads.value);
+      if (feed.status === 'rejected' || uploads.status === 'rejected') partial = true;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(YT_CONCURRENCY, yt.length) }, worker));
+  const all = mergeChannelVideos(lists);
+  return { videos: all.slice(start, start + MORE_PAGE), more: start + MORE_PAGE < all.length, partial };
 }
 
 // ---------- Avatars, recherche et découverte ----------

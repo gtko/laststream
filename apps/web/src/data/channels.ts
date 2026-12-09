@@ -26,7 +26,7 @@ export interface LaterVideo {
   c: string;
 }
 
-interface FeedVideo {
+export interface FeedVideo {
   platform: 'yt';
   id: string;
   title: string;
@@ -264,6 +264,20 @@ export function loadFeed(force = false): Promise<Feed> {
   feedCache = { key, at: Date.now(), feed };
   feed.catch(() => { if (feedCache?.feed === feed) feedCache = null; });
   return feed;
+}
+
+export interface VideosPage {
+  videos: FeedVideo[];
+  /** Il reste des vidéos plus anciennes. */
+  more: boolean;
+  partial: boolean;
+}
+
+/** Onglet Vidéos : toutes les vidéos des chaînes YouTube suivies, plus récentes d'abord, à partir de `offset`. */
+export async function loadMoreVideos(offset: number): Promise<VideosPage> {
+  const yt = getChannels().filter((c) => c.p === 'yt').map((c) => c.id);
+  if (!yt.length) return { videos: [], more: false, partial: false };
+  return requestJson<VideosPage>(ltUrl('channels/videos', { yt: yt.join(','), offset: String(offset) }), { timeoutMs: 30_000 });
 }
 
 /** Une adresse, un @pseudo ou un login devient une chaîne (nom, image). Lève si elle est introuvable. */
