@@ -10,6 +10,7 @@ import { getJson, LtError, ltRequest, type LtContext } from './context.js';
  * - Twitch : l'API Helix avec un jeton d'application (TWITCH_CLIENT_ID et TWITCH_CLIENT_SECRET, application Twitch
  *   gratuite) dit qui est en direct. Sans ces réglages, les chaînes Twitch restent suivies mais l'état « en direct »
  *   n'est pas connu.
+ *   Leur image vient alors de la page publique de la chaîne (balise Open Graph), comme pour YouTube.
  * La lecture se fait toujours dans les lecteurs officiels intégrés (publicités et règles des plateformes respectées) :
  * le serveur ne relaie aucune vidéo.
  */
@@ -38,6 +39,10 @@ const RESOLVE_TTL_MS = 7 * 24 * 3600e3;
 const MAX_TEXT = 200;
 const RSS_MAX_BYTES = 1024 * 1024;
 const PAGE_MAX_BYTES = 4 * 1024 * 1024;
+/** Avatars lus au plus par requête sans clé YouTube ni application Twitch (une page publique par chaîne) : le reste vient aux appels suivants. */
+export const MAX_AVATARS = 20;
+const AVATAR_TTL_MS = 7 * 24 * 3600e3;
+const AVATAR_MISS_TTL_MS = 24 * 3600e3;
 
 export type ChannelPlatform = 'yt' | 'tw';
 
@@ -271,9 +276,39 @@ export function parseTwitchStreams(data: unknown[]): ChannelLive[] {
   return out.sort((a, b) => b.viewers - a.viewers);
 }
 
+/** Image de profil Twitch lue dans la page publique de la chaîne (og:image), sans réglage Twitch. */
+export function parseTwitchPage(html: string): string | null {
+  const raw = /<meta[^>]+property="og:image"[^>]+content="([^"]*)"/.exec(html)?.[1] ?? /<meta[^>]+content="([^"]*)"[^>]+property="og:image"/.exec(html)?.[1];
+  const url = decodeEntities(raw ?? '');
+  return /^https:\/\/static-cdn\.jtvnw\.net\/jtv_user_pictures\/[^"'<>\s]+$/.test(url) ? url : null;
+}
+
+/** Image d'une chaîne Twitch sans Helix : page publique, gardée une semaine (un jour si absente). */
+async function twitchPageAvatar(ctx: LtContext, login: string): Promise<string> {
+  return ctx.state.cache.get(`ch:twp:${login}`, (v: string) => (v ? AVATAR_TTL_MS : AVATAR_MISS_TTL_MS), async () => {
+    const res = await ltRequest(ctx, 'https://www.twitch.tv/' + encodeURIComponent(login), { headers: { 'accept-language': 'fr,en;q=0.8' } }, 10_000, { maxBytes: PAGE_MAX_BYTES });
+    return res.ok ? parseTwitchPage(Buffer.from(res.bytes).toString('utf8')) ?? '' : '';
+  }).catch(() => '');
+}
+
+/** Images Twitch par les pages publiques, quelques-unes à la fois (au plus MAX_AVATARS par requête). */
+async function twitchPageAvatars(ctx: LtContext, logins: string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const queue = logins.slice(0, MAX_AVATARS);
+  const worker = async (): Promise<void> => {
+    for (let login = queue.shift(); login !== undefined; login = queue.shift()) {
+      const url = await twitchPageAvatar(ctx, login);
+      if (url) out[login] = url;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(YT_CONCURRENCY, queue.length) }, worker));
+  return out;
+}
+
 async function resolveTwitch(ctx: LtContext, login: string): Promise<ChannelInfo> {
   const data = await ctx.state.cache.get(`ch:twu:${login}`, RESOLVE_TTL_MS, async () => (await helix(ctx, 'users?' + new URLSearchParams({ login }))) ?? null);
-  if (data === null) return { platform: 'tw', id: login, name: login, avatar: null }; // Twitch non configuré : le login tel quel
+  // Twitch non configuré : le login tel quel, l'image par la page publique.
+  if (data === null) return { platform: 'tw', id: login, name: login, avatar: (await twitchPageAvatar(ctx, login)) || null };
   const user = data[0];
   if (!isRecord(user)) throw new LtError(404, 'channel_not_found');
   const avatar = typeof user.profile_image_url === 'string' && user.profile_image_url.startsWith('https://') ? user.profile_image_url : null;
@@ -516,10 +551,6 @@ export interface ChannelHit {
   live: boolean;
 }
 
-/** Avatars lus au plus par requête sans clé YouTube (une page publique par chaîne) : le reste vient aux appels suivants. */
-export const MAX_AVATARS = 20;
-const AVATAR_TTL_MS = 7 * 24 * 3600e3;
-const AVATAR_MISS_TTL_MS = 24 * 3600e3;
 const SEARCH_TTL_MS = 24 * 3600e3;
 const BROWSE_TW_TTL_MS = 5 * 60e3;
 const MAX_HITS = 24;
@@ -712,5 +743,8 @@ async function youtubeAvatars(ctx: LtContext, ids: string[]): Promise<Record<str
 /** GET /channels/avatars?yt=UC…&tw=login : images des chaînes suivies (identifiant → adresse). */
 export async function channelAvatars(ctx: LtContext, yt: string[], tw: string[]): Promise<Record<string, string>> {
   const [y, t] = await Promise.all([youtubeAvatars(ctx, yt), twitchUsers(ctx, tw).catch(() => null)]);
-  return { ...y, ...t };
+  // Sans application Twitch sur le serveur (null), ou logins que Helix n'a pas rendus : pages publiques.
+  const missing = tw.filter((l) => !t?.[l]);
+  const p = missing.length ? await twitchPageAvatars(ctx, missing) : {};
+  return { ...y, ...p, ...t };
 }

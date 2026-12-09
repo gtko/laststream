@@ -31,8 +31,6 @@ export const tv = {
   facets: null, catFacets: null, filters: null, qTimer: null,
   // Playlists de l'utilisateur (box, IPTV) : chaînes absentes du catalogue chargé, et leurs catégories.
   boxOnly: [], boxCats: [],
-  // Onglet de l'espace TV affiché par le guide : « guide » ou « chaines » (favoris).
-  tab: 'guide',
 };
 /** Catégories : identifiants en français (comparés aux catégories des chaînes), traduits à l'affichage (LAST-1658). */
 export const TV_CATS = [N_('Toutes'), N_('Favoris'), N_('Info'), N_('Sport'), N_('Cinéma'), N_('Jeunesse'), N_('Musique'), N_('Divertissement'), N_('Documentaires'), 'FAST', N_('Ma playlist')];
@@ -437,7 +435,7 @@ export function settingsHTML() {
 
 export function tvPageHTML() {
   const last = snapChannel(store('ls_tv_last'));
-  return topBar(false, tvTabsHTML(tv.tab)) +
+  return topBar(false, tvTabsHTML('guide')) +
     '<article class="tv-page" aria-labelledby="tv-title"><header class="tv-head"><div><p class="svc-eyebrow">' + tr('Chaînes gratuites, FAST et ta playlist') + '</p>' +
     '<h1 class="svc-title" id="tv-title" tabindex="-1">' + tr('TV en direct') + '</h1></div><div class="tv-head-actions" data-nav>' +
     (last ? '<button type="button" class="btn btn-primary" data-tvplay="' + esc(last.id) + '">' + ICON.play + '<span>' + tr('Reprendre la dernière chaîne') + '</span></button>' : '') +
@@ -536,14 +534,12 @@ export function refreshCats() {
   if (nav) nav.innerHTML = catsHTML();
 }
 
-/** Guide TV (#/tv-live) ; `fav` : onglet « Mes chaînes » (#/tele/chaines), le guide ouvert sur les favoris. */
+/** Guide TV (#/tv-live) ; `fav` : #/tele/chaines (lien « Gérer » des favoris), le guide ouvert sur les favoris. */
 export async function showTvLive({ fav = false } = {}) {
   teardownFiche();
   const token = state.token;
   state.kind = 'tvlive';
   if (fav) tv.cat = 'Favoris';
-  else if (tv.tab === 'chaines') tv.cat = 'Toutes'; // retour au guide complet après « Mes chaînes »
-  tv.tab = fav ? 'chaines' : 'guide';
   document.title = tr('TV en direct · Laststream');
   detailEl.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>';
   try {

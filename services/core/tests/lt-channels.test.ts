@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { decodeEntities, idList, mergeChannelVideos, parseChannelInput, parseChannelPage, parseTwitchSearch, parseTwitchStreams, parseYoutubeFeed, parseYoutubeSearch, parseYoutubeUploads, relativeAge, TW_LOGIN_PATTERN, YT_ID_PATTERN } from '../src/lt/channels.js';
+import { decodeEntities, idList, mergeChannelVideos, parseChannelInput, parseChannelPage, parseTwitchPage, parseTwitchSearch, parseTwitchStreams, parseYoutubeFeed, parseYoutubeSearch, parseYoutubeUploads, relativeAge, TW_LOGIN_PATTERN, YT_ID_PATTERN } from '../src/lt/channels.js';
 import { fakeLookup, json, mockUpstream, type MockUpstream, type RunningApp, startApp, tokenFor } from './lt-harness.js';
 
 const CH = 'UCsXVk37bltHxD1rDPwtNM8Q';
@@ -110,6 +110,19 @@ describe('parseChannelInput', () => {
     expect(parseChannelInput('https://www.youtube.com/watch?v=abc', 'yt')).toBeNull();
     expect(parseChannelInput('https://www.twitch.tv/directory', 'tw')).toBeNull();
     expect(parseChannelInput('a b', 'tw')).toBeNull();
+  });
+});
+
+describe('parseTwitchPage', () => {
+  it("lit l'image de profil de la page publique d'une chaîne Twitch", () => {
+    const img = 'https://static-cdn.jtvnw.net/jtv_user_pictures/abc-profile_image-300x300.png';
+    expect(parseTwitchPage(`<head><meta property="og:image" content="${img}"/></head>`)).toBe(img);
+    expect(parseTwitchPage(`<meta content="${img}" property="og:image">`)).toBe(img);
+  });
+  it("refuse l'image générique ou une adresse d'ailleurs", () => {
+    expect(parseTwitchPage('<meta property="og:image" content="https://static-cdn.jtvnw.net/ttv-static-metadata/twitch_logo3.jpg">')).toBeNull();
+    expect(parseTwitchPage('<meta property="og:image" content="https://evil.example/x.png">')).toBeNull();
+    expect(parseTwitchPage('<html></html>')).toBeNull();
   });
 });
 
