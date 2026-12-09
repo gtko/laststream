@@ -10,7 +10,7 @@ import { isOfflineView } from './offlinePlay';
 import { serverAlive, serverBase, subtitlesVttUrl } from './server';
 import { normalizeLang } from './tracks';
 import { allSubtitleTracks, ensureExternalSubs } from './sessionTracks.js';
-import { S, activeLangPrefs, originalLangOf } from './sessionState.js';
+import { S, activeLangPrefs, originalLangOf } from './sessionState';
 import { getLocale, t as tr } from '../i18n';
 
 const PANEL = 'dialog';

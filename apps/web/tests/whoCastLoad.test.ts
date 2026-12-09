@@ -10,7 +10,7 @@ vi.mock('../src/ui/catalog.js', () => ({ register: (x: unknown) => x, toItem: (x
 vi.mock('../src/ui/library.js', () => ({ inLater: () => false, toggleLaterToast: vi.fn() }));
 vi.mock('../src/player/shell', async (orig) => ({ ...(await orig<Record<string, unknown>>()), shellHasFrames: () => true }));
 
-const { S } = await import('../src/player/sessionState.js');
+const { S } = await import('../src/player/sessionState');
 const who = await import('../src/player/sessionWho.js');
 
 const CAST = [{ id: 1, name: 'A', role: 'R', photo: 'https://img/a.jpg' }];

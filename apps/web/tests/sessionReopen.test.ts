@@ -10,7 +10,7 @@ vi.mock('../src/player/sessionPlay.js', () => ({ playView }));
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, indexHtml.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
 const { reopenEligible, reopenLink, reopenTick, reopenTracksEvent } = await import('../src/player/sessionReopen.js');
-const { S } = await import('../src/player/sessionState.js');
+const { S } = await import('../src/player/sessionState');
 
 const MIN = 60_000;
 const T0 = Date.parse('2026-10-27T10:00:00Z');

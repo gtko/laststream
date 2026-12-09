@@ -1,6 +1,6 @@
 /* Lecteur externe : la source s’ouvre dans une autre application (VLC, Infuse…). Écran d’erreur réutilisé. Pas de sonde, pas de moteur,
  * aucune écriture de progression (une entrée sans durée polluerait « Continuer »). Choix du lecteur et schémas : ./external. */
-import { S } from './sessionState.js';
+import { S } from './sessionState';
 import { stopWebAudio } from './sessionPlay.js';
 import { currentPlayer, detectPlatform, iosNeedsExternal, isExternalChoice, launch, planLaunch, playerOptions } from './external';
 import { getPreferredExternal } from '../data/prefs';

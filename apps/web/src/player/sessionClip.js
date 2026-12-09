@@ -6,7 +6,7 @@ import { createRangeFetch, nativeKind, parseDebridUrl, publicHttpsHost } from '.
 import { loadAc3Decoder } from '../relay/player/ac3';
 import { isCasting } from './sessionCast.js';
 import { seekTo } from './sessionActions.js';
-import { S } from './sessionState.js';
+import { S } from './sessionState';
 import { t as tr } from '../i18n';
 
 /** WebCodecs (décodage et encodage vidéo) : Chrome, Edge, Safari 16.4+, WebView2 (Windows), WebView Android. */

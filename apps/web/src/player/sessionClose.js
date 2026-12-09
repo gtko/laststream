@@ -12,7 +12,7 @@ import { endCasting } from './sessionCast.js';
 import { releaseLocal, stopWebAudio } from './sessionPlay.js';
 import { stopNotes, stopSocialPlayback } from './sessionSocial.js';
 import { closeClip } from './sessionClip.js';
-import { S } from './sessionState.js';
+import { S } from './sessionState';
 import { saveProgress, stopTicks } from './sessionTick.js';
 import { stopAutoSync } from './sessionTracks.js';
 import { resetMini } from './sessionUi.js';

@@ -10,7 +10,7 @@ import { activeCue, parseSubtitles } from './subs';
 import { nativeFetch } from './native';
 import { RATE_CHOICES, findSync, syncTrusted, videoTimeOfCue } from './subsync';
 import { allSubtitleTracks, fetchTrackCues, saveSync, selectSubtitle } from './sessionTracks.js';
-import { S, headingFor } from './sessionState.js';
+import { S, headingFor } from './sessionState';
 import { getLangPrefs } from '../data/langPrefs';
 import { getLocale } from '../i18n';
 

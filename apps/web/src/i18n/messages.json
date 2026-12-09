@@ -14422,7 +14422,7 @@
  ],
  "Source": [
   "src/player/panels.js",
-  "src/player/sessionState.js",
+  "src/player/sessionState.ts",
   "src/ui/settings-sources.js",
   "src/ui/tv.js",
   "src/ui/tvControls.js"
@@ -17290,7 +17290,7 @@
   "src/player/picture.ts"
  ],
  "annulé": [
-  "src/player/sessionState.js"
+  "src/player/sessionState.ts"
  ],
  "année": [
   "src/ui/subscribe-ui.js"

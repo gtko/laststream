@@ -6,7 +6,7 @@ import { state as appState } from '../ui/state.js';
 import { isTvDevice } from '../ui/device.js';
 import { autoPicture, effectivePicture, mpvPicture, pictureChoice, pictureLabel, storePictureChoice } from './picture';
 import { shellHasPictures } from './shell';
-import { S } from './sessionState.js';
+import { S } from './sessionState';
 import { esc } from '../ui/util.js';
 import { field, seg } from './panels.js';
 import { t } from '../i18n';

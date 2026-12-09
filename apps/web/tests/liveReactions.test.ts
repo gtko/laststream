@@ -30,7 +30,7 @@ vi.mock('../src/player/sessionActions.js', () => ({ seekTo: vi.fn() }));
 vi.mock('../src/player/sessionClip.js', () => ({ canClip: () => false, openClip: vi.fn() }));
 vi.mock('../src/player/sessionPlay.js', () => ({ resolveMedia: vi.fn() }));
 vi.mock('../src/player/sessionTracks.js', () => ({ allSubtitleTracks: () => [] }));
-vi.mock('../src/player/sessionState.js', () => ({ S: h.S, notesAllowed: () => true }));
+vi.mock('../src/player/sessionState', () => ({ S: h.S, notesAllowed: () => true }));
 
 import { startNotes } from '../src/player/sessionSocial.js';
 import { LIVE_WINDOW_SEC, liveFlashDue } from '../src/player/notesTimeline';

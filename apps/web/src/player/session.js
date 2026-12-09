@@ -30,7 +30,7 @@ import { switchToView, withoutBad } from './sessionFailover.js';
 import { pollMoreSources, syncNative } from './sessionNative.js';
 import { continueWith, initSession, loaderExtra } from './sessionOpen.js';
 import { partyAdapter } from './sessionSocial.js';
-import { S, badKey, langPrefsOf, originalLangOf, sourceLine } from './sessionState.js';
+import { S, badKey, langPrefsOf, originalLangOf, sourceLine } from './sessionState';
 import { t } from '../i18n';
 
 // API publique du lecteur : `startSession`, `playBest` et `playSource` ci-dessous, la fermeture dans sessionClose.js.

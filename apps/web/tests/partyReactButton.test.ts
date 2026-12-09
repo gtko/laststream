@@ -12,7 +12,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   ({ partyBridge } = await import('../src/party/bridge'));
   ({ startNotes } = await import('../src/player/sessionSocial.js'));
-  ({ S } = await import('../src/player/sessionState.js'));
+  ({ S } = await import('../src/player/sessionState'));
 });
 
 afterEach(() => { partyBridge.client = null; });

@@ -27,7 +27,7 @@ import { teardown } from './sessionClose.js';
 import { syncNative } from './sessionNative.js';
 import { playView } from './sessionPlay.js';
 import { presenceMediaOf, startNotes, startSocialPlayback } from './sessionSocial.js';
-import { S, hasEpisodesPanel, headingFor, nextRef, notesAllowed } from './sessionState.js';
+import { S, hasEpisodesPanel, headingFor, nextRef, notesAllowed } from './sessionState';
 import { memoryWatch, stopTicks, syncTicks } from './sessionTick.js';
 import { ensureUI, resetMini } from './sessionUi.js';
 import * as playerState from './playerState';
