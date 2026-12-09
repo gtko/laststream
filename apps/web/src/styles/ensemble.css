@@ -12,7 +12,7 @@
 @keyframes ens-live { 50% { opacity: 0.35; } }
 .wp-card-private { border-style: dashed; }
 .wp-card-private .wp-join { background: transparent; border: 1.5px solid var(--line-2); }
-.wp-card-private .wp-join:hover:not(:disabled) { border-color: var(--muted); background: rgba(255, 255, 255, 0.08); }
+.wp-card-private .wp-join:hover:not(:disabled) { border-color: var(--muted); background: rgba(var(--ink-rgb), 0.08); }
 
 /* Colonne latérale. */
 .ens-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }

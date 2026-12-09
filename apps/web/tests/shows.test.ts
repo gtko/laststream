@@ -172,13 +172,13 @@ function mockFetch(url: string): Response {
   if (tvd) {
     const next = tvd[1] === '1002' ? { air_date: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10), season_number: 3, episode_number: 1, name: 'Nouvelle saison' } : null;
     const last = tvd[1] === '1002' ? { air_date: '2026-09-08', season_number: 1, episode_number: 2, name: 'Auditions 2', runtime: 52 } : null;
-    const genres = { 1001: [{ id: 10764, name: 'Téléréalité' }], 1002: [{ id: 35, name: 'Divertissement' }] }[tvd[1]] || [];
+    const genres = { 1001: [{ id: 10764, name: 'Téléréalité' }], 1002: [{ id: 35, name: 'Divertissement' }] }[tvd[1]!] || [];
     // Animateur en premier (rôle d'hôte) : « Présenté par » ; la seconde n'a pas de photo : initiales.
     const credits = tvd[1] === '1001' ? { cast: [
       { id: 11, name: 'Animateur Test', character: 'Himself - Host', profile_path: '/a.jpg' },
       { id: 12, name: 'Chroniqueuse Test', character: 'Himself - Jury', profile_path: null },
     ] } : { cast: [] };
-    return json({ id: Number(tvd[1]), name: { 1001: 'La France a un incroyable talent', 1002: 'LOL : qui rit, sort !', 1003: 'Top Chef' }[tvd[1]] || 'Série', overview: 'Synopsis de l’émission.', poster_path: '/p.jpg', backdrop_path: '/b.jpg',
+    return json({ id: Number(tvd[1]), name: { 1001: 'La France a un incroyable talent', 1002: 'LOL : qui rit, sort !', 1003: 'Top Chef' }[tvd[1]!] || 'Série', overview: 'Synopsis de l’émission.', poster_path: '/p.jpg', backdrop_path: '/b.jpg',
       status: 'Returning Series', networks: [{ name: tvd[1] === '1002' ? 'Prime Video' : 'TF1' }], genres, credits, next_episode_to_air: next, last_episode_to_air: last,
       seasons: [{ season_number: 1, air_date: '2026-01-01', episode_count: 10 }] });
   }
@@ -251,7 +251,7 @@ describe('émissions du guide sans fiche TMDB', () => {
       category: 'Jeu', icon: 'https://i.example/jt.png', overview: 'Une description plus longue.',
     });
     expect(jt.airings.map((a) => a.start)).toEqual([T + 600, T + 3600, T + 9000]); // triées par début
-    expect(jt.airings[0].channel.name).toBe('M6');
+    expect(jt.airings[0]!.channel.name).toBe('M6');
     expect(out.find((s) => s.name === 'Documentaire Nature')!.id).toBe('epg:documentaire-nature');
   });
 
@@ -307,7 +307,7 @@ describe('émissions TV (interface)', () => {
     });
     const byGenre = disc.filter((q) => q.get('with_genres') === '10764|10767|10763');
     expect(byGenre.map((q) => q.get('page'))).toEqual(['1']);
-    expect(byGenre[0].get('with_origin_country')).toBe('FR');
+    expect(byGenre[0]!.get('with_origin_country')).toBe('FR');
   });
 
   it('accueil : entrée de menu TV, « Ce soir à la TV » et « Émissions du moment »', () => {
@@ -356,8 +356,8 @@ describe('émissions TV (interface)', () => {
     const ids = Array.from(page.querySelectorAll('.show-card')).map((c) => c.getAttribute('data-showopen'));
     expect(ids).toEqual(expect.arrayContaining(['1001', '1002', '1003']));
     const grids = page.querySelectorAll('.lib-grid');
-    expect(Array.from(grids[0].querySelectorAll('.show-card')).map((c) => c.getAttribute('data-showopen'))).toEqual(expect.arrayContaining(['1001', '1003']));
-    expect(grids[1].querySelector('[data-showopen="1002"]')).not.toBeNull();
+    expect(Array.from(grids[0]!.querySelectorAll('.show-card')).map((c) => c.getAttribute('data-showopen'))).toEqual(expect.arrayContaining(['1001', '1003']));
+    expect(grids[1]!.querySelector('[data-showopen="1002"]')).not.toBeNull();
     // Héros : une des émissions connues avec fond (selon l'heure, la soirée ou la plus populaire) ; son titre reçoit le focus.
     const hero = page.querySelector('.sv-hero')!;
     expect(hero.querySelector('.sv-kicker')).not.toBeNull();
@@ -433,7 +433,7 @@ describe('émissions TV (interface)', () => {
     card.click();
     await settle(20);
     expect(playBest).toHaveBeenCalledTimes(1);
-    const [req, opener] = vi.mocked(playBest).mock.calls[0];
+    const [req, opener] = vi.mocked(playBest).mock.calls[0]!;
     expect(req).toMatchObject({ type: 'tv', id: '1002', season: 1, episode: 2, key: 'tv:1002', name: 'LOL : qui rit, sort !' });
     expect(opener).toBe(card);
     expect(location.hash).toBe('#/emission/1002'); // la fiche reste ouverte
@@ -442,7 +442,7 @@ describe('émissions TV (interface)', () => {
     (d.querySelector('.sf-hero [data-showep="1:2"]') as HTMLElement).click();
     await settle(20);
     expect(playBest).toHaveBeenCalledTimes(2);
-    expect(vi.mocked(playBest).mock.calls[1][0]).toMatchObject({ type: 'tv', id: '1002', season: 1, episode: 2, name: 'LOL : qui rit, sort !' });
+    expect(vi.mocked(playBest).mock.calls[1]![0]).toMatchObject({ type: 'tv', id: '1002', season: 1, episode: 2, name: 'LOL : qui rit, sort !' });
   });
 
   it('présentation : avatars (photo ou initiales) et présentateur de la fiche', async () => {
@@ -455,9 +455,9 @@ describe('émissions TV (interface)', () => {
     const people = Array.from(page.querySelectorAll('.sf-cast .sf-person'));
     expect(page.querySelector('#sf-h-cast')!.textContent).toBe('Présentation');
     expect(people.map((p) => p.querySelector('.sf-pn')!.textContent)).toEqual(['Animateur Test', 'Chroniqueuse Test']);
-    expect(people[0].querySelector('.sf-pr')!.textContent).toBe('Himself - Host');
-    expect(people[0].querySelector('.sf-av img')!.getAttribute('src')).toContain('/a.jpg');
-    expect(people[1].querySelector('.sf-av')!.textContent).toBe('CT');
+    expect(people[0]!.querySelector('.sf-pr')!.textContent).toBe('Himself - Host');
+    expect(people[0]!.querySelector('.sf-av img')!.getAttribute('src')).toContain('/a.jpg');
+    expect(people[1]!.querySelector('.sf-av')!.textContent).toBe('CT');
     expect(page.querySelector('.sf-hero .sf-meta')!.textContent).toContain('Présenté par Animateur Test');
   });
 
@@ -494,22 +494,22 @@ describe('émissions TV (interface)', () => {
     await settle(500);
     const tabs = Array.from(document.querySelectorAll<HTMLElement>('#detail .sv-tab'));
     expect(tabs.map((t) => t.textContent)).toEqual(['Tout', 'Téléréalité', 'Divertissement']);
-    expect(tabs[0].getAttribute('aria-pressed')).toBe('true');
+    expect(tabs[0]!.getAttribute('aria-pressed')).toBe('true');
     const zoneIds = () => Array.from(document.querySelectorAll('#detail #sv-zone [data-showopen]')).map((c) => c.getAttribute('data-showopen'));
     expect(zoneIds()).toEqual(expect.arrayContaining(['1001', '1002', '1003']));
     const before = calls.length;
-    tabs[1].click(); // Téléréalité : LOL (divertissement) disparaît des sections, les deux autres restent
+    tabs[1]!.click(); // Téléréalité : LOL (divertissement) disparaît des sections, les deux autres restent
     await settle(50);
-    expect(tabs[1].getAttribute('aria-pressed')).toBe('true');
-    expect(tabs[0].getAttribute('aria-pressed')).toBe('false');
+    expect(tabs[1]!.getAttribute('aria-pressed')).toBe('true');
+    expect(tabs[0]!.getAttribute('aria-pressed')).toBe('false');
     expect(zoneIds()).toEqual(expect.arrayContaining(['1001', '1003']));
     expect(zoneIds()).not.toContain('1002');
     expect(calls.length).toBe(before);
-    tabs[2].click(); // Divertissement : seulement LOL
+    tabs[2]!.click(); // Divertissement : seulement LOL
     await settle(50);
     expect(zoneIds().length).toBeGreaterThan(0);
     expect(zoneIds().every((id) => id === '1002')).toBe(true);
-    tabs[0].click();
+    tabs[0]!.click();
     await settle(50);
     expect(zoneIds()).toEqual(expect.arrayContaining(['1001', '1002', '1003']));
     expect(document.querySelector('#detail .sv-hero #svc-title')).not.toBeNull(); // le héros ne change pas avec le filtre

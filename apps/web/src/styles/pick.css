@@ -23,7 +23,7 @@
   border: 1.5px solid var(--line-2); transition: border-color 0.2s, transform 0.15s;
 }
 .pk-mode:hover, .pk-mode:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
-.pk-mode-i { grid-row: span 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); color: var(--accent); }
+.pk-mode-i { grid-row: span 2; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: rgba(var(--ink-rgb), 0.08); color: var(--accent); }
 .pk-mode-i svg { width: 26px; height: 26px; }
 .pk-mode-t { font-family: var(--ff-title); font-weight: 800; font-size: 18px; }
 .pk-mode-d { color: var(--muted); font-size: 14px; line-height: 1.4; }
@@ -51,7 +51,7 @@
 .pk-stage { position: relative; max-width: min(980px, calc((100vh - 300px) * 1.78)); margin: 0 auto; }
 .pk-card {
   position: relative; border-radius: 20px; overflow: hidden; background: var(--surface); touch-action: pan-y; user-select: none;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); transition: transform 0.26s ease, opacity 0.26s ease; will-change: transform;
+  box-shadow: 0 24px 60px rgba(var(--shade-rgb), 0.45); transition: transform 0.26s ease, opacity 0.26s ease; will-change: transform;
 }
 .pk-card.is-next { position: absolute; inset: 0; transform: scale(0.95) translateY(14px); opacity: 0.5; pointer-events: none; }
 .pk-card.is-drag { transition: none; cursor: grabbing; }
@@ -60,7 +60,7 @@
 .pk-card:focus-visible { outline: var(--focus-ring-key); outline-offset: 4px; }
 .pk-card-sk { aspect-ratio: 16 / 9; background: linear-gradient(100deg, var(--surface) 40%, var(--surface-2) 50%, var(--surface) 60%) 0 0 / 200% 100%; animation: pk-sk 1.3s linear infinite; }
 @keyframes pk-sk { to { background-position: -200% 0; } }
-.pk-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.pk-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--shade); }
 .pk-media img { width: 100%; height: 100%; object-fit: cover; }
 .pk-vid { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
 .pk-vid.is-on { opacity: 1; }
@@ -68,7 +68,7 @@
 .pk-vid iframe { position: absolute; width: 112%; height: 112%; left: -6%; top: -6%; border: 0; }
 .pk-info {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 80px 28px 24px;
-  background: linear-gradient(to top, rgba(12, 11, 17, 0.95) 20%, rgba(12, 11, 17, 0.6) 60%, transparent);
+  background: linear-gradient(to top, rgba(var(--bg-rgb), 0.95) 20%, rgba(var(--bg-rgb), 0.6) 60%, transparent);
 }
 .pk-card-t { font-family: var(--ff-title); font-size: clamp(24px, 3.4vw, 40px); font-weight: 800; line-height: 1.1; }
 .pk-card-m { margin-top: 8px; color: var(--soft); font-weight: 600; }
@@ -139,7 +139,7 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
 .pk-duel-card.is-lose { opacity: 0.25; transform: scale(0.92); }
 .pk-res-hero { position: relative; border-radius: 22px; overflow: hidden; min-height: 360px; display: flex; align-items: flex-end; background: var(--surface); }
 .pk-res-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.pk-res-in { position: relative; padding: 120px 32px 28px; width: 100%; background: linear-gradient(to top, rgba(12, 11, 17, 0.96) 35%, transparent); }
+.pk-res-in { position: relative; padding: 120px 32px 28px; width: 100%; background: linear-gradient(to top, rgba(var(--bg-rgb), 0.96) 35%, transparent); }
 .pk-res-t { font-family: var(--ff-title); font-size: clamp(28px, 4vw, 48px); font-weight: 800; margin-top: 6px; }
 .pk-res-why { color: var(--soft); margin-top: 8px; }
 .pk-res-in .f-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }

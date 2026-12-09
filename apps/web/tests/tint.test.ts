@@ -2,7 +2,7 @@
 /* Couleurs qui suivent le film (ui/tint.js) : miniature TMDB, teinte dominante, palette. */
 import { beforeAll, describe, expect, it } from 'vitest';
 
-let dominant: (data: Uint8ClampedArray) => number[] | null;
+let dominant: (data: Uint8ClampedArray) => (number | undefined)[] | null;
 let paletteOf: (tone: number[]) => { bg: string; glow: string };
 let thumbOf: (url: string) => string | null;
 
@@ -12,7 +12,7 @@ beforeAll(async () => {
   ({ dominant, paletteOf, thumbOf } = await import('../src/ui/tint.js'));
 });
 
-const px = (...rgb: number[][]) => new Uint8ClampedArray(rgb.flatMap(([r, g, b]) => [r, g, b, 255]));
+const px = (...rgb: number[][]) => new Uint8ClampedArray(rgb.flatMap(([r = 0, g = 0, b = 0]) => [r, g, b, 255]));
 
 describe('tint', () => {
   it('prend la miniature de 92 px d’une image TMDB, rien pour un autre hôte', () => {

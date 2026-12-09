@@ -97,7 +97,7 @@ describe('buildChapters', () => {
     expect(ch.filter((c) => c.kind === 'scene').map((c) => c.n)).toEqual(starts.map((_, i) => i + 1));
     expect(ch.find((c) => c.n === 1)!.quote).toBe('Une phrase assez banale ici');
     // Chapitres contigus de 0 à la fin.
-    ch.forEach((c, i) => { if (i) expect(c.start).toBe(ch[i - 1].end); });
+    ch.forEach((c, i) => { if (i) expect(c.start).toBe(ch[i - 1]!.end); });
   });
 
   it('cale le changement sur la coupure franche vue dans le silence', () => {

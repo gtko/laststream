@@ -436,6 +436,9 @@
   "src/ui/socialFmt.js",
   "src/ui/socialProfileModel.js"
  ],
+ "Accent": [
+  "src/ui/settingsThemeEditor.ts"
+ ],
  "Accepte les conditions d’utilisation pour continuer.": [
   "src/ui/foyer-join.js"
  ],
@@ -1019,6 +1022,24 @@
  "Amber": [
   "src/data/theme.ts"
  ],
+ "Ambiance": [
+  "src/ui/settings-appearance.js"
+ ],
+ "Ambiance importée": [
+  "src/ui/settingsThemeEditor.ts"
+ ],
+ "Ambiance « {name} » ajoutée : choisis-la dans Apparence.": [
+  "src/ui/themeLink.ts"
+ ],
+ "Ambiance « {name} » ajoutée.": [
+  "src/ui/settingsThemeEditor.ts"
+ ],
+ "Ambiance « {name} » enregistrée.": [
+  "src/ui/settingsThemeEditor.ts"
+ ],
+ "Ambiance « {name} » supprimée.": [
+  "src/ui/settingsThemeEditor.ts"
+ ],
  "Ambre": [
   "src/ui/socialProfileModel.js"
  ],
@@ -1179,6 +1200,7 @@
   "src/ui/reset-ui.js",
   "src/ui/settings-downloads.js",
   "src/ui/settings-media.js",
+  "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.js",
   "src/ui/socialConvDialog.js",
   "src/ui/socialProfile.js",
@@ -1773,6 +1795,9 @@
  ],
  "Aucune connexion : seul le fichier téléchargé est disponible": [
   "src/player/sessionFailover.js"
+ ],
+ "Aucune couleur exploitable dans ce contenu.": [
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Aucune date de doublage n’est publiée : l’app vérifie tes sources toutes les 12 h et inscrit ici le jour où le doublage apparaît.": [
   "src/ui/vfWatch.ts"
@@ -2570,6 +2595,9 @@
  "Ce lien a été remplacé : demande le nouveau lien à l’hôte.": [
   "src/party/join.ts"
  ],
+ "Ce lien d’ambiance est incomplet ou abîmé.": [
+  "src/ui/themeLink.ts"
+ ],
  "Ce lien d’invitation de <strong>{v}</strong> ne pourra plus créer de compte. Les comptes déjà inscrits ne sont pas touchés.": [
   "src/ui/admin/users.js"
  ],
@@ -2787,6 +2815,9 @@
  ],
  "Celle de la barre d’adresse quand tu ouvres {kind}, par exemple http://192.168.1.20:8096.": [
   "src/ui/settings-media.js"
+ ],
+ "Celle de l’ambiance, une autre palette, ou compose ta couleur.": [
+  "src/ui/settings-appearance.js"
  ],
  "Celle de ton Nextcloud dans le navigateur, par exemple https://cloud.exemple.fr.": [
   "src/ui/settings-media.js"
@@ -3060,6 +3091,9 @@
  ],
  "Chaque invité consomme ~ le débit du fichier en envoi depuis votre connexion.": [
   "src/ui/partypanel.js"
+ ],
+ "Chaque profil garde la sienne.": [
+  "src/ui/settings-appearance.js"
  ],
  "Chaque semaine": [
   "src/ui/eveningForm.js"
@@ -3380,6 +3414,9 @@
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js"
  ],
+ "Choisir un fichier": [
+  "src/ui/settingsThemeEditor.ts"
+ ],
  "Choisir un modèle": [
   "src/ui/model-combobox.js"
  ],
@@ -3462,9 +3499,6 @@
  "Choisis une date et une heure.": [
   "src/data/eveningForm.ts"
  ],
- "Choisis une palette ou compose ta couleur.": [
-  "src/ui/settings-appearance.js"
- ],
  "Choix": [
   "index.html"
  ],
@@ -3521,6 +3555,9 @@
  ],
  "Citer": [
   "src/ui/forum.js"
+ ],
+ "Clair": [
+  "src/ui/settings-appearance.js"
  ],
  "Classification {label}": [
   "src/ui/fiche.js"
@@ -4163,6 +4200,7 @@
   "src/ui/household.js",
   "src/ui/invites.js",
   "src/ui/partypanel.js",
+  "src/ui/settingsThemeEditor.ts",
   "src/ui/shareDialog.js"
  ],
  "Copier le lien d’invitation": [
@@ -4244,11 +4282,11 @@
  "Couleur du profil": [
   "src/ui/avatar-studio.js"
  ],
+ "Couleur d’accent": [
+  "src/ui/settings-appearance.js"
+ ],
  "Couleur {v}": [
   "src/ui/profile-editor.js"
- ],
- "Couleurs de l’application": [
-  "src/ui/settings-appearance.js"
  ],
  "Coupe le social, rien n’est perdu": [
   "src/player/cinemaView.ts"
@@ -4394,6 +4432,9 @@
  ],
  "Créer un sondage": [
   "src/ui/socialConvThread.js"
+ ],
+ "Créer une ambiance": [
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Créer une liste partagée": [
   "src/ui/shareDialog.js"
@@ -5013,6 +5054,9 @@
  ],
  "Du plus fort au plus faible : la langue retenue pour une série, puis la règle de son genre, puis les réglages ci-dessus.": [
   "src/ui/settings-langrules.js"
+ ],
+ "Du thème": [
+  "src/data/theme.ts"
  ],
  "Durée": [
   "src/player/cinemaView.ts",
@@ -5655,6 +5699,7 @@
   "src/ui/friendNotes.js",
   "src/ui/profile-editor.js",
   "src/ui/settings.js",
+  "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.js",
   "src/ui/socialConvThread.js",
   "src/ui/socialProfile.js",
@@ -5955,6 +6000,9 @@
  "Export tronqué par le serveur : {n} comptes exportés.": [
   "src/ui/admin/users.js"
  ],
+ "Exporter .lstheme": [
+  "src/ui/settingsThemeEditor.ts"
+ ],
  "Exporter CSV": [
   "src/ui/admin/users.js"
  ],
@@ -6164,6 +6212,9 @@
  ],
  "Fichier": [
   "src/player/sessionActions.js"
+ ],
+ "Fichier .lstheme, code ou lien de partage, feuille CSS d’un thème Jellyfin ou Emby, ou couleurs d’un skin Kodi (colors/defaults.xml). Seules les couleurs sont gardées, tout se passe sur cet appareil.": [
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Fichier d’export Stremio": [
   "src/ui/migration.js"
@@ -6420,10 +6471,14 @@
   "src/ui/admin/common.js"
  ],
  "Fond": [
-  "src/player/panels.js"
+  "src/player/panels.js",
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Fond : {l}": [
   "src/ui/avatar-studio.js"
+ ],
+ "Fond, textes et couleurs de toute l’application.": [
+  "src/ui/settings-appearance.js"
  ],
  "Forcés": [
   "src/ui/tvControls.js"
@@ -6990,7 +7045,8 @@
  ],
  "Importer": [
   "src/ui/admin/services.js",
-  "src/ui/homeCreate.ts"
+  "src/ui/homeCreate.ts",
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Importer aussi des addons ({length} trouvé{v})": [
   "src/ui/migration.js"
@@ -8876,10 +8932,14 @@
   "src/ui/invites.js",
   "src/ui/shareDialog.js"
  ],
+ "Lien copié : il ajoute « {name} » à qui l’ouvre.": [
+  "src/ui/settingsThemeEditor.ts"
+ ],
  "Lien copié.": [
   "src/ui/household.js"
  ],
  "Lien de partage": [
+  "src/ui/settingsThemeEditor.ts",
   "src/ui/shareDialog.js"
  ],
  "Lien de réinitialisation": [
@@ -9031,6 +9091,7 @@
   "src/ui/friendLibrary.js",
   "src/ui/settings-appearance.js",
   "src/ui/settings-media.js",
+  "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.js",
   "src/ui/socialConvDom.js"
  ],
@@ -9382,6 +9443,9 @@
  ],
  "Maintenant": [
   "src/ui/ensembleTabs.js"
+ ],
+ "Maison": [
+  "src/ui/settings-appearance.js"
  ],
  "Making-of": [
   "src/ui/ficheModel.js"
@@ -9941,7 +10005,8 @@
   "src/ui/eveningCard.js",
   "src/ui/forum.js",
   "src/ui/friendNotes.js",
-  "src/ui/settings-sources.js"
+  "src/ui/settings-sources.js",
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Modifier la note": [
   "src/ui/friendNotes.js"
@@ -10019,6 +10084,9 @@
  ],
  "Mois suivant": [
   "src/ui/calendarPage.js"
+ ],
+ "Mon ambiance": [
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Mon année {year} sur Laststream": [
   "src/ui/retro.js"
@@ -10257,7 +10325,8 @@
   "src/ui/homeCreate.ts",
   "src/ui/model-combobox.js",
   "src/ui/settings-sources.js",
-  "src/ui/settings-tv.js"
+  "src/ui/settings-tv.js",
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Nom (A à Z)": [
   "src/ui/addonCatalogPage.js"
@@ -10693,6 +10762,9 @@
  "Oscar": [
   "src/data/avatars.ts"
  ],
+ "Ou colle un code, un lien ou le contenu du fichier": [
+  "src/ui/settingsThemeEditor.ts"
+ ],
  "Ou un export CSV d’IMDb ou de Letterboxd": [
   "src/ui/homeCreate.ts"
  ],
@@ -10828,6 +10900,9 @@
  ],
  "Palette de commandes": [
   "src/ui/admin-palette.js"
+ ],
+ "Palette {name} : {credit}, licence MIT.": [
+  "src/ui/settings-appearance.js"
  ],
  "Panneau": [
   "src/player/ui.js"
@@ -11193,6 +11268,9 @@
  "Performance": [
   "src/ui/admin/platform.js"
  ],
+ "Perso": [
+  "src/ui/settings-appearance.js"
+ ],
  "Personas": [
   "src/data/avatars.ts"
  ],
@@ -11466,6 +11544,9 @@
  ],
  "Police": [
   "src/player/panels.js"
+ ],
+ "Police des titres": [
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Policier": [
   "src/ui/constants.js"
@@ -14563,7 +14644,8 @@
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
   "src/ui/friendNotes.js",
-  "src/ui/settings.js"
+  "src/ui/settings.js",
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Supprimer après visionnage": [
   "src/ui/settings-downloads.js"
@@ -14649,6 +14731,9 @@
  ],
  "Sur tous les profils Laststream": [
   "src/ui/avatar-studio.js"
+ ],
+ "Surfaces": [
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Surnom": [
   "src/ui/socialCard.js"
@@ -15242,13 +15327,20 @@
   "src/ui/admin/platform.js"
  ],
  "Texte": [
-  "src/player/tracks.ts"
+  "src/player/tracks.ts",
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Texte bien lisible, contraste {r} sur 1, AA atteint": [
   "src/ui/settings-appearance.js"
  ],
+ "Texte bien lisible, contraste {r} sur 1.": [
+  "src/ui/settingsThemeEditor.ts"
+ ],
  "Texte invalide : vérifie la longueur du titre (3 à 120 caractères) et du message.": [
   "src/ui/forum.js"
+ ],
+ "Texte peu contrasté ({r} sur 1) : il sera ajusté pour rester lisible.": [
+  "src/ui/settingsThemeEditor.ts"
  ],
  "Texte trop long pour le QR code": [
   "src/ui/qrcode.js"
@@ -15453,9 +15545,6 @@
   "src/ui/pickDuel.js"
  ],
  "Ton choix est gardé sur cet appareil.": [
-  "src/ui/settings-appearance.js"
- ],
- "Ton choix est gardé sur ton compte.": [
   "src/ui/settings-appearance.js"
  ],
  "Ton choix n’a pas pu être envoyé.": [
@@ -16687,6 +16776,7 @@
   "src/data/heroes/render.ts"
  ],
  "Violet": [
+  "src/data/theme.ts",
   "src/ui/socialProfileModel.js"
  ],
  "Visage de profil, impossible de reconnaître": [
@@ -18425,6 +18515,9 @@
  ],
  "{n} compte{v} exporté{v}.": [
   "src/ui/admin/users.js"
+ ],
+ "{n} couleurs trouvées, 4 retenues. Ajuste-les si besoin, puis enregistre.": [
+  "src/ui/settingsThemeEditor.ts"
  ],
  "{n} et plus": [
   "src/ui/collections.js"

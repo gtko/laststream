@@ -99,7 +99,7 @@ describe('accueil éditorialisé', () => {
     const call = tmdbMock.mock.calls.find((c) => c[1]?.with_genres === '18')!;
     expect(call[1].watch_region).toBeTruthy();
     expect(call[1]['primary_release_date.lte']).toBe(todayStr());
-    const second = [...slot.querySelectorAll('section')[1].querySelectorAll('[data-tile]')].map((e) => (e as HTMLElement).dataset.tile);
+    const second = [...slot.querySelectorAll('section')[1]!.querySelectorAll('[data-tile]')].map((e) => (e as HTMLElement).dataset.tile);
     expect(second.length).toBeGreaterThanOrEqual(8);
     expect(second.every((k) => Number(k!.split(':')[1]) >= 13)).toBe(true);
   });
@@ -122,25 +122,25 @@ describe('accueil éditorialisé', () => {
     const slot = document.getElementById('wk-slot')!;
     const days = () => slot.querySelectorAll('.wk-day');
     expect(days().length).toBe(2); // lundi et mercredi seulement
-    expect(days()[0].querySelectorAll('.wk-card').length).toBe(1);
+    expect(days()[0]!.querySelectorAll('.wk-card').length).toBe(1);
     // Mercredi : 7 sorties lisibles (6 en salle + 1 en numérique), le titre en tamoul est écarté ; 4 affiches puis « +3 ».
     expect(slot.textContent).not.toContain('டிரெயின்');
-    expect(days()[1].querySelectorAll('.wk-card').length).toBe(4);
-    const more = days()[1].querySelector('.wk-more') as HTMLButtonElement;
+    expect(days()[1]!.querySelectorAll('.wk-card').length).toBe(4);
+    const more = days()[1]!.querySelector('.wk-more') as HTMLButtonElement;
     expect(more.textContent).toContain('+3');
     more.click();
-    expect(days()[1].querySelectorAll('.wk-card').length).toBe(7);
-    expect(document.activeElement).toBe(days()[1].querySelectorAll('.wk-card')[4]); // télécommande : le focus suit
-    expect(days()[1].querySelector('.wk-more')).toBeNull();
+    expect(days()[1]!.querySelectorAll('.wk-card').length).toBe(7);
+    expect(document.activeElement).toBe(days()[1]!.querySelectorAll('.wk-card')[4]); // télécommande : le focus suit
+    expect(days()[1]!.querySelector('.wk-more')).toBeNull();
     // Flèches : la rangée se parcourt carte par carte et ne déborde pas aux bouts.
     const all = [...slot.querySelectorAll<HTMLElement>('.wk-card')];
-    all[0].focus();
+    all[0]!.focus();
     const key = (k: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
     expect(key('ArrowLeft')).toBe(false); // bout gauche : touche prise, focus inchangé
     expect(document.activeElement).toBe(all[0]);
     key('ArrowRight');
     expect(document.activeElement).toBe(all[1]);
-    all[all.length - 1].focus();
+    all[all.length - 1]!.focus();
     key('ArrowRight');
     expect(document.activeElement).toBe(all[all.length - 1]);
     expect(slot.querySelectorAll('[data-wk]').length).toBe(4); // Tout + 3 voies

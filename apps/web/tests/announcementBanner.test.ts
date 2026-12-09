@@ -51,33 +51,33 @@ describe('bannière', () => {
     await initAnnouncementBanner({ load: load([A]) });
     const [el] = banners();
     expect(el).toBeDefined();
-    expect(el.classList.contains('is-warning')).toBe(true);
-    expect(el.querySelector('.ann-title')!.textContent).toBe('Maintenance');
-    expect(el.querySelector('.ann-msg')!.textContent).toBe('Ce soir à 22 h.');
-    expect(el.querySelector('.ann-kind')!.textContent).toBe('Attention');
-    expect(el.querySelector('button.ann-close')!.getAttribute('aria-label')).toBe('Fermer l’annonce');
+    expect(el!.classList.contains('is-warning')).toBe(true);
+    expect(el!.querySelector('.ann-title')!.textContent).toBe('Maintenance');
+    expect(el!.querySelector('.ann-msg')!.textContent).toBe('Ce soir à 22 h.');
+    expect(el!.querySelector('.ann-kind')!.textContent).toBe('Attention');
+    expect(el!.querySelector('button.ann-close')!.getAttribute('aria-label')).toBe('Fermer l’annonce');
   });
 
   it('une annonce d’information porte la classe is-info', async () => {
     await initAnnouncementBanner({ load: load([B]) });
-    expect(banners()[0].classList.contains('is-info')).toBe(true);
+    expect(banners()[0]!.classList.contains('is-info')).toBe(true);
   });
 
   it('fermeture mémorisée : l’annonce ne revient pas au démarrage suivant, la suivante s’affiche', async () => {
     await initAnnouncementBanner({ load: load([A, B]) });
-    expect(banners()[0].querySelector('.ann-title')!.textContent).toBe('Maintenance');
-    (banners()[0].querySelector('.ann-close') as HTMLElement).click();
+    expect(banners()[0]!.querySelector('.ann-title')!.textContent).toBe('Maintenance');
+    (banners()[0]!.querySelector('.ann-close') as HTMLElement).click();
     expect(readDismissed()).toEqual(['a1']);
-    expect(banners()[0].querySelector('.ann-title')!.textContent).toBe('Nouveauté');
+    expect(banners()[0]!.querySelector('.ann-title')!.textContent).toBe('Nouveauté');
 
     document.body.innerHTML = '<div id="app"></div>';
     await initAnnouncementBanner({ load: load([A, B]) });
-    expect(banners()[0].querySelector('.ann-title')!.textContent).toBe('Nouveauté');
+    expect(banners()[0]!.querySelector('.ann-title')!.textContent).toBe('Nouveauté');
   });
 
   it('toutes fermées : plus rien à l’écran', async () => {
     await initAnnouncementBanner({ load: load([A]) });
-    (banners()[0].querySelector('.ann-close') as HTMLElement).click();
+    (banners()[0]!.querySelector('.ann-close') as HTMLElement).click();
     expect(banners()).toHaveLength(0);
     document.body.innerHTML = '<div id="app"></div>';
     await initAnnouncementBanner({ load: load([A]) });
@@ -89,7 +89,7 @@ describe('bannière', () => {
     try {
       await initAnnouncementBanner({ load: load([A]) });
       expect(document.documentElement.style.getPropertyValue('--ann-h')).toBe('48px');
-      banners()[0].querySelector<HTMLButtonElement>('.ann-close')!.click();
+      banners()[0]!.querySelector<HTMLButtonElement>('.ann-close')!.click();
       await settle();
       expect(banners()).toHaveLength(0);
       expect(document.documentElement.style.getPropertyValue('--ann-h')).toBe('0px');
@@ -114,9 +114,9 @@ describe('bannière', () => {
     const hostile = { id: 'x1', title: '<img src=x onerror="window.__pwned=1">', message: '<script>window.__pwned=1</script>', level: 'info' };
     await initAnnouncementBanner({ load: load([hostile]) });
     const [el] = banners();
-    expect(el.querySelector('img')).toBeNull();
-    expect(el.querySelector('script')).toBeNull();
-    expect(el.querySelector('.ann-title')!.textContent).toBe(hostile.title);
+    expect(el!.querySelector('img')).toBeNull();
+    expect(el!.querySelector('script')).toBeNull();
+    expect(el!.querySelector('.ann-title')!.textContent).toBe(hostile.title);
     expect((window as unknown as { __pwned?: number }).__pwned).toBeUndefined();
   });
 

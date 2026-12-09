@@ -116,9 +116,9 @@ describe('recherche et tri', () => {
       { id: 'p/a', name: 'A', provider: 'P', ctx: 1000, inPrice: 5, outPrice: 5 },
       { id: 'p/b', name: 'B', provider: 'P', ctx: 9000, inPrice: 0.1, outPrice: 0.1 },
     ];
-    expect(groupModels(two, 'price')[0].models.map((m) => m.id)).toEqual(['p/b', 'p/a']);
-    expect(groupModels(two, 'ctx')[0].models.map((m) => m.id)).toEqual(['p/b', 'p/a']);
-    expect(groupModels(two, 'name')[0].models.map((m) => m.id)).toEqual(['p/a', 'p/b']);
+    expect(groupModels(two, 'price')[0]!.models.map((m) => m.id)).toEqual(['p/b', 'p/a']);
+    expect(groupModels(two, 'ctx')[0]!.models.map((m) => m.id)).toEqual(['p/b', 'p/a']);
+    expect(groupModels(two, 'name')[0]!.models.map((m) => m.id)).toEqual(['p/a', 'p/b']);
   });
 });
 

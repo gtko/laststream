@@ -57,7 +57,7 @@ describe('affichage', () => {
     seed();
     show();
     const el = document.querySelector('.cpromo')!;
-    expect(el.querySelector('.cpromo-title')!.textContent).toBe(VARIANTS[0].title);
+    expect(el.querySelector('.cpromo-title')!.textContent).toBe(VARIANTS[0]!.title);
     expect(el.querySelector('a[data-cpromo-go]')!.getAttribute('href')).toContain('laststream.app');
     (el.querySelector('[data-cpromo-close]') as HTMLButtonElement).click();
     expect(document.querySelector('.cpromo')).toBeNull();

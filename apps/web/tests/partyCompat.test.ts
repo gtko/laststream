@@ -117,7 +117,7 @@ describe('choix d’une source compatible', () => {
 
   it('une source incompatible avec un invité n’est jamais proposée', () => {
     const guests: GuestStatus[] = [{ id: 'a', caps: ['h264', 'aac'] }, { id: 'b', caps: ['hevc'] }];
-    expect(pickCompatibleSource([views[0], views[1]], guests, null)).toBeNull();
+    expect(pickCompatibleSource([views[0]!, views[1]!], guests, null)).toBeNull();
   });
 
   it('rien à proposer si aucun invité n’a annoncé ses capacités', () => {

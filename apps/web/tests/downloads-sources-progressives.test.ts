@@ -61,9 +61,9 @@ describe('sources progressives (feuille « Télécharger »)', () => {
     expect(seen).toEqual([[[kA], true]]); // affichée alors que l'addon « Lent » n'a pas encore répondu
     expect(debug.mock.calls.some(([msg]) => String(msg).includes('premier résultat'))).toBe(true);
     expect(h.watches).toHaveLength(1);
-    h.watches[0].onUpdate(full([a, b]), 1); // l'addon lent répond
+    h.watches[0]!.onUpdate(full([a, b]), 1); // l'addon lent répond
     expect(seen.at(-1)).toEqual([[kB, kA], false]); // le 2160p passe devant
-    h.watches[0].onEnd?.(full([a, b]));
+    h.watches[0]!.onEnd?.(full([a, b]));
     const choices = await done;
     expect(choices.map((x) => x.key)).toEqual([kB, kA]);
     expect(h.calls).toBe(1);
@@ -96,8 +96,8 @@ describe('sources progressives (feuille « Télécharger »)', () => {
     const done = listSourceChoices(target(4), { onUpdate: (l) => seen.push(l.length), signal: ctrl.signal });
     await flush();
     ctrl.abort();
-    expect(h.watches[0].stop).toHaveBeenCalled();
-    h.watches[0].onUpdate(full([a, b]), 1); // réponse arrivée après la fermeture
+    expect(h.watches[0]!.stop).toHaveBeenCalled();
+    h.watches[0]!.onUpdate(full([a, b]), 1); // réponse arrivée après la fermeture
     expect(seen).toEqual([1]);
     await done; // se termine dès l'annulation
   });
@@ -112,9 +112,9 @@ describe('sources progressives (feuille « Télécharger »)', () => {
     expect(seen.at(-1)).toEqual([[kA, kB].sort(), true]); // les 2 lignes restent affichées pendant la recherche partielle
     expect(seen.every(([keys]) => keys.length === 2)).toBe(true);
     expect(await listSourceChoices(target(5), { exclude: { filename: 'inconnu.mkv' } })).toHaveLength(2); // liste gardée non réduite
-    h.watches[0].onUpdate(full([a], ['Lent']), 0); // toujours en attente : aucune retrait
+    h.watches[0]!.onUpdate(full([a], ['Lent']), 0); // toujours en attente : aucune retrait
     expect(seen.at(-1)).toEqual([[kA, kB].sort(), true]);
-    h.watches[0].onEnd?.(full([a])); // recherche finie : la liste finale s'applique
+    h.watches[0]!.onEnd?.(full([a])); // recherche finie : la liste finale s'applique
     const choices = await done;
     expect(choices.map((x) => x.key)).toEqual([kA]);
     expect(seen.at(-1)).toEqual([[kA], false]);
@@ -131,23 +131,23 @@ describe('sources progressives (feuille « Télécharger »)', () => {
     first.forEach((x) => before.set(x.key, x.view));
     // Une réponse partielle plus tard : une source s'est insérée en tête, les positions (index) ont toutes bougé.
     const shifted = [viewOf(httpStream({ filename: 'z.mkv', size: GB, resolution: '1080p' }), 0), { ...a, index: 1 }, { ...c, index: 2 }];
-    h.watches[0].onUpdate(full(shifted, ['Lent']), 1);
-    const [kZ] = [shifted[0]].map(sourceKeyOf);
+    h.watches[0]!.onUpdate(full(shifted, ['Lent']), 1);
+    const [kZ] = [shifted[0]!].map(sourceKeyOf);
     expect(seen.at(-1)).toEqual([[kA, kB, kC, kZ].sort(), true]); // B conservée, C une seule fois
-    h.watches[0].onEnd?.(full(shifted));
+    h.watches[0]!.onEnd?.(full(shifted));
     const choices = await done;
     expect(choices.map((x) => x.key).sort()).toEqual([kA, kC, kZ].sort());
     for (const x of choices) expect(sourceKeyOf(x.view)).toBe(x.key);
     expect(choices.find((x) => x.key === kC)?.view.filename).toBe('c.mkv');
-    expect(before.get(kB)?.filename).toBe('b.mkv');
+    expect(before.get(kB!)?.filename).toBe('b.mkv');
   });
 
   it('onEnd encore en attente (20 s écoulées) : les sources de l’addon lent déjà reçues sont conservées', async () => {
     h.load = () => Promise.resolve(full([a], ['Lent']));
     const done = listSourceChoices(target(7), { onUpdate: () => undefined });
     await flush();
-    h.watches[0].onUpdate(full([a, b], ['Lent']), 1);
-    h.watches[0].onEnd?.(full([a], ['Lent'])); // délai atteint : une réponse partielle, l'addon n'a pas fini
+    h.watches[0]!.onUpdate(full([a, b], ['Lent']), 1);
+    h.watches[0]!.onEnd?.(full([a], ['Lent'])); // délai atteint : une réponse partielle, l'addon n'a pas fini
     const choices = await done;
     expect(choices.map((x) => x.key).sort()).toEqual([kA, kB].sort());
   });
@@ -161,9 +161,9 @@ describe('sources progressives (feuille « Télécharger »)', () => {
     const seen: string[][] = [];
     const done = listSourceChoices(target(8), { onUpdate: (l) => seen.push(l.map((x) => x.key)) });
     await flush();
-    h.watches[0].onUpdate(full([second], ['Lent']), 0);
+    h.watches[0]!.onUpdate(full([second], ['Lent']), 0);
     expect(seen.at(-1)).toHaveLength(1);
-    h.watches[0].onEnd?.(full([second], ['Lent'])); // 20 s écoulées, addon encore en attente
+    h.watches[0]!.onEnd?.(full([second], ['Lent'])); // 20 s écoulées, addon encore en attente
     expect(await done).toHaveLength(1);
   });
 

@@ -45,8 +45,8 @@ afterEach(() => {
 /** Dernier appel : méthode, chemin relatif au serveur (query comprise), corps, en-têtes. */
 const last = () => {
   const s = sent[sent.length - 1];
-  const u = new URL(s.url);
-  return { method: s.method, path: u.pathname + u.search, body: s.body, headers: s.headers };
+  const u = new URL(s!.url);
+  return { method: s!.method, path: u.pathname + u.search, body: s!.body, headers: s!.headers };
 };
 
 describe('S1 — profil', () => {
@@ -207,7 +207,7 @@ describe('S3 — conversations, messages, réactions, sondages, saisie', () => {
   it('listes partagées : GET, POST, détail, items, suppression d’un item, PUT', async () => {
     reply = () => json({ lists: [{ id: 'L1', name: 'Samedi', members: [], count: 2 }] });
     const ls = await v3.getLists();
-    expect(ls.lists[0].count).toBe(2);
+    expect(ls.lists[0]!.count).toBe(2);
     expect(last()).toMatchObject({ method: 'GET', path: '/user/social/lists' });
 
     reply = (s) => json({ id: 'L2', name: s.body.name, members: [], count: 0 }, 201);
@@ -271,7 +271,7 @@ describe('S6 — accueil social', () => {
     await v3.homeProgress([{ type: 'series', tmdbId: 123 }, { type: 'movie', tmdbId: 456 }]);
     expect(sent).toHaveLength(1);
     expect(last()).toMatchObject({ method: 'GET', path: '/user/social/home/progress?titles=series%3A123%2Cmovie%3A456' });
-    expect(new URL(sent[0].url).searchParams.get('titles')).toBe('series:123,movie:456');
+    expect(new URL(sent[0]!.url).searchParams.get('titles')).toBe('series:123,movie:456');
   });
 
   it('GET /home/progress : découpage par lots de 20 et fusion des items dans l’ordre', async () => {
@@ -398,7 +398,7 @@ describe('S6 — accueil social : homeProgress (dédoublonnage, ids valides, con
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
       sent.push({ method: 'GET', url: String(url), headers: {}, body: undefined });
       // Lot k (titres 20k+1 à 20k+20) : les lots tardifs répondent en premier.
-      const k = Math.floor((Number(new URL(String(url)).searchParams.get('titles')!.split(',')[0].split(':')[1]) - 1) / 20);
+      const k = Math.floor((Number(new URL(String(url)).searchParams.get('titles')!.split(',')[0]!.split(':')[1]) - 1) / 20);
       inFlight++;
       maxInFlight = Math.max(maxInFlight, inFlight);
       await new Promise((resolve) => setTimeout(resolve, (5 - k) * 4));

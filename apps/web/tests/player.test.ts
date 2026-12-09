@@ -118,8 +118,8 @@ describe('pistes audio et sous-titres', () => {
   it('lit le probe', () => {
     expect(tracks.audio).toHaveLength(3);
     expect(tracks.subtitles).toHaveLength(3);
-    expect(tracks.subtitles[2].renderable).toBe(false);
-    expect(tracks.subtitles[1].forced).toBe(true);
+    expect(tracks.subtitles[2]!.renderable).toBe(false);
+    expect(tracks.subtitles[1]!.forced).toBe(true);
     expect(tracks.durationSec).toBe(7200);
     expect(tracks.height).toBe(1080);
   });
@@ -195,8 +195,8 @@ describe('sous-titres : lecture et affichage', () => {
     const b = normalizeExternal({ subtitles: [{ id: 'x', url: 'https://s/1.srt', lang: 'fre' }, { id: 'y', url: 'https://s/3.srt', lang: 'fre' }] }, 'OpenSubtitles');
     const merged = mergeExternal([a, b], 'fr');
     expect(merged.map((t) => t.url)).toEqual(['https://s/1.srt', 'https://s/3.srt', 'https://s/2.srt']);
-    expect(merged[0].label).toBe('Français 1');
-    expect(merged[1].label).toBe('Français 2');
+    expect(merged[0]!.label).toBe('Français 1');
+    expect(merged[1]!.label).toBe('Français 2');
     expect(openSubtitlesUrl({ type: 'series', id: 'tt1:1:2', hash: 'abc', size: 10 })).toBe('https://opensubtitles-v3.strem.io/subtitles/series/tt1%3A1%3A2/videoHash=abc&videoSize=10.json');
     expect(normalizeExternal(null, 'x')).toEqual([]);
   });
@@ -288,8 +288,8 @@ describe('segments de saut', () => {
 
   it('segments déduits : bouton « ? », jamais de saut automatique', () => {
     const segs = normalizeSkip({ segments: [{ kind: 'intro', start: 10, end: 60, inferred: true }] });
-    expect(segs[0].inferred).toBe(true);
-    expect(skipLabel(segs[0])).toBe('Passer l’intro ?');
+    expect(segs[0]!.inferred).toBe(true);
+    expect(skipLabel(segs[0]!)).toBe('Passer l’intro ?');
     expect(skipLabel({ kind: 'intro' })).toBe('Passer l’intro');
     expect(autoSkipEnabled('intro', () => true, true)).toBe(false);
     expect(autoSkipEnabled('intro', () => true)).toBe(true);
@@ -351,9 +351,9 @@ describe('failover', () => {
   ] as never);
 
   it('copies équivalentes d’abord, puis même langue, puis le reste ; jamais une source déjà essayée', () => {
-    expect(failoverOrder(views, views[0], new Set([0])).map((v) => v.index)).toEqual([2, 3, 1]);
-    expect(failoverOrder(views, views[0], new Set([0, 2])).map((v) => v.index)).toEqual([3, 1]);
-    expect(failoverOrder(views, views[0], new Set([0, 1, 2, 3]))).toEqual([]);
+    expect(failoverOrder(views, views[0]!, new Set([0])).map((v) => v.index)).toEqual([2, 3, 1]);
+    expect(failoverOrder(views, views[0]!, new Set([0, 2])).map((v) => v.index)).toEqual([3, 1]);
+    expect(failoverOrder(views, views[0]!, new Set([0, 1, 2, 3]))).toEqual([]);
   });
 
   it('bloquée plus de 15 s en lecture : bascule ; en pause ou en recherche : jamais', () => {
@@ -637,7 +637,7 @@ describe('coque Windows (mpv)', () => {
     ];
     const audio = mpvAudioTracks(list);
     expect(audio.map((t) => [t.id, t.lang, t.selected])).toEqual([['1', 'fr', true], ['2', 'en', false]]);
-    expect(audio[0].label).toBe('Français · Dolby Digital+ 5.1');
+    expect(audio[0]!.label).toBe('Français · Dolby Digital+ 5.1');
     expect(mpvSubtitleTracks(list)[0]).toMatchObject({ id: '3', lang: 'fr', selected: true });
   });
 

@@ -112,7 +112,7 @@ describe('repli : langue, saison 1, régions, anglais', () => {
     const out = await completeVideos(series, 'tv', 5, fr, fetcher);
     expect(pickTrailerKey(out, fr)).toBe('s1vf');
     expect(calls.map((c) => c.path)).toEqual(['tv/5/season/1/videos']);
-    expect(calls[0].params).toEqual({ language: 'fr-FR', include_video_language: 'fr,en,null' });
+    expect(calls[0]!.params).toEqual({ language: 'fr-FR', include_video_language: 'fr,en,null' });
   });
 
   it('film : essaie fr-FR puis les variantes régionales, en s’arrêtant dès qu’une VF apparaît', async () => {
@@ -257,9 +257,9 @@ describe('listes TMDB réelles (fr) : promo, VOST, plateforme', () => {
   it('promo jamais choisie quand une bande-annonce officielle existe, quelle que soit sa langue', () => {
     const promo = souvenirs[0];
     const enOfficial = v({ key: 'en', name: 'Official Trailer', iso_639_1: 'en', official: true });
-    expect(pickTrailerKey([promo, enOfficial], fr)).toBe('en');
-    expect(pickTrailerKey([promo, souvenirs[1]], fr)).toBe('vf');
-    expect(pickTrailerKey([promo], fr)).toBe('promo');
+    expect(pickTrailerKey([promo!, enOfficial], fr)).toBe('en');
+    expect(pickTrailerKey([promo!, souvenirs[1]!], fr)).toBe('vf');
+    expect(pickTrailerKey([promo!], fr)).toBe('promo');
   });
 
   it('mention explicite de la VF avant une vidéo fr sans mention de langue', () => {

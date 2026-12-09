@@ -166,11 +166,11 @@ describe('sélection et réaffichage groupé', () => {
     const before = hf.hiddenTitles().length;
 
     const cards = tiles();
-    click(cards[0]);
-    click(cards[1]);
-    click(cards[2]);
+    click(cards[0]!);
+    click(cards[1]!);
+    click(cards[2]!);
     expect(cards.slice(0, 3).map((c) => c.getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true']);
-    expect(cards[3].getAttribute('aria-pressed')).toBe('false');
+    expect(cards[3]!.getAttribute('aria-pressed')).toBe('false');
     expect($('#hid-bar')!.hidden).toBe(false);
     expect($('[data-hid-bulk]')!.textContent).toBe('Réafficher (3)');
 

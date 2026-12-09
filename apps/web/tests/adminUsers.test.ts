@@ -165,9 +165,9 @@ describe('comptes : filtres rapides et compteurs', () => {
     open('accounts');
     await settle();
     const rows = document.querySelectorAll('.adm-accounts tbody tr');
-    expect(rows[0].querySelector('.adm-online-dot')).not.toBeNull();
-    expect(rows[0].textContent).toContain('en ligne');
-    expect(rows[1].querySelector('.adm-online-dot')).toBeNull();
+    expect(rows[0]!.querySelector('.adm-online-dot')).not.toBeNull();
+    expect(rows[0]!.textContent).toContain('en ligne');
+    expect(rows[1]!.querySelector('.adm-online-dot')).toBeNull();
   });
 });
 
@@ -196,7 +196,7 @@ describe('comptes : sélection et actions groupées', () => {
     await settle();
     const bulk = pathCalls('POST', '/admin/accounts/bulk');
     expect(bulk).toHaveLength(1);
-    expect(bulk[0].body).toEqual({ ids: ['a1', 'a2', 'a3'], action: 'suspend' });
+    expect(bulk[0]!.body).toEqual({ ids: ['a1', 'a2', 'a3'], action: 'suspend' });
     expect(toastText()).toContain('2 sur 3');
     expect(toastText()).toContain('1 échec');
     expect(toastText()).toContain('theo');
@@ -242,7 +242,7 @@ describe('comptes : sélection et actions groupées', () => {
     (document.querySelector('[data-adm-bulk="quota"][data-delta="1"]') as HTMLElement).click();
     await settle();
     expect(document.querySelector('[data-adm-confirm]')).toBeNull();
-    expect(pathCalls('POST', '/admin/accounts/bulk')[0].body).toEqual({ ids: ['a2'], action: 'quota', delta: 1 });
+    expect(pathCalls('POST', '/admin/accounts/bulk')[0]!.body).toEqual({ ids: ['a2'], action: 'quota', delta: 1 });
     // Succès complet : la sélection est vidée, il faut recocher le compte pour revoir la barre.
     expect(document.querySelector('[data-adm-bulk-quota]')).toBeNull();
     (document.querySelector('[data-adm-sel="a2"]') as HTMLInputElement).click();
@@ -291,7 +291,7 @@ describe('comptes : export CSV', () => {
     const text = new TextDecoder('utf-8').decode(bytes.slice(3));
     const lines = text.split('\r\n').filter(Boolean);
     expect(lines[0]).toContain('Identifiant,Pseudo,Statut');
-    expect(lines[1].startsWith('a1,marine,active,')).toBe(true);
+    expect(lines[1]!.startsWith('a1,marine,active,')).toBe(true);
     expect(lines).toHaveLength(ACCOUNTS.length + 1);
     clickSpy.mockRestore();
   });
@@ -311,11 +311,11 @@ describe('fiche compte', () => {
     await settle();
     const items = drawer.querySelectorAll('.adm-sess');
     expect(items).toHaveLength(2);
-    expect(items[0].textContent).toContain('Android · Laststream 1.4');
-    expect(items[1].textContent).toContain('Appareil inconnu');
-    expect(items[1].textContent).toContain('inconnu');
+    expect(items[0]!.textContent).toContain('Android · Laststream 1.4');
+    expect(items[1]!.textContent).toContain('Appareil inconnu');
+    expect(items[1]!.textContent).toContain('inconnu');
 
-    (items[1].querySelector('button') as HTMLElement).click();
+    (items[1]!.querySelector('button') as HTMLElement).click();
     await settle();
     expect(pathCalls('DELETE', '/admin/accounts/a1/sessions/s2')).toHaveLength(1);
     expect(pathCalls('GET', '/admin/accounts/a1').length).toBeGreaterThanOrEqual(2);
@@ -332,7 +332,7 @@ describe('fiche compte', () => {
     await settle();
     const put = pathCalls('PUT', '/admin/accounts/a1/invite-quota');
     expect(put).toHaveLength(1);
-    expect(put[0].body).toEqual({ quota: 5 });
+    expect(put[0]!.body).toEqual({ quota: 5 });
   });
 
   it('suspendre depuis la zone sensible demande confirmation avant l’appel', async () => {
@@ -392,10 +392,10 @@ describe('en ligne', () => {
     await settle();
     const rows = document.querySelectorAll('#adm-content table tbody tr');
     expect(rows).toHaveLength(2);
-    expect(rows[0].textContent).toContain('marine');
-    expect(rows[0].textContent).toContain('Dune');
-    expect(rows[1].textContent).toContain('theo');
-    expect(rows[1].textContent).toContain('Rien pour le moment');
+    expect(rows[0]!.textContent).toContain('marine');
+    expect(rows[0]!.textContent).toContain('Dune');
+    expect(rows[1]!.textContent).toContain('theo');
+    expect(rows[1]!.textContent).toContain('Rien pour le moment');
 
     const before = pathCalls('GET', '/admin/online').length;
     vi.advanceTimersByTime(30_000);

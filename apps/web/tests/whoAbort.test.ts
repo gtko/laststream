@@ -37,7 +37,7 @@ describe('analyse annulable', () => {
     await flush();
     expect(seen).toHaveLength(1);
     view.close();
-    expect(seen[0].aborted).toBe(true);
+    expect(seen[0]!.aborted).toBe(true);
     expect(h.closed).toHaveBeenCalledWith(true);
   });
 
@@ -47,7 +47,7 @@ describe('analyse annulable', () => {
     await vi.advanceTimersByTimeAsync(10);
     expect(seen).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(46000);
-    expect(seen[0].aborted).toBe(true);
+    expect(seen[0]!.aborted).toBe(true);
     expect(view.open).toBe(true);
     expect(root.textContent).toContain('trop long');
     expect(root.textContent).toContain('Voir tout le casting');

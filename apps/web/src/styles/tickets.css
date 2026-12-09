@@ -7,7 +7,7 @@
   --tk-used-bg: #14211f;
   --tk-used-text: #bfeee4;
   --tk-used-line: #1e3b36;
-  --tk-used-a: #19c3a6;
+  --tk-used-a: var(--teal);
   --tk-used-b: #2a6bd6;
   --tk-danger-text: #ff9a80;
   --tk-danger-line: #4a2a2a;
@@ -23,7 +23,7 @@
 .tk-ticket:hover { transform: translateY(-4px); }
 .tk-ticket:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .tk-ticket[aria-pressed="true"] {
-  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--text), 0 24px 50px -20px rgba(255, 90, 54, 0.7);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--text), 0 24px 50px -20px rgba(var(--accent-rgb), 0.7);
 }
 .tk-ticket.tk-deal { animation: tkDeal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .tk-grid .tk-ticket:nth-child(2), .tk-row .tk-ticket:nth-child(2) { animation-delay: 0.2s; }
@@ -43,7 +43,7 @@
 
 .tk-stub {
   position: absolute; top: 0; bottom: 0; right: 0; width: 78px;
-  display: flex; align-items: center; justify-content: center; border-inline-start: 2px dashed rgba(12, 11, 17, 0.35);
+  display: flex; align-items: center; justify-content: center; border-inline-start: 2px dashed rgba(var(--bg-rgb), 0.35);
 }
 .tk-stub-t {
   transform: rotate(-90deg); font-family: var(--ff-title); font-weight: 800; font-size: 13px;
@@ -66,7 +66,7 @@
 .tk-is-revoked { background: var(--surface); color: var(--dim); border: 1px dashed var(--line-2); opacity: 0.75; }
 .tk-shine {
   position: absolute; top: 0; bottom: 0; left: 0; width: 50px; pointer-events: none;
-  background: rgba(255, 255, 255, 0.35); animation: tkShine 4.5s ease-in-out 1s infinite;
+  background: rgba(var(--ink-rgb), 0.35); animation: tkShine 4.5s ease-in-out 1s infinite;
 }
 
 /* ---- Composeur (billet libre) ---- */
@@ -167,7 +167,7 @@
 /* :where() : fond et bordure de repli sans spécificité, les classes d'état (.tk-is-*) l'emportent. */
 .tk-mini { position: relative; display: inline-block; flex: none; width: 30px; height: 19px; overflow: hidden; border-radius: 5px; }
 :where(.tk-mini) { border: 1px solid var(--line-2); background: var(--surface-2); }
-.tk-mini::before { content: ''; position: absolute; top: 2px; bottom: 2px; right: 8px; border-inline-start: 1px dashed rgba(12, 11, 17, 0.4); }
+.tk-mini::before { content: ''; position: absolute; top: 2px; bottom: 2px; right: 8px; border-inline-start: 1px dashed rgba(var(--bg-rgb), 0.4); }
 .tk-mini::after {
   content: ''; position: absolute; top: -4px; right: 5px; width: 6px; height: 6px; border-radius: 50%;
   background: var(--tk-card-bg, var(--surface));

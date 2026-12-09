@@ -196,7 +196,7 @@ describe('recommandations du jour', () => {
       { id: 1, media_type: 'tv', name: 'C', poster_path: '/c', first_air_date: '2020-02-02' },
     ]);
     expect(out.map((x) => x.n)).toEqual(['A', 'C']);
-    expect(out[1].y).toBe('2020');
+    expect(out[1]!.y).toBe('2020');
   });
   it('donne le jour local', () => {
     expect(todayLocal(new Date(2026, 9, 18, 23, 59))).toBe('2026-10-18');
@@ -275,9 +275,9 @@ describe('nouveaux épisodes et calendrier', () => {
   it('construit la grille du mois (semaines du lundi)', () => {
     const weeks = monthGrid(2026, 10); // 1er octobre 2026 : jeudi
     expect(weeks).toHaveLength(5);
-    expect(weeks[0][0]).toEqual({ date: '2026-09-28', inMonth: false });
-    expect(weeks[0][3]).toEqual({ date: '2026-10-01', inMonth: true });
-    expect(weeks[4][6].date).toBe('2026-11-01');
+    expect(weeks[0]![0]).toEqual({ date: '2026-09-28', inMonth: false });
+    expect(weeks[0]![3]).toEqual({ date: '2026-10-01', inMonth: true });
+    expect(weeks[4]![6]!.date).toBe('2026-11-01');
     expect(weeks.every((w) => w.length === 7)).toBe(true);
   });
   it('sépare cinéma et streaming, et regroupe les épisodes du jour', () => {
@@ -287,7 +287,7 @@ describe('nouveaux épisodes et calendrier', () => {
     const ev = (n: number) => ({ date: '2026-10-20', kind: 'episode' as const, key: 'tv:1', title: 'S', poster: '', label: 'S2 É' + n });
     const merged = mergeEpisodes([ev(5), ev(6), ev(7)]);
     expect(merged).toHaveLength(1);
-    expect(merged[0].label).toBe('S2 É5–É7');
+    expect(merged[0]!.label).toBe('S2 É5–É7');
     expect(groupByDate(merged).get('2026-10-20')).toHaveLength(1);
   });
 });
@@ -358,10 +358,10 @@ describe('structure canonique des séries', () => {
   it('accepte les variantes de noms de champs et trie saisons et épisodes', () => {
     const c = normalizeCanon(raw)!;
     expect(c.seasons.map((s) => s.number)).toEqual([1, 2]);
-    expect(c.seasons[0].episodes.map((e) => e.episode)).toEqual([1, 2]);
-    expect(c.seasons[0].episodes[0]).toMatchObject({ name: 'Un', airDate: '2021-01-01', still: 'https://i/x.png' });
-    expect(c.seasons[0].episodes[1]).toMatchObject({ absolute: 2, still: '/x.jpg' });
-    expect(c.seasons[1].airDate).toBe('2022-03-01');
+    expect(c.seasons[0]!.episodes.map((e) => e.episode)).toEqual([1, 2]);
+    expect(c.seasons[0]!.episodes[0]).toMatchObject({ name: 'Un', airDate: '2021-01-01', still: 'https://i/x.png' });
+    expect(c.seasons[0]!.episodes[1]).toMatchObject({ absolute: 2, still: '/x.jpg' });
+    expect(c.seasons[1]!.airDate).toBe('2022-03-01');
     expect(normalizeCanon(null)).toBeNull();
     expect(normalizeCanon({ seasons: [] })).toBeNull();
   });
@@ -377,7 +377,7 @@ describe('structure canonique des séries', () => {
     expect(s.nSeasons).toBe(2);
     expect(s.nEpisodes).toBe(3);
     expect(canonSummary(c, '2030-01-01').next).toBeNull();
-    expect(tmdbShape(c.seasons[0].episodes[1])).toMatchObject({ episode_number: 2, season_number: 1, still_path: '/x.jpg', air_date: '2021-01-08' });
+    expect(tmdbShape(c.seasons[0]!.episodes[1]!)).toMatchObject({ episode_number: 2, season_number: 1, still_path: '/x.jpg', air_date: '2021-01-08' });
   });
 });
 
@@ -442,7 +442,7 @@ describe('sources', () => {
     expect(sorted.map((s) => (s as { url: string }).url.slice(-2))).toEqual(['80', '50', '10', '/5', 'u'.slice(-2)].map((x) => x));
     const groups = groupByQuality(sorted);
     expect(groups.map((g) => g.key)).toEqual(['2160p', '1080p', '720p', 'other']);
-    expect(groups[1].streams).toHaveLength(2);
+    expect(groups[1]!.streams).toHaveLength(2);
   });
 
   it('refuse un objet laststream mal formé', () => {

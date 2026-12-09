@@ -35,10 +35,10 @@ describe('1440p (2K)', () => {
     expect(getQualityGroupKey(mk('2160p'))).toBe('2160p');
     expect(getQualityGroupKey(mk('1080p'))).toBe('1080p');
     const [v] = toSourceViews([mk('unknown', {}, { title: 'Film 1440p' })]);
-    expect(v.group).toBe('1440p');
-    expect(v.resolution).toBe('1440p');
-    expect(v.quality).toBe('2K');
-    expect(v.sizeLabel).toBe('5.0 Go'.replace('.', ','));
+    expect(v!.group).toBe('1440p');
+    expect(v!.resolution).toBe('1440p');
+    expect(v!.quality).toBe('2K');
+    expect(v!.sizeLabel).toBe('5.0 Go'.replace('.', ','));
   });
 });
 
@@ -178,8 +178,8 @@ describe('plafond de résolution : relance d’une source mémorisée (ODY-206)'
   it('une source au-dessus du plafond n’est plus relancée telle quelle', () => {
     const [v4k] = toSourceViews([mk('2160p')]);
     const [v1080] = toSourceViews([mk('1080p')]);
-    expect(launchUsable(v4k, check(1080))).toBe(false);
-    expect(launchUsable(v4k, check(null))).toBe(true);
-    expect(launchUsable(v1080, check(1080))).toBe(true);
+    expect(launchUsable(v4k!, check(1080))).toBe(false);
+    expect(launchUsable(v4k!, check(null))).toBe(true);
+    expect(launchUsable(v1080!, check(1080))).toBe(true);
   });
 });

@@ -21,8 +21,8 @@ const titles = (rows: LibraryItem[]) => rows.map((x) => x.title);
 describe('modèle de la bibliothèque d’un ami', () => {
   it('ignore les titres sans identifiant TMDB et construit la clé de catalogue', () => {
     expect(usable(ITEMS)).toHaveLength(5);
-    expect(keyOfItem(ITEMS[0])).toBe('tv:95396');
-    expect(keyOfItem(ITEMS[1])).toBe('movie:693134');
+    expect(keyOfItem(ITEMS[0]!)).toBe('tv:95396');
+    expect(keyOfItem(ITEMS[1]!)).toBe('movie:693134');
   });
 
   it('compte par type, en commun et pas encore vus', () => {
@@ -47,8 +47,8 @@ describe('modèle de la bibliothèque d’un ami', () => {
 
   it('« rien à montrer » : chargé et vide seulement', () => {
     expect(nothingToShow({ status: 'ok', items: [] })).toBe(true);
-    expect(nothingToShow({ status: 'ok', items: [ITEMS[3]] })).toBe(true);
-    expect(nothingToShow({ status: 'ok', items: [ITEMS[0]] })).toBe(false);
+    expect(nothingToShow({ status: 'ok', items: [ITEMS[3]!] })).toBe(true);
+    expect(nothingToShow({ status: 'ok', items: [ITEMS[0]!] })).toBe(false);
     expect(nothingToShow({ status: 'loading', items: [] })).toBe(false);
     expect(nothingToShow({ status: 'error', items: [] })).toBe(false);
   });

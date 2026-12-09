@@ -21,16 +21,16 @@ describe('pistes audio : regroupement et libellés', () => {
     const titles = { a0: 'Japanese VO', a1: 'Français VFF', a2: 'VFQ', a3: 'English TrueHD Atmos' };
     const groups = groupAudioTracks(tracks, ['fr'], titles);
     expect(groups.map((g) => g.lang)).toEqual(['fr', 'ja', 'en']);
-    expect(groups[0].items.map((i) => i.label)).toEqual(['Français (VFF)', 'Français (VFQ)']);
-    expect(groups[0].items.map((i) => i.detail)).toEqual(['E-AC3 5.1', 'AC3 5.1']);
-    expect(groups[1].items[0].label).toBe('Japonais (VO)');
-    expect(groups[2].items[0].detail).toBe('TrueHD Atmos 7.1');
+    expect(groups[0]!.items.map((i) => i.label)).toEqual(['Français (VFF)', 'Français (VFQ)']);
+    expect(groups[0]!.items.map((i) => i.detail)).toEqual(['E-AC3 5.1', 'AC3 5.1']);
+    expect(groups[1]!.items[0]!.label).toBe('Japonais (VO)');
+    expect(groups[2]!.items[0]!.detail).toBe('TrueHD Atmos 7.1');
   });
 
   it('pastilles : Par défaut, Commentaire, Audiodescription', () => {
     const tracks = [audio('a0', 'fr'), audio('a1', 'fr'), audio('a2', 'fr')];
     const groups = groupAudioTracks(tracks, ['fr'], { a0: 'Français', a1: 'Français commentaire du réalisateur', a2: 'Français audiodescription' });
-    expect(groups[0].items.map((i) => i.badges)).toEqual([['Par défaut'], ['Commentaire'], ['Audiodescription']]);
+    expect(groups[0]!.items.map((i) => i.badges)).toEqual([['Par défaut'], ['Commentaire'], ['Audiodescription']]);
   });
 
   it('langue inconnue en dernier ; helpers', () => {
@@ -44,8 +44,8 @@ describe('pistes audio : regroupement et libellés', () => {
 
   it('probe : titres et langues déduits des balises', () => {
     const t = parseProbe({ streams: [{ id: 0, track: 'audio', codec: 'aac', language: 'fre', title: 'Français VFF', channels: 2 }] });
-    expect(t.audio[0].title).toBe('Français VFF');
-    expect(t.audio[0].lang).toBe('fr');
+    expect(t.audio[0]!.title).toBe('Français VFF');
+    expect(t.audio[0]!.lang).toBe('fr');
   });
 });
 
@@ -62,12 +62,12 @@ describe('sous-titres : sections et libellés', () => {
   it('intégrés puis externes, langue préférée d’abord, libellés forcés / SDH', () => {
     const sections = sectionSubtitleTracks(tracks, ['fr'], { s2: 'Français SDH' });
     expect(sections.map((s) => s.id)).toEqual(['embedded', 'external']);
-    expect(sections[0].groups.map((g) => g.lang)).toEqual(['fr', 'en']);
-    expect(sections[0].groups[0].items.map((i) => i.label)).toEqual(['Français — forcés', 'Français — SDH/malentendants', 'Français']);
-    expect(sections[0].groups[0].items[2].unsupported).toContain('PGS');
-    const ext = sections[1].groups[0].items[0];
-    expect(ext.chips).toEqual(expect.arrayContaining(['OpenSubtitles', 'Synchronisé avec ce fichier', '12,4 k téléch.']));
-    expect(subtitleLabel(tracks[0])).toBe('Anglais');
+    expect(sections[0]!.groups.map((g) => g.lang)).toEqual(['fr', 'en']);
+    expect(sections[0]!.groups[0]!.items.map((i) => i.label)).toEqual(['Français — forcés', 'Français — SDH/malentendants', 'Français']);
+    expect(sections[0]!.groups[0]!.items[2]!.unsupported).toContain('PGS');
+    const ext = sections[1]!.groups[0]!.items[0];
+    expect(ext!.chips).toEqual(expect.arrayContaining(['OpenSubtitles', 'Synchronisé avec ce fichier', '12,4 k téléch.']));
+    expect(subtitleLabel(tracks[0]!)).toBe('Anglais');
   });
 });
 
@@ -88,7 +88,7 @@ describe('sous-titres externes : empreinte et release', () => {
     ] };
     const merged = mergeExternal([normalizeExternal(resp, 'OpenSubtitles')], 'fr', 4, 'Show.S01E03.1080p.WEB-DL.x264-GRP.mkv');
     expect(merged.map((t) => t.url)).toEqual(['https://s/c.srt', 'https://s/b.srt', 'https://s/a.srt', 'https://s/d.srt']);
-    expect(merged[0].hashMatch).toBe(true);
+    expect(merged[0]!.hashMatch).toBe(true);
   });
 });
 
@@ -111,7 +111,7 @@ describe('calage des sous-titres : temps et vitesse', () => {
 
   it('cue active avec vitesse corrigée', () => {
     const cues = parseCues('1\n00:10:00,000 --> 00:10:02,000\nA\n');
-    const r = RATE_CHOICES[1].ratio; // 25 → 23,976
+    const r = RATE_CHOICES[1]!.ratio; // 25 → 23,976
     expect(activeCue(cues, 600 * r + 1, 0, r)?.text).toBe('A');
     expect(activeCue(cues, 601, 0, r)).toBeNull();
   });
@@ -172,8 +172,8 @@ describe('synchronisation automatique par la parole', () => {
 
   it('retrouve une dérive PAL', () => {
     const cues = makeCues();
-    const pal = RATE_CHOICES[1].ratio;
-    const r = findSync(speech(cues, 1, pal, 150), cues, { maxShift: 5, rates: [1, pal, RATE_CHOICES[2].ratio] });
+    const pal = RATE_CHOICES[1]!.ratio;
+    const r = findSync(speech(cues, 1, pal, 150), cues, { maxShift: 5, rates: [1, pal, RATE_CHOICES[2]!.ratio] });
     expect(r!.rate).toBeCloseTo(pal, 4);
     expect(Math.abs(r!.offset - 1)).toBeLessThanOrEqual(0.3);
   });
@@ -205,7 +205,7 @@ describe('épisodes du lecteur', () => {
     const c = normalizeCanonical(canonical, '2024-06-01')!;
     expect(c.seasons).toEqual([{ season: 1, count: 2 }, { season: 2, count: 1 }]);
     expect(c.episodes.get(1)!.map((e) => e.episode)).toEqual([1, 2]);
-    expect(c.episodes.get(2)![0].aired).toBe(false);
+    expect(c.episodes.get(2)![0]!.aired).toBe(false);
     expect(c.episodes.get(1)![1]).toMatchObject({ name: 'Le départ', runtime: 24, still: 'https://i/2.jpg', aired: true });
     expect(normalizeCanonical({ episodes: [] })).toBeNull();
     expect(normalizeCanonical(null)).toBeNull();

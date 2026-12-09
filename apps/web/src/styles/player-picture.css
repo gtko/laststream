@@ -1,18 +1,18 @@
 /* Image améliorée (LAST-1726) : chargé avec la session du lecteur (sessionPicture.js), hors démarrage. */
 /* Image améliorée (LAST-1726) : canevas WebGL2 posé sur la vidéo ; le <video> reste dessous, transparent, et continue de jouer. */
-.lp-pic { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; background: #000; }
+.lp-pic { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; background: var(--shade); }
 .lp-pic[hidden] { display: none; }
 .lp.has-pic:not(.is-mini):not(.is-pic-split) .lp-video { opacity: 0; }
 
 /* Comparer avant / après : curseur qui coupe l'image (navigateur) ou bascule Avant | Après (mpv). */
 .lp-cmp { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .lp-cmp.is-split { pointer-events: auto; cursor: ew-resize; touch-action: none; }
-.lp-cmp-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 12px rgba(0, 0, 0, 0.6); }
+.lp-cmp-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--on-media); box-shadow: 0 0 12px rgba(var(--shade-rgb), 0.6); }
 .lp-cmp-line:focus-visible { outline: none; }
 .lp-cmp-line:focus-visible .lp-cmp-knob { box-shadow: 0 0 0 3px var(--accent, #ff6b4a); }
 .lp-cmp-knob { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%;
-  background: rgba(15, 15, 18, 0.78); border: 2px solid #fff; color: #fff; font-weight: 800; font-size: 15px; letter-spacing: 2px; backdrop-filter: blur(6px); }
-.lp-cmp-tag { position: absolute; top: 88px; padding: 6px 12px; border-radius: 999px; background: rgba(15, 15, 18, 0.72); color: #fff; font-weight: 700; font-size: 14px; backdrop-filter: blur(6px); }
+  background: rgba(15, 15, 18, 0.78); border: 2px solid var(--on-media); color: var(--on-media); font-weight: 800; font-size: 15px; letter-spacing: 2px; backdrop-filter: blur(6px); }
+.lp-cmp-tag { position: absolute; top: 88px; padding: 6px 12px; border-radius: 999px; background: rgba(15, 15, 18, 0.72); color: var(--on-media); font-weight: 700; font-size: 14px; backdrop-filter: blur(6px); }
 .lp-cmp-tag.is-l { left: 24px; }
 .lp-cmp-tag.is-r { right: 24px; }
 .lp-cmp-seg { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(15, 15, 18, 0.72); backdrop-filter: blur(6px); pointer-events: auto; }
@@ -22,7 +22,7 @@
   .lp-cmp-tag, .lp-cmp-seg { top: 72px; }
   .lp-cmp-done { bottom: 96px; }
 }
-.lp-cmp .lp-chip { background: rgba(15, 15, 18, 0.72); color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+.lp-cmp .lp-chip { background: rgba(15, 15, 18, 0.72); color: var(--on-media); border-color: rgba(var(--on-media-rgb), 0.35); }
 .lp-cmp .lp-chip.is-on { background: var(--accent, #ff6b4a); border-color: transparent; }
 .lp-pic-set .lp-seg { flex-wrap: wrap; }
 .lp-pic-set .lp-hint { margin-top: 8px; }

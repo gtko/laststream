@@ -16,7 +16,7 @@ describe('synchronisation de la config avec le compte', () => {
     const f = vi.fn(async () => ({ ok: true, json: async () => ({ ok: true }) }));
     vi.stubGlobal('fetch', f);
     expect(await servedByLastAddon()).toBe(true);
-    expect(String((f.mock.calls as unknown[][])[0][0])).toMatch(/\/health$/);
+    expect(String((f.mock.calls as unknown[][])[0]![0])).toMatch(/\/health$/);
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('x'); }));
     expect(await servedByLastAddon()).toBe(false);
   });
@@ -42,8 +42,8 @@ describe('synchronisation de la config avec le compte', () => {
     vi.stubGlobal('fetch', f);
     expect(await reconcileConfig({})).toBe('push');
     expect(getSettings().config).toBe('DEFAUT');
-    expect(String(f.mock.calls[0][0])).toBe('https://srv.example/config/encode');
-    expect(JSON.parse(String(f.mock.calls[0][1]?.body))).toEqual({});
+    expect(String(f.mock.calls[0]![0])).toBe('https://srv.example/config/encode');
+    expect(JSON.parse(String(f.mock.calls[0]![1]?.body))).toEqual({});
   });
 
   it('compte neuf, serveur injoignable : rien n’est inventé', async () => {

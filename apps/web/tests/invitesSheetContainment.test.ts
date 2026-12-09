@@ -11,7 +11,7 @@ describe('billets : containment de la feuille du bas', () => {
   const css = readFileSync(resolve(process.cwd(), 'src/styles/tickets.css'), 'utf8');
   const rule = (selector: string): string => {
     const m = css.match(new RegExp('(?:^|\\n)' + selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\{([^}]*)\\}'));
-    return m ? m[1] : '';
+    return m ? m[1]! : '';
   };
 
   it('le conteneur englobant de la région repliable n\'est pas un conteneur de requête', () => {

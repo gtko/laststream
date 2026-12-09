@@ -51,10 +51,10 @@ describe('client admin : en-têtes', () => {
     handler = () => json({ accounts: [], nextCursor: null, total: 0 });
     await admin.listAccounts({ q: 'ali', limit: 25, cursor: 'c1' });
     const c = calls[0];
-    expect(c.url).toBe('http://localhost:7000/admin/accounts?q=ali&limit=25&cursor=c1');
-    expect(c.headers.authorization).toBe('Bearer sess-token');
-    expect(c.headers['x-profile-id']).toBe('p-adulte');
-    expect(c.headers['x-admin-elevation']).toBeUndefined();
+    expect(c!.url).toBe('http://localhost:7000/admin/accounts?q=ali&limit=25&cursor=c1');
+    expect(c!.headers.authorization).toBe('Bearer sess-token');
+    expect(c!.headers['x-profile-id']).toBe('p-adulte');
+    expect(c!.headers['x-admin-elevation']).toBeUndefined();
   });
 });
 
@@ -72,9 +72,9 @@ describe('élévation puis réessai', () => {
     expect(calls.map((c) => c.method + ' ' + c.url.replace('http://localhost:7000', ''))).toEqual([
       'POST /admin/accounts/a1/revoke-sessions', 'POST /admin/elevate', 'POST /admin/accounts/a1/revoke-sessions',
     ]);
-    expect(JSON.parse(calls[1].body)).toEqual({ password: 'secret-pw' });
-    expect(calls[1].headers['x-profile-id']).toBe('p-adulte');
-    expect(calls[2].headers['x-admin-elevation']).toBe('ELEV-1');
+    expect(JSON.parse(calls[1]!.body)).toEqual({ password: 'secret-pw' });
+    expect(calls[1]!.headers['x-profile-id']).toBe('p-adulte');
+    expect(calls[2]!.headers['x-admin-elevation']).toBe('ELEV-1');
     await admin.revokeSessions('a2');
     expect(prompt).toHaveBeenCalledTimes(1);
     expect(calls.at(-1)!.headers['x-admin-elevation']).toBe('ELEV-1');
@@ -106,8 +106,8 @@ describe('élévation puis réessai', () => {
     await admin.reactivateAccount('a1');
     await admin.setInviteQuota('a1', 5);
     expect(prompt).not.toHaveBeenCalled();
-    expect(calls[1].method).toBe('PUT');
-    expect(JSON.parse(calls[1].body)).toEqual({ quota: 5 });
+    expect(calls[1]!.method).toBe('PUT');
+    expect(JSON.parse(calls[1]!.body)).toEqual({ quota: 5 });
   });
 
   it('activer la maintenance passe par l’élévation, pas les autres réglages', async () => {
@@ -192,13 +192,13 @@ describe('formatage des métriques', () => {
     const rows = groupRows(metrics);
     expect(rows.map((r) => r.id)).toEqual(['ui', 'stream', 'user']);
     expect(rows[0]).toMatchObject({ label: 'Interface', share: 0.75 });
-    expect(rows[1].errorRate).toBeCloseTo(0.04);
+    expect(rows[1]!.errorRate).toBeCloseTo(0.04);
   });
 
   it('santé des addons', () => {
     const up = upstreamRows({ upstreams: [{ host: 'a.io', calls: 100, failures: 2, timeouts: 1, avgMs: 120 }, { host: 'b.io', calls: 10, failures: 5, timeouts: 0, avgMs: 900 }] });
     expect(up.map((u) => u.host)).toEqual(['b.io', 'a.io']);
-    expect(up[0].failureRate).toBe(0.5);
+    expect(up[0]!.failureRate).toBe(0.5);
   });
 
   it('formats FR', () => {
@@ -234,9 +234,9 @@ describe('pagination des comptes', () => {
     const first = await admin.listAccounts({ limit: 1, cursor: p.cursor });
     p.next(first.nextCursor);
     const second = await admin.listAccounts({ limit: 1, cursor: p.cursor });
-    expect(second.accounts[0].id).toBe('b');
-    expect(calls[0].url).not.toContain('cursor');
-    expect(calls[1].url).toContain('cursor=c1');
+    expect(second.accounts[0]!.id).toBe('b');
+    expect(calls[0]!.url).not.toContain('cursor');
+    expect(calls[1]!.url).toContain('cursor=c1');
   });
 });
 

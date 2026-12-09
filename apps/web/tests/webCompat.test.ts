@@ -22,9 +22,9 @@ const ctx = (over: Partial<WebCompatContext> = {}): WebCompatContext => ({ web: 
 
 describe('webCompatOf : vidéo et son dans le navigateur', () => {
   it('AVPlayer disponible : HEVC lu par l’app, DTS à vérifier, hébergeur sans plages toujours bloqué', () => {
-    expect(webCompatOf(views([hevc])[0], ctx({ av: true })).level).toBe('ok');
-    expect(webCompatOf(views([dts])[0], ctx({ av: true })).level).toBe('check');
-    expect(webCompatOf(views([hevc])[0], ctx({ av: true, rangeDenied: () => true })).level).toBe('blocked');
+    expect(webCompatOf(views([hevc])[0]!, ctx({ av: true })).level).toBe('ok');
+    expect(webCompatOf(views([dts])[0]!, ctx({ av: true })).level).toBe('check');
+    expect(webCompatOf(views([hevc])[0]!, ctx({ av: true, rangeDenied: () => true })).level).toBe('blocked');
   });
 
   const direct = mk('Film.1080p.WEB.AAC.mp4');
@@ -33,33 +33,33 @@ describe('webCompatOf : vidéo et son dans le navigateur', () => {
   const dolby = mk('Film.1080p.WEB.DDP5.1.mkv');
 
   it('lecture directe : compatible', () => {
-    expect(webCompatOf(views([direct])[0], ctx()).level).toBe('ok');
+    expect(webCompatOf(views([direct])[0]!, ctx()).level).toBe('ok');
   });
 
   it('codec vidéo absent du navigateur (HEVC) sans serveur : bloquée, avec le codec en motif', () => {
-    const c = webCompatOf(views([hevc])[0], ctx());
+    const c = webCompatOf(views([hevc])[0]!, ctx());
     expect(c.level).toBe('blocked');
     expect(c.reason).toContain('HEVC');
   });
 
   it('le même HEVC avec un serveur de streaming (réencodage) : compatible', () => {
-    expect(webCompatOf(views([hevc])[0], ctx({ serverUp: true })).level).toBe('ok');
+    expect(webCompatOf(views([hevc])[0]!, ctx({ serverUp: true })).level).toBe('ok');
   });
 
   it('DTS : bloquée', () => {
-    const c = webCompatOf(views([dts])[0], ctx());
+    const c = webCompatOf(views([dts])[0]!, ctx());
     expect(c.level).toBe('blocked');
     expect(c.reason).toMatch(/DTS/);
   });
 
   it('Dolby décodé par l’app : à vérifier, jamais choisie d’office ; hôte refusé : bloquée', () => {
     const v = views([dolby])[0];
-    expect(webCompatOf(v, ctx()).level).toBe('check');
-    expect(webCompatOf(v, ctx({ rangeDenied: () => true })).level).toBe('blocked');
+    expect(webCompatOf(v!, ctx()).level).toBe('check');
+    expect(webCompatOf(v!, ctx({ rangeDenied: () => true })).level).toBe('blocked');
   });
 
   it('lecteurs Windows / Android : tout est compatible', () => {
-    for (const s of [hevc, dts, dolby]) expect(webCompatOf(views([s])[0], ctx({ web: false })).level).toBe('ok');
+    for (const s of [hevc, dts, dolby]) expect(webCompatOf(views([s])[0]!, ctx({ web: false })).level).toBe('ok');
   });
 });
 
@@ -117,12 +117,12 @@ describe('conteneur non lu par le navigateur (Safari / Firefox : pas de Matroska
 
   it('MKV en AAC ou en DTS sans serveur : bloquée, avec le format en motif ; avec Matroska ou un serveur : plus de blocage du conteneur', () => {
     for (const name of ['Film.1080p.WEB.AAC.mkv', 'Film.1080p.BluRay.DTS.mkv']) {
-      const c = webCompatOf(vs([mk(name)])[0], ctx());
+      const c = webCompatOf(vs([mk(name)])[0]!, ctx());
       expect(c.level, name).toBe('blocked');
     }
-    expect(webCompatOf(vs([mk('Film.1080p.WEB.AAC.mkv')])[0], ctx()).reason).toContain('MKV');
-    expect(webCompatOf(vs([mk('Film.1080p.WEB.AAC.mkv')], plain)[0], ctx()).level).toBe('ok');
-    expect(webCompatOf(vs([mk('Film.1080p.WEB.AAC.mkv')])[0], ctx({ serverUp: true })).level).toBe('ok');
+    expect(webCompatOf(vs([mk('Film.1080p.WEB.AAC.mkv')])[0]!, ctx()).reason).toContain('MKV');
+    expect(webCompatOf(vs([mk('Film.1080p.WEB.AAC.mkv')], plain)[0]!, ctx()).level).toBe('ok');
+    expect(webCompatOf(vs([mk('Film.1080p.WEB.AAC.mkv')])[0]!, ctx({ serverUp: true })).level).toBe('ok');
   });
 });
 
@@ -146,20 +146,20 @@ describe('webCompatOf : lecteur externe réglé (VLC…)', () => {
   const mp4Dts = mk('Film.1080p.BluRay.DTS.mp4');
 
   it('lecteur externe choisi : un MKV HEVC ou DTS n’est plus bloqué', () => {
-    for (const s of [hevc, dts, mp4Dts]) expect(webCompatOf(views([s])[0], ctx({ external: () => true })).level).toBe('ok');
+    for (const s of [hevc, dts, mp4Dts]) expect(webCompatOf(views([s])[0]!, ctx({ external: () => true })).level).toBe('ok');
   });
 
   it('une source déjà lisible par le navigateur ne consulte pas la règle', () => {
     let asked = 0;
     const direct = mk('Film.1080p.WEB.AAC.mp4');
-    expect(webCompatOf(views([direct])[0], ctx({ external: () => { asked += 1; return true; } })).level).toBe('ok');
+    expect(webCompatOf(views([direct])[0]!, ctx({ external: () => { asked += 1; return true; } })).level).toBe('ok');
     expect(asked).toBe(0);
   });
 
   it('la règle ne concerne que les sources qu’elle désigne', () => {
     const onlyMkv = (v: SourceView) => v.filename.endsWith('.mkv');
-    expect(webCompatOf(views([dts])[0], ctx({ external: onlyMkv })).level).toBe('ok');
-    expect(webCompatOf(views([mp4Dts])[0], ctx({ external: onlyMkv })).level).toBe('blocked');
+    expect(webCompatOf(views([dts])[0]!, ctx({ external: onlyMkv })).level).toBe('ok');
+    expect(webCompatOf(views([mp4Dts])[0]!, ctx({ external: onlyMkv })).level).toBe('blocked');
   });
 
   it('la reprise automatique garde les sources que le lecteur externe lit', () => {

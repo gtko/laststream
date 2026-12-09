@@ -1,7 +1,7 @@
 /* Watch party, Social v3 (lot F6) : salon d'attente (.pl-*), bandeau et événements en lecture (.ps-*), chat latéral et portrait
  * Android. Maquettes : Salon, SalonLecture, MobileSalon. Tokens du site (--accent, --bg, --surface, Sora / Plus Jakarta Sans). */
 
-:root { --pl-ok: #3ddc84; --pl-warn: #f5b942; --pl-chip: #24212e; --pl-chip-on: #2f2b3b; --pl-side: 380px; }
+:root { --pl-ok: #3ddc84; --pl-warn: #f5b942; --pl-chip: var(--line); --pl-chip-on: var(--raise); --pl-side: 380px; }
 
 /* ---------- Salon d'attente ---------- */
 body.has-party-lobby { overflow: hidden; }
@@ -11,12 +11,12 @@ body.has-party-lobby { overflow: hidden; }
 .pl-main { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; }
 .pl-hero { position: relative; flex: none; min-height: 300px; padding: 32px 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
   background: #2a1a10 var(--pl-poster, none) center 25% / cover no-repeat; }
-.pl-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(12, 11, 17, 0.35), rgba(12, 11, 17, 0.1) 40%, rgba(12, 11, 17, 0.88)); }
+.pl-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(var(--bg-rgb), 0.35), rgba(var(--bg-rgb), 0.1) 40%, rgba(var(--bg-rgb), 0.88)); }
 .pl-hero > * { position: relative; }
 .pl-hero-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.pl-ico { width: 36px; height: 36px; border-radius: 10px; background: rgba(12, 11, 17, 0.6); display: grid; place-items: center; color: var(--text); }
+.pl-ico { width: 36px; height: 36px; border-radius: 10px; background: rgba(var(--bg-rgb), 0.6); display: grid; place-items: center; color: var(--text); }
 .pl-ico svg { width: 18px; height: 18px; }
-.pl-pill { height: 28px; padding: 0 10px; border-radius: 14px; background: rgba(12, 11, 17, 0.6); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.pl-pill { height: 28px; padding: 0 10px; border-radius: 14px; background: rgba(var(--bg-rgb), 0.6); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
 .pl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pl-ok); }
 .pl-grow { flex: 1; }
 .pl-lb { font-family: var(--ff-title); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
@@ -26,14 +26,14 @@ body.has-party-lobby { overflow: hidden; }
 .pl-body { flex: 1; padding: 24px 40px 28px; display: flex; flex-direction: column; gap: 16px; }
 .pl-row { display: flex; align-items: center; gap: 12px; }
 .pl-ready { font-size: 13px; color: var(--muted); }
-.pl-conn { margin: 0; padding: 6px 10px; border-radius: 8px; background: #3a2a10; color: #f5b700; font-size: 13px; }
+.pl-conn { margin: 0; padding: 6px 10px; border-radius: 8px; background: #3a2a10; color: var(--gold); font-size: 13px; }
 .pl-note { margin: 0; font-size: 13px; color: var(--pl-warn); }
 .pl-link-btn { color: var(--accent); text-decoration: underline; font-weight: 700; }
 
 /* Boutons */
 .pl-btn { height: 42px; padding: 0 16px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 13px; white-space: nowrap; }
 .pl-btn.is-sec { background: var(--pl-chip); color: var(--text); }
-.pl-btn.is-glass { background: rgba(12, 11, 17, 0.6); }
+.pl-btn.is-glass { background: rgba(var(--bg-rgb), 0.6); }
 .pl-btn.is-pri { background: var(--accent); color: var(--on-accent); }
 .pl-btn.is-pri:hover:not(:disabled) { background: var(--accent-hover); }
 .pl-btn.is-lg { height: 48px; }
@@ -57,7 +57,7 @@ body.has-party-lobby { overflow: hidden; }
 .pl-state svg { width: 14px; height: 14px; }
 .pl-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--pl-warn); border-inline-end-color: transparent; animation: pl-rot 0.9s linear infinite; }
 @keyframes pl-rot { to { transform: rotate(360deg); } }
-.pl-card.is-invite { border-style: dashed; border-color: #3a3647; justify-content: center; color: var(--muted); background: transparent; cursor: pointer; height: 100%; }
+.pl-card.is-invite { border-style: dashed; border-color: var(--line-3); justify-content: center; color: var(--muted); background: transparent; cursor: pointer; height: 100%; }
 .pl-card.is-invite:hover { border-color: var(--accent); color: var(--text); }
 .pl-card-wrap { display: contents; }
 .pl-invite-plus { width: 64px; height: 64px; border-radius: 28%; background: var(--pl-chip); display: grid; place-items: center; }
@@ -68,7 +68,7 @@ body.has-party-lobby { overflow: hidden; }
 .pl-mini.is-danger { color: #ff8a7a; }
 
 /* Avatars : l'illustration (si elle existe) couvre la couleur ; l'initiale reste le repli. */
-.pl-av { flex: none; position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 28%; overflow: hidden; font-family: var(--ff-title); font-weight: 800; font-size: 13px; color: #fff;
+.pl-av { flex: none; position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 28%; overflow: hidden; font-family: var(--ff-title); font-weight: 800; font-size: 13px; color: var(--text-hi);
   background-color: #94a3b8; background-size: cover; background-position: center; }
 .pl-av.is-lg { width: 64px; height: 64px; font-size: 28px; }
 .pl-av[data-art] .pl-av-ini, .pl-av[data-art-pending] .pl-av-ini { opacity: 0; }
@@ -94,7 +94,7 @@ body.has-party-lobby { overflow: hidden; }
 
 /* Compte à rebours plein écran */
 /* Fixe sur la colonne principale : en `absolute`, il défilait avec la page (hors de vue pour l'hôte descendu jusqu'à « Lancer »). */
-.pl-count { position: fixed; inset: 0 var(--pl-side) 0 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 8px; background: rgba(12, 11, 17, 0.82); backdrop-filter: blur(6px); pointer-events: none; }
+.pl-count { position: fixed; inset: 0 var(--pl-side) 0 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 8px; background: rgba(var(--bg-rgb), 0.82); backdrop-filter: blur(6px); pointer-events: none; }
 .pl-count-n { font-family: var(--ff-title); font-weight: 800; font-size: clamp(96px, 20vw, 220px); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; animation: pl-pop 1s ease-out infinite; }
 .pl-count-t { font-size: 18px; color: var(--soft); }
 @keyframes pl-pop { from { transform: scale(1.12); opacity: 0.6; } to { transform: scale(1); opacity: 1; } }
@@ -137,7 +137,7 @@ body.has-party-lobby { overflow: hidden; }
 .pl-friend-t span { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Sélecteur de titre (vote) */
-.pl-pick { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 16px; background: rgba(12, 11, 17, 0.8); }
+.pl-pick { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 16px; background: rgba(var(--bg-rgb), 0.8); }
 .pl-pick-box { width: min(520px, 100%); max-height: 100%; overflow-y: auto; background: var(--surface); border: 1px solid var(--line-2); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
 .pl-pick-box h2 { margin: 0; font-family: var(--ff-title); font-size: 20px; }
 .pl-pick form { display: flex; gap: 8px; }
@@ -176,16 +176,16 @@ body.has-party-lobby { overflow: hidden; }
 .ps-event { transition: top 0.25s ease; }
 .lp.is-ui .ps-event { top: 76px; }
 .ps-chip { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px 0 8px; border-radius: 22px; background: transparent; color: var(--text); cursor: pointer; }
-.ps-chip:hover, .ps-chip[aria-expanded="true"] { background: rgba(255, 255, 255, 0.12); }
+.ps-chip:hover, .ps-chip[aria-expanded="true"] { background: rgba(var(--ink-rgb), 0.12); }
 .ps-chip:focus-visible, .ps-btn:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .ps-avs { display: flex; }
-.ps-av { width: 24px; height: 24px; font-size: 11px; border: 2px solid #17151f; margin-inline-start: -8px; }
+.ps-av { width: 24px; height: 24px; font-size: 11px; border: 2px solid var(--surface); margin-inline-start: -8px; }
 .ps-avs .ps-av:first-child { margin-inline-start: 0; }
-.ps-more { display: grid; place-items: center; background: #3a3647; color: var(--muted); font-size: 10px; border-radius: 28%; font-weight: 800; font-family: var(--ff-title); }
-.ps-dot { width: 9px; height: 9px; margin-inline-start: 6px; border-radius: 50%; background: var(--pl-ok); box-shadow: 0 0 0 2px rgba(23, 21, 31, 0.8); }
+.ps-more { display: grid; place-items: center; background: var(--line-3); color: var(--muted); font-size: 10px; border-radius: 28%; font-weight: 800; font-family: var(--ff-title); }
+.ps-dot { width: 9px; height: 9px; margin-inline-start: 6px; border-radius: 50%; background: var(--pl-ok); box-shadow: 0 0 0 2px rgba(var(--surface-rgb), 0.8); }
 .ps-dot.is-off { background: var(--pl-warn); }
 .ps-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 10; min-width: 190px; padding: 10px 12px; border-radius: 12px; display: grid; gap: 4px; font-size: 12px; line-height: 1.35;
-  background: rgba(23, 21, 31, 0.96); border: 1px solid #33303f; color: var(--text); backdrop-filter: blur(8px); }
+  background: rgba(var(--surface-rgb), 0.96); border: 1px solid #33303f; color: var(--text); backdrop-filter: blur(8px); }
 .ps-pop[hidden] { display: none; }
 .ps-n { font-weight: 700; }
 .ps-sync { color: var(--pl-ok); }
@@ -196,7 +196,7 @@ body.has-party-lobby { overflow: hidden; }
 .ps-btn svg { width: 16px; height: 16px; }
 @media (pointer: coarse) { .ps-btn { height: 44px; } }
 .ps-event { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); z-index: 9; max-width: calc(100% - 520px); min-width: 0; height: 40px; padding: 0 14px 0 8px; border-radius: 20px; display: flex; align-items: center; gap: 8px;
-  background: rgba(23, 21, 31, 0.9); font-size: 13px; color: var(--text); animation: ps-drop 0.25s ease-out; }
+  background: rgba(var(--surface-rgb), 0.9); font-size: 13px; color: var(--text); animation: ps-drop 0.25s ease-out; }
 .ps-event .wp-av { width: 24px; height: 24px; font-size: 11px; }
 .ps-event-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes ps-drop { from { transform: translate(-50%, -10px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
@@ -208,10 +208,10 @@ body.has-party-lobby { overflow: hidden; }
 .ps-float.is-discreet .ps-float-av { display: none; }
 
 /* ---------- Chat latéral du lecteur : avatars, position du film, événements, barre d'emojis ---------- */
-.lp-party { background: rgba(23, 21, 31, 0.96); }
-.wp-av { flex: none; position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 28%; overflow: hidden; font-family: var(--ff-title); font-weight: 800; font-size: 13px; color: #fff;
+.lp-party { background: rgba(var(--surface-rgb), 0.96); }
+.wp-av { flex: none; position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 28%; overflow: hidden; font-family: var(--ff-title); font-weight: 800; font-size: 13px; color: var(--text-hi);
   background-color: #94a3b8; background-size: cover; background-position: center; }
-.wp-av.is-light { color: #0c0b11; }
+.wp-av.is-light { color: var(--on-accent); }
 .wp-av[data-art] .wp-av-ini, .wp-av[data-art-pending] .wp-av-ini { opacity: 0; }
 .wp-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lp-party .wp-chatsec { flex: 1 1 auto; min-height: 260px; }
@@ -239,17 +239,17 @@ body.has-party-lobby { overflow: hidden; }
 
 /* ---------- Panneau du salon en lecture (maquette « Watch party : en lecture ») ---------- */
 .wp-head-t { flex: 1; min-width: 0; }
-.wp-film { margin: 2px 0 0; font-size: 12px; color: #a19dae; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wp-head-btn { flex: none; height: 34px; border: 0; border-radius: 9px; background: #24212e; color: var(--text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.wp-film { margin: 2px 0 0; font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-head-btn { flex: none; height: 34px; border: 0; border-radius: 9px; background: var(--line); color: var(--text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .wp-head-invite { padding: 0 12px; }
 .wp-head-menu { width: 34px; display: grid; place-items: center; padding: 0; }
 .wp-head-btn:hover, .wp-head-menu[aria-expanded="true"] { background: #33303f; }
 .wp-head-btn:focus-visible, .wp-send .btn:focus-visible, .wp-react button:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .wp-send input:focus-visible { outline: var(--focus-ring-field); outline-offset: var(--focus-ring-offset); }
 .wp-menu[hidden] { display: none; }
-.wp-menu { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #24212e; max-height: 55%; overflow-y: auto; background: #12101a; }
+.wp-menu { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); max-height: 55%; overflow-y: auto; background: #12101a; }
 @media (min-width: 768px) {
-  .lp-party { padding: 0; gap: 0; overflow: hidden; background: #17151f; border-inline-start: 1px solid #24212e; backdrop-filter: none; }
+  .lp-party { padding: 0; gap: 0; overflow: hidden; background: var(--surface); border-inline-start: 1px solid var(--line); backdrop-filter: none; }
   .lp-party .wp-head { flex: none; gap: 8px; padding: 12px 10px 8px 16px; }
   .lp-party .wp-title { font-weight: 700; font-size: 15px; padding-inline-end: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lp-party .wp-status, .lp-party .wp-wait { margin: 8px 16px 0; }
@@ -260,14 +260,14 @@ body.has-party-lobby { overflow: hidden; }
   .lp-party .wp-chat > :first-child { margin-top: auto; }
   .lp-party .wp-line { gap: 10px; margin-bottom: 12px; }
   .lp-party .wp-line b { color: var(--text); font-size: 13px; }
-  .lp-party .wp-sys, .lp-party .wp-empty { color: #a19dae; font-size: 12px; text-align: center; }
-  .lp-party .wp-foot { flex: none; border-top: 1px solid #24212e; padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .lp-party .wp-sys, .lp-party .wp-empty { color: var(--dim); font-size: 12px; text-align: center; }
+  .lp-party .wp-foot { flex: none; border-top: 1px solid var(--line); padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
   .lp-party .wp-react { flex-wrap: nowrap; gap: 4px; }
-  .lp-party .wp-react button { flex: 1; min-width: 0; height: 34px; border: 0; background: #24212e; font-size: 18px; padding: 0; }
+  .lp-party .wp-react button { flex: 1; min-width: 0; height: 34px; border: 0; background: var(--line); font-size: 18px; padding: 0; }
   .lp-party .wp-send { gap: 8px; align-items: center; }
-  .lp-party .wp-send input { height: 40px; padding: 0 12px; border-radius: 10px; background: #0c0b11; border: 1px solid #2a2735; font-size: 13px; }
+  .lp-party .wp-send input { height: 40px; padding: 0 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line-2); font-size: 13px; }
   .lp-party .wp-chars { display: none; }
-  .lp-party .wp-send .btn { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 10px; background: #ff5a36; border: 0; color: #fff; font-size: 0; display: grid; place-items: center; }
+  .lp-party .wp-send .btn { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 10px; background: var(--accent); border: 0; color: var(--text-hi); font-size: 0; display: grid; place-items: center; }
   .lp-party .wp-send .btn::before { content: '→'; font-size: 20px; font-weight: 800; line-height: 1; }
   .lp-party .wp-send .btn:disabled { opacity: 0.5; }
 }
@@ -299,7 +299,7 @@ body.has-party-lobby { overflow: hidden; }
   .lp-party .wp-chars { display: none; }
   /* En-tête compact du salon (titre, bouton « … ») : sans lui, ni participants, ni lien d'invitation, ni « Quitter » n'étaient
      accessibles téléphone tenu droit. Le menu ouvert prend la place de la discussion ; « … » y ramène. */
-  .lp-party .wp-head { order: 0; flex: none; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 10px; padding: 8px 8px 8px 14px; border-bottom: 1px solid #24212e; }
+  .lp-party .wp-head { order: 0; flex: none; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 10px; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--line); }
   .lp-party .wp-head-t { flex: 1 1 auto; min-width: 0; text-align: start; }
   .lp-party .wp-head .wp-title, .lp-party .wp-head .wp-film { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lp-party .wp-head-btn { width: 44px; height: 44px; }
@@ -346,12 +346,12 @@ body.has-party-lobby { overflow: hidden; }
 .pld-sec { display: flex; flex-direction: column; gap: 8px; }
 .pld-friends { list-style: none; margin: 0; padding: 3px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
 .pld-friend { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--pl-chip); cursor: pointer; }
-.pld-friend:hover { border-color: #3a3647; }
+.pld-friend:hover { border-color: var(--line-3); }
 .pld-friend-t { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
 .pld-friend-t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pld-friend-t span { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pld-friend input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.pld-check { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 2px solid #3a3647; display: grid; place-items: center; }
+.pld-check { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line-3); display: grid; place-items: center; }
 .pld-friend input:checked ~ .pld-check { background: var(--accent); border-color: var(--accent); }
 .pld-friend input:checked ~ .pld-check::after { content: ''; width: 10px; height: 6px; border: solid var(--on-accent); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) translate(1px, -1px); }
 .pld-friend:has(input:checked) { border-color: var(--accent); }
@@ -400,12 +400,12 @@ body.has-party-lobby { overflow: hidden; }
 .wp-vopt input:checked + span { border-color: var(--accent); background: #1d1a26; }
 .wp-vopt input:focus-visible + span { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .wp-btn { min-height: 36px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: transparent; color: var(--soft); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.wp-btn:hover { border-color: #3a3647; color: var(--text); }
+.wp-btn:hover { border-color: var(--line-3); color: var(--text); }
 .wp-btn.is-pri { border-color: transparent; background: var(--accent); color: var(--on-accent); font-weight: 800; }
 .wp-btn.is-pri:hover { background: var(--accent-hover); color: var(--on-accent); }
 .wp-btn.is-lg { min-height: 46px; border-radius: 12px; font-size: 15px; }
 .wp-btn.is-danger { border-color: #5b2a2a; color: #ff7a7a; }
-.wp-btn.is-done { background: #19c3a6; border-color: #19c3a6; color: var(--on-accent); }
+.wp-btn.is-done { background: var(--teal); border-color: var(--teal); color: var(--on-accent); }
 .wp-btn:disabled { opacity: 0.5; cursor: default; }
 .wp-btn:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }
 .wp-close:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--focus-ring-offset); }

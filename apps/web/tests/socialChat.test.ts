@@ -76,11 +76,11 @@ describe('bulles', () => {
     await flush();
     const rows = el.querySelectorAll('.ss-bub-row');
     expect(rows.length).toBe(3);
-    expect(rows[0].classList.contains('is-theirs')).toBe(true);
-    expect(rows[1].classList.contains('is-mine')).toBe(true);
-    expect(q(rows[1], 'time')?.textContent).toBe('12:31');
-    expect(q(rows[1], '.ss-bub-meta')?.textContent).toContain('Lu');
-    expect(q(rows[2], '.ss-bub-meta')?.textContent).not.toContain('Lu');
+    expect(rows[0]!.classList.contains('is-theirs')).toBe(true);
+    expect(rows[1]!.classList.contains('is-mine')).toBe(true);
+    expect(q(rows[1]!, 'time')?.textContent).toBe('12:31');
+    expect(q(rows[1]!, '.ss-bub-meta')?.textContent).toContain('Lu');
+    expect(q(rows[2]!, '.ss-bub-meta')?.textContent).not.toContain('Lu');
   });
 
   it('texte d’un message jamais interprété (HTML échappé)', async () => {

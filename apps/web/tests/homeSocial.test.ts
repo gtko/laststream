@@ -122,6 +122,6 @@ describe('circleOf', () => {
   it('foyer puis amis, sans doublon', () => {
     const s = stateOf({ friends: [friend('p1', 'Tom'), friend('h1', 'Maman')], household: [friend('h1', 'Maman', { household: true })] });
     expect(circleOf(s).map((f) => f.pid)).toEqual(['h1', 'p1']);
-    expect(circleOf(s)[0].household).toBe(true);
+    expect(circleOf(s)[0]!.household).toBe(true);
   });
 });

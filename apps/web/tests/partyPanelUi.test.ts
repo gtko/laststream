@@ -257,8 +257,8 @@ describe('création du salon', () => {
     expect(p.querySelector('.wp-cbar [data-wp-close]')).not.toBeNull();
     expect(p.querySelector('.wp-title')!.textContent).toBe('Watch party');
     const radios = [...p.querySelectorAll<HTMLInputElement>('.wp-vopts input[name="vis"]')];
-    expect(radios[0].value).toBe('private');
-    expect(radios[0].checked).toBe(true);
+    expect(radios[0]!.value).toBe('private');
+    expect(radios[0]!.checked).toBe(true);
     const submit = p.querySelector('.wp-cfoot [type=submit]') as HTMLButtonElement;
     expect(submit.textContent).toBe('Créer le salon');
     expect(p.textContent).toContain('Chacun lit avec sa propre source');

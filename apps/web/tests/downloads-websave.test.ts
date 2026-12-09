@@ -192,7 +192,7 @@ describe('writeToFolder', () => {
     const f = fakeFolder();
     const spy = vi.fn(fetchOk());
     await writeToFolder(f.folder, 'Dune.mkv', HTTP_URL, { fetchImpl: spy as unknown as typeof fetch });
-    expect(spy.mock.calls[0][1]).toMatchObject({ credentials: 'omit', referrerPolicy: 'no-referrer' });
+    expect(spy.mock.calls[0]![1]).toMatchObject({ credentials: 'omit', referrerPolicy: 'no-referrer' });
   });
 });
 
@@ -222,9 +222,9 @@ describe('téléchargement du navigateur', () => {
     });
     browserDownload(HTTP_URL, 'Dune.mkv');
     expect(clicks).toHaveLength(1);
-    expect(clicks[0].download).toBe('Dune.mkv');
-    expect(clicks[0].rel).toBe('noopener noreferrer');
-    expect(clicks[0].target).toBe('_blank');
+    expect(clicks[0]!.download).toBe('Dune.mkv');
+    expect(clicks[0]!.rel).toBe('noopener noreferrer');
+    expect(clicks[0]!.target).toBe('_blank');
     expect(document.querySelector('a[download]')).toBeNull();
   });
 });

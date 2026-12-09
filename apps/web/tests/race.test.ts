@@ -45,18 +45,18 @@ describe('course entre candidats : préparation du lien', () => {
     const jobs: Record<string, ReturnType<typeof job>> = { A: job(), B: job() };
     const progress: Array<[number, boolean]> = [];
     const race = raceCandidates<string, string>({
-      first: 'A', next: (tried) => (tried.length === 1 ? 'B' : null), run: (c, s) => jobs[c].run(c, s),
+      first: 'A', next: (tried) => (tried.length === 1 ? 'B' : null), run: (c, s) => jobs[c]!.run(c, s),
       onProgress: (p) => progress.push([p.attempt, p.slow]),
     });
     await vi.advanceTimersByTimeAsync(5_900);
-    expect(jobs.B.started).toBe(0);
+    expect(jobs.B!.started).toBe(0);
     await vi.advanceTimersByTimeAsync(200); // 6,1 s
-    expect(jobs.B.started).toBe(1);
-    expect(jobs.A.aborted).toBe(false); // la première continue de tourner
-    jobs.B.resolve('plan-B');
+    expect(jobs.B!.started).toBe(1);
+    expect(jobs.A!.aborted).toBe(false); // la première continue de tourner
+    jobs.B!.resolve('plan-B');
     const win = await race.promise;
     expect(win.candidate).toBe('B');
-    expect(jobs.A.aborted).toBe(true);
+    expect(jobs.A!.aborted).toBe(true);
     expect(win.lost.map((f) => [f.candidate, f.reason])).toEqual([['A', 'lost']]);
     expect(progress).toEqual([[1, false], [2, true]]);
   });
@@ -125,7 +125,7 @@ describe('course entre candidats : préparation du lien', () => {
   it('au plus deux préparations en parallèle', async () => {
     const jobs = [job(), job(), job()];
     let n = 0;
-    const race = raceCandidates<string, string>({ first: 'A', next: () => ['B', 'C'][n++] ?? null, run: (c, s) => jobs['ABC'.indexOf(c)].run(c, s), hardMs: 60_000, totalMs: 60_000 });
+    const race = raceCandidates<string, string>({ first: 'A', next: () => ['B', 'C'][n++] ?? null, run: (c, s) => jobs['ABC'.indexOf(c)]!.run(c, s), hardMs: 60_000, totalMs: 60_000 });
     race.promise.catch(() => undefined);
     await vi.advanceTimersByTimeAsync(20_000);
     expect(jobs.map((j) => j.started)).toEqual([1, 1, 0]);
@@ -167,10 +167,10 @@ describe('sources lentes mémorisées 24 h', () => {
       mk({ audio: ['AAC'] }), // 4 : directe et en cache
     ] as never), caps);
     const key = (v: (typeof views)[number]) => sourceKey(v);
-    expect(pickRaceCandidate(views, views[0], new Set([0]), new Set(), key)?.index).toBe(4);
-    expect(pickRaceCandidate(views, views[0], new Set([0]), new Set([key(views[4])]), key)?.index).toBe(3);
-    expect(pickRaceCandidate(views, views[0], new Set([0, 3, 4]), new Set(), key)?.index).toBe(2); // audio du même type avant l'autre langue
-    expect(pickRaceCandidate(views, views[0], new Set([0, 1, 2, 3, 4]), new Set(), key)).toBeNull();
+    expect(pickRaceCandidate(views, views[0]!, new Set([0]), new Set(), key)?.index).toBe(4);
+    expect(pickRaceCandidate(views, views[0]!, new Set([0]), new Set([key(views[4]!)]), key)?.index).toBe(3);
+    expect(pickRaceCandidate(views, views[0]!, new Set([0, 3, 4]), new Set(), key)?.index).toBe(2); // audio du même type avant l'autre langue
+    expect(pickRaceCandidate(views, views[0]!, new Set([0, 1, 2, 3, 4]), new Set(), key)).toBeNull();
   });
 });
 

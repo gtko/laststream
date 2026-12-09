@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.170 – 2026-12-09
+
+- Typage durci : fichiers de tests (1 105 erreurs strictes → 0) (#216) — @gtko
+
+## v1.0.169 – 2026-12-08
+
+- Typage durci : sensitive, clip, i18n, observability (10 erreurs strictes → 0) (#211) — @gtko
+
+## v1.0.168 – 2026-12-08
+
+- Personnaliser l'accueil : ordre, rangées masquées, rangées et collections ajoutées (#213) — @gtko
+
 ## v1.0.167 – 2026-12-08
 
 - Typage durci : relay/ (20 erreurs strictes → 0) (#214) — @gtko

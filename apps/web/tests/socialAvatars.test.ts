@@ -104,7 +104,7 @@ describe('avatar de l\'invité', () => {
 
   it('mémorise le choix sur l\'appareil, ignore une valeur hors grille', () => {
     expect(initialGuestAvatar()).toBe(GUEST_AVATARS[0]);
-    saveGuestAvatar(GUEST_AVATARS[7]);
+    saveGuestAvatar(GUEST_AVATARS[7]!);
     expect(loadGuestAvatar()).toBe(GUEST_AVATARS[7]);
     expect(initialGuestAvatar()).toBe(GUEST_AVATARS[7]);
     saveGuestAvatar('https://evil.example/a.png');
@@ -116,11 +116,11 @@ describe('avatar de l\'invité', () => {
   it('stockage bloqué : repli sur le premier avatar, sans exception', () => {
     const broken = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
     expect(loadGuestAvatar(broken)).toBeNull();
-    expect(() => saveGuestAvatar(GUEST_AVATARS[1], broken)).not.toThrow();
+    expect(() => saveGuestAvatar(GUEST_AVATARS[1]!, broken)).not.toThrow();
   });
 
   it('grille HTML : un seul bouton coché, illustrations locales posées', () => {
-    const box = mount(guestAvatarGridHTML(GUEST_AVATARS[2]));
+    const box = mount(guestAvatarGridHTML(GUEST_AVATARS[2]!));
     const buttons = box.querySelectorAll<HTMLElement>('[data-pj-av]');
     expect(buttons).toHaveLength(24);
     expect(box.querySelectorAll('[aria-checked="true"]')).toHaveLength(1);

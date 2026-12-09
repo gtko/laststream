@@ -713,7 +713,7 @@ describe('fiche ami', () => {
     await tick();
     expect(store.report).toHaveBeenCalledWith({ pid: 'f2', reason: 'harassment', details: 'insultes' });
     expect(store.block).toHaveBeenCalledWith('f2');
-    expect(vi.mocked(store.report).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(store.block).mock.invocationCallOrder[0]);
+    expect(vi.mocked(store.report).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(store.block).mock.invocationCallOrder[0]!);
   });
 
   it('annuler la confirmation ne bloque personne', async () => {

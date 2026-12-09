@@ -68,17 +68,17 @@ describe('chooseSource : ordre des règles', () => {
 
 describe('libellés et avis', () => {
   it('sourceLabel : langue puis résolution', () => {
-    expect(sourceLabel(toSourceViews([FR_1080])[0])).toBe('VF · 1080p');
-    expect(sourceLabel(toSourceViews([EN_1080])[0])).toBe('VO EN · 1080p');
+    expect(sourceLabel(toSourceViews([FR_1080])[0]!)).toBe('VF · 1080p');
+    expect(sourceLabel(toSourceViews([EN_1080])[0]!)).toBe('VO EN · 1080p');
   });
   it('avis de repli : langue du salon et langue réellement lue', () => {
-    expect(languageFallbackNotice(toSourceViews([EN_1080])[0], 'fr')).toBe('Pas de source en Français : lecture en VO EN');
+    expect(languageFallbackNotice(toSourceViews([EN_1080])[0]!, 'fr')).toBe('Pas de source en Français : lecture en VO EN');
   });
   it('changement de langue signalé seulement en salon, hors de sa langue', () => {
     const [fr, en] = toSourceViews([FR_1080, EN_1080]);
-    expect(languageChanged(en, 'fr')).toBe(true);
-    expect(languageChanged(fr, 'fr')).toBe(false);
-    expect(languageChanged(en, null)).toBe(false);
+    expect(languageChanged(en!, 'fr')).toBe(true);
+    expect(languageChanged(fr!, 'fr')).toBe(false);
+    expect(languageChanged(en!, null)).toBe(false);
   });
 });
 

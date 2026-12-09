@@ -53,7 +53,7 @@ describe('reduceLiveEvent (v3)', () => {
     const m = toV3(msg('m1', 'p1', 'me', 100), 'me');
     const s = withMe({ threads: { 'dm:p1': [m] } });
     const r = reduceLiveEvent(s, { t: 'reaction', conv: 'dm:p1', id: 'm1', reactions: [{ emoji: '😂', count: 3, mine: false }] });
-    expect(r.threads['dm:p1'][0].reactions).toEqual([{ emoji: '😂', count: 3, mine: false }]);
+    expect(r.threads['dm:p1']![0]!.reactions).toEqual([{ emoji: '😂', count: 3, mine: false }]);
     expect(reduceLiveEvent(s, { t: 'reaction', conv: 'g:G9', id: 'm1', reactions: [] }).threads).toEqual({ 'dm:p1': [m] });
   });
 
@@ -62,7 +62,7 @@ describe('reduceLiveEvent (v3)', () => {
     const s = withMe({ threads: { 'g:G1': [pm] } });
     const updated: Poll = { ...poll('P1'), options: [{ id: 'o1', label: 'Film', votes: 2, mine: true }, { id: 'o2', label: 'Série', votes: 0, mine: false }] };
     const r = reduceLiveEvent(s, { t: 'poll', conv: 'g:G1', poll: updated });
-    expect(r.threads['g:G1'][0].poll?.options[0]).toMatchObject({ votes: 2, mine: true });
+    expect(r.threads['g:G1']![0]!.poll?.options[0]).toMatchObject({ votes: 2, mine: true });
   });
 
   it('demande de rejoindre : entrante, sans doublon', () => {
@@ -88,7 +88,7 @@ describe('reduceLiveEvent (v3)', () => {
     expect(r.unread).toBe(2);
     expect(r.badge).toBe(2);
     const own = reduceLiveEvent(r, { t: 'message', message: groupMsg('gm2', 'me', 700) }, 800);
-    expect(own.groups[0].unread).toBe(2);
+    expect(own.groups[0]!.unread).toBe(2);
   });
 
   it('convOf : conv du serveur, sinon dm:<correspondant>', () => {
@@ -167,7 +167,7 @@ function defaultRoutes(): Record<string, (c: Call) => Reply> {
 async function startConnected(): Promise<FakeWS> {
   start();
   await flush();
-  const ws = FakeWS.instances[FakeWS.instances.length - 1];
+  const ws = FakeWS.instances[FakeWS.instances.length - 1]!;
   ws.open();
   await flush();
   return ws;
@@ -241,7 +241,7 @@ describe('temps réel routé vers le store', () => {
     ws.emit({ t: 'message', message: groupMsg('gm1', 'p2', 500) });
     const s = getState();
     expect(s.groups[0]).toMatchObject({ unread: 2, last: { id: 'gm1' } });
-    expect(s.threads['g:G1'].map((m) => m.id)).toEqual(['gm0', 'gm1']);
+    expect(s.threads['g:G1']!.map((m) => m.id)).toEqual(['gm0', 'gm1']);
     expect(s.conversations.map((c) => c.pid)).toEqual(['p1']);
     expect(s.unread).toBe(4);
   });
@@ -252,9 +252,9 @@ describe('temps réel routé vers le store', () => {
     routes['GET /user/social/conv/g%3AG1/messages'] = () => ({ body: { messages: [pm] } });
     await loadThread('g:G1');
     ws.emit({ t: 'reaction', conv: 'g:G1', id: 'pm', reactions: [{ emoji: '👍', count: 1, mine: false }] });
-    expect(getState().threads['g:G1'][0].reactions).toEqual([{ emoji: '👍', count: 1, mine: false }]);
+    expect(getState().threads['g:G1']![0]!.reactions).toEqual([{ emoji: '👍', count: 1, mine: false }]);
     ws.emit({ t: 'poll', conv: 'g:G1', poll: { ...poll('P1'), closed: true } });
-    expect(getState().threads['g:G1'][0].poll?.closed).toBe(true);
+    expect(getState().threads['g:G1']![0]!.poll?.closed).toBe(true);
 
     routes['GET /user/social/lists/L1'] = () => ({ body: { id: 'L1', name: 'Samedi', members: [], items: [] } });
     routes['GET /user/social/lists'] = () => ({ body: { lists: [{ id: 'L1', name: 'Samedi', members: [], count: 0 }] } });
@@ -264,7 +264,7 @@ describe('temps réel routé vers le store', () => {
     await flush();
     expect(callsTo('GET', '/user/social/lists/L1')).toHaveLength(2);
     expect(calls.filter((c) => c.method === 'GET' && c.path === '/user/social/lists')).toHaveLength(1);
-    expect(getState().listDetails.L1.name).toBe('Samedi');
+    expect(getState().listDetails.L1!.name).toBe('Samedi');
   });
 
   it('demande de rejoindre : état, puis réponse et écouteurs pour la réponse et l’invitation', async () => {
@@ -278,7 +278,7 @@ describe('temps réel routé vers le store', () => {
     routes['POST /user/social/join-requests/p2'] = () => ({ status: 204 });
     await answerJoin('p2', { accept: true, partyId: 'pty1' });
     expect(getState().joinRequests).toEqual([]);
-    expect(callsTo('POST', '/user/social/join-requests/p2')[0].body).toEqual({ accept: true, partyId: 'pty1' });
+    expect(callsTo('POST', '/user/social/join-requests/p2')[0]!.body).toEqual({ accept: true, partyId: 'pty1' });
     ws.emit({ t: 'join_answer', pid: 'me', accept: false });
     ws.emit({ t: 'party_invite', from: friend('p1'), partyId: 'pty2', title: 'Dune' });
     expect(answers).toEqual([{ pid: 'me', accept: false, partyId: undefined }]);
@@ -376,8 +376,8 @@ describe('conversations, groupes, messages v3', () => {
 
     routes['POST /user/social/conv/g%3AG1/messages'] = (c) => ({ status: 201, body: { message: { ...groupMsg('gs1', 'me', 900), ...c.body, body: c.body.body } } });
     await sendToConv('g:G1', { kind: 'text', body: '  salut  ' });
-    expect(callsTo('POST', '/user/social/conv/g%3AG1/messages')[0].body).toEqual({ kind: 'text', body: 'salut' });
-    expect(getState().groups[0].unread).toBe(1);
+    expect(callsTo('POST', '/user/social/conv/g%3AG1/messages')[0]!.body).toEqual({ kind: 'text', body: 'salut' });
+    expect(getState().groups[0]!.unread).toBe(1);
     expect(getState().threads['g:G1']).toBeUndefined();
   });
 
@@ -385,7 +385,7 @@ describe('conversations, groupes, messages v3', () => {
     await startConnected();
     routes['PUT /user/social/conv/g%3AG1/read'] = () => ({ status: 204 });
     await markConvRead('g:G1');
-    expect(getState().groups[0].unread).toBe(0);
+    expect(getState().groups[0]!.unread).toBe(0);
     expect(getState().unread).toBe(2);
   });
 
@@ -396,11 +396,11 @@ describe('conversations, groupes, messages v3', () => {
     await loadThread('g:G1');
     routes['POST /user/social/conv/g%3AG1/messages/pm/reactions'] = () => ({ body: { reactions: [{ emoji: '🔥', count: 1, mine: true }] } });
     await expect(react('g:G1', 'pm', '🔥')).resolves.toEqual([{ emoji: '🔥', count: 1, mine: true }]);
-    expect(getState().threads['g:G1'][0].reactions).toEqual([{ emoji: '🔥', count: 1, mine: true }]);
+    expect(getState().threads['g:G1']![0]!.reactions).toEqual([{ emoji: '🔥', count: 1, mine: true }]);
 
     routes['POST /user/social/conv/g%3AG1/polls/P1/vote'] = () => ({ body: { poll: { ...poll('P1'), options: [{ id: 'o2', label: 'Série', votes: 1, mine: true }] } } });
     await vote('g:G1', 'P1', 'o2');
-    expect(getState().threads['g:G1'][0].poll?.options).toEqual([{ id: 'o2', label: 'Série', votes: 1, mine: true }]);
+    expect(getState().threads['g:G1']![0]!.poll?.options).toEqual([{ id: 'o2', label: 'Série', votes: 1, mine: true }]);
   });
 
   it('saisie envoyée : au plus un envoi toutes les 3 s par conversation', async () => {
@@ -419,7 +419,7 @@ describe('conversations, groupes, messages v3', () => {
     routes['POST /user/social/share'] = () => ({ status: 201, body: { messages: [groupMsg('sh1', 'me', 800)] } });
     const out = await share({ to: [{ group: 'G1' }], kind: 'title', title: { type: 'movie', tmdbId: 603, title: 'Matrix' } });
     expect(out.map((m) => m.id)).toEqual(['sh1']);
-    expect(getState().groups[0].last?.id).toBe('sh1');
+    expect(getState().groups[0]!.last?.id).toBe('sh1');
   });
 });
 
@@ -434,8 +434,8 @@ describe('listes et activité', () => {
     routes['GET /user/social/lists/L1'] = () => ({ body: { id: 'L1', name: 'Samedi', members: [], items: [{ type: 'movie', tmdbId: 603, title: 'Matrix', addedBy: 'me', addedAt: 1 }] } });
     routes['GET /user/social/lists'] = () => ({ body: { lists: [{ id: 'L1', name: 'Samedi', members: [], count: 1 }] } });
     await addToList('L1', { type: 'movie', tmdbId: 603, title: 'Matrix' });
-    expect(getState().listDetails.L1.items).toHaveLength(1);
-    expect(getState().lists[0].count).toBe(1);
+    expect(getState().listDetails.L1!.items).toHaveLength(1);
+    expect(getState().lists[0]!.count).toBe(1);
 
     routes['GET /user/social/activity'] = () => ({ body: { items: [act('a2', 200), act('a1', 100)] } });
     await loadActivity({ limit: 30 });

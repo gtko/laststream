@@ -19,14 +19,14 @@ describe('Stremio : titres de la bibliothèque', () => {
   it('un film jamais commencé va en bibliothèque et dans « À voir »', () => {
     const items = itemsOfLibraryItem(libItem());
     expect(items.map((i) => i.action + (i.list ? ':' + i.list : ''))).toEqual(['library', 'list:watchlist']);
-    expect(items[0].ref).toEqual({ imdb: 'tt0133093' });
-    expect(items[0].at).toBe(Date.parse('2024-01-02T00:00:00Z'));
+    expect(items[0]!.ref).toEqual({ imdb: 'tt0133093' });
+    expect(items[0]!.at).toBe(Date.parse('2024-01-02T00:00:00Z'));
   });
 
   it('un film retiré mais vu reste dans l’historique, sans bibliothèque', () => {
     const items = itemsOfLibraryItem(libItem({ removed: true }, { flaggedWatched: 1, lastWatched: '2024-02-01T00:00:00Z' }));
     expect(items.map((i) => i.action)).toEqual(['watched']);
-    expect(items[0].at).toBe(Date.parse('2024-02-01T00:00:00Z'));
+    expect(items[0]!.at).toBe(Date.parse('2024-02-01T00:00:00Z'));
   });
 
   it('progression d’un épisode : secondes, saison et épisode tirés de video_id', () => {
@@ -42,13 +42,13 @@ describe('Stremio : titres de la bibliothèque', () => {
   });
 
   it('chaînes TV et identifiants d’addon : ignorés avec une raison', () => {
-    expect(itemsOfLibraryItem(libItem({ _id: 'ch1', type: 'tv' }))[0].skipReason).toMatch(/Chaîne TV/);
-    expect(itemsOfLibraryItem(libItem({ _id: 'kitsu:42', type: 'series' }))[0].skipReason).toMatch(/kitsu/);
+    expect(itemsOfLibraryItem(libItem({ _id: 'ch1', type: 'tv' }))[0]!.skipReason).toMatch(/Chaîne TV/);
+    expect(itemsOfLibraryItem(libItem({ _id: 'kitsu:42', type: 'series' }))[0]!.skipReason).toMatch(/kitsu/);
     expect(itemsOfLibraryItem(libItem({ _id: 'kitsu:42', type: 'series', removed: true }))).toEqual([]);
   });
 
   it('identifiant tmdb: reconnu', () => {
-    expect(itemsOfLibraryItem(libItem({ _id: 'tmdb:603' }))[0].ref).toEqual({ tmdb: 603 });
+    expect(itemsOfLibraryItem(libItem({ _id: 'tmdb:603' }))[0]!.ref).toEqual({ tmdb: 603 });
   });
 });
 
@@ -70,7 +70,7 @@ describe('Stremio : fichier d’export', () => {
     ]);
     const fav = b.items.filter((i) => i.list === 'favorites');
     expect(fav.map((i) => i.ref.imdb)).toEqual(['tt0111161', 'tt0068646']);
-    expect(fav[1].typeUnknown).toBe(true);
+    expect(fav[1]!.typeUnknown).toBe(true);
   });
 
   it('fichier sans rien de reconnu : une note l’explique', () => {
@@ -94,7 +94,7 @@ describe('Stremio : compte lu depuis l’appareil', () => {
     await Promise.resolve();
     expect(calls.map((c) => c.url.slice(STREMIO_API.length))).toEqual(['login', 'datastoreGet', 'addonCollectionGet', 'logout']);
     expect(calls.every((c) => c.url.startsWith('https://api.strem.io/api/'))).toBe(true);
-    expect(calls[1].body).toEqual({ authKey: 'k1', collection: 'libraryItem', ids: [], all: true });
+    expect(calls[1]!.body).toEqual({ authKey: 'k1', collection: 'libraryItem', ids: [], all: true });
     expect(steps).toEqual(['login', 'library', 'addons']);
     expect(b.source).toBe('stremio');
     expect(b.items.length).toBeGreaterThan(0);
@@ -128,7 +128,7 @@ describe('Champ « watched » de Stremio', () => {
   ];
   const pack = (bits: number[]) => {
     const bytes = new Uint8Array(Math.ceil(bits.length / 8));
-    bits.forEach((b, i) => { if (b) bytes[i >> 3] |= 1 << (i & 7); });
+    bits.forEach((b, i) => { if (b) bytes[i >> 3]! |= 1 << (i & 7); });
     return deflateSync(bytes).toString('base64');
   };
 
@@ -190,7 +190,7 @@ describe('Nuvio', () => {
     const e = (pos: number, at: number) => ({ parentMetaId: 'tt1', parentMetaType: 'movie', videoId: 'tt1', title: 'X', lastPositionMs: pos, durationMs: 100_000, lastUpdatedEpochMs: at });
     const b = parseNuvioBackup({ a: [e(10_000, 1_700_000_000_000)], b: [e(20_000, 1_700_000_100_000)] });
     expect(b.items).toHaveLength(1);
-    expect(b.items[0].positionSec).toBe(20);
+    expect(b.items[0]!.positionSec).toBe(20);
   });
 });
 
@@ -207,7 +207,7 @@ describe('Simkl', () => {
     }));
     const dune = b.items.filter((i) => i.ref.tmdb === 438631);
     expect(dune.map((i) => i.action)).toEqual(['library', 'watched']);
-    expect(dune[1].at).toBe(Date.parse('2023-05-01T20:00:00Z'));
+    expect(dune[1]!.at).toBe(Date.parse('2023-05-01T20:00:00Z'));
     expect(b.items.find((i) => i.ref.tmdb === 95396)).toMatchObject({ action: 'list', list: 'watchlist' });
     const frieren = b.items.filter((i) => i.ref.tmdb === 209867);
     expect(frieren.every((i) => i.anime)).toBe(true);

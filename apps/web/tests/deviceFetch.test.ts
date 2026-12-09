@@ -28,10 +28,10 @@ describe('normalisation des flux de l’appareil', () => {
 
   it('un lien HTTP est lisible tel quel ; ni lien ni hash valide : ignoré', () => {
     const [view] = toSourceViews(normalizeDeviceResponse({ streams: [cdn(1), { name: 'x' }, { infoHash: 'zz' }, 'bad'] }, 'Lumio'));
-    expect(view.viaDevice).toBe(true);
-    expect(view.playable).toBe(true);
-    expect(view.origins.map((o) => o.name)).toEqual(['Lumio']);
-    expect(view.hasFrench).toBe(true);
+    expect(view!.viaDevice).toBe(true);
+    expect(view!.playable).toBe(true);
+    expect(view!.origins.map((o) => o.name)).toEqual(['Lumio']);
+    expect(view!.hasFrench).toBe(true);
   });
 });
 
@@ -42,7 +42,7 @@ describe('fusion et dédoublonnage', () => {
     const merged = mergeDeviceStreams(base, extra);
     expect(merged).toHaveLength(3);
     expect(merged.slice(0, 2)).toEqual(base);
-    expect(merged[2].url).toBe('https://cdn.example.test/2.mkv');
+    expect(merged[2]!.url).toBe('https://cdn.example.test/2.mkv');
   });
 });
 
@@ -72,7 +72,7 @@ describe('transport de l’appareil', () => {
     });
     expect(fetchHttp).toHaveBeenCalledTimes(1);
     expect(nativeHttp).toHaveBeenCalledTimes(1);
-    expect(nativeHttp.mock.calls[0][0].url).toBe(URL_B);
+    expect(nativeHttp.mock.calls[0]![0].url).toBe(URL_B);
     expect(out).toEqual(['Lumio:1']);
   });
 
@@ -160,7 +160,7 @@ describe('pont natif Windows des addons', () => {
     const res = await shellHttp(async () => t, NATIVE_ADDON_COMMAND)({ url: URL_A, headers: { Accept: 'application/json' } });
     expect(res.status).toBe(200);
     expect(sent).toHaveLength(1);
-    expect(sent[0].event).toBe('native-addon-http');
-    expect(sent[0].args).toEqual({ requestId: expect.any(Number), url: URL_A, method: 'GET', headers: { Accept: 'application/json' } });
+    expect(sent[0]!.event).toBe('native-addon-http');
+    expect(sent[0]!.args).toEqual({ requestId: expect.any(Number), url: URL_A, method: 'GET', headers: { Accept: 'application/json' } });
   });
 });
