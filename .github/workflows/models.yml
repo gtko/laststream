@@ -1,7 +1,9 @@
 name: Modèles
 
 # Modèles téléchargés à la demande par l'app (LAST-1736), publiés en pièces jointes d'une release dédiée et servis par
-# laststream-edge sous /models/. Lancement manuel, une fois par version de modèle ; la release n'est jamais « latest ».
+# laststream-edge sous /models/. Lancé tout seul à chaque fusion sur main qui touche ce fichier (et à la main si besoin) :
+# si la release a déjà le fichier, rien n'est refait. La release n'est jamais « latest ».
+# Sans cette release, le floutage ne démarre nulle part (l'edge répond 404) : le lancement manuel avait été oublié.
 #
 # models-sensitive-v1 : encodeur d'image de TinyCLIP-ViT-40M-32 (Microsoft, licence MIT, poids LAION-400M), extrait du
 # modèle ONNX d'onnx-community (révision épinglée), MatMul quantifiés en int8 (la convolution reste en float : ConvInteger
@@ -9,6 +11,13 @@ name: Modèles
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/models.yml']
+
+concurrency:
+  group: models
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -27,10 +36,21 @@ jobs:
       GZ_SHA256: c87ef293477cc6c7931b07e662028b924cb81731e4bcb7940b5764cf0112c5b6
       NAME: tinyclip40-vision-int8.onnx
     steps:
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      - name: Déjà publié ?
+        id: done
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx "$NAME.gz"; then
+            echo "Release $TAG déjà complète : rien à faire."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.done.outputs.skip != 'true'
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
       - name: Extraction de l'encodeur d'image
+        if: steps.done.outputs.skip != 'true'
         run: |
           pip install --quiet onnx==1.23.2 onnxruntime==1.29.0
           curl -fsSL -o full.onnx "https://huggingface.co/$HF_REPO/resolve/$HF_REV/onnx/model.onnx"
@@ -41,6 +61,7 @@ jobs:
           gzip -9 -n -c "$NAME" > "$NAME.gz"
           echo "$GZ_SHA256  $NAME.gz" | sha256sum -c
       - name: Publication
+        if: steps.done.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

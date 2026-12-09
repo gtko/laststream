@@ -13,6 +13,7 @@ import { libresOfDeps } from './libres.js';
 import { describeSearch, personWhy, recommend, vibe } from './ai.js';
 import { quoteSearch } from './dialog.js';
 import { whoAi } from './who-ai.js';
+import { dubDate } from './dub-date.js';
 import { editorial } from './editorial.js';
 import { bodyOf, createLtContext, decodeFor, LtError, type LtContext, queryOf, serviceKey } from './context.js';
 import { seriesEpisodes } from './episodes.js';
@@ -431,6 +432,10 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
   // « Demander à l'IA » en pause (LAST-1733) : image envoyée à la demande au modèle de vision, réponse en cache partagé ;
   // limite par compte (jeton de configuration) et budget global quotidien.
   lt.post('/who-ai', async (c) => sendJson(c, await whoAi(ctx, await configOf(c), tokenOf(c), bodyOf(c))));
+
+  // Date prévue d'un doublage (« Prévenir quand la VF sort ») : modèle avec recherche web, réponse en cache partagé par série,
+  // épisode et langue ; limite par compte (jeton de configuration) et budget global quotidien.
+  lt.post('/dub-date', async (c) => sendJson(c, await dubDate(ctx, await configOf(c), tokenOf(c), bodyOf(c))));
 
   // TV : valide la configuration de l'URL ; aucune clé de service requise.
   // Filtres : country, language, category, source, q. Pagination : page, limit (sans les deux : tout le catalogue).

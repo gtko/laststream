@@ -458,7 +458,7 @@
   "src/data/retro.ts"
  ],
  "Accueil": [
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/constants.js",
   "src/ui/home.js",
   "src/ui/kids.js",
@@ -572,6 +572,7 @@
  ],
  "Actions": [
   "src/data/adminPalette.ts",
+  "src/remote/phoneView.ts",
   "src/ui/admin/system.js"
  ],
  "Actions :": [
@@ -1383,7 +1384,7 @@
   "src/ui/admin/users.js"
  ],
  "Arrêter": [
-  "src/remote/phone.ts"
+  "src/remote/phoneView.ts"
  ],
  "Arrêter la série": [
   "src/ui/eveningActions.js",
@@ -1441,7 +1442,7 @@
  ],
  "Aucun": [
   "src/player/panels.js",
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js"
  ],
@@ -1797,9 +1798,6 @@
  "Aucune couleur exploitable dans ce contenu.": [
   "src/ui/settingsThemeEditor.ts"
  ],
- "Aucune date de doublage n’est publiée : l’app vérifie tes sources toutes les 12 h et inscrit ici le jour où le doublage apparaît.": [
-  "src/ui/vfWatch.ts"
- ],
  "Aucune de ces émissions n’est annoncée au guide TV pour le moment.": [
   "src/ui/shows.js"
  ],
@@ -1914,6 +1912,9 @@
  "Aucune table.": [
   "src/ui/admin/platform.js"
  ],
+ "Aucune vidéo YouTube trouvée dans ce fichier.": [
+  "src/ui/channels/seenMarks.ts"
+ ],
  "Aucune vidéo mise de côté : touche l’horloge d’une vidéo pour la garder ici.": [
   "src/ui/channels/streaming.js"
  ],
@@ -1923,7 +1924,7 @@
  "Audio": [
   "src/player/panels.js",
   "src/player/sessionActions.js",
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/guestplayer.js",
   "src/ui/settings-ui.js",
   "src/ui/tvControls.js",
@@ -1938,6 +1939,7 @@
  "Audio et sous-titres": [
   "src/player/panels.js",
   "src/player/ui.js",
+  "src/remote/phoneView.ts",
   "src/ui/player.js",
   "src/ui/settings-ui.js",
   "src/ui/tvPanels.js"
@@ -2054,7 +2056,7 @@
   "src/ui/guestplayer.js"
  ],
  "Avancer de 10 secondes": [
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/shareDialog.js"
  ],
  "Avant": [
@@ -2132,6 +2134,9 @@
  "BILLET N° {number} · ADMIS": [
   "src/ui/referral-join.js"
  ],
+ "Baisser le volume": [
+  "src/remote/phoneView.ts"
+ ],
  "Balayage": [
   "src/player/panels.js"
  ],
@@ -2179,7 +2184,7 @@
  ],
  "Bas": [
   "src/player/panels.js",
-  "src/remote/phone.ts"
+  "src/remote/phoneView.ts"
  ],
  "Bas débit": [
   "src/data/tvBox.ts"
@@ -4292,7 +4297,7 @@
  ],
  "Couper le son": [
   "index.html",
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/player.js",
   "src/ui/preview.js"
  ],
@@ -4527,6 +4532,9 @@
  ],
  "Dans la même veine": [
   "src/ui/pickDuel.js"
+ ],
+ "Dans le même export, choisis historique/watch-history (JSON ou HTML) : les vidéos que tu as vues sur YouTube sont cochées « Vu », sur tous tes appareils.": [
+  "src/ui/channels/page.js"
  ],
  "Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.": [
   "src/ui/sourceCatalog.js"
@@ -5051,7 +5059,7 @@
   "src/data/avatars.ts"
  ],
  "Droite": [
-  "src/remote/phone.ts"
+  "src/remote/phoneView.ts"
  ],
  "Du plus fort au plus faible : la langue retenue pour une série, puis la règle de son genre, puis les réglages ci-dessus.": [
   "src/ui/settings-langrules.js"
@@ -6127,6 +6135,7 @@
   "src/player/offlinePlay.ts",
   "src/player/sessionFailover.js",
   "src/player/whoView.ts",
+  "src/remote/phoneView.ts",
   "src/ui/admin-dialog.js",
   "src/ui/admin/community.js",
   "src/ui/auth-ui.js",
@@ -6606,7 +6615,7 @@
   "src/ui/pickSwipe.js"
  ],
  "Gauche": [
-  "src/remote/phone.ts"
+  "src/remote/phoneView.ts"
  ],
  "Genre": [
   "src/ui/addonCatalogPage.js",
@@ -6634,6 +6643,9 @@
  ],
  "Glisse les rangées ou utilise les flèches. À la télécommande : OK pour prendre une rangée, haut et bas pour la déplacer, OK pour la poser. L’œil la masque. Tout s’enregistre tout seul.": [
   "src/ui/homeEdit.ts"
+ ],
+ "Glisse pour te déplacer, touche le centre pour valider": [
+  "src/remote/phoneView.ts"
  ],
  "Glisse une affiche pour la déplacer.": [
   "src/ui/libraryPage.js"
@@ -6783,7 +6795,7 @@
  ],
  "Haut": [
   "src/player/panels.js",
-  "src/remote/phone.ts"
+  "src/remote/phoneView.ts"
  ],
  "Havoc": [
   "src/data/avatars.ts"
@@ -7073,6 +7085,9 @@
  "Importer mes abonnements YouTube": [
   "src/ui/channels/page.js"
  ],
+ "Importer mon historique YouTube": [
+  "src/ui/channels/page.js"
+ ],
  "Importer un fichier": [
   "src/ui/settings-tv.js"
  ],
@@ -7144,7 +7159,8 @@
   "src/ui/socialSidebar.js"
  ],
  "Impossible de lire ce fichier.": [
-  "src/ui/channels/page.js"
+  "src/ui/channels/page.js",
+  "src/ui/channels/seenMarks.ts"
  ],
  "Impossible de lire la configuration enregistrée (serveur injoignable ou clé de chiffrement différente).": [
   "src/ui/settings.js"
@@ -7187,6 +7203,9 @@
  ],
  "Impossible d’ajouter à ta liste.": [
   "src/ui/socialConvThread.js"
+ ],
+ "Impossible d’enregistrer cette vidéo comme vue.": [
+  "src/ui/channels/seenMarks.ts"
  ],
  "Impossible d’obtenir le fichier pour le moment.": [
   "src/downloads/viewModel.ts"
@@ -8430,6 +8449,9 @@
  "Le texte sera difficile à lire": [
   "src/ui/settings-appearance.js"
  ],
+ "Le texte s’écrit en direct sur l’écran.": [
+  "src/remote/phoneView.ts"
+ ],
  "Le titre": [
   "src/ui/shareDialog.js"
  ],
@@ -8504,7 +8526,7 @@
   "src/player/sessionFailover.js",
   "src/player/sessionPlay.js",
   "src/player/ui.js",
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/addonFiche.js",
   "src/ui/ctxmenu.js",
   "src/ui/fiche.js",
@@ -8574,7 +8596,7 @@
   "src/data/migration/addons.ts"
  ],
  "Lecture en cours": [
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/migration.js",
   "src/ui/settings-media.js"
  ],
@@ -8598,9 +8620,6 @@
  ],
  "Lecture impossible.": [
   "src/ui/settings-media.js"
- ],
- "Lecture ou pause": [
-  "src/remote/phone.ts"
  ],
  "Lecture partagée impossible sur cet appareil.": [
   "src/party/join.ts"
@@ -8696,6 +8715,9 @@
  ],
  "Les comptes sélectionnés ne pourront plus se connecter et leurs sessions seront révoquées immédiatement. Le propriétaire ne peut pas être suspendu.": [
   "src/ui/admin/users.js"
+ ],
+ "Les dates prévues viennent d’une recherche web (une estimation). L’app vérifie aussi tes sources toutes les 12 h et inscrit le jour où le doublage apparaît vraiment.": [
+  "src/ui/vfWatch.ts"
  ],
  "Les derniers épisodes": [
   "src/ui/previously.js"
@@ -9499,9 +9521,13 @@
  "Marquer comme non vu : É": [
   "src/ui/watched.js"
  ],
+ "Marquer comme pas vu": [
+  "src/ui/channels/seenMarks.ts"
+ ],
  "Marquer comme vu": [
   "src/player/externalScreen.js",
   "src/player/panels.js",
+  "src/ui/channels/seenMarks.ts",
   "src/ui/ctxmenu.js"
  ],
  "Marquer comme vu :": [
@@ -9557,6 +9583,12 @@
  ],
  "Marqué « abandonné » sur Simkl": [
   "src/data/migration/simkl.ts"
+ ],
+ "Marquée comme pas vue": [
+  "src/ui/channels/seenMarks.ts"
+ ],
+ "Marquée comme vue": [
+  "src/ui/channels/seenMarks.ts"
  ],
  "Masquage": [
   "src/ui/settings.js"
@@ -10177,6 +10209,9 @@
  "Monter la source {name}": [
   "src/ui/settings-sources.js"
  ],
+ "Monter le volume": [
+  "src/remote/phoneView.ts"
+ ],
  "Monter {label} dans la file": [
   "src/ui/downloads.js"
  ],
@@ -10302,10 +10337,13 @@
   "src/remote/phone.ts"
  ],
  "Navigation": [
-  "src/remote/phone.ts"
+  "src/remote/phoneView.ts"
  ],
  "Navigation principale": [
   "src/ui/home.js"
+ ],
+ "Naviguer": [
+  "src/remote/phoneView.ts"
  ],
  "Ne pas déranger": [
   "src/ui/socialFmt.js",
@@ -10684,7 +10722,7 @@
   "src/ui/addonCatalogSettings.js"
  ],
  "OK": [
-  "src/remote/phone.ts"
+  "src/remote/phoneView.ts"
  ],
  "OK : choisir · Retour : fermer": [
   "src/ui/downloads.js"
@@ -11208,7 +11246,7 @@
   "src/ui/admin/platform.js"
  ],
  "Passer": [
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/pickSwipe.js",
   "src/ui/previously.js"
  ],
@@ -11260,12 +11298,15 @@
   "index.html",
   "src/player/miniview.js",
   "src/player/ui.js",
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/player.js"
  ],
  "Pause (Espace)": [
   "index.html",
   "src/ui/guestplayer.js"
+ ],
+ "Pavé de navigation": [
+  "src/remote/phoneView.ts"
  ],
  "Pays": [
   "src/ui/fiche.js",
@@ -11603,7 +11644,7 @@
  "Position": [
   "src/player/panels.js",
   "src/player/ui.js",
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/channels/ytWatch.ts",
   "src/ui/guestplayer.js"
  ],
@@ -12399,6 +12440,7 @@
   "src/ui/search.js"
  ],
  "Rechercher": [
+  "src/remote/phoneView.ts",
   "src/ui/addonCatalogPage.js",
   "src/ui/admin/users.js",
   "src/ui/home.js",
@@ -12423,10 +12465,10 @@
   "src/ui/hidden.js"
  ],
  "Rechercher sur l’écran": [
-  "src/remote/phone.ts"
+  "src/remote/phoneView.ts"
  ],
  "Rechercher sur l’écran…": [
-  "src/remote/phone.ts"
+  "src/remote/phoneView.ts"
  ],
  "Rechercher un avatar": [
   "src/ui/avatar-studio.js"
@@ -12543,7 +12585,7 @@
   "src/ui/guestplayer.js"
  ],
  "Reculer de 10 secondes": [
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/shareDialog.js"
  ],
  "Redemander": [
@@ -12970,7 +13012,7 @@
  "Retour": [
   "src/player/clipView.ts",
   "src/player/externalScreen.js",
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/avatar-studio.js",
   "src/ui/fiche.js",
   "src/ui/foyer-join.js",
@@ -14428,7 +14470,7 @@
   "src/player/shell.ts",
   "src/player/trackgroups.ts",
   "src/player/tracks.ts",
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/guestsubs.js",
   "src/ui/settings.js",
   "src/ui/tvControls.js",
@@ -16417,6 +16459,7 @@
  ],
  "Télécommande": [
   "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/settings.js"
  ],
  "Télécommande indisponible.": [
@@ -16736,6 +16779,9 @@
  "VP9 · codec vidéo libre": [
   "src/sources/badges.ts"
  ],
+ "VU": [
+  "src/ui/channels/seenMarks.ts"
+ ],
  "Valable 14 jours après l’envoi · révocable · le billet revient si personne ne l’utilise": [
   "src/ui/invites.js"
  ],
@@ -16975,7 +17021,7 @@
  "Volume": [
   "index.html",
   "src/player/ui.js",
-  "src/remote/phone.ts",
+  "src/remote/phoneView.ts",
   "src/ui/channels/ytWatch.ts",
   "src/ui/guestplayer.js"
  ],
@@ -17553,6 +17599,9 @@
  "est à S{fSeason} · É": [
   "src/data/homeSocial.ts"
  ],
+ "estimée au {date}": [
+  "src/ui/vfWatch.ts"
+ ],
  "et les suivants": [
   "src/ui/vfWatch.ts"
  ],
@@ -17929,6 +17978,9 @@
  "propriétaire, non concerné": [
   "src/ui/admin/users.js"
  ],
+ "prévue le {date}": [
+  "src/ui/vfWatch.ts"
+ ],
  "prêt": [
   "src/party/lobbyModel.ts"
  ],
@@ -18055,6 +18107,9 @@
  ],
  "sorti en {year}": [
   "src/player/picture.ts"
+ ],
+ "source": [
+  "src/ui/vfWatch.ts"
  ],
  "source trouvée": [
   "src/party/lobbyModel.ts",
@@ -18756,6 +18811,9 @@
  "{n} vidéos": [
   "src/ui/channels/streaming.js"
  ],
+ "{n} vidéos marquées comme vues.": [
+  "src/ui/channels/seenMarks.ts"
+ ],
  "{n} visage incertain\u0005{n} visages incertains": [
   "src/player/whoView.ts"
  ],
@@ -18953,6 +19011,9 @@
   "src/ui/deviceSave.js",
   "src/ui/guestplayer.js"
  ],
+ "{v} estimée": [
+  "src/ui/vfWatch.ts"
+ ],
  "{v} et {v2} n’acceptent pas les messages de groupe.": [
   "src/ui/socialChat.js"
  ],
@@ -18976,6 +19037,9 @@
  ],
  "{v} n’accepte pas les messages de groupe.": [
   "src/ui/socialChat.js"
+ ],
+ "{v} prévue": [
+  "src/ui/vfWatch.ts"
  ],
  "{v} sera invité(e) dans le salon d’attente.": [
   "src/ui/partyCreate.js"
@@ -19412,7 +19476,7 @@
  ],
  "Épisode suivant": [
   "src/player/ui.js",
-  "src/remote/phone.ts"
+  "src/remote/phoneView.ts"
  ],
  "Épisode suivant ·": [
   "src/player/episodes.ts"
