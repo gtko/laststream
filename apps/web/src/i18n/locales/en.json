@@ -6053,5 +6053,11 @@
  "« {title} » est masquée": "“{title}” is hidden",
  "À (année)": "To (year)",
  "À la main": "By hand",
- "Équilibré": "Balanced"
+ "Équilibré": "Balanced",
+ "Baisser le volume": "Volume down",
+ "Glisse pour te déplacer, touche le centre pour valider": "Swipe to move, tap the centre to select",
+ "Le texte s’écrit en direct sur l’écran.": "Your text appears live on the screen.",
+ "Monter le volume": "Volume up",
+ "Naviguer": "Navigate",
+ "Pavé de navigation": "Navigation pad"
 }
