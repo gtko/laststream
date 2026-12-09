@@ -11,30 +11,111 @@ import { partLabel } from '../data/episodeParts';
 import { getHideSpoilers } from '../data/prefs';
 import '../ui/epStill.js'; // repli des vignettes cassées (écouteur global)
 import { t, intlLocale } from '../i18n';
+import type { SubtitleStyle } from './subs';
+import type { EpisodeInfo, SeasonInfo } from './episodes';
+import type { EpisodeRef } from './sessionTypes';
 
-export const head = (title, sub) => '<div class="lp-panel-head"><div><h2>' + esc(title) + '</h2>' + (sub ? '<p class="lp-panel-sub">' + esc(sub) + '</p>' : '') + '</div>' +
+/** Attributs data-* d'un bouton. */
+type DataAttrs = Record<string, string | number>;
+/** Piste proposée (audio ou sous-titre), mise en forme par session.js (panelData). */
+interface TrackItem {
+  track: { id: string | number; selected?: boolean; renderable?: boolean };
+  label: string;
+  detail?: string;
+  badges?: string[];
+  unsupported?: string;
+  chips: string[];
+}
+interface TrackGroup { name: string; items: TrackItem[] }
+interface SubSync { canAuto: boolean; reason?: string; state: string; seconds: number; target: number; message?: string }
+interface SubsPanel {
+  sync: SubSync;
+  offset: number;
+  rate: string;
+  rateHint?: string;
+  style: SubtitleStyle;
+  styleOpen?: boolean;
+  sections: Array<{ title: string; groups: TrackGroup[] }>;
+  selectedId: string | null;
+  loading?: boolean;
+  second?: Array<{ id: string; label: string }>;
+  secondaryId?: string | null;
+}
+/** Données du panneau Audio et sous-titres. */
+export interface TracksPanel { audio: { groups: TrackGroup[]; note: string; canTranscode?: boolean }; subs: SubsPanel }
+/** Épisode du panneau : fiche TMDB, progression et marques. */
+type PanelEpisode = Partial<EpisodeInfo> & { episode: number; airDate: string; progress: number; watched?: boolean; filler?: string };
+/** Données du panneau Épisodes. */
+export interface EpisodesPanel {
+  current: EpisodeRef;
+  season: number;
+  episodes: PanelEpisode[];
+  seasons: SeasonInfo[];
+  loading?: boolean;
+  error?: boolean;
+  query?: string;
+  searchOpen?: boolean;
+  backdrop?: string;
+  poster?: string;
+  logo?: string;
+  title: string;
+  total: number;
+  watchedCount: number;
+}
+/** Ligne clé / valeur : texte, ou HTML déjà échappé. */
+type KvRow = [string, string | { html: string }];
+/** Données du panneau Réglages. */
+export interface SettingsPanel {
+  source: KvRow[];
+  rate: number;
+  night?: boolean;
+  nightState?: string;
+  aspect: string;
+  pictureHtml?: string;
+  thumbsAvailable?: boolean;
+  thumbs?: boolean;
+  chapters?: boolean;
+  whoAvailable?: boolean;
+  whoAuto?: boolean;
+  autoPipAvailable?: boolean;
+  autoPip?: boolean;
+  miniAvailable?: boolean;
+  miniOnExit?: boolean;
+  canMark?: boolean;
+}
+/** Données du panneau Infos. */
+export interface InfoPanel {
+  title: string;
+  episode?: string;
+  rating?: string;
+  synopsis?: string;
+  cast: Array<{ id: string | number; name: string; photo?: string; role?: string }>;
+  rows: Array<[string, string]>;
+}
+
+export const head = (title: string, sub?: string): string => '<div class="lp-panel-head"><div><h2>' + esc(title) + '</h2>' + (sub ? '<p class="lp-panel-sub">' + esc(sub) + '</p>' : '') + '</div>' +
   '<button type="button" class="lp-btn lp-btn-s" data-act="panel-close" aria-label="' + t('Fermer le panneau') + '">' + LI.close + '</button></div>';
 
-const attrs = (data) => Object.entries(data).map(([k, v]) => ' data-' + k + '="' + esc(String(v)) + '"').join('');
+const attrs = (data: DataAttrs): string => Object.entries(data).map(([k, v]) => ' data-' + k + '="' + esc(String(v)) + '"').join('');
 
-const chip = (act, data, label, on, aria) => '<button type="button" class="lp-chip' + (on ? ' is-on' : '') + '" data-act="' + act + '"' + attrs(data) +
+const chip = (act: string, data: DataAttrs, label: string, on?: boolean, aria?: string): string => '<button type="button" class="lp-chip' + (on ? ' is-on' : '') + '" data-act="' + act + '"' + attrs(data) +
   (aria ? ' aria-label="' + esc(aria) + '"' : '') + (on !== undefined ? ' aria-pressed="' + !!on + '"' : '') + '>' + label + '</button>';
 
 /** Ligne d'option : coche, libellé, détail, pastilles. */
-const opt = (act, data, label, detail, on, extra = '', badges = []) =>
+const opt = (act: string, data: DataAttrs, label: string, detail: string, on: boolean | undefined, extra = '', badges: string[] = []): string =>
   '<button type="button" class="lp-opt' + (on ? ' is-on' : '') + '" role="menuitemradio" aria-checked="' + (on ? 'true' : 'false') + '" data-act="' + act + '"' + attrs(data) + extra + '>' +
   '<span class="lp-opt-check">' + (on ? LI.check : '') + '</span><span class="lp-opt-text"><span class="lp-opt-label">' + esc(label) + '</span>' +
   (detail ? '<span class="lp-opt-detail">' + detail + '</span>' : '') + '</span>' +
   (badges.length ? '<span class="lp-badges">' + badges.map((b) => '<i>' + esc(b) + '</i>').join('') + '</span>' : '') + '</button>';
 
-export const seg = (act, key, opts, cur) => '<span class="lp-seg" role="group">' + opts.map(([v, l]) => chip(act, { key, val: v }, esc(l), cur === v)).join('') + '</span>';
-export const field = (label, body) => '<div class="lp-field"><span class="lp-field-l">' + esc(label) + '</span>' + body + '</div>';
+export const seg = (act: string, key: string, opts: ReadonlyArray<readonly [string, string]>, cur: string): string => '<span class="lp-seg" role="group">' + opts.map(([v, l]) => chip(act, { key, val: v }, esc(l), cur === v)).join('') + '</span>';
+export const field = (label: string, body: string): string => '<div class="lp-field"><span class="lp-field-l">' + esc(label) + '</span>' + body + '</div>';
 
 // ---------- Audio et sous-titres ----------
 
-function syncBlock(s) {
+function syncBlock(s: SubsPanel): string {
   const sync = s.sync;
-  let auto;
+  let auto: string;
   if (!sync.canAuto) auto = '<p class="lp-hint">' + esc(sync.reason || t('Synchronisation automatique indisponible pour ce flux.')) + '</p>';
   else if (sync.state === 'collecting') {
     auto = '<p class="lp-hint">' + t('Analyse de la parole… {seconds} / {target} s de lecture', { seconds: sync.seconds, target: sync.target }) + '</p><div class="lp-bar"><i style="width:' + Math.min(100, Math.round((sync.seconds / sync.target) * 100)) + '%"></i></div>' +
@@ -49,16 +130,16 @@ function syncBlock(s) {
     '<div class="lp-auto">' + auto + '</div></div>';
 }
 
-export function tracksHtml(d) {
+export function tracksHtml(d: TracksPanel): string {
   const a = d.audio;
   const s = d.subs;
   const audioCol = '<section class="lp-col" data-col="audio"><h3>' + t('Audio') + '</h3><div class="lp-list" role="menu">' +
     (a.groups.length ? a.groups.map((g) => (g.items.length > 1 ? '<h4 class="lp-grp-h">' + esc(g.name) + '</h4>' : '') +
-      g.items.map((it) => opt('audio', { id: it.track.id }, it.label, esc(it.detail), it.track.selected, '', it.badges)).join('')).join('')
+      g.items.map((it) => opt('audio', { id: it.track.id }, it.label, esc(it.detail as string), it.track.selected, '', it.badges)).join('')).join('')
       : '<p class="lp-empty">' + esc(a.note) + '</p>') +
     (a.canTranscode ? '<button type="button" class="btn btn-ghost lp-wide" data-act="force-hls">' + t('Lire en transcodage (toutes les pistes)') + '</button>' : '') + '</div></section>';
 
-  const subRows = (sec) => '<h4 class="lp-sec-h">' + esc(sec.title) + '</h4>' + sec.groups.map((g) =>
+  const subRows = (sec: SubsPanel['sections'][number]): string => '<h4 class="lp-sec-h">' + esc(sec.title) + '</h4>' + sec.groups.map((g) =>
     (sec.groups.length > 1 ? '<h5 class="lp-grp-h">' + esc(g.name) + '</h5>' : '') +
     g.items.map((it) => opt('sub', { id: it.track.id }, it.label,
       (it.unsupported ? '<em>' + esc(it.unsupported) + '</em>' : it.chips.map((c) => '<b class="lp-tag' + (c === t('Synchronisé avec ce fichier') ? ' is-sync' : '') + '">' + esc(c) + '</b>').join('')),
@@ -66,7 +147,7 @@ export function tracksHtml(d) {
 
   const st = s.style;
   const style = '<details class="lp-det"' + (s.styleOpen ? ' open' : '') + '><summary>' + t('Style des sous-titres') + '</summary><div class="lp-opts">' +
-    field(t('Taille'), seg('substyle', 'size', [[80, 'S'], [100, 'M'], [130, 'L'], [170, 'XL']].map(([v, l]) => [String(v), l]), String(st.size))) +
+    field(t('Taille'), seg('substyle', 'size', [['80', 'S'], ['100', 'M'], ['130', 'L'], ['170', 'XL']] as const, String(st.size))) +
     field(t('Karaoké'), seg('substyle', 'karaoke', [['sweep', t('Balayage')], ['glow', t('Lueur')], ['pill', t('Pastille')], ['off', t('Non')]], st.karaoke)) +
     (st.karaoke !== 'off' ? field(t('Personnages'), seg('substyle', 'speakers', [['on', t('Une couleur chacun')], ['off', t('Non')]], st.speakers)) : '') +
     field(t('Couleur'), seg('substyle', 'color', [['white', t('Blanc')], ['yellow', t('Jaune')]], st.color)) +
@@ -92,10 +173,10 @@ export function tracksHtml(d) {
 
 // ---------- Épisodes ----------
 
-export function episodesHtml(d) {
+export function episodesHtml(d: EpisodesPanel): string {
   const cur = d.current;
-  const fmtDate = (iso) => { try { return new Date(iso + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return iso; } };
-  const fmtShort = (iso) => { try { return new Date(iso + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' }); } catch (_) { return iso; } };
+  const fmtDate = (iso: string): string => { try { return new Date(iso + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return iso; } };
+  const fmtShort = (iso: string): string => { try { return new Date(iso + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' }); } catch (_) { return iso; } };
   const today = localDay(new Date());
   const rows = d.loading ? '<p class="lp-empty">' + t('Chargement…') + '</p>' : d.episodes.map((ep) => {
     const on = d.season === cur.season && ep.episode === cur.episode;
@@ -154,8 +235,8 @@ export function episodesHtml(d) {
 // ---------- Réglages et qualité ----------
 
 /** Image améliorée (LAST-1726) : profil (Auto ou choisi), explication, et Comparer avant / après. */
-export function settingsHtml(d) {
-  const row = ([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + (typeof v === 'object' ? v.html : esc(v)) + '</dd></div>';
+export function settingsHtml(d: SettingsPanel): string {
+  const row = ([k, v]: KvRow): string => '<div><dt>' + esc(k) + '</dt><dd>' + (typeof v === 'object' ? v.html : esc(v)) + '</dd></div>';
   return head(t('Réglages')) + '<div class="lp-scroll">' +
     '<section class="lp-sec"><h3>' + t('Source') + '</h3><dl class="lp-kv">' + d.source.map(row).join('') + '</dl>' +
       '<button type="button" class="lp-more" data-act="source">' + LI.source + t('Changer de source') + '</button></section>' +
@@ -175,7 +256,7 @@ export function settingsHtml(d) {
 
 // ---------- Infos ----------
 
-export function infoHtml(d) {
+export function infoHtml(d: InfoPanel): string {
   return head(t('Infos')) + '<div class="lp-scroll"><section class="lp-sec"><h3 class="lp-info-t">' + esc(d.title) + '</h3>' +
     (d.episode ? '<p class="lp-info-ep">' + esc(d.episode) + '</p>' : '') +
     (d.rating ? '<p class="lp-info-rate">★ ' + esc(d.rating) + '</p>' : '') +

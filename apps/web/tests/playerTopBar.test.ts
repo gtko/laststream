@@ -2,12 +2,12 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { infoHtml } from '../src/player/panels.js';
+import { infoHtml } from '../src/player/panels';
 import { OVER_PLAYER } from '../src/player/backdrop';
 
 describe('barre du haut du lecteur', () => {
   it('Infos : la distribution n’emprunte pas la classe de l’écran « Caster » (.lp-cast, plein cadre noir)', () => {
-    const html = infoHtml({ title: 'Godzilla', episode: '', rating: '', synopsis: 'Résumé', cast: [{ name: 'A', role: 'B', photo: '' }], rows: [['Source', 'x']] });
+    const html = infoHtml({ title: 'Godzilla', episode: '', rating: '', synopsis: 'Résumé', cast: [{ id: 1, name: 'A', role: 'B', photo: '' }], rows: [['Source', 'x']] });
     const el = document.createElement('div');
     el.innerHTML = html;
     expect(el.querySelector('.lp-cast')).toBeNull();

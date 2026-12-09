@@ -1,5 +1,6 @@
 // Floutage des scènes sensibles : un échec (modèle introuvable…) est annoncé une fois, sur toutes les plateformes.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PlayerSession } from '../src/player/sessionTypes';
 
 const toast = vi.fn();
 const S: { ui: unknown; P: unknown } = { ui: null, P: null };
@@ -16,7 +17,7 @@ vi.mock('../src/sensitive/engine', () => ({
   startScanner: (h: { failed(reason: string): void }) => { h.failed('model_http_404'); return { seeked() {}, stop() {} }; },
 }));
 
-const { sensitiveTick, stopSensitive } = await import('../src/player/sessionSensitive.js');
+const { sensitiveTick, stopSensitive } = await import('../src/player/sessionSensitive');
 const MSG = 'Le floutage des scènes sensibles n’a pas pu démarrer.';
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
@@ -30,7 +31,7 @@ beforeEach(() => {
 describe('floutage : annonce d’échec', () => {
   it('web / Windows : modèle introuvable → toast', async () => {
     const engine = { kind: 'html5', state: () => ({ paused: false }) };
-    const p = { engine };
+    const p = { engine } as unknown as PlayerSession;
     S.P = p;
     sensitiveTick(p, { time: 0, rate: 1 });
     await flush(); await flush();
@@ -41,7 +42,7 @@ describe('floutage : annonce d’échec', () => {
     let onFrame: (d: unknown) => void = () => {};
     const optional = vi.fn();
     const engine = { kind: 'native', optional, plugin: { addListener: (_n: string, fn: (d: unknown) => void) => { onFrame = fn; return { remove() {} }; } } };
-    const p = { engine };
+    const p = { engine } as unknown as PlayerSession;
     S.P = p;
     sensitiveTick(p, { time: 0, rate: 1 });
     await vi.waitFor(() => expect(optional).toHaveBeenCalledWith('setSensitive', expect.objectContaining({ enabled: true })));

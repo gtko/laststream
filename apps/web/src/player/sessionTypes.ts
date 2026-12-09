@@ -95,7 +95,7 @@ export interface PlayerSession {
   ranked: SourceView[];
   cur: EpisodeRef;
   view: SourceView | null;
-  tried: Set<string>;
+  tried: Set<number>;
   attempts: number;
   engine: PlayerEngine | null;
   choice: { engine: string; viaServer: boolean; label: string; reason: string; backend?: string; host?: string; unsupported?: string } | null;
@@ -175,6 +175,9 @@ export interface PlayerSession {
   /** Sonde du lien déjà fait pour l'adresse en cours : lecture directe possible ? */
   hint?: { url: string; probe: Probe | null; fastDirect: boolean } | null;
   fallbackFilter?: ViewFilter | null;
+  /** Sources déjà relancées avec libVLC (mpv en échec) ou avec AVPlayer (refus de `<video>`). */
+  libvlcTried?: Set<string>;
+  avTried?: Set<string>;
   pending?: LoadedSources['pending'];
   /** Sources chargées (réponse en cours de complétion) et boucle de complétion active. */
   loaded?: LoadedSources;

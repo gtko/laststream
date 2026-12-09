@@ -1,5 +1,5 @@
 /* Synopsis déplié dans le panneau Épisodes. L'état vit ici et non dans le DOM, pour survivre aux rafraîchissements
- * du panneau (panels.js réécrit la liste) ; un seul épisode est déplié à la fois. Seul le synopsis change de hauteur
+ * du panneau (panels.ts réécrit la liste) ; un seul épisode est déplié à la fois. Seul le synopsis change de hauteur
  * (~150 ms), et uniquement au clic sur le bouton « Plus » ; la ligne ne bouge jamais au survol. */
 const MS = 150;
 let openKey: string | null = null;

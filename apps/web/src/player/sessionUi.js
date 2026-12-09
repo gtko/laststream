@@ -15,8 +15,8 @@ import { getState as getSocialState, sendMessage as sendSocialMessage, subscribe
 import { onAction, onKey, panelData, playEpisode, playerFeedbackContext, seekTo, sendSegment, togglePlay } from './sessionActions.js';
 import { setFeedbackContext } from '../data/feedback';
 import { closePlayer } from './sessionClose';
-import { failover, retryOnAv, retryOnLibvlc } from './sessionFailover.js';
-import { externalAfterError } from './externalScreen.js';
+import { failover, retryOnAv, retryOnLibvlc } from './sessionFailover';
+import { externalAfterError } from './externalScreen';
 import { onNativeSource, onNativeTrack, syncNative } from './sessionNative';
 import { ensureEpisodes } from './sessionOpen.js';
 import { deleteReaction, editReaction, onCinema, onNativeReact, onNativeReply, onNativeReplyText, partyAdapter, postReact, socialHidden } from './sessionSocial.js';

@@ -15,7 +15,7 @@ import { parseSubtitles } from './subs';
 import { RATE_CHOICES, findSync, suggestRate, syncTrusted } from './subsync';
 import { normalizeLang } from './tracks';
 import { partyBridge } from '../party/bridge';
-import { localFailure } from './sessionFailover.js';
+import { localFailure } from './sessionFailover';
 import { playView } from './sessionPlay.js';
 import { nudgeTick } from './sessionTick.js';
 import { S, activeLangPrefs, originalLangOf } from './sessionState';

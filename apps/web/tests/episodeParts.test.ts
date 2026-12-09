@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { episodeParts, partLabel } from '../src/data/episodeParts';
 import { markParts, nextCardLabels, nextPart, normalizeCanonical, type EpisodeInfo } from '../src/player/episodes';
-import { episodesHtml } from '../src/player/panels.js';
+import { episodesHtml } from '../src/player/panels';
 import { episodeImage } from '../src/ui/epFocus.js';
 
 const eps = (names: string[], from = 1) => names.map((name, i) => ({ season: 21, episode: from + i, name }));

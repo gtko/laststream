@@ -9,7 +9,7 @@ import { loadBundledModel } from './bundled';
 import type { WorkerReply, WorkerRequest } from './worker';
 import headsFile from './heads.json';
 
-/** @public têtes par catégorie (lues par player/sessionSensitive.js, import dynamique) */
+/** @public têtes par catégorie (lues par player/sessionSensitive.ts, import dynamique) */
 export const HEADS = headsFile.heads as Heads;
 
 let worker: Worker | null = null;

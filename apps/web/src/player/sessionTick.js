@@ -27,7 +27,7 @@ import { partyBridge } from '../party/bridge';
 import { presenceTick } from '../data/presenceV2';
 import { playEpisode, submitTarget } from './sessionActions.js';
 import { closePlayer } from './sessionClose';
-import { failover } from './sessionFailover.js';
+import { failover } from './sessionFailover';
 import { continuesPart, ensureEpisodes } from './sessionOpen.js';
 import { reopenTick } from './sessionReopen';
 import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, refreshShareButton, socialTick } from './sessionSocial.js';
@@ -35,7 +35,7 @@ import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState';
 import { finishAutoSync, mpvSubTexts } from './sessionTracks.js';
 import { syncNative } from './sessionNative';
 import { karaokeTick, karaokeNudge, stopKaraoke } from './sessionKaraoke.js';
-import { sensitiveTick, stopSensitive } from './sessionSensitive.js';
+import { sensitiveTick, stopSensitive } from './sessionSensitive';
 import { t as tr } from '../i18n';
 
 

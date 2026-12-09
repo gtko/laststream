@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { episodesHtml } from '../src/player/panels';
+import { episodesHtml, type EpisodesPanel } from '../src/player/panels';
 import { bindEpisodeFold } from '../src/player/epfold';
 
-const data = (): Record<string, any> => ({
+const data = (): EpisodesPanel => ({
   title: 'Show', logo: '', season: 1, seasons: [{ season: 1, count: 3 }], total: 3, watchedCount: 1, query: '',
-  loading: false, error: '', current: { season: 1, episode: 2 },
+  loading: false, error: false, current: { season: 1, episode: 2 },
   episodes: [
     { episode: 1, name: 'Pilote', overview: 'Un début.', airDate: '2020-10-24', runtime: 24, still: '', aired: true, watched: true, progress: 0 },
     { episode: 2, name: 'Le départ', overview: 'Un voyage commence.', airDate: '2020-10-31', runtime: 24, still: '', aired: true, watched: false, progress: 0.4 },

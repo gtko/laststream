@@ -7,7 +7,7 @@ import { onWatched } from '../downloads/afterWatch';
 import { setShellFullscreen, setShellPip } from './shell';
 import { partyBridge } from '../party/bridge';
 import { setPresenceMedia } from '../data/presenceV2';
-import { forgetExternal } from './externalScreen.js';
+import { forgetExternal } from './externalScreen';
 import { endCasting } from './sessionCast';
 import { releaseLocal, stopWebAudio } from './sessionPlay.js';
 import { stopNotes, stopSocialPlayback } from './sessionSocial.js';
