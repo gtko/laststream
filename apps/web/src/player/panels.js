@@ -1,11 +1,11 @@
 /* HTML des panneaux du lecteur (verre sombre, accent corail). Les données viennent de session.js (panelData) ;
  * les interactions passent par les attributs data-act, traités par session.js. */
 import { esc } from '../ui/util.js';
-import { LI } from './icons.js';
+import { LI } from './icons';
 import { SPEEDS } from './keys';
 import { offsetLabel } from './subs';
 import { RATE_CHOICES } from './subsync';
-import { isEpFolded } from './epfold.js';
+import { isEpFolded } from './epfold';
 import { localDay } from './episodes';
 import { partLabel } from '../data/episodeParts';
 import { getHideSpoilers } from '../data/prefs';

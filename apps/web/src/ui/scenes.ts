@@ -9,7 +9,7 @@ import {
 } from '../data/scenes';
 import { playRequestOf } from '../data/watchWith';
 import { userStore } from '../data/userStore';
-import { playBest } from '../player/sessionLoader.js';
+import { playBest } from '../player/sessionLoader';
 import { register, toItem } from './catalog.js';
 import { IMG } from './constants.js';
 import { detailEl as detailNode, toast } from './dom.js';

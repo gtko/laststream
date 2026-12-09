@@ -10,7 +10,7 @@ import { detailEl } from './dom.js';
 import { markNext, nextToWatch } from './fiche.js';
 import { ratingList } from './ratings.js';
 import { summarize } from '../data/ratingSummary';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { setFicheSeason } from './ficheEnds.js';
 import { airedSeasonTargets, episodeDownloadHTML, hydrateDownloads, setSeasonDownload } from './downloadBtn.js';
 import { episodeParts, partLabel } from '../data/episodeParts';

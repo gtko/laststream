@@ -3,7 +3,7 @@
  * enfant. La pastille est tenue à jour par la barre latérale (paintSocialBadges) à chaque changement du store. */
 import { isKidProfile, isServerMode } from '../data/auth';
 import { getState } from '../data/socialStore';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { t } from '../i18n';
 
 /** Social disponible : compte connecté (mode serveur) et profil non enfant. */

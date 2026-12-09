@@ -7,7 +7,7 @@
  * repart vers les téléphones tant qu'au moins un est connecté. */
 import { call, UserApiError } from '../data/userApi';
 import { requireBase } from '../data/config';
-import { closePlayer, isPlayerFull, isPlayerOpen, leavePlayer, loadedPlayer } from '../player/sessionLoader.js';
+import { closePlayer, isPlayerFull, isPlayerOpen, leavePlayer, loadedPlayer } from '../player/sessionLoader';
 import { toast } from '../ui/dom.js';
 import { hasLayers } from '../ui/backStack.js';
 import { goBack } from '../ui/router.js';

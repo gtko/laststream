@@ -9,7 +9,7 @@ vi.mock('../src/ui/router.js', () => ({ goBack: vi.fn() }));
 vi.mock('../src/ui/state.js', () => ({ state: { inDetail: false } }));
 vi.mock('../src/ui/dom.js', () => ({ toast: vi.fn() }));
 vi.mock('../src/ui/backStack.js', () => ({ hasLayers: () => layers.open }));
-vi.mock('../src/player/sessionLoader.js', () => ({ isPlayerFull: () => player.full, leavePlayer: vi.fn() }));
+vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => player.full, leavePlayer: vi.fn() }));
 
 const UA = 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.5359.211 Safari/537.36 WebAppManager';
 const realUa = navigator.userAgent;
@@ -20,7 +20,7 @@ const { startWebOsKeys, webosBackAction, webosMediaKey, WEBOS_BACK } = await imp
 const { goBack } = await import('../src/ui/router.js');
 const { state } = await import('../src/ui/state.js');
 const { toast } = await import('../src/ui/dom.js');
-const { leavePlayer } = await import('../src/player/sessionLoader.js');
+const { leavePlayer } = await import('../src/player/sessionLoader');
 
 /** Touche de la télécommande, avec son keyCode LG. */
 function press(keyCode: number, key = 'Unidentified') {

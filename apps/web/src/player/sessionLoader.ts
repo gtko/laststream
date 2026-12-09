@@ -4,13 +4,16 @@ import { toast } from '../ui/dom.js';
 import { partyBridge } from '../party/bridge';
 import { t } from '../i18n';
 
-let mod = null;
-let pending = null;
+type SessionModule = typeof import('./session.js');
+type Launch = 'playBest' | 'playSource';
+
+let mod: SessionModule | null = null;
+let pending: Promise<SessionModule> | null = null;
 /** Incrémenté à chaque fermeture demandée avant l'arrivée du module : une lecture lancée avant ne démarre plus. */
 let generation = 0;
 
 /** Charge le lecteur (une seule fois) et rend son module ; un échec est signalé et un nouvel essai reste possible. */
-function loadSession() {
+function loadSession(): Promise<SessionModule> {
   if (!pending) {
     pending = import('./session.js').then((m) => {
       if (!m) { pending = null; return m; } // import détourné (preventDefault de Vite) : rien à mémoriser
@@ -47,9 +50,9 @@ export function closePlayer() {
 
 /** Charge le lecteur puis lance `name`, sauf si le lecteur a été fermé pendant le chargement. Tant que le module n'est pas là,
  * le retour du navigateur (popstate) n'a pas d'écouteur de lecteur : il annule la lecture en attente. */
-async function launch(name, args) {
+async function launch<K extends Launch>(name: K, args: Parameters<SessionModule[K]>): Promise<void> {
   const g = generation;
-  let m;
+  let m: SessionModule | null;
   if (mod) m = mod;
   else {
     const onBack = () => { generation++; };
@@ -57,11 +60,13 @@ async function launch(name, args) {
     try { m = await loadSession(); } finally { window.removeEventListener('popstate', onBack); }
   }
   if (!m || g !== generation) return undefined;
-  return m[name](...args);
+  // playBest et playSource rendent toutes deux Promise<void> ; seuls leurs paramètres diffèrent.
+  const fn = m[name] as (...a: Parameters<SessionModule[K]>) => Promise<void>;
+  return fn(...args);
 }
 
-export const playBest = (...args) => launch('playBest', args);
-export const playSource = (...args) => launch('playSource', args);
+export const playBest = (...args: Parameters<SessionModule['playBest']>) => launch('playBest', args);
+export const playSource = (...args: Parameters<SessionModule['playSource']>) => launch('playSource', args);
 
 // Salon (watch party) : le pont lance les épisodes demandés par l'hôte avec la source la plus proche de son empreinte.
 // Posé au chargement de ce module, et non à celui du lecteur : « Rejoindre » fonctionne avant la première lecture.

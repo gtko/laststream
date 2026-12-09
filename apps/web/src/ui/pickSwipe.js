@@ -9,7 +9,7 @@ import { GENRE_FR, IMG, REDUCE, STILL } from './constants.js';
 import { detailEl, toastError } from './dom.js';
 import { ficheHash } from './ficheRoute.js';
 import { topBar } from './fragments.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { avatarAttrs } from './avatar-art.js';
 import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound } from './preview.js';
 import { guardAmbient } from './trailerFallback.js';

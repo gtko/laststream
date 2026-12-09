@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { chooseEngine, detectCaps, shouldRetryOnAv, type EngineInput } from '../src/player/engine';
 import { createAndroidTransport, decodePayload } from '../src/player/androidMpv';
 import { resetShell, shellHasFrames, shellHasLibvlc } from '../src/player/shell';
-import { gestureKind, isVertical, levelAfter } from '../src/player/gestures.js';
+import { gestureKind, isVertical, levelAfter } from '../src/player/gestures';
 import { extFromBytes } from '../src/player/avEngine.js';
 
 afterEach(() => { resetShell(); });

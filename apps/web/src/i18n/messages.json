@@ -2676,7 +2676,7 @@
   "src/player/engine.ts"
  ],
  "Ce navigateur n’a pas WebAudio.": [
-  "src/player/audiolevel.js"
+  "src/player/audiolevel.ts"
  ],
  "Ce navigateur n’expose pas les pistes audio d’un fichier lu directement.": [
   "src/player/sessionActions.js"
@@ -4897,7 +4897,7 @@
   "src/data/tvBox.ts"
  ],
  "Disponible en lecture convertie (HLS) ; ce flux direct vient d’une autre origine.": [
-  "src/player/audiolevel.js"
+  "src/player/audiolevel.ts"
  ],
  "Disponible en streaming {where}": [
   "src/ui/hero.js"
@@ -7115,7 +7115,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Impossible de brancher l’analyse audio sur cette vidéo.": [
-  "src/player/audiolevel.js"
+  "src/player/audiolevel.ts"
  ],
  "Impossible de charger ce sous-titre": [
   "src/player/sessionTracks.js"
@@ -8512,7 +8512,7 @@
   "src/ui/partyjoin.js"
  ],
  "Lecteur indisponible, vérifiez la connexion.": [
-  "src/player/sessionLoader.js"
+  "src/player/sessionLoader.ts"
  ],
  "Lecteur officiel YouTube": [
   "src/ui/channels/ytWatch.ts"

@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 afterEach(() => { vi.doUnmock(SESSION); });
 
-const load = () => import('../src/player/sessionLoader.js');
+const load = () => import('../src/player/sessionLoader');
 
 describe('sessionLoader', () => {
   it('un seul import du lecteur pour plusieurs lectures', async () => {

@@ -6,7 +6,7 @@ import { userStore } from '../data/userStore';
 import { register, toItem } from './catalog.js';
 import { toast } from './dom.js';
 import { applyOrder, getOrder } from '../data/listOrder';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { row } from './fragments.js';
 import { keepRowState } from './rows.js';
 import { state } from './state.js';
@@ -60,7 +60,7 @@ export function paintToggle(btn, on, labels) {
   const b = labels(on);
   btn.setAttribute('aria-pressed', String(on));
   btn.classList.toggle('is-on', on);
-  // eslint-disable-next-line laststream/no-html-sink -- icône SVG constante (icons.js)
+  // eslint-disable-next-line laststream/no-html-sink -- icône SVG constante (icons.ts)
   btn.innerHTML = b.icon;
   btn.dataset.tip = b.tip;
   btn.setAttribute('aria-label', b.label);

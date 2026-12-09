@@ -16,7 +16,7 @@ import { toast, toastError } from './dom.js';
 import { downloadsAllowed, ficheDownloadMenuItems, startDownload } from './downloadBtn.js';
 import { platformAvailability } from '../downloads/service';
 import { nextToWatch, partyKind } from './fiche.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { inLater, inLib, laterButton, libButton, toggleLaterToast, toggleLibToast } from './library.js';
 import { openTrailer, openVideo } from './modal.js';
 import { hv } from './hover.js';

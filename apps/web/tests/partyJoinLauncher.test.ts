@@ -60,7 +60,7 @@ describe('lanceur du salon posé par le chargeur du lecteur', () => {
     vi.doMock(SESSION, () => m);
     const { partyBridge } = await import('../src/party/bridge');
     partyBridge.launcher = null; // avant l'import du chargeur : rien ne doit l'avoir posé
-    await import('../src/player/sessionLoader.js');
+    await import('../src/player/sessionLoader');
     expect(partyBridge.launcher).not.toBeNull();
     expect(m.playBest).not.toHaveBeenCalled();
     const req = { type: 'movie', id: '550', name: 'Fight Club', season: null, episode: null, key: 'movie:550' };
@@ -118,7 +118,7 @@ describe('annulation pendant le premier chargement du lecteur', () => {
     auth.status = 'ready';
     auth.profile = { id: 'p1', name: 'Greg', isKid: false } as any;
     const { partyBridge } = await import('../src/party/bridge');
-    await import('../src/player/sessionLoader.js');
+    await import('../src/player/sessionLoader');
     const p = await import('../src/ui/parties.js');
     routes = (c) => (c.method === 'GET' && c.path === '/party/r1' ? json({ room: ROOM })
       : c.method === 'POST' && c.path === '/party/r1/join' ? json({ ticket: 'T', expiresAt: '2026-01-01', wsPath: '/party/r1/ws?ticket=T', room: ROOM })

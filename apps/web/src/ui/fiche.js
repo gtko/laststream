@@ -17,7 +17,7 @@ import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSectio
 import { topBar } from './fragments.js';
 import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet.js';
 import { heroVideoSetup, heroVideoStop } from './heroVideo.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { laterButtonHTML } from './library.js';
 import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn.js';
 import { autoPlayOn, createTrailerPlay } from './trailerPlay.js';

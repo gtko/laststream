@@ -8,7 +8,7 @@ import { userStore } from '../data/userStore';
 import { getLangPrefs } from '../data/langPrefs';
 import { episodeLabel } from '../data/calendar';
 import { toast } from './dom.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { registerCtxItems } from './state.js';
 import { esc } from './util.js';
 import { intlLocale, t as tr } from '../i18n';

@@ -3,7 +3,7 @@ import { runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
 import { esc } from './util.js';
 import { userStore } from '../data/userStore';
 import { toast } from './dom.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { registerCtxItems, state } from './state.js';
 import { t as tr } from '../i18n';
 

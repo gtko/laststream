@@ -12,7 +12,7 @@ import {
 import { formatColAvatar, isValidAvatar, parseAvatar, parseColAvatar, parseHero } from '../data/avatars';
 import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
 import { avatarPicker, avatarPickerHTML } from './avatar-picker.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';
 

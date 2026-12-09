@@ -7,7 +7,7 @@ import { detailOf, getDetail } from './catalog.js';
 import { IMG, REDUCE } from './constants.js';
 import { modal } from './dom.js';
 import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
 import { metaHTML, ratingList, summaryChip } from './ratings.js';
 import { summarize } from '../data/ratingSummary';
