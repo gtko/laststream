@@ -22,8 +22,8 @@ import type { ProbeTracks } from './tracks';
 import type { WhoView } from './whoView';
 import type { createPlayerUI } from './ui.js';
 
-export type PlayerUI = ReturnType<typeof createPlayerUI>;
-export type PlayerEngine = HtmlEngine | MpvEngine | NativeEngine | AvEngine;
+type PlayerUI = ReturnType<typeof createPlayerUI>;
+type PlayerEngine = HtmlEngine | MpvEngine | NativeEngine | AvEngine;
 
 /** Filtre des sources de repli (salon : sources proches de celle de l'hôte). */
 interface ViewFilter { (v: SourceView): boolean }
@@ -33,7 +33,7 @@ interface Unsubscribe { (): void }
 export interface EpisodeRef { season?: number | null; episode?: number | null }
 
 /** Sous-titres de la session : pistes externes, piste secondaire, décalage, vitesse, style et synchro automatique. */
-export interface SessionSubs {
+interface SessionSubs {
   external: Array<{ id: string; label: string; lang?: string; url?: string; [k: string]: unknown }>;
   loadedFor: number | null;
   loading: boolean;
@@ -59,7 +59,7 @@ export interface SessionSubs {
 }
 
 /** Modèle de la fiche d'où la lecture est lancée (ui/fiche.js) : champs lus par le lecteur. */
-export interface FicheModel {
+interface FicheModel {
   key: string;
   name?: string;
   year?: string;
@@ -76,7 +76,7 @@ export interface FicheModel {
 }
 
 /** Fiche du titre en cours (affiche, fond, logo, résumé). */
-export interface SessionMeta { poster: string; backdrop: string; title: string; logo: string; overview: string }
+interface SessionMeta { poster: string; backdrop: string; title: string; logo: string; overview: string }
 
 /**
  * Session de lecture (S.P) : créée par initSession (sessionOpen.js), enrichie par chaque module du lecteur.
