@@ -5,7 +5,8 @@ import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const tmdb = vi.hoisted(() => vi.fn());
-vi.mock('../src/data/lt', () => ({ tmdb }));
+const postLt = vi.hoisted(() => vi.fn(async () => { throw new Error('hors ligne'); }));
+vi.mock('../src/data/lt', () => ({ tmdb, postLt }));
 
 import { autoLength, type PickTitle } from '../src/data/pick';
 import { cardHTML, fetchDetail, liveDeps, metaLine, Tonight, tonightFilters, tonightNote, type TonightDeps } from '../src/ui/pickTonight';
@@ -38,7 +39,12 @@ describe('autoLength : durée selon l’heure', () => {
     expect(tonightFilters({ media: 'movie', mood: 'leger' }, at(22, 30))).toEqual({ media: 'movie', mood: 'leger', length: 'court' });
     expect(tonightFilters({ media: 'movie', length: 'long' }, at(22, 30))).toEqual({ media: 'movie', length: 'long' });
     expect(tonightFilters({ media: 'movie' }, at(15, 0))).toEqual({ media: 'movie' });
-    expect(tonightNote({ media: 'movie' }, at(22, 30))).toContain('finit vers minuit');
+    expect(tonightNote({ media: 'movie' }, at(21, 50))).toContain('un film de moins de 2 h, pour finir avant minuit');
+    expect(tonightNote({ media: 'movie' }, at(22, 15))).toContain('1 h 30 au plus, pour finir avant minuit');
+    // 23 h 31 : plus question de promettre minuit.
+    expect(tonightNote({ media: 'movie' }, at(23, 31))).toContain('un film court, pour ne pas finir trop tard');
+    expect(tonightNote({ media: 'movie' }, at(23, 31))).not.toContain('minuit');
+    expect(tonightNote({ media: 'movie' }, at(1, 0))).toContain('un film court');
     expect(tonightNote({ media: 'movie', length: 'moyen' }, at(22, 30))).toBe('');
     expect(tonightNote({ media: 'tv' }, at(22, 30))).toBe('');
   });
@@ -136,7 +142,9 @@ describe('carte « Pas d’idée pour ce soir ? » de l’accueil', () => {
     expect(host.querySelector('h2')!.textContent).toBe('Pas d’idée pour ce soir ?');
     const links = Array.from(host.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(links).toEqual(['#/choisir/humeur/leger', '#/choisir/humeur/frissons', '#/choisir/humeur/pleurer', '#/choisir/humeur/adrenaline', '#/choisir/humeur/evasion', '#/choisir']);
-    expect(pickLead(at(21, 40))).toContain('finit vers minuit');
+    expect(pickLead(at(21, 40))).toContain('un titre fini avant minuit');
+    expect(pickLead(at(23, 31))).toContain('un titre court');
+    expect(pickLead(at(23, 31))).not.toContain('minuit');
     expect(pickLead(at(10, 0))).toBe('Choisis une humeur, on te propose un titre tout de suite.');
   });
 });

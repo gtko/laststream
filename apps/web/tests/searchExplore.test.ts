@@ -7,7 +7,6 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../src/data/lt', () => ({ tmdb: vi.fn(async () => ({ results: [], total_pages: 1 })) }));
 const loadCatalog = vi.hoisted(() => vi.fn());
 vi.mock('../src/data/collections/catalog', async (orig) => ({ ...(await orig<typeof import('../src/data/collections/catalog')>()), loadCatalog }));
-vi.mock('../src/ui/services.js', () => ({ loadServices: vi.fn(async () => [{ name: 'Netflix', ids: [8] }]) }));
 const kid = vi.hoisted(() => ({ on: false }));
 vi.mock('../src/data/auth', async (orig) => ({ ...(await orig<typeof import('../src/data/auth')>()), isKidProfile: () => kid.on }));
 
@@ -72,14 +71,14 @@ describe('rangée « Collections » des résultats', () => {
   });
 });
 
-describe('champ vide : Sélections, Collections, Explorer à ta façon', () => {
+describe('champ vide : Sélections et Collections', () => {
   it('catégorie ouverte d’abord : les services de streaming s’il y en a, sinon la première', () => {
     expect(mod.firstCategory(CAT)).toBe('collection-UGED6TEZ');
     expect(mod.firstCategory(buildCatalog({ categories: [{ id: 'collection-ERFS5GWK', title: 'Services', folders: [{ id: 's', title: 'Netflix', sources: [{ kind: 'DISCOVER', media: 'movie' }] }] }, ...RAW.categories] }))).toBe('collection-ERFS5GWK');
     expect(mod.firstCategory(buildCatalog({ categories: [] }))).toBe('');
   });
 
-  it('pose les trois sections, le hub sans son propre champ de recherche, puis les filtres libres', async () => {
+  it('pose les deux sections, le hub sans son propre champ de recherche, sans les filtres libres de Découvrir', async () => {
     loadCatalog.mockResolvedValue(CAT);
     const host = document.getElementById('host')!;
     host.innerHTML = '';
@@ -89,14 +88,7 @@ describe('champ vide : Sélections, Collections, Explorer à ta façon', () => {
     expect(host.querySelector('#hub-q')).toBeNull();
     expect(host.querySelectorAll('#srch-hub .pills button').length).toBeGreaterThan(1);
     expect(host.querySelector('#srch-hub [aria-pressed="true"]')!.textContent).toBe('Découvrir'); // une catégorie à la fois
-    expect(host.querySelector('#srch-free #dc-free')!.textContent).toBe('Explorer à ta façon');
-    expect(Array.from(host.querySelectorAll('#dc-provider option')).map((o) => o.textContent)).toContain('Netflix');
-    // Un filtre change : la grille est relancée sans erreur.
-    const genre = host.querySelector('#dc-genre') as HTMLSelectElement;
-    genre.value = genre.options[1]!.value;
-    genre.dispatchEvent(new Event('change', { bubbles: true }));
-    (host.querySelector('[data-dcmedia="tv"]') as HTMLButtonElement).click();
-    expect(host.querySelector('[data-dcmedia="tv"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('#dc-free, #srch-free')).toBeNull();
   });
 
   it('page quittée, catalogue indisponible ou profil enfant : rien n’est posé', async () => {
