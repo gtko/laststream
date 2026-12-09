@@ -1305,3 +1305,16 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 [data-theme-base="light"] :is(.f-title, .f-title .title-text) { text-shadow: none; }
 /* Boutons ronds posés sur l'image du bandeau : un fond clair garde l'icône lisible. */
 [data-theme-base="light"] .icon-btn { background: rgba(var(--bg-rgb), 0.72); }
+/* Bouton « Ce soir ? » de la barre du haut (#/choisir). */
+.nav-tonight { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 14px; white-space: nowrap; transition: background-color 0.2s, transform 0.15s; }
+.nav-tonight:hover, .nav-tonight:focus-visible { background: var(--accent-hover); transform: translateY(-1px); }
+.nav-tonight svg { width: 18px; height: 18px; flex: none; }
+@media (max-width: 720px) { .nav-tonight { width: 40px; padding: 0; justify-content: center; } .nav-tonight span { display: none; } }
+/* Carte « Pas d'idée pour ce soir ? » de l'accueil (ui/pickCard.ts). */
+.pk-card { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: 20px 24px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line-2); }
+.pk-card-t { flex: 1 1 280px; min-width: 0; }
+.pk-card .row-title { margin: 0; padding: 0; }
+.pk-card-t p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.pk-card-moods { display: flex; flex-wrap: wrap; gap: 10px; }
+.pk-card-more { border-color: var(--accent); color: var(--accent); }
+.pk-card-moods .pill { display: inline-flex; align-items: center; }

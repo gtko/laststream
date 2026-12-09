@@ -273,7 +273,7 @@ describe('page Watch parties (refonte)', () => {
     expect(detail().textContent).toContain('Chacun lit avec sa propre source');
     expect(detail().querySelector('a[href="#/friends"]')).not.toBeNull();
     (detail().querySelector('.wp-empty-box [data-wp-create]') as HTMLButtonElement).click();
-    expect(location.hash).toBe('#/discover');
+    expect(location.hash).toBe('#/search');
     location.hash = '';
     await tick(20);
     expect(typeof p.openCreateParty).toBe('function');

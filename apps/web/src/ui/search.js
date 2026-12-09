@@ -30,7 +30,7 @@ import { playAt } from '../data/watchWith';
 import { playBest } from '../player/sessionLoader';
 import { supports } from './registry.js';
 import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio.js';
-
+import { colsSlotHTML, paintExplore } from './searchExplore';
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;
 const BEST_MIN_SCORE = 60; // correspondance exacte ou préfixe du titre
@@ -596,7 +596,7 @@ function groupsHtml(s) {
     else if (s.filter !== 'all' || !s.done) h += groupHtml(k, emptyMsg(s), s);
   }
   if (s.filter === 'all' && s.done && !gridItems(s).length) h += emptyMsg(s);
-  return '<div id="srch-studio">' + studioHtml(s) + '</div>' + h + peopleHtml(s);
+  return colsSlotHTML(s.q, s.filter) + '<div id="srch-studio">' + studioHtml(s) + '</div>' + h + peopleHtml(s);
 }
 
 function bodyHtml(s) {
@@ -644,16 +644,16 @@ function paintError() {
   setStatus(tr('Recherche indisponible'));
 }
 
-/** État vide : recherches récentes du profil, puis tendances de la semaine. */
+/** État vide : recherches récentes, tendances, puis Sélections, Collections et filtres libres (searchExplore.ts). */
 function paintEmpty(my) {
   const body = bodyEl();
   if (!body) return;
   const recent = loadRecent();
   body.innerHTML = (recent.length ? recentHtml(recent) : '') +
     '<section class="row-section srch-trend" aria-labelledby="srch-trend-h"><h2 class="row-title" id="srch-trend-h">' + tr('Tendances de la semaine') + '</h2>' +
-    '<div class="row srch-row" id="srch-trend" data-nav>' + Array.from({ length: 6 }, () => '<span class="sk sk-card"></span>').join('') + '</div></section>';
+    '<div class="row srch-row" id="srch-trend" data-nav>' + Array.from({ length: 6 }, () => '<span class="sk sk-card"></span>').join('') + '</div></section><div id="srch-explore"></div>';
   setStatus('');
-  loadTrending(my);
+  loadTrending(my); void paintExplore(body.querySelector('#srch-explore'), () => my === seq && state.kind === 'search');
 }
 
 async function loadTrending(my) {

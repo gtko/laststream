@@ -58,6 +58,20 @@ export function filtersLabel(f: PickFilters): string {
   return [mood?.label, len?.[f.media].label].filter(Boolean).join(' · ');
 }
 
+/**
+ * Durée choisie d'après l'heure (« Ce soir ? ») quand on n'en a pas imposé : le soir, un film doit finir vers minuit.
+ * Entre 18 h et minuit : moins d'1 h 30 s'il reste moins de 1 h 50, moins de 2 h s'il reste moins de 2 h 20 ; après
+ * minuit (jusqu'à 5 h) : court. Le reste de la journée et pour une série : aucune contrainte. Pur, testable.
+ */
+export function autoLength(media: PickMedia, now: Date = new Date()): string {
+  if (media === 'tv') return '';
+  const h = now.getHours();
+  if (h < 5) return 'court';
+  if (h < 18) return '';
+  const left = 24 * 60 - (h * 60 + now.getMinutes());
+  return left < 110 ? 'court' : left < 140 ? 'moyen' : '';
+}
+
 const iso = (d: Date): string => d.toISOString().slice(0, 10);
 
 /**
@@ -99,7 +113,7 @@ export interface PickTitle {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-function toPickTitle(raw: any, media: PickMedia): PickTitle | null {
+export function toPickTitle(raw: any, media: PickMedia): PickTitle | null {
   if (!raw || typeof raw.id !== 'number') return null;
   return {
     key: media + ':' + raw.id,

@@ -460,7 +460,7 @@ export function startAutoSync(): void {
   // D'abord par le son décodé en avance (web, mpv, libVLC, sans lancer la lecture), sinon par l'écoute de la lecture.
   p.subs.sync = { state: 'idle', message: tr('Analyse des voix…') };
   ui().refreshPanel();
-  import('./sessionKaraoke.js').then(({ audioSyncNow }) => audioSyncNow(p)).then((r) => {
+  import('./sessionKaraoke').then(({ audioSyncNow }) => audioSyncNow(p)).then((r) => {
     if (S.P !== p) return;
     if (r === 'applied') return;
     if (r === 'same') { p.subs.sync = { state: 'idle', message: tr('Les sous-titres sont déjà calés sur les voix.') }; ui().refreshPanel(); return; }

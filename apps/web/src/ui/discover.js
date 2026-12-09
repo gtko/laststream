@@ -54,21 +54,30 @@ export async function showDiscover() {
   }
   const services = await loadServices().catch(() => []);
   if (token !== state.token) return;
-  const sel = { media: 'movie', genre: '', decade: '', country: '', rating: '', provider: '', sort: 'popularity' };
   detailEl.innerHTML = topBar(false) +
     '<article class="svc-page ct-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
     '<p class="svc-eyebrow">' + tr('Sélections et filtres') + '</p><h1 class="svc-title" id="svc-title" tabindex="-1">' + tr('Découvrir') + '</h1>' +
     '<div class="f-actions" data-nav><a href="#/choisir" data-go class="btn btn-primary btn-sm">' + tr('Pas d’idée ? Choisir pour moi') + '</a></div></div></header>' +
     '<section class="ct-sec" aria-labelledby="dc-sel"><h2 class="row-title" id="dc-sel">' + tr('Sélections') + '</h2>' +
     '<div class="ct-grid" data-nav>' + discoverFolders(cat).map((f) => folderTile(f)).join('') + '</div></section>' +
-    '<section class="ct-sec" aria-labelledby="dc-free"><h2 class="row-title" id="dc-free">' + tr('Explorer à ta façon') + '</h2>' +
-    '<div class="dc-form" id="dc-form"></div><p class="cf-count" id="dc-count" role="status" aria-live="polite"></p>' +
-    '<div class="lib-grid dc-grid" id="dc-grid" data-nav></div></section></article>';
+    '<div id="dc-free-slot"></div></article>';
   const h1 = detailEl.querySelector('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
-  const form = detailEl.querySelector('#dc-form');
-  const grid = detailEl.querySelector('#dc-grid');
-  const count = detailEl.querySelector('#dc-count');
+  mountFreeExplore(detailEl.querySelector('#dc-free-slot'), services);
+}
+
+/**
+ * Section « Explorer à ta façon » (type, genre, décennie, pays, note, service, tri) et sa grille de résultats, posée dans
+ * `slot` : page Découvrir. `services` : services de streaming (loadServices).
+ */
+function mountFreeExplore(slot, services) {
+  const sel = { media: 'movie', genre: '', decade: '', country: '', rating: '', provider: '', sort: 'popularity' };
+  slot.innerHTML = '<section class="ct-sec" aria-labelledby="dc-free"><h2 class="row-title" id="dc-free">' + tr('Explorer à ta façon') + '</h2>' +
+    '<div class="dc-form" id="dc-form"></div><p class="cf-count" id="dc-count" role="status" aria-live="polite"></p>' +
+    '<div class="lib-grid dc-grid" id="dc-grid" data-nav></div></section>';
+  const form = slot.querySelector('#dc-form');
+  const grid = slot.querySelector('#dc-grid');
+  const count = slot.querySelector('#dc-count');
   const paint = () => {
     const genres = [['', tr('Tous')]].concat(DISCOVER_GENRES.filter(([, m, t]) => (sel.media === 'tv' ? t : m) != null).map(([l, m, t]) => [String(sel.media === 'tv' ? t : m), l]));
     // Deux libellés peuvent partager un identifiant série (Action / Aventure) : on n'en garde qu'un.

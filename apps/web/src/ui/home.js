@@ -33,6 +33,7 @@ import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav.js';
 import { socialAvailable } from './socialButton.js';
 import { mountRail, railSlotHTML, stripSlotHTML } from './friendRailSlot.js';
 import { watchHeroSocial } from './heroSocial.js';
+import { pickCardHTML } from './pickCard';
 import { homeSocialMobileSlotHTML, homeSocialSlotHTML, mountHomeSocial } from './homeSocialSlot.js';
 import { getState as socialState } from '../data/socialStore';
 import { state } from './state.js';
@@ -259,6 +260,7 @@ export function viewA(d) {
     '<div class="rows">' + arrangeHome({
     cont: '<div id="cont-slot">' + continueSection() + '</div>',
     scenes: '<div id="scenes-slot"></div>',
+    pick: '<div id="pick-slot">' + pickCardHTML() + '</div>',
     later: '<div id="later-slot"></div>',
     chan: '<div id="chan-slot"></div>',
     social: homeSocialSlotHTML(),
@@ -375,8 +377,8 @@ export function renderHome() {
 }
 export const initialOf = () => (userStore.currentProfile().name || '?').slice(0, 1).toUpperCase();
 const statsTab = (label) => label === 'Stats' && !isKidProfile();
-export const tabHref = (label) => (label === 'Bibliothèque' ? '#/library' : label === 'Amis' ? '#/friends' : label === 'Profil' ? '#/settings' : label === 'Découvrir' && !isKidProfile() ? '#/discover' : statsTab(label) ? '#/stats' : '#/');
-export const tabData = (label) => (label === 'Bibliothèque' ? ' data-libnav' : label === 'Amis' ? ' data-go' : label === 'Profil' ? ' data-settings' : label === 'Découvrir' && !isKidProfile() ? ' data-go' : statsTab(label) ? ' data-go' : ' data-noop');
+export const tabHref = (label) => (label === 'Bibliothèque' ? '#/library' : label === 'Amis' ? '#/friends' : label === 'Profil' ? '#/settings' : label === 'Rechercher' ? '#/search' : statsTab(label) ? '#/stats' : '#/');
+export const tabData = (label) => (label === 'Bibliothèque' ? ' data-libnav' : label === 'Amis' ? ' data-go' : label === 'Profil' ? ' data-settings' : label === 'Rechercher' ? ' data-go' : statsTab(label) ? ' data-go' : ' data-noop');
 
 /**
  * Signaux envoyés à /recommend : bibliothèque et titres entamés, du plus récent au plus ancien.

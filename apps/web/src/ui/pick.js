@@ -8,9 +8,10 @@ import { topBar } from './fragments.js';
 import { pillsHTML } from './collections.js';
 import { state } from './state.js';
 import { esc } from './util.js';
-import { profileId, sel } from './pickSel.js';
+import { filters, profileId, sel } from './pickSel.js';
 import { resetSwipe, showSwipe, teardownSwipe } from './pickSwipe.js';
 import { resetDuel, showDuel, teardownDuel } from './pickDuel.js';
+import { mountTonight, tonightNote } from './pickTonight';
 import { t, tn } from '../i18n';
 
 
@@ -21,16 +22,24 @@ const ICONS = {
 };
 
 let token = 0;
+/** Proposition « Ce soir ? » de la page affichée. @type {import('./pickTonight').Tonight | null} */
+let tonight = null;
 
 export function teardownPick() {
   token++;
+  if (tonight) { tonight.stop(); tonight = null; }
   teardownSwipe();
   teardownDuel();
 }
 
-/** Point d'entrée du routeur. `view` : '' (réglages), 'swipe', 'ensemble', 'duel'. */
-export function showPick(view) {
+/**
+ * Point d'entrée du routeur. `view` : '' (réglages), 'swipe', 'ensemble', 'duel' ; `mood` : humeur choisie sur l'accueil.
+ * @param {string} view
+ * @param {string} [mood]
+ */
+export function showPick(view, mood) {
   teardownPick();
+  if (mood && MOODS.some((m) => m.id === mood)) sel.mood = mood;
   teardownFiche();
   state.kind = 'pick';
   document.title = t('Choisir pour moi · Laststream');
@@ -61,7 +70,12 @@ function paintHub() {
     '<div class="pk-moods" data-nav>' + moodCard('', t('Surprends-moi'), t('Un peu de tout')) + MOODS.map((m) => moodCard(m.id, m.label, m.hint)).join('') + '</div></section>' +
     '<section class="pk-sec" aria-labelledby="pk-h-len"><h2 class="pk-h" id="pk-h-len">' + (sel.media === 'tv' ? t('Durée d’un épisode') : t('Durée')) + '</h2>' +
     pillsHTML('pklen', lengths, sel.length, t('Durée')) + '</section>' +
-    '<section class="pk-sec" aria-labelledby="pk-h-mode"><h2 class="pk-h" id="pk-h-mode">' + t('Comment choisir') + '</h2><div class="pk-modes" data-nav>' +
+    '<p class="pk-note" role="status">' + esc(tonightNote(filters(), new Date())) + '</p>';
+}
+
+/** Les autres façons de choisir, sous la proposition. */
+function modesHTML() {
+  return '<section class="pk-sec" aria-labelledby="pk-h-mode"><h2 class="pk-h" id="pk-h-mode">' + t('Ou choisis autrement') + '</h2><div class="pk-modes" data-nav>' +
     modeCard('#/choisir/swipe', 'swipe', t('Garder ou passer'), t('Une carte à la fois, avec la bande-annonce. Ce que tu gardes, tu le départages ensuite.')) +
     (profileId() ? modeCard('#/choisir/ensemble', 'group', t('À plusieurs'), t('Chacun swipe sur son téléphone. C’est un match quand tout le monde garde le même titre.')) : '') +
     modeCard('#/choisir/duel', 'duel', t('Le duel'), t('Deux titres côte à côte, tu choisis. En 5 tours, on trouve le bon.')) +
@@ -91,10 +105,11 @@ function showHub() {
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
   detailEl.innerHTML = topBar(false) +
     '<article class="svc-page pk-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
-    '<p class="svc-eyebrow">' + t('Choisir pour moi') + '</p><h1 class="svc-title" id="svc-title" tabindex="-1">' + t('Qu’est-ce qu’on regarde ?') + '</h1>' +
-    '<p class="pk-lead">' + t('Une humeur, une durée, et c’est parti. Moins d’une minute pour trouver.') + '</p></div></header>' +
-    '<div id="pk-live" data-nav hidden></div><div id="pk-form"></div></article>';
+    '<p class="svc-eyebrow">' + t('Ce soir ?') + '</p><h1 class="svc-title" id="svc-title" tabindex="-1">' + t('Qu’est-ce qu’on regarde ?') + '</h1>' +
+    '<p class="pk-lead">' + t('Une humeur, et on te propose un titre tout de suite. Pas convaincu ? « Un autre ».') + '</p></div></header>' +
+    '<div id="pk-live" data-nav hidden></div><div id="pk-form"></div><div class="pk-tn-host" id="pk-tn" data-nav></div><div id="pk-modes">' + modesHTML() + '</div></article>';
   paintHub();
+  tonight = mountTonight(detailEl, filters());
   const h1 = detailEl.querySelector('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
   void paintSession(my);
@@ -113,6 +128,7 @@ detailEl.addEventListener('click', (e) => {
   else if (b.dataset.pkmood !== undefined) { sel.mood = b.dataset.pkmood; again = '[data-pkmood="' + sel.mood + '"]'; }
   else { sel.length = b.dataset.pklen; again = '[data-pklen="' + sel.length + '"]'; }
   paintHub();
+  if (tonight) void tonight.start(filters());
   const el = detailEl.querySelector(again);
   if (el) el.focus({ preventScroll: true });
 });

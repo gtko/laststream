@@ -774,7 +774,8 @@
   "src/data/config.ts"
  ],
  "Adrénaline": [
-  "src/data/pick.ts"
+  "src/data/pick.ts",
+  "src/ui/pickCard.ts"
  ],
  "Aegis": [
   "src/data/avatars.ts"
@@ -1172,7 +1173,7 @@
   "src/player/markbar.ts",
   "src/player/notesView.ts",
   "src/player/panels.ts",
-  "src/player/sessionKaraoke.js",
+  "src/player/sessionKaraoke.ts",
   "src/player/sessionTick.ts",
   "src/player/ui.js",
   "src/ui/account-delete.js",
@@ -2027,7 +2028,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Autre version des sous-titres choisie, calée sur les voix ({label}){extra}": [
-  "src/player/sessionKaraoke.js"
+  "src/player/sessionKaraoke.ts"
  ],
  "Autres": [
   "src/data/adminModel.ts",
@@ -2448,7 +2449,7 @@
   "src/player/sessionTracks.ts"
  ],
  "Calé automatiquement sur les voix : {sign}{v} s{v2}.": [
-  "src/player/sessionKaraoke.js"
+  "src/player/sessionKaraoke.ts"
  ],
  "Calé sur {name}": [
   "src/player/sessionSocial.js"
@@ -2787,6 +2788,13 @@
   "src/ui/shows.js",
   "src/ui/soon.js",
   "src/ui/tvHub.js"
+ ],
+ "Ce soir ?": [
+  "src/ui/pick.js",
+  "src/ui/topnav.js"
+ ],
+ "Ce soir ? Choisir pour moi": [
+  "src/ui/topnav.js"
  ],
  "Ce soir {start} · {name}": [
   "src/ui/shows.js"
@@ -3396,6 +3404,9 @@
  "Choisi par toi": [
   "src/player/whoView.ts"
  ],
+ "Choisi pour toi par l’IA · n° {n}": [
+  "src/ui/pickTonight.ts"
+ ],
  "Choisir": [
   "src/player/notesView.ts",
   "src/ui/socialProfile.js"
@@ -3407,8 +3418,7 @@
   "src/player/ui.js"
  ],
  "Choisir pour moi": [
-  "src/ui/pick.js",
-  "src/ui/topnav.js"
+  "src/data/homeLayout.ts"
  ],
  "Choisir pour moi · Laststream": [
   "src/ui/pick.js"
@@ -3511,6 +3521,9 @@
  ],
  "Choisis une date et une heure.": [
   "src/data/eveningForm.ts"
+ ],
+ "Choisis une humeur, on te propose un titre tout de suite.": [
+  "src/ui/pickCard.ts"
  ],
  "Choix": [
   "index.html"
@@ -3810,7 +3823,7 @@
   "src/ui/avatar-studio.js",
   "src/ui/collections.js",
   "src/ui/homeAdd.ts",
-  "src/ui/topnav.js"
+  "src/ui/searchExplore.ts"
  ],
  "Collections du jour": [
   "src/data/homeLayout.ts"
@@ -3847,9 +3860,6 @@
  ],
  "Commencé": [
   "src/ui/downloads.js"
- ],
- "Comment choisir": [
-  "src/ui/pick.js"
  ],
  "Commentaire": [
   "src/player/trackgroups.ts"
@@ -5218,9 +5228,7 @@
  ],
  "Découvrir": [
   "src/data/collections/engine.ts",
-  "src/ui/constants.js",
-  "src/ui/discover.js",
-  "src/ui/topnav.js"
+  "src/ui/discover.js"
  ],
  "Découvrir l’accueil": [
   "src/ui/referral-join.js"
@@ -6593,6 +6601,7 @@
  ],
  "Frissons": [
   "src/data/pick.ts",
+  "src/ui/pickCard.ts",
   "src/ui/scenes.ts"
  ],
  "Fritz!Box (câble)": [
@@ -7007,6 +7016,21 @@
  ],
  "Il est {heure}": [
   "src/player/sessionTick.ts"
+ ],
+ "Il est {time} : un film court, pour ne pas finir trop tard.": [
+  "src/ui/pickTonight.ts"
+ ],
+ "Il est {time} : un film de moins de 2 h, pour finir avant minuit.": [
+  "src/ui/pickTonight.ts"
+ ],
+ "Il est {time} : un film d’1 h 30 au plus, pour finir avant minuit.": [
+  "src/ui/pickTonight.ts"
+ ],
+ "Il est {time}. Choisis une humeur, on te propose un titre court.": [
+  "src/ui/pickCard.ts"
+ ],
+ "Il est {time}. Choisis une humeur, on te propose un titre fini avant minuit.": [
+  "src/ui/pickCard.ts"
  ],
  "Il ne reste que des épisodes filler": [
   "src/player/sessionActions.js"
@@ -7670,7 +7694,8 @@
   "src/ui/subscribe-ui.js"
  ],
  "Je veux pleurer": [
-  "src/data/pick.ts"
+  "src/data/pick.ts",
+  "src/ui/pickCard.ts"
  ],
  "Je viens": [
   "src/ui/eveningCard.js",
@@ -9266,6 +9291,7 @@
  ],
  "Lire maintenant": [
   "src/player/ui.js",
+  "src/ui/pickTonight.ts",
   "src/ui/settings-media.js"
  ],
  "Lire sur l’écran": [
@@ -9396,7 +9422,8 @@
   "src/ui/previously.js"
  ],
  "Léger": [
-  "src/data/pick.ts"
+  "src/data/pick.ts",
+  "src/ui/pickCard.ts"
  ],
  "Léo": [
   "src/data/demo.ts"
@@ -10929,6 +10956,9 @@
  "Oscar": [
   "src/data/avatars.ts"
  ],
+ "Ou choisis autrement": [
+  "src/ui/pick.js"
+ ],
  "Ou colle un code, un lien ou le contenu du fichier": [
   "src/ui/settingsThemeEditor.ts"
  ],
@@ -11271,6 +11301,10 @@
  ],
  "Pas d’idée ? Choisir pour moi": [
   "src/ui/discover.js"
+ ],
+ "Pas d’idée pour ce soir ?": [
+  "src/data/homeLayout.ts",
+  "src/ui/pickCard.ts"
  ],
  "Pas d’image à analyser pour l’instant.": [
   "src/player/whoView.ts"
@@ -11686,6 +11720,9 @@
   "src/ui/scenes.ts",
   "src/ui/search.js"
  ],
+ "Plus d’options": [
+  "src/ui/pickCard.ts"
+ ],
  "Plus rien ne sera prélevé. Ton accès reste ouvert jusqu’au {paidUntil}, puis l’app te proposera de te réabonner. Tes profils et ta bibliothèque sont gardés.": [
   "src/ui/subscribe-ui.js"
  ],
@@ -12043,6 +12080,9 @@
  ],
  "Proposer à nouveau sur l’accueil": [
   "src/ui/ctxmenu.js"
+ ],
+ "Proposition n° {n}": [
+  "src/ui/pickTonight.ts"
  ],
  "Proposée par {host}": [
   "src/ui/eveningCard.js"
@@ -12545,6 +12585,7 @@
  "Rechercher": [
   "src/ui/addonCatalogPage.js",
   "src/ui/admin/users.js",
+  "src/ui/constants.js",
   "src/ui/home.js",
   "src/ui/topnav.js"
  ],
@@ -13222,6 +13263,9 @@
  ],
  "Rien trouvé": [
   "src/ui/settingsTv.ts"
+ ],
+ "Rien trouvé pour cette humeur. Essaie une autre durée ou « Surprends-moi ».": [
+  "src/ui/pickTonight.ts"
  ],
  "Rien à afficher pour le moment.": [
   "src/ui/search.js"
@@ -14619,7 +14663,7 @@
   "src/ui/settings.js"
  ],
  "Sous-titres recalés sur les voix ({sign}{v} s)": [
-  "src/player/sessionKaraoke.js"
+  "src/player/sessionKaraoke.ts"
  ],
  "Sous-titres {subLang} activés": [
   "src/player/langPolicy.ts"
@@ -14790,6 +14834,9 @@
  "Studios": [
   "src/ui/fiche.js",
   "src/ui/homeAdd.ts"
+ ],
+ "Studios, sagas, services, réalisateurs et thèmes.": [
+  "src/ui/searchExplore.ts"
  ],
  "Style": [
   "src/ui/avatar-studio.js"
@@ -15034,10 +15081,10 @@
   "src/ui/syncTrakt.js"
  ],
  "Synchro automatique : pas assez nette sur ce passage. « Synchroniser automatiquement » réessaie sur une scène plus parlée.": [
-  "src/player/sessionKaraoke.js"
+  "src/player/sessionKaraoke.ts"
  ],
  "Synchro automatique impossible : le son de ce fichier ne peut pas être lu à l'avance.": [
-  "src/player/sessionKaraoke.js"
+  "src/player/sessionKaraoke.ts"
  ],
  "Synchro de l’historique, de « À regarder plus tard » et de la lecture en cours.": [
   "src/ui/syncTrakt.js"
@@ -15116,7 +15163,8 @@
   "src/ui/admin/users.js"
  ],
  "Sélections": [
-  "src/ui/discover.js"
+  "src/ui/discover.js",
+  "src/ui/searchExplore.ts"
  ],
  "Sélections et filtres": [
   "src/ui/discover.js"
@@ -16685,6 +16733,9 @@
  "Un ancien membre": [
   "src/ui/socialConvModel.js"
  ],
+ "Un autre": [
+  "src/ui/pickTonight.ts"
+ ],
  "Un autre rôle connu": [
   "src/player/whoView.ts"
  ],
@@ -16814,7 +16865,7 @@
  "Une grande soirée": [
   "src/data/pick.ts"
  ],
- "Une humeur, une durée, et c’est parti. Moins d’une minute pour trouver.": [
+ "Une humeur, et on te propose un titre tout de suite. Pas convaincu ? « Un autre ».": [
   "src/ui/pick.js"
  ],
  "Une liste importée par lien se remet à jour toute seule, comme la liste d’origine.": [
@@ -17779,7 +17830,7 @@
   "src/ui/syncTrakt.js"
  ],
  "et vitesse corrigée": [
-  "src/player/sessionKaraoke.js",
+  "src/player/sessionKaraoke.ts",
   "src/player/sessionTracks.ts"
  ],
  "et {more} autre": [
@@ -17825,6 +17876,9 @@
  ],
  "film ni série": [
   "src/ui/search.js"
+ ],
+ "fini vers {time}": [
+  "src/ui/pickTonight.ts"
  ],
  "français": [
   "src/player/langPolicy.ts"
@@ -18526,6 +18580,9 @@
  ],
  "{d} j": [
   "src/ui/socialFmt.js"
+ ],
+ "{d} par épisode": [
+  "src/ui/pickTonight.ts"
  ],
  "{earnedMonths} mois gagnés": [
   "src/ui/subscribe-ui.js"
@@ -19703,7 +19760,8 @@
   "src/ui/settings-media.js"
  ],
  "Évasion": [
-  "src/data/pick.ts"
+  "src/data/pick.ts",
+  "src/ui/pickCard.ts"
  ],
  "Évite que le navigateur efface les vidéos quand l’espace manque. Safari et iOS peuvent supprimer les fichiers après 7 jours sans visite.": [
   "src/ui/settings-downloads.js"

@@ -192,12 +192,12 @@ function hubPillsHTML(cat, category) {
   return pill('all', tr('Toutes')) + cat.categories.map((c) => pill(c.id, c.title)).join('');
 }
 
-/** Rend le hub dans `root` (pastilles, recherche instantanée, grilles) et branche ses événements. */
-export function renderHub(root, cat, initial) {
+/** Rend le hub dans `root` (pastilles, recherche instantanée sauf `withSearch` faux, grilles) et branche ses événements. */
+export function renderHub(root, cat, initial, withSearch = true) {
   const st = { category: initial && cat.categories.some((c) => c.id === initial) ? initial : 'all', query: '' };
   root.innerHTML =
-    '<div class="ct-tools"><label class="ct-search"><span class="sr-only">' + tr('Rechercher une collection') + '</span>' +
-    '<input type="search" id="hub-q" placeholder="' + tr('Rechercher une collection, un studio, un acteur…') + '" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>' +
+    '<div class="ct-tools">' + (withSearch ? '<label class="ct-search"><span class="sr-only">' + tr('Rechercher une collection') + '</span>' +
+    '<input type="search" id="hub-q" placeholder="' + tr('Rechercher une collection, un studio, un acteur…') + '" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>' : '') +
     '<div class="pills ct-pills" role="group" aria-label="' + tr('Catégories de collections') + '" data-nav id="hub-pills"></div></div>' +
     '<div id="hub-body"></div>' +
     '<p class="ct-credit">' + esc(CREDIT) + tr('. Données : TMDb.') + '</p>';
@@ -222,7 +222,7 @@ export function renderHub(root, cat, initial) {
     if (b.classList.contains('ct-more')) window.scrollTo(0, 0);
     else { const again = pills.querySelector('[data-hubcat="' + b.dataset.hubcat + '"]'); if (again) again.focus({ preventScroll: true }); }
   });
-  input.addEventListener('input', () => { st.query = input.value; body.innerHTML = hubBodyHTML(cat, st); });
+  if (input) input.addEventListener('input', () => { st.query = input.value; body.innerHTML = hubBodyHTML(cat, st); });
   paint();
   return st;
 }
