@@ -19,6 +19,16 @@ export interface VfWatch {
   addedAt: number;
   /** Dernière vérification des sources (ms). */
   checkedAt?: number;
+  /** Dates prévues du doublage (recherche web), avec la source ; une estimation que la copie trouvée confirme. */
+  predicted?: VfPrediction;
+}
+
+export interface VfPrediction {
+  /** Moment de la question (ms) : reposée au plus une fois par semaine. */
+  at: number;
+  episodes: Array<{ season: number; episode: number; date: string; sure: boolean }>;
+  platform: string;
+  source: string;
 }
 
 export interface VfFound {
@@ -97,4 +107,20 @@ export function vfCalendarEvents(found: readonly VfFound[], from: string, to: st
     date: f.date, kind: 'episode', key: f.key, title: f.title, poster: f.poster,
     label: `S${f.season} É${f.episode} · ${f.tag}`, season: f.season, episode: f.episode, epTitle: '',
   }));
+}
+
+/** Ordre de diffusion de deux épisodes (saison puis épisode). */
+const before = (a: { season: number; episode: number }, b: { season: number; episode: number }): boolean => a.season < b.season || (a.season === b.season && a.episode < b.episode);
+
+/**
+ * Dates prévues encore attendues (épisode attendu ou suivants d'une attente de série), dans la période : sorties d'épisode
+ * « S2 É8 · VF prévue » du calendrier.
+ */
+export function vfPredictedEvents(watches: readonly VfWatch[], from: string, to: string, labelOf: (w: VfWatch, p: VfPrediction['episodes'][number]) => string): Array<{ date: string; kind: 'episode'; key: string; title: string; poster: string; label: string; season: number; episode: number; epTitle: string }> {
+  return watches.flatMap((w) => (w.predicted?.episodes ?? [])
+    .filter((p) => p.date >= from && p.date <= to && !before(p, w) && (w.series || (p.season === w.season && p.episode === w.episode)))
+    .map((p) => ({
+      date: p.date, kind: 'episode' as const, key: w.key, title: w.title, poster: w.poster,
+      label: labelOf(w, p), season: p.season, episode: p.episode, epTitle: '',
+    })));
 }

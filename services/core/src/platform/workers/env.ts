@@ -54,6 +54,12 @@ export interface WorkerEnv {
   MDBLIST_DAILY_BUDGET?: string;
   /** Budget quotidien global des appels au modèle de la recherche en langage naturel (entier) : absente, 3000 (lt/ai.ts). */
   AI_DESCRIBE_DAILY_BUDGET?: string;
+  /** Date prévue d'un doublage (lt/dub-date.ts) : modèle OpenRouter avec recherche web (absent : google/gemini-4-hydrogen). */
+  AI_DUB_MODEL?: string;
+  /** Questions de date de doublage par compte et par mois (entier) : absente, 6 (plafond de 2 € par client et par an). */
+  AI_DUB_ACCOUNT_MONTHLY?: string;
+  /** Questions de date de doublage par jour, tous comptes (entier) : absente, 200. */
+  AI_DUB_DAILY_BUDGET?: string;
   /** « Demander à l'IA » en pause (lt/who-ai.ts) : modèle OpenRouter (absent : google/gemini-4-hydrogen). */
   AI_WHO_MODEL?: string;
   /** Questions à l'IA par compte et par jour (entier) : absente, 5. */

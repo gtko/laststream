@@ -1796,9 +1796,6 @@
  "Aucune couleur exploitable dans ce contenu.": [
   "src/ui/settingsThemeEditor.ts"
  ],
- "Aucune date de doublage n’est publiée : l’app vérifie tes sources toutes les 12 h et inscrit ici le jour où le doublage apparaît.": [
-  "src/ui/vfWatch.ts"
- ],
  "Aucune de ces émissions n’est annoncée au guide TV pour le moment.": [
   "src/ui/shows.js"
  ],
@@ -8652,6 +8649,9 @@
  ],
  "Les comptes sélectionnés ne pourront plus se connecter et leurs sessions seront révoquées immédiatement. Le propriétaire ne peut pas être suspendu.": [
   "src/ui/admin/users.js"
+ ],
+ "Les dates prévues viennent d’une recherche web (une estimation). L’app vérifie aussi tes sources toutes les 12 h et inscrit le jour où le doublage apparaît vraiment.": [
+  "src/ui/vfWatch.ts"
  ],
  "Les derniers épisodes": [
   "src/ui/previously.js"
@@ -17437,6 +17437,9 @@
  "est à S{fSeason} · É": [
   "src/data/homeSocial.ts"
  ],
+ "estimée au {date}": [
+  "src/ui/vfWatch.ts"
+ ],
  "et les suivants": [
   "src/ui/vfWatch.ts"
  ],
@@ -17813,6 +17816,9 @@
  "propriétaire, non concerné": [
   "src/ui/admin/users.js"
  ],
+ "prévue le {date}": [
+  "src/ui/vfWatch.ts"
+ ],
  "prêt": [
   "src/party/lobbyModel.ts"
  ],
@@ -17936,6 +17942,9 @@
  ],
  "sorti en {year}": [
   "src/player/picture.ts"
+ ],
+ "source": [
+  "src/ui/vfWatch.ts"
  ],
  "source trouvée": [
   "src/party/lobbyModel.ts",
@@ -18834,6 +18843,9 @@
   "src/ui/deviceSave.js",
   "src/ui/guestplayer.js"
  ],
+ "{v} estimée": [
+  "src/ui/vfWatch.ts"
+ ],
  "{v} et {v2} n’acceptent pas les messages de groupe.": [
   "src/ui/socialChat.js"
  ],
@@ -18857,6 +18869,9 @@
  ],
  "{v} n’accepte pas les messages de groupe.": [
   "src/ui/socialChat.js"
+ ],
+ "{v} prévue": [
+  "src/ui/vfWatch.ts"
  ],
  "{v} sera invité(e) dans le salon d’attente.": [
   "src/ui/partyCreate.js"
