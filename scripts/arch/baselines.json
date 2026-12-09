@@ -933,7 +933,6 @@
     "apps/web/src/karaoke/worker.ts",
     "apps/web/src/mediaServers/shellCall.ts",
     "apps/web/src/mediaServers/sync.ts",
-    "apps/web/src/player/audiolevel.ts",
     "apps/web/src/player/caps.ts",
     "apps/web/src/player/chapterHub.js",
     "apps/web/src/player/clipView.ts",

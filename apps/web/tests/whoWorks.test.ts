@@ -8,7 +8,7 @@ const tmdb = vi.fn();
 
 
 
-const { worksOf } = await import('../src/player/whoWorks');
+const { worksOf, workRaw } = await import('../src/player/whoWorks');
 
 describe('worksOf', () => {
   it('trie par notoriété, enlève plateaux et « lui-même », marque le titre en cours', async () => {
@@ -29,5 +29,14 @@ describe('worksOf', () => {
     expect(list.find((w: { key: string }) => w.key === 'tv:4')!.current).toBe(true);
     expect(list[2]).toMatchObject({ year: '2019', role: 'A', poster: 'https://image.tmdb.org/t/p/w92/p.jpg' });
     expect(tmdb).toHaveBeenCalledWith('person/99', { append_to_response: 'combined_credits' });
+  });
+});
+
+describe('workRaw', () => {
+  it('donne les champs TMDB d’un film ou d’une série pour « À regarder plus tard »', () => {
+    expect(workRaw({ id: 1, type: 'movie', title: 'Film', posterPath: '/a.jpg', year: '2020' }))
+      .toEqual({ id: 1, poster_path: '/a.jpg', release_date: '2020-01-01', title: 'Film' });
+    expect(workRaw({ id: 2, type: 'tv', title: 'Série', posterPath: '', year: '' }))
+      .toEqual({ id: 2, poster_path: null, release_date: '', name: 'Série' });
   });
 });
