@@ -33,6 +33,7 @@ vi.mock('../src/data/channels', () => ({
   loadChannels: () => Promise.resolve(),
   loadAvatars: () => Promise.resolve(false),
   loadFeed: () => Promise.resolve(h.feed),
+  loadUpcoming: () => Promise.resolve([]),
   browseChannels: () => Promise.resolve(h.browse),
   followChannel: (c: unknown) => h.follow(c),
   onChannelsChange: (fn: () => void) => { h.listeners.add(fn); return () => h.listeners.delete(fn); },
