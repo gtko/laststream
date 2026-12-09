@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fakeLookup, json, mockUpstream, type MockUpstream, postJson, startApp, type RunningApp, fullToken } from './lt-harness.js';
-import { wikiTitleOf } from '../src/lt/dialog.js';
+import { consensusHit, pickSubFiles, wikiTitleOf, type Located } from '../src/lt/dialog.js';
 
 const OS = 'https://opensubtitles-v3.strem.io/subtitles';
 const SRT_FR = `1\n00:00:05,000 --> 00:00:07,000\nObi-Wan ne t'a jamais dit\nce qui est arrivé à ton père.\n\n2\n01:42:10,000 --> 01:42:12,500\n<i>Non. Je suis ton père.</i>\n`;
@@ -94,5 +94,23 @@ describe('lt/quote (gratuit : Wikiquote, TMDB, OpenSubtitles)', () => {
     expect(wikiTitleOf('Breaking Bad (série télévisée)')).toEqual({ title: 'Breaking Bad', hint: 'tv' });
     expect(wikiTitleOf('Alien (film)')).toEqual({ title: 'Alien', hint: 'movie' });
     expect(wikiTitleOf('Mark Hamill')).toEqual({ title: 'Mark Hamill', hint: null });
+  });
+});
+
+describe('calage de la réplique sur plusieurs copies', () => {
+  const at = (start: number, score = 0.9, lang = 'eng'): Located => ({ hit: { start, end: start + 2, text: 'x', score, matched: [] } as unknown as Located['hit'], lang });
+
+  it('retient le calage le plus répandu (médiane du groupe), pas le meilleur score isolé', () => {
+    expect(consensusHit([at(6130, 1), at(5880, 0.8), at(5884, 0.8), at(5878, 0.7)])?.hit.start).toBe(5880);
+    expect(consensusHit([at(100, 0.7), at(400, 0.95)])?.hit.start).toBe(400);
+    expect(consensusHit([at(50)])?.hit.start).toBe(50);
+    expect(consensusHit([])).toBeNull();
+  });
+
+  it('plusieurs fichiers par langue, dans l’ordre des langues, au plus max', () => {
+    const list = [{ url: 'e1', lang: 'eng' }, { url: 'f1', lang: 'fre' }, { url: 'e2', lang: 'eng' }, { url: 'e3', lang: 'eng' }, { url: 'e4', lang: 'eng' }, { url: 'f2', lang: 'fre' }];
+    expect(pickSubFiles(list, ['en'], 6, 3).map((f) => f.url)).toEqual(['e1', 'e2', 'e3']);
+    expect(pickSubFiles(list, ['fr', 'en'], 4, 3).map((f) => f.url)).toEqual(['f1', 'f2', 'e1', 'e2']);
+    expect(pickSubFiles(list, ['fr', 'en'], 2).map((f) => f.url)).toEqual(['f1', 'e1']);
   });
 });

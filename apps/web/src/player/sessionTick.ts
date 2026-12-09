@@ -82,6 +82,8 @@ export function onEnded() {
 function clipTick(p: Playing, st: EngineSnapshot): void {
   if (p.stopAt === undefined) return;
   if (partyBridge.isActive()) { p.stopAt = undefined; return; }
+  // Scène culte : une fois, recalage du moment sur les sous-titres de la copie lue (module chargé à la demande).
+  if (!p.sceneRefined && p.launchOpts && p.launchOpts.scene) { p.sceneRefined = true; void import('./sessionDialog').then((m) => m.refineScene(p)).catch(() => undefined); }
   const step = clipStep({ from: p.stopFrom as number, stopAt: p.stopAt, armed: p.clipArmed as boolean }, st.time);
   p.clipArmed = step.armed;
   if (step.action === 'cancel') { p.stopAt = undefined; return; }

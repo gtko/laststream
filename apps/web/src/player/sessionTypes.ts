@@ -170,6 +170,8 @@ export interface PlayerSession {
   fromCache?: boolean;
   directNotified?: boolean;
   clipArmed?: boolean;
+  /** Scène culte : recalage sur les sous-titres de la copie lue déjà tenté (sceneRefine.ts). */
+  sceneRefined?: boolean;
   partySwitch?: boolean;
   mediaProxied?: boolean;
   /** Le serveur de streaming local répondait au lancement de ce média. */
