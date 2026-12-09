@@ -7,7 +7,7 @@ import { attachMediaGraph, mediaGraphOf } from './nightPref';
 const SAMPLE_MS = 100;
 
 /** Échantillon de niveau sonore : instant de la vidéo (s) et niveau RMS dans la bande de la voix. */
-export interface LevelSample { t: number; v: number }
+interface LevelSample { t: number; v: number }
 interface LevelGraph { ctx: AudioContext; an: AnalyserNode; buf: Float32Array<ArrayBuffer> }
 type ProbeVideo = HTMLVideoElement & { _lsLevelGraph?: LevelGraph };
 export type ProbeSupport = { ok: boolean; reason: string };
