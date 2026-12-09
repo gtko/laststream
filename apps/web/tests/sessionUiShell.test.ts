@@ -28,12 +28,12 @@ vi.mock('../src/ui/partypanel.js', () => ({ mountPartyPanel: vi.fn(), setPartyPa
 vi.mock('../src/player/sessionActions.js', () => ({
   onAction: vi.fn(), onKey: vi.fn(), panelData: vi.fn(), playEpisode: vi.fn(), playerFeedbackContext: vi.fn(), seekTo, sendSegment, togglePlay: vi.fn(),
 }));
-vi.mock('../src/player/sessionWho.js', () => ({ onNativeWhoCast: vi.fn(), onNativeWhoFrame: vi.fn(), onNativeWhoPerson: vi.fn(), whoOnState: vi.fn() }));
+vi.mock('../src/player/sessionWho', () => ({ onNativeWhoCast: vi.fn(), onNativeWhoFrame: vi.fn(), onNativeWhoPerson: vi.fn(), whoOnState: vi.fn() }));
 vi.mock('../src/player/sessionSocial.js', () => ({
   deleteReaction: vi.fn(), editReaction: vi.fn(), onCinema: vi.fn(), onNativeReact: vi.fn(), onNativeReply: vi.fn(), onNativeReplyText: vi.fn(),
   partyAdapter: vi.fn(), postReact: vi.fn(), socialHidden: () => new Set(),
 }));
-vi.mock('../src/player/sessionTracks.js', () => ({ ensureExternalSubs: vi.fn(), onReady: vi.fn(), onTracks: vi.fn() }));
+vi.mock('../src/player/sessionTracks', () => ({ ensureExternalSubs: vi.fn(), onReady: vi.fn(), onTracks: vi.fn() }));
 vi.mock('../src/player/sessionTick', () => ({ nudgeTick: vi.fn(), onEnded: vi.fn(), refreshUI: vi.fn(), saveProgress: vi.fn(), syncTicks: vi.fn(), ticksAsleep: () => false }));
 vi.mock('../src/player/sessionClose', () => ({ closePlayer: vi.fn() }));
 vi.mock('../src/player/sessionOpen', () => ({ ensureEpisodes: vi.fn() }));

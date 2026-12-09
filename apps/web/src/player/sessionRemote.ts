@@ -1,7 +1,7 @@
 /* Téléphone télécommande (LAST-1690) : état du lecteur envoyé au téléphone, et commandes de lecture reçues de lui. Passe par
  * les mêmes actions que les boutons du lecteur (onAction, seekTo), donc mêmes règles : salon, diffusion, mémoire des langues. */
 import { S, headingFor, nextRef } from './sessionState';
-import { allSubtitleTracks } from './sessionTracks.js';
+import { allSubtitleTracks } from './sessionTracks';
 import { onAction, seekTo } from './sessionActions.js';
 import { activeSkip } from './skip';
 import { stepVolume } from './keys';

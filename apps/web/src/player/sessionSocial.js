@@ -16,7 +16,7 @@ import { seekTo } from './sessionActions.js';
 import { canClip, openClip } from './sessionClip';
 import { resolveMedia } from './sessionPlay';
 import { S, notesAllowed } from './sessionState';
-import { allSubtitleTracks } from './sessionTracks.js';
+import { allSubtitleTracks } from './sessionTracks';
 import { t as tr } from '../i18n';
 
 

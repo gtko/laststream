@@ -1,6 +1,6 @@
 /* Création de l'interface du lecteur (une seule fois), mini-lecteur, coque Windows et branchement des événements du moteur. */
 import { HtmlEngine, type NativeEngine } from './engines.js';
-import { onNativeWhoCast, onNativeWhoFrame, onNativeWhoPerson, whoOnState } from './sessionWho.js';
+import { onNativeWhoCast, onNativeWhoFrame, onNativeWhoPerson, whoOnState } from './sessionWho';
 import { MINI_ON_EXIT_KEY, exitMode, minimizeExits, miniOnExitEnabled } from './mini';
 import { connectShell, setShellFullscreen, startShellDrag } from './shell';
 import { androidDevice, connectAndroidMpv, setAndroidDevice } from './androidMpv';
@@ -24,7 +24,7 @@ import { S, AUTOPIP_KEY, getCaps, miniState, storeGet, storeSet } from './sessio
 import { addonThumb, cancelAddonThumb, rangeThumb, thumbsAllowedNow, thumbSourceOf } from './sessionThumbs';
 import * as playerState from './playerState';
 import { nudgeTick, onEnded, refreshUI, saveProgress, syncTicks, ticksAsleep } from './sessionTick';
-import { ensureExternalSubs, onReady, onTracks } from './sessionTracks.js';
+import { ensureExternalSubs, onReady, onTracks } from './sessionTracks';
 import { reopenTracksEvent } from './sessionReopen';
 import { partyBridge } from '../party/bridge';
 import { toast as pageToast } from '../ui/dom.js';
@@ -304,8 +304,8 @@ export function bindEngine(e: PlayerEngine): void {
   });
   e.on('openFriends', () => { if (S.P && S.P.engine === e) openSidebar(); });
   // « Qui est à l'écran ? » du lecteur natif (LAST-1692).
-  e.on('whoFrame', (d: EngineEvent) => { void onNativeWhoFrame(e, d); });
-  e.on('whoPerson', (d: EngineEvent) => { if (S.P && S.P.engine === e) onNativeWhoPerson(d); });
+  e.on('whoFrame', (d: EngineEvent) => { void onNativeWhoFrame(e, d as Parameters<typeof onNativeWhoFrame>[1]); });
+  e.on('whoPerson', (d: EngineEvent) => { if (S.P && S.P.engine === e) onNativeWhoPerson(d as Parameters<typeof onNativeWhoPerson>[0]); });
   e.on('whoCast', () => { if (S.P && S.P.engine === e) onNativeWhoCast(); });
   e.on('selectEpisode', (d: NonNullable<EngineEvent>) => { if (S.P && S.P.engine === e) playEpisode(Number(d.season), Number(d.episode)); });
   e.on('loadSeason', (d: NonNullable<EngineEvent>) => { if (S.P && S.P.engine === e) ensureEpisodes(Number(d.season)).then(syncNative); });
