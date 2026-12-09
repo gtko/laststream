@@ -17,6 +17,22 @@ vi.mock('../src/player/sessionLoader', () => ({
   isPlayerOpen: () => false,
 }));
 
+// Vérification « une extension en a une copie » (data/showsAvail.ts, testée à part) : ici, toutes les émissions TMDB sont
+// disponibles sauf celles de `absentShows` ; les émissions du guide sans fiche sont retirées, comme dans la vraie.
+const absentShows = vi.hoisted(() => new Set<number>());
+const lastAvail = vi.hoisted(() => ({ current: null as null | { onChange: () => void } }));
+vi.mock('../src/data/showsAvail', () => ({
+  replayAvail: () => {
+    const a = {
+      onChange: () => {},
+      keep: async () => {},
+      visible: (list: Array<{ id: number | string; epg?: boolean }>) => list.filter((s) => !s.epg && !absentShows.has(Number(s.id))),
+    };
+    lastAvail.current = a;
+    return a;
+  },
+}));
+
 const hlsLoads: string[] = [];
 vi.mock('hls.js', () => {
   class FakeHls {
@@ -369,9 +385,31 @@ describe('émissions TV (interface)', () => {
     expect(page.querySelector('#sv-stream-count')!.textContent).toBe('2 émissions');
     expect(Array.from(page.querySelectorAll('#sv-stream-grid .show-card')).map((c) => c.getAttribute('data-showopen')).sort()).toEqual(['1002', '2002']);
     expect(page.querySelector('#sv-more')!.textContent).toBe('Voir plus d’émissions');
+    // Replay et émissions : le clic ouvre la fiche de l'émission (#/tv/{id}), où ses épisodes se lancent.
     (page.querySelector('[data-showopen="1001"]') as HTMLElement).click();
     await settle(100);
-    expect(location.hash).toBe('#/emission/1001');
+    expect(location.hash).toBe('#/tv/1001');
+    location.hash = '#/emission/1001'; // test suivant : fiche « émission » (diffusions), ouverte depuis l'accueil ou le calendrier
+  });
+
+  it('page Replay et émissions : une émission qu’aucune extension ne propose n’est pas affichée', async () => {
+    location.hash = '#/emissions';
+    await settle(500);
+    const page = document.querySelector('#detail .shows-page')!;
+    expect(page.querySelector('[data-showopen="2002"]')).not.toBeNull();
+    // Trouvée absente après l'affichage : la zone est redessinée sans elle, le focus reste sur la carte tenue.
+    (page.querySelector('#sv-stream-grid [data-showopen="1002"]') as HTMLElement).focus();
+    absentShows.add(2002);
+    lastAvail.current!.onChange();
+    expect(page.querySelector('[data-showopen="2002"]')).toBeNull();
+    expect(page.querySelector('#sv-stream-count')!.textContent).toBe('1 émission');
+    expect((document.activeElement as HTMLElement).dataset.showopen).toBe('1002');
+    // Aucune émission disponible : un seul message, pas de sections vides.
+    [1001, 1002, 1003, 2001, 2002, 3001].forEach((id) => absentShows.add(id));
+    lastAvail.current!.onChange();
+    expect(page.querySelector('#sv-zone')!.textContent).toBe('Aucune émission n’est proposée par tes extensions pour le moment.');
+    absentShows.clear();
+    location.hash = '#/emission/1001';
   });
 
 
@@ -553,7 +591,7 @@ describe('émissions TV (interface)', () => {
     expect(typedPages().slice(first)).toEqual(['4', '5', '6', '7']);
   });
 
-  it('émissions du guide sans fiche TMDB : listées à la télé, fiche « epg: » ; une fiche TMDB si le nom correspond', async () => {
+  it('émissions du guide sans fiche TMDB : absentes de la page, fiche « epg: » ; une fiche TMDB si le nom correspond', async () => {
     extraEpg.push(
       { channelId: 'fr:M6.fr', start: now + 2 * 3600, stop: now + 3 * 3600, title: 'Les Enquêtes du soir - Épisode 4', desc: 'Une <i>enquête</i>.', icon: 'https://img.example/enq.jpg', category: 'Magazine d’information' },
       { channelId: 'fr:TF1.fr', start: now + 30 * 3600, stop: now + 31 * 3600, title: 'Les Enquêtes du soir - Épisode 5', desc: '', icon: '', category: 'Magazine d’information' },
@@ -569,23 +607,18 @@ describe('émissions TV (interface)', () => {
     await settle(600);
     const page = document.querySelector('#detail .shows-page')!;
     const tv = page.querySelector('#sv-tv-grid')!;
-    const enq = tv.querySelector<HTMLElement>('[data-showopen="epg:enquetes-du-soir"]')!;
-    expect(enq).not.toBeNull();
-    expect(enq.querySelector('.card-title')!.textContent).toBe('Les Enquêtes du soir');
-    expect(enq.querySelector('.card-media img')!.getAttribute('src')).toBe('https://img.example/enq.jpg'); // image du guide
-    expect(enq.querySelector('.card-meta')!.textContent).toMatch(/ · M6$/); // première diffusion : M6
+    // Émission du guide sans fiche TMDB : rien à vérifier dans les extensions, donc pas sur la page Replay et émissions.
+    expect(tv.querySelector('[data-showopen^="epg:"]')).toBeNull();
     // Le Grand Quiz porte le nom d'une émission TMDB : fiche TMDB. Film et programme terminé : absents.
     expect(tv.querySelector('[data-showopen="3001"] .card-title')!.textContent).toBe('Le Grand Quiz du Dimanche');
     expect(page.textContent).not.toContain('Un Film Quelconque');
     expect(page.textContent).not.toContain('Émission terminée');
-    // Genres au guide : Magazine → « Magazines et actu » (nouvel onglet).
-    expect(Array.from(page.querySelectorAll('.sv-tab')).map((t) => t.textContent)).toEqual(['Tout', 'Téléréalité', 'Divertissement', 'Magazines et actu']);
+    // Onglets : seulement les genres des émissions affichées (le magazine du guide, retiré, n'en ajoute pas).
+    expect(Array.from(page.querySelectorAll('.sv-tab')).map((t) => t.textContent)).toEqual(['Tout', 'Téléréalité', 'Divertissement']);
     const searched = calls.filter((c) => c.includes('/lt/tmdb/search/tv')).map((c) => new URL(c).searchParams.get('query'));
     expect(searched).toEqual(expect.arrayContaining(['Le Grand Quiz du Dimanche', 'Les Enquêtes du soir']));
     expect(searched).not.toContain('Un Film Quelconque');
-    enq.click();
-    await settle(100);
-    expect(location.hash).toBe('#/emission/epg:enquetes-du-soir');
+    location.hash = '#/emission/epg:enquetes-du-soir'; // sa fiche reste ouverte depuis le guide et « Ce soir »
     await settle(500);
     const f = document.querySelector('#detail .show-fiche')!;
     expect(f.querySelector('#f-title')!.textContent).toBe('Les Enquêtes du soir');

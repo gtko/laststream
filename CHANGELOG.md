@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.184 – 2026-12-09
+
+- Replay et émissions : le clic ouvre la fiche, seules les émissions disponibles restent (#239) — @gtko
+
 ## v1.0.183 – 2026-12-09
 
 - Streaming : pages vides illustrées et lives populaires dans En direct (#240) — @gtko

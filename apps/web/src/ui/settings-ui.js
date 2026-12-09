@@ -48,7 +48,6 @@ export const CATEGORIES = [
   { id: 'playback', group: 'playback', label: t('Lecture'), short: t('Lecture'), icon: 'play' },
   { id: 'audio', group: 'playback', label: t('Audio et sous-titres'), short: t('Audio'), icon: 'subtitles' },
   { id: 'home', group: 'content', label: t('Accueil et recommandations'), short: t('Accueil'), icon: 'home' },
-  { id: 'tv', group: 'content', label: t('TV en direct'), short: t('TV en direct'), icon: 'tv' },
   { id: 'server', group: 'server', label: t('Serveur lastAddon'), short: t('Serveur'), icon: 'server' },
   { id: 'sources', group: 'server', label: t('Sources'), short: t('Sources'), icon: 'layers' },
 ];

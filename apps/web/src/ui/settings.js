@@ -1,5 +1,5 @@
 /* Page #/settings : lastAddon (schéma, clés, addons Stremio), lecture, apparence, région. */
-import { applyTestResults, initSources, serializeSources, sourcesHTML } from './settings-sources.js';
+import { applyTestResults, boardSummaryHTML, initSources, serializeSources, setSourcesAutosave, sourcesHTML } from './settings-sources.js';
 import { pruneCatalogsFor } from './addonCatalogSettings.js';
 import { decodeConfig, encodeConfig, testConfig } from '../data/configApi';
 import { testServer } from '../data/serverTest';
@@ -25,7 +25,7 @@ import { errorText, openLogin, openPicker } from './auth-ui.js';
 import { creditsLinkHTML } from './credits.js';
 import { homePanelHTML } from './homeprefs.js';
 import { updateSupported } from '../data/appUpdate';
-import { tvPanelHTML } from './settings-tv.js';
+import { tvPanelHTML } from './settingsTv';
 import { appearancePanel } from './settings-appearance.js';
 import { invitesCard, refreshInvites } from './invites.js';
 import { migrationCard } from './migration.js';
@@ -306,12 +306,16 @@ function sourcesPanelInner() {
   const c = ed.cfg || {};
   const res = c.resolutions || {};
   const maxChoices = [['', tr('Aucune limite')], ['2160p', '4K'], ['1080p', '1080p'], ['720p', '720p']];
-  return '<div id="ms-card">' + (mediaCards ? mediaCards.mediaServersCardHTML() : '') + '</div>' + card(tr('Extensions Stremio'), sourcesHTML() +
-    actions('<button type="button" class="btn btn-ghost btn-sm" data-set-addsrc="upstream">' + tr('Ajouter une extension') + '</button>' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-set-test="sources">' + tr('Vérifier les extensions') + '</button>') +
+  const bar = '<div class="src-bar">' + boardSummaryHTML() +
+    '<button type="button" class="btn btn-ghost btn-sm" data-set-test="sources">' + tr('Vérifier les sources') + '</button>' +
+    '<button type="button" class="btn btn-primary btn-sm" data-src-add>' + tr('+ Ajouter une source') + '</button></div>';
+  return card(tr('Mes sources'), bar + sourcesHTML() +
+    '<div id="ms-card">' + (mediaCards ? mediaCards.mediaServersCardHTML() : '') + '</div>' +
     '<div class="set-tests" id="set-tests-sources" aria-live="polite"></div>' +
-    '<p class="set-hint">' + tr('Après un changement ici, clique sur « Enregistrer » en bas de la page.') + '</p>',
-  { desc: tr('Tu utilises Stremio ? Ajoute l’adresse de tes extensions (addons) : elles cherchent des sources pour chaque film et série. Ton débrideur se règle dans l’extension elle-même.') }) +
+    '<p class="set-hint src-saved" id="src-saved" role="status">' + tr('Enregistré tout seul : pas besoin de bouton « Enregistrer ».') + '</p>',
+  { desc: tr('Ta médiathèque (dossier, NAS, Plex, Jellyfin…) et tes extensions Stremio. Ton débrideur se règle dans l’extension elle-même.') }) +
+    '<section id="tv-sources" class="src-tv" aria-labelledby="tv-sources-h"><h3 class="src-tv-h" id="tv-sources-h">' + tr('TV et chaînes') + '</h3>' +
+    '<p class="set-hint">' + tr('Elles ne servent pas aux films et séries : elles remplissent l’onglet TV.') + '</p>' + tvPanelHTML() + '</section>' +
     card(tr('Préférences de lecture'),
       fieldRow(tr('Qualité maximale'), tr('Les sources au-dessus de cette qualité sont masquées.'), (id) => '<select class="set-input" id="' + id + '" name="resMax">' +
         maxChoices.map(([v, l]) => '<option value="' + v + '"' + ((res.max || '') === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>'));
@@ -322,7 +326,7 @@ function serverFormHTML(cats) {
   const cat = (id) => cats.find((c) => c.id === id);
   return '<form id="set-la" class="set-form" autocomplete="off">' +
     panelHTML(cat('server'), tr('Adresse du serveur. Les clés des services se règlent dans l’administration.'), serverPanelInner()) +
-    panelHTML(cat('sources'), tr('Où Laststream trouve tes films et séries : ta médiathèque d’abord, puis tes extensions Stremio.'), sourcesPanelInner()) +
+    panelHTML(cat('sources'), tr('Tout ce que Laststream peut lire, au même endroit : tes films, tes extensions et tes chaînes TV.'), sourcesPanelInner()) +
     '<div class="set-savebar"><div class="set-savebar-t">' + msgP('set-la-msg', status) +
     '<p class="set-note">' + tr('Les clés sont chiffrées par le serveur ; ce navigateur ne garde que la configuration chiffrée.') + '</p></div>' +
     '<button type="submit" class="btn btn-primary">' + tr('Enregistrer') + '</button></div></form>';
@@ -335,7 +339,6 @@ const PANEL_DESC = {
   playback: tr('Lancement des sources, connexion et enchaînement des épisodes.'),
   audio: tr('Langues de l’audio et des sous-titres, appliquées au début de chaque lecture sur ce profil.'),
   home: tr('Ce qui est proposé, ou non, sur l’accueil de ce profil.'),
-  tv: tr('Chaînes de ta box et playlists M3U, lues par cet appareil.'),
 };
 
 let activeCat = 'account';
@@ -344,7 +347,7 @@ let lockUntil = 0;
 function categories() {
   // Session verrouillée (profil invité au foyer) : pas d'extensions (Sources) ni de serveur lastAddon.
   const main = isMainProfile() && !isKidProfile() && !isProfileLocked();
-  return CATEGORIES.filter((c) => ((c.id !== 'home' && c.id !== 'tv') || !isKidProfile()) && (main || (c.id !== 'server' && c.id !== 'sources')));
+  return CATEGORIES.filter((c) => (c.id !== 'home' || !isKidProfile()) && (main || (c.id !== 'server' && c.id !== 'sources')));
 }
 
 /** Pastilles du menu : uniquement des états réels (serveur injoignable ou non configuré). */
@@ -363,7 +366,6 @@ function pageHTML() {
     panelHTML(cat('playback'), PANEL_DESC.playback, playbackPanel()),
     panelHTML(cat('audio'), PANEL_DESC.audio, audioPanel()),
     cat('home') ? panelHTML(cat('home'), PANEL_DESC.home, homePanelHTML()) : '',
-    cat('tv') ? panelHTML(cat('tv'), PANEL_DESC.tv, tvPanelHTML()) : '',
     cat('server') ? serverFormHTML(cats) : '',
   ].join('');
   return topBar(false) +
@@ -566,6 +568,37 @@ async function pingMessage(raw) {
     : tr('Erreur : serveur injoignable, ou ce n’est pas lastAddon. Vérifie l’adresse et que lastAddon tourne.');
 }
 
+/** Enregistrement automatique de la liste des sources (et de la qualité maximale) : même configuration chiffrée que
+ * « Enregistrer », sans redessiner la page. Rien tant que la configuration enregistrée n'a pas été relue. */
+async function autosaveSources() {
+  const root = /** @type {HTMLElement} */ (detailEl);
+  const form = root.querySelector('#set-la');
+  const base = getBase();
+  if (!form || !base || (getConfig() && !ed.loaded)) return;
+  const note = root.querySelector('#src-saved');
+  try {
+    const body = buildConfig(form);
+    body.sources = body.sources.filter((/** @type {{ type?: string, url?: string }} */ x) => x.type !== 'upstream' || x.url);
+    const config = await encodeConfig(body, getConfig() || undefined, base);
+    saveSettings({ base, config });
+    pushConfig(config);
+    clearCache();
+    pruneCatalogsFor(body.sources);
+    ed.cfg = Object.assign({}, ed.cfg, { sources: body.sources, resolutions: body.resolutions });
+    if (note) note.textContent = tr('Enregistré.');
+  } catch (err) {
+    if (note) note.textContent = tr('Enregistrement refusé :') + ' ' + (issuesText(err) || (err instanceof Error && err.message) || 'erreur');
+  }
+}
+
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let autosaveTimer;
+function scheduleAutosave() {
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => { void autosaveSources(); }, 600);
+}
+setSourcesAutosave(scheduleAutosave);
+
 async function save(form) {
   const msg = detailEl.querySelector('#set-la-msg');
   if (msg) msg.textContent = tr('Enregistrement…');
@@ -699,6 +732,7 @@ detailEl.addEventListener('click', async (e) => {
 detailEl.addEventListener('change', (e) => {
   const t = e.target;
   if (!(t instanceof HTMLElement) || !t.closest('.set-page')) return;
+  if (t instanceof HTMLSelectElement && t.name === 'resMax') { scheduleAutosave(); return; }
   const p = t.dataset.setPref;
   if (!p) return;
   setTimeout(pushPrefs, 0);

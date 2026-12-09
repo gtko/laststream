@@ -25,6 +25,8 @@ export interface MediaRequest {
 
 /** Au-dessus de tout score d'addon : les fichiers de l'utilisateur passent en tête, dans l'ordre de ses serveurs. */
 const OWN_SCORE = 5_000;
+/** Serveur rangé sous une extension : sous tout score d'addon, ses fichiers restent proposés en dernier. */
+const AFTER_SCORE = -5_000;
 const EPISODES_MS = 10 * 60_000;
 const LOOKUP_TIMEOUT_MS = 8_000;
 const MAX_DEBRID_FILES = 4;
@@ -78,7 +80,7 @@ export function fileToStream(server: MediaServer, file: MediaFile, url: string, 
   }
   if (file.size) info.sizeBytes = file.size;
   if (file.bitrateKbps) { info.estBitrateKbps = file.bitrateKbps; info.bitrateMbps = Math.round(file.bitrateKbps / 100) / 10; }
-  info.score = OWN_SCORE - rank * 10 + (Number(info.height) || 0) / 10;
+  info.score = (server.afterAddons ? AFTER_SCORE : OWN_SCORE) - rank * 10 + (Number(info.height) || 0) / 10;
   info.origins = [{ kind: 'addon', name }];
   info.provider = server.kind === 'debrid' ? debridLabel(server.debrid) : KIND_LABEL[server.kind];
   // Fiche du serveur (Plex : ratingKey ; Jellyfin / Emby : identifiant de l'élément) : repères d'intro et de générique.
