@@ -68,9 +68,9 @@ export async function showDiscover() {
 
 /**
  * Section « Explorer à ta façon » (type, genre, décennie, pays, note, service, tri) et sa grille de résultats, posée dans
- * `slot` : page Découvrir et Recherche vide. `services` : services de streaming (loadServices).
+ * `slot` : page Découvrir. `services` : services de streaming (loadServices).
  */
-export function mountFreeExplore(slot, services) {
+function mountFreeExplore(slot, services) {
   const sel = { media: 'movie', genre: '', decade: '', country: '', rating: '', provider: '', sort: 'popularity' };
   slot.innerHTML = '<section class="ct-sec" aria-labelledby="dc-free"><h2 class="row-title" id="dc-free">' + tr('Explorer à ta façon') + '</h2>' +
     '<div class="dc-form" id="dc-form"></div><p class="cf-count" id="dc-count" role="status" aria-live="polite"></p>' +

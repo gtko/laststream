@@ -9,12 +9,13 @@ const MOODS: ReadonlyArray<readonly [string, string]> = [
   ['leger', t('Léger')], ['frissons', t('Frissons')], ['pleurer', t('Je veux pleurer')], ['adrenaline', t('Adrénaline')], ['evasion', t('Évasion')],
 ];
 
-/** Phrase d'accroche selon l'heure : le soir, on promet un film qui finit vers minuit. */
+/** Phrase d'accroche selon l'heure : avant 22 h 30, un film fini avant minuit ; plus tard, un film court. */
 export function pickLead(now: Date): string {
   const h = now.getHours();
-  return h >= 18 || h < 5
-    ? t('Il est {time}. Choisis une humeur, on te propose un titre qui finit vers minuit.', { time: clockAt(now.getTime()) })
-    : t('Choisis une humeur, on te propose un titre tout de suite.');
+  const time = clockAt(now.getTime());
+  if (h >= 18 && h * 60 + now.getMinutes() < 22 * 60 + 30) return t('Il est {time}. Choisis une humeur, on te propose un titre fini avant minuit.', { time });
+  if (h >= 18 || h < 5) return t('Il est {time}. Choisis une humeur, on te propose un titre court.', { time });
+  return t('Choisis une humeur, on te propose un titre tout de suite.');
 }
 
 export function pickCardHTML(now: Date = new Date()): string {

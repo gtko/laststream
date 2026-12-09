@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.188 – 2026-12-09
+
+- Ce soir ? : proposition par l'IA, heure de fin honnête, carte revue ; Recherche sans « Explorer à ta façon » (#252) — @gtko
+
 ## v1.0.187 – 2026-12-09
 
 - Migration TypeScript du lecteur, lot 10 : sous-titres karaoké et synchro sur les voix (#249) — @gtko
