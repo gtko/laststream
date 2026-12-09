@@ -5,6 +5,7 @@
 import { CLOSE, PHONE_KEY, deviceName, phoneRoute, readPair, writePair, type StoredPair } from './link';
 import { pageHTML, renderPlayer, renderTime, showSheet, showTab, stepVolume, type PlayerState, type Tab, type Track } from './phoneView';
 import { attachTouchpad } from './touchpad';
+import { mountBrowse } from './phoneBrowse';
 import { t } from '../i18n';
 import '../styles/styles.css';
 import '../styles/remote-phone.css';
@@ -22,7 +23,6 @@ function mountPhone(): void {
   const msgEl = $('[data-msg]');
   const live = $('[data-live]');
   const seek = $<HTMLInputElement>('[data-seek]');
-  const q = $<HTMLInputElement>('[data-q]');
   const root = document.body;
 
   const origin = location.origin;
@@ -117,6 +117,8 @@ function mountPhone(): void {
       if (m.state && typeof m.state === 'object') applyState(m.state as Record<string, unknown>);
     } else if (m.t === 'screen') {
       setScreen(m.online === true);
+    } else if (m.t === 'data' && m.d && typeof m.d === 'object') {
+      browse.onData(m.d as Record<string, unknown>);
     } else if (m.t === 'state' && m.s && typeof m.s === 'object') {
       setScreen(true);
       applyState(m.s as Record<string, unknown>);
@@ -144,7 +146,7 @@ function mountPhone(): void {
   }
 
   function renderAll(): void {
-    showTab(root, tab, !!player);
+    tab = showTab(root, tab, !!player);
     if (!player) { showSheetIf('tracks'); return; }
     renderPlayer(root, player);
     tick();
@@ -174,9 +176,16 @@ function mountPhone(): void {
   };
   attachTouchpad($('[data-pad]'), (a) => send(a === 'ok' ? { a: 'ok' } : { a: 'nav', d: a }));
 
-  function openSheet(name: string): void {
+  function openSheet(name: string | null): void {
+    if (name === null) browse.closed();
     showSheet(root, name);
-    if (name === 'search') { q.focus(); q.select(); }
+  }
+  const browse = mountBrowse(root, send, openSheet, (play) => { tab = play ? 'play' : 'pad'; renderAll(); });
+
+  function setTab(next: Tab): void {
+    tab = next;
+    renderAll();
+    if (tab === 'browse') browse.shown();
   }
 
   function onTrack(b: HTMLElement): void {
@@ -200,9 +209,9 @@ function mountPhone(): void {
     ['[data-vol-step]', (el) => onVolume(Number(el.dataset.volStep))],
     ['[data-track]', onTrack],
     ['[data-sheet-open]', (el) => openSheet(el.dataset.sheetOpen || '')],
-    ['[data-sheet-close], [data-scrim]', () => showSheet(root, null)],
-    ['[data-tab-go]', (el) => { tab = el.dataset.tabGo as Tab; renderAll(); }],
-    ['[data-tab-toggle]', () => { tab = tab === 'play' ? 'pad' : 'play'; renderAll(); }],
+    ['[data-sheet-close], [data-scrim]', () => openSheet(null)],
+    ['[data-tab-go]', (el) => setTab(el.dataset.tabGo as Tab)],
+    ['[data-tab]', (el) => setTab(el.dataset.tab as Tab)],
   ];
   root.addEventListener('click', (e) => {
     if (!(e.target instanceof Element)) return;
@@ -217,18 +226,6 @@ function mountPhone(): void {
     send({ a: 'seekTo', t: Number(seek.value) });
     if (player) { player.time = Number(seek.value); receivedAt = Date.now(); }
     tick();
-  });
-  let qTimer = 0;
-  q.addEventListener('input', () => {
-    clearTimeout(qTimer);
-    qTimer = window.setTimeout(() => send({ a: 'search', q: q.value }), 400);
-  });
-  $('[data-search]').addEventListener('submit', (e) => {
-    e.preventDefault();
-    clearTimeout(qTimer);
-    send({ a: 'search', q: q.value });
-    q.blur();
-    showSheet(root, null);
   });
   // Écran du téléphone gardé allumé tant que la télécommande est ouverte (sinon il se verrouille entre deux appuis).
   let wake: { release(): Promise<void> } | null = null;

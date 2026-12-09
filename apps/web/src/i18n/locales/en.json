@@ -6114,4 +6114,12 @@
  "source": "source",
  "{v} estimée": "{v} estimated",
  "{v} prévue": "{v} expected",
+ "Aucun résultat pour « {q} ».": "No results for “{q}”.",
+ "Détails indisponibles.": "Details unavailable.",
+ "Film, série…": "Movie, series…",
+ "Lire sur l’écran": "Play on the screen",
+ "L’accueil de l’écran est vide pour l’instant.": "The screen’s home page is empty for now.",
+ "L’écran n’a pas pu répondre. Réessaie.": "The screen couldn’t answer. Try again.",
+ "Ouvrir la fiche sur l’écran": "Open the details on the screen",
+ "Pavé": "Pad"
 }

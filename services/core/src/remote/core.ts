@@ -111,6 +111,9 @@ export function authenticate(data: PairData, token: string, now: number, secrets
   return undefined;
 }
 
+/** Vrai si cette connexion est celle du téléphone `rid` (réponse « Parcourir » adressée à lui seul). */
+export const isRemoteOf = (who: Role | null, rid: string): boolean => who !== null && who.role === 'remote' && who.rid === rid;
+
 /** Liste des téléphones pour l'écran (sans empreinte). */
 export function remoteList(data: PairData, online: ReadonlySet<string>): { rid: string; name: string; online: boolean }[] {
   return Object.entries(data.remotes)

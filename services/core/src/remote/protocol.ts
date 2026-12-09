@@ -65,12 +65,20 @@ export type RemoteCommand =
   | { a: 'sub'; id: string | null }
   | { a: 'next' }
   | { a: 'skip' }
-  | { a: 'stop' };
+  | { a: 'stop' }
+  // Parcourir depuis le téléphone : l'écran répond par une trame « data » adressée à ce téléphone seul. `r` numérote la
+  // demande (le téléphone ignore une réponse périmée).
+  | { a: 'browse'; r: number }
+  | { a: 'find'; q: string; r: number }
+  | { a: 'detail'; key: string; r: number }
+  | { a: 'open'; key: string; play: boolean };
 
 const SIMPLE = new Set(['ok', 'back', 'home', 'play', 'pause', 'toggle', 'next', 'skip', 'stop']);
 const DIRS = new Set(['up', 'down', 'left', 'right']);
 const SEARCH_MAX = 200;
 const TRACK_ID_MAX = 100;
+/** Clé d'un titre du catalogue : `movie:603`, `tv:1399`. */
+const TITLE_KEY = /^(movie|tv):\d{1,9}$/;
 
 const finite = (v: unknown, min: number, max: number): number | undefined =>
   typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : undefined;
@@ -116,6 +124,26 @@ export function parseCommand(input: unknown): RemoteCommand | undefined {
       if (c.id === null) return { a, id: null };
       return typeof c.id === 'string' && c.id.length > 0 && c.id.length <= TRACK_ID_MAX ? { a, id: c.id } : undefined;
     default:
+      return parseBrowseCommand(a, c);
+  }
+}
+
+/** Commandes « Parcourir » (accueil, recherche, détail, ouvrir sur l'écran). */
+function parseBrowseCommand(a: string, c: Record<string, unknown>): RemoteCommand | undefined {
+  const r = finite(c.r, 0, 1_000_000_000);
+  const key = typeof c.key === 'string' && TITLE_KEY.test(c.key) ? c.key : undefined;
+  switch (a) {
+    case 'browse':
+      return r === undefined ? undefined : { a, r };
+    case 'find': {
+      const q = cleanText(c.q, SEARCH_MAX);
+      return q === undefined || r === undefined ? undefined : { a, q, r };
+    }
+    case 'detail':
+      return key === undefined || r === undefined ? undefined : { a, key, r };
+    case 'open':
+      return key === undefined ? undefined : { a, key, play: c.play === true };
+    default:
       return undefined;
   }
 }
@@ -127,7 +155,7 @@ export function cleanName(value: unknown): string {
 }
 
 /** Trame d'un écran. */
-export type ScreenMessage = { t: 'arm' } | { t: 'state'; s: Record<string, unknown> } | { t: 'revoke'; rid: string } | { t: 'revokeAll' } | { t: 'ping' };
+export type ScreenMessage = { t: 'arm' } | { t: 'state'; s: Record<string, unknown> } | { t: 'data'; rid: string; d: Record<string, unknown> } | { t: 'revoke'; rid: string } | { t: 'revokeAll' } | { t: 'ping' };
 /** Trame d'un téléphone. */
 export type PhoneMessage = { t: 'cmd'; c: RemoteCommand } | { t: 'ping' };
 
@@ -139,6 +167,12 @@ function parseFrame(raw: string): Record<string, unknown> | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** Réponse à une demande « Parcourir » : relayée au seul téléphone qui l'a faite. */
+function parseData(m: Record<string, unknown>): ScreenMessage | undefined {
+  const ok = typeof m.rid === 'string' && m.rid.length > 0 && m.rid.length <= 64 && typeof m.d === 'object' && m.d !== null && !Array.isArray(m.d);
+  return ok ? { t: 'data', rid: m.rid as string, d: m.d as Record<string, unknown> } : undefined;
 }
 
 export function parseScreenMessage(raw: string): ScreenMessage | undefined {
@@ -153,6 +187,8 @@ export function parseScreenMessage(raw: string): ScreenMessage | undefined {
       return typeof m.s === 'object' && m.s !== null && !Array.isArray(m.s) ? { t: 'state', s: m.s as Record<string, unknown> } : undefined;
     case 'revoke':
       return typeof m.rid === 'string' && m.rid.length <= 64 ? { t: 'revoke', rid: m.rid } : undefined;
+    case 'data':
+      return parseData(m);
     default:
       return undefined;
   }
