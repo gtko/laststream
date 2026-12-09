@@ -63,4 +63,9 @@ describe('reconnexion : option fresh de resolveMedia', () => {
     expect(recoverShared).toHaveBeenCalledTimes(1);
     expect(resolve).not.toHaveBeenCalled();
   });
+
+  it('débrideur en échec : message clair selon le code d’erreur', async () => {
+    resolve.mockRejectedValueOnce({ code: 'not_ready' });
+    await expect(resolveMedia(view, new AbortController().signal)).rejects.toThrow('pas encore prête');
+  });
 });
