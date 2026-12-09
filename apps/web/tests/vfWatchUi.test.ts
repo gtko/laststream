@@ -161,3 +161,24 @@ describe('annonce et passages', () => {
     vi.useRealTimers();
   });
 });
+
+describe('dates prévues dans le Calendrier', () => {
+  beforeEach(() => { localStorage.clear(); });
+
+  it('sorties « VF prévue / estimée » et date dans le bandeau, avec la source', () => {
+    store.addWatch('p1', { key: 'tv:9', title: 'A', poster: '', season: 2, episode: 8, series: true, predicted: { at: 1, episodes: [{ season: 2, episode: 8, date: '2026-12-19', sure: true }, { season: 2, episode: 9, date: '2026-12-26', sure: false }], platform: 'Crunchyroll', source: 'https://x.fr/a?b="c"' } }, 1);
+    const evs = ui.withVfEvents([] as Array<{ label: string }>, '2026-12-01', '2026-12-31');
+    expect(evs.map((e) => e.label)).toEqual(['S2 É8 · VF prévue', 'S2 É9 · VF estimée']);
+    expect(ui.withVfEvents([1], undefined, '2026-12-31')).toEqual([1]);
+    const html = ui.vfWaitingHTML();
+    expect(html).toContain('prévue le 19 décembre · Crunchyroll');
+    expect(html).toContain('href="https://x.fr/a?b=&quot;c&quot;"');
+  });
+
+  it('date estimée ; sans date pour l’épisode attendu, rien sous le titre', () => {
+    store.addWatch('p1', { key: 'tv:9', title: 'A', poster: '', season: 2, episode: 8, series: true, predicted: { at: 1, episodes: [{ season: 2, episode: 8, date: '2026-12-19', sure: false }], platform: '', source: 'https://x.fr' } }, 1);
+    expect(ui.vfWaitingHTML()).toContain('estimée au 19 décembre ·');
+    store.addWatch('p1', { key: 'tv:9', title: 'A', poster: '', season: 2, episode: 10, series: true, predicted: { at: 1, episodes: [], platform: '', source: '' } }, 1);
+    expect(ui.vfWaitingHTML()).not.toContain('cal-vf-p');
+  });
+});
