@@ -11,7 +11,7 @@ import { episodesHtml, head, infoHtml, settingsHtml, tracksHtml } from './panels
 import { bindEpisodeFold } from './epfold.js';
 import { formatClock } from './progress';
 import { skipLabel } from './skip';
-import { createMiniView } from './miniview.js';
+import { createMiniView } from './miniview';
 import { createReactionQueue } from './reactionFx';
 import { createNoteMenu, createReactPanel, fadeFutureMarkers, nearestMarker, noteFlashEl, renderNoteMarkers } from './notesView';
 import { createCinemaIndicator, createCinemaMenu, createCinemaSummary } from './cinemaView';

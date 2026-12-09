@@ -1,7 +1,7 @@
 /* Repères de saut de la session : ceux du fichier lu (serveur de médias, chapitres MKV) passent devant ceux de lastAddon. */
 import { createRangeFetch, parseDebridUrl } from '../sources/debrid/http';
 import { normalizeSkip } from './skip';
-import { syncNative } from './sessionNative.js';
+import { syncNative } from './sessionNative';
 import { S } from './sessionState';
 import type { MarkerInput } from './fileMarkersLoad';
 import type { SkipSegment } from './skip';

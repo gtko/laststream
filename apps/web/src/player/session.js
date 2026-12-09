@@ -27,7 +27,7 @@ import { partyBridge } from '../party/bridge';
 import { LANG_WAIT_MS, bestSource, choiceReason, chooseSource, languageChanged, languageFallbackNotice, roomLangOf, sourceLabel } from '../party/sourceChoice';
 import { notYetAiredMessage, showSourcesPanel } from './sessionActions.js';
 import { switchToView, withoutBad } from './sessionFailover.js';
-import { pollMoreSources, syncNative } from './sessionNative.js';
+import { pollMoreSources, syncNative } from './sessionNative';
 import { continueWith, initSession, loaderExtra } from './sessionOpen.js';
 import { partyAdapter } from './sessionSocial.js';
 import { S, badKey, langPrefsOf, originalLangOf, sourceLine } from './sessionState';
