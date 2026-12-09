@@ -6195,5 +6195,9 @@
  "{n} ajoutée(s).": "{n} added.",
  "{n} chaîne(s)": "{n} channel(s)",
  "{n} importée(s) (gardées sur cet appareil).": "{n} imported (kept on this device).",
- "{total} source(s) · {on} activée(s)": "{total} source(s) · {on} enabled"
+ "{total} source(s) · {on} activée(s)": "{total} source(s) · {on} enabled",
+ "Scènes cultes du jour": "Today’s iconic scenes",
+ "Une réplique, une minute": "One line, one minute",
+ "La scène du jour": "Scene of the day",
+ "Une réplique, une minute, et l’envie de voir le film.": "One line, one minute, and you’ll want to watch the film."
 }

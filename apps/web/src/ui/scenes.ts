@@ -65,8 +65,8 @@ export function teardownScenes(): void {
   closeScene(false);
 }
 
-/** Point d'entrée du routeur. */
-export function showScenes(): void {
+/** Point d'entrée du routeur. `id` (#/scenes/<id>, rangée de l'accueil) : la fenêtre de cette scène s'ouvre d'emblée. */
+export function showScenes(id = ''): void {
   teardownScenes();
   teardownFiche();
   state.kind = 'scenes';
@@ -83,6 +83,14 @@ export function showScenes(): void {
   const my = token;
   void loadCarousel(my);
   void paintRows(my);
+  if (id) void openById(id, my);
+}
+
+/** Ouvre la fenêtre d'une scène du catalogue désignée par l'adresse (identifiant inconnu ou fiche introuvable : la page seule). */
+async function openById(id: string, my: number): Promise<void> {
+  const def = SCENES.find((s) => s.id === id);
+  const film = def ? await resolveAll([def]) : [];
+  if (my === token && film.length) openScene(id, null);
 }
 
 function moodPills(): string {

@@ -75,7 +75,7 @@ describe('ordre', () => {
   it('une rangée de l’application absente de l’ordre reprend sa place après sa voisine', () => {
     const l: HomeLayout = { order: ['ai', 'cont', 'top'], hidden: [], rows: [] };
     const o = fullOrder(l);
-    expect(o.slice(0, 4)).toEqual(['ai', 'cont', 'later', 'chan']);
+    expect(o.slice(0, 4)).toEqual(['ai', 'cont', 'scenes', 'later']);
     expect(o.indexOf('ed')).toBe(o.indexOf('top') + 1);
     expect(fullOrder({ order: ['top'], hidden: [], rows: [] })[0]).toBe('cont');
   });
@@ -87,9 +87,9 @@ describe('ordre', () => {
 
   it('monter, descendre parmi les rangées visibles ; bornes sans effet', () => {
     const l = setHidden(defaultLayout(), 'later', true);
-    const up = moveBlock(l, ALL, 'chan', -1);
-    expect(visibleOrder(up).slice(0, 2)).toEqual(['chan', 'cont']);
-    expect(fullOrder(up).indexOf('later')).toBe(1);
+    const up = moveBlock(l, ALL, 'scenes', -1);
+    expect(visibleOrder(up).slice(0, 2)).toEqual(['scenes', 'cont']);
+    expect(fullOrder(up).indexOf('later')).toBe(2);
     expect(moveBlock(l, ALL, 'cont', -1)).toBe(l);
     expect(moveBlock(l, ALL, 'lib', 1)).toBe(l);
     expect(moveBlock(l, ALL, 'nope', 1)).toBe(l);

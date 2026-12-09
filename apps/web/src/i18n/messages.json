@@ -7891,6 +7891,9 @@
  "La saison {season} en bref": [
   "src/ui/previously.js"
  ],
+ "La scène du jour": [
+  "src/ui/homeScenes.ts"
+ ],
  "La scène se lit dans le lecteur, depuis tes sources. À la fin, elle se met en pause : Lecture continue le film juste après.": [
   "src/ui/scenes.ts"
  ],
@@ -14078,6 +14081,10 @@
   "src/ui/scenes.ts",
   "src/ui/topnav.js"
  ],
+ "Scènes cultes du jour": [
+  "src/data/homeLayout.ts",
+  "src/ui/homeScenes.ts"
+ ],
  "Scènes cultes · Laststream": [
   "src/ui/scenes.ts"
  ],
@@ -16021,6 +16028,7 @@
   "src/ui/channels/upcoming.ts",
   "src/ui/collections.js",
   "src/ui/home.js",
+  "src/ui/homeScenes.ts",
   "src/ui/library.js",
   "src/ui/registry.js"
  ],
@@ -16795,6 +16803,12 @@
  "Une rangée par catalogue sur l’accueil.": [
   "src/ui/addonCatalogSettings.js"
  ],
+ "Une réplique, une minute": [
+  "src/data/homeLayout.ts"
+ ],
+ "Une réplique, une minute, et l’envie de voir le film.": [
+  "src/ui/homeScenes.ts"
+ ],
  "Une réplique, une minute, et l’envie de voir le film. Chaque scène se lit depuis tes sources, puis le film continue si tu veux.": [
   "src/ui/scenes.ts"
  ],
@@ -17062,6 +17076,7 @@
   "src/ui/addonFiche.js"
  ],
  "Voir la scène": [
+  "src/ui/homeScenes.ts",
   "src/ui/scenes.ts"
  ],
  "Voir le rapport du dernier import": [

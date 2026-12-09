@@ -14,6 +14,7 @@ import { t as tr } from '../i18n';
 /** Rangées de l'application, dans l'ordre par défaut de l'accueil. `slot` : identifiant de l'emplacement dans la page. */
 export const BLOCKS = [
   { id: 'cont', slot: 'cont-slot', label: tr('Reprendre la lecture'), kind: tr('Tes lectures en cours') },
+  { id: 'scenes', slot: 'scenes-slot', label: tr('Scènes cultes du jour'), kind: tr('Une réplique, une minute') },
   { id: 'later', slot: 'later-slot', label: tr('À regarder plus tard'), kind: tr('Ta liste') },
   { id: 'chan', slot: 'chan-slot', label: tr('Tes chaînes'), kind: tr('YouTube et Twitch') },
   { id: 'social', slot: 'social-slot', label: tr('Tes amis regardent'), kind: tr('Ensemble') },
@@ -208,7 +209,7 @@ export type PresetId = (typeof PRESETS)[number]['id'];
 
 const PRESET_DEFS: Record<PresetId, { first: string[]; hide: string[] }> = {
   eq: { first: [], hide: [] },
-  cine: { first: ['cont', 'ed', 'ai', 'wk', 'up', 'feat'], hide: ['live', 'tonight', 'shows', 'chan', 'social'] },
+  cine: { first: ['cont', 'scenes', 'ed', 'ai', 'wk', 'up', 'feat'], hide: ['live', 'tonight', 'shows', 'chan', 'social'] },
   series: { first: ['cont', 'follow', 'later', 'tonight', 'up', 'ai'], hide: ['feat', 'col'] },
   family: { first: ['cont', 'lib', 'feat', 'top', 'later'], hide: ['wk', 'up', 'live', 'social', 'shows'] },
   mini: { first: ['cont', 'later', 'ai'], hide: BLOCK_IDS.filter((id) => !['cont', 'later', 'ai'].includes(id)) },
