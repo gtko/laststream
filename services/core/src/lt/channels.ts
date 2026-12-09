@@ -31,7 +31,7 @@ const FEED_EMPTY_TTL_MS = 5 * 60e3;
 /** Liste « Vidéos » d'une chaîne (100 dernières, page publique) : relue toutes les 6 h. */
 const UPLOADS_TTL_MS = 6 * 3600e3;
 /** Vidéos par page du défilement infini de l'onglet Vidéos. */
-export const MORE_PAGE = 48;
+const MORE_PAGE = 48;
 const MAX_OFFSET = 5000;
 const LIVE_TTL_MS = 60e3;
 const RESOLVE_TTL_MS = 7 * 24 * 3600e3;
