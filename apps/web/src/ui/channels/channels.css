@@ -140,6 +140,8 @@
 .st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 24px 18px; }
 .st-grid .ch-card, .st-grid .ch-card.is-live { width: auto; flex: none; }
 .st-grid-live { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+.st-more { min-height: 48px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.st-more:empty { min-height: 1px; padding: 0; }
 
 /* Live mis en avant */
 .st-hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); margin: 0 var(--gutter); border-radius: 22px; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); }

@@ -29,7 +29,7 @@ import { MAX_REPORT_DURATION, MIN_REPORT_DURATION, validateMediaUrl } from './de
 import type { AutoDetector } from '../platform/node/media/detect/index.js';
 import { parseSkipTarget } from './skip.js';
 import { createSkipCommunity } from './skip-community.js';
-import { browseChannels, channelAvatars, channelFeed, idList, MAX_AVATARS, MAX_TW_CHANNELS, MAX_YT_CHANNELS, resolveChannel, searchChannels, TW_LOGIN_PATTERN, YT_ID_PATTERN } from './channels.js';
+import { browseChannels, channelAvatars, channelFeed, channelVideos, idList, MAX_AVATARS, MAX_TW_CHANNELS, MAX_YT_CHANNELS, resolveChannel, searchChannels, TW_LOGIN_PATTERN, YT_ID_PATTERN } from './channels.js';
 import { ensureFlags } from '../flags/flags.js';
 import type { FrameResult, Registration } from '../platform/node/media/thumbs/index.js';
 import { parseTvQuery, signTvUrl, tvChannels, tvEpg, tvFacets, tvHls, tvImport, tvStats } from './tv.js';
@@ -382,6 +382,17 @@ export function registerLtRoutes(app: App, deps: AppDeps, backend: UserBackend):
     const feed = await channelFeed(ctx, yt, tw);
     c.header('Cache-Control', 'private, max-age=60');
     return sendJson(c, feed);
+  });
+
+  // Onglet Vidéos, défilement infini : flux RSS + page « Vidéos » de chaque chaîne, par pages de 48.
+  lt.get('/channels/videos', async (c) => {
+    await configOf(c);
+    await channelsOn();
+    const q = queryOf(c);
+    const yt = idList(q.yt, YT_ID_PATTERN, MAX_YT_CHANNELS);
+    const page = await channelVideos(ctx, yt, Number(q.offset ?? 0));
+    c.header('Cache-Control', 'private, max-age=300');
+    return sendJson(c, page);
   });
 
   // Miniatures de la barre : on enregistre une source autorisée (serveur de streaming local ou lien émis par lastAddon),
