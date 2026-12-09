@@ -6124,5 +6124,18 @@
  "Pavé": "Pad",
  "Chargement de vidéos plus anciennes…": "Loading older videos…",
  "Les vidéos plus anciennes n’ont pas pu être chargées.": "Older videos couldn’t be loaded.",
- "Tu as tout vu : ce sont les plus anciennes vidéos de tes chaînes.": "You’ve seen it all: these are your channels’ oldest videos."
+ "Tu as tout vu : ce sont les plus anciennes vidéos de tes chaînes.": "You’ve seen it all: these are your channels’ oldest videos.",
+ "Chercher un streamer": "Find a streamer",
+ "Dès qu’un de tes streamers lance un live, il apparaît ici. En attendant, jette un œil à ceux qui sont en direct.": "As soon as one of your streamers goes live, they show up here. Meanwhile, check out who is live right now.",
+ "Les lives Twitch ne sont pas encore ouverts sur ce serveur. En attendant, les vidéos de tes chaînes t’attendent.": "Twitch lives are not open on this server yet. Meanwhile, your channels’ videos are waiting for you.",
+ "Les lives arrivent bientôt": "Lives are coming soon",
+ "Les prochaines vidéos de tes chaînes arriveront ici.": "Your channels’ next videos will land here.",
+ "Rien de côté pour l’instant": "Nothing saved yet",
+ "Suis des chaînes YouTube, puis touche l’horloge d’une vidéo : elle se range ici pour la regarder quand tu as le temps.": "Follow YouTube channels, then tap the clock on a video: it lands here so you can watch it when you have time.",
+ "Suis tes streamers préférés": "Follow your favorite streamers",
+ "Touche l’horloge d’une vidéo YouTube : elle se range ici, et dans Ma liste, pour la regarder quand tu as le temps.": "Tap the clock on a YouTube video: it lands here, and in My list, so you can watch it when you have time.",
+ "Tu ne suis encore aucune chaîne Twitch. Choisis-en parmi celles en direct en ce moment, ou cherche un streamer par son nom.": "You don’t follow any Twitch channel yet. Pick one of those live right now, or search for a streamer by name.",
+ "Voir les nouvelles vidéos": "See new videos",
+ "Rien de neuf pour le moment": "Nothing new right now",
+ "Les nouvelles vidéos et les lives de tes chaînes apparaîtront ici. Suis-en d’autres pour avoir plus à regarder.": "New videos and lives from your channels will show up here. Follow more to have more to watch."
 }
