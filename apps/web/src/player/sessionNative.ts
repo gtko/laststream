@@ -1,6 +1,6 @@
 /* Lecteur natif Android : choix de piste ou de source faits dans son panneau, listes et options poussées vers lui. */
 import { wantedSubLang } from '../data/langPrefs';
-import { whoOffered } from './sessionWho.js';
+import { whoOffered } from './sessionWho';
 import { userStore } from '../data/userStore';
 import { POLL_EVERY_MS, pollSources } from '../sources/load';
 import { originSummary } from '../sources/info';
@@ -9,7 +9,7 @@ import { toNativeEpisodes, toNativeSegments, toNativeSources } from './native';
 import { getBufferLevel, vlcNetworkCachingMs } from './bufferLevel';
 import { playView } from './sessionPlay';
 import { S, activeLangPrefs, audioPreference, headingFor, nextRef, sourceLine } from './sessionState';
-import { effectiveSubMode } from './sessionTracks.js';
+import { effectiveSubMode } from './sessionTracks';
 import type { NativeEngine } from './engines.js';
 import type { PlayerSession } from './sessionTypes';
 

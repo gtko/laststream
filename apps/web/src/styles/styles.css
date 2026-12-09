@@ -353,8 +353,8 @@ body.modal-open { overflow: hidden; }
   .s-a .rows { margin-top: 40px; }
 }
 
-/* ---------- Navigation : Explorer reprend Séries, Films, Direct, Émissions TV et Documentaires sous 1100 px ---------- */
-@media (max-width: 1099px) {
+/* ---------- Navigation : Explorer reprend Séries, Films, Scènes cultes, TV, Streaming, Documentaires et Ensemble sous 1220 px ---------- */
+@media (max-width: 1219px) {
   .s-a .nav-wide { display: none; }
   .nav-pop-compact { display: grid; }
 }

@@ -143,6 +143,14 @@
 .st-more { min-height: 48px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
 .st-more:empty { min-height: 1px; padding: 0; }
 
+/* Prochaines diffusions (upcoming.ts) */
+.ch-badge.is-when { top: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 5px; background: var(--accent); color: var(--on-accent); }
+.ch-badge.is-when svg { width: 13px; height: 13px; }
+.ch-up-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, var(--line-2), var(--surface) 72%); }
+.ch-up-ava { width: 76px; height: 76px; font-size: 24px; box-shadow: 0 0 0 4px var(--surface); }
+.ch-card.is-upcoming:hover .ch-up-ava, .ch-card.is-upcoming:focus-visible .ch-up-ava { transform: scale(1.06); }
+.ch-up-ava { transition: transform var(--m-med, .25s) ease; }
+
 /* Live mis en avant */
 .st-hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); margin: 0 var(--gutter); border-radius: 22px; overflow: hidden; border: 1px solid var(--line-2); background: var(--surface); }
 .st-hero-media { position: relative; display: block; aspect-ratio: 16 / 9; background: #241c38; }

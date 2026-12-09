@@ -132,4 +132,15 @@ describe('page Scènes cultes', () => {
     await vi.waitFor(() => expect(played).toHaveLength(2));
     expect(played[1]?.opts).toEqual({ resume: 'ask' });
   });
+
+  it('#/scenes/<id> (rangée de l’accueil) ouvre directement la fenêtre de cette scène ; un identifiant inconnu laisse la page seule', async () => {
+    const def = SCENES.find((s) => s.id === 'jaws-boat');
+    location.hash = '#/scenes/jaws-boat';
+    await vi.waitFor(() => expect($('#sc-ov')?.hidden).toBe(false), { timeout: 5000 });
+    expect($('#sc-ov-t')?.textContent).toBe('Film ' + def?.id);
+    location.hash = '#/scenes/inconnue';
+    await vi.waitFor(() => expect($('.sc-kick')).not.toBeNull(), { timeout: 5000 });
+    await settle(100);
+    expect($('#sc-ov')?.hidden).toBe(true);
+  });
 });

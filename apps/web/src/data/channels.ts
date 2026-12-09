@@ -266,6 +266,39 @@ export function loadFeed(force = false): Promise<Feed> {
   return feed;
 }
 
+/** Live ou première prévus (lt/channels/upcoming). */
+export interface UpcomingItem {
+  platform: ChannelPlatform;
+  /** YouTube : identifiant de la vidéo ; Twitch : identifiant du créneau. */
+  id: string;
+  /** YouTube : identifiant UC… ; Twitch : login. */
+  channelId: string;
+  channel: string;
+  title: string;
+  start: string;
+  category: string;
+  thumb: string;
+  premiere: boolean;
+}
+
+const UPCOMING_TTL_MS = 5 * 60e3;
+let upcomingCache: { key: string; at: number; items: Promise<UpcomingItem[]> } | null = null;
+
+/** Prochaines diffusions des chaînes suivies (7 jours), gardées 5 minutes. Rejette si le serveur ne répond pas. */
+export function loadUpcoming(): Promise<UpcomingItem[]> {
+  const list = getChannels();
+  const yt = list.filter((c) => c.p === 'yt').map((c) => c.id);
+  const tw = list.filter((c) => c.p === 'tw').map((c) => c.id);
+  if (!yt.length && !tw.length) return Promise.resolve([]);
+  const key = yt.join(',') + '|' + tw.join(',');
+  if (upcomingCache && upcomingCache.key === key && Date.now() - upcomingCache.at < UPCOMING_TTL_MS) return upcomingCache.items;
+  const items = requestJson<{ items?: UpcomingItem[] }>(ltUrl('channels/upcoming', { yt: yt.join(','), tw: tw.join(',') }), { timeoutMs: 20_000 })
+    .then((r) => (Array.isArray(r?.items) ? r.items : []));
+  upcomingCache = { key, at: Date.now(), items };
+  items.catch(() => { if (upcomingCache?.items === items) upcomingCache = null; });
+  return items;
+}
+
 export interface VideosPage {
   videos: FeedVideo[];
   /** Il reste des vidéos plus anciennes. */
@@ -315,8 +348,8 @@ export function browseChannels(p: ChannelPlatform, cat = ''): Promise<ChannelHit
 }
 
 /** Avatars connus sur l'appareil (identifiant → [adresse, date]) : hors des réglages du profil, limités à 4 Ko. */
-// v2 : les images Twitch arrivent aussi sans application Twitch sur le serveur ; les « pas d'image » gardés avant sont oubliés.
-const AVATARS_KEY = 'laststream.channelAvatars.v2';
+// v3 : les images YouTube ont plus de sources sur le serveur ; les « pas d'image » gardés avant sont oubliés.
+const AVATARS_KEY = 'laststream.channelAvatars.v3';
 const AVATAR_TTL_MS = 7 * 24 * 3600e3;
 const AVATAR_RETRY_MS = 6 * 3600e3;
 let avatars: Record<string, [string, number]> | null = null;
@@ -326,7 +359,7 @@ let avatarsTriedAt = 0;
 function avatarMap(): Record<string, [string, number]> {
   if (avatars) return avatars;
   try {
-    localStorage.removeItem('laststream.channelAvatars');
+    for (const old of ['laststream.channelAvatars', 'laststream.channelAvatars.v2']) localStorage.removeItem(old);
     const raw: unknown = JSON.parse(localStorage.getItem(AVATARS_KEY) || '{}');
     avatars = raw && typeof raw === 'object' ? (raw as Record<string, [string, number]>) : {};
   } catch {
@@ -380,6 +413,7 @@ export function loadAvatars(): Promise<boolean> {
 
 /** Tests : oublie l'état en mémoire. */
 export function resetChannelsForTests(): void {
+  upcomingCache = null;
   channels = null;
   later = null;
   loadedFor = '';

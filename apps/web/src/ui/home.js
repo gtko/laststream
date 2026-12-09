@@ -259,6 +259,7 @@ export function viewA(d) {
   return '<main id="main" class="page-a' + (socialEnabled() ? ' has-rail' : '') + '">' + headerA() + railSlotHTML() + stripSlotHTML() + homeSocialMobileSlotHTML() + heroCarousel(d.heroes) +
     '<div class="rows">' + arrangeHome({
     cont: '<div id="cont-slot">' + continueSection() + '</div>',
+    scenes: '<div id="scenes-slot"></div>',
     pick: '<div id="pick-slot">' + pickCardHTML() + '</div>',
     later: '<div id="later-slot"></div>',
     chan: '<div id="chan-slot"></div>',
@@ -359,7 +360,7 @@ export function renderHome() {
   renderAI();
   if (!state.data.kids) renderFeatured();
   renderLive();
-  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo.js').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial.js').then((m) => m.mountHomeEditorial(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
+  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo.js').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial.js').then((m) => m.mountHomeEditorial(), () => {}); void import('./homeScenes').then((m) => m.mountHomeScenes(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
   observeTiles(app);
   setupPreviews();
   if (!state.data.kids) { mountRail(); mountHomeSocial(); syncContinueSocial(true); watchHeroSocial(() => (state.data && state.data.heroes) || []); } // social : rail d'amis et ligne du héros

@@ -1,6 +1,6 @@
 /*
  * Personnages dessinés ou numériques (LAST-1719) côté lecteur : titre lu, personnages et images de référence, préparation
- * pendant la lecture. Chargé à la demande par sessionWho.js (rien au démarrage) ; les calculs sont dans ../faces/characters.ts.
+ * pendant la lecture. Chargé à la demande par sessionWho.ts (rien au démarrage) ; les calculs sont dans ../faces/characters.ts.
  */
 import { httpFetch } from '../data/network';
 import type { CastPerson } from '../faces/match';

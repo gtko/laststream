@@ -9,7 +9,7 @@ import { findInSources, highlightHtml, pickDialogTracks } from './dialogFind';
 import { isOfflineView } from './offlinePlay';
 import { serverAlive, serverBase, subtitlesVttUrl } from './server';
 import { normalizeLang } from './tracks';
-import { allSubtitleTracks, ensureExternalSubs } from './sessionTracks.js';
+import { allSubtitleTracks, ensureExternalSubs } from './sessionTracks';
 import { S, activeLangPrefs, originalLangOf } from './sessionState';
 import { getLocale, t as tr } from '../i18n';
 import type { DialogResult, DialogSource, DialogTrack } from './dialogFind';
@@ -50,7 +50,7 @@ async function fetchText(p: PlayerSession, track: SubTrack): Promise<string> {
 async function loadSources(p: PlayerSession): Promise<DialogSource[]> {
   const s = p.subs;
   const out: DialogSource[] = [];
-  const subTracks = (): SubTrack[] => allSubtitleTracks();
+  const subTracks = (): SubTrack[] => allSubtitleTracks() as SubTrack[];
   const shown = s.native ? s.nativeCues || [] : s.cues;
   const selected = s.selectedId ? subTracks().find((t) => t.id === s.selectedId) : null;
   if (shown && shown.length) out.push({ cues: shown, offset: s.offset + s.shift, rate: s.rate || 1, lang: (selected && selected.lang) || '' });

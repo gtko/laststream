@@ -489,8 +489,8 @@ body.lp-open .ss { z-index: 620; }
   body.ss-open .topbar { right: 380px; }
 }
 /* Barre des amis ouverte : la barre du haut perd 380 px (456 px avec le rail d'amis). Les entrées du menu principal
-   passent dans « Explorer » comme sous 1100 px de large (styles.css), sinon elles chevauchent recherche et profil. */
-@media (min-width: 768px) and (max-width: 1555px) {
+   passent dans « Explorer » comme sous 1220 px de large (styles.css), sinon elles chevauchent recherche et profil. */
+@media (min-width: 768px) and (max-width: 1675px) {
   body.ss-open .s-a .nav-wide { display: none; }
   body.ss-open .nav-pop-compact { display: grid; }
 }

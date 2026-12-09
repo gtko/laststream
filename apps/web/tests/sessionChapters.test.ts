@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const tracks = vi.hoisted(() => ({ list: [] as Array<{ url: string; lang: string }> }));
-vi.mock('../src/player/sessionTracks.js', () => ({ allSubtitleTracks: () => tracks.list }));
+vi.mock('../src/player/sessionTracks', () => ({ allSubtitleTracks: () => tracks.list }));
 const shell = vi.hoisted(() => ({ frames: true }));
 vi.mock('../src/player/shell', async (orig) => ({ ...(await orig<typeof import('../src/player/shell')>()), shellHasFrames: () => shell.frames }));
 const grab = vi.hoisted(() => vi.fn(async () => ({ width: 32, height: 18, rgba: new Uint8ClampedArray(32 * 18 * 4) })));

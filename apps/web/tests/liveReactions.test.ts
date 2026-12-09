@@ -29,7 +29,7 @@ vi.mock('../src/ui/socialHooks.js', () => ({ openShareDialog: vi.fn() }));
 vi.mock('../src/player/sessionActions.js', () => ({ seekTo: vi.fn() }));
 vi.mock('../src/player/sessionClip', () => ({ canClip: () => false, openClip: vi.fn() }));
 vi.mock('../src/player/sessionPlay', () => ({ resolveMedia: vi.fn() }));
-vi.mock('../src/player/sessionTracks.js', () => ({ allSubtitleTracks: () => [] }));
+vi.mock('../src/player/sessionTracks', () => ({ allSubtitleTracks: () => [] }));
 vi.mock('../src/player/sessionState', () => ({ S: h.S, notesAllowed: () => true }));
 
 import { startNotes } from '../src/player/sessionSocial.js';
