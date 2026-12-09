@@ -11,7 +11,7 @@ import { forgetExternal } from './externalScreen.js';
 import { endCasting } from './sessionCast.js';
 import { releaseLocal, stopWebAudio } from './sessionPlay.js';
 import { stopNotes, stopSocialPlayback } from './sessionSocial.js';
-import { closeClip } from './sessionClip.js';
+import { closeClip } from './sessionClip';
 import { S } from './sessionState';
 import { saveProgress, stopTicks } from './sessionTick.js';
 import { stopAutoSync } from './sessionTracks.js';

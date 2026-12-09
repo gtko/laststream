@@ -1,6 +1,7 @@
 /* Types de la session de lecture : état partagé S (sessionState.ts) et session en cours S.P. */
 import type { SourceView } from '../sources/info';
-import type { SourceRequest } from '../sources/load';
+import type { LoadedSources, SourceRequest } from '../sources/load';
+import type { OfflineSource } from '../downloads/offline';
 import type { AddonPlayback } from './addonRequest';
 import type { EpisodeInfo, SeasonInfo } from './episodes';
 import type { HtmlEngine, MpvEngine, NativeEngine } from './engines.js';
@@ -20,6 +21,8 @@ import type { Thumbs } from './thumbview';
 import type { TrackApplier } from './trackApply';
 import type { ProbeTracks } from './tracks';
 import type { WhoView } from './whoView';
+import type { DialogResult, DialogSource } from './dialogFind';
+import type { CharRef } from '../faces/characters';
 import type { createPlayerUI } from './ui.js';
 
 export type PlayerUI = ReturnType<typeof createPlayerUI>;
@@ -30,7 +33,7 @@ interface ViewFilter { (v: SourceView): boolean }
 interface Unsubscribe { (): void }
 
 /** Épisode demandé ou en cours (séries) ; vide pour un film. */
-export interface EpisodeRef { season?: number | null; episode?: number | null }
+export interface EpisodeRef { season: number | null | undefined; episode: number | null | undefined }
 
 /** Sous-titres de la session : pistes externes, piste secondaire, décalage, vitesse, style et synchro automatique. */
 interface SessionSubs {
@@ -62,6 +65,9 @@ interface SessionSubs {
 interface FicheModel {
   key: string;
   name?: string;
+  original?: string;
+  companies?: string[];
+  networks?: string[];
   year?: string;
   minutes?: number;
   genreIds?: number[];
@@ -126,7 +132,8 @@ export interface PlayerSession {
   canonical: boolean;
   pickMine: boolean;
   aspect: string;
-  local: { url: string; [k: string]: unknown } | null;
+  /** Fichier téléchargé lu hors ligne (ou film libre de la démo, `id` en `demo:`) ; `avEngine` : relu avec AVPlayer. */
+  local: (OfflineSource & { avEngine?: boolean }) | null;
   localFailed: boolean;
   skipPoll: { analyzing: boolean; polls: number; lastAt: number };
   analyzed: boolean;
@@ -168,7 +175,10 @@ export interface PlayerSession {
   /** Sonde du lien déjà fait pour l'adresse en cours : lecture directe possible ? */
   hint?: { url: string; probe: Probe | null; fastDirect: boolean } | null;
   fallbackFilter?: ViewFilter | null;
-  pending?: unknown[];
+  pending?: LoadedSources['pending'];
+  /** Sources chargées (réponse en cours de complétion) et boucle de complétion active. */
+  loaded?: LoadedSources;
+  pollSeq?: number;
   /** Son : mode de lecture audio (app, système…) et note affichée. */
   audioMode?: string | null;
   audioNote?: string;
@@ -211,6 +221,12 @@ export interface PlayerSession {
   /** Diffusion sur un appareil (Chromecast…) en cours. */
   casting?: { device: unknown; progress: ReturnType<typeof createCastProgress>; startAt: number; unfollow(): void } | null;
   castStarting?: boolean;
+  /** « Qui est à l'écran ? » : modèle du titre chargé pour le calque, personnages et images de référence. */
+  whoModel?: FicheModel | null;
+  whoChars?: Promise<CharRef[]> | null;
+  whoCharsReady?: boolean;
+  /** « Chercher une réplique » (sessionDialog.ts) : sources lues, recherche et résultats. */
+  dialog?: { sources: DialogSource[]; loading: Promise<DialogSource[]> | null; loadedFor: string | null; query: string; results: DialogResult[] };
   /** Notes de la timeline (sessionSocial.js). */
   notes?: { media: unknown; key: string; list: unknown[]; fired: Set<string>; quiet: Set<string>; last: unknown; version: number; renderKey: string; unsub: Unsubscribe | null } | null;
 }

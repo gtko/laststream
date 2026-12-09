@@ -1,0 +1,108 @@
+/* « Chercher une réplique » dans le lecteur : panneau, recherche dans la piste affichée et les pistes lues, saut au bon moment. */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const tracks = vi.hoisted(() => ({
+  list: [] as Array<{ id: string; lang: string; url: string; origin: string; selected?: boolean }>,
+  ensureExternalSubs: vi.fn(async (_force: boolean) => undefined),
+}));
+vi.mock('../src/player/sessionTracks.js', () => ({ allSubtitleTracks: () => tracks.list, ensureExternalSubs: tracks.ensureExternalSubs }));
+const seekTo = vi.hoisted(() => vi.fn());
+vi.mock('../src/player/sessionActions.js', () => ({ seekTo }));
+vi.mock('../src/player/server', async (orig) => ({ ...(await orig<typeof import('../src/player/server')>()), serverAlive: async () => false }));
+
+const { S } = await import('../src/player/sessionState');
+const { isDialogOpen, toggleDialog } = await import('../src/player/sessionDialog');
+import type { PlayerSession, PlayerUI } from '../src/player/sessionTypes';
+
+const VTT = 'WEBVTT\n\n00:00:40.000 --> 00:00:42.000\nMay the Force be with you.\n';
+let panel = '';
+const ui = {
+  get panel() { return panel; },
+  mountPanel: vi.fn((name: string) => {
+    panel = name;
+    document.body.replaceChildren();
+    const wrap = document.createElement('div');
+    wrap.className = 'lp-panel';
+    document.body.append(wrap);
+    return wrap;
+  }),
+  closePanel: vi.fn(() => { panel = ''; }),
+  toast: vi.fn(),
+};
+const engine = { kind: 'html', paused: true, state() { return { paused: this.paused }; }, play: vi.fn() };
+
+function session(cues: Array<{ start: number; end: number; text: string }>): PlayerSession {
+  return {
+    view: { index: 0 }, engine, req: { type: 'movie', id: '1', key: 'movie:1', name: 'Film' }, model: null, probeTracks: { startTime: 0 },
+    subs: { native: false, nativeCues: [], cues, selectedId: cues.length ? 'fr' : null, offset: 1, shift: 0, rate: 1, external: [{ id: 'x' }] },
+  } as unknown as PlayerSession;
+}
+const flush = () => new Promise((r) => setTimeout(r, 0));
+const input = () => document.querySelector<HTMLInputElement>('[data-dlg-input]')!;
+const status = () => document.querySelector('[data-dlg-status]')!.textContent;
+const hits = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.lp-dlg-hit'));
+
+beforeEach(() => {
+  vi.useRealTimers();
+  vi.clearAllMocks();
+  panel = '';
+  engine.paused = true;
+  S.ui = ui as unknown as PlayerUI;
+  tracks.list = [{ id: 'fr', lang: 'fr', url: 'https://subs.example/fr.vtt', origin: 'external', selected: true }];
+});
+
+describe('chercher une réplique', () => {
+  it('cherche dans la piste affichée, va à la réplique et relance la lecture', async () => {
+    S.P = session([{ start: 10, end: 12, text: 'Luke, je suis ton père.' }]);
+    toggleDialog();
+    expect(isDialogOpen()).toBe(true);
+    await flush();
+    expect(status()).toContain('Tape une réplique');
+    input().value = 'ton pere';
+    document.querySelector('[data-dlg-form]')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(hits()).toHaveLength(1));
+    expect(document.activeElement).toBe(hits()[0]);
+    hits()[0]!.click();
+    await vi.waitFor(() => expect(seekTo).toHaveBeenCalledWith(9.5));
+    expect(ui.closePanel).toHaveBeenCalled();
+    expect(engine.play).toHaveBeenCalled();
+    expect(ui.toast).toHaveBeenCalled();
+    toggleDialog();
+    toggleDialog();
+    expect(ui.closePanel).toHaveBeenCalledTimes(2);
+  });
+
+  it('sans piste affichée, lit une piste pour l’occasion ; clavier entre la saisie et les résultats', async () => {
+    tracks.list = [{ id: 'en', lang: 'en', url: 'https://subs.example/en.vtt', origin: 'external' }];
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(VTT)));
+    S.P = session([]);
+    toggleDialog();
+    await vi.waitFor(() => expect(status()).toContain('Tape une réplique'));
+    vi.useFakeTimers();
+    input().value = 'force';
+    input().dispatchEvent(new Event('input'));
+    await vi.advanceTimersByTimeAsync(200);
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(hits()).toHaveLength(1));
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(document.activeElement).toBe(hits()[0]);
+    hits()[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    expect(document.activeElement).toBe(input());
+    input().value = 'introuvable zzz';
+    document.querySelector('[data-dlg-form]')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(status()).toContain('Aucune réplique trouvée'));
+    input().value = '';
+    document.querySelector('[data-dlg-form]')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(status()).toContain('Tape une réplique'));
+    vi.unstubAllGlobals();
+  });
+
+  it('aucun sous-titre lisible : la recherche le dit', async () => {
+    tracks.list = [{ id: 'en', lang: 'en', url: 'https://subs.example/en.vtt', origin: 'external' }];
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('réseau'); }));
+    S.P = session([]);
+    toggleDialog();
+    await vi.waitFor(() => expect(status()).toContain('Aucun sous-titre lisible'));
+    vi.unstubAllGlobals();
+  });
+});

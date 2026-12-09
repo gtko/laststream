@@ -12,55 +12,63 @@ import { normalizeLang } from './tracks';
 import { allSubtitleTracks, ensureExternalSubs } from './sessionTracks.js';
 import { S, activeLangPrefs, originalLangOf } from './sessionState';
 import { getLocale, t as tr } from '../i18n';
+import type { DialogResult, DialogSource, DialogTrack } from './dialogFind';
+import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
+
+type DialogState = NonNullable<PlayerSession['dialog']>;
+/** Piste de sous-titres lisible pour la recherche (piste du fichier ou externe). */
+type SubTrack = DialogTrack & { url: string; selected?: boolean };
+const ui = (): PlayerUI => S.ui as PlayerUI;
 
 const PANEL = 'dialog';
 const DEBOUNCE_MS = 140;
 /** Recul avant la réplique : on arrive juste avant qu'elle soit dite. */
 const LEAD_SEC = 1.5;
 
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (s: unknown): string => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** État de la recherche, propre à la session de lecture. */
-function stateOf(p) {
+function stateOf(p: PlayerSession): DialogState {
   if (!p.dialog) p.dialog = { sources: [], loading: null, loadedFor: null, query: '', results: [] };
   return p.dialog;
 }
 
 export const isDialogOpen = () => !!S.ui && S.ui.panel === PANEL;
 
-export function toggleDialog() {
-  if (isDialogOpen()) { S.ui.closePanel(); return; }
+export function toggleDialog(): void {
+  if (isDialogOpen()) { ui().closePanel(); return; }
   openDialog();
 }
 
-async function fetchText(p, track) {
+async function fetchText(p: PlayerSession, track: SubTrack): Promise<string> {
   const up = !isOfflineView(p.view) && (await serverAlive());
   const via = up && track.origin === 'external' ? subtitlesVttUrl(serverBase(), track.url) : track.url;
   try { return await (await fetch(via)).text(); } catch (_) { return (await (await fetch(track.url)).text()); }
 }
 
 /** Sources de répliques : la piste affichée (calée), puis une ou deux pistes lues pour la recherche. */
-async function loadSources(p) {
+async function loadSources(p: PlayerSession): Promise<DialogSource[]> {
   const s = p.subs;
-  const out = [];
+  const out: DialogSource[] = [];
+  const subTracks = (): SubTrack[] => allSubtitleTracks();
   const shown = s.native ? s.nativeCues || [] : s.cues;
-  const selected = s.selectedId ? allSubtitleTracks().find((t) => t.id === s.selectedId) : null;
+  const selected = s.selectedId ? subTracks().find((t) => t.id === s.selectedId) : null;
   if (shown && shown.length) out.push({ cues: shown, offset: s.offset + s.shift, rate: s.rate || 1, lang: (selected && selected.lang) || '' });
   if (!s.external.length) { try { await ensureExternalSubs(false); } catch (_) { /* sans sous-titres externes : pistes du fichier seules */ } }
   if (S.P !== p) return out;
   const wanted = [wantedSubLang(activeLangPrefs()), normalizeLang(getLocale()), originalLangOf(p), 'en'].map((l) => normalizeLang(l));
-  const tracks = pickDialogTracks(allSubtitleTracks(), wanted, out.map((o) => o.lang).filter(Boolean), out.length ? 1 : 2);
-  const loaded = await Promise.all(tracks.map(async (t) => {
+  const tracks = pickDialogTracks(subTracks(), wanted, out.map((o) => o.lang).filter(Boolean), out.length ? 1 : 2);
+  const loaded = await Promise.all(tracks.map(async (t): Promise<DialogSource | null> => {
     try {
       const cues = parseSubtitles(await fetchText(p, t), t.url);
       const shift = t.origin === 'embedded' ? -(p.probeTracks.startTime || 0) : 0;
       return cues.length ? { cues, offset: shift, rate: 1, lang: t.lang || '' } : null;
     } catch (_) { return null; }
   }));
-  return [...out, ...loaded.filter(Boolean)];
+  return [...out, ...loaded.filter((x): x is DialogSource => x !== null)];
 }
 
-function ensureSources(p) {
+function ensureSources(p: PlayerSession): Promise<DialogSource[]> {
   const d = stateOf(p);
   const key = (p.view && p.view.index) + '#' + (p.subs.selectedId || '') + '#' + p.subs.cues.length;
   if (d.loading && d.loadedFor === key) return d.loading;
@@ -69,15 +77,15 @@ function ensureSources(p) {
   return d.loading;
 }
 
-function panelEl() {
+function panelEl(): Element | null {
   return isDialogOpen() ? document.querySelector('.lp-panel .lp-dlg') : null;
 }
 
-function openDialog() {
+function openDialog(): void {
   const p = S.P;
   if (!p || !p.view || !p.engine) return;
   const d = stateOf(p);
-  const host = S.ui.mountPanel(PANEL, tr('Chercher une réplique'));
+  const host = ui().mountPanel(PANEL, tr('Chercher une réplique')) as HTMLElement;
   // eslint-disable-next-line laststream/no-html-sink -- textes fixes et saisie échappés par esc()
   host.innerHTML =
     '<div class="lp-dlg">' +
@@ -86,16 +94,16 @@ function openDialog() {
     '<p class="lp-dlg-status" role="status" aria-live="polite" data-dlg-status></p>' +
     '<ol class="lp-dlg-list" data-dlg-list></ol>' +
     '</div>';
-  const input = host.querySelector('[data-dlg-input]');
-  let timer = null;
+  const input = host.querySelector('[data-dlg-input]') as HTMLInputElement;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => runSearch(p, input.value), DEBOUNCE_MS); });
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { const first = host.querySelector('.lp-dlg-hit'); if (first) { e.preventDefault(); first.focus(); } }
+    if (e.key === 'ArrowDown') { const first = host.querySelector<HTMLElement>('.lp-dlg-hit'); if (first) { e.preventDefault(); first.focus(); } }
   });
-  host.querySelector('[data-dlg-form]').addEventListener('submit', (e) => {
+  (host.querySelector('[data-dlg-form]') as HTMLFormElement).addEventListener('submit', (e) => {
     e.preventDefault();
     clearTimeout(timer);
-    void runSearch(p, input.value).then(() => { const first = host.querySelector('.lp-dlg-hit'); if (first) first.focus(); });
+    void runSearch(p, input.value).then(() => { const first = host.querySelector<HTMLElement>('.lp-dlg-hit'); if (first) first.focus(); });
   });
   host.addEventListener('click', (e) => {
     const b = e.target instanceof Element ? e.target.closest('[data-dlg-at]') : null;
@@ -106,7 +114,7 @@ function openDialog() {
     const t = e.target;
     if (!(t instanceof HTMLElement) || t === input) return;
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    const items = Array.from(host.querySelectorAll('.lp-dlg-hit'));
+    const items = Array.from(host.querySelectorAll<HTMLElement>('.lp-dlg-hit'));
     const i = items.indexOf(t);
     if (i < 0) return;
     e.preventDefault();
@@ -119,7 +127,7 @@ function openDialog() {
   void ensureSources(p).then(() => { if (isDialogOpen() && S.P === p) { if (d.query) void runSearch(p, d.query); else render(p); } });
 }
 
-async function runSearch(p, raw) {
+async function runSearch(p: PlayerSession, raw: string): Promise<void> {
   const d = stateOf(p);
   const query = String(raw || '').trim();
   d.query = query;
@@ -130,19 +138,20 @@ async function runSearch(p, raw) {
   render(p);
 }
 
-function jump(p, at) {
+function jump(p: PlayerSession, at: number): void {
   if (!Number.isFinite(at) || S.P !== p || !p.engine) return;
   const to = Math.max(0, at - LEAD_SEC);
   // Import à l'exécution : sessionActions importe déjà ce module à la demande (pas de cycle au chargement).
   void import('./sessionActions.js').then((m) => {
     m.seekTo(to);
-    S.ui.closePanel();
-    if (p.engine.state().paused) p.engine.play();
-    S.ui.toast(tr('Réplique à {time}', { time: dialogClock(at) }), 2200);
+    ui().closePanel();
+    const eng = p.engine as PlayerEngine;
+    if (eng.state().paused) eng.play();
+    ui().toast(tr('Réplique à {time}', { time: dialogClock(at) }), 2200);
   });
 }
 
-const hitHtml = (r, many) =>
+const hitHtml = (r: DialogResult, many: boolean): string =>
   '<li><button type="button" class="lp-dlg-hit" data-dlg-at="' + r.time.toFixed(2) + '">' +
   '<span class="lp-dlg-time">' + esc(dialogClock(r.time)) + '</span>' +
   '<span class="lp-dlg-text"><span class="lp-dlg-line">' + highlightHtml(r.text, r.matched) + '</span>' +
@@ -150,12 +159,12 @@ const hitHtml = (r, many) =>
   (many && r.lang ? '<span class="lp-dlg-lang">' + esc(r.lang.toUpperCase()) + '</span>' : '') +
   '</button></li>';
 
-function render(p) {
+function render(p: PlayerSession): void {
   const root = panelEl();
   if (!root) return;
   const d = stateOf(p);
-  const status = root.querySelector('[data-dlg-status]');
-  const list = root.querySelector('[data-dlg-list]');
+  const status = root.querySelector('[data-dlg-status]') as HTMLElement;
+  const list = root.querySelector('[data-dlg-list]') as HTMLElement;
   const many = new Set(d.sources.map((s) => s.lang)).size > 1;
   let msg = '';
   if (!d.sources.length && d.loading) msg = tr('Lecture des sous-titres…');

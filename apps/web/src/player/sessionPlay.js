@@ -27,7 +27,7 @@ import { startWebAudio } from './webaudio/controller';
 import { launchLang, listed, MEMORY_STEPS, searchInstead } from './session.js';
 import { markAllowed, showSourcesPanel } from './sessionActions.js';
 import { failover, localFailure, nextCandidate, recordRace } from './sessionFailover.js';
-import { nativeOptions, pollMoreSources } from './sessionNative.js';
+import { nativeOptions, pollMoreSources } from './sessionNative';
 import { loaderExtra } from './sessionOpen.js';
 import { partyAdapter, resolveRelayUrl } from './sessionSocial.js';
 import { roomAudioLang } from '../party/sourceChoice';

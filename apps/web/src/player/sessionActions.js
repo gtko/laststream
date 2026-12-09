@@ -37,7 +37,7 @@ import { externalAction } from './externalScreen.js';
 import { castAction, castSeekBy, castTogglePlay, endCasting, isCasting } from './sessionCast.js';
 import { AUDIO_MODE_LABEL, playView } from './sessionPlay.js';
 import { catchUp, openReactHere, shareHere, toggleCinemaMenu } from './sessionSocial.js';
-import { clipOpen, closeClip } from './sessionClip.js';
+import { clipOpen, closeClip } from './sessionClip';
 import { S, activeLangPrefs, audioPreference, AUTOPIP_KEY, AUTOSYNC_MIN, AUTOSYNC_TARGET, headingFor, langPrefsOf, miniState, nextRef, originalLangOf, storeGet, storeSet, THUMBS_KEY } from './sessionState';
 import { nightStored, storeNight } from './nightPref';
 import { choosePicture, closeCompare, isComparing, openCompare, pictureHtml, picturePanel } from './sessionPicture.js';
@@ -619,7 +619,7 @@ export function onKey(e) {
 function openDialogPanel() {
   if (!S.P || !S.P.view || !S.P.engine) return;
   if (S.P.engine.kind === 'native') { S.ui.toast(tr('Recherche dans les dialogues indisponible avec ce lecteur')); return; }
-  void import('./sessionDialog.js').then((m) => m.toggleDialog()).catch(() => S.ui.toast(tr('Recherche dans les dialogues indisponible')));
+  void import('./sessionDialog').then((m) => m.toggleDialog()).catch(() => S.ui.toast(tr('Recherche dans les dialogues indisponible')));
 }
 
 // ---------- Feedback (LAST-1654) ----------

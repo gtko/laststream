@@ -843,13 +843,13 @@
   "src/ui/calendarPage.js"
  ],
  "Agrandir (I)": [
-  "src/player/miniview.js"
+  "src/player/miniview.ts"
  ],
  "Agrandir la photo {v} de {name}": [
   "src/ui/person.js"
  ],
  "Agrandir le lecteur (I)": [
-  "src/player/miniview.js"
+  "src/player/miniview.ts"
  ],
  "Aide la communauté : signale où commencent et finissent l’intro, le récap ou le générique de cet épisode. Les poignées se règlent directement sur la barre de progression.": [
   "src/player/panels.js"
@@ -1639,7 +1639,7 @@
   "src/ui/admin/community.js"
  ],
  "Aucun sous-titre lisible pour ce titre : la recherche dans les dialogues n’est pas possible.": [
-  "src/player/sessionDialog.js"
+  "src/player/sessionDialog.ts"
  ],
  "Aucun sous-titre sur cette chaîne.": [
   "src/ui/tvPanels.js"
@@ -1853,7 +1853,7 @@
   "src/ui/admin/platform.js"
  ],
  "Aucune réplique trouvée. Essaie d’autres mots, ou dans la langue d’origine.": [
-  "src/player/sessionDialog.js"
+  "src/player/sessionDialog.ts"
  ],
  "Aucune scène pour le moment.": [
   "src/ui/scenes.ts"
@@ -3365,7 +3365,7 @@
   "src/ui/homeAdd.ts"
  ],
  "Chercher une réplique": [
-  "src/player/sessionDialog.js"
+  "src/player/sessionDialog.ts"
  ],
  "Chercher une réplique (D)": [
   "src/player/ui.js"
@@ -6131,7 +6131,7 @@
   "src/player/cinemaView.ts",
   "src/player/clipView.ts",
   "src/player/externalScreen.js",
-  "src/player/miniview.js",
+  "src/player/miniview.ts",
   "src/player/offlinePlay.ts",
   "src/player/sessionFailover.js",
   "src/player/whoView.ts",
@@ -6176,7 +6176,7 @@
  ],
  "Fermer le lecteur": [
   "index.html",
-  "src/player/miniview.js"
+  "src/player/miniview.ts"
  ],
  "Fermer le panneau": [
   "src/player/panels.js",
@@ -7211,7 +7211,7 @@
   "src/downloads/viewModel.ts"
  ],
  "Impossible d’ouvrir la création de clip.": [
-  "src/player/sessionClip.js"
+  "src/player/sessionClip.ts"
  ],
  "Impossible d’ouvrir le dossier : mets l’application à jour, ou ouvre-le depuis l’explorateur.": [
   "src/ui/downloads.js"
@@ -8513,13 +8513,13 @@
   "src/ui/settings.js"
  ],
  "Lecteur vidéo": [
-  "src/player/miniview.js",
+  "src/player/miniview.ts",
   "src/player/ui.js"
  ],
  "Lecture": [
   "src/data/adminModel.ts",
   "src/player/externalScreen.js",
-  "src/player/miniview.js",
+  "src/player/miniview.ts",
   "src/player/panels.js",
   "src/player/session.js",
   "src/player/sessionActions.js",
@@ -8539,7 +8539,7 @@
   "src/ui/guestplayer.js"
  ],
  "Lecture / pause": [
-  "src/player/miniview.js"
+  "src/player/miniview.ts"
  ],
  "Lecture / pause (Espace)": [
   "src/player/ui.js",
@@ -8570,7 +8570,7 @@
   "src/player/session.js"
  ],
  "Lecture des sous-titres…": [
-  "src/player/sessionDialog.js"
+  "src/player/sessionDialog.ts"
  ],
  "Lecture directe": [
   "src/player/session.js",
@@ -9944,7 +9944,7 @@
   "src/data/avatars.ts"
  ],
  "Mini-lecteur": [
-  "src/player/miniview.js"
+  "src/player/miniview.ts"
  ],
  "Mini-séries": [
   "src/data/rows.ts"
@@ -11296,7 +11296,7 @@
  ],
  "Pause": [
   "index.html",
-  "src/player/miniview.js",
+  "src/player/miniview.ts",
   "src/player/ui.js",
   "src/remote/phoneView.ts",
   "src/ui/player.js"
@@ -11912,7 +11912,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Progression de la lecture": [
-  "src/player/miniview.js"
+  "src/player/miniview.ts"
  ],
  "Progression de lecture": [
   "src/ui/migration.js"
@@ -13513,10 +13513,10 @@
   "src/ui/scenes.ts"
  ],
  "Réplique à chercher": [
-  "src/player/sessionDialog.js"
+  "src/player/sessionDialog.ts"
  ],
  "Réplique à {time}": [
-  "src/player/sessionDialog.js"
+  "src/player/sessionDialog.ts"
  ],
  "Répondre": [
   "src/ui/forum.js",
@@ -15238,7 +15238,7 @@
   "src/ui/admin-palette.js"
  ],
  "Tape une réplique, même approximative, ou quelques mots de la scène.": [
-  "src/player/sessionDialog.js"
+  "src/player/sessionDialog.ts"
  ],
  "Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.": [
   "src/ui/settings.js"
@@ -19066,7 +19066,7 @@
   "src/ui/feedback.js"
  ],
  "« Je suis ton père »…": [
-  "src/player/sessionDialog.js"
+  "src/player/sessionDialog.ts"
  ],
  "« Ne plus proposer » (fiche d’un titre, menu contextuel) le retire de l’accueil ; il apparaît alors ici.": [
   "src/ui/hidden.js"

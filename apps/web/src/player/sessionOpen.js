@@ -24,7 +24,7 @@ import { partyBridge } from '../party/bridge';
 import { setPresenceMedia } from '../data/presenceV2';
 import { markAllowed, streamEpisode } from './sessionActions.js';
 import { teardown } from './sessionClose';
-import { syncNative } from './sessionNative.js';
+import { syncNative } from './sessionNative';
 import { playView } from './sessionPlay.js';
 import { presenceMediaOf, startNotes, startSocialPlayback } from './sessionSocial.js';
 import { S, hasEpisodesPanel, headingFor, nextRef, notesAllowed } from './sessionState';

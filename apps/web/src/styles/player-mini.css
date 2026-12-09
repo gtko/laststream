@@ -1,4 +1,4 @@
-/* Mini-lecteur : #lsplayer devient une vignette 16:9 fixe (position et taille posées par miniview.js), ou une barre pleine
+/* Mini-lecteur : #lsplayer devient une vignette 16:9 fixe (position et taille posées par miniview.ts), ou une barre pleine
  * largeur sous 640 px. Le <video> est le même élément : il continue sans rechargement. */
 
 .lp-mini { display: none; }

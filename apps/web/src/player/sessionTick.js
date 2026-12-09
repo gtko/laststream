@@ -33,7 +33,7 @@ import { reopenTick } from './sessionReopen';
 import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, refreshShareButton, socialTick } from './sessionSocial.js';
 import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState';
 import { finishAutoSync, mpvSubTexts } from './sessionTracks.js';
-import { syncNative } from './sessionNative.js';
+import { syncNative } from './sessionNative';
 import { karaokeTick, karaokeNudge, stopKaraoke } from './sessionKaraoke.js';
 import { sensitiveTick, stopSensitive } from './sessionSensitive.js';
 import { t as tr } from '../i18n';
