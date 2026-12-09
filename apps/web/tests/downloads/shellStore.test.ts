@@ -147,7 +147,7 @@ describe('magasin de la coque : fichier', () => {
     expect(resume).toBe(4);
     await sink2.write(resume, bytes(5, 6));
     expect(await store2.size('r1')).toBe(6);
-    expect(writesOf(second.sent)[0].args.offset).toBe(4);
+    expect(writesOf(second.sent)[0]!.args.offset).toBe(4);
   });
 
   it('offset au-delà de la taille : erreur store_failed, message sans chemin', async () => {
@@ -178,7 +178,7 @@ describe('magasin de la coque : fichier', () => {
     data[data.length - 1] = 0xff;
     const sink = await store.open('big');
     await sink.write(0, data);
-    const sentData = String(writesOf(shell.sent)[0].args.data);
+    const sentData = String(writesOf(shell.sent)[0]!.args.data);
     expect(Uint8Array.from(atob(sentData), (c) => c.charCodeAt(0))).toEqual(data);
     expect(await sink.size()).toBe(70_000);
   });
@@ -226,7 +226,7 @@ describe('magasin de la coque : fichier', () => {
   it('identifiant de 128 caractères tout juste (encodé) : accepté', async () => {
     const shell = fakeShell(diskHandler(new Map()));
     expect(await createShellDownloadStore(shell.transport).size('A'.repeat(25))).toBe(0);
-    expect(shell.sent[0].args.id).toHaveLength(128);
+    expect(shell.sent[0]!.args.id).toHaveLength(128);
   });
 
   it('fichier finalisé à l’ouverture : écriture et troncature refusées sans appel, finalize ne refait rien', async () => {

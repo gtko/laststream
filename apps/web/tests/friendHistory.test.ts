@@ -26,8 +26,8 @@ describe('historique d’un ami : titres et affiches manquants', () => {
   it('complète seulement ce qui manque (titre serveur, affiche TMDB)', async () => {
     const fetchMeta: MetaFetcher = async () => ({ title: 'Autre', poster_path: '/p.jpg' });
     const [x] = await enrichHistory([row({ type: 'movie', tmdbId: 603, title: 'Matrix' })], fetchMeta);
-    expect(x.title).toBe('Matrix');
-    expect(x.poster).toBe('/p.jpg');
+    expect(x!.title).toBe('Matrix');
+    expect(x!.poster).toBe('/p.jpg');
   });
 
   it('échec réseau : libellé de repli, entrée conservée, jamais « Sans titre »', async () => {

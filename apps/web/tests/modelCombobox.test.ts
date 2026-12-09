@@ -80,7 +80,7 @@ describe('combobox ARIA et clavier', () => {
     expect(cur.classList.contains('is-cur')).toBe(true);
     expect(activeOpt()).toBe(cur);
     expect(cur.textContent).toContain('Économique');
-    expect(options()[3].textContent).toContain('Gratuit');
+    expect(options()[3]!.textContent).toContain('Gratuit');
   });
 
   it('↑/↓ circulaires, Début/Fin, Échap ferme et vide la recherche', () => {

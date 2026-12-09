@@ -53,7 +53,7 @@ async function openEditor(p: Profile | null) {
   const ui = await import('../src/ui/auth-ui.js');
   const main = profile('gtko', { name: 'Greg', isMainProfile: true });
   a.auth.profiles = [main, ...(p && p.id !== main.id ? [p] : [])];
-  a.auth.profile = a.auth.profiles[0];
+  a.auth.profile = a.auth.profiles[0]!;
   a.auth.status = 'ready';
   a.auth.locked = false;
   ui.openPicker();
@@ -170,10 +170,10 @@ describe('page d’édition : code PIN en 4 cases', () => {
     await openEditor(profile('ana', { name: 'Ana' }));
     const boxes = $$<HTMLInputElement>('[data-pfe-pin="pin"] [data-pfe-digit]');
     expect(boxes.length).toBe(4);
-    boxes[0].focus();
+    boxes[0]!.focus();
     '1234'.split('').forEach((d, i) => {
-      boxes[i].value = d;
-      boxes[i].dispatchEvent(new Event('input', { bubbles: true }));
+      boxes[i]!.value = d;
+      boxes[i]!.dispatchEvent(new Event('input', { bubbles: true }));
       if (i < 3) expect(document.activeElement).toBe(boxes[i + 1]);
     });
     // Les chiffres restent en mémoire : aucun champ caché ne porte le code.

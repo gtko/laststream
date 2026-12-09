@@ -387,13 +387,13 @@ describe('sources « client » dans le sélecteur', () => {
   });
   it('libellés selon le statut obtenu sur l appareil : « En cache ⚡ » avec le service, ou « À la demande »', () => {
     const views = toSourceViews([client, direct]);
-    expect(views[0].client).toBe(true);
+    expect(views[0]!.client).toBe(true);
     const out = applyVerdicts(views, new Map([[H1, { cached: true, by: ['torbox'] }]]));
-    expect(out[0].statusLabel).toBe('Débridé · En cache ⚡ · TorBox');
-    expect(out[0].status).toBe('cached');
-    expect(out[1].statusLabel).toBe('Lien direct');
+    expect(out[0]!.statusLabel).toBe('Débridé · En cache ⚡ · TorBox');
+    expect(out[0]!.status).toBe('cached');
+    expect(out[1]!.statusLabel).toBe('Lien direct');
     const none = applyVerdicts(views, new Map([[H1, { cached: false, by: [] }]]));
-    expect(none[0].statusLabel).toBe('Débridé · À la demande');
-    expect(applyVerdicts(views, new Map())[0].status).toBe('uncached');
+    expect(none[0]!.statusLabel).toBe('Débridé · À la demande');
+    expect(applyVerdicts(views, new Map())[0]!.status).toBe('uncached');
   });
 });

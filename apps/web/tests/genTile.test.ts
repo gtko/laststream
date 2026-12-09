@@ -7,7 +7,7 @@ vi.mock('../src/data/lt', () => ({ tmdb: vi.fn(async () => ({ results: [] })) })
 
 function mountDom() {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  document.body.innerHTML = /<body>([\s\S]*)<\/body>/.exec(html)![1].replace(/<script[\s\S]*?<\/script>/g, '');
+  document.body.innerHTML = /<body>([\s\S]*)<\/body>/.exec(html)![1]!.replace(/<script[\s\S]*?<\/script>/g, '');
 }
 
 describe('genTile', () => {

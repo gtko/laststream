@@ -95,7 +95,7 @@ describe('enregistrement', () => {
     submit();
     await tick();
     expect(h.saveProfile).toHaveBeenCalledTimes(1);
-    const cs = h.saveProfile.mock.calls[0][0].customStatus;
+    const cs = h.saveProfile.mock.calls[0]![0].customStatus;
     expect(cs).toMatchObject({ emoji: '🌙', text: 'Dodo' });
     expect(cs.expiresAt).toBeGreaterThanOrEqual(before + 4 * 3_600_000);
     expect(h.toast).toHaveBeenCalledWith('Statut enregistré');
@@ -110,7 +110,7 @@ describe('enregistrement', () => {
     type('Soirée SF');
     submit();
     await tick();
-    expect(h.saveProfile.mock.calls[0][0]).toEqual({ customStatus: { text: 'Soirée SF', expiresAt: at } });
+    expect(h.saveProfile.mock.calls[0]![0]).toEqual({ customStatus: { text: 'Soirée SF', expiresAt: at } });
   });
 
   it('texte et emoji vides sur un statut existant : l’efface (customStatus null)', async () => {

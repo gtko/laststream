@@ -53,10 +53,10 @@ describe('menu : libellés, groupes, clavier, sélecteur mobile', () => {
 
   it('affiche des libellés courts avec le libellé complet en title et aria-label', () => {
     const profil = navItems()[0];
-    expect(profil.querySelector('.set-nav-t')!.textContent).toBe('Profil');
-    expect(profil.dataset.tip).toBe('Profil et compte');
-    expect(profil.hasAttribute('title')).toBe(false);
-    expect(profil.getAttribute('aria-label')).toContain('Profil et compte');
+    expect(profil!.querySelector('.set-nav-t')!.textContent).toBe('Profil');
+    expect(profil!.dataset.tip).toBe('Profil et compte');
+    expect(profil!.hasAttribute('title')).toBe(false);
+    expect(profil!.getAttribute('aria-label')).toContain('Profil et compte');
     expect(page().querySelector('#set-h-account')!.textContent).toBe('Profil et compte');
   });
 
@@ -92,12 +92,12 @@ describe('menu : libellés, groupes, clavier, sélecteur mobile', () => {
 
   it('flèches avec boucle, Début et Fin déplacent le focus', () => {
     const items = navItems();
-    items[0].focus();
-    key(items[0], 'ArrowUp');
+    items[0]!.focus();
+    key(items[0]!, 'ArrowUp');
     expect(document.activeElement).toBe(items[items.length - 1]);
     key(document.activeElement!, 'ArrowDown');
     expect(document.activeElement).toBe(items[0]);
-    key(items[0], 'End');
+    key(items[0]!, 'End');
     expect(document.activeElement).toBe(items[items.length - 1]);
     key(document.activeElement!, 'Home');
     expect(document.activeElement).toBe(items[0]);
@@ -204,14 +204,14 @@ describe('Accueil et recommandations', () => {
     expect(counter.textContent).toBe('Aucun genre exclu');
     expect(reset.disabled).toBe(true);
 
-    click(chips[0]); // Action : deux identifiants TMDB, une seule puce
-    click(chips[11]);
-    expect(chips[0].getAttribute('aria-checked')).toBe('true');
+    click(chips[0]!); // Action : deux identifiants TMDB, une seule puce
+    click(chips[11]!);
+    expect(chips[0]!.getAttribute('aria-checked')).toBe('true');
     expect(bannedGenreIds().has(28) && bannedGenreIds().has(10759)).toBe(true);
     expect(counter.textContent).toBe('2 genres exclus');
     expect(reset.disabled).toBe(false);
 
-    click(chips[11]);
+    click(chips[11]!);
     expect(counter.textContent).toBe('1 genre exclu');
 
     const anime = h.querySelector('[data-ban-genre="anime"]') as HTMLElement; // clé dérivée : pas un identifiant TMDB

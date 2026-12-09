@@ -42,7 +42,7 @@ describe('animation de recherche et de révélation', () => {
     const circles = [...dots.querySelectorAll('circle')];
     expect(circles.length).toBeGreaterThan(20);
     expect(dots.querySelectorAll('path')).toHaveLength(0);
-    expect(Number(circles[0].getAttribute('r'))).toBeLessThanOrEqual(0.9);
+    expect(Number(circles[0]!.getAttribute('r'))).toBeLessThanOrEqual(0.9);
     const delays = circles.map((c) => parseInt(c.style.getPropertyValue('--d'), 10));
     expect(Math.min(...delays)).toBeLessThan(Math.max(...delays));
     // Le même visage, retrouvé avec son empreinte, n'a pas de cadre de visée en plus de son tracé.

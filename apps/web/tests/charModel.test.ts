@@ -19,7 +19,7 @@ describe('charModel', () => {
     const v = pooled(hidden, 3);
     expect(v.length).toBe(EMB_DIM);
     expect(Math.hypot(...v)).toBeCloseTo(1, 5);
-    expect(v[384 + 1] / v[0]).toBeCloseTo(3, 5);
+    expect(v[384 + 1]! / v[0]!).toBeCloseTo(3, 5);
   });
 
   it('sortie du détecteur : seuil, coordonnées de l’image d’origine, doublons retirés', () => {
@@ -39,7 +39,7 @@ describe('charModel', () => {
     const a = unit(new Float32Array([1, 0, 0]));
     const refs = [{ key: 'a', prints: [unit(new Float32Array([1, 0.1, 0]))] }, { key: 'b', prints: [unit(new Float32Array([0, 1, 0]))] }];
     const ranked = rankChars(a, refs);
-    expect(ranked[0].key).toBe('a');
+    expect(ranked[0]!.key).toBe('a');
     expect(verdict(ranked)).toMatchObject({ key: 'a', likely: false });
     expect(verdict([{ key: 'a', score: 0.7 }, { key: 'b', score: 0.65 }])).toMatchObject({ key: 'a', likely: true });
     expect(verdict([{ key: 'a', score: 0.7 }, { key: 'b', score: 0.68 }]).key).toBeNull();

@@ -154,7 +154,7 @@ describe('feuille de création', () => {
   it('Tab reste dans la feuille', () => {
     ui.openEveningForm();
     const items = Array.from(dialog()!.querySelectorAll<HTMLElement>('button, input, select')).filter((x) => !x.closest('[hidden]') && !(x as any).disabled);
-    items[items.length - 1].focus();
+    items[items.length - 1]!.focus();
     const e = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
     document.dispatchEvent(e);
     expect(e.defaultPrevented).toBe(true);
@@ -234,7 +234,7 @@ describe('feuille de création', () => {
     submit();
     expect(api.createEvening).toHaveBeenCalledTimes(1);
     expect(q<HTMLButtonElement>('[data-evf-submit]').disabled).toBe(true);
-    const body = api.createEvening.mock.calls[0][0];
+    const body = api.createEvening.mock.calls[0]![0];
     expect(body).toMatchObject({ title: 'Dune 2', startsAt: form.parseLocal(future(), '20:30'), tz: form.localTimeZone(), guests: ['p2'] });
     expect(body.recurrence).toEqual({ freq: 'weekly', interval: 2, until: form.parseLocal(future(30), '23:59') + 59_999 });
     done(ev());
@@ -556,8 +556,8 @@ describe('revue : contexte de la feuille', () => {
       const probe = new Date(2026, 2, 29, 2, 30);
       if (probe.getHours() === 2) return; // fuseau non appliqué par cet environnement : cas non observable
       const p = form.validateEvening(base, new Date(2026, 2, 1).getTime());
-      expect(p[0].text).toMatch(/n’existe pas ce jour-là/);
-      expect(form.validateEvening({ ...base, date: '2026-02-30' }, 0)[0].text).toBe('Choisis une date et une heure.');
+      expect(p[0]!.text).toMatch(/n’existe pas ce jour-là/);
+      expect(form.validateEvening({ ...base, date: '2026-02-30' }, 0)[0]!.text).toBe('Choisis une date et une heure.');
     } finally {
       if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz;
     }

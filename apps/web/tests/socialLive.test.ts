@@ -133,14 +133,14 @@ describe('connexion et ping', () => {
     await flush();
     expect(tickets).toBe(1);
     expect(sockets).toHaveLength(1);
-    expect(sockets[0].url).toBe('ws://localhost:7000/user/social/live?ticket=T1');
+    expect(sockets[0]!.url).toBe('ws://localhost:7000/user/social/live?ticket=T1');
 
-    sockets[0].open();
+    sockets[0]!.open();
     expect(live.status).toBe('open');
     await vi.advanceTimersByTimeAsync(PING_EVERY_MS - 1);
-    expect(sockets[0].sent).toEqual([]);
+    expect(sockets[0]!.sent).toEqual([]);
     await vi.advanceTimersByTimeAsync(1);
-    expect(sockets[0].sent).toEqual(['{"t":"ping"}']);
+    expect(sockets[0]!.sent).toEqual(['{"t":"ping"}']);
     live.stop();
   });
 
@@ -148,10 +148,10 @@ describe('connexion et ping', () => {
     const live = make();
     live.start();
     await flush();
-    sockets[0].open();
-    sockets[0].emit({ t: 'pong' });
-    sockets[0].emit({ t: 'unfriend', pid: 'p9' });
-    sockets[0].emit('pas du json');
+    sockets[0]!.open();
+    sockets[0]!.emit({ t: 'pong' });
+    sockets[0]!.emit({ t: 'unfriend', pid: 'p9' });
+    sockets[0]!.emit('pas du json');
     expect(events).toEqual([{ t: 'pong' }, { t: 'unfriend', pid: 'p9' }]);
     live.stop();
   });
@@ -160,16 +160,16 @@ describe('connexion et ping', () => {
     const live = make();
     live.start();
     await flush();
-    sockets[0].open();
+    sockets[0]!.open();
     await vi.advanceTimersByTimeAsync(PING_EVERY_MS);
-    expect(sockets[0].sent).toEqual(['{"t":"ping"}']);
+    expect(sockets[0]!.sent).toEqual(['{"t":"ping"}']);
     await vi.advanceTimersByTimeAsync(PONG_TIMEOUT_MS - 1);
     expect(live.status).toBe('open');
     await vi.advanceTimersByTimeAsync(1);
     expect(live.status).toBe('polling');
-    expect(sockets[0].closed).toHaveLength(1);
+    expect(sockets[0]!.closed).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1000);
-    expect(sockets[1].url).toBe('ws://localhost:7000/user/social/live?ticket=T2');
+    expect(sockets[1]!.url).toBe('ws://localhost:7000/user/social/live?ticket=T2');
     live.stop();
   });
 
@@ -177,12 +177,12 @@ describe('connexion et ping', () => {
     const live = make();
     live.start();
     await flush();
-    sockets[0].open();
+    sockets[0]!.open();
     await vi.advanceTimersByTimeAsync(PING_EVERY_MS);
-    sockets[0].emit({ t: 'pong' });
+    sockets[0]!.emit({ t: 'pong' });
     await vi.advanceTimersByTimeAsync(PONG_TIMEOUT_MS * 2);
     expect(live.status).toBe('open');
-    expect(sockets[0].closed).toHaveLength(0);
+    expect(sockets[0]!.closed).toHaveLength(0);
     live.stop();
   });
 });
@@ -226,7 +226,7 @@ describe('reconnexion et repli polling', () => {
     expect(sockets).toHaveLength(1);
     expect(live.status).toBe('polling');
 
-    sockets[0].open();
+    sockets[0]!.open();
     expect(live.status).toBe('open');
     const pollsAtOpen = polls;
     // Avant le premier ping (25 s), le polling de 20 s ne doit plus tourner.
@@ -239,16 +239,16 @@ describe('reconnexion et repli polling', () => {
     const live = make();
     live.start();
     await flush();
-    sockets[0].open();
+    sockets[0]!.open();
     expect(statuses).toContain('open');
 
-    sockets[0].drop();
+    sockets[0]!.drop();
     expect(live.status).toBe('polling');
     expect(polls).toBe(1);
     await vi.advanceTimersByTimeAsync(1000);
     expect(tickets).toBe(2);
     expect(sockets).toHaveLength(2);
-    sockets[1].open();
+    sockets[1]!.open();
     expect(live.status).toBe('open');
     live.stop();
   });
@@ -257,11 +257,11 @@ describe('reconnexion et repli polling', () => {
     const live = make();
     live.start();
     await flush();
-    sockets[0].open();
-    sockets[0].drop();
+    sockets[0]!.open();
+    sockets[0]!.drop();
     await vi.advanceTimersByTimeAsync(1000);
-    sockets[1].open();
-    sockets[1].drop();
+    sockets[1]!.open();
+    sockets[1]!.drop();
     expect(tickets).toBe(2);
     await vi.advanceTimersByTimeAsync(999);
     expect(tickets).toBe(2);
@@ -276,8 +276,8 @@ describe('connexion remplacée (4000) et ticket refusé (429)', () => {
     const live = make();
     live.start();
     await flush();
-    sockets[0].open();
-    sockets[0].replace();
+    sockets[0]!.open();
+    sockets[0]!.replace();
     expect(live.status).toBe('polling');
     expect(polls).toBe(1);
 
@@ -293,8 +293,8 @@ describe('connexion remplacée (4000) et ticket refusé (429)', () => {
     const live = make();
     live.start();
     await flush();
-    sockets[0].open();
-    sockets[0].replace();
+    sockets[0]!.open();
+    sockets[0]!.replace();
     await vi.advanceTimersByTimeAsync(5 * 60_000);
     expect(tickets).toBe(1);
 
@@ -302,7 +302,7 @@ describe('connexion remplacée (4000) et ticket refusé (429)', () => {
     expect(tickets).toBe(2);
     await flush();
     expect(sockets).toHaveLength(2);
-    sockets[1].open();
+    sockets[1]!.open();
     expect(live.status).toBe('open');
     live.stop();
   });
@@ -311,7 +311,7 @@ describe('connexion remplacée (4000) et ticket refusé (429)', () => {
     const live = make();
     live.start();
     await flush();
-    sockets[0].open();
+    sockets[0]!.open();
     foreground?.();
     await flush();
     expect(tickets).toBe(1);
@@ -323,8 +323,8 @@ describe('connexion remplacée (4000) et ticket refusé (429)', () => {
     const live = make();
     live.start();
     await flush();
-    sockets[0].open();
-    sockets[0].drop();
+    sockets[0]!.open();
+    sockets[0]!.drop();
     await vi.advanceTimersByTimeAsync(1000);
     expect(tickets).toBe(2);
     live.stop();
@@ -382,15 +382,15 @@ describe('arrêt', () => {
     const live = make();
     live.start();
     await flush();
-    sockets[0].open();
+    sockets[0]!.open();
     live.stop();
-    expect(sockets[0].closed).toEqual([1000]);
+    expect(sockets[0]!.closed).toEqual([1000]);
     expect(live.status).toBe('stopped');
     expect(foreground).toBeNull();
-    sockets[0].drop();
+    sockets[0]!.drop();
     await vi.advanceTimersByTimeAsync(120_000);
     expect(tickets).toBe(1);
-    expect(sockets[0].sent).toEqual([]);
+    expect(sockets[0]!.sent).toEqual([]);
   });
 
   it('stop pendant une coupure annule la reconnexion et le polling', async () => {

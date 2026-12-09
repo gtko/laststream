@@ -249,7 +249,7 @@ describe('feuille de confirmation', () => {
     await flush();
     const cancel = document.querySelector('.dl-sheet-acts [data-dl-close]');
     expect(cancel).not.toBeNull();
-    const opts = vi.mocked(svc.planSeasonDownload).mock.calls[0][1] as { onProgress(d: number, t: number): void };
+    const opts = vi.mocked(svc.planSeasonDownload).mock.calls[0]![1] as { onProgress(d: number, t: number): void };
     opts.onProgress(2, 2);
     expect(document.querySelector('.dl-sheet-acts [data-dl-close]')).toBe(cancel);
     expect(document.querySelector('.dl-sheet-load')?.textContent).toContain('2 / 2');
@@ -264,7 +264,7 @@ describe('feuille de confirmation', () => {
     const { btn } = await mountSeason();
     btn!.click();
     await flush();
-    const opts = vi.mocked(svc.planSeasonDownload).mock.calls[0][1] as { signal: AbortSignal };
+    const opts = vi.mocked(svc.planSeasonDownload).mock.calls[0]![1] as { signal: AbortSignal };
     expect(opts.signal.aborted).toBe(false);
     (document.querySelector('.dl-sheet-acts [data-dl-close]') as HTMLButtonElement).click();
     await flush();

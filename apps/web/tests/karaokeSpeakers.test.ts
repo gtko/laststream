@@ -11,15 +11,15 @@ describe('speakers', () => {
   });
   it('noms en capitales : même couleur tout le film', () => {
     const s = speakerSlots(['MARC : Salut.', 'JEAN-PAUL: Bonjour Marc.', 'MARC: Ça va ?', 'Bon : on y va.']);
-    expect(Array.from(s[0])).toEqual([0, 0, 0]);
-    expect(Array.from(s[1])).toEqual([1, 1, 1]);
-    expect(Array.from(s[2])).toEqual([0, 0, 0, 0]);
-    expect(Array.from(s[3])).toEqual([0, 0, 0, 0, 0]);
+    expect(Array.from(s[0]!)).toEqual([0, 0, 0]);
+    expect(Array.from(s[1]!)).toEqual([1, 1, 1]);
+    expect(Array.from(s[2]!)).toEqual([0, 0, 0, 0]);
+    expect(Array.from(s[3]!)).toEqual([0, 0, 0, 0, 0]);
   });
   it('tirets avec noms', () => {
     const s = speakerSlots(['- LÉA : Viens ! - MARC : Non.', '- LÉA : Si.']);
-    expect(Array.from(s[0])).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 1]);
-    expect(Array.from(s[1])).toEqual([0, 0, 0, 0]);
+    expect(Array.from(s[0]!)).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 1]);
+    expect(Array.from(s[1]!)).toEqual([0, 0, 0, 0]);
   });
 });
 

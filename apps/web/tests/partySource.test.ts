@@ -200,7 +200,7 @@ describe('pont : source du salon, prêt et lancement', () => {
       t: 'source', fingerprint: { fileName: 'Film.2020.1080p.VF.mkv', size: 2_000_000_000, hash: null }, language: 'fr',
     });
     // L'écho du salon : la version est connue, pas de nouvel envoi.
-    sock.deliver({ t: 'source', fingerprint: sock.frames('source')[0].fingerprint, language: 'fr', by: 'Greg' });
+    sock.deliver({ t: 'source', fingerprint: sock.frames('source')[0]!.fingerprint, language: 'fr', by: 'Greg' });
     pb.viewReady(adapter(view()));
     expect(sock.frames('source')).toHaveLength(1);
     // Changement de source par l'hôte : un seul nouvel envoi.
@@ -208,7 +208,7 @@ describe('pont : source du salon, prêt et lancement', () => {
     pb.viewReady(adapter(other));
     pb.viewReady(adapter(other));
     expect(sock.frames('source')).toHaveLength(2);
-    expect(sock.frames('source')[1].fingerprint.fileName).toBe('Autre.720p.mkv');
+    expect(sock.frames('source')[1]!.fingerprint.fileName).toBe('Autre.720p.mkv');
   });
 
   it('non-hôte : n’envoie jamais de source', async () => {
@@ -223,7 +223,7 @@ describe('pont : source du salon, prêt et lancement', () => {
     pb.viewReady(adapter(view({ filename: 'https://exemple.test/Film.mkv' })));
     const frames = sock.frames('source');
     expect(frames).toHaveLength(1);
-    expect(frames[0].fingerprint.fileName).toBeNull();
+    expect(frames[0]!.fingerprint.fileName).toBeNull();
     expect(JSON.stringify(frames[0])).not.toMatch(/https?:|:\/\/|exemple/);
   });
 
@@ -253,7 +253,7 @@ describe('pont : source du salon, prêt et lancement', () => {
     const launcher = vi.fn(async (_req: unknown, _opts: unknown) => undefined);
     pb.launcher = launcher as any;
     await pb.launchRoom();
-    expect(launcher.mock.calls[0][1]).toMatchObject({ hostLabel: 'VF · 1080p' });
+    expect(launcher.mock.calls[0]![1]).toMatchObject({ hostLabel: 'VF · 1080p' });
   });
 
   it('salon d’attente : la langue « vo » (version originale) part au salon, pas « fr »', async () => {

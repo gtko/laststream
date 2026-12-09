@@ -146,12 +146,12 @@ describe('salons publics', () => {
     expect(req.path).toContain('profileId=');
     const cards = detail().querySelectorAll('.wp-card');
     expect(cards).toHaveLength(2);
-    expect(cards[0].textContent).toContain('Severance');
-    expect(cards[0].textContent).toContain('Hôte : alice · ouvert il y a');
-    expect(cards[0].textContent).toContain('3/20 participants');
-    expect(cards[0].textContent).toContain('Français');
-    expect(cards[0].querySelector('img')!.getAttribute('src')).toContain('/s.jpg');
-    expect(cards[1].textContent).toContain('Complet');
+    expect(cards[0]!.textContent).toContain('Severance');
+    expect(cards[0]!.textContent).toContain('Hôte : alice · ouvert il y a');
+    expect(cards[0]!.textContent).toContain('3/20 participants');
+    expect(cards[0]!.textContent).toContain('Français');
+    expect(cards[0]!.querySelector('img')!.getAttribute('src')).toContain('/s.jpg');
+    expect(cards[1]!.textContent).toContain('Complet');
     expect(detail().querySelector('[data-wp-more]')).not.toBeNull();
     (detail().querySelector('[data-wp-lang="en"]') as HTMLButtonElement).click();
     await tick(80);
@@ -186,7 +186,7 @@ describe('salons publics', () => {
     await tick(80);
     expect(calls.find((c) => c.path === '/party/r1/join')!.body).toEqual({ profileId: expect.any(String) });
     expect(FakeWebSocket.instances).toHaveLength(1);
-    expect(FakeWebSocket.instances[0].url).toBe('ws://localhost:7000/party/r1/ws?ticket=T');
+    expect(FakeWebSocket.instances[0]!.url).toBe('ws://localhost:7000/party/r1/ws?ticket=T');
     // La lecture est lancée avec la cible du salon et le choix « version de l'hôte ».
     expect(launcher).toHaveBeenCalledTimes(1);
     const [req, opts] = launcher.mock.calls[0] as any[];

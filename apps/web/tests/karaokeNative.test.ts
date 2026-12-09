@@ -14,7 +14,7 @@ describe('karaoké du lecteur natif', () => {
     expect(c.t.length).toBe(4);
     expect(c.t[0]).toBeGreaterThanOrEqual(0);
     expect(c.t[3]).toBeLessThanOrEqual(2);
-    expect(c.t[1]).toBeLessThanOrEqual(c.t[2]);
+    expect(c.t[1]).toBeLessThanOrEqual(c.t[2]!);
   });
 
   it('envoie seulement la plage des répliques nouvellement calées', () => {

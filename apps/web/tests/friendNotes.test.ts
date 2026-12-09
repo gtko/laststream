@@ -183,7 +183,7 @@ describe('ouverture', () => {
     await mount();
     click(byFn('open'));
     expect(launch).toHaveBeenCalledTimes(1);
-    const [req, , opts] = launch.mock.calls[0];
+    const [req, , opts] = launch.mock.calls[0]!;
     expect(req).toMatchObject({ type: 'tv', id: '77', season: 2, episode: 5 });
     expect(opts).toEqual({ resume: 'none', startAt: 754 });
   });

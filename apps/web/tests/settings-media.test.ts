@@ -61,8 +61,8 @@ describe('Ma médiathèque', () => {
     expect(Array.from(card().querySelectorAll('.ms-cat-h')).map((h) => h.textContent)).toEqual(
       ['Tes fichiers', 'Serveurs de médias', 'Stockage en ligne', 'Extensions et débrideurs', 'TV en direct']);
     // Navigateur : pas d'accès aux dossiers, la tuile l'explique au lieu de disparaître.
-    expect(tiles[0].getAttribute('aria-disabled')).toBe('true');
-    expect(tiles[0].textContent).toContain('app ordinateur');
+    expect(tiles[0]!.getAttribute('aria-disabled')).toBe('true');
+    expect(tiles[0]!.textContent).toContain('app ordinateur');
     // Une source prévue montre ce qu'elle fera au lieu d'ouvrir une connexion.
     click('[data-ms-add="gdrive"]');
     expect(card().querySelector('.ms-peek')?.textContent).toContain('Google Drive arrive bientôt.');

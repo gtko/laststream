@@ -184,10 +184,10 @@ describe('départ du salon d’attente (LAST-1615, L4)', () => {
     pb.controller = new PartyController(client as any, () => clock);
     const second = pb.launchRoom(null, { hold: true });
     client.sendBuffering.mockClear();
-    finish[0]();
+    finish[0]!();
     await first;
     expect(client.sendBuffering).not.toHaveBeenCalledWith(true, 0);
-    finish[1]();
+    finish[1]!();
     await second;
   });
 

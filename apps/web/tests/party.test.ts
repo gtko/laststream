@@ -134,37 +134,37 @@ describe('client du salon', () => {
     const { client, sockets, flush, timers } = setup();
     client.start();
     await flush();
-    sockets[0].open();
+    sockets[0]!.open();
     expect(client.status).toBe('open');
-    sockets[0].recv(welcome('bob', false));
+    sockets[0]!.recv(welcome('bob', false));
     expect(client.you).toEqual({ username: 'bob', host: false, muted: false });
     expect(client.participants).toHaveLength(2);
     expect(client.chat.map((l) => l.text)).toEqual(['hello']);
     expect(client.state).toMatchObject({ playing: false, pos: 0 });
     // Rafale de pings : le serveur est 5000 ms en avance, aller-retour de 40 ms.
     timers.advance(10);
-    const ping = sockets[0].sent.find((m) => m.t === 'ping');
+    const ping = sockets[0]!.sent.find((m) => m.t === 'ping');
     expect(ping).toBeTruthy();
     timers.advance(20);
-    sockets[0].recv({ t: 'pong', c: ping.c, s: ping.c + 20 + 5000 });
+    sockets[0]!.recv({ t: 'pong', c: ping.c, s: ping.c + 20 + 5000 });
     expect(client.clock.offset).toBeCloseTo(5000 + 20 - 15, 5); // s - (t0 + t1) / 2 avec t1 = 30
     expect(client.serverNow()).toBe(timers.now() + client.clock.offset);
   });
 
   it('applique state, media (changement d’épisode), chat sans doublon, réactions, muet, hôte', async () => {
     const { client, sockets, flush } = setup();
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
     const seen: string[] = [];
     client.on('state', (s) => seen.push('state:' + s.pos));
     client.on('media', (m) => seen.push('media:' + m.media.episode));
     client.on('react', (r) => seen.push('react:' + r.emoji));
-    sockets[0].recv({ t: 'state', state: { playing: true, pos: 12, at: 2000, rev: 2 }, serverTime: 2000 });
-    sockets[0].recv({ t: 'media', media: { type: 'series', tmdbId: 95396, season: 1, episode: 2 }, fingerprint: { fileName: 'E02.mkv' }, state: { playing: false, pos: 0, at: 3000 }, serverTime: 3000 });
-    sockets[0].recv({ t: 'chat', line: { id: 'm2', from: 'alice', text: 'yo', at: 2 } });
-    sockets[0].recv({ t: 'chat', line: { id: 'm2', from: 'alice', text: 'yo', at: 2 } });
-    sockets[0].recv({ t: 'react', user: 'alice', emoji: '🔥', at: 3 });
-    sockets[0].recv({ t: 'muted', user: 'bob', muted: true });
-    sockets[0].recv({ t: 'host', user: 'bob' });
+    sockets[0]!.recv({ t: 'state', state: { playing: true, pos: 12, at: 2000, rev: 2 }, serverTime: 2000 });
+    sockets[0]!.recv({ t: 'media', media: { type: 'series', tmdbId: 95396, season: 1, episode: 2 }, fingerprint: { fileName: 'E02.mkv' }, state: { playing: false, pos: 0, at: 3000 }, serverTime: 3000 });
+    sockets[0]!.recv({ t: 'chat', line: { id: 'm2', from: 'alice', text: 'yo', at: 2 } });
+    sockets[0]!.recv({ t: 'chat', line: { id: 'm2', from: 'alice', text: 'yo', at: 2 } });
+    sockets[0]!.recv({ t: 'react', user: 'alice', emoji: '🔥', at: 3 });
+    sockets[0]!.recv({ t: 'muted', user: 'bob', muted: true });
+    sockets[0]!.recv({ t: 'host', user: 'bob' });
     expect(seen).toContain('state:12');
     expect(seen).toContain('media:2');
     expect(seen).toContain('react:🔥');
@@ -176,8 +176,8 @@ describe('client du salon', () => {
 
   it('lecture partagée : tous envoient play, pause, seek ; seuls l’hôte envoie sync, episode, kick, mute ; tous écrivent, réagissent et signalent', async () => {
     const { client, sockets, flush } = setup();
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
-    const before = sockets[0].sent.length;
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
+    const before = sockets[0]!.sent.length;
     expect(client.control('play', 10)).toBe(true);
     expect(client.control('sync', 10)).toBe(false);
     expect(client.changeEpisode(1, 2)).toBe(false);
@@ -187,27 +187,27 @@ describe('client du salon', () => {
     expect(client.sendChat('   ')).toBe(false);
     expect(client.react('👍')).toBe(true);
     expect(client.report('m1', 'spam')).toBe(true);
-    expect(sockets[0].sent.slice(before)).toEqual([{ t: 'ctl', action: 'play', pos: 10 }, { t: 'chat', text: 'salut' }, { t: 'react', emoji: '👍' }, { t: 'report', messageId: 'm1', reason: 'spam' }]);
-    sockets[0].recv({ t: 'host', user: 'bob' });
+    expect(sockets[0]!.sent.slice(before)).toEqual([{ t: 'ctl', action: 'play', pos: 10 }, { t: 'chat', text: 'salut' }, { t: 'react', emoji: '👍' }, { t: 'report', messageId: 'm1', reason: 'spam' }]);
+    sockets[0]!.recv({ t: 'host', user: 'bob' });
     expect(client.control('sync', 61.23456)).toBe(true);
     expect(client.changeEpisode(1, 3, { fileName: 'x.mkv', size: null, hash: null })).toBe(true);
     expect(client.kick('alice')).toBe(true);
-    expect(sockets[0].sent.slice(-3)).toEqual([{ t: 'ctl', action: 'sync', pos: 61.235 }, { t: 'episode', season: 1, episode: 3, fingerprint: { fileName: 'x.mkv', size: null, hash: null } }, { t: 'kick', user: 'alice' }]);
+    expect(sockets[0]!.sent.slice(-3)).toEqual([{ t: 'ctl', action: 'sync', pos: 61.235 }, { t: 'episode', season: 1, episode: 3, fingerprint: { fileName: 'x.mkv', size: null, hash: null } }, { t: 'kick', user: 'alice' }]);
   });
 
   it('reconnexion automatique avec reprise : nouveau ticket, welcome, état et chat refaits', async () => {
     const { client, sockets, flush, timers, connects } = setup();
     const statuses: string[] = [];
     client.on('status', (s) => statuses.push(s));
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
-    sockets[0].drop(1006); // coupure réseau
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
+    sockets[0]!.drop(1006); // coupure réseau
     expect(client.status).toBe('reconnecting');
     expect(connects()).toBe(1);
     timers.advance(BACKOFF_MS[0] + 1);
     await flush();
     expect(connects()).toBe(2);
-    sockets[1].open();
-    sockets[1].recv(welcome('bob', false, { state: { playing: true, pos: 500, at: 9000 }, chat: [{ id: 'm9', from: 'alice', text: 'de retour', at: 9 }] }));
+    sockets[1]!.open();
+    sockets[1]!.recv(welcome('bob', false, { state: { playing: true, pos: 500, at: 9000 }, chat: [{ id: 'm9', from: 'alice', text: 'de retour', at: 9 }] }));
     expect(client.status).toBe('open');
     expect(client.resumes).toBe(1);
     expect(client.state).toMatchObject({ playing: true, pos: 500 });
@@ -228,7 +228,7 @@ describe('client du salon', () => {
     expect(n).toBe(1);
     for (let i = 0; i < BACKOFF_MS.length + 1; i++) {
       const wait = BACKOFF_MS[Math.min(i, BACKOFF_MS.length - 1)];
-      timers.advance(wait - 1);
+      timers.advance(wait! - 1);
       await flush();
       expect(n).toBe(1 + i); // pas encore
       timers.advance(2);
@@ -243,8 +243,8 @@ describe('client du salon', () => {
       const { client, sockets, flush, timers, connects } = setup();
       const ends: string[] = [];
       client.on('end', (r) => ends.push(r));
-      client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
-      sockets[0].drop(code);
+      client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
+      sockets[0]!.drop(code);
       timers.advance(60_000);
       await flush();
       expect(ends).toEqual([why]);
@@ -257,9 +257,9 @@ describe('client du salon', () => {
     const { client, sockets, flush, timers, connects } = setup();
     const ends: string[] = [];
     client.on('end', (r) => ends.push(r));
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
-    sockets[0].recv({ t: 'ended', reason: 'host_ended' });
-    sockets[0].drop(4000);
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
+    sockets[0]!.recv({ t: 'ended', reason: 'host_ended' });
+    sockets[0]!.drop(4000);
     timers.advance(60_000);
     expect(ends).toEqual(['ended']);
     expect(connects()).toBe(1);
@@ -267,10 +267,10 @@ describe('client du salon', () => {
 
   it('une connexion muette (pas de pong) est relancée', async () => {
     const { client, sockets, flush, timers, connects } = setup();
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
     timers.advance(1); // premier ping parti, aucune réponse
     timers.advance(PONG_TIMEOUT_MS + 1);
-    expect(sockets[0].closed).toBeDefined();
+    expect(sockets[0]!.closed).toBeDefined();
     expect(client.status).toBe('reconnecting');
     timers.advance(BACKOFF_MS[0] + 1);
     await flush();
@@ -279,9 +279,9 @@ describe('client du salon', () => {
 
   it('close() quitte sans reconnecter', async () => {
     const { client, sockets, flush, timers, connects } = setup();
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
     client.close();
-    sockets[0].drop(1000);
+    sockets[0]!.drop(1000);
     timers.advance(60_000);
     expect(connects()).toBe(1);
     expect(client.status).toBe('closed');
@@ -307,16 +307,16 @@ class FakePlayer implements PlayerLike {
 async function room(host: boolean, state = { playing: false, pos: 0, at: 0 }) {
   let now = 100_000;
   const s = setup(host ? 'alice' : 'bob', host, () => now);
-  s.client.start(); await s.flush(); s.sockets[0].open();
-  s.sockets[0].recv(welcome(host ? 'alice' : 'bob', host, { state }));
+  s.client.start(); await s.flush(); s.sockets[0]!.open();
+  s.sockets[0]!.recv(welcome(host ? 'alice' : 'bob', host, { state }));
   const ctl = new PartyController(s.client, () => now);
   // Horloge serveur = horloge locale + 0 (offset nul) : `at` en ms locales.
-  return { ...s, ctl, setNow: (n: number) => { now = n; }, getNow: () => now, sent: () => s.sockets[0].sent.filter((m) => m.t === 'ctl' || m.t === 'episode') };
+  return { ...s, ctl, setNow: (n: number) => { now = n; }, getNow: () => now, sent: () => s.sockets[0]!.sent.filter((m) => m.t === 'ctl' || m.t === 'episode') };
 }
 
 /** Le salon diffuse un état (écho de la commande d'un participant, ou changement d'un autre), daté de maintenant. */
 function broadcast(r: { sockets: FakeSocket[]; getNow: () => number }, state: { playing: boolean; pos: number; rev: number }, by = 'alice'): void {
-  r.sockets[0].recv({ t: 'state', state: { ...state, at: r.getNow() }, serverTime: r.getNow(), by });
+  r.sockets[0]!.recv({ t: 'state', state: { ...state, at: r.getNow() }, serverTime: r.getNow(), by });
 }
 
 describe('client : refus définitif à la reconnexion, horloge', () => {
@@ -336,9 +336,9 @@ describe('client : refus définitif à la reconnexion, horloge', () => {
     const flush = () => new Promise((r) => setTimeout(r, 0));
     const ends: string[] = [];
     client.on('end', (reason) => ends.push(reason));
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
     gone = true;
-    sockets[0].drop(1006);
+    sockets[0]!.drop(1006);
     timers.advance(1000); await flush();
     expect(client.status).toBe('closed');
     expect(ends).toEqual(['ended']);
@@ -375,7 +375,7 @@ describe('contrôleur : cas limites corrigés', () => {
     const p = new FakePlayer();
     p.paused_ = false; p.t = 10;
     r.ctl.tick(p);
-    r.sockets[0].drop(1006);
+    r.sockets[0]!.drop(1006);
     expect(r.client.status).toBe('reconnecting');
     p.paused_ = true; p.calls.length = 0;
     r.setNow(101_000); r.ctl.tick(p);
@@ -742,21 +742,21 @@ describe('client : attente de tampon', () => {
     const { client, sockets, flush } = setup();
     const seen: unknown[] = [];
     client.on('wait', (w) => seen.push(w));
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
     expect(client.waiting).toBeNull();
-    sockets[0].recv({ t: 'wait', who: ['alice'], since: 5000, maxMs: 45000, resumeAhead: 10 });
+    sockets[0]!.recv({ t: 'wait', who: ['alice'], since: 5000, maxMs: 45000, resumeAhead: 10 });
     expect(client.waiting).toEqual({ who: ['alice'], since: 5000, maxMs: 45000, resumeAhead: 10 });
-    sockets[0].recv({ t: 'wait', who: [], since: 5000, maxMs: 45000 });
+    sockets[0]!.recv({ t: 'wait', who: [], since: 5000, maxMs: 45000 });
     expect(client.waiting).toBeNull();
     expect(seen).toEqual([{ who: ['alice'], since: 5000, maxMs: 45000, resumeAhead: 10 }, null]);
   });
 
   it('sans resumeAhead dans la trame, l’avance de reprise par défaut est utilisée ; une trame mal formée ne casse rien', async () => {
     const { client, sockets, flush } = setup();
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
-    sockets[0].recv({ t: 'wait', who: ['alice', 4], since: 1, maxMs: 2 });
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
+    sockets[0]!.recv({ t: 'wait', who: ['alice', 4], since: 1, maxMs: 2 });
     expect(client.waiting).toEqual({ who: ['alice'], since: 1, maxMs: 2, resumeAhead: PARTY_RESUME_AHEAD_SEC });
-    sockets[0].recv({ t: 'wait', who: 'bob', since: 1, maxMs: 2 });
+    sockets[0]!.recv({ t: 'wait', who: 'bob', since: 1, maxMs: 2 });
     expect(client.waiting).toBeNull();
     expect(client.status).toBe('open');
   });
@@ -765,11 +765,11 @@ describe('client : attente de tampon', () => {
     const { client, sockets, flush } = setup();
     const seen: unknown[] = [];
     client.on('wait', (w) => seen.push(w));
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
-    sockets[0].recv({ t: 'wait', who: ['alice'], since: 1, maxMs: 2, resumeAhead: 10 });
-    sockets[0].recv(welcome('bob', false));
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
+    sockets[0]!.recv({ t: 'wait', who: ['alice'], since: 1, maxMs: 2, resumeAhead: 10 });
+    sockets[0]!.recv(welcome('bob', false));
     expect(client.waiting).toBeNull();
-    sockets[0].recv({ t: 'wait', who: ['alice'], since: 1, maxMs: 2, resumeAhead: 10 });
+    sockets[0]!.recv({ t: 'wait', who: ['alice'], since: 1, maxMs: 2, resumeAhead: 10 });
     client.close();
     expect(client.waiting).toBeNull();
     expect(seen).toEqual([expect.objectContaining({ who: ['alice'] }), null, expect.objectContaining({ who: ['alice'] }), null]);
@@ -778,12 +778,12 @@ describe('client : attente de tampon', () => {
   it('sendBuffering : envoie ready et ahead ramené à 0..600 ; hors ligne, rien ne part', async () => {
     const { client, sockets, flush } = setup();
     expect(client.sendBuffering(false, 3)).toBe(false);
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
     expect(client.sendBuffering(false, 3.5)).toBe(true);
     expect(client.sendBuffering(true, 9999)).toBe(true);
     expect(client.sendBuffering(true, -4)).toBe(true);
     expect(client.sendBuffering(true, Number.NaN)).toBe(true);
-    expect(sockets[0].sent.filter((m) => m.t === 'buf')).toEqual([
+    expect(sockets[0]!.sent.filter((m) => m.t === 'buf')).toEqual([
       { t: 'buf', ready: false, ahead: 3.5 }, { t: 'buf', ready: true, ahead: 600 }, { t: 'buf', ready: true, ahead: 0 }, { t: 'buf', ready: true, ahead: 0 },
     ]);
   });
@@ -792,10 +792,10 @@ describe('client : attente de tampon', () => {
 describe('client : chat et réactions', () => {
   it('sendChat : espaces retirés, 500 caractères au plus, message vide ignoré', async () => {
     const { client, sockets, flush } = setup();
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
     expect(client.sendChat('  ' + 'a'.repeat(600))).toBe(true);
     expect(client.sendChat(' \n ')).toBe(false);
-    const sent = sockets[0].sent.filter((m) => m.t === 'chat');
+    const sent = sockets[0]!.sent.filter((m) => m.t === 'chat');
     expect(sent).toHaveLength(1);
     expect(sent[0].text).toHaveLength(500);
     expect(sent[0].text.startsWith('aaaa')).toBe(true);
@@ -805,12 +805,12 @@ describe('client : chat et réactions', () => {
     const { client, sockets, flush } = setup();
     const seen: string[] = [];
     client.on('chat', (l) => seen.push(l.id));
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
     expect(seen).toEqual(['m1']);
-    sockets[0].recv({ t: 'chat', line: { id: 'm2', from: 'alice', text: 'yo', at: 2 } });
-    sockets[0].recv({ t: 'chat', line: { id: 'm2', from: 'alice', text: 'yo', at: 2 } });
+    sockets[0]!.recv({ t: 'chat', line: { id: 'm2', from: 'alice', text: 'yo', at: 2 } });
+    sockets[0]!.recv({ t: 'chat', line: { id: 'm2', from: 'alice', text: 'yo', at: 2 } });
     expect(seen).toEqual(['m1', 'm2']);
-    sockets[0].recv(welcome('bob', false, { chat: [{ id: 'm1', from: 'alice', text: 'hello', at: 1 }, { id: 'm2', from: 'alice', text: 'yo', at: 2 }, { id: 'm3', from: 'bob', text: 'ok', at: 3 }] }));
+    sockets[0]!.recv(welcome('bob', false, { chat: [{ id: 'm1', from: 'alice', text: 'hello', at: 1 }, { id: 'm2', from: 'alice', text: 'yo', at: 2 }, { id: 'm3', from: 'bob', text: 'ok', at: 3 }] }));
     expect(seen).toEqual(['m1', 'm2', 'm3']);
     expect(client.chat.map((l) => l.id)).toEqual(['m1', 'm2', 'm3']);
   });
@@ -818,23 +818,23 @@ describe('client : chat et réactions', () => {
   it('historique borné à CHAT_MEMORY_LINES (200) : les plus anciennes lignes partent', async () => {
     const { client, sockets, flush } = setup();
     expect(CHAT_MEMORY_LINES).toBe(200);
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
-    for (let i = 0; i < 250; i++) sockets[0].recv({ t: 'chat', line: { id: 'x' + i, from: 'alice', text: 't', at: i } });
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
+    for (let i = 0; i < 250; i++) sockets[0]!.recv({ t: 'chat', line: { id: 'x' + i, from: 'alice', text: 't', at: i } });
     expect(client.chat).toHaveLength(200);
-    expect(client.chat[0].id).toBe('x50');
+    expect(client.chat[0]!.id).toBe('x50');
     expect(client.chat.at(-1)?.id).toBe('x249');
-    sockets[0].recv(welcome('bob', false, { chat: Array.from({ length: 250 }, (_, i) => ({ id: 'y' + i, from: 'alice', text: 't', at: i })) }));
+    sockets[0]!.recv(welcome('bob', false, { chat: Array.from({ length: 250 }, (_, i) => ({ id: 'y' + i, from: 'alice', text: 't', at: i })) }));
     expect(client.chat).toHaveLength(200);
-    expect(client.chat[0].id).toBe('y50');
+    expect(client.chat[0]!.id).toBe('y50');
   });
 
   it('sendReact : emoji de la liste du salon seulement ; react reste un alias', async () => {
     const { client, sockets, flush } = setup();
-    client.start(); await flush(); sockets[0].open(); sockets[0].recv(welcome('bob', false));
+    client.start(); await flush(); sockets[0]!.open(); sockets[0]!.recv(welcome('bob', false));
     expect(client.sendReact('🔥')).toBe(true);
     expect(client.sendReact('💩')).toBe(false);
     expect(client.react('👍')).toBe(true);
-    expect(sockets[0].sent.filter((m) => m.t === 'react')).toEqual([{ t: 'react', emoji: '🔥' }, { t: 'react', emoji: '👍' }]);
+    expect(sockets[0]!.sent.filter((m) => m.t === 'react')).toEqual([{ t: 'react', emoji: '🔥' }, { t: 'react', emoji: '👍' }]);
   });
 });
 
@@ -867,14 +867,14 @@ describe('contrôleur : attente de tampon, pause et reprise sans écho', () => {
     r.ctl.tick(p);
     expect(r.sent()).toEqual([]);
     r.setNow(100_200);
-    r.sockets[0].recv({ t: 'wait', who: ['bob'], since: 100_200, maxMs: PARTY_WAIT_MAX_MS, resumeAhead: PARTY_RESUME_AHEAD_SEC });
+    r.sockets[0]!.recv({ t: 'wait', who: ['bob'], since: 100_200, maxMs: PARTY_WAIT_MAX_MS, resumeAhead: PARTY_RESUME_AHEAD_SEC });
     broadcast(r, { playing: false, pos: 100, rev: 2 }, 'alice');
     r.setNow(100_600); r.ctl.tick(p);
     r.setNow(101_200); r.ctl.tick(p);
     expect(p.paused_).toBe(true);
     expect(p.calls).toEqual(['pause']);
     r.setNow(101_800);
-    r.sockets[0].recv({ t: 'wait', who: [], since: 100_200, maxMs: PARTY_WAIT_MAX_MS });
+    r.sockets[0]!.recv({ t: 'wait', who: [], since: 100_200, maxMs: PARTY_WAIT_MAX_MS });
     broadcast(r, { playing: true, pos: 100, rev: 3 }, 'alice');
     r.ctl.tick(p);
     expect(p.calls).toEqual(['pause', 'play']);
@@ -901,7 +901,7 @@ describe('contrôleur : attente de tampon, pause et reprise sans écho', () => {
     p.paused_ = false; p.t = 100;
     r.ctl.tick(p);
     r.setNow(100_200);
-    r.sockets[0].recv({ t: 'wait', who: ['alice'], since: 100_200, maxMs: PARTY_WAIT_MAX_MS, resumeAhead: PARTY_RESUME_AHEAD_SEC });
+    r.sockets[0]!.recv({ t: 'wait', who: ['alice'], since: 100_200, maxMs: PARTY_WAIT_MAX_MS, resumeAhead: PARTY_RESUME_AHEAD_SEC });
     broadcast(r, { playing: false, pos: 100, rev: 2 }, 'alice');
     r.setNow(100_600); r.ctl.tick(p);
     r.setNow(101_200); r.ctl.tick(p);
@@ -938,8 +938,8 @@ describe('client : TURN du welcome', () => {
     const { client, sockets, flush } = setup(host ? 'alice' : 'bob', host);
     client.start();
     await flush();
-    sockets[0].open();
-    sockets[0].recv(welcome(host ? 'alice' : 'bob', host, over));
+    sockets[0]!.open();
+    sockets[0]!.recv(welcome(host ? 'alice' : 'bob', host, over));
     return sockets[0];
   }
 
@@ -969,9 +969,9 @@ describe('client : TURN du welcome', () => {
 
   it('welcome sans TURN, ou avec un TURN invalide, ne retire pas le TURN déjà reçu', async () => {
     const socket = await receive(false, { turn: TURN });
-    socket.recv(welcome('bob', false));
+    socket!.recv(welcome('bob', false));
     expect(relayTurn).toEqual(TURN);
-    socket.recv(welcome('bob', false, { turn: { urls: [], username: 'x', credential: 'y' } }));
+    socket!.recv(welcome('bob', false, { turn: { urls: [], username: 'x', credential: 'y' } }));
     expect(relayTurn).toEqual(TURN);
   });
 });

@@ -36,9 +36,9 @@ describe('parseM3u : Freebox', () => {
   it('regroupe les variantes d’une chaîne et garde le numéro de la box', () => {
     const list = parseM3u(FREEBOX, { list: 'box', freebox: true });
     expect(list.map((c) => [c.num, c.name])).toEqual([[2, 'France 2'], [15, 'BFM TV'], [311, 'Ma Chaîne Box']]);
-    expect(list[0].qualities.map((q) => q.key).sort()).toEqual(['auto', 'hd', 'low', 'standard']);
-    expect(list[0].local).toBe(true);
-    expect(list[0].id).toBe('box:2-france2');
+    expect(list[0]!.qualities.map((q) => q.key).sort()).toEqual(['auto', 'hd', 'low', 'standard']);
+    expect(list[0]!.local).toBe(true);
+    expect(list[0]!.id).toBe('box:2-france2');
   });
 
   it('nettoie le titre : numéro, nom, qualité, suffixe HD', () => {
@@ -49,10 +49,10 @@ describe('parseM3u : Freebox', () => {
 
   it('choisit HD par défaut, sinon auto, sinon ce qui existe', () => {
     const [fr2, bfm, own] = parseM3u(FREEBOX, { freebox: true });
-    expect(pickQuality(fr2)?.key).toBe('hd');
-    expect(pickQuality(bfm)?.key).toBe('auto');
-    expect(pickQuality(own, 'standard')?.key).toBe('auto');
-    expect(pickQuality(fr2, 'low')?.key).toBe('low');
+    expect(pickQuality(fr2!)?.key).toBe('hd');
+    expect(pickQuality(bfm!)?.key).toBe('auto');
+    expect(pickQuality(own!, 'standard')?.key).toBe('auto');
+    expect(pickQuality(fr2!, 'low')?.key).toBe('low');
     expect(pickQuality({ qualities: [] })).toBeNull();
   });
 });
@@ -89,9 +89,9 @@ describe('fusion avec le catalogue', () => {
     const box = parseM3u(FREEBOX, { freebox: true });
     const matched = mergeBox(cat, box);
     expect(Array.from(matched).sort()).toEqual(['box:15-bfmtv', 'box:2-france2']);
-    expect(cat[0].box).toMatchObject({ num: 2, quality: 'hd' });
-    expect((cat[0].box as { url: string }).url).toContain('flavour=hd');
-    expect(cat[2].box).toBeUndefined();
+    expect(cat[0]!.box).toMatchObject({ num: 2, quality: 'hd' });
+    expect((cat[0]!.box as { url: string }).url).toContain('flavour=hd');
+    expect(cat[2]!.box).toBeUndefined();
   });
 
   it('les chaînes inconnues du catalogue deviennent des chaînes « Box » avec leur numéro', () => {
@@ -185,8 +185,8 @@ describe('synchronisation avec le compte', () => {
   it('reprend les chaînes déjà lues quand l’adresse n’a pas changé', () => {
     const chans = parseM3u(IPTV, { list: 'r1' });
     const merged = mergeRemote([{ ...wire, at: 5, channels: chans, synced: true }], [wire]);
-    expect(merged[0].channels).toBe(chans);
-    expect(merged[0].at).toBe(5);
+    expect(merged[0]!.channels).toBe(chans);
+    expect(merged[0]!.at).toBe(5);
   });
   it('n’envoie que les listes synchronisées avec adresse (jamais fichier ni Freebox propre à l’appareil)', () => {
     const lists: BoxList[] = [
@@ -195,7 +195,7 @@ describe('synchronisation avec le compte', () => {
       { id: 'f', name: 'F', kind: 'file', url: '', guideUrl: '', enabled: true, at: 1, channels: [], synced: true },
     ];
     expect(toWire(lists).map((w) => w.id)).toEqual(['r1']);
-    expect(Object.keys(toWire(lists)[0]).sort()).toEqual(['enabled', 'guideUrl', 'id', 'kind', 'name', 'url']);
+    expect(Object.keys(toWire(lists)[0]!).sort()).toEqual(['enabled', 'guideUrl', 'id', 'kind', 'name', 'url']);
   });
   it('réconciliation : rien côté compte → envoi si l’appareil en a ; sinon le compte remplace', () => {
     expect(reconcileTvSources(null)).toBe('none');
@@ -240,8 +240,8 @@ describe('guide XMLTV', () => {
     const g = await parseXmltv([XML], NOW, NOW + 86400);
     const m = matchGuide(targets, g);
     expect(Object.keys(m).sort()).toEqual(['pl1:7-canaltest', 'pl1:x-sportun']);
-    expect(m['pl1:7-canaltest'].map((t) => t[2])).toEqual(['Film & Co', 'Suite']);
-    expect(m['pl1:x-sportun'][0][2]).toBe('Match');
+    expect(m['pl1:7-canaltest']!.map((t) => t[2])).toEqual(['Film & Co', 'Suite']);
+    expect(m['pl1:x-sportun']![0]![2]).toBe('Match');
   });
 
   it('décompresse un .xml.gz', async () => {

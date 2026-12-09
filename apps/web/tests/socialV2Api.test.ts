@@ -85,11 +85,11 @@ describe('endpoints /user/social', () => {
     reply = () => json({ pid: 'me', handle: { name: 'Greg', tag: 'A7K2', full: 'Greg#A7K2' }, status: 'online', avatarColor: '#111' });
     const me = await api.getMe();
     expect(me.pid).toBe('me');
-    expect(sent[0].method).toBe('GET');
-    expect(sent[0].url).toBe('http://localhost:7000/user/social/me');
-    expect(sent[0].headers.authorization).toBe('Bearer sess-token');
-    expect(sent[0].headers['x-profile-token']).toBe('prof-token');
-    expect(sent[0].headers['x-profile-id']).toBe('p1');
+    expect(sent[0]!.method).toBe('GET');
+    expect(sent[0]!.url).toBe('http://localhost:7000/user/social/me');
+    expect(sent[0]!.headers.authorization).toBe('Bearer sess-token');
+    expect(sent[0]!.headers['x-profile-token']).toBe('prof-token');
+    expect(sent[0]!.headers['x-profile-id']).toBe('p1');
   });
 
   it('n’envoie pas de jeton de profil si le profil n’en a pas, mais envoie toujours X-Profile-Id', async () => {
@@ -97,8 +97,8 @@ describe('endpoints /user/social', () => {
     try {
       reply = () => json({ friends: [], household: [], incoming: [], outgoing: [] });
       await api.getFriends();
-      expect(sent[0].headers['x-profile-token']).toBeUndefined();
-      expect(sent[0].headers['x-profile-id']).toBe('p2');
+      expect(sent[0]!.headers['x-profile-token']).toBeUndefined();
+      expect(sent[0]!.headers['x-profile-id']).toBe('p2');
     } finally {
       auth.profile = { id: 'p1', name: 'Greg' } as any;
     }
@@ -121,8 +121,8 @@ describe('endpoints /user/social', () => {
     try {
       reply = () => json({ wsPath: '/user/social/live?ticket=T' });
       await api.createLiveTicket();
-      expect(sent[0].headers['x-profile-id']).toBe('p2');
-      expect(sent[0].headers['x-profile-token']).toBeUndefined();
+      expect(sent[0]!.headers['x-profile-id']).toBe('p2');
+      expect(sent[0]!.headers['x-profile-token']).toBeUndefined();
     } finally {
       auth.profile = { id: 'p1', name: 'Greg' } as any;
     }
@@ -182,11 +182,11 @@ describe('endpoints /user/social', () => {
     expect(sent[0]).toMatchObject({ method: 'GET', url: 'http://localhost:7000/user/social/friends/p9/library' });
 
     await api.getFriendHistory('p9');
-    expect(sent[1].url).toBe('http://localhost:7000/user/social/friends/p9/history?limit=20');
+    expect(sent[1]!.url).toBe('http://localhost:7000/user/social/friends/p9/history?limit=20');
     await api.getFriendHistory('p9', 500);
-    expect(sent[2].url).toBe('http://localhost:7000/user/social/friends/p9/history?limit=50');
+    expect(sent[2]!.url).toBe('http://localhost:7000/user/social/friends/p9/history?limit=50');
     await api.getFriendHistory('p9', 0);
-    expect(sent[3].url).toBe('http://localhost:7000/user/social/friends/p9/history?limit=1');
+    expect(sent[3]!.url).toBe('http://localhost:7000/user/social/friends/p9/history?limit=1');
   });
 
   it('présence : PUT avec ou sans lecture, DELETE à la déconnexion', async () => {
@@ -196,10 +196,10 @@ describe('endpoints /user/social', () => {
     expect(sent[0]).toMatchObject({ method: 'PUT', url: 'http://localhost:7000/user/social/presence', body: { watching } });
 
     await api.putPresence(null);
-    expect(sent[1].body).toEqual({ watching: null });
+    expect(sent[1]!.body).toEqual({ watching: null });
 
     await api.putPresence();
-    expect(sent[2].body).toEqual({});
+    expect(sent[2]!.body).toEqual({});
 
     await api.deletePresence();
     expect(sent[3]).toMatchObject({ method: 'DELETE', url: 'http://localhost:7000/user/social/presence' });
@@ -208,19 +208,19 @@ describe('endpoints /user/social', () => {
   it('conversations, messages : pagination et envoi', async () => {
     reply = () => json({ conversations: [] });
     await api.getConversations();
-    expect(sent[0].url).toBe('http://localhost:7000/user/social/conversations');
+    expect(sent[0]!.url).toBe('http://localhost:7000/user/social/conversations');
 
     reply = () => json({ messages: [] });
     await api.getMessages('p9', { before: 123, limit: 10 });
-    expect(sent[1].url).toBe('http://localhost:7000/user/social/messages/p9?before=123&limit=10');
+    expect(sent[1]!.url).toBe('http://localhost:7000/user/social/messages/p9?before=123&limit=10');
     await api.getMessages('p9');
-    expect(sent[2].url).toBe('http://localhost:7000/user/social/messages/p9');
+    expect(sent[2]!.url).toBe('http://localhost:7000/user/social/messages/p9');
 
     reply = () => json({ message: { id: 'm1' } }, 201);
     await api.sendMessage('p9', 'salut');
     expect(sent[3]).toMatchObject({ method: 'POST', url: 'http://localhost:7000/user/social/messages/p9', body: { body: 'salut' } });
     await api.sendMessage('p9', 'regarde', { type: 'movie', tmdbId: 603, pos: 12 });
-    expect(sent[4].body).toEqual({ body: 'regarde', context: { type: 'movie', tmdbId: 603, pos: 12 } });
+    expect(sent[4]!.body).toEqual({ body: 'regarde', context: { type: 'movie', tmdbId: 603, pos: 12 } });
 
     reply = () => new Response(null, { status: 204 });
     await api.markMessagesRead('p9');
@@ -230,9 +230,9 @@ describe('endpoints /user/social', () => {
   it('notes : liste filtrée, création sans champ vide, suppression', async () => {
     reply = () => json({ notes: [] });
     await api.getNotes({ type: 'movie', tmdbId: 603 });
-    expect(sent[0].url).toBe('http://localhost:7000/user/social/notes?type=movie&tmdbId=603');
+    expect(sent[0]!.url).toBe('http://localhost:7000/user/social/notes?type=movie&tmdbId=603');
     await api.getNotes({ type: 'series', tmdbId: 1399, season: 1, episode: 2 });
-    expect(sent[1].url).toBe('http://localhost:7000/user/social/notes?type=series&tmdbId=1399&season=1&episode=2');
+    expect(sent[1]!.url).toBe('http://localhost:7000/user/social/notes?type=series&tmdbId=1399&season=1&episode=2');
 
     reply = () => json({ note: { id: 'n1' } }, 201);
     await api.postNote({ type: 'movie', tmdbId: 603, pos: 12.5, kind: 'emoji', body: '😀' });
@@ -240,7 +240,7 @@ describe('endpoints /user/social', () => {
       method: 'POST', url: 'http://localhost:7000/user/social/notes',
       body: { type: 'movie', tmdbId: 603, pos: 12.5, kind: 'emoji', body: '😀' },
     });
-    expect(Object.keys(sent[2].body)).not.toContain('season');
+    expect(Object.keys(sent[2]!.body)).not.toContain('season');
 
     reply = () => new Response(null, { status: 204 });
     await api.deleteNote('n1');
@@ -253,7 +253,7 @@ describe('endpoints /user/social', () => {
     expect(sent[0]).toMatchObject({
       method: 'PATCH', url: 'http://localhost:7000/user/social/notes/n1', body: { kind: 'emoji', body: '🔥' },
     });
-    expect(Object.keys(sent[0].body).sort()).toEqual(['body', 'kind']);
+    expect(Object.keys(sent[0]!.body).sort()).toEqual(['body', 'kind']);
 
     await api.updateNote('a/b c', { kind: 'text', body: 'corrigé' });
     expect(sent[1]).toMatchObject({

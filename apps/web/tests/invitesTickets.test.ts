@@ -92,24 +92,24 @@ describe('billets de parrainage', () => {
     const t = tickets();
     expect(t).toHaveLength(4);
     expect(t.map((b) => b.className.match(/tk-is-(\w+)/)![1])).toEqual(['free', 'sent', 'used', 'free']);
-    expect(t[0].textContent).toContain('Billet N° 1039');
-    expect(t[0].textContent).toContain('Offrir ce billet');
-    expect(t[1].textContent).toContain('Billet N° 1040');
-    expect(t[1].textContent).toContain('Envoyé · expire dans 9 j');
-    expect(t[2].textContent).toContain('Billet N° 1041');
-    expect(t[2].textContent).toContain('Validé');
-    expect(t[2].textContent).toContain('Noé');
-    expect(t[3].textContent).toContain('Billet N° 1042');
+    expect(t[0]!.textContent).toContain('Billet N° 1039');
+    expect(t[0]!.textContent).toContain('Offrir ce billet');
+    expect(t[1]!.textContent).toContain('Billet N° 1040');
+    expect(t[1]!.textContent).toContain('Envoyé · expire dans 9 j');
+    expect(t[2]!.textContent).toContain('Billet N° 1041');
+    expect(t[2]!.textContent).toContain('Validé');
+    expect(t[2]!.textContent).toContain('Noé');
+    expect(t[3]!.textContent).toContain('Billet N° 1042');
   });
 
   it('sélectionner un billet libre ouvre le composeur ; un billet validé montre le nom du filleul', async () => {
     await mod.refreshInvites();
-    click(tickets()[3]);
+    click(tickets()[3]!);
     await tick(10);
-    expect(tickets()[3].getAttribute('aria-pressed')).toBe('true');
+    expect(tickets()[3]!.getAttribute('aria-pressed')).toBe('true');
     expect($('#tk-compose-t')!.textContent).toContain('1042');
     expect(msgField()).not.toBeNull();
-    click(tickets()[2]);
+    click(tickets()[2]!);
     await tick(10);
     expect(msgField()).toBeNull();
     expect($('.tk-panel-used')!.textContent).toContain('Noé a validé ce billet');
@@ -117,7 +117,7 @@ describe('billets de parrainage', () => {
 
   it('mot : compteur, 280 caractères au plus, enregistré quand le champ perd le focus', async () => {
     await mod.refreshInvites();
-    click(tickets()[0]);
+    click(tickets()[0]!);
     await tick(10);
     const field = msgField()!;
     typeInto(field, 'x'.repeat(300));
@@ -126,13 +126,13 @@ describe('billets de parrainage', () => {
     field.dispatchEvent(new Event('change', { bubbles: true }));
     await tick();
     expect(puts()).toHaveLength(1);
-    expect(puts()[0].body.message).toHaveLength(280);
-    expect(puts()[0].body.picks).toEqual([]);
+    expect(puts()[0]!.body.message).toHaveLength(280);
+    expect(puts()[0]!.body.picks).toEqual([]);
   });
 
   it('coups de cœur : 3 au plus, le 4e est refusé sans appel ; chaque choix enregistre {message, picks}', async () => {
     await mod.refreshInvites();
-    click(tickets()[0]);
+    click(tickets()[0]!);
     await tick(10);
     typeInto(msgField()!, 'Tu vas adorer.');
     expect(document.querySelectorAll('#detail [data-tk-pick]')).toHaveLength(4);
@@ -163,7 +163,7 @@ describe('billets de parrainage', () => {
 
   it('copier : le mot est enregistré avant le lien, puis le billet passe à « envoyé » (API existante)', async () => {
     await mod.refreshInvites();
-    click(tickets()[0]);
+    click(tickets()[0]!);
     await tick(10);
     typeInto(msgField()!, 'Bienvenue !');
     click($('[data-tk-copy]'));
@@ -172,22 +172,22 @@ describe('billets de parrainage', () => {
     const sentIdx = calls.findIndex((c) => c.path === '/user/invites/i1/sent');
     expect(putIdx).toBeGreaterThanOrEqual(0);
     expect(sentIdx).toBeGreaterThan(putIdx);
-    expect(calls[sentIdx].body).toEqual({ sent: true });
+    expect(calls[sentIdx]!.body).toEqual({ sent: true });
     expect((navigator.clipboard.writeText as any).mock.calls[0][0]).toMatch(/\/\?invite=FreeCode1$/);
-    expect(tickets()[0].className).toContain('tk-is-sent');
+    expect(tickets()[0]!.className).toContain('tk-is-sent');
     expect($('[data-tk-copy]')!.textContent).toBe('Copier à nouveau');
     expect($('[data-tk-revoke]')!.textContent).toBe('Annuler le billet');
   });
 
   it('billet envoyé : « Annuler le billet » révoque le lien et rend le billet libre', async () => {
     await mod.refreshInvites();
-    click(tickets()[1]);
+    click(tickets()[1]!);
     await tick(10);
     expect($('.tk-panel-sent')!.textContent).toContain('Le lien expire dans 9 j');
     click($('[data-tk-revoke]'));
     await tick(80);
     expect(calls.some((c) => c.method === 'DELETE' && c.path === '/user/invites/i2')).toBe(true);
-    expect(tickets()[1].className).toContain('tk-is-free');
+    expect(tickets()[1]!.className).toContain('tk-is-free');
     expect(msgField()).not.toBeNull();
   });
 
@@ -225,7 +225,7 @@ describe('composeur : seules les affiches acceptées par le serveur', () => {
     ],
     async () => {
       await mod.refreshInvites();
-      click(tickets()[0]);
+      click(tickets()[0]!);
       expect(document.querySelector('#detail [data-tk-pick="movie:880001"]')).toBeNull();
       expect(document.querySelector('#detail [data-tk-pick="series:880002"]')).toBeNull();
       expect(document.querySelector('#detail [data-tk-pick="movie:550"]')).not.toBeNull();
@@ -236,7 +236,7 @@ describe('composeur : seules les affiches acceptées par le serveur', () => {
     [{ id: 880003, type: 'tv', title: 'Metahub', poster: 'https://images.metahub.space/poster/small/tt0944947/img', addedAt: 1 }],
     async () => {
       await mod.refreshInvites();
-      click(tickets()[0]);
+      click(tickets()[0]!);
       const pick = document.querySelector<HTMLElement>('#detail [data-tk-pick="series:880003"]');
       expect(pick).not.toBeNull();
       expect(pick!.querySelector('img')!.getAttribute('src')).toBe('https://images.metahub.space/poster/small/tt0944947/img');

@@ -95,8 +95,8 @@ describe('salon d’attente : Ma source', () => {
     expect(checked()).toEqual(['VF · 1080p']);
     expect(lobby()!.querySelector('.pl-src')!.textContent).toContain('Ma source');
     await vi.waitFor(() => expect(lobby()!.querySelector('.pl-src-status')!.textContent).toBe('2 sources trouvées'));
-    expect(radios()[1].textContent).toContain('Autre langue que le salon');
-    expect(radios()[1].textContent).toContain('En cache');
+    expect(radios()[1]!.textContent).toContain('Autre langue que le salon');
+    expect(radios()[1]!.textContent).toContain('En cache');
     expect(c.sendReady).toHaveBeenLastCalledWith(true, 'VF · 1080p');
   });
 
@@ -126,7 +126,7 @@ describe('salon d’attente : Ma source', () => {
     mocks.loadSources.mockResolvedValue(loadedOf([FR_1080, EN_720]));
     const c = fakeClient(false);
     await open(c);
-    radios()[1].click();
+    radios()[1]!.click();
     await vi.waitFor(() => expect(checked()).toEqual(['VO EN · 720p']));
     await vi.waitFor(() => expect(c.sendReady).toHaveBeenLastCalledWith(true, 'VO EN · 720p'));
     c.sendReady.mockClear();
@@ -165,12 +165,12 @@ describe('salon d’attente : Ma source', () => {
     const c = fakeClient(false);
     const launchRoom = vi.spyOn(partyBridge, 'launchRoom').mockResolvedValue(undefined);
     await open(c);
-    radios()[1].click();
+    radios()[1]!.click();
     await vi.waitFor(() => expect(checked()).toEqual(['VO EN · 720p']));
     c.state = { playing: true, pos: 0, at: 0, rev: 2 };
     c.emit('state', c.state);
     expect(launchRoom).toHaveBeenCalledTimes(1);
-    const choice = launchRoom.mock.calls[0][0]!;
+    const choice = launchRoom.mock.calls[0]![0]!;
     expect(choice.view.info?.languages).toContain('en');
     expect(choice.loaded).toBe(loaded);
     expect(mocks.loadSources).toHaveBeenCalledTimes(1);
@@ -180,7 +180,7 @@ describe('salon d’attente : Ma source', () => {
     mocks.loadSources.mockResolvedValue(loadedOf([FR_1080, EN_720]));
     const c = fakeClient(true);
     await open(c);
-    radios()[1].click();
+    radios()[1]!.click();
     await vi.waitFor(() => expect(c.sendSource).toHaveBeenCalledTimes(1));
     const [fp, lang] = c.sendSource.mock.calls[0];
     expect(lang).toBe('en');
@@ -194,7 +194,7 @@ describe('salon d’attente : Ma source', () => {
     const c = fakeClient(true);
     await open(c);
     expect(labels()).toEqual(['VF · 1080p', 'VF · 1080p']);
-    radios()[1].click();
+    radios()[1]!.click();
     await vi.waitFor(() => expect(c.sendSource).toHaveBeenCalledTimes(1));
   });
 
@@ -213,14 +213,14 @@ describe('salon d’attente : Ma source', () => {
     const c = fakeClient(false);
     await open(c);
     const first = radios()[0];
-    expect(first.tabIndex).toBe(0);
-    expect(radios()[1].tabIndex).toBe(-1);
-    first.focus();
-    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(first!.tabIndex).toBe(0);
+    expect(radios()[1]!.tabIndex).toBe(-1);
+    first!.focus();
+    first!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     await vi.waitFor(() => expect(checked()).toEqual(['VF · 720p']));
     // La ligne choisie garde sa place : le focus reste dessus.
     await vi.waitFor(() => expect(document.activeElement).toBe(radios()[1]));
-    expect(radios()[1].tabIndex).toBe(0);
+    expect(radios()[1]!.tabIndex).toBe(0);
     expect(labels()).toEqual(['VF · 1080p', 'VF · 720p', 'VO EN · 720p']);
     // Une flèche de plus atteint la 3e ligne (elle ne revient pas sur la première).
     (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -236,7 +236,7 @@ describe('salon d’attente : Ma source', () => {
   it('la ligne cliquée ne change pas de position (LAST-1615)', async () => {
     mocks.loadSources.mockResolvedValue(loadedOf([FR_1080, FR_720, EN_720]));
     await open(fakeClient(false));
-    radios()[2].click();
+    radios()[2]!.click();
     await vi.waitFor(() => expect(checked()).toEqual(['VO EN · 720p']));
     expect(labels()).toEqual(['VF · 1080p', 'VF · 720p', 'VO EN · 720p']);
   });
@@ -278,7 +278,7 @@ describe('salon d’attente : départ synchronisé (LAST-1615)', () => {
     c.emit('countdown', null);
     c.emit('state', c.state);
     expect(launchRoom).toHaveBeenCalledTimes(1);
-    expect(launchRoom.mock.calls[0][1]).toEqual({ hold: true });
+    expect(launchRoom.mock.calls[0]![1]).toEqual({ hold: true });
   });
 
   it('countdown null sans state (un participant a envoyé buf false avant l’alarme) : le départ a lieu quand même, avec retenue', async () => {
@@ -289,7 +289,7 @@ describe('salon d’attente : départ synchronisé (LAST-1615)', () => {
     c.countdownAt = null;
     c.emit('countdown', null);
     expect(launchRoom).toHaveBeenCalledTimes(1);
-    expect(launchRoom.mock.calls[0][1]).toEqual({ hold: true });
+    expect(launchRoom.mock.calls[0]![1]).toEqual({ hold: true });
   });
 
   it('compte à rebours annulé par l’hôte avant l’échéance : rien ne part', async () => {
@@ -310,7 +310,7 @@ describe('salon d’attente : départ synchronisé (LAST-1615)', () => {
     partyBridge.client = c;
     await mod.openLobby('r1');
     expect(launchRoom).toHaveBeenCalledTimes(1);
-    expect(launchRoom.mock.calls[0][1]).toEqual({ hold: false });
+    expect(launchRoom.mock.calls[0]![1]).toEqual({ hold: false });
   });
 });
 
@@ -324,7 +324,7 @@ describe('salon d’attente : critères de la source (LAST-1615)', () => {
     c.state = { playing: true, pos: 0, at: 0, rev: 2 };
     c.emit('state', c.state);
     expect(launchRoom).toHaveBeenCalledTimes(1);
-    expect(launchRoom.mock.calls[0][0]).toBeNull();
+    expect(launchRoom.mock.calls[0]![0]).toBeNull();
   });
 
   it('navigateur : une source qui ne passe pas n’est jamais présélectionnée d’office', async () => {
@@ -339,7 +339,7 @@ describe('salon d’attente : critères de la source (LAST-1615)', () => {
     await open(fakeClient(false));
     clickLabel('VF · 1080p');
     await vi.waitFor(() => expect(checked()).toEqual(['VF · 1080p']));
-    expect(radios()[0].textContent).toContain('Son DTS / TrueHD');
+    expect(radios()[0]!.textContent).toContain('Son DTS / TrueHD');
   });
 
   it('navigateur : si aucune source ne passe, la liste entière sert de repli', async () => {
@@ -385,8 +385,8 @@ describe('salon d’attente : envois au salon (LAST-1615)', () => {
     mocks.loadSources.mockResolvedValue(loadedOf([FR_1080, FR_720, EN_720]));
     await open(fakeClient(false));
     const first = radios()[0];
-    first.focus();
-    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, repeat: true }));
+    first!.focus();
+    first!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, repeat: true }));
     await new Promise((r) => setTimeout(r, 60));
     expect(checked()).toEqual(['VF · 1080p']);
   });

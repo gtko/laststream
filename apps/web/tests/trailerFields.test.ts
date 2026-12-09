@@ -20,7 +20,7 @@ describe('trailerFields : repli des bandes-annonces', () => {
   it('garde toutes les candidates dans l\'ordre, la première devient trailer', () => {
     const f = trailerFields([yt('a', 'Official Trailer'), yt('b', 'Trailer 2')]);
     expect(f.trailers.length).toBe(2);
-    expect(f.trailer).toBe(f.trailers[0].key);
+    expect(f.trailer).toBe(f.trailers[0]!.key);
   });
 
   it('écarte les vidéos mémorisées en échec', () => {

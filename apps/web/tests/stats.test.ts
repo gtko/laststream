@@ -58,8 +58,8 @@ describe('mois et jours', () => {
   it('lastMonths donne 12 mois, du plus ancien au plus récent', () => {
     const months = lastMonths(NOW);
     expect(months).toHaveLength(12);
-    expect(months[0].key).toBe('2025-11');
-    expect(months[11].key).toBe('2026-10');
+    expect(months[0]!.key).toBe('2025-11');
+    expect(months[11]!.key).toBe('2026-10');
   });
 
   it('range chaque titre dans le mois de sa dernière lecture ; un mois trop ancien sort de la fenêtre', () => {
@@ -155,7 +155,7 @@ describe('genres, décennies, personnes', () => {
     expect(s.people).toHaveLength(10);
     const real = s.people.find((p) => p.id === 7)!;
     expect(real).toMatchObject({ role: 'director', titles: 2, minutes: 100 + 200 });
-    expect(s.people[0].id).toBe(7); // la plus grande durée
+    expect(s.people[0]!.id).toBe(7); // la plus grande durée
   });
 });
 
@@ -236,7 +236,7 @@ describe('détail TMDB et cache', () => {
     expect(picked).toHaveLength(DETAIL_LIMIT);
     expect(picked.map((t) => t.key)).toContain('tv:9');
     expect(new Set(picked.map((t) => t.key)).size).toBe(DETAIL_LIMIT);
-    expect(picked[0].key).toBe('movie:1059'); // le plus récent d'abord
+    expect(picked[0]!.key).toBe('movie:1059'); // le plus récent d'abord
   });
 
   it('metaFromTmdb : film (réalisateur, dix premiers acteurs) et série (créateur, épisodes)', () => {

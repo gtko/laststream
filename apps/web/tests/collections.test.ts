@@ -140,9 +140,9 @@ describe('resolveFolder : fusion, dédoublonnage et filtres', () => {
     expect(p1.done).toBe(false);
     await resolveFolder(many, 3, ctx, { region: 'FR', today: TODAY });
     expect(calls).toHaveLength(4); // 3 lots par tour : le 3e lot n’a qu’une source
-    expect(calls[3].params.with_genres).toBe('6');
+    expect(calls[3]!.params.with_genres).toBe('6');
     await resolveFolder(many, 4, ctx, { region: 'FR', today: TODAY }); // tour suivant : page 2 de TMDB
-    expect(calls[4].params.page).toBe('2');
+    expect(calls[4]!.params.page).toBe('2');
   });
 
   it('retire les titres vus, masqués, aux genres bannis, sans affiche et non sortis', async () => {
@@ -210,13 +210,13 @@ describe('resolveFolder : fusion, dédoublonnage et filtres', () => {
 describe('Découvrir : filtres libres', () => {
   it('construit une requête discover à partir de la sélection', async () => {
     const f = buildDiscoverFolder({ media: 'tv', genre: 18, decade: '1990', country: 'JP', minRating: 7, providers: '8|1796' });
-    const req = buildRequest(f.sources[0], 1, { region: 'FR', today: TODAY })!;
+    const req = buildRequest(f.sources[0]!, 1, { region: 'FR', today: TODAY })!;
     expect(req.path).toBe('discover/tv');
     expect(req.params).toMatchObject({
       with_genres: '18', 'first_air_date.gte': '1990-01-01', 'first_air_date.lte': '1999-12-31', with_origin_country: 'JP', 'vote_average.gte': '7',
       with_watch_providers: '8|1796', watch_region: 'FR', sort_by: 'popularity.desc',
     });
-    expect(buildDiscoverFolder({ media: 'movie', decade: 'before' }).sources[0].filters!.releaseDateLte).toBe('1969-12-31');
+    expect(buildDiscoverFolder({ media: 'movie', decade: 'before' }).sources[0]!.filters!.releaseDateLte).toBe('1969-12-31');
   });
 });
 
@@ -258,10 +258,10 @@ describe('catalogue et rotations', () => {
   it('hub : recherche instantanée (accents, nom de source) et pastille de catégorie', () => {
     expect(normalizeText('Réalisateurs')).toBe('realisateurs');
     expect(searchCatalog(cat, { query: 'realisateur' }).map((g) => g.folders.map((f) => f.title))).toEqual([['Réalisateurs']]);
-    expect(searchCatalog(cat, { query: 'films de omar' })[0].folders.map((f) => f.title)).toEqual(['Omar Sy']);
-    expect(searchCatalog(cat, { query: 'acteurs' })[0].folders).toHaveLength(4); // la catégorie correspond : tous ses dossiers
+    expect(searchCatalog(cat, { query: 'films de omar' })[0]!.folders.map((f) => f.title)).toEqual(['Omar Sy']);
+    expect(searchCatalog(cat, { query: 'acteurs' })[0]!.folders).toHaveLength(4); // la catégorie correspond : tous ses dossiers
     expect(searchCatalog(cat, { category: 'cat-studios' }).map((g) => g.category.id)).toEqual(['cat-studios']);
-    expect(searchCatalog(cat, { category: 'cat-studios', query: 'pix' })[0].folders.map((f) => f.title)).toEqual(['Pixar']);
+    expect(searchCatalog(cat, { category: 'cat-studios', query: 'pix' })[0]!.folders.map((f) => f.title)).toEqual(['Pixar']);
     expect(searchCatalog(cat, { query: 'zzz' })).toEqual([]);
   });
 
@@ -281,8 +281,8 @@ describe('catalogue et rotations', () => {
     expect(ids(new Date(2026, 9, 3, 23, 59))).toEqual(ids(new Date(2026, 9, 3, 0, 1))); // stable toute la journée
     expect(ids(new Date(2026, 9, 4))).toEqual(['sp-C', 'sp-A', 'sp-B']); // l'ordre tourne chaque jour
     expect(ids(new Date(2026, 9, 5))).toEqual(['sp-A', 'sp-B', 'sp-C']); // et boucle après 3 dossiers (8 en réel)
-    expect(featuredFolders(cat, new Date(2026, 9, 4))[0].cover).toMatch(/\?v=0$/); // visuels : même version dans le cycle
-    expect(featuredFolders(cat, new Date(2026, 9, 17, 12))[0].cover).toMatch(/\?v=1$/);
+    expect(featuredFolders(cat, new Date(2026, 9, 4))[0]!.cover).toMatch(/\?v=0$/); // visuels : même version dans le cycle
+    expect(featuredFolders(cat, new Date(2026, 9, 17, 12))[0]!.cover).toMatch(/\?v=1$/);
   });
 
   it('rangées du jour : choix stable dans la journée, variable d’un jour à l’autre, sans services ni vedette', () => {
@@ -291,7 +291,7 @@ describe('catalogue et rotations', () => {
     expect(rotatingRows(cat, new Date(2026, 9, 18, 22), 2, 3)).toEqual(a);
     expect(a).toHaveLength(2);
     expect(a.every((r) => r.folders.length === 3 && !['collection-ERFS5GWK', 'collection-SPOTLIGHTS'].includes(r.category.id))).toBe(true);
-    const picks = new Set(Array.from({ length: 12 }, (_, i) => rotatingRows(cat, new Date(2026, 9, 1 + i), 1, 2)[0].category.id));
+    const picks = new Set(Array.from({ length: 12 }, (_, i) => rotatingRows(cat, new Date(2026, 9, 1 + i), 1, 2)[0]!.category.id));
     expect(picks.size).toBeGreaterThan(1);
   });
 });
@@ -301,7 +301,7 @@ describe('catalogue et rotations', () => {
 function mountDom() {
   // Coque de l'application (index.html) : les modules d'interface y cherchent leurs conteneurs à l'import.
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const body = /<body>([\s\S]*)<\/body>/.exec(html)![1].replace(/<script[\s\S]*?<\/script>/g, '');
+  const body = /<body>([\s\S]*)<\/body>/.exec(html)![1]!.replace(/<script[\s\S]*?<\/script>/g, '');
   document.body.innerHTML = body + '<div id="host"></div>';
 }
 
@@ -344,27 +344,27 @@ describe('tuile et GIF au survol', () => {
     expect(host.querySelector('img[src$="n.gif"]')).toBeNull(); // seule l’adresse est notée (data-gif) : rien n’est chargé avant le survol
     expect(host.querySelectorAll('img.ct-gif')).toHaveLength(0);
     const [a, b] = Array.from(host.querySelectorAll('.ct')) as HTMLElement[];
-    expect(a.querySelector('.ct-img')!.getAttribute('src')).toBe('https://img.example/n.webp');
-    expect(a.querySelector(".ct-logo")).toBeNull(); // la couverture porte déjà le logo : pas de doublon
-    expect(a.dataset.logo).toBe("https://img.example/n-logo.png"); // gardé pour le repli si la couverture casse
+    expect(a!.querySelector('.ct-img')!.getAttribute('src')).toBe('https://img.example/n.webp');
+    expect(a!.querySelector(".ct-logo")).toBeNull(); // la couverture porte déjà le logo : pas de doublon
+    expect(a!.dataset.logo).toBe("https://img.example/n-logo.png"); // gardé pour le repli si la couverture casse
     expect(folderTile({ ...folder, cover: "" })).toContain("ct-logo"); // sans couverture : logo en surimpression
-    expect(b.querySelector('.ct-logo')).toBeNull(); // sinon le nom
-    expect(b.querySelector('.ct-name')!.textContent).toBe('Mubi');
+    expect(b!.querySelector('.ct-logo')).toBeNull(); // sinon le nom
+    expect(b!.querySelector('.ct-name')!.textContent).toBe('Mubi');
 
-    a.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    a!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     expect(host.querySelectorAll('img.ct-gif')).toHaveLength(0); // légère intention avant de charger
     await wait(220);
-    expect(a.querySelector('img.ct-gif')!.getAttribute('src')).toBe('https://img.example/n.gif');
-    b.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect(a!.querySelector('img.ct-gif')!.getAttribute('src')).toBe('https://img.example/n.gif');
+    b!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     await wait(220);
     expect(host.querySelectorAll('img.ct-gif')).toHaveLength(1); // jamais deux GIF en même temps
-    expect(b.querySelector('img.ct-gif')).not.toBeNull();
-    b.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
+    expect(b!.querySelector('img.ct-gif')).not.toBeNull();
+    b!.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
     expect(host.querySelectorAll('img.ct-gif')).toHaveLength(0);
     // Focus clavier
-    a.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    a!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     await wait(220);
-    expect(a.querySelector('img.ct-gif')).not.toBeNull();
+    expect(a!.querySelector('img.ct-gif')).not.toBeNull();
     stopGif();
     expect(host.querySelectorAll('img.ct-gif')).toHaveLength(0);
   });

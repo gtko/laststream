@@ -50,7 +50,7 @@ describe('filtre par type et compteurs', () => {
 describe('tri', () => {
   it('« Masqués récemment » : le plus récent d’abord', () => {
     const out = hiddenView(BIG, { sort: 'recent' });
-    for (let i = 1; i < out.length; i++) expect(out[i - 1].addedAt).toBeGreaterThanOrEqual(out[i].addedAt);
+    for (let i = 1; i < out.length; i++) expect(out[i - 1]!.addedAt).toBeGreaterThanOrEqual(out[i]!.addedAt);
   });
 
   it('« Titre A→Z » ignore les accents et la casse', () => {
@@ -70,7 +70,7 @@ describe('tri', () => {
     expect(firstUnknown).toBeGreaterThan(0);
     expect(years.slice(firstUnknown).every((y) => y === '')).toBe(true);
     const known = years.slice(0, firstUnknown).map(Number);
-    for (let i = 1; i < known.length; i++) expect(known[i - 1]).toBeGreaterThanOrEqual(known[i]);
+    for (let i = 1; i < known.length; i++) expect(known[i - 1]).toBeGreaterThanOrEqual(known[i]!);
   });
 
   it('ne modifie pas la liste d’origine', () => {

@@ -82,13 +82,13 @@ describe('cache des fiches (ETag)', () => {
     const first = await t.requestFiche<typeof FICHE>(URL_FICHE);
     await settle();
     expect(first).toEqual(FICHE);
-    expect(seen[0].ifNoneMatch).toBeNull();
+    expect(seen[0]!.ifNoneMatch).toBeNull();
 
     // Le serveur répondrait 304 : le corps doit venir du cache, pas d'un nouveau corps.
     body = { changed: true };
     const second = await t.requestFiche<typeof FICHE>(URL_FICHE);
     expect(seen).toHaveLength(2);
-    expect(seen[1].ifNoneMatch).toBe('W/"v1"');
+    expect(seen[1]!.ifNoneMatch).toBe('W/"v1"');
     expect(second).toEqual(FICHE);
   });
 
@@ -104,7 +104,7 @@ describe('cache des fiches (ETag)', () => {
     vi.resetModules();
     const t2 = await import('../src/data/transport');
     const again = await t2.requestFiche<typeof FICHE>(URL_FICHE);
-    expect(seen[1].ifNoneMatch).toBe('W/"v1"');
+    expect(seen[1]!.ifNoneMatch).toBe('W/"v1"');
     expect(again).toEqual(FICHE);
   });
 
@@ -114,7 +114,7 @@ describe('cache des fiches (ETag)', () => {
     await t.requestFiche(URL_FICHE);
     await settle();
     const again = await t.requestFiche<typeof FICHE>(URL_FICHE);
-    expect(seen[1].ifNoneMatch).toBe('W/"v1"');
+    expect(seen[1]!.ifNoneMatch).toBe('W/"v1"');
     expect(again).toEqual(FICHE);
   });
 

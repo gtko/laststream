@@ -18,7 +18,7 @@ describe('addonUserStore', () => {
     expect(toggleAddonLibrary(entry('fk:1'))).toBe(true);
     expect(isInAddonLibrary('addon:anime:fk:1')).toBe(true);
     expect(readAddonLibrary()[0]).toMatchObject({ key: 'addon:anime:fk:1', id: 'fk:1', title: 'Titre fk:1' });
-    expect(readAddonLibrary()[0].addedAt).toBeGreaterThan(0);
+    expect(readAddonLibrary()[0]!.addedAt).toBeGreaterThan(0);
     expect(toggleAddonLibrary(entry('fk:1'))).toBe(false);
     expect(readAddonLibrary()).toEqual([]);
   });

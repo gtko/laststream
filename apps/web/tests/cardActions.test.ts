@@ -101,10 +101,10 @@ describe('tuiles du catalogue', () => {
     const host = document.getElementById('probe')!;
     host.innerHTML = tiles.tileCard(it, {}) + tiles.tileCard(it, { removable: true });
     const [plain, removable] = Array.from(host.querySelectorAll<HTMLElement>('.card'));
-    expect(plain.getAttribute('role')).toBe('button');
-    expect(plain.querySelector('button.t-more')!.getAttribute('aria-label')).toBe('Plus d’actions pour Sherlock');
-    expect(plain.querySelector('.t-remove')).toBeNull();
-    expect(removable.querySelector('button.t-remove')!.getAttribute('aria-label')).toBe('Retirer Sherlock de Reprendre');
+    expect(plain!.getAttribute('role')).toBe('button');
+    expect(plain!.querySelector('button.t-more')!.getAttribute('aria-label')).toBe('Plus d’actions pour Sherlock');
+    expect(plain!.querySelector('.t-remove')).toBeNull();
+    expect(removable!.querySelector('button.t-remove')!.getAttribute('aria-label')).toBe('Retirer Sherlock de Reprendre');
     expect(host.querySelectorAll('.card').length).toBe(2); // pas de <button> imbriqué qui casserait le balisage
   });
 });

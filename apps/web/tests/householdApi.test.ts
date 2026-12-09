@@ -51,19 +51,19 @@ describe('création du lien (session du compte, profil acteur adulte)', () => {
     const out = await createHouseholdInvite('inv-1', 72);
     expect(out).toEqual({ id: 'h1', token: TOKEN, expiresAt: '2026-10-23T00:00:00.000Z' });
     const c = calls[0];
-    expect(c.method).toBe('POST');
-    expect(c.url).toBe('/user/profiles/inv-1/household-invite');
-    expect(JSON.parse(c.body)).toEqual({ ttlHours: 72 });
-    expect(c.headers['x-profile-id']).toBe('main-h');
-    expect(c.headers.authorization).toBe('Bearer ' + SESSION_TOKEN);
+    expect(c!.method).toBe('POST');
+    expect(c!.url).toBe('/user/profiles/inv-1/household-invite');
+    expect(JSON.parse(c!.body)).toEqual({ ttlHours: 72 });
+    expect(c!.headers['x-profile-id']).toBe('main-h');
+    expect(c!.headers.authorization).toBe('Bearer ' + SESSION_TOKEN);
   });
 
   it('profil acteur explicite (adulte non principal) et durée par défaut', async () => {
     replies = [{ status: 201, body: { id: 'h2', token: TOKEN, expiresAt: 'x' } }];
     await createHouseholdInvite('inv-1', undefined, 'adulte-2');
     const c = calls[0];
-    expect(c.headers['x-profile-id']).toBe('adulte-2');
-    expect(JSON.parse(c.body)).toEqual({});
+    expect(c!.headers['x-profile-id']).toBe('adulte-2');
+    expect(JSON.parse(c!.body)).toEqual({});
   });
 
   it('403 du serveur (profil verrouillé) : code propagé dans une erreur typée', async () => {
@@ -79,18 +79,18 @@ describe('gestion des liens (session du compte)', () => {
   it('GET /user/household-invites : liste sans en-tête de profil', async () => {
     replies = [{ body: { invites: [{ id: 'h1', profileId: 'inv-1', profileName: 'Invitée', createdAt: 'a', expiresAt: 'b', state: 'pending' }] } }];
     const out = await listHouseholdInvites();
-    expect(out.invites[0].state).toBe('pending');
-    expect(calls[0].method).toBe('GET');
-    expect(calls[0].url).toBe('/user/household-invites');
-    expect(calls[0].headers['x-profile-id']).toBeUndefined();
-    expect(calls[0].headers.authorization).toBe('Bearer ' + SESSION_TOKEN);
+    expect(out.invites[0]!.state).toBe('pending');
+    expect(calls[0]!.method).toBe('GET');
+    expect(calls[0]!.url).toBe('/user/household-invites');
+    expect(calls[0]!.headers['x-profile-id']).toBeUndefined();
+    expect(calls[0]!.headers.authorization).toBe('Bearer ' + SESSION_TOKEN);
   });
 
   it('DELETE /user/household-invites/:id : 204 sans corps, identifiant encodé', async () => {
     replies = [{ status: 204 }];
     await expect(revokeHouseholdInvite('a/b')).resolves.toBeUndefined();
-    expect(calls[0].method).toBe('DELETE');
-    expect(calls[0].url).toBe('/user/household-invites/a%2Fb');
+    expect(calls[0]!.method).toBe('DELETE');
+    expect(calls[0]!.url).toBe('/user/household-invites/a%2Fb');
   });
 });
 
@@ -100,9 +100,9 @@ describe('ouverture et validation du lien (anonymes)', () => {
     const out = await checkHouseholdInvite(TOKEN);
     expect(out.state).toBe('ok');
     expect(out.backdrops).toHaveLength(1);
-    expect(calls[0].url).toBe('/user/household-invites/check?token=' + encodeURIComponent(TOKEN));
-    expect(calls[0].headers.authorization).toBeUndefined();
-    expect(calls[0].headers['x-profile-id']).toBeUndefined();
+    expect(calls[0]!.url).toBe('/user/household-invites/check?token=' + encodeURIComponent(TOKEN));
+    expect(calls[0]!.headers.authorization).toBeUndefined();
+    expect(calls[0]!.headers['x-profile-id']).toBeUndefined();
   });
 
   it('POST /user/household-invites/redeem : seuls les champs du contrat partent, sans session ; renvoie la session verrouillée', async () => {
@@ -110,16 +110,16 @@ describe('ouverture et validation du lien (anonymes)', () => {
     const out = await redeemHouseholdInvite({ token: TOKEN, login: 'invitee', password: 'motdepasse1', name: 'Invitée', extra: 'non' } as never);
     expect(out.profileId).toBe('inv-1');
     const c = calls[0];
-    expect(c.method).toBe('POST');
-    expect(c.url).toBe('/user/household-invites/redeem');
-    expect(c.headers.authorization).toBeUndefined();
-    expect(JSON.parse(c.body)).toEqual({ token: TOKEN, login: 'invitee', password: 'motdepasse1', name: 'Invitée' });
+    expect(c!.method).toBe('POST');
+    expect(c!.url).toBe('/user/household-invites/redeem');
+    expect(c!.headers.authorization).toBeUndefined();
+    expect(JSON.parse(c!.body)).toEqual({ token: TOKEN, login: 'invitee', password: 'motdepasse1', name: 'Invitée' });
   });
 
   it('redeem sans nom : le champ name est absent du corps', async () => {
     replies = [{ body: { token: 't', expiresAt: 'e', profileId: 'inv-1' } }];
     await redeemHouseholdInvite({ token: TOKEN, login: 'invitee', password: 'motdepasse1' });
-    expect(JSON.parse(calls[0].body)).not.toHaveProperty('name');
+    expect(JSON.parse(calls[0]!.body)).not.toHaveProperty('name');
   });
 
   it('erreurs du redeem : code serveur propagé (login_taken, expired), codes inconnus en other', async () => {
@@ -156,17 +156,17 @@ describe('retrait de l’accès (DELETE /user/profiles/:id/login)', () => {
     replies = [{ status: 204 }];
     await expect(removeProfileLogin('inv-1')).resolves.toBeUndefined();
     const c = calls[0];
-    expect(c.method).toBe('DELETE');
-    expect(c.url).toBe('/user/profiles/inv-1/login');
-    expect(c.headers['x-profile-id']).toBe('main-h');
-    expect(c.headers.authorization).toBe('Bearer ' + SESSION_TOKEN);
+    expect(c!.method).toBe('DELETE');
+    expect(c!.url).toBe('/user/profiles/inv-1/login');
+    expect(c!.headers['x-profile-id']).toBe('main-h');
+    expect(c!.headers.authorization).toBe('Bearer ' + SESSION_TOKEN);
   });
 
   it('profil acteur explicite et identifiant encodé', async () => {
     replies = [{ status: 204 }];
     await removeProfileLogin('a/b', 'adulte-2');
-    expect(calls[0].url).toBe('/user/profiles/a%2Fb/login');
-    expect(calls[0].headers['x-profile-id']).toBe('adulte-2');
+    expect(calls[0]!.url).toBe('/user/profiles/a%2Fb/login');
+    expect(calls[0]!.headers['x-profile-id']).toBe('adulte-2');
   });
 
   it('404 no_login : code propagé dans une erreur typée', async () => {

@@ -86,13 +86,13 @@ describe('catalogues d’un addon : interrupteur et avertissement', () => {
   it('manifest avec catalogue : interrupteur présent et désactivé, avertissement permanent, aucune URL affichée', async () => {
     await openPage([{ type: 'upstream', name: 'Catalogues', url: WITH }]);
     const [card] = cards();
-    expect(boxOf(card).hidden).toBe(false);
-    expect(switchOf(card)).not.toBeNull();
-    expect(switchOf(card)!.getAttribute('aria-checked')).toBe('false');
-    expect(homeRowOf(card).hidden).toBe(true);
-    expect(boxOf(card).textContent).toContain('Afficher les catalogues de cet addon');
-    expect(boxOf(card).textContent).toContain(WARNING);
-    expect(boxOf(card).textContent).not.toContain('cfg-abc');
+    expect(boxOf(card!).hidden).toBe(false);
+    expect(switchOf(card!)).not.toBeNull();
+    expect(switchOf(card!)!.getAttribute('aria-checked')).toBe('false');
+    expect(homeRowOf(card!).hidden).toBe(true);
+    expect(boxOf(card!).textContent).toContain('Afficher les catalogues de cet addon');
+    expect(boxOf(card!).textContent).toContain(WARNING);
+    expect(boxOf(card!).textContent).not.toContain('cfg-abc');
     expect(readAddonCatalogs()).toEqual({});
   });
 
@@ -112,9 +112,9 @@ describe('catalogues d’un addon : interrupteur et avertissement', () => {
     ]);
     const [without, hidden] = cards();
     for (const card of [without, hidden]) {
-      expect(boxOf(card).hidden).toBe(true);
-      expect(switchOf(card)).toBeNull();
-      expect(boxOf(card).children.length).toBe(0);
+      expect(boxOf(card!).hidden).toBe(true);
+      expect(switchOf(card!)).toBeNull();
+      expect(boxOf(card!).children.length).toBe(0);
     }
   });
 });
@@ -123,30 +123,30 @@ describe('catalogues d’un addon : registre', () => {
   it('activer inscrit l’addon dans le registre, la case « Rangée à l’accueil » apparaît ; désactiver retire l’entrée', async () => {
     await openPage([{ type: 'upstream', name: 'Catalogues', url: WITH }]);
     const [card] = cards();
-    switchOf(card)!.click();
+    switchOf(card!)!.click();
     const entry = readAddonCatalogs()[KEY];
     expect(entry).toMatchObject({ manifestUrl: WITH, name: 'Addon catalogues', home: false, idPrefixes: ['cat:'], types: ['movie'] });
-    expect(entry.catalogs.map((c) => c.id)).toEqual(['top']);
-    expect(switchOf(card)!.getAttribute('aria-checked')).toBe('true');
-    expect(homeRowOf(card).hidden).toBe(false);
+    expect(entry!.catalogs.map((c) => c.id)).toEqual(['top']);
+    expect(switchOf(card!)!.getAttribute('aria-checked')).toBe('true');
+    expect(homeRowOf(card!).hidden).toBe(false);
     // La case « Rangée à l’accueil » écrit home dans l'entrée.
-    const home = card.querySelector('[data-addon-cat-home]') as HTMLInputElement;
+    const home = card!.querySelector('[data-addon-cat-home]') as HTMLInputElement;
     home.checked = true;
     home.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(readAddonCatalogs()[KEY].home).toBe(true);
+    expect(readAddonCatalogs()[KEY]!.home).toBe(true);
     // Désactiver : entrée retirée, case masquée.
-    switchOf(card)!.click();
+    switchOf(card!)!.click();
     expect(readAddonCatalogs()[KEY]).toBeUndefined();
-    expect(switchOf(card)!.getAttribute('aria-checked')).toBe('false');
-    expect(homeRowOf(card).hidden).toBe(true);
+    expect(switchOf(card!)!.getAttribute('aria-checked')).toBe('false');
+    expect(homeRowOf(card!).hidden).toBe(true);
   });
 
   it('une entrée déjà présente au chargement affiche l’interrupteur activé', async () => {
     setAddonCatalog(KEY, entryOf({ home: true }));
     await openPage([{ type: 'upstream', name: 'Catalogues', url: WITH }]);
     const [card] = cards();
-    expect(switchOf(card)!.getAttribute('aria-checked')).toBe('true');
-    expect((card.querySelector('[data-addon-cat-home]') as HTMLInputElement).checked).toBe(true);
+    expect(switchOf(card!)!.getAttribute('aria-checked')).toBe('true');
+    expect((card!.querySelector('[data-addon-cat-home]') as HTMLInputElement).checked).toBe(true);
   });
 
   it('pruneCatalogsFor retire les addons absents des sources enregistrées, garde les autres ; une URL changée retire l’ancienne entrée', async () => {
@@ -166,10 +166,10 @@ describe('catalogues d’un addon : registre', () => {
     const { refreshCatalogs } = await import('../src/ui/addonCatalogSettings.js');
     setAddonCatalog(KEY, entryOf({ home: true, catalogs: [] }));
     refreshCatalogs(WITH, undefined); // pas de manifest lu (échec) : rien ne change
-    expect(readAddonCatalogs()[KEY].home).toBe(true);
+    expect(readAddonCatalogs()[KEY]!.home).toBe(true);
     refreshCatalogs(WITH, { name: 'Nouveau nom', logo: '', manifestCatalogs: { catalogs: [{ type: 'movie', id: 'top', name: 'Top', extra: [] }], idPrefixes: [], types: ['movie'], resources: { meta: true, stream: true } } });
     expect(readAddonCatalogs()[KEY]).toMatchObject({ name: 'Nouveau nom', home: true });
-    expect(readAddonCatalogs()[KEY].catalogs.map((c) => c.id)).toEqual(['top']);
+    expect(readAddonCatalogs()[KEY]!.catalogs.map((c) => c.id)).toEqual(['top']);
     refreshCatalogs(WITH, { name: 'Sans catalogue', manifestCatalogs: { catalogs: [], idPrefixes: [], types: [], resources: { meta: false, stream: true } } });
     expect(readAddonCatalogs()[KEY]).toBeUndefined();
   });
@@ -178,8 +178,8 @@ describe('catalogues d’un addon : registre', () => {
     setDemoFlags({ on: true, clean: false, profile: '' });
     await openPage([{ type: 'upstream', name: 'Catalogues', url: WITH }]);
     const [card] = cards();
-    expect(switchOf(card)!.disabled).toBe(true);
-    switchOf(card)!.click();
+    expect(switchOf(card!)!.disabled).toBe(true);
+    switchOf(card!)!.click();
     expect(readAddonCatalogs()).toEqual({});
   });
 });

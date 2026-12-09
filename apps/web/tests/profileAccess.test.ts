@@ -200,7 +200,7 @@ describe('verrou parental du profil enfant', () => {
     const ui = await import('../src/ui/auth-ui.js');
     const list = [profile('gtko', { isMainProfile: true, hasPin: mainHasPin }), profile('jessica'), profile('theo', { isKid: true })];
     a.auth.profiles = list;
-    a.auth.profile = list[2];
+    a.auth.profile = list[2]!;
     a.auth.status = 'ready';
     a.grantManager(null);
     return { a, ui };

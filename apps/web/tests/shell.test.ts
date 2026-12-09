@@ -192,7 +192,7 @@ describe('mpv par la coque', () => {
     handlers.get('mpv-prop-change')!({ name: 'mpv-version', data: 'mpv 0.39.0' });
     await engine.load({ url: 'http://127.0.0.1:11470/abc/2', startAt: 90 });
     const cmds = sent.filter(([e]) => e === 'mpv-command').map(([, a]) => a as string[]);
-    expect(cmds.every((c) => COMMANDS.includes(c[0]))).toBe(true);
+    expect(cmds.every((c) => COMMANDS.includes(c[0]!))).toBe(true);
     expect(cmds.find((c) => c[0] === 'loadfile')).toEqual(['loadfile', 'http://127.0.0.1:11470/abc/2', 'replace', '-1', 'start=+90']);
     // Tant que mpv n'a pas de paramètres vidéo, la page reste opaque (fond noir, pas la fenêtre blanche derrière).
     expect(container.style.background).toBe('');
@@ -314,7 +314,7 @@ describe('mpv par la coque', () => {
     const st = engine.state();
     expect(st).toMatchObject({ time: 61.5, duration: 1440, paused: true, volume: 0.8, muted: false });
     expect(engine.audioTracks().map((t: { lang: string }) => t.lang)).toEqual(['fr', 'ja']);
-    expect(engine.audioTracks()[0].label).toBe('Français VFF · Dolby Digital+ 5.1');
+    expect(engine.audioTracks()[0]!.label).toBe('Français VFF · Dolby Digital+ 5.1');
     expect(engine.subtitleTracks()).toHaveLength(1);
   });
 

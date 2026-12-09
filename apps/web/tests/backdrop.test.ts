@@ -89,7 +89,7 @@ describe('CSS et liste OVER_PLAYER alignés', () => {
     const css = fs.readFileSync(path.resolve(__dirname, '../src/styles/player.css'), 'utf8');
     const m = css.match(/body\.lp-covered > :not\(([^)]*)\)/);
     expect(m).not.toBeNull();
-    const inCss = m![1].split(',').map((s) => s.trim()).sort();
+    const inCss = m![1]!.split(',').map((s) => s.trim()).sort();
     const inTs = OVER_PLAYER.split(',').map((s) => s.trim()).sort();
     expect(inCss).toEqual(inTs);
   });

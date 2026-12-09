@@ -84,7 +84,7 @@ describe('controller du son de repli', () => {
     expect(host.setMode).toHaveBeenCalledWith('cors', NOTE_CORS + ' · ' + DOLBY_HINT, DOLBY_LINK);
     expect(host.toast).toHaveBeenCalledWith(NOTE_CORS, 9000);
     await vi.waitFor(() => expect((host.toast as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2));
-    const [msg, ms, action] = (host.toast as ReturnType<typeof vi.fn>).mock.calls[1];
+    const [msg, ms, action] = (host.toast as ReturnType<typeof vi.fn>).mock.calls[1]!;
     expect(msg).toContain(NOTE_CORS);
     expect(msg).toContain('source 1');
     expect(ms).toBe(20000);
@@ -98,7 +98,7 @@ describe('controller du son de repli', () => {
     await startWebAudio(host, input, { probeRange: async () => 'denied' });
     await vi.waitFor(() => expect(host.play).toHaveBeenCalledWith(expect.objectContaining({ index: 1 })));
     expect(autoSwitch).toHaveBeenCalledTimes(1);
-    const [msg, ms, action] = (host.toast as ReturnType<typeof vi.fn>).mock.calls[1];
+    const [msg, ms, action] = (host.toast as ReturnType<typeof vi.fn>).mock.calls[1]!;
     expect(msg).toContain('source 1');
     expect(ms).toBe(6000);
     expect(action).toBeUndefined();

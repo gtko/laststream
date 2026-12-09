@@ -103,7 +103,7 @@ describe('enregistrement : réponse tardive, révisions', () => {
     first.resolve(json({ invite: { ...BASE, id: 'i1', code: 'FreeCode1', state: 'free', number: 1039, picks: [{ id: '550', type: 'movie', name: 'Fight Club', poster: '', background: '' }] } }));
     await tick(60);
     expect(puts()).toHaveLength(2);
-    expect(puts()[1].body.picks.map((p: any) => p.id)).toEqual(['550', '1399']);
+    expect(puts()[1]!.body.picks.map((p: any) => p.id)).toEqual(['550', '1399']);
     expect($('.tk-picks-n')!.textContent).toBe('2 / 3');
     expect($('[data-tk-pick="series:1399"]')!.getAttribute('aria-pressed')).toBe('true');
   });
@@ -116,7 +116,7 @@ describe('enregistrement : réponse tardive, révisions', () => {
     click($('[data-tk-pick="series:1399"]'));
     await tick(60);
     expect(puts()).toHaveLength(1);
-    const picks = puts()[0].body.picks;
+    const picks = puts()[0]!.body.picks;
     expect(picks.map((p: any) => p.id)).toEqual(['550', '1399']);
     expect(picks[0].poster).toBe('');
     for (const p of picks) {

@@ -43,8 +43,8 @@ afterEach(() => {
 
 const last = () => {
   const s = sent[sent.length - 1];
-  const u = new URL(s.url);
-  return { method: s.method, path: u.pathname + u.search, body: s.body, headers: s.headers };
+  const u = new URL(s!.url);
+  return { method: s!.method, path: u.pathname + u.search, body: s!.body, headers: s!.headers };
 };
 
 const EVENING = { id: 'ev1', title: 'Dune 2', startsAt: 1, tz: 'Europe/Paris', isHost: false, guests: [], status: 'scheduled', overridden: false };

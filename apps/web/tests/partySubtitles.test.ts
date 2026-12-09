@@ -94,15 +94,15 @@ describe('buildPartySubtitles', () => {
   it('une piste : id et libellé générés, langue normalisée, VTT des cues ; aucun champ autre que id, lang, label, vtt', () => {
     const tracks = buildPartySubtitles({ lang: 'fre', cues: parseSubtitles(SRT) });
     expect(tracks).toHaveLength(1);
-    expect(Object.keys(tracks[0]).sort()).toEqual(['id', 'label', 'lang', 'vtt']);
+    expect(Object.keys(tracks[0]!).sort()).toEqual(['id', 'label', 'lang', 'vtt']);
     expect(tracks[0]).toMatchObject({ id: 's1', lang: 'fr', label: 'Français' });
-    expect(tracks[0].vtt.startsWith('WEBVTT\n\n00:00:01.000 --> 00:00:03.500\n')).toBe(true);
+    expect(tracks[0]!.vtt.startsWith('WEBVTT\n\n00:00:01.000 --> 00:00:03.500\n')).toBe(true);
   });
 
   it('libellé de repli sans langue connue : aucune adresse dans les pistes', () => {
     const [t] = buildPartySubtitles({ lang: '', cues: [{ start: 0, end: 1, text: 'x' }] });
-    expect(t.label).toBe('Sous-titres');
-    expect(t.lang).toBe('');
+    expect(t!.label).toBe('Sous-titres');
+    expect(t!.lang).toBe('');
     expect(JSON.stringify(t)).not.toMatch(/https?:/);
   });
 });
