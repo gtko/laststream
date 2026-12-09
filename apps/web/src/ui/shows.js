@@ -316,8 +316,8 @@ function tabsHTML(tabs, genre) {
 
 /** En-tête sans émission de la soirée. */
 const PLAIN_HEAD = () => '<header class="svc-head svc-head-plain"><div class="svc-head-t">' +
-  '<h1 class="svc-title" id="svc-title" tabindex="-1">' + tr('Émissions TV') + '</h1>' +
-  '<p class="svc-eyebrow">' + tr('Divertissement, jeux, talk-shows et téléréalité : quand et où les regarder') + '</p></div></header>';
+  '<h1 class="svc-title" id="svc-title" tabindex="-1">' + tr('Replay') + '</h1>' +
+  '<p class="svc-eyebrow">' + tr('Les émissions à revoir, proposées par tes extensions') + '</p></div></header>';
 
 /**
  * Émissions du moment puis vérification dans les extensions : seules celles qu'une extension propose (3 derniers ou
@@ -341,7 +341,7 @@ export async function showShowsPage() {
   moreLoading = false; // une page quittée pendant « Voir plus » ne doit pas bloquer la suivante
   const token = state.token;
   state.kind = 'shows';
-  document.title = tr('Émissions TV · Laststream');
+  document.title = tr('Replay · Laststream');
   detailEl.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>';
   const got = await loadReplay(token);
   if (!got) return;
