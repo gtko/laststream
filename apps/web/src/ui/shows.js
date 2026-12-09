@@ -287,7 +287,7 @@ let moreLoading = false;
  * diffusion annoncée, avec leur compte et le bouton « Voir plus » tant que TMDB a des pages suivantes).
  */
 function zoneHTML(shows, genre, now, more) {
-  if (!shows.length) return '<section class="sv-sec"><p class="row-msg">' + tr('Aucune émission n’est proposée par tes extensions pour le moment.') + '</p></section>';
+  if (!shows.length) return '<section class="sv-sec"><div class="lib-grid"><p class="row-msg">' + tr('Aucune émission n’est proposée par tes extensions pour le moment.') + '</p></div></section>';
   const list = ofGenre(shows, genre);
   const week = weekPicks(list, now);
   const top = [...list].sort((a, b) => b.popularity - a.popularity).slice(0, 10);
