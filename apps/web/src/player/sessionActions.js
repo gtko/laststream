@@ -6,7 +6,7 @@ import { setLangPrefs, wantedSubLang } from '../data/langPrefs';
 import { getSkipPref } from '../data/prefs';
 import { userStore } from '../data/userStore';
 import { addonVideoOf } from './addonRequest';
-import { openSourcePicker } from '../sources/picker.js';
+import { openSourcePicker } from '../sources/picker';
 import { IMG } from '../ui/constants.js';
 import { levelProbeSupported } from './audiolevel.js';
 import { APP_DOWNLOAD_URL } from './appDownload';

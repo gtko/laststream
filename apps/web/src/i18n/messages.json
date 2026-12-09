@@ -44,7 +44,7 @@
   "src/ui/partypanel.js"
  ],
  "({length} affichées)": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "({usable} Mb/s utiles)": [
   "src/sources/rank.ts"
@@ -65,7 +65,7 @@
   "src/ui/admin/users.js"
  ],
  "+{added} source{v} trouvée": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  ", S{season} épisode {episode},": [
   "src/ui/soon.js"
@@ -161,7 +161,7 @@
   "src/ui/tiles.js"
  ],
  "/ {peers} peers": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "/{max} participant": [
   "src/ui/parties.js"
@@ -309,7 +309,7 @@
   "src/ui/homeSocialRows.js"
  ],
  "<b>Aucune source ne se lit correctement dans ce navigateur.</b>": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "<b>Import {v} en pause</b> · {done}/{length}. {v2}": [
   "src/ui/migration.js"
@@ -318,13 +318,13 @@
   "src/ui/socialSidebar.js"
  ],
  "<b>Recommandé</b>": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "<b>Safari et iOS.</b> Sur iPhone et iPad, Safari peut supprimer les fichiers après 7 jours sans visite. Ouvre l’app de temps en temps, ou installe-la sur l’écran d’accueil.": [
   "src/ui/downloads.js"
  ],
  "<b>Sources essayées sans succès</b>": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "<b>TOP</b><i>{n}</i><em>cette semaine</em>": [
   "src/ui/tiles.js"
@@ -382,7 +382,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "<strong>{label}</strong> · {length} source": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "<strong>{username}</strong> ne pourra plus se connecter et toutes ses sessions seront révoquées immédiatement. Tu pourras réactiver le compte.": [
   "src/ui/admin-palette.js"
@@ -783,7 +783,7 @@
   "src/data/featured.ts"
  ],
  "Affichage": [
-  "src/sources/picker.js",
+  "src/sources/picker.ts",
   "src/ui/calendarPage.js",
   "src/ui/libraryPage.js"
  ],
@@ -1438,7 +1438,7 @@
   "src/ui/settings-downloads.js"
  ],
  "Au-dessus du plafond ({capHeight})": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Aucun": [
   "src/player/panels.js",
@@ -1567,7 +1567,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Aucun lien lisible.": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Aucun lien émis.": [
   "src/ui/admin/account-drawer.js"
@@ -1874,7 +1874,7 @@
   "src/ui/partylobby.js"
  ],
  "Aucune source ne correspond à ces filtres.": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Aucune source ne correspond.": [
   "src/ui/settings-media.js"
@@ -1898,7 +1898,7 @@
   "src/ui/partylobby.js"
  ],
  "Aucune source trouvée pour le moment.": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Aucune source trouvée sur cet addon": [
   "src/ui/addonFiche.js"
@@ -2397,7 +2397,7 @@
   "src/ui/admin/common.js"
  ],
  "Cache uniquement ⚡": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Cache vidé": [
   "src/ui/settings.js"
@@ -4044,7 +4044,7 @@
   "src/data/serverTest.ts"
  ],
  "Connexion": [
-  "src/sources/picker.js",
+  "src/sources/picker.ts",
   "src/ui/auth-ui.js",
   "src/ui/settings.js"
  ],
@@ -4144,13 +4144,13 @@
   "src/player/sessionActions.js"
  ],
  "Conversion audio": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Conversion audio seulement": [
   "src/player/engine.ts"
  ],
  "Conversion vidéo": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Conversion vidéo (réencodage)": [
   "src/player/engine.ts"
@@ -5501,7 +5501,7 @@
   "src/ui/migration.js"
  ],
  "En cours de lecture": [
-  "src/sources/picker.js",
+  "src/sources/picker.ts",
   "src/ui/partypanel.js",
   "src/ui/syncTrakt.js"
  ],
@@ -6411,7 +6411,7 @@
   "src/ui/friendLibrary.js"
  ],
  "Filtres": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Fin": [
   "src/ui/admin/platform.js",
@@ -7914,7 +7914,7 @@
   "src/player/offlinePlay.ts"
  ],
  "La vidéo est copiée, seul l’audio est converti": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "La vidéo est lisible telle quelle ; piste audio du fichier par défaut.": [
   "src/player/sessionPlay.js"
@@ -7983,14 +7983,14 @@
  ],
  "Langue": [
   "src/player/sessionActions.js",
-  "src/sources/picker.js",
+  "src/sources/picker.ts",
   "src/ui/parties.js",
   "src/ui/settings-ui.js",
   "src/ui/settings.js",
   "src/ui/tv.js"
  ],
  "Langue annoncée par le nom de la release": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Langue apprise": [
   "src/ui/settings.js"
@@ -8039,7 +8039,7 @@
   "src/ui/settings-langrules.js"
  ],
  "Langue vérifiée dans le fichier": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Langues": [
   "src/player/panels.js"
@@ -8291,7 +8291,7 @@
   "src/player/engine.ts"
  ],
  "Le navigateur ne lit pas ce son (AC-3 / E-AC-3) : l’app le décode elle-même, sans serveur de streaming, si l’hébergeur de la source l’autorise": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Le navigateur n’a plus de place pour ce téléchargement. Supprime des téléchargements ou libère de l’espace : ce qui est déjà téléchargé reste intact et le téléchargement pourra reprendre.": [
   "src/downloads/webMessages.ts"
@@ -8399,7 +8399,7 @@
   "src/mediaServers/http.ts"
  ],
  "Le serveur de streaming réencode la vidéo (codec non pris en charge) : démarrage lent": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Le serveur ne répond pas. Réessaie dans un instant.": [
   "src/ui/socialProfile.js"
@@ -8574,7 +8574,7 @@
  ],
  "Lecture directe": [
   "src/player/session.js",
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Lecture directe : piste audio par défaut. Pour une autre langue, choisis-la dans Audio (transcodage).": [
   "src/player/sessionPlay.js"
@@ -8872,7 +8872,7 @@
   "src/ui/settings.js"
  ],
  "Les sources n’ont pas pu être chargées. Vérifie que lastAddon répond, puis réessaie.": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Les sous-titres sont déjà calés sur les voix.": [
   "src/player/sessionTracks.js"
@@ -9374,7 +9374,7 @@
   "src/ui/deviceSave.js"
  ],
  "L’hébergeur de ce fichier refuse la lecture du son par le navigateur (CORS) : la vidéo se lira sans son": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "L’hôte": [
   "src/party/lobbyModel.ts",
@@ -9876,19 +9876,19 @@
   "src/ui/forum.js"
  ],
  "Mesure de ta connexion pour choisir la meilleure source…": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Mesure en cours (3 s au plus)…": [
   "src/ui/settings.js"
  ],
  "Mesure en cours…": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Mesure impossible : vérifie ta connexion.": [
   "src/ui/settings.js"
  ],
  "Mesurer ma connexion": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Mesurer maintenant": [
   "src/ui/settings.js"
@@ -10287,7 +10287,7 @@
   "src/ui/partypanel.js"
  ],
  "Multi": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Musique": [
   "src/data/homeFilters.ts",
@@ -10820,7 +10820,7 @@
  ],
  "Origine": [
   "src/player/sessionActions.js",
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Oscar": [
   "src/data/avatars.ts"
@@ -11458,7 +11458,7 @@
   "src/ui/settings.js"
  ],
  "Plafond de résolution : {capHeight} · les sources au-dessus restent disponibles. À régler dans Réglages › Lecture.": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Plaies, sang, scènes gore.": [
   "src/ui/settings.js"
@@ -13501,7 +13501,7 @@
  ],
  "Réinitialiser": [
   "src/player/panels.js",
-  "src/sources/picker.js",
+  "src/sources/picker.ts",
   "src/ui/friendLibrary.js",
   "src/ui/homeEdit.ts",
   "src/ui/settings-appearance.js"
@@ -13615,7 +13615,7 @@
  ],
  "Résolution": [
   "src/player/sessionActions.js",
-  "src/sources/picker.js",
+  "src/sources/picker.ts",
   "src/ui/settings.js",
   "src/ui/tvControls.js"
  ],
@@ -13920,10 +13920,10 @@
   "src/ui/partypanel.js"
  ],
  "Sans son (DTS)": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Sans son (hôte)": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Sans titre": [
   "src/data/migration/plex.ts",
@@ -14052,7 +14052,7 @@
   "src/ui/topnav.js"
  ],
  "Se lit dans le navigateur sans conversion": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Second sous-titre indisponible (sous-titres intégrés)": [
   "src/player/langPolicy.ts"
@@ -14344,7 +14344,7 @@
   "src/sources/webCompat.ts"
  ],
  "Son DTS / TrueHD non pris en charge par le navigateur : la vidéo se lira sans son": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Son DTS non pris en charge par le navigateur": [
   "src/player/webaudio/policy.ts"
@@ -14357,7 +14357,7 @@
  ],
  "Son décodé par l’app": [
   "src/player/webaudio/controller.ts",
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Son décodé par l’app (le navigateur ne le lit pas)": [
   "src/player/sessionPlay.js"
@@ -14451,7 +14451,7 @@
  "Sources": [
   "src/player/sessionActions.js",
   "src/player/ui.js",
-  "src/sources/picker.js",
+  "src/sources/picker.ts",
   "src/ui/addonFiche.js",
   "src/ui/settings-ui.js"
  ],
@@ -16008,7 +16008,7 @@
   "src/player/sessionTracks.js"
  ],
  "Transcodage probable": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Trier": [
   "src/ui/friendLibrary.js",
@@ -16017,7 +16017,7 @@
   "src/ui/person.js"
  ],
  "Trier par": [
-  "src/sources/picker.js",
+  "src/sources/picker.ts",
   "src/ui/addonCatalogPage.js",
   "src/ui/collections.js",
   "src/ui/discover.js",
@@ -16116,7 +16116,7 @@
   "src/ui/settings-media.js"
  ],
  "Trouvée par cet appareil : l’addon refusait le serveur": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "TrueHD · audio sans perte": [
   "src/sources/badges.ts"
@@ -16276,7 +16276,7 @@
   "src/ui/eveningCard.js"
  ],
  "Tu peux tenter à la main une source au son Dolby.": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "Tu pourras le retélécharger quand tu veux.": [
   "src/ui/downloadBtn.js"
@@ -18258,7 +18258,7 @@
   "src/data/homeSocial.ts"
  ],
  "via ton appareil": [
-  "src/sources/picker.js",
+  "src/sources/picker.ts",
   "src/sources/release.ts"
  ],
  "via {origin}": [
@@ -18328,7 +18328,7 @@
   "src/ui/socialCard.js"
  ],
  "{copies} copies": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "{count} chaîne{v} trouvée{v}.": [
   "src/ui/tv.js"
@@ -18891,7 +18891,7 @@
   "src/ui/ficheScore.js"
  ],
  "{seeders} seeders": [
-  "src/sources/picker.js"
+  "src/sources/picker.ts"
  ],
  "{send} à {v} et {v2}": [
   "src/ui/shareModel.js"

@@ -47,7 +47,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
   location.hash = '#/settings';
-  await import('../src/main.js');
+  await import('../src/main');
   await settle(900);
 });
 

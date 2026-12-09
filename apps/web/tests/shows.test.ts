@@ -289,7 +289,7 @@ describe('émissions TV (interface)', () => {
     }));
     window.scrollTo = () => undefined;
     Element.prototype.scrollIntoView = () => undefined;
-    await import('../src/main.js');
+    await import('../src/main');
     await settle(1800);
   });
   afterAll(() => { vi.useRealTimers(); });
