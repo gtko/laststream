@@ -922,7 +922,6 @@
     "services/core/src/sources/query-titles.ts": 3
   },
   "untested-files": [
-    "apps/web/src/boot.ts",
     "apps/web/src/clip/encode.ts",
     "apps/web/src/data/format.ts",
     "apps/web/src/data/heroes/costume.ts",
