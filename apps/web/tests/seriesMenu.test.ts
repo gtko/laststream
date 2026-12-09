@@ -118,7 +118,7 @@ beforeAll(async () => {
   homeFilters = await import('../src/data/homeFilters');
   userStoreMod = await import('../src/data/userStore');
   serverStoreMod = await import('../src/data/serverUserStore');
-  await import('../src/main.js');
+  await import('../src/main');
   await new Promise((r) => setTimeout(r, 300));
   userStoreMod.setUserStore(new serverStoreMod.ServerUserStore([PROFILE], PROFILE));
 });

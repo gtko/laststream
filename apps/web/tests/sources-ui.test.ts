@@ -51,7 +51,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
   location.hash = '#/settings';
-  await import('../src/main.js');
+  await import('../src/main');
   await vi.waitFor(() => expect(document.querySelector('[data-set-addsrc="upstream"]')).not.toBeNull(), { timeout: 10000 });
 });
 
