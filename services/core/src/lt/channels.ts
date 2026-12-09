@@ -43,6 +43,9 @@ const PAGE_MAX_BYTES = 4 * 1024 * 1024;
 export const MAX_AVATARS = 20;
 const AVATAR_TTL_MS = 7 * 24 * 3600e3;
 const AVATAR_MISS_TTL_MS = 24 * 3600e3;
+/** Image YouTube introuvable : nouvel essai au bout d'une heure ; recherches de secours au plus par requête. */
+const YT_AVATAR_MISS_TTL_MS = 3600e3;
+const YT_AVATAR_SEARCHES = 6;
 
 export type ChannelPlatform = 'yt' | 'tw';
 
@@ -201,8 +204,25 @@ export function parseChannelPage(html: string): ChannelInfo | null {
   const id = /<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[A-Za-z0-9_-]{22})"/.exec(html)?.[1] ?? /"externalId":"(UC[A-Za-z0-9_-]{22})"/.exec(html)?.[1];
   if (id === undefined) return null;
   const meta = (prop: string): string => decodeEntities(new RegExp(`<meta property="${prop}" content="([^"]*)"`).exec(html)?.[1] ?? '');
-  const avatar = meta('og:image');
-  return { platform: 'yt', id, name: text(meta('og:title'), 80) || id, avatar: /^https:\/\/yt3\.(ggpht|googleusercontent)\.com\//.test(avatar) ? avatar : null };
+  return { platform: 'yt', id, name: text(meta('og:title'), 80) || id, avatar: parseChannelAvatar(html) };
+}
+
+/**
+ * Image d'une chaîne dans sa page publique : og:image, sinon twitter:image, thumbnailUrl ou l'avatar de l'en-tête
+ * (ytInitialData). Plusieurs balises, car la page servie aux serveurs n'a pas toujours les mêmes.
+ */
+export function parseChannelAvatar(html: string): string | null {
+  const found = [
+    /<meta[^>]+property="og:image"[^>]+content="([^"]*)"/.exec(html)?.[1],
+    /<meta[^>]+name="twitter:image"[^>]+content="([^"]*)"/.exec(html)?.[1],
+    /<link[^>]+itemprop="thumbnailUrl"[^>]+href="([^"]*)"/.exec(html)?.[1],
+    /"avatar":\{"thumbnails":\[\{"url":"([^"]+)"/.exec(html)?.[1],
+  ];
+  for (const raw of found) {
+    const url = ytImage(decodeEntities((raw ?? '').replace(/\\u0026/g, '&')));
+    if (url) return url;
+  }
+  return null;
 }
 
 async function resolveYoutube(ctx: LtContext, input: Exclude<ChannelInput, { platform: 'tw' }>): Promise<ChannelInfo> {
@@ -726,12 +746,19 @@ async function youtubeAvatars(ctx: LtContext, ids: string[]): Promise<Record<str
     return got;
   }
   const queue = ids.slice(0, MAX_AVATARS);
+  let searches = YT_AVATAR_SEARCHES;
   const worker = async (): Promise<void> => {
     for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
       const cid = id;
-      const url = await ctx.state.cache.get(`ch:ava:${cid}`, (v: string) => (v ? AVATAR_TTL_MS : AVATAR_MISS_TTL_MS), async () => {
-        const page = await youtubePage(ctx, 'channel/' + cid).then(parseChannelPage, () => null);
-        return page?.avatar ?? '';
+      // ava2 : les absences gardées par l'ancienne lecture (og:image seule) sont oubliées.
+      const url = await ctx.state.cache.get(`ch:ava2:${cid}`, (v: string) => (v ? AVATAR_TTL_MS : YT_AVATAR_MISS_TTL_MS), async () => {
+        const fromPage = await youtubePage(ctx, 'channel/' + cid).then(parseChannelAvatar, () => null);
+        if (fromPage) return fromPage;
+        // Page illisible depuis le serveur : la recherche « Chaînes » (celle de Découvrir) donne aussi l'image.
+        if (searches <= 0) return '';
+        searches--;
+        const hits = await youtubeSearch(ctx, cid).catch(() => []);
+        return hits.find((h) => h.id === cid)?.avatar ?? '';
       }).catch(() => '');
       if (url) out[cid] = ytImage(url) ?? url;
     }
