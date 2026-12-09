@@ -91,12 +91,12 @@
 #sc-ov-acts { display: flex; flex-direction: column; gap: 8px; }
 /* Boutons de la fenêtre : plein écran en grand, puis deux boutons égaux, puis plus tard / infos / extrait sur une ligne. */
 .sc-ov-acts { display: grid; gap: 8px; align-items: stretch; }
-.sc-ov-acts .btn { justify-content: center; min-height: 44px; padding-inline: 12px; font-size: 14px; white-space: nowrap; }
+.sc-ov-acts .btn { justify-content: center; min-height: 44px; padding-inline: 10px; font-size: 14px; line-height: 1.2; text-align: center; white-space: normal; min-width: 0; }
 .sc-ov-acts .btn svg { width: 18px; height: 18px; flex: none; }
 .sc-ov-main .btn-primary { min-height: 48px; font-size: 15px; }
-.sc-ov-two { grid-template-columns: 1fr 1fr; }
-.sc-ov-three { grid-template-columns: 44px 1fr 1fr; }
-.sc-ov-three.no-clip { grid-template-columns: 44px 1fr; }
+.sc-ov-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.sc-ov-three { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr); }
+.sc-ov-three.no-clip { grid-template-columns: 44px minmax(0, 1fr); }
 .sc-ov-acts .btn-round { width: 44px; height: 44px; }
 .sc-ov-acts .btn[disabled] { opacity: 0.5; cursor: progress; }
 
