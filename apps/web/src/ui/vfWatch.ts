@@ -3,7 +3,7 @@
  * bandeau « VF attendue » et sorties VF du Calendrier, vérifications périodiques quand l'app est ouverte, annonce quand
  * une VF est trouvée. La recherche elle-même (data/vfWatch.ts) est chargée à la demande.
  */
-import { addWatch, DUB_LANGS, removeWatch, vfCalendarEvents, vfFound, vfWatches, watchOf, type VfFound } from '../data/vfWatchStore';
+import { addWatch, DUB_LANGS, removeWatch, vfCalendarEvents, vfFound, vfPredictedEvents, vfWatches, watchOf, type VfFound, type VfPrediction, type VfWatch } from '../data/vfWatchStore';
 import { userStore } from '../data/userStore';
 import { getLangPrefs } from '../data/langPrefs';
 import { episodeLabel } from '../data/calendar';
@@ -11,7 +11,7 @@ import { toast } from './dom.js';
 import { ICON } from './icons.js';
 import { registerCtxItems } from './state.js';
 import { esc } from './util.js';
-import { t as tr } from '../i18n';
+import { intlLocale, t as tr } from '../i18n';
 
 type VfModule = typeof import('../data/vfWatch');
 interface EpisodeMeta { key: string; title: string; poster?: string; season: number; episode: number; lang: string }
@@ -148,10 +148,25 @@ export function vfCtxItems(t: CtxTarget): CtxItem[] {
 /** Doublages trouvés dans le mois, pour le Calendrier. */
 export const vfMonthEvents = (from: string, to: string): ReturnType<typeof vfCalendarEvents> => vfCalendarEvents(vfFound(profileId()), from, to);
 
-/** Sorties du mois, avec les VF trouvées ajoutées (même forme que les sorties des suivis). */
+/** « S2 É8 · VF prévue » (date annoncée) ou « S2 É8 · VF estimée » (déduite du rythme de sortie). */
+const predictedLabel = (w: VfWatch, p: VfPrediction['episodes'][number]): string =>
+  episodeLabel(p.season, p.episode) + ' · ' + (p.sure ? tr('{v} prévue', { v: dubName(w.lang) }) : tr('{v} estimée', { v: dubName(w.lang) }));
+
+/** Sorties du mois, avec les doublages trouvés et les dates prévues ajoutés (même forme que les sorties des suivis). */
 export function withVfEvents<T>(events: T[], from: string | undefined, to: string | undefined): T[] {
   if (!from || !to) return events;
-  return [...events, ...(vfMonthEvents(from, to) as unknown as T[])];
+  const predicted = vfPredictedEvents(vfWatches(profileId()), from, to, predictedLabel);
+  return [...events, ...(vfMonthEvents(from, to) as unknown as T[]), ...(predicted as unknown as T[])];
+}
+
+/** Date prévue de l'épisode attendu, avec la plateforme et la source (bandeau du Calendrier). */
+function predictionHTML(w: VfWatch): string {
+  const p = w.predicted?.episodes.find((e) => e.season === w.season && e.episode === w.episode);
+  if (!p || !w.predicted) return '';
+  const date = new Date(p.date + 'T00:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long' });
+  const what = p.sure ? tr('prévue le {date}', { date }) : tr('estimée au {date}', { date });
+  return '<span class="cal-vf-p">' + esc(what + (w.predicted.platform ? ' · ' + w.predicted.platform : '')) +
+    ' · <a href="' + esc(w.predicted.source) + '" target="_blank" rel="noopener noreferrer">' + tr('source') + '</a></span>';
 }
 
 /** Rien de suivi ni d'attendu en VF : le Calendrier affiche son message d'accueil. */
@@ -162,8 +177,8 @@ export function vfWaitingHTML(): string {
   const list = vfWatches(profileId());
   if (!list.length) return '';
   return '<section class="cal-vf" aria-labelledby="cal-vf-h" data-nav><h2 id="cal-vf-h">' + tr('Doublages attendus') + '</h2>' +
-    '<p class="cal-vf-sub">' + tr('Aucune date de doublage n’est publiée : l’app vérifie tes sources toutes les 12 h et inscrit ici le jour où le doublage apparaît.') + '</p>' +
-    '<ul>' + list.map((w) => '<li><span class="cal-vf-t"><b>' + esc(w.title) + '</b> ' + esc(episodeLabel(w.season, w.episode)) + (w.series ? ' ' + tr('et les suivants') : '') + ' · ' + esc(dubName(w.lang)) + '</span>' +
+    '<p class="cal-vf-sub">' + tr('Les dates prévues viennent d’une recherche web (une estimation). L’app vérifie aussi tes sources toutes les 12 h et inscrit le jour où le doublage apparaît vraiment.') + '</p>' +
+    '<ul>' + list.map((w) => '<li><span class="cal-vf-t"><b>' + esc(w.title) + '</b> ' + esc(episodeLabel(w.season, w.episode)) + (w.series ? ' ' + tr('et les suivants') : '') + ' · ' + esc(dubName(w.lang)) + '</span>' + predictionHTML(w) +
       '<button type="button" class="cal-vf-x" data-vfstop="' + esc(w.key) + '" aria-label="' + esc(tr('Ne plus attendre le doublage :') + ' ' + w.title) + '">' + ICON.close + '</button></li>').join('') + '</ul></section>';
 }
 

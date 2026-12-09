@@ -400,6 +400,9 @@ export function modelRequest(pathname) {
   return m && Object.hasOwn(MODEL_FILES, m[1]) ? { key: m[1], ...MODEL_FILES[m[1]] } : null;
 }
 
+/** Durée de cache des modèles côté Cloudflare, par statut : 200 un jour, erreurs jamais. */
+export const MODEL_CACHE_TTL = { '200-299': 86400, '300-599': 0 };
+
 const MODEL_CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, HEAD, OPTIONS', 'access-control-expose-headers': 'content-length, content-range' };
 
 async function modelRoute(request, env, ctx, model) {
@@ -408,7 +411,9 @@ async function modelRoute(request, env, ctx, model) {
   const name = model.key.split('/')[1];
   let r;
   try {
-    r = await egressFetch(`${RELEASE_DOWNLOAD}${model.tag}/${name}`, { redirect: 'follow', cf: { cacheTtl: 86400, cacheEverything: true } }, { trigger: 'model_download', request, env, ctx });
+    // Seules les réponses 200 sont gardées un jour : un 404 mis en cache (release pas encore publiée) bloquait le
+    // modèle 24 h après sa publication.
+    r = await egressFetch(`${RELEASE_DOWNLOAD}${model.tag}/${name}`, { redirect: 'follow', cf: { cacheTtlByStatus: MODEL_CACHE_TTL, cacheEverything: true } }, { trigger: 'model_download', request, env, ctx });
   } catch (error) {
     if (error instanceof DebridEgressBlockedError) throw error;
     return json(502, { error: 'upstream_unreachable' });

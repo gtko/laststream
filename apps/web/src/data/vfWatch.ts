@@ -14,7 +14,8 @@ import { resolveImdbId } from './imdbResolve';
 import { episodeIds, fetchCanon, type Canon } from './series';
 import { fetchStreamsResult, type DeviceTarget, type StreamsResult } from './sources';
 import { getLaststream, type Stream } from './stream';
-import { saveFound, saveWatches, vfFound, vfWatches, type VfFound, type VfWatch } from './vfWatchStore';
+import { dubDate } from './lt';
+import { saveFound, saveWatches, vfFound, vfWatches, type VfFound, type VfPrediction, type VfWatch } from './vfWatchStore';
 
 /** Délai minimal entre deux recherches pour un même épisode attendu. */
 export const CHECK_EVERY_MS = 12 * 3_600_000;
@@ -99,28 +100,65 @@ export interface VfCheckDeps {
   /** Copie doublée trouvée pour l'épisode (étiquette), null si aucune, undefined si la recherche n'a pas abouti. */
   dubOf: (w: VfWatch) => Promise<string | null | undefined>;
   onFound: (f: VfFound) => void;
+  /**
+   * Dates prévues du doublage (recherche web côté serveur) : prédiction, null si rien d'annoncé ou limite atteinte,
+   * undefined si la question n'a pas abouti (reposée au passage suivant). Absent : pas de prédiction.
+   */
+  predict?: (w: VfWatch, canon: Canon | null) => Promise<VfPrediction | null | undefined>;
+}
+
+/** Une prédiction par semaine au plus ; plus tôt (après un jour) si l'attente a dépassé tous les épisodes prédits. */
+export const PREDICT_EVERY_MS = 7 * 24 * 3_600_000;
+const PREDICT_AGAIN_MS = 24 * 3_600_000;
+
+export function predictionDue(w: VfWatch, now: number): boolean {
+  const p = w.predicted;
+  if (!p || p.at > now || now - p.at >= PREDICT_EVERY_MS) return true;
+  const covered = p.episodes.some((e) => e.season > w.season || (e.season === w.season && e.episode >= w.episode));
+  return !covered && p.episodes.length > 0 && now - p.at >= PREDICT_AGAIN_MS;
+}
+
+/** Épisodes envoyés pour la prédiction : l'attendu et les suivants (12 au plus), avec date de diffusion en VO et titre. */
+export function predictionEpisodes(canon: Canon | null, season: number, episode: number): Array<{ season: number; episode: number; airDate: string; name: string }> {
+  const all = canon ? canon.seasons.filter((x) => x.number > 0).flatMap((x) => x.episodes) : [];
+  const at = all.findIndex((e) => e.season === season && e.episode === episode);
+  if (at < 0) return [{ season, episode, airDate: '', name: '' }];
+  return all.slice(at, at + 13).map((e) => ({ season: e.season, episode: e.episode, airDate: e.airDate, name: e.name }));
+}
+
+/** Ajoute la prédiction à une attente gardée, si elle est due et que l'épisode est déjà diffusé en VO. */
+async function withPrediction(w: VfWatch, canon: Canon | null, deps: VfCheckDeps): Promise<VfWatch> {
+  if (!deps.predict || !predictionDue(w, deps.now()) || notAiredYet(canon, w.season, w.episode, deps.today())) return w;
+  const p = await deps.predict(w, canon).catch(() => undefined);
+  if (p === undefined) return w;
+  return { ...w, predicted: p ?? { at: deps.now(), episodes: [], platform: '', source: '' } };
 }
 
 /** Nombre d'épisodes à vérifier maintenant (12 h écoulées depuis la dernière recherche). */
 export const dueWatches = (list: readonly VfWatch[], now: number): VfWatch[] =>
   list.filter((w) => !w.checkedAt || now - w.checkedAt >= CHECK_EVERY_MS || w.checkedAt > now).sort((a, b) => (a.checkedAt ?? 0) - (b.checkedAt ?? 0));
 
-/** Vérifie une attente : renvoie l'attente à garder (null si terminée) et la VF trouvée. */
+/** Vérifie une attente : renvoie l'attente à garder (null si terminée, avec sa prédiction à jour) et la VF trouvée. */
 export async function checkOne(w: VfWatch, deps: VfCheckDeps): Promise<{ keep: VfWatch | null; found: VfFound | null }> {
+  const { keep, found, canon } = await checkSources(w, deps);
+  return { keep: keep ? await withPrediction(keep, canon, deps) : null, found };
+}
+
+async function checkSources(w: VfWatch, deps: VfCheckDeps): Promise<{ keep: VfWatch | null; found: VfFound | null; canon: Canon | null }> {
   const id = w.key.slice(3);
   const today = deps.today();
   const canon = await deps.canon(id).catch(() => null);
-  if (notAiredYet(canon, w.season, w.episode, today)) return { keep: { ...w, checkedAt: deps.now() }, found: null };
+  if (notAiredYet(canon, w.season, w.episode, today)) return { keep: { ...w, checkedAt: deps.now() }, found: null, canon };
   const tag = await deps.dubOf(w);
-  if (tag === undefined) return { keep: w, found: null };
-  if (tag === null) return { keep: { ...w, checkedAt: deps.now() }, found: null };
+  if (tag === undefined) return { keep: w, found: null, canon };
+  if (tag === null) return { keep: { ...w, checkedAt: deps.now() }, found: null, canon };
   const found: VfFound = { key: w.key, title: w.title, poster: w.poster, season: w.season, episode: w.episode, date: today, tag, ...(w.lang ? { lang: w.lang } : {}) };
-  if (!w.series) return { keep: null, found };
+  if (!w.series) return { keep: null, found, canon };
   const next = nextEpisode(canon, w.season, w.episode, today);
   // Fin connue de la série : l'attente s'arrête avec ce dernier épisode.
-  if (!next) return { keep: null, found };
+  if (!next) return { keep: null, found, canon };
   // Épisode suivant déjà diffusé : vérifié au prochain passage (sa VF peut être sortie avec celle-ci).
-  return { keep: { ...w, season: next.season, episode: next.episode, ...(next.aired ? {} : { checkedAt: deps.now() }) }, found };
+  return { keep: { ...w, season: next.season, episode: next.episode, ...(next.aired ? {} : { checkedAt: deps.now() }) }, found, canon };
 }
 
 let running: Promise<number> | null = null;
@@ -187,6 +225,27 @@ export async function searchDub(w: VfWatch, deps: { streams: (imdb: string, w: V
   return null;
 }
 
+const isRec = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** Réponse du serveur lue en prédiction (dates AAAA-MM-JJ, source https), ou null sans date. */
+export function predictionOf(raw: unknown, at: number): VfPrediction | null {
+  if (!isRec(raw) || raw.ok !== true || typeof raw.source !== 'string' || !raw.source.startsWith('https://')) return null;
+  const episodes = (Array.isArray(raw.episodes) ? raw.episodes : []).filter(isRec).flatMap((e) =>
+    typeof e.season === 'number' && typeof e.episode === 'number' && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date)
+      ? [{ season: e.season, episode: e.episode, date: e.date, sure: e.sure !== false }] : []);
+  return episodes.length ? { at, episodes, platform: typeof raw.platform === 'string' ? raw.platform : '', source: raw.source } : null;
+}
+
+/** Question au serveur ; limite atteinte (429) : null, reposée dans une semaine ; autre échec : undefined. */
+async function askPrediction(w: VfWatch, canon: Canon | null, now: number): Promise<VfPrediction | null | undefined> {
+  try {
+    const raw = await dubDate({ tmdbId: Number(w.key.slice(3)), lang: w.lang ?? 'fr', title: w.title, episodes: predictionEpisodes(canon, w.season, w.episode) });
+    return predictionOf(raw, now);
+  } catch (err) {
+    return (err as { status?: number } | null)?.status === 429 ? null : undefined;
+  }
+}
+
 function localToday(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -208,6 +267,7 @@ function defaultDeps(): VfCheckDeps {
     profile: () => profileOf(),
     canon: (id) => fetchCanon(id),
     onFound: (f) => foundHook(f),
+    predict: (w, canon) => askPrediction(w, canon, Date.now()),
     dubOf: (w) => searchDub(w, {
       wait,
       streams: async (imdb, x) => {
