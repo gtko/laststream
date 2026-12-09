@@ -8,7 +8,7 @@ import { partyReactLimit } from '../party/reactLimit';
 import { CHAT_MAX_CHARS, DEFAULT_SETTINGS, PARTY_WAIT_MAX_MS, partyErrorText } from '../party/protocol';
 import { UserApiError } from '../data/userApi';
 import { toast } from './dom.js';
-import { LI } from '../player/icons.js';
+import { LI } from '../player/icons';
 import { requestWake } from '../player/idle';
 import { shareBase } from './invites.js';
 import { copyToClipboard, esc } from './util.js';

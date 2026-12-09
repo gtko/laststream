@@ -5,7 +5,7 @@ import { loadGuide, loadMoreShows, loadShows, pastEpisodes, showDetail } from '.
 import { airingsFor, dayLabel, epgIdOf, foldText, hhmm, isLiveNow, isShowCategory, localDate, matchKnown, primeTime, progressPct, seedFor, showKey } from '../data/shows';
 import { episodeParts, partLabel } from '../data/episodeParts';
 import { favAirings } from '../data/tvFavRow';
-import { playBest } from '../player/sessionLoader.js';
+import { playBest } from '../player/sessionLoader';
 import { register, toItem } from './catalog.js';
 import { GENRE_FR, IMG } from './constants.js';
 import { detailEl } from './dom.js';
@@ -14,7 +14,7 @@ import { STATUS_FR } from './ficheModel.js';
 import { followBtn } from './follows.js';
 import { svcError, topBar } from './fragments.js';
 import { tvTabsHTML } from './hubTabs.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { openPlayer } from './player.js';
 import { fetchProviders, providersHTML } from './providers.js';
 import { go } from './router.js';

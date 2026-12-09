@@ -38,7 +38,7 @@ export class NightRoute {
   set(on: boolean): void {
     if (on === this.on) return;
     this.on = on;
-    // Débranchement ciblé : une analyse branchée sur la même source (audiolevel.js) continue de recevoir le son.
+    // Débranchement ciblé : une analyse branchée sur la même source (audiolevel.ts) continue de recevoir le son.
     const prev = on ? this.to : this.chain?.input;
     try { if (prev) this.from.disconnect(prev); } catch (_) { /* rien de branché */ }
     if (on) {

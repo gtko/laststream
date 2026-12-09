@@ -1,7 +1,7 @@
 // « Qui est à l'écran ? » avec mpv (LAST-1692) : la coque annonce `frame`, la page demande l'image affichée par `mpv-frame`.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MpvEngine } from '../src/player/engines.js';
-import { grabMpvFrame } from '../src/player/mpvFrame.js';
+import { grabMpvFrame } from '../src/player/mpvFrame';
 import { recordPlayerCapabilities, resetShell, shellHasFrames } from '../src/player/shell';
 
 afterEach(() => { resetShell(); vi.useRealTimers(); });
@@ -42,6 +42,31 @@ describe('grabMpvFrame', () => {
       expect(second).resolves.toEqual({ width: 1, height: 1, rgba: new Uint8ClampedArray([1, 2, 3, 255]) }),
       expect(first).rejects.toThrow('frame-unavailable'),
     ]);
+  });
+
+  it('décode l’image JPEG de l’application Android dans un canevas', async () => {
+    const close = vi.fn();
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 2, height: 1, close })));
+    const pixels = new Uint8ClampedArray(8).fill(7);
+    const ctx = { drawImage: vi.fn(), getImageData: vi.fn(() => ({ data: pixels })) };
+    const spy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as GPUCanvasContext);
+    const { ipc, signal } = fakeShell();
+    const engine = new MpvEngine(ipc, document.createElement('div'));
+    const p = grabMpvFrame(engine, 320);
+    signal('mpv-frame', { id: 1, width: 2, height: 1, jpeg: '/9j/' });
+    await expect(p).resolves.toEqual({ width: 2, height: 1, rgba: pixels });
+    expect(ctx.drawImage).toHaveBeenCalled();
+    expect(close).toHaveBeenCalled();
+    spy.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it('ignore une réponse sans demande', () => {
+    const { ipc, signal } = fakeShell();
+    const engine = new MpvEngine(ipc, document.createElement('div'));
+    void grabMpvFrame(engine).catch(() => undefined);
+    expect(() => signal('mpv-frame', { id: 99, width: 1, height: 1, data: 'AQID/w==' })).not.toThrow();
+    expect(() => signal('mpv-frame', null)).not.toThrow();
   });
 
   it('abandonne si la coque ne répond pas', async () => {

@@ -8,7 +8,7 @@ import { userStore } from '../data/userStore';
 import { addonVideoOf } from './addonRequest';
 import { openSourcePicker } from '../sources/picker';
 import { IMG } from '../ui/constants.js';
-import { levelProbeSupported } from './audiolevel.js';
+import { levelProbeSupported } from './audiolevel';
 import { APP_DOWNLOAD_URL } from './appDownload';
 import { CONVERSION_LABEL } from './engine';
 import { filterEpisodes, firstUnseen } from './episodes';

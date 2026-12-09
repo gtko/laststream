@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { getDetail } from './catalog.js';
 import { DWELL_MS, REDUCE, STILL, YT_ORIGIN, ambientOn } from './constants.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { app } from './dom.js';
 import { textFade } from './playback.js';
 import { quietGlide, HERO_QUIET } from './ficheQuiet.js';

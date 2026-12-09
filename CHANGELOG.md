@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.176 – 2026-12-09
+
+- Migration TypeScript : lecteur, lot 1 (8 petits modules) (#228) — @gtko
+
+## v1.0.175 – 2026-12-09
+
+- Migration TypeScript : état partagé du lecteur (sessionState) typé (#230) — @gtko
+- Cartes : trois points du bouton ⋯ bien centrés (#229) — @gtko
+- Télécommande : focus visible sur l'écran + parcourir le catalogue depuis le téléphone (#226) — @gtko
+- Migration TypeScript : main.js → main.ts (#222) — @gtko
+- Migration TypeScript : sources/picker.js → picker.ts (#220) — @gtko
+
 ## v1.0.174 – 2026-12-09
 
 - Floutage et karaoké : les travailleurs ne pouvaient plus télécharger leur modèle (#225) — @gtko

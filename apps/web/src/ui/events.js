@@ -11,7 +11,7 @@ import { loadSeason } from './ficheSections.js';
 import { heroVideoSync, toggleHeroSound } from './heroVideo.js';
 import { load } from './home.js';
 import { closeHover, hv } from './hover.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { libButton, paintToggle, renderLibraryPage, setLibMode, toggleLaterToast, toggleLibToast } from './library.js';
 import { closeModal, focusables, openModal, openTrailer, openVideo } from './modal.js';
 import { renderFilmography } from './person.js';

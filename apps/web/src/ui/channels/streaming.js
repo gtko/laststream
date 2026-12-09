@@ -7,7 +7,7 @@ import { intlLocale, t as tr } from '../../i18n';
 import { detailEl } from '../dom.js';
 import { topBar } from '../fragments.js';
 import { streamingTabsHTML } from '../hubTabs.js';
-import { ICON } from '../icons.js';
+import { ICON } from '../icons';
 import { state } from '../state.js';
 import { esc } from '../util.js';
 

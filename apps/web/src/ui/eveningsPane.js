@@ -10,7 +10,7 @@ import { detailEl, toast } from './dom.js';
 import { CONFIRM_KINDS, openEveningAction } from './eveningActions.js';
 import { eveningCardHTML } from './eveningCard.js';
 import { openEveningForm } from './eveningForm.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { state } from './state.js';
 import { esc, rewriteKeepingFocus } from './util.js';
 import { t as tr } from '../i18n';

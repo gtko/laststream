@@ -9,7 +9,7 @@ import { todayStr } from './dates.js';
 import { detailEl } from './dom.js';
 import { getRemind, teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { state } from './state.js';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';

@@ -8,7 +8,7 @@ import {
 } from '../data/householdApi';
 import { shareBase } from '../data/shareBase';
 import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
-import { ICON } from './icons.js';
+import { ICON } from './icons';
 import { card } from './settings-ui.js';
 import { esc } from './util.js';
 import '../styles/household.css';

@@ -4,11 +4,11 @@
  * Aucune logique de lecture ici : tout passe par les gestionnaires `h` fournis par session.js. */
 import { esc } from '../ui/util.js';
 import { setOpenState } from '../ui/disclosure.js';
-import { LI } from './icons.js';
+import { LI } from './icons';
 import { feedbackAvailable, noteError } from '../data/feedback';
 import { clampTooltip } from './thumbs';
 import { episodesHtml, head, infoHtml, settingsHtml, tracksHtml } from './panels.js';
-import { bindEpisodeFold } from './epfold.js';
+import { bindEpisodeFold } from './epfold';
 import { formatClock } from './progress';
 import { skipLabel } from './skip';
 import { createMiniView } from './miniview.js';
@@ -20,7 +20,7 @@ import { createMarkBar } from './markbar';
 import { markCovered } from './backdrop';
 import { hasMouse, keyboardFocusInOverlay, isTypingIn, OVERLAY_HOVER_SELECTOR, UI_IDLE_MS, WAKE_EVENT } from './idle';
 import { t as tr } from '../i18n';
-import { bindGestures } from './gestures.js';
+import { bindGestures } from './gestures';
 
 const btn = (act, icon, label, extra = '', cls = '') => '<button type="button" class="lp-btn' + (cls ? ' ' + cls : '') + '" data-act="' + act + '" aria-label="' + esc(label) + '" data-tip="' + esc(label) + '"' + extra + '>' + icon + '</button>';
 const tbtn = (act, icon, label, extra = '') => '<button type="button" class="lp-tbtn" data-act="' + act + '"' + extra + '>' + icon + '<span>' + esc(label) + '</span></button>';

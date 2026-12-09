@@ -1,8 +1,8 @@
 /* Commandes de la page invitée d'une watch party : overlay posé sur le cadre vidéo `stage` (le plein écran s'applique au cadre).
- * Habillage repris du lecteur principal (classes `lp-*` de player-ui.css / player.css, icônes `LI` de player/icons.js).
+ * Habillage repris du lecteur principal (classes `lp-*` de player-ui.css / player.css, icônes `LI` de player/icons.ts).
  * Le composant ne parle ni au salon ni au lecteur : il affiche l'état qu'on lui donne (setState, setInfo…) et transmet les
  * actions de l'invité (handlers). Aucune URL ni jeton ici. */
-import { LI } from '../player/icons.js';
+import { LI } from '../player/icons';
 import { formatClock } from '../player/progress';
 import { t as tr } from '../i18n';
 
