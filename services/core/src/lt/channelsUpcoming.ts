@@ -29,12 +29,12 @@ export interface ChannelUpcoming {
 }
 
 /** Fenêtre affichée : les 7 prochains jours. Une diffusion prévue il y a moins de 15 min reste (en retard). */
-export const UPCOMING_WINDOW_MS = 7 * 24 * 3600e3;
+const UPCOMING_WINDOW_MS = 7 * 24 * 3600e3;
 const LATE_MS = 15 * 60e3;
 const MAX_ITEMS = 40;
 /** Pages vidéo YouTube et plannings Twitch lus au plus par requête (le reste vient au prochain appel, grâce au cache). */
-export const MAX_YT_PROBES = 20;
-export const MAX_TW_SCHEDULES = 40;
+const MAX_YT_PROBES = 20;
+const MAX_TW_SCHEDULES = 40;
 const CONCURRENCY = 6;
 const PROBE_TTL_MS = 30 * 60e3;
 const NOT_UPCOMING_TTL_MS = 12 * 3600e3;
