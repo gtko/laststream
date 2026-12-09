@@ -525,6 +525,7 @@
   "src/ui/admin/users.js",
   "src/ui/constants.js",
   "src/ui/discover.js",
+  "src/ui/scenes.ts",
   "src/ui/services.js"
  ],
  "Action annulée.": [
@@ -1853,6 +1854,9 @@
  ],
  "Aucune réplique trouvée. Essaie d’autres mots, ou dans la langue d’origine.": [
   "src/player/sessionDialog.js"
+ ],
+ "Aucune scène pour le moment.": [
+  "src/ui/scenes.ts"
  ],
  "Aucune session ouverte.": [
   "src/ui/admin/account-drawer.js"
@@ -3541,7 +3545,8 @@
   "src/data/rows.ts"
  ],
  "Cinéma français": [
-  "src/data/rows.ts"
+  "src/data/rows.ts",
+  "src/ui/scenes.ts"
  ],
  "Cinéphile": [
   "src/data/homeLayout.ts"
@@ -3817,6 +3822,9 @@
  ],
  "Comme les autres titres": [
   "src/data/langRules.ts"
+ ],
+ "Commencer le film au début": [
+  "src/ui/scenes.ts"
  ],
  "Commencer à regarder": [
   "src/ui/foyer-join.js"
@@ -4314,6 +4322,9 @@
  "Courbes indisponibles : {seriesErr}": [
   "src/ui/admin/pilotage.js"
  ],
+ "Courts, nerveux, inoubliables": [
+  "src/ui/scenes.ts"
+ ],
  "Coût inconnu pour cet identifiant : vérifie son prix sur openrouter.ai.": [
   "src/data/openrouterModels.ts"
  ],
@@ -4515,6 +4526,9 @@
  ],
  "Dans la collection ({n})": [
   "src/ui/homeCreate.ts"
+ ],
+ "Dans la même humeur": [
+  "src/ui/scenes.ts"
  ],
  "Dans la même veine": [
   "src/ui/pickDuel.js"
@@ -6014,6 +6028,9 @@
  "Extrait": [
   "src/ui/ficheModel.js"
  ],
+ "Extrait officiel": [
+  "src/ui/scenes.ts"
+ ],
  "Extrait · {v} · de {clipStart} à {clipEnd}": [
   "src/ui/shareDialog.js"
  ],
@@ -6130,6 +6147,7 @@
   "src/ui/invites.js",
   "src/ui/previously.js",
   "src/ui/retro.js",
+  "src/ui/scenes.ts",
   "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
   "src/ui/socialProfile.js",
@@ -6408,6 +6426,9 @@
  "Fin de la liste": [
   "src/ui/infinite.js"
  ],
+ "Fin de la scène. Appuie sur Lecture pour continuer le film.": [
+  "src/ui/scenes.ts"
+ ],
  "Fin de la série (facultatif)": [
   "src/ui/eveningForm.js"
  ],
@@ -6536,7 +6557,8 @@
   "src/ui/settings-tv.js"
  ],
  "Frissons": [
-  "src/data/pick.ts"
+  "src/data/pick.ts",
+  "src/ui/scenes.ts"
  ],
  "Full HD": [
   "src/ui/tvControls.js"
@@ -6558,6 +6580,9 @@
  ],
  "Garde cet onglet ouvert : les téléchargements s’arrêtent si tu le fermes.": [
   "src/ui/downloads.js"
+ ],
+ "Garde les mouchoirs à portée": [
+  "src/ui/scenes.ts"
  ],
  "Garder": [
   "src/ui/eveningActions.js",
@@ -6843,6 +6868,9 @@
  "Hors-sujet": [
   "src/ui/forum.js"
  ],
+ "Humeur": [
+  "src/ui/scenes.ts"
+ ],
  "Humour": [
   "src/ui/channels/discover.ts"
  ],
@@ -7127,6 +7155,7 @@
  ],
  "Impossible de lancer la lecture.": [
   "src/data/watchWith.ts",
+  "src/ui/scenes.ts",
   "src/ui/socialSidebar.js"
  ],
  "Impossible de lire ce fichier.": [
@@ -7569,6 +7598,9 @@
  "Je cherche d’après ta description…": [
   "src/ui/search.js"
  ],
+ "Je cherche le moment exact dans les sous-titres…": [
+  "src/ui/scenes.ts"
+ ],
  "Je cherche les personnages…": [
   "src/player/whoView.ts"
  ],
@@ -7835,6 +7867,9 @@
  ],
  "La saison {season} en bref": [
   "src/ui/previously.js"
+ ],
+ "La scène se lit dans le lecteur, depuis tes sources. À la fin, elle se met en pause : Lecture continue le film juste après.": [
+  "src/ui/scenes.ts"
  ],
  "La soirée doit avoir lieu dans les 90 prochains jours.": [
   "src/data/eveningForm.ts"
@@ -8236,6 +8271,9 @@
  "Le message signalé sera retiré du salon pour tous les participants.": [
   "src/ui/admin/community.js"
  ],
+ "Le moment où tout bascule": [
+  "src/ui/scenes.ts"
+ ],
  "Le mot de passe doit faire au moins {MIN_PASSWORD} caractères.": [
   "src/data/reset.ts"
  ],
@@ -8610,6 +8648,9 @@
  "Lequel te tente le plus ce soir ?": [
   "src/ui/pickDuel.js"
  ],
+ "Les 10 scènes du jour": [
+  "src/ui/scenes.ts"
+ ],
  "Les 20 derniers titres terminés": [
   "src/ui/socialProfile.js"
  ],
@@ -8651,6 +8692,9 @@
  ],
  "Les chaînes n’ont pas pu être chargées.": [
   "src/ui/tv.js"
+ ],
+ "Les classiques d’ici": [
+  "src/ui/scenes.ts"
  ],
  "Les classiques ont trouvé en toi leur meilleur public.": [
   "src/data/retro.ts"
@@ -8785,6 +8829,9 @@
  "Les réglages et le départ sont à l’hôte.": [
   "src/ui/partylobby.js"
  ],
+ "Les répliques qu’on cite encore au dîner": [
+  "src/ui/scenes.ts"
+ ],
  "Les salons de visionnage ne sont pas disponibles sur ce serveur.": [
   "src/ui/forum.js"
  ],
@@ -8793,6 +8840,12 @@
  ],
  "Les salons ne sont pas disponibles sur un profil enfant.": [
   "src/ui/ensemble.js"
+ ],
+ "Les scènes du jour n’ont pas pu être chargées. Vérifie ta connexion, puis rouvre la page.": [
+  "src/ui/scenes.ts"
+ ],
+ "Les scènes que tout le monde connaît": [
+  "src/ui/scenes.ts"
  ],
  "Les services de streaming n’ont pas pu être chargés.": [
   "src/ui/services.js"
@@ -9859,6 +9912,9 @@
  "Mettre en pause {label}": [
   "src/ui/downloads.js"
  ],
+ "Mettre le défilement en pause": [
+  "src/ui/scenes.ts"
+ ],
  "Mettre à jour": [
   "src/ui/settings-tv.js",
   "src/ui/update-banner.js"
@@ -10086,6 +10142,15 @@
  ],
  "Mois suivant": [
   "src/ui/calendarPage.js"
+ ],
+ "Moment exact introuvable : le film peut quand même démarrer au début.": [
+  "src/ui/scenes.ts"
+ ],
+ "Moment exact introuvable pour cette scène.": [
+  "src/ui/scenes.ts"
+ ],
+ "Moments épiques": [
+  "src/ui/scenes.ts"
  ],
  "Mon ambiance": [
   "src/ui/settingsThemeEditor.ts"
@@ -11516,6 +11581,7 @@
   "src/ui/ctxmenu.js",
   "src/ui/fragments.js",
   "src/ui/hover.js",
+  "src/ui/scenes.ts",
   "src/ui/search.js"
  ],
  "Plus rien ne sera prélevé. Ton accès reste ouvert jusqu’au {paidUntil}, puis l’app te proposera de te réabonner. Tes profils et ta bibliothèque sont gardés.": [
@@ -11632,6 +11698,9 @@
  ],
  "Pour l’équipe seulement : aucun e-mail, aucune adresse IP, aucun lien de source.": [
   "src/ui/feedback.js"
+ ],
+ "Pour rire": [
+  "src/ui/scenes.ts"
  ],
  "Pour sortir de ta bulle": [
   "src/ui/taste.js"
@@ -12587,6 +12656,9 @@
   "src/ui/tv.js",
   "src/ui/tvHub.js"
  ],
+ "Regarder le film depuis ici": [
+  "src/ui/scenes.ts"
+ ],
  "Regarder le générique": [
   "src/player/ui.js"
  ],
@@ -12739,6 +12811,9 @@
   "src/data/homeLayout.ts",
   "src/ui/home.js",
   "src/ui/syncTrakt.js"
+ ],
+ "Reprendre le défilement": [
+  "src/ui/scenes.ts"
  ],
  "Reprendre le téléchargement": [
   "src/ui/downloadBtn.js"
@@ -13089,6 +13164,9 @@
  "Riot": [
   "src/data/avatars.ts"
  ],
+ "Rire": [
+  "src/ui/scenes.ts"
+ ],
  "Rire, sourire, rien de lourd": [
   "src/data/pick.ts"
  ],
@@ -13431,6 +13509,9 @@
  "Réplique": [
   "src/ui/search.js"
  ],
+ "Réplique retrouvée à {time}.": [
+  "src/ui/scenes.ts"
+ ],
  "Réplique à chercher": [
   "src/player/sessionDialog.js"
  ],
@@ -13635,6 +13716,12 @@
  ],
  "Révoqués": [
   "src/ui/admin/users.js"
+ ],
+ "Révélation": [
+  "src/ui/scenes.ts"
+ ],
+ "Révélation, à voir après le film": [
+  "src/ui/scenes.ts"
  ],
  "Révéler": [
   "src/ui/ficheSections.js"
@@ -13894,6 +13981,9 @@
  "Screenplay": [
   "src/ui/ficheModel.js"
  ],
+ "Scène du jour {n} sur {total}": [
+  "src/ui/scenes.ts"
+ ],
  "Scène masquée": [
   "src/player/sessionSensitive.js"
  ],
@@ -13904,8 +13994,24 @@
   "src/player/sessionChapters.js",
   "src/player/ui.js"
  ],
+ "Scène précédente": [
+  "src/ui/scenes.ts"
+ ],
+ "Scène suivante": [
+  "src/ui/scenes.ts"
+ ],
  "Scène {n}": [
   "src/player/sessionChapters.js"
+ ],
+ "Scène {n} : {title}": [
+  "src/ui/scenes.ts"
+ ],
+ "Scènes cultes": [
+  "src/ui/scenes.ts",
+  "src/ui/topnav.js"
+ ],
+ "Scènes cultes · Laststream": [
+  "src/ui/scenes.ts"
  ],
  "Scènes sensibles": [
   "src/ui/settings.js"
@@ -15752,6 +15858,7 @@
   "src/ui/parties.js",
   "src/ui/person.js",
   "src/ui/recs-ui.js",
+  "src/ui/scenes.ts",
   "src/ui/search.js",
   "src/ui/shows.js",
   "src/ui/socialProfileModel.js"
@@ -16581,6 +16688,9 @@
  "Une rangée par catalogue sur l’accueil.": [
   "src/ui/addonCatalogSettings.js"
  ],
+ "Une réplique, une minute, et l’envie de voir le film. Chaque scène se lit depuis tes sources, puis le film continue si tu veux.": [
+  "src/ui/scenes.ts"
+ ],
  "Une seule piste audio dans ce flux.": [
   "src/player/sessionActions.js"
  ],
@@ -16842,6 +16952,9 @@
  "Voir la fiche complète": [
   "src/player/whoView.ts",
   "src/ui/addonFiche.js"
+ ],
+ "Voir la scène": [
+  "src/ui/scenes.ts"
  ],
  "Voir le rapport du dernier import": [
   "src/ui/migration.js"
@@ -17252,6 +17365,9 @@
  ],
  "card tile": [
   "src/ui/tiles.js"
+ ],
+ "carrousel": [
+  "src/ui/scenes.ts"
  ],
  "carte": [
   "src/ui/pickSwipe.js"
@@ -17946,6 +18062,9 @@
  ],
  "sans nom": [
   "src/ui/settings-sources.js"
+ ],
+ "scène d’environ 1 min": [
+  "src/ui/scenes.ts"
  ],
  "scène suggestive": [
   "src/player/sessionSensitive.js"
@@ -19182,6 +19301,9 @@
   "src/ui/pick.js",
   "src/ui/pickSwipe.js"
  ],
+ "À regarder avec le son à fond": [
+  "src/ui/scenes.ts"
+ ],
  "À regarder plus tard": [
   "src/data/homeLayout.ts",
   "src/ui/channels/cards.js",
@@ -19331,6 +19453,9 @@
   "src/ui/shows.js",
   "src/ui/tvHub.js"
  ],
+ "Émotion": [
+  "src/ui/scenes.ts"
+ ],
  "Émotion garantie": [
   "src/data/pick.ts"
  ],
@@ -19342,6 +19467,9 @@
  ],
  "Épinglé": [
   "src/ui/forum.js"
+ ],
+ "Épique": [
+  "src/ui/scenes.ts"
  ],
  "Épisode": [
   "src/ui/partyCreate.js"
