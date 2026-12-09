@@ -1,4 +1,4 @@
-/* État partagé du lecteur : ouvert / réduit en miniature. Module sans dépendance (session.js l'alimente, l'interface le lit).
+/* État partagé du lecteur : ouvert / réduit en miniature. Module sans dépendance (session.ts l'alimente, l'interface le lit).
    « Plein écran » = ouvert et non réduit : seul cet état masque le fond et coupe les bandes-annonces. */
 
 export interface PlayerState { open: boolean; mini: boolean }

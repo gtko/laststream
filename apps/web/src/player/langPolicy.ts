@@ -280,7 +280,7 @@ export function learnNotice(pick: TrackPick, prefs: LangPrefs, opts: LearnNotice
   return parts.join(' · ');
 }
 
-/* Messages sur le second sous-titre, affichés par session.js. */
+/* Messages sur le second sous-titre, affichés par session.ts. */
 export const SECONDARY_OFF_MSG = tx('Second sous-titre retiré');
 export const SECONDARY_UNSUPPORTED_MSG = tx('Second sous-titre non pris en charge ici');
 export const SECONDARY_EMPTY_MSG = tx('Second sous-titre vide ou illisible');

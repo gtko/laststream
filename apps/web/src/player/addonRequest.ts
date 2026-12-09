@@ -1,4 +1,4 @@
-/* Lecture d'un titre dont l'identifiant est propre à un addon Stremio (ODY-252) : fonctions pures utilisées par `session.js`.
+/* Lecture d'un titre dont l'identifiant est propre à un addon Stremio (ODY-252) : fonctions pures utilisées par `session.ts`.
  * Une demande de lecture « addon » porte `request.addon` ; la session ne la mêle jamais aux ids TMDB / IMDb (progression, épisodes,
  * sous-titres, présence, salon, analyse d'intro, « vu » du serveur). */
 

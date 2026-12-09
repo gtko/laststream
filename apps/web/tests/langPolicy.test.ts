@@ -299,7 +299,7 @@ describe('learnNotice : message du mode apprentissage', () => {
 });
 
 describe('messages du second sous-titre', () => {
-  it('textes exacts affichés par session.js', () => {
+  it('textes exacts affichés par session.ts', () => {
     expect([SECONDARY_OFF_MSG, SECONDARY_UNSUPPORTED_MSG, SECONDARY_EMPTY_MSG, SECONDARY_LOAD_FAIL_MSG]).toEqual([
       'Second sous-titre retiré',
       'Second sous-titre non pris en charge ici',
