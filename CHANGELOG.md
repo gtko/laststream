@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.176 – 2026-12-09
+
+- Migration TypeScript : lecteur, lot 1 (8 petits modules) (#228) — @gtko
+
 ## v1.0.175 – 2026-12-09
 
 - Migration TypeScript : état partagé du lecteur (sessionState) typé (#230) — @gtko
