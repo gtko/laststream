@@ -97,7 +97,7 @@ async function start(stream: Record<string, unknown>, request: Record<string, un
   const views = await loadAddonSources({ manifestUrl: 'https://addon.test/manifest.json', name: 'Addon' }, 'anime', 'fk:123');
   views[0]!.stream.behaviorHints = { ...views[0]!.stream.behaviorHints, ...hints };
   const { playSource } = await import('../src/player/session.js');
-  await playSource(request, views, views[0], null, { resume: 'none' });
+  await playSource(request as never, views, views[0], null, { resume: 'none' });
 }
 
 const videoSrc = () => S.ui.video.getAttribute('src');

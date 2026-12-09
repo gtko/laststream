@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const playView = vi.fn();
 let mode = 'auto';
-vi.mock('../src/player/sessionPlay.js', () => ({ playView, releaseLocal: vi.fn() }));
+vi.mock('../src/player/sessionPlay', () => ({ playView, releaseLocal: vi.fn() }));
 vi.mock('../src/player/sessionUi', () => ({ expandPlayer: vi.fn() }));
-vi.mock('../src/player/session.js', () => ({ searchAndPlay: vi.fn(), searchInstead: vi.fn() }));
+vi.mock('../src/player/session', () => ({ searchAndPlay: vi.fn(), searchInstead: vi.fn() }));
 vi.mock('../src/player/sessionOpen', () => ({ loaderExtra: vi.fn() }));
 vi.mock('../src/sources/load', () => ({ requestKey: () => 'req', webCompatContext: () => ({}) }));
 vi.mock('../src/sources/webCompat', () => ({ failoverCandidates: (pool: unknown[]) => pool }));

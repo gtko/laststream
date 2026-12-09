@@ -14,7 +14,7 @@ import { cinemaEndsOnTeardown, durationOf, filmEnded, friendsWatching, heatBars,
 import { clusterNotes, crossing, liveFlashDue, mediaKey, rearmed, upsertNotes } from './notesTimeline';
 import { seekTo } from './sessionActions.js';
 import { canClip, openClip } from './sessionClip';
-import { resolveMedia } from './sessionPlay.js';
+import { resolveMedia } from './sessionPlay';
 import { S, notesAllowed } from './sessionState';
 import { allSubtitleTracks } from './sessionTracks.js';
 import { t as tr } from '../i18n';

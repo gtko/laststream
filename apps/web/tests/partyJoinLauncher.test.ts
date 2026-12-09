@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 
-const SESSION = '../src/player/session.js';
+const SESSION = '../src/player/session';
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 interface Call { method: string; path: string; body: any }
@@ -107,7 +107,7 @@ describe('sans lanceur : erreur explicite, pas de retour silencieux', () => {
 describe('annulation pendant le premier chargement du lecteur', () => {
   const ROOM2 = { ...ROOM, id: 'r2' };
 
-  /** Page neuve : modules réinitialisés, #detail recréé sans écouteurs, `import('./session.js')` retenu par `gate`. */
+  /** Page neuve : modules réinitialisés, #detail recréé sans écouteurs, `import('./session')` retenu par `gate`. */
   async function freshJoinPage(gate: Promise<void>) {
     vi.resetModules();
     const m = { isPlayerOpen: vi.fn(() => false), isPlayerFull: vi.fn(() => false), closePlayer: vi.fn(), leavePlayer: vi.fn(), playBest: vi.fn(async () => undefined), playSource: vi.fn(async () => undefined) };

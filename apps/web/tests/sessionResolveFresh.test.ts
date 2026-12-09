@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SourceView } from '../src/sources/info';
 
 type ResolveArgs = [copies: unknown, episode: unknown, signal: unknown, options?: { skipShared?: boolean }];
 const { resolve, recoverShared } = vi.hoisted(() => ({
@@ -23,7 +24,7 @@ vi.mock('../src/player/server', async (importOriginal) => ({
 // Le module de lecture lit le DOM de l'interface au chargement : on monte le même squelette que les autres tests.
 const indexHtml = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = indexHtml.slice(indexHtml.indexOf('<body>') + 6, indexHtml.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-const { resolveMedia } = await import('../src/player/sessionPlay.js');
+const { resolveMedia } = await import('../src/player/sessionPlay');
 
 const H1 = 'a1'.repeat(20);
 const view = {
@@ -33,7 +34,7 @@ const view = {
     infoHash: H1,
     laststream: { client: { copies: [{ infoHash: H1, fileIdx: 0 }], season: 1, episode: 2 } },
   },
-};
+} as unknown as SourceView;
 
 describe('reconnexion : option fresh de resolveMedia', () => {
   beforeEach(() => {

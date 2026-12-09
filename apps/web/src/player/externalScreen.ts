@@ -1,7 +1,7 @@
 /* Lecteur externe : la source s’ouvre dans une autre application (VLC, Infuse…). Écran d’erreur réutilisé. Pas de sonde, pas de moteur,
  * aucune écriture de progression (une entrée sans durée polluerait « Continuer »). Choix du lecteur et schémas : ./external. */
 import { S } from './sessionState';
-import { stopWebAudio } from './sessionPlay.js';
+import { stopWebAudio } from './sessionPlay';
 import { currentPlayer, detectPlatform, iosNeedsExternal, isExternalChoice, launch, planLaunch, playerOptions } from './external';
 import { getPreferredExternal } from '../data/prefs';
 import { avUsable } from './avSupport';
@@ -18,7 +18,7 @@ import type { SourceView } from '../sources/info';
 import type { PlayerSession, PlayerUI } from './sessionTypes';
 
 /** Choix de lecture externe (moteur « external »), au format de `p.choice`. */
-interface ExternalChoice { engine: string; playerId: string; platform: Platform; blocked: boolean; viaServer: boolean; label: string; reason: string }
+export interface ExternalChoice { engine: 'external'; playerId: string; platform: Platform; blocked: boolean; viaServer: boolean; label: string; reason: string }
 /** Écran externe courant. */
 interface ExternalCur { p: PlayerSession; url: string; playerId: string; platform: Platform; position: number }
 interface ErrorAction { act: string; label: string }

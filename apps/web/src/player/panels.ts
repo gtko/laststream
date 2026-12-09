@@ -1,5 +1,5 @@
-/* HTML des panneaux du lecteur (verre sombre, accent corail). Les données viennent de session.js (panelData) ;
- * les interactions passent par les attributs data-act, traités par session.js. */
+/* HTML des panneaux du lecteur (verre sombre, accent corail). Les données viennent de session.ts (panelData) ;
+ * les interactions passent par les attributs data-act, traités par session.ts. */
 import { esc } from '../ui/util.js';
 import { LI } from './icons';
 import { SPEEDS } from './keys';
@@ -17,7 +17,7 @@ import type { EpisodeRef } from './sessionTypes';
 
 /** Attributs data-* d'un bouton. */
 type DataAttrs = Record<string, string | number>;
-/** Piste proposée (audio ou sous-titre), mise en forme par session.js (panelData). */
+/** Piste proposée (audio ou sous-titre), mise en forme par session.ts (panelData). */
 interface TrackItem {
   track: { id: string | number; selected?: boolean; renderable?: boolean };
   label: string;
