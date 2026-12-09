@@ -34,7 +34,7 @@ import { friendChipTick, notesTick, partyAdapter, refreshNoteMarkers, refreshSha
 import { S, AUTOSYNC_TARGET, miniState, nextRef } from './sessionState';
 import { finishAutoSync, mpvSubTexts } from './sessionTracks';
 import { syncNative } from './sessionNative';
-import { karaokeTick, karaokeNudge, stopKaraoke } from './sessionKaraoke.js';
+import { karaokeTick, karaokeNudge, stopKaraoke } from './sessionKaraoke';
 import { sensitiveTick, stopSensitive } from './sessionSensitive';
 import { t as tr } from '../i18n';
 import type { SessionAdapter } from '../party/bridge';

@@ -1,4 +1,4 @@
-/* Point d'entrée chargé à la demande par le lecteur (player/sessionKaraoke.js). */
+/* Point d'entrée chargé à la demande par le lecteur (player/sessionKaraoke.ts). */
 import '../styles/karaoke.css';
 export { createKaraoke, syllableTimes, speechInWorker } from './engine';
 export { createKaraokeView } from './view';
