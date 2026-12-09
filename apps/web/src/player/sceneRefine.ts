@@ -6,11 +6,11 @@ import type { DialogSource } from './dialogFind';
 import { findInSources } from './dialogFind';
 
 /** Score de la recherche floue à partir duquel la réplique est considérée retrouvée (le même que le serveur). */
-export const REFINE_SCORE = 0.62;
+const REFINE_SCORE = 0.62;
 /** Écart maximal cru entre le moment estimé et celui de la copie lue (dérive de cadence sur un film de 3 h : ≈ 7 min). */
 export const REFINE_MAX_SHIFT = 9 * 60;
 /** En dessous de cet écart, on ne touche à rien (pas de saut pour une seconde). */
-export const REFINE_MIN_SHIFT = 3;
+const REFINE_MIN_SHIFT = 3;
 
 /** Ce que le lecteur sait de la scène lancée depuis #/scenes (options de lancement). */
 export interface SceneLaunch {
