@@ -12,15 +12,16 @@ import { checkDebridKey, DEBRID_LIBS, debridLabel } from '../mediaServers/debrid
 import { checkKodi } from '../mediaServers/kodi';
 import { ftpTarget, ftpUrl, scanFtp } from '../mediaServers/ftp';
 import { directStream, linkDebrids, linkKey, parseDirectLink } from '../mediaServers/directLink';
-import { addServer, cachedIndex, getIndex, getServers, MEDIA_SERVERS_CHANGED, moveServer, newServerId, removeServer, updateServer } from '../mediaServers/store';
+import { addServer, cachedIndex, getIndex, getServers, MEDIA_SERVERS_CHANGED, newServerId, removeServer, updateServer } from '../mediaServers/store';
 import { clearEpisodeCache } from '../mediaServers/streams';
 import { isSyncing, syncServer } from '../mediaServers/sync';
 import { KIND_LABEL, MediaServerError } from '../mediaServers/types';
 import { clearSourceCache } from '../sources/load';
-import { card, fieldRow } from './settings-ui.js';
+import { fieldRow } from './settings-ui.js';
 import { detailEl } from './dom.js';
 import { esc } from './util.js';
 import { logoOf, soonDetail, sourceCatalog } from './sourceCatalog.js';
+import { addSource, renderSources, setMediaRowRenderer } from './settings-sources.js';
 import { intlLocale, t as tr } from '../i18n';
 
 const PLEX_POLL_MS = 2000;
@@ -35,11 +36,9 @@ const ui = { adding: '', peek: '', find: '', plex: null, progress: {}, msg: '', 
 
 const hostOf = (url) => { try { return new URL(url).host; } catch (_) { return ''; } };
 
-const svg = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 
 /** Pastille du logo d'une source (vrai logo de la marque, ou pictogramme générique). Couleur : `data-kind` (settings.css). */
 const icon = (kind) => '<span class="ms-ic" data-kind="' + esc(kind) + '">' + logoOf(kind) + '</span>';
-const PLUS = svg('<path d="M12 5v14M5 12h14"/>');
 
 /** Variantes WebDAV : logo et nom affichés (partage d'un NAS, Nextcloud, pCloud). */
 const DAV_FLAVORS = ['webdav', 'nextcloud', 'pcloud'];
@@ -75,7 +74,7 @@ function stateOf(sv) {
 
 const DOT_LABEL = () => ({ ok: tr('Prêt'), ko: tr('Problème'), load: tr('Lecture en cours'), unk: tr('Pas encore lu'), warn: tr('Vide'), off: tr('En pause') });
 
-function serverRow(sv, i, count) {
+function serverRow(sv) {
   const index = cachedIndex(sv.id);
   const st = stateOf(sv);
   const where = sv.kind === 'folder' ? (sv.path || '') : hostOf(sv.url);
@@ -87,7 +86,7 @@ function serverRow(sv, i, count) {
   const name = ui.renaming === sv.id
     ? '<input class="set-input ms-name" type="text" value="' + esc(sv.name) + '" maxlength="60" aria-label="' + esc(tr('Nouveau nom')) + '" data-ms-rename="' + id + '">'
     : '<strong class="src-name">' + esc(sv.name) + '</strong>';
-  return '<div class="ms-item' + (sv.enabled ? '' : ' is-off') + '" role="listitem" data-nav data-ms-row="' + id + '" data-kind="' + esc(sv.kind) + '">' +
+  return '<div class="ms-item' + (sv.enabled ? '' : ' is-off') + '" data-nav data-ms-row="' + id + '" data-kind="' + esc(sv.kind) + '">' +
     '<div class="ms-head">' +
     icon(iconKind(sv)) +
     '<span class="src-meta">' + name +
@@ -98,12 +97,11 @@ function serverRow(sv, i, count) {
     (sv.enabled && !syncing && (st.dot === 'unk' || st.dot === 'ko' || st.dot === 'warn')
       ? '<button type="button" class="btn btn-ghost btn-sm" data-ms-sync="' + id + '">' + (st.dot === 'ko' ? tr('Réessayer') : st.dot === 'unk' ? tr('Lire maintenant') : tr('Actualiser')) + '</button>' : '') +
     '<button type="button" class="set-switch" role="switch" data-ms-toggle="' + id + '" aria-checked="' + (sv.enabled ? 'true' : 'false') + '" aria-label="' + esc(tr('Utiliser {name}', { name: sv.name })) + '" title="' + esc(sv.enabled ? tr('Activée') : tr('En pause')) + '"><span class="set-switch-k"></span></button>' +
-    (count > 1 ? '<span class="src-move"><button type="button" data-ms-up="' + id + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="' + esc(tr('Monter {name}', { name: sv.name })) + '">↑</button>' +
-      '<button type="button" data-ms-down="' + id + '"' + (i === count - 1 ? ' disabled' : '') + ' aria-label="' + esc(tr('Descendre {name}', { name: sv.name })) + '">↓</button></span>' : '') +
     '<span class="ep-menu-wrap" data-ms-menu-wrap><button type="button" class="src-more" data-ms-menu="' + id + '" aria-haspopup="menu" aria-expanded="' + menuOpen + '" aria-label="' + esc(tr('Plus d’actions pour {name}', { name: sv.name })) + '">…</button>' +
     '<span class="ep-menu glass" role="menu"' + (menuOpen ? '' : ' hidden') + '>' +
     '<button type="button" role="menuitem" data-ms-sync="' + id + '"' + (syncing ? ' disabled' : '') + '>' + tr('Actualiser') + '</button>' +
     '<button type="button" role="menuitem" data-ms-rename-start="' + id + '">' + tr('Renommer') + '</button>' +
+    '<button type="button" role="menuitem" data-src-up>' + tr('Monter') + '</button><button type="button" role="menuitem" data-src-down>' + tr('Descendre') + '</button>' +
     '<button type="button" role="menuitem" data-ms-ask-remove="' + id + '">' + tr('Retirer') + '</button></span></span></span>' +
     '</div>' +
     (ui.confirm === sv.id ? confirmHTML(sv) : '') +
@@ -185,24 +183,20 @@ function filterTiles(q) {
   if (none) none.hidden = any;
 }
 
-/** Une extension Stremio s'ajoute dans la carte « Extensions Stremio » juste en dessous : on y va et on ouvre l'ajout. */
+/** Une extension Stremio s'ajoute dans la même liste : nouvelle ligne, champ d'adresse ouvert. */
 function goStremio() {
   ui.adding = '';
   paint();
-  const btn = detailEl.querySelector('[data-set-addsrc]');
-  if (!(btn instanceof HTMLElement)) return;
-  btn.click();
-  const cardEl = btn.closest('.set-card') || btn;
-  if (typeof cardEl.scrollIntoView === 'function') cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  addSource();
 }
 
-/** Les listes M3U vivent dans Réglages > TV en direct (synchronisées avec le compte) : on y va et on place le curseur. */
+/** Les chaînes TV sont dans la même page, sous la liste (section « TV et chaînes ») : on y va et on place le curseur. */
 function goM3u() {
   ui.adding = '';
   paint();
-  const panel = detailEl.querySelector('#set-p-tv');
+  const panel = detailEl.querySelector('#tv-sources');
   const field = detailEl.querySelector('[data-box-url]');
-  if (!panel) { say(tr('Les listes IPTV se règlent sur le profil principal, dans TV en direct.')); return; }
+  if (!panel) return;
   if (typeof panel.scrollIntoView === 'function') panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (field instanceof HTMLElement) setTimeout(() => field.focus({ preventScroll: true }), 400);
 }
@@ -375,29 +369,54 @@ function flowHTML() {
 function bodyHTML() {
   const msg = '<p class="set-msg" id="ms-msg" role="status">' + esc(ui.msg) + '</p>';
   if (ui.adding && ui.adding !== 'choose') return flowHTML() + msg;
-  const list = getServers();
-  let html = '';
-  if (list.length) {
-    html += '<div class="ms-list" role="list" aria-label="' + esc(tr('Ma médiathèque, par ordre de priorité')) + '">' + list.map((sv, i) => serverRow(sv, i, list.length)).join('') + '</div>';
-    if (list.length > 1) html += '<p class="set-hint">' + tr('Quand un film est à plusieurs endroits, la source du haut passe en premier.') + '</p>';
-  }
-  html += !list.length || ui.adding === 'choose' ? chooserHTML(list.length > 0)
-    : '<div class="set-actions"><button type="button" class="btn btn-ghost btn-sm ms-add" data-ms-choose>' + PLUS + tr('Ajouter une source') + '</button></div>';
-  return html + msg;
+  // Rien encore dans la liste : la grille d'ajout est ouverte d'emblée.
+  const empty = !getServers().length && !detailEl.querySelector('#set-sources .src-card');
+  return (empty || ui.adding === 'choose' ? chooserHTML(!empty) : '') + msg;
 }
 
-/** Carte des réglages (dans le panneau Sources). Exportée : settings.js la pose dès le rendu une fois ce module chargé. */
+/** Zone d'ajout sous la liste des sources (grille « Que veux-tu ajouter ? » et connexions guidées). Les serveurs eux-mêmes
+ * sont des lignes de la liste unique (settings-sources.js), dessinées par `mediaRowHTML`. */
 export function mediaServersCardHTML() {
-  return card(tr('Ma médiathèque'), '<div id="ms-dyn">' + bodyHTML() + '</div>', {
-    desc: tr('Ce que tu as déjà : un serveur Plex, Jellyfin ou Emby, un dossier, un NAS ou ton cloud. Ils passent avant les extensions. Tout reste sur cet appareil.'),
-  });
+  return '<div id="ms-dyn">' + bodyHTML() + '</div>';
+}
+
+/** Contenu d'une ligne de serveur dans la liste unique. */
+export function mediaRowHTML(id) {
+  const sv = getServers().find((x) => x.id === id);
+  return sv ? serverRow(sv) : '';
 }
 
 function paint() {
   const el = detailEl.querySelector('#ms-dyn');
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : noms, chemins et messages échappés par esc
   if (el) el.innerHTML = bodyHTML();
+  // Lignes des serveurs : mises à jour en place (la liste des extensions et ses champs ouverts ne bougent pas).
+  const ids = getServers().map((x) => x.id);
+  const rows = Array.from(detailEl.querySelectorAll('#set-sources [data-ms-row]'));
+  if (rows.length !== ids.length || rows.some((r) => !ids.includes(r.getAttribute('data-ms-row') || ''))) renderSources();
+  else {
+    rows.forEach((r) => {
+      // eslint-disable-next-line laststream/no-html-sink -- gabarit local : noms, chemins et messages échappés par esc
+      r.outerHTML = mediaRowHTML(r.getAttribute('data-ms-row'));
+    });
+  }
+  detailEl.querySelectorAll('#set-sources .src-card-media').forEach((c) => {
+    const sv = getServers().find((x) => 'm:' + x.id === c.getAttribute('data-srckey'));
+    if (sv) c.classList.toggle('is-off', !sv.enabled);
+  });
   if (ui.find) filterTiles(ui.find);
+}
+
+/** « Ajouter une source » en tête de la liste : ouvre la grille sous la liste. */
+function openChooser() {
+  say('');
+  ui.adding = 'choose';
+  paint();
+  const field = detailEl.querySelector('[data-ms-find]');
+  if (field instanceof HTMLElement) {
+    field.focus({ preventScroll: true });
+    if (typeof field.scrollIntoView === 'function') field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
 }
 
 const say = (text) => { ui.msg = text || ''; const el = detailEl.querySelector('#ms-msg'); if (el) el.textContent = ui.msg; };
@@ -580,7 +599,7 @@ async function assign(input) {
 }
 
 function onServersChanged() {
-  if (detailEl.querySelector('#ms-dyn')) paint();
+  if (detailEl.querySelector('#ms-dyn') || detailEl.querySelector('#set-sources')) paint();
 }
 
 if (typeof window !== 'undefined') window.addEventListener(MEDIA_SERVERS_CHANGED, onServersChanged);
@@ -591,6 +610,7 @@ export function mountMediaServers() {
   if (!slot) return;
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : noms, chemins et messages échappés par esc
   slot.innerHTML = mediaServersCardHTML();
+  setMediaRowRenderer(mediaRowHTML);
   Promise.all(getServers().map((sv) => getIndex(sv.id))).then(() => paint()).catch(() => undefined);
 }
 
@@ -639,14 +659,14 @@ detailEl.addEventListener('click', (e) => {
   const t = e.target;
   if (!(t instanceof Element)) return;
   if (ui.menu && !t.closest('[data-ms-menu-wrap]')) closeMenu();
-  if (!t.closest('#ms-dyn')) return;
+  if (t.closest('[data-src-add]')) { e.preventDefault(); openChooser(); return; }
+  if (!t.closest('#ms-dyn, [data-ms-row]')) return;
   const by = (attr) => t.closest('[' + attr + ']');
   let el;
   if ((el = by('data-ms-add'))) { e.preventDefault(); openFlow(el.getAttribute('data-ms-add')); return; }
-  if (by('data-ms-choose')) { e.preventDefault(); say(''); ui.adding = 'choose'; paint(); detailEl.querySelector('[data-ms-find]')?.focus(); return; }
   if (by('data-ms-peek-close')) { e.preventDefault(); const back = ui.peek; ui.peek = ''; paint(); detailEl.querySelector('[data-ms-add="' + CSS.escape(back) + '"]')?.focus(); return; }
   if (by('data-ms-cancel')) { e.preventDefault(); ui.peek = ''; ui.find = ''; ui.adding = ''; ui.plex = null; say(''); paint(); return; }
-  if (by('data-ms-back')) { e.preventDefault(); ui.adding = getServers().length ? 'choose' : ''; say(''); paint(); return; }
+  if (by('data-ms-back')) { e.preventDefault(); ui.adding = 'choose'; say(''); paint(); return; }
   if (by('data-ms-login')) { e.preventDefault(); submitForm(); return; }
   if ((el = by('data-ms-proto'))) { e.preventDefault(); ui.adding = el.getAttribute('data-ms-proto') || 'webdav'; say(''); paint(); detailEl.querySelector('[data-ms-proto][aria-selected="true"]')?.focus(); return; }
   if ((el = by('data-ms-plex-pick'))) { e.preventDefault(); const px = ui.plex && ui.plex.servers ? ui.plex.servers[Number(el.getAttribute('data-ms-plex-pick'))] : null; if (px) choosePlex(px); return; }
@@ -665,8 +685,6 @@ detailEl.addEventListener('click', (e) => {
   if ((v = id('data-ms-sync'))) { e.preventDefault(); ui.menu = ''; const s = sv(v); if (s) runSync(s); else paint(); return; }
   if ((v = id('data-ms-rename-start'))) { e.preventDefault(); startRename(v); return; }
   if ((v = id('data-ms-ask-remove'))) { e.preventDefault(); ui.menu = ''; ui.confirm = v; paint(); detailEl.querySelector('[data-ms-keep]')?.focus(); return; }
-  if ((v = id('data-ms-up'))) { e.preventDefault(); moveServer(v, -1); afterIndexChange(); return; }
-  if ((v = id('data-ms-down'))) { e.preventDefault(); moveServer(v, 1); afterIndexChange(); return; }
   if ((v = id('data-ms-unmatched'))) { e.preventDefault(); ui.openUnmatched = ui.openUnmatched === v ? '' : v; paint(); return; }
   if ((v = id('data-ms-remove'))) {
     e.preventDefault();
@@ -688,7 +706,7 @@ detailEl.addEventListener('input', (e) => {
 
 detailEl.addEventListener('change', (e) => {
   const t = e.target;
-  if (!(t instanceof HTMLInputElement) || !t.closest('#ms-dyn')) return;
+  if (!(t instanceof HTMLInputElement) || !t.closest('#ms-dyn, [data-ms-row]')) return;
   if (t.dataset.msAssign) assign(t);
 });
 
@@ -700,7 +718,7 @@ detailEl.addEventListener('focusout', (e) => {
 // Entrée dans un champ de cette carte : pas d'envoi du formulaire des réglages du serveur qui l'entoure. Échap : ferme menu, renommage, confirmation.
 detailEl.addEventListener('keydown', (e) => {
   const t = e.target;
-  if (!(t instanceof Element) || !t.closest('#ms-dyn')) return;
+  if (!(t instanceof Element) || !t.closest('#ms-dyn, [data-ms-row]')) return;
   if (e.key === 'Escape' && (ui.menu || ui.renaming || ui.confirm)) {
     e.stopPropagation();
     const back = ui.menu || ui.renaming || ui.confirm;

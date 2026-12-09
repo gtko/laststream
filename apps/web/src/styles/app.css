@@ -444,6 +444,22 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .src-edit { padding: 4px 14px 14px 52px; display: flex; flex-direction: column; gap: 10px; }
 .src-edit[hidden] { display: none; }
 .src-order-hint { margin-top: 2px; }
+/* Liste unique des Sources (médiathèque + extensions) : barre du haut, lignes de serveurs, section TV. */
+.src-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
+.src-summary { flex: 1 1 200px; margin: 0; font-size: 14px; color: var(--muted); }
+.src-card-media { display: flex; align-items: flex-start; gap: 10px; padding-inline-start: 8px; }
+.src-card-media > .src-pos, .src-card-media > .src-handle { margin-top: 16px; }
+.src-card-media > .src-pos { margin-top: 26px; }
+.src-card-media > .ms-item { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; }
+.src-card-media > .ms-item .ms-head { padding-inline-start: 0; }
+.src-saved { margin-top: 10px; }
+.src-tv { margin-top: 28px; }
+.src-tv-h { margin: 0 0 4px; font-family: var(--ff-title); font-size: 18px; font-weight: 700; }
+.src-tv .set-card { margin-top: 12px; }
+.tv-box.is-found .set-row-d { color: var(--text); font-weight: 600; }
+.tv-iptv-more { padding: 4px 0 8px; }
+.tv-iptv-more > summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 6px 0; }
+
 .src-cfg { flex: none; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line-2); display: inline-grid; place-items: center; color: var(--muted); }
 .src-cfg svg { width: 18px; height: 18px; }
 .src-cfg:hover, .src-cfg:focus-visible { border-color: var(--accent); color: var(--text); }

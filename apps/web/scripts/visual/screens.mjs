@@ -15,7 +15,7 @@ export const VIEWPORTS = {
 };
 
 const ALL = ['desktop', 'mobile', 'tv'];
-const SETTINGS = ['account', 'appearance', 'region', 'playback', 'audio', 'home', 'tv', 'server', 'sources'];
+const SETTINGS = ['account', 'appearance', 'region', 'playback', 'audio', 'home', 'server', 'sources'];
 
 /**
  * @typedef {object} Screen

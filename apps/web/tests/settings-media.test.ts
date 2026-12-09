@@ -16,7 +16,7 @@ const SERVERS = 'ls.mediaServers.v1';
 const folder = { id: 'ms-a', kind: 'folder', name: 'Films du NAS', url: '', token: '', userId: 'f1', path: 'J:\\Films', enabled: true, addedAt: 1 };
 const jelly = { id: 'ms-b', kind: 'jellyfin', name: 'Jellyfin du salon', url: 'http://192.168.1.20:8096', token: 't', enabled: true, addedAt: 2 };
 const settle = (ms = 150) => new Promise((r) => setTimeout(r, ms));
-const card = () => document.querySelector('#ms-card') as HTMLElement;
+const card = () => document.querySelector('#set-p-sources') as HTMLElement;
 const click = (sel: string) => (document.querySelector(sel) as HTMLElement).click();
 
 let openSettings: () => Promise<void>;
@@ -42,13 +42,54 @@ describe('Ma médiathèque', () => {
     await settle(400);
     // La configuration est chargée : la page a été rendue une seconde fois.
     expect(document.querySelector('#set-la-msg')?.textContent).toContain('Configuration chargée');
-    expect(card().textContent).toContain('Ma médiathèque');
+    expect(card().textContent).toContain('Mes sources');
     expect(card().textContent).toContain('Films du NAS');
     expect(card().textContent).toContain('Jellyfin du salon');
     // Un second rendu complet (changement d'adresse, enregistrement…) ne l'efface pas non plus.
     await openSettings();
     await settle(400);
-    expect(card().querySelectorAll('.ms-item')).toHaveLength(2);
+    expect(card().querySelectorAll('#set-sources .ms-item')).toHaveLength(2);
+  });
+
+  it('une seule liste : serveurs et extension rangés ensemble, un serveur placé sous l’extension passe après', async () => {
+    localStorage.removeItem('laststream.sourcesOrder');
+    localStorage.setItem(SERVERS, JSON.stringify([folder, jelly]));
+    await openSettings();
+    await settle(400);
+    const keys = () => Array.from(document.querySelectorAll<HTMLElement>('#set-sources .src-card')).map((c) => c.dataset.srckey);
+    // Une extension ajoutée depuis « Ajouter une source » arrive en bas de la même liste.
+    click('[data-src-add]');
+    expect(card().querySelector('[data-ms-find]')).not.toBeNull();
+    click('[data-ms-add="stremio"]');
+    expect(keys()).toEqual(['m:ms-a', 'm:ms-b', expect.stringMatching(/^a:new:/)]);
+    const url = card().querySelector<HTMLInputElement>('.src-card:last-child [data-sf="url"]')!;
+    url.value = 'https://addon.example/manifest.json';
+    url.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle(200);
+    expect(keys()).toEqual(['m:ms-a', 'm:ms-b', 'a:https://addon.example/manifest.json']);
+    // Menu « … » du second serveur : Descendre, sous l'extension.
+    click('[data-ms-menu="ms-b"]');
+    click('[data-ms-row="ms-b"] [data-src-down]');
+    expect(keys()).toEqual(['m:ms-a', 'a:https://addon.example/manifest.json', 'm:ms-b']);
+    const saved = JSON.parse(localStorage.getItem(SERVERS) || '[]');
+    expect(saved.map((x: { id: string; afterAddons?: boolean }) => [x.id, !!x.afterAddons])).toEqual([['ms-a', false], ['ms-b', true]]);
+    // Au clavier, sur la poignée : il remonte en tête de liste.
+    const handle = card().querySelector<HTMLElement>('[data-srckey="m:ms-b"] [data-src-handle]')!;
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    expect(keys()).toEqual(['m:ms-a', 'm:ms-b', 'a:https://addon.example/manifest.json']);
+    expect(JSON.parse(localStorage.getItem(SERVERS) || '[]')[1].afterAddons).toBeUndefined();
+    // L'ordre survit à un nouveau rendu de la page.
+    await openSettings();
+    await settle(400);
+    expect(keys()[0]).toBe('m:ms-a');
+    // Désactiver un serveur : la ligne est grisée.
+    click('[data-ms-toggle="ms-a"]');
+    expect(card().querySelector('[data-srckey="m:ms-a"]')!.classList.contains('is-off')).toBe(true);
+    // Les TV : dans la même page, sous la liste.
+    click('[data-src-add]');
+    click('[data-ms-add="m3u"]');
+    expect(document.querySelector('#tv-sources [data-box-url]')).not.toBeNull();
+    localStorage.removeItem('laststream.sourcesOrder');
   });
 
   it('sans serveur : propose les types de sources, puis la connexion guidée à Jellyfin', async () => {
