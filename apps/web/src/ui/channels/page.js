@@ -15,6 +15,7 @@ import { t as tr } from '../../i18n';
 import { LI } from '../../player/icons';
 import { idleBars, lpBtn } from './watchChrome';
 import { mountYoutubeWatch } from './ytWatch';
+import { importWatchHistory } from './seenMarks';
 import { Discover } from './discover';
 import { detailEl, toastError } from '../dom.js';
 import { teardownFiche } from '../fiche.js';
@@ -67,7 +68,9 @@ function manageHTML() {
     '<div id="ch-results" class="ch-disc">' + discover.html() + '</div>' +
     (yt
       ? '<div class="ch-add"><span class="btn btn-ghost ch-file">' + tr('Importer mes abonnements YouTube') + '<input type="file" accept=".csv,text/csv" data-ch-import aria-label="' + esc(tr('Importer mes abonnements YouTube')) + '"></span></div>' +
-        '<p class="ch-hint">' + tr('Dans Google Takeout, exporte « YouTube et YouTube Music », puis choisis le fichier subscriptions.csv. Il reste sur cet appareil : rien n’est lu sur ton compte Google.') + '</p>'
+        '<p class="ch-hint">' + tr('Dans Google Takeout, exporte « YouTube et YouTube Music », puis choisis le fichier subscriptions.csv. Il reste sur cet appareil : rien n’est lu sur ton compte Google.') + '</p>' +
+        '<div class="ch-add"><span class="btn btn-ghost ch-file">' + tr('Importer mon historique YouTube') + '<input type="file" accept=".json,.html,application/json,text/html" data-ch-history aria-label="' + esc(tr('Importer mon historique YouTube')) + '"></span></div>' +
+        '<p class="ch-hint">' + tr('Dans le même export, choisis historique/watch-history (JSON ou HTML) : les vidéos que tu as vues sur YouTube sont cochées « Vu », sur tous tes appareils.') + '</p>'
       : '<p class="ch-hint">' + tr('Les lives de tes streamers apparaissent dans « En direct maintenant » dès qu’ils démarrent.') + '</p>') +
     '</section>' +
     '<section class="ch-box" aria-labelledby="ch-list-h"><h2 id="ch-list-h">' + tr('Chaînes suivies') + ' <span class="ch-hint">' + list.length + ' / ' + MAX_CHANNELS + '</span></h2>' +
@@ -176,6 +179,8 @@ function showChannels(tab) {
     const input = e.target instanceof HTMLInputElement && e.target.matches('[data-ch-import]') ? e.target : null;
     const file = input?.files?.[0];
     if (file) void importCsv(file);
+    const hist = e.target instanceof HTMLInputElement && e.target.matches('[data-ch-history]') ? e.target.files?.[0] : null;
+    if (hist) void importWatchHistory(hist).then((r) => { view.msg = r.msg; view.err = r.err; paintManage(); });
   };
   detailEl.addEventListener('click', onClick);
   detailEl.addEventListener('submit', onSubmit);

@@ -46,6 +46,7 @@ function exploreMenuHTML(idSuffix, current, social) {
     '<li>' + menuLink('#/collections', ' data-go', 'grid', tr('Collections')) + '</li>' +
     '<li>' + menuLink('#/discover', ' data-go', 'compass', tr('Découvrir')) + '</li>' +
     '<li>' + menuLink('#/choisir', ' data-go', 'star', tr('Choisir pour moi')) + '</li>' +
+    '<li>' + menuLink('#/scenes', ' data-go', 'film', tr('Scènes cultes')) + '</li>' +
     '<li>' + menuLink('#/calendar', ' data-calnav', 'calendar', tr('Calendrier')) + '</li>' +
     (social && hasCommunity() ? '<li>' + menuLink('#/forum', ' data-go' + currentAttrs('forum', current), 'forum', tr('Forum')) + '</li>' : '') + '</ul>';
   return '<div class="nav-drop" data-drop>' +

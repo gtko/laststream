@@ -2,6 +2,8 @@
 import './channels.css';
 import { avatarOf, isLaterVideo, toggleLaterVideo } from '../../data/channels';
 import { toast, toastError } from '../dom.js';
+import { isVideoSeen } from '../../data/videoSeen';
+import { seenButtonHTML, seenThumbHTML } from './seenMarks';
 import { intlLocale, t as tr } from '../../i18n';
 import { ICON } from '../icons';
 import { esc } from '../util.js';
@@ -61,16 +63,17 @@ function ago(iso, now = Date.now()) {
 
 const fmtCount = (n) => new Intl.NumberFormat(intlLocale(), { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
 
-/** Vidéo YouTube : moins de 24 h = « Nouveau ». Bouton horloge pour la mettre de côté. */
+/** Vidéo YouTube : moins de 24 h = « Nouveau » (sauf déjà vue). Bouton horloge pour la mettre de côté, coche pour vu / pas vu. */
 export function videoCardHTML(v, opts = {}) {
-  const fresh = Date.now() - Date.parse(v.published) < 24 * 3600e3;
+  const seen = isVideoSeen(v.id);
+  const fresh = !seen && Date.now() - Date.parse(v.published) < 24 * 3600e3;
   const on = isLaterVideo(v.id);
   const label = on ? tr('Retirer de « À regarder plus tard »') : tr('À regarder plus tard');
-  return '<div class="ch-card" data-ch-video="' + esc(v.id) + '">' +
+  return '<div class="ch-card' + (seen ? ' is-seen' : '') + '" data-ch-video="' + esc(v.id) + '">' +
     '<a class="ch-thumb" href="#/video/yt/' + esc(v.id) + '" data-go aria-label="' + esc(v.title + ' · ' + v.channel) + '">' +
     '<img src="' + esc(v.thumb) + '" alt="" loading="lazy" decoding="async">' +
     (fresh && !opts.noNew ? '<span class="ch-badge is-new">' + tr('NOUVEAU') + '</span>' : '') +
-    '<span class="ch-badge is-src">YouTube</span></a>' +
+    '<span class="ch-badge is-src">YouTube</span>' + seenThumbHTML(v.id) + '</a>' + seenButtonHTML(v.id) +
     (opts.noLater ? '' : '<button type="button" class="ch-later" data-ch-later="' + esc(v.id) + '" data-ch-t="' + esc(v.title) + '" data-ch-c="' + esc(v.channel) + '" aria-pressed="' + on + '" aria-label="' + esc(label) + '" data-tip="' + esc(label) + '">' + ICON.clock + '</button>') +
     '<div class="ch-meta"><div class="ch-meta-t"><span class="ch-title">' + esc(v.title) + '</span>' +
     '<span class="ch-sub">' + esc(v.channel) + (v.published ? ' · ' + esc(ago(v.published)) : '') + '</span></div></div></div>';

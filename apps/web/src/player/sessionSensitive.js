@@ -149,6 +149,11 @@ function failed(reason) {
   const msg = reason === 'frame-protected'
     ? tr('Cette source ne permet pas l’analyse des images : le floutage des scènes sensibles est inactif.')
     : tr('Le floutage des scènes sensibles n’a pas pu démarrer.');
+  announce(msg);
+}
+
+/** Annonce d’échec, la même sur toutes les plateformes. @param {string} msg */
+function announce(msg) {
   if (S.ui) S.ui.toast(msg, 6000);
 }
 
@@ -223,6 +228,8 @@ async function onNativeSensitiveFrame(engine, d) {
     if (cur === c && reason !== 'sensitive_disposed') {
       c.failed = true;
       engine.optional('setSensitive', { enabled: false });
+      // Même annonce que sur le web et Windows : sans elle, un modèle introuvable passait inaperçu sur Android.
+      announce(tr('Le floutage des scènes sensibles n’a pas pu démarrer.'));
     }
   } finally {
     c.busy = false;

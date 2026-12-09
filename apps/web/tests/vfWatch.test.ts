@@ -1,7 +1,7 @@
 // « Prévenir quand la VF sort » : détection d'une copie doublée, épisode suivant, passages de vérification, stockage.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkOne, dubTag, dueWatches, CHECK_EVERY_MS, firstDub, frenchDubTag, MAX_PER_RUN, nextEpisode, notAiredYet, runVfChecks, type VfCheckDeps } from '../src/data/vfWatch';
-import { addWatch, removeWatch, vfCalendarEvents, vfFound, vfWatches, watchOf, WATCH_MAX, type VfWatch } from '../src/data/vfWatchStore';
+import { checkOne, dubTag, dueWatches, CHECK_EVERY_MS, firstDub, frenchDubTag, MAX_PER_RUN, nextEpisode, notAiredYet, PREDICT_EVERY_MS, predictionDue, predictionEpisodes, predictionOf, runVfChecks, type VfCheckDeps } from '../src/data/vfWatch';
+import { addWatch, removeWatch, vfCalendarEvents, vfFound, vfPredictedEvents, vfWatches, watchOf, WATCH_MAX, type VfWatch } from '../src/data/vfWatchStore';
 import type { Canon } from '../src/data/series';
 import type { Stream } from '../src/data/stream';
 
@@ -167,5 +167,63 @@ describe('stockage', () => {
     expect(vfCalendarEvents(found, '2026-12-01', '2026-12-31')).toEqual([
       { date: '2026-12-10', kind: 'episode', key: 'tv:1', title: 'T', poster: '', label: 'S2 É8 · VFF', season: 2, episode: 8, epTitle: '' },
     ]);
+  });
+});
+
+describe('dates prévues (recherche web)', () => {
+  const pred = (over: Record<string, unknown> = {}) => ({ at: 1_000_000_000, episodes: [{ season: 1, episode: 1, date: '2026-12-19', sure: true }], platform: 'Crunchyroll', source: 'https://x.fr', ...over });
+
+  it('predictionDue : une fois par semaine, plus tôt si l’attente a dépassé les épisodes prédits', () => {
+    const now = 1_000_000_000;
+    expect(predictionDue(watch(), now)).toBe(true);
+    expect(predictionDue(watch({ predicted: pred() }), now + 1000)).toBe(false);
+    expect(predictionDue(watch({ predicted: pred() }), now + PREDICT_EVERY_MS)).toBe(true);
+    expect(predictionDue(watch({ episode: 2, predicted: pred() }), now + 2 * 86_400_000)).toBe(true);
+    expect(predictionDue(watch({ episode: 2, predicted: pred() }), now + 1000)).toBe(false);
+    expect(predictionDue(watch({ episode: 2, predicted: pred({ episodes: [] }) }), now + 2 * 86_400_000)).toBe(false);
+    expect(predictionDue(watch({ predicted: pred({ at: now + 5000 }) }), now)).toBe(true);
+  });
+
+  it('predictionEpisodes : l’attendu et les suivants, ou l’attendu seul sans structure', () => {
+    expect(predictionEpisodes(canon, 1, 2)).toEqual([{ season: 1, episode: 2, airDate: '2026-01-02', name: '' }, { season: 2, episode: 1, airDate: '2026-12-20', name: '' }]);
+    expect(predictionEpisodes(null, 3, 4)).toEqual([{ season: 3, episode: 4, airDate: '', name: '' }]);
+    expect(predictionEpisodes(canon, 9, 9)).toEqual([{ season: 9, episode: 9, airDate: '', name: '' }]);
+  });
+
+  it('predictionOf : réponse du serveur vérifiée', () => {
+    expect(predictionOf({ ok: true, episodes: [{ season: 1, episode: 1, date: '2026-12-19', sure: false }, { season: 1, date: 'x' }], platform: 'ADN', source: 'https://a.fr' }, 5)).toEqual({ at: 5, episodes: [{ season: 1, episode: 1, date: '2026-12-19', sure: false }], platform: 'ADN', source: 'https://a.fr' });
+    expect(predictionOf({ ok: true, episodes: [{ season: 1, episode: 1, date: '2026-12-19' }], source: 'http://a.fr' }, 5)).toBeNull();
+    expect(predictionOf({ ok: true, episodes: [], source: 'https://a.fr' }, 5)).toBeNull();
+    expect(predictionOf({ ok: false }, 5)).toBeNull();
+    expect(predictionOf(null, 5)).toBeNull();
+    expect(predictionOf({ ok: true, episodes: [{ season: 1, episode: 1, date: '2026-12-19' }], source: 'https://a.fr' }, 5)?.platform).toBe('');
+  });
+
+  it('checkOne : prédiction ajoutée à l’attente gardée ; rien d’annoncé : notée pour ne pas reposer la question', async () => {
+    const predict = vi.fn(async () => pred());
+    const r = await checkOne(watch(), deps({ predict }));
+    expect(r.keep?.predicted).toEqual(pred());
+    expect(predict).toHaveBeenCalledWith(expect.objectContaining({ season: 1, episode: 1 }), canon);
+    const none = await checkOne(watch(), deps({ predict: async () => null }));
+    expect(none.keep?.predicted).toEqual({ at: 1_000_000_000, episodes: [], platform: '', source: '' });
+    const failed = await checkOne(watch(), deps({ predict: async () => undefined }));
+    expect(failed.keep?.predicted).toBeUndefined();
+    const thrown = await checkOne(watch(), deps({ predict: async () => { throw new Error('x'); } }));
+    expect(thrown.keep?.predicted).toBeUndefined();
+  });
+
+  it('checkOne : pas de question pour un épisode pas encore diffusé en VO, ni quand la prédiction est récente', async () => {
+    const predict = vi.fn(async () => pred());
+    await checkOne(watch({ season: 2, episode: 1 }), deps({ predict }));
+    await checkOne(watch({ predicted: pred({ at: 1_000_000_000 - 1000 }) }), deps({ predict }));
+    expect(predict).not.toHaveBeenCalled();
+  });
+
+  it('vfPredictedEvents : épisodes encore attendus, dans la période', () => {
+    const w = watch({ episode: 2, predicted: pred({ episodes: [{ season: 1, episode: 1, date: '2026-12-12', sure: true }, { season: 1, episode: 2, date: '2026-12-19', sure: true }, { season: 1, episode: 3, date: '2026-12-26', sure: false }, { season: 1, episode: 4, date: '2027-01-02', sure: false }] }) });
+    const label = (_w: VfWatch, p: { episode: number; sure: boolean }) => `É${p.episode}${p.sure ? '' : '?'}`;
+    expect(vfPredictedEvents([w], '2026-12-01', '2026-12-31', label).map((e) => e.label)).toEqual(['É2', 'É3?']);
+    expect(vfPredictedEvents([{ ...w, series: false }], '2026-12-01', '2026-12-31', label).map((e) => e.label)).toEqual(['É2']);
+    expect(vfPredictedEvents([watch()], '2026-12-01', '2026-12-31', label)).toEqual([]);
   });
 });
