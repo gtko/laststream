@@ -73,7 +73,9 @@ function clipTick(p, st) {
   if (step.action === 'wait') return;
   p.stopAt = undefined;
   try { p.engine.pause(); } catch (_) { /* ignoré */ }
-  S.ui.toast(tr('Fin de l’extrait'), 3000);
+  // Scène culte (LAST-1728) : message propre à la scène (la lecture reprend avec Lecture, juste après elle).
+  const label = p.launchOpts && typeof p.launchOpts.stopLabel === 'string' ? p.launchOpts.stopLabel : '';
+  S.ui.toast(label || tr('Fin de l’extrait'), label ? 6000 : 3000);
 }
 export const memoryWatch = new MemoryWatch();
 /** memoryProbe compte des relevés de 100 ms ; la boucle lente en fait un par seconde. */

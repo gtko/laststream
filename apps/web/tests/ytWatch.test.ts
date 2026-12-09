@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { videoResumeList } from '../src/data/videoResume';
+import { isVideoSeen, resetSeenForTests } from '../src/data/videoSeen';
 import { ccPref, mountYoutubeWatch, watchHTML, type PlayerOpts, type YtPlayer } from '../src/ui/channels/ytWatch';
 
 const ID = 'dQw4w9WgXcQ';
@@ -50,6 +51,7 @@ async function mount(player: YtPlayer | null) {
 
 beforeEach(() => {
   localStorage.clear();
+  resetSeenForTests();
   vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'Date'] });
 });
 afterEach(() => {
@@ -164,10 +166,22 @@ describe('lecteur YouTube habillé comme le lecteur des films', () => {
     const m = await mount(p);
     m.opts()?.onReady(p);
     expect(videoResumeList()).toHaveLength(1);
+    expect(isVideoSeen(ID)).toBe(false);
     m.opts()?.onEnd();
     expect(videoResumeList()).toHaveLength(0);
+    expect(isVideoSeen(ID)).toBe(true);
     p.t = 0;
     m.stop();
+  });
+
+  it('regardée à 90 % : cochée « Vu » sans attendre la fin', async () => {
+    const p = fakePlayer();
+    p.t = 545;
+    const m = await mount(p);
+    m.opts()?.onReady(p);
+    m.stop();
+    await Promise.resolve();
+    expect(isVideoSeen(ID)).toBe(true);
   });
 
   it('API indisponible : lecteur intégré simple', async () => {

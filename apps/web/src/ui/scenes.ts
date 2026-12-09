@@ -1,0 +1,401 @@
+/* Espace « Scènes cultes » (#/scenes, LAST-1728) : carrousel des 10 scènes du jour, rangées par humeur, fenêtre d'une
+ * scène. Une scène se lit dans le lecteur depuis les sources de l'utilisateur, de 25 s avant la réplique à 35 s après,
+ * puis se met en pause : Lecture continue le film (« reprendre après la scène »). Page chargée à la demande, absente du
+ * profil enfant. Navigation à la télécommande : groupes [data-nav] (events.js), flèches du carrousel, Retour ferme. */
+import '../styles/scenes.css';
+import {
+  DAILY_COUNT, SCENES, dailyPick, dayKey, locateScene, markSceneSeen, officialClips, resolveScene, sceneLine, sceneWindow, scenesOfMood, seenScenes,
+  type SceneDef, type SceneFilm, type SceneMood,
+} from '../data/scenes';
+import { playRequestOf } from '../data/watchWith';
+import { userStore } from '../data/userStore';
+import { playBest } from '../player/sessionLoader.js';
+import { register, toItem } from './catalog.js';
+import { IMG } from './constants.js';
+import { detailEl as detailNode, toast } from './dom.js';
+import { teardownFiche } from './fiche.js';
+import { topBar } from './fragments.js';
+import { ICON } from './icons.js';
+import { laterButtonHTML } from './library.js';
+import { ytSrc } from './preview.js';
+import { state as appState } from './state.js';
+import { esc } from './util.js';
+import { getLocale, t } from '../i18n';
+
+const detailEl = detailNode as HTMLElement;
+const state = appState as { kind?: string };
+
+/** Lancement de la lecture (remplaçable dans les tests, où le lecteur ne s'ouvre pas). */
+export const sceneDeps: { play: (request: NonNullable<ReturnType<typeof playRequestOf>>, opener: HTMLElement | null, opts: Record<string, unknown>) => unknown } = {
+  play: (request, opener, opts) => playBest(request, opener, opts),
+};
+
+/** Durée d'affichage d'une scène du carrousel. */
+const SLIDE_MS = 8000;
+
+interface MoodRow { mood: SceneMood | 'fr'; title: string; hint: string }
+const ROWS: readonly MoodRow[] = [
+  { mood: 'rire', title: t('Pour rire'), hint: t('Les répliques qu’on cite encore au dîner') },
+  { mood: 'frissons', title: t('Frissons'), hint: t('Le moment où tout bascule') },
+  { mood: 'epique', title: t('Moments épiques'), hint: t('À regarder avec le son à fond') },
+  { mood: 'emotion', title: t('Émotion'), hint: t('Garde les mouchoirs à portée') },
+  { mood: 'action', title: t('Action'), hint: t('Courts, nerveux, inoubliables') },
+  { mood: 'fr', title: t('Cinéma français'), hint: t('Les classiques d’ici') },
+];
+const MOOD_PILLS: ReadonlyArray<readonly [string, string]> = [['', t('Tout')], ['rire', t('Rire')], ['frissons', t('Frissons')], ['epique', t('Épique')], ['emotion', t('Émotion')], ['action', t('Action')], ['fr', t('Cinéma français')]];
+
+interface Carousel { films: SceneFilm[]; index: number; timer: number; paused: boolean; held: boolean }
+let token = 0;
+let mood = '';
+let car: Carousel | null = null;
+/** Fenêtre de scène ouverte : la scène, son moment (undefined tant qu'on le cherche), l'élément qui l'a ouverte. */
+let open: { film: SceneFilm; at: number | null | undefined; clips: string[]; opener: HTMLElement | null } | null = null;
+const filmsById = new Map<string, SceneFilm>();
+
+const now = () => Date.now();
+const seed = () => dayKey(now()) + ':' + (userStore.currentProfile().id || 'local');
+const line = (def: SceneDef) => sceneLine(def, getLocale());
+const keyOf = (f: SceneFilm) => 'movie:' + f.tmdbId;
+const watched = (f: SceneFilm) => { try { return userStore.isWatched(keyOf(f)); } catch { return false; } };
+const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+
+export function teardownScenes(): void {
+  token++;
+  stopCarousel();
+  closeScene(false);
+}
+
+/** Point d'entrée du routeur. */
+export function showScenes(): void {
+  teardownScenes();
+  teardownFiche();
+  state.kind = 'scenes';
+  document.title = t('Scènes cultes · Laststream');
+  // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes traduits, rien de dynamique
+  detailEl.innerHTML = topBar(false) +
+    '<article class="sc-page" aria-labelledby="sc-title"><header class="sc-head">' +
+    '<p class="svc-eyebrow">' + t('Scènes cultes') + '</p><h1 class="sc-title" id="sc-title" tabindex="-1">' + t('Les scènes que tout le monde connaît') + '</h1>' +
+    '<p class="sc-lead">' + t('Une réplique, une minute, et l’envie de voir le film. Chaque scène se lit depuis tes sources, puis le film continue si tu veux.') + '</p></header>' +
+    '<section class="sc-car" id="sc-car" aria-roledescription="' + t('carrousel') + '" aria-label="' + t('Les 10 scènes du jour') + '"><div class="sc-slide sk" aria-busy="true"></div></section>' +
+    '<div class="sc-moods">' + moodPills() + '</div><div id="sc-rows" class="sc-rows"></div></article>' +
+    '<div class="sc-ov" id="sc-ov" hidden></div>';
+  detailEl.querySelector<HTMLElement>('#sc-title')?.focus({ preventScroll: true });
+  const my = token;
+  void loadCarousel(my);
+  void paintRows(my);
+}
+
+function moodPills(): string {
+  return '<div class="pills" role="group" aria-label="' + t('Humeur') + '" data-nav>' +
+    MOOD_PILLS.map(([v, l]) => '<button type="button" class="pill" data-scmood="' + esc(v) + '" aria-pressed="' + String(v === mood) + '">' + esc(l) + '</button>').join('') + '</div>';
+}
+
+/** Fiches TMDB des scènes, dans l'ordre ; les scènes non résolues sont écartées. */
+async function resolveAll(defs: readonly SceneDef[]): Promise<SceneFilm[]> {
+  const list = await Promise.all(defs.map((d) => resolveScene(d).catch(() => null)));
+  const out = list.filter((f): f is SceneFilm => !!f);
+  for (const f of out) {
+    filmsById.set(f.def.id, f);
+    register(toItem({ id: f.tmdbId, title: f.title, poster_path: f.posterPath, backdrop_path: f.backdropPath, release_date: f.year, overview: f.overview }, 'movie'));
+  }
+  return out;
+}
+
+// ---------- Carrousel des 10 du jour ----------
+
+async function loadCarousel(my: number): Promise<void> {
+  const films = await resolveAll(dailyPick(SCENES, seed(), seenScenes(now()), DAILY_COUNT));
+  const host = detailEl.querySelector('#sc-car');
+  if (my !== token || !host) return;
+  if (!films.length) {
+    // eslint-disable-next-line laststream/no-html-sink -- texte traduit
+    host.innerHTML = '<p class="sc-empty">' + t('Les scènes du jour n’ont pas pu être chargées. Vérifie ta connexion, puis rouvre la page.') + '</p>';
+    return;
+  }
+  car = { films, index: 0, timer: 0, paused: reduceMotion(), held: false };
+  paintSlide();
+  host.addEventListener('pointerenter', () => hold(true));
+  host.addEventListener('pointerleave', () => hold(false));
+  host.addEventListener('focusin', () => hold(true));
+  host.addEventListener('focusout', (e) => { if (!host.contains((e as FocusEvent).relatedTarget as Node | null)) hold(false); });
+  const first = films[0];
+  if (first) void locateScene(first).catch(() => null); // le moment de la première scène se cherche déjà
+}
+
+function slideHTML(c: Carousel): string {
+  const f = c.films[c.index];
+  if (!f) return '';
+  const bg = IMG('w1280', f.backdropPath);
+  const segs = c.films.map((g, i) => '<button type="button" class="sc-seg' + (i < c.index ? ' is-done' : i === c.index ? ' is-now' : '') + '" data-scslide="' + i + '" tabindex="-1" aria-label="' +
+    esc(t('Scène {n} : {title}', { n: i + 1, title: g.title })) + '"' + (i === c.index ? ' aria-current="true"' : '') + '><i><b' + (i === c.index ? ' style="animation-duration:' + SLIDE_MS + 'ms"' : '') + '></b></i></button>').join('');
+  return '<div class="sc-slide' + (c.paused || c.held ? ' is-paused' : '') + '">' +
+    (bg ? '<img class="sc-slide-bg" src="' + esc(bg) + '" alt="" decoding="async">' : '') + '<div class="sc-shade" aria-hidden="true"></div>' +
+    '<div class="sc-segs">' + segs + '</div>' +
+    '<div class="sc-slide-in"><p class="sc-kick">' + esc(t('Scène du jour {n} sur {total}', { n: c.index + 1, total: c.films.length })) + '</p>' +
+    '<h2 class="sc-quote">« ' + esc(line(f.def)) + ' »</h2><p class="sc-meta">' + esc(f.title) + (f.year ? ' · ' + esc(f.year) : '') + '</p>' +
+    '<div class="sc-acts" data-nav><button type="button" class="btn btn-primary" data-scopen="' + esc(f.def.id) + '">' + ICON.play + t('Voir la scène') + '</button>' +
+    '<button type="button" class="btn btn-ghost" data-scplay="here" data-scid="' + esc(f.def.id) + '">' + t('Regarder le film depuis ici') + '</button>' +
+    laterButtonHTML(keyOf(f)) + '</div></div>' +
+    '<div class="sc-ctl" data-nav><button type="button" class="sc-arrow" data-scnav="-1" aria-label="' + t('Scène précédente') + '">' + ICON.chev + '</button>' +
+    '<span class="sc-count">' + (c.index + 1) + ' / ' + c.films.length + '</span>' +
+    '<button type="button" class="sc-arrow sc-pause" data-scpause aria-pressed="' + String(c.paused) + '" aria-label="' + (c.paused ? t('Reprendre le défilement') : t('Mettre le défilement en pause')) + '">' + (c.paused ? ICON.play : '❚❚') + '</button>' +
+    '<button type="button" class="sc-arrow" data-scnav="1" aria-label="' + t('Scène suivante') + '">' + ICON.chev + '</button></div></div>';
+}
+
+function paintSlide(): void {
+  const host = detailEl.querySelector('#sc-car');
+  if (!car || !host) return;
+  const focusIn = host.contains(document.activeElement);
+  const sel = focusIn && document.activeElement instanceof HTMLElement ? focusSelector(document.activeElement) : '';
+  // eslint-disable-next-line laststream/no-html-sink -- textes TMDB et du catalogue échappés par esc (slideHTML)
+  host.innerHTML = slideHTML(car);
+  if (sel) host.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true });
+  arm();
+}
+
+/** Sélecteur du bouton qui a le focus, pour le retrouver après le redessin d'une scène. */
+function focusSelector(el: HTMLElement): string {
+  if (el.dataset.scnav) return '[data-scnav="' + el.dataset.scnav + '"]';
+  if (el.hasAttribute('data-scpause')) return '[data-scpause]';
+  if (el.dataset.scplay) return '[data-scplay]';
+  if (el.hasAttribute('data-later')) return '[data-later]';
+  return '[data-scopen]';
+}
+
+function arm(): void {
+  if (!car) return;
+  clearTimeout(car.timer);
+  if (car.paused || car.held || open) return;
+  const my = token;
+  car.timer = window.setTimeout(() => { if (my === token) step(1); }, SLIDE_MS);
+}
+
+function hold(on: boolean): void {
+  if (!car || car.held === on) return;
+  car.held = on;
+  detailEl.querySelector('.sc-slide')?.classList.toggle('is-paused', on || car.paused);
+  arm();
+}
+
+function step(delta: number, to?: number): void {
+  if (!car) return;
+  const n = car.films.length;
+  car.index = to ?? (car.index + delta + n) % n;
+  paintSlide();
+  const f = car.films[car.index];
+  if (f) void locateScene(f).catch(() => null);
+}
+
+function stopCarousel(): void {
+  if (car) clearTimeout(car.timer);
+  car = null;
+}
+
+// ---------- Rangées ----------
+
+function rowDefs(row: MoodRow): SceneDef[] {
+  if (row.mood === 'fr') return SCENES.filter((s) => !!s.en);
+  return scenesOfMood(SCENES, row.mood, seed());
+}
+
+function cardHTML(f: SceneFilm): string {
+  const spoil = !!f.def.spoiler && !watched(f);
+  const img = IMG('w780', f.backdropPath);
+  return '<button type="button" class="sc-card' + (spoil ? ' is-spoil' : '') + '" data-scopen="' + esc(f.def.id) + '" aria-label="' +
+    esc((spoil ? t('Révélation') + ', ' : '« ' + line(f.def) + ' », ') + f.title) + '">' +
+    '<span class="sc-thumb">' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async">' : '') +
+    '<q class="sc-card-q">' + esc(line(f.def)) + '</q>' + (spoil ? '<span class="sc-spoil-tag">' + t('Révélation, à voir après le film') + '</span>' : '') + '</span>' +
+    '<span class="sc-card-t">' + esc(f.title) + '</span><span class="sc-card-m">' + esc(f.year) + '</span></button>';
+}
+
+async function paintRows(my: number): Promise<void> {
+  const host = detailEl.querySelector('#sc-rows');
+  if (!host) return;
+  const rows = ROWS.filter((r) => !mood || r.mood === mood);
+  // eslint-disable-next-line laststream/no-html-sink -- textes traduits, identifiants fixes
+  host.innerHTML = rows.map((r) => '<section class="sc-row' + (mood ? ' is-grid' : '') + '" aria-labelledby="sc-h-' + r.mood + '"><h2 class="row-title" id="sc-h-' + r.mood + '">' + esc(r.title) +
+    ' <small>' + esc(r.hint) + '</small></h2><div class="sc-track" id="sc-tr-' + r.mood + '" data-nav>' + '<span class="sk sc-card-sk"></span>'.repeat(4) + '</div></section>').join('');
+  await Promise.all(rows.map(async (r) => {
+    const films = await resolveAll(rowDefs(r));
+    const track = host.querySelector('#sc-tr-' + r.mood);
+    if (my !== token || !track) return;
+    // eslint-disable-next-line laststream/no-html-sink -- textes TMDB et du catalogue échappés par esc (cardHTML)
+    track.innerHTML = films.length ? films.map(cardHTML).join('') : '<p class="sc-empty">' + t('Aucune scène pour le moment.') + '</p>';
+  }));
+}
+
+// ---------- Fenêtre d'une scène ----------
+
+function statusText(at: number | null | undefined): string {
+  if (at === undefined) return t('Je cherche le moment exact dans les sous-titres…');
+  if (at === null) return t('Moment exact introuvable : le film peut quand même démarrer au début.');
+  const m = Math.floor(at / 60);
+  return t('Réplique retrouvée à {time}.', { time: Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') });
+}
+
+function nextFor(f: SceneFilm): SceneFilm[] {
+  const m = f.def.moods[0];
+  if (!m) return [];
+  return scenesOfMood(SCENES, m, seed()).filter((d) => d.id !== f.def.id && filmsById.has(d.id)).slice(0, 3).map((d) => filmsById.get(d.id) as SceneFilm);
+}
+
+function mediaHTML(f: SceneFilm, clip: string): string {
+  if (clip) {
+    const src = ytSrc(clip, 'autoplay=1&controls=1&rel=0&modestbranding=1&playsinline=1&cc_load_policy=0&iv_load_policy=3&origin=' + encodeURIComponent(location.origin));
+    return '<iframe class="sc-ov-yt" title="' + t('Extrait officiel') + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen src="' + esc(src) + '"></iframe>';
+  }
+  const bg = IMG('w1280', f.backdropPath);
+  return (bg ? '<img src="' + esc(bg) + '" alt="" decoding="async">' : '') + '<blockquote class="sc-ov-q">« ' + esc(line(f.def)) + ' »</blockquote>';
+}
+
+function actionsHTML(o: NonNullable<typeof open>): string {
+  const id = esc(o.film.def.id);
+  const ready = typeof o.at === 'number';
+  const dis = ready ? '' : ' disabled aria-disabled="true"';
+  return '<div class="sc-ov-acts" data-nav>' +
+    '<button type="button" class="btn btn-primary" data-scplay="scene" data-scid="' + id + '"' + dis + '>' + ICON.play + t('Voir la scène') + '</button>' +
+    '<button type="button" class="btn btn-ghost" data-scplay="here" data-scid="' + id + '"' + dis + '>' + t('Regarder le film depuis ici') + '</button>' +
+    '<button type="button" class="btn btn-ghost" data-scplay="start" data-scid="' + id + '">' + t('Commencer le film au début') + '</button></div>' +
+    '<div class="sc-ov-acts" data-nav>' + laterButtonHTML(keyOf(o.film)) +
+    '<button type="button" class="btn btn-ghost" data-open="' + esc(keyOf(o.film)) + '">' + ICON.info + t('Plus d’infos') + '</button>' +
+    (o.clips.length ? '<button type="button" class="btn btn-ghost" data-scclip>' + t('Extrait officiel') + '</button>' : '') + '</div>';
+}
+
+function sceneHTML(o: NonNullable<typeof open>): string {
+  const f = o.film;
+  const next = nextFor(f);
+  return '<div class="sc-box" role="dialog" aria-modal="true" aria-labelledby="sc-ov-t">' +
+    '<button type="button" class="sc-x" data-scclose aria-label="' + t('Fermer') + '">' + ICON.close + '</button>' +
+    '<div class="sc-ov-media" id="sc-ov-media">' + mediaHTML(f, '') + '</div>' +
+    '<div class="sc-ov-side"><h2 class="sc-ov-t" id="sc-ov-t">' + esc(f.title) + '</h2>' +
+    '<p class="sc-ov-m">' + esc([f.year, t('scène d’environ 1 min')].filter(Boolean).join(' · ')) + '</p>' +
+    '<p class="sc-ov-status" role="status" id="sc-ov-status">' + esc(statusText(o.at)) + '</p>' +
+    '<div id="sc-ov-acts">' + actionsHTML(o) + '</div>' +
+    '<p class="sc-ov-hint">' + t('La scène se lit dans le lecteur, depuis tes sources. À la fin, elle se met en pause : Lecture continue le film juste après.') + '</p>' +
+    (next.length ? '<h3 class="sc-ov-h">' + t('Dans la même humeur') + '</h3><div class="sc-ov-next" data-nav>' + next.map((n) =>
+      '<button type="button" class="sc-next" data-scopen="' + esc(n.def.id) + '"><span class="sc-next-i">' + (n.backdropPath ? '<img src="' + esc(IMG('w300', n.backdropPath)) + '" alt="" loading="lazy">' : '') + '</span>' +
+      '<span class="sc-next-t"><b>' + esc(n.title) + '</b><span>' + esc(n.def.spoiler && !watched(n) ? t('Révélation') : '« ' + line(n.def) + ' »') + '</span></span></button>').join('') + '</div>' : '') +
+    '</div></div>';
+}
+
+function openScene(id: string, opener: HTMLElement | null): void {
+  const film = filmsById.get(id);
+  const ov = detailEl.querySelector<HTMLElement>('#sc-ov');
+  if (!film || !ov) return;
+  open = { film, at: undefined, clips: [], opener: open ? open.opener : opener };
+  // eslint-disable-next-line laststream/no-html-sink -- textes TMDB et du catalogue échappés par esc (sceneHTML)
+  ov.innerHTML = sceneHTML(open);
+  ov.hidden = false;
+  document.documentElement.classList.add('sc-ov-open');
+  if (car) clearTimeout(car.timer);
+  ov.querySelector<HTMLElement>('[data-scplay="start"]')?.focus({ preventScroll: true });
+  const o = open;
+  void locateScene(film).catch(() => null).then((at) => { if (open === o) { o.at = at; paintActions(); } });
+  void officialClips(film, getLocale().slice(0, 2)).then((clips) => { if (open === o && clips.length) { o.clips = clips; paintActions(); } });
+}
+
+function paintActions(): void {
+  const o = open;
+  const host = detailEl.querySelector('#sc-ov-acts');
+  if (!o || !host) return;
+  const had = document.activeElement instanceof HTMLElement && host.contains(document.activeElement) ? focusSelector(document.activeElement) : '';
+  // eslint-disable-next-line laststream/no-html-sink -- textes traduits, identifiants échappés par esc (actionsHTML)
+  host.innerHTML = actionsHTML(o);
+  const status = detailEl.querySelector('#sc-ov-status');
+  if (status) status.textContent = statusText(o.at);
+  const target = typeof o.at === 'number' && (!had || had === '[data-scplay]') ? '[data-scplay="scene"]' : had;
+  if (target && detailEl.querySelector('#sc-ov')?.contains(document.activeElement ?? null) !== false) host.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
+}
+
+function closeScene(restore = true): void {
+  const ov = detailEl.querySelector<HTMLElement>('#sc-ov');
+  const opener = open ? open.opener : null;
+  open = null;
+  document.documentElement.classList.remove('sc-ov-open');
+  if (ov) {
+    ov.hidden = true;
+    ov.replaceChildren();
+  }
+  if (restore && opener && opener.isConnected) opener.focus({ preventScroll: true });
+  arm();
+}
+
+function playClip(): void {
+  const media = detailEl.querySelector('#sc-ov-media');
+  const clip = open ? open.clips[0] : undefined;
+  if (!open || !media || !clip) return;
+  // eslint-disable-next-line laststream/no-html-sink -- adresse YouTube construite depuis une clé vérifiée (11 caractères), échappée
+  media.innerHTML = mediaHTML(open.film, clip);
+}
+
+// ---------- Lecture ----------
+
+function launch(id: string, mode: string, opener: HTMLElement | null): void {
+  const film = filmsById.get(id);
+  if (!film) return;
+  const request = playRequestOf({ type: 'movie', tmdbId: film.tmdbId, title: film.title, imdbId: film.def.imdb });
+  if (!request) return;
+  void locateScene(film).catch(() => null).then((at) => {
+    const opts = playOpts(film, mode, at);
+    if (!opts) { toast(t('Moment exact introuvable pour cette scène.')); return; }
+    markSceneSeen(film.def.id, now());
+    closeScene(false);
+    Promise.resolve(sceneDeps.play(request, opener, opts)).catch(() => toast(t('Impossible de lancer la lecture.')));
+  });
+}
+
+function playOpts(film: SceneFilm, mode: string, at: number | null): Record<string, unknown> | null {
+  if (mode === 'start') return { resume: 'ask' };
+  if (at === null) return null;
+  const w = sceneWindow(film.def, at);
+  if (mode === 'here') return { resume: 'none', startAt: w.start };
+  return { resume: 'none', startAt: w.start, stopAt: w.stop, stopLabel: t('Fin de la scène. Appuie sur Lecture pour continuer le film.') };
+}
+
+// ---------- Événements ----------
+
+function onClick(e: MouseEvent): void {
+  if (state.kind !== 'scenes' || !(e.target instanceof Element)) return;
+  const el = e.target.closest<HTMLElement>('[data-scopen],[data-scplay],[data-scnav],[data-scslide],[data-scpause],[data-scclose],[data-scclip],[data-scmood],#sc-ov');
+  if (!el) return;
+  if (el.id === 'sc-ov') { if (e.target === el) closeScene(); return; }
+  e.preventDefault();
+  const d = el.dataset;
+  if (d.scopen) openScene(d.scopen, el);
+  else if (d.scplay && d.scid) launch(d.scid, d.scplay, el);
+  else if (d.scnav) step(Number(d.scnav));
+  else if (d.scslide) step(0, Number(d.scslide));
+  else if (el.hasAttribute('data-scpause')) togglePause();
+  else if (el.hasAttribute('data-scclose')) closeScene();
+  else if (el.hasAttribute('data-scclip')) playClip();
+  else if (d.scmood !== undefined) setMood(d.scmood);
+}
+
+function togglePause(): void {
+  if (!car) return;
+  car.paused = !car.paused;
+  paintSlide();
+}
+
+function setMood(m: string): void {
+  mood = m;
+  const pills = detailEl.querySelector('.sc-moods');
+  // eslint-disable-next-line laststream/no-html-sink -- libellés traduits, valeurs fixes échappées
+  if (pills) pills.innerHTML = moodPills();
+  pills?.querySelector<HTMLElement>('[data-scmood="' + m + '"]')?.focus({ preventScroll: true });
+  void paintRows(token);
+}
+
+function onKey(e: KeyboardEvent): void {
+  if (state.kind !== 'scenes') return;
+  if (open && (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack')) {
+    if (e.key === 'Backspace' && e.target instanceof Element && e.target.closest('input, textarea')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeScene();
+    return;
+  }
+}
+
+detailEl.addEventListener('click', onClick);
+document.addEventListener('keydown', onKey, true);
