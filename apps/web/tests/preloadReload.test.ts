@@ -1,6 +1,6 @@
 // Rechargement sur échec de chargement à la demande : une fois par fenêtre de 5 minutes, jamais hors ligne.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { installPreloadReload, RELOAD_GUARD_MS } from '../src/ui/preloadReload.js';
+import { CSS_RELOAD_GUARD_MS, failedStylesheet, installPreloadReload, RELOAD_GUARD_MS } from '../src/ui/preloadReload.js';
 
 const reload = vi.fn();
 let win: Window;
@@ -99,5 +99,70 @@ describe('installPreloadReload, stockage éphémère (mode démo)', () => {
     const e = fireOn(demoWin('reload'));
     expect(reload).not.toHaveBeenCalled();
     expect(e.defaultPrevented).toBe(false);
+  });
+});
+
+// 2026-12-08 : une feuille de style en échec une seule fois laissait l'écran sans style pour tout l'onglet (Vite garde l'échec
+// en mémoire) quand le rechargement des 5 minutes était déjà consommé. L'écran s'ouvre, la feuille est redemandée.
+describe('installPreloadReload, feuille de style en échec', () => {
+  const HREF = 'https://app.laststream.app/assets/settings-BvMJpTZh.css';
+  const cssError = () => new Error(`Unable to preload CSS for ${HREF}`);
+  let w: Window & typeof globalThis;
+  const links = () => [...document.head.querySelectorAll('link[rel="stylesheet"]')] as HTMLLinkElement[];
+  const first = () => { const l = links()[0]; if (!l) throw new Error('aucune feuille'); return l; };
+
+  beforeEach(() => {
+    document.head.innerHTML = '';
+    store = {};
+    w = Object.assign(new EventTarget(), {
+      document,
+      navigator: { onLine: true },
+      location: { reload },
+      sessionStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } },
+    }) as unknown as Window & typeof globalThis;
+    installPreloadReload(w);
+  });
+  const fireCss = () => { const e = Object.assign(new Event('vite:preloadError', { cancelable: true }), { payload: cssError() }); w.dispatchEvent(e); return e; };
+
+  it('lit l’adresse de la feuille dans le message de Vite', () => {
+    expect(failedStylesheet(cssError())).toBe(HREF);
+    expect(failedStylesheet(new TypeError('Failed to fetch dynamically imported module: x.js'))).toBeNull();
+  });
+
+  it('même si le rechargement des 5 minutes est consommé : l’écran s’ouvre et la feuille est redemandée', () => {
+    store['ls-preload-reload'] = String(Date.now());
+    const e = fireCss();
+    expect(e.defaultPrevented).toBe(true);
+    expect(reload).not.toHaveBeenCalled();
+    expect(links().map((l) => l.href)).toEqual([HREF]);
+  });
+
+  it('feuille de nouveau chargée : pas de rechargement', () => {
+    fireCss();
+    first().dispatchEvent(new Event('load'));
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('feuille toujours introuvable (nouvelle version en ligne) : un rechargement, pas deux en une minute', () => {
+    fireCss();
+    first().dispatchEvent(new Event('error'));
+    expect(reload).toHaveBeenCalledTimes(1);
+    fireCss();
+    first().dispatchEvent(new Event('error'));
+    expect(reload).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(CSS_RELOAD_GUARD_MS + 1);
+    fireCss();
+    first().dispatchEvent(new Event('error'));
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('l’ancienne balise en échec est remplacée, pas doublée', () => {
+    const old = document.createElement('link');
+    old.rel = 'stylesheet';
+    old.href = HREF;
+    document.head.appendChild(old);
+    fireCss();
+    expect(links()).toHaveLength(1);
+    expect(first()).not.toBe(old);
   });
 });
