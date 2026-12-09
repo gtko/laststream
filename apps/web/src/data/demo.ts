@@ -1,6 +1,7 @@
 import { demoState, detectDemo, MemoryStorage, restoreStorage, type DemoFlags } from '../demoBoot';
 import { auth } from './auth';
 import { encodeConfig } from './configApi';
+import { loadFlags } from './flags';
 import { PUBLIC_BASE, useMemorySettings } from './config';
 import { getServedOrigin } from './serverMode';
 import { seedDemoContent } from './demoMedia';
@@ -37,6 +38,10 @@ export const DEMO_PROFILES: [Profile, ...Profile[]] = [
 
 /** Routes lt publiques du catalogue (les seules données autorisées vers le serveur ; `editorial` : collections de la semaine, sans donnée personnelle). */
 const LT_READ = /^\/[^/]+\/lt\/(?:editorial|tmdb\/[^/]+(?:\/[^/]+)*|top10\/[^/]+|mdblist\/[^/]+\/[^/]+|tvdb\/series\/[^/]+|series\/[^/]+\/episodes|meta\/[^/]+\/[^/]+|health|tv\/(?:channels|facets|epg))$/;
+/** Interrupteurs de fonctions publics (GET /flags, sans donnée personnelle) : la démo montre les mêmes espaces que l'app publiée. */
+const FLAGS = /^\/flags$/;
+/** Données publiques autorisées vers le serveur : catalogue et interrupteurs. */
+const PUBLIC_READ = (path: string): boolean => LT_READ.test(path) || FLAGS.test(path);
 /** Fichiers statiques de l'application (build) : racine, ou dossiers publics connus ; /demo/media : films libres de la démo. */
 const STATIC = /^\/(?:(?:assets|app|badges|icons|demo\/media)\/[^/][^?#]*|[\w.-]+\.(?:js|mjs|css|png|svg|ico|webp|jpe?g|woff2?|json|webmanifest|map|html|txt|wasm)|)$/;
 /** Serveur de développement Vite (modules, HMR) : seulement avec `dev`. */
@@ -67,7 +72,7 @@ export function demoAllows(url: string, method: string, bases: readonly string[]
   const serverish = bases.includes(u.origin) || (typeof location !== 'undefined' && u.origin === location.origin);
   if (!serverish) return true;
   if (SNEAKY.test(rawPath(url)) || SNEAKY.test(u.pathname)) return false;
-  if (LT_READ.test(u.pathname)) return true;
+  if (PUBLIC_READ(u.pathname)) return true;
   return STATIC.test(u.pathname) || (dev && DEV_STATIC.test(u.pathname));
 }
 
@@ -126,6 +131,16 @@ function paintBanner(): void {
   document.body.appendChild(el);
 }
 
+/** Après la garde réseau : interrupteurs relus et options de tournage de l'URL. */
+function applyDemoOptions(): void {
+  // Interrupteurs relus maintenant que le serveur est connu (au démarrage de main.js, la démo n'avait pas encore de serveur).
+  void loadFlags();
+  // Tournage : `whoauto=0` coupe l'ouverture automatique de « Qui est à l'écran ? » à la pause (le bouton reste).
+  if (new URLSearchParams(location.search).get('whoauto') === '0') {
+    try { globalThis.localStorage.setItem('laststream.player.whoAuto', '0'); } catch { /* stockage en mémoire */ }
+  }
+}
+
 /**
  * Installe le mode démo (avant la connexion). Config publique générée à la volée (POST /config/encode, sans compte),
  * profils factices en mémoire, garde réseau. Renvoie faux si le serveur ne répond pas : les vrais stockages sont alors
@@ -156,10 +171,7 @@ export async function startDemo(): Promise<boolean> {
   auth.profiles = DEMO_PROFILES;
   auth.profile = wanted;
   installGuard([base, location.origin], dev && local);
-  // Tournage : `whoauto=0` coupe l'ouverture automatique de « Qui est à l'écran ? » à la pause (le bouton reste).
-  if (new URLSearchParams(location.search).get('whoauto') === '0') {
-    try { globalThis.localStorage.setItem('laststream.player.whoAuto', '0'); } catch { /* stockage en mémoire */ }
-  }
+  applyDemoOptions();
   // Faux contenus (Reprendre, Ma liste, À regarder plus tard, notes) : 3 s au plus, l'accueil s'affiche même sans affiches.
   await Promise.race([seedDemoContent(mem).catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]);
   // `#/demo` n'est pas une route de l'application : le hash est vidé (`?demo=1` reste dans l'URL).

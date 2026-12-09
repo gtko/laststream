@@ -40,6 +40,9 @@ describe('garde réseau : liste blanche', () => {
     expect(demoAllows(`${BASE}/CFG/lt/meta/movie/550`, 'GET', b)).toBe(true);
     expect(demoAllows(`${BASE}/CFG/lt/tv/channels`, 'GET', b)).toBe(true);
     expect(demoAllows(`${BASE}/assets/index-abc.js`, 'GET', b)).toBe(true);
+    expect(demoAllows(`${BASE}/flags`, 'GET', b)).toBe(true); // interrupteurs publics : mêmes espaces que l'app publiée
+    expect(demoAllows(`${BASE}/flags`, 'POST', b)).toBe(false);
+    expect(demoAllows(`${BASE}/CFG/flags`, 'GET', b)).toBe(false);
     expect(demoAllows(`${BASE}/demo/media/tears-of-steel-fr.srt`, 'GET', b)).toBe(true); // films libres (LAST-1751)
     expect(demoAllows(`${BASE}/demo/media/tears-of-steel-fr.srt`, 'POST', b)).toBe(false);
     expect(demoAllows(`${BASE}/demo/x`, 'GET', b)).toBe(false);
@@ -107,6 +110,7 @@ describe('session existante dans le vrai stockage', () => {
 
 describe('mode démo démarré', () => {
   const fetchMock = vi.fn(async (_u: unknown, _i?: unknown) => new Response('{}', { status: 200 }));
+  let flagsRead = false;
 
   beforeAll(async () => {
     const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
@@ -118,6 +122,7 @@ describe('mode démo démarré', () => {
     substituteStorage();
     setDemoFlags({ on: true, clean: true, profile: 'leo' });
     expect(await startDemo()).toBe(true);
+    flagsRead = fetchMock.mock.calls.some(([u]) => String(u) === `${BASE}/flags`);
   });
   afterAll(() => {
     removeGuard();
@@ -125,6 +130,10 @@ describe('mode démo démarré', () => {
     globalThis.fetch = realFetch;
     setDemoFlags(OFF);
     realStorage.clear();
+  });
+
+  it('relit les interrupteurs publics sur le serveur de la démo', () => {
+    expect(flagsRead).toBe(true);
   });
 
   it('profils factices, jamais un nom réel, profil enfant Léo demandé', () => {
