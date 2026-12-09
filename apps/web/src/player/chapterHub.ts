@@ -1,10 +1,10 @@
 /* Chapitres automatiques (LAST-1737) : réglage et porte d'entrée légère. Le travail (images, sous-titres, découpage, rendu)
- * est dans sessionChapters.js, chargé à la première lecture qui a une durée : rien de plus au démarrage de l'app. */
+ * est dans sessionChapters.ts, chargé à la première lecture qui a une durée : rien de plus au démarrage de l'app. */
 import { S, storeGet, storeSet } from './sessionState';
 import { t as tr } from '../i18n';
 import type { PlayerSession, PlayerUI } from './sessionTypes';
 
-type ChaptersModule = typeof import('./sessionChapters.js');
+type ChaptersModule = typeof import('./sessionChapters');
 
 const KEY = 'laststream.player.chapters';
 let mod: ChaptersModule | null = null;
@@ -14,12 +14,12 @@ let loading: Promise<ChaptersModule | null> | null = null;
 export const chaptersOn = () => storeGet(KEY) !== '0';
 
 function load(): Promise<ChaptersModule | null> {
-  if (!loading) loading = import('./sessionChapters.js').then((m) => { mod = m; return m; }).catch(() => { loading = null; return null; });
+  if (!loading) loading = import('./sessionChapters').then((m) => { mod = m; return m; }).catch(() => { loading = null; return null; });
   return loading;
 }
 
 /** Relevé lent (1 s) de la session : images, sous-titres, nouveau découpage de temps en temps. */
-export function chaptersTick(p: PlayerSession, st: { duration: number }): void {
+export function chaptersTick(p: PlayerSession, st: Parameters<ChaptersModule['tick']>[1]): void {
   if (!chaptersOn()) return;
   if (mod) mod.tick(p, st);
   else if (st.duration > 0) load();

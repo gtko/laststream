@@ -5,7 +5,7 @@ import { chooseEngine, detectCaps, shouldRetryOnAv, type EngineInput } from '../
 import { createAndroidTransport, decodePayload } from '../src/player/androidMpv';
 import { resetShell, shellHasFrames, shellHasLibvlc } from '../src/player/shell';
 import { gestureKind, isVertical, levelAfter } from '../src/player/gestures';
-import { extFromBytes } from '../src/player/avEngine.js';
+import { extFromBytes } from '../src/player/avEngine';
 
 afterEach(() => { resetShell(); });
 

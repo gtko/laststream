@@ -276,7 +276,7 @@
   "src/ui/shows.js"
  ],
  ": le téléviseur ne lit pas cette source.": [
-  "src/player/sessionCast.js"
+  "src/player/sessionCast.ts"
  ],
  ": tes retours et nos corrections, publiés et datés.": [
   "src/ui/migration.js"
@@ -1081,7 +1081,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Améliorer l’image": [
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Analyse de la parole… {seconds} / {target} s de lecture": [
   "src/player/panels.js"
@@ -1126,7 +1126,7 @@
  ],
  "Anime ancien": [
   "src/player/picture.ts",
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Animés": [
   "src/ui/settings-langrules.js",
@@ -1276,7 +1276,7 @@
  ],
  "Aperçu": [
   "src/player/clipView.ts",
-  "src/player/sessionChapters.js",
+  "src/player/sessionChapters.ts",
   "src/player/ui.js",
   "src/ui/admin/account-drawer.js",
   "src/ui/avatar-studio.js",
@@ -1362,7 +1362,7 @@
   "src/ui/webosKeys.js"
  ],
  "Après": [
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Après un changement ici, clique sur « Enregistrer » en bas de la page.": [
   "src/ui/settings.js"
@@ -1972,11 +1972,11 @@
  "Auto": [
   "src/data/tvBox.ts",
   "src/player/panels.js",
-  "src/player/sessionPicture.js",
+  "src/player/sessionPicture.ts",
   "src/ui/tvControls.js"
  ],
  "Auto : {profile}": [
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Automatique": [
   "src/ui/settings.js"
@@ -2063,7 +2063,7 @@
   "src/ui/shareDialog.js"
  ],
  "Avant": [
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Avant 1970": [
   "src/ui/discover.js"
@@ -2343,7 +2343,7 @@
   "src/data/featured.ts"
  ],
  "Bruit et grain atténués, aplats lissés, image plus nette et couleurs ravivées.": [
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Brésil": [
   "src/ui/discover.js"
@@ -3519,10 +3519,10 @@
   "src/player/session.js"
  ],
  "Chromecast déconnecté : lecture en pause ici": [
-  "src/player/sessionCast.js"
+  "src/player/sessionCast.ts"
  ],
  "Chromecast indisponible pendant un salon": [
-  "src/player/sessionCast.js"
+  "src/player/sessionCast.ts"
  ],
  "Cible": [
   "src/ui/admin/system.js"
@@ -3849,7 +3849,7 @@
   "src/ui/forum.js"
  ],
  "Comparer avant / après": [
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Complet": [
   "src/ui/parties.js"
@@ -4747,7 +4747,7 @@
   "src/ui/admin/users.js"
  ],
  "Dernière scène": [
-  "src/player/sessionChapters.js"
+  "src/player/sessionChapters.ts"
  ],
  "Dernière source retrouvée": [
   "src/player/session.js"
@@ -5790,7 +5790,7 @@
   "src/ui/feedback.js"
  ],
  "Envoi vers le Chromecast impossible": [
-  "src/player/sessionCast.js"
+  "src/player/sessionCast.ts"
  ],
  "Envoie cette image à l’IA de Google (Gemini) pour cette question seulement.": [
   "src/player/whoView.ts"
@@ -6305,7 +6305,7 @@
  ],
  "Film ancien": [
   "src/player/picture.ts",
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Film de l’année": [
   "src/ui/retro.js"
@@ -6738,7 +6738,7 @@
  ],
  "Générique": [
   "src/player/markbar.ts",
-  "src/player/sessionChapters.js",
+  "src/player/sessionChapters.ts",
   "src/player/ui.js",
   "src/ui/ficheModel.js"
  ],
@@ -7040,7 +7040,7 @@
   "src/player/sessionActions.js"
  ],
  "Image d’origine, sans traitement.": [
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Image enregistrée : {name}": [
   "src/ui/retro.js"
@@ -7296,7 +7296,7 @@
   "src/player/sessionActions.js"
  ],
  "Indisponible pour cette source : l’image reste d’origine.": [
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Indisponible pour cette source dans le navigateur : le son reste normal.": [
   "src/player/panels.js"
@@ -7398,7 +7398,7 @@
  ],
  "Intro": [
   "src/player/markbar.ts",
-  "src/player/sessionChapters.js",
+  "src/player/sessionChapters.ts",
   "src/player/ui.js"
  ],
  "Intro passée": [
@@ -8648,7 +8648,7 @@
   "src/ui/partypanel.js"
  ],
  "Lecture terminée sur": [
-  "src/player/sessionCast.js"
+  "src/player/sessionCast.ts"
  ],
  "Lecture…": [
   "src/ui/migration.js"
@@ -10068,7 +10068,7 @@
  ],
  "Moderne": [
   "src/player/picture.ts",
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Modification non enregistrée, réessaie plus tard": [
   "src/player/sessionSocial.js"
@@ -11679,7 +11679,7 @@
   "src/data/migration/runner.ts"
  ],
  "Position du curseur avant / après": [
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Position verticale de la bannière": [
   "src/ui/socialProfile.js"
@@ -11758,7 +11758,7 @@
   "src/ui/tvHub.js"
  ],
  "Première scène": [
-  "src/player/sessionChapters.js"
+  "src/player/sessionChapters.ts"
  ],
  "Prendre la position actuelle": [
   "src/ui/shareDialog.js"
@@ -13371,7 +13371,7 @@
  "Récap": [
   "src/player/markbar.ts",
   "src/player/panels.js",
-  "src/player/sessionChapters.js",
+  "src/player/sessionChapters.ts",
   "src/player/ui.js",
   "src/ui/ficheSections.js"
  ],
@@ -14010,7 +14010,7 @@
   "src/player/sessionSensitive.js"
  ],
  "Scène post-générique": [
-  "src/player/sessionChapters.js",
+  "src/player/sessionChapters.ts",
   "src/player/ui.js"
  ],
  "Scène précédente": [
@@ -14020,7 +14020,7 @@
   "src/ui/scenes.ts"
  ],
  "Scène {n}": [
-  "src/player/sessionChapters.js"
+  "src/player/sessionChapters.ts"
  ],
  "Scène {n} : {title}": [
   "src/ui/scenes.ts"
@@ -15323,7 +15323,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Terminer": [
-  "src/player/sessionPicture.js",
+  "src/player/sessionPicture.ts",
   "src/ui/retro.js"
  ],
  "Terminer la séance": [
@@ -16020,7 +16020,7 @@
   "src/data/trailers.ts"
  ],
  "Traits redessinés et image agrandie par Anime4K, aplats lissés.": [
-  "src/player/sessionPicture.js"
+  "src/player/sessionPicture.ts"
  ],
  "Tranches de {v} min.": [
   "src/ui/admin/platform.js"
@@ -17816,7 +17816,7 @@
  ],
  "le Chromecast": [
   "src/player/castLogic.ts",
-  "src/player/sessionCast.js"
+  "src/player/sessionCast.ts"
  ],
  "le lecteur ne répond pas ({v} s)": [
   "src/player/sessionPlay.js"

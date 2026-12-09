@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const casting = vi.hoisted(() => ({ on: false }));
-vi.mock('../src/player/sessionCast.js', () => ({ isCasting: () => casting.on }));
+vi.mock('../src/player/sessionCast', () => ({ isCasting: () => casting.on }));
 const seekTo = vi.hoisted(() => vi.fn());
 vi.mock('../src/player/sessionActions.js', () => ({ seekTo }));
 const view = vi.hoisted(() => ({ deps: null as null | Record<string, unknown>, fail: false, close: vi.fn() }));
