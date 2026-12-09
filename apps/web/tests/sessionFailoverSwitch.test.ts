@@ -5,9 +5,9 @@ const playView = vi.fn();
 const searchAndPlay = vi.fn(() => Promise.resolve());
 const releaseLocal = vi.fn();
 vi.mock('../src/player/sessionPlay.js', () => ({ playView, releaseLocal, avUsable: () => false }));
-vi.mock('../src/player/sessionUi.js', () => ({ expandPlayer: vi.fn() }));
+vi.mock('../src/player/sessionUi', () => ({ expandPlayer: vi.fn() }));
 vi.mock('../src/player/session.js', () => ({ searchAndPlay, searchInstead: vi.fn() }));
-vi.mock('../src/player/sessionOpen.js', () => ({ loaderExtra: () => '' }));
+vi.mock('../src/player/sessionOpen', () => ({ loaderExtra: () => '' }));
 vi.mock('../src/sources/load', () => ({ requestKey: () => 'req', webCompatContext: () => ({}) }));
 vi.mock('../src/sources/webCompat', () => ({ failoverCandidates: (pool: unknown[]) => pool }));
 

@@ -47,7 +47,7 @@ const { loadAddonSources } = await import('../src/sources/addonSources');
 const { S } = (await import('../src/player/sessionState')) as unknown as {
   S: { ui: { video: HTMLVideoElement; root: HTMLElement }; P: { engine: unknown }; html: { emit(ev: string, err: Error): void } };
 };
-const { saveProgress, stopTicks } = await import('../src/player/sessionTick.js');
+const { saveProgress, stopTicks } = await import('../src/player/sessionTick');
 const { fetchProbe } = await import('../src/player/server');
 const { chooseEngine } = await import('../src/player/engine');
 const { closePlayer } = await import('../src/player/session.js');
