@@ -38,6 +38,11 @@ vi.mock('../src/data/channels', () => ({
   onChannelsChange: (fn: () => void) => { h.listeners.add(fn); return () => h.listeners.delete(fn); },
 }));
 
+vi.mock('../src/ui/channels/moreVideos', () => ({
+  VideoPager: class { constructor(readonly videos: unknown[]) {} },
+  MoreVideos: class { constructor(readonly pager: { videos: unknown[] }) {} get videos() { return this.pager.videos; } attach() {} stop() {} },
+}));
+
 import { showStreaming } from '../src/ui/channels/streaming.js';
 
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0)); };

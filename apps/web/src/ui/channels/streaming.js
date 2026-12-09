@@ -8,6 +8,7 @@ import { detailEl } from '../dom.js';
 import { topBar } from '../fragments.js';
 import { streamingTabsHTML } from '../hubTabs.js';
 import { ICON } from '../icons';
+import { MoreVideos, VideoPager } from './moreVideos';
 import { state } from '../state.js';
 import { esc } from '../util.js';
 
@@ -145,12 +146,22 @@ function liveBodyHTML(feed, popular) {
 }
 
 /**
+ * Onglet Vidéos : la grille, puis la ligne du bas où arrivent les vidéos plus anciennes (moreVideos.ts).
+ * @param {import('../../data/channels').FeedVideo[]} list
+ */
+const videosHTML = (list) => headHTML(TITLES.videos()) +
+  (list.length ? '<div class="st-grid st-pad st-grid-videos" data-nav>' + list.map((v) => videoCardHTML(v)).join('') + '</div>'
+    : voidHTML({ icon: ICON.play, title: tr('Pas de nouvelle vidéo pour le moment.'), text: tr('Les prochaines vidéos de tes chaînes arriveront ici.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true) })) +
+  '<p class="row-msg st-pad st-more" role="status" aria-live="polite"></p>';
+
+/**
  * @param {string} tab
  * @param {import('../../data/channels').Feed | null} feed
  * @param {{ name: string, items: unknown[] }[]} themes
- * @param {import('../../data/channels').ChannelHit[] | null | false} popular
+ * @param {{ popular: import('../../data/channels').ChannelHit[] | null | false, videos: import('../../data/channels').FeedVideo[] | null }} extra
+ *   lives populaires (En direct) ; vidéos de l'onglet Vidéos (défilement infini)
  */
-function bodyHTML(tab, feed, themes, popular) {
+function bodyHTML(tab, feed, themes, { popular, videos }) {
   const later = getLaterVideos();
   if (tab === 'plus-tard') {
     return headHTML(TITLES[tab](), tr('Les vidéos mises de côté, aussi dans Ma liste.')) +
@@ -162,9 +173,7 @@ function bodyHTML(tab, feed, themes, popular) {
   }
   if (!feed) return headHTML(TITLES[tab]()) + '<p class="st-wait st-pad" role="status">' + tr('Chargement de tes chaînes…') + '</p>';
   if (tab === 'live') return liveBodyHTML(feed, popular);
-  if (tab === 'videos') {
-    return headHTML(TITLES[tab]()) + (feed.videos.length ? '<div class="st-grid st-pad" data-nav>' + feed.videos.map((v) => videoCardHTML(v)).join('') + '</div>' : voidHTML({ icon: ICON.play, title: tr('Pas de nouvelle vidéo pour le moment.'), text: tr('Les prochaines vidéos de tes chaînes arriveront ici.'), actions: voidBtn('#/chaines', tr('Ajouter des chaînes'), true) }));
-  }
+  if (tab === 'videos') return videosHTML(videos ?? feed.videos);
   const lives = feed.lives.slice().sort((a, b) => b.viewers - a.viewers);
   const top = lives[0];
   return (top ? heroHTML(top) : headHTML(tr('Streaming'), tr('Les nouvelles vidéos et les lives de tes chaînes YouTube et Twitch.'))) +
@@ -213,6 +222,13 @@ export function showStreaming(tab, tvChannels) {
   let popular = null;
   let popAsked = false;
   let token = 0;
+  /** @type {MoreVideos | null} */
+  let more = null;
+  /** @param {import('../../data/channels').Feed} f */
+  const setMore = (f) => {
+    more?.stop();
+    more = id === 'videos' ? new MoreVideos(new VideoPager(f.videos), { root: detailEl, card: (v) => videoCardHTML(v), repaint: () => paint(false) }) : null;
+  };
   /** Onglet En direct sans live : les lives populaires, demandés une fois. */
   const askPopular = () => {
     const none = !getChannels().length;
@@ -224,15 +240,16 @@ export function showStreaming(tab, tvChannels) {
   /** @param {boolean} focus */
   const paint = (focus) => {
     // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, ce fichier)
-    detailEl.innerHTML = topBar(false, streamingTabsHTML(id, twitchOff ? ['live'] : [])) + '<article class="st-page" aria-labelledby="st-h1">' + bodyHTML(id, feed, feed ? tvChannels(feed) : [], popular) + '</article>';
+    detailEl.innerHTML = topBar(false, streamingTabsHTML(id, twitchOff ? ['live'] : [])) + '<article class="st-page" aria-labelledby="st-h1">' + bodyHTML(id, feed, feed ? tvChannels(feed) : [], { popular, videos: more ? more.videos : null }) + '</article>';
     if (focus) detailEl.querySelector('#st-h1')?.focus({ preventScroll: true });
+    more?.attach();
   };
   /** @param {boolean} force */
   const refresh = (force) => {
     const mine = ++token;
-    if (!getChannels().length) { feed = null; paint(false); askPopular(); return; }
-    loadFeed(force).then((f) => { if (mine === token && detailEl.querySelector('.st-page')) { feed = f; twitchOff = !f.twitch; paint(false); askPopular(); } }, () => {
-      if (mine === token && detailEl.querySelector('.st-page') && !feed) { feed = { videos: [], lives: [], names: {}, twitch: false, partial: true }; paint(false); }
+    if (!getChannels().length) { feed = null; more?.stop(); more = null; paint(false); askPopular(); return; }
+    loadFeed(force).then((f) => { if (mine === token && detailEl.querySelector('.st-page')) { feed = f; twitchOff = !f.twitch; setMore(f); paint(false); askPopular(); } }, () => {
+      if (mine === token && detailEl.querySelector('.st-page') && !feed) { feed = { videos: [], lives: [], names: {}, twitch: false, partial: true }; setMore(feed); paint(false); }
     });
   };
   paint(true);
@@ -244,5 +261,5 @@ export function showStreaming(tab, tvChannels) {
   const unsub = onChannelsChange(() => refresh(true));
   const onClick = followClick(() => popular);
   detailEl.addEventListener('click', onClick);
-  return () => { token++; unsub(); detailEl.removeEventListener('click', onClick); };
+  return () => { token++; unsub(); more?.stop(); detailEl.removeEventListener('click', onClick); };
 }

@@ -120,7 +120,7 @@ export function openPreviously({ key, id, name, backdrop, s, e, opener, gate }) 
   });
 }
 
-/** Avant de lancer un épisode (session.js) : vrai pour lancer, faux si la fenêtre a été fermée. */
+/** Avant de lancer un épisode (session.ts) : vrai pour lancer, faux si la fenêtre a été fermée. */
 export async function previouslyGate(request, opener) {
   let show = null;
   try { show = await tmdb('tv/' + request.id); } catch (_) { /* le nom de la demande suffit */ }

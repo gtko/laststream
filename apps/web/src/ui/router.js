@@ -256,7 +256,7 @@ function parseRouteRaw() {
   // Chaînes YouTube et Twitch : #/chaines(/yt|/tw|/tv), #/video/yt/<id>, #/live/tw/<login>, espace Streaming
   // #/streaming(/live|/videos|/plus-tard) (détail dans channels/page.js).
   if (/^#\/(chaines(\/(yt|tw|tv))?|video\/yt\/[\w-]{11}|live\/tw\/[a-z0-9_]{3,25}|streaming(\/(live|videos|plus-tard))?)$/.test(h)) return { kind: 'ch', h };
-  // Espace TV : #/tele (en direct), #/tele/soir (soirée), #/tele/chaines (guide sur les favoris).
+  // Espace TV : #/tele (en direct), #/tele/soir (soirée), #/tele/chaines (guide ouvert sur les favoris, sans onglet à part).
   if (h === '#/tele/chaines') return { kind: 'tvlive', fav: true };
   r = /^#\/tele(?:\/(soir))?$/.exec(h);
   if (r) return { kind: 'tele', view: r[1] || '' };
