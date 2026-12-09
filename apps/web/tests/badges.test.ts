@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { bitDepthOf, codecBadges, escapeHtml, fitBadge, fitLevel } from '../src/sources/badges';
 import type { BadgeInfo, BadgePart } from '../src/sources/badges';
 
-const ariaLabels = (html: string): string[] => [...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]);
+const ariaLabels = (html: string): string[] => [...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1] ?? '');
 /** Badge bdg-<id> présent : la classe est suivie d'un guillemet (badge maison) ou d'un espace (logo, classe bdg-logo). */
 const hasBadge = (html: string, id: string): boolean => new RegExp('bdg-' + id + '[" ]').test(html);
 /** Position du badge bdg-<id> dans le HTML, -1 si absent. */
 const posOf = (html: string, id: string): number => html.search(new RegExp('bdg-' + id + '[" ]'));
 /** Fichiers des logos (attribut src des images de badge). */
-const logoSrcs = (html: string): string[] => [...html.matchAll(/<img class="bdg-img" src="([^"]+)" alt="[^"]*"[^>]*>/g)].map((m) => m[1]);
+const logoSrcs = (html: string): string[] => [...html.matchAll(/<img class="bdg-img" src="([^"]+)" alt="[^"]*"[^>]*>/g)].map((m) => m[1] ?? '');
 
 const BADGES_DIR = path.resolve(__dirname, '../public/badges');
 

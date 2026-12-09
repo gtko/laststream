@@ -55,23 +55,23 @@ describe('capacités v3 du serveur', () => {
     const client = new PartyClient({ connect: async () => { const s = new FakeSocket(); sockets.push(s); return s; } });
     client.start();
     await new Promise((r) => setTimeout(r, 0));
-    sockets[0].open();
-    sockets[0].recv(welcome(over));
+    sockets[0]!.open();
+    sockets[0]!.recv(welcome(over));
     return { client, socket: sockets[0] };
   }
   it('sans `settings` dans le welcome : ni ready ni status', async () => {
     const { client, socket } = await connect();
-    const n = socket.sent.length;
+    const n = socket!.sent.length;
     expect(client.v3).toBe(false);
     expect(client.sendReady(true, '1080p')).toBe(false);
     expect(client.sendStatus('ready')).toBe(false);
-    expect(socket.sent.length).toBe(n);
+    expect(socket!.sent.length).toBe(n);
   });
   it('avec `settings` : envoyés', async () => {
     const { client, socket } = await connect({ settings: { control: 'all', waitLate: '10s', reactions: 'float' } });
     expect(client.v3).toBe(true);
     expect(client.sendReady(true, null)).toBe(true);
-    expect(socket.sent.at(-1)).toEqual({ t: 'ready', ready: true, quality: null });
+    expect(socket!.sent.at(-1)).toEqual({ t: 'ready', ready: true, quality: null });
   });
   it('erreur de code inconnu : ignorée sans message', () => {
     expect(partyErrorText('unknown_type')).toBe('');
@@ -98,9 +98,9 @@ describe('salon d’attente : drapeau lobby', () => {
     await partyBridge.connect('r1', 'p1', true);
     expect(partyBridge.lobby).toBe(true);
     await new Promise((r) => setTimeout(r, 0));
-    sockets[0].open();
-    sockets[0].recv(welcome({ settings: {} }));
-    sockets[0].recv({ t: 'media', media: { type: 'movie', tmdbId: 2 }, fingerprint: null, state: { playing: false, pos: 0, at: 1, rev: 2 }, serverTime: 1 });
+    sockets[0]!.open();
+    sockets[0]!.recv(welcome({ settings: {} }));
+    sockets[0]!.recv({ t: 'media', media: { type: 'movie', tmdbId: 2 }, fingerprint: null, state: { playing: false, pos: 0, at: 1, rev: 2 }, serverTime: 1 });
     expect(launcher).not.toHaveBeenCalled();
     partyBridge.leave();
     expect(partyBridge.lobby).toBe(false);

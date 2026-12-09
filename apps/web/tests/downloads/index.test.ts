@@ -175,7 +175,7 @@ describe('MemoryDownloadIndex', () => {
     await idx.put(item('a', { bytesDone: 5 }));
     const rows = await idx.all();
     expect(rows).toHaveLength(1);
-    expect(rows[0].bytesDone).toBe(5);
+    expect(rows[0]!.bytesDone).toBe(5);
 
     await expect(idx.delete('absent')).resolves.toBeUndefined();
   });
@@ -185,11 +185,11 @@ describe('MemoryDownloadIndex', () => {
     const original = item('a');
     await idx.put(original);
     original.title = 'modifié après coup';
-    expect((await idx.all())[0].title).toBe('Film');
+    expect((await idx.all())[0]!.title).toBe('Film');
 
     const listed = await idx.all();
-    listed[0].bytesDone = 99;
-    expect((await idx.all())[0].bytesDone).toBe(0);
+    listed[0]!.bytesDone = 99;
+    expect((await idx.all())[0]!.bytesDone).toBe(0);
   });
 });
 

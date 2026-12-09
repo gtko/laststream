@@ -71,7 +71,7 @@ describe('startNotes : réaction reçue en direct', () => {
   it("affiche tout de suite la réaction d'un ami posée près de la lecture, une seule fois", () => {
     h.live.cb!(MEDIA, note('a', 98));
     expect(flash).toHaveBeenCalledTimes(1);
-    expect(flash.mock.calls[0][0].id).toBe('a');
+    expect(flash.mock.calls[0]![0].id).toBe('a');
     h.live.cb!(MEDIA, note('a', 98)); // édition ou doublon : pas de second flash
     expect(flash).toHaveBeenCalledTimes(1);
   });

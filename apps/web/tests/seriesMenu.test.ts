@@ -166,7 +166,7 @@ describe('série : menu contextuel de la tuile', () => {
     expect(r.label).toBe('Marquer la série comme vue');
     expect(r.err).toBeNull();
     expect(puts()).toHaveLength(1);
-    expect(puts()[0].body.episodes).toHaveLength(6);
+    expect(puts()[0]!.body.episodes).toHaveLength(6);
     expect(homeFilters.currentFilters().completed).toContain('tv:1234');
   });
 
@@ -175,7 +175,7 @@ describe('série : menu contextuel de la tuile', () => {
     const r = await clickSeen(el);
     expect(r.label).toBe('Marquer la série comme non vue');
     expect(r.err).toBeNull();
-    expect(puts()[0].body.watched).toBe(false);
+    expect(puts()[0]!.body.watched).toBe(false);
     expect(homeFilters.currentFilters().completed).not.toContain('tv:1234');
   });
 
@@ -183,14 +183,14 @@ describe('série : menu contextuel de la tuile', () => {
     const el = await gridTile(1300, 'Canonique');
     const r = await clickSeen(el);
     expect(r.err).toBeNull();
-    expect(puts()[0].body.episodes).toHaveLength(6);
+    expect(puts()[0]!.body.episodes).toHaveLength(6);
   });
 
   it('saison introuvable (404) : les autres saisons sont marquées, sans exception', async () => {
     const el = await gridTile(1400, 'Trou');
     const r = await clickSeen(el);
     expect(r.err).toBeNull();
-    expect(puts()[0].body.episodes).toHaveLength(3);
+    expect(puts()[0]!.body.episodes).toHaveLength(3);
   });
 
   it('série longue (1 200 épisodes) : écritures en lots de 500, puis série marquée', async () => {
@@ -240,8 +240,8 @@ describe('série : menu contextuel de la tuile', () => {
     btn!.click();
     await new Promise((r) => setTimeout(r, 300));
     expect(puts()).toHaveLength(1);
-    expect(puts()[0].body.episodes).toHaveLength(6);
-    expect(puts()[0].body.watched).toBe(true);
+    expect(puts()[0]!.body.episodes).toHaveLength(6);
+    expect(puts()[0]!.body.watched).toBe(true);
   });
 
   it('fiche : « Marquer toute la série comme non vue » du menu d’épisodes', async () => {
@@ -250,7 +250,7 @@ describe('série : menu contextuel de la tuile', () => {
     btn!.click();
     await new Promise((r) => setTimeout(r, 300));
     expect(puts()).toHaveLength(1);
-    expect(puts()[0].body.watched).toBe(false);
+    expect(puts()[0]!.body.watched).toBe(false);
   });
 });
 

@@ -40,7 +40,7 @@ describe('langue des pistes audio (VF, VFF, VFQ, French…)', () => {
 
   it('choisit le français quand la piste par défaut est le japonais', () => {
     expect(probeJp.audio.map((t) => t.lang)).toEqual(['ja', 'fr', 'en']);
-    expect(probeJp.audio[1].label).toBe('Français VFF · Dolby Digital 5.1');
+    expect(probeJp.audio[1]!.label).toBe('Français VFF · Dolby Digital 5.1');
     expect(pickDefaultAudio(probeJp.audio, ['fr'])).toBe(1);
     expect(pickDefaultAudio(probeJp.audio, ['en', 'fr'])).toBe(2);
     expect(pickDefaultAudio(probeJp.audio, ['ja'])).toBe(0);

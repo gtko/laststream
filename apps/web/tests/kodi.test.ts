@@ -23,8 +23,8 @@ describe('Kodi', () => {
   it('vérifie la connexion avec un ping authentifié', async () => {
     const calls = fake({ 'JSONRPC.Ping': 'pong' });
     await checkKodi(server);
-    expect(calls[0].url).toBe('http://192.168.1.30:8080/jsonrpc');
-    expect(calls[0].headers?.Authorization).toBe('Basic ' + btoa('kodi:secret'));
+    expect(calls[0]!.url).toBe('http://192.168.1.30:8080/jsonrpc');
+    expect(calls[0]!.headers?.Authorization).toBe('Basic ' + btoa('kodi:secret'));
   });
 
   it('refuse un mauvais mot de passe', async () => {
@@ -50,9 +50,9 @@ describe('Kodi', () => {
     expect(titles).toHaveLength(2);
     const dune = titles[0];
     expect(dune).toMatchObject({ type: 'movie', tmdb: 438631, imdb: 'tt1160419', year: 2021 });
-    expect(dune.files?.[0]).toMatchObject({ ref: 'smb://nas/Films/Dune (2021).mkv', name: 'Dune (2021).mkv', height: 2160, codec: 'hevc', audio: 'eac3', channels: '6', langs: ['fr', 'en'], container: 'mkv', hdr: ['HDR10'] });
+    expect(dune!.files?.[0]).toMatchObject({ ref: 'smb://nas/Films/Dune (2021).mkv', name: 'Dune (2021).mkv', height: 2160, codec: 'hevc', audio: 'eac3', channels: '6', langs: ['fr', 'en'], container: 'mkv', hdr: ['HDR10'] });
     expect(titles[1]).toMatchObject({ type: 'tv', tmdb: 95396 });
-    expect(titles[1].episodes?.['1:1'][0].name).toBe('S01E01.mkv');
+    expect(titles[1]!.episodes?.['1:1']![0]!.name).toBe('S01E01.mkv');
   });
 
   it('adresse de lecture : le chemin complet en un segment, sans mot de passe', () => {

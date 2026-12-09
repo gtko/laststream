@@ -41,7 +41,7 @@ function stub(extra: Record<string, () => Response> = {}) {
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     const u = new URL(String(url));
     const j = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
-    if (extra[u.pathname]) return extra[u.pathname]();
+    if (extra[u.pathname]) return extra[u.pathname]!();
     const grp = { requests: 0, status: { '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0 }, p50: 0, p95: 0, avgMs: 0 };
     if (u.pathname === '/admin/accounts') return j({ accounts: [], nextCursor: null, total: 0, counts: { all: 0, online: 0, inactive30: 0, suspended: 0, noInvites: 0 } });
     if (u.pathname === '/admin/metrics') return j({ range: '24h', from: 0, to: 86400, stepSec: 300, totals: grp, groups: {}, series: [], upstreams: [], alldebrid: {}, caches: [], errors: [] });
@@ -84,7 +84,7 @@ describe('navigation groupée', () => {
     expect(w.querySelectorAll('[data-adm-sec]')).toHaveLength(16);
     const current = w.querySelectorAll('[aria-current="page"]');
     expect(current).toHaveLength(1);
-    expect(current[0].getAttribute('data-adm-sec')).toBe('accounts');
+    expect(current[0]!.getAttribute('data-adm-sec')).toBe('accounts');
   });
 
   it('compteurs : valeur affichée au-dessus de zéro ; masqué quand la valeur vaut 0 ou est inconnue', () => {
@@ -161,7 +161,7 @@ describe('compteurs et navigation dans la page', () => {
     await settle();
     const current = document.querySelectorAll('[aria-current="page"][data-adm-sec]');
     expect(current).toHaveLength(1);
-    expect(current[0].getAttribute('data-adm-sec')).toBe('accounts');
+    expect(current[0]!.getAttribute('data-adm-sec')).toBe('accounts');
     expect(document.querySelector('#adm-h')!.textContent).toBe('Comptes');
   });
 });

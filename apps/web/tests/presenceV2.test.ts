@@ -117,11 +117,11 @@ describe('contrôleur de présence', () => {
     expect(put).toHaveBeenCalledTimes(1); // attend le premier relevé
     presenceTick({ time: 100, duration: 7200, paused: false });
     expect(put).toHaveBeenCalledTimes(2);
-    expect(put.mock.calls[1][0]).toMatchObject({ type: 'movie', tmdbId: 603, title: 'Matrix', pos: 100, duration: 7200, paused: false });
+    expect(put.mock.calls[1]![0]).toMatchObject({ type: 'movie', tmdbId: 603, title: 'Matrix', pos: 100, duration: 7200, paused: false });
 
     setPresenceMedia(null);
     expect(put).toHaveBeenCalledTimes(3);
-    expect(put.mock.calls[2][0]).toBeNull();
+    expect(put.mock.calls[2]![0]).toBeNull();
 
     stopPresenceV2();
     expect(del).toHaveBeenCalledTimes(1);
@@ -142,7 +142,7 @@ describe('contrôleur de présence', () => {
     vi.advanceTimersByTime(800);
     presenceTick({ time: 500.8, paused: false }); // t=1000 : le saut part, position à jour
     expect(put).toHaveBeenCalledTimes(3);
-    expect(put.mock.calls[2][0]).toMatchObject({ pos: 500.8, paused: false });
+    expect(put.mock.calls[2]![0]).toMatchObject({ pos: 500.8, paused: false });
 
     vi.advanceTimersByTime(200);
     presenceTick({ time: 501, paused: true }); // pause : après 1 s depuis le dernier envoi seulement
@@ -150,7 +150,7 @@ describe('contrôleur de présence', () => {
     vi.advanceTimersByTime(DEBOUNCE_MS);
     presenceTick({ time: 501, paused: true });
     expect(put).toHaveBeenCalledTimes(4);
-    expect(put.mock.calls[3][0]).toMatchObject({ pos: 501, paused: true });
+    expect(put.mock.calls[3]![0]).toMatchObject({ pos: 501, paused: true });
   });
 
   it('battement hors lecture : toutes les 25 s au plus, plus rien après l’arrêt', () => {
@@ -185,7 +185,7 @@ describe('contrôleur de présence', () => {
     setPresenceMedia(MOVIE);
     presenceTick({ time: 10, paused: false });
     expect(put).toHaveBeenCalledTimes(2);
-    expect(put.mock.calls[1][0]).toMatchObject({ tmdbId: 603, pos: 10 });
+    expect(put.mock.calls[1]![0]).toMatchObject({ tmdbId: 603, pos: 10 });
   });
 
   it('profil enfant : aucun appel, ni titre, ni battement, ni fermeture', () => {

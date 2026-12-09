@@ -28,9 +28,9 @@ function served(file: Uint8Array): { fetchRange: FetchRange; log: [number, numbe
 function hasIdr(sample: Uint8Array): boolean {
   let p = 0;
   while (p + 4 <= sample.length) {
-    const len = ((sample[p] << 24) | (sample[p + 1] << 16) | (sample[p + 2] << 8) | sample[p + 3]) >>> 0;
+    const len = ((sample[p]! << 24) | (sample[p + 1]! << 16) | (sample[p + 2]! << 8) | sample[p + 3]!) >>> 0;
     if (len === 0 || p + 4 + len > sample.length) return false;
-    if ((sample[p + 4] & 31) === 5) return true;
+    if ((sample[p + 4]! & 31) === 5) return true;
     p += 4 + len;
   }
   return false;

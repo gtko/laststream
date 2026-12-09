@@ -61,10 +61,10 @@ describe('modale Crédits', () => {
     const items = Array.from(d.querySelectorAll<HTMLElement>('button, a[href]'));
     const first = items[0];
     const last = items[items.length - 1];
-    last.focus();
+    last!.focus();
     key(d, 'Tab');
     expect(document.activeElement).toBe(first);
-    first.focus();
+    first!.focus();
     key(d, 'Tab', true);
     expect(document.activeElement).toBe(last);
     d.focus();
@@ -79,8 +79,8 @@ describe('modale Crédits', () => {
     const lis = Array.from(body.querySelectorAll('li'));
     expect(lis).toHaveLength(credits.length);
     credits.forEach((c, i) => {
-      expect(lis[i].textContent).toContain(c.creator);
-      const hrefs = Array.from(lis[i].querySelectorAll('a')).map((a) => a.getAttribute('href'));
+      expect(lis[i]!.textContent).toContain(c.creator);
+      const hrefs = Array.from(lis[i]!.querySelectorAll('a')).map((a) => a.getAttribute('href'));
       c.styles.forEach((st) => expect(hrefs).toContain(st.source));
       expect(hrefs).toContain(LICENSE_URL[c.license]);
     });

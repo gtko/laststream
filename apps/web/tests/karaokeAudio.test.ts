@@ -7,7 +7,7 @@ describe('son du karaoké', () => {
     for (let i = 0; i < x.length; i++) x[i] = Math.sin((2 * Math.PI * 440 * i) / 48000);
     const y = resample(x, 48000);
     expect(y.length).toBe(16000);
-    for (let j = 100; j < 15900; j += 777) expect(Math.abs(y[j] - Math.sin((2 * Math.PI * 440 * j) / 16000))).toBeLessThan(0.02);
+    for (let j = 100; j < 15900; j += 777) expect(Math.abs(y[j]! - Math.sin((2 * Math.PI * 440 * j) / 16000))).toBeLessThan(0.02);
   });
 
   it('coupe ce qui dépasse 8 kHz (repliement)', () => {

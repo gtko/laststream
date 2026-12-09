@@ -112,7 +112,7 @@ describe('invitation au foyer : soumission', () => {
     expect(adoptSession).toHaveBeenCalledWith({ token: 'sess-token', expiresAt: '2099-01-01T00:00:00.000Z', profileId: 'prof-sam' });
     const redeemOrder = vi.mocked(redeemHouseholdInvite).mock.invocationCallOrder[0];
     const adoptOrder = vi.mocked(adoptSession).mock.invocationCallOrder[0];
-    expect(redeemOrder).toBeLessThan(adoptOrder);
+    expect(redeemOrder).toBeLessThan(adoptOrder!);
     expect(text('[data-fj-start]')).toContain('Commencer à regarder');
   });
 

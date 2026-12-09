@@ -141,8 +141,8 @@ describe('TV en direct', () => {
     openPlayer(c, [c], null);
     await settle(200);
     expect(opened).toHaveLength(1);
-    expect(opened[0].url).toBe('http://localhost:7000/CFG_tv-1/lt/tv/hls?u=' + encodeURIComponent('https://up.example/fr:M6.fr.m3u8') + '&s=SIG_frM6fr');
-    expect(opened[0].title).toBe('M6');
+    expect(opened[0]!.url).toBe('http://localhost:7000/CFG_tv-1/lt/tv/hls?u=' + encodeURIComponent('https://up.example/fr:M6.fr.m3u8') + '&s=SIG_frM6fr');
+    expect(opened[0]!.title).toBe('M6');
     closePlayer(true);
     expect(plugin.close).toHaveBeenCalled();
     delete (globalThis as unknown as { Capacitor?: unknown }).Capacitor;
@@ -219,7 +219,7 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
     openPlayer(c, [c], null);
     await settle(200);
     expect(opened).toHaveLength(1);
-    expect(opened[0].url).toBe('https://up.example/fr:Direct.fr.m3u8'); // flux principal conservé, même marqué « exige le relais »
+    expect(opened[0]!.url).toBe('https://up.example/fr:Direct.fr.m3u8'); // flux principal conservé, même marqué « exige le relais »
     closePlayer(true);
     delete (globalThis as unknown as { Capacitor?: unknown }).Capacitor;
   });

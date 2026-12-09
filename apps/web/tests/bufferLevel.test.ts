@@ -99,20 +99,20 @@ describe('contrat des niveaux', () => {
     };
     const [s, l, m] = LEVELS.map((lvl) => Object.fromEntries(mpvBufferProps(lvl)));
     for (const key of ['demuxer-max-bytes', 'demuxer-max-back-bytes', 'cache-pause-wait']) {
-      expect(bytes(s[key]), key).toBeLessThan(bytes(l[key]));
-      expect(bytes(l[key]), key).toBeLessThan(bytes(m[key]));
+      expect(bytes(s![key]!), key).toBeLessThan(bytes(l![key]!));
+      expect(bytes(l![key]!), key).toBeLessThan(bytes(m![key]!));
     }
     const [hs, hl, hm] = LEVELS.map((lvl) => hlsBuffer(lvl));
-    expect(hs.maxBufferLength).toBeLessThan(hl.maxBufferLength);
-    expect(hl.maxBufferLength).toBeLessThan(hm.maxBufferLength);
-    expect(hs.maxBufferSize).toBeLessThan(hl.maxBufferSize);
-    expect(hl.maxBufferSize).toBeLessThan(hm.maxBufferSize);
+    expect(hs!.maxBufferLength).toBeLessThan(hl!.maxBufferLength);
+    expect(hl!.maxBufferLength).toBeLessThan(hm!.maxBufferLength);
+    expect(hs!.maxBufferSize).toBeLessThan(hl!.maxBufferSize);
+    expect(hl!.maxBufferSize).toBeLessThan(hm!.maxBufferSize);
     // Hors monotonie stricte dans le contrat (valeurs gardées telles quelles) : backBufferLength 30 / 30 / 60.
-    expect(hs.backBufferLength).toBeLessThanOrEqual(hl.backBufferLength);
-    expect(hl.backBufferLength).toBeLessThan(hm.backBufferLength);
+    expect(hs!.backBufferLength).toBeLessThanOrEqual(hl!.backBufferLength);
+    expect(hl!.backBufferLength).toBeLessThan(hm!.backBufferLength);
     const [vs, vl, vm] = LEVELS.map((lvl) => vlcNetworkCachingMs(lvl));
-    expect(vs).toBeLessThan(vl);
-    expect(vl).toBeLessThan(vm);
+    expect(vs).toBeLessThan(vl!);
+    expect(vl).toBeLessThan(vm!);
   });
 });
 

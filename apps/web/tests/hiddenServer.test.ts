@@ -60,7 +60,7 @@ describe('titres masqués via l’API', () => {
     expect(fake.store.has('movie:42')).toBe(false);
     expect(restoreHidden(removed)).toBe(true);
     await hiddenIdle();
-    expect(fake.store.get('movie:42')?.addedAt).toBe(removed[0].addedAt);
+    expect(fake.store.get('movie:42')?.addedAt).toBe(removed[0]!.addedAt);
   });
 
   it('plusieurs milliers de titres : filtre en mémoire, envois par lots de 500 au plus', async () => {
@@ -150,7 +150,7 @@ describe('client de l’API paginée', () => {
     expect(urls[0]).toContain('/user/profiles/p1/hidden?limit=500');
     expect(urls[1]).toContain('cursor=cur1');
     expect(list.map((e) => e.key)).toEqual(['movie:1', 'tv:2', 'movie:3']);
-    expect(list[1].poster).toBe('/b.jpg');
+    expect(list[1]!.poster).toBe('/b.jpg');
   });
 
   it('envoie PUT /hidden et POST /hidden/remove', async () => {
@@ -162,10 +162,10 @@ describe('client de l’API paginée', () => {
     await apiHiddenBackend.put('p1', [entry(1)]);
     await apiHiddenBackend.remove('p1', ['movie:1001']);
     expect(calls[0]).toMatchObject({ method: 'PUT' });
-    expect(calls[0].url).toBe('http://localhost:7000/user/profiles/p1/hidden');
-    expect(JSON.parse(calls[0].body!).entries[0]).toMatchObject({ key: 'movie:1001', title: 'Titre 1', poster: '/p1.jpg', addedAt: 1700000000001 });
+    expect(calls[0]!.url).toBe('http://localhost:7000/user/profiles/p1/hidden');
+    expect(JSON.parse(calls[0]!.body!).entries[0]).toMatchObject({ key: 'movie:1001', title: 'Titre 1', poster: '/p1.jpg', addedAt: 1700000000001 });
     expect(calls[1]).toMatchObject({ method: 'POST' });
-    expect(calls[1].url).toBe('http://localhost:7000/user/profiles/p1/hidden/remove');
-    expect(JSON.parse(calls[1].body!)).toEqual({ keys: ['movie:1001'] });
+    expect(calls[1]!.url).toBe('http://localhost:7000/user/profiles/p1/hidden/remove');
+    expect(JSON.parse(calls[1]!.body!)).toEqual({ keys: ['movie:1001'] });
   });
 });

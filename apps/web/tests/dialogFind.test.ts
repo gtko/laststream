@@ -14,13 +14,13 @@ describe('findInSources', () => {
   it('cale le moment sur la vidéo et fusionne un même moment trouvé dans deux langues', () => {
     const r = findInSources([fr, en], 'je suis ton pere');
     expect(r).toHaveLength(1);
-    expect(r[0].time).toBe(12);
-    expect(r[0].lang).toBe('fr');
+    expect(r[0]!.time).toBe(12);
+    expect(r[0]!.lang).toBe('fr');
   });
   it('trouve dans la langue de la requête, même si la piste affichée est une autre', () => {
     const r = findInSources([fr, en], 'may the force be with you');
-    expect(r[0].lang).toBe('en');
-    expect(r[0].time).toBeCloseTo(102.6, 1);
+    expect(r[0]!.lang).toBe('en');
+    expect(r[0]!.time).toBeCloseTo(102.6, 1);
   });
 });
 

@@ -37,7 +37,7 @@ function mockFetch(url: string, init?: RequestInit): Response {
   if (u.pathname.endsWith('/settings')) return json({ settings: init?.method === 'PUT' ? {} : { region: 'FR' } });
   const m = /\/lt\/tmdb\/(movie|tv)\/(\d+)$/.exec(u.pathname);
   if (m) {
-    const d = detailOf(m[2]);
+    const d = detailOf(m[2]!);
     return json({
       id: Number(m[2]), title: 'Titre ' + m[2], name: 'Titre ' + m[2], overview: 'Un synopsis.', genres: d.genres.map((id) => ({ id })),
       poster_path: '/p.jpg', backdrop_path: '/b.jpg', images: { logos: [] }, external_ids: {},
@@ -92,7 +92,7 @@ describe('accueil du profil enfant', () => {
     await resolveRow(rowById('disney')!, 1, makeCtx('FR', 10));
     const comp = calls.filter((c) => c.includes('with_companies=2') && !c.includes('999999999'));
     expect(comp.length).toBeGreaterThan(0);
-    expect(new URL(comp[0]).searchParams.get('certification.lte')).toBe('10');
+    expect(new URL(comp[0]!).searchParams.get('certification.lte')).toBe('10');
     await resolveRow(rowById('kid-anime')!, 1, makeCtx('FR', 10));
     const anime = new URL(calls.find((c) => c.includes('/lt/tmdb/discover/tv') && c.includes('with_original_language=ja'))!).searchParams;
     expect(anime.get('with_genres')).toBe('16');

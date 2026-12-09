@@ -112,9 +112,9 @@ describe('computeRetro', () => {
 
   it('classements : films, séries, genres pondérés par minutes, acteurs seulement', () => {
     expect(r.topMovies.map((t) => t.name)).toEqual(['Le Film', 'Deux']);
-    expect(r.topMovies[0].minutes).toBe(140);
+    expect(r.topMovies[0]!.minutes).toBe(140);
     expect(r.topSeries[0]).toMatchObject({ name: 'La Série', count: 5, minutes: 225 });
-    expect(r.topSeries[1].name).toBeNull(); // fiche absente
+    expect(r.topSeries[1]!.name).toBeNull(); // fiche absente
     expect(r.genres.map((g) => g.name)).toEqual(['Drame', 'Crime', 'Comédie']);
     expect(r.people).toEqual([{ id: 7, name: 'Ana', minutes: 365, titles: 2 }]);
   });

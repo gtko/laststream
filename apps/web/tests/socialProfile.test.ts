@@ -232,7 +232,7 @@ describe('formulaire du profil social', () => {
     const opts = h.studio.mock.calls.length;
     (Array.from(root.querySelectorAll('button')).find((b) => b.textContent === 'Visage d’un personnage') as HTMLElement).click();
     expect(h.studio.mock.calls.length).toBe(opts + 1);
-    h.studio.mock.calls[0][0].onPick('col:pokemon:pikachu', '#ffd9cf');
+    h.studio.mock.calls[0]![0].onPick('col:pokemon:pikachu', '#ffd9cf');
     await ed.save();
     expect(h.store.savePrefs).toHaveBeenCalledWith({ watchWith: 'never', notify: { sound: true } });
     expect(h.store.setStatus).toHaveBeenCalledWith('away');
@@ -316,7 +316,7 @@ describe('formulaire du profil social', () => {
     (q('[aria-label="Retirer Film 1"]') as HTMLElement).click();
     expect(ed.draft.favorites.map((f: { tmdbId: number }) => f.tmdbId)).toEqual([7, 2]);
     await ed.save();
-    expect(h.store.saveProfile.mock.calls[0][0].favorites.map((f: { tmdbId: number }) => f.tmdbId)).toEqual([7, 2]);
+    expect(h.store.saveProfile.mock.calls[0]![0].favorites.map((f: { tmdbId: number }) => f.tmdbId)).toEqual([7, 2]);
   });
 
   it('choisit la bannière avec un backdrop', async () => {

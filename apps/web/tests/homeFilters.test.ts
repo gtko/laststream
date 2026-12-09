@@ -123,7 +123,7 @@ describe('filtres du profil (stockage, actions, filtre central)', () => {
     expect(pusher).not.toHaveBeenCalled();
     vi.advanceTimersByTime(SYNC_DELAY_MS);
     expect(pusher).toHaveBeenCalledTimes(1);
-    const [id, settings] = pusher.mock.calls[0];
+    const [id, settings] = pusher.mock.calls[0]!;
     expect(id).toBe('default');
     expect(unpackFilters(settings as Record<string, unknown>)).toEqual({ hidden: expect.any(Array), genres: [16], completed: [] });
     expect((unpackFilters(settings as Record<string, unknown>)?.hidden ?? []).map((h) => h.key)).toEqual(['movie:1', 'movie:2']);
@@ -134,16 +134,16 @@ describe('filtres du profil (stockage, actions, filtre central)', () => {
     setFiltersPusher(pusher);
     for (let i = 0; i < 40; i++) hideTitle(jp(i));
     flushSync();
-    const first = pusher.mock.calls[0][1] as Record<string, unknown>;
+    const first = pusher.mock.calls[0]![1] as Record<string, unknown>;
     expect(first.homeHidden).toBeGreaterThan(1);
 
     setGenreBanned([35], true);
     flushSync();
-    expect(Object.keys(pusher.mock.calls[1][1] as object)).toEqual(['homeGenres']);
+    expect(Object.keys(pusher.mock.calls[1]![1] as object)).toEqual(['homeGenres']);
 
     for (let i = 1; i < 40; i++) unhideTitle(jp(i).key);
     flushSync();
-    const shrink = pusher.mock.calls[2][1] as Record<string, unknown>;
+    const shrink = pusher.mock.calls[2]![1] as Record<string, unknown>;
     expect(shrink.homeHidden).toBe(1);
     expect(shrink.homeHidden1).toBeNull();
     expect(shrink).not.toHaveProperty('homeGenres');
@@ -163,7 +163,7 @@ describe('filtres du profil (stockage, actions, filtre central)', () => {
     expect(currentStored().completed).toEqual(['tv:9']);
     // L'union part au compte : seules les clés qui diffèrent de son état (titres et genres) sont envoyées.
     expect(pusher).toHaveBeenCalledTimes(1);
-    const sent = pusher.mock.calls[0][1] as Record<string, unknown>;
+    const sent = pusher.mock.calls[0]![1] as Record<string, unknown>;
     expect(Object.keys(sent)).not.toContain('homeCompleted');
     expect(sent.homeGenres).toEqual([27, 35]);
   });
@@ -258,7 +258,7 @@ describe('sérialisation des réglages du profil', () => {
     const m = mergeFilters({ hidden: Array.from({ length: 300 }, (_, i) => jp(i)), genres: [], completed: [] }, EMPTY_FILTERS);
     expect(warn).toHaveBeenCalled();
     expect(chunkItems(m.hidden).length).toBeLessThanOrEqual(MAX_CHUNKS);
-    expect(m.hidden[m.hidden.length - 1].key).toBe(jp(299).key);
+    expect(m.hidden[m.hidden.length - 1]!.key).toBe(jp(299).key);
     warn.mockRestore();
   });
 });

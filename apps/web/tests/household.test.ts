@@ -452,7 +452,7 @@ describe('retrait de l’accès (« Retirer son accès »)', () => {
     $<HTMLElement>('[data-hh-unlink]')!.click();
     await tick(40);
     expect(householdApi.removeProfileLogin).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(householdApi.removeProfileLogin).mock.calls[0][0]).toBe('adult-sam');
+    expect(vi.mocked(householdApi.removeProfileLogin).mock.calls[0]![0]).toBe('adult-sam');
     expect($('[data-hh-invite]')).not.toBeNull();
     expect($<HTMLElement>('[data-hh-unlink-box]')!.hidden).toBe(true);
     expect($('[data-hh-state]')!.textContent).toBe('Accès retiré.');

@@ -29,7 +29,7 @@ describe('applyFillers', () => {
   it('réponse inexploitable : rien ne change', () => {
     const eps = new Map<number, EpisodeInfo[]>([[1, [ep(1)]]]);
     for (const r of [null, undefined, {}, { fillers: 'x' }, []]) applyFillers(eps, r);
-    expect(eps.get(1)![0].filler).toBeUndefined();
+    expect(eps.get(1)![0]!.filler).toBeUndefined();
   });
 });
 

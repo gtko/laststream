@@ -84,7 +84,7 @@ describe('catalogue', () => {
       expect(tabTiles(tab).map((t) => t.value)).toEqual(tabTiles(tab).map((t) => t.value));
     }
     const tiles = tabTiles('robots', 'Zélie');
-    expect(tiles[0].seed).toBe('Zelie');
+    expect(tiles[0]!.seed).toBe('Zelie');
     expect(new Set(tiles.map((t) => t.value)).size).toBe(tiles.length);
     expect(stylesForTab('enfants').every((s) => s.kid)).toBe(true);
   });
@@ -158,7 +158,7 @@ describe('génération locale', () => {
 
   it('chaque famille génère un SVG', async () => {
     for (const st of [AVATAR_STYLES[0], ...AVATAR_STYLES.filter((s) => ['bottts', 'fun-emoji', 'croodles'].includes(s.id))]) {
-      expect(await avatarUri(formatAvatar(st.id, 'Test')), st.id).toMatch(/^data:image\/svg\+xml/);
+      expect(await avatarUri(formatAvatar(st!.id, 'Test')), st!.id).toMatch(/^data:image\/svg\+xml/);
     }
   });
 
@@ -221,7 +221,7 @@ describe('éditeur de profil : sélecteur d’avatars (dans le studio)', () => {
     const a = await import('../src/data/auth');
     const ui = await import('../src/ui/auth-ui.js');
     a.auth.profiles = [profile('gtko', { isMainProfile: true })];
-    a.auth.profile = a.auth.profiles[0];
+    a.auth.profile = a.auth.profiles[0]!;
     a.auth.status = 'ready';
     ui.openPicker();
     (document.querySelector('[data-pf-manage]') as HTMLElement).click();
@@ -283,7 +283,7 @@ describe('éditeur de profil : sélecteur d’avatars (dans le studio)', () => {
     (form.elements.namedItem('name') as HTMLInputElement).value = 'Nina';
     form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
     await tick();
-    const sent = JSON.parse(bodies[0]);
+    const sent = JSON.parse(bodies[0]!);
     expect(sent.avatar).toBe(chosen);
     expect(sent.avatarColor).toMatch(/^#[0-9a-f]{6}$/i);
     expect(sent.name).toBe('Nina');

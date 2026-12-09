@@ -25,9 +25,9 @@ function nalTypes(sample: Uint8Array, codec: 'h264' | 'hevc'): number[] {
   const types: number[] = [];
   let p = 0;
   while (p + 4 <= sample.length) {
-    const len = ((sample[p] << 24) | (sample[p + 1] << 16) | (sample[p + 2] << 8) | sample[p + 3]) >>> 0;
+    const len = ((sample[p]! << 24) | (sample[p + 1]! << 16) | (sample[p + 2]! << 8) | sample[p + 3]!) >>> 0;
     if (len === 0 || p + 4 + len > sample.length) return [];
-    types.push(codec === 'h264' ? sample[p + 4] & 31 : (sample[p + 4] >> 1) & 63);
+    types.push(codec === 'h264' ? sample[p + 4]! & 31 : (sample[p + 4]! >> 1) & 63);
     p += 4 + len;
   }
   return p === sample.length ? types : [];
@@ -74,7 +74,7 @@ describe('MP4 H.264 : index des images clés', () => {
     const { index } = await open('h264.mp4');
     const d = index.info.description;
     const hex = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
-    expect(index.info.codecString).toBe(`avc1.${hex(d[1])}${hex(d[2])}${hex(d[3])}`);
+    expect(index.info.codecString).toBe(`avc1.${hex(d[1]!)}${hex(d[2]!)}${hex(d[3]!)}`);
     expect(index.info.codecString).toMatch(/^avc1\.[0-9A-F]{6}$/);
     expect(avcCodecString(new Uint8Array([1, 0x64, 0, 0x1f]))).toBe('avc1.64001F');
     expect(avcCodecString(new Uint8Array([2, 0x64, 0, 0x1f]))).toBeNull();
@@ -153,7 +153,7 @@ describe('MKV : index des images clés', () => {
     const first = 0x80 >> (newLen - 1);
     let v = sz.value;
     for (let i = newLen; i >= 1; i -= 1) { file[at + i] = v & 0xff; v = Math.floor(v / 256); }
-    file[at + 1] = (file[at + 1] & (0xff >> newLen)) | first;
+    file[at + 1] = (file[at + 1]! & (0xff >> newLen)) | first;
     expect(1 + newLen + sz.value).toBe(total);
     const s = served(file);
     const r = (await openVideoIndex(s.fetchRange, { headBytes: 16 * 1024 }))!;
@@ -252,11 +252,11 @@ describe('WebCodecs simulé', () => {
     const { env, spy } = fakeEnv();
     const blob = await decodeKeyframe(sample, index.info, {}, env);
     expect(blob?.type).toBe('image/webp');
-    expect(spy.configs[0].codec).toBe(index.info.codecString);
-    expect(spy.configs[0].description).toBe(index.info.description);
+    expect(spy.configs[0]!.codec).toBe(index.info.codecString);
+    expect(spy.configs[0]!.description).toBe(index.info.description);
     expect(spy.chunks).toHaveLength(1);
-    expect(spy.chunks[0].type).toBe('key');
-    expect(spy.chunks[0].data).toBe(sample);
+    expect(spy.chunks[0]!.type).toBe('key');
+    expect(spy.chunks[0]!.data).toBe(sample);
     expect(spy.canvases[0]).toEqual([160, 90]);
     expect(spy.closed).toBe(1);
     expect(THUMB_QUALITY).toBe(0.6);

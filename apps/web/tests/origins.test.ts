@@ -29,10 +29,10 @@ describe('origine des sources', () => {
 
   it('repli : première ligne du nom du stream, sans doublon ; les anciens champs d’indexeurs sont ignorés', () => {
     const idx = toSourceViews([mk({ indexers: ['C411', 'c411', 'YGG'] })] as never)[0];
-    expect(idx.origins).toEqual([]);
+    expect(idx!.origins).toEqual([]);
     const named = toSourceViews([mk({}, { name: 'Lumio\n1080p' })] as never)[0];
-    expect(named.origins).toEqual([{ kind: 'addon', name: 'Lumio' }]);
-    expect(toSourceViews([mk()] as never)[0].origins).toEqual([]);
+    expect(named!.origins).toEqual([{ kind: 'addon', name: 'Lumio' }]);
+    expect(toSourceViews([mk()] as never)[0]!.origins).toEqual([]);
     expect(originsOf(null, { name: 'Autre addon\n720p' })).toEqual([{ kind: 'addon', name: 'Autre addon' }]);
   });
 

@@ -10,10 +10,10 @@ vi.mock('../src/faces/recognize', () => ({ castPrints: (...a: unknown[]) => cast
 
 const image = (values: number[]) => {
   const px = new Uint8ClampedArray(values.length * 4 * 4);
-  for (let i = 0; i < values.length * 4; i++) { const v = values[i % values.length]; px.set([v, v, v, 255], i * 4); }
+  for (let i = 0; i < values.length * 4; i++) { const v = values[i % values.length]; px.set([v!, v!, v!, 255], i * 4); }
   return px;
 };
-const mean = (px: Uint8ClampedArray) => { let s = 0; for (let i = 0; i < px.length; i += 4) s += px[i]; return s / (px.length / 4); };
+const mean = (px: Uint8ClampedArray) => { let s = 0; for (let i = 0; i < px.length; i += 4) s += px[i]!; return s / (px.length / 4); };
 
 describe('autoLevels', () => {
   it('éclaircit une image sombre et étire ses niveaux', () => {
@@ -69,7 +69,7 @@ describe('identify : mémoire de la lecture', () => {
     castPrints.mockResolvedValue([{ person: a, descriptors: [v(0.05, 0, 0)] }, { person: b, descriptors: [v(1, 0, 0)] }]);
     learn.mockReset();
     const r = await identify(document.createElement('canvas'), [a, b]);
-    expect(r.matches[0].person).toBe(a);
+    expect(r.matches[0]!.person).toBe(a);
     expect(r.matches[1]).toMatchObject({ person: b, likely: true });
     expect(learn).toHaveBeenCalledTimes(1);
     expect(learn).toHaveBeenCalledWith(1, [v(0, 0, 0)]);
@@ -89,9 +89,9 @@ describe('identify : premiers rôles d’abord (LAST-1709)', () => {
     castPrints.mockReset();
     castPrints.mockImplementation(async (people: typeof cast) => refsOf(people));
     const r = await identify(document.createElement('canvas'), cast);
-    expect(r.matches[0].person).toBe(cast[3]);
+    expect(r.matches[0]!.person).toBe(cast[3]);
     expect(castPrints).toHaveBeenCalledTimes(1);
-    expect(castPrints.mock.calls[0][0]).toHaveLength(12);
+    expect(castPrints.mock.calls[0]![0]).toHaveLength(12);
   });
 
   it('compare au reste du casting quand un visage reste inconnu, avec la progression sur tout le casting', async () => {
@@ -104,9 +104,9 @@ describe('identify : premiers rôles d’abord (LAST-1709)', () => {
     });
     const steps: number[] = [];
     const r = await identify(document.createElement('canvas'), cast, { progress: (s, d) => { if (s === 'cast' && d) steps.push(d); } });
-    expect(r.matches[0].person).toBe(cast[17]);
+    expect(r.matches[0]!.person).toBe(cast[17]);
     expect(castPrints).toHaveBeenCalledTimes(2);
-    expect(castPrints.mock.calls[1][0]).toHaveLength(8);
+    expect(castPrints.mock.calls[1]![0]).toHaveLength(8);
     expect(steps.at(-1)).toBe(20);
   });
 
@@ -118,7 +118,7 @@ describe('identify : premiers rôles d’abord (LAST-1709)', () => {
     castPrints.mockReset();
     castPrints.mockImplementation(async (people: typeof cast) => refsOf(people));
     await identify(document.createElement('canvas'), cast, { signal: stop.signal });
-    expect(facesIn.mock.calls[0][1]).toBe(stop.signal);
-    expect(castPrints.mock.calls[0][2]).toBe(stop.signal);
+    expect(facesIn.mock.calls[0]![1]).toBe(stop.signal);
+    expect(castPrints.mock.calls[0]![2]).toBe(stop.signal);
   });
 });

@@ -61,15 +61,15 @@ describe('libellé « Débridé » réservé aux liens de débrideur', () => {
 describe('flux récupérés par l’appareil (deviceFetch)', () => {
   it('un lien HTTP direct récupéré par l’appareil s’affiche « Lien direct », même avec une marque ⚡ absente', () => {
     const [v] = toSourceViews(normalizeDeviceResponse({ streams: [{ name: 'Archive\n1080p', url: ARCHIVE, behaviorHints: { filename: 'film-1950.mp4' } }] }, 'Addon amont'));
-    expect(v.viaDevice).toBe(true);
-    expect(v.status).toBe('direct');
-    expect(v.statusLabel).toBe('Lien direct');
-    expect(v.info?.cached).toBe(false);
+    expect(v!.viaDevice).toBe(true);
+    expect(v!.status).toBe('direct');
+    expect(v!.statusLabel).toBe('Lien direct');
+    expect(v!.info?.cached).toBe(false);
   });
 
   it('une marque ⚡ sur un lien débridé de l’appareil reste « En cache »', () => {
     const [v] = toSourceViews(normalizeDeviceResponse({ streams: [{ name: '⚡ AllDebrid\n1080p', url: 'https://lastaddon.example.test/play/c/tok' }] }, 'Mur'));
-    expect(v.statusLabel).toBe('Débridé · En cache ⚡');
+    expect(v!.statusLabel).toBe('Débridé · En cache ⚡');
   });
 
   it('nom d’addon : un nom explicite est gardé ; un nom générique devient le nom du manifest connu, sinon l’hôte', () => {

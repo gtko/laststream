@@ -15,7 +15,7 @@ function fake(routes: Record<string, (req: HttpRequest) => unknown>): { calls: H
       calls.push(req);
       const path = new URL(req.url).pathname;
       const hit = Object.keys(routes).find((k) => path.endsWith(k));
-      return hit ? reply(routes[hit](req)) : reply({ error: 'unknown' }, 404);
+      return hit ? reply(routes[hit]!(req)) : reply({ error: 'unknown' }, 404);
     },
   });
   return { calls };
@@ -60,7 +60,7 @@ describe('bibliothèque Real-Debrid', () => {
     expect(await debridLink(sv, file)).toBe('https://abc.download.real-debrid.com/d/X/film.mkv');
     expect(await debridLink(sv, file)).toBe('https://abc.download.real-debrid.com/d/X/film.mkv');
     expect(calls).toHaveLength(1);
-    expect(calls[0].body).toBe('link=' + encodeURIComponent('https://real-debrid.com/d/AAA'));
+    expect(calls[0]!.body).toBe('link=' + encodeURIComponent('https://real-debrid.com/d/AAA'));
   });
 
   it('un refus donne un lien vide (la source n’est pas proposée)', async () => {
@@ -97,6 +97,6 @@ it('après la reconnaissance, chaque fichier porte la référence du débrideur'
     { type: 'movie', tmdb: 1, title: 'Dune', key: 'Dune.mkv', files: [{ ref: 'Dune.mkv', name: 'Dune.mkv' }] },
     { type: 'tv', tmdb: 2, title: 'The Bear', key: 'Bear', episodes: { '2:1': [{ ref: 'Bear/E01.mkv', name: 'E01.mkv' }] } },
   ], [{ p: 'Dune.mkv', ref: 'https://real-debrid.com/d/1' }, { p: 'Bear/E01.mkv', ref: 'https://real-debrid.com/d/2' }]);
-  expect(titles[0].files?.[0].ref).toBe('https://real-debrid.com/d/1');
-  expect(titles[1].episodes?.['2:1'][0].ref).toBe('https://real-debrid.com/d/2');
+  expect(titles[0]!.files?.[0]!.ref).toBe('https://real-debrid.com/d/1');
+  expect(titles[1]!.episodes?.['2:1']![0]!.ref).toBe('https://real-debrid.com/d/2');
 });

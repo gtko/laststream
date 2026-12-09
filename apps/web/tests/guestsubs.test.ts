@@ -69,7 +69,7 @@ describe('pistes du salon', () => {
   it('cleanTracks : pistes mal formées écartées, 8 au plus, libellé de repli sur la langue', () => {
     const many = Array.from({ length: 10 }, (_, i) => ({ id: 'x' + i, lang: 'fr', label: '', vtt: VTT }));
     expect(cleanTracks(many)).toHaveLength(8);
-    expect(cleanTracks(many)[0].label).toBe('fr');
+    expect(cleanTracks(many)[0]!.label).toBe('fr');
     expect(cleanTracks([{ id: 'a', lang: 'fr', label: 'A' }, null, { id: '', vtt: VTT }, { id: 'b', vtt: 42 }])).toEqual([]);
     expect(cleanTracks('pas une liste' as Any)).toEqual([]);
   });

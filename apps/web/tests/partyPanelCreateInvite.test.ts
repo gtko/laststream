@@ -72,8 +72,8 @@ describe('création du salon : invitation d’amis', () => {
     panel.togglePartyPanel(true);
     const cards = panelOf().querySelectorAll<HTMLInputElement>('input[name="friend"]');
     expect(cards).toHaveLength(1);
-    expect(cards[0].value).toBe('pid-ami');
-    cards[0].checked = true;
+    expect(cards[0]!.value).toBe('pid-ami');
+    cards[0]!.checked = true;
     (panelOf().querySelector('[data-wp-create]') as HTMLFormElement).requestSubmit();
     await vi.waitFor(() => expect(api.inviteFriendToParty).toHaveBeenCalledTimes(1));
     expect(create).toHaveBeenCalledWith(READY_ADAPTER, 'private');

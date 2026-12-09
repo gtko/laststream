@@ -95,7 +95,7 @@ function resetAgent() {
 async function start(stream: Record<string, unknown>, request: Record<string, unknown> = REQUEST, hints: Record<string, unknown> = {}) {
   streams = [{ name: 'Direct', title: 'Anime 1080p\ncdn', ...stream }];
   const views = await loadAddonSources({ manifestUrl: 'https://addon.test/manifest.json', name: 'Addon' }, 'anime', 'fk:123');
-  views[0].stream.behaviorHints = { ...views[0].stream.behaviorHints, ...hints };
+  views[0]!.stream.behaviorHints = { ...views[0]!.stream.behaviorHints, ...hints };
   const { playSource } = await import('../src/player/session.js');
   await playSource(request, views, views[0], null, { resume: 'none' });
 }
@@ -162,7 +162,7 @@ describe('court-circuit avant la sonde et le moteur (LAST-495 L3)', () => {
     setExternalPlayer('vlc');
     await start({ url: `${CDN}.mp4` });
     await vi.waitFor(() => expect(ext.launch).toHaveBeenCalledTimes(1));
-    expect(ext.launch.mock.calls[0][0]).toEqual({ kind: 'href', href: expect.stringMatching(/^vlc-x-callback:\/\/x-callback-url\/stream\?url=/) });
+    expect(ext.launch.mock.calls[0]![0]).toEqual({ kind: 'href', href: expect.stringMatching(/^vlc-x-callback:\/\/x-callback-url\/stream\?url=/) });
     expect(fetchProbe).not.toHaveBeenCalled();
     expect(chooseEngine).not.toHaveBeenCalled();
     expect(videoSrc()).toBeNull();

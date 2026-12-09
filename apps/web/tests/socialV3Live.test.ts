@@ -81,10 +81,10 @@ describe('createSocialLive : événements v3 émis vers l’écouteur', () => {
     });
     live.start();
     await vi.advanceTimersByTimeAsync(0);
-    sockets[0].open();
-    sockets[0].emit({ t: 'typing', conv: 'dm:p2', pid: 'p2' });
-    sockets[0].emit({ t: 'inconnu' });
-    sockets[0].emit({ t: 'list', listId: 'L9' });
+    sockets[0]!.open();
+    sockets[0]!.emit({ t: 'typing', conv: 'dm:p2', pid: 'p2' });
+    sockets[0]!.emit({ t: 'inconnu' });
+    sockets[0]!.emit({ t: 'list', listId: 'L9' });
     expect(events).toEqual([{ t: 'typing', conv: 'dm:p2', pid: 'p2' }, { t: 'list', listId: 'L9' }]);
     live.stop();
   });

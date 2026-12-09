@@ -106,11 +106,11 @@ describe('magasin des soirées', () => {
     api.getEvening.mockResolvedValueOnce(ev({ guests: [{ profile: friend('p3', 'Léa'), response: 'no' }] }));
     store.handleEveningEvent({ type: 'evening_response', eveningId: 'e1', pid: 'p3', response: 'no' });
     await tick();
-    expect(store.getEveningList('upcoming').items[0].guests[0].response).toBe('no');
+    expect(store.getEveningList('upcoming').items[0]!.guests[0]!.response).toBe('no');
     api.getEvening.mockResolvedValueOnce(ev({ status: 'cancelled' }));
     store.handleEveningEvent({ type: 'evening_update', eveningId: 'e1', change: 'cancelled' });
     await tick();
-    expect(store.getEveningList('upcoming').items[0].status).toBe('cancelled');
+    expect(store.getEveningList('upcoming').items[0]!.status).toBe('cancelled');
     store.handleEveningEvent({ type: 'evening_x', eveningId: 'e1' } as any);
     expect(api.getEvening).toHaveBeenCalledTimes(2);
     api.getEvening.mockRejectedValueOnce(new UserApiError(404, 'evening_not_found'));
@@ -164,6 +164,9 @@ describe('cartes', () => {
 });
 
 describe('onglets de la page Ensemble', () => {
+  // Horloge figée à 19 h : « dans 10 minutes » doit rester « ce soir » (à 23 h 55, cela passait au lendemain).
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 9, 25, 19, 0)); });
+  afterEach(() => { vi.useRealTimers(); });
   const mount = async (tab: string) => { detail().innerHTML = ''; showEnsemble(tab); await tick(); };
 
   it('états vides honnêtes quand le serveur ne renvoie rien', async () => {
