@@ -1,12 +1,12 @@
 import type { DurableObjectNamespace, DurableObjectStub } from '@cloudflare/workers-types';
-import type { AdminRepo, ForumRepo, MetaRepo, PushRepo, RecoRepo, SkipRepo, SocialEveningsRepo, SocialRepo, SocialV2Repo, SocialV3Repo, UserBackend, UserRepo } from '../../user/repo.js';
+import type { AdminRepo, DeviceLoginRepo, ForumRepo, MetaRepo, PushRepo, RecoRepo, SkipRepo, SocialEveningsRepo, SocialRepo, SocialV2Repo, SocialV3Repo, UserBackend, UserRepo } from '../../user/repo.js';
 import type { UserStoreDO } from './user-store-do.js';
 
 /** Nom du Durable Object global des données utilisateur. */
 export const USER_STORE_NAME = 'users';
 
 /** Store visé par un dépôt distant : nom de la méthode RPC du Durable Object qui l'appelle. */
-type RemoteKind = 'user' | 'skip' | 'social' | 'socialV2' | 'socialV3' | 'socialEvenings' | 'admin' | 'meta' | 'forum' | 'push' | 'reco';
+type RemoteKind = 'user' | 'skip' | 'social' | 'socialV2' | 'socialV3' | 'socialEvenings' | 'admin' | 'meta' | 'forum' | 'push' | 'reco' | 'deviceLogin';
 
 const RPC: Record<RemoteKind, (stub: DurableObjectStub<UserStoreDO>, name: string, args: unknown[]) => Promise<unknown>> = {
   user: async (stub, name, args) => await stub.user(name, args),
@@ -20,6 +20,7 @@ const RPC: Record<RemoteKind, (stub: DurableObjectStub<UserStoreDO>, name: strin
   forum: async (stub, name, args) => await stub.forum(name, args),
   push: async (stub, name, args) => await stub.push(name, args),
   reco: async (stub, name, args) => await stub.reco(name, args),
+  deviceLogin: async (stub, name, args) => await stub.deviceLogin(name, args),
 };
 
 /** Dépôt dont chaque méthode est un appel RPC vers le Durable Object (`kind` : store visé). */
@@ -58,6 +59,7 @@ export function createDurableObjectUserBackend(
   const forum = remoteRepo<ForumRepo>(stub, 'forum');
   const push = remoteRepo<PushRepo>(stub, 'push');
   const reco = remoteRepo<RecoRepo>(stub, 'reco');
+  const deviceLogin = remoteRepo<DeviceLoginRepo>(stub, 'deviceLogin');
   return {
     users: () => users,
     skips: () => skips,
@@ -70,6 +72,7 @@ export function createDurableObjectUserBackend(
     forum: () => forum,
     push: () => push,
     reco: () => reco,
+    deviceLogin: () => deviceLogin,
     close: () => undefined,
   };
 }

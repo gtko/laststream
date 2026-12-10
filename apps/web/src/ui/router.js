@@ -61,6 +61,7 @@ const lazy = {
   channels: lazyView('channels', () => import('./channels/page.js')),
   words: lazyView('words', () => import('./words')),
   tvHub: lazyView('tvHub', () => import('./tvHub')),
+  device: lazyView('device', () => import('./deviceApprove')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
 let navToken = 0;
@@ -137,6 +138,7 @@ export function showView(r) {
   else if (r.kind === 'stats') open(lazy.stats, (m) => m.showStats());
   else if (r.kind === 'taste') open(lazy.taste, (m) => m.showTaste());
   else if (r.kind === 'words') open(lazy.words, (m) => m.showWords());
+  else if (r.kind === 'device') open(lazy.device, /** @param {{ showDeviceApprove: (code: string) => void }} m */ (m) => m.showDeviceApprove(r.code));
   else if (r.kind === 'retro') open(lazy.retro, (m) => m.showRetro(r.year, r.month));
   else if (r.kind === 'friends') openSidebar();
   else if (r.kind === 'friend') open(lazy.friendLibrary, (m) => m.showFriendLibrary(r.id));
@@ -178,7 +180,7 @@ export function parseRoute() {
     return null;
   }
   // Profil enfant : ni réglages ni TV en direct, ni amis ni salons publics (un salon privé s'ouvre par son lien).
-  if (r && isKidProfile() && (r.kind === 'settings' || r.kind === 'hidden' || r.kind === 'homeedit' || r.kind === 'stats' || r.kind === 'taste' || r.kind === 'retro' || r.kind === 'friends' || r.kind === 'friend' || r.kind === 'socialprofile' || r.kind === 'list' || r.kind === 'ensemble' || r.kind === 'forum' || (r.kind === 'tvlive' && !kidSection('tv')) || r.kind === 'calendar' || r.kind === 'shows' || r.kind === 'show' || r.kind === 'tele' || r.kind === 'collections' || r.kind === 'collection' || r.kind === 'discover' || r.kind === 'scenes' || r.kind === 'downloads' || r.kind === 'hub')) return null;
+  if (r && isKidProfile() && (r.kind === 'settings' || r.kind === 'hidden' || r.kind === 'homeedit' || r.kind === 'stats' || r.kind === 'taste' || r.kind === 'retro' || r.kind === 'friends' || r.kind === 'friend' || r.kind === 'socialprofile' || r.kind === 'list' || r.kind === 'ensemble' || r.kind === 'forum' || (r.kind === 'tvlive' && !kidSection('tv')) || r.kind === 'calendar' || r.kind === 'shows' || r.kind === 'show' || r.kind === 'tele' || r.kind === 'collections' || r.kind === 'collection' || r.kind === 'discover' || r.kind === 'scenes' || r.kind === 'downloads' || r.kind === 'hub' || r.kind === 'device')) return null;
   // Chaînes YouTube et Twitch (flag « youtube-twitch ») : ni profil enfant, ni flag coupé.
   if (r && r.kind === 'ch' && (isKidProfile() || !channelsOn())) return null;
   // Forum : service en ligne seulement (serveur auto-hébergé : désactivé).
@@ -222,6 +224,9 @@ function parseRouteRaw() {
   if (h === '#/stats') return { kind: 'stats' };
   if (h === '#/gout') return { kind: 'taste' };
   if (h === '#/mots') return { kind: 'words' };
+  // Connexion d'un appareil par QR code : #/appareil (saisie du code) ou #/appareil/<code> (lien du QR code).
+  r = /^#\/appareil(?:\/([A-Za-z0-9-]{1,12}))?$/.exec(h);
+  if (r) return { kind: 'device', code: r[1] || '' };
   r = /^#\/retro(?:\/(20\d\d)(?:-(0[1-9]|1[0-2]))?)?$/.exec(h);
   if (r) return { kind: 'retro', year: r[1] ? Number(r[1]) : 0, month: r[2] ? Number(r[2]) : 0 };
   if (h === '#/friends') return { kind: 'friends' };

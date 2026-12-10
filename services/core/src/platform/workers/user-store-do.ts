@@ -10,6 +10,7 @@ import { MetaStore } from '../../user/meta-store.js';
 import { reminderFrames } from '../../user/social-evenings-live.js';
 import { PushStore } from '../../user/push/store.js';
 import { RecoStore } from '../../user/reco/store.js';
+import { DeviceLoginStore } from '../../user/device-login/store.js';
 import { EveningStore } from '../../user/social-evenings-store.js';
 import { SkipSegmentStore } from '../../user/skip-segments.js';
 import { SocialStore } from '../../user/social-store.js';
@@ -100,6 +101,7 @@ const META_METHODS = callableNames(MetaStore.prototype);
 const FORUM_METHODS = callableNames(ForumStore.prototype);
 const PUSH_METHODS = callableNames(PushStore.prototype);
 const RECO_METHODS = callableNames(RecoStore.prototype);
+const DEVICE_LOGIN_METHODS = callableNames(DeviceLoginStore.prototype);
 
 function dispatch(target: object, allowed: ReadonlySet<string>, method: string, args: unknown[]): unknown {
   if (!allowed.has(method)) throw new Error(`méthode inconnue : ${method}`);
@@ -124,6 +126,7 @@ export class UserStoreDO extends DurableObject {
   private readonly forumStore: ForumStore;
   private readonly pushStore: PushStore;
   private readonly recoStore: RecoStore;
+  private readonly deviceLoginStore: DeviceLoginStore;
   private readonly db: SqlDb;
   /** Rang d'ouverture des connexions de cette instance (départage, voir LiveAttachment). */
   private liveSeq = 0;
@@ -148,6 +151,7 @@ export class UserStoreDO extends DurableObject {
     this.forumStore = new ForumStore(db);
     this.pushStore = new PushStore(db);
     this.recoStore = new RecoStore(db);
+    this.deviceLoginStore = new DeviceLoginStore(db);
     // Réveil réveillé ou redémarré : des soirées à venir peuvent attendre un rappel (l'alarme survit, mais on la recale).
     void ctx.blockConcurrencyWhile(() => this.armEveningAlarm());
   }
@@ -190,6 +194,11 @@ export class UserStoreDO extends DurableObject {
   /** Appelle une méthode de RecoStore (recommandations : signaux, goût de chaque profil, classement). */
   reco(method: string, args: unknown[]): unknown {
     return dispatch(this.recoStore, RECO_METHODS, method, args);
+  }
+
+  /** Appelle une méthode de DeviceLoginStore (connexion d'un appareil par QR code). */
+  deviceLogin(method: string, args: unknown[]): unknown {
+    return dispatch(this.deviceLoginStore, DEVICE_LOGIN_METHODS, method, args);
   }
 
   /** Appelle une méthode d'EveningStore (soirées planifiées : soirées, séries, invitations, réponses, rappels). */

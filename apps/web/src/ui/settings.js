@@ -198,7 +198,8 @@ function syncPreferredPlayer() {
 function remoteCardHTML() {
   if (!isServerMode()) return '';
   return card(tr('Télécommande'), rowHTML(tr('Piloter avec mon téléphone'), tr('Un QR code à scanner : ton téléphone devient la télécommande de cet écran, sans compte à saisir.'),
-    () => '<button type="button" class="btn btn-ghost btn-sm" data-remote-open>' + tr('Afficher le QR code') + '</button>'));
+    () => '<button type="button" class="btn btn-ghost btn-sm" data-remote-open>' + tr('Afficher le QR code') + '</button>') +
+    rowHTML(tr('Connecter un appareil'), tr('Une TV ou un ordinateur affiche un QR code sur sa page de connexion : scanne-le, ou saisis son code.'), () => '<a class="btn btn-ghost btn-sm" href="#/appareil">' + tr('Saisir un code') + '</a>'));
 }
 
 function playbackPanel() {

@@ -1,0 +1,34 @@
+/* Connexion par QR code (ui/qrLogin.ts) : QR code à gauche, étapes et code à droite ; empilés sur un écran étroit. */
+.auth-card.auth-qr { width: min(760px, 100%); }
+.qrl { display: flex; gap: 28px; align-items: center; }
+.qrl-qr { flex: 0 0 auto; width: clamp(180px, 30vh, 260px); aspect-ratio: 1; padding: 12px; border-radius: 16px; background: var(--text-hi); }
+.qrl-qr svg { display: block; width: 100%; height: 100%; }
+.qrl-qr.is-empty { background: var(--surface-2); animation: qrl-pulse 1.4s ease-in-out infinite; }
+@keyframes qrl-pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .qrl-qr.is-empty { animation: none; } }
+.qrl-how { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.qrl-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+.qrl-alt { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--dim); }
+.qrl-code { margin: 0; font-size: 32px; font-weight: 700; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; color: var(--text-hi); }
+.qrl-status { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--dim); }
+@media (max-width: 640px) {
+  .qrl { flex-direction: column; text-align: left; }
+}
+
+/* Page « Connecter un appareil » (ui/deviceApprove.ts), sur le téléphone qui valide. */
+.dva-page { max-width: 620px; padding: 0 var(--gutter) 96px; outline: none; }
+.dva-head { display: flex; flex-direction: column; gap: 10px; padding: 84px 0 8px; }
+.dva-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; outline: none; }
+.dva-intro { margin: 0; color: var(--dim); line-height: 1.5; }
+.dva-body { margin-top: 20px; }
+.dva-form { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.dva-label { font-weight: 600; }
+.dva-input { width: min(280px, 100%); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text-hi); font: inherit; font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; }
+.dva-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dva-error { margin: 0; color: var(--danger-text); }
+.dva-wait { color: var(--dim); }
+.dva-card { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-2); }
+.dva-ask { margin: 0; font-size: 18px; line-height: 1.45; }
+.dva-code { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+.dva-hint { margin: 0; font-size: 14px; line-height: 1.5; color: var(--dim); }
+.dva-actions { display: flex; flex-wrap: wrap; gap: 10px; }

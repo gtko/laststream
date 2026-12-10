@@ -1,5 +1,6 @@
 import { ForumStore } from '../../forum/store.js';
 import { AdminStore } from '../../user/admin-store.js';
+import { DeviceLoginStore } from '../../user/device-login/store.js';
 import { MetaStore } from '../../user/meta-store.js';
 import { PushStore } from '../../user/push/store.js';
 import { RecoStore } from '../../user/reco/store.js';
@@ -13,27 +14,29 @@ import { SocialV3Store } from '../../user/social-v3-store.js';
 import { UserStore } from '../../user/store.js';
 import { openUserDb, userDbPath } from './user-db.js';
 
+/** Stores ouverts sur la base Node. */
+interface NodeStores {
+  users: UserStore;
+  skips: SkipSegmentStore;
+  social: SocialStore;
+  socialV2: SocialV2Store;
+  socialV3: SocialV3Store;
+  socialEvenings: EveningStore;
+  admin: AdminStore;
+  meta: MetaStore;
+  forum: ForumStore;
+  push: PushStore;
+  reco: RecoStore;
+  deviceLogin: DeviceLoginStore;
+  close(): void;
+}
+
 /**
  * Dépôts Node : une seule base node:sqlite (fichier LASTADDON_DATA_DIR/laststream.db, ou `path`), ouverte au premier
  * appel — une application sans routes /user ni segments de saut n'écrit jamais de fichier.
  */
 export function createNodeUserBackend(options: { path?: string } = {}): UserBackend {
-  let stores:
-    | {
-        users: UserStore;
-        skips: SkipSegmentStore;
-        social: SocialStore;
-        socialV2: SocialV2Store;
-        socialV3: SocialV3Store;
-        socialEvenings: EveningStore;
-        admin: AdminStore;
-        meta: MetaStore;
-        forum: ForumStore;
-        push: PushStore;
-        reco: RecoStore;
-        close(): void;
-      }
-    | undefined;
+  let stores: NodeStores | undefined;
   const open = () => {
     if (stores === undefined) {
       const db = openUserDb(options.path ?? userDbPath());
@@ -49,6 +52,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
         forum: new ForumStore(db),
         push: new PushStore(db),
         reco: new RecoStore(db),
+        deviceLogin: new DeviceLoginStore(db),
         close: () => db.close(),
       };
     }
@@ -65,6 +69,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
   let forum: ReturnType<typeof asyncRepo<ForumStore>> | undefined;
   let push: ReturnType<typeof asyncRepo<PushStore>> | undefined;
   let reco: ReturnType<typeof asyncRepo<RecoStore>> | undefined;
+  let deviceLogin: ReturnType<typeof asyncRepo<DeviceLoginStore>> | undefined;
   return {
     users: () => (users ??= asyncRepo(open().users)),
     skips: () => (skips ??= asyncRepo(open().skips)),
@@ -77,6 +82,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
     forum: () => (forum ??= asyncRepo(open().forum)),
     push: () => (push ??= asyncRepo(open().push)),
     reco: () => (reco ??= asyncRepo(open().reco)),
+    deviceLogin: () => (deviceLogin ??= asyncRepo(open().deviceLogin)),
     hasData: () => stores !== undefined || existsSync(options.path ?? userDbPath()),
     close: () => {
       stores?.close();
@@ -91,6 +97,8 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
       meta = undefined;
       forum = undefined;
       push = undefined;
+      reco = undefined;
+      deviceLogin = undefined;
     },
   };
 }
