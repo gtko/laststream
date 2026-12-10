@@ -48,6 +48,14 @@ fn main() {
             .join(arch);
         println!("cargo:rustc-link-search=native={}", dir.display());
     }
+    // Android 64 bits : segments ELF alignés sur 16 Ko (pages mémoire de 16 Ko, exigées par Google Play depuis le
+    // 1er novembre 2025). Le NDK r27 aligne sur 4 Ko par défaut ; contrôlé dans l'AAB par tauri-ci.yml.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android")
+        && std::env::var("CARGO_CFG_TARGET_POINTER_WIDTH").as_deref() == Ok("64")
+    {
+        println!("cargo:rustc-link-arg=-Wl,-z,max-page-size=16384");
+        println!("cargo:rustc-link-arg=-Wl,-z,common-page-size=16384");
+    }
     // `shell_post` : unique commande Tauri du desktop, appelée par le polyfill `window.chrome.webview` (src/bridge.js).
     // `capacitor` : plugin Android (gen/android, `CapacitorBridgePlugin`) qui sert l'API Capacitor de l'interface.
     tauri_build::try_build(

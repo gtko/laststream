@@ -126,6 +126,20 @@ jobs:
         if unzip -p "$aab" base/manifest/AndroidManifest.xml | grep -a -q 'REQUEST_INSTALL_PACKAGES'; then
           echo "::error::La version Play ne doit pas demander REQUEST_INSTALL_PACKAGES"; exit 1
         fi
+        # Pages mémoire de 16 Ko (Google Play refuse les mises à jour sinon) : chaque segment LOAD des bibliothèques
+        # natives 64 bits doit être aligné sur 16 Ko au moins.
+        libs="$(mktemp -d)"
+        unzip -q -o "$aab" 'base/lib/arm64-v8a/*.so' 'base/lib/x86_64/*.so' -d "$libs" || true
+        test -n "$(find "$libs" -name '*.so')"
+        bad=0
+        for so in $(find "$libs" -name '*.so'); do
+          for align in $(readelf -lW "$so" | awk '$1 == "LOAD" { print $NF }'); do
+            if [ $((align)) -lt 16384 ]; then
+              echo "::error::${so#"$libs"/} : segment LOAD aligné sur $align (16 Ko exigés par Google Play)"; bad=1
+            fi
+          done
+        done
+        test "$bad" -eq 0
     - name: Kotlin unit tests (native plugins)
       working-directory: apps/tauri/src-tauri/gen/android
       run: bash ../../../scripts/retry-network.sh bash ./gradlew testUniversalDebugUnitTest -PabiList=arm64-v8a,armeabi-v7a -ParchList=arm64,arm -PtargetList=aarch64,armv7
