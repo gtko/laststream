@@ -460,7 +460,7 @@
     "apps/web/src/ui/modal.js": 1,
     "apps/web/src/ui/model-combobox.js": 3,
     "apps/web/src/ui/parties.js": 2,
-    "apps/web/src/ui/partyCreate.ts": 3,
+    "apps/web/src/ui/partyCreate.ts": 2,
     "apps/web/src/ui/partyjoin.js": 2,
     "apps/web/src/ui/partylobby.js": 7,
     "apps/web/src/ui/partypanel.js": 6,
