@@ -1,6 +1,6 @@
 // Console d'administration, page Performance : tableau « Appels par fournisseur » (totaux 30 j), absent sans `providers`, valeurs échappées.
 import { describe, expect, it } from 'vitest';
-import { performanceHTML } from '../src/ui/admin/platform.js';
+import { performanceHTML } from '../src/ui/admin/platform';
 
 const stats = { requests: 10, status: { '2xx': 10, '3xx': 0, '4xx': 0, '5xx': 0 }, p50: 40, p95: 90, avgMs: 45 };
 const metrics = {
@@ -13,7 +13,7 @@ const entry = (provider: string, over: Record<string, number | null>) => ({
   provider, calls: 0, l1Hits: 0, l2Hits: 0, stale: 0, coalesced: 0, r2Hits: 0, r2Misses: 0, notModified: 0, hitRate: null, r2HitRate: null, ...over,
 });
 const providers = (totals: unknown[]) => ({ windowDays: 30, from: '2026-09-20', to: '2026-10-19', byDay: [], totals });
-const render = (m: object) => performanceHTML({ range: '24h', updatedAt: 0, perf: { status: 'ready', value: m, error: '' } });
+const render = (m: object) => performanceHTML({ range: '24h', updatedAt: 0, perf: { status: 'ready', value: m as never, error: '' } });
 
 describe('page Performance : appels par fournisseur', () => {
   it('sans `providers` : pas de tableau, le reste de la page s’affiche', () => {

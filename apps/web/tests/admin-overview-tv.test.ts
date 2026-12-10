@@ -8,7 +8,7 @@ import { ACCOUNT_PAGE_LIMIT, ACCOUNT_SCAN_PAGES, fmtInt, fmtMs, scanAccounts } f
 import { UserApiError } from '../src/data/userApi';
 import { adminErr } from '../src/ui/admin/common';
 import { overviewHTML } from '../src/ui/admin/pilotage';
-import { performanceHTML, tasksHTML } from '../src/ui/admin/platform.js';
+import { performanceHTML, tasksHTML } from '../src/ui/admin/platform';
 
 interface Call { url: string; method: string }
 let calls: Call[] = [];

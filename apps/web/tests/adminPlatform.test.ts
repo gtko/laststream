@@ -5,7 +5,7 @@ import * as api from '../src/data/adminApi';
 import type { ProviderStatus, StorageReport } from '../src/data/adminApi';
 import { fmtInt } from '../src/data/adminModel';
 import { UserApiError } from '../src/data/userApi';
-import { cachesHTML, fmtBytes, jobView, runProviderTests, sourcesHTML, sparkPath, syncTasksPoll, tasksHTML } from '../src/ui/admin/platform.js';
+import { cachesHTML, fmtBytes, jobView, runProviderTests, sourcesHTML, sparkPath, syncTasksPoll, tasksHTML } from '../src/ui/admin/platform';
 
 vi.mock('../src/data/adminApi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/data/adminApi')>();
