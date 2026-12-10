@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.204 – 2026-12-10
+
+- Scènes cultes : le son revient dans la fenêtre, scène d'Astérix complète (#289) — @gtko
+- Menu du profil allégé : rétrospective et carte du goût dans Statistiques (#287) — @gtko
+
 ## v1.0.203 – 2026-12-10
 
 - refactor(web): migration TypeScript ui/ lots 36-38 (admin Utilisateurs, coquille admin, carnet de mots) (#286) — @gtko
