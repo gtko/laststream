@@ -1925,7 +1925,7 @@
   "src/player/panels.ts",
   "src/player/sessionActions.ts",
   "src/remote/phoneView.ts",
-  "src/ui/guestplayer.js",
+  "src/ui/guestplayer.ts",
   "src/ui/settings-ui.ts",
   "src/ui/tvControls.ts",
   "src/ui/tvPanels.ts"
@@ -2056,7 +2056,7 @@
  "Avancer de 10 s": [
   "src/player/ui.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Avancer de 10 secondes": [
   "src/remote/phoneView.ts",
@@ -3848,7 +3848,7 @@
   "src/ui/admin-palette.ts"
  ],
  "Commandes du lecteur": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Comme les autres titres": [
   "src/data/langRules.ts"
@@ -4333,7 +4333,7 @@
   "index.html",
   "src/player/ui.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Couper ses notifications": [
   "src/ui/socialCard.js"
@@ -5125,7 +5125,7 @@
   "src/player/sessionActions.ts",
   "src/sources/rank.ts",
   "src/ui/downloads.js",
-  "src/ui/guestplayer.js",
+  "src/ui/guestplayer.ts",
   "src/ui/tvControls.ts"
  ],
  "Débit de la source inconnu": [
@@ -7380,7 +7380,7 @@
   "index.html"
  ],
  "Infos de lecture": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Infos du titre": [
   "src/player/whoView.ts"
@@ -8616,7 +8616,7 @@
   "src/ui/settings-ui.ts"
  ],
  "Lecture (Espace)": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Lecture / pause": [
   "src/player/miniview.ts"
@@ -11437,7 +11437,7 @@
  ],
  "Pause (Espace)": [
   "index.html",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Pavé": [
   "src/remote/phoneView.ts"
@@ -11644,7 +11644,7 @@
   "index.html",
   "src/player/ui.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Plein écran indisponible": [
   "src/player/sessionActions.ts"
@@ -11781,7 +11781,7 @@
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Position dans le film": [
   "src/ui/partypanel.js"
@@ -12393,7 +12393,7 @@
   "src/ui/player.js"
  ],
  "Quitter le plein écran (F)": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Quitter le salon": [
   "src/ui/partylobby.js"
@@ -12718,7 +12718,7 @@
  "Reculer de 10 s": [
   "src/player/ui.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Reculer de 10 secondes": [
   "src/remote/phoneView.ts",
@@ -13206,10 +13206,10 @@
   "src/ui/shows.js"
  ],
  "Reçu de l’hôte": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Reçu des pairs": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Rien de côté pour l’instant": [
   "src/ui/channels/streaming.ts"
@@ -15406,7 +15406,7 @@
   "src/data/avatars.ts"
  ],
  "Tampon": [
-  "src/ui/guestplayer.js",
+  "src/ui/guestplayer.ts",
   "src/ui/partypanel.js"
  ],
  "Tampon en cours…": [
@@ -17079,7 +17079,7 @@
   "src/player/clipView.ts",
   "src/player/sessionActions.ts",
   "src/ui/events.js",
-  "src/ui/guestplayer.js",
+  "src/ui/guestplayer.ts",
   "src/ui/tvControls.ts"
  ],
  "Vidéo du salon": [
@@ -17242,7 +17242,7 @@
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Volume {v} %": [
   "src/player/sessionActions.ts"
@@ -19244,7 +19244,7 @@
  "{v} Mo": [
   "src/data/sources.ts",
   "src/ui/deviceSave.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "{v} estimée": [
   "src/ui/vfWatch.ts"

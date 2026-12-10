@@ -15,7 +15,10 @@ const KEY_SEEK_S = 5;
 const BUTTON_SEEK_S = 10;
 
 /** Lignes du panneau « i » : clé du champ, libellé. */
-const INFO_ROWS = [
+type InfoKey = 'rate' | 'bytesHost' | 'bytesPeers' | 'videoCodec' | 'audioCodec' | 'bufferAhead';
+/** Valeurs du panneau « i » (octets, octets/s, noms de codecs, secondes). */
+export type GuestInfo = { [K in InfoKey]?: unknown };
+const INFO_ROWS: Array<[InfoKey, string]> = [
   ['rate', tr('Débit')],
   ['bytesHost', tr('Reçu de l’hôte')],
   ['bytesPeers', tr('Reçu des pairs')],
@@ -25,14 +28,14 @@ const INFO_ROWS = [
 ];
 const DASH = '—';
 
-const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
-const num = (n) => (isNum(n) ? n : 0);
-const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
-const fmtMb = (bytes) => (isNum(bytes) ? tr('{v} Mo', { v: (bytes / 1048576).toFixed(1).replace('.', ',') }) : DASH);
-const fmtRate = (bps) => (isNum(bps) ? fmtMb(bps) + '/s' : DASH);
-const fmtCodec = (name) => (typeof name === 'string' && name.trim() ? name.trim().toUpperCase() : DASH);
-const fmtSecs = (s) => (isNum(s) && s >= 0 ? Math.round(s) + ' s' : DASH);
-const INFO_FMT = {
+const isNum = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
+const num = (n: unknown): number => (isNum(n) ? n : 0);
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+const fmtMb = (bytes: unknown): string => (isNum(bytes) ? tr('{v} Mo', { v: (bytes / 1048576).toFixed(1).replace('.', ',') }) : DASH);
+const fmtRate = (bps: unknown) => (isNum(bps) ? fmtMb(bps) + '/s' : DASH);
+const fmtCodec = (name: unknown) => (typeof name === 'string' && name.trim() ? name.trim().toUpperCase() : DASH);
+const fmtSecs = (s: unknown) => (isNum(s) && s >= 0 ? Math.round(s) + ' s' : DASH);
+const INFO_FMT: Record<InfoKey, (i: GuestInfo) => string> = {
   rate: (i) => fmtRate(i.rate),
   bytesHost: (i) => fmtMb(i.bytesHost),
   bytesPeers: (i) => fmtMb(i.bytesPeers),
@@ -42,7 +45,7 @@ const INFO_FMT = {
 };
 
 /** Bouton icône du lecteur (même classes que le lecteur principal). Libellés fixes, icônes SVG fixes : rien d'externe. */
-const iconBtn = (role, icon, label, cls = '', extra = '') =>
+const iconBtn = (...[role, icon, label, cls = '', extra = '']: [role: string, icon: string, label: string, cls?: string, extra?: string]) =>
   '<button type="button" class="lp-btn lp-btn-s' + (cls ? ' ' + cls : '') + '" data-gp="' + role + '" aria-label="' + label + '" data-tip="' + label + '"' + extra + '>' + icon + '</button>';
 
 function skeleton() {
@@ -80,7 +83,20 @@ function skeleton() {
  * handlers : { onPlay(), onPause(), onSeek(positionSeconds), onVolume(0..1), onMute(muted: boolean) }.
  * Volume et sourdine ne s'affichent que si `onVolume` ou `onMute` est fourni (sinon il n'y a rien à régler).
  */
-export function createGuestControls(stage, handlers = {}) {
+/** Actions de l'invité transmises par les commandes. */
+export interface GuestHandlers {
+  onPlay?: () => void;
+  onPause?: () => void;
+  onSeek?: (positionSeconds: number) => void;
+  onVolume?: (volume: number) => void;
+  onMute?: (muted: boolean) => void;
+}
+/** État du lecteur affiché (champs absents : valeur gardée). */
+export interface GuestState { playing?: unknown; ready?: unknown; position?: unknown; duration?: unknown }
+/** Bouton ajouté au groupe de droite. */
+export interface MenuButton { id?: unknown; icon?: string; label?: unknown; onClick?: () => void }
+
+export function createGuestControls(stage: HTMLElement, handlers: GuestHandlers | null = {}) {
   const doc = stage.ownerDocument;
   const h = handlers || {};
   const canVolume = typeof h.onVolume === 'function' || typeof h.onMute === 'function';
@@ -90,15 +106,16 @@ export function createGuestControls(stage, handlers = {}) {
   /** État du lecteur (fourni par setState). */
   const st = { playing: false, position: 0, duration: 0, ready: false };
   const vol = { volume: 1, muted: false };
-  let info = {};
+  let info: GuestInfo = {};
   let infoOpen = false;
   let dragging = false;
   let destroyed = false;
-  let idleTimer = null;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
   let lastTap = 0;
   let lastPointer = 'mouse';
-  const listeners = [];
-  const on = (target, type, fn, capture = false) => {
+  type Fn = (e: any) => void; // eslint-disable-line @typescript-eslint/no-explicit-any -- écouteurs d'événements variés
+  const listeners: Array<[EventTarget, string, Fn, boolean]> = [];
+  const on = (target: EventTarget, type: string, fn: Fn, capture = false) => {
     target.addEventListener(type, fn, capture);
     listeners.push([target, type, fn, capture]);
   };
@@ -107,20 +124,20 @@ export function createGuestControls(stage, handlers = {}) {
   root.className = 'gp';
   root.setAttribute('role', 'group');
   root.setAttribute('aria-label', tr('Commandes du lecteur'));
-  root.innerHTML = skeleton();
+  root.innerHTML = skeleton(); // eslint-disable-line laststream/no-html-sink -- icônes SVG et gabarit fixes, aucune donnée externe
   stage.appendChild(root);
   stage.classList.add('gp-host', 'is-ui');
 
-  const $ = (sel) => root.querySelector(sel);
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector(sel) as T;
   const el = {
     subs: $('.gp-subs'), side: $('.gp-side'), wait: $('.gp-wait'), waitText: $('.gp-wait-t'), spin: $('.gp-spin'),
-    center: $('[data-gp="center"]'), info: $('.gp-info'), infoBtn: $('[data-gp="info"]'), seek: $('[data-gp="seek"]'),
-    played: $('.lp-played'), buffer: $('.lp-buf'), thumb: $('.lp-thumb'), hover: $('.lp-hover'), play: $('[data-gp="play"]'),
-    back: $('[data-gp="back"]'), fwd: $('[data-gp="fwd"]'), volBox: $('[data-gp="vol"]'), mute: $('[data-gp="mute"]'),
-    volume: $('[data-gp="volume"]'), time: $('[data-gp="time"]'), menu: $('.gp-menu'), full: $('[data-gp="full"]'),
+    center: $<HTMLButtonElement>('[data-gp="center"]'), info: $('.gp-info'), infoBtn: $('[data-gp="info"]'), seek: $('[data-gp="seek"]'),
+    played: $('.lp-played'), buffer: $('.lp-buf'), thumb: $('.lp-thumb'), hover: $('.lp-hover'), play: $<HTMLButtonElement>('[data-gp="play"]'),
+    back: $<HTMLButtonElement>('[data-gp="back"]'), fwd: $<HTMLButtonElement>('[data-gp="fwd"]'), volBox: $('[data-gp="vol"]'), mute: $('[data-gp="mute"]'),
+    volume: $<HTMLInputElement>('[data-gp="volume"]'), time: $('[data-gp="time"]'), menu: $('.gp-menu'), full: $('[data-gp="full"]'),
   };
-  const infoVals = {};
-  for (const [k] of INFO_ROWS) infoVals[k] = root.querySelector('[data-gp-info="' + k + '"]');
+  const infoVals = {} as Record<InfoKey, HTMLElement>;
+  for (const [k] of INFO_ROWS) infoVals[k] = $('[data-gp-info="' + k + '"]');
 
   const canSeek = () => st.ready && st.duration > 0;
 
@@ -139,15 +156,15 @@ export function createGuestControls(stage, handlers = {}) {
     el.seek.setAttribute('aria-disabled', String(!st.ready));
     el.time.textContent = formatClock(st.position) + ' / ' + formatClock(dur);
     const label = st.playing ? tr('Pause (Espace)') : tr('Lecture (Espace)');
-    el.play.innerHTML = st.playing ? LI.pause : LI.play;
+    el.play.innerHTML = st.playing ? LI.pause : LI.play; // eslint-disable-line laststream/no-html-sink -- icônes SVG et gabarit fixes, aucune donnée externe
     el.play.setAttribute('aria-label', label);
     el.play.dataset.tip = label;
     el.center.hidden = st.playing || !st.ready;
     for (const b of [el.play, el.back, el.fwd, el.center]) b.disabled = !st.ready;
-    el.full.innerHTML = fsActive() ? LI.fullExit : LI.full;
+    el.full.innerHTML = fsActive() ? LI.fullExit : LI.full; // eslint-disable-line laststream/no-html-sink -- icônes SVG et gabarit fixes, aucune donnée externe
     el.full.setAttribute('aria-label', fsActive() ? tr('Quitter le plein écran (F)') : tr('Plein écran (F)'));
     el.full.hidden = !fsSupported;
-    el.mute.innerHTML = vol.muted || vol.volume === 0 ? LI.mute : LI.vol;
+    el.mute.innerHTML = vol.muted || vol.volume === 0 ? LI.mute : LI.vol; // eslint-disable-line laststream/no-html-sink -- icônes SVG et gabarit fixes, aucune donnée externe
     el.mute.classList.toggle('is-active', vol.muted);
     el.volume.value = String(Math.round(vol.volume * 100));
   }
@@ -166,7 +183,7 @@ export function createGuestControls(stage, handlers = {}) {
   }
 
   function idleHide() {
-    idleTimer = null;
+    idleTimer = undefined;
     if (destroyed || !st.playing || dragging || infoOpen) return;
     // Un curseur ou un champ focalisé au clavier garde les commandes visibles.
     const a = doc.activeElement;
@@ -181,7 +198,7 @@ export function createGuestControls(stage, handlers = {}) {
     else h.onPlay?.();
   }
 
-  function seekTo(t) {
+  function seekTo(t: number) {
     if (!canSeek()) return;
     const target = clamp(t, 0, st.duration);
     // Affichage immédiat ; le prochain état du salon le recale.
@@ -190,19 +207,19 @@ export function createGuestControls(stage, handlers = {}) {
     h.onSeek?.(target);
   }
 
-  function seekBy(delta) {
+  function seekBy(delta: number) {
     if (!canSeek()) return;
     seekTo(st.position + delta);
   }
 
-  function setMuted(muted) {
+  function setMuted(muted: boolean) {
     if (!canVolume) return;
     vol.muted = muted;
     render();
     h.onMute?.(muted);
   }
 
-  function toggleInfo(force) {
+  function toggleInfo(force?: boolean) {
     infoOpen = typeof force === 'boolean' ? force : !infoOpen;
     el.info.hidden = !infoOpen;
     el.infoBtn.setAttribute('aria-expanded', String(infoOpen));
@@ -264,15 +281,15 @@ export function createGuestControls(stage, handlers = {}) {
   on(el.full, 'click', toggleFullscreen);
 
   // Barre de progression : clic ou glissé = saut à la position relevée au relâchement.
-  const frac = (e) => {
+  const frac = (e: PointerEvent) => {
     const r = el.seek.getBoundingClientRect();
     return clamp((e.clientX - r.left) / (r.width || 1), 0, 1);
   };
-  const previewAt = (f) => {
+  const previewAt = (f: number) => {
     el.played.style.width = f * 100 + '%';
     el.thumb.style.left = f * 100 + '%';
   };
-  const hoverAt = (f) => {
+  const hoverAt = (f: number) => {
     el.hover.hidden = false;
     el.hover.textContent = formatClock(f * st.duration);
     el.hover.style.left = f * 100 + '%';
@@ -357,7 +374,7 @@ export function createGuestControls(stage, handlers = {}) {
 
   // ---------- API ----------
   /** Met à jour lecture, position, durée et disponibilité des commandes. Les champs absents gardent leur valeur. */
-  function setState(patch = {}) {
+  function setState(patch: GuestState = {}) {
     if (destroyed) return;
     const wasPlaying = st.playing;
     if ('playing' in patch) st.playing = !!patch.playing;
@@ -366,7 +383,7 @@ export function createGuestControls(stage, handlers = {}) {
     if ('duration' in patch) st.duration = num(patch.duration);
     if (!st.playing) {
       clearTimeout(idleTimer);
-      idleTimer = null;
+      idleTimer = undefined;
       stage.classList.add('is-ui');
     } else if (!wasPlaying) {
       show();
@@ -375,7 +392,7 @@ export function createGuestControls(stage, handlers = {}) {
   }
 
   /** Panneau « i » : débit, octets reçus de l'hôte et des pairs, codecs, tampon (s). Un champ absent s'affiche « — ». */
-  function setInfo(next = {}) {
+  function setInfo(next: GuestInfo = {}) {
     if (destroyed) return;
     info = { ...info, ...next };
     renderInfo();
@@ -383,25 +400,25 @@ export function createGuestControls(stage, handlers = {}) {
   }
 
   /** Bandeau central « En attente de… » ; `null` ou vide le retire. */
-  function setWait(text) {
+  function setWait(text?: string | null) {
     el.wait.hidden = !text;
     el.waitText.textContent = text || '';
   }
 
   /** Spinner central pendant la mise en tampon. */
-  function setBuffering(on) {
+  function setBuffering(on: boolean) {
     el.spin.hidden = !on;
   }
 
   /** Volume et sourdine affichés (sans appel de handler). */
-  function setVolume({ volume, muted } = {}) {
+  function setVolume({ volume, muted }: { volume?: unknown; muted?: unknown } = {}) {
     if (isNum(volume)) vol.volume = clamp(volume, 0, 1);
     if (typeof muted === 'boolean') vol.muted = muted;
     render();
   }
 
   /** Bouton ajouté au groupe de droite (ex. Sous-titres). `icon` est un SVG fixe ; `label` sert d'infobulle et d'étiquette. */
-  function addMenuButton({ id, icon, label, onClick } = {}) {
+  function addMenuButton({ id, icon, label, onClick }: MenuButton = {}) {
     const b = doc.createElement('button');
     b.type = 'button';
     b.className = 'lp-btn lp-btn-s';
@@ -409,7 +426,7 @@ export function createGuestControls(stage, handlers = {}) {
     b.dataset.id = String(id ?? '');
     b.setAttribute('aria-label', String(label ?? ''));
     b.dataset.tip = String(label ?? '');
-    b.innerHTML = icon || '';
+    b.innerHTML = icon || ''; // eslint-disable-line laststream/no-html-sink -- icônes SVG et gabarit fixes, aucune donnée externe
     b.addEventListener('click', () => {
       if (!destroyed) onClick?.();
     });
@@ -418,10 +435,10 @@ export function createGuestControls(stage, handlers = {}) {
   }
 
   /** Pastille de messages non lus sur le bouton d'identifiant « chat » (ajouté avec addMenuButton). 0 la retire. */
-  function setChatBadge(n) {
+  function setChatBadge(n: unknown) {
     const b = el.menu.querySelector('[data-id="chat"]');
     if (!b) return;
-    let badge = b.querySelector('.gp-badge');
+    let badge = b.querySelector<HTMLElement>('.gp-badge');
     if (!badge) {
       badge = doc.createElement('span');
       badge.className = 'gp-badge';
@@ -436,7 +453,7 @@ export function createGuestControls(stage, handlers = {}) {
     if (destroyed) return;
     destroyed = true;
     clearTimeout(idleTimer);
-    idleTimer = null;
+    idleTimer = undefined;
     for (const [target, type, fn, capture] of listeners) target.removeEventListener(type, fn, capture);
     listeners.length = 0;
     try {

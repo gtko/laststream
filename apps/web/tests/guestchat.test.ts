@@ -2,7 +2,7 @@
 // réactions et emojis flottants, raccourcis du lecteur ignorés pendant la saisie. Le port (client du salon) est simulé.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createGuestChat, clockOf, FLOAT_MS, REACTION_BAR } from '../src/ui/guestchat';
-import { createGuestControls } from '../src/ui/guestplayer.js';
+import { createGuestControls } from '../src/ui/guestplayer';
 
 type Any = any;
 

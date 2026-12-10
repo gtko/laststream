@@ -2,7 +2,7 @@
 // échappement du texte, langue mémorisée, stockage indisponible. Le VTT passe par parseCues (src/player/subs.ts).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanTracks, createGuestSubs, SUBS_KEY } from '../src/ui/guestsubs';
-import { createGuestControls } from '../src/ui/guestplayer.js';
+import { createGuestControls } from '../src/ui/guestplayer';
 
 type Any = any;
 
