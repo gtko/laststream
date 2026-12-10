@@ -1,35 +1,39 @@
-/* Rangée « Scènes cultes du jour » de l'accueil (ui/homeScenes.ts) : la scène du jour en grand, les 9 autres en deux lignes à côté. */
+/* Rangée « Scènes cultes du jour » de l'accueil (ui/homeScenes.ts) : une seule bande qui défile comme les autres rangées
+ * (.row : flèches, glisser, fond perdu à droite), cartes à la hauteur des cartes paysage ; la scène du jour deux fois plus large. */
+.hsc { --hsc-w: 400px; --hsc-gap: 16px; }
+@media (min-width: 1440px) { .hsc { --hsc-w: 420px; } }
+@media (max-width: 1023px) { .hsc { --hsc-w: 340px; } }
+@media (max-width: 640px) { .hsc { --hsc-w: 260px; } }
 .hsc .row-title { display: flex; align-items: baseline; gap: 4px; }
-.hsc-lead { margin: -4px 0 12px; color: var(--dim); font-size: 14px; }
-.hsc-track {
-  display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: clamp(200px, 19vw, 280px);
-  gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 14px; margin: 0 -4px; scrollbar-width: none;
-}
-.hsc-track::-webkit-scrollbar { display: none; }
+.hsc-lead { margin: -10px 0 0; color: var(--dim); font-size: 14px; }
+.hsc-track { gap: var(--hsc-gap); }
 .hsc-card {
-  position: relative; display: flex; align-items: flex-end; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
-  background: var(--surface-2); border: 1px solid var(--line-2); color: var(--on-media); text-decoration: none; scroll-snap-align: start;
-  transition: transform 0.15s, border-color 0.15s;
+  position: relative; display: flex; align-items: flex-end; width: var(--hsc-w); flex: 0 0 var(--hsc-w); aspect-ratio: 16 / 9;
+  border-radius: 10px; overflow: hidden; background: var(--surface-2); color: var(--on-media); text-decoration: none;
+  outline: 1px solid var(--line-2); outline-offset: -1px; transition: transform 0.15s, outline-color 0.15s;
 }
-.hsc-card.is-big { grid-row: span 2; grid-column: span 2; aspect-ratio: auto; }
-.hsc-card:hover, .hsc-card:focus-visible { transform: translateY(-3px); border-color: var(--accent); }
+.hsc-card.is-big { width: calc(2 * var(--hsc-w) + var(--hsc-gap)); flex-basis: calc(2 * var(--hsc-w) + var(--hsc-gap)); aspect-ratio: auto; height: calc(var(--hsc-w) * 9 / 16); }
+.hsc-card:hover, .hsc-card:focus-visible { transform: translateY(-3px); outline: 2px solid var(--accent); outline-offset: -2px; }
 .hsc-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hsc-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(var(--shade-rgb), 0.92) 0%, rgba(var(--shade-rgb), 0.55) 45%, rgba(var(--shade-rgb), 0.1) 100%); }
-.hsc-in { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 14px; min-width: 0; }
+.hsc-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(var(--shade-rgb), 0.92) 0%, rgba(var(--shade-rgb), 0.5) 45%, rgba(var(--shade-rgb), 0.05) 100%); }
+.is-big .hsc-shade { background: linear-gradient(to right, rgba(var(--shade-rgb), 0.9) 0%, rgba(var(--shade-rgb), 0.55) 50%, rgba(var(--shade-rgb), 0.05) 100%), linear-gradient(to top, rgba(var(--shade-rgb), 0.6), transparent 60%); }
+.hsc-in { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px; min-width: 0; }
 .hsc-kick { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 .hsc-q {
-  font-family: var(--ff-title); font-weight: 700; font-size: 15px; line-height: 1.2; quotes: "« " " »";
+  font-family: var(--ff-title); font-weight: 700; font-size: 16px; line-height: 1.22; quotes: "«\00a0" "\00a0»";
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .hsc-t { font-size: 13px; color: var(--on-media); opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.is-big .hsc-in { padding: 22px 24px; gap: 8px; }
-.is-big .hsc-q { font-size: clamp(22px, 2.4vw, 34px); -webkit-line-clamp: 3; }
-.is-big .hsc-t { font-size: 15px; }
+.is-big .hsc-in { max-width: 66%; padding: 18px 22px; gap: 6px; }
+.is-big .hsc-q { font-size: clamp(20px, 1.7vw, 28px); }
+.is-big .hsc-t { font-size: 14px; }
 .hsc-cta { margin-top: 6px; pointer-events: none; }
 [data-device="tv"] .hsc-card:focus-visible { transform: scale(1.04); outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 640px) {
-  .hsc-track { grid-auto-columns: 62vw; }
-  .hsc-card.is-big { grid-column: span 1; }
-  .is-big .hsc-q { font-size: 20px; }
+  .hsc-card.is-big { width: min(calc(2 * var(--hsc-w) + var(--hsc-gap)), 86vw); flex-basis: min(calc(2 * var(--hsc-w) + var(--hsc-gap)), 86vw); }
+  .is-big .hsc-in { max-width: 80%; padding: 12px 14px; }
+  .is-big .hsc-q { font-size: 17px; }
+  .hsc-q { font-size: 14px; }
+  .hsc-cta { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hsc-card { transition: none; } }
