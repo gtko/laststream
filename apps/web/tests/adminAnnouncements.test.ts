@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 document.body.innerHTML = '<div id="app"></div><div id="detail" hidden></div><div id="modal" hidden><div class="modal"><div id="modal-body"></div></div><button id="modal-close"></button></div><div id="toast"></div>';
 const {
   announcementInput, announcementState, announcementsHTML, announcementWindow, fromLocalInput, toLocalInput,
-} = await import('../src/ui/admin/system.js');
+} = await import('../src/ui/admin/system');
 
 const NOW = Date.parse('2026-10-20T12:00:00.000Z');
 const ann = (over: Record<string, unknown> = {}) => ({

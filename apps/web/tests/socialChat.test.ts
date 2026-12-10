@@ -24,7 +24,7 @@ vi.mock('../src/data/socialStore', () => ({
 }));
 
 import * as store from '../src/data/socialStore';
-import { createConversationRenderer, posLabel, sendErrorMessage } from '../src/ui/socialChat.js';
+import { createConversationRenderer, posLabel, sendErrorMessage } from '../src/ui/socialChat';
 import { state } from '../src/ui/state.js';
 
 const ME = 'me';
@@ -50,7 +50,7 @@ function mount(friend: unknown = null) {
   document.body.append(el);
   const launch = vi.fn((..._args: unknown[]): Promise<void> => Promise.resolve());
   const toast = vi.fn();
-  createConversationRenderer({ launch, toast })({ el, pid: PID, friend });
+  createConversationRenderer({ launch, toast })({ el, pid: PID, friend: friend as never });
   return { el, launch, toast };
 }
 

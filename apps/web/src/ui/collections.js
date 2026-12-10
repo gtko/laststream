@@ -7,17 +7,17 @@ import {
 } from '../data/collections/catalog';
 import { folderBackdrop, newCtx, resolveUntil, usableSources } from '../data/collections/engine';
 import { featuredCollections, generatedFolder, rememberFeaturedCollections } from '../data/featured';
-import { filterAvailable } from './avail.js';
-import { register, toItem } from './catalog.js';
+import { filterAvailable } from './avail';
+import { register, toItem } from './catalog';
 import { REDUCE, STILL } from './constants.js';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { svcError, topBar } from './fragments.js';
-import { infiniteList } from './infinite.js';
+import { infiniteList } from './infinite';
 import { state } from './state.js';
-import { observeTiles, posterCard } from './tiles.js';
-import { palette } from './typo.js';
-import { esc } from './util.js';
+import { observeTiles, posterCard } from './tiles';
+import { palette } from './typo';
+import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 
 const GIF_DELAY_MS = 150;

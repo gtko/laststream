@@ -11,13 +11,13 @@ import { getRegion } from '../data/prefs';
 import { requestJson } from '../data/transport';
 import { keepVisible } from '../data/homeFilters';
 import { isKidProfile } from '../data/auth';
-import { filterAvailable } from './avail.js';
-import { listOf, register, toItem } from './catalog.js';
+import { filterAvailable } from './avail';
+import { listOf, register, toItem } from './catalog';
 import { addDays, isFuture, isReleasedItem, releasedParams, todayStr } from './dates';
 import { row } from './fragments.js';
-import { observeTiles, posterCard, upCard } from './tiles.js';
+import { observeTiles, posterCard, upCard } from './tiles';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { getLocale, intlLocale, t } from '../i18n';
 
 /** Titres par collection : au moins EDITO_MIN pour l'afficher, au plus EDITO_MAX, sur EDITO_PAGES pages TMDB au plus. */

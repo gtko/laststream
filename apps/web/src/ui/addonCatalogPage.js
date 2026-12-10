@@ -3,11 +3,11 @@
  * de l'addon, qui peut contenir un jeton, n'est jamais affichée ni journalisée. */
 import { catalogDisplay, fetchCatalogPage, readAddonCatalogs } from '../data/addonCatalog';
 import { isKidProfile } from '../data/auth';
-import { addonItemOf, addonTypeLabel, rememberMetaPreview } from './addonRows.js';
+import { addonItemOf, addonTypeLabel, rememberMetaPreview } from './addonRows';
 import { topBar } from './fragments.js';
-import { infiniteList } from './infinite.js';
-import { fallbackHTML } from './typo.js';
-import { esc } from './util.js';
+import { infiniteList } from './infinite';
+import { fallbackHTML } from './typo';
+import { esc } from './util';
 import { t, intlLocale } from '../i18n';
 
 /** Pages lues au plus pour un catalogue (défilement infini). */

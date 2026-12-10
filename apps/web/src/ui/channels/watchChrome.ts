@@ -1,6 +1,6 @@
 /* Habillage commun des lecteurs YouTube et Twitch (espace Streaming) : boutons et masquage automatique des barres,
  * repris du lecteur des films (classes lp-* de styles/player.css). */
-import { esc } from '../util.js';
+import { esc } from '../util';
 
 export interface BtnOpts {
   /** Attributs ajoutés tels quels (déjà échappés). */

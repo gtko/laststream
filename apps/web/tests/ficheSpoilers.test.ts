@@ -30,7 +30,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   document.getElementById('detail')!.innerHTML = '<ul id="f-eplist"></ul>';
-  ({ loadSeason } = await import('../src/ui/ficheSections.js'));
+  ({ loadSeason } = await import('../src/ui/ficheSections'));
   ({ state } = await import('../src/ui/state.js'));
   ({ userStore } = await import('../src/data/userStore'));
   prefs = await import('../src/data/prefs');

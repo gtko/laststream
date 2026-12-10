@@ -3,19 +3,19 @@
  * le nom du filleul. Un billet révoqué par l'administrateur n'offre aucune action. Le propriétaire du serveur règle le quota d'un compte. */
 import '../styles/tickets.css';
 import { auth } from '../data/auth';
-import { runOnce } from './busy.js';
+import { runOnce } from './busy';
 import { shareBase } from '../data/shareBase';
 import { safeImageUrl } from '../data/imageUrl';
 import { inviteLink } from '../data/invite';
 import { getInvites, markInviteSent, revokeInvite, setInviteQuota, updateInvite } from '../data/socialApi';
 import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
-import { card } from './settings-ui.js';
+import { card } from './settings-ui';
 import { detailEl, toast } from './dom.js';
 import { fmtShort } from './dates';
 import { IMG } from './constants.js';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Mot du parrain : 280 caractères au plus (unités UTF-16, comme le serveur). */

@@ -7,12 +7,12 @@ import { isOpenSignup, onFlags } from '../data/flags';
 import { checkInviteTicket, normalizeInviteCode, parseInviteCode, withoutInvite } from '../data/invite';
 import { getBase, isOfficialBase } from '../data/config';
 import { me as readMe, UserApiError } from '../data/userApi';
-import { avatarAttrs } from './avatar-art.js';
+import { avatarAttrs } from './avatar-art';
 import { brand } from './fragments.js';
 import { ICON } from './icons';
 import { openProfileEditor, PROFILE_COLORS as COLORS } from './profile-editor.js';
-import { mountReferral, referralReasonText } from './referral-join.js';
-import { esc } from './util.js';
+import { mountReferral, referralReasonText } from './referral-join';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Message de l'écran de connexion quand le serveur ne répond pas et qu'aucune session n'existe. */

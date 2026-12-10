@@ -21,12 +21,12 @@ vi.mock('../src/data/lt', async (orig) => ({
   tmdb: vi.fn(async (path: string) => TMDB[path] ?? { profiles: [], results: [] }),
   whoAi: h.whoAi,
 }));
-vi.mock('../src/ui/ficheModel.js', () => ({ fetchFull: vi.fn() }));
+vi.mock('../src/ui/ficheModel', () => ({ fetchFull: vi.fn() }));
 vi.mock('../src/ui/device', () => ({ isTvDevice: () => false }));
 vi.mock('../src/player/sessionClose', () => ({ closePlayer: vi.fn() }));
 vi.mock('../src/player/sessionUi', () => ({ minimizePlayer: vi.fn() }));
-vi.mock('../src/ui/catalog.js', () => ({ register: (x: unknown) => x, toItem: (x: unknown) => x }));
-vi.mock('../src/ui/library.js', () => ({ inLater: () => false, toggleLaterToast: h.toggleLater }));
+vi.mock('../src/ui/catalog', () => ({ register: (x: unknown) => x, toItem: (x: unknown) => x }));
+vi.mock('../src/ui/library', () => ({ inLater: () => false, toggleLaterToast: h.toggleLater }));
 vi.mock('../src/faces/recognize', () => ({ frameFromJpeg: async () => ({ width: 100, height: 200 }), learn: vi.fn() }));
 vi.mock('../src/faces/identify', () => ({ identify: async () => ({ found: [{}], matches: [h.match] }) }));
 vi.mock('../src/faces/characters', () => ({ learnChar: h.learnChar }));

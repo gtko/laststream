@@ -17,10 +17,10 @@ import { activeSink } from '../data/migration/sink';
 import { parseStremioExport, readStremioAccount, StremioError } from '../data/migration/stremio';
 import { SOURCE_LABEL } from '../data/migration/types';
 import { userStore } from '../data/userStore';
-import { addonLogHTML, importedAddonsHTML, reportHTML } from './migrationReport.js';
-import { fieldRow } from './settings-ui.js';
+import { addonLogHTML, importedAddonsHTML, reportHTML } from './migrationReport';
+import { fieldRow } from './settings-ui';
 import { detailEl, toast } from './dom.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 
 const OPEN_KEY = 'laststream.migrationOpen';

@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { stopInfinite } from './infinite.js';
-import { followBtn } from './follows.js';
-import { ficheRateHTML } from './rate.js';
+import { stopInfinite } from './infinite';
+import { followBtn } from './follows';
+import { ficheRateHTML } from './rate';
 import { userStore } from '../data/userStore';
 import { isKidProfile, isServerMode, kidMaxAge } from '../data/auth';
 import { eveningsAvailable } from '../data/eveningsStore';
@@ -11,23 +11,23 @@ import { getRegion } from '../data/prefs';
 import { IMG, REDUCE } from './constants.js';
 import { countdown, isFuture } from './dates';
 import { detailEl } from './dom.js';
-import { fetchFull } from './ficheModel.js';
-import { inProgressRef } from './epFocus.js';
-import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSections.js';
+import { fetchFull } from './ficheModel';
+import { inProgressRef } from './epFocus';
+import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSections';
 import { topBar } from './fragments.js';
-import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet.js';
-import { heroVideoSetup, heroVideoStop } from './heroVideo.js';
+import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet';
+import { heroVideoSetup, heroVideoStop } from './heroVideo';
 import { ICON } from './icons';
-import { laterButtonHTML } from './library.js';
+import { laterButtonHTML } from './library';
 import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn.js';
-import { autoPlayOn, createTrailerPlay } from './trailerPlay.js';
-import { fillProviders } from './providers.js';
-import { movieEndsText, refreshFicheEnds } from './ficheEnds.js';
+import { autoPlayOn, createTrailerPlay } from './trailerPlay';
+import { fillProviders } from './providers';
+import { movieEndsText, refreshFicheEnds } from './ficheEnds';
 import { applyRestore } from './router.js';
 import { state } from './state.js';
-import { observeTiles, posterCard } from './tiles.js';
+import { observeTiles, posterCard } from './tiles';
 import { tv } from './tv.js';
-import { esc, fmtDate, fmtMin, store } from './util.js';
+import { esc, fmtDate, fmtMin, store } from './util';
 import { t as tr, tn, intlLocale } from '../i18n';
 
 let ficheIO = null;
@@ -345,7 +345,7 @@ function trailerPlayFor(m, token) {
 function fillPrev(m, token) {
   const n = nextToWatch(m);
   if (!n || !n.resume || userStore.isWatched(m.key, n.s, n.e) || !watchedBefore(m.key, n.s, n.e)) return;
-  import('./previously.js').then((mod) => { if (token === state.token && state.model === m) mod.renderFichePrev(m, n); }).catch(() => undefined);
+  import('./previously').then((mod) => { if (token === state.token && state.model === m) mod.renderFichePrev(m, n); }).catch(() => undefined);
 }
 
 /** `target` ({ s, e }) : série ouverte sur la saison de cet épisode, épisode centré et mis en évidence. */

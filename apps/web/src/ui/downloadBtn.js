@@ -6,11 +6,11 @@ import { downloadDestination, downloadIdFor, getDownloads, getSpace, listDownloa
 import { getDownloadSettings, isCellular, LIMIT_CHOICES, setDownloadSettings } from '../downloads/settings';
 import { buttonState, errorMessage, formatBytes, gauge } from '../downloads/viewModel';
 import { playBest } from '../player/sessionLoader';
-import { elKey, runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
-import { saveSeasonToDevice, saveToDevice } from './deviceSave.js';
+import { elKey, runOnce, TOGGLE_COOLDOWN_MS } from './busy';
+import { saveSeasonToDevice, saveToDevice } from './deviceSave';
 import { detailEl, toast, toastError } from './dom.js';
-import { esc, names } from './util.js';
-import { pushLayer } from './backStack.js';
+import { esc, names } from './util';
+import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';
 
 const svg = (d, extra = '') => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + extra + '>' + d + '</svg>';

@@ -8,9 +8,9 @@ import { customBar, onPalettesChanged } from './settingsThemeEditor';
 import { AA_TEXT, brightenForText, formatRatio, hexToHsl, hslToHex, textContrast } from '../data/color';
 import { isServerMode, pushPrefs } from '../data/auth';
 import { onNavKey } from './events.js';
-import { card } from './settings-ui.js';
+import { card } from './settings-ui';
 import { detailEl } from './dom.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 const DEFAULT_ID = PRESETS[0].id;

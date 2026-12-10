@@ -36,7 +36,7 @@ const activeOpt = () => document.getElementById(input().getAttribute('aria-activ
 beforeAll(async () => {
   localStorage.clear();
   vi.stubGlobal('fetch', fetchMock);
-  const { modelComboHTML } = await import('../src/ui/model-combobox.js');
+  const { modelComboHTML } = await import('../src/ui/model-combobox');
   document.body.innerHTML = '<form id="f"><div class="set-row"><label for="m1">Modèle OpenRouter</label>' + modelComboHTML('m1', 'openai/gpt-4o-mini') + '</div></form><button id="ailleurs">x</button>';
   await settle(10);
 });
@@ -232,7 +232,7 @@ describe('correctifs de revue', () => {
   it('feuille retirée du DOM sans fermeture : le rendu suivant lève le blocage', async () => {
     $<HTMLButtonElement>('[data-mcb-trig]').click();
     expect(document.documentElement.classList.contains('mcb-lock')).toBe(true);
-    const { modelComboHTML } = await import('../src/ui/model-combobox.js');
+    const { modelComboHTML } = await import('../src/ui/model-combobox');
     document.body.innerHTML = '<form>' + modelComboHTML('m2', 'openai/gpt-4o-mini') + '</form>';
     await settle(0);
     expect(document.documentElement.classList.contains('mcb-lock')).toBe(false);

@@ -7,32 +7,32 @@ import { isKidProfile, isServerMode } from '../data/auth';
 import { LastAddonError } from '../data/errors';
 import { shareBase } from '../data/shareBase';
 import { UserApiError } from '../data/userApi';
-import { toggleHidden } from './homeprefs.js';
-import { fetchFull } from './ficheModel.js';
-import { getDetail } from './catalog.js';
+import { toggleHidden } from './homeprefs';
+import { fetchFull } from './ficheModel';
+import { getDetail } from './catalog';
 import { isFuture } from './dates';
-import { runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
+import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { toast, toastError } from './dom.js';
 import { downloadsAllowed, ficheDownloadMenuItems, startDownload } from './downloadBtn.js';
 import { platformAvailability } from '../downloads/service';
 import { nextToWatch, partyKind } from './fiche.js';
 import { ICON } from './icons';
-import { inLater, inLib, laterButton, libButton, toggleLaterToast, toggleLibToast } from './library.js';
+import { inLater, inLib, laterButton, libButton, toggleLaterToast, toggleLibToast } from './library';
 import { openTrailer, openVideo } from './modal.js';
-import { hv } from './hover.js';
+import { hv } from './hover';
 import { go } from './router.js';
 import { removeVideoResume } from '../data/videoResume';
-import { openPartyDialog } from './partylaunch.js';
-import { socialAvailable } from './socialButton.js';
+import { openPartyDialog } from './partylaunch';
+import { socialAvailable } from './socialButton';
 import { openShareDialog } from './socialHooks.js';
-import { openSources } from './sources-ui.js';
+import { openSources } from './sources-ui';
 import { state } from './state.js';
 import { getFavs } from './tv.js';
-import { mark } from './watched.js';
+import { mark } from './watched';
 import { ficheHash } from './ficheRoute';
-import { esc } from './util.js';
+import { esc } from './util';
 import { setOpenState } from './disclosure';
-import { pushLayer } from './backStack.js';
+import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';
 
 const LONG_PRESS_MS = 500;
@@ -177,7 +177,7 @@ async function toggleSeriesWatched(key) {
   toast(on ? tr('Marquage de la série…') : tr('Série marquée comme non vue…'));
   try {
     const m = await fetchFull(type, id);
-    const { markSeries } = await import('./watched.js');
+    const { markSeries } = await import('./watched');
     await markSeries(m, on);
   } catch (err) {
     console.error('[laststream] série ' + key + ' : ' + (on ? 'marquage' : 'retrait') + ' impossible', err);
@@ -344,7 +344,7 @@ function ficheItems(t) {
   // Adulte connecté, titre sorti : « Regarder avec… » (feuille chargée au clic, hors du premier chargement) à la place de la watch party simple.
   const withSheet = partyKind(m) === 'with';
   const social = socialItems(t.el, () => m).map((x) => (x.id !== 'party' || !withSheet ? x
-    : { id: 'party', label: tr('Regarder avec…'), icon: ICON.users, run: () => import('./watchWith.js').then((w) => { if (!w.openWatchWith(t.el, m)) openPartyDialog(t.el); }, () => openPartyDialog(t.el)) }));
+    : { id: 'party', label: tr('Regarder avec…'), icon: ICON.users, run: () => import('./watchWith').then((w) => { if (!w.openWatchWith(t.el, m)) openPartyDialog(t.el); }, () => openPartyDialog(t.el)) }));
   extrasOf().forEach((fn) => fn(t).forEach((x) => items.push(x)));
   items.forEach((x) => { x.group = 'title'; });
   ficheDownloadMenuItems(m, m.seasons ? nextToWatch(m) : null, t.el).forEach((x) => items.push(x));

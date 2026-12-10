@@ -83,7 +83,7 @@ describe('écran #/friend/<pid>', () => {
     const { auth } = await import('../src/data/auth');
     auth.status = 'ready';
     auth.profile = { id: 'p1', name: 'Greg', isKid: false } as never;
-    ({ showFriendLibrary: show } = await import('../src/ui/friendLibrary.js'));
+    ({ showFriendLibrary: show } = await import('../src/ui/friendLibrary'));
   });
 
   beforeEach(() => {

@@ -4,8 +4,8 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { setUserStore, userStore } from '../src/data/userStore';
 import { withLocalAvatar } from '../src/data/socialStore';
-import { avatarHTML } from '../src/ui/socialFmt.js';
-import { hydrateAvatars } from '../src/ui/avatar-art.js';
+import { avatarHTML } from '../src/ui/socialFmt';
+import { hydrateAvatars } from '../src/ui/avatar-art';
 import { avatarEl, noteFlashEl } from '../src/player/notesView';
 import {
   GUEST_AVATARS, guestAvatarToSend, initialGuestAvatar, isGuestAvatar, loadGuestAvatar, saveGuestAvatar,

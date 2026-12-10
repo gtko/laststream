@@ -160,7 +160,7 @@ describe('cartes « Bientôt » : lecture dans la fenêtre, fiche au-delà', () 
   const item = (airDate: string) => ({ airDate, season: 3, episode: 206, name: 'Plus belle la vie, encore plus belle', epTitle: '' });
 
   it('diffusion dans 5 jours : la carte lance la recherche de sources et affiche le badge', async () => {
-    const { soonItemHTML } = await import('../src/ui/soon.js');
+    const { soonItemHTML } = await import('../src/ui/soon');
     const host = document.createElement('div');
     host.innerHTML = soonItemHTML(item('2026-10-23'), 'tv:101');
     const btn = host.querySelector('.soon-card') as HTMLElement;
@@ -174,7 +174,7 @@ describe('cartes « Bientôt » : lecture dans la fenêtre, fiche au-delà', () 
   });
 
   it('diffusion dans 20 jours : la carte ouvre la fiche, compte à rebours inchangé', async () => {
-    const { soonItemHTML } = await import('../src/ui/soon.js');
+    const { soonItemHTML } = await import('../src/ui/soon');
     const host = document.createElement('div');
     host.innerHTML = soonItemHTML(item('2026-11-07'), 'tv:101');
     const btn = host.querySelector('.soon-card') as HTMLElement;
@@ -184,7 +184,7 @@ describe('cartes « Bientôt » : lecture dans la fenêtre, fiche au-delà', () 
   });
 
   it('sans date : la carte ouvre la fiche comme avant', async () => {
-    const { soonItemHTML } = await import('../src/ui/soon.js');
+    const { soonItemHTML } = await import('../src/ui/soon');
     const host = document.createElement('div');
     host.innerHTML = soonItemHTML(item(''), 'tv:101');
     expect((host.querySelector('.soon-card') as HTMLElement).getAttribute('data-open')).toBe('tv:101');

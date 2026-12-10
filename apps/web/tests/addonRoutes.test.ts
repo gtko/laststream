@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { setAddonCatalog, type AddonCatalogEntry } from '../src/data/addonCatalog';
-import { addonCatalogHash, addonMetaHash, addonSlug, parseAddonHash, resolveAddonSlug } from '../src/ui/addonRoutes.js';
+import { addonCatalogHash, addonMetaHash, addonSlug, parseAddonHash, resolveAddonSlug } from '../src/ui/addonRoutes';
 
 const KEY = 'https://addon.example.test/cfg-abc';
 const OTHER = 'https://addon.example.test/cfg-xyz';

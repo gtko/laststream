@@ -5,8 +5,8 @@ import {
   type ChannelHit, type ChannelPlatform,
 } from '../../data/channels';
 import { N_, t as tr } from '../../i18n';
-import { esc } from '../util.js';
-import { avatarHTML } from './cards.js';
+import { esc } from '../util';
+import { avatarHTML } from './cards';
 
 const THEME_LABELS: Record<(typeof YT_THEMES)[number], string> = {
   sciences: N_('Sciences'), jeux: N_('Jeux vidéo'), humour: N_('Humour'), cuisine: N_('Cuisine'), tech: N_('Tech'),

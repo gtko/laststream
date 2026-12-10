@@ -16,10 +16,10 @@ vi.mock('../src/downloads/service', () => ({
 }));
 vi.mock('../src/ui/dom.js', () => ({ toast: (msg: string) => h.toasts.push(msg) }));
 
-import { saveToDevice } from '../src/ui/deviceSave.js';
+import { saveToDevice } from '../src/ui/deviceSave';
 import { DownloadError } from '../src/downloads/types';
 
-const T = { key: 'movie:1', type: 'movie', id: '1', name: 'Dune' };
+const T = { key: 'movie:1', type: 'movie' as const, id: '1', name: 'Dune' };
 
 function fakeWindow() {
   const replace = vi.fn();
@@ -45,7 +45,7 @@ describe('saveToDevice (navigateur sans choix de dossier)', () => {
       return w.win;
     });
     h.resolve = async () => ({ url: 'https://abc.debrid.it/dl/x/Dune.mkv', filename: 'Dune.mkv' });
-    expect(await saveToDevice(T, {}, 'Dune')).toBe(true);
+    expect(await saveToDevice(T, {} as never, 'Dune')).toBe(true);
     expect(h.order).toEqual(['open', 'resolve']);
     expect(w.replace).toHaveBeenCalledWith('https://abc.debrid.it/dl/x/Dune.mkv');
     expect(h.toasts.join(' ')).toContain('navigateur');
@@ -58,7 +58,7 @@ describe('saveToDevice (navigateur sans choix de dossier)', () => {
     h.resolve = async () => {
       throw new DownloadError('account', false);
     };
-    expect(await saveToDevice(T, {}, 'Dune')).toBe(false);
+    expect(await saveToDevice(T, {} as never, 'Dune')).toBe(false);
     expect(w.close).toHaveBeenCalled();
     expect(w.replace).not.toHaveBeenCalled();
     expect(h.toasts[0]).toMatch(/débrideur/);
@@ -67,7 +67,7 @@ describe('saveToDevice (navigateur sans choix de dossier)', () => {
   it('onglet bloqué par le navigateur : un bouton propose le téléchargement', async () => {
     vi.spyOn(window, 'open').mockImplementation(() => null);
     h.resolve = async () => ({ url: 'https://abc.debrid.it/dl/x/Dune.mkv' });
-    expect(await saveToDevice(T, {}, 'Dune')).toBe(true);
+    expect(await saveToDevice(T, {} as never, 'Dune')).toBe(true);
     expect(h.toasts.at(-1)).toMatch(/bloqué/);
   });
 });

@@ -6,19 +6,19 @@
 import { canAdmin, isKidProfile, isServerMode } from '../data/auth';
 import { parseJoinHash } from '../party/join';
 import { detailEl } from './dom.js';
-import { mountEnsembleSide } from './ensembleSide.js';
+import { mountEnsembleSide } from './ensembleSide';
 import { ENSEMBLE_TABS, ensembleHash, ensembleTabOf } from './ensembleTabs';
-import { openEveningForm } from './eveningForm.js';
-import { EVENING_TABS, mountEveningsPane } from './eveningsPane.js';
+import { openEveningForm } from './eveningForm';
+import { EVENING_TABS, mountEveningsPane } from './eveningsPane';
 import { teardownFiche } from './fiche.js';
 import { brand } from './fragments.js';
 import { tabbar } from './home.js';
 import { ICON } from './icons';
 import { mountPartiesPane, openCreateParty } from './parties.js';
-import { ensFriendsBadgeHTML, socialAvailable } from './socialButton.js';
+import { ensFriendsBadgeHTML, socialAvailable } from './socialButton';
 import { state } from './state.js';
-import { mainNavHTML, topActionsHTML } from './topnav.js';
-import { esc } from './util.js';
+import { mainNavHTML, topActionsHTML } from './topnav';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Suffixe des ids des menus de cette barre : la barre de l'accueil (masquée) garde les siens. */

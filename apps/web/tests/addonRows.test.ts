@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addonKeyOf, setAddonCatalog, type AddonCatalogEntry, type Catalog } from '../src/data/addonCatalog';
-import { addonCatalogHash, addonMetaHash, addonSlug } from '../src/ui/addonRoutes.js';
-import { addonHomeRows, addonItemOf, addonPreviewKey, addonRowId, rememberMetaPreview, resolveAddonRow } from '../src/ui/addonRows.js';
+import { addonCatalogHash, addonMetaHash, addonSlug } from '../src/ui/addonRoutes';
+import { addonHomeRows, addonItemOf, addonPreviewKey, addonRowId, rememberMetaPreview, resolveAddonRow } from '../src/ui/addonRows';
 
 const BASE = 'https://addon.example.test/cfg-abc';
 const MANIFEST = `${BASE}/manifest.json`;
@@ -78,7 +78,7 @@ describe('rangées d’accueil des catalogues d’addon', () => {
     setAddonCatalog(KEY, entryOf([TOP]));
     const def = addonHomeRows()[0];
     const http = vi.fn(async (_req: { url: string }) => reply({ metas: METAS }));
-    const res = await resolveAddonRow(def, 1, http);
+    const res = await resolveAddonRow(def!, 1, http);
     expect(http).toHaveBeenCalledTimes(1);
     expect(http.mock.calls[0]![0].url).toBe(`${BASE}/catalog/movie/top.json`);
     expect(res?.title).toBe('Populaires · Addon test');
@@ -93,18 +93,18 @@ describe('rangées d’accueil des catalogues d’addon', () => {
     setAddonCatalog(KEY, entryOf([TOP]));
     const def = addonHomeRows()[0];
     const http = vi.fn(async () => reply({ metas: METAS }));
-    expect(await resolveAddonRow(def, 2, http)).toEqual({ title: def!.title, raw: 0, items: [] });
+    expect(await resolveAddonRow(def!, 2, http)).toEqual({ title: def!.title, raw: 0, items: [] });
     expect(http).not.toHaveBeenCalled();
   });
 
   it('rangée masquée (null) si vide, en erreur, ou si le catalogue ou l’addon ne sont plus dans le registre', async () => {
     setAddonCatalog(KEY, entryOf([TOP]));
     const def = addonHomeRows()[0];
-    expect(await resolveAddonRow(def, 1, async () => reply({ metas: [] }))).toBeNull();
-    expect(await resolveAddonRow(def, 1, async () => reply({ metas: METAS }, 500))).toBeNull();
-    expect(await resolveAddonRow(def, 1, async () => { throw new Error('réseau'); })).toBeNull();
+    expect(await resolveAddonRow(def!, 1, async () => reply({ metas: [] }))).toBeNull();
+    expect(await resolveAddonRow(def!, 1, async () => reply({ metas: METAS }, 500))).toBeNull();
+    expect(await resolveAddonRow(def!, 1, async () => { throw new Error('réseau'); })).toBeNull();
     setAddonCatalog(KEY, null);
-    expect(await resolveAddonRow(def, 1, async () => reply({ metas: METAS }))).toBeNull();
+    expect(await resolveAddonRow(def!, 1, async () => reply({ metas: METAS }))).toBeNull();
   });
 
   it('une rangée dont le catalogue n’est plus affiché sur l’accueil ne se charge pas', async () => {
@@ -112,18 +112,18 @@ describe('rangées d’accueil des catalogues d’addon', () => {
     const def = addonHomeRows()[0];
     setAddonCatalog(KEY, entryOf([{ type: 'movie', id: 'top', name: 'Populaires', extra: [{ name: 'search', isRequired: true }] }]));
     const http = vi.fn(async () => reply({ metas: METAS }));
-    expect(await resolveAddonRow(def, 1, http)).toBeNull();
+    expect(await resolveAddonRow(def!, 1, http)).toBeNull();
     expect(http).not.toHaveBeenCalled();
   });
 
   it('un titre converti ne contient ni l’adresse de l’addon ni son jeton', () => {
-    const item = addonItemOf(METAS[0], KEY, 'movie');
+    const item = addonItemOf(METAS[0] as never, KEY, 'movie');
     expect(JSON.stringify(item)).not.toContain('cfg-abc');
     expect(JSON.stringify(item)).not.toContain('addon.example.test');
   });
 
   it('l’aperçu de fiche part en sessionStorage sous la clé attendue ; stockage plein : sans exception', () => {
-    const item = addonItemOf(METAS[0], KEY, 'movie');
+    const item = addonItemOf(METAS[0] as never, KEY, 'movie');
     rememberMetaPreview(item);
     const saved = JSON.parse(sessionStorage.getItem(addonPreviewKey(addonSlug(KEY), 'movie', 'tt0000001')) ?? 'null');
     expect(saved).toMatchObject({ id: 'tt0000001', name: 'Premier film', releaseInfo: '2019' });

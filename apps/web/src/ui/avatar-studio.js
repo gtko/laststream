@@ -10,10 +10,10 @@ import {
   pushRecentAvatar, recentAvatars, searchCatalog, searchCharacters, suggestFromWatching, watchingTitles,
 } from '../data/avatar-catalog';
 import { formatColAvatar, isValidAvatar, parseAvatar, parseColAvatar, parseHero } from '../data/avatars';
-import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
-import { avatarPicker, avatarPickerHTML } from './avatar-picker.js';
+import { avatarAttrs, hydrateAvatars } from './avatar-art';
+import { avatarPicker, avatarPickerHTML } from './avatar-picker';
 import { ICON } from './icons';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Fonds proposés pour la couleur du profil (pastilles de l'aperçu). */

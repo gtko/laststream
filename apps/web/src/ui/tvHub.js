@@ -13,15 +13,15 @@ import { IMG } from './constants.js';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { svcError, topBar } from './fragments.js';
-import { tvTabsHTML } from './hubTabs.js';
+import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
-import { fetchProviders } from './providers.js';
+import { fetchProviders } from './providers';
 import { favoriteAirings, showCard, tonightTile } from './shows.js';
 import { state } from './state.js';
 import { playerEl } from './tv.js';
 import { startLivePreview, stopLivePreview } from './tvLivePreview.js';
-import { fallbackHTML } from './typo.js';
-import { esc, fmtMin } from './util.js';
+import { fallbackHTML } from './typo';
+import { esc, fmtMin } from './util';
 
 const nowSec = () => Math.floor(Date.now() / 1000);
 /** Barres de progression relues chaque minute tant que la page est affichée. */

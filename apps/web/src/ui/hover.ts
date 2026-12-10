@@ -1,0 +1,319 @@
+/* Port du prototype (voir tools/port-prototype.mjs). */
+import { followBtn } from './follows';
+import { certLabel, getDetail } from './catalog';
+import { REDUCE, STILL, ambientOn } from './constants.js';
+import { modal } from './dom.js';
+import { ICON } from './icons';
+import { inLib, laterButtonHTML, libButton } from './library';
+import { ambientSrc, noCaptions, postYT, whenEnded, whenPlaying } from './preview';
+import { textFade } from './playback';
+import { guardAmbient, hideTrailerButtons } from './trailerFallback';
+import { summaryChip } from './ratings';
+import { trailersAllowed } from '../player/playerState';
+import { state } from './state.js';
+import { playerEl } from './tv.js';
+import { esc } from './util';
+import { intentTimer } from './intent';
+import { t as tr, tn } from '../i18n';
+import type { Json } from '../data/lt';
+
+type Timer = ReturnType<typeof setTimeout>;
+type Stop = () => void;
+/** État de la carte de survol (une seule à la fois). */
+interface HoverState {
+  openTimer: Timer | null;
+  closeTimer: Timer | null;
+  tile: HTMLElement | null;
+  el: HTMLElement | null;
+  key: string;
+  token: number;
+  lastEvt: number;
+  intent: ReturnType<typeof intentTimer>;
+  anchor?: { left: number; top: number };
+  unfade?: Stop | null;
+  unguard?: Stop | null;
+  unplay?: Stop | null;
+  unloop?: Stop | null;
+}
+
+export const HOVER_OPEN_MS = 900;
+/** Aperçu au survol : extrait de 10 s (20 à 30 s, après les logos) rejoué en boucle ; bande-annonce trop courte : depuis 0. */
+const clipSrc = (k: string) => ambientSrc(k, false) + '&start=20&end=30';
+function loopClip(fr: HTMLIFrameElement, at = 20, t0 = Date.now()) {
+  hv.unloop = whenEnded(fr, () => {
+    at = Date.now() - t0 < 4e3 ? 0 : at;
+    postYT(fr, 'seekTo', [at, true]);
+    postYT(fr, 'playVideo');
+    loopClip(fr, at);
+  });
+}
+export const HOVER_FOCUS_MS = 1200;
+export const HOVER_CLOSE_MS = 250;
+export const hv: HoverState = { openTimer: null, closeTimer: null, tile: null, el: null, key: '', token: 0, lastEvt: 0, intent: intentTimer() };
+export const finePointer = () => !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+
+
+export function hoverMeta(it: Json, d: Json) {
+  const parts: string[] = [];
+  if (it.year) parts.push(it.year);
+  if (d.cert) parts.push('<span class="cert-badge">' + esc(certLabel(d.cert)) + '</span>');
+  if (it.type === 'tv' && d.seasons) parts.push(tn(d.seasons, '{n} saison', '{n} saisons'));
+  else if (d.runtime) parts.push(d.runtime);
+  if (d.genres && d.genres.length) parts.push(esc(d.genres.slice(0, 3).join(' · ')));
+  return parts.join(' <span class="hc-dot">·</span> ');
+}
+
+export function closeHover() {
+  clearTimeout(hv.openTimer ?? undefined);
+  clearTimeout(hv.closeTimer ?? undefined);
+  hv.intent.cancel();
+  hv.openTimer = hv.closeTimer = null;
+  hv.token++;
+  if (hv.unfade) { hv.unfade(); hv.unfade = null; }
+  if (hv.unguard) { hv.unguard(); hv.unguard = null; }
+  if (hv.unplay) { hv.unplay(); hv.unplay = null; }
+  if (hv.unloop) { hv.unloop(); hv.unloop = null; }
+  if (hv.el) {
+    const el = hv.el;
+    hv.el = null;
+    el.remove(); // retire aussi l'iframe : la vidéo s'arrête
+  }
+  hv.tile = null;
+  hv.key = '';
+}
+
+/** Position de la tuile hors zoom de survol (transform) : le zoom ne doit pas faire croire que la page a bougé. */
+export function layoutPos(tile: HTMLElement) {
+  const p = tile.offsetParent;
+  if (!p) { const r = tile.getBoundingClientRect(); return { left: r.left, top: r.top }; }
+  const pr = p.getBoundingClientRect();
+  return { left: pr.left + tile.offsetLeft - p.scrollLeft, top: pr.top + tile.offsetTop - p.scrollTop };
+}
+
+export function placeHover(el: HTMLElement, anchor: Element) {
+  const r = anchor.getBoundingClientRect();
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12));
+  const top = Math.max(12, Math.min(r.top + r.height / 2 - h / 2, window.innerHeight - h - 12));
+  el.style.left = left + 'px';
+  el.style.top = top + 'px';
+}
+
+export function openHover(tile: HTMLElement) {
+  if (!tile.isConnected || !(modal as HTMLElement).hidden || !(playerEl as HTMLElement).hidden || state.ctxMenu || !trailersAllowed()) return;
+  const key = tile.dataset.tile || '';
+  const it = state.byKey.get(key);
+  if (!it) return;
+  closeHover();
+  const token = hv.token;
+  hv.tile = tile;
+  hv.key = key;
+  hv.anchor = layoutPos(tile);
+  const anchor = tile.querySelector('.card-media, .up-media') || tile;
+  const rect = anchor.getBoundingClientRect();
+  const w = Math.round(Math.max(360, Math.min(620, rect.width * 1.9)));
+  const el = document.createElement('div');
+  el.id = 'hovercard';
+  el.className = 'hc';
+  el.style.width = w + 'px';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', tr('Aperçu : {name}', { name: it.name }));
+  const src = it.backdrop || it.poster;
+  const on = inLib(key);
+  const lb = libButton(on);
+  el.innerHTML = // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+    '<div class="hc-media">' + (src ? '<img src="' + esc(src) + '" alt="" decoding="async">' : '') + '<div class="hc-video"></div></div>' +
+    '<div class="hc-body"><div class="hc-title"><span class="hc-name">' + esc(it.name) + '</span></div>' +
+    '<ul class="rates hc-rates"></ul>' + (it.reason ? '<p class="hc-reason">' + esc(it.reason) + '</p>' : '') + '<p class="hc-meta">' + esc([it.year, it.type === 'tv' ? tr('Série') : tr('Film')].filter(Boolean).join(' · ')) + '</p>' +
+    '<div class="hc-actions">' +
+    '<button type="button" class="hc-btn hc-play" data-play data-tip="' + tr('Lecture') + '" aria-label="' + tr('Lecture') + '">' + ICON.play + '</button>' +
+    '<button type="button" class="hc-btn' + (on ? ' is-on' : '') + '" data-hclib="' + esc(key) + '" aria-pressed="' + on + '" data-tip="' + lb.tip + '" aria-label="' + lb.label + '">' + lb.icon + '</button>' +
+    laterButtonHTML(key, 'hc-btn') +
+    followBtn(key, 'hc-btn') +
+    '<button type="button" class="hc-btn hc-sound" data-hcvid hidden data-tip="' + tr('Bande-annonce avec son') + '" aria-label="' + tr('Bande-annonce avec son') + '">' + ICON.sound + '</button>' +
+    '<button type="button" class="hc-btn hc-more" data-open="' + esc(key) + '" data-tip="' + tr('Plus d’infos') + '" aria-label="' + tr('Plus d’infos') + '">' + ICON.chev + '</button></div></div>';
+  document.body.appendChild(el);
+  hv.el = el;
+  placeHover(el, anchor);
+  requestAnimationFrame(() => el.classList.add('is-on'));
+  state.ficheName = it.name; // nom affiché dans le tiroir « Sources »
+
+  getDetail(it, { ratings: true }).then((d: Json) => {
+    const card = hv.el;
+    if (token !== hv.token || !card || !d) return;
+    const title = card.querySelector('.hc-title');
+    if (d.logo && title) title.innerHTML = '<img class="hc-logo logo-img" src="' + esc(d.logo) + '" alt="' + esc(it.name) + '" data-logo="' + esc(it.name) + '">'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+    if (d.cinemaSince) { const pl = card.querySelector('.hc-play'); if (pl) pl.remove(); }
+    const rates = card.querySelector<HTMLElement>('.hc-rates');
+    const fb = it.vote ? Number(it.vote.replace(',', '.')) * 10 : 0;
+    if (rates) { rates.innerHTML = summaryChip(d.ratings, fb); if (!rates.innerHTML) rates.hidden = true; } // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+    const meta = card.querySelector('.hc-meta');
+    if (meta) meta.innerHTML = hoverMeta(it, d); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+    if (d.trailer) {
+      const sb = card.querySelector<HTMLElement>('[data-hcvid]');
+      if (sb) {
+        sb.hidden = false;
+        sb.dataset.vid = d.trailer;
+        sb.dataset.vtitle = tr('Bande-annonce : {name}', { name: it.name });
+        if (d.trailerVO) sb.dataset.vo = '1'; else delete sb.dataset.vo;
+      }
+      if (!REDUCE && !STILL && ambientOn()) {
+        const vbox = card.querySelector('.hc-video') as HTMLElement;
+        vbox.innerHTML = '<iframe title="' + tr('Aperçu vidéo sans son') + '" tabindex="-1" allow="autoplay; encrypted-media" src="' + esc(clipSrc(d.trailer)) + '"></iframe>'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+        const fr = vbox.querySelector('iframe') as HTMLIFrameElement;
+        noCaptions(fr);
+        fr.addEventListener('load', () => {
+          if (token !== hv.token) return;
+          postYT(fr, 'mute');
+          postYT(fr, 'playVideo');
+          // Affichée seulement une fois la lecture lancée et les surimpressions YouTube (titre, boutons) disparues.
+          hv.unplay = whenPlaying(fr, () => { if (token === hv.token) vbox.classList.add('is-on'); });
+          // Les textes de la carte s'estompent pendant la lecture effective (voir playback.js).
+          hv.unfade = textFade(card, fr);
+          loopClip(fr);
+        }, { once: true });
+        // Vidéo indisponible : candidate suivante ; plus aucune, l'aperçu et le bouton son disparaissent.
+        hv.unguard = guardAmbient(fr, d, d.trailer, {
+          srcFor: clipSrc,
+          onSwap: (next) => {
+            if (hv.unplay) { hv.unplay(); hv.unplay = null; }
+            vbox.classList.remove('is-on');
+            if (!sb) return;
+            sb.dataset.vid = next.key;
+            if (next.vo) sb.dataset.vo = '1'; else delete sb.dataset.vo;
+          },
+          onReload: () => {
+            if (token !== hv.token) return;
+            postYT(fr, 'mute');
+            postYT(fr, 'playVideo');
+            if (hv.unplay) hv.unplay();
+            hv.unplay = whenPlaying(fr, () => { if (token === hv.token) vbox.classList.add('is-on'); });
+          },
+          onExhausted: () => {
+            if (hv.unplay) { hv.unplay(); hv.unplay = null; }
+            if (token !== hv.token) return;
+            if (hv.unfade) { hv.unfade(); hv.unfade = null; }
+            vbox.classList.remove('is-on');
+            vbox.innerHTML = '';
+            hideTrailerButtons(card);
+          },
+        });
+      }
+    }
+    placeHover(card, anchor);
+  });
+}
+
+export function hoverTileOf(target: EventTarget | null): HTMLElement | null {
+  if (!(target instanceof Element)) return null;
+  if (target.closest('.t-more, .t-remove')) return null; // ✕ et ••• : pas d'aperçu de la carte (ODY-177)
+  const t = target.closest<HTMLElement>('[data-tile]');
+  return t && t.dataset.tile && !t.closest('.ctxmenu') ? t : null;
+}
+
+export function scheduleHover(tile: HTMLElement, ms: number) {
+  clearTimeout(hv.openTimer ?? undefined);
+  clearTimeout(hv.closeTimer ?? undefined);
+  // Intention : TMDB et MDBList ne partent qu'après un survol stable (500 ms), avant même l'ouverture de la carte.
+  hv.intent.arm(() => prefetchHover(tile));
+  hv.openTimer = setTimeout(() => {
+    hv.openTimer = null;
+    if ((state.dragRow && state.dragRow.moved) || state.reordering) return;
+    if (!tile.isConnected) return;
+    if (tile.classList.contains('is-icon-hover')) { scheduleHover(tile, ms); return; } // souris sur ✕ / ••• : pas d'aperçu
+    openHover(tile);
+  }, ms);
+}
+
+/** Données de la carte de survol (détail TMDB et notes MDBList), demandées après l'intention ; la carte les réutilise. */
+function prefetchHover(tile: HTMLElement) {
+  if (!tile.isConnected || (state.dragRow && state.dragRow.moved) || state.reordering || !(modal as HTMLElement).hidden || !(playerEl as HTMLElement).hidden || state.ctxMenu) return;
+  const it = state.byKey.get(tile.dataset.tile);
+  if (it) getDetail(it, { ratings: true }).catch(() => null);
+}
+
+// ✕ et ••• : la carte perd son survol (classe is-icon-hover : zoom, ▶, liseré) tant que la souris reste sur l'icône. Sans le
+// zoom, l'icône se décale de quelques pixels et la souris peut se retrouver à côté : la zone de l'icône zoomée est gardée.
+let iconHold: { card: Element; icon: Element; rect: DOMRect } | null = null;
+function releaseIconHold() {
+  if (iconHold) iconHold.card.classList.remove('is-icon-hover');
+  iconHold = null;
+}
+export function trackIconHover(x: number, y: number, target: EventTarget | null) {
+  const icon = target instanceof Element ? target.closest('.t-more, .t-remove') : null;
+  const card = icon && icon.closest('.card');
+  if (card) {
+    if (!iconHold || iconHold.icon !== icon) {
+      if (iconHold && iconHold.card !== card) releaseIconHold();
+      iconHold = { card, icon, rect: icon.getBoundingClientRect() };
+      card.classList.add('is-icon-hover');
+    }
+    return;
+  }
+  if (!iconHold) return;
+  const r = iconHold.rect;
+  if (!iconHold.card.isConnected || x < r.left || x > r.right || y < r.top || y > r.bottom) releaseIconHold();
+}
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') trackIconHover(e.clientX, e.clientY, e.target); });
+document.documentElement.addEventListener('mouseleave', releaseIconHold);
+
+document.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse' || !finePointer() || !(e.target instanceof Element)) return;
+  if (e.target.closest('#hovercard')) {
+    // La mise en page a changé sous l'aperçu (rangée insérée, image chargée) : il ne désigne plus la bonne tuile.
+    if (hv.tile && hv.anchor) {
+      const r = layoutPos(hv.tile);
+      if (!hv.tile.isConnected || Math.abs(r.left - hv.anchor.left) + Math.abs(r.top - hv.anchor.top) > 6) { closeHover(); return; }
+    }
+    clearTimeout(hv.closeTimer ?? undefined);
+    hv.closeTimer = null;
+    return;
+  }
+  const tile = hoverTileOf(e.target);
+  if (tile) {
+    if (hv.el && hv.tile === tile) { clearTimeout(hv.closeTimer ?? undefined); hv.closeTimer = null; return; }
+    if (hv.tile === tile && hv.openTimer) return;
+    if (hv.el) closeHover();
+    hv.tile = tile;
+    scheduleHover(tile, HOVER_OPEN_MS);
+    return;
+  }
+  clearTimeout(hv.openTimer ?? undefined);
+  hv.openTimer = null;
+  hv.intent.cancel();
+  if (hv.el && !hv.closeTimer) hv.closeTimer = setTimeout(closeHover, HOVER_CLOSE_MS);
+  if (!hv.el) hv.tile = null;
+});
+document.documentElement.addEventListener('mouseleave', () => {
+  clearTimeout(hv.openTimer ?? undefined);
+  hv.intent.cancel();
+  if (hv.el) { clearTimeout(hv.closeTimer ?? undefined); hv.closeTimer = setTimeout(closeHover, HOVER_CLOSE_MS); }
+});
+document.addEventListener('pointerdown', (e) => {
+  if (e.target instanceof Element && e.target.closest('#hovercard')) return;
+  if (hv.el || hv.openTimer) closeHover();
+});
+window.addEventListener('scroll', () => { releaseIconHold(); if (hv.el || hv.openTimer) closeHover(); }, { passive: true });
+document.addEventListener('focusin', (e) => {
+  if (!finePointer()) return;
+  const tile = hoverTileOf(e.target);
+  if (!tile || !tile.matches(':focus-visible')) return;
+  if (hv.el && hv.tile === tile) return;
+  closeHover();
+  hv.tile = tile;
+  scheduleHover(tile, HOVER_FOCUS_MS);
+});
+document.addEventListener('focusout', (e) => {
+  if (hoverTileOf(e.target) && !(e.relatedTarget instanceof Element && e.relatedTarget.closest('#hovercard'))) closeHover();
+});
+// Clic sur la carte agrandie (hors boutons) : même effet qu'un clic sur la tuile — reprendre la lecture pour une
+// carte « Reprendre », sinon ouvrir la fiche.
+document.addEventListener('click', (e) => {
+  if (!(e.target instanceof Element)) return;
+  const card = e.target.closest('#hovercard');
+  if (!card || e.target.closest('button, a, input, select, [role="button"]')) return;
+  const tile = hv.tile;
+  closeHover();
+  if (tile && tile.isConnected) tile.click();
+});

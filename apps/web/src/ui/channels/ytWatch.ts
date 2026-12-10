@@ -7,7 +7,7 @@ import { SEEN_RATIO, setVideoSeen } from '../../data/videoSeen';
 import { intlLocale, t as tr } from '../../i18n';
 import { LI } from '../../player/icons';
 import { ICON } from '../icons';
-import { esc } from '../util.js';
+import { esc } from '../util';
 import { CC_ICON, clock, idleBars, lpBtn, type IdleBars } from './watchChrome';
 
 /** Partie de l'API IFrame de YouTube utilisée ici. */

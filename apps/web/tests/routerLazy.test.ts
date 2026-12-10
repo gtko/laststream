@@ -14,7 +14,7 @@ vi.mock('../src/ui/stats.js', async () => {
 });
 vi.mock('../src/ui/search.js', () => ({ showSearch }));
 // Module qui n'arrive pas (réseau coupé, fichier retiré après une mise en ligne).
-vi.mock('../src/ui/hidden.js', () => {
+vi.mock('../src/ui/hidden', () => {
   throw new Error('chunk introuvable');
 });
 

@@ -5,7 +5,7 @@ import { stopWebAudio } from './sessionPlay';
 import { currentPlayer, detectPlatform, iosNeedsExternal, isExternalChoice, launch, planLaunch, playerOptions } from './external';
 import { getPreferredExternal } from '../data/prefs';
 import { avUsable } from './avSupport';
-import { mark } from '../ui/watched.js';
+import { mark } from '../ui/watched';
 import { isOfflineView } from './offlinePlay';
 import { webCompatContext } from '../sources/load';
 import { webCompatOf } from '../sources/webCompat';
@@ -217,7 +217,7 @@ async function copyLink() {
 async function markSeen() {
   const p = (cur as ExternalCur).p;
   if (p.addon) return;
-  const refs = p.req.type === 'tv' && p.cur.season != null ? [{ season: p.cur.season, episode: p.cur.episode }] : null;
+  const refs = p.req.type === 'tv' && p.cur.season != null ? [{ season: p.cur.season, episode: p.cur.episode as number }] : null;
   if (await mark(p.req.key, refs, true)) ui().toast(t('Marqué comme vu'));
 }
 

@@ -19,7 +19,7 @@ vi.mock('../src/ui/dom.js', () => {
 vi.mock('../src/ui/fragments.js', () => ({ topBar: (_b: boolean, tabs: string) => '<header>' + tabs + '</header>' }));
 vi.mock('../src/data/flags', () => ({ channelsOn: () => true }));
 vi.mock('../src/data/auth', () => ({ isKidProfile: () => false, isServerMode: () => false, auth: { profile: { id: 'p' } } }));
-vi.mock('../src/ui/channels/cards.js', () => ({
+vi.mock('../src/ui/channels/cards', () => ({
   avatarHTML: (_id: string, name: string) => '<span class="ch-ava">' + name.slice(0, 2) + '</span>',
   laterCardHTML: (v: { id: string }) => '<div class="ch-card" data-later="' + v.id + '"></div>',
   liveCardHTML: (l: { login: string }) => '<a class="ch-card is-live" data-live="' + l.login + '"></a>',
@@ -44,7 +44,7 @@ vi.mock('../src/ui/channels/moreVideos', () => ({
   MoreVideos: class { constructor(readonly pager: { videos: unknown[] }) {} get videos() { return this.pager.videos; } attach() {} stop() {} },
 }));
 
-import { showStreaming } from '../src/ui/channels/streaming.js';
+import { showStreaming } from '../src/ui/channels/streaming';
 
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0)); };
 const hit = (id: string) => ({ platform: 'tw', id, name: id.toUpperCase(), avatar: null, meta: 'Just Chatting', live: true });

@@ -8,9 +8,9 @@ import { fetchServerMeta } from '../data/lt';
 import { deleteNote, getFriendNotes, updateNote } from '../data/socialV2Api';
 import { UserApiError } from '../data/userApi';
 import { playAt } from '../data/watchWith';
-import { ago, agoText, clock, episodeCode, posterBox, socialErrorMessage } from './socialFmt.js';
+import { ago, agoText, clock, episodeCode, posterBox, socialErrorMessage } from './socialFmt';
 import { launchPlayback } from './socialHooks.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 const PAGE = 30;

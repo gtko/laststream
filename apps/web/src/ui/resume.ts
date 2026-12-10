@@ -1,7 +1,7 @@
 /* Reprise de lecture : timecode et pourcentage vus, affichés sur les vignettes (épisodes, films, « Reprendre la lecture »). */
 import { SEEN_PROGRESS_RATIO } from '../data/seen';
 import { pad2 } from '../data/format';
-import { esc } from './util.js';
+import { esc } from './util';
 
 const MIN_PCT = 2; // en deçà, rien n’est entamé
 const SEEN_PCT = Math.round(SEEN_PROGRESS_RATIO * 100); // à partir de là le titre est « vu »

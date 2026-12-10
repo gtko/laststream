@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rankResults, splitBanned } from '../src/ui/searchRank.js';
+import { rankResults, splitBanned } from '../src/ui/searchRank';
 
 const TODAY = '2026-10-18';
 const BANNED = new Set([27]); // horreur

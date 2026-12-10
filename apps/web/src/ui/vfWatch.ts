@@ -10,7 +10,7 @@ import { episodeLabel } from '../data/calendar';
 import { toast } from './dom.js';
 import { ICON } from './icons';
 import { registerCtxItems } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { intlLocale, t as tr } from '../i18n';
 
 type VfModule = typeof import('../data/vfWatch');
@@ -55,7 +55,7 @@ function checker(): Promise<VfModule> {
 }
 
 function openEpisode(f: VfFound): void {
-  void import('./sources-ui.js').then((s) => s.openSources({ type: 'tv', id: f.key.slice(3), name: f.title, season: f.season, episode: f.episode, key: f.key }, null));
+  void import('./sources-ui').then((s) => s.openSources({ type: 'tv', id: f.key.slice(3), name: f.title, season: f.season, episode: f.episode, key: f.key }, null));
 }
 
 /** Une VF trouvée : message dans l'app avec « Regarder », et notification système si l'app est en arrière-plan. */

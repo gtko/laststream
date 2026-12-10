@@ -10,17 +10,17 @@ import {
 import { playRequestOf } from '../data/watchWith';
 import { userStore } from '../data/userStore';
 import { playBest } from '../player/sessionLoader';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { IMG } from './constants.js';
 import { detailEl as detailNode, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
-import { ICON } from './icons.js';
-import { laterButtonHTML } from './library.js';
-import { ytSrc } from './preview.js';
+import { ICON } from './icons';
+import { laterButtonHTML } from './library';
+import { ytSrc } from './preview';
 import { startScenePreview, type PreviewHandle } from './scenePreview';
 import { state as appState } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { getLocale, t } from '../i18n';
 
 const detailEl = detailNode as HTMLElement;

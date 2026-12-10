@@ -20,14 +20,14 @@ vi.mock('../src/data/appUpdate', async (importOriginal) => ({
 
 let partypanel: typeof import('../src/ui/partypanel.js');
 let home: typeof import('../src/ui/home.js');
-let banners: typeof import('../src/ui/update-banner.js');
+let banners: typeof import('../src/ui/update-banner');
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   partypanel = await import('../src/ui/partypanel.js');
   home = await import('../src/ui/home.js');
-  banners = await import('../src/ui/update-banner.js');
+  banners = await import('../src/ui/update-banner');
 });
 
 /** Écouteurs ajoutés pendant le test sur window ou document, avec leur signal éventuel. */

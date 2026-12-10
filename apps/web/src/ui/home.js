@@ -1,11 +1,11 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { filterAvailable } from './avail.js';
+import { filterAvailable } from './avail';
 import { isReleasedItem } from './dates';
-import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from './continue.js';
-import { renderFollowRow } from './calendar.js';
-import { starsText } from './rate.js';
+import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from './continue';
+import { renderFollowRow } from './calendar';
+import { starsText } from './rate';
 import { RECS_COUNT, HOME_ROW_COUNT, compactItems, excludeList, rawOf, readRecs, saveRecs, todayLocal } from '../data/recs';
-import { HERO_MAX, heroCarousel, initHero, prepareSingle, stopHero } from './hero.js';
+import { HERO_MAX, heroCarousel, initHero, prepareSingle, stopHero } from './hero';
 import { loadKidsHome, viewKids } from './kids.js';
 import { startRegistry, stopRegistry } from './registry.js';
 import { canAdmin, isKidProfile, isServerMode, refreshRemote } from '../data/auth';
@@ -17,30 +17,30 @@ import { userStore } from '../data/userStore';
 import { keepVisible, onHomeChange } from '../data/homeFilters';
 import { isPlayerOpen } from '../player/sessionLoader';
 import { fillRow, ROW_PAGES_MAX, TOP_COUNT } from '../data/rows';
-import { getDetail, listOf, register, toItem } from './catalog.js';
+import { getDetail, listOf, register, toItem } from './catalog';
 import { TABS } from './constants.js';
 import { downloadsTabBadgeHTML } from './downloadBtn.js';
 import { app } from './dom.js';
 import { brand, row, section } from './fragments.js';
 import { ICON } from './icons';
-import { renderLater, renderLibrary } from './library.js';
-import { keepRowState } from './rows.js';
-import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
-import { creditsLinkHTML } from './credits.js';
+import { renderLater, renderLibrary } from './library';
+import { keepRowState } from './rows';
+import { cancelDwell, setupPreviews, stopPreview } from './preview';
+import { creditsLinkHTML } from './credits';
 import { renderFeatured, renderHomeCollections } from './collections.js';
-import { renderServices } from './services.js';
-import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav.js';
-import { socialAvailable } from './socialButton.js';
+import { renderServices } from './services';
+import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav';
+import { socialAvailable } from './socialButton';
 import { mountRail, railSlotHTML, stripSlotHTML } from './friendRailSlot';
-import { watchHeroSocial } from './heroSocial.js';
+import { watchHeroSocial } from './heroSocial';
 import { pickCardHTML } from './pickCard';
 import { homeSocialMobileSlotHTML, homeSocialSlotHTML, mountHomeSocial } from './homeSocialSlot';
 import { getState as socialState } from '../data/socialStore';
 import { state } from './state.js';
-import { observeTiles, posterCard, topCard } from './tiles.js';
+import { observeTiles, posterCard, topCard } from './tiles';
 import { renderTvRows } from './shows.js';
 import { renderLive } from './tv.js';
-import { cut, esc } from './util.js';
+import { cut, esc } from './util';
 import { t } from '../i18n';
 import { channelsOn, onFlags } from '../data/flags';
 import { arrangeHome } from './homeBlocks';
@@ -360,7 +360,7 @@ export function renderHome() {
   renderAI();
   if (!state.data.kids) renderFeatured();
   renderLive();
-  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo.js').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial.js').then((m) => m.mountHomeEditorial(), () => {}); void import('./homeScenes').then((m) => m.mountHomeScenes(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
+  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial.js').then((m) => m.mountHomeEditorial(), () => {}); void import('./homeScenes').then((m) => m.mountHomeScenes(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
   observeTiles(app);
   setupPreviews();
   if (!state.data.kids) { mountRail(); mountHomeSocial(); syncContinueSocial(true); watchHeroSocial(() => (state.data && state.data.heroes) || []); } // social : rail d'amis et ligne du héros
@@ -432,7 +432,7 @@ const cardOf = (html) => {
 /** Avance des amis sur les cartes de « Reprendre » : module chargé à la demande, un appel groupé au plus, échec silencieux. */
 function syncContinueSocial(fresh) {
   if (!socialAvailable()) return;
-  void import('./continueSocial.js').then((m) => (fresh ? m.mountContinueSocial() : m.loadContinueSocial())).catch(() => undefined);
+  void import('./continueSocial').then((m) => (fresh ? m.mountContinueSocial() : m.loadContinueSocial())).catch(() => undefined);
 }
 
 export function renderContinue() {

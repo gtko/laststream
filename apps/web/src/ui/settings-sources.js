@@ -8,11 +8,11 @@ import { connectShell, isShellEnvironment, openExternal } from '../player/shell'
 import { checkKey, classifyStreams, isDue, readCheck, writeCheck } from '../data/addonSafety';
 import { rememberAddonName } from '../sources/deviceFetch';
 import { parseManifestCatalogs } from '../data/addonCatalog';
-import { catalogBoxHTML, refreshCatalogs, setCatalogHome, toggleCatalogs } from './addonCatalogSettings.js';
-import { openAddonConfig } from './addonConfig.js';
+import { catalogBoxHTML, refreshCatalogs, setCatalogHome, toggleCatalogs } from './addonCatalogSettings';
+import { openAddonConfig } from './addonConfig';
 import { ICON } from './icons';
 import { detailEl, toast } from './dom.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 import { httpFetch } from '../data/network';
 import { getServers, setServerOrder } from '../mediaServers/store';

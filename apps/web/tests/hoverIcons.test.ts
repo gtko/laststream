@@ -3,15 +3,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-let hoverTileOf: typeof import('../src/ui/hover.js').hoverTileOf;
-let scheduleHover: typeof import('../src/ui/hover.js').scheduleHover;
-let hv: typeof import('../src/ui/hover.js').hv;
-let trackIconHover: typeof import('../src/ui/hover.js').trackIconHover;
+let hoverTileOf: typeof import('../src/ui/hover').hoverTileOf;
+let scheduleHover: typeof import('../src/ui/hover').scheduleHover;
+let hv: typeof import('../src/ui/hover').hv;
+let trackIconHover: typeof import('../src/ui/hover').trackIconHover;
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  ({ hoverTileOf, trackIconHover, scheduleHover, hv } = await import('../src/ui/hover.js'));
+  ({ hoverTileOf, trackIconHover, scheduleHover, hv } = await import('../src/ui/hover'));
 });
 
 function card(): HTMLElement {

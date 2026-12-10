@@ -14,7 +14,7 @@ function fakeFrame() {
 
 describe('messages vers le lecteur YouTube : origine explicite', () => {
   it('postYT, whenPlaying et whenEnded ciblent https://www.youtube-nocookie.com', async () => {
-    const { postYT, whenEnded, whenPlaying } = await import('../src/ui/preview.js');
+    const { postYT, whenEnded, whenPlaying } = await import('../src/ui/preview');
     const { iframe, postMessage } = fakeFrame();
     postYT(iframe, 'mute');
     const offEnded = whenEnded(iframe, () => undefined);
@@ -42,7 +42,7 @@ describe('messages entrants du lecteur YouTube : origine vérifiée', () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it('whenPlaying ignore un message d’une autre origine et accepte YT_ORIGIN', async () => {
-    const { whenPlaying } = await import('../src/ui/preview.js');
+    const { whenPlaying } = await import('../src/ui/preview');
     const { iframe } = fakeFrame();
     vi.useFakeTimers();
     const cb = vi.fn();
@@ -57,7 +57,7 @@ describe('messages entrants du lecteur YouTube : origine vérifiée', () => {
   });
 
   it('whenEnded ignore une fin de lecture d’une autre origine et accepte YT_ORIGIN', async () => {
-    const { whenEnded } = await import('../src/ui/preview.js');
+    const { whenEnded } = await import('../src/ui/preview');
     const { iframe } = fakeFrame();
     const cb = vi.fn();
     const off = whenEnded(iframe, cb);
@@ -69,7 +69,7 @@ describe('messages entrants du lecteur YouTube : origine vérifiée', () => {
   });
 
   it('watchPlayback ignore un état de lecture d’une autre origine et accepte YT_ORIGIN', async () => {
-    const { watchPlayback } = await import('../src/ui/playback.js');
+    const { watchPlayback } = await import('../src/ui/playback');
     const { iframe } = fakeFrame();
     const onInfo = vi.fn();
     const off = watchPlayback(iframe, onInfo);
@@ -81,7 +81,7 @@ describe('messages entrants du lecteur YouTube : origine vérifiée', () => {
   });
 
   it('textFade n’estompe pas les textes sur une lecture d’une autre origine et accepte YT_ORIGIN', async () => {
-    const { textFade, FADE_AFTER_MS, QUIET_CLASS } = await import('../src/ui/playback.js');
+    const { textFade, FADE_AFTER_MS, QUIET_CLASS } = await import('../src/ui/playback');
     const { iframe } = fakeFrame();
     vi.useFakeTimers();
     const zone = document.createElement('div');
@@ -96,7 +96,7 @@ describe('messages entrants du lecteur YouTube : origine vérifiée', () => {
   });
 
   it('guardEmbed ignore une erreur ou une lecture d’une autre origine et accepte YT_ORIGIN', async () => {
-    const { guardEmbed } = await import('../src/ui/trailerFallback.js');
+    const { guardEmbed } = await import('../src/ui/trailerFallback');
     const { iframe } = fakeFrame();
     const onFail = vi.fn();
     const onPlaying = vi.fn();

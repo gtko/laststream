@@ -4,7 +4,7 @@
  */
 import { type FeedVideo, loadMoreVideos, type VideosPage } from '../../data/channels';
 import { t as tr } from '../../i18n';
-import { esc } from '../util.js';
+import { esc } from '../util';
 
 /** Pages vides d'affilée (toutes déjà affichées) lues d'un coup avant d'abandonner pour ce tour. */
 const MAX_EMPTY_PAGES = 3;

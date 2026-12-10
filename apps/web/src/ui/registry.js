@@ -1,9 +1,9 @@
 /* Accueil « long » : rangées définies dans src/data/rows.ts, chargées à la demande (2 rangées d'avance),
  * sans doublon excessif, avec « Tout voir » paginé (#/browse/:rowId). */
-import { infiniteList } from './infinite.js';
+import { infiniteList } from './infinite';
 import { applyRestore } from './router.js';
-import { closeHover } from './hover.js';
-import { filterAvailable } from './avail.js';
+import { closeHover } from './hover';
+import { filterAvailable } from './avail';
 import { filterDocsAvailable } from '../data/docsAvail';
 import { isReleasedItem, releasedParams, todayStr } from './dates';
 import { isKidProfile, kidMaxAge, kidSection } from '../data/auth';
@@ -12,16 +12,16 @@ import { getRegion } from '../data/prefs';
 import { keepVisible } from '../data/homeFilters';
 import { activeRows, Appearances, fillRow, passesQuality, pickSeed, rankTop, kidBase, makeCtx, DOCS_ROW_MAX, MIN_ITEMS, PROBES, ROW_MAX, rowById, TOP_COUNT } from '../data/rows';
 import { userStore } from '../data/userStore';
-import { listOf, register } from './catalog.js';
+import { listOf, register } from './catalog';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { row, section, topBar } from './fragments.js';
-import { loadServices } from './services.js';
+import { loadServices } from './services';
 import { state } from './state.js';
-import { observeTiles, posterCard, tileCard, topCard } from './tiles.js';
-import { esc } from './util.js';
+import { observeTiles, posterCard, tileCard, topCard } from './tiles';
+import { esc } from './util';
 import { addonCardHTML } from './addonCatalogPage.js';
-import { addonHomeRows, resolveAddonRow } from './addonRows.js';
+import { addonHomeRows, resolveAddonRow } from './addonRows';
 import { t as tr } from '../i18n';
 
 const AHEAD_PX = 700; // environ deux rangées d'avance

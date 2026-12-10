@@ -16,7 +16,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   ({ headerA } = await import('../src/ui/home.js'));
   ({ headerKids } = await import('../src/ui/kids.js'));
-  ({ syncTopbar, mainNavHTML } = await import('../src/ui/topnav.js'));
+  ({ syncTopbar, mainNavHTML } = await import('../src/ui/topnav'));
 });
 
 const $ =<T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -71,7 +71,7 @@ describe('barre du haut : liens', () => {
     expect(btn.textContent).toBe('Ce soir ?');
     expect(btn.getAttribute('aria-label')).toBe('Ce soir ? Choisir pour moi');
     expect(btn.nextElementSibling!.matches('[data-search]')).toBe(true);
-    const { topActionsHTML } = await import('../src/ui/topnav.js');
+    const { topActionsHTML } = await import('../src/ui/topnav');
     expect(topActionsHTML({ search: '<input>' })).not.toContain('nav-tonight');
   });
 

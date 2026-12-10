@@ -5,10 +5,10 @@ import * as api from '../../data/adminApi';
 import { fmtAgo, fmtDateTime, fmtInt, fmtMs, fmtPct, groupRows, purgeList, purgeView, serviceStatusLabel, STATUS_KEYS, summarize, toMs, upstreamRows } from '../../data/adminModel';
 import { UserApiError } from '../../data/userApi';
 import '../../styles/admin-platform.css';
-import { lineChart, simpleBar, stackedBar } from '../admin-charts.js';
-import { confirmDialog } from '../admin-dialog.js';
-import { esc } from '../util.js';
-import { admCard, adminErr, attempt, badge, empty, kpi, loaded, sectionHead, table } from './common.js';
+import { lineChart, simpleBar, stackedBar } from '../admin-charts';
+import { confirmDialog } from '../admin-dialog';
+import { esc } from '../util';
+import { admCard, adminErr, attempt, badge, empty, kpi, loaded, sectionHead, table } from './common';
 import { loadInto } from './view-state';
 import { t as tr, intlLocale } from '../../i18n';
 

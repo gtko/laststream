@@ -2,7 +2,7 @@
 // role="button" (un <button> ne peut pas en contenir un autre : le HTML fermerait la carte avant eux).
 // Boutons dans une carte role=button (axe nested-interactive) : compromis assumé, refonte en surcouche suivie dans une issue séparée.
 import { ICON } from './icons';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Bouton « ••• » (menu contextuel, géré par délégation dans ctxmenu.js). */

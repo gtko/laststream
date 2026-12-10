@@ -24,13 +24,13 @@ vi.mock('../src/data/imdbResolve', async (importOriginal) => {
   return { ...actual, resolveImdbId: vi.fn(() => Promise.resolve({ imdb: 'tt0944947', failed: false, tried: [] })) };
 });
 
-let preloadNextEpisode: typeof import('../src/ui/ficheSections.js').preloadNextEpisode;
+let preloadNextEpisode: typeof import('../src/ui/ficheSections').preloadNextEpisode;
 
 // Le module de fiche lit le DOM à l'import : la page (index.html) doit exister avant de le charger.
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
-  ({ preloadNextEpisode } = await import('../src/ui/ficheSections.js'));
+  ({ preloadNextEpisode } = await import('../src/ui/ficheSections'));
 });
 
 const req = (episode: number) => ({ type: 'tv' as const, id: '1399', name: 'Série', season: 1, episode, key: 'tv:1399' });

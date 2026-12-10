@@ -3,11 +3,11 @@
  * confirmDialog ; l'élévation (mot de passe) est gérée par adminApi.js. Les événements sont délégués au calque. */
 import * as api from '../../data/adminApi';
 import { fmtAgo, fmtDateTime, fmtDay, fmtInt } from '../../data/adminModel';
-import { confirmDialog, openLayer } from '../admin-dialog.js';
+import { confirmDialog, openLayer } from '../admin-dialog';
 import { toast } from '../dom.js';
 import { shareBase } from '../invites.js';
-import { esc } from '../util.js';
-import { adminErr, attempt, badge, empty, statusBadge } from './common.js';
+import { esc } from '../util';
+import { adminErr, attempt, badge, empty, statusBadge } from './common';
 import { t as tr } from '../../i18n';
 
 const TABS = [['overview', tr('Aperçu')], ['sessions', tr('Sessions')], ['invites', tr('Invitations')], ['activity', tr('Activité')]];

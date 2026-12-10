@@ -4,21 +4,6 @@
       "count": 4
     }
   },
-  "src/ui/addonFiche.js": {
-    "laststream/no-html-sink": {
-      "count": 7
-    }
-  },
-  "src/ui/admin-dialog.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
-  "src/ui/admin-palette.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/admin.js": {
     "laststream/no-html-sink": {
       "count": 5
@@ -29,19 +14,9 @@
       "count": 6
     }
   },
-  "src/ui/avatar-picker.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/avatar-studio.js": {
     "laststream/no-html-sink": {
       "count": 8
-    }
-  },
-  "src/ui/calendar.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/calendarPage.js": {
@@ -52,16 +27,6 @@
   "src/ui/collections.js": {
     "laststream/no-html-sink": {
       "count": 16
-    }
-  },
-  "src/ui/continue.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
-  "src/ui/credits.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/ctxmenu.js": {
@@ -94,57 +59,7 @@
       "count": 3
     }
   },
-  "src/ui/ficheSections.js": {
-    "laststream/no-html-sink": {
-      "count": 5
-    }
-  },
-  "src/ui/follows.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/foyer-join.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/friendLibrary.js": {
-    "laststream/no-html-sink": {
-      "count": 7
-    }
-  },
   "src/ui/friendNotes.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/guestchat.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/guestplayer.js": {
-    "laststream/no-html-sink": {
-      "count": 5
-    }
-  },
-  "src/ui/guestsubs.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
-  "src/ui/hero.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/heroVideo.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/hidden.js": {
     "laststream/no-html-sink": {
       "count": 1
     }
@@ -154,29 +69,14 @@
       "count": 8
     }
   },
-  "src/ui/homeprefs.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/household.js": {
     "laststream/no-html-sink": {
       "count": 3
     }
   },
-  "src/ui/hover.js": {
-    "laststream/no-html-sink": {
-      "count": 5
-    }
-  },
   "src/ui/hubs.js": {
     "laststream/no-html-sink": {
       "count": 1
-    }
-  },
-  "src/ui/infinite.js": {
-    "laststream/no-html-sink": {
-      "count": 3
     }
   },
   "src/ui/invites.js": {
@@ -189,19 +89,9 @@
       "count": 2
     }
   },
-  "src/ui/libshare.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/modal.js": {
     "laststream/no-html-sink": {
       "count": 1
-    }
-  },
-  "src/ui/model-combobox.js": {
-    "laststream/no-html-sink": {
-      "count": 2
     }
   },
   "src/ui/parties.js": {
@@ -234,29 +124,9 @@
       "count": 2
     }
   },
-  "src/ui/posters.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/preview.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
   "src/ui/profile-editor.js": {
     "laststream/no-html-sink": {
       "count": 6
-    }
-  },
-  "src/ui/providers.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/rate.js": {
-    "laststream/no-html-sink": {
-      "count": 4
     }
   },
   "src/ui/recs-ui.js": {
@@ -264,44 +134,14 @@
       "count": 2
     }
   },
-  "src/ui/referral-join.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/registry.js": {
     "laststream/no-html-sink": {
       "count": 3
     }
   },
-  "src/ui/reset-ui.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/rows.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/search.js": {
     "laststream/no-html-sink": {
       "count": 9
-    }
-  },
-  "src/ui/server-setup.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/services.js": {
-    "laststream/no-html-sink": {
-      "count": 10
-    }
-  },
-  "src/ui/settings-nav.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/settings-sources.js": {
@@ -324,22 +164,12 @@
       "count": 6
     }
   },
-  "src/ui/sharedList.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
   "src/ui/shows.js": {
     "laststream/no-html-sink": {
       "count": 18
     }
   },
   "src/ui/socialCard.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
-  "src/ui/socialConvDom.js": {
     "laststream/no-html-sink": {
       "count": 2
     }
@@ -364,24 +194,9 @@
       "count": 2
     }
   },
-  "src/ui/tiles.js": {
-    "laststream/no-html-sink": {
-      "count": 4
-    }
-  },
   "src/ui/tv.js": {
     "laststream/no-html-sink": {
       "count": 9
-    }
-  },
-  "src/ui/tvPanels.js": {
-    "laststream/no-html-sink": {
-      "count": 4
-    }
-  },
-  "src/ui/watched.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   }
 }

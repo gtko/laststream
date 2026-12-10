@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { looksLikeDescription, normTitle, rankResults, titleMatch } from '../src/ui/searchRank.js';
+import { looksLikeDescription, normTitle, rankResults, titleMatch } from '../src/ui/searchRank';
 
 const TODAY = '2026-10-18';
 const movie = (id: number, title: string, extra: Record<string, unknown> = {}) => ({

@@ -12,7 +12,7 @@ import { FAST_SOURCES, type FastSource, hiddenTvSources, setTvSourceShown } from
 import { addList, BOX_CHANGED, getLists, refreshAll, removeList, updateList } from '../data/tvSources';
 import { isMainProfile, isServerMode } from '../data/auth';
 import { detailEl as detailNode } from './dom.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 const detailEl = detailNode as HTMLElement;

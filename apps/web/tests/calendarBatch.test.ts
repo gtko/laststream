@@ -13,7 +13,7 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
-let cal: typeof import('../src/ui/calendar.js');
+let cal: typeof import('../src/ui/calendar');
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
@@ -30,7 +30,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
   await import('../src/ui/ctxmenu.js');
-  cal = await import('../src/ui/calendar.js');
+  cal = await import('../src/ui/calendar');
 });
 
 beforeEach(() => {
@@ -69,7 +69,7 @@ describe('fetchCalendarBatch', () => {
   it('route présente : ses événements sont renvoyés', async () => {
     vi.resetModules();
     batchStatus = 200;
-    const fresh = await import('../src/ui/calendar.js');
+    const fresh = await import('../src/ui/calendar');
     const events = await fresh.fetchCalendarBatch([{ type: 'tv', id: 1 }], '2026-10-01', '2026-10-31');
     expect(events).toEqual([expect.objectContaining({ key: 'tv:1', date: '2026-10-05' })]);
     expect(batchCalls).toHaveLength(1);

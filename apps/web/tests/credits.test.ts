@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { avatarCredits, LICENSE_URL } from '../src/data/avatars';
-import { creditsHTML, creditsLinkHTML } from '../src/ui/credits.js';
+import { creditsHTML, creditsLinkHTML } from '../src/ui/credits';
 
 const dialog = () => document.querySelector('.cr-layer [role="dialog"]') as HTMLElement | null;
 const key = (el: Element, k: string, shiftKey = false) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, shiftKey, bubbles: true, cancelable: true }));
@@ -95,8 +95,8 @@ describe('modale Crédits', () => {
   it('même source que le repli du sélecteur d’avatars (une seule fonction de rendu)', () => {
     mount().click();
     expect(dialog()!.querySelector('.cr-body')!.innerHTML).toContain(creditsHTML());
-    const picker = fs.readFileSync(path.resolve(__dirname, '../src/ui/avatar-picker.js'), 'utf8');
-    expect(picker).toContain("from './credits.js'");
+    const picker = fs.readFileSync(path.resolve(__dirname, '../src/ui/avatar-picker.ts'), 'utf8');
+    expect(picker).toContain("from './credits'");
     expect(picker).not.toContain('avatarCredits');
   });
 });

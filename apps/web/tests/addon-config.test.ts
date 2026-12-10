@@ -1,12 +1,12 @@
 // Configuration d'un addon dans l'app : fonctions pures et fenêtres (avertissement, puis page dans une iframe).
 import fs from 'node:fs';
 import path from 'node:path';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 // Le DOM de l'app doit exister avant l'import des modules d'interface (dom.js lit #modal à l'import).
 const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-const { canEmbed, extractInstallLink, openAddonConfig } = await import('../src/ui/addonConfig.js');
+const { canEmbed, extractInstallLink, openAddonConfig } = await import('../src/ui/addonConfig');
 const settle = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const SECRET = 'KEYSECRET1234567';
 const PAGE = `https://addon.example/${SECRET}/configure`;
@@ -45,8 +45,8 @@ describe('canEmbed', () => {
 });
 
 describe('fenêtres de configuration', () => {
-  let openOutside: ReturnType<typeof vi.fn>;
-  let onApply: ReturnType<typeof vi.fn>;
+  let openOutside: Mock<(url: string) => Promise<undefined>>;
+  let onApply: Mock<(link: string) => Promise<{ status?: string; error?: string } | undefined>>;
   const clip = { readText: vi.fn(async () => LINK) };
 
   beforeAll(() => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { quoteOf, renderMarkdown } from '../src/ui/forumMarkdown.js';
+import { quoteOf, renderMarkdown } from '../src/ui/forumMarkdown';
 
 /** Forum (LAST-1651) : le rendu Markdown construit des nœuds DOM, sans jamais interpréter de HTML venu d'un membre. */
 const html = (src: string): string => (renderMarkdown(src) as HTMLElement).innerHTML;

@@ -1,7 +1,7 @@
 // Panneau « Chaînes » : puces, recherche, favoris par profil, fenêtre de rendu ; panneau des pistes ; clavier.
 import { describe, expect, it, vi } from 'vitest';
 import { centerScroll, chipList, favStorageKey, filterChannels, toggleId, windowRange } from '../src/data/tvChannelList';
-import { tracksModel, trackRow } from '../src/ui/tvControls.js';
+import { tracksModel, trackRow } from '../src/ui/tvControls';
 
 const ch = (id: string, name: string, extra: Record<string, unknown> = {}) => ({ id, name, ...extra });
 const list = [
@@ -91,7 +91,7 @@ describe('pistes : libellés lisibles', () => {
 
 describe('panneaux dans le DOM', () => {
   it('liste fenêtrée, filtre, favori et choix au clavier', async () => {
-    const { mountChannelsPanel, renderTracksPanel, tracksKey } = await import('../src/ui/tvPanels.js');
+    const { mountChannelsPanel, renderTracksPanel, tracksKey } = await import('../src/ui/tvPanels');
     vi.stubGlobal('requestAnimationFrame', (f: () => void) => { f(); return 1; });
     const many = Array.from({ length: 400 }, (_, i) => ch('c' + i, 'Chaîne ' + i, { num: i + 1, cat: i % 2 ? 'Sport' : 'Cinéma' }));
     const favs: string[] = [];

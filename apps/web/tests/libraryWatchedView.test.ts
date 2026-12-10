@@ -51,7 +51,7 @@ function mockFetch(url: string, init?: RequestInit): Response {
 }
 
 let userStoreMod: typeof import('../src/data/userStore');
-let libraryMod: typeof import('../src/ui/library.js');
+let libraryMod: typeof import('../src/ui/library');
 let stateMod: typeof import('../src/ui/state.js');
 
 const grid = (): HTMLElement => document.getElementById('lib-grid') as HTMLElement;
@@ -65,7 +65,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
   // Importé après le faux fetch et le DOM : library.js lit #detail au chargement.
-  libraryMod = await import('../src/ui/library.js');
+  libraryMod = await import('../src/ui/library');
   stateMod = await import('../src/ui/state.js');
   userStoreMod = await import('../src/data/userStore');
   const { ServerUserStore } = await import('../src/data/serverUserStore');

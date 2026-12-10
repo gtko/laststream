@@ -3,14 +3,14 @@
  * Les deux premières pages sont classées ensemble ; chaque section n'affiche d'abord que ses premiers résultats (searchPaging.js),
  * un bouton « Charger plus » par section affiche le lot suivant et va chercher les pages suivantes au besoin.
  * Profil enfant : genres jeunesse uniquement, pas de personnalités. */
-import { stopInfinite } from './infinite.js';
+import { stopInfinite } from './infinite';
 import { applyRestore } from './router.js';
-import { filterAvailable } from './avail.js';
+import { filterAvailable } from './avail';
 import { todayStr } from './dates';
 import { auth, canAdmin, isKidProfile, isServerMode, kidSection } from '../data/auth';
 import { kidGenreOk } from '../data/kid';
 import { postLt, tmdb } from '../data/lt';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { IMG } from './constants.js';
 import { detailEl, modal, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
@@ -18,18 +18,18 @@ import { brand } from './fragments.js';
 import { tabbar } from './home.js';
 import { ICON } from './icons';
 import { state } from './state.js';
-import { observeTiles, posterCard } from './tiles.js';
-import { mainNavHTML, topActionsHTML } from './topnav.js';
-import { esc } from './util.js';
-import { kindOf, looksLikeDescription, rankResults, resultKey, splitBanned, titleMatch } from './searchRank.js';
-import { MAX_PAGES_PER_CLICK, hasMore, moreLabel, needsMore, sectionLimit } from './searchPaging.js';
+import { observeTiles, posterCard } from './tiles';
+import { mainNavHTML, topActionsHTML } from './topnav';
+import { esc } from './util';
+import { kindOf, looksLikeDescription, rankResults, resultKey, splitBanned, titleMatch } from './searchRank';
+import { MAX_PAGES_PER_CLICK, hasMore, moreLabel, needsMore, sectionLimit } from './searchPaging';
 import { homeFacts, isBannedGenre } from '../data/homeFilters';
 import { getLocale, t as tr, tn } from '../i18n';
 import { dialogClock, looksLikeQuote } from '@laststream/protocol/dialog';
 import { playAt } from '../data/watchWith';
 import { playBest } from '../player/sessionLoader';
 import { supports } from './registry.js';
-import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio.js';
+import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio';
 import { colsSlotHTML, paintExplore } from './searchExplore';
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;
