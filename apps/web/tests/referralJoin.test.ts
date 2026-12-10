@@ -3,7 +3,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { clearSession } from '../src/data/session';
-import { expiryText } from '../src/ui/referral-join.js';
+import { expiryText } from '../src/ui/referral-join';
 
 const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms));
 /** Attend une condition : l'inscription enchaîne plusieurs appels réseau. */

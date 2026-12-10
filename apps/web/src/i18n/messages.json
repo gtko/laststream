@@ -267,7 +267,7 @@
   "src/sources/badges.ts"
  ],
  "8 caractères minimum, une phrase de préférence": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "8 et plus": [
   "src/ui/discover.js"
@@ -366,7 +366,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "<strong>Offert par {handle}</strong>": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "<strong>Profil enfant</strong>": [
   "src/ui/profile-editor.js"
@@ -379,7 +379,7 @@
   "src/ui/stats.js"
  ],
  "<strong>{handle}</strong> t’offre un de ses billets": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "<strong>{invitesUsed} utilisée(s)</strong> sur un quota de {inviteQuota}": [
   "src/ui/admin/account-drawer.js"
@@ -397,7 +397,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "<strong>À ton tour : 2 billets</strong>": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "> **{v}** a écrit :\n{quoted}": [
   "src/ui/forumMarkdown.ts"
@@ -406,7 +406,7 @@
   "src/sources/badges.ts"
  ],
  "ADMIS · UNE PLACE": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "API Worker": [
   "src/data/adminModel.ts"
@@ -1043,7 +1043,7 @@
   "src/ui/socialProfileModel.ts"
  ],
  "Ami ajouté dès ton arrivée": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ami, groupe ou Nom#TAG": [
   "src/ui/shareDialog.js"
@@ -2132,10 +2132,10 @@
   "src/data/avatars.ts"
  ],
  "BILLET N° {number}": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "BILLET N° {number} · ADMIS": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Baisser le volume": [
   "src/remote/phoneView.ts"
@@ -2253,7 +2253,7 @@
  ],
  "Bienvenue": [
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Bienvenue chez toi, {shown}": [
   "src/ui/foyer-join.js"
@@ -2271,7 +2271,7 @@
   "src/ui/invites.js"
  ],
  "Billet de parrainage": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Billet non enregistré : réessaie": [
   "src/ui/invites.js"
@@ -2525,13 +2525,13 @@
   "src/remote/phone.ts"
  ],
  "Ce billet a déjà été utilisé : chaque billet ouvre un seul compte.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ce billet a expiré. Demande à la personne qui t’invite un nouveau billet.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ce billet a été annulé. Demande un nouveau lien à la personne qui t’invite.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ce billet a été révoqué par l’administrateur : il ne peut plus être régénéré.": [
   "src/ui/invites.js"
@@ -2625,7 +2625,7 @@
   "src/ui/parties.js"
  ],
  "Ce lien ne correspond à aucun billet. Vérifie-le, ou demande un nouveau lien.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ce lien ne correspond à aucune invitation. Vérifie qu’il est complet, ou demande un nouveau lien à {who}.": [
   "src/ui/foyer-join.js"
@@ -3497,7 +3497,7 @@
  ],
  "Choisis un mot de passe": [
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Choisis un niveau.": [
   "src/ui/admin/system.ts"
@@ -4288,7 +4288,7 @@
  ],
  "Correct": [
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Corriger la vitesse (PAL)": [
   "src/player/panels.ts"
@@ -4387,7 +4387,7 @@
   "src/ui/foyer-join.js"
  ],
  "Création de ton compte…": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Création du clip… {v} %": [
   "src/player/clipView.ts"
@@ -4420,7 +4420,7 @@
   "src/ui/foyer-join.js"
  ],
  "Crée ton compte": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Créer": [
   "src/ui/homeAdd.ts"
@@ -4451,7 +4451,7 @@
  ],
  "Créer mon compte": [
   "src/ui/auth-ui.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Créer un clip": [
   "src/player/clipView.ts"
@@ -4832,7 +4832,7 @@
   "src/ui/tvHub.js"
  ],
  "Devenir ami avec {who} dès mon arrivée": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Difficile": [
   "src/ui/words.js"
@@ -5232,7 +5232,7 @@
   "src/ui/discover.js"
  ],
  "Découvrir l’accueil": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Découvrir l’offre": [
   "src/ui/cloud-promo.js"
@@ -5998,7 +5998,7 @@
  "Excellent": [
   "src/data/ratingSummary.ts",
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Exclure": [
   "src/ui/forum.js",
@@ -6101,7 +6101,7 @@
  ],
  "Faible": [
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Faire défiler vers la droite": [
   "src/ui/rows.ts"
@@ -6974,7 +6974,7 @@
   "src/ui/model-combobox.ts"
  ],
  "Identifiant pour tes amis :": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Identifiants de tes applications Trakt et Simkl. Sans eux, la carte du service reste masquée dans les réglages des profils.": [
   "src/ui/admin/services.js"
@@ -7564,7 +7564,7 @@
   "src/ui/invites.js"
  ],
  "Invite tes proches depuis Parrainage": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Inviter": [
   "src/ui/ensembleSide.ts",
@@ -7616,7 +7616,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Invité·e par {handle}": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ion": [
   "src/data/avatars.ts"
@@ -7788,7 +7788,7 @@
  ],
  "J’ai déjà un compte": [
   "src/ui/auth-ui.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "J’ai payé, vérifier": [
   "src/ui/subscribe-ui.js"
@@ -10364,12 +10364,12 @@
   "src/ui/admin-dialog.ts",
   "src/ui/auth-ui.js",
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js",
+  "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
   "src/ui/tv.js"
  ],
  "Mot de passe : 8 caractères minimum.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Mot de passe : {PWD_MIN} caractères minimum.": [
   "src/ui/foyer-join.js"
@@ -10528,7 +10528,7 @@
   "src/ui/addonCatalogPage.js"
  ],
  "Nom : 3 à 32 caractères (a-z, 0-9, _ . -).": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Nom : 3 à 32 caractères (a-z, 0-9, _ . -). Mot de passe : 8 caractères minimum.": [
   "src/ui/auth-ui.js"
@@ -10547,7 +10547,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Nom de profil": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Nom du groupe": [
   "src/ui/socialConvList.ts",
@@ -12439,7 +12439,7 @@
   "src/ui/pick.js"
  ],
  "RANG G": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "REMUX · copie intégrale du Blu-ray, qualité maximale": [
   "src/sources/badges.ts"
@@ -13159,7 +13159,7 @@
   "src/ui/migration.js",
   "src/ui/pickSwipe.js",
   "src/ui/profile-editor.js",
-  "src/ui/referral-join.js",
+  "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
   "src/ui/socialConvThread.js",
@@ -13887,7 +13887,7 @@
   "src/ui/words.js"
  ],
  "SALLE ∞": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Sa bibliothèque, sa progression et ses réglages seront effacés. C'est définitif.": [
   "src/ui/profile-editor.js"
@@ -14341,7 +14341,7 @@
   "src/ui/addonCatalogSettings.ts"
  ],
  "Ses coups de cœur, rien que pour toi": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ses notes": [
   "src/ui/socialCard.js"
@@ -14489,7 +14489,7 @@
  ],
  "Solide": [
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Sombre": [
   "src/ui/avatar-studio.js"
@@ -14995,7 +14995,7 @@
   "src/player/appDownload.ts"
  ],
  "Sur invitation uniquement": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Sur la couleur du profil": [
   "src/ui/avatar-studio.js"
@@ -15130,7 +15130,7 @@
   "src/ui/search.js"
  ],
  "SÉANCE QUAND TU VEUX": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Séance": [
   "src/ui/forum.js"
@@ -15338,7 +15338,7 @@
   "src/ui/rate.ts"
  ],
  "Ta place est réservée.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ta plus grosse session": [
   "src/ui/retro.js"
@@ -15774,7 +15774,7 @@
   "src/ui/admin/platform.js"
  ],
  "Toi": [
-  "src/ui/referral-join.js",
+  "src/ui/referral-join.ts",
   "src/ui/sharedList.js",
   "src/ui/socialConvDom.ts",
   "src/ui/socialConvModel.ts",
@@ -15830,7 +15830,7 @@
   "src/ui/partyjoin.js"
  ],
  "Ton billet est validé": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ton carnet est vide pour l’instant.": [
   "src/ui/words.js"
@@ -15857,7 +15857,7 @@
   "src/downloads/viewModel.ts"
  ],
  "Ton compte est prêt. Ton identifiant ami :": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ton compte n’a aucune clé enregistrée.": [
   "src/ui/admin/common.ts"
@@ -15930,7 +15930,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Ton propre compte, ton foyer, et des billets à offrir à ton tour.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ton propre lastAddon : par exemple http://192.168.1.20:7000 sur le réseau local, ou une adresse https.": [
   "src/ui/settings.js"
@@ -16405,7 +16405,7 @@
   "src/player/ui.ts"
  ],
  "Tu es dans la salle, {name}": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Tu es le propriétaire de « {name} ». En partant, la propriété passe au plus ancien membre du groupe.": [
   "src/ui/socialConvThread.js"
@@ -16846,7 +16846,7 @@
   "src/data/socialText.ts",
   "src/ui/admin/common.ts",
   "src/ui/auth-ui.js",
-  "src/ui/referral-join.js",
+  "src/ui/referral-join.ts",
   "src/ui/reset-ui.ts",
   "src/ui/socialFmt.ts"
  ],
@@ -16968,7 +16968,7 @@
   "src/ui/admin/users.js"
  ],
  "VALIDÉ · BIENVENUE": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "VF": [
   "src/ui/vfWatch.ts"
@@ -17001,7 +17001,7 @@
   "src/ui/auth-ui.js"
  ],
  "Valider mon billet": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Validité du lien": [
   "src/ui/household.js"
@@ -18397,10 +18397,10 @@
   "src/ui/downloads.js"
  ],
  "ton ami": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "ton parrain": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "toucher pour répondre": [
   "src/player/messageBubble.ts"
@@ -19376,7 +19376,7 @@
   "src/sources/rank.ts"
  ],
  "· billet valable jusqu’au {left}": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "· de {pos} à {end}": [
   "src/ui/shareModel.ts"

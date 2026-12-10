@@ -7,6 +7,25 @@ import { safeImageUrl } from '../data/imageUrl';
 import { avatarAttrs, hydrateAvatars } from './avatar-art';
 import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
+import type { Json } from '../data/lt';
+
+/** Saisie envoyée à la création du compte. */
+type AccountInput = { username: string; password: string; autoFriend: boolean };
+/** Options de mountReferral. */
+type ReferralOpts = {
+  ticket: unknown;
+  create: (v: AccountInput) => Promise<unknown>;
+  message?: (err: unknown) => string;
+  onGone: (reason: string) => void;
+  onEnter: () => void;
+};
+type Ticket = ReturnType<typeof normalizeTicket>;
+type TicketPick = Ticket['picks'][number];
+type Ctx = {
+  root: HTMLElement; ticket: Ticket; create: ReferralOpts['create']; message: (err: unknown) => string;
+  onGone: ReferralOpts['onGone']; onEnter: ReferralOpts['onEnter']; busy: boolean; seq: number;
+};
+const q = <T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
 
 /** Couleur de repli des avatars (le billet ne transmet pas la couleur du parrain). */
 const AVATAR_COLOR = '#ff5a36';
@@ -23,7 +42,7 @@ const NAME_RE = /^[a-z0-9_.-]+$/;
  * Codes qui signifient « ce billet ne sert plus » : retour à la saisie du code, avec la raison affichée (raison '' = générique).
  * Les codes `invite_*` sont ceux du serveur ; les noms courts restent acceptés.
  */
-const GONE_REASON = new Map([
+const GONE_REASON = new Map<unknown, string>([
   ['invite_expired', 'expired'], ['expired', 'expired'],
   ['invite_used', 'used'], ['used', 'used'],
   ['invite_revoked', 'revoked'], ['revoked', 'revoked'],
@@ -31,20 +50,20 @@ const GONE_REASON = new Map([
 ]);
 const STRENGTH = [tr('Choisis un mot de passe'), tr('Faible'), tr('Correct'), tr('Solide'), tr('Excellent')];
 
-function icon(size, body, cls = '') {
+function icon(size: number, body: string, cls = '') {
   return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + '</svg>';
 }
 const ARROW = icon(18, '<path d="M5 12h14M13 6l6 6-6 6"></path>', 'rf-arrow');
 const TICKET_BODY = '<path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"></path><path d="M14 5v14" stroke-dasharray="2 3"></path>';
 const LOGO = '<svg class="rf-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#ff5a36"></rect><path d="M11 8.5 L24 16 L11 23.5Z" fill="#0c0b11"></path><rect x="8" y="12.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="15.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="18.2" width="18" height="1.6" fill="#ff5a36"></rect></svg>';
 
-const str = (v) => (typeof v === 'string' ? v : '');
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 /** Texte limité à `n` caractères (points de code entiers, pas d'unités UTF-16 coupées). */
-const clip = (s, n) => Array.from(str(s)).slice(0, n).join('');
-const initialOf = (name) => (Array.from(str(name).trim())[0] || '?').toUpperCase();
+const clip = (s: unknown, n: number) => Array.from(str(s)).slice(0, n).join('');
+const initialOf = (name: unknown) => (Array.from(str(name).trim())[0] || '?').toUpperCase();
 
 /** Copie des raisons d'un billet qui ne vaut plus, affichée à l'écran de saisie du code. Vide si la raison est inconnue. */
-export function referralReasonText(reason) {
+export function referralReasonText(reason: string) {
   switch (reason) {
     case 'expired': return tr('Ce billet a expiré. Demande à la personne qui t’invite un nouveau billet.');
     case 'used': return tr('Ce billet a déjà été utilisé : chaque billet ouvre un seul compte.');
@@ -55,7 +74,7 @@ export function referralReasonText(reason) {
 }
 
 /** Identifiant public du parrain : `Nom#TAG` (le serveur l'envoie tel quel, ou null). Sans handle : aperçu `Nom#····`. */
-function inviterHandle(inv) {
+function inviterHandle(inv: Json) {
   const name = clip(inv && inv.name, NAME_TEXT_MAX);
   const h = inv && typeof inv.handle === 'string' ? inv.handle : '';
   if (h.includes('#')) return clip(h, 80);
@@ -64,12 +83,12 @@ function inviterHandle(inv) {
 }
 
 /** Aperçu du handle pendant la saisie : `Nom#····` tant que le serveur n'a pas attribué le vrai tag. */
-function previewHandle(name) {
+function previewHandle(name: unknown) {
   return (clip(str(name).trim().replace(/\s+/g, ''), NAME_MAX) || tr('Toi')) + '#····';
 }
 
 /** Instant en millisecondes : chaîne ISO, ou nombre (chaîne numérique aussi ; moins de 1e11 = secondes). NaN si illisible. */
-function toEpochMs(v) {
+function toEpochMs(v: unknown): number {
   if (v === null || v === undefined || v === '') return NaN;
   if (typeof v === 'number') return v < 1e11 ? v * 1000 : v;
   if (typeof v === 'string' && /^\d+(\.\d+)?$/.test(v.trim())) return toEpochMs(Number(v.trim()));
@@ -77,14 +96,14 @@ function toEpochMs(v) {
 }
 
 /** Date d'échéance lisible (« 3 nov. »), ou '' si elle est absente ou illisible. */
-export function expiryText(v) {
+export function expiryText(v: unknown) {
   const ms = toEpochMs(v);
   if (!Number.isFinite(ms)) return '';
   return new Date(ms).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' });
 }
 
 /** Score du mot de passe (0 à 4) : longueur, mélange de types, signes. Indicatif, comme dans la maquette. */
-function strengthScore(p) {
+function strengthScore(p: string) {
   if (!p) return 0;
   let score = 0;
   if (p.length >= 8) score++;
@@ -95,39 +114,39 @@ function strengthScore(p) {
 }
 
 /** Données du billet telles que les écrans les lisent : tout passe ici, rien n'est lu brut ailleurs. */
-function normalizeTicket(t) {
-  const c = t && typeof t === 'object' ? t : {};
-  const inv = c.inviter && typeof c.inviter === 'object' ? c.inviter : {};
+function normalizeTicket(t: unknown) {
+  const c: Json = t && typeof t === 'object' ? t : {};
+  const inv: Json = c.inviter && typeof c.inviter === 'object' ? c.inviter : {};
   const num = Number(c.number);
   return {
     name: clip(inv.name, NAME_TEXT_MAX),
     handle: inviterHandle(inv),
     avatar: typeof inv.avatar === 'string' ? inv.avatar : null,
     message: clip(c.message, MESSAGE_MAX),
-    picks: (Array.isArray(c.picks) ? c.picks : []).filter((p) => p && typeof p === 'object').slice(0, PICKS_MAX).map((p) => ({
+    picks: (Array.isArray(c.picks) ? c.picks as Json[] : []).filter((p) => p && typeof p === 'object').slice(0, PICKS_MAX).map((p) => ({
       name: clip(p.name, 120), poster: safeImageUrl(p.poster), background: safeImageUrl(p.background),
     })),
     number: Number.isInteger(num) && num >= 0 ? String(num).padStart(4, '0') : '····',
-    expiresAt: c.expiresAt,
+    expiresAt: c.expiresAt as unknown,
   };
 }
 
 const wordmark = () => '<span class="rf-wordmark">' + LOGO + '<span>last<span class="rf-accent">stream</span></span></span>';
 
 /** Avatar du parrain (ou de l'utilisateur) : même rendu que les profils, initiale sur la couleur de repli. */
-function avatarHTML(name, avatar, cls) {
+function avatarHTML(name: string, avatar: string | null, cls: string) {
   return '<span class="rf-av ' + cls + '"' + avatarAttrs(avatar || null, AVATAR_COLOR) + ' aria-hidden="true">' + esc(initialOf(name)) + '</span>';
 }
 
 /** Fond de l'écran : la première image https du billet (fond, puis affiche), sinon le dégradé de la page. */
-function backdropHTML(picks, cls) {
-  const src = (picks.find((p) => p.background) || {}).background || (picks.find((p) => p.poster) || {}).poster || '';
+function backdropHTML(picks: TicketPick[], cls: string) {
+  const src = picks.find((p) => p.background)?.background || picks.find((p) => p.poster)?.poster || '';
   return '<div class="rf-backdrop ' + cls + '" aria-hidden="true">' +
     (src ? '<img class="rf-backdrop-img" src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-rf-img="backdrop">' : '') + '</div>';
 }
 
 /** Trois affiches en éventail. Sans adresse https, la carte affiche le titre sur un dégradé. */
-function fanHTML(picks) {
+function fanHTML(picks: TicketPick[]) {
   const slots = ['rf-fan-a', 'rf-fan-b', 'rf-fan-c'];
   return picks.map((p, i) => '<figure class="rf-poster ' + slots[i] + (p.poster ? '' : ' rf-poster--plain') + '">' +
     (p.poster
@@ -147,7 +166,7 @@ function dustHTML() {
 }
 
 /** Face du billet d'arrivée : admis, numéro, invité par, rang et séance. */
-function ticketFace(c) {
+function ticketFace(c: Ticket) {
   return '<div class="rf-ticket-top"><span>' + tr('ADMIS · UNE PLACE') + '</span><span>N° ' + esc(c.number) + '</span></div>' +
     '<div class="rf-ticket-mid"><span class="rf-logo-big">last<span>stream</span></span>' +
     '<span class="rf-ticket-by">' + tr('Invité·e par {handle}', { handle: esc(c.handle) }) + '</span></div>' +
@@ -156,21 +175,21 @@ function ticketFace(c) {
 }
 
 /** Remplace le contenu de l'écran, pose le focus sur le titre et branche les actions. Un résultat d'API arrivé après coup est ignoré. */
-function paint(ctx, html, bind) {
+function paint(ctx: Ctx, html: string, bind?: (page: HTMLElement) => void) {
   ctx.seq += 1;
-  ctx.root.innerHTML = html;
-  const page = ctx.root.querySelector('.rf-page');
+  ctx.root.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- textes du serveur échappés par esc()
+  const page = ctx.root.querySelector<HTMLElement>('.rf-page');
   if (page) {
     // Image qui ne charge pas : affiche repli (dégradé + titre) ou retire le fond. Les erreurs d'image ne remontent pas, d'où la capture.
     page.addEventListener('error', onImgError, true);
     if (bind) bind(page);
   }
-  const title = ctx.root.querySelector('#rf-title');
+  const title = ctx.root.querySelector<HTMLElement>('#rf-title');
   if (title) title.focus({ preventScroll: true });
   hydrateAvatars(ctx.root).catch(() => undefined);
 }
 
-function onImgError(ev) {
+function onImgError(ev: Event) {
   const img = ev.target;
   if (!(img instanceof HTMLImageElement)) return;
   if (img.dataset.rfImg === 'poster') {
@@ -183,7 +202,7 @@ function onImgError(ev) {
 }
 
 /** Écran 1 « Ta place est réservée » : rideaux, billet 3D, mot du parrain, éventail d'affiches, « Créer mon compte ». */
-function showArrival(ctx) {
+function showArrival(ctx: Ctx) {
   const c = ctx.ticket;
   const left = expiryText(c.expiresAt);
   const html = '<section class="rf-page rf-page--arrival" aria-label="' + tr('Billet de parrainage') + '">' +
@@ -214,12 +233,12 @@ function showArrival(ctx) {
     '<div class="rf-curtain rf-curtain--l" aria-hidden="true"></div><div class="rf-curtain rf-curtain--r" aria-hidden="true"></div>' +
   '</section>';
   paint(ctx, html, (page) => {
-    page.querySelector('[data-rf-create]').addEventListener('click', () => showAccount(ctx));
+    q(page, '[data-rf-create]').addEventListener('click', () => showAccount(ctx));
   });
 }
 
 /** Écran 2 « Crée ton compte » : billet en miniature, nom de profil avec aperçu du handle, mot de passe avec jauge, case ami. */
-function showAccount(ctx) {
+function showAccount(ctx: Ctx) {
   const c = ctx.ticket;
   const who = c.name || tr('ton parrain');
   const html = '<section class="rf-page rf-page--account" aria-label="' + tr('Créer mon compte') + '">' +
@@ -246,14 +265,14 @@ function showAccount(ctx) {
   paint(ctx, html, (page) => bindAccount(ctx, page));
 }
 
-function bindAccount(ctx, page) {
-  const form = page.querySelector('#rf-form');
-  const name = page.querySelector('#rf-name');
-  const pwd = page.querySelector('#rf-pwd');
-  page.querySelector('[data-rf-back]').addEventListener('click', () => { if (!ctx.busy) showArrival(ctx); });
+function bindAccount(ctx: Ctx, page: HTMLElement) {
+  const form = q(page, '#rf-form');
+  const name = q<HTMLInputElement>(page, '#rf-name');
+  const pwd = q<HTMLInputElement>(page, '#rf-pwd');
+  q(page, '[data-rf-back]').addEventListener('click', () => { if (!ctx.busy) showArrival(ctx); });
   name.addEventListener('input', () => {
-    page.querySelector('[data-rf-handle]').textContent = previewHandle(name.value);
-    page.querySelector('[data-rf-initial]').textContent = initialOf(name.value);
+    q(page, '[data-rf-handle]').textContent = previewHandle(name.value);
+    q(page, '[data-rf-initial]').textContent = initialOf(name.value);
   });
   pwd.addEventListener('input', () => paintStrength(page, pwd.value));
   form.addEventListener('submit', (ev) => {
@@ -263,22 +282,22 @@ function bindAccount(ctx, page) {
 }
 
 /** Jauge du mot de passe : segments, couleur du niveau (data-level sur le formulaire) et libellé qui ne change qu'au palier. */
-function paintStrength(page, value) {
+function paintStrength(page: HTMLElement, value: string) {
   const score = strengthScore(value);
-  page.querySelector('#rf-form').dataset.level = String(score);
+  q(page, '#rf-form').dataset.level = String(score);
   page.querySelectorAll('.rf-gauge span').forEach((s, i) => s.classList.toggle('is-on', i < score));
-  const label = page.querySelector('[data-rf-strength]');
+  const label = q(page, '[data-rf-strength]');
   if (label.dataset.level !== String(score)) {
     label.dataset.level = String(score);
-    label.textContent = STRENGTH[score];
+    label.textContent = STRENGTH[score] as string;
   }
 }
 
 /** Nom saisi, normalisé comme envoyé : sans espaces autour, en minuscules. */
-const normalizeName = (s) => str(s).trim().toLowerCase();
+const normalizeName = (s: unknown) => str(s).trim().toLowerCase();
 
 /** Erreur de saisie locale (avant tout envoi) : champ à reprendre et message. Les règles du serveur (`register`) restent la référence. */
-function validate(v) {
+function validate(v: AccountInput) {
   const len = Array.from(v.username).length;
   if (len < NAME_MIN || len > NAME_MAX || !NAME_RE.test(v.username)) {
     return { field: '#rf-name', text: tr('Nom : 3 à 32 caractères (a-z, 0-9, _ . -).') };
@@ -287,55 +306,55 @@ function validate(v) {
   return null;
 }
 
-function setMsg(page, text) {
-  const m = page.querySelector('#rf-msg');
+function setMsg(page: HTMLElement, text: string) {
+  const m = page.querySelector<HTMLElement>('#rf-msg');
   if (!m) return;
   m.textContent = text;
   m.hidden = !text;
 }
 
 /** Envoi en cours : bouton et retour figés (un retour d'écran pendant l'envoi laisserait un compte créé sans écran de suite). */
-function setBusy(page, busy) {
-  const btn = page.querySelector('[data-rf-submit]');
-  const back = page.querySelector('[data-rf-back]');
+function setBusy(page: HTMLElement, busy: boolean) {
+  const btn = page.querySelector<HTMLButtonElement>('[data-rf-submit]');
+  const back = page.querySelector<HTMLButtonElement>('[data-rf-back]');
   if (back) back.disabled = busy;
   if (!btn) return;
   btn.disabled = busy;
   btn.setAttribute('aria-busy', String(busy));
-  btn.querySelector('.rf-cta-label').textContent = busy ? tr('Création de ton compte…') : tr('Valider mon billet');
+  q(btn, '.rf-cta-label').textContent = busy ? tr('Création de ton compte…') : tr('Valider mon billet');
 }
 
 /** Envoi du formulaire : création du compte avec le billet (`create`), puis bienvenue, ou message / retour à la saisie du code. */
-async function submitAccount(ctx, page) {
+async function submitAccount(ctx: Ctx, page: HTMLElement) {
   if (ctx.busy) return;
   const v = {
-    username: normalizeName(page.querySelector('#rf-name').value),
-    password: page.querySelector('#rf-pwd').value,
-    autoFriend: page.querySelector('input[name="autoFriend"]').checked,
+    username: normalizeName(q<HTMLInputElement>(page, '#rf-name').value),
+    password: q<HTMLInputElement>(page, '#rf-pwd').value,
+    autoFriend: q<HTMLInputElement>(page, 'input[name="autoFriend"]').checked,
   };
   const bad = validate(v);
   setMsg(page, bad ? bad.text : '');
   if (bad) {
-    page.querySelector(bad.field).focus();
+    q(page, bad.field).focus();
     return;
   }
   const seq = ctx.seq;
   ctx.busy = true;
   setBusy(page, true);
-  let handle;
+  let handle: unknown;
   try {
     handle = await ctx.create(v);
   } catch (err) {
     ctx.busy = false;
     if (seq !== ctx.seq) return;
     setBusy(page, false);
-    const code = err && err.code;
+    const code = err && (err as { code?: unknown }).code;
     if (GONE_REASON.has(code)) {
-      ctx.onGone(GONE_REASON.get(code));
+      ctx.onGone(GONE_REASON.get(code) as string);
       return;
     }
     setMsg(page, ctx.message(err));
-    page.querySelector('[data-rf-submit]').focus();
+    q(page, '[data-rf-submit]').focus();
     return;
   }
   ctx.busy = false;
@@ -344,7 +363,7 @@ async function submitAccount(ctx, page) {
 }
 
 /** Écran 3 « Tu es dans la salle » : billet déchiré, identifiant ami, carte du parrain, teaser des 2 billets. */
-function showWelcome(ctx, who) {
+function showWelcome(ctx: Ctx, who: { name: string; autoFriend: boolean; handle: string }) {
   const c = ctx.ticket;
   const name = who.name || 'toi';
   const handle = who.handle || previewHandle(name);
@@ -364,7 +383,7 @@ function showWelcome(ctx, who) {
       '<button type="button" class="rf-cta rf-cta--block rf-up rf-d5" data-rf-enter><span>' + tr('Découvrir l’accueil') + '</span>' + ARROW + '</button>' +
     '</div></section>';
   paint(ctx, html, (page) => {
-    page.querySelector('[data-rf-enter]').addEventListener('click', () => ctx.onEnter());
+    q(page, '[data-rf-enter]').addEventListener('click', () => ctx.onEnter());
   });
 }
 
@@ -375,8 +394,8 @@ function showWelcome(ctx, who) {
  * - `message(err)` : texte d'une erreur de création ; `onGone(code)` : le billet ne vaut plus (code `expired`, `used`…, ou '') ;
  * - `onEnter()` : l'utilisateur quitte la bienvenue, l'app prend la main.
  */
-export function mountReferral(root, opts) {
-  const ctx = {
+export function mountReferral(root: HTMLElement, opts: ReferralOpts) {
+  const ctx: Ctx = {
     root,
     ticket: normalizeTicket(opts.ticket),
     create: opts.create,
