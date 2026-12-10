@@ -6,7 +6,7 @@ import * as store from '../data/socialStore';
 import { createWatchWithHandler, playAt } from '../data/watchWith';
 import { userStore } from '../data/userStore';
 import { posterPathOf } from '../data/serverUserStore';
-import { inviteToParty, openPartyLobby, openShareDialog } from './socialHooks.js';
+import { inviteToParty, openPartyLobby, openShareDialog } from './socialHooks';
 import { groupErrorMessage, reactionErrorMessage, sendErrorMessage } from './socialChat';
 import { openDialog } from './socialConvDialog';
 import { SVG, avatarEl, h, iconBtn, messageRow } from './socialConvDom';

@@ -13,7 +13,7 @@ import { availableBlocks } from './homeBlocks';
 import { mountAddPanel } from './homeAdd';
 import { detailEl as detailNode, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { esc } from './util';

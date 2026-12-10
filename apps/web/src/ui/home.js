@@ -6,7 +6,7 @@ import { renderFollowRow } from './calendar';
 import { starsText } from './rate';
 import { RECS_COUNT, HOME_ROW_COUNT, compactItems, excludeList, rawOf, readRecs, saveRecs, todayLocal } from '../data/recs';
 import { HERO_MAX, heroCarousel, initHero, prepareSingle, stopHero } from './hero';
-import { loadKidsHome, viewKids } from './kids.js';
+import { loadKidsHome, viewKids } from './kids';
 import { startRegistry, stopRegistry } from './registry.js';
 import { canAdmin, isKidProfile, isServerMode, refreshRemote } from '../data/auth';
 import { isConfigured, subscribe } from '../data/config';
@@ -18,10 +18,10 @@ import { keepVisible, onHomeChange } from '../data/homeFilters';
 import { isPlayerOpen } from '../player/sessionLoader';
 import { fillRow, ROW_PAGES_MAX, TOP_COUNT } from '../data/rows';
 import { getDetail, listOf, register, toItem } from './catalog';
-import { TABS } from './constants.js';
+import { TABS } from './constants';
 import { downloadsTabBadgeHTML } from './downloadBtn.js';
 import { app } from './dom.js';
-import { brand, row, section } from './fragments.js';
+import { brand, row, section } from './fragments';
 import { ICON } from './icons';
 import { renderLater, renderLibrary } from './library';
 import { keepRowState } from './rows';
@@ -46,7 +46,7 @@ import { channelsOn, onFlags } from '../data/flags';
 import { arrangeHome } from './homeBlocks';
 
 // Flag « youtube-twitch » lu après le premier affichage : les rangées des chaînes apparaissent ou disparaissent sans recharger.
-const mountChan = () => void import('./channels/homeRows.js').then((m) => m.mountChannelRows(), () => {});
+const mountChan = () => void import('./channels/homeRows').then((m) => m.mountChannelRows(), () => {});
 onFlags((f) => { if (!f.chaines) document.getElementById('chan-slot')?.replaceChildren(); else mountChan(); });
 
 /**
@@ -360,7 +360,7 @@ export function renderHome() {
   renderAI();
   if (!state.data.kids) renderFeatured();
   renderLive();
-  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial').then((m) => m.mountHomeEditorial(), () => {}); void import('./homeScenes').then((m) => m.mountHomeScenes(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
+  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial').then((m) => m.mountHomeEditorial(), () => {}); void import('./homeScenes').then((m) => m.mountHomeScenes(), () => {}); void import('./recapCard').then((m) => m.mountRecapCard(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
   observeTiles(app);
   setupPreviews();
   if (!state.data.kids) { mountRail(); mountHomeSocial(); syncContinueSocial(true); watchHeroSocial(() => (state.data && state.data.heroes) || []); } // social : rail d'amis et ligne du héros

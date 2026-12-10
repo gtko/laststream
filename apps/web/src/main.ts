@@ -55,7 +55,7 @@ import { parseRoute, showView } from './ui/router.js';
 import { startDlBadgeWatch } from './ui/dlBadgeWatch';
 import { startAndroidBack } from './ui/androidBack';
 import { startWebOsKeys } from './ui/webosKeys';
-import { ensureSocial, setSocialLoader, setSocialNotifier } from './ui/socialHooks.js';
+import { ensureSocial, setSocialLoader, setSocialNotifier } from './ui/socialHooks';
 import { shareCodeFrom } from './ui/shareModel';
 import { isPlayerOpen } from './player/sessionLoader';
 import { joinRouteOf } from './party/join';
@@ -64,7 +64,7 @@ import './ui/events.js';
 import './ui/scrollbars';
 import './ui/focusRing';
 // Mouvement (onde au clic, apparitions, transitions) : chargé à part, sans attendre, hors du budget du démarrage.
-void import('./ui/motion.js').catch(() => undefined);
+void import('./ui/motion').catch(() => undefined);
 import './ui/rows';
 import './ui/ctxmenu.js';
 import './ui/hover';
@@ -157,7 +157,7 @@ applyTheme(readTheme()); // après la synchronisation des préférences du profi
 if (/[?&]theme=lstheme1\./.test(location.search)) void import('./ui/themeLink').then((m) => m.receiveThemeLink());
 // Social (amis, discussions, partage, salon d'attente) : chargé quand l'accueil est affiché, ou au premier usage d'un de ses points d'entrée.
 setSocialNotifier(toast);
-setSocialLoader(() => import('./ui/socialBoot.js').then((m) => m.bootSocial()));
+setSocialLoader(() => import('./ui/socialBoot').then((m) => m.bootSocial()));
 // Pastille des téléchargements en cours (ODY-234) : abonnement permanent, qui démarre le gestionnaire dès le lancement (hors profil enfant).
 startDlBadgeWatch();
 startAndroidBack(); // bouton retour Android : couche, page précédente, puis arrière-plan (LAST-499)

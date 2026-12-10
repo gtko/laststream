@@ -2,7 +2,7 @@
  * S'affiche avant l'écran de connexion ; se résout quand l'utilisateur a terminé (ou abandonné). */
 import { passwordIssue, resetTokenFromLocation } from '../data/reset';
 import { passwordReset, UserApiError } from '../data/userApi';
-import { brand } from './fragments.js';
+import { brand } from './fragments';
 import { t } from '../i18n';
 
 export const resetToken = () => resetTokenFromLocation(location.search, location.hash, location.pathname);

@@ -10,7 +10,7 @@ import { deleteNote, getFriendNotes, updateNote } from '../data/socialV2Api';
 import { UserApiError } from '../data/userApi';
 import { playAt } from '../data/watchWith';
 import { ago, agoText, clock, episodeCode, posterBox, socialErrorMessage } from './socialFmt';
-import { launchPlayback } from './socialHooks.js';
+import { launchPlayback } from './socialHooks';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 

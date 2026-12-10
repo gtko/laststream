@@ -2,7 +2,7 @@
  * enregistrées dans le profil. Une tuile n'est jamais laissée vide si TMDB connaît le titre. */
 import { tmdb } from '../data/lt';
 import { userStore } from '../data/userStore';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { state } from './state.js';
 
 /** Titre dont on cherche l'affiche. */

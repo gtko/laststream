@@ -10,6 +10,15 @@ import { demoState } from '../demoBoot';
 import { userStore } from '../data/userStore';
 import { t as tr } from '../i18n';
 import { enablePush, pushAvailable, pushBlocked, pushOnHere, refreshPush } from '../data/push';
+import type { PushFailure } from '../data/push';
+import type { RetroResult } from '../data/retro';
+
+/** Module du récap (ui/retro.js), chargé à la demande. */
+type RetroModule = Omit<typeof import('./retro.js'), 'computeFor'> & { computeFor(year: number, month: number): Promise<RetroResult> };
+/** Récap calculé et module qui sait l'afficher. */
+type Recap = { r: RetroResult; m: RetroModule };
+/** Période d'un récap mensuel. */
+type Period = { year: number; month: number };
 
 /** Carte écartée (croix) : « AAAA-MM » du récap, par profil. */
 const SEEN_KEY = 'ls.recap.seen.';
@@ -25,37 +34,37 @@ const store = () => {
     return undefined;
   }
 };
-const get = (k) => {
+const get = (k: string) => {
   try { return store()?.getItem(k) ?? null; } catch { return null; }
 };
-const set = (k, v) => {
+const set = (k: string, v: string) => {
   try { store()?.setItem(k, v); } catch { /* stockage indisponible : la carte reviendra */ }
 };
 
 /** « 2026-11 » : clé d'un récap mensuel (et fin de l'adresse #/retro/2026-11). */
-export const recapKey = ({ year, month }) => year + '-' + String(month).padStart(2, '0');
+export const recapKey = ({ year, month }: Period) => year + '-' + String(month).padStart(2, '0');
 
 /** Compte connecté (l'historique est sur le serveur) ou démo, jamais un profil enfant. */
 const eligible = () => (isServerMode() || demoState.flags.on) && !isKidProfile();
 const profileId = () => userStore.currentProfile()?.id || '';
 
 /** Récap calculé par période et par profil, pour la session (la carte et la notification le partagent). */
-const cache = new Map();
-function recapOf(period) {
+const cache = new Map<string, Promise<Recap>>();
+function recapOf(period: Period): Promise<Recap> {
   const key = profileId() + '|' + recapKey(period);
   if (!cache.has(key)) {
     // Module absent : chargement en échec neutralisé par preloadReload (la page se recharge), l'import rend alors undefined.
-    const p = import('./retro.js').then((m) => {
+    const p = (import('./retro.js') as unknown as Promise<RetroModule>).then((m) => {
       if (!m) throw new Error('retro.js indisponible');
       return m.computeFor(period.year, period.month).then((r) => ({ r, m }));
     });
     p.catch(() => cache.delete(key));
     cache.set(key, p);
   }
-  return cache.get(key);
+  return cache.get(key) as Promise<Recap>;
 }
 
-let timer = 0;
+let timer: ReturnType<typeof setInterval> | 0 = 0;
 
 /** Accueil affiché : pose la carte si c'est le moment, et arme la vérification de la notification. */
 export function mountRecapCard() {
@@ -89,7 +98,7 @@ export function mountRecapCard() {
     slot.querySelector('[data-recap-notify]')?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      void askPermission(/** @type {HTMLButtonElement} */ (e.currentTarget));
+      void askPermission(e.currentTarget as HTMLButtonElement);
     });
   }, () => slot.remove());
 }
@@ -97,9 +106,9 @@ export function mountRecapCard() {
 /**
  * Bouton « Me prévenir chaque mois » : appareil pas encore abonné aux notifications push pour ce profil (navigateur ou app
  * Android), ou à défaut navigateur qui sait notifier localement et à qui la question n'a pas été posée.
- * @param {boolean} push l'appareil a une voie de push vers ce serveur
+ * `push` : l'appareil a une voie de push vers ce serveur.
  */
-function notifyOffer(push) {
+function notifyOffer(push: boolean) {
   if (push) return !pushOnHere(profileId()) && !pushBlocked();
   const N = globalThis.Notification;
   return typeof N === 'function' && N.permission === 'default';
@@ -116,17 +125,15 @@ async function askLocalPermission() {
   }
 }
 
-/** @param {HTMLButtonElement} btn */
-async function askPermission(btn) {
+async function askPermission(btn: HTMLButtonElement) {
   btn.disabled = true;
-  /** @type {true | import('../data/push').PushFailure | 'local'} */
-  let result = await enablePush(profileId());
+  let result: true | PushFailure | 'local' = await enablePush(profileId());
   if (result === 'unavailable' || result === 'unsupported') {
     const local = await askLocalPermission();
     result = local === 'granted' ? 'local' : local === 'denied' ? 'denied' : 'unavailable';
   }
   btn.hidden = true;
-  const note = /** @type {HTMLElement | null | undefined} */ (btn.parentElement?.querySelector('[data-recap-note]'));
+  const note = btn.parentElement?.querySelector<HTMLElement>('[data-recap-note]');
   if (note) {
     note.textContent = result === true
       ? tr('C’est noté : tu seras prévenu au début de chaque mois, même app fermée.')
@@ -153,7 +160,7 @@ async function maybeNotify() {
   const ym = recapKey(period);
   const pid = profileId();
   if (get(NOTIFIED_KEY + pid) === ym || get(SEEN_KEY + pid) === ym) return;
-  let r;
+  let r: RetroResult;
   try {
     ({ r } = await recapOf(period));
   } catch {

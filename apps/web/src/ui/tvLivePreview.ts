@@ -2,7 +2,7 @@
  * Le flux est lu directement par le navigateur (hls.js ou lecteur natif), comme le lecteur plein écran : aucun relais.
  * Échec, CORS, flux trop lent ou économiseur de données : l'image du guide reste affichée, sans message. */
 import { tvHlsUrl } from '../data/lt';
-import { REDUCE, STILL, ambientOn } from './constants.js';
+import { REDUCE, STILL, ambientOn } from './constants';
 
 /** Délai maximum avant la première image ; au-delà, l'aperçu passe à la source suivante. */
 export const START_MS = 12000;

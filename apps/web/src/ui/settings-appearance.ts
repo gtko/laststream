@@ -12,10 +12,15 @@ import { card } from './settings-ui';
 import { detailEl } from './dom.js';
 import { esc } from './util';
 import { t as tr } from '../i18n';
+import type { PaletteDef } from '../data/palettes';
+
+/** Thème lu ou résolu (identifiant, accent). */
+type Theme = ReturnType<typeof readTheme>;
+const root = detailEl as HTMLElement;
 
 const DEFAULT_ID = PRESETS[0].id;
 const DEFAULT_ACCENT = PRESETS[0].accent.toLowerCase();
-const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (f) => setTimeout(f, 16);
+const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (f: FrameRequestCallback) => window.setTimeout(f, 16);
 
 const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.6 8.4l2.9 2.9 5.9-6.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_OK = '<svg class="set-ap-ci-ok" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.4 10.3l2.4 2.4 4.8-5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -26,11 +31,11 @@ let lastCustom = '';
 /** Couleur du panneau en HSL. La saturation n'a pas de curseur : elle suit le code saisi. */
 const hsl = { h: 0, s: 1, l: 0.5 };
 
-const ratioText = (r) => tr('Texte bien lisible, contraste {r} sur 1, AA atteint', { r: formatRatio(r) });
+const ratioText = (r: number) => tr('Texte bien lisible, contraste {r} sur 1, AA atteint', { r: formatRatio(r) });
 const WARN_TEXT = tr('Le texte sera difficile à lire');
-const pct = (v) => Math.round(v * 100);
+const pct = (v: number) => Math.round(v * 100);
 /** Couleur et texte posé dessus (le même que l'application : onAccent), en variables CSS en ligne. */
-const accentVars = (hex) => '--a:' + esc(hex) + ';--a-on:' + onAccent(hex);
+const accentVars = (hex: string) => '--a:' + esc(hex) + ';--a-on:' + onAccent(hex);
 
 /** Pistes des curseurs : la teinte à saturation et luminosité courantes, la luminosité du noir au blanc dans la teinte. */
 function tracks() {
@@ -42,7 +47,7 @@ function tracks() {
 }
 
 /** Carte de thème : mini-aperçu (fond, carte, bouton plein, bouton avec anneau, pastille) puis pastille, nom et coche. */
-function themeCard(id, label, accent, on) {
+function themeCard(id: string, label: string, accent: string, on: boolean) {
   const rainbow = id === CUSTOM_THEME_ID && !on;
   return '<button type="button" class="set-ap-th' + (rainbow ? ' is-rainbow' : '') + '" role="radio" aria-checked="' + on + '" tabindex="' + (on ? '0' : '-1') + '" data-set-theme="' + id + '"' +
     (rainbow ? '' : ' style="' + accentVars(accent) + '"') + '>' +
@@ -56,7 +61,7 @@ function themeCard(id, label, accent, on) {
  * @param {import('../data/palettes').PaletteDef} p
  * @param {boolean} on
  */
-function paletteCard(p, on) {
+function paletteCard(p: PaletteDef, on: boolean) {
   const k = paletteTokens(p);
   const vars = '--p-bg:' + k['--bg'] + ';--p-surf:' + k['--surface'] + ';--p-text:' + k['--text'] + ';--p-dim:' + k['--dim'] + ';--p-acc:' + k['--accent'];
   return '<button type="button" class="set-ap-pal" role="radio" aria-checked="' + on + '" tabindex="' + (on ? '0' : '-1') + '" data-set-palette="' + esc(p.id) + '" style="' + vars + '">' +
@@ -66,9 +71,9 @@ function paletteCard(p, on) {
 }
 
 /** @param {import('../data/palettes').PaletteDef} p */
-const paletteCredit = (p) => (p.credit ? tr('Palette {name} : {credit}, licence MIT.', { name: p.name, credit: p.credit }) : '');
+const paletteCredit = (p: PaletteDef) => (p.credit ? tr('Palette {name} : {credit}, licence MIT.', { name: p.name, credit: p.credit }) : '');
 
-function customPanel(hex, open) {
+function customPanel(hex: string, open: boolean) {
   const r = textContrast(hex);
   const ok = r >= AA_TEXT;
   const fix = ok ? '' : brightenForText(hex);
@@ -114,7 +119,7 @@ function rerenderPalettes(focus = false) {
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local, noms et textes échappés par esc
   wrap.innerHTML = palettesBlock();
   syncCards(readTheme());
-  if (focus) /** @type {HTMLElement | null} */ (wrap.querySelector('.set-ap-pal[aria-checked="true"]'))?.focus();
+  if (focus) wrap.querySelector<HTMLElement>('.set-ap-pal[aria-checked="true"]')?.focus();
 }
 onPalettesChanged(() => rerenderPalettes(true));
 
@@ -136,11 +141,11 @@ export function appearancePanel() {
     customPanel(hex, custom) + '</div>');
 }
 
-const q = (sel) => detailEl.querySelector(sel);
+const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
 
 /** Cartes : état coché, tabindex itinérant, couleur de la carte « Personnalisé » ; panneau visible si Personnalisé. */
-function syncCards(theme) {
-  /** @type {NodeListOf<HTMLElement>} */ (detailEl.querySelectorAll('.set-ap-th')).forEach((b) => {
+function syncCards(theme: Theme) {
+  root.querySelectorAll<HTMLElement>('.set-ap-th').forEach((b) => {
     const on = b.dataset.setTheme === theme.id;
     b.setAttribute('aria-checked', String(on));
     b.tabIndex = on ? 0 : -1;
@@ -159,23 +164,23 @@ function syncCards(theme) {
 }
 
 /** @param {string} id @param {boolean} [focus] */
-function choosePalette(id, focus = false) {
+function choosePalette(id: string, focus = false) {
   savePalette(id);
   applyTheme(readTheme());
   pushPrefs();
   rerenderPalettes(focus);
 }
 
-function syncContrast(hex) {
+function syncContrast(hex: string) {
   const box = q('[data-set-ap-contrast]');
   if (!box) return;
   const r = textContrast(hex);
   const ok = r >= AA_TEXT;
   box.classList.toggle('is-ok', ok);
   box.classList.toggle('is-warn', !ok);
-  const okEl = box.querySelector('[data-set-ap-ok]');
-  const warnEl = box.querySelector('[data-set-ap-warn]');
-  const fixEl = box.querySelector('[data-set-ap-fix]');
+  const okEl = box.querySelector('[data-set-ap-ok]') as HTMLElement;
+  const warnEl = box.querySelector('[data-set-ap-warn]') as HTMLElement;
+  const fixEl = box.querySelector('[data-set-ap-fix]') as HTMLElement;
   // Textes changés seulement quand ils diffèrent : l'alerte n'est pas relue à chaque pas de curseur.
   const okText = ok ? ratioText(r) : '';
   if (okEl.textContent !== okText) okEl.textContent = okText;
@@ -190,16 +195,16 @@ function syncContrast(hex) {
 }
 
 /** Met le panneau à jour. `from` : champ à ne pas réécrire (« hex » pendant la saisie, « slider » pendant le glissement). */
-function syncPanel(hex, from) {
+function syncPanel(hex: string, from?: string) {
   const panel = q('[data-set-ap-custom]');
   if (!panel) return;
   panel.style.setProperty('--a', hex);
   panel.style.setProperty('--a-on', onAccent(hex));
   if (from !== 'slider') Object.assign(hsl, hexToHsl(hex));
-  const input = panel.querySelector('[data-set-ap-hex]');
+  const input = panel.querySelector('[data-set-ap-hex]') as HTMLInputElement;
   if (from !== 'hex') { input.value = hex.toUpperCase(); setInvalid(input, false); }
-  const hue = panel.querySelector('[data-set-ap-hue]');
-  const light = panel.querySelector('[data-set-ap-light]');
+  const hue = panel.querySelector('[data-set-ap-hue]') as HTMLInputElement;
+  const light = panel.querySelector('[data-set-ap-light]') as HTMLInputElement;
   const t = tracks();
   const h = Math.round(hsl.h);
   const l = pct(hsl.l);
@@ -208,19 +213,19 @@ function syncPanel(hex, from) {
   light.style.setProperty('--ap-track', t.light);
   hue.setAttribute('aria-valuetext', tr('{h} degrés', { h }));
   light.setAttribute('aria-valuetext', l + ' %');
-  panel.querySelector('output[for="set-ap-hue"]').textContent = h + '°';
-  panel.querySelector('output[for="set-ap-light"]').textContent = l + ' %';
+  (panel.querySelector('output[for="set-ap-hue"]') as HTMLElement).textContent = h + '°';
+  (panel.querySelector('output[for="set-ap-light"]') as HTMLElement).textContent = l + ' %';
   syncContrast(hex);
 }
 
-function setInvalid(input, bad) {
+function setInvalid(input: HTMLInputElement, bad: boolean) {
   input.setAttribute('aria-invalid', String(bad));
   const err = q('#set-ap-hex-err');
   if (err) err.hidden = !bad;
 }
 
 /** Enregistre et applique une couleur personnalisée valide (aperçu en direct sur toute l'application, compte synchronisé avec anti-rafale). */
-function applyCustom(hex, from) {
+function applyCustom(hex: string, from?: string) {
   const theme = resolveTheme(CUSTOM_THEME_ID, hex);
   lastCustom = theme.accent;
   saveTheme(theme);
@@ -230,7 +235,7 @@ function applyCustom(hex, from) {
   pushPrefs();
 }
 
-function choose(id) {
+function choose(id: string) {
   const cur = readTheme();
   const theme = id === CUSTOM_THEME_ID
     ? resolveTheme(CUSTOM_THEME_ID, lastCustom || (isHexColor(cur.accent) ? cur.accent : DEFAULT_ACCENT))
@@ -243,7 +248,7 @@ function choose(id) {
 }
 
 /** Code saisi : « ff5a36 » est accepté et complété par #. `strict` : un code incomplet est aussi signalé (au départ du champ). */
-function readHex(input, strict) {
+function readHex(input: HTMLInputElement, strict: boolean) {
   const raw = input.value.trim();
   const v = /^[0-9a-f]{6}$/i.test(raw) ? '#' + raw : raw;
   if (isHexColor(v)) { setInvalid(input, false); return v; }
@@ -257,8 +262,8 @@ let frame = 0;
 let moved = '';
 function sliderFrame() {
   frame = 0;
-  const hue = q('[data-set-ap-hue]');
-  const light = q('[data-set-ap-light]');
+  const hue = q<HTMLInputElement>('[data-set-ap-hue]');
+  const light = q<HTMLInputElement>('[data-set-ap-light]');
   if (!hue || !light) return;
   hsl.h = Number(hue.value);
   hsl.l = Number(light.value) / 100;
@@ -268,17 +273,17 @@ function sliderFrame() {
 }
 
 // ---------- Événements (délégués, limités au panneau Apparence) ----------
-detailEl.addEventListener('click', (e) => {
+root.addEventListener('click', (e) => {
   const t = e.target;
   if (!(t instanceof Element) || !t.closest('.set-ap')) return;
-  const th = t.closest('[data-set-theme]');
-  if (th) { e.preventDefault(); choose(th.dataset.setTheme); return; }
-  const pal = t.closest('[data-set-palette]');
-  if (pal) { e.preventDefault(); choosePalette(pal.dataset.setPalette); return; }
-  const fix = t.closest('[data-set-ap-fix]');
+  const th = t.closest<HTMLElement>('[data-set-theme]');
+  if (th) { e.preventDefault(); choose(th.dataset.setTheme as string); return; }
+  const pal = t.closest<HTMLElement>('[data-set-palette]');
+  if (pal) { e.preventDefault(); choosePalette(pal.dataset.setPalette as string); return; }
+  const fix = t.closest<HTMLElement>('[data-set-ap-fix]');
   if (fix) {
     e.preventDefault();
-    if (isHexColor(fix.dataset.setApFix)) applyCustom(fix.dataset.setApFix);
+    if (isHexColor(fix.dataset.setApFix)) applyCustom(fix.dataset.setApFix as string);
     q('[data-set-ap-hex]')?.focus();
     return;
   }
@@ -291,7 +296,7 @@ detailEl.addEventListener('click', (e) => {
 });
 
 /** Flèches dans le groupe : gauche et droite bouclent, début et fin, haut et bas vers la carte de la rangée voisine (sinon la navigation spatiale prend le relais). */
-detailEl.addEventListener('keydown', (e) => {
+root.addEventListener('keydown', (e) => {
   const t = e.target;
   if (!(t instanceof HTMLElement)) return;
   // Télécommande : sur le code et les curseurs, Haut et Bas changent de ligne (events.js ignore les champs) ;
@@ -304,9 +309,9 @@ detailEl.addEventListener('keydown', (e) => {
     return;
   }
   if (!t.matches('.set-ap-th, .set-ap-pal')) return;
-  const radios = Array.from(/** @type {NodeListOf<HTMLElement>} */ (t.parentElement.querySelectorAll(t.matches('.set-ap-pal') ? '.set-ap-pal' : '.set-ap-th')));
+  const radios = Array.from((t.parentElement as HTMLElement).querySelectorAll<HTMLElement>(t.matches('.set-ap-pal') ? '.set-ap-pal' : '.set-ap-th'));
   const i = radios.indexOf(t);
-  let next = null;
+  let next: HTMLElement | null | undefined = null;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     const step = (e.key === 'ArrowRight') !== (getComputedStyle(t).direction === 'rtl') ? 1 : -1;
     next = radios[(i + step + radios.length) % radios.length];
@@ -321,7 +326,7 @@ detailEl.addEventListener('keydown', (e) => {
       const edge = down ? Math.min(...rows.map((x) => x.r.top)) : Math.max(...rows.map((x) => x.r.top));
       const cx = r.left + r.width / 2;
       next = rows.filter((x) => Math.abs(x.r.top - edge) < 4)
-        .sort((a, b) => Math.abs(a.r.left + a.r.width / 2 - cx) - Math.abs(b.r.left + b.r.width / 2 - cx))[0].b;
+        .sort((a, b) => Math.abs(a.r.left + a.r.width / 2 - cx) - Math.abs(b.r.left + b.r.width / 2 - cx))[0]?.b;
     }
   }
   if (!next) return;
@@ -329,12 +334,12 @@ detailEl.addEventListener('keydown', (e) => {
   e.stopPropagation(); // sinon la navigation spatiale (events.js) déplacerait encore le focus
   if (next !== t) {
     if (next.dataset.setPalette) { choosePalette(next.dataset.setPalette, true); return; }
-    choose(next.dataset.setTheme);
+    choose(next.dataset.setTheme as string);
     next.focus();
   }
 });
 
-detailEl.addEventListener('input', (e) => {
+root.addEventListener('input', (e) => {
   const t = e.target;
   if (!(t instanceof HTMLInputElement) || !t.closest('.set-ap')) return;
   if (t.dataset.setApHex !== undefined) {
@@ -348,7 +353,7 @@ detailEl.addEventListener('input', (e) => {
   }
 });
 
-detailEl.addEventListener('change', (e) => {
+root.addEventListener('change', (e) => {
   const t = e.target;
   if (!(t instanceof HTMLInputElement) || !t.closest('.set-ap')) return;
   if (t.dataset.setApHex !== undefined) {

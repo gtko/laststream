@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { DAY_MS } from './constants.js';
+import { DAY_MS } from './constants';
 import { t, intlLocale } from '../i18n';
 
 export const todayStr = () => {

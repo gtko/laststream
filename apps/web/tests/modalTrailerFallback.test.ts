@@ -3,7 +3,7 @@ import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isTrailerFailed } from '../src/data/trailerHealth';
 
-let modalMod: typeof import('../src/ui/modal.js');
+let modalMod: typeof import('../src/ui/modal');
 
 beforeAll(async () => {
   // Squelette réel : modal.js lit la fenêtre à l'import.
@@ -12,7 +12,7 @@ beforeAll(async () => {
   if (!('ResizeObserver' in globalThis)) {
     (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
   }
-  modalMod = await import('../src/ui/modal.js');
+  modalMod = await import('../src/ui/modal');
 });
 beforeEach(() => { localStorage.clear(); });
 

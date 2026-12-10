@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { toggleEpisode } from './watched';
 import { isKidProfile } from '../data/auth';
-import { IMG, REDUCE } from './constants.js';
+import { IMG, REDUCE } from './constants';
 import { elKey, PLAY_COOLDOWN_MS, runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { closeCtx } from './ctxmenu.js';
 import { detailEl, modal, modalClose, toast } from './dom.js';
@@ -13,7 +13,7 @@ import { load } from './home.js';
 import { closeHover, hv } from './hover';
 import { ICON } from './icons';
 import { libButton, paintToggle, renderLibraryPage, setLibMode, toggleLaterToast, toggleLibToast } from './library';
-import { closeModal, focusables, openModal, openTrailer, openVideo } from './modal.js';
+import { closeModal, focusables, openModal, openTrailer, openVideo } from './modal';
 import { renderFilmography } from './person';
 import { openPlayer, playerKey } from './player.js';
 import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview';
@@ -21,7 +21,7 @@ import { go, goBack, openItem, route } from './router.js';
 import { motionHooks } from './motionHooks';
 import { buildSvcRows } from './services';
 import { playFrom } from './sources-ui';
-import { openShareDialog } from './socialHooks.js';
+import { openShareDialog } from './socialHooks';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { allChannels, boxLocked, boxStatus, playerEl, refreshCats, renderEpgGrid, setCategory, showProg, snapChannel, toggleFav, tv, tvTest } from './tv.js';

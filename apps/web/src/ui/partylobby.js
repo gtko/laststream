@@ -28,7 +28,7 @@ import { handlePartyCreateError } from './partyerrors';
 import { cssUrl, safeTmdbImage } from './safeImg';
 import { toast } from './dom.js';
 import { shareBase } from './invites.js';
-import { registerSocialHook } from './socialHooks.js';
+import { registerSocialHook } from './socialHooks';
 import { togglePartyPanel } from './partypanel.js';
 import { pushLayer } from './backStack';
 import { copyToClipboard, esc } from './util';

@@ -462,9 +462,9 @@
  ],
  "Accueil": [
   "src/remote/phoneView.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/home.js",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/parties.ts",
   "src/ui/settings-ui.ts"
  ],
@@ -526,7 +526,7 @@
   "src/ui/admin/community.ts",
   "src/ui/admin/system.ts",
   "src/ui/admin/users.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/scenes.ts",
   "src/ui/services.ts"
@@ -613,7 +613,7 @@
   "src/ui/admin/shell.ts"
  ],
  "Activer le son": [
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/player.js",
   "src/ui/preview.ts",
   "src/ui/scenes.ts"
@@ -685,7 +685,7 @@
  ],
  "Actualités": [
   "src/data/homeFilters.ts",
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Adaptations de romans": [
   "src/data/rows.ts"
@@ -902,7 +902,7 @@
   "src/ui/sharedList.ts"
  ],
  "Ajouter des chaînes": [
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/channels/page.js",
   "src/ui/channels/streaming.ts"
  ],
@@ -1028,7 +1028,7 @@
   "src/data/theme.ts"
  ],
  "Ambiance": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Ambiance importée": [
   "src/ui/settingsThemeEditor.ts"
@@ -1115,7 +1115,7 @@
  "Animation": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -1287,7 +1287,7 @@
   "src/ui/admin/account-drawer.ts",
   "src/ui/avatar-studio.js",
   "src/ui/forum.js",
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Aperçu : {name}": [
   "src/ui/hover.ts"
@@ -1513,7 +1513,7 @@
   "src/ui/admin/users.ts"
  ],
  "Aucun contenu pour le moment.": [
-  "src/ui/fragments.js"
+  "src/ui/fragments.ts"
  ],
  "Aucun crédit dans ce filtre.": [
   "src/ui/person.ts"
@@ -2125,7 +2125,7 @@
  "Aventure": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Aventures": [
@@ -2154,12 +2154,12 @@
   "src/remote/phoneView.ts",
   "src/ui/ctxmenu.js",
   "src/ui/ficheModel.ts",
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/pickSwipe.js"
  ],
  "Bande-annonce : {name}": [
   "src/ui/hover.ts",
-  "src/ui/modal.js"
+  "src/ui/modal.ts"
  ],
  "Bande-annonce avec son": [
   "src/ui/hover.ts"
@@ -2168,8 +2168,8 @@
   "src/ui/heroVideo.ts"
  ],
  "Bande-annonce indisponible": [
-  "src/ui/fragments.js",
-  "src/ui/modal.js"
+  "src/ui/fragments.ts",
+  "src/ui/modal.ts"
  ],
  "Bandes-annonces en fond": [
   "src/ui/settings.js"
@@ -2215,7 +2215,7 @@
  "Bibliothèque": [
   "src/data/adminModel.ts",
   "src/data/migration/types.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/migration.js",
   "src/ui/settings.js",
   "src/ui/socialCard.js"
@@ -2838,7 +2838,7 @@
   "src/ui/settings-media.js"
  ],
  "Celle de l’ambiance, une autre palette, ou compose ta couleur.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Celle de ton Nextcloud dans le navigateur, par exemple https://cloud.exemple.fr.": [
   "src/ui/settings-media.js"
@@ -2968,7 +2968,7 @@
   "src/ui/partyfriends.ts"
  ],
  "Cette rangée n’a pas pu être chargée.": [
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/services.ts"
  ],
  "Cette scène serait sans son ici : lance-la en plein écran.": [
@@ -3120,7 +3120,7 @@
   "src/ui/partypanel.js"
  ],
  "Chaque profil garde la sienne.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Chaque semaine": [
   "src/ui/eveningForm.ts"
@@ -3600,7 +3600,7 @@
   "src/ui/forum.js"
  ],
  "Clair": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Classification {label}": [
   "src/ui/fiche.js"
@@ -3769,7 +3769,7 @@
   "src/ui/profile-editor.js"
  ],
  "Code couleur": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Code de {name}": [
   "src/ui/auth-ui.js",
@@ -3969,7 +3969,7 @@
  "Comédie": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -4329,7 +4329,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Couleur d’accent": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Couleur {v}": [
   "src/ui/profile-editor.js"
@@ -4528,10 +4528,10 @@
   "src/ui/auth-ui.js"
  ],
  "C’est noté : tu seras prévenu au début de chaque mois, même app fermée.": [
-  "src/ui/recapCard.js"
+  "src/ui/recapCard.ts"
  ],
  "C’est noté : tu seras prévenu au début de chaque mois.": [
-  "src/ui/recapCard.js",
+  "src/ui/recapCard.ts",
   "src/ui/settings-push.ts"
  ],
  "C’est résilié : plus aucun prélèvement. Ton accès reste ouvert jusqu’au {paidUntil}.": [
@@ -4838,7 +4838,7 @@
  "Dessins animés": [
   "src/data/kid.ts",
   "src/data/rows.ts",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/settings-langrules.ts"
  ],
  "Deutsch": [
@@ -4997,7 +4997,7 @@
  "Documentaire": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -5092,7 +5092,7 @@
  "Drame": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -5227,11 +5227,11 @@
   "src/player/sessionActions.ts"
  ],
  "Déconnecter": [
-  "src/ui/remoteDialog.js",
+  "src/ui/remoteDialog.ts",
   "src/ui/syncTrakt.ts"
  ],
  "Déconnecter tous les téléphones": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Déconnecter {s} ?": [
   "src/ui/syncTrakt.ts"
@@ -5601,7 +5601,7 @@
  ],
  "En direct maintenant": [
   "src/data/homeLayout.ts",
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/tv.js",
   "src/ui/tvHub.ts"
@@ -5718,7 +5718,7 @@
  "Enfants": [
   "src/data/avatars.ts",
   "src/data/homeFilters.ts",
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "English": [
   "src/data/prefs.ts"
@@ -6139,7 +6139,7 @@
  "Famille": [
   "src/data/homeLayout.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts",
   "src/ui/shows.js"
@@ -6157,7 +6157,7 @@
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Fantasy": [
@@ -6258,7 +6258,7 @@
  ],
  "Feuilleton": [
   "src/data/homeFilters.ts",
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Fiable": [
   "src/ui/tv.js"
@@ -6399,7 +6399,7 @@
   "src/ui/hidden.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
   "src/ui/person.ts",
@@ -6562,7 +6562,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Fond, textes et couleurs de toute l’application.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Forcés": [
   "src/ui/tvControls.ts"
@@ -6774,7 +6774,7 @@
  ],
  "Guerre": [
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Guerre et politique": [
@@ -6808,7 +6808,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Gérer": [
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/homeprefs.ts",
   "src/ui/tvHub.ts"
  ],
@@ -6903,7 +6903,7 @@
   "src/data/rows.ts",
   "src/data/taste.ts",
   "src/ui/channels/discover.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Histoires vraies": [
@@ -6916,13 +6916,13 @@
   "src/ui/socialProfile.js"
  ],
  "Hook social inconnu :": [
-  "src/ui/socialHooks.js"
+  "src/ui/socialHooks.ts"
  ],
  "Horreur": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -7028,7 +7028,7 @@
  ],
  "Ignorer": [
   "src/ui/admin/community.ts",
-  "src/ui/channels/homeRows.js"
+  "src/ui/channels/homeRows.ts"
  ],
  "Ignoré": [
   "src/data/migration/runner.ts",
@@ -7203,7 +7203,7 @@
   "src/ui/topnav.ts"
  ],
  "Impossible de charger cette fonction, vérifiez la connexion.": [
-  "src/ui/socialHooks.js"
+  "src/ui/socialHooks.ts"
  ],
  "Impossible de charger cette page.": [
   "src/ui/router.js"
@@ -7266,7 +7266,7 @@
   "src/ui/channels/page.js"
  ],
  "Impossible de préparer le code. Vérifie la connexion puis rouvre cette fenêtre.": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Impossible de préparer l’image.": [
   "src/ui/retro.js"
@@ -7311,7 +7311,7 @@
   "src/downloads/viewModel.ts"
  ],
  "Impossible pour le moment : réessaie depuis Réglages, Profil et compte.": [
-  "src/ui/recapCard.js"
+  "src/ui/recapCard.ts"
  ],
  "Impossible pour le moment : vérifie ta connexion et réessaie.": [
   "src/ui/settings-push.ts"
@@ -7931,7 +7931,7 @@
   "src/ui/socialSidebar.js"
  ],
  "La mise en avant n’a pas pu être chargée.": [
-  "src/ui/fragments.js"
+  "src/ui/fragments.ts"
  ],
  "La mise à jour des chaînes va être relancée maintenant, en dehors de son horaire habituel.": [
   "src/ui/admin-palette.ts",
@@ -8018,7 +8018,7 @@
   "src/remote/phone.ts"
  ],
  "La télécommande n’est pas disponible sur ce serveur.": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "La vidéo de ce fichier (HEVC, AV1…) n’est pas lue par ce navigateur.": [
   "src/player/offlinePlay.ts"
@@ -8072,7 +8072,7 @@
   "src/ui/partylaunch.ts"
  ],
  "Lancer le mode TV": [
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/channels/page.js",
   "src/ui/channels/streaming.ts"
  ],
@@ -8188,7 +8188,7 @@
   "src/ui/server-setup.ts"
  ],
  "Laststream, accueil": [
-  "src/ui/fragments.js"
+  "src/ui/fragments.ts"
  ],
  "Latence moy.": [
   "src/ui/admin/platform.ts"
@@ -8234,7 +8234,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "Le code change toutes les 5 minutes et ne sert qu’une fois. Aucun compte n’est demandé sur le téléphone.": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Le code compte 4 chiffres.": [
   "src/ui/settings.js"
@@ -8563,7 +8563,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Le texte sera difficile à lire": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Le titre": [
   "src/ui/shareDialog.js"
@@ -9283,7 +9283,7 @@
   "src/ui/ctxmenu.js",
   "src/ui/downloads.js",
   "src/ui/friendLibrary.ts",
-  "src/ui/settings-appearance.js",
+  "src/ui/settings-appearance.ts",
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.js",
@@ -9442,7 +9442,7 @@
  ],
  "Luminosité": [
   "src/player/ui.ts",
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Lun": [
   "src/ui/stats.ts"
@@ -9612,7 +9612,7 @@
  "Ma liste": [
   "src/ui/home.js",
   "src/ui/libraryPage.ts",
-  "src/ui/settings-appearance.js",
+  "src/ui/settings-appearance.ts",
   "src/ui/topnav.ts"
  ],
  "Ma liste · Laststream": [
@@ -9647,7 +9647,7 @@
   "src/ui/ensembleTabs.ts"
  ],
  "Maison": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Making-of": [
   "src/ui/ficheModel.ts"
@@ -9922,7 +9922,7 @@
   "src/ui/channels/page.js"
  ],
  "Mes favoris": [
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/library.ts",
   "src/ui/libraryPage.ts",
   "src/ui/search.js",
@@ -10457,14 +10457,14 @@
   "src/data/taste.ts",
   "src/data/tvChannelList.ts",
   "src/ui/channels/discover.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/tv.js"
  ],
  "Mystère": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Mémoire": [
@@ -10532,7 +10532,7 @@
   "src/ui/channels/page.js"
  ],
  "Ne plus utiliser la télécommande sur cet écran": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Ne renvoie que des torrents : aucune source lisible": [
   "src/ui/settings-sources.js"
@@ -10743,7 +10743,7 @@
   "src/ui/socialProfile.js"
  ],
  "Notifications refusées : le récap restera sur l’accueil.": [
-  "src/ui/recapCard.js"
+  "src/ui/recapCard.ts"
  ],
  "Notifications refusées par le système : autorise-les pour Laststream, puis réessaie.": [
   "src/ui/settings-push.ts"
@@ -10759,7 +10759,7 @@
  ],
  "Nouveau": [
   "src/ui/continue.ts",
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Nouveau film": [
   "src/ui/tiles.ts"
@@ -10862,7 +10862,7 @@
   "src/ui/tiles.ts"
  ],
  "Nouvelles vidéos de tes chaînes": [
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/channels/streaming.ts"
  ],
  "Nova": [
@@ -11140,7 +11140,7 @@
   "src/ui/admin-palette.ts"
  ],
  "Palette {name} : {credit}, licence MIT.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Panneau": [
   "src/player/ui.ts"
@@ -11216,7 +11216,7 @@
   "src/player/clipView.ts",
   "src/player/ui.ts",
   "src/ui/ctxmenu.js",
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/shareDialog.js"
  ],
  "Partager avec mes amis": [
@@ -11518,7 +11518,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Perso": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Personas": [
   "src/data/avatars.ts"
@@ -11546,7 +11546,7 @@
   "src/ui/homeEdit.ts"
  ],
  "Personnalisé": [
-  "src/ui/settings-appearance.js",
+  "src/ui/settings-appearance.ts",
   "src/ui/settings-langrules.ts"
  ],
  "Personnalité · Laststream": [
@@ -11608,7 +11608,7 @@
   "src/ui/admin/sections.ts"
  ],
  "Piloter avec mon téléphone": [
-  "src/ui/remoteDialog.js",
+  "src/ui/remoteDialog.ts",
   "src/ui/settings.js"
  ],
  "Piste audio": [
@@ -11757,7 +11757,7 @@
  "Plus d’infos": [
   "src/player/ui.ts",
   "src/ui/ctxmenu.js",
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/hover.ts",
   "src/ui/scenes.ts",
   "src/ui/search.js"
@@ -11797,7 +11797,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Policier": [
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Polonais": [
   "src/data/langPrefs.ts",
@@ -11894,7 +11894,7 @@
   "src/ui/hubTabs.ts"
  ],
  "Pour toi, {name}": [
-  "src/ui/kids.js"
+  "src/ui/kids.ts"
  ],
  "Pour tous les âges": [
   "src/data/pick.ts"
@@ -11939,7 +11939,7 @@
   "src/ui/ensemble.ts",
   "src/ui/home.js",
   "src/ui/hubs.ts",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/search.js"
  ],
  "Priorité {pos}": [
@@ -12018,7 +12018,7 @@
   "src/ui/person.ts"
  ],
  "Profil": [
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/profile-editor.js",
   "src/ui/settings-ui.ts",
   "src/ui/stats.ts",
@@ -12171,7 +12171,7 @@
   "src/player/clipView.ts"
  ],
  "Préparation du code…": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Préparation du fichier": [
   "src/player/session.ts"
@@ -12297,7 +12297,7 @@
   "src/ui/shareDialog.js"
  ],
  "QR code de la télécommande": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "QR code du lien": [
   "src/ui/qrcode.ts"
@@ -12627,7 +12627,7 @@
  "Rechercher": [
   "src/ui/addonCatalogPage.ts",
   "src/ui/admin/users.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/home.js",
   "src/ui/topnav.ts"
  ],
@@ -12815,9 +12815,9 @@
   "src/ui/parties.ts"
  ],
  "Regarder": [
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/ctxmenu.js",
-  "src/ui/settings-appearance.js",
+  "src/ui/settings-appearance.ts",
   "src/ui/shows.js",
   "src/ui/tv.js",
   "src/ui/vfWatch.ts"
@@ -13200,7 +13200,7 @@
   "src/ui/avatar-studio.js",
   "src/ui/fiche.js",
   "src/ui/foyer-join.ts",
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/homeCreate.ts",
   "src/ui/migration.js",
   "src/ui/pickSwipe.js",
@@ -13224,7 +13224,7 @@
  ],
  "Retour à l’accueil": [
   "src/ui/addonFiche.ts",
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/retro.js",
   "src/ui/router.js",
   "src/ui/stats.ts",
@@ -13385,7 +13385,7 @@
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -13705,7 +13705,7 @@
   "src/sources/picker.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/homeEdit.ts",
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Réplique": [
   "src/ui/search.js"
@@ -14069,7 +14069,7 @@
   "src/ui/parties.ts"
  ],
  "Salut {name} !": [
-  "src/ui/kids.js"
+  "src/ui/kids.ts"
  ],
  "Sam": [
   "src/data/demo.ts",
@@ -14153,7 +14153,7 @@
   "src/ui/migration.js"
  ],
  "Scanne ce code avec l’appareil photo de ton téléphone : il devient la télécommande de cet écran (flèches, recherche au clavier, lecture, langues et volume).": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Scanne le QR code affiché sur l’écran (Réglages › Lecture › Télécommande).": [
   "src/remote/phone.ts"
@@ -14168,7 +14168,7 @@
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -14770,7 +14770,7 @@
   "src/ui/stats.ts"
  ],
  "Stats": [
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Statut": [
   "src/data/adminModel.ts",
@@ -14898,7 +14898,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Suis tes chaînes préférées : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.": [
-  "src/ui/channels/homeRows.js"
+  "src/ui/channels/homeRows.ts"
  ],
  "Suis tes créateurs préférés": [
   "src/ui/channels/streaming.ts"
@@ -15267,7 +15267,7 @@
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
   "src/ui/homeEditorial.ts",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
   "src/ui/person.ts",
@@ -15338,7 +15338,7 @@
  ],
  "TV jeunesse": [
   "src/data/kid.ts",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/search.js"
  ],
  "TV · Laststream": [
@@ -15443,7 +15443,7 @@
  ],
  "Talk-show": [
   "src/data/homeFilters.ts",
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Talk-shows": [
   "src/ui/shows.js"
@@ -15498,7 +15498,7 @@
   "src/ui/channels/discover.ts"
  ],
  "Teinte": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Temps illisible : écris par exemple 41:12 ou 1:02:03.": [
   "src/ui/shareDialog.js"
@@ -15584,7 +15584,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Tes chaînes YouTube et Twitch": [
-  "src/ui/channels/homeRows.js"
+  "src/ui/channels/homeRows.ts"
  ],
  "Tes chaînes favorites": [
   "src/ui/shows.js",
@@ -15671,7 +15671,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Texte bien lisible, contraste {r} sur 1, AA atteint": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Texte bien lisible, contraste {r} sur 1.": [
   "src/ui/settingsThemeEditor.ts"
@@ -15691,7 +15691,7 @@
  "Thriller": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -15701,7 +15701,7 @@
  "Thème": [
   "src/data/featured.ts",
   "src/ui/collections.ts",
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Thème et couleur d’accent de l’application.": [
   "src/ui/settings.js"
@@ -15888,7 +15888,7 @@
   "src/ui/pickDuel.ts"
  ],
  "Ton choix est gardé sur cet appareil.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Ton choix n’a pas pu être envoyé.": [
   "src/ui/pickSwipe.js"
@@ -16721,7 +16721,7 @@
  ],
  "Téléfilm": [
   "src/data/homeFilters.ts",
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Télénovelas": [
   "src/data/homeFilters.ts"
@@ -16730,11 +16730,11 @@
   "src/remote/screen.ts"
  ],
  "Téléphones appairés": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Téléréalité": [
   "src/data/homeFilters.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/shows.js"
  ],
  "URL Torznab (baseUrl)": [
@@ -17138,7 +17138,7 @@
   "src/sources/webCompat.ts"
  ],
  "Vidéos": [
-  "src/ui/channels/laterRow.js",
+  "src/ui/channels/laterRow.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/hubTabs.ts"
  ],
@@ -17210,7 +17210,7 @@
  "Voir la fiche": [
   "src/ui/ctxmenu.js",
   "src/ui/pickSwipe.js",
-  "src/ui/settings-appearance.js",
+  "src/ui/settings-appearance.ts",
   "src/ui/shows.js"
  ],
  "Voir la fiche complète": [
@@ -17424,7 +17424,7 @@
  "Western": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Wi-Fi seulement : connecte-toi à un réseau Wi-Fi pour télécharger": [
@@ -17651,7 +17651,7 @@
  ],
  "catalogue indisponible": [
   "src/ui/home.js",
-  "src/ui/kids.js"
+  "src/ui/kids.ts"
  ],
  "catalogues ajoutés": [
   "src/data/migration/addons.ts"
@@ -17703,7 +17703,7 @@
   "src/ui/settings.js"
  ],
  "connecté": [
-  "src/ui/remoteDialog.js",
+  "src/ui/remoteDialog.ts",
   "src/ui/syncTrakt.ts"
  ],
  "coréens": [
@@ -17965,7 +17965,7 @@
   "src/player/sessionFailover.ts"
  ],
  "hors ligne": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "https://addon.exemple/manifest.json ou stremio://…": [
   "src/ui/settings-sources.js"
@@ -18680,7 +18680,7 @@
   "src/ui/foyer-join.ts"
  ],
  "{h} degrés": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "{h} h": [
   "src/ui/retro.js",
@@ -18816,7 +18816,7 @@
  ],
  "{name} est en direct": [
   "src/ui/channels/cards.ts",
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/channels/streaming.ts"
  ],
  "{name} est suivie.": [
@@ -19655,7 +19655,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Éclaircir ({fix})": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Économique": [
   "src/ui/model-combobox.ts"
@@ -19696,7 +19696,7 @@
   "src/ui/partypanel.js"
  ],
  "Écris # puis 6 chiffres ou lettres de A à F, par exemple #FF5A36.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Écris une note ({TEXT_MAX} caractères au maximum).": [
   "src/ui/friendNotes.ts"

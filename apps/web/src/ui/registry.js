@@ -15,7 +15,7 @@ import { userStore } from '../data/userStore';
 import { listOf, register } from './catalog';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { row, section, topBar } from './fragments.js';
+import { row, section, topBar } from './fragments';
 import { loadServices } from './services';
 import { state } from './state.js';
 import { observeTiles, posterCard, tileCard, topCard } from './tiles';

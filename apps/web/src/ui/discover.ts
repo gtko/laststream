@@ -5,7 +5,7 @@ import { buildDiscoverFolder } from '../data/collections/engine';
 import { folderTile, pillsHTML, SORTS, startFolderGrid } from './collections';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { svcError, topBar } from './fragments.js';
+import { svcError, topBar } from './fragments';
 import { loadServices } from './services';
 import { state } from './state.js';
 import { esc } from './util';

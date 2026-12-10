@@ -1,6 +1,6 @@
 /* Rangée d’épisodes de la fiche : image de repli (jamais de carte vide) et épisode à mettre en avant à l’ouverture. */
 import { userStore } from '../data/userStore';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { progressResume } from './resume';
 
 /**

@@ -18,7 +18,7 @@ vi.mock('../src/data/lt', async (importOriginal) => ({
 import * as lt from '../src/data/lt';
 import * as v2 from '../src/data/socialV2Api';
 import { createFriendNotes } from '../src/ui/friendNotes';
-import { registerSocialHook } from '../src/ui/socialHooks.js';
+import { registerSocialHook } from '../src/ui/socialHooks';
 
 const getNotes = vi.mocked(v2.getFriendNotes);
 const update = vi.mocked(v2.updateNote);

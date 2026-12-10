@@ -14,7 +14,7 @@ vi.mock('../src/data/socialV3Api', async (orig) => ({ ...(await orig<typeof impo
 const parties = vi.hoisted(() => ({ listParties: vi.fn() }));
 vi.mock('../src/data/socialApi', async (orig) => ({ ...(await orig<typeof import('../src/data/socialApi')>()), ...parties }));
 const hooks = vi.hoisted(() => ({ inviteToParty: vi.fn() }));
-vi.mock('../src/ui/socialHooks.js', async (orig) => ({ ...(await orig<any>()), ...hooks }));
+vi.mock('../src/ui/socialHooks', async (orig) => ({ ...(await orig<any>()), ...hooks }));
 
 let form: typeof import('../src/data/eveningForm');
 let store: typeof import('../src/data/eveningsStore');

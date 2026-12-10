@@ -14,7 +14,7 @@ import { isKidProfile } from '../data/auth';
 import { filterAvailable } from './avail';
 import { listOf, register, toItem } from './catalog';
 import { addDays, isFuture, isReleasedItem, releasedParams, todayStr } from './dates';
-import { row } from './fragments.js';
+import { row } from './fragments';
 import { observeTiles, posterCard, upCard } from './tiles';
 import { state } from './state.js';
 import { esc } from './util';

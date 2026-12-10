@@ -8,7 +8,7 @@ import { checkInviteTicket, normalizeInviteCode, parseInviteCode, withoutInvite 
 import { getBase, isOfficialBase } from '../data/config';
 import { me as readMe, UserApiError } from '../data/userApi';
 import { avatarAttrs } from './avatar-art';
-import { brand } from './fragments.js';
+import { brand } from './fragments';
 import { ICON } from './icons';
 import { openProfileEditor, PROFILE_COLORS as COLORS } from './profile-editor.js';
 import { mountReferral, referralReasonText } from './referral-join';

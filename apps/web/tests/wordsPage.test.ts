@@ -49,6 +49,8 @@ beforeAll(async () => {
 async function openWords() {
   location.hash = '#/mots';
   router.route();
+  // Vue chargée à la demande : sous charge (suite complète avec couverture), l'import peut dépasser quelques tours de boucle.
+  await vi.waitFor(() => { if (!detail().querySelector('.words-page .words-empty, .words-page .words-item, .words-page .words-card')) throw new Error('carnet pas encore affiché'); }, { timeout: 5000 });
   await settle();
 }
 

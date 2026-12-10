@@ -2,10 +2,10 @@
  * a plu. 5 tours, puis le titre retenu et trois autres « dans la même veine ». Pile : la sélection (humeur, durée) ou les
  * titres gardés pendant un swipe. Télécommande : ◀ ▶ pour aller d'une carte à l'autre, OK pour choisir. */
 import { buildDeck, chooseDuel, duelResult, startDuel } from '../data/pick';
-import { GENRE_FR, IMG } from './constants.js';
+import { GENRE_FR, IMG } from './constants';
 import { detailEl } from './dom.js';
 import { ficheHash } from './ficheRoute';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { filters } from './pickSel';
 import { esc } from './util';
 import { t } from '../i18n';

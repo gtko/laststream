@@ -1,13 +1,14 @@
 /* Fenêtre « Piloter avec mon téléphone » (LAST-1690) : QR code à scanner, téléphones appairés et déconnexion. Chargée à la
  * demande, avec la télécommande (remote/screen.ts). */
-import { openModal } from './modal.js';
+import { openModal } from './modal';
 import { qrSvg } from './qrcode';
 import { esc } from './util';
 import { revoke, revokeAll, startArming, subscribe, unpair } from '../remote/screen';
 import { t as tr } from '../i18n';
+import type { ScreenView } from '../remote/screen';
 import '../styles/remote.css';
 
-const STATUS = {
+const STATUS: Record<Exclude<ScreenView['status'], 'ready'>, () => string> = {
   connecting: () => tr('Préparation du code…'),
   unavailable: () => tr('La télécommande n’est pas disponible sur ce serveur.'),
   error: () => tr('Impossible de préparer le code. Vérifie la connexion puis rouvre cette fenêtre.'),
@@ -15,7 +16,7 @@ const STATUS = {
 };
 
 /** Ouvre la fenêtre ; elle garde un code valide affiché tant qu'elle reste ouverte. */
-export function openRemoteDialog(opener) {
+export function openRemoteDialog(opener: Element) {
   openModal(
     '<div class="rm-dlg" data-remote-dlg><h2 class="rm-title">' + tr('Piloter avec mon téléphone') + '</h2>' +
     '<div class="rm-pair"><div class="rm-qr" data-rm-qr aria-live="polite"></div><div class="rm-how">' +
@@ -26,14 +27,14 @@ export function openRemoteDialog(opener) {
     opener,
     'modal-remote',
   );
-  const root = document.querySelector('[data-remote-dlg]');
+  const root = document.querySelector<HTMLElement>('[data-remote-dlg]');
   if (!root) return;
   const stopArming = startArming();
   let shownQr = '';
   const unsubscribe = subscribe((v) => {
     if (!root.isConnected) return;
-    const qrEl = root.querySelector('[data-rm-qr]');
-    const status = root.querySelector('[data-rm-status]');
+    const qrEl = root.querySelector('[data-rm-qr]') as HTMLElement;
+    const status = root.querySelector('[data-rm-status]') as HTMLElement;
     if (v.qr && v.qr !== shownQr) {
       shownQr = v.qr;
       qrEl.replaceChildren(qrSvg(v.qr, tr('QR code de la télécommande')));
@@ -42,8 +43,8 @@ export function openRemoteDialog(opener) {
       qrEl.replaceChildren();
     }
     qrEl.classList.toggle('is-empty', !v.qr);
-    status.textContent = v.status === 'ready' ? '' : (STATUS[v.status] || STATUS.idle)();
-    const list = root.querySelector('[data-rm-phones]');
+    status.textContent = v.status === 'ready' ? '' : (STATUS[v.status as keyof typeof STATUS] || STATUS.idle)();
+    const list = root.querySelector('[data-rm-phones]') as HTMLElement;
     // eslint-disable-next-line laststream/no-html-sink -- gabarit local, noms des téléphones échappés par esc
     list.innerHTML = v.phones.length
       ? '<h3>' + tr('Téléphones appairés') + '</h3><ul>' + v.phones.map((p) =>

@@ -7,7 +7,7 @@ import { clockAt, endsAt } from '../data/endTime';
 import { aiDeck, mergeDecks } from '../data/pickAi';
 import { tmdb } from '../data/lt';
 import { t } from '../i18n';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { ficheHash } from './ficheRoute';
 import { esc } from './util';
 

@@ -3,7 +3,7 @@
 import { measureBandwidthKbps, notYetDigitalText, QUALITY_LABEL } from '../data/sources';
 import { noImdbMessage } from '../data/imdbResolve';
 import { modalBody } from '../ui/dom.js';
-import { closeModal, openModal } from '../ui/modal.js';
+import { closeModal, openModal } from '../ui/modal';
 import { esc } from '../ui/util';
 import { countByGroup, countOrigins, filtersActive, groupViews, NO_FILTERS, SORT_KEYS, SORT_LABELS, applyFilters, sortViews } from './rank';
 import { knownBandwidthKbps, loadSources, recommendFor, watchSources, webCompatContext } from './load';

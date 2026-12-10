@@ -53,7 +53,7 @@ describe('fenêtres de configuration', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clip });
   });
   beforeEach(async () => {
-    const { closeModal } = await import('../src/ui/modal.js');
+    const { closeModal } = await import('../src/ui/modal');
     closeModal(true);
     openOutside = vi.fn(async () => undefined);
     onApply = vi.fn(async () => undefined);

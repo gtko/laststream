@@ -6,7 +6,7 @@
 import { auth, isKidProfile, isServerMode } from '../data/auth';
 import { partyBridge, partyVisibilityChoices } from '../party/bridge';
 import { modalBody, toast } from './dom.js';
-import { closeModal, openModal } from './modal.js';
+import { closeModal, openModal } from './modal';
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { handlePartyCreateError } from './partyerrors';
 import { sortedFriends } from './partyfriends';

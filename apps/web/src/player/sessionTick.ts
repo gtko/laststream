@@ -7,7 +7,7 @@ import { getSkipPref } from '../data/prefs';
 import { userStore } from '../data/userStore';
 import { addonProgressKey } from './addonRequest';
 import { saveAddonProgress } from '../data/addonUserStore';
-import { IMG } from '../ui/constants.js';
+import { IMG } from '../ui/constants';
 import { showRatePrompt } from '../ui/rate';
 import { state as appState } from '../ui/state.js';
 import { onWatched, watchedPlan } from '../downloads/afterWatch';

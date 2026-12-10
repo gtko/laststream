@@ -70,7 +70,7 @@ import * as store from '../src/data/socialStore';
 import * as v2 from '../src/data/socialV2Api';
 import * as v3 from '../src/data/socialV3Api';
 import * as invites from '../src/ui/invites.js';
-import { registerSocialHook } from '../src/ui/socialHooks.js';
+import { registerSocialHook } from '../src/ui/socialHooks';
 import type * as SidebarModule from '../src/ui/socialSidebar.js';
 import type * as ButtonModule from '../src/ui/socialButton';
 

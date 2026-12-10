@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { ensureSocial } from './socialHooks.js';
+import { ensureSocial } from './socialHooks';
 import { listIdFrom, shareCodeFrom } from './shareModel';
 import { joinRouteOf } from '../party/join';
 import { canAdmin, hasCommunity, isForumVisitor, isKidProfile, kidSection } from '../data/auth';
@@ -9,13 +9,13 @@ import { app, detailEl, toastError } from './dom.js';
 import { showFiche, teardownFiche } from './fiche.js';
 import { ensembleTabOf } from './ensembleTabs';
 import { ficheHash, parseFicheHash } from './ficheRoute';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { closeHover } from './hover';
 import { renderContinue, renderHome, startHomeLive, stopHomeLive } from './home.js';
 import { consumeLayoutDirty } from '../data/homeLayout';
 import { notifyHomeChange } from '../data/homeFilters';
 import { renderLater, renderLibrary } from './library';
-import { closeModal } from './modal.js';
+import { closeModal } from './modal';
 import { closePlayer } from './player.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { showCollection, showCollections } from './collections';

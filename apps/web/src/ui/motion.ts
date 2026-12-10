@@ -16,7 +16,7 @@
 import '../styles/motion.css'; // après les feuilles du démarrage : elle les complète
 import { motionHooks } from './motionHooks';
 import { initViewMorph } from './viewMorph.js';
-import './prefetch.js'; // zéro écran blanc : fiches et pages préchargées au survol (actif aussi sur TV)
+import './prefetch'; // zéro écran blanc : fiches et pages préchargées au survol (actif aussi sur TV)
 import './tint'; // couleurs qui suivent le film (actif aussi sur TV)
 
 const root = document.documentElement;
@@ -42,28 +42,27 @@ const NO_PRESS = '[data-no-press], input, textarea, select, [contenteditable="tr
 /** Pas d'onde (l'enfoncement reste) : liens dans le texte, opt-out explicite. */
 const NO_RIPPLE = '[data-no-ripple]';
 
-/** @param {EventTarget | null} t */
-function pressTarget(t) {
+function pressTarget(t: EventTarget | null) {
   if (!(t instanceof Element)) return null;
   const el = t.closest(PRESSABLE);
-  if (!el || el.closest(NO_PRESS) || /** @type {HTMLButtonElement} */ (el).disabled || el.getAttribute('aria-disabled') === 'true') return null;
-  return /** @type {HTMLElement} */ (el);
+  if (!el || el.closest(NO_PRESS) || (el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true') return null;
+  return el as HTMLElement;
 }
 
 /** Enfoncement proportionné : ~6 px sur le plus grand côté, entre 0,92 (petite icône) et 0,985 (grand bloc). */
-function pressScale(r) {
+function pressScale(r: DOMRect) {
   const s = 1 - 6 / Math.max(r.width, r.height, 1);
   return Math.min(0.985, Math.max(0.92, s));
 }
 
 /** Hôte de l'onde : la jaquette pour une affiche, sinon l'élément lui-même. */
-function rippleHost(el) {
-  if (el.classList.contains('card')) return /** @type {HTMLElement | null} */ (el.querySelector('.card-media'));
+function rippleHost(el: HTMLElement) {
+  if (el.classList.contains('card')) return el.querySelector<HTMLElement>('.card-media');
   return el;
 }
 
 /** L'hôte peut-il recevoir une onde positionnée en absolu ? Un élément statique sans enfant positionné passe en relatif. */
-function canHostRipple(host) {
+function canHostRipple(host: HTMLElement) {
   const cs = getComputedStyle(host);
   if (cs.display === 'inline' || cs.display === 'contents' || cs.display === 'none') return false;
   if (cs.position !== 'static') return true;
@@ -76,11 +75,11 @@ function canHostRipple(host) {
 }
 
 /** Onde Material : cercle qui grandit depuis (x, y) ; renvoie la fonction qui l'efface au relâchement. */
-function ripple(host, x, y) {
+function ripple(host: HTMLElement, x: number, y: number) {
   const r = host.getBoundingClientRect();
   if (r.width < 8 || r.height < 8 || r.width * r.height > 900 * 700) return () => {};
   if (!canHostRipple(host)) return () => {};
-  let layer = /** @type {HTMLElement | null} */ (host.querySelector(':scope > .m-ripples'));
+  let layer = host.querySelector<HTMLElement>(':scope > .m-ripples');
   if (!layer) {
     layer = document.createElement('span');
     layer.className = 'm-ripples';
@@ -112,16 +111,17 @@ function ripple(host, x, y) {
   };
 }
 
-/** @type {null | { el: HTMLElement, id: number, scale: Animation | null, release: () => void, timer: number, x: number, y: number, rippled: boolean }} */
-let press = null;
+/** Appui en cours : élément, pointeur, animation d'enfoncement, effacement de l'onde. */
+interface Press { el: HTMLElement; id: number; scale: Animation | null; release: () => void; timer: number; x: number; y: number; rippled: boolean }
+let press: Press | null = null;
 
-function pressIn(el) {
+function pressIn(el: HTMLElement) {
   const r = el.getBoundingClientRect();
   const s = pressScale(r);
   return el.animate([{ scale: '1' }, { scale: String(s) }], { duration: 110, easing: EASE_STD, fill: 'forwards' });
 }
 
-function pressOut(p) {
+function pressOut(p: Press) {
   if (p.timer) clearTimeout(p.timer);
   if (p.scale) {
     const anim = p.scale;
@@ -132,7 +132,7 @@ function pressOut(p) {
   p.release();
 }
 
-function startRipple(p) {
+function startRipple(p: Press) {
   if (p.rippled) return;
   p.rippled = true;
   const host = p.el.closest(NO_RIPPLE) ? null : rippleHost(p.el);
@@ -144,7 +144,7 @@ document.addEventListener('pointerdown', (e) => {
   const el = pressTarget(e.target);
   if (!el) return;
   if (press) pressOut(press);
-  const p = { el, id: e.pointerId, scale: null, release: () => {}, timer: 0, x: e.clientX, y: e.clientY, rippled: false };
+  const p: Press = { el, id: e.pointerId, scale: null, release: () => {}, timer: 0, x: e.clientX, y: e.clientY, rippled: false };
   press = p;
   if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
     p.scale = pressIn(el);
@@ -155,7 +155,7 @@ document.addEventListener('pointerdown', (e) => {
   }
 }, { capture: true, passive: true });
 
-function endPress(e, tapped) {
+function endPress(e: PointerEvent, tapped: boolean) {
   const p = press;
   if (!p || e.pointerId !== p.id) return;
   press = null;
@@ -199,15 +199,15 @@ const FADE_IMG = '.card-media > img, .f-bg > img, .pp-photo img, .cast img, .ep 
 
 /** Jusqu'à cet instant, les blocs ajoutés s'affichent tout de suite (retour à l'accueil : rien ne doit « remonter »). */
 let quietUntil = 0;
-let io = null;
+let io: IntersectionObserver | null = null;
 /** Blocs entrés dans le même lot : décalés de 45 ms chacun. */
 let batch = 0;
 let batchReset = 0;
 
-function revealNow(el, delay) {
+function revealNow(el: HTMLElement, delay: number) {
   el.style.setProperty('--m-delay', delay + 'ms');
   el.classList.add('m-in');
-  el.addEventListener('animationend', function done(ev) {
+  el.addEventListener('animationend', function done(ev: AnimationEvent) {
     if (ev.target !== el) return;
     el.removeEventListener('animationend', done);
     el.classList.remove('m-pre', 'm-in');
@@ -222,7 +222,7 @@ function observer() {
   io = new IntersectionObserver((entries) => {
     for (const en of entries) {
       if (!en.isIntersecting) continue;
-      const el = /** @type {HTMLElement} */ (en.target);
+      const el = en.target as HTMLElement;
       io?.unobserve(el);
       if (!el.classList.contains('m-pre')) continue;
       revealNow(el, Math.min(batch, 6) * 45);
@@ -234,7 +234,7 @@ function observer() {
   return io;
 }
 
-function track(el) {
+function track(el: HTMLElement) {
   if (el.classList.contains('m-pre') || el.dataset.mSeen) return;
   el.dataset.mSeen = '1';
   if (performance.now() < quietUntil) return;
@@ -243,7 +243,7 @@ function track(el) {
   observer().observe(el);
 }
 
-function trackImg(img) {
+function trackImg(img: HTMLImageElement) {
   if (img.dataset.mImg) return;
   img.dataset.mImg = '1';
   if (img.complete && img.naturalWidth > 0) return; // déjà là (cache) : affichée telle quelle
@@ -255,18 +255,18 @@ function trackImg(img) {
 }
 
 const SCAN = REVEAL + ', ' + FADE_IMG;
-function scan(node) {
+function scan(node: Node) {
   if (!(node instanceof HTMLElement)) return;
   visit(node);
   // Une seule recherche par nœud ajouté (rangée, page entière...) : blocs et images ensemble.
-  if (node.firstElementChild) node.querySelectorAll(SCAN).forEach(visit);
+  if (node.firstElementChild) node.querySelectorAll<HTMLElement>(SCAN).forEach(visit);
 }
-function visit(el) {
-  if (el.tagName === 'IMG') { if (el.matches(FADE_IMG)) trackImg(/** @type {HTMLImageElement} */ (el)); }
+function visit(el: HTMLElement) {
+  if (el.tagName === 'IMG') { if (el.matches(FADE_IMG)) trackImg(el as HTMLImageElement); }
   else if (el.matches(REVEAL)) track(el);
 }
 
-let mo = null;
+let mo: MutationObserver | null = null;
 function startObserving() {
   if (mo || typeof MutationObserver !== 'function' || typeof IntersectionObserver !== 'function') return;
   mo = new MutationObserver((records) => {
@@ -278,7 +278,7 @@ function startObserving() {
 if (document.body) startObserving(); else document.addEventListener('DOMContentLoaded', startObserving, { once: true });
 
 /** Affiche tout de suite les blocs encore en attente sous `scope` (retour à un écran déjà vu). */
-function settle(scope) {
+function settle(scope: HTMLElement) {
   scope.querySelectorAll('.m-pre').forEach((el) => {
     io?.unobserve(el);
     el.classList.remove('m-pre', 'm-in');
@@ -288,13 +288,13 @@ function settle(scope) {
 /* ---------------------------------------------------------- Transitions d'écran ---------------------------------------------------------- */
 
 /** Écran qui s'ouvre : fondu court (opacité seule : un `transform` déplacerait les barres fixes de la page). */
-export function enterView(el) {
+export function enterView(el: HTMLElement | null | undefined) {
   if (!motionOn() || !el || root.classList.contains('is-morphing')) return; // transition partagée en cours (viewMorph.js)
   el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: EASE_STD });
 }
 
 /** Retour à l'accueil : rien ne remonte, fondu de l'écran seulement. */
-export function returnView(el) {
+export function returnView(el: HTMLElement | null | undefined) {
   if (!el) return;
   quietUntil = performance.now() + 600;
   settle(el);
@@ -303,10 +303,10 @@ export function returnView(el) {
 
 /* ------------------------------------------------------- Barre de progression ------------------------------------------------------- */
 
-let bar = null;
+let bar: HTMLElement | null = null;
 let pending = 0;
 let showTimer = 0;
-let grow = null;
+let grow: Animation | null = null;
 
 function barEl() {
   if (bar) return bar;

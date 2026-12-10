@@ -107,7 +107,7 @@ describe('fiche personnalité', () => {
   });
 
   it('un appui sur un lien de personnalité précharge la page', async () => {
-    await import('../src/ui/prefetch.js');
+    await import('../src/ui/prefetch');
     const a = document.createElement('a');
     a.href = '#/person/12';
     document.body.appendChild(a);

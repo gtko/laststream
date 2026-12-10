@@ -5,7 +5,7 @@ import '../styles/homeScenes.css';
 import { isKidProfile } from '../data/auth';
 import { DAILY_COUNT, SCENES, dailyPick, dayKey, resolveScene, sceneLine, seenScenes, type SceneFilm } from '../data/scenes';
 import { userStore } from '../data/userStore';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { esc } from './util';
 import { getLocale, t } from '../i18n';
 

@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { followBtn } from './follows';
 import { certLabel, getDetail } from './catalog';
-import { REDUCE, STILL, ambientOn } from './constants.js';
+import { REDUCE, STILL, ambientOn } from './constants';
 import { modal } from './dom.js';
 import { ICON } from './icons';
 import { inLib, laterButtonHTML, libButton } from './library';

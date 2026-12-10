@@ -26,7 +26,7 @@ import { creditsLinkHTML } from './credits';
 import { homePanelHTML } from './homeprefs';
 import { updateSupported } from '../data/appUpdate';
 import { tvPanelHTML } from './settingsTv';
-import { appearancePanel } from './settings-appearance.js';
+import { appearancePanel } from './settings-appearance';
 import { invitesCard, refreshInvites } from './invites.js';
 import { migrationCard } from './migration.js';
 import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } from './household.js';
@@ -35,10 +35,10 @@ import {
 } from './settings-ui';
 import { bindSettingsNav, syncNav } from './settings-nav';
 import { detailEl, toast, toastError } from './dom.js';
-import { ambientOn } from './constants.js';
+import { ambientOn } from './constants';
 import { esc } from './util';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { applyDownloadToggle, downloadsStorageCard } from './settings-downloads';
 import { state } from './state.js';
 import { t as tr, availableLocales, getLocaleSetting, setLocaleSetting } from '../i18n';
@@ -676,7 +676,7 @@ detailEl.addEventListener('click', async (e) => {
   if (cat) { e.preventDefault(); goCategory(cat.dataset.setCat); return; }
   const remoteBtn = t.closest('[data-remote-open]');
   if (remoteBtn) {
-    void import('./remoteDialog.js').then((m) => m.openRemoteDialog(remoteBtn)).catch((err) => toastError(tr('Télécommande indisponible.'), err, 'telecommande'));
+    void import('./remoteDialog').then((m) => m.openRemoteDialog(remoteBtn)).catch((err) => toastError(tr('Télécommande indisponible.'), err, 'telecommande'));
     return;
   }
   const tg = t.closest('[data-set-toggle]');

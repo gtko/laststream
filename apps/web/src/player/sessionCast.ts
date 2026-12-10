@@ -3,7 +3,7 @@
  * première source lue dans un navigateur Chromium ; les décisions (lien envoyable, position, cadence) sont dans ./castLogic. */
 import { userStore } from '../data/userStore';
 import { getAddonProgress } from '../data/addonUserStore';
-import { IMG } from '../ui/constants.js';
+import { IMG } from '../ui/constants';
 import { partyBridge } from '../party/bridge';
 import { addonProgressKey } from './addonRequest';
 import { castStartPosition, castTarget, castingLabel, createCastProgress } from './castLogic';

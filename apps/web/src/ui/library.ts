@@ -7,7 +7,7 @@ import { register, toItem } from './catalog';
 import { toast } from './dom.js';
 import { applyOrder, getOrder, type OrderedList } from '../data/listOrder';
 import { ICON } from './icons';
-import { row } from './fragments.js';
+import { row } from './fragments';
 import { keepRowState } from './rows';
 import { state } from './state.js';
 import { fillMissingPosters } from './posters';

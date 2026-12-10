@@ -12,7 +12,7 @@ import { isStoreBuild } from '../data/distribution';
 import { defaultStart, parseLocal } from '../data/eveningForm';
 import { listParties } from '../data/socialApi';
 import { detailEl, toast } from './dom.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { go } from './router.js';
 import { teardownFiche } from './fiche.js';
 import { avatarEl, h } from './socialConvDom';

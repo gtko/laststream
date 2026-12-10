@@ -1,5 +1,5 @@
 /* Lecture réelle des bandes-annonces (API IFrame de YouTube) : suivi de l'état et fondu des textes pendant la lecture. */
-import { REDUCE, YT_ORIGIN } from './constants.js';
+import { REDUCE, YT_ORIGIN } from './constants';
 
 /** Délai de lecture effective avant le fondu des textes. */
 export const FADE_AFTER_MS = 4000;

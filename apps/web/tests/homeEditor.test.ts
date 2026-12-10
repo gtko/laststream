@@ -13,7 +13,7 @@ vi.mock('../src/ui/dom.js', () => {
   return { detailEl: el, toast: toastFn };
 });
 vi.mock('../src/ui/fiche.js', () => ({ teardownFiche: vi.fn() }));
-vi.mock('../src/ui/fragments.js', () => ({ topBar: () => '<header class="top"></header>' }));
+vi.mock('../src/ui/fragments', () => ({ topBar: () => '<header class="top"></header>' }));
 vi.mock('../src/ui/socialButton', () => ({ socialAvailable: () => false }));
 vi.mock('../src/ui/state.js', () => ({ state: {} }));
 vi.mock('../src/ui/searchStudio', () => ({ studioIds: (r: Array<{ id: number }> | undefined) => (r ?? []).map((x) => x.id) }));

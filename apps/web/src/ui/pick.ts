@@ -4,7 +4,7 @@ import '../styles/pick.css';
 import { filtersLabel, getPick, LENGTHS, MOODS } from '../data/pick';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { pillsHTML } from './collections';
 import { state } from './state.js';
 import { esc } from './util';

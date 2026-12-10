@@ -8,20 +8,20 @@ import { configureSocialConv } from './socialConv';
 import './socialProfile.js'; // enregistre openProfileEditor (F2) et la page #/social/profile
 import './partylobby.js'; // enregistre inviteToParty et openPartyLobby
 import { configureShareDialog } from './shareDialog.js';
-import { markSocialReady, registerSocialHook } from './socialHooks.js';
+import { markSocialReady, registerSocialHook } from './socialHooks';
 import { createWatchWithHandler } from '../data/watchWith';
 import { playBest } from '../player/sessionLoader';
 
 export { openSidebar };
 
-let booted = null;
+let booted: Promise<void> | null = null;
 
 /** Branche le Social une seule fois ; la promesse rendue se résout quand les hooks sont enregistrés. */
 export function bootSocial() {
   if (!booted) {
     booted = Promise.resolve().then(() => {
       // Discussion et « Regarder avec lui » : la lecture passe par le flux normal du lecteur (source de l'utilisateur).
-      const socialLaunch = (request, opener, opts) => Promise.resolve(playBest(request, opener, opts)).catch(() => undefined);
+      const socialLaunch = (...[request, opener, opts]: Parameters<typeof playBest>) => Promise.resolve(playBest(request, opener, opts)).catch(() => undefined);
       setConversationRenderer(createConversationRenderer({ launch: socialLaunch, toast }));
       setWatchWithHandler(createWatchWithHandler({ launch: socialLaunch, toast }));
       registerSocialHook('launchPlayback', socialLaunch); // notes d'un ami (ODY-221) : ouvre le titre à la position de la note

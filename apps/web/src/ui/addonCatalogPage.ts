@@ -4,7 +4,7 @@
 import { catalogDisplay, fetchCatalogPage, readAddonCatalogs } from '../data/addonCatalog';
 import { isKidProfile } from '../data/auth';
 import { addonItemOf, addonTypeLabel, rememberMetaPreview } from './addonRows';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { infiniteList } from './infinite';
 import { fallbackHTML } from './typo';
 import { esc } from './util';

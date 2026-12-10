@@ -44,7 +44,7 @@ vi.mock('../src/data/socialV2Api', () => ({ getNotes: h.api.getNotes, postNote: 
 vi.mock('../src/data/socialV3Api', () => ({ getHeatmap: h.api.getHeatmap, getMissed: h.api.getMissed }));
 vi.mock('../src/relay/sourceUrl', () => ({ relayableUrl: (url: string | null) => url }));
 vi.mock('../src/data/presenceV2', () => ({ setPresenceMedia: h.presence }));
-vi.mock('../src/ui/socialHooks.js', () => ({ openShareDialog: h.openShare }));
+vi.mock('../src/ui/socialHooks', () => ({ openShareDialog: h.openShare }));
 vi.mock('../src/player/sessionActions', () => ({ seekTo: h.seekTo }));
 vi.mock('../src/player/sessionClip', () => ({ canClip: () => h.clip.value, openClip: h.openClip }));
 vi.mock('../src/player/sessionPlay', () => ({ resolveMedia: h.resolveMedia }));

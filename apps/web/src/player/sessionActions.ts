@@ -7,7 +7,7 @@ import { getSkipPref } from '../data/prefs';
 import { userStore } from '../data/userStore';
 import { addonVideoOf } from './addonRequest';
 import { openSourcePicker } from '../sources/picker';
-import { IMG } from '../ui/constants.js';
+import { IMG } from '../ui/constants';
 import { levelProbeSupported } from './audiolevel';
 import { APP_DOWNLOAD_URL } from './appDownload';
 import { CONVERSION_LABEL } from './engine';

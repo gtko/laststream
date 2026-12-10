@@ -19,7 +19,7 @@ import { importWatchHistory } from './seenMarks';
 import { Discover } from './discover';
 import { detailEl, toastError } from '../dom.js';
 import { teardownFiche } from '../fiche.js';
-import { topBar } from '../fragments.js';
+import { topBar } from '../fragments';
 import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';
 import { goBack } from '../router.js';

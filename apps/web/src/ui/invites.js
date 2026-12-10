@@ -13,7 +13,7 @@ import { userStore } from '../data/userStore';
 import { card } from './settings-ui';
 import { detailEl, toast } from './dom.js';
 import { fmtShort } from './dates';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { state } from './state.js';
 import { esc } from './util';
 import { t as tr } from '../i18n';
