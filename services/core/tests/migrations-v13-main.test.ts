@@ -14,7 +14,7 @@ describe('migrations : v13 de main (title_starts) puis social v2 (14 à 17), soc
   it('numérotation continue, v13 = title_starts, social v2 en 14 à 17, social v3 en 18 à 23, annonces en 24, révocation d invitations en 25, sessions (user-agent, dernière activité) en 26', () => {
     expect(MIGRATIONS.map((m) => m.version)).toEqual(EXPECTED_VERSIONS);
     expect(MIGRATIONS[12]?.name).toMatch(/^lancements de titres par pays/);
-    expect(MIGRATIONS.slice(13).map((m) => m.version)).toEqual([14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]);
+    expect(MIGRATIONS.slice(13).map((m) => m.version)).toEqual([14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]);
   });
 
   it('base déjà en v13 (déployée depuis main) : applique 14 à 30 sans toucher à title_starts', () => {
