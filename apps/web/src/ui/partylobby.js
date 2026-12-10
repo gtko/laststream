@@ -23,7 +23,7 @@ import { CHAT_MAX_CHARS, COUNTDOWN_DEFAULT_SEC, VOTE_MAX_OPTIONS, partyErrorText
 import { loadSources, pollSources } from '../sources/load';
 import { avatarAttrs } from './avatar-art.js';
 import { openPartyCreate } from './partyCreate.js';
-import { friendsListHTML, invitedPids, inviteInto } from './partyfriends.js';
+import { friendsListHTML, invitedPids, inviteInto } from './partyfriends';
 import { handlePartyCreateError } from './partyerrors';
 import { cssUrl, safeTmdbImage } from './safeImg';
 import { toast } from './dom.js';

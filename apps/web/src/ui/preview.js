@@ -3,7 +3,7 @@ import { getDetail } from './catalog.js';
 import { DWELL_MS, REDUCE, STILL, YT_ORIGIN, ambientOn } from './constants.js';
 import { ICON } from './icons';
 import { app } from './dom.js';
-import { textFade } from './playback.js';
+import { textFade } from './playback';
 import { quietGlide, HERO_QUIET } from './ficheQuiet.js';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback.js';
 import { trailersAllowed } from '../player/playerState';

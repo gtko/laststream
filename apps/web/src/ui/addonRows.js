@@ -3,7 +3,7 @@
  * Aucun addon activé : aucune rangée. Lecture depuis l'appareil (fetchCatalogPage). Une rangée vide ou en erreur est masquée
  * sans message. Module sans DOM (hors écriture de l'aperçu en sessionStorage). */
 import { catalogDisplay, fetchCatalogPage, readAddonCatalogs } from '../data/addonCatalog';
-import { addonCatalogHash, addonMetaHash, addonSlug } from './addonRoutes.js';
+import { addonCatalogHash, addonMetaHash, addonSlug } from './addonRoutes';
 import { t } from '../i18n';
 
 const enc = encodeURIComponent;

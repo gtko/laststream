@@ -10,29 +10,29 @@ const PREFIX = '#/addon/';
 const SLUG = /^[0-9a-f]{16}$/;
 
 /** Empreinte FNV-1a 64 bits de la clé (UTF-8), en 16 caractères hexadécimaux. Synchrone et stable d'une session à l'autre. */
-export function addonSlug(addonKey) {
+export function addonSlug(addonKey: string) {
   let h = 0xcbf29ce484222325n;
   for (const b of new TextEncoder().encode(addonKey)) h = BigInt.asUintN(64, (h ^ BigInt(b)) * 0x100000001b3n);
   return h.toString(16).padStart(16, '0');
 }
 
 /** Route d'un catalogue d'addon. */
-export function addonCatalogHash(addonKey, type, catId) {
+export function addonCatalogHash(addonKey: string, type: string, catId: string) {
   return `${PREFIX}${addonSlug(addonKey)}/${enc(type)}/${enc(catId)}`;
 }
 
 /** Route d'une fiche d'addon. */
-export function addonMetaHash(addonKey, type, id) {
+export function addonMetaHash(addonKey: string, type: string, id: string) {
   return `${PREFIX}${addonSlug(addonKey)}/${enc(type)}/meta/${enc(id)}`;
 }
 
 /** Clé du registre dont le slug vaut `slug` ; null si le slug est mal formé ou si l'addon n'est plus dans le registre. */
-export function resolveAddonSlug(slug, registry = readAddonCatalogs()) {
+export function resolveAddonSlug(slug: unknown, registry = readAddonCatalogs()) {
   if (typeof slug !== 'string' || !SLUG.test(slug)) return null;
   return Object.keys(registry).find((key) => addonSlug(key) === slug) ?? null;
 }
 
-const decodeSegment = (s) => {
+const decodeSegment = (s: string) => {
   try {
     return decodeURIComponent(s);
   } catch {
@@ -44,20 +44,20 @@ const decodeSegment = (s) => {
  * Lit une route d'addon (avec ou sans `#` en tête). Renvoie `{kind:'catalog', addonSlug, type, catId}`,
  * `{kind:'meta', addonSlug, type, id}`, ou null si la route n'est pas une route d'addon valide. Le slug n'est pas résolu ici.
  */
-export function parseAddonHash(path) {
+export function parseAddonHash(path: unknown) {
   if (typeof path !== 'string') return null;
   const m = /^#?\/addon\/([^/]+)\/(.*)$/.exec(path);
-  if (!m || !SLUG.test(m[1])) return null;
-  const slug = m[1];
-  const parts = m[2].split('/');
+  if (!m || !SLUG.test(m[1] as string)) return null;
+  const slug = m[1] as string;
+  const parts = (m[2] as string).split('/');
   if (parts.length === 2) {
-    const type = decodeSegment(parts[0]);
-    const catId = decodeSegment(parts[1]);
+    const type = decodeSegment(parts[0] as string);
+    const catId = decodeSegment(parts[1] as string);
     return type && catId ? { kind: 'catalog', addonSlug: slug, type, catId } : null;
   }
   if (parts.length === 3 && parts[1] === 'meta') {
-    const type = decodeSegment(parts[0]);
-    const id = decodeSegment(parts[2]);
+    const type = decodeSegment(parts[0] as string);
+    const id = decodeSegment(parts[2] as string);
     return type && id ? { kind: 'meta', addonSlug: slug, type, id } : null;
   }
   return null;

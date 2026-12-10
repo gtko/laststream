@@ -12,7 +12,7 @@ import { IMG, REDUCE } from './constants.js';
 import { countdown, isFuture } from './dates';
 import { detailEl } from './dom.js';
 import { fetchFull } from './ficheModel.js';
-import { inProgressRef } from './epFocus.js';
+import { inProgressRef } from './epFocus';
 import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSections.js';
 import { topBar } from './fragments.js';
 import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet.js';

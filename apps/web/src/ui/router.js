@@ -19,7 +19,7 @@ import { closeModal } from './modal.js';
 import { closePlayer } from './player.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
 import { showCollection, showCollections } from './collections.js';
-import { parseAddonHash, resolveAddonSlug } from './addonRoutes.js';
+import { parseAddonHash, resolveAddonSlug } from './addonRoutes';
 import { showService, showServices } from './services.js';
 import { state } from './state.js';
 import { showShow, showShowsPage, renderTvRows } from './shows.js';

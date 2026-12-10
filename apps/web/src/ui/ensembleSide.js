@@ -4,7 +4,7 @@
 import { getInvites } from '../data/socialApi';
 import { getState, loadActivity, subscribe } from '../data/socialStore';
 import { userStore } from '../data/userStore';
-import { sortedFriends } from './partyfriends.js';
+import { sortedFriends } from './partyfriends';
 import { activityText } from './socialActivity';
 import { ago, avatarHTML, SEEN_LABEL, shortName } from './socialFmt.js';
 import { inviteToParty } from './socialHooks.js';

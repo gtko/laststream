@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addonKeyOf, setAddonCatalog, type AddonCatalogEntry, type Catalog } from '../src/data/addonCatalog';
-import { addonCatalogHash, addonMetaHash, addonSlug } from '../src/ui/addonRoutes.js';
+import { addonCatalogHash, addonMetaHash, addonSlug } from '../src/ui/addonRoutes';
 import { addonHomeRows, addonItemOf, addonPreviewKey, addonRowId, rememberMetaPreview, resolveAddonRow } from '../src/ui/addonRows.js';
 
 const BASE = 'https://addon.example.test/cfg-abc';

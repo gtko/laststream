@@ -12,7 +12,7 @@ import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';
-import { sortedFriends } from './partyfriends.js';
+import { sortedFriends } from './partyfriends';
 import { agoText, clock, episodeCode, livePos, shortName, watchLine } from './socialFmt.js';
 import { state } from './state.js';
 import { joinErrorMessage } from './socialChat.js';

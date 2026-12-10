@@ -2,7 +2,7 @@
    diapositive de l'accueil), le logo du titre (ou le titre texte) descend et se réduit au-dessus du bouton principal.
    Technique FLIP : on mesure les rectangles à l'état naturel, on en tire un décalage (--f-qx, --f-qy) posé sur le titre ;
    le CSS (styles.css) anime `transform` seulement. */
-import { QUIET_CLASS } from './playback.js';
+import { QUIET_CLASS } from './playback';
 
 /** Écart entre le bas du logo réduit et le haut du bouton principal. */
 export const QUIET_GAP_PX = 12;

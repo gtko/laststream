@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const tmdb = vi.fn();
 vi.mock('../src/data/lt', () => ({ tmdb: (...a: unknown[]) => tmdb(...a) }));
-vi.mock('../src/ui/partyfriends.js', () => ({
+vi.mock('../src/ui/partyfriends', () => ({
   sortedFriends: () => [{ pid: 'f1', handle: { name: 'Léa', full: 'Léa#1' } }, { pid: 'f2', handle: { name: 'Hugo', full: 'Hugo#2' } }],
 }));
 

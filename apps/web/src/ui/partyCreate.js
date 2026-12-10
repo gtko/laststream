@@ -6,7 +6,7 @@ import { isKidProfile } from '../data/auth';
 import { tmdb } from '../data/lt';
 import { partyVisibilityChoices } from '../party/bridge';
 import { safeTmdbImage } from './safeImg';
-import { sortedFriends } from './partyfriends.js';
+import { sortedFriends } from './partyfriends';
 import { h } from './socialConvDom.js';
 import { openDialog } from './socialConvDialog.js';
 import { nameOf } from './socialFmt.js';

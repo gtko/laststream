@@ -9,7 +9,7 @@ import { modal } from './dom.js';
 import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments.js';
 import { ICON } from './icons';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
-import { metaHTML, ratingList, summaryChip } from './ratings.js';
+import { metaHTML, ratingList, summaryChip } from './ratings';
 import { summarize } from '../data/ratingSummary';
 import { vibe } from '../data/lt';
 import { trailersAllowed } from '../player/playerState';
@@ -34,7 +34,7 @@ const tmdbFallback = (/** @type {{ vote?: string }} */ it) => (it.vote ? Number(
 /** Bloc des notes d'une diapositive : puce du score tout de suite (place réservée), bloc détaillé une fois les notes MDBList reçues (rateNow). */
 /**
  * @param {{ vote?: string }} it
- * @param {{ ratings?: unknown }} d
+ * @param {{ ratings?: import('../data/ratingSummary').SourceRatings }} d
  */
 function heroRatesHTML(it, d) {
   const chip = summaryChip(d.ratings, tmdbFallback(it));

@@ -10,7 +10,7 @@ import { playBest, playSource } from '../player/sessionLoader';
 import { fetchAddonMeta, loadAddonSources } from '../sources/addonSources';
 import { openSourcePicker } from '../sources/picker';
 import { addonPreviewKey, addonTypeLabel, previewOf } from './addonRows.js';
-import { addonSlug } from './addonRoutes.js';
+import { addonSlug } from './addonRoutes';
 import { ficheHash } from './ficheRoute';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';

@@ -11,7 +11,7 @@ import { userStore } from '../data/userStore';
 import { openEveningForm } from './eveningForm.js';
 import { friendRooms } from './homeSocialRows.js';
 import { hostFriend } from './parties.js';
-import { sortedFriends } from './partyfriends.js';
+import { sortedFriends } from './partyfriends';
 import { openPartyDialog } from './partylaunch.js';
 import { openSheet } from './sheet.js';
 import { avatarHTML, SEEN_LABEL } from './socialFmt.js';
