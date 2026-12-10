@@ -78,7 +78,7 @@ beforeAll(async () => {
     return new Response(JSON.stringify({ error: 'not_found' }), { status: 404, headers: { 'content-type': 'application/json' } });
   });
   vi.stubGlobal('fetch', fetchMock);
-  ({ showPartyJoin, teardownPartyJoin } = (await import('../src/ui/partyjoin.js')) as any);
+  ({ showPartyJoin, teardownPartyJoin } = (await import('../src/ui/partyjoin')) as any);
 });
 
 afterAll(() => {

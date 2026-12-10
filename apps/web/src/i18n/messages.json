@@ -2080,7 +2080,7 @@
  "Avatar": [
   "src/ui/avatar-picker.ts",
   "src/ui/avatar-studio.js",
-  "src/ui/partyjoin.js",
+  "src/ui/partyjoin.ts",
   "src/ui/profile-editor.js",
   "src/ui/socialProfile.js"
  ],
@@ -3189,7 +3189,7 @@
   "src/ui/hubs.js"
  ],
  "Chargement du lecteur…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Chargement du son…": [
   "src/player/ui.ts"
@@ -3506,7 +3506,7 @@
   "src/ui/reset-ui.ts"
  ],
  "Choisis un pseudo (32 caractères au plus).": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Choisis un titre, invite tes amis : tout le monde lit au même moment, avec sa propre source.": [
   "src/ui/homeSocialRows.ts"
@@ -4080,7 +4080,7 @@
  ],
  "Connexion au salon…": [
   "src/ui/parties.ts",
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Connexion au salon… reprise automatique.": [
   "src/ui/partylobby.js",
@@ -4134,7 +4134,7 @@
   "src/party/join.ts"
  ],
  "Connexion à l’hôte…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Connexion…": [
   "src/remote/phone.ts",
@@ -5492,7 +5492,7 @@
   "src/party/join.ts"
  ],
  "En attente de l’hôte…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "En attente de ta validation sur {s}…": [
   "src/ui/syncTrakt.ts"
@@ -5507,7 +5507,7 @@
   "src/ui/partylobby.js"
  ],
  "En attente de {v}…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "En attente du départ par {v}…": [
   "src/ui/partylobby.js"
@@ -5808,7 +5808,7 @@
   "src/party/join.ts"
  ],
  "Entrée dans le salon…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Entrées gardées côté serveur. Vider un cache est sans danger mais ralentit les premières requêtes.": [
   "src/ui/admin/platform.js"
@@ -8578,7 +8578,7 @@
   "src/ui/settings.js"
  ],
  "Lecteur indisponible : recharge la page.": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Lecteur indisponible, vérifiez la connexion.": [
   "src/player/sessionLoader.ts"
@@ -8711,7 +8711,7 @@
   "src/party/join.ts"
  ],
  "Lecture partagée prête : pause, reprise et sauts valent pour tout le salon.": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Lecture seule, depuis cet appareil": [
   "src/ui/migration.js"
@@ -9043,7 +9043,7 @@
   "src/ui/forum.js"
  ],
  "Liaison avec l’hôte interrompue": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Libre": [
   "src/ui/socialProfileModel.ts"
@@ -10976,7 +10976,7 @@
   "src/ui/admin/community.ts"
  ],
  "Ouverture de la lecture…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Ouverture du paiement…": [
   "src/ui/subscribe-ui.js"
@@ -12180,11 +12180,11 @@
  "Pseudo": [
   "src/data/adminModel.ts",
   "src/ui/admin/users.js",
-  "src/ui/partyjoin.js",
+  "src/ui/partyjoin.ts",
   "src/ui/socialProfile.js"
  ],
  "Pseudo : {name}": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Pseudo copié": [
   "src/ui/socialSidebar.js"
@@ -12368,7 +12368,7 @@
  ],
  "Quitter": [
   "src/ui/eveningActions.ts",
-  "src/ui/partyjoin.js",
+  "src/ui/partyjoin.ts",
   "src/ui/partypanel.js"
  ],
  "Quitter cette soirée ?": [
@@ -12814,7 +12814,7 @@
   "src/ui/eveningCard.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/parties.ts",
-  "src/ui/partyjoin.js",
+  "src/ui/partyjoin.ts",
   "src/ui/partylobby.js",
   "src/ui/pick.ts",
   "src/ui/socialConvDom.ts",
@@ -12842,7 +12842,7 @@
   "src/ui/watchWith.ts"
  ],
  "Rejoindre à nouveau": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Rejoins d’abord le salon pour inviter.": [
   "src/ui/partyfriends.ts"
@@ -13583,7 +13583,7 @@
   "src/ui/invites.js",
   "src/ui/model-combobox.ts",
   "src/ui/parties.ts",
-  "src/ui/partyjoin.js",
+  "src/ui/partyjoin.ts",
   "src/ui/partylobby.js",
   "src/ui/pickSwipe.js",
   "src/ui/publicTitle.ts",
@@ -13598,7 +13598,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Réessayer la liaison avec l’hôte": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Réessayer la recherche": [
   "src/ui/partylobby.js"
@@ -14271,7 +14271,7 @@
   "src/ui/auth-ui.js"
  ],
  "Serveur Laststream non configuré sur cet appareil.": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Serveur Plex": [
   "src/data/migration/plex.ts",
@@ -15827,7 +15827,7 @@
   "src/ui/retro.js"
  ],
  "Ton avatar": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Ton billet est validé": [
   "src/ui/referral-join.ts"
@@ -16378,7 +16378,7 @@
   "src/party/join.ts"
  ],
  "Tu as reçu une invitation. Pas besoin de compte : choisis un pseudo et rejoins le salon.": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Tu as tout vu : ce sont les plus anciennes vidéos de tes chaînes.": [
   "src/ui/channels/moreVideos.ts"
@@ -17083,7 +17083,7 @@
   "src/ui/tvControls.ts"
  ],
  "Vidéo du salon": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Vidéo {v} non prise en charge par ce navigateur": [
   "src/sources/webCompat.ts"
@@ -17345,7 +17345,7 @@
  "Watch party": [
   "src/player/ui.ts",
   "src/ui/parties.ts",
-  "src/ui/partyjoin.js",
+  "src/ui/partyjoin.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partypanel.js",
   "src/ui/shareDialog.js",
