@@ -655,7 +655,6 @@
     "apps/web/src/ui/auth-ui.js": 66,
     "apps/web/src/ui/avatar-studio.js": 180,
     "apps/web/src/ui/channels/cards.ts": 2,
-    "apps/web/src/ui/channels/homeRows.js": 10,
     "apps/web/src/ui/channels/laterRow.js": 5,
     "apps/web/src/ui/channels/page.js": 102,
     "apps/web/src/ui/cloud-promo.ts": 1,
@@ -765,7 +764,6 @@
     "apps/web/src/ui/admin/account-drawer.ts",
     "apps/web/src/ui/admin/users.ts",
     "apps/web/src/ui/admin/view-state.ts",
-    "apps/web/src/ui/channels/homeRows.js",
     "apps/web/src/ui/channels/laterRow.js",
     "apps/web/src/ui/channels/page.js",
     "apps/web/src/ui/ensembleSide.ts",
@@ -1020,7 +1018,6 @@
   "web-js-files": [
     "apps/web/src/ui/auth-ui.js",
     "apps/web/src/ui/avatar-studio.js",
-    "apps/web/src/ui/channels/homeRows.js",
     "apps/web/src/ui/channels/laterRow.js",
     "apps/web/src/ui/channels/page.js",
     "apps/web/src/ui/constants.js",

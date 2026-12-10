@@ -899,7 +899,7 @@
   "src/ui/sharedList.ts"
  ],
  "Ajouter des chaînes": [
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/channels/page.js",
   "src/ui/channels/streaming.ts"
  ],
@@ -5582,7 +5582,7 @@
  ],
  "En direct maintenant": [
   "src/data/homeLayout.ts",
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/tv.js",
   "src/ui/tvHub.ts"
@@ -6784,7 +6784,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Gérer": [
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/homeprefs.ts",
   "src/ui/tvHub.ts"
  ],
@@ -7004,7 +7004,7 @@
  ],
  "Ignorer": [
   "src/ui/admin/community.ts",
-  "src/ui/channels/homeRows.js"
+  "src/ui/channels/homeRows.ts"
  ],
  "Ignoré": [
   "src/data/migration/runner.ts",
@@ -8042,7 +8042,7 @@
   "src/ui/partylaunch.ts"
  ],
  "Lancer le mode TV": [
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/channels/page.js",
   "src/ui/channels/streaming.ts"
  ],
@@ -10816,7 +10816,7 @@
   "src/ui/tiles.ts"
  ],
  "Nouvelles vidéos de tes chaînes": [
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/channels/streaming.ts"
  ],
  "Nova": [
@@ -12769,7 +12769,7 @@
   "src/ui/parties.ts"
  ],
  "Regarder": [
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/ctxmenu.js",
   "src/ui/settings-appearance.js",
   "src/ui/shows.js",
@@ -14852,7 +14852,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Suis tes chaînes préférées : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.": [
-  "src/ui/channels/homeRows.js"
+  "src/ui/channels/homeRows.ts"
  ],
  "Suis tes créateurs préférés": [
   "src/ui/channels/streaming.ts"
@@ -15538,7 +15538,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Tes chaînes YouTube et Twitch": [
-  "src/ui/channels/homeRows.js"
+  "src/ui/channels/homeRows.ts"
  ],
  "Tes chaînes favorites": [
   "src/ui/shows.js",
@@ -18764,7 +18764,7 @@
  ],
  "{name} est en direct": [
   "src/ui/channels/cards.ts",
-  "src/ui/channels/homeRows.js",
+  "src/ui/channels/homeRows.ts",
   "src/ui/channels/streaming.ts"
  ],
  "{name} est suivie.": [

@@ -7,11 +7,12 @@ import { getChannels, loadChannels, loadFeed, onChannelsChange } from '../../dat
 import { channelsOn } from '../../data/flags';
 import { t as tr } from '../../i18n';
 import { esc } from '../util';
+import type { Feed } from '../../data/channels';
 
 const REFRESH_MS = 2 * 60e3;
 const SEEN_KEY = 'laststream.ch.liveSeen';
 let timer = 0;
-let unsub = null;
+let unsub: (() => void) | null = null;
 let run = 0;
 
 const tvIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>';
@@ -23,7 +24,7 @@ function emptyHTML() {
     '<a class="btn btn-primary" href="#/chaines" data-go>' + tr('Ajouter des chaînes') + '</a></div></section>';
 }
 
-function sectionsHTML(feed) {
+function sectionsHTML(feed: Feed) {
   let html = '';
   if (feed.lives.length) {
     html += '<section class="row-section" aria-labelledby="h-ch-live"><div class="ch-head"><h2 class="row-title" id="h-ch-live"><span class="ch-dot" aria-hidden="true"></span> ' +
@@ -39,14 +40,14 @@ function sectionsHTML(feed) {
 }
 
 /** Bandeau « X est en direct » pour un live qui n'avait pas encore été vu sur cet appareil. */
-function announceLives(lives) {
-  let seen = [];
+function announceLives(lives: Feed['lives']) {
+  let seen: unknown = [];
   try { seen = JSON.parse(sessionStorage.getItem(SEEN_KEY) || '[]'); } catch { seen = []; }
   const first = !Array.isArray(seen) || sessionStorage.getItem(SEEN_KEY) === null;
   const now = lives.map((l) => l.login + '@' + l.startedAt);
   try { sessionStorage.setItem(SEEN_KEY, JSON.stringify(now)); } catch { /* stockage indisponible */ }
   if (first) return; // première lecture de la session : les rangées suffisent
-  const fresh = lives.find((l) => !seen.includes(l.login + '@' + l.startedAt));
+  const fresh = lives.find((l) => !(seen as string[]).includes(l.login + '@' + l.startedAt));
   if (!fresh || document.querySelector('.ch-toast')) return;
   const el = document.createElement('div');
   el.className = 'ch-toast';
@@ -62,7 +63,7 @@ function announceLives(lives) {
   document.body.appendChild(el);
 }
 
-async function paint(slot, force) {
+async function paint(slot: HTMLElement, force: boolean) {
   const token = ++run;
   // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (cards.js, page.js)
   if (!getChannels().length) { slot.innerHTML = emptyHTML(); return; }
