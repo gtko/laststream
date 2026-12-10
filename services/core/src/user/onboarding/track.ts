@@ -26,6 +26,10 @@ export const APP_EVENTS = [
   'source_ajoutee',
   'film_lance',
   'film_regarde',
+  // Tableau des fonctions de l'app (#/fonctions) : badge obtenu, page ouverte, « Essayer » touché.
+  'fonction_debloquee',
+  'fonctions_ouvert',
+  'fonction_essayee',
 ] as const;
 export type OnboardingEvent = (typeof SERVER_EVENTS)[number] | (typeof APP_EVENTS)[number];
 

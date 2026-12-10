@@ -12,6 +12,7 @@ import { ICON } from './icons';
 import { registerCtxItems } from './state.js';
 import { esc } from './util';
 import { intlLocale, t as tr } from '../i18n';
+import { unlockFeature } from '../data/features';
 
 type VfModule = typeof import('../data/vfWatch');
 interface EpisodeMeta { key: string; title: string; poster?: string; season: number; episode: number; lang: string }
@@ -94,6 +95,7 @@ export function startWatch(meta: EpisodeMeta): boolean {
   const ok = addWatch(profileId(), { key: meta.key, title: meta.title, poster: meta.poster || '', season: meta.season, episode: meta.episode, series: true, lang: meta.lang }, Date.now());
   if (!ok) { toast(tr('Trop d’épisodes en attente de doublage : retires-en un depuis le Calendrier')); return false; }
   askNotify();
+  unlockFeature('vf');
   const ep = episodeLabel(meta.season, meta.episode);
   toast(tr('On te prévient quand {ep} sort en {v}, puis les suivants. Tu le verras aussi dans le Calendrier.', { ep, v: dubName(meta.lang) }), {
     ms: 8000,

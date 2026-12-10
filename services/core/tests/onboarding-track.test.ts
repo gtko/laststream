@@ -103,6 +103,12 @@ describe('événements constatés par le serveur et signalés par l’app', () =
     await settle();
     expect(sent.at(-1)).toMatchObject({ event: 'onboarding_film_lance', properties: { etape: 'film', plateforme: 'web', version: '1.0.208', role: 'titulaire' } });
     expect(ids.has(sent.at(-1)!.distinct_id)).toBe(true);
+
+    // Tableau des fonctions : badge obtenu, avec l'identifiant de la fonction.
+    const badge = await request(app, 'POST', '/user/onboarding/event', { token: owner.token, body: { event: 'fonction_debloquee', fonction: 'qui-ecran', plateforme: 'windows' } });
+    expect(badge.status).toBe(204);
+    await settle();
+    expect(sent.at(-1)).toMatchObject({ event: 'onboarding_fonction_debloquee', properties: { fonction: 'qui-ecran', plateforme: 'windows', role: 'titulaire' } });
   });
 
   it('refuse un événement inconnu, un texte libre ou une session absente', async () => {
@@ -114,6 +120,7 @@ describe('événements constatés par le serveur et signalés par l’app', () =
     expect((await post({ event: 'boom' })).status).toBe(400);
     expect((await post({ event: 'film_lance', titre: 'Mon film' })).status).toBe(400);
     expect((await post({ event: 'film_lance', version: 'abc' })).status).toBe(400);
+    expect((await post({ event: 'fonction_debloquee', fonction: 'Mon film préféré' })).status).toBe(400);
     expect((await request(app, 'POST', '/user/onboarding/event', { body: { event: 'film_lance' } })).status).toBe(401);
     expect(await loginAs(app, 'alice')).toBeTruthy();
   });

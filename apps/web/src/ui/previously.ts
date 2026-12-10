@@ -12,6 +12,7 @@ import { seasonEpisodes } from './seasons';
 import { esc } from './util';
 import { t as tr, tn } from '../i18n';
 import type { Recap, RecapSeason } from '../data/previously';
+import { unlockFeature } from '../data/features';
 
 type RecapEp = Recap['last'];
 /** Ouverture de la fenêtre : série, épisode à reprendre, bouton d'origine et mode « avant la lecture ». */
@@ -98,6 +99,7 @@ function shellHTML({ name, backdrop, s, e, days, gate }: Omit<PrevOpts, 'key' | 
  */
 export function openPreviously({ key, id, name, backdrop, s, e, opener, gate }: PrevOpts): Promise<boolean> {
   markPrevSeen(key, s, e);
+  unlockFeature('precedemment');
   const days = pauseDays(lastActivity(key));
   openModal(shellHTML({ name, backdrop, s, e, days, gate }), opener, 'modal-pv');
   const root = (modalBody as HTMLElement).querySelector('.pv') as HTMLElement;

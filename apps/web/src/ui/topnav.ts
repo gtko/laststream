@@ -88,6 +88,8 @@ export function topActionsHTML({ kid = false, social = false, server = false, ow
   // Rétrospective de l'année et carte du goût : accessibles depuis la page Statistiques, plus dans ce menu (allégé).
   const items = [
     kid ? '' : menuLink('#/stats', ' data-go', 'stats', tr('Statistiques')),
+    // Tableau des fonctions, façon succès Steam : chaque fonction essayée donne un badge.
+    kid ? '' : menuLink('#/fonctions', ' data-go', 'star', tr('Fonctions et badges')),
     kid ? '' : menuLink('#/settings', ' data-go', 'gear', tr('Réglages')),
     owner && !kid ? menuLink('#/admin', ' data-go', 'shield', tr('Administration')) : '',
     // Feedback (LAST-1654) : seulement s'il a une destination (Sentry ou forum), jamais pour un profil enfant.

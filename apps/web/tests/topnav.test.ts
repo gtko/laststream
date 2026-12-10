@@ -208,7 +208,7 @@ describe('menu du profil', () => {
 
   it('mode local : pas de changement de profil ni de déconnexion, pas d’Amis', () => {
     const items = labels('#nav-profile a, #nav-profile button');
-    expect(items).toEqual(['Statistiques', 'Réglages']);
+    expect(items).toEqual(['Statistiques', 'Fonctions et badges', 'Réglages']);
     expect(items).not.toContain('Administration');
   });
 

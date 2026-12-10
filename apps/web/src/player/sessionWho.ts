@@ -16,6 +16,7 @@ import type { AvEngine } from './avEngine';
 import type { MpvEngine, NativeEngine } from './engines';
 import type { Work, WhoSource } from './whoView';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
+import { unlockFeature } from '../data/features';
 
 /** Interface du lecteur : posée à l'ouverture, avant toute pause. */
 const ui = (): PlayerUI => S.ui as PlayerUI;
@@ -369,6 +370,7 @@ export async function toggleWho(): Promise<void> {
 
 async function startWho(p: PlayerSession, auto: boolean): Promise<void> {
   S.whoUsed = true;
+  unlockFeature('qui-ecran');
   clearTimeout(autoTimer);
   autoTimer = 0;
   const [{ openWho, videoSource }, { worksOf, workRaw }] = await Promise.all([import('./whoView'), import('./whoWorks')]);
@@ -417,6 +419,7 @@ function aiLanguage() {
  * de l'acteur retenu revient en adresse TMDB complète.
  */
 async function askAi(p: PlayerSession, at: number, q: object, animated = false) {
+  unlockFeature('demander-ia');
   const req = p.req || {};
   const people = await wideCast(p);
   const a = await whoAi({
@@ -475,6 +478,7 @@ export async function onNativeWhoFrame(engine: PlayerEngine, d: NativeFrame | nu
   const p = S.P;
   if (!p || p.engine !== engine || !d || typeof d.jpeg !== 'string') return;
   S.whoUsed = true;
+  unlockFeature('qui-ecran');
   const jpeg = d.jpeg;
   const reply = (faces: NativeFace[], message: string) => (engine as NativeEngine).whoResult({ id: Number(d.id) || 0, faces, message });
   if (isAnimated(p)) {

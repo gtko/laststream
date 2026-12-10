@@ -51,6 +51,7 @@ export const SCREENS = [
   { id: 'choisir', hash: '#/choisir', route: 'pick', ready: '#detail h1', viewports: ['desktop', 'mobile'] },
   { id: 'scenes-cultes', hash: '#/scenes', route: 'scenes', ready: '#detail h1', viewports: ['desktop', 'mobile'] },
   { id: 'telechargements', hash: '#/downloads', route: 'downloads', ready: '#detail h1', viewports: ['desktop'] },
+  { id: 'fonctions', hash: '#/fonctions', route: 'features', ready: '#detail .feat-card', viewports: ['desktop', 'mobile'] },
   // Autres pages, au format bureau seulement (temps de CI) : la mise en page commune est déjà couverte sur mobile et TV.
   ...[
     ['collections', '#/collections', 'collections'], ['masques', '#/hidden', 'hidden'], ['statistiques', '#/stats', 'stats'],
