@@ -786,7 +786,7 @@
  ],
  "Affichage": [
   "src/sources/picker.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/libraryPage.js"
  ],
  "Affiche posée en position {n} sur {total}": [
@@ -842,7 +842,7 @@
   "src/ui/profile-editor.js"
  ],
  "Agenda": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Agrandir (I)": [
   "src/player/miniview.ts"
@@ -1050,7 +1050,7 @@
  ],
  "Amis": [
   "index.html",
-  "src/ui/ensemble.js",
+  "src/ui/ensemble.ts",
   "src/ui/friendRailSlot.ts",
   "src/ui/shareDialog.js",
   "src/ui/socialButton.ts",
@@ -1075,7 +1075,7 @@
   "src/ui/socialConvList.ts"
  ],
  "Amis, activité et billets": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Amis, messages et activité": [
   "src/ui/socialSidebar.js"
@@ -1953,7 +1953,7 @@
  "Aujourd’hui": [
   "src/data/calendar.ts",
   "src/player/panels.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/homeEditorial.js",
   "src/ui/shows.js"
  ],
@@ -2443,11 +2443,11 @@
  "Calendrier": [
   "src/data/homeLayout.ts",
   "src/ui/calendar.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/topnav.ts"
  ],
  "Calendrier · Laststream": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Calé automatiquement : {sign}{v} s{v2}.": [
   "src/player/sessionTracks.ts"
@@ -2785,7 +2785,7 @@
  "Ce soir": [
   "src/data/calendar.ts",
   "src/data/homeSocial.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/ensembleTabs.ts",
   "src/ui/eveningCard.ts",
   "src/ui/hubTabs.ts",
@@ -3203,7 +3203,7 @@
   "src/remote/phoneBrowse.ts",
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/common.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/ensembleSide.ts",
   "src/ui/eveningsPane.ts",
   "src/ui/forum.js",
@@ -3493,7 +3493,7 @@
   "src/ui/partyCreate.ts"
  ],
  "Choisis un jour pour voir toutes ses sorties. Une affiche grisée = déjà vu.": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Choisis un mot de passe": [
   "src/ui/foyer-join.ts",
@@ -3767,10 +3767,10 @@
   "src/ui/auth-ui.js"
  ],
  "Code non reconnu : colle le lien d’invitation ou l’identifiant du salon.": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Code ou lien d’invitation du salon": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Code parental": [
   "src/ui/auth-ui.js",
@@ -4038,7 +4038,7 @@
   "src/ui/settings-media.js"
  ],
  "Connecte-toi à un compte Laststream pour regarder à plusieurs.": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Connecte-toi à un compte Laststream pour utiliser les fonctions sociales.": [
   "src/ui/friendLibrary.ts"
@@ -4463,7 +4463,7 @@
   "src/ui/publicTitle.ts"
  ],
  "Créer un salon": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Créer un sondage": [
   "src/ui/socialConvThread.js"
@@ -5274,7 +5274,7 @@
   "src/data/migration/addons.ts"
  ],
  "Déjà vu": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/friendLibrary.ts"
  ],
  "Démarre la lecture sans passer par la liste des sources.": [
@@ -5373,7 +5373,7 @@
   "src/ui/ficheScore.ts"
  ],
  "Détail du jour": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Détail par groupe de routes": [
   "src/ui/admin/platform.js"
@@ -5775,12 +5775,12 @@
  ],
  "Ensemble": [
   "src/data/homeLayout.ts",
-  "src/ui/ensemble.js",
+  "src/ui/ensemble.ts",
   "src/ui/home.js",
   "src/ui/topnav.ts"
  ],
  "Ensemble · Laststream": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Ensemble, ce soir": [
   "src/ui/homeSocialRows.ts"
@@ -6452,7 +6452,7 @@
   "src/ui/shows.js"
  ],
  "Filtrer par type": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/friendLibrary.ts"
  ],
  "Filtres": [
@@ -8937,7 +8937,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Les salons ne sont pas disponibles sur un profil enfant.": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Les scènes du jour n’ont pas pu être chargées. Vérifie ta connexion, puis rouvre la page.": [
   "src/ui/scenes.ts"
@@ -8964,7 +8964,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Les sorties de ce que tu suis": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Les sources au-dessus de cette qualité sont masquées.": [
   "src/ui/settings.js"
@@ -9808,13 +9808,13 @@
   "src/ui/soon.ts"
  ],
  "Me rappeler": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/events.js",
   "src/ui/fiche.js",
   "src/ui/tiles.ts"
  ],
  "Me rappeler :": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/tiles.ts"
  ],
  "Meilleur résultat": [
@@ -10262,13 +10262,13 @@
   "src/data/pick.ts"
  ],
  "Mois": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Mois précédent": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Mois suivant": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Moment exact introuvable : le film peut quand même démarrer au début.": [
   "src/ui/scenes.ts"
@@ -11017,7 +11017,7 @@
  ],
  "Ouvrir la fiche": [
   "src/ui/admin-palette.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/pickDuel.ts",
   "src/ui/pickSwipe.js"
  ],
@@ -11043,7 +11043,7 @@
   "src/ui/addonFiche.ts"
  ],
  "Ouvrir l’épisode": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Ouvrir sur YouTube": [
   "src/ui/channels/ytWatch.ts"
@@ -11604,7 +11604,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Planifier une soirée": [
-  "src/ui/ensemble.js",
+  "src/ui/ensemble.ts",
   "src/ui/eveningForm.ts",
   "src/ui/watchWith.ts"
  ],
@@ -11890,7 +11890,7 @@
   "src/data/rows.ts"
  ],
  "Principale": [
-  "src/ui/ensemble.js",
+  "src/ui/ensemble.ts",
   "src/ui/home.js",
   "src/ui/hubs.js",
   "src/ui/kids.js",
@@ -12461,13 +12461,13 @@
   "src/ui/homeEdit.ts"
  ],
  "Rappel activé": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/events.js",
   "src/ui/fiche.js",
   "src/ui/tiles.ts"
  ],
  "Rappel activé :": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/tiles.ts"
  ],
  "Rappel retiré": [
@@ -12810,7 +12810,7 @@
   "src/ui/tvHub.js"
  ],
  "Rejoindre": [
-  "src/ui/ensemble.js",
+  "src/ui/ensemble.ts",
   "src/ui/eveningCard.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/parties.js",
@@ -12825,7 +12825,7 @@
   "src/ui/auth-ui.js"
  ],
  "Rejoindre avec un code": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Rejoindre le salon": [
   "src/ui/forum.js",
@@ -13227,10 +13227,10 @@
   "src/ui/homeSocialRows.ts"
  ],
  "Rien de prévu ce jour-là…": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Rien de prévu ce mois-ci pour les titres et personnes que tu suis.": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Rien de prévu ce soir": [
   "src/ui/eveningsPane.ts"
@@ -14234,7 +14234,7 @@
   "src/ui/hubTabs.ts"
  ],
  "Sections d’Ensemble": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Sections d’administration": [
   "src/ui/admin/shell.ts"
@@ -16057,7 +16057,7 @@
   "src/ui/settings.js"
  ],
  "Tout ce qui se regarde à plusieurs : salons ouverts, soirées planifiées, amis disponibles.": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Tout garder privé": [
   "src/ui/libshare.ts"
@@ -16450,7 +16450,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Tu ne suis encore rien. Utilise « Suivre » sur une fiche, une affiche ou une personnalité pour la retrouver ici.": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Tu ne suis plus ce titre": [
   "src/ui/follows.ts"
@@ -17156,7 +17156,7 @@
   "src/ui/scenes.ts"
  ],
  "Voir la diffusion": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Voir la fiche": [
   "src/ui/ctxmenu.js",
@@ -17518,7 +17518,7 @@
   "src/ui/person.js"
  ],
  "août": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/retro.js",
   "src/ui/stats.ts"
  ],
@@ -17743,7 +17743,7 @@
   "src/ui/stats.ts"
  ],
  "décembre": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/retro.js"
  ],
  "déjà en cache": [
@@ -17885,7 +17885,7 @@
   "src/ui/stats.ts"
  ],
  "février": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/retro.js"
  ],
  "gardé pour les prochains épisodes": [

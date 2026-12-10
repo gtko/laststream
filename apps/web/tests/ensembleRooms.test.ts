@@ -33,7 +33,7 @@ beforeAll(async () => {
   const { auth } = await import('../src/data/auth');
   auth.status = 'ready';
   auth.profile = { id: 'p1', name: 'Greg', isKid: false } as any;
-  ({ showEnsemble } = await import('../src/ui/ensemble.js'));
+  ({ showEnsemble } = await import('../src/ui/ensemble'));
   ({ getState, setMyAvatar } = await import('../src/data/socialStore'));
   ({ registerSocialHook } = await import('../src/ui/socialHooks.js'));
 });

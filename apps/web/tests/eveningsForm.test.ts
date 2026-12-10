@@ -419,7 +419,7 @@ describe('carte et onglets', () => {
   });
   it('clic sur « Modifier » et « Annuler » depuis l’onglet : la feuille s’ouvre', async () => {
     api.listEvenings.mockImplementation(async (scope: string) => ({ items: scope === 'upcoming' ? [ev({ startsAt: NOW + 5 * DAY })] : [], nextCursor: null }));
-    const { showEnsemble } = await import('../src/ui/ensemble.js');
+    const { showEnsemble } = await import('../src/ui/ensemble');
     showEnsemble('a-venir');
     await tick();
     const click = (act: string) => document.querySelector<HTMLElement>('[data-evening-act="e1:' + act + '"]')!.click();
@@ -431,7 +431,7 @@ describe('carte et onglets', () => {
     expect(pane.EVENING_TABS).toContain('a-venir');
   });
   it('bouton « Planifier une soirée » de la page Ensemble : ouvre la feuille de création', async () => {
-    const { showEnsemble } = await import('../src/ui/ensemble.js');
+    const { showEnsemble } = await import('../src/ui/ensemble');
     showEnsemble('a-venir');
     document.querySelector<HTMLElement>('[data-ens-plan]')!.click();
     expect(dialog()!.textContent).toMatch(/Planifier une soirée/);
