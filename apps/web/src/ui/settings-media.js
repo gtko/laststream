@@ -300,7 +300,7 @@ async function playLink() {
   if (btn) btn.disabled = true;
   try {
     const { stream, name } = await directStream(link);
-    const { playLinkStream } = await import('./playLink.js');
+    const { playLinkStream } = await import('./playLink');
     say('');
     await playLinkStream(stream, { id: linkKey(link), name }, btn);
   } catch (err) {

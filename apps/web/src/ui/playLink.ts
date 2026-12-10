@@ -4,12 +4,10 @@ import { toSourceViews, withWebPlayback } from '../sources/info';
 import { browserCaps, inShell } from '../player/caps';
 import { playSource } from '../player/session';
 
-/**
- * @param {import('../data/stream').Stream} stream
- * @param {{ id: string, name: string }} title
- * @param {HTMLElement | null} opener
- */
-export function playLinkStream(stream, title, opener) {
+import type { Stream } from '../data/stream';
+
+/** Lance le lien `stream` du titre `title` (identifiant et nom affiché) ; `opener` reprend le focus à la fermeture. */
+export function playLinkStream(stream: Stream, title: { id: string; name: string }, opener: HTMLElement | null) {
   const views = withWebPlayback(toSourceViews([stream]), inShell() ? null : browserCaps());
   const request = { type: 'movie', id: title.id, name: title.name, key: 'link:' + title.id, season: null, episode: null, addon: { key: 'link', base: 'link', type: 'movie', id: title.id, title: title.name } };
   return playSource(request, views, views[0], opener);
