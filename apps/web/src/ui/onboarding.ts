@@ -207,7 +207,7 @@ interface Showcase {
 }
 
 async function openSourcesPanel(): Promise<void> {
-  if (location.hash !== '#/settings') location.hash = '#/settings';
+  if (!location.hash.startsWith('#/settings')) location.hash = '#/settings/sources';
   const tab = await waitForTarget(['[data-set-cat="sources"]']);
   tab?.click();
 }

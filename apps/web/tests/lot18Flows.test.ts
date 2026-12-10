@@ -35,53 +35,68 @@ const active = () => document.activeElement as HTMLElement;
 const key = (el: Element, k: string) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 
 describe('menu des Réglages', () => {
-  it('clavier, sélecteur mobile et choix d’une catégorie', () => {
+  it('clavier du menu, entrée dans le panneau et retour', () => {
     const cats = ['compte', 'lecture', 'langues'];
     const root = document.createElement('div');
-    root.innerHTML = '<nav class="set-nav"><div class="set-nav-list">' +
-      cats.map((c) => '<button data-set-cat="' + c + '"><svg data-c="' + c + '"></svg><span class="set-nav-t">' + c.toUpperCase() + '</span></button>').join('') +
-      '</div></nav><div class="set-sel"><button data-set-sel aria-expanded="false"><i data-sel-ic></i><b data-sel-name></b><small data-sel-pos></small></button>' +
-      '<div class="set-sel-l" hidden>' + cats.map((c) => '<button data-set-opt="' + c + '">' + c + '</button>').join('') + '</div></div><p class="out">x</p>';
+    root.innerHTML = '<div class="set-page"><nav class="set-nav"><ul class="set-nav-list">' +
+      cats.map((c) => '<li><button data-set-cat="' + c + '">' + c + '</button></li>').join('') + '</ul></nav>' +
+      '<div class="set-main"><section class="set-panel" hidden><button id="ghost">x</button></section>' +
+      '<section class="set-panel"><button class="set-back">menu</button>' +
+      '<div data-nav><button id="a">a</button><button id="b">b</button></div><div data-nav><input id="i"></div><button id="solo">s</button></section></div></div>';
     document.body.append(root);
-    const onPick = vi.fn();
-    nav.bindSettingsNav(root, onPick);
+    let tv = false;
+    nav.bindSettingsNav(root, () => tv);
     nav.syncNav(root, 'lecture');
-    expect(root.querySelector('[data-sel-name]')!.textContent).toBe('LECTURE');
-    expect(root.querySelector('[data-sel-ic] svg')!.getAttribute('data-c')).toBe('lecture');
-    expect(root.querySelector('[data-sel-pos]')!.textContent).toContain('2');
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-set-cat]'));
+    expect(items.map((b) => b.tabIndex)).toEqual([-1, 0, -1]);
+    expect(items[1]!.getAttribute('aria-current')).toBe('true');
     items[1]!.focus();
     key(items[1]!, 'ArrowDown');
     expect(active()).toBe(items[2]);
     key(items[2]!, 'ArrowDown');
     expect(active()).toBe(items[0]);
+    key(items[0]!, 'ArrowUp');
+    expect(active()).toBe(items[2]);
+    key(items[2]!, 'Home');
+    expect(active()).toBe(items[0]);
     key(items[0]!, 'End');
     expect(active()).toBe(items[2]);
+    expect(items.map((b) => b.tabIndex)).toEqual([-1, -1, 0]);
     key(items[2]!, 'x');
-    const sel = root.querySelector<HTMLElement>('[data-set-sel]')!;
-    key(sel, 'ArrowDown');
-    expect(sel.getAttribute('aria-expanded')).toBe('true');
-    expect(active().dataset.setOpt).toBe('lecture');
-    key(active(), 'Home');
-    expect(active().dataset.setOpt).toBe('compte');
+    expect(active()).toBe(items[2]);
+
+    // → : première cible du panneau affiché (ni le panneau masqué, ni le bouton de retour du téléphone).
+    expect(nav.firstPanelTarget(root)!.id).toBe('a');
+    key(items[2]!, 'ArrowRight');
+    expect(active().id).toBe('a');
+    // ← : seulement depuis la première cible d'une ligne, jamais depuis un champ.
+    root.querySelector<HTMLElement>('#b')!.focus();
+    key(active(), 'ArrowLeft');
+    expect(active().id).toBe('b');
+    root.querySelector<HTMLElement>('#i')!.focus();
+    key(active(), 'ArrowLeft');
+    expect(active().id).toBe('i');
+    root.querySelector<HTMLElement>('#a')!.focus();
+    key(active(), 'ArrowLeft');
+    expect(active()).toBe(items[1]); // la catégorie active
+    root.querySelector<HTMLElement>('#solo')!.focus();
+    key(active(), 'ArrowLeft');
+    expect(active()).toBe(items[1]);
+    // Retour : rend le focus au menu à la télécommande seulement.
+    root.querySelector<HTMLElement>('#b')!.focus();
     key(active(), 'Escape');
-    expect(active()).toBe(sel);
-    sel.click();
-    expect(sel.getAttribute('aria-expanded')).toBe('true');
-    root.querySelector<HTMLElement>('.set-sel-l')!.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: root.querySelector('.out') }));
-    expect(sel.getAttribute('aria-expanded')).toBe('false');
-    sel.click();
-    key(active(), 'Tab');
-    expect(sel.getAttribute('aria-expanded')).toBe('false');
-    sel.click();
-    sel.click();
-    expect(sel.getAttribute('aria-expanded')).toBe('false');
-    sel.click();
-    root.querySelector<HTMLElement>('[data-set-opt="langues"]')!.click();
-    expect(onPick).toHaveBeenCalledWith('langues');
-    sel.click();
-    root.querySelector<HTMLElement>('.out')!.click();
-    expect(sel.getAttribute('aria-expanded')).toBe('false');
+    expect(active().id).toBe('b');
+    tv = true;
+    key(active(), 'Escape');
+    expect(active()).toBe(items[1]);
+    // Hors de la page des Réglages : rien.
+    const out = document.createElement('button');
+    root.append(out);
+    out.focus();
+    key(out, 'ArrowLeft');
+    expect(active()).toBe(out);
+    root.querySelector('.set-panel:not([hidden])')!.remove();
+    expect(nav.firstPanelTarget(root)).toBeNull();
     root.remove();
   });
 });

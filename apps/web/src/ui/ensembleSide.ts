@@ -55,7 +55,7 @@ function ticketsCard() {
   if (!freeTickets) return '';
   return '<section class="ens-card ens-tkt" aria-labelledby="ens-h-tkt"><h2 id="ens-h-tkt">' + t('Il te reste {freeTickets}', { freeTickets: plural(freeTickets, 'billet') }) + '</h2>' +
     '<p class="ens-note">' + t('Invite quelqu’un à regarder avec toi. Le billet peut déjà contenir un mot et 3 coups de cœur.') + '</p>' +
-    '<a class="btn btn-primary ens-sbtn" href="#/settings" data-go>' + t('Envoyer un billet') + '</a></section>';
+    '<a class="btn btn-primary ens-sbtn" href="#/settings/account" data-go>' + t('Envoyer un billet') + '</a></section>';
 }
 
 function paint() {

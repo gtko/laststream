@@ -152,7 +152,7 @@ export function showView(r) {
   else if (r.kind === 'sharelink') open(lazy.publicTitle, (m) => m.showShareLink(r.code));
   else if (r.kind === 'party') open(lazy.parties, (m) => m.showParty(r.id));
   else if (r.kind === 'partyjoin') open(lazy.partyjoin, (m) => m.showPartyJoin(r.id, r.token));
-  else if (r.kind === 'settings') open(lazy.settings, (m) => m.showSettings());
+  else if (r.kind === 'settings') open(lazy.settings, /** @param {{ showSettings: (cat?: string, soft?: boolean) => void }} m */ (m) => m.showSettings(r.cat, true));
   else if (r.kind === 'admin') open(lazy.admin, (m) => m.showAdmin());
   else if (r.kind === 'forum') open(lazy.forum, (m) => m.showForum(r.view, r.id));
   else if (r.kind === 'browse') { if (r.id === 'ai') open(lazy.recs, (m) => m.showAiBrowse()); else showBrowse(r.id); }
@@ -252,7 +252,9 @@ function parseRouteRaw() {
   // Invitation d'un invité (sans compte) : #/party/join/<id>?t=<jeton>.
   const join = joinRouteOf(h);
   if (join) return { kind: 'partyjoin', id: join.roomId, token: join.token };
-  if (h === '#/settings') return { kind: 'settings' };
+  // Réglages : #/settings[/<catégorie>] (la catégorie est vérifiée par la page ; inconnue, elle ouvre la première).
+  r = /^#\/settings(?:\/([a-z]{1,20}))?$/.exec(h);
+  if (r) return { kind: 'settings', cat: r[1] || '' };
   if (h === '#/downloads') return { kind: 'downloads' };
   if (h === '#/admin') return { kind: 'admin' };
   // Forum communautaire (LAST-1651) : accueil, catégorie, sujet, nouveau sujet, modération.

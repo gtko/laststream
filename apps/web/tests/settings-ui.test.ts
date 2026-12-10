@@ -28,50 +28,47 @@ beforeAll(async () => {
   await settle(900);
 });
 
-describe('navigation latérale', () => {
-  it('liste les catégories et active la première', () => {
-    const items = Array.from(page().querySelectorAll('[data-set-cat]')) as HTMLElement[];
-    expect(items.map((i) => i.dataset.setCat)).toEqual(['account', 'appearance', 'region', 'playback', 'audio', 'home', 'server', 'sources']);
-    expect(items.filter((i) => i.getAttribute('aria-current') === 'true').map((i) => i.dataset.setCat)).toEqual(['account']);
-    expect(page().querySelector('#set-p-sources')).not.toBeNull();
-  });
-
-  it('un clic ancre le panneau et met la catégorie active à jour', () => {
-    click(page().querySelector('[data-set-cat="playback"]'));
-    expect(scrolled).toContain('set-p-playback');
-    const cur = Array.from(page().querySelectorAll('[data-set-cat][aria-current="true"]')) as HTMLElement[];
-    expect(cur.map((i) => i.dataset.setCat)).toEqual(['playback']);
-    click(page().querySelector('[data-set-cat="home"]'));
-    expect((page().querySelector('[data-set-cat="home"]') as HTMLElement).getAttribute('aria-current')).toBe('true');
-    expect((page().querySelector('[data-set-cat="playback"]') as HTMLElement).getAttribute('aria-current')).toBe('false');
-  });
-});
-
-describe('menu : libellés, groupes, clavier, sélecteur mobile', () => {
+describe('menu et panneaux', () => {
   const navItems = () => Array.from(page().querySelectorAll('.set-nav-list [data-set-cat]')) as HTMLElement[];
   const key = (el: Element, k: string) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+  const shownPanels = () => (Array.from(page().querySelectorAll('.set-panel')) as HTMLElement[]).filter((p) => !p.hidden).map((p) => p.dataset.cat);
 
-  it('affiche des libellés courts avec le libellé complet en title et aria-label', () => {
-    const profil = navItems()[0];
-    expect(profil!.querySelector('.set-nav-t')!.textContent).toBe('Profil');
-    expect(profil!.dataset.tip).toBe('Profil et compte');
-    expect(profil!.hasAttribute('title')).toBe(false);
-    expect(profil!.getAttribute('aria-label')).toContain('Profil et compte');
-    expect(page().querySelector('#set-h-account')!.textContent).toBe('Profil et compte');
-  });
-
-  it('range les catégories en 4 groupes titrés', () => {
-    const titles = Array.from(page().querySelectorAll('.set-nav-gt')).map((e) => e.textContent);
-    expect(titles).toEqual(['Compte et apparence', 'Lecture', 'Contenu', 'Serveur']);
+  it('liste les catégories, Lecture d’abord, et n’affiche qu’un panneau', () => {
+    expect(navItems().map((i) => i.dataset.setCat)).toEqual(['playback', 'audio', 'appearance', 'home', 'family', 'sources', 'device', 'account']);
+    expect(navItems().filter((i) => i.getAttribute('aria-current') === 'true').map((i) => i.dataset.setCat)).toEqual(['playback']);
+    expect(shownPanels()).toEqual(['playback']);
+    expect(page().querySelector('#set-p-sources')).not.toBeNull(); // les autres panneaux restent dans la page, masqués
+    expect(page().classList.contains('is-menu')).toBe(true); // téléphone : #/settings montre d'abord le menu
     expect(page().querySelector('.set-nav')!.getAttribute('aria-label')).toBe('Catégories de réglages');
   });
 
-  it('masque un groupe vide', async () => {
-    const { navHTML, CATEGORIES } = await import('../src/ui/settings-ui');
-    const w = document.createElement('div');
-    w.innerHTML = navHTML(CATEGORIES.filter((c) => c.group !== 'server'), 'account');
-    expect(Array.from(w.querySelectorAll('.set-nav-gt')).map((e) => e.textContent)).toEqual(['Compte et apparence', 'Lecture', 'Contenu']);
-    expect(w.querySelectorAll('.set-nav-list [data-set-cat]').length).toBe(6);
+  it('un mot par catégorie, avec un résumé en dessous ; le nom accessible est le texte visible', () => {
+    const lecture = navItems()[0]!;
+    expect(lecture.querySelector('.set-nav-t')!.textContent).toBe('Lecture');
+    expect(lecture.querySelector('.set-nav-s')!.textContent).not.toBe('');
+    expect(lecture.hasAttribute('aria-label')).toBe(false);
+    expect(page().querySelector('#set-h-account')!.textContent).toBe('Compte');
+  });
+
+  it('un clic affiche le panneau à la place du précédent et met l’adresse à jour', () => {
+    click(page().querySelector('[data-set-cat="audio"]'));
+    expect(shownPanels()).toEqual(['audio']);
+    expect(location.hash).toBe('#/settings/audio');
+    expect(page().classList.contains('is-menu')).toBe(false);
+    expect(document.activeElement).toBe(page().querySelector('#set-p-audio'));
+    const cur = Array.from(page().querySelectorAll('[data-set-cat][aria-current="true"]')) as HTMLElement[];
+    expect(cur.map((i) => i.dataset.setCat)).toEqual(['audio']);
+    click(page().querySelector('[data-set-cat="home"]'));
+    expect(shownPanels()).toEqual(['home']);
+    expect((page().querySelector('[data-set-cat="audio"]') as HTMLElement).getAttribute('aria-current')).toBe('false');
+  });
+
+  it('téléphone : « Réglages » dans le panneau revient au menu', async () => {
+    click(page().querySelector('#set-p-home [data-set-menu]')); // dépile l'entrée d'historique posée en quittant le menu
+    await vi.waitFor(() => expect(page().classList.contains('is-menu')).toBe(true));
+    expect(location.hash).toBe('#/settings');
+    click(page().querySelector('[data-set-cat="playback"]'));
+    expect(shownPanels()).toEqual(['playback']);
   });
 
   it('pastille ambre seulement avec une donnée réelle', async () => {
@@ -79,10 +76,10 @@ describe('menu : libellés, groupes, clavier, sélecteur mobile', () => {
     const w = document.createElement('div');
     w.innerHTML = navHTML(CATEGORIES, 'account');
     expect(w.querySelector('.set-nav-dot')).toBeNull();
-    w.innerHTML = navHTML(CATEGORIES, 'account', { server: 'configuration manquante' });
+    w.innerHTML = navHTML(CATEGORIES, 'account', { sources: 'configuration manquante' }, { playback: 'Passe l’intro' });
     expect(w.querySelectorAll('.set-nav-list .set-nav-dot').length).toBe(1);
-    expect(w.querySelector('[data-set-cat="server"]')!.getAttribute('aria-label')).toContain('configuration manquante');
-    expect(w.querySelector('[data-set-opt="server"]')!.getAttribute('aria-label')).toContain('configuration manquante');
+    expect(w.querySelector('[data-set-cat="sources"] .set-nav-s.is-warn')!.textContent).toBe('configuration manquante');
+    expect(w.querySelector('[data-set-cat="playback"] .set-nav-s')!.textContent).toBe('Passe l’intro');
   });
 
   it('tabindex itinérant : seule la catégorie active est dans l’ordre de tabulation', () => {
@@ -103,54 +100,87 @@ describe('menu : libellés, groupes, clavier, sélecteur mobile', () => {
     expect(document.activeElement).toBe(items[0]);
   });
 
-  it('le sélecteur mobile s’ouvre, affiche « n sur 8 » et choisit une catégorie', () => {
-    const btn = page().querySelector('[data-set-sel]') as HTMLElement;
-    expect(btn.getAttribute('aria-haspopup')).toBe('listbox');
-    expect(btn.getAttribute('aria-expanded')).toBe('false');
-    click(btn);
-    expect(btn.getAttribute('aria-expanded')).toBe('true');
-    const list = page().querySelector('.set-sel-l') as HTMLElement;
-    expect(list.getAttribute('role')).toBe('listbox');
-    expect(list.hidden).toBe(false);
-    click(list.querySelector('[data-set-opt="audio"]'));
-    expect(list.hidden).toBe(true);
-    expect(scrolled).toContain('set-p-audio');
-    expect(btn.querySelector('[data-sel-pos]')!.textContent).toBe('5 sur 8');
-    expect(btn.querySelector('[data-sel-name]')!.textContent).toBe('Audio');
+  it('→ entre dans le panneau, ← sur la première cible d’une ligne revient au menu', () => {
+    const lecture = navItems()[0]!;
+    lecture.focus();
+    key(lecture, 'ArrowRight');
+    const first = document.activeElement as HTMLElement;
+    expect(first.closest('#set-p-playback')).not.toBeNull();
+    key(first, 'ArrowLeft');
+    expect(document.activeElement).toBe(lecture);
   });
 
-  it('le sélecteur mobile se ferme quand le focus le quitte', () => {
-    const btn = page().querySelector('[data-set-sel]') as HTMLElement;
-    const list = page().querySelector('.set-sel-l') as HTMLElement;
+  it('« Plus de réglages » se déplie et se replie, avec le nombre de réglages', () => {
+    const btn = page().querySelector('#set-p-playback [data-set-more]') as HTMLElement;
+    const body = btn.closest('.set-more')!.querySelector('.set-more-c') as HTMLElement;
+    expect(body.hidden).toBe(true);
+    expect(Number(btn.querySelector('.set-more-n')!.textContent)).toBe(body.querySelectorAll('.set-row').length);
     click(btn);
-    expect(list.hidden).toBe(false);
-    btn.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: list.querySelector('[data-set-opt]') }));
-    expect(list.hidden).toBe(false);
-    btn.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
-    expect(list.hidden).toBe(false);
-    btn.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }));
-    expect(list.hidden).toBe(true);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    expect(body.hidden).toBe(false);
+    click(btn);
+    expect(body.hidden).toBe(true);
+  });
+
+  it('recherche : trouve un réglage, l’ouvre dans sa catégorie et le déplie s’il était rangé', () => {
+    const find = page().querySelector('[data-set-find]') as HTMLInputElement;
+    const results = page().querySelector('[data-set-results]') as HTMLElement;
+    find.value = 'tampon';
+    find.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(results.hidden).toBe(false);
+    expect((page().querySelector('.set-nav-list') as HTMLElement).hidden).toBe(true);
+    const hit = results.querySelector('[data-set-hit]') as HTMLElement;
+    expect(hit.textContent).toContain('Lecture');
+    click(hit);
+    expect(shownPanels()).toEqual(['playback']);
+    expect(results.hidden).toBe(true);
+    expect((page().querySelector('.set-nav-list') as HTMLElement).hidden).toBe(false);
+    const row = page().querySelector('#set-p-playback .set-row.is-found') as HTMLElement;
+    expect(row.closest<HTMLElement>('.set-more-c')!.hidden).toBe(false);
+    find.value = 'zzzz';
+    find.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(results.textContent).toContain('Aucun réglage');
+    find.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(find.value).toBe('');
+    expect(results.hidden).toBe(true);
   });
 });
 
 describe('interrupteurs', () => {
-  it('basculent aria-checked et écrivent la même préférence que l’ancien bouton', async () => {
-    const { getAutoplay, getSkipPref } = await import('../src/data/prefs');
-    const sw = page().querySelector('[data-set-pref="autoplay"]') as HTMLElement;
-    expect(sw.getAttribute('role')).toBe('switch');
-    const before = getAutoplay();
-    expect(sw.getAttribute('aria-checked')).toBe(String(before));
-    click(sw);
-    expect(sw.getAttribute('aria-checked')).toBe(String(!before));
-    expect(getAutoplay()).toBe(!before);
-    click(sw);
-    expect(getAutoplay()).toBe(before);
-
+  it('basculent aria-checked et écrivent la préférence', async () => {
+    const { getSkipPref } = await import('../src/data/prefs');
     const intro = page().querySelector('[data-set-pref="skip-intro"]') as HTMLElement;
+    expect(intro.getAttribute('role')).toBe('switch');
     const introBefore = getSkipPref('intro');
+    expect(intro.getAttribute('aria-checked')).toBe(String(introBefore));
     click(intro);
     expect(intro.getAttribute('aria-checked')).toBe(String(!introBefore));
     expect(getSkipPref('intro')).toBe(!introBefore);
+    click(intro);
+    expect(getSkipPref('intro')).toBe(introBefore);
+  });
+
+  it('choix segmentés : « Quand j’appuie sur Lire » et la qualité écrivent les préférences d’avant', async () => {
+    const { getAutoplay, getResolutionCap } = await import('../src/data/prefs');
+    const seg = (pref: string, val: string) => page().querySelector('[data-set-seg="' + pref + '"] [data-val="' + val + '"]') as HTMLElement;
+    click(seg('autoplay', '0'));
+    expect(getAutoplay()).toBe(false);
+    expect(seg('autoplay', '0').getAttribute('aria-checked')).toBe('true');
+    expect(seg('autoplay', '1').getAttribute('aria-checked')).toBe('false');
+    expect(page().querySelector('[data-seg-desc="autoplay"]')!.textContent).toBe('La liste des sources s’ouvre d’abord.');
+    click(seg('autoplay', '1'));
+    expect(getAutoplay()).toBe(true);
+
+    click(seg('quality', 'eco'));
+    expect(getResolutionCap()).toBe('720p');
+    const cap = page().querySelector('[data-set-pref="max-resolution"]') as HTMLSelectElement;
+    expect(cap.value).toBe('720p');
+    cap.value = '2160p';
+    cap.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(seg('quality', 'best').getAttribute('aria-checked')).toBe('true');
+    click(seg('quality', 'balanced'));
+    expect(getResolutionCap()).toBe('auto');
+    expect(page().querySelector('.set-saved')!.textContent).toBe('Enregistré.');
   });
 
   it('un clic sur la ligne bascule l’interrupteur, et le formulaire lit aria-checked', () => {
@@ -277,5 +307,85 @@ describe('pied de page Réglages', () => {
     expect(foot).not.toBeNull();
     expect(foot.textContent).toBe('Crédits');
     expect(page().textContent).not.toContain('Crédits des avatars');
+  });
+});
+
+describe('adresses #/settings/<catégorie>', () => {
+  const shown = () => (Array.from(page().querySelectorAll('.set-panel')) as HTMLElement[]).filter((p) => !p.hidden).map((p) => p.dataset.cat);
+
+  it('le routeur lit la catégorie dans l’adresse', async () => {
+    const { parseRoute } = await import('../src/ui/router.js');
+    location.hash = '#/settings/audio';
+    expect(parseRoute()).toEqual({ kind: 'settings', cat: 'audio' });
+    location.hash = '#/settings';
+    expect(parseRoute()).toEqual({ kind: 'settings', cat: '' });
+    await settle(50);
+  });
+
+  it('déjà sur la page : on change de panneau sans tout redessiner ; sans catégorie, le menu', async () => {
+    const { showSettings } = await import('../src/ui/settings.js');
+    const { view, goCategory } = await import('../src/ui/settingsPage');
+    await showSettings('device');
+    expect(shown()).toEqual(['device']);
+    expect(view).toMatchObject({ cat: 'device', menuOnly: false, pushed: false });
+    goCategory('nulle-part'); // catégorie absente de la page : rien ne bouge
+    expect(view.cat).toBe('device');
+    expect(page().classList.contains('is-menu')).toBe(false);
+    const same = page();
+    await showSettings('audio', true);
+    expect(page()).toBe(same);
+    expect(shown()).toEqual(['audio']);
+    await showSettings('audio', true); // même catégorie : rien ne bouge
+    expect(shown()).toEqual(['audio']);
+    await showSettings('', true);
+    expect(page().classList.contains('is-menu')).toBe(true);
+    await showSettings('inconnue');
+    expect(shown()).toEqual(['playback']); // catégorie inconnue : la première
+    expect(page()).not.toBe(same);
+  });
+
+  it('téléphone : la catégorie ouverte depuis le menu ajoute une entrée d’historique, que « Réglages » dépile', async () => {
+    const { showSettings } = await import('../src/ui/settings.js');
+    history.replaceState(null, '', '#/settings');
+    await showSettings('');
+    const back = vi.spyOn(history, 'back').mockImplementation(() => undefined);
+    const push = vi.spyOn(history, 'pushState');
+    click(page().querySelector('[data-set-cat="family"]'));
+    expect(push).toHaveBeenCalled();
+    expect(location.hash).toBe('#/settings/family');
+    click(page().querySelector('#set-p-family [data-set-menu]'));
+    expect(back).toHaveBeenCalledTimes(1);
+    back.mockRestore();
+    push.mockRestore();
+  });
+});
+
+describe('télécommande', () => {
+  it('parcourir le menu affiche le panneau ; les listes deviennent des boutons de valeur', async () => {
+    localStorage.setItem('laststream.ui.tv', '1');
+    try {
+      const { showSettings } = await import('../src/ui/settings.js');
+      await showSettings('playback');
+      const item = page().querySelector('[data-set-cat="audio"]') as HTMLElement;
+      item.focus();
+      expect((page().querySelector('#set-p-audio') as HTMLElement).hidden).toBe(false);
+      expect((page().querySelector('#set-p-playback') as HTMLElement).hidden).toBe(true);
+      expect(location.hash).toBe('#/settings/audio');
+      const select = page().querySelector('#set-p-audio [data-set-pref="lang-audio"]') as HTMLSelectElement;
+      const step = select.nextElementSibling as HTMLElement;
+      expect(step.matches('[data-set-step]')).toBe(true);
+      const before = select.value;
+      step.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      expect(select.value).not.toBe(before);
+      await settle(20);
+      expect(step.textContent).toBe(select.selectedOptions[0]!.textContent);
+      select.value = before;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      const more = page().querySelector('#set-p-audio [data-set-more]') as HTMLElement;
+      click(more);
+      expect(more.closest('.set-more')!.querySelectorAll('.set-more-c [data-set-step]').length).toBeGreaterThan(0);
+    } finally {
+      localStorage.removeItem('laststream.ui.tv');
+    }
   });
 });

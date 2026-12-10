@@ -15,7 +15,7 @@ export const VIEWPORTS = {
 };
 
 const ALL = ['desktop', 'mobile', 'tv'];
-const SETTINGS = ['account', 'appearance', 'region', 'playback', 'audio', 'home', 'server', 'sources'];
+const SETTINGS = ['playback', 'audio', 'appearance', 'home', 'family', 'sources', 'device', 'account'];
 
 /**
  * @typedef {object} Screen
@@ -59,12 +59,14 @@ export const SCREENS = [
     ['gout', '#/gout', 'taste'], ['mots', '#/mots', 'words'], ['retrospective', '#/retro', 'retro'],
     ['emissions', '#/emissions', 'shows'], ['ensemble', '#/ensemble', 'ensemble'],
   ].map(([id, hash, route]) => ({ id, hash, route, ready: '#detail h1', viewports: ['desktop'] })),
+  // Réglages : le menu (sur téléphone, il occupe l'écran), puis chaque catégorie avec « Plus de réglages » déplié.
+  { id: 'reglages', hash: '#/settings', route: 'settings', ready: '.set-nav-list' },
   ...SETTINGS.map((cat) => ({
-    id: `reglages-${cat}`, hash: '#/settings', route: 'settings', ready: `#set-p-${cat}`, shot: `#set-p-${cat}`,
-    steps: [{ click: `.set-nav-list [data-set-cat="${cat}"]`, optional: true }, { expandAll: `#set-p-${cat}` }],
+    id: `reglages-${cat}`, hash: `#/settings/${cat}`, route: 'settings', ready: `#set-p-${cat}`, shot: `#set-p-${cat}`,
+    steps: [{ expandAll: `#set-p-${cat}` }],
   })),
   {
-    id: 'reglages-ambiance-editeur', hash: '#/settings', route: 'settings', ready: '#set-p-appearance', shot: '#set-p-appearance',
+    id: 'reglages-ambiance-editeur', hash: '#/settings/appearance', route: 'settings', ready: '#set-p-appearance', shot: '#set-p-appearance',
     viewports: ['desktop'],
     steps: [{ click: '#set-p-appearance button:has-text("Créer une ambiance")' }],
   },

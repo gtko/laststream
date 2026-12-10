@@ -326,7 +326,7 @@ export function onAction(act: string, data?: ActionData): void {
       }, 50);
       break;
     }
-    case 'langsettings': closePlayer(); location.hash = '#/settings'; break;
+    case 'langsettings': closePlayer(); location.hash = '#/settings/audio'; break;
     case 'resume': chooseResume(true); break;
     case 'restart': chooseResume(false); break;
     case 'retry': { const v = S.P.view; S.P.tried = new Set(); S.P.attempts = 0; playView(v, st.time > 5 ? st.time : 0); break; }

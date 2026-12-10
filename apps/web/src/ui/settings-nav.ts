@@ -1,52 +1,20 @@
-/* Comportements du menu des Réglages : clavier (↑/↓ avec boucle, Début/Fin, tabindex itinérant), sélecteur déroulant mobile.
- * Le HTML est dans settings-ui.js (navHTML) ; le défilement vers le panneau reste à la charge de l'appelant (onPick). */
+/* Comportements du menu des Réglages : état actif, clavier (↑/↓ avec boucle, Début/Fin, tabindex itinérant) et passage
+ * du menu au panneau à la télécommande (→ entre dans le panneau, ← ou Retour revient au menu).
+ * Le HTML est dans settings-ui.ts (navHTML) ; l'affichage du panneau reste à la charge de l'appelant. */
 
-import { t as tr } from '../i18n';
 const ITEMS = '.set-nav-list [data-set-cat]';
+/** Cibles atteignables dans un panneau, dans l'ordre du document (mêmes règles que la navigation spatiale, plus les champs). */
+const PANEL_TARGETS = 'button:not([disabled]):not([tabindex="-1"]), a[href], select:not([disabled]), input:not([disabled]):not([type="hidden"]), [tabindex="0"]';
 const all = (root: ParentNode, sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
+const shown = (el: HTMLElement) => !el.closest('[hidden]');
 
-/** Met à jour l'état visuel et accessible du menu pour la catégorie active (liste, tabindex itinérant, sélecteur mobile). */
+/** Met à jour l'état visuel et accessible du menu pour la catégorie active (tabindex itinérant). */
 export function syncNav(el: HTMLElement | null, id: string) {
-  const root = el as HTMLElement;
-  const items = all(root, ITEMS);
-  items.forEach((b) => {
+  all(el as HTMLElement, ITEMS).forEach((b) => {
     const on = b.dataset.setCat === id;
     b.setAttribute('aria-current', on ? 'true' : 'false');
     b.tabIndex = on ? 0 : -1;
-    const nav = b.closest('.set-nav');
-    if (on && nav && nav.scrollHeight > nav.clientHeight) nav.scrollTop = b.offsetTop - (nav.clientHeight - b.offsetHeight) / 2;
   });
-  const opts = all(root, '[data-set-opt]');
-  opts.forEach((o) => o.setAttribute('aria-selected', o.dataset.setOpt === id ? 'true' : 'false'));
-  const i = items.findIndex((b) => b.dataset.setCat === id);
-  const btn = root.querySelector('[data-set-sel]');
-  if (!btn || i < 0) return;
-  const label = btn.querySelector('[data-sel-name]');
-  const ic = btn.querySelector('[data-sel-ic]');
-  const pos = btn.querySelector('[data-sel-pos]');
-  const src = items[i]!;
-  if (label) label.textContent = src.querySelector('.set-nav-t')!.textContent;
-  if (ic) ic.innerHTML = src.querySelector('svg')!.outerHTML; // eslint-disable-line laststream/no-html-sink -- icône SVG du menu
-  if (pos) pos.textContent = (i + 1) + ' ' + tr('sur {length}', { length: items.length });
-}
-
-function closeSel(root: HTMLElement, refocus: boolean) {
-  const btn = root.querySelector<HTMLElement>('[data-set-sel]');
-  const list = root.querySelector<HTMLElement>('.set-sel-l');
-  if (!btn || !list || list.hidden) return;
-  list.hidden = true;
-  btn.setAttribute('aria-expanded', 'false');
-  if (refocus) btn.focus();
-}
-
-function openSel(root: HTMLElement) {
-  const btn = root.querySelector<HTMLElement>('[data-set-sel]');
-  const list = root.querySelector<HTMLElement>('.set-sel-l');
-  if (!btn || !list) return;
-  list.hidden = false;
-  btn.setAttribute('aria-expanded', 'true');
-  const cur = list.querySelector<HTMLElement>('[aria-selected="true"]') || list.querySelector<HTMLElement>('[data-set-opt]');
-  if (cur) cur.focus();
 }
 
 /** Déplace le focus dans une liste de boutons : ↑/↓ avec boucle, Début, Fin. Renvoie true si la touche est traitée. */
@@ -62,53 +30,49 @@ function moveFocus(list: HTMLElement[], key: string) {
   return true;
 }
 
+/** Première cible du panneau affiché (→ depuis le menu). */
+export function firstPanelTarget(root: HTMLElement): HTMLElement | null {
+  const panel = root.querySelector<HTMLElement>('.set-panel:not([hidden])');
+  return panel ? all(panel, PANEL_TARGETS).find((el) => shown(el) && !el.matches('.set-back')) ?? null : null;
+}
+
+/** Vrai si ← doit rendre le focus au menu : la cible est la première de sa ligne et ne se règle pas elle-même avec ← →. */
+function leavesPanel(t: Element): boolean {
+  if (t.closest('input, textarea, select, [data-set-step]')) return false;
+  const group = t.closest('[data-nav]');
+  if (!group) return true;
+  return all(group, PANEL_TARGETS).filter(shown)[0] === t;
+}
+
+const isBack = (e: KeyboardEvent) => e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack';
+
 /**
- * Branche le clavier et le sélecteur mobile sur `root` (conteneur de la page). Délégué : survit aux rendus.
- * `onPick(id)` : active la catégorie et amène son panneau en haut.
+ * Branche le clavier sur `root` (conteneur de la page). Délégué : survit aux rendus.
+ * `backToMenu()` dit si Retour doit ramener le focus au menu plutôt que quitter la page (télécommande).
  */
-export function bindSettingsNav(el: HTMLElement | null, onPick: (id: string) => void) {
+export function bindSettingsNav(el: HTMLElement | null, backToMenu: () => boolean) {
   const root = el as HTMLElement;
+  const current = () => root.querySelector<HTMLElement>(ITEMS + '[aria-current="true"]') ?? root.querySelector<HTMLElement>(ITEMS);
   root.addEventListener('keydown', (e: KeyboardEvent) => {
     const t = e.target;
-    if (!(t instanceof Element)) return;
-    const item = t.closest(ITEMS);
-    if (item) {
+    if (!(t instanceof Element) || !t.closest('.set-page')) return;
+    const stop = () => { e.preventDefault(); e.stopPropagation(); }; // sinon la navigation spatiale générale (data-nav) reprend la main
+    if (t.closest(ITEMS)) {
+      if (e.key === 'ArrowRight') {
+        const first = firstPanelTarget(root);
+        if (first) { stop(); first.focus(); }
+        return;
+      }
       const items = all(root, ITEMS);
       if (!moveFocus(items, e.key)) return;
-      e.preventDefault();
-      e.stopPropagation(); // sinon la navigation spatiale générale (data-nav) reprend la main
+      stop();
       items.forEach((b) => { b.tabIndex = b === document.activeElement ? 0 : -1; });
       return;
     }
-    const opt = t.closest('[data-set-opt]');
-    if (opt) {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSel(root, true); return; }
-      if (e.key === 'Tab') { closeSel(root, false); return; }
-      if (moveFocus(all(root, '[data-set-opt]'), e.key)) { e.preventDefault(); e.stopPropagation(); }
-      return;
+    if (!t.closest('.set-main')) return;
+    if ((e.key === 'ArrowLeft' && leavesPanel(t)) || (isBack(e) && backToMenu())) {
+      const item = current();
+      if (item) { stop(); item.focus(); }
     }
-    if (t.closest('[data-set-sel]') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      e.preventDefault();
-      e.stopPropagation();
-      openSel(root);
-    }
-  });
-  root.addEventListener('focusout', (e: FocusEvent) => {
-    const sel = e.target instanceof Element ? e.target.closest('.set-sel') : null;
-    // relatedTarget nul (Safari, Firefox macOS : un clic ne donne pas le focus au bouton) : ne rien fermer, le clic extérieur est géré plus bas.
-    if (!sel || !(e.relatedTarget instanceof Node)) return;
-    if (!sel.contains(e.relatedTarget)) closeSel(root, false);
-  });
-  root.addEventListener('click', (e: MouseEvent) => {
-    const t = e.target;
-    if (!(t instanceof Element)) return;
-    const sel = t.closest('[data-set-sel]');
-    if (sel) {
-      if (sel.getAttribute('aria-expanded') === 'true') closeSel(root, false); else openSel(root);
-      return;
-    }
-    const opt = t.closest<HTMLElement>('[data-set-opt]');
-    if (opt) { closeSel(root, true); onPick(opt.dataset.setOpt as string); return; }
-    if (!t.closest('.set-sel')) closeSel(root, false);
   });
 }

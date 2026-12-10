@@ -83,7 +83,7 @@ describe('cartes de sources', () => {
     expect(document.querySelector('[data-set-addsrc]')).toBeNull();
     expect(document.querySelector('[data-src-add]')!.textContent).toContain('Ajouter une source');
     const titles = Array.from(document.querySelectorAll('#set-p-sources h3')).filter((h) => !h.closest('#ms-card, #tv-sources .set-card')).map((h) => h.textContent);
-    expect(titles).toEqual(['Mes sources', 'TV et chaînes', 'Préférences de lecture']);
+    expect(titles).toEqual(['Mes sources', 'TV et chaînes', 'Préférences de lecture', 'Serveur lastAddon']);
     // Plus de catégorie « TV en direct » à part : tout passe par Sources.
     expect(document.querySelector('#set-p-tv')).toBeNull();
     expect(document.querySelector('#src-summary')!.textContent).toBe('3 source(s) · 2 activée(s)');

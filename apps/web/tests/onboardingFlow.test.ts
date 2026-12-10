@@ -244,7 +244,7 @@ describe('« Montre-moi où »', () => {
     add.setAttribute('data-src-add', '');
     document.body.append(cat, add);
     expect(await ui.showMe('sources')).toBe(true);
-    expect(location.hash).toBe('#/settings');
+    expect(location.hash).toBe('#/settings/sources');
     expect(clicked).toHaveBeenCalled();
     (document.querySelector('[data-onb-spot-ok]') as HTMLElement).click();
     expect(document.querySelector('.onb-spot')).toBeNull();

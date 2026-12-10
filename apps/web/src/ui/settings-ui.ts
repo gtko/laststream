@@ -32,71 +32,50 @@ export const SET_ICON = {
   back: svg('<path d="M15 5l-7 7 7 7"/>'),
 };
 
-/** Groupes de la navigation latérale (ordre d'affichage). Un groupe sans catégorie visible est masqué. */
-type SetIcon = keyof typeof SET_ICON;
-/** Catégorie de la navigation latérale des Réglages. */
-export interface SetCategory { id: string; group: string; label: string; short: string; icon: SetIcon }
+/** Catégorie des Réglages : `label` sert au menu et au titre du panneau, `sub` résume la catégorie sous son nom dans le menu du téléphone. */
+export interface SetCategory { id: string; label: string; sub: string }
 
-const NAV_GROUPS = [
-  { id: 'account', title: t('Compte et apparence') },
-  { id: 'playback', title: t('Lecture') },
-  { id: 'content', title: t('Contenu') },
-  { id: 'server', title: t('Serveur') },
-];
-
-/** Catégories de la navigation latérale (ordre = ordre des panneaux dans la page). `short` : libellé du menu (une ligne), `label` : titre du panneau. */
+/** Catégories du menu (ordre d'affichage). Un seul panneau est affiché à la fois. */
 export const CATEGORIES: SetCategory[] = [
-  { id: 'account', group: 'account', label: t('Profil et compte'), short: t('Profil'), icon: 'user' },
-  { id: 'appearance', group: 'account', label: t('Apparence'), short: t('Apparence'), icon: 'palette' },
-  { id: 'region', group: 'account', label: t('Langue et région'), short: t('Langue'), icon: 'globe' },
-  { id: 'playback', group: 'playback', label: t('Lecture'), short: t('Lecture'), icon: 'play' },
-  { id: 'audio', group: 'playback', label: t('Audio et sous-titres'), short: t('Audio'), icon: 'subtitles' },
-  { id: 'home', group: 'content', label: t('Accueil et recommandations'), short: t('Accueil'), icon: 'home' },
-  { id: 'server', group: 'server', label: t('Serveur lastAddon'), short: t('Serveur'), icon: 'server' },
-  { id: 'sources', group: 'server', label: t('Sources'), short: t('Sources'), icon: 'layers' },
+  { id: 'playback', label: t('Lecture'), sub: t('Intro, épisode suivant, qualité') },
+  { id: 'audio', label: t('Langues'), sub: t('Audio, sous-titres, pays') },
+  { id: 'appearance', label: t('Apparence'), sub: t('Ambiance et couleur') },
+  { id: 'home', label: t('Accueil'), sub: t('Ce qui est proposé ou non') },
+  { id: 'family', label: t('Famille'), sub: t('Code parental, scènes sensibles') },
+  { id: 'sources', label: t('Sources'), sub: t('Médiathèque, extensions, TV') },
+  { id: 'device', label: t('Cet appareil'), sub: t('Lecteur, téléchargements, télécommande') },
+  { id: 'account', label: t('Compte'), sub: t('Profil, foyer, données') },
 ];
 
-const CHEVRON = svg('<path d="M6 9l6 6 6-6"/>');
-
-/** Groupes non vides, dans l'ordre : [{ id, title, items }]. */
-function groupsOf(cats: SetCategory[]) {
-  return NAV_GROUPS.map((g) => ({ ...g, items: cats.filter((c) => c.group === g.id) })).filter((g) => g.items.length);
-}
+const FIND_ICON = svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>');
 
 /**
- * Menu des catégories : liste groupée (bureau, rail d'icônes en fenêtre étroite) et sélecteur déroulant (mobile).
- * `badges` : { [idCatégorie]: texte } — pastille d'attention (point ambre) sur les données réelles seulement.
+ * Menu des catégories : champ de recherche puis liste de mots. `badges` : { [idCatégorie]: texte } — pastille d'attention
+ * (point ambre) sur les données réelles seulement. `subs` remplace le résumé d'une catégorie par ses valeurs du moment.
  */
-export function navHTML(cats: SetCategory[], active: string | null | undefined, badges?: Record<string, string> | null): string {
+export function navHTML(cats: SetCategory[], active: string | null | undefined, badges?: Record<string, string> | null, subs?: Record<string, string> | null): string {
   const bd: Record<string, string> = badges || {};
-  const groups = groupsOf(cats);
-  const idx = Math.max(0, cats.findIndex((c) => c.id === active));
-  const cur = cats[idx] as SetCategory;
-  const list = groups.map((g) => '<li class="set-nav-g"><p class="set-nav-gt" id="set-g-' + g.id + '">' + esc(g.title) + '</p><ul aria-labelledby="set-g-' + g.id + '">' +
-    g.items.map((c) => {
-      const on = c.id === active;
-      const warn = bd[c.id];
-      return '<li data-nav><button type="button" class="set-nav-i" data-set-cat="' + c.id + '" data-tip="' + esc(c.label) + '" aria-label="' + esc(c.label + (warn ? ' (' + warn + ')' : '')) +
-        '" tabindex="' + (on ? '0' : '-1') + '" aria-current="' + (on ? 'true' : 'false') + '">' + SET_ICON[c.icon] + '<span class="set-nav-t">' + esc(c.short) + '</span>' +
-        (warn ? '<span class="set-nav-dot" aria-hidden="true"></span>' : '') + '</button></li>';
-    }).join('') + '</ul></li>').join('');
-  const opts = groups.map((g) => '<div role="group" aria-label="' + esc(g.title) + '"><p class="set-sel-gt" aria-hidden="true">' + esc(g.title) + '</p>' +
-    g.items.map((c) => '<button type="button" role="option" class="set-sel-o" data-set-opt="' + c.id + '" tabindex="-1" aria-label="' + esc(c.label + (bd[c.id] ? ' (' + bd[c.id] + ')' : '')) + '" aria-selected="' + (c.id === active ? 'true' : 'false') + '">' +
-      SET_ICON[c.icon] + '<span class="set-nav-t">' + esc(c.short) + '</span>' + (bd[c.id] ? '<span class="set-nav-dot" aria-hidden="true"></span>' : '') + '</button>').join('') + '</div>').join('');
-  return '<nav class="set-nav" aria-label="' + t('Catégories de réglages') + '"><ul class="set-nav-list">' + list + '</ul>' +
-    '<div class="set-sel"><button type="button" class="set-sel-b" data-set-sel aria-haspopup="listbox" aria-expanded="false" aria-controls="set-sel-l">' +
-    '<span class="set-sel-ic" data-sel-ic>' + SET_ICON[cur.icon] + '</span><span class="set-nav-t" data-sel-name>' + esc(cur.short) + '</span>' +
-    '<span class="set-sel-n" data-sel-pos>' + (idx + 1) + ' ' + t('sur {length}', { length: cats.length }) + '</span>' + CHEVRON + '</button>' +
-    '<div class="set-sel-l" id="set-sel-l" role="listbox" aria-label="' + t('Catégories de réglages') + '" hidden>' + opts + '</div></div></nav>';
+  const sb: Record<string, string> = subs || {};
+  const list = cats.map((c) => {
+    const on = c.id === active;
+    const warn = bd[c.id];
+    return '<li data-nav><button type="button" class="set-nav-i" data-set-cat="' + c.id + '" tabindex="' + (on ? '0' : '-1') + '" aria-current="' + (on ? 'true' : 'false') + '"><span class="set-nav-t">' + esc(c.label) + '</span>' +
+      '<span class="set-nav-s' + (warn ? ' is-warn' : '') + '">' + esc(warn || sb[c.id] || c.sub) + '</span>' + (warn ? '<span class="set-nav-dot" aria-hidden="true"></span>' : '') + '</button></li>';
+  }).join('');
+  return '<nav class="set-nav" aria-label="' + t('Catégories de réglages') + '">' +
+    '<label class="set-find">' + FIND_ICON + '<input type="search" class="set-find-i" data-set-find autocomplete="off" placeholder="' + t('Chercher un réglage') + '" aria-label="' + t('Chercher un réglage') + '"></label>' +
+    '<div class="set-find-r" data-set-results role="group" aria-label="' + t('Réglages trouvés') + '" hidden></div>' +
+    '<ul class="set-nav-list">' + list + '</ul></nav>';
 }
 
-export function panelHTML(cat: SetCategory, desc: string | null | undefined, inner: string): string {
-  return '<section class="set-panel" id="set-p-' + cat.id + '" data-cat="' + cat.id + '" aria-labelledby="set-h-' + cat.id + '">' +
-    '<header class="set-panel-h"><span class="set-panel-ic">' + SET_ICON[cat.icon] + '</span><div><h2 id="set-h-' + cat.id + '">' + esc(cat.label) + '</h2>' +
-    (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div></header>' + inner + '</section>';
+/** Panneau d'une catégorie : bouton de retour au menu (téléphone), titre, puis le contenu. Masqué tant qu'il n'est pas actif. */
+export function panelHTML(cat: SetCategory, active: boolean, inner: string): string {
+  return '<section class="set-panel" id="set-p-' + cat.id + '" data-cat="' + cat.id + '" aria-labelledby="set-h-' + cat.id + '" tabindex="-1"' + (active ? '' : ' hidden') + '>' +
+    '<header class="set-panel-h"><button type="button" class="set-back" data-set-menu>' + SET_ICON.back + '<span>' + t('Réglages') + '</span></button>' +
+    '<h2 id="set-h-' + cat.id + '">' + esc(cat.label) + '</h2></header>' + inner + '</section>';
 }
 
-/** Carte de groupe : titre, description facultative, action facultative à droite du titre, puis le contenu. */
+/** Groupe de réglages : petit titre, description facultative, action facultative à droite du titre, puis les lignes (sans cadre). */
 export function card(title: string | null | undefined, body: string, opts?: { attrs?: string; desc?: string; aside?: string } | null): string {
   const o = opts || {};
   return '<div class="set-card"' + (o.attrs ? ' ' + o.attrs : '') + '>' +
@@ -134,6 +113,32 @@ export function fieldRow(label: string, desc: string | null | undefined, inner: 
   const id = nextId();
   return '<div class="set-row' + (o.stack ? ' is-stack' : '') + '" data-nav><label class="set-row-t" for="' + id + '"><span class="set-row-l">' + esc(label) + '</span>' +
     (desc ? '<span class="set-row-d">' + esc(desc) + '</span>' : '') + '</label><div class="set-row-c">' + inner(id) + '</div></div>';
+}
+
+/**
+ * Ligne à choix segmenté (2 ou 3 valeurs courtes) : boutons radio côte à côte. `pref` nomme le réglage (data-set-seg),
+ * `value` la valeur choisie ; une valeur absente des choix ne coche rien (réglage fin fait ailleurs).
+ */
+export function segRow(label: string, desc: string | null | undefined, seg: { pref: string; choices: ReadonlyArray<readonly [string, string]>; value: string }): string {
+  const { pref, choices, value } = seg;
+  const id = nextId();
+  return '<div class="set-row" data-nav><div class="set-row-t"><span class="set-row-l" id="' + id + '">' + esc(label) + '</span>' +
+    '<span class="set-row-d" data-seg-desc="' + pref + '">' + esc(desc || '') + '</span></div><div class="set-row-c"><div class="set-seg" role="radiogroup" aria-labelledby="' + id + '" data-set-seg="' + pref + '">' +
+    choices.map(([v, l]) => '<button type="button" role="radio" data-val="' + esc(v) + '" aria-checked="' + (v === value ? 'true' : 'false') + '">' + esc(l) + '</button>').join('') +
+    '</div></div></div>';
+}
+
+/** Coche le choix `value` d'un segment (aucun si la valeur n'en fait pas partie). */
+export function setSeg(group: Element, value: string): void {
+  group.querySelectorAll('[data-val]').forEach((b) => b.setAttribute('aria-checked', String(b.getAttribute('data-val') === value)));
+}
+
+/** « Plus de réglages » : les réglages fins d'une catégorie, repliés par défaut. Vide si `inner` est vide. */
+export function moreHTML(inner: string): string {
+  if (!inner) return '';
+  const n = (inner.match(/class="set-row[ "]/g) || []).length;
+  return '<div class="set-more"><div class="set-more-h" data-nav><button type="button" class="set-more-b" data-set-more aria-expanded="false">' + esc(t('Plus de réglages')) +
+    (n ? ' <span class="set-more-n">' + n + '</span>' : '') + '</button></div><div class="set-more-c" hidden>' + inner + '</div></div>';
 }
 
 /** Puce à cocher (bouton role=checkbox) : langues, résolutions, genres. */

@@ -12,15 +12,8 @@ export function takeThemeParam(): PaletteDef | null {
   const url = new URL(location.href);
   const code = url.searchParams.get('theme') ?? '';
   url.searchParams.delete('theme');
-  history.replaceState(history.state, '', url.pathname + url.search + '#/settings');
+  history.replaceState(history.state, '', url.pathname + url.search + '#/settings/appearance');
   return decodeTheme(code);
-}
-
-/** Réglages s'ouvre sur « Compte » : on passe à « Apparence » dès que la page est là (3 s au plus). */
-function openAppearance(tries = 0): void {
-  const tab = document.querySelector<HTMLElement>('[data-set-cat="appearance"]');
-  if (tab) { tab.click(); return; }
-  if (tries < 30) setTimeout(() => openAppearance(tries + 1), 100);
 }
 
 export function receiveThemeLink(): void {
@@ -29,6 +22,5 @@ export function receiveThemeLink(): void {
   upsertCustomPalette(theme);
   pushPrefs();
   toast(tr('Ambiance « {name} » ajoutée : choisis-la dans Apparence.', { name: theme.name }));
-  location.hash = '#/settings';
-  setTimeout(() => openAppearance(), 100);
+  location.hash = '#/settings/appearance';
 }

@@ -41,7 +41,7 @@ describe('Ma médiathèque', () => {
     await openSettings();
     await settle(400);
     // La configuration est chargée : la page a été rendue une seconde fois.
-    expect(document.querySelector('#set-la-msg')?.textContent).toContain('Configuration chargée');
+    expect(document.querySelector('#set-la-msg')?.textContent).toBe('');
     expect(card().textContent).toContain('Mes sources');
     expect(card().textContent).toContain('Films du NAS');
     expect(card().textContent).toContain('Jellyfin du salon');

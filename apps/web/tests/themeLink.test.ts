@@ -20,7 +20,7 @@ describe('lien de partage', () => {
     history.replaceState(null, '', '/?theme=' + encodeTheme(mine) + '&x=1#/');
     expect(takeThemeParam()).toEqual(mine);
     expect(location.search).toBe('?x=1');
-    expect(location.hash).toBe('#/settings');
+    expect(location.hash).toBe('#/settings/appearance');
     history.replaceState(null, '', '/?theme=lstheme1.abime');
     expect(takeThemeParam()).toBeNull();
   });
