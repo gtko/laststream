@@ -22,7 +22,7 @@ export interface TitleRow { type: 'movie' | 'tv'; id: number; name: string; year
 type SeasonChoice = { n: number; episodes: number };
 type RawTitle = { media_type?: string; id?: unknown; title?: string; name?: string; release_date?: string; first_air_date?: string; poster_path?: string };
 type RawSeason = { season_number?: unknown; episode_count?: unknown };
-type CreateLobby = (req: ReturnType<typeof requestOfPick>, poster: string | null, visibility: PartyVisibility, from: HTMLElement | null, invite: string[]) => unknown;
+type CreateLobby = (...args: [req: ReturnType<typeof requestOfPick>, poster: string | null, visibility: PartyVisibility, from: HTMLElement | null, invite: string[]]) => unknown;
 
 /** Résultats TMDB (search/multi) -> films et séries affichables : { type: 'movie'|'tv', id, name, year, poster }. */
 export function titleRows(results: unknown): TitleRow[] {
