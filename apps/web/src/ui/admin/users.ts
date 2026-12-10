@@ -10,6 +10,7 @@ import { toast } from '../dom.js';
 import { esc } from '../util';
 import { admCard, attempt, badge, bindPager, empty, loaded, pager, sectionHead, statusBadge, table } from './common';
 import { avatarHTML, openAccount } from './account-drawer';
+import { bindCreateInvite, createCardHTML } from './invite-create';
 import { t as tx } from '../../i18n';
 import type { AccountExport, AccountList, AccountQuery, AdminAccount, AdminInvite, BulkBody, BulkResult, InviteStatus, OnlineAccount, ReferralNode } from '../../data/adminApi';
 import type { CursorPager } from '../../data/adminModel';
@@ -288,7 +289,7 @@ function invitesCardHTML(S: UsersState) {
       const [label, kind] = INVITE_LABEL[i.status] || [i.status, ''];
       return {
         cells: [
-          esc(i.ownerUsername),
+          i.ownerUsername ? esc(i.ownerUsername) : '<span class="adm-dim">' + tx('Administration') + '</span>',
           badge(label, kind),
           esc(fmtDay(i.createdAt)),
           i.expiresAt ? esc(fmtDay(i.expiresAt)) : 'jamais',
@@ -306,6 +307,7 @@ function invitesCardHTML(S: UsersState) {
 
 function invitesHTML(S: UsersState) {
   return sectionHead(tx('Invitations et parrainages'), tx('Qui a invité qui, et les liens d’invitation émis par chaque compte.')) +
+    createCardHTML() +
     loaded(S.ref, (r) => (!r.roots.length ? empty(tx('Aucun compte.')) : admCard(tx('Arbre de parrainage'),
       '<p class="adm-count" role="status">' + tx('{total} compte{v} · profondeur {roots}', { total: fmtInt(r.total), v: (r.total > 1 ? 's' : ''), roots: treeDepth(r.roots) }) + (r.truncated ? ' ' + tx('· arbre tronqué par le serveur') : '') + '</p>' +
       '<ul class="adm-tree is-root" aria-label="' + tx('Arbre de parrainage') + '">' + r.roots.map(nodeHTML).join('') + '</ul>'))) +
@@ -326,6 +328,7 @@ function bindInvites(root: ParentNode, ctx: UsersCtx) {
     ctx.refresh(true);
   }));
   root.querySelectorAll<HTMLElement>('[data-adm-revoke]').forEach((b) => b.addEventListener('click', () => revokeInvite(ctx, b.dataset.admRevoke as string, b.dataset.owner)));
+  bindCreateInvite(root, ctx);
 }
 
 // ---------- En ligne ----------

@@ -358,6 +358,18 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
     return sendJson(c, { invites: await admin().listInvites({ status, limit }) });
   });
 
+  /**
+   * Crée un lien d'invitation de l'administration (sans parrain, hors quota, sans échéance, révocable depuis la liste).
+   * Le code n'est renvoyé qu'ici, une seule fois, avec le lien complet à copier.
+   */
+  router.post('/invites', async (c) => {
+    const session = await owner(c);
+    const invite = await backend.social().createSystemInvite(nowIso());
+    await audit(session, 'invite.create', null, { inviteId: invite.id });
+    const base = (runtimeEnv().get('LASTADDON_PUBLIC_URL') ?? new URL(c.req.url).origin).replace(/\/+$/, '');
+    return sendJson(c, { id: invite.id, code: invite.code, url: `${base}/?invite=${encodeURIComponent(invite.code)}` }, 201);
+  });
+
   /** Révoque une invitation active : son lien n'est plus accepté à l'inscription, et le propriétaire ne peut plus le régénérer. 409 si elle est utilisée ou déjà révoquée. */
   router.delete('/invites/:id', async (c) => {
     const session = await owner(c);
