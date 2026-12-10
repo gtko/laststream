@@ -71,7 +71,7 @@ describe('page', () => {
       slot.innerHTML = '<section class="row-section" id="docs"><h2>Documentaires</h2></section>';
       return 1;
     });
-    const { showHub } = await import('../src/ui/hubs.js');
+    const { showHub } = await import('../src/ui/hubs');
     document.getElementById('detail')!.hidden = false; // page ouverte : le routeur affiche le détail
     await showHub('documentaires');
     const detail = document.getElementById('detail')!;
@@ -84,7 +84,7 @@ describe('page', () => {
 
   it('le logo ramène à l’accueil depuis une page, même après plusieurs navigations', async () => {
     await import('../src/ui/events.js');
-    const { showHub } = await import('../src/ui/hubs.js');
+    const { showHub } = await import('../src/ui/hubs');
     document.getElementById('detail')!.hidden = false;
     await showHub('series');
     state.inDetail = true;

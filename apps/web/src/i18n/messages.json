@@ -1844,7 +1844,7 @@
   "src/ui/homeEdit.ts"
  ],
  "Aucune recommandation pour le moment.": [
-  "src/ui/recs-ui.js"
+  "src/ui/recs-ui.ts"
  ],
  "Aucune requête sur cette période.": [
   "src/ui/admin/platform.ts"
@@ -3186,7 +3186,7 @@
  ],
  "Chargement du catalogue…": [
   "src/ui/home.js",
-  "src/ui/hubs.js"
+  "src/ui/hubs.ts"
  ],
  "Chargement du lecteur…": [
   "src/ui/partyjoin.ts"
@@ -6380,7 +6380,7 @@
   "src/ui/parties.ts",
   "src/ui/person.ts",
   "src/ui/pick.ts",
-  "src/ui/recs-ui.js",
+  "src/ui/recs-ui.ts",
   "src/ui/search.js",
   "src/ui/services.ts",
   "src/ui/settings-sources.js",
@@ -6428,7 +6428,7 @@
   "src/ui/admin/system.ts",
   "src/ui/libraryPage.ts",
   "src/ui/person.ts",
-  "src/ui/recs-ui.js"
+  "src/ui/recs-ui.ts"
  ],
  "Filtrer les chaînes": [
   "src/ui/tv.js"
@@ -11892,7 +11892,7 @@
  "Principale": [
   "src/ui/ensemble.ts",
   "src/ui/home.js",
-  "src/ui/hubs.js",
+  "src/ui/hubs.ts",
   "src/ui/kids.js",
   "src/ui/search.js"
  ],
@@ -12686,10 +12686,10 @@
  "Recommandé pour toi par l’IA": [
   "src/data/homeLayout.ts",
   "src/ui/home.js",
-  "src/ui/recs-ui.js"
+  "src/ui/recs-ui.ts"
  ],
  "Recommandé pour toi · Laststream": [
-  "src/ui/recs-ui.js"
+  "src/ui/recs-ui.ts"
  ],
  "Recommandé à partir de {pos}": [
   "src/ui/shareModel.ts"
@@ -13308,7 +13308,7 @@
  ],
  "Rien à voir ici pour le moment.": [
   "src/ui/collections.ts",
-  "src/ui/hubs.js",
+  "src/ui/hubs.ts",
   "src/ui/registry.js"
  ],
  "Rien à voir ici pour l’instant.": [
@@ -15226,7 +15226,7 @@
   "src/ui/parties.ts",
   "src/ui/person.ts",
   "src/ui/pick.ts",
-  "src/ui/recs-ui.js",
+  "src/ui/recs-ui.ts",
   "src/ui/search.js",
   "src/ui/services.ts",
   "src/ui/settings-langrules.ts",
@@ -15329,7 +15329,7 @@
   "src/data/homeLayout.ts"
  ],
  "Ta liste du jour apparaît ici": [
-  "src/ui/recs-ui.js"
+  "src/ui/recs-ui.ts"
  ],
  "Ta médiathèque (dossier, NAS, Plex, Jellyfin…) et tes extensions Stremio. Ton débrideur se règle dans l’extension elle-même.": [
   "src/ui/settings.js"
@@ -16047,7 +16047,7 @@
   "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
   "src/ui/person.ts",
-  "src/ui/recs-ui.js",
+  "src/ui/recs-ui.ts",
   "src/ui/scenes.ts",
   "src/ui/search.js",
   "src/ui/shows.js",
@@ -17194,7 +17194,7 @@
   "src/ui/migration.js"
  ],
  "Voir ma carte du goût": [
-  "src/ui/recs-ui.js"
+  "src/ui/recs-ui.ts"
  ],
  "Voir mes amis": [
   "src/ui/parties.ts"
@@ -19038,7 +19038,7 @@
   "src/ui/libraryPage.ts"
  ],
  "{n} titres, renouvelés chaque jour": [
-  "src/ui/recs-ui.js"
+  "src/ui/recs-ui.ts"
  ],
  "{n} vidéos": [
   "src/ui/channels/streaming.ts"
@@ -19174,7 +19174,7 @@
   "src/ui/addonCatalogPage.ts",
   "src/ui/collections.ts",
   "src/ui/forum.js",
-  "src/ui/hubs.js",
+  "src/ui/hubs.ts",
   "src/ui/publicTitle.ts",
   "src/ui/registry.js"
  ],

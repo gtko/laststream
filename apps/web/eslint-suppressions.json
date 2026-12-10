@@ -44,11 +44,6 @@
       "count": 3
     }
   },
-  "src/ui/hubs.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/invites.js": {
     "laststream/no-html-sink": {
       "count": 1
@@ -77,11 +72,6 @@
   "src/ui/profile-editor.js": {
     "laststream/no-html-sink": {
       "count": 6
-    }
-  },
-  "src/ui/recs-ui.js": {
-    "laststream/no-html-sink": {
-      "count": 2
     }
   },
   "src/ui/registry.js": {

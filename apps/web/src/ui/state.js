@@ -6,7 +6,7 @@ export const state = {
   data: null,
   details: new Map(), // clé -> détail léger (mise en avant)
   byKey: new Map(), // clé -> élément canonique
-  ai: { status: 'idle', items: [] },
+  ai: { status: 'idle', items: /** @type {any[]} */ ([]) },
   dwell: { timer: /** @type {ReturnType<typeof setTimeout> | null} */ (null), el: /** @type {import('./preview').MediaEl | null} */ (null) },
   preview: /** @type {import('./preview').Preview | null} */ (null),
   lastFocus: null,
