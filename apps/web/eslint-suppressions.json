@@ -34,11 +34,6 @@
       "count": 2
     }
   },
-  "src/ui/discover.js": {
-    "laststream/no-html-sink": {
-      "count": 4
-    }
-  },
   "src/ui/downloadBtn.js": {
     "laststream/no-html-sink": {
       "count": 13
@@ -187,11 +182,6 @@
   "src/ui/socialSidebar.js": {
     "laststream/no-html-sink": {
       "count": 11
-    }
-  },
-  "src/ui/stats.js": {
-    "laststream/no-html-sink": {
-      "count": 2
     }
   },
   "src/ui/tv.js": {

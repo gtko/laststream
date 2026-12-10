@@ -8,7 +8,7 @@ let statsGate: Promise<void>;
 const showStats = vi.fn();
 const showSearch = vi.fn();
 
-vi.mock('../src/ui/stats.js', async () => {
+vi.mock('../src/ui/stats', async () => {
   await statsGate;
   return { showStats };
 });
