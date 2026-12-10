@@ -1,4 +1,5 @@
-/* Rangée « Scènes cultes du jour » de l'accueil (LAST-1728) : les 10 scènes du jour de #/scenes, la première en grand.
+/* Rangée « Scènes cultes du jour » de l'accueil (LAST-1728) : les 10 scènes du jour de #/scenes sur une seule bande qui défile
+ * comme les autres rangées (même hauteur que les cartes paysage, flèches, glisser), la première deux fois plus large.
  * Chargée à la demande après le premier affichage de l'accueil (hors profil enfant), seulement quand l'emplacement approche
  * de l'écran. Une carte ouvre la fenêtre de sa scène (#/scenes/<id>). Toute erreur laisse l'emplacement vide. */
 import '../styles/homeScenes.css';
@@ -38,7 +39,7 @@ export function homeScenesHTML(films: readonly SceneFilm[]): string {
     '<h2 class="row-title" id="h-scenes-cultes">' + t('Scènes cultes du jour') +
     '<a class="row-link" href="#/scenes" data-go>' + t('Tout voir') + '</a></h2>' +
     '<p class="hsc-lead">' + t('Une réplique, une minute, et l’envie de voir le film.') + '</p>' +
-    '<div class="hsc-track" data-nav>' + films.map((f, i) => cardHTML(f, i === 0)).join('') + '</div></section>';
+    '<div class="row hsc-track" data-nav>' + films.map((f, i) => cardHTML(f, i === 0)).join('') + '</div></section>';
 }
 
 async function render(slot: HTMLElement): Promise<void> {
