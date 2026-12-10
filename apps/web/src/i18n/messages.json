@@ -3439,6 +3439,12 @@
  "Chaînes gratuites, déjà incluses dans l’onglet TV.": [
   "src/ui/settingsTv.ts"
  ],
+ "Chaînes publiques du monde entier, liste communautaire tenue sur GitHub.": [
+  "src/ui/settingsTv.ts"
+ ],
+ "Chaînes publiques en clair, liste communautaire tenue sur GitHub.": [
+  "src/ui/settingsTv.ts"
+ ],
  "Chaînes suivies": [
   "src/ui/channels/page.js"
  ],

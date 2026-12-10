@@ -1,5 +1,5 @@
 /* Réglages > Sources > « TV et chaînes » : box et tuners trouvés tout seuls sur le réseau (Freebox, HDHomeRun, Fritz!Box),
- * chaînes gratuites incluses (Pluto TV, Samsung TV Plus), et un seul champ pour un abonnement IPTV (lien M3U ou compte
+ * chaînes gratuites incluses (Pluto TV, Samsung TV Plus, listes GitHub Free-TV et iptv-org), et un seul champ pour un abonnement IPTV (lien M3U ou compte
  * Xtream, guide des programmes retrouvé tout seul). Les playlists sont lues par l'appareil ; leur définition (nom, adresse,
  * guide) est synchronisée avec le compte, chiffrée côté serveur, et écrite par le seul profil principal. Les adresses ne
  * sont jamais affichées en clair (identifiants fréquents). La recherche sur le réseau, elle, reste propre à l'appareil. */
@@ -38,7 +38,12 @@ const BOX_DESC: Record<BoxModel, string> = {
   hdhomerun: tr('La TNT de ton antenne, sans abonnement.'),
   fritzbox: tr('Les chaînes du câble de ta Fritz!Box.'),
 };
-const FAST_NAME: Record<FastSource, string> = { pluto: 'Pluto TV', samsung: 'Samsung TV Plus' };
+const FAST_NAME: Record<FastSource, string> = { pluto: 'Pluto TV', samsung: 'Samsung TV Plus', freetv: 'Free-TV (GitHub)', iptvorg: 'iptv-org (GitHub)' };
+/** Listes publiques tenues sur GitHub : on dit d'où viennent les chaînes. */
+const fastDesc = (id: FastSource): string =>
+  id === 'freetv' ? tr('Chaînes publiques en clair, liste communautaire tenue sur GitHub.')
+    : id === 'iptvorg' ? tr('Chaînes publiques du monde entier, liste communautaire tenue sur GitHub.')
+      : tr('Chaînes gratuites, déjà incluses dans l’onglet TV.');
 
 /** Dernière recherche sur le réseau (mémoire de session). */
 const scan: { running: boolean; at: number; found: BoxFound[] } = { running: false, at: 0, found: [] };
@@ -94,7 +99,7 @@ function fastHTML(): string {
   return FAST_SOURCES.map((id) => {
     const on = !hidden.has(id);
     return '<div class="set-row" data-nav><div class="set-row-t"><span class="set-row-l">' + esc(FAST_NAME[id]) + '</span>' +
-      '<span class="set-row-d">' + esc(tr('Chaînes gratuites, déjà incluses dans l’onglet TV.')) + '</span></div><div class="set-row-c">' +
+      '<span class="set-row-d">' + esc(fastDesc(id)) + '</span></div><div class="set-row-c">' +
       '<button type="button" class="set-switch" role="switch" data-tv-fast="' + id + '" aria-checked="' + on + '" aria-label="' + esc(tr('Montrer {name}', { name: FAST_NAME[id] })) + '"><span class="set-switch-k"></span></button></div></div>';
   }).join('');
 }
