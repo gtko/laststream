@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.197 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 18 : ensembleSide, settings-nav, providers, sources-ui, watchWith, friendRail (#276) — @gtko
+
 ## v1.0.196 – 2026-12-10
 
 - Migration TypeScript de ui/, lot 17 : catalog, tiles, socialConv, tvPanels (#275) — @gtko
