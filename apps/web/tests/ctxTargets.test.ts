@@ -6,7 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 let ctx: typeof import('../src/ui/ctxmenu.js');
 let stateMod: typeof import('../src/ui/state.js');
-let partyLaunch: typeof import('../src/ui/partylaunch.js');
+let partyLaunch: typeof import('../src/ui/partylaunch');
 let auth: any;
 
 const ADULT = { id: 'p1', name: 'Greg', avatarColor: '#3b82f6', avatar: null, isKid: false, kidMaxAge: null, hasPin: false, allowedCatalogs: [] };
@@ -19,7 +19,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   ctx = await import('../src/ui/ctxmenu.js');
   stateMod = await import('../src/ui/state.js');
-  partyLaunch = await import('../src/ui/partylaunch.js');
+  partyLaunch = await import('../src/ui/partylaunch');
   ({ auth } = await import('../src/data/auth'));
 });
 

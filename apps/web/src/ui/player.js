@@ -14,7 +14,7 @@ import {
   htmlTextList, htmlTextOptions, infoModel, liveBadge, tvKeyAction,
 } from './tvControls.js';
 import { esc, store } from './util.js';
-import { pushLayer } from './backStack.js';
+import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';
 
 // ---------- Lecteur plein écran ----------

@@ -37,7 +37,7 @@ describe('handlePartyCreateError', () => {
 
 describe('boîte de lancement', () => {
   it('carte du titre, segments de visibilité, départ du salon d’attente', async () => {
-    const { partyDialogHTML } = await import('../src/ui/partylaunch.js');
+    const { partyDialogHTML } = await import('../src/ui/partylaunch');
     const html = partyDialogHTML(false, true, { name: '<b>Dune</b>', posterPath: '/abc.jpg', type: 'movie' });
     const box = document.createElement('div');
     box.innerHTML = html;
@@ -49,7 +49,7 @@ describe('boîte de lancement', () => {
     expect(box.querySelector('[data-wp-mode="direct"]')!.textContent).toBe('Lancer tout de suite');
   });
   it('profil enfant ou hors compte : lecture immédiate seulement, privé', async () => {
-    const { partyDialogHTML } = await import('../src/ui/partylaunch.js');
+    const { partyDialogHTML } = await import('../src/ui/partylaunch');
     const box = document.createElement('div');
     box.innerHTML = partyDialogHTML(true, false, null);
     expect(box.querySelector('[data-wp-mode="lobby"]')).toBeNull();
@@ -120,7 +120,7 @@ describe('création différée (bridge) : rien ne reste armé après un échec',
   });
   it('invitations après création : attendues derrière waitForHost', async () => {
     const { partyBridge } = await import('../src/party/bridge');
-    await import('../src/ui/partylaunch.js');
+    await import('../src/ui/partylaunch');
     const wait = vi.spyOn(partyBridge, 'waitForHost').mockResolvedValue(false);
     partyBridge.onInvites!({ id: 'r' } as any, ['p1']);
     await flush();

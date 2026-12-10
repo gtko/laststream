@@ -8,7 +8,7 @@ import { openEvening } from '../data/socialV3Api';
 import { UserApiError } from '../data/userApi';
 import { detailEl, toast } from './dom.js';
 import { CONFIRM_KINDS, openEveningAction } from './eveningActions';
-import { eveningCardHTML } from './eveningCard.js';
+import { eveningCardHTML } from './eveningCard';
 import { openEveningForm } from './eveningForm.js';
 import { ICON } from './icons';
 import { state } from './state.js';

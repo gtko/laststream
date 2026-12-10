@@ -39,7 +39,7 @@ import { ambientOn } from './constants.js';
 import { esc } from './util.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
-import { applyDownloadToggle, downloadsStorageCard } from './settings-downloads.js';
+import { applyDownloadToggle, downloadsStorageCard } from './settings-downloads';
 import { state } from './state.js';
 import { t as tr, availableLocales, getLocaleSetting, setLocaleSetting } from '../i18n';
 

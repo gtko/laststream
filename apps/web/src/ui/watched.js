@@ -1,5 +1,5 @@
 /* « Vu » : épisodes, saisons, série entière et films. Affichage optimiste, retour arrière si le serveur refuse. */
-import { runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
+import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { seasonEpisodes } from './seasons';
 import { newEpisodeCount } from '../data/episodes';
 import { refreshRatingUI, showRatePrompt } from './rate.js';

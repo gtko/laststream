@@ -21,7 +21,7 @@ import { state } from './state.js';
 import { observeTiles, posterCard, tileCard, topCard } from './tiles.js';
 import { esc } from './util.js';
 import { addonCardHTML } from './addonCatalogPage.js';
-import { addonHomeRows, resolveAddonRow } from './addonRows.js';
+import { addonHomeRows, resolveAddonRow } from './addonRows';
 import { t as tr } from '../i18n';
 
 const AHEAD_PX = 700; // environ deux rangées d'avance

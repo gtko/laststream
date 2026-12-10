@@ -699,7 +699,7 @@ describe('retour immédiat au clic (ODY-238)', () => {
   // Les valeurs « une fois » laissées par un autre test ne doivent pas fuir ici.
   beforeEach(async () => {
     const svc = await import('../src/downloads/service');
-    (await import('../src/ui/busy.js')).resetBusy(); // verrous runOnce laissés par un test précédent
+    (await import('../src/ui/busy')).resetBusy(); // verrous runOnce laissés par un test précédent
     vi.mocked(svc.getSpace).mockReset().mockImplementation(() => Promise.resolve(h.s.space) as never);
     vi.mocked(svc.listSourceChoices).mockReset().mockImplementation(() => Promise.resolve([]) as never);
     vi.mocked(svc.requestDownload).mockReset().mockImplementation(() => Promise.resolve({}) as never);

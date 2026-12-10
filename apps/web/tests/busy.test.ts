@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { elKey, isLocked, MAX_LOCK_MS, PLAY_COOLDOWN_MS, resetBusy, runOnce, setBusy, TOGGLE_COOLDOWN_MS } from '../src/ui/busy.js';
+import { elKey, isLocked, MAX_LOCK_MS, PLAY_COOLDOWN_MS, resetBusy, runOnce, setBusy, TOGGLE_COOLDOWN_MS } from '../src/ui/busy';
 
 beforeEach(() => { vi.useFakeTimers(); resetBusy(); });
 afterEach(() => { vi.useRealTimers(); });

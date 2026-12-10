@@ -2,7 +2,7 @@
 import { toggleEpisode } from './watched.js';
 import { isKidProfile } from '../data/auth';
 import { IMG, REDUCE } from './constants.js';
-import { elKey, PLAY_COOLDOWN_MS, runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
+import { elKey, PLAY_COOLDOWN_MS, runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { closeCtx } from './ctxmenu.js';
 import { detailEl, modal, modalClose, toast } from './dom.js';
 import { getRemind, scrollToSection, showFiche } from './fiche.js';
@@ -26,7 +26,7 @@ import { socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { allChannels, boxLocked, boxStatus, playerEl, refreshCats, renderEpgGrid, setCategory, showProg, snapChannel, toggleFav, tv, tvTest } from './tv.js';
 import { esc, store } from './util.js';
-import { handlePopState } from './backStack.js';
+import { handlePopState } from './backStack';
 import { t as tx } from '../i18n';
 
 /** Un seul déclenchement par bouton : un clic répété pendant l'action (ou juste après, pour une bascule) est ignoré (ODY-237). */

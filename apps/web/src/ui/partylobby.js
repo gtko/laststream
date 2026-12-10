@@ -30,7 +30,7 @@ import { toast } from './dom.js';
 import { shareBase } from './invites.js';
 import { registerSocialHook } from './socialHooks.js';
 import { togglePartyPanel } from './partypanel.js';
-import { pushLayer } from './backStack.js';
+import { pushLayer } from './backStack';
 import { copyToClipboard, esc } from './util.js';
 import { t as tr } from '../i18n';
 

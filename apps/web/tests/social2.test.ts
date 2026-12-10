@@ -47,7 +47,7 @@ beforeEach(() => {
 
 describe('visibilité de la bibliothèque', () => {
   it('lit la visibilité de chaque titre, défaut privée', async () => {
-    const m = await import('../src/ui/libshare.js');
+    const m = await import('../src/ui/libshare');
     routes = (c) => (c.path === '/user/profiles/default/library' || c.path.endsWith('/library') ? json({ items: [
       { type: 'series', tmdbId: 1399, imdbId: null, title: 'GoT', poster: null, addedAt: '2026-01-01', visibility: 'friends' },
       { type: 'movie', tmdbId: 550, imdbId: null, title: 'Fight Club', poster: null, addedAt: '2026-01-01' },
@@ -59,7 +59,7 @@ describe('visibilité de la bibliothèque', () => {
   });
 
   it('bascule un titre (PUT visibility) et revient en arrière si le serveur refuse', async () => {
-    const m = await import('../src/ui/libshare.js');
+    const m = await import('../src/ui/libshare');
     routes = (c) => (c.method === 'PUT' && c.path.endsWith('/library/movie/550/visibility') ? new Response(null, { status: 204 }) : json({ error: 'library_item_not_found' }, 404));
     expect(await m.toggleVisibility('movie:550')).toBe(true);
     const put = calls.find((c) => c.method === 'PUT')!;
@@ -71,7 +71,7 @@ describe('visibilité de la bibliothèque', () => {
   });
 
   it('partage global, filtré sur les séries', async () => {
-    const m = await import('../src/ui/libshare.js');
+    const m = await import('../src/ui/libshare');
     const { state } = await import('../src/ui/state.js');
     state.libView.type = 'tv';
     routes = (c) => (c.method === 'PUT' && c.path.endsWith('/library/visibility') ? json({ updated: 3 }) : undefined);
@@ -84,7 +84,7 @@ describe('visibilité de la bibliothèque', () => {
 
   it('pas de partage pour un profil enfant', async () => {
     const { auth } = await import('../src/data/auth');
-    const m = await import('../src/ui/libshare.js');
+    const m = await import('../src/ui/libshare');
     const before = auth.profile;
     auth.profile = { id: 'k', name: 'Léo', isKid: true, kidMaxAge: 10 } as any;
     expect(m.sharingAvailable()).toBe(false);

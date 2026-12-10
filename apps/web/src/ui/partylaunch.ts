@@ -7,7 +7,7 @@ import { auth, isKidProfile, isServerMode } from '../data/auth';
 import { partyBridge, partyVisibilityChoices } from '../party/bridge';
 import { modalBody, toast } from './dom.js';
 import { closeModal, openModal } from './modal.js';
-import { runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
+import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { handlePartyCreateError } from './partyerrors';
 import { sortedFriends } from './partyfriends';
 import { safeTmdbImage } from './safeImg';
@@ -17,9 +17,12 @@ import { state } from './state.js';
 import { esc } from './util.js';
 import { t } from '../i18n';
 
-let opener = null;
+/** Titre de la boîte (fiche ou affiche). */
+interface PartyModel { key?: string; id?: number | string; name?: string; type?: string; posterPath?: string | null }
+
+let opener: Element | null = null;
 /** Titre de la boîte quand ce n'est pas celui de la fiche ouverte (menu contextuel d'une affiche) ; null : la fiche. */
-let partyModel = null;
+let partyModel: PartyModel | null = null;
 
 /** Le salon d'attente demande un compte Laststream et un profil adulte. */
 const canUseLobby = () => isServerMode() && auth.profile !== null && !isKidProfile();
@@ -27,7 +30,7 @@ const canUseLobby = () => isServerMode() && auth.profile !== null && !isKidProfi
 const ICON_USERS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M17 5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.2 2.4 3.5 5.2"/></svg>';
 const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
 
-function titleCardHTML(model) {
+function titleCardHTML(model: PartyModel | null) {
   const name = model && model.name ? String(model.name) : t('Ce titre');
   const poster = model ? safeTmdbImage(model.posterPath, 'w185') : null;
   const kind = model && model.type === 'tv' ? t('Série') : t('Film');
@@ -36,8 +39,8 @@ function titleCardHTML(model) {
     '<span class="pld-card-t"><span class="pl-lb">' + t('Watch party') + '</span><b class="pld-name">' + esc(name) + '</b><span class="pld-sub">' + t('{kind} · chacun lit avec sa propre source', { kind }) + '</span></span></div>';
 }
 
-function visibilityHTML(choices, kid) {
-  const opt = (value, label, hint, on) => '<label class="pld-seg-o"><input type="radio" name="vis" value="' + value + '"' + (on ? ' checked' : '') + '><span><b>' + esc(label) + '</b><i>' + esc(hint) + '</i></span></label>';
+function visibilityHTML(choices: readonly string[], kid: boolean) {
+  const opt = (value: string, label: string, hint: string, on: boolean) => '<label class="pld-seg-o"><input type="radio" name="vis" value="' + value + '"' + (on ? ' checked' : '') + '><span><b>' + esc(label) + '</b><i>' + esc(hint) + '</i></span></label>';
   return '<fieldset class="pld-fs"><legend class="pl-lb">' + t('Qui peut rejoindre') + '</legend><div class="pld-seg">' +
     opt('private', t('Privé'), kid ? t('Profil enfant : salon privé uniquement') : t('Amis invités'), true) +
     (choices.includes('public') ? opt('public', t('Public'), t('Listé dans « Watch parties »'), false) : '') + '</div></fieldset>';
@@ -53,7 +56,7 @@ function friendsHTML() {
 }
 
 /** Contenu de la boîte. `lobby` : le salon d'attente est possible (compte Laststream, profil adulte). */
-export function partyDialogHTML(kid, lobby = false, model = state.model) {
+export function partyDialogHTML(kid: boolean, lobby = false, model: PartyModel | null = state.model) {
   const choices = partyVisibilityChoices(kid);
   return '<form class="pld" data-wp-launch><h2 id="modal-title" class="sr-only">' + t('Watch party') + '</h2>' + titleCardHTML(model) + visibilityHTML(choices, kid) +
     (lobby ? friendsHTML() : '<p class="pld-note">' + t('La lecture démarre et un salon est créé : tes amis te rejoignent avec le lien.') + '</p>') +
@@ -65,13 +68,12 @@ export function partyDialogHTML(kid, lobby = false, model = state.model) {
 
 /**
  * Fenêtre de lancement d'une watch party. `model` : titre de la fenêtre (menu contextuel d'une affiche) ; sans lui, c'est la fiche ouverte.
- * @param {object | null} [model]
  */
-export function openPartyDialog(btn, model = null) {
+export function openPartyDialog(btn: Element | null, model: PartyModel | null = null) {
   opener = btn;
   partyModel = model;
   openModal(partyDialogHTML(isKidProfile(), canUseLobby(), model || state.model), btn, 'pld-modal');
-  const first = modalBody.querySelector('.pld input[type="radio"]:checked');
+  const first = (modalBody as HTMLElement).querySelector('.pld input[type="radio"]:checked');
   if (first instanceof HTMLElement) first.focus();
 }
 
@@ -79,20 +81,20 @@ export function openPartyDialog(btn, model = null) {
 partyBridge.onInvites = (room, pids) => { void partyBridge.waitForHost().then((ok) => { if (ok) return import('./partylobby.js').then((m) => m.inviteMany(room.id, pids), () => toast(t('Impossible de charger cet écran, vérifiez la connexion.'))); }); };
 partyBridge.onCreateError = (err, retry, cancel) => { void handlePartyCreateError(err, { retry, cancel }); };
 
-modalBody.addEventListener('submit', (e) => {
+(modalBody as HTMLElement).addEventListener('submit', (e) => {
   const f = e.target instanceof Element ? e.target.closest('[data-wp-launch]') : null;
   if (!f) return;
   e.preventDefault();
-  const sel = f.querySelector('input[name="vis"]:checked');
+  const sel = f.querySelector<HTMLInputElement>('input[name="vis"]:checked');
   const visibility = sel && sel.value === 'public' && !isKidProfile() ? 'public' : 'private';
-  const invite = canUseLobby() ? [...f.querySelectorAll('input[name="friend"]:checked')].map((i) => i.value) : [];
+  const invite = canUseLobby() ? [...f.querySelectorAll<HTMLInputElement>('input[name="friend"]:checked')].map((i) => i.value) : [];
   const btn = opener;
   const model = partyModel;
   const mode = e.submitter instanceof HTMLElement ? e.submitter.dataset.wpMode : 'direct';
   closeModal(true);
   if (!btn) return;
-  const req = mode === 'lobby' && canUseLobby() ? requestFrom(btn, model) : null;
-  if (req && (model || !btn.dataset.playKey)) {
+  const req = mode === 'lobby' && canUseLobby() ? requestFrom(btn, model as never) : null;
+  if (req && (model || !(btn as HTMLElement).dataset.playKey)) {
     const m = model || state.model;
     // Pas deux salons pour un même titre sur un double envoi.
     void runOnce('party-create:' + req.key, () => import('./partylobby.js').then((l) => l.createLobbyFor(req, (m && m.posterPath) || null, visibility, btn, invite), () => toast(t('Impossible de charger cet écran, vérifiez la connexion.'))), { cooldown: TOGGLE_COOLDOWN_MS, maxMs: 60000 });
@@ -100,5 +102,5 @@ modalBody.addEventListener('submit', (e) => {
   }
   partyBridge.pending = { visibility };
   partyBridge.pendingInvites = invite;
-  playFrom(btn, model);
+  playFrom(btn, model as never);
 });

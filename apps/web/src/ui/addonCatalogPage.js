@@ -3,7 +3,7 @@
  * de l'addon, qui peut contenir un jeton, n'est jamais affichée ni journalisée. */
 import { catalogDisplay, fetchCatalogPage, readAddonCatalogs } from '../data/addonCatalog';
 import { isKidProfile } from '../data/auth';
-import { addonItemOf, addonTypeLabel, rememberMetaPreview } from './addonRows.js';
+import { addonItemOf, addonTypeLabel, rememberMetaPreview } from './addonRows';
 import { topBar } from './fragments.js';
 import { infiniteList } from './infinite.js';
 import { fallbackHTML } from './typo';

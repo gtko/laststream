@@ -9,7 +9,7 @@ import { call, UserApiError } from '../data/userApi';
 import { requireBase } from '../data/config';
 import { closePlayer, isPlayerFull, isPlayerOpen, leavePlayer, loadedPlayer } from '../player/sessionLoader';
 import { toast } from '../ui/dom.js';
-import { hasLayers } from '../ui/backStack.js';
+import { hasLayers } from '../ui/backStack';
 import { goBack } from '../ui/router.js';
 import { state } from '../ui/state.js';
 import { CLOSE, SCREEN_KEY, pairUrl, readPair, writePair, type StoredPair } from './link';

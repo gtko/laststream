@@ -12,7 +12,7 @@ import { openEveningForm } from './eveningForm.js';
 import { friendRooms } from './homeSocialRows.js';
 import { hostFriend } from './parties.js';
 import { sortedFriends } from './partyfriends';
-import { openPartyDialog } from './partylaunch.js';
+import { openPartyDialog } from './partylaunch';
 import { openSheet } from './sheet';
 import { avatarHTML, SEEN_LABEL } from './socialFmt.js';
 import { inviteToParty } from './socialHooks.js';

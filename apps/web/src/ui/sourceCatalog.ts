@@ -7,10 +7,10 @@ import { detectPlatform } from '../player/external';
 import { t as tr } from '../i18n';
 import { channelsOn } from '../data/flags';
 
-const svg = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const svg = (d: string) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 
 /** Pictogrammes génériques (pas de marque) : dossier, partage réseau, lien, TV, nuage (OneDrive, voir brandLogos.js). */
-const GENERIC = {
+const GENERIC: Record<string, string> = {
   folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
   share: svg('<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>'),
   link: svg('<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>'),
@@ -21,19 +21,19 @@ const GENERIC = {
 };
 
 /** Logo d'une source : celui de la marque, sinon le pictogramme générique. */
-export function logoOf(id) {
-  return BRAND_LOGOS[id] || GENERIC[id] || GENERIC.folder;
+export function logoOf(id: string) {
+  return (BRAND_LOGOS as Record<string, string>)[id] || GENERIC[id] || GENERIC.folder;
 }
 
-const isDesktop = (p) => p === 'shell';
-const isBrowser = (p) => p === 'web' || p === 'web-android' || p === 'ios';
+const isDesktop = (p: string) => p === 'shell';
+const isBrowser = (p: string) => p === 'web' || p === 'web-android' || p === 'ios';
 
 /** WebDAV (partage, Nextcloud, pCloud) : lu et relayé par l'app ordinateur, qui garde le mot de passe hors des adresses. */
-const davStatus = (p) => (isDesktop(p) ? { state: 'ready', note: '' }
+const davStatus = (p: string) => (isDesktop(p) ? { state: 'ready', note: '' }
   : { state: 'off', note: tr('Dans l’app ordinateur pour l’instant : ici, une vidéo protégée par un mot de passe ne peut pas être lue.') });
 
 /** Bibliothèque d'un débrideur. Real-Debrid et TorBox ferment leur API aux pages web (CORS) : apps ordinateur et Android. */
-const debridStatus = (needsApp) => (p) => (!needsApp || !isBrowser(p) ? { state: 'ready', note: '' }
+const debridStatus = (needsApp: boolean) => (p: string) => (!needsApp || !isBrowser(p) ? { state: 'ready', note: '' }
   : { state: 'off', note: tr('Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.') });
 
 /**
@@ -48,11 +48,11 @@ function catalog() {
       id: 'files', title: tr('Tes fichiers'),
       items: [
         { id: 'folder', kw: 'nas disque usb synology qnap', name: tr('Un dossier ou un NAS'), desc: tr('Les vidéos de cet ordinateur, d’un disque externe ou d’un NAS.'),
-          status: (p) => (isDesktop(p) ? ready() : { state: 'off', note: tr('Disponible dans l’app ordinateur (Windows, macOS, Linux) : un navigateur ou un téléphone ne peut pas lire tes dossiers.') }) },
+          status: (p: string) => (isDesktop(p) ? ready() : { state: 'off', note: tr('Disponible dans l’app ordinateur (Windows, macOS, Linux) : un navigateur ou un téléphone ne peut pas lire tes dossiers.') }) },
         { id: 'share', kw: 'nas samba smb webdav ftp synology qnap freebox box', name: tr('Partage réseau'), desc: tr('Ton NAS, ta box ou ton serveur, en WebDAV, FTP ou SMB.'),
           status: davStatus },
         { id: 'link', kw: 'url magnet torrent http', name: tr('Lien direct'), desc: tr('L’adresse d’une vidéo ou un lien magnet, lu tout de suite.'),
-          status: (p) => (isBrowser(p) ? { state: 'ready', note: tr('Dans un navigateur, l’adresse doit commencer par https.') } : ready()) },
+          status: (p: string) => (isBrowser(p) ? { state: 'ready', note: tr('Dans un navigateur, l’adresse doit commencer par https.') } : ready()) },
       ],
     },
     {
@@ -62,7 +62,7 @@ function catalog() {
         { id: 'jellyfin', name: 'Jellyfin', desc: tr('L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.'), status: ready },
         { id: 'emby', name: 'Emby', desc: tr('L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.'), status: ready },
         { id: 'kodi', kw: 'xbmc', name: 'Kodi', desc: tr('La bibliothèque de ton Kodi : ses films et séries, lus depuis Kodi allumé.'),
-          status: (p) => (isDesktop(p) ? ready() : { state: 'off', note: tr('Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.') }) },
+          status: (p: string) => (isDesktop(p) ? ready() : { state: 'off', note: tr('Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.') }) },
       ],
     },
     {
@@ -95,21 +95,20 @@ function catalog() {
       id: 'tv', title: tr('TV en direct'),
       items: [
         { id: 'm3u', kw: 'iptv m3u8 xtream tv chaînes', name: tr('Liste IPTV (M3U)'), desc: tr('L’adresse d’une playlist M3U, avec son guide des programmes si tu l’as.'),
-          status: (p) => (isBrowser(p) ? { state: 'ready', note: tr('Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.') } : ready()) },
+          status: (p: string) => (isBrowser(p) ? { state: 'ready', note: tr('Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.') } : ready()) },
       ],
     },
   ];
 }
 
 /** Catalogue résolu pour la plateforme courante (ou celle donnée, pour les tests). */
-/** @param {import('../player/external').Platform | string} [platform] */
-export function sourceCatalog(platform = detectPlatform()) {
+export function sourceCatalog(platform: string = detectPlatform()) {
   return catalog().map((cat) => ({ ...cat, items: cat.items.map(({ status, ...it }) => ({ ...it, ...status(platform) })) }));
 }
 
 /** Ce que fera une source « bientôt », affiché quand on la touche (une phrase, plus où elle marchera). */
-export function soonDetail(id) {
-  const where = {
+export function soonDetail(id: string) {
+  const where: Record<string, string> = {
     gdrive: tr('Connexion par la page Google, sans saisir ton mot de passe ici. Les vidéos restent dans ton Drive.'),
     onedrive: tr('Connexion par la page Microsoft, sans saisir ton mot de passe ici. Les vidéos restent dans ton OneDrive.'),
     dropbox: tr('Connexion par la page Dropbox, sans saisir ton mot de passe ici. Les vidéos restent dans ta Dropbox.'),

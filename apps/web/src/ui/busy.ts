@@ -4,10 +4,10 @@
  * (aria-busy, classe is-busy) sans perdre le focus (télécommande, clavier) : on n'utilise pas `disabled`.
  */
 
-const running = new Set();
+const running = new Set<string>();
 /** Clé → instant (ms) avant lequel l'action ne se relance pas. */
-const cooling = new Map();
-const ids = new WeakMap();
+const cooling = new Map<string, number>();
+const ids = new WeakMap<object, number>();
 let seq = 0;
 
 /** Délai de redéclenchement par défaut pour une bascule (bibliothèque, vu, rappel, favori) : un double clic ne revient pas en arrière. */
@@ -21,17 +21,17 @@ export const PLAY_COOLDOWN_MS = 400;
 export const MAX_LOCK_MS = 20000;
 
 /** Clé stable propre à un élément (un verrou par bouton). */
-export function elKey(prefix, el) {
+export function elKey(prefix: string, el: object) {
   let id = ids.get(el);
   if (!id) { id = ++seq; ids.set(el, id); }
   return prefix + '#' + id;
 }
 
 /** aria-disabled que l'élément portait avant d'être marqué « en cours » (à remettre à la fin). */
-const prevDisabled = new WeakMap();
+const prevDisabled = new WeakMap<Element, string | null>();
 
 /** Pose ou retire l'état « en cours » d'un bouton. Le bouton reste focusable. */
-export function setBusy(el, on) {
+export function setBusy(el: unknown, on: boolean) {
   if (!(el instanceof Element)) return;
   el.classList.toggle('is-busy', on);
   if (on) {
@@ -47,7 +47,7 @@ export function setBusy(el, on) {
 }
 
 /** Vrai si l'action `key` tourne ou se trouve dans son délai de redéclenchement. */
-export function isLocked(key) {
+export function isLocked(key: string) {
   if (running.has(key)) return true;
   const until = cooling.get(key);
   if (until === undefined) return false;
@@ -63,12 +63,12 @@ export function isLocked(key) {
  * - `cooldown` : ms pendant lesquelles un nouveau déclenchement reste ignoré après la fin ;
  * - `maxMs` : durée maximale du verrou (filet de sécurité).
  */
-export function runOnce(key, fn, { el = /** @type {Element | null} */ (null), cooldown = 0, maxMs = MAX_LOCK_MS } = {}) {
+export function runOnce<T>(key: string, fn: () => T, { el = null as Element | null, cooldown = 0, maxMs = MAX_LOCK_MS } = {}): T | undefined {
   if (isLocked(key)) return undefined;
   running.add(key);
   setBusy(el, true);
   let done = false;
-  let timer = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const release = () => {
     if (done) return;
     done = true;
@@ -78,14 +78,14 @@ export function runOnce(key, fn, { el = /** @type {Element | null} */ (null), co
     if (cooldown > 0) cooling.set(key, Date.now() + cooldown);
   };
   timer = setTimeout(release, maxMs);
-  let out;
+  let out: T;
   try {
     out = fn();
   } catch (err) {
     release();
     throw err;
   }
-  if (out && typeof out.then === 'function') return out.then((v) => { release(); return v; }, (err) => { release(); throw err; });
+  if (out && typeof (out as { then?: unknown }).then === 'function') return (out as unknown as Promise<unknown>).then((v) => { release(); return v; }, (err: unknown) => { release(); throw err; }) as T;
   release();
   return out;
 }
