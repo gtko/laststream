@@ -43,19 +43,12 @@ import { registerDebridLinkRoutes } from './debrid-links.js';
 import { registerSyncRoutes } from '../sync/routes.js';
 import { registerPickRoutes } from '../pick/routes.js';
 import { registerPushRoutes } from './push/routes.js';
+import { registerRecoRoutes } from './reco/routes.js';
 import { scrobbleProgress } from '../sync/scrobble.js';
 import { syncProvider } from '../sync/run.js';
 import type { UserBackend, UserRepo } from './repo.js';
 import { importStremioLibrary, StremioImportError } from './stremio.js';
-import {
-  type FollowType,
-  type KidMaxAge,
-  type MediaType,
-  type ProfileEditableFields,
-  type ProfileFields,
-  publicProfile,
-  titleRef,
-} from './store.js';
+import { type FollowType, type KidMaxAge, type MediaType, type ProfileEditableFields, type ProfileFields, publicProfile, titleRef } from './store.js';
 import {
   createProfileSchema,
   loginSchema,
@@ -971,7 +964,7 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
   const features = [
     registerSocialRoutes, registerSocialV2Routes, registerSocialV2ProfileRoutes, registerSocialV2MessageRoutes,
     registerSocialV2NoteRoutes, registerSocialV3Routes, registerSocialV2ActivityRoutes, registerSocialEveningRoutes,
-    registerForumRoutes, registerDebridLinkRoutes, registerSyncRoutes, registerPickRoutes, registerPushRoutes,
+    registerForumRoutes, registerDebridLinkRoutes, registerSyncRoutes, registerPickRoutes, registerPushRoutes, registerRecoRoutes,
     registerHouseholdRoutes, registerBillingUserRoutes, registerBetaKeyRoutes,
   ];
   for (const register of features) register(router, deps, backend);

@@ -2,6 +2,7 @@ import { ForumStore } from '../../forum/store.js';
 import { AdminStore } from '../../user/admin-store.js';
 import { MetaStore } from '../../user/meta-store.js';
 import { PushStore } from '../../user/push/store.js';
+import { RecoStore } from '../../user/reco/store.js';
 import { existsSync } from 'node:fs';
 import { asyncRepo, type UserBackend } from '../../user/repo.js';
 import { EveningStore } from '../../user/social-evenings-store.js';
@@ -29,6 +30,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
         meta: MetaStore;
         forum: ForumStore;
         push: PushStore;
+        reco: RecoStore;
         close(): void;
       }
     | undefined;
@@ -46,6 +48,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
         meta: new MetaStore(db),
         forum: new ForumStore(db),
         push: new PushStore(db),
+        reco: new RecoStore(db),
         close: () => db.close(),
       };
     }
@@ -61,6 +64,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
   let meta: ReturnType<typeof asyncRepo<MetaStore>> | undefined;
   let forum: ReturnType<typeof asyncRepo<ForumStore>> | undefined;
   let push: ReturnType<typeof asyncRepo<PushStore>> | undefined;
+  let reco: ReturnType<typeof asyncRepo<RecoStore>> | undefined;
   return {
     users: () => (users ??= asyncRepo(open().users)),
     skips: () => (skips ??= asyncRepo(open().skips)),
@@ -72,6 +76,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
     meta: () => (meta ??= asyncRepo(open().meta)),
     forum: () => (forum ??= asyncRepo(open().forum)),
     push: () => (push ??= asyncRepo(open().push)),
+    reco: () => (reco ??= asyncRepo(open().reco)),
     hasData: () => stores !== undefined || existsSync(options.path ?? userDbPath()),
     close: () => {
       stores?.close();

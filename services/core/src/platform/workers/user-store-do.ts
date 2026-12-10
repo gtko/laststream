@@ -9,6 +9,7 @@ import { migrate } from '../../user/migrations.js';
 import { MetaStore } from '../../user/meta-store.js';
 import { reminderFrames } from '../../user/social-evenings-live.js';
 import { PushStore } from '../../user/push/store.js';
+import { RecoStore } from '../../user/reco/store.js';
 import { EveningStore } from '../../user/social-evenings-store.js';
 import { SkipSegmentStore } from '../../user/skip-segments.js';
 import { SocialStore } from '../../user/social-store.js';
@@ -98,6 +99,7 @@ const ADMIN_METHODS = callableNames(AdminStore.prototype);
 const META_METHODS = callableNames(MetaStore.prototype);
 const FORUM_METHODS = callableNames(ForumStore.prototype);
 const PUSH_METHODS = callableNames(PushStore.prototype);
+const RECO_METHODS = callableNames(RecoStore.prototype);
 
 function dispatch(target: object, allowed: ReadonlySet<string>, method: string, args: unknown[]): unknown {
   if (!allowed.has(method)) throw new Error(`méthode inconnue : ${method}`);
@@ -121,6 +123,7 @@ export class UserStoreDO extends DurableObject {
   private readonly metaStore: MetaStore;
   private readonly forumStore: ForumStore;
   private readonly pushStore: PushStore;
+  private readonly recoStore: RecoStore;
   private readonly db: SqlDb;
   /** Rang d'ouverture des connexions de cette instance (départage, voir LiveAttachment). */
   private liveSeq = 0;
@@ -144,6 +147,7 @@ export class UserStoreDO extends DurableObject {
     this.metaStore = new MetaStore(db);
     this.forumStore = new ForumStore(db);
     this.pushStore = new PushStore(db);
+    this.recoStore = new RecoStore(db);
     // Réveil réveillé ou redémarré : des soirées à venir peuvent attendre un rappel (l'alarme survit, mais on la recale).
     void ctx.blockConcurrencyWhile(() => this.armEveningAlarm());
   }
@@ -181,6 +185,11 @@ export class UserStoreDO extends DurableObject {
   /** Appelle une méthode de PushStore (notifications push : abonnements des appareils, envois déjà faits). */
   push(method: string, args: unknown[]): unknown {
     return dispatch(this.pushStore, PUSH_METHODS, method, args);
+  }
+
+  /** Appelle une méthode de RecoStore (recommandations : signaux, goût de chaque profil, classement). */
+  reco(method: string, args: unknown[]): unknown {
+    return dispatch(this.recoStore, RECO_METHODS, method, args);
   }
 
   /** Appelle une méthode d'EveningStore (soirées planifiées : soirées, séries, invitations, réponses, rappels). */

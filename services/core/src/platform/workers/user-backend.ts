@@ -1,12 +1,12 @@
 import type { DurableObjectNamespace, DurableObjectStub } from '@cloudflare/workers-types';
-import type { AdminRepo, ForumRepo, MetaRepo, PushRepo, SkipRepo, SocialEveningsRepo, SocialRepo, SocialV2Repo, SocialV3Repo, UserBackend, UserRepo } from '../../user/repo.js';
+import type { AdminRepo, ForumRepo, MetaRepo, PushRepo, RecoRepo, SkipRepo, SocialEveningsRepo, SocialRepo, SocialV2Repo, SocialV3Repo, UserBackend, UserRepo } from '../../user/repo.js';
 import type { UserStoreDO } from './user-store-do.js';
 
 /** Nom du Durable Object global des données utilisateur. */
 export const USER_STORE_NAME = 'users';
 
 /** Store visé par un dépôt distant : nom de la méthode RPC du Durable Object qui l'appelle. */
-type RemoteKind = 'user' | 'skip' | 'social' | 'socialV2' | 'socialV3' | 'socialEvenings' | 'admin' | 'meta' | 'forum' | 'push';
+type RemoteKind = 'user' | 'skip' | 'social' | 'socialV2' | 'socialV3' | 'socialEvenings' | 'admin' | 'meta' | 'forum' | 'push' | 'reco';
 
 const RPC: Record<RemoteKind, (stub: DurableObjectStub<UserStoreDO>, name: string, args: unknown[]) => Promise<unknown>> = {
   user: async (stub, name, args) => await stub.user(name, args),
@@ -19,6 +19,7 @@ const RPC: Record<RemoteKind, (stub: DurableObjectStub<UserStoreDO>, name: strin
   meta: async (stub, name, args) => await stub.meta(name, args),
   forum: async (stub, name, args) => await stub.forum(name, args),
   push: async (stub, name, args) => await stub.push(name, args),
+  reco: async (stub, name, args) => await stub.reco(name, args),
 };
 
 /** Dépôt dont chaque méthode est un appel RPC vers le Durable Object (`kind` : store visé). */
@@ -56,6 +57,7 @@ export function createDurableObjectUserBackend(
   const meta = remoteRepo<MetaRepo>(stub, 'meta');
   const forum = remoteRepo<ForumRepo>(stub, 'forum');
   const push = remoteRepo<PushRepo>(stub, 'push');
+  const reco = remoteRepo<RecoRepo>(stub, 'reco');
   return {
     users: () => users,
     skips: () => skips,
@@ -67,6 +69,7 @@ export function createDurableObjectUserBackend(
     meta: () => meta,
     forum: () => forum,
     push: () => push,
+    reco: () => reco,
     close: () => undefined,
   };
 }
