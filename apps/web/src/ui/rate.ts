@@ -1,4 +1,5 @@
 /* Notes de 0,5 à 5 étoiles : sur la fiche (après visionnage), invite « Tu as aimé ? », menu contextuel, bibliothèque. */
+import { recoSignal } from '../data/recoApi';
 import { userStore } from '../data/userStore';
 import { detailEl, toast } from './dom.js';
 import { registerCtxItems, state } from './state.js';
@@ -42,6 +43,8 @@ async function rate(key: string, value: number) {
   const cur = userStore.getRating(key);
   const next = cur === value ? null : value;
   const pending = userStore.setRating(metaOf(key), next);
+  const verdict = next === null ? null : next >= 3.5 ? 'like' : next <= 2 ? 'dislike' : null;
+  if (verdict) recoSignal(verdict, key, { value: next as number });
   refreshRatingUI();
   toast(next === null ? tr('Note retirée') : tr('Note enregistrée : {next}', { next: starsText(next as number) }));
   const ok = await pending;

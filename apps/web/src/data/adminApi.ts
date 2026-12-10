@@ -268,3 +268,29 @@ export const createAnnouncement = (body: AnnouncementInput) => adminAction<Annou
 export const updateAnnouncement = (id: string, patch: Partial<AnnouncementInput>) =>
   adminAction<Announcement>('/announcements/' + E(id), { method: 'PUT', body: patch });
 export const deleteAnnouncement = (id: string) => adminAction<void>('/announcements/' + E(id), { method: 'DELETE' });
+
+// ---- Algorithme de recommandation (lecture seule) ----
+/** Trait de goût et son poids (`g:28` genre, `l:en` langue, `d:1990` décennie, `c:US` pays, `p:` personne, `k:` mot-clé, `t:` type, `x:` contexte). */
+export interface RecoFeature { key: string; weight: number }
+export interface RecoOverview {
+  byDay: { day: string; kind: string; n: number }[];
+  kinds7d: Record<string, number>;
+  arms: { explore: boolean; impressions: number; opens: number; plays: number }[];
+  bySurface: Record<string, number>;
+  byDevice: Record<string, number>;
+  profiles: { withTaste: number; active7d: number; avgSignals: number };
+  stops: { total: number; abandons: number };
+  topLiked: RecoFeature[];
+  topDisliked: RecoFeature[];
+  total: number;
+}
+export interface RecoEventRow {
+  at: number; profileId: string; profile: string; kind: string; item: string; surface: string | null; device: string | null; value: number | null; explore: boolean;
+}
+export interface RecoProfileRow { profileId: string; name: string; account: string; isKid: boolean; signals: number; updatedAt: number; events7d: number }
+export interface RecoProfileDetail { signals: number; updatedAt: number; liked: RecoFeature[]; disliked: RecoFeature[]; events: RecoEventRow[] }
+
+export const getRecoOverview = () => adminCall<RecoOverview>('/reco');
+export const listRecoEvents = (limit = 40) => adminCall<{ events: RecoEventRow[] }>('/reco/events', { query: { limit } });
+export const listRecoProfiles = (limit = 100) => adminCall<{ profiles: RecoProfileRow[] }>('/reco/profiles', { query: { limit } });
+export const getRecoProfile = (profileId: string) => adminCall<RecoProfileDetail>('/reco/profiles/' + encodeURIComponent(profileId));

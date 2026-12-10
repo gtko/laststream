@@ -160,6 +160,8 @@ setSocialNotifier(toast);
 setSocialLoader(() => import('./ui/socialBoot').then((m) => m.bootSocial()));
 // Pastille des téléchargements en cours (ODY-234) : abonnement permanent, qui démarre le gestionnaire dès le lancement (hors profil enfant).
 startDlBadgeWatch();
+// Algorithme de recommandation : récolte des signaux (affichages, fiches, lectures…), chargée à part, compte connecté seulement.
+if (!demoMode) void import('./ui/recoCollect').then((m) => m.startRecoCollect(), () => {});
 startAndroidBack(); // bouton retour Android : couche, page précédente, puis arrière-plan (LAST-499)
 // Téléphone télécommande (LAST-1690) : un écran déjà appairé (clé SCREEN_KEY de remote/link.ts) se reconnecte, chargé à part.
 try { if (!joinPage && !demoMode && localStorage.getItem('laststream.remote.screen')) import('./remote/screen').then((m) => m.resume(), () => {}); } catch (_) { /* stockage indisponible */ }

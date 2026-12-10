@@ -260,6 +260,7 @@
  "7 jours": [
   "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.ts",
+  "src/ui/admin/reco.ts",
   "src/ui/forum.js",
   "src/ui/household.js"
  ],
@@ -425,6 +426,9 @@
  ],
  "Abandonner": [
   "src/ui/migration.js"
+ ],
+ "Abandons avant 15 % : {p}": [
+  "src/ui/admin/reco.ts"
  ],
  "Abonnement actif, renouvelé le {paidUntil}.": [
   "src/ui/subscribe-ui.js"
@@ -672,6 +676,7 @@
   "src/ui/admin/community.ts",
   "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.ts",
+  "src/ui/admin/reco.ts",
   "src/ui/admin/system.ts",
   "src/ui/admin/users.ts",
   "src/ui/settings-media.js",
@@ -801,6 +806,9 @@
  "Affiche une bannière en bas quand une nouvelle version est disponible.": [
   "src/ui/settings.js"
  ],
+ "Affiche vue": [
+  "src/data/recoAdmin.ts"
+ ],
  "Affiche à nouveau le choix de qualité et de langues.": [
   "src/ui/settings-downloads.ts"
  ],
@@ -841,6 +849,12 @@
  "Afficher son activité": [
   "src/ui/socialCard.js"
  ],
+ "Affiches vues": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Affiches vues, fiches ouvertes, lectures et titres finis par jour": [
+  "src/ui/admin/reco.ts"
+ ],
  "Affiché sur l'écran « Qui regarde ? ».": [
   "src/ui/profile-editor.js"
  ],
@@ -858,6 +872,9 @@
  ],
  "Aide la communauté : signale où commencent et finissent l’intro, le récap ou le générique de cet épisode. Les poignées se règlent directement sur la barre de progression.": [
   "src/player/panels.ts"
+ ],
+ "Aime": [
+  "src/ui/admin/reco.ts"
  ],
  "Ajout impossible pour le moment": [
   "src/ui/shareDialog.js"
@@ -971,6 +988,9 @@
   "src/ui/downloads.js",
   "src/ui/migrationReport.ts",
   "src/ui/socialCard.js"
+ ],
+ "Ajouté à Ma liste": [
+  "src/data/recoAdmin.ts"
  ],
  "Ajouté à la bibliothèque (listes indisponibles sur ce profil)": [
   "src/data/migration/runner.ts"
@@ -1277,6 +1297,9 @@
  "Années 90": [
   "src/data/rows.ts"
  ],
+ "Années {raw}": [
+  "src/data/recoAdmin.ts"
+ ],
  "Anti-spoiler": [
   "src/ui/socialProfile.js"
  ],
@@ -1291,6 +1314,9 @@
  ],
  "Aperçu : {name}": [
   "src/ui/hover.ts"
+ ],
+ "Aperçu au survol": [
+  "src/data/recoAdmin.ts"
  ],
  "Aperçu de ton profil": [
   "src/ui/socialProfile.js"
@@ -1322,6 +1348,9 @@
  ],
  "Appairage…": [
   "src/remote/phone.ts"
+ ],
+ "Appareil": [
+  "src/ui/admin/reco.ts"
  ],
  "Appareil du compte": [
   "src/player/sessionPlay.ts"
@@ -1601,6 +1630,9 @@
  "Aucun profil avec ce pseudo exact.": [
   "src/ui/socialFmt.ts"
  ],
+ "Aucun profil n’a encore de goût : il se forme dès les premières lectures.": [
+  "src/ui/admin/reco.ts"
+ ],
  "Aucun profil.": [
   "src/ui/admin/account-drawer.ts"
  ],
@@ -1640,6 +1672,12 @@
  ],
  "Aucun serveur {kind} ne répond à cette adresse.": [
   "src/mediaServers/jellyfin.ts"
+ ],
+ "Aucun signal pour le moment.": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Aucun signal sur 7 jours.": [
+  "src/ui/admin/reco.ts"
  ],
  "Aucun signalement dans cette liste.": [
   "src/ui/admin/community.ts"
@@ -2333,6 +2371,9 @@
  "Bolt": [
   "src/data/avatars.ts"
  ],
+ "Bonne note": [
+  "src/data/recoAdmin.ts"
+ ],
  "Bonus": [
   "src/ui/fiche.js"
  ],
@@ -2744,6 +2785,12 @@
  "Ce que je regarde": [
   "src/ui/socialProfile.js"
  ],
+ "Ce que les profils aiment": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Ce que l’algorithme récolte et apprend. Le calcul se fait sur le serveur, avec un goût par profil.": [
+  "src/ui/admin/reco.ts"
+ ],
  "Ce que regardent tes amis": [
   "src/ui/homeSocialRows.ts"
  ],
@@ -2767,6 +2814,9 @@
  ],
  "Ce qui est proposé, ou non, sur l’accueil de ce profil.": [
   "src/ui/settings.js"
+ ],
+ "Ce qu’ils rejettent": [
+  "src/ui/admin/reco.ts"
  ],
  "Ce salon ne lit pas une série.": [
   "src/party/protocol.ts"
@@ -3663,6 +3713,9 @@
  "Classiques romantiques": [
   "src/data/featured.ts"
  ],
+ "Clic depuis la recherche": [
+  "src/data/recoAdmin.ts"
+ ],
  "Client ID Anime Skip": [
   "src/ui/admin/services.ts"
  ],
@@ -3898,6 +3951,7 @@
  ],
  "Compte": [
   "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/reco.ts",
   "src/ui/admin/users.ts",
   "src/ui/settings.js"
  ],
@@ -4773,6 +4827,12 @@
  ],
  "Derniers ajouts": [
   "src/ui/libraryPage.ts"
+ ],
+ "Derniers signaux": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Derniers signaux du profil": [
+  "src/ui/admin/reco.ts"
  ],
  "Derniers épisodes": [
   "src/ui/shows.js"
@@ -5709,8 +5769,12 @@
  "Encore {n} épisode avant minuit\u0005Encore {n} épisodes avant minuit": [
   "src/ui/ficheEnds.ts"
  ],
+ "Endroit": [
+  "src/ui/admin/reco.ts"
+ ],
  "Enfant": [
-  "src/ui/admin/account-drawer.ts"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/reco.ts"
  ],
  "Enfant</em>": [
   "src/ui/auth-ui.js"
@@ -6059,6 +6123,9 @@
  "Expirés": [
   "src/ui/admin/users.ts"
  ],
+ "Exploration": [
+  "src/ui/admin/reco.ts"
+ ],
  "Explorer": [
   "src/ui/topnav.ts"
  ],
@@ -6269,6 +6336,12 @@
  "Fiche de {f}": [
   "src/ui/socialSidebar.js"
  ],
+ "Fiche ouverte": [
+  "src/data/recoAdmin.ts"
+ ],
+ "Fiche ouverte par affiche": [
+  "src/ui/admin/reco.ts"
+ ],
  "Fiche série": [
   "src/ui/shows.js"
  ],
@@ -6277,6 +6350,9 @@
  ],
  "Fiches TMDB indisponibles pour l’instant : genres, décennies et personnes ne peuvent pas être calculés.": [
   "src/ui/stats.ts"
+ ],
+ "Fiches ouvertes": [
+  "src/ui/admin/reco.ts"
  ],
  "Fichier": [
   "src/player/sessionActions.ts"
@@ -6392,6 +6468,7 @@
  "Films": [
   "src/data/calendar.ts",
   "src/data/featured.ts",
+  "src/data/recoAdmin.ts",
   "src/data/rows.ts",
   "src/ui/collections.ts",
   "src/ui/discover.ts",
@@ -6520,11 +6597,17 @@
  "Fin à {stop}": [
   "src/ui/tvHub.ts"
  ],
+ "Fini": [
+  "src/data/recoAdmin.ts"
+ ],
  "Fini vers {heure} si tu lances maintenant": [
   "src/ui/ficheEnds.ts"
  ],
  "Fini vers {heure} si tu reprends maintenant": [
   "src/ui/ficheEnds.ts"
+ ],
+ "Finis": [
+  "src/ui/admin/reco.ts"
  ],
  "Flottantes": [
   "src/party/lobbyModel.ts"
@@ -6681,6 +6764,9 @@
  "Gardé": [
   "src/ui/pickSwipe.js"
  ],
+ "Gardé (swipe)": [
+  "src/data/recoAdmin.ts"
+ ],
  "Gardé chiffré sur le serveur, jamais envoyé aux apps.": [
   "src/ui/admin/services.ts"
  ],
@@ -6698,6 +6784,9 @@
   "src/ui/discover.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts"
+ ],
+ "Genre {raw}": [
+  "src/data/recoAdmin.ts"
  ],
  "Genres": [
   "src/ui/homeAdd.ts"
@@ -6735,6 +6824,9 @@
  ],
  "Go/s": [
   "src/downloads/speed.ts"
+ ],
+ "Goût de {name}": [
+  "src/ui/admin/reco.ts"
  ],
  "Grand": [
   "src/ui/settings.js"
@@ -7338,7 +7430,8 @@
   "src/ui/discover.ts"
  ],
  "Indicateurs": [
-  "src/ui/admin/pilotage.ts"
+  "src/ui/admin/pilotage.ts",
+  "src/ui/admin/reco.ts"
  ],
  "Indique ton appareil (Android, Windows, TV…), la version de Laststream et les étapes pour reproduire le problème.": [
   "src/ui/forum.js"
@@ -8099,6 +8192,9 @@
   "src/ui/settings.js",
   "src/ui/tv.js"
  ],
+ "Langue : {name}": [
+  "src/data/recoAdmin.ts"
+ ],
  "Langue annoncée par le nom de la release": [
   "src/sources/picker.ts"
  ],
@@ -8658,6 +8754,9 @@
   "src/player/ui.ts",
   "src/ui/channels/ytWatch.ts"
  ],
+ "Lecture arrêtée": [
+  "src/data/recoAdmin.ts"
+ ],
  "Lecture dans {label}…": [
   "src/player/externalScreen.ts"
  ],
@@ -8737,8 +8836,14 @@
  "Lecture impossible.": [
   "src/ui/settings-media.js"
  ],
+ "Lecture lancée": [
+  "src/data/recoAdmin.ts"
+ ],
  "Lecture ou pause": [
   "src/ui/scenes.ts"
+ ],
+ "Lecture par affiche : {p}": [
+  "src/ui/admin/reco.ts"
  ],
  "Lecture partagée impossible sur cet appareil.": [
   "src/party/join.ts"
@@ -8757,6 +8862,12 @@
  ],
  "Lecture terminée sur": [
   "src/player/sessionCast.ts"
+ ],
+ "Lectures": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Lectures finies": [
+  "src/ui/admin/reco.ts"
  ],
  "Lecture…": [
   "src/ui/migration.js"
@@ -9817,6 +9928,9 @@
  "Mauvaise langue": [
   "src/ui/feedback.ts"
  ],
+ "Mauvaise note": [
+  "src/data/recoAdmin.ts"
+ ],
  "Max": [
   "src/ui/services.ts"
  ],
@@ -10122,7 +10236,8 @@
   "src/data/avatars.ts"
  ],
  "Mis à jour": [
-  "src/ui/admin/platform.ts"
+  "src/ui/admin/platform.ts",
+  "src/ui/admin/reco.ts"
  ],
  "Mis à jour à {v} · actualisation automatique toutes les 30 s (en pause si l’onglet est masqué).": [
   "src/ui/admin/platform.ts"
@@ -10424,6 +10539,9 @@
  "Mot de passe refusé : 8 caractères au moins.": [
   "src/ui/reset-ui.ts"
  ],
+ "Mot-clé n° {raw}": [
+  "src/data/recoAdmin.ts"
+ ],
  "Moteur": [
   "src/player/sessionActions.ts",
   "src/ui/settings.js"
@@ -10518,6 +10636,7 @@
   "src/ui/vfWatch.ts"
  ],
  "Ne plus proposer": [
+  "src/data/recoAdmin.ts",
   "src/ui/ctxmenu.js"
  ],
  "Ne plus proposer sur l’accueil": [
@@ -11106,6 +11225,9 @@
  "Où enregistrer": [
   "src/ui/downloads.js"
  ],
+ "Où et sur quel appareil · 7 jours": [
+  "src/ui/admin/reco.ts"
+ ],
  "Où regarder": [
   "src/ui/shows.js"
  ],
@@ -11465,6 +11587,9 @@
   "src/player/sessionActions.ts",
   "src/ui/pickSwipe.js"
  ],
+ "Passé (swipe)": [
+  "src/data/recoAdmin.ts"
+ ],
  "Passées": [
   "src/ui/ensembleTabs.ts"
  ],
@@ -11495,6 +11620,9 @@
   "src/ui/fiche.js",
   "src/ui/settings.js",
   "src/ui/tv.js"
+ ],
+ "Pays : {name}": [
+  "src/data/recoAdmin.ts"
  ],
  "Pays d’origine": [
   "src/ui/discover.ts"
@@ -11567,6 +11695,9 @@
  ],
  "Personne ne correspond.": [
   "src/ui/eveningForm.ts"
+ ],
+ "Personne n° {raw}": [
+  "src/data/recoAdmin.ts"
  ],
  "Personne n’est connecté en ce moment.": [
   "src/ui/admin/users.ts"
@@ -12018,6 +12149,7 @@
   "src/ui/person.ts"
  ],
  "Profil": [
+  "src/ui/admin/reco.ts",
   "src/ui/constants.ts",
   "src/ui/profile-editor.js",
   "src/ui/settings-ui.ts",
@@ -12068,7 +12200,11 @@
  ],
  "Profils": [
   "src/data/adminModel.ts",
-  "src/ui/admin/account-drawer.ts"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/reco.ts"
+ ],
+ "Profils avec un goût": [
+  "src/ui/admin/reco.ts"
  ],
  "Profils du compte": [
   "src/ui/socialSidebar.js"
@@ -12330,7 +12466,8 @@
   "src/ui/tvControls.ts"
  ],
  "Quand": [
-  "src/ui/admin/platform.ts"
+  "src/ui/admin/platform.ts",
+  "src/ui/admin/reco.ts"
  ],
  "Quand la page affiche le lien d’installation, copie-le puis colle-le ici. Utilise « Copier le lien », pas « Installer ».": [
   "src/ui/addonConfig.ts"
@@ -12715,6 +12852,9 @@
  "Recommandation · Laststream": [
   "src/ui/publicTitle.ts"
  ],
+ "Recommandations": [
+  "src/ui/admin/reco.ts"
+ ],
  "Recommandations IA": [
   "src/ui/admin/services.ts"
  ],
@@ -12854,6 +12994,9 @@
  "Regarder {name}": [
   "src/ui/tv.js",
   "src/ui/tvHub.ts"
+ ],
+ "Rejette": [
+  "src/ui/admin/reco.ts"
  ],
  "Rejoindre": [
   "src/ui/ensemble.ts",
@@ -13251,6 +13394,9 @@
  "Revoir le dernier épisode": [
   "src/ui/shows.js"
  ],
+ "Revu": [
+  "src/data/recoAdmin.ts"
+ ],
  "Reçu de l’hôte": [
   "src/ui/guestplayer.ts"
  ],
@@ -13301,6 +13447,9 @@
  ],
  "Rien pour le moment": [
   "src/ui/admin/users.ts"
+ ],
+ "Rien pour le moment.": [
+  "src/ui/admin/reco.ts"
  ],
  "Rien pour l’instant. Ce que regardent et notent tes amis apparaîtra ici.": [
   "src/ui/ensembleSide.ts",
@@ -14481,6 +14630,9 @@
  "Seuls les titres que tu choisis ensuite sont ajoutés à ton profil.": [
   "src/ui/migration.js"
  ],
+ "Signal": [
+  "src/ui/admin/reco.ts"
+ ],
  "Signalement ignoré": [
   "src/ui/admin/community.ts"
  ],
@@ -14512,6 +14664,30 @@
  "Signalé": [
   "src/ui/forum.js"
  ],
+ "Signaux": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Signaux par appareil": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Signaux par endroit": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Signaux par jour · 14 jours": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Signaux par profil": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Signaux par type": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Signaux par type · 7 jours": [
+  "src/ui/admin/reco.ts"
+ ],
+ "Signaux sur 7 jours": [
+  "src/ui/admin/reco.ts"
+ ],
  "Six emojis différents au maximum par message.": [
   "src/ui/socialChat.ts"
  ],
@@ -14539,6 +14715,9 @@
  ],
  "Sombre": [
   "src/ui/avatar-studio.js"
+ ],
+ "Somme des goûts de tous les profils, chacun compte autant.": [
+  "src/ui/admin/reco.ts"
  ],
  "Son": [
   "src/player/panels.ts",
@@ -15258,6 +15437,7 @@
  "Séries": [
   "src/data/calendar.ts",
   "src/data/featured.ts",
+  "src/data/recoAdmin.ts",
   "src/data/rows.ts",
   "src/ui/admin/services.ts",
   "src/ui/collections.ts",
@@ -15732,6 +15912,7 @@
  ],
  "Titre": [
   "src/ui/admin/community.ts",
+  "src/ui/admin/reco.ts",
   "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
   "src/ui/forum.js"
@@ -17046,6 +17227,9 @@
  "Valable 14 jours après l’envoi · révocable · le billet revient si personne ne l’utilise": [
   "src/ui/invites.js"
  ],
+ "Valeur": [
+  "src/ui/admin/reco.ts"
+ ],
  "Valider": [
   "src/ui/auth-ui.js"
  ],
@@ -17266,6 +17450,9 @@
  ],
  "Voir sa bibliothèque complète": [
   "src/ui/socialCard.js"
+ ],
+ "Voir son goût": [
+  "src/ui/admin/reco.ts"
  ],
  "Voir tous les salons": [
   "src/ui/parties.ts"
@@ -17699,6 +17886,9 @@
  "code du profil requis": [
   "src/ui/ctxmenu.js"
  ],
+ "confiance pleine à 30": [
+  "src/ui/admin/reco.ts"
+ ],
  "configuration manquante": [
   "src/ui/settings.js"
  ],
@@ -17909,6 +18099,9 @@
   "src/ui/invites.js",
   "src/ui/shareModel.ts"
  ],
+ "exploration": [
+  "src/ui/admin/reco.ts"
+ ],
  "fiche TMDB indisponible": [
   "src/ui/stats.ts"
  ],
@@ -18029,6 +18222,9 @@
  "jusqu’au {until}": [
   "src/ui/forum.js"
  ],
+ "la nuit": [
+  "src/data/recoAdmin.ts"
+ ],
  "la partie suivante": [
   "src/player/ui.ts"
  ],
@@ -18080,8 +18276,14 @@
  "le lecteur par défaut": [
   "src/player/externalScreen.ts"
  ],
+ "le matin": [
+  "src/data/recoAdmin.ts"
+ ],
  "le serveur de streaming a refusé la session ({status})": [
   "src/player/sessionPlay.ts"
+ ],
+ "le soir": [
+  "src/data/recoAdmin.ts"
  ],
  "le titre": [
   "src/ui/shareDialog.js"
@@ -18099,6 +18301,9 @@
  "lecture hors ligne": [
   "src/player/engine.ts"
  ],
+ "lecture par affiche ; reste : {p}": [
+  "src/ui/admin/reco.ts"
+ ],
  "libVLC (application Windows)": [
   "src/player/engine.ts"
  ],
@@ -18113,6 +18318,9 @@
  ],
  "l’addon": [
   "src/ui/addonConfig.ts"
+ ],
+ "l’après-midi": [
+  "src/data/recoAdmin.ts"
  ],
  "l’hôte": [
   "src/ui/partylobby.js"
@@ -18402,8 +18610,17 @@
  "sur cet appareil, masqués à l’accueil tant que tu ne les affiches pas.": [
   "src/data/migration/addons.ts"
  ],
+ "sur la TV": [
+  "src/data/recoAdmin.ts"
+ ],
  "sur les {scanned} derniers comptes": [
   "src/ui/admin/pilotage.ts"
+ ],
+ "sur mobile": [
+  "src/data/recoAdmin.ts"
+ ],
+ "sur ordinateur": [
+  "src/data/recoAdmin.ts"
  ],
  "sur {length}": [
   "src/ui/settings-nav.ts",
@@ -18890,6 +19107,9 @@
   "src/player/sessionWho.ts",
   "src/player/whoView.ts"
  ],
+ "{n} actifs sur 7 jours": [
+  "src/ui/admin/reco.ts"
+ ],
  "{n} adresse(s) en liste d’attente.": [
   "src/ui/admin/system.ts"
  ],
@@ -18907,6 +19127,9 @@
  ],
  "{n} ans": [
   "src/player/whoView.ts"
+ ],
+ "{n} au total": [
+  "src/ui/admin/reco.ts"
  ],
  "{n} autre{v} membre{v} (jusqu’à {GROUP_MEMBERS_MAX})": [
   "src/ui/socialConvThread.js"
@@ -19036,6 +19259,9 @@
  ],
  "{n} semaine\u0005{n} semaines": [
   "src/ui/previously.ts"
+ ],
+ "{n} signaux": [
+  "src/ui/admin/reco.ts"
  ],
  "{n} spectateur\u0005{n} spectateurs": [
   "src/ui/forum.js"
@@ -19358,6 +19584,9 @@
  "« Ne plus proposer » (fiche d’un titre, menu contextuel) le retire de l’accueil ; il apparaît alors ici.": [
   "src/ui/hidden.ts"
  ],
+ "« Ne plus proposer » par affiche": [
+  "src/ui/admin/reco.ts"
+ ],
  "« Regarder avec moi »": [
   "src/ui/socialProfile.js"
  ],
@@ -19584,6 +19813,7 @@
  ],
  "À regarder plus tard": [
   "src/data/homeLayout.ts",
+  "src/data/recoAdmin.ts",
   "src/ui/channels/cards.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/channels/ytWatch.ts",

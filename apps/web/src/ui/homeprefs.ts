@@ -4,6 +4,7 @@ import {
   GENRE_OPTIONS, bannedGenreIds, currentFilters, hideTitle, isHiddenKey, setGenreBanned, unhideTitle, type GenreKey,
 } from '../data/homeFilters';
 import { isKidProfile } from '../data/auth';
+import { recoSignal } from '../data/recoApi';
 import { toast } from './dom.js';
 import { card, chipHTML, chipsHTML } from './settings-ui';
 import { t as tr, tn } from '../i18n';
@@ -15,6 +16,7 @@ function hideFromHome(key: string, title?: string, poster?: string) {
     toast(tr('Liste pleine : réaffiche des titres dans les réglages'));
     return;
   }
+  recoSignal('hide', key);
   toast(tr('Masqué de l’accueil'), { ms: 5000, action: { label: tr('Annuler'), run: () => { unhideTitle(key); toast(tr('Réaffiché sur l’accueil')); } } });
 }
 

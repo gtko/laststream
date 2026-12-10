@@ -3,6 +3,7 @@
  * les profils du compte (téléphones du foyer), match quand tout le monde garde le même titre.
  * Commandes : glisser la carte (toucher, souris), boutons, ou clavier / télécommande : ◀ passer, ▶ garder, OK fiche. */
 import { buildDeck, endPick, filtersLabel, fromCard, getPick, joinPick, openPick, votePick } from '../data/pick';
+import { recoSignal } from '../data/recoApi';
 import { trailersAllowed } from '../player/playerState';
 import { getDetail } from './catalog';
 import { GENRE_FR, IMG, REDUCE, STILL } from './constants';
@@ -286,6 +287,7 @@ function vote(v) {
     card.classList.add(v ? 'is-out-keep' : 'is-out-pass');
   }
   stopTrailer();
+  recoSignal(v ? 'swipe_yes' : 'swipe_no', it.key);
   if (v && !sw.kept.some((x) => x.key === it.key)) sw.kept.push(it);
   sw.i++;
   const my = view;
