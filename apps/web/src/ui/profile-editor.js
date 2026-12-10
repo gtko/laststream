@@ -11,7 +11,7 @@ import { KID_SECTIONS, sectionAllowed } from '../data/kid';
 import { KID_AGES } from '../data/userApi';
 import { isValidAvatar, parseColAvatar } from '../data/avatars';
 import { isKidAllowed, loadCatalog, recentAvatars } from '../data/avatar-catalog';
-import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
+import { avatarAttrs, hydrateAvatars } from './avatar-art';
 import { closeAvatarStudio, describeAvatar, describeAvatarSync, openAvatarStudio } from './avatar-studio.js';
 import { openHouseholdPanel, paintProfileInviteRow, profileInviteRowHTML } from './household.js';
 import { ICON } from './icons';

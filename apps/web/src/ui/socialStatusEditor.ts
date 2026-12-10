@@ -4,8 +4,8 @@
  * par les mêmes règles (socialProfileModel : EMOJIS, EXPIRIES, customStatusOf). Tout texte est posé avec textContent. */
 import * as store from '../data/socialStore';
 import { toast } from './dom.js';
-import { customStatusText, socialErrorMessage } from './socialFmt.js';
-import { EMOJIS, EXPIRIES, STATUS_TEXT_MAX, charCount, customStatusOf } from './socialProfileModel.js';
+import { customStatusText, socialErrorMessage } from './socialFmt';
+import { EMOJIS, EXPIRIES, STATUS_TEXT_MAX, charCount, customStatusOf } from './socialProfileModel';
 import { t, intlLocale } from '../i18n';
 
 const FOCUSABLE = 'input:not([disabled]), button:not([disabled])';
@@ -31,13 +31,13 @@ export function openStatusEditor(host: Element, opener: Element | null = documen
   host.querySelector('.ss-se-bk')?.remove();
 
   /** `expiry` vaut 'keep' (échéance déjà posée, conservée), '4h', 'tonight' ou 'never' : même convention que l'écran Profil. */
-  const d: { emoji: string; statusText: string; expiry: string; expiresAt: number | string | undefined } = { emoji: '', statusText: '', expiry: 'never', expiresAt: undefined };
+  const d: { emoji: string; statusText: string; expiry: string; expiresAt: number | undefined } = { emoji: '', statusText: '', expiry: 'never', expiresAt: undefined };
   let hadStatus = false;
   let touched = false;
   let busy = false;
   let emojiOpen = false;
 
-  const fillFrom = (profile: { customStatus?: { emoji?: string; text?: string; expiresAt?: number | string } | null } | null | undefined) => {
+  const fillFrom = (profile: { customStatus?: { emoji?: string; text?: string; expiresAt?: number } | null } | null | undefined) => {
     const cs = (profile && profile.customStatus) || {};
     const live = customStatusText(cs) !== '';
     hadStatus = live;
@@ -92,7 +92,7 @@ export function openStatusEditor(host: Element, opener: Element | null = documen
       chips[i].setAttribute('aria-pressed', String(d.expiry === v));
     });
     keepHint.hidden = !(d.expiry === 'keep' && d.expiresAt);
-    if (!keepHint.hidden) keepHint.textContent = t('Efface le {v}', { v: new Date(d.expiresAt as number | string).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) });
+    if (!keepHint.hidden) keepHint.textContent = t('Efface le {v}', { v: new Date(d.expiresAt as number).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) });
   }
 
   function pick(e: string) {

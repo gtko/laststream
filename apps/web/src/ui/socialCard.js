@@ -15,14 +15,14 @@ import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
 import { register, toItem } from './catalog.js';
 import { cssUrl, safeTmdbImage } from './safeImg';
-import { bannerPosCss } from './socialProfileModel.js';
+import { bannerPosCss } from './socialProfileModel';
 import { SI } from './socialIcons';
 import { joinErrorMessage, reportErrorMessage } from './socialChat.js';
 import { inviteToParty, openShareDialog } from './socialHooks.js';
 import {
   agoText, avatarHTML, clock, customStatusText, episodeCode, livePos, nameHTML, nameOf, posterBox, progressPct, shortName, socialErrorMessage,
   watchLine,
-} from './socialFmt.js';
+} from './socialFmt';
 import { createFriendNotes } from './friendNotes.js';
 import { playDirect } from './sources-ui.js';
 import { state } from './state.js';

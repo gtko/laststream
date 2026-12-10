@@ -12,7 +12,7 @@ import { handlePartyCreateError } from './partyerrors';
 import { sortedFriends } from './partyfriends';
 import { safeTmdbImage } from './safeImg';
 import { playFrom, requestFrom } from './sources-ui.js';
-import { avatarHTML, nameOf, SEEN_LABEL } from './socialFmt.js';
+import { avatarHTML, nameOf, SEEN_LABEL } from './socialFmt';
 import { state } from './state.js';
 import { esc } from './util';
 import { t } from '../i18n';

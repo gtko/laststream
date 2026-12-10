@@ -1,7 +1,7 @@
 /* Espace « Streaming » (barre du haut, flag « youtube-twitch ») : les chaînes YouTube et Twitch suivies, présentées comme
  * une télé. Onglets : Pour toi (#/streaming), En direct (/live), Vidéos (/videos), Mes chaînes (#/chaines, page.js),
  * À regarder plus tard (/plus-tard). Tout se lit dans les lecteurs officiels (page.js) : aucun relais serveur. */
-import { avatarHTML, laterCardHTML, liveCardHTML, paintAvatars, videoCardHTML } from './cards.js';
+import { avatarHTML, laterCardHTML, liveCardHTML, paintAvatars, videoCardHTML } from './cards';
 import { browseChannels, followChannel, getChannels, getLaterVideos, loadAvatars, loadChannels, loadFeed, loadUpcoming, MAX_CHANNELS, onChannelsChange } from '../../data/channels';
 import { upcomingGridHTML, upcomingRowHTML, withoutUpcoming } from './upcoming';
 import { intlLocale, t as tr } from '../../i18n';

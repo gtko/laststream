@@ -6,7 +6,7 @@ import { getState, loadActivity, subscribe } from '../data/socialStore';
 import { userStore } from '../data/userStore';
 import { sortedFriends } from './partyfriends';
 import { activityText } from './socialActivity';
-import { ago, avatarHTML, SEEN_LABEL, shortName } from './socialFmt.js';
+import { ago, avatarHTML, SEEN_LABEL, shortName } from './socialFmt';
 import { inviteToParty } from './socialHooks.js';
 import { state } from './state.js';
 import { detailEl } from './dom.js';

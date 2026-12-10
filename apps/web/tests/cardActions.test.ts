@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let ctx: typeof import('../src/ui/ctxmenu.js');
-let cont: typeof import('../src/ui/continue.js');
+let cont: typeof import('../src/ui/continue');
 let tiles: typeof import('../src/ui/tiles.js');
 let userStore: any;
 let auth: any;
@@ -17,7 +17,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   ctx = await import('../src/ui/ctxmenu.js');
-  cont = await import('../src/ui/continue.js');
+  cont = await import('../src/ui/continue');
   tiles = await import('../src/ui/tiles.js');
   ({ navItems } = await import('../src/ui/events.js'));
   ({ userStore } = await import('../src/data/userStore'));

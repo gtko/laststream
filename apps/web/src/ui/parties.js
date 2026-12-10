@@ -13,7 +13,7 @@ import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';
 import { sortedFriends } from './partyfriends';
-import { agoText, clock, episodeCode, livePos, shortName, watchLine } from './socialFmt.js';
+import { agoText, clock, episodeCode, livePos, shortName, watchLine } from './socialFmt';
 import { state } from './state.js';
 import { joinErrorMessage } from './socialChat.js';
 import { esc, rewriteKeepingFocus } from './util';

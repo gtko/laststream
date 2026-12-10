@@ -4,7 +4,7 @@
 import { getState, subscribe } from '../data/socialStore';
 import { ensureSocial } from './socialHooks.js';
 import { socialAvailable } from './socialButton';
-import { SEEN_LABEL, avatarHTML, byName, shortName } from './socialFmt.js';
+import { SEEN_LABEL, avatarHTML, byName, shortName } from './socialFmt';
 import { SI } from './socialIcons';
 import { esc } from './util';
 import { t as tr } from '../i18n';

@@ -4,7 +4,7 @@
  *  - #/live/tw/<login>  : un live dans le lecteur officiel Twitch, avec le chat officiel en panneau masquable (touche C) ;
  *  - #/chaines/tv       : mode TV, les vidéos s'enchaînent comme une chaîne ; ▲▼ change de chaîne, ◀▶ de vidéo.
  * Le serveur ne relaie aucune vidéo : tout passe par les lecteurs intégrés des plateformes et leurs règles. */
-import { avatarHTML, laterCardHTML, paintAvatars, videoCardHTML } from './cards.js';
+import { avatarHTML, laterCardHTML, paintAvatars, videoCardHTML } from './cards';
 import { showStreaming } from './streaming.js';
 import {
   followChannel, followMany, getChannels, getLaterVideos, isTwitchLogin, isYoutubeVideoId, loadAvatars, loadChannels, loadFeed, MAX_CHANNELS,

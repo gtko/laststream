@@ -10,7 +10,7 @@ import {
   pushRecentAvatar, recentAvatars, searchCatalog, searchCharacters, suggestFromWatching, watchingTitles,
 } from '../data/avatar-catalog';
 import { formatColAvatar, isValidAvatar, parseAvatar, parseColAvatar, parseHero } from '../data/avatars';
-import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
+import { avatarAttrs, hydrateAvatars } from './avatar-art';
 import { avatarPicker, avatarPickerHTML } from './avatar-picker';
 import { ICON } from './icons';
 import { esc } from './util';

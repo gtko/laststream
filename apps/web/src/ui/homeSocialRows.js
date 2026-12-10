@@ -12,7 +12,7 @@ import { openEveningForm } from './eveningForm';
 import { circleOf, friendName, eveningDay, eveningTime, hasEveningJoin, joinEvening, upcomingEvenings } from '../data/homeSocial';
 import { toast } from './dom.js';
 import { socialAvailable } from './socialButton';
-import { posterSrc } from './socialFmt.js';
+import { posterSrc } from './socialFmt';
 import { esc } from './util';
 import { t } from '../i18n';
 

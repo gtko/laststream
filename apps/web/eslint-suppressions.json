@@ -39,11 +39,6 @@
       "count": 16
     }
   },
-  "src/ui/continue.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
   "src/ui/ctxmenu.js": {
     "laststream/no-html-sink": {
       "count": 2
@@ -102,11 +97,6 @@
   "src/ui/guestplayer.js": {
     "laststream/no-html-sink": {
       "count": 5
-    }
-  },
-  "src/ui/guestsubs.js": {
-    "laststream/no-html-sink": {
-      "count": 2
     }
   },
   "src/ui/hero.js": {
