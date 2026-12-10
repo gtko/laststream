@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.208 – 2026-12-10
+
+- Algorithme de recommandation par profil, récolte des signaux et suivi dans l'administration (#293) — @gtko
+
 ## v1.0.207 – 2026-12-10
 
 - refactor(web): migration TypeScript ui/ lots 53-54 (transitions affiche → fiche, lien direct) (#292) — @gtko
