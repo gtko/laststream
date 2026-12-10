@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- corps JSON de tests */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetFlagsForTests } from '../src/flags/flags.js';
+import { afterOnboardingResponse } from '../src/user/onboarding/routes.js';
 import { captureOnboarding, onboardingDistinctId } from '../src/user/onboarding/track.js';
 import { startApp, type RunningApp } from './lt-harness.js';
 import { bootstrapOwner } from './social-harness.js';
@@ -115,5 +116,24 @@ describe('événements constatés par le serveur et signalés par l’app', () =
     expect((await post({ event: 'film_lance', version: 'abc' })).status).toBe(400);
     expect((await request(app, 'POST', '/user/onboarding/event', { body: { event: 'film_lance' } })).status).toBe(401);
     expect(await loginAs(app, 'alice')).toBeTruthy();
+  });
+});
+
+describe('afterOnboardingResponse', () => {
+  it('confie la tâche à waitUntil sous Workers, sans jamais lever', async () => {
+    const waited: Promise<unknown>[] = [];
+    const ctx = { executionCtx: { waitUntil: (p: Promise<unknown>) => waited.push(p) } } as any;
+    afterOnboardingResponse(ctx, Promise.reject(new Error('réseau')));
+    expect(waited).toHaveLength(1);
+    await expect(waited[0]).resolves.toBeUndefined();
+  });
+
+  it('détache la tâche quand il n’y a pas de contexte Workers (Node)', () => {
+    const ctx = {
+      get executionCtx(): never {
+        throw new Error('pas de contexte');
+      },
+    } as any;
+    expect(() => afterOnboardingResponse(ctx, Promise.reject(new Error('x')))).not.toThrow();
   });
 });
