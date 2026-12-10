@@ -108,6 +108,12 @@ describe('page Statistiques : chiffres et graphiques', () => {
     expect(document.querySelector('.stat-card .stat-s')?.textContent).toBe('d’après les durées TMDB');
   });
 
+  it('regroupe en tête les raccourcis sortis du menu du profil : récap du mois et carte du goût', async () => {
+    await statsMod.showStats();
+    const links = [...page().querySelectorAll<HTMLAnchorElement>('.stats-links a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['#/retro/2026-09', '#/gout']);
+  });
+
   it('dessine les graphiques SVG : 12 mois, jours de la semaine, genres, décennies', async () => {
     await statsMod.showStats();
     const svgs = [...page().querySelectorAll<SVGElement>('svg.stats-svg')];

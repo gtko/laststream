@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.203 – 2026-12-10
+
+- refactor(web): migration TypeScript ui/ lots 36-38 (admin Utilisateurs, coquille admin, carnet de mots) (#286) — @gtko
+- Confidentialité : mentionner PostHog et l'IA (fiche Google Play) (#251) — @gtko
+
 ## v1.0.202 – 2026-12-10
 
 - refactor(web): migration TypeScript ui/ lot 35 (admin Plateforme) (#285) — @gtko
