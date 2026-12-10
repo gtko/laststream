@@ -68,7 +68,7 @@ const ROUTES = [
   [/^#\/forum/, () => import('./forum.js')],
   [/^#\/downloads$/, () => import('./downloads.js')],
   [/^#\/(films|series|documentaires)$/, () => import('./hubs.js')],
-  [/^#\/person\//, () => import('./person.js')],
+  [/^#\/person\//, () => import('./person')],
 ];
 const warmedRoutes = new Set();
 

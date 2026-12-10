@@ -503,7 +503,7 @@
   "src/data/featured.ts",
   "src/ui/admin/system.ts",
   "src/ui/collections.ts",
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/stats.ts"
  ],
  "Acteurs et réalisateurs les plus vus": [
@@ -660,7 +660,7 @@
  ],
  "Actrice": [
   "src/data/featured.ts",
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Actualisation…": [
   "src/ui/settingsTv.ts"
@@ -848,7 +848,7 @@
   "src/player/miniview.ts"
  ],
  "Agrandir la photo {v} de {name}": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Agrandir le lecteur (I)": [
   "src/player/miniview.ts"
@@ -1510,7 +1510,7 @@
   "src/ui/fragments.js"
  ],
  "Aucun crédit dans ce filtre.": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Aucun dossier choisi : les fichiers vont dans le dossier de téléchargements du navigateur.": [
   "src/ui/downloads.js"
@@ -2924,7 +2924,7 @@
   "src/ui/addonFiche.ts"
  ],
  "Cette fiche personne n’a pas pu être chargée.": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Cette heure n’existe pas ce jour-là (changement d’heure) : choisis-en une autre.": [
   "src/data/eveningForm.ts"
@@ -3312,10 +3312,10 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Chef opérateur": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Cheffe opératrice": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Cherche le film ou la série à envoyer.": [
   "src/ui/shareDialog.js"
@@ -3873,10 +3873,10 @@
   "src/ui/parties.ts"
  ],
  "Compositeur": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Compositrice": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Compris : {guess}": [
   "src/ui/settings-media.js"
@@ -4377,7 +4377,7 @@
   "src/ui/services.ts"
  ],
  "Créateur": [
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/stats.ts"
  ],
  "Création": [
@@ -4405,7 +4405,7 @@
   "src/ui/shareDialog.js"
  ],
  "Créatrice": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Créatures et visages effrayants.": [
   "src/ui/settings.js"
@@ -5557,7 +5557,7 @@
   "src/ui/admin/platform.ts"
  ],
  "En deux mots": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "En direct": [
   "src/ui/admin/pilotage.ts",
@@ -6319,7 +6319,7 @@
   "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/publicTitle.ts",
   "src/ui/search.js",
   "src/ui/shareDialog.js",
@@ -6360,7 +6360,7 @@
   "src/player/whoView.ts"
  ],
  "Filmographie complète": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Filmographie indisponible pour l’instant.": [
   "src/player/whoView.ts"
@@ -6378,7 +6378,7 @@
   "src/ui/kids.js",
   "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/pick.ts",
   "src/ui/recs-ui.js",
   "src/ui/search.js",
@@ -6427,7 +6427,7 @@
  "Filtrer": [
   "src/ui/admin/system.ts",
   "src/ui/libraryPage.ts",
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/recs-ui.js"
  ],
  "Filtrer les chaînes": [
@@ -6955,7 +6955,7 @@
   "src/ui/homeAdd.ts"
  ],
  "IMDb (nouvel onglet)": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "IMDb {imdb}": [
   "src/data/migration/resolve.ts"
@@ -7424,7 +7424,7 @@
   "src/ui/admin/account-drawer.ts"
  ],
  "Instagram (nouvel onglet)": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Installation : valide l’écran Android qui s’ouvre.": [
   "src/ui/update-banner.ts"
@@ -8901,7 +8901,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Les plus connus": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Les plus populaires": [
   "src/ui/homeCreate.ts"
@@ -9270,7 +9270,7 @@
  ],
  "Lire la suite": [
   "src/ui/events.js",
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/why.ts"
  ],
  "Lire le fichier": [
@@ -10345,10 +10345,10 @@
   "src/ui/homeEdit.ts"
  ],
  "Monteur": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Monteuse": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Montrer {name}": [
   "src/ui/settingsTv.ts"
@@ -10620,7 +10620,7 @@
  "Note": [
   "src/player/notesView.ts",
   "src/ui/collections.ts",
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Note d’ensemble": [
   "src/ui/ratings.ts"
@@ -10832,7 +10832,7 @@
   "src/player/whoView.ts"
  ],
  "Né le {birthday} · mort le {deathday} ({a} ans)": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Nécessite la mise à jour de l’app": [
   "src/player/external.ts"
@@ -10842,7 +10842,7 @@
   "src/player/tracks.ts"
  ],
  "Né{v} le {birthday} ({a} ans)": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "N’ajoute jamais ta clé de débrideur dans l’adresse d’un addon : elle serait appelée depuis cet appareil.": [
   "src/ui/addonCatalogSettings.ts"
@@ -11504,7 +11504,7 @@
   "src/ui/settings-langrules.ts"
  ],
  "Personnalité · Laststream": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Personnalités": [
   "src/ui/search.js"
@@ -11550,7 +11550,7 @@
   "src/ui/events.js"
  ],
  "Photos": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Pic : {peak}": [
   "src/ui/downloads.js"
@@ -11758,7 +11758,7 @@
   "src/player/tracks.ts"
  ],
  "Populaire": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Populaires, genres, nouveautés…": [
   "src/data/homeLayout.ts"
@@ -11962,14 +11962,14 @@
   "src/ui/forum.js"
  ],
  "Producteur": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Production": [
   "src/ui/fiche.js",
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Productrice": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Profil": [
   "src/ui/constants.js",
@@ -13491,16 +13491,16 @@
  "Réalisateur": [
   "src/data/featured.ts",
   "src/ui/collections.ts",
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/stats.ts"
  ],
  "Réalisation": [
   "src/ui/fiche.js",
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Réalisatrice": [
   "src/data/featured.ts",
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Récap": [
   "src/player/markbar.ts",
@@ -13531,7 +13531,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Récent": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Récents": [
   "src/ui/avatar-studio.js",
@@ -14179,10 +14179,10 @@
  ],
  "Scénario": [
   "src/ui/fiche.js",
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Scénariste": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Se caler sur elle": [
   "src/player/ui.ts"
@@ -14716,7 +14716,7 @@
   "src/ui/settings.js"
  ],
  "Statistiques": [
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/stats.ts",
   "src/ui/topnav.ts"
  ],
@@ -15182,7 +15182,7 @@
   "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/publicTitle.ts",
   "src/ui/search.js",
   "src/ui/shareDialog.js",
@@ -15224,7 +15224,7 @@
   "src/ui/kids.js",
   "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/pick.ts",
   "src/ui/recs-ui.js",
   "src/ui/search.js",
@@ -16046,7 +16046,7 @@
   "src/ui/homeEditorial.ts",
   "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/recs-ui.js",
   "src/ui/scenes.ts",
   "src/ui/search.js",
@@ -16209,7 +16209,7 @@
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
   "src/ui/libraryPage.ts",
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Trier par": [
   "src/sources/picker.ts",
@@ -17401,7 +17401,7 @@
   "src/ui/ficheModel.ts"
  ],
  "X (nouvel onglet)": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "Xeno": [
   "src/data/avatars.ts"
@@ -17515,7 +17515,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "années d’activité": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "août": [
   "src/ui/calendarPage.ts",
@@ -18135,7 +18135,7 @@
   "src/player/cinemaView.ts"
  ],
  "note moyenne des plus connus": [
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "note {score}": [
   "src/ui/tiles.ts"
@@ -18370,12 +18370,12 @@
   "src/ui/admin/users.ts"
  ],
  "série": [
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/search.js",
   "src/ui/stats.ts"
  ],
  "séries": [
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/stats.ts"
  ],
  "ta personnalité suivie": [
@@ -18795,7 +18795,7 @@
  "{name} · Laststream": [
   "src/ui/addonFiche.ts",
   "src/ui/fiche.js",
-  "src/ui/person.js",
+  "src/ui/person.ts",
   "src/ui/services.ts",
   "src/ui/sharedList.ts",
   "src/ui/shows.js"
@@ -19060,7 +19060,7 @@
  ],
  "{n} épisode\u0005{n} épisodes": [
   "src/ui/fiche.js",
-  "src/ui/person.js"
+  "src/ui/person.ts"
  ],
  "{n} épisodes": [
   "src/ui/retro.js"
