@@ -4,7 +4,7 @@
 import * as api from '../../data/adminApi';
 import { confirmDialog } from '../admin-dialog';
 import { toast } from '../dom.js';
-import { modelComboHTML } from '../model-combobox.js';
+import { modelComboHTML } from '../model-combobox';
 import { fieldRow } from '../settings-ui';
 import { esc } from '../util';
 import { admCard, adminErr, attempt, badge, loaded, sectionHead } from './common';

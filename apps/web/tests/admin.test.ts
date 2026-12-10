@@ -282,7 +282,7 @@ describe('page de réinitialisation du mot de passe', () => {
   });
 
   it('envoie le jeton et le mot de passe sans session, puis confirme ; jeton invalide : message clair', async () => {
-    const { runResetFlow } = await import('../src/ui/reset-ui.js');
+    const { runResetFlow } = await import('../src/ui/reset-ui');
     let status = 204;
     handler = () => (status === 204 ? new Response(null, { status: 204 }) : json({ error: 'reset_invalid' }, 400));
     const done = runResetFlow(T);

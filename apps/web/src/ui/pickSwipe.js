@@ -13,7 +13,7 @@ import { ICON } from './icons';
 import { avatarAttrs } from './avatar-art';
 import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound } from './preview';
 import { guardAmbient } from './trailerFallback';
-import { setDuelPool } from './pickDuel.js';
+import { setDuelPool } from './pickDuel';
 import { filters, profileId, sel } from './pickSel';
 import { esc } from './util';
 import { t, tn } from '../i18n';
