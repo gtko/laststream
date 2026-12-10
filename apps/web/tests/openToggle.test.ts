@@ -1,8 +1,8 @@
 // Boutons d'ouverture (ODY-217) : un second appui referme ce qu'ils ont ouvert, et l'état ouvert est exposé (aria-expanded).
 import { describe, expect, it } from 'vitest';
-import { setOpenState, toggleOpen } from '../src/ui/disclosure.js';
+import { setOpenState, toggleOpen } from '../src/ui/disclosure';
 import { MiniState } from '../src/player/mini';
-import { createPlayerUI } from '../src/player/ui.js';
+import { createPlayerUI } from '../src/player/ui';
 
 describe('disclosure', () => {
   it('setOpenState : aria-expanded et is-open suivent l’état', () => {
@@ -31,7 +31,7 @@ describe('barre du lecteur', () => {
   function player() {
     const storage = new Map<string, string>();
     const miniState = new MiniState({ getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => { storage.set(k, v); } });
-    const ui = createPlayerUI({ miniState, action: () => undefined, miniLayout: () => undefined, panelOpened: () => undefined, panelClosed: () => undefined, thumb: () => undefined, thumbCancel: () => undefined });
+    const ui = createPlayerUI({ miniState, action: () => undefined, miniLayout: () => undefined, panelOpened: () => undefined, panelClosed: () => undefined, thumb: () => undefined, thumbCancel: () => undefined } as never);
     const btn = (sel: string) => ui.root.querySelector(sel) as HTMLElement;
     return { ui, btn };
   }

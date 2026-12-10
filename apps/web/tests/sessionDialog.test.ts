@@ -7,11 +7,11 @@ const tracks = vi.hoisted(() => ({
 }));
 vi.mock('../src/player/sessionTracks', () => ({ allSubtitleTracks: () => tracks.list, ensureExternalSubs: tracks.ensureExternalSubs }));
 const seekTo = vi.hoisted(() => vi.fn());
-vi.mock('../src/player/sessionActions.js', () => ({ seekTo }));
+vi.mock('../src/player/sessionActions', () => ({ seekTo }));
 vi.mock('../src/player/server', async (orig) => ({ ...(await orig<typeof import('../src/player/server')>()), serverAlive: async () => false }));
 
 const { S } = await import('../src/player/sessionState');
-const { isDialogOpen, toggleDialog } = await import('../src/player/sessionDialog');
+const { isDialogOpen, refineScene, toggleDialog } = await import('../src/player/sessionDialog');
 import type { PlayerSession, PlayerUI } from '../src/player/sessionTypes';
 
 const VTT = 'WEBVTT\n\n00:00:40.000 --> 00:00:42.000\nMay the Force be with you.\n';
@@ -104,5 +104,38 @@ describe('chercher une réplique', () => {
     toggleDialog();
     await vi.waitFor(() => expect(status()).toContain('Aucun sous-titre lisible'));
     vi.unstubAllGlobals();
+  });
+});
+
+describe('scène culte : recalage sur la copie lue', () => {
+  const scene = { lines: ['I am your father.', 'Je suis ton père.'], at: 6130, before: 25, after: 35 };
+  const withScene = (cues: Array<{ start: number; end: number; text: string }>, extra: Record<string, unknown> = {}): PlayerSession =>
+    Object.assign(session(cues), { stopAt: 6165, stopFrom: 6105, clipArmed: true, launchOpts: { scene }, ...extra });
+
+  it('réplique retrouvée ailleurs dans la piste lue : début et fin de scène recalés, saut au nouveau début', async () => {
+    const p = withScene([{ start: 5879, end: 5881, text: 'No. I am your father.' }]);
+    S.P = p;
+    await refineScene(p);
+    // Piste affichée calée avec offset 1 : moment 5880.
+    expect(p.stopFrom).toBe(5855);
+    expect(p.stopAt).toBe(5915);
+    expect(p.clipArmed).toBe(false);
+    expect(seekTo).toHaveBeenCalledWith(5855);
+  });
+
+  it('même moment, réplique absente, trop loin, pas de scène ou scène déjà finie : rien ne bouge', async () => {
+    for (const p of [
+      withScene([{ start: 6129, end: 6131, text: 'No. I am your father.' }]),
+      withScene([{ start: 10, end: 12, text: 'Bonjour.' }]),
+      withScene([{ start: 100, end: 102, text: 'No. I am your father.' }]),
+      withScene([{ start: 5879, end: 5881, text: 'No. I am your father.' }], { launchOpts: {} }),
+      withScene([{ start: 5879, end: 5881, text: 'No. I am your father.' }], { stopAt: undefined }),
+    ]) {
+      S.P = p;
+      const before = p.stopFrom;
+      await refineScene(p);
+      expect(p.stopFrom).toBe(before);
+    }
+    expect(seekTo).not.toHaveBeenCalled();
   });
 });

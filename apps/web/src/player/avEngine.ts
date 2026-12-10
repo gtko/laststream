@@ -5,7 +5,7 @@
  * Les décodeurs WebAssembly viennent du CDN de libmedia (jsDelivr, gratuit), un par codec, à la demande.
  * Même interface que HtmlEngine pour la session ; l'interface du lecteur (sous-titres, IA, karaoké…) reste celle du web.
  */
-import { Emitter } from './engines.js';
+import { Emitter } from './engines';
 import { audioTrackLabel, trackLang } from './tracks';
 import type AVPlayer from '@libmedia/avplayer';
 

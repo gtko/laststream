@@ -147,23 +147,42 @@ interface FindResult { id?: unknown; title?: unknown; release_date?: unknown; ba
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
-/** Film TMDB d'une scène, ou null si l'identifiant IMDb ne mène pas au film attendu (année à ±1 an). */
-export function filmOf(def: SceneDef, json: unknown): SceneFilm | null {
-  const list = json && typeof json === 'object' ? (json as { movie_results?: unknown }).movie_results : null;
-  const hit = Array.isArray(list) ? (list[0] as FindResult | undefined) : undefined;
+/** Film TMDB d'une scène à partir d'une fiche, ou null si ce n'est pas le film attendu (année à ±1 an). */
+function filmOfHit(def: SceneDef, hit: FindResult | undefined): SceneFilm | null {
   if (!hit || typeof hit.id !== 'number') return null;
   const year = str(hit.release_date).slice(0, 4);
   if (!year || Math.abs(Number(year) - def.year) > 1) return null;
   return { def, tmdbId: hit.id, title: str(hit.title), year, backdropPath: str(hit.backdrop_path), posterPath: str(hit.poster_path), overview: str(hit.overview) };
 }
 
+/** Film TMDB d'une scène (réponse `find` par l'identifiant IMDb), ou null si l'identifiant ne mène pas au film attendu. */
+export function filmOf(def: SceneDef, json: unknown): SceneFilm | null {
+  const list = json && typeof json === 'object' ? (json as { movie_results?: unknown }).movie_results : null;
+  return filmOfHit(def, Array.isArray(list) ? (list[0] as FindResult | undefined) : undefined);
+}
+
+/** Film TMDB d'une scène dans une réponse `search/movie` : le premier résultat de la bonne année (±1 an). */
+export function filmOfSearch(def: SceneDef, json: unknown): SceneFilm | null {
+  const list = json && typeof json === 'object' ? (json as { results?: unknown }).results : null;
+  if (!Array.isArray(list)) return null;
+  for (const hit of (list as FindResult[]).slice(0, 5)) {
+    const f = filmOfHit(def, hit);
+    if (f) return f;
+  }
+  return null;
+}
+
 const films = new Map<string, Promise<SceneFilm | null>>();
 
-/** Fiche TMDB d'une scène (cache de session ; un échec réseau est oublié pour réessayer plus tard). */
+/**
+ * Fiche TMDB d'une scène (cache de session ; un échec réseau est oublié pour réessayer plus tard). Par l'identifiant
+ * IMDb d'abord ; s'il ne mène pas au film attendu, par le titre original et l'année (`t`).
+ */
 export function resolveScene(def: SceneDef): Promise<SceneFilm | null> {
   let p = films.get(def.id);
   if (!p) {
-    p = tmdb('find/' + def.imdb, { external_source: 'imdb_id' }).then((json) => filmOf(def, json));
+    p = tmdb('find/' + def.imdb, { external_source: 'imdb_id' }).then((json) => filmOf(def, json)).then((f) =>
+      f || !def.t ? f : tmdb('search/movie', { query: def.t, primary_release_year: String(def.year) }).then((json) => filmOfSearch(def, json)));
     p.catch(() => films.delete(def.id));
     films.set(def.id, p);
   }

@@ -40,7 +40,7 @@ vi.mock('../src/data/socialV3Api', () => ({ getHeatmap: () => new Promise(() => 
 vi.mock('../src/relay/sourceUrl', () => ({ relayableUrl: vi.fn() }));
 vi.mock('../src/data/presenceV2', () => ({ setPresenceMedia: vi.fn() }));
 vi.mock('../src/ui/socialHooks.js', () => ({ openShareDialog: vi.fn() }));
-vi.mock('../src/player/sessionActions.js', () => ({ seekTo: vi.fn() }));
+vi.mock('../src/player/sessionActions', () => ({ seekTo: vi.fn() }));
 vi.mock('../src/player/sessionClip', () => ({ canClip: () => false, openClip: vi.fn() }));
 vi.mock('../src/player/sessionPlay', () => ({ resolveMedia: vi.fn() }));
 vi.mock('../src/player/sessionTracks', () => ({ allSubtitleTracks: () => [] }));
@@ -48,7 +48,7 @@ vi.mock('../src/player/sessionState', () => ({ S: h.S, notesAllowed: () => h.all
 vi.mock('../src/player/playbackSocial', async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), isTouchLayout: () => false }));
 
 import type { Note } from '../src/data/socialV2Api';
-import { friendChipTick, notesTick, onNativeReact, openReactHere, postReact, startNotes, stopNotes } from '../src/player/sessionSocial.js';
+import { friendChipTick, notesTick, onNativeReact, openReactHere, postReact, startNotes, stopNotes } from '../src/player/sessionSocial';
 import { partyBridge } from '../src/party/bridge';
 import { partyReactLimit } from '../src/party/reactLimit';
 import { partyReactMessageOf } from '../src/player/nativeSocial';

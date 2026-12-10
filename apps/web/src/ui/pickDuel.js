@@ -4,9 +4,9 @@
 import { buildDeck, chooseDuel, duelResult, startDuel } from '../data/pick';
 import { GENRE_FR, IMG } from './constants.js';
 import { detailEl } from './dom.js';
-import { ficheHash } from './ficheRoute.js';
+import { ficheHash } from './ficheRoute';
 import { topBar } from './fragments.js';
-import { filters } from './pickSel.js';
+import { filters } from './pickSel';
 import { esc } from './util.js';
 import { t } from '../i18n';
 

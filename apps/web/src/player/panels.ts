@@ -9,7 +9,7 @@ import { isEpFolded } from './epfold';
 import { localDay } from './episodes';
 import { partLabel } from '../data/episodeParts';
 import { getHideSpoilers } from '../data/prefs';
-import '../ui/epStill.js'; // repli des vignettes cassées (écouteur global)
+import '../ui/epStill'; // repli des vignettes cassées (écouteur global)
 import { t, intlLocale } from '../i18n';
 import type { SubtitleStyle } from './subs';
 import type { EpisodeInfo, SeasonInfo } from './episodes';

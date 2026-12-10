@@ -8,17 +8,17 @@ const INTENT_MS = 500;
  * `fn` n'est appelée qu'une fois, au terme du délai sans annulation.
  */
 export function intentTimer(ms = INTENT_MS) {
-  let id = null;
+  let id: ReturnType<typeof setTimeout> | null = null;
   return {
-    arm(fn) {
-      clearTimeout(id);
+    arm(fn: () => void) {
+      clearTimeout(id as ReturnType<typeof setTimeout>);
       id = setTimeout(() => {
         id = null;
         fn();
       }, ms);
     },
     cancel() {
-      clearTimeout(id);
+      clearTimeout(id as ReturnType<typeof setTimeout>);
       id = null;
     },
     pending: () => id !== null,

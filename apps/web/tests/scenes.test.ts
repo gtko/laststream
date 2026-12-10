@@ -11,7 +11,7 @@ vi.mock('../src/data/lt', () => ({
 }));
 
 import {
-  DAILY_COUNT, SCENES, SEEN_TTL_MS, clipKeys, dailyPick, dayKey, filmOf, locateScene, markSceneSeen, officialClips, resetSceneCaches,
+  DAILY_COUNT, SCENES, SEEN_TTL_MS, clipKeys, dailyPick, dayKey, filmOf, filmOfSearch, locateScene, markSceneSeen, officialClips, resetSceneCaches,
   resolveScene, sceneLine, sceneWindow, scenesOfMood, seededShuffle, seenScenes, type SceneDef,
 } from '../src/data/scenes';
 
@@ -33,7 +33,9 @@ describe('catalogue', () => {
       expect(s.imdb).toMatch(/^tt\d{7,8}$/);
       expect(s.moods.length).toBeGreaterThan(0);
       expect(s.fr || s.en).toBeTruthy();
+      expect(s.year).toBeGreaterThan(1900);
     }
+    expect(SCENES.length).toBeGreaterThanOrEqual(150);
     expect(SCENES.filter((s) => !s.spoiler).length).toBeGreaterThan(DAILY_COUNT * 2);
   });
 });
@@ -131,6 +133,23 @@ describe('résolution TMDB', () => {
     expect(a?.tmdbId).toBe(578);
     expect(b).toBe(a);
     expect(calls).toEqual(['find/tt0073195?imdb_id']);
+  });
+
+  it('identifiant IMDb qui ne mène pas au film : secours par le titre original et l’année (search/movie)', async () => {
+    const def2: SceneDef = { id: 'wrong-id', imdb: 'tt9999999', year: 1979, t: 'Alien', q: 'Perfect organism.', fr: 'Organisme parfait.', moods: ['frissons'] };
+    const calls: string[] = [];
+    tmdbHandler = (path, params) => {
+      calls.push(path + (params.query ? '?' + String(params.query) + '&' + String(params.primary_release_year) : ''));
+      if (path.startsWith('find/')) return { movie_results: [{ id: 5, title: 'Autre', release_date: '2015-01-01' }] };
+      return { results: [{ id: 6, title: 'Alien, le remake', release_date: '2030-01-01' }, { id: 348, title: 'Alien', release_date: '1979-05-25', backdrop_path: '/a.jpg' }] };
+    };
+    expect((await resolveScene(def2))?.tmdbId).toBe(348);
+    expect(calls).toEqual(['find/tt9999999', 'search/movie?Alien&1979']);
+    expect(filmOfSearch(def2, null)).toBeNull();
+    expect(filmOfSearch(def2, { results: [{ id: 1, release_date: '1990-01-01' }] })).toBeNull();
+    // Sans titre de secours : null.
+    resetSceneCaches();
+    expect(await resolveScene({ ...def2, t: undefined })).toBeNull();
   });
 
   it('locateScene : moment rendu seulement s’il s’agit bien du film ; réplique et langue originales envoyées', async () => {

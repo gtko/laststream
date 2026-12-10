@@ -1,9 +1,9 @@
 /* Image améliorée (LAST-1726) côté session : profil du titre en cours, application au moteur, données du panneau.
- * Le rendu lui-même est dans les moteurs (engines.js) : WebGL2 chargé à la demande dans le navigateur, shaders de la coque
+ * Le rendu lui-même est dans les moteurs (engines.ts) : WebGL2 chargé à la demande dans le navigateur, shaders de la coque
  * avec mpv. */
 import '../styles/player-picture.css';
 import { state as appState } from '../ui/state.js';
-import { isTvDevice } from '../ui/device.js';
+import { isTvDevice } from '../ui/device';
 import { autoPicture, effectivePicture, mpvPicture, pictureChoice, pictureLabel, storePictureChoice } from './picture';
 import { shellHasPictures } from './shell';
 import { S } from './sessionState';
@@ -13,7 +13,7 @@ import { t } from '../i18n';
 import type { PictureChoice, PictureProfile } from './picture';
 import type { PlayerSession, PlayerUI } from './sessionTypes';
 
-/** Moteur vu par l'image améliorée (HtmlEngine ou MpvEngine d'engines.js) : seulement l'état du traitement. */
+/** Moteur vu par l'image améliorée (HtmlEngine ou MpvEngine d'engines.ts) : seulement l'état du traitement. */
 interface PicEngine {
   kind: string;
   picture?: PictureProfile | null;
@@ -54,7 +54,7 @@ function pictureFor(p: PlayerSession | null): PictureProfile | null {
 }
 
 // ---------- Moteurs ----------
-// Le traitement vit ici (chargé avec la session) et non dans engines.js, pour garder le démarrage léger : les moteurs ne
+// Le traitement vit ici (chargé avec la session) et non dans engines.ts, pour garder le démarrage léger : les moteurs ne
 // portent que l'état (`picture`, `pictureNow`, `pic`, `pictureSync`, `backend`).
 
 /** Envoie le profil à la coque (une coque qui ne connaît pas les profils refuserait la propriété : rien n'est envoyé). */

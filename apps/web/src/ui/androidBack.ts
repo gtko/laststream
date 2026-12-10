@@ -10,12 +10,11 @@ import { state } from './state.js';
 import { t } from '../i18n';
 
 /**
- * @param {{ layers: boolean, player: boolean, inDetail: boolean, canGoBack: boolean }} s  `player` : lecteur film/série affiché en
- *   grand (il ne pose pas d'entrée d'historique)
- * @returns {'back' | 'player' | 'page' | 'exit'} `back` : retour de l'historique (ferme la couche du dessus) ; `player` : quitte
- *   le lecteur (miniature ou fermeture) ; `page` : page précédente de l'app ; `exit` : comportement système (arrière-plan)
+ * `s.player` : lecteur film/série affiché en grand (il ne pose pas d'entrée d'historique). Renvoie `back` : retour de l'historique
+ * (ferme la couche du dessus) ; `player` : quitte le lecteur (miniature ou fermeture) ; `page` : page précédente de l'app ;
+ * `exit` : comportement système (arrière-plan).
  */
-export function androidBackAction(s) {
+export function androidBackAction(s: { layers: boolean; player: boolean; inDetail: boolean; canGoBack: boolean }): 'back' | 'player' | 'page' | 'exit' {
   if (s.layers && s.canGoBack) return 'back';
   if (s.player) return 'player';
   if (s.inDetail) return 'page';

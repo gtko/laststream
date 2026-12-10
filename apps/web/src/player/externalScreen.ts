@@ -13,7 +13,7 @@ import { formatClock } from './progress';
 import { beginExternalWatch, dropExternalWatch, dropPendingExternalWatch, externalDuration, noteExternalLeft, settleExternalWatch } from './externalWatch';
 import { t } from '../i18n';
 import type { Platform } from './external';
-import type { NativeEngine } from './engines.js';
+import type { NativeEngine } from './engines';
 import type { SourceView } from '../sources/info';
 import type { PlayerSession, PlayerUI } from './sessionTypes';
 

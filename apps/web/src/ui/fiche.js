@@ -9,7 +9,7 @@ import { kidAllows } from '../data/kid';
 import { watchedBefore } from '../data/prevDue';
 import { getRegion } from '../data/prefs';
 import { IMG, REDUCE } from './constants.js';
-import { countdown, isFuture } from './dates.js';
+import { countdown, isFuture } from './dates';
 import { detailEl } from './dom.js';
 import { fetchFull } from './ficheModel.js';
 import { inProgressRef } from './epFocus.js';

@@ -66,14 +66,15 @@ async function subtitleList(ctx: LtContext, type: 'movie' | 'series', id: string
   }
 }
 
-/** Premier fichier de chaque langue voulue, dans l'ordre des langues ; au plus `max` fichiers. */
-function pickSubFiles(list: readonly SubFile[], langs: readonly string[], max: number): SubFile[] {
+/** Les `perLang` premiers fichiers de chaque langue voulue, dans l'ordre des langues ; au plus `max` fichiers. */
+export function pickSubFiles(list: readonly SubFile[], langs: readonly string[], max: number, perLang = 1): SubFile[] {
   const out: SubFile[] = [];
   for (const lang of langs) {
     const codes = osCodes(lang);
-    const f = list.find((s) => codes.includes(s.lang) && !out.includes(s));
-    if (f) out.push(f);
-    if (out.length >= max) break;
+    for (const f of list.filter((s) => codes.includes(s.lang)).slice(0, perLang)) {
+      if (out.length >= max) return out;
+      if (!out.includes(f)) out.push(f);
+    }
   }
   return out;
 }
@@ -96,24 +97,50 @@ async function subtitleCues(ctx: LtContext, file: SubFile): Promise<Cue[]> {
   }
 }
 
-interface Located {
+export interface Located {
   hit: DialogHit;
   lang: string;
 }
 
-/** Meilleure correspondance d'une des `lines` dans les sous-titres de `id` (langues dans l'ordre de `langs`). */
+/** Deux moments à moins de cet écart (secondes) sont le même calage de la réplique dans deux fichiers. */
+const SAME_TIMING_SEC = 8;
+/** Fichiers lus par langue : plusieurs copies du film, pour retenir le calage le plus répandu. */
+const FILES_PER_LANG = 3;
+
+/**
+ * Moment retenu parmi les correspondances de plusieurs fichiers (chaque fichier suit le calage d'une copie du film, décalé
+ * d'une copie à l'autre : montage, 25 i/s contre 23,976) : le groupe de moments proches le plus nombreux, puis le meilleur
+ * score ; dans ce groupe, la correspondance médiane. Null sans correspondance.
+ */
+export function consensusHit(found: readonly Located[]): Located | null {
+  if (!found.length) return null;
+  const sorted = [...found].sort((a, b) => a.hit.start - b.hit.start);
+  let best: Located[] = [];
+  for (const f of sorted) {
+    const group = sorted.filter((g) => Math.abs(g.hit.start - f.hit.start) <= SAME_TIMING_SEC);
+    const score = (l: Located[]): number => Math.max(...l.map((x) => x.hit.score));
+    if (group.length > best.length || (group.length === best.length && score(group) > score(best))) best = group;
+  }
+  return best[Math.floor((best.length - 1) / 2)] ?? null;
+}
+
+/** Correspondance d'une des `lines` dans les sous-titres de `id` (langues dans l'ordre de `langs`), calage le plus répandu. */
 async function locate(ctx: LtContext, type: 'movie' | 'series', id: string, lines: readonly string[], langs: readonly string[], maxFiles: number): Promise<Located | null> {
-  const files = pickSubFiles(await subtitleList(ctx, type, id), langs, maxFiles);
-  let best: Located | null = null;
+  const files = pickSubFiles(await subtitleList(ctx, type, id), langs, maxFiles * FILES_PER_LANG, FILES_PER_LANG);
   const all = await Promise.all(files.map(async (f) => ({ f, cues: await subtitleCues(ctx, f) })));
+  const found: Located[] = [];
   for (const { f, cues } of all) {
+    let best: Located | null = null;
     for (const line of lines) {
       if (!line) continue;
       const [hit] = searchDialog(cues, line, { limit: 1 });
       if (hit && hit.score >= FOUND_SCORE && (!best || hit.score > best.hit.score)) best = { hit, lang: f.lang };
     }
+    if (best) found.push(best);
   }
-  return best;
+  // La langue de la réplique d'abord : un fichier d'une autre langue ne tranche que s'il est seul.
+  const first = found.filter((l) => osCodes(langs[0] ?? '').includes(l.lang));
+  return consensusHit(first.length ? first : found);
 }
 
 async function imdbOf(ctx: LtContext, token: string, kind: 'movie' | 'tv', id: number): Promise<string | null> {
@@ -225,7 +252,7 @@ export async function quoteSearch(ctx: LtContext, config: Config, body: Record<s
   if (norm.split(' ').length < 2) return {};
   const candidates = candidatesOf(body);
   return ctx.state.cache.get(
-    `quote:${digest({ v: 3, q: norm, lang, c: candidates })}`,
+    `quote:${digest({ v: 4, q: norm, lang, c: candidates })}`,
     (r) => (r.item === undefined ? TTL_QUOTE_EMPTY : r.at === undefined ? TTL_QUOTE_UNPLACED : TTL_QUOTE),
     async () => {
       const wikiLangs = [...new Set([lang.slice(0, 2), 'en'])];

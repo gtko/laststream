@@ -29,8 +29,8 @@ const room = { id: 'r1', title: 'Severance', poster: null, language: 'fr', media
 const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); await new Promise((r) => setTimeout(r, 0)); };
 
 async function mountHome(): Promise<void> {
-  const { stripSlotHTML, mountRail } = await import('../src/ui/friendRailSlot.js');
-  const { homeSocialMobileSlotHTML, mountHomeSocial } = await import('../src/ui/homeSocialSlot.js');
+  const { stripSlotHTML, mountRail } = await import('../src/ui/friendRailSlot');
+  const { homeSocialMobileSlotHTML, mountHomeSocial } = await import('../src/ui/homeSocialSlot');
   document.body.innerHTML = '<main>' + stripSlotHTML() + homeSocialMobileSlotHTML() + '<aside id="friend-rail"></aside></main>';
   mountRail();
   mountHomeSocial();

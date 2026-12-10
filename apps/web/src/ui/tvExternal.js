@@ -1,7 +1,7 @@
 /* TV en direct : lecteurs externes. Dans la coque Windows, mpv lit la playlist HLS proxifiée ; dans l'application Android,
  * le plugin natif LaststreamPlayer (libVLC) l'ouvre. Hors de ces deux cas, le lecteur de la page (hls.js) s'en charge.
  * Dans les deux cas l'URL transmise est celle du proxy /lt/tv/hls avec sa signature, telle que renvoyée par le serveur. */
-import { MpvEngine } from '../player/engines.js';
+import { MpvEngine } from '../player/engines';
 import { NativePlayer, isNativePlayer, nativeAudioTracks, nativeSubtitleTracks } from '../player/native';
 import { connectShell, isShellEnvironment, mpvAudioTracks, mpvSubtitleTracks, setShellFullscreen } from '../player/shell';
 import { trackOptions, techFromTracks, NONE } from './tvControls.js';

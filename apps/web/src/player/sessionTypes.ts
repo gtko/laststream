@@ -4,7 +4,7 @@ import type { LoadedSources, SourceRequest } from '../sources/load';
 import type { OfflineSource } from '../downloads/offline';
 import type { AddonPlayback } from './addonRequest';
 import type { EpisodeInfo, SeasonInfo } from './episodes';
-import type { HtmlEngine, MpvEngine, NativeEngine } from './engines.js';
+import type { HtmlEngine, MpvEngine, NativeEngine } from './engines';
 import type { AvEngine } from './avEngine';
 import type { SlowLinkWatch, StallWatch } from './failover';
 import type { NamedChapter } from './fileMarkers';
@@ -25,7 +25,8 @@ import type { WhoView } from './whoView';
 import type { DialogResult, DialogSource } from './dialogFind';
 import type { CharRef } from '../faces/characters';
 import type { CastPerson } from '../faces/match';
-import type { createPlayerUI } from './ui.js';
+import type { MediaRef, Note } from '../data/socialV2Api';
+import type { createPlayerUI } from './ui';
 
 export type PlayerUI = ReturnType<typeof createPlayerUI>;
 export type PlayerEngine = HtmlEngine | MpvEngine | NativeEngine | AvEngine;
@@ -66,6 +67,9 @@ interface SessionSubs {
   /** Calage mémorisé gardé tel quel (à la main, ou synchro actuelle par le son). */
   syncSaved?: boolean;
 }
+
+/** Réactions horodatées du titre lu (sessionSocial.ts) : liste, déjà affichées, discrètes (salon), dernière position relevée. */
+export interface NotesTimeline { media: MediaRef; key: string; list: Note[]; fired: Set<string>; quiet: Set<string>; last: number | null; version: number; renderKey: string; unsub: Unsubscribe | null }
 
 /** Modèle de la fiche d'où la lecture est lancée (ui/fiche.js) : champs lus par le lecteur. */
 interface FicheModel {
@@ -170,6 +174,8 @@ export interface PlayerSession {
   fromCache?: boolean;
   directNotified?: boolean;
   clipArmed?: boolean;
+  /** Scène culte : recalage sur les sous-titres de la copie lue déjà tenté (sceneRefine.ts). */
+  sceneRefined?: boolean;
   partySwitch?: boolean;
   mediaProxied?: boolean;
   /** Le serveur de streaming local répondait au lancement de ce média. */
@@ -247,8 +253,10 @@ export interface PlayerSession {
   whoCharsReady?: boolean;
   /** « Chercher une réplique » (sessionDialog.ts) : sources lues, recherche et résultats. */
   dialog?: { sources: DialogSource[]; loading: Promise<DialogSource[]> | null; loadedFor: string | null; query: string; results: DialogResult[] };
-  /** Notes de la timeline (sessionSocial.js). */
-  notes?: { media: unknown; key: string; list: unknown[]; fired: Set<string>; quiet: Set<string>; last: unknown; version: number; renderKey: string; unsub: Unsubscribe | null } | null;
+  /** Notes de la timeline (sessionSocial.ts). */
+  notes?: NotesTimeline | null;
+  /** Écho des réactions de salon suivi pendant la lecture : de quoi le retirer. */
+  partyEcho?: Unsubscribe | null;
 }
 
 /** État partagé du lecteur : interface, moteurs, aperçus, session en cours et fenêtre de la coque. */

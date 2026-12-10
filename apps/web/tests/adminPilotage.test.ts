@@ -95,7 +95,7 @@ beforeAll(async () => {
   adm = await import('../src/ui/admin.js');
   await import('../src/ui/admin/pilotage.js');
   shell = await import('../src/ui/admin/shell.js');
-  sections = await import('../src/ui/admin/sections.js');
+  sections = await import('../src/ui/admin/sections');
   ({ auth } = await import('../src/data/auth'));
   // Minuteries factices (intervalles de la coquille et de « En direct ») : une seule horloge pour tout le fichier.
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });

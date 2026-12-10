@@ -7,7 +7,7 @@ import { toast } from '../dom.js';
 import { fieldRow, switchRow } from '../settings-ui.js';
 import { esc } from '../util.js';
 import { admCard, attempt, badge, bindPager, empty, loaded, pager, sectionHead, table } from './common.js';
-import { loadInto } from './view-state.js';
+import { loadInto } from './view-state';
 import { t as tr } from '../../i18n';
 
 // ---------- Réglages du serveur ----------

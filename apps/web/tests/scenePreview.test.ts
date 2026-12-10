@@ -1,0 +1,97 @@
+// Lecture d'une scène culte dans la fenêtre (#/scenes) : choix d'une copie 1080p légère lisible ici, lien préparé, <video>
+// calé sur la scène et mis en pause à la fin ; échecs signalés. Chargement des sources et lien simulés.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { SourceView } from '../src/sources/info';
+import { pickLightSource, previewDeps, startScenePreview } from '../src/ui/scenePreview';
+
+type V = SourceView & { web?: string };
+const view = (o: Partial<V>): V => ({ playable: true, status: 'cached', resolution: '1080p', codec: '', filename: '', sizeBytes: 2e9, web: 'direct', ...o } as V);
+const REQ = { type: 'movie' as const, id: '98', name: 'Gladiator', key: 'movie:98', imdb: 'tt0172495' };
+const orig = { ...previewDeps };
+afterEach(() => { Object.assign(previewDeps, orig); document.body.innerHTML = ''; vi.useRealTimers(); });
+
+describe('choix de la copie', () => {
+  it('1080p légère lisible ici d’abord ; jamais HEVC/AV1, à convertir, non lisible ou hors cache', () => {
+    const heavy = view({ filename: 'heavy', sizeBytes: 30e9 });
+    const light = view({ filename: 'light', sizeBytes: 3e9 });
+    const lighter720 = view({ filename: '720', resolution: '720p', sizeBytes: 1e9 });
+    const hevc = view({ filename: 'x265', sizeBytes: 1e9 });
+    const convert = view({ filename: 'conv', web: 'convert', sizeBytes: 1e9 });
+    const uncached = view({ filename: 'unc', status: 'uncached', sizeBytes: 1e9 });
+    const notPlayable = view({ filename: 'np', playable: false, sizeBytes: 1e9 });
+    expect(pickLightSource([heavy, hevc, convert, uncached, notPlayable, lighter720, light])?.filename).toBe('light');
+    expect(pickLightSource([heavy, lighter720])?.filename).toBe('heavy');
+    expect(pickLightSource([lighter720, view({ filename: 'unknown-web', web: 'unknown', sizeBytes: 1e8 })])?.filename).toBe('720');
+    expect(pickLightSource([hevc, convert])).toBeNull();
+  });
+});
+
+function setup(views: V[], link: () => Promise<string>, pending: string[] = []) {
+  previewDeps.load = async () => ({ imdb: 'tt0172495', views, pending });
+  previewDeps.poll = async (_r, cur) => ({ ...cur, pending: [] });
+  previewDeps.readable = async (v) => v;
+  previewDeps.link = link;
+  const host = document.createElement('div');
+  document.body.append(host);
+  const ev = { playing: vi.fn(), end: vi.fn(), fail: vi.fn() };
+  const h = startScenePreview(host, { request: REQ, start: 100, stop: 160, onPlaying: ev.playing, onEnd: ev.end, onFail: ev.fail });
+  return { host, ev, h };
+}
+
+describe('lecture dans la fenêtre', () => {
+  it('lien de la copie choisie dans un <video> calé sur la scène, pause à la fin', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    const { host, ev, h } = setup([view({ filename: 'light' })], async () => 'https://cdn.test/light.mp4');
+    await vi.waitFor(() => expect(host.querySelector('video')).not.toBeNull());
+    const v = host.querySelector('video') as HTMLVideoElement;
+    expect(v.getAttribute('src')).toBe('https://cdn.test/light.mp4');
+    expect(h.video()).toBe(v);
+    v.dispatchEvent(new Event('loadedmetadata'));
+    expect(v.currentTime).toBe(100);
+    v.dispatchEvent(new Event('playing'));
+    expect(ev.playing).toHaveBeenCalled();
+    expect(h.position()).toBe(100);
+    v.currentTime = 161;
+    v.dispatchEvent(new Event('timeupdate'));
+    expect(ev.end).toHaveBeenCalledTimes(1);
+    expect(pause).toHaveBeenCalled();
+    expect(play).toHaveBeenCalled();
+    h.stop();
+    expect(host.querySelector('video')).toBeNull();
+    expect(h.position()).toBeNull();
+    expect(ev.fail).not.toHaveBeenCalled();
+  });
+
+  it('son refusé par le navigateur : relance en muet', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValueOnce(new Error('NotAllowedError')).mockResolvedValue(undefined);
+    const { host } = setup([view({})], async () => 'https://cdn.test/a.mp4');
+    await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(2));
+    expect((host.querySelector('video') as HTMLVideoElement).muted).toBe(true);
+  });
+
+  it('aucune copie, lien impossible ou copie illisible : onFail ; sources en route : on attend la suite', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const a = setup([view({ web: 'convert' })], async () => 'x');
+    await vi.waitFor(() => expect(a.ev.fail).toHaveBeenCalledWith(expect.stringContaining('Aucune copie')));
+    const b = setup([view({})], async () => { throw new Error('debrid'); });
+    await vi.waitFor(() => expect(b.ev.fail).toHaveBeenCalledWith(expect.stringContaining('lien')));
+    const c = setup([view({})], async () => 'https://cdn.test/bad.mkv');
+    await vi.waitFor(() => expect(c.host.querySelector('video')).not.toBeNull());
+    c.host.querySelector('video')?.dispatchEvent(new Event('error'));
+    expect(c.ev.fail).toHaveBeenCalledWith(expect.stringContaining('ne se lit pas'));
+    vi.useFakeTimers();
+    const d = setup([], async () => 'x', ['addon']);
+    await vi.advanceTimersByTimeAsync(2100);
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(d.ev.fail).toHaveBeenCalled());
+  });
+
+  it('arrêtée avant la fin de la recherche : rien n’est posé, aucun message', async () => {
+    const { host, ev, h } = setup([view({})], async () => 'https://cdn.test/a.mp4');
+    h.stop();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(host.querySelector('video')).toBeNull();
+    expect(ev.fail).not.toHaveBeenCalled();
+  });
+});

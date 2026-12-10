@@ -14,7 +14,7 @@
  * restent les zooms de focus en CSS. */
 
 import '../styles/motion.css'; // après les feuilles du démarrage : elle les complète
-import { motionHooks } from './motionHooks.js';
+import { motionHooks } from './motionHooks';
 import { initViewMorph } from './viewMorph.js';
 import './prefetch.js'; // zéro écran blanc : fiches et pages préchargées au survol (actif aussi sur TV)
 import './tint.js'; // couleurs qui suivent le film (actif aussi sur TV)

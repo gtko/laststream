@@ -1,6 +1,6 @@
 /* « Vu » : épisodes, saisons, série entière et films. Affichage optimiste, retour arrière si le serveur refuse. */
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
-import { seasonEpisodes } from './seasons.js';
+import { seasonEpisodes } from './seasons';
 import { newEpisodeCount } from '../data/episodes';
 import { refreshRatingUI, showRatePrompt } from './rate.js';
 import { refreshNewBadges } from './tiles.js';
@@ -9,7 +9,7 @@ import { notifyHomeChange, setSeriesCompleted } from '../data/homeFilters';
 import { markNext, updatePlayLabel } from './fiche.js';
 import { detailEl, toast } from './dom.js';
 import { ICON } from './icons';
-import { progressResume } from './resume.js';
+import { progressResume } from './resume';
 import { state } from './state.js';
 import { refreshFicheEnds } from './ficheEnds.js';
 import { t as tr } from '../i18n';

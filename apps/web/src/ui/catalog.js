@@ -1,6 +1,6 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { hasProviders, movieAvailability, releasedByDate } from '../data/released';
-import { dayDiff, todayStr } from './dates.js';
+import { dayDiff, todayStr } from './dates';
 import { completeVideos, includeVideoLanguages, pickTrailers, trailerLang } from '../data/trailers';
 import { isTrailerFailed } from '../data/trailerHealth';
 import { api, tmdb } from '../data/lt';

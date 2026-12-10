@@ -46,6 +46,9 @@ describe('garde réseau : liste blanche', () => {
     expect(demoAllows(`${BASE}/demo/media/tears-of-steel-fr.srt`, 'GET', b)).toBe(true); // films libres (LAST-1751)
     expect(demoAllows(`${BASE}/demo/media/tears-of-steel-fr.srt`, 'POST', b)).toBe(false);
     expect(demoAllows(`${BASE}/demo/x`, 'GET', b)).toBe(false);
+    // Modèles publics chargés à la demande (floutage, karaoké) : sans eux le floutage ne démarre pas en démo.
+    expect(demoAllows(`${BASE}/models/sensitive/tinyclip40-vision-int8.onnx.gz`, 'GET', b)).toBe(true);
+    expect(demoAllows(`${BASE}/models/sensitive/tinyclip40-vision-int8.onnx.gz`, 'POST', b)).toBe(false);
     expect(demoAllows(`${BASE}/`, 'GET', b)).toBe(true);
     expect(demoAllows('https://image.tmdb.org/t/p/w500/a.jpg', 'GET', b)).toBe(true);
     expect(demoAllows('/src/main.js', 'GET', b, true)).toBe(true);

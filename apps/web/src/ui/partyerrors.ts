@@ -8,11 +8,9 @@ import { toast } from './dom.js';
 import { t } from '../i18n';
 
 /**
- * @param {unknown} err
- * @param {{ retry?: () => void, cancel?: () => void, say?: (text: string) => void }} [opts] `retry` : relance la création une fois le code saisi ;
- *   `say` : où afficher le message (toast par défaut).
+ * `retry` : relance la création une fois le code saisi ; `say` : où afficher le message (toast par défaut).
  */
-export async function handlePartyCreateError(err, { retry, cancel, say = toast } = {}) {
+export async function handlePartyCreateError(err: unknown, { retry, cancel, say = toast }: { retry?: () => void; cancel?: () => void; say?: (text: string) => void } = {}) {
   try { console.error('[watch party] création', err); } catch { /* ignoré */ }
   const text = partyCreateErrorText(err);
   if (err instanceof UserApiError && err.code === 'pin_required' && retry) {

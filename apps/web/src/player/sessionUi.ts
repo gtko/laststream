@@ -1,5 +1,5 @@
 /* Création de l'interface du lecteur (une seule fois), mini-lecteur, coque Windows et branchement des événements du moteur. */
-import { HtmlEngine, type NativeEngine } from './engines.js';
+import { HtmlEngine, type NativeEngine } from './engines';
 import { onNativeWhoCast, onNativeWhoFrame, onNativeWhoPerson, whoOnState } from './sessionWho';
 import { MINI_ON_EXIT_KEY, exitMode, minimizeExits, miniOnExitEnabled } from './mini';
 import { connectShell, setShellFullscreen, startShellDrag } from './shell';
@@ -7,19 +7,21 @@ import { androidDevice, connectAndroidMpv, setAndroidDevice } from './androidMpv
 import { hlsMasterUrl, newSessionId, serverBase } from './server';
 import { Thumbs } from './thumbview';
 import { debrid, PROVIDER_LABEL } from '../sources/debridClient';
-import { createPlayerUI } from './ui.js';
+import { createPlayerUI } from './ui';
 import { createMessageBubble } from './messageBubble';
 import { openConversation, openSidebar } from '../ui/socialSidebar.js';
 import { mountPartyPanel, setPartyPanelDocked, togglePartyPanel } from '../ui/partypanel.js';
 import { getState as getSocialState, sendMessage as sendSocialMessage, subscribe as subscribeSocial } from '../data/socialStore';
-import { onAction, onKey, panelData, playEpisode, playerFeedbackContext, seekTo, sendSegment, togglePlay } from './sessionActions.js';
+import { onAction, onKey, panelData, playEpisode, playerFeedbackContext, seekTo, sendSegment, togglePlay } from './sessionActions';
+import type { ActionData } from './sessionActions';
+import type { MarkKind } from './skip';
 import { setFeedbackContext } from '../data/feedback';
 import { closePlayer } from './sessionClose';
 import { failover, retryOnAv, retryOnLibvlc } from './sessionFailover';
 import { externalAfterError } from './externalScreen';
 import { onNativeSource, onNativeTrack, syncNative } from './sessionNative';
 import { ensureEpisodes } from './sessionOpen';
-import { deleteReaction, editReaction, onCinema, onNativeReact, onNativeReply, onNativeReplyText, partyAdapter, postReact, socialHidden } from './sessionSocial.js';
+import { deleteReaction, editReaction, onCinema, onNativeReact, onNativeReply, onNativeReplyText, partyAdapter, postReact, socialHidden } from './sessionSocial';
 import { S, AUTOPIP_KEY, getCaps, miniState, storeGet, storeSet } from './sessionState';
 import { addonThumb, cancelAddonThumb, rangeThumb, thumbsAllowedNow, thumbSourceOf } from './sessionThumbs';
 import * as playerState from './playerState';
@@ -47,7 +49,7 @@ export function ensureUI() {
   if (S.ui) return;
   setFeedbackContext('lecteur', playerFeedbackContext); // état du lecteur joint au feedback (LAST-1654), null hors lecture
   S.ui = createPlayerUI({
-    action: (act: string, data: unknown) => { onAction(act, data); nudgeTick(); },
+    action: (act: string, data: unknown) => { onAction(act, data as ActionData); nudgeTick(); },
     seekTo: (t: number) => seekTo(t),
     setVolume: (v: number) => { if (S.P && S.P.engine) { S.P.engine.setMuted(false); S.P.engine.setVolume(v); rememberVolume(v); } },
     // Gestes tactiles (LAST-1755) : volume et luminosité du système sur Android (mpv), volume du lecteur ailleurs.
@@ -75,7 +77,7 @@ export function ensureUI() {
     myPid: () => { const me = getSocialState().me; return me ? me.pid : null; },
     editNote: editReaction,
     deleteNote: deleteReaction,
-    markSend: (kind: string, start: number, end: number) => sendSegment(kind, start, end, false),
+    markSend: (kind: string, start: number, end: number) => sendSegment(kind as MarkKind, start, end, false),
     cinema: onCinema,
   });
   miniState.onChange(applyMini);

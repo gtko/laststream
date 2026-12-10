@@ -1,5 +1,5 @@
 /* « Qui est à l'écran ? » (LAST-1692) côté session : disponibilité du bouton, ouverture du calque, fermeture du lecteur. */
-import { isTvDevice } from '../ui/device.js';
+import { isTvDevice } from '../ui/device';
 import { S, miniState, storeGet, storeSet } from './sessionState';
 import { closePlayer } from './sessionClose';
 import { minimizePlayer } from './sessionUi';
@@ -13,7 +13,7 @@ import { inLater, toggleLaterToast } from '../ui/library.js';
 import { getLocale, t as tr, tn } from '../i18n';
 import type { CastPerson, FaceMatch } from '../faces/match';
 import type { AvEngine } from './avEngine';
-import type { MpvEngine, NativeEngine } from './engines.js';
+import type { MpvEngine, NativeEngine } from './engines';
 import type { Work, WhoSource } from './whoView';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
 
@@ -39,6 +39,11 @@ export function playerCast(p: PlayerSession | null | undefined): CastPerson[] {
 const VOICE_ROLE = /[([](?:voice|voix|voz|voce|stimme)\b/i;
 /** Genre « Animation » de TMDB (films et séries). */
 const ANIMATION_GENRE = 16;
+/**
+ * Titres tournés avec de vrais acteurs que TMDB range pourtant en Animation (effets numériques d'un studio d'animation) :
+ * leurs visages se comparent au casting comme pour tout film. Tears of Steel (Blender) est le film libre de la démo.
+ */
+const LIVE_ACTION: ReadonlySet<string> = new Set(['movie:133701']);
 
 /**
  * Titre d'animation (LAST-1719) : genre Animation sur TMDB, ou casting fait surtout de voix (genre inconnu). Les visages
@@ -46,6 +51,7 @@ const ANIMATION_GENRE = 16;
  */
 export function isAnimated(p: PlayerSession | null | undefined): boolean {
   if (!p) return false;
+  if (p.req && LIVE_ACTION.has(p.req.type + ':' + p.req.id)) return false;
   const m = p.model;
   const genres = (m && Array.isArray(m.genreIds) && m.genreIds) || (Array.isArray(p.whoGenres) && p.whoGenres) || [];
   if (genres.map(Number).includes(ANIMATION_GENRE)) return true;

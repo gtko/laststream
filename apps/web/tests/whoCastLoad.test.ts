@@ -4,7 +4,7 @@ import type { PlayerSession } from '../src/player/sessionTypes';
 const fetchFull = vi.fn();
 vi.mock('../src/ui/ficheModel.js', () => ({ fetchFull: (...a: unknown[]) => fetchFull(...a) }));
 vi.mock('../src/data/lt', async (orig) => ({ ...(await orig<Record<string, unknown>>()), tmdb: vi.fn(async () => ({ profiles: [], results: [] })) }));
-vi.mock('../src/ui/device.js', () => ({ isTvDevice: () => false }));
+vi.mock('../src/ui/device', () => ({ isTvDevice: () => false }));
 vi.mock('../src/player/sessionClose', () => ({ closePlayer: vi.fn() }));
 vi.mock('../src/player/sessionUi', () => ({ minimizePlayer: vi.fn() }));
 vi.mock('../src/ui/catalog.js', () => ({ register: (x: unknown) => x, toItem: (x: unknown) => x }));
@@ -159,6 +159,9 @@ describe('isAnimated (LAST-1719)', () => {
     expect(who.isAnimated({ model: { genreIds: [10765, 16], cast: [] } } as never)).toBe(true);
     expect(who.isAnimated({ model: null, whoGenres: [16] } as never)).toBe(true);
     expect(who.isAnimated({ model: { genreIds: [28, 878], cast: CAST } } as never)).toBe(false);
+    // Tears of Steel : rangé en Animation par TMDB, mais tourné avec de vrais acteurs (film libre de la démo).
+    expect(who.isAnimated({ req: { type: 'movie', id: 133701 }, model: { genreIds: [878, 16], cast: CAST } } as never)).toBe(false);
+    expect(who.isAnimated({ req: { type: 'tv', id: 133701 }, model: { genreIds: [16], cast: [] } } as never)).toBe(true);
   });
 
   it('genre inconnu : casting fait surtout de voix', () => {

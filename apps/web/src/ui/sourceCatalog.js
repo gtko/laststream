@@ -2,7 +2,7 @@
  * Une seule grille, rangée par catégories, avec le vrai logo de chaque service. Chaque entrée dit ce qu'elle fait sur
  * cette plateforme : `ready` (on peut l'ajouter), `soon` (prévue, avec ce qu'elle fera et où), `off` (impossible ici,
  * avec la raison). Rien n'est caché sans explication : une source indisponible reste visible, grisée, avec son motif. */
-import { BRAND_LOGOS } from './brandLogos.js';
+import { BRAND_LOGOS } from './brandLogos';
 import { detectPlatform } from '../player/external';
 import { t as tr } from '../i18n';
 import { channelsOn } from '../data/flags';

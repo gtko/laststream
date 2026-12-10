@@ -5,7 +5,7 @@ import { applyRestore } from './router.js';
 import { closeHover } from './hover.js';
 import { filterAvailable } from './avail.js';
 import { filterDocsAvailable } from '../data/docsAvail';
-import { isReleasedItem, releasedParams, todayStr } from './dates.js';
+import { isReleasedItem, releasedParams, todayStr } from './dates';
 import { isKidProfile, kidMaxAge, kidSection } from '../data/auth';
 import { libres, tmdb, top10 } from '../data/lt';
 import { getRegion } from '../data/prefs';

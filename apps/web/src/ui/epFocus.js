@@ -1,7 +1,7 @@
 /* Rangée d’épisodes de la fiche : image de repli (jamais de carte vide) et épisode à mettre en avant à l’ouverture. */
 import { userStore } from '../data/userStore';
 import { IMG } from './constants.js';
-import { progressResume } from './resume.js';
+import { progressResume } from './resume';
 
 /**
  * Image d’une carte d’épisode : still (URL complète ou chemin TMDB), sinon le fond de la série (à assombrir, avec le

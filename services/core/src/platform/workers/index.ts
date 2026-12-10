@@ -53,7 +53,7 @@ export function createWorkersPlatform(env: WorkerEnv): Platform {
     metaBlobs: env.META === undefined ? undefined : createR2MetaBlobs(env.META),
     metaAdmin: env.META === undefined ? undefined : createR2MetaAdmin(env.META),
     avatarAssets: env.AVATARS === undefined ? undefined : createR2AvatarAssets(env.AVATARS),
-    demoMedia: env.DEMO_MEDIA === undefined ? undefined : createR2DemoMedia(env.DEMO_MEDIA),
+    demoMedia: env.DEMO_MEDIA === undefined ? undefined : createR2DemoMedia(env.DEMO_MEDIA, (input, init) => workersHttpClient.fetch(input, init)),
     rowBlobs: env.META === undefined ? undefined : createR2RowBlobs(env.META),
     tvStore:
       env.TV === undefined

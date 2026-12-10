@@ -1,6 +1,6 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { filterAvailable } from './avail.js';
-import { isReleasedItem } from './dates.js';
+import { isReleasedItem } from './dates';
 import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from './continue.js';
 import { renderFollowRow } from './calendar.js';
 import { starsText } from './rate.js';
@@ -31,10 +31,10 @@ import { renderFeatured, renderHomeCollections } from './collections.js';
 import { renderServices } from './services.js';
 import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav.js';
 import { socialAvailable } from './socialButton.js';
-import { mountRail, railSlotHTML, stripSlotHTML } from './friendRailSlot.js';
+import { mountRail, railSlotHTML, stripSlotHTML } from './friendRailSlot';
 import { watchHeroSocial } from './heroSocial.js';
 import { pickCardHTML } from './pickCard';
-import { homeSocialMobileSlotHTML, homeSocialSlotHTML, mountHomeSocial } from './homeSocialSlot.js';
+import { homeSocialMobileSlotHTML, homeSocialSlotHTML, mountHomeSocial } from './homeSocialSlot';
 import { getState as socialState } from '../data/socialStore';
 import { state } from './state.js';
 import { observeTiles, posterCard, topCard } from './tiles.js';

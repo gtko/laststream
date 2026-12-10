@@ -1,5 +1,5 @@
 /* Calendrier des suivis (#/calendar) et rangée d'accueil « Cette semaine dans tes suivis ». */
-import { canonical } from './seasons.js';
+import { canonical } from './seasons';
 import { soonItemHTML } from './soon.js';
 import { postLt, tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
@@ -8,7 +8,7 @@ import { userStore } from '../data/userStore';
 import { followedAirings, loadGuide } from '../data/showsApi';
 import { hhmm, localDate } from '../data/shows';
 import { listOf, register } from './catalog.js';
-import { addDays, countdown, fmtShort, todayStr } from './dates.js';
+import { addDays, countdown, fmtShort, todayStr } from './dates';
 import { row, section } from './fragments.js';
 import { state } from './state.js';
 import { observeTiles, tileCard } from './tiles.js';

@@ -8,7 +8,7 @@ const sendSegment = vi.fn();
 const setShellFullscreen = vi.fn();
 const transport = { kind: 'webview2', send: vi.fn(), on: (ev: string, fn: (v: unknown) => void) => { shellHandlers.set(ev, fn); } };
 
-vi.mock('../src/player/ui.js', () => ({
+vi.mock('../src/player/ui', () => ({
   createPlayerUI: (h: Record<string, (...a: unknown[]) => unknown>) => {
     hooks = h;
     const root = document.createElement('div');
@@ -19,17 +19,17 @@ vi.mock('../src/player/ui.js', () => ({
     };
   },
 }));
-vi.mock('../src/player/engines.js', () => ({ HtmlEngine: class { kind = 'html'; on() { return this; } supportsPip() { return false; } } }));
+vi.mock('../src/player/engines', () => ({ HtmlEngine: class { kind = 'html'; on() { return this; } supportsPip() { return false; } } }));
 vi.mock('../src/player/thumbview', () => ({ Thumbs: class { request() {} cancel() {} } }));
 vi.mock('../src/player/messageBubble', () => ({ createMessageBubble: () => ({ start() {} }) }));
 vi.mock('../src/sources/debridClient', () => ({ debrid: () => ({ setHandlers: vi.fn() }), PROVIDER_LABEL: {} }));
 vi.mock('../src/ui/socialSidebar.js', () => ({ openConversation: vi.fn(), openSidebar: vi.fn() }));
 vi.mock('../src/ui/partypanel.js', () => ({ mountPartyPanel: vi.fn(), setPartyPanelDocked: vi.fn(), togglePartyPanel: vi.fn() }));
-vi.mock('../src/player/sessionActions.js', () => ({
+vi.mock('../src/player/sessionActions', () => ({
   onAction: vi.fn(), onKey: vi.fn(), panelData: vi.fn(), playEpisode: vi.fn(), playerFeedbackContext: vi.fn(), seekTo, sendSegment, togglePlay: vi.fn(),
 }));
 vi.mock('../src/player/sessionWho', () => ({ onNativeWhoCast: vi.fn(), onNativeWhoFrame: vi.fn(), onNativeWhoPerson: vi.fn(), whoOnState: vi.fn() }));
-vi.mock('../src/player/sessionSocial.js', () => ({
+vi.mock('../src/player/sessionSocial', () => ({
   deleteReaction: vi.fn(), editReaction: vi.fn(), onCinema: vi.fn(), onNativeReact: vi.fn(), onNativeReply: vi.fn(), onNativeReplyText: vi.fn(),
   partyAdapter: vi.fn(), postReact: vi.fn(), socialHidden: () => new Set(),
 }));

@@ -31,7 +31,10 @@ export interface DemoFilm {
   credit: string;
 }
 
-/** Films libres lisibles en démo. Les noms de fichiers sont ceux du bucket R2 (préfixe demo/), voir services/core. */
+/**
+ * Films libres lisibles en démo. Les noms de fichiers sont ceux du bucket R2 (préfixe demo/) et de la release GitHub
+ * demo-media-v1 qui le supplée (workflow demo-media.yml), voir services/core.
+ */
 export const DEMO_FILMS: readonly [DemoFilm, ...DemoFilm[]] = [
   {
     key: 'movie:133701', id: 133701, title: 'Tears of Steel', file: 'tears-of-steel-1080p.mp4',
@@ -42,6 +45,27 @@ export const DEMO_FILMS: readonly [DemoFilm, ...DemoFilm[]] = [
     key: 'movie:891761', id: 891761, title: 'Sprite Fright', file: 'sprite-fright-1080p.mp4',
     subs: [],
     durationSec: 629, credit: '© Blender Studio · CC BY 4.0',
+  },
+  {
+    // Dragon et combats : le film qui montre le floutage des scènes sensibles ; sous-titres officiels en cinq langues.
+    key: 'movie:45745', id: 45745, title: 'Sintel', file: 'sintel-1080p.mp4',
+    subs: ['en', 'fr', 'es', 'de', 'it'].map((lang) => ({ lang, file: 'sintel-' + lang + '.srt' })),
+    durationSec: 888, credit: '© Blender Foundation · durian.blender.org · CC BY 3.0',
+  },
+  {
+    key: 'movie:10378', id: 10378, title: 'Big Buck Bunny', file: 'big-buck-bunny-1080p.mp4',
+    subs: [],
+    durationSec: 596, credit: '© Blender Foundation · peach.blender.org · CC BY 3.0',
+  },
+  {
+    key: 'movie:358332', id: 358332, title: 'Cosmos Laundromat', file: 'cosmos-laundromat-1080p.mp4',
+    subs: [],
+    durationSec: 730, credit: '© Blender Institute · gooseberry.blender.org · CC BY 4.0',
+  },
+  {
+    key: 'movie:1062079', id: 1062079, title: 'Charge', file: 'charge-1080p.mp4',
+    subs: [],
+    durationSec: 262, credit: '© Blender Studio · CC BY 4.0',
   },
 ];
 

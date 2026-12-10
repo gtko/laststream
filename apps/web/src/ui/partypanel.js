@@ -14,8 +14,8 @@ import { shareBase } from './invites.js';
 import { copyToClipboard, esc } from './util.js';
 import { avatarAttrs } from './avatar-art.js';
 import { friendPickerHTML, friendsListHTML, invitedPids, inviteInto } from './partyfriends.js';
-import { safeTmdbImage } from './safeImg.js';
-import { handlePartyCreateError } from './partyerrors.js';
+import { safeTmdbImage } from './safeImg';
+import { handlePartyCreateError } from './partyerrors';
 import { t as tr } from '../i18n';
 
 let rootEl = null;

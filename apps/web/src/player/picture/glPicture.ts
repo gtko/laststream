@@ -337,7 +337,7 @@ export class PictureLayer {
   }
 }
 
-/** Moteur navigateur vu par l'image améliorée (HtmlEngine d'engines.js). */
+/** Moteur navigateur vu par l'image améliorée (HtmlEngine d'engines.ts). */
 interface HtmlPictureHost {
   video: HTMLVideoElement;
   picture: PictureProfile | null;

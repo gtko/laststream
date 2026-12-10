@@ -149,7 +149,7 @@ describe('paliers de réouverture', () => {
 
 describe('réouverture et salon (LAST-507)', () => {
   it('pendant le rechargement, aucun seek n\'est envoyé au salon', async () => {
-    const { partyAdapter } = await import('../src/player/sessionSocial.js');
+    const { partyAdapter } = await import('../src/player/sessionSocial');
     const { playerOf } = await import('../src/party/bridge');
     const { PartyController } = await import('../src/party/controller');
     const media = { t: 100 };

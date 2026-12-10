@@ -8,7 +8,7 @@ import { aiDeck, mergeDecks } from '../data/pickAi';
 import { tmdb } from '../data/lt';
 import { t } from '../i18n';
 import { IMG } from './constants.js';
-import { ficheHash } from './ficheRoute.js';
+import { ficheHash } from './ficheRoute';
 import { esc } from './util.js';
 
 /** Sélection telle que la garde pickSel.js (média en texte). */

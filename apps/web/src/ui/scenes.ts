@@ -18,6 +18,7 @@ import { topBar } from './fragments.js';
 import { ICON } from './icons.js';
 import { laterButtonHTML } from './library.js';
 import { ytSrc } from './preview.js';
+import { startScenePreview, type PreviewHandle } from './scenePreview';
 import { state as appState } from './state.js';
 import { esc } from './util.js';
 import { getLocale, t } from '../i18n';
@@ -26,8 +27,12 @@ const detailEl = detailNode as HTMLElement;
 const state = appState as { kind?: string };
 
 /** Lancement de la lecture (remplaçable dans les tests, où le lecteur ne s'ouvre pas). */
-export const sceneDeps: { play: (request: NonNullable<ReturnType<typeof playRequestOf>>, opener: HTMLElement | null, opts: Record<string, unknown>) => unknown } = {
+export const sceneDeps: {
+  play: (request: NonNullable<ReturnType<typeof playRequestOf>>, opener: HTMLElement | null, opts: Record<string, unknown>) => unknown;
+  preview: typeof startScenePreview;
+} = {
   play: (request, opener, opts) => playBest(request, opener, opts),
+  preview: startScenePreview,
 };
 
 /** Durée d'affichage d'une scène du carrousel. */
@@ -48,8 +53,19 @@ interface Carousel { films: SceneFilm[]; index: number; timer: number; paused: b
 let token = 0;
 let mood = '';
 let car: Carousel | null = null;
-/** Fenêtre de scène ouverte : la scène, son moment (undefined tant qu'on le cherche), l'élément qui l'a ouverte. */
-let open: { film: SceneFilm; at: number | null | undefined; clips: string[]; opener: HTMLElement | null } | null = null;
+/** État de la lecture dans la fenêtre : attente du moment ou de la source, lecture, fin de la scène, impossible ici. */
+type InlinePhase = 'wait' | 'playing' | 'ended' | 'failed';
+/** Fenêtre de scène ouverte : la scène, son moment (undefined tant qu'on le cherche), l'élément qui l'a ouverte, la lecture intégrée. */
+interface OpenScene {
+  film: SceneFilm;
+  at: number | null | undefined;
+  clips: string[];
+  opener: HTMLElement | null;
+  preview: PreviewHandle | null;
+  phase: InlinePhase;
+  note: string;
+}
+let open: OpenScene | null = null;
 const filmsById = new Map<string, SceneFilm>();
 
 const now = () => Date.now();
@@ -253,23 +269,44 @@ function mediaHTML(f: SceneFilm, clip: string): string {
     return '<iframe class="sc-ov-yt" title="' + t('Extrait officiel') + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen src="' + esc(src) + '"></iframe>';
   }
   const bg = IMG('w1280', f.backdropPath);
-  return (bg ? '<img src="' + esc(bg) + '" alt="" decoding="async">' : '') + '<blockquote class="sc-ov-q">« ' + esc(line(f.def)) + ' »</blockquote>';
+  return (bg ? '<img class="sc-ov-bg" src="' + esc(bg) + '" alt="" decoding="async">' : '') + '<blockquote class="sc-ov-q">« ' + esc(line(f.def)) + ' »</blockquote>' +
+    '<div class="sc-ov-live" id="sc-ov-live"></div>';
 }
 
-function actionsHTML(o: NonNullable<typeof open>): string {
+/** Couche de la zone image selon la lecture intégrée : attente, commandes pendant la lecture, fin de la scène, message d'échec. */
+function liveHTML(o: OpenScene): string {
+  const id = esc(o.film.def.id);
+  if (o.phase === 'wait') return '<p class="sc-live-wait" role="status"><span class="sc-spin" aria-hidden="true"></span>' + esc(o.note || t('Je prépare la scène…')) + '</p>';
+  if (o.phase === 'failed') return o.note ? '<p class="sc-live-note" role="status">' + esc(o.note) + '</p>' : '';
+  if (o.phase === 'ended') {
+    return '<div class="sc-live-end" data-nav><p>' + t('Fin de la scène') + '</p>' +
+      '<button type="button" class="btn btn-primary" data-scplay="continue" data-scid="' + id + '">' + ICON.play + t('Continuer le film') + '</button>' +
+      '<button type="button" class="btn btn-ghost" data-screplay>' + t('Revoir la scène') + '</button></div>';
+  }
+  const v = o.preview?.video();
+  const muted = !!v && v.muted;
+  return '<div class="sc-live-bar" data-nav>' +
+    '<button type="button" class="sc-live-btn" data-sctoggle aria-label="' + t('Lecture ou pause') + '">' + (v && v.paused ? ICON.play : ICON.pause) + '</button>' +
+    '<button type="button" class="sc-live-btn" data-scmute aria-pressed="' + String(muted) + '" aria-label="' + (muted ? t('Activer le son') : t('Couper le son')) + '">' + (muted ? ICON.mute : ICON.sound) + '</button>' +
+    '<span class="sc-live-tag">' + t('1080p légère') + '</span>' +
+    '<button type="button" class="sc-live-btn" data-scplay="scene" data-scid="' + id + '" aria-label="' + t('Plein écran') + '">' + ICON.expand + '</button></div>';
+}
+
+function actionsHTML(o: OpenScene): string {
   const id = esc(o.film.def.id);
   const ready = typeof o.at === 'number';
   const dis = ready ? '' : ' disabled aria-disabled="true"';
-  return '<div class="sc-ov-acts" data-nav>' +
-    '<button type="button" class="btn btn-primary" data-scplay="scene" data-scid="' + id + '"' + dis + '>' + ICON.play + t('Voir la scène') + '</button>' +
-    '<button type="button" class="btn btn-ghost" data-scplay="here" data-scid="' + id + '"' + dis + '>' + t('Regarder le film depuis ici') + '</button>' +
-    '<button type="button" class="btn btn-ghost" data-scplay="start" data-scid="' + id + '">' + t('Commencer le film au début') + '</button></div>' +
-    '<div class="sc-ov-acts" data-nav>' + laterButtonHTML(keyOf(o.film)) +
+  return '<div class="sc-ov-acts sc-ov-main" data-nav>' +
+    '<button type="button" class="btn btn-primary" data-scplay="scene" data-scid="' + id + '"' + dis + '>' + ICON.expand + t('Voir en plein écran') + '</button></div>' +
+    '<div class="sc-ov-acts sc-ov-two" data-nav>' +
+    '<button type="button" class="btn btn-ghost" data-scplay="here" data-scid="' + id + '"' + dis + '>' + t('Film depuis la scène') + '</button>' +
+    '<button type="button" class="btn btn-ghost" data-scplay="start" data-scid="' + id + '">' + t('Film depuis le début') + '</button></div>' +
+    '<div class="sc-ov-acts sc-ov-three' + (o.clips.length ? '' : ' no-clip') + '" data-nav>' + laterButtonHTML(keyOf(o.film)) +
     '<button type="button" class="btn btn-ghost" data-open="' + esc(keyOf(o.film)) + '">' + ICON.info + t('Plus d’infos') + '</button>' +
-    (o.clips.length ? '<button type="button" class="btn btn-ghost" data-scclip>' + t('Extrait officiel') + '</button>' : '') + '</div>';
+    (o.clips.length ? '<button type="button" class="btn btn-ghost" data-scclip>' + ICON.film + t('Extrait officiel') + '</button>' : '') + '</div>';
 }
 
-function sceneHTML(o: NonNullable<typeof open>): string {
+function sceneHTML(o: OpenScene): string {
   const f = o.film;
   const next = nextFor(f);
   return '<div class="sc-box" role="dialog" aria-modal="true" aria-labelledby="sc-ov-t">' +
@@ -279,7 +316,7 @@ function sceneHTML(o: NonNullable<typeof open>): string {
     '<p class="sc-ov-m">' + esc([f.year, t('scène d’environ 1 min')].filter(Boolean).join(' · ')) + '</p>' +
     '<p class="sc-ov-status" role="status" id="sc-ov-status">' + esc(statusText(o.at)) + '</p>' +
     '<div id="sc-ov-acts">' + actionsHTML(o) + '</div>' +
-    '<p class="sc-ov-hint">' + t('La scène se lit dans le lecteur, depuis tes sources. À la fin, elle se met en pause : Lecture continue le film juste après.') + '</p>' +
+    '<p class="sc-ov-hint">' + t('Dans la fenêtre, la scène se lit en 1080p légère. En plein écran : la meilleure source, les sous-titres, et le film continue après.') + '</p>' +
     (next.length ? '<h3 class="sc-ov-h">' + t('Dans la même humeur') + '</h3><div class="sc-ov-next" data-nav>' + next.map((n) =>
       '<button type="button" class="sc-next" data-scopen="' + esc(n.def.id) + '"><span class="sc-next-i">' + (n.backdropPath ? '<img src="' + esc(IMG('w300', n.backdropPath)) + '" alt="" loading="lazy">' : '') + '</span>' +
       '<span class="sc-next-t"><b>' + esc(n.title) + '</b><span>' + esc(n.def.spoiler && !watched(n) ? t('Révélation') : '« ' + line(n.def) + ' »') + '</span></span></button>').join('') + '</div>' : '') +
@@ -290,16 +327,82 @@ function openScene(id: string, opener: HTMLElement | null): void {
   const film = filmsById.get(id);
   const ov = detailEl.querySelector<HTMLElement>('#sc-ov');
   if (!film || !ov) return;
-  open = { film, at: undefined, clips: [], opener: open ? open.opener : opener };
+  open?.preview?.stop();
+  open = { film, at: undefined, clips: [], opener: open ? open.opener : opener, preview: null, phase: 'wait', note: t('Je cherche le moment de la réplique…') };
   // eslint-disable-next-line laststream/no-html-sink -- textes TMDB et du catalogue échappés par esc (sceneHTML)
   ov.innerHTML = sceneHTML(open);
   ov.hidden = false;
   document.documentElement.classList.add('sc-ov-open');
   if (car) clearTimeout(car.timer);
+  paintLive();
   ov.querySelector<HTMLElement>('[data-scplay="start"]')?.focus({ preventScroll: true });
   const o = open;
-  void locateScene(film).catch(() => null).then((at) => { if (open === o) { o.at = at; paintActions(); } });
+  void locateScene(film).catch(() => null).then((at) => {
+    if (open !== o) return;
+    o.at = at;
+    paintActions();
+    startInline(o);
+  });
   void officialClips(film, getLocale().slice(0, 2)).then((clips) => { if (open === o && clips.length) { o.clips = clips; paintActions(); } });
+}
+
+// ---------- Lecture dans la fenêtre ----------
+
+/** Lance la scène dans la zone image (moment retrouvé) ; sinon la zone garde l'image et un message. */
+function startInline(o: OpenScene): void {
+  o.preview?.stop();
+  o.preview = null;
+  if (typeof o.at !== 'number') { setPhase(o, 'failed', ''); return; }
+  const request = playRequestOf({ type: 'movie', tmdbId: o.film.tmdbId, title: o.film.title, imdbId: o.film.def.imdb });
+  const media = detailEl.querySelector<HTMLElement>('#sc-ov-media');
+  if (!request || !media) { setPhase(o, 'failed', ''); return; }
+  const w = sceneWindow(o.film.def, o.at);
+  setPhase(o, 'wait', t('Je cherche une copie 1080p légère…'));
+  o.preview = sceneDeps.preview(media, {
+    request: { type: 'movie', id: String(o.film.tmdbId), name: o.film.title, key: keyOf(o.film), imdb: o.film.def.imdb },
+    start: w.start,
+    stop: w.stop,
+    onPlaying: () => { if (open === o) { markSceneSeen(o.film.def.id, now()); setPhase(o, 'playing', ''); } },
+    onEnd: () => { if (open === o) setPhase(o, 'ended', ''); },
+    onFail: (msg) => { if (open === o) { o.preview?.stop(); o.preview = null; setPhase(o, 'failed', msg); } },
+  });
+}
+
+function setPhase(o: OpenScene, phase: InlinePhase, note: string): void {
+  o.phase = phase;
+  o.note = note;
+  paintLive();
+}
+
+function paintLive(): void {
+  const o = open;
+  const live = detailEl.querySelector<HTMLElement>('#sc-ov-live');
+  const media = detailEl.querySelector<HTMLElement>('#sc-ov-media');
+  if (!o || !live || !media) return;
+  media.classList.toggle('is-live', o.phase === 'playing' || o.phase === 'ended');
+  const had = document.activeElement instanceof HTMLElement && live.contains(document.activeElement) ? focusSelector(document.activeElement) : '';
+  // eslint-disable-next-line laststream/no-html-sink -- textes traduits, identifiant échappé par esc (liveHTML)
+  live.innerHTML = liveHTML(o);
+  if (had) live.querySelector<HTMLElement>(had)?.focus({ preventScroll: true });
+}
+
+function toggleInline(): void {
+  const v = open?.preview?.video();
+  if (!v) return;
+  if (v.paused) void v.play().catch(() => undefined);
+  else v.pause();
+  paintLive();
+}
+
+function muteInline(): void {
+  const v = open?.preview?.video();
+  if (!v) return;
+  v.muted = !v.muted;
+  paintLive();
+}
+
+function replayInline(): void {
+  if (open) startInline(open);
 }
 
 function paintActions(): void {
@@ -318,6 +421,7 @@ function paintActions(): void {
 function closeScene(restore = true): void {
   const ov = detailEl.querySelector<HTMLElement>('#sc-ov');
   const opener = open ? open.opener : null;
+  open?.preview?.stop();
   open = null;
   document.documentElement.classList.remove('sc-ov-open');
   if (ov) {
@@ -332,6 +436,10 @@ function playClip(): void {
   const media = detailEl.querySelector('#sc-ov-media');
   const clip = open ? open.clips[0] : undefined;
   if (!open || !media || !clip) return;
+  open.preview?.stop();
+  open.preview = null;
+  open.phase = 'failed';
+  open.note = '';
   // eslint-disable-next-line laststream/no-html-sink -- adresse YouTube construite depuis une clé vérifiée (11 caractères), échappée
   media.innerHTML = mediaHTML(open.film, clip);
 }
@@ -343,8 +451,9 @@ function launch(id: string, mode: string, opener: HTMLElement | null): void {
   if (!film) return;
   const request = playRequestOf({ type: 'movie', tmdbId: film.tmdbId, title: film.title, imdbId: film.def.imdb });
   if (!request) return;
+  const pos = open && open.film === film ? open.preview?.position() ?? null : null;
   void locateScene(film).catch(() => null).then((at) => {
-    const opts = playOpts(film, mode, at);
+    const opts = playOpts(film, mode, at, pos);
     if (!opts) { toast(t('Moment exact introuvable pour cette scène.')); return; }
     markSceneSeen(film.def.id, now());
     closeScene(false);
@@ -352,31 +461,45 @@ function launch(id: string, mode: string, opener: HTMLElement | null): void {
   });
 }
 
-function playOpts(film: SceneFilm, mode: string, at: number | null): Record<string, unknown> | null {
+/** Options du lecteur complet. `pos` : position de la lecture dans la fenêtre (le plein écran reprend là où elle en est). */
+function playOpts(film: SceneFilm, mode: string, at: number | null, pos: number | null = null): Record<string, unknown> | null {
   if (mode === 'start') return { resume: 'ask' };
   if (at === null) return null;
   const w = sceneWindow(film.def, at);
   if (mode === 'here') return { resume: 'none', startAt: w.start };
-  return { resume: 'none', startAt: w.start, stopAt: w.stop, stopLabel: t('Fin de la scène. Appuie sur Lecture pour continuer le film.') };
+  if (mode === 'continue') return { resume: 'none', startAt: Math.max(pos ?? w.stop, w.start) };
+  const from = pos !== null && pos >= w.start && pos < w.stop - 2 ? pos : w.start;
+  // `scene` : le lecteur recale la scène sur les sous-titres de la copie lue (moment estimé sur une autre copie).
+  const scene = pos === null ? { lines: [film.def.q, film.def.fr ?? film.def.en ?? ''].filter(Boolean), at, before: at - w.start, after: w.stop - at } : undefined;
+  return { resume: 'none', startAt: from, stopAt: w.stop, stopLabel: t('Fin de la scène. Appuie sur Lecture pour continuer le film.'), ...(scene ? { scene } : {}) };
 }
 
 // ---------- Événements ----------
 
+/** Actions des boutons de la page, par attribut `data-*` (dans l'ordre de priorité). */
+const CLICKS: ReadonlyArray<readonly [string, (el: HTMLElement) => void]> = [
+  ['scopen', (el) => openScene(el.dataset.scopen ?? '', el)],
+  ['scplay', (el) => { if (el.dataset.scid) launch(el.dataset.scid, el.dataset.scplay ?? '', el); }],
+  ['scnav', (el) => step(Number(el.dataset.scnav))],
+  ['scslide', (el) => step(0, Number(el.dataset.scslide))],
+  ['scpause', () => togglePause()],
+  ['scclose', () => closeScene()],
+  ['scclip', () => playClip()],
+  ['sctoggle', () => toggleInline()],
+  ['scmute', () => muteInline()],
+  ['screplay', () => replayInline()],
+  ['scmood', (el) => setMood(el.dataset.scmood ?? '')],
+];
+const CLICK_SELECTOR = CLICKS.map(([k]) => '[data-' + k + ']').join(',') + ',#sc-ov';
+
 function onClick(e: MouseEvent): void {
   if (state.kind !== 'scenes' || !(e.target instanceof Element)) return;
-  const el = e.target.closest<HTMLElement>('[data-scopen],[data-scplay],[data-scnav],[data-scslide],[data-scpause],[data-scclose],[data-scclip],[data-scmood],#sc-ov');
+  const el = e.target.closest<HTMLElement>(CLICK_SELECTOR);
   if (!el) return;
   if (el.id === 'sc-ov') { if (e.target === el) closeScene(); return; }
   e.preventDefault();
-  const d = el.dataset;
-  if (d.scopen) openScene(d.scopen, el);
-  else if (d.scplay && d.scid) launch(d.scid, d.scplay, el);
-  else if (d.scnav) step(Number(d.scnav));
-  else if (d.scslide) step(0, Number(d.scslide));
-  else if (el.hasAttribute('data-scpause')) togglePause();
-  else if (el.hasAttribute('data-scclose')) closeScene();
-  else if (el.hasAttribute('data-scclip')) playClip();
-  else if (d.scmood !== undefined) setMood(d.scmood);
+  const hit = CLICKS.find(([k]) => el.hasAttribute('data-' + k));
+  if (hit) hit[1](el);
 }
 
 function togglePause(): void {

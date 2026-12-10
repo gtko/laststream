@@ -4,14 +4,14 @@ import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 let partyBridge: typeof import('../src/party/bridge')['partyBridge'];
-let startNotes: typeof import('../src/player/sessionSocial.js')['startNotes'];
+let startNotes: typeof import('../src/player/sessionSocial')['startNotes'];
 let S: any;
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   ({ partyBridge } = await import('../src/party/bridge'));
-  ({ startNotes } = await import('../src/player/sessionSocial.js'));
+  ({ startNotes } = await import('../src/player/sessionSocial'));
   ({ S } = await import('../src/player/sessionState'));
 });
 

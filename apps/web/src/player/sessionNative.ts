@@ -10,7 +10,7 @@ import { getBufferLevel, vlcNetworkCachingMs } from './bufferLevel';
 import { playView } from './sessionPlay';
 import { S, activeLangPrefs, audioPreference, headingFor, nextRef, sourceLine } from './sessionState';
 import { effectiveSubMode } from './sessionTracks';
-import type { NativeEngine } from './engines.js';
+import type { NativeEngine } from './engines';
 import type { PlayerSession } from './sessionTypes';
 
 /** Évènement du panneau natif : piste choisie (`kind`, `lang`) ou source choisie (`id`, `position`). */

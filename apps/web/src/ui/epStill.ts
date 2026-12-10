@@ -6,7 +6,7 @@
 const EP_STILL = '.lp-ep-still, .ep-still';
 
 /** Traite une vignette en erreur ; renvoie son conteneur (ou null). */
-export function stillFallback(img) {
+export function stillFallback(img: HTMLImageElement) {
   const box = img.parentElement;
   if (box && box.matches(EP_STILL)) box.classList.add('is-fb');
   const fb = img.getAttribute('data-fb');
@@ -23,7 +23,7 @@ function bindStillFallback(root = globalThis.document) {
   if (bound || !root) return;
   bound = true;
   root.addEventListener('error', (e) => {
-    const t = e.target;
+    const t = e.target as HTMLImageElement | null;
     if (t && t.tagName === 'IMG' && t.hasAttribute('data-still')) stillFallback(t);
   }, true);
 }

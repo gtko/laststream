@@ -9,14 +9,14 @@ import { tmdb } from '../data/lt';
 import { createTitleResolver } from '../data/titleResolver';
 import { getFriendHistory, getFriendLibrary } from '../data/socialV2Api';
 import { getFriendProfile } from '../data/socialV3Api';
-import { directPlayRequest } from './playRequest.js';
+import { directPlayRequest } from './playRequest';
 import { posterPathOf } from '../data/serverUserStore';
 import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
 import { register, toItem } from './catalog.js';
-import { cssUrl, safeTmdbImage } from './safeImg.js';
+import { cssUrl, safeTmdbImage } from './safeImg';
 import { bannerPosCss } from './socialProfileModel.js';
-import { SI } from './socialIcons.js';
+import { SI } from './socialIcons';
 import { joinErrorMessage, reportErrorMessage } from './socialChat.js';
 import { inviteToParty, openShareDialog } from './socialHooks.js';
 import {

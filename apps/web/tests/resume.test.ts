@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { formatResume, fmtTimecode, progressResume } from '../src/ui/resume.js';
+import { formatResume, fmtTimecode, progressResume } from '../src/ui/resume';
 
 const { EPS } = vi.hoisted(() => ({
   EPS: [
@@ -14,8 +14,8 @@ const { EPS } = vi.hoisted(() => ({
 }));
 
 vi.mock('hls.js', () => ({ default: class { static isSupported = () => false; } }));
-vi.mock('../src/ui/seasons.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../src/ui/seasons.js')>()),
+vi.mock('../src/ui/seasons', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/ui/seasons')>()),
   seasonEpisodes: async () => ({ poster_path: null, episodes: EPS }),
 }));
 

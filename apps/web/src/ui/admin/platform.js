@@ -9,7 +9,7 @@ import { lineChart, simpleBar, stackedBar } from '../admin-charts.js';
 import { confirmDialog } from '../admin-dialog.js';
 import { esc } from '../util.js';
 import { admCard, adminErr, attempt, badge, empty, kpi, loaded, sectionHead, table } from './common.js';
-import { loadInto } from './view-state.js';
+import { loadInto } from './view-state';
 import { t as tr, intlLocale } from '../../i18n';
 
 // ---------- Performance ----------

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { chooseEngine } from '../src/player/engine';
-import { NativeEngine } from '../src/player/engines.js';
+import { NativeEngine } from '../src/player/engines';
 import { nativeAudioTracks, nativeSubtitleTracks, toNativeSegments, toNativeSubtitles } from '../src/player/native';
 import { cleartextAllowed, isLanHost, streamingServerFor } from '../src/data/lan';
 import { normalizeBase } from '../src/data/config';
@@ -78,7 +78,7 @@ describe('NativeEngine', () => {
 
   it('ouvre le lecteur, relaie l’état et signale « ready »', async () => {
     const { plugin, fire } = fakePlugin();
-    const e = new NativeEngine(plugin, () => 0); // horloge figée : la position n'est pas interpolée entre les évènements
+    const e = new NativeEngine(plugin as never, () => 0); // horloge figée : la position n'est pas interpolée entre les évènements
     const ready = vi.fn();
     e.on('ready', ready);
     await e.load({ url: 'http://x/a.mkv', startAt: 42, open: { title: 'T' } });
@@ -90,7 +90,7 @@ describe('NativeEngine', () => {
 
   it('changement de média : les évènements de l’ancien chargement sont écartés, ceux sans numéro (APK ancien) acceptés', async () => {
     const { plugin, fire } = fakePlugin();
-    const e = new NativeEngine(plugin, () => 0);
+    const e = new NativeEngine(plugin as never, () => 0);
     await e.load({ url: 'http://x/a.mkv', startAt: 0, open: {} });
     const first = e.loadId;
     fire('state', { position: 2400, duration: 3000, paused: false, buffering: false, loadId: first });
@@ -116,14 +116,14 @@ describe('NativeEngine', () => {
 
   it('la durée de repli de la sonde part à l’ouverture du plugin', async () => {
     const { plugin } = fakePlugin();
-    const e = new NativeEngine(plugin);
+    const e = new NativeEngine(plugin as never);
     await e.load({ url: 'http://x/a.mkv', startAt: 0, open: { durationSec: 5400 } });
     expect(plugin.open).toHaveBeenCalledWith({ durationSec: 5400, url: 'http://x/a.mkv', startPosition: 0, loadId: e.loadId, nightMode: false });
   });
 
   it('vignette flottante : relaie miniChanged, minimize() et expand()', async () => {
     const { plugin, fire } = fakePlugin();
-    const e = new NativeEngine(plugin);
+    const e = new NativeEngine(plugin as never);
     await e.load({ url: 'http://x/a.mkv', startAt: 0, open: {} });
     const mini = vi.fn();
     e.on('mini', mini);
@@ -138,7 +138,7 @@ describe('NativeEngine', () => {
 
   it('vignette : miniChanged passe aussi moteur détaché (recherche de source) ; isMini() lit l’état réel', async () => {
     const { plugin, fire } = fakePlugin();
-    const e = new NativeEngine(plugin);
+    const e = new NativeEngine(plugin as never);
     await e.load({ url: 'http://x/a.mkv', startAt: 0, open: {} });
     const mini = vi.fn();
     e.on('mini', mini);
@@ -155,7 +155,7 @@ describe('NativeEngine', () => {
   it('relaie fin, erreur, fermeture et épisode suivant ; ignore les évènements après destroy', async () => {
     vi.useFakeTimers();
     const { plugin, fire } = fakePlugin();
-    const e = new NativeEngine(plugin);
+    const e = new NativeEngine(plugin as never);
     const got: string[] = [];
     (['ended', 'error', 'closed', 'next', 'trackChanged'] as const).forEach((ev) => e.on(ev, () => got.push(ev)));
     await e.load({ url: 'u', startAt: 0, open: {} });
@@ -172,7 +172,7 @@ describe('NativeEngine', () => {
   it('un load juste après destroy réutilise l’activité (pas de fermeture)', async () => {
     vi.useFakeTimers();
     const { plugin } = fakePlugin();
-    const e = new NativeEngine(plugin);
+    const e = new NativeEngine(plugin as never);
     await e.load({ url: 'a', startAt: 0, open: {} });
     e.destroy();
     await e.load({ url: 'b', startAt: 0, open: {} });
@@ -183,7 +183,7 @@ describe('NativeEngine', () => {
 
   it('commandes et pistes', async () => {
     const { plugin, fire } = fakePlugin();
-    const e = new NativeEngine(plugin);
+    const e = new NativeEngine(plugin as never);
     await e.load({ url: 'u', startAt: 0, open: {} });
     fire('tracks', { audio: [{ id: 1, label: 'Anglais', lang: 'en', selected: true }], subs: [{ id: 3, label: 'Français', lang: 'fr', selected: false }] });
     expect(e.audioTracks()).toHaveLength(1);
@@ -249,7 +249,7 @@ describe('panneaux Sources et Épisodes du lecteur natif', () => {
       addListener: vi.fn(async (ev: string, fn: (d: unknown) => void) => { handlers.set(ev, fn); return { remove: async () => {} }; }),
       open: vi.fn(async () => {}), close: vi.fn(async () => {}),
     };
-    const e = new NativeEngine(plugin);
+    const e = new NativeEngine(plugin as never);
     const got: unknown[] = [];
     (['selectSource', 'selectEpisode', 'loadSeason', 'closed'] as const).forEach((ev) => e.on(ev, (d: unknown) => got.push([ev, d])));
     await e.load({ url: 'u', startAt: 0, open: {} });

@@ -15,7 +15,7 @@ import { vibe } from '../data/lt';
 import { trailersAllowed } from '../player/playerState';
 import { state } from './state.js';
 import { esc, fmtNum } from './util.js';
-import { intentTimer } from './intent.js';
+import { intentTimer } from './intent';
 import { heroEveningHTML, heroSocialHTML } from './heroSocial.js';
 import { t as tr } from '../i18n';
 

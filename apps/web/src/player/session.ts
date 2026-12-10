@@ -25,11 +25,11 @@ import { connectShell } from './shell';
 import { debrid } from '../sources/debridClient';
 import { partyBridge } from '../party/bridge';
 import { LANG_WAIT_MS, bestSource, choiceReason, chooseSource, languageChanged, languageFallbackNotice, roomLangOf, sourceLabel } from '../party/sourceChoice';
-import { notYetAiredMessage, showSourcesPanel } from './sessionActions.js';
+import { notYetAiredMessage, showSourcesPanel } from './sessionActions';
 import { switchToView, withoutBad } from './sessionFailover';
 import { pollMoreSources, syncNative } from './sessionNative';
 import { continueWith, initSession, loaderExtra } from './sessionOpen';
-import { partyAdapter } from './sessionSocial.js';
+import { partyAdapter } from './sessionSocial';
 import { S, badKey, langPrefsOf, originalLangOf, sourceLine } from './sessionState';
 import { t } from '../i18n';
 import type { LoadedSources, SourceRequest } from '../sources/load';
@@ -37,7 +37,7 @@ import type { SourceView } from '../sources/info';
 import type { Recommendation } from '../sources/rank';
 import type { DemoFilm } from '../data/demoMedia';
 import type { AddonPlayback } from './addonRequest';
-import type { NativeEngine } from './engines.js';
+import type { NativeEngine } from './engines';
 import type { PlayerSession, PlayerUI } from './sessionTypes';
 
 /** Demande de lecture : titre TMDB, ou titre d'addon (`addon`). */

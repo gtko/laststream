@@ -7,7 +7,7 @@ import { kidGenreOk } from '../data/kid';
 import { personWhy, tmdb } from '../data/lt';
 import { register, toItem } from './catalog.js';
 import { IMG } from './constants.js';
-import { todayStr } from './dates.js';
+import { todayStr } from './dates';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { row, section, svcError, topBar } from './fragments.js';

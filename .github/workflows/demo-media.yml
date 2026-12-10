@@ -1,0 +1,151 @@
+name: Films libres de la démo
+
+# Films libres du mode démo (LAST-1751), publiés en pièces jointes de la release `demo-media-v1` : le serveur les relaie
+# sous /demo/media/<fichier> quand le bucket R2 ne les a pas (services/core/src/platform/workers/demo-media.ts). Le dépôt
+# dans R2 se faisait à la main et avait été oublié : la démo publique n'avait alors aucun film lisible.
+# Lancé tout seul à chaque fusion sur main qui touche ce fichier (et à la main si besoin). Un fichier déjà publié n'est
+# pas refait. La release n'est jamais « latest ».
+#
+# Tous les films sont des courts métrages du projet Blender sous licence Creative Commons Attribution (CC BY), pris à leur
+# adresse officielle (download.blender.org) ou sur leur fiche Internet Archive. Chaque vidéo est ramenée au même format
+# lisible partout : MP4 H.264 1080p + AAC stéréo, index en tête (+faststart). Les sous-titres sont ceux des projets.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/demo-media.yml']
+
+concurrency:
+  group: demo-media
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  TAG: demo-media-v1
+
+jobs:
+  release:
+    name: Release demo-media-v1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Release créée si absente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --latest=false --target "$GITHUB_SHA" \
+              --title "Films libres du mode démo (v1)" \
+              --notes "Courts métrages du projet Blender sous licence Creative Commons Attribution, lus par le mode démo de Laststream (/demo/media/). Tears of Steel, Sintel, Big Buck Bunny © Blender Foundation (CC BY 3.0) ; Cosmos Laundromat © Blender Institute, Sprite Fright et Charge © Blender Studio (CC BY 4.0). Vidéos réencodées en MP4 H.264 1080p + AAC, contenu inchangé."
+          fi
+
+  film:
+    name: ${{ matrix.name }}
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: tears-of-steel
+            url: https://download.blender.org/demo/movies/ToS/tears_of_steel_1080p.mov.zip
+            zip: true
+            seconds: 734
+            subs_url: 'en=https://download.blender.org/demo/movies/ToS/subtitles/TOS-en.srt fr=https://download.blender.org/demo/movies/ToS/subtitles/TOS-fr-OMenor.srt'
+          - name: sintel
+            url: https://download.blender.org/demo/movies/Sintel.2010.1080p.mkv
+            sha256: fae11ed41b2c99dfbeabce7ea5458446e21e7b840a982f510f2341919c3d9920
+            seconds: 888
+            subs_embedded: 'en=eng fr=fre es=spa de=ger it=ita'
+          - name: big-buck-bunny
+            url: https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov.zip
+            sha256: 402d6625f614631627d518b931865c9c4aefbbf3b75ed0494672e77ff510666d
+            zip: true
+            seconds: 596
+          - name: cosmos-laundromat
+            url: https://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20(1080p).mp4
+            sha256: ed4f43b895920072f8e995520d85f8470708a2909258ab5b6d102e7a3f5fca0f
+            seconds: 730
+          - name: sprite-fright
+            url: https://archive.org/download/sprite-fright/Sprite%20Fright%20-%20Open%20Movie%20by%20Blender%20Studio-804p.mp4
+            seconds: 629
+          - name: charge
+            url: https://archive.org/download/charge-blender-open-movie-1608p/Charge%20-%20Blender%20Open%20Movie%201608p.mp4
+            sha256: 4288be5a6737379b1c16b95b56708bd288c72097665797b2beff1c40ec5ba3e2
+            seconds: 262
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NAME: ${{ matrix.name }}
+      URL: ${{ matrix.url }}
+      SHA256: ${{ matrix.sha256 }}
+      ZIP: ${{ matrix.zip }}
+      SECONDS_EXPECTED: ${{ matrix.seconds }}
+      SUBS_URL: ${{ matrix.subs_url }}
+      SUBS_EMBEDDED: ${{ matrix.subs_embedded }}
+    steps:
+      - name: Déjà publié ?
+        id: done
+        run: |
+          wanted="$NAME-1080p.mp4"
+          for pair in $SUBS_URL $SUBS_EMBEDDED; do wanted="$wanted $NAME-${pair%%=*}.srt"; done
+          have="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          missing=""
+          for f in $wanted; do echo "$have" | grep -qx "$f" || missing="$missing $f"; done
+          if [ -z "$missing" ]; then
+            echo "Déjà publié : $wanted"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "À publier :$missing"
+          fi
+      - name: ffmpeg
+        if: steps.done.outputs.skip != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg unzip
+      - name: Téléchargement de la source
+        if: steps.done.outputs.skip != 'true'
+        run: |
+          curl -fL --retry 5 --retry-delay 10 --retry-all-errors -o source.bin "$URL"
+          if [ -n "$SHA256" ]; then echo "$SHA256  source.bin" | sha256sum -c; fi
+          if [ "$ZIP" = "true" ]; then
+            mkdir unzipped && unzip -q source.bin -d unzipped
+            video="$(find unzipped -type f \( -iname '*.mov' -o -iname '*.mp4' -o -iname '*.mkv' \) | head -n 1)"
+            test -n "$video"
+            mv "$video" source.video
+          else
+            mv source.bin source.video
+          fi
+          ffprobe -v error -show_entries stream=index,codec_type,codec_name,width,height:stream_tags=language -of compact source.video
+      - name: MP4 H.264 1080p + AAC
+        if: steps.done.outputs.skip != 'true'
+        run: |
+          ffmpeg -nostdin -v error -stats -i source.video -map 0:v:0 -map 0:a:0 -sn -dn -map_metadata -1 -map_chapters -1 \
+            -vf "scale='min(1920,iw)':-2" -c:v libx264 -preset medium -crf 22 -pix_fmt yuv420p -profile:v high -level 4.1 \
+            -c:a aac -b:a 160k -ac 2 -movflags +faststart "$NAME-1080p.mp4"
+          seconds="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$NAME-1080p.mp4" | cut -d. -f1)"
+          echo "Durée : $seconds s (attendue : $SECONDS_EXPECTED s)"
+          test "$seconds" -ge "$((SECONDS_EXPECTED - 3))" && test "$seconds" -le "$((SECONDS_EXPECTED + 3))"
+          ffprobe -v error -show_entries stream=codec_name -of csv=p=0 "$NAME-1080p.mp4" | tr '\n' ' ' | grep -qx 'h264 aac '
+      - name: Sous-titres
+        if: steps.done.outputs.skip != 'true'
+        run: |
+          for pair in $SUBS_URL; do
+            curl -fL --retry 5 --retry-delay 10 --retry-all-errors -o "$NAME-${pair%%=*}.srt" "${pair#*=}"
+          done
+          for pair in $SUBS_EMBEDDED; do
+            ffmpeg -nostdin -v error -i source.video -map "0:s:m:language:${pair#*=}" -c:s srt "$NAME-${pair%%=*}.srt"
+          done
+          for f in "$NAME"-*.srt; do
+            [ -e "$f" ] || continue
+            # UTF-8 strict, sans marque d'ordre d'octets, et au moins une réplique horodatée.
+            sed -i '1s/^\xEF\xBB\xBF//' "$f"
+            iconv -f UTF-8 -t UTF-8 "$f" >/dev/null
+            grep -q -- '-->' "$f"
+          done
+      - name: Publication
+        if: steps.done.outputs.skip != 'true'
+        run: |
+          ls -l "$NAME"-*
+          gh release upload "$TAG" "$NAME"-* --clobber --repo "$GITHUB_REPOSITORY"
