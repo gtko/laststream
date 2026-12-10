@@ -6232,5 +6232,6 @@
  "Il est {time} : un film de moins de 2 h, pour finir avant minuit.": "It's {time}: a movie under 2 h, to finish before midnight.",
  "Il est {time} : un film d’1 h 30 au plus, pour finir avant minuit.": "It's {time}: a movie of 1 h 30 at most, to finish before midnight.",
  "Il est {time}. Choisis une humeur, on te propose un titre court.": "It's {time}. Pick a mood and we suggest something short.",
- "Il est {time}. Choisis une humeur, on te propose un titre fini avant minuit.": "It's {time}. Pick a mood and we suggest a title that ends before midnight."
+ "Il est {time}. Choisis une humeur, on te propose un titre fini avant minuit.": "It's {time}. Pick a mood and we suggest a title that ends before midnight.",
+ "Cette scène serait sans son ici : lance-la en plein écran.": "This scene would have no sound here: open it full screen."
 }
