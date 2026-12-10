@@ -8,7 +8,7 @@ import {
   inboxSeverity, inboxWithout, routeSection, scanAccounts, seriesLabels, summarize,
 } from '../../data/adminModel';
 import { lineChart, sparkline } from '../admin-charts';
-import { confirmDialog } from '../admin-dialog.js';
+import { confirmDialog } from '../admin-dialog';
 import { esc } from '../util';
 import { admCard, adminErr, attempt, empty, loaded, sectionHead } from './common';
 import { t as tx, intlLocale } from '../../i18n';

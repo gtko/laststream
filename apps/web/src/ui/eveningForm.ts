@@ -8,7 +8,8 @@ import {
 } from '../data/eveningForm';
 import { commitEvening, eveningsAvailable } from '../data/eveningsStore';
 import { friendName } from '../data/homeSocial';
-import { createEvening, inviteToEvening, removeEveningGuest, updateEvening } from '../data/socialV3Api';
+import { createEvening, inviteToEvening, removeEveningGuest, updateEvening, type Evening } from '../data/socialV3Api';
+import type { EveningFormInput, FormProblem } from '../data/eveningForm';
 import { getState as socialState } from '../data/socialStore';
 import { toast } from './dom.js';
 import { openSheet } from './sheet';
@@ -16,15 +17,18 @@ import { avatarHTML } from './socialFmt';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 
-const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+type Person = Evening['host'] & { household?: boolean };
+type Slot = FormProblem['field'];
+
+const norm = (s: unknown) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
 
 const REPEATS = [['once', tr('Une fois')], ['weekly', tr('Chaque semaine')], ['biweekly', tr('Toutes les 2 semaines')]];
 
 /** Personnes invitables : mes amis acceptés et mon foyer (sans doublon, `household` vrai pour le foyer), puis les invités actuels qui ne sont plus dans la liste (à retirer). */
-function candidates(evening) {
-  const seen = new Set();
-  const list = [];
-  const add = (p) => { if (p && p.pid && !seen.has(p.pid)) { seen.add(p.pid); list.push(p); } };
+function candidates(evening: Evening | null): Person[] {
+  const seen = new Set<string>();
+  const list: Person[] = [];
+  const add = (p: Person | null | undefined) => { if (p && p.pid && !seen.has(p.pid)) { seen.add(p.pid); list.push(p); } };
   const st = socialState();
   (st.household || []).forEach((p) => add({ ...p, household: true }));
   st.friends.forEach((f) => add(f));
@@ -32,7 +36,7 @@ function candidates(evening) {
   return list.sort((a, b) => friendName(a).localeCompare(friendName(b), 'fr'));
 }
 
-function friendsHTML(list, picked) {
+function friendsHTML(list: Person[], picked: Set<string>) {
   if (!list.length) return '<p class="evf-empty">' + tr('Personne à inviter pour l’instant. Ajoute des amis depuis la page Amis : tu pourras aussi inviter plus tard.') + '</p>';
   return '<input class="evf-input evf-search" type="search" data-evf-search autocomplete="off" placeholder="' + tr('Chercher un ami ou un proche') + '" aria-label="' + tr('Chercher un ami ou un proche à inviter') + '">' +
     '<ul class="evf-friends">' + list.map((f) => {
@@ -42,10 +46,10 @@ function friendsHTML(list, picked) {
     }).join('') + '</ul><p class="evf-empty" data-evf-nomatch hidden>' + tr('Personne ne correspond.') + '</p>';
 }
 
-const field = (id, label, control, extra = '') =>
+const field = (id: string, label: string, control: string, extra = '') =>
   '<div class="evf-field"><label class="evf-lb" for="evf-' + id + '">' + label + '</label>' + control + extra + '<p class="evf-err" id="evf-err-' + id + '" hidden></p></div>';
 
-function formHTML({ edit, title, start, picked, list }) {
+function formHTML({ edit, title, start, picked, list }: { edit: Evening | null; title: string; start: { date: string; time: string }; picked: Set<string>; list: Person[] }) {
   const scope = edit && (edit.recurrence || edit.seriesId)
     ? '<fieldset class="evf-scope"><legend class="evf-lb">' + tr('Appliquer à') + '</legend>' +
       '<label><input type="radio" name="scope" value="occurrence" checked> ' + tr('Cette soirée seulement') + '</label>' +
@@ -72,12 +76,12 @@ function formHTML({ edit, title, start, picked, list }) {
  * à venir) : modification. Rend la feuille, ou `null` hors compte / sur un profil enfant.
  * @param {{ evening?: any, title?: string, opener?: Element | null }} [o]
  */
-export function openEveningForm(o = {}) {
+export function openEveningForm(o: { evening?: Evening | null; title?: string; opener?: Element | null } = {}) {
   if (!eveningsAvailable()) {
     toast(tr('Connecte-toi avec un profil adulte pour planifier une soirée.'));
     return null;
   }
-  const edit = o.evening || null;
+  const edit: Evening | null = o.evening || null;
   const pid0 = auth.profile ? auth.profile.id : '';
   const start = edit ? { date: toDateInput(edit.startsAt), time: toTimeInput(edit.startsAt) } : defaultStart(Date.now());
   const initial = new Set(edit ? edit.guests.map((g) => g.profile.pid) : []);
@@ -86,21 +90,21 @@ export function openEveningForm(o = {}) {
   const sheet = openSheet({
     title: edit ? tr('Modifier la soirée') : tr('Planifier une soirée'),
     cls: 'evf-sheet',
-    opener: o.opener,
+    opener: o.opener as HTMLElement | null | undefined,
     locked: () => busy,
     initialFocus: '#evf-title',
     html: formHTML({ edit, title: edit ? edit.title : o.title ? String(o.title).trim() : '', start, picked: initial, list }),
   });
   const form = sheet.el.querySelector('[data-evf]');
   if (!(form instanceof HTMLFormElement)) return sheet;
-  const $ = (sel) => form.querySelector(sel);
-  const val = (name) => { const el = form.elements.namedItem(name); return el instanceof HTMLInputElement || el instanceof HTMLSelectElement ? el.value : ''; };
-  const picked = () => Array.from(form.querySelectorAll('input[name="guest"]:checked')).map((i) => /** @type {HTMLInputElement} */ (i).value);
-  const readInput = () => ({ title: val('title'), date: val('date'), time: val('time'), guests: picked(), repeat: /** @type {any} */ (val('repeat') || 'once'), until: val('until') });
+  const $ = (sel: string) => form.querySelector(sel);
+  const val = (name: string) => { const el = form.elements.namedItem(name); return el instanceof HTMLInputElement || el instanceof HTMLSelectElement ? el.value : ''; };
+  const picked = () => Array.from(form.querySelectorAll('input[name="guest"]:checked')).map((i) => (i as HTMLInputElement).value);
+  const readInput = (): EveningFormInput => ({ title: val('title'), date: val('date'), time: val('time'), guests: picked(), repeat: (val('repeat') || 'once') as EveningFormInput['repeat'], until: val('until') });
 
-  const slots = { title: ['evf-title'], when: ['evf-date', 'evf-time'], guests: [], until: ['evf-until'] };
-  const showProblems = (problems) => {
-    for (const f of Object.keys(slots)) {
+  const slots: Record<Slot, string[]> = { title: ['evf-title'], when: ['evf-date', 'evf-time'], guests: [], until: ['evf-until'] };
+  const showProblems = (problems: FormProblem[]) => {
+    for (const f of Object.keys(slots) as Slot[]) {
       const p = problems.find((x) => x.field === f);
       const msg = $(f === 'title' ? '#evf-err-title' : f === 'when' ? '#evf-err-when' : f === 'guests' ? '#evf-err-guests' : '#evf-err-until');
       if (msg instanceof HTMLElement) { msg.textContent = p ? p.text : ''; msg.hidden = !p; }
@@ -113,7 +117,7 @@ export function openEveningForm(o = {}) {
     const target = first && (first.field === 'guests' ? $('input[name="guest"], [data-evf-search]') : form.querySelector('#' + (slots[first.field][0] || '')));
     if (target instanceof HTMLElement) target.focus({ preventScroll: false });
   };
-  const server = (text) => {
+  const server = (text: string) => {
     const el = $('[data-evf-server]');
     if (el instanceof HTMLElement) { el.textContent = text; el.hidden = !text; }
   };
@@ -123,7 +127,7 @@ export function openEveningForm(o = {}) {
     if (c) c.textContent = n + ' / ' + MAX_GUESTS;
     form.querySelectorAll('input[name="guest"]').forEach((i) => { if (i instanceof HTMLInputElement) i.disabled = !i.checked && n >= MAX_GUESTS; });
   };
-  const setBusy = (on) => {
+  const setBusy = (on: boolean) => {
     busy = on;
     const b = $('[data-evf-submit]');
     if (b instanceof HTMLButtonElement) { b.disabled = on; b.setAttribute('aria-busy', String(on)); }
@@ -141,7 +145,7 @@ export function openEveningForm(o = {}) {
       let shown = 0;
       form.querySelectorAll('[data-evf-name]').forEach((li) => {
         const on = !q || (li.getAttribute('data-evf-name') || '').includes(q);
-        /** @type {HTMLElement} */ (li).hidden = !on;
+        (li as HTMLElement).hidden = !on;
         if (on) shown++;
       });
       const none = $('[data-evf-nomatch]');
@@ -177,7 +181,7 @@ export function openEveningForm(o = {}) {
     void run(input, whenChanged);
   });
 
-  async function run(input, whenChanged) {
+  async function run(input: EveningFormInput, whenChanged: boolean) {
     try {
       const done = edit ? await saveEdit(edit, input, whenChanged) : await commitEvening(() => createEvening(buildCreateBody(input, localTimeZone())));
       if (sheet.closed) return;
@@ -193,13 +197,13 @@ export function openEveningForm(o = {}) {
   }
 
   /** Modification : titre/horaire d'abord, puis invités retirés, puis invités ajoutés (la soirée est relue même si une étape échoue). */
-  function saveEdit(ev, input, whenChanged) {
-    const body = {};
+  function saveEdit(ev: Evening, input: EveningFormInput, whenChanged: boolean) {
+    const body: { title?: string; startsAt?: number } = {};
     if (input.title.trim() !== ev.title) body.title = input.title.trim();
     if (whenChanged) body.startsAt = parseLocal(input.date, input.time);
-    const chosen = form.querySelector('input[name="scope"]:checked');
+    const chosen = (form as HTMLFormElement).querySelector('input[name="scope"]:checked');
     const scope = chosen instanceof HTMLInputElement && chosen.value === 'series' ? 'series' : 'occurrence';
-    const now = new Set(input.guests);
+    const now = new Set<string>(input.guests);
     const removed = [...initial].filter((p) => !now.has(p));
     const added = input.guests.filter((p) => !initial.has(p));
     const patched = Object.keys(body).length > 0;

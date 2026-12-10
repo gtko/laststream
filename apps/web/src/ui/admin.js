@@ -7,7 +7,7 @@ import { canAdmin } from '../data/auth';
 import * as api from '../data/adminApi';
 import { elevationExpiresAt, obtainElevation, setElevationPrompt } from '../data/adminApi';
 import { CursorPager, fmtInt, formatCountdown } from '../data/adminModel';
-import { closeAllLayers, confirmDialog, passwordDialog } from './admin-dialog.js';
+import { closeAllLayers, confirmDialog, passwordDialog } from './admin-dialog';
 import { closePalette, defaultActions, installPaletteShortcuts, openPalette } from './admin-palette.js';
 import { openAccount as openAccountDrawer } from './admin/account-drawer.js';
 import { adminErr, attempt } from './admin/common';

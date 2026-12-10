@@ -2,9 +2,9 @@
  * suppression), journal d’audit (filtre, pagination). */
 import * as api from '../../data/adminApi';
 import { fmtDateTime, toMs } from '../../data/adminModel';
-import { confirmDialog } from '../admin-dialog.js';
+import { confirmDialog } from '../admin-dialog';
 import { toast } from '../dom.js';
-import { fieldRow, switchRow } from '../settings-ui.js';
+import { fieldRow, switchRow } from '../settings-ui';
 import { esc } from '../util';
 import { admCard, attempt, badge, bindPager, empty, loaded, pager, sectionHead, table } from './common';
 import { loadInto } from './view-state';

@@ -18,7 +18,7 @@ import { parseStremioExport, readStremioAccount, StremioError } from '../data/mi
 import { SOURCE_LABEL } from '../data/migration/types';
 import { userStore } from '../data/userStore';
 import { addonLogHTML, importedAddonsHTML, reportHTML } from './migrationReport';
-import { fieldRow } from './settings-ui.js';
+import { fieldRow } from './settings-ui';
 import { detailEl, toast } from './dom.js';
 import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';

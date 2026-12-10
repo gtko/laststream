@@ -21,7 +21,7 @@ vi.mock('../src/data/auth', () => ({
   refreshRemote: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('../src/ui/dom.js', () => ({ detailEl: document.body, toast: vi.fn() }));
-vi.mock('../src/ui/admin-dialog.js', () => ({ confirmDialog: vi.fn(() => Promise.resolve(true)) }));
+vi.mock('../src/ui/admin-dialog', () => ({ confirmDialog: vi.fn(() => Promise.resolve(true)) }));
 vi.mock('../src/ui/qrcode', () => ({ qrSvg: () => document.createElement('svg') }));
 
 const { mountSyncCard } = await import('../src/ui/syncTrakt.js');

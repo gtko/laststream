@@ -3,7 +3,7 @@
 import { esc } from './util';
 import { t } from '../i18n';
 
-const svg = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const svg = (d: string) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 
 export const SET_ICON = {
   user: svg('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.7-6 7.5-6s6.7 2.2 7.5 6"/>'),
@@ -33,6 +33,10 @@ export const SET_ICON = {
 };
 
 /** Groupes de la navigation latérale (ordre d'affichage). Un groupe sans catégorie visible est masqué. */
+type SetIcon = keyof typeof SET_ICON;
+/** Catégorie de la navigation latérale des Réglages. */
+export interface SetCategory { id: string; group: string; label: string; short: string; icon: SetIcon }
+
 const NAV_GROUPS = [
   { id: 'account', title: t('Compte et apparence') },
   { id: 'playback', title: t('Lecture') },
@@ -41,7 +45,7 @@ const NAV_GROUPS = [
 ];
 
 /** Catégories de la navigation latérale (ordre = ordre des panneaux dans la page). `short` : libellé du menu (une ligne), `label` : titre du panneau. */
-export const CATEGORIES = [
+export const CATEGORIES: SetCategory[] = [
   { id: 'account', group: 'account', label: t('Profil et compte'), short: t('Profil'), icon: 'user' },
   { id: 'appearance', group: 'account', label: t('Apparence'), short: t('Apparence'), icon: 'palette' },
   { id: 'region', group: 'account', label: t('Langue et région'), short: t('Langue'), icon: 'globe' },
@@ -55,7 +59,7 @@ export const CATEGORIES = [
 const CHEVRON = svg('<path d="M6 9l6 6 6-6"/>');
 
 /** Groupes non vides, dans l'ordre : [{ id, title, items }]. */
-function groupsOf(cats) {
+function groupsOf(cats: SetCategory[]) {
   return NAV_GROUPS.map((g) => ({ ...g, items: cats.filter((c) => c.group === g.id) })).filter((g) => g.items.length);
 }
 
@@ -63,11 +67,11 @@ function groupsOf(cats) {
  * Menu des catégories : liste groupée (bureau, rail d'icônes en fenêtre étroite) et sélecteur déroulant (mobile).
  * `badges` : { [idCatégorie]: texte } — pastille d'attention (point ambre) sur les données réelles seulement.
  */
-export function navHTML(cats, active, badges) {
-  const bd = badges || {};
+export function navHTML(cats: SetCategory[], active: string | null | undefined, badges?: Record<string, string> | null): string {
+  const bd: Record<string, string> = badges || {};
   const groups = groupsOf(cats);
   const idx = Math.max(0, cats.findIndex((c) => c.id === active));
-  const cur = cats[idx];
+  const cur = cats[idx] as SetCategory;
   const list = groups.map((g) => '<li class="set-nav-g"><p class="set-nav-gt" id="set-g-' + g.id + '">' + esc(g.title) + '</p><ul aria-labelledby="set-g-' + g.id + '">' +
     g.items.map((c) => {
       const on = c.id === active;
@@ -86,14 +90,14 @@ export function navHTML(cats, active, badges) {
     '<div class="set-sel-l" id="set-sel-l" role="listbox" aria-label="' + t('Catégories de réglages') + '" hidden>' + opts + '</div></div></nav>';
 }
 
-export function panelHTML(cat, desc, inner) {
+export function panelHTML(cat: SetCategory, desc: string | null | undefined, inner: string): string {
   return '<section class="set-panel" id="set-p-' + cat.id + '" data-cat="' + cat.id + '" aria-labelledby="set-h-' + cat.id + '">' +
     '<header class="set-panel-h"><span class="set-panel-ic">' + SET_ICON[cat.icon] + '</span><div><h2 id="set-h-' + cat.id + '">' + esc(cat.label) + '</h2>' +
     (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div></header>' + inner + '</section>';
 }
 
 /** Carte de groupe : titre, description facultative, action facultative à droite du titre, puis le contenu. */
-export function card(title, body, opts) {
+export function card(title: string | null | undefined, body: string, opts?: { attrs?: string; desc?: string; aside?: string } | null): string {
   const o = opts || {};
   return '<div class="set-card"' + (o.attrs ? ' ' + o.attrs : '') + '>' +
     (title ? '<div class="set-card-h"><div class="set-card-t"><h3>' + esc(title) + '</h3>' + (o.desc ? '<p>' + esc(o.desc) + '</p>' : '') + '</div>' + (o.aside || '') + '</div>' : '') +
@@ -104,13 +108,13 @@ let uid = 0;
 const nextId = () => 'set-r' + (++uid);
 
 /** Interrupteur : bouton role=switch (la valeur est dans aria-checked). `attrs` : name, data-set-pref… */
-function switchHTML(on, attrs, labelledBy) {
+function switchHTML(on: unknown, attrs: string | null | undefined, labelledBy: string) {
   return '<button type="button" class="set-switch" role="switch" data-set-toggle aria-checked="' + (on ? 'true' : 'false') + '"' +
     (labelledBy ? ' aria-labelledby="' + labelledBy + '"' : '') + (attrs ? ' ' + attrs : '') + '><span class="set-switch-k"></span></button>';
 }
 
 /** Ligne de réglage : libellé et description à gauche, contrôle à droite. `stack` : contrôle pleine largeur sous le libellé. */
-export function rowHTML(label, desc, control, opts) {
+export function rowHTML(label: string, desc: string | null | undefined, control: (id: string) => string, opts?: { stack?: boolean } | null): string {
   const o = opts || {};
   const id = nextId();
   return '<div class="set-row' + (o.stack ? ' is-stack' : '') + '" data-nav><div class="set-row-t"><span class="set-row-l" id="' + id + '">' + esc(label) + '</span>' +
@@ -118,14 +122,14 @@ export function rowHTML(label, desc, control, opts) {
 }
 
 /** Ligne avec interrupteur (toute la ligne est cliquable). */
-export function switchRow(label, desc, on, attrs) {
+export function switchRow(label: string, desc: string | null | undefined, on: unknown, attrs?: string | null): string {
   const id = nextId();
   return '<div class="set-row" data-nav data-sw-row><div class="set-row-t"><span class="set-row-l" id="' + id + '">' + esc(label) + '</span>' +
     (desc ? '<span class="set-row-d">' + esc(desc) + '</span>' : '') + '</div><div class="set-row-c">' + switchHTML(on, attrs, id) + '</div></div>';
 }
 
 /** Ligne avec un champ (texte, nombre, mot de passe, liste déroulante). `inner` reçoit l'identifiant du champ. */
-export function fieldRow(label, desc, inner, opts) {
+export function fieldRow(label: string, desc: string | null | undefined, inner: (id: string) => string, opts?: { stack?: boolean } | null): string {
   const o = opts || {};
   const id = nextId();
   return '<div class="set-row' + (o.stack ? ' is-stack' : '') + '" data-nav><label class="set-row-t" for="' + id + '"><span class="set-row-l">' + esc(label) + '</span>' +
@@ -133,22 +137,22 @@ export function fieldRow(label, desc, inner, opts) {
 }
 
 /** Puce à cocher (bouton role=checkbox) : langues, résolutions, genres. */
-export function chipHTML(label, on, attrs) {
+export function chipHTML(label: string, on: unknown, attrs?: string | null): string {
   return '<button type="button" class="set-chip" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '"' + (attrs ? ' ' + attrs : '') + '>' +
     '<span class="set-chip-i" aria-hidden="true"></span><span class="set-chip-l">' + esc(label) + '</span></button>';
 }
 
-export const chipsHTML = (label, chips) => '<div class="set-chips" role="group" aria-label="' + esc(label) + '" data-nav>' + chips + '</div>';
+export const chipsHTML = (label: string, chips: string): string => '<div class="set-chips" role="group" aria-label="' + esc(label) + '" data-nav>' + chips + '</div>';
 
 /** Lit l'état d'un interrupteur ou d'une puce (bouton à aria-checked) ou d'une case native. */
-export function isOn(el) {
+export function isOn(el: Element | null | undefined): boolean {
   if (!el) return false;
   if (el instanceof HTMLInputElement && el.type === 'checkbox') return el.checked;
   return el.getAttribute('aria-checked') === 'true';
 }
 
 /** Inverse un interrupteur ou une puce, et renvoie le nouvel état. */
-export function flip(el) {
+export function flip(el: Element): boolean {
   const on = !isOn(el);
   el.setAttribute('aria-checked', String(on));
   return on;

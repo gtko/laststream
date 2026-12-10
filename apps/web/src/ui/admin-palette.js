@@ -9,7 +9,7 @@ import {
 import {
   buildPaletteGroups, foldText, isPaletteShortcut, moveActive, PALETTE_ACCOUNT_LIMIT, PALETTE_SEARCH_DEBOUNCE_MS,
 } from '../data/adminPalette';
-import { confirmDialog } from './admin-dialog.js';
+import { confirmDialog } from './admin-dialog';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 

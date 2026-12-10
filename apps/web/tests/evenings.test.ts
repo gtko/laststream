@@ -40,7 +40,7 @@ beforeAll(async () => {
   live = await import('../src/data/socialLive');
   homeSocial = await import('../src/data/homeSocial');
   card = await import('../src/ui/eveningCard');
-  pane = await import('../src/ui/eveningsPane.js');
+  pane = await import('../src/ui/eveningsPane');
   ({ showEnsemble } = await import('../src/ui/ensemble.js'));
 });
 

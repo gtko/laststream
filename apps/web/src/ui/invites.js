@@ -10,7 +10,7 @@ import { inviteLink } from '../data/invite';
 import { getInvites, markInviteSent, revokeInvite, setInviteQuota, updateInvite } from '../data/socialApi';
 import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
-import { card } from './settings-ui.js';
+import { card } from './settings-ui';
 import { detailEl, toast } from './dom.js';
 import { fmtShort } from './dates';
 import { IMG } from './constants.js';

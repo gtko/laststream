@@ -12,7 +12,7 @@ import { channelNumber, langCode3, rankChannels, sameLang } from '../data/tvRank
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { row, svcError, topBar } from './fragments.js';
-import { externalKind } from './tvExternal.js';
+import { externalKind } from './tvExternal';
 import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
 import { initialStatus } from './tvStatus';

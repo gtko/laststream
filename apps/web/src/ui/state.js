@@ -23,7 +23,8 @@ export const state = {
   top10: new Map(), // clé -> rang dans le Top 10 du jour (serveur) : titres déjà affichés à l'accueil
   topBadge: new Map(), // clé -> rang dans les Top 10 serveur (semaine d'abord, puis jour) : badge des tuiles
   upcoming: null,
-  svcIO: null, // observateur des rangées de la page service
+  svcIO: /** @type {IntersectionObserver | null} */ (null), // observateur des rangées de la page service
+  svc: /** @type {{ sv: import('./services').StreamingService, type: string } | null} */ (null), // service affiché (page service) et type choisi
   ctxMenu: null, // menu contextuel ouvert
   dragRow: /** @type {{ r: HTMLElement & { _wt?: unknown }, x: number, sl: number, moved: boolean } | null} */ (null), // rangée en cours de glisser
   reordering: false, // affiche de « Ma liste » soulevée pour être déplacée (pas d'aperçu au survol)

@@ -71,7 +71,7 @@ import './ui/hover.js';
 import './ui/follows';
 import './ui/rate';
 import './ui/vfWatch';
-import './ui/calendar.js';
+import './ui/calendar';
 import './ui/sources-ui.js';
 import { announceShellReady } from './player/shell';
 import { servedByLastAddon } from './data/configSync';

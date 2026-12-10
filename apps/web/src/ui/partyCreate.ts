@@ -5,6 +5,7 @@ import '../styles/convwin.css';
 import { isKidProfile } from '../data/auth';
 import { tmdb } from '../data/lt';
 import { partyVisibilityChoices } from '../party/bridge';
+import type { PartyVisibility } from '../data/socialApi';
 import { safeTmdbImage } from './safeImg';
 import { sortedFriends } from './partyfriends';
 import { h } from './socialConvDom';
@@ -16,48 +17,55 @@ const SEARCH_MIN = 2;
 const SEARCH_MAX = 8;
 const SEARCH_DELAY_MS = 250;
 
+/** Film ou série proposé dans la recherche. */
+export interface TitleRow { type: 'movie' | 'tv'; id: number; name: string; year: string; poster: string | null }
+type SeasonChoice = { n: number; episodes: number };
+type RawTitle = { media_type?: string; id?: unknown; title?: string; name?: string; release_date?: string; first_air_date?: string; poster_path?: string };
+type RawSeason = { season_number?: unknown; episode_count?: unknown };
+type CreateLobby = (...args: [req: ReturnType<typeof requestOfPick>, poster: string | null, visibility: PartyVisibility, from: HTMLElement | null, invite: string[]]) => unknown;
+
 /** Résultats TMDB (search/multi) -> films et séries affichables : { type: 'movie'|'tv', id, name, year, poster }. */
-export function titleRows(results) {
-  const rows = Array.isArray(results) ? results : [];
+export function titleRows(results: unknown): TitleRow[] {
+  const rows: RawTitle[] = Array.isArray(results) ? results : [];
   return rows
     .filter((r) => r && (r.media_type === 'movie' || r.media_type === 'tv') && Number.isInteger(r.id) && (r.title || r.name))
     .slice(0, SEARCH_MAX)
     .map((r) => ({
-      type: r.media_type, id: r.id, name: String(r.title || r.name),
+      type: r.media_type as TitleRow['type'], id: r.id as number, name: String(r.title || r.name),
       year: String(r.release_date || r.first_air_date || '').slice(0, 4), poster: r.poster_path || null,
     }));
 }
 
 /** Saisons réelles d'une série (hors épisodes spéciaux, saison 0) : [{ n, episodes }] ; vide si la fiche n'en donne pas. */
-export function seasonChoices(details) {
-  const list = details && Array.isArray(details.seasons) ? details.seasons : [];
+export function seasonChoices(details: { seasons?: unknown } | null | undefined): SeasonChoice[] {
+  const list: RawSeason[] = details && Array.isArray(details.seasons) ? details.seasons : [];
   return list
-    .filter((s) => s && Number.isInteger(s.season_number) && s.season_number >= 1)
-    .map((s) => ({ n: s.season_number, episodes: Number.isInteger(s.episode_count) && s.episode_count > 0 ? s.episode_count : 1 }))
+    .filter((s) => s && Number.isInteger(s.season_number) && (s.season_number as number) >= 1)
+    .map((s) => ({ n: s.season_number as number, episodes: Number.isInteger(s.episode_count) && (s.episode_count as number) > 0 ? (s.episode_count as number) : 1 }))
     .sort((a, b) => a.n - b.n);
 }
 
 /** Cible de lecture attendue par `createLobbyFor` ; une série démarre à la saison et à l'épisode choisis (1 et 1 par défaut). */
-export function requestOfPick(pick, season = 1, episode = 1) {
+export function requestOfPick(pick: Pick<TitleRow, 'type' | 'id' | 'name'>, season = 1, episode = 1) {
   const tv = pick.type === 'tv';
   return { type: pick.type, id: String(pick.id), name: pick.name, season: tv ? season : null, episode: tv ? episode : null, key: pick.type + ':' + pick.id };
 }
 
 /** Phrase sous le choix : qui sera invité. */
-export function inviteNote(names) {
+export function inviteNote(names: readonly string[]): string {
   if (!names.length) return tr('Aucun ami invité : tu pourras partager le lien depuis le salon.');
   if (names.length === 1) return tr('{v} sera invité(e) dans le salon d’attente.', { v: names[0] });
   return tr('{length} amis seront invités dans le salon d’attente.', { length: names.length });
 }
 
-let current = null;
+let current: { box: HTMLElement; pids: Set<string>; paintNote: () => void } | null = null;
 
-function friendName(pid) {
+function friendName(pid: string) {
   const f = sortedFriends().find((x) => x.pid === pid);
   return f ? nameOf(f) : tr('Ton ami');
 }
 
-function numberOptions(select, count, label, value) {
+function numberOptions(select: HTMLElement, count: number, label: string, value: number) {
   select.textContent = '';
   for (let i = 1; i <= count; i++) {
     const o = h('option', null, label + ' ' + i, { value: i });
@@ -70,7 +78,7 @@ function numberOptions(select, count, label, value) {
  * Ouvre la fenêtre pour inviter `pid`. Déjà ouverte (partage à plusieurs amis) : l'ami est ajouté à la liste des invités.
  * `create(req, poster, visibility, from, invite)` : `createLobbyFor` du salon d'attente.
  */
-export function openPartyCreate(pid, create) {
+export function openPartyCreate(pid: string, create: CreateLobby): void {
   if (current && current.box.isConnected) {
     current.pids.add(pid);
     current.paintNote();
@@ -78,7 +86,8 @@ export function openPartyCreate(pid, create) {
   }
   const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const pids = new Set([pid]);
-  const st = { pick: null, seasons: [], season: 1, episode: 1, visibility: 'private', seq: 0, timer: 0 };
+  const st: { pick: TitleRow | null; seasons: SeasonChoice[]; season: number; episode: number; visibility: PartyVisibility; seq: number; timer: ReturnType<typeof setTimeout> | undefined } =
+    { pick: null, seasons: [], season: 1, episode: 1, visibility: 'private', seq: 0, timer: undefined };
   let paintNote = () => {};
   const dlg = openDialog({
     title: tr('Proposer une watch party'), confirmLabel: tr('Ouvrir le salon d’attente'), opener,
@@ -102,7 +111,7 @@ export function openPartyCreate(pid, create) {
       epRow.append(seasonSel, episodeSel);
       const vis = h('div', 'wpc-vis', null, { role: 'radiogroup', 'aria-label': tr('Qui peut rejoindre') });
       const choices = partyVisibilityChoices(isKidProfile());
-      for (const [value, label, hint] of [['private', tr('Privé'), tr('Amis invités')], ['public', tr('Public'), tr('Listé dans « Watch parties »')]]) {
+      for (const [value, label, hint] of [['private', tr('Privé'), tr('Amis invités')], ['public', tr('Public'), tr('Listé dans « Watch parties »')]] as [PartyVisibility, string, string][]) {
         if (!choices.includes(value)) continue;
         const l = h('label', 'wpc-vis-o');
         const r = h('input', null, null, { type: 'radio', name: 'wpc-vis', value });
@@ -130,7 +139,7 @@ export function openPartyCreate(pid, create) {
         ctl.setValid(false);
         input.focus();
       };
-      const choose = (row) => {
+      const choose = (row: TitleRow) => {
         clearTimeout(st.timer);
         st.pick = row;
         st.seasons = [];
@@ -154,8 +163,9 @@ export function openPartyCreate(pid, create) {
           if (!st.seasons.length) return;
           seasonSel.textContent = '';
           for (const s of st.seasons) seasonSel.append(h('option', null, tr('Saison {n}', { n: s.n }), { value: s.n }));
-          st.season = st.seasons[0].n;
-          numberOptions(episodeSel, st.seasons[0].episodes, tr('Épisode'), 1);
+          const first = st.seasons[0] as SeasonChoice;
+          st.season = first.n;
+          numberOptions(episodeSel, first.episodes, tr('Épisode'), 1);
         }, () => { /* sans détail : saison 1, épisode 1 */ });
         change.focus();
       };
@@ -199,7 +209,7 @@ export function openPartyCreate(pid, create) {
         }
       }
       input.addEventListener('input', () => { clearTimeout(st.timer); st.timer = setTimeout(() => { void run(); }, SEARCH_DELAY_MS); });
-      input.addEventListener('keydown', (e) => {
+      input.addEventListener('keydown', (e: KeyboardEvent) => {
         if (e.key !== 'Enter') return;
         e.preventDefault();
         clearTimeout(st.timer);

@@ -19,7 +19,7 @@ import { openPlayer, playerKey } from './player.js';
 import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview.js';
 import { go, goBack, openItem, route } from './router.js';
 import { motionHooks } from './motionHooks';
-import { buildSvcRows } from './services.js';
+import { buildSvcRows } from './services';
 import { playFrom } from './sources-ui.js';
 import { openShareDialog } from './socialHooks.js';
 import { socialAvailable } from './socialButton';
