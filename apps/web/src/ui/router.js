@@ -14,7 +14,7 @@ import { closeHover } from './hover.js';
 import { renderContinue, renderHome, startHomeLive, stopHomeLive } from './home.js';
 import { consumeLayoutDirty } from '../data/homeLayout';
 import { notifyHomeChange } from '../data/homeFilters';
-import { renderLater, renderLibrary } from './library.js';
+import { renderLater, renderLibrary } from './library';
 import { closeModal } from './modal.js';
 import { closePlayer } from './player.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';

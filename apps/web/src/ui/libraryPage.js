@@ -22,7 +22,7 @@ import { teardownFiche } from './fiche.js';
 import { libraryDownloadsCardHTML } from './downloadBtn.js';
 import { socialAvailable } from './socialButton';
 import { topBar } from './fragments.js';
-import { laterItems, libItems, renderLater, renderLibrary } from './library.js';
+import { laterItems, libItems, renderLater, renderLibrary } from './library';
 import { state } from './state.js';
 import { fillMissingPosters } from './posters';
 import { observeTiles, posterCard } from './tiles.js';

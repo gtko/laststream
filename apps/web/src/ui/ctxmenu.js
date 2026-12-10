@@ -8,7 +8,7 @@ import { LastAddonError } from '../data/errors';
 import { shareBase } from '../data/shareBase';
 import { UserApiError } from '../data/userApi';
 import { toggleHidden } from './homeprefs';
-import { fetchFull } from './ficheModel.js';
+import { fetchFull } from './ficheModel';
 import { getDetail } from './catalog.js';
 import { isFuture } from './dates';
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
@@ -17,7 +17,7 @@ import { downloadsAllowed, ficheDownloadMenuItems, startDownload } from './downl
 import { platformAvailability } from '../downloads/service';
 import { nextToWatch, partyKind } from './fiche.js';
 import { ICON } from './icons';
-import { inLater, inLib, laterButton, libButton, toggleLaterToast, toggleLibToast } from './library.js';
+import { inLater, inLib, laterButton, libButton, toggleLaterToast, toggleLibToast } from './library';
 import { openTrailer, openVideo } from './modal.js';
 import { hv } from './hover.js';
 import { go } from './router.js';

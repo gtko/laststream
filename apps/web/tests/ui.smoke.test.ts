@@ -257,7 +257,7 @@ describe('interface portée', () => {
 
   it('affiche une affiche retrouvée pour un titre de la bibliothèque sans image, et la garde', async () => {
     localStorage.setItem('laststream.library', JSON.stringify([{ id: 77, type: 'movie', title: 'Memento', poster: '', addedAt: 5 }]));
-    const { renderLibrary } = await import('../src/ui/library.js');
+    const { renderLibrary } = await import('../src/ui/library');
     renderLibrary();
     const tile = () => document.querySelector('#lib-slot [data-tile="movie:77"] .card-media') as HTMLElement;
     expect(tile().querySelector('img')).toBeNull();
@@ -521,7 +521,7 @@ describe('interface portée', () => {
       { id: 801, type: 'movie', title: 'Sabaya', poster: '', addedAt: 3 },
       { id: 802, type: 'movie', title: 'Don’t Forget Me Tomorrow', poster: '', addedAt: 2 },
     ]));
-    const { renderLibrary } = await import('../src/ui/library.js');
+    const { renderLibrary } = await import('../src/ui/library');
     renderLibrary();
     const media = (id: number) => document.querySelector('#lib-slot [data-tile="movie:' + id + '"] .card-media') as HTMLElement;
     // Avant la réponse : jamais une boîte vide, l'affiche générée est déjà là.

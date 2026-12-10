@@ -11,8 +11,8 @@ const spies = vi.hoisted(() => ({
 }));
 
 vi.mock('../src/ui/router.js', async (orig) => ({ ...(await orig<typeof import('../src/ui/router.js')>()), go: spies.go }));
-vi.mock('../src/ui/ficheModel.js', async (orig) => ({
-  ...(await orig<typeof import('../src/ui/ficheModel.js')>()),
+vi.mock('../src/ui/ficheModel', async (orig) => ({
+  ...(await orig<typeof import('../src/ui/ficheModel')>()),
   fetchFull: async (type: string, id: string | number) => ({
     key: type + ':' + id, type, id: Number(id), name: 'Sherlock', posterPath: '/p.jpg', releaseFR: '2010-07-25', cinemaSince: null, overview: '', seasons: [],
   }),

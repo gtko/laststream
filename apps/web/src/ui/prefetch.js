@@ -10,7 +10,7 @@
  * ni pour un passage rapide de la souris : un survol de rangée ne coûte rien. */
 
 import { detailEl } from './dom.js';
-import { fetchFull } from './ficheModel.js';
+import { fetchFull } from './ficheModel';
 import { state } from './state.js';
 import { warmTint } from './tint';
 
