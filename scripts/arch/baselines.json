@@ -902,7 +902,6 @@
     "apps/web/src/mediaServers/sync.ts",
     "apps/web/src/player/caps.ts",
     "apps/web/src/player/icons.ts",
-    "apps/web/src/player/sessionMarkers.ts",
     "apps/web/src/player/shellEnv.ts",
     "apps/web/src/relay/stats.ts",
     "apps/web/src/sensitive/model.ts",
