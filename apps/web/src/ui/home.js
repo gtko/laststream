@@ -23,7 +23,7 @@ import { downloadsTabBadgeHTML } from './downloadBtn.js';
 import { app } from './dom.js';
 import { brand, row, section } from './fragments.js';
 import { ICON } from './icons';
-import { renderLater, renderLibrary } from './library.js';
+import { renderLater, renderLibrary } from './library';
 import { keepRowState } from './rows';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
 import { creditsLinkHTML } from './credits';

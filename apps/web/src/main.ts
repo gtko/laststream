@@ -43,7 +43,7 @@ import './styles/downloads-tv.css';
 import { auth, initAuth, isKidProfile, kidSection, offlineWithoutSession, onForumHash, setForumVisitor } from './data/auth';
 import { userStore } from './data/userStore';
 import { settleExternalWatch } from './player/externalWatch';
-import { renderLater, renderLibrary, renderLibraryPage } from './ui/library.js';
+import { renderLater, renderLibrary, renderLibraryPage } from './ui/library';
 import { applyTheme, readTheme } from './data/theme';
 import { applyDeviceMode } from './ui/device';
 import { resetToken, runResetFlow } from './ui/reset-ui.js';

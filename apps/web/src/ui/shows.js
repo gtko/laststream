@@ -11,7 +11,7 @@ import { register, toItem } from './catalog.js';
 import { GENRE_FR, IMG } from './constants.js';
 import { detailEl } from './dom.js';
 import { ficheHeroShell, ficheSkeleton, teardownFiche } from './fiche.js';
-import { STATUS_FR } from './ficheModel.js';
+import { STATUS_FR } from './ficheModel';
 import { followBtn } from './follows';
 import { svcError, topBar } from './fragments.js';
 import { tvTabsHTML } from './hubTabs';

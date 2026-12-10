@@ -945,12 +945,12 @@
  ],
  "Ajouter à ma bibliothèque": [
   "src/ui/friendLibrary.js",
-  "src/ui/library.js",
+  "src/ui/library.ts",
   "src/ui/socialCard.js"
  ],
  "Ajouter à ma bibliothèque Laststream": [
   "src/ui/addonFiche.js",
-  "src/ui/library.js"
+  "src/ui/library.ts"
  ],
  "Ajouter à ma liste :": [
   "src/ui/socialConvDom.js"
@@ -962,7 +962,7 @@
   "src/ui/shareDialog.js"
  ],
  "Ajouter à « À regarder plus tard »": [
-  "src/ui/library.js"
+  "src/ui/library.ts"
  ],
  "Ajouté": [
   "src/ui/downloads.js",
@@ -977,14 +977,14 @@
  ],
  "Ajouté à ta bibliothèque": [
   "src/ui/friendLibrary.js",
-  "src/ui/library.js",
+  "src/ui/library.ts",
   "src/ui/socialCard.js"
  ],
  "Ajouté à « {name} »": [
   "src/ui/shareDialog.js"
  ],
  "Ajouté à « À regarder plus tard »": [
-  "src/ui/library.js"
+  "src/ui/library.ts"
  ],
  "Ajoutée par toi": [
   "src/ui/homeEdit.ts"
@@ -1237,7 +1237,7 @@
  ],
  "Annulée": [
   "src/ui/eveningCard.ts",
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "Année": [
   "src/ui/hidden.js",
@@ -2147,7 +2147,7 @@
   "src/remote/phoneBrowse.ts",
   "src/remote/phoneView.ts",
   "src/ui/ctxmenu.js",
-  "src/ui/ficheModel.js",
+  "src/ui/ficheModel.ts",
   "src/ui/fragments.js",
   "src/ui/pickSwipe.js"
  ],
@@ -2371,7 +2371,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Bêtisier": [
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "C'est moi !": [
   "src/ui/avatar-studio.js"
@@ -4596,7 +4596,7 @@
  ],
  "Dans ta bibliothèque": [
   "src/ui/addonFiche.js",
-  "src/ui/library.js"
+  "src/ui/library.ts"
  ],
  "Dans ta bibliothèque (retirer)": [
   "src/ui/addonFiche.js"
@@ -4628,7 +4628,7 @@
  ],
  "Dans « À regarder plus tard »": [
   "src/player/whoView.ts",
-  "src/ui/library.js"
+  "src/ui/library.ts"
  ],
  "Date": [
   "src/ui/admin/platform.js",
@@ -5532,7 +5532,7 @@
  ],
  "En cours": [
   "src/player/panels.ts",
-  "src/ui/ficheModel.js",
+  "src/ui/ficheModel.ts",
   "src/ui/forum.js",
   "src/ui/migration.js"
  ],
@@ -5649,10 +5649,10 @@
   "src/ui/downloadBtn.js"
  ],
  "En postproduction": [
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "En production": [
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "En retard": [
   "src/ui/admin/platform.js"
@@ -6067,7 +6067,7 @@
   "src/player/trackgroups.ts"
  ],
  "Extrait": [
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "Extrait officiel": [
   "src/ui/scenes.ts"
@@ -6150,7 +6150,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Featurette": [
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "Feel good": [
   "src/data/rows.ts"
@@ -6778,7 +6778,7 @@
   "src/player/markbar.ts",
   "src/player/sessionChapters.ts",
   "src/player/ui.ts",
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "Générés": [
   "src/ui/avatar-studio.js"
@@ -9563,7 +9563,7 @@
  ],
  "Ma bibliothèque": [
   "src/data/homeLayout.ts",
-  "src/ui/library.js",
+  "src/ui/library.ts",
   "src/ui/libraryPage.js",
   "src/ui/socialProfile.js"
  ],
@@ -9614,7 +9614,7 @@
   "src/ui/settings-appearance.js"
  ],
  "Making-of": [
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "Mako": [
   "src/data/avatars.ts"
@@ -9887,7 +9887,7 @@
  ],
  "Mes favoris": [
   "src/ui/kids.js",
-  "src/ui/library.js",
+  "src/ui/library.ts",
   "src/ui/libraryPage.js",
   "src/ui/search.js",
   "src/ui/socialProfile.js"
@@ -12164,7 +12164,7 @@
   "src/ui/vfWatch.ts"
  ],
  "Prévu": [
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "Prêt": [
   "src/party/lobbyModel.ts",
@@ -12803,7 +12803,7 @@
  ],
  "Regarder plus tard": [
   "src/player/whoView.ts",
-  "src/ui/library.js"
+  "src/ui/library.ts"
  ],
  "Regarder {name}": [
   "src/ui/tv.js",
@@ -13060,7 +13060,7 @@
   "src/ui/tileActions.ts"
  ],
  "Retirer de ma bibliothèque": [
-  "src/ui/library.js"
+  "src/ui/library.ts"
  ],
  "Retirer de « Reprendre la lecture »": [
   "src/ui/ctxmenu.js"
@@ -13068,7 +13068,7 @@
  "Retirer de « À regarder plus tard »": [
   "src/ui/channels/cards.js",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/library.js"
+  "src/ui/library.ts"
  ],
  "Retirer des amis": [
   "src/ui/socialCard.js"
@@ -13133,13 +13133,13 @@
   "src/ui/settings-media.js"
  ],
  "Retiré de ta bibliothèque": [
-  "src/ui/library.js"
+  "src/ui/library.ts"
  ],
  "Retiré de « Reprendre la lecture »": [
   "src/ui/ctxmenu.js"
  ],
  "Retiré de « À regarder plus tard »": [
-  "src/ui/library.js"
+  "src/ui/library.ts"
  ],
  "Retiré des favoris": [
   "src/ui/socialCard.js"
@@ -13372,7 +13372,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Rumeur": [
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "Rune": [
   "src/data/avatars.ts"
@@ -14084,7 +14084,7 @@
   "src/data/migration/simkl.ts",
   "src/data/stats.ts",
   "src/ui/catalog.js",
-  "src/ui/ficheModel.js",
+  "src/ui/ficheModel.ts",
   "src/ui/invites.js",
   "src/ui/socialCard.js"
  ],
@@ -14133,7 +14133,7 @@
   "src/ui/channels/discover.ts"
  ],
  "Screenplay": [
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "Scène du jour {n} sur {total}": [
   "src/ui/scenes.ts"
@@ -14567,7 +14567,7 @@
  ],
  "Sorti": [
   "src/data/calendar.ts",
-  "src/ui/ficheModel.js",
+  "src/ui/ficheModel.ts",
   "src/ui/soon.ts",
   "src/ui/tiles.js"
  ],
@@ -14790,7 +14790,7 @@
   "src/ui/settings-downloads.ts"
  ],
  "Story": [
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "Streaming": [
   "src/ui/channels/streaming.js",
@@ -15446,7 +15446,7 @@
  ],
  "Teaser": [
   "src/data/trailers.ts",
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "Tech": [
   "src/ui/channels/discover.ts"
@@ -15519,7 +15519,7 @@
  ],
  "Terminée": [
   "src/ui/admin/platform.js",
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "Terminés": [
   "src/ui/downloads.js"
@@ -16116,7 +16116,7 @@
   "src/ui/collections.js",
   "src/ui/home.js",
   "src/ui/homeScenes.ts",
-  "src/ui/library.js",
+  "src/ui/library.ts",
   "src/ui/registry.js"
  ],
  "Tout voir ({length})": [
@@ -17398,7 +17398,7 @@
   "src/data/avatars.ts"
  ],
  "Writer": [
-  "src/ui/ficheModel.js"
+  "src/ui/ficheModel.ts"
  ],
  "X (nouvel onglet)": [
   "src/ui/person.js"
@@ -19536,7 +19536,7 @@
   "src/ui/channels/streaming.js",
   "src/ui/channels/ytWatch.ts",
   "src/ui/hubTabs.ts",
-  "src/ui/library.js",
+  "src/ui/library.ts",
   "src/ui/libraryPage.js"
  ],
  "À revoir": [
