@@ -15,7 +15,7 @@
 
 import '../styles/motion.css'; // après les feuilles du démarrage : elle les complète
 import { motionHooks } from './motionHooks';
-import { initViewMorph } from './viewMorph.js';
+import { initViewMorph } from './viewMorph';
 import './prefetch'; // zéro écran blanc : fiches et pages préchargées au survol (actif aussi sur TV)
 import './tint'; // couleurs qui suivent le film (actif aussi sur TV)
 

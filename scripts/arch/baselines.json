@@ -498,7 +498,7 @@
     "apps/web/src/ui/tvControls.ts": 2,
     "apps/web/src/ui/tvPanels.ts": 4,
     "apps/web/src/ui/update-banner.ts": 2,
-    "apps/web/src/ui/viewMorph.js": 1,
+    "apps/web/src/ui/viewMorph.ts": 1,
     "packages/protocol/src/dialog.ts": 4,
     "packages/protocol/src/language.ts": 1,
     "packages/protocol/src/scrub.ts": 1,
@@ -701,7 +701,6 @@
     "apps/web/src/ui/tint.ts": 9,
     "apps/web/src/ui/topnav.ts": 1,
     "apps/web/src/ui/tv.js": 174,
-    "apps/web/src/ui/viewMorph.js": 22,
     "packages/protocol/src/dialog.ts": 21,
     "packages/protocol/tests/dialog.test.ts": 9,
     "packages/protocol/tests/social.test.ts": 4,
@@ -772,7 +771,6 @@
     "apps/web/src/ui/socialIcons.ts",
     "apps/web/src/ui/taste.ts",
     "apps/web/src/ui/tileActions.ts",
-    "apps/web/src/ui/viewMorph.js",
     "apps/web/src/ui/words.ts",
     "services/core/src/admin/api.ts",
     "services/core/src/admin/data-migration.ts",
@@ -1035,8 +1033,7 @@
     "apps/web/src/ui/socialSidebar.js",
     "apps/web/src/ui/state.js",
     "apps/web/src/ui/subscribe-ui.js",
-    "apps/web/src/ui/tv.js",
-    "apps/web/src/ui/viewMorph.js"
+    "apps/web/src/ui/tv.js"
   ],
   "web-localstorage-legacy": [],
   "web-non-ui-importing-ui": [
