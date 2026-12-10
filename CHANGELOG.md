@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.195 – 2026-12-10
+
+- Typage strict : migration .ts de ui/, lot 16 (TV, mise en avant, système, chat invité) (#274) — @gtko
+
 ## v1.0.194 – 2026-12-10
 
 - Typage strict : migration .ts de ui/, lot 15 (fiche, aperçus, pilotage, streaming) (#273) — @gtko
