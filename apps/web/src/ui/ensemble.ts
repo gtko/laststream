@@ -14,12 +14,14 @@ import { teardownFiche } from './fiche.js';
 import { brand } from './fragments.js';
 import { tabbar } from './home.js';
 import { ICON } from './icons';
-import { mountPartiesPane, openCreateParty } from './parties.js';
+import { mountPartiesPane, openCreateParty } from './parties';
 import { ensFriendsBadgeHTML, socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { mainNavHTML, topActionsHTML } from './topnav';
 import { esc } from './util';
 import { t as tr } from '../i18n';
+
+const root = detailEl as HTMLElement;
 
 /** Suffixe des ids des menus de cette barre : la barre de l'accueil (masquée) garde les siens. */
 const BAR_ID = '-ens';
@@ -31,7 +33,7 @@ const SUBTITLE = tr('Tout ce qui se regarde à plusieurs : salons ouverts, soir�
  * `#/party/<id>` ou identifiant seul. Chaîne vide si la saisie n'est pas reconnue.
  * Limite : le serveur n'a pas (encore) de code court distinct de l'identifiant du salon ; seuls l'identifiant et les liens sont acceptés.
  */
-export function roomHashOfCode(raw) {
+export function roomHashOfCode(raw: unknown) {
   const v = String(raw || '').trim();
   if (!v) return '';
   const at = v.indexOf('#/');
@@ -40,17 +42,17 @@ export function roomHashOfCode(raw) {
   return /^[A-Za-z0-9_-]{1,64}$/.test(v) ? '#/party/' + v : '';
 }
 
-const barHTML = (social) =>
+const barHTML = (social: boolean) =>
   '<header class="topbar">' + brand() + '<nav class="nav" aria-label="' + tr('Principale') + '">' + mainNavHTML({ current: 'ensemble', idSuffix: BAR_ID, social }) + '</nav>' +
   topActionsHTML({ social, server: isServerMode(), owner: canAdmin(), idSuffix: BAR_ID }) + '</header>';
 
-const tabsHTML = (tab) =>
+const tabsHTML = (tab: string) =>
   '<nav class="ens-tabs" aria-label="' + tr('Sections d’Ensemble') + '">' +
   ENSEMBLE_TABS.map(([id, label]) =>
     '<a class="ens-tab' + (id === tab ? ' is-on' : '') + '" href="' + ensembleHash(id) + '" data-go' + (id === tab ? ' aria-current="page"' : '') + '>' + esc(label) + '</a>').join('') + '</nav>';
 
 /** Onglets servis par la liste des salons (parties.js) : identifiant -> mode du panneau. */
-const PANES = { maintenant: 'now', 'salons-publics': 'public' };
+const PANES: Record<string, string> = { maintenant: 'now', 'salons-publics': 'public' };
 
 const JOIN_MSG_ID = 'ens-join-msg';
 
@@ -74,25 +76,25 @@ export function showEnsemble(tab = 'maintenant') {
   document.title = tr('Ensemble · Laststream');
   if (!socialAvailable()) {
     // eslint-disable-next-line laststream/no-html-sink -- contenu dynamique échappé par esc (nom du profil, libellés)
-    detailEl.innerHTML = '<div class="s-a ens-root">' + barHTML(false) + '<article class="svc-page ens-page" aria-labelledby="ens-title">' +
+    root.innerHTML = '<div class="s-a ens-root">' + barHTML(false) + '<article class="svc-page ens-page" aria-labelledby="ens-title">' +
       '<header class="ens-head"><div class="ens-head-t"><h1 class="ens-title" id="ens-title" tabindex="-1">' + tr('Ensemble') + '</h1></div></header>' +
       '<p class="row-msg" role="status">' + (isKidProfile() ? tr('Les salons ne sont pas disponibles sur un profil enfant.') : tr('Connecte-toi à un compte Laststream pour regarder à plusieurs.')) + '</p></article>' + tabbar() + '</div>';
   } else {
     // eslint-disable-next-line laststream/no-html-sink -- contenu dynamique échappé par esc (nom du profil, libellés)
-    detailEl.innerHTML = '<div class="s-a ens-root">' + barHTML(true) + '<article class="svc-page ens-page" aria-labelledby="ens-title">' + headHTML() + tabsHTML(current) +
-      '<div class="ens-grid"><section class="ens-panel" id="ens-panel" aria-label="' + esc(ENSEMBLE_TABS.find(([id]) => id === current)[1]) + '">' +
+    root.innerHTML = '<div class="s-a ens-root">' + barHTML(true) + '<article class="svc-page ens-page" aria-labelledby="ens-title">' + headHTML() + tabsHTML(current) +
+      '<div class="ens-grid"><section class="ens-panel" id="ens-panel" aria-label="' + esc((ENSEMBLE_TABS.find(([id]) => id === current) as readonly [string, string])[1]) + '">' +
       '</section><aside class="ens-side" id="ens-side" aria-label="' + tr('Amis, activité et billets') + '"></aside></div></article>' + tabbar('ensemble') + '</div>';
-    const panel = detailEl.querySelector('#ens-panel');
-    if (PANES[current] && panel) mountPartiesPane(panel, PANES[current]);
+    const panel = root.querySelector('#ens-panel');
+    if (PANES[current] && panel) mountPartiesPane(panel, PANES[current] as string);
     else if (EVENING_TABS.includes(current) && panel) mountEveningsPane(panel, current);
-    const side = detailEl.querySelector('#ens-side');
+    const side = root.querySelector('#ens-side');
     if (side) mountEnsembleSide(side);
   }
-  const h1 = detailEl.querySelector('#ens-title');
+  const h1 = root.querySelector<HTMLElement>('#ens-title');
   if (h1) h1.focus({ preventScroll: true });
 }
 
-detailEl.addEventListener('click', (e) => {
+root.addEventListener('click', (e) => {
   if (state.kind !== 'ensemble') return;
   const t = e.target instanceof Element ? e.target : null;
   if (!t) return;
@@ -102,7 +104,7 @@ detailEl.addEventListener('click', (e) => {
   const join = t.closest('[data-ens-join]');
   if (join) {
     e.preventDefault();
-    const form = detailEl.querySelector('[data-ens-join-form]');
+    const form = root.querySelector('[data-ens-join-form]');
     if (!(form instanceof HTMLElement)) return;
     const open = form.hidden;
     form.hidden = !open;
@@ -113,7 +115,7 @@ detailEl.addEventListener('click', (e) => {
 });
 
 /** Marque (ou démarque) le champ de code : invalide, et décrit par le message d'erreur (JOIN_MSG_ID). */
-function markJoinInvalid(input, invalid) {
+function markJoinInvalid(input: HTMLInputElement, invalid: boolean) {
   if (invalid) {
     input.setAttribute('aria-invalid', 'true');
     input.setAttribute('aria-describedby', JOIN_MSG_ID);
@@ -123,7 +125,7 @@ function markJoinInvalid(input, invalid) {
   }
 }
 
-detailEl.addEventListener('submit', (e) => {
+root.addEventListener('submit', (e) => {
   const form = e.target instanceof Element ? e.target.closest('[data-ens-join-form]') : null;
   if (!form || state.kind !== 'ensemble') return;
   e.preventDefault();
@@ -144,10 +146,10 @@ detailEl.addEventListener('submit', (e) => {
 });
 
 /** Saisie corrigée : la marque d'erreur et le message tombent. */
-detailEl.addEventListener('input', (e) => {
+root.addEventListener('input', (e) => {
   const input = e.target instanceof HTMLInputElement && e.target.closest('[data-ens-join-form]') ? e.target : null;
   if (!input || state.kind !== 'ensemble' || !input.hasAttribute('aria-invalid') || !roomHashOfCode(input.value)) return;
   markJoinInvalid(input, false);
-  const msg = input.closest('[data-ens-join-form]').querySelector('[data-ens-join-msg]');
+  const msg = (input.closest('[data-ens-join-form]') as Element).querySelector('[data-ens-join-msg]');
   if (msg) msg.textContent = '';
 });

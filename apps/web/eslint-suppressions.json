@@ -19,11 +19,6 @@
       "count": 8
     }
   },
-  "src/ui/calendarPage.js": {
-    "laststream/no-html-sink": {
-      "count": 4
-    }
-  },
   "src/ui/collections.js": {
     "laststream/no-html-sink": {
       "count": 16
@@ -32,11 +27,6 @@
   "src/ui/ctxmenu.js": {
     "laststream/no-html-sink": {
       "count": 2
-    }
-  },
-  "src/ui/discover.js": {
-    "laststream/no-html-sink": {
-      "count": 4
     }
   },
   "src/ui/downloadBtn.js": {
@@ -92,11 +82,6 @@
   "src/ui/modal.js": {
     "laststream/no-html-sink": {
       "count": 1
-    }
-  },
-  "src/ui/parties.js": {
-    "laststream/no-html-sink": {
-      "count": 4
     }
   },
   "src/ui/partyjoin.js": {
@@ -187,11 +172,6 @@
   "src/ui/socialSidebar.js": {
     "laststream/no-html-sink": {
       "count": 11
-    }
-  },
-  "src/ui/stats.js": {
-    "laststream/no-html-sink": {
-      "count": 2
     }
   },
   "src/ui/tv.js": {

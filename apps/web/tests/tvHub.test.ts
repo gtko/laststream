@@ -12,7 +12,7 @@ let secondPart: (g: { channels: Ch[]; programs: Prog[] }, prime: Array<{ channel
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  ({ nowOnChannels, pickHero, secondPart } = await import('../src/ui/tvHub.js'));
+  ({ nowOnChannels, pickHero, secondPart } = await import('../src/ui/tvHub'));
 });
 
 const ch = (n: number, playId: string | null = 'c' + n): Ch => ({ epgId: 'e' + n, playId, name: 'Chaîne ' + n, logo: '', num: n });

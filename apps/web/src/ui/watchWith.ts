@@ -10,7 +10,7 @@ import { subscribe } from '../data/socialStore';
 import { userStore } from '../data/userStore';
 import { openEveningForm } from './eveningForm';
 import { friendRooms } from './homeSocialRows';
-import { hostFriend } from './parties.js';
+import { hostFriend } from './parties';
 import { sortedFriends } from './partyfriends';
 import { openPartyDialog } from './partylaunch';
 import { openSheet } from './sheet';

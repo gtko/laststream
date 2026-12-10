@@ -40,7 +40,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   ({ parseRoute, route } = await import('../src/ui/router.js'));
   ({ tabbar } = await import('../src/ui/home.js'));
-  ({ showEnsemble, roomHashOfCode } = await import('../src/ui/ensemble.js'));
+  ({ showEnsemble, roomHashOfCode } = await import('../src/ui/ensemble'));
   ({ paintSocialBadges } = await import('../src/ui/socialButton'));
 });
 
