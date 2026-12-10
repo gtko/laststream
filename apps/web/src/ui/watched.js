@@ -2,7 +2,7 @@
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { seasonEpisodes } from './seasons';
 import { newEpisodeCount } from '../data/episodes';
-import { refreshRatingUI, showRatePrompt } from './rate.js';
+import { refreshRatingUI, showRatePrompt } from './rate';
 import { refreshNewBadges } from './tiles.js';
 import { userStore } from '../data/userStore';
 import { notifyHomeChange, setSeriesCompleted } from '../data/homeFilters';

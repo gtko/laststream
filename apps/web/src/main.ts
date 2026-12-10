@@ -69,7 +69,7 @@ import './ui/rows';
 import './ui/ctxmenu.js';
 import './ui/hover.js';
 import './ui/follows';
-import './ui/rate.js';
+import './ui/rate';
 import './ui/vfWatch';
 import './ui/calendar.js';
 import './ui/sources-ui.js';

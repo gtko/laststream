@@ -17,7 +17,7 @@ vi.mock('../src/data/socialStore', () => ({
 vi.mock('../src/ui/dom.js', () => ({ toast: h.toast }));
 
 import { UserApiError } from '../src/data/userApi';
-import { openStatusEditor } from '../src/ui/socialStatusEditor.js';
+import { openStatusEditor } from '../src/ui/socialStatusEditor';
 
 const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms));
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T | null;

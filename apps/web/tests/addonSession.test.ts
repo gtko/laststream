@@ -17,7 +17,7 @@ vi.mock('../src/sources/addonSources', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/sources/addonSources')>();
   return { ...actual, loadAddonSources: vi.fn(actual.loadAddonSources) };
 });
-vi.mock('../src/ui/rate.js', async (importOriginal) => {
+vi.mock('../src/ui/rate', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, showRatePrompt: vi.fn() };
 });
@@ -143,7 +143,7 @@ describe('session : titre d’addon', () => {
 
   it('fin de lecture d’un titre d’addon : aucune demande de note', async () => {
     network();
-    const rate = await import('../src/ui/rate.js');
+    const rate = await import('../src/ui/rate');
     vi.mocked(rate.showRatePrompt).mockClear();
     const { playBest } = await import('../src/player/session.js');
     void playBest(REQUEST({ season: 1, episode: 2 }), null, { force: true, resume: 'none' }).catch(() => undefined);
@@ -158,7 +158,7 @@ describe('session : titre d’addon', () => {
 describe('session : contrôle TMDB (la demande de note reste en place)', () => {
   it('fin de lecture d’un film TMDB : la demande de note part pour « movie:10 »', async () => {
     tmdbNetwork();
-    const rate = await import('../src/ui/rate.js');
+    const rate = await import('../src/ui/rate');
     vi.mocked(rate.showRatePrompt).mockClear();
     const { playBest } = await import('../src/player/session.js');
     void playBest({ ...TMDB_REQUEST }, null, { force: true, resume: 'none' }).catch(() => undefined);

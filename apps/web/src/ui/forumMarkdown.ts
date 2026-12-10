@@ -18,14 +18,14 @@ const INLINE = new RegExp(
   'gu',
 );
 
-function el(tag, cls, text) {
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string | null, text?: string | null): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text != null) e.textContent = text;
   return e;
 }
 
-function link(href, text) {
+function link(href: string, text: string) {
   const a = el('a', 'fm-link', text);
   a.href = href;
   a.target = '_blank';
@@ -34,12 +34,12 @@ function link(href, text) {
 }
 
 /** Ajoute à `parent` le texte `text` mis en forme (récursif pour gras, italique, barré, spoiler). */
-function renderInline(text, parent, depth = 0) {
+function renderInline(text: string, parent: HTMLElement, depth = 0): void {
   if (depth > 4) { parent.append(text); return; }
   let last = 0;
   // Copie locale : l'appel récursif (gras, italique…) ne doit pas déplacer la position de cette boucle.
   const re = new RegExp(INLINE.source, INLINE.flags);
-  let m;
+  let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) parent.append(text.slice(last, m.index));
     const s = m[0];
@@ -68,11 +68,11 @@ function renderInline(text, parent, depth = 0) {
 }
 
 /** Rend `src` (Markdown du forum) dans un nouvel élément `div.fm`. */
-export function renderMarkdown(src) {
+export function renderMarkdown(src: unknown): HTMLDivElement {
   const root = el('div', 'fm');
   const lines = String(src || '').split('\n');
   let i = 0;
-  let para = [];
+  let para: string[] = [];
   const flushPara = () => {
     if (!para.length) return;
     const p = el('p');
@@ -84,7 +84,7 @@ export function renderMarkdown(src) {
     const line = lines[i];
     if (line.startsWith('```')) {
       flushPara();
-      const code = [];
+      const code: string[] = [];
       i++;
       while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
       i++; // fermeture (ou fin du texte)
@@ -96,7 +96,7 @@ export function renderMarkdown(src) {
     const head = /^(#{1,3})\s+(.+)$/.exec(line);
     if (head) {
       flushPara();
-      const hx = el(['h3', 'h4', 'h5'][head[1].length - 1], 'fm-h');
+      const hx = el((['h3', 'h4', 'h5'] as const)[head[1].length - 1], 'fm-h');
       renderInline(head[2], hx);
       root.append(hx);
       i++;
@@ -104,7 +104,7 @@ export function renderMarkdown(src) {
     }
     if (/^>\s?/.test(line)) {
       flushPara();
-      const quoted = [];
+      const quoted: string[] = [];
       while (i < lines.length && /^>\s?/.test(lines[i])) quoted.push(lines[i++].replace(/^>\s?/, ''));
       const bq = el('blockquote', 'fm-quote');
       bq.append(...renderMarkdown(quoted.join('\n')).childNodes);
@@ -134,7 +134,7 @@ export function renderMarkdown(src) {
 }
 
 /** Citation d'un message pour le champ de réponse : « > @Nom#TAG a écrit : » puis le texte cité. */
-export function quoteOf(authorFull, body) {
+export function quoteOf(authorFull: string | null | undefined, body: unknown): string {
   const quoted = String(body || '').split('\n').slice(0, 20).map((l) => '> ' + l).join('\n');
   return t('> **{v}** a écrit :\n{quoted}', { v: (authorFull ? '@' + authorFull : t('Quelqu’un')), quoted }) + '\n\n';
 }

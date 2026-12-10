@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { stopInfinite } from './infinite';
 import { followBtn } from './follows';
-import { ficheRateHTML } from './rate.js';
+import { ficheRateHTML } from './rate';
 import { userStore } from '../data/userStore';
 import { isKidProfile, isServerMode, kidMaxAge } from '../data/auth';
 import { eveningsAvailable } from '../data/eveningsStore';
@@ -20,7 +20,7 @@ import { heroVideoSetup, heroVideoStop } from './heroVideo';
 import { ICON } from './icons';
 import { laterButtonHTML } from './library.js';
 import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn.js';
-import { autoPlayOn, createTrailerPlay } from './trailerPlay.js';
+import { autoPlayOn, createTrailerPlay } from './trailerPlay';
 import { fillProviders } from './providers.js';
 import { movieEndsText, refreshFicheEnds } from './ficheEnds';
 import { applyRestore } from './router.js';

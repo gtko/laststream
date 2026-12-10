@@ -5,7 +5,7 @@
 import '../styles/libraryPage.css';
 import { infiniteList } from './infinite';
 import { applyRestore } from './router.js';
-import { paintTileRatings } from './rate.js';
+import { paintTileRatings } from './rate';
 import { isKidProfile } from '../data/auth';
 import { userStore } from '../data/userStore';
 import { onDataEvent } from '../data/events';

@@ -2,7 +2,7 @@
    bande-annonce »). Ni le héros de l'accueil ni la carte au survol n'utilisent ce module. */
 import { isKidProfile } from '../data/auth';
 import { getTrailerAutoplay } from '../data/prefs';
-import { prefetchSources } from '../sources/load';
+import { prefetchSources, type SourceRequest } from '../sources/load';
 import { isPlayerOpen, playBest } from '../player/sessionLoader';
 import { detailEl, modal } from './dom.js';
 import { watchPlayback } from './playback';
@@ -27,18 +27,19 @@ export const autoPlayOn = () => getTrailerAutoplay(isKidProfile());
  * qui ouvre le lecteur ; `alive()` : la fiche affichée est toujours celle-ci.
  * start() à l'affichage de la fiche, attach(iframe) quand la bande-annonce est montée, stop() au départ de la fiche.
  */
-export function createTrailerPlay({ request, opener, alive }) {
-  let timer = 0;
+export function createTrailerPlay({ request, opener, alive }: { request: SourceRequest; opener: Element | null; alive: () => boolean }) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let cancelled = false;
   let done = false;
   let startY = 0;
   let listening = false;
-  let unwatch = null;
-  let iframe = null;
-  let countdown = null;
+  let unwatch: (() => void) | null = null;
+  let iframe: HTMLIFrameElement | null = null;
+  let countdown: HTMLElement | null = null;
+  const root = detailEl as HTMLElement;
 
   // Pas de lancement si la fiche a changé, si un lecteur ou un mini-lecteur est ouvert, ou si une fenêtre est affichée.
-  const canRun = () => alive() && !isPlayerOpen() && modal.hidden;
+  const canRun = () => alive() && !isPlayerOpen() && (modal as HTMLElement).hidden;
 
   const onInteract = () => cancel();
   const onScroll = () => { if (Math.abs(window.scrollY - startY) > SCROLL_TOLERANCE_PX) cancel(); };
@@ -62,27 +63,28 @@ export function createTrailerPlay({ request, opener, alive }) {
     if (cancelled || done) return;
     cancelled = true;
     clearTimeout(timer);
-    timer = 0;
+    timer = undefined;
     unlisten();
     hideCountdown();
   }
 
   const prefetch = () => {
-    timer = 0;
+    timer = undefined;
     if (cancelled || done || document.hidden || !canRun()) return;
     prefetchSources(request); // recherche seule : aucun déblocage de lien avant le démarrage
   };
 
-  const showCountdown = (left) => {
+  const showCountdown = (left: number) => {
     if (!countdown) {
-      countdown = document.createElement('div');
-      countdown.className = 'f-next-up';
-      countdown.setAttribute('role', 'status');
-      countdown.innerHTML = '<span class="f-next-txt"></span><button type="button" class="btn btn-ghost btn-sm" data-autocancel>' + t('Annuler') + '</button>';
-      countdown.querySelector('[data-autocancel]').addEventListener('click', cancel);
-      (detailEl.querySelector('.f-first') || detailEl).appendChild(countdown);
+      const box = document.createElement('div');
+      countdown = box;
+      box.className = 'f-next-up';
+      box.setAttribute('role', 'status');
+      box.innerHTML = '<span class="f-next-txt"></span><button type="button" class="btn btn-ghost btn-sm" data-autocancel>' + t('Annuler') + '</button>';
+      (box.querySelector('[data-autocancel]') as HTMLElement).addEventListener('click', cancel);
+      (root.querySelector('.f-first') || root).appendChild(box);
     }
-    countdown.querySelector('.f-next-txt').textContent = t('Lecture dans {left} s', { left });
+    (countdown.querySelector('.f-next-txt') as HTMLElement).textContent = t('Lecture dans {left} s', { left });
   };
 
   const handoff = () => {
@@ -90,18 +92,18 @@ export function createTrailerPlay({ request, opener, alive }) {
     if (!canRun()) { stop(); return; }
     done = true;
     clearTimeout(timer);
-    timer = 0;
+    timer = undefined;
     unlisten();
     hideCountdown();
-    detailEl.classList.add('is-handoff');
+    root.classList.add('is-handoff');
     setTimeout(() => {
-      const end = () => detailEl.classList.remove('is-handoff');
+      const end = () => root.classList.remove('is-handoff');
       if (!alive()) { end(); return; }
       Promise.resolve(playBest(request, opener, { resume: 'auto' })).then(end, end);
     }, HANDOFF_MS);
   };
 
-  const onInfo = (info) => {
+  const onInfo = (info: { playerState: number; duration?: number; currentTime?: number }) => {
     if (done) return;
     if (info.playerState === 0) {
       if (cancelled) {
@@ -121,7 +123,7 @@ export function createTrailerPlay({ request, opener, alive }) {
     cancelled = true;
     done = true;
     clearTimeout(timer);
-    timer = 0;
+    timer = undefined;
     unlisten();
     hideCountdown();
     if (unwatch) { unwatch(); unwatch = null; }
@@ -134,7 +136,7 @@ export function createTrailerPlay({ request, opener, alive }) {
       listen();
       timer = setTimeout(prefetch, PREFETCH_MS);
     },
-    attach(el) {
+    attach(el: HTMLIFrameElement) {
       if (unwatch) unwatch();
       iframe = el;
       unwatch = watchPlayback(el, onInfo);

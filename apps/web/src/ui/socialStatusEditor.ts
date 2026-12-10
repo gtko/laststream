@@ -10,14 +10,14 @@ import { t, intlLocale } from '../i18n';
 
 const FOCUSABLE = 'input:not([disabled]), button:not([disabled])';
 
-function h(tag, attrs = {}, ...kids) {
+function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, unknown> = {}, ...kids: (Node | string | null | undefined)[]): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (v === undefined || v === null || v === false) continue;
-    if (k === 'class') el.className = v;
-    else if (k === 'text') el.textContent = v;
-    else if (k === 'on') for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
-    else el.setAttribute(k, v === true ? '' : v);
+    if (k === 'class') el.className = String(v);
+    else if (k === 'text') el.textContent = String(v);
+    else if (k === 'on') for (const [ev, fn] of Object.entries(v as Record<string, EventListener>)) el.addEventListener(ev, fn);
+    else el.setAttribute(k, v === true ? '' : String(v));
   }
   for (const kid of kids) if (kid) el.append(kid);
   return el;
@@ -27,17 +27,17 @@ function h(tag, attrs = {}, ...kids) {
  * Ouvre l'éditeur dans `host` (la sidebar : le fond s'étend sur elle, comme les dialogues de la fiche ami) et renvoie une
  * fonction de fermeture. Le focus part dans le champ de texte et revient sur `opener` à la fermeture.
  */
-export function openStatusEditor(host, opener = document.activeElement) {
+export function openStatusEditor(host: Element, opener: Element | null = document.activeElement): () => void {
   host.querySelector('.ss-se-bk')?.remove();
 
   /** `expiry` vaut 'keep' (échéance déjà posée, conservée), '4h', 'tonight' ou 'never' : même convention que l'écran Profil. */
-  const d = { emoji: '', statusText: '', expiry: 'never', expiresAt: undefined };
+  const d: { emoji: string; statusText: string; expiry: string; expiresAt: number | string | undefined } = { emoji: '', statusText: '', expiry: 'never', expiresAt: undefined };
   let hadStatus = false;
   let touched = false;
   let busy = false;
   let emojiOpen = false;
 
-  const fillFrom = (profile) => {
+  const fillFrom = (profile: { customStatus?: { emoji?: string; text?: string; expiresAt?: number | string } | null } | null | undefined) => {
     const cs = (profile && profile.customStatus) || {};
     const live = customStatusText(cs) !== '';
     hadStatus = live;
@@ -71,9 +71,9 @@ export function openStatusEditor(host, opener = document.activeElement) {
   const okBtn = h('button', { type: 'submit', class: 'ss-btn2 ss-pri', text: t('Enregistrer') });
   const cancelBtn = h('button', { type: 'button', class: 'ss-btn2 ss-sec', text: t('Annuler'), on: { click: () => close() } });
 
-  const showError = (msg) => { err.textContent = msg; err.hidden = !msg; };
+  const showError = (msg: string) => { err.textContent = msg; err.hidden = !msg; };
 
-  function setEmojiOpen(on) {
+  function setEmojiOpen(on: boolean) {
     emojiOpen = on;
     paint();
     if (on) emojiPop.querySelector('button')?.focus({ preventScroll: true });
@@ -92,10 +92,10 @@ export function openStatusEditor(host, opener = document.activeElement) {
       chips[i].setAttribute('aria-pressed', String(d.expiry === v));
     });
     keepHint.hidden = !(d.expiry === 'keep' && d.expiresAt);
-    if (!keepHint.hidden) keepHint.textContent = t('Efface le {v}', { v: new Date(d.expiresAt).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) });
+    if (!keepHint.hidden) keepHint.textContent = t('Efface le {v}', { v: new Date(d.expiresAt as number | string).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) });
   }
 
-  function pick(e) {
+  function pick(e: string) {
     d.emoji = e;
     emojiOpen = false;
     touched = true;
@@ -124,7 +124,7 @@ export function openStatusEditor(host, opener = document.activeElement) {
     }
   }
 
-  const form = h('form', { class: 'ss-dlg ss-se', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ss-se-t', novalidate: true, on: { submit: (e) => { e.preventDefault(); save(); } } },
+  const form = h('form', { class: 'ss-dlg ss-se', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ss-se-t', novalidate: true, on: { submit: (e: Event) => { e.preventDefault(); save(); } } },
     h('h3', { class: 'ss-dlg-t', id: 'ss-se-t', text: t('Mon statut') }),
     h('div', { class: 'ss-se-field' },
       h('label', { class: 'ss-se-lb', for: 'ss-se-text', text: t('Statut personnalisé') }),
@@ -134,14 +134,14 @@ export function openStatusEditor(host, opener = document.activeElement) {
     err,
     h('div', { class: 'ss-dlg-acts' }, clearBtn, h('span', { class: 'ss-se-sp' }), cancelBtn, okBtn));
 
-  const bk = h('div', { class: 'ss-dlg-bk ss-se-bk', on: { click: (e) => { if (e.target === bk) close(); } } }, form);
+  const bk = h('div', { class: 'ss-dlg-bk ss-se-bk', on: { click: (e: Event) => { if (e.target === bk) close(); } } }, form);
   bk.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
       if (emojiOpen) { emojiOpen = false; paint(); emojiBtn.focus({ preventScroll: true }); } else close();
     } else if (e.key === 'Tab') {
-      const items = Array.from(form.querySelectorAll(FOCUSABLE)).filter((el) => !el.closest('[hidden]') && !el.hidden);
+      const items = Array.from(form.querySelectorAll<HTMLInputElement | HTMLButtonElement>(FOCUSABLE)).filter((el) => !el.closest('[hidden]') && !el.hidden);
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];
@@ -152,7 +152,7 @@ export function openStatusEditor(host, opener = document.activeElement) {
 
   function close() {
     bk.remove();
-    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    if (opener && opener.isConnected) (opener as HTMLElement).focus({ preventScroll: true });
   }
 
   paint();
