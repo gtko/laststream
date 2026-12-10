@@ -23,10 +23,10 @@ vi.mock('../src/ui/socialButton', () => ({ socialAvailable: () => true }));
 
 import * as store from '../src/data/socialStore';
 import * as api from '../src/data/socialV3Api';
-import { qrMatrix, rsRemainder, formatBits } from '../src/ui/qrcode.js';
-import * as M from '../src/ui/shareModel.js';
+import { qrMatrix, rsRemainder, formatBits } from '../src/ui/qrcode';
+import * as M from '../src/ui/shareModel';
 import { openShareDialog, closeShareDialog, configureShareDialog } from '../src/ui/shareDialog.js';
-import { messageText } from '../src/ui/socialConvModel.js';
+import { messageText } from '../src/ui/socialConvModel';
 import { registerSocialHook } from '../src/ui/socialHooks.js';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));

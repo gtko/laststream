@@ -6,7 +6,7 @@ import { auth, canAdmin, isServerMode, refreshRemote } from '../data/auth';
 import { getSyncState, pollDevice, runSync, setSyncOptions, startDevice, unlinkSync } from '../data/syncApi';
 import { confirmDialog } from './admin-dialog.js';
 import { detailEl, toast } from './dom.js';
-import { qrSvg } from './qrcode.js';
+import { qrSvg } from './qrcode';
 import { card } from './settings-ui.js';
 import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';

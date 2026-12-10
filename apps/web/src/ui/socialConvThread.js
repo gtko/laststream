@@ -9,11 +9,11 @@ import { posterPathOf } from '../data/serverUserStore';
 import { inviteToParty, openPartyLobby, openShareDialog } from './socialHooks.js';
 import { groupErrorMessage, reactionErrorMessage, sendErrorMessage } from './socialChat.js';
 import { openDialog } from './socialConvDialog';
-import { SVG, avatarEl, h, iconBtn, messageRow } from './socialConvDom.js';
+import { SVG, avatarEl, h, iconBtn, messageRow } from './socialConvDom';
 import {
   EMOJI_TABS, GROUP_MEMBERS_MAX, GROUP_NAME_MAX, POLL_OPTIONS_MAX, POLL_OPTIONS_MIN, POLL_OPTION_MAX, POLL_QUESTION_MAX, authorName, convInfo, loadRecentEmojis,
   messageText, personName, pushRecentEmoji, timeline, typingText, watchingLine,
-} from './socialConvModel.js';
+} from './socialConvModel';
 import { t as tr, intlLocale } from '../i18n';
 
 const PAGE = 30;

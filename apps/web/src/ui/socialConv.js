@@ -8,8 +8,8 @@ import { registerSocialHook } from './socialHooks.js';
 import { socialAvailable } from './socialButton';
 import { renderConversationList } from './socialConvList';
 import { createThread } from './socialConvThread.js';
-import { avatarEl, h, iconBtn, SVG } from './socialConvDom.js';
-import { MAX_TABS, MOBILE_MAX, convInfo, loadWinState, normalizeConv, saveWinState, setActiveConv } from './socialConvModel.js';
+import { avatarEl, h, iconBtn, SVG } from './socialConvDom';
+import { MAX_TABS, MOBILE_MAX, convInfo, loadWinState, normalizeConv, saveWinState, setActiveConv } from './socialConvModel';
 import { t } from '../i18n';
 
 let deps = { launch: () => undefined, toast: () => undefined };

@@ -5,8 +5,8 @@ import { auth } from '../src/data/auth';
 import { saveProfileToken, setSession } from '../src/data/session';
 import * as v3 from '../src/data/socialV3Api';
 import { groupErrorMessage, joinErrorMessage, reactionErrorMessage, reportErrorMessage } from '../src/ui/socialChat.js';
-import { convInfo, hasPresence, personName } from '../src/ui/socialConvModel.js';
-import { linkRow, linksErrorText } from '../src/ui/shareModel.js';
+import { convInfo, hasPresence, personName, type DmConvInfo, type GroupConvInfo } from '../src/ui/socialConvModel';
+import { linkRow, linksErrorText } from '../src/ui/shareModel';
 import { UserApiError } from '../src/data/userApi';
 
 const FUTURE = new Date(Date.now() + 3_600_000).toISOString();
@@ -79,16 +79,16 @@ const state = (ownerPid?: string) => ({
 
 describe('propriétaire et présence', () => {
   it('seul le propriétaire est marqué owner ; sans ownerPid, personne', () => {
-    expect(convInfo('g:1', state('me'))!.owner).toBe(true);
-    expect(convInfo('g:1', state('p1'))!.owner).toBe(false);
-    expect(convInfo('g:1', state())!.owner).toBe(false);
+    expect((convInfo('g:1', state('me')) as GroupConvInfo).owner).toBe(true);
+    expect((convInfo('g:1', state('p1')) as GroupConvInfo).owner).toBe(false);
+    expect((convInfo('g:1', state()) as GroupConvInfo).owner).toBe(false);
   });
   it('présence : seulement pour un ami ou le foyer', () => {
     const s = state('p1');
     expect(hasPresence('p1', s)).toBe(true);
     expect(hasPresence('x7', s)).toBe(false);
-    expect(convInfo('dm:p1', s)!.known).toBe(true);
-    expect(convInfo('dm:z9', s)!.known).toBe(false);
+    expect((convInfo('dm:p1', s) as DmConvInfo).known).toBe(true);
+    expect((convInfo('dm:z9', s) as DmConvInfo).known).toBe(false);
     expect(personName('x7', s)).toBe('Inconnu');
     expect(personName('nope', s)).toBe('Quelqu’un');
   });

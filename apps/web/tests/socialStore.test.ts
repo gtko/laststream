@@ -7,7 +7,7 @@ import {
   sendMessage, sendRequest, setMyAvatar, myAvatar, setStatus, start, stop, subscribe, WATCHING_IDLE_MS, type SocialState,
 } from '../src/data/socialStore';
 import { setUserStore } from '../src/data/userStore';
-import { convInfo } from '../src/ui/socialConvModel.js';
+import { convInfo } from '../src/ui/socialConvModel';
 import type { FriendRequest, FriendView, Handle, Message, Note, SocialMe } from '../src/data/socialV2Api';
 
 const H = (name: string, tag: string): Handle => ({ name, tag, full: `${name}#${tag}` });

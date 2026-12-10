@@ -12,7 +12,7 @@
   "src/player/sessionActions.ts"
  ],
  "(en pause)": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "(essayé : {v})": [
   "src/data/imdbResolve.ts"
@@ -56,7 +56,7 @@
   "src/ui/settings.js"
  ],
  "+ Ma liste": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "+ Nouvelle": [
   "src/ui/shareDialog.js"
@@ -103,7 +103,7 @@
   "src/ui/subscribe-ui.js"
  ],
  ", la tienne": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  ", mais sans ressource « stream »": [
   "src/ui/addonConfig.ts"
@@ -125,7 +125,7 @@
   "src/ui/continue.ts"
  ],
  ", ton choix": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  ", verrouillé": [
   "src/ui/auth-ui.js"
@@ -953,7 +953,7 @@
   "src/ui/library.ts"
  ],
  "Ajouter à ma liste :": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Ajouter à une liste": [
   "src/ui/shareDialog.js"
@@ -1573,7 +1573,7 @@
   "src/ui/forum.js"
  ],
  "Aucun message": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Aucun message pour l’instant.": [
   "src/ui/partylobby.js",
@@ -1961,7 +1961,7 @@
   "src/ui/channels/upcoming.ts"
  ],
  "Aujourd’hui · {ms}": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Aussi envoyer à {name} en message": [
   "src/player/notesView.ts"
@@ -2646,7 +2646,7 @@
   "src/ui/channels/page.js"
  ],
  "Ce lien n’existe déjà plus.": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "Ce lien n’existe pas ou n’est plus valide.": [
   "src/ui/publicTitle.js"
@@ -3555,7 +3555,7 @@
   "src/ui/admin/platform.js"
  ],
  "Ciné": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Cinéma": [
   "src/data/tvChannelList.ts",
@@ -4483,7 +4483,7 @@
   "src/ui/admin/users.js"
  ],
  "Créé le {createdAt}": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "Créée le {createdAt} · dernière activité": [
   "src/ui/admin/account-drawer.js"
@@ -4586,7 +4586,7 @@
   "src/ui/friendLibrary.js"
  ],
  "Dans ma liste :": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Dans moins d’une minute": [
   "src/ui/shows.js"
@@ -5843,7 +5843,7 @@
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
   "src/ui/shareDialog.js",
-  "src/ui/shareModel.js",
+  "src/ui/shareModel.ts",
   "src/ui/socialChat.js",
   "src/ui/socialConvThread.js"
  ],
@@ -5854,7 +5854,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Envoyer l’extrait": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "Envoyer un billet": [
   "src/ui/ensembleSide.js"
@@ -6872,7 +6872,7 @@
   "src/ui/stats.js"
  ],
  "Hier": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Histoire": [
   "src/data/homeFilters.ts",
@@ -7014,7 +7014,7 @@
   "src/ui/admin/community.ts"
  ],
  "Il en reste {n}.": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "Il est lu ici, sans aucun envoi réseau.": [
   "src/ui/migration.js"
@@ -7041,7 +7041,7 @@
   "src/player/sessionActions.ts"
  ],
  "Il ne t’en reste plus.": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "Il n’en reste qu’un : c’est lui.": [
   "src/ui/pickSwipe.js"
@@ -7260,7 +7260,7 @@
   "src/ui/ctxmenu.js"
  ],
  "Impossible de révoquer le lien pour le moment.": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "Impossible de trouver cette chaîne pour le moment. Réessaie dans un instant.": [
   "src/ui/channels/page.js"
@@ -7427,7 +7427,7 @@
   "src/ui/person.js"
  ],
  "Installation : valide l’écran Android qui s’ouvre.": [
-  "src/ui/update-banner.js"
+  "src/ui/update-banner.ts"
  ],
  "Installe l’app Android : elle lit tous les formats.": [
   "src/player/appDownload.ts"
@@ -7437,7 +7437,7 @@
  ],
  "Installer": [
   "src/data/appUpdate.ts",
-  "src/ui/update-banner.js"
+  "src/ui/update-banner.ts"
  ],
  "Insérer {em}": [
   "src/ui/socialConvThread.js"
@@ -7527,7 +7527,7 @@
   "src/ui/shareDialog.js"
  ],
  "Invitation à une watch party": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Invitations": [
   "src/ui/admin/account-drawer.js",
@@ -7880,7 +7880,7 @@
   "src/ui/feedback.js"
  ],
  "La lecture sera interrompue (ta position est sauvegardée). Mettre à jour maintenant ?": [
-  "src/ui/update-banner.js"
+  "src/ui/update-banner.ts"
  ],
  "La liaison avec l’hôte a été coupée.": [
   "src/party/join.ts"
@@ -7909,7 +7909,7 @@
   "src/ui/admin/platform.js"
  ],
  "La nouvelle app Laststream est prête": [
-  "src/ui/update-banner.js"
+  "src/ui/update-banner.ts"
  ],
  "La page Plex s’ouvre : connecte-toi et autorise Laststream.": [
   "src/ui/migration.js"
@@ -9062,7 +9062,7 @@
  ],
  "Lien": [
   "src/ui/forum.js",
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "Lien M3U": [
   "src/ui/tv.js"
@@ -9251,7 +9251,7 @@
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.js",
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Lire aussi la liste de mes addons (étape séparée, facultative)": [
   "src/ui/migration.js"
@@ -9312,7 +9312,7 @@
   "src/ui/downloads.js"
  ],
  "Lire {title}": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Lire à {time}": [
   "src/ui/search.js"
@@ -9489,7 +9489,7 @@
   "src/mediaServers/ftp.ts"
  ],
  "L’app se ferme et l’installeur s’ouvre : suis ses étapes, ta connexion est conservée.": [
-  "src/ui/update-banner.js"
+  "src/ui/update-banner.ts"
  ],
  "L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.": [
   "src/ui/settings.js"
@@ -9529,7 +9529,7 @@
   "src/ui/migration.js"
  ],
  "L’interface sera rechargée sur la même page.": [
-  "src/ui/update-banner.js"
+  "src/ui/update-banner.ts"
  ],
  "L’invitation ne sert qu’une fois : {name} devient ton ami automatiquement.": [
   "src/ui/publicTitle.js"
@@ -9927,7 +9927,7 @@
   "src/ui/socialProfile.js"
  ],
  "Message d’origine indisponible": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Message introuvable.": [
   "src/party/protocol.ts"
@@ -10044,7 +10044,7 @@
   "src/ui/scenes.ts"
  ],
  "Mettre à jour": [
-  "src/ui/update-banner.js"
+  "src/ui/update-banner.ts"
  ],
  "Mettre à jour automatiquement quand l’app est inactive": [
   "src/ui/settings.js"
@@ -10917,7 +10917,7 @@
   "src/ui/homeRowMenu.ts"
  ],
  "Options du sondage": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Options du vote": [
   "src/ui/partylobby.js"
@@ -10995,7 +10995,7 @@
  ],
  "Ouvrir ce passage dans le lecteur": [
   "src/ui/socialChat.js",
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Ouvrir dans Laststream": [
   "src/ui/publicTitle.js"
@@ -11727,7 +11727,7 @@
  ],
  "Plus tard": [
   "src/ui/rate.ts",
-  "src/ui/update-banner.js"
+  "src/ui/update-banner.ts"
  ],
  "Pluto TV": [
   "src/ui/services.js"
@@ -12254,7 +12254,7 @@
   "src/ui/remoteDialog.js"
  ],
  "QR code du lien": [
-  "src/ui/qrcode.js"
+  "src/ui/qrcode.ts"
  ],
  "QR code du lien vers": [
   "src/ui/shareDialog.js"
@@ -12314,7 +12314,7 @@
   "src/ui/forumMarkdown.ts",
   "src/ui/socialChat.js",
   "src/ui/socialConvList.ts",
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Quelqu’un l’a fermée ou en a lancé une autre.": [
   "src/ui/pickSwipe.js"
@@ -12678,10 +12678,10 @@
  "Recommandé": [
   "src/sources/rank.ts",
   "src/ui/downloadBtn.js",
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Recommandé de {pos} à {end}": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "Recommandé pour toi par l’IA": [
   "src/data/homeLayout.ts",
@@ -12692,7 +12692,7 @@
   "src/ui/recs-ui.js"
  ],
  "Recommandé à partir de {pos}": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "Recommandée": [
   "src/ui/settings-downloads.ts"
@@ -12763,7 +12763,7 @@
   "src/ui/watchWith.js"
  ],
  "Regarde {v}{ep} · {pos}": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Regardent en ce moment<em>{length}</em>": [
   "src/ui/parties.js"
@@ -12817,7 +12817,7 @@
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
   "src/ui/pick.js",
-  "src/ui/socialConvDom.js",
+  "src/ui/socialConvDom.ts",
   "src/ui/socialSidebar.js",
   "src/ui/watchWith.js"
  ],
@@ -13409,7 +13409,7 @@
   "src/ui/socialChat.js"
  ],
  "Réaction {emoji}, {count}": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Réaction {e}": [
   "src/ui/partypanel.js"
@@ -13420,7 +13420,7 @@
  "Réactions": [
   "src/ui/guestchat.js",
   "src/ui/partypanel.js",
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Réactions rapides": [
   "src/player/notesView.ts",
@@ -13462,13 +13462,13 @@
  ],
  "Réagir": [
   "src/ui/forum.js",
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Réagir : {name}": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Réagir au message": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Réagir avec": [
   "src/player/notesView.ts"
@@ -13536,7 +13536,7 @@
  "Récents": [
   "src/ui/avatar-studio.js",
   "src/ui/collections.js",
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Réduction indisponible ici": [
   "src/player/sessionActions.ts"
@@ -13674,7 +13674,7 @@
  ],
  "Répondre": [
   "src/ui/forum.js",
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Répondre par un emoji : {label}": [
   "src/player/messageBubble.ts"
@@ -14303,7 +14303,7 @@
   "src/ui/forum.js",
   "src/ui/publicTitle.js",
   "src/ui/shareDialog.js",
-  "src/ui/shareModel.js",
+  "src/ui/shareModel.ts",
   "src/ui/sharedList.js",
   "src/ui/socialChat.js",
   "src/ui/socialFmt.ts"
@@ -14549,17 +14549,17 @@
   "src/player/webaudio/policy.ts"
  ],
  "Sondage": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Sondage : {question}": [
   "src/ui/socialConvList.ts",
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Sondage terminé ·": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Sondage · {question}": [
-  "src/ui/socialConvDom.js",
+  "src/ui/socialConvDom.ts",
   "src/ui/socialConvList.ts"
  ],
  "Sons de notification": [
@@ -15575,7 +15575,7 @@
   "src/data/homeLayout.ts"
  ],
  "Tes liens ne peuvent pas s’afficher pour le moment.": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "Tes meilleures séances commencent quand tout le monde dort.": [
   "src/data/retro.ts"
@@ -15634,7 +15634,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Texte trop long pour le QR code": [
-  "src/ui/qrcode.js"
+  "src/ui/qrcode.ts"
  ],
  "The Visual Team": [
   "src/data/avatars.ts"
@@ -15776,15 +15776,15 @@
  "Toi": [
   "src/ui/referral-join.js",
   "src/ui/sharedList.js",
-  "src/ui/socialConvDom.js",
-  "src/ui/socialConvModel.js",
+  "src/ui/socialConvDom.ts",
+  "src/ui/socialConvModel.ts",
   "src/ui/taste.js"
  ],
  "Toi : {text}": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Toi, {text}": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Ton NAS, ta box ou ton serveur, en WebDAV, FTP ou SMB.": [
   "src/ui/sourceCatalog.ts"
@@ -16231,7 +16231,7 @@
   "src/ui/socialChat.js"
  ],
  "Trop de demandes d’un coup : réessaie dans une minute.": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "Trop de demandes en peu de temps : réessaie dans quelques minutes.": [
   "src/ui/household.js"
@@ -16489,7 +16489,7 @@
   "src/ui/forum.js"
  ],
  "Tu recommandes": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "Tu suis déjà {n} chaînes, le maximum.": [
   "src/ui/channels/discover.ts",
@@ -16609,10 +16609,10 @@
  "Téléchargement…": [
   "src/downloads/viewModel.ts",
   "src/downloads/webSave.ts",
-  "src/ui/update-banner.js"
+  "src/ui/update-banner.ts"
  ],
  "Téléchargement… {p} %": [
-  "src/ui/update-banner.js"
+  "src/ui/update-banner.ts"
  ],
  "Télécharger": [
   "src/downloads/viewModel.ts",
@@ -16729,7 +16729,7 @@
   "src/ui/socialProfile.js"
  ],
  "Un ancien membre": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Un autre": [
   "src/ui/pickTonight.ts"
@@ -16873,7 +16873,7 @@
   "src/player/notesView.ts"
  ],
  "Une nouvelle version est disponible": [
-  "src/ui/update-banner.js"
+  "src/ui/update-banner.ts"
  ],
  "Une page Plex s’ouvre dans ton navigateur.": [
   "src/ui/settings-media.js"
@@ -17126,7 +17126,7 @@
  ],
  "Visages": [
   "src/player/whoView.ts",
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Visibilité": [
   "src/ui/admin/community.ts"
@@ -17349,10 +17349,10 @@
   "src/ui/partylaunch.ts",
   "src/ui/partypanel.js",
   "src/ui/shareDialog.js",
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Watch party : {title}": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "Watch party indisponible pour ce titre": [
   "src/ui/ctxmenu.js"
@@ -17446,7 +17446,7 @@
   "src/ui/socialActivity.ts"
  ],
  "a lancé un": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "a mis en favori": [
   "src/ui/socialActivity.ts"
@@ -17458,10 +17458,10 @@
   "src/ui/forum.js"
  ],
  "a partagé :": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "a partagé un moment :": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "a posé une note sur": [
   "src/ui/socialActivity.ts"
@@ -17663,7 +17663,7 @@
  "cœur": [
   "src/player/messageBubble.ts",
   "src/player/notesView.ts",
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "dans 4 h": [
   "src/ui/socialProfileModel.ts"
@@ -17673,7 +17673,7 @@
   "src/player/whoView.ts"
  ],
  "dans un titre": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "dans {hrs} h": [
   "src/ui/forum.js"
@@ -17703,8 +17703,8 @@
   "src/ui/libshare.ts"
  ],
  "de {pos} à {end}": [
-  "src/ui/socialConvDom.js",
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvDom.ts",
+  "src/ui/socialConvModel.ts"
  ],
  "demande envoyée": [
   "src/ui/socialSidebar.js"
@@ -17850,12 +17850,12 @@
   "src/ui/invites.js"
  ],
  "expire le {expiresAt}": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "expiré": [
   "src/ui/household.js",
   "src/ui/invites.js",
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "fiche TMDB indisponible": [
   "src/ui/stats.js"
@@ -18430,30 +18430,30 @@
   "src/player/race.ts"
  ],
  "tu as invité à une watch party": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "tu as lancé un": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "tu as partagé :": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "tu as partagé un moment :": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "t’invite à une watch party": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "un ancien membre": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "un moment": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "un titre": [
   "src/ui/socialActivity.ts",
   "src/ui/socialChat.js",
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "une autre application": [
   "src/player/externalScreen.ts"
@@ -18672,7 +18672,7 @@
   "src/ui/profile-editor.js"
  ],
  "{label}, {votes} vote": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "{left} min": [
   "src/ui/continue.ts",
@@ -19126,10 +19126,10 @@
   "src/sources/picker.ts"
  ],
  "{send} à {v} et {v2}": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "{send} à {v}, {v2} et {rest} autre": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "{start} – {stop} · {v} min": [
   "src/ui/tv.js"
@@ -19156,13 +19156,13 @@
   "src/player/ui.ts"
  ],
  "{title} de {pos} à {end} sur Laststream": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "{title} est dans ta liste.": [
   "src/ui/socialConvThread.js"
  ],
  "{title} sur Laststream": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "{title} {ep} est sorti en {v} ({tag})": [
   "src/ui/vfWatch.ts"
@@ -19179,13 +19179,13 @@
   "src/ui/registry.js"
  ],
  "{title} · ouvrir": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "{title} · {max} s maximum": [
   "src/player/clipView.ts"
  ],
  "{title} à {pos} sur Laststream": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "{title}, coup de cœur de {name}": [
   "src/ui/homeSocialRows.js"
@@ -19253,7 +19253,7 @@
   "src/ui/socialChat.js"
  ],
  "{v} et {v2} écrivent…": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "{v} indisponible → {v2}": [
   "src/player/sessionUi.ts"
@@ -19280,16 +19280,16 @@
   "src/ui/partyCreate.js"
  ],
  "{v} écrit…": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "{v}, disponible sur {name}": [
   "src/ui/tiles.js"
  ],
  "{v}, {v2} et {v3} autre{v4} écrivent…": [
-  "src/ui/socialConvModel.js"
+  "src/ui/socialConvModel.ts"
  ],
  "{who} te recommande": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "{who}on rembobine ton année ?": [
   "src/ui/retro.js"
@@ -19379,7 +19379,7 @@
   "src/ui/referral-join.js"
  ],
  "· de {pos} à {end}": [
-  "src/ui/shareModel.js"
+  "src/ui/shareModel.ts"
  ],
  "· déjà en ligne ?": [
   "src/ui/ficheSections.js"
@@ -19891,7 +19891,7 @@
   "src/ui/pickDuel.js"
  ],
  "✓ Dans ma liste": [
-  "src/ui/socialConvDom.js"
+  "src/ui/socialConvDom.ts"
  ],
  "🐞 Signalé depuis l’app par {reporters}": [
   "src/ui/forum.js"

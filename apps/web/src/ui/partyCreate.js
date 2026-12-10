@@ -7,7 +7,7 @@ import { tmdb } from '../data/lt';
 import { partyVisibilityChoices } from '../party/bridge';
 import { safeTmdbImage } from './safeImg';
 import { sortedFriends } from './partyfriends';
-import { h } from './socialConvDom.js';
+import { h } from './socialConvDom';
 import { openDialog } from './socialConvDialog';
 import { nameOf } from './socialFmt';
 import { t as tr } from '../i18n';
