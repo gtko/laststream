@@ -12,7 +12,7 @@ import { posthogSettings } from '../../flags/flags.js';
  */
 
 /** Événements que le serveur constate lui-même. */
-export const SERVER_EVENTS = ['compte_cree', 'connecte', 'profil_cree', 'membre_ajoute', 'membre_rejoint'] as const;
+const SERVER_EVENTS = ['compte_cree', 'connecte', 'profil_cree', 'membre_ajoute', 'membre_rejoint'] as const;
 /** Événements que l'app signale (route POST /user/onboarding/event). */
 export const APP_EVENTS = [
   'guide_affiche',
@@ -30,7 +30,7 @@ export const APP_EVENTS = [
 export type OnboardingEvent = (typeof SERVER_EVENTS)[number] | (typeof APP_EVENTS)[number];
 
 /** Préfixe des événements dans PostHog (entonnoir « Onboarding »). */
-export const EVENT_PREFIX = 'onboarding_';
+const EVENT_PREFIX = 'onboarding_';
 const TIMEOUT_MS = 2_500;
 
 /** Identifiant pseudonyme et stable d'un compte pour PostHog (32 caractères hexadécimaux). */
