@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.200 – 2026-12-10
+
+- refactor(web): migration TypeScript ui/ lot 34 (page invitée des watch parties) (#284) — @gtko
+- refactor(web): migration TypeScript ui/ lots 31 à 33 (notes d'amis, accueil éditorial, Ma liste, collections) (#283) — @gtko
+- refactor(web): migration TypeScript ui/ lots 28 à 30 (ensemble, calendrier, salons, espace TV) (#282) — @gtko
+- refactor(web): migration TypeScript ui/ lot 27 (stats, discover) (#281) — @gtko
+- Migration TypeScript de ui/, lots 25 et 26 (10 modules) (#280) — @gtko
+- Migration TypeScript de ui/, lots 22 à 24 (8 modules) (#279) — @gtko
+
 ## v1.0.199 – 2026-12-10
 
 - Migration TypeScript de ui/, lots 20 et 21 : socialChat, admin-palette, referral-join (#278) — @gtko
