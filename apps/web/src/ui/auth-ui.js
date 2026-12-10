@@ -298,8 +298,7 @@ function setMode(next) {
 function setBusy(form, on) {
   form.setAttribute('aria-busy', String(on));
   form.querySelectorAll('input').forEach((i) => { i.readOnly = on; });
-  const alt = el().querySelector('.auth-btn-alt');
-  if (alt) alt.disabled = on;
+  el().querySelectorAll('.auth-btn-alt').forEach((alt) => { if (alt instanceof HTMLButtonElement) alt.disabled = on; });
   const btn = form.querySelector('[data-auth-submit]');
   if (!btn) return;
   btn.disabled = on;
