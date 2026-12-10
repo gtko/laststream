@@ -21,35 +21,42 @@ import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles';
 import { esc } from './util';
 import { t as tr } from '../i18n';
+import type { FriendLibView } from '../data/friendLibraryView';
+import type { LibraryItem } from '../data/socialV2Api';
+import type { Json } from '../data/lt';
+
+type Lib = { status: 'loading' | 'ok' | 'error' | 'gone'; items: LibraryItem[] };
+const root = detailEl as HTMLElement;
+const q = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector(sel) as T | null;
 
 const PAGE = 100; // maximum accepté par le serveur
 const MAX_ITEMS = 1000;
 const CHUNK = 60;
 
-let fl = { pid: '', name: '', lib: { status: 'loading', items: [] }, view: { ...DEFAULT_VIEW }, shown: CHUNK, seq: 0 };
+let fl: { pid: string; name: string; lib: Lib; view: FriendLibView; shown: number; seq: number } = { pid: '', name: '', lib: { status: 'loading', items: [] }, view: { ...DEFAULT_VIEW }, shown: CHUNK, seq: 0 };
 
-const ctx = () => ({ have: (k) => userStore.inLibrary(k), seen: (k) => userStore.watchedTitle(k) !== null });
+const ctx = () => ({ have: (k: string) => userStore.inLibrary(k), seen: (k: string) => userStore.watchedTitle(k) !== null });
 
-const itemOf = (x) => {
+const itemOf = (x: LibraryItem) => {
   const type = x.type === 'series' ? 'tv' : 'movie';
-  const raw = { id: x.tmdbId, poster_path: posterPathOf(x.poster) };
+  const raw: Json = { id: x.tmdbId, poster_path: posterPathOf(x.poster) };
   raw[type === 'tv' ? 'name' : 'title'] = x.title;
   return register(toItem(raw, type));
 };
 
 /** Nom affiché d'un ami, d'après le store social (le pid seul n'est pas lisible). */
-function nameOfPid(pid) {
+function nameOfPid(pid: string) {
   const s = store.getState();
   const f = s.friends.find((x) => x.pid === pid) || s.household.find((x) => x.pid === pid);
   return f ? f.nickname || f.handle.name : tr('Un ami');
 }
 
-function unavailable(title) {
+function unavailable(title: string) {
   return topBar(false) + '<article class="svc-page soc-page"><header class="svc-head svc-head-plain"><div class="svc-head-t"><h1 class="svc-title" id="svc-title" tabindex="-1">' + esc(title) + '</h1></div></header>' +
     '<div class="soc-body"><p class="row-msg">' + (isKidProfile() ? tr('Cette page n’est pas disponible sur un profil enfant.') : tr('Connecte-toi à un compte Laststream pour utiliser les fonctions sociales.')) + '</p></div></article>';
 }
 
-function tileHTML(x) {
+function tileHTML(x: LibraryItem) {
   const it = itemOf(x);
   const k = esc(it.key);
   const c = ctx();
@@ -62,7 +69,7 @@ function tileHTML(x) {
     '<button type="button" class="btn btn-ghost btn-sm" data-fr-send="' + k + '">' + tr('Envoyer') + '</button></div></div>';
 }
 
-function pill(attr, value, label, count, on) {
+function pill(...[attr, value, label, count, on]: [attr: string, value: string, label: string, count: number | null, on: boolean]) {
   return '<button type="button" class="pill" ' + attr + '="' + value + '" aria-pressed="' + on + '">' + esc(label) + (count != null ? ' · ' + count : '') + '</button>';
 }
 
@@ -100,17 +107,17 @@ function gridHTML() {
 }
 
 function paintGrid() {
-  const grid = detailEl.querySelector('#fl-grid');
+  const grid = q('#fl-grid');
   if (!grid) return;
-  grid.innerHTML = gridHTML();
+  grid.innerHTML = gridHTML(); // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
   observeTiles(grid);
 }
 
 function paintBody() {
-  const body = detailEl.querySelector('#fl-body');
-  const head = detailEl.querySelector('#fl-head');
+  const body = q('#fl-body');
+  const head = q('#fl-head');
   if (!body || !head) return;
-  head.innerHTML = headHTML();
+  head.innerHTML = headHTML(); // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
   const l = fl.lib;
   if (l.status === 'loading') { body.innerHTML = '<p class="row-msg" role="status">' + tr('Chargement…') + '</p>'; return; }
   if (l.status === 'error') {
@@ -118,15 +125,15 @@ function paintBody() {
     return;
   }
   if (l.status === 'gone') { body.innerHTML = '<p class="row-msg">' + tr('Cette bibliothèque n’est pas partagée avec toi.') + '</p>'; return; }
-  if (!usable(l.items).length) { body.innerHTML = '<p class="row-msg">' + tr('{name} n’a rien partagé avec toi pour l’instant.', { name: esc(fl.name) }) + '</p>'; return; }
-  body.innerHTML = controlsHTML() + '<div class="lib-grid soc-grid" id="fl-grid" data-nav></div>';
+  if (!usable(l.items).length) { body.innerHTML = '<p class="row-msg">' + tr('{name} n’a rien partagé avec toi pour l’instant.', { name: esc(fl.name) }) + '</p>'; return; } // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+  body.innerHTML = controlsHTML() + '<div class="lib-grid soc-grid" id="fl-grid" data-nav></div>'; // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
   paintGrid();
 }
 
 /** Charge toutes les pages (100 titres par appel, 1000 au plus) : la recherche et le tri travaillent sur la liste entière. */
-async function load(pid) {
+async function load(pid: string) {
   const seq = ++fl.seq;
-  const items = [];
+  const items: LibraryItem[] = [];
   try {
     for (let offset = 0; offset < MAX_ITEMS; offset += PAGE) {
       const res = await getFriendLibrary(pid, { limit: PAGE, offset });
@@ -136,7 +143,7 @@ async function load(pid) {
     }
   } catch (err) {
     if (seq !== fl.seq) return;
-    fl.lib = { status: err && err.status === 404 ? 'gone' : 'error', items: [] };
+    fl.lib = { status: (err as { status?: number } | null)?.status === 404 ? 'gone' : 'error', items: [] };
     paintBody();
     return;
   }
@@ -145,44 +152,44 @@ async function load(pid) {
   paintBody();
 }
 
-export function showFriendLibrary(pid) {
+export function showFriendLibrary(pid: string) {
   teardownFiche();
   stopInfinite();
   state.kind = 'friend';
   const name = nameOfPid(pid);
   document.title = tr('Bibliothèque de {name} · Laststream', { name });
-  if (!isServerMode() || isKidProfile()) { detailEl.innerHTML = unavailable(name); return; }
+  if (!isServerMode() || isKidProfile()) { root.innerHTML = unavailable(name); return; } // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
   fl = { pid, name, lib: { status: 'loading', items: [] }, view: { ...DEFAULT_VIEW }, shown: CHUNK, seq: fl.seq };
-  detailEl.innerHTML = topBar(false) +
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
     '<article class="svc-page soc-page fl-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t" id="fl-head"></div>' +
     '<button type="button" class="btn btn-ghost fl-send" data-fl-send-friend>' + tr('Envoyer un titre à {name}', { name: esc(name) }) + '</button></header>' +
     '<div class="soc-body fl-body" id="fl-body"></div></article>';
   paintBody();
-  const h1 = detailEl.querySelector('#svc-title');
+  const h1 = q('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
   load(pid);
 }
 
-function setView(patch) {
+function setView(patch: Partial<FriendLibView>) {
   fl.view = { ...fl.view, ...patch };
   fl.shown = CHUNK;
   paintGrid();
-  detailEl.querySelectorAll('[data-fl-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.flType === fl.view.type)));
-  detailEl.querySelectorAll('[data-fl-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.flMode === fl.view.mode)));
+  root.querySelectorAll<HTMLElement>('[data-fl-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.flType === fl.view.type)));
+  root.querySelectorAll<HTMLElement>('[data-fl-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.flMode === fl.view.mode)));
 }
 
 // ---------- Événements ----------
-detailEl.addEventListener('click', (e) => {
+root.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t || state.kind !== 'friend') return;
-  const type = t.closest('[data-fl-type]');
-  if (type) { e.preventDefault(); setView({ type: type.dataset.flType }); return; }
-  const mode = t.closest('[data-fl-mode]');
-  if (mode) { e.preventDefault(); setView({ mode: fl.view.mode === mode.dataset.flMode ? 'all' : mode.dataset.flMode }); return; }
+  const type = t.closest<HTMLElement>('[data-fl-type]');
+  if (type) { e.preventDefault(); setView({ type: type.dataset.flType as FriendLibView['type'] }); return; }
+  const mode = t.closest<HTMLElement>('[data-fl-mode]');
+  if (mode) { e.preventDefault(); setView({ mode: (fl.view.mode === mode.dataset.flMode ? 'all' : mode.dataset.flMode) as FriendLibView['mode'] }); return; }
   if (t.closest('[data-fl-reset]')) {
     e.preventDefault();
-    const q = detailEl.querySelector('#fl-q');
-    if (q) q.value = '';
+    const input = q<HTMLInputElement>('#fl-q');
+    if (input) input.value = '';
     setView({ q: '', type: 'all', mode: 'all' });
     return;
   }
@@ -191,8 +198,8 @@ detailEl.addEventListener('click', (e) => {
     const first = fl.shown;
     fl.shown += CHUNK;
     paintGrid();
-    const next = detailEl.querySelectorAll('#fl-grid .fl-tile')[first];
-    const target = next && next.querySelector('a, button');
+    const next = root.querySelectorAll('#fl-grid .fl-tile')[first];
+    const target = next && next.querySelector<HTMLElement>('a, button');
     if (target) target.focus({ preventScroll: true });
     return;
   }
@@ -200,27 +207,27 @@ detailEl.addEventListener('click', (e) => {
     e.preventDefault();
     fl.lib = { status: 'loading', items: [] };
     paintBody();
-    const h1 = detailEl.querySelector('#svc-title');
+    const h1 = q('#svc-title');
     if (h1) h1.focus({ preventScroll: true });
     load(fl.pid);
     return;
   }
   if (t.closest('[data-fl-send-friend]')) { e.preventDefault(); openShareDialog({ media: null, to: [fl.pid] }); return; }
-  const send = t.closest('[data-fr-send]');
+  const send = t.closest<HTMLElement>('[data-fr-send]');
   if (send) {
     e.preventDefault();
     const it = state.byKey.get(send.dataset.frSend);
     if (it) openShareDialog({ media: { type: it.type === 'tv' ? 'series' : 'movie', tmdbId: Number(it.id), title: it.name, poster: it.posterPath || undefined }, to: [fl.pid] });
     return;
   }
-  const play = t.closest('[data-fr-play]');
+  const play = t.closest<HTMLElement>('[data-fr-play]');
   if (play) {
     e.preventDefault();
-    const req = directPlayRequest(play.dataset.frPlay);
+    const req = directPlayRequest(play.dataset.frPlay as string);
     if (req) playDirect(req, play);
     return;
   }
-  const save = t.closest('[data-fr-save]');
+  const save = t.closest<HTMLButtonElement>('[data-fr-save]');
   if (save) {
     e.preventDefault();
     const it = state.byKey.get(save.dataset.frSave);
@@ -233,11 +240,11 @@ detailEl.addEventListener('click', (e) => {
     const media = tile && tile.querySelector('.fl-media');
     if (media) {
       media.querySelectorAll('.fl-badge').forEach((b) => b.remove());
-      media.insertAdjacentHTML('beforeend', '<span class="fl-badge is-common">' + tr('En commun') + '</span>');
+      media.insertAdjacentHTML('beforeend', '<span class="fl-badge is-common">' + tr('En commun') + '</span>'); // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
     }
-    const commonPill = detailEl.querySelector('[data-fl-mode="common"]');
+    const commonPill = q('[data-fl-mode="common"]');
     if (commonPill) commonPill.textContent = tr('En commun avec moi · {common}', { common: countsOf(fl.lib.items, ctx()).common });
-    const sub = detailEl.querySelector('#fl-sub');
+    const sub = q('#fl-sub');
     if (sub && fl.lib.status === 'ok') {
       const n = usable(fl.lib.items).length;
       const common = countsOf(fl.lib.items, ctx()).common;
@@ -247,14 +254,14 @@ detailEl.addEventListener('click', (e) => {
   }
 });
 
-detailEl.addEventListener('input', (e) => {
-  const t = e.target instanceof Element ? e.target : null;
+root.addEventListener('input', (e) => {
+  const t = e.target instanceof Element ? (e.target as HTMLInputElement) : null;
   if (!t || state.kind !== 'friend' || t.id !== 'fl-q') return;
   setView({ q: t.value });
 });
 
-detailEl.addEventListener('change', (e) => {
-  const t = e.target instanceof Element ? e.target : null;
+root.addEventListener('change', (e) => {
+  const t = e.target instanceof Element ? (e.target as HTMLSelectElement) : null;
   if (!t || state.kind !== 'friend' || t.id !== 'fl-sort') return;
-  setView({ sort: t.value });
+  setView({ sort: t.value as FriendLibView['sort'] });
 });

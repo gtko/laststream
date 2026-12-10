@@ -22,8 +22,8 @@ vi.mock('../src/data/socialStore', () => ({
 
 import * as api from '../src/data/socialV3Api';
 import * as store from '../src/data/socialStore';
-import { showShareLink } from '../src/ui/publicTitle.js';
-import { showSharedList } from '../src/ui/sharedList.js';
+import { showShareLink } from '../src/ui/publicTitle';
+import { showSharedList } from '../src/ui/sharedList';
 import { state } from '../src/ui/state.js';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));

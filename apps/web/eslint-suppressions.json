@@ -64,17 +64,7 @@
       "count": 3
     }
   },
-  "src/ui/friendLibrary.js": {
-    "laststream/no-html-sink": {
-      "count": 7
-    }
-  },
   "src/ui/friendNotes.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/hidden.js": {
     "laststream/no-html-sink": {
       "count": 1
     }
@@ -179,11 +169,6 @@
       "count": 6
     }
   },
-  "src/ui/sharedList.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
   "src/ui/shows.js": {
     "laststream/no-html-sink": {
       "count": 18
@@ -217,11 +202,6 @@
   "src/ui/tv.js": {
     "laststream/no-html-sink": {
       "count": 9
-    }
-  },
-  "src/ui/watched.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   }
 }

@@ -3,6 +3,7 @@
  * l'invitation » (inscription existante, ?invite=<code>). Jamais la position ni la bibliothèque de l'ami, sauf « ce moment ». */
 import '../styles/share.css';
 import { getShareLink } from '../data/socialV3Api';
+import type { ShareLinkView } from '../data/socialV3Api';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { state } from './state.js';
@@ -12,7 +13,9 @@ import { t as tr } from '../i18n';
 
 let token = 0;
 
-function errorText(e) {
+type HttpErr = { status?: number; code?: string } | null | undefined;
+
+function errorText(e: HttpErr) {
   if (e && e.status === 410) return tr('Ce lien a expiré.');
   if (e && e.status === 404) return tr('Ce lien n’existe pas ou n’est plus valide.');
   if (e && e.status === 429) return tr('Trop de visites pour le moment : réessaie plus tard.');
@@ -26,13 +29,13 @@ function appBase() {
 }
 
 /** Ouvre la fiche dans l'application : rechargement pour repartir de la connexion normale (session et profil). */
-function openInApp(view) {
+function openInApp(view: ShareLinkView) {
   const target = appBase() + M.ficheHash(view.type, view.tmdbId);
   try { history.replaceState(null, '', target); } catch { /* adresse inchangée */ }
   location.reload();
 }
 
-function card(view) {
+function card(view: ShareLinkView) {
   const art = h('article', 'pt-card', null, { 'aria-labelledby': 'pt-title' });
   const p = h('div', 'pt-poster');
   const src = posterSrc(view.poster);
@@ -69,18 +72,19 @@ function card(view) {
   return art;
 }
 
-export function showShareLink(code) {
+export function showShareLink(code: string) {
+  const root = detailEl as HTMLElement;
   teardownFiche();
   state.kind = 'sharelink';
   const my = ++token;
   document.title = tr('Recommandation · Laststream');
-  detailEl.innerHTML = '';
+  root.innerHTML = '';
   const page = h('div', 'pt-page');
   const brand = h('div', 'pt-brand');
   brand.append(h('span', 'pt-logo', 'Laststream'));
   const body = h('main', 'pt-body', null, { id: 'pt-body' });
   page.append(brand, body);
-  detailEl.append(page);
+  root.append(page);
 
   const load = () => {
     body.textContent = '';
@@ -90,9 +94,9 @@ export function showShareLink(code) {
       body.textContent = '';
       body.append(card(view));
       document.title = tr('{title} · Laststream', { title: view.title });
-      const t = /** @type {HTMLElement | null} */ (body.querySelector('#pt-title'));
+      const t = body.querySelector<HTMLElement>('#pt-title');
       if (t) t.focus({ preventScroll: true });
-    }).catch((e) => {
+    }).catch((e: HttpErr) => {
       if (my !== token) return;
       body.textContent = '';
       const msg = h('div', 'pt-err', null, { role: 'alert' });

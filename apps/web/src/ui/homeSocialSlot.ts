@@ -12,5 +12,5 @@ export const homeSocialMobileSlotHTML = () => (socialAvailable() ? '<div id="soc
 /** Remplit l'emplacement affiché ; un échec de chargement laisse l'accueil sans ces sections. */
 export function mountHomeSocial() {
   if (!(document.getElementById('social-slot') || document.getElementById('social-mobile')) || !socialAvailable()) return;
-  void import('./homeSocialRows.js').then((m) => m.paintHomeSocial()).catch(() => undefined);
+  void import('./homeSocialRows').then((m) => m.paintHomeSocial()).catch(() => undefined);
 }

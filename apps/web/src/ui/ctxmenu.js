@@ -28,7 +28,7 @@ import { openShareDialog } from './socialHooks.js';
 import { openSources } from './sources-ui';
 import { state } from './state.js';
 import { getFavs } from './tv.js';
-import { mark } from './watched.js';
+import { mark } from './watched';
 import { ficheHash } from './ficheRoute';
 import { esc } from './util';
 import { setOpenState } from './disclosure';
@@ -177,7 +177,7 @@ async function toggleSeriesWatched(key) {
   toast(on ? tr('Marquage de la série…') : tr('Série marquée comme non vue…'));
   try {
     const m = await fetchFull(type, id);
-    const { markSeries } = await import('./watched.js');
+    const { markSeries } = await import('./watched');
     await markSeries(m, on);
   } catch (err) {
     console.error('[laststream] série ' + key + ' : ' + (on ? 'marquage' : 'retrait') + ' impossible', err);

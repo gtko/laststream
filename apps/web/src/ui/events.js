@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { toggleEpisode } from './watched.js';
+import { toggleEpisode } from './watched';
 import { isKidProfile } from '../data/auth';
 import { IMG, REDUCE } from './constants.js';
 import { elKey, PLAY_COOLDOWN_MS, runOnce, TOGGLE_COOLDOWN_MS } from './busy';

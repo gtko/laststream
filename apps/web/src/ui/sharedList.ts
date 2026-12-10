@@ -12,22 +12,28 @@ import { openDialog } from './socialConvDialog';
 import { dayLabel } from './socialConvModel';
 import * as M from './shareModel';
 import { t as tr } from '../i18n';
+import type { ListDetail } from '../data/socialV3Api';
 
-let unsub = null;
+type ListItem = ListDetail['items'][number];
+type ApiErr = { status?: number; code?: string } | null | undefined;
+const asErr = (e: unknown) => e as ApiErr;
+
+let unsub: (() => void) | null = null;
 let listId = '';
 
 function unavailable() {
   return topBar(false) + '<article class="svc-page soc-page"><div class="soc-body"><p class="row-msg"></p></div></article>';
 }
 
-const errText = (e) => {
+const errText = (err: unknown) => {
+  const e = asErr(err);
   if (e && e.status === 404) return tr('Cette liste n’existe pas ou tu n’en fais plus partie.');
   if (e && e.status === 403) return tr('Seul le créateur de la liste peut faire ça.');
   if (e && (e.status === 0 || e.code === 'network')) return tr('Serveur injoignable pour le moment.');
   return tr('Action impossible pour le moment.');
 };
 
-function itemCard(it, d, mePid) {
+function itemCard(it: ListItem, d: ListDetail, mePid: string) {
   const card = h('li', 'sl-item');
   const a = h('a', 'sl-poster', null, { href: M.ficheHash(it.type, it.tmdbId), 'data-go': '', 'aria-label': tr('Ouvrir la fiche : {title}', { title: it.title }) });
   const src = posterSrc(it.poster);
@@ -52,8 +58,8 @@ function itemCard(it, d, mePid) {
   return card;
 }
 
-function renameDialog(d, opener) {
-  let inp;
+function renameDialog(d: ListDetail, opener: HTMLElement) {
+  let inp: HTMLInputElement;
   openDialog({
     title: tr('Renommer la liste'), confirmLabel: tr('Renommer'), opener,
     build(body, ctl) {
@@ -67,11 +73,11 @@ function renameDialog(d, opener) {
   });
 }
 
-function addMembersDialog(d, opener) {
+function addMembersDialog(d: ListDetail, opener: HTMLElement) {
   const st = store.getState();
   const inList = new Set((d.members || []).map((m) => m.pid));
   const candidates = [...st.friends, ...st.household].filter((f, i, all) => !inList.has(f.pid) && all.findIndex((x) => x.pid === f.pid) === i);
-  const picked = new Set();
+  const picked = new Set<string>();
   openDialog({
     title: tr('Ajouter des amis à la liste'), confirmLabel: tr('Ajouter'), opener,
     build(body, ctl) {
@@ -87,13 +93,14 @@ function addMembersDialog(d, opener) {
       body.append(people);
     },
     async onConfirm() {
-      try { await store.updateList(d.id, { add: [...picked] }); } catch (e) { throw new Error(e && e.code === 'too_many_members' ? tr('La liste a atteint son nombre maximal de membres.') : errText(e)); }
+      try { await store.updateList(d.id, { add: [...picked] }); } catch (e) { throw new Error(asErr(e)?.code === 'too_many_members' ? tr('La liste a atteint son nombre maximal de membres.') : errText(e)); }
     },
   });
 }
 
-function paint(root, d) {
-  const mePid = store.getState().me ? store.getState().me.pid : '';
+function paint(root: HTMLElement, d: ListDetail) {
+  const me = store.getState().me;
+  const mePid = me ? me.pid : '';
   root.textContent = '';
   const head = h('header', 'svc-head svc-head-plain');
   const t = h('div', 'svc-head-t');
@@ -132,10 +139,11 @@ function paint(root, d) {
 }
 
 function repaint() {
-  const root = detailEl.querySelector('#sl-body');
+  const root = (detailEl as HTMLElement).querySelector<HTMLElement>('#sl-body');
   const d = store.getState().listDetails[listId];
   if (!root || !d) return;
-  const focused = document.activeElement && root.contains(document.activeElement) ? document.activeElement.textContent : '';
+  const active = document.activeElement;
+  const focused = active && root.contains(active) ? active.textContent : '';
   paint(root, d);
   document.title = tr('{name} · Laststream', { name: d.name });
   if (focused) {
@@ -144,18 +152,19 @@ function repaint() {
   }
 }
 
-export function showSharedList(id) {
+export function showSharedList(id: string) {
+  const page = detailEl as HTMLElement;
   teardownFiche();
   if (unsub) { unsub(); unsub = null; }
   state.kind = 'list';
   listId = id;
   document.title = tr('Liste partagée · Laststream');
   if (!isServerMode() || isKidProfile()) {
-    detailEl.innerHTML = unavailable();
-    detailEl.querySelector('.row-msg').textContent = isKidProfile() ? tr('Cette page n’est pas disponible sur un profil enfant.') : tr('Connecte-toi à un compte Laststream pour utiliser les listes partagées.');
+    page.innerHTML = unavailable(); // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
+    (page.querySelector('.row-msg') as HTMLElement).textContent = isKidProfile() ? tr('Cette page n’est pas disponible sur un profil enfant.') : tr('Connecte-toi à un compte Laststream pour utiliser les listes partagées.');
     return;
   }
-  detailEl.innerHTML = topBar(false) +
+  page.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
     '<article class="svc-page soc-page sl-page" aria-labelledby="svc-title"><div id="sl-body" data-nav><p class="row-msg" role="status">' + tr('Chargement de la liste…') + '</p></div></article>';
   unsub = store.subscribe(() => {
     if (state.kind !== 'list' || listId !== id) { if (unsub) { unsub(); unsub = null; } return; }
@@ -165,11 +174,11 @@ export function showSharedList(id) {
     .then(() => store.loadList(id))
     .then(() => {
       repaint();
-      const h1 = detailEl.querySelector('#svc-title');
+      const h1 = page.querySelector<HTMLElement>('#svc-title');
       if (h1) h1.focus({ preventScroll: true });
     })
     .catch((e) => {
-      const root = detailEl.querySelector('#sl-body');
+      const root = page.querySelector('#sl-body');
       if (root && state.kind === 'list') { root.textContent = ''; root.append(h('p', 'row-msg', errText(e), { role: 'alert' })); }
     });
 }

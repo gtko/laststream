@@ -24,13 +24,13 @@ vi.mock('../src/data/socialV3Api', async (importOriginal) => ({
 
 let slotHTML: () => string;
 let mount: () => void;
-let rows: typeof import('../src/ui/homeSocialRows.js');
+let rows: typeof import('../src/ui/homeSocialRows');
 
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   ({ homeSocialSlotHTML: slotHTML, mountHomeSocial: mount } = await import('../src/ui/homeSocialSlot'));
-  rows = await import('../src/ui/homeSocialRows.js');
+  rows = await import('../src/ui/homeSocialRows');
 });
 
 type Prof = { id: string; name: string; avatarColor: string; isKid: boolean; kidMaxAge: number | null; hasPin: boolean; allowedCatalogs: never[]; createdAt: string };
@@ -41,7 +41,7 @@ function setAccount(p: Prof | null): void {
 }
 const LEA = { pid: 'f1', handle: { name: 'Léa', full: 'Léa#0001' }, avatarColor: '#ff5a36', muted: false, status: 'online' };
 const friend = (name: string) => ({ pid: 'x', handle: { name, full: name + '#1' }, avatarColor: '#fff', nickname: undefined });
-const room = (o: object = {}) => ({ id: 'r/1', title: 'Severance', poster: null, language: 'fr', mediaType: 'series', host: 'Léa', participants: 2, maxParticipants: 6, createdAt: '2026-10-27T10:00:00Z', ...o });
+const room = (o: object = {}) => ({ id: 'r/1', title: 'Severance', poster: null, language: 'fr', mediaType: 'series' as const, host: 'Léa', participants: 2, maxParticipants: 6, createdAt: '2026-10-27T10:00:00Z', ...o });
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); await new Promise((r) => setTimeout(r, 0)); };
 
 async function mountWith(): Promise<HTMLElement> {

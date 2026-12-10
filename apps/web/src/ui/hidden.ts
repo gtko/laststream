@@ -5,6 +5,8 @@ import '../styles/hidden.css';
 import { infiniteList, stopInfinite } from './infinite';
 import { hiddenTitles, onHomeChange, restoreHidden, unhideTitles } from '../data/homeFilters';
 import { hiddenCounts, hiddenView } from '../data/hiddenView';
+import type { HiddenType, HiddenViewOptions } from '../data/hiddenView';
+import type { HiddenEntry } from '../data/homeFilters';
 import { isKidProfile } from '../data/auth';
 import { ICON } from './icons';
 import { IMG } from './constants.js';
@@ -19,19 +21,22 @@ import { t as tr, tn } from '../i18n';
 
 const PAGE = 60;
 /** Vue mémorisée pendant la session (filtre, tri, recherche) ; la sélection, elle, repart de zéro à chaque ouverture. */
-const view = { type: 'all', sort: 'recent', query: '' };
-const selected = new Set();
+const view: { type: HiddenType; sort: NonNullable<HiddenViewOptions['sort']>; query: string } = { type: 'all', sort: 'recent', query: '' };
+const selected = new Set<string>();
+const root = detailEl as HTMLElement;
+const q = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector(sel) as T | null;
+const qa = (sel: string) => root.querySelectorAll<HTMLElement>(sel);
 /** Liste filtrée et triée affichée, pour « Tout sélectionner (filtre courant) ». */
-let current = [];
+let current: readonly HiddenEntry[] = [];
 
-const kindOf = (key) => (key.startsWith('tv:') ? tr('Série') : tr('Film'));
-const yearOf = (key) => {
+const kindOf = (key: string) => (key.startsWith('tv:') ? tr('Série') : tr('Film'));
+const yearOf = (key: string) => {
   const it = state.byKey.get(key);
   return it && it.year ? it.year : '';
 };
 
 /** Tuile compacte : affiche 2:3, case de sélection en coin, titre sur une ligne, bouton « Réafficher » au survol. */
-function tileHTML(h) {
+function tileHTML(h: HiddenEntry) {
   const k = esc(h.key);
   const t = esc(h.title);
   const on = selected.has(h.key);
@@ -47,14 +52,14 @@ function tileHTML(h) {
 }
 
 /** Met la sélection d'une tuile à jour sans la redessiner. */
-function paintSel(card, on) {
+function paintSel(card: Element, on: boolean) {
   card.setAttribute('aria-pressed', on ? 'true' : 'false');
   const tile = card.closest('.hid-tile');
   if (tile) tile.classList.toggle('is-sel', on);
 }
 
 function updateBar() {
-  const bar = detailEl.querySelector('#hid-bar');
+  const bar = q('#hid-bar');
   if (!bar) return;
   bar.hidden = selected.size === 0;
   const bulk = bar.querySelector('[data-hid-bulk]');
@@ -62,24 +67,24 @@ function updateBar() {
 }
 
 /** Compteurs des puces, résumé, bouton d'effacement de la recherche et état des puces de tri et de type. */
-function paintControls(all) {
+function paintControls(all: readonly HiddenEntry[]) {
   const counts = hiddenCounts(all, view.query);
-  detailEl.querySelectorAll('[data-hid-count]').forEach((n) => { n.textContent = String(counts[n.dataset.hidCount]); });
-  detailEl.querySelectorAll('[data-hid-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hidType === view.type)));
-  detailEl.querySelectorAll('[data-hid-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hidSort === view.sort)));
-  const summary = detailEl.querySelector('#hid-summary');
+  qa('[data-hid-count]').forEach((n) => { n.textContent = String(counts[n.dataset.hidCount as HiddenType]); });
+  qa('[data-hid-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hidType === view.type)));
+  qa('[data-hid-sort]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hidSort === view.sort)));
+  const summary = q('#hid-summary');
   if (summary) {
     summary.textContent = current.length === all.length
       ? tn(all.length, '{n} titre masqué', '{n} titres masqués')
       : tr('{length} sur {length2}', { length: current.length, length2: tn(all.length, '{n} titre masqué', '{n} titres masqués') });
   }
-  const clear = detailEl.querySelector('[data-hid-qclear]');
+  const clear = q('[data-hid-qclear]');
   if (clear) clear.hidden = !view.query;
 }
 
 /** Affiche la liste filtrée : la grille repart de la première page ; les pages suivantes suivent le défilement. */
 function renderGrid() {
-  const grid = detailEl.querySelector('#hid-grid');
+  const grid = q('#hid-grid');
   if (!grid) return;
   const all = hiddenTitles();
   current = hiddenView(all, { query: view.query, type: view.type, sort: view.sort, yearOf });
@@ -108,7 +113,7 @@ function renderGrid() {
 }
 
 /** Réaffiche des titres : un seul enregistrement, puis un message avec annulation. */
-function reveal(keys) {
+function reveal(keys: string[]) {
   for (const k of keys) selected.delete(k);
   const removed = unhideTitles(keys);
   updateBar();
@@ -121,28 +126,28 @@ function reveal(keys) {
 
 /** Recale l'état visuel des tuiles affichées sur la sélection (sans redessiner la grille). */
 function paintVisible() {
-  detailEl.querySelectorAll('#hid-grid [data-hid-sel]').forEach((c) => paintSel(c, selected.has(c.dataset.hidSel)));
+  qa('#hid-grid [data-hid-sel]').forEach((c) => paintSel(c, selected.has(c.dataset.hidSel as string)));
 }
 
-function onClick(e) {
+function onClick(e: Event) {
   const t = e.target instanceof Element ? e.target : null;
-  if (!t || state.kind !== 'hidden' || !detailEl.querySelector('#hid-grid')) return;
-  const type = t.closest('[data-hid-type]');
-  if (type) { view.type = type.dataset.hidType; renderGrid(); return; }
-  const sort = t.closest('[data-hid-sort]');
-  if (sort) { view.sort = sort.dataset.hidSort; renderGrid(); return; }
+  if (!t || state.kind !== 'hidden' || !q('#hid-grid')) return;
+  const type = t.closest<HTMLElement>('[data-hid-type]');
+  if (type) { view.type = type.dataset.hidType as HiddenType; renderGrid(); return; }
+  const sort = t.closest<HTMLElement>('[data-hid-sort]');
+  if (sort) { view.sort = sort.dataset.hidSort as typeof view.sort; renderGrid(); return; }
   if (t.closest('[data-hid-qclear]')) {
     view.query = '';
-    const input = detailEl.querySelector('#hid-q');
+    const input = q<HTMLInputElement>('#hid-q');
     if (input) { input.value = ''; input.focus(); }
     renderGrid();
     return;
   }
-  const un = t.closest('[data-hid-unhide]');
-  if (un) { reveal([un.dataset.hidUnhide]); return; }
-  const card = t.closest('[data-hid-sel]');
+  const un = t.closest<HTMLElement>('[data-hid-unhide]');
+  if (un) { reveal([un.dataset.hidUnhide as string]); return; }
+  const card = t.closest<HTMLElement>('[data-hid-sel]');
   if (card) {
-    const k = card.dataset.hidSel;
+    const k = card.dataset.hidSel as string;
     if (selected.has(k)) selected.delete(k); else selected.add(k);
     paintSel(card, selected.has(k));
     updateBar();
@@ -163,19 +168,19 @@ function onClick(e) {
   if (t.closest('[data-hid-bulk]') && selected.size) reveal([...selected]);
 }
 
-function onInput(e) {
-  const input = e.target instanceof Element ? e.target : null;
+function onInput(e: Event) {
+  const input = e.target instanceof Element ? (e.target as HTMLInputElement) : null;
   if (!input || !input.matches('#hid-q') || state.kind !== 'hidden') return;
   view.query = input.value;
   renderGrid();
 }
 
-detailEl.addEventListener('click', onClick);
-detailEl.addEventListener('input', onInput);
+root.addEventListener('click', onClick);
+root.addEventListener('input', onInput);
 
 // Une modification des titres masqués (ici, ou depuis le menu contextuel) redessine la page si elle est affichée.
 onHomeChange(() => {
-  if (!detailEl.querySelector('#hid-grid')) return;
+  if (!q('#hid-grid')) return;
   const keep = new Set(hiddenTitles().map((h) => h.key));
   for (const k of [...selected]) if (!keep.has(k)) selected.delete(k);
   renderGrid();
@@ -188,7 +193,7 @@ export function showHidden() {
   state.kind = 'hidden';
   document.title = tr('Titres masqués · Laststream');
   selected.clear();
-  detailEl.innerHTML = topBar(false) +
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes serveur échappés par esc, gabarits fixes
     '<article class="svc-page search-page hid-page" aria-labelledby="hid-title">' +
     '<header class="search-head"><p class="svc-eyebrow">' + tr('Accueil et recommandations') + '</p>' +
     '<h1 class="search-title" id="hid-title" tabindex="-1">' + tr('Titres masqués') + '</h1>' +
@@ -213,7 +218,7 @@ export function showHidden() {
     '<button type="button" class="btn btn-ghost btn-sm" data-hid-all>' + tr('Tout sélectionner (filtre courant)') + '</button>' +
     '<button type="button" class="btn btn-ghost btn-sm" data-hid-clear>' + tr('Annuler') + '</button></div>' +
     '</article>';
-  const h1 = detailEl.querySelector('#hid-title');
+  const h1 = q('#hid-title');
   if (h1) h1.focus({ preventScroll: true });
   renderGrid();
   updateBar();
