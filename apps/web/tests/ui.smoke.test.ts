@@ -112,6 +112,7 @@ async function settle(ms = 60): Promise<void> {
   for (let i = 0; i < 20; i += 1) await new Promise((r) => setTimeout(r, ms / 20));
 }
 
+let presence: typeof import('../src/mediaServers/presence');
 beforeAll(async () => {
   // Horloge fixée (LAST-170) avant l'import de l'app : les dates de l'interface et des fixtures ne dépendent pas de l'heure réelle.
   // Elle avance avec le temps réel (sans quoi la lecture ne s'ouvre pas : un garde sur Date.now() reste bloqué à l'horloge gelée).
@@ -120,6 +121,10 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   localStorage.setItem('laststream.lastaddon', JSON.stringify({ base: 'http://localhost:7000', config: 'CFG_abc-123' }));
+  // Une extension active (déjà relue) : « Lecture » et « Télécharger » restent visibles sur les fiches.
+  // Importé après la config : data/config lit ses réglages à l'import.
+  presence = await import('../src/mediaServers/presence');
+  localStorage.setItem('laststream.sourcePresence', JSON.stringify({ sig: presence.configSig('CFG_abc-123'), n: 1 }));
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => mockFetch(String(url), init)));
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
@@ -551,6 +556,26 @@ describe('interface portée', () => {
     expect(detail.hidden).toBe(false);
     expect(detail.querySelector('.fiche .f-title')).not.toBeNull();
     expect(detail.querySelector('[data-play]')).not.toBeNull();
+  });
+
+  it('sans aucune source : Bande-annonce à la place de Lecture, sans Télécharger', async () => {
+    const memo = localStorage.getItem('laststream.sourcePresence')!;
+    localStorage.setItem('laststream.sourcePresence', JSON.stringify({ sig: presence.configSig('CFG_abc-123'), n: 0 }));
+    window.dispatchEvent(new Event(presence.SOURCE_PRESENCE_CHANGED));
+    try {
+      location.hash = '#/movie/101';
+      await settle(300);
+      const detail = document.getElementById('detail')!;
+      expect(detail.querySelector('.f-actions [data-play]')).toBeNull();
+      expect(detail.querySelector('.f-actions [data-ftrailer]')!.textContent).toContain('Bande-annonce');
+      expect(detail.querySelector('#f-sticky [data-play]')).toBeNull();
+      expect(detail.querySelector('article.fiche')!.classList.contains('is-unplayable')).toBe(true);
+    } finally {
+      localStorage.setItem('laststream.sourcePresence', memo);
+      window.dispatchEvent(new Event(presence.SOURCE_PRESENCE_CHANGED));
+    }
+    // Une extension revient : « Lecture » reprend sa place sans rouvrir la fiche.
+    expect(document.querySelector('#detail .f-actions [data-play]')).not.toBeNull();
   });
 
   it('Lecture ouvre le lecteur et lance la meilleure source ; lecture automatique désactivée : sélecteur dans le lecteur', async () => {
