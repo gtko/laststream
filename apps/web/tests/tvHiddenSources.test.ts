@@ -26,3 +26,32 @@ describe('chaînes gratuites masquées', () => {
     expect(rankChannels(list, 'FR').map((c) => c.name)).not.toContain('B');
   });
 });
+
+describe('listes GitHub (Free-TV, iptv-org) masquées', () => {
+  const ch = (name: string, source: string, alternatives: Array<{ url: string; source: string; direct?: boolean; reliability?: string }> = []) =>
+    ({ name, source, url: 'https://' + name + '/main.m3u8', fast: false, flaky: false, direct: true, alternatives });
+  it('accepte freetv et iptvorg dans le réglage', () => {
+    setTvSourceShown('freetv', false);
+    setTvSourceShown('iptvorg', false);
+    expect([...hiddenTvSources()].sort()).toEqual(['freetv', 'iptvorg']);
+  });
+  it('garde une chaîne fournie par une autre liste, avec ce flux en principal', () => {
+    const list = [ch('A', 'freetv', [{ url: 'https://a/io.m3u8', source: 'iptvorg', reliability: 'low' }])];
+    const [a] = withoutHiddenSources(list, new Set(['freetv']));
+    expect(a).toMatchObject({ source: 'iptvorg', url: 'https://a/io.m3u8', flaky: true, alternatives: [] });
+    expect(a?.direct).toBeUndefined();
+    expect(list[0]?.source).toBe('freetv'); // liste d'origine intacte
+  });
+  it('retire une chaîne sans autre flux, et les flux secondaires masqués', () => {
+    const list = [ch('A', 'iptvorg'), ch('B', 'freetv', [{ url: 'https://b/io.m3u8', source: 'iptvorg' }]), ch('C', 'samsung', [{ url: 'https://c/p.m3u8', source: 'pluto' }])];
+    const out = withoutHiddenSources(list, new Set(['iptvorg', 'pluto']));
+    expect(out.map((c) => c.name)).toEqual(['B', 'C']);
+    expect(out[0]?.alternatives).toEqual([]);
+    expect(out[1]?.alternatives).toEqual([]);
+    expect(withoutHiddenSources([ch('D', 'pluto', [{ url: 'https://d/s', source: 'samsung' }])], new Set(['pluto']))[0]).toMatchObject({ source: 'samsung', fast: true });
+  });
+  it('une chaîne sans flux masqué reste la même', () => {
+    const c = ch('E', 'freetv');
+    expect(withoutHiddenSources([c], new Set(['iptvorg']))[0]).toBe(c);
+  });
+});
