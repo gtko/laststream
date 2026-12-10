@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.218 – 2026-12-10
+
+- Réglages : refonte épurée (menu de mots, un panneau à la fois) (#305) — @gtko
+
 ## v1.0.217 – 2026-12-10
 
 - TV en direct : tous les pays + choix du pays avec recherche (#304) — @gtko
