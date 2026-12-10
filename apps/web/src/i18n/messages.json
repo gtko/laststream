@@ -2962,6 +2962,9 @@
   "src/ui/fragments.js",
   "src/ui/services.ts"
  ],
+ "Cette scène serait sans son ici : lance-la en plein écran.": [
+  "src/ui/scenePreview.ts"
+ ],
  "Cette section n’est pas disponible.": [
   "src/ui/registry.js"
  ],
