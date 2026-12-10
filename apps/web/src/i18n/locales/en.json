@@ -6377,5 +6377,7 @@
  "Un lien prêt à envoyer, sans parrain et hors quota : il sert une fois et se révoque dans la liste ci-dessous. Ou ajoute des billets à ton compte, à personnaliser dans Réglages › Profil et compte.": "A link ready to send, with no referrer and outside any quota: it works once and can be revoked in the list below. Or add tickets to your account, to customize in Settings › Profile and account.",
  "Seulement ce que je possède": "Only what I own",
  "L’accueil ne montre que les films et séries présents dans ta médiathèque (Plex, Jellyfin, disque…).": "Home only shows the movies and shows in your media library (Plex, Jellyfin, disk…).",
- "Une extension Stremio est active : tout le catalogue reste affiché. Sans extension, l’accueil ne montre que les films et séries de ta médiathèque (Plex, Jellyfin, disque…).": "A Stremio add-on is active: the whole catalog stays visible. Without add-ons, Home only shows the movies and shows in your media library (Plex, Jellyfin, disk…)."
+ "Une extension Stremio est active : tout le catalogue reste affiché. Sans extension, l’accueil ne montre que les films et séries de ta médiathèque (Plex, Jellyfin, disque…).": "A Stremio add-on is active: the whole catalog stays visible. Without add-ons, Home only shows the movies and shows in your media library (Plex, Jellyfin, disk…).",
+ "Chaînes publiques en clair, liste communautaire tenue sur GitHub.": "Free-to-air public channels, from a community list kept on GitHub.",
+ "Chaînes publiques du monde entier, liste communautaire tenue sur GitHub.": "Public channels from around the world, from a community list kept on GitHub."
 }
