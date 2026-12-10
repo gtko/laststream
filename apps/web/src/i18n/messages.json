@@ -2217,11 +2217,13 @@
   "src/remote/phoneBrowse.ts",
   "src/remote/phoneView.ts",
   "src/ui/ctxmenu.js",
+  "src/ui/fiche.js",
   "src/ui/ficheModel.ts",
   "src/ui/fragments.ts",
   "src/ui/pickSwipe.js"
  ],
  "Bande-annonce : {name}": [
+  "src/ui/fiche.js",
   "src/ui/hover.ts",
   "src/ui/modal.ts"
  ],
@@ -2232,6 +2234,7 @@
   "src/ui/heroVideo.ts"
  ],
  "Bande-annonce indisponible": [
+  "src/ui/fiche.js",
   "src/ui/fragments.ts",
   "src/ui/modal.ts"
  ],
@@ -8822,6 +8825,7 @@
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
   "src/ui/addonFiche.ts",
+  "src/ui/cinemaSources.ts",
   "src/ui/ctxmenu.js",
   "src/ui/fiche.js",
   "src/ui/hero.ts",
@@ -9690,6 +9694,9 @@
  ],
  "L’accueil de l’écran est vide pour l’instant.": [
   "src/remote/phoneBrowse.ts"
+ ],
+ "L’accueil ne montre que les films et séries présents dans ta médiathèque (Plex, Jellyfin, disque…).": [
+  "src/ui/homeprefs.ts"
  ],
  "L’addon a répondu par une erreur (HTTP {status}).": [
   "src/data/migration/addons.ts"
@@ -14730,6 +14737,9 @@
  "Seulement avec une clé v4 personnelle.": [
   "src/ui/admin/services.ts"
  ],
+ "Seulement ce que je possède": [
+  "src/ui/homeprefs.ts"
+ ],
  "Seulement cet épisode": [
   "src/ui/vfWatch.ts"
  ],
@@ -17243,6 +17253,9 @@
  ],
  "Une erreur est survenue. Réessaie.": [
   "src/ui/foyer-join.ts"
+ ],
+ "Une extension Stremio est active : tout le catalogue reste affiché. Sans extension, l’accueil ne montre que les films et séries de ta médiathèque (Plex, Jellyfin, disque…).": [
+  "src/ui/homeprefs.ts"
  ],
  "Une fois": [
   "src/ui/eveningForm.ts"

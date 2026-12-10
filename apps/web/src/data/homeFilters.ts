@@ -530,8 +530,13 @@ export function homeVisibility(store: SeenStore, f: HomeFilters): (item: HomeIte
 export function keepVisible<T extends HomeItemLike>(items: readonly T[] | null | undefined): T[] {
   if (!items || !items.length) return [];
   const visible = homeVisibility(userStore, currentFilters());
-  return items.filter((it) => visible(it));
+  const owns = ownedFilter?.() ?? null;
+  return items.filter((it) => visible(it) && (!owns || owns(it.key ?? `${it.type}:${it.id}`)));
 }
+
+/** « Seulement ce que je possède » (mediaServers/owned.ts) : prédicat par clé de titre, ou null (tout reste visible). */
+let ownedFilter: (() => ((key: string) => boolean) | null) | null = null;
+export function setOwnedFilter(fn: typeof ownedFilter): void { ownedFilter = fn; }
 
 // ---------- Réglages du profil (sérialisation) ----------
 function putChunks(out: Record<string, unknown>, name: string, items: readonly unknown[]): void {

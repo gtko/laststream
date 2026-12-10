@@ -6,7 +6,9 @@ import {
 import { isKidProfile } from '../data/auth';
 import { recoSignal } from '../data/recoApi';
 import { toast } from './dom.js';
-import { card, chipHTML, chipsHTML } from './settings-ui';
+import { card, chipHTML, chipsHTML, switchRow } from './settings-ui';
+import { getOwnedOnly } from '../mediaServers/owned';
+import { sourceMode } from '../mediaServers/presence';
 import { t as tr, tn } from '../i18n';
 
 /** Retire un titre de l'accueil, avec annulation dans le message. */
@@ -59,7 +61,17 @@ export function homePanelHTML() {
     aside: '<div class="hm-aside"><span class="set-badge' + (n ? ' is-on' : '') + '" data-genre-count aria-live="polite">' + genreCountText(n) + '</span>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-genres-reset' + (n ? '' : ' disabled') + '>' + tr('Tout réinitialiser') + '</button></div>',
   });
-  return info + hidden + genres;
+  return info + ownedCardHTML() + hidden + genres;
+}
+
+/** « Seulement ce que je possède » : utile quand les seules sources sont Plex, Jellyfin, un disque… Avec une extension Stremio, tout reste affiché. */
+function ownedCardHTML() {
+  const open = sourceMode() === 'open';
+  return card('', switchRow(tr('Seulement ce que je possède'),
+    open
+      ? tr('Une extension Stremio est active : tout le catalogue reste affiché. Sans extension, l’accueil ne montre que les films et séries de ta médiathèque (Plex, Jellyfin, disque…).')
+      : tr('L’accueil ne montre que les films et séries présents dans ta médiathèque (Plex, Jellyfin, disque…).'),
+    getOwnedOnly(), 'data-set-pref="owned-only"' + (open ? ' disabled' : '')));
 }
 
 /** Remet à jour le compteur de genres, le bouton de réinitialisation et la ligne des titres masqués. */

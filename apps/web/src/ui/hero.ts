@@ -13,6 +13,7 @@ import { metaHTML, ratingList, summaryChip } from './ratings';
 import { summarize } from '../data/ratingSummary';
 import { vibe } from '../data/lt';
 import { trailersAllowed } from '../player/playerState';
+import { canPlayTitle } from '../mediaServers/owned';
 import { state } from './state.js';
 import { esc, fmtNum } from './util';
 import { intentTimer } from './intent';
@@ -57,7 +58,10 @@ export function heroContentHTML(it: HeroItem, eyebrow?: string) {
         '<img src="' + esc(l.logo) + '" alt="' + esc(l.name) + '" title="' + esc(l.name) + '" width="32" height="32">').join('') + '</div>' : '') +
     '<p class="clamp-3 hero-desc">' + esc(overview) + '</p>' +
     heroSocialHTML(it) +
-    '<div class="hero-actions">' + playBtn(it) + heroEveningHTML(it) + trailerBtn(it, d).replace('btn btn-primary', 'btn btn-ghost') + infoBtn(it) + '</div>';
+    // Rien pour le lire (aucune source, ou absent de mes serveurs) : la bande-annonce devient l'action principale.
+    '<div class="hero-actions">' + (canPlayTitle(it.key)
+      ? playBtn(it) + heroEveningHTML(it) + trailerBtn(it, d).replace('btn btn-primary', 'btn btn-ghost')
+      : trailerBtn(it, d) + heroEveningHTML(it)) + infoBtn(it) + '</div>';
 }
 
 const rankLabel = (it: HeroItem) => (it.heroRank ? tr('Tendance n°') + it.heroRank + (it.heroKind ? ' · ' + it.heroKind : ' ' + tr('cette semaine')) : tr('Tendance cette semaine'));
