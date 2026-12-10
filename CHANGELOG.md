@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.202 – 2026-12-10
+
+- refactor(web): migration TypeScript ui/ lot 35 (admin Plateforme) (#285) — @gtko
+
 ## v1.0.201 – 2026-12-10
 
 - CI : libmpv Windows sans unzip, et secours pour Big Buck Bunny (#259) — @gtko
