@@ -157,7 +157,7 @@ applyTheme(readTheme()); // après la synchronisation des préférences du profi
 if (/[?&]theme=lstheme1\./.test(location.search)) void import('./ui/themeLink').then((m) => m.receiveThemeLink());
 // Social (amis, discussions, partage, salon d'attente) : chargé quand l'accueil est affiché, ou au premier usage d'un de ses points d'entrée.
 setSocialNotifier(toast);
-setSocialLoader(() => import('./ui/socialBoot.js').then((m) => m.bootSocial()));
+setSocialLoader(() => import('./ui/socialBoot').then((m) => m.bootSocial()));
 // Pastille des téléchargements en cours (ODY-234) : abonnement permanent, qui démarre le gestionnaire dès le lancement (hors profil enfant).
 startDlBadgeWatch();
 startAndroidBack(); // bouton retour Android : couche, page précédente, puis arrière-plan (LAST-499)
