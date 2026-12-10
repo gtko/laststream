@@ -1419,7 +1419,7 @@
  "Au cinéma": [
   "src/data/calendar.ts",
   "src/ui/fiche.js",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/tiles.ts"
  ],
  "Au cinéma en ce moment": [
@@ -1954,7 +1954,7 @@
   "src/data/calendar.ts",
   "src/player/panels.ts",
   "src/ui/calendarPage.ts",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/shows.js"
  ],
  "Aujourd’hui · {h}": [
@@ -5624,7 +5624,7 @@
   "src/ui/ensembleSide.ts"
  ],
  "En numérique": [
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "En panne": [
   "src/data/adminModel.ts"
@@ -6440,7 +6440,7 @@
   "src/ui/search.js"
  ],
  "Filtrer les sorties": [
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "Filtrer par action": [
   "src/ui/admin/system.ts"
@@ -7979,7 +7979,7 @@
   "src/ui/pickSwipe.js"
  ],
  "La sélection de la semaine": [
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "La taille de cette saison est introuvable : le téléchargement n’est pas lancé.": [
   "src/ui/downloadBtn.js"
@@ -10812,7 +10812,7 @@
   "src/ui/tiles.ts"
  ],
  "Nouvelle série": [
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/tiles.ts"
  ],
  "Nouvelles vidéos de tes chaînes": [
@@ -11945,7 +11945,7 @@
  "Prochainement": [
   "src/data/homeLayout.ts",
   "src/ui/fiche.js",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/tiles.ts"
  ],
  "Prochainement, le {upDate}": [
@@ -13943,7 +13943,7 @@
   "src/ui/watched.ts"
  ],
  "Saison {n}": [
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/partyCreate.ts"
  ],
  "Saison {season_number}": [
@@ -14579,7 +14579,7 @@
  ],
  "Sorties de la semaine": [
   "src/data/homeLayout.ts",
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "Source": [
   "src/player/panels.ts",
@@ -15220,7 +15220,7 @@
   "src/ui/hidden.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/kids.js",
   "src/ui/libraryPage.js",
   "src/ui/parties.ts",
@@ -16043,7 +16043,7 @@
   "src/ui/collections.js",
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/libraryPage.js",
   "src/ui/parties.ts",
   "src/ui/person.js",
@@ -17210,7 +17210,7 @@
   "src/ui/avatar-studio.js",
   "src/ui/eveningsPane.ts",
   "src/ui/friendNotes.ts",
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "Voir plus d’émissions": [
   "src/ui/shows.js"

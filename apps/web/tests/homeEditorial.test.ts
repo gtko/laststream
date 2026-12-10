@@ -15,7 +15,7 @@ const shell = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 const shellBody = shell.slice(shell.indexOf('<body>') + 6, shell.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
 document.body.innerHTML = shellBody;
 
-const { mondayOf, regionalRelease, hasReadableTitle, mountHomeEditorial } = await import('../src/ui/homeEditorial.js');
+const { mondayOf, regionalRelease, hasReadableTitle, mountHomeEditorial } = await import('../src/ui/homeEditorial');
 const { todayStr, addDays } = await import('../src/ui/dates');
 
 const flush = async () => { for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 0)); };

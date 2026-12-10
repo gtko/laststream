@@ -23,7 +23,7 @@ export const state = {
   scrolls: new Map(), curHash: '', popping: false, restoreY: null, pp: null,
   top10: new Map(), // clé -> rang dans le Top 10 du jour (serveur) : titres déjà affichés à l'accueil
   topBadge: new Map(), // clé -> rang dans les Top 10 serveur (semaine d'abord, puis jour) : badge des tuiles
-  upcoming: null,
+  upcoming: /** @type {any[] | null} */ (null), // rangée « Prochainement » (homeEditorial)
   seasonEps: /** @type {{ n: number, eps: import('./ficheSections').SeasonEp[] } | null} */ (null), // saison affichée dans la fiche
   svcIO: /** @type {IntersectionObserver | null} */ (null), // observateur des rangées de la page service
   svc: /** @type {{ sv: import('./services').StreamingService, type: string } | null} */ (null), // service affiché (page service) et type choisi
