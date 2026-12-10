@@ -78,7 +78,7 @@ describe('rendu de la console', () => {
     await wait();
     const detail = document.getElementById('detail')!;
     expect(Array.from(detail.querySelectorAll('[data-adm-sec]')).map((b) => b.querySelector('.adm-navi-l')!.textContent)).toEqual([
-      'Tableau de bord', 'À traiter', 'Comptes', 'Invitations', 'En ligne',
+      'Tableau de bord', 'À traiter', 'Recommandations', 'Comptes', 'Invitations', 'En ligne',
       'Sources et addons', 'Performance', 'Caches et stockage', 'Tâches planifiées', 'Clés des services',
       'Watch parties', 'Modération',
       'Réglages', 'Clés bêta', 'Annonces', 'Journal d’audit',
