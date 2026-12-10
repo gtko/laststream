@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({ tmdb: vi.fn() }));
 vi.mock('../src/data/lt', () => ({ tmdb: h.tmdb }));
 
 import { messageRow } from '../src/ui/socialConvDom.js';
-import { resolveArt, resetArt, cachedArt } from '../src/ui/socialArt.js';
+import { resolveArt, resetArt, cachedArt } from '../src/ui/socialArt';
 import { buildShareInput, normalizeMedia } from '../src/ui/shareModel.js';
 
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0)); };

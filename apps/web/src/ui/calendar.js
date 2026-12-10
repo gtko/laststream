@@ -1,6 +1,6 @@
 /* Calendrier des suivis (#/calendar) et rangée d'accueil « Cette semaine dans tes suivis ». */
 import { canonical } from './seasons';
-import { soonItemHTML } from './soon.js';
+import { soonItemHTML } from './soon';
 import { postLt, tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { episodeLabel, groupByDate, mergeEpisodes, movieReleases } from '../data/calendar';

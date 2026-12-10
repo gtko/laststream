@@ -1,6 +1,6 @@
 /* Page #/settings : lastAddon (schéma, clés, addons Stremio), lecture, apparence, région. */
 import { applyTestResults, boardSummaryHTML, initSources, serializeSources, setSourcesAutosave, sourcesHTML } from './settings-sources.js';
-import { pruneCatalogsFor } from './addonCatalogSettings.js';
+import { pruneCatalogsFor } from './addonCatalogSettings';
 import { decodeConfig, encodeConfig, testConfig } from '../data/configApi';
 import { testServer } from '../data/serverTest';
 import { DEFAULT_BASE, getBase, getConfig, getCustom, getMode, isAndroidApp, isConfigured, normalizeBase, saveSettings } from '../data/config';
@@ -23,7 +23,7 @@ import { userStore } from '../data/userStore';
 import { auth, canAdmin, isKidProfile, isMainProfile, isProfileLocked, isServerMode, parentalCodeMissing, pushConfig, pushPrefs, saveProfile, signOut } from '../data/auth';
 import { errorText, openLogin, openPicker } from './auth-ui.js';
 import { creditsLinkHTML } from './credits';
-import { homePanelHTML } from './homeprefs.js';
+import { homePanelHTML } from './homeprefs';
 import { updateSupported } from '../data/appUpdate';
 import { tvPanelHTML } from './settingsTv';
 import { appearancePanel } from './settings-appearance.js';

@@ -7,7 +7,7 @@ import { IMG } from './constants.js';
 import { dayDiff } from './dates';
 import { ICON } from './icons';
 import { progressResume } from './resume';
-import { isSoonPlayable, playableBadge } from './soon.js';
+import { isSoonPlayable, playableBadge } from './soon';
 import { playDirect } from './sources-ui.js';
 import { moreButtonHTML, removeButtonHTML } from './tileActions';
 import { esc, fmtMin } from './util.js';

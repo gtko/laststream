@@ -1,25 +1,28 @@
 /* Réglages > Sources : catalogues d’un addon (ODY-252). L’interrupteur « Afficher les catalogues de cet addon » (désactivé par défaut)
  * inscrit l’addon dans le registre local (src/data/addonCatalog.ts) ; « Rangée à l’accueil » en fait une rangée d’accueil.
  * Le bloc n’apparaît que si le manifest déclare au moins un catalogue affichable. Aucune adresse d’addon n’est affichée ni journalisée. */
-import { catalogDisplay, addonKeyOf, pruneAddonCatalogs, readAddonCatalogs, setAddonCatalog } from '../data/addonCatalog';
+import { catalogDisplay, addonKeyOf, pruneAddonCatalogs, readAddonCatalogs, setAddonCatalog, type ManifestCatalogs } from '../data/addonCatalog';
 import { isDemo } from '../data/demo';
 import { esc } from './util.js';
 import { t } from '../i18n';
 
 /** Avertissement permanent : une clé de débrideur dans l’adresse serait appelée depuis cet appareil. */
+/** Manifest lu d'un addon. */
+interface AddonInfo { name?: string; logo?: string; manifestCatalogs?: ManifestCatalogs | null; [key: string]: unknown }
+
 const WARNING = t('N’ajoute jamais ta clé de débrideur dans l’adresse d’un addon : elle serait appelée depuis cet appareil.');
 
 /** Vrai si le manifest lu déclare au moins un catalogue affichable (accueil ou recherche, pas masqué). */
-function hasShowable(manifestCatalogs) {
+function hasShowable(manifestCatalogs: ManifestCatalogs | null | undefined) {
   return !!manifestCatalogs && Array.isArray(manifestCatalogs.catalogs) && manifestCatalogs.catalogs.some((c) => catalogDisplay(c) !== 'hidden');
 }
 
 /** Clé du registre pour une adresse de manifest (vide si invalide). */
-const keyOf = (manifestUrl) => (manifestUrl ? addonKeyOf(manifestUrl) : '');
+const keyOf = (manifestUrl: string) => (manifestUrl ? addonKeyOf(manifestUrl) : '');
 
 /** Entrée du registre pour un addon, à partir du manifest lu. */
-function entryOf(manifestUrl, info, home) {
-  const m = info.manifestCatalogs;
+function entryOf(manifestUrl: string, info: AddonInfo, home: boolean) {
+  const m = info.manifestCatalogs as ManifestCatalogs;
   return {
     manifestUrl,
     name: info.name || t('Addon'),
@@ -34,13 +37,13 @@ function entryOf(manifestUrl, info, home) {
 }
 
 /** Entrée du registre pour un addon, ou undefined si l’addon n’est pas activé. */
-function storedEntry(manifestUrl) {
+function storedEntry(manifestUrl: string) {
   const key = keyOf(manifestUrl);
   return key ? readAddonCatalogs()[key] : undefined;
 }
 
 /** Bloc des catalogues, dans l’édition de la carte d’un addon. Vide et masqué si le manifest n’a aucun catalogue affichable. */
-export function catalogBoxHTML(manifestUrl, info) {
+export function catalogBoxHTML(manifestUrl: string, info: AddonInfo | null | undefined) {
   if (!manifestUrl || !info || !hasShowable(info.manifestCatalogs)) return '<div class="src-cats" hidden></div>';
   const entry = storedEntry(manifestUrl);
   const on = !!entry;
@@ -56,26 +59,28 @@ export function catalogBoxHTML(manifestUrl, info) {
 }
 
 /** Clic sur l’interrupteur : inscrit ou retire l’addon du registre, puis met le bloc à jour sur place (le focus reste sur l’interrupteur). */
-export function toggleCatalogs(button, manifestUrl, info) {
+export function toggleCatalogs(el: Element | null, manifestUrl: string, info: AddonInfo | null | undefined) {
+  const button = el as HTMLButtonElement;
   if (button.disabled || !manifestUrl) return;
   const on = button.getAttribute('aria-checked') !== 'true';
   if (!isDemo()) {
     if (!on) setAddonCatalog(keyOf(manifestUrl), null);
-    else if (hasShowable(info && info.manifestCatalogs)) setAddonCatalog(keyOf(manifestUrl), entryOf(manifestUrl, info, false));
+    else if (hasShowable(info && info.manifestCatalogs)) setAddonCatalog(keyOf(manifestUrl), entryOf(manifestUrl, info as AddonInfo, false));
   }
   // L’affichage reprend ce qui est réellement enregistré (un stockage plein ne doit pas afficher « activé »).
   const stored = storedEntry(manifestUrl);
   button.setAttribute('aria-checked', stored ? 'true' : 'false');
   const box = button.closest('.src-cats');
-  const row = box && box.querySelector('.src-cats-home');
+  const row = box && box.querySelector<HTMLElement>('.src-cats-home');
   if (!row) return;
   row.hidden = !stored;
-  const home = row.querySelector('[data-addon-cat-home]');
+  const home = row.querySelector<HTMLInputElement>('[data-addon-cat-home]');
   if (home) home.checked = !!(stored && stored.home);
 }
 
 /** Case « Rangée à l’accueil » : enregistre home dans l’entrée existante. */
-export function setCatalogHome(checkbox, manifestUrl) {
+export function setCatalogHome(el: Element, manifestUrl: string) {
+  const checkbox = el as HTMLInputElement;
   const prev = storedEntry(manifestUrl);
   if (!prev || isDemo()) {
     checkbox.checked = false;
@@ -86,7 +91,7 @@ export function setCatalogHome(checkbox, manifestUrl) {
 
 /** Relecture du manifest : une entrée existante reprend catalogues, nom et logo, et garde son choix « accueil ». Sans catalogue
  * affichable, elle est retirée. Pas de manifest lu (échec, repli sur le test serveur) : rien ne change. */
-export function refreshCatalogs(manifestUrl, info) {
+export function refreshCatalogs(manifestUrl: string, info: AddonInfo | null | undefined) {
   if (!info || !info.manifestCatalogs || isDemo()) return;
   const prev = storedEntry(manifestUrl);
   if (!prev) return;
@@ -94,7 +99,7 @@ export function refreshCatalogs(manifestUrl, info) {
 }
 
 /** À l’enregistrement : retire du registre les addons absents des sources enregistrées (supprimés, ou adresse changée). */
-export function pruneCatalogsFor(sources) {
+export function pruneCatalogsFor(sources: unknown) {
   if (!Array.isArray(sources) || isDemo()) return;
-  pruneAddonCatalogs(sources.filter((s) => s && typeof s.url === 'string' && s.url).map((s) => addonKeyOf(s.url)));
+  pruneAddonCatalogs((sources as { url?: unknown }[]).filter((s) => s && typeof s.url === 'string' && s.url).map((s) => addonKeyOf(s.url as string)));
 }

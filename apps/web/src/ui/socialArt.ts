@@ -7,14 +7,17 @@ const KEY = 'laststream.socialArt.v1';
 const MAX_ENTRIES = 300;
 const PATH = /^\/[\w-]+\.(?:jpe?g|png|webp)$/i;
 
-const mem = new Map();
-const pending = new Map();
-const failed = new Set();
+/** Chemins TMDB d'un titre ('' si inconnu). */
+interface Art { poster: string; backdrop: string }
+
+const mem = new Map<string, Art>();
+const pending = new Map<string, Promise<Art>>();
+const failed = new Set<string>();
 let loaded = false;
 
-const kindOf = (t) => (t === 'series' || t === 'tv' ? 'tv' : 'movie');
-const keyOf = (type, id) => kindOf(type) + ':' + id;
-const pathOf = (p) => (typeof p === 'string' && PATH.test(p) ? p : '');
+const kindOf = (t: string) => (t === 'series' || t === 'tv' ? 'tv' : 'movie');
+const keyOf = (type: string, id: number | string) => kindOf(type) + ':' + id;
+const pathOf = (p: unknown) => (typeof p === 'string' && PATH.test(p) ? p : '');
 
 function load() {
   if (loaded) return;
@@ -23,7 +26,7 @@ function load() {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (raw && typeof raw === 'object') {
       for (const [k, v] of Object.entries(raw)) {
-        if (v && typeof v === 'object') mem.set(k, { poster: pathOf(v.poster), backdrop: pathOf(v.backdrop) });
+        if (v && typeof v === 'object') mem.set(k, { poster: pathOf((v as Art).poster), backdrop: pathOf((v as Art).backdrop) });
       }
     }
   } catch { /* cache illisible : on repart de zéro */ }
@@ -37,7 +40,7 @@ function save() {
 }
 
 /** Images déjà connues d'un titre (cache), sans réseau : { poster, backdrop } (chemins TMDB, '' si inconnu) ou null. */
-export function cachedArt(type, tmdbId) {
+export function cachedArt(type: string, tmdbId: number | string) {
   load();
   return mem.get(keyOf(type, tmdbId)) || null;
 }
@@ -46,7 +49,7 @@ export function cachedArt(type, tmdbId) {
  * Retrouve l'affiche et le fond d'un titre. Toujours résolu : { poster, backdrop } (chemins TMDB, '' si introuvable).
  * Un échec réseau n'est pas mis en cache durablement (seulement pour la session, pour ne pas insister).
  */
-export function resolveArt(type, tmdbId) {
+export function resolveArt(type: string, tmdbId: number | string): Promise<Art> {
   const id = Number(tmdbId);
   const none = { poster: '', backdrop: '' };
   if (!Number.isInteger(id) || id <= 0) return Promise.resolve(none);
@@ -54,7 +57,7 @@ export function resolveArt(type, tmdbId) {
   const hit = cachedArt(type, id);
   if (hit) return Promise.resolve(hit);
   if (failed.has(k)) return Promise.resolve(none);
-  if (pending.has(k)) return pending.get(k);
+  if (pending.has(k)) return pending.get(k) as Promise<Art>;
   const p = Promise.resolve()
     .then(() => tmdb(kindOf(type) + '/' + id))
     .then((raw) => {

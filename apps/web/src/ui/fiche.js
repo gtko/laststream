@@ -22,7 +22,7 @@ import { laterButtonHTML } from './library.js';
 import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn.js';
 import { autoPlayOn, createTrailerPlay } from './trailerPlay.js';
 import { fillProviders } from './providers.js';
-import { movieEndsText, refreshFicheEnds } from './ficheEnds.js';
+import { movieEndsText, refreshFicheEnds } from './ficheEnds';
 import { applyRestore } from './router.js';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';

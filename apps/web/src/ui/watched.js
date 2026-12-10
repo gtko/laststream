@@ -11,7 +11,7 @@ import { detailEl, toast } from './dom.js';
 import { ICON } from './icons';
 import { progressResume } from './resume';
 import { state } from './state.js';
-import { refreshFicheEnds } from './ficheEnds.js';
+import { refreshFicheEnds } from './ficheEnds';
 import { t as tr } from '../i18n';
 
 const today = () => new Date().toISOString().slice(0, 10);

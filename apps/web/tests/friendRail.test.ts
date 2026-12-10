@@ -37,7 +37,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   ({ railSlotHTML, mountRail } = await import('../src/ui/friendRailSlot'));
   ({ railHTML } = await import('../src/ui/friendRail.js'));
-  ({ heroSocialHTML, heroEveningHTML, watchHeroSocial, paintHeroSocial } = await import('../src/ui/heroSocial.js'));
+  ({ heroSocialHTML, heroEveningHTML, watchHeroSocial, paintHeroSocial } = await import('../src/ui/heroSocial'));
   ({ viewA } = await import('../src/ui/home.js'));
 });
 

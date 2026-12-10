@@ -16,7 +16,7 @@ import { trailersAllowed } from '../player/playerState';
 import { state } from './state.js';
 import { esc, fmtNum } from './util.js';
 import { intentTimer } from './intent';
-import { heroEveningHTML, heroSocialHTML } from './heroSocial.js';
+import { heroEveningHTML, heroSocialHTML } from './heroSocial';
 import { t as tr } from '../i18n';
 
 export const HERO_MS = 10000;

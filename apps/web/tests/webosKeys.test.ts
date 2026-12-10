@@ -16,7 +16,7 @@ const realUa = navigator.userAgent;
 const setUa = (ua: string) => Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true });
 
 const { isTvDevice, isWebOs } = await import('../src/ui/device');
-const { startWebOsKeys, webosBackAction, webosMediaKey, WEBOS_BACK } = await import('../src/ui/webosKeys.js');
+const { startWebOsKeys, webosBackAction, webosMediaKey, WEBOS_BACK } = await import('../src/ui/webosKeys');
 const { goBack } = await import('../src/ui/router.js');
 const { state } = await import('../src/ui/state.js');
 const { toast } = await import('../src/ui/dom.js');

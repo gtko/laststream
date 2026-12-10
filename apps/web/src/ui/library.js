@@ -8,7 +8,7 @@ import { toast } from './dom.js';
 import { applyOrder, getOrder } from '../data/listOrder';
 import { ICON } from './icons';
 import { row } from './fragments.js';
-import { keepRowState } from './rows.js';
+import { keepRowState } from './rows';
 import { state } from './state.js';
 import { fillMissingPosters } from './posters';
 import { posterCard } from './tiles.js';

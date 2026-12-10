@@ -11,7 +11,7 @@ import { friendName } from '../data/homeSocial';
 import { createEvening, inviteToEvening, removeEveningGuest, updateEvening } from '../data/socialV3Api';
 import { getState as socialState } from '../data/socialStore';
 import { toast } from './dom.js';
-import { openSheet } from './sheet.js';
+import { openSheet } from './sheet';
 import { avatarHTML } from './socialFmt.js';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';

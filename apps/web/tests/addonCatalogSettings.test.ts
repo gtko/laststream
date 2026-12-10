@@ -150,7 +150,7 @@ describe('catalogues d’un addon : registre', () => {
   });
 
   it('pruneCatalogsFor retire les addons absents des sources enregistrées, garde les autres ; une URL changée retire l’ancienne entrée', async () => {
-    const { pruneCatalogsFor } = await import('../src/ui/addonCatalogSettings.js');
+    const { pruneCatalogsFor } = await import('../src/ui/addonCatalogSettings');
     setAddonCatalog(KEY, entryOf());
     setAddonCatalog('https://gone.example', entryOf({ manifestUrl: 'https://gone.example/manifest.json' }));
     pruneCatalogsFor(undefined); // sources inconnues : rien n'est retiré
@@ -163,7 +163,7 @@ describe('catalogues d’un addon : registre', () => {
   });
 
   it('relecture du manifest : l’entrée reprend ses catalogues et garde « Rangée à l’accueil » ; sans catalogue affichable elle est retirée ; échec de lecture sans effet', async () => {
-    const { refreshCatalogs } = await import('../src/ui/addonCatalogSettings.js');
+    const { refreshCatalogs } = await import('../src/ui/addonCatalogSettings');
     setAddonCatalog(KEY, entryOf({ home: true, catalogs: [] }));
     refreshCatalogs(WITH, undefined); // pas de manifest lu (échec) : rien ne change
     expect(readAddonCatalogs()[KEY]!.home).toBe(true);

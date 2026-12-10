@@ -49,7 +49,7 @@ describe('console admin : rendu de la section courante (paint)', () => {
 
 describe('rangée « Cette semaine dans tes suivis » (soonItemHTML)', () => {
   it('nom, saison, épisode et titre d’épisode HTML : aucune image créée, texte littéral', async () => {
-    const { soonItemHTML } = await import('../src/ui/soon.js');
+    const { soonItemHTML } = await import('../src/ui/soon');
     const host = document.createElement('div');
     host.innerHTML = soonItemHTML({ name: PAYLOAD, season: PAYLOAD, episode: PAYLOAD, epTitle: PAYLOAD, airDate: '2026-10-26', backdrop: '', poster: '', still: '', logo: '' }, 'tv:1');
     document.body.appendChild(host);

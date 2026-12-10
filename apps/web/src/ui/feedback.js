@@ -5,7 +5,7 @@
 import { feedbackAvailable, forumAvailable, recentError, sentryActive } from '../data/feedback';
 import { collectContext, contextRows, sendFeedback } from '../data/feedbackSend';
 import '../styles/feedback.css';
-import { openSheet } from './sheet.js';
+import { openSheet } from './sheet';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';
 
