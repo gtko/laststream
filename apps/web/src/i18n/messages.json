@@ -119,7 +119,7 @@
  ],
  ", reprise à {label}": [
   "src/ui/continue.ts",
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  ", reste {left} min": [
   "src/ui/continue.ts"
@@ -176,7 +176,7 @@
   "src/ui/libraryPage.js"
  ],
  "1 heure": [
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
  "1 jour": [
@@ -232,7 +232,7 @@
   "src/ui/discover.js"
  ],
  "24 heures": [
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js",
   "src/ui/household.js"
  ],
@@ -258,7 +258,7 @@
   "src/ui/discover.js"
  ],
  "7 jours": [
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js",
   "src/ui/forum.js",
   "src/ui/household.js"
@@ -306,7 +306,7 @@
   "src/ui/homeSocialRows.js"
  ],
  "</i>Live": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "</i>{host} regarde en ce moment": [
   "src/ui/homeSocialRows.js"
@@ -518,7 +518,7 @@
   "src/ui/admin/users.js"
  ],
  "Actifs 24 h": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Action": [
   "src/data/homeFilters.ts",
@@ -612,7 +612,7 @@
  "Activer le son": [
   "src/ui/fragments.js",
   "src/ui/player.js",
-  "src/ui/preview.js",
+  "src/ui/preview.ts",
   "src/ui/scenes.ts"
  ],
  "Activer le stockage persistant": [
@@ -632,7 +632,7 @@
   "src/ui/socialCard.js"
  ],
  "Activité en direct": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Activité indisponible pour le moment.": [
   "src/ui/ensembleSide.js"
@@ -667,7 +667,7 @@
  ],
  "Actualiser": [
   "src/ui/admin/community.ts",
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js",
   "src/ui/admin/system.js",
   "src/ui/admin/users.js",
@@ -863,7 +863,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Ajoute des chaînes YouTube ou des streamers Twitch : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Ajoute des films ou séries à ta bibliothèque pour les proposer ici.": [
   "src/ui/invites.js"
@@ -875,7 +875,7 @@
   "src/ui/settings-sources.js"
  ],
  "Ajouter": [
-  "src/ui/channels/streaming.js",
+  "src/ui/channels/streaming.ts",
   "src/ui/homeAdd.ts",
   "src/ui/settingsTv.ts",
   "src/ui/sharedList.js",
@@ -901,7 +901,7 @@
  "Ajouter des chaînes": [
   "src/ui/channels/homeRows.js",
   "src/ui/channels/page.js",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Ajouter les chaînes": [
   "src/ui/settingsTv.ts"
@@ -1284,7 +1284,7 @@
   "src/ui/settings-appearance.js"
  ],
  "Aperçu : {name}": [
-  "src/ui/hover.js"
+  "src/ui/hover.ts"
  ],
  "Aperçu de ton profil": [
   "src/ui/socialProfile.js"
@@ -1299,8 +1299,8 @@
   "src/player/panels.ts"
  ],
  "Aperçu vidéo sans son": [
-  "src/ui/hover.js",
-  "src/ui/preview.js"
+  "src/ui/hover.ts",
+  "src/ui/preview.ts"
  ],
  "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": [
   "src/ui/settings.js"
@@ -1706,7 +1706,7 @@
   "src/ui/shows.js"
  ],
  "Aucun épisode renseigné pour cette saison.": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Aucun épisode vu à reprendre": [
   "src/data/migration/runner.ts"
@@ -1715,7 +1715,7 @@
   "src/player/panels.ts"
  ],
  "Aucun événement récent.": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Aucune": [
   "src/player/panels.ts",
@@ -1805,7 +1805,7 @@
   "src/ui/shows.js"
  ],
  "Aucune de tes chaînes n’est en direct pour le moment.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Aucune diffusion annoncée au guide TV pour le moment": [
   "src/ui/shows.js"
@@ -2152,11 +2152,11 @@
   "src/ui/pickSwipe.js"
  ],
  "Bande-annonce : {name}": [
-  "src/ui/hover.js",
+  "src/ui/hover.ts",
   "src/ui/modal.js"
  ],
  "Bande-annonce avec son": [
-  "src/ui/hover.js"
+  "src/ui/hover.ts"
  ],
  "Bande-annonce en arrière-plan, sans son": [
   "src/ui/heroVideo.ts"
@@ -2754,10 +2754,10 @@
   "src/ui/pickDuel.js"
  ],
  "Ce qui demande ton attention, puis l’état du serveur en un coup d’œil.": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Ce qui demande une action : signalements, alertes, quotas.": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Ce qui est proposé, ou non, sur l’accueil de ce profil.": [
   "src/ui/settings.js"
@@ -2963,7 +2963,7 @@
   "src/ui/registry.js"
  ],
  "Cette section n’est pas encore disponible.": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Cette semaine dans tes suivis": [
   "src/data/homeLayout.ts",
@@ -3137,7 +3137,7 @@
  ],
  "Chargement de tes chaînes…": [
   "src/ui/channels/page.js",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Chargement de tes liens…": [
   "src/ui/shareDialog.js"
@@ -3375,7 +3375,7 @@
   "src/ui/partylobby.js"
  ],
  "Chercher un streamer": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Chercher un épisode": [
   "src/player/panels.ts"
@@ -3933,7 +3933,7 @@
  "Comptes": [
   "src/data/adminModel.ts",
   "src/data/adminPalette.ts",
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/users.js"
  ],
  "Comptes en ligne": [
@@ -4326,7 +4326,7 @@
   "index.html",
   "src/remote/phoneView.ts",
   "src/ui/player.js",
-  "src/ui/preview.js",
+  "src/ui/preview.ts",
   "src/ui/scenes.ts"
  ],
  "Couper le son (M)": [
@@ -4348,7 +4348,7 @@
   "src/ui/feedback.js"
  ],
  "Courbes indisponibles : {seriesErr}": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Courts, nerveux, inoubliables": [
   "src/ui/scenes.ts"
@@ -4738,7 +4738,7 @@
   "src/ui/admin/platform.js"
  ],
  "Dernier relevé « En direct » : {v} · actualisé toutes les 30 s.": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Dernier visionnage": [
   "src/ui/stats.js"
@@ -4759,7 +4759,7 @@
   "src/ui/shows.js"
  ],
  "Derniers événements": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Dernière activité": [
   "src/data/adminModel.ts",
@@ -4794,7 +4794,7 @@
   "src/ui/admin/platform.js"
  ],
  "Des chaînes qui s’enchaînent toutes seules. Haut et bas pour changer, comme à la télé.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Descendre": [
   "src/ui/homeRowMenu.ts",
@@ -5116,7 +5116,7 @@
   "src/data/featured.ts"
  ],
  "Dès qu’un de tes streamers lance un live, il apparaît ici. En attendant, jette un œil à ceux qui sont en direct.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Dès {s}": [
   "src/ui/admin/system.js"
@@ -5421,7 +5421,7 @@
  "EN DIRECT": [
   "src/ui/channels/cards.ts",
   "src/ui/channels/discover.ts",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "EPG reconstruit": [
   "src/ui/admin/platform.js"
@@ -5560,9 +5560,9 @@
   "src/ui/person.js"
  ],
  "En direct": [
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/channels/page.js",
-  "src/ui/channels/streaming.js",
+  "src/ui/channels/streaming.ts",
   "src/ui/forum.js",
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
@@ -5575,7 +5575,7 @@
  ],
  "En direct en français": [
   "src/ui/channels/discover.ts",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "En direct jusqu’à {stop}": [
   "src/ui/shows.js"
@@ -5583,7 +5583,7 @@
  "En direct maintenant": [
   "src/data/homeLayout.ts",
   "src/ui/channels/homeRows.js",
-  "src/ui/channels/streaming.js",
+  "src/ui/channels/streaming.ts",
   "src/ui/tv.js",
   "src/ui/tvHub.js"
  ],
@@ -5921,7 +5921,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Erreurs 5xx": [
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
  "Espace": [
@@ -6298,7 +6298,7 @@
  ],
  "Filler": [
   "src/player/panels.ts",
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Filleuls": [
   "src/ui/admin/account-drawer.js"
@@ -6313,7 +6313,7 @@
   "src/ui/hidden.js",
   "src/ui/home.js",
   "src/ui/homeSocialRows.js",
-  "src/ui/hover.js",
+  "src/ui/hover.ts",
   "src/ui/parties.js",
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
@@ -7308,7 +7308,7 @@
   "src/ui/discover.js"
  ],
  "Indicateurs": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Indique ton appareil (Android, Windows, TV…), la version de Laststream et les étapes pour reproduire le problème.": [
   "src/ui/forum.js"
@@ -7324,7 +7324,7 @@
  ],
  "Indisponible": [
   "src/downloads/viewModel.ts",
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/downloadBtn.js"
  ],
  "Indisponible :": [
@@ -7409,7 +7409,7 @@
   "src/ui/admin/system.js"
  ],
  "Inscriptions 7 j": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Inscriptions par invitation ouvertes": [
   "src/ui/admin/system.js"
@@ -7905,7 +7905,7 @@
  ],
  "La mise à jour des chaînes va être relancée maintenant, en dehors de son horaire habituel.": [
   "src/ui/admin-palette.js",
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
  "La nouvelle app Laststream est prête": [
@@ -8044,7 +8044,7 @@
  "Lancer le mode TV": [
   "src/ui/channels/homeRows.js",
   "src/ui/channels/page.js",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Lancer le vote": [
   "src/ui/partylobby.js"
@@ -8164,20 +8164,20 @@
   "src/ui/admin/platform.js"
  ],
  "Latence p95": [
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
  "Latence p95 par tranche, sur {name}": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Latence p95 par tranche, sur {range}": [
   "src/ui/admin/platform.js"
  ],
  "Latence p95 · {name}": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Latence p95, sur {name}": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Latences p50 / p95": [
   "src/ui/admin/platform.js"
@@ -8186,7 +8186,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Le chat officiel s’affiche à côté du live : touche C pour le masquer.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Le choix sera proposé au prochain téléchargement": [
   "src/ui/settings-downloads.ts"
@@ -8557,7 +8557,7 @@
   "src/downloads/webMessages.ts"
  ],
  "Le {air_date} · Bientôt": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Le {upDate}": [
   "src/ui/tiles.js"
@@ -8611,7 +8611,7 @@
   "src/ui/ctxmenu.js",
   "src/ui/fiche.js",
   "src/ui/hero.js",
-  "src/ui/hover.js",
+  "src/ui/hover.ts",
   "src/ui/player.js",
   "src/ui/settings-ui.ts"
  ],
@@ -8857,10 +8857,10 @@
   "src/ui/admin/system.js"
  ],
  "Les lives Twitch ne sont pas encore ouverts sur ce serveur. En attendant, les vidéos de tes chaînes t’attendent.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Les lives arrivent bientôt": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Les lives de tes streamers apparaissent dans « En direct maintenant » dès qu’ils démarrent.": [
   "src/ui/channels/page.js"
@@ -8883,10 +8883,10 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Les nouvelles vidéos et les lives de tes chaînes YouTube et Twitch.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Les nouvelles vidéos et les lives de tes chaînes apparaîtront ici. Suis-en d’autres pour avoir plus à regarder.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Les nouvelles vidéos et les lives de tes chaînes arrivent sur l’accueil. Tout se lit dans les lecteurs officiels de YouTube et de Twitch : les publicités et les règles des créateurs restent les leurs.": [
   "src/ui/channels/page.js"
@@ -8916,7 +8916,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Les prochaines vidéos de tes chaînes arriveront ici.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Les profils enfants n’ont pas de profil social.": [
   "src/ui/socialProfile.js"
@@ -8952,7 +8952,7 @@
   "src/ui/admin/users.js"
  ],
  "Les signalements, alertes et quotas apparaîtront ici.": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Les soirées ne sont pas disponibles sur un profil enfant.": [
   "src/data/eveningForm.ts"
@@ -9006,7 +9006,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Les vidéos mises de côté, aussi dans Ma liste.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Les vidéos plus anciennes n’ont pas pu être chargées.": [
   "src/ui/channels/moreVideos.ts"
@@ -9033,7 +9033,7 @@
   "src/ui/shows.js"
  ],
  "Les épisodes n’ont pas pu être chargés.": [
-  "src/ui/ficheSections.js",
+  "src/ui/ficheSections.ts",
   "src/ui/shows.js"
  ],
  "Leur TV ne sort pas sur le réseau sous forme lisible : utilise l’app de ton opérateur, ou un tuner TNT réseau.": [
@@ -9306,7 +9306,7 @@
   "src/ui/settings-media.js"
  ],
  "Lire {code} :": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Lire {label}": [
   "src/ui/downloads.js"
@@ -9637,7 +9637,7 @@
   "src/ui/ctxmenu.js"
  ],
  "Marquer comme non vu :": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Marquer comme non vu : É": [
   "src/ui/watched.js"
@@ -9652,13 +9652,13 @@
   "src/ui/ctxmenu.js"
  ],
  "Marquer comme vu :": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Marquer comme vu : É": [
   "src/ui/watched.js"
  ],
  "Marquer comme vu jusqu’à {code}": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Marquer la saison comme non vue": [
   "src/ui/watched.js"
@@ -9691,7 +9691,7 @@
   "src/player/ui.ts"
  ],
  "Marquer vu": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Marqueurs sur la barre": [
   "src/player/playbackSocial.ts"
@@ -9876,7 +9876,7 @@
  ],
  "Mes chaînes": [
   "src/ui/channels/page.js",
-  "src/ui/channels/streaming.js",
+  "src/ui/channels/streaming.ts",
   "src/ui/hubTabs.ts"
  ],
  "Mes chaînes et playlists": [
@@ -10121,7 +10121,7 @@
   "src/ui/channels/page.js"
  ],
  "Mode TV : zappe entre tes créateurs": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Mode TV · Laststream": [
   "src/ui/channels/page.js"
@@ -10162,7 +10162,7 @@
   "src/ui/admin/system.js"
  ],
  "Mode maintenance activé : seuls les administrateurs accèdent au serveur.": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Mode nuit": [
   "src/player/panels.ts"
@@ -10817,7 +10817,7 @@
  ],
  "Nouvelles vidéos de tes chaînes": [
   "src/ui/channels/homeRows.js",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Nova": [
   "src/data/avatars.ts"
@@ -10991,7 +10991,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Ouvrir": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Ouvrir ce passage dans le lecteur": [
   "src/ui/socialChat.js",
@@ -11252,7 +11252,7 @@
   "src/ui/forum.js"
  ],
  "Pas de nouvelle vidéo pour le moment.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Pas de ressource « stream »": [
   "src/ui/settings-sources.js"
@@ -11338,7 +11338,7 @@
   "src/ui/stats.js"
  ],
  "Pas encore de série sur cette période.": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Pas encore disponible en streaming (sortie numérique prévue le {label}).": [
   "src/data/sources.ts"
@@ -11712,7 +11712,7 @@
   "src/player/ui.ts",
   "src/ui/ctxmenu.js",
   "src/ui/fragments.js",
-  "src/ui/hover.js",
+  "src/ui/hover.ts",
   "src/ui/scenes.ts",
   "src/ui/search.js"
  ],
@@ -11934,10 +11934,10 @@
   "src/ui/admin/platform.js"
  ],
  "Prochain épisode :": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Prochain épisode : {v}le {date}": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Prochaine diffusion": [
   "src/ui/shows.js"
@@ -12244,7 +12244,7 @@
   "src/ui/admin/platform.js"
  ],
  "Période": [
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
  "QR code": [
@@ -12799,7 +12799,7 @@
   "src/player/ui.ts"
  ],
  "Regarder le live": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Regarder plus tard": [
   "src/player/whoView.ts",
@@ -12861,7 +12861,7 @@
  ],
  "Relance demandée.": [
   "src/ui/admin-palette.js",
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
  "Relance en cours…": [
@@ -12869,12 +12869,12 @@
  ],
  "Relancer": [
   "src/ui/admin-palette.js",
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
  "Relancer la tâche TV": [
   "src/ui/admin-palette.js",
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
  "Relancer maintenant": [
@@ -13000,17 +13000,17 @@
   "src/data/transport.ts"
  ],
  "Requêtes": [
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
  "Requêtes / min": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Requêtes dans le temps": [
   "src/ui/admin/platform.js"
  ],
  "Requêtes et erreurs 5xx par tranche, sur {name}": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Requêtes et erreurs 5xx par tranche, sur {range}": [
   "src/ui/admin/platform.js"
@@ -13019,7 +13019,7 @@
   "src/ui/admin/platform.js"
  ],
  "Requêtes par tranche, sur {name}": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Ressaisir ton mot de passe pour les actions sensibles (10 min)": [
   "src/ui/admin/shell.ts"
@@ -13212,13 +13212,13 @@
   "src/ui/guestplayer.js"
  ],
  "Rien de côté pour l’instant": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Rien de disponible maintenant dans ce filtre.": [
   "src/ui/libraryPage.js"
  ],
  "Rien de neuf pour le moment": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Rien de nouveau pendant ce film.": [
   "src/player/cinemaView.ts"
@@ -13301,7 +13301,7 @@
   "src/ui/settings.js"
  ],
  "Rien à traiter.": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Rien à traiter. 🎉": [
   "src/ui/forum.js"
@@ -13507,7 +13507,7 @@
   "src/player/panels.ts",
   "src/player/sessionChapters.ts",
   "src/player/ui.ts",
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Récap de {period}": [
   "src/ui/retro.js"
@@ -13572,7 +13572,7 @@
   "src/ui/downloads.js",
   "src/ui/eveningsPane.ts",
   "src/ui/fiche.js",
-  "src/ui/ficheSections.js",
+  "src/ui/ficheSections.ts",
   "src/ui/forum.js",
   "src/ui/foyer-join.js",
   "src/ui/friendLibrary.js",
@@ -13878,10 +13878,10 @@
   "src/ui/scenes.ts"
  ],
  "Révéler": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Révéler le résumé de {code}": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Réécouter la réplique": [
   "src/ui/words.js"
@@ -14008,7 +14008,7 @@
  ],
  "Salons actifs": [
   "src/ui/admin/community.ts",
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Salons ouverts": [
   "src/ui/parties.js"
@@ -14095,7 +14095,7 @@
   "src/ui/admin/platform.js"
  ],
  "Santé des services": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Saute le générique d’ouverture quand il est repéré.": [
   "src/ui/settings.js"
@@ -14445,7 +14445,7 @@
   "src/ui/partypanel.js"
  ],
  "Signalements en attente": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Signaler": [
   "src/ui/dom.js",
@@ -14793,7 +14793,7 @@
   "src/ui/ficheModel.ts"
  ],
  "Streaming": [
-  "src/ui/channels/streaming.js",
+  "src/ui/channels/streaming.ts",
   "src/ui/topnav.ts"
  ],
  "Streaming sur <strong>{name}</strong>": [
@@ -14849,16 +14849,16 @@
   "src/ui/admin/platform.js"
  ],
  "Suis des chaînes YouTube, puis touche l’horloge d’une vidéo : elle se range ici pour la regarder quand tu as le temps.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Suis tes chaînes préférées : leurs nouvelles vidéos et leurs lives arrivent ici, lus dans les lecteurs officiels.": [
   "src/ui/channels/homeRows.js"
  ],
  "Suis tes créateurs préférés": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Suis tes streamers préférés": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Suisse": [
   "src/data/prefs.ts"
@@ -14882,16 +14882,16 @@
  ],
  "Suivie": [
   "src/ui/channels/discover.ts",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Suivre": [
   "src/ui/channels/discover.ts",
-  "src/ui/channels/streaming.js",
+  "src/ui/channels/streaming.ts",
   "src/ui/follows.ts"
  ],
  "Suivre {name}": [
   "src/ui/channels/discover.ts",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Sujet déplacé.": [
   "src/ui/forum.js"
@@ -15176,7 +15176,7 @@
   "src/ui/hidden.js",
   "src/ui/home.js",
   "src/ui/homeSocialRows.js",
-  "src/ui/hover.js",
+  "src/ui/hover.ts",
   "src/ui/parties.js",
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
@@ -15374,7 +15374,7 @@
   "src/ui/admin/platform.js"
  ],
  "Tableau de bord": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Tag": [
   "src/ui/socialProfile.js"
@@ -15439,7 +15439,7 @@
   "src/ui/admin/platform.js"
  ],
  "Taux d’erreur 5xx, sur {name}": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Teal": [
   "src/data/theme.ts"
@@ -15535,7 +15535,7 @@
  ],
  "Tes chaînes": [
   "src/data/homeLayout.ts",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Tes chaînes YouTube et Twitch": [
   "src/ui/channels/homeRows.js"
@@ -15982,7 +15982,7 @@
   "src/ui/settings-sources.js"
  ],
  "Touche l’horloge d’une vidéo YouTube : elle se range ici, et dans Ma liste, pour la regarder quand tu as le temps.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Touche un mot dans les sous-titres karaoké pour voir son sens et le garder ici. Les révisions te font réentendre la vraie réplique du film, au bon moment pour ne pas l’oublier.": [
   "src/ui/words.js"
@@ -16109,9 +16109,9 @@
   "src/ui/hidden.js"
  ],
  "Tout voir": [
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/avatar-studio.js",
-  "src/ui/channels/streaming.js",
+  "src/ui/channels/streaming.ts",
   "src/ui/channels/upcoming.ts",
   "src/ui/collections.js",
   "src/ui/home.js",
@@ -16185,7 +16185,7 @@
   "src/player/panels.ts"
  ],
  "Trafic et erreurs · {name}": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "Trafic, erreurs et latences du serveur.": [
   "src/ui/admin/platform.js"
@@ -16447,7 +16447,7 @@
   "src/ui/vfWatch.ts"
  ],
  "Tu ne suis encore aucune chaîne Twitch. Choisis-en parmi celles en direct en ce moment, ou cherche un streamer par son nom.": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Tu ne suis encore rien. Utilise « Suivre » sur une fiche, une affiche ou une personnalité pour la retrouver ici.": [
   "src/ui/calendarPage.js"
@@ -16494,7 +16494,7 @@
  "Tu suis déjà {n} chaînes, le maximum.": [
   "src/ui/channels/discover.ts",
   "src/ui/channels/page.js",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Tu suis {title}": [
   "src/ui/follows.ts"
@@ -17090,7 +17090,7 @@
  ],
  "Vidéos": [
   "src/ui/channels/laterRow.js",
-  "src/ui/channels/streaming.js",
+  "src/ui/channels/streaming.ts",
   "src/ui/hubTabs.ts"
  ],
  "Vidéos à regarder plus tard": [
@@ -17182,7 +17182,7 @@
   "src/ui/feedback.js"
  ],
  "Voir les nouvelles vidéos": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "Voir les sources": [
   "src/ui/ctxmenu.js"
@@ -17284,7 +17284,7 @@
  ],
  "Vu jusqu’ici": [
   "src/ui/ctxmenu.js",
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Vues rapides": [
   "src/ui/friendLibrary.js"
@@ -17716,16 +17716,16 @@
   "src/ui/fiche.js"
  ],
  "depuis {h} h {m}": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "depuis {m} min": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "depuis {y}": [
   "src/ui/homeCreate.ts"
  ],
  "dernière activité sur 24 h": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "des films": [
   "src/ui/libshare.ts"
@@ -17782,10 +17782,10 @@
   "src/ui/forum.js"
  ],
  "en lecture": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "en ligne": [
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/users.js"
  ],
  "en pause": [
@@ -18120,7 +18120,7 @@
   "src/player/engine.ts"
  ],
  "médiane {p50}": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "ne correspond à « {query} »": [
   "src/player/panels.ts"
@@ -18144,7 +18144,7 @@
   "src/player/cinemaView.ts"
  ],
  "nouveaux comptes": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "novembre": [
   "src/ui/retro.js"
@@ -18252,13 +18252,13 @@
   "src/sources/badges.ts"
  ],
  "récap": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "réponse lastAddon illisible": [
   "src/ui/ctxmenu.js"
  ],
  "réponses 5xx": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "réseau injoignable": [
   "src/ui/admin/platform.js",
@@ -18351,7 +18351,7 @@
   "src/data/migration/addons.ts"
  ],
  "sur les {scanned} derniers comptes": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "sur {length}": [
   "src/ui/settings-nav.js",
@@ -18508,7 +18508,7 @@
   "src/ui/addonConfig.ts"
  ],
  "watch parties": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "{MAX_GUESTS} invités au maximum.": [
   "src/data/eveningForm.ts"
@@ -18727,7 +18727,7 @@
   "src/ui/retro.js"
  ],
  "{more} autre(s) élément(s) dans « À traiter ».": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "{movies} film(s) · {shows} série(s) · à jour du {when}": [
   "src/ui/settings-media.js"
@@ -18765,7 +18765,7 @@
  "{name} est en direct": [
   "src/ui/channels/cards.ts",
   "src/ui/channels/homeRows.js",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "{name} est suivie.": [
   "src/ui/channels/discover.ts",
@@ -18807,7 +18807,7 @@
   "src/ui/tvHub.js"
  ],
  "{name}, saison {n}, épisode {episode_number}, {air_date}": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "{name}, voir le détail": [
   "src/player/whoView.ts"
@@ -18980,7 +18980,7 @@
   "src/player/whoView.ts",
   "src/remote/phoneBrowse.ts",
   "src/ui/fiche.js",
-  "src/ui/hover.js"
+  "src/ui/hover.ts"
  ],
  "{n} semaine\u0005{n} semaines": [
   "src/ui/previously.js"
@@ -18990,7 +18990,7 @@
  ],
  "{n} spectateurs": [
   "src/ui/channels/cards.ts",
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "{n} sujet\u0005{n} sujets": [
   "src/ui/forum.js"
@@ -19041,7 +19041,7 @@
   "src/ui/recs-ui.js"
  ],
  "{n} vidéos": [
-  "src/ui/channels/streaming.js"
+  "src/ui/channels/streaming.ts"
  ],
  "{n} vidéos marquées comme vues.": [
   "src/ui/channels/seenMarks.ts"
@@ -19075,7 +19075,7 @@
   "src/ui/forum.js"
  ],
  "{pct} vs période précédente": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "{playerId} n’est peut-être pas installé.": [
   "src/player/externalScreen.ts"
@@ -19099,7 +19099,7 @@
   "src/ui/forum.js"
  ],
  "{requests} sur {name}": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "{role}, voix de {name}, voir sa filmographie": [
   "src/player/whoView.ts"
@@ -19138,7 +19138,7 @@
   "src/ui/stats.js"
  ],
  "{suspended} suspendu(s)": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "{s} a refusé l’accès : reconnecte le compte.": [
   "src/ui/syncTrakt.js"
@@ -19206,10 +19206,10 @@
   "src/ui/settings-sources.js"
  ],
  "{total} élément(s)": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "{total} élément(s), par sévérité.": [
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "{unread} nouveaux messages": [
   "src/ui/partypanel.js"
@@ -19382,7 +19382,7 @@
   "src/ui/shareModel.ts"
  ],
  "· déjà en ligne ?": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "· et {v} autres": [
   "src/ui/migrationReport.ts"
@@ -19533,7 +19533,7 @@
  "À regarder plus tard": [
   "src/data/homeLayout.ts",
   "src/ui/channels/cards.ts",
-  "src/ui/channels/streaming.js",
+  "src/ui/channels/streaming.ts",
   "src/ui/channels/ytWatch.ts",
   "src/ui/hubTabs.ts",
   "src/ui/library.ts",
@@ -19553,7 +19553,7 @@
  ],
  "À traiter": [
   "src/ui/admin/community.ts",
-  "src/ui/admin/pilotage.js"
+  "src/ui/admin/pilotage.ts"
  ],
  "À venir": [
   "src/ui/ensembleTabs.ts",
@@ -19656,7 +19656,7 @@
   "src/player/panels.ts"
  ],
  "Éléments": [
-  "src/ui/admin/pilotage.js",
+  "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
  "Émis par": [
@@ -19702,7 +19702,7 @@
   "src/player/episodes.ts"
  ],
  "Épisode {episode_number}": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "Épisode {episode}": [
   "src/player/panels.ts",
@@ -19820,7 +19820,7 @@
   "src/ui/downloadBtn.js"
  ],
  "épisode filler": [
-  "src/ui/ficheSections.js"
+  "src/ui/ficheSections.ts"
  ],
  "épisode indisponible": [
   "src/ui/downloadBtn.js"

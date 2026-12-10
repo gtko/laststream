@@ -67,7 +67,7 @@ import './ui/focusRing';
 void import('./ui/motion.js').catch(() => undefined);
 import './ui/rows';
 import './ui/ctxmenu.js';
-import './ui/hover.js';
+import './ui/hover';
 import './ui/follows';
 import './ui/rate';
 import './ui/vfWatch';

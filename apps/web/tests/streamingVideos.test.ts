@@ -21,7 +21,7 @@ vi.mock('../src/data/channels', async (orig) => {
 });
 
 import * as data from '../src/data/channels';
-import { showStreaming } from '../src/ui/channels/streaming.js';
+import { showStreaming } from '../src/ui/channels/streaming';
 
 const flush = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); };
 let near: (() => void) | null = null;

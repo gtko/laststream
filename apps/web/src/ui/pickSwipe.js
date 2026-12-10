@@ -11,7 +11,7 @@ import { ficheHash } from './ficheRoute';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';
 import { avatarAttrs } from './avatar-art';
-import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound } from './preview.js';
+import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound } from './preview';
 import { guardAmbient } from './trailerFallback';
 import { setDuelPool } from './pickDuel.js';
 import { filters, profileId, sel } from './pickSel';

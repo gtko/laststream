@@ -23,16 +23,23 @@ import { esc, fmtDate, fmtMin, fmtNum } from './util';
 import { fillerKinds, playableSoon } from '../player/episodes';
 import { getHideSpoilers, getVideoLang } from '../data/prefs';
 import { t } from '../i18n';
+import type { Json } from '../data/lt';
+
+/** Modèle de fiche (FicheModel, ou objet partiel dans les tests). */
+type Fiche = Json;
+export type SeasonEp = { episode_number: number; name?: string; air_date?: string; runtime?: number; still_path?: string; overview?: string };
+/** Conteneur de la fiche, toujours présent dans index.html. */
+const root = detailEl as HTMLElement;
 
 // ---------- Fiche : sections chargées après coup ----------
 /** Notes de la fiche serveur (même forme que la route MDBList), ou null si elle n'en donne pas. */
-const serverRatingsOf = (m) => {
+const serverRatingsOf = (m: Fiche) => {
   const r = m.serverMeta && m.serverMeta.ratings && m.serverMeta.ratings.ratings;
   return r && typeof r === 'object' ? r : null;
 };
 
-export async function fillRatings(m, token) {
-  const slot = detailEl.querySelector('#f-rates');
+export async function fillRatings(m: Fiche, token: number) {
+  const slot = root.querySelector<HTMLElement>('#f-rates');
   if (!slot) return;
   let r = serverRatingsOf(m);
   if (r === null) {
@@ -52,31 +59,31 @@ export async function fillRatings(m, token) {
   if (alive()) mod.renderScore(slot, { m, summary, score: fmtNum(summary.score, 1), detail: ratingList(r, fallback), alive, vibe, esc });
 }
 
-export async function fillCollection(m, token) {
-  const slot = detailEl.querySelector('#f-coll');
+export async function fillCollection(m: Fiche, token: number) {
+  const slot = root.querySelector('#f-coll');
   if (!slot || !m.collection) return;
   const drop = () => {
-    const p = detailEl.querySelector('#f-p-coll');
+    const p = root.querySelector('#f-p-coll');
     if (p) p.remove();
   };
   try {
     const c = await tmdb('collection/' + m.collection.id);
     if (token !== state.token) return;
-    const parts = (c.parts || []).filter((p) => p.poster_path && ((p.release_date || '9999') <= new Date().toISOString().slice(0, 10) || String(p.id) === String(m.id)))
-      .sort((a, b) => String(a.release_date || '9999').localeCompare(String(b.release_date || '9999')))
-      .map((p) => register(toItem(p, 'movie')));
+    const parts = (c.parts || []).filter((p: Json) => p.poster_path && ((p.release_date || '9999') <= new Date().toISOString().slice(0, 10) || String(p.id) === String(m.id)))
+      .sort((a: Json, b: Json) => String(a.release_date || '9999').localeCompare(String(b.release_date || '9999')))
+      .map((p: Json) => register(toItem(p, 'movie')));
     if (parts.length < 2) { drop(); return; }
-    slot.innerHTML = parts.map((it) => posterCard(it, { current: it.key === m.key })).join('');
+    slot.innerHTML = parts.map((it: Json) => posterCard(it, { current: it.key === m.key })).join(''); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
     observeTiles(slot);
-    const h = detailEl.querySelector('#f-p-coll-h');
+    const h = root.querySelector('#f-p-coll-h');
     if (h && c.name) h.textContent = c.name;
   } catch (_) {
     if (token === state.token) drop();
   }
 }
 
-export async function fillNext(m, token) {
-  const slot = detailEl.querySelector('#f-next');
+export async function fillNext(m: Fiche, token: number) {
+  const slot = root.querySelector('#f-next');
   if (!slot) return;
   let date = m.next ? m.next.airDate : '';
   if (m.tvdbId && !m.canon) { // la numérotation canonique donne déjà le prochain épisode
@@ -92,19 +99,19 @@ export async function fillNext(m, token) {
   // Diffusion dans les 14 prochains jours : la ligne lance la recherche de sources de cet épisode.
   const nums = m.next && m.next.airDate === date ? m.next : null;
   if (nums && nums.season != null && isSoonPlayable(date)) {
-    slot.innerHTML = t('Prochain épisode :') + ' <button type="button" class="link-btn" data-play data-play-key="' + esc(m.key) + '" data-name="' + esc(m.name || '') +
+    slot.innerHTML = t('Prochain épisode :') + ' <button type="button" class="link-btn" data-play data-play-key="' + esc(m.key) + '" data-name="' + esc(m.name || '') + // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
       '" data-play-season="' + esc(nums.season) + '" data-play-episode="' + esc(nums.episode) + '" data-air="' + esc(date) + '">' +
       (label ? '<strong>' + esc(label) + '</strong> · ' : '') + esc(playableBadge(date)) + '</button>';
     return;
   }
-  slot.innerHTML = t('Prochain épisode : {v}le {date}', { v: (label ? '<strong>' + esc(label) + '</strong> ' : ''), date: esc(fmtDate(date)) });
+  slot.innerHTML = t('Prochain épisode : {v}le {date}', { v: (label ? '<strong>' + esc(label) + '</strong> ' : ''), date: esc(fmtDate(date)) }); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
 }
 
 /**
  * Préchargement (ODY-260) : à l'ouverture d'une saison qui contient l'épisode à regarder, s'il est diffusé, ses sources sont cherchées
  * en arrière-plan (feuille « Télécharger », lecture). Un seul à la fois, ignoré si déjà en cache ou en cours (`preloadSources`).
  */
-export function preloadNextEpisode(m, n, eps, today) {
+export function preloadNextEpisode(m: Fiche, n: number, eps: SeasonEp[], today: string) {
   const next = nextToWatch(m);
   if (!next || next.s !== n) return;
   if (userStore.isWatched(m.key, n, next.e)) return; // déjà vu : rien à précharger
@@ -114,8 +121,8 @@ export function preloadNextEpisode(m, n, eps, today) {
 }
 
 // Épisodes filler et récap d'un anime (lastAddon, d'après MyAnimeList) : une requête par série, rejouée après un échec.
-const fillersBySeries = new Map();
-function seriesFillers(id) {
+const fillersBySeries = new Map<string | number, Promise<Map<string, string>>>();
+function seriesFillers(id: string | number) {
   let p = fillersBySeries.get(id);
   if (!p) {
     // api() lève tout de suite sans lastAddon configuré : passé par une promesse, l'échec reste silencieux.
@@ -127,7 +134,7 @@ function seriesFillers(id) {
 }
 
 /** Pastille « Filler » / « Récap » dans la ligne de détails des épisodes de la saison affichée (comme le panneau du lecteur). */
-function markFillers(list, n, kinds) {
+function markFillers(list: Element, n: number, kinds: Map<string, string>) {
   for (const [key, kind] of kinds) {
     if (!key.startsWith(n + ':')) continue;
     const li = list.querySelector('.ep[data-ep="' + key + '"]');
@@ -144,32 +151,32 @@ function markFillers(list, n, kinds) {
 
 // ---------- Zéro spoiler (LAST-1735) ----------
 /** Épisodes révélés pendant la session (clé titre:saison:épisode) : restent visibles au changement de saison. */
-const revealed = new Set();
-const ovHTML = (ov, sp) => (ov ? '<span class="ep-ov"' + (sp ? ' aria-hidden="true"' : '') + '>' + esc(ov) + '</span>' : '');
-const revealBtn = (sk, code) => '<button type="button" class="ep-reveal" data-reveal="' + esc(sk) + '" aria-label="' + esc(t('Révéler le résumé de {code}', { code })) + '">' + t('Révéler') + '</button>';
+const revealed = new Set<string>();
+const ovHTML = (ov: string | undefined, sp: boolean) => (ov ? '<span class="ep-ov"' + (sp ? ' aria-hidden="true"' : '') + '>' + esc(ov) + '</span>' : '');
+const revealBtn = (sk: string, code: string) => '<button type="button" class="ep-reveal" data-reveal="' + esc(sk) + '" aria-label="' + esc(t('Révéler le résumé de {code}', { code })) + '">' + t('Révéler') + '</button>';
 
 // « Révéler », ou appui sur le résumé flouté (sans lancer la lecture) : avant le gestionnaire global (document).
-detailEl.addEventListener('click', (e) => {
+root.addEventListener('click', (e) => {
   const el = e.target instanceof Element ? e.target.closest('[data-reveal], .ep.is-spoil .ep-ov') : null;
   const li = el && el.closest('.ep');
-  const btn = li && li.querySelector('[data-reveal]');
+  const btn = li && li.querySelector<HTMLElement>('[data-reveal]');
   if (!btn) return;
   e.preventDefault();
   e.stopPropagation();
-  revealed.add(btn.dataset.reveal);
+  revealed.add(btn.dataset.reveal || '');
   li.classList.remove('is-spoil');
   const ov = li.querySelector('.ep-ov');
   if (ov) ov.removeAttribute('aria-hidden');
-  const back = btn === document.activeElement && li.querySelector('button.ep-main, .soon-bell');
+  const back = btn === document.activeElement && li.querySelector<HTMLElement>('button.ep-main, .soon-bell');
   btn.remove();
-  if (back && back.focus) back.focus({ preventScroll: true });
+  if (back) back.focus({ preventScroll: true });
 });
 
-export async function loadSeason(m, n, token, wantEp) {
-  const list = detailEl.querySelector('#f-eplist');
+export async function loadSeason(m: Fiche, n: number, token: number, wantEp?: number | null) {
+  const list = root.querySelector<HTMLElement>('#f-eplist');
   if (!list) return;
   const fillers = seriesFillers(m.id);
-  detailEl.querySelectorAll('[data-season]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.season) === n)));
+  root.querySelectorAll<HTMLElement>('[data-season]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.season) === n)));
   list.setAttribute('aria-busy', 'true');
   setSeasonDownload([]);
   list.innerHTML = '<li class="sk sk-ep"></li><li class="sk sk-ep"></li><li class="sk sk-ep"></li>';
@@ -178,7 +185,7 @@ export async function loadSeason(m, n, token, wantEp) {
     data = await seasonEpisodes(m.id, n);
   } catch (_) {
     if (token !== state.token) return;
-    list.innerHTML = '<li class="row-msg">' + t('Les épisodes n’ont pas pu être chargés.') + ' <button type="button" class="link-btn" data-season-retry="' + n + '">' + t('Réessayer') + '</button></li>';
+    list.innerHTML = '<li class="row-msg">' + t('Les épisodes n’ont pas pu être chargés.') + ' <button type="button" class="link-btn" data-season-retry="' + n + '">' + t('Réessayer') + '</button></li>'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
     list.removeAttribute('aria-busy');
     return;
   }
@@ -193,14 +200,14 @@ export async function loadSeason(m, n, token, wantEp) {
   // Émission en plusieurs parties : « Partie 1/2 » dans la ligne de détails de chaque carte.
   const parts = episodeParts(eps.map((e) => ({ episode: e.episode_number, name: e.name || '' })));
   const hide = getHideSpoilers();
-  list.innerHTML = eps.map((e, idx) => {
+  list.innerHTML = eps.map((e, idx) => { // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
     const code = 'É' + e.episode_number;
     const part = parts[idx];
     const sk = m.key + ':' + n + ':' + e.episode_number;
     const done = userStore.isWatched(m.key, n, e.episode_number);
     const future = e.air_date && e.air_date > today;
     // Diffusion dans les 14 prochains jours : « peut-être déjà en ligne », lisible ; au-delà, carte « Bientôt ».
-    const soonPlayable = future && playableSoon(e.air_date, today);
+    const soonPlayable = future && playableSoon(e.air_date as string, today);
     const poster = data.poster_path || m.posterPath;
     const img = episodeImage(e.still_path, m.backdropPath, 'w500', poster);
     // Vignette qui ne charge pas : repli sur le fond de la série (jamais d’image cassée, voir epStill.js).
@@ -255,7 +262,7 @@ export async function loadSeason(m, n, token, wantEp) {
     wanted.classList.add('is-target');
     list.scrollIntoView({ block: 'center' });
     // Épisode lisible : son bouton ; carte « Bientôt » (sans bouton) : la cloche, seul élément focalisable.
-    const btn = wanted.querySelector('button.ep-main') || wanted.querySelector('.soon-bell');
+    const btn = wanted.querySelector<HTMLElement>('button.ep-main') || wanted.querySelector<HTMLElement>('.soon-bell');
     if (btn) btn.focus({ preventScroll: true });
   }
 }

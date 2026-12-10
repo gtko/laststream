@@ -4,7 +4,7 @@ import { canonAiredOn } from '../data/series';
 import { closePlayer, playBest } from '../player/sessionLoader';
 import { prefetchSources } from '../sources/load';
 import { nextToWatch } from './fiche.js';
-import { hv } from './hover.js';
+import { hv } from './hover';
 import { state } from './state.js';
 
 /** Cible de lecture d'après le bouton « Lecture » (fiche, épisode, aperçu au survol) ; null si le titre est inconnu. */

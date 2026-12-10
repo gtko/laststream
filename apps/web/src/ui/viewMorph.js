@@ -13,7 +13,7 @@
 
 import { motionHooks } from './motionHooks';
 import { detailEl } from './dom.js';
-import { hv } from './hover.js';
+import { hv } from './hover';
 import { state } from './state.js';
 
 const NAME = 'ls-art';

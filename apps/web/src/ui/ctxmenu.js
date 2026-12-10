@@ -19,7 +19,7 @@ import { nextToWatch, partyKind } from './fiche.js';
 import { ICON } from './icons';
 import { inLater, inLib, laterButton, libButton, toggleLaterToast, toggleLibToast } from './library';
 import { openTrailer, openVideo } from './modal.js';
-import { hv } from './hover.js';
+import { hv } from './hover';
 import { go } from './router.js';
 import { removeVideoResume } from '../data/videoResume';
 import { openPartyDialog } from './partylaunch';

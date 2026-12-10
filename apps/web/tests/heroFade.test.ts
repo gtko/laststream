@@ -7,8 +7,8 @@ vi.mock('../src/player/sessionLoader', () => ({ playBest: vi.fn(() => Promise.re
 vi.mock('../src/sources/load', () => ({ loadSources: vi.fn(), prefetchSources: vi.fn() }));
 vi.mock('../src/ui/catalog.js', () => ({ getDetail: vi.fn(async () => ({ trailer: 'abc', trailerVO: false })) }));
 
-let startPreview: typeof import('../src/ui/preview.js').startPreview;
-let stopPreview: typeof import('../src/ui/preview.js').stopPreview;
+let startPreview: typeof import('../src/ui/preview').startPreview;
+let stopPreview: typeof import('../src/ui/preview').stopPreview;
 let state: { byKey: Map<string, unknown>; inDetail: boolean };
 beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="toast"></div>'
@@ -16,7 +16,7 @@ beforeAll(async () => {
   if (!('ResizeObserver' in globalThis)) {
     (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
   }
-  ({ startPreview, stopPreview } = await import('../src/ui/preview.js'));
+  ({ startPreview, stopPreview } = await import('../src/ui/preview'));
   ({ state } = await import('../src/ui/state.js') as unknown as { state: typeof state });
 });
 

@@ -44,7 +44,7 @@ vi.mock('../src/ui/channels/moreVideos', () => ({
   MoreVideos: class { constructor(readonly pager: { videos: unknown[] }) {} get videos() { return this.pager.videos; } attach() {} stop() {} },
 }));
 
-import { showStreaming } from '../src/ui/channels/streaming.js';
+import { showStreaming } from '../src/ui/channels/streaming';
 
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0)); };
 const hit = (id: string) => ({ platform: 'tw', id, name: id.toUpperCase(), avatar: null, meta: 'Just Chatting', live: true });

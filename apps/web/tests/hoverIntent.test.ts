@@ -48,7 +48,7 @@ function mockFetch(url: string): Response {
 
 let catalog: typeof import('../src/ui/catalog.js');
 let hero: typeof import('../src/ui/hero.js');
-let hover: typeof import('../src/ui/hover.js');
+let hover: typeof import('../src/ui/hover');
 let load: typeof import('../src/sources/load');
 let state: typeof import('../src/ui/state.js');
 
@@ -101,7 +101,7 @@ beforeAll(async () => {
   await import('../src/ui/ctxmenu.js');
   catalog = await import('../src/ui/catalog.js');
   hero = await import('../src/ui/hero.js');
-  hover = await import('../src/ui/hover.js');
+  hover = await import('../src/ui/hover');
   await import('../src/ui/sources-ui.js');
   load = await import('../src/sources/load');
   state = await import('../src/ui/state.js');
