@@ -2,47 +2,20 @@
  *   on(event, fn), load({ url, hls, startAt }), play(), pause(), seek(s), setVolume(0..1), setMuted(b), setRate(r),
  *   state(), audioTracks(), setAudioTrack(id), subtitleTracks(), setSubtitleTrack(id|null), nativeCues(), destroy()
  * Événements : state, ended, error, tracks, ready, buffering. */
-import { audioTrackLabel, langName, trackLang } from './tracks';
-import { nativeAudioTracks, nativeSubtitleTracks } from './native';
-import { loadfileArgs, mpvAudioTracks, mpvSubtitleTracks, mpvVersionAtLeast, shellHasLibvlc } from './shell';
-import { marginProps, mpvMargins, sameMargins, ZERO_MARGINS } from './mini';
+import { audioTrackLabel, langName, trackLang, type AudioTrack, type SubtitleTrack } from './tracks';
+import { nativeAudioTracks, nativeSubtitleTracks, type LaststreamPlayerPlugin, type NativeOpenOptions, type NativeTrack } from './native';
+import { loadfileArgs, mpvAudioTracks, mpvSubtitleTracks, mpvVersionAtLeast, shellHasLibvlc, type MpvTrack, type ShellBackend } from './shell';
+import { marginProps, mpvMargins, sameMargins, ZERO_MARGINS, type MpvMargins, type Rect } from './mini';
 import { isFull } from './playerState';
 import { PageHole } from './minihole';
 import { getBufferLevel, hlsBuffer, mpvBufferProps } from './bufferLevel';
 import { t as tr } from '../i18n';
 import { mediaGraphOf, mpvNightAf, nightStored, routableSource, storeNight } from './nightPref';
 import type Hls from 'hls.js';
-import type { LaststreamPlayerPlugin, NativeOpenOptions, NativeTrack } from './native';
-import type { MpvMargins, Rect } from './mini';
-import type { MpvTrack, ShellBackend, ShellTransport } from './shell';
-import type { PictureProfile } from './picture';
-import type { PictureLayer } from './picture/glPicture';
-import type { WebAudioFallback } from './webaudio/engine';
-import type { AudioTrack, SubtitleTrack } from './tracks';
-
-/** Piste audio d'un `<video>` (Safari) : absente des types du DOM. */
-interface VideoAudioTrack { language: string; label: string; enabled: boolean }
-/** `<video>` avec sa liste de pistes audio, quand le navigateur l'expose. */
-type VideoWithTracks = HTMLVideoElement & { audioTracks?: ArrayLike<VideoAudioTrack> & { addEventListener?(ev: string, fn: () => void): void } };
-
-/** Liaison avec la coque vue par mpv : envoi et écoute ; `info` absent des fausses coques de test. */
-type MpvIpc = Pick<ShellTransport, 'send' | 'on'> & Partial<Pick<ShellTransport, 'info'>>;
-/** Écouteur d'évènement d'un moteur : chaque évènement a ses propres arguments. */
-type Listener = (...a: never[]) => unknown;
-/** Message de la coque (propriété observée, évènement de fin, première image). */
-type ShellArgs = { name?: string; data?: unknown; error?: { message?: string } | string; reason?: string; loadId?: unknown; ready?: boolean } | null | undefined;
-/** Propriétés observées de mpv (noms de mpv), plus celles posées par la page. */
-interface MpvProps { 'time-pos': number; duration: number; pause: boolean; volume: number; mute: boolean | string | number; speed: number; 'paused-for-cache': boolean; seeking: boolean; 'demuxer-cache-time': number; 'track-list': MpvTrack[]; aid: number | null; sid: number | null; 'video-params'?: unknown; [name: string]: unknown }
-/** Données d'un évènement du lecteur natif (champs selon l'évènement ; `loadId` absent d'un APK ancien). */
-interface NativeData { loadId?: unknown; position?: unknown; duration?: unknown; paused?: unknown; buffering?: unknown; rate?: unknown; suspended?: unknown; audio?: NativeTrack[]; subs?: NativeTrack[]; code?: string; mini?: boolean; enabled?: unknown; [k: string]: unknown }
-/** Plugin natif vu par ses écouteurs : tous les évènements, avec ou sans `loadId`. */
-interface NativeListen { addListener(ev: string, fn: (d: NativeData | undefined) => void): Promise<unknown> }
-/** État relayé par le natif, interpolé entre deux évènements. */
-interface NativeState { time: number; at: number; duration: number; paused: boolean; buffering: boolean; rate: number; suspended?: boolean }
+import type { Listener, MpvIpc, PictureLayer, PictureProfile, WebAudioFallback, MpvProps, NativeData, NativeListen, NativeState, ShellArgs, VideoAudioTrack, VideoWithTracks } from './engineTypes';
 
 export class Emitter {
-  ls: Map<string, Listener[]>;
-  constructor() { this.ls = new Map(); }
+  ls = new Map<string, Listener[]>();
   on(ev: string, fn: Listener): this { this.ls.set(ev, [...(this.ls.get(ev) || []), fn]); return this; }
   emit(ev: string, ...a: unknown[]): void { (this.ls.get(ev) || []).forEach((fn) => { try { (fn as (...x: unknown[]) => unknown)(...a); } catch (_) { /* un écouteur ne casse pas le moteur */ } }); }
 }
@@ -68,43 +41,29 @@ function loadHls(): Promise<typeof Hls> {
 const VIDEO_EVENTS = ['timeupdate', 'play', 'pause', 'volumechange', 'ratechange', 'progress', 'waiting', 'playing', 'seeking', 'seeked', 'loadedmetadata', 'durationchange', 'canplay'];
 
 export class HtmlEngine extends Emitter {
-  kind: string;
+  kind = 'html';
   video: HTMLVideoElement;
-  hls: Hls | null;
-  pendingStart: number;
-  hlsSubIndex: number;
-  audio: WebAudioFallback | null;
-  net: number;
-  media: number;
-  night: boolean;
-  nightNow: string;
-  corsTry: { url: string; startAt: number } | null;
-  picture: PictureProfile | null;
-  pictureNow: string;
-  pic: PictureLayer | null;
-  pictureSync: (() => void) | null;
+  hls: Hls | null = null;
+  pendingStart = 0;
+  hlsSubIndex = -1;
+  /** Moteur audio de repli (web, voir ./webaudio) : joue le son à la place de la piste native, muette. */
+  audio: WebAudioFallback | null = null;
+  net = 0;
+  media = 0;
+  /** Mode nuit voulu, et état réel : 'on', 'off' ou 'unavailable' (son de cette source hors de portée de Web Audio). */
+  night = false;
+  nightNow = 'off';
+  /** Chargement direct en CORS sur un élément déjà relié à Web Audio (sinon le navigateur le rendrait muet). */
+  corsTry: { url: string; startAt: number } | null = null;
+  /** Image améliorée (LAST-1726, réglée par ./sessionPicture) : profil voulu ('anime', 'film' ou null), état réel, calque
+   * WebGL2 et resynchronisation à chaque nouvelle source. */
+  picture: PictureProfile | null = null;
+  pictureNow = 'off';
+  pic: PictureLayer | null = null;
+  pictureSync: (() => void) | null = null;
   constructor(video: HTMLVideoElement) {
     super();
-    this.kind = 'html';
     this.video = video;
-    this.hls = null;
-    this.pendingStart = 0;
-    this.hlsSubIndex = -1;
-    /** Moteur audio de repli (web, voir ./webaudio) : joue le son à la place de la piste native, muette. */
-    this.audio = null;
-    this.net = 0;
-    this.media = 0;
-    /** Mode nuit voulu, et état réel : 'on', 'off' ou 'unavailable' (son de cette source hors de portée de Web Audio). */
-    this.night = false;
-    this.nightNow = 'off';
-    /** Chargement direct en CORS sur un élément déjà relié à Web Audio (sinon le navigateur le rendrait muet). */
-    this.corsTry = null;
-    /** Image améliorée (LAST-1726, réglée par ./sessionPicture) : profil voulu ('anime', 'film' ou null), état réel, calque
-     * WebGL2 et resynchronisation à chaque nouvelle source. */
-    this.picture = null;
-    this.pictureNow = 'off';
-    this.pic = null;
-    this.pictureSync = null;
     VIDEO_EVENTS.forEach((e) => video.addEventListener(e, () => this.emit('state')));
     video.addEventListener('ended', () => this.emit('ended'));
     video.addEventListener('error', () => {
@@ -307,12 +266,11 @@ export class HtmlEngine extends Emitter {
   }
 
   audioTracks(): AudioTrack[] {
-    const hls = this.hls;
-    if (hls && hls.audioTracks && hls.audioTracks.length) {
-      return hls.audioTracks.map((t, i) => {
+    if (this.hls && this.hls.audioTracks && this.hls.audioTracks.length) {
+      return this.hls.audioTracks.map((t, i) => {
         const lang = trackLang(t.lang || (t as { language?: string }).language, t.name);
         const ch = parseInt(t.channels as string, 10) || 0;
-        return { id: String(i), title: t.name || '', lang, codec: String(t.audioCodec || '').toLowerCase(), channels: ch, selected: i === hls.audioTrack, label: audioTrackLabel({ lang, title: t.name, codec: t.audioCodec, channels: ch }) };
+        return { id: String(i), title: t.name || '', lang, codec: String(t.audioCodec || '').toLowerCase(), channels: ch, selected: i === (this.hls as Hls).audioTrack, label: audioTrackLabel({ lang, title: t.name, codec: t.audioCodec, channels: ch }) };
       });
     }
     const al = (this.video as VideoWithTracks).audioTracks;
@@ -384,54 +342,36 @@ const FRAME_FALLBACK_MS = 10000;
 
 /** mpv piloté par la coque Windows : la fenêtre mpv est sous la page, rendue transparente pendant la lecture. */
 export class MpvEngine extends Emitter {
-  kind: string;
+  kind = 'mpv';
   ipc: MpvIpc;
   container: HTMLElement;
-  backendFixed: boolean;
-  p: MpvProps;
-  loaded: boolean;
-  version: string;
-  transparent: boolean;
-  coverWait: (() => void) | null;
-  frameEvents: boolean;
-  frameLoad: number;
-  frameShown: boolean;
-  frameTimer: ReturnType<typeof setTimeout> | null;
-  miniRect: Rect | null;
-  margins: MpvMargins;
-  hole: PageHole;
-  nativeSub: boolean;
-  lastEmit: number;
-  live?: boolean;
-  night?: boolean;
+  backendFixed = false; // un player-set-backend a déjà été envoyé : le retour à mpv doit l'être aussi
+  p: MpvProps = { 'time-pos': 0, duration: 0, pause: false, volume: 100, mute: false, speed: 1, 'paused-for-cache': false, seeking: false, 'demuxer-cache-time': 0, 'track-list': [], aid: null, sid: null };
+  loaded = false;
+  version = '';
+  transparent = false;
+  coverWait: (() => void) | null = null; // attente de body.lp-covered avant la première image (showVideo)
+  // Première image annoncée par la coque (`mpv-event-video-ready`, LAST-1686). Une coque qui ne l'envoie pas garde l'ancien
+  // signal (`video-params`). Voir onVideoReady.
+  frameEvents = false; // la coque annonce la première image
+  frameLoad = 0; // numéro du dernier chargement annoncé (ready=false)
+  frameShown = false; // première image du chargement en cours affichée par mpv
+  frameTimer: ReturnType<typeof setTimeout> | null = null; // repli si l'annonce ne vient jamais
+  miniRect: Rect | null = null; // vignette du mini-lecteur (px de la fenêtre) ; null : plein lecteur
+  margins: MpvMargins = { ...ZERO_MARGINS }; // dernières marges envoyées à mpv
+  hole = new PageHole();
+  nativeSub = false;
+  lastEmit = 0;
+  live?: boolean; night?: boolean;
   constructor(ipc: MpvIpc, container: HTMLElement) {
     super();
-    this.kind = 'mpv';
     this.ipc = ipc;
     this.container = container;
-    this.backendFixed = false; // un player-set-backend a déjà été envoyé : le retour à mpv doit l'être aussi
-    this.p = { 'time-pos': 0, duration: 0, pause: false, volume: 100, mute: false, speed: 1, 'paused-for-cache': false, seeking: false, 'demuxer-cache-time': 0, 'track-list': [], aid: null, sid: null };
-    this.loaded = false;
-    this.version = '';
-    this.transparent = false;
-    this.coverWait = null; // attente de body.lp-covered avant la première image (showVideo)
-    // Première image annoncée par la coque (`mpv-event-video-ready`, LAST-1686). Une coque qui ne l'envoie pas garde l'ancien
-    // signal (`video-params`). Voir onVideoReady.
-    this.frameEvents = false; // la coque annonce la première image
-    this.frameLoad = 0; // numéro du dernier chargement annoncé (ready=false)
-    this.frameShown = false; // première image du chargement en cours affichée par mpv
-    this.frameTimer = null; // repli si l'annonce ne vient jamais
-    this.miniRect = null; // vignette du mini-lecteur (px de la fenêtre) ; null : plein lecteur
-    this.margins = { ...ZERO_MARGINS }; // dernières marges envoyées à mpv
-    this.hole = new PageHole();
-    this.nativeSub = false;
-    this.lastEmit = 0;
     // `sub-text` / `secondary-sub-text` : mode apprentissage, la page dessine les deux langues (voir sessionTracks.mpvDual).
     ['time-pos', 'volume', 'pause', 'seeking', 'eof-reached', 'duration', 'track-list', 'paused-for-cache', 'demuxer-cache-time', 'aid', 'sid', 'speed', 'mute', 'mpv-version', 'video-params', 'sub-text', 'secondary-sub-text'].forEach((n) => ipc.send('mpv-observe-prop', n));
     ipc.on('mpv-prop-change', (a) => this.onProp(a as ShellArgs));
     ipc.on('mpv-event-video-ready', (a) => this.onVideoReady(a as ShellArgs));
-    ipc.on('mpv-event-ended', (x) => {
-      const a = x as ShellArgs;
+    ipc.on('mpv-event-ended', (x) => { const a = x as ShellArgs;
       if (!this.live) return;
       if (a && a.error) this.emit('error', new Error('mpv:' + ((a.error as { message?: string }).message || a.error)));
       else if (!a || !a.reason || a.reason === 'eof' || a.reason === 'other') {
@@ -666,34 +606,26 @@ const NATIVE_INTERP_MAX_MS = 1000;
 /** Lecteur natif Android (libVLC, plugin Capacitor) : l'activité native porte l'image, le son et ses propres contrôles ;
  * ce moteur ne fait que relayer ses évènements (état, pistes, fin, erreur) et ses commandes. */
 export class NativeEngine extends Emitter {
-  kind: string;
+  kind = 'native';
   plugin: LaststreamPlayerPlugin;
   clock: () => number;
   p: NativeState;
-  audio: NativeTrack[];
-  subs: NativeTrack[];
-  loaded: boolean;
-  live: boolean;
-  closeTimer: ReturnType<typeof setTimeout> | null;
-  intent: { paused: boolean; until: number } | null;
-  loadId: number;
+  audio: NativeTrack[] = [];
+  subs: NativeTrack[] = [];
+  loaded = false;
+  live = false;
+  closeTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Commande locale récente { paused, until } : le natif ne la contredit pas avant sa confirmation ou son délai. */
+  intent: { paused: boolean; until: number } | null = null;
+  /** Numéro du chargement en cours, envoyé à `open` et renvoyé par le natif dans les évènements du média. */
+  loadId = Math.floor(Math.random() * 1e6);
   night?: boolean;
   /** `clock` : horloge en ms (injectable pour les tests). La position est interpolée entre deux évènements du natif. */
   constructor(plugin: LaststreamPlayerPlugin, clock = () => Date.now()) {
     super();
-    this.kind = 'native';
     this.plugin = plugin;
     this.clock = clock;
     this.p = { time: 0, at: clock(), duration: 0, paused: false, buffering: true, rate: 1 };
-    this.audio = [];
-    this.subs = [];
-    this.loaded = false;
-    this.live = false;
-    this.closeTimer = null;
-    /** Commande locale récente { paused, until } : le natif ne la contredit pas avant sa confirmation ou son délai. */
-    this.intent = null;
-    /** Numéro du chargement en cours, envoyé à `open` et renvoyé par le natif dans les évènements du média. */
-    this.loadId = Math.floor(Math.random() * 1e6);
     const listen = plugin as unknown as NativeListen;
     const on = (ev: string, fn: (d: NativeData) => void) => { listen.addListener(ev, (d) => { if (this.live) fn(d || {}); }).catch(() => {}); };
     // Évènements du média : celui d'un chargement précédent (ancienne source ou ancien épisode, encore en lecture le temps que le
