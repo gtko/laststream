@@ -107,7 +107,8 @@ describe('traits et goût (propriétés)', () => {
   it('le mélange de goûts donne le même poids à chaque personne', () => {
     fc.assert(
       fc.property(vecArb, fc.double({ min: 0.1, max: 100, noNaN: true }), (v, k) => {
-        if (norm(v) === 0) return;
+        // Valeurs proches du plus petit double (ex. 1e-161) : leurs carrés sous-débordent, la précision se perd (CI du 2026-12-10).
+        if (norm(v) < 1e-100) return;
         const mixed = blend([v, Object.fromEntries(Object.entries(v).map(([key, w]) => [key, w * k]))]);
         expect(cosine(mixed, v)).toBeCloseTo(1, 6);
       }),

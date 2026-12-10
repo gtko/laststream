@@ -93,7 +93,7 @@ describe('TV en direct', () => {
     expect(rows).toEqual(['fr:TF1.fr', 'fr:M6.fr', 'fr:BFMTV.fr', 'fr:6ter.fr', 'fr:4Afghanistan.fr']);
     const nums = Array.from(page.querySelectorAll('.epg-name .ch-num')).map((n) => n.textContent);
     expect(nums).toEqual(['1', '6', '15', '22']);
-    expect(page.querySelector('#tv-filters select[name="language"]')).not.toBeNull();
+    expect(page.querySelector('#tv-filters input[name="language"]')).not.toBeNull();
   });
 
   it('ensureEpg attend aussi la requête de guide déjà partie pour la même chaîne', async () => {
