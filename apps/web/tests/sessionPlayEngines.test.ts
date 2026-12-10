@@ -24,7 +24,7 @@ function fakeEngine(kind: string) {
   return new Proxy(base, { get: (t, k) => (k in t ? t[k as string] : k === 'then' ? undefined : () => undefined) });
 }
 
-vi.mock('../src/player/engines.js', async (orig) => ({
+vi.mock('../src/player/engines', async (orig) => ({
   ...(await orig<object>()),
   NativeEngine: function NativeEngine() { return fakeEngine('native'); },
   MpvEngine: function MpvEngine() { return fakeEngine('mpv'); },

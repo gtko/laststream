@@ -6,7 +6,7 @@ import {
   MINI_ON_EXIT_KEY, exitMode, miniOnExitEnabled, miniWidth, mpvMargins, roundedRectPath, snapCorner,
 } from '../src/player/mini';
 import { keyToAction } from '../src/player/keys';
-import { MpvEngine } from '../src/player/engines.js';
+import { MpvEngine } from '../src/player/engines';
 import { createMiniView } from '../src/player/miniview';
 
 const WIN = { width: 1920, height: 1080 };
@@ -201,7 +201,7 @@ describe('perçage de la page avec mpv', () => {
   function engine() {
     const sent: Array<[string, unknown[]]> = [];
     const ipc = { send: (n: string, a: unknown) => { sent.push([n, a as unknown[]]); }, on: () => ipc };
-    const e = new MpvEngine(ipc, document.getElementById('lsplayer'));
+    const e = new MpvEngine(ipc, document.getElementById('lsplayer') as HTMLElement);
     engines.push(e);
     return { e, sent, margins: () => sent.filter(([n, a]) => n === 'mpv-set-prop' && String(a[0]).startsWith('video-margin')) };
   }

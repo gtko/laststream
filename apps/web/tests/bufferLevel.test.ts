@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getBufferLevel, setBufferLevel, hlsBuffer, mpvBufferProps, vlcNetworkCachingMs, type BufferLevel,
 } from '../src/player/bufferLevel';
-import { HtmlEngine, MpvEngine } from '../src/player/engines.js';
+import { HtmlEngine, MpvEngine } from '../src/player/engines';
 
 const hoisted = vi.hoisted(() => ({ hlsConfigs: [] as Array<Record<string, unknown>> }));
 

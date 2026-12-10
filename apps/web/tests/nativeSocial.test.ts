@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { NativeEngine } from '../src/player/engines.js';
+import { NativeEngine } from '../src/player/engines';
 import {
   NATIVE_MORE, NATIVE_QUICK, freshIncoming, handleNativeReact, handleNativeReply, nativeSocialOf, reactionOf, replyOf, roomViewers, toNativeMessage, toNativeNotes, watchingViewers,
 } from '../src/player/nativeSocial';

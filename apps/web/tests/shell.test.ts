@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MpvEngine } from '../src/player/engines.js';
+import { MpvEngine } from '../src/player/engines';
 import {
   announceShellReady, backStep, connectShell, createWebviewTransport, decodeMessage, encodeInvoke, isShellEnvironment, recordInfoCapabilities, resetShell, shellHasLibvlc, setShellFullscreen, setShellPip, startShellDrag,
   type ShellWindow,

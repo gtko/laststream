@@ -2,13 +2,13 @@
  * Copie de l'image affichée par mpv (« Qui est à l'écran ? », LAST-1692) : `{ width, height, rgba }` (pixels RGBA),
  * réduite par la coque à `maxWidth` au plus. Rien n'est gardé côté coque. Refusée si mpv n'a pas d'image ou ne répond pas.
  * La coque Windows envoie les pixels RGBA en base64 (`data`) ; l'application Android une image JPEG en base64 (`jpeg`, LAST-1755).
- * Hors de engines.js pour rester dans le code chargé avec le lecteur, pas au démarrage.
+ * Hors de engines.ts pour rester dans le code chargé avec le lecteur, pas au démarrage.
  */
 /** Image de la coque : RGBA brut en base64 (`data`, Windows) ou JPEG en base64 (`jpeg`, Android). */
 interface FrameReply { id?: number; error?: string; data?: string; jpeg?: string; width?: number; height?: number }
 export interface MpvFrame { width: number; height: number; rgba: Uint8ClampedArray<ArrayBuffer> }
 /** Moteur mpv : seul son canal avec la coque sert ici. */
-interface MpvIpcEngine { ipc: { on(ev: string, fn: (a: FrameReply) => void): void; send(ev: string, a: unknown): void } }
+interface MpvIpcEngine { ipc: { on(ev: string, fn: (a: unknown) => void): void; send(ev: string, a: unknown): void } }
 interface FrameRequest { resolve(f: MpvFrame): void; reject(e: unknown): void; timer: ReturnType<typeof setTimeout> }
 const pending = new WeakMap<object, { seq: number; requests: Map<number, FrameRequest> }>();
 
@@ -39,7 +39,8 @@ export function grabMpvFrame(engine: MpvIpcEngine, maxWidth = 1280, timeoutMs = 
     st = { seq: 0, requests: new Map() };
     pending.set(engine, st);
     const { requests } = st;
-    engine.ipc.on('mpv-frame', (a) => {
+    engine.ipc.on('mpv-frame', (x) => {
+      const a = x as FrameReply;
       const id = a?.id ?? -1;
       const r = requests.get(id);
       if (!r) return;

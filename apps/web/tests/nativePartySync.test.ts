@@ -2,7 +2,7 @@
 // évènements du natif, pause appliquée sans attendre son écho, « prêt » seulement après la première image, et pas de re-seek
 // dans la dernière seconde. Le temps ne passe que par `clock.now` (horloge injectée dans le moteur et le contrôleur).
 import { describe, expect, it, vi } from 'vitest';
-import { NativeEngine } from '../src/player/engines.js';
+import { NativeEngine } from '../src/player/engines';
 import { playerOf, type SessionAdapter } from '../src/party/bridge';
 import { PartyController, type PlayerLike } from '../src/party/controller';
 
@@ -22,7 +22,7 @@ function fakePlugin() {
 async function nativeAt(now: number) {
   const clock = { now };
   const { plugin, fire } = fakePlugin();
-  const engine = new NativeEngine(plugin, () => clock.now);
+  const engine = new NativeEngine(plugin as never, () => clock.now);
   await engine.load({ url: 'http://x/a.mkv', startAt: 0, open: {} });
   return { clock, plugin, fire, engine };
 }

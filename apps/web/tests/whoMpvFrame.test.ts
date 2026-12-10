@@ -1,6 +1,6 @@
 // « Qui est à l'écran ? » avec mpv (LAST-1692) : la coque annonce `frame`, la page demande l'image affichée par `mpv-frame`.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MpvEngine } from '../src/player/engines.js';
+import { MpvEngine } from '../src/player/engines';
 import { grabMpvFrame } from '../src/player/mpvFrame';
 import { recordPlayerCapabilities, resetShell, shellHasFrames } from '../src/player/shell';
 

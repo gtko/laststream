@@ -23,7 +23,7 @@ import type { CinemaElement, SocialState } from '../data/socialStore';
 import type { CinemaDuration } from './playbackSocial';
 import type { NativeReplyTextHandlers, NativeSocialHandlers } from './nativeSocial';
 import type { SessionAdapter } from '../party/bridge';
-import type { NativeEngine } from './engines.js';
+import type { NativeEngine } from './engines';
 import type { SourceView } from '../sources/info';
 import type { NotesTimeline, PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
 

@@ -209,7 +209,7 @@ async function start(p: PlayerSession): Promise<void> {
     if (kind === 'native') {
       // Le natif capture et masque ; la page n'analyse que les images qu'il envoie.
       c.gate = new (await import('../sensitive/decide')).SceneGate();
-      // Écouteur posé ici plutôt que dans engines.js (chargé au démarrage) ; retiré à l'arrêt.
+      // Écouteur posé ici plutôt que dans engines.ts (chargé au démarrage) ; retiré à l'arrêt.
       c.listener = engine.plugin.addListener('sensitiveFrame', (d) => { void onNativeSensitiveFrame(engine, d || {}); });
       engine.optional('setSensitive', { enabled: true, mode: getSensitive().mode, fps: mod.SCANS_PER_SECOND, reveal: !isKidProfile() });
       return;

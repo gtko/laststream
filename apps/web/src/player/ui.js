@@ -577,7 +577,7 @@ export function createPlayerUI(h) {
       const f = q('.lp-err-actions button');
       if (f) f.focus({ preventScroll: true });
     },
-    /** `st` : état du moteur (voir engines.js). */
+    /** `st` : état du moteur (voir engines.ts). */
     update(st, marks) {
       const resumed = !!last && last.paused && !st.paused;
       last = st;

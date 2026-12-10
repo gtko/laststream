@@ -1,7 +1,7 @@
 // Moteur de lecture de la coque Windows (LAST-504) : capacités annoncées par la coque (player-capabilities),
 // choix mpv / libVLC / automatique, envoi de player-set-backend et bascule automatique unique vers libVLC.
 import { afterEach, describe, expect, it } from 'vitest';
-import { MpvEngine } from '../src/player/engines.js';
+import { MpvEngine } from '../src/player/engines';
 import { chooseEngine, detectCaps, pickShellBackend, shouldRetryOnLibvlc, type EngineInput } from '../src/player/engine';
 import { createWebviewTransport, recordPlayerCapabilities, resetShell, shellHasLibvlc, type ShellWindow } from '../src/player/shell';
 

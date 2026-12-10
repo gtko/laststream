@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { NativeEngine } from '../src/player/engines.js';
+import { NativeEngine } from '../src/player/engines';
 import { CATCHUP_DRIFT_S, handleNativeReplyText, nativeRoomOf, nativeSocialOf, replyTextOf } from '../src/player/nativeSocial';
 import { SEND_FAILED, SEND_LIMIT } from '../src/player/messageBubble';
 import { CHAT_MAX_CHARS } from '../src/party/protocol';

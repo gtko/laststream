@@ -2,7 +2,7 @@
 // une réouverture pendant la fermeture reprend la main, et mpv ne rend la page transparente qu'une fois le lecteur opaque.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initBackdrop } from '../src/player/backdrop';
-import { MpvEngine } from '../src/player/engines.js';
+import { MpvEngine } from '../src/player/engines';
 import { MiniState } from '../src/player/mini';
 import * as ps from '../src/player/playerState';
 import { createPlayerUI } from '../src/player/ui.js';
@@ -134,7 +134,7 @@ describe('mpv : première image', () => {
   function engine() {
     document.body.insertAdjacentHTML('beforeend', '<div id="host"></div>');
     const ipc = { send: () => undefined, on: () => ipc };
-    const e = new MpvEngine(ipc, document.getElementById('host'));
+    const e = new MpvEngine(ipc, document.getElementById('host') as HTMLElement);
     e.live = true;
     return e;
   }

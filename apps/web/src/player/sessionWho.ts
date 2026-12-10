@@ -13,7 +13,7 @@ import { inLater, toggleLaterToast } from '../ui/library.js';
 import { getLocale, t as tr, tn } from '../i18n';
 import type { CastPerson, FaceMatch } from '../faces/match';
 import type { AvEngine } from './avEngine';
-import type { MpvEngine, NativeEngine } from './engines.js';
+import type { MpvEngine, NativeEngine } from './engines';
 import type { Work, WhoSource } from './whoView';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
 

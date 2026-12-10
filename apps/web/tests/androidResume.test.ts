@@ -27,7 +27,7 @@ let events: typeof import('../src/data/events');
 let state: typeof import('../src/ui/state.js').state;
 let home: typeof import('../src/ui/home.js');
 let ServerUserStore: typeof import('../src/data/serverUserStore').ServerUserStore;
-let NativeEngine: typeof import('../src/player/engines.js').NativeEngine;
+let NativeEngine: typeof import('../src/player/engines').NativeEngine;
 let resetFiltersCache: typeof import('../src/data/homeFilters').resetFiltersCache;
 let SETTINGS_STORAGE_KEY: string;
 let reloadSettings: () => void;
@@ -44,7 +44,7 @@ beforeAll(async () => {
   ({ state } = await import('../src/ui/state.js'));
   home = await import('../src/ui/home.js');
   ({ ServerUserStore } = await import('../src/data/serverUserStore'));
-  ({ NativeEngine } = await import('../src/player/engines.js'));
+  ({ NativeEngine } = await import('../src/player/engines'));
   ({ resetFiltersCache } = await import('../src/data/homeFilters'));
   ({ SETTINGS_STORAGE_KEY, reloadSettings } = await import('../src/data/config'));
   ({ reloadSession, setSession } = await import('../src/data/session'));

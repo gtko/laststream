@@ -5,7 +5,7 @@ import { streamingServerFor } from '../data/lan';
 import { requestKey } from '../sources/load';
 import { clientCopiesOf, isClientStream } from '../sources/info';
 import { chooseEngine, directVideoOk, probeConversion } from './engine';
-import { MpvEngine, NativeEngine } from './engines.js';
+import { MpvEngine, NativeEngine } from './engines';
 import { resetSubsLoad } from './subsLoad';
 import { SlowLinkWatch, StallWatch } from './failover';
 import { ENGINE_LOAD_MS, raceCandidates, withDeadline } from './race';
@@ -51,7 +51,7 @@ import type { RaceFailure, RaceWin } from './race';
 import type { Probe } from './server';
 import type { ShellBackend, ShellTransport } from './shell';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
-import type { HtmlEngine } from './engines.js';
+import type { HtmlEngine } from './engines';
 import type { Phase } from './phase';
 import type { OfflineSource } from '../downloads/offline';
 import type { SessionAdapter } from '../party/bridge';
@@ -363,7 +363,7 @@ async function startPlan(p: PlayerSession, plan: Prepared, startAt: number | nul
     ui().video.hidden = true;
     await withDeadline(S.nativeEng.load({ url: media.url, startAt, open: nativeOptions() }), ENGINE_LOAD_MS, loadTimeout);
   } else if (choice.engine === 'mpv') {
-    if (!S.mpv) { S.mpv = new MpvEngine(shell, ui().root); bindEngine(S.mpv); }
+    if (!S.mpv) { S.mpv = new MpvEngine(shell as ShellTransport, ui().root); bindEngine(S.mpv); }
     p.engine = S.mpv;
     p.mpvBackend = choice.backend; // la réouverture (sessionReopen) recharge avec le même moteur de la coque
     ui().video.hidden = true;
