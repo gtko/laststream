@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.211 – 2026-12-10
+
+- Page acteur en rangées : populaires, récents, films, séries (#297) — @gtko
+
 ## v1.0.210 – 2026-12-10
 
 - Onboarding guidé : vidéos, « Montre-moi » et entonnoir PostHog (#295) — @gtko
