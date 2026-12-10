@@ -22,7 +22,7 @@ vi.mock('../src/data/auth', () => ({
 }));
 vi.mock('../src/ui/dom.js', () => ({ detailEl: document.body, toast: vi.fn() }));
 vi.mock('../src/ui/admin-dialog', () => ({ confirmDialog: vi.fn(() => Promise.resolve(true)) }));
-vi.mock('../src/ui/qrcode.js', () => ({ qrSvg: () => document.createElement('svg') }));
+vi.mock('../src/ui/qrcode', () => ({ qrSvg: () => document.createElement('svg') }));
 
 const { mountSyncCard } = await import('../src/ui/syncTrakt.js');
 

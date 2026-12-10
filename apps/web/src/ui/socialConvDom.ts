@@ -4,9 +4,36 @@ import { safeTmdbImage } from './safeImg';
 import { resolveArt } from './socialArt';
 import {
   QUICK_REACTIONS, authorName, colorOf, hhmm, initialOf, messageText, pollShare, pollTotal, posLabel, STATUS_COLOR,
-} from './socialConvModel.js';
+} from './socialConvModel';
+import type { ConvInfo, ConvMessage, ConvState } from './socialConvModel';
 import { t as tr } from '../i18n';
 
+
+type TitleRef = NonNullable<ConvMessage['title']>;
+type MomentRef = NonNullable<ConvMessage['moment']>;
+type PlayRef = Pick<MomentRef, 'type' | 'tmdbId' | 'title' | 'pos'> & Partial<MomentRef>;
+/** Actions d'un message, fournies par le contrôleur de la conversation. */
+interface MessageActs {
+  read(t: TitleRef, btn: HTMLElement): void;
+  addToList(t: TitleRef, btn: HTMLElement): void;
+  inList(t: TitleRef): boolean;
+  playMoment(m: PlayRef, btn: HTMLElement): void;
+  joinParty(partyId: string): void;
+  vote(m: ConvMessage, optionId: string): void;
+  react(m: ConvMessage, emoji: string): void;
+  reply(m: ConvMessage): void;
+  toggleBar(m: ConvMessage): void;
+}
+/** Contexte de rendu d'un message : `{ me, info, s, byId, act, barFor, mobile }`. */
+export interface MessageCtx {
+  me: string;
+  info: ConvInfo | null;
+  s: ConvState;
+  byId(id: string): ConvMessage | null | undefined;
+  act: MessageActs;
+  barFor?: string | null;
+  mobile?: boolean;
+}
 
 export const SVG = {
   close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -24,24 +51,24 @@ export const SVG = {
 };
 
 /** Élément avec classe, texte (textContent) et attributs facultatifs. */
-export function h(tag, cls, text, attrs) {
+export function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string | null, text?: unknown, attrs?: Record<string, unknown> | null): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
-  if (text !== undefined && text !== null) e.textContent = text;
+  if (text !== undefined && text !== null) e.textContent = text as string;
   if (attrs) for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null) e.setAttribute(k, String(v));
   return e;
 }
 
 /** Bouton icône (le SVG est une constante du module, jamais un texte serveur). */
-export function iconBtn(cls, label, svg, onClick) {
+export function iconBtn(cls: string, label: string, svg: string, onClick?: ((e: MouseEvent) => void) | null): HTMLButtonElement {
   const b = h('button', cls, null, { type: 'button', 'aria-label': label, title: label });
-  b.innerHTML = svg;
+  b.innerHTML = svg; // eslint-disable-line laststream/no-html-sink -- SVG constant du module
   if (onClick) b.addEventListener('click', onClick);
   return b;
 }
 
 /** Avatar : initiale sur la couleur du profil ; l'illustration (data-avatar) est posée par avatar-art.js. */
-export function avatarEl(p, size, dotStatus) {
+export function avatarEl(p: { name?: string | null; avatarColor?: string | null; avatar?: string | null }, size: number, dotStatus?: string | null): HTMLSpanElement {
   const a = h('span', 'cv-av', initialOf(p.name), { 'aria-hidden': 'true' });
   a.style.width = a.style.height = size + 'px';
   a.style.fontSize = Math.round(size * 0.42) + 'px';
@@ -56,15 +83,15 @@ export function avatarEl(p, size, dotStatus) {
 }
 
 /** URL d'affiche : https telle quelle, chemin TMDB converti ; sinon ''. */
-export function posterSrc(p) {
+export function posterSrc(p: unknown): string {
   return safeTmdbImage(p, 'w342') || '';
 }
-export function stillSrc(p) {
+export function stillSrc(p: unknown): string {
   return safeTmdbImage(p, 'w500') || '';
 }
 
 /** Pose une image dans `box` (avant le reste du contenu) ; `onError` quand elle ne charge pas. */
-function putImage(box, url, onError) {
+function putImage(box: HTMLElement, url: string, onError?: (() => void) | null) {
   const img = h('img', null, null, { alt: '', loading: 'lazy' });
   img.src = url;
   img.addEventListener('error', () => { img.remove(); if (onError) onError(); });
@@ -78,14 +105,15 @@ function putImage(box, url, onError) {
  * @param {string|undefined} src affiche du message
  * @param {{ type?: string, tmdbId?: number }} [ref] titre, pour retrouver l'affiche
  */
-function posterEl(src, title, w, hgt, ref) {
+function posterEl(src: string | undefined, title: string, size: [number, number], ref?: { type?: string; tmdbId?: number }) {
+  const [w, hgt] = size;
   const wrap = h('div', 'cvm-poster');
   wrap.style.width = w + 'px';
   wrap.style.height = hgt + 'px';
   wrap.textContent = title || '';
-  const resolved = (tried) => {
+  const resolved = (tried: string) => {
     if (!ref) return;
-    resolveArt(ref.type, ref.tmdbId).then((a) => {
+    resolveArt(ref.type as string, ref.tmdbId as number).then((a) => {
       const u = posterSrc(a.poster);
       if (u && u !== tried && !wrap.querySelector('img')) { wrap.textContent = ''; putImage(wrap, u, () => { wrap.textContent = title || ''; }); }
     });
@@ -100,7 +128,7 @@ function posterEl(src, title, w, hgt, ref) {
   return wrap;
 }
 
-const btn = (cls, text, onClick) => {
+const btn = (cls: string, text: string, onClick?: (e: MouseEvent) => void) => {
   const b = h('button', cls, text, { type: 'button' });
   if (onClick) b.addEventListener('click', onClick);
   return b;
@@ -110,10 +138,10 @@ const btn = (cls, text, onClick) => {
  * Carte « titre » : affiche, « Léa te recommande », titre, année · ★ note de Léa, Lire et + Ma liste.
  * ctx.act.read(titleRef, button), ctx.act.addToList(titleRef, button) et ctx.act.inList(titleRef) viennent du contrôleur.
  */
-function titleCard(m, mine, ctx) {
-  const t = m.title;
+function titleCard(m: ConvMessage, mine: boolean, ctx: MessageCtx) {
+  const t = m.title as TitleRef;
   const card = h('div', 'cvm-card cvm-title');
-  card.append(posterEl(t.poster, t.title, 54, 80, t));
+  card.append(posterEl(t.poster, t.title, [54, 80], t));
   const col = h('div', 'cvm-card-col');
   const who = authorName(m.from, ctx.info, ctx.s);
   col.append(h('div', 'cvm-card-kicker', mine ? tr('Tu recommandes') : (who === tr('Toi') ? tr('Recommandé') : tr('{who} te recommande', { who }))));
@@ -121,10 +149,10 @@ function titleCard(m, mine, ctx) {
   const meta = [t.year ? String(t.year) : '', typeof t.rating === 'number' ? '★ ' + t.rating + ' de ' + who.replace(/^Toi$/, 'moi') : ''].filter(Boolean).join(' · ');
   if (meta) col.append(h('div', 'cvm-card-meta', meta));
   const row = h('div', 'cvm-card-btns');
-  const read = btn('cvm-btn is-accent', tr('Lire'), (e) => ctx.act.read(t, e.currentTarget));
+  const read = btn('cvm-btn is-accent', tr('Lire'), (e) => ctx.act.read(t, e.currentTarget as HTMLElement));
   read.setAttribute('aria-label', tr('Lire {title}', { title: t.title }));
   const inList = ctx.act.inList(t);
-  const add = btn('cvm-btn', inList ? tr('✓ Dans ma liste') : tr('+ Ma liste'), (e) => ctx.act.addToList(t, e.currentTarget));
+  const add = btn('cvm-btn', inList ? tr('✓ Dans ma liste') : tr('+ Ma liste'), (e) => ctx.act.addToList(t, e.currentTarget as HTMLElement));
   add.setAttribute('aria-label', (inList ? tr('Dans ma liste :') + ' ' : tr('Ajouter à ma liste :') + ' ') + t.title);
   if (inList) add.disabled = true;
   row.append(read, add);
@@ -134,8 +162,8 @@ function titleCard(m, mine, ctx) {
 }
 
 /** Carte « moment » : image de la scène, pastille ▶ position, légende, lien « Titre · ouvrir à 1:12:34 ». */
-function momentCard(m, ctx) {
-  const mo = m.moment;
+function momentCard(m: ConvMessage, ctx: MessageCtx) {
+  const mo = m.moment as MomentRef;
   const card = h('div', 'cvm-card cvm-moment');
   const shot = h('div', 'cvm-shot');
   // Repli : dégradé et titre (jamais un fond uni), remplacé par l'image dès qu'on en a une. Sans `still` dans le message
@@ -143,9 +171,9 @@ function momentCard(m, ctx) {
   const empty = h('span', 'cvm-shot-empty', mo.title);
   shot.classList.add('is-empty');
   shot.append(empty);
-  const show = (u, onError) => putImage(shot, u, () => { if (!shot.querySelector('img')) shot.classList.add('is-empty'); if (onError) onError(); });
-  const shown = (u) => { shot.classList.remove('is-empty'); return show(u); };
-  const resolved = (tried) => resolveArt(mo.type, mo.tmdbId).then((a) => {
+  const show = (u: string, onError?: () => void) => putImage(shot, u, () => { if (!shot.querySelector('img')) shot.classList.add('is-empty'); if (onError) onError(); });
+  const shown = (u: string) => { shot.classList.remove('is-empty'); return show(u); };
+  const resolved = (tried: string) => resolveArt(mo.type, mo.tmdbId).then((a) => {
     const back = stillSrc(a.backdrop);
     const u = back && back !== tried ? back : posterSrc(a.poster);
     if (u && u !== tried && !shot.querySelector('img')) shown(u);
@@ -158,7 +186,7 @@ function momentCard(m, ctx) {
     resolved('');
   }
   const chip = h('span', 'cvm-chip');
-  chip.innerHTML = SVG.play;
+  chip.innerHTML = SVG.play; // eslint-disable-line laststream/no-html-sink -- SVG constant du module
   chip.append(posLabel(mo.pos));
   shot.append(chip);
   card.append(shot);
@@ -166,27 +194,28 @@ function momentCard(m, ctx) {
   if (m.body) body.append(h('div', 'cvm-moment-text', m.body));
   const range = typeof mo.end === 'number' && mo.end > mo.pos ? ' ' + tr('de {pos} à {end}', { pos: posLabel(mo.pos), end: posLabel(mo.end) }) : ' à ' + posLabel(mo.pos);
   const link = h('button', 'cvm-moment-link', tr('{title} · ouvrir', { title: mo.title }) + range, { type: 'button', title: tr('Ouvrir ce passage dans le lecteur') });
-  link.addEventListener('click', (e) => ctx.act.playMoment(mo, e.currentTarget));
+  link.addEventListener('click', (e) => ctx.act.playMoment(mo, e.currentTarget as HTMLElement));
   body.append(link);
   card.append(body);
   return card;
 }
 
-function partyCard(m, ctx) {
+function partyCard(m: ConvMessage, ctx: MessageCtx) {
+  const party = m.party as NonNullable<ConvMessage['party']>;
   const card = h('div', 'cvm-card cvm-party');
   const col = h('div', 'cvm-card-col');
   col.append(h('div', 'cvm-card-kicker', tr('Invitation à une watch party')));
-  col.append(h('div', 'cvm-card-title', m.party.title));
+  col.append(h('div', 'cvm-card-title', party.title));
   const row = h('div', 'cvm-card-btns');
-  row.append(btn('cvm-btn is-accent', tr('Rejoindre'), () => ctx.act.joinParty(m.party.partyId)));
+  row.append(btn('cvm-btn is-accent', tr('Rejoindre'), () => ctx.act.joinParty(party.partyId)));
   col.append(row);
   card.append(col);
   return card;
 }
 
 /** Sondage : question, options en barres (part des votes), vote au clic, total. */
-function pollCard(m, ctx) {
-  const p = m.poll;
+function pollCard(m: ConvMessage, ctx: MessageCtx) {
+  const p = m.poll as NonNullable<ConvMessage['poll']>;
   const card = h('div', 'cvm-card cvm-poll');
   card.append(h('div', 'cvm-poll-q', tr('Sondage · {question}', { question: p.question })));
   const list = h('div', 'cvm-poll-opts', null, { role: 'group', 'aria-label': tr('Options du sondage') });
@@ -207,8 +236,8 @@ function pollCard(m, ctx) {
 }
 
 /** Bloc cité au-dessus d'un message qui répond à un autre. */
-function quoteEl(m, ctx) {
-  const q = ctx.byId(m.replyTo);
+function quoteEl(m: ConvMessage, ctx: MessageCtx) {
+  const q = ctx.byId(m.replyTo as string);
   const box = h('div', 'cvm-quote');
   if (q) {
     box.append(h('b', null, authorName(q.from, ctx.info, ctx.s)), h('span', null, messageText(q)));
@@ -219,7 +248,7 @@ function quoteEl(m, ctx) {
 }
 
 /** Pastilles de réaction (clic = bascule). */
-function reactionsEl(m, ctx) {
+function reactionsEl(m: ConvMessage, ctx: MessageCtx) {
   const row = h('div', 'cvm-rxs');
   for (const r of m.reactions) {
     if (!(r.count > 0)) continue;
@@ -233,7 +262,7 @@ function reactionsEl(m, ctx) {
 }
 
 /** Barre de réactions (appui long ou survol) : emojis rapides, ↩ répondre, plus d'emojis. */
-function reactionBar(m, ctx) {
+function reactionBar(m: ConvMessage, ctx: MessageCtx) {
   const bar = h('div', 'cvm-bar', null, { role: 'toolbar', 'aria-label': tr('Réagir au message') });
   for (const r of QUICK_REACTIONS) {
     const mine = m.reactions.some((x) => x.emoji === r.emoji && x.mine);
@@ -241,19 +270,20 @@ function reactionBar(m, ctx) {
     b.addEventListener('click', () => ctx.act.react(m, r.emoji));
     bar.append(b);
   }
-  bar.append(h('button', 'cvm-bar-em is-text', '↩', { type: 'button', 'aria-label': tr('Répondre') }));
-  bar.lastChild.addEventListener('click', () => ctx.act.reply(m));
+  const back = h('button', 'cvm-bar-em is-text', '↩', { type: 'button', 'aria-label': tr('Répondre') });
+  back.addEventListener('click', () => ctx.act.reply(m));
+  bar.append(back);
   return bar;
 }
 
 /** Une ligne de message complète. `ctx` : { me, info, s, byId, act, barFor, mobile }. */
-export function messageRow(m, ctx) {
+export function messageRow(m: ConvMessage, ctx: MessageCtx): HTMLElement {
   const mine = m.from === ctx.me;
   const row = h('div', 'cvm-row ' + (mine ? 'is-mine' : 'is-theirs'), null, { 'data-id': m.id });
   if (ctx.info && ctx.info.kind === 'group' && !mine) row.append(h('div', 'cvm-from', authorName(m.from, ctx.info, ctx.s)));
   const wrap = h('div', 'cvm-wrap');
   if (m.replyTo) wrap.append(quoteEl(m, ctx));
-  let content;
+  let content: HTMLElement;
   const kind = m.kind || 'text';
   if (kind === 'title' && m.title) content = titleCard(m, mine, ctx);
   else if (kind === 'moment' && m.moment) content = momentCard(m, ctx);
@@ -265,7 +295,7 @@ export function messageRow(m, ctx) {
     if (m.context) {
       const c = m.context;
       const b = h('button', 'ss-chat-ctx', (typeof c.pos === 'number' ? 'à ' + posLabel(c.pos) + ' ' : '') + tr('dans un titre'), { type: 'button' });
-      b.addEventListener('click', (e) => ctx.act.playMoment({ type: c.type, tmdbId: c.tmdbId, season: c.season, episode: c.episode, title: '', pos: c.pos || 0 }, e.currentTarget));
+      b.addEventListener('click', (e) => ctx.act.playMoment({ type: c.type, tmdbId: c.tmdbId, season: c.season, episode: c.episode, title: '', pos: c.pos || 0 }, e.currentTarget as HTMLElement));
       content = h('div', 'cvm-bub-ctx');
       content.append(h('div', 'cvm-bub', m.body || ''), b);
     }

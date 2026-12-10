@@ -13,9 +13,9 @@
 import { captureMessage } from '@sentry/browser';
 import { getUiUpdateAuto, getUiUpdateNotify } from '../data/prefs';
 import {
-  bannerModel, checkForUpdate, dismiss, INSTALL_MESSAGES, installUpdate, sizeLabel, updateSupported,
+  bannerModel, checkForUpdate, dismiss, INSTALL_MESSAGES, installUpdate, sizeLabel, updateSupported, type InstallResult, type UpdateManifest,
 } from '../data/appUpdate';
-import { connectShell } from '../player/shell';
+import { connectShell, type ShellTransport } from '../player/shell';
 import {
   applyUpdate, currentBuild, fetchDeployedBuild, isSnoozed, readSnooze, shouldShowBanner, snoozeBuild, uiUpdateActive,
 } from '../data/uiUpdate';
@@ -32,9 +32,24 @@ const TRIED_KEY = 'laststream.uiupdate.tried';
 const ACTIVITY = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
 
 /** Bandeau Android affiché (un seul à la fois). */
-let banner = null;
+let banner: HTMLElement | null = null;
 
-function el(tag, cls, text) {
+/** Substituts de test de la bannière web. */
+export interface UiUpdateDeps {
+  active?: boolean;
+  fetchBuild?: () => Promise<string | null>;
+  apply?: () => unknown;
+  isBusy?: () => boolean;
+  isPlayerOpen?: (() => boolean) | null;
+  now?: () => number;
+  confirm?: (m: string) => boolean;
+  current?: string;
+  session?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null;
+  report?: (m: string) => void;
+  firstDelay?: number;
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string): HTMLElementTagNameMap[K] {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
   if (text !== undefined) n.textContent = text;
@@ -47,7 +62,7 @@ function close() {
 }
 
 /** Affiche la bannière Android pour un manifeste ; `deps` permet de substituer l'installation en test. */
-export function showUpdateBanner(manifest, deps = {}) {
+export function showUpdateBanner(manifest: UpdateManifest, deps: { install?: (m: UpdateManifest, onProgress: (p: number) => void) => Promise<InstallResult> } = {}): HTMLElement {
   close();
   const install = deps.install || installUpdate;
   const model = bannerModel(manifest);
@@ -69,14 +84,14 @@ export function showUpdateBanner(manifest, deps = {}) {
     x.hidden = true;
     sub.hidden = false;
     sub.textContent = tr('Téléchargement…');
-    const result = await install(manifest, (p) => { if (p >= 0) sub.textContent = `${tr('Téléchargement… {p} %', { p })}`; });
+    const result = await install(manifest, (p: number) => { if (p >= 0) sub.textContent = `${tr('Téléchargement… {p} %', { p })}`; });
     if (result === 'started') {
       sub.textContent = tr('Installation : valide l’écran Android qui s’ouvre.');
       go.disabled = false;
       x.hidden = false;
       return;
     }
-    sub.textContent = INSTALL_MESSAGES[result] || INSTALL_MESSAGES.network;
+    sub.textContent = INSTALL_MESSAGES[result as Exclude<InstallResult, 'started'>] || INSTALL_MESSAGES.network;
     go.disabled = false;
     x.hidden = false;
   });
@@ -90,7 +105,7 @@ export function showUpdateBanner(manifest, deps = {}) {
  * Application Android : contrôle au lancement puis toutes les heures. Renvoie `destroy` (arrête les contrôles et retire le
  * bandeau) ; hors application Android, rien n'est programmé et `destroy` ne fait rien.
  */
-export function initUpdateBanner() {
+export function initUpdateBanner(): () => void {
   if (!updateSupported()) return () => {};
   let stopped = false;
   const run = async () => {
@@ -108,7 +123,7 @@ export function initUpdateBanner() {
 }
 
 /** Lecture ouverte (film/série via `isPlayerOpen`, lecteur TV via #player) ou plein écran actif : on ne dérange pas. */
-const busyWith = (isPlayerOpen) => () => {
+const busyWith = (isPlayerOpen: (() => boolean) | null | undefined) => () => {
   const tv = document.getElementById('player');
   return !!isPlayerOpen?.() || (!!tv && !tv.hidden) || !!document.fullscreenElement;
 };
@@ -118,32 +133,32 @@ const busyWith = (isPlayerOpen) => () => {
  * reste substitue le réseau, l'horloge et l'application de la mise à jour en test. Renvoie `{ check, refresh, destroy }` (ou null
  * hors interface déployée) ; `destroy` arrête minuteries et écouteurs, et retire la bannière.
  */
-export function initUiUpdateBanner(deps = {}) {
+export function initUiUpdateBanner(deps: UiUpdateDeps = {}): { check: () => Promise<void>; refresh: () => void; destroy: () => void } | null {
   const active = deps.active ?? uiUpdateActive();
   if (!active) return null;
   const fetchBuild = deps.fetchBuild || (() => fetchDeployedBuild());
   const apply = deps.apply || (() => applyUpdate());
   const busy = deps.isBusy || busyWith(deps.isPlayerOpen);
   const now = deps.now || Date.now;
-  const confirmFn = deps.confirm || ((m) => window.confirm(m));
+  const confirmFn = deps.confirm || ((m: string) => window.confirm(m));
   const current = deps.current ?? currentBuild();
 
-  let pending = null; // build déployé en attente d'application
-  let root = null;
-  let watch = null;
+  let pending: string | null = null; // build déployé en attente d'application
+  let root: HTMLElement | null = null;
+  let watch: ReturnType<typeof setInterval> | null = null;
   let lastCheck = 0;
   let lastActivity = now();
-  let blocked = null; // build visé par une mise à jour auto qui n'a pas abouti : jamais réappliqué seul
+  let blocked: string | null = null; // build visé par une mise à jour auto qui n'a pas abouti : jamais réappliqué seul
   let destroyed = false;
 
   // Anti-boucle : si le rechargement auto n'a pas amené le build visé (cache tenace), on n'insiste pas.
   const store = deps.session ?? globalThis.sessionStorage;
   try {
     const tried = store?.getItem(TRIED_KEY);
-    if (tried && tried === current) store.removeItem(TRIED_KEY);
+    if (tried && tried === current) (store as Storage).removeItem(TRIED_KEY);
     else if (tried) {
       blocked = tried;
-      const warn = deps.report || ((m) => { try { captureMessage(m, { level: 'warning' }); } catch { /* sans Sentry */ } console.warn(m); });
+      const warn = deps.report || ((m: string) => { try { captureMessage(m, { level: 'warning' }); } catch { /* sans Sentry */ } console.warn(m); });
       warn('uiupdate_auto_failed');
     }
   } catch { /* stockage de session indisponible */ }
@@ -241,12 +256,12 @@ const isTauriShell = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__
  * `autoupdater-notif-clicked` (la coque revérifie le SHA-256 de l'installeur, le lance et se ferme). `deps.connect` substitue
  * la connexion à la coque en test. Renvoie une promesse de `destroy` (retire le bandeau, ignore les signaux suivants).
  */
-export async function initShellUpdateBanner(deps = {}) {
+export async function initShellUpdateBanner(deps: { isTauri?: boolean; connect?: () => Promise<Pick<ShellTransport, 'on' | 'send'> | null> } = {}): Promise<() => void> {
   const tauri = deps.isTauri ?? isTauriShell();
   if (tauri) return () => {};
   const shell = await (deps.connect || connectShell)().catch(() => null);
   if (!shell) return () => {};
-  let root = null;
+  let root: HTMLElement | null = null;
   let stopped = false;
   const remove = () => { if (root) root.remove(); root = null; };
   shell.on('autoupdater-show-notif', () => {

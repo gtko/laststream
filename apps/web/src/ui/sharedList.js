@@ -7,10 +7,10 @@ import { detailEl, toast, toastError } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { state } from './state.js';
-import { avatarEl, h, posterSrc } from './socialConvDom.js';
+import { avatarEl, h, posterSrc } from './socialConvDom';
 import { openDialog } from './socialConvDialog';
-import { dayLabel } from './socialConvModel.js';
-import * as M from './shareModel.js';
+import { dayLabel } from './socialConvModel';
+import * as M from './shareModel';
 import { t as tr } from '../i18n';
 
 let unsub = null;

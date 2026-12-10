@@ -6,9 +6,9 @@ import { t } from '../i18n';
 const ECC_PER_BLOCK_M = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
 const BLOCKS_M = [0, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5];
 
-const utf8 = (s) => Array.from(new TextEncoder().encode(String(s)));
+const utf8 = (s: unknown): number[] => Array.from(new TextEncoder().encode(String(s)));
 
-function rawModules(ver) {
+function rawModules(ver: number) {
   let r = (16 * ver + 128) * ver + 64;
   if (ver >= 2) {
     const n = Math.floor(ver / 7) + 2;
@@ -17,9 +17,9 @@ function rawModules(ver) {
   }
   return r;
 }
-const dataCapacity = (ver) => Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK_M[ver] * BLOCKS_M[ver];
+const dataCapacity = (ver: number) => Math.floor(rawModules(ver) / 8) - (ECC_PER_BLOCK_M[ver] as number) * (BLOCKS_M[ver] as number);
 
-function gfMul(x, y) {
+function gfMul(x: number, y: number) {
   let z = 0;
   for (let i = 7; i >= 0; i--) {
     z = (z << 1) ^ ((z >>> 7) * 0x11d);
@@ -27,7 +27,7 @@ function gfMul(x, y) {
   }
   return z;
 }
-function rsDivisor(degree) {
+function rsDivisor(degree: number): number[] {
   const res = new Array(degree).fill(0);
   res[degree - 1] = 1;
   let root = 1;
@@ -41,10 +41,10 @@ function rsDivisor(degree) {
   return res;
 }
 /** Reste de la division des données par le polynôme générateur (octets de correction d'erreurs). */
-export function rsRemainder(data, divisor) {
+export function rsRemainder(data: readonly number[], divisor: readonly number[]): number[] {
   const res = divisor.map(() => 0);
   for (const b of data) {
-    const factor = b ^ res.shift();
+    const factor = b ^ (res.shift() as number);
     res.push(0);
     divisor.forEach((coef, i) => { res[i] ^= gfMul(coef, factor); });
   }
@@ -52,16 +52,16 @@ export function rsRemainder(data, divisor) {
 }
 
 /** Bits de format (15 bits) pour la correction M et le masque donné. */
-export function formatBits(mask) {
+export function formatBits(mask: number): number {
   const data = (0 << 3) | mask; // M = 00
   let rem = data;
   for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
   return ((data << 10) | rem) ^ 0x5412;
 }
 
-function codewords(bytes, ver) {
-  const bits = [];
-  const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+function codewords(bytes: readonly number[], ver: number): number[] {
+  const bits: number[] = [];
+  const put = (val: number, len: number) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
   put(4, 4);
   put(bytes.length, ver >= 10 ? 16 : 8);
   bytes.forEach((b) => put(b, 8));
@@ -78,13 +78,13 @@ function codewords(bytes, ver) {
   return out;
 }
 
-function interleave(data, ver) {
-  const nb = BLOCKS_M[ver];
-  const eccLen = ECC_PER_BLOCK_M[ver];
+function interleave(data: readonly number[], ver: number): number[] {
+  const nb = BLOCKS_M[ver] as number;
+  const eccLen = ECC_PER_BLOCK_M[ver] as number;
   const raw = Math.floor(rawModules(ver) / 8);
   const nShort = nb - (raw % nb);
   const shortLen = Math.floor(raw / nb);
-  const blocks = [];
+  const blocks: number[][] = [];
   const div = rsDivisor(eccLen);
   for (let i = 0, k = 0; i < nb; i++) {
     const dat = data.slice(k, k + shortLen - eccLen + (i < nShort ? 0 : 1));
@@ -93,14 +93,14 @@ function interleave(data, ver) {
     if (i < nShort) dat.push(0);
     blocks.push(dat.concat(ecc));
   }
-  const out = [];
-  for (let i = 0; i < blocks[0].length; i++) {
-    blocks.forEach((blk, j) => { if (i !== shortLen - eccLen || j >= nShort) out.push(blk[i]); });
+  const out: number[] = [];
+  for (let i = 0; i < (blocks[0] as number[]).length; i++) {
+    blocks.forEach((blk, j) => { if (i !== shortLen - eccLen || j >= nShort) out.push(blk[i] as number); });
   }
   return out;
 }
 
-function alignPositions(ver) {
+function alignPositions(ver: number): number[] {
   if (ver === 1) return [];
   const n = Math.floor(ver / 7) + 2;
   const step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2;
@@ -109,7 +109,7 @@ function alignPositions(ver) {
   return res;
 }
 
-const MASKS = [
+const MASKS: ((x: number, y: number) => boolean)[] = [
   (x, y) => (x + y) % 2 === 0,
   (x, y) => y % 2 === 0,
   (x) => x % 3 === 0,
@@ -121,10 +121,10 @@ const MASKS = [
 ];
 
 /** Pénalité simplifiée (suites de modules, blocs 2×2, équilibre) : sert seulement à départager les masques. */
-function penalty(m) {
+function penalty(m: boolean[][]) {
   const n = m.length;
   let p = 0;
-  const runs = (get) => {
+  const runs = (get: (a: number, b: number) => boolean | undefined) => {
     for (let a = 0; a < n; a++) {
       let len = 1;
       for (let b = 1; b < n; b++) {
@@ -132,8 +132,8 @@ function penalty(m) {
       }
     }
   };
-  runs((a, b) => m[a][b]);
-  runs((a, b) => m[b][a]);
+  runs((a, b) => (m[a] as boolean[])[b]);
+  runs((a, b) => (m[b] as boolean[])[a]);
   let dark = 0;
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
@@ -146,18 +146,18 @@ function penalty(m) {
 }
 
 /** Matrice du QR code de `text` (UTF-8). Lève une erreur au-delà de 213 octets. */
-export function qrMatrix(text) {
+export function qrMatrix(text: string): boolean[][] {
   const bytes = utf8(text);
   let ver = 1;
   while (ver <= 10 && dataCapacity(ver) < bytes.length + (ver >= 10 ? 3 : 2)) ver++;
   if (ver > 10) throw new Error(t('Texte trop long pour le QR code'));
   const size = ver * 4 + 17;
-  const mod = Array.from({ length: size }, () => new Array(size).fill(false));
-  const fn = Array.from({ length: size }, () => new Array(size).fill(false));
-  const setFn = (x, y, v) => { mod[y][x] = v; fn[y][x] = true; };
+  const mod: boolean[][] = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
+  const fn: boolean[][] = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
+  const setFn = (x: number, y: number, v: boolean) => { mod[y][x] = v; fn[y][x] = true; };
 
   for (let i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
-  const finder = (cx, cy) => {
+  const finder = (cx: number, cy: number) => {
     for (let dy = -4; dy <= 4; dy++) {
       for (let dx = -4; dx <= 4; dx++) {
         const d = Math.max(Math.abs(dx), Math.abs(dy));
@@ -174,9 +174,9 @@ export function qrMatrix(text) {
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setFn(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
   }));
 
-  const drawFormat = (mask) => {
+  const drawFormat = (mask: number) => {
     const bits = formatBits(mask);
-    const bit = (i) => ((bits >>> i) & 1) !== 0;
+    const bit = (i: number) => ((bits >>> i) & 1) !== 0;
     for (let i = 0; i <= 5; i++) setFn(8, i, bit(i));
     setFn(8, 7, bit(6)); setFn(8, 8, bit(7)); setFn(7, 8, bit(8));
     for (let i = 9; i < 15; i++) setFn(14 - i, 8, bit(i));
@@ -214,7 +214,7 @@ export function qrMatrix(text) {
     }
   }
 
-  const masked = (mask) => {
+  const masked = (mask: number) => {
     const copy = mod.map((r) => r.slice());
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[mask](x, y)) copy[y][x] = !copy[y][x];
     return copy;
@@ -228,8 +228,8 @@ export function qrMatrix(text) {
   const out = masked(best);
   // Bits de format du masque retenu, par-dessus la version provisoire.
   const bits = formatBits(best);
-  const bit = (i) => ((bits >>> i) & 1) !== 0;
-  const put = (x, y, v) => { out[y][x] = v; };
+  const bit = (i: number) => ((bits >>> i) & 1) !== 0;
+  const put = (x: number, y: number, v: boolean) => { out[y][x] = v; };
   for (let i = 0; i <= 5; i++) put(8, i, bit(i));
   put(8, 7, bit(6)); put(8, 8, bit(7)); put(7, 8, bit(8));
   for (let i = 9; i < 15; i++) put(14 - i, 8, bit(i));
@@ -240,7 +240,7 @@ export function qrMatrix(text) {
 }
 
 /** Élément SVG du QR code (marge de 4 modules, fond blanc, modules sombres). */
-export function qrSvg(text, label) {
+export function qrSvg(text: string, label?: string | null): SVGSVGElement {
   const m = qrMatrix(text);
   const n = m.length;
   const NS = 'http://www.w3.org/2000/svg';

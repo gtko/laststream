@@ -9,12 +9,12 @@ import { getInvites } from '../data/socialApi';
 import { tmdb } from '../data/lt';
 import { registerSocialHook, inviteToParty } from './socialHooks.js';
 import { socialAvailable } from './socialButton';
-import { avatarEl, h, iconBtn, posterSrc, SVG } from './socialConvDom.js';
+import { avatarEl, h, iconBtn, posterSrc, SVG } from './socialConvDom';
 import { openDialog } from './socialConvDialog';
-import { MOBILE_MAX } from './socialConvModel.js';
+import { MOBILE_MAX } from './socialConvModel';
 import { sendErrorMessage } from './socialChat.js';
-import { qrSvg } from './qrcode.js';
-import * as M from './shareModel.js';
+import { qrSvg } from './qrcode';
+import * as M from './shareModel';
 import { t as tr } from '../i18n';
 
 let toastFn = () => undefined;
