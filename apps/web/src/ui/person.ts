@@ -29,6 +29,10 @@ const root = detailEl as HTMLElement;
 
 const personCache = new Map<string, Promise<Json>>();
 const NOISE_GENRES = [10767, 10763];
+/** Votes minimum pour « Les mieux notés », taille minimale de cette rangée, et crédits sous lesquels on s'en tient aux rangées de base. */
+const TOP_VOTES = 100;
+const MIN_TOP_RATED = 4;
+const MIN_FOR_EXTRA_ROWS = 8;
 const isSelf = (c: string | undefined) => /\b(self|himself|herself|lui-même|elle-même|soi-même|archive|archives|footage|uncredited|non crédité)\b/i.test(c || '');
 const DEPT_FR: Record<string, string[]> = {
   Acting: [t('Acteur'), t('Actrice')], Directing: [t('Réalisateur'), t('Réalisatrice')], Writing: [t('Scénariste'), t('Scénariste')], Production: [t('Producteur'), t('Productrice')],
@@ -178,8 +182,15 @@ export async function showPerson(id: string) {
   const today = todayStr();
   const real = entries.filter((e) => !e.noise && !e.self && e.date && e.date <= today); // seuls les titres déjà sortis
   const known = real.slice().sort((a, b) => b.votes - a.votes).slice(0, 20);
-  const films = real.filter((e) => e.kinds.has('Acteur') && e.it.type === 'movie').sort(byDateDesc);
-  const series = real.filter((e) => e.kinds.has('Acteur') && e.it.type === 'tv').sort(byDateDesc);
+  // Rangées façon catalogue : populaires, plus récents (sorties à venir comprises), films, séries, mieux notés.
+  const byPop = (a: PersonEntry, b: PersonEntry) => b.pop - a.pop;
+  const popular = real.slice().sort(byPop).slice(0, 20);
+  const recent = entries.filter((e) => !e.noise && !e.self && e.date).sort(byDateDesc).slice(0, 20);
+  const films = real.filter((e) => e.kinds.has('Acteur') && e.it.type === 'movie').sort(byPop);
+  const series = real.filter((e) => e.kinds.has('Acteur') && e.it.type === 'tv').sort(byPop);
+  const topRated = real.filter((e) => e.votes >= TOP_VOTES).sort((a, b) => b.rating - a.rating).slice(0, 20);
+  // Peu de crédits : ces rangées répéteraient les mêmes affiches.
+  const manyCredits = real.length >= MIN_FOR_EXTRA_ROWS;
   const crewRow = (k: string) => real.filter((e) => e.kinds.has(k)).sort(byDateDesc).slice(0, 20);
   const backdropC = entries.filter((e) => e.backdrop).sort((a, b) => b.pop - a.pop)[0];
   const years = real.map((e) => Number((e.date || '').slice(0, 4))).filter((y) => y > (raw.birthday ? Number(raw.birthday.slice(0, 4)) : 1880) && y <= Number(today.slice(0, 4)));
@@ -224,9 +235,11 @@ export async function showPerson(id: string) {
     '</div></div></header>' +
     '<ul class="pp-stats" aria-label="' + t('Statistiques') + '">' + stats.join('') + '</ul>' +
     '<div class="pp-rows">' +
-    ppRow('pp-known', t('Les plus connus'), known, () => ({})) +
+    ppRow('pp-known', t('Les plus populaires'), popular, () => ({})) +
+    (manyCredits ? ppRow('pp-recent', t('Les plus récents'), recent, (e) => ({ soon: e.date > today, caption: String(e.it.year || '') })) : '') +
     ppRow('pp-films', t('Films'), films, (e) => ({ soon: e.date > today, caption: e.char || String(e.it.year || '') })) +
     ppRow('pp-series', t('Séries'), series, (e) => ({ soon: e.date > today, caption: [e.char, e.episodes ? tn(e.episodes, '{n} épisode', '{n} épisodes') : ''].filter(Boolean).join(' · ') })) +
+    (manyCredits && topRated.length >= MIN_TOP_RATED ? ppRow('pp-top', t('Les mieux notés'), topRated, (e) => ({ caption: '★ ' + fmtNum(e.rating, 1) })) : '') +
     ppRow('pp-dir', t('Réalisation'), crewRow(t('Réalisateur')), (e) => ({ soon: e.date > today, caption: String(e.it.year || '') })) +
     ppRow('pp-wri', t('Scénario'), crewRow(t('Scénario')), (e) => ({ soon: e.date > today, caption: Array.from(e.jobs).slice(0, 2).join(', ') })) +
     ppRow('pp-prod', t('Production'), crewRow(t('Production')), (e) => ({ soon: e.date > today, caption: Array.from(e.jobs).slice(0, 2).join(', ') })) +

@@ -93,16 +93,26 @@ describe('page d’un dossier', () => {
   });
 
   it('dossier généré, introuvable, ou catalogue en panne', async () => {
-    m.generatedFolder.mockResolvedValue(folder('gen-cast-1', 'Acteur'));
-    await col.showCollection('gen-cast-1');
-    expect(detail().querySelector('.cf-title')?.textContent).toBe('Acteur');
+    m.generatedFolder.mockResolvedValue(folder('gen-kw-1', 'Thème'));
+    await col.showCollection('gen-kw-1');
+    expect(detail().querySelector('.cf-title')?.textContent).toBe('Thème');
     m.generatedFolder.mockRejectedValue(new Error('x'));
-    await col.showCollection('gen-cast-2');
+    await col.showCollection('gen-kw-2');
     expect(detail().textContent).toContain('Collection introuvable.');
     m.loadCatalog.mockRejectedValue(new Error('down'));
     await col.showCollection('st0');
     expect(detail().textContent).toContain('Les collections n’ont pas pu être chargées.');
   });
+});
+
+it('collection d’une personne : redirigée vers sa page en rangées', async () => {
+  location.hash = '#/collection/gen-cast-42';
+  m.generatedFolder.mockClear();
+  await col.showCollection('gen-cast-42');
+  expect(location.hash).toBe('#/person/42');
+  expect(m.generatedFolder).not.toHaveBeenCalled();
+  expect(col.personHref('gen-crew-7')).toBe('#/person/7');
+  expect(col.personHref('gen-kw-7')).toBeNull();
 });
 
 describe('rangées de l’accueil', () => {

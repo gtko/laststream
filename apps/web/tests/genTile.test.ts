@@ -15,7 +15,7 @@ describe('genTile', () => {
     mountDom();
     const { genTile } = await import('../src/ui/collections');
     const h = genTile({ id: 'gen-cast-500', kind: 'cast', title: 'A <b>&"', kicker: 'Acteur', portrait: 'https://x/p.jpg', backdrops: ['https://x/b.jpg'], subtitle: 'Inception · Tenet' });
-    expect(h).toContain('href="#/collection/gen-cast-500"');
+    expect(h).toContain('href="#/person/500"'); // une personne ouvre sa page en rangées
     expect(h).toContain('data-folder="gen-cast-500"');
     expect(h).toContain('ct-gen-cast');
     expect(h).toContain('gt-portrait');

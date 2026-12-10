@@ -308,7 +308,15 @@ export function startFolderGrid(o: FolderGridOpts) {
 
 const nTitres = (n: number) => n.toLocaleString(intlLocale()) + (n > 1 ? ' titres' : ' titre');
 
+/** Collection générée d'une personne (`gen-cast-500`, `gen-crew-500`) : sa page #/person/{id}, rangée par rangées. */
+export function personHref(id: string): string | null {
+  const m = /^gen-(?:cast|crew)-(\d{1,9})$/.exec(id);
+  return m ? '#/person/' + m[1] : null;
+}
+
 export async function showCollection(id: string) {
+  const person = personHref(id);
+  if (person) { location.replace(person); return; }
   teardownFiche();
   const token = state.token;
   state.kind = 'collection';
@@ -415,7 +423,7 @@ export function genTile(t: Pick<GenTile, 'id' | 'title' | 'portrait' | 'subtitle
       if (m) art += '<span class="gt-year" aria-hidden="true">' + esc(m[0].slice(-2)) + 's</span>';
     }
   }
-  return '<a class="ct ct-xl ct-gen ct-gen-' + kind + '" href="#/collection/' + esc(t.id) + '" data-go data-folder="' + esc(t.id) + '" style="--c1:' + pal.c1 + ';--c2:' + pal.c2 +
+  return '<a class="ct ct-xl ct-gen ct-gen-' + kind + '" href="' + esc(personHref(t.id) || '#/collection/' + t.id) + '" data-go data-folder="' + esc(t.id) + '" style="--c1:' + pal.c1 + ';--c2:' + pal.c2 +
     '" aria-label="' + esc(kicker + ' : ' + t.title) + '"><span class="ct-media">' + art + '<span class="ct-shade gt-shade" aria-hidden="true"></span>' +
     '<span class="gt-text" aria-hidden="true"><span class="gt-kicker">' + esc(kicker) + '</span><span class="gt-title">' + esc(t.title) + '</span>' +
     (t.subtitle ? '<span class="gt-sub">' + esc(t.subtitle) + '</span>' : '') + '</span></span></a>';
