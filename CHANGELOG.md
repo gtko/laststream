@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.209 – 2026-12-10
+
+- Admin : créer des invitations (lien direct + billets sur mon compte) (#294) — @gtko
+
 ## v1.0.208 – 2026-12-10
 
 - Algorithme de recommandation par profil, récolte des signaux et suivi dans l'administration (#293) — @gtko
