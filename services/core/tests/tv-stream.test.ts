@@ -5,6 +5,7 @@ import {
   applyDirect,
   buildCatalogStreaming,
   buildEpgStreaming,
+  countryFilter,
   epgIdsOf,
   healthLog,
   refreshTv,
@@ -170,6 +171,7 @@ describe('construction du catalogue et de l’EPG en flux', () => {
     { id: 'TF1.fr', name: 'TF1', country: 'FR', categories: ['general'], is_nsfw: false, closed: null, alt_names: [], extra: 'x'.repeat(50) },
     { id: 'Autre.us', name: 'Autre', country: 'US', categories: ['news'], is_nsfw: false, closed: null, alt_names: [] },
     { id: 'RTBF.be', name: 'RTBF', country: 'BE', categories: ['news'], is_nsfw: false, closed: null, alt_names: [] },
+    { id: 'SansFlux.de', name: 'Sans flux', country: 'DE', categories: ['news'], is_nsfw: false, closed: null, alt_names: [] },
   ];
   const streams = [
     { channel: 'TF1.fr', feed: 'SD', url: 'https://tf1.example/tf1.m3u8', quality: '720p', labels: [] },
@@ -204,6 +206,16 @@ describe('construction du catalogue et de l’EPG en flux', () => {
     expect(tf1?.url).toBe('https://tf1.example/tf1.m3u8');
     expect(tf1?.alternatives.map((a) => a.url)).toContain('http://tf1.example/clair.m3u8');
     expect(catalog.partial).toBe(false);
+  });
+
+  it('sans liste de pays : tous les pays, chaînes sans flux écartées', async () => {
+    const catalog = await buildCatalogStreaming({ fetch: fakeFetch(routes()) });
+    const names = catalog.channels.map((c) => c.name).sort();
+    expect(names).toEqual(['Autre', 'CNN', 'M6', 'Pluto Ciné', 'RTBF', 'TF1']);
+    expect(catalog.facets.countries.map((c) => c.code).sort()).toEqual(['BE', 'FR', 'US']);
+    expect(countryFilter([])('JP')).toBe(true);
+    expect(countryFilter(['fr'])('FR')).toBe(true);
+    expect(countryFilter(['FR'])('US')).toBe(false);
   });
 
   it('une source en échec donne un catalogue partiel ; toutes en échec : erreur', async () => {

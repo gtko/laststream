@@ -14,6 +14,7 @@ import { teardownFiche } from './fiche.js';
 import { row, svcError, topBar } from './fragments';
 import { externalKind } from './tvExternal';
 import { tvTabsHTML } from './hubTabs';
+import { searchSelectHTML } from './searchSelect';
 import { ICON } from './icons';
 import { initialStatus } from './tvStatus';
 import { state } from './state.js';
@@ -408,8 +409,8 @@ export function filtersHTML() {
   const catList = (tv.catFacets && tv.catFacets.categories) || [];
   const srcList = fx ? fx.sources : [];
   return '<form id="tv-filters" class="tv-filters" role="search" aria-label="' + tr('Filtrer les chaînes') + '">' +
-    '<label class="tv-field">' + tr('Pays') + '<select name="country">' + optHTML(cList, f.country, tr('Tous les pays')) + '</select></label>' +
-    '<label class="tv-field">' + tr('Langue') + '<select name="language">' + optHTML(lList, f.language, tr('Toutes les langues'), sameLang) + '</select></label>' +
+    searchSelectHTML('country', tr('Pays'), cList, f.country, tr('Tous les pays')) +
+    searchSelectHTML('language', tr('Langue'), lList, f.language, tr('Toutes les langues'), sameLang) +
     (catList.length ? '<label class="tv-field">' + tr('Catégorie') + '<select name="category">' + optHTML(catList, SPECIAL_CATS.includes(tv.cat) ? '' : tv.cat, tr('Toutes les catégories')) + '</select></label>' : '') +
     (srcList.length ? '<label class="tv-field">' + tr('Source') + '<select name="source">' + optHTML(srcList, f.source, tr('Toutes les sources')) + '</select></label>' : '') +
     '<label class="tv-field tvf-search">' + tr('Recherche') + '<input type="search" name="q" value="' + esc(f.q) + '" placeholder="' + tr('Nom de la chaîne') + '" autocomplete="off"></label>' +

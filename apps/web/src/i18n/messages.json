@@ -1682,7 +1682,8 @@
   "src/ui/admin-palette.ts"
  ],
  "Aucun résultat pour « {q} »": [
-  "src/ui/search.js"
+  "src/ui/search.js",
+  "src/ui/searchSelect.ts"
  ],
  "Aucun résultat pour « {q} ».": [
   "src/remote/phoneBrowse.ts"
@@ -13144,6 +13145,7 @@
   "src/ui/admin/users.ts",
   "src/ui/constants.ts",
   "src/ui/home.js",
+  "src/ui/searchSelect.ts",
   "src/ui/topnav.ts"
  ],
  "Rechercher dans ce catalogue": [

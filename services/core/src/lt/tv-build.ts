@@ -33,8 +33,11 @@ const TV_SOURCES = {
   ],
 } as const;
 
-/** Pays gardés par défaut (France d'abord, pays francophones voisins). Surchargé par la variable TV_COUNTRIES. */
-export const DEFAULT_TV_COUNTRIES: readonly string[] = ['FR', 'BE', 'CH', 'LU', 'CA', 'MC'];
+/**
+ * Pays gardés par défaut : tous (liste vide). La variable TV_COUNTRIES peut restreindre à quelques codes. Pour tenir dans
+ * la mémoire d'un isolat, seules les chaînes iptv-org qui ont un flux sont gardées (voir loadIptvOrg).
+ */
+export const DEFAULT_TV_COUNTRIES: readonly string[] = [];
 
 /** Clés R2. */
 export const TV_KEYS = { catalog: 'catalog.json', epg: 'epg.json', probe: 'probe.json' } as const;
@@ -106,6 +109,7 @@ export interface ProbeSnapshot {
 
 export interface TvBuildOptions {
   fetch?: typeof fetch;
+  /** Codes pays à garder ; liste vide ou absente : tous les pays. */
   countries?: readonly string[];
   /** Origine de la page web, présentée aux flux pour savoir s'ils répondent avec CORS. */
   probeOrigin?: string;
@@ -177,11 +181,26 @@ async function collect(
   return out;
 }
 
-/** Fichiers iptv-org réduits aux pays retenus : chaînes, flux, feeds et logos de ces chaînes seulement. */
-async function loadIptvOrg(fetcher: typeof fetch, countries: ReadonlySet<string>): Promise<IptvOrgRaw> {
+/** Filtre pays : ensemble vide = tous les pays. */
+type CountryFilter = (code: string) => boolean;
+
+export function countryFilter(codes: readonly string[]): CountryFilter {
+  const set = new Set(codes.map((code) => code.toUpperCase()));
+  return set.size === 0 ? () => true : (code) => set.has(code.toUpperCase());
+}
+
+/**
+ * Fichiers iptv-org réduits aux pays retenus. Les flux sont lus d'abord : une chaîne sans flux n'est gardée que si elle
+ * est exclue (fermée, adulte), pour que Free-TV ne la réintroduise pas. Ainsi le catalogue mondial tient en mémoire.
+ */
+async function loadIptvOrg(fetcher: typeof fetch, keep: CountryFilter): Promise<IptvOrgRaw> {
+  const allStreams = await collect(fetcher, 'streams', (r) => (str(r.channel) === '' ? null : { channel: r.channel, feed: r.feed, url: r.url, quality: r.quality, labels: r.labels }));
+  const streamed = new Set(allStreams.map((stream) => str(stream.channel)));
   const channels = await collect(fetcher, 'channels', (r) => {
     const country = str(r.country).toUpperCase();
-    if (!countries.has(country)) return null;
+    if (!keep(country)) return null;
+    const flagged = Boolean(r.closed) || r.is_nsfw === true;
+    if (!flagged && !streamed.has(str(r.id))) return null;
     return {
       id: r.id,
       name: r.name,
@@ -193,10 +212,8 @@ async function loadIptvOrg(fetcher: typeof fetch, countries: ReadonlySet<string>
     };
   });
   const ids = new Set(channels.map((channel) => str(channel.id)));
-  const [streams, feeds, logos, countryList, languages, blocklist] = await Promise.all([
-    collect(fetcher, 'streams', (r) =>
-      ids.has(str(r.channel)) ? { channel: r.channel, feed: r.feed, url: r.url, quality: r.quality, labels: r.labels } : null,
-    ),
+  const streams = allStreams.filter((stream) => ids.has(str(stream.channel)));
+  const [feeds, logos, countryList, languages, blocklist] = await Promise.all([
     collect(fetcher, 'feeds', (r) => (ids.has(str(r.channel)) ? { channel: r.channel, id: r.id, languages: r.languages } : null)),
     collect(fetcher, 'logos', (r) =>
       ids.has(str(r.channel)) && r.in_use === true ? { channel: r.channel, feed: r.feed, in_use: true, url: r.url } : null,
@@ -209,8 +226,8 @@ async function loadIptvOrg(fetcher: typeof fetch, countries: ReadonlySet<string>
 }
 
 /** Playlist Free-TV, ligne à ligne, limitée aux pays retenus. */
-async function loadFreeTv(fetcher: typeof fetch, countries: ReadonlySet<string>) {
-  const acc = new M3uAccumulator((entry) => countries.has((entry.attrs['tvg-country'] ?? '').toUpperCase()));
+async function loadFreeTv(fetcher: typeof fetch, keep: CountryFilter) {
+  const acc = new M3uAccumulator((entry) => keep(entry.attrs['tvg-country'] ?? ''));
   await scanLines(await openStream(fetcher, TV_SOURCES.freetv, 60000, MAX_PLAYLIST_BYTES), (line) => acc.push(line));
   return acc.entries;
 }
@@ -234,7 +251,7 @@ async function loadFast(fetcher: typeof fetch, url: string, source: 'pluto' | 's
 /** Catalogue : toutes les sources en parallèle ; une source en échec est absente (catalogue partiel). */
 export async function buildCatalogStreaming(options: TvBuildOptions = {}): Promise<TvCatalog> {
   const fetcher = guardedFetch(options.fetch ?? fetch, 'tv-build');
-  const countries = new Set((options.countries ?? DEFAULT_TV_COUNTRIES).map((code) => code.toUpperCase()));
+  const countries = countryFilter(options.countries ?? DEFAULT_TV_COUNTRIES);
   const trace = options.trace;
   const [iptv, freetv, pluto, samsung] = await Promise.allSettled([
     timedSource(trace, 'iptv', () => loadIptvOrg(fetcher, countries)),
