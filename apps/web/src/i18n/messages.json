@@ -382,6 +382,9 @@
  "<strong>{current} d’affilée</strong>": [
   "src/ui/stats.ts"
  ],
+ "<strong>{device}</strong> demande à se connecter à ton compte <strong>{user}</strong>.": [
+  "src/ui/deviceApprove.ts"
+ ],
  "<strong>{handle}</strong> t’offre un de ses billets": [
   "src/ui/referral-join.ts"
  ],
@@ -2658,6 +2661,12 @@
   "src/ui/addonCatalogPage.ts",
   "src/ui/addonFiche.ts"
  ],
+ "Ce code a expiré. L’appareil en affiche un nouveau : scanne-le à nouveau.": [
+  "src/ui/deviceApprove.ts"
+ ],
+ "Ce code ne correspond à aucun appareil. Vérifie-le sur l’écran à connecter.": [
+  "src/ui/deviceApprove.ts"
+ ],
  "Ce compte est déjà dans la liste.": [
   "src/ui/settings-media.js"
  ],
@@ -2798,6 +2807,9 @@
  ],
  "Ce n’est pas l’intro": [
   "src/player/ui.ts"
+ ],
+ "Ce n’est pas moi": [
+  "src/ui/deviceApprove.ts"
  ],
  "Ce n’est pas un lien d’installation : il doit finir par /manifest.json.": [
   "src/ui/addonConfig.ts"
@@ -2983,6 +2995,9 @@
  ],
  "Cet ami ne regarde plus": [
   "src/player/sessionSocial.ts"
+ ],
+ "Cet appareil est déjà connecté.": [
+  "src/ui/deviceApprove.ts"
  ],
  "Cet appareil ne peut pas recevoir de notifications push.": [
   "src/ui/settings-push.ts"
@@ -3914,8 +3929,14 @@
  "Code PIN du profil": [
   "src/ui/profile-editor.js"
  ],
+ "Code affiché sur l’appareil": [
+  "src/ui/deviceApprove.ts"
+ ],
  "Code couleur": [
   "src/ui/settings-appearance.ts"
+ ],
+ "Code de connexion": [
+  "src/ui/qrLogin.ts"
  ],
  "Code de {name}": [
   "src/ui/auth-ui.js",
@@ -4049,6 +4070,7 @@
   "src/ui/admin/account-drawer.ts",
   "src/ui/admin/reco.ts",
   "src/ui/admin/users.ts",
+  "src/ui/deviceApprove.ts",
   "src/ui/settings.js"
  ],
  "Compte Stremio": [
@@ -4212,6 +4234,7 @@
   "src/ui/sharedList.ts"
  ],
  "Connecter": [
+  "src/ui/deviceApprove.ts",
   "src/ui/server-setup.ts"
  ],
  "Connecter Kodi": [
@@ -4222,6 +4245,13 @@
  ],
  "Connecter mon serveur Laststream": [
   "src/ui/server-setup.ts"
+ ],
+ "Connecter un appareil": [
+  "src/ui/deviceApprove.ts",
+  "src/ui/settings.js"
+ ],
+ "Connecter un appareil · Laststream": [
+  "src/ui/deviceApprove.ts"
  ],
  "Connecter {kind}": [
   "src/ui/settings-media.js"
@@ -4256,6 +4286,9 @@
  ],
  "Connexion avec ton compte Plex, sans saisir ton mot de passe ici.": [
   "src/ui/sourceCatalog.ts"
+ ],
+ "Connexion avec ton téléphone": [
+  "src/ui/auth-ui.js"
  ],
  "Connexion en cours…": [
   "src/ui/auth-ui.js",
@@ -4303,6 +4336,7 @@
  ],
  "Connexion…": [
   "src/remote/phone.ts",
+  "src/ui/qrLogin.ts",
   "src/ui/settings-media.js"
  ],
  "Connu pour {v}": [
@@ -4324,6 +4358,7 @@
   "src/ui/model-combobox.ts"
  ],
  "Continuer": [
+  "src/ui/deviceApprove.ts",
   "src/ui/pickSwipe.js"
  ],
  "Continuer l'édition": [
@@ -4691,6 +4726,9 @@
  "C’est fait": [
   "src/ui/onboarding.ts"
  ],
+ "C’est fait : <strong>{device}</strong> est connecté.": [
+  "src/ui/deviceApprove.ts"
+ ],
  "C’est le premier compte de ce serveur": [
   "src/ui/auth-ui.js"
  ],
@@ -4921,6 +4959,9 @@
  ],
  "Demande refusée": [
   "src/ui/socialSidebar.js"
+ ],
+ "Demande refusée : rien n’a été connecté.": [
+  "src/ui/deviceApprove.ts"
  ],
  "Demander à l’IA": [
   "src/player/whoView.ts",
@@ -5752,6 +5793,9 @@
  ],
  "En attente de ton autorisation sur la page Plex…": [
   "src/ui/migration.js"
+ ],
+ "En attente de ton téléphone…": [
+  "src/ui/qrLogin.ts"
  ],
  "En attente de {v}": [
   "src/ui/partylobby.js"
@@ -8158,6 +8202,9 @@
  "La clé de <strong>{email}</strong> et ses traces seront effacées, et sa place retournera dans le stock.": [
   "src/ui/admin/system.ts"
  ],
+ "La connexion par QR code n’est pas disponible sur ce serveur. Utilise ton nom d’utilisateur et ton mot de passe.": [
+  "src/ui/qrLogin.ts"
+ ],
  "La date de fin n’est pas valide.": [
   "src/data/eveningForm.ts"
  ],
@@ -8535,6 +8582,9 @@
  ],
  "Le code compte 4 chiffres.": [
   "src/ui/settings.js"
+ ],
+ "Le code compte 8 lettres ou chiffres, comme ABCD-EFGH.": [
+  "src/ui/deviceApprove.ts"
  ],
  "Le code est public : tu peux aussi": [
   "src/ui/subscribe-ui.js"
@@ -9871,6 +9921,9 @@
  ],
  "L’app se ferme et l’installeur s’ouvre : suis ses étapes, ta connexion est conservée.": [
   "src/ui/update-banner.ts"
+ ],
+ "L’appareil ouvre ton compte dans un instant. Tu peux poser ton téléphone.": [
+  "src/ui/deviceApprove.ts"
  ],
  "L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.": [
   "src/ui/settings.js"
@@ -11369,6 +11422,9 @@
  "Ou colle un code, un lien ou le contenu du fichier": [
   "src/ui/settingsThemeEditor.ts"
  ],
+ "Ou dans Laststream sur ton téléphone : Réglages, Lecture, « Connecter un appareil », puis saisis ce code :": [
+  "src/ui/qrLogin.ts"
+ ],
  "Ou un export CSV d’IMDb ou de Letterboxd": [
   "src/ui/homeCreate.ts"
  ],
@@ -11692,6 +11748,9 @@
  ],
  "Pas de lien vers du contenu piraté : ces messages sont retirés.": [
   "src/ui/forum.js"
+ ],
+ "Pas de mot de passe à taper : ton téléphone, déjà connecté à Laststream, connecte cet appareil.": [
+  "src/ui/auth-ui.js"
  ],
  "Pas de nouvelle vidéo pour le moment.": [
   "src/ui/channels/streaming.ts"
@@ -12735,6 +12794,9 @@
  "QR code": [
   "src/ui/shareDialog.js"
  ],
+ "QR code de connexion": [
+  "src/ui/qrLogin.ts"
+ ],
  "QR code de la télécommande": [
   "src/ui/remoteDialog.ts"
  ],
@@ -13023,6 +13085,9 @@
  "Recherche de la meilleure source…": [
   "src/player/session.ts",
   "src/player/sessionFailover.ts"
+ ],
+ "Recherche de l’appareil…": [
+  "src/ui/deviceApprove.ts"
  ],
  "Recherche de sous-titres…": [
   "src/player/panels.ts"
@@ -13686,6 +13751,7 @@
  ],
  "Retour à l’accueil": [
   "src/ui/addonFiche.ts",
+  "src/ui/deviceApprove.ts",
   "src/ui/fragments.ts",
   "src/ui/retro.js",
   "src/ui/router.js",
@@ -14422,6 +14488,12 @@
  "Sagas cultes": [
   "src/data/rows.ts"
  ],
+ "Saisir un autre code": [
+  "src/ui/deviceApprove.ts"
+ ],
+ "Saisir un code": [
+  "src/ui/settings.js"
+ ],
  "Saisis le code de ton profil pour créer un salon.": [
   "src/party/createError.ts"
  ],
@@ -14630,6 +14702,9 @@
  "Sauvegarde Nuvio": [
   "src/ui/migration.js"
  ],
+ "Scanne ce QR code avec l’appareil photo de ton téléphone.": [
+  "src/ui/qrLogin.ts"
+ ],
  "Scanne ce code avec l’appareil photo de ton téléphone : il devient la télécommande de cet écran (flèches, recherche au clavier, lecture, langues et volume).": [
   "src/ui/remoteDialog.ts"
  ],
@@ -14721,6 +14796,9 @@
   "src/ui/parties.ts",
   "src/ui/reset-ui.ts",
   "src/ui/settings-media.js"
+ ],
+ "Se connecter avec mon téléphone": [
+  "src/ui/auth-ui.js"
  ],
  "Se connecter ou créer un compte": [
   "src/ui/settings.js"
@@ -14833,11 +14911,17 @@
   "src/ui/socialChat.ts",
   "src/ui/socialFmt.ts"
  ],
+ "Serveur injoignable, nouvel essai dans un instant…": [
+  "src/ui/qrLogin.ts"
+ ],
  "Serveur injoignable.": [
   "src/ui/admin/common.ts"
  ],
  "Serveur injoignable. Vérifie que lastAddon tourne sur ton PC, que le téléphone est sur le même Wi-Fi et que le pare-feu autorise le port de lastAddon.": [
   "src/data/serverTest.ts"
+ ],
+ "Serveur injoignable. Vérifie ta connexion puis réessaie.": [
+  "src/ui/deviceApprove.ts"
  ],
  "Serveur lastAddon": [
   "src/ui/settings-ui.ts"
@@ -15558,6 +15642,9 @@
  "Sur invitation uniquement": [
   "src/ui/referral-join.ts"
  ],
+ "Sur la TV ou l’ordinateur à connecter, choisis « Se connecter avec mon téléphone » : scanne le QR code affiché, ou saisis son code ici.": [
+  "src/ui/deviceApprove.ts"
+ ],
  "Sur la couleur du profil": [
   "src/ui/avatar-studio.js"
  ],
@@ -15572,6 +15659,9 @@
  ],
  "Sur ton réseau": [
   "src/ui/settingsTv.ts"
+ ],
+ "Sur ton téléphone connecté à Laststream, touche « Connecter ».": [
+  "src/ui/qrLogin.ts"
  ],
  "Sur ton téléphone ou ton ordinateur, ouvre": [
   "src/ui/syncTrakt.ts"
@@ -15857,8 +15947,12 @@
   "src/ui/shareDialog.js"
  ],
  "TV": [
+  "src/ui/qrLogin.ts",
   "src/ui/topnav.ts",
   "src/ui/tvHub.ts"
+ ],
+ "TV LG": [
+  "src/ui/qrLogin.ts"
  ],
  "TV en direct": [
   "src/ui/sourceCatalog.ts",
@@ -16934,6 +17028,9 @@
  "Trop d’essais : profil bloqué.": [
   "src/ui/auth-ui.js"
  ],
+ "Trop d’essais. Patiente une minute puis réessaie.": [
+  "src/ui/deviceApprove.ts"
+ ],
  "Trop d’invitations : réessaie dans un instant.": [
   "src/ui/partyfriends.ts"
  ],
@@ -17497,6 +17594,9 @@
  "Un épisode en VO ? On te prévient le jour de la version française.": [
   "src/ui/featureCatalog.ts"
  ],
+ "Une TV ou un ordinateur affiche un QR code sur sa page de connexion : scanne-le, ou saisis son code.": [
+  "src/ui/settings.js"
+ ],
  "Une carte à la fois, avec la bande-annonce. Ce que tu gardes, tu le départages ensuite.": [
   "src/ui/pick.ts"
  ],
@@ -17516,6 +17616,7 @@
   "src/data/socialText.ts",
   "src/ui/admin/common.ts",
   "src/ui/auth-ui.js",
+  "src/ui/deviceApprove.ts",
   "src/ui/referral-join.ts",
   "src/ui/reset-ui.ts",
   "src/ui/socialFmt.ts"
@@ -17613,6 +17714,9 @@
  ],
  "Utiliser le dossier du navigateur": [
   "src/ui/downloads.js"
+ ],
+ "Utiliser mon nom d’utilisateur et mon mot de passe": [
+  "src/ui/auth-ui.js"
  ],
  "Utiliser un identifiant personnalisé": [
   "src/ui/model-combobox.ts"
@@ -17997,6 +18101,9 @@
  ],
  "Vérifie l’orthographe ou essaie le titre original.": [
   "src/ui/search.js"
+ ],
+ "Vérifie que ce code est bien celui affiché sur l’appareil. Il aura accès à tes profils, comme s’il s’était connecté avec ton mot de passe.": [
+  "src/ui/deviceApprove.ts"
  ],
  "Vérifie que les notifications arrivent bien ici.": [
   "src/ui/settings-push.ts"

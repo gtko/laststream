@@ -1,5 +1,6 @@
 import type { ForumStore } from '../forum/store.js';
 import type { AdminStore } from './admin-store.js';
+import type { DeviceLoginStore } from './device-login/store.js';
 import type { MetaStore } from './meta-store.js';
 import type { PushStore } from './push/store.js';
 import type { RecoStore } from './reco/store.js';
@@ -57,6 +58,9 @@ export type PushRepo = AsyncRepo<PushStore>;
 /** Recommandations : signaux récoltés, goût de chaque profil, entrées du classement. */
 export type RecoRepo = AsyncRepo<RecoStore>;
 
+/** Connexion d'un appareil par QR code : demandes en attente de validation par un téléphone connecté. */
+export type DeviceLoginRepo = AsyncRepo<DeviceLoginStore>;
+
 /** Accès aux dépôts, ouverts au premier besoin. */
 export interface UserBackend {
   users(): UserRepo;
@@ -70,6 +74,7 @@ export interface UserBackend {
   forum(): ForumRepo;
   push(): PushRepo;
   reco(): RecoRepo;
+  deviceLogin(): DeviceLoginRepo;
   /** Faux tant qu'aucune base n'existe (Node : fichier absent et jamais ouvert) : rien à lire, et lire n'en créerait pas. Absent = vrai. */
   hasData?(): boolean;
   /** Libère les ressources (fichier fermé). Sans effet pour un Durable Object ; idempotent. */

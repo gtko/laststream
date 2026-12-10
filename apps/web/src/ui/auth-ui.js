@@ -8,6 +8,7 @@ import { checkInviteTicket, normalizeInviteCode, parseInviteCode, withoutInvite 
 import { getBase, isOfficialBase } from '../data/config';
 import { me as readMe, UserApiError } from '../data/userApi';
 import { avatarAttrs } from './avatar-art';
+import { isTvDevice } from './device';
 import { brand } from './fragments';
 import { ICON } from './icons';
 import { openProfileEditor, PROFILE_COLORS as COLORS } from './profile-editor.js';
@@ -102,8 +103,10 @@ async function checkInviteCode(raw) {
   return invite.status;
 }
 
-/** Vue affichée : 'login' (Connexion) ou 'invite' (Rejoindre Laststream). */
+/** Vue affichée : 'login' (Connexion), 'invite' (Rejoindre Laststream) ou 'qr' (connexion avec un téléphone). */
 let mode = 'login';
+/** Sur une TV, la première vue de connexion est le QR code (saisir un mot de passe à la télécommande est pénible). */
+let qrFirst = isTvDevice();
 
 /** Lit le code d'invitation de l'adresse de la page (au démarrage) : la vue « Rejoindre Laststream » s'ouvre alors directement. */
 export function readInviteFromLocation() {
@@ -224,6 +227,7 @@ function loginViewHTML(msg) {
     : '<p class="auth-note" id="auth-new-title">' + tr('Pas encore de compte ? Les comptes se créent sur invitation : demande un lien à un ami déjà inscrit.') + '</p>' +
       '<button type="button" class="btn auth-btn auth-btn-alt" data-auth-mode="invite">' + tr('J’ai un lien d’invitation') + '</button>';
   return headHTML(tr('Connexion'), tr('Retrouve tes profils, ta bibliothèque et ta progression.')) + credentialsFormHTML(false, msg) +
+    '<button type="button" class="btn auth-btn auth-btn-alt" data-auth-mode="qr">' + tr('Se connecter avec mon téléphone') + '</button>' +
     '<div class="auth-sep" aria-hidden="true">' + tr('ou') + '</div>' +
     '<section class="auth-new" aria-labelledby="auth-new-title">' + signup + '</section>';
 }
@@ -238,9 +242,14 @@ function inviteViewHTML(msg) {
     '<button type="button" class="auth-back" data-auth-mode="login">' + BACK_SVG + tr('J’ai déjà un compte') + '</button>';
 }
 
+/** Vue « Connexion avec ton téléphone » : QR code et code court (ui/qrLogin.ts, chargé à la demande). */
+const qrViewHTML = () => headHTML(tr('Connexion avec ton téléphone'), tr('Pas de mot de passe à taper : ton téléphone, déjà connecté à Laststream, connecte cet appareil.')) +
+  '<div data-qrl-host></div><button type="button" class="auth-back" data-auth-mode="login">' + BACK_SVG + tr('Utiliser mon nom d’utilisateur et mon mot de passe') + '</button>';
+
+/** @param {string} [msg] */
 function loginHTML(msg) {
-  const body = mode === 'invite' ? inviteViewHTML(msg) : loginViewHTML(msg);
-  return '<div class="auth-card auth-panel"><div class="auth-brand">' + brand() + '</div>' + body +
+  const body = mode === 'invite' ? inviteViewHTML(msg) : mode === 'qr' ? qrViewHTML() : loginViewHTML(msg);
+  return '<div class="auth-card auth-panel' + (mode === 'qr' ? ' auth-qr' : '') + '"><div class="auth-brand">' + brand() + '</div>' + body +
     (isOfficialBase(getBase()) ? '' : '<p class="auth-note">' + tr('Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.') + '</p>') +
     '</div>';
 }
@@ -248,11 +257,27 @@ function loginHTML(msg) {
 function showLogin(msg) {
   // Billet de parrainage valide : « Ta place est réservée », puis compte, puis bienvenue (referral-join.js).
   if (mode === 'invite' && invite.status === 'valid' && invite.ticket) { showReferral(); return; }
+  if (qrFirst && mode === 'login' && !msg) mode = 'qr';
+  qrFirst = false;
   show(loginHTML(msg));
+  if (mode === 'qr') { mountQr(); return; }
   const u = el().querySelector('input[name="username"]') || el().querySelector('input[name="code"]');
   if (u) u.focus();
   // Lien de l'adresse : vérifié à l'ouverture de la vue (« Vérification du lien… »).
   if (mode === 'invite' && invite.status === 'checking') void validateInvite(invite.code);
+}
+
+/** Monte la connexion par QR code dans la vue ; une fois la session reçue, la suite (profil, abonnement) s'enchaîne. */
+function mountQr() {
+  const host = el().querySelector('[data-qrl-host]');
+  if (!(host instanceof HTMLElement)) return;
+  void import('./qrLogin').then((m) => {
+    // eslint-disable-next-line laststream/no-html-sink -- gabarit fixe (textes traduits)
+    host.innerHTML = m.qrLoginHTML();
+    m.mountQrLogin(host, () => route());
+    const back = el().querySelector('[data-auth-mode="login"]');
+    if (back instanceof HTMLElement) back.focus();
+  }).catch(() => { setMode('login'); showLogin(errorText(new UserApiError(0, 'network'))); });
 }
 
 /** Vérifie le lien ou le code saisi (ou collé), puis réaffiche : compte à créer, ou message si le lien ne vaut rien. */
@@ -273,8 +298,7 @@ function setMode(next) {
 function setBusy(form, on) {
   form.setAttribute('aria-busy', String(on));
   form.querySelectorAll('input').forEach((i) => { i.readOnly = on; });
-  const alt = el().querySelector('.auth-btn-alt');
-  if (alt) alt.disabled = on;
+  el().querySelectorAll('.auth-btn-alt').forEach((alt) => { if (alt instanceof HTMLButtonElement) alt.disabled = on; });
   const btn = form.querySelector('[data-auth-submit]');
   if (!btn) return;
   btn.disabled = on;

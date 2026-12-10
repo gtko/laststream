@@ -370,6 +370,15 @@ export async function signUp(username: string, password: string, bootstrapToken?
 }
 
 /**
+ * Session reçue par la connexion par QR code (validée depuis un téléphone) : enregistrée, puis l'app repart comme au
+ * démarrage (compte lu par /user/me, profil verrouillé éventuel, choix du profil).
+ */
+export async function signInWithDevice(s: { token: string; expiresAt: string }): Promise<AuthStatus> {
+  setSession(s.token, s.expiresAt, '');
+  return initAuth();
+}
+
+/**
  * Session renvoyée par la validation d'une invitation au foyer (`redeemHouseholdInvite`) : enregistrée comme après `signIn`,
  * puis l'app démarre sur le profil invité (session verrouillée). Le pseudo est celui du compte (lu via /user/me) : la réponse
  * de redeem ne le donne pas, et l'identifiant saisi par l'invité est celui du profil.

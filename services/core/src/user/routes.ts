@@ -25,6 +25,7 @@ import {
 import { continueWatching, normalizeProgress } from './progress.js';
 import { assertNotLocked, assertProfileAccess, assertUnlocked, nowIso, profileOf, SESSION_TTL_MS, scopeOf, sessionOf } from './session.js';
 import { registerHouseholdRoutes } from './household-routes.js';
+import { registerDeviceLoginRoutes } from './device-login/routes.js';
 import { registerBetaKeyRoutes } from '../beta/routes.js';
 import { communityEnabled } from '../billing/config.js';
 import { cancelBillingForDeletion, linkPaidSignup, registerBillingUserRoutes, sessionSubscription } from '../billing/routes.js';
@@ -971,7 +972,7 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
     registerSocialRoutes, registerSocialV2Routes, registerSocialV2ProfileRoutes, registerSocialV2MessageRoutes,
     registerSocialV2NoteRoutes, registerSocialV3Routes, registerSocialV2ActivityRoutes, registerSocialEveningRoutes,
     registerForumRoutes, registerDebridLinkRoutes, registerSyncRoutes, registerPickRoutes, registerPushRoutes, registerRecoRoutes,
-    registerHouseholdRoutes, registerBillingUserRoutes, registerBetaKeyRoutes, registerOnboardingRoutes,
+    registerHouseholdRoutes, registerBillingUserRoutes, registerBetaKeyRoutes, registerOnboardingRoutes, registerDeviceLoginRoutes,
   ];
   for (const register of features) register(router, deps, backend);
 
