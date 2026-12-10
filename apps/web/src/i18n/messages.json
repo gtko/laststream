@@ -106,7 +106,7 @@
   "src/ui/socialConvDom.js"
  ],
  ", mais sans ressource « stream »": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  ", modifier": [
   "src/ui/auth-ui.js"
@@ -400,7 +400,7 @@
   "src/ui/referral-join.js"
  ],
  "> **{v}** a écrit :\n{quoted}": [
-  "src/ui/forumMarkdown.js"
+  "src/ui/forumMarkdown.ts"
  ],
  "AAC · audio compressé": [
   "src/sources/badges.ts"
@@ -1178,7 +1178,7 @@
   "src/player/sessionTick.ts",
   "src/player/ui.ts",
   "src/ui/account-delete.js",
-  "src/ui/addonConfig.js",
+  "src/ui/addonConfig.ts",
   "src/ui/admin-dialog.js",
   "src/ui/admin/system.js",
   "src/ui/auth-ui.js",
@@ -1203,9 +1203,9 @@
   "src/ui/socialCard.js",
   "src/ui/socialConvDialog.ts",
   "src/ui/socialProfile.js",
-  "src/ui/socialStatusEditor.js",
+  "src/ui/socialStatusEditor.ts",
   "src/ui/syncTrakt.js",
-  "src/ui/trailerPlay.js"
+  "src/ui/trailerPlay.ts"
  ],
  "Annuler ce billet ? Son lien cessera de fonctionner et le billet redevient libre.": [
   "src/ui/invites.js"
@@ -1365,7 +1365,7 @@
   "src/player/sessionPicture.ts"
  ],
  "Après visionnage": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Après « Reprendre »": [
   "src/ui/homeAdd.ts"
@@ -1441,7 +1441,7 @@
   "src/player/panels.ts",
   "src/remote/phoneView.ts",
   "src/ui/socialProfile.js",
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Aucun abonnement en cours sur ce compte.": [
   "src/ui/subscribe-ui.js"
@@ -2694,7 +2694,7 @@
   "src/player/ui.ts"
  ],
  "Ce n’est pas un lien d’installation : il doit finir par /manifest.json.": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Ce n’est pas ça": [
   "src/player/ui.ts"
@@ -2942,7 +2942,7 @@
   "src/ui/friendNotes.js"
  ],
  "Cette page ne peut pas s’afficher dans l’app : ouvre-la dans le navigateur.": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Cette page n’est pas disponible sur un profil enfant.": [
   "src/ui/friendLibrary.js",
@@ -3436,7 +3436,7 @@
  "Choisir un emoji": [
   "src/player/notesView.ts",
   "src/ui/socialProfile.js",
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Choisir un fichier": [
   "src/ui/settingsThemeEditor.ts"
@@ -3795,7 +3795,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Colle d’abord le lien d’installation.": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Colle le lien que ton ami t’a envoyé pour créer ton compte.": [
   "src/ui/auth-ui.js"
@@ -3842,7 +3842,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Coller": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Commande": [
   "src/ui/admin-palette.js"
@@ -3974,7 +3974,7 @@
   "src/ui/settings.js"
  ],
  "Configuration de {name}": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Configuration enregistrée": [
   "src/ui/settings.js"
@@ -3995,7 +3995,7 @@
   "src/ui/settings-sources.js"
  ],
  "Configurer {name}": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Confirme avec ton mot de passe": [
   "src/ui/admin-dialog.js"
@@ -5431,7 +5431,7 @@
  ],
  "Efface le {v}": [
   "src/ui/socialProfile.js",
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Effacer": [
   "src/remote/phoneView.ts",
@@ -5444,7 +5444,7 @@
   "src/ui/socialProfile.js"
  ],
  "Effacer automatiquement": [
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Effacer la clé": [
   "src/ui/admin/services.js"
@@ -5457,7 +5457,7 @@
   "src/ui/search.js"
  ],
  "Effacer le statut": [
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Elle reste sur cet appareil et sert seulement à lire ta bibliothèque : rien n’est ajouté ni supprimé de ton compte.": [
   "src/ui/settings-media.js"
@@ -5471,7 +5471,7 @@
  "Emojis": [
   "src/ui/socialConvThread.js",
   "src/ui/socialProfile.js",
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Emplacement": [
   "src/ui/downloads.js"
@@ -5661,7 +5661,7 @@
   "src/ui/invites.js"
  ],
  "En savoir plus": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "En streaming": [
   "src/data/calendar.ts"
@@ -5721,7 +5721,7 @@
   "src/ui/watched.js"
  ],
  "Enregistrement impossible : note annulée": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Enregistrement refusé :": [
   "src/ui/settings.js"
@@ -5749,7 +5749,7 @@
   "src/ui/socialCard.js",
   "src/ui/socialConvThread.js",
   "src/ui/socialProfile.js",
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Enregistrer et charger": [
   "src/ui/tv.js"
@@ -7780,7 +7780,7 @@
   "src/ui/foyer-join.js"
  ],
  "J’ai compris, continuer": [
-  "src/ui/addonConfig.js",
+  "src/ui/addonConfig.ts",
   "src/ui/migration.js"
  ],
  "J’ai déjà un accès": [
@@ -7915,7 +7915,7 @@
   "src/ui/migration.js"
  ],
  "La page de configuration est celle de l’addon, pas celle de Laststream. Ne saisis ta clé de débrideur que dans les addons dont tu acceptes qu’ils débrident depuis leurs serveurs.": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "La pile n’a pas pu être préparée.": [
   "src/ui/pickSwipe.js"
@@ -8629,7 +8629,7 @@
   "src/player/externalScreen.ts"
  ],
  "Lecture dans {left} s": [
-  "src/ui/trailerPlay.js"
+  "src/ui/trailerPlay.ts"
  ],
  "Lecture de la bibliothèque…": [
   "src/ui/migration.js"
@@ -9074,7 +9074,7 @@
   "src/ui/settings-media.js"
  ],
  "Lien appliqué : {name}{v}. Enregistre la page pour valider.": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Lien copié": [
   "src/player/externalScreen.ts",
@@ -9109,10 +9109,10 @@
   "src/ui/partypanel.js"
  ],
  "Lien détecté dans le presse-papiers : {link}. Clique « Utiliser ce lien ».": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Lien d’installation": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Lien d’invitation": [
   "src/ui/household.js",
@@ -9162,10 +9162,10 @@
   "src/ui/foyer-join.js"
  ],
  "Lien lu : {link}.": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Lien lu, mais l’addon ne répond pas :": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Lien magnet": [
   "src/mediaServers/directLink.ts"
@@ -10212,7 +10212,7 @@
   "src/ui/admin/system.js"
  ],
  "Modifier ma note ({v} ★)": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Modifier ma réaction {what} à {n}": [
   "src/player/notesView.ts"
@@ -10317,7 +10317,7 @@
  ],
  "Mon statut": [
   "src/ui/socialSidebar.js",
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Mon statut :": [
   "src/ui/socialSidebar.js"
@@ -10629,7 +10629,7 @@
   "src/ui/ficheScore.js"
  ],
  "Note enregistrée : {next}": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Note invalide : 1 à {TEXT_MAX} caractères, ou un seul emoji.": [
   "src/ui/friendNotes.js"
@@ -10645,13 +10645,13 @@
   "src/ui/friendNotes.js"
  ],
  "Note possible une fois le titre vu, ou à moitié": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Note quelques films ou séries, ou marque-les comme vus : ta carte du goût se dessinera ici.": [
   "src/ui/taste.js"
  ],
  "Note retirée": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Note supprimée": [
   "src/ui/friendNotes.js"
@@ -10660,10 +10660,10 @@
   "src/player/notesView.ts"
  ],
  "Noter {title}": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Noter…": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Notes": [
   "src/ui/fiche.js",
@@ -11001,7 +11001,7 @@
   "src/ui/publicTitle.js"
  ],
  "Ouvrir dans le navigateur": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Ouvrir dans {label}": [
   "src/player/externalScreen.ts"
@@ -11079,7 +11079,7 @@
   "src/player/whoView.ts"
  ],
  "Page de {pageHost}. Page vide ? Ouvre-la dans le navigateur.": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Pagination": [
   "src/ui/admin/common.ts"
@@ -11243,7 +11243,7 @@
   "src/karaoke/wordPopover.ts"
  ],
  "Pas de lien d’installation dans le presse-papiers : copie le lien, puis colle-le dans le champ.": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Pas de lien valide : crée un nouveau lien.": [
   "src/ui/household.js"
@@ -11362,7 +11362,7 @@
   "src/ui/settings-media.js"
  ],
  "Pas encore noté": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Pas encore prêt": [
   "src/party/lobbyModel.ts"
@@ -11726,7 +11726,7 @@
   "src/ui/admin/users.js"
  ],
  "Plus tard": [
-  "src/ui/rate.js",
+  "src/ui/rate.ts",
   "src/ui/update-banner.js"
  ],
  "Pluto TV": [
@@ -12287,7 +12287,7 @@
   "src/ui/admin/platform.js"
  ],
  "Quand la page affiche le lien d’installation, copie-le puis colle-le ici. Utilise « Copier le lien », pas « Installer ».": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Quand on aime, on ne compte pas les heures.": [
   "src/data/retro.ts"
@@ -12311,7 +12311,7 @@
   "src/ui/search.js"
  ],
  "Quelqu’un": [
-  "src/ui/forumMarkdown.js",
+  "src/ui/forumMarkdown.ts",
   "src/ui/socialChat.js",
   "src/ui/socialConvList.js",
   "src/ui/socialConvModel.js"
@@ -12749,7 +12749,7 @@
   "src/data/migration/runner.ts"
  ],
  "Regarde au moins la moitié pour pouvoir noter": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Regarde en ce moment": [
   "src/ui/parties.js"
@@ -14694,7 +14694,7 @@
   "src/ui/forum.js"
  ],
  "Spoiler : afficher": [
-  "src/ui/forumMarkdown.js"
+  "src/ui/forumMarkdown.ts"
  ],
  "Spoiler non masqué": [
   "src/ui/forum.js"
@@ -14741,10 +14741,10 @@
   "src/ui/admin/community.ts"
  ],
  "Statut effacé": [
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Statut enregistré": [
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Statut et vitrine": [
   "src/ui/socialProfile.js"
@@ -14753,11 +14753,11 @@
   "src/ui/socialSidebar.js"
  ],
  "Statut non enregistré : {e}": [
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Statut personnalisé": [
   "src/ui/socialProfile.js",
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Statut personnalisé…": [
   "src/ui/socialSidebar.js"
@@ -15335,7 +15335,7 @@
   "src/ui/settings.js"
  ],
  "Ta note": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Ta place est réservée.": [
   "src/ui/referral-join.js"
@@ -16326,7 +16326,7 @@
   "src/ui/migration.js"
  ],
  "Tu as aimé ?": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Tu as atteint le nombre maximal de listes.": [
   "src/ui/shareDialog.js"
@@ -16713,7 +16713,7 @@
   "src/ui/foyer-join.js"
  ],
  "Un addon appelle le débrideur depuis ses propres serveurs, dont les adresses sont celles d’un datacenter. Un débrideur peut suspendre un compte appelé de cette façon. Laststream, lui, appelle le débrideur depuis ton appareil.": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Un ajout ou un retrait d’un côté est repris de l’autre.": [
   "src/ui/syncTrakt.js"
@@ -16778,7 +16778,7 @@
  ],
  "Un mot sur ce que tu fais": [
   "src/ui/socialProfile.js",
-  "src/ui/socialStatusEditor.js"
+  "src/ui/socialStatusEditor.ts"
  ],
  "Un navigateur ne peut pas joindre ta box : la recherche se fait dans les apps Windows et Android.": [
   "src/ui/settingsTv.ts"
@@ -16921,7 +16921,7 @@
   "src/ui/admin/sections.ts"
  ],
  "Utiliser ce lien": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "Utiliser cet avatar": [
   "src/ui/avatar-studio.js"
@@ -17919,7 +17919,7 @@
   "src/ui/settings-sources.js"
  ],
  "https://… ou stremio://…/manifest.json": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "identifiant TMDB invalide": [
   "src/data/lt.ts"
@@ -18060,7 +18060,7 @@
   "src/ui/home.js"
  ],
  "l’addon": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "l’hôte": [
   "src/ui/partylobby.js"
@@ -18505,7 +18505,7 @@
   "src/player/whoView.ts"
  ],
  "vérifie le lien.": [
-  "src/ui/addonConfig.js"
+  "src/ui/addonConfig.ts"
  ],
  "watch parties": [
   "src/ui/admin/pilotage.js"
@@ -18650,7 +18650,7 @@
   "src/ui/invites.js"
  ],
  "{i} étoile": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "{kind} refuse ce lien : vérifie ton compte, puis réessaie.": [
   "src/mediaServers/directLink.ts"
@@ -19846,7 +19846,7 @@
   "src/data/watchedHistory.ts"
  ],
  "étoiles": [
-  "src/ui/rate.js"
+  "src/ui/rate.ts"
  ],
  "Œil de cinéphile": [
   "src/data/retro.ts"

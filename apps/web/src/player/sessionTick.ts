@@ -8,7 +8,7 @@ import { userStore } from '../data/userStore';
 import { addonProgressKey } from './addonRequest';
 import { saveAddonProgress } from '../data/addonUserStore';
 import { IMG } from '../ui/constants.js';
-import { showRatePrompt } from '../ui/rate.js';
+import { showRatePrompt } from '../ui/rate';
 import { state as appState } from '../ui/state.js';
 import { onWatched, watchedPlan } from '../downloads/afterWatch';
 import { autoNextEpisode, nextCardLabels } from './episodes';

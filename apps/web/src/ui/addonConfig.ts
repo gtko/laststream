@@ -8,11 +8,16 @@ import { t } from '../i18n';
 
 const MAX_LINK = 2048;
 
+interface ApplyResult { status?: string; error?: string }
+interface AddonConfigOpts { name?: string; page: string; openOutside: (url: string) => unknown; onApply: (link: string) => Promise<ApplyResult | undefined | void> | ApplyResult | undefined | void }
+const body = () => modalBody as HTMLElement;
+const q = <T extends HTMLElement = HTMLElement>(sel: string): T => body().querySelector(sel) as T;
+
 /**
  * Adresse https d'un lien d'installation Stremio (`stremio://…` ou `http(s)://…` finissant par /manifest.json, query ignorée)
  * si `text` en est un (une seule ligne, 2048 caractères au plus) ; sinon ''.
  */
-export function extractInstallLink(text) {
+export function extractInstallLink(text: unknown): string {
   const raw = String(text || '').trim();
   if (!raw || raw.length > MAX_LINK || /[\r\n]/.test(raw) || !/^(stremio|https?):\/\//i.test(raw)) return '';
   const link = raw.replace(/^stremio:\/\//i, 'https://');
@@ -23,7 +28,7 @@ export function extractInstallLink(text) {
 }
 
 /** Faux si la page n'est pas http(s), ou si elle est en http alors que l'app est servie en https (contenu mixte bloqué). */
-export function canEmbed(pageUrl, pageProtocol = location.protocol) {
+export function canEmbed(pageUrl: unknown, pageProtocol: string = location.protocol): boolean {
   try {
     const u = new URL(String(pageUrl || ''));
     if (u.protocol === 'https:') return true;
@@ -31,7 +36,7 @@ export function canEmbed(pageUrl, pageProtocol = location.protocol) {
   } catch (_) { return false; }
 }
 
-function hostOf(link) {
+function hostOf(link: string): string {
   try { return new URL(link).hostname; } catch (_) { return ''; }
 }
 
@@ -39,7 +44,7 @@ function hostOf(link) {
  * Fenêtre d'avertissement. Rien de tiers n'est chargé avant « J’ai compris, continuer ».
  * `opts` : { name, page, openOutside(url), onApply(link) }.
  */
-export function openAddonConfig(opts, opener) {
+export function openAddonConfig(opts: AddonConfigOpts, opener?: Element | null): void {
   const name = opts.name || t('l’addon');
   openModal(
     '<div class="addon-cfg-pane">' +
@@ -49,13 +54,13 @@ export function openAddonConfig(opts, opener) {
     '<div class="addon-cfg-actions"><button type="button" class="btn btn-ghost" data-acw-cancel>' + t('Annuler') + '</button>' +
     '<button type="button" class="btn" data-acw-go>' + t('J’ai compris, continuer') + '</button></div></div>',
     opener, 'addon-cfg-warn');
-  const cancel = modalBody.querySelector('[data-acw-cancel]');
+  const cancel = q('[data-acw-cancel]');
   cancel.addEventListener('click', () => closeModal());
-  modalBody.querySelector('[data-acw-go]').addEventListener('click', () => showConfigWindow(opts));
+  q('[data-acw-go]').addEventListener('click', () => showConfigWindow(opts));
   cancel.focus();
 }
 
-function showConfigWindow({ name: rawName, page, openOutside, onApply }) {
+function showConfigWindow({ name: rawName, page, openOutside, onApply }: AddonConfigOpts) {
   const name = rawName || t('l’addon');
   let sameOrigin = false;
   try { sameOrigin = new URL(page).origin === location.origin; } catch (_) { sameOrigin = false; }
@@ -76,19 +81,19 @@ function showConfigWindow({ name: rawName, page, openOutside, onApply }) {
     '<button type="button" class="btn btn-sm" data-acw-use>' + t('Utiliser ce lien') + '</button></div>' +
     '<p class="set-hint addon-cfg-status" aria-live="polite"></p></div>',
     undefined, 'addon-cfg');
-  const input = modalBody.querySelector('#acw-link');
-  const status = modalBody.querySelector('.addon-cfg-status');
-  const say = (msg) => { status.textContent = msg; };
+  const input = q<HTMLInputElement>('#acw-link');
+  const status = q('.addon-cfg-status');
+  const say = (msg: string) => { status.textContent = msg; };
   let lastDetected = ''; // lien mémorisé (collé ou détecté) : jamais écrit dans le champ
   const ac = new AbortController();
 
-  modalBody.querySelector('[data-acw-out]').addEventListener('click', () => { void openOutside(page); });
+  q('[data-acw-out]').addEventListener('click', () => { void openOutside(page); });
 
   const readClipboard = async () => {
     try { return navigator.clipboard && navigator.clipboard.readText ? await navigator.clipboard.readText() : ''; } catch (_) { return ''; }
   };
-  const apply = async (link) => {
-    let r;
+  const apply = async (link: string) => {
+    let r: ApplyResult | undefined | void;
     try { r = await onApply(link); } catch (_) { r = { status: 'ko' }; }
     const st = (r && r.status) || 'ok';
     if (st === 'ko') {
@@ -108,7 +113,7 @@ function showConfigWindow({ name: rawName, page, openOutside, onApply }) {
     return apply(link);
   };
 
-  modalBody.querySelector('[data-acw-paste]').addEventListener('click', async () => {
+  q('[data-acw-paste]').addEventListener('click', async () => {
     const link = extractInstallLink(await readClipboard());
     if (!link) {
       say(t('Pas de lien d’installation dans le presse-papiers : copie le lien, puis colle-le dans le champ.'));
@@ -119,15 +124,15 @@ function showConfigWindow({ name: rawName, page, openOutside, onApply }) {
     say(t('Lien lu : {link}.', { link: hostOf(link) }));
     await apply(link);
   });
-  modalBody.querySelector('[data-acw-use]').addEventListener('click', () => { void useField(); });
+  q('[data-acw-use]').addEventListener('click', () => { void useField(); });
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); void useField(); } });
 
   // Détection au retour au premier plan (après une copie), seulement si la lecture est déjà autorisée : aucune invite surprise.
   const onBack = async () => {
-    if (modal.hidden || !input.isConnected) { ac.abort(); return; }
+    if ((modal as HTMLElement).hidden || !input.isConnected) { ac.abort(); return; }
     if (document.visibilityState === 'hidden') return;
     try {
-      const perm = navigator.permissions && navigator.permissions.query ? await navigator.permissions.query({ name: /** @type {any} */ ('clipboard-read') }) : null;
+      const perm = navigator.permissions && navigator.permissions.query ? await navigator.permissions.query({ name: 'clipboard-read' as PermissionName }) : null;
       if (!perm || perm.state !== 'granted') return;
     } catch (_) { return; }
     const link = extractInstallLink(await readClipboard());

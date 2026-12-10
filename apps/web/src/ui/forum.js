@@ -18,7 +18,7 @@ import { teardownFiche } from './fiche.js';
 import { avatarEl, h } from './socialConvDom.js';
 import { openDialog } from './socialConvDialog';
 import { ago, agoText } from './socialFmt.js';
-import { quoteOf, renderMarkdown } from './forumMarkdown.js';
+import { quoteOf, renderMarkdown } from './forumMarkdown';
 import { t as tr, tn, intlLocale } from '../i18n';
 
 /** Accueil en cache le temps de la visite (rôle, catégories) : rafraîchi à chaque ouverture de l'accueil. */

@@ -18,7 +18,7 @@ import {
 } from './socialFmt.js';
 import { inviteToParty, openConversation as openConvHook, openProfileEditor, renderConversationList } from './socialHooks.js';
 import { SI } from './socialIcons';
-import { openStatusEditor } from './socialStatusEditor.js';
+import { openStatusEditor } from './socialStatusEditor';
 import { paintSocialBadges, socialAvailable } from './socialButton';
 import { esc } from './util';
 import { t as tr } from '../i18n';

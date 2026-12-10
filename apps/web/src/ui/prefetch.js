@@ -12,7 +12,7 @@
 import { detailEl } from './dom.js';
 import { fetchFull } from './ficheModel.js';
 import { state } from './state.js';
-import { warmTint } from './tint.js';
+import { warmTint } from './tint';
 
 const HOVER_MS = 180;
 const FOCUS_MS = 350;

@@ -18,15 +18,16 @@ import { state } from './state.js';
 
 const root = document.documentElement;
 /** clé du titre → teinte calculée (null : pas de teinte possible), ou promesse en cours. */
-const cache = new Map();
+type Tone = [number, number, number];
+const cache = new Map<string, Tone | null | Promise<Tone | null>>();
 
 /** Miniature TMDB de 92 px de la même image (n'importe quelle taille d'origine). Autre hôte : null. */
-export function thumbOf(url) {
+export function thumbOf(url: string | null | undefined): string | null {
   if (!url || !/^https:\/\/image\.tmdb\.org\/t\/p\/[^/]+\//.test(url)) return null;
   return url.replace(/(\/t\/p\/)[^/]+\//, '$1w92/');
 }
 
-function rgbToHsl(r, g, b) {
+function rgbToHsl(r: number, g: number, b: number): Tone {
   r /= 255; g /= 255; b /= 255;
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
@@ -42,7 +43,7 @@ function rgbToHsl(r, g, b) {
  * Teinte dominante d'une image en pixels RGBA : moyenne pondérée par la saturation (couleurs vives) et par l'éloignement
  * du noir et du blanc (les bandes sombres et les ciels brûlés ne comptent presque pas). Renvoie [h, s, l] ou null.
  */
-export function dominant(data) {
+export function dominant(data: ArrayLike<number>): Tone | null {
   let r = 0; let g = 0; let b = 0; let w = 0; let sTot = 0; let n = 0;
   for (let i = 0; i < data.length; i += 4) {
     if (data[i + 3] < 128) continue;
@@ -57,10 +58,10 @@ export function dominant(data) {
   return [h, Math.min(s, (sTot / n) * 1.6), l];
 }
 
-const hsl = (h, s, l, a = 1) => 'hsl(' + Math.round(h) + ' ' + Math.round(s * 100) + '% ' + Math.round(l * 100) + '%' + (a < 1 ? ' / ' + a : '') + ')';
+const hsl = (h: number, s: number, l: number, a = 1): string => 'hsl(' + Math.round(h) + ' ' + Math.round(s * 100) + '% ' + Math.round(l * 100) + '%' + (a < 1 ? ' / ' + a : '') + ')';
 
 /** Couleurs de l'interface pour une teinte [h, s, l]. */
-export function paletteOf(tone) {
+export function paletteOf(tone: readonly number[]): { bg: string; glow: string } {
   const [h, s] = tone;
   return {
     bg: hsl(h, Math.min(0.42, s * 0.6), 0.075),
@@ -68,7 +69,7 @@ export function paletteOf(tone) {
   };
 }
 
-function load(url) {
+function load(url: string): Promise<Tone | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -89,8 +90,8 @@ function load(url) {
 }
 
 /** Teinte d'un titre (mise en cache) ; `url` : image de fond si on la connaît mieux que le catalogue. */
-export function toneOf(key, url) {
-  if (cache.has(key)) return Promise.resolve(cache.get(key));
+export function toneOf(key: string, url?: string): Promise<Tone | null> {
+  if (cache.has(key)) return Promise.resolve(cache.get(key) as Tone | null);
   const it = state.byKey.get(key);
   const thumb = thumbOf(url || (it && it.backdrop) || '');
   if (!thumb) return Promise.resolve(null);
@@ -100,11 +101,11 @@ export function toneOf(key, url) {
 }
 
 /** Calcul anticipé (survol d'une affiche) : la fiche trouvera la couleur prête. */
-export function warmTint(key) { void toneOf(key); }
+export function warmTint(key: string): void { void toneOf(key); }
 
 let shown = '';
 /** Applique la teinte d'un titre (ou retire toute teinte avec ''). La dernière demande gagne. */
-function show(key, url) {
+function show(key: string, url?: string) {
   if (key === shown) return;
   shown = key;
   // Ambiance claire : la teinte (fond sombre teinté) n'a pas de sens, on garde le fond du thème.
@@ -127,13 +128,13 @@ function clear() {
 /** Titre à l'écran : fiche ouverte, sinon diapositive courante de l'accueil, sinon aucun. */
 function sync() {
   if (state.inDetail) {
-    const fiche = detailEl.querySelector('.fiche:not(.f-error)');
+    const fiche = (detailEl as HTMLElement).querySelector('.fiche:not(.f-error)');
     if (!fiche || state.kind !== 'fiche' || !state.ficheKey) { show(''); return; }
-    const img = /** @type {HTMLImageElement | null} */ (fiche.querySelector('.f-bg > img'));
+    const img = fiche.querySelector<HTMLImageElement>('.f-bg > img');
     show(state.ficheKey, img ? img.currentSrc || img.src : '');
     return;
   }
-  const slide = /** @type {HTMLElement | null} */ (app.querySelector('.hero-slide.is-current[data-slide-key]'));
+  const slide = (app as HTMLElement).querySelector<HTMLElement>('.hero-slide.is-current[data-slide-key]');
   show(slide ? slide.dataset.slideKey || '' : '');
 }
 
@@ -150,7 +151,7 @@ if (supported && detailEl && app) {
   new MutationObserver(later).observe(detailEl, { childList: true });
   new MutationObserver((records) => {
     for (const r of records) {
-      const t = /** @type {Element} */ (r.target);
+      const t = r.target as Element;
       if (r.type === 'childList' || (t.classList && t.classList.contains('hero-slide'))) { later(); return; }
     }
   }).observe(app, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
