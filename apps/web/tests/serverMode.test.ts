@@ -9,7 +9,7 @@ vi.mock('@capacitor/core', async (importOriginal) => {
 import { DEFAULT_BASE, getSettings, PUBLIC_BASE, reloadSettings, saveSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { reconcileConfig } from '../src/data/configSync';
 import { effectiveBase, isLocalHttpBase, prepareServer, setDevLocalProbe, setRelaunch, setServedOrigin, switchServer, type ServerContext } from '../src/data/serverMode';
-import { ensureServerSetup } from '../src/ui/server-setup.js';
+import { ensureServerSetup } from '../src/ui/server-setup';
 
 const LAN = 'http://192.168.1.20:7000';
 const NAS = 'https://nas.example.com';

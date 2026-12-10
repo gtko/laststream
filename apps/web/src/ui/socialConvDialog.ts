@@ -5,12 +5,12 @@ import { t } from '../i18n';
 
 let seq = 0;
 
-/**
- * @param {{ title: string, confirmLabel: string, build: (body: HTMLElement, ctl: { setValid(v: boolean): void, setError(msg: string): void }) => void,
- *   onConfirm: () => Promise<unknown>, opener?: Element | null }} o
- * @returns {{ close(): void, el: HTMLElement }}
- */
-export function openDialog(o) {
+/** Contrôle donné à `build` : bouton de confirmation actif ou non, message d'erreur. */
+interface DialogCtl { setValid(v: boolean): void; setError(msg: string): void }
+/** Options de la boîte de dialogue. */
+interface DialogOpts { title: string; confirmLabel: string; build(body: HTMLElement, ctl: DialogCtl): void; onConfirm(): Promise<unknown>; opener?: HTMLElement | null }
+
+export function openDialog(o: DialogOpts): { close(): void; el: HTMLElement } {
   const id = 'cvd-' + ++seq;
   const veil = h('div', 'cvd-veil');
   const box = h('div', 'cvd', null, { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': id });
@@ -29,9 +29,9 @@ export function openDialog(o) {
   let busy = false;
   let valid = false;
   const refresh = () => { ok.disabled = busy || !valid; };
-  const ctl = {
-    setValid(v) { valid = !!v; refresh(); },
-    setError(msg) { err.textContent = msg || ''; },
+  const ctl: DialogCtl = {
+    setValid(v: boolean) { valid = !!v; refresh(); },
+    setError(msg: string) { err.textContent = msg || ''; },
   };
   function close() {
     veil.remove();
@@ -49,26 +49,26 @@ export function openDialog(o) {
     } catch (e) {
       busy = false;
       refresh();
-      ctl.setError(e && e.message ? e.message : t('Impossible pour le moment.'));
+      ctl.setError(e && (e as Error).message ? (e as Error).message : t('Impossible pour le moment.'));
     }
   }
-  function onKey(e) {
+  function onKey(e: KeyboardEvent) {
     if (!veil.isConnected) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
       close();
     } else if (e.key === 'Tab') {
-      const f = Array.from(box.querySelectorAll('button, input, textarea, select, [tabindex]')).filter((x) => !x.disabled && x.tabIndex >= 0);
+      const f = Array.from(box.querySelectorAll('button, input, textarea, select, [tabindex]') as NodeListOf<HTMLButtonElement>).filter((x) => !x.disabled && x.tabIndex >= 0);
       if (!f.length) return;
-      const first = f[0];
-      const last = f[f.length - 1];
+      const first = f[0] as HTMLElement;
+      const last = f[f.length - 1] as HTMLElement;
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   }
   document.addEventListener('keydown', onKey, true);
-  veil.addEventListener('mousedown', (e) => { if (e.target === veil) close(); });
+  veil.addEventListener('mousedown', (e: Event) => { if (e.target === veil) close(); });
   cancel.addEventListener('click', close);
   ok.addEventListener('click', () => { void confirm(); });
   o.build(body, ctl);

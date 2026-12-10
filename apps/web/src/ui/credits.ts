@@ -25,22 +25,22 @@ const METADATA_CREDITS = '<p class="av-credits">' + t('Identifiants et fiches d�
 /** Lien discret « Crédits » des pieds de page ; le clic est géré globalement (data-credits). */
 export const creditsLinkHTML = () => '<button type="button" class="cr-link" data-credits>' + t('Crédits') + '</button>';
 
-let current = null;
+let current: { close(): void } | null = null;
 
 /** Ouvre la modale « Crédits » ; le focus revient à `opener` (ou à l'élément actif) à la fermeture. */
-function openCredits(opener) {
+function openCredits(opener: Element | null) {
   if (current) { current.close(); return; }
-  const back = opener || document.activeElement;
+  const back = (opener || document.activeElement) as HTMLElement | null;
   const el = document.createElement('div');
   el.className = 'cr-layer';
-  el.innerHTML = '<div class="cr-scrim" data-cr-close></div>' +
+  el.innerHTML = '<div class="cr-scrim" data-cr-close></div>' + // eslint-disable-line laststream/no-html-sink -- gabarit fixe, crédits passés par esc()
     '<section class="cr-sheet" role="dialog" aria-modal="true" aria-labelledby="cr-title" tabindex="-1">' +
     '<header class="cr-head"><h2 id="cr-title">' + t('Crédits') + '</h2><button type="button" class="cr-x" data-cr-close aria-label="' + t('Fermer') + '">' + ICON.close + '</button></header>' +
     '<div class="cr-body"><p class="cr-lead">' + t('Les avatars illustrés sont l’œuvre de leurs auteurs, utilisés selon leurs licences.') + '</p>' + METADATA_CREDITS + creditsHTML() + '</div></section>';
   document.body.appendChild(el);
   const addedModal = !document.body.classList.contains('modal-open');
   if (addedModal) document.body.classList.add('modal-open');
-  const sheet = el.querySelector('.cr-sheet');
+  const sheet = el.querySelector('.cr-sheet') as HTMLElement;
   const api = {
     close() {
       if (current !== api) return;
@@ -55,9 +55,9 @@ function openCredits(opener) {
   el.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); api.close(); return; }
     if (e.key !== 'Tab') return;
-    const items = Array.from(sheet.querySelectorAll(FOCUSABLE));
-    const first = items[0];
-    const last = items[items.length - 1];
+    const items = Array.from(sheet.querySelectorAll<HTMLElement>(FOCUSABLE));
+    const first = items[0] as HTMLElement;
+    const last = items[items.length - 1] as HTMLElement;
     if (!items.length || !sheet.contains(document.activeElement)) { e.preventDefault(); (first || sheet).focus(); }
     else if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet)) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }

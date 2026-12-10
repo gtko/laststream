@@ -3,7 +3,7 @@
  * sa fonction de nettoyage (abonnement au store, minuteur). Tout texte passe par textContent. */
 import * as store from '../data/socialStore';
 import { openConversation } from './socialHooks.js';
-import { openDialog } from './socialConvDialog.js';
+import { openDialog } from './socialConvDialog';
 import { SVG, avatarEl, h, iconBtn } from './socialConvDom.js';
 import {
   GROUP_MEMBERS_MAX, GROUP_MEMBERS_MIN, GROUP_NAME_MAX, convInfo, dmConv, fold, getActiveConv, listTime, onActiveConv, personName, pollShare,

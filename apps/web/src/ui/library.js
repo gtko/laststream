@@ -10,7 +10,7 @@ import { ICON } from './icons';
 import { row } from './fragments.js';
 import { keepRowState } from './rows.js';
 import { state } from './state.js';
-import { fillMissingPosters } from './posters.js';
+import { fillMissingPosters } from './posters';
 import { posterCard } from './tiles.js';
 import { t as tr } from '../i18n';
 

@@ -12,7 +12,7 @@ import { GENRE_FR, IMG } from './constants.js';
 import { detailEl } from './dom.js';
 import { ficheHeroShell, ficheSkeleton, teardownFiche } from './fiche.js';
 import { STATUS_FR } from './ficheModel.js';
-import { followBtn } from './follows.js';
+import { followBtn } from './follows';
 import { svcError, topBar } from './fragments.js';
 import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';

@@ -22,7 +22,7 @@ describe('anti-multi-clic (ODY-237)', () => {
     document.body.innerHTML = '<button type="button" data-follow="movie:1">Suivre</button>';
     const { resetBusy } = await import('../src/ui/busy.js');
     resetBusy();
-    await import('../src/ui/follows.js');
+    await import('../src/ui/follows');
   });
   afterEach(() => { vi.useRealTimers(); });
 

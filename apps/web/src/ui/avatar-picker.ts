@@ -3,9 +3,9 @@
  * d'avatars, onglet « Illustrés » > « Générés ». Déplacé ici pour que le studio et l'éditeur ne dépendent pas
  * l'un de l'autre (pas d'import circulaire avec auth-ui.js).
  */
-import { AVATAR_TABS, HERO_FAMILIES, parseAvatar, parseColAvatar, parseHero, randomSeed, tabTiles } from '../data/avatars';
+import { AVATAR_TABS, HERO_FAMILIES, parseAvatar, parseColAvatar, parseHero, randomSeed, tabTiles, type AvatarTab, type HeroFamily } from '../data/avatars';
 import { avatarAttrs } from './avatar-art.js';
-import { creditsHTML } from './credits.js';
+import { creditsHTML } from './credits';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';
 
@@ -27,7 +27,7 @@ export function avatarPickerHTML() {
  * Sélecteur d'avatars du formulaire : onglets par famille, recherche / au hasard, grille paginée (rendu à la demande).
  * `onPick(avatar)` est appelé à chaque choix (vignette ou « Initiale »).
  */
-export function avatarPicker(node, cur, onPick = () => {}) {
+export function avatarPicker(node: HTMLElement, cur: { avatar?: string | null; isKid?: boolean }, onPick: (avatar: string | null) => void = () => {}) {
   const PAGE = 48;
   const parsed = parseAvatar(cur.avatar);
   const hero = parseHero(cur.avatar);
@@ -35,46 +35,47 @@ export function avatarPicker(node, cur, onPick = () => {}) {
   // tant que l'utilisateur ne choisit pas autre chose, pour qu'un enregistrement ne l'efface pas.
   const col = parseColAvatar(cur.avatar);
   const valid = !!(parsed || hero || col);
-  const state = { avatar: valid ? cur.avatar : null, tab: hero ? 'heroes' : parsed ? parsed.style.family : cur.isKid ? 'enfants' : 'heroes', sub: hero ? hero.family : 'heros', word: '', shown: PAGE, touched: valid };
-  const grid = node.querySelector('[data-av-grid]');
-  const more = node.querySelector('[data-av-more]');
+  const state: { avatar: string | null | undefined; tab: AvatarTab; sub: HeroFamily; word: string; shown: number; touched: boolean } = { avatar: valid ? cur.avatar : null, tab: hero ? 'heroes' : parsed ? parsed.style.family : cur.isKid ? 'enfants' : 'heroes', sub: hero ? hero.family : 'heros', word: '', shown: PAGE, touched: valid };
+  const grid = node.querySelector('[data-av-grid]') as HTMLElement;
+  const more = node.querySelector('[data-av-more]') as HTMLElement;
   const render = () => {
     const tiles = tabTiles(state.tab, state.word, state.sub);
-    grid.innerHTML = tiles.slice(0, state.shown).map((t) =>
+    grid.innerHTML = tiles.slice(0, state.shown).map((t) => // eslint-disable-line laststream/no-html-sink -- valeurs passées par esc() et avatarAttrs()
       '<button type="button" class="av-tile"' + avatarAttrs(t.value, '#94a3b8') + ' data-av-pick="' + esc(t.value) + '" aria-pressed="' + (state.avatar === t.value) + '" aria-label="' + esc(t.style.label + ', ' + t.seed) + '"></button>').join('');
     more.hidden = state.shown >= tiles.length;
-    node.querySelectorAll('[data-av-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.avTab === state.tab)));
-    node.querySelectorAll('[data-av-sub]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.avSub === state.sub)));
-    node.querySelector('[data-av-subs]').hidden = state.tab !== 'heroes';
+    node.querySelectorAll<HTMLElement>('[data-av-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.avTab === state.tab)));
+    node.querySelectorAll<HTMLElement>('[data-av-sub]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.avSub === state.sub)));
+    (node.querySelector('[data-av-subs]') as HTMLElement).hidden = state.tab !== 'heroes';
   };
   node.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
-    const tab = t.closest('[data-av-tab]');
-    if (tab) { state.tab = tab.dataset.avTab; state.shown = PAGE; state.touched = true; render(); return; }
-    const sub = t.closest('[data-av-sub]');
-    if (sub) { state.sub = sub.dataset.avSub; state.shown = PAGE; render(); return; }
-    const pick = t.closest('[data-av-pick]');
-    if (pick) { state.avatar = pick.dataset.avPick; render(); onPick(state.avatar); return; }
+    const tab = t.closest<HTMLElement>('[data-av-tab]');
+    if (tab) { state.tab = tab.dataset.avTab as AvatarTab; state.shown = PAGE; state.touched = true; render(); return; }
+    const sub = t.closest<HTMLElement>('[data-av-sub]');
+    if (sub) { state.sub = sub.dataset.avSub as HeroFamily; state.shown = PAGE; render(); return; }
+    const pick = t.closest<HTMLElement>('[data-av-pick]');
+    if (pick) { state.avatar = pick.dataset.avPick; render(); onPick(state.avatar as string); return; }
     if (t.closest('[data-av-none]')) { state.avatar = null; render(); onPick(null); return; }
     if (t.closest('[data-av-more]')) { state.shown += PAGE; render(); return; }
     if (t.closest('[data-av-random]')) {
       state.word = randomSeed();
-      node.querySelector('input[name="avsearch"]').value = state.word;
+      (node.querySelector('input[name="avsearch"]') as HTMLInputElement).value = state.word;
       state.shown = PAGE;
       render();
     }
   });
-  node.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.name === 'avsearch') e.preventDefault(); });
+  node.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target as HTMLInputElement).name === 'avsearch') e.preventDefault(); });
   node.addEventListener('input', (e) => {
-    if (e.target.name !== 'avsearch') return;
-    state.word = e.target.value;
+    const input = e.target as HTMLInputElement;
+    if (input.name !== 'avsearch') return;
+    state.word = input.value;
     state.shown = PAGE;
     render();
   });
   render();
   return {
     value: () => state.avatar,
-    kidChanged: (isKid) => { if (!state.touched) { state.tab = isKid ? 'enfants' : 'heroes'; state.shown = PAGE; render(); } },
+    kidChanged: (isKid: boolean) => { if (!state.touched) { state.tab = isKid ? 'enfants' : 'heroes'; state.shown = PAGE; render(); } },
   };
 }

@@ -1,6 +1,6 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { stopInfinite } from './infinite.js';
-import { followBtn } from './follows.js';
+import { followBtn } from './follows';
 import { ficheRateHTML } from './rate.js';
 import { userStore } from '../data/userStore';
 import { isKidProfile, isServerMode, kidMaxAge } from '../data/auth';

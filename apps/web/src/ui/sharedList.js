@@ -8,7 +8,7 @@ import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { state } from './state.js';
 import { avatarEl, h, posterSrc } from './socialConvDom.js';
-import { openDialog } from './socialConvDialog.js';
+import { openDialog } from './socialConvDialog';
 import { dayLabel } from './socialConvModel.js';
 import * as M from './shareModel.js';
 import { t as tr } from '../i18n';

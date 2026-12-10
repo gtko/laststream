@@ -10,7 +10,7 @@ import { tmdb } from '../data/lt';
 import { registerSocialHook, inviteToParty } from './socialHooks.js';
 import { socialAvailable } from './socialButton';
 import { avatarEl, h, iconBtn, posterSrc, SVG } from './socialConvDom.js';
-import { openDialog } from './socialConvDialog.js';
+import { openDialog } from './socialConvDialog';
 import { MOBILE_MAX } from './socialConvModel.js';
 import { sendErrorMessage } from './socialChat.js';
 import { qrSvg } from './qrcode.js';

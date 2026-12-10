@@ -26,7 +26,7 @@ import { ICON } from './icons';
 import { renderLater, renderLibrary } from './library.js';
 import { keepRowState } from './rows.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
-import { creditsLinkHTML } from './credits.js';
+import { creditsLinkHTML } from './credits';
 import { renderFeatured, renderHomeCollections } from './collections.js';
 import { renderServices } from './services.js';
 import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav.js';

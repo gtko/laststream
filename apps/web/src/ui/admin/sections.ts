@@ -1,6 +1,6 @@
 /* Registre des sections de la console d'administration : groupes, puis entrées (id, groupe, libellé, icône, rendu, liaison,
  * chargement). Chaque espace a son fichier ; une section se rajoute dans la liste de son espace, sans toucher au shell. */
-import { communitySections } from './community.js';
+import { communitySections } from './community';
 import { pilotageSections } from './pilotage.js';
 import { platformSections } from './platform.js';
 import { servicesSections } from './services.js';

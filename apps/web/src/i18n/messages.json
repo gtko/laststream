@@ -1,6 +1,6 @@
 {
  "(MIT), en local sur ton appareil.": [
-  "src/ui/credits.js"
+  "src/ui/credits.ts"
  ],
  "(aucune source)": [
   "src/ui/downloadBtn.js"
@@ -342,7 +342,7 @@
   "src/ui/tvPanels.js"
  ],
  "<em>Message indisponible</em>": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "<i>Programme non communiqué</i>": [
   "src/ui/tvPanels.js"
@@ -523,7 +523,7 @@
  "Action": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/admin/system.js",
   "src/ui/admin/users.js",
   "src/ui/constants.js",
@@ -666,7 +666,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Actualiser": [
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/admin/pilotage.js",
   "src/ui/admin/platform.js",
   "src/ui/admin/system.js",
@@ -745,7 +745,7 @@
   "src/ui/settings.js"
  ],
  "Adresse du serveur": [
-  "src/ui/server-setup.js",
+  "src/ui/server-setup.ts",
   "src/ui/settings-media.js",
   "src/ui/settings.js"
  ],
@@ -1114,7 +1114,7 @@
   "src/ui/services.js"
  ],
  "Animation et programmes jeunesse, hors animés.": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Animaux": [
   "src/data/rows.ts"
@@ -1129,7 +1129,7 @@
   "src/player/sessionPicture.ts"
  ],
  "Animés": [
-  "src/ui/settings-langrules.js",
+  "src/ui/settings-langrules.ts",
   "src/ui/settings-sources.js"
  ],
  "Animés jeunesse": [
@@ -1201,7 +1201,7 @@
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.js",
-  "src/ui/socialConvDialog.js",
+  "src/ui/socialConvDialog.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.js",
   "src/ui/syncTrakt.js",
@@ -1214,7 +1214,7 @@
   "src/ui/eveningCard.js"
  ],
  "Annuler cette soirée ?": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "Annuler la demande à {r}": [
   "src/ui/socialSidebar.js"
@@ -1223,7 +1223,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Annuler la soirée": [
-  "src/ui/eveningActions.js",
+  "src/ui/eveningActions.ts",
   "src/ui/eveningCard.js"
  ],
  "Annuler le billet": [
@@ -1384,11 +1384,11 @@
   "src/remote/phoneView.ts"
  ],
  "Arrêter la série": [
-  "src/ui/eveningActions.js",
+  "src/ui/eveningActions.ts",
   "src/ui/eveningCard.js"
  ],
  "Arrêter la série ?": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "Arrêter là": [
   "src/player/ui.ts"
@@ -1426,7 +1426,7 @@
   "src/data/rows.ts"
  ],
  "Au hasard": [
-  "src/ui/avatar-picker.js"
+  "src/ui/avatar-picker.ts"
  ],
  "Au moins": [
   "src/ui/search.js"
@@ -1620,7 +1620,7 @@
   "src/ui/friendLibrary.js"
  ],
  "Aucun salon actif.": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Aucun salon en {v} pour le moment": [
   "src/ui/parties.js"
@@ -1636,7 +1636,7 @@
   "src/mediaServers/jellyfin.ts"
  ],
  "Aucun signalement dans cette liste.": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Aucun sous-titre lisible pour ce titre : la recherche dans les dialogues n’est pas possible.": [
   "src/player/sessionDialog.ts"
@@ -1669,7 +1669,7 @@
   "src/ui/sharedList.js"
  ],
  "Aucun titre retenu pour l’instant.": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Aucun titre trouvé.": [
   "src/ui/socialProfile.js"
@@ -1967,7 +1967,7 @@
   "src/player/notesView.ts"
  ],
  "Auteur suspendu": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Auto": [
   "src/data/tvBox.ts",
@@ -2078,7 +2078,7 @@
   "src/data/avatars.ts"
  ],
  "Avatar": [
-  "src/ui/avatar-picker.js",
+  "src/ui/avatar-picker.ts",
   "src/ui/avatar-studio.js",
   "src/ui/partyjoin.js",
   "src/ui/profile-editor.js",
@@ -2089,13 +2089,13 @@
  ],
  "Avatars": [
   "src/ui/admin/platform.js",
-  "src/ui/avatar-picker.js"
+  "src/ui/avatar-picker.ts"
  ],
  "Avatars générés avec": [
-  "src/ui/credits.js"
+  "src/ui/credits.ts"
  ],
  "Avatars « Héros » : dessins originaux laststream, générés en local.": [
-  "src/ui/credits.js"
+  "src/ui/credits.ts"
  ],
  "Avec": [
   "src/ui/fiche.js",
@@ -2383,7 +2383,7 @@
   "src/data/avatars.ts"
  ],
  "CC BY-SA 4.0": [
-  "src/ui/credits.js"
+  "src/ui/credits.ts"
  ],
  "CC0 1.0 (domaine public)": [
   "src/data/avatars.ts"
@@ -2985,7 +2985,7 @@
   "src/ui/eveningsPane.js"
  ],
  "Cette soirée seulement": [
-  "src/ui/eveningActions.js",
+  "src/ui/eveningActions.ts",
   "src/ui/eveningForm.js"
  ],
  "Cette source (torrent ou lien protégé) ne peut pas être envoyée aux invités par lien : choisis une source débridée ou un lien direct.": [
@@ -3050,7 +3050,7 @@
   "src/ui/pickSwipe.js"
  ],
  "Change la langue ou les sous-titres pendant un épisode : les épisodes suivants les reprennent, sur tous tes appareils.": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Changement de source…": [
   "src/player/sessionActions.ts",
@@ -3364,7 +3364,7 @@
   "src/ui/eveningForm.js"
  ],
  "Chercher un avatar à partir d’un mot": [
-  "src/ui/avatar-picker.js"
+  "src/ui/avatar-picker.ts"
  ],
  "Chercher un film ou une série": [
   "src/ui/partyCreate.js",
@@ -4047,7 +4047,7 @@
   "src/ui/sharedList.js"
  ],
  "Connecter": [
-  "src/ui/server-setup.js"
+  "src/ui/server-setup.ts"
  ],
  "Connecter Kodi": [
   "src/ui/settings-media.js"
@@ -4056,7 +4056,7 @@
   "src/ui/settings-media.js"
  ],
  "Connecter mon serveur Laststream": [
-  "src/ui/server-setup.js"
+  "src/ui/server-setup.ts"
  ],
  "Connecter {kind}": [
   "src/ui/settings-media.js"
@@ -4087,14 +4087,14 @@
   "src/ui/partypanel.js"
  ],
  "Connexion au serveur Laststream…": [
-  "src/ui/server-setup.js"
+  "src/ui/server-setup.ts"
  ],
  "Connexion avec ton compte Plex, sans saisir ton mot de passe ici.": [
   "src/ui/sourceCatalog.js"
  ],
  "Connexion en cours…": [
   "src/ui/auth-ui.js",
-  "src/ui/server-setup.js",
+  "src/ui/server-setup.ts",
   "src/ui/settings.js"
  ],
  "Connexion impossible.": [
@@ -4411,10 +4411,10 @@
   "src/ui/settings.js"
  ],
  "Crédits": [
-  "src/ui/credits.js"
+  "src/ui/credits.ts"
  ],
  "Crédits des illustrations": [
-  "src/ui/avatar-picker.js"
+  "src/ui/avatar-picker.ts"
  ],
  "Crée ton accès": [
   "src/ui/foyer-join.js"
@@ -4820,7 +4820,7 @@
   "src/data/kid.ts",
   "src/data/rows.ts",
   "src/ui/kids.js",
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Deutsch": [
   "src/data/prefs.ts"
@@ -4985,7 +4985,7 @@
  "Documentaires": [
   "src/data/rows.ts",
   "src/data/tvChannelList.ts",
-  "src/ui/settings-langrules.js",
+  "src/ui/settings-langrules.ts",
   "src/ui/shows.js",
   "src/ui/topnav.js",
   "src/ui/tv.js"
@@ -5090,7 +5090,7 @@
   "src/remote/phoneView.ts"
  ],
  "Du plus fort au plus faible : la langue retenue pour une série, puis la règle de son genre, puis les réglages ci-dessus.": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Du thème": [
   "src/data/theme.ts"
@@ -5717,7 +5717,7 @@
   "src/ui/deviceSave.js"
  ],
  "Enregistrement impossible : modification annulée": [
-  "src/ui/follows.js",
+  "src/ui/follows.ts",
   "src/ui/watched.js"
  ],
  "Enregistrement impossible : note annulée": [
@@ -6124,7 +6124,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Familles d’avatars": [
-  "src/ui/avatar-picker.js"
+  "src/ui/avatar-picker.ts"
  ],
  "Fan de {genre}": [
   "src/data/retro.ts"
@@ -6172,10 +6172,10 @@
   "src/player/whoView.ts",
   "src/remote/phoneView.ts",
   "src/ui/admin-dialog.js",
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/auth-ui.js",
   "src/ui/avatar-studio.js",
-  "src/ui/credits.js",
+  "src/ui/credits.ts",
   "src/ui/downloadBtn.js",
   "src/ui/feedback.js",
   "src/ui/household.js",
@@ -6218,7 +6218,7 @@
   "src/ui/partypanel.js"
  ],
  "Fermer le salon": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Fermer le salon d’attente pour tout le monde ?": [
   "src/ui/partylobby.js"
@@ -6637,7 +6637,7 @@
   "src/ui/scenes.ts"
  ],
  "Garder": [
-  "src/ui/eveningActions.js",
+  "src/ui/eveningActions.ts",
   "src/ui/pickSwipe.js",
   "src/ui/socialProfile.js"
  ],
@@ -6932,7 +6932,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Hôte": [
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/admin/platform.js",
   "src/ui/partypanel.js"
  ],
@@ -6983,7 +6983,7 @@
   "src/ui/migration.js"
  ],
  "Identifiants et fiches d’émissions :": [
-  "src/ui/credits.js"
+  "src/ui/credits.ts"
  ],
  "Identifiants refusés par Stremio : rien n’a été ajouté. Vérifie l’e-mail et le mot de passe.": [
   "src/ui/auth-ui.js"
@@ -7003,7 +7003,7 @@
   "src/ui/feedback.js"
  ],
  "Ignorer": [
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/channels/homeRows.js"
  ],
  "Ignoré": [
@@ -7011,7 +7011,7 @@
   "src/ui/migrationReport.ts"
  ],
  "Ignorés": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Il en reste {n}.": [
   "src/ui/shareModel.js"
@@ -7287,7 +7287,7 @@
   "src/downloads/viewModel.ts"
  ],
  "Impossible pour le moment.": [
-  "src/ui/socialConvDialog.js"
+  "src/ui/socialConvDialog.ts"
  ],
  "Inactifs 30 j": [
   "src/ui/admin/users.js"
@@ -7389,7 +7389,7 @@
   "index.html"
  ],
  "Initiale": [
-  "src/ui/avatar-picker.js",
+  "src/ui/avatar-picker.ts",
   "src/ui/avatar-studio.js",
   "src/ui/socialProfile.js"
  ],
@@ -8116,7 +8116,7 @@
   "src/ui/settings-downloads.js"
  ],
  "Langue retenue par série": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Langue vérifiée dans le fichier": [
   "src/sources/picker.ts"
@@ -8131,7 +8131,7 @@
   "src/ui/settings.js"
  ],
  "Langues retenues oubliées": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Laststream": [
   "index.html"
@@ -8155,7 +8155,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Laststream utilise le serveur Laststream par défaut. Pour ton propre lastAddon, saisis son adresse : sur le réseau local (par exemple <b>http://192.168.1.20:7000</b>), le téléphone et le PC doivent être sur le même Wi-Fi.": [
-  "src/ui/server-setup.js"
+  "src/ui/server-setup.ts"
  ],
  "Laststream, accueil": [
   "src/ui/fragments.js"
@@ -8216,7 +8216,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Le compte créé avec cette clé reste valide.": [
   "src/ui/admin/system.js"
@@ -8352,7 +8352,7 @@
   "src/ui/admin/system.js"
  ],
  "Le message signalé sera retiré du salon pour tous les participants.": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Le moment où tout bascule": [
   "src/ui/scenes.ts"
@@ -8444,7 +8444,7 @@
   "src/ui/retro.js"
  ],
  "Le salon <strong>{title}</strong> sera fermé de force : tous les participants seront déconnectés.": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Le salon est complet.": [
   "src/data/socialText.ts",
@@ -8467,10 +8467,10 @@
   "src/ui/eveningsPane.js"
  ],
  "Le serveur Laststream ne répond pas pour l’instant. Réessaie, ou saisis l’adresse de ton serveur.": [
-  "src/ui/server-setup.js"
+  "src/ui/server-setup.ts"
  ],
  "Le serveur Laststream ne répond toujours pas. Réessaie plus tard, ou saisis l’adresse de ton lastAddon.": [
-  "src/ui/server-setup.js"
+  "src/ui/server-setup.ts"
  ],
  "Le serveur Plex ne répond à aucune de ses adresses depuis cet appareil.": [
   "src/mediaServers/plex.ts"
@@ -8762,7 +8762,7 @@
   "src/ui/stats.js"
  ],
  "Les avatars illustrés sont l’œuvre de leurs auteurs, utilisés selon leurs licences.": [
-  "src/ui/credits.js"
+  "src/ui/credits.ts"
  ],
  "Les box et tuners qui partagent leurs chaînes, trouvés tout seuls. Rien à taper.": [
   "src/ui/settingsTv.ts"
@@ -8910,7 +8910,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Les prochaines soirées de « {title} » seront annulées pour tous les invités.": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "Les prochaines soirées et les invitations en attente apparaîtront ici.": [
   "src/ui/eveningsPane.js"
@@ -9952,7 +9952,7 @@
   "src/ui/partypanel.js"
  ],
  "Message supprimé": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Message supprimé par son auteur.": [
   "src/ui/forum.js"
@@ -9977,7 +9977,7 @@
   "src/ui/forum.js"
  ],
  "Messages de salon signalés par les participants.": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Messages du salon": [
   "src/ui/guestchat.js"
@@ -10239,7 +10239,7 @@
   "src/ui/forum.js"
  ],
  "Modération": [
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/forum.js"
  ],
  "Modération du forum": [
@@ -10489,7 +10489,7 @@
  ],
  "Ne plus suivre": [
   "src/ui/channels/page.js",
-  "src/ui/follows.js"
+  "src/ui/follows.ts"
  ],
  "Ne plus suivre {name}": [
   "src/ui/channels/discover.ts",
@@ -10973,7 +10973,7 @@
   "src/player/external.ts"
  ],
  "Ouvert": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Ouverture de la lecture…": [
   "src/ui/partyjoin.js"
@@ -11200,7 +11200,7 @@
   "src/party/protocol.ts"
  ],
  "Participants": [
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/partylobby.js"
  ],
  "Participants · {length}": [
@@ -11308,7 +11308,7 @@
   "src/ui/stats.js"
  ],
  "Pas encore assez de données sur cette période.": [
-  "src/ui/admin-charts.js"
+  "src/ui/admin-charts.ts"
  ],
  "Pas encore assez d’indices": [
   "src/ui/taste.js"
@@ -11501,7 +11501,7 @@
  ],
  "Personnalisé": [
   "src/ui/settings-appearance.js",
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Personnalité · Laststream": [
   "src/ui/person.js"
@@ -11771,7 +11771,7 @@
   "src/player/tracks.ts"
  ],
  "Portée": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "Poser": [
   "src/player/notesView.ts"
@@ -11900,7 +11900,7 @@
   "src/ui/settings-sources.js"
  ],
  "Privé": [
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/libshare.js",
   "src/ui/partyCreate.js",
   "src/ui/partylaunch.js",
@@ -12196,7 +12196,7 @@
   "src/party/join.ts"
  ],
  "Public": [
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/partyCreate.js",
   "src/ui/partylaunch.js",
   "src/ui/partypanel.js"
@@ -12367,12 +12367,12 @@
   "src/data/avatars.ts"
  ],
  "Quitter": [
-  "src/ui/eveningActions.js",
+  "src/ui/eveningActions.ts",
   "src/ui/partyjoin.js",
   "src/ui/partypanel.js"
  ],
  "Quitter cette soirée ?": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "Quitter la liste": [
   "src/ui/sharedList.js"
@@ -13031,7 +13031,7 @@
   "src/ui/libraryPage.js"
  ],
  "Rester": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "Resynchronisation… écart {shown} s": [
   "src/party/lobbyModel.ts"
@@ -13385,7 +13385,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Règles de langue": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Ré-authentification nécessaire.": [
   "src/ui/admin/common.js"
@@ -13590,7 +13590,7 @@
   "src/ui/retro.js",
   "src/ui/router.js",
   "src/ui/search.js",
-  "src/ui/server-setup.js",
+  "src/ui/server-setup.ts",
   "src/ui/settings-media.js",
   "src/ui/socialActivity.ts",
   "src/ui/socialCard.js",
@@ -13976,7 +13976,7 @@
   "src/ui/partypanel.js"
  ],
  "Salon <code>{roomId}</code> · message <code>{messageId}</code>": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Salon créé, mais la connexion a échoué.": [
   "src/ui/partylobby.js"
@@ -13997,7 +13997,7 @@
   "src/ui/partylobby.js"
  ],
  "Salon fermé": [
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/partylobby.js"
  ],
  "Salon privé": [
@@ -14007,14 +14007,14 @@
   "src/ui/parties.js"
  ],
  "Salons actifs": [
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/admin/pilotage.js"
  ],
  "Salons ouverts": [
   "src/ui/parties.js"
  ],
  "Salons ouverts en ce moment, privés compris.": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Salons publics": [
   "src/ui/ensembleTabs.ts"
@@ -14436,7 +14436,7 @@
   "src/ui/migration.js"
  ],
  "Signalement ignoré": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Signalement non envoyé. Réessaie.": [
   "src/ui/socialChat.js"
@@ -14476,7 +14476,7 @@
   "src/data/stats.ts"
  ],
  "Soirée annulée.": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "Soirée modifiée.": [
   "src/ui/eveningForm.js"
@@ -14738,7 +14738,7 @@
   "src/ui/admin/users.js"
  ],
  "Statut des signalements": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Statut effacé": [
   "src/ui/socialStatusEditor.js"
@@ -14867,15 +14867,15 @@
   "src/ui/admin/common.js"
  ],
  "Suivi": [
-  "src/ui/follows.js",
+  "src/ui/follows.ts",
   "src/ui/soon.js"
  ],
  "Suivi (ne plus suivre)": [
-  "src/ui/follows.js",
+  "src/ui/follows.ts",
   "src/ui/soon.js"
  ],
  "Suivi : tu seras prévenu des nouveautés": [
-  "src/ui/follows.js"
+  "src/ui/follows.ts"
  ],
  "Suivi des purges ; actualisé toutes les 5 s pendant qu’une purge tourne.": [
   "src/ui/admin/platform.js"
@@ -14887,7 +14887,7 @@
  "Suivre": [
   "src/ui/channels/discover.ts",
   "src/ui/channels/streaming.js",
-  "src/ui/follows.js"
+  "src/ui/follows.ts"
  ],
  "Suivre {name}": [
   "src/ui/channels/discover.ts",
@@ -14919,7 +14919,7 @@
  ],
  "Supprimer": [
   "src/player/notesView.ts",
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/admin/system.js",
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
@@ -14952,7 +14952,7 @@
   "src/ui/settings.js"
  ],
  "Supprimer le message": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Supprimer le profil": [
   "src/ui/profile-editor.js"
@@ -14983,7 +14983,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Supprimés": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Sur cet appareil": [
   "src/ui/downloads.js"
@@ -15039,11 +15039,11 @@
  "Suspendre": [
   "src/ui/admin-palette.js",
   "src/ui/admin/account-drawer.js",
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/admin/users.js"
  ],
  "Suspendre l’auteur": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Suspendre {n}": [
   "src/ui/admin/users.js"
@@ -15192,7 +15192,7 @@
   "src/ui/util.js"
  ],
  "Série arrêtée.": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "Série de jours": [
   "src/ui/stats.js"
@@ -15229,7 +15229,7 @@
   "src/ui/recs-ui.js",
   "src/ui/search.js",
   "src/ui/services.js",
-  "src/ui/settings-langrules.js",
+  "src/ui/settings-langrules.ts",
   "src/ui/settings-sources.js",
   "src/ui/topnav.js"
  ],
@@ -15604,7 +15604,7 @@
  "Tester": [
   "src/ui/admin/platform.js",
   "src/ui/admin/services.js",
-  "src/ui/server-setup.js",
+  "src/ui/server-setup.ts",
   "src/ui/settings.js",
   "src/ui/tv.js"
  ],
@@ -15682,7 +15682,7 @@
   "src/data/avatars.ts"
  ],
  "Titre": [
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/admin/system.js",
   "src/ui/eveningForm.js",
   "src/ui/forum.js"
@@ -15737,7 +15737,7 @@
   "src/ui/hero.js"
  ],
  "Titres d’animation japonais.": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Titres gardés pour le profil « {name} » dans ce navigateur.": [
   "src/ui/settings.js"
@@ -15995,7 +15995,7 @@
   "src/player/cinemaView.ts"
  ],
  "Toujours dans ma langue": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Toujours en version doublée (VF)": [
   "src/ui/profile-editor.js"
@@ -16084,7 +16084,7 @@
   "src/ui/socialProfile.js"
  ],
  "Tout oublier": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Tout reprendre": [
   "src/ui/downloads.js"
@@ -16135,7 +16135,7 @@
   "src/ui/tvHub.js"
  ],
  "Toute la série": [
-  "src/ui/eveningActions.js",
+  "src/ui/eveningActions.ts",
   "src/ui/eveningForm.js"
  ],
  "Toutes": [
@@ -16152,7 +16152,7 @@
   "src/ui/admin/system.js"
  ],
  "Toutes les autres séries.": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Toutes les catégories": [
   "src/ui/tv.js"
@@ -16365,10 +16365,10 @@
   "src/ui/sharedList.js"
  ],
  "Tu as quitté la soirée.": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "Tu as quitté la série.": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "Tu as quitté le salon": [
   "src/ui/partylobby.js",
@@ -16453,13 +16453,13 @@
   "src/ui/calendarPage.js"
  ],
  "Tu ne suis plus ce titre": [
-  "src/ui/follows.js"
+  "src/ui/follows.ts"
  ],
  "Tu ne verras jamais son mot de passe": [
   "src/ui/household.js"
  ],
  "Tu ne viendras pas à « {title} ». L’hôte en sera prévenu.": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "Tu n’as pas encore créé de lien.": [
   "src/ui/shareDialog.js"
@@ -16497,7 +16497,7 @@
   "src/ui/channels/streaming.js"
  ],
  "Tu suis {title}": [
-  "src/ui/follows.js"
+  "src/ui/follows.ts"
  ],
  "Tu t’es arrêté il y a {duree}.": [
   "src/ui/previously.js"
@@ -16546,7 +16546,7 @@
   "src/data/migration/stremio.ts"
  ],
  "Types de héros": [
-  "src/ui/avatar-picker.js"
+  "src/ui/avatar-picker.ts"
  ],
  "Tâches planifiées": [
   "src/ui/admin/platform.js"
@@ -16807,7 +16807,7 @@
   "src/ui/household.js"
  ],
  "Un prénom pour essayer…": [
-  "src/ui/avatar-picker.js"
+  "src/ui/avatar-picker.ts"
  ],
  "Un seul sous-titre sur ce lecteur : {subAdj} seuls": [
   "src/player/langPolicy.ts"
@@ -17043,7 +17043,7 @@
   "src/ui/forum.js"
  ],
  "Version doublée pour tous les titres, les règles ci-dessous sont ignorées. Activé d’office sur les profils enfants.": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "Version originale": [
   "src/ui/settings.js"
@@ -17129,7 +17129,7 @@
   "src/ui/socialConvModel.js"
  ],
  "Visibilité": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "Visible : amis": [
   "src/player/notesView.ts"
@@ -17206,7 +17206,7 @@
   "src/ui/retro.js"
  ],
  "Voir plus": [
-  "src/ui/avatar-picker.js",
+  "src/ui/avatar-picker.ts",
   "src/ui/avatar-studio.js",
   "src/ui/eveningsPane.js",
   "src/ui/friendNotes.js",
@@ -17333,7 +17333,7 @@
  ],
  "Watch parties": [
   "src/data/adminModel.ts",
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/forum.js"
  ],
  "Watch parties en direct": [
@@ -17380,7 +17380,7 @@
  ],
  "Wikidata": [
   "src/data/imdbResolve.ts",
-  "src/ui/credits.js"
+  "src/ui/credits.ts"
  ],
  "Wiktionnaire": [
   "src/karaoke/wordPopover.ts"
@@ -17559,7 +17559,7 @@
   "src/ui/downloads.js"
  ],
  "auteur inconnu": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "auto-hébergé": [
   "src/data/feedbackSend.ts"
@@ -17697,7 +17697,7 @@
   "src/ui/downloads.js"
  ],
  "de l’auteur": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "de toute la bibliothèque": [
   "src/ui/libshare.js"
@@ -18316,7 +18316,7 @@
   "src/ui/ctxmenu.js"
  ],
  "signalé par {v} ·": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "simkl.com › Settings › Developer, application OAuth 2.0 (V2).": [
   "src/ui/admin/services.js"
@@ -18660,7 +18660,7 @@
   "src/ui/partypanel.js"
  ],
  "{label} : pas assez de données": [
-  "src/ui/admin-charts.js"
+  "src/ui/admin-charts.ts"
  ],
  "{label} : {requests} requêtes": [
   "src/ui/admin/platform.js"
@@ -19011,7 +19011,7 @@
   "src/ui/hidden.js"
  ],
  "{n} titre retenu.\u0005{n} titres retenus.": [
-  "src/ui/settings-langrules.js"
+  "src/ui/settings-langrules.ts"
  ],
  "{n} titre réaffiché\u0005{n} titres réaffichés": [
   "src/ui/hidden.js"
@@ -19343,7 +19343,7 @@
   "src/ui/homeRowMenu.ts"
  ],
  "« {title} » sera annulée pour tous les invités, qui en seront prévenus.": [
-  "src/ui/eveningActions.js"
+  "src/ui/eveningActions.ts"
  ],
  "« À regarder plus tard » ↔ watchlist": [
   "src/ui/syncTrakt.js"
@@ -19415,7 +19415,7 @@
   "src/ui/forum.js"
  ],
  "· motif : {reason}": [
-  "src/ui/admin/community.js"
+  "src/ui/admin/community.ts"
  ],
  "· même fichier": [
   "src/player/failover.ts"
@@ -19552,7 +19552,7 @@
   "src/data/adminModel.ts"
  ],
  "À traiter": [
-  "src/ui/admin/community.js",
+  "src/ui/admin/community.ts",
   "src/ui/admin/pilotage.js"
  ],
  "À venir": [
