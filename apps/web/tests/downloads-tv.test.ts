@@ -66,14 +66,14 @@ const open = async () => {
 
 describe('isTvDevice', () => {
   it('faux sur le web ordinaire, même avec un agent de télévision', async () => {
-    const { isTvDevice } = await import('../src/ui/device.js');
+    const { isTvDevice } = await import('../src/ui/device');
     expect(isTvDevice()).toBe(false);
     setUA('Mozilla/5.0 (Linux; Android 12; BRAVIA 4K) AppleWebKit');
     expect(isTvDevice()).toBe(false);
   });
 
   it('vrai sur Android natif avec un agent de TV, faux avec un téléphone', async () => {
-    const { isTvDevice } = await import('../src/ui/device.js');
+    const { isTvDevice } = await import('../src/ui/device');
     h.native = true;
     setUA('Mozilla/5.0 (Linux; Android 11; Pixel 7) Mobile');
     expect(isTvDevice()).toBe(false);
@@ -84,7 +84,7 @@ describe('isTvDevice', () => {
   });
 
   it('vrai sur Android natif sans pointeur (pointer: none)', async () => {
-    const { isTvDevice } = await import('../src/ui/device.js');
+    const { isTvDevice } = await import('../src/ui/device');
     h.native = true;
     setUA('Mozilla/5.0 (Linux; Android 11; Pixel 7) Mobile');
     setPointerNone(true);
@@ -94,7 +94,7 @@ describe('isTvDevice', () => {
   });
 
   it('forçage par localStorage, et applyDeviceMode pose data-device', async () => {
-    const { isTvDevice, applyDeviceMode } = await import('../src/ui/device.js');
+    const { isTvDevice, applyDeviceMode } = await import('../src/ui/device');
     applyDeviceMode();
     expect(document.documentElement.dataset.device).toBeUndefined();
     localStorage.setItem('laststream.ui.tv', '1');
@@ -107,7 +107,7 @@ describe('isTvDevice', () => {
   });
 
   it('un stockage inaccessible ne casse rien', async () => {
-    const { isTvDevice } = await import('../src/ui/device.js');
+    const { isTvDevice } = await import('../src/ui/device');
     const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('denied'); });
     expect(isTvDevice()).toBe(false);
     spy.mockRestore();

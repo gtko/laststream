@@ -15,7 +15,7 @@ const UA = 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like G
 const realUa = navigator.userAgent;
 const setUa = (ua: string) => Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true });
 
-const { isTvDevice, isWebOs } = await import('../src/ui/device.js');
+const { isTvDevice, isWebOs } = await import('../src/ui/device');
 const { startWebOsKeys, webosBackAction, webosMediaKey, WEBOS_BACK } = await import('../src/ui/webosKeys.js');
 const { goBack } = await import('../src/ui/router.js');
 const { state } = await import('../src/ui/state.js');

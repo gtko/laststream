@@ -22,7 +22,7 @@ vi.mock('../src/data/lt', async (orig) => ({
   whoAi: h.whoAi,
 }));
 vi.mock('../src/ui/ficheModel.js', () => ({ fetchFull: vi.fn() }));
-vi.mock('../src/ui/device.js', () => ({ isTvDevice: () => false }));
+vi.mock('../src/ui/device', () => ({ isTvDevice: () => false }));
 vi.mock('../src/player/sessionClose', () => ({ closePlayer: vi.fn() }));
 vi.mock('../src/player/sessionUi', () => ({ minimizePlayer: vi.fn() }));
 vi.mock('../src/ui/catalog.js', () => ({ register: (x: unknown) => x, toItem: (x: unknown) => x }));

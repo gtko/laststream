@@ -3,17 +3,18 @@
  * seulement pour sa liste). Ne repeint que si le compte change. Rien hors profil autorisé ni sans téléchargements sur la plateforme.
  * Note : s'abonner démarre le gestionnaire dès le lancement (reprise des transferts inachevés), d'où la condition. */
 import { platformAvailability, subscribeDownloads } from '../downloads/service';
+import type { DownloadItem } from '../downloads/types';
 import { activeCount, downloadsAllowed, paintDlBadges } from './downloadBtn.js';
 
 let started = false;
 /** Dernier nombre de téléchargements en cours peint : une notification au même compte ne touche pas le DOM. */
-let shown = null;
+let shown: number | null = null;
 
 const available = () => {
   try { return platformAvailability().ok; } catch (_) { return false; }
 };
 
-function onItems(items) {
+function onItems(items: readonly DownloadItem[]) {
   const n = activeCount(items);
   if (n === shown) return;
   shown = n;

@@ -24,7 +24,7 @@ import { loadSources, pollSources } from '../sources/load';
 import { avatarAttrs } from './avatar-art.js';
 import { openPartyCreate } from './partyCreate.js';
 import { friendsListHTML, invitedPids, inviteInto } from './partyfriends.js';
-import { handlePartyCreateError } from './partyerrors.js';
+import { handlePartyCreateError } from './partyerrors';
 import { cssUrl, safeTmdbImage } from './safeImg';
 import { toast } from './dom.js';
 import { shareBase } from './invites.js';

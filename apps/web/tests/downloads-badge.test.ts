@@ -71,7 +71,7 @@ afterEach(async () => {
 });
 
 const load = async () => ({
-  watch: await import('../src/ui/dlBadgeWatch.js'),
+  watch: await import('../src/ui/dlBadgeWatch'),
   ui: await import('../src/ui/downloadBtn.js'),
   svc: await import('../src/downloads/service'),
 });

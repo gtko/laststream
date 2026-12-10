@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { formatResume, fmtTimecode, progressResume } from '../src/ui/resume.js';
+import { formatResume, fmtTimecode, progressResume } from '../src/ui/resume';
 
 const { EPS } = vi.hoisted(() => ({
   EPS: [

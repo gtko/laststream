@@ -21,7 +21,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
   reloadSettings();
-  sections = await import('../src/ui/admin/sections.js');
+  sections = await import('../src/ui/admin/sections');
   shell = await import('../src/ui/admin/shell.js');
   adm = await import('../src/ui/admin.js');
   api = await import('../src/data/adminApi');

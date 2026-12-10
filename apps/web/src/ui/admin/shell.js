@@ -5,7 +5,7 @@ import { fmtInt, formatCountdown, serviceStatusLabel } from '../../data/adminMod
 import { brandMark } from '../fragments.js';
 import { esc } from '../util.js';
 import { ICON } from './common.js';
-import { GROUPS, sectionsOf } from './sections.js';
+import { GROUPS, sectionsOf } from './sections';
 import { t } from '../../i18n';
 
 /** Compteur affiché à côté d’une entrée : à traiter, en ligne, signalements ouverts. */

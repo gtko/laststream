@@ -19,5 +19,5 @@ export const GROUPS = [
 /** Toutes les sections, dans l'ordre de la navigation. */
 export const SECTIONS = [...pilotageSections, ...usersSections, ...platformSections, ...servicesSections, ...communitySections, ...systemSections];
 
-export const findSection = (id) => SECTIONS.find((s) => s.id === id) || null;
-export const sectionsOf = (groupId) => SECTIONS.filter((s) => s.group === groupId);
+export const findSection = (id: string) => SECTIONS.find((s) => s.id === id) || null;
+export const sectionsOf = (groupId: string) => SECTIONS.filter((s) => s.group === groupId);

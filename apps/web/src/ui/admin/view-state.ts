@@ -3,10 +3,12 @@
  * toucher à la table d'état de admin.js : chaque espace ajoute ses clés ici. */
 import { adminErr } from './common.js';
 
-const tokens = new Map();
+const tokens = new Map<string, number>();
+/** Contexte d'une section : état partagé, section affichée, redessin. */
+interface LoadCtx { S: Record<string, { status: string; value: unknown; error: string } | undefined>; isCurrent(): boolean; paint(): void }
 
 /** Charge `fn()` dans `ctx.S[key]`, puis redessine la section si elle est encore affichée. Renvoie une promesse (jamais rejetée). */
-export async function loadInto(ctx, key, fn, quiet = false) {
+export async function loadInto(ctx: LoadCtx, key: string, fn: () => unknown, quiet = false) {
   const token = (tokens.get(key) || 0) + 1;
   tokens.set(key, token);
   const current = ctx.S[key];

@@ -7,7 +7,7 @@ const MIN_PCT = 2; // en deçà, rien n’est entamé
 const SEEN_PCT = Math.round(SEEN_PROGRESS_RATIO * 100); // à partir de là le titre est « vu »
 
 /** Timecode : h:mm:ss à partir d’une heure, sinon mm:ss (secondes tronquées). */
-export function fmtTimecode(sec) {
+export function fmtTimecode(sec: number) {
   const s = Math.floor(sec);
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
@@ -19,7 +19,7 @@ export function fmtTimecode(sec) {
  * Null si la durée est inconnue, si moins de 2 % est entamé ou si le titre est vu (90 % et plus).
  * Les bornes portent sur le pourcentage affiché, pour qu’un 90 % affiché ne soit jamais un titre non vu.
  */
-export function formatResume(timeSec, durationSec) {
+export function formatResume(timeSec: number, durationSec: number) {
   if (!Number.isFinite(timeSec) || !Number.isFinite(durationSec) || durationSec <= 0 || timeSec < 0) return null;
   const ratio = Math.min(1, timeSec / durationSec);
   const pct = Math.round(ratio * 100);
@@ -28,9 +28,9 @@ export function formatResume(timeSec, durationSec) {
 }
 
 /** Même règle appliquée à une entrée de progression du UserStore (`null` si absente). */
-export function progressResume(progress) {
+export function progressResume(progress: { position: number; duration: number } | null | undefined) {
   return progress ? formatResume(progress.position, progress.duration) : null;
 }
 
 /** Pastille de timecode, en bas à gauche d’une vignette (le parent doit être positionné). */
-export const resumePillHTML = (label) => '<span class="resume-pill" aria-hidden="true">' + esc(label) + '</span>';
+export const resumePillHTML = (label: string) => '<span class="resume-pill" aria-hidden="true">' + esc(label) + '</span>';

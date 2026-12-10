@@ -9,7 +9,7 @@ import { fieldRow } from '../settings-ui.js';
 import { esc } from '../util.js';
 import { admCard, adminErr, attempt, badge, loaded, sectionHead } from './common.js';
 import '../../styles/admin-platform.css';
-import { loadInto } from './view-state.js';
+import { loadInto } from './view-state';
 import { t as tr } from '../../i18n';
 
 const DEFAULT_MODEL = 'openai/gpt-4o-mini';

@@ -7,7 +7,7 @@ vi.mock('../src/ui/state.js', () => ({ state: { inDetail: false } }));
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => false, leavePlayer: vi.fn() }));
 
 const { handlePopState, hasLayers, pushLayer, resetBackStack } = await import('../src/ui/backStack.js');
-const { androidBackAction } = await import('../src/ui/androidBack.js');
+const { androidBackAction } = await import('../src/ui/androidBack');
 
 /** Retours consommés (true) ou laissés au routeur (false), dans l'ordre des `popstate`. */
 let pops: boolean[] = [];

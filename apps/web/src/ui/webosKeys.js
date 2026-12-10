@@ -6,7 +6,7 @@
  * elles sont renvoyées sous leur nom standard (MediaPlay…), que le lecteur reconnaît (player/keys.ts). */
 import { isPlayerFull, leavePlayer } from '../player/sessionLoader';
 import { hasLayers } from './backStack.js';
-import { isWebOs } from './device.js';
+import { isWebOs } from './device';
 import { toast } from './dom.js';
 import { goBack } from './router.js';
 import { state } from './state.js';

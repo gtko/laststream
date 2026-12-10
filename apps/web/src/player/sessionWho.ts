@@ -1,5 +1,5 @@
 /* « Qui est à l'écran ? » (LAST-1692) côté session : disponibilité du bouton, ouverture du calque, fermeture du lecteur. */
-import { isTvDevice } from '../ui/device.js';
+import { isTvDevice } from '../ui/device';
 import { S, miniState, storeGet, storeSet } from './sessionState';
 import { closePlayer } from './sessionClose';
 import { minimizePlayer } from './sessionUi';
