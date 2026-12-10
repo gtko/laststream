@@ -7,7 +7,7 @@ import {
   ACCOUNT_PAGE_LIMIT, daysAgoIso, deltaTone, feedRows, fmtAgo, fmtDelta, fmtInt, fmtMs, fmtPct, fmtRate, healthTiles, inboxGroups,
   inboxSeverity, inboxWithout, routeSection, scanAccounts, seriesLabels, summarize,
 } from '../../data/adminModel';
-import { lineChart, sparkline } from '../admin-charts.js';
+import { lineChart, sparkline } from '../admin-charts';
 import { confirmDialog } from '../admin-dialog.js';
 import { esc } from '../util.js';
 import { admCard, adminErr, attempt, empty, loaded, sectionHead } from './common.js';

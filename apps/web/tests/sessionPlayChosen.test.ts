@@ -2,7 +2,7 @@
 // serveur et addon simulés au niveau fetch. Une seule session par test, la suivante remplace la précédente.
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { clearCache } from '../src/data/transport';
 import { toSourceViews, type SourceView } from '../src/sources/info';
@@ -60,6 +60,8 @@ beforeEach(() => {
   network();
 });
 afterEach(() => { vi.unstubAllGlobals(); });
+// La dernière session reste ouverte : arrêter ses boucles, sinon un relevé tombe après le démontage du DOM (document is not defined).
+afterAll(async () => { (await import('../src/player/sessionTick')).stopTicks(); });
 
 describe('playChosen : source choisie dans le salon d’attente', () => {
   it('la source est lancée telle quelle, sans loadSources ni recherche, et la liste chargée sert de repli', async () => {

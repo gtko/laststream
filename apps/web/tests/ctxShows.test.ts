@@ -37,7 +37,7 @@ beforeAll(async () => {
   ctx = await import('../src/ui/ctxmenu.js');
   stateMod = await import('../src/ui/state.js');
   // Entrées « Suivre » et « Noter » : leurs modules s’inscrivent au menu à l’import.
-  await import('../src/ui/follows.js');
+  await import('../src/ui/follows');
   await import('../src/ui/rate.js');
   ({ auth } = await import('../src/data/auth'));
 });

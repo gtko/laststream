@@ -10,13 +10,16 @@ import { openSheet } from './sheet.js';
 import { esc } from './util.js';
 import { t } from '../i18n';
 
+/** Ce qu'il faut d'une soirée pour la confirmation et l'envoi. */
+interface EveningRef { id: string; title: string; recurrence?: unknown; seriesId?: string | null }
+
 const COPY = {
   cancel: { title: t('Annuler cette soirée ?'), ok: t('Annuler la soirée'), keep: t('Garder'), done: t('Soirée annulée.'), danger: true,
-    text: (e) => t('« {title} » sera annulée pour tous les invités, qui en seront prévenus.', { title: e.title }) },
+    text: (e: EveningRef) => t('« {title} » sera annulée pour tous les invités, qui en seront prévenus.', { title: e.title }) },
   stop: { title: t('Arrêter la série ?'), ok: t('Arrêter la série'), keep: t('Garder'), done: t('Série arrêtée.'), danger: true,
-    text: (e) => t('Les prochaines soirées de « {title} » seront annulées pour tous les invités.', { title: e.title }) },
+    text: (e: EveningRef) => t('Les prochaines soirées de « {title} » seront annulées pour tous les invités.', { title: e.title }) },
   leave: { title: t('Quitter cette soirée ?'), ok: t('Quitter'), keep: t('Rester'), done: t('Tu as quitté la soirée.'), danger: false,
-    text: (e) => t('Tu ne viendras pas à « {title} ». L’hôte en sera prévenu.', { title: e.title }) },
+    text: (e: EveningRef) => t('Tu ne viendras pas à « {title} ». L’hôte en sera prévenu.', { title: e.title }) },
 };
 
 /** Types d'action de confirmation. */
@@ -25,12 +28,9 @@ export const CONFIRM_KINDS = Object.keys(COPY);
 /**
  * Ouvre la confirmation `kind` (cancel | stop | leave) pour la soirée `ev`. Quitter une soirée récurrente propose « cette soirée
  * seulement » ou « toute la série ».
- * @param {'cancel' | 'stop' | 'leave'} kind
- * @param {any} ev
- * @param {Element | null} opener
  */
-export function openEveningAction(kind, ev, opener) {
-  const c = COPY[kind];
+export function openEveningAction(kind: string, ev: EveningRef, opener: Element | null) {
+  const c = COPY[kind as keyof typeof COPY];
   if (!c) return null;
   const pid0 = auth.profile ? auth.profile.id : '';
   const series = kind === 'leave' && !!(ev.recurrence || ev.seriesId);

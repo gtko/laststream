@@ -8,7 +8,7 @@ import { userStore } from '../data/userStore';
 import { posterPathOf } from '../data/serverUserStore';
 import { inviteToParty, openPartyLobby, openShareDialog } from './socialHooks.js';
 import { groupErrorMessage, reactionErrorMessage, sendErrorMessage } from './socialChat.js';
-import { openDialog } from './socialConvDialog.js';
+import { openDialog } from './socialConvDialog';
 import { SVG, avatarEl, h, iconBtn, messageRow } from './socialConvDom.js';
 import {
   EMOJI_TABS, GROUP_MEMBERS_MAX, GROUP_NAME_MAX, POLL_OPTIONS_MAX, POLL_OPTIONS_MIN, POLL_OPTION_MAX, POLL_QUESTION_MAX, authorName, convInfo, loadRecentEmojis,

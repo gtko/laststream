@@ -9,7 +9,7 @@ import { brand } from './fragments.js';
 import { esc } from './util.js';
 import { t } from '../i18n';
 
-function html(value, msg, ok) {
+function html(value: string, msg: string, ok: boolean) {
   return '<div class="auth-card"><div class="auth-brand">' + brand() + '</div>' +
     '<h1 class="auth-title">' + t('Connecter mon serveur Laststream') + '</h1>' +
     '<p class="tv-form-note">' + t('Laststream utilise le serveur Laststream par défaut. Pour ton propre lastAddon, saisis son adresse : sur le réseau local (par exemple <b>http://192.168.1.20:7000</b>), le téléphone et le PC doivent être sur le même Wi-Fi.') + '</p>' +
@@ -30,18 +30,18 @@ function runServerSetup() {
     document.body.appendChild(root);
     document.body.classList.add('modal-open');
     let value = PUBLIC_BASE;
-    const draw = (msg, ok) => {
-      root.innerHTML = html(value, msg, ok);
-      const input = root.querySelector('input[name="base"]');
+    const draw = (msg: string, ok: boolean) => {
+      root.innerHTML = html(value, msg, ok); // eslint-disable-line laststream/no-html-sink -- gabarit fixe, saisies passées par esc()
+      const input = root.querySelector<HTMLInputElement>('input[name="base"]');
       if (input) input.addEventListener('input', () => { value = input.value; });
     };
-    const busy = (on, label) => {
+    const busy = (on: boolean, label: string) => {
       root.querySelectorAll('button').forEach((b) => { b.disabled = on; });
       const m = root.querySelector('#srv-msg');
       if (m && on) m.textContent = label;
     };
     // Config chiffrée conservée seulement si l'adresse ne change pas (elle est propre à chaque serveur).
-    const finish = (base, mode) => {
+    const finish = (base: string, mode: 'public' | 'custom') => {
       const keep = getBase() === base;
       saveSettings({ mode, base, config: keep ? getConfig() : '', ...(mode === 'custom' ? { custom: base } : {}) });
       root.remove();
@@ -49,7 +49,7 @@ function runServerSetup() {
       resolve(base);
     };
     const check = async () => {
-      value = root.querySelector('input[name="base"]').value;
+      value = (root.querySelector('input[name="base"]') as HTMLInputElement).value;
       busy(true, t('Connexion en cours…'));
       const r = await testServer(value);
       if (r.base) value = r.base;

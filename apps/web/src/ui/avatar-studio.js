@@ -11,7 +11,7 @@ import {
 } from '../data/avatar-catalog';
 import { formatColAvatar, isValidAvatar, parseAvatar, parseColAvatar, parseHero } from '../data/avatars';
 import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
-import { avatarPicker, avatarPickerHTML } from './avatar-picker.js';
+import { avatarPicker, avatarPickerHTML } from './avatar-picker';
 import { ICON } from './icons';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';

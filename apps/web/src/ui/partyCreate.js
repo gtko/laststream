@@ -8,7 +8,7 @@ import { partyVisibilityChoices } from '../party/bridge';
 import { safeTmdbImage } from './safeImg';
 import { sortedFriends } from './partyfriends';
 import { h } from './socialConvDom.js';
-import { openDialog } from './socialConvDialog.js';
+import { openDialog } from './socialConvDialog';
 import { nameOf } from './socialFmt.js';
 import { t as tr } from '../i18n';
 

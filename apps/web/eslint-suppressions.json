@@ -29,11 +29,6 @@
       "count": 6
     }
   },
-  "src/ui/avatar-picker.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/avatar-studio.js": {
     "laststream/no-html-sink": {
       "count": 8
@@ -57,11 +52,6 @@
   "src/ui/continue.js": {
     "laststream/no-html-sink": {
       "count": 2
-    }
-  },
-  "src/ui/credits.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/ctxmenu.js": {
@@ -97,11 +87,6 @@
   "src/ui/ficheSections.js": {
     "laststream/no-html-sink": {
       "count": 5
-    }
-  },
-  "src/ui/follows.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/foyer-join.js": {
@@ -234,11 +219,6 @@
       "count": 2
     }
   },
-  "src/ui/posters.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/preview.js": {
     "laststream/no-html-sink": {
       "count": 2
@@ -287,11 +267,6 @@
   "src/ui/search.js": {
     "laststream/no-html-sink": {
       "count": 9
-    }
-  },
-  "src/ui/server-setup.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/services.js": {
