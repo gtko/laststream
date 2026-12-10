@@ -8,7 +8,7 @@ import { dayOf, routeFeature, unlock, type FeatureId } from './featuresCore';
 import { call } from './userApi';
 
 /** Gestes suivis dans PostHog (préfixe onboarding_ côté serveur). */
-export type FeatureEvent = 'fonction_debloquee' | 'fonctions_ouvert' | 'fonction_essayee';
+export type FeatureEvent = 'fonction_debloquee' | 'fonctions_ouvert' | 'fonction_essayee' | 'fonctions_widget_vu' | 'fonction_widget_essayee';
 
 export interface Unlocked {
   id: FeatureId;

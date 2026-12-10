@@ -5984,6 +5984,9 @@
  "Encore {duree} pour finir la saison": [
   "src/ui/ficheEnds.ts"
  ],
+ "Encore {n} badges à gagner": [
+  "src/ui/featureHome.ts"
+ ],
  "Encore {n} épisode avant minuit\u0005Encore {n} épisodes avant minuit": [
   "src/ui/ficheEnds.ts"
  ],
@@ -6287,6 +6290,7 @@
  ],
  "Essayer": [
   "src/player/webaudio/controller.ts",
+  "src/ui/featureHome.ts",
   "src/ui/featuresPage.ts"
  ],
  "Essayer une autre source": [
@@ -10191,6 +10195,9 @@
  "Masquer les spoilers": [
   "src/ui/settings.js"
  ],
+ "Masquer pendant une semaine": [
+  "src/ui/featureHome.ts"
+ ],
  "Masquer son activité": [
   "src/ui/socialCard.js"
  ],
@@ -12244,6 +12251,9 @@
  ],
  "Plus d’options": [
   "src/ui/pickCard.ts"
+ ],
+ "Plus qu’un badge à gagner": [
+  "src/ui/featureHome.ts"
  ],
  "Plus rien ne sera prélevé. Ton accès reste ouvert jusqu’au {paidUntil}, puis l’app te proposera de te réabonner. Tes profils et ta bibliothèque sont gardés.": [
   "src/ui/subscribe-ui.js"
@@ -17991,6 +18001,9 @@
  "Voir mes amis": [
   "src/ui/parties.ts"
  ],
+ "Voir mes badges": [
+  "src/ui/featureHome.ts"
+ ],
  "Voir mon récap": [
   "src/ui/retro.js"
  ],
@@ -19851,6 +19864,9 @@
  "{n} sur {total}": [
   "src/ui/pickSwipe.js"
  ],
+ "{n} sur {total} · Voir mes badges": [
+  "src/ui/featureToast.ts"
+ ],
  "{n} séries vues": [
   "src/ui/libraryPage.ts"
  ],
@@ -20362,6 +20378,7 @@
  ],
  "À découvrir": [
   "src/ui/channels/discover.ts",
+  "src/ui/featureHome.ts",
   "src/ui/featuresPage.ts"
  ],
  "À explorer : {genre}": [

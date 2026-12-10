@@ -96,3 +96,14 @@ export function recentBadges(b: Badges, limit: number): FeatureId[] {
     .slice(0, Math.max(0, limit))
     .map((x) => x.id);
 }
+
+/** Fonctions à mettre en avant (widget de l'accueil) : celles pas encore débloquées parmi `ids`, `n` au plus, en
+ * tournant chaque jour (`dayIndex` : jours depuis l'époque) pour en montrer d'autres. Vide quand tout est débloqué. */
+export function suggestFeatures(b: Badges, ids: readonly FeatureId[], n: number, dayIndex: number): FeatureId[] {
+  const todo = ids.filter((id) => !b[id]);
+  const count = Math.min(Math.max(0, Math.floor(n)), todo.length);
+  if (!count) return [];
+  const len = todo.length;
+  const start = (((Math.floor(dayIndex) * count) % len) + len) % len;
+  return Array.from({ length: count }, (_, i) => todo[(start + i) % len] as FeatureId);
+}

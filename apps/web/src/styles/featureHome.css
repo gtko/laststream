@@ -1,0 +1,42 @@
+/* Widget « À découvrir » de l'accueil (ui/featureHome.ts) : trois fonctions jamais essayées, badges verrouillés façon
+ * succès Steam, et l'avancement du tableau. Couleurs : jetons du thème seulement. */
+#feat-home-slot { margin: 8px 0 28px; }
+.feat-home { position: relative; padding: 18px 20px 20px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
+  background: radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 55%), linear-gradient(135deg, var(--surface-3), var(--surface)); }
+.feat-home-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.feat-home-h { flex: 1; min-width: 0; }
+.feat-home-k { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 4px; color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.feat-home-k svg { width: 14px; height: 14px; }
+.feat-home-t { margin: 0; font-family: var(--ff-title); font-size: 20px; line-height: 1.25; color: var(--text-hi); }
+.feat-home-all { display: grid; grid-template-columns: auto 90px; align-items: center; gap: 4px 10px; padding: 8px 12px; border-radius: 12px; color: var(--muted);
+  font-size: 12px; font-weight: 700; text-decoration: none; }
+.feat-home-all:hover { background: rgba(var(--ink-rgb), 0.06); color: var(--text); }
+.feat-home-all > span:last-child { grid-column: 1 / -1; text-align: right; }
+.feat-home-n { font-size: 13px; color: var(--muted); }
+.feat-home-n strong { font-size: 18px; color: var(--gold); }
+.feat-home-bar { height: 6px; border-radius: 99px; background: rgba(var(--ink-rgb), 0.1); overflow: hidden; }
+.feat-home-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--gold)); }
+.feat-home-x { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--dim); font-size: 22px; line-height: 1; cursor: pointer; }
+.feat-home-x:hover { background: rgba(var(--ink-rgb), 0.08); color: var(--text); }
+
+.feat-home-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.feat-home-item { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 8px 12px; height: 100%; padding: 12px; border-radius: 14px;
+  border: 1px solid var(--line); background: rgba(var(--shade-rgb), 0.18); color: var(--text); text-decoration: none; transition: border-color 0.2s ease, transform 0.2s ease; }
+.feat-home-item:hover { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); transform: translateY(-2px); }
+.feat-home-badge { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--muted); background: rgba(var(--ink-rgb), 0.08); }
+.feat-home-badge > svg { width: 22px; height: 22px; }
+.feat-home-lock { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: var(--muted); background: var(--surface-3); }
+.feat-home-lock svg { width: 10px; height: 10px; }
+.feat-home-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.feat-home-name { font-size: 15px; font-weight: 800; }
+.feat-home-how { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.feat-home-try { grid-column: 2; display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-size: 13px; font-weight: 800; }
+.feat-home-try svg { width: 14px; height: 14px; }
+.feat-home-item:focus-visible, .feat-home-all:focus-visible, .feat-home-x:focus-visible { outline: 3px solid var(--text-hi); outline-offset: 2px; }
+
+@media (max-width: 860px) {
+  .feat-home-list { grid-template-columns: minmax(0, 1fr); }
+  .feat-home-all { grid-template-columns: auto; }
+  .feat-home-bar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .feat-home-item { transition: none; } .feat-home-item:hover { transform: none; } }

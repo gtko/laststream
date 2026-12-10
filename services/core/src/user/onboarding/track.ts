@@ -30,6 +30,9 @@ export const APP_EVENTS = [
   'fonction_debloquee',
   'fonctions_ouvert',
   'fonction_essayee',
+  // Widget « À découvrir » de l'accueil : affiché, puis une fonction proposée touchée.
+  'fonctions_widget_vu',
+  'fonction_widget_essayee',
 ] as const;
 export type OnboardingEvent = (typeof SERVER_EVENTS)[number] | (typeof APP_EVENTS)[number];
 
