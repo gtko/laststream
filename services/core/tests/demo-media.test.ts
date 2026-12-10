@@ -75,3 +75,54 @@ describe('GET /demo/media/:file', () => {
     expect(seen).toEqual(['get demo/sintel-1080p.mp4']);
   });
 });
+
+// Secours : fichier absent de R2, relayé depuis la release GitHub demo-media-v1 (workflow demo-media.yml).
+describe('GET /demo/media/:file, secours release GitHub', () => {
+  const calls: { url: string; range: string | null }[] = [];
+  const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    const range = new Headers(init?.headers).get('range');
+    calls.push({ url, range });
+    if (!url.endsWith('/demo-media-v1/sintel-1080p.mp4')) return new Response('Not Found', { status: 404 });
+    const m = /^bytes=(\d+)-(\d+)$/.exec(range ?? '');
+    if (!m) return new Response(BYTES, { status: 200, headers: { 'content-length': '100', etag: '"gh"' } });
+    const part = BYTES.slice(+m[1], +m[2] + 1);
+    return new Response(part, { status: 206, headers: { 'content-length': String(part.length), 'content-range': `bytes ${m[1]}-${m[2]}/100`, etag: '"gh"' } });
+  }) as typeof fetch;
+  const app = () => {
+    const a = newApp();
+    registerDemoMediaRoutes(a, createR2DemoMedia(fakeBucket([]) as never, fetcher));
+    return a;
+  };
+
+  it('vidéo absente de R2 : servie depuis la release, entière et par plage', async () => {
+    const full = await app().request('/demo/media/sintel-1080p.mp4');
+    expect(full.status).toBe(200);
+    expect(full.headers.get('content-type')).toBe('video/mp4');
+    expect(full.headers.get('content-length')).toBe('100');
+    expect(full.headers.get('access-control-allow-origin')).toBe('*');
+    const part = await app().request('/demo/media/sintel-1080p.mp4', { headers: { range: 'bytes=10-19' } });
+    expect(part.status).toBe(206);
+    expect(part.headers.get('content-range')).toBe('bytes 10-19/100');
+    expect(new Uint8Array(await part.arrayBuffer())).toEqual(BYTES.slice(10, 20));
+  });
+
+  it('HEAD : taille totale lue sur un octet, sans corps', async () => {
+    calls.length = 0;
+    const res = await app().request('/demo/media/sintel-1080p.mp4', { method: 'HEAD' });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-length')).toBe('100');
+    expect(await res.text()).toBe('');
+    expect(calls).toEqual([{ url: 'https://github.com/gtko/laststream/releases/download/demo-media-v1/sintel-1080p.mp4', range: 'bytes=0-0' }]);
+  });
+
+  it('présent dans R2 : la release n’est pas interrogée ; absent partout ou injoignable : 404', async () => {
+    calls.length = 0;
+    expect((await app().request('/demo/media/tears-of-steel-1080p.mp4')).status).toBe(200);
+    expect(calls).toEqual([]);
+    expect((await app().request('/demo/media/charge-1080p.mp4')).status).toBe(404);
+    const down = newApp();
+    registerDemoMediaRoutes(down, createR2DemoMedia(fakeBucket([]) as never, (async () => { throw new Error('réseau'); }) as never));
+    expect((await down.request('/demo/media/sintel-1080p.mp4')).status).toBe(404);
+  });
+});

@@ -159,6 +159,9 @@ describe('isAnimated (LAST-1719)', () => {
     expect(who.isAnimated({ model: { genreIds: [10765, 16], cast: [] } } as never)).toBe(true);
     expect(who.isAnimated({ model: null, whoGenres: [16] } as never)).toBe(true);
     expect(who.isAnimated({ model: { genreIds: [28, 878], cast: CAST } } as never)).toBe(false);
+    // Tears of Steel : rangé en Animation par TMDB, mais tourné avec de vrais acteurs (film libre de la démo).
+    expect(who.isAnimated({ req: { type: 'movie', id: 133701 }, model: { genreIds: [878, 16], cast: CAST } } as never)).toBe(false);
+    expect(who.isAnimated({ req: { type: 'tv', id: 133701 }, model: { genreIds: [16], cast: [] } } as never)).toBe(true);
   });
 
   it('genre inconnu : casting fait surtout de voix', () => {
