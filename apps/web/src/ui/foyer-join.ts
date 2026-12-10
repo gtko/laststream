@@ -9,6 +9,16 @@ import { safeImageUrl } from '../data/imageUrl';
 import { avatarAttrs, hydrateAvatars } from './avatar-art';
 import { esc } from './util';
 import { t } from '../i18n';
+import type { Json } from '../data/lt';
+
+/** Personne du lien (profil ou hôte) : nom et avatar. */
+type Person = { name?: string; avatar?: string | null } | null | undefined;
+/** Réponse de la vérification du lien, gardée pour les écrans. */
+type Check = { inviter?: Person; profile?: Person; expiresAt?: string; backdrops?: unknown };
+type Ctx = { root: HTMLElement; token: string; check: Check | null; busy: boolean };
+type FormValues = { name: string; login: string; pwd: string; cgu: boolean };
+type Field = 'name' | 'login' | 'pwd' | 'cgu';
+const q = <T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
 
 /** Couleur de repli des avatars (le contrat ne transmet pas la couleur du profil). */
 const AVATAR_COLOR = '#ff5a36';
@@ -16,7 +26,7 @@ const AVATAR_COLOR = '#ff5a36';
 const PWD_MIN = 8;
 const NAME_MAX = 32;
 /** Champs du formulaire : identifiant de saisie `fj-<champ>`, message d'erreur `fj-<champ>-err`. */
-const FIELD_OF_ID = { 'fj-name': 'name', 'fj-login': 'login', 'fj-pwd': 'pwd', 'fj-cgu': 'cgu' };
+const FIELD_OF_ID: Record<string, Field> = { 'fj-name': 'name', 'fj-login': 'login', 'fj-pwd': 'pwd', 'fj-cgu': 'cgu' };
 /** États d'un lien qui ont leur écran d'erreur (réponse de la vérification, ou code d'erreur du `redeem`). */
 const LINK_STATES = ['expired', 'used', 'revoked', 'unknown'];
 const BACKDROP_MAX = 12;
@@ -38,7 +48,7 @@ const PILLS = [
   { label: t('Extensions du foyer incluses'), body: '<path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z"></path>' },
 ];
 /** Icônes d'écran d'erreur : couleur et classe d'animation. */
-const ERROR_ICONS = {
+const ERROR_ICONS: Record<string, { cls: string; color: string; body: string }> = {
   sand: { cls: 'fj-sand', color: '#f5b700', body: '<path d="M6 2h12M6 22h12M7 2c0 5 10 5 10 10S7 17 7 22M17 2c0 5-10 5-10 10s10 5 10 10"></path>' },
   used: { cls: '', color: '#19c3a6', body: '<circle cx="8" cy="15" r="4"></circle><path d="M10.8 12.2 20 3M16 7l3 3"></path><path d="M14 18l2 2 4-4"></path>' },
   revoked: { cls: 'fj-wob', color: '#ef6b4a', body: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path><path d="M3 3l18 18"></path>' },
@@ -46,7 +56,7 @@ const ERROR_ICONS = {
   offline: { cls: '', color: '#a19dae', body: '<path d="M2 8.8a15 15 0 0 1 20 0"></path><path d="M5 12.6a10 10 0 0 1 14 0"></path><path d="M8.5 16.1a5 5 0 0 1 7 0"></path><path d="M3 3l18 18"></path>' },
 };
 
-const icon = (size, body, cls = '') =>
+const icon = (size: number, body: string, cls = '') =>
   '<svg' + (cls ? ' class="' + cls + '"' : '') + ' width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + '</svg>';
 const ARROW = icon(18, '<path d="M5 12h14M13 6l6 6-6 6"></path>', 'fj-arrow');
 const PLAY = '<svg class="fj-arrow" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"></path></svg>';
@@ -56,7 +66,7 @@ const EYE = icon(20, '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"
 const LOGO = '<svg class="fj-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#ff5a36"></rect><path d="M11 8.5 L24 16 L11 23.5Z" fill="#0c0b11"></path><rect x="8" y="12.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="15.2" width="18" height="1.6" fill="#ff5a36"></rect><rect x="8" y="18.2" width="18" height="1.6" fill="#ff5a36"></rect></svg>';
 
 /** Score du mot de passe (0 à 4), même grille que la maquette : longueur, mélange de types, signes. */
-function passwordScore(p) {
+function passwordScore(p: string) {
   if (!p) return 0;
   let score = 0;
   if (p.length >= 8) score++;
@@ -67,8 +77,8 @@ function passwordScore(p) {
 }
 
 /** Temps restant avant `expiresAt` (« 2 j 23 h », « 5 h 12 min », « 40 min »), ou '' si la date est absente ou passée. */
-function remainingText(expiresAt, now = Date.now()) {
-  const end = Date.parse(expiresAt);
+function remainingText(expiresAt: string | undefined, now = Date.now()) {
+  const end = Date.parse(expiresAt as string);
   if (!Number.isFinite(end)) return '';
   const min = Math.floor((end - now) / 60000);
   if (min <= 0) return '';
@@ -81,28 +91,28 @@ function remainingText(expiresAt, now = Date.now()) {
 }
 
 /** Fonds acceptés : même règle que les billets (https, hôte autorisé, voir data/imageUrl.ts), les autres sont écartés. */
-const backdropUrls = (list) => (Array.isArray(list) ? list : []).map((u) => safeImageUrl(u)).filter(Boolean).slice(0, BACKDROP_MAX);
+const backdropUrls = (list: unknown) => (Array.isArray(list) ? list : []).map((u) => safeImageUrl(u)).filter(Boolean).slice(0, BACKDROP_MAX);
 /** Premier caractère (point de code entier, pas une unité de code UTF-16), en majuscule. */
-const initialOf = (name) => (Array.from(String(name || '').trim())[0] || '?').toUpperCase();
+const initialOf = (name: unknown) => (Array.from(String(name || '').trim())[0] || '?').toUpperCase();
 /** Texte limité à `n` caractères (points de code entiers) : un nom prérempli ne dépasse jamais la longueur acceptée. */
-const clip = (s, n) => Array.from(String(s || '')).slice(0, n).join('');
-const hostName = (c) => (c && c.inviter && c.inviter.name) || '';
-const profileName = (c) => (c && c.profile && c.profile.name) || '';
+const clip = (s: unknown, n: number) => Array.from(String(s || '')).slice(0, n).join('');
+const hostName = (c: Check | null) => (c && c.inviter && c.inviter.name) || '';
+const profileName = (c: Check | null) => (c && c.profile && c.profile.name) || '';
 
 /** Mur de fanart : quatre rangées défilantes (sens alternés), ou un fond de repli sans image. */
-function wallHTML(list) {
+function wallHTML(list: unknown) {
   const urls = backdropUrls(list);
   if (!urls.length) return '<div class="fj-wall fj-wall--plain" aria-hidden="true"></div>';
   const rows = ['fj-row--a', 'fj-row--b', 'fj-row--c', 'fj-row--d'].map((cls, r) => {
-    const base = [];
-    for (let i = 0; base.length < 6; i++) base.push(urls[(i + r * 3) % urls.length]);
+    const base: string[] = [];
+    for (let i = 0; base.length < 6; i++) base.push(urls[(i + r * 3) % urls.length] as string);
     return '<div class="fj-row ' + cls + '">' + base.concat(base).map((u) => '<img class="fj-tile" src="' + esc(u) + '" alt="" loading="lazy" decoding="async">').join('') + '</div>';
   });
   return '<div class="fj-wall" aria-hidden="true"><div class="fj-rows">' + rows.join('') + '</div></div>';
 }
 
 /** Bandeau d'image (formulaire, bienvenue, erreurs) : la première image valide, ou le fond de repli. */
-function bannerHTML(list, cls) {
+function bannerHTML(list: unknown, cls: string) {
   const [url] = backdropUrls(list);
   return '<div class="fj-banner ' + cls + (url ? '' : ' fj-banner--plain') + '" aria-hidden="true">' +
     (url ? '<img class="fj-banner-img" src="' + esc(url) + '" alt="" loading="lazy" decoding="async">' : '') +
@@ -110,7 +120,7 @@ function bannerHTML(list, cls) {
 }
 
 /** Avatar du profil ou de l'hôte : même rendu que les profils (avatar-art), initiale sur la couleur de repli. */
-function avatarHTML(person, cls) {
+function avatarHTML(person: Person, cls: string) {
   const p = person || {};
   return '<span class="fj-av ' + cls + '"' + avatarAttrs(p.avatar || null, AVATAR_COLOR) + ' aria-hidden="true">' + esc(initialOf(p.name)) + '</span>';
 }
@@ -118,7 +128,7 @@ function avatarHTML(person, cls) {
 const wordmarkHTML = () => '<span class="fj-wordmark">' + LOGO + '<span>last<span class="fj-accent">stream</span></span></span>';
 
 /** Copie des écrans d'erreur (états du lien, ou erreur de vérification). `host` : nom de l'hôte, s'il est connu. */
-function errorCopy(state, host) {
+function errorCopy(state: string, host: string): { title: string; body: string; cta: string; icon: string; retry?: boolean } {
   const who = host || t('la personne qui t’invite');
   switch (state) {
     case 'expired':
@@ -143,22 +153,22 @@ function goHome() {
 }
 
 /** Remplace le contenu de la vue, pose le focus sur le titre et branche les actions de l'écran. */
-function paint(ctx, html, bind) {
+function paint(ctx: Ctx, html: string, bind?: (root: HTMLElement) => void) {
   nextScreen();
-  ctx.root.innerHTML = html;
+  ctx.root.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- textes du serveur échappés par esc()
   if (bind) bind(ctx.root);
-  const title = ctx.root.querySelector('#fj-title');
+  const title = ctx.root.querySelector<HTMLElement>('#fj-title');
   if (title) title.focus({ preventScroll: true });
   hydrateAvatars(ctx.root).catch(() => undefined);
 }
 
 /** Vérifie le lien (sans le consommer) puis affiche l'arrivée, ou l'écran d'erreur de son état. */
-function start(ctx) {
+function start(ctx: Ctx) {
   nextScreen();
   ctx.root.innerHTML ='<section class="fj-page fj-page--state" aria-busy="true"><div class="fj-center"><p class="fj-loading" role="status">' + t('Vérification du lien…') + '</p></div></section>';
   checkHouseholdInvite(ctx.token).then(
     (res) => {
-      const c = res && typeof res === 'object' ? res : {};
+      const c: Json = res && typeof res === 'object' ? res : {};
       ctx.check = { inviter: c.inviter, profile: c.profile, expiresAt: c.expiresAt, backdrops: c.backdrops };
       if (c.state === 'ok') showArrival(ctx);
       else showError(ctx, LINK_STATES.includes(c.state) ? c.state : 'unknown');
@@ -175,8 +185,8 @@ function start(ctx) {
 }
 
 /** Écran d'arrivée : mur de fanart, arche avec le profil, hôte en bas à gauche, clé qui tourne, puis « Créer mon accès ». */
-function showArrival(ctx) {
-  const c = ctx.check;
+function showArrival(ctx: Ctx) {
+  const c = ctx.check as Check;
   const host = hostName(c);
   const prof = profileName(c) || t('ce profil');
   const left = remainingText(c.expiresAt);
@@ -199,17 +209,17 @@ function showArrival(ctx) {
       '<p class="fj-expiry fj-up fj-d6">' + CLOCK + '<span>' + t('Lien personnel à usage unique') + (left ? ' ' + t('· expire dans {left}', { left: esc(left) }) : '') + '</span></p>' +
     '</div></section>';
   paint(ctx, html, (root) => {
-    root.querySelector('[data-fj-create]').addEventListener('click', () => showForm(ctx));
+    q(root, '[data-fj-create]').addEventListener('click', () => showForm(ctx));
   });
 }
 
 /** Écran d'erreur : lien expiré, déjà utilisé, révoqué, inconnu, ou serveur injoignable. */
-function showError(ctx, state) {
-  const c = ctx.check || {};
+function showError(ctx: Ctx, state: string) {
+  const c: Check = ctx.check || {};
   const host = hostName(c);
   const prof = profileName(c);
   const copy = errorCopy(state, host);
-  const ic = ERROR_ICONS[copy.icon];
+  const ic = ERROR_ICONS[copy.icon]!;
   const kicker = host && prof ? t('Invitation de {host} · profil {prof}', { host, prof }) : t('Invitation au foyer');
   const fine = copy.retry ? '' : '<p class="fj-fine fj-up fj-d3">' + t('Par sécurité, une invitation au foyer sert une seule fois et dure au plus 7 jours.') + '</p>';
   const html = '<section class="fj-page fj-page--error" aria-label="' + t('Invitation au foyer') + '">' +
@@ -223,13 +233,13 @@ function showError(ctx, state) {
       fine +
     '</div></section>';
   paint(ctx, html, (root) => {
-    root.querySelector('[data-fj-action]').addEventListener('click', () => (copy.retry ? start(ctx) : goHome()));
+    q(root, '[data-fj-action]').addEventListener('click', () => (copy.retry ? start(ctx) : goHome()));
   });
 }
 
 /** Formulaire « Crée ton accès » : nom du profil prérempli, identifiant, mot de passe avec jauge, conditions. */
-function showForm(ctx) {
-  const c = ctx.check;
+function showForm(ctx: Ctx) {
+  const c = ctx.check as Check;
   const host = hostName(c);
   const prof = clip(profileName(c), NAME_MAX) || t('Nouveau profil');
   const html = '<section class="fj-page fj-page--form" aria-label="' + t('Créer mon accès') + '">' +
@@ -265,18 +275,18 @@ function showForm(ctx) {
   paint(ctx, html, (root) => bindForm(ctx, root));
 }
 
-function readForm(root) {
+function readForm(root: HTMLElement): FormValues {
   return {
-    name: root.querySelector('#fj-name').value.trim(),
-    login: root.querySelector('#fj-login').value.trim(),
-    pwd: root.querySelector('#fj-pwd').value,
-    cgu: root.querySelector('#fj-cgu').checked,
+    name: q<HTMLInputElement>(root, '#fj-name').value.trim(),
+    login: q<HTMLInputElement>(root, '#fj-login').value.trim(),
+    pwd: q<HTMLInputElement>(root, '#fj-pwd').value,
+    cgu: q<HTMLInputElement>(root, '#fj-cgu').checked,
   };
 }
 
 /** Erreurs de saisie par champ (vide = valide). Les règles reprennent celles de `register` (8 caractères minimum). */
-function validateForm(v) {
-  const e = {};
+function validateForm(v: FormValues) {
+  const e: Partial<Record<Field, string>> = {};
   if (!v.name) e.name = t('Donne un nom au profil.');
   else if (v.name.length > NAME_MAX) e.name = t('Nom : {NAME_MAX} caractères au plus.', { NAME_MAX });
   if (!v.login) e.login = t('Indique un e-mail ou un pseudo.');
@@ -285,8 +295,8 @@ function validateForm(v) {
   return e;
 }
 
-function setErr(root, field, text) {
-  const err = root.querySelector('#fj-' + field + '-err');
+function setErr(root: HTMLElement, field: Field, text: string) {
+  const err = root.querySelector<HTMLElement>('#fj-' + field + '-err');
   const input = root.querySelector('#fj-' + field);
   if (err) {
     err.textContent = text;
@@ -295,37 +305,37 @@ function setErr(root, field, text) {
   if (input) input.setAttribute('aria-invalid', text ? 'true' : 'false');
 }
 
-function setMsg(root, text) {
-  const msg = root.querySelector('#fj-msg');
+function setMsg(root: HTMLElement, text: string) {
+  const msg = root.querySelector<HTMLElement>('#fj-msg');
   if (!msg) return;
   msg.textContent = text;
   msg.hidden = !text;
 }
 
 /** Envoi en cours : le bouton et Retour sont figés (un retour d'écran pendant l'envoi relâcherait le lien). */
-function setBusy(root, busy) {
-  const btn = root.querySelector('[data-fj-submit]');
-  const back = root.querySelector('[data-fj-back]');
+function setBusy(root: HTMLElement, busy: boolean) {
+  const btn = root.querySelector<HTMLButtonElement>('[data-fj-submit]');
+  const back = root.querySelector<HTMLButtonElement>('[data-fj-back]');
   if (back) back.disabled = busy;
   if (!btn) return;
   btn.disabled = busy;
   btn.setAttribute('aria-busy', String(busy));
-  btn.querySelector('.fj-cta-label').textContent = busy ? t('Création de l’accès…') : t('Entrer dans le foyer');
+  q(btn, '.fj-cta-label').textContent = busy ? t('Création de l’accès…') : t('Entrer dans le foyer');
 }
 
 /**
  * Accès créé mais session non ouverte : le lien est consommé, donc « Entrer dans le foyer » ne doit plus renvoyer le formulaire.
  * Le bouton est remplacé par « Aller à la connexion ».
  */
-function showLoginOnly(root, text) {
-  const btn = root.querySelector('[data-fj-submit]');
+function showLoginOnly(root: HTMLElement, text: string) {
+  const btn = root.querySelector<HTMLButtonElement>('[data-fj-submit]');
   if (btn) {
     btn.hidden = true;
     btn.disabled = true;
   }
   setMsg(root, text);
   const form = root.querySelector('[data-fj-form]');
-  let go = root.querySelector('[data-fj-login]');
+  let go = root.querySelector<HTMLButtonElement>('[data-fj-login]');
   if (!go && form) {
     go = document.createElement('button');
     go.type = 'button';
@@ -338,12 +348,12 @@ function showLoginOnly(root, text) {
   go?.focus();
 }
 
-function bindForm(ctx, root) {
-  const form = root.querySelector('[data-fj-form]');
-  const pwd = root.querySelector('#fj-pwd');
-  const eye = root.querySelector('[data-fj-eye]');
+function bindForm(ctx: Ctx, root: HTMLElement) {
+  const form = q(root, '[data-fj-form]');
+  const pwd = q<HTMLInputElement>(root, '#fj-pwd');
+  const eye = q(root, '[data-fj-eye]');
   const segs = Array.from(root.querySelectorAll('.fj-seg'));
-  const label = root.querySelector('.fj-strength-label');
+  const label = q(root, '.fj-strength-label');
   const refresh = () => {
     const v = readForm(root);
     const score = passwordScore(v.pwd);
@@ -352,12 +362,12 @@ function bindForm(ctx, root) {
     // Le libellé n'est réécrit qu'au changement de palier : le lecteur d'écran n'annonce pas chaque frappe.
     if (label.dataset.level !== String(score)) {
       label.dataset.level = String(score);
-      label.textContent = STRENGTH_LABELS[score];
+      label.textContent = STRENGTH_LABELS[score] as string;
     }
     form.classList.toggle('is-ready', Object.keys(validateForm(v)).length === 0);
   };
   form.addEventListener('input', (ev) => {
-    const field = FIELD_OF_ID[ev.target.id];
+    const field = FIELD_OF_ID[(ev.target as HTMLElement).id];
     if (field) setErr(root, field, '');
     refresh();
   });
@@ -368,7 +378,7 @@ function bindForm(ctx, root) {
     eye.setAttribute('aria-label', shown ? t('Masquer le mot de passe') : t('Afficher le mot de passe'));
     eye.setAttribute('aria-pressed', String(shown));
   });
-  root.querySelector('[data-fj-back]').addEventListener('click', () => showArrival(ctx));
+  q(root, '[data-fj-back]').addEventListener('click', () => showArrival(ctx));
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
     submitForm(ctx, root);
@@ -376,23 +386,23 @@ function bindForm(ctx, root) {
   refresh();
 }
 
-async function submitForm(ctx, root) {
+async function submitForm(ctx: Ctx, root: HTMLElement) {
   if (ctx.busy) return;
   const v = readForm(root);
   const errors = validateForm(v);
-  const fields = ['name', 'login', 'pwd', 'cgu'];
+  const fields: Field[] = ['name', 'login', 'pwd', 'cgu'];
   fields.forEach((f) => setErr(root, f, errors[f] || ''));
   setMsg(root, '');
   const first = fields.find((f) => errors[f]);
   if (first) {
-    root.querySelector('#fj-' + first)?.focus();
+    root.querySelector<HTMLElement>('#fj-' + first)?.focus();
     return;
   }
   // Écran de l'envoi : si la page a changé pendant l'attente, la réponse n'est plus affichée ni appliquée.
   const screen = currentScreen;
   ctx.busy = true;
   setBusy(root, true);
-  let res;
+  let res: Awaited<ReturnType<typeof redeemHouseholdInvite>>;
   try {
     res = await redeemHouseholdInvite({ token: ctx.token, login: v.login, password: v.pwd, name: v.name });
   } catch (err) {
@@ -418,20 +428,20 @@ async function submitForm(ctx, root) {
 }
 
 /** Refus de `redeem` : erreur sous le champ concerné, ou message du formulaire, ou écran d'erreur si le lien a changé d'état. */
-function redeemFailed(ctx, root, code) {
-  const focusSubmit = () => root.querySelector('[data-fj-submit]')?.focus();
+function redeemFailed(ctx: Ctx, root: HTMLElement, code: string) {
+  const focusSubmit = () => root.querySelector<HTMLElement>('[data-fj-submit]')?.focus();
   switch (code) {
     case 'login_taken':
       setErr(root, 'login', t('Cet identifiant est déjà pris. Choisis-en un autre.'));
-      root.querySelector('#fj-login')?.focus();
+      root.querySelector<HTMLElement>('#fj-login')?.focus();
       return;
     case 'bad_login':
       setErr(root, 'login', t('Cet identifiant n’est pas valide : e-mail ou pseudo.'));
-      root.querySelector('#fj-login')?.focus();
+      root.querySelector<HTMLElement>('#fj-login')?.focus();
       return;
     case 'weak_password':
       setErr(root, 'pwd', t('Ce mot de passe est trop faible. Choisis-en un plus long.'));
-      root.querySelector('#fj-pwd')?.focus();
+      root.querySelector<HTMLElement>('#fj-pwd')?.focus();
       return;
     case 'expired':
     case 'used':
@@ -473,8 +483,8 @@ function confettiHTML() {
 }
 
 /** Écran de bienvenue : anneau conique, confettis, « Bienvenue chez toi, <nom> ». */
-function showWelcome(ctx, name) {
-  const c = ctx.check;
+function showWelcome(ctx: Ctx, name: string) {
+  const c = ctx.check as Check;
   const shown = name || 'toi';
   const html = '<section class="fj-page fj-page--welcome" aria-label="' + t('Bienvenue') + '">' +
     bannerHTML(c.backdrops, 'fj-banner--welcome') +
@@ -489,11 +499,11 @@ function showWelcome(ctx, name) {
       '<div class="fj-stack fj-up fj-d5"><button type="button" class="fj-cta fj-cta--block" data-fj-start>' + t('Commencer à regarder') + PLAY + '</button></div>' +
     '</div></section>';
   paint(ctx, html, (root) => {
-    root.querySelector('[data-fj-start]').addEventListener('click', goHome);
+    q(root, '[data-fj-start]').addEventListener('click', goHome);
   });
 }
 
 /** Affiche la page d'invitation dans `root` (remplace son contenu) et vérifie le lien. */
-export function mountFoyerJoin(root, token) {
+export function mountFoyerJoin(root: HTMLElement, token: string) {
   start({ root, token, check: null, busy: false });
 }
