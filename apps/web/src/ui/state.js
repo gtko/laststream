@@ -24,7 +24,7 @@ export const state = {
   upcoming: null,
   svcIO: null, // observateur des rangées de la page service
   ctxMenu: null, // menu contextuel ouvert
-  dragRow: null, // rangée en cours de glisser
+  dragRow: /** @type {{ r: HTMLElement & { _wt?: unknown }, x: number, sl: number, moved: boolean } | null} */ (null), // rangée en cours de glisser
   reordering: false, // affiche de « Ma liste » soulevée pour être déplacée (pas d'aperçu au survol)
   suppressClick: false,
 };

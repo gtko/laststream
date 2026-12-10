@@ -1,7 +1,7 @@
 /* Discussions Social v3 (lot F3) : fabriques DOM partagées (icônes, avatar, boutons) et rendu d'un message (bulle, carte
  * « titre », carte « moment », invitation, sondage, réactions, citation). Tout texte passe par textContent. */
 import { safeTmdbImage } from './safeImg';
-import { resolveArt } from './socialArt.js';
+import { resolveArt } from './socialArt';
 import {
   QUICK_REACTIONS, authorName, colorOf, hhmm, initialOf, messageText, pollShare, pollTotal, posLabel, STATUS_COLOR,
 } from './socialConvModel.js';

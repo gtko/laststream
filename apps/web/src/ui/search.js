@@ -29,7 +29,7 @@ import { dialogClock, looksLikeQuote } from '@laststream/protocol/dialog';
 import { playAt } from '../data/watchWith';
 import { playBest } from '../player/sessionLoader';
 import { supports } from './registry.js';
-import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio.js';
+import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio';
 import { colsSlotHTML, paintExplore } from './searchExplore';
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;

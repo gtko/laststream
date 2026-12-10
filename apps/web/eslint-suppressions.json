@@ -139,11 +139,6 @@
       "count": 8
     }
   },
-  "src/ui/homeprefs.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/household.js": {
     "laststream/no-html-sink": {
       "count": 3
@@ -255,11 +250,6 @@
     }
   },
   "src/ui/reset-ui.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
-  "src/ui/rows.js": {
     "laststream/no-html-sink": {
       "count": 1
     }

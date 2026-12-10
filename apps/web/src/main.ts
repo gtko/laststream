@@ -54,7 +54,7 @@ import { load } from './ui/home.js';
 import { parseRoute, showView } from './ui/router.js';
 import { startDlBadgeWatch } from './ui/dlBadgeWatch';
 import { startAndroidBack } from './ui/androidBack';
-import { startWebOsKeys } from './ui/webosKeys.js';
+import { startWebOsKeys } from './ui/webosKeys';
 import { ensureSocial, setSocialLoader, setSocialNotifier } from './ui/socialHooks.js';
 import { shareCodeFrom } from './ui/shareModel.js';
 import { isPlayerOpen } from './player/sessionLoader';
@@ -65,7 +65,7 @@ import './ui/scrollbars';
 import './ui/focusRing';
 // Mouvement (onde au clic, apparitions, transitions) : chargé à part, sans attendre, hors du budget du démarrage.
 void import('./ui/motion.js').catch(() => undefined);
-import './ui/rows.js';
+import './ui/rows';
 import './ui/ctxmenu.js';
 import './ui/hover.js';
 import './ui/follows';

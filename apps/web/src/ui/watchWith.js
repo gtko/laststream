@@ -13,7 +13,7 @@ import { friendRooms } from './homeSocialRows.js';
 import { hostFriend } from './parties.js';
 import { sortedFriends } from './partyfriends';
 import { openPartyDialog } from './partylaunch.js';
-import { openSheet } from './sheet.js';
+import { openSheet } from './sheet';
 import { avatarHTML, SEEN_LABEL } from './socialFmt.js';
 import { inviteToParty } from './socialHooks.js';
 import { esc, rewriteKeepingFocus } from './util.js';

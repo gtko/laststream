@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { companyMatches, studioCandidate, findStudio, studioIds, studioLabel, studioParams, studioQueryOk } from '../src/ui/searchStudio.js';
+import { companyMatches, studioCandidate, findStudio, studioIds, studioLabel, studioParams, studioQueryOk } from '../src/ui/searchStudio';
 
 const DISNEY = [
   { id: 2, name: 'Walt Disney Pictures' },

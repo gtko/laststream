@@ -7,18 +7,17 @@ import { pushLayer } from './backStack.js';
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** @type {{ close: (silent?: boolean) => void } | null} */
-let current = null;
+/** Options d'une feuille ; `html` : contenu déjà échappé par l'appelant. */
+interface SheetOpts { title: string; html: string; cls?: string; opener?: Element | null; locked?(): boolean; initialFocus?: string; onClose?(): void }
+/** Feuille ouverte. */
+interface SheetHandle { el: HTMLElement; close(silent?: boolean): void; readonly closed: boolean }
+
+let current: SheetHandle | null = null;
 let seq = 0;
 
-const visible = (/** @type {Element} */ el) => !el.closest('[hidden]');
+const visible = (el: Element) => !el.closest('[hidden]');
 
-/**
- * @param {{ title: string, html: string, cls?: string, opener?: Element | null, locked?: () => boolean,
- *   initialFocus?: string, onClose?: () => void }} o  `html` : contenu déjà échappé par l'appelant.
- * @returns {{ el: HTMLElement, close: (silent?: boolean) => void, readonly closed: boolean }}
- */
-export function openSheet(o) {
+export function openSheet(o: SheetOpts): SheetHandle {
   if (current) current.close(true);
   const id = 'sh-t-' + ++seq;
   const opener = o.opener || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
@@ -46,8 +45,8 @@ export function openSheet(o) {
   // Retour du téléphone : ferme la feuille (même pendant un appel, la page ne change pas pour autant).
   const releaseBack = pushLayer(() => close());
 
-  /** @param {boolean} [silent] sans rendre le focus (navigation en cours ou autre feuille qui s'ouvre) */
-  function close(silent) {
+  /** `silent` : sans rendre le focus (navigation en cours ou autre feuille qui s'ouvre). */
+  function close(silent?: boolean) {
     if (closed) return;
     closed = true;
     if (current === handle) current = null;
@@ -64,18 +63,17 @@ export function openSheet(o) {
     if (o.onClose) o.onClose();
   }
 
-  /** @param {KeyboardEvent} e */
-  function onKey(e) {
+  function onKey(e: KeyboardEvent) {
     if (closed) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
       if (!locked()) close();
     } else if (e.key === 'Tab') {
-      const f = Array.from(box.querySelectorAll(FOCUSABLE)).filter((x) => x instanceof HTMLElement && x.tabIndex >= 0 && visible(x));
+      const f = Array.from(box.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((x) => x instanceof HTMLElement && x.tabIndex >= 0 && visible(x));
       if (!f.length) { e.preventDefault(); box.focus(); return; }
-      const first = f[0];
-      const last = f[f.length - 1];
+      const first = f[0] as HTMLElement;
+      const last = f[f.length - 1] as HTMLElement;
       const a = document.activeElement;
       if (!box.contains(a) || a === box) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
       else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }

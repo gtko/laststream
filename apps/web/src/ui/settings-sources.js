@@ -8,7 +8,7 @@ import { connectShell, isShellEnvironment, openExternal } from '../player/shell'
 import { checkKey, classifyStreams, isDue, readCheck, writeCheck } from '../data/addonSafety';
 import { rememberAddonName } from '../sources/deviceFetch';
 import { parseManifestCatalogs } from '../data/addonCatalog';
-import { catalogBoxHTML, refreshCatalogs, setCatalogHome, toggleCatalogs } from './addonCatalogSettings.js';
+import { catalogBoxHTML, refreshCatalogs, setCatalogHome, toggleCatalogs } from './addonCatalogSettings';
 import { openAddonConfig } from './addonConfig.js';
 import { ICON } from './icons';
 import { detailEl, toast } from './dom.js';

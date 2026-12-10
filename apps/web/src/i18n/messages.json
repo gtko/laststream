@@ -71,7 +71,7 @@
   "src/sources/picker.ts"
  ],
  ", S{season} épisode {episode},": [
-  "src/ui/soon.js"
+  "src/ui/soon.ts"
  ],
  ", chaîne actuelle": [
   "src/ui/tvPanels.js"
@@ -690,7 +690,7 @@
  "Addon": [
   "src/data/migration/stremio.ts",
   "src/player/session.ts",
-  "src/ui/addonCatalogSettings.js",
+  "src/ui/addonCatalogSettings.ts",
   "src/ui/addonFiche.js"
  ],
  "Addon amont": [
@@ -827,7 +827,7 @@
   "src/player/ui.ts"
  ],
  "Afficher les catalogues de cet addon": [
-  "src/ui/addonCatalogSettings.js"
+  "src/ui/addonCatalogSettings.ts"
  ],
  "Afficher ou masquer les infos": [
   "index.html"
@@ -1192,7 +1192,7 @@
   "src/ui/friendNotes.js",
   "src/ui/hidden.js",
   "src/ui/homeRowMenu.ts",
-  "src/ui/homeprefs.js",
+  "src/ui/homeprefs.ts",
   "src/ui/migration.js",
   "src/ui/partylobby.js",
   "src/ui/profile-editor.js",
@@ -1359,7 +1359,7 @@
   "src/ui/libraryPage.js"
  ],
  "Appuie encore sur Retour pour quitter Laststream": [
-  "src/ui/webosKeys.js"
+  "src/ui/webosKeys.ts"
  ],
  "Après": [
   "src/player/sessionPicture.ts"
@@ -1543,7 +1543,7 @@
   "src/ui/admin/platform.js"
  ],
  "Aucun genre exclu": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Aucun genre ne t’arrête : tu as tout essayé.": [
   "src/data/retro.ts"
@@ -1660,7 +1660,7 @@
   "src/ui/libraryPage.js"
  ],
  "Aucun titre masqué": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Aucun titre masqué ne correspond à ces filtres.": [
   "src/ui/hidden.js"
@@ -2790,7 +2790,7 @@
   "src/ui/eveningCard.js",
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
-  "src/ui/soon.js",
+  "src/ui/soon.ts",
   "src/ui/tvHub.js"
  ],
  "Ce soir ?": [
@@ -2977,7 +2977,7 @@
   "src/ui/eveningsPane.js"
  ],
  "Cette soirée n’est plus disponible.": [
-  "src/ui/heroSocial.js",
+  "src/ui/heroSocial.ts",
   "src/ui/homeSocialRows.js"
  ],
  "Cette soirée n’existe plus.": [
@@ -4618,13 +4618,13 @@
   "src/ui/shows.js"
  ],
  "Dans {n} jours": [
-  "src/ui/soon.js"
+  "src/ui/soon.ts"
  ],
  "Dans {v} h {v2} min": [
   "src/ui/shows.js"
  ],
  "Dans {v} mois": [
-  "src/ui/soon.js"
+  "src/ui/soon.ts"
  ],
  "Dans « À regarder plus tard »": [
   "src/player/whoView.ts",
@@ -4667,7 +4667,7 @@
   "src/data/homeSocial.ts",
   "src/ui/eveningCard.js",
   "src/ui/shows.js",
-  "src/ui/soon.js"
+  "src/ui/soon.ts"
  ],
  "Demain soir": [
   "src/ui/tvHub.js"
@@ -4750,7 +4750,7 @@
   "src/player/sessionActions.ts"
  ],
  "Dernier épisode de la saison, fini vers {heure}": [
-  "src/ui/ficheEnds.js"
+  "src/ui/ficheEnds.ts"
  ],
  "Derniers ajouts": [
   "src/ui/libraryPage.js"
@@ -4844,7 +4844,7 @@
   "src/player/panels.ts"
  ],
  "Diffusion TV le {iso} · déjà en ligne ?": [
-  "src/ui/soon.js"
+  "src/ui/soon.ts"
  ],
  "Diffusé": [
   "src/data/calendar.ts"
@@ -5685,10 +5685,10 @@
   "src/player/sessionActions.ts"
  ],
  "Encore {duree} pour finir la saison": [
-  "src/ui/ficheEnds.js"
+  "src/ui/ficheEnds.ts"
  ],
  "Encore {n} épisode avant minuit\u0005Encore {n} épisodes avant minuit": [
-  "src/ui/ficheEnds.js"
+  "src/ui/ficheEnds.ts"
  ],
  "Enfant": [
   "src/ui/admin/account-drawer.js"
@@ -6104,10 +6104,10 @@
   "src/ui/referral-join.js"
  ],
  "Faire défiler vers la droite": [
-  "src/ui/rows.js"
+  "src/ui/rows.ts"
  ],
  "Faire défiler vers la gauche": [
-  "src/ui/rows.js"
+  "src/ui/rows.ts"
  ],
  "Familial": [
   "src/data/homeFilters.ts"
@@ -6497,10 +6497,10 @@
   "src/ui/tvHub.js"
  ],
  "Fini vers {heure} si tu lances maintenant": [
-  "src/ui/ficheEnds.js"
+  "src/ui/ficheEnds.ts"
  ],
  "Fini vers {heure} si tu reprends maintenant": [
-  "src/ui/ficheEnds.js"
+  "src/ui/ficheEnds.ts"
  ],
  "Flottantes": [
   "src/party/lobbyModel.ts"
@@ -6682,10 +6682,10 @@
   "src/ui/stats.js"
  ],
  "Genres réinitialisés": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Genres à ne jamais proposer": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Glint": [
   "src/data/avatars.ts"
@@ -6785,7 +6785,7 @@
  ],
  "Gérer": [
   "src/ui/channels/homeRows.js",
-  "src/ui/homeprefs.js",
+  "src/ui/homeprefs.ts",
   "src/ui/tvHub.js"
  ],
  "Gérer les membres": [
@@ -6795,7 +6795,7 @@
   "src/ui/auth-ui.js"
  ],
  "Gérer les titres masqués": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Gérer l’espace": [
   "src/ui/downloadBtn.js"
@@ -7710,7 +7710,7 @@
   "src/ui/homeSocialRows.js"
  ],
  "Je viens à {startsAt}": [
-  "src/ui/heroSocial.js"
+  "src/ui/heroSocial.ts"
  ],
  "Je vérifie avec d’autres photos…": [
   "src/player/whoView.ts"
@@ -8405,7 +8405,7 @@
   "src/mediaServers/webdav.ts"
  ],
  "Le prochain épisode finirait après minuit": [
-  "src/ui/ficheEnds.js"
+  "src/ui/ficheEnds.ts"
  ],
  "Le profil affiche son initiale sur la couleur choisie. Choisis la couleur du fond ci-dessous, puis « Utiliser l'initiale ».": [
   "src/ui/avatar-studio.js"
@@ -8830,7 +8830,7 @@
   "src/ui/sourceCatalog.js"
  ],
  "Les films vus ou regardés à 90 % et les séries vues en entier ne sont plus proposés sur l’accueil. Ils restent dans la bibliothèque, la recherche et la fiche.": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Les genres que tu aimes, ceux que tu évites, et les genres voisins à essayer pour sortir de ta bulle. Calculée à partir de tes notes, de ce que tu as vu et de « Ma liste ».": [
   "src/ui/taste.js"
@@ -8976,7 +8976,7 @@
   "src/player/sessionTracks.ts"
  ],
  "Les titres de ces genres sortent de l’accueil (films et séries).": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Les téléchargements iront dans le dossier du navigateur": [
   "src/ui/downloads.js"
@@ -9346,7 +9346,7 @@
   "src/ui/hidden.js"
  ],
  "Liste pleine : réaffiche des titres dans les réglages": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Liste vide": [
   "src/data/openrouterModels.ts"
@@ -9770,7 +9770,7 @@
   "src/ui/forum.js"
  ],
  "Masqué de l’accueil": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Masqués récemment": [
   "src/ui/hidden.js"
@@ -9799,13 +9799,13 @@
  "Me prévenir": [
   "src/ui/fiche.js",
   "src/ui/shows.js",
-  "src/ui/soon.js"
+  "src/ui/soon.ts"
  ],
  "Me prévenir chaque mois": [
   "src/ui/retro.js"
  ],
  "Me prévenir de la sortie": [
-  "src/ui/soon.js"
+  "src/ui/soon.ts"
  ],
  "Me rappeler": [
   "src/ui/calendarPage.js",
@@ -10845,7 +10845,7 @@
   "src/ui/person.js"
  ],
  "N’ajoute jamais ta clé de débrideur dans l’adresse d’un addon : elle serait appelée depuis cet appareil.": [
-  "src/ui/addonCatalogSettings.js"
+  "src/ui/addonCatalogSettings.ts"
  ],
  "OK": [
   "src/remote/phoneView.ts"
@@ -12451,7 +12451,7 @@
   "src/ui/homeRowMenu.ts"
  ],
  "Rangée à l’accueil": [
-  "src/ui/addonCatalogSettings.js",
+  "src/ui/addonCatalogSettings.ts",
   "src/ui/migrationReport.ts"
  ],
  "Rangées de l’accueil": [
@@ -13458,7 +13458,7 @@
   "src/ui/hidden.js"
  ],
  "Réaffiché sur l’accueil": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Réagir": [
   "src/ui/forum.js",
@@ -13924,7 +13924,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Saison finie vers {heure} si tu enchaînes": [
-  "src/ui/ficheEnds.js"
+  "src/ui/ficheEnds.ts"
  ],
  "Saison marquée comme vue": [
   "src/player/sessionActions.ts"
@@ -14338,7 +14338,7 @@
   "src/ui/services.js"
  ],
  "Ses catalogues sont lus depuis cet appareil et s’affichent dans l’app.": [
-  "src/ui/addonCatalogSettings.js"
+  "src/ui/addonCatalogSettings.ts"
  ],
  "Ses coups de cœur, rien que pour toi": [
   "src/ui/referral-join.js"
@@ -14568,7 +14568,7 @@
  "Sorti": [
   "src/data/calendar.ts",
   "src/ui/ficheModel.js",
-  "src/ui/soon.js",
+  "src/ui/soon.ts",
   "src/ui/tiles.js"
  ],
  "Sortie en France": [
@@ -14868,11 +14868,11 @@
  ],
  "Suivi": [
   "src/ui/follows.ts",
-  "src/ui/soon.js"
+  "src/ui/soon.ts"
  ],
  "Suivi (ne plus suivre)": [
   "src/ui/follows.ts",
-  "src/ui/soon.js"
+  "src/ui/soon.ts"
  ],
  "Suivi : tu seras prévenu des nouveautés": [
   "src/ui/follows.ts"
@@ -15749,7 +15749,7 @@
   "src/ui/hidden.js"
  ],
  "Titres masqués —": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Titres notés": [
   "src/ui/stats.js"
@@ -16093,7 +16093,7 @@
   "src/ui/downloads.js"
  ],
  "Tout réinitialiser": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "Tout se fait sur cet appareil : rien n’est envoyé à un serveur.": [
   "src/player/clipView.ts"
@@ -16891,7 +16891,7 @@
   "src/ui/foyer-join.js"
  ],
  "Une rangée par catalogue sur l’accueil.": [
-  "src/ui/addonCatalogSettings.js"
+  "src/ui/addonCatalogSettings.ts"
  ],
  "Une réplique, une minute": [
   "src/data/homeLayout.ts"
@@ -18890,7 +18890,7 @@
   "src/ui/libraryPage.js"
  ],
  "{n} genre exclu\u0005{n} genres exclus": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "{n} h": [
   "src/ui/words.js"
@@ -19005,7 +19005,7 @@
   "src/ui/friendLibrary.js"
  ],
  "{n} titre\u0005{n} titres": [
-  "src/ui/homeprefs.js"
+  "src/ui/homeprefs.ts"
  ],
  "{n} titre masqué\u0005{n} titres masqués": [
   "src/ui/hidden.js"
@@ -19861,7 +19861,7 @@
   "src/player/notesView.ts"
  ],
  "— soirée proposée à {startsAt}": [
-  "src/ui/heroSocial.js"
+  "src/ui/heroSocial.ts"
  ],
  "— {length} sont les tiennes : modifier ou supprimer": [
   "src/player/notesView.ts"

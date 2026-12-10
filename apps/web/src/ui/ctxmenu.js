@@ -7,7 +7,7 @@ import { isKidProfile, isServerMode } from '../data/auth';
 import { LastAddonError } from '../data/errors';
 import { shareBase } from '../data/shareBase';
 import { UserApiError } from '../data/userApi';
-import { toggleHidden } from './homeprefs.js';
+import { toggleHidden } from './homeprefs';
 import { fetchFull } from './ficheModel.js';
 import { getDetail } from './catalog.js';
 import { isFuture } from './dates';

@@ -1,6 +1,6 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { seasonEpisodes } from './seasons';
-import { countdownText, isPlaceholderTitle, isSoonPlayable, playableBadge, soonBell, soonInnerHTML } from './soon.js';
+import { countdownText, isPlaceholderTitle, isSoonPlayable, playableBadge, soonBell, soonInnerHTML } from './soon';
 import { userStore } from '../data/userStore';
 import { refreshWatchedUI } from './watched.js';
 import { api, tmdb, vibe } from '../data/lt';
@@ -11,7 +11,7 @@ import { markNext, nextToWatch } from './fiche.js';
 import { ratingList } from './ratings';
 import { summarize } from '../data/ratingSummary';
 import { ICON } from './icons';
-import { setFicheSeason } from './ficheEnds.js';
+import { setFicheSeason } from './ficheEnds';
 import { airedSeasonTargets, episodeDownloadHTML, hydrateDownloads, setSeasonDownload } from './downloadBtn.js';
 import { episodeParts, partLabel } from '../data/episodeParts';
 import './epStill';

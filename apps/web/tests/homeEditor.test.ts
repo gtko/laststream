@@ -16,7 +16,7 @@ vi.mock('../src/ui/fiche.js', () => ({ teardownFiche: vi.fn() }));
 vi.mock('../src/ui/fragments.js', () => ({ topBar: () => '<header class="top"></header>' }));
 vi.mock('../src/ui/socialButton', () => ({ socialAvailable: () => false }));
 vi.mock('../src/ui/state.js', () => ({ state: {} }));
-vi.mock('../src/ui/searchStudio.js', () => ({ studioIds: (r: Array<{ id: number }> | undefined) => (r ?? []).map((x) => x.id) }));
+vi.mock('../src/ui/searchStudio', () => ({ studioIds: (r: Array<{ id: number }> | undefined) => (r ?? []).map((x) => x.id) }));
 vi.mock('../src/data/flags', () => ({ channelsOn: () => false }));
 vi.mock('../src/data/auth', () => ({ isKidProfile: () => h.kid, isServerMode: () => false, auth: { profile: { id: 'p1' } } }));
 vi.mock('../src/data/userApi', () => ({ putSettings: vi.fn(async () => ({})), getSettings: vi.fn(async () => ({ settings: {} })) }));

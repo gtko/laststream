@@ -18,7 +18,12 @@ export const STUDIO_MIN_FILMS = 8;
 const STUDIO_MIN_VOTES = '30';
 
 /** La requête peut-elle être un nom de studio ? */
-export function studioQueryOk(q) {
+/** Société de production TMDB. */
+interface Company { id?: number | null; name: string }
+/** Accès TMDB injecté. */
+type TmdbFn = (path: string, params: Record<string, string>) => Promise<{ results?: Company[]; total_pages?: number } | null>;
+
+export function studioQueryOk(q: string) {
   const n = normTitle(q);
   return n.length >= STUDIO_MIN_CHARS && n.split(' ').length <= STUDIO_MAX_WORDS;
 }
@@ -32,7 +37,7 @@ const FILLER = new Set(('tous toutes tout les le la l des de du d un une et en p
  * Nom de studio à chercher : la requête elle-même si elle est courte, sinon ce qui reste d'une phrase une fois retirés
  * les mots de liaison (« tous les films de Disney », « films Pixar »). null si rien d'exploitable.
  */
-export function studioCandidate(q) {
+export function studioCandidate(q: string) {
   if (studioQueryOk(q) && !normTitle(q).split(' ').some((w) => FILLER.has(w))) return String(q).trim();
   const rest = normTitle(q).split(' ').filter((w) => w && !FILLER.has(w)).join(' ');
   return studioQueryOk(rest) ? rest : null;
@@ -42,7 +47,7 @@ export function studioCandidate(q) {
  * Une société correspond si chaque mot de la requête commence un mot de son nom
  * (« disney » → Walt Disney Pictures, Disneytoon Studios ; « ghibli » → Studio Ghibli).
  */
-export function companyMatches(name, q) {
+export function companyMatches(name: string, q: string) {
   const words = normTitle(name).split(' ').filter(Boolean);
   const qWords = normTitle(q).split(' ').filter(Boolean);
   if (!words.length || !qWords.length) return false;
@@ -50,8 +55,8 @@ export function companyMatches(name, q) {
 }
 
 /** Identifiants des sociétés retenues, sans doublon, dans l'ordre de TMDB, au plus STUDIO_MAX_COMPANIES. */
-export function studioIds(companies, q) {
-  const ids = [];
+export function studioIds(companies: (Company | null | undefined)[] | null | undefined, q: string) {
+  const ids: number[] = [];
   for (const c of companies || []) {
     if (!c || c.id == null || !companyMatches(c.name, q) || ids.includes(c.id)) continue;
     ids.push(c.id);
@@ -61,15 +66,15 @@ export function studioIds(companies, q) {
 }
 
 /** Nom affiché : la société au nom identique à la requête si elle existe, sinon la requête avec ses majuscules. */
-export function studioLabel(companies, q) {
+export function studioLabel(companies: (Company | null)[] | null | undefined, q: string) {
   const nq = normTitle(q);
   const same = (companies || []).find((c) => c && normTitle(c.name) === nq);
   if (same) return same.name;
-  return String(q).trim().replace(/(^|\s)(\p{L})/gu, (_, sp, l) => sp + l.toUpperCase());
+  return String(q).trim().replace(/(^|\s)(\p{L})/gu, (_, sp: string, l: string) => sp + l.toUpperCase());
 }
 
 /** Paramètres discover/movie d'une page de films du studio. */
-export function studioParams(ids, page) {
+export function studioParams(ids: number[], page: number) {
   return {
     with_companies: ids.join('|'),
     sort_by: 'popularity.desc',
@@ -83,13 +88,13 @@ export function studioParams(ids, page) {
  * Cherche le studio de la requête : { name, ids } ou null. `tmdb` est la fonction d'accès (injectée pour les tests).
  * Lit la première page de sociétés, puis les suivantes seulement si la première contient déjà une correspondance.
  */
-export async function findStudio(query, tmdb) {
+export async function findStudio(query: string, tmdb: TmdbFn) {
   const q = studioCandidate(query);
   if (!q) return null;
   const first = await tmdb('search/company', { query: q.trim() });
-  let companies = (first && first.results) || [];
+  let companies: Company[] = (first && first.results) || [];
   if (!studioIds(companies, q).length) return null;
-  const pages = Math.min(STUDIO_COMPANY_PAGES, Number(first.total_pages) || 1);
+  const pages = Math.min(STUDIO_COMPANY_PAGES, Number((first as { total_pages?: number }).total_pages) || 1);
   if (pages > 1) {
     const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) =>
       tmdb('search/company', { query: q.trim(), page: String(i + 2) }).catch(() => null)));

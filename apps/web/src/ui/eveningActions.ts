@@ -6,7 +6,7 @@ import { eveningErrorText } from '../data/eveningForm';
 import { commitEvening } from '../data/eveningsStore';
 import { cancelEvening, leaveEvening, stopEveningSeries } from '../data/socialV3Api';
 import { toast } from './dom.js';
-import { openSheet } from './sheet.js';
+import { openSheet } from './sheet';
 import { esc } from './util.js';
 import { t } from '../i18n';
 
