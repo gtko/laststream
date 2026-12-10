@@ -6,7 +6,7 @@
 import { canAdmin, isKidProfile, isServerMode } from '../data/auth';
 import { parseJoinHash } from '../party/join';
 import { detailEl } from './dom.js';
-import { mountEnsembleSide } from './ensembleSide.js';
+import { mountEnsembleSide } from './ensembleSide';
 import { ENSEMBLE_TABS, ensembleHash, ensembleTabOf } from './ensembleTabs';
 import { openEveningForm } from './eveningForm';
 import { EVENING_TABS, mountEveningsPane } from './eveningsPane';

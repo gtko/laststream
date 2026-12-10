@@ -15,7 +15,7 @@ import { teardownFiche } from './fiche.js';
 import { svcError, topBar } from './fragments.js';
 import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
-import { fetchProviders } from './providers.js';
+import { fetchProviders } from './providers';
 import { favoriteAirings, showCard, tonightTile } from './shows.js';
 import { state } from './state.js';
 import { playerEl } from './tv.js';

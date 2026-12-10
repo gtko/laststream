@@ -8,7 +8,7 @@ import { dayDiff } from './dates';
 import { ICON } from './icons';
 import { progressResume } from './resume';
 import { isSoonPlayable, playableBadge } from './soon';
-import { playDirect } from './sources-ui.js';
+import { playDirect } from './sources-ui';
 import { moreButtonHTML, removeButtonHTML } from './tileActions';
 import { esc, fmtMin } from './util';
 import { t as tr } from '../i18n';
@@ -168,7 +168,7 @@ export function hydrateContinue(root: ParentNode | null): void {
 /** Reprend la lecture à la position enregistrée, sans passer par le tiroir de sources quand une source convient. */
 export async function resumeCard(card: HTMLElement): Promise<void> {
   const key = card.dataset.resume as string;
-  const [type, id] = key.split(':');
+  const [type, id] = key.split(':') as [string, string];
   const entry = userStore.continueWatching().find((p) => p.key === key);
   const it = (await import('./state.js')).state.byKey.get(key);
   const season = card.dataset.season !== '' ? Number(card.dataset.season) : null;

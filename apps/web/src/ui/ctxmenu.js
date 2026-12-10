@@ -25,7 +25,7 @@ import { removeVideoResume } from '../data/videoResume';
 import { openPartyDialog } from './partylaunch';
 import { socialAvailable } from './socialButton';
 import { openShareDialog } from './socialHooks.js';
-import { openSources } from './sources-ui.js';
+import { openSources } from './sources-ui';
 import { state } from './state.js';
 import { getFavs } from './tv.js';
 import { mark } from './watched.js';
@@ -344,7 +344,7 @@ function ficheItems(t) {
   // Adulte connecté, titre sorti : « Regarder avec… » (feuille chargée au clic, hors du premier chargement) à la place de la watch party simple.
   const withSheet = partyKind(m) === 'with';
   const social = socialItems(t.el, () => m).map((x) => (x.id !== 'party' || !withSheet ? x
-    : { id: 'party', label: tr('Regarder avec…'), icon: ICON.users, run: () => import('./watchWith.js').then((w) => { if (!w.openWatchWith(t.el, m)) openPartyDialog(t.el); }, () => openPartyDialog(t.el)) }));
+    : { id: 'party', label: tr('Regarder avec…'), icon: ICON.users, run: () => import('./watchWith').then((w) => { if (!w.openWatchWith(t.el, m)) openPartyDialog(t.el); }, () => openPartyDialog(t.el)) }));
   extrasOf().forEach((fn) => fn(t).forEach((x) => items.push(x)));
   items.forEach((x) => { x.group = 'title'; });
   ficheDownloadMenuItems(m, m.seasons ? nextToWatch(m) : null, t.el).forEach((x) => items.push(x));

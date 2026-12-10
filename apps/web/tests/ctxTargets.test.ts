@@ -156,7 +156,7 @@ describe('entrées « Partager » et « Proposer une watch party »', () => {
   });
 
   it('fiche, compte adulte : « Regarder avec… » ouvre la feuille chargée au clic', async () => {
-    const ww = await import('../src/ui/watchWith.js');
+    const ww = await import('../src/ui/watchWith');
     const spy = vi.spyOn(ww, 'openWatchWith').mockReturnValue({} as ReturnType<typeof ww.openWatchWith>);
     onFiche(MODEL);
     mount('<div class="f-bg"><img src="/bg.jpg" alt=""></div>');

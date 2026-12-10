@@ -16,7 +16,7 @@ import { topBar } from './fragments.js';
 import { stopInfinite } from './infinite';
 import { directPlayRequest } from './playRequest';
 import { openShareDialog } from './socialHooks.js';
-import { playDirect } from './sources-ui.js';
+import { playDirect } from './sources-ui';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles';
 import { esc } from './util';

@@ -6,7 +6,7 @@ vi.mock('../src/ui/dom.js', () => ({ toast: (...a: unknown[]) => toast(...a) }))
 const runVfChecks = vi.fn(async () => 0);
 vi.mock('../src/data/vfWatch', () => ({ configureVfChecks: () => undefined, runVfChecks: (...a: unknown[]) => runVfChecks(...(a as [])) }));
 const openSources = vi.fn();
-vi.mock('../src/ui/sources-ui.js', () => ({ openSources: (...a: unknown[]) => openSources(...a) }));
+vi.mock('../src/ui/sources-ui', () => ({ openSources: (...a: unknown[]) => openSources(...a) }));
 const continueWatching = vi.fn(() => [] as Array<Record<string, unknown>>);
 vi.mock('../src/data/userStore', () => ({ userStore: { currentProfile: () => ({ id: 'p1' }), continueWatching: () => continueWatching() } }));
 

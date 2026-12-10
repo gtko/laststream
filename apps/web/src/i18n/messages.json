@@ -112,7 +112,7 @@
   "src/ui/auth-ui.js"
  ],
  ", ou planifie une soirée pour les inviter plus tard.": [
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  ", profil enfant": [
   "src/ui/auth-ui.js"
@@ -497,7 +497,7 @@
   "src/ui/household.js"
  ],
  "Achat": [
-  "src/ui/providers.js"
+  "src/ui/providers.ts"
  ],
  "Acteur": [
   "src/data/featured.ts",
@@ -635,7 +635,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "Activité indisponible pour le moment.": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.ts"
  ],
  "Activité indisponible.": [
   "src/ui/socialActivity.ts"
@@ -644,7 +644,7 @@
   "src/ui/socialCard.js"
  ],
  "Activité récente": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.ts"
  ],
  "Activé": [
   "src/player/panels.ts"
@@ -893,7 +893,7 @@
  ],
  "Ajouter des amis": [
   "src/ui/sharedList.js",
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Ajouter des amis à la liste": [
   "src/ui/sharedList.js"
@@ -907,7 +907,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Ajouter un ami": [
-  "src/ui/friendRail.js",
+  "src/ui/friendRail.ts",
   "src/ui/socialSidebar.js"
  ],
  "Ajouter un favori": [
@@ -1459,7 +1459,7 @@
   "src/ui/shareDialog.js"
  ],
  "Aucun ami n’est en ligne pour le moment. Planifie une soirée : ils recevront l’invitation.": [
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Aucun ami pour l’instant : tu pourras partager le lien depuis le salon.": [
   "src/ui/partylaunch.ts"
@@ -1468,7 +1468,7 @@
   "src/ui/partyfriends.ts"
  ],
  "Aucun ami pour l’instant.": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.ts"
  ],
  "Aucun ami pour l’instant. Ajoute-en depuis la barre des amis.": [
   "src/ui/partyfriends.ts"
@@ -3038,7 +3038,7 @@
   "src/ui/parties.js"
  ],
  "Chacun lit avec son propre compte, au même moment.": [
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Chacun son profil, sa liste et sa progression, sur la télé, le téléphone ou la tablette. Un seul abonnement couvre tout le foyer.": [
   "src/ui/cloud-promo.js"
@@ -3204,7 +3204,7 @@
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/common.ts",
   "src/ui/calendarPage.js",
-  "src/ui/ensembleSide.js",
+  "src/ui/ensembleSide.ts",
   "src/ui/eveningsPane.ts",
   "src/ui/forum.js",
   "src/ui/friendLibrary.js",
@@ -4611,7 +4611,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Dans un salon : {title}": [
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Dans {m} min": [
   "src/ui/channels/upcoming.ts",
@@ -4937,7 +4937,7 @@
   "src/ui/shows.js"
  ],
  "Disponible sur :": [
-  "src/ui/providers.js"
+  "src/ui/providers.ts"
  ],
  "Disponible sur {name}": [
   "src/ui/services.ts"
@@ -4952,7 +4952,7 @@
   "src/ui/downloads.js"
  ],
  "Disponibles maintenant": [
-  "src/ui/ensembleSide.js",
+  "src/ui/ensembleSide.ts",
   "src/ui/libraryPage.js"
  ],
  "Disponibles {where}": [
@@ -5612,16 +5612,16 @@
  "En ligne": [
   "src/data/adminModel.ts",
   "src/ui/admin/users.js",
-  "src/ui/friendRail.js",
+  "src/ui/friendRail.ts",
   "src/ui/partyfriends.ts",
   "src/ui/socialConvThread.js",
   "src/ui/socialFmt.ts",
   "src/ui/socialProfileModel.ts",
   "src/ui/socialSidebar.js",
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "En ligne · regarde {title}": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.ts"
  ],
  "En numérique": [
   "src/ui/homeEditorial.js"
@@ -5667,7 +5667,7 @@
   "src/data/calendar.ts"
  ],
  "En train de regarder": [
-  "src/ui/friendRail.js",
+  "src/ui/friendRail.ts",
   "src/ui/socialCard.js",
   "src/ui/socialSidebar.js"
  ],
@@ -5857,7 +5857,7 @@
   "src/ui/shareModel.ts"
  ],
  "Envoyer un billet": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.ts"
  ],
  "Envoyer un feedback": [
   "src/ui/feedback.js",
@@ -6730,7 +6730,7 @@
  "Gratuit": [
   "src/data/openrouterModels.ts",
   "src/ui/model-combobox.js",
-  "src/ui/providers.js"
+  "src/ui/providers.ts"
  ],
  "Gratuit, sur le site ou l’application de la chaîne.": [
   "src/ui/tvHub.js"
@@ -6910,7 +6910,7 @@
  ],
  "Hors ligne": [
   "src/ui/downloadBtn.js",
-  "src/ui/friendRail.js",
+  "src/ui/friendRail.ts",
   "src/ui/partyfriends.ts",
   "src/ui/partylaunch.ts",
   "src/ui/socialConvThread.js",
@@ -7056,7 +7056,7 @@
   "src/ui/profile-editor.js"
  ],
  "Il te reste {freeTickets}": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.ts"
  ],
  "Illisible": [
   "src/ui/partypanel.js"
@@ -7558,7 +7558,7 @@
   "src/ui/shareDialog.js"
  ],
  "Invite quelqu’un à regarder avec toi. Le billet peut déjà contenir un mot et 3 coups de cœur.": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.ts"
  ],
  "Invite tes proches avec un billet personnel : un mot et trois coups de cœur. Choisis un billet disponible pour le personnaliser. Chaque billet ne sert qu’une fois ; ton filleul pourra devenir ton ami en un clic.": [
   "src/ui/invites.js"
@@ -7567,12 +7567,12 @@
   "src/ui/referral-join.js"
  ],
  "Inviter": [
-  "src/ui/ensembleSide.js",
+  "src/ui/ensembleSide.ts",
   "src/ui/partyfriends.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
   "src/ui/socialSidebar.js",
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Inviter dans ma watch party": [
   "src/ui/socialCard.js"
@@ -7597,10 +7597,10 @@
  ],
  "Inviter {name}": [
   "src/ui/eveningForm.ts",
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Inviter {name} dans un salon": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.ts"
  ],
  "Inviter · {n}": [
   "src/ui/socialSidebar.js"
@@ -9378,7 +9378,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Location": [
-  "src/ui/providers.js"
+  "src/ui/providers.ts"
  ],
  "Logos et visuels. Facultative.": [
   "src/ui/admin/services.js"
@@ -11049,7 +11049,7 @@
   "src/ui/channels/ytWatch.ts"
  ],
  "Ouvrir un salon pour ce titre": [
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Ouvrir {title} à {pos}": [
   "src/ui/friendNotes.js"
@@ -11064,7 +11064,7 @@
   "src/ui/shows.js"
  ],
  "Où regarder {where} (ouvre TMDB / JustWatch dans un nouvel onglet)": [
-  "src/ui/providers.js"
+  "src/ui/providers.ts"
  ],
  "PIN d’abonné TheTVDB": [
   "src/ui/admin/services.js"
@@ -11289,7 +11289,7 @@
   "src/sources/rank.ts"
  ],
  "Pas disponible en streaming {where}": [
-  "src/ui/providers.js"
+  "src/ui/providers.ts"
  ],
  "Pas d’abonnement en cours.": [
   "src/ui/subscribe-ui.js"
@@ -11526,7 +11526,7 @@
   "src/ui/admin/users.js"
  ],
  "Personne n’est en ligne pour l’instant.": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.ts"
  ],
  "Personne à inviter pour l’instant. Ajoute des amis depuis la page Amis : tu pourras aussi inviter plus tard.": [
   "src/ui/eveningForm.ts"
@@ -11606,7 +11606,7 @@
  "Planifier une soirée": [
   "src/ui/ensemble.js",
   "src/ui/eveningForm.ts",
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Planifiée": [
   "src/ui/admin/system.ts"
@@ -12760,7 +12760,7 @@
  "Regarde {title}": [
   "src/ui/partyfriends.ts",
   "src/ui/partylaunch.ts",
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Regarde {v}{ep} · {pos}": [
   "src/ui/socialConvModel.ts"
@@ -12785,7 +12785,7 @@
  ],
  "Regarder avec…": [
   "src/ui/ctxmenu.js",
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Regarder en direct": [
   "src/ui/shows.js",
@@ -12819,7 +12819,7 @@
   "src/ui/pick.js",
   "src/ui/socialConvDom.ts",
   "src/ui/socialSidebar.js",
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Rejoindre Laststream": [
   "src/ui/auth-ui.js"
@@ -12839,7 +12839,7 @@
   "src/ui/homeSocialRows.js"
  ],
  "Rejoindre le salon de {name}": [
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Rejoindre à nouveau": [
   "src/ui/partyjoin.js"
@@ -13257,7 +13257,7 @@
   "src/ui/admin/users.js"
  ],
  "Rien pour l’instant. Ce que regardent et notent tes amis apparaîtra ici.": [
-  "src/ui/ensembleSide.js",
+  "src/ui/ensembleSide.ts",
   "src/ui/socialActivity.ts"
  ],
  "Rien trouvé": [
@@ -16120,7 +16120,7 @@
   "src/ui/registry.js"
  ],
  "Tout voir ({length})": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.ts"
  ],
  "Tout voir dans Ensemble": [
   "src/ui/homeSocialRows.js"
@@ -16305,7 +16305,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Trouver des amis": [
-  "src/ui/ensembleSide.js"
+  "src/ui/ensembleSide.ts"
  ],
  "Trouver ma clé sur {kind}": [
   "src/ui/settings-media.js"
@@ -16468,7 +16468,7 @@
   "src/ui/shareDialog.js"
  ],
  "Tu n’as pas encore d’amis ici.": [
-  "src/ui/watchWith.js"
+  "src/ui/watchWith.ts"
  ],
  "Tu n’as plus d’invitation libre : le lien se copie sans invitation.": [
   "src/ui/shareDialog.js"
@@ -18228,7 +18228,7 @@
   "src/ui/admin/platform.js"
  ],
  "regarde {title}": [
-  "src/ui/friendRail.js"
+  "src/ui/friendRail.ts"
  ],
  "regarde{v} aussi ·": [
   "src/player/ui.ts"
@@ -18354,7 +18354,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "sur {length}": [
-  "src/ui/settings-nav.js",
+  "src/ui/settings-nav.ts",
   "src/ui/settings-ui.ts"
  ],
  "sur {total}": [

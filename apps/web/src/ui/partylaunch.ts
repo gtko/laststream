@@ -11,7 +11,7 @@ import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { handlePartyCreateError } from './partyerrors';
 import { sortedFriends } from './partyfriends';
 import { safeTmdbImage } from './safeImg';
-import { playFrom, requestFrom } from './sources-ui.js';
+import { playFrom, requestFrom } from './sources-ui';
 import { avatarHTML, nameOf, SEEN_LABEL } from './socialFmt';
 import { state } from './state.js';
 import { esc } from './util';

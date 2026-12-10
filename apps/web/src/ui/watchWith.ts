@@ -18,6 +18,12 @@ import { avatarHTML, SEEN_LABEL } from './socialFmt';
 import { inviteToParty } from './socialHooks.js';
 import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';
+import type { Json } from '../data/lt';
+import type { FriendV3 } from '../data/socialV3Api';
+
+/** Salon ouvert, tel que renvoyé par la liste des salons. */
+type Room = Json;
+type Row = [FriendV3, Room | null];
 
 /** Amis montrés au plus (les salons d'abord, puis les amis en ligne). */
 const ROWS_MAX = 8;
@@ -26,19 +32,19 @@ const ROWS_MAX = 8;
 const friendsNow = () => sortedFriends().filter((f) => !f.muted);
 
 /** Lignes de la feuille : [ami, salon ou null], salons d'abord, puis les amis connectés. */
-function watchWithRows(friends, rooms) {
+function watchWithRows(friends: FriendV3[], rooms: Room[]): Row[] {
   const open = friendRooms(rooms, friends);
-  const byPid = new Map();
+  const byPid = new Map<string, Room>();
   for (const r of open) {
     const f = hostFriend(r.host, friends);
     if (f && !byPid.has(f.pid)) byPid.set(f.pid, r);
   }
-  const inRoom = friends.filter((f) => byPid.has(f.pid)).map((f) => [f, byPid.get(f.pid)]);
-  const online = friends.filter((f) => !byPid.has(f.pid) && f.status !== 'offline').map((f) => [f, null]);
+  const inRoom = friends.filter((f) => byPid.has(f.pid)).map((f): Row => [f, byPid.get(f.pid)]);
+  const online = friends.filter((f) => !byPid.has(f.pid) && f.status !== 'offline').map((f): Row => [f, null]);
   return [...inRoom, ...online].slice(0, ROWS_MAX);
 }
 
-function rowHTML([f, room]) {
+function rowHTML([f, room]: Row) {
   const name = friendName(f);
   const sub = room ? tr('Dans un salon : {title}', { title: esc(room.title) }) : f.watching ? tr('Regarde {title}', { title: esc(f.watching.title) }) : esc(SEEN_LABEL[f.status] || tr('En ligne'));
   const act = room
@@ -48,7 +54,7 @@ function rowHTML([f, room]) {
 }
 
 /** Contenu de la liste : lignes, ou le message qui explique pourquoi il n'y en a pas. */
-function watchWithListHTML(friends, rooms) {
+function watchWithListHTML(friends: FriendV3[], rooms: Room[]) {
   const rows = watchWithRows(friends, rooms);
   if (rows.length) return '<ul class="ww-list">' + rows.map(rowHTML).join('') + '</ul>';
   if (!friends.length) return '<p class="ww-empty">' + tr('Tu n’as pas encore d’amis ici.') + ' <a href="#/friends" data-go data-ww-go>' + tr('Ajouter des amis') + '</a>' + tr(', ou planifie une soirée pour les inviter plus tard.') + '</p>';
@@ -58,16 +64,13 @@ function watchWithListHTML(friends, rooms) {
 /**
  * Ouvre la feuille pour `model` (titre de la fiche : `{ name, ... }`). Rend la feuille, ou `null` quand elle n'existe pas pour ce profil
  * (hors compte, profil enfant) : l'appelant garde alors son comportement d'origine.
- * @param {Element | null} opener
- * @param {{ name?: string } | null} model
  */
-export function openWatchWith(opener, model) {
+export function openWatchWith(opener: Element | null, model: { name?: string } | null) {
   if (!eveningsAvailable()) return null;
   const pid0 = auth.profile ? auth.profile.id : '';
   const same = () => (auth.profile ? auth.profile.id : '') === pid0;
-  /** @type {any[]} */
-  let rooms = [];
-  let unsub = () => undefined;
+  let rooms: Room[] = [];
+  let unsub: () => void = () => undefined;
   let last = '';
   const sheet = openSheet({
     title: tr('Regarder avec…'),

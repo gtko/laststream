@@ -33,7 +33,7 @@ import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } fro
 import {
   CATEGORIES, card, fieldRow, flip, isOn, navHTML, panelHTML, rowHTML, switchRow,
 } from './settings-ui';
-import { bindSettingsNav, syncNav } from './settings-nav.js';
+import { bindSettingsNav, syncNav } from './settings-nav';
 import { detailEl, toast, toastError } from './dom.js';
 import { ambientOn } from './constants.js';
 import { esc } from './util';

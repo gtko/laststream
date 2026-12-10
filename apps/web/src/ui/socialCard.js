@@ -24,7 +24,7 @@ import {
   watchLine,
 } from './socialFmt';
 import { createFriendNotes } from './friendNotes.js';
-import { playDirect } from './sources-ui.js';
+import { playDirect } from './sources-ui';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles';
 import { esc } from './util';
