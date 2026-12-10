@@ -791,7 +791,6 @@
     "apps/web/src/ui/channels/homeRows.js",
     "apps/web/src/ui/channels/laterRow.js",
     "apps/web/src/ui/channels/page.js",
-    "apps/web/src/ui/discover.ts",
     "apps/web/src/ui/ensembleSide.ts",
     "apps/web/src/ui/ensembleTabs.ts",
     "apps/web/src/ui/ficheScore.ts",
