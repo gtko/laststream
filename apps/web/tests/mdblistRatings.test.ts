@@ -50,7 +50,7 @@ function mockFetch(url: string): Response {
 let catalog: typeof import('../src/ui/catalog.js');
 let hero: typeof import('../src/ui/hero.js');
 let hover: typeof import('../src/ui/hover.js');
-let cont: typeof import('../src/ui/continue.js');
+let cont: typeof import('../src/ui/continue');
 
 /** Attend que les requêtes en vol se terminent (ou que la condition soit vraie). */
 async function settle(cond?: () => boolean): Promise<void> {
@@ -85,7 +85,7 @@ beforeAll(async () => {
   catalog = await import('../src/ui/catalog.js');
   hero = await import('../src/ui/hero.js');
   hover = await import('../src/ui/hover.js');
-  cont = await import('../src/ui/continue.js');
+  cont = await import('../src/ui/continue');
 });
 
 beforeEach(() => {

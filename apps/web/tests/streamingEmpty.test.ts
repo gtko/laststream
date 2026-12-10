@@ -19,7 +19,7 @@ vi.mock('../src/ui/dom.js', () => {
 vi.mock('../src/ui/fragments.js', () => ({ topBar: (_b: boolean, tabs: string) => '<header>' + tabs + '</header>' }));
 vi.mock('../src/data/flags', () => ({ channelsOn: () => true }));
 vi.mock('../src/data/auth', () => ({ isKidProfile: () => false, isServerMode: () => false, auth: { profile: { id: 'p' } } }));
-vi.mock('../src/ui/channels/cards.js', () => ({
+vi.mock('../src/ui/channels/cards', () => ({
   avatarHTML: (_id: string, name: string) => '<span class="ch-ava">' + name.slice(0, 2) + '</span>',
   laterCardHTML: (v: { id: string }) => '<div class="ch-card" data-later="' + v.id + '"></div>',
   liveCardHTML: (l: { login: string }) => '<a class="ch-card is-live" data-live="' + l.login + '"></a>',

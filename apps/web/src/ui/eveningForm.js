@@ -12,7 +12,7 @@ import { createEvening, inviteToEvening, removeEveningGuest, updateEvening } fro
 import { getState as socialState } from '../data/socialStore';
 import { toast } from './dom.js';
 import { openSheet } from './sheet';
-import { avatarHTML } from './socialFmt.js';
+import { avatarHTML } from './socialFmt';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 

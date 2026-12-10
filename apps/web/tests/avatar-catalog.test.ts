@@ -8,7 +8,7 @@ import {
   type Catalog,
 } from '../src/data/avatar-catalog';
 import { SETTINGS_STORAGE_KEY, reloadSettings } from '../src/data/config';
-import { avatarAttrs, hydrateAvatars } from '../src/ui/avatar-art.js';
+import { avatarAttrs, hydrateAvatars } from '../src/ui/avatar-art';
 
 const BASE = 'http://srv.test';
 const CATALOG_KEY = 'laststream.avatars.catalog';

@@ -7,7 +7,7 @@ import { isOpenSignup, onFlags } from '../data/flags';
 import { checkInviteTicket, normalizeInviteCode, parseInviteCode, withoutInvite } from '../data/invite';
 import { getBase, isOfficialBase } from '../data/config';
 import { me as readMe, UserApiError } from '../data/userApi';
-import { avatarAttrs } from './avatar-art.js';
+import { avatarAttrs } from './avatar-art';
 import { brand } from './fragments.js';
 import { ICON } from './icons';
 import { openProfileEditor, PROFILE_COLORS as COLORS } from './profile-editor.js';

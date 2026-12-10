@@ -4,7 +4,7 @@ import { hasCommunity, isKidProfile, isProfileLocked, signOut } from '../data/au
 import { feedbackAvailable } from '../data/feedback';
 import { channelsOn } from '../data/flags';
 import { userStore } from '../data/userStore';
-import { avatarAttrs } from './avatar-art.js';
+import { avatarAttrs } from './avatar-art';
 import { ICON } from './icons';
 import { friendsButtonHTML } from './socialButton';
 import { downloadsNavHTML } from './downloadBtn.js';
@@ -15,19 +15,21 @@ import { t as tr } from '../i18n';
 const TOP_DROP = '.topbar [data-drop]';
 
 /** Lien d'un menu : icône + libellé. */
-const menuLink = (href, attrs, icon, label) =>
+type NavEntry = [string, string, string, keyof typeof ICON, string];
+
+const menuLink = (href: string, attrs: string, icon: keyof typeof ICON, label: string) =>
   '<a href="' + href + '"' + attrs + '>' + ICON[icon] + '<span>' + label + '</span></a>';
 
 /** Menu principal : [identifiant, adresse, attributs du lien, icône, libellé].
  * Collections et Découvrir vivent dans la Recherche (vide) et sur l'accueil ; « Choisir pour moi » est le bouton « Ce soir ? ».
  * « TV » regroupe le direct, le guide, la soirée, le replay et les émissions ; « Streaming » les chaînes YouTube et Twitch
  * (seulement avec le flag « youtube-twitch »). */
-const NAV_TV = ['tv', '#/tele', ' data-go', 'play', tr('TV')];
+const NAV_TV: NavEntry = ['tv', '#/tele', ' data-go', 'play', tr('TV')];
 /** « Scènes cultes » (LAST-1728) : dans le menu principal, juste après Films, pour la mettre en avant (jamais sur le profil enfant,
  * dont la barre ne passe pas par mainNav). */
-const NAV_SCENES = ['scenes', '#/scenes', ' data-go', 'film', tr('Scènes cultes')];
-const NAV_STREAMING = ['streaming', '#/streaming', ' data-go', 'tv', tr('Streaming')];
-const mainNav = () => [
+const NAV_SCENES: NavEntry = ['scenes', '#/scenes', ' data-go', 'film', tr('Scènes cultes')];
+const NAV_STREAMING: NavEntry = ['streaming', '#/streaming', ' data-go', 'tv', tr('Streaming')];
+const mainNav = (): NavEntry[] => [
   ['series', '#/series', ' data-go', 'layers', tr('Séries')],
   ['films', '#/films', ' data-go', 'film', tr('Films')],
   NAV_SCENES,
@@ -37,13 +39,13 @@ const mainNav = () => [
 ];
 
 /** Attributs d'état du lien de la page affichée (`current` : identifiant de mainNav()). */
-const currentAttrs = (id, current) => (id === current ? ' aria-current="page"' : '');
+const currentAttrs = (id: string, current: string | undefined) => (id === current ? ' aria-current="page"' : '');
 
 /** Entrée « Ensemble » (comptes connectés hors profil enfant) : [identifiant, adresse, attributs, icône, libellé], après Documentaires. */
-const ENSEMBLE_NAV = ['ensemble', '#/ensemble', ' data-go', 'users', tr('Ensemble')];
+const ENSEMBLE_NAV: NavEntry = ['ensemble', '#/ensemble', ' data-go', 'users', tr('Ensemble')];
 
 /** Menu « Explorer » : les entrées hors menu principal ; sous 1220 px, les entrées du menu principal (et Ensemble si social) s'y ajoutent (classe nav-pop-compact). */
-function exploreMenuHTML(idSuffix, current, social) {
+function exploreMenuHTML(idSuffix: string, current: string | undefined, social: unknown) {
   const compact = '<ul class="nav-pop-list nav-pop-compact">' +
     (social ? [...mainNav(), ENSEMBLE_NAV] : mainNav()).map(([id, href, attrs, icon, label]) => '<li>' + menuLink(href, attrs + currentAttrs(id, current), icon, label) + '</li>').join('') + '</ul>';
   const main = '<ul class="nav-pop-list">' +
@@ -111,38 +113,38 @@ export function topActionsHTML({ kid = false, social = false, server = false, ow
 }
 
 // ---------- Comportement ----------
-const topDrops = () => Array.from(document.querySelectorAll(TOP_DROP));
-const panelOf = (drop) => drop.querySelector('.nav-pop');
-const triggerOf = (drop) => drop.querySelector('[data-drop-btn]');
-const isOpen = (drop) => !panelOf(drop).hidden;
+const topDrops = () => Array.from(document.querySelectorAll<HTMLElement>(TOP_DROP));
+const panelOf = (drop: Element) => drop.querySelector('.nav-pop') as HTMLElement;
+const triggerOf = (drop: Element) => drop.querySelector('[data-drop-btn]') as HTMLElement;
+const isOpen = (drop: Element) => !panelOf(drop).hidden;
 /** Éléments du menu dans l'ordre affiché : les liens d'accès rapide (écrans étroits) sont en tête. */
-const itemsOf = (drop) => Array.from(panelOf(drop).querySelectorAll('a[href], button:not([disabled])'))
+const itemsOf = (drop: Element) => Array.from(panelOf(drop).querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
   .sort((a, b) => Number(!a.closest('.nav-pop-compact')) - Number(!b.closest('.nav-pop-compact')));
 
-function openDrop(drop, focusFirst) {
+function openDrop(drop: Element, focusFirst: boolean) {
   closeAll(drop);
   panelOf(drop).hidden = false;
   triggerOf(drop).setAttribute('aria-expanded', 'true');
   if (focusFirst) moveFocus(drop, 1);
 }
 
-function closeDrop(drop, returnFocus = false) {
+function closeDrop(drop: Element, returnFocus = false) {
   if (!isOpen(drop)) return;
   panelOf(drop).hidden = true;
   triggerOf(drop).setAttribute('aria-expanded', 'false');
   if (returnFocus) triggerOf(drop).focus();
 }
 
-function closeAll(keep = null) {
+function closeAll(keep: Element | null = null) {
   topDrops().forEach((d) => { if (d !== keep) closeDrop(d); });
 }
 
 /** Flèche haut/bas : passe à l'élément suivant ou précédent du menu (les éléments masqués sont ignorés). */
-function moveFocus(drop, dir) {
+function moveFocus(drop: Element, dir: number) {
   const list = itemsOf(drop);
   const n = list.length;
   if (!n) return;
-  const cur = list.indexOf(document.activeElement);
+  const cur = list.indexOf(document.activeElement as HTMLElement);
   for (let k = 0; k < n; k += 1) {
     const idx = cur < 0 ? (dir > 0 ? k : n - 1 - k) : (((cur + dir * (k + 1)) % n) + n) % n;
     const cand = list[idx];
@@ -151,12 +153,12 @@ function moveFocus(drop, dir) {
   }
 }
 
-async function onClick(e) {
+async function onClick(e: MouseEvent) {
   const t = e.target;
   if (!(t instanceof Element)) return;
   const trigger = t.closest('.topbar [data-drop-btn]');
   if (trigger) {
-    const drop = trigger.closest(TOP_DROP);
+    const drop = trigger.closest(TOP_DROP) as Element;
     if (isOpen(drop)) closeDrop(drop);
     else openDrop(drop, e.detail === 0); // clavier (Entrée, Espace) : on entre dans le menu
     return;
@@ -192,13 +194,13 @@ async function onClick(e) {
   closeAll();
 }
 
-function onKeyDown(e) {
+function onKeyDown(e: KeyboardEvent) {
   const open = topDrops().find(isOpen);
   if (!open) {
     const trigger = e.target instanceof Element ? e.target.closest('.topbar [data-drop-btn]') : null;
     if (trigger && e.key === 'ArrowDown') {
       e.preventDefault();
-      openDrop(trigger.closest(TOP_DROP), true);
+      openDrop(trigger.closest(TOP_DROP) as Element, true);
     }
     return;
   }
@@ -215,7 +217,7 @@ function onKeyDown(e) {
 }
 
 /** Le focus quitte le menu : on le referme (un clic hors zone est géré par onClick). */
-function onFocusOut(e) {
+function onFocusOut(e: FocusEvent) {
   const open = topDrops().find(isOpen);
   if (!open) return;
   const next = e.relatedTarget;

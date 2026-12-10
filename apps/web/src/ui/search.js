@@ -19,7 +19,7 @@ import { tabbar } from './home.js';
 import { ICON } from './icons';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
-import { mainNavHTML, topActionsHTML } from './topnav.js';
+import { mainNavHTML, topActionsHTML } from './topnav';
 import { esc } from './util';
 import { kindOf, looksLikeDescription, rankResults, resultKey, splitBanned, titleMatch } from './searchRank';
 import { MAX_PAGES_PER_CLICK, hasMore, moreLabel, needsMore, sectionLimit } from './searchPaging';

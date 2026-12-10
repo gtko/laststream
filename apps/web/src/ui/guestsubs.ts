@@ -4,20 +4,27 @@
  * Habillage du lecteur principal : classes `lp-subs` (player.css) et réglages lus avec src/player/subs.ts. Le dernier choix de
  * langue est mémorisé dans ce seul navigateur. Aucune URL ici. */
 import { LI } from '../player/icons';
-import { activeCue, cueHtml, parseCues, readSubStyle } from '../player/subs';
+import { activeCue, cueHtml, parseCues, readSubStyle, type Cue } from '../player/subs';
 import { t as tr } from '../i18n';
 
 /** Clé locale du dernier choix de langue (chaîne vide = sous-titres désactivés). */
 export const SUBS_KEY = 'laststream.party.subs';
 /** Nombre maximal de pistes affichées (miroir de MAX_PARTY_TRACKS côté hôte). */
 const MAX_TRACKS = 8;
+
+interface GuestTrack { id: string; lang: string; label: string; vtt: string }
+/** Barre de l'invité (createGuestControls) : ce que ce module en utilise. */
+interface GuestControls {
+  root: HTMLElement; subtitleLayer: HTMLElement; sideSlot: HTMLElement;
+  addMenuButton(o: { id: string; icon: string; label: string; onClick: () => void }): HTMLElement;
+}
 const CC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
   '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 10.3a2 2 0 1 0 0 3.4M16.2 10.3a2 2 0 1 0 0 3.4"/></svg>';
 
 /** Pistes reçues : seules les chaînes attendues sont gardées, le libellé se replie sur la langue. */
-export function cleanTracks(list) {
+export function cleanTracks(list: unknown): GuestTrack[] {
   if (!Array.isArray(list)) return [];
-  const out = [];
+  const out: GuestTrack[] = [];
   for (const t of list) {
     if (out.length >= MAX_TRACKS) break;
     if (!t || typeof t.id !== 'string' || !t.id || typeof t.vtt !== 'string') continue;
@@ -38,7 +45,7 @@ function readRemembered() {
   }
 }
 
-function writeRemembered(lang) {
+function writeRemembered(lang: string) {
   try {
     globalThis.localStorage?.setItem(SUBS_KEY, lang);
   } catch {
@@ -51,7 +58,7 @@ function writeRemembered(lang) {
  * setTracks(pistes) (liste du salon, [] = aucune), tick(positionSec) (recale la cue), closeMenu(), destroy().
  * onOpen() est appelé quand le menu s'ouvre (le chat se ferme alors, pour ne pas se superposer).
  */
-export function createGuestSubs(controls, { onOpen } = {}) {
+export function createGuestSubs(controls: GuestControls, { onOpen }: { onOpen?: () => void } = {}) {
   const doc = controls.root.ownerDocument;
   const layer = controls.subtitleLayer;
   const style = readSubStyle();
@@ -63,29 +70,29 @@ export function createGuestSubs(controls, { onOpen } = {}) {
   pop.hidden = true;
   pop.innerHTML = '<h3>' + tr('Sous-titres') + '</h3><div class="gs-list" role="menu"></div>';
   controls.sideSlot.appendChild(pop);
-  const list = pop.querySelector('.gs-list');
+  const list = pop.querySelector('.gs-list') as HTMLElement;
 
   const btn = controls.addMenuButton({ id: 'subs', icon: CC_ICON, label: tr('Sous-titres'), onClick: toggle });
   btn.hidden = true;
   btn.setAttribute('aria-haspopup', 'menu');
   btn.setAttribute('aria-expanded', 'false');
 
-  let tracks = [];
+  let tracks: GuestTrack[] = [];
   /** Piste active (id) et ses cues ; cache des cues analysées pour la liste courante. */
-  let selected = null;
-  let cues = null;
-  let cache = new Map();
+  let selected: string | null = null;
+  let cues: Cue[] | null = null;
+  let cache = new Map<string, Cue[]>();
   let lastPos = 0;
   let lastHtml = '';
   let open = false;
   let destroyed = false;
-  const listeners = [];
-  const listen = (target, type, fn, capture = false) => {
+  const listeners: [EventTarget, string, EventListener, boolean][] = [];
+  const listen = (target: EventTarget, type: string, fn: EventListener, capture = false) => {
     target.addEventListener(type, fn, capture);
     listeners.push([target, type, fn, capture]);
   };
 
-  function cuesOf(t) {
+  function cuesOf(t: GuestTrack) {
     let c = cache.get(t.id);
     if (!c) {
       try {
@@ -104,18 +111,18 @@ export function createGuestSubs(controls, { onOpen } = {}) {
     const html = cue ? cueHtml(cue.text) : '';
     if (html === lastHtml) return;
     lastHtml = html;
-    layer.innerHTML = html ? '<span>' + html + '</span>' : '';
+    layer.innerHTML = html ? '<span>' + html + '</span>' : ''; // eslint-disable-line laststream/no-html-sink -- texte de la cue échappé par cueHtml
   }
 
-  function item(id, label) {
+  function item(id: string | null, label: string) {
     const checked = id === selected;
     const b = doc.createElement('button');
     b.type = 'button';
     b.className = 'gs-item';
     b.setAttribute('role', 'menuitemradio');
     b.setAttribute('aria-checked', checked ? 'true' : 'false');
-    b.innerHTML = '<span class="gs-check" aria-hidden="true">' + (checked ? LI.check : '') + '</span><span class="gs-label"></span>';
-    b.querySelector('.gs-label').textContent = label;
+    b.innerHTML = '<span class="gs-check" aria-hidden="true">' + (checked ? LI.check : '') + '</span><span class="gs-label"></span>'; // eslint-disable-line laststream/no-html-sink -- icône SVG constante, libellé posé par textContent
+    (b.querySelector('.gs-label') as HTMLElement).textContent = label;
     b.addEventListener('click', () => choose(id));
     return b;
   }
@@ -126,7 +133,7 @@ export function createGuestSubs(controls, { onOpen } = {}) {
     for (const t of tracks) list.appendChild(item(t.id, t.label));
   }
 
-  function select(t) {
+  function select(t: GuestTrack | null) {
     selected = t ? t.id : null;
     cues = t ? cuesOf(t) : null;
     layer.innerHTML = '';
@@ -136,7 +143,7 @@ export function createGuestSubs(controls, { onOpen } = {}) {
   }
 
   /** Choix de l'invité : la langue est mémorisée (sauf piste sans langue, impossible à retrouver ensuite). */
-  function choose(id) {
+  function choose(id: string | null) {
     if (destroyed) return;
     const t = id === null ? null : tracks.find((x) => x.id === id) ?? null;
     select(t);
@@ -146,7 +153,7 @@ export function createGuestSubs(controls, { onOpen } = {}) {
   }
 
   /** Liste reçue du salon : la langue précédemment choisie est réactivée si elle est présente. */
-  function setTracks(list) {
+  function setTracks(list: unknown) {
     if (destroyed) return;
     tracks = cleanTracks(list);
     cache = new Map();
@@ -158,7 +165,7 @@ export function createGuestSubs(controls, { onOpen } = {}) {
   }
 
   /** Position de lecture (secondes) : recale la cue affichée. */
-  function tick(pos) {
+  function tick(pos: number) {
     if (destroyed) return;
     lastPos = Number.isFinite(pos) ? pos : 0;
     paint();
@@ -185,15 +192,15 @@ export function createGuestSubs(controls, { onOpen } = {}) {
   }
 
   // Le menu se referme au clic hors de lui (bouton compris : il bascule) et à Échap.
-  listen(doc, 'pointerdown', (e) => {
+  listen(doc, 'pointerdown', (e: Event) => {
     if (!open) return;
     const t = e.target instanceof Node ? e.target : null;
     if (t && (pop.contains(t) || btn.contains(t))) return;
     closeMenu();
   });
   // Phase de capture : Échap ferme le menu avant le gestionnaire global de la page (events.js) qui quitterait la page.
-  listen(doc, 'keydown', (e) => {
-    if (open && e.key === 'Escape') {
+  listen(doc, 'keydown', (e: Event) => {
+    if (open && (e as KeyboardEvent).key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
       closeMenu();

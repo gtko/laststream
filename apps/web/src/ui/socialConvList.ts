@@ -12,15 +12,20 @@ import {
 import { groupErrorMessage } from './socialChat.js';
 import { t } from '../i18n';
 
+type SocialState = ReturnType<typeof store.getState>;
+type ConvInfo = NonNullable<ReturnType<typeof convInfo>>;
+type Poll = { question: string; options: { label: string; votes: number }[] };
+
 /** Boîte « Nouveau groupe » : nom (≤ 40) et 2 à 19 amis. Ouvre le groupe créé. */
-function openGroupDialog(opener, toast) {
-  let nameEl = null;
-  const picked = new Set();
+function openGroupDialog(opener: HTMLElement, toast: ((m: string) => void) | undefined) {
+  let nameEl: HTMLInputElement | null = null;
+  const picked = new Set<string>();
   openDialog({
     title: t('Nouveau groupe'), confirmLabel: t('Créer le groupe'), opener,
     build(body, ctl) {
-      nameEl = h('input', 'cvd-input', null, { type: 'text', maxlength: GROUP_NAME_MAX, placeholder: t('Nom du groupe (ex. Ciné du dimanche)'), 'aria-label': t('Nom du groupe') });
-      body.append(nameEl);
+      const input: HTMLInputElement = h('input', 'cvd-input', null, { type: 'text', maxlength: GROUP_NAME_MAX, placeholder: t('Nom du groupe (ex. Ciné du dimanche)'), 'aria-label': t('Nom du groupe') });
+      nameEl = input;
+      body.append(input);
       const hint = h('p', 'cvd-hint', '');
       const list = h('div', 'cvd-people', null, { role: 'group', 'aria-label': t('Amis à ajouter') });
       const s = store.getState();
@@ -28,7 +33,7 @@ function openGroupDialog(opener, toast) {
       const check = () => {
         const n = picked.size;
         hint.textContent = t('{n} ami{v} choisi{v} (de {GROUP_MEMBERS_MIN} à {GROUP_MEMBERS_MAX})', { n, v: (n > 1 ? 's' : ''), GROUP_MEMBERS_MIN, GROUP_MEMBERS_MAX });
-        ctl.setValid(nameEl.value.trim() !== '' && n >= GROUP_MEMBERS_MIN && n <= GROUP_MEMBERS_MAX);
+        ctl.setValid(input.value.trim() !== '' && n >= GROUP_MEMBERS_MIN && n <= GROUP_MEMBERS_MAX);
       };
       if (!people.length) list.append(h('p', 'cvd-hint', t('Ajoute d’abord des amis pour créer un groupe.')));
       for (const f of people) {
@@ -43,13 +48,13 @@ function openGroupDialog(opener, toast) {
         list.append(label);
       }
       body.append(list, hint);
-      nameEl.addEventListener('input', check);
+      input.addEventListener('input', check);
       check();
     },
     onConfirm: async () => {
       let conv;
-      try { conv = await store.createGroup(nameEl.value.trim(), [...picked]); } catch (e) {
-        throw new Error(groupErrorMessage(e, (pid) => personName(pid, store.getState())));
+      try { conv = await store.createGroup((nameEl as HTMLInputElement).value.trim(), [...picked]); } catch (e) {
+        throw new Error(groupErrorMessage(e, (pid: string) => personName(pid, store.getState())));
       }
       if (toast) toast(t('Groupe créé.'));
       openConversation(conv.conv);
@@ -58,10 +63,10 @@ function openGroupDialog(opener, toast) {
 }
 
 /** Avatar de ligne : un avatar pour un ami, deux avatars superposés pour un groupe. */
-function rowAvatar(inf) {
+function rowAvatar(inf: ConvInfo) {
   if (inf.kind === 'dm') return avatarEl({ name: inf.name, avatarColor: inf.avatarColor, avatar: inf.avatar }, 42, inf.known ? inf.status : '');
   const wrap = h('span', 'cv-stack is-list', null, { 'aria-hidden': 'true' });
-  inf.members.slice(0, 2).forEach((m, i) => {
+  inf.members.slice(0, 2).forEach((m: { handle: { name: string }; avatarColor?: string; avatar?: string }, i: number) => {
     const a = avatarEl({ name: m.handle.name, avatarColor: m.avatarColor, avatar: m.avatar }, 28);
     a.classList.add(i === 0 ? 'is-a' : 'is-b');
     wrap.append(a);
@@ -70,7 +75,7 @@ function rowAvatar(inf) {
   return wrap;
 }
 
-function miniPoll(poll) {
+function miniPoll(poll: Poll) {
   const box = h('div', 'cvl-poll', null, { role: 'group', 'aria-label': t('Sondage : {question}', { question: poll.question }) });
   box.append(h('div', 'cvl-poll-q', t('Sondage · {question}', { question: poll.question })));
   for (const o of poll.options.slice(0, 3)) {
@@ -84,12 +89,8 @@ function miniPoll(poll) {
   return box;
 }
 
-/**
- * @param {HTMLElement} el conteneur de l'onglet
- * @param {{ toast?: (m: string) => void }} [deps]
- * @returns {() => void}
- */
-export function renderConversationList(el, deps = {}) {
+/** `el` : conteneur de l'onglet. Renvoie la fonction de nettoyage. */
+export function renderConversationList(el: HTMLElement, deps: { toast?: (m: string) => void } = {}): () => void {
   el.textContent = '';
   const wrap = h('div', 'cvl');
   const bar = h('div', 'cvl-bar');
@@ -102,18 +103,18 @@ export function renderConversationList(el, deps = {}) {
 
   let alive = true;
   let query = '';
-  let timer = null;
+  let timer: ReturnType<typeof setInterval> | null = null;
   let sig = '';
 
-  function entries(s) {
-    const out = [];
+  function entries(s: SocialState) {
+    const out: ConvInfo[] = [];
     for (const c of s.conversations) { const inf = convInfo(dmConv(c.pid), s); if (inf) out.push(inf); }
     for (const g of s.groups) { const inf = convInfo(g.conv, s); if (inf) out.push(inf); }
     out.sort((a, b) => (b.last ? b.last.createdAt : 0) - (a.last ? a.last.createdAt : 0));
     return out;
   }
 
-  function item(inf, s) {
+  function item(inf: ConvInfo, s: SocialState) {
     const li = h('li', 'cvl-item');
     const typing = store.typingPids(s, inf.conv).filter((p) => !s.me || p !== s.me.pid);
     const unread = inf.unread > 0;
@@ -125,7 +126,7 @@ export function renderConversationList(el, deps = {}) {
     const name = h('b', 'cvl-name', inf.name);
     if (inf.household) name.append(h('span', 'cvl-home', ' ' + t('· foyer')));
     top.append(name, h('span', 'cvl-time' + (unread ? ' is-unread' : ''), inf.last ? listTime(inf.last.createdAt) : ''));
-    const names = typing.map((p) => (inf.kind === 'group' ? (inf.members.find((m) => m.pid === p) || { handle: { name: t('Quelqu’un') } }).handle.name : inf.name));
+    const names = typing.map((p) => (inf.kind === 'group' ? (inf.members.find((m: { pid: string }) => m.pid === p) || { handle: { name: t('Quelqu’un') } }).handle.name : inf.name));
     const prev = h('div', 'cvl-prev' + (unread ? ' is-unread' : '') + (typing.length ? ' is-typing' : ''), typing.length ? typingText(names) : previewOf(inf, s));
     mid.append(top, prev);
     b.append(mid);
@@ -145,7 +146,7 @@ export function renderConversationList(el, deps = {}) {
     const fresh = q
       ? [...s.friends, ...s.household].filter((f) => !all.some((i) => i.conv === dmConv(f.pid)) && fold(f.nickname || f.handle.name).includes(q))
       : [];
-    const next = [q, getActiveConv(), ...shown.map((i) => [i.conv, i.name, i.unread, i.last && i.last.id, i.last && i.last.poll ? JSON.stringify(i.last.poll.options.map((o) => o.votes)) : '', store.typingPids(s, i.conv).join(','), i.status, i.avatarColor].join('~')), ...fresh.map((f) => f.pid)].join('|');
+    const next = [q, getActiveConv(), ...shown.map((i) => [i.conv, i.name, i.unread, i.last && i.last.id, i.last && i.last.poll ? JSON.stringify(i.last.poll.options.map((o: { votes: number }) => o.votes)) : '', store.typingPids(s, i.conv).join(','), i.status, i.avatarColor].join('~')), ...fresh.map((f) => f.pid)].join('|');
     if (!force && next === sig) return;
     sig = next;
     list.textContent = '';
@@ -167,7 +168,7 @@ export function renderConversationList(el, deps = {}) {
   }
 
   search.addEventListener('input', () => { query = search.value; paint(store.getState(), true); });
-  search.addEventListener('keydown', (e) => {
+  search.addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.key === 'Escape' && search.value) { e.stopPropagation(); search.value = ''; query = ''; paint(store.getState(), true); }
   });
   const unsub = store.subscribe((s) => paint(s));

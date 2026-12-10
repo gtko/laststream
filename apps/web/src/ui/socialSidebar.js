@@ -15,7 +15,7 @@ import { activityHTML } from './socialActivity';
 import {
   ADD_ERRORS, STATUS_OPTIONS, SEEN_LABEL, ago, agoText, avatarHTML, byName, clock, customStatusText, episodeCode, livePos, nameHTML, nameOf,
   posterBox, progressPct, remainingLabel, shortName, socialErrorMessage, watchLine, watchState,
-} from './socialFmt.js';
+} from './socialFmt';
 import { inviteToParty, openConversation as openConvHook, openProfileEditor, renderConversationList } from './socialHooks.js';
 import { SI } from './socialIcons';
 import { openStatusEditor } from './socialStatusEditor';

@@ -17,7 +17,7 @@ import { go } from './router.js';
 import { teardownFiche } from './fiche.js';
 import { avatarEl, h } from './socialConvDom.js';
 import { openDialog } from './socialConvDialog';
-import { ago, agoText } from './socialFmt.js';
+import { ago, agoText } from './socialFmt';
 import { quoteOf, renderMarkdown } from './forumMarkdown';
 import { t as tr, tn, intlLocale } from '../i18n';
 

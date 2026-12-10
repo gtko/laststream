@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { filterAvailable } from './avail';
 import { isReleasedItem } from './dates';
-import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from './continue.js';
+import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from './continue';
 import { renderFollowRow } from './calendar.js';
 import { starsText } from './rate';
 import { RECS_COUNT, HOME_ROW_COUNT, compactItems, excludeList, rawOf, readRecs, saveRecs, todayLocal } from '../data/recs';
@@ -29,7 +29,7 @@ import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
 import { creditsLinkHTML } from './credits';
 import { renderFeatured, renderHomeCollections } from './collections.js';
 import { renderServices } from './services.js';
-import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav.js';
+import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav';
 import { socialAvailable } from './socialButton';
 import { mountRail, railSlotHTML, stripSlotHTML } from './friendRailSlot';
 import { watchHeroSocial } from './heroSocial';

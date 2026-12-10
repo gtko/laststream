@@ -9,7 +9,7 @@ import { heroA } from './hero.js';
 import { resolveHomeRow } from './registry.js';
 import { continueSection } from './home.js';
 import { brand } from './fragments.js';
-import { topActionsHTML } from './topnav.js';
+import { topActionsHTML } from './topnav';
 import { esc } from './util';
 import { t } from '../i18n';
 

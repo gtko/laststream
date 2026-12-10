@@ -2,7 +2,7 @@
  * Chargé à la demande après le premier affichage de l'accueil, hors profil enfant. Les nouveautés sont relues toutes les
  * deux minutes tant que l'accueil est affiché ; un streamer suivi qui démarre fait apparaître un bandeau discret (jamais
  * pendant une lecture : l'accueil est alors masqué). */
-import { avatarHTML, liveCardHTML, videoCardHTML } from './cards.js';
+import { avatarHTML, liveCardHTML, videoCardHTML } from './cards';
 import { getChannels, loadChannels, loadFeed, onChannelsChange } from '../../data/channels';
 import { channelsOn } from '../../data/flags';
 import { t as tr } from '../../i18n';

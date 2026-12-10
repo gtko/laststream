@@ -21,7 +21,7 @@ import { webCompatContext } from '../sources/load';
 import { webCompatOf } from '../sources/webCompat';
 import { CHAT_MAX_CHARS, COUNTDOWN_DEFAULT_SEC, VOTE_MAX_OPTIONS, partyErrorText } from '../party/protocol';
 import { loadSources, pollSources } from '../sources/load';
-import { avatarAttrs } from './avatar-art.js';
+import { avatarAttrs } from './avatar-art';
 import { openPartyCreate } from './partyCreate.js';
 import { friendsListHTML, invitedPids, inviteInto } from './partyfriends';
 import { handlePartyCreateError } from './partyerrors';

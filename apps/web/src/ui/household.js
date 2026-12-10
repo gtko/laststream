@@ -7,7 +7,7 @@ import {
   createHouseholdInvite, householdErrorCode, listHouseholdInvites, removeProfileLogin, revokeHouseholdInvite,
 } from '../data/householdApi';
 import { shareBase } from '../data/shareBase';
-import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
+import { avatarAttrs, hydrateAvatars } from './avatar-art';
 import { ICON } from './icons';
 import { card } from './settings-ui.js';
 import { esc } from './util';
