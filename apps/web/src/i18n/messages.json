@@ -1189,7 +1189,7 @@
   "src/ui/eveningForm.ts",
   "src/ui/feedback.ts",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/hidden.ts",
   "src/ui/homeRowMenu.ts",
   "src/ui/homeprefs.ts",
@@ -1832,7 +1832,7 @@
   "src/ui/settings.js"
  ],
  "Aucune note pour l’instant.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Aucune personnalité pour cette recherche.": [
   "src/ui/search.js"
@@ -2939,7 +2939,7 @@
   "src/ui/sharedList.ts"
  ],
  "Cette note n’existe plus.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Cette page ne peut pas s’afficher dans l’app : ouvre-la dans le navigateur.": [
   "src/ui/addonConfig.ts"
@@ -3208,7 +3208,7 @@
   "src/ui/eveningsPane.ts",
   "src/ui/forum.js",
   "src/ui/friendLibrary.ts",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/model-combobox.ts",
   "src/ui/parties.ts",
   "src/ui/search.js",
@@ -5742,7 +5742,7 @@
   "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/profile-editor.js",
   "src/ui/settings.js",
   "src/ui/settingsThemeEditor.ts",
@@ -10189,15 +10189,15 @@
   "src/ui/admin/system.ts",
   "src/ui/eveningCard.ts",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/settings-sources.js",
   "src/ui/settingsThemeEditor.ts"
  ],
  "Modifier la note": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Modifier la note sur {title}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Modifier la réaction à": [
   "src/player/notesView.ts"
@@ -10632,17 +10632,17 @@
   "src/ui/rate.ts"
  ],
  "Note invalide : 1 à {TEXT_MAX} caractères, ou un seul emoji.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note masquée (Anti-spoiler) : tu n’as pas encore vu ce passage.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note minimale": [
   "src/ui/discover.ts",
   "src/ui/homeCreate.ts"
  ],
  "Note modifiée": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note possible une fois le titre vu, ou à moitié": [
   "src/ui/rate.ts"
@@ -10654,7 +10654,7 @@
   "src/ui/rate.ts"
  ],
  "Note supprimée": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note texte, {NOTE_MAX} caractères au plus": [
   "src/player/notesView.ts"
@@ -10676,7 +10676,7 @@
   "src/player/playbackSocial.ts"
  ],
  "Notes indisponibles.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Notifications": [
   "src/ui/socialProfile.js"
@@ -11052,10 +11052,10 @@
   "src/ui/watchWith.ts"
  ],
  "Ouvrir {title} à {pos}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Ouvrir ›": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Où enregistrer": [
   "src/ui/downloads.js"
@@ -13576,7 +13576,7 @@
   "src/ui/forum.js",
   "src/ui/foyer-join.ts",
   "src/ui/friendLibrary.ts",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/home.js",
   "src/ui/household.js",
   "src/ui/infinite.ts",
@@ -14527,7 +14527,7 @@
   "src/ui/socialCard.js"
  ],
  "Son historique n’est pas partagé.": [
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/socialCard.js"
  ],
  "Son indisponible : la source met trop de temps à répondre": [
@@ -14923,7 +14923,7 @@
   "src/ui/admin/system.ts",
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/settings.js",
   "src/ui/settingsThemeEditor.ts"
  ],
@@ -14934,7 +14934,7 @@
   "src/ui/profile-editor.js"
  ],
  "Supprimer cette note ?": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Supprimer cette réaction ?": [
   "src/player/notesView.ts"
@@ -14945,7 +14945,7 @@
   "src/ui/profile-editor.js"
  ],
  "Supprimer la note sur {title}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Supprimer le compte": [
   "src/ui/admin/account-drawer.js",
@@ -15688,7 +15688,7 @@
   "src/ui/forum.js"
  ],
  "Titre #": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Titre 80 caractères au plus, message 500 au plus.": [
   "src/ui/admin/system.ts"
@@ -16474,7 +16474,7 @@
   "src/ui/shareDialog.js"
  ],
  "Tu n’as posé aucune note pour l’instant.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Tu organises cette soirée": [
   "src/ui/eveningCard.ts"
@@ -17209,7 +17209,7 @@
   "src/ui/avatar-picker.ts",
   "src/ui/avatar-studio.js",
   "src/ui/eveningsPane.ts",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/homeEditorial.js"
  ],
  "Voir plus d’émissions": [
@@ -17734,7 +17734,7 @@
   "src/ui/libshare.ts"
  ],
  "disparaîtra de la timeline pour tes amis.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "dont {estShare} % estimé": [
   "src/ui/stats.ts"
@@ -19647,7 +19647,7 @@
   "src/ui/settings-appearance.js"
  ],
  "Écris une note ({TEXT_MAX} caractères au maximum).": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Éditer mon profil": [
   "src/ui/socialProfile.js"
@@ -19774,7 +19774,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "à {pos}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "échec": [
   "src/player/failover.ts",
