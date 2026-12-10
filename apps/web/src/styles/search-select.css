@@ -2,6 +2,7 @@
  * Jetons de styles.css (--bg, --surface, --line, --line-2, --text, --dim, --accent). */
 
 .sel { position: relative; }
+.sel-label { display: block; }
 .sel-trig { display: flex; align-items: center; gap: 10px; min-height: 44px; min-width: 190px; max-width: 260px; padding: 0 10px 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; text-align: start; cursor: pointer; transition: border-color 0.15s; }
 .sel-trig:hover { border-color: var(--line-3); }
 .sel-trig:focus-visible { outline: var(--focus-ring-field); outline-offset: var(--focus-ring-offset); }
