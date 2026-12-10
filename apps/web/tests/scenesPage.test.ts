@@ -52,6 +52,8 @@ beforeAll(async () => {
   // La lecture est interceptée : le lecteur n'est pas lancé dans jsdom.
   const page = await import('../src/ui/scenes');
   page.sceneDeps.play = async (request, _opener, opts) => { played.push({ request: request as unknown as Record<string, unknown>, opts }); };
+  // Lecture dans la fenêtre en attente par défaut (sans sources dans jsdom, un échec ouvrirait le lecteur complet).
+  page.sceneDeps.preview = () => ({ stop: () => undefined, position: () => null, video: () => null });
 }, 30000);
 
 describe('page Scènes cultes', () => {
@@ -192,8 +194,11 @@ describe('page Scènes cultes', () => {
       location.hash = '#/scenes/jaws-boat';
       await vi.waitFor(() => expect(calls.length).toBeGreaterThan(n), { timeout: 5000 });
       await settle(100);
+      // Rien de lisible dans la fenêtre : le film s'ouvre quand même au moment de la scène, dans le lecteur complet.
+      played.length = 0;
       calls.at(-1)?.onFail('Aucune copie légère lisible ici : lance la scène en plein écran.');
-      expect($('.sc-live-note')?.textContent).toContain('plein écran');
+      await vi.waitFor(() => expect(played).toHaveLength(1));
+      expect(played[0]?.opts).toMatchObject({ startAt: QUOTE_AT - 25, stopAt: QUOTE_AT + 35, scene: { at: QUOTE_AT } });
     } finally {
       page.sceneDeps.preview = real;
     }

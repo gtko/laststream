@@ -364,7 +364,15 @@ function startInline(o: OpenScene): void {
     stop: w.stop,
     onPlaying: () => { if (open === o) { markSceneSeen(o.film.def.id, now()); setPhase(o, 'playing', ''); } },
     onEnd: () => { if (open === o) setPhase(o, 'ended', ''); },
-    onFail: (msg) => { if (open === o) { o.preview?.stop(); o.preview = null; setPhase(o, 'failed', msg); } },
+    // Rien de lisible dans la fenêtre (copie, lien ou son) : on ouvre le film quand même, au moment de la scène, dans le
+    // lecteur complet (toutes les sources, tous les formats de son).
+    onFail: (msg) => {
+      if (open !== o) return;
+      o.preview?.stop();
+      o.preview = null;
+      setPhase(o, 'failed', msg);
+      launch(o.film.def.id, 'scene', detailEl.querySelector<HTMLElement>('[data-scplay="scene"]'));
+    },
   });
 }
 
