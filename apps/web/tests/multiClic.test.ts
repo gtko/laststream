@@ -13,7 +13,7 @@ const PROFILE = { id: 'p', name: 'Greg' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 let ctx: typeof import('../src/ui/ctxmenu.js');
-let busy: typeof import('../src/ui/busy.js');
+let busy: typeof import('../src/ui/busy');
 let watched: typeof import('../src/ui/watched.js');
 let state: typeof import('../src/ui/state.js').state;
 let ServerUserStore: typeof import('../src/data/serverUserStore').ServerUserStore;
@@ -27,7 +27,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   window.scrollTo = () => undefined;
   ctx = await import('../src/ui/ctxmenu.js');
-  busy = await import('../src/ui/busy.js');
+  busy = await import('../src/ui/busy');
   watched = await import('../src/ui/watched.js');
   ({ state } = await import('../src/ui/state.js'));
   ({ ServerUserStore } = await import('../src/data/serverUserStore'));

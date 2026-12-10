@@ -9,15 +9,15 @@ const BOOT = Math.random().toString(36).slice(2, 8);
 /** Durée pendant laquelle le `popstate` suivant est attribué au retour lancé par ce module (saut d'une entrée périmée). */
 const SKIP_MS = 1500;
 
-/** @type {{ id: string, close: () => void }[]} couches ouvertes, la dernière au-dessus */
-const stack = [];
+/** Couches ouvertes, la dernière au-dessus. */
+const stack: { id: string; close: () => void }[] = [];
 let seq = 0;
 let skipAt = 0;
 /** Adresse où la pression de retour en cours a commencé : les sauts continuent tant que rien de visible n'a changé. */
 let pressHref = '';
 
-/** @returns {string | null} couche de l'entrée d'historique courante */
-function layerOfState() {
+/** Couche de l'entrée d'historique courante. */
+function layerOfState(): string | null {
   try {
     const s = history.state;
     return s && typeof s[KEY] === 'string' ? s[KEY] : null;
@@ -27,7 +27,7 @@ const here = () => ({ layer: layerOfState(), href: location.href });
 /** Dernière entrée connue : celle que le prochain `popstate` quitte. */
 let last = here();
 
-const live = (/** @type {string | null} */ id) => !!id && stack.some((l) => l.id === id);
+const live = (id: string | null) => !!id && stack.some((l) => l.id === id);
 
 function skip() {
   skipAt = Date.now();
@@ -37,10 +37,8 @@ function skip() {
 /**
  * Couche qui s'ouvre : une entrée d'historique à la même adresse. `close` est appelée au retour (la couche est déjà retirée de
  * la pile). Renvoie la fonction à appeler quand la couche se ferme d'elle-même (sans effet si le retour l'a déjà fermée).
- * @param {() => void} close
- * @returns {() => void}
  */
-export function pushLayer(close) {
+export function pushLayer(close: () => void): () => void {
   const id = BOOT + ':' + ++seq;
   try { history.pushState({ [KEY]: id }, '', location.href); } catch (_) { return () => {}; }
   const entry = { id, close };
@@ -57,9 +55,9 @@ export const hasLayers = () => stack.length > 0;
 
 /**
  * À appeler au `popstate`. Ferme les couches au-dessus de l'entrée atteinte et saute les entrées périmées.
- * @returns {boolean} true si le retour est consommé ici (même adresse : le routeur n'a rien à rejouer)
+ * true si le retour est consommé ici (même adresse : le routeur n'a rien à rejouer).
  */
-export function handlePopState() {
+export function handlePopState(): boolean {
   const prev = last;
   const cur = here();
   last = cur;
@@ -68,8 +66,8 @@ export function handlePopState() {
   skipAt = 0;
   if (!skipping) pressHref = prev.href;
   let closed = false;
-  while (stack.length && stack[stack.length - 1].id !== cur.layer) {
-    const top = /** @type {{ close: () => void }} */ (stack.pop());
+  while (stack.length && (stack[stack.length - 1] as { id: string }).id !== cur.layer) {
+    const top = stack.pop() as { close: () => void };
     closed = true;
     try { top.close(); } catch (_) { /* la couche suivante se ferme quand même */ }
   }

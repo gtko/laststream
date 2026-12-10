@@ -20,7 +20,7 @@ describe('anti-multi-clic (ODY-237)', () => {
     setFollow.mockReset();
     following = false;
     document.body.innerHTML = '<button type="button" data-follow="movie:1">Suivre</button>';
-    const { resetBusy } = await import('../src/ui/busy.js');
+    const { resetBusy } = await import('../src/ui/busy');
     resetBusy();
     await import('../src/ui/follows');
   });

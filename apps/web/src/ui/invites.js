@@ -3,7 +3,7 @@
  * le nom du filleul. Un billet révoqué par l'administrateur n'offre aucune action. Le propriétaire du serveur règle le quota d'un compte. */
 import '../styles/tickets.css';
 import { auth } from '../data/auth';
-import { runOnce } from './busy.js';
+import { runOnce } from './busy';
 import { shareBase } from '../data/shareBase';
 import { safeImageUrl } from '../data/imageUrl';
 import { inviteLink } from '../data/invite';

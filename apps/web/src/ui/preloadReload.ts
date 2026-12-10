@@ -14,8 +14,7 @@ const KEY = 'ls-preload-reload';
 const LOAD_FAILURE = /dynamically imported module|Importing a module script failed|Unable to preload CSS|Failed to load module script|ChunkLoadError/i;
 
 /** Vrai pour un fichier de l'application introuvable ou coupé en route ; faux pour une erreur levée par le code chargé. */
-/** @param {unknown} err */
-function isChunkLoadError(err) {
+function isChunkLoadError(err: unknown) {
   if (err == null) return true;
   const msg = err instanceof Error ? err.message + ' ' + err.name : String(err);
   return LOAD_FAILURE.test(msg);
@@ -23,10 +22,9 @@ function isChunkLoadError(err) {
 export const RELOAD_GUARD_MS = 5 * 60 * 1000;
 
 /** Vrai si le document courant vient d'un rechargement (F5 ou location.reload). */
-/** @param {Window} win */
-function wasReloaded(win) {
+function wasReloaded(win: Window) {
   try {
-    return win.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'reload';
+    return (win.performance?.getEntriesByType?.('navigation')?.[0] as PerformanceNavigationTiming | undefined)?.type === 'reload';
   } catch (_) {
     return false;
   }
@@ -42,9 +40,8 @@ export const CSS_RELOAD_GUARD_MS = 60 * 1000;
 
 /**
  * Recharge si la garde horodatée `key` le permet (une fois par `windowMs`). Vrai si le rechargement est lancé.
- * @param {Window} win @param {string} key @param {number} windowMs
  */
-function guardedReload(win, key, windowMs) {
+function guardedReload(win: Window, key: string, windowMs: number) {
   try {
     const last = Number(win.sessionStorage.getItem(key));
     const now = Date.now();
@@ -57,13 +54,12 @@ function guardedReload(win, key, windowMs) {
 
 /**
  * Redemande la feuille `href` (nouvelle balise link) ; si elle échoue encore, recharge la page (garde d'une minute).
- * @param {Window} win @param {string} href
  */
-function retryStylesheet(win, href) {
+function retryStylesheet(win: Window, href: string) {
   const doc = win.document;
   if (!doc || !doc.head) return;
   for (const old of doc.querySelectorAll('link[rel="stylesheet"]')) {
-    if (/** @type {HTMLLinkElement} */ (old).href === href) old.remove();
+    if ((old as HTMLLinkElement).href === href) old.remove();
   }
   const link = doc.createElement('link');
   link.rel = 'stylesheet';
@@ -79,10 +75,8 @@ function retryStylesheet(win, href) {
 
 /**
  * Adresse de la feuille de style en échec, ou null si l'erreur n'est pas un échec de feuille de style.
- * @param {unknown} err
- * @returns {string | null}
  */
-export function failedStylesheet(err) {
+export function failedStylesheet(err: unknown): string | null {
   const msg = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
   const m = CSS_FAILURE.exec(msg);
   return m?.[1] ?? null;
@@ -94,7 +88,7 @@ export function failedStylesheet(err) {
  */
 export function installPreloadReload(win = window, { ephemeral = demoState.flags.on } = {}) {
   win.addEventListener('vite:preloadError', (e) => {
-    const payload = /** @type {{ payload?: unknown }} */ (e).payload;
+    const payload = (e as Event & { payload?: unknown }).payload;
     const css = failedStylesheet(payload);
     if (css) {
       e.preventDefault(); // l'écran s'ouvre ; sa feuille de style est redemandée juste après

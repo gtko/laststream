@@ -3,7 +3,7 @@
  * sur le voile ferment (sauf pendant un appel : `locked()`), le focus revient au déclencheur. Une seule feuille à la fois. */
 import { onEveningsReset } from '../data/eveningsStore';
 import { esc } from './util.js';
-import { pushLayer } from './backStack.js';
+import { pushLayer } from './backStack';
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 

@@ -7,7 +7,7 @@ let ctx: typeof import('../src/ui/ctxmenu.js');
 let stateMod: typeof import('../src/ui/state.js');
 let homeFilters: typeof import('../src/data/homeFilters');
 let icons: typeof import('../src/ui/icons');
-let busy: typeof import('../src/ui/busy.js');
+let busy: typeof import('../src/ui/busy');
 
 const MODEL = { key: 'movie:77', name: 'Alien', posterPath: '/a.jpg' };
 
@@ -19,7 +19,7 @@ beforeAll(async () => {
   stateMod = await import('../src/ui/state.js');
   homeFilters = await import('../src/data/homeFilters');
   icons = await import('../src/ui/icons');
-  busy = await import('../src/ui/busy.js');
+  busy = await import('../src/ui/busy');
   await import('../src/ui/events.js');
 });
 

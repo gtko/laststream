@@ -568,7 +568,7 @@ describe('interface portée', () => {
     await vi.waitFor(() => expect(player.hidden).toBe(true), { timeout: 5000 });
     localStorage.setItem('laststream.autoplay', '0');
     // Anti-multi-clic (ODY-237) : un second clic sur le même bouton Lecture est ignoré pendant PLAY_COOLDOWN_MS.
-    const { PLAY_COOLDOWN_MS } = await import('../src/ui/busy.js');
+    const { PLAY_COOLDOWN_MS } = await import('../src/ui/busy');
     await settle(PLAY_COOLDOWN_MS + 100);
     (document.querySelector('#detail [data-play]') as HTMLElement).click();
     // Le lecteur est ouvert et le sélecteur détaillé est un panneau du lecteur, pas un tiroir de la fiche.

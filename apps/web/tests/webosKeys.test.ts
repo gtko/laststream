@@ -8,7 +8,7 @@ const player = { full: false };
 vi.mock('../src/ui/router.js', () => ({ goBack: vi.fn() }));
 vi.mock('../src/ui/state.js', () => ({ state: { inDetail: false } }));
 vi.mock('../src/ui/dom.js', () => ({ toast: vi.fn() }));
-vi.mock('../src/ui/backStack.js', () => ({ hasLayers: () => layers.open }));
+vi.mock('../src/ui/backStack', () => ({ hasLayers: () => layers.open }));
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => player.full, leavePlayer: vi.fn() }));
 
 const UA = 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.5359.211 Safari/537.36 WebAppManager';

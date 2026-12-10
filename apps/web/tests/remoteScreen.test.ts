@@ -10,7 +10,7 @@ vi.mock('../src/player/sessionLoader', () => ({
   closePlayer: vi.fn(), isPlayerFull: () => false, isPlayerOpen: () => false, leavePlayer: vi.fn(), loadedPlayer: () => null,
 }));
 vi.mock('../src/ui/dom.js', () => ({ toast: vi.fn() }));
-vi.mock('../src/ui/backStack.js', () => ({ hasLayers: () => false }));
+vi.mock('../src/ui/backStack', () => ({ hasLayers: () => false }));
 vi.mock('../src/ui/router.js', () => ({ goBack: vi.fn() }));
 vi.mock('../src/ui/state.js', () => ({ state: { inDetail: false } }));
 const openTitle = vi.fn(async () => true);

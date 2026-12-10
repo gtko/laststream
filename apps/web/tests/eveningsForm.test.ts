@@ -65,7 +65,7 @@ beforeAll(async () => {
   ui = await import('../src/ui/eveningForm.js');
   actions = await import('../src/ui/eveningActions');
   ww = await import('../src/ui/watchWith.js');
-  card = await import('../src/ui/eveningCard.js');
+  card = await import('../src/ui/eveningCard');
   pane = await import('../src/ui/eveningsPane.js');
 });
 

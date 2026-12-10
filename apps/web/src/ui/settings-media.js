@@ -20,7 +20,7 @@ import { clearSourceCache } from '../sources/load';
 import { fieldRow } from './settings-ui.js';
 import { detailEl } from './dom.js';
 import { esc } from './util.js';
-import { logoOf, soonDetail, sourceCatalog } from './sourceCatalog.js';
+import { logoOf, soonDetail, sourceCatalog } from './sourceCatalog';
 import { addSource, renderSources, setMediaRowRenderer } from './settings-sources.js';
 import { intlLocale, t as tr } from '../i18n';
 

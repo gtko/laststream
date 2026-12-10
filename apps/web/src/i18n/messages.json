@@ -598,7 +598,7 @@
  ],
  "Activer": [
   "src/ui/admin/system.js",
-  "src/ui/settings-downloads.js",
+  "src/ui/settings-downloads.ts",
   "src/ui/settings-sources.js",
   "src/ui/settingsTv.ts"
  ],
@@ -799,7 +799,7 @@
   "src/ui/settings.js"
  ],
  "Affiche à nouveau le choix de qualité et de langues.": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Afficher": [
   "src/player/sessionSensitive.ts"
@@ -1068,7 +1068,7 @@
  ],
  "Amis invités": [
   "src/ui/partyCreate.js",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
  "Amis à ajouter": [
@@ -1197,7 +1197,7 @@
   "src/ui/partylobby.js",
   "src/ui/profile-editor.js",
   "src/ui/reset-ui.js",
-  "src/ui/settings-downloads.js",
+  "src/ui/settings-downloads.ts",
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.js",
@@ -1211,7 +1211,7 @@
   "src/ui/invites.js"
  ],
  "Annuler cette soirée": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Annuler cette soirée ?": [
   "src/ui/eveningActions.ts"
@@ -1224,7 +1224,7 @@
  ],
  "Annuler la soirée": [
   "src/ui/eveningActions.ts",
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Annuler le billet": [
   "src/ui/invites.js"
@@ -1236,7 +1236,7 @@
   "src/ui/downloads.js"
  ],
  "Annulée": [
-  "src/ui/eveningCard.js",
+  "src/ui/eveningCard.ts",
   "src/ui/ficheModel.js"
  ],
  "Année": [
@@ -1385,7 +1385,7 @@
  ],
  "Arrêter la série": [
   "src/ui/eveningActions.ts",
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Arrêter la série ?": [
   "src/ui/eveningActions.ts"
@@ -1432,7 +1432,7 @@
   "src/ui/search.js"
  ],
  "Au-delà, les téléchargements s’arrêtent. Avertissement à 90 %.": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Au-dessus du plafond ({capHeight})": [
   "src/sources/picker.ts"
@@ -1462,7 +1462,7 @@
   "src/ui/watchWith.js"
  ],
  "Aucun ami pour l’instant : tu pourras partager le lien depuis le salon.": [
-  "src/ui/partylaunch.js"
+  "src/ui/partylaunch.ts"
  ],
  "Aucun ami pour l’instant : tu pourras partager le lien une fois le salon créé.": [
   "src/ui/partyfriends.ts"
@@ -1684,7 +1684,7 @@
   "src/ui/taste.js"
  ],
  "Aucun téléchargement pour l’instant.": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Aucun visage assez net sur cette image.": [
   "src/player/sessionWho.ts",
@@ -2787,7 +2787,7 @@
   "src/data/homeSocial.ts",
   "src/ui/calendarPage.js",
   "src/ui/ensembleTabs.ts",
-  "src/ui/eveningCard.js",
+  "src/ui/eveningCard.ts",
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/soon.ts",
@@ -2822,7 +2822,7 @@
  ],
  "Ce titre": [
   "src/player/whoView.ts",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
  "Celle choisie à la création du compte pCloud.": [
@@ -3114,7 +3114,7 @@
   "src/ui/stats.js"
  ],
  "Chaque {day}": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Chargement de la configuration…": [
   "src/ui/settings.js"
@@ -3249,7 +3249,7 @@
   "src/ui/channels/page.js"
  ],
  "Chaîne": [
-  "src/ui/addonRows.js",
+  "src/ui/addonRows.ts",
   "src/ui/player.js",
   "src/ui/tv.js"
  ],
@@ -3297,7 +3297,7 @@
   "src/data/homeLayout.ts"
  ],
  "Chaînes YouTube": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Chaînes gratuites, FAST et ta playlist": [
   "src/ui/tv.js"
@@ -3309,7 +3309,7 @@
   "src/ui/channels/page.js"
  ],
  "Chaînes vidéo": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Chef opérateur": [
   "src/ui/person.js"
@@ -3530,7 +3530,7 @@
   "index.html"
  ],
  "Choix au premier téléchargement": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Choix de la meilleure source": [
   "src/player/session.ts",
@@ -4090,7 +4090,7 @@
   "src/ui/server-setup.ts"
  ],
  "Connexion avec ton compte Plex, sans saisir ton mot de passe ici.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Connexion en cours…": [
   "src/ui/auth-ui.js",
@@ -4107,13 +4107,13 @@
   "src/player/sessionReopen.ts"
  ],
  "Connexion par la page Dropbox, sans saisir ton mot de passe ici. Les vidéos restent dans ta Dropbox.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Connexion par la page Google, sans saisir ton mot de passe ici. Les vidéos restent dans ton Drive.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Connexion par la page Microsoft, sans saisir ton mot de passe ici. Les vidéos restent dans ton OneDrive.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Connexion perdue : l’import reprendra là où il s’est arrêté, sans doublon.": [
   "src/data/migration/runner.ts"
@@ -4568,16 +4568,16 @@
   "src/ui/channels/page.js"
  ],
  "Dans les apps ordinateur et Android : ce débrideur refuse les appels d’un navigateur.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Dans les deux sens. Rien n’est jamais retiré de l’historique par la synchro.": [
   "src/ui/syncTrakt.js"
  ],
  "Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Dans l’app ordinateur pour l’instant : ici, une vidéo protégée par un mot de passe ne peut pas être lue.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Dans l’app, hors connexion": [
   "src/ui/downloads.js"
@@ -4605,10 +4605,10 @@
   "src/karaoke/wordPopover.ts"
  ],
  "Dans un navigateur, la plupart des playlists ne se lisent pas : préfère les apps Windows et Android.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Dans un navigateur, l’adresse doit commencer par https.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Dans un salon : {title}": [
   "src/ui/watchWith.js"
@@ -4665,7 +4665,7 @@
  ],
  "Demain": [
   "src/data/homeSocial.ts",
-  "src/ui/eveningCard.js",
+  "src/ui/eveningCard.ts",
   "src/ui/shows.js",
   "src/ui/soon.ts"
  ],
@@ -4916,7 +4916,7 @@
   "src/data/tvBox.ts"
  ],
  "Disponible dans l’app ordinateur (Windows, macOS, Linux) : un navigateur ou un téléphone ne peut pas lire tes dossiers.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Disponible dans l’app sur le réseau de ta box": [
   "src/data/tvBox.ts"
@@ -5945,7 +5945,7 @@
  "Espace utilisé": [
   "src/ui/downloadBtn.js",
   "src/ui/downloads.js",
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Espace utilisé…": [
   "src/ui/downloads.js"
@@ -6055,13 +6055,13 @@
  ],
  "Extension Stremio": [
   "src/ui/settings-sources.js",
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Extensions du foyer incluses": [
   "src/ui/foyer-join.js"
  ],
  "Extensions et débrideurs": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Externes": [
   "src/player/trackgroups.ts"
@@ -6308,7 +6308,7 @@
   "src/data/friendHistoryView.ts",
   "src/player/whoView.ts",
   "src/remote/phoneBrowse.ts",
-  "src/ui/addonRows.js",
+  "src/ui/addonRows.ts",
   "src/ui/continue.js",
   "src/ui/hidden.js",
   "src/ui/home.js",
@@ -6316,7 +6316,7 @@
   "src/ui/hover.js",
   "src/ui/parties.js",
   "src/ui/partyCreate.js",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
   "src/ui/person.js",
@@ -6912,7 +6912,7 @@
   "src/ui/downloadBtn.js",
   "src/ui/friendRail.js",
   "src/ui/partyfriends.ts",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/socialConvThread.js",
   "src/ui/socialFmt.js",
   "src/ui/socialSidebar.js"
@@ -7175,7 +7175,7 @@
  ],
  "Impossible de charger cet écran, vérifiez la connexion.": [
   "src/ui/events.js",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/topnav.js"
  ],
  "Impossible de charger cette fonction, vérifiez la connexion.": [
@@ -7492,7 +7492,7 @@
   "src/ui/socialProfileModel.js"
  ],
  "Invitation": [
-  "src/ui/eveningCard.js",
+  "src/ui/eveningCard.ts",
   "src/ui/parties.js"
  ],
  "Invitation Laststream": [
@@ -7578,12 +7578,12 @@
   "src/ui/socialCard.js"
  ],
  "Inviter des amis": [
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js"
  ],
  "Inviter des amis maintenant": [
-  "src/ui/partylaunch.js"
+  "src/ui/partylaunch.ts"
  ],
  "Inviter quelqu’un sur ce profil": [
   "src/ui/household.js"
@@ -7593,7 +7593,7 @@
  ],
  "Inviter {f}": [
   "src/ui/partyfriends.ts",
-  "src/ui/partylaunch.js"
+  "src/ui/partylaunch.ts"
  ],
  "Inviter {name}": [
   "src/ui/eveningForm.js",
@@ -7612,7 +7612,7 @@
   "src/ui/auth-ui.js"
  ],
  "Invités": [
-  "src/ui/eveningCard.js",
+  "src/ui/eveningCard.ts",
   "src/ui/eveningForm.js"
  ],
  "Invité·e par {handle}": [
@@ -7706,7 +7706,7 @@
   "src/ui/pickCard.ts"
  ],
  "Je viens": [
-  "src/ui/eveningCard.js",
+  "src/ui/eveningCard.ts",
   "src/ui/homeSocialRows.js"
  ],
  "Je viens à {startsAt}": [
@@ -7826,7 +7826,7 @@
   "src/ui/tvHub.js"
  ],
  "La bibliothèque de ton Kodi : ses films et séries, lus depuis Kodi allumé.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "La bibliothèque et la progression restent dans ce navigateur. Un compte lastAddon les garde sur ton serveur, avec des profils.": [
   "src/ui/settings.js"
@@ -7865,7 +7865,7 @@
   "src/player/offlinePlay.ts"
  ],
  "La lecture démarre et un salon est créé : tes amis te rejoignent avec le lien.": [
-  "src/ui/partylaunch.js"
+  "src/ui/partylaunch.ts"
  ],
  "La lecture démarre…": [
   "src/ui/partylobby.js"
@@ -8039,7 +8039,7 @@
   "src/ui/settings.js"
  ],
  "Lancer la watch party": [
-  "src/ui/partylaunch.js"
+  "src/ui/partylaunch.ts"
  ],
  "Lancer le mode TV": [
   "src/ui/channels/homeRows.js",
@@ -8050,7 +8050,7 @@
   "src/ui/partylobby.js"
  ],
  "Lancer tout de suite": [
-  "src/ui/partylaunch.js"
+  "src/ui/partylaunch.ts"
  ],
  "Lancer une watch party": [
   "src/ui/shareDialog.js"
@@ -8079,7 +8079,7 @@
   "src/ui/settings.js"
  ],
  "Langue audio cherchée en priorité.": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Langue audio non modifiable avec cette source": [
   "src/player/langPolicy.ts",
@@ -8113,7 +8113,7 @@
   "src/ui/fiche.js"
  ],
  "Langue par défaut": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Langue retenue par série": [
   "src/ui/settings-langrules.ts"
@@ -8189,7 +8189,7 @@
   "src/ui/channels/streaming.js"
  ],
  "Le choix sera proposé au prochain téléchargement": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Le clip n’a pas pu être créé. Réessaie.": [
   "src/player/clipView.ts"
@@ -8368,7 +8368,7 @@
  ],
  "Le navigateur a refusé le stockage persistant": [
   "src/ui/downloads.js",
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Le navigateur ne lit pas ce format : décodage par l’app (FFmpeg en WebAssembly).": [
   "src/player/engine.ts"
@@ -8827,7 +8827,7 @@
   "src/ui/settings-media.js"
  ],
  "Les films et séries déjà dans ton compte, lus tout de suite.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Les films vus ou regardés à 90 % et les séries vues en entier ne sont plus proposés sur l’accueil. Ils restent dans la bibliothèque, la recherche et la fiche.": [
   "src/ui/homeprefs.ts"
@@ -8866,7 +8866,7 @@
   "src/ui/channels/page.js"
  ],
  "Les lives des streamers que tu suis, avec leur chat.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Les matchs arrivent au fur et à mesure que les autres swipent.": [
   "src/ui/pickSwipe.js"
@@ -8880,7 +8880,7 @@
   "src/ui/settings-media.js"
  ],
  "Les nouvelles vidéos de tes chaînes, dans le lecteur officiel.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Les nouvelles vidéos et les lives de tes chaînes YouTube et Twitch.": [
   "src/ui/channels/streaming.js"
@@ -8991,19 +8991,19 @@
   "src/ui/settings.js"
  ],
  "Les vidéos de cet ordinateur, d’un disque externe ou d’un NAS.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Les vidéos de ta Dropbox, avec ton compte Dropbox.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Les vidéos de ton Drive, avec ton compte Google.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Les vidéos de ton OneDrive, avec ton compte Microsoft.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Les vidéos de ton pCloud, avec ton adresse e-mail et ton mot de passe.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Les vidéos mises de côté, aussi dans Ma liste.": [
   "src/ui/channels/streaming.js"
@@ -9052,7 +9052,7 @@
   "src/data/avatars.ts"
  ],
  "Libère l’espace dès qu’un titre est terminé.": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Libère {size}.": [
   "src/ui/downloadBtn.js"
@@ -9103,7 +9103,7 @@
  "Lien direct": [
   "src/mediaServers/directLink.ts",
   "src/sources/info.ts",
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Lien du salon copié": [
   "src/ui/partypanel.js"
@@ -9225,10 +9225,10 @@
   "src/ui/socialFmt.js"
  ],
  "Limite d’espace": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Limite d’espace : {b}": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Limite d’espace atteinte. Augmente la limite ou supprime des téléchargements.": [
   "src/downloads/viewModel.ts"
@@ -9324,7 +9324,7 @@
   "src/ui/forum.js"
  ],
  "Liste IPTV (M3U)": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Liste des chaînes": [
   "index.html"
@@ -9365,7 +9365,7 @@
  ],
  "Listé dans « Watch parties »": [
   "src/ui/partyCreate.js",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
  "Live": [
@@ -9464,16 +9464,16 @@
   "src/ui/settings-media.js"
  ],
  "L’adresse de ton serveur, ton nom d’utilisateur et ton mot de passe.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "L’adresse d’une extension (addon) : elle cherche des sources pour chaque titre.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "L’adresse d’une playlist M3U, avec son guide des programmes si tu l’as.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "L’adresse d’une vidéo ou un lien magnet, lu tout de suite.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "L’adresse lastAddon doit commencer par http ou https.": [
   "src/data/config.ts"
@@ -10187,7 +10187,7 @@
  "Modifier": [
   "src/player/notesView.ts",
   "src/ui/admin/system.js",
-  "src/ui/eveningCard.js",
+  "src/ui/eveningCard.ts",
   "src/ui/forum.js",
   "src/ui/friendNotes.js",
   "src/ui/settings-sources.js",
@@ -11031,12 +11031,12 @@
   "src/ui/downloads.js"
  ],
  "Ouvrir le salon": [
-  "src/ui/eveningCard.js",
+  "src/ui/eveningCard.ts",
   "src/ui/forum.js"
  ],
  "Ouvrir le salon d’attente": [
   "src/ui/partyCreate.js",
-  "src/ui/partylaunch.js"
+  "src/ui/partylaunch.ts"
  ],
  "Ouvrir les réglages": [
   "src/ui/addonCatalogPage.js",
@@ -11104,7 +11104,7 @@
   "src/player/trackgroups.ts"
  ],
  "Par défaut, ta bibliothèque est privée. L’œil sur une affiche la rend visible par tes amis.": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "Par l’administrateur": [
   "src/ui/invites.js"
@@ -11140,7 +11140,7 @@
   "src/ui/shareDialog.js"
  ],
  "Partage avec mes amis": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "Partage bloqué": [
   "src/ui/partypanel.js"
@@ -11164,7 +11164,7 @@
   "src/mediaServers/webdav.ts"
  ],
  "Partage réseau": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Partager": [
   "src/player/clipView.ts",
@@ -11174,7 +11174,7 @@
   "src/ui/shareDialog.js"
  ],
  "Partager avec mes amis": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "Partager l’image": [
   "src/ui/retro.js"
@@ -11283,7 +11283,7 @@
   "src/player/sessionActions.ts"
  ],
  "Pas de téléchargement sur une connexion mobile.": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Pas de {lang} disponible : meilleure VO": [
   "src/sources/rank.ts"
@@ -11541,7 +11541,7 @@
   "src/data/pick.ts"
  ],
  "Peut-être": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Photo": [
   "src/ui/events.js"
@@ -11901,13 +11901,13 @@
  ],
  "Privé": [
   "src/ui/admin/community.ts",
-  "src/ui/libshare.js",
+  "src/ui/libshare.ts",
   "src/ui/partyCreate.js",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
  "Privé (partager avec mes amis)": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "Privée": [
   "src/ui/socialProfileModel.js"
@@ -11998,7 +11998,7 @@
   "src/ui/topnav.js"
  ],
  "Profil enfant : salon privé uniquement": [
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
  "Profil enfant : seulement les collections pour les enfants": [
@@ -12081,7 +12081,7 @@
   "src/ui/pickTonight.ts"
  ],
  "Proposée par {host}": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Proposée par {host}.": [
   "src/ui/homeSocialRows.js"
@@ -12198,7 +12198,7 @@
  "Public": [
   "src/ui/admin/community.ts",
   "src/ui/partyCreate.js",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
  "Publier": [
@@ -12275,7 +12275,7 @@
   "src/ui/settings.js"
  ],
  "Qualité par défaut": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Qualité préférée": [
   "src/ui/settingsTv.ts"
@@ -12353,7 +12353,7 @@
  ],
  "Qui peut rejoindre": [
   "src/ui/partyCreate.js",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
  "Qui regarde ?": [
@@ -12378,7 +12378,7 @@
   "src/ui/sharedList.js"
  ],
  "Quitter la soirée": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Quitter le groupe": [
   "src/ui/socialConvThread.js"
@@ -12408,7 +12408,7 @@
   "src/ui/socialProfile.js"
  ],
  "Quitter…": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Quota": [
   "src/ui/admin/users.js"
@@ -12695,7 +12695,7 @@
   "src/ui/shareModel.js"
  ],
  "Recommandée": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Recommandés": [
   "src/player/ui.ts"
@@ -12725,13 +12725,13 @@
   "src/ui/shareDialog.js"
  ],
  "Redemander": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Refaire un clip": [
   "src/player/clipView.ts"
  ],
  "Refuser": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Refuser la demande de {f}": [
   "src/ui/socialSidebar.js"
@@ -12759,7 +12759,7 @@
  ],
  "Regarde {title}": [
   "src/ui/partyfriends.ts",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/watchWith.js"
  ],
  "Regarde {v}{ep} · {pos}": [
@@ -12811,7 +12811,7 @@
  ],
  "Rejoindre": [
   "src/ui/ensemble.js",
-  "src/ui/eveningCard.js",
+  "src/ui/eveningCard.ts",
   "src/ui/homeSocialRows.js",
   "src/ui/parties.js",
   "src/ui/partyjoin.js",
@@ -12833,7 +12833,7 @@
   "src/ui/parties.js"
  ],
  "Rejoindre le salon : {title}": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Rejoindre le salon de {host} : {title}": [
   "src/ui/homeSocialRows.js"
@@ -12899,7 +12899,7 @@
   "src/ui/forum.js"
  ],
  "Rendre visibles par tes amis les titres {scope} ?": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "Renommer": [
   "src/ui/settings-media.js",
@@ -14060,7 +14060,7 @@
  "Sans limite": [
   "src/ui/admin/system.js",
   "src/ui/forum.js",
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Sans lui, le navigateur peut effacer les vidéos téléchargées quand l’espace manque. Active-le pour les garder.": [
   "src/ui/downloads.js"
@@ -14249,7 +14249,7 @@
   "src/ui/tvControls.js"
  ],
  "Selon mes réglages audio": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Selon tes goûts": [
   "src/data/homeLayout.ts"
@@ -14321,7 +14321,7 @@
   "src/ui/migration.js"
  ],
  "Serveurs de médias": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Service de streaming": [
   "src/ui/discover.js"
@@ -14770,7 +14770,7 @@
  ],
  "Stockage": [
   "src/ui/admin/platform.js",
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Stockage de l’appareil plein : addon non enregistré.": [
   "src/data/migration/addons.ts"
@@ -14779,15 +14779,15 @@
   "src/ui/downloads.js"
  ],
  "Stockage en ligne": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Stockage persistant": [
   "src/ui/downloads.js",
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Stockage persistant activé": [
   "src/ui/downloads.js",
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Story": [
   "src/ui/ficheModel.js"
@@ -14928,7 +14928,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Supprimer après visionnage": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Supprimer ce profil efface sa bibliothèque, sa progression et ses réglages. Les autres profils ne changent pas.": [
   "src/ui/profile-editor.js"
@@ -14971,7 +14971,7 @@
  ],
  "Supprimer tous les téléchargements ?": [
   "src/ui/downloads.js",
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Supprimer {label}": [
   "src/ui/downloads.js"
@@ -15172,14 +15172,14 @@
   "src/data/friendHistoryView.ts",
   "src/player/whoView.ts",
   "src/remote/phoneBrowse.ts",
-  "src/ui/addonRows.js",
+  "src/ui/addonRows.ts",
   "src/ui/hidden.js",
   "src/ui/home.js",
   "src/ui/homeSocialRows.js",
   "src/ui/hover.js",
   "src/ui/parties.js",
   "src/ui/partyCreate.js",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
   "src/ui/person.js",
@@ -15281,7 +15281,7 @@
   "src/ui/tvHub.js"
  ],
  "TV en direct": [
-  "src/ui/sourceCatalog.js",
+  "src/ui/sourceCatalog.ts",
   "src/ui/tv.js"
  ],
  "TV en direct · Laststream": [
@@ -15344,7 +15344,7 @@
   "src/ui/retro.js"
  ],
  "Ta réponse": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Ta réponse (Markdown : **gras**, *italique*, > citation, ||spoiler||). Ctrl+Entrée pour envoyer.": [
   "src/ui/forum.js"
@@ -15551,7 +15551,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Tes fichiers": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Tes films de l’année": [
   "src/ui/retro.js"
@@ -15716,7 +15716,7 @@
   "src/ui/fiche.js"
  ],
  "Titre privé": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "Titre propre à un addon (identifiant « {v} »), sans équivalent TMDB": [
   "src/data/migration/stremio.ts"
@@ -15787,7 +15787,7 @@
   "src/ui/socialConvModel.js"
  ],
  "Ton NAS, ta box ou ton serveur, en WebDAV, FTP ou SMB.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Ton PC peut enfin dormir.": [
   "src/ui/cloud-promo.js"
@@ -15927,7 +15927,7 @@
   "src/ui/feedback.js"
  ],
  "Ton propre cloud : son adresse et un mot de passe d’application.": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Ton propre compte, ton foyer, et des billets à offrir à ton tour.": [
   "src/ui/referral-join.js"
@@ -16013,7 +16013,7 @@
   "src/ui/admin/users.js"
  ],
  "Tous les fichiers téléchargés sur cet appareil seront effacés.": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Tous les films produits par les studios {studio}, les plus regardés d’abord.": [
   "src/ui/search.js"
@@ -16025,7 +16025,7 @@
   "src/ui/admin/users.js"
  ],
  "Tous les téléchargements": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Tous les épisodes diffusés sont vus": [
   "src/player/sessionActions.ts"
@@ -16060,7 +16060,7 @@
   "src/ui/ensemble.js"
  ],
  "Tout garder privé": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "Tout le foyer": [
   "src/ui/cloud-promo.js"
@@ -16100,7 +16100,7 @@
  ],
  "Tout supprimer": [
   "src/ui/downloads.js",
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Tout sélectionner": [
   "src/ui/admin/users.js"
@@ -16477,7 +16477,7 @@
   "src/ui/friendNotes.js"
  ],
  "Tu organises cette soirée": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Tu peux tenter à la main une source au son Dolby.": [
   "src/sources/picker.ts"
@@ -16591,7 +16591,7 @@
   "src/ui/downloads.js"
  ],
  "Téléchargements hors ligne de cet appareil.": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Téléchargements indisponibles": [
   "src/ui/downloads.js"
@@ -16601,7 +16601,7 @@
  ],
  "Téléchargements supprimés": [
   "src/ui/downloads.js",
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Téléchargements · Laststream": [
   "src/ui/downloads.js"
@@ -16628,7 +16628,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Télécharger en Wi-Fi seulement": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Télécharger la saison": [
   "src/ui/downloadBtn.js"
@@ -16747,7 +16747,7 @@
   "src/data/eveningForm.ts"
  ],
  "Un dossier ou un NAS": [
-  "src/ui/sourceCatalog.js"
+  "src/ui/sourceCatalog.ts"
  ],
  "Un extrait": [
   "src/ui/shareDialog.js"
@@ -16825,7 +16825,7 @@
   "src/party/protocol.ts"
  ],
  "Un {day} sur deux": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "Une carte à la fois, avec la bande-annonce. Ce que tu gardes, tu le départages ensuite.": [
   "src/ui/pick.js"
@@ -16959,7 +16959,7 @@
   "src/ui/household.js"
  ],
  "Utilisée pour les prochains téléchargements.": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "Utilisée quand la principale manque dans la source. « Version originale » prend la langue d’origine du titre.": [
   "src/ui/settings.js"
@@ -17138,10 +17138,10 @@
   "src/ui/socialProfile.js"
  ],
  "Visible par tes amis": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "Visible par tes amis (rendre privé)": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "Vitesse corrigée automatiquement ({label}) : ces sous-titres semblent calés pour une autre cadence.": [
   "src/player/sessionTracks.ts"
@@ -17346,7 +17346,7 @@
   "src/player/ui.ts",
   "src/ui/parties.js",
   "src/ui/partyjoin.js",
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partypanel.js",
   "src/ui/shareDialog.js",
   "src/ui/socialConvModel.js"
@@ -17568,7 +17568,7 @@
   "src/ui/downloadBtn.js"
  ],
  "autres invités": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "autres sources": [
   "src/ui/downloadBtn.js"
@@ -17700,7 +17700,7 @@
   "src/ui/admin/community.ts"
  ],
  "de toute la bibliothèque": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "de {pos} à {end}": [
   "src/ui/socialConvDom.js",
@@ -17728,10 +17728,10 @@
   "src/ui/admin/pilotage.js"
  ],
  "des films": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "des séries": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "disparaîtra de la timeline pour tes amis.": [
   "src/ui/friendNotes.js"
@@ -18126,7 +18126,7 @@
   "src/player/panels.ts"
  ],
  "ne vient pas": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "non disponible sur cet appareil": [
   "src/ui/stats.js"
@@ -18156,7 +18156,7 @@
   "src/player/langPolicy.ts"
  ],
  "n’a pas répondu": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "octobre": [
   "src/ui/retro.js"
@@ -18171,7 +18171,7 @@
   "src/ui/channels/page.js"
  ],
  "peut-être": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "plus de 99 h": [
   "src/downloads/speed.ts"
@@ -18234,7 +18234,7 @@
   "src/player/ui.ts"
  ],
  "remis en privé.": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "reprise {label}": [
   "src/ui/tiles.js"
@@ -18496,7 +18496,7 @@
   "src/ui/channels/page.js"
  ],
  "visibles par tes amis.": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "voisin de {from}": [
   "src/ui/taste.js"
@@ -18656,7 +18656,7 @@
   "src/mediaServers/directLink.ts"
  ],
  "{kind} · chacun lit avec sa propre source": [
-  "src/ui/partylaunch.js",
+  "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
  "{label} : pas assez de données": [
@@ -19215,7 +19215,7 @@
   "src/ui/partypanel.js"
  ],
  "{updated} titre": [
-  "src/ui/libshare.js"
+  "src/ui/libshare.ts"
  ],
  "{used} sur {limit}": [
   "src/downloads/viewModel.ts"
@@ -19484,7 +19484,7 @@
   "src/ui/shareDialog.js"
  ],
  "· {yes} sur {length} invité{v} confirmé": [
-  "src/ui/eveningCard.js"
+  "src/ui/eveningCard.ts"
  ],
  "· à toi de choisir": [
   "src/ui/downloadBtn.js"
@@ -19762,7 +19762,7 @@
   "src/ui/pickCard.ts"
  ],
  "Évite que le navigateur efface les vidéos quand l’espace manque. Safari et iOS peuvent supprimer les fichiers après 7 jours sans visite.": [
-  "src/ui/settings-downloads.js"
+  "src/ui/settings-downloads.ts"
  ],
  "à explorer": [
   "src/ui/taste.js"

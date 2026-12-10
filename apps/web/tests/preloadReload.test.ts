@@ -1,6 +1,6 @@
 // Rechargement sur échec de chargement à la demande : une fois par fenêtre de 5 minutes, jamais hors ligne.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CSS_RELOAD_GUARD_MS, failedStylesheet, installPreloadReload, RELOAD_GUARD_MS } from '../src/ui/preloadReload.js';
+import { CSS_RELOAD_GUARD_MS, failedStylesheet, installPreloadReload, RELOAD_GUARD_MS } from '../src/ui/preloadReload';
 
 const reload = vi.fn();
 let win: Window;

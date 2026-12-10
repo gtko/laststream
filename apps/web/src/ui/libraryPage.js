@@ -26,7 +26,7 @@ import { laterItems, libItems, renderLater, renderLibrary } from './library.js';
 import { state } from './state.js';
 import { fillMissingPosters } from './posters';
 import { observeTiles, posterCard } from './tiles.js';
-import { loadVisibility, sharingAvailable, shareControlsHTML, visButtonHTML } from './libshare.js';
+import { loadVisibility, sharingAvailable, shareControlsHTML, visButtonHTML } from './libshare';
 import { t as tr, intlLocale } from '../i18n';
 import { channelsOn } from '../data/flags';
 

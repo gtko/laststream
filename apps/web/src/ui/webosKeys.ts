@@ -5,7 +5,7 @@
  * Les touches média de la télécommande (lecture, pause, stop, avance, retour rapides) portent des keyCode propres à LG :
  * elles sont renvoyées sous leur nom standard (MediaPlay…), que le lecteur reconnaît (player/keys.ts). */
 import { isPlayerFull, leavePlayer } from '../player/sessionLoader';
-import { hasLayers } from './backStack.js';
+import { hasLayers } from './backStack';
 import { isWebOs } from './device';
 import { toast } from './dom.js';
 import { goBack } from './router.js';

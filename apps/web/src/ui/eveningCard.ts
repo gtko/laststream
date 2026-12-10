@@ -5,6 +5,7 @@ import { eveningDay, friendName } from '../data/homeSocial';
 import { avatarHTML } from './socialFmt.js';
 import { esc } from './util.js';
 import { t, intlLocale } from '../i18n';
+import type { Evening, EveningGuest, EveningRecurrence } from '@laststream/protocol/social';
 
 /** Fenêtre d'ouverture du salon par l'hôte : de T-15 min à T+2 h (miroir du serveur). */
 const OPEN_BEFORE_MS = 15 * 60 * 1000;
@@ -17,12 +18,12 @@ const DATE = new Intl.DateTimeFormat(intlLocale(), { weekday: 'short', day: 'num
 const WEEKDAY = new Intl.DateTimeFormat(intlLocale(), { weekday: 'long' });
 
 /** [glyphe de la pastille, libellé] de chaque réponse. */
-const RESP = { yes: ['✓', 'vient'], maybe: ['?', t('peut-être')], no: ['×', t('ne vient pas')], pending: ['…', t('n’a pas répondu')] };
+const RESP: Record<string, [string, string]> = { yes: ['✓', 'vient'], maybe: ['?', t('peut-être')], no: ['×', t('ne vient pas')], pending: ['…', t('n’a pas répondu')] };
 /** Boutons de réponse : [réponse, libellé]. */
-const ANSWERS = [['yes', t('Je viens')], ['maybe', t('Peut-être')], ['no', t('Refuser')]];
+const ANSWERS: [string, string][] = [['yes', t('Je viens')], ['maybe', t('Peut-être')], ['no', t('Refuser')]];
 
 /** Libellé du jour : « Ce soir », « Demain », puis « ven. 30 oct. » (le jour d'une soirée passée n'est jamais « Ce soir »). */
-export function dayLabel(ts, now = Date.now()) {
+export function dayLabel(ts: number, now = Date.now()) {
   const d = new Date(ts);
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
@@ -33,27 +34,27 @@ export function dayLabel(ts, now = Date.now()) {
   return DATE.format(d);
 }
 
-export const timeLabel = (ts) => TIME.format(new Date(ts));
+export const timeLabel = (ts: number) => TIME.format(new Date(ts));
 
 /** « Chaque dimanche », « Un dimanche sur deux » ; chaîne vide pour une soirée ponctuelle. */
-export function recurrenceLabel(r, startsAt) {
+export function recurrenceLabel(r: EveningRecurrence | null | undefined, startsAt: number) {
   if (!r || r.freq !== 'weekly') return '';
   const day = WEEKDAY.format(new Date(startsAt));
   return r.interval === 2 ? t('Un {day} sur deux', { day }) : t('Chaque {day}', { day });
 }
 
 /** L'hôte peut ouvrir le salon : soirée maintenue, sans salon, entre T-15 min et T+2 h. */
-export const canOpenRoom = (e, now = Date.now()) =>
+export const canOpenRoom = (e: Evening, now = Date.now()) =>
   e.isHost && e.status === 'scheduled' && !e.party && now >= e.startsAt - OPEN_BEFORE_MS && now <= e.startsAt + OPEN_AFTER_MS;
 
 /** Un invité peut répondre tant que la soirée est maintenue et n'a pas commencé. */
-export const canAnswer = (e, now = Date.now()) => !e.isHost && e.status === 'scheduled' && now < e.startsAt;
+export const canAnswer = (e: Evening, now = Date.now()) => !e.isHost && e.status === 'scheduled' && now < e.startsAt;
 
-function guestsHTML(e) {
-  const list = Array.isArray(e.guests) ? e.guests : [];
+function guestsHTML(e: Evening) {
+  const list: EveningGuest[] = Array.isArray(e.guests) ? e.guests : [];
   if (!list.length) return '';
   const shown = list.slice(0, GUESTS_SHOWN).map((g) => {
-    const [glyph, label] = RESP[g.response] || RESP.pending;
+    const [glyph, label] = RESP[g.response] || (RESP.pending as [string, string]);
     return '<li class="ev-guest"><span class="ev-av">' + avatarHTML(g.profile, 'ss-av-m') + '<i class="ev-resp is-' + esc(g.response in RESP ? g.response : 'pending') + '" aria-hidden="true">' + glyph + '</i></span>' +
       '<span class="sr-only">' + esc(friendName(g.profile)) + ' : ' + label + '</span></li>';
   }).join('');
@@ -62,18 +63,18 @@ function guestsHTML(e) {
 }
 
 /** Modifier / annuler / arrêter (hôte) ou quitter (invité) : seulement tant que la soirée est maintenue et n'a pas commencé. */
-function manageHTML(e, id, now, dis) {
+function manageHTML(e: Evening, id: string, now: number, dis: string) {
   if (e.status !== 'scheduled' || now >= e.startsAt) return '';
   const series = !!(e.recurrence || e.seriesId);
-  const btn = (act, label, extra = '') => '<button type="button" class="ev-link' + extra + '" data-evening-act="' + id + ':' + act + '"' + dis + '>' + label + '</button>';
+  const btn = (act: string, label: string, extra = '') => '<button type="button" class="ev-link' + extra + '" data-evening-act="' + id + ':' + act + '"' + dis + '>' + label + '</button>';
   let out = '';
   if (e.isHost) out = btn('edit', t('Modifier')) + (series ? btn('stop', t('Arrêter la série'), ' is-danger') : '') + btn('cancel', series ? t('Annuler cette soirée') : t('Annuler la soirée'), ' is-danger');
   else if (series || e.myResponse === 'yes' || e.myResponse === 'maybe') out = btn('leave', series ? t('Quitter…') : t('Quitter la soirée'), ' is-danger');
   return out ? '<div class="ev-manage">' + out + '</div>' : '';
 }
 
-const summary = (e) => {
-  const list = Array.isArray(e.guests) ? e.guests : [];
+const summary = (e: Evening) => {
+  const list: EveningGuest[] = Array.isArray(e.guests) ? e.guests : [];
   const yes = list.filter((g) => g.response === 'yes').length;
   const sub = e.isHost ? t('Tu organises cette soirée') : t('Proposée par {host}', { host: esc(friendName(e.host)) });
   return sub + (list.length ? ' ' + t('· {yes} sur {length} invité{v} confirmé', { yes, length: list.length, v: (list.length > 1 ? 's' : '') }) + (yes > 1 ? 's' : '') : '');
@@ -83,7 +84,7 @@ const summary = (e) => {
  * Carte d'une soirée. `busy` : une action est en cours sur cette carte (boutons inertes, `aria-disabled`). Une invitation reçue
  * (sans réponse de ma part) est mise en avant.
  */
-export function eveningCardHTML(e, o = {}) {
+export function eveningCardHTML(e: Evening, o: { now?: number; busy?: boolean } = {}) {
   const now = o.now ?? Date.now();
   const id = esc(e.id);
   const cancelled = e.status === 'cancelled';

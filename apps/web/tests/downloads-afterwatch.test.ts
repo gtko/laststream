@@ -147,7 +147,7 @@ describe('interrupteur de l’interface', () => {
   });
 
   it('basculer l’interrupteur écrit le réglage, dans les deux sens', async () => {
-    const ui = await import('../src/ui/settings-downloads.js');
+    const ui = await import('../src/ui/settings-downloads');
     ui.applyDownloadToggle('dl-after', true);
     expect(getDeleteAfterWatch()).toBe(true);
     expect(localStorage.getItem('laststream.downloads.deleteAfterWatch')).toBe('1');

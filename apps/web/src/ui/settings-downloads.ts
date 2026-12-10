@@ -13,7 +13,7 @@ import { esc } from './util.js';
 import { t as tr } from '../i18n';
 
 const QUALITIES = [['', tr('Recommandée')], ['2160p', '4K'], ['1440p', '2K'], ['1080p', '1080p'], ['720p', '720p'], ['480p', '480p']];
-const limitLabel = (b) => (b == null ? tr('Sans limite') : formatBytes(b));
+const limitLabel = (b: number | null | undefined) => (b == null ? tr('Sans limite') : formatBytes(b));
 const isWeb = () => !isAndroidApp() && !isShellEnvironment();
 
 let wantFocus = false;
@@ -27,7 +27,7 @@ export function downloadsStorageCard() {
   const s = getDownloadSettings();
   const seg = '<div class="dl-seg" role="group" aria-label="' + tr('Limite d’espace') + '" data-nav>' + LIMIT_CHOICES.map((b, i) =>
     '<button type="button" data-dl-limit="' + i + '" aria-pressed="' + (s.limitBytes === b) + '">' + esc(limitLabel(b)) + '</button>').join('') + '</div>';
-  const langs = [['', tr('Selon mes réglages audio')]].concat(LANG_CHOICES);
+  const langs: (readonly [string, string])[] = [['', tr('Selon mes réglages audio')], ...LANG_CHOICES];
   const curLang = (s.langs && s.langs[0]) || '';
   queueMicrotask(fillSpace);
   return card(tr('Stockage'),
@@ -36,9 +36,9 @@ export function downloadsStorageCard() {
     rowHTML(tr('Limite d’espace'), tr('Au-delà, les téléchargements s’arrêtent. Avertissement à 90 %.'), () => seg, { stack: true }) +
     switchRow(tr('Télécharger en Wi-Fi seulement'), tr('Pas de téléchargement sur une connexion mobile.'), s.wifiOnly, 'data-set-pref="dl-wifi"') +
     switchRow(tr('Supprimer après visionnage'), tr('Libère l’espace dès qu’un titre est terminé.'), getDeleteAfterWatch(), 'data-set-pref="dl-after"') +
-    fieldRow(tr('Qualité par défaut'), tr('Utilisée pour les prochains téléchargements.'), (id) => '<select class="set-input" id="' + id + '" data-dl-pref="quality">' +
+    fieldRow(tr('Qualité par défaut'), tr('Utilisée pour les prochains téléchargements.'), (id: string) => '<select class="set-input" id="' + id + '" data-dl-pref="quality">' +
       QUALITIES.map(([v, l]) => '<option value="' + v + '"' + ((s.quality || '') === v ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>') +
-    fieldRow(tr('Langue par défaut'), tr('Langue audio cherchée en priorité.'), (id) => '<select class="set-input" id="' + id + '" data-dl-pref="langs">' +
+    fieldRow(tr('Langue par défaut'), tr('Langue audio cherchée en priorité.'), (id: string) => '<select class="set-input" id="' + id + '" data-dl-pref="langs">' +
       langs.map(([v, l]) => '<option value="' + esc(v) + '"' + (curLang === v ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>') +
     rowHTML(tr('Choix au premier téléchargement'), tr('Affiche à nouveau le choix de qualité et de langues.'), () => '<button type="button" class="btn btn-ghost btn-sm" data-dl-ask>' + tr('Redemander') + '</button>') +
     (isWeb() ? rowHTML(tr('Stockage persistant'), tr('Évite que le navigateur efface les vidéos quand l’espace manque. Safari et iOS peuvent supprimer les fichiers après 7 jours sans visite.'),
@@ -48,7 +48,7 @@ export function downloadsStorageCard() {
 }
 
 async function fillSpace() {
-  const box = detailEl.querySelector('#set-dl');
+  const box = (detailEl as HTMLElement).querySelector<HTMLElement>('#set-dl');
   if (!box) return;
   if (wantFocus) {
     wantFocus = false;
@@ -63,25 +63,25 @@ async function fillSpace() {
   const g = gauge(s);
   t.textContent = g.label;
   bar.setAttribute('aria-valuenow', String(g.percent));
-  bar.firstElementChild.style.width = g.percent + '%';
+  (bar.firstElementChild as HTMLElement).style.width = g.percent + '%';
   bar.classList.toggle('is-warn', g.level === 'warn');
   bar.classList.toggle('is-full', g.level === 'full');
 }
 
 /** Interrupteurs de la carte (settings.js les bascule puis appelle ceci). */
-export function applyDownloadToggle(pref, on) {
+export function applyDownloadToggle(pref: string, on: boolean) {
   if (pref === 'dl-wifi') setDownloadSettings({ wifiOnly: on });
   else if (pref === 'dl-after') setDeleteAfterWatch(on);
 }
 
-detailEl.addEventListener('click', async (e) => {
-  const t = e.target instanceof Element ? e.target.closest('[data-dl-limit], [data-dl-ask], [data-dl-persist], [data-dl-purge]') : null;
+(detailEl as HTMLElement).addEventListener('click', async (e) => {
+  const t = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-dl-limit], [data-dl-ask], [data-dl-persist], [data-dl-purge]') : null;
   if (!t || !t.closest('#set-dl')) return;
   e.preventDefault();
   if (t.dataset.dlLimit != null) {
     const b = LIMIT_CHOICES[Number(t.dataset.dlLimit)];
     setDownloadSettings({ limitBytes: b });
-    t.parentElement.querySelectorAll('[data-dl-limit]').forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+    (t.parentElement as HTMLElement).querySelectorAll('[data-dl-limit]').forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
     toast(tr('Limite d’espace : {b}', { b: limitLabel(b) }));
     void fillSpace();
   } else if (t.hasAttribute('data-dl-ask')) {
@@ -94,10 +94,10 @@ detailEl.addEventListener('click', async (e) => {
       title: tr('Supprimer tous les téléchargements ?'),
       cls: 'is-center',
       opener: t,
-      render: (body, close) => {
+      render: (body: HTMLElement, close: () => void) => {
         body.innerHTML = '<p class="dl-sheet-p">' + tr('Tous les fichiers téléchargés sur cet appareil seront effacés.') + '</p><div class="dl-sheet-acts">' +
           '<button type="button" class="btn dl-btn-d" data-dl-yes>' + tr('Tout supprimer') + '</button><button type="button" class="btn btn-ghost" data-dl-close>' + tr('Annuler') + '</button></div>';
-        body.querySelector('[data-dl-yes]').addEventListener('click', async () => {
+        (body.querySelector('[data-dl-yes]') as HTMLElement).addEventListener('click', async () => {
           close();
           const m = await getDownloads();
           if (m) await Promise.all(m.list().map((it) => m.remove(it.id).catch(() => undefined)));
@@ -109,7 +109,7 @@ detailEl.addEventListener('click', async (e) => {
   }
 });
 
-detailEl.addEventListener('change', (e) => {
+(detailEl as HTMLElement).addEventListener('change', (e) => {
   const t = e.target;
   if (!(t instanceof HTMLSelectElement) || !t.dataset.dlPref) return;
   if (t.dataset.dlPref === 'quality') setDownloadSettings({ quality: t.value || undefined });

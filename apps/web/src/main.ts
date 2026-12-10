@@ -79,7 +79,7 @@ import { setServedOrigin } from './data/serverMode';
 import { wipeDeviceDebrid } from './sources/debridWipe';
 import { isPurgePending } from './downloads/settings';
 import { initShellUpdateBanner, initUiUpdateBanner, initUpdateBanner } from './ui/update-banner.js';
-import { installPreloadReload } from './ui/preloadReload.js';
+import { installPreloadReload } from './ui/preloadReload';
 import { initBackdrop } from './player/backdrop';
 import { initTrailersGate } from './ui/trailersGate';
 import { stripReloadParam } from './data/uiUpdate';
