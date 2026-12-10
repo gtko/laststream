@@ -79,7 +79,7 @@ describe('lecture dans la fenêtre', () => {
     const c = setup([view({})], async () => 'https://cdn.test/bad.mkv');
     await vi.waitFor(() => expect(c.host.querySelector('video')).not.toBeNull());
     c.host.querySelector('video')?.dispatchEvent(new Event('error'));
-    expect(c.ev.fail).toHaveBeenCalledWith(expect.stringContaining('ne se lit pas'));
+    await vi.waitFor(() => expect(c.ev.fail).toHaveBeenCalledWith(expect.stringContaining('ne se lit pas')));
     vi.useFakeTimers();
     const d = setup([], async () => 'x', ['addon']);
     await vi.advanceTimersByTimeAsync(2100);
@@ -93,5 +93,44 @@ describe('lecture dans la fenêtre', () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(host.querySelector('video')).toBeNull();
     expect(ev.fail).not.toHaveBeenCalled();
+  });
+});
+
+describe('son de la scène', () => {
+  it('copie sans son décodé (AC-3 / DTS dans Chromium) : on passe à la suivante', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    const links = ['https://cdn.test/ac3.mkv', 'https://cdn.test/aac.mp4'];
+    const { host, ev, h } = setup([view({ filename: 'ac3', sizeBytes: 1e9 }), view({ filename: 'aac', sizeBytes: 2e9 })], async () => links.shift() ?? '');
+    await vi.waitFor(() => expect(host.querySelector('video')).not.toBeNull());
+    const first = host.querySelector('video') as HTMLVideoElement & { webkitAudioDecodedByteCount?: number };
+    Object.defineProperty(first, 'webkitAudioDecodedByteCount', { value: 0 });
+    first.dispatchEvent(new Event('playing'));
+    first.currentTime = 102;
+    first.dispatchEvent(new Event('timeupdate'));
+    await vi.waitFor(() => expect(h.video()?.getAttribute('src')).toBe('https://cdn.test/aac.mp4'));
+    const second = h.video() as HTMLVideoElement;
+    Object.defineProperty(second, 'webkitAudioDecodedByteCount', { value: 4096 });
+    second.dispatchEvent(new Event('playing'));
+    second.currentTime = 102;
+    second.dispatchEvent(new Event('timeupdate'));
+    expect(ev.playing).toHaveBeenCalledTimes(1);
+    expect(ev.fail).not.toHaveBeenCalled();
+    expect(host.querySelectorAll('video')).toHaveLength(1);
+    h.stop();
+  });
+
+  it('aucune copie avec du son : message clair vers le plein écran', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    const { host, ev } = setup([view({ filename: 'dts' })], async () => 'https://cdn.test/dts.mkv');
+    await vi.waitFor(() => expect(host.querySelector('video')).not.toBeNull());
+    const v = host.querySelector('video') as HTMLVideoElement;
+    Object.defineProperty(v, 'webkitAudioDecodedByteCount', { value: 0 });
+    v.dispatchEvent(new Event('playing'));
+    v.currentTime = 102;
+    v.dispatchEvent(new Event('timeupdate'));
+    await vi.waitFor(() => expect(ev.fail).toHaveBeenCalledWith(expect.stringMatching(/sans son/)));
+    expect(host.querySelector('video')).toBeNull();
   });
 });

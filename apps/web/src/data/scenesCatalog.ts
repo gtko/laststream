@@ -180,7 +180,7 @@ export const SCENES: readonly SceneDef[] = [
   { id: 'intouchables-chocolat', imdb: 'tt1675434', year: 2011, t: 'Intouchables', q: 'Pas de bras, pas de chocolat.', en: 'No arms, no chocolate.', moods: ['rire'] },
   { id: 'amelie-reveurs', imdb: 'tt0211915', year: 2001, t: 'Le fabuleux destin d’Amélie Poulain', q: 'Les temps sont durs pour les rêveurs.', en: 'Times are hard for dreamers.', moods: ['emotion'] },
   { id: 'oss-biscotte', imdb: 'tt0464913', year: 2006, t: 'OSS 117 : Le Caire, nid d’espions', q: 'J’aime me beurrer la biscotte.', en: 'I like to butter my toast.', moods: ['rire'] },
-  { id: 'asterix-situation', imdb: 'tt0250223', year: 2002, t: 'Astérix & Obélix : Mission Cléopâtre', q: 'C’est une bonne situation, ça, scribe ?', en: 'Is that a good situation, being a scribe?', moods: ['rire'] },
+  { id: 'asterix-situation', imdb: 'tt0250223', year: 2002, t: 'Astérix & Obélix : Mission Cléopâtre', q: 'C’est une bonne situation, ça, scribe ?', en: 'Is that a good situation, being a scribe?', moods: ['rire'], before: 10, after: 105 },
   { id: 'haine-histoire', imdb: 'tt0113247', year: 1995, t: 'La haine', q: 'C’est l’histoire d’un homme qui tombe d’un immeuble de cinquante étages.', en: 'It’s the story of a man who falls from a fifty-storey building.', moods: ['frissons'] },
   { id: 'corniaud-marcher', imdb: 'tt0058003', year: 1965, t: 'Le corniaud', q: 'Ah ben maintenant, elle va marcher beaucoup moins bien, forcément !', en: 'Well, now it’s going to run a lot less well, obviously!', moods: ['rire'] },
   { id: 'brice-casse', imdb: 'tt0430105', year: 2005, t: 'Brice de Nice', q: 'Je t’ai cassé !', en: 'Burned you!', moods: ['rire'] },
