@@ -12,7 +12,7 @@ import { socialAvailable } from './socialButton';
 import { avatarEl, h, iconBtn, posterSrc, SVG } from './socialConvDom';
 import { openDialog } from './socialConvDialog';
 import { MOBILE_MAX } from './socialConvModel';
-import { sendErrorMessage } from './socialChat.js';
+import { sendErrorMessage } from './socialChat';
 import { qrSvg } from './qrcode';
 import * as M from './shareModel';
 import { t as tr } from '../i18n';

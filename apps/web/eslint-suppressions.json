@@ -9,11 +9,6 @@
       "count": 7
     }
   },
-  "src/ui/admin-palette.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/admin.js": {
     "laststream/no-html-sink": {
       "count": 5
@@ -162,11 +157,6 @@
   "src/ui/recs-ui.js": {
     "laststream/no-html-sink": {
       "count": 2
-    }
-  },
-  "src/ui/referral-join.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/registry.js": {

@@ -267,7 +267,7 @@
   "src/sources/badges.ts"
  ],
  "8 caractères minimum, une phrase de préférence": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "8 et plus": [
   "src/ui/discover.js"
@@ -366,20 +366,20 @@
   "src/ui/subscribe-ui.js"
  ],
  "<strong>Offert par {handle}</strong>": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "<strong>Profil enfant</strong>": [
   "src/ui/profile-editor.js"
  ],
  "<strong>Tout le serveur répondra « 503 »</strong> à tous les utilisateurs sauf à l’administration. Tu devras confirmer avec ton mot de passe.": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/system.ts"
  ],
  "<strong>{current} d’affilée</strong>": [
   "src/ui/stats.js"
  ],
  "<strong>{handle}</strong> t’offre un de ses billets": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "<strong>{invitesUsed} utilisée(s)</strong> sur un quota de {inviteQuota}": [
   "src/ui/admin/account-drawer.js"
@@ -388,7 +388,7 @@
   "src/sources/picker.ts"
  ],
  "<strong>{username}</strong> ne pourra plus se connecter et toutes ses sessions seront révoquées immédiatement. Tu pourras réactiver le compte.": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "<strong>{u}</strong> ne pourra plus se connecter et toutes ses sessions seront révoquées immédiatement. Tu pourras réactiver le compte.": [
   "src/ui/admin/account-drawer.js"
@@ -397,7 +397,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "<strong>À ton tour : 2 billets</strong>": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "> **{v}** a écrit :\n{quoted}": [
   "src/ui/forumMarkdown.ts"
@@ -406,7 +406,7 @@
   "src/sources/badges.ts"
  ],
  "ADMIS · UNE PLACE": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "API Worker": [
   "src/data/adminModel.ts"
@@ -532,11 +532,11 @@
   "src/ui/services.ts"
  ],
  "Action annulée.": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/common.ts"
  ],
  "Action effectuée.": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Action et aventure": [
   "src/data/rows.ts"
@@ -548,7 +548,7 @@
   "src/ui/ctxmenu.js"
  ],
  "Action impossible pour le moment.": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/forum.js",
   "src/ui/sharedList.js"
  ],
@@ -556,7 +556,7 @@
   "src/party/protocol.ts"
  ],
  "Action indisponible pour le moment.": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Action refusée pour ce profil.": [
   "src/ui/socialProfile.js"
@@ -568,7 +568,7 @@
   "src/ui/forum.js"
  ],
  "Action · mode élevé": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Action, poursuites, explosions": [
   "src/data/pick.ts"
@@ -603,7 +603,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Activer la maintenance": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/system.ts"
  ],
  "Activer le mode élevé": [
@@ -1043,7 +1043,7 @@
   "src/ui/socialProfileModel.ts"
  ],
  "Ami ajouté dès ton arrivée": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ami, groupe ou Nom#TAG": [
   "src/ui/shareDialog.js"
@@ -1580,7 +1580,7 @@
   "src/ui/partypanel.js"
  ],
  "Aucun message pour l’instant. Écris le premier !": [
-  "src/ui/socialChat.js",
+  "src/ui/socialChat.ts",
   "src/ui/socialConvThread.js"
  ],
  "Aucun mois gagné": [
@@ -1602,7 +1602,7 @@
   "src/ui/admin/platform.js"
  ],
  "Aucun résultat pour « {query} ».": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Aucun résultat pour « {q} »": [
   "src/ui/search.js"
@@ -1784,7 +1784,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Aucune commande disponible.": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Aucune configuration enregistrée : renseigne l’adresse puis enregistre.": [
   "src/ui/settings.js"
@@ -2132,10 +2132,10 @@
   "src/data/avatars.ts"
  ],
  "BILLET N° {number}": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "BILLET N° {number} · ADMIS": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Baisser le volume": [
   "src/remote/phoneView.ts"
@@ -2253,7 +2253,7 @@
  ],
  "Bienvenue": [
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Bienvenue chez toi, {shown}": [
   "src/ui/foyer-join.js"
@@ -2271,7 +2271,7 @@
   "src/ui/invites.js"
  ],
  "Billet de parrainage": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Billet non enregistré : réessaie": [
   "src/ui/invites.js"
@@ -2525,13 +2525,13 @@
   "src/remote/phone.ts"
  ],
  "Ce billet a déjà été utilisé : chaque billet ouvre un seul compte.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ce billet a expiré. Demande à la personne qui t’invite un nouveau billet.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ce billet a été annulé. Demande un nouveau lien à la personne qui t’invite.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ce billet a été révoqué par l’administrateur : il ne peut plus être régénéré.": [
   "src/ui/invites.js"
@@ -2589,7 +2589,7 @@
   "src/player/offlinePlay.ts"
  ],
  "Ce groupe n’existe plus.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Ce lien a déjà servi": [
   "src/ui/foyer-join.js"
@@ -2625,7 +2625,7 @@
   "src/ui/parties.js"
  ],
  "Ce lien ne correspond à aucun billet. Vérifie-le, ou demande un nouveau lien.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ce lien ne correspond à aucune invitation. Vérifie qu’il est complet, ou demande un nouveau lien à {who}.": [
   "src/ui/foyer-join.js"
@@ -2950,7 +2950,7 @@
  ],
  "Cette personne n’accepte pas cette demande.": [
   "src/ui/socialCard.js",
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Cette personne n’est pas dans tes amis.": [
   "src/ui/partyfriends.ts"
@@ -3219,7 +3219,7 @@
   "src/ui/tv.js"
  ],
  "Charger les messages précédents": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Charger plus": [
   "src/ui/infinite.ts",
@@ -3497,7 +3497,7 @@
  ],
  "Choisis un mot de passe": [
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Choisis un niveau.": [
   "src/ui/admin/system.ts"
@@ -3845,7 +3845,7 @@
   "src/ui/addonConfig.ts"
  ],
  "Commande": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Commandes du lecteur": [
   "src/ui/guestplayer.js"
@@ -3921,14 +3921,14 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Compte suspendu.": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/account-drawer.js"
  ],
  "Compte {s}": [
   "src/ui/syncTrakt.js"
  ],
  "Compte, section ou action…": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Comptes": [
   "src/data/adminModel.ts",
@@ -4288,7 +4288,7 @@
  ],
  "Correct": [
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Corriger la vitesse (PAL)": [
   "src/player/panels.ts"
@@ -4387,7 +4387,7 @@
   "src/ui/foyer-join.js"
  ],
  "Création de ton compte…": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Création du clip… {v} %": [
   "src/player/clipView.ts"
@@ -4420,7 +4420,7 @@
   "src/ui/foyer-join.js"
  ],
  "Crée ton compte": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Créer": [
   "src/ui/homeAdd.ts"
@@ -4451,7 +4451,7 @@
  ],
  "Créer mon compte": [
   "src/ui/auth-ui.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Créer un clip": [
   "src/player/clipView.ts"
@@ -4701,7 +4701,7 @@
   "src/ui/socialCard.js"
  ],
  "Demande non envoyée. Réessaie.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Demande refusée": [
   "src/ui/socialSidebar.js"
@@ -4832,7 +4832,7 @@
   "src/ui/tvHub.js"
  ],
  "Devenir ami avec {who} dès mon arrivée": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Difficile": [
   "src/ui/words.js"
@@ -5232,7 +5232,7 @@
   "src/ui/discover.js"
  ],
  "Découvrir l’accueil": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Découvrir l’offre": [
   "src/ui/cloud-promo.js"
@@ -5334,7 +5334,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Désactiver la maintenance": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Désactivé": [
   "src/player/panels.ts"
@@ -5844,7 +5844,7 @@
   "src/ui/partypanel.js",
   "src/ui/shareDialog.js",
   "src/ui/shareModel.ts",
-  "src/ui/socialChat.js",
+  "src/ui/socialChat.ts",
   "src/ui/socialConvThread.js"
  ],
  "Envoyer ce moment à un ami": [
@@ -5998,7 +5998,7 @@
  "Excellent": [
   "src/data/ratingSummary.ts",
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Exclure": [
   "src/ui/forum.js",
@@ -6101,7 +6101,7 @@
  ],
  "Faible": [
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Faire défiler vers la droite": [
   "src/ui/rows.ts"
@@ -6974,7 +6974,7 @@
   "src/ui/model-combobox.ts"
  ],
  "Identifiant pour tes amis :": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Identifiants de tes applications Trakt et Simkl. Sans eux, la carte du service reste masquée dans les réglages des profils.": [
   "src/ui/admin/services.js"
@@ -7564,7 +7564,7 @@
   "src/ui/invites.js"
  ],
  "Invite tes proches depuis Parrainage": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Inviter": [
   "src/ui/ensembleSide.ts",
@@ -7616,7 +7616,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Invité·e par {handle}": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ion": [
   "src/data/avatars.ts"
@@ -7788,7 +7788,7 @@
  ],
  "J’ai déjà un compte": [
   "src/ui/auth-ui.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "J’ai payé, vérifier": [
   "src/ui/subscribe-ui.js"
@@ -7904,7 +7904,7 @@
   "src/ui/fragments.js"
  ],
  "La mise à jour des chaînes va être relancée maintenant, en dehors de son horaire habituel.": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
@@ -8286,7 +8286,7 @@
   "src/ui/forum.js"
  ],
  "Le groupe n’a pas pu être modifié. Réessaie.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Le guide ne donne aucun programme en cours pour le moment. Le guide TV complet reste disponible.": [
   "src/ui/tvHub.js"
@@ -8494,7 +8494,7 @@
   "src/ui/settings.js"
  ],
  "Le serveur redevient accessible à tous les utilisateurs.": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Le serveur répond 503 à tous sauf à l’administration. Exige ton mot de passe.": [
   "src/ui/admin/system.ts"
@@ -9602,10 +9602,10 @@
   "src/ui/admin/system.ts"
  ],
  "Maintenance activée.": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Maintenance désactivée.": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Maintenant": [
   "src/ui/ensembleTabs.ts"
@@ -9914,7 +9914,7 @@
   "src/ui/partypanel.js",
   "src/ui/shareDialog.js",
   "src/ui/socialCard.js",
-  "src/ui/socialChat.js",
+  "src/ui/socialChat.ts",
   "src/ui/socialConvThread.js"
  ],
  "Message affiché": [
@@ -9946,7 +9946,7 @@
   "src/player/sessionSocial.ts"
  ],
  "Message non envoyé. Réessaie.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Message signalé, merci": [
   "src/ui/partypanel.js"
@@ -9958,7 +9958,7 @@
   "src/ui/forum.js"
  ],
  "Message trop long : {MESSAGE_MAX} caractères au maximum.": [
-  "src/ui/socialChat.js",
+  "src/ui/socialChat.ts",
   "src/ui/socialConvThread.js"
  ],
  "Message vide.": [
@@ -9983,7 +9983,7 @@
   "src/ui/guestchat.ts"
  ],
  "Messages indisponibles pour le moment.": [
-  "src/ui/socialChat.js",
+  "src/ui/socialChat.ts",
   "src/ui/socialConvThread.js",
   "src/ui/socialSidebar.js"
  ],
@@ -9991,7 +9991,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Messages précédents indisponibles pour le moment.": [
-  "src/ui/socialChat.js",
+  "src/ui/socialChat.ts",
   "src/ui/socialConvThread.js"
  ],
  "Messages seuls": [
@@ -10364,12 +10364,12 @@
   "src/ui/admin-dialog.ts",
   "src/ui/auth-ui.js",
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js",
+  "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
   "src/ui/tv.js"
  ],
  "Mot de passe : 8 caractères minimum.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Mot de passe : {PWD_MIN} caractères minimum.": [
   "src/ui/foyer-join.js"
@@ -10528,7 +10528,7 @@
   "src/ui/addonCatalogPage.js"
  ],
  "Nom : 3 à 32 caractères (a-z, 0-9, _ . -).": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Nom : 3 à 32 caractères (a-z, 0-9, _ . -). Mot de passe : 8 caractères minimum.": [
   "src/ui/auth-ui.js"
@@ -10547,7 +10547,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Nom de profil": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Nom du groupe": [
   "src/ui/socialConvList.ts",
@@ -10994,7 +10994,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "Ouvrir ce passage dans le lecteur": [
-  "src/ui/socialChat.js",
+  "src/ui/socialChat.ts",
   "src/ui/socialConvDom.ts"
  ],
  "Ouvrir dans Laststream": [
@@ -11016,7 +11016,7 @@
   "src/ui/socialConv.ts"
  ],
  "Ouvrir la fiche": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/calendarPage.js",
   "src/ui/pickDuel.ts",
   "src/ui/pickSwipe.js"
@@ -11091,7 +11091,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Palette de commandes": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Palette {name} : {credit}, licence MIT.": [
   "src/ui/settings-appearance.js"
@@ -11612,7 +11612,7 @@
   "src/ui/admin/system.ts"
  ],
  "Plateforme": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/sections.ts"
  ],
  "Plateformes (Disney+, Netflix)": [
@@ -12208,7 +12208,7 @@
   "src/ui/feedback.js"
  ],
  "Publier une annonce": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Pulse": [
   "src/data/avatars.ts"
@@ -12223,13 +12223,13 @@
   "src/data/adminModel.ts"
  ],
  "Purge lancée.": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Purger le cache « {prefix} »": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Purger un préfixe de cache": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Purges de cache": [
   "src/ui/admin/platform.js"
@@ -12312,7 +12312,7 @@
  ],
  "Quelqu’un": [
   "src/ui/forumMarkdown.ts",
-  "src/ui/socialChat.js",
+  "src/ui/socialChat.ts",
   "src/ui/socialConvList.ts",
   "src/ui/socialConvModel.ts"
  ],
@@ -12439,7 +12439,7 @@
   "src/ui/pick.js"
  ],
  "RANG G": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "REMUX · copie intégrale du Blu-ray, qualité maximale": [
   "src/sources/badges.ts"
@@ -12525,7 +12525,7 @@
   "src/player/sessionActions.ts"
  ],
  "Recherche de comptes impossible.": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Recherche de la meilleure source…": [
   "src/player/session.ts",
@@ -12655,7 +12655,7 @@
  ],
  "Recherche…": [
   "src/remote/phoneBrowse.ts",
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/avatar-studio.js",
   "src/ui/channels/page.js",
   "src/ui/downloadBtn.js",
@@ -12860,7 +12860,7 @@
   "src/ui/pickDuel.ts"
  ],
  "Relance demandée.": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
@@ -12868,12 +12868,12 @@
   "src/ui/admin/platform.js"
  ],
  "Relancer": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
  "Relancer la tâche TV": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js"
  ],
@@ -13159,7 +13159,7 @@
   "src/ui/migration.js",
   "src/ui/pickSwipe.js",
   "src/ui/profile-editor.js",
-  "src/ui/referral-join.js",
+  "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
   "src/ui/socialConvThread.js",
@@ -13406,7 +13406,7 @@
   "src/player/sessionSocial.ts"
  ],
  "Réaction non envoyée.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Réaction {emoji}, {count}": [
   "src/ui/socialConvDom.ts"
@@ -13604,7 +13604,7 @@
   "src/ui/partylobby.js"
  ],
  "Réessayer le chargement": [
-  "src/ui/socialChat.js",
+  "src/ui/socialChat.ts",
   "src/ui/socialConvThread.js"
  ],
  "Réessayer le téléchargement": [
@@ -13780,7 +13780,7 @@
   "src/player/sessionTracks.ts"
  ],
  "Résultats": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/partyCreate.ts",
   "src/ui/partylobby.js"
  ],
@@ -13887,7 +13887,7 @@
   "src/ui/words.js"
  ],
  "SALLE ∞": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Sa bibliothèque, sa progression et ses réglages seront effacés. C'est définitif.": [
   "src/ui/profile-editor.js"
@@ -14305,7 +14305,7 @@
   "src/ui/shareDialog.js",
   "src/ui/shareModel.ts",
   "src/ui/sharedList.js",
-  "src/ui/socialChat.js",
+  "src/ui/socialChat.ts",
   "src/ui/socialFmt.ts"
  ],
  "Serveur injoignable.": [
@@ -14341,7 +14341,7 @@
   "src/ui/addonCatalogSettings.ts"
  ],
  "Ses coups de cœur, rien que pour toi": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ses notes": [
   "src/ui/socialCard.js"
@@ -14376,7 +14376,7 @@
   "src/ui/sharedList.js"
  ],
  "Seul le propriétaire du groupe peut le modifier.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Seul le titulaire du compte peut activer l’abonnement. Il couvre tout le foyer : demande-lui de le renouveler.": [
   "src/ui/subscribe-ui.js"
@@ -14439,7 +14439,7 @@
   "src/ui/admin/community.ts"
  ],
  "Signalement non envoyé. Réessaie.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Signalement reçu : {against}": [
   "src/ui/partypanel.js"
@@ -14467,7 +14467,7 @@
   "src/ui/forum.js"
  ],
  "Six emojis différents au maximum par message.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Social pendant la lecture": [
   "src/ui/socialProfile.js"
@@ -14489,7 +14489,7 @@
  ],
  "Solide": [
   "src/ui/foyer-join.js",
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Sombre": [
   "src/ui/avatar-studio.js"
@@ -14995,7 +14995,7 @@
   "src/player/appDownload.ts"
  ],
  "Sur invitation uniquement": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Sur la couleur du profil": [
   "src/ui/avatar-studio.js"
@@ -15037,7 +15037,7 @@
   "src/ui/pick.js"
  ],
  "Suspendre": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/community.ts",
   "src/ui/admin/users.js"
@@ -15049,7 +15049,7 @@
   "src/ui/admin/users.js"
  ],
  "Suspendre {username}": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Suspendre {u}": [
   "src/ui/admin/account-drawer.js"
@@ -15116,7 +15116,7 @@
   "src/ui/fiche.js"
  ],
  "Système": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/sections.ts"
  ],
  "S{season_number} disponible": [
@@ -15130,7 +15130,7 @@
   "src/ui/search.js"
  ],
  "SÉANCE QUAND TU VEUX": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Séance": [
   "src/ui/forum.js"
@@ -15338,7 +15338,7 @@
   "src/ui/rate.ts"
  ],
  "Ta place est réservée.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ta plus grosse session": [
   "src/ui/retro.js"
@@ -15418,7 +15418,7 @@
   "src/ui/socialProfile.js"
  ],
  "Tape le préfixe de cache à purger.": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Tape une réplique, même approximative, ou quelques mots de la scène.": [
   "src/player/sessionDialog.ts"
@@ -15774,7 +15774,7 @@
   "src/ui/admin/platform.js"
  ],
  "Toi": [
-  "src/ui/referral-join.js",
+  "src/ui/referral-join.ts",
   "src/ui/sharedList.js",
   "src/ui/socialConvDom.ts",
   "src/ui/socialConvModel.ts",
@@ -15830,7 +15830,7 @@
   "src/ui/partyjoin.js"
  ],
  "Ton billet est validé": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ton carnet est vide pour l’instant.": [
   "src/ui/words.js"
@@ -15857,7 +15857,7 @@
   "src/downloads/viewModel.ts"
  ],
  "Ton compte est prêt. Ton identifiant ami :": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ton compte n’a aucune clé enregistrée.": [
   "src/ui/admin/common.ts"
@@ -15930,7 +15930,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Ton propre compte, ton foyer, et des billets à offrir à ton tour.": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Ton propre lastAddon : par exemple http://192.168.1.20:7000 sur le réseau local, ou une adresse https.": [
   "src/ui/settings.js"
@@ -16162,7 +16162,7 @@
   "src/ui/collections.js"
  ],
  "Toutes les entrées du cache <strong>{prefix}</strong> seront supprimées par lots, en arrière-plan. Les prochaines requêtes seront plus lentes le temps de le reconstituer.": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/platform.js"
  ],
  "Toutes les langues": [
@@ -16228,7 +16228,7 @@
   "src/data/eveningForm.ts"
  ],
  "Trop de demandes d’un coup : réessaie dans quelques minutes.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Trop de demandes d’un coup : réessaie dans une minute.": [
   "src/ui/shareModel.ts"
@@ -16240,7 +16240,7 @@
   "src/ui/socialProfile.js"
  ],
  "Trop de groupes ou de modifications d’un coup : réessaie dans quelques minutes.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Trop de liens créés d’un coup : réessaie dans une minute.": [
   "src/ui/shareDialog.js"
@@ -16252,7 +16252,7 @@
   "src/player/messageBubble.ts"
  ],
  "Trop de messages d’un coup : réessaie dans une minute.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Trop de rangées ajoutées : retire-en une d’abord.": [
   "src/ui/homeEdit.ts"
@@ -16264,10 +16264,10 @@
   "src/player/sessionSocial.ts"
  ],
  "Trop de réactions d’un coup : patiente un instant.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Trop de signalements d’un coup : réessaie plus tard.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Trop de tentatives": [
   "src/ui/foyer-join.js"
@@ -16405,7 +16405,7 @@
   "src/player/ui.ts"
  ],
  "Tu es dans la salle, {name}": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Tu es le propriétaire de « {name} ». En partant, la propriété passe au plus ancien membre du groupe.": [
   "src/ui/socialConvThread.js"
@@ -16420,7 +16420,7 @@
   "src/ui/taste.js"
  ],
  "Tu ne peux ajouter que tes amis.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Tu ne peux pas rejoindre ce salon avec ce pseudo.": [
   "src/party/join.ts"
@@ -16435,13 +16435,13 @@
   "src/ui/socialFmt.ts"
  ],
  "Tu ne peux plus réagir ici.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Tu ne peux plus écrire sur le forum pour le moment.": [
   "src/ui/forum.js"
  ],
  "Tu ne peux écrire qu’à tes amis et à ton foyer.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Tu ne seras plus prévenu du doublage de ce titre": [
   "src/ui/vfWatch.ts"
@@ -16846,7 +16846,7 @@
   "src/data/socialText.ts",
   "src/ui/admin/common.ts",
   "src/ui/auth-ui.js",
-  "src/ui/referral-join.js",
+  "src/ui/referral-join.ts",
   "src/ui/reset-ui.ts",
   "src/ui/socialFmt.ts"
  ],
@@ -16882,7 +16882,7 @@
   "src/ui/retro.js"
  ],
  "Une personne choisie n’accepte pas les messages de groupe.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Une place pour un ami": [
   "src/ui/invites.js"
@@ -16968,7 +16968,7 @@
   "src/ui/admin/users.js"
  ],
  "VALIDÉ · BIENVENUE": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "VF": [
   "src/ui/vfWatch.ts"
@@ -17001,7 +17001,7 @@
   "src/ui/auth-ui.js"
  ],
  "Valider mon billet": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "Validité du lien": [
   "src/ui/household.js"
@@ -17067,12 +17067,12 @@
   "src/ui/admin/platform.js"
  ],
  "Vider le cache": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/platform.js",
   "src/ui/settings.js"
  ],
  "Vider le cache « {prefix} »": [
-  "src/ui/admin-palette.js",
+  "src/ui/admin-palette.ts",
   "src/ui/admin/platform.js"
  ],
  "Vidéo": [
@@ -18397,10 +18397,10 @@
   "src/ui/downloads.js"
  ],
  "ton ami": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "ton parrain": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "toucher pour répondre": [
   "src/player/messageBubble.ts"
@@ -18452,7 +18452,7 @@
  ],
  "un titre": [
   "src/ui/socialActivity.ts",
-  "src/ui/socialChat.js",
+  "src/ui/socialChat.ts",
   "src/ui/socialConvModel.ts"
  ],
  "une autre application": [
@@ -19250,7 +19250,7 @@
   "src/ui/vfWatch.ts"
  ],
  "{v} et {v2} n’acceptent pas les messages de groupe.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "{v} et {v2} écrivent…": [
   "src/ui/socialConvModel.ts"
@@ -19271,7 +19271,7 @@
   "src/ui/socialCard.js"
  ],
  "{v} n’accepte pas les messages de groupe.": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "{v} prévue": [
   "src/ui/vfWatch.ts"
@@ -19358,7 +19358,7 @@
   "src/data/feedbackSend.ts"
  ],
  "· Lu": [
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "· Saison {season}": [
   "src/ui/downloadBtn.js"
@@ -19376,7 +19376,7 @@
   "src/sources/rank.ts"
  ],
  "· billet valable jusqu’au {left}": [
-  "src/ui/referral-join.js"
+  "src/ui/referral-join.ts"
  ],
  "· de {pos} à {end}": [
   "src/ui/shareModel.ts"
@@ -19578,7 +19578,7 @@
   "src/player/sessionPlay.ts"
  ],
  "Échap": [
-  "src/ui/admin-palette.js"
+  "src/ui/admin-palette.ts"
  ],
  "Échec": [
   "src/data/migration/runner.ts",
@@ -19635,7 +19635,7 @@
  ],
  "Écrire un message": [
   "src/ui/guestchat.ts",
-  "src/ui/socialChat.js"
+  "src/ui/socialChat.ts"
  ],
  "Écrire à {f}": [
   "src/ui/socialSidebar.js"

@@ -4,7 +4,7 @@ import { reloadSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { auth } from '../src/data/auth';
 import { saveProfileToken, setSession } from '../src/data/session';
 import * as v3 from '../src/data/socialV3Api';
-import { groupErrorMessage, joinErrorMessage, reactionErrorMessage, reportErrorMessage } from '../src/ui/socialChat.js';
+import { groupErrorMessage, joinErrorMessage, reactionErrorMessage, reportErrorMessage } from '../src/ui/socialChat';
 import { convInfo, hasPresence, personName, type DmConvInfo, type GroupConvInfo } from '../src/ui/socialConvModel';
 import { linkRow, linksErrorText } from '../src/ui/shareModel';
 import { UserApiError } from '../src/data/userApi';

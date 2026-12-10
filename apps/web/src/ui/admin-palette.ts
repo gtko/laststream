@@ -12,19 +12,54 @@ import {
 import { confirmDialog } from './admin-dialog';
 import { esc } from './util';
 import { t as tr } from '../i18n';
+import type { AdminAccount } from '../data/adminApi';
+
+type ConfirmSpec = Parameters<typeof confirmDialog>[0];
+/** Action de la palette (voir defaultActions). */
+export interface PaletteAction {
+  id: string;
+  label: string;
+  hint?: string;
+  sensitive?: boolean;
+  elevated?: boolean;
+  forAccount?: boolean;
+  done?: string;
+  pick?: string;
+  confirm?: (acc: AdminAccount) => ConfirmSpec;
+  run?: (acc: AdminAccount) => unknown;
+  children?: () => PaletteAction[] | Promise<PaletteAction[]>;
+}
+type Ref =
+  | { kind: 'open'; account: AdminAccount }
+  | { kind: 'section'; id: string }
+  | { kind: 'action'; action: PaletteAction; target?: AdminAccount };
+type Entry = { key: string; label: string; hint: string; ref: Ref };
+type Section = { id: string; label: string; group?: string };
+/** Dépendances de la palette (toutes facultatives). */
+export interface PaletteDeps {
+  sections?: Section[];
+  go?: (id: string) => void;
+  openAccount?: (id: string) => void;
+  searchAccounts?: (q: string) => Promise<AdminAccount[]> | AdminAccount[];
+  actions?: PaletteAction[];
+  confirm?: (spec: ConfirmSpec) => Promise<boolean> | boolean;
+  elevate?: () => Promise<unknown>;
+  hasElevation?: () => boolean;
+  notify?: ((message: string) => void) | null;
+}
 
 const ICON = '<svg class="adm-pal-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +
   '<circle cx="7" cy="7" r="5"></circle><path d="M11 11l3.5 3.5"></path></svg>';
 const STATUS_MS = 2400;
 let seq = 0;
-let toastTimer = 0;
-let current = null; // { id, focus(), handle: { close } } : une seule palette ouverte à la fois
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+let current: { id: string; focus: () => void; handle: { close: () => void } } | null = null; // { id, focus(), handle: { close } } : une seule palette ouverte à la fois
 
-const el = (tag, attrs = {}, text) => {
+const el = (tag: string, attrs: Record<string, unknown> = {}, text?: string | null) => {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (v === undefined || v === null) continue;
-    if (k === 'class') node.className = v;
+    if (k === 'class') node.className = String(v);
     else node.setAttribute(k, String(v));
   }
   if (text !== undefined && text !== null) node.textContent = text;
@@ -35,22 +70,24 @@ const EDITABLE_TAGS = ['INPUT', 'TEXTAREA', 'SELECT'];
 const EDITABLE_ROLES = ['textbox', 'combobox'];
 
 /** Champ où l'on tape (saisie, liste, rôle textbox ou combobox, contenteditable) : « / » et Ctrl+K n'ouvrent pas la palette. */
-const isEditable = (node) => {
+const isEditable = (target: EventTarget | null) => {
+  const node = target as HTMLElement | null;
   if (!node || typeof node.getAttribute !== 'function') return false;
   const ce = node.getAttribute('contenteditable');
   return node.isContentEditable === true || (ce !== null && ce.toLowerCase() !== 'false') ||
-    EDITABLE_TAGS.includes(node.tagName) || EDITABLE_ROLES.includes(node.getAttribute('role'));
+    EDITABLE_TAGS.includes(node.tagName) || EDITABLE_ROLES.includes(node.getAttribute('role') as string);
 };
 
 /** Message lisible d'une erreur : les codes techniques (snake_case) deviennent un message générique. */
-function messageOf(err) {
+function messageOf(e: unknown) {
+  const err = e as { code?: string; message?: unknown } | null;
   if (err && err.code === 'cancelled') return tr('Action annulée.');
   const m = err && typeof err.message === 'string' ? err.message : '';
   return m && !/^[a-z_]+$/.test(m) ? m : tr('Action impossible pour le moment.');
 }
 
 /** Recherche de comptes par défaut : listAccounts, limité à PALETTE_ACCOUNT_LIMIT. Le débounce est géré par la palette. */
-function searchAccountsDefault(q) {
+function searchAccountsDefault(q: string) {
   return listAccounts({ q, limit: PALETTE_ACCOUNT_LIMIT }).then((r) => r.accounts || []);
 }
 
@@ -59,15 +96,15 @@ function searchAccountsDefault(q) {
  * `children()` : sous-actions chargées à la demande (préfixes de cache), présentées à la place du parent une fois listées.
  * `run(target)` : appelé après confirmation (si `sensitive`) et élévation (si `elevated`).
  */
-export function defaultActions(ctx = {}) {
+export function defaultActions(ctx: { go?: (id: string) => void } = {}): PaletteAction[] {
   const go = ctx.go || (() => {});
-  const setMaintenance = (enabled) => async () => {
+  const setMaintenance = (enabled: boolean) => async () => {
     const s = await getSettings();
     return putSettings({ maintenance: { enabled, message: s.maintenance.message } });
   };
   const purgeItems = async () => {
     const r = await getCaches('24h');
-    return (r.caches || []).filter((c) => c.prefix).map((c) => ({
+    return (r.caches || []).filter((c) => c.prefix).map((c): PaletteAction => ({
       id: 'purge:' + c.prefix,
       label: tr('Purger le cache « {prefix} »', { prefix: c.prefix }),
       hint: tr('Plateforme'),
@@ -158,7 +195,7 @@ export function defaultActions(ctx = {}) {
  *   actions?, confirm?, elevate?, hasElevation?, notify? }. Par défaut : actions de la console, confirmDialog, obtainElevation.
  * Renvoie { close() }.
  */
-export function openPalette(deps = {}) {
+export function openPalette(deps: PaletteDeps = {}) {
   if (current) {
     current.focus();
     return current.handle;
@@ -178,31 +215,31 @@ export function openPalette(deps = {}) {
 
   const uid = 'adm-pal-' + ++seq;
   const listId = uid + '-list';
-  const opener = document.activeElement;
+  const opener = document.activeElement as HTMLElement | null;
   const addedModal = !document.body.classList.contains('modal-open');
-  const st = { query: '', accounts: [], accountsError: '', searching: false, active: 0 };
-  const children = new Map(); // id d'action -> { status: 'loading' | 'ready' | 'error', list }
-  let rows = [];
-  let timer = 0;
+  const st = { query: '', accounts: [] as AdminAccount[], accountsError: '', searching: false, active: 0 };
+  const children = new Map<string, { status: 'loading' | 'ready' | 'error'; list: PaletteAction[] }>(); // id d'action -> { status: 'loading' | 'ready' | 'error', list }
+  let rows: { el: HTMLElement; entry: Entry }[] = [];
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let searchId = 0;
   let open = true;
 
   const layer = el('div', { class: 'adm-pal-layer' });
   const dialog = el('div', { class: 'adm-pal', role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Palette de commandes') });
   const head = el('div', { class: 'adm-pal-head' });
-  head.insertAdjacentHTML('beforeend', ICON);
+  head.insertAdjacentHTML('beforeend', ICON); // eslint-disable-line laststream/no-html-sink -- icône SVG constante
   const input = el('input', {
     class: 'adm-pal-input', type: 'text', role: 'combobox', 'aria-label': tr('Commande'), 'aria-autocomplete': 'list',
     'aria-expanded': 'true', 'aria-controls': listId, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false',
     placeholder: tr('Compte, section ou action…'),
-  });
+  }) as HTMLInputElement;
   head.append(input, el('kbd', { class: 'adm-pal-kbd' }, tr('Échap')));
   const list = el('div', { class: 'adm-pal-list', id: listId, role: 'listbox', 'aria-label': tr('Résultats') });
   const empty = el('p', { class: 'adm-pal-empty', role: 'status' });
   dialog.append(head, list, empty);
   layer.append(dialog);
 
-  function say(message) {
+  function say(message: string) {
     if (d.notify) { d.notify(message); return; }
     const t = document.getElementById('toast');
     if (t) {
@@ -219,7 +256,7 @@ export function openPalette(deps = {}) {
     setTimeout(() => note.remove(), STATUS_MS);
   }
 
-  function setActive(i) {
+  function setActive(i: number) {
     st.active = i;
     rows.forEach((r, j) => {
       const on = j === i;
@@ -236,7 +273,7 @@ export function openPalette(deps = {}) {
   }
 
   function computeParts() {
-    const accounts = [];
+    const accounts: Entry[] = [];
     const forAccount = d.actions.filter((a) => a.forAccount);
     for (const acc of st.accounts) {
       accounts.push({ key: 'open:' + acc.id, label: acc.username, hint: tr('Ouvrir la fiche'), ref: { kind: 'open', account: acc } });
@@ -247,10 +284,10 @@ export function openPalette(deps = {}) {
         });
       }
     }
-    const sections = d.sections.map((s) => ({ key: 'sec:' + s.id, label: s.label, hint: s.group || '', ref: { kind: 'section', id: s.id } }));
+    const sections = d.sections.map((s): Entry => ({ key: 'sec:' + s.id, label: s.label, hint: s.group || '', ref: { kind: 'section', id: s.id } }));
     const typed = foldText(st.query) !== '';
-    const actions = [];
-    const actionEntry = (a) => ({ key: 'act:' + a.id, label: a.label, hint: a.hint || '', ref: { kind: 'action', action: a } });
+    const actions: Entry[] = [];
+    const actionEntry = (a: PaletteAction): Entry => ({ key: 'act:' + a.id, label: a.label, hint: a.hint || '', ref: { kind: 'action', action: a } });
     for (const a of d.actions) {
       if (a.forAccount) continue;
       const c = children.get(a.id);
@@ -302,7 +339,7 @@ export function openPalette(deps = {}) {
     for (const a of d.actions) {
       if (typeof a.children !== 'function' || children.has(a.id)) continue;
       children.set(a.id, { status: 'loading', list: [] });
-      let p;
+      let p: Promise<PaletteAction[]>;
       try { p = Promise.resolve(a.children()); } catch (err) { p = Promise.reject(err); }
       p.then(
         (list) => children.set(a.id, { status: 'ready', list: Array.isArray(list) ? list : [] }),
@@ -311,11 +348,11 @@ export function openPalette(deps = {}) {
     }
   }
 
-  function runSearch(q) {
+  function runSearch(q: string) {
     const id = ++searchId;
     st.searching = true;
     render();
-    let p;
+    let p: Promise<AdminAccount[]>;
     try { p = Promise.resolve(d.searchAccounts(q)); } catch (err) { p = Promise.reject(err); }
     p.then(
       (found) => { if (id === searchId && open) { st.accounts = Array.isArray(found) ? found : []; st.accountsError = ''; } },
@@ -344,7 +381,7 @@ export function openPalette(deps = {}) {
     timer = setTimeout(() => runSearch(q), PALETTE_SEARCH_DEBOUNCE_MS);
   }
 
-  async function runAction(action, target) {
+  async function runAction(action: PaletteAction, target?: AdminAccount) {
     if (typeof action.run !== 'function') {
       say(action.pick || tr('Action indisponible pour le moment.'));
       return;
@@ -352,25 +389,25 @@ export function openPalette(deps = {}) {
     try {
       if (action.sensitive) {
         const spec = typeof action.confirm === 'function'
-          ? action.confirm(target)
+          ? action.confirm(target as AdminAccount)
           : { title: action.label, message: esc(action.label) + ' ?', confirmLabel: action.label, danger: true };
         if (!(await d.confirm(spec))) return;
         if (action.elevated && !d.hasElevation()) await d.elevate();
       }
-      await action.run(target);
+      await action.run(target as AdminAccount);
       if (action.done !== '') say(action.done || tr('Action effectuée.'));
     } catch (err) {
       say(messageOf(err));
     }
   }
 
-  function dispatch(ref) {
+  function dispatch(ref: Ref) {
     if (ref.kind === 'open') { d.openAccount(ref.account.id); return; }
     if (ref.kind === 'section') { d.go(ref.id); return; }
     void runAction(ref.action, ref.target);
   }
 
-  function runRow(i) {
+  function runRow(i: number) {
     const row = rows[i];
     if (!row) return;
     const ref = row.entry.ref;
@@ -378,7 +415,7 @@ export function openPalette(deps = {}) {
     dispatch(ref);
   }
 
-  function onKey(e) {
+  function onKey(e: KeyboardEvent) {
     if (e.isComposing) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
@@ -397,8 +434,8 @@ export function openPalette(deps = {}) {
     }
   }
 
-  function trap(e) {
-    if (open && !layer.contains(e.target)) input.focus({ preventScroll: true });
+  function trap(e: FocusEvent) {
+    if (open && !layer.contains(e.target as Node | null)) input.focus({ preventScroll: true });
   }
 
   function close() {
@@ -434,8 +471,8 @@ export function closePalette() {
  * Pose le raccourci global (Ctrl/Cmd+K, « / » hors champ) qui appelle `openFn`. `canOpen()` (facultatif) dit si la palette
  * peut s'ouvrir maintenant ; sinon la touche n'est pas interceptée. Renvoie la fonction qui retire l'écouteur.
  */
-export function installPaletteShortcuts(openFn, canOpen = () => true) {
-  const onKeyDown = (e) => {
+export function installPaletteShortcuts(openFn: () => void, canOpen: () => boolean = () => true) {
+  const onKeyDown = (e: KeyboardEvent) => {
     const inField = isEditable(e.target) || isEditable(document.activeElement);
     if (!isPaletteShortcut(e, inField) || !canOpen()) return;
     e.preventDefault();
