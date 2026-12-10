@@ -1,6 +1,7 @@
 import { ForumStore } from '../../forum/store.js';
 import { AdminStore } from '../../user/admin-store.js';
 import { MetaStore } from '../../user/meta-store.js';
+import { PushStore } from '../../user/push/store.js';
 import { existsSync } from 'node:fs';
 import { asyncRepo, type UserBackend } from '../../user/repo.js';
 import { EveningStore } from '../../user/social-evenings-store.js';
@@ -27,6 +28,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
         admin: AdminStore;
         meta: MetaStore;
         forum: ForumStore;
+        push: PushStore;
         close(): void;
       }
     | undefined;
@@ -43,6 +45,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
         admin: new AdminStore(db),
         meta: new MetaStore(db),
         forum: new ForumStore(db),
+        push: new PushStore(db),
         close: () => db.close(),
       };
     }
@@ -57,6 +60,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
   let admin: ReturnType<typeof asyncRepo<AdminStore>> | undefined;
   let meta: ReturnType<typeof asyncRepo<MetaStore>> | undefined;
   let forum: ReturnType<typeof asyncRepo<ForumStore>> | undefined;
+  let push: ReturnType<typeof asyncRepo<PushStore>> | undefined;
   return {
     users: () => (users ??= asyncRepo(open().users)),
     skips: () => (skips ??= asyncRepo(open().skips)),
@@ -67,6 +71,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
     admin: () => (admin ??= asyncRepo(open().admin)),
     meta: () => (meta ??= asyncRepo(open().meta)),
     forum: () => (forum ??= asyncRepo(open().forum)),
+    push: () => (push ??= asyncRepo(open().push)),
     hasData: () => stores !== undefined || existsSync(options.path ?? userDbPath()),
     close: () => {
       stores?.close();
@@ -80,6 +85,7 @@ export function createNodeUserBackend(options: { path?: string } = {}): UserBack
       admin = undefined;
       meta = undefined;
       forum = undefined;
+      push = undefined;
     },
   };
 }

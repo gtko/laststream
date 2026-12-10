@@ -1,6 +1,7 @@
 import type { ForumStore } from '../forum/store.js';
 import type { AdminStore } from './admin-store.js';
 import type { MetaStore } from './meta-store.js';
+import type { PushStore } from './push/store.js';
 import type { EveningStore } from './social-evenings-store.js';
 import type { SkipSegmentStore } from './skip-segments.js';
 import type { SocialStore } from './social-store.js';
@@ -49,6 +50,9 @@ export type ForumRepo = AsyncRepo<ForumStore>;
 /** Index des fiches partagées (R2 meta/…) : identifiants croisés, recherche par IMDb ou TVDB. */
 export type MetaRepo = AsyncRepo<MetaStore>;
 
+/** Notifications push (LAST-1701) : abonnements des appareils, envois déjà faits. */
+export type PushRepo = AsyncRepo<PushStore>;
+
 /** Accès aux dépôts, ouverts au premier besoin. */
 export interface UserBackend {
   users(): UserRepo;
@@ -60,6 +64,7 @@ export interface UserBackend {
   admin(): AdminRepo;
   meta(): MetaRepo;
   forum(): ForumRepo;
+  push(): PushRepo;
   /** Faux tant qu'aucune base n'existe (Node : fichier absent et jamais ouvert) : rien à lire, et lire n'en créerait pas. Absent = vrai. */
   hasData?(): boolean;
   /** Libère les ressources (fichier fermé). Sans effet pour un Durable Object ; idempotent. */

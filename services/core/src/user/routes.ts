@@ -42,6 +42,7 @@ import { registerForumRoutes } from '../forum/routes.js';
 import { registerDebridLinkRoutes } from './debrid-links.js';
 import { registerSyncRoutes } from '../sync/routes.js';
 import { registerPickRoutes } from '../pick/routes.js';
+import { registerPushRoutes } from './push/routes.js';
 import { scrobbleProgress } from '../sync/scrobble.js';
 import { syncProvider } from '../sync/run.js';
 import type { UserBackend, UserRepo } from './repo.js';
@@ -966,21 +967,14 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
     }
   });
 
-  registerSocialRoutes(router, deps, backend);
-  registerSocialV2Routes(router, deps, backend);
-  registerSocialV2ProfileRoutes(router, deps, backend);
-  registerSocialV2MessageRoutes(router, deps, backend);
-  registerSocialV2NoteRoutes(router, deps, backend);
-  registerSocialV3Routes(router, deps, backend);
-  registerSocialV2ActivityRoutes(router, deps, backend);
-  registerSocialEveningRoutes(router, deps, backend);
-  registerForumRoutes(router, deps, backend);
-  registerDebridLinkRoutes(router, deps, backend);
-  registerSyncRoutes(router, deps, backend);
-  registerPickRoutes(router, deps, backend);
-  registerHouseholdRoutes(router, deps, backend);
-  registerBillingUserRoutes(router, deps, backend);
-  registerBetaKeyRoutes(router, deps, backend);
+  // Routes des autres fonctions du compte (social, forum, synchro, push, foyer, abonnement…), avant le 404 final.
+  const features = [
+    registerSocialRoutes, registerSocialV2Routes, registerSocialV2ProfileRoutes, registerSocialV2MessageRoutes,
+    registerSocialV2NoteRoutes, registerSocialV3Routes, registerSocialV2ActivityRoutes, registerSocialEveningRoutes,
+    registerForumRoutes, registerDebridLinkRoutes, registerSyncRoutes, registerPickRoutes, registerPushRoutes,
+    registerHouseholdRoutes, registerBillingUserRoutes, registerBetaKeyRoutes,
+  ];
+  for (const register of features) register(router, deps, backend);
 
   router.all('*', () => {
     throw new UserApiError(404, 'not_found');

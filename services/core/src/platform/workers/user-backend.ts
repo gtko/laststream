@@ -1,16 +1,30 @@
 import type { DurableObjectNamespace, DurableObjectStub } from '@cloudflare/workers-types';
-import type { AdminRepo, ForumRepo, MetaRepo, SkipRepo, SocialEveningsRepo, SocialRepo, SocialV2Repo, SocialV3Repo, UserBackend, UserRepo } from '../../user/repo.js';
+import type { AdminRepo, ForumRepo, MetaRepo, PushRepo, SkipRepo, SocialEveningsRepo, SocialRepo, SocialV2Repo, SocialV3Repo, UserBackend, UserRepo } from '../../user/repo.js';
 import type { UserStoreDO } from './user-store-do.js';
 
 /** Nom du Durable Object global des données utilisateur. */
 export const USER_STORE_NAME = 'users';
 
+/** Store visé par un dépôt distant : nom de la méthode RPC du Durable Object qui l'appelle. */
+type RemoteKind = 'user' | 'skip' | 'social' | 'socialV2' | 'socialV3' | 'socialEvenings' | 'admin' | 'meta' | 'forum' | 'push';
+
+const RPC: Record<RemoteKind, (stub: DurableObjectStub<UserStoreDO>, name: string, args: unknown[]) => Promise<unknown>> = {
+  user: async (stub, name, args) => await stub.user(name, args),
+  skip: async (stub, name, args) => await stub.skip(name, args),
+  social: async (stub, name, args) => await stub.social(name, args),
+  socialV2: async (stub, name, args) => await stub.socialV2(name, args),
+  socialV3: async (stub, name, args) => await stub.socialV3(name, args),
+  socialEvenings: async (stub, name, args) => await stub.socialEvenings(name, args),
+  admin: async (stub, name, args) => await stub.manage(name, args),
+  meta: async (stub, name, args) => await stub.meta(name, args),
+  forum: async (stub, name, args) => await stub.forum(name, args),
+  push: async (stub, name, args) => await stub.push(name, args),
+};
+
 /** Dépôt dont chaque méthode est un appel RPC vers le Durable Object (`kind` : store visé). */
-function remoteRepo<R>(
-  stub: () => DurableObjectStub<UserStoreDO>,
-  kind: 'user' | 'skip' | 'social' | 'socialV2' | 'socialV3' | 'socialEvenings' | 'admin' | 'meta' | 'forum',
-): R {
+function remoteRepo<R>(stub: () => DurableObjectStub<UserStoreDO>, kind: RemoteKind): R {
   const cache = new Map<string, unknown>();
+  const rpc = RPC[kind];
   return new Proxy({} as R & object, {
     get(_target, name) {
       // Un dépôt n'est jamais « thenable ».
@@ -18,24 +32,7 @@ function remoteRepo<R>(
       let call = cache.get(name);
       if (call === undefined) {
         // async/await : l'erreur du DO est portée par cette Promise (une RpcPromise rejetée non attendue serait « non gérée »).
-        call = async (...args: unknown[]): Promise<unknown> =>
-          await (kind === 'forum'
-            ? stub().forum(name, args)
-            : kind === 'user'
-            ? stub().user(name, args)
-            : kind === 'skip'
-              ? stub().skip(name, args)
-              : kind === 'admin'
-                ? stub().manage(name, args)
-                : kind === 'meta'
-                  ? stub().meta(name, args)
-                  : kind === 'socialV2'
-                    ? stub().socialV2(name, args)
-                    : kind === 'socialV3'
-                      ? stub().socialV3(name, args)
-                      : kind === 'socialEvenings'
-                        ? stub().socialEvenings(name, args)
-                        : stub().social(name, args));
+        call = (...args: unknown[]): Promise<unknown> => rpc(stub(), name, args);
         cache.set(name, call);
       }
       return call;
@@ -58,6 +55,7 @@ export function createDurableObjectUserBackend(
   const admin = remoteRepo<AdminRepo>(stub, 'admin');
   const meta = remoteRepo<MetaRepo>(stub, 'meta');
   const forum = remoteRepo<ForumRepo>(stub, 'forum');
+  const push = remoteRepo<PushRepo>(stub, 'push');
   return {
     users: () => users,
     skips: () => skips,
@@ -68,6 +66,7 @@ export function createDurableObjectUserBackend(
     admin: () => admin,
     meta: () => meta,
     forum: () => forum,
+    push: () => push,
     close: () => undefined,
   };
 }
