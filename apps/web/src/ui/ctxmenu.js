@@ -9,7 +9,7 @@ import { shareBase } from '../data/shareBase';
 import { UserApiError } from '../data/userApi';
 import { toggleHidden } from './homeprefs';
 import { fetchFull } from './ficheModel';
-import { getDetail } from './catalog.js';
+import { getDetail } from './catalog';
 import { isFuture } from './dates';
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { toast, toastError } from './dom.js';

@@ -7,12 +7,12 @@ import { isKidProfile } from '../data/auth';
 import { tmdb } from '../data/lt';
 import { computeTaste, genreOf, ratingWeight } from '../data/taste';
 import { userStore } from '../data/userStore';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { state } from './state.js';
-import { observeTiles, posterCard } from './tiles.js';
+import { observeTiles, posterCard } from './tiles';
 import { esc } from './util';
 import { t } from '../i18n';
 

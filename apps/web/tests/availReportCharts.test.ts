@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../src/data/lt', () => ({ tmdb: vi.fn(async (path: string) => ({ path })) }));
-vi.mock('../src/ui/catalog.js', () => ({
+vi.mock('../src/ui/catalog', () => ({
   availOf: (raw: { path: string }) => (raw.path.endsWith('/2') ? { available: false, cinemaSince: '2026-12-01' } : { available: true }),
 }));
 

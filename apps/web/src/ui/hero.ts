@@ -3,7 +3,7 @@ import { userStore } from '../data/userStore';
 import { keepVisible, onHomeChange } from '../data/homeFilters';
 import { playTitle } from './ctxmenu.js';
 import { getRegion } from '../data/prefs';
-import { detailOf, getDetail } from './catalog.js';
+import { detailOf, getDetail } from './catalog';
 import { IMG, REDUCE } from './constants.js';
 import { modal } from './dom.js';
 import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments.js';

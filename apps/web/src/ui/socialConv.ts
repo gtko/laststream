@@ -11,21 +11,25 @@ import { createThread } from './socialConvThread.js';
 import { avatarEl, h, iconBtn, SVG } from './socialConvDom';
 import { MAX_TABS, MOBILE_MAX, convInfo, loadWinState, normalizeConv, saveWinState, setActiveConv } from './socialConvModel';
 import { t } from '../i18n';
+import type { SocialState } from '../data/socialStore';
 
-let deps = { launch: () => undefined, toast: () => undefined };
+type Deps = { launch: (...a: never[]) => unknown; toast: (m: string) => unknown };
+type ThreadCtrl = ReturnType<typeof createThread> & { mode?: string };
+
+let deps: Deps = { launch: () => undefined, toast: () => undefined };
 /** Conversation ouverte, onglets réduits (du plus récent au plus ancien). */
-let active = null;
-let min = [];
-let ctrl = null;
-let root = null;
-let tabsEl = null;
-let slot = null;
-let unsub = null;
-let mql = null;
-let observers = [];
+let active: string | null = null;
+let min: string[] = [];
+let ctrl: ThreadCtrl | null = null;
+let root: HTMLElement | null = null;
+let tabsEl: HTMLElement | null = null;
+let slot: HTMLElement | null = null;
+let unsub: (() => void) | null = null;
+let mql: MediaQueryList | null = null;
+let observers: (() => void)[] = [];
 let restored = false;
-let offAuth = null;
-let authPid = null;
+let offAuth: (() => void) | null = null;
+let authPid: string | null = null;
 
 const profileId = () => (auth.profile ? auth.profile.id : '');
 const isMobile = () => (mql ? mql.matches : (typeof window !== 'undefined' && window.innerWidth <= MOBILE_MAX));
@@ -89,8 +93,8 @@ function mountActive() {
     onMinimize: mode === 'window' ? () => minimize() : undefined,
   });
   ctrl.mode = mode;
-  root.classList.toggle('is-sheet', mode === 'sheet');
-  slot.append(ctrl.el);
+  root!.classList.toggle('is-sheet', mode === 'sheet');
+  slot!.append(ctrl.el);
   ctrl.activate();
 }
 
@@ -115,11 +119,11 @@ function paintTabs(s = store.getState()) {
   }
 }
 
-function onStore(s) {
+function onStore(s: SocialState) {
   if (!socialAvailable()) { closeAll(); return; }
   // Conversation disparue (groupe quitté, ami retiré) une fois la liste connue.
   if (s.me) {
-    const gone = (c) => !convInfo(c, s);
+    const gone = (c: string) => !convInfo(c, s);
     const known = s.conversations.length + s.groups.length + s.friends.length + s.household.length > 0;
     if (active && known && gone(active)) closeConv(active);
     const before = min.length;
@@ -130,7 +134,7 @@ function onStore(s) {
   paintTabs(s);
 }
 
-function open(conv) {
+function open(conv: string) {
   if (!active || active !== conv) {
     if (active && !isMobile() && !min.includes(active)) min.unshift(active);
     min = min.filter((c) => c !== conv).slice(0, MAX_TABS);
@@ -154,7 +158,7 @@ function minimize() {
   paintTabs();
 }
 
-function closeConv(conv) {
+function closeConv(conv: string | null) {
   if (conv === active) {
     active = null;
     if (ctrl) { ctrl.destroy(); ctrl = null; }
@@ -173,7 +177,7 @@ function closeAll() {
 }
 
 /** Hook `openConversation` : « dm:<pid> », « g:<id> » (ou un pid seul, ancien appel de la barre). */
-export function openConversation(arg) {
+export function openConversation(arg: unknown) {
   const conv = normalizeConv(arg);
   if (!conv || !socialAvailable()) return;
   ensureRoot();
@@ -208,7 +212,7 @@ function restore() {
     restored = true;
     queueMicrotask(off);
     if (!socialAvailable() || root) return;
-    const ok = (c) => !!convInfo(c, s);
+    const ok = (c: string) => !!convInfo(c, s);
     const a = saved.active && ok(saved.active) ? saved.active : null;
     const m = saved.min.filter(ok);
     if (!a && m.length === 0) return;
@@ -222,7 +226,7 @@ function restore() {
 }
 
 /** Branche la lecture et le message d'erreur ; restaure l'état ouvert. À appeler une fois depuis main.js. */
-export function configureSocialConv(d) {
+export function configureSocialConv(d: Deps) {
   deps = { launch: d.launch, toast: d.toast };
   if (typeof window !== 'undefined' && window.matchMedia && !mql) {
     mql = window.matchMedia('(max-width: ' + MOBILE_MAX + 'px)');
@@ -244,4 +248,4 @@ function onAuth() {
 }
 
 registerSocialHook('openConversation', openConversation);
-registerSocialHook('renderConversationList', (el) => renderConversationList(el, deps));
+registerSocialHook('renderConversationList', (el: HTMLElement) => renderConversationList(el, deps));

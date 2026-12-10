@@ -2,7 +2,7 @@
 import { nextSeasonNumber, seasonEpisodes } from './seasons';
 import { fallbackHTML } from './typo';
 import { userStore } from '../data/userStore';
-import { getDetail, register, toItem } from './catalog.js';
+import { getDetail, register, toItem } from './catalog';
 import { IMG } from './constants.js';
 import { dayDiff } from './dates';
 import { ICON } from './icons';

@@ -13,7 +13,7 @@ import { directPlayRequest } from './playRequest';
 import { posterPathOf } from '../data/serverUserStore';
 import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { cssUrl, safeTmdbImage } from './safeImg';
 import { bannerPosCss } from './socialProfileModel';
 import { SI } from './socialIcons';
@@ -26,7 +26,7 @@ import {
 import { createFriendNotes } from './friendNotes.js';
 import { playDirect } from './sources-ui.js';
 import { state } from './state.js';
-import { observeTiles, posterCard } from './tiles.js';
+import { observeTiles, posterCard } from './tiles';
 import { esc } from './util';
 import { t, intlLocale } from '../i18n';
 

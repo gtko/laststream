@@ -7,7 +7,7 @@ import { episodeParts, partLabel } from '../data/episodeParts';
 import { favAirings } from '../data/tvFavRow';
 import { replayAvail } from '../data/showsAvail';
 import { playBest } from '../player/sessionLoader';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { GENRE_FR, IMG } from './constants.js';
 import { detailEl } from './dom.js';
 import { ficheHeroShell, ficheSkeleton, teardownFiche } from './fiche.js';

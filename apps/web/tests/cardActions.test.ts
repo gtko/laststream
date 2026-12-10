@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 let ctx: typeof import('../src/ui/ctxmenu.js');
 let cont: typeof import('../src/ui/continue');
-let tiles: typeof import('../src/ui/tiles.js');
+let tiles: typeof import('../src/ui/tiles');
 let userStore: any;
 let auth: any;
 let navItems: typeof import('../src/ui/events.js').navItems;
@@ -18,7 +18,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   ctx = await import('../src/ui/ctxmenu.js');
   cont = await import('../src/ui/continue');
-  tiles = await import('../src/ui/tiles.js');
+  tiles = await import('../src/ui/tiles');
   ({ navItems } = await import('../src/ui/events.js'));
   ({ userStore } = await import('../src/data/userStore'));
   ({ auth } = await import('../src/data/auth'));

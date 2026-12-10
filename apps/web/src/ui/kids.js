@@ -4,7 +4,7 @@ import { kidAllows } from '../data/kid';
 import { getRegion } from '../data/prefs';
 import { makeCtx, rowById } from '../data/rows';
 import { userStore } from '../data/userStore';
-import { getDetail } from './catalog.js';
+import { getDetail } from './catalog';
 import { heroA } from './hero';
 import { resolveHomeRow } from './registry.js';
 import { continueSection } from './home.js';

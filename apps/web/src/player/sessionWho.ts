@@ -8,7 +8,7 @@ import { grabMpvFrame } from './mpvFrame';
 import { fetchFull } from '../ui/ficheModel';
 import { IMG } from '../ui/constants.js';
 import { tmdb, whoAi } from '../data/lt';
-import { register, toItem } from '../ui/catalog.js';
+import { register, toItem } from '../ui/catalog';
 import { inLater, toggleLaterToast } from '../ui/library';
 import { getLocale, t as tr, tn } from '../i18n';
 import type { CastPerson, FaceMatch } from '../faces/match';

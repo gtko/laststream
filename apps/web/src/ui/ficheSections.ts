@@ -4,7 +4,7 @@ import { countdownText, isPlaceholderTitle, isSoonPlayable, playableBadge, soonB
 import { userStore } from '../data/userStore';
 import { refreshWatchedUI } from './watched.js';
 import { api, tmdb, vibe } from '../data/lt';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { episodeImage, focusEpisode, hasResume, inProgressRef, scrollToCard } from './epFocus';
 import { detailEl } from './dom.js';
 import { markNext, nextToWatch } from './fiche.js';
@@ -17,7 +17,7 @@ import { episodeParts, partLabel } from '../data/episodeParts';
 import './epStill';
 import { state } from './state.js';
 import { preloadSources } from '../sources/load';
-import { observeTiles, posterCard } from './tiles.js';
+import { observeTiles, posterCard } from './tiles';
 import { progressResume, resumePillHTML } from './resume';
 import { esc, fmtDate, fmtMin, fmtNum } from './util';
 import { fillerKinds, playableSoon } from '../player/episodes';

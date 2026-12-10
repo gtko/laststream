@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { certLabel } from './catalog.js';
+import { certLabel } from './catalog';
 import { esc, fmtNum } from './util';
 import { summarize, type SourceRatings } from '../data/ratingSummary';
 import { t } from '../i18n';

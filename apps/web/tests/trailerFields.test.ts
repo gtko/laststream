@@ -9,7 +9,7 @@ beforeAll(async () => {
   // Squelette réel : catalog.js lit le DOM à l'import.
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  trailerFields = (await import('../src/ui/catalog.js')).trailerFields;
+  trailerFields = (await import('../src/ui/catalog')).trailerFields;
 });
 
 const yt = (key: string, name: string) => ({ key, site: 'YouTube', type: 'Trailer', name, iso_639_1: 'en' });

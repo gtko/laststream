@@ -1,6 +1,6 @@
 /* Disponibilité des films récents : un film seulement en salle n'est pas « jouable » (ni rangées, ni recherche, ni mise en avant). */
 import { tmdb } from '../data/lt';
-import { availOf } from './catalog.js';
+import { availOf } from './catalog';
 import { dayDiff } from './dates';
 
 /** Disponibilité d'un film : en ligne, ou au cinéma depuis une date. */

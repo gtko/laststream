@@ -10,7 +10,7 @@ import {
 import { playRequestOf } from '../data/watchWith';
 import { userStore } from '../data/userStore';
 import { playBest } from '../player/sessionLoader';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { IMG } from './constants.js';
 import { detailEl as detailNode, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';

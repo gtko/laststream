@@ -9,7 +9,7 @@ import * as store from '../data/socialStore';
 import { getFriendLibrary } from '../data/socialV2Api';
 import { posterPathOf } from '../data/serverUserStore';
 import { userStore } from '../data/userStore';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
@@ -18,7 +18,7 @@ import { directPlayRequest } from './playRequest';
 import { openShareDialog } from './socialHooks.js';
 import { playDirect } from './sources-ui.js';
 import { state } from './state.js';
-import { observeTiles, posterCard } from './tiles.js';
+import { observeTiles, posterCard } from './tiles';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 
