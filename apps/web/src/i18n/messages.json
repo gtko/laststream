@@ -5645,7 +5645,7 @@
   "src/ui/stats.ts"
  ],
  "D’après ta description": [
-  "src/ui/search.js"
+  "src/ui/searchExplore.ts"
  ],
  "D’après {n} titres notés, vus ou dans ta liste.": [
   "src/ui/taste.ts"
@@ -7247,7 +7247,8 @@
   "src/ui/partypanel.js"
  ],
  "IA": [
-  "src/ui/search.js"
+  "src/ui/search.js",
+  "src/ui/searchExplore.ts"
  ],
  "IA · d’après ta phrase": [
   "src/ui/homeAdd.ts"
