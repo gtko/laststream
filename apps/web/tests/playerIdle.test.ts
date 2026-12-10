@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MiniState } from '../src/player/mini';
 import { requestWake, UI_IDLE_MS } from '../src/player/idle';
-import { createPlayerUI } from '../src/player/ui.js';
+import { createPlayerUI } from '../src/player/ui';
 
 type UI = ReturnType<typeof createPlayerUI>;
 let ui: UI;
@@ -15,7 +15,7 @@ const sec = (n: number) => vi.advanceTimersByTime(n * 1000);
 function mount(): UI {
   const storage = new Map<string, string>();
   const miniState = new MiniState({ getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => { storage.set(k, v); } });
-  return createPlayerUI({ miniState, action: () => undefined, miniLayout: () => undefined, panelOpened: () => undefined, panelClosed: () => undefined, thumb: () => undefined, thumbCancel: () => undefined });
+  return createPlayerUI({ miniState, action: () => undefined, miniLayout: () => undefined, panelOpened: () => undefined, panelClosed: () => undefined, thumb: () => undefined, thumbCancel: () => undefined } as never);
 }
 
 beforeEach(() => {

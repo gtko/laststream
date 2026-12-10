@@ -212,7 +212,7 @@
   ],
   "file-size-ceilings": {
     "apps/web/src/data/socialStore.ts": 869,
-    "apps/web/src/player/ui.js": 1025,
+    "apps/web/src/player/ui.ts": 1025,
     "apps/web/src/player/whoView.ts": 1194,
     "apps/web/src/ui/downloadBtn.js": 1061,
     "apps/web/src/ui/forum.js": 1253,
@@ -375,7 +375,7 @@
     "apps/web/src/player/thumbfeed.ts": 1,
     "apps/web/src/player/trackApply.ts": 3,
     "apps/web/src/player/tracks.ts": 1,
-    "apps/web/src/player/ui.js": 8,
+    "apps/web/src/player/ui.ts": 8,
     "apps/web/src/player/webaudio/engine.ts": 1,
     "apps/web/src/player/webaudio/prepare.ts": 1,
     "apps/web/src/player/whoChars.ts": 4,
@@ -652,7 +652,6 @@
     "apps/web/src/player/sessionTick.ts": 4,
     "apps/web/src/player/sessionTracks.ts": 6,
     "apps/web/src/player/sessionWho.ts": 2,
-    "apps/web/src/player/ui.js": 202,
     "apps/web/src/relay/player/player.ts": 1,
     "apps/web/src/sensitive/worker.ts": 3,
     "apps/web/src/ui/account-delete.js": 5,
@@ -1195,7 +1194,6 @@
   },
   "web-inter-domain-scc": [],
   "web-js-files": [
-    "apps/web/src/player/ui.js",
     "apps/web/src/ui/account-delete.js",
     "apps/web/src/ui/addonCatalogPage.js",
     "apps/web/src/ui/addonCatalogSettings.js",
@@ -1438,7 +1436,7 @@
     "apps/web/src/player/sessionTick.ts",
     "apps/web/src/player/sessionUi.ts",
     "apps/web/src/player/sessionWho.ts",
-    "apps/web/src/player/ui.js",
+    "apps/web/src/player/ui.ts",
     "apps/web/src/remote/screen.ts",
     "apps/web/src/sources/picker.ts"
   ]

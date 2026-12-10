@@ -8,7 +8,7 @@ const sendSegment = vi.fn();
 const setShellFullscreen = vi.fn();
 const transport = { kind: 'webview2', send: vi.fn(), on: (ev: string, fn: (v: unknown) => void) => { shellHandlers.set(ev, fn); } };
 
-vi.mock('../src/player/ui.js', () => ({
+vi.mock('../src/player/ui', () => ({
   createPlayerUI: (h: Record<string, (...a: unknown[]) => unknown>) => {
     hooks = h;
     const root = document.createElement('div');
