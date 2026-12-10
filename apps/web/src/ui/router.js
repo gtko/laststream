@@ -60,7 +60,7 @@ const lazy = {
   scenes: lazyView('scenes', () => import('./scenes')),
   channels: lazyView('channels', () => import('./channels/page.js')),
   words: lazyView('words', () => import('./words.js')),
-  tvHub: lazyView('tvHub', () => import('./tvHub.js')),
+  tvHub: lazyView('tvHub', () => import('./tvHub')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
 let navToken = 0;

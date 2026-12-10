@@ -500,7 +500,6 @@
     "apps/web/src/ui/trailerPlay.ts": 1,
     "apps/web/src/ui/tv.js": 2,
     "apps/web/src/ui/tvControls.ts": 2,
-    "apps/web/src/ui/tvHub.js": 1,
     "apps/web/src/ui/tvPanels.ts": 4,
     "apps/web/src/ui/update-banner.ts": 2,
     "apps/web/src/ui/viewMorph.js": 1,
@@ -733,7 +732,6 @@
     "apps/web/src/ui/tint.ts": 9,
     "apps/web/src/ui/topnav.ts": 1,
     "apps/web/src/ui/tv.js": 174,
-    "apps/web/src/ui/tvHub.js": 74,
     "apps/web/src/ui/viewMorph.js": 22,
     "apps/web/src/ui/words.js": 41,
     "packages/protocol/src/dialog.ts": 21,
@@ -1105,7 +1103,6 @@
     "apps/web/src/ui/subscribe-ui.js",
     "apps/web/src/ui/taste.js",
     "apps/web/src/ui/tv.js",
-    "apps/web/src/ui/tvHub.js",
     "apps/web/src/ui/viewMorph.js",
     "apps/web/src/ui/words.js"
   ],

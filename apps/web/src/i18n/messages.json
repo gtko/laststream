@@ -97,7 +97,7 @@
  ],
  ", ensuite : {title}": [
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  ", gratuitement.": [
   "src/ui/subscribe-ui.js"
@@ -2791,7 +2791,7 @@
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/soon.ts",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Ce soir ?": [
   "src/ui/pick.ts",
@@ -2809,10 +2809,10 @@
  "Ce soir à la TV": [
   "src/data/homeLayout.ts",
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Ce soir à la TV · Laststream": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Ce sous-titre est vide ou illisible": [
   "src/player/sessionTracks.ts"
@@ -4670,11 +4670,11 @@
   "src/ui/soon.ts"
  ],
  "Demain soir": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Demain soir à la TV": [
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Demain · {h}": [
   "src/ui/channels/upcoming.ts"
@@ -4829,7 +4829,7 @@
   "src/ui/pick.ts"
  ],
  "Deuxième partie de soirée": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Devenir ami avec {who} dès mon arrivée": [
   "src/ui/referral-join.ts"
@@ -5567,7 +5567,7 @@
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/tv.js",
-  "src/ui/tvHub.js",
+  "src/ui/tvHub.ts",
   "src/ui/tvStatus.ts"
  ],
  "En direct chez tes amis<em>{length}</em>": [
@@ -5585,7 +5585,7 @@
   "src/ui/channels/homeRows.js",
   "src/ui/channels/streaming.ts",
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "En direct sur Twitch": [
   "src/ui/channels/page.js"
@@ -5790,7 +5790,7 @@
  ],
  "Ensuite : {title}": [
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Ensuite : {title} · {start}": [
   "src/ui/player.js"
@@ -6494,7 +6494,7 @@
   "src/player/sessionTick.ts"
  ],
  "Fin à {stop}": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Fini vers {heure} si tu lances maintenant": [
   "src/ui/ficheEnds.ts"
@@ -6733,7 +6733,7 @@
   "src/ui/providers.ts"
  ],
  "Gratuit, sur le site ou l’application de la chaîne.": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Greg": [
   "src/data/userStore.ts"
@@ -6760,10 +6760,10 @@
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Guide TV complet": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Guide des programmes (XMLTV)": [
   "src/ui/settingsTv.ts"
@@ -6786,7 +6786,7 @@
  "Gérer": [
   "src/ui/channels/homeRows.js",
   "src/ui/homeprefs.ts",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Gérer les membres": [
   "src/ui/socialConvThread.js"
@@ -7823,7 +7823,7 @@
   "src/ui/tv.js"
  ],
  "La TV n’a pas pu être chargée.": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "La bibliothèque de ton Kodi : ses films et séries, lus depuis Kodi allumé.": [
   "src/ui/sourceCatalog.ts"
@@ -8289,13 +8289,13 @@
   "src/ui/socialChat.ts"
  ],
  "Le guide ne donne aucun programme en cours pour le moment. Le guide TV complet reste disponible.": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Le guide ne donne pas encore de programme pour tes chaînes favorites : voici la sélection du soir.": [
   "src/ui/shows.js"
  ],
  "Le guide ne donne pas encore le programme de la soirée.": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Le jeton reste en mémoire le temps de l’import.": [
   "src/ui/migration.js"
@@ -8420,7 +8420,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Le programme du soir n’a pas pu être chargé.": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Le propriétaire ne peut être ni suspendu ni supprimé.": [
   "src/ui/admin/common.ts"
@@ -11872,7 +11872,7 @@
   "src/ui/fiche.js"
  ],
  "Première partie de soirée": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Première scène": [
   "src/player/sessionChapters.ts"
@@ -12486,7 +12486,7 @@
   "src/player/panels.ts"
  ],
  "Rattrape en replay": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Real-Debrid": [
   "src/sources/debrid/realdebrid.ts",
@@ -12790,7 +12790,7 @@
  "Regarder en direct": [
   "src/ui/shows.js",
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Regarder le film depuis ici": [
   "src/ui/scenes.ts"
@@ -12807,7 +12807,7 @@
  ],
  "Regarder {name}": [
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Rejoindre": [
   "src/ui/ensemble.ts",
@@ -12921,13 +12921,13 @@
  "Replay": [
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Replay sur <strong>{name}</strong>": [
   "src/ui/shows.js"
  ],
  "Replay sur {name}": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Replay · Laststream": [
   "src/ui/shows.js"
@@ -15278,7 +15278,7 @@
  ],
  "TV": [
   "src/ui/topnav.ts",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "TV en direct": [
   "src/ui/sourceCatalog.ts",
@@ -15296,7 +15296,7 @@
   "src/ui/search.js"
  ],
  "TV · Laststream": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "TVDB {tvdb}": [
   "src/data/migration/resolve.ts"
@@ -15542,7 +15542,7 @@
  ],
  "Tes chaînes favorites": [
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Tes conversations apparaîtront ici.": [
   "src/ui/socialSidebar.js"
@@ -16075,7 +16075,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Tout le replay": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Tout mettre en pause": [
   "src/ui/downloads.js"
@@ -16132,7 +16132,7 @@
   "src/ui/cloud-promo.ts"
  ],
  "Toute la soirée": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Toute la série": [
   "src/ui/eveningActions.ts",
@@ -16176,7 +16176,7 @@
  ],
  "Toutes les émissions": [
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Traces": [
   "src/ui/admin/system.ts"
@@ -17416,7 +17416,7 @@
   "src/data/homeLayout.ts"
  ],
  "Zapper": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Zephyr": [
   "src/data/avatars.ts"
@@ -18804,7 +18804,7 @@
   "src/ui/tiles.ts"
  ],
  "{name}, en direct : {title}": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "{name}, saison {n}, épisode {episode_number}, {air_date}": [
   "src/ui/ficheSections.ts"
@@ -19521,7 +19521,7 @@
   "src/ui/shows.js"
  ],
  "À la une en ce moment": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "À plusieurs": [
   "src/ui/pick.ts",
@@ -19671,7 +19671,7 @@
  "Émissions du moment": [
   "src/data/homeLayout.ts",
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Émotion": [
   "src/ui/scenes.ts"
