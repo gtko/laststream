@@ -580,7 +580,7 @@ detailEl.addEventListener('click', async (e) => {
   const act = t.dataset.dlAct;
   const id = t.closest('[data-dl-row]')?.dataset.dlRow;
   const item = id ? itemById(id) : null;
-  if (act === 'storage-settings') { e.preventDefault(); e.stopPropagation(); focusStorageSettings(); location.hash = '#/settings'; return; }
+  if (act === 'storage-settings') { e.preventDefault(); e.stopPropagation(); focusStorageSettings(); location.hash = '#/settings/device'; return; }
   e.preventDefault();
   e.stopPropagation();
   if (act === 'reload') { void showDownloads(); return; }

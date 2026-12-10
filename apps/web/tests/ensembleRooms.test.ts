@@ -267,7 +267,7 @@ describe('colonne latérale', () => {
     side({ quota: 5, invites: [inv('free', '1'), inv('free', '2'), inv('free', '3', { revokedAt: '2026-02-01' }), inv('used', '4')] });
     await mount();
     expect($('.ens-tkt h2').textContent).toBe('Il te reste 2 billets');
-    expect($('.ens-tkt a').getAttribute('href')).toBe('#/settings');
+    expect($('.ens-tkt a').getAttribute('href')).toBe('#/settings/account');
     side({ quota: 1, invites: [inv('used', '1')] });
     await mount();
     expect($$('.ens-tkt')).toHaveLength(0);

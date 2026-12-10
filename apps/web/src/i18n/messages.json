@@ -479,8 +479,7 @@
   "src/ui/settings-ui.ts"
  ],
  "Accueil et recommandations": [
-  "src/ui/hidden.ts",
-  "src/ui/settings-ui.ts"
+  "src/ui/hidden.ts"
  ],
  "Accueil sur mesure": [
   "src/ui/featureCatalog.ts"
@@ -750,8 +749,7 @@
  ],
  "Adresse": [
   "src/ui/admin/system.ts",
-  "src/ui/settings-media.js",
-  "src/ui/settings.js"
+  "src/ui/settings-media.js"
  ],
  "Adresse : <b>{laststream}</b>. Le catalogue, les notes et les sources passent par ce serveur.": [
   "src/ui/settings.js"
@@ -769,9 +767,6 @@
  ],
  "Adresse du serveur invalide.": [
   "src/ui/settings-media.js"
- ],
- "Adresse du serveur. Les clés des services se règlent dans l’administration.": [
-  "src/ui/settings.js"
  ],
  "Adresse e-mail du compte": [
   "src/ui/settings-media.js"
@@ -1070,6 +1065,9 @@
  ],
  "Ambiance": [
   "src/ui/settings-appearance.ts"
+ ],
+ "Ambiance et couleur": [
+  "src/ui/settings-ui.ts"
  ],
  "Ambiance importée": [
   "src/ui/settingsThemeEditor.ts"
@@ -1392,6 +1390,9 @@
  "Apple TV+": [
   "src/ui/services.ts"
  ],
+ "Application": [
+  "src/ui/settings.js"
+ ],
  "Application Android : le lecteur natif lit tous les formats (HEVC, AV1, DTS, TrueHD, AC3, EAC3).": [
   "src/player/engine.ts"
  ],
@@ -1678,6 +1679,9 @@
  "Aucun préfixe en cache.": [
   "src/ui/admin/platform.ts"
  ],
+ "Aucun réglage ne correspond.": [
+  "src/ui/settingsSearch.ts"
+ ],
  "Aucun résultat pour « {query} ».": [
   "src/ui/admin-palette.ts"
  ],
@@ -1870,7 +1874,7 @@
  "Aucune commande disponible.": [
   "src/ui/admin-palette.ts"
  ],
- "Aucune configuration enregistrée : renseigne l’adresse puis enregistre.": [
+ "Aucune configuration enregistrée : renseigne l’adresse du serveur (Plus de réglages) puis enregistre.": [
   "src/ui/settings.js"
  ],
  "Aucune connexion : le streaming n’est pas disponible.": [
@@ -2010,12 +2014,15 @@
   "src/player/sessionActions.ts",
   "src/remote/phoneView.ts",
   "src/ui/guestplayer.ts",
-  "src/ui/settings-ui.ts",
+  "src/ui/settings.js",
   "src/ui/tvControls.ts",
   "src/ui/tvPanels.ts"
  ],
  "Audio : {label}": [
   "src/player/sessionActions.ts"
+ ],
+ "Audio : {langs}": [
+  "src/ui/settingsPreview.ts"
  ],
  "Audio dans la langue apprise quand elle existe, avec deux sous-titres : la langue apprise en haut, en karaoké, et ta langue dessous. Touche un mot pour sa traduction, il rejoint ton carnet de révisions.": [
   "src/ui/settings.js"
@@ -2025,8 +2032,10 @@
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
   "src/ui/player.js",
-  "src/ui/settings-ui.ts",
   "src/ui/tvPanels.ts"
+ ],
+ "Audio, sous-titres, pays": [
+  "src/ui/settings-ui.ts"
  ],
  "Audiodescription": [
   "src/player/trackgroups.ts"
@@ -2184,6 +2193,9 @@
  "Avec": [
   "src/ui/fiche.js",
   "src/ui/registry.js"
+ ],
+ "Avec la meilleure source, sans passer par la liste.": [
+  "src/ui/settings.js"
  ],
  "Avec les amis choisis": [
   "src/ui/shareDialog.js"
@@ -2887,8 +2899,8 @@
  "Ce qui demande une action : signalements, alertes, quotas.": [
   "src/ui/admin/pilotage.ts"
  ],
- "Ce qui est proposé, ou non, sur l’accueil de ce profil.": [
-  "src/ui/settings.js"
+ "Ce qui est proposé ou non": [
+  "src/ui/settings-ui.ts"
  ],
  "Ce qu’ils rejettent": [
   "src/ui/admin/reco.ts"
@@ -2996,6 +3008,9 @@
  ],
  "Cet ami ne regarde plus": [
   "src/player/sessionSocial.ts"
+ ],
+ "Cet appareil": [
+  "src/ui/settings-ui.ts"
  ],
  "Cet appareil est déjà connecté.": [
   "src/ui/deviceApprove.ts"
@@ -3533,6 +3548,9 @@
   "src/ui/partyCreate.ts",
   "src/ui/partylobby.js"
  ],
+ "Chercher un réglage": [
+  "src/ui/settings-ui.ts"
+ ],
  "Chercher un streamer": [
   "src/ui/channels/streaming.ts"
  ],
@@ -3570,6 +3588,9 @@
  "Choisir": [
   "src/player/notesView.ts",
   "src/ui/socialProfile.js"
+ ],
+ "Choisir la source": [
+  "src/ui/settings.js"
  ],
  "Choisir le dossier partagé": [
   "src/ui/settings-media.js"
@@ -3965,6 +3986,9 @@
  "Code parental défini": [
   "src/ui/settings.js"
  ],
+ "Code parental, scènes sensibles": [
+  "src/ui/settings-ui.ts"
+ ],
  "Code à saisir": [
   "src/ui/syncTrakt.ts"
  ],
@@ -4072,6 +4096,7 @@
   "src/ui/admin/reco.ts",
   "src/ui/admin/users.ts",
   "src/ui/deviceApprove.ts",
+  "src/ui/settings-ui.ts",
   "src/ui/settings.js"
  ],
  "Compte Stremio": [
@@ -4079,9 +4104,6 @@
  ],
  "Compte Xtream reconnu : toutes les chaînes et le guide des programmes seront ajoutés.": [
   "src/ui/settingsTv.ts"
- ],
- "Compte et apparence": [
-  "src/ui/settings-ui.ts"
  ],
  "Compte et profils": [
   "src/ui/settings.js"
@@ -4157,9 +4179,6 @@
  ],
  "Confidentialité": [
   "src/ui/socialProfile.js"
- ],
- "Configuration chargée.": [
-  "src/ui/settings.js"
  ],
  "Configuration de {name}": [
   "src/ui/addonConfig.ts"
@@ -4345,9 +4364,6 @@
  ],
  "Console d’administration": [
   "src/ui/settings.js"
- ],
- "Contenu": [
-  "src/ui/settings-ui.ts"
  ],
  "Contenu de la fiche": [
   "src/ui/socialCard.js"
@@ -4816,6 +4832,9 @@
  "Dans les réglages, Apparence, choisis une ambiance.": [
   "src/ui/featureCatalog.ts"
  ],
+ "Dans les réglages, Famille, choisis ce qu’il faut flouter.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Dans les réglages, active « Masquer les spoilers ».": [
   "src/ui/featureCatalog.ts"
  ],
@@ -4823,9 +4842,6 @@
   "src/ui/featureCatalog.ts"
  ],
  "Dans les réglages, « Piloter avec mon téléphone » : scanne le QR code.": [
-  "src/ui/featureCatalog.ts"
- ],
- "Dans les réglages, « Scènes sensibles », choisis ce qu’il faut flouter.": [
   "src/ui/featureCatalog.ts"
  ],
  "Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.": [
@@ -5304,7 +5320,7 @@
  "Donne un titre à ta soirée.": [
   "src/data/eveningForm.ts"
  ],
- "Données de ce navigateur": [
+ "Données de cet appareil": [
   "src/ui/settings.js"
  ],
  "Données films et séries : TMDb. Ce produit utilise l’API TMDb mais n’est ni approuvé ni certifié par TMDb. Notes : MDBList. Recommandations : OpenRouter.": [
@@ -5560,7 +5576,10 @@
   "src/ui/calendarPage.ts",
   "src/ui/friendLibrary.ts"
  ],
- "Démarre la lecture sans passer par la liste des sources.": [
+ "Démarre avec la meilleure source": [
+  "src/ui/settingsPreview.ts"
+ ],
+ "Démarrer": [
   "src/ui/settings.js"
  ],
  "Démarrer sans {length} personnes": [
@@ -5975,6 +5994,9 @@
  ],
  "En vue cette semaine": [
   "src/ui/forum.js"
+ ],
+ "Enchaîne les épisodes": [
+  "src/ui/settingsPreview.ts"
  ],
  "Enchaîner l’épisode suivant": [
   "src/ui/settings.js"
@@ -6436,6 +6458,7 @@
   "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts",
+  "src/ui/settings-ui.ts",
   "src/ui/shows.js"
  ],
  "Familles": [
@@ -7810,8 +7833,7 @@
   "src/data/featured.ts"
  ],
  "Interface": [
-  "src/data/adminModel.ts",
-  "src/ui/settings.js"
+  "src/data/adminModel.ts"
  ],
  "Intro": [
   "src/player/markbar.ts",
@@ -7823,6 +7845,9 @@
  ],
  "Intro, récapitulatif et générique. Facultatives : sans clé, les repères se lisent quand même.": [
   "src/ui/admin/services.ts"
+ ],
+ "Intro, épisode suivant, qualité": [
+  "src/ui/settings-ui.ts"
  ],
  "Introuvable : le sujet a peut-être été retiré.": [
   "src/ui/forum.js"
@@ -8134,6 +8159,12 @@
  "Jusqu’au {e}": [
   "src/ui/admin/system.ts"
  ],
+ "Jusqu’en {h}": [
+  "src/ui/settingsPreview.ts"
+ ],
+ "Jusqu’en {h}, selon ton écran": [
+  "src/ui/settingsPreview.ts"
+ ],
  "Jusqu’à la fin de ce film": [
   "src/player/cinemaView.ts"
  ],
@@ -8263,6 +8294,9 @@
  ],
  "La liste a atteint son nombre maximal de membres.": [
   "src/ui/sharedList.ts"
+ ],
+ "La liste des sources s’ouvre d’abord.": [
+  "src/ui/settings.js"
  ],
  "La messagerie avec {v} arrive bientôt.": [
   "src/ui/socialSidebar.js"
@@ -8399,17 +8433,11 @@
  "Lancement de la lecture impossible.": [
   "src/ui/partylobby.js"
  ],
- "Lancement des sources, connexion et enchaînement des épisodes.": [
-  "src/ui/settings.js"
- ],
  "Lancer automatiquement après la bande-annonce": [
   "src/ui/settings.js"
  ],
  "Lancer dans {sec} s": [
   "src/party/lobbyModel.ts"
- ],
- "Lancer la meilleure source": [
-  "src/ui/settings.js"
  ],
  "Lancer la watch party": [
   "src/ui/partylaunch.ts"
@@ -8438,7 +8466,6 @@
   "src/player/sessionActions.ts",
   "src/sources/picker.ts",
   "src/ui/parties.ts",
-  "src/ui/settings-ui.ts",
   "src/ui/settings.js",
   "src/ui/tv.js"
  ],
@@ -8449,9 +8476,6 @@
   "src/sources/picker.ts"
  ],
  "Langue apprise": [
-  "src/ui/settings.js"
- ],
- "Langue audio": [
   "src/ui/settings.js"
  ],
  "Langue audio cherchée en priorité.": [
@@ -8476,9 +8500,6 @@
  "Langue des sous-titres": [
   "src/ui/settings.js"
  ],
- "Langue et région": [
-  "src/ui/settings-ui.ts"
- ],
  "Langue inconnue": [
   "src/player/trackgroups.ts"
  ],
@@ -8498,13 +8519,11 @@
   "src/sources/picker.ts"
  ],
  "Langues": [
-  "src/player/panels.ts"
+  "src/player/panels.ts",
+  "src/ui/settings-ui.ts"
  ],
  "Langues audio": [
   "src/ui/fiche.js"
- ],
- "Langues de l’audio et des sous-titres, appliquées au début de chaque lecture sur ce profil.": [
-  "src/ui/settings.js"
  ],
  "Langues retenues oubliées": [
   "src/ui/settings-langrules.ts"
@@ -8878,6 +8897,9 @@
  "Le serveur qui fournit le catalogue, les notes, la TV et les sources.": [
   "src/ui/settings.js"
  ],
+ "Le serveur qui fournit le catalogue, les notes, la TV et les sources. Les clés des services se règlent dans l’administration.": [
+  "src/ui/settings.js"
+ ],
  "Le serveur redevient accessible à tous les utilisateurs.": [
   "src/ui/admin-palette.ts"
  ],
@@ -8980,6 +9002,9 @@
  "Lecteur vidéo": [
   "src/player/miniview.ts",
   "src/player/ui.ts"
+ ],
+ "Lecteur, téléchargements, télécommande": [
+  "src/ui/settings-ui.ts"
  ],
  "Lecture": [
   "src/data/adminModel.ts",
@@ -10268,6 +10293,12 @@
  "Meilleur résultat": [
   "src/ui/search.js"
  ],
+ "Meilleure": [
+  "src/ui/settings.js"
+ ],
+ "Meilleure qualité disponible": [
+  "src/ui/settingsPreview.ts"
+ ],
  "Meilleure {lang}": [
   "src/sources/rank.ts"
  ],
@@ -10889,6 +10920,9 @@
   "src/data/taste.ts",
   "src/ui/constants.ts",
   "src/ui/discover.ts"
+ ],
+ "Médiathèque, extensions, TV": [
+  "src/ui/settings-ui.ts"
  ],
  "Mémoire": [
   "src/ui/admin/platform.ts"
@@ -11891,6 +11925,12 @@
  "Passages automatiques du serveur et purges de cache.": [
   "src/ui/admin/platform.ts"
  ],
+ "Passe l’intro": [
+  "src/ui/settingsPreview.ts"
+ ],
+ "Passe l’intro, enchaîne les épisodes": [
+  "src/ui/settingsPreview.ts"
+ ],
  "Passer": [
   "src/remote/phoneView.ts",
   "src/ui/pickSwipe.js",
@@ -11971,9 +12011,6 @@
  ],
  "Pays d’origine": [
   "src/ui/discover.ts"
- ],
- "Pays, disponibilités et langue des bandes-annonces.": [
-  "src/ui/settings.js"
  ],
  "Pendant 1 heure": [
   "src/player/cinemaView.ts"
@@ -12216,6 +12253,9 @@
  ],
  "Plus de rangées à découvrir": [
   "src/data/homeLayout.ts"
+ ],
+ "Plus de réglages": [
+  "src/ui/settings-ui.ts"
  ],
  "Plus de sujets": [
   "src/ui/forum.js"
@@ -12520,7 +12560,6 @@
   "src/ui/constants.ts",
   "src/ui/featuresPage.ts",
   "src/ui/profile-editor.js",
-  "src/ui/settings-ui.ts",
   "src/ui/stats.ts",
   "src/ui/taste.ts"
  ],
@@ -12556,9 +12595,6 @@
  "Profil enregistré": [
   "src/ui/socialProfile.js"
  ],
- "Profil et compte": [
-  "src/ui/settings-ui.ts"
- ],
  "Profil {name}, menu": [
   "src/ui/topnav.ts"
  ],
@@ -12566,6 +12602,9 @@
   "src/ui/featuresPage.ts",
   "src/ui/stats.ts",
   "src/ui/taste.ts"
+ ],
+ "Profil, foyer, données": [
+  "src/ui/settings-ui.ts"
  ],
  "Profils": [
   "src/data/adminModel.ts",
@@ -12827,6 +12866,7 @@
   "index.html",
   "src/player/sessionActions.ts",
   "src/sources/rank.ts",
+  "src/ui/settings.js",
   "src/ui/tvPanels.ts"
  ],
  "Qualité maximale": [
@@ -12841,9 +12881,15 @@
  "Qualité standard": [
   "src/ui/tvControls.ts"
  ],
+ "Qualité sur cet appareil": [
+  "src/ui/settings.js"
+ ],
  "Quand": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/reco.ts"
+ ],
+ "Quand j’appuie sur Lire": [
+  "src/ui/settings.js"
  ],
  "Quand la page affiche le lien d’installation, copie-le puis colle-le ici. Utilise « Copier le lien », pas « Installer ».": [
   "src/ui/addonConfig.ts"
@@ -14206,9 +14252,6 @@
  "Réessayer le téléchargement": [
   "src/ui/downloadBtn.js"
  ],
- "Région": [
-  "src/ui/settings.js"
- ],
  "Région du compte": [
   "src/ui/settings-media.js"
  ],
@@ -14222,6 +14265,7 @@
   "src/player/panels.ts",
   "src/ui/admin/system.ts",
   "src/ui/home.js",
+  "src/ui/settings-ui.ts",
   "src/ui/settings.js",
   "src/ui/topnav.ts"
  ],
@@ -14242,6 +14286,9 @@
  ],
  "Réglages et maintenance": [
   "src/ui/admin/system.ts"
+ ],
+ "Réglages trouvés": [
+  "src/ui/settings-ui.ts"
  ],
  "Réglages · Laststream": [
   "src/ui/settings.js"
@@ -14684,6 +14731,9 @@
  "Sans son (hôte)": [
   "src/sources/picker.ts"
  ],
+ "Sans sous-titres": [
+  "src/ui/settingsPreview.ts"
+ ],
  "Sans titre": [
   "src/data/migration/plex.ts",
   "src/data/migration/simkl.ts",
@@ -14876,7 +14926,6 @@
   "src/ui/settings.js"
  ],
  "Serveur": [
-  "src/ui/settings-ui.ts",
   "src/ui/tv.js"
  ],
  "Serveur Laststream (par défaut)": [
@@ -14936,7 +14985,7 @@
   "src/ui/deviceApprove.ts"
  ],
  "Serveur lastAddon": [
-  "src/ui/settings-ui.ts"
+  "src/ui/settings.js"
  ],
  "Serveur à lire": [
   "src/ui/migration.js"
@@ -15300,6 +15349,9 @@
  "Sous-titres : {label}": [
   "src/player/sessionActions.ts",
   "src/player/sessionTracks.ts"
+ ],
+ "Sous-titres : {lang}, quand l’audio est dans une autre langue": [
+  "src/ui/settingsPreview.ts"
  ],
  "Sous-titres calés ({sign}{v} s)": [
   "src/player/sessionTracks.ts"
@@ -15684,6 +15736,9 @@
  "Sur un autre écran, ouvre Laststream et connecte-toi avec le même identifiant.": [
   "src/ui/onboardingSteps.ts"
  ],
+ "Sur un épisode de {total} min, tu regardes {m} min": [
+  "src/ui/settingsPreview.ts"
+ ],
  "Sur un épisode en VOSTFR, touche « Prévenir quand la VF sort ».": [
   "src/ui/featureCatalog.ts"
  ],
@@ -15913,6 +15968,7 @@
   "src/ui/services.ts",
   "src/ui/settings-langrules.ts",
   "src/ui/settings-sources.js",
+  "src/ui/settings.js",
   "src/ui/topnav.ts"
  ],
  "Séries comiques": [
@@ -16358,9 +16414,6 @@
   "src/ui/collections.ts",
   "src/ui/settings-appearance.ts"
  ],
- "Thème et couleur d’accent de l’application.": [
-  "src/ui/settings.js"
- ],
  "Thème à ton image": [
   "src/ui/featureCatalog.ts"
  ],
@@ -16447,7 +16500,7 @@
  "Titres d’animation japonais.": [
   "src/ui/settings-langrules.ts"
  ],
- "Titres gardés pour le profil « {name} » dans ce navigateur.": [
+ "Titres gardés pour le profil « {name} » sur cet appareil.": [
   "src/ui/settings.js"
  ],
  "Titres masqués": [
@@ -16581,9 +16634,6 @@
  ],
  "Ton compte n’a aucune clé enregistrée.": [
   "src/ui/admin/common.ts"
- ],
- "Ton compte, ton profil actif et les données gardées dans ce navigateur.": [
-  "src/ui/settings.js"
  ],
  "Ton créneau favori": [
   "src/ui/retro.js"
@@ -16788,9 +16838,6 @@
   "src/ui/shows.js",
   "src/ui/socialProfileModel.ts"
  ],
- "Tout ce que Laststream peut lire, au même endroit : tes films, tes extensions et tes chaînes TV.": [
-  "src/ui/settings.js"
- ],
  "Tout ce qui se regarde à plusieurs : salons ouverts, soirées planifiées, amis disponibles.": [
   "src/ui/ensemble.ts"
  ],
@@ -16799,6 +16846,9 @@
  ],
  "Tout est déjà là : rien à refaire.": [
   "src/ui/onboardingSteps.ts"
+ ],
+ "Tout est enregistré tout seul.": [
+  "src/ui/settings.js"
  ],
  "Tout garder privé": [
   "src/ui/libshare.ts"
@@ -17847,7 +17897,8 @@
   "src/ui/settings-langrules.ts"
  ],
  "Version originale": [
-  "src/ui/settings.js"
+  "src/ui/settings.js",
+  "src/ui/settingsPreview.ts"
  ],
  "Version originale sans sous-titres": [
   "src/data/langRules.ts"
@@ -18723,6 +18774,9 @@
  "guide des programmes": [
   "src/ui/settingsTv.ts"
  ],
+ "générique de fin coupé": [
+  "src/ui/settingsPreview.ts"
+ ],
  "h": [
   "src/ui/retro.js"
  ],
@@ -18785,6 +18839,9 @@
  ],
  "installer Laststream sur ton propre serveur": [
   "src/ui/subscribe-ui.js"
+ ],
+ "intro passée": [
+  "src/ui/settingsPreview.ts"
  ],
  "invité": [
   "src/ui/partylobby.js",
@@ -19101,6 +19158,9 @@
  "récap": [
   "src/ui/ficheSections.ts"
  ],
+ "récap passé": [
+  "src/ui/settingsPreview.ts"
+ ],
  "réponse lastAddon illisible": [
   "src/ui/ctxmenu.js"
  ],
@@ -19208,10 +19268,6 @@
  ],
  "sur ordinateur": [
   "src/data/recoAdmin.ts"
- ],
- "sur {length}": [
-  "src/ui/settings-nav.ts",
-  "src/ui/settings-ui.ts"
  ],
  "sur {total}": [
   "src/party/lobbyModel.ts"
@@ -19569,6 +19625,9 @@
  ],
  "{lib} titre(s)": [
   "src/ui/settings.js"
+ ],
+ "{main}, sinon {second}": [
+  "src/ui/settingsPreview.ts"
  ],
  "{mbpsLabel} sur une connexion de {mbpsLabel2} : {word}": [
   "src/sources/badges.ts"
@@ -20493,6 +20552,9 @@
  "Éclaircir ({fix})": [
   "src/ui/settings-appearance.ts"
  ],
+ "Économie": [
+  "src/ui/settings.js"
+ ],
  "Économique": [
   "src/ui/model-combobox.ts"
  ],
@@ -20623,6 +20685,9 @@
  ],
  "Équilibré": [
   "src/data/homeLayout.ts"
+ ],
+ "Équilibrée": [
+  "src/ui/settings.js"
  ],
  "Équipe": [
   "src/ui/forum.js"

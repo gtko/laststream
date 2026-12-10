@@ -31,7 +31,7 @@ function mockFetch(url: string): Response {
 const fetchMock = vi.fn(async (url: string) => mockFetch(String(url)));
 
 const settle = (ms = 100) => new Promise((r) => setTimeout(r, ms));
-const playback = () => document.querySelector('#set-p-playback') as HTMLElement;
+const playback = () => document.querySelector('#set-p-device') as HTMLElement;
 const player = () => playback().querySelector('select[data-set-pref="external-player"]') as HTMLSelectElement;
 const engine = () => playback().querySelector('select[data-set-pref="desktop-engine"]') as HTMLSelectElement | null;
 const preferred = () => playback().querySelector('select[data-set-pref="external-preferred"]') as HTMLSelectElement | null;

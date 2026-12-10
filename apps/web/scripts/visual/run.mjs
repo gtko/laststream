@@ -95,8 +95,8 @@ async function runStep(page, step) {
     await loc.click({ timeout: 10_000 });
   }
   if (step.expandAll) {
-    // Cartes repliables des Réglages (« Importer depuis une autre app »…) : ouvertes pour capturer leur contenu.
-    const toggles = page.locator(`${step.expandAll} .si-toggle[aria-expanded="false"]`);
+    // Cartes repliables des Réglages (« Importer depuis une autre app », « Plus de réglages »…) : ouvertes pour capturer leur contenu.
+    const toggles = page.locator(`${step.expandAll} :is(.si-toggle, .set-more-b)[aria-expanded="false"]`);
     for (let i = await toggles.count(); i > 0; i--) await toggles.first().click({ timeout: 5_000 }).catch(() => {});
   }
   if (step.hash) await page.evaluate((h) => { location.hash = h; }, step.hash);

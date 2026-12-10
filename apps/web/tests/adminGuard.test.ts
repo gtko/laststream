@@ -110,27 +110,27 @@ describe('profil principal : Réglages', () => {
   const cats = async () => {
     const { showSettings } = (await import('../src/ui/settings.js')) as any;
     await showSettings();
-    // Libellé complet (data-tip) : le texte du menu est le libellé court (« Profil », « Serveur »…).
-    return Array.from(document.querySelectorAll('#detail .set-nav-list [data-set-cat]')).map((b) => b.getAttribute('data-tip') ?? '');
+    return Array.from(document.querySelectorAll('#detail .set-nav-list [data-set-cat] .set-nav-t')).map((b) => b.textContent ?? '');
   };
   it('profil principal : Sources et Serveur lastAddon visibles, formulaire de clés présent', async () => {
     as2(true);
     const c = await cats();
-    expect(c).toEqual(expect.arrayContaining(['Sources', 'Serveur lastAddon', 'Apparence']));
+    expect(c).toEqual(expect.arrayContaining(['Sources', 'Apparence']));
+    expect(document.querySelector('#set-p-sources')!.textContent).toContain('Serveur lastAddon');
     expect(document.querySelector('#set-la')).not.toBeNull();
   });
   it('profil secondaire (Jessica) : ni Sources, ni Serveur lastAddon, ni clés ; ses préférences restent', async () => {
     as2(false);
     const c = await cats();
     expect(c).not.toContain('Sources');
-    expect(c).not.toContain('Serveur lastAddon');
-    expect(c).toEqual(expect.arrayContaining(['Profil et compte', 'Langue et région', 'Audio et sous-titres', 'Apparence', 'Lecture', 'Accueil et recommandations']));
+    expect(document.querySelector('#detail .set-page')!.textContent).not.toContain('Serveur lastAddon');
+    expect(c).toEqual(['Lecture', 'Langues', 'Apparence', 'Accueil', 'Famille', 'Cet appareil', 'Compte']);
     expect(document.querySelector('#set-la')).toBeNull();
   });
   it('profil enfant : pas de Sources ni de Serveur', async () => {
     as2(false, true);
     const c = await cats();
     expect(c).not.toContain('Sources');
-    expect(c).not.toContain('Serveur lastAddon');
+    expect(c).not.toContain('Accueil');
   });
 });

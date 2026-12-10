@@ -71,7 +71,9 @@ describe('route et ouverture', () => {
   it('« Gérer » dans les réglages ouvre la page', async () => {
     reset();
     hf.hideTitle({ key: 'movie:9', title: 'Neuf', poster: '' });
-    location.hash = '#/settings';
+    location.hash = '#/hidden';
+    await vi.waitFor(() => expect($('.hid-page')).not.toBeNull(), { timeout: 10000 });
+    location.hash = '#/settings/home';
     await vi.waitFor(() => expect($('#set-p-home [data-hidden-nav]')).not.toBeNull(), { timeout: 10000 });
     click($('#set-p-home [data-hidden-nav]'));
     await vi.waitFor(() => expect($('.hid-page')).not.toBeNull(), { timeout: 10000 });
