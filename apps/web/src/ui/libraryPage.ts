@@ -9,11 +9,11 @@ import { paintTileRatings } from './rate';
 import { isKidProfile } from '../data/auth';
 import { userStore } from '../data/userStore';
 import { onDataEvent } from '../data/events';
-import { tmdb } from '../data/lt';
-import { compareWatched, isWatchedComplete, watchedProgressLabel } from '../data/watchedHistory';
+import { type Json, tmdb } from '../data/lt';
+import { compareWatched, isWatchedComplete, type WatchedSort, type WatchedTitle, watchedProgressLabel } from '../data/watchedHistory';
 import { animeKeys, effectiveWatchedAt } from '../data/migration/profileMarks';
 import { autoRemoveOn, setAutoRemove } from '../data/watchLater';
-import { applyOrder, getOrder, loadOrders, mergeVisible, setOrder } from '../data/listOrder';
+import { applyOrder, getOrder, loadOrders, mergeVisible, type OrderedList, setOrder } from '../data/listOrder';
 import { enableReorder } from './listReorder';
 import { isTvDevice } from './device.js';
 import { availOf, register, toItem } from './catalog';
@@ -31,25 +31,26 @@ import { t as tr, intlLocale } from '../i18n';
 import { channelsOn } from '../data/flags';
 
 const MODES = ['later', 'library', 'watched'];
+const root = detailEl as HTMLElement;
+/** Titre de « À regarder plus tard » ou de « Ma bibliothèque ». */
+type ListItem = ReturnType<typeof laterItems>[number];
+/** Titre de l'historique « Vus » avec sa vue de catalogue et son total d'épisodes. */
+interface SeenView { t: WatchedTitle; it: Json; total: number }
+type LibView = typeof state.libView;
 
 /** Onglet de la page : « later », « library » ou « watched ». */
-export function setLibMode(mode) {
+export function setLibMode(mode: string) {
   state.libMode = MODES.includes(mode) ? mode : 'later';
   state.libView.sort = defaultSort(state.libMode);
   state.restoreY = null;
   showLibrary();
 }
 
-/** @typedef {import('../data/listOrder').OrderedList} OrderedList */
-
 /** Liste ordonnable de l'onglet (« Vus » n'en a pas). */
-const listOf = (/** @type {string} */ mode) => /** @type {OrderedList} */ (mode === 'library' ? 'library' : 'later');
+const listOf = (mode: string): OrderedList => (mode === 'library' ? 'library' : 'later');
 
-/**
- * Tri à l'ouverture d'un onglet : « Mon ordre » dès qu'un ordre a été choisi à la main pour cette liste.
- * @param {string} mode
- */
-export function defaultSort(mode) {
+/** Tri à l'ouverture d'un onglet : « Mon ordre » dès qu'un ordre a été choisi à la main pour cette liste. */
+export function defaultSort(mode: string) {
   if (mode === 'watched') return 'recent';
   return getOrder(listOf(mode)) ? 'manual' : 'date';
 }
@@ -62,15 +63,15 @@ export function reorderHint() {
 }
 
 function syncPills() {
-  detailEl.querySelectorAll('[data-libm]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libm === state.libMode)));
-  detailEl.querySelectorAll('[data-libf]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libf === state.libView.type)));
-  detailEl.querySelectorAll('[data-libs]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libs === state.libView.sort)));
-  detailEl.querySelectorAll('[data-libavail]').forEach((b) => b.setAttribute('aria-pressed', String(!!state.libView.avail)));
-  /** @type {HTMLElement} */ (detailEl).querySelectorAll('[data-libhint]').forEach((p) => p.toggleAttribute('hidden', state.libView.sort !== 'manual'));
+  root.querySelectorAll<HTMLElement>('[data-libm]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libm === state.libMode)));
+  root.querySelectorAll<HTMLElement>('[data-libf]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libf === state.libView.type)));
+  root.querySelectorAll<HTMLElement>('[data-libs]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.libs === state.libView.sort)));
+  root.querySelectorAll('[data-libavail]').forEach((b) => b.setAttribute('aria-pressed', String(!!state.libView.avail)));
+  root.querySelectorAll('[data-libhint]').forEach((p) => p.toggleAttribute('hidden', state.libView.sort !== 'manual'));
 }
 
 /** Filtre par type : « Anime » suit la catégorie gardée à l'import (Simkl, Nuvio). */
-function byType(type, anime) {
+function byType(type: string, anime: Set<string>): (it: { key?: string; type: string; id: unknown }) => boolean {
   if (type === 'anime') return (it) => anime.has(it.key || it.type + ':' + it.id);
   return type === 'all' ? () => true : (it) => it.type === type;
 }
@@ -78,14 +79,14 @@ function byType(type, anime) {
 /** Le filtre « Anime » n'apparaît que si un titre du profil porte cette catégorie. */
 const hasAnime = () => animeKeys().size > 0;
 
-const pills = (label, html) => '<div class="pills" data-nav role="group" aria-label="' + label + '">' + html + '</div>';
-const pill = (attr, value, text) => '<button type="button" class="pill" ' + attr + '="' + value + '">' + text + '</button>';
+const pills = (label: string, html: string) => '<div class="pills" data-nav role="group" aria-label="' + label + '">' + html + '</div>';
+const pill = (attr: string, value: string, text: string) => '<button type="button" class="pill" ' + attr + '="' + value + '">' + text + '</button>';
 
 function controlsHTML() {
   const mode = state.libMode;
   const seen = mode === 'watched';
   if (state.libView.type === 'anime' && !hasAnime()) state.libView.type = 'all';
-  const count = (n) => (n ? ' <span class="pill-n">' + n + '</span>' : '');
+  const count = (n: number) => (n ? ' <span class="pill-n">' + n + '</span>' : '');
   const modes = pills(tr('Affichage'), pill('data-libm', 'later', tr('À regarder plus tard') + count(userStore.getLater().length)) +
     pill('data-libm', 'library', (isKidProfile() ? tr('Mes favoris') : tr('Ma bibliothèque')) + count(userStore.getLibrary().length)) + pill('data-libm', 'watched', tr('Vus')));
   const types = pills(tr('Filtrer'), pill('data-libf', 'all', tr('Tout')) + pill('data-libf', 'movie', tr('Films')) + pill('data-libf', 'tv', tr('Séries')) +
@@ -102,26 +103,26 @@ function controlsHTML() {
 }
 
 // ---- Détails TMDB (durée, disponibilité), demandés seulement pour le tri par durée ou le filtre « Disponibles maintenant » ----
-const detailCache = new Map();
+const detailCache = new Map<string, Promise<Json>>();
 
-function detailOf(t) {
+function detailOf(t: { key: string; type: string; id: unknown }): Promise<Json> {
   if (!detailCache.has(t.key)) {
     const p = t.type === 'movie' ? tmdb('movie/' + t.id, { append_to_response: 'release_dates,watch/providers' }) : tmdb('tv/' + t.id);
     detailCache.set(t.key, p.catch(() => { detailCache.delete(t.key); return null; }));
   }
-  return detailCache.get(t.key);
+  return detailCache.get(t.key) as Promise<Json>;
 }
 
 /** Durée en minutes : celle du film, ou d'un épisode pour une série (0 si inconnue). */
-export function runtimeOf(raw) {
+export function runtimeOf(raw: Json): number {
   if (!raw) return 0;
   if (raw.runtime) return Number(raw.runtime) || 0;
-  const ep = Array.isArray(raw.episode_run_time) && raw.episode_run_time.find((m) => m > 0);
+  const ep = Array.isArray(raw.episode_run_time) && raw.episode_run_time.find((m: number) => m > 0);
   return Number(ep || (raw.last_episode_to_air && raw.last_episode_to_air.runtime)) || 0;
 }
 
 /** Jouable aujourd'hui : film sorti en streaming (pas seulement en salle), série dont un épisode est sorti. Sans réponse : gardé. */
-export function availableNow(type, raw, today) {
+export function availableNow(type: string, raw: Json, today: string): boolean {
   if (!raw) return true;
   if (type === 'movie') return availOf(raw).available !== false;
   const first = raw.first_air_date || (raw.last_episode_to_air && raw.last_episode_to_air.air_date);
@@ -131,7 +132,7 @@ export function availableNow(type, raw, today) {
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /** Tri et filtre de la liste ; les détails TMDB ne sont lus que si l'un ou l'autre en a besoin. */
-async function arrange(items, v) {
+async function arrange(items: ListItem[], v: LibView) {
   items = sortNow(items, v.sort);
   if (v.sort !== 'short' && !v.avail) return items;
   const details = await Promise.all(items.map(detailOf));
@@ -142,15 +143,8 @@ async function arrange(items, v) {
   return rows.map((r) => r.it);
 }
 
-/**
- * Tri immédiat (sans TMDB) : « Plus courts d'abord » part des derniers ajouts, la durée est appliquée ensuite.
- * @template {{ key: string, added: number, name: string }} T
- * @param {T[]} items
- * @param {string} sort
- * @param {string} [mode]
- * @returns {T[]}
- */
-export function sortNow(items, sort, mode = state.libMode) {
+/** Tri immédiat (sans TMDB) : « Plus courts d'abord » part des derniers ajouts, la durée est appliquée ensuite. */
+export function sortNow<T extends { key: string; added: number; name: string }>(items: T[], sort: string, mode: string = state.libMode): T[] {
   if (sort === 'title') return items.sort((a, b) => a.name.localeCompare(b.name, intlLocale()));
   if (sort === 'old') return items.sort((a, b) => a.added - b.added);
   items.sort((a, b) => b.added - a.added);
@@ -161,11 +155,7 @@ export function sortNow(items, sort, mode = state.libMode) {
  * Affiche déplacée à la main : les titres affichés prennent leur nouvel ordre, les autres (filtrés, pas encore chargés)
  * gardent leur place dans le tri en cours. La liste passe en « Mon ordre ».
  */
-/**
- * @param {string[]} keys
- * @param {string} [mode]
- */
-export function saveDrop(keys, mode = state.libMode) {
+export function saveDrop(keys: string[], mode: string = state.libMode) {
   const all = mode === 'later' ? laterItems() : libItems();
   const base = sortNow(all, state.libView.sort === 'short' ? 'date' : state.libView.sort, mode).map((it) => it.key);
   const order = mergeVisible(base, keys);
@@ -176,21 +166,17 @@ export function saveDrop(keys, mode = state.libMode) {
   return saved.catch(() => { toast(tr('Ordre gardé sur cet appareil : le compte n’a pas répondu.')); });
 }
 
-/** @type {(() => void) | null} */
-let stopReorder = null;
+let stopReorder: (() => void) | null = null;
 
-/**
- * Tri à la main sur la grille affichée (« À regarder plus tard » et « Ma bibliothèque »).
- * @param {HTMLElement} box
- */
-function armReorder(box) {
+/** Tri à la main sur la grille affichée (« À regarder plus tard » et « Ma bibliothèque »). */
+function armReorder(box: HTMLElement) {
   if (stopReorder) stopReorder();
   stopReorder = state.libMode === 'watched' ? null : enableReorder(box, (keys) => { void saveDrop(keys); });
 }
 
-const durLabel = (min) => (min >= 60 ? tr('{h} h {m}', { h: Math.floor(min / 60), m: String(min % 60).padStart(2, '0') }) : tr('{m} min', { m: min }));
+const durLabel = (min: number) => (min >= 60 ? tr('{h} h {m}', { h: Math.floor(min / 60), m: String(min % 60).padStart(2, '0') }) : tr('{m} min', { m: min }));
 
-function listCell(it) {
+function listCell(it: ListItem) {
   const opts = it.type === 'movie' && userStore.isWatched(it.key) ? { watched: true } : undefined;
   const card = posterCard(it, opts);
   return state.libMode === 'library' && sharingAvailable() ? '<div class="lib-cell">' + card + visButtonHTML(it.key) + '</div>' : card;
@@ -198,9 +184,9 @@ function listCell(it) {
 
 let listRun = 0;
 
-export async function renderLibraryPage(restore) {
+export async function renderLibraryPage(restore?: boolean): Promise<void> {
   if (state.libMode === 'watched') return renderSeenPage(restore);
-  const box = detailEl.querySelector('#lib-grid');
+  const box = root.querySelector<HTMLElement>('#lib-grid');
   if (!box) return;
   const v = state.libView;
   syncPills();
@@ -208,7 +194,7 @@ export async function renderLibraryPage(restore) {
   const all = later ? laterItems() : libItems();
   let items = all.filter(byType(v.type, animeKeys()));
   if (!items.length) {
-    box.innerHTML = '<p class="row-msg">' + (all.length ? tr('Aucun titre dans ce filtre.') : emptyMsg(later)) + '</p>';
+    box.innerHTML = '<p class="row-msg">' + (all.length ? tr('Aucun titre dans ce filtre.') : emptyMsg(later)) + '</p>'; // eslint-disable-line laststream/no-html-sink -- textes traduits et gabarits échappés
     return;
   }
   const run = ++listRun;
@@ -221,7 +207,7 @@ export async function renderLibraryPage(restore) {
   const list = infiniteList({
     host: box,
     // « Mon ordre » : la mémoire du retour en arrière dépend de l'ordre enregistré (sinon l'ancien ordre reviendrait).
-    key: location.hash + '|' + state.libMode + '|' + v.type + '|' + v.sort + '|' + (v.avail ? 1 : 0) + (v.sort === 'manual' ? '|' + items.map((/** @type {{ key: string }} */ it) => it.key).join(',') : ''),
+    key: location.hash + '|' + state.libMode + '|' + v.type + '|' + v.sort + '|' + (v.avail ? 1 : 0) + (v.sort === 'manual' ? '|' + items.map((it) => it.key).join(',') : ''),
     restore: !!restore,
     load: async (page) => ({
       html: items.slice((page - 1) * PAGE, page * PAGE).map(listCell).join(''),
@@ -234,14 +220,14 @@ export async function renderLibraryPage(restore) {
       if (v.sort === 'short') paintDurations(host);
     },
   });
-  armReorder(/** @type {HTMLElement} */ (box));
+  armReorder(box);
   return list.ready;
 }
 
 /** Tri « Plus courts d'abord » : la durée s'affiche sous l'affiche. */
-function paintDurations(host) {
-  host.querySelectorAll('[data-tile]').forEach((el) => {
-    const p = detailCache.get(el.dataset.tile);
+function paintDurations(host: Element) {
+  host.querySelectorAll<HTMLElement>('[data-tile]').forEach((el) => {
+    const p = detailCache.get(el.dataset.tile as string);
     if (!p || el.querySelector('.lib-dur')) return;
     void p.then((raw) => {
       const min = runtimeOf(raw);
@@ -254,7 +240,7 @@ function paintDurations(host) {
   });
 }
 
-function emptyMsg(later) {
+function emptyMsg(later: boolean) {
   return later
     ? tr('Rien à regarder plus tard pour l’instant. Sur une fiche, touche le bouton horloge ; sur une affiche, clic droit, appui long ou touche L.')
     : tr('Ta bibliothèque est vide. Ajoute des films et séries depuis leur fiche (menu « … ») ou avec un clic droit / appui long sur une affiche.');
@@ -265,7 +251,7 @@ function emptyMsg(later) {
 // une seule fois par titre.
 const SEEN_PAGE = 60;
 /** Vues des titres de l'historique : titre, année et affiche (repli si TMDB ne répond pas), total d'épisodes des séries. */
-async function seenViews(entries) {
+async function seenViews(entries: WatchedTitle[]): Promise<SeenView[]> {
   const details = await Promise.all(entries.map(detailOf));
   return entries.map((t, i) => {
     const raw = details[i];
@@ -274,8 +260,8 @@ async function seenViews(entries) {
   });
 }
 
-function seenCell({ t, it, total }) {
-  const opts = { watched: t.type === 'movie' || isWatchedComplete(t, total) };
+function seenCell({ t, it, total }: SeenView) {
+  const opts: { watched: boolean; sub?: string; pct?: number } = { watched: t.type === 'movie' || isWatchedComplete(t, total) };
   if (t.type === 'tv') {
     opts.sub = watchedProgressLabel(t.watched, total);
     if (total) opts.pct = Math.min(100, Math.round((t.watched / total) * 100));
@@ -283,7 +269,7 @@ function seenCell({ t, it, total }) {
   return posterCard(it, opts);
 }
 
-function seenCountLabel(n, type) {
+function seenCountLabel(n: number, type: string) {
   if (type === 'movie') return n === 0 ? tr('Aucun film vu') : n === 1 ? tr('1 film vu') : tr('{n} films vus', { n });
   if (type === 'tv') return n === 0 ? tr('Aucune série vue') : n === 1 ? tr('1 série vue') : tr('{n} séries vues', { n });
   return n === 0 ? tr('Aucun titre vu') : n === 1 ? tr('1 titre vu') : tr('{n} titres vus', { n });
@@ -292,8 +278,8 @@ function seenCountLabel(n, type) {
 let seenRun = 0;
 
 /** Rend l'onglet « Vus » : filtre, tri, compteur et défilement comme « Ma bibliothèque ». Sans effet si rien n'a changé. */
-export async function renderSeenPage(restore) {
-  const box = detailEl.querySelector('#lib-grid');
+export async function renderSeenPage(restore?: boolean): Promise<void> {
+  const box = root.querySelector<HTMLElement>('#lib-grid');
   if (!box) return;
   if (stopReorder) { stopReorder(); stopReorder = null; }
   const v = state.libView;
@@ -301,7 +287,7 @@ export async function renderSeenPage(restore) {
   const all = userStore.watchedTitles().map((t) => ({ ...t, lastWatchedAt: effectiveWatchedAt(t.key, t.lastWatchedAt) }));
   const entries = all.filter(byType(v.type, animeKeys()));
   syncPills();
-  const eyebrow = detailEl.querySelector('.svc-eyebrow');
+  const eyebrow = root.querySelector('.svc-eyebrow');
   if (eyebrow) eyebrow.textContent = seenCountLabel(entries.length, v.type);
   const sig = v.type + '|' + v.sort + '|' + entries.map((t) => t.key + ':' + t.watched + ':' + t.lastWatchedAt).join(',');
   if (box.dataset.sig === sig) return;
@@ -314,7 +300,7 @@ export async function renderSeenPage(restore) {
   if (!box.querySelector('[data-tile]')) box.innerHTML = '<p class="row-msg">' + tr('Chargement des titres…') + '</p>';
   const views = await seenViews(entries);
   if (run !== seenRun || box.dataset.sig !== sig) return; // une demande plus récente a pris la main
-  const cmp = compareWatched(v.sort);
+  const cmp = compareWatched(v.sort as WatchedSort);
   const sorted = views
     .map((x) => ({ x, s: { lastWatchedAt: x.t.lastWatchedAt, name: x.it.name, year: x.it.year || '' } }))
     .sort((a, b) => cmp(a.s, b.s))
@@ -338,11 +324,8 @@ export async function renderSeenPage(restore) {
   return list.ready;
 }
 
-/**
- * Ordre changé sur un autre appareil : la grille suit si elle est encore affichée, en « Mon ordre ».
- * @param {string} mode
- */
-function followRemoteOrder(mode) {
+/** Ordre changé sur un autre appareil : la grille suit si elle est encore affichée, en « Mon ordre ». */
+function followRemoteOrder(mode: string) {
   if (state.libMode !== mode || !document.getElementById('lib-grid')) return;
   if (state.libView.sort === 'date') state.libView.sort = defaultSort(mode);
   if (state.libView.sort === 'manual') void renderLibraryPage();
@@ -356,7 +339,7 @@ export function showLibrary() {
   const mode = state.libMode;
   if (state.libView.sort === 'date') state.libView.sort = defaultSort(mode);
   const eyebrow = mode === 'later' ? tr('Films et séries à voir bientôt, synchronisés avec Trakt ou Simkl') : mode === 'library' ? tr('Tes films et séries Laststream') : '';
-  detailEl.innerHTML = topBar(false) +
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes traduits et gabarits échappés
     '<article class="svc-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
     '<h1 class="svc-title" id="svc-title" tabindex="-1">' + tr('Ma liste') + '</h1><p class="svc-eyebrow">' + eyebrow + '</p>' +
     '<div class="lib-controls">' + controlsHTML() + '</div></div></header>' +
@@ -364,11 +347,11 @@ export function showLibrary() {
     (mode === 'later' && channelsOn() ? '<div id="lib-videos"></div>' : '') +
     '<div class="lib-grid" id="lib-grid" data-nav></div></article>';
   syncPills();
-  const videos = detailEl.querySelector('#lib-videos');
+  const videos = root.querySelector('#lib-videos');
   if (videos) void import('./channels/laterRow.js').then((m) => m.mountLaterVideos(videos), () => {});
-  const auto = detailEl.querySelector('[data-libauto]');
+  const auto = root.querySelector<HTMLInputElement>('[data-libauto]');
   if (auto) auto.addEventListener('change', () => setAutoRemove(auto.checked));
-  const h1 = detailEl.querySelector('#svc-title');
+  const h1 = root.querySelector<HTMLElement>('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
   // La visibilité de chaque titre se lit sur le compte ; les affiches se redessinent à son arrivée.
   if (sharingAvailable() && mode === 'library') loadVisibility().then((ok) => { if (ok && state.kind === 'library' && state.libMode === 'library') renderLibraryPage(); });
@@ -380,13 +363,13 @@ export function showLibrary() {
 // Les listes suivent leurs changements (bascule ailleurs, retrait une fois vu, synchro) sans recharger la page.
 onDataEvent((e) => {
   if (e.kind !== 'later' && e.kind !== 'library' && e.kind !== 'remote') return;
-  if (state.kind !== 'library' || state.libMode === 'watched' || !detailEl.querySelector('#lib-grid')) return;
+  if (state.kind !== 'library' || state.libMode === 'watched' || !root.querySelector('#lib-grid')) return;
   void renderLibraryPage();
 });
 
 // L'onglet « Vus » suit les changements (marquer vu ou non vu, fin de lecture, relecture du compte) sans recharger la page.
 onDataEvent((e) => {
   if (e.kind !== 'watched' && e.kind !== 'remote' && e.kind !== 'progress') return;
-  if (state.kind !== 'library' || state.libMode !== 'watched' || !detailEl.querySelector('#lib-grid')) return;
+  if (state.kind !== 'library' || state.libMode !== 'watched' || !root.querySelector('#lib-grid')) return;
   void renderSeenPage();
 });

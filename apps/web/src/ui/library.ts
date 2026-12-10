@@ -133,6 +133,6 @@ export function renderLater() {
 }
 
 // Page #/library chargée à la demande.
-const page = () => import('./libraryPage.js');
+const page = () => import('./libraryPage');
 export const renderLibraryPage = (restore?: boolean) => page().then((m) => m.renderLibraryPage(restore));
 export const setLibMode = (mode: string) => page().then((m) => m.setLibMode(mode));

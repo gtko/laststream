@@ -19,11 +19,6 @@
       "count": 8
     }
   },
-  "src/ui/collections.js": {
-    "laststream/no-html-sink": {
-      "count": 16
-    }
-  },
   "src/ui/ctxmenu.js": {
     "laststream/no-html-sink": {
       "count": 2
@@ -49,11 +44,6 @@
       "count": 3
     }
   },
-  "src/ui/friendNotes.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/home.js": {
     "laststream/no-html-sink": {
       "count": 8
@@ -72,11 +62,6 @@
   "src/ui/invites.js": {
     "laststream/no-html-sink": {
       "count": 1
-    }
-  },
-  "src/ui/libraryPage.js": {
-    "laststream/no-html-sink": {
-      "count": 2
     }
   },
   "src/ui/modal.js": {

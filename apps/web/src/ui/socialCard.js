@@ -23,7 +23,7 @@ import {
   agoText, avatarHTML, clock, customStatusText, episodeCode, livePos, nameHTML, nameOf, posterBox, progressPct, shortName, socialErrorMessage,
   watchLine,
 } from './socialFmt';
-import { createFriendNotes } from './friendNotes.js';
+import { createFriendNotes } from './friendNotes';
 import { playDirect } from './sources-ui';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles';

@@ -31,7 +31,7 @@ vi.mock('../src/data/lt', () => ({ tmdb: h.tmdb }));
 vi.mock('../src/ui/avatar-studio.js', () => ({ openAvatarStudio: h.studio }));
 vi.mock('../src/ui/avatar-art', () => ({ hydrateAvatars: vi.fn() }));
 vi.mock('../src/ui/dom.js', () => ({ detailEl: document.createElement('div'), toast: vi.fn() }));
-vi.mock('../src/ui/friendNotes.js', () => ({
+vi.mock('../src/ui/friendNotes', () => ({
   createFriendNotes: (o: { onDeleted?: () => void }) => { h.notes.opts = o; return { bind: vi.fn(), load: vi.fn(), reset: vi.fn(), loaded: false }; },
 }));
 vi.mock('../src/ui/state.js', () => ({ state: { depth: 0 } }));

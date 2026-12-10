@@ -17,7 +17,7 @@ vi.mock('../src/data/lt', async (importOriginal) => ({
 
 import * as lt from '../src/data/lt';
 import * as v2 from '../src/data/socialV2Api';
-import { createFriendNotes } from '../src/ui/friendNotes.js';
+import { createFriendNotes } from '../src/ui/friendNotes';
 import { registerSocialHook } from '../src/ui/socialHooks.js';
 
 const getNotes = vi.mocked(v2.getFriendNotes);
@@ -42,9 +42,9 @@ function note(over: Record<string, unknown> = {}): any {
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); await new Promise((r) => setTimeout(r, 0)); };
 
 let host: HTMLElement;
-let toast: ReturnType<typeof vi.fn>;
+let toast: ReturnType<typeof vi.fn<(msg: string) => void>>;
 let launch: ReturnType<typeof vi.fn>;
-let onDeleted: ReturnType<typeof vi.fn>;
+let onDeleted: ReturnType<typeof vi.fn<() => void>>;
 let api: ReturnType<typeof createFriendNotes>;
 
 async function mount(pid = FRIEND, mine = ME) {

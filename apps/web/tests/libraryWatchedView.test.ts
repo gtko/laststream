@@ -127,7 +127,7 @@ describe('« Ma liste » : « Mon ordre », tri à la main', () => {
   };
 
   it('un déplacement enregistre l’ordre, filtré ou non, et l’onglet s’ouvre ensuite en « Mon ordre »', async () => {
-    const page = await import('../src/ui/libraryPage.js');
+    const page = await import('../src/ui/libraryPage');
     const { auth } = await import('../src/data/auth');
     auth.status = 'ready';
     auth.profile = PROFILE as typeof auth.profile;
@@ -179,7 +179,7 @@ describe('« Ma liste » : « Mon ordre », tri à la main', () => {
   });
 
   it('consigne adaptée à l’appareil', async () => {
-    const page = await import('../src/ui/libraryPage.js');
+    const page = await import('../src/ui/libraryPage');
     expect(page.reorderHint()).toBe('Glisse une affiche pour la déplacer.');
     const mm = window.matchMedia;
     window.matchMedia = ((q: string) => ({ matches: q.includes('coarse'), media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
@@ -191,7 +191,7 @@ describe('« Ma liste » : « Mon ordre », tri à la main', () => {
   });
 
   it('« Vus » : pas de « Mon ordre »', async () => {
-    const page = await import('../src/ui/libraryPage.js');
+    const page = await import('../src/ui/libraryPage');
     expect(page.defaultSort('watched')).toBe('recent');
     await libraryMod.setLibMode('watched');
     expect(document.querySelector('[data-libs="manual"]')).toBeNull();

@@ -149,7 +149,7 @@
   "src/player/sessionFailover.ts"
  ],
  ". Données : TMDb.": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  ". Tes amis restent tes amis.": [
   "src/ui/socialProfile.js"
@@ -173,7 +173,7 @@
   "src/ui/retro.js"
  ],
  "1 film vu": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "1 heure": [
   "src/ui/admin/pilotage.ts",
@@ -193,10 +193,10 @@
   "src/ui/watched.ts"
  ],
  "1 série vue": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "1 titre vu": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "1 téléchargement a échoué.": [
   "src/ui/downloads.js"
@@ -336,7 +336,7 @@
   "src/ui/tiles.ts"
  ],
  "<b>Toutes les collections</b>": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "<em>En cours</em>": [
   "src/ui/tvPanels.ts"
@@ -502,7 +502,7 @@
  "Acteur": [
   "src/data/featured.ts",
   "src/ui/admin/system.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/person.js",
   "src/ui/stats.ts"
  ],
@@ -787,7 +787,7 @@
  "Affichage": [
   "src/sources/picker.ts",
   "src/ui/calendarPage.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Affiche posée en position {n} sur {total}": [
   "src/ui/listReorder.ts"
@@ -1122,7 +1122,7 @@
  "Anime": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Anime ancien": [
   "src/player/picture.ts",
@@ -1189,7 +1189,7 @@
   "src/ui/eveningForm.ts",
   "src/ui/feedback.ts",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/hidden.ts",
   "src/ui/homeRowMenu.ts",
   "src/ui/homeprefs.ts",
@@ -1241,7 +1241,7 @@
  ],
  "Année": [
   "src/ui/hidden.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Année (anciennes d’abord)": [
   "src/ui/addonCatalogPage.js"
@@ -1356,7 +1356,7 @@
   "src/ui/socialProfile.js"
  ],
  "Appui long sur une affiche, puis glisse-la à sa nouvelle place.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Appuie encore sur Retour pour quitter Laststream": [
   "src/ui/webosKeys.ts"
@@ -1419,7 +1419,7 @@
  "Au cinéma": [
   "src/data/calendar.ts",
   "src/ui/fiche.js",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/tiles.ts"
  ],
  "Au cinéma en ce moment": [
@@ -1534,7 +1534,7 @@
   "src/ui/settings-media.js"
  ],
  "Aucun film vu": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Aucun film, série ni anime Simkl reconnu dans ce fichier.": [
   "src/data/migration/simkl.ts"
@@ -1657,7 +1657,7 @@
   "src/ui/addonCatalogPage.js"
  ],
  "Aucun titre dans ce filtre.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Aucun titre masqué": [
   "src/ui/homeprefs.ts"
@@ -1675,10 +1675,10 @@
   "src/ui/socialProfile.js"
  ],
  "Aucun titre vu": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Aucun titre vu dans ce filtre.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Aucun titre à proposer pour ce genre pour le moment.": [
   "src/ui/taste.js"
@@ -1772,7 +1772,7 @@
   "src/ui/admin/services.ts"
  ],
  "Aucune collection ne correspond à « {q} ».": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Aucune collection pour les enfants pour le moment.": [
   "src/ui/avatar-studio.js"
@@ -1832,7 +1832,7 @@
   "src/ui/settings.js"
  ],
  "Aucune note pour l’instant.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Aucune personnalité pour cette recherche.": [
   "src/ui/search.js"
@@ -1907,7 +1907,7 @@
   "src/ui/forum.js"
  ],
  "Aucune série vue": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Aucune table.": [
   "src/ui/admin/platform.js"
@@ -1954,7 +1954,7 @@
   "src/data/calendar.ts",
   "src/player/panels.ts",
   "src/ui/calendarPage.ts",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/shows.js"
  ],
  "Aujourd’hui · {h}": [
@@ -2516,7 +2516,7 @@
   "src/ui/tvPanels.ts"
  ],
  "Catégories de collections": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Catégories de réglages": [
   "src/ui/settings-ui.ts"
@@ -2939,7 +2939,7 @@
   "src/ui/sharedList.ts"
  ],
  "Cette note n’existe plus.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Cette page ne peut pas s’afficher dans l’app : ouvre-la dans le navigateur.": [
   "src/ui/addonConfig.ts"
@@ -3173,7 +3173,7 @@
   "src/ui/model-combobox.ts"
  ],
  "Chargement des titres…": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Chargement des téléchargements…": [
   "src/ui/downloads.js"
@@ -3208,7 +3208,7 @@
   "src/ui/eveningsPane.ts",
   "src/ui/forum.js",
   "src/ui/friendLibrary.ts",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/model-combobox.ts",
   "src/ui/parties.ts",
   "src/ui/search.js",
@@ -3592,7 +3592,7 @@
  ],
  "Classique": [
   "src/data/featured.ts",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Classiques (avant 1980)": [
   "src/data/homeFilters.ts"
@@ -3814,7 +3814,7 @@
   "src/ui/fiche.js"
  ],
  "Collection introuvable.": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Collection · {name}": [
   "src/ui/homeAdd.ts"
@@ -3822,7 +3822,7 @@
  "Collections": [
   "src/data/homeLayout.ts",
   "src/ui/avatar-studio.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/homeAdd.ts",
   "src/ui/searchExplore.ts"
  ],
@@ -3836,7 +3836,7 @@
   "src/data/collections/catalog.ts"
  ],
  "Collections · Laststream": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Collections · {fam}": [
   "src/ui/avatar-studio.js"
@@ -4753,7 +4753,7 @@
   "src/ui/ficheEnds.ts"
  ],
  "Derniers ajouts": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Derniers épisodes": [
   "src/ui/shows.js"
@@ -4953,7 +4953,7 @@
  ],
  "Disponibles maintenant": [
   "src/ui/ensembleSide.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Disponibles {where}": [
   "src/ui/services.ts"
@@ -5192,7 +5192,7 @@
  ],
  "Décennie": [
   "src/data/featured.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts"
  ],
  "Décennies de sortie": [
@@ -5624,7 +5624,7 @@
   "src/ui/ensembleSide.ts"
  ],
  "En numérique": [
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "En panne": [
   "src/data/adminModel.ts"
@@ -5673,7 +5673,7 @@
  ],
  "En vedette": [
   "src/data/homeLayout.ts",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "En vue cette semaine": [
   "src/ui/forum.js"
@@ -5742,7 +5742,7 @@
   "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/profile-editor.js",
   "src/ui/settings.js",
   "src/ui/settingsThemeEditor.ts",
@@ -5814,7 +5814,7 @@
   "src/ui/admin/platform.js"
  ],
  "Environ {total}": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Envoi impossible pour le moment": [
   "src/player/sessionActions.ts"
@@ -6369,14 +6369,14 @@
   "src/data/calendar.ts",
   "src/data/featured.ts",
   "src/data/rows.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
   "src/ui/kids.js",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
   "src/ui/person.js",
   "src/ui/pick.ts",
@@ -6397,7 +6397,7 @@
   "src/data/rows.ts"
  ],
  "Films et séries à voir bientôt, synchronisés avec Trakt ou Simkl": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Films et épisodes vus": [
   "src/ui/syncTrakt.ts"
@@ -6426,7 +6426,7 @@
  ],
  "Filtrer": [
   "src/ui/admin/system.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/person.js",
   "src/ui/recs-ui.js"
  ],
@@ -6440,7 +6440,7 @@
   "src/ui/search.js"
  ],
  "Filtrer les sorties": [
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "Filtrer par action": [
   "src/ui/admin/system.ts"
@@ -6700,7 +6700,7 @@
   "src/remote/phoneView.ts"
  ],
  "Glisse une affiche pour la déplacer.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Glisser pour changer la priorité": [
   "src/ui/settings-sources.js"
@@ -7979,7 +7979,7 @@
   "src/ui/pickSwipe.js"
  ],
  "La sélection de la semaine": [
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "La taille de cette saison est introuvable : le téléchargement n’est pas lancé.": [
   "src/ui/downloadBtn.js"
@@ -8801,7 +8801,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Les collections n’ont pas pu être chargées.": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/homeAdd.ts"
  ],
@@ -9564,7 +9564,7 @@
  "Ma bibliothèque": [
   "src/data/homeLayout.ts",
   "src/ui/library.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/socialProfile.js"
  ],
  "Ma box": [
@@ -9575,12 +9575,12 @@
  ],
  "Ma liste": [
   "src/ui/home.js",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/settings-appearance.js",
   "src/ui/topnav.ts"
  ],
  "Ma liste · Laststream": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Ma playlist": [
   "src/ui/tv.js",
@@ -9888,7 +9888,7 @@
  "Mes favoris": [
   "src/ui/kids.js",
   "src/ui/library.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/search.js",
   "src/ui/socialProfile.js"
  ],
@@ -10189,15 +10189,15 @@
   "src/ui/admin/system.ts",
   "src/ui/eveningCard.ts",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/settings-sources.js",
   "src/ui/settingsThemeEditor.ts"
  ],
  "Modifier la note": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Modifier la note sur {title}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Modifier la réaction à": [
   "src/player/notesView.ts"
@@ -10301,7 +10301,7 @@
   "src/ui/retro.js"
  ],
  "Mon ordre": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Mon profil": [
   "src/ui/socialSidebar.js"
@@ -10619,7 +10619,7 @@
  ],
  "Note": [
   "src/player/notesView.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/person.js"
  ],
  "Note d’ensemble": [
@@ -10632,17 +10632,17 @@
   "src/ui/rate.ts"
  ],
  "Note invalide : 1 à {TEXT_MAX} caractères, ou un seul emoji.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note masquée (Anti-spoiler) : tu n’as pas encore vu ce passage.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note minimale": [
   "src/ui/discover.ts",
   "src/ui/homeCreate.ts"
  ],
  "Note modifiée": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note possible une fois le titre vu, ou à moitié": [
   "src/ui/rate.ts"
@@ -10654,7 +10654,7 @@
   "src/ui/rate.ts"
  ],
  "Note supprimée": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note texte, {NOTE_MAX} caractères au plus": [
   "src/player/notesView.ts"
@@ -10676,7 +10676,7 @@
   "src/player/playbackSocial.ts"
  ],
  "Notes indisponibles.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Notifications": [
   "src/ui/socialProfile.js"
@@ -10763,14 +10763,14 @@
   "src/ui/services.ts"
  ],
  "Nouveautés et genres sur {title}": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Nouveautés jeunesse": [
   "src/data/kid.ts",
   "src/data/rows.ts"
  ],
  "Nouveautés par service": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Nouveautés sur Canal+": [
   "src/data/rows.ts"
@@ -10812,7 +10812,7 @@
   "src/ui/tiles.ts"
  ],
  "Nouvelle série": [
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/tiles.ts"
  ],
  "Nouvelles vidéos de tes chaînes": [
@@ -10942,7 +10942,7 @@
   "src/ui/addonCatalogPage.js"
  ],
  "Ordre gardé sur cet appareil : le compte n’a pas répondu.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Origine": [
   "src/player/sessionActions.ts",
@@ -11052,10 +11052,10 @@
   "src/ui/watchWith.ts"
  ],
  "Ouvrir {title} à {pos}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Ouvrir ›": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Où enregistrer": [
   "src/ui/downloads.js"
@@ -11123,7 +11123,7 @@
  ],
  "Parcourir": [
   "src/remote/phoneView.ts",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Parcourir le catalogue": [
   "src/ui/downloads.js"
@@ -11666,7 +11666,7 @@
   "src/ui/admin/users.js"
  ],
  "Plus anciens ajouts": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Plus aucun prélèvement. Tu peux changer d’avis jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
@@ -11675,7 +11675,7 @@
   "src/ui/cloud-promo.ts"
  ],
  "Plus courts d’abord": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Plus de mises à jour à surveiller, de sauvegardes à faire ou de ports à ouvrir. On s’occupe des serveurs, tu profites de tes séries.": [
   "src/ui/cloud-promo.ts"
@@ -11764,7 +11764,7 @@
   "src/data/homeLayout.ts"
  ],
  "Popularité": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Portugais": [
   "src/data/langPrefs.ts",
@@ -11945,7 +11945,7 @@
  "Prochainement": [
   "src/data/homeLayout.ts",
   "src/ui/fiche.js",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/tiles.ts"
  ],
  "Prochainement, le {upDate}": [
@@ -12642,10 +12642,10 @@
   "src/ui/tvPanels.ts"
  ],
  "Rechercher une collection": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Rechercher une collection, un studio, un acteur…": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Rechercher une discussion": [
   "src/ui/socialConvList.ts"
@@ -13028,7 +13028,7 @@
   "src/player/whoView.ts"
  ],
  "Reste appuyé sur OK pour déplacer une affiche, puis flèches et OK pour la poser.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Rester": [
   "src/ui/eveningActions.ts"
@@ -13097,7 +13097,7 @@
   "src/ui/household.js"
  ],
  "Retirer un titre une fois vu": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Retirer une invitation": [
   "src/ui/admin/account-drawer.js"
@@ -13215,7 +13215,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Rien de disponible maintenant dans ce filtre.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Rien de neuf pour le moment": [
   "src/ui/channels/streaming.ts"
@@ -13242,7 +13242,7 @@
   "src/ui/downloads.js"
  ],
  "Rien de vu pour l’instant. Les films et séries que tu marques comme vus, ou que tu termines, apparaissent ici, même hors de « Ma bibliothèque ».": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Rien d’autre pour le moment.": [
   "src/ui/shows.js"
@@ -13286,7 +13286,7 @@
   "src/ui/forum.js"
  ],
  "Rien à regarder plus tard pour l’instant. Sur une fiche, touche le bouton horloge ; sur une affiche, clic droit, appui long ou touche L.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Rien à rembobiner pour {period}": [
   "src/ui/retro.js"
@@ -13307,7 +13307,7 @@
   "src/ui/forum.js"
  ],
  "Rien à voir ici pour le moment.": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/hubs.js",
   "src/ui/registry.js"
  ],
@@ -13490,7 +13490,7 @@
  ],
  "Réalisateur": [
   "src/data/featured.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/person.js",
   "src/ui/stats.ts"
  ],
@@ -13528,14 +13528,14 @@
   "src/ui/profile-editor.js"
  ],
  "Récemment vus": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Récent": [
   "src/ui/person.js"
  ],
  "Récents": [
   "src/ui/avatar-studio.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/socialConvModel.ts"
  ],
  "Réduction indisponible ici": [
@@ -13576,7 +13576,7 @@
   "src/ui/forum.js",
   "src/ui/foyer-join.ts",
   "src/ui/friendLibrary.ts",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/home.js",
   "src/ui/household.js",
   "src/ui/infinite.ts",
@@ -13943,7 +13943,7 @@
   "src/ui/watched.ts"
  ],
  "Saison {n}": [
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/partyCreate.ts"
  ],
  "Saison {season_number}": [
@@ -14331,7 +14331,7 @@
  ],
  "Services de streaming": [
   "src/data/homeLayout.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/services.ts"
  ],
  "Services de streaming · Laststream": [
@@ -14527,7 +14527,7 @@
   "src/ui/socialCard.js"
  ],
  "Son historique n’est pas partagé.": [
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/socialCard.js"
  ],
  "Son indisponible : la source met trop de temps à répondre": [
@@ -14579,7 +14579,7 @@
  ],
  "Sorties de la semaine": [
   "src/data/homeLayout.ts",
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "Source": [
   "src/player/panels.ts",
@@ -14923,7 +14923,7 @@
   "src/ui/admin/system.ts",
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/settings.js",
   "src/ui/settingsThemeEditor.ts"
  ],
@@ -14934,7 +14934,7 @@
   "src/ui/profile-editor.js"
  ],
  "Supprimer cette note ?": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Supprimer cette réaction ?": [
   "src/player/notesView.ts"
@@ -14945,7 +14945,7 @@
   "src/ui/profile-editor.js"
  ],
  "Supprimer la note sur {title}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Supprimer le compte": [
   "src/ui/admin/account-drawer.js",
@@ -15149,7 +15149,7 @@
  ],
  "Sélection": [
   "src/ui/admin/users.js",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Sélection de la semaine": [
   "src/data/homeLayout.ts"
@@ -15214,15 +15214,15 @@
   "src/data/featured.ts",
   "src/data/rows.ts",
   "src/ui/admin/services.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/kids.js",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
   "src/ui/person.js",
   "src/ui/pick.ts",
@@ -15308,7 +15308,7 @@
   "src/data/imdbResolve.ts"
  ],
  "Ta bibliothèque est vide. Ajoute des films et séries depuis leur fiche (menu « … ») ou avec un clic droit / appui long sur une affiche.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Ta bibliothèque à toi": [
   "src/ui/foyer-join.ts"
@@ -15560,7 +15560,7 @@
   "src/ui/retro.js"
  ],
  "Tes films et séries Laststream": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Tes genres": [
   "src/ui/taste.js"
@@ -15651,7 +15651,7 @@
  ],
  "Thème": [
   "src/data/featured.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/settings-appearance.js"
  ],
  "Thème et couleur d’accent de l’application.": [
@@ -15688,7 +15688,7 @@
   "src/ui/forum.js"
  ],
  "Titre #": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Titre 80 caractères au plus, message 500 au plus.": [
   "src/ui/admin/system.ts"
@@ -15698,7 +15698,7 @@
  ],
  "Titre A→Z": [
   "src/ui/hidden.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Titre Z → A": [
   "src/ui/friendLibrary.ts"
@@ -15707,7 +15707,7 @@
   "src/ui/shareDialog.js"
  ],
  "Titre indisponible": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Titre non détaillé": [
   "src/ui/stats.ts"
@@ -16040,11 +16040,11 @@
   "src/player/sessionPlay.ts"
  ],
  "Tout": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
-  "src/ui/homeEditorial.js",
-  "src/ui/libraryPage.js",
+  "src/ui/homeEditorial.ts",
+  "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
   "src/ui/person.js",
   "src/ui/recs-ui.js",
@@ -16113,7 +16113,7 @@
   "src/ui/avatar-studio.js",
   "src/ui/channels/streaming.ts",
   "src/ui/channels/upcoming.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/home.js",
   "src/ui/homeScenes.ts",
   "src/ui/library.ts",
@@ -16140,7 +16140,7 @@
  ],
  "Toutes": [
   "src/data/tvChannelList.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/parties.ts",
   "src/ui/tv.js"
@@ -16159,7 +16159,7 @@
  ],
  "Toutes les collections": [
   "src/ui/avatar-studio.js",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Toutes les entrées du cache <strong>{prefix}</strong> seront supprimées par lots, en arrière-plan. Les prochaines requêtes seront plus lentes le temps de le reconstituer.": [
   "src/ui/admin-palette.ts",
@@ -16208,13 +16208,13 @@
  "Trier": [
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/person.js"
  ],
  "Trier par": [
   "src/sources/picker.ts",
   "src/ui/addonCatalogPage.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/model-combobox.ts"
  ],
@@ -16474,7 +16474,7 @@
   "src/ui/shareDialog.js"
  ],
  "Tu n’as posé aucune note pour l’instant.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Tu organises cette soirée": [
   "src/ui/eveningCard.ts"
@@ -16537,7 +16537,7 @@
   "src/player/markbar.ts"
  ],
  "Type de titre": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/pick.ts"
  ],
@@ -17188,7 +17188,7 @@
   "src/ui/ctxmenu.js"
  ],
  "Voir les {length}": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Voir ma bibliothèque": [
   "src/ui/migration.js"
@@ -17209,8 +17209,8 @@
   "src/ui/avatar-picker.ts",
   "src/ui/avatar-studio.js",
   "src/ui/eveningsPane.ts",
-  "src/ui/friendNotes.js",
-  "src/ui/homeEditorial.js"
+  "src/ui/friendNotes.ts",
+  "src/ui/homeEditorial.ts"
  ],
  "Voir plus d’émissions": [
   "src/ui/shows.js"
@@ -17291,7 +17291,7 @@
  ],
  "Vus": [
   "src/data/migration/types.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/migration.js"
  ],
  "Vérification du lien…": [
@@ -17734,7 +17734,7 @@
   "src/ui/libshare.ts"
  ],
  "disparaîtra de la timeline pour tes amis.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "dont {estShare} % estimé": [
   "src/ui/stats.ts"
@@ -18637,7 +18637,7 @@
  "{h} h {m}": [
   "src/data/retro.ts",
   "src/player/whoView.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/retro.js"
  ],
  "{h} h {m} min": [
@@ -18737,7 +18737,7 @@
   "src/player/whoView.ts",
   "src/ui/foyer-join.ts",
   "src/ui/household.js",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/retro.js",
   "src/ui/socialFmt.ts"
  ],
@@ -18878,7 +18878,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "{n} et plus": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "{n} fichier(s) non reconnu(s) : ils ne s’affichent sur aucune fiche.": [
   "src/ui/settings-media.js"
@@ -18887,7 +18887,7 @@
   "src/ui/retro.js"
  ],
  "{n} films vus": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "{n} genre exclu\u0005{n} genres exclus": [
   "src/ui/homeprefs.ts"
@@ -18999,7 +18999,7 @@
   "src/ui/pickSwipe.js"
  ],
  "{n} séries vues": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "{n} titre": [
   "src/ui/friendLibrary.ts"
@@ -19035,7 +19035,7 @@
   "src/ui/homeCreate.ts"
  ],
  "{n} titres vus": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "{n} titres, renouvelés chaque jour": [
   "src/ui/recs-ui.js"
@@ -19172,7 +19172,7 @@
  ],
  "{title} · Laststream": [
   "src/ui/addonCatalogPage.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/forum.js",
   "src/ui/hubs.js",
   "src/ui/publicTitle.ts",
@@ -19537,7 +19537,7 @@
   "src/ui/channels/ytWatch.ts",
   "src/ui/hubTabs.ts",
   "src/ui/library.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "À revoir": [
   "src/ui/words.js"
@@ -19647,7 +19647,7 @@
   "src/ui/settings-appearance.js"
  ],
  "Écris une note ({TEXT_MAX} caractères au maximum).": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Éditer mon profil": [
   "src/ui/socialProfile.js"
@@ -19774,7 +19774,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "à {pos}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "échec": [
   "src/player/failover.ts",

@@ -10,7 +10,7 @@ vi.mock('../src/ui/services', async (orig) => ({
   loadServices: async () => [{ slug: 'nf', name: 'Netflix', color: '#000', outline: false, ids: [8], logo: '' }],
 }));
 const grid = vi.hoisted(() => vi.fn((o: { onCount: (n: number, done: boolean) => void }) => { o.onCount(3, true); }));
-vi.mock('../src/ui/collections.js', async (orig) => ({ ...(await orig<typeof import('../src/ui/collections.js')>()), startFolderGrid: grid }));
+vi.mock('../src/ui/collections', async (orig) => ({ ...(await orig<typeof import('../src/ui/collections')>()), startFolderGrid: grid }));
 vi.mock('hls.js', () => ({ default: class { static isSupported = () => false; } }));
 
 beforeAll(() => {

@@ -18,12 +18,12 @@ export const state = {
   ficheName: '', // nom du titre affiché (tiroir « Sources »)
   model: /** @type {any} */ (null), // titre de la fiche ouverte (modèle de catalogue), null hors fiche
   kind: '', // page affichée dans la vue détail (library, fiche, calendar…), vide à l'accueil
-  libView: { type: 'all', sort: 'date' },
+  libView: /** @type {{ type: string, sort: string, avail?: boolean }} */ ({ type: 'all', sort: 'date' }),
   libMode: 'later', // onglet de « Ma liste » : « later » (À regarder plus tard), « library » (Ma bibliothèque) ou « watched » (Vus)
   scrolls: new Map(), curHash: '', popping: false, restoreY: null, pp: null,
   top10: new Map(), // clé -> rang dans le Top 10 du jour (serveur) : titres déjà affichés à l'accueil
   topBadge: new Map(), // clé -> rang dans les Top 10 serveur (semaine d'abord, puis jour) : badge des tuiles
-  upcoming: null,
+  upcoming: /** @type {any[] | null} */ (null), // rangée « Prochainement » (homeEditorial)
   seasonEps: /** @type {{ n: number, eps: import('./ficheSections').SeasonEp[] } | null} */ (null), // saison affichée dans la fiche
   svcIO: /** @type {IntersectionObserver | null} */ (null), // observateur des rangées de la page service
   svc: /** @type {{ sv: import('./services').StreamingService, type: string } | null} */ (null), // service affiché (page service) et type choisi
