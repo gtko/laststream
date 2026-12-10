@@ -11,7 +11,7 @@ import { getRegion } from '../data/prefs';
 import { certification, detailOf, pickLogo } from './catalog.js';
 import { IMG } from './constants.js';
 import { moreButtonHTML, removeButtonHTML } from './tileActions';
-import { scoreText } from './ratings.js';
+import { scoreText } from './ratings';
 import { countdown, dayDiff, fmtShort, todayStr } from './dates';
 import { getRemind } from './fiche.js';
 import { ICON } from './icons';

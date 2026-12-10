@@ -5,7 +5,7 @@ import { getTrailerAutoplay } from '../data/prefs';
 import { prefetchSources } from '../sources/load';
 import { isPlayerOpen, playBest } from '../player/sessionLoader';
 import { detailEl, modal } from './dom.js';
-import { watchPlayback } from './playback.js';
+import { watchPlayback } from './playback';
 import { postYT } from './preview.js';
 import { t } from '../i18n';
 

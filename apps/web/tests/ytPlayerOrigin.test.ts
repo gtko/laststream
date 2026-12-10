@@ -69,7 +69,7 @@ describe('messages entrants du lecteur YouTube : origine vérifiée', () => {
   });
 
   it('watchPlayback ignore un état de lecture d’une autre origine et accepte YT_ORIGIN', async () => {
-    const { watchPlayback } = await import('../src/ui/playback.js');
+    const { watchPlayback } = await import('../src/ui/playback');
     const { iframe } = fakeFrame();
     const onInfo = vi.fn();
     const off = watchPlayback(iframe, onInfo);
@@ -81,7 +81,7 @@ describe('messages entrants du lecteur YouTube : origine vérifiée', () => {
   });
 
   it('textFade n’estompe pas les textes sur une lecture d’une autre origine et accepte YT_ORIGIN', async () => {
-    const { textFade, FADE_AFTER_MS, QUIET_CLASS } = await import('../src/ui/playback.js');
+    const { textFade, FADE_AFTER_MS, QUIET_CLASS } = await import('../src/ui/playback');
     const { iframe } = fakeFrame();
     vi.useFakeTimers();
     const zone = document.createElement('div');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { centerLeft, episodeImage, focusEpisode } from '../src/ui/epFocus.js';
+import { centerLeft, episodeImage, focusEpisode } from '../src/ui/epFocus';
 import { episodesHtml } from '../src/player/panels';
 
 const ep = (n: number, air = '2020-01-0' + n) => ({ episode_number: n, air_date: air });

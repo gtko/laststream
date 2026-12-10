@@ -2,14 +2,14 @@
  * au focus clavier (Entrée / Espace) ou au toucher, sans décaler les boutons situés dessous. */
 
 import { t } from '../i18n';
-export function setupWhy(card) {
+export function setupWhy(card: HTMLElement | null) {
   if (!card || card.dataset.why) return;
   card.dataset.why = '1';
   const inner = document.createElement('div');
   inner.className = 'f-why-inner';
   while (card.firstChild) inner.appendChild(card.firstChild);
   card.appendChild(inner);
-  const text = inner.querySelector('.f-why-text');
+  const text = inner.querySelector('.f-why-text') as Element;
   const hint = document.createElement('span');
   hint.className = 'f-why-hint';
   hint.setAttribute('aria-hidden', 'true');

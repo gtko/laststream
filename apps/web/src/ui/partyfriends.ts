@@ -12,17 +12,17 @@ import { esc } from './util.js';
 import { t, intlLocale } from '../i18n';
 
 /** Amis déjà invités dans le salon affiché (pid). */
-export const invitedPids = new Set();
+export const invitedPids = new Set<string>();
 
 /** Amis (et profils du foyer) triés : en ligne d'abord. */
 export function sortedFriends() {
   const st = socialState();
-  const rank = { online: 0, away: 1, dnd: 2, offline: 3 };
+  const rank: Record<string, number> = { online: 0, away: 1, dnd: 2, offline: 3 };
   return [...st.friends, ...st.household].sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || a.handle.full.localeCompare(b.handle.full, intlLocale()));
 }
 
 /** Liste des amis à inviter (HTML) ; message si le social n'est pas disponible. `attr` : nom de l'attribut des boutons (sans « data- »). */
-export function friendsListHTML(attr) {
+export function friendsListHTML(attr: string) {
   if (isKidProfile() || !isServerMode()) return '<p class="pl-empty">' + t('Les invitations d’amis ne sont pas disponibles ici.') + '</p>';
   const friends = sortedFriends();
   if (!friends.length) return '<p class="pl-empty">' + t('Aucun ami pour l’instant. Ajoute-en depuis la barre des amis.') + '</p>';
@@ -46,7 +46,7 @@ export function friendPickerHTML() {
 }
 
 /** Invite l'ami `pid` dans le salon `roomId` (message dans la discussion directe et alerte en direct) ; vrai si l'invitation est partie. */
-export async function inviteInto(roomId, pid) {
+export async function inviteInto(roomId: string, pid: string) {
   const me = auth.profile ? auth.profile.id : '';
   try {
     await inviteFriendToParty(roomId, pid, me);

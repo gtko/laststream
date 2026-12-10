@@ -607,7 +607,7 @@
   "src/ui/admin/system.js"
  ],
  "Activer le mode élevé": [
-  "src/ui/admin/shell.js"
+  "src/ui/admin/shell.ts"
  ],
  "Activer le son": [
   "src/ui/fragments.js",
@@ -713,11 +713,11 @@
   "src/ui/migrationReport.ts"
  ],
  "Admin": [
-  "src/ui/admin/shell.js"
+  "src/ui/admin/shell.ts"
  ],
  "Administration": [
   "src/ui/admin/services.js",
-  "src/ui/admin/shell.js",
+  "src/ui/admin/shell.ts",
   "src/ui/settings.js",
   "src/ui/topnav.js"
  ],
@@ -1465,13 +1465,13 @@
   "src/ui/partylaunch.js"
  ],
  "Aucun ami pour l’instant : tu pourras partager le lien une fois le salon créé.": [
-  "src/ui/partyfriends.js"
+  "src/ui/partyfriends.ts"
  ],
  "Aucun ami pour l’instant.": [
   "src/ui/ensembleSide.js"
  ],
  "Aucun ami pour l’instant. Ajoute-en depuis la barre des amis.": [
-  "src/ui/partyfriends.js"
+  "src/ui/partyfriends.ts"
  ],
  "Aucun appel amont sur cette période.": [
   "src/ui/admin/platform.js"
@@ -2953,7 +2953,7 @@
   "src/ui/socialChat.js"
  ],
  "Cette personne n’est pas dans tes amis.": [
-  "src/ui/partyfriends.js"
+  "src/ui/partyfriends.ts"
  ],
  "Cette rangée n’a pas pu être chargée.": [
   "src/ui/fragments.js",
@@ -5613,7 +5613,7 @@
   "src/data/adminModel.ts",
   "src/ui/admin/users.js",
   "src/ui/friendRail.js",
-  "src/ui/partyfriends.js",
+  "src/ui/partyfriends.ts",
   "src/ui/socialConvThread.js",
   "src/ui/socialFmt.js",
   "src/ui/socialProfileModel.js",
@@ -6911,7 +6911,7 @@
  "Hors ligne": [
   "src/ui/downloadBtn.js",
   "src/ui/friendRail.js",
-  "src/ui/partyfriends.js",
+  "src/ui/partyfriends.ts",
   "src/ui/partylaunch.js",
   "src/ui/socialConvThread.js",
   "src/ui/socialFmt.js",
@@ -7516,7 +7516,7 @@
   "src/ui/partypanel.js"
  ],
  "Invitation impossible pour le moment.": [
-  "src/ui/partyfriends.js",
+  "src/ui/partyfriends.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js"
  ],
@@ -7568,7 +7568,7 @@
  ],
  "Inviter": [
   "src/ui/ensembleSide.js",
-  "src/ui/partyfriends.js",
+  "src/ui/partyfriends.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
   "src/ui/socialSidebar.js",
@@ -7592,7 +7592,7 @@
   "src/ui/household.js"
  ],
  "Inviter {f}": [
-  "src/ui/partyfriends.js",
+  "src/ui/partyfriends.ts",
   "src/ui/partylaunch.js"
  ],
  "Inviter {name}": [
@@ -7606,7 +7606,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Invité": [
-  "src/ui/partyfriends.js"
+  "src/ui/partyfriends.ts"
  ],
  "Invité par <strong>{inviter}</strong>": [
   "src/ui/auth-ui.js"
@@ -8140,7 +8140,7 @@
   "index.html"
  ],
  "Laststream : retour à l’accueil": [
-  "src/ui/admin/shell.js"
+  "src/ui/admin/shell.ts"
  ],
  "Laststream en ligne": [
   "src/ui/cloud-promo.js"
@@ -8741,7 +8741,7 @@
   "src/ui/socialProfile.js"
  ],
  "Les actions sensibles ne demandent pas ton mot de passe jusqu’à expiration": [
-  "src/ui/admin/shell.js"
+  "src/ui/admin/shell.ts"
  ],
  "Les active quand l’audio n’est pas dans la langue principale.": [
   "src/ui/settings.js"
@@ -8845,7 +8845,7 @@
   "src/ui/shows.js"
  ],
  "Les invitations d’amis ne sont pas disponibles ici.": [
-  "src/ui/partyfriends.js"
+  "src/ui/partyfriends.ts"
  ],
  "Les liens de partage sont valables 30 jours : demande à la personne de t’en envoyer un nouveau.": [
   "src/ui/publicTitle.js"
@@ -9271,7 +9271,7 @@
  "Lire la suite": [
   "src/ui/events.js",
   "src/ui/person.js",
-  "src/ui/why.js"
+  "src/ui/why.ts"
  ],
  "Lire le fichier": [
   "src/ui/migration.js"
@@ -10022,7 +10022,7 @@
   "src/ui/settings.js"
  ],
  "Metacritic": [
-  "src/ui/ratings.js"
+  "src/ui/ratings.ts"
  ],
  "Mets des chaînes en favori (étoile du guide TV) pour voir ici ce qui passe dessus.": [
   "src/ui/shows.js"
@@ -10171,7 +10171,7 @@
   "src/player/sessionActions.ts"
  ],
  "Mode élevé ·": [
-  "src/ui/admin/shell.js"
+  "src/ui/admin/shell.ts"
  ],
  "Moderne": [
   "src/player/picture.ts",
@@ -10623,7 +10623,7 @@
   "src/ui/person.js"
  ],
  "Note d’ensemble": [
-  "src/ui/ratings.js"
+  "src/ui/ratings.ts"
  ],
  "Note d’ensemble sur 10, moyenne de : {names}": [
   "src/ui/ficheScore.js"
@@ -12592,7 +12592,7 @@
   "src/ui/forum.js"
  ],
  "Rechercher dans l’administration": [
-  "src/ui/admin/shell.js"
+  "src/ui/admin/shell.ts"
  ],
  "Rechercher dans sa bibliothèque": [
   "src/ui/friendLibrary.js"
@@ -12607,7 +12607,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Rechercher un compte, un salon, une action…": [
-  "src/ui/admin/shell.js"
+  "src/ui/admin/shell.ts"
  ],
  "Rechercher un film ou une série": [
   "src/ui/shareDialog.js",
@@ -12758,7 +12758,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Regarde {title}": [
-  "src/ui/partyfriends.js",
+  "src/ui/partyfriends.ts",
   "src/ui/partylaunch.js",
   "src/ui/watchWith.js"
  ],
@@ -12845,7 +12845,7 @@
   "src/ui/partyjoin.js"
  ],
  "Rejoins d’abord le salon pour inviter.": [
-  "src/ui/partyfriends.js"
+  "src/ui/partyfriends.ts"
  ],
  "Rejoins un salon public et regarde en même temps que les autres.": [
   "src/ui/forum.js"
@@ -13022,7 +13022,7 @@
   "src/ui/admin/pilotage.js"
  ],
  "Ressaisir ton mot de passe pour les actions sensibles (10 min)": [
-  "src/ui/admin/shell.js"
+  "src/ui/admin/shell.ts"
  ],
  "Ressemblance {pct} %": [
   "src/player/whoView.ts"
@@ -13347,11 +13347,11 @@
   "src/ui/socialProfileModel.js"
  ],
  "Rotten Tomatoes, critiques": [
-  "src/ui/ratings.js"
+  "src/ui/ratings.ts"
  ],
  "Rotten Tomatoes, public": [
   "src/ui/ficheScore.js",
-  "src/ui/ratings.js"
+  "src/ui/ratings.ts"
  ],
  "Route": [
   "src/ui/admin/platform.js"
@@ -14237,7 +14237,7 @@
   "src/ui/ensemble.js"
  ],
  "Sections d’administration": [
-  "src/ui/admin/shell.js"
+  "src/ui/admin/shell.ts"
  ],
  "Segment": [
   "src/player/markbar.ts"
@@ -16296,7 +16296,7 @@
   "src/ui/auth-ui.js"
  ],
  "Trop d’invitations : réessaie dans un instant.": [
-  "src/ui/partyfriends.js"
+  "src/ui/partyfriends.ts"
  ],
  "Trop d’épisodes en attente de doublage : retires-en un depuis le Calendrier": [
   "src/ui/vfWatch.ts"
@@ -17299,7 +17299,7 @@
   "src/ui/foyer-join.js"
  ],
  "Vérification…": [
-  "src/ui/admin/shell.js",
+  "src/ui/admin/shell.ts",
   "src/ui/homeCreate.ts",
   "src/ui/settings-sources.js",
   "src/ui/subscribe-ui.js"

@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { infiniteList } from './infinite.js';
 import { followBtn } from './follows.js';
-import { setupWhy } from './why.js';
+import { setupWhy } from './why';
 import { isKidProfile } from '../data/auth';
 import { kidGenreOk } from '../data/kid';
 import { personWhy, tmdb } from '../data/lt';

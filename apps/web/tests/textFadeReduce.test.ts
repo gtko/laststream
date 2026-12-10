@@ -5,7 +5,7 @@ vi.mock('../src/ui/constants.js', () => ({ REDUCE: true, STILL: false }));
 
 describe('prefers-reduced-motion : pas de fondu des textes', () => {
   it('aucune classe posée, aucun abonnement à l’iframe', async () => {
-    const { textFade } = await import('../src/ui/playback.js');
+    const { textFade } = await import('../src/ui/playback');
     vi.useFakeTimers();
     const zone = document.createElement('div');
     const postMessage = vi.fn();
