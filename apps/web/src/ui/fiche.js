@@ -131,7 +131,7 @@ for (const ev of [SOURCE_PRESENCE_CHANGED, OWNED_CHANGED]) window.addEventListen
 
 /** Sources ajoutées ou retirées pendant que la fiche est ouverte : « Lecture » ou « Bande-annonce » suit. */
 /** @param {PrimaryModel | null} m */
-export function refreshPrimaryBtn(m) {
+function refreshPrimaryBtn(m) {
   if (!m || !detailEl || m.cinemaSince || isUnreleased(m)) return;
   const root = detailEl;
   const swap = (/** @type {string} */ sel, /** @type {string} */ html) => {
