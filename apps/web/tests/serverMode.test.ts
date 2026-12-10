@@ -104,6 +104,17 @@ describe('Android : serveur Laststream par défaut', () => {
     expect(getSettings()).toMatchObject({ base: PUBLIC_BASE, mode: 'public' });
   });
 
+  it('« Tester » lit l’adresse saisie et affiche la réponse du serveur', async () => {
+    stubFetch(() => down());
+    void ensureServerSetup();
+    await vi.waitFor(() => expect(document.querySelector('#srv-setup')).not.toBeNull());
+    (document.querySelector('#srv-setup input[name="base"]') as HTMLInputElement).value = NAS;
+    (document.querySelector('[data-srv-test]') as HTMLElement).click();
+    await vi.waitFor(() => expect((document.querySelector('#srv-setup input[name="base"]') as HTMLInputElement).value).toBe(NAS));
+    await vi.waitFor(() => expect(document.querySelector('#srv-msg')?.getAttribute('data-ok')).toBe('0'));
+    document.querySelector('#srv-setup')?.remove();
+  });
+
   it('une page HTML (fallback SPA) n’est pas lastAddon : écran de saisie', async () => {
     stubFetch(() => new Response('<!doctype html><html></html>', { status: 200 }));
     expect(await prepareServer()).toBe(false);

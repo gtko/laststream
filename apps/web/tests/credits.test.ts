@@ -95,8 +95,8 @@ describe('modale Crédits', () => {
   it('même source que le repli du sélecteur d’avatars (une seule fonction de rendu)', () => {
     mount().click();
     expect(dialog()!.querySelector('.cr-body')!.innerHTML).toContain(creditsHTML());
-    const picker = fs.readFileSync(path.resolve(__dirname, '../src/ui/avatar-picker.js'), 'utf8');
-    expect(picker).toContain("from './credits.js'");
+    const picker = fs.readFileSync(path.resolve(__dirname, '../src/ui/avatar-picker.ts'), 'utf8');
+    expect(picker).toContain("from './credits'");
     expect(picker).not.toContain('avatarCredits');
   });
 });
