@@ -20,7 +20,7 @@ import { loadServices } from './services';
 import { state } from './state.js';
 import { observeTiles, posterCard, tileCard, topCard } from './tiles';
 import { esc } from './util';
-import { addonCardHTML } from './addonCatalogPage.js';
+import { addonCardHTML } from './addonCatalogPage';
 import { addonHomeRows, resolveAddonRow } from './addonRows';
 import { t as tr } from '../i18n';
 

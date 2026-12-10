@@ -1244,10 +1244,10 @@
   "src/ui/libraryPage.ts"
  ],
  "Année (anciennes d’abord)": [
-  "src/ui/addonCatalogPage.js"
+  "src/ui/addonCatalogPage.ts"
  ],
  "Année (récentes d’abord)": [
-  "src/ui/addonCatalogPage.js"
+  "src/ui/addonCatalogPage.ts"
  ],
  "Années 1970": [
   "src/ui/discover.ts"
@@ -1654,7 +1654,7 @@
   "src/ui/forum.js"
  ],
  "Aucun titre": [
-  "src/ui/addonCatalogPage.js"
+  "src/ui/addonCatalogPage.ts"
  ],
  "Aucun titre dans ce filtre.": [
   "src/ui/libraryPage.ts"
@@ -2487,14 +2487,14 @@
  ],
  "Catalogue": [
   "src/data/adminModel.ts",
-  "src/ui/addonCatalogPage.js",
+  "src/ui/addonCatalogPage.ts",
   "src/ui/registry.js"
  ],
  "Catalogue TMDB": [
   "src/data/adminModel.ts"
  ],
  "Catalogue d’addon": [
-  "src/ui/addonCatalogPage.js"
+  "src/ui/addonCatalogPage.ts"
  ],
  "Catalogue et fiches": [
   "src/ui/admin/services.ts"
@@ -2543,13 +2543,13 @@
   "src/ui/invites.js"
  ],
  "Ce catalogue n’a pas pu être chargé.": [
-  "src/ui/addonCatalogPage.js"
+  "src/ui/addonCatalogPage.ts"
  ],
  "Ce catalogue n’est pas disponible sur ce profil.": [
-  "src/ui/addonCatalogPage.js"
+  "src/ui/addonCatalogPage.ts"
  ],
  "Ce catalogue n’est plus activé.": [
-  "src/ui/addonCatalogPage.js",
+  "src/ui/addonCatalogPage.ts",
   "src/ui/addonFiche.ts"
  ],
  "Ce compte est déjà dans la liste.": [
@@ -6670,7 +6670,7 @@
   "src/remote/phoneView.ts"
  ],
  "Genre": [
-  "src/ui/addonCatalogPage.js",
+  "src/ui/addonCatalogPage.ts",
   "src/ui/discover.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts"
@@ -10525,7 +10525,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Nom (A à Z)": [
-  "src/ui/addonCatalogPage.js"
+  "src/ui/addonCatalogPage.ts"
  ],
  "Nom : 3 à 32 caractères (a-z, 0-9, _ . -).": [
   "src/ui/referral-join.ts"
@@ -10939,7 +10939,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Ordre de l’addon": [
-  "src/ui/addonCatalogPage.js"
+  "src/ui/addonCatalogPage.ts"
  ],
  "Ordre gardé sur cet appareil : le compte n’a pas répondu.": [
   "src/ui/libraryPage.ts"
@@ -11039,7 +11039,7 @@
   "src/ui/partylaunch.ts"
  ],
  "Ouvrir les réglages": [
-  "src/ui/addonCatalogPage.js",
+  "src/ui/addonCatalogPage.ts",
   "src/ui/addonFiche.ts"
  ],
  "Ouvrir l’épisode": [
@@ -12579,14 +12579,14 @@
   "src/ui/search.js"
  ],
  "Rechercher": [
-  "src/ui/addonCatalogPage.js",
+  "src/ui/addonCatalogPage.ts",
   "src/ui/admin/users.ts",
   "src/ui/constants.js",
   "src/ui/home.js",
   "src/ui/topnav.ts"
  ],
  "Rechercher dans ce catalogue": [
-  "src/ui/addonCatalogPage.js"
+  "src/ui/addonCatalogPage.ts"
  ],
  "Rechercher dans le forum": [
   "src/ui/forum.js"
@@ -13564,7 +13564,7 @@
  "Réessayer": [
   "src/player/offlinePlay.ts",
   "src/player/sessionFailover.ts",
-  "src/ui/addonCatalogPage.js",
+  "src/ui/addonCatalogPage.ts",
   "src/ui/admin/account-drawer.ts",
   "src/ui/admin/common.ts",
   "src/ui/channels/moreVideos.ts",
@@ -13912,7 +13912,7 @@
   "src/ui/settings.js"
  ],
  "Saisis un titre pour lancer la recherche.": [
-  "src/ui/addonCatalogPage.js"
+  "src/ui/addonCatalogPage.ts"
  ],
  "Saison": [
   "src/player/panels.ts",
@@ -16004,7 +16004,7 @@
   "src/ui/pickDuel.ts"
  ],
  "Tous": [
-  "src/ui/addonCatalogPage.js",
+  "src/ui/addonCatalogPage.ts",
   "src/ui/admin/users.ts",
   "src/ui/discover.ts",
   "src/ui/homeCreate.ts"
@@ -16213,7 +16213,7 @@
  ],
  "Trier par": [
   "src/sources/picker.ts",
-  "src/ui/addonCatalogPage.js",
+  "src/ui/addonCatalogPage.ts",
   "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/model-combobox.ts"
@@ -19171,7 +19171,7 @@
   "src/ui/forum.js"
  ],
  "{title} · Laststream": [
-  "src/ui/addonCatalogPage.js",
+  "src/ui/addonCatalogPage.ts",
   "src/ui/collections.ts",
   "src/ui/forum.js",
   "src/ui/hubs.js",

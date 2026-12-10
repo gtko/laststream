@@ -9,18 +9,24 @@ import { infiniteList } from './infinite';
 import { fallbackHTML } from './typo';
 import { esc } from './util';
 import { t, intlLocale } from '../i18n';
+import type { Catalog } from '../data/addonCatalog';
+
+/** Titre d'addon affiché en carte. */
+type AddonItem = ReturnType<typeof addonItemOf>;
+/** Ordre de tri d'une carte de la grille. */
+type CardOrder = (a: HTMLElement, b: HTMLElement) => number;
 
 /** Pages lues au plus pour un catalogue (défilement infini). */
 const ADDON_PAGES_MAX = 100;
 
-const SORTS = [['default', t('Ordre de l’addon')], ['name', t('Nom (A à Z)')], ['year-desc', t('Année (récentes d’abord)')], ['year-asc', t('Année (anciennes d’abord)')]];
+const SORTS: Array<[string, string]> = [['default', t('Ordre de l’addon')], ['name', t('Nom (A à Z)')], ['year-desc', t('Année (récentes d’abord)')], ['year-asc', t('Année (anciennes d’abord)')]];
 
-const select = (id, label, options) =>
+const select = (id: string, label: string, options: Array<[string, string]>) =>
   '<label class="dc-field" for="' + id + '"><span>' + esc(label) + '</span><select id="' + id + '">' +
   options.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('') + '</select></label>';
 
 /** Carte d'un titre d'addon : lien vers sa fiche, avec les classes des cartes de l'accueil. `seq` garde l'ordre de l'addon. */
-export function addonCardHTML(it, seq = 0) {
+export function addonCardHTML(it: AddonItem, seq = 0) {
   rememberMetaPreview(it);
   const meta =[addonTypeLabel(it.type), it.year, it.genre].filter(Boolean).join(' · ');
   const label = [it.name, addonTypeLabel(it.type), it.year].filter(Boolean).join(', ');
@@ -34,7 +40,7 @@ export function addonCardHTML(it, seq = 0) {
     '<span class="card-meta" aria-hidden="true">' + esc(meta) + '</span></a>';
 }
 
-const notice = (msg, action = '') => '<div class="state" role="status"><p>' + esc(msg) + '</p>' + action + '</div>';
+const notice = (msg: string, action = '') => '<div class="state" role="status"><p>' + esc(msg) + '</p>' + action + '</div>';
 const RETRY = '<button type="button" class="btn btn-ghost" data-ad-retry>' + t('Réessayer') + '</button>';
 const SETTINGS = '<div class="f-actions"><a class="btn btn-ghost" href="#/settings" data-go>' + t('Ouvrir les réglages') + '</a></div>';
 
@@ -42,7 +48,7 @@ const SETTINGS = '<div class="f-actions"><a class="btn btn-ghost" href="#/settin
  * Affiche le catalogue `{ addonKey, type, catId }` dans `root`. Renvoie `{ destroy }` : à appeler quand la page est quittée
  * (arrête le défilement). Les chargements en cours s'arrêtent d'eux-mêmes quand la grille n'est plus dans la page.
  */
-export function showAddonCatalog(root, { addonKey, type, catId }) {
+export function showAddonCatalog(root: HTMLElement, { addonKey, type, catId }: { addonKey: string; type: string; catId: string }) {
   const entry = readAddonCatalogs()[addonKey];
   const cat = entry ? entry.catalogs.find((c) => c.type === type && c.id === catId) : undefined;
   const display = cat ? catalogDisplay(cat) : 'hidden';
@@ -50,12 +56,11 @@ export function showAddonCatalog(root, { addonKey, type, catId }) {
   document.title = t('{title} · Laststream', { title });
 
   if (isKidProfile()) {
-    root.innerHTML = topBar(false) + '<article class="svc-page ct-page" tabindex="-1"><div class="state" role="status"><p>' + t('Ce catalogue n’est pas disponible sur ce profil.') + '</p></div></article>';
+    root.innerHTML = topBar(false) + '<article class="svc-page ct-page" tabindex="-1"><div class="state" role="status"><p>' + t('Ce catalogue n’est pas disponible sur ce profil.') + '</p></div></article>'; // eslint-disable-line laststream/no-html-sink -- textes passés par esc() ou fixes
     return { destroy() {} };
   }
-  const available = !!entry && !!cat && display !== 'hidden';
-  if (!available) {
-    root.innerHTML = topBar(false) + '<article class="svc-page ct-page" tabindex="-1">' + notice(t('Ce catalogue n’est plus activé.'), SETTINGS) + '</article>';
+  if (!entry || !cat || display === 'hidden') {
+    root.innerHTML = topBar(false) + '<article class="svc-page ct-page" tabindex="-1">' + notice(t('Ce catalogue n’est plus activé.'), SETTINGS) + '</article>'; // eslint-disable-line laststream/no-html-sink -- textes passés par esc() ou fixes
     return { destroy() {} };
   }
 
@@ -70,11 +75,11 @@ export function showAddonCatalog(root, { addonKey, type, catId }) {
       '<button type="submit" class="btn btn-ghost">' + t('Rechercher') + '</button></form>'
     : '';
   const genreHTML = !searchOnly && genreOptions
-    ? select('ad-genre', t('Genre'), (genreExtra.isRequired ? [] : [['', t('Tous')]]).concat(genreOptions.map((g) => [g, g])))
+    ? select('ad-genre', t('Genre'), ((genreExtra as Catalog['extra'][number]).isRequired ? [] : [['', t('Tous')] as [string, string]]).concat(genreOptions.map((g): [string, string] => [g, g])))
     : '';
   const sortHTML = searchOnly ? '' : select('ad-sort', t('Trier par'), SORTS);
 
-  root.innerHTML = topBar(false) +
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes passés par esc() ou fixes
     '<article class="svc-page ct-page" aria-labelledby="svc-title">' +
     '<header class="svc-head svc-head-plain"><div class="svc-head-t"><p class="svc-eyebrow">' + t('Catalogue d’addon') + '</p>' +
     '<h1 class="svc-title" id="svc-title" tabindex="-1">' + esc(title) + '</h1></div></header>' +
@@ -82,17 +87,17 @@ export function showAddonCatalog(root, { addonKey, type, catId }) {
     '<p class="cf-count" id="ad-count" role="status" aria-live="polite"></p>' +
     '<div id="ad-status"></div>' +
     '<div class="lib-grid dc-grid" id="ad-grid" data-nav></div></article>';
-  const h1 = root.querySelector('#svc-title');
+  const h1 = root.querySelector<HTMLElement>('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
-  const grid = root.querySelector('#ad-grid');
-  const countEl = root.querySelector('#ad-count');
-  const status = root.querySelector('#ad-status');
+  const grid = root.querySelector('#ad-grid') as HTMLElement;
+  const countEl = root.querySelector('#ad-count') as HTMLElement;
+  const status = root.querySelector('#ad-status') as HTMLElement;
   const form = root.querySelector('#ad-search');
-  const qInput = root.querySelector('#ad-q');
-  const genreSel = root.querySelector('#ad-genre');
-  const sortSel = root.querySelector('#ad-sort');
+  const qInput = root.querySelector<HTMLInputElement>('#ad-q');
+  const genreSel = root.querySelector<HTMLSelectElement>('#ad-genre');
+  const sortSel = root.querySelector<HTMLSelectElement>('#ad-sort');
 
-  let list = null;
+  let list: ReturnType<typeof infiniteList> | null = null;
   let token = 0;
 
   const updateCount = () => {
@@ -103,11 +108,11 @@ export function showAddonCatalog(root, { addonKey, type, catId }) {
   /** Tri local : ne porte que sur les titres déjà chargés (réappliqué après chaque page). */
   const sortGrid = () => {
     const mode = sortSel ? sortSel.value : 'default';
-    const cards = Array.from(grid.children).filter((el) => el.hasAttribute('data-seq'));
-    const yr = (el) => Number(el.dataset.sortYear) || 0;
-    const orders = {
+    const cards = (Array.from(grid.children) as HTMLElement[]).filter((el) => el.hasAttribute('data-seq'));
+    const yr = (el: HTMLElement) => Number(el.dataset.sortYear) || 0;
+    const orders: Record<string, CardOrder> = {
       default: (a, b) => Number(a.dataset.seq) - Number(b.dataset.seq),
-      name: (a, b) => a.dataset.sortName.localeCompare(b.dataset.sortName, intlLocale()),
+      name: (a, b) => (a.dataset.sortName as string).localeCompare(b.dataset.sortName as string, intlLocale()),
       'year-desc': (a, b) => yr(b) - yr(a),
       'year-asc': (a, b) => (yr(a) || 9999) - (yr(b) || 9999),
     };
@@ -130,12 +135,12 @@ export function showAddonCatalog(root, { addonKey, type, catId }) {
       return;
     }
     const base = { genre: genreSel ? genreSel.value : undefined, search: q || undefined };
-    const seen = new Set();
+    const seen = new Set<string>();
     let step = 0;
     let seq = 0;
-    let firstError = null;
+    let firstError: string | null = null;
 
-    const load = async (page) => {
+    const load = async (page: number) => {
       if (!alive()) return { html: '', done: true };
       const res = await fetchCatalogPage(entry, cat, { ...base, skip: step * (page - 1) });
       if (!alive()) return { html: '', done: true };
@@ -161,14 +166,14 @@ export function showAddonCatalog(root, { addonKey, type, catId }) {
     list.ready.then(() => {
       if (!alive()) return;
       if (firstError) {
-        list.destroy();
-        status.innerHTML = notice(t('Ce catalogue n’a pas pu être chargé.'), RETRY);
+        (list as NonNullable<typeof list>).destroy();
+        status.innerHTML = notice(t('Ce catalogue n’a pas pu être chargé.'), RETRY); // eslint-disable-line laststream/no-html-sink -- textes passés par esc() ou fixes
         const retry = status.querySelector('[data-ad-retry]');
         if (retry) retry.addEventListener('click', start);
         return;
       }
       if (!grid.querySelector('.card')) {
-        list.destroy();
+        (list as NonNullable<typeof list>).destroy();
         status.innerHTML = '<p class="row-msg">' + t('Aucun titre') + '</p>';
       }
     });
