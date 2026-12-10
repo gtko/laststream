@@ -13,6 +13,7 @@ import { metaHTML, ratingList, summaryChip } from './ratings';
 import { summarize } from '../data/ratingSummary';
 import { vibe } from '../data/lt';
 import { trailersAllowed } from '../player/playerState';
+import { canPlayTitle } from '../mediaServers/owned';
 import { state } from './state.js';
 import { esc, fmtNum } from './util';
 import { intentTimer } from './intent';
@@ -23,7 +24,7 @@ import type { Json } from '../data/lt';
 /** Titre de la mise en avant (élément de catalogue). */
 type HeroItem = Json;
 /** État du carrousel. */
-interface HeroState { el: HTMLElement | null; items: HeroItem[]; i: number; timer: ReturnType<typeof setTimeout> | null; hover: boolean; focus: boolean }
+interface HeroState { el: HTMLElement | null; items: HeroItem[]; i: number; label: (it: HeroItem) => string; timer: ReturnType<typeof setTimeout> | null; hover: boolean; focus: boolean }
 
 export const HERO_MS = 10000;
 export const HERO_MAX = 8;
@@ -57,7 +58,10 @@ export function heroContentHTML(it: HeroItem, eyebrow?: string) {
         '<img src="' + esc(l.logo) + '" alt="' + esc(l.name) + '" title="' + esc(l.name) + '" width="32" height="32">').join('') + '</div>' : '') +
     '<p class="clamp-3 hero-desc">' + esc(overview) + '</p>' +
     heroSocialHTML(it) +
-    '<div class="hero-actions">' + playBtn(it) + heroEveningHTML(it) + trailerBtn(it, d).replace('btn btn-primary', 'btn btn-ghost') + infoBtn(it) + '</div>';
+    // Rien pour le lire (aucune source, ou absent de mes serveurs) : la bande-annonce devient l'action principale.
+    '<div class="hero-actions">' + (canPlayTitle(it.key)
+      ? playBtn(it) + heroEveningHTML(it) + trailerBtn(it, d).replace('btn btn-primary', 'btn btn-ghost')
+      : trailerBtn(it, d) + heroEveningHTML(it)) + infoBtn(it) + '</div>';
 }
 
 const rankLabel = (it: HeroItem) => (it.heroRank ? tr('Tendance n°') + it.heroRank + (it.heroKind ? ' · ' + it.heroKind : ' ' + tr('cette semaine')) : tr('Tendance cette semaine'));
@@ -76,13 +80,17 @@ export function heroA(it: HeroItem, eyebrow?: string) {
   return '<section class="hero" aria-label="' + tr('À la une') + '">' + slideHTML(it, eyebrow, true, true) + '</section>';
 }
 
-/** Carrousel des tendances ; un seul titre se comporte comme une mise en avant simple. */
-export function heroCarousel(items: HeroItem[] | null | undefined) {
+/** Badge des diapositives : `eyebrow` fixe (profil enfant) ou rang dans les tendances. */
+const labelOf = (eyebrow?: string) => (eyebrow ? () => eyebrow : rankLabel);
+
+/** Carrousel des tendances (ou des titres choisis pour un enfant, badge `eyebrow`) ; un seul titre se comporte comme une mise en avant simple. */
+export function heroCarousel(items: HeroItem[] | null | undefined, eyebrow?: string) {
   if (!items || !items.length) return heroEmpty();
-  if (items.length === 1) return heroA(items[0], rankLabel(items[0]));
+  const label = labelOf(eyebrow);
+  if (items.length === 1) return heroA(items[0], label(items[0]));
   const n = items.length;
   return '<section class="hero hero-carousel" aria-roledescription="carrousel" aria-label="' + tr('À la une') + '" tabindex="0" data-hero>' +
-    items.map((it, i: number) => slideHTML(it, rankLabel(it), i === 0, i === 0)).join('') +
+    items.map((it, i: number) => slideHTML(it, label(it), i === 0, i === 0)).join('') +
     '<button type="button" class="hero-arrow prev" data-hero-step="-1" tabindex="-1" aria-label="' + tr('Titre précédent') + '">' + ICON.back + '</button>' +
     '<button type="button" class="hero-arrow next" data-hero-step="1" tabindex="-1" aria-label="' + tr('Titre suivant') + '">' + ICON.chev + '</button>' +
     '<div class="hero-dots" role="group" aria-label="' + tr('Choisir un titre') + '">' +
@@ -91,7 +99,7 @@ export function heroCarousel(items: HeroItem[] | null | undefined) {
 }
 
 // ---------- Comportement ----------
-const hero: HeroState = { el: null, items: [], i: 0, timer: null, hover: false, focus: false };
+const hero: HeroState = { el: null, items: [], i: 0, label: rankLabel, timer: null, hover: false, focus: false };
 
 const slides = () => (hero.el ? Array.from(hero.el.querySelectorAll('.hero-slide')) : []);
 
@@ -216,7 +224,7 @@ export function refreshSlide(key: string) {
   const it = hero.items.find((x) => x.key === key);
   if (!s || !it) return;
   if (detailOf(it).released === false) { dropSlide(key); return; }
-  (s.querySelector('.hero-content') as HTMLElement).innerHTML = heroContentHTML(it, rankLabel(it)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+  (s.querySelector('.hero-content') as HTMLElement).innerHTML = heroContentHTML(it, hero.label(it)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
 }
 
 /** Le lecteur plein écran se ferme : la minuterie du carrousel reprend. */
@@ -234,12 +242,12 @@ export function stopHero() {
   root = null;
 }
 
-/** À appeler après chaque rendu de l'accueil. */
-export function initHero(items: HeroItem[]) {
+/** À appeler après chaque rendu de l'accueil (même `eyebrow` que heroCarousel). */
+export function initHero(items: HeroItem[], eyebrow?: string) {
   stopHero();
   const el = document.querySelector<HTMLElement>('#app [data-hero]');
   if (!el) { prepareSingle(items && items[0]); return; } // titre unique : mise en avant simple, sans carrousel
-  Object.assign(hero, { el, items, i: 0, hover: false, focus: false });
+  Object.assign(hero, { el, items, i: 0, label: labelOf(eyebrow), hover: false, focus: false });
   root = el;
   items.slice(0, 2).forEach((it: HeroItem) => { if (detailOf(it).released === false) dropSlide(it.key); });
   items.slice(2).forEach((it: HeroItem) => getDetail(it).then((d: Json) => { if (d) refreshSlide(it.key); }));

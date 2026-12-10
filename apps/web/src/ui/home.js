@@ -5,8 +5,8 @@ import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from '.
 import { renderFollowRow } from './calendar';
 import { starsText } from './rate';
 import { RECS_COUNT, HOME_ROW_COUNT, compactItems, excludeList, rawOf, readRecs, saveRecs, todayLocal } from '../data/recs';
-import { HERO_MAX, heroCarousel, initHero, prepareSingle, stopHero } from './hero';
-import { loadKidsHome, viewKids } from './kids';
+import { HERO_MAX, heroCarousel, initHero, stopHero } from './hero';
+import { kidHeroLabel, loadKidsHome, viewKids } from './kids';
 import { startRegistry, stopRegistry } from './registry.js';
 import { canAdmin, isKidProfile, isServerMode, refreshRemote } from '../data/auth';
 import { isConfigured, subscribe } from '../data/config';
@@ -68,7 +68,7 @@ async function visibleMore(first, path, want, ok = () => true) {
 
 /** Données de l'accueil filtrées au moment du rendu (un titre vu ou masqué depuis le chargement disparaît). */
 function visibleHome(d) {
-  if (d.kids) return { ...d, hero: d.hero ? (keepVisible([d.hero])[0] ?? null) : null };
+  if (d.kids) return { ...d, heroes: keepVisible(d.heroes || []) };
   const rowOf = (list) => (list == null ? list : keepVisible(list)); // null = rangée non chargée : on le garde
   return { ...d, heroes: keepVisible(d.heroes), rows: { ...d.rows, start: rowOf(d.rows.start), top: rowOf(d.rows.top) } };
 }
@@ -369,10 +369,10 @@ export function renderHome() {
   setupPreviews();
   if (!state.data.kids) { mountRail(); mountHomeSocial(); syncContinueSocial(true); watchHeroSocial(() => (state.data && state.data.heroes) || []); } // social : rail d'amis et ligne du héros
   if (state.data.kids) {
-    prepareSingle(d.hero); // mise en avant simple (profil enfant) : détail à l'affichage, notes MDBList au survol
+    initHero(d.heroes, kidHeroLabel()); // carrousel des titres choisis pour l'enfant (un seul titre : mise en avant simple)
     renderLibrary();
     renderLater();
-    startRegistry({ seen: d.hero ? [d.hero.key] : [] });
+    startRegistry({ seen: d.heroes.map((/** @type {{ key: string }} */ x) => x.key) });
   } else {
     initHero(d.heroes);
     // Services de streaming puis Ma bibliothèque terminent la page, une fois les rangées chargées.

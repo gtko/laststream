@@ -280,3 +280,11 @@
 .dl-season.is-done, .dl-season.is-done:disabled { color: var(--ok); opacity: 1; cursor: default; }
 .dl-season-sum { font-size: 18px; font-weight: 700; color: var(--text); }
 
+
+/* Titre que rien ne peut lire (aucune source, ou absent de mes serveurs) : la bande-annonce remplace « Lecture »
+   et aucun bouton de téléchargement ne s'affiche (mediaServers/owned.ts). */
+.fiche.is-unplayable .dl-wrap, .fiche.is-unplayable .dl-ep, .fiche.is-unplayable .dl-season-wrap { display: none !important; }
+@media (max-width: 640px) {
+  .fiche.is-unplayable .f-actions > .btn-pill { grid-column: 1; }
+  .fiche.is-unplayable .f-actions > .f-more { height: 52px; }
+}

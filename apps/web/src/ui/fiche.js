@@ -29,6 +29,9 @@ import { observeTiles, posterCard } from './tiles';
 import { tv } from './tv.js';
 import { esc, fmtDate, fmtMin, store } from './util';
 import { t as tr, tn, intlLocale } from '../i18n';
+import { SOURCE_PRESENCE_CHANGED } from '../mediaServers/presence';
+import { canPlayTitle, OWNED_CHANGED } from '../mediaServers/owned';
+import { checkCinemaSources } from './cinemaSources';
 
 let ficheIO = null;
 // ---------- Fiche : rendu ----------
@@ -97,11 +100,53 @@ function remindBtn(m, cls, extra) {
   return '<button type="button" class="' + cls + '" data-remind aria-pressed="' + on + '"' + (extra || '') + '>' + (on ? ICON.check : ICON.bell) +
     '<span class="f-play-label">' + (on ? tr('Rappel activé') : tr('Me rappeler')) + '</span></button>';
 }
+/** @typedef {{ key: string, name: string, imdbId?: string, trailer?: string, trailerVO?: boolean, cinemaSince?: string }} PrimaryModel */
+/** Sans source qui l'ait (aucune source, ou titre absent de mes serveurs), rien ne serait lu : la bande-annonce prend la place de « Lecture » (désactivée s'il n'y en a pas). */
+/** @param {PrimaryModel} m @param {string} cls @param {string} [extra] */
+function trailerPrimary(m, cls, extra) {
+  const label = '<span>' + tr('Bande-annonce') + '</span>';
+  return m.trailer
+    ? '<button type="button" class="' + cls + '" data-ftrailer data-vid="' + esc(m.trailer) + '"' + (m.trailerVO ? ' data-vo="1"' : '') +
+      ' data-vtitle="' + esc(tr('Bande-annonce : {name}', { name: m.name })) + '"' + (extra || '') + '>' + ICON.play + label + '</button>'
+    : '<button type="button" class="' + cls + '" data-ftrailer disabled title="' + tr('Bande-annonce indisponible') + '"' + (extra || '') + '>' + ICON.play + label + '</button>';
+}
+const playable = (/** @type {PrimaryModel} */ m) => canPlayTitle(m.key, m.imdbId);
+/** @param {PrimaryModel} m @param {string} cls @param {string} [extra] */
+function playOrTrailer(m, cls, extra) {
+  return playable(m)
+    ? '<button type="button" class="' + cls + '" data-play' + (extra || '') + '>' + ICON.play + '<span class="f-play-label">' + esc(playText(m)) + '</span></button>'
+    : trailerPrimary(m, cls, extra);
+}
+/** @param {PrimaryModel} m */
 function primaryBtn(m) {
   if (m.cinemaSince) return followBtn(m.key, 'btn btn-primary btn-pill is-cinema', '', tr('Me prévenir'));
-  return isUnreleased(m)
-    ? remindBtn(m, 'btn btn-primary btn-pill')
-    : '<button type="button" class="btn btn-primary btn-pill" data-play>' + ICON.play + '<span class="f-play-label">' + esc(playText(m)) + '</span></button>';
+  return isUnreleased(m) ? remindBtn(m, 'btn btn-primary btn-pill') : playOrTrailer(m, 'btn btn-primary btn-pill');
+}
+/** @param {PrimaryModel} m */
+function stickyBtn(m) {
+  if (m.cinemaSince) return followBtn(m.key, 'btn btn-primary', ' tabindex="-1"', tr('Me prévenir'));
+  return isUnreleased(m) ? remindBtn(m, 'btn btn-primary', ' tabindex="-1"') : playOrTrailer(m, 'btn btn-primary', ' tabindex="-1"');
+}
+
+for (const ev of [SOURCE_PRESENCE_CHANGED, OWNED_CHANGED]) window.addEventListener(ev, () => refreshPrimaryBtn(state.model));
+
+/** Sources ajoutées ou retirées pendant que la fiche est ouverte : « Lecture » ou « Bande-annonce » suit. */
+/** @param {PrimaryModel | null} m */
+function refreshPrimaryBtn(m) {
+  if (!m || !detailEl || m.cinemaSince || isUnreleased(m)) return;
+  const root = detailEl;
+  const swap = (/** @type {string} */ sel, /** @type {string} */ html) => {
+    const el = root.querySelector(sel);
+    if (!el) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- playOrTrailer : textes passés par esc()
+    const next = tmp.firstElementChild;
+    if (next && el.outerHTML !== next.outerHTML) { if (el instanceof HTMLElement && next instanceof HTMLElement && el.tabIndex === 0) next.tabIndex = 0; el.replaceWith(next); }
+  };
+  const art = root.querySelector('article.fiche');
+  if (art) art.classList.toggle('is-unplayable', !playable(m)); // CSS : boutons « Télécharger » masqués
+  swap('#f-actions > [data-play], #f-actions > [data-ftrailer]', primaryBtn(m));
+  swap('#f-sticky > [data-play], #f-sticky > [data-ftrailer]', stickyBtn(m));
 }
 
 /** Sous l'action principale : avancement de la reprise (film entamé, ou épisode à suivre entamé). */
@@ -243,11 +288,11 @@ function ficheHTML(m) {
   panels.push(fsec('infos', tr('Infos'), infosHTML(m)));
 
   return topBar(true) +
-    '<article class="fiche" aria-labelledby="f-title" data-key="' + esc(m.key) + '">' + ficheHeroShell(m, null) +
+    '<article class="fiche' + (soon || playable(m) ? '' : ' is-unplayable') + '" aria-labelledby="f-title" data-key="' + esc(m.key) + '">' + ficheHeroShell(m, null) +
     '<section class="f-first" aria-label="' + tr('Présentation') + '">' + info + '</section>' +
     '<div class="f-panels">' + panels.join('') + '</div></article>' +
     '<div class="f-sticky" id="f-sticky" aria-hidden="true"><span class="f-sticky-title">' + esc(m.name) + '</span>' +
-    (m.cinemaSince ? followBtn(m.key, 'btn btn-primary', ' tabindex="-1"', tr('Me prévenir')) : isUnreleased(m) ? remindBtn(m, 'btn btn-primary', ' tabindex="-1"') : '<button type="button" class="btn btn-primary" data-play tabindex="-1">' + ICON.play + '<span class="f-play-label">' + esc(playText(m)) + '</span></button>') + '</div>';
+    stickyBtn(m) + '</div>';
 }
 
 function infosHTML(m) {
@@ -333,7 +378,7 @@ function ficheRequest(m) {
 
 /** Enchaînement bande-annonce → lecture : seulement pour un titre jouable (ni à venir, ni au cinéma) qui a une bande-annonce. */
 function trailerPlayFor(m, token) {
-  if (!m.trailer || isUnreleased(m) || m.cinemaSince || !autoPlayOn()) return null;
+  if (!m.trailer || isUnreleased(m) || m.cinemaSince || !autoPlayOn() || !canPlayTitle(m.key, m.imdbId)) return null;
   return createTrailerPlay({
     request: ficheRequest(m),
     opener: detailEl.querySelector('[data-play]') || detailEl,
@@ -384,6 +429,7 @@ export async function showFiche(type, id, target = null) {
   applyRestore();
   setupSticky();
   heroVideoSetup(m, trailerPlayFor(m, token));
+  if (m.cinemaSince) void checkCinemaSources(m, detailEl, () => state.token === token && state.model === m);
   ficheQuietSetup(detailEl);
   fillRatings(m, token);
   fillProviders(m, token);

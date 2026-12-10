@@ -1,4 +1,5 @@
 /* Page #/settings : lastAddon (schéma, clés, addons Stremio), lecture, apparence, région. */
+import { rememberDecoded, rememberSources } from '../mediaServers/presence';
 import { applyTestResults, boardSummaryHTML, initSources, serializeSources, setSourcesAutosave, sourcesHTML } from './settings-sources.js';
 import { pruneCatalogsFor } from './addonCatalogSettings';
 import { decodeConfig, encodeConfig, testConfig } from '../data/configApi';
@@ -440,7 +441,7 @@ async function dropServerDebridKey(decoded, enc, base) {
     saveSettings({ base, config });
     pushConfig(config);
     clearCache();
-    ed.cfg = (await decodeConfig(config, base)) || clean;
+    ed.cfg = rememberDecoded(config, (await decodeConfig(config, base)) || clean);
   } catch (_) { /* repli : elle sera retirée au prochain enregistrement */ }
 }
 
@@ -457,6 +458,7 @@ async function loadConfig() {
     const decoded = enc ? await decodeConfig(enc, base) : null;
     if (token !== ed.token) return;
     ed.cfg = decoded || {};
+    if (decoded) rememberSources(enc, decoded.sources);
     if (decoded && decoded.debrid) await dropServerDebridKey(decoded, enc, base);
     initSources(ed.cfg.sources);
     ed.loaded = !!decoded;
@@ -615,7 +617,7 @@ async function save(form) {
     pushConfig(config);
     clearCache();
     pruneCatalogsFor(serializeSources());
-    ed.cfg = (await decodeConfig(config, base)) || ed.cfg;
+    ed.cfg = rememberDecoded(config, await decodeConfig(config, base)) || ed.cfg;
     initSources(ed.cfg.sources);
     ed.loaded = true;
     ed.error = '';
@@ -632,6 +634,7 @@ async function save(form) {
 function applyToggle(pref, on) {
   // Mises à jour de l'interface : réglages propres à l'appareil, jamais envoyés au compte.
   if (pref === 'uiupdate-notify') { setUiUpdateNotify(on); return; }
+  if (pref === 'owned-only') { void import('../mediaServers/owned').then((m) => m.setOwnedOnly(on)).catch(() => undefined); return; }
   if (pref === 'uiupdate-auto') { setUiUpdateAuto(on); return; }
   if (pref === 'push-recap') { void import('./settings-push').then((m) => m.togglePush(on)).catch(() => undefined); return; }
   if (pref === 'ambient') { try { localStorage.setItem('laststream.ambient', on ? '1' : '0'); } catch (_) { /* stockage indisponible */ } return; }

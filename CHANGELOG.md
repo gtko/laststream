@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.212 – 2026-12-10
+
+- Profil enfant : plusieurs films qui défilent dans la mise en avant (#299) — @gtko
+- Bande-annonce à la place de Lecture sans source, et « Seulement ce que je possède » (#296) — @gtko
+
 ## v1.0.211 – 2026-12-10
 
 - Page acteur en rangées : populaires, récents, films, séries (#297) — @gtko

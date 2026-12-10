@@ -6374,5 +6374,8 @@
  "Liens créés": "Created links",
  "Tu as déjà le maximum de {n} billets.": "You already have the maximum of {n} tickets.",
  "Tu as maintenant {n} billets, dans Réglages › Profil et compte.": "You now have {n} tickets, in Settings › Profile and account.",
- "Un lien prêt à envoyer, sans parrain et hors quota : il sert une fois et se révoque dans la liste ci-dessous. Ou ajoute des billets à ton compte, à personnaliser dans Réglages › Profil et compte.": "A link ready to send, with no referrer and outside any quota: it works once and can be revoked in the list below. Or add tickets to your account, to customize in Settings › Profile and account."
+ "Un lien prêt à envoyer, sans parrain et hors quota : il sert une fois et se révoque dans la liste ci-dessous. Ou ajoute des billets à ton compte, à personnaliser dans Réglages › Profil et compte.": "A link ready to send, with no referrer and outside any quota: it works once and can be revoked in the list below. Or add tickets to your account, to customize in Settings › Profile and account.",
+ "Seulement ce que je possède": "Only what I own",
+ "L’accueil ne montre que les films et séries présents dans ta médiathèque (Plex, Jellyfin, disque…).": "Home only shows the movies and shows in your media library (Plex, Jellyfin, disk…).",
+ "Une extension Stremio est active : tout le catalogue reste affiché. Sans extension, l’accueil ne montre que les films et séries de ta médiathèque (Plex, Jellyfin, disque…).": "A Stremio add-on is active: the whole catalog stays visible. Without add-ons, Home only shows the movies and shows in your media library (Plex, Jellyfin, disk…)."
 }
