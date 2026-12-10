@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.196 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 17 : catalog, tiles, socialConv, tvPanels (#275) — @gtko
+
 ## v1.0.195 – 2026-12-10
 
 - Typage strict : migration .ts de ui/, lot 16 (TV, mise en avant, système, chat invité) (#274) — @gtko
