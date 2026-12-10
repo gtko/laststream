@@ -8,7 +8,7 @@ import { topBar } from './fragments.js';
 import { pillsHTML } from './collections.js';
 import { state } from './state.js';
 import { esc } from './util.js';
-import { filters, profileId, sel } from './pickSel.js';
+import { filters, profileId, sel } from './pickSel';
 import { resetSwipe, showSwipe, teardownSwipe } from './pickSwipe.js';
 import { resetDuel, showDuel, teardownDuel } from './pickDuel.js';
 import { mountTonight, tonightNote } from './pickTonight';

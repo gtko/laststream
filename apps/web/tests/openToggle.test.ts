@@ -1,6 +1,6 @@
 // Boutons d'ouverture (ODY-217) : un second appui referme ce qu'ils ont ouvert, et l'état ouvert est exposé (aria-expanded).
 import { describe, expect, it } from 'vitest';
-import { setOpenState, toggleOpen } from '../src/ui/disclosure.js';
+import { setOpenState, toggleOpen } from '../src/ui/disclosure';
 import { MiniState } from '../src/player/mini';
 import { createPlayerUI } from '../src/player/ui';
 

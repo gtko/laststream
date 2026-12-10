@@ -62,7 +62,7 @@ import { joinRouteOf } from './party/join';
 import { parseFoyerToken } from './data/foyerLink';
 import './ui/events.js';
 import './ui/scrollbars.js';
-import './ui/focusRing.js';
+import './ui/focusRing';
 // Mouvement (onde au clic, apparitions, transitions) : chargé à part, sans attendre, hors du budget du démarrage.
 void import('./ui/motion.js').catch(() => undefined);
 import './ui/rows.js';
@@ -81,7 +81,7 @@ import { isPurgePending } from './downloads/settings';
 import { initShellUpdateBanner, initUiUpdateBanner, initUpdateBanner } from './ui/update-banner.js';
 import { installPreloadReload } from './ui/preloadReload.js';
 import { initBackdrop } from './player/backdrop';
-import { initTrailersGate } from './ui/trailersGate.js';
+import { initTrailersGate } from './ui/trailersGate';
 import { stripReloadParam } from './data/uiUpdate';
 import { initAnnouncementBanner } from './ui/announcement-banner.js';
 import { isDemo, setDemoFlags, startDemo } from './data/demo';

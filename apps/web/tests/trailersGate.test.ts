@@ -14,7 +14,7 @@ let stopPreview: typeof import('../src/ui/preview.js').stopPreview;
 let scheduleDwell: typeof import('../src/ui/preview.js').scheduleDwell;
 let heroVideoSetup: typeof import('../src/ui/heroVideo.js').heroVideoSetup;
 let heroVideoStop: typeof import('../src/ui/heroVideo.js').heroVideoStop;
-let initTrailersGate: typeof import('../src/ui/trailersGate.js').initTrailersGate;
+let initTrailersGate: typeof import('../src/ui/trailersGate').initTrailersGate;
 let state: { byKey: Map<string, unknown>; inDetail: boolean; preview: unknown; dwell: { timer: unknown } };
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
@@ -22,7 +22,7 @@ beforeAll(async () => {
   (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
   ({ startPreview, stopPreview, scheduleDwell } = await import('../src/ui/preview.js'));
   ({ heroVideoSetup, heroVideoStop } = await import('../src/ui/heroVideo.js'));
-  ({ initTrailersGate } = await import('../src/ui/trailersGate.js'));
+  ({ initTrailersGate } = await import('../src/ui/trailersGate'));
   ({ state } = await import('../src/ui/state.js') as unknown as { state: typeof state });
 });
 

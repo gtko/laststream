@@ -18,7 +18,7 @@ import { renderFilmography } from './person.js';
 import { openPlayer, playerKey } from './player.js';
 import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview.js';
 import { go, goBack, openItem, route } from './router.js';
-import { motionHooks } from './motionHooks.js';
+import { motionHooks } from './motionHooks';
 import { buildSvcRows } from './services.js';
 import { playFrom } from './sources-ui.js';
 import { openShareDialog } from './socialHooks.js';

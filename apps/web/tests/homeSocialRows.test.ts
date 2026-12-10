@@ -29,7 +29,7 @@ let rows: typeof import('../src/ui/homeSocialRows.js');
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  ({ homeSocialSlotHTML: slotHTML, mountHomeSocial: mount } = await import('../src/ui/homeSocialSlot.js'));
+  ({ homeSocialSlotHTML: slotHTML, mountHomeSocial: mount } = await import('../src/ui/homeSocialSlot'));
   rows = await import('../src/ui/homeSocialRows.js');
 });
 
