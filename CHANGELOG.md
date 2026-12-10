@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.201 – 2026-12-10
+
+- CI : libmpv Windows sans unzip, et secours pour Big Buck Bunny (#259) — @gtko
+
 ## v1.0.200 – 2026-12-10
 
 - refactor(web): migration TypeScript ui/ lot 34 (page invitée des watch parties) (#284) — @gtko
