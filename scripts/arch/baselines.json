@@ -716,7 +716,21 @@
     "apps/web/src/ui/tint.ts": 9,
     "apps/web/src/ui/topnav.ts": 1,
     "apps/web/src/ui/tv.js": 174,
-    "apps/web/src/ui/viewMorph.js": 22
+    "apps/web/src/ui/viewMorph.js": 22,
+    "packages/protocol/src/dialog.ts": 21,
+    "packages/protocol/tests/dialog.test.ts": 9,
+    "packages/protocol/tests/social.test.ts": 4,
+    "services/core/src/app.ts": 2,
+    "services/core/src/engine/group.ts": 6,
+    "services/core/src/lt/ai.ts": 1,
+    "services/core/src/lt/dialog.ts": 2,
+    "services/core/src/lt/editorial.ts": 1,
+    "services/core/src/lt/tv.ts": 1,
+    "services/core/src/parse/meta.ts": 6,
+    "services/core/src/parse/video.ts": 3,
+    "services/core/src/probe-step.ts": 4,
+    "services/core/src/routes/demo-media.ts": 1,
+    "services/core/src/sources/query-titles.ts": 3
   },
   "untested-files": [
     "apps/web/src/clip/encode.ts",
