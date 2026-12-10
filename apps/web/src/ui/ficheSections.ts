@@ -2,7 +2,7 @@
 import { seasonEpisodes } from './seasons';
 import { countdownText, isPlaceholderTitle, isSoonPlayable, playableBadge, soonBell, soonInnerHTML } from './soon';
 import { userStore } from '../data/userStore';
-import { refreshWatchedUI } from './watched.js';
+import { refreshWatchedUI } from './watched';
 import { api, tmdb, vibe } from '../data/lt';
 import { register, toItem } from './catalog';
 import { episodeImage, focusEpisode, hasResume, inProgressRef, scrollToCard } from './epFocus';

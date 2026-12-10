@@ -9,7 +9,7 @@ import { listParties } from '../data/socialApi';
 import { subscribe } from '../data/socialStore';
 import { userStore } from '../data/userStore';
 import { openEveningForm } from './eveningForm';
-import { friendRooms } from './homeSocialRows.js';
+import { friendRooms } from './homeSocialRows';
 import { hostFriend } from './parties.js';
 import { sortedFriends } from './partyfriends';
 import { openPartyDialog } from './partylaunch';

@@ -105,7 +105,7 @@ beforeAll(async () => {
   // Les modules touchent au DOM à l’import : on les charge après avoir posé la page.
   ({ userStore } = await import('../src/data/userStore'));
   ({ loadSeason: detailSeason } = await import('../src/ui/ficheSections'));
-  ({ refreshWatchedUI: refreshWatched } = await import('../src/ui/watched.js'));
+  ({ refreshWatchedUI: refreshWatched } = await import('../src/ui/watched'));
   ({ continueCardHTML } = await import('../src/ui/continue'));
   ({ posterCard } = await import('../src/ui/tiles'));
   ({ toItem } = await import('../src/ui/catalog'));

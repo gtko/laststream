@@ -98,7 +98,7 @@ describe('visibilité de la bibliothèque', () => {
 
 describe('bibliothèque d’un ami', () => {
   it('affiche ses titres visibles, « Ajouter à ma bibliothèque » et « Lire »', async () => {
-    const f = await import('../src/ui/friendLibrary.js');
+    const f = await import('../src/ui/friendLibrary');
     const { userStore } = await import('../src/data/userStore');
     routes = (c) => (c.path.startsWith('/user/social/friends/AMYPID/library') ? json({
       items: [
@@ -121,7 +121,7 @@ describe('bibliothèque d’un ami', () => {
   });
 
   it('ami inconnu ou non-ami : même erreur, rien n’est affiché', async () => {
-    const f = await import('../src/ui/friendLibrary.js');
+    const f = await import('../src/ui/friendLibrary');
     routes = (c) => (c.path.startsWith('/user/social/friends/GHOSTPID/library') ? json({ error: 'friend_not_found' }, 404) : undefined);
     detail().innerHTML = '';
     f.showFriendLibrary('GHOSTPID');

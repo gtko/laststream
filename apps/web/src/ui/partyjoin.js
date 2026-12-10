@@ -13,7 +13,7 @@ import { GuestRelaySession } from '../relay/session';
 import { avatarAttrs } from './avatar-art';
 import { detailEl } from './dom.js';
 import { createGuestChat } from './guestchat';
-import { createGuestControls } from './guestplayer.js';
+import { createGuestControls } from './guestplayer';
 import { createGuestSubs } from './guestsubs';
 import { esc } from './util';
 import { t as tr } from '../i18n';

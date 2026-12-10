@@ -83,7 +83,7 @@
   "src/ui/search.js"
  ],
  ", en cours": [
-  "src/ui/homeSocialRows.js",
+  "src/ui/homeSocialRows.ts",
   "src/ui/tv.js"
  ],
  ", en cours : {title}": [
@@ -190,7 +190,7 @@
  ],
  "1 nouvel épisode": [
   "src/ui/tiles.ts",
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "1 série vue": [
   "src/ui/libraryPage.js"
@@ -220,7 +220,7 @@
   "src/ui/settings.js"
  ],
  "12 caractères ou une phrase": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "12 derniers mois": [
   "src/ui/stats.js"
@@ -294,7 +294,7 @@
   "src/ui/feedback.js"
  ],
  "</i>En cours": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "</i>En direct": [
   "src/ui/parties.js"
@@ -303,13 +303,13 @@
   "src/ui/parties.js"
  ],
  "</i>En direct · {nb} spectateur": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "</i>Live": [
   "src/ui/admin/pilotage.ts"
  ],
  "</i>{host} regarde en ce moment": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "<b>Aucune source ne se lit correctement dans ce navigateur.</b>": [
   "src/sources/picker.ts"
@@ -354,7 +354,7 @@
   "src/ui/model-combobox.ts"
  ],
  "<strong>Aucun titre masqué</strong>": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "<strong>En cours</strong> {title} · {start} – {stop}": [
   "src/ui/player.js"
@@ -443,7 +443,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Accepte les conditions d’utilisation pour continuer.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Accepter": [
   "src/ui/socialSidebar.js"
@@ -469,7 +469,7 @@
   "src/ui/settings-ui.ts"
  ],
  "Accueil et recommandations": [
-  "src/ui/hidden.js",
+  "src/ui/hidden.ts",
   "src/ui/settings-ui.ts"
  ],
  "Accès": [
@@ -479,7 +479,7 @@
   "src/ui/deviceSave.ts"
  ],
  "Accès créé": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Accès inactif": [
   "src/ui/subscribe-ui.js"
@@ -550,7 +550,7 @@
  "Action impossible pour le moment.": [
   "src/ui/admin-palette.ts",
   "src/ui/forum.js",
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Action impossible sur toi-même.": [
   "src/party/protocol.ts"
@@ -588,7 +588,7 @@
   "src/ui/admin/users.js"
  ],
  "Actions sur la sélection": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Active": [
   "src/ui/admin/system.ts"
@@ -818,7 +818,7 @@
  ],
  "Afficher le mot de passe": [
   "src/ui/auth-ui.js",
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Afficher le synopsis complet": [
   "src/player/panels.ts"
@@ -833,7 +833,7 @@
   "index.html"
  ],
  "Afficher plus ({v})": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Afficher son activité": [
   "src/ui/socialCard.js"
@@ -878,7 +878,7 @@
   "src/ui/channels/streaming.ts",
   "src/ui/homeAdd.ts",
   "src/ui/settingsTv.ts",
-  "src/ui/sharedList.js",
+  "src/ui/sharedList.ts",
   "src/ui/socialCard.js"
  ],
  "Ajouter au carnet": [
@@ -892,11 +892,11 @@
   "src/ui/tvPanels.ts"
  ],
  "Ajouter des amis": [
-  "src/ui/sharedList.js",
+  "src/ui/sharedList.ts",
   "src/ui/watchWith.ts"
  ],
  "Ajouter des amis à la liste": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Ajouter des chaînes": [
   "src/ui/channels/homeRows.js",
@@ -944,7 +944,7 @@
   "src/ui/shareDialog.js"
  ],
  "Ajouter à ma bibliothèque": [
-  "src/ui/friendLibrary.js",
+  "src/ui/friendLibrary.ts",
   "src/ui/library.ts",
   "src/ui/socialCard.js"
  ],
@@ -976,7 +976,7 @@
   "src/ui/shareDialog.js"
  ],
  "Ajouté à ta bibliothèque": [
-  "src/ui/friendLibrary.js",
+  "src/ui/friendLibrary.ts",
   "src/ui/library.ts",
   "src/ui/socialCard.js"
  ],
@@ -996,7 +996,7 @@
   "src/ui/channels/cards.ts"
  ],
  "Ajoutés récemment": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Ajout…": [
   "src/karaoke/wordPopover.ts"
@@ -1016,7 +1016,7 @@
   "src/ui/parties.js"
  ],
  "Aller à la connexion": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Amber": [
   "src/data/theme.ts"
@@ -1190,7 +1190,7 @@
   "src/ui/feedback.js",
   "src/ui/forum.js",
   "src/ui/friendNotes.js",
-  "src/ui/hidden.js",
+  "src/ui/hidden.ts",
   "src/ui/homeRowMenu.ts",
   "src/ui/homeprefs.ts",
   "src/ui/migration.js",
@@ -1240,7 +1240,7 @@
   "src/ui/ficheModel.ts"
  ],
  "Année": [
-  "src/ui/hidden.js",
+  "src/ui/hidden.ts",
   "src/ui/libraryPage.js"
  ],
  "Année (anciennes d’abord)": [
@@ -1617,7 +1617,7 @@
   "src/ui/shareDialog.js"
  ],
  "Aucun résultat. Essaie un autre titre ou retire un filtre.": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Aucun salon actif.": [
   "src/ui/admin/community.ts"
@@ -1663,10 +1663,10 @@
   "src/ui/homeprefs.ts"
  ],
  "Aucun titre masqué ne correspond à ces filtres.": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Aucun titre pour l’instant. Ajoute-en depuis la fenêtre « Partager » d’une fiche.": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Aucun titre retenu pour l’instant.": [
   "src/ui/settings-langrules.ts"
@@ -1925,7 +1925,7 @@
   "src/player/panels.ts",
   "src/player/sessionActions.ts",
   "src/remote/phoneView.ts",
-  "src/ui/guestplayer.js",
+  "src/ui/guestplayer.ts",
   "src/ui/settings-ui.ts",
   "src/ui/tvControls.ts",
   "src/ui/tvPanels.ts"
@@ -2056,7 +2056,7 @@
  "Avancer de 10 s": [
   "src/player/ui.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Avancer de 10 secondes": [
   "src/remote/phoneView.ts",
@@ -2215,20 +2215,20 @@
   "src/ui/socialCard.js"
  ],
  "Bibliothèque de {name}": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Bibliothèque de {name} · Laststream": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Bibliothèque et positions de lecture.": [
   "src/ui/migration.js"
  ],
  "Bibliothèque indisponible.": [
-  "src/ui/friendLibrary.js",
+  "src/ui/friendLibrary.ts",
   "src/ui/socialCard.js"
  ],
  "Bibliothèque partagée": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Bibliothèque, vus et progression, lus depuis cet appareil.": [
   "src/ui/migration.js"
@@ -2252,11 +2252,11 @@
   "src/ui/downloads.js"
  ],
  "Bienvenue": [
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/referral-join.ts"
  ],
  "Bienvenue chez toi, {shown}": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Billet 1 sur {n}": [
   "src/ui/invites.js"
@@ -2592,16 +2592,16 @@
   "src/ui/socialChat.ts"
  ],
  "Ce lien a déjà servi": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Ce lien a expiré": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Ce lien a expiré : crée un nouveau lien pour inviter.": [
   "src/ui/household.js"
  ],
  "Ce lien a expiré.": [
-  "src/ui/publicTitle.js"
+  "src/ui/publicTitle.ts"
  ],
  "Ce lien a été remplacé : demande le nouveau lien à l’hôte.": [
   "src/party/join.ts"
@@ -2628,10 +2628,10 @@
   "src/ui/referral-join.ts"
  ],
  "Ce lien ne correspond à aucune invitation. Vérifie qu’il est complet, ou demande un nouveau lien à {who}.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Ce lien ne peut pas s’afficher pour le moment.": [
-  "src/ui/publicTitle.js"
+  "src/ui/publicTitle.ts"
  ],
  "Ce lien ne peut pas être envoyé au Chromecast.": [
   "src/player/castLogic.ts"
@@ -2649,7 +2649,7 @@
   "src/ui/shareModel.ts"
  ],
  "Ce lien n’existe pas ou n’est plus valide.": [
-  "src/ui/publicTitle.js"
+  "src/ui/publicTitle.ts"
  ],
  "Ce magnet n’est pas prêt chez ton débrideur : il n’est lu que s’il est déjà en cache.": [
   "src/mediaServers/directLink.ts"
@@ -2670,7 +2670,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Ce mot de passe est trop faible. Choisis-en un plus long.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Ce navigateur ne lit pas les fichiers {c}.": [
   "src/player/engine.ts"
@@ -2712,7 +2712,7 @@
   "src/ui/profile-editor.js"
  ],
  "Ce profil est déjà rattaché à un identifiant.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Ce profil n’a pas d’accès à retirer.": [
   "src/ui/household.js"
@@ -2739,7 +2739,7 @@
   "src/ui/socialProfile.js"
  ],
  "Ce que regardent tes amis": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Ce que tu as manqué": [
   "src/player/cinemaView.ts"
@@ -2850,7 +2850,7 @@
   "src/ui/admin/system.ts"
  ],
  "Ces titres ne sont plus proposés sur l’accueil. Sélectionne-les pour les réafficher en une fois, ou survole une affiche pour la réafficher seule.": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Cet addon ne déclare aucun catalogue affichable.": [
   "src/data/migration/addons.ts"
@@ -2878,13 +2878,13 @@
   "src/ui/auth-ui.js"
  ],
  "Cet identifiant est déjà pris. Choisis-en un autre.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Cet identifiant ne ressemble pas à « fournisseur/modèle » : vérifie-le sur openrouter.ai.": [
   "src/ui/model-combobox.ts"
  ],
  "Cet identifiant n’est pas valide : e-mail ou pseudo.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Cet écran a déjà 4 télécommandes. Déconnecte-en une depuis l’écran, puis scanne à nouveau.": [
   "src/remote/phone.ts"
@@ -2908,7 +2908,7 @@
   "src/ui/retro.js"
  ],
  "Cette bibliothèque n’est pas partagée avec toi.": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Cette collection n'est pas disponible pour le moment.": [
   "src/ui/avatar-studio.js"
@@ -2930,13 +2930,13 @@
   "src/data/eveningForm.ts"
  ],
  "Cette invitation a été retirée. Si c’est une erreur, demande un nouveau lien à {who}.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Cette invitation est liée à un autre pseudo : rejoins avec le pseudo d’origine.": [
   "src/party/join.ts"
  ],
  "Cette liste n’existe pas ou tu n’en fais plus partie.": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Cette note n’existe plus.": [
   "src/ui/friendNotes.js"
@@ -2945,8 +2945,8 @@
   "src/ui/addonConfig.ts"
  ],
  "Cette page n’est pas disponible sur un profil enfant.": [
-  "src/ui/friendLibrary.js",
-  "src/ui/sharedList.js"
+  "src/ui/friendLibrary.ts",
+  "src/ui/sharedList.ts"
  ],
  "Cette personne n’accepte pas cette demande.": [
   "src/ui/socialCard.js",
@@ -2978,7 +2978,7 @@
  ],
  "Cette soirée n’est plus disponible.": [
   "src/ui/heroSocial.ts",
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Cette soirée n’existe plus.": [
   "src/data/eveningForm.ts",
@@ -3130,10 +3130,10 @@
   "src/player/whoView.ts"
  ],
  "Chargement de la liste…": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Chargement de la recommandation…": [
-  "src/ui/publicTitle.js"
+  "src/ui/publicTitle.ts"
  ],
  "Chargement de tes chaînes…": [
   "src/ui/channels/page.js",
@@ -3207,7 +3207,7 @@
   "src/ui/ensembleSide.ts",
   "src/ui/eveningsPane.ts",
   "src/ui/forum.js",
-  "src/ui/friendLibrary.js",
+  "src/ui/friendLibrary.ts",
   "src/ui/friendNotes.js",
   "src/ui/model-combobox.ts",
   "src/ui/parties.js",
@@ -3496,7 +3496,7 @@
   "src/ui/calendarPage.js"
  ],
  "Choisis un mot de passe": [
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/referral-join.ts"
  ],
  "Choisis un niveau.": [
@@ -3509,7 +3509,7 @@
   "src/ui/partyjoin.js"
  ],
  "Choisis un titre, invite tes amis : tout le monde lit au même moment, avec sa propre source.": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Choisis un titre, puis clique sur Watch party sur sa fiche.": [
   "src/ui/parties.js"
@@ -3848,13 +3848,13 @@
   "src/ui/admin-palette.ts"
  ],
  "Commandes du lecteur": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Comme les autres titres": [
   "src/data/langRules.ts"
  ],
  "Commencer à regarder": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Commencé": [
   "src/ui/downloads.js"
@@ -4023,7 +4023,7 @@
   "src/ui/socialProfile.js"
  ],
  "Connecte-toi avec ton identifiant sur la TV, le PC ou le téléphone : tu arrives directement sur ton profil.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Connecte-toi avec un profil adulte pour planifier une soirée.": [
   "src/ui/eveningForm.ts"
@@ -4041,10 +4041,10 @@
   "src/ui/ensemble.js"
  ],
  "Connecte-toi à un compte Laststream pour utiliser les fonctions sociales.": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Connecte-toi à un compte Laststream pour utiliser les listes partagées.": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Connecter": [
   "src/ui/server-setup.ts"
@@ -4287,7 +4287,7 @@
   "src/ui/settings.js"
  ],
  "Correct": [
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/referral-join.ts"
  ],
  "Corriger la vitesse (PAL)": [
@@ -4333,7 +4333,7 @@
   "index.html",
   "src/player/ui.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Couper ses notifications": [
   "src/ui/socialCard.js"
@@ -4342,7 +4342,7 @@
   "src/ui/invites.js"
  ],
  "Coups de cœur de tes amis": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Coupures": [
   "src/ui/feedback.js"
@@ -4384,7 +4384,7 @@
   "src/ui/fiche.js"
  ],
  "Création de l’accès…": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Création de ton compte…": [
   "src/ui/referral-join.ts"
@@ -4417,7 +4417,7 @@
   "src/ui/avatar-picker.ts"
  ],
  "Crée ton accès": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Crée ton compte": [
   "src/ui/referral-join.ts"
@@ -4447,7 +4447,7 @@
   "src/ui/homeAdd.ts"
  ],
  "Créer mon accès": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Créer mon compte": [
   "src/ui/auth-ui.js",
@@ -4460,7 +4460,7 @@
   "src/ui/auth-ui.js"
  ],
  "Créer un compte avec l’invitation": [
-  "src/ui/publicTitle.js"
+  "src/ui/publicTitle.ts"
  ],
  "Créer un salon": [
   "src/ui/ensemble.js"
@@ -4583,7 +4583,7 @@
   "src/ui/downloads.js"
  ],
  "Dans ma bibliothèque": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Dans ma liste :": [
   "src/ui/socialConvDom.ts"
@@ -5021,7 +5021,7 @@
   "src/ui/profile-editor.js"
  ],
  "Donne un nom au profil.": [
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/profile-editor.js"
  ],
  "Donne un titre à ta soirée.": [
@@ -5125,7 +5125,7 @@
   "src/player/sessionActions.ts",
   "src/sources/rank.ts",
   "src/ui/downloads.js",
-  "src/ui/guestplayer.js",
+  "src/ui/guestplayer.ts",
   "src/ui/tvControls.ts"
  ],
  "Débit de la source inconnu": [
@@ -5275,7 +5275,7 @@
  ],
  "Déjà vu": [
   "src/ui/calendarPage.js",
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Démarre la lecture sans passer par la liste des sources.": [
   "src/ui/settings.js"
@@ -5453,7 +5453,7 @@
   "src/ui/admin/system.ts"
  ],
  "Effacer la recherche": [
-  "src/ui/hidden.js",
+  "src/ui/hidden.ts",
   "src/ui/search.js"
  ],
  "Effacer le statut": [
@@ -5522,13 +5522,13 @@
   "src/party/lobbyModel.ts"
  ],
  "En commun": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "En commun avec moi": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "En commun avec moi · {common}": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "En cours": [
   "src/player/panels.ts",
@@ -5718,7 +5718,7 @@
  ],
  "Enregistrement impossible : modification annulée": [
   "src/ui/follows.ts",
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "Enregistrement impossible : note annulée": [
   "src/ui/rate.ts"
@@ -5783,7 +5783,7 @@
   "src/ui/ensemble.js"
  ],
  "Ensemble, ce soir": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Ensuite": [
   "src/ui/player.js"
@@ -5802,7 +5802,7 @@
   "src/ui/parties.js"
  ],
  "Entrer dans le foyer": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Entrée dans le salon impossible pour le moment.": [
   "src/party/join.ts"
@@ -5838,7 +5838,7 @@
   "src/player/markbar.ts",
   "src/player/messageBubble.ts",
   "src/ui/feedback.js",
-  "src/ui/friendLibrary.js",
+  "src/ui/friendLibrary.ts",
   "src/ui/guestchat.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
@@ -5867,7 +5867,7 @@
   "src/ui/socialCard.js"
  ],
  "Envoyer un titre à {name}": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Envoyer {e}": [
   "src/ui/partylobby.js"
@@ -5997,7 +5997,7 @@
  ],
  "Excellent": [
   "src/data/ratingSummary.ts",
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/referral-join.ts"
  ],
  "Exclure": [
@@ -6058,7 +6058,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Extensions du foyer incluses": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Extensions et débrideurs": [
   "src/ui/sourceCatalog.ts"
@@ -6100,7 +6100,7 @@
   "src/ui/admin/services.js"
  ],
  "Faible": [
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/referral-join.ts"
  ],
  "Faire défiler vers la droite": [
@@ -6310,9 +6310,9 @@
   "src/remote/phoneBrowse.ts",
   "src/ui/addonRows.ts",
   "src/ui/continue.ts",
-  "src/ui/hidden.js",
+  "src/ui/hidden.ts",
   "src/ui/home.js",
-  "src/ui/homeSocialRows.js",
+  "src/ui/homeSocialRows.ts",
   "src/ui/hover.ts",
   "src/ui/parties.js",
   "src/ui/partyCreate.ts",
@@ -6320,10 +6320,10 @@
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
   "src/ui/person.js",
-  "src/ui/publicTitle.js",
+  "src/ui/publicTitle.ts",
   "src/ui/search.js",
   "src/ui/shareDialog.js",
-  "src/ui/sharedList.js",
+  "src/ui/sharedList.ts",
   "src/ui/socialProfile.js",
   "src/ui/tiles.ts",
   "src/ui/util.ts"
@@ -6371,8 +6371,8 @@
   "src/data/rows.ts",
   "src/ui/collections.js",
   "src/ui/discover.js",
-  "src/ui/friendLibrary.js",
-  "src/ui/hidden.js",
+  "src/ui/friendLibrary.ts",
+  "src/ui/hidden.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
   "src/ui/kids.js",
@@ -6453,7 +6453,7 @@
  ],
  "Filtrer par type": [
   "src/ui/calendarPage.js",
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Filtres": [
   "src/sources/picker.ts"
@@ -6968,7 +6968,7 @@
   "src/ui/tv.js"
  ],
  "Identifiant de connexion (e-mail ou pseudo)": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Identifiant personnalisé.": [
   "src/ui/model-combobox.ts"
@@ -7047,7 +7047,7 @@
   "src/ui/pickSwipe.js"
  ],
  "Il n’est plus valable. Demande à {who} d’en générer un nouveau : ça prend deux secondes.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Il n’y a pas encore d’app pour ton système : ouvre Laststream dans Microsoft Edge sur Windows ou dans l’app Android.": [
   "src/player/appDownload.ts"
@@ -7320,7 +7320,7 @@
   "src/ui/settings-media.js"
  ],
  "Indique un e-mail ou un pseudo.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Indisponible": [
   "src/downloads/viewModel.ts",
@@ -7380,7 +7380,7 @@
   "index.html"
  ],
  "Infos de lecture": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Infos du titre": [
   "src/player/whoView.ts"
@@ -7500,13 +7500,13 @@
   "src/ui/invites.js"
  ],
  "Invitation annulée": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Invitation au foyer": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Invitation de {host} · profil {prof}": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Invitation en attente · expire dans {expiresAt}": [
   "src/ui/household.js"
@@ -7649,7 +7649,7 @@
   "src/ui/socialProfile.js"
  ],
  "Jamais visible par {v}": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Japon": [
   "src/ui/discover.js"
@@ -7707,7 +7707,7 @@
  ],
  "Je viens": [
   "src/ui/eveningCard.ts",
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Je viens à {startsAt}": [
   "src/ui/heroSocial.ts"
@@ -7777,14 +7777,14 @@
   "src/sources/badges.ts"
  ],
  "J’accepte les conditions d’utilisation": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "J’ai compris, continuer": [
   "src/ui/addonConfig.ts",
   "src/ui/migration.js"
  ],
  "J’ai déjà un accès": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "J’ai déjà un compte": [
   "src/ui/auth-ui.js",
@@ -7895,7 +7895,7 @@
   "src/downloads/webMessages.ts"
  ],
  "La liste a atteint son nombre maximal de membres.": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "La messagerie avec {v} arrive bientôt.": [
   "src/ui/socialSidebar.js"
@@ -8417,7 +8417,7 @@
   "src/ui/socialProfile.js"
  ],
  "Le profil « {prof} » t’attend dans son foyer Laststream : ton identifiant, ta bibliothèque, ton historique. Les extensions du foyer sont déjà prêtes.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Le programme du soir n’a pas pu être chargé.": [
   "src/ui/tvHub.js"
@@ -8616,7 +8616,7 @@
   "src/ui/settings-ui.ts"
  ],
  "Lecture (Espace)": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Lecture / pause": [
   "src/player/miniview.ts"
@@ -8848,7 +8848,7 @@
   "src/ui/partyfriends.ts"
  ],
  "Les liens de partage sont valables 30 jours : demande à la personne de t’en envoyer un nouveau.": [
-  "src/ui/publicTitle.js"
+  "src/ui/publicTitle.ts"
  ],
  "Les liens débridés en MKV ne se lisent pas dans Safari : ouvre-les dans une app comme VLC ou Infuse.": [
   "src/ui/settings.js"
@@ -9153,13 +9153,13 @@
   "src/mediaServers/directLink.ts"
  ],
  "Lien impossible à vérifier": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Lien indisponible": [
   "src/ui/household.js"
  ],
  "Lien introuvable": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Lien lu : {link}.": [
   "src/ui/addonConfig.ts"
@@ -9183,7 +9183,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Lien personnel à usage unique": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Lien renouvelé après exclusion": [
   "src/ui/partypanel.js"
@@ -9246,7 +9246,7 @@
   "src/ui/addonFiche.js",
   "src/ui/ctxmenu.js",
   "src/ui/downloads.js",
-  "src/ui/friendLibrary.js",
+  "src/ui/friendLibrary.ts",
   "src/ui/settings-appearance.js",
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
@@ -9337,13 +9337,13 @@
  ],
  "Liste partagée": [
   "src/ui/shareDialog.js",
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Liste partagée · Laststream": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Liste pleine : impossible d’annuler": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Liste pleine : réaffiche des titres dans les réglages": [
   "src/ui/homeprefs.ts"
@@ -9532,7 +9532,7 @@
   "src/ui/update-banner.ts"
  ],
  "L’invitation ne sert qu’une fois : {name} devient ton ami automatiquement.": [
-  "src/ui/publicTitle.js"
+  "src/ui/publicTitle.ts"
  ],
  "L’écran a déconnecté ce téléphone. Scanne à nouveau le QR code pour le piloter.": [
   "src/remote/phone.ts"
@@ -9627,7 +9627,7 @@
  ],
  "Marquage de la série…": [
   "src/ui/ctxmenu.js",
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "Marque des films et des séries comme vus, ou termine-les : le temps regardé, les genres et les acteurs préférés apparaîtront ici, même hors de « Ma bibliothèque ».": [
   "src/ui/stats.js"
@@ -9640,7 +9640,7 @@
   "src/ui/ficheSections.ts"
  ],
  "Marquer comme non vu : É": [
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "Marquer comme pas vu": [
   "src/ui/channels/seenMarks.ts"
@@ -9655,18 +9655,18 @@
   "src/ui/ficheSections.ts"
  ],
  "Marquer comme vu : É": [
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "Marquer comme vu jusqu’à {code}": [
   "src/ui/ficheSections.ts"
  ],
  "Marquer la saison comme non vue": [
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "Marquer la saison comme vue": [
   "src/player/panels.ts",
   "src/ui/fiche.js",
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "Marquer la série comme non vue": [
   "src/ui/ctxmenu.js"
@@ -9700,7 +9700,7 @@
   "src/player/externalScreen.ts"
  ],
  "Marqué comme vu jusqu’à É": [
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "Marqué « abandonné » sur Simkl": [
   "src/data/migration/simkl.ts"
@@ -9737,7 +9737,7 @@
  ],
  "Masquer le mot de passe": [
   "src/ui/auth-ui.js",
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Masquer le récap": [
   "src/ui/retro.js"
@@ -9773,7 +9773,7 @@
   "src/ui/homeprefs.ts"
  ],
  "Masqués récemment": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Matin": [
   "src/data/stats.ts"
@@ -9791,7 +9791,7 @@
   "src/data/avatars.ts"
  ],
  "Me connecter": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Me demander": [
   "src/ui/socialProfileModel.ts"
@@ -9833,7 +9833,7 @@
   "src/ui/forum.js"
  ],
  "Membres de la liste": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Membres du groupe": [
   "src/ui/socialConvThread.js"
@@ -10363,7 +10363,7 @@
   "src/ui/account-delete.js",
   "src/ui/admin-dialog.ts",
   "src/ui/auth-ui.js",
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/referral-join.ts",
   "src/ui/settings-media.js",
   "src/ui/tv.js"
@@ -10372,7 +10372,7 @@
   "src/ui/referral-join.ts"
  ],
  "Mot de passe : {PWD_MIN} caractères minimum.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Mot de passe Stremio": [
   "src/ui/migration.js"
@@ -10534,14 +10534,14 @@
   "src/ui/auth-ui.js"
  ],
  "Nom : {NAME_MAX} caractères au plus.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Nom de la chaîne": [
   "src/ui/tv.js"
  ],
  "Nom de la liste": [
   "src/ui/shareDialog.js",
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Nom de la playlist": [
   "src/ui/settingsTv.ts"
@@ -10557,7 +10557,7 @@
   "src/ui/socialConvList.ts"
  ],
  "Nom du profil": [
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/profile-editor.js"
  ],
  "Nom d’utilisateur": [
@@ -10738,7 +10738,7 @@
   "src/ui/settings-media.js"
  ],
  "Nouveau profil": [
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/profile-editor.js"
  ],
  "Nouveau sondage": [
@@ -10998,7 +10998,7 @@
   "src/ui/socialConvDom.ts"
  ],
  "Ouvrir dans Laststream": [
-  "src/ui/publicTitle.js"
+  "src/ui/publicTitle.ts"
  ],
  "Ouvrir dans le navigateur": [
   "src/ui/addonConfig.ts"
@@ -11022,7 +11022,7 @@
   "src/ui/pickSwipe.js"
  ],
  "Ouvrir la fiche : {title}": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Ouvrir la fiche sur l’écran": [
   "src/remote/phoneView.ts"
@@ -11110,7 +11110,7 @@
   "src/ui/invites.js"
  ],
  "Par sécurité, une invitation au foyer sert une seule fois et dure au plus 7 jours.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Paramètres sociaux": [
   "src/ui/socialSidebar.js"
@@ -11371,7 +11371,7 @@
   "src/ui/settings-sources.js"
  ],
  "Pas encore vus par moi": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Passage en transcodage…": [
   "src/player/sessionTracks.ts"
@@ -11426,7 +11426,7 @@
   "src/player/panels.ts"
  ],
  "Patiente une minute, puis réessaie.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Pause": [
   "index.html",
@@ -11437,7 +11437,7 @@
  ],
  "Pause (Espace)": [
   "index.html",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Pavé": [
   "src/remote/phoneView.ts"
@@ -11644,7 +11644,7 @@
   "index.html",
   "src/player/ui.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Plein écran indisponible": [
   "src/player/sessionActions.ts"
@@ -11781,7 +11781,7 @@
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Position dans le film": [
   "src/ui/partypanel.js"
@@ -11979,7 +11979,7 @@
   "src/ui/taste.js"
  ],
  "Profil <strong>{prof}</strong>": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Profil actif": [
   "src/ui/settings.js"
@@ -12063,7 +12063,7 @@
   "src/ui/downloads.js"
  ],
  "Proposer une soirée": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Proposer une séance": [
   "src/ui/forum.js"
@@ -12084,7 +12084,7 @@
   "src/ui/eveningCard.ts"
  ],
  "Proposée par {host}.": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Propriétaire": [
   "src/ui/admin/account-drawer.js",
@@ -12375,7 +12375,7 @@
   "src/ui/eveningActions.ts"
  ],
  "Quitter la liste": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Quitter la soirée": [
   "src/ui/eveningCard.ts"
@@ -12393,7 +12393,7 @@
   "src/ui/player.js"
  ],
  "Quitter le plein écran (F)": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Quitter le salon": [
   "src/ui/partylobby.js"
@@ -12595,13 +12595,13 @@
   "src/ui/admin/shell.ts"
  ],
  "Rechercher dans sa bibliothèque": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Rechercher d’autres sous-titres": [
   "src/player/panels.ts"
  ],
  "Rechercher parmi les titres masqués": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Rechercher un avatar": [
   "src/ui/avatar-studio.js"
@@ -12636,7 +12636,7 @@
   "src/ui/socialProfile.js"
  ],
  "Rechercher un titre masqué…": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Rechercher une chaîne": [
   "src/ui/tvPanels.ts"
@@ -12667,7 +12667,7 @@
   "src/ui/socialProfile.js"
  ],
  "Recommandation · Laststream": [
-  "src/ui/publicTitle.js"
+  "src/ui/publicTitle.ts"
  ],
  "Recommandations IA": [
   "src/ui/admin/services.js"
@@ -12718,7 +12718,7 @@
  "Reculer de 10 s": [
   "src/player/ui.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Reculer de 10 secondes": [
   "src/remote/phoneView.ts",
@@ -12812,7 +12812,7 @@
  "Rejoindre": [
   "src/ui/ensemble.js",
   "src/ui/eveningCard.ts",
-  "src/ui/homeSocialRows.js",
+  "src/ui/homeSocialRows.ts",
   "src/ui/parties.js",
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
@@ -12829,14 +12829,14 @@
  ],
  "Rejoindre le salon": [
   "src/ui/forum.js",
-  "src/ui/homeSocialRows.js",
+  "src/ui/homeSocialRows.ts",
   "src/ui/parties.js"
  ],
  "Rejoindre le salon : {title}": [
   "src/ui/eveningCard.ts"
  ],
  "Rejoindre le salon de {host} : {title}": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Rejoindre le salon de {name}": [
   "src/ui/watchWith.ts"
@@ -12903,11 +12903,11 @@
  ],
  "Renommer": [
   "src/ui/settings-media.js",
-  "src/ui/sharedList.js",
+  "src/ui/sharedList.ts",
   "src/ui/socialConvThread.js"
  ],
  "Renommer la liste": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Renommer le groupe": [
   "src/ui/socialConvThread.js"
@@ -13049,7 +13049,7 @@
   "src/ui/settings-media.js",
   "src/ui/settings-sources.js",
   "src/ui/settingsTv.ts",
-  "src/ui/sharedList.js",
+  "src/ui/sharedList.ts",
   "src/ui/socialCard.js",
   "src/ui/socialProfile.js"
  ],
@@ -13118,7 +13118,7 @@
   "src/ui/tileActions.ts"
  ],
  "Retirer {title} de la liste": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Retirer {title} de « À regarder plus tard »": [
   "src/player/whoView.ts"
@@ -13153,7 +13153,7 @@
   "src/remote/phoneView.ts",
   "src/ui/avatar-studio.js",
   "src/ui/fiche.js",
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/fragments.js",
   "src/ui/homeCreate.ts",
   "src/ui/migration.js",
@@ -13206,10 +13206,10 @@
   "src/ui/shows.js"
  ],
  "Reçu de l’hôte": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Reçu des pairs": [
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Rien de côté pour l’instant": [
   "src/ui/channels/streaming.ts"
@@ -13224,7 +13224,7 @@
   "src/player/cinemaView.ts"
  ],
  "Rien de prévu ?": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Rien de prévu ce jour-là…": [
   "src/ui/calendarPage.js"
@@ -13312,7 +13312,7 @@
   "src/ui/registry.js"
  ],
  "Rien à voir ici pour l’instant.": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Riot": [
   "src/data/avatars.ts"
@@ -13443,19 +13443,19 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Réafficher": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Réafficher (0)": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Réafficher ({size})": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Réafficher sur l’accueil": [
   "src/ui/ctxmenu.js"
  ],
  "Réafficher « {t} »": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Réaffiché sur l’accueil": [
   "src/ui/homeprefs.ts"
@@ -13574,8 +13574,8 @@
   "src/ui/fiche.js",
   "src/ui/ficheSections.ts",
   "src/ui/forum.js",
-  "src/ui/foyer-join.js",
-  "src/ui/friendLibrary.js",
+  "src/ui/foyer-join.ts",
+  "src/ui/friendLibrary.ts",
   "src/ui/friendNotes.js",
   "src/ui/home.js",
   "src/ui/household.js",
@@ -13586,7 +13586,7 @@
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
   "src/ui/pickSwipe.js",
-  "src/ui/publicTitle.js",
+  "src/ui/publicTitle.ts",
   "src/ui/retro.js",
   "src/ui/router.js",
   "src/ui/search.js",
@@ -13656,7 +13656,7 @@
  "Réinitialiser": [
   "src/player/panels.ts",
   "src/sources/picker.ts",
-  "src/ui/friendLibrary.js",
+  "src/ui/friendLibrary.ts",
   "src/ui/homeEdit.ts",
   "src/ui/settings-appearance.js"
  ],
@@ -13933,14 +13933,14 @@
   "src/player/sessionActions.ts"
  ],
  "Saison non vue": [
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "Saison téléchargée": [
   "src/ui/downloadBtn.js"
  ],
  "Saison vue": [
   "src/ui/fiche.js",
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "Saison {n}": [
   "src/ui/homeEditorial.js",
@@ -13991,7 +13991,7 @@
   "src/ui/forum.js"
  ],
  "Salon de {host}.": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Salon de {v} ·": [
   "src/ui/partylobby.js"
@@ -14301,10 +14301,10 @@
  ],
  "Serveur injoignable pour le moment.": [
   "src/ui/forum.js",
-  "src/ui/publicTitle.js",
+  "src/ui/publicTitle.ts",
   "src/ui/shareDialog.js",
   "src/ui/shareModel.ts",
-  "src/ui/sharedList.js",
+  "src/ui/sharedList.ts",
   "src/ui/socialChat.ts",
   "src/ui/socialFmt.ts"
  ],
@@ -14373,7 +14373,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Seul le créateur de la liste peut faire ça.": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Seul le propriétaire du groupe peut le modifier.": [
   "src/ui/socialChat.ts"
@@ -14485,10 +14485,10 @@
   "src/ui/eveningForm.ts"
  ],
  "Soirée proposée": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Solide": [
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/referral-join.ts"
  ],
  "Sombre": [
@@ -15173,9 +15173,9 @@
   "src/player/whoView.ts",
   "src/remote/phoneBrowse.ts",
   "src/ui/addonRows.ts",
-  "src/ui/hidden.js",
+  "src/ui/hidden.ts",
   "src/ui/home.js",
-  "src/ui/homeSocialRows.js",
+  "src/ui/homeSocialRows.ts",
   "src/ui/hover.ts",
   "src/ui/parties.js",
   "src/ui/partyCreate.ts",
@@ -15183,10 +15183,10 @@
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
   "src/ui/person.js",
-  "src/ui/publicTitle.js",
+  "src/ui/publicTitle.ts",
   "src/ui/search.js",
   "src/ui/shareDialog.js",
-  "src/ui/sharedList.js",
+  "src/ui/sharedList.ts",
   "src/ui/socialProfile.js",
   "src/ui/tiles.ts",
   "src/ui/util.ts"
@@ -15216,8 +15216,8 @@
   "src/ui/admin/services.js",
   "src/ui/collections.js",
   "src/ui/discover.js",
-  "src/ui/friendLibrary.js",
-  "src/ui/hidden.js",
+  "src/ui/friendLibrary.ts",
+  "src/ui/hidden.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
   "src/ui/homeEditorial.js",
@@ -15311,7 +15311,7 @@
   "src/ui/libraryPage.js"
  ],
  "Ta bibliothèque à toi": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Ta carte du goût": [
   "src/ui/taste.js"
@@ -15406,7 +15406,7 @@
   "src/data/avatars.ts"
  ],
  "Tampon": [
-  "src/ui/guestplayer.js",
+  "src/ui/guestplayer.ts",
   "src/ui/partypanel.js"
  ],
  "Tampon en cours…": [
@@ -15504,7 +15504,7 @@
  "Terminé": [
   "src/ui/auth-ui.js",
   "src/ui/homeEdit.ts",
-  "src/ui/homeSocialRows.js",
+  "src/ui/homeSocialRows.ts",
   "src/ui/household.js",
   "src/ui/socialCard.js"
  ],
@@ -15694,14 +15694,14 @@
   "src/ui/admin/system.ts"
  ],
  "Titre A → Z": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Titre A→Z": [
-  "src/ui/hidden.js",
+  "src/ui/hidden.ts",
   "src/ui/libraryPage.js"
  ],
  "Titre Z → A": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Titre d’un film ou d’une série": [
   "src/ui/shareDialog.js"
@@ -15728,7 +15728,7 @@
   "src/ui/hero.ts"
  ],
  "Titre retiré de la liste": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Titre sans fiche": [
   "src/ui/retro.js"
@@ -15743,10 +15743,10 @@
   "src/ui/settings.js"
  ],
  "Titres masqués": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Titres masqués · Laststream": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Titres masqués —": [
   "src/ui/homeprefs.ts"
@@ -15775,7 +15775,7 @@
  ],
  "Toi": [
   "src/ui/referral-join.ts",
-  "src/ui/sharedList.js",
+  "src/ui/sharedList.ts",
   "src/ui/socialConvDom.ts",
   "src/ui/socialConvModel.ts",
   "src/ui/taste.js"
@@ -15814,7 +15814,7 @@
   "src/ui/forum.js"
  ],
  "Ton accès est créé, connecte-toi avec ton identifiant.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Ton ami": [
   "src/ui/partyCreate.ts",
@@ -15936,7 +15936,7 @@
   "src/ui/settings.js"
  ],
  "Ton propre mot de passe": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Ton récap de {month} est prêt": [
   "src/ui/retro.js"
@@ -16034,15 +16034,15 @@
   "src/ui/catalog.ts"
  ],
  "Tous tes amis sont déjà dans cette liste.": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Tous tes débrideurs sont indisponibles pour le moment (compte suspendu, quota ou clé invalide). Voir Réglages > Sources > Avancé.": [
   "src/player/sessionPlay.ts"
  ],
  "Tout": [
   "src/ui/collections.js",
-  "src/ui/friendLibrary.js",
-  "src/ui/hidden.js",
+  "src/ui/friendLibrary.ts",
+  "src/ui/hidden.ts",
   "src/ui/homeEditorial.js",
   "src/ui/libraryPage.js",
   "src/ui/parties.js",
@@ -16106,7 +16106,7 @@
   "src/ui/admin/users.js"
  ],
  "Tout sélectionner (filtre courant)": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "Tout voir": [
   "src/ui/admin/pilotage.ts",
@@ -16123,7 +16123,7 @@
   "src/ui/ensembleSide.ts"
  ],
  "Tout voir dans Ensemble": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "Tout était déjà à jour.": [
   "src/ui/syncTrakt.js"
@@ -16206,8 +16206,8 @@
   "src/sources/picker.ts"
  ],
  "Trier": [
-  "src/ui/friendLibrary.js",
-  "src/ui/hidden.js",
+  "src/ui/friendLibrary.ts",
+  "src/ui/hidden.ts",
   "src/ui/libraryPage.js",
   "src/ui/person.js"
  ],
@@ -16270,7 +16270,7 @@
   "src/ui/socialChat.ts"
  ],
  "Trop de tentatives": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Trop de tentatives : réessaie dans un instant.": [
   "src/party/createError.ts"
@@ -16284,10 +16284,10 @@
   "src/ui/reset-ui.ts"
  ],
  "Trop de tentatives. Réessaie dans quelques minutes.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Trop de visites pour le moment : réessaie plus tard.": [
-  "src/ui/publicTitle.js"
+  "src/ui/publicTitle.ts"
  ],
  "Trop d’entrées sur ce lien : réessaie dans quelques minutes.": [
   "src/party/join.ts"
@@ -16362,7 +16362,7 @@
   "src/player/whoView.ts"
  ],
  "Tu as quitté la liste": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "Tu as quitté la soirée.": [
   "src/ui/eveningActions.ts"
@@ -16516,7 +16516,7 @@
   "src/player/tracks.ts"
  ],
  "Type": [
-  "src/ui/hidden.js",
+  "src/ui/hidden.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
   "src/ui/parties.js"
@@ -16710,7 +16710,7 @@
   "src/ui/settings.js"
  ],
  "Un accès a déjà été créé avec cette invitation. Si c’était toi, connecte-toi simplement avec ton identifiant.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Un addon appelle le débrideur depuis ses propres serveurs, dont les adresses sont celles d’un datacenter. Un débrideur peut suspendre un compte appelé de cette façon. Laststream, lui, appelle le débrideur depuis ton appareil.": [
   "src/ui/addonConfig.ts"
@@ -16723,7 +16723,7 @@
  ],
  "Un ami": [
   "src/player/messageBubble.ts",
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Un ami commence un film": [
   "src/ui/socialProfile.js"
@@ -16855,7 +16855,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Une erreur est survenue. Réessaie.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Une fois": [
   "src/ui/eveningForm.ts"
@@ -16888,7 +16888,7 @@
   "src/ui/invites.js"
  ],
  "Une place t’attend à la maison.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Une rangée par catalogue sur l’accueil.": [
   "src/ui/addonCatalogSettings.ts"
@@ -17079,7 +17079,7 @@
   "src/player/clipView.ts",
   "src/player/sessionActions.ts",
   "src/ui/events.js",
-  "src/ui/guestplayer.js",
+  "src/ui/guestplayer.ts",
   "src/ui/tvControls.ts"
  ],
  "Vidéo du salon": [
@@ -17242,7 +17242,7 @@
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "Volume {v} %": [
   "src/player/sessionActions.ts"
@@ -17277,17 +17277,17 @@
  ],
  "Vu": [
   "src/ui/tiles.ts",
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "Vu : retiré de « À regarder plus tard »": [
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "Vu jusqu’ici": [
   "src/ui/ctxmenu.js",
   "src/ui/ficheSections.ts"
  ],
  "Vues rapides": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "Vus": [
   "src/data/migration/types.ts",
@@ -17296,7 +17296,7 @@
  ],
  "Vérification du lien…": [
   "src/ui/auth-ui.js",
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "Vérification…": [
   "src/ui/admin/shell.ts",
@@ -17535,7 +17535,7 @@
   "src/ui/stats.js"
  ],
  "aucun épisode diffusé connu pour cette série": [
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "aucune en cours": [
   "src/ui/stats.js"
@@ -17611,7 +17611,7 @@
   "src/ui/forum.js"
  ],
  "ce profil": [
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/socialSidebar.js"
  ],
  "ce soir": [
@@ -17981,7 +17981,7 @@
   "src/player/ui.ts"
  ],
  "la personne qui t’invite": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "la playlist": [
   "src/player/externalScreen.ts"
@@ -18007,7 +18007,7 @@
   "src/ui/auth-ui.js"
  ],
  "lastAddon est injoignable. Vérifie ta connexion, puis réessaie.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "lastAddon n’est pas configuré": [
   "src/ui/ctxmenu.js"
@@ -18625,7 +18625,7 @@
   "src/ui/taste.js"
  ],
  "{host} te garde une place à la maison.": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "{h} degrés": [
   "src/ui/settings-appearance.js"
@@ -18644,7 +18644,7 @@
   "src/ui/household.js"
  ],
  "{h} h {v} min": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "{invitee} a validé ce billet": [
   "src/ui/invites.js"
@@ -18688,7 +18688,7 @@
   "src/ui/avatar-studio.js"
  ],
  "{length} confirmé{v}.": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "{length} en ligne": [
   "src/ui/admin/users.js"
@@ -18706,7 +18706,7 @@
   "src/ui/parties.js"
  ],
  "{length} sur {length2}": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "{length} téléchargements ont échoué.": [
   "src/ui/downloads.js"
@@ -18735,7 +18735,7 @@
  "{m} min": [
   "src/party/lobbyModel.ts",
   "src/player/whoView.ts",
-  "src/ui/foyer-join.js",
+  "src/ui/foyer-join.ts",
   "src/ui/household.js",
   "src/ui/libraryPage.js",
   "src/ui/retro.js",
@@ -18778,7 +18778,7 @@
   "src/data/watchWith.ts"
  ],
  "{name} n’a rien partagé avec toi pour l’instant.": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "{name} pilote Laststream": [
   "src/remote/screen.ts"
@@ -18787,7 +18787,7 @@
   "src/player/whoView.ts"
  ],
  "{name} te recommande": [
-  "src/ui/publicTitle.js"
+  "src/ui/publicTitle.ts"
  ],
  "{name} · Forum · Laststream": [
   "src/ui/forum.js"
@@ -18797,7 +18797,7 @@
   "src/ui/fiche.js",
   "src/ui/person.js",
   "src/ui/services.ts",
-  "src/ui/sharedList.js",
+  "src/ui/sharedList.ts",
   "src/ui/shows.js"
  ],
  "{name}, Prochainement, le {upDate}{v}, {cd}": [
@@ -18826,7 +18826,7 @@
   "src/ui/hero.ts"
  ],
  "{nb} spectateur": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "{note} · Passage à une source avec du son : {view}": [
   "src/player/webaudio/controller.ts"
@@ -18943,7 +18943,7 @@
  ],
  "{n} nouveaux épisodes": [
   "src/ui/tiles.ts",
-  "src/ui/watched.js"
+  "src/ui/watched.ts"
  ],
  "{n} participant\u0005{n} participants": [
   "src/ui/pick.js"
@@ -19002,19 +19002,19 @@
   "src/ui/libraryPage.js"
  ],
  "{n} titre": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "{n} titre\u0005{n} titres": [
   "src/ui/homeprefs.ts"
  ],
  "{n} titre masqué\u0005{n} titres masqués": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "{n} titre retenu.\u0005{n} titres retenus.": [
   "src/ui/settings-langrules.ts"
  ],
  "{n} titre réaffiché\u0005{n} titres réaffichés": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "{n} titre trouvé d’après ta description\u0005{n} titres trouvés d’après ta description": [
   "src/ui/search.js"
@@ -19175,7 +19175,7 @@
   "src/ui/collections.js",
   "src/ui/forum.js",
   "src/ui/hubs.js",
-  "src/ui/publicTitle.js",
+  "src/ui/publicTitle.ts",
   "src/ui/registry.js"
  ],
  "{title} · ouvrir": [
@@ -19188,7 +19188,7 @@
   "src/ui/shareModel.ts"
  ],
  "{title}, coup de cœur de {name}": [
-  "src/ui/homeSocialRows.js"
+  "src/ui/homeSocialRows.ts"
  ],
  "{title}, favori {v} sur {length}. Alt et flèches pour réordonner.": [
   "src/ui/socialProfile.js"
@@ -19244,7 +19244,7 @@
  "{v} Mo": [
   "src/data/sources.ts",
   "src/ui/deviceSave.ts",
-  "src/ui/guestplayer.js"
+  "src/ui/guestplayer.ts"
  ],
  "{v} estimée": [
   "src/ui/vfWatch.ts"
@@ -19304,7 +19304,7 @@
   "src/player/sessionDialog.ts"
  ],
  "« Ne plus proposer » (fiche d’un titre, menu contextuel) le retire de l’accueil ; il apparaît alors ici.": [
-  "src/ui/hidden.js"
+  "src/ui/hidden.ts"
  ],
  "« Regarder avec moi »": [
   "src/ui/socialProfile.js"
@@ -19364,7 +19364,7 @@
   "src/ui/downloadBtn.js"
  ],
  "· ajouté par {addedBy} · {addedAt}": [
-  "src/ui/sharedList.js"
+  "src/ui/sharedList.ts"
  ],
  "· arbre tronqué par le serveur": [
   "src/ui/admin/users.js"
@@ -19388,7 +19388,7 @@
   "src/ui/migrationReport.ts"
  ],
  "· expire dans {left}": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "· expire le {expiresAt}": [
   "src/ui/admin/account-drawer.js"
@@ -19397,7 +19397,7 @@
   "src/ui/socialConvList.ts"
  ],
  "· foyer de {host}": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "· hôte": [
   "src/ui/partylobby.js"
@@ -19466,7 +19466,7 @@
   "src/ui/deviceSave.ts"
  ],
  "· {common} déjà dans ta bibliothèque": [
-  "src/ui/friendLibrary.js"
+  "src/ui/friendLibrary.ts"
  ],
  "· {failed} en échec": [
   "src/ui/deviceSave.ts"
@@ -19743,7 +19743,7 @@
   "src/ui/forum.js"
  ],
  "Étape 2 sur 3": [
-  "src/ui/foyer-join.js"
+  "src/ui/foyer-join.ts"
  ],
  "État": [
   "src/ui/admin/platform.js",

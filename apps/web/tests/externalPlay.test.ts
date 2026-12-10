@@ -17,8 +17,8 @@ vi.mock('../src/player/external', async (importOriginal) => {
   const mod = await importOriginal<typeof import('../src/player/external')>();
   return { ...mod, launch: ext.launch };
 });
-vi.mock('../src/ui/watched.js', async (importOriginal) => {
-  const mod = await importOriginal<typeof import('../src/ui/watched.js')>();
+vi.mock('../src/ui/watched', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('../src/ui/watched')>();
   return { ...mod, mark: ext.mark };
 });
 vi.mock('../src/data/userStore', async (importOriginal) => {

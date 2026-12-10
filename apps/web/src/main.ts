@@ -177,7 +177,7 @@ if (foyerTok !== null) {
   state.inDetail = true;
   app.hidden = true;
   detailEl.hidden = false;
-  const { mountFoyerJoin } = await import('./ui/foyer-join.js');
+  const { mountFoyerJoin } = await import('./ui/foyer-join');
   mountFoyerJoin(detailEl, foyerTok);
 }
 // La coque Windows garde son écran de démarrage jusqu'à `app-ready` : dès que l'accueil est affiché (ou après 8 s au plus).
