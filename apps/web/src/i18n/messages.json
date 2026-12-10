@@ -895,6 +895,9 @@
  "Ajoute d’abord des amis pour créer un groupe.": [
   "src/ui/socialConvList.ts"
  ],
+ "Ajoute les membres de ton foyer": [
+  "src/ui/onboardingSteps.ts"
+ ],
  "Ajoute tes films (un dossier, un NAS, Plex, Jellyfin…) ou une extension Stremio avec « Ajouter une source ».": [
   "src/ui/settings-sources.js"
  ],
@@ -944,7 +947,8 @@
   "src/ui/settings-media.js"
  ],
  "Ajouter un profil": [
-  "src/ui/auth-ui.js"
+  "src/ui/auth-ui.js",
+  "src/ui/onboardingSteps.ts"
  ],
  "Ajouter un titre": [
   "src/ui/homeCreate.ts"
@@ -957,6 +961,9 @@
  ],
  "Ajouter une rangée": [
   "src/ui/homeAdd.ts"
+ ],
+ "Ajouter une source": [
+  "src/ui/onboardingSteps.ts"
  ],
  "Ajouter {title} à « À regarder plus tard »": [
   "src/player/whoView.ts"
@@ -1399,6 +1406,21 @@
  ],
  "Appuie encore sur Retour pour quitter Laststream": [
   "src/ui/webosKeys.ts"
+ ],
+ "Appuie ici pour créer le profil d’un membre de ta famille.": [
+  "src/ui/onboarding.ts"
+ ],
+ "Appuie ici, puis choisis où sont tes films.": [
+  "src/ui/onboarding.ts"
+ ],
+ "Appuie sur « Ajouter un profil ».": [
+  "src/ui/onboardingSteps.ts"
+ ],
+ "Appuie sur « Ajouter une source ».": [
+  "src/ui/onboardingSteps.ts"
+ ],
+ "Appuie sur « Lecture ».": [
+  "src/ui/onboardingSteps.ts"
  ],
  "Après": [
   "src/player/sessionPicture.ts"
@@ -2306,6 +2328,9 @@
  "Bienvenue chez toi, {shown}": [
   "src/ui/foyer-join.ts"
  ],
+ "Bienvenue sur Laststream !": [
+  "src/ui/onboarding.ts"
+ ],
  "Billet 1 sur {n}": [
   "src/ui/invites.js"
  ],
@@ -2390,8 +2415,14 @@
  "Boîte": [
   "src/player/panels.ts"
  ],
+ "Branche tes films": [
+  "src/ui/onboardingSteps.ts"
+ ],
  "Braquages": [
   "src/data/featured.ts"
+ ],
+ "Bravo, tout est prêt !": [
+  "src/ui/onboarding.ts"
  ],
  "Bruit et grain atténués, aplats lissés, image plus nette et couleurs ravivées.": [
   "src/player/sessionPicture.ts"
@@ -3109,6 +3140,9 @@
  "Chacun lit avec son propre compte, au même moment.": [
   "src/ui/watchWith.ts"
  ],
+ "Chacun son profil : sa liste, ses reprises et ses recommandations. Les enfants ont un espace protégé.": [
+  "src/ui/onboardingSteps.ts"
+ ],
  "Chacun son profil, sa liste et sa progression, sur la télé, le téléphone ou la tablette. Un seul abonnement couvre tout le foyer.": [
   "src/ui/cloud-promo.ts"
  ],
@@ -3510,6 +3544,9 @@
  "Choisir un fichier": [
   "src/ui/settingsThemeEditor.ts"
  ],
+ "Choisir un film": [
+  "src/ui/onboardingSteps.ts"
+ ],
  "Choisir un modèle": [
   "src/ui/model-combobox.ts"
  ],
@@ -3527,6 +3564,9 @@
  ],
  "Choisis 2 à {VOTE_MAX_OPTIONS} titres : le salon vote, le plus voté est lu.": [
   "src/ui/partylobby.js"
+ ],
+ "Choisis ce que tu as et suis les indications.": [
+  "src/ui/onboardingSteps.ts"
  ],
  "Choisis d’abord un film ou une série.": [
   "src/ui/partyCreate.ts"
@@ -3561,6 +3601,9 @@
  "Choisis un film ou une série. Chacun lit avec sa propre source : seuls les amis Laststream sont invités.": [
   "src/ui/partyCreate.ts"
  ],
+ "Choisis un film, puis appuie sur « Lecture ».": [
+  "src/ui/onboarding.ts"
+ ],
  "Choisis un jour pour voir toutes ses sorties. Une affiche grisée = déjà vu.": [
   "src/ui/calendarPage.ts"
  ],
@@ -3582,6 +3625,9 @@
  ],
  "Choisis un titre, puis clique sur Watch party sur sa fiche.": [
   "src/ui/parties.ts"
+ ],
+ "Choisis une affiche sur l’accueil.": [
+  "src/ui/onboardingSteps.ts"
  ],
  "Choisis une date de séance entre 5 minutes et 90 jours à partir de maintenant.": [
   "src/ui/forum.js"
@@ -3949,6 +3995,9 @@
  ],
  "Compositrice": [
   "src/ui/person.ts"
+ ],
+ "Compris": [
+  "src/ui/onboardingSpot.ts"
  ],
  "Compris : {guess}": [
   "src/ui/settings-media.js"
@@ -4593,6 +4642,9 @@
  "Cœur nostalgique": [
   "src/data/retro.ts"
  ],
+ "C’est fait": [
+  "src/ui/onboarding.ts"
+ ],
  "C’est le premier compte de ce serveur": [
   "src/ui/auth-ui.js"
  ],
@@ -4958,6 +5010,9 @@
  "Dis ce que vous regarderez et comment le trouver. Les membres s’inscrivent, et tu ouvres le salon à partir de 15 minutes avant le début.": [
   "src/ui/forum.js"
  ],
+ "Dis à Laststream où sont tes films : un dossier ou un NAS, Plex, Jellyfin, Emby, ou une extension Stremio.": [
+  "src/ui/onboardingSteps.ts"
+ ],
  "Dis-nous en quelques mots ce qui ne va pas.": [
   "src/ui/feedback.ts"
  ],
@@ -5117,6 +5172,9 @@
  "Donne un nom au profil.": [
   "src/ui/foyer-join.ts",
   "src/ui/profile-editor.js"
+ ],
+ "Donne un prénom, choisis un avatar, coche « Enfant » si besoin.": [
+  "src/ui/onboardingSteps.ts"
  ],
  "Donne un titre à ta soirée.": [
   "src/data/eveningForm.ts"
@@ -5397,6 +5455,12 @@
  ],
  "Démo : seuls les films libres (Tears of Steel, Sprite Fright) se lisent.": [
   "src/data/demoMedia.ts"
+ ],
+ "Démonstration": [
+  "src/ui/onboarding.ts"
+ ],
+ "Démonstration : {title}": [
+  "src/ui/onboarding.ts"
  ],
  "Départ dans quelques secondes…": [
   "src/ui/partylobby.js"
@@ -6214,6 +6278,9 @@
  ],
  "Faire défiler vers la gauche": [
   "src/ui/rows.ts"
+ ],
+ "Fait": [
+  "src/ui/onboarding.ts"
  ],
  "Familial": [
   "src/data/homeFilters.ts"
@@ -8152,6 +8219,9 @@
  "Lance l’épisode suivant à la fin du générique.": [
   "src/ui/settings.js"
  ],
+ "Lance ton premier film": [
+  "src/ui/onboardingSteps.ts"
+ ],
  "Lancement": [
   "src/ui/settings.js"
  ],
@@ -9924,6 +9994,9 @@
  "Masquer les notes des amis au-delà de ma position": [
   "src/ui/socialProfile.js"
  ],
+ "Masquer les premiers pas": [
+  "src/ui/onboarding.ts"
+ ],
  "Masquer les spoilers": [
   "src/ui/settings.js"
  ],
@@ -10025,6 +10098,9 @@
  ],
  "Mer": [
   "src/ui/stats.ts"
+ ],
+ "Merci !": [
+  "src/ui/onboarding.ts"
  ],
  "Merci, c’est envoyé.": [
   "src/ui/feedback.ts"
@@ -11175,6 +11251,12 @@
  "Ouverture…": [
   "src/ui/settings-media.js"
  ],
+ "Ouvre Réglages, puis Sources.": [
+  "src/ui/onboardingSteps.ts"
+ ],
+ "Ouvre le choix des profils.": [
+  "src/ui/onboardingSteps.ts"
+ ],
  "Ouvre le guide TV pour gérer tes favoris": [
   "src/ui/ctxmenu.js"
  ],
@@ -11528,6 +11610,9 @@
  "Pas encore de modérateur nommé : le propriétaire du serveur modère seul.": [
   "src/ui/forum.js"
  ],
+ "Pas encore de source ? Les « Classiques libres » de l’accueil se regardent tout de suite, gratuitement.": [
+  "src/ui/onboardingSteps.ts"
+ ],
  "Pas encore de statistiques": [
   "src/ui/stats.ts"
  ],
@@ -11664,6 +11749,9 @@
  ],
  "Pendant la lecture, l’image est analysée sur ton appareil et floutée dès qu’une scène choisie apparaît. Rien n’est envoyé. Le modèle (31 Mo) se télécharge une seule fois, dès que tu actives une catégorie.": [
   "src/ui/settings.js"
+ ],
+ "Pendant le film, la barre du bas règle le son, les sous-titres et la qualité.": [
+  "src/ui/onboardingSteps.ts"
  ],
  "Pense à masquer les révélations avec ||spoiler||.": [
   "src/ui/forum.js"
@@ -11929,6 +12017,7 @@
   "src/ui/admin/users.ts"
  ],
  "Plus tard": [
+  "src/ui/onboarding.ts",
   "src/ui/rate.ts",
   "src/ui/update-banner.ts"
  ],
@@ -12067,6 +12156,12 @@
  ],
  "Pourquoi {length} pas été importé": [
   "src/ui/migrationReport.ts"
+ ],
+ "Premier film": [
+  "src/ui/onboardingSteps.ts"
+ ],
+ "Premiers pas": [
+  "src/ui/onboarding.ts"
  ],
  "Première": [
   "src/ui/channels/upcoming.ts"
@@ -12509,6 +12604,9 @@
  ],
  "Quatre favoris au plus.": [
   "src/ui/socialProfileModel.ts"
+ ],
+ "Quatre étapes et tu regardes ton premier film. On t’accompagne.": [
+  "src/ui/onboarding.ts"
  ],
  "Que s’est-il passé ? Ce que tu faisais juste avant aide beaucoup.": [
   "src/ui/feedback.ts"
@@ -15266,6 +15364,9 @@
  "Sur tous les profils Laststream": [
   "src/ui/avatar-studio.js"
  ],
+ "Sur un autre écran, ouvre Laststream et connecte-toi avec le même identifiant.": [
+  "src/ui/onboardingSteps.ts"
+ ],
  "Surfaces": [
   "src/ui/settingsThemeEditor.ts"
  ],
@@ -15574,6 +15675,12 @@
  "Ta collection · {n} titres": [
   "src/ui/homeCreate.ts"
  ],
+ "Ta famille": [
+  "src/ui/onboardingSteps.ts"
+ ],
+ "Ta famille, tes films et ton premier visionnage : tu connais l’essentiel. Bon film !": [
+  "src/ui/onboarding.ts"
+ ],
  "Ta lecture utilise ta propre source (ton débrideur) : aucun lien n’est échangé. Elle se cale sur celle de l’hôte.": [
   "src/ui/parties.ts"
  ],
@@ -15804,6 +15911,9 @@
  ],
  "Tes fichiers": [
   "src/ui/sourceCatalog.ts"
+ ],
+ "Tes films": [
+  "src/ui/onboardingSteps.ts"
  ],
  "Tes films de l’année": [
   "src/ui/retro.js"
@@ -16103,6 +16213,9 @@
  "Ton clip est prêt": [
   "src/player/clipView.ts"
  ],
+ "Ton compte": [
+  "src/ui/onboardingSteps.ts"
+ ],
  "Ton compte Plex donne accès à plusieurs serveurs. Tu pourras ajouter les autres ensuite.": [
   "src/ui/settings-media.js"
  ],
@@ -16111,6 +16224,9 @@
  ],
  "Ton compte débrideur est indisponible. Vérifie-le dans les réglages.": [
   "src/downloads/viewModel.ts"
+ ],
+ "Ton compte est prêt": [
+  "src/ui/onboardingSteps.ts"
  ],
  "Ton compte est prêt. Ton identifiant ami :": [
   "src/ui/referral-join.ts"
@@ -16314,6 +16430,9 @@
  ],
  "Tout ce qui se regarde à plusieurs : salons ouverts, soirées planifiées, amis disponibles.": [
   "src/ui/ensemble.ts"
+ ],
+ "Tout est déjà là : rien à refaire.": [
+  "src/ui/onboardingSteps.ts"
  ],
  "Tout garder privé": [
   "src/ui/libshare.ts"
@@ -16665,6 +16784,9 @@
  ],
  "Tu en étais à <strong>{pos}</strong>": [
   "src/player/ui.ts"
+ ],
+ "Tu es connecté : ta liste, tes reprises et tes réglages te suivent sur l’ordinateur, le téléphone et la TV.": [
+  "src/ui/onboardingSteps.ts"
  ],
  "Tu es dans la salle, {name}": [
   "src/ui/referral-join.ts"
@@ -17419,6 +17541,9 @@
  ],
  "Voir": [
   "src/ui/downloadBtn.js"
+ ],
+ "Voir comment faire": [
+  "src/ui/onboarding.ts"
  ],
  "Voir en plein écran": [
   "src/ui/scenes.ts"
@@ -18408,6 +18533,9 @@
  "monstre": [
   "src/player/sessionSensitive.ts"
  ],
+ "montre-moi où": [
+  "src/ui/onboarding.ts"
+ ],
  "mpv (application Android)": [
   "src/player/engine.ts"
  ],
@@ -19381,6 +19509,12 @@
  "{n} épisodes · {d}": [
   "src/ui/retro.js"
  ],
+ "{n} étapes sur {total}": [
+  "src/ui/onboarding.ts"
+ ],
+ "{n} étapes sur {total} terminées": [
+  "src/ui/onboarding.ts"
+ ],
  "{ok} réussis · {skipped} ignorés · {failed} échoués": [
   "src/ui/migration.js"
  ],
@@ -20061,6 +20195,9 @@
  ],
  "Étape 2 sur 3": [
   "src/ui/foyer-join.ts"
+ ],
+ "Étape suivante": [
+  "src/ui/onboarding.ts"
  ],
  "État": [
   "src/ui/admin/platform.ts",

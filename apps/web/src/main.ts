@@ -162,6 +162,8 @@ setSocialLoader(() => import('./ui/socialBoot').then((m) => m.bootSocial()));
 startDlBadgeWatch();
 // Algorithme de recommandation : récolte des signaux (affichages, fiches, lectures…), chargée à part, compte connecté seulement.
 if (!demoMode) void import('./ui/recoCollect').then((m) => m.startRecoCollect(), () => {});
+// Parcours d'accueil (« Premiers pas ») : étapes franchies (source, premier film) relayées à PostHog, compte connecté seulement.
+if (!demoMode) void import('./ui/onboardingTrack').then((m) => m.startOnboardingTrack(), () => {});
 startAndroidBack(); // bouton retour Android : couche, page précédente, puis arrière-plan (LAST-499)
 // Téléphone télécommande (LAST-1690) : un écran déjà appairé (clé SCREEN_KEY de remote/link.ts) se reconnecte, chargé à part.
 try { if (!joinPage && !demoMode && localStorage.getItem('laststream.remote.screen')) import('./remote/screen').then((m) => m.resume(), () => {}); } catch (_) { /* stockage indisponible */ }
