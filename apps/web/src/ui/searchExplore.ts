@@ -4,7 +4,7 @@
 import { isKidProfile } from '../data/auth';
 import { discoverFolders, loadCatalog, matchingFolders, SERVICES_CATEGORY, type Catalog } from '../data/collections/catalog';
 import { t } from '../i18n';
-import { folderTile, renderHub } from './collections.js';
+import { folderTile, renderHub } from './collections';
 import { esc } from './util';
 
 /** Catalogue déjà chargé (l'accueil le charge pour ses rangées) : la rangée des résultats s'affiche sans attendre. */

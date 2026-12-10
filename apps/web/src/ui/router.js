@@ -18,7 +18,7 @@ import { renderLater, renderLibrary } from './library';
 import { closeModal } from './modal.js';
 import { closePlayer } from './player.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
-import { showCollection, showCollections } from './collections.js';
+import { showCollection, showCollections } from './collections';
 import { parseAddonHash, resolveAddonSlug } from './addonRoutes';
 import { showService, showServices } from './services';
 import { state } from './state.js';

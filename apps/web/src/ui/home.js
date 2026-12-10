@@ -27,7 +27,7 @@ import { renderLater, renderLibrary } from './library';
 import { keepRowState } from './rows';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { creditsLinkHTML } from './credits';
-import { renderFeatured, renderHomeCollections } from './collections.js';
+import { renderFeatured, renderHomeCollections } from './collections';
 import { renderServices } from './services';
 import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav';
 import { socialAvailable } from './socialButton';

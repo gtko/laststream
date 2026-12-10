@@ -149,7 +149,7 @@
   "src/player/sessionFailover.ts"
  ],
  ". Données : TMDb.": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  ". Tes amis restent tes amis.": [
   "src/ui/socialProfile.js"
@@ -336,7 +336,7 @@
   "src/ui/tiles.ts"
  ],
  "<b>Toutes les collections</b>": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "<em>En cours</em>": [
   "src/ui/tvPanels.ts"
@@ -502,7 +502,7 @@
  "Acteur": [
   "src/data/featured.ts",
   "src/ui/admin/system.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/person.js",
   "src/ui/stats.ts"
  ],
@@ -1772,7 +1772,7 @@
   "src/ui/admin/services.ts"
  ],
  "Aucune collection ne correspond à « {q} ».": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Aucune collection pour les enfants pour le moment.": [
   "src/ui/avatar-studio.js"
@@ -2516,7 +2516,7 @@
   "src/ui/tvPanels.ts"
  ],
  "Catégories de collections": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Catégories de réglages": [
   "src/ui/settings-ui.ts"
@@ -3592,7 +3592,7 @@
  ],
  "Classique": [
   "src/data/featured.ts",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Classiques (avant 1980)": [
   "src/data/homeFilters.ts"
@@ -3814,7 +3814,7 @@
   "src/ui/fiche.js"
  ],
  "Collection introuvable.": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Collection · {name}": [
   "src/ui/homeAdd.ts"
@@ -3822,7 +3822,7 @@
  "Collections": [
   "src/data/homeLayout.ts",
   "src/ui/avatar-studio.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/homeAdd.ts",
   "src/ui/searchExplore.ts"
  ],
@@ -3836,7 +3836,7 @@
   "src/data/collections/catalog.ts"
  ],
  "Collections · Laststream": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Collections · {fam}": [
   "src/ui/avatar-studio.js"
@@ -5192,7 +5192,7 @@
  ],
  "Décennie": [
   "src/data/featured.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts"
  ],
  "Décennies de sortie": [
@@ -5673,7 +5673,7 @@
  ],
  "En vedette": [
   "src/data/homeLayout.ts",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "En vue cette semaine": [
   "src/ui/forum.js"
@@ -5814,7 +5814,7 @@
   "src/ui/admin/platform.js"
  ],
  "Environ {total}": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Envoi impossible pour le moment": [
   "src/player/sessionActions.ts"
@@ -6369,7 +6369,7 @@
   "src/data/calendar.ts",
   "src/data/featured.ts",
   "src/data/rows.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
@@ -8801,7 +8801,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Les collections n’ont pas pu être chargées.": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/homeAdd.ts"
  ],
@@ -10619,7 +10619,7 @@
  ],
  "Note": [
   "src/player/notesView.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/person.js"
  ],
  "Note d’ensemble": [
@@ -10763,14 +10763,14 @@
   "src/ui/services.ts"
  ],
  "Nouveautés et genres sur {title}": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Nouveautés jeunesse": [
   "src/data/kid.ts",
   "src/data/rows.ts"
  ],
  "Nouveautés par service": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Nouveautés sur Canal+": [
   "src/data/rows.ts"
@@ -11123,7 +11123,7 @@
  ],
  "Parcourir": [
   "src/remote/phoneView.ts",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Parcourir le catalogue": [
   "src/ui/downloads.js"
@@ -11764,7 +11764,7 @@
   "src/data/homeLayout.ts"
  ],
  "Popularité": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Portugais": [
   "src/data/langPrefs.ts",
@@ -12642,10 +12642,10 @@
   "src/ui/tvPanels.ts"
  ],
  "Rechercher une collection": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Rechercher une collection, un studio, un acteur…": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Rechercher une discussion": [
   "src/ui/socialConvList.ts"
@@ -13307,7 +13307,7 @@
   "src/ui/forum.js"
  ],
  "Rien à voir ici pour le moment.": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/hubs.js",
   "src/ui/registry.js"
  ],
@@ -13490,7 +13490,7 @@
  ],
  "Réalisateur": [
   "src/data/featured.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/person.js",
   "src/ui/stats.ts"
  ],
@@ -13535,7 +13535,7 @@
  ],
  "Récents": [
   "src/ui/avatar-studio.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/socialConvModel.ts"
  ],
  "Réduction indisponible ici": [
@@ -14331,7 +14331,7 @@
  ],
  "Services de streaming": [
   "src/data/homeLayout.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/services.ts"
  ],
  "Services de streaming · Laststream": [
@@ -15149,7 +15149,7 @@
  ],
  "Sélection": [
   "src/ui/admin/users.js",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Sélection de la semaine": [
   "src/data/homeLayout.ts"
@@ -15214,7 +15214,7 @@
   "src/data/featured.ts",
   "src/data/rows.ts",
   "src/ui/admin/services.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
@@ -15651,7 +15651,7 @@
  ],
  "Thème": [
   "src/data/featured.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/settings-appearance.js"
  ],
  "Thème et couleur d’accent de l’application.": [
@@ -16040,7 +16040,7 @@
   "src/player/sessionPlay.ts"
  ],
  "Tout": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
   "src/ui/homeEditorial.ts",
@@ -16113,7 +16113,7 @@
   "src/ui/avatar-studio.js",
   "src/ui/channels/streaming.ts",
   "src/ui/channels/upcoming.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/home.js",
   "src/ui/homeScenes.ts",
   "src/ui/library.ts",
@@ -16140,7 +16140,7 @@
  ],
  "Toutes": [
   "src/data/tvChannelList.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/parties.ts",
   "src/ui/tv.js"
@@ -16159,7 +16159,7 @@
  ],
  "Toutes les collections": [
   "src/ui/avatar-studio.js",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Toutes les entrées du cache <strong>{prefix}</strong> seront supprimées par lots, en arrière-plan. Les prochaines requêtes seront plus lentes le temps de le reconstituer.": [
   "src/ui/admin-palette.ts",
@@ -16214,7 +16214,7 @@
  "Trier par": [
   "src/sources/picker.ts",
   "src/ui/addonCatalogPage.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/model-combobox.ts"
  ],
@@ -16537,7 +16537,7 @@
   "src/player/markbar.ts"
  ],
  "Type de titre": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/pick.ts"
  ],
@@ -17188,7 +17188,7 @@
   "src/ui/ctxmenu.js"
  ],
  "Voir les {length}": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Voir ma bibliothèque": [
   "src/ui/migration.js"
@@ -18878,7 +18878,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "{n} et plus": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "{n} fichier(s) non reconnu(s) : ils ne s’affichent sur aucune fiche.": [
   "src/ui/settings-media.js"
@@ -19172,7 +19172,7 @@
  ],
  "{title} · Laststream": [
   "src/ui/addonCatalogPage.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/forum.js",
   "src/ui/hubs.js",
   "src/ui/publicTitle.ts",

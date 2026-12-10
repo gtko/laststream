@@ -5,7 +5,7 @@ import { filtersLabel, getPick, LENGTHS, MOODS } from '../data/pick';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
-import { pillsHTML } from './collections.js';
+import { pillsHTML } from './collections';
 import { state } from './state.js';
 import { esc } from './util';
 import { filters, profileId, sel } from './pickSel';

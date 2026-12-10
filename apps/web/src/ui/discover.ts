@@ -2,7 +2,7 @@
  * filtres libres (type, genre, décennie, pays d'origine, note minimale, service) qui construisent une requête discover. */
 import { discoverFolders, loadCatalog } from '../data/collections/catalog';
 import { buildDiscoverFolder } from '../data/collections/engine';
-import { folderTile, pillsHTML, SORTS, startFolderGrid } from './collections.js';
+import { folderTile, pillsHTML, SORTS, startFolderGrid } from './collections';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { svcError, topBar } from './fragments.js';
