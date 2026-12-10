@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.217 – 2026-12-10
+
+- TV en direct : tous les pays + choix du pays avec recherche (#304) — @gtko
+
 ## v1.0.216 – 2026-12-10
 
 - Badges : annonce façon Steam avec feu d'artifice + widget « À découvrir » (#303) — @gtko
