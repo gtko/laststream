@@ -254,19 +254,9 @@
       "count": 2
     }
   },
-  "src/ui/tiles.js": {
-    "laststream/no-html-sink": {
-      "count": 4
-    }
-  },
   "src/ui/tv.js": {
     "laststream/no-html-sink": {
       "count": 9
-    }
-  },
-  "src/ui/tvPanels.js": {
-    "laststream/no-html-sink": {
-      "count": 4
     }
   },
   "src/ui/watched.js": {

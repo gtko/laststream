@@ -99,8 +99,8 @@ function mockFetch(url: string, init?: RequestInit): Response {
 }
 
 let ctx: typeof import('../src/ui/ctxmenu.js');
-let catalog: typeof import('../src/ui/catalog.js');
-let tiles: typeof import('../src/ui/tiles.js');
+let catalog: typeof import('../src/ui/catalog');
+let tiles: typeof import('../src/ui/tiles');
 let homeFilters: typeof import('../src/data/homeFilters');
 let userStoreMod: typeof import('../src/data/userStore');
 let serverStoreMod: typeof import('../src/data/serverUserStore');
@@ -113,8 +113,8 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
   ctx = await import('../src/ui/ctxmenu.js');
-  catalog = await import('../src/ui/catalog.js');
-  tiles = await import('../src/ui/tiles.js');
+  catalog = await import('../src/ui/catalog');
+  tiles = await import('../src/ui/tiles');
   homeFilters = await import('../src/data/homeFilters');
   userStoreMod = await import('../src/data/userStore');
   serverStoreMod = await import('../src/data/serverUserStore');

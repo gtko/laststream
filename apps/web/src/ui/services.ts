@@ -2,13 +2,13 @@
 import { releasedParams, todayStr } from './dates';
 import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { IMG } from './constants.js';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { row, svcError, topBar } from './fragments.js';
 import { state } from './state.js';
-import { observeTiles, posterCard, tileCard } from './tiles.js';
+import { observeTiles, posterCard, tileCard } from './tiles';
 import { esc } from './util';
 import { t } from '../i18n';
 

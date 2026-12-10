@@ -3,7 +3,7 @@
  * Ici : bascules, libellés des boutons et rangées de l'accueil. La page #/library est chargée à la demande (libraryPage.js). */
 import { isKidProfile } from '../data/auth';
 import { userStore, type LibraryEntry } from '../data/userStore';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { toast } from './dom.js';
 import { applyOrder, getOrder, type OrderedList } from '../data/listOrder';
 import { ICON } from './icons';
@@ -11,7 +11,7 @@ import { row } from './fragments.js';
 import { keepRowState } from './rows';
 import { state } from './state.js';
 import { fillMissingPosters } from './posters';
-import { posterCard } from './tiles.js';
+import { posterCard } from './tiles';
 import { t as tr } from '../i18n';
 
 /** Titre affiché (tuile, fiche) tel que les listes le lisent. */

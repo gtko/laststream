@@ -4,7 +4,7 @@
  * Commandes : glisser la carte (toucher, souris), boutons, ou clavier / télécommande : ◀ passer, ▶ garder, OK fiche. */
 import { buildDeck, endPick, filtersLabel, fromCard, getPick, joinPick, openPick, votePick } from '../data/pick';
 import { trailersAllowed } from '../player/playerState';
-import { getDetail } from './catalog.js';
+import { getDetail } from './catalog';
 import { GENRE_FR, IMG, REDUCE, STILL } from './constants.js';
 import { detailEl, toastError } from './dom.js';
 import { ficheHash } from './ficheRoute';

@@ -6,7 +6,7 @@ import { isKidProfile } from '../data/auth';
 import { keepVisible } from '../data/homeFilters';
 import { kidGenreOk } from '../data/kid';
 import { tmdb } from '../data/lt';
-import { getDetail, register, toItem } from './catalog.js';
+import { getDetail, register, toItem } from './catalog';
 import { detailEl } from './dom.js';
 import { ficheHash } from './ficheRoute';
 import { state } from './state.js';

@@ -107,8 +107,8 @@ beforeAll(async () => {
   ({ loadSeason: detailSeason } = await import('../src/ui/ficheSections'));
   ({ refreshWatchedUI: refreshWatched } = await import('../src/ui/watched.js'));
   ({ continueCardHTML } = await import('../src/ui/continue'));
-  ({ posterCard } = await import('../src/ui/tiles.js'));
-  ({ toItem } = await import('../src/ui/catalog.js'));
+  ({ posterCard } = await import('../src/ui/tiles'));
+  ({ toItem } = await import('../src/ui/catalog'));
   ({ state: stateMod } = await import('../src/ui/state.js'));
 });
 

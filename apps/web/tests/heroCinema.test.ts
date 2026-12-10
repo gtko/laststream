@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/ui/catalog.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../src/ui/catalog.js')>()),
+vi.mock('../src/ui/catalog', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/ui/catalog')>()),
   getDetail: vi.fn(async () => ({ trailer: 'abc', trailerVO: false })),
 }));
 vi.mock('../src/sources/load', async (importOriginal) => ({
@@ -13,7 +13,7 @@ vi.mock('../src/sources/load', async (importOriginal) => ({
   prefetchSources: vi.fn(),
 }));
 
-let catalog: typeof import('../src/ui/catalog.js');
+let catalog: typeof import('../src/ui/catalog');
 let hero: typeof import('../src/ui/hero');
 let preview: typeof import('../src/ui/preview');
 /** Aperçu en cours (sous-ensemble de l'état lu par preview.js). */
@@ -53,7 +53,7 @@ beforeAll(async () => {
   if (!('ResizeObserver' in globalThis)) {
     (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
   }
-  catalog = await import('../src/ui/catalog.js');
+  catalog = await import('../src/ui/catalog');
   hero = await import('../src/ui/hero');
   preview = await import('../src/ui/preview');
   state = (await import('../src/ui/state.js')).state as unknown as typeof state;

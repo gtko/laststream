@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { getDetail } from './catalog.js';
+import { getDetail } from './catalog';
 import { DWELL_MS, REDUCE, STILL, YT_ORIGIN, ambientOn } from './constants.js';
 import { ICON } from './icons';
 import { app } from './dom.js';

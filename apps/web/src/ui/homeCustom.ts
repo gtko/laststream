@@ -6,11 +6,11 @@ import { fetchRowTitles, type RawTitle } from '../data/homeRowSources';
 import { keepVisible } from '../data/homeFilters';
 import { channelsOn } from '../data/flags';
 import { filterAvailable } from './avail';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { row, section } from './fragments.js';
 import { mountRowMenus } from './homeRowMenu';
 import { socialAvailable } from './socialButton';
-import { observeTiles, posterCard } from './tiles.js';
+import { observeTiles, posterCard } from './tiles';
 
 /** Une rangée ajoutée qui garde moins de titres que ça n'est pas affichée (pas de rangée presque vide). */
 export const MIN_TITLES = 3;

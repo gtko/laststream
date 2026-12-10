@@ -7,7 +7,7 @@ vi.mock('../src/data/lt', async (orig) => ({ ...(await orig<Record<string, unkno
 vi.mock('../src/ui/device', () => ({ isTvDevice: () => false }));
 vi.mock('../src/player/sessionClose', () => ({ closePlayer: vi.fn() }));
 vi.mock('../src/player/sessionUi', () => ({ minimizePlayer: vi.fn() }));
-vi.mock('../src/ui/catalog.js', () => ({ register: (x: unknown) => x, toItem: (x: unknown) => x }));
+vi.mock('../src/ui/catalog', () => ({ register: (x: unknown) => x, toItem: (x: unknown) => x }));
 vi.mock('../src/ui/library', () => ({ inLater: () => false, toggleLaterToast: vi.fn() }));
 vi.mock('../src/player/shell', async (orig) => ({ ...(await orig<Record<string, unknown>>()), shellHasFrames: () => true }));
 

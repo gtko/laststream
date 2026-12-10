@@ -7,7 +7,7 @@ vi.mock('../src/sources/load', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/sources/load')>()),
   prefetchSources: vi.fn(),
 }));
-vi.mock('../src/ui/catalog.js', () => ({ getDetail: vi.fn(async () => ({ trailer: 'abc', trailerVO: false })) }));
+vi.mock('../src/ui/catalog', () => ({ getDetail: vi.fn(async () => ({ trailer: 'abc', trailerVO: false })) }));
 
 let startPreview: typeof import('../src/ui/preview').startPreview;
 let stopPreview: typeof import('../src/ui/preview').stopPreview;

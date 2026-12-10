@@ -25,7 +25,7 @@ import { fillProviders } from './providers.js';
 import { movieEndsText, refreshFicheEnds } from './ficheEnds';
 import { applyRestore } from './router.js';
 import { state } from './state.js';
-import { observeTiles, posterCard } from './tiles.js';
+import { observeTiles, posterCard } from './tiles';
 import { tv } from './tv.js';
 import { esc, fmtDate, fmtMin, store } from './util';
 import { t as tr, tn, intlLocale } from '../i18n';

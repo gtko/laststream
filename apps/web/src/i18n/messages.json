@@ -74,7 +74,7 @@
   "src/ui/soon.ts"
  ],
  ", chaîne actuelle": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  ", choisi": [
   "src/ui/shareDialog.js"
@@ -87,7 +87,7 @@
   "src/ui/tv.js"
  ],
  ", en cours : {title}": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  ", en direct": [
   "src/ui/shows.js"
@@ -143,7 +143,7 @@
   "src/ui/socialConvList.ts"
  ],
  ", {unread} non lu": [
-  "src/ui/socialConv.js"
+  "src/ui/socialConv.ts"
  ],
  ". Aucune autre source à essayer automatiquement.": [
   "src/player/sessionFailover.ts"
@@ -155,10 +155,10 @@
   "src/ui/socialProfile.js"
  ],
  ". {name}, Top 10 cette semaine": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  ". {title}, Top 10 cette semaine": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "/ {peers} peers": [
   "src/sources/picker.ts"
@@ -189,7 +189,7 @@
   "src/ui/partypanel.js"
  ],
  "1 nouvel épisode": [
-  "src/ui/tiles.js",
+  "src/ui/tiles.ts",
   "src/ui/watched.js"
  ],
  "1 série vue": [
@@ -330,22 +330,22 @@
   "src/sources/picker.ts"
  ],
  "<b>TOP</b><i>{n}</i><em>cette semaine</em>": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "<b>TOP</b><i>{rank}</i><em>cette semaine</em>": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "<b>Toutes les collections</b>": [
   "src/ui/collections.js"
  ],
  "<em>En cours</em>": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "<em>Message indisponible</em>": [
   "src/ui/admin/community.ts"
  ],
  "<i>Programme non communiqué</i>": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "<strong>Attention.</strong> Fermer les inscriptions bloque les nouveaux comptes (les liens ne sont pas consommés). Activer la maintenance fait répondre « 503 » à tout le monde sauf toi : tous les utilisateurs perdent l’accès tant qu’elle est active.": [
   "src/ui/admin/system.ts"
@@ -889,7 +889,7 @@
  ],
  "Ajouter aux favoris :": [
   "src/ui/tv.js",
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Ajouter des amis": [
   "src/ui/sharedList.js",
@@ -1420,7 +1420,7 @@
   "src/data/calendar.ts",
   "src/ui/fiche.js",
   "src/ui/homeEditorial.js",
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Au cinéma en ce moment": [
   "src/data/rows.ts"
@@ -1525,7 +1525,7 @@
   "src/ui/tv.js"
  ],
  "Aucun favori pour le moment : touche l’étoile d’une chaîne pour la garder ici.": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Aucun filleul.": [
   "src/ui/admin/account-drawer.js"
@@ -1642,7 +1642,7 @@
   "src/player/sessionDialog.ts"
  ],
  "Aucun sous-titre sur cette chaîne.": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Aucun sous-titre trouvé.": [
   "src/player/panels.ts"
@@ -1748,7 +1748,7 @@
   "src/ui/tv.js"
  ],
  "Aucune chaîne ne correspond{v}.": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Aucune chaîne pour ces filtres : élargis le pays, la langue ou la recherche.": [
   "src/ui/tv.js"
@@ -1928,7 +1928,7 @@
   "src/ui/guestplayer.js",
   "src/ui/settings-ui.ts",
   "src/ui/tvControls.ts",
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Audio : {label}": [
   "src/player/sessionActions.ts"
@@ -1942,7 +1942,7 @@
   "src/remote/phoneView.ts",
   "src/ui/player.js",
   "src/ui/settings-ui.ts",
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Audiodescription": [
   "src/player/trackgroups.ts"
@@ -2513,7 +2513,7 @@
   "src/ui/forum.js",
   "src/ui/homeAdd.ts",
   "src/ui/tv.js",
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Catégories de collections": [
   "src/ui/collections.js"
@@ -3279,10 +3279,10 @@
   "src/ui/player.js"
  ],
  "Chaîne {num},": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Chaîne, numéro ou programme": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Chaînes": [
   "index.html",
@@ -3291,7 +3291,7 @@
   "src/ui/fiche.js",
   "src/ui/player.js",
   "src/ui/settings-sources.js",
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Chaînes TV": [
   "src/data/homeLayout.ts"
@@ -4872,7 +4872,7 @@
  ],
  "Discussion": [
   "src/ui/partylobby.js",
-  "src/ui/socialConv.js",
+  "src/ui/socialConv.ts",
   "src/ui/socialConvThread.js",
   "src/ui/socialSidebar.js"
  ],
@@ -6186,13 +6186,13 @@
   "src/ui/settings-media.js",
   "src/ui/shareDialog.js",
   "src/ui/socialProfile.js",
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Fermer la discussion": [
   "src/ui/socialConvThread.js"
  ],
  "Fermer la discussion avec {name}": [
-  "src/ui/socialConv.js"
+  "src/ui/socialConv.ts"
  ],
  "Fermer la liste": [
   "src/ui/model-combobox.js"
@@ -6325,7 +6325,7 @@
   "src/ui/shareDialog.js",
   "src/ui/sharedList.js",
   "src/ui/socialProfile.js",
-  "src/ui/tiles.js",
+  "src/ui/tiles.ts",
   "src/ui/util.ts"
  ],
  "Film ancien": [
@@ -8560,7 +8560,7 @@
   "src/ui/ficheSections.ts"
  ],
  "Le {upDate}": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Lecteur": [
   "src/ui/settings.js"
@@ -9811,11 +9811,11 @@
   "src/ui/calendarPage.js",
   "src/ui/events.js",
   "src/ui/fiche.js",
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Me rappeler :": [
   "src/ui/calendarPage.js",
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Meilleur résultat": [
   "src/ui/search.js"
@@ -10716,10 +10716,10 @@
   "src/ui/settings-appearance.js"
  ],
  "Nouveau film": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Nouveau film sorti": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Nouveau groupe": [
   "src/ui/socialConvList.ts"
@@ -10791,7 +10791,7 @@
   "src/ui/shows.js"
  ],
  "Nouvel épisode le {air_date}": [
-  "src/ui/catalog.js"
+  "src/ui/catalog.ts"
  ],
  "Nouvelle annonce": [
   "src/ui/admin/system.ts"
@@ -10809,11 +10809,11 @@
   "src/ui/pickSwipe.js"
  ],
  "Nouvelle saison": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Nouvelle série": [
   "src/ui/homeEditorial.js",
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Nouvelles vidéos de tes chaînes": [
   "src/ui/channels/homeRows.js",
@@ -11013,7 +11013,7 @@
   "src/player/messageBubble.ts"
  ],
  "Ouvrir la discussion avec {name}": [
-  "src/ui/socialConv.js"
+  "src/ui/socialConv.ts"
  ],
  "Ouvrir la fiche": [
   "src/ui/admin-palette.js",
@@ -11946,10 +11946,10 @@
   "src/data/homeLayout.ts",
   "src/ui/fiche.js",
   "src/ui/homeEditorial.js",
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Prochainement, le {upDate}": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Prochaines diffusions": [
   "src/ui/channels/upcoming.ts",
@@ -12269,7 +12269,7 @@
   "index.html",
   "src/player/sessionActions.ts",
   "src/sources/rank.ts",
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Qualité maximale": [
   "src/ui/settings.js"
@@ -12464,11 +12464,11 @@
   "src/ui/calendarPage.js",
   "src/ui/events.js",
   "src/ui/fiche.js",
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Rappel activé :": [
   "src/ui/calendarPage.js",
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Rappel retiré": [
   "src/ui/events.js"
@@ -12639,7 +12639,7 @@
   "src/ui/hidden.js"
  ],
  "Rechercher une chaîne": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Rechercher une collection": [
   "src/ui/collections.js"
@@ -13079,7 +13079,7 @@
  ],
  "Retirer des favoris :": [
   "src/ui/tv.js",
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Retirer du carnet": [
   "src/ui/words.js"
@@ -14083,7 +14083,7 @@
   "src/data/migration/plex.ts",
   "src/data/migration/simkl.ts",
   "src/data/stats.ts",
-  "src/ui/catalog.js",
+  "src/ui/catalog.ts",
   "src/ui/ficheModel.ts",
   "src/ui/invites.js",
   "src/ui/socialCard.js"
@@ -14569,7 +14569,7 @@
   "src/data/calendar.ts",
   "src/ui/ficheModel.ts",
   "src/ui/soon.ts",
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Sortie en France": [
   "src/ui/fiche.js"
@@ -14635,7 +14635,7 @@
   "src/ui/guestsubs.ts",
   "src/ui/settings.js",
   "src/ui/tvControls.ts",
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Sous-titres (C)": [
   "src/ui/channels/ytWatch.ts"
@@ -15120,7 +15120,7 @@
   "src/ui/admin/sections.ts"
  ],
  "S{season_number} disponible": [
-  "src/ui/catalog.js"
+  "src/ui/catalog.ts"
  ],
  "S{s} · É{e}": [
   "src/ui/retro.js"
@@ -15188,7 +15188,7 @@
   "src/ui/shareDialog.js",
   "src/ui/sharedList.js",
   "src/ui/socialProfile.js",
-  "src/ui/tiles.js",
+  "src/ui/tiles.ts",
   "src/ui/util.ts"
  ],
  "Série arrêtée.": [
@@ -15961,7 +15961,7 @@
   "src/ui/home.js"
  ],
  "Top 10 cette semaine, numéro {rank}": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "Top 10 des émissions": [
   "src/ui/shows.js"
@@ -16031,7 +16031,7 @@
   "src/player/sessionActions.ts"
  ],
  "Tous publics": [
-  "src/ui/catalog.js"
+  "src/ui/catalog.ts"
  ],
  "Tous tes amis sont déjà dans cette liste.": [
   "src/ui/sharedList.js"
@@ -16906,7 +16906,7 @@
   "src/player/sessionActions.ts"
  ],
  "Une seule piste audio sur cette chaîne.": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "Une synchro est déjà en cours.": [
   "src/ui/syncTrakt.js"
@@ -17276,7 +17276,7 @@
   "src/data/featured.ts"
  ],
  "Vu": [
-  "src/ui/tiles.js",
+  "src/ui/tiles.ts",
   "src/ui/watched.js"
  ],
  "Vu : retiré de « À regarder plus tard »": [
@@ -17583,7 +17583,7 @@
   "src/ui/shows.js"
  ],
  "card tile": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "carrousel": [
   "src/ui/scenes.ts"
@@ -17630,10 +17630,10 @@
   "src/ui/channels/page.js"
  ],
  "chaîne": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "chaînes": [
-  "src/ui/tvPanels.js"
+  "src/ui/tvPanels.ts"
  ],
  "clé importée": [
   "src/ui/admin/services.js"
@@ -18138,7 +18138,7 @@
   "src/ui/person.js"
  ],
  "note {score}": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "notes d’amis": [
   "src/player/cinemaView.ts"
@@ -18237,7 +18237,7 @@
   "src/ui/libshare.ts"
  ],
  "reprise {label}": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "reste {min} min": [
   "src/ui/socialFmt.ts"
@@ -18801,7 +18801,7 @@
   "src/ui/shows.js"
  ],
  "{name}, Prochainement, le {upDate}{v}, {cd}": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "{name}, en direct : {title}": [
   "src/ui/tvHub.js"
@@ -18942,7 +18942,7 @@
   "src/ui/words.js"
  ],
  "{n} nouveaux épisodes": [
-  "src/ui/tiles.js",
+  "src/ui/tiles.ts",
   "src/ui/watched.js"
  ],
  "{n} participant\u0005{n} participants": [
@@ -19283,7 +19283,7 @@
   "src/ui/socialConvModel.ts"
  ],
  "{v}, disponible sur {name}": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "{v}, {v2} et {v3} autre{v4} écrivent…": [
   "src/ui/socialConvModel.ts"
@@ -19439,7 +19439,7 @@
   "src/ui/downloadBtn.js"
  ],
  "· reste {rem}": [
-  "src/ui/tiles.js"
+  "src/ui/tiles.ts"
  ],
  "· sans expiration": [
   "src/ui/admin/account-drawer.js"

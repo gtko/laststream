@@ -8,7 +8,7 @@ import { hiddenCounts, hiddenView } from '../data/hiddenView';
 import { isKidProfile } from '../data/auth';
 import { ICON } from './icons';
 import { IMG } from './constants.js';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';

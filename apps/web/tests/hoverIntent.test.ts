@@ -46,7 +46,7 @@ function mockFetch(url: string): Response {
   return json({ error: 'not_found' }, 404);
 }
 
-let catalog: typeof import('../src/ui/catalog.js');
+let catalog: typeof import('../src/ui/catalog');
 let hero: typeof import('../src/ui/hero');
 let hover: typeof import('../src/ui/hover');
 let load: typeof import('../src/sources/load');
@@ -99,7 +99,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   Element.prototype.scrollIntoView = () => undefined;
   await import('../src/ui/ctxmenu.js');
-  catalog = await import('../src/ui/catalog.js');
+  catalog = await import('../src/ui/catalog');
   hero = await import('../src/ui/hero');
   hover = await import('../src/ui/hover');
   await import('../src/ui/sources-ui.js');

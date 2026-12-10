@@ -7,7 +7,7 @@ import { LI } from '../player/icons';
 import { stopPreview } from './preview';
 import { exitExternalFullscreen, externalControls, externalKind, externalSample, startExternal, stopExternal } from './tvExternal';
 import { bannerEl, ensureEpg, epgKey, fmtHM, getFavs, logoHTML, nowNext, perrEl, playableChannels, playerEl, setChannelDown, statusEl, toggleFav, tv, videoEl } from './tv.js';
-import { focusTracks, mountChannelsPanel, renderTracksPanel, tracksKey } from './tvPanels.js';
+import { focusTracks, mountChannelsPanel, renderTracksPanel, tracksKey } from './tvPanels';
 import { pillView, reasonOfExternal, reasonOfHls, reduceTvStatus, renderTvStatus, statusView } from './tvStatus';
 import {
   IdleUi, UI_IDLE_MS, hlsAudioOptions, hlsLevelOptions, hlsSubtitleOptions, hlsTech, htmlAudioList, htmlAudioOptions,

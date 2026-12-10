@@ -3,29 +3,50 @@
  * favoris, liste fenêtrée pour des centaines de chaînes, clavier et télécommande). Le DOM est dessiné ici ; les données
  * (chaînes, programmes, favoris, lecture) arrivent par `deps`, ce qui permet de l'essayer hors du lecteur. */
 import { centerScroll, chipList, filterChannels, windowRange } from '../data/tvChannelList';
+import type { ChipId, PanelChannel } from '../data/tvChannelList';
 import { ICON } from './icons';
 import { LI } from '../player/icons';
 import { tracksModel } from './tvControls';
+import type { TrackOpt } from './tvControls';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Hauteur d'une ligne de la liste des chaînes (px à 15 px de police) : fixe, pour fenêtrer. */
 const ROW_H = 68;
 
-const shellHead = (title, sub, extra) => '<div class="pn-top"><div class="pn-ttl"><h2 id="pn-title">' + esc(title) + '</h2>' +
+type TracksModel = ReturnType<typeof tracksModel>;
+type TrackRowView = TracksModel['audio'][number];
+/** Chaîne du panneau : celle du lecteur, avec son nom et le numéro de la box éventuelle. */
+export type PanelChan = Omit<PanelChannel, 'name' | 'box'> & { name: string; box?: { num?: number | string | null } | null };
+type NowNext = { cur?: { title: string; start: number; stop: number } | null } | null | undefined;
+/** Données et actions fournies par le lecteur. */
+export interface ChannelsDeps {
+  channels(): PanelChan[];
+  currentId(): string | null | undefined;
+  favs(): Iterable<string>;
+  toggleFav(id: string): void;
+  logoHTML(c: PanelChan, cls: string): string;
+  nowNext(c: PanelChan, nowSec: number): NowNext;
+  ensureEpg(list: PanelChan[]): unknown;
+  onPick(c: PanelChan): void;
+}
+type TracksInput = { audio?: readonly TrackOpt[] | null; subs?: readonly TrackOpt[] | null; levels?: readonly TrackOpt[] | null; channelName?: string };
+const pitems = (root: ParentNode | null | undefined): HTMLElement[] => (root ? Array.from(root.querySelectorAll<HTMLElement>('[data-pitem]')) : []);
+
+const shellHead = (title: string, sub: string | undefined, extra?: string) => '<div class="pn-top"><div class="pn-ttl"><h2 id="pn-title">' + esc(title) + '</h2>' +
   (sub ? '<p class="pn-sub">' + esc(sub) + '</p>' : '') + '</div>' + (extra || '') +
   '<button type="button" class="lp-btn pn-x" data-pclose-panel aria-label="' + tr('Fermer') + '">' + LI.close + '</button></div>';
 
 // ---------- Audio et sous-titres ----------
 
-function optHTML(r, kind) {
+function optHTML(r: TrackRowView, kind: string) {
   return '<li><button type="button" class="tp-opt' + (r.selected ? ' is-on' : '') + '" role="radio" aria-checked="' + (r.selected ? 'true' : 'false') +
     '" data-pitem="' + kind + '" data-pid="' + esc(r.id) + '" tabindex="' + (r.selected ? '0' : '-1') + '">' +
     '<span class="tp-chk" aria-hidden="true">' + (r.selected ? LI.check : '') + '</span>' +
     '<span class="tp-txt"><span class="tp-lbl">' + esc(r.text) + '</span>' + (r.detail ? '<span class="tp-det">' + esc(r.detail) + '</span>' : '') + '</span></button></li>';
 }
 
-function colHTML(id, title, rows, kind, empty) {
+function colHTML(...[id, title, rows, kind, empty]: [id: string, title: string, rows: TrackRowView[], kind: string, empty: string]) {
   const list = rows.length
     ? '<ul class="tp-list" role="radiogroup" aria-labelledby="tp-h-' + id + '">' + rows.map((r) => optHTML(r, kind)).join('') + '</ul>'
     : '<p class="tp-empty">' + esc(empty) + '</p>';
@@ -33,7 +54,7 @@ function colHTML(id, title, rows, kind, empty) {
 }
 
 /** Contenu du panneau « Audio et sous-titres » : deux colonnes, puis la ligne « Qualité » s'il y a plusieurs niveaux. */
-function tracksHTML(model, channelName) {
+function tracksHTML(model: TracksModel, channelName: string | undefined) {
   const q = model.quality.length
     ? '<section class="tp-quality" data-col="quality"><h3 id="tp-h-quality">' + tr('Qualité') + '</h3><div class="tp-chips" role="radiogroup" aria-labelledby="tp-h-quality">' +
       model.quality.map((r) => '<button type="button" class="tp-chip' + (r.selected ? ' is-on' : '') + '" role="radio" aria-checked="' + (r.selected ? 'true' : 'false') +
@@ -50,26 +71,27 @@ function tracksHTML(model, channelName) {
  * Dessine le panneau « Audio et sous-titres » dans `el` d'après les pistes lues ({audio, subs, levels} : options
  * `{id, label, selected}`). Conserve le focus sur l'entrée choisie quand le panneau est redessiné.
  */
-export function renderTracksPanel(el, { audio, subs, levels, channelName }) {
-  const focusedId = el.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.pitem + '|' + document.activeElement.dataset.pid : '';
+export function renderTracksPanel(el: HTMLElement, { audio, subs, levels, channelName }: TracksInput) {
+  const ae = document.activeElement as HTMLElement;
+  const focusedId = el.contains(ae) && ae.dataset ? ae.dataset.pitem + '|' + ae.dataset.pid : '';
   const model = tracksModel(audio, subs, levels);
   const html = tracksHTML(model, channelName);
   if (el.dataset.html !== html) {
     el.dataset.html = html;
-    el.innerHTML = html;
+    el.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- HTML échappé par esc()
   }
   if (focusedId) {
     const [kind, id] = focusedId.split('|');
-    const again = Array.from(el.querySelectorAll('[data-pitem]')).find((b) => b.dataset.pitem === kind && b.dataset.pid === id);
+    const again = pitems(el).find((b) => b.dataset.pitem === kind && b.dataset.pid === id);
     if (again && document.activeElement !== again) again.focus({ preventScroll: true });
   }
   return model;
 }
 
 /** Donne le focus à la piste choisie de la colonne demandée (`audio`, `sub`, `quality`), sinon à la première entrée. */
-export function focusTracks(el, col) {
+export function focusTracks(el: HTMLElement, col?: string) {
   const scope = el.querySelector('[data-col="' + (col || 'audio') + '"]') || el;
-  const b = scope.querySelector('[aria-checked="true"]') || scope.querySelector('[data-pitem]') || el.querySelector('[data-pitem]');
+  const b = scope.querySelector<HTMLElement>('[aria-checked="true"]') || scope.querySelector<HTMLElement>('[data-pitem]') || el.querySelector<HTMLElement>('[data-pitem]');
   if (b) b.focus({ preventScroll: true });
 }
 
@@ -77,18 +99,18 @@ export function focusTracks(el, col) {
  * Clavier du panneau des pistes : haut et bas dans la colonne (puis vers la ligne Qualité), gauche et droite d'une colonne
  * à l'autre au même rang, ou entre niveaux de qualité. Renvoie true si la touche est traitée.
  */
-export function tracksKey(el, e) {
-  const t = e.target instanceof Element ? e.target.closest('[data-pitem]') : null;
+export function tracksKey(el: HTMLElement, e: KeyboardEvent) {
+  const t = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-pitem]') : null;
   if (!t || !el.contains(t)) return false;
-  const col = t.closest('[data-col]');
+  const col = t.closest<HTMLElement>('[data-col]');
   if (!col) return false;
-  const items = (c) => (c ? Array.from(c.querySelectorAll('[data-pitem]')) : []);
+  const items = pitems;
   const mine = items(col);
   const i = mine.indexOf(t);
   const quality = col.dataset.col === 'quality';
-  const go = (b) => { if (b) b.focus(); return true; };
-  const sideways = (dir) => {
-    const other = dir > 0 ? col.nextElementSibling : col.previousElementSibling;
+  const go = (b: HTMLElement | null | undefined) => { if (b) b.focus(); return true; };
+  const sideways = (dir: number) => {
+    const other = (dir > 0 ? col.nextElementSibling : col.previousElementSibling) as HTMLElement | null;
     const list = other && other.dataset.col ? items(other) : [];
     return go(list.length ? list[Math.min(i, list.length - 1)] : null);
   };
@@ -109,7 +131,7 @@ export function tracksKey(el, e) {
 
 // ---------- Chaînes ----------
 
-const progressOf = (nn, now) => (nn && nn.cur ? Math.max(0, Math.min(100, Math.round(((now - nn.cur.start) / Math.max(1, nn.cur.stop - nn.cur.start)) * 100))) : 0);
+const progressOf = (nn: NowNext, now: number) => (nn && nn.cur ? Math.max(0, Math.min(100, Math.round(((now - nn.cur.start) / Math.max(1, nn.cur.stop - nn.cur.start)) * 100))) : 0);
 
 /**
  * Monte le panneau « Chaînes » dans `el`. `deps` :
@@ -118,29 +140,29 @@ const progressOf = (nn, now) => (nn && nn.cur ? Math.max(0, Math.min(100, Math.r
  *  - onPick(channel) : l'utilisateur choisit une chaîne.
  * Renvoie { focusCurrent, key(e), refresh, dispose }.
  */
-export function mountChannelsPanel(el, deps) {
-  let chip = 'all';
+export function mountChannelsPanel(el: HTMLElement, deps: ChannelsDeps) {
+  let chip: ChipId = 'all';
   let q = '';
-  let shown = [];
+  let shown: PanelChan[] = [];
   let active = 0;
   let alive = true;
   let raf = 0;
   const all = deps.channels();
-  const favSet = () => new Set(deps.favs());
+  const favSet = () => new Set<string>(deps.favs());
 
   el.dataset.html = '';
-  el.innerHTML = shellHead(tr('Chaînes'), '', '<span class="cp-count" id="cp-count" aria-live="polite"></span>') +
+  el.innerHTML = shellHead(tr('Chaînes'), '', '<span class="cp-count" id="cp-count" aria-live="polite"></span>') + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
     '<div class="cp-tools"><label class="cp-search"><span class="sr-only">' + tr('Rechercher une chaîne') + '</span>' + ICON.search +
     '<input type="search" class="cp-q" placeholder="' + tr('Chaîne, numéro ou programme') + '" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="cp-list"></label>' +
     '<div class="cp-chips" role="group" aria-label="' + tr('Catégories') + '"></div></div>' +
     '<div class="cp-list" id="cp-list" role="list" aria-label="' + tr('Chaînes') + '"><div class="cp-spacer"></div></div>' +
     '<p class="cp-empty" role="status" hidden></p>';
-  const input = el.querySelector('.cp-q');
-  const chipsEl = el.querySelector('.cp-chips');
-  const listEl = el.querySelector('.cp-list');
-  const spacer = el.querySelector('.cp-spacer');
-  const emptyEl = el.querySelector('.cp-empty');
-  const countEl = el.querySelector('#cp-count');
+  const input = el.querySelector<HTMLInputElement>('.cp-q')!;
+  const chipsEl = el.querySelector<HTMLElement>('.cp-chips')!;
+  const listEl = el.querySelector<HTMLElement>('.cp-list')!;
+  const spacer = el.querySelector<HTMLElement>('.cp-spacer')!;
+  const emptyEl = el.querySelector<HTMLElement>('.cp-empty')!;
+  const countEl = el.querySelector<HTMLElement>('#cp-count')!;
 
   // La police du panneau grandit sur très grand écran : la hauteur des lignes suit.
   const rowH = () => {
@@ -152,11 +174,11 @@ export function mountChannelsPanel(el, deps) {
     const favs = favSet();
     const list = chipList(all, favs);
     if (!list.some((k) => k.id === chip)) chip = 'all';
-    chipsEl.innerHTML = list.map((k) => '<button type="button" class="cp-chip" data-chip="' + k.id + '" aria-pressed="' + (k.id === chip) + '">' + esc(k.label) +
+    chipsEl.innerHTML = list.map((k) => '<button type="button" class="cp-chip" data-chip="' + k.id + '" aria-pressed="' + (k.id === chip) + '">' + esc(k.label) + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
       (k.id === 'all' || k.id === 'fav' || k.count ? '<span>' + k.count + '</span>' : '') + '</button>').join('');
   }
 
-  function rowHTML(c, i, h, now, favs, curId) {
+  function rowHTML(...[c, i, h, now, favs, curId]: [c: PanelChan, i: number, h: number, now: number, favs: Set<string>, curId: string | null | undefined]) {
     const nn = deps.nowNext(c, now);
     const cur = c.id === curId;
     const fav = favs.has(c.id);
@@ -177,7 +199,7 @@ export function mountChannelsPanel(el, deps) {
 
   let lastKey = '';
   const asked = new Set();
-  function drawRows(force) {
+  function drawRows(force: boolean) {
     raf = 0;
     if (!alive) return;
     const h = rowH();
@@ -188,18 +210,19 @@ export function mountChannelsPanel(el, deps) {
     const key = [start, end, active, shown.length, curId, Array.from(favs).join(','), Math.floor(now / 30), h].join('|');
     if (!force && key === lastKey) return;
     lastKey = key;
-    const hadFocus = listEl.contains(document.activeElement);
-    const focusI = hadFocus && document.activeElement.dataset ? document.activeElement.dataset.i : null;
-    const focusFav = hadFocus && document.activeElement.matches('.cp-fav') ? document.activeElement.closest('.cp-row').dataset.i : null;
+    const ae = document.activeElement as HTMLElement;
+    const hadFocus = listEl.contains(ae);
+    const focusI = hadFocus && ae.dataset ? ae.dataset.i : null;
+    const focusFav = hadFocus && ae.matches('.cp-fav') ? (ae.closest('.cp-row') as HTMLElement).dataset.i : null;
     spacer.style.height = shown.length * h + 'px';
     let html = '';
-    for (let i = start; i < end; i += 1) html += rowHTML(shown[i], i, h, now, favs, curId);
-    spacer.innerHTML = html;
+    for (let i = start; i < end; i += 1) html += rowHTML(shown[i]!, i, h, now, favs, curId);
+    spacer.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
     if (focusFav != null) {
-      const f = spacer.querySelector('.cp-row[data-i="' + focusFav + '"] .cp-fav');
+      const f = spacer.querySelector<HTMLElement>('.cp-row[data-i="' + focusFav + '"] .cp-fav');
       if (f) f.focus({ preventScroll: true });
     } else if (focusI != null) {
-      const f = spacer.querySelector('.cp-main[data-i="' + focusI + '"]');
+      const f = spacer.querySelector<HTMLElement>('.cp-main[data-i="' + focusI + '"]');
       if (f) f.focus({ preventScroll: true });
     }
     // Programmes des lignes visibles : demandés une fois par chaîne, la liste est redessinée à leur arrivée.
@@ -211,7 +234,7 @@ export function mountChannelsPanel(el, deps) {
   }
   const schedule = () => { if (!raf && alive) raf = requestAnimationFrame(() => drawRows(false)); };
 
-  function refresh(keepActive) {
+  function refresh(keepActive: boolean) {
     const favs = favSet();
     shown = filterChannels(all, { chip, q, favs });
     if (!keepActive) active = Math.min(active, Math.max(0, shown.length - 1));
@@ -224,7 +247,7 @@ export function mountChannelsPanel(el, deps) {
     drawRows(true);
   }
 
-  function scrollTo(i, center) {
+  function scrollTo(i: number, center: boolean) {
     const h = rowH();
     const view = listEl.clientHeight;
     if (center) listEl.scrollTop = centerScroll(i, h, view, shown.length);
@@ -232,13 +255,13 @@ export function mountChannelsPanel(el, deps) {
     else if ((i + 1) * h > listEl.scrollTop + view) listEl.scrollTop = (i + 1) * h - view;
   }
 
-  function focusRow(i, fav) {
+  function focusRow(i: number, fav: boolean) {
     if (!shown.length) return;
     active = Math.max(0, Math.min(shown.length - 1, i));
     scrollTo(active, false);
     lastKey = '';
     drawRows(true);
-    const b = spacer.querySelector('.cp-row[data-i="' + active + '"] ' + (fav ? '.cp-fav' : '.cp-main'));
+    const b = spacer.querySelector<HTMLElement>('.cp-row[data-i="' + active + '"] ' + (fav ? '.cp-fav' : '.cp-main'));
     if (b) b.focus({ preventScroll: true });
   }
 
@@ -249,7 +272,7 @@ export function mountChannelsPanel(el, deps) {
     scrollTo(i, true);
     lastKey = '';
     drawRows(true);
-    const b = spacer.querySelector('.cp-main[data-i="' + i + '"]');
+    const b = spacer.querySelector<HTMLElement>('.cp-main[data-i="' + i + '"]');
     if (b) b.focus({ preventScroll: true });
   }
 
@@ -257,9 +280,9 @@ export function mountChannelsPanel(el, deps) {
   listEl.addEventListener('scroll', onScroll, { passive: true });
   input.addEventListener('input', () => { q = input.value; active = 0; listEl.scrollTop = 0; refresh(true); });
   chipsEl.addEventListener('click', (e) => {
-    const b = e.target instanceof Element ? e.target.closest('[data-chip]') : null;
+    const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-chip]') : null;
     if (!b) return;
-    chip = b.dataset.chip;
+    chip = b.dataset.chip as ChipId;
     active = 0;
     listEl.scrollTop = 0;
     drawChips();
@@ -268,23 +291,23 @@ export function mountChannelsPanel(el, deps) {
   el.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
-    const f = t.closest('[data-pfav]');
+    const f = t.closest<HTMLElement>('[data-pfav]');
     if (f && el.contains(f)) {
       e.preventDefault();
       e.stopPropagation();
-      const row = f.closest('.cp-row');
+      const row = f.closest<HTMLElement>('.cp-row');
       const idx = row ? Number(row.dataset.i) : active;
-      deps.toggleFav(f.dataset.pfav);
+      deps.toggleFav(f.dataset.pfav as string);
       drawChips();
       refresh(true);
       active = Math.min(idx, Math.max(0, shown.length - 1));
       lastKey = '';
       drawRows(true);
-      const again = spacer.querySelector('.cp-row[data-i="' + active + '"] .cp-fav') || spacer.querySelector('.cp-row .cp-main');
+      const again = spacer.querySelector<HTMLElement>('.cp-row[data-i="' + active + '"] .cp-fav') || spacer.querySelector<HTMLElement>('.cp-row .cp-main');
       if (again) again.focus({ preventScroll: true });
       return;
     }
-    const m = t.closest('.cp-main');
+    const m = t.closest<HTMLElement>('.cp-main');
     if (m && el.contains(m)) {
       e.preventDefault();
       e.stopPropagation();
@@ -300,7 +323,7 @@ export function mountChannelsPanel(el, deps) {
     focusCurrent,
     refresh: () => { drawChips(); refresh(true); },
     /** Clavier : true = traité ici, false = laissé au navigateur (saisie, activation d'un bouton), null = au lecteur. */
-    key(e) {
+    key(e: KeyboardEvent) {
       const t = e.target instanceof Element ? e.target : null;
       if (!t || !el.contains(t)) return null;
       if (t === input) {
@@ -309,7 +332,7 @@ export function mountChannelsPanel(el, deps) {
         if (e.key === 'Enter') { if (q && shown[0]) deps.onPick(shown[0]); return true; }
         return false;
       }
-      const row = t.closest('.cp-row');
+      const row = t.closest<HTMLElement>('.cp-row');
       if (!row) return e.key === 'Escape' ? null : false;
       const i = Number(row.dataset.i);
       const onFav = t.matches('.cp-fav');

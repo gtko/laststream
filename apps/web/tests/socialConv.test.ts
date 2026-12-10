@@ -24,12 +24,12 @@ vi.mock('../src/data/socialStore', () => ({
   leaveGroup: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('../src/ui/socialButton', () => ({ socialAvailable: () => true }));
-vi.mock('../src/data/auth', () => ({ auth: { profile: { id: 'prof1' } } }));
+vi.mock('../src/data/auth', () => ({ auth: { profile: { id: 'prof1' } }, onAuthChange: () => () => undefined }));
 vi.mock('../src/data/userStore', () => ({ userStore: { inLibrary: vi.fn(() => false), toggleLibrary: vi.fn(() => true) } }));
 
 import * as store from '../src/data/socialStore';
 import * as M from '../src/ui/socialConvModel';
-import { openConversation, resetSocialConv } from '../src/ui/socialConv.js';
+import { configureSocialConv, openConversation, resetSocialConv } from '../src/ui/socialConv';
 import { renderConversationList } from '../src/ui/socialConvList';
 import { userStore } from '../src/data/userStore';
 
@@ -248,5 +248,19 @@ describe('groupe : actions réservées au propriétaire', () => {
     const panel = document.querySelector('.cvw-panel')!;
     expect(panel.querySelector('.cvw-name')?.textContent).toContain('Zoé');
     expect(panel.querySelector('.cvw-sub')?.textContent).toBe('');
+  });
+
+  it('restaure la fenêtre et les onglets du profil, puis ferme une discussion disparue', () => {
+    M.saveWinState('prof1', { active: 'dm:p1', min: ['g:1', 'g:404'] });
+    configureSocialConv({ launch: () => undefined, toast: () => undefined });
+    setStore([msg('1', 'p1', 'salut', Date.now())]);
+    expect(document.querySelector('.cvw-panel .cvw-name')?.textContent).toContain('Léa');
+    expect(Array.from(document.querySelectorAll('.cvw-tab-name')).map((e) => e.textContent)).toEqual(['Ciné du dimanche']);
+    h.st.groups = [];
+    h.st.friends = h.st.friends.filter((f: any) => f.pid !== 'p1');
+    h.st.conversations = h.st.conversations.filter((c: any) => c.pid !== 'p1');
+    h.fire();
+    expect(document.querySelector('.cvw-panel')).toBeNull();
+    expect(document.querySelectorAll('.cvw-tab')).toHaveLength(0);
   });
 });

@@ -1,6 +1,6 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { followBtn } from './follows';
-import { certLabel, getDetail } from './catalog.js';
+import { certLabel, getDetail } from './catalog';
 import { REDUCE, STILL, ambientOn } from './constants.js';
 import { modal } from './dom.js';
 import { ICON } from './icons';

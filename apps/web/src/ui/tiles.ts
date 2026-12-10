@@ -8,7 +8,7 @@ import { userStore } from '../data/userStore';
 import { keepVisible, onHomeChange } from '../data/homeFilters';
 import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
-import { certification, detailOf, pickLogo } from './catalog.js';
+import { certification, detailOf, pickLogo } from './catalog';
 import { IMG } from './constants.js';
 import { moreButtonHTML, removeButtonHTML } from './tileActions';
 import { scoreText } from './ratings';
@@ -18,15 +18,23 @@ import { ICON } from './icons';
 import { progressResume, resumePillHTML } from './resume';
 import { state } from './state.js';
 import { esc, fmtDate, fmtMin, typeLabel } from './util';
+import type { Json } from '../data/lt';
 
-export const infoStore = new Map(); // clé -> infos chargées paresseusement (fournisseur, logo, fraîcheur)
-export const enrichCache = new Map();
-export const enrichQueue = [];
+/** Élément de catalogue affiché en tuile (toItem, plus champs de rangée : upDate, upLabel, cinema…). */
+type TileItem = Json;
+/** Options d'une tuile (variante, rang, progression, sous-titre…). */
+type TileOpts = Json;
+/** Infos chargées paresseusement pour une tuile (fournisseur, logo, saisons, classification). */
+type TileInfo = Json;
+
+export const infoStore = new Map<string, TileInfo>(); // clé -> infos chargées paresseusement (fournisseur, logo, fraîcheur)
+export const enrichCache = new Map<string, Promise<void>>();
+export const enrichQueue: (() => Promise<void>)[] = [];
 let enrichActive = 0;
-let tileIO = null;
+let tileIO: IntersectionObserver | null = null;
 
-export function freshText(it, info) {
-  const age = (d) => (d ? -dayDiff(d) : NaN);
+export function freshText(it: TileItem, info?: TileInfo) {
+  const age = (d: string | undefined) => (d ? -dayDiff(d) : NaN);
   const a = age(it.date);
   if (it.type === 'movie') return a >= 0 && a < 14 ? tr('Nouveau film') : '';
   if (a >= 0 && a < 14) return tr('Nouvelle série');
@@ -37,7 +45,7 @@ export function freshText(it, info) {
   return '';
 }
 
-export function tileCard(it, o) {
+export function tileCard(it: TileItem, o?: TileOpts) {
   o = o || {};
   const variant = o.variant || 'poster';
   const land = variant !== 'poster';
@@ -92,9 +100,9 @@ export function tileCard(it, o) {
     '</div>';
 }
 
-export const posterCard = (it, o) => tileCard(it, o);
+export const posterCard = (it: TileItem, o?: TileOpts) => tileCard(it, o);
 
-export function topCard(it, n) {
+export function topCard(it: TileItem, n: number) {
   return '<button type="button" class="top-item" data-open="' + esc(it.key) + '" data-tile="' + esc(it.key) + '"' + (isKidProfile() ? ' data-lazy' : '') + ' aria-label="' + n + tr('. {name}, Top 10 cette semaine', { name: esc(it.name) }) + '">' +
     '<span class="rank" aria-hidden="true">' + n + '</span>' +
     '<span class="card-media' + (it.poster ? '' : ' no-img') + '">' +
@@ -104,7 +112,7 @@ export function topCard(it, n) {
 }
 
 // « Reprendre la lecture » : carte à logo avec la progression réelle.
-export function continueCard(it, pct) {
+export function continueCard(it: TileItem, pct: number) {
   const d = detailOf(it);
   const rem = d.minutes ? Math.round(d.minutes * (1 - pct / 100)) : 0;
   return tileCard(it, { variant: 'logo', pct, alwaysMeta: true, removable: true, sub: typeLabel(it) + (rem ? ' ' + tr('· reste {rem}', { rem: fmtMin(rem) }) : '') });
@@ -115,10 +123,10 @@ import { isKidProfile, kidMaxAge } from '../data/auth';
 import { kidAllows, kidGenreOk } from '../data/kid';
 import { t as tr, intlLocale } from '../i18n';
 
-export function enrich(it, needLogo) {
+export function enrich(it: TileItem, needLogo?: boolean) {
   const ck = it.key + (needLogo ? '#l' : '');
   if (!enrichCache.has(ck)) {
-    const job = new Promise((resolve) => {
+    const job = new Promise<void>((resolve) => {
       enrichQueue.push(async () => {
         try {
           const raw = await tmdb(it.type + '/' + it.id, {
@@ -126,10 +134,10 @@ export function enrich(it, needLogo) {
             include_image_language: 'fr,en,null',
           });
           const fr = (raw['watch/providers'] && raw['watch/providers'].results && raw['watch/providers'].results[getRegion().code]) || {};
-          const fl = (fr.flatrate || []).filter((x) => x.logo_path).sort((a, b) => (a.display_priority || 99) - (b.display_priority || 99))[0];
-          const net = (raw.networks || []).find((n) => n.logo_path);
+          const fl = (fr.flatrate || []).filter((x: Json) => x.logo_path).sort((a: Json, b: Json) => (a.display_priority || 99) - (b.display_priority || 99))[0];
+          const net = (raw.networks || []).find((n: Json) => n.logo_path);
           const t = todayStr();
-          const ss = (raw.seasons || []).filter((s) => s.season_number > 0 && s.air_date && s.air_date <= t);
+          const ss = (raw.seasons || []).filter((s: Json) => s.season_number > 0 && s.air_date && s.air_date <= t);
           const last = ss[ss.length - 1];
           const info = Object.assign({}, infoStore.get(it.key), {
             provider: fl ? { name: fl.provider_name, logo: IMG('w92', fl.logo_path) } : net ? { name: net.name, logo: IMG('w92', net.logo_path) } : null,
@@ -137,9 +145,9 @@ export function enrich(it, needLogo) {
             seasonDate: last ? last.air_date : '',
             epDate: (raw.last_episode_to_air && raw.last_episode_to_air.air_date) || '',
             cert: certification(raw, it.type),
-            seasons: (raw.seasons || []).map((s) => ({ season_number: s.season_number, episode_count: s.episode_count })),
+            seasons: (raw.seasons || []).map((s: Json) => ({ season_number: s.season_number, episode_count: s.episode_count })),
             lastAired: raw.last_episode_to_air ? { season_number: raw.last_episode_to_air.season_number, episode_number: raw.last_episode_to_air.episode_number } : null,
-            genreIds: (raw.genres || []).map((g) => g.id),
+            genreIds: (raw.genres || []).map((g: Json) => g.id),
           });
           if (needLogo) info.logo = pickLogo(raw.images && raw.images.logos, 'w300');
           infoStore.set(it.key, info);
@@ -154,19 +162,19 @@ export function enrich(it, needLogo) {
     });
     enrichCache.set(ck, job);
   }
-  return enrichCache.get(ck).then(() => applyEnrich(it.key));
+  return enrichCache.get(ck)!.then(() => applyEnrich(it.key));
 }
 
 export function pumpEnrich() {
   while (enrichActive < 4 && enrichQueue.length) {
-    const job = enrichQueue.shift();
+    const job = enrichQueue.shift()!;
     enrichActive++;
     job().then(() => { enrichActive--; pumpEnrich(); });
   }
 }
 
 /** Retire du DOM toutes les tuiles d'un titre (profil enfant). */
-export function removeTiles(key) {
+export function removeTiles(key: string) {
   document.querySelectorAll('[data-tile="' + key + '"]').forEach((el) => (el.closest('.up-item') || el).remove());
 }
 
@@ -176,7 +184,7 @@ const OUT_OF_HOME = '#cont-slot,#follow-slot,#lib-slot,#later-slot,#tonight-slot
 
 /** Retire de l'accueil les tuiles devenues vues, masquées ou aux genres bannis, sans rechargement. */
 export function pruneHomeTiles() {
-  document.querySelectorAll('#app [data-tile]').forEach((el) => {
+  document.querySelectorAll<HTMLElement>('#app [data-tile]').forEach((el) => {
     const key = el.dataset.tile || '';
     if (!/^(movie|tv):\d+$/.test(key) || el.closest(OUT_OF_HOME)) return;
     const [type, id] = key.split(':');
@@ -190,7 +198,7 @@ onHomeChange(pruneHomeTiles);
 /** Après le retrait d'une tuile du Top 10, les rangs repartent de 1 jusqu'à n, sans trou. */
 function renumberTop() {
   document.querySelectorAll('#app .row').forEach((row) => {
-    Array.from(row.children).filter((el) => el.classList.contains('top-item')).forEach((el, i) => {
+    (Array.from(row.children) as HTMLElement[]).filter((el) => el.classList.contains('top-item')).forEach((el, i) => {
       const n = i + 1;
       const title = (state.byKey.get(el.dataset.tile || '') || {}).name || '';
       el.querySelectorAll('.rank, .rib-top i').forEach((x) => { x.textContent = String(n); });
@@ -199,7 +207,7 @@ function renumberTop() {
   });
 }
 
-export function paintNewBadge(el, it, info) {
+export function paintNewBadge(el: Element, it: TileItem, info: TileInfo) {
   const media = el.querySelector('.card-media');
   if (!media || !it) return;
   let text = '';
@@ -213,7 +221,7 @@ export function paintNewBadge(el, it, info) {
       else if (info.canon === undefined) {
         // Une seule fois par série : la numérotation canonique remplace celle de TMDB, puis le badge est recalculé.
         info.canon = null;
-        canonical(it.id).then((c) => {
+        canonical(it.id).then((c: Json) => {
           if (!c) return;
           const s = canonSummary(c, new Date().toISOString().slice(0, 10));
           info.canon = { seasons: s.seasons, lastAired: s.lastAired };
@@ -229,31 +237,31 @@ export function paintNewBadge(el, it, info) {
   }
   let badge = media.querySelector('.t-new');
   if (!text) { if (badge) badge.remove(); return; }
-  if (!badge) { media.insertAdjacentHTML('beforeend', '<span class="t-new" role="img"></span>'); badge = media.querySelector('.t-new'); }
+  if (!badge) { media.insertAdjacentHTML('beforeend', '<span class="t-new" role="img"></span>'); badge = media.querySelector('.t-new')!; } // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
   badge.textContent = text;
   badge.setAttribute('aria-label', label);
 }
 
 export function refreshNewBadges() {
-  document.querySelectorAll('[data-tile]').forEach((el) => {
+  document.querySelectorAll<HTMLElement>('[data-tile]').forEach((el) => {
     const it = state.byKey.get(el.dataset.tile);
-    if (it) paintNewBadge(el, it, infoStore.get(el.dataset.tile));
+    if (it) paintNewBadge(el, it, infoStore.get(el.dataset.tile || ''));
   });
 }
 
-export function applyEnrich(key) {
+export function applyEnrich(key: string) {
   const info = infoStore.get(key);
   const it = state.byKey.get(key);
   if (!info || !it) return;
   if (isKidProfile()) {
-    if (!kidAllows(info.cert, kidMaxAge()) || !kidGenreOk(info.genreIds)) { removeTiles(key); return; }
-    document.querySelectorAll('[data-tile="' + key + '"]').forEach((el) => { el.dataset.kid = 'ok'; });
+    if (!kidAllows(info.cert, kidMaxAge() as number) || !kidGenreOk(info.genreIds)) { removeTiles(key); return; }
+    document.querySelectorAll<HTMLElement>('[data-tile="' + key + '"]').forEach((el) => { el.dataset.kid = 'ok'; });
   }
-  document.querySelectorAll('[data-tile="' + key + '"]').forEach((el) => {
+  document.querySelectorAll<HTMLElement>('[data-tile="' + key + '"]').forEach((el) => {
     paintNewBadge(el, it, info);
     const prov = el.querySelector('.t-prov');
     if (prov && info.provider && !prov.firstChild) {
-      prov.innerHTML = '<img src="' + esc(info.provider.logo) + '" alt="" title="' + esc(info.provider.name) + '" width="26" height="26">';
+      prov.innerHTML = '<img src="' + esc(info.provider.logo) + '" alt="" title="' + esc(info.provider.name) + '" width="26" height="26">'; // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
       el.setAttribute('aria-label', tr('{v}, disponible sur {name}', { v: el.getAttribute('aria-label'), name: info.provider.name }));
     }
     if (el.dataset.plain === '1' && !el.dataset.badge) {
@@ -261,27 +269,27 @@ export function applyEnrich(key) {
       const media = el.querySelector('.card-media');
       if (ft && media) {
         el.dataset.badge = '1';
-        media.insertAdjacentHTML('beforeend', '<span class="t-badge" aria-hidden="true">' + esc(ft) + '</span>');
+        media.insertAdjacentHTML('beforeend', '<span class="t-badge" aria-hidden="true">' + esc(ft) + '</span>'); // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
         el.setAttribute('aria-label', el.getAttribute('aria-label') + ', ' + ft);
       }
     }
     if (el.dataset.variant === 'logo' && info.logo) {
       const t = el.querySelector('.t-title');
-      if (t) t.outerHTML = '<img class="logo-img t-logo" src="' + esc(info.logo) + '" alt="' + esc(it.name) + '" data-logo="' + esc(it.name) + '">';
+      if (t) t.outerHTML = '<img class="logo-img t-logo" src="' + esc(info.logo) + '" alt="' + esc(it.name) + '" data-logo="' + esc(it.name) + '">'; // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
     }
   });
 }
 
-export function observeTiles(root) {
+export function observeTiles(root: ParentNode | null | undefined) {
   if (!root || !root.querySelectorAll) return;
   // Tuiles sans image : on cherche une image dans TMDB avant de laisser l'affiche typographique.
-  const missing = [];
+  const missing: TileItem[] = [];
   root.querySelectorAll('[data-tile] .card-media.no-img').forEach((m) => {
-    const it = state.byKey.get(m.closest('[data-tile]').dataset.tile);
+    const it = state.byKey.get(m.closest<HTMLElement>('[data-tile]')!.dataset.tile);
     if (it && it.type && !it.noImage) missing.push(it);
   });
   if (missing.length) fillMissingPosters(missing);
-  root.querySelectorAll('[data-lazy]:not([data-obs])').forEach((el) => {
+  root.querySelectorAll<HTMLElement>('[data-lazy]:not([data-obs])').forEach((el) => {
     el.dataset.obs = '1';
     const go1 = () => {
       const it = state.byKey.get(el.dataset.tile);
@@ -292,9 +300,10 @@ export function observeTiles(root) {
       tileIO = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
           if (!e.isIntersecting) return;
-          tileIO.unobserve(e.target);
-          const it = state.byKey.get(e.target.dataset.tile);
-          if (it) enrich(it, e.target.dataset.variant === 'logo');
+          const target = e.target as HTMLElement;
+          tileIO!.unobserve(target);
+          const it = state.byKey.get(target.dataset.tile);
+          if (it) enrich(it, target.dataset.variant === 'logo');
         });
       }, { rootMargin: '200px 100px' });
     }
@@ -303,7 +312,7 @@ export function observeTiles(root) {
 }
 
 // Carte « Prochainement » : paysage net, logo du titre, bloc date calendrier, compte à rebours.
-export function upCard(it) {
+export function upCard(it: TileItem) {
   const d = new Date(String(it.upDate) + 'T00:00:00');
   const day = d.getDate();
   const mon = d.toLocaleDateString(intlLocale(), { month: 'short' }).replace('.', '').toUpperCase();

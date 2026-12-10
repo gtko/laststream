@@ -4,7 +4,7 @@ import '../styles/convwin.css';
 import { toast } from './dom.js';
 import { mountSocialSidebar, openSidebar, setConversationRenderer, setWatchWithHandler } from './socialSidebar.js';
 import { createConversationRenderer } from './socialChat.js';
-import { configureSocialConv } from './socialConv.js';
+import { configureSocialConv } from './socialConv';
 import './socialProfile.js'; // enregistre openProfileEditor (F2) et la page #/social/profile
 import './partylobby.js'; // enregistre inviteToParty et openPartyLobby
 import { configureShareDialog } from './shareDialog.js';
