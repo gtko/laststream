@@ -6,6 +6,8 @@ import { discoverFolders, loadCatalog, matchingFolders, SERVICES_CATEGORY, type 
 import { t } from '../i18n';
 import { folderTile, renderHub } from './collections';
 import { esc } from './util';
+import { unlockFeature } from '../data/features';
+import { posterCard } from './tiles';
 
 /** Catalogue déjà chargé (l'accueil le charge pour ses rangées) : la rangée des résultats s'affiche sans attendre. */
 let loaded: Catalog | null = null;
@@ -57,4 +59,16 @@ export async function paintExplore(host: Element | null, live: () => boolean): P
   host.innerHTML = exploreHTML(cat); // eslint-disable-line laststream/no-html-sink -- titres échappés par folderTile/esc
   // Une catégorie à la fois (les services d'abord) : « Toutes » d'un coup ferait plusieurs écrans de tuiles.
   renderHub(host.querySelector('#srch-hub'), cat, firstCategory(cat), false);
+}
+
+/**
+ * Section « D'après ta description » de la recherche (search.js) : grande jaquette de chaque titre, comme les autres
+ * résultats, du plus probable au moins probable. Des titres trouvés : badge « Recherche par description » (#/fonctions).
+ */
+export function describeHtml(items: readonly Parameters<typeof posterCard>[0][]): string {
+  unlockFeature('recherche-ia');
+  return '<section class="srch-ai" aria-labelledby="srch-ai-h">' +
+    '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">✦ ' + t('IA') + '</span>' +
+    '<h2 class="row-title" id="srch-ai-h">' + t('D’après ta description') + '</h2></div>' +
+    '<div class="srch-grid" data-nav>' + items.map((it) => posterCard(it)).join('') + '</div></section>';
 }

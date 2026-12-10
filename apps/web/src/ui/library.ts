@@ -13,6 +13,7 @@ import { state } from './state.js';
 import { fillMissingPosters } from './posters';
 import { posterCard } from './tiles';
 import { t as tr } from '../i18n';
+import { unlockFeature } from '../data/features';
 
 /** Titre affiché (tuile, fiche) tel que les listes le lisent. */
 interface ListTitle { id: number | string; type: string; name: string; posterPath?: string; year?: string }
@@ -74,6 +75,7 @@ export function paintToggle(btn: Element, on: boolean, labels: (on: boolean) => 
 export function toggleLaterToast(it: ListTitle): boolean {
   const key = it.type + ':' + it.id;
   const on = userStore.toggleLater(entryOf(it));
+  if (on) unlockFeature('plus-tard');
   toast(on ? tr('Ajouté à « À regarder plus tard »') : tr('Retiré de « À regarder plus tard »'));
   document.querySelectorAll('[data-later="' + key + '"]').forEach((b) => paintToggle(b, on, laterButton));
   renderLater();

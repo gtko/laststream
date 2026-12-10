@@ -23,6 +23,7 @@ import { reportDownloadEvent } from './report';
 import { createShellDownloadStore } from './shellStore';
 import { createWebDownloadStore, type WebDownloadStore } from './webStore';
 import { t as tr } from '../i18n';
+import { unlockFeature } from '../data/features';
 
 export type Availability = { ok: true } | { ok: false; reason: string };
 
@@ -509,6 +510,7 @@ export async function requestDownload(t: DownloadTarget, choice?: { quality?: st
   });
   // Le choix fait sur la feuille devient le choix mémorisé.
   if (choice) setDownloadSettings({ quality: quality ?? '', langs: langs ?? [] });
+  unlockFeature('telechargements');
   return item;
 }
 
@@ -646,6 +648,7 @@ export async function requestSeasonDownload(plan: SeasonPlan): Promise<DownloadI
   const m = await getDownloads();
   if (!m) throw new DownloadError('store_failed', false);
   if (caduc()) return [];
+  unlockFeature('telechargements');
   return m.enqueueMany(plan.entries.map(({ target: t, choice }) => ({
     metaId: t.key,
     title: t.name,

@@ -10,6 +10,7 @@ import { S } from './sessionState';
 import { t as tr } from '../i18n';
 import type { FetchRange } from '../thumbs/bytes';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
+import { unlockFeature } from '../data/features';
 
 type RangeFetchFn = ReturnType<typeof createRangeFetch>;
 
@@ -158,6 +159,7 @@ export async function openClip(sendToFriend?: () => void): Promise<void> {
       toast: (msg) => ui.toast(msg, 3500),
       sendToFriend,
     });
+    unlockFeature('clip');
   } catch {
     ui.toast(tr('Impossible d’ouvrir la création de clip.'), 3000);
   } finally {

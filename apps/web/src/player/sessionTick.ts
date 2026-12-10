@@ -43,6 +43,7 @@ import type { SourceView } from '../sources/info';
 import type { Phase } from './phase';
 import type { StallWatch } from './failover';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
+import { unlockFeature } from '../data/features';
 
 /** Relevé du moteur (position, durée, pause…). */
 type EngineSnapshot = ReturnType<PlayerEngine['state']>;
@@ -211,6 +212,7 @@ function slowTick() {
     const seg = activeSkip(p.segments, st.time);
     if (seg && autoSkipEnabled(seg.kind, getSkipPref, seg.inferred, seg.confidence) && p.skipped !== seg.start && p.undone !== seg.start) {
       p.skipped = seg.start;
+      unlockFeature('passer-intro');
       p.engine.seek(seg.end);
       (p.watch as StallWatch).reset(Date.now());
       ui().toast((seg.kind === 'intro' ? tr('Intro passée') : tr('Récap passé')), 3000, { label: tr('Annuler'), run: () => { p.undone = seg.start; (p.engine as PlayerEngine).seek(seg.start); } });

@@ -30,7 +30,7 @@ import { playAt } from '../data/watchWith';
 import { playBest } from '../player/sessionLoader';
 import { supports } from './registry.js';
 import { STUDIO_MIN_FILMS, findStudio, studioParams } from './searchStudio';
-import { colsSlotHTML, paintExplore } from './searchExplore';
+import { colsSlotHTML, describeHtml, paintExplore } from './searchExplore';
 const DEBOUNCE_MS = 300;
 const RECENT_MAX = 8;
 const BEST_MIN_SCORE = 60; // correspondance exacte ou préfixe du titre
@@ -426,14 +426,6 @@ const languageOf = () => {
 async function describeItems(query, prepare) {
   const json = await postLt('describe', { query, language: languageOf() }, { timeoutMs: DESCRIBE_TIMEOUT_MS });
   return prepare(Array.isArray(json && json.items) ? json.items : []);
-}
-
-/** Section « D'après ta description » : grande jaquette de chaque titre, comme les autres résultats, du plus probable au moins probable. */
-function describeHtml(items) {
-  return '<section class="srch-ai" aria-labelledby="srch-ai-h">' +
-    '<div class="srch-ai-head"><span class="srch-ai-badge" aria-hidden="true">✦ ' + tr('IA') + '</span>' +
-    '<h2 class="row-title" id="srch-ai-h">' + tr('D’après ta description') + '</h2></div>' +
-    '<div class="srch-grid" data-nav>' + items.map((it) => posterCard(it)).join('') + '</div></section>';
 }
 
 // ---------- Réplique citée (LAST-1723) ----------

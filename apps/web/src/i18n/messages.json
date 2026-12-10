@@ -479,6 +479,9 @@
   "src/ui/hidden.ts",
   "src/ui/settings-ui.ts"
  ],
+ "Accueil sur mesure": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Accès": [
   "src/ui/profile-editor.js"
  ],
@@ -817,7 +820,8 @@
   "src/ui/settings-downloads.ts"
  ],
  "Afficher": [
-  "src/player/sessionSensitive.ts"
+  "src/player/sessionSensitive.ts",
+  "src/ui/featuresPage.ts"
  ],
  "Afficher la discussion": [
   "src/ui/partypanel.js"
@@ -900,6 +904,9 @@
  ],
  "Ajoute tes films (un dossier, un NAS, Plex, Jellyfin…) ou une extension Stremio avec « Ajouter une source ».": [
   "src/ui/settings-sources.js"
+ ],
+ "Ajoute un membre du foyer dans les réglages.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Ajouter": [
   "src/ui/channels/streaming.ts",
@@ -1545,6 +1552,9 @@
  ],
  "Aucun autre titre connu.": [
   "src/player/whoView.ts"
+ ],
+ "Aucun badge pour l’instant : essaie une fonction ci-dessous.": [
+  "src/ui/featuresPage.ts"
  ],
  "Aucun billet disponible": [
   "src/ui/invites.js"
@@ -2207,6 +2217,12 @@
  "BILLET N° {number} · ADMIS": [
   "src/ui/referral-join.ts"
  ],
+ "Badge débloqué": [
+  "src/ui/featureToast.ts"
+ ],
+ "Badges débloqués": [
+  "src/ui/featuresPage.ts"
+ ],
  "Baisser le volume": [
   "src/remote/phoneView.ts"
  ],
@@ -2529,6 +2545,7 @@
   "src/data/homeLayout.ts",
   "src/ui/calendar.ts",
   "src/ui/calendarPage.ts",
+  "src/ui/featureCatalog.ts",
   "src/ui/topnav.ts"
  ],
  "Calendrier · Laststream": [
@@ -2547,10 +2564,14 @@
   "src/data/prefs.ts",
   "src/ui/discover.ts"
  ],
+ "Carnet de mots": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Carte de révision": [
   "src/ui/words.ts"
  ],
  "Carte du goût": [
+  "src/ui/featureCatalog.ts",
   "src/ui/stats.ts",
   "src/ui/taste.ts"
  ],
@@ -2817,6 +2838,9 @@
  "Ce pseudo n’est pas valide.": [
   "src/ui/socialProfile.js"
  ],
+ "Ce que Laststream sait faire": [
+  "src/ui/featuresPage.ts"
+ ],
  "Ce que ce profil a regardé : films et séries marqués vus ou terminés.": [
   "src/ui/stats.ts"
  ],
@@ -2888,6 +2912,7 @@
   "src/ui/tvHub.ts"
  ],
  "Ce soir ?": [
+  "src/ui/featureCatalog.ts",
   "src/ui/pick.ts",
   "src/ui/topnav.ts"
  ],
@@ -3207,6 +3232,9 @@
  "Chaque ami qui s’abonne avec un de tes billets t’offre {rewardMonths} mois, et paie sa première année à moitié prix.": [
   "src/ui/subscribe-ui.js"
  ],
+ "Chaque fonction te donne un badge la première fois que tu t’en sers. Combien en as-tu découvert ?": [
+  "src/ui/featuresPage.ts"
+ ],
  "Chaque invité consomme ~ le débit du fichier en envoi depuis votre connexion.": [
   "src/ui/partypanel.js"
  ],
@@ -3428,6 +3456,9 @@
  ],
  "Cherche un film ou une série": [
   "src/ui/homeCreate.ts"
+ ],
+ "Cherche un mot dans les dialogues et saute au moment exact.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Cherche un streamer Twitch, ou colle son lien": [
   "src/ui/channels/page.js"
@@ -3786,6 +3817,9 @@
  ],
  "Clip": [
   "src/data/trailers.ts"
+ ],
+ "Clip de 15 s": [
+  "src/ui/featureCatalog.ts"
  ],
  "Clip enregistré : {name}": [
   "src/player/clipView.ts"
@@ -4449,6 +4483,9 @@
  "Couleur {v}": [
   "src/ui/profile-editor.js"
  ],
+ "Couleurs et formes de l’app, propres à ton profil.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Coupe le social, rien n’est perdu": [
   "src/player/cinemaView.ts"
  ],
@@ -4695,6 +4732,9 @@
  "Dans Kodi : Paramètres › Services › Contrôle, active « Autoriser le contrôle à distance par HTTP ». Kodi doit rester allumé pendant la lecture.": [
   "src/ui/settings-media.js"
  ],
+ "Dans Sources, ajoute ton serveur ou ton dossier.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Dans la collection ({n})": [
   "src/ui/homeCreate.ts"
  ],
@@ -4707,6 +4747,12 @@
  "Dans la même veine": [
   "src/ui/pickDuel.ts"
  ],
+ "Dans la recherche, décris le film avec tes mots.": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Dans le lecteur, touche « Partager » et choisis le passage.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Dans le même export, choisis historique/watch-history (JSON ou HTML) : les vidéos que tu as vues sur YouTube sont cochées « Vu », sur tous tes appareils.": [
   "src/ui/channels/page.js"
  ],
@@ -4715,6 +4761,27 @@
  ],
  "Dans les deux sens. Rien n’est jamais retiré de l’historique par la synchro.": [
   "src/ui/syncTrakt.ts"
+ ],
+ "Dans les réglages du lecteur, section Image, choisis un réglage.": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Dans les réglages du lecteur, section Son, active « Mode nuit ».": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Dans les réglages, Apparence, choisis une ambiance.": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Dans les réglages, active « Masquer les spoilers ».": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Dans les réglages, connecte Trakt ou Simkl.": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Dans les réglages, « Piloter avec mon téléphone » : scanne le QR code.": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Dans les réglages, « Scènes sensibles », choisis ce qu’il faut flouter.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.": [
   "src/ui/sourceCatalog.ts"
@@ -4850,7 +4917,8 @@
   "src/ui/socialSidebar.js"
  ],
  "Demander à l’IA": [
-  "src/player/whoView.ts"
+  "src/player/whoView.ts",
+  "src/ui/featureCatalog.ts"
  ],
  "Demander à rejoindre": [
   "src/ui/parties.ts",
@@ -4897,6 +4965,9 @@
  ],
  "Derniers ajouts": [
   "src/ui/libraryPage.ts"
+ ],
+ "Derniers badges": [
+  "src/ui/featuresPage.ts"
  ],
  "Derniers signaux": [
   "src/ui/admin/reco.ts"
@@ -5042,6 +5113,9 @@
  ],
  "Discussions": [
   "src/ui/socialConvList.ts"
+ ],
+ "Discute des films et des séries avec la communauté.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Disney+ jeunesse": [
   "src/data/rows.ts"
@@ -5300,6 +5374,12 @@
  ],
  "Débit réseau sur la dernière minute": [
   "src/ui/downloads.js"
+ ],
+ "Débloqué le {day}": [
+  "src/ui/featuresPage.ts"
+ ],
+ "Débloquées": [
+  "src/ui/featuresPage.ts"
  ],
  "Débridage impossible{v}.": [
   "src/player/sessionPlay.ts"
@@ -5637,6 +5717,9 @@
  "Emplacement": [
   "src/ui/downloads.js"
  ],
+ "Emporte un film pour le regarder sans connexion.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "En DVD / Blu-ray": [
   "src/data/calendar.ts"
  ],
@@ -5805,6 +5888,9 @@
  ],
  "En pause · {since}": [
   "src/ui/socialFmt.ts"
+ ],
+ "En pause, ouvre « Qui est à l’écran ? » puis « Demander à l’IA ».": [
+  "src/ui/featureCatalog.ts"
  ],
  "En pause, {p}reprendre : {ep}": [
   "src/ui/downloadBtn.js"
@@ -6150,7 +6236,8 @@
   "src/ui/model-combobox.ts"
  ],
  "Essayer": [
-  "src/player/webaudio/controller.ts"
+  "src/player/webaudio/controller.ts",
+  "src/ui/featuresPage.ts"
  ],
  "Essayer une autre source": [
   "src/player/externalScreen.ts",
@@ -6697,6 +6784,9 @@
  "Flottantes": [
   "src/party/lobbyModel.ts"
  ],
+ "Floutage des scènes sensibles": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.": [
   "src/ui/settings.js"
  ],
@@ -6721,6 +6811,12 @@
  ],
  "Fonction indisponible sur ce serveur.": [
   "src/ui/admin/common.ts"
+ ],
+ "Fonctions et badges": [
+  "src/ui/topnav.ts"
+ ],
+ "Fonctions et badges · Laststream": [
+  "src/ui/featuresPage.ts"
  ],
  "Fond": [
   "src/player/panels.ts",
@@ -6757,6 +6853,7 @@
   "src/data/avatars.ts"
  ],
  "Forum": [
+  "src/ui/featureCatalog.ts",
   "src/ui/forum.js",
   "src/ui/topnav.ts"
  ],
@@ -7274,6 +7371,9 @@
  ],
  "Image (PGS) : non pris en charge dans le navigateur": [
   "src/player/trackgroups.ts"
+ ],
+ "Image améliorée": [
+  "src/ui/featureCatalog.ts"
  ],
  "Image améliorée indisponible pour cette source": [
   "src/player/sessionActions.ts"
@@ -8225,6 +8325,9 @@
  "Lance ton premier film": [
   "src/ui/onboardingSteps.ts"
  ],
+ "Lance un film avec des sous-titres : le karaoké démarre tout seul.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Lancement": [
   "src/ui/settings.js"
  ],
@@ -8355,6 +8458,9 @@
  ],
  "Laststream : retour à l’accueil": [
   "src/ui/admin/shell.ts"
+ ],
+ "Laststream choisit pour toi selon ton humeur et ton temps.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Laststream en ligne": [
   "src/ui/cloud-promo.ts"
@@ -8973,6 +9079,9 @@
  "Les 20 derniers titres terminés": [
   "src/ui/socialProfile.js"
  ],
+ "Les acteurs et personnages de la scène, reconnus sur l’image.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Les actions sensibles ne demandent pas ton mot de passe jusqu’à expiration": [
   "src/ui/admin/shell.ts"
  ],
@@ -9053,6 +9162,9 @@
  "Les départager": [
   "src/ui/pickSwipe.js"
  ],
+ "Les explosions moins fortes, les voix plus claires : idéal quand tout le monde dort.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Les fichiers vont dans le dossier de téléchargements du navigateur. Choisir un dossier n’est possible qu’avec Chrome ou Edge sur ordinateur.": [
   "src/ui/downloads.js"
  ],
@@ -9110,6 +9222,12 @@
   "src/ui/person.ts",
   "src/ui/services.ts"
  ],
+ "Les mots appris en VO, à réviser comme des cartes.": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Les mots s’allument au rythme des voix, une couleur par personnage.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Les mêmes informations que pour ouvrir {kind} dans ton navigateur.": [
   "src/ui/settings-media.js"
  ],
@@ -9154,6 +9272,9 @@
  "Les prochaines vidéos de tes chaînes arriveront ici.": [
   "src/ui/channels/streaming.ts"
  ],
+ "Les prochains épisodes et sorties de tes séries.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Les profils enfants n’ont pas de profil social.": [
   "src/ui/socialProfile.js"
  ],
@@ -9177,6 +9298,9 @@
  ],
  "Les scènes du jour n’ont pas pu être chargées. Vérifie ta connexion, puis rouvre la page.": [
   "src/ui/scenes.ts"
+ ],
+ "Les scènes mythiques du jour, à revoir en un clic.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Les scènes que tout le monde connaît": [
   "src/ui/scenes.ts"
@@ -10286,6 +10410,9 @@
  "Mets des chaînes en favori (étoile du guide TV) pour voir ici ce qui passe dessus.": [
   "src/ui/shows.js"
  ],
+ "Mets un film en pause : les visages s’entourent, touche-en un.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Mettre en favori (en haut)": [
   "src/ui/socialCard.js"
  ],
@@ -10425,7 +10552,8 @@
   "src/ui/admin/pilotage.ts"
  ],
  "Mode nuit": [
-  "src/player/panels.ts"
+  "src/player/panels.ts",
+  "src/ui/featureCatalog.ts"
  ],
  "Mode nuit indisponible pour cette source dans le navigateur": [
   "src/player/sessionActions.ts"
@@ -11099,6 +11227,9 @@
  "Nudité": [
   "src/ui/settings.js"
  ],
+ "Nudité, sang ou monstres floutés à l’écran, sans rien envoyer.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Nuit": [
   "src/data/stats.ts"
  ],
@@ -11258,14 +11389,32 @@
  "Ouverture…": [
   "src/ui/settings-media.js"
  ],
+ "Ouvre Ensemble et lance une séance avec tes amis.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Ouvre Réglages, puis Sources.": [
   "src/ui/onboardingSteps.ts"
+ ],
+ "Ouvre Scènes cultes depuis le menu.": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Ouvre la carte du goût depuis Statistiques.": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Ouvre le Calendrier depuis le menu.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Ouvre le choix des profils.": [
   "src/ui/onboardingSteps.ts"
  ],
+ "Ouvre le forum depuis le menu.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Ouvre le guide TV pour gérer tes favoris": [
   "src/ui/ctxmenu.js"
+ ],
+ "Ouvre ta rétrospective depuis Statistiques.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Ouvre une collection pour voir tous ses personnages": [
   "src/ui/avatar-studio.js"
@@ -11448,6 +11597,9 @@
  ],
  "Partage réseau": [
   "src/ui/sourceCatalog.ts"
+ ],
+ "Partage un moment du film en vidéo ou en GIF, avec les sous-titres.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Partager": [
   "src/player/clipView.ts",
@@ -11693,6 +11845,7 @@
  ],
  "Passer l’intro": [
   "src/player/skip.ts",
+  "src/ui/featureCatalog.ts",
   "src/ui/settings.js"
  ],
  "Passer sans limite": [
@@ -11756,6 +11909,12 @@
  ],
  "Pendant la lecture, l’image est analysée sur ton appareil et floutée dès qu’une scène choisie apparaît. Rien n’est envoyé. Le modèle (31 Mo) se télécharge une seule fois, dès que tu actives une catégorie.": [
   "src/ui/settings.js"
+ ],
+ "Pendant la lecture, touche D ou le bouton « Chercher une réplique ».": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Pendant le film": [
+  "src/ui/featureCatalog.ts"
  ],
  "Pendant le film, la barre du bas règle le son, les sous-titres et la qualité.": [
   "src/ui/onboardingSteps.ts"
@@ -11955,6 +12114,9 @@
  ],
  "Plex n’a pas fourni de code.": [
   "src/data/migration/plex.ts"
+ ],
+ "Plex, Jellyfin, Emby ou un dossier du NAS, au même endroit.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Plus": [
   "src/player/panels.ts",
@@ -12279,6 +12441,7 @@
  "Profil": [
   "src/ui/admin/reco.ts",
   "src/ui/constants.ts",
+  "src/ui/featuresPage.ts",
   "src/ui/profile-editor.js",
   "src/ui/settings-ui.ts",
   "src/ui/stats.ts",
@@ -12323,6 +12486,7 @@
   "src/ui/topnav.ts"
  ],
  "Profil · {who}": [
+  "src/ui/featuresPage.ts",
   "src/ui/stats.ts",
   "src/ui/taste.ts"
  ],
@@ -12411,6 +12575,7 @@
   "src/ui/forum.js"
  ],
  "Précédemment": [
+  "src/ui/featureCatalog.ts",
   "src/ui/previously.ts"
  ],
  "Précédemment, sans spoiler": [
@@ -12469,6 +12634,9 @@
  ],
  "Prévenir des mises à jour de l’interface": [
   "src/ui/settings.js"
+ ],
+ "Prévenir quand la VF sort": [
+  "src/ui/featureCatalog.ts"
  ],
  "Prévenir quand la {v} sort": [
   "src/ui/vfWatch.ts"
@@ -12657,7 +12825,8 @@
  ],
  "Qui est à l’écran ?": [
   "src/player/ui.ts",
-  "src/player/whoView.ts"
+  "src/player/whoView.ts",
+  "src/ui/featureCatalog.ts"
  ],
  "Qui est à l’écran ? à la pause": [
   "src/player/panels.ts"
@@ -12760,6 +12929,9 @@
  ],
  "Raison inconnue": [
   "src/ui/migrationReport.ts"
+ ],
+ "Range, masque ou crée les rangées de ta page d’accueil.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Rangée retirée": [
   "src/ui/homeRowMenu.ts"
@@ -12885,6 +13057,9 @@
  ],
  "Recherche indisponible pour l’instant.": [
   "src/ui/search.js"
+ ],
+ "Recherche par description": [
+  "src/ui/featureCatalog.ts"
  ],
  "Recherche par description en pause pour aujourd’hui": [
   "src/ui/search.js"
@@ -13081,6 +13256,9 @@
  ],
  "Regarde {v}{ep} · {pos}": [
   "src/ui/socialConvModel.ts"
+ ],
+ "Regarde à plusieurs, chacun chez soi, parfaitement synchronisés.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Regardent en ce moment<em>{length}</em>": [
   "src/ui/parties.ts"
@@ -13290,6 +13468,9 @@
  ],
  "Reprendre à {pos}": [
   "src/player/ui.ts"
+ ],
+ "Reprends une série après une pause : le résumé s’affiche avant l’épisode.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Reprise": [
   "src/player/ui.ts"
@@ -13509,6 +13690,9 @@
  ],
  "Retrouve tes profils, ta bibliothèque et ta progression.": [
   "src/ui/auth-ui.js"
+ ],
+ "Retrouver une réplique": [
+  "src/ui/featureCatalog.ts"
  ],
  "Retrouvée au bon moment": [
   "src/ui/search.js"
@@ -14125,11 +14309,15 @@
  "Résumé de ton mois de {period}": [
   "src/ui/retro.js"
  ],
+ "Résumés et images des épisodes à venir cachés.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Rétablir": [
   "src/ui/forum.js",
   "src/ui/partypanel.js"
  ],
  "Rétrospective": [
+  "src/ui/featureCatalog.ts",
   "src/ui/retro.js"
  ],
  "Rétrospective indisponible pour l’instant": [
@@ -14426,6 +14614,9 @@
  "Saute le générique d’ouverture quand il est repéré.": [
   "src/ui/settings.js"
  ],
+ "Saute le générique et le récap en un geste, ou tout seul.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Saute le « précédemment » quand il est repéré.": [
   "src/ui/settings.js"
  ],
@@ -14487,6 +14678,7 @@
   "src/ui/scenes.ts"
  ],
  "Scènes cultes": [
+  "src/ui/featureCatalog.ts",
   "src/ui/scenes.ts",
   "src/ui/topnav.ts"
  ],
@@ -15019,6 +15211,9 @@
  "Sous-titres hors langue principale": [
   "src/ui/settings.js"
  ],
+ "Sous-titres karaoké": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Sous-titres recalés sur les voix ({sign}{v} s)": [
   "src/player/sessionKaraoke.ts"
  ],
@@ -15365,6 +15560,9 @@
  "Sur les autres téléphones du foyer, ouvre Explorer puis Choisir pour moi : la séance apparaît, il suffit de la rejoindre.": [
   "src/ui/pickSwipe.js"
  ],
+ "Sur l’accueil, touche « Personnaliser l’accueil ».": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Sur ton réseau": [
   "src/ui/settingsTv.ts"
  ],
@@ -15376,6 +15574,15 @@
  ],
  "Sur un autre écran, ouvre Laststream et connecte-toi avec le même identifiant.": [
   "src/ui/onboardingSteps.ts"
+ ],
+ "Sur un épisode en VOSTFR, touche « Prévenir quand la VF sort ».": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Sur une fiche, touche le bouton horloge.": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Sur une fiche, touche « Télécharger ».": [
+  "src/ui/featureCatalog.ts"
  ],
  "Surfaces": [
   "src/ui/settingsThemeEditor.ts"
@@ -15433,6 +15640,9 @@
  "Suédois": [
   "src/data/langPrefs.ts",
   "src/player/tracks.ts"
+ ],
+ "Synchro Trakt / Simkl": [
+  "src/ui/featureCatalog.ts"
  ],
  "Synchro Trakt et Simkl": [
   "src/ui/admin/services.ts"
@@ -15700,6 +15910,9 @@
  "Ta liste du jour apparaît ici": [
   "src/ui/recs-ui.ts"
  ],
+ "Ta médiathèque": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Ta médiathèque (dossier, NAS, Plex, Jellyfin…) et tes extensions Stremio. Ton débrideur se règle dans l’extension elle-même.": [
   "src/ui/settings.js"
  ],
@@ -15940,6 +16153,9 @@
  "Tes genres aimés, évités et ceux à explorer →": [
   "src/ui/stats.ts"
  ],
+ "Tes genres, tes époques, tes acteurs préférés sur une carte.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Tes heures, tes films et tes séries du mois, à partager →": [
   "src/ui/stats.ts"
  ],
@@ -16031,6 +16247,9 @@
  ],
  "Thème et couleur d’accent de l’application.": [
   "src/ui/settings.js"
+ ],
+ "Thème à ton image": [
+  "src/ui/featureCatalog.ts"
  ],
  "Thèmes": [
   "src/ui/channels/discover.ts"
@@ -16162,6 +16381,9 @@
  "Toi, {text}": [
   "src/ui/socialConvModel.ts"
  ],
+ "Ton Laststream": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Ton NAS, ta box ou ton serveur, en WebDAV, FTP ou SMB.": [
   "src/ui/sourceCatalog.ts"
  ],
@@ -16198,6 +16420,9 @@
  ],
  "Ton ami est dedans": [
   "src/ui/parties.ts"
+ ],
+ "Ton année de films et de séries, racontée en images.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Ton année {year}": [
   "src/ui/retro.js"
@@ -16258,6 +16483,9 @@
  ],
  "Ton genre du mois": [
   "src/ui/retro.js"
+ ],
+ "Ton historique suit ton compte Trakt ou Simkl.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Ton humeur": [
   "src/ui/pick.ts"
@@ -16332,6 +16560,9 @@
  "Ton serveur continue de fonctionner comme aujourd’hui.": [
   "src/ui/cloud-promo.ts"
  ],
+ "Ton téléphone pilote la lecture sur la TV ou l’ordinateur.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Ton {v}": [
   "src/ui/migration.js"
  ],
@@ -16368,6 +16599,15 @@
  ],
  "Touche un mot dans les sous-titres karaoké pour voir son sens et le garder ici. Les révisions te font réentendre la vraie réplique du film, au bon moment pour ne pas l’oublier.": [
   "src/ui/words.ts"
+ ],
+ "Touche un mot des sous-titres karaoké pour le garder.": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Touche « Ce soir ? » et laisse-toi guider.": [
+  "src/ui/featureCatalog.ts"
+ ],
+ "Touche « Passer l’intro » quand le bouton apparaît.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Toujours": [
   "src/party/lobbyModel.ts",
@@ -16441,6 +16681,9 @@
  "Tout ce qui se regarde à plusieurs : salons ouverts, soirées planifiées, amis disponibles.": [
   "src/ui/ensemble.ts"
  ],
+ "Tout est débloqué. Bravo !": [
+  "src/ui/featuresPage.ts"
+ ],
  "Tout est déjà là : rien à refaire.": [
   "src/ui/onboardingSteps.ts"
  ],
@@ -16513,6 +16756,9 @@
  "Tout était déjà à jour.": [
   "src/ui/syncTrakt.ts"
  ],
+ "Toute la famille": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Toute la famille, sans rien installer.": [
   "src/ui/cloud-promo.ts"
  ],
@@ -16527,6 +16773,7 @@
   "src/data/tvChannelList.ts",
   "src/ui/collections.ts",
   "src/ui/discover.ts",
+  "src/ui/featuresPage.ts",
   "src/ui/parties.ts",
   "src/ui/tv.js"
  ],
@@ -16695,6 +16942,9 @@
  "Trouver ma clé sur {kind}": [
   "src/ui/settings-media.js"
  ],
+ "Trouver quoi regarder": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Trouvée par cet appareil : l’addon refusait le serveur": [
   "src/sources/picker.ts"
  ],
@@ -16770,6 +17020,9 @@
  ],
  "Tu as reçu une invitation. Pas besoin de compte : choisis un pseudo et rejoins le salon.": [
   "src/ui/partyjoin.ts"
+ ],
+ "Tu as tout essayé !": [
+  "src/ui/featuresPage.ts"
  ],
  "Tu as tout vu : ce sont les plus anciennes vidéos de tes chaînes.": [
   "src/ui/channels/moreVideos.ts"
@@ -16982,7 +17235,8 @@
  ],
  "Téléchargements": [
   "src/ui/downloadBtn.js",
-  "src/ui/downloads.js"
+  "src/ui/downloads.js",
+  "src/ui/featureCatalog.ts"
  ],
  "Téléchargements hors ligne de cet appareil.": [
   "src/ui/settings-downloads.ts"
@@ -17073,6 +17327,9 @@
  ],
  "Téléphone": [
   "src/remote/screen.ts"
+ ],
+ "Téléphone télécommande": [
+  "src/ui/featureCatalog.ts"
  ],
  "Téléphones appairés": [
   "src/ui/remoteDialog.ts"
@@ -17203,8 +17460,14 @@
  "Un profil enfant ne peut pas recevoir d’invitation.": [
   "src/ui/household.js"
  ],
+ "Un profil par personne : chacun sa liste, ses reprises et ses goûts.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Un prénom pour essayer…": [
   "src/ui/avatar-picker.ts"
+ ],
+ "Un résumé sans spoiler avant de reprendre une série laissée de côté.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Un seul sous-titre sur ce lecteur : {subAdj} seuls": [
   "src/player/langPolicy.ts"
@@ -17223,6 +17486,9 @@
  ],
  "Un {day} sur deux": [
   "src/ui/eveningCard.ts"
+ ],
+ "Un épisode en VO ? On te prévient le jour de la version française.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Une carte à la fois, avec la bande-annonce. Ce que tu gardes, tu le départages ensuite.": [
   "src/ui/pick.ts"
@@ -17266,8 +17532,14 @@
  "Une humeur, et on te propose un titre tout de suite. Pas convaincu ? « Un autre ».": [
   "src/ui/pick.ts"
  ],
+ "Une image plus nette pour les dessins animés et les vieux films.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "Une liste importée par lien se remet à jour toute seule, comme la liste d’origine.": [
   "src/ui/homeCreate.ts"
+ ],
+ "Une liste à part pour les envies du moment.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Une note à ce moment… ({NOTE_MAX})": [
   "src/player/notesView.ts"
@@ -17289,6 +17561,9 @@
  ],
  "Une place t’attend à la maison.": [
   "src/ui/foyer-join.ts"
+ ],
+ "Une question sur la scène en pause : personnage, anecdote, lieu.": [
+  "src/ui/featureCatalog.ts"
  ],
  "Une rangée par catalogue sur l’accueil.": [
   "src/ui/addonCatalogSettings.ts"
@@ -17756,6 +18031,7 @@
  ],
  "Watch party": [
   "src/player/ui.ts",
+  "src/ui/featureCatalog.ts",
   "src/ui/parties.ts",
   "src/ui/partyjoin.ts",
   "src/ui/partylaunch.ts",
@@ -17847,6 +18123,9 @@
  ],
  "Zone sensible": [
   "src/ui/admin/account-drawer.ts"
+ ],
+ "Zéro spoiler": [
+  "src/ui/featureCatalog.ts"
  ],
  "Zéro tracas : ni serveur, ni NAS.": [
   "src/ui/cloud-promo.ts"
@@ -18153,6 +18432,9 @@
  ],
  "dont {estShare} % estimé": [
   "src/ui/stats.ts"
+ ],
+ "débloqué": [
+  "src/ui/featuresPage.ts"
  ],
  "déc": [
   "src/ui/stats.ts"
@@ -19279,6 +19561,9 @@
  "{note} · Source avec un son lisible : {view}": [
   "src/player/webaudio/controller.ts"
  ],
+ "{n} % des fonctions découvertes": [
+  "src/ui/featuresPage.ts"
+ ],
  "{n} acteur reconnu\u0005{n} acteurs reconnus": [
   "src/player/sessionWho.ts",
   "src/player/whoView.ts"
@@ -19763,6 +20048,9 @@
  "« Je suis ton père »…": [
   "src/player/sessionDialog.ts"
  ],
+ "« Le film avec un robot qui nettoie la Terre » : on le retrouve.": [
+  "src/ui/featureCatalog.ts"
+ ],
  "« Ne plus proposer » (fiche d’un titre, menu contextuel) le retire de l’accueil ; il apparaît alors ici.": [
   "src/ui/hidden.ts"
  ],
@@ -19959,7 +20247,8 @@
   "src/ui/shareDialog.js"
  ],
  "À découvrir": [
-  "src/ui/channels/discover.ts"
+  "src/ui/channels/discover.ts",
+  "src/ui/featuresPage.ts"
  ],
  "À explorer : {genre}": [
   "src/ui/taste.ts"
@@ -19987,6 +20276,7 @@
   "src/ui/tvHub.ts"
  ],
  "À plusieurs": [
+  "src/ui/featureCatalog.ts",
   "src/ui/pick.ts",
   "src/ui/pickSwipe.js"
  ],
@@ -19999,6 +20289,7 @@
   "src/ui/channels/cards.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/channels/ytWatch.ts",
+  "src/ui/featureCatalog.ts",
   "src/ui/hubTabs.ts",
   "src/ui/library.ts",
   "src/ui/libraryPage.ts"
@@ -20230,6 +20521,9 @@
  ],
  "Évite que le navigateur efface les vidéos quand l’espace manque. Safari et iOS peuvent supprimer les fichiers après 7 jours sans visite.": [
   "src/ui/settings-downloads.ts"
+ ],
+ "à découvrir": [
+  "src/ui/featuresPage.ts"
  ],
  "à explorer": [
   "src/ui/taste.ts"
