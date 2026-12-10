@@ -5,7 +5,7 @@ import './previously.css';
 import { tmdb } from '../data/lt';
 import { buildRecap } from '../data/previously';
 import { lastActivity, markPrevSeen, pauseDays, prevDue, PREV_PAUSE_DAYS } from '../data/prevDue';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { detailEl, modal, modalBody } from './dom.js';
 import { closeModal, openModal } from './modal';
 import { seasonEpisodes } from './seasons';

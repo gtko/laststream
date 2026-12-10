@@ -24,7 +24,7 @@ import { topBar } from './fragments';
 import { state } from './state.js';
 import { esc } from './util';
 import { intlLocale, t as tr } from '../i18n';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import '../styles/downloads-page.css';
 
 const SPACE_EVERY_MS = 2000;

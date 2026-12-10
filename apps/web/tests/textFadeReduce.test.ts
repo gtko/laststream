@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 // Mouvement réduit : ni fondu, ni écoute de la lecture.
-vi.mock('../src/ui/constants.js', () => ({ REDUCE: true, STILL: false }));
+vi.mock('../src/ui/constants', () => ({ REDUCE: true, STILL: false }));
 
 describe('prefers-reduced-motion : pas de fondu des textes', () => {
   it('aucune classe posée, aucun abonnement à l’iframe', async () => {

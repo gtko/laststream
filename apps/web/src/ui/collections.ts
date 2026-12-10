@@ -9,7 +9,7 @@ import { type Folder, folderBackdrop, type Media, newCtx, type ResolveCtx, resol
 import { featuredCollections, generatedFolder, type GenTile, rememberFeaturedCollections } from '../data/featured';
 import { filterAvailable } from './avail';
 import { register, toItem } from './catalog';
-import { REDUCE, STILL } from './constants.js';
+import { REDUCE, STILL } from './constants';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { svcError, topBar } from './fragments';

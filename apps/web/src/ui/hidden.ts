@@ -9,7 +9,7 @@ import type { HiddenType, HiddenViewOptions } from '../data/hiddenView';
 import type { HiddenEntry } from '../data/homeFilters';
 import { isKidProfile } from '../data/auth';
 import { ICON } from './icons';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { register, toItem } from './catalog';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';

@@ -4,7 +4,7 @@ import { keepVisible, onHomeChange } from '../data/homeFilters';
 import { playTitle } from './ctxmenu.js';
 import { getRegion } from '../data/prefs';
 import { detailOf, getDetail } from './catalog';
-import { IMG, REDUCE } from './constants.js';
+import { IMG, REDUCE } from './constants';
 import { modal } from './dom.js';
 import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments';
 import { ICON } from './icons';

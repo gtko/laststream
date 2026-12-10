@@ -18,7 +18,7 @@ import { keepVisible, onHomeChange } from '../data/homeFilters';
 import { isPlayerOpen } from '../player/sessionLoader';
 import { fillRow, ROW_PAGES_MAX, TOP_COUNT } from '../data/rows';
 import { getDetail, listOf, register, toItem } from './catalog';
-import { TABS } from './constants.js';
+import { TABS } from './constants';
 import { downloadsTabBadgeHTML } from './downloadBtn.js';
 import { app } from './dom.js';
 import { brand, row, section } from './fragments';

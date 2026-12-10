@@ -6,7 +6,7 @@ import { isKidProfile } from '../data/auth';
 import { kidGenreOk } from '../data/kid';
 import { personWhy, tmdb } from '../data/lt';
 import { register, toItem } from './catalog';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { todayStr } from './dates';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';

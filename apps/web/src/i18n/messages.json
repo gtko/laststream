@@ -462,7 +462,7 @@
  ],
  "Accueil": [
   "src/remote/phoneView.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/home.js",
   "src/ui/kids.ts",
   "src/ui/parties.ts",
@@ -526,7 +526,7 @@
   "src/ui/admin/community.ts",
   "src/ui/admin/system.ts",
   "src/ui/admin/users.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/scenes.ts",
   "src/ui/services.ts"
@@ -682,7 +682,7 @@
  ],
  "Actualités": [
   "src/data/homeFilters.ts",
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Adaptations de romans": [
   "src/data/rows.ts"
@@ -1109,7 +1109,7 @@
  "Animation": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -2119,7 +2119,7 @@
  "Aventure": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Aventures": [
@@ -2209,7 +2209,7 @@
  "Bibliothèque": [
   "src/data/adminModel.ts",
   "src/data/migration/types.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/migration.js",
   "src/ui/settings.js",
   "src/ui/socialCard.js"
@@ -3954,7 +3954,7 @@
  "Comédie": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -4978,7 +4978,7 @@
  "Documentaire": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -5073,7 +5073,7 @@
  "Drame": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -5699,7 +5699,7 @@
  "Enfants": [
   "src/data/avatars.ts",
   "src/data/homeFilters.ts",
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "English": [
   "src/data/prefs.ts"
@@ -6115,7 +6115,7 @@
  "Famille": [
   "src/data/homeLayout.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts",
   "src/ui/shows.js"
@@ -6133,7 +6133,7 @@
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Fantasy": [
@@ -6234,7 +6234,7 @@
  ],
  "Feuilleton": [
   "src/data/homeFilters.ts",
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Fiable": [
   "src/ui/tv.js"
@@ -6750,7 +6750,7 @@
  ],
  "Guerre": [
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Guerre et politique": [
@@ -6879,7 +6879,7 @@
   "src/data/rows.ts",
   "src/data/taste.ts",
   "src/ui/channels/discover.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Histoires vraies": [
@@ -6898,7 +6898,7 @@
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -10421,14 +10421,14 @@
   "src/data/taste.ts",
   "src/data/tvChannelList.ts",
   "src/ui/channels/discover.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/tv.js"
  ],
  "Mystère": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Mémoire": [
@@ -11751,7 +11751,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Policier": [
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Polonais": [
   "src/data/langPrefs.ts",
@@ -11972,7 +11972,7 @@
   "src/ui/person.ts"
  ],
  "Profil": [
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/profile-editor.js",
   "src/ui/settings-ui.ts",
   "src/ui/stats.ts",
@@ -12581,7 +12581,7 @@
  "Rechercher": [
   "src/ui/addonCatalogPage.ts",
   "src/ui/admin/users.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/home.js",
   "src/ui/topnav.ts"
  ],
@@ -13339,7 +13339,7 @@
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -14122,7 +14122,7 @@
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -14724,7 +14724,7 @@
   "src/ui/stats.ts"
  ],
  "Stats": [
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Statut": [
   "src/data/adminModel.ts",
@@ -15397,7 +15397,7 @@
  ],
  "Talk-show": [
   "src/data/homeFilters.ts",
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Talk-shows": [
   "src/ui/shows.js"
@@ -15642,7 +15642,7 @@
  "Thriller": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts",
   "src/ui/services.ts"
  ],
@@ -16672,7 +16672,7 @@
  ],
  "Téléfilm": [
   "src/data/homeFilters.ts",
-  "src/ui/constants.js"
+  "src/ui/constants.ts"
  ],
  "Télénovelas": [
   "src/data/homeFilters.ts"
@@ -16685,7 +16685,7 @@
  ],
  "Téléréalité": [
   "src/data/homeFilters.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/shows.js"
  ],
  "URL Torznab (baseUrl)": [
@@ -17089,7 +17089,7 @@
   "src/sources/webCompat.ts"
  ],
  "Vidéos": [
-  "src/ui/channels/laterRow.js",
+  "src/ui/channels/laterRow.ts",
   "src/ui/channels/streaming.ts",
   "src/ui/hubTabs.ts"
  ],
@@ -17372,7 +17372,7 @@
  "Western": [
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
-  "src/ui/constants.js",
+  "src/ui/constants.ts",
   "src/ui/discover.ts"
  ],
  "Wi-Fi seulement : connecte-toi à un réseau Wi-Fi pour télécharger": [

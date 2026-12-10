@@ -7,7 +7,7 @@ import { userStore } from '../data/userStore';
 import { initialsOf } from '../party/lobbyModel';
 import { canJoinRoom, partyBridge } from '../party/bridge';
 import { openLogin } from './auth-ui.js';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';

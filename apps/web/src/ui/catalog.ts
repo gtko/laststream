@@ -5,7 +5,7 @@ import { completeVideos, includeVideoLanguages, pickTrailers, trailerLang } from
 import { isTrailerFailed } from '../data/trailerHealth';
 import { api, tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
-import { EMPTY_DETAIL, GENRE_FR, IMG } from './constants.js';
+import { EMPTY_DETAIL, GENRE_FR, IMG } from './constants';
 import { fetchProviders } from './providers';
 import { state } from './state.js';
 import { fmtMin, fmtNum } from './util';

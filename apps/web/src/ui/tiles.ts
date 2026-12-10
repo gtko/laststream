@@ -9,7 +9,7 @@ import { keepVisible, onHomeChange } from '../data/homeFilters';
 import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { certification, detailOf, pickLogo } from './catalog';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { moreButtonHTML, removeButtonHTML } from './tileActions';
 import { scoreText } from './ratings';
 import { countdown, dayDiff, fmtShort, todayStr } from './dates';

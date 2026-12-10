@@ -8,7 +8,7 @@ import { favAirings } from '../data/tvFavRow';
 import { replayAvail } from '../data/showsAvail';
 import { playBest } from '../player/sessionLoader';
 import { register, toItem } from './catalog';
-import { GENRE_FR, IMG } from './constants.js';
+import { GENRE_FR, IMG } from './constants';
 import { detailEl } from './dom.js';
 import { ficheHeroShell, ficheSkeleton, teardownFiche } from './fiche.js';
 import { STATUS_FR } from './ficheModel';

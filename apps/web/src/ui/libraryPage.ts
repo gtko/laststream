@@ -348,7 +348,7 @@ export function showLibrary() {
     '<div class="lib-grid" id="lib-grid" data-nav></div></article>';
   syncPills();
   const videos = root.querySelector('#lib-videos');
-  if (videos) void import('./channels/laterRow.js').then((m) => m.mountLaterVideos(videos), () => {});
+  if (videos) void import('./channels/laterRow').then((m) => m.mountLaterVideos(videos), () => {});
   const auto = root.querySelector<HTMLInputElement>('[data-libauto]');
   if (auto) auto.addEventListener('change', () => setAutoRemove(auto.checked));
   const h1 = root.querySelector<HTMLElement>('#svc-title');

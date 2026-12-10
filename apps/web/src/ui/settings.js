@@ -35,7 +35,7 @@ import {
 } from './settings-ui';
 import { bindSettingsNav, syncNav } from './settings-nav';
 import { detailEl, toast, toastError } from './dom.js';
-import { ambientOn } from './constants.js';
+import { ambientOn } from './constants';
 import { esc } from './util';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';

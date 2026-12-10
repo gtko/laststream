@@ -3,7 +3,7 @@ import { nextSeasonNumber, seasonEpisodes } from './seasons';
 import { fallbackHTML } from './typo';
 import { userStore } from '../data/userStore';
 import { getDetail, register, toItem } from './catalog';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { dayDiff } from './dates';
 import { ICON } from './icons';
 import { progressResume } from './resume';

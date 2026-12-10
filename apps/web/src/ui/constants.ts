@@ -2,7 +2,7 @@
 
 
 import { N_, t } from '../i18n';
-export const IMG = (size, p) => (p ? (/^https?:\/\//.test(p) ? p : 'https://image.tmdb.org/t/p/' + size + p) : '');
+export const IMG = (size: string, p: string | null | undefined) => (p ? (/^https?:\/\//.test(p) ? p : 'https://image.tmdb.org/t/p/' + size + p) : '');
 export const YT_ORIGIN = 'https://www.youtube-nocookie.com'; // origine du lecteur YouTube (API IFrame) : cible de postMessage
 export const DWELL_MS = 4000; // accueil : aperçu après 4 s sur la mise en avant
 export const FICHE_IDLE_MS = 3000; // fiche : bande-annonce après 3 s
@@ -11,11 +11,11 @@ export const STILL = new URLSearchParams(location.search).has('still');
 /** Bandes-annonces muettes en fond (survol, accueil, fiche) : réglage « Bandes-annonces en fond » et économiseur de données. */
 export const ambientOn = () => {
   try { if (localStorage.getItem('laststream.ambient') === '0') return false; } catch (_) { /* stockage indisponible */ }
-  const c = navigator.connection;
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   return !(c && (c.saveData || /2g/.test(c.effectiveType || '')));
 };
 /** Onglets : identifiants en français (voir tabHref), libellés traduits à l'affichage. */
-export const TABS = [
+export const TABS: [string, string, boolean][] = [
   [N_('Accueil'), 'home', true],
   [N_('Rechercher'), 'search', false],
   [N_('Bibliothèque'), 'list', false],
@@ -27,7 +27,7 @@ export const EMPTY_DETAIL = {
   cert: '', ratings: {}, vote: '',
 };
 export const DAY_MS = 864e5;
-export const GENRE_FR = {
+export const GENRE_FR: Record<number, string> = {
   28: t('Action'), 12: t('Aventure'), 16: t('Animation'), 35: t('Comédie'), 80: t('Policier'), 99: t('Documentaire'), 18: t('Drame'), 10751: t('Famille'),
   14: t('Fantastique'), 36: t('Histoire'), 27: t('Horreur'), 10402: t('Musique'), 9648: t('Mystère'), 10749: t('Romance'), 878: t('Science-fiction'),
   10770: t('Téléfilm'), 53: t('Thriller'), 10752: t('Guerre'), 37: t('Western'), 10759: t('Action'), 10762: t('Enfants'), 10763: t('Actualités'),

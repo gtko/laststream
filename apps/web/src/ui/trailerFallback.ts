@@ -1,6 +1,6 @@
 /* Repli des bandes-annonces : quand YouTube refuse la vidéo (bloquée dans le pays, intégration interdite, supprimée), on
    passe à la candidate suivante au lieu d'afficher « Vidéo non disponible ». Mémoire des échecs : data/trailerHealth.ts. */
-import { YT_ORIGIN } from './constants.js';
+import { YT_ORIGIN } from './constants';
 import { isTrailerFailed, isUnplayableError, markTrailerFailed, parseYoutubeError } from '../data/trailerHealth';
 
 /** Délai sans erreur après lequel l'iframe est considérée saine (si elle n'envoie aucun état de lecture). */

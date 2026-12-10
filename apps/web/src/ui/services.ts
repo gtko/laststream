@@ -3,7 +3,7 @@ import { releasedParams, todayStr } from './dates';
 import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { register, toItem } from './catalog';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { row, svcError, topBar } from './fragments';

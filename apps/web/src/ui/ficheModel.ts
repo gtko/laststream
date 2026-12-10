@@ -5,7 +5,7 @@ import { fetchServerMeta, tmdb, type Json } from '../data/lt';
 import { getRegion, getVideoLang } from '../data/prefs';
 import { isVoVideo, sortVideos, trailerLang, type TmdbVideo } from '../data/trailers';
 import { availOf, certLabel, certification, pickLogo, register, toItem, trailerFields, videoLanguages, videosOf } from './catalog';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { names } from './util';
 import { t } from '../i18n';
 

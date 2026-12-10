@@ -5,9 +5,9 @@ import { laterCardHTML } from './cards';
 import { getLaterVideos, loadChannels, onChannelsChange } from '../../data/channels';
 import { t as tr } from '../../i18n';
 
-let unsub = null;
+let unsub: (() => void) | null = null;
 
-function paint(host) {
+function paint(host: Element) {
   const list = getLaterVideos();
   // eslint-disable-next-line laststream/no-html-sink -- contenu échappé dans cards.js
   host.innerHTML = list.length
@@ -17,7 +17,7 @@ function paint(host) {
 }
 
 /** Pose la rangée dans `host` et la tient à jour (ajout depuis l'accueil, retrait une fois vue, autre appareil). */
-export function mountLaterVideos(host) {
+export function mountLaterVideos(host: Element) {
   paint(host);
   void loadChannels().then(() => { if (host.isConnected) paint(host); });
   unsub?.();

@@ -10,7 +10,7 @@ import { episodeIds } from '../data/series';
 import { userStore } from '../data/userStore';
 import { addonProgressKey, addonOf, addonResumeSource } from './addonRequest';
 import { getAddonProgress } from '../data/addonUserStore';
-import { IMG } from '../ui/constants.js';
+import { IMG } from '../ui/constants';
 import { state as appState } from '../ui/state.js';
 import { applyFillers, isAired, isPlayable, localDay, markParts, nextPart, normalizeCanonical } from './episodes';
 import { TrackApplier } from './trackApply';

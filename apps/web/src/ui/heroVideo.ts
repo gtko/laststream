@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { FICHE_IDLE_MS, REDUCE, STILL, ambientOn } from './constants.js';
+import { FICHE_IDLE_MS, REDUCE, STILL, ambientOn } from './constants';
 import { detailEl, modal } from './dom.js';
 import { ambientSrc, fitPreview, noCaptions, paintSound, postYT, setPreviewSound } from './preview';
 import { textFade } from './playback';

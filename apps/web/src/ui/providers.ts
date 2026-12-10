@@ -1,7 +1,7 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
-import { IMG } from './constants.js';
+import { IMG } from './constants';
 import { detailEl } from './dom.js';
 import { state } from './state.js';
 import { esc } from './util';

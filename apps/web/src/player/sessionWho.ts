@@ -6,7 +6,7 @@ import { minimizePlayer } from './sessionUi';
 import { shellHasFrames } from './shell';
 import { grabMpvFrame } from './mpvFrame';
 import { fetchFull } from '../ui/ficheModel';
-import { IMG } from '../ui/constants.js';
+import { IMG } from '../ui/constants';
 import { tmdb, whoAi } from '../data/lt';
 import { register, toItem } from '../ui/catalog';
 import { inLater, toggleLaterToast } from '../ui/library';
