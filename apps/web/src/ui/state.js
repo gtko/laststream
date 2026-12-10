@@ -6,7 +6,7 @@ export const state = {
   data: null,
   details: new Map(), // clé -> détail léger (mise en avant)
   byKey: new Map(), // clé -> élément canonique
-  ai: { status: 'idle', items: [] },
+  ai: { status: 'idle', items: /** @type {any[]} */ ([]) },
   dwell: { timer: /** @type {ReturnType<typeof setTimeout> | null} */ (null), el: /** @type {import('./preview').MediaEl | null} */ (null) },
   preview: /** @type {import('./preview').Preview | null} */ (null),
   lastFocus: null,
@@ -20,7 +20,7 @@ export const state = {
   kind: '', // page affichée dans la vue détail (library, fiche, calendar…), vide à l'accueil
   libView: /** @type {{ type: string, sort: string, avail?: boolean }} */ ({ type: 'all', sort: 'date' }),
   libMode: 'later', // onglet de « Ma liste » : « later » (À regarder plus tard), « library » (Ma bibliothèque) ou « watched » (Vus)
-  scrolls: new Map(), curHash: '', popping: false, restoreY: null, pp: null,
+  scrolls: new Map(), curHash: '', popping: false, restoreY: null, pp: /** @type {import('./person').PersonPage | null} */ (null),
   top10: new Map(), // clé -> rang dans le Top 10 du jour (serveur) : titres déjà affichés à l'accueil
   topBadge: new Map(), // clé -> rang dans les Top 10 serveur (semaine d'abord, puis jour) : badge des tuiles
   upcoming: /** @type {any[] | null} */ (null), // rangée « Prochainement » (homeEditorial)

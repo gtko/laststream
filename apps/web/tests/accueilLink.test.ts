@@ -115,7 +115,7 @@ describe('LAST-488 : onglet Accueil de la barre du bas hors de l’accueil', () 
       slot.innerHTML = '';
       return 0;
     });
-    const { showHub } = await import('../src/ui/hubs.js');
+    const { showHub } = await import('../src/ui/hubs');
     document.getElementById('detail')!.hidden = false;
     await showHub('films');
     expectAccueilCliquable(document.getElementById('detail')!);

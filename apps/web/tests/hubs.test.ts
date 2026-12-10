@@ -71,7 +71,7 @@ describe('page', () => {
       slot.innerHTML = '<section class="row-section" id="docs"><h2>Documentaires</h2></section>';
       return 1;
     });
-    const { showHub } = await import('../src/ui/hubs.js');
+    const { showHub } = await import('../src/ui/hubs');
     document.getElementById('detail')!.hidden = false; // page ouverte : le routeur affiche le détail
     await showHub('documentaires');
     const detail = document.getElementById('detail')!;
@@ -82,9 +82,26 @@ describe('page', () => {
     expect(detail.querySelector('.hub-sk')).toBeNull(); // le squelette disparaît une fois chargé
   });
 
+  it('un appui sur l’entrée « Films » précharge la page et le routeur l’ouvre', async () => {
+    await import('../src/ui/prefetch.js');
+    const link = document.createElement('a');
+    link.href = '#/films';
+    document.body.appendChild(link);
+    link.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    link.remove();
+    const registry = await import('../src/ui/registry.js');
+    vi.spyOn(registry, 'loadHubRows').mockResolvedValue(0);
+    const { route } = await import('../src/ui/router.js');
+    document.getElementById('detail')!.hidden = false;
+    location.hash = '#/films';
+    route();
+    await vi.waitFor(() => expect(document.querySelector('#detail #hub-title')!.textContent).toBe('Films'));
+    await vi.waitFor(() => expect(document.querySelector('#detail #hub-rows .row-msg')).not.toBeNull());
+  });
+
   it('le logo ramène à l’accueil depuis une page, même après plusieurs navigations', async () => {
     await import('../src/ui/events.js');
-    const { showHub } = await import('../src/ui/hubs.js');
+    const { showHub } = await import('../src/ui/hubs');
     document.getElementById('detail')!.hidden = false;
     await showHub('series');
     state.inDetail = true;

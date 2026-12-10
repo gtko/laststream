@@ -14,7 +14,7 @@ import { closeHover, hv } from './hover';
 import { ICON } from './icons';
 import { libButton, paintToggle, renderLibraryPage, setLibMode, toggleLaterToast, toggleLibToast } from './library';
 import { closeModal, focusables, openModal, openTrailer, openVideo } from './modal.js';
-import { renderFilmography } from './person.js';
+import { renderFilmography } from './person';
 import { openPlayer, playerKey } from './player.js';
 import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview';
 import { go, goBack, openItem, route } from './router.js';
