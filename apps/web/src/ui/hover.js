@@ -13,7 +13,7 @@ import { trailersAllowed } from '../player/playerState';
 import { state } from './state.js';
 import { playerEl } from './tv.js';
 import { esc } from './util.js';
-import { intentTimer } from './intent.js';
+import { intentTimer } from './intent';
 import { t as tr, tn } from '../i18n';
 
 export const HOVER_OPEN_MS = 900;

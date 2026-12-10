@@ -16,7 +16,7 @@ const shellBody = shell.slice(shell.indexOf('<body>') + 6, shell.indexOf('</body
 document.body.innerHTML = shellBody;
 
 const { mondayOf, regionalRelease, hasReadableTitle, mountHomeEditorial } = await import('../src/ui/homeEditorial.js');
-const { todayStr, addDays } = await import('../src/ui/dates.js');
+const { todayStr, addDays } = await import('../src/ui/dates');
 
 const flush = async () => { for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 0)); };
 const movies = (from: number, n: number) => ({ total_pages: 1, results: Array.from({ length: n }, (_, i) => ({ id: from + i, title: 'Film ' + (from + i), poster_path: '/p.jpg', backdrop_path: '/b.jpg', release_date: '2001-01-01', vote_count: 300 })) });

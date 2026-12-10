@@ -6,11 +6,11 @@ import { esc } from './util.js';
 import { t as tr } from '../i18n';
 
 /** Bouton « ••• » (menu contextuel, géré par délégation dans ctxmenu.js). */
-export const moreButtonHTML = (title) =>
+export const moreButtonHTML = (title: string) =>
   '<button type="button" class="t-more" aria-label="' + esc(tr('Plus d’actions pour {title}', { title })) + '" title="' + esc(tr('Plus d’actions pour {title}', { title })) + '">' + ICON.dots + '</button>';
 
 /** Bouton ✕ (retire de « Reprendre », géré par délégation dans ctxmenu.js via data-continue-remove). */
-export const removeButtonHTML = (key, title) =>
+export const removeButtonHTML = (key: string, title: string) =>
   '<button type="button" class="t-remove" data-continue-remove="' + esc(key) + '" aria-label="' + esc(tr('Retirer {title} de Reprendre', { title })) + '" title="' + tr('Retirer de Reprendre la lecture') + '">' + ICON.close + '</button>';
 
 /** Entrée / Espace sur la carte (pas sur ses boutons) : même effet qu'un clic, comme le faisait le <button> natif. */

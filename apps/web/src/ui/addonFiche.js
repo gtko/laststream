@@ -11,7 +11,7 @@ import { fetchAddonMeta, loadAddonSources } from '../sources/addonSources';
 import { openSourcePicker } from '../sources/picker';
 import { addonPreviewKey, addonTypeLabel, previewOf } from './addonRows.js';
 import { addonSlug } from './addonRoutes.js';
-import { ficheHash } from './ficheRoute.js';
+import { ficheHash } from './ficheRoute';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';
 import { esc } from './util.js';

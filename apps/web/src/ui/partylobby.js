@@ -25,7 +25,7 @@ import { avatarAttrs } from './avatar-art.js';
 import { openPartyCreate } from './partyCreate.js';
 import { friendsListHTML, invitedPids, inviteInto } from './partyfriends.js';
 import { handlePartyCreateError } from './partyerrors.js';
-import { cssUrl, safeTmdbImage } from './safeImg.js';
+import { cssUrl, safeTmdbImage } from './safeImg';
 import { toast } from './dom.js';
 import { shareBase } from './invites.js';
 import { registerSocialHook } from './socialHooks.js';

@@ -2,7 +2,7 @@
  * Utilisée dans l'onglet Épisodes de la fiche, l'agenda du calendrier et « Cette semaine dans tes suivis ». */
 import { userStore } from '../data/userStore';
 import { playableSoon } from '../player/episodes';
-import { dayDiff, fmtShort, todayStr } from './dates.js';
+import { dayDiff, fmtShort, todayStr } from './dates';
 import { ICON } from './icons';
 import { esc } from './util.js';
 import './epStill.js'; // repli des vignettes cassées (voir epStill.js)

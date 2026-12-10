@@ -1,6 +1,6 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { filterAvailable } from './avail.js';
-import { isReleasedItem } from './dates.js';
+import { isReleasedItem } from './dates';
 import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from './continue.js';
 import { renderFollowRow } from './calendar.js';
 import { starsText } from './rate.js';

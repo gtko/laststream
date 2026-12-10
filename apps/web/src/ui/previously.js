@@ -8,7 +8,7 @@ import { lastActivity, markPrevSeen, pauseDays, prevDue, PREV_PAUSE_DAYS } from 
 import { IMG } from './constants.js';
 import { detailEl, modal, modalBody } from './dom.js';
 import { closeModal, openModal } from './modal.js';
-import { seasonEpisodes } from './seasons.js';
+import { seasonEpisodes } from './seasons';
 import { esc } from './util.js';
 import { t as tr, tn } from '../i18n';
 

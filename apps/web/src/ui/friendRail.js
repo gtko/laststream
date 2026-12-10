@@ -5,7 +5,7 @@ import { getState, subscribe } from '../data/socialStore';
 import { ensureSocial } from './socialHooks.js';
 import { socialAvailable } from './socialButton.js';
 import { SEEN_LABEL, avatarHTML, byName, shortName } from './socialFmt.js';
-import { SI } from './socialIcons.js';
+import { SI } from './socialIcons';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';
 

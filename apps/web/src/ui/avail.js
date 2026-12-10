@@ -1,7 +1,7 @@
 /* Disponibilité des films récents : un film seulement en salle n'est pas « jouable » (ni rangées, ni recherche, ni mise en avant). */
 import { tmdb } from '../data/lt';
 import { availOf } from './catalog.js';
-import { dayDiff } from './dates.js';
+import { dayDiff } from './dates';
 
 const cache = new Map();
 const RECENT_DAYS = 150;

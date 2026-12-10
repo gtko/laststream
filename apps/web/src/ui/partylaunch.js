@@ -10,7 +10,7 @@ import { closeModal, openModal } from './modal.js';
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
 import { handlePartyCreateError } from './partyerrors.js';
 import { sortedFriends } from './partyfriends.js';
-import { safeTmdbImage } from './safeImg.js';
+import { safeTmdbImage } from './safeImg';
 import { playFrom, requestFrom } from './sources-ui.js';
 import { avatarHTML, nameOf, SEEN_LABEL } from './socialFmt.js';
 import { state } from './state.js';

@@ -12,7 +12,7 @@ import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
 import { card } from './settings-ui.js';
 import { detailEl, toast } from './dom.js';
-import { fmtShort } from './dates.js';
+import { fmtShort } from './dates';
 import { IMG } from './constants.js';
 import { state } from './state.js';
 import { esc } from './util.js';
