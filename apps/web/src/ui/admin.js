@@ -12,7 +12,7 @@ import { closePalette, defaultActions, installPaletteShortcuts, openPalette } fr
 import { openAccount as openAccountDrawer } from './admin/account-drawer.js';
 import { adminErr, attempt } from './admin/common.js';
 import { badgeShown, elevationBoxHTML, pageHTML, statusHTML } from './admin/shell.js';
-import { findSection, SECTIONS } from './admin/sections.js';
+import { findSection, SECTIONS } from './admin/sections';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { state } from './state.js';

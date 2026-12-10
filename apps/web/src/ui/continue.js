@@ -6,7 +6,7 @@ import { getDetail, register, toItem } from './catalog.js';
 import { IMG } from './constants.js';
 import { dayDiff } from './dates';
 import { ICON } from './icons';
-import { progressResume } from './resume.js';
+import { progressResume } from './resume';
 import { isSoonPlayable, playableBadge } from './soon.js';
 import { playDirect } from './sources-ui.js';
 import { moreButtonHTML, removeButtonHTML } from './tileActions';

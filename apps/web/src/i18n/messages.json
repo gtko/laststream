@@ -1309,7 +1309,7 @@
   "src/data/avatars.ts"
  ],
  "App": [
-  "src/ui/androidBack.js"
+  "src/ui/androidBack.ts"
  ],
  "Appairage expiré. Sur l’écran, ouvre Réglages › Lecture › Télécommande et scanne le QR code.": [
   "src/remote/phone.ts"
@@ -3758,7 +3758,7 @@
  ],
  "Code de {name}": [
   "src/ui/auth-ui.js",
-  "src/ui/partyerrors.js"
+  "src/ui/partyerrors.ts"
  ],
  "Code du profil principal": [
   "src/ui/auth-ui.js"
@@ -3863,7 +3863,7 @@
   "src/player/trackgroups.ts"
  ],
  "Communauté": [
-  "src/ui/admin/sections.js",
+  "src/ui/admin/sections.ts",
   "src/ui/forum.js"
  ],
  "Comparer avant / après": [
@@ -11559,7 +11559,7 @@
   "src/data/retro.ts"
  ],
  "Pilotage": [
-  "src/ui/admin/sections.js"
+  "src/ui/admin/sections.ts"
  ],
  "Piloter avec mon téléphone": [
   "src/ui/remoteDialog.js",
@@ -11613,7 +11613,7 @@
  ],
  "Plateforme": [
   "src/ui/admin-palette.js",
-  "src/ui/admin/sections.js"
+  "src/ui/admin/sections.ts"
  ],
  "Plateformes (Disney+, Netflix)": [
   "src/data/kid.ts"
@@ -15117,7 +15117,7 @@
  ],
  "Système": [
   "src/ui/admin-palette.js",
-  "src/ui/admin/sections.js"
+  "src/ui/admin/sections.ts"
  ],
  "S{season_number} disponible": [
   "src/ui/catalog.js"
@@ -16918,7 +16918,7 @@
   "src/ui/household.js"
  ],
  "Utilisateurs": [
-  "src/ui/admin/sections.js"
+  "src/ui/admin/sections.ts"
  ],
  "Utiliser ce lien": [
   "src/ui/addonConfig.js"

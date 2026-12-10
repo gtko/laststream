@@ -17,7 +17,7 @@ function forced() {
 export function isWebOs() {
   const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
   if (WEBOS_UA.test(ua)) return true;
-  try { return typeof window !== 'undefined' && !!(/** @type {any} */ (window).PalmSystem); } catch (_) { return false; }
+  try { return typeof window !== 'undefined' && !!(window as Window & { PalmSystem?: unknown }).PalmSystem; } catch (_) { return false; }
 }
 
 export function isTvDevice() {

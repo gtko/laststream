@@ -15,7 +15,7 @@ import { scoreText } from './ratings.js';
 import { countdown, dayDiff, fmtShort, todayStr } from './dates';
 import { getRemind } from './fiche.js';
 import { ICON } from './icons';
-import { progressResume, resumePillHTML } from './resume.js';
+import { progressResume, resumePillHTML } from './resume';
 import { state } from './state.js';
 import { esc, fmtDate, fmtMin, typeLabel } from './util.js';
 

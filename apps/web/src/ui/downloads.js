@@ -16,7 +16,7 @@ import { runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
 import { isShellEnvironment } from '../player/shell';
 import { closeSheet, confirmRemove, DL_ICON, itemLabel, itemName, openDoneSheet, openErrorSheet, openSpaceFullSheet, openSheet, pauseItem, paintDlBadges,
   playOffline, resumeItem, retryItem, RING, teardownDownloadControls, visibleItems } from './downloadBtn.js';
-import { isTvDevice } from './device.js';
+import { isTvDevice } from './device';
 import { detailEl, toast } from './dom.js';
 import { focusStorageSettings } from './settings-downloads.js';
 import { teardownFiche } from './fiche.js';

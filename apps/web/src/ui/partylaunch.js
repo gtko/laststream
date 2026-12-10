@@ -8,7 +8,7 @@ import { partyBridge, partyVisibilityChoices } from '../party/bridge';
 import { modalBody, toast } from './dom.js';
 import { closeModal, openModal } from './modal.js';
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
-import { handlePartyCreateError } from './partyerrors.js';
+import { handlePartyCreateError } from './partyerrors';
 import { sortedFriends } from './partyfriends.js';
 import { safeTmdbImage } from './safeImg';
 import { playFrom, requestFrom } from './sources-ui.js';

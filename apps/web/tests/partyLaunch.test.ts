@@ -25,7 +25,7 @@ describe('messages de création de salon', () => {
 
 describe('handlePartyCreateError', () => {
   it('affiche le message et garde le console.error', async () => {
-    const { handlePartyCreateError } = await import('../src/ui/partyerrors.js');
+    const { handlePartyCreateError } = await import('../src/ui/partyerrors');
     const say = vi.fn();
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await handlePartyCreateError(new UserApiError(0, 'network'), { say });
@@ -112,7 +112,7 @@ describe('création différée (bridge) : rien ne reste armé après un échec',
     expect(partyBridge.pendingInvites).toEqual([]);
   });
   it('handlePartyCreateError sans nouvel essai appelle cancel', async () => {
-    const { handlePartyCreateError } = await import('../src/ui/partyerrors.js');
+    const { handlePartyCreateError } = await import('../src/ui/partyerrors');
     const cancel = vi.fn();
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await handlePartyCreateError(new UserApiError(403, 'pin_required'), { cancel, say: () => undefined });

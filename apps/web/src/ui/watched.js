@@ -9,7 +9,7 @@ import { notifyHomeChange, setSeriesCompleted } from '../data/homeFilters';
 import { markNext, updatePlayLabel } from './fiche.js';
 import { detailEl, toast } from './dom.js';
 import { ICON } from './icons';
-import { progressResume } from './resume.js';
+import { progressResume } from './resume';
 import { state } from './state.js';
 import { refreshFicheEnds } from './ficheEnds.js';
 import { t as tr } from '../i18n';
