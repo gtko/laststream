@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.192 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 13 (8 modules) (#271) — @gtko
+- Migration TypeScript de ui/, lot 12 (8 modules) (#270) — @gtko
+- Migration TypeScript de ui/, lot 11 (library, ficheModel) (#269) — @gtko
+- Migration TypeScript de ui/, lot 10 (6 modules) (#268) — @gtko
+- Migration TypeScript de ui/, lot 9 (10 modules) (#267) — @gtko
+
 ## v1.0.191 – 2026-12-10
 
 - Migration TypeScript de ui/, lot 8 (9 modules) (#266) — @gtko
