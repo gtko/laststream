@@ -9,7 +9,7 @@ import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { detailEl, toast } from './dom.js';
 import { SET_ICON } from './settings-ui.js';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Clé de titre (`movie:550`) -> 'private' | 'friends'. Absent : privée. */

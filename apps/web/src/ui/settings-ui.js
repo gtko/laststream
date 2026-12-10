@@ -1,6 +1,6 @@
 /* Composants de la page Réglages : catégories, lignes, interrupteurs, puces, cartes de groupe.
  * Pur HTML (chaînes) : aucun état, aucun effet de bord. Les comportements sont dans settings.js et homeprefs.js. */
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 const svg = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';

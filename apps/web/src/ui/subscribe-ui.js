@@ -16,7 +16,7 @@ import { billing as readBilling, billingCancel, billingCheckout, billingPortal, 
 import { connectShell, isShellEnvironment, openExternal } from '../player/shell';
 import { brand } from './fragments.js';
 import { card, rowHTML } from './settings-ui.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 
 const SOURCE_URL = 'https://github.com/gtko/laststream';

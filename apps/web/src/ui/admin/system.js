@@ -5,8 +5,8 @@ import { fmtDateTime, toMs } from '../../data/adminModel';
 import { confirmDialog } from '../admin-dialog.js';
 import { toast } from '../dom.js';
 import { fieldRow, switchRow } from '../settings-ui.js';
-import { esc } from '../util.js';
-import { admCard, attempt, badge, bindPager, empty, loaded, pager, sectionHead, table } from './common.js';
+import { esc } from '../util';
+import { admCard, attempt, badge, bindPager, empty, loaded, pager, sectionHead, table } from './common';
 import { loadInto } from './view-state';
 import { t as tr } from '../../i18n';
 

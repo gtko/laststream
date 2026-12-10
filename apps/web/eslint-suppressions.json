@@ -124,11 +124,6 @@
       "count": 1
     }
   },
-  "src/ui/heroVideo.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/hidden.js": {
     "laststream/no-html-sink": {
       "count": 1
@@ -152,11 +147,6 @@
   "src/ui/hubs.js": {
     "laststream/no-html-sink": {
       "count": 1
-    }
-  },
-  "src/ui/infinite.js": {
-    "laststream/no-html-sink": {
-      "count": 3
     }
   },
   "src/ui/invites.js": {

@@ -22,7 +22,7 @@ import { focusStorageSettings } from './settings-downloads';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { intlLocale, t as tr } from '../i18n';
 import { IMG } from './constants.js';
 import '../styles/downloads-page.css';

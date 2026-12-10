@@ -13,7 +13,7 @@ import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 const CACHE_KEY = 'laststream.taste.genres';

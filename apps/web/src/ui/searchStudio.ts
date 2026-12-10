@@ -2,7 +2,7 @@
  * (ceux qui portent le nom). On cherche donc aussi les sociétés de production TMDB dont le nom correspond, puis tous
  * les films qu'elles ont produits (discover/movie with_companies), classés par popularité.
  * Les fonctions pures (correspondance, paramètres) sont testées ; le réseau passe par `tmdb`. */
-import { normTitle } from './searchRank.js';
+import { normTitle } from './searchRank';
 
 /** Lettres minimales d'une requête pour chercher un studio (« fo » ne doit pas déclencher Fox). */
 const STUDIO_MIN_CHARS = 3;

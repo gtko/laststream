@@ -1,6 +1,6 @@
 /* Affiche typographique : quand TMDB n'a aucune image, une affiche générée (dégradé propre au titre, monogramme, titre,
  * année et genre) remplace la boîte vide. Même composant pour les cartes portrait et paysage. */
-import { esc } from './util.js';
+import { esc } from './util';
 
 const ICON_FILM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>';
 const ICON_TV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';

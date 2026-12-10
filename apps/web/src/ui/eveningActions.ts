@@ -7,7 +7,7 @@ import { commitEvening } from '../data/eveningsStore';
 import { cancelEvening, leaveEvening, stopEveningSeries } from '../data/socialV3Api';
 import { toast } from './dom.js';
 import { openSheet } from './sheet';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 /** Ce qu'il faut d'une soirée pour la confirmation et l'envoi. */

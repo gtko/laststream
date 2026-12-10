@@ -31,7 +31,7 @@ import { shareBase } from './invites.js';
 import { registerSocialHook } from './socialHooks.js';
 import { togglePartyPanel } from './partypanel.js';
 import { pushLayer } from './backStack';
-import { copyToClipboard, esc } from './util.js';
+import { copyToClipboard, esc } from './util';
 import { t as tr } from '../i18n';
 
 const MAX_PARTICIPANTS_FALLBACK = 20;

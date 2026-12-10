@@ -7,9 +7,9 @@ import { getDownloadSettings, isCellular, LIMIT_CHOICES, setDownloadSettings } f
 import { buttonState, errorMessage, formatBytes, gauge } from '../downloads/viewModel';
 import { playBest } from '../player/sessionLoader';
 import { elKey, runOnce, TOGGLE_COOLDOWN_MS } from './busy';
-import { saveSeasonToDevice, saveToDevice } from './deviceSave.js';
+import { saveSeasonToDevice, saveToDevice } from './deviceSave';
 import { detailEl, toast, toastError } from './dom.js';
-import { esc, names } from './util.js';
+import { esc, names } from './util';
 import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';
 

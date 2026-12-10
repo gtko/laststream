@@ -7,7 +7,7 @@ import { detailEl } from './dom.js';
 import { ficheHash } from './ficheRoute';
 import { topBar } from './fragments.js';
 import { filters } from './pickSel';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 const ROUNDS = 5;

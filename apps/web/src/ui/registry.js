@@ -1,6 +1,6 @@
 /* Accueil « long » : rangées définies dans src/data/rows.ts, chargées à la demande (2 rangées d'avance),
  * sans doublon excessif, avec « Tout voir » paginé (#/browse/:rowId). */
-import { infiniteList } from './infinite.js';
+import { infiniteList } from './infinite';
 import { applyRestore } from './router.js';
 import { closeHover } from './hover.js';
 import { filterAvailable } from './avail';
@@ -19,7 +19,7 @@ import { row, section, topBar } from './fragments.js';
 import { loadServices } from './services.js';
 import { state } from './state.js';
 import { observeTiles, posterCard, tileCard, topCard } from './tiles.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { addonCardHTML } from './addonCatalogPage.js';
 import { addonHomeRows, resolveAddonRow } from './addonRows';
 import { t as tr } from '../i18n';

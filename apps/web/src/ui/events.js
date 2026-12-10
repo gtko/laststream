@@ -8,7 +8,7 @@ import { detailEl, modal, modalClose, toast } from './dom.js';
 import { getRemind, scrollToSection, showFiche } from './fiche.js';
 import { fetchFull } from './ficheModel.js';
 import { loadSeason } from './ficheSections.js';
-import { heroVideoSync, toggleHeroSound } from './heroVideo.js';
+import { heroVideoSync, toggleHeroSound } from './heroVideo';
 import { load } from './home.js';
 import { closeHover, hv } from './hover.js';
 import { ICON } from './icons';
@@ -25,7 +25,7 @@ import { openShareDialog } from './socialHooks.js';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { allChannels, boxLocked, boxStatus, playerEl, refreshCats, renderEpgGrid, setCategory, showProg, snapChannel, toggleFav, tv, tvTest } from './tv.js';
-import { esc, store } from './util.js';
+import { esc, store } from './util';
 import { handlePopState } from './backStack';
 import { t as tx } from '../i18n';
 

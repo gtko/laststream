@@ -21,7 +21,7 @@ import { state } from './state.js';
 import { playerEl } from './tv.js';
 import { startLivePreview, stopLivePreview } from './tvLivePreview.js';
 import { fallbackHTML } from './typo';
-import { esc, fmtMin } from './util.js';
+import { esc, fmtMin } from './util';
 
 const nowSec = () => Math.floor(Date.now() / 1000);
 /** Barres de progression relues chaque minute tant que la page est affichée. */

@@ -12,10 +12,10 @@ import { topBar } from './fragments.js';
 import { ICON } from './icons';
 import { avatarAttrs } from './avatar-art.js';
 import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound } from './preview.js';
-import { guardAmbient } from './trailerFallback.js';
+import { guardAmbient } from './trailerFallback';
 import { setDuelPool } from './pickDuel.js';
 import { filters, profileId, sel } from './pickSel';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t, tn } from '../i18n';
 
 const POLL_MS = 3000;

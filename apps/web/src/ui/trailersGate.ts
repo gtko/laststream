@@ -3,7 +3,7 @@
    heroVideo.js ; ce module ne fait que couper et relancer sur les changements d'état. */
 import { isFull, onChange } from '../player/playerState';
 import { resumeHero } from './hero.js';
-import { heroVideoSync } from './heroVideo.js';
+import { heroVideoSync } from './heroVideo';
 import { closeHover } from './hover.js';
 import { cancelDwell, stopPreview } from './preview.js';
 

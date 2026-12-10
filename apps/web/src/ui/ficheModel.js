@@ -6,7 +6,7 @@ import { getRegion, getVideoLang } from '../data/prefs';
 import { isVoVideo, sortVideos, trailerLang } from '../data/trailers';
 import { availOf, certLabel, certification, pickLogo, register, toItem, trailerFields, videoLanguages, videosOf } from './catalog.js';
 import { IMG } from './constants.js';
-import { names } from './util.js';
+import { names } from './util';
 import { t } from '../i18n';
 
 export const fullCache = new Map();

@@ -1,7 +1,7 @@
 /* Calques de la console d'administration : modale (confirmation, mot de passe), panneau latéral (détail d'un compte).
  * Piège le focus, se ferme avec Échap ou le fond, rend le focus à l'élément d'origine. Plusieurs calques peuvent s'empiler
  * (confirmation par-dessus le panneau). Hors de #detail : les événements du contenu sont gérés par l'appelant. */
-import { esc } from './util.js';
+import { esc } from './util';
 import { ICON } from './icons';
 import { t } from '../i18n';
 

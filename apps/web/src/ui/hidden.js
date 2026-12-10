@@ -2,7 +2,7 @@
  * Filtre, tri et compteurs en mémoire sur toute la liste ; la grille est rendue par pages (infiniteList, 60 tuiles).
  * Sélection par clic, puis « Réafficher » traite tout le lot en un seul enregistrement. Profil enfant : page absente. */
 import '../styles/hidden.css';
-import { infiniteList, stopInfinite } from './infinite.js';
+import { infiniteList, stopInfinite } from './infinite';
 import { hiddenTitles, onHomeChange, restoreHidden, unhideTitles } from '../data/homeFilters';
 import { hiddenCounts, hiddenView } from '../data/hiddenView';
 import { isKidProfile } from '../data/auth';
@@ -14,7 +14,7 @@ import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { SET_ICON } from './settings-ui.js';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr, tn } from '../i18n';
 
 const PAGE = 60;

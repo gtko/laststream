@@ -13,7 +13,7 @@ import { formatColAvatar, isValidAvatar, parseAvatar, parseColAvatar, parseHero 
 import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
 import { avatarPicker, avatarPickerHTML } from './avatar-picker';
 import { ICON } from './icons';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Fonds proposés pour la couleur du profil (pastilles de l'aperçu). */

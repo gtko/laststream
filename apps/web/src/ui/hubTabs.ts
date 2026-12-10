@@ -3,7 +3,7 @@
 import { channelsOn } from '../data/flags';
 import { isKidProfile } from '../data/auth';
 import { t as tr } from '../i18n';
-import { esc } from './util.js';
+import { esc } from './util';
 
 /** Espace TV : [identifiant, adresse, libellé]. Le guide (#/tv-live) et les émissions (#/emissions) gardent leurs adresses. */
 const tvTabs = () => [

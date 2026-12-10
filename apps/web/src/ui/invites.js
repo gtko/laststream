@@ -15,7 +15,7 @@ import { detailEl, toast } from './dom.js';
 import { fmtShort } from './dates';
 import { IMG } from './constants.js';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Mot du parrain : 280 caractères au plus (unités UTF-16, comme le serveur). */

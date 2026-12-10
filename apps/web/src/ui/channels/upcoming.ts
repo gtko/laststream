@@ -4,7 +4,7 @@
 import type { UpcomingItem } from '../../data/channels';
 import { intlLocale, t as tr } from '../../i18n';
 import { ICON } from '../icons';
-import { esc } from '../util.js';
+import { esc } from '../util';
 import { avatarHTML } from './cards.js';
 
 const DAY_MS = 24 * 3600e3;

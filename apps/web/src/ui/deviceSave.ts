@@ -1,14 +1,18 @@
 /* Téléchargement web « Sur cet appareil » (LAST-498) : dossier choisi (Chrome/Edge bureau) ou téléchargement du navigateur.
  * Ce qui demande un geste de l'utilisateur (permission du dossier, ouverture de l'onglet) est fait AVANT d'attendre le lien :
  * un navigateur bloque un onglet ouvert après une attente réseau. Aucun lien n'est affiché ni journalisé. */
-import { resolveDeviceLink } from '../downloads/service';
+import { resolveDeviceLink, type DownloadTarget, type SourceChoice } from '../downloads/service';
+import type { DownloadErrorCode, ResolvedFile } from '../downloads/types';
 import { errorMessage } from '../downloads/viewModel';
-import { browserDownload, CorsBlockedError, folderPickerSupported, folderWritable, getSaveFolder, openBrowserTab, safeFileName, writeToFolder } from '../downloads/webSave';
+import { type BrowserTab, browserDownload, CorsBlockedError, folderPickerSupported, folderWritable, getSaveFolder, openBrowserTab, safeFileName, writeToFolder } from '../downloads/webSave';
 import { toast } from './dom.js';
 import { t as tr } from '../i18n';
 
 /** Dernier segment du chemin du lien, s'il ressemble à un nom de fichier (extension courte). */
-function nameFromUrl(url) {
+type Progress = (text: string | null) => void;
+const errCode = (err: unknown, dflt: DownloadErrorCode): DownloadErrorCode => ((err as { code?: DownloadErrorCode } | null)?.code) || dflt;
+
+function nameFromUrl(url: string) {
   try {
     const seg = decodeURIComponent(new URL(url).pathname.split('/').pop() || '');
     return /\.[a-z0-9]{2,5}$/i.test(seg) ? seg : '';
@@ -18,7 +22,7 @@ function nameFromUrl(url) {
 }
 
 /** Nom du fichier enregistré : celui de la source, sinon celui du lien, sinon le titre. */
-const fileNameOf = (file, label) => safeFileName(file.filename || nameFromUrl(file.url), label + '.mkv');
+const fileNameOf = (file: ResolvedFile, label: string): string => safeFileName(file.filename || nameFromUrl(file.url), label + '.mkv');
 
 /** Dossier choisi et accessible, ou null (pas de dossier, navigateur sans File System Access, permission refusée). */
 async function writableFolder() {
@@ -31,7 +35,7 @@ async function writableFolder() {
 }
 
 /** Confie le lien au navigateur : onglet d'attente s'il est ouvert, sinon onglet ouvert maintenant, sinon un bouton à cliquer. */
-function handToBrowser(tab, file, name, label) {
+function handToBrowser(tab: BrowserTab | null, file: ResolvedFile, name: string, label: string) {
   const open = tab || openBrowserTab();
   if (open) {
     open.go(file.url);
@@ -45,18 +49,18 @@ function handToBrowser(tab, file, name, label) {
  * Enregistre la source choisie sur l'appareil. À appeler directement depuis le clic de choix (pas d'attente avant).
  * `onProgress(texte)` : avancement à afficher sur le contrôle (null à la fin). Ne lève jamais : les erreurs deviennent des toasts.
  */
-export async function saveToDevice(t, choice, label, onProgress = () => undefined) {
+export async function saveToDevice(t: DownloadTarget, choice: SourceChoice, label: string, onProgress: Progress = () => undefined): Promise<boolean> {
   // Sans File System Access, l'onglet s'ouvre tout de suite (pendant le clic).
   let tab = folderPickerSupported() ? null : openBrowserTab();
   const folder = tab ? null : await writableFolder();
   if (!folder && !tab) tab = openBrowserTab();
   const ctl = new AbortController();
-  let file;
+  let file: ResolvedFile;
   try {
     file = await resolveDeviceLink(t, choice, ctl.signal);
   } catch (err) {
     if (tab) tab.close();
-    toast(errorMessage((err && err.code) || 'resolve_failed'));
+    toast(errorMessage(errCode(err, 'resolve_failed')));
     return false;
   }
   const name = fileNameOf(file, label);
@@ -76,7 +80,7 @@ export async function saveToDevice(t, choice, label, onProgress = () => undefine
       handToBrowser(null, file, name, label);
       return true;
     }
-    toast(errorMessage((err && err.code) || 'network'));
+    toast(errorMessage(errCode(err, 'network')));
     return false;
   } finally {
     onProgress(null);
@@ -87,7 +91,7 @@ export async function saveToDevice(t, choice, label, onProgress = () => undefine
  * Saison « Sur cet appareil » : dans le dossier choisi, un épisode après l'autre. Sans dossier, le navigateur bloquerait les onglets
  * ouverts en série : on propose de choisir un dossier ou de télécharger épisode par épisode.
  */
-export async function saveSeasonToDevice(plan, onProgress = () => undefined) {
+export async function saveSeasonToDevice(plan: { entries: { target: DownloadTarget; choice: SourceChoice }[] }, onProgress: Progress = () => undefined): Promise<void> {
   const folder = await writableFolder();
   if (!folder) {
     toast(folderPickerSupported()
@@ -111,7 +115,7 @@ export async function saveSeasonToDevice(plan, onProgress = () => undefined) {
         saved++;
       } catch (err) {
         if (err instanceof CorsBlockedError) { blocked++; continue; }
-        if (err && err.code === 'network') break; // plus de connexion : inutile d'enchaîner les échecs
+        if (errCode(err, 'resolve_failed') === 'network') break; // plus de connexion : inutile d'enchaîner les échecs
       }
     }
   } finally {

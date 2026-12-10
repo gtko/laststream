@@ -15,7 +15,7 @@ import { detailEl } from './dom.js';
 import { createGuestChat } from './guestchat.js';
 import { createGuestControls } from './guestplayer.js';
 import { createGuestSubs } from './guestsubs.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Phases où la session ne fait plus rien : on rend la main au formulaire. « unsupported » ne l'est pas : l'hôte peut changer de fichier. */

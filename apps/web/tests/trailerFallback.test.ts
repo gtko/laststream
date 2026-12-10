@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isTrailerFailed } from '../src/data/trailerHealth';
-import { guardAmbient, guardEmbed, hideTrailerButtons, nextTrailer } from '../src/ui/trailerFallback.js';
+import { guardAmbient, guardEmbed, hideTrailerButtons, nextTrailer } from '../src/ui/trailerFallback';
 
 beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });

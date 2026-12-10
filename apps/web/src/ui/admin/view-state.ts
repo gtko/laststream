@@ -1,7 +1,7 @@
 /* Chargement des données des espaces Plateforme et Système. Même contrat que `ctx.fetch` de admin.js (`{ status, value, error }`
  * rangé sous une clé de `ctx.S`, `quiet` garde l'affichage pendant l'actualisation, une réponse périmée est ignorée), mais sans
  * toucher à la table d'état de admin.js : chaque espace ajoute ses clés ici. */
-import { adminErr } from './common.js';
+import { adminErr } from './common';
 
 const tokens = new Map<string, number>();
 /** Contexte d'une section : état partagé, section affichée, redessin. */

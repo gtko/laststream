@@ -6,7 +6,7 @@ import * as admin from '../src/data/adminApi';
 import type { AccountList, Metrics } from '../src/data/adminApi';
 import { ACCOUNT_PAGE_LIMIT, ACCOUNT_SCAN_PAGES, fmtInt, fmtMs, scanAccounts } from '../src/data/adminModel';
 import { UserApiError } from '../src/data/userApi';
-import { adminErr } from '../src/ui/admin/common.js';
+import { adminErr } from '../src/ui/admin/common';
 import { overviewHTML } from '../src/ui/admin/pilotage.js';
 import { performanceHTML, tasksHTML } from '../src/ui/admin/platform.js';
 

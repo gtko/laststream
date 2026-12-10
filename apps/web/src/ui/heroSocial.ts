@@ -7,7 +7,7 @@ import { eveningFor, eveningTime, friendName, hasEveningJoin, joinEvening, wantN
 import { toast } from './dom.js';
 import { ICON } from './icons';
 import { socialAvailable } from './socialButton';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 /** Titre du héros. */

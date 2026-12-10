@@ -9,7 +9,7 @@ import { teardownFiche } from './fiche.js';
 import { row, svcError, topBar } from './fragments.js';
 import { state } from './state.js';
 import { observeTiles, posterCard, tileCard } from './tiles.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 // ---------- Services de streaming ----------

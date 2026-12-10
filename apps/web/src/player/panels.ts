@@ -1,6 +1,6 @@
 /* HTML des panneaux du lecteur (verre sombre, accent corail). Les données viennent de session.ts (panelData) ;
  * les interactions passent par les attributs data-act, traités par session.ts. */
-import { esc } from '../ui/util.js';
+import { esc } from '../ui/util';
 import { LI } from './icons';
 import { SPEEDS } from './keys';
 import { offsetLabel } from './subs';

@@ -36,7 +36,7 @@ import {
 import { bindSettingsNav, syncNav } from './settings-nav.js';
 import { detailEl, toast, toastError } from './dom.js';
 import { ambientOn } from './constants.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { applyDownloadToggle, downloadsStorageCard } from './settings-downloads';

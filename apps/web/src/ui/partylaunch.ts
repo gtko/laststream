@@ -14,7 +14,7 @@ import { safeTmdbImage } from './safeImg';
 import { playFrom, requestFrom } from './sources-ui.js';
 import { avatarHTML, nameOf, SEEN_LABEL } from './socialFmt.js';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 /** Titre de la boîte (fiche ou affiche). */

@@ -4,29 +4,35 @@
  * lien « Charger plus » visible seulement au focus. Le contenu déjà chargé est mémorisé pour le retour en arrière. */
 
 import { t } from '../i18n';
-const memory = new Map(); // clé de page -> { html, page, done }
+interface InfiniteCtl { ready: Promise<void>; destroy: () => void }
+interface InfiniteOpts {
+  host: HTMLElement;
+  load: (page: number) => Promise<{ html?: string; done?: boolean; advance?: number }>;
+  after?: (host: HTMLElement) => void;
+  key?: string | null;
+  restore?: boolean;
+  anchor?: Element | null;
+  skeleton?: string;
+  skeletons?: number;
+}
+
+const memory = new Map<string, { html: string; page: number; done: boolean }>(); // clé de page -> { html, page, done }
 const MEMORY_MAX = 12;
-let current = null;
+let current: InfiniteCtl | null = null;
 
 /** Arrête la liste affichée (changement de page). */
-export function stopInfinite() {
+export function stopInfinite(): void {
   if (current) current.destroy();
   current = null;
 }
 
 /**
- * @param {object} o
- * @param {HTMLElement} o.host        conteneur des éléments
- * @param {(page:number)=>Promise<{html:string, done:boolean}>} o.load  charge la page \`page\` (à partir de 1)
- * @param {(host:HTMLElement)=>void} [o.after]  appelé après chaque ajout (observation des tuiles…)
- * @param {string|null} [o.key]       clé de mémorisation (retour en arrière) ; null : pas de mémoire
- * @param {boolean} [o.restore]       restaure le contenu mémorisé s'il existe
- * @param {HTMLElement} [o.anchor]    élément sous lequel placer la sentinelle (défaut : le conteneur)
- * @param {string} [o.skeleton]       HTML d'un squelette
- * @param {number} [o.skeletons]      nombre de squelettes
- * @returns {{ ready: Promise<void>, destroy: ()=>void }}
+ * `host` : conteneur des éléments ; `load(page)` charge la page (à partir de 1) ; `after(host)` est appelé après chaque ajout
+ * (observation des tuiles…) ; `key` : clé de mémorisation (retour en arrière), null : pas de mémoire ; `restore` restaure le
+ * contenu mémorisé s'il existe ; `anchor` : élément sous lequel placer la sentinelle (défaut : le conteneur) ; `skeleton` :
+ * HTML d'un squelette ; `skeletons` : nombre de squelettes.
  */
-export function infiniteList(o) {
+export function infiniteList(o: InfiniteOpts): InfiniteCtl {
   stopInfinite();
   const host = o.host;
   const skeletonHTML = o.skeleton || '<span class="sk sk-card sk-grid" aria-hidden="true"></span>';
@@ -35,14 +41,14 @@ export function infiniteList(o) {
   let done = false;
   let busy = false;
   let alive = true;
-  let io = null;
+  let io: IntersectionObserver | null = null;
 
   const bar = document.createElement('div');
   bar.className = 'inf';
   bar.innerHTML = '<a href="#" class="inf-more" role="button">' + t('Charger plus') + '</a><p class="inf-end" hidden>' + t('Fin de la liste') + '</p>';
   (o.anchor || host).insertAdjacentElement('afterend', bar);
-  const link = bar.querySelector('.inf-more');
-  const end = bar.querySelector('.inf-end');
+  const link = bar.querySelector('.inf-more') as HTMLElement;
+  const end = bar.querySelector('.inf-end') as HTMLElement;
 
   const strip = () => host.querySelectorAll('[data-inf-sk]').forEach((n) => n.remove());
   const remember = () => {
@@ -50,7 +56,7 @@ export function infiniteList(o) {
     strip();
     memory.delete(o.key);
     memory.set(o.key, { html: host.innerHTML, page, done });
-    if (memory.size > MEMORY_MAX) memory.delete(memory.keys().next().value);
+    if (memory.size > MEMORY_MAX) memory.delete(memory.keys().next().value as string);
   };
   const finish = () => {
     done = true;
@@ -67,14 +73,14 @@ export function infiniteList(o) {
     if (busy || done || !alive) return;
     busy = true;
     const sk = document.createElement('template');
-    sk.innerHTML = Array.from({ length: count }, () => skeletonHTML).join('');
+    sk.innerHTML = Array.from({ length: count }, () => skeletonHTML).join(''); // eslint-disable-line laststream/no-html-sink -- squelette fourni par l’appelant (gabarit statique)
     Array.from(sk.content.children).forEach((n) => { n.setAttribute('data-inf-sk', ''); host.appendChild(n); });
     try {
       const r = await o.load(page + 1);
       if (!alive) return;
       strip();
       page += r.advance || 1;
-      if (r.html) host.insertAdjacentHTML('beforeend', r.html);
+      if (r.html) host.insertAdjacentHTML('beforeend', r.html); // eslint-disable-line laststream/no-html-sink -- page rendue par l’appelant, données échappées dans ses gabarits
       if (r.done) finish();
       if (o.after) o.after(host);
       remember();
@@ -97,9 +103,9 @@ export function infiniteList(o) {
   }
 
   const saved = o.key && o.restore ? memory.get(o.key) : null;
-  let ready;
+  let ready: Promise<void>;
   if (saved) {
-    host.innerHTML = saved.html;
+    host.innerHTML = saved.html; // eslint-disable-line laststream/no-html-sink -- contenu mémorisé de cette même liste
     page = saved.page;
     if (saved.done) finish();
     if (o.after) o.after(host);

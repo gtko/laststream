@@ -1,6 +1,6 @@
 /* Graphiques SVG maison de la page Statistiques (#/stats, ui/stats.js) : barres verticales et horizontales, sans dépendance.
  * Fonctions pures qui renvoient du HTML : couleurs, polices et tailles sont dans styles/stats.css (classes .bar, .axis, .val). */
-import { esc } from './util.js';
+import { esc } from './util';
 
 const W = 360;
 /** Barre : valeur, libellé de l'axe, titre au survol (libellé par défaut). */

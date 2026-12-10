@@ -1,6 +1,6 @@
 /* Onglet « Activité » de la barre latérale : fil des amis (socialStore.activity, GET /activity), le plus récent d'abord. */
 import { ago, avatarHTML, episodeCode, nameHTML, posterBox } from './socialFmt.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 import type { ActivityItem } from '../data/socialV3Api';
 

@@ -11,7 +11,7 @@ import { isStoreBuild } from '../data/distribution';
 import { showPrices } from '../data/flags';
 import { demoState } from '../demoBoot';
 import { connectShell, isShellEnvironment, openExternal } from '../player/shell';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 import famille from '../assets/cloud-promo/famille.webp';
 import sansServeur from '../assets/cloud-promo/sans-serveur.webp';

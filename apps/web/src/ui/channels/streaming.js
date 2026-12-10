@@ -11,7 +11,7 @@ import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';
 import { MoreVideos, VideoPager } from './moreVideos';
 import { state } from '../state.js';
-import { esc } from '../util.js';
+import { esc } from '../util';
 
 /** Le serveur n'a pas Twitch (secrets absents) : l'onglet En direct se tait. Retenu pour la session. */
 let twitchOff = false;

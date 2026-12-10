@@ -7,12 +7,12 @@ import { ICON } from './icons';
 import { inLib, laterButtonHTML, libButton } from './library.js';
 import { ambientSrc, noCaptions, postYT, whenEnded, whenPlaying } from './preview.js';
 import { textFade } from './playback';
-import { guardAmbient, hideTrailerButtons } from './trailerFallback.js';
+import { guardAmbient, hideTrailerButtons } from './trailerFallback';
 import { summaryChip } from './ratings';
 import { trailersAllowed } from '../player/playerState';
 import { state } from './state.js';
 import { playerEl } from './tv.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { intentTimer } from './intent';
 import { t as tr, tn } from '../i18n';
 

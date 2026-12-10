@@ -12,7 +12,7 @@ import { eveningCardHTML } from './eveningCard';
 import { openEveningForm } from './eveningForm.js';
 import { ICON } from './icons';
 import { state } from './state.js';
-import { esc, rewriteKeepingFocus } from './util.js';
+import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';
 
 /** Onglets de cette page. */

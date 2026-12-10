@@ -4,7 +4,7 @@ import { getRegion } from '../data/prefs';
 import { IMG } from './constants.js';
 import { detailEl } from './dom.js';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 // ---------- Où regarder (TMDB / JustWatch, France) ----------

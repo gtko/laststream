@@ -10,7 +10,7 @@ import { CursorPager, fmtInt, formatCountdown } from '../data/adminModel';
 import { closeAllLayers, confirmDialog, passwordDialog } from './admin-dialog.js';
 import { closePalette, defaultActions, installPaletteShortcuts, openPalette } from './admin-palette.js';
 import { openAccount as openAccountDrawer } from './admin/account-drawer.js';
-import { adminErr, attempt } from './admin/common.js';
+import { adminErr, attempt } from './admin/common';
 import { badgeShown, elevationBoxHTML, pageHTML, statusHTML } from './admin/shell';
 import { findSection, SECTIONS } from './admin/sections';
 import { detailEl, toast } from './dom.js';

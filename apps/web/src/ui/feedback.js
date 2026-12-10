@@ -6,7 +6,7 @@ import { feedbackAvailable, forumAvailable, recentError, sentryActive } from '..
 import { collectContext, contextRows, sendFeedback } from '../data/feedbackSend';
 import '../styles/feedback.css';
 import { openSheet } from './sheet';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Motifs proposés en un geste dans le lecteur. */

@@ -19,7 +19,7 @@ import { state } from './state.js';
 import { preloadSources } from '../sources/load';
 import { observeTiles, posterCard } from './tiles.js';
 import { progressResume, resumePillHTML } from './resume';
-import { esc, fmtDate, fmtMin, fmtNum } from './util.js';
+import { esc, fmtDate, fmtMin, fmtNum } from './util';
 import { fillerKinds, playableSoon } from '../player/episodes';
 import { getHideSpoilers, getVideoLang } from '../data/prefs';
 import { t } from '../i18n';

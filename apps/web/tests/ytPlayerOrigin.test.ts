@@ -96,7 +96,7 @@ describe('messages entrants du lecteur YouTube : origine vérifiée', () => {
   });
 
   it('guardEmbed ignore une erreur ou une lecture d’une autre origine et accepte YT_ORIGIN', async () => {
-    const { guardEmbed } = await import('../src/ui/trailerFallback.js');
+    const { guardEmbed } = await import('../src/ui/trailerFallback');
     const { iframe } = fakeFrame();
     const onFail = vi.fn();
     const onPlaying = vi.fn();

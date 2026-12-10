@@ -13,13 +13,13 @@ import { register, toItem } from './catalog.js';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
-import { stopInfinite } from './infinite.js';
+import { stopInfinite } from './infinite';
 import { directPlayRequest } from './playRequest';
 import { openShareDialog } from './socialHooks.js';
 import { playDirect } from './sources-ui.js';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 const PAGE = 100; // maximum accepté par le serveur

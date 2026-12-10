@@ -12,7 +12,7 @@ import { brand } from './fragments.js';
 import { ICON } from './icons';
 import { openProfileEditor, PROFILE_COLORS as COLORS } from './profile-editor.js';
 import { mountReferral, referralReasonText } from './referral-join.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Message de l'écran de connexion quand le serveur ne répond pas et qu'aucune session n'existe. */

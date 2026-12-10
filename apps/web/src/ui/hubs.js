@@ -11,7 +11,7 @@ import { loadHubRows } from './registry.js';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { mainNavHTML, topActionsHTML } from './topnav.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 /** Suffixe des ids des menus de cette barre : la barre de l'accueil (masquée) garde les siens. */

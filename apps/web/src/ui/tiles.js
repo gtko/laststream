@@ -17,7 +17,7 @@ import { getRemind } from './fiche.js';
 import { ICON } from './icons';
 import { progressResume, resumePillHTML } from './resume';
 import { state } from './state.js';
-import { esc, fmtDate, fmtMin, typeLabel } from './util.js';
+import { esc, fmtDate, fmtMin, typeLabel } from './util';
 
 export const infoStore = new Map(); // clé -> infos chargées paresseusement (fournisseur, logo, fraîcheur)
 export const enrichCache = new Map();

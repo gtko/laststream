@@ -15,7 +15,7 @@ import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { columnsSvg, rowsSvg } from './statsCharts';
 import { state } from './state.js';
-import { esc, fmtMin } from './util.js';
+import { esc, fmtMin } from './util';
 import { t as tr, intlLocale } from '../i18n';
 
 const MONTH_SHORT = ['jan', tr('fév'), 'mar', 'avr', 'mai', 'juin', 'juil', tr('août'), 'sep', 'oct', 'nov', tr('déc')];

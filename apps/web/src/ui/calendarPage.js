@@ -11,7 +11,7 @@ import { getRemind, teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 import { loadEvents } from './calendar.js';
 import { VF_CHANGED, withVfEvents, vfNothing, vfWaitingHTML } from './vfWatch';

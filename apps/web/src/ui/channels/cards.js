@@ -6,7 +6,7 @@ import { isVideoSeen } from '../../data/videoSeen';
 import { seenButtonHTML, seenThumbHTML } from './seenMarks';
 import { intlLocale, t as tr } from '../../i18n';
 import { ICON } from '../icons';
-import { esc } from '../util.js';
+import { esc } from '../util';
 
 const PALETTE = ['#7dd3fc', '#fcd34d', '#c4b5fd', '#fca5a5', '#86efac', '#fdba74', '#f9a8d4', '#a5b4fc'];
 

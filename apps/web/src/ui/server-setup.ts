@@ -6,7 +6,7 @@ import { getBase, getConfig, PUBLIC_BASE, saveSettings } from '../data/config';
 import { PUBLIC_PROBE_MS, prepareServer, probeHealth } from '../data/serverMode';
 import { testServer } from '../data/serverTest';
 import { brand } from './fragments.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 function html(value: string, msg: string, ok: boolean) {

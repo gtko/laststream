@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { infiniteList } from './infinite.js';
+import { infiniteList } from './infinite';
 import { followBtn } from './follows';
 import { setupWhy } from './why';
 import { isKidProfile } from '../data/auth';
@@ -14,7 +14,7 @@ import { row, section, svcError, topBar } from './fragments.js';
 import { applyRestore } from './router.js';
 import { state } from './state.js';
 import { observeTiles, tileCard } from './tiles.js';
-import { esc, fmtDate, fmtNum } from './util.js';
+import { esc, fmtDate, fmtNum } from './util';
 import { t, tn } from '../i18n';
 
 const personCache = new Map();

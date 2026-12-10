@@ -18,7 +18,7 @@ import { mountPartiesPane, openCreateParty } from './parties.js';
 import { ensFriendsBadgeHTML, socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { mainNavHTML, topActionsHTML } from './topnav.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Suffixe des ids des menus de cette barre : la barre de l'accueil (masquée) garde les siens. */

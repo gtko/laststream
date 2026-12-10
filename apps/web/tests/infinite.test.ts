@@ -19,7 +19,7 @@ beforeEach(() => {
 
 describe('défilement infini', () => {
   it('charge la page suivante à l’approche de la fin, avec squelettes, puis « Fin de la liste »', async () => {
-    const { infiniteList } = await import('../src/ui/infinite.js');
+    const { infiniteList } = await import('../src/ui/infinite');
     const host = document.getElementById('host')!;
     const resolvers: Array<(v: { html: string; done: boolean }) => void> = [];
     const seen: number[] = [];
@@ -49,7 +49,7 @@ describe('défilement infini', () => {
   });
 
   it('offre un lien « Charger plus » au clavier et relance après une erreur', async () => {
-    const { infiniteList } = await import('../src/ui/infinite.js');
+    const { infiniteList } = await import('../src/ui/infinite');
     const host = document.getElementById('host')!;
     let calls = 0;
     const list = infiniteList({
@@ -69,7 +69,7 @@ describe('défilement infini', () => {
   });
 
   it('mémorise le contenu pour le retour en arrière', async () => {
-    const { infiniteList, stopInfinite } = await import('../src/ui/infinite.js');
+    const { infiniteList, stopInfinite } = await import('../src/ui/infinite');
     const host = document.getElementById('host')!;
     let loads = 0;
     const make = (restore: boolean) => infiniteList({ host, key: '#/browse/test', restore, load: async (page: number) => { loads += 1; return { html: '<i class="item p' + page + '"></i>', done: page >= 2 }; } });

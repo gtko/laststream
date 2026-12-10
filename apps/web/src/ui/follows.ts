@@ -1,6 +1,6 @@
 /* Suivre un film, une série ou une personne (indépendant de la bibliothèque). */
 import { runOnce, TOGGLE_COOLDOWN_MS } from './busy';
-import { esc } from './util.js';
+import { esc } from './util';
 import { userStore, type FollowEntry } from '../data/userStore';
 import { toast } from './dom.js';
 import { ICON } from './icons';

@@ -10,7 +10,7 @@ import { shareBase } from '../data/shareBase';
 import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
 import { ICON } from './icons';
 import { card } from './settings-ui.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import '../styles/household.css';
 import { t as tr, intlLocale } from '../i18n';
 

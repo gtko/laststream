@@ -14,7 +14,7 @@ import { summarize } from '../data/ratingSummary';
 import { vibe } from '../data/lt';
 import { trailersAllowed } from '../player/playerState';
 import { state } from './state.js';
-import { esc, fmtNum } from './util.js';
+import { esc, fmtNum } from './util';
 import { intentTimer } from './intent';
 import { heroEveningHTML, heroSocialHTML } from './heroSocial';
 import { t as tr } from '../i18n';

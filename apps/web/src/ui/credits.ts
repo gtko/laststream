@@ -4,7 +4,7 @@
  * avatarCredits() (data/avatars.ts) : aucune liste dupliquée.
  */
 import { avatarCredits, LICENSE_LABEL, LICENSE_URL } from '../data/avatars';
-import { esc } from './util.js';
+import { esc } from './util';
 import { ICON } from './icons';
 import { t } from '../i18n';
 

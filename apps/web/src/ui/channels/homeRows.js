@@ -6,7 +6,7 @@ import { avatarHTML, liveCardHTML, videoCardHTML } from './cards.js';
 import { getChannels, loadChannels, loadFeed, onChannelsChange } from '../../data/channels';
 import { channelsOn } from '../../data/flags';
 import { t as tr } from '../../i18n';
-import { esc } from '../util.js';
+import { esc } from '../util';
 
 const REFRESH_MS = 2 * 60e3;
 const SEEN_KEY = 'laststream.ch.liveSeen';

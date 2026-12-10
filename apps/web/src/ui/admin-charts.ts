@@ -1,7 +1,7 @@
 /* Graphiques SVG maison de la console d'administration (aucune bibliothèque). Fonctions pures : données -> chaîne HTML.
  * Couleurs : variables CSS --adm-* (admin.css), donc thème et contraste suivent la page. Chaque graphique est un role="img"
  * avec une description FR ; les mêmes chiffres sont toujours donnés en tableau à côté. */
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 const W = 480;
