@@ -65,6 +65,25 @@ describe('services de streaming', () => {
     expect(detail.querySelectorAll('.svc-row').length).toBeGreaterThan(3);
   });
 
+  it('rangées chargées à l’approche (IntersectionObserver), rangée en échec signalée', async () => {
+    class FakeIO {
+      cb: (e: { isIntersecting: boolean; target: Element }[]) => void;
+      constructor(cb: (e: { isIntersecting: boolean; target: Element }[]) => void) { this.cb = cb; }
+      observe(el: Element) { this.cb([{ isIntersecting: true, target: el }]); }
+      unobserve() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', FakeIO);
+    lt.tmdb.mockImplementation(async (p: string) => { if (p === 'discover/tv') throw new Error('hors ligne'); return tmdbAnswer(p); });
+    const { state } = await import('../src/ui/state.js');
+    const svc = await import('../src/ui/services');
+    await svc.showService('netflix');
+    svc.buildSvcRows(state.svc!.sv, 'tv', state.token);
+    expect(state.svcIO).toBeInstanceOf(FakeIO);
+    await vi.waitFor(() => expect(document.getElementById('detail')!.textContent).toContain('Cette rangée n’a pas pu être chargée.'));
+    lt.tmdb.mockImplementation(async (p: string) => tmdbAnswer(p));
+  });
+
   it('la rangée d’accueil s’affiche dans #svc-slot quand l’accueil est prêt', async () => {
     const { state } = await import('../src/ui/state.js');
     const svc = await import('../src/ui/services');
