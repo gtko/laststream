@@ -30,7 +30,7 @@ vi.mock('../src/data/userStore', () => ({ userStore: { inLibrary: vi.fn(() => fa
 import * as store from '../src/data/socialStore';
 import * as M from '../src/ui/socialConvModel.js';
 import { openConversation, resetSocialConv } from '../src/ui/socialConv.js';
-import { renderConversationList } from '../src/ui/socialConvList.js';
+import { renderConversationList } from '../src/ui/socialConvList';
 import { userStore } from '../src/data/userStore';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));

@@ -87,7 +87,7 @@ let detailSeason: (m: unknown, n: number, token: number) => Promise<void>;
 let refreshWatched: () => void;
 let userStore: typeof import('../src/data/userStore').userStore;
 let stateMod: typeof import('../src/ui/state.js').state;
-let continueCardHTML: (p: unknown) => string;
+let continueCardHTML: typeof import('../src/ui/continue').continueCardHTML;
 let posterCard: (it: unknown, o?: unknown) => string;
 let toItem: (raw: unknown, type: string) => unknown;
 
@@ -106,7 +106,7 @@ beforeAll(async () => {
   ({ userStore } = await import('../src/data/userStore'));
   ({ loadSeason: detailSeason } = await import('../src/ui/ficheSections.js'));
   ({ refreshWatchedUI: refreshWatched } = await import('../src/ui/watched.js'));
-  ({ continueCardHTML } = await import('../src/ui/continue.js'));
+  ({ continueCardHTML } = await import('../src/ui/continue'));
   ({ posterCard } = await import('../src/ui/tiles.js'));
   ({ toItem } = await import('../src/ui/catalog.js'));
   ({ state: stateMod } = await import('../src/ui/state.js'));

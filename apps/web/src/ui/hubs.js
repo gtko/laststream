@@ -10,7 +10,7 @@ import { tabbar } from './home.js';
 import { loadHubRows } from './registry.js';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';
-import { mainNavHTML, topActionsHTML } from './topnav.js';
+import { mainNavHTML, topActionsHTML } from './topnav';
 import { esc } from './util';
 import { t } from '../i18n';
 

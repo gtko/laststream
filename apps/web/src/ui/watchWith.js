@@ -14,7 +14,7 @@ import { hostFriend } from './parties.js';
 import { sortedFriends } from './partyfriends';
 import { openPartyDialog } from './partylaunch';
 import { openSheet } from './sheet';
-import { avatarHTML, SEEN_LABEL } from './socialFmt.js';
+import { avatarHTML, SEEN_LABEL } from './socialFmt';
 import { inviteToParty } from './socialHooks.js';
 import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';

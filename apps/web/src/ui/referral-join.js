@@ -4,7 +4,7 @@
  * Le mot de passe reste dans le formulaire : il n'est ni journalisé ni stocké ici. Animations CSS seulement (referral.css). */
 import '../styles/referral.css';
 import { safeImageUrl } from '../data/imageUrl';
-import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
+import { avatarAttrs, hydrateAvatars } from './avatar-art';
 import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 

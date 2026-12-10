@@ -17,7 +17,7 @@ import { ICON } from './icons';
 import { mountPartiesPane, openCreateParty } from './parties.js';
 import { ensFriendsBadgeHTML, socialAvailable } from './socialButton';
 import { state } from './state.js';
-import { mainNavHTML, topActionsHTML } from './topnav.js';
+import { mainNavHTML, topActionsHTML } from './topnav';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 

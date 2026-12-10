@@ -6,7 +6,7 @@ import * as store from '../data/socialStore';
 import { auth, onAuthChange } from '../data/auth';
 import { registerSocialHook } from './socialHooks.js';
 import { socialAvailable } from './socialButton';
-import { renderConversationList } from './socialConvList.js';
+import { renderConversationList } from './socialConvList';
 import { createThread } from './socialConvThread.js';
 import { avatarEl, h, iconBtn, SVG } from './socialConvDom.js';
 import { MAX_TABS, MOBILE_MAX, convInfo, loadWinState, normalizeConv, saveWinState, setActiveConv } from './socialConvModel.js';

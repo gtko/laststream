@@ -9,7 +9,7 @@ import { safeTmdbImage } from './safeImg';
 import { sortedFriends } from './partyfriends';
 import { h } from './socialConvDom.js';
 import { openDialog } from './socialConvDialog';
-import { nameOf } from './socialFmt.js';
+import { nameOf } from './socialFmt';
 import { t as tr } from '../i18n';
 
 const SEARCH_MIN = 2;

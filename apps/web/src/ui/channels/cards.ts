@@ -1,6 +1,6 @@
 /* Chaînes YouTube et Twitch (LAST-1738) : cartes 16:9 partagées par l'accueil, Ma liste et le mode TV. */
 import './channels.css';
-import { avatarOf, isLaterVideo, toggleLaterVideo } from '../../data/channels';
+import { avatarOf, isLaterVideo, toggleLaterVideo, type Feed, type LaterVideo } from '../../data/channels';
 import { toast, toastError } from '../dom.js';
 import { isVideoSeen } from '../../data/videoSeen';
 import { seenButtonHTML, seenThumbHTML } from './seenMarks';
@@ -8,14 +8,17 @@ import { intlLocale, t as tr } from '../../i18n';
 import { ICON } from '../icons';
 import { esc } from '../util';
 
+type Live = Feed['lives'][number];
+/** Champs d'une vidéo lus par la carte. */
+interface CardVideo { id: string; title: string; channel: string; published: string; thumb: string }
+
 const PALETTE = ['#7dd3fc', '#fcd34d', '#c4b5fd', '#fca5a5', '#86efac', '#fdba74', '#f9a8d4', '#a5b4fc'];
 
 /**
  * Pastille d'une chaîne : son image si on la connaît, posée sur ses initiales (couleur stable tirée de l'identifiant).
- * @param {string} id identifiant UC… ou login Twitch
- * @param {string} name
+ * `id` : identifiant UC… ou login Twitch.
  */
-export function avatarHTML(id, name, cls = 'ch-ava') {
+export function avatarHTML(id: string, name: string, cls = 'ch-ava'): string {
   let h = 0;
   for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const words = String(name || id).replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/);
@@ -27,9 +30,8 @@ export function avatarHTML(id, name, cls = 'ch-ava') {
 
 /**
  * Ajoute les images arrivées après l'affichage (loadAvatars) aux pastilles de `root`.
- * @param {ParentNode} root
  */
-export function paintAvatars(root) {
+export function paintAvatars(root: ParentNode): void {
   root.querySelectorAll('[data-ava]').forEach((el) => {
     if (el.querySelector('.ch-ava-img')) return;
     const url = avatarOf(el.getAttribute('data-ava') || '');
@@ -50,7 +52,7 @@ document.addEventListener('error', (e) => {
 }, true);
 
 /** « il y a 3 heures », « hier »… dans la langue de l'interface. */
-function ago(iso, now = Date.now()) {
+function ago(iso: string, now = Date.now()) {
   const diff = (Date.parse(iso) - now) / 1000;
   if (!Number.isFinite(diff)) return '';
   const rtf = new Intl.RelativeTimeFormat(intlLocale(), { numeric: 'auto' });
@@ -61,10 +63,10 @@ function ago(iso, now = Date.now()) {
   return rtf.format(Math.round(diff / (7 * 86400)), 'week');
 }
 
-const fmtCount = (n) => new Intl.NumberFormat(intlLocale(), { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
+const fmtCount = (n: number): string => new Intl.NumberFormat(intlLocale(), { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
 
 /** Vidéo YouTube : moins de 24 h = « Nouveau » (sauf déjà vue). Bouton horloge pour la mettre de côté, coche pour vu / pas vu. */
-export function videoCardHTML(v, opts = {}) {
+export function videoCardHTML(v: CardVideo, opts: { noNew?: boolean; noLater?: boolean } = {}): string {
   const seen = isVideoSeen(v.id);
   const fresh = !seen && Date.now() - Date.parse(v.published) < 24 * 3600e3;
   const on = isLaterVideo(v.id);
@@ -80,7 +82,7 @@ export function videoCardHTML(v, opts = {}) {
 }
 
 /** Live Twitch : badge EN DIRECT, spectateurs, catégorie. */
-export function liveCardHTML(l) {
+export function liveCardHTML(l: Live): string {
   return '<a class="ch-card is-live" href="#/live/tw/' + esc(l.login) + '" data-go aria-label="' + esc(tr('{name} est en direct', { name: l.channel }) + ' · ' + l.title) + '">' +
     '<span class="ch-thumb">' + (l.thumb ? '<img src="' + esc(l.thumb) + '" alt="" loading="lazy" decoding="async">' : '') +
     '<span class="ch-badge is-live">' + tr('EN DIRECT') + '</span>' +
@@ -91,7 +93,7 @@ export function liveCardHTML(l) {
 }
 
 /** Vidéo mise de côté (sans image connue du serveur : celle de YouTube, par son identifiant). */
-export function laterCardHTML(v) {
+export function laterCardHTML(v: LaterVideo): string {
   return videoCardHTML({ id: v.id, title: v.t || v.id, channel: v.c, published: '', thumb: 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg' }, { noNew: true });
 }
 

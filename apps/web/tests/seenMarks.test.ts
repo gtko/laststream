@@ -8,7 +8,7 @@ vi.mock('../src/ui/dom.js', () => dom);
 import { followChannel, resetChannelsForTests } from '../src/data/channels';
 import { saveVideoResume } from '../src/data/videoResume';
 import { isVideoSeen, resetSeenForTests, seenVideos, setVideoSeen } from '../src/data/videoSeen';
-import { videoCardHTML } from '../src/ui/channels/cards.js';
+import { videoCardHTML } from '../src/ui/channels/cards';
 import { importWatchHistory, paintSeen, seenButtonHTML, seenThumbHTML, toggleSeen, watchedPct } from '../src/ui/channels/seenMarks';
 
 const A = 'dQw4w9WgXcQ';

@@ -10,11 +10,11 @@ import { GUEST_AVATARS, guestAvatarToSend, initialGuestAvatar, saveGuestAvatar }
 import { createBufferReporter, isUnderrun } from '../party/guestbuffer';
 import { cleanPseudo, clearGuestSession, entryErrorText, guestWsPath, hashWithoutToken, loadGuestSession, saveGuestSession, waitingHostText } from '../party/join';
 import { GuestRelaySession } from '../relay/session';
-import { avatarAttrs } from './avatar-art.js';
+import { avatarAttrs } from './avatar-art';
 import { detailEl } from './dom.js';
 import { createGuestChat } from './guestchat.js';
 import { createGuestControls } from './guestplayer.js';
-import { createGuestSubs } from './guestsubs.js';
+import { createGuestSubs } from './guestsubs';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 

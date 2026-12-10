@@ -10,7 +10,7 @@ import { detailEl, toastError } from './dom.js';
 import { ficheHash } from './ficheRoute';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';
-import { avatarAttrs } from './avatar-art.js';
+import { avatarAttrs } from './avatar-art';
 import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound } from './preview.js';
 import { guardAmbient } from './trailerFallback';
 import { setDuelPool } from './pickDuel.js';

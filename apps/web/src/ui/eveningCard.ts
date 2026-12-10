@@ -2,7 +2,7 @@
  * récurrent, statut annulée, réponses Je viens / Peut-être / Refuser, ouverture du salon (hôte) et lien Rejoindre. Pure : rend du
  * HTML à partir d'une soirée du protocole, tout texte dynamique passe par esc. */
 import { eveningDay, friendName } from '../data/homeSocial';
-import { avatarHTML } from './socialFmt.js';
+import { avatarHTML } from './socialFmt';
 import { esc } from './util';
 import { t, intlLocale } from '../i18n';
 import type { Evening, EveningGuest, EveningRecurrence } from '@laststream/protocol/social';
