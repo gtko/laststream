@@ -5,6 +5,7 @@
  * social), `load(pid)` charge la première page. Les titres et affiches viennent de fetchServerMeta (4 requêtes au plus en
  * même temps, une par titre). Tout texte venu du serveur passe par esc(). */
 import { fetchServerMeta } from '../data/lt';
+import type { FriendNote, MediaRef } from '@laststream/protocol/social';
 import { deleteNote, getFriendNotes, updateNote } from '../data/socialV2Api';
 import { UserApiError } from '../data/userApi';
 import { playAt } from '../data/watchWith';
@@ -18,37 +19,54 @@ const TEXT_MAX = 140;
 const META_PARALLEL = 4;
 const HIDDEN_TEXT = tr('Note masquée (Anti-spoiler) : tu n’as pas encore vu ce passage.');
 
-const keyOf = (m) => m.type + ':' + m.tmdbId;
+/** Options de la liste : toast(msg), myPid() (pid du profil actif), onDeleted() (une note de moins). */
+export interface FriendNotesOpts { toast?: (msg: string) => void; myPid?: () => string; onDeleted?: () => void }
+interface Editing { id: string; value: string; err: string }
+interface TitleMeta { title: string; poster: string | null }
+/** Page chargée ; `error` : échec (liste vide). */
+interface Page { notes: FriendNote[]; error?: unknown }
+interface NotesState {
+  pid: string | null;
+  status: 'idle' | 'loading' | 'ok' | 'error' | 'hidden';
+  items: FriendNote[];
+  more: boolean;
+  moreBusy: boolean;
+  meta: Map<string, TitleMeta>;
+  editing: Editing | null;
+  confirm: string | null;
+}
+
+const keyOf = (m: MediaRef) => m.type + ':' + m.tmdbId;
 
 /** « emoji » si le texte est un seul pictogramme, sinon « text » (le serveur tranche en dernier). */
-function kindOf(body, fallback) {
+function kindOf(body: string, fallback: FriendNote['kind']): FriendNote['kind'] {
   if (typeof Intl === 'undefined' || typeof Intl.Segmenter !== 'function') return fallback;
   const parts = Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(body));
   return parts.length === 1 && /\p{Extended_Pictographic}/u.test(body) ? 'emoji' : 'text';
 }
 
-function editError(err) {
+function editError(err: unknown) {
   if (err instanceof UserApiError && err.code === 'invalid_body') return tr('Note invalide : 1 à {TEXT_MAX} caractères, ou un seul emoji.', { TEXT_MAX });
   if (err instanceof UserApiError && err.code === 'note_not_found') return tr('Cette note n’existe plus.');
   return socialErrorMessage(err);
 }
 
 /** `opts` : toast(msg), myPid() (pid du profil actif), onDeleted() (une note de moins). */
-export function createFriendNotes(opts) {
+export function createFriendNotes(opts: FriendNotesOpts) {
   const toast = opts.toast || (() => undefined);
   const myPid = opts.myPid || (() => '');
-  let host = null;
+  let host: HTMLElement | null = null;
   let seq = 0;
   let s = freshState();
 
-  function freshState() {
+  function freshState(): NotesState {
     return { pid: null, status: 'idle', items: [], more: false, moreBusy: false, meta: new Map(), editing: null, confirm: null };
   }
 
-  const find = (id) => s.items.find((n) => n.id === id);
+  const find = (id: string | null | undefined) => s.items.find((n) => n.id === id);
 
   // Les titres arrivent un par un : un seul rendu par image pour tout le lot (annulé si l'état a changé entre-temps).
-  let paintTimer = 0;
+  let paintTimer: number | ReturnType<typeof setTimeout> = 0;
   function schedulePaint() {
     if (paintTimer) return;
     const mine = seq;
@@ -62,22 +80,22 @@ export function createFriendNotes(opts) {
 
   // ---------- Rendu ----------
 
-  function metaOf(n) {
+  function metaOf(n: FriendNote): TitleMeta {
     return s.meta.get(keyOf(n.media)) || { title: tr('Titre #') + n.media.tmdbId, poster: null };
   }
 
-  function whenText(n) {
+  function whenText(n: FriendNote) {
     const a = ago(n.createdAt);
     return tr('à {pos}', { pos: clock(n.pos) }) + (a ? ' · ' + agoText(n.createdAt) : '');
   }
 
-  function bodyHTML(n) {
+  function bodyHTML(n: FriendNote) {
     if (n.hidden) return '<span class="ss-note-body is-hidden">' + esc(HIDDEN_TEXT) + '</span>';
     if (n.kind === 'emoji') return '<span class="ss-note-body is-emoji">' + esc(n.body) + '</span>';
     return '<span class="ss-note-body">« ' + esc(n.body) + ' »</span>';
   }
 
-  function editHTML(n, e) {
+  function editHTML(n: FriendNote, e: Editing) {
     const id = esc(n.id);
     return '<form class="ss-note-edit" data-fn-form="edit" data-id="' + id + '">' +
       '<label class="ss-sr" for="ss-ne-' + id + '">' + tr('Modifier la note') + '</label>' +
@@ -88,7 +106,7 @@ export function createFriendNotes(opts) {
       '<button type="submit" class="ss-btn2 ss-pri" data-fk="ne-save">' + tr('Enregistrer') + '</button></div></form>';
   }
 
-  function noteHTML(n) {
+  function noteHTML(n: FriendNote) {
     const m = metaOf(n);
     const code = episodeCode(n.media);
     const title = m.title + (code ? ' · ' + code : '');
@@ -133,23 +151,23 @@ export function createFriendNotes(opts) {
   }
 
   /** `focusFk` : élément à focaliser après le rendu (sinon celui qui l'était, retrouvé par data-fk). */
-  function render(focusFk) {
+  function render(focusFk?: string) {
     if (!host) return;
     const a = document.activeElement;
     const keep = focusFk || (a && host.contains(a) ? a.getAttribute('data-fk') : null);
-    const caret = a && a.matches && a.matches('input') && host.contains(a) ? [a.selectionStart, a.selectionEnd] : null;
-    host.innerHTML = '<div class="ss-notes">' + html() + '</div>';
+    const caret = a instanceof HTMLInputElement && host.contains(a) ? [a.selectionStart, a.selectionEnd] : null;
+    host.innerHTML = '<div class="ss-notes">' + html() + '</div>'; // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
     if (!keep) return;
-    const el = Array.from(host.querySelectorAll('[data-fk]')).find((x) => x.getAttribute('data-fk') === keep);
+    const el = Array.from(host.querySelectorAll<HTMLElement>('[data-fk]')).find((x) => x.getAttribute('data-fk') === keep);
     if (!el) return;
     el.focus({ preventScroll: true });
-    if (caret && el.setSelectionRange && !focusFk) el.setSelectionRange(caret[0], caret[1]);
+    if (caret && el instanceof HTMLInputElement && !focusFk) el.setSelectionRange(caret[0] as number | null, caret[1] as number | null);
   }
 
   // ---------- Chargement ----------
 
-  async function resolveTitles(list, mine) {
-    const todo = [];
+  async function resolveTitles(list: readonly FriendNote[], mine: number) {
+    const todo: MediaRef[] = [];
     for (const n of list) {
       const k = keyOf(n.media);
       if (!s.meta.has(k) && !todo.some((x) => keyOf(x) === k)) todo.push(n.media);
@@ -157,8 +175,8 @@ export function createFriendNotes(opts) {
     let i = 0;
     const worker = async () => {
       while (i < todo.length) {
-        const m = todo[i++];
-        let entry;
+        const m = todo[i++] as MediaRef;
+        let entry: TitleMeta;
         try {
           const r = await fetchServerMeta(m.type, m.tmdbId);
           entry = { title: r.title || tr('Titre #') + m.tmdbId, poster: r.poster || null };
@@ -173,13 +191,13 @@ export function createFriendNotes(opts) {
     await Promise.all(Array.from({ length: Math.min(META_PARALLEL, todo.length) }, worker));
   }
 
-  function load(pid) {
+  function load(pid: string) {
     const mine = ++seq;
     s = freshState();
     s.pid = pid;
     s.status = 'loading';
     render();
-    return fetchPage(mine, undefined).then((res) => {
+    return fetchPage(undefined).then((res) => {
       if (mine !== seq) return;
       if (res.error) {
         s.status = res.error instanceof UserApiError && res.error.status === 403 && res.error.code === 'hidden' ? 'hidden' : 'error';
@@ -194,10 +212,10 @@ export function createFriendNotes(opts) {
     });
   }
 
-  function fetchPage(mine, before) {
-    return Promise.resolve().then(() => getFriendNotes(s.pid, { limit: PAGE, before })).then(
-      (r) => ({ notes: (r && Array.isArray(r.notes) ? r.notes : []).filter((n) => n && n.media && n.author) }),
-      (error) => ({ error }),
+  function fetchPage(before: number | undefined): Promise<Page> {
+    return Promise.resolve().then(() => getFriendNotes(s.pid as string, { limit: PAGE, before })).then(
+      (r): Page => ({ notes: (r && Array.isArray(r.notes) ? r.notes : []).filter((n) => n && n.media && n.author) }),
+      (error: unknown): Page => ({ notes: [], error }),
     );
   }
 
@@ -206,7 +224,7 @@ export function createFriendNotes(opts) {
     const mine = seq;
     s.moreBusy = true;
     render();
-    const res = await fetchPage(mine, s.items[s.items.length - 1].createdAt);
+    const res = await fetchPage((s.items[s.items.length - 1] as FriendNote).createdAt);
     if (mine !== seq) return;
     s.moreBusy = false;
     if (res.error) {
@@ -224,7 +242,7 @@ export function createFriendNotes(opts) {
 
   // ---------- Actions ----------
 
-  async function saveEdit(id, value) {
+  async function saveEdit(id: string, value: string) {
     const n = find(id);
     const e = s.editing;
     if (!n || !e || e.id !== id) return;
@@ -264,11 +282,11 @@ export function createFriendNotes(opts) {
     }
   }
 
-  async function removeNote(id) {
+  async function removeNote(id: string) {
     const idx = s.items.findIndex((n) => n.id === id);
     if (idx < 0) return;
     const mine = seq;
-    const [gone] = s.items.splice(idx, 1);
+    const gone = s.items.splice(idx, 1)[0] as FriendNote;
     s.confirm = null;
     render();
     try {
@@ -287,17 +305,17 @@ export function createFriendNotes(opts) {
     if (opts.onDeleted) opts.onDeleted();
   }
 
-  function openNote(id, opener) {
+  function openNote(id: string, opener: Element) {
     const n = find(id);
     if (!n || n.hidden) return;
     const m = metaOf(n);
     playAt({ launch: launchPlayback, toast }, { type: n.media.type, tmdbId: n.media.tmdbId, title: m.title, season: n.media.season, episode: n.media.episode }, n.pos, opener);
   }
 
-  function onClick(e) {
-    const t = e.target instanceof Element ? e.target.closest('[data-fn]') : null;
-    if (!t || !host.contains(t)) return;
-    const id = t.dataset.id;
+  function onClick(e: Event) {
+    const t = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-fn]') : null;
+    if (!t || !(host as HTMLElement).contains(t)) return;
+    const id = t.dataset.id as string;
     switch (t.dataset.fn) {
       case 'open': openNote(id, t); break;
       case 'edit': {
@@ -320,37 +338,37 @@ export function createFriendNotes(opts) {
     }
   }
 
-  function onSubmit(e) {
+  function onSubmit(e: Event) {
     const f = e.target;
     if (!(f instanceof HTMLFormElement) || f.dataset.fnForm !== 'edit') return;
     e.preventDefault();
-    const input = f.querySelector('input[name="body"]');
-    void saveEdit(f.dataset.id, input ? input.value : '');
+    const input = f.querySelector<HTMLInputElement>('input[name="body"]');
+    void saveEdit(f.dataset.id as string, input ? input.value : '');
   }
 
-  function onInput(e) {
+  function onInput(e: Event) {
     if (s.editing && e.target instanceof HTMLInputElement && e.target.name === 'body') s.editing.value = e.target.value;
   }
 
   /** Tab / Maj+Tab restent dans la confirmation (aria-modal) : le focus boucle entre Annuler et Supprimer. */
-  function trapTab(e) {
-    const dlg = host.querySelector('.ss-dlg');
+  function trapTab(e: KeyboardEvent) {
+    const dlg = (host as HTMLElement).querySelector('.ss-dlg');
     if (!dlg) return;
-    const items = Array.from(dlg.querySelectorAll('button:not([disabled])'));
+    const items = Array.from(dlg.querySelectorAll<HTMLElement>('button:not([disabled])'));
     if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
+    const first = items[0] as HTMLElement;
+    const last = items[items.length - 1] as HTMLElement;
     const a = document.activeElement;
     if (!dlg.contains(a)) { e.preventDefault(); first.focus(); } else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
   }
 
   /** Échap ferme la confirmation ou l'édition (sans fermer la barre latérale qui écoute plus haut). */
-  function onKey(e) {
+  function onKey(e: KeyboardEvent) {
     if (e.key === 'Tab' && s.confirm) { trapTab(e); return; }
     if (e.key !== 'Escape' || (!s.confirm && !s.editing)) return;
     e.preventDefault();
     e.stopPropagation();
-    if (s.confirm) { const was = s.confirm; s.confirm = null; render('nd:' + was); } else { const was = s.editing.id; s.editing = null; render('ne:' + was); }
+    if (s.confirm) { const was = s.confirm; s.confirm = null; render('nd:' + was); } else { const was = (s.editing as Editing).id; s.editing = null; render('ne:' + was); }
   }
 
   function unbind() {
@@ -363,7 +381,7 @@ export function createFriendNotes(opts) {
 
   return {
     /** Monte la liste dans `el` (rendu immédiat de l'état courant) ; un nouveau conteneur remplace le précédent. */
-    bind(el) {
+    bind(el: HTMLElement | null | undefined) {
       unbind();
       host = el || null;
       if (!host) return;

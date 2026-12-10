@@ -7,18 +7,31 @@ import { socketUrl } from '../src/party/bridge';
 import { waitingHostText } from '../src/party/join';
 
 // Session de partage factice : la page n'a besoin que de sa phase, de son message et de ses actions.
-const shared = vi.hoisted(() => ({ session: null as any }));
+const shared = vi.hoisted(() => ({ session: null as any, deps: null as any, player: null as any }));
 // Séance individuelle rendue par `POST /party/R1/guest` (entrée par le lien partagé).
 const guest = vi.hoisted(() => ({ sessionToken: 'sess-abcdefgh-0001', name: 'Léa', expiresAt: '2099-01-01T00:00:00.000Z' }));
 
 vi.mock('../src/party/bridge', () => ({ socketUrl: vi.fn((base: string, path: string) => base + path) }));
-vi.mock('../src/relay/player/player', () => ({ GuestPlayer: class {} }));
+vi.mock('../src/relay/player/player', () => ({
+  GuestPlayer: class {
+    destroyed = false;
+    constructor(public opts: { onBuffer?: (a: number) => void; onUserSeek?: (p: number) => void }) {
+      shared.player = this;
+    }
+    getState() { return { playing: true, position: 10, duration: 100 }; }
+    getVolume() { return 0.5; }
+    isMuted() { return false; }
+    stats() { return { bytesFromHost: 1, bytesFromPeers: 0, videoCodec: 'avc1', audioCodec: 'mp4a', bufferAhead: 5 }; }
+    destroy() { this.destroyed = true; }
+  },
+}));
 vi.mock('../src/relay/session', () => ({
   GuestRelaySession: class {
     phase = 'joining';
     message = '';
-    constructor() {
+    constructor(deps: unknown) {
       shared.session = this;
+      shared.deps = deps;
     }
     start() {}
     tick() {
@@ -78,7 +91,7 @@ beforeAll(async () => {
     return new Response(JSON.stringify({ error: 'not_found' }), { status: 404, headers: { 'content-type': 'application/json' } });
   });
   vi.stubGlobal('fetch', fetchMock);
-  ({ showPartyJoin, teardownPartyJoin } = (await import('../src/ui/partyjoin.js')) as any);
+  ({ showPartyJoin, teardownPartyJoin } = (await import('../src/ui/partyjoin')) as any);
 });
 
 afterAll(() => {
@@ -176,6 +189,22 @@ describe('page invitée (sans compte)', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('lecteur de l’invité', () => {
+  it('le lecteur créé par la session suit le tampon, un saut local le remet à zéro, sa fermeture le libère', async () => {
+    showPartyJoin('R1', 'abcdefgh12');
+    submit();
+    await vi.waitFor(() => expect(shared.deps).not.toBeNull());
+    const onUserSeek = vi.fn();
+    const player = shared.deps.createPlayer({ onUserSeek });
+    player.opts.onBuffer?.(3);
+    player.opts.onUserSeek?.(42);
+    expect(onUserSeek).toHaveBeenCalledWith(42);
+    player.destroy();
+    expect(player.destroyed).toBe(true);
+    teardownPartyJoin();
   });
 });
 

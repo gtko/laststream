@@ -9,7 +9,7 @@ import { tmdb } from '../data/lt';
 import * as store from '../data/socialStore';
 import { UserApiError } from '../data/userApi';
 import { openAvatarStudio } from './avatar-studio.js';
-import { createFriendNotes } from './friendNotes.js';
+import { createFriendNotes } from './friendNotes';
 import { hydrateAvatars } from './avatar-art';
 import { cssUrl, safeTmdbImage } from './safeImg';
 import { detailEl, toast } from './dom.js';

@@ -227,9 +227,18 @@ jobs:
         echo "::add-mask::$auth"
         GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
           git lfs pull --include="apps/tauri/mpv/libmpv-2_x64.zip"
-        mkdir -p apps/tauri/src-tauri/target/mpv-win
-        unzip -o -j apps/tauri/mpv/libmpv-2_x64.zip "*libmpv-2.dll" -d apps/tauri/src-tauri/target/mpv-win
-        test -s apps/tauri/src-tauri/target/mpv-win/libmpv-2.dll
+        # Extraction par le tar de Windows (bsdtar, livré avec le système, lit les zip) : `unzip` dépendait de l'image du
+        # runner et a disparu de l'image windows-2025 du 2026-12-07 (« unzip: command not found »).
+        out=apps/tauri/src-tauri/target/mpv-win
+        tmp=apps/tauri/src-tauri/target/mpv-zip
+        rm -rf "$tmp" && mkdir -p "$out" "$tmp"
+        "${SYSTEMROOT:-C:/Windows}/System32/tar.exe" -xf apps/tauri/mpv/libmpv-2_x64.zip -C "$tmp"
+        shopt -s globstar nullglob
+        dlls=("$tmp"/**/libmpv-2.dll)
+        test "${#dlls[@]}" -ge 1
+        cp "${dlls[0]}" "$out/libmpv-2.dll"
+        rm -rf "$tmp"
+        test -s "$out/libmpv-2.dll"
     - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       with:
         bun-version: 1.4.4

@@ -18,7 +18,7 @@ import { renderLater, renderLibrary } from './library';
 import { closeModal } from './modal.js';
 import { closePlayer } from './player.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
-import { showCollection, showCollections } from './collections.js';
+import { showCollection, showCollections } from './collections';
 import { parseAddonHash, resolveAddonSlug } from './addonRoutes';
 import { showService, showServices } from './services';
 import { state } from './state.js';
@@ -31,7 +31,7 @@ import { motionHooks } from './motionHooks';
 const loaded = {}; // modules déjà chargés : leurs fonctions de démontage ne s'appellent que s'ils le sont
 const lazyView = (name, loader) => { const f = () => loader().then((m) => { loaded[name] = m; f.ok = 1; return m; }); return f; };
 const lazy = {
-  library: lazyView('library', () => import('./libraryPage.js')),
+  library: lazyView('library', () => import('./libraryPage')),
   hidden: lazyView('hidden', () => import('./hidden')),
   homeEdit: lazyView('homeEdit', () => import('./homeEdit')),
   stats: lazyView('stats', () => import('./stats')),
@@ -43,8 +43,8 @@ const lazy = {
   parties: lazyView('parties', () => import('./parties')),
   ensemble: lazyView('ensemble', () => import('./ensemble')),
   socialProfile: lazyView('socialProfile', () => import('./socialProfile.js')),
-  partyjoin: lazyView('partyjoin', () => import('./partyjoin.js')),
-  admin: lazyView('admin', () => import('./admin.js')),
+  partyjoin: lazyView('partyjoin', () => import('./partyjoin')),
+  admin: lazyView('admin', () => import('./admin')),
   recs: lazyView('recs', () => import('./recs-ui.js')),
   search: lazyView('search', () => import('./search.js')),
   downloads: lazyView('downloads', () => import('./downloads.js')),
@@ -59,7 +59,7 @@ const lazy = {
   pick: lazyView('pick', () => import('./pick')),
   scenes: lazyView('scenes', () => import('./scenes')),
   channels: lazyView('channels', () => import('./channels/page.js')),
-  words: lazyView('words', () => import('./words.js')),
+  words: lazyView('words', () => import('./words')),
   tvHub: lazyView('tvHub', () => import('./tvHub')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */

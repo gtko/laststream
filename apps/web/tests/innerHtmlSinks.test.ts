@@ -10,7 +10,7 @@ const NOW_ISO = '2026-10-19T00:00:00.000Z';
 
 describe('console admin : rendu de la section courante (paint)', () => {
   it('annonce au titre et au message HTML : aucune image créée, texte littéral', async () => {
-    const { __admin } = await import('../src/ui/admin.js');
+    const { __admin } = await import('../src/ui/admin');
     const { state } = await import('../src/ui/state.js');
     const detailEl = document.getElementById('detail') as HTMLElement;
     detailEl.innerHTML = '<div id="adm-content"></div>';
@@ -27,7 +27,7 @@ describe('console admin : rendu de la section courante (paint)', () => {
   });
 
   it('pseudo de compte HTML : aucune image créée, texte littéral', async () => {
-    const { __admin } = await import('../src/ui/admin.js');
+    const { __admin } = await import('../src/ui/admin');
     const { state } = await import('../src/ui/state.js');
     const detailEl = document.getElementById('detail') as HTMLElement;
     detailEl.innerHTML = '<div id="adm-content"></div>';

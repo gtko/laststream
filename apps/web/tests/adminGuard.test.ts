@@ -72,7 +72,7 @@ describe('rendu de la console', () => {
     const { reloadSettings, SETTINGS_STORAGE_KEY } = await import('../src/data/config');
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
     reloadSettings();
-    const { showAdmin } = await import('../src/ui/admin.js');
+    const { showAdmin } = await import('../src/ui/admin');
     showAdmin();
     const wait = (ms = 200) => new Promise((r) => setTimeout(r, ms));
     await wait();

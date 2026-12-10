@@ -65,7 +65,7 @@
   "src/player/notesView.ts"
  ],
  "+1 invitation": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "+{added} source{v} trouvée": [
   "src/sources/picker.ts"
@@ -149,7 +149,7 @@
   "src/player/sessionFailover.ts"
  ],
  ". Données : TMDb.": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  ". Tes amis restent tes amis.": [
   "src/ui/socialProfile.js"
@@ -173,11 +173,11 @@
   "src/ui/retro.js"
  ],
  "1 film vu": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "1 heure": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "1 jour": [
   "src/ui/forum.js"
@@ -193,10 +193,10 @@
   "src/ui/watched.ts"
  ],
  "1 série vue": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "1 titre vu": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "1 téléchargement a échoué.": [
   "src/ui/downloads.js"
@@ -211,7 +211,7 @@
   "src/sources/badges.ts"
  ],
  "100 dernières au plus ; messages épurés par le serveur.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "1080p légère": [
   "src/ui/scenes.ts"
@@ -233,7 +233,7 @@
  ],
  "24 heures": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/household.js"
  ],
  "24 € par an, soit 2 € par mois": [
@@ -243,7 +243,7 @@
   "src/ui/household.js"
  ],
  "30 derniers jours (UTC), indépendants de la période choisie. Taux de hit : lectures servies sans appel sortant.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "30 jours": [
   "src/ui/forum.js"
@@ -259,7 +259,7 @@
  ],
  "7 jours": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/forum.js",
   "src/ui/household.js"
  ],
@@ -285,7 +285,7 @@
   "src/ui/migration.js"
  ],
  ": {fmtInt} sur {length}": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  ": {subLang} seuls": [
   "src/player/langPolicy.ts"
@@ -336,7 +336,7 @@
   "src/ui/tiles.ts"
  ],
  "<b>Toutes les collections</b>": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "<em>En cours</em>": [
   "src/ui/tvPanels.ts"
@@ -382,7 +382,7 @@
   "src/ui/referral-join.ts"
  ],
  "<strong>{invitesUsed} utilisée(s)</strong> sur un quota de {inviteQuota}": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "<strong>{label}</strong> · {length} source": [
   "src/sources/picker.ts"
@@ -391,10 +391,10 @@
   "src/ui/admin-palette.ts"
  ],
  "<strong>{u}</strong> ne pourra plus se connecter et toutes ses sessions seront révoquées immédiatement. Tu pourras réactiver le compte.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "<strong>{u}</strong> pourra de nouveau se connecter.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "<strong>À ton tour : 2 billets</strong>": [
   "src/ui/referral-join.ts"
@@ -502,7 +502,7 @@
  "Acteur": [
   "src/data/featured.ts",
   "src/ui/admin/system.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/person.js",
   "src/ui/stats.ts"
  ],
@@ -510,12 +510,12 @@
   "src/ui/stats.ts"
  ],
  "Actif": [
-  "src/ui/admin/account-drawer.js",
+  "src/ui/admin/account-drawer.ts",
   "src/ui/admin/common.ts",
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Actifs": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Actifs 24 h": [
   "src/ui/admin/pilotage.ts"
@@ -525,7 +525,7 @@
   "src/data/taste.ts",
   "src/ui/admin/community.ts",
   "src/ui/admin/system.ts",
-  "src/ui/admin/users.js",
+  "src/ui/admin/users.ts",
   "src/ui/constants.js",
   "src/ui/discover.ts",
   "src/ui/scenes.ts",
@@ -585,7 +585,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Actions groupées": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Actions sur la sélection": [
   "src/ui/hidden.ts"
@@ -597,7 +597,7 @@
   "src/ui/admin/system.ts"
  ],
  "Active « Karaoké » dans le style des sous-titres, puis touche un mot pendant le film.": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Activer": [
   "src/ui/admin/system.ts",
@@ -628,7 +628,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Activité": [
-  "src/ui/admin/account-drawer.js",
+  "src/ui/admin/account-drawer.ts",
   "src/ui/socialSidebar.js"
  ],
  "Activité affichée": [
@@ -671,9 +671,9 @@
  "Actualiser": [
   "src/ui/admin/community.ts",
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/admin/system.ts",
-  "src/ui/admin/users.js",
+  "src/ui/admin/users.ts",
   "src/ui/settings-media.js",
   "src/ui/settingsTv.ts"
  ],
@@ -710,7 +710,7 @@
  ],
  "Addons amont": [
   "src/data/adminModel.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Addons importés sur cet appareil": [
   "src/ui/migrationReport.ts"
@@ -728,7 +728,7 @@
   "src/ui/admin/common.ts"
  ],
  "Administration · Laststream": [
-  "src/ui/admin.js"
+  "src/ui/admin.ts"
  ],
  "Admis": [
   "src/ui/invites.js"
@@ -790,7 +790,7 @@
  "Affichage": [
   "src/sources/picker.ts",
   "src/ui/calendarPage.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Affiche posée en position {n} sur {total}": [
   "src/ui/listReorder.ts"
@@ -932,7 +932,7 @@
   "src/ui/channels/page.js"
  ],
  "Ajouter une invitation": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Ajouter une rangée": [
   "src/ui/homeAdd.ts"
@@ -1017,6 +1017,9 @@
   "src/data/langPrefs.ts",
   "src/player/tracks.ts",
   "src/ui/parties.ts"
+ ],
+ "Aller plus loin": [
+  "src/ui/stats.ts"
  ],
  "Aller à la connexion": [
   "src/ui/foyer-join.ts"
@@ -1125,7 +1128,7 @@
  "Anime": [
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Anime ancien": [
   "src/player/picture.ts",
@@ -1192,7 +1195,7 @@
   "src/ui/eveningForm.ts",
   "src/ui/feedback.ts",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/hidden.ts",
   "src/ui/homeRowMenu.ts",
   "src/ui/homeprefs.ts",
@@ -1244,7 +1247,7 @@
  ],
  "Année": [
   "src/ui/hidden.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Année (anciennes d’abord)": [
   "src/ui/addonCatalogPage.js"
@@ -1281,7 +1284,7 @@
   "src/player/clipView.ts",
   "src/player/sessionChapters.ts",
   "src/player/ui.ts",
-  "src/ui/admin/account-drawer.js",
+  "src/ui/admin/account-drawer.ts",
   "src/ui/avatar-studio.js",
   "src/ui/forum.js",
   "src/ui/settings-appearance.js"
@@ -1324,17 +1327,17 @@
   "src/player/sessionPlay.ts"
  ],
  "Appareil inconnu": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Apparence": [
   "src/ui/profile-editor.js",
   "src/ui/settings-ui.ts"
  ],
  "Appels": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Appels par fournisseur": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Apple TV+": [
   "src/ui/services.ts"
@@ -1353,13 +1356,13 @@
  ],
  "Apprendre une langue": [
   "src/ui/settings.js",
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Appui long pour réordonner": [
   "src/ui/socialProfile.js"
  ],
  "Appui long sur une affiche, puis glisse-la à sa nouvelle place.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Appuie encore sur Retour pour quitter Laststream": [
   "src/ui/webosKeys.ts"
@@ -1381,7 +1384,7 @@
   "src/player/tracks.ts"
  ],
  "Arbre de parrainage": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Arrêter": [
   "src/remote/phoneView.ts"
@@ -1422,7 +1425,7 @@
  "Au cinéma": [
   "src/data/calendar.ts",
   "src/ui/fiche.js",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/tiles.ts"
  ],
  "Au cinéma en ce moment": [
@@ -1477,13 +1480,13 @@
   "src/ui/partyfriends.ts"
  ],
  "Aucun appel amont sur cette période.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucun appel fournisseur sur les 30 derniers jours.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucun appel sur 24 h": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucun autre titre connu.": [
   "src/player/whoView.ts"
@@ -1498,16 +1501,16 @@
   "src/ui/invites.js"
  ],
  "Aucun bucket R2.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucun cache.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucun compte ne correspond.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Aucun compte.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Aucun contenu pour le moment.": [
   "src/ui/fragments.js"
@@ -1531,19 +1534,19 @@
   "src/ui/tvPanels.ts"
  ],
  "Aucun filleul.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Aucun film ni série trouvé · lu le {when}": [
   "src/ui/settings-media.js"
  ],
  "Aucun film vu": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Aucun film, série ni anime Simkl reconnu dans ce fichier.": [
   "src/data/migration/simkl.ts"
  ],
  "Aucun fournisseur amont.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucun genre exclu": [
   "src/ui/homeprefs.ts"
@@ -1558,7 +1561,7 @@
   "src/data/migration/simkl.ts"
  ],
  "Aucun lien dans ce filtre.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Aucun lien de téléchargement n’a pu être obtenu pour ce titre. Essaie une autre source.": [
   "src/downloads/webMessages.ts"
@@ -1570,7 +1573,7 @@
   "src/sources/picker.ts"
  ],
  "Aucun lien émis.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Aucun membre avec ce Nom#TAG.": [
   "src/ui/forum.js"
@@ -1590,7 +1593,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Aucun passage enregistré.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucun personnage ne correspond à « {query} ».": [
   "src/ui/avatar-studio.js"
@@ -1599,10 +1602,10 @@
   "src/ui/socialFmt.ts"
  ],
  "Aucun profil.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Aucun préfixe en cache.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucun résultat pour « {query} ».": [
   "src/ui/admin-palette.ts"
@@ -1660,7 +1663,7 @@
   "src/ui/addonCatalogPage.js"
  ],
  "Aucun titre dans ce filtre.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Aucun titre masqué": [
   "src/ui/homeprefs.ts"
@@ -1678,10 +1681,10 @@
   "src/ui/socialProfile.js"
  ],
  "Aucun titre vu": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Aucun titre vu dans ce filtre.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Aucun titre à proposer pour ce genre pour le moment.": [
   "src/ui/taste.js"
@@ -1730,7 +1733,7 @@
   "src/player/sessionActions.ts"
  ],
  "Aucune activité récente.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Aucune annonce pour l’instant.": [
   "src/ui/admin/system.ts"
@@ -1775,7 +1778,7 @@
   "src/ui/admin/services.ts"
  ],
  "Aucune collection ne correspond à « {q} ».": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Aucune collection pour les enfants pour le moment.": [
   "src/ui/avatar-studio.js"
@@ -1823,7 +1826,7 @@
   "src/ui/admin/system.ts"
  ],
  "Aucune erreur 5xx récente.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucune exclusion en cours.": [
   "src/ui/forum.js"
@@ -1835,13 +1838,13 @@
   "src/ui/settings.js"
  ],
  "Aucune note pour l’instant.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Aucune personnalité pour cette recherche.": [
   "src/ui/search.js"
  ],
  "Aucune purge récente.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucune rangée masquée. Touche l’œil d’une rangée pour la ranger ici.": [
   "src/ui/homeEdit.ts"
@@ -1850,7 +1853,7 @@
   "src/ui/recs-ui.js"
  ],
  "Aucune requête sur cette période.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucune réplique trouvée. Essaie d’autres mots, ou dans la langue d’origine.": [
   "src/player/sessionDialog.ts"
@@ -1859,7 +1862,7 @@
   "src/ui/scenes.ts"
  ],
  "Aucune session ouverte.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Aucune soirée passée": [
   "src/ui/eveningsPane.ts"
@@ -1910,10 +1913,10 @@
   "src/ui/forum.js"
  ],
  "Aucune série vue": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Aucune table.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Aucune vidéo YouTube trouvée dans ce fichier.": [
   "src/ui/channels/seenMarks.ts"
@@ -1957,7 +1960,7 @@
   "src/data/calendar.ts",
   "src/player/panels.ts",
   "src/ui/calendarPage.ts",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/shows.js"
  ],
  "Aujourd’hui · {h}": [
@@ -2083,7 +2086,7 @@
  "Avatar": [
   "src/ui/avatar-picker.ts",
   "src/ui/avatar-studio.js",
-  "src/ui/partyjoin.js",
+  "src/ui/partyjoin.ts",
   "src/ui/profile-editor.js",
   "src/ui/socialProfile.js"
  ],
@@ -2091,7 +2094,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Avatars": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/avatar-picker.ts"
  ],
  "Avatars générés avec": [
@@ -2201,7 +2204,7 @@
   "src/data/adminModel.ts"
  ],
  "Base du Durable Object": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Basé sur une histoire vraie": [
   "src/data/rows.ts"
@@ -2238,7 +2241,7 @@
  ],
  "Bien": [
   "src/data/ratingSummary.ts",
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Bientôt": [
   "src/player/panels.ts",
@@ -2352,10 +2355,10 @@
   "src/ui/discover.ts"
  ],
  "Bucket": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Buckets R2": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Budget": [
   "src/ui/fiche.js"
@@ -2396,10 +2399,10 @@
  ],
  "Cache KV": [
   "src/data/adminModel.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Cache KV par préfixe": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Cache inconnu.": [
   "src/ui/admin/common.ts"
@@ -2414,10 +2417,10 @@
   "src/ui/settings.js"
  ],
  "Caches": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Caches et stockage": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Cadrage": [
   "src/ui/socialProfile.js"
@@ -2466,11 +2469,11 @@
   "src/ui/discover.ts"
  ],
  "Carte de révision": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Carte du goût": [
-  "src/ui/taste.js",
-  "src/ui/topnav.ts"
+  "src/ui/stats.ts",
+  "src/ui/taste.js"
  ],
  "Carte du goût · Laststream": [
   "src/ui/taste.js"
@@ -2519,7 +2522,7 @@
   "src/ui/tvPanels.ts"
  ],
  "Catégories de collections": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Catégories de réglages": [
   "src/ui/settings-ui.ts"
@@ -2613,7 +2616,7 @@
   "src/ui/themeLink.ts"
  ],
  "Ce lien d’invitation de <strong>{v}</strong> ne pourra plus créer de compte. Les comptes déjà inscrits ne sont pas touchés.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Ce lien d’invitation est invalide, déjà utilisé ou révoqué.": [
   "src/ui/auth-ui.js"
@@ -2948,7 +2951,7 @@
   "src/ui/sharedList.ts"
  ],
  "Cette note n’existe plus.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Cette page ne peut pas s’afficher dans l’app : ouvre-la dans le navigateur.": [
   "src/ui/addonConfig.ts"
@@ -3182,13 +3185,13 @@
   "src/ui/model-combobox.ts"
  ],
  "Chargement des titres…": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Chargement des téléchargements…": [
   "src/ui/downloads.js"
  ],
  "Chargement du carnet…": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Chargement du casting…": [
   "src/player/whoView.ts"
@@ -3198,7 +3201,7 @@
   "src/ui/hubs.js"
  ],
  "Chargement du lecteur…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Chargement du son…": [
   "src/player/ui.ts"
@@ -3210,14 +3213,14 @@
   "src/player/panels.ts",
   "src/player/whoView.ts",
   "src/remote/phoneBrowse.ts",
-  "src/ui/admin/account-drawer.js",
+  "src/ui/admin/account-drawer.ts",
   "src/ui/admin/common.ts",
   "src/ui/calendarPage.ts",
   "src/ui/ensembleSide.ts",
   "src/ui/eveningsPane.ts",
   "src/ui/forum.js",
   "src/ui/friendLibrary.ts",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/model-combobox.ts",
   "src/ui/parties.ts",
   "src/ui/search.js",
@@ -3295,7 +3298,7 @@
  ],
  "Chaînes": [
   "index.html",
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/channels/page.js",
   "src/ui/fiche.js",
   "src/ui/player.js",
@@ -3515,7 +3518,7 @@
   "src/ui/reset-ui.ts"
  ],
  "Choisis un pseudo (32 caractères au plus).": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Choisis un titre, invite tes amis : tout le monde lit au même moment, avec sa propre source.": [
   "src/ui/homeSocialRows.ts"
@@ -3561,7 +3564,7 @@
   "src/data/avatars.ts"
  ],
  "Cinemeta": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Ciné": [
   "src/ui/socialConvModel.ts"
@@ -3601,7 +3604,7 @@
  ],
  "Classique": [
   "src/data/featured.ts",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Classiques (avant 1980)": [
   "src/data/homeFilters.ts"
@@ -3718,7 +3721,7 @@
   "src/ui/admin/services.ts"
  ],
  "Clé non configurée": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Clé refusée : copie-la de nouveau depuis ton compte.": [
   "src/mediaServers/debridLibrary.ts"
@@ -3730,7 +3733,7 @@
   "src/ui/admin/services.ts"
  ],
  "Clés": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Clés bêta": [
   "src/ui/admin/system.ts"
@@ -3745,13 +3748,13 @@
   "src/ui/admin/system.ts"
  ],
  "Clés par préfixe ; « ≥ » quand le décompte est partiel.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Clés partagées par tous les comptes. Elles ne quittent jamais le serveur.": [
   "src/ui/admin/services.ts"
  ],
  "Clés supprimées": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Coco": [
   "src/data/avatars.ts"
@@ -3823,7 +3826,7 @@
   "src/ui/fiche.js"
  ],
  "Collection introuvable.": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Collection · {name}": [
   "src/ui/homeAdd.ts"
@@ -3831,7 +3834,7 @@
  "Collections": [
   "src/data/homeLayout.ts",
   "src/ui/avatar-studio.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/homeAdd.ts",
   "src/ui/searchExplore.ts"
  ],
@@ -3845,7 +3848,7 @@
   "src/data/collections/catalog.ts"
  ],
  "Collections · Laststream": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Collections · {fam}": [
   "src/ui/avatar-studio.js"
@@ -3891,8 +3894,8 @@
   "src/ui/settings-media.js"
  ],
  "Compte": [
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js",
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts",
   "src/ui/settings.js"
  ],
  "Compte Stremio": [
@@ -3920,18 +3923,18 @@
   "src/ui/syncTrakt.ts"
  ],
  "Compte réactivé.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Compte supprimé": [
   "src/ui/forum.js",
   "src/ui/invites.js"
  ],
  "Compte supprimé.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Compte suspendu.": [
   "src/ui/admin-palette.ts",
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Compte {s}": [
   "src/ui/syncTrakt.ts"
@@ -3943,19 +3946,19 @@
   "src/data/adminModel.ts",
   "src/data/adminPalette.ts",
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Comptes en ligne": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Comptes présents en ce moment. Actualisé toutes les 30 secondes quand l’onglet est visible.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Comptes sans lien d’invitation restant": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Comptes suspendus": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Comptes, performance, caches, modération et réglages du serveur.": [
   "src/ui/settings.js"
@@ -4089,7 +4092,7 @@
  ],
  "Connexion au salon…": [
   "src/ui/parties.ts",
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Connexion au salon… reprise automatique.": [
   "src/ui/partylobby.js",
@@ -4143,7 +4146,7 @@
   "src/party/join.ts"
  ],
  "Connexion à l’hôte…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Connexion…": [
   "src/remote/phone.ts",
@@ -4216,7 +4219,7 @@
   "src/ui/household.js"
  ],
  "Copie impossible : sélectionne le lien à la main": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Copie impossible : sélectionne le texte et copie-le": [
   "src/ui/socialSidebar.js"
@@ -4229,7 +4232,7 @@
   "src/ui/socialProfile.js"
  ],
  "Copier": [
-  "src/ui/admin/account-drawer.js",
+  "src/ui/admin/account-drawer.ts",
   "src/ui/household.js",
   "src/ui/partylobby.js",
   "src/ui/shareDialog.js"
@@ -4488,14 +4491,14 @@
  ],
  "Créé le": [
   "src/data/adminModel.ts",
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts"
  ],
  "Créé le {createdAt}": [
   "src/ui/shareModel.ts"
  ],
  "Créée le {createdAt} · dernière activité": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Cuisine": [
   "src/ui/channels/discover.ts"
@@ -4644,7 +4647,7 @@
   "src/ui/library.ts"
  ],
  "Date": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
   "src/ui/forum.js"
@@ -4653,7 +4656,7 @@
   "src/ui/forum.js"
  ],
  "Date de mise à jour inconnue": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Date invalide.": [
   "src/ui/admin/system.ts"
@@ -4748,7 +4751,7 @@
   "src/ui/migration.js"
  ],
  "Dernier passage": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Dernier relevé « En direct » : {v} · actualisé toutes les 30 s.": [
   "src/ui/admin/pilotage.ts"
@@ -4757,7 +4760,7 @@
   "src/ui/stats.ts"
  ],
  "Dernier échec": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Dernier épisode": [
   "src/player/sessionActions.ts"
@@ -4766,7 +4769,7 @@
   "src/ui/ficheEnds.ts"
  ],
  "Derniers ajouts": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Derniers épisodes": [
   "src/ui/shows.js"
@@ -4776,8 +4779,8 @@
  ],
  "Dernière activité": [
   "src/data/adminModel.ts",
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts"
  ],
  "Dernière diffusion": [
   "src/ui/fiche.js"
@@ -4786,7 +4789,7 @@
   "src/ui/settings.js"
  ],
  "Dernière présence": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Dernière scène": [
   "src/player/sessionChapters.ts"
@@ -4801,10 +4804,10 @@
   "src/ui/forum.js"
  ],
  "Dernières erreurs": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Dernières erreurs 5xx": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Des chaînes qui s’enchaînent toutes seules. Haut et bas pour changer, comme à la télé.": [
   "src/ui/channels/streaming.ts"
@@ -4848,7 +4851,7 @@
   "src/ui/referral-join.ts"
  ],
  "Difficile": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Diffusion TV le {airDate}": [
   "src/player/panels.ts"
@@ -4966,7 +4969,7 @@
  ],
  "Disponibles maintenant": [
   "src/ui/ensembleSide.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Disponibles {where}": [
   "src/ui/services.ts"
@@ -5110,7 +5113,7 @@
  ],
  "Durée": [
   "src/player/cinemaView.ts",
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/pick.ts"
  ],
  "Durée du titre {duration}": [
@@ -5179,7 +5182,7 @@
   "src/sources/info.ts"
  ],
  "Début": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/shareDialog.js"
  ],
  "Début (facultatif)": [
@@ -5205,7 +5208,7 @@
  ],
  "Décennie": [
   "src/data/featured.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts"
  ],
  "Décennies de sortie": [
@@ -5260,7 +5263,7 @@
   "src/ui/homeAdd.ts"
  ],
  "Définir": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Définir le code": [
   "src/ui/settings.js"
@@ -5300,7 +5303,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Démarrée": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Démo": [
   "src/data/demo.ts"
@@ -5370,7 +5373,7 @@
   "src/ui/socialProfile.js"
  ],
  "Désélectionner": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Désépingler": [
   "src/ui/forum.js"
@@ -5389,7 +5392,7 @@
   "src/ui/calendarPage.ts"
  ],
  "Détail par groupe de routes": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Détails": [
   "src/ui/fiche.js",
@@ -5437,7 +5440,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "EPG reconstruit": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Echo": [
   "src/data/avatars.ts"
@@ -5505,7 +5508,7 @@
   "src/party/join.ts"
  ],
  "En attente de l’hôte…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "En attente de ta validation sur {s}…": [
   "src/ui/syncTrakt.ts"
@@ -5520,7 +5523,7 @@
   "src/ui/partylobby.js"
  ],
  "En attente de {v}…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "En attente du départ par {v}…": [
   "src/ui/partylobby.js"
@@ -5558,7 +5561,7 @@
   "src/ui/socialCard.js"
  ],
  "En cours · {p} %": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "En cours · {start} – {stop} · {left} min restantes": [
   "src/ui/player.js"
@@ -5567,7 +5570,7 @@
   "src/ui/downloadBtn.js"
  ],
  "En cours…": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "En deux mots": [
   "src/ui/person.js"
@@ -5610,7 +5613,7 @@
   "src/data/pick.ts"
  ],
  "En file d’attente…": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "En haut": [
   "src/ui/homeAdd.ts"
@@ -5619,12 +5622,12 @@
   "src/data/config.ts"
  ],
  "En lecture": [
-  "src/ui/admin/users.js",
+  "src/ui/admin/users.ts",
   "src/ui/socialFmt.ts"
  ],
  "En ligne": [
   "src/data/adminModel.ts",
-  "src/ui/admin/users.js",
+  "src/ui/admin/users.ts",
   "src/ui/friendRail.ts",
   "src/ui/partyfriends.ts",
   "src/ui/socialConvThread.js",
@@ -5637,7 +5640,7 @@
   "src/ui/ensembleSide.ts"
  ],
  "En numérique": [
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "En panne": [
   "src/data/adminModel.ts"
@@ -5668,7 +5671,7 @@
   "src/ui/ficheModel.ts"
  ],
  "En retard": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "En route": [
   "src/ui/invites.js"
@@ -5686,7 +5689,7 @@
  ],
  "En vedette": [
   "src/data/homeLayout.ts",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "En vue cette semaine": [
   "src/ui/forum.js"
@@ -5704,7 +5707,7 @@
   "src/ui/ficheEnds.ts"
  ],
  "Enfant": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Enfant</em>": [
   "src/ui/auth-ui.js"
@@ -5755,7 +5758,7 @@
   "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/profile-editor.js",
   "src/ui/settings.js",
   "src/ui/settingsThemeEditor.ts",
@@ -5821,13 +5824,13 @@
   "src/party/join.ts"
  ],
  "Entrée dans le salon…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Entrées gardées côté serveur. Vider un cache est sans danger mais ralentit les premières requêtes.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Environ {total}": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Envoi impossible pour le moment": [
   "src/player/sessionActions.ts"
@@ -5911,7 +5914,7 @@
  ],
  "Erreur": [
   "src/data/feedbackSend.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Erreur ({code}).": [
   "src/data/socialText.ts",
@@ -5940,7 +5943,7 @@
  ],
  "Erreurs 5xx": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Espace": [
   "src/data/featured.ts"
@@ -6036,14 +6039,14 @@
   "src/ui/partypanel.js"
  ],
  "Expire le": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Expire {expiresAt} · dans {expiresAt2}": [
   "src/ui/household.js"
  ],
  "Expiré": [
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js",
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts",
   "src/ui/shareDialog.js"
  ],
  "Expirée": [
@@ -6051,7 +6054,7 @@
   "src/ui/household.js"
  ],
  "Expirés": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Explorer": [
   "src/ui/topnav.ts"
@@ -6063,13 +6066,13 @@
   "src/ui/migration.js"
  ],
  "Export tronqué par le serveur : {n} comptes exportés.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Exporter .lstheme": [
   "src/ui/settingsThemeEditor.ts"
  ],
  "Exporter CSV": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Extension Stremio": [
   "src/ui/settings-sources.js",
@@ -6103,7 +6106,7 @@
   "src/data/avatars.ts"
  ],
  "Facile": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Facultatif : sans identifiant, la connexion est anonyme.": [
   "src/ui/settings-media.js"
@@ -6267,7 +6270,7 @@
   "src/ui/shows.js"
  ],
  "Fiches R2": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Fiches TMDB indisponibles pour l’instant : genres, décennies et personnes ne peuvent pas être calculés.": [
   "src/ui/stats.ts"
@@ -6319,7 +6322,7 @@
   "src/ui/ficheSections.ts"
  ],
  "Filleuls": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Film": [
   "src/data/calendar.ts",
@@ -6387,14 +6390,14 @@
   "src/data/calendar.ts",
   "src/data/featured.ts",
   "src/data/rows.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
   "src/ui/kids.js",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
   "src/ui/person.js",
   "src/ui/pick.ts",
@@ -6415,7 +6418,7 @@
   "src/data/rows.ts"
  ],
  "Films et séries à voir bientôt, synchronisés avec Trakt ou Simkl": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Films et épisodes vus": [
   "src/ui/syncTrakt.ts"
@@ -6444,7 +6447,7 @@
  ],
  "Filtrer": [
   "src/ui/admin/system.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/person.js",
   "src/ui/recs-ui.js"
  ],
@@ -6452,13 +6455,13 @@
   "src/ui/tv.js"
  ],
  "Filtrer les comptes": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Filtrer les résultats": [
   "src/ui/search.js"
  ],
  "Filtrer les sorties": [
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "Filtrer par action": [
   "src/ui/admin/system.ts"
@@ -6477,7 +6480,7 @@
   "src/sources/picker.ts"
  ],
  "Fin": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/shareDialog.js"
  ],
  "Fin (facultatif)": [
@@ -6591,13 +6594,13 @@
  ],
  "Fournisseur": [
   "src/player/sessionActions.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Fournisseur inconnu": [
   "src/ui/partylobby.js"
  ],
  "Fournisseurs amont": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Foyer": [
   "src/ui/eveningForm.ts",
@@ -6718,14 +6721,14 @@
   "src/remote/phoneView.ts"
  ],
  "Glisse une affiche pour la déplacer.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Glisser pour changer la priorité": [
   "src/ui/settings-sources.js"
  ],
  "Go": [
   "src/downloads/viewModel.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Go/s": [
   "src/downloads/speed.ts"
@@ -6757,14 +6760,14 @@
   "src/data/userStore.ts"
  ],
  "Groupe": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/shareDialog.js"
  ],
  "Groupe créé.": [
   "src/ui/socialConvList.ts"
  ],
  "Groupes de routes": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Guerre": [
   "src/data/taste.ts",
@@ -6787,10 +6790,10 @@
   "src/ui/settingsTv.ts"
  ],
  "Générer le lien": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Générer un lien à usage unique (24 h) pour <strong>{u}</strong>. Un nouveau lien remplace le précédent. Le lien n’est montré qu’une fois.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Générique": [
   "src/player/markbar.ts",
@@ -6844,7 +6847,7 @@
  ],
  "HTTP {status}": [
   "src/data/openrouterModels.ts",
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts",
   "src/ui/settings-sources.js"
  ],
@@ -6951,7 +6954,7 @@
  ],
  "Hôte": [
   "src/ui/admin/community.ts",
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/partypanel.js"
  ],
  "Hôte : {hostLabel}": [
@@ -7314,7 +7317,7 @@
   "src/ui/socialConvDialog.ts"
  ],
  "Inactifs 30 j": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Inconnu": [
   "src/data/adminModel.ts",
@@ -7445,7 +7448,7 @@
   "src/ui/forum.js"
  ],
  "Inscrit le {createdAt}": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Instagram (nouvel onglet)": [
   "src/ui/person.js"
@@ -7554,8 +7557,8 @@
   "src/ui/socialConvDom.ts"
  ],
  "Invitations": [
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts"
  ],
  "Invitations du foyer": [
   "src/ui/household.js"
@@ -7564,7 +7567,7 @@
   "src/ui/socialProfile.js"
  ],
  "Invitations et parrainages": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Invitations indisponibles : le serveur ne répond pas.": [
   "src/ui/household.js"
@@ -7771,7 +7774,7 @@
   "src/ui/shareDialog.js"
  ],
  "Jointes": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Jolt": [
   "src/data/avatars.ts"
@@ -7832,7 +7835,7 @@
  "Ko": [
   "src/data/appUpdate.ts",
   "src/downloads/viewModel.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Ko/s": [
   "src/downloads/speed.ts"
@@ -7930,7 +7933,7 @@
  "La mise à jour des chaînes va être relancée maintenant, en dehors de son horaire habituel.": [
   "src/ui/admin-palette.ts",
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "La nouvelle app Laststream est prête": [
   "src/ui/update-banner.ts"
@@ -8003,7 +8006,7 @@
   "src/ui/pickSwipe.js"
  ],
  "La sélection de la semaine": [
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "La taille de cette saison est introuvable : le téléchargement n’est pas lancé.": [
   "src/ui/downloadBtn.js"
@@ -8185,17 +8188,17 @@
   "src/ui/fragments.js"
  ],
  "Latence moy.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Latence p95": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Latence p95 par tranche, sur {name}": [
   "src/ui/admin/pilotage.ts"
  ],
  "Latence p95 par tranche, sur {range}": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Latence p95 · {name}": [
   "src/ui/admin/pilotage.ts"
@@ -8204,7 +8207,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "Latences p50 / p95": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Lavande": [
   "src/ui/avatar-studio.js"
@@ -8240,7 +8243,7 @@
   "src/ui/profile-editor.js"
  ],
  "Le compte <strong>{u}</strong>, tous ses profils, sa bibliothèque et ses salons seront supprimés définitivement. Cette action est irréversible.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Le compte <strong>{v}</strong> sera suspendu : connexion refusée et sessions révoquées.": [
   "src/ui/admin/community.ts"
@@ -8249,7 +8252,7 @@
   "src/ui/admin/system.ts"
  ],
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Le compte vit sur ton serveur lastAddon : profils, bibliothèque et progression y sont enregistrés.": [
   "src/ui/auth-ui.js"
@@ -8462,7 +8465,7 @@
   "src/ui/admin/system.ts"
  ],
  "Le quota va de 0 à 100.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Le retour réduit la lecture en cours en miniature ; en pause, il ferme le lecteur.": [
   "src/player/panels.ts"
@@ -8605,7 +8608,7 @@
   "src/ui/settings.js"
  ],
  "Lecteur indisponible : recharge la page.": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Lecteur indisponible, vérifiez la connexion.": [
   "src/player/sessionLoader.ts"
@@ -8738,7 +8741,7 @@
   "src/party/join.ts"
  ],
  "Lecture partagée prête : pause, reprise et sauts valent pour tout le salon.": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Lecture seule, depuis cet appareil": [
   "src/ui/migration.js"
@@ -8828,12 +8831,12 @@
   "src/ui/avatar-studio.js"
  ],
  "Les collections n’ont pas pu être chargées.": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/homeAdd.ts"
  ],
  "Les comptes sélectionnés ne pourront plus se connecter et leurs sessions seront révoquées immédiatement. Le propriétaire ne peut pas être suspendu.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Les dates prévues viennent d’une recherche web (une estimation). L’app vérifie aussi tes sources toutes les 12 h et inscrit le jour où le doublage apparaît vraiment.": [
   "src/ui/vfWatch.ts"
@@ -8979,7 +8982,7 @@
   "src/ui/services.ts"
  ],
  "Les sessions de {n} seront fermées : chacun devra se reconnecter sur chaque appareil.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Les signalements, alertes et quotas apparaîtront ici.": [
   "src/ui/admin/pilotage.ts"
@@ -9073,7 +9076,7 @@
   "src/ui/forum.js"
  ],
  "Liaison avec l’hôte interrompue": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Libre": [
   "src/ui/socialProfileModel.ts"
@@ -9108,7 +9111,7 @@
  ],
  "Lien copié": [
   "src/player/externalScreen.ts",
-  "src/ui/admin/account-drawer.js",
+  "src/ui/admin/account-drawer.ts",
   "src/ui/ctxmenu.js",
   "src/ui/events.js",
   "src/ui/invites.js",
@@ -9128,7 +9131,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Lien de réinitialisation": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Lien direct": [
   "src/mediaServers/directLink.ts",
@@ -9177,7 +9180,7 @@
   "src/party/join.ts"
  ],
  "Lien généré.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Lien illisible.": [
   "src/mediaServers/directLink.ts"
@@ -9229,27 +9232,27 @@
   "src/ui/household.js"
  ],
  "Lien révoqué.": [
-  "src/ui/admin/users.js",
+  "src/ui/admin/users.ts",
   "src/ui/household.js"
  ],
  "Lien vers du contenu piraté": [
   "src/ui/forum.js"
  ],
  "Lien à usage unique, valable jusqu’au {expiresAt}. Il ne sera plus affiché : copie-le maintenant.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Liens d’invitation": [
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts"
  ],
  "Lignes": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Lignes par table": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Limite de tests atteinte : les tests restants ne sont pas lancés. {err}": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Limite d’amis atteinte.": [
   "src/ui/socialFmt.ts"
@@ -9594,7 +9597,7 @@
  "Ma bibliothèque": [
   "src/data/homeLayout.ts",
   "src/ui/library.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/socialProfile.js"
  ],
  "Ma box": [
@@ -9605,12 +9608,12 @@
  ],
  "Ma liste": [
   "src/ui/home.js",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/settings-appearance.js",
   "src/ui/topnav.ts"
  ],
  "Ma liste · Laststream": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Ma playlist": [
   "src/ui/tv.js",
@@ -9918,7 +9921,7 @@
  "Mes favoris": [
   "src/ui/kids.js",
   "src/ui/library.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/search.js",
   "src/ui/socialProfile.js"
  ],
@@ -9938,7 +9941,7 @@
   "src/ui/settings.js"
  ],
  "Message": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/admin/system.ts",
   "src/ui/guestchat.ts",
   "src/ui/partypanel.js",
@@ -10116,16 +10119,16 @@
   "src/data/avatars.ts"
  ],
  "Mis à jour": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Mis à jour à {v} · actualisation automatique toutes les 30 s (en pause si l’onglet est masqué).": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Mise en forme": [
   "src/ui/forum.js"
  ],
  "Mise à jour des chaînes TV.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Mise à jour disponible (v{versionName})": [
   "src/data/appUpdate.ts"
@@ -10142,7 +10145,7 @@
  "Mo": [
   "src/data/appUpdate.ts",
   "src/downloads/viewModel.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Mo/s": [
   "src/downloads/speed.ts"
@@ -10219,15 +10222,15 @@
   "src/ui/admin/system.ts",
   "src/ui/eveningCard.ts",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/settings-sources.js",
   "src/ui/settingsThemeEditor.ts"
  ],
  "Modifier la note": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Modifier la note sur {title}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Modifier la réaction à": [
   "src/player/notesView.ts"
@@ -10316,13 +10319,13 @@
   "src/ui/retro.js"
  ],
  "Mon carnet de mots": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Mon carnet de mots et révisions": [
   "src/ui/settings.js"
  ],
  "Mon carnet de mots · Laststream": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Mon identifiant": [
   "src/ui/socialSidebar.js"
@@ -10331,7 +10334,7 @@
   "src/ui/retro.js"
  ],
  "Mon ordre": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Mon profil": [
   "src/ui/socialSidebar.js"
@@ -10434,7 +10437,7 @@
   "src/ui/forum.js"
  ],
  "Mots calés sur la voix par le modèle NeMo Conformer-CTC de NVIDIA (CC BY 4.0), sur ton appareil. Définitions : Wiktionnaire (CC BY-SA 4.0).": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Muet": [
   "src/ui/partypanel.js"
@@ -10462,7 +10465,7 @@
   "src/ui/discover.ts"
  ],
  "Mémoire": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Mémoire de l’appareil (dossier privé de l’app)": [
   "src/ui/downloads.js"
@@ -10471,7 +10474,7 @@
   "src/ui/settings.js"
  ],
  "Méta": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Même fichier chez {others} autre{v} fournisseur{v} : essayé{v} en premier si celui-ci échoue": [
   "src/ui/partylobby.js"
@@ -10630,7 +10633,7 @@
   "src/player/whoView.ts"
  ],
  "Non lancé : limite atteinte.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Non pris en charge par le navigateur": [
   "src/player/sessionPlay.ts"
@@ -10649,7 +10652,7 @@
  ],
  "Note": [
   "src/player/notesView.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/person.js"
  ],
  "Note d’ensemble": [
@@ -10662,17 +10665,17 @@
   "src/ui/rate.ts"
  ],
  "Note invalide : 1 à {TEXT_MAX} caractères, ou un seul emoji.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note masquée (Anti-spoiler) : tu n’as pas encore vu ce passage.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note minimale": [
   "src/ui/discover.ts",
   "src/ui/homeCreate.ts"
  ],
  "Note modifiée": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note possible une fois le titre vu, ou à moitié": [
   "src/ui/rate.ts"
@@ -10684,7 +10687,7 @@
   "src/ui/rate.ts"
  ],
  "Note supprimée": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Note texte, {NOTE_MAX} caractères au plus": [
   "src/player/notesView.ts"
@@ -10706,7 +10709,7 @@
   "src/player/playbackSocial.ts"
  ],
  "Notes indisponibles.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Notification d’essai": [
   "src/ui/settings-push.ts"
@@ -10803,14 +10806,14 @@
   "src/ui/services.ts"
  ],
  "Nouveautés et genres sur {title}": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Nouveautés jeunesse": [
   "src/data/kid.ts",
   "src/data/rows.ts"
  ],
  "Nouveautés par service": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Nouveautés sur Canal+": [
   "src/data/rows.ts"
@@ -10852,7 +10855,7 @@
   "src/ui/tiles.ts"
  ],
  "Nouvelle série": [
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/tiles.ts"
  ],
  "Nouvelles vidéos de tes chaînes": [
@@ -10897,10 +10900,10 @@
   "src/ui/settings.js"
  ],
  "Objets": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Objets et volume par bucket ; « ≥ » quand le total est partiel.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Off": [
   "src/party/lobbyModel.ts"
@@ -10975,14 +10978,14 @@
   "src/data/avatars.ts"
  ],
  "Ordre": [
-  "src/ui/admin/users.js",
+  "src/ui/admin/users.ts",
   "src/ui/homeCreate.ts"
  ],
  "Ordre de l’addon": [
   "src/ui/addonCatalogPage.js"
  ],
  "Ordre gardé sur cet appareil : le compte n’a pas répondu.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Origine": [
   "src/player/sessionActions.ts",
@@ -11016,7 +11019,7 @@
   "src/ui/admin/community.ts"
  ],
  "Ouverture de la lecture…": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Ouverture du paiement…": [
   "src/ui/subscribe-ui.js"
@@ -11092,10 +11095,10 @@
   "src/ui/watchWith.ts"
  ],
  "Ouvrir {title} à {pos}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Ouvrir ›": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Où enregistrer": [
   "src/ui/downloads.js"
@@ -11163,15 +11166,15 @@
  ],
  "Parcourir": [
   "src/remote/phoneView.ts",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Parcourir le catalogue": [
   "src/ui/downloads.js"
  ],
  "Parrain": [
   "src/data/adminModel.ts",
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts"
  ],
  "Parrainage": [
   "src/ui/subscribe-ui.js"
@@ -11277,7 +11280,7 @@
   "src/ui/stats.ts"
  ],
  "Pas de définition gardée pour ce mot.": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Pas de définition trouvée pour ce mot.": [
   "src/karaoke/wordPopover.ts"
@@ -11417,7 +11420,7 @@
   "src/player/sessionTracks.ts"
  ],
  "Passages automatiques du serveur et purges de cache.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Passer": [
   "src/remote/phoneView.ts",
@@ -11509,7 +11512,7 @@
   "src/ui/forum.js"
  ],
  "Performance": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Perso": [
   "src/ui/settings-appearance.js"
@@ -11563,7 +11566,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Personne n’est connecté en ce moment.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Personne n’est en ligne pour l’instant.": [
   "src/ui/ensembleSide.ts"
@@ -11703,10 +11706,10 @@
   "src/ui/fiche.js"
  ],
  "Plus anciens": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Plus anciens ajouts": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Plus aucun prélèvement. Tu peux changer d’avis jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
@@ -11715,7 +11718,7 @@
   "src/ui/cloud-promo.ts"
  ],
  "Plus courts d’abord": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Plus de mises à jour à surveiller, de sauvegardes à faire ou de ports à ouvrir. On s’occupe des serveurs, tu profites de tes séries.": [
   "src/ui/cloud-promo.ts"
@@ -11763,7 +11766,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Plus récents": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Plus tard": [
   "src/ui/rate.ts",
@@ -11804,7 +11807,7 @@
   "src/data/homeLayout.ts"
  ],
  "Popularité": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Portugais": [
   "src/data/langPrefs.ts",
@@ -11971,7 +11974,7 @@
   "src/player/panels.ts"
  ],
  "Prochain passage": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Prochain épisode :": [
   "src/ui/ficheSections.ts"
@@ -11985,7 +11988,7 @@
  "Prochainement": [
   "src/data/homeLayout.ts",
   "src/ui/fiche.js",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/tiles.ts"
  ],
  "Prochainement, le {upDate}": [
@@ -12062,7 +12065,7 @@
  ],
  "Profils": [
   "src/data/adminModel.ts",
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Profils du compte": [
   "src/ui/socialSidebar.js"
@@ -12086,11 +12089,11 @@
   "src/ui/player.js"
  ],
  "Programmes EPG": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Progression": [
   "src/data/migration/types.ts",
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/socialSidebar.js"
  ],
  "Progression de la lecture": [
@@ -12127,8 +12130,8 @@
   "src/ui/homeSocialRows.ts"
  ],
  "Propriétaire": [
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts"
  ],
  "Protocole du partage": [
   "src/ui/settings-media.js"
@@ -12147,7 +12150,7 @@
   "src/ui/previously.ts"
  ],
  "Préfixe": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Préférences de lecture": [
   "src/ui/settings.js"
@@ -12219,12 +12222,12 @@
  ],
  "Pseudo": [
   "src/data/adminModel.ts",
-  "src/ui/admin/users.js",
-  "src/ui/partyjoin.js",
+  "src/ui/admin/users.ts",
+  "src/ui/partyjoin.ts",
   "src/ui/socialProfile.js"
  ],
  "Pseudo : {name}": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Pseudo copié": [
   "src/ui/socialSidebar.js"
@@ -12254,10 +12257,10 @@
   "src/data/avatars.ts"
  ],
  "Purge": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Purge de {prefix}": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Purge en cours : {deleted} clé(s) supprimée(s){v}…": [
   "src/data/adminModel.ts"
@@ -12272,7 +12275,7 @@
   "src/ui/admin-palette.ts"
  ],
  "Purges de cache": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Pyra": [
   "src/data/avatars.ts"
@@ -12281,11 +12284,11 @@
   "src/data/rows.ts"
  ],
  "Périmé": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Période": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "QR code": [
   "src/ui/shareDialog.js"
@@ -12324,7 +12327,7 @@
   "src/ui/tvControls.ts"
  ],
  "Quand": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Quand la page affiche le lien d’installation, copie-le puis colle-le ici. Utilise « Copier le lien », pas « Installer ».": [
   "src/ui/addonConfig.ts"
@@ -12375,7 +12378,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Qui a invité qui, et les liens d’invitation émis par chaque compte.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Qui contrôle la lecture": [
   "src/ui/partylobby.js",
@@ -12408,7 +12411,7 @@
  ],
  "Quitter": [
   "src/ui/eveningActions.ts",
-  "src/ui/partyjoin.js",
+  "src/ui/partyjoin.ts",
   "src/ui/partypanel.js"
  ],
  "Quitter cette soirée ?": [
@@ -12451,23 +12454,23 @@
   "src/ui/eveningCard.ts"
  ],
  "Quota": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Quota de {username} : {quota}": [
   "src/ui/invites.js"
  ],
  "Quota d’invitations": [
   "src/data/adminModel.ts",
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Quota d’un compte (propriétaire du serveur)": [
   "src/ui/invites.js"
  ],
  "Quota enregistré.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Quota mis à jour": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Quota non modifié": [
   "src/ui/invites.js"
@@ -12620,7 +12623,7 @@
  ],
  "Rechercher": [
   "src/ui/addonCatalogPage.js",
-  "src/ui/admin/users.js",
+  "src/ui/admin/users.ts",
   "src/ui/constants.js",
   "src/ui/home.js",
   "src/ui/topnav.ts"
@@ -12666,7 +12669,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Rechercher un pseudo": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Rechercher un sujet, un message…": [
   "src/ui/forum.js"
@@ -12682,10 +12685,10 @@
   "src/ui/tvPanels.ts"
  ],
  "Rechercher une collection": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Rechercher une collection, un studio, un acteur…": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Rechercher une discussion": [
   "src/ui/socialConvList.ts"
@@ -12854,7 +12857,7 @@
   "src/ui/eveningCard.ts",
   "src/ui/homeSocialRows.ts",
   "src/ui/parties.ts",
-  "src/ui/partyjoin.js",
+  "src/ui/partyjoin.ts",
   "src/ui/partylobby.js",
   "src/ui/pick.ts",
   "src/ui/socialConvDom.ts",
@@ -12882,7 +12885,7 @@
   "src/ui/watchWith.ts"
  ],
  "Rejoindre à nouveau": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Rejoins d’abord le salon pour inviter.": [
   "src/ui/partyfriends.ts"
@@ -12902,23 +12905,23 @@
  "Relance demandée.": [
   "src/ui/admin-palette.ts",
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Relance en cours…": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Relancer": [
   "src/ui/admin-palette.ts",
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Relancer la tâche TV": [
   "src/ui/admin-palette.ts",
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Relancer maintenant": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Release": [
   "src/player/sessionActions.ts"
@@ -13041,22 +13044,22 @@
  ],
  "Requêtes": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Requêtes / min": [
   "src/ui/admin/pilotage.ts"
  ],
  "Requêtes dans le temps": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Requêtes et erreurs 5xx par tranche, sur {name}": [
   "src/ui/admin/pilotage.ts"
  ],
  "Requêtes et erreurs 5xx par tranche, sur {range}": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Requêtes par groupe": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Requêtes par tranche, sur {name}": [
   "src/ui/admin/pilotage.ts"
@@ -13068,7 +13071,7 @@
   "src/player/whoView.ts"
  ],
  "Reste appuyé sur OK pour déplacer une affiche, puis flèches et OK pour la poser.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Rester": [
   "src/ui/eveningActions.ts"
@@ -13122,7 +13125,7 @@
   "src/ui/tvPanels.ts"
  ],
  "Retirer du carnet": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Retirer la bannière": [
   "src/ui/socialProfile.js"
@@ -13137,10 +13140,10 @@
   "src/ui/household.js"
  ],
  "Retirer un titre une fois vu": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Retirer une invitation": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Retirer {f} de tes amis ?": [
   "src/ui/socialCard.js"
@@ -13211,7 +13214,7 @@
   "src/ui/channels/ytWatch.ts"
  ],
  "Retour au carnet": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Retour à la liste des amis": [
   "src/ui/socialSidebar.js"
@@ -13255,7 +13258,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Rien de disponible maintenant dans ce filtre.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Rien de neuf pour le moment": [
   "src/ui/channels/streaming.ts"
@@ -13282,7 +13285,7 @@
   "src/ui/downloads.js"
  ],
  "Rien de vu pour l’instant. Les films et séries que tu marques comme vus, ou que tu termines, apparaissent ici, même hors de « Ma bibliothèque ».": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Rien d’autre pour le moment.": [
   "src/ui/shows.js"
@@ -13294,7 +13297,7 @@
   "src/ui/migration.js"
  ],
  "Rien pour le moment": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Rien pour l’instant. Ce que regardent et notent tes amis apparaîtra ici.": [
   "src/ui/ensembleSide.ts",
@@ -13326,7 +13329,7 @@
   "src/ui/forum.js"
  ],
  "Rien à regarder plus tard pour l’instant. Sur une fiche, touche le bouton horloge ; sur une affiche, clic droit, appui long ou touche L.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Rien à rembobiner pour {period}": [
   "src/ui/retro.js"
@@ -13335,7 +13338,7 @@
   "src/ui/retro.js"
  ],
  "Rien à réviser : reviens plus tard.": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Rien à tester.": [
   "src/ui/settings.js"
@@ -13347,7 +13350,7 @@
   "src/ui/forum.js"
  ],
  "Rien à voir ici pour le moment.": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/hubs.js",
   "src/ui/registry.js"
  ],
@@ -13394,7 +13397,7 @@
   "src/ui/ratings.ts"
  ],
  "Route": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Rouvrir la page": [
   "src/ui/migration.js"
@@ -13409,7 +13412,7 @@
   "src/ui/profile-editor.js"
  ],
  "Rubriques de la fiche": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Rumeur": [
   "src/ui/ficheModel.ts"
@@ -13471,16 +13474,16 @@
   "src/ui/partypanel.js"
  ],
  "Réactiver": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Réactiver le compte": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Réactiver ses notifications": [
   "src/ui/socialCard.js"
  ],
  "Réactiver {u}": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Réafficher": [
   "src/ui/hidden.ts"
@@ -13530,7 +13533,7 @@
  ],
  "Réalisateur": [
   "src/data/featured.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/person.js",
   "src/ui/stats.ts"
  ],
@@ -13569,14 +13572,14 @@
   "src/ui/profile-editor.js"
  ],
  "Récemment vus": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Récent": [
   "src/ui/person.js"
  ],
  "Récents": [
   "src/ui/avatar-studio.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/socialConvModel.ts"
  ],
  "Réduction indisponible ici": [
@@ -13606,7 +13609,7 @@
   "src/player/offlinePlay.ts",
   "src/player/sessionFailover.ts",
   "src/ui/addonCatalogPage.js",
-  "src/ui/admin/account-drawer.js",
+  "src/ui/admin/account-drawer.ts",
   "src/ui/admin/common.ts",
   "src/ui/channels/moreVideos.ts",
   "src/ui/downloadBtn.js",
@@ -13617,14 +13620,14 @@
   "src/ui/forum.js",
   "src/ui/foyer-join.ts",
   "src/ui/friendLibrary.ts",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/home.js",
   "src/ui/household.js",
   "src/ui/infinite.ts",
   "src/ui/invites.js",
   "src/ui/model-combobox.ts",
   "src/ui/parties.ts",
-  "src/ui/partyjoin.js",
+  "src/ui/partyjoin.ts",
   "src/ui/partylobby.js",
   "src/ui/pickSwipe.js",
   "src/ui/publicTitle.ts",
@@ -13639,7 +13642,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Réessayer la liaison avec l’hôte": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Réessayer la recherche": [
   "src/ui/partylobby.js"
@@ -13831,7 +13834,7 @@
   "src/ui/forum.js"
  ],
  "Résumé": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Résumé de ton année {year}": [
   "src/ui/retro.js"
@@ -13850,53 +13853,52 @@
   "src/ui/retro.js"
  ],
  "Rétrospective {year}": [
-  "src/ui/retro.js",
-  "src/ui/topnav.ts"
+  "src/ui/retro.js"
  ],
  "Rétrospective {year} · Laststream": [
   "src/ui/retro.js"
  ],
  "Réussi": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Réussis : {ok} · Ignorés : {skipped} · Échoués : {failed} (sur {total})": [
   "src/data/migration/runner.ts"
  ],
  "Réviser maintenant": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Révocation impossible : réessaie.": [
   "src/ui/household.js"
  ],
  "Révoque un lien actif pour qu’il ne serve plus. Les comptes déjà inscrits ne sont pas touchés.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Révoquer": [
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js",
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts",
   "src/ui/household.js",
   "src/ui/shareDialog.js"
  ],
  "Révoquer le lien": [
-  "src/ui/admin/users.js",
+  "src/ui/admin/users.ts",
   "src/ui/household.js"
  ],
  "Révoquer le lien {title}": [
   "src/ui/shareDialog.js"
  ],
  "Révoquer les sessions": [
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts"
  ],
  "Révoquer l’invitation sur {profileName}": [
   "src/ui/household.js"
  ],
  "Révoquer toutes": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Révoqué": [
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js",
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts",
   "src/ui/invites.js"
  ],
  "Révoqué par l’administrateur": [
@@ -13910,7 +13912,7 @@
   "src/ui/household.js"
  ],
  "Révoqués": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Révélation": [
   "src/ui/scenes.ts"
@@ -13925,7 +13927,7 @@
   "src/ui/ficheSections.ts"
  ],
  "Réécouter la réplique": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "SALLE ∞": [
   "src/ui/referral-join.ts"
@@ -13984,7 +13986,7 @@
   "src/ui/watched.ts"
  ],
  "Saison {n}": [
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/partyCreate.ts"
  ],
  "Saison {season_number}": [
@@ -14092,7 +14094,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Sans invitation": [
-  "src/ui/admin/users.js",
+  "src/ui/admin/users.ts",
   "src/ui/shareDialog.js"
  ],
  "Sans le son : le format audio de cette source n’est pas pris en charge ici.": [
@@ -14130,10 +14132,10 @@
   "src/ui/socialCard.js"
  ],
  "Santé de chaque fournisseur amont sur 24 h. « Tester » lance une vraie requête depuis le serveur.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Santé des addons amont": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Santé des services": [
   "src/ui/admin/pilotage.ts"
@@ -14312,7 +14314,7 @@
   "src/ui/auth-ui.js"
  ],
  "Serveur Laststream non configuré sur cet appareil.": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Serveur Plex": [
   "src/data/migration/plex.ts",
@@ -14372,7 +14374,7 @@
  ],
  "Services de streaming": [
   "src/data/homeLayout.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/services.ts"
  ],
  "Services de streaming · Laststream": [
@@ -14397,21 +14399,21 @@
   "src/ui/admin/common.ts"
  ],
  "Session révoquée.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Sessions": [
   "src/data/adminModel.ts",
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts"
  ],
  "Sessions ouvertes": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Sessions révoquées": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Sessions révoquées.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Seul le créateur de la liste peut faire ça.": [
   "src/ui/sharedList.ts"
@@ -14568,7 +14570,7 @@
   "src/ui/socialCard.js"
  ],
  "Son historique n’est pas partagé.": [
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/socialCard.js"
  ],
  "Son indisponible : la source met trop de temps à répondre": [
@@ -14620,7 +14622,7 @@
  ],
  "Sorties de la semaine": [
   "src/data/homeLayout.ts",
-  "src/ui/homeEditorial.js"
+  "src/ui/homeEditorial.ts"
  ],
  "Source": [
   "src/player/panels.ts",
@@ -14658,7 +14660,7 @@
   "src/ui/settings-ui.ts"
  ],
  "Sources et addons": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Sources, par ordre de priorité": [
   "src/ui/settings-sources.js"
@@ -14770,13 +14772,13 @@
  "Statut": [
   "src/data/adminModel.ts",
   "src/player/sessionActions.ts",
-  "src/ui/admin/platform.js",
-  "src/ui/admin/users.js",
+  "src/ui/admin/platform.ts",
+  "src/ui/admin/users.ts",
   "src/ui/fiche.js",
   "src/ui/socialProfile.js"
  ],
  "Statut des liens": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Statut des signalements": [
   "src/ui/admin/community.ts"
@@ -14804,13 +14806,13 @@
   "src/ui/socialSidebar.js"
  ],
  "Statuts": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Stock de clés d’invitation distribuées sur la page du site (laststream.app/beta). 0 ferme la distribution.": [
   "src/ui/admin/system.ts"
  ],
  "Stockage": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/settings-downloads.ts"
  ],
  "Stockage de l’appareil plein : addon non enregistré.": [
@@ -14887,7 +14889,7 @@
   "src/player/tracks.ts"
  ],
  "Succès": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Suis des chaînes YouTube, puis touche l’horloge d’une vidéo : elle se range ici pour la regarder quand tu as le temps.": [
   "src/ui/channels/streaming.ts"
@@ -14919,7 +14921,7 @@
   "src/ui/follows.ts"
  ],
  "Suivi des purges ; actualisé toutes les 5 s pendant qu’une purge tourne.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Suivie": [
   "src/ui/channels/discover.ts",
@@ -14964,7 +14966,7 @@
   "src/ui/admin/system.ts",
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
-  "src/ui/friendNotes.js",
+  "src/ui/friendNotes.ts",
   "src/ui/settings.js",
   "src/ui/settingsThemeEditor.ts"
  ],
@@ -14975,21 +14977,21 @@
   "src/ui/profile-editor.js"
  ],
  "Supprimer cette note ?": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Supprimer cette réaction ?": [
   "src/player/notesView.ts"
  ],
  "Supprimer définitivement": [
   "src/ui/account-delete.ts",
-  "src/ui/admin/account-drawer.js",
+  "src/ui/admin/account-drawer.ts",
   "src/ui/profile-editor.js"
  ],
  "Supprimer la note sur {title}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Supprimer le compte": [
-  "src/ui/admin/account-drawer.js",
+  "src/ui/admin/account-drawer.ts",
   "src/ui/settings.js"
  ],
  "Supprimer le message": [
@@ -15018,7 +15020,7 @@
   "src/ui/downloads.js"
  ],
  "Supprimer {u}": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Supprimer « {item} » ?": [
   "src/ui/downloadBtn.js"
@@ -15079,32 +15081,32 @@
  ],
  "Suspendre": [
   "src/ui/admin-palette.ts",
-  "src/ui/admin/account-drawer.js",
+  "src/ui/admin/account-drawer.ts",
   "src/ui/admin/community.ts",
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Suspendre l’auteur": [
   "src/ui/admin/community.ts"
  ],
  "Suspendre {n}": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Suspendre {username}": [
   "src/ui/admin-palette.ts"
  ],
  "Suspendre {u}": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Suspendu": [
   "src/ui/admin/common.ts",
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Suspendu le": [
   "src/data/adminModel.ts",
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Suspendus": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Suède": [
   "src/ui/discover.ts"
@@ -15189,8 +15191,8 @@
   "src/ui/forum.js"
  ],
  "Sélection": [
-  "src/ui/admin/users.js",
-  "src/ui/collections.js"
+  "src/ui/admin/users.ts",
+  "src/ui/collections.ts"
  ],
  "Sélection de la semaine": [
   "src/data/homeLayout.ts"
@@ -15199,7 +15201,7 @@
   "src/ui/tv.js"
  ],
  "Sélectionner {username}": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Sélections": [
   "src/ui/discover.ts",
@@ -15255,15 +15257,15 @@
   "src/data/featured.ts",
   "src/data/rows.ts",
   "src/ui/admin/services.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
-  "src/ui/homeEditorial.js",
+  "src/ui/homeEditorial.ts",
   "src/ui/kids.js",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
   "src/ui/person.js",
   "src/ui/pick.ts",
@@ -15349,7 +15351,7 @@
   "src/data/imdbResolve.ts"
  ],
  "Ta bibliothèque est vide. Ajoute des films et séries depuis leur fiche (menu « … ») ou avec un clic droit / appui long sur une affiche.": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Ta bibliothèque à toi": [
   "src/ui/foyer-join.ts"
@@ -15412,7 +15414,7 @@
   "src/ui/retro.js"
  ],
  "Table": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Tableau de bord": [
   "src/ui/admin/pilotage.ts"
@@ -15424,10 +15426,10 @@
   "src/player/panels.ts",
   "src/player/sessionActions.ts",
   "src/sources/rank.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Taille de la base SQLite et lignes par table.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Taille de la mémoire tampon": [
   "src/ui/settings.js"
@@ -15471,13 +15473,13 @@
   "src/ui/subscribe-ui.js"
  ],
  "Taux de hit": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Taux de succès": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Taux de succès sur 24 h : {known} heure(s) avec données sur {length}": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Taux d’erreur 5xx, sur {name}": [
   "src/ui/admin/pilotage.ts"
@@ -15559,7 +15561,7 @@
   "src/ui/downloads.js"
  ],
  "Terminée": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/ficheModel.ts"
  ],
  "Terminés": [
@@ -15601,10 +15603,13 @@
   "src/ui/retro.js"
  ],
  "Tes films et séries Laststream": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Tes genres": [
   "src/ui/taste.js"
+ ],
+ "Tes genres aimés, évités et ceux à explorer →": [
+  "src/ui/stats.ts"
  ],
  "Tes heures, tes films et tes séries du mois, à partager →": [
   "src/ui/stats.ts"
@@ -15631,10 +15636,10 @@
   "src/data/homeLayout.ts"
  ],
  "Test": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Test en cours…": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts",
   "src/ui/settings.js",
   "src/ui/tv.js"
@@ -15643,7 +15648,7 @@
   "src/ui/settings.js"
  ],
  "Tester": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts",
   "src/ui/server-setup.ts",
   "src/ui/settings.js",
@@ -15656,7 +15661,7 @@
   "src/ui/settings.js"
  ],
  "Tester tout": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Texte": [
   "src/player/tracks.ts",
@@ -15692,7 +15697,7 @@
  ],
  "Thème": [
   "src/data/featured.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/settings-appearance.js"
  ],
  "Thème et couleur d’accent de l’application.": [
@@ -15705,7 +15710,7 @@
   "src/data/avatars.ts"
  ],
  "Timeouts": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Tirer": [
   "src/ui/socialProfile.js"
@@ -15729,7 +15734,7 @@
   "src/ui/forum.js"
  ],
  "Titre #": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Titre 80 caractères au plus, message 500 au plus.": [
   "src/ui/admin/system.ts"
@@ -15739,7 +15744,7 @@
  ],
  "Titre A→Z": [
   "src/ui/hidden.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Titre Z → A": [
   "src/ui/friendLibrary.ts"
@@ -15748,7 +15753,7 @@
   "src/ui/shareDialog.js"
  ],
  "Titre indisponible": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "Titre non détaillé": [
   "src/ui/stats.ts"
@@ -15812,7 +15817,7 @@
  ],
  "To": [
   "src/downloads/viewModel.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Toi": [
   "src/ui/referral-join.ts",
@@ -15868,13 +15873,13 @@
   "src/ui/retro.js"
  ],
  "Ton avatar": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Ton billet est validé": [
   "src/ui/referral-join.ts"
  ],
  "Ton carnet est vide pour l’instant.": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Ton choix ce soir": [
   "src/ui/pickDuel.ts"
@@ -16026,7 +16031,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Touche un mot dans les sous-titres karaoké pour voir son sens et le garder ici. Les révisions te font réentendre la vraie réplique du film, au bon moment pour ne pas l’oublier.": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Toujours": [
   "src/party/lobbyModel.ts",
@@ -16046,12 +16051,12 @@
  ],
  "Tous": [
   "src/ui/addonCatalogPage.js",
-  "src/ui/admin/users.js",
+  "src/ui/admin/users.ts",
   "src/ui/discover.ts",
   "src/ui/homeCreate.ts"
  ],
  "Tous les comptes du serveur. Clique une ligne pour ouvrir la fiche ; coche plusieurs comptes pour agir en lot.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Tous les fichiers téléchargés sur cet appareil seront effacés.": [
   "src/ui/settings-downloads.ts"
@@ -16063,7 +16068,7 @@
   "src/ui/tv.js"
  ],
  "Tous les statuts": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Tous les téléchargements": [
   "src/ui/settings-downloads.ts"
@@ -16081,11 +16086,11 @@
   "src/player/sessionPlay.ts"
  ],
  "Tout": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
-  "src/ui/homeEditorial.js",
-  "src/ui/libraryPage.js",
+  "src/ui/homeEditorial.ts",
+  "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
   "src/ui/person.js",
   "src/ui/recs-ui.js",
@@ -16144,7 +16149,7 @@
   "src/ui/settings-downloads.ts"
  ],
  "Tout sélectionner": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Tout sélectionner (filtre courant)": [
   "src/ui/hidden.ts"
@@ -16154,7 +16159,7 @@
   "src/ui/avatar-studio.js",
   "src/ui/channels/streaming.ts",
   "src/ui/channels/upcoming.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/home.js",
   "src/ui/homeScenes.ts",
   "src/ui/library.ts",
@@ -16181,7 +16186,7 @@
  ],
  "Toutes": [
   "src/data/tvChannelList.ts",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/parties.ts",
   "src/ui/tv.js"
@@ -16200,17 +16205,17 @@
  ],
  "Toutes les collections": [
   "src/ui/avatar-studio.js",
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Toutes les entrées du cache <strong>{prefix}</strong> seront supprimées par lots, en arrière-plan. Les prochaines requêtes seront plus lentes le temps de le reconstituer.": [
   "src/ui/admin-palette.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Toutes les langues": [
   "src/ui/tv.js"
  ],
  "Toutes les sessions de <strong>{u}</strong> seront fermées : il devra se reconnecter sur chaque appareil.": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Toutes les sources": [
   "src/ui/tv.js"
@@ -16229,7 +16234,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "Trafic, erreurs et latences du serveur.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Trailer": [
   "src/data/trailers.ts"
@@ -16238,7 +16243,7 @@
   "src/player/sessionPicture.ts"
  ],
  "Tranches de {v} min.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Transcodage": [
   "src/player/sessionTracks.ts"
@@ -16249,13 +16254,13 @@
  "Trier": [
   "src/ui/friendLibrary.ts",
   "src/ui/hidden.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/person.js"
  ],
  "Trier par": [
   "src/sources/picker.ts",
   "src/ui/addonCatalogPage.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/model-combobox.ts"
  ],
@@ -16419,7 +16424,7 @@
   "src/party/join.ts"
  ],
  "Tu as reçu une invitation. Pas besoin de compte : choisis un pseudo et rejoins le salon.": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Tu as tout vu : ce sont les plus anciennes vidéos de tes chaînes.": [
   "src/ui/channels/moreVideos.ts"
@@ -16515,7 +16520,7 @@
   "src/ui/shareDialog.js"
  ],
  "Tu n’as posé aucune note pour l’instant.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Tu organises cette soirée": [
   "src/ui/eveningCard.ts"
@@ -16578,7 +16583,7 @@
   "src/player/markbar.ts"
  ],
  "Type de titre": [
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/pick.ts"
  ],
@@ -16590,7 +16595,7 @@
   "src/ui/avatar-picker.ts"
  ],
  "Tâches planifiées": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Télécharge un film ou un épisode depuis sa fiche : le fichier est enregistré sur cet appareil.": [
   "src/ui/downloads.js"
@@ -16803,7 +16808,7 @@
   "src/data/retro.ts"
  ],
  "Un hôte par addon, sans chemin ni jeton.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Un lien d’invitation est copié à la création. Chacun lit avec sa propre source : aucun flux vidéo n’est partagé.": [
   "src/ui/partypanel.js"
@@ -16984,11 +16989,11 @@
   "src/ui/model-combobox.ts"
  ],
  "Utilisé": [
-  "src/ui/admin/account-drawer.js",
-  "src/ui/admin/users.js"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/users.ts"
  ],
  "Utilisé par": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Utilisé pour tous les comptes.": [
   "src/ui/admin/services.ts"
@@ -17006,7 +17011,7 @@
   "src/ui/settings.js"
  ],
  "Utilisés": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "VALIDÉ · BIENVENUE": [
   "src/ui/referral-join.ts"
@@ -17105,16 +17110,16 @@
   "src/ui/settings-media.js"
  ],
  "Vider": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Vider le cache": [
   "src/ui/admin-palette.ts",
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/settings.js"
  ],
  "Vider le cache « {prefix} »": [
   "src/ui/admin-palette.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Vidéo": [
   "src/player/clipView.ts",
@@ -17124,7 +17129,7 @@
   "src/ui/tvControls.ts"
  ],
  "Vidéo du salon": [
-  "src/ui/partyjoin.js"
+  "src/ui/partyjoin.ts"
  ],
  "Vidéo {v} non prise en charge par ce navigateur": [
   "src/sources/webCompat.ts"
@@ -17217,7 +17222,7 @@
   "src/ui/migration.js"
  ],
  "Voir le sens": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Voir le sujet": [
   "src/ui/feedback.ts"
@@ -17229,7 +17234,7 @@
   "src/ui/ctxmenu.js"
  ],
  "Voir les {length}": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "Voir ma bibliothèque": [
   "src/ui/migration.js"
@@ -17250,8 +17255,8 @@
   "src/ui/avatar-picker.ts",
   "src/ui/avatar-studio.js",
   "src/ui/eveningsPane.ts",
-  "src/ui/friendNotes.js",
-  "src/ui/homeEditorial.js"
+  "src/ui/friendNotes.ts",
+  "src/ui/homeEditorial.ts"
  ],
  "Voir plus d’émissions": [
   "src/ui/shows.js"
@@ -17332,7 +17337,7 @@
  ],
  "Vus": [
   "src/data/migration/types.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/migration.js"
  ],
  "Vérification du lien…": [
@@ -17389,7 +17394,7 @@
  "Watch party": [
   "src/player/ui.ts",
   "src/ui/parties.ts",
-  "src/ui/partyjoin.js",
+  "src/ui/partyjoin.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partypanel.js",
   "src/ui/shareDialog.js",
@@ -17478,7 +17483,7 @@
   "src/ui/profile-editor.js"
  ],
  "Zone sensible": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "Zéro tracas : ni serveur, ni NAS.": [
   "src/ui/cloud-promo.ts"
@@ -17649,7 +17654,7 @@
   "src/data/migration/addons.ts"
  ],
  "ce compte": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "ce membre": [
   "src/ui/forum.js"
@@ -17702,7 +17707,7 @@
   "src/player/langPolicy.ts"
  ],
  "créé le {createdAt}": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "cœur": [
   "src/player/messageBubble.ts",
@@ -17778,7 +17783,7 @@
   "src/ui/libshare.ts"
  ],
  "disparaîtra de la timeline pour tes amis.": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "dont {estShare} % estimé": [
   "src/ui/stats.ts"
@@ -17794,7 +17799,7 @@
   "src/sources/rank.ts"
  ],
  "délai dépassé": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts"
  ],
  "déplacée en position {v} sur {length}": [
@@ -17830,7 +17835,7 @@
  ],
  "en ligne": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "en pause": [
   "src/ui/socialFmt.ts"
@@ -17839,7 +17844,7 @@
   "src/ui/invites.js"
  ],
  "erreur HTTP": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts"
  ],
  "erreur du serveur": [
@@ -17996,7 +18001,7 @@
   "src/ui/settingsTv.ts"
  ],
  "inscrit le {usedAt}": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "installer Laststream sur ton propre serveur": [
   "src/ui/subscribe-ui.js"
@@ -18242,10 +18247,10 @@
   "src/ui/partylobby.js"
  ],
  "propriétaire ignoré": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "propriétaire, non concerné": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "prévue le {date}": [
   "src/ui/vfWatch.ts"
@@ -18269,7 +18274,7 @@
   "src/data/migration/runner.ts"
  ],
  "refusé par le fournisseur": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "regarde {title}": [
   "src/ui/friendRail.ts"
@@ -18305,7 +18310,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "réseau injoignable": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts"
  ],
  "réussi": [
@@ -18411,7 +18416,7 @@
   "src/ui/settingsTv.ts"
  ],
  "sélectionné": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "série": [
   "src/ui/person.js",
@@ -18435,7 +18440,7 @@
   "src/ui/downloads.js"
  ],
  "titres en bibliothèque": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "titres seront effacés": [
   "src/ui/downloads.js"
@@ -18564,7 +18569,7 @@
   "src/ui/eveningForm.ts"
  ],
  "{a} / {b}": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{a} ans": [
   "src/ui/profile-editor.js"
@@ -18633,7 +18638,7 @@
   "src/ui/partypanel.js"
  ],
  "{fmtInt} titre(s)": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "{found} source{v} trouvée": [
   "src/player/sessionOpen.ts"
@@ -18681,7 +18686,7 @@
  "{h} h {m}": [
   "src/data/retro.ts",
   "src/player/whoView.ts",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/retro.js"
  ],
  "{h} h {m} min": [
@@ -18707,7 +18712,7 @@
   "src/ui/admin-charts.ts"
  ],
  "{label} : {requests} requêtes": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "{label} : {v} d’une seconde": [
   "src/ui/shareDialog.js"
@@ -18735,13 +18740,13 @@
   "src/ui/homeSocialRows.ts"
  ],
  "{length} en ligne": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "{length} en salle": [
   "src/ui/partypanel.js"
  ],
  "{length} propriétaires ignorés": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "{length} réactions à {clock}, la première de {name}": [
   "src/player/notesView.ts"
@@ -18781,7 +18786,7 @@
   "src/player/whoView.ts",
   "src/ui/foyer-join.ts",
   "src/ui/household.js",
-  "src/ui/libraryPage.js",
+  "src/ui/libraryPage.ts",
   "src/ui/retro.js",
   "src/ui/socialFmt.ts"
  ],
@@ -18907,7 +18912,7 @@
   "src/player/tracks.ts"
  ],
  "{n} carte révisée\u0005{n} cartes révisées": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} chaîne(s)": [
   "src/ui/settingsTv.ts"
@@ -18916,13 +18921,13 @@
   "src/ui/channels/page.js"
  ],
  "{n} compte{v} exporté{v}.": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "{n} couleurs trouvées, 4 retenues. Ajuste-les si besoin, puis enregistre.": [
   "src/ui/settingsThemeEditor.ts"
  ],
  "{n} et plus": [
-  "src/ui/collections.js"
+  "src/ui/collections.ts"
  ],
  "{n} fichier(s) non reconnu(s) : ils ne s’affichent sur aucune fiche.": [
   "src/ui/settings-media.js"
@@ -18931,13 +18936,13 @@
   "src/ui/retro.js"
  ],
  "{n} films vus": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "{n} genre exclu\u0005{n} genres exclus": [
   "src/ui/homeprefs.ts"
  ],
  "{n} h": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} importée(s) (gardées sur cet appareil).": [
   "src/ui/settingsTv.ts"
@@ -18961,7 +18966,7 @@
  "{n} jour\u0005{n} jours": [
   "src/ui/forum.js",
   "src/ui/previously.ts",
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} jours de séances": [
   "src/ui/retro.js"
@@ -18974,16 +18979,16 @@
  ],
  "{n} min": [
   "src/ui/util.ts",
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} mois\u0005{n} mois": [
   "src/ui/previously.ts"
  ],
  "{n} mot dans le carnet\u0005{n} mots dans le carnet": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} mot à réviser\u0005{n} mots à réviser": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} nouveaux épisodes": [
   "src/ui/tiles.ts",
@@ -19043,7 +19048,7 @@
   "src/ui/pickSwipe.js"
  ],
  "{n} séries vues": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "{n} titre": [
   "src/ui/friendLibrary.ts"
@@ -19079,7 +19084,7 @@
   "src/ui/homeCreate.ts"
  ],
  "{n} titres vus": [
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "{n} titres, renouvelés chaque jour": [
   "src/ui/recs-ui.js"
@@ -19149,7 +19154,7 @@
   "src/player/whoView.ts"
  ],
  "{rpm} / min": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "{runtime} min": [
   "src/player/panels.ts"
@@ -19216,7 +19221,7 @@
  ],
  "{title} · Laststream": [
   "src/ui/addonCatalogPage.js",
-  "src/ui/collections.js",
+  "src/ui/collections.ts",
   "src/ui/forum.js",
   "src/ui/hubs.js",
   "src/ui/publicTitle.ts",
@@ -19241,10 +19246,10 @@
   "src/player/whoView.ts"
  ],
  "{total} compte{v} · page {page}": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "{total} compte{v} · profondeur {roots}": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "{total} source(s) · {on} activée(s)": [
   "src/ui/settings-sources.js"
@@ -19363,7 +19368,7 @@
   "src/ui/feedback.ts"
  ],
  "« Service tiers » : panne d’un service extérieur (TMDB, OpenRouter…), pas de notre serveur ; non comptée dans le taux d’erreurs 5xx.": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "« Un ami regarde aussi »": [
   "src/player/playbackSocial.ts"
@@ -19411,7 +19416,7 @@
   "src/ui/sharedList.ts"
  ],
  "· arbre tronqué par le serveur": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "· avec conversion audio": [
   "src/sources/rank.ts"
@@ -19435,7 +19440,7 @@
   "src/ui/foyer-join.ts"
  ],
  "· expire le {expiresAt}": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "· foyer": [
   "src/ui/socialConvList.ts"
@@ -19474,7 +19479,7 @@
   "src/ui/forum.js"
  ],
  "· parrainé par {referrer}": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "· prix par million de tokens (entrée / sortie)": [
   "src/ui/model-combobox.ts"
@@ -19486,7 +19491,7 @@
   "src/ui/tiles.ts"
  ],
  "· sans expiration": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "· sans son (DTS)": [
   "src/sources/rank.ts"
@@ -19504,7 +19509,7 @@
   "src/ui/stats.ts"
  ],
  "· utilisé le {usedAt}": [
-  "src/ui/admin/account-drawer.js"
+  "src/ui/admin/account-drawer.ts"
  ],
  "· {blocked} refusés par leur hébergeur (à télécharger un par un)": [
   "src/ui/deviceSave.ts"
@@ -19522,7 +19527,7 @@
   "src/ui/partylobby.js"
  ],
  "· {n2} filleul": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "· {n} restante": [
   "src/ui/shareDialog.js"
@@ -19581,10 +19586,10 @@
   "src/ui/channels/ytWatch.ts",
   "src/ui/hubTabs.ts",
   "src/ui/library.ts",
-  "src/ui/libraryPage.js"
+  "src/ui/libraryPage.ts"
  ],
  "À revoir": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "À suivre": [
   "src/ui/continue.ts"
@@ -19627,7 +19632,7 @@
  "Échec": [
   "src/data/migration/runner.ts",
   "src/downloads/viewModel.ts",
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/admin/services.ts",
   "src/ui/migrationReport.ts"
  ],
@@ -19638,13 +19643,13 @@
   "src/ui/downloadBtn.js"
  ],
  "Échecs": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Échec{v} ({deleted} supprimée(s))": [
   "src/data/adminModel.ts"
  ],
  "Échec{v} · {ms}": [
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Éclaircir ({fix})": [
   "src/ui/settings-appearance.js"
@@ -19691,7 +19696,7 @@
   "src/ui/settings-appearance.js"
  ],
  "Écris une note ({TEXT_MAX} caractères au maximum).": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "Éditer mon profil": [
   "src/ui/socialProfile.js"
@@ -19701,10 +19706,10 @@
  ],
  "Éléments": [
   "src/ui/admin/pilotage.ts",
-  "src/ui/admin/platform.js"
+  "src/ui/admin/platform.ts"
  ],
  "Émis par": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "Émission": [
   "src/ui/shows.js"
@@ -19790,7 +19795,7 @@
   "src/ui/foyer-join.ts"
  ],
  "État": [
-  "src/ui/admin/platform.js",
+  "src/ui/admin/platform.ts",
   "src/ui/admin/system.ts",
   "src/ui/subscribe-ui.js"
  ],
@@ -19818,11 +19823,11 @@
   "src/ui/syncTrakt.ts"
  ],
  "à {pos}": [
-  "src/ui/friendNotes.js"
+  "src/ui/friendNotes.ts"
  ],
  "échec": [
   "src/player/failover.ts",
-  "src/ui/admin/users.js",
+  "src/ui/admin/users.ts",
   "src/ui/settings-sources.js",
   "src/ui/settings.js"
  ],
@@ -19920,7 +19925,7 @@
   "src/player/panels.ts"
  ],
  "−1 invitation": [
-  "src/ui/admin/users.js"
+  "src/ui/admin/users.ts"
  ],
  "≈ 0{NBSP}${per} (modèle gratuit, débit limité par OpenRouter).": [
   "src/data/openrouterModels.ts"

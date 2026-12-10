@@ -308,7 +308,7 @@ function mountDom() {
 describe('hub (UI)', () => {
   it('pastilles de catégorie et recherche instantanée', async () => {
     mountDom();
-    const { renderHub } = await import('../src/ui/collections.js');
+    const { renderHub } = await import('../src/ui/collections');
     const root = document.getElementById('host')!;
     renderHub(root, buildCatalog(FIXTURE), '');
     const pills = () => Array.from(root.querySelectorAll('.pills button')).map((b) => [b.textContent, b.getAttribute('aria-pressed')]);
@@ -338,7 +338,7 @@ describe('tuile et GIF au survol', () => {
 
   it('le GIF n’est pas dans le HTML ; il se charge au survol, un seul à la fois, et s’arrête à la sortie', async () => {
     mountDom();
-    const { folderTile, stopGif } = await import('../src/ui/collections.js');
+    const { folderTile, stopGif } = await import('../src/ui/collections');
     const host = document.getElementById('host')!;
     host.innerHTML = folderTile(folder) + folderTile(other);
     expect(host.querySelector('img[src$="n.gif"]')).toBeNull(); // seule l’adresse est notée (data-gif) : rien n’est chargé avant le survol
@@ -373,7 +373,7 @@ describe('tuile et GIF au survol', () => {
     vi.resetModules();
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: /reduce/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
     mountDom();
-    const { folderTile } = await import('../src/ui/collections.js');
+    const { folderTile } = await import('../src/ui/collections');
     const host = document.getElementById('host')!;
     host.innerHTML = folderTile(folder);
     host.querySelector('.ct')!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
@@ -385,7 +385,7 @@ describe('tuile et GIF au survol', () => {
     vi.resetModules();
     window.history.replaceState(null, '', '/?still');
     mountDom();
-    const { folderTile } = await import('../src/ui/collections.js');
+    const { folderTile } = await import('../src/ui/collections');
     const host = document.getElementById('host')!;
     host.innerHTML = folderTile(folder);
     host.querySelector('.ct')!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
@@ -396,7 +396,7 @@ describe('tuile et GIF au survol', () => {
   it('image cassée sans repli TMDB : dégradé et nom', async () => {
     vi.resetModules();
     mountDom();
-    const { folderTile } = await import('../src/ui/collections.js');
+    const { folderTile } = await import('../src/ui/collections');
     const host = document.getElementById('host')!;
     host.innerHTML = folderTile({ ...other, gif: undefined });
     const img = host.querySelector('.ct-img') as HTMLImageElement;

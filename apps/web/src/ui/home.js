@@ -27,7 +27,7 @@ import { renderLater, renderLibrary } from './library';
 import { keepRowState } from './rows';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { creditsLinkHTML } from './credits';
-import { renderFeatured, renderHomeCollections } from './collections.js';
+import { renderFeatured, renderHomeCollections } from './collections';
 import { renderServices } from './services';
 import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav';
 import { socialAvailable } from './socialButton';
@@ -360,7 +360,7 @@ export function renderHome() {
   renderAI();
   if (!state.data.kids) renderFeatured();
   renderLive();
-  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial.js').then((m) => m.mountHomeEditorial(), () => {}); void import('./homeScenes').then((m) => m.mountHomeScenes(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
+  if (!state.data.kids) { renderFollowRow(); renderTvRows(); void import('./cloud-promo').then((m) => m.renderCloudPromo(), () => {}); void import('./homeEditorial').then((m) => m.mountHomeEditorial(), () => {}); void import('./homeScenes').then((m) => m.mountHomeScenes(), () => {}); void import('./recapCard.js').then((m) => m.mountRecapCard(), () => {}); void import('./homeCustom').then((m) => m.mountHomeCustom({ rerender: renderHome, onScreen: homeOnScreen }), () => {}); if (channelsOn()) mountChan(); }
   observeTiles(app);
   setupPreviews();
   if (!state.data.kids) { mountRail(); mountHomeSocial(); syncContinueSocial(true); watchHeroSocial(() => (state.data && state.data.heroes) || []); } // social : rail d'amis et ligne du héros

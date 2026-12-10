@@ -193,7 +193,7 @@ describe('invitation ouverte par un compte connecté', () => {
   it.each(['ready', 'local'] as const)('la route d’invitation mène au formulaire invité (statut %s), sans écran de connexion', async (status) => {
     const { auth } = await import('../src/data/auth');
     const { parseRoute } = await import('../src/ui/router.js');
-    const { showPartyJoin } = await import('../src/ui/partyjoin.js');
+    const { showPartyJoin } = await import('../src/ui/partyjoin');
     const before = { status: auth.status, profile: auth.profile };
     auth.status = status;
     auth.profile = status === 'ready' ? ({ id: 'p1', name: 'Greg', isKid: false } as any) : null;
@@ -201,7 +201,7 @@ describe('invitation ouverte par un compte connecté', () => {
       location.hash = '#/party/join/r1?t=abcdefgh12';
       const r = parseRoute();
       expect(r).toEqual({ kind: 'partyjoin', id: 'r1', token: 'abcdefgh12' });
-      showPartyJoin(r!.kind === 'partyjoin' ? r!.id : '', r!.kind === 'partyjoin' ? r!.token : '');
+      showPartyJoin(r!.kind === 'partyjoin' ? r!.id ?? '' : '', r!.kind === 'partyjoin' ? r!.token ?? '' : '');
       const form = detail().querySelector('[data-pj-form]') as HTMLFormElement;
       expect(form.hidden).toBe(false);
       expect(form.querySelector('input[name="name"]')).not.toBeNull();

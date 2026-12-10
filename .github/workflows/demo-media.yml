@@ -65,6 +65,10 @@ jobs:
             url: https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_1080p_h264.mov.zip
             sha256: 402d6625f614631627d518b931865c9c4aefbbf3b75ed0494672e77ff510666d
             zip: true
+            # download.blender.org refuse /peach/ aux machines de GitHub Actions (403) : même film (2008, 596 s, 1080p)
+            # sur sa fiche Internet Archive, vérifié par l'empreinte sha1 que la fiche annonce.
+            alt_url: https://archive.org/download/big_buck_bunny_1080p_stereo/big_buck_bunny_1080p_stereo.mp4
+            alt_sha1: 6ab20290bbfb467498aeee8e7f5b59775675c0bb
             seconds: 596
           - name: cosmos-laundromat
             url: https://archive.org/download/CosmosLaundromatFirstCycle/Cosmos%20Laundromat%20-%20First%20Cycle%20(1080p).mp4
@@ -83,6 +87,8 @@ jobs:
       URL: ${{ matrix.url }}
       SHA256: ${{ matrix.sha256 }}
       ZIP: ${{ matrix.zip }}
+      ALT_URL: ${{ matrix.alt_url }}
+      ALT_SHA1: ${{ matrix.alt_sha1 }}
       SECONDS_EXPECTED: ${{ matrix.seconds }}
       SUBS_URL: ${{ matrix.subs_url }}
       SUBS_EMBEDDED: ${{ matrix.subs_embedded }}
@@ -107,8 +113,19 @@ jobs:
       - name: Téléchargement de la source
         if: steps.done.outputs.skip != 'true'
         run: |
-          curl -fL --retry 5 --retry-delay 10 --retry-all-errors -o source.bin "$URL"
-          if [ -n "$SHA256" ]; then echo "$SHA256  source.bin" | sha256sum -c; fi
+          # Adresse officielle d'abord ; si elle refuse et qu'une adresse de secours existe, on prend celle-ci (fichier
+          # vidéo direct, jamais un zip), toujours avec vérification d'empreinte.
+          if curl -fL --retry 3 --retry-delay 10 --retry-all-errors -o source.bin "$URL"; then
+            if [ -n "$SHA256" ]; then echo "$SHA256  source.bin" | sha256sum -c; fi
+          elif [ -n "$ALT_URL" ]; then
+            echo "Adresse officielle refusée, secours : $ALT_URL"
+            rm -f source.bin
+            curl -fL --retry 5 --retry-delay 10 --retry-all-errors -o source.bin "$ALT_URL"
+            echo "$ALT_SHA1  source.bin" | sha1sum -c
+            ZIP=false
+          else
+            exit 1
+          fi
           if [ "$ZIP" = "true" ]; then
             mkdir unzipped && unzip -q source.bin -d unzipped
             video="$(find unzipped -type f \( -iname '*.mov' -o -iname '*.mp4' -o -iname '*.mkv' \) | head -n 1)"

@@ -3,10 +3,10 @@
  * Collections inspirées de Focale (MIT) et Kaptain. Le JSON (~900 Ko) est chargé à la demande. */
 import { isKidProfile } from '../data/auth';
 import {
-  CREDIT, FOR_YOU_ID, SERVICES_CATEGORY, featuredFolders, folderById, loadCatalog, rotatingRows, searchCatalog, serviceFolders, serviceSlug,
+  type Catalog, CREDIT, FOR_YOU_ID, SERVICES_CATEGORY, featuredFolders, folderById, loadCatalog, rotatingRows, searchCatalog, serviceFolders, serviceSlug,
 } from '../data/collections/catalog';
-import { folderBackdrop, newCtx, resolveUntil, usableSources } from '../data/collections/engine';
-import { featuredCollections, generatedFolder, rememberFeaturedCollections } from '../data/featured';
+import { type Folder, folderBackdrop, type Media, newCtx, type ResolveCtx, resolveUntil, type SortKey, usableSources } from '../data/collections/engine';
+import { featuredCollections, generatedFolder, type GenTile, rememberFeaturedCollections } from '../data/featured';
 import { filterAvailable } from './avail';
 import { register, toItem } from './catalog';
 import { REDUCE, STILL } from './constants.js';
@@ -22,19 +22,30 @@ import { t as tr, intlLocale } from '../i18n';
 
 const GIF_DELAY_MS = 150;
 const HUB_PREVIEW = 12; // tuiles par catégorie dans la vue « Toutes »
+const root = detailEl as HTMLElement;
+/** Filtres du hub : catégorie choisie et recherche. */
+interface HubState { category: string; query: string }
+/** Grille d'un dossier : hôte, dossier, tri, type de titre, clé de mémoire du défilement, compteur. */
+export interface FolderGridOpts {
+  host: HTMLElement;
+  folder: Folder;
+  sort: string;
+  media: string;
+  key?: string;
+  onCount?: (n: number, done: boolean, total: number) => void;
+}
+type GlobalOff = Window & { [GLOBAL_KEY]?: () => void };
 
 // ---------- Tuiles ----------
 
 /** Adresse d'un dossier : « Pour vous » ouvre nos recommandations. */
-const folderHref = (f) => (f.id === FOR_YOU_ID ? '#/browse/ai' : '#/collection/' + f.id);
+const folderHref = (f: Folder) => (f.id === FOR_YOU_ID ? '#/browse/ai' : '#/collection/' + f.id);
 
 /**
  * Tuile paysage 16:9 : image de couverture, logo en surimpression (sinon le nom). Le GIF n'est PAS dans le HTML : il
  * n'est créé qu'au survol ou au focus (une seule tuile à la fois), jamais avec prefers-reduced-motion ni ?still.
- * @param {object} f dossier
- * @param {{size?: 'm'|'l'|'xl', href?: string}} [o]
  */
-export function folderTile(f, o) {
+export function folderTile(f: Folder, o?: { size?: 'm' | 'l' | 'xl'; href?: string }) {
   o = o || {};
   const pal = palette(f.title);
   const size = o.size || 'm';
@@ -52,8 +63,8 @@ export function folderTile(f, o) {
 
 // ---------- GIF au survol / focus ----------
 
-let gifTimer = null;
-let gifTile = null;
+let gifTimer: ReturnType<typeof setTimeout> | null = null;
+let gifTile: HTMLElement | null = null;
 
 export function stopGif() {
   if (gifTimer) clearTimeout(gifTimer);
@@ -66,7 +77,7 @@ export function stopGif() {
 }
 
 /** Charge et joue le GIF de la tuile ; remplace celui d'une autre tuile. */
-function startGif(tile) {
+function startGif(tile: HTMLElement) {
   if (REDUCE || STILL || !tile || !tile.dataset.gif) return;
   if (gifTile === tile) return;
   stopGif();
@@ -77,28 +88,29 @@ function startGif(tile) {
   img.decoding = 'async';
   img.referrerPolicy = 'no-referrer';
   img.addEventListener('load', () => { img.classList.add('is-on'); tile.classList.add('is-playing'); });
-  img.src = tile.dataset.gif;
+  img.src = tile.dataset.gif as string;
   const media = tile.querySelector('.ct-media');
   const shade = media && media.querySelector('.ct-shade');
   if (media) media.insertBefore(img, shade || null);
 }
 
-function scheduleGif(tile) {
+function scheduleGif(tile: HTMLElement) {
   if (REDUCE || STILL || gifTile === tile) return;
   if (gifTimer) clearTimeout(gifTimer);
   gifTimer = setTimeout(() => { gifTimer = null; startGif(tile); }, GIF_DELAY_MS);
 }
 
-const tileOf = (n) => (n instanceof Element ? n.closest('.ct[data-gif]') : null);
+const tileOf = (n: EventTarget | null) => (n instanceof Element ? n.closest<HTMLElement>('.ct[data-gif]') : null);
 
 /** Écouteurs globaux (un seul jeu : un rechargement de module remplace le précédent). */
 const GLOBAL_KEY = '__ltCollectionsOff';
-function listen(target, type, fn, opts) {
+function listen(...[target, type, fn, opts]: [target: EventTarget, type: string, fn: (e: Event) => void, opts?: AddEventListenerOptions | boolean]) {
   target.addEventListener(type, fn, opts);
   return () => target.removeEventListener(type, fn, opts);
 }
-if (typeof window[GLOBAL_KEY] === 'function') window[GLOBAL_KEY]();
-const offs = [];
+const gw = window as GlobalOff;
+if (typeof gw[GLOBAL_KEY] === 'function') gw[GLOBAL_KEY]();
+const offs: Array<() => void> = [];
 
 offs.push(listen(document, 'mouseover', (e) => {
   const t = tileOf(e.target);
@@ -107,7 +119,7 @@ offs.push(listen(document, 'mouseover', (e) => {
 offs.push(listen(document, 'mouseout', (e) => {
   const t = tileOf(e.target);
   if (!t) return;
-  const to = e.relatedTarget;
+  const to = (e as MouseEvent).relatedTarget;
   if (to instanceof Node && t.contains(to)) return;
   stopGif();
 }));
@@ -123,11 +135,11 @@ offs.push(listen(window, 'scroll', () => { if (gifTile) stopGif(); }, { passive:
 
 // ---------- Images cassées ----------
 
-let catalogRef = null;
+let catalogRef: Catalog | null = null;
 
 /** Couverture cassée : fond TMDB d'un titre du dossier, sinon dégradé et nom. */
-async function coverFallback(img) {
-  const tile = img.closest('.ct');
+async function coverFallback(img: HTMLImageElement) {
+  const tile = img.closest<HTMLElement>('.ct');
   if (!tile) return;
   const media = tile.querySelector('.ct-media');
   const giveUp = () => { img.remove(); tile.classList.add('no-img'); };
@@ -145,7 +157,8 @@ async function coverFallback(img) {
     if (shade) shade.after(logo); else media.append(logo);
     tile.classList.add('has-logo');
   }
-  const folder = catalogRef && (catalogRef.byId.get(tile.dataset.folder) || catalogRef.art.get(tile.dataset.folder));
+  const fid = tile.dataset.folder as string;
+  const folder = catalogRef && (catalogRef.byId.get(fid) || catalogRef.art.get(fid));
   if (!folder || !media) { giveUp(); return; }
   const url = await folderBackdrop(folder);
   if (url && tile.isConnected) img.src = url;
@@ -160,7 +173,7 @@ offs.push(listen(document, 'error', (e) => {
   else if (img.classList.contains('ct-gif')) img.remove();
   else if (img.classList.contains('gt-img')) img.remove(); // tuile générée : le dégradé palette reste
 }, true));
-window[GLOBAL_KEY] = () => { offs.forEach((off) => off()); stopGif(); };
+gw[GLOBAL_KEY] = () => { offs.forEach((off) => off()); stopGif(); };
 
 // ---------- Hub #/collections ----------
 
@@ -168,7 +181,7 @@ window[GLOBAL_KEY] = () => { offs.forEach((off) => off()); stopGif(); };
  * Corps du hub : une section par catégorie (aperçu de HUB_PREVIEW tuiles en vue « Toutes »), ou la grille complète d'une
  * catégorie ou des résultats de recherche. Pur : prend le catalogue et l'état, rend du HTML.
  */
-function hubBodyHTML(cat, st) {
+function hubBodyHTML(cat: Catalog, st: HubState) {
   const q = (st.query || '').trim();
   const groups = searchCatalog(cat, { category: st.category, query: q });
   const count = groups.reduce((n, g) => n + g.folders.length, 0);
@@ -187,86 +200,84 @@ function hubBodyHTML(cat, st) {
   return '<p class="sr-only" role="status" aria-live="polite">' + count + (count > 1 ? ' collections' : ' collection') + '</p>' + sections;
 }
 
-function hubPillsHTML(cat, category) {
-  const pill = (id, label) => '<button type="button" class="pill" data-hubcat="' + esc(id) + '" aria-pressed="' + String(category === id) + '">' + esc(label) + '</button>';
+function hubPillsHTML(cat: Catalog, category: string) {
+  const pill = (id: string, label: string) => '<button type="button" class="pill" data-hubcat="' + esc(id) + '" aria-pressed="' + String(category === id) + '">' + esc(label) + '</button>';
   return pill('all', tr('Toutes')) + cat.categories.map((c) => pill(c.id, c.title)).join('');
 }
 
 /** Rend le hub dans `root` (pastilles, recherche instantanée sauf `withSearch` faux, grilles) et branche ses événements. */
-export function renderHub(root, cat, initial, withSearch = true) {
-  const st = { category: initial && cat.categories.some((c) => c.id === initial) ? initial : 'all', query: '' };
-  root.innerHTML =
+export function renderHub(root: Element | null, cat: Catalog, initial?: string, withSearch = true) {
+  const st: HubState = { category: initial && cat.categories.some((c) => c.id === initial) ? initial : 'all', query: '' };
+  const box = root as Element;
+  box.innerHTML = // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
     '<div class="ct-tools">' + (withSearch ? '<label class="ct-search"><span class="sr-only">' + tr('Rechercher une collection') + '</span>' +
     '<input type="search" id="hub-q" placeholder="' + tr('Rechercher une collection, un studio, un acteur…') + '" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>' : '') +
     '<div class="pills ct-pills" role="group" aria-label="' + tr('Catégories de collections') + '" data-nav id="hub-pills"></div></div>' +
     '<div id="hub-body"></div>' +
     '<p class="ct-credit">' + esc(CREDIT) + tr('. Données : TMDb.') + '</p>';
-  const pills = root.querySelector('#hub-pills');
-  const body = root.querySelector('#hub-body');
-  const input = root.querySelector('#hub-q');
+  const pills = box.querySelector('#hub-pills') as HTMLElement;
+  const body = box.querySelector('#hub-body') as HTMLElement;
+  const input = box.querySelector<HTMLInputElement>('#hub-q');
   const paint = () => {
-    pills.innerHTML = hubPillsHTML(cat, st.category);
-    body.innerHTML = hubBodyHTML(cat, st);
+    pills.innerHTML = hubPillsHTML(cat, st.category); // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
+    body.innerHTML = hubBodyHTML(cat, st); // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
   };
-  const select = (id) => {
+  const select = (id: string) => {
     st.category = id;
     paint();
     const cur = pills.querySelector('[aria-pressed="true"]');
     if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
   };
-  root.addEventListener('click', (e) => {
-    const b = e.target instanceof Element ? e.target.closest('[data-hubcat]') : null;
+  box.addEventListener('click', (e) => {
+    const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-hubcat]') : null;
     if (!b) return;
     e.preventDefault();
-    select(b.dataset.hubcat);
+    select(b.dataset.hubcat as string);
     if (b.classList.contains('ct-more')) window.scrollTo(0, 0);
-    else { const again = pills.querySelector('[data-hubcat="' + b.dataset.hubcat + '"]'); if (again) again.focus({ preventScroll: true }); }
+    else { const again = pills.querySelector<HTMLElement>('[data-hubcat="' + b.dataset.hubcat + '"]'); if (again) again.focus({ preventScroll: true }); }
   });
-  if (input) input.addEventListener('input', () => { st.query = input.value; body.innerHTML = hubBodyHTML(cat, st); });
+  if (input) input.addEventListener('input', () => { st.query = input.value; body.innerHTML = hubBodyHTML(cat, st); }); // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
   paint();
   return st;
 }
 
-export async function showCollections(initialCat) {
+export async function showCollections(initialCat?: string) {
   teardownFiche();
   const token = state.token;
   state.kind = 'collections';
   document.title = tr('Collections · Laststream');
-  detailEl.innerHTML = topBar(false) + '<article class="svc-page ct-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head svc-head-plain"><span class="sk sk-title"></span></header></article>';
-  let cat;
+  root.innerHTML = topBar(false) + '<article class="svc-page ct-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head svc-head-plain"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
+  let cat: Catalog;
   try { cat = await loadCatalog(); } catch (_) {
-    if (token === state.token) detailEl.innerHTML = svcError(tr('Les collections n’ont pas pu être chargées.'));
+    if (token === state.token) root.innerHTML = svcError(tr('Les collections n’ont pas pu être chargées.')); // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
     return;
   }
   if (token !== state.token) return;
   catalogRef = cat;
-  detailEl.innerHTML = topBar(false) +
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
     '<article class="svc-page ct-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
     '<p class="svc-eyebrow">' + tr('Parcourir') + '</p><h1 class="svc-title" id="svc-title" tabindex="-1">' + tr('Collections') + '</h1></div></header>' +
     '<div class="ct-hub" id="ct-hub"></div></article>';
-  renderHub(detailEl.querySelector('#ct-hub'), cat, initialCat);
-  const h1 = detailEl.querySelector('#svc-title');
+  renderHub(root.querySelector('#ct-hub') as HTMLElement, cat, initialCat);
+  const h1 = root.querySelector<HTMLElement>('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
 }
 
 // ---------- Grille de titres d'un dossier (page dossier et Découvrir) ----------
 
-export const SORTS = [['default', tr('Sélection')], ['popularity', tr('Popularité')], ['rating', tr('Note')], ['recent', tr('Récents')]];
+export const SORTS: Array<[string, string]> = [['default', tr('Sélection')], ['popularity', tr('Popularité')], ['rating', tr('Note')], ['recent', tr('Récents')]];
 
-export function pillsHTML(attr, items, current, label) {
+export function pillsHTML(...[attr, items, current, label]: [attr: string, items: ReadonlyArray<ReadonlyArray<string>>, current: string, label: string]) {
   return '<div class="pills" role="group" aria-label="' + esc(label) + '" data-nav>' +
     items.map(([v, l]) => '<button type="button" class="pill" data-' + attr + '="' + esc(v) + '" aria-pressed="' + String(v === current) + '">' + esc(l) + '</button>').join('') + '</div>';
 }
 
-/**
- * Grille infinie des titres d'un dossier (fusion des sources, dédoublonnage et filtres de l'accueil dans le moteur).
- * @param {{host: HTMLElement, folder: object, sort: string, media: string, key?: string, onCount?: (n:number, done:boolean, total:number)=>void}} o
- */
-let gridCtx = null;
-export function startFolderGrid(o) {
+let gridCtx: ResolveCtx | null = null;
+/** Grille infinie des titres d'un dossier (fusion des sources, dédoublonnage et filtres de l'accueil dans le moteur). */
+export function startFolderGrid(o: FolderGridOpts) {
   const token = state.token;
   if (gridCtx) gridCtx.cancelled = true; // la grille précédente abandonne ses requêtes en vol
-  const ctx = newCtx({ sort: o.sort, media: o.media });
+  const ctx = newCtx({ sort: o.sort as SortKey, media: o.media as Media | 'all' });
   gridCtx = ctx;
   let loaded = 0;
   o.host.innerHTML = '';
@@ -275,7 +286,7 @@ export function startFolderGrid(o) {
     key: o.key || null,
     restore: !!o.key && state.restoreY != null,
     load: async (page) => {
-      o.host.querySelectorAll('[data-tile]').forEach((el) => ctx.seen.add(el.dataset.tile));
+      o.host.querySelectorAll<HTMLElement>('[data-tile]').forEach((el) => ctx.seen.add(el.dataset.tile as string));
       const res = await resolveUntil(o.folder, page, ctx);
       if (token !== state.token || ctx.cancelled) return { html: '', done: true };
       const items = await filterAvailable(res.items.map((r) => register(toItem(r, r.media_type))));
@@ -287,7 +298,7 @@ export function startFolderGrid(o) {
   });
   list.ready.then(() => {
     if (token === state.token && !o.host.querySelector('[data-tile]')) {
-      o.host.insertAdjacentHTML('beforeend', '<p class="row-msg" role="status">' + tr('Rien à voir ici pour le moment.') + '</p>');
+      o.host.insertAdjacentHTML('beforeend', '<p class="row-msg" role="status">' + tr('Rien à voir ici pour le moment.') + '</p>'); // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
     }
   });
   return list;
@@ -295,16 +306,16 @@ export function startFolderGrid(o) {
 
 // ---------- Page d'un dossier #/collection/{id} ----------
 
-const nTitres = (n) => n.toLocaleString(intlLocale()) + (n > 1 ? ' titres' : ' titre');
+const nTitres = (n: number) => n.toLocaleString(intlLocale()) + (n > 1 ? ' titres' : ' titre');
 
-export async function showCollection(id) {
+export async function showCollection(id: string) {
   teardownFiche();
   const token = state.token;
   state.kind = 'collection';
-  detailEl.innerHTML = topBar(false) + '<article class="svc-page ct-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head svc-head-plain"><span class="sk sk-title"></span></header></article>';
-  let cat;
+  root.innerHTML = topBar(false) + '<article class="svc-page ct-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head svc-head-plain"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
+  let cat: Catalog;
   try { cat = await loadCatalog(); } catch (_) {
-    if (token === state.token) detailEl.innerHTML = svcError(tr('Les collections n’ont pas pu être chargées.'));
+    if (token === state.token) root.innerHTML = svcError(tr('Les collections n’ont pas pu être chargées.')); // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
     return;
   }
   if (token !== state.token) return;
@@ -316,7 +327,7 @@ export async function showCollection(id) {
     try { folder = await generatedFolder(id); } catch (_) { folder = null; }
     if (token !== state.token) return;
   }
-  if (!folder) { detailEl.innerHTML = svcError(tr('Collection introuvable.')); return; }
+  if (!folder) { root.innerHTML = svcError(tr('Collection introuvable.')); return; } // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
   const category = generated ? null : cat.catOf.get(id);
   const slug = serviceSlug(folder);
   const hasMovie = usableSources(folder, 'movie').length > 0;
@@ -324,7 +335,7 @@ export async function showCollection(id) {
   document.title = tr('{title} · Laststream', { title: folder.title });
   const bg = folder.hero || folder.cover || '';
   const hist = { sort: 'default', media: 'all' };
-  detailEl.innerHTML = topBar(false) +
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
     '<article class="svc-page ct-page" aria-labelledby="svc-title">' +
     '<header class="cf-head' + (bg ? '' : ' no-bg') + '" style="--c1:' + palette(folder.title).c1 + ';--c2:' + palette(folder.title).c2 + '">' +
     (bg ? '<img class="cf-bg" src="' + esc(bg) + '" alt="" decoding="async" referrerpolicy="no-referrer">' : '') +
@@ -339,35 +350,36 @@ export async function showCollection(id) {
     '</div></header>' +
     '<div class="cf-tools" id="cf-tools"></div>' +
     '<div class="lib-grid" id="cf-grid" data-nav></div></article>';
-  const head = detailEl.querySelector('.cf-head');
-  const bgImg = detailEl.querySelector('.cf-bg');
+  const head = root.querySelector('.cf-head') as HTMLElement;
+  const bgImg = root.querySelector('.cf-bg');
   if (bgImg) bgImg.addEventListener('error', () => { bgImg.remove(); head.classList.add('no-bg'); }, { once: true });
-  const logo = detailEl.querySelector('.cf-logo');
-  if (logo) logo.addEventListener('error', () => { logo.remove(); detailEl.querySelector('#svc-title').classList.remove('sr-only'); }, { once: true });
-  const h1 = detailEl.querySelector('#svc-title');
+  const logo = root.querySelector('.cf-logo');
+  if (logo) logo.addEventListener('error', () => { logo.remove(); (root.querySelector('#svc-title') as HTMLElement).classList.remove('sr-only'); }, { once: true });
+  const h1 = root.querySelector<HTMLElement>('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
-  const tools = detailEl.querySelector('#cf-tools');
-  const grid = detailEl.querySelector('#cf-grid');
-  const count = detailEl.querySelector('#cf-count');
+  const tools = root.querySelector('#cf-tools') as HTMLElement;
+  const grid = root.querySelector('#cf-grid') as HTMLElement;
+  const count = root.querySelector('#cf-count') as HTMLElement;
+  const shown = folder;
   const paintTools = () => {
-    tools.innerHTML = (hasMovie && hasTv ? pillsHTML('cfmedia', [['all', tr('Tout')], ['movie', tr('Films')], ['tv', tr('Séries')]], hist.media, tr('Type de titre')) : '') +
+    tools.innerHTML = (hasMovie && hasTv ? pillsHTML('cfmedia', [['all', tr('Tout')], ['movie', tr('Films')], ['tv', tr('Séries')]], hist.media, tr('Type de titre')) : '') + // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
       pillsHTML('cfsort', SORTS, hist.sort, tr('Trier par'));
   };
   const run = () => {
     count.textContent = '';
     startFolderGrid({
-      host: grid, folder, sort: hist.sort, media: hist.media, key: location.hash + '|' + hist.sort + '|' + hist.media,
+      host: grid, folder: shown, sort: hist.sort, media: hist.media, key: location.hash + '|' + hist.sort + '|' + hist.media,
       onCount: (n, done, total) => { count.textContent = done ? nTitres(n) : (total > n ? tr('Environ {total}', { total: nTitres(total) }) : tr('{n} et plus', { n: nTitres(n) })); },
     });
   };
   tools.addEventListener('click', (e) => {
-    const b = e.target instanceof Element ? e.target.closest('[data-cfsort],[data-cfmedia]') : null;
+    const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-cfsort],[data-cfmedia]') : null;
     if (!b) return;
     e.preventDefault();
     if (b.dataset.cfsort) hist.sort = b.dataset.cfsort;
-    else hist.media = b.dataset.cfmedia;
+    else hist.media = b.dataset.cfmedia as string;
     paintTools();
-    const again = tools.querySelector('[aria-pressed="true"][data-' + (b.dataset.cfsort ? 'cfsort' : 'cfmedia') + ']');
+    const again = tools.querySelector<HTMLElement>('[aria-pressed="true"][data-' + (b.dataset.cfsort ? 'cfsort' : 'cfmedia') + ']');
     if (again) again.focus({ preventScroll: true });
     run();
   });
@@ -377,24 +389,23 @@ export async function showCollection(id) {
 
 // ---------- Accueil ----------
 
-const rowSection = (id, title, inner, link) =>
+const rowSection = (...[id, title, inner, link]: [id: string, title: string, inner: string, link?: string]) =>
   '<section class="row-section" id="' + id + '" aria-labelledby="h-' + id + '"><h2 class="row-title" id="h-' + id + '">' + esc(title) + (link || '') + '</h2>' + inner + '</section>';
-const rowLink = (href, label) => ' <a class="row-link" href="' + esc(href) + '" data-go>' + esc(label) + '</a>';
+const rowLink = (href: string, label: string) => ' <a class="row-link" href="' + esc(href) + '" data-go>' + esc(label) + '</a>';
 
-const GEN_KICKER = { cast: tr('Acteur'), crew: tr('Réalisateur'), keyword: tr('Thème'), classic: tr('Classique'), decade: tr('Décennie') };
-const genImg = (cls, url) => '<img class="gt-img ' + cls + '" src="' + esc(url) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
+const GEN_KICKER: Record<string, string> = { cast: tr('Acteur'), crew: tr('Réalisateur'), keyword: tr('Thème'), classic: tr('Classique'), decade: tr('Décennie') };
+const genImg = (cls: string, url: string) => '<img class="gt-img ' + cls + '" src="' + esc(url) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
 
 /**
  * Tuile large d'une collection générée (TMDB) : personne = fond flouté + portrait détouré à droite ; thème, classique,
  * décennie = mosaïque de fonds. Le dégradé palette reste visible si une image casse (gt-img retiré sur erreur).
- * @param {{id: string, kind: string, title: string, kicker?: string, portrait?: string, backdrops?: string[], subtitle?: string}} t
  */
-export function genTile(t) {
+export function genTile(t: Pick<GenTile, 'id' | 'title' | 'portrait' | 'subtitle'> & { kind: string; kicker?: string; backdrops?: string[] }) {
   const pal = palette(t.title);
   const kind = GEN_KICKER[t.kind] ? t.kind : 'keyword';
   const kicker = t.kicker || GEN_KICKER[kind];
   const bds = (t.backdrops || []).filter(Boolean).slice(0, 3);
-  let art;
+  let art: string;
   if (kind === 'cast' || kind === 'crew') {
     art = (bds[0] ? genImg('gt-bg', bds[0]) : '') + (t.portrait ? genImg('gt-portrait', t.portrait) : '');
   } else {
@@ -426,14 +437,14 @@ export async function renderFeatured(now = new Date()) {
     }
     const slot = document.getElementById('feat-slot');
     if (!slot || !tiles.length || state.status !== 'ready') return false;
-    slot.innerHTML = rowSection('vedette', tr('En vedette'), '<div class="row ct-row ct-row-xl" data-nav>' + tiles.join('') + '</div>');
+    slot.innerHTML = rowSection('vedette', tr('En vedette'), '<div class="row ct-row ct-row-xl" data-nav>' + tiles.join('') + '</div>'); // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
     if (picks.length) rememberFeaturedCollections(picks, now);
     return true;
   } catch (_) { return false; }
 }
 
 /** Services de streaming (22 tuiles) puis rangées de collections du jour. Faux si le catalogue est indisponible : l'ancienne rangée prend le relais. */
-export async function renderHomeCollections(now) {
+export async function renderHomeCollections(now?: Date) {
   if (isKidProfile()) return false;
   try {
     const cat = await loadCatalog();
@@ -443,13 +454,13 @@ export async function renderHomeCollections(now) {
     const svcs = serviceFolders(cat);
     if (svcs.length) {
       const all = '<a class="ct ct-m ct-all" href="#/collections" data-go aria-label="' + tr('Toutes les collections') + '"><span class="ct-media"><span class="ct-all-in">' + tr('<b>Toutes les collections</b>') + '<i aria-hidden="true">→</i></span></span></a>';
-      svcSlot.innerHTML = rowSection('services', tr('Services de streaming'),
+      svcSlot.innerHTML = rowSection('services', tr('Services de streaming'), // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
         '<div class="row ct-row" data-nav>' + svcs.map((f) => folderTile(f)).join('') + all + '</div>',
         rowLink('#/collections/' + SERVICES_CATEGORY, tr('Tout voir')) + rowLink('#/services', tr('Nouveautés par service')));
     }
     const colSlot = document.getElementById('col-slot');
     if (colSlot) {
-      colSlot.innerHTML = rotatingRows(cat, now).map((r) => rowSection('col-' + r.category.id, r.category.title,
+      colSlot.innerHTML = rotatingRows(cat, now).map((r) => rowSection('col-' + r.category.id, r.category.title, // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
         '<div class="row ct-row" data-nav>' + r.folders.map((f) => folderTile(f)).join('') + '</div>',
         rowLink('#/collections/' + r.category.id, tr('Tout voir')))).join('');
     }

@@ -23,7 +23,7 @@ beforeAll(async () => {
   reloadSettings();
   sections = await import('../src/ui/admin/sections');
   shell = await import('../src/ui/admin/shell');
-  adm = await import('../src/ui/admin.js');
+  adm = await import('../src/ui/admin');
   api = await import('../src/data/adminApi');
   ({ auth } = await import('../src/data/auth'));
 });
