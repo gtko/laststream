@@ -8,9 +8,9 @@ import { contextVector, cosine, type RecoContext, type Vec } from './taste-core.
  */
 
 /** Part des places réservée à l'exploration. */
-export const EXPLORE_RATE = 0.15;
+const EXPLORE_RATE = 0.15;
 /** Signaux à partir desquels le goût pèse à plein. */
-export const FULL_CONFIDENCE_SIGNALS = 30;
+const FULL_CONFIDENCE_SIGNALS = 30;
 /** Pénalité par affichage ignoré, et plafond. */
 const FATIGUE_STEP = 0.08;
 const FATIGUE_MAX = 0.4;
@@ -43,7 +43,7 @@ export interface RankSignals {
 }
 
 /** Raison d'une proposition : trait de goût qui a le plus compté, profils proches, popularité, ou exploration. */
-export type RankWhy = { kind: 'feature'; key: string } | { kind: 'cf' } | { kind: 'popular' } | { kind: 'explore' } | null;
+type RankWhy = { kind: 'feature'; key: string } | { kind: 'cf' } | { kind: 'popular' } | { kind: 'explore' } | null;
 
 export interface Ranked {
   item: string;

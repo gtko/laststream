@@ -75,7 +75,7 @@ const KIND_WEIGHT: Record<RecoKind, number> = {
 };
 
 /** Sous ce ratio regardé, un arrêt est un abandon (signal négatif). */
-export const ABANDON_RATIO = 0.15;
+const ABANDON_RATIO = 0.15;
 
 /** Poids d'un signal ; `value` = part regardée (0 à 1) pour `stop`. */
 export function signalWeight(kind: RecoKind, value: number | null): number {
