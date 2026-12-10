@@ -7,7 +7,7 @@ import { getState } from '../data/socialStore';
 import { homeProgress } from '../data/socialV3Api';
 import { userStore } from '../data/userStore';
 import { NOBODY_ELSE, friendAhead, friendName } from '../data/homeSocial';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 
 const TTL_MS = 5 * 60_000;
 const RETRY_MS = 60_000;

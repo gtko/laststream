@@ -7,7 +7,7 @@ import {
 } from '../data/collections/catalog';
 import { folderBackdrop, newCtx, resolveUntil, usableSources } from '../data/collections/engine';
 import { featuredCollections, generatedFolder, rememberFeaturedCollections } from '../data/featured';
-import { filterAvailable } from './avail.js';
+import { filterAvailable } from './avail';
 import { register, toItem } from './catalog.js';
 import { REDUCE, STILL } from './constants.js';
 import { detailEl } from './dom.js';
@@ -16,7 +16,7 @@ import { svcError, topBar } from './fragments.js';
 import { infiniteList } from './infinite.js';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
-import { palette } from './typo.js';
+import { palette } from './typo';
 import { esc } from './util.js';
 import { t as tr, intlLocale } from '../i18n';
 

@@ -330,7 +330,7 @@ describe('disponibilité d’un film', () => {
 
 describe('affiche typographique', () => {
   it('donne une palette stable, sombre et propre à chaque titre', async () => {
-    const { palette, titleSize, hashTitle } = await import('../src/ui/typo.js');
+    const { palette, titleSize, hashTitle } = await import('../src/ui/typo');
     expect(palette('Sabaya')).toEqual(palette('Sabaya'));
     expect(hashTitle('Sabaya')).not.toBe(hashTitle('Positano'));
     const hues = new Set(['Sabaya', 'Positano', 'Riverrun', 'Memento', 'Gone Girl', 'Loki'].map((t) => palette(t).hue));
@@ -340,7 +340,7 @@ describe('affiche typographique', () => {
     expect(titleSize('Loki')).toBeGreaterThan(titleSize('Don’t Forget Me Tomorrow Because'));
   });
   it('génère le titre, un monogramme, l’année et le genre', async () => {
-    const { fallbackHTML } = await import('../src/ui/typo.js');
+    const { fallbackHTML } = await import('../src/ui/typo');
     const html = fallbackHTML({ name: 'Star Trek <Discovery>', year: '2017', genre: 'Science-fiction', type: 'tv' });
     expect(html).toContain('Star Trek &lt;Discovery&gt;');
     expect(html).toContain('>ST<');

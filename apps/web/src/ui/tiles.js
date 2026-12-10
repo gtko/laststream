@@ -2,7 +2,7 @@
 import { canonSummary } from '../data/series';
 import { canonical } from './seasons';
 import { fillMissingPosters } from './posters.js';
-import { fallbackHTML } from './typo.js';
+import { fallbackHTML } from './typo';
 import { newEpisodeCount } from '../data/episodes';
 import { userStore } from '../data/userStore';
 import { keepVisible, onHomeChange } from '../data/homeFilters';

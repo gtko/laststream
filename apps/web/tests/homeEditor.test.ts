@@ -14,7 +14,7 @@ vi.mock('../src/ui/dom.js', () => {
 });
 vi.mock('../src/ui/fiche.js', () => ({ teardownFiche: vi.fn() }));
 vi.mock('../src/ui/fragments.js', () => ({ topBar: () => '<header class="top"></header>' }));
-vi.mock('../src/ui/socialButton.js', () => ({ socialAvailable: () => false }));
+vi.mock('../src/ui/socialButton', () => ({ socialAvailable: () => false }));
 vi.mock('../src/ui/state.js', () => ({ state: {} }));
 vi.mock('../src/ui/searchStudio.js', () => ({ studioIds: (r: Array<{ id: number }> | undefined) => (r ?? []).map((x) => x.id) }));
 vi.mock('../src/data/flags', () => ({ channelsOn: () => false }));

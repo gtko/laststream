@@ -22,7 +22,7 @@ import { motionHooks } from './motionHooks';
 import { buildSvcRows } from './services.js';
 import { playFrom } from './sources-ui.js';
 import { openShareDialog } from './socialHooks.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { allChannels, boxLocked, boxStatus, playerEl, refreshCats, renderEpgGrid, setCategory, showProg, snapChannel, toggleFav, tv, tvTest } from './tv.js';
 import { esc, store } from './util.js';

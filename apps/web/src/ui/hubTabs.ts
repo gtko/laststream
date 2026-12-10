@@ -28,13 +28,13 @@ const streamingTabs = () => [
  * @param {string[][]} tabs
  * @param {string} current
  */
-function hubTabsHTML(label, tabs, current) {
+function hubTabsHTML(label: string, tabs: string[][], current: string) {
   return '<nav class="hub-tabs" aria-label="' + esc(label) + '" data-nav>' + tabs.map(([id, href, text]) =>
     '<a href="' + href + '" data-hubtab class="hub-tab' + (id === current ? ' is-current" aria-current="page' : '') + '">' + esc(text) + '</a>').join('') + '</nav>';
 }
 
 /** Onglets de l'espace TV : jamais sur un profil enfant (il n'a que le guide jeunesse). */
-export const tvTabsHTML = (current) => (isKidProfile() ? '' : hubTabsHTML(tr('Sections TV'), tvTabs(), current));
+export const tvTabsHTML = (current: string) => (isKidProfile() ? '' : hubTabsHTML(tr('Sections TV'), tvTabs(), current));
 
 /** Onglets de l'espace Streaming : seulement si le flag est actif. */
 /**
@@ -42,7 +42,7 @@ export const tvTabsHTML = (current) => (isKidProfile() ? '' : hubTabsHTML(tr('Se
  * @param {string} current
  * @param {string[]} [hide]
  */
-export const streamingTabsHTML = (current, hide = []) => (!channelsOn() || isKidProfile() ? '' : hubTabsHTML(tr('Sections Streaming'), streamingTabs().filter(([id]) => id === current || !hide.includes(id)), current));
+export const streamingTabsHTML = (current: string, hide: string[] = []) => (!channelsOn() || isKidProfile() ? '' : hubTabsHTML(tr('Sections Streaming'), streamingTabs().filter(([id]) => id === current || !hide.includes(id as string)), current));
 
 document.addEventListener('click', (e) => {
   const a = e.target instanceof Element ? e.target.closest('a[data-hubtab]') : null;

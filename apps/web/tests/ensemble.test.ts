@@ -41,7 +41,7 @@ beforeAll(async () => {
   ({ parseRoute, route } = await import('../src/ui/router.js'));
   ({ tabbar } = await import('../src/ui/home.js'));
   ({ showEnsemble, roomHashOfCode } = await import('../src/ui/ensemble.js'));
-  ({ paintSocialBadges } = await import('../src/ui/socialButton.js'));
+  ({ paintSocialBadges } = await import('../src/ui/socialButton'));
 });
 
 beforeEach(() => {

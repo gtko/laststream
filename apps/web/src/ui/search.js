@@ -5,7 +5,7 @@
  * Profil enfant : genres jeunesse uniquement, pas de personnalités. */
 import { stopInfinite } from './infinite.js';
 import { applyRestore } from './router.js';
-import { filterAvailable } from './avail.js';
+import { filterAvailable } from './avail';
 import { todayStr } from './dates';
 import { auth, canAdmin, isKidProfile, isServerMode, kidSection } from '../data/auth';
 import { kidGenreOk } from '../data/kid';
@@ -22,7 +22,7 @@ import { observeTiles, posterCard } from './tiles.js';
 import { mainNavHTML, topActionsHTML } from './topnav.js';
 import { esc } from './util.js';
 import { kindOf, looksLikeDescription, rankResults, resultKey, splitBanned, titleMatch } from './searchRank.js';
-import { MAX_PAGES_PER_CLICK, hasMore, moreLabel, needsMore, sectionLimit } from './searchPaging.js';
+import { MAX_PAGES_PER_CLICK, hasMore, moreLabel, needsMore, sectionLimit } from './searchPaging';
 import { homeFacts, isBannedGenre } from '../data/homeFilters';
 import { getLocale, t as tr, tn } from '../i18n';
 import { dialogClock, looksLikeQuote } from '@laststream/protocol/dialog';

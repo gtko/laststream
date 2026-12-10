@@ -23,7 +23,7 @@ vi.mock('../src/data/socialStore', () => ({
   createGroup: vi.fn(() => Promise.resolve({ conv: 'g:9' })),
   leaveGroup: vi.fn(() => Promise.resolve()),
 }));
-vi.mock('../src/ui/socialButton.js', () => ({ socialAvailable: () => true }));
+vi.mock('../src/ui/socialButton', () => ({ socialAvailable: () => true }));
 vi.mock('../src/data/auth', () => ({ auth: { profile: { id: 'prof1' } } }));
 vi.mock('../src/data/userStore', () => ({ userStore: { inLibrary: vi.fn(() => false), toggleLibrary: vi.fn(() => true) } }));
 

@@ -1,7 +1,7 @@
 /* Sections sociales de l'accueil (LAST-194) : « Ensemble, ce soir », « Ce que regardent tes amis », « Coups de cœur de tes amis ».
  * Emplacement posé par le gabarit de l'accueil, rempli par homeSocialRows.js chargé à la demande. Compte connecté, jamais sur un
  * profil enfant : aucune requête hors de ce cas. */
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 
 /** Emplacement des trois sections ; chaîne vide si le social n'est pas disponible. */
 export const homeSocialSlotHTML = () => (socialAvailable() ? '<div id="social-slot" class="hsr-slot"></div>' : '');

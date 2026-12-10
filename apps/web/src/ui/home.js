@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { filterAvailable } from './avail.js';
+import { filterAvailable } from './avail';
 import { isReleasedItem } from './dates';
 import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from './continue.js';
 import { renderFollowRow } from './calendar.js';
@@ -30,7 +30,7 @@ import { creditsLinkHTML } from './credits.js';
 import { renderFeatured, renderHomeCollections } from './collections.js';
 import { renderServices } from './services.js';
 import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { mountRail, railSlotHTML, stripSlotHTML } from './friendRailSlot';
 import { watchHeroSocial } from './heroSocial.js';
 import { pickCardHTML } from './pickCard';

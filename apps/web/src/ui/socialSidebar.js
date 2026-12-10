@@ -11,7 +11,7 @@ import { partyBridge } from '../party/bridge';
 import { toast, toastError } from './dom.js';
 import { copyInvite, refreshInvites, shareInvite, usableInvite } from './invites.js';
 import { createFriendCard } from './socialCard.js';
-import { activityHTML } from './socialActivity.js';
+import { activityHTML } from './socialActivity';
 import {
   ADD_ERRORS, STATUS_OPTIONS, SEEN_LABEL, ago, agoText, avatarHTML, byName, clock, customStatusText, episodeCode, livePos, nameHTML, nameOf,
   posterBox, progressPct, remainingLabel, shortName, socialErrorMessage, watchLine, watchState,
@@ -19,7 +19,7 @@ import {
 import { inviteToParty, openConversation as openConvHook, openProfileEditor, renderConversationList } from './socialHooks.js';
 import { SI } from './socialIcons';
 import { openStatusEditor } from './socialStatusEditor.js';
-import { paintSocialBadges, socialAvailable } from './socialButton.js';
+import { paintSocialBadges, socialAvailable } from './socialButton';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';
 

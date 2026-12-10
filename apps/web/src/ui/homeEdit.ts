@@ -14,7 +14,7 @@ import { mountAddPanel } from './homeAdd';
 import { detailEl as detailNode, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { esc } from './util.js';
 import { t as tr } from '../i18n';

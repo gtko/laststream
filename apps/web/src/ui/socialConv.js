@@ -5,7 +5,7 @@
 import * as store from '../data/socialStore';
 import { auth, onAuthChange } from '../data/auth';
 import { registerSocialHook } from './socialHooks.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { renderConversationList } from './socialConvList.js';
 import { createThread } from './socialConvThread.js';
 import { avatarEl, h, iconBtn, SVG } from './socialConvDom.js';

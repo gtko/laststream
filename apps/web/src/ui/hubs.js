@@ -8,7 +8,7 @@ import { teardownFiche } from './fiche.js';
 import { brand } from './fragments.js';
 import { tabbar } from './home.js';
 import { loadHubRows } from './registry.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { mainNavHTML, topActionsHTML } from './topnav.js';
 import { esc } from './util.js';

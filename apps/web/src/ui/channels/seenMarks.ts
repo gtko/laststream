@@ -6,7 +6,7 @@ import { addSeenVideos, isVideoSeen, parseWatchHistory, pickWatched, SEEN_EVENT,
 import { RESUME_EVENT, videoResumeList } from '../../data/videoResume';
 import { t as tr } from '../../i18n';
 import { toast, toastError } from '../dom.js';
-import { ICON } from '../icons.js';
+import { ICON } from '../icons';
 import { esc } from '../util.js';
 
 const seenLabel = (on: boolean): string => (on ? tr('Marquer comme pas vu') : tr('Marquer comme vu'));

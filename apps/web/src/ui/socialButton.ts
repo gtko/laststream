@@ -9,10 +9,10 @@ import { t } from '../i18n';
 /** Social disponible : compte connecté (mode serveur) et profil non enfant. */
 export const socialAvailable = () => isServerMode() && !isKidProfile();
 
-const countText = (n) => (n > 99 ? '99+' : String(n));
-const labelOf = (n) => t('Amis') + (n > 0 ? t(', {n} notification', { n }) + (n > 1 ? 's' : '') : '');
+const countText = (n: number) => (n > 99 ? '99+' : String(n));
+const labelOf = (n: number) => t('Amis') + (n > 0 ? t(', {n} notification', { n }) + (n > 1 ? 's' : '') : '');
 
-function badgeHTML(n) {
+function badgeHTML(n: number) {
   return '<span class="soc-badge" data-soc-badge' + (n > 0 ? '' : ' hidden') + '>' + countText(n) + '</span>';
 }
 
@@ -42,7 +42,7 @@ export function ensFriendsBadgeHTML() {
 export function paintSocialBadges(s = getState()) {
   document.querySelectorAll('[data-soc-open]').forEach((b) => {
     const n = s.badge;
-    const pastille = b.querySelector('[data-soc-badge]');
+    const pastille = b.querySelector<HTMLElement>('[data-soc-badge]');
     if (pastille) {
       pastille.textContent = countText(n);
       pastille.hidden = n <= 0;
@@ -50,7 +50,7 @@ export function paintSocialBadges(s = getState()) {
     b.setAttribute('aria-label', labelOf(n));
   });
   // Pastilles data-ens-badge : onglet « Ensemble » de la barre du bas et lien « Amis » de la page Ensemble (même compte).
-  document.querySelectorAll('[data-ens-badge]').forEach((p) => {
+  document.querySelectorAll<HTMLElement>('[data-ens-badge]').forEach((p) => {
     p.textContent = s.badge > 0 ? countText(s.badge) : '';
     p.hidden = s.badge <= 0;
   });

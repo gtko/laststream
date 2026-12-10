@@ -5,12 +5,12 @@ let ambientSrc: typeof import('../src/ui/preview.js').ambientSrc;
 let paintSound: typeof import('../src/ui/preview.js').paintSound;
 let setPreviewSound: typeof import('../src/ui/preview.js').setPreviewSound;
 let noCaptions: typeof import('../src/ui/preview.js').noCaptions;
-let ICON: typeof import('../src/ui/icons.js').ICON;
+let ICON: typeof import('../src/ui/icons').ICON;
 beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="toast"></div>'
     + '<div id="modal" hidden><div class="modal"><div id="modal-body"></div><button id="modal-close"></button></div></div>';
   ({ ambientSrc, noCaptions, paintSound, setPreviewSound } = await import('../src/ui/preview.js'));
-  ({ ICON } = await import('../src/ui/icons.js'));
+  ({ ICON } = await import('../src/ui/icons'));
 });
 
 /** Sérialisation DOM d'une icône (le navigateur écrit `<path></path>` là où le modèle écrit `<path/>`). */

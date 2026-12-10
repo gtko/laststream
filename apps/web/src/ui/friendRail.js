@@ -3,7 +3,7 @@
  * au store social (aucune requête en plus). Tout texte venant du serveur passe par esc(). */
 import { getState, subscribe } from '../data/socialStore';
 import { ensureSocial } from './socialHooks.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { SEEN_LABEL, avatarHTML, byName, shortName } from './socialFmt.js';
 import { SI } from './socialIcons';
 import { esc } from './util.js';

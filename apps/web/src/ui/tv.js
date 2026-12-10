@@ -13,7 +13,7 @@ import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { row, svcError, topBar } from './fragments.js';
 import { externalKind } from './tvExternal.js';
-import { tvTabsHTML } from './hubTabs.js';
+import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
 import { initialStatus } from './tvStatus.js';
 import { state } from './state.js';

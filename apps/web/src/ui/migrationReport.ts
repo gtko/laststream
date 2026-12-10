@@ -1,19 +1,20 @@
 /* Rapport d'import (réussis, ignorés, échoués et pourquoi) et journal de l'import des addons, pour la carte de migration.
  * HTML seulement : les actions (copier, télécharger) sont branchées par migration.js. Aucune adresse d'addon n'est affichée. */
-import { ACTION_LABEL } from '../data/migration/types';
+import { ACTION_LABEL, type MigrationAction } from '../data/migration/types';
+import type { MigrationReport } from '../data/migration/runner';
 import { esc } from './util.js';
 import { t } from '../i18n';
 
-const n = (v, one, many) => v + ' ' + (v > 1 ? many : one);
+const n = (v: number, one: string, many: string) => v + ' ' + (v > 1 ? many : one);
 
 /** Résumé chiffré et détail des éléments ignorés ou échoués, regroupés par raison. */
-export function reportHTML(rep) {
-  const parts = Object.entries(rep.byAction).filter(([, v]) => v > 0).map(([k, v]) => esc(ACTION_LABEL[k]) + ' : ' + v);
-  const groups = new Map();
+export function reportHTML(rep: MigrationReport) {
+  const parts = Object.entries(rep.byAction).filter(([, v]) => v > 0).map(([k, v]) => esc(ACTION_LABEL[k as MigrationAction]) + ' : ' + v);
+  const groups = new Map<string, { status: string; reason: string; titles: string[] }>();
   for (const p of rep.problems) {
     const k = p.status + '|' + (p.reason || t('Raison inconnue'));
     if (!groups.has(k)) groups.set(k, { status: p.status, reason: p.reason || t('Raison inconnue'), titles: [] });
-    groups.get(k).titles.push(p.title);
+    (groups.get(k) as { titles: string[] }).titles.push(p.title);
   }
   const detail = [...groups.values()].sort((a, b) => (a.status === b.status ? b.titles.length - a.titles.length : a.status === 'failed' ? -1 : 1)).map((g) =>
     '<li class="mg-pb" data-status="' + g.status + '"><p class="mg-pb-r"><span class="mg-tag" data-status="' + g.status + '">' + (g.status === 'failed' ? t('Échec') : t('Ignoré')) + '</span>' +
@@ -27,10 +28,10 @@ export function reportHTML(rep) {
     (detail ? '<details class="mg-details"' + (rep.failed ? ' open' : '') + '><summary>' + t('Pourquoi {length} pas été importé', { length: n(rep.problems.length, t('élément n’a'), t('éléments n’ont')) }) + (rep.problems.length > 1 ? 's' : '') + '</summary><ul class="mg-pbs">' + detail + '</ul></details>' : '');
 }
 
-const OUTCOME = { added: t('Ajouté'), ignored: t('Ignoré'), failed: t('Échec') };
+const OUTCOME: Record<string, string> = { added: t('Ajouté'), ignored: t('Ignoré'), failed: t('Échec') };
 
 /** Journal de l'import des addons : une ligne par addon, issue et raison en clair. */
-export function addonLogHTML(log) {
+export function addonLogHTML(log: Array<{ outcome: string; name: string; reason: string }> | null | undefined) {
   if (!log || !log.length) return '';
   const added = log.filter((l) => l.outcome === 'added').length;
   return '<section class="mg-alog" aria-labelledby="mg-alog-t"><h4 class="mg-sub" id="mg-alog-t">' + t('Journal des addons · {added} sur {length}', { added: n(added, t('ajouté'), t('ajoutés')), length: log.length }) + '</h4><ul class="mg-alog-l">' +
@@ -39,7 +40,7 @@ export function addonLogHTML(log) {
 }
 
 /** Addons importés sur cet appareil : affichage à l'accueil et retrait. */
-export function importedAddonsHTML(entries) {
+export function importedAddonsHTML(entries: Array<[string, { name: string; home?: boolean }]>) {
   if (!entries.length) return '';
   return '<section class="mg-imp" aria-labelledby="mg-imp-t"><h4 class="mg-sub" id="mg-imp-t">' + t('Addons importés sur cet appareil') + '</h4><ul class="mg-imp-l">' +
     entries.map(([key, e]) => '<li><span class="mg-alog-n">' + esc(e.name) + '</span>' +

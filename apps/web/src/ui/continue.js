@@ -1,6 +1,6 @@
 /* « Reprendre la lecture » : cartes paysage 16:9 montrant où tu en es (épisode en cours, logo, temps restant, progression). */
 import { nextSeasonNumber, seasonEpisodes } from './seasons';
-import { fallbackHTML } from './typo.js';
+import { fallbackHTML } from './typo';
 import { userStore } from '../data/userStore';
 import { getDetail, register, toItem } from './catalog.js';
 import { IMG } from './constants.js';

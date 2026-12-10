@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { batchSize, hasMore, hiddenCount, moreLabel, needsMore, sectionLimit } from '../src/ui/searchPaging.js';
+import { batchSize, hasMore, hiddenCount, moreLabel, needsMore, sectionLimit } from '../src/ui/searchPaging';
 
 describe('pagination par section de la recherche', () => {
   it('affiche 18 titres par section dans la vue « Tout », 36 dans un filtre unique', () => {

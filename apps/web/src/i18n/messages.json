@@ -134,7 +134,7 @@
   "src/ui/downloadBtn.js"
  ],
  ", {n} notification": [
-  "src/ui/socialButton.js"
+  "src/ui/socialButton.ts"
  ],
  ", {total} personnages": [
   "src/ui/avatar-studio.js"
@@ -638,7 +638,7 @@
   "src/ui/ensembleSide.js"
  ],
  "Activité indisponible.": [
-  "src/ui/socialActivity.js"
+  "src/ui/socialActivity.ts"
  ],
  "Activité masquée": [
   "src/ui/socialCard.js"
@@ -710,7 +710,7 @@
   "src/ui/admin/platform.js"
  ],
  "Addons importés sur cet appareil": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "Admin": [
   "src/ui/admin/shell.js"
@@ -966,7 +966,7 @@
  ],
  "Ajouté": [
   "src/ui/downloads.js",
-  "src/ui/migrationReport.js",
+  "src/ui/migrationReport.ts",
   "src/ui/socialCard.js"
  ],
  "Ajouté à la bibliothèque (listes indisponibles sur ce profil)": [
@@ -1053,7 +1053,7 @@
   "src/ui/ensemble.js",
   "src/ui/friendRailSlot.ts",
   "src/ui/shareDialog.js",
-  "src/ui/socialButton.js",
+  "src/ui/socialButton.ts",
   "src/ui/socialProfileModel.js",
   "src/ui/socialSidebar.js"
  ],
@@ -2788,7 +2788,7 @@
   "src/ui/calendarPage.js",
   "src/ui/ensembleTabs.ts",
   "src/ui/eveningCard.js",
-  "src/ui/hubTabs.js",
+  "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/soon.js",
   "src/ui/tvHub.js"
@@ -3213,7 +3213,7 @@
   "src/ui/parties.js",
   "src/ui/search.js",
   "src/ui/shows.js",
-  "src/ui/socialActivity.js",
+  "src/ui/socialActivity.ts",
   "src/ui/socialCard.js",
   "src/ui/socialSidebar.js",
   "src/ui/tv.js"
@@ -3224,10 +3224,10 @@
  "Charger plus": [
   "src/ui/infinite.js",
   "src/ui/parties.js",
-  "src/ui/searchPaging.js"
+  "src/ui/searchPaging.ts"
  ],
  "Charger plus ({rest}{v} restant{v2})": [
-  "src/ui/searchPaging.js"
+  "src/ui/searchPaging.ts"
  ],
  "Chat": [
   "src/ui/channels/page.js",
@@ -5564,7 +5564,7 @@
   "src/ui/channels/page.js",
   "src/ui/channels/streaming.js",
   "src/ui/forum.js",
-  "src/ui/hubTabs.js",
+  "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/tv.js",
   "src/ui/tvHub.js",
@@ -6757,7 +6757,7 @@
   "src/data/homeFilters.ts"
  ],
  "Guide TV": [
-  "src/ui/hubTabs.js",
+  "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/tv.js",
   "src/ui/tvHub.js"
@@ -7008,7 +7008,7 @@
  ],
  "Ignoré": [
   "src/data/migration/runner.ts",
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "Ignorés": [
   "src/ui/admin/community.js"
@@ -7759,7 +7759,7 @@
   "src/ui/stats.js"
  ],
  "Journal des addons · {added} sur {length}": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "Journal d’audit": [
   "src/ui/admin/system.js"
@@ -9877,7 +9877,7 @@
  "Mes chaînes": [
   "src/ui/channels/page.js",
   "src/ui/channels/streaming.js",
-  "src/ui/hubTabs.js"
+  "src/ui/hubTabs.ts"
  ],
  "Mes chaînes et playlists": [
   "src/ui/settingsTv.ts"
@@ -11845,7 +11845,7 @@
  ],
  "Pour toi": [
   "src/ui/avatar-studio.js",
-  "src/ui/hubTabs.js"
+  "src/ui/hubTabs.ts"
  ],
  "Pour toi, {name}": [
   "src/ui/kids.js"
@@ -11863,7 +11863,7 @@
   "src/player/sessionActions.ts"
  ],
  "Pourquoi {length} pas été importé": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "Première": [
   "src/ui/channels/upcoming.ts"
@@ -12445,14 +12445,14 @@
   "src/sources/badges.ts"
  ],
  "Raison inconnue": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "Rangée retirée": [
   "src/ui/homeRowMenu.ts"
  ],
  "Rangée à l’accueil": [
   "src/ui/addonCatalogSettings.js",
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "Rangées de l’accueil": [
   "src/ui/homeEdit.ts"
@@ -12919,7 +12919,7 @@
   "src/ui/migration.js"
  ],
  "Replay": [
-  "src/ui/hubTabs.js",
+  "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/tvHub.js"
  ],
@@ -13044,7 +13044,7 @@
  ],
  "Retirer": [
   "src/ui/forum.js",
-  "src/ui/migrationReport.js",
+  "src/ui/migrationReport.ts",
   "src/ui/partylobby.js",
   "src/ui/settings-media.js",
   "src/ui/settings-sources.js",
@@ -13258,7 +13258,7 @@
  ],
  "Rien pour l’instant. Ce que regardent et notent tes amis apparaîtra ici.": [
   "src/ui/ensembleSide.js",
-  "src/ui/socialActivity.js"
+  "src/ui/socialActivity.ts"
  ],
  "Rien trouvé": [
   "src/ui/settingsTv.ts"
@@ -13592,7 +13592,7 @@
   "src/ui/search.js",
   "src/ui/server-setup.js",
   "src/ui/settings-media.js",
-  "src/ui/socialActivity.js",
+  "src/ui/socialActivity.ts",
   "src/ui/socialCard.js",
   "src/ui/socialProfile.js",
   "src/ui/socialSidebar.js"
@@ -14228,10 +14228,10 @@
   "src/data/adminPalette.ts"
  ],
  "Sections Streaming": [
-  "src/ui/hubTabs.js"
+  "src/ui/hubTabs.ts"
  ],
  "Sections TV": [
-  "src/ui/hubTabs.js"
+  "src/ui/hubTabs.ts"
  ],
  "Sections d’Ensemble": [
   "src/ui/ensemble.js"
@@ -17091,7 +17091,7 @@
  "Vidéos": [
   "src/ui/channels/laterRow.js",
   "src/ui/channels/streaming.js",
-  "src/ui/hubTabs.js"
+  "src/ui/hubTabs.ts"
  ],
  "Vidéos à regarder plus tard": [
   "src/ui/channels/page.js"
@@ -17440,19 +17440,19 @@
   "src/ui/cloud-promo.js"
  ],
  "a ajouté à une liste": [
-  "src/ui/socialActivity.js"
+  "src/ui/socialActivity.ts"
  ],
  "a commencé": [
-  "src/ui/socialActivity.js"
+  "src/ui/socialActivity.ts"
  ],
  "a lancé un": [
   "src/ui/socialConvModel.js"
  ],
  "a mis en favori": [
-  "src/ui/socialActivity.js"
+  "src/ui/socialActivity.ts"
  ],
  "a noté": [
-  "src/ui/socialActivity.js"
+  "src/ui/socialActivity.ts"
  ],
  "a ouvert le sujet": [
   "src/ui/forum.js"
@@ -17464,7 +17464,7 @@
   "src/ui/socialConvModel.js"
  ],
  "a posé une note sur": [
-  "src/ui/socialActivity.js"
+  "src/ui/socialActivity.ts"
  ],
  "a rejoint le salon": [
   "src/ui/partylobby.js"
@@ -17476,10 +17476,10 @@
   "src/ui/forum.js"
  ],
  "a terminé": [
-  "src/ui/socialActivity.js"
+  "src/ui/socialActivity.ts"
  ],
  "a une activité sur": [
-  "src/ui/socialActivity.js"
+  "src/ui/socialActivity.ts"
  ],
  "a {gap} épisode{v} d'avance": [
   "src/data/homeSocial.ts"
@@ -17500,10 +17500,10 @@
   "src/data/auth.ts"
  ],
  "ajouté": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "ajoutés": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "animation de {year}": [
   "src/player/picture.ts"
@@ -17925,10 +17925,10 @@
   "src/data/lt.ts"
  ],
  "ignoré": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "ignorés": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "il y a {ago}": [
   "src/ui/socialFmt.js"
@@ -18265,10 +18265,10 @@
   "src/ui/admin/services.js"
  ],
  "réussi": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "réussis": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "sang": [
   "src/player/sessionSensitive.ts"
@@ -18451,7 +18451,7 @@
   "src/ui/socialConvModel.js"
  ],
  "un titre": [
-  "src/ui/socialActivity.js",
+  "src/ui/socialActivity.ts",
   "src/ui/socialChat.js",
   "src/ui/socialConvModel.js"
  ],
@@ -19385,7 +19385,7 @@
   "src/ui/ficheSections.js"
  ],
  "· et {v} autres": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "· expire dans {left}": [
   "src/ui/foyer-join.js"
@@ -19535,7 +19535,7 @@
   "src/ui/channels/cards.js",
   "src/ui/channels/streaming.js",
   "src/ui/channels/ytWatch.ts",
-  "src/ui/hubTabs.js",
+  "src/ui/hubTabs.ts",
   "src/ui/library.js",
   "src/ui/libraryPage.js"
  ],
@@ -19585,7 +19585,7 @@
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js",
   "src/ui/admin/services.js",
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "Échec de {failed} : {why}.": [
   "src/player/failover.ts"
@@ -19783,16 +19783,16 @@
   "src/ui/settings.js"
  ],
  "échoué": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "échoués": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "élément": [
   "src/ui/migration.js"
  ],
  "élément n’a": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "élément sera ignoré": [
   "src/ui/migration.js"
@@ -19801,7 +19801,7 @@
   "src/ui/migration.js"
  ],
  "éléments n’ont": [
-  "src/ui/migrationReport.js"
+  "src/ui/migrationReport.ts"
  ],
  "éléments seront ignorés": [
   "src/ui/migration.js"

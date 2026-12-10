@@ -7,7 +7,7 @@ const requestJsonMock = vi.fn();
 vi.mock('../src/data/lt', async (orig) => ({ ...(await orig<typeof import('../src/data/lt')>()), tmdb: (...a: unknown[]) => tmdbMock(...a) }));
 vi.mock('../src/data/transport', async (orig) => ({ ...(await orig<typeof import('../src/data/transport')>()), requestJson: (...a: unknown[]) => requestJsonMock(...a) }));
 vi.mock('../src/data/config', async (orig) => ({ ...(await orig<typeof import('../src/data/config')>()), ltUrl: (p: string, q?: Record<string, string>) => 'http://x/lt/' + p + '?' + new URLSearchParams(q ?? {}) }));
-vi.mock('../src/ui/avail.js', () => ({ filterAvailable: async (items: unknown[]) => items }));
+vi.mock('../src/ui/avail', () => ({ filterAvailable: async (items: unknown[]) => items }));
 
 import fs from 'node:fs';
 import path from 'node:path';

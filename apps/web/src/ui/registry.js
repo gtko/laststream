@@ -3,7 +3,7 @@
 import { infiniteList } from './infinite.js';
 import { applyRestore } from './router.js';
 import { closeHover } from './hover.js';
-import { filterAvailable } from './avail.js';
+import { filterAvailable } from './avail';
 import { filterDocsAvailable } from '../data/docsAvail';
 import { isReleasedItem, releasedParams, todayStr } from './dates';
 import { isKidProfile, kidMaxAge, kidSection } from '../data/auth';

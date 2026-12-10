@@ -20,7 +20,7 @@ import { Discover } from './discover';
 import { detailEl, toastError } from '../dom.js';
 import { teardownFiche } from '../fiche.js';
 import { topBar } from '../fragments.js';
-import { streamingTabsHTML } from '../hubTabs.js';
+import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';
 import { goBack } from '../router.js';
 import { state } from '../state.js';

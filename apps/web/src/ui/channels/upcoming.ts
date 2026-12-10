@@ -3,7 +3,7 @@
  * lecteur officiel) ou la chaîne Twitch. Données : data/channels loadUpcoming (lt/channels/upcoming). */
 import type { UpcomingItem } from '../../data/channels';
 import { intlLocale, t as tr } from '../../i18n';
-import { ICON } from '../icons.js';
+import { ICON } from '../icons';
 import { esc } from '../util.js';
 import { avatarHTML } from './cards.js';
 

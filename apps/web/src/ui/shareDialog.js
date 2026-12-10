@@ -8,7 +8,7 @@ import { createShareLink, getMyShareLinks, revokeShareLink } from '../data/socia
 import { getInvites } from '../data/socialApi';
 import { tmdb } from '../data/lt';
 import { registerSocialHook, inviteToParty } from './socialHooks.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { avatarEl, h, iconBtn, posterSrc, SVG } from './socialConvDom.js';
 import { openDialog } from './socialConvDialog.js';
 import { MOBILE_MAX } from './socialConvModel.js';

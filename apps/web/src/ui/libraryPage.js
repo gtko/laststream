@@ -20,7 +20,7 @@ import { availOf, register, toItem } from './catalog.js';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { libraryDownloadsCardHTML } from './downloadBtn.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { topBar } from './fragments.js';
 import { laterItems, libItems, renderLater, renderLibrary } from './library.js';
 import { state } from './state.js';
