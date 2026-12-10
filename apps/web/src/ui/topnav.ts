@@ -85,14 +85,9 @@ export function topActionsHTML({ kid = false, social = false, server = false, ow
   const name = current.name || '?';
   const initial = name.slice(0, 1).toUpperCase();
   const bg = current.avatarColor || current.avatar ? avatarAttrs(current.avatar, current.avatarColor) : '';
-  // Rétrospective de l'année (LAST-1691) : mise en avant en décembre et janvier (même règle que retroYearFor de data/retro.ts,
-  // recopiée ici pour ne pas charger ce module au démarrage).
-  const now = new Date();
-  const retroSeason = now.getMonth() === 11 || now.getMonth() === 0;
+  // Rétrospective de l'année et carte du goût : accessibles depuis la page Statistiques, plus dans ce menu (allégé).
   const items = [
-    kid || !retroSeason ? '' : menuLink('#/retro', ' data-go', 'star', tr('Rétrospective {year}', { year: now.getFullYear() - (now.getMonth() === 0 ? 1 : 0) })),
     kid ? '' : menuLink('#/stats', ' data-go', 'stats', tr('Statistiques')),
-    kid ? '' : menuLink('#/gout', ' data-go', 'compass', tr('Carte du goût')),
     kid ? '' : menuLink('#/settings', ' data-go', 'gear', tr('Réglages')),
     owner && !kid ? menuLink('#/admin', ' data-go', 'shield', tr('Administration')) : '',
     // Feedback (LAST-1654) : seulement s'il a une destination (Sentry ou forum), jamais pour un profil enfant.

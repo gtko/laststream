@@ -118,7 +118,7 @@ function detailNote(s: StatsResult, loading: boolean) {
 }
 
 function renderStats(s: StatsResult, loading: boolean) {
-  if (s.empty) return retroLink() + emptyState();
+  if (s.empty) return profileLinks() + emptyState();
   const t = s.totals;
   const estShare = t.minutes > 0 ? Math.round((t.estimatedMinutes / t.minutes) * 100) : 0;
   const cards = '<div class="stats-cards">' +
@@ -130,16 +130,23 @@ function renderStats(s: StatsResult, loading: boolean) {
     card(tr('Titres notés'), int(t.rated)) +
     '</div>';
   const status = loading ? '<p class="stats-loading" role="status">' + tr('Chargement des fiches TMDB : les chiffres se mettent à jour.') + '</p>' : '';
-  return status + retroLink() + cards + '<div class="stats-grid">' +
+  return status + profileLinks() + cards + '<div class="stats-grid">' +
     monthsPanel(s) + rhythmPanel(s) + reperesPanel(s) + genresPanel(s, loading) + decadesPanel(s, loading) + peoplePanel(s, loading) +
     '</div>' + footnote(s);
+}
+
+/** Raccourcis en tête de page : rétrospective et récap (retroLinks), puis carte du goût (sortie du menu du profil). */
+function profileLinks() {
+  return '<nav class="stats-links" aria-label="' + esc(tr('Aller plus loin')) + '">' + retroLinks() +
+    '<a class="stats-retro is-taste" href="#/gout" data-go><strong>' + tr('Carte du goût') + '</strong>' +
+    '<span>' + tr('Tes genres aimés, évités et ceux à explorer →') + '</span></a></nav>';
 }
 
 /**
  * Liens vers la rétrospective de l'année (LAST-1691), en décembre et janvier, et vers le récap du mois précédent
  * (LAST-1699), toute l'année.
  */
-function retroLink() {
+function retroLinks() {
   const now = Date.now();
   const { year: ry, month } = recapMonthFor(now);
   const monthly = '<a class="stats-retro" href="#/retro/' + ry + '-' + String(month).padStart(2, '0') + '" data-go><strong>' +
