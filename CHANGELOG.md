@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.206 – 2026-12-10
+
+- refactor(web): migration TypeScript ui/ lots 43-52 (Apparence, fenêtre modale, mouvement, Social…) (#290) — @gtko
+
 ## v1.0.205 – 2026-12-10
 
 - refactor(web): migration TypeScript ui/ lots 39-42 (catalogue d'addon, carte du goût, personnalité, hubs) (#288) — @gtko
