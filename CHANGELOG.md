@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.215 – 2026-12-10
+
+- Tableau des fonctions façon Steam : un badge à la première utilisation (#302) — @gtko
+- Connexion par QR code sur la TV et les autres appareils (#301) — @gtko
+
 ## v1.0.214 – 2026-12-10
 
 - TV : désactiver les listes GitHub (Free-TV, iptv-org) dans « Déjà inclus » (#300) — @gtko
