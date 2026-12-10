@@ -42,8 +42,11 @@ const LT_READ = /^\/[^/]+\/lt\/(?:editorial|tmdb\/[^/]+(?:\/[^/]+)*|top10\/[^/]+
 const FLAGS = /^\/flags$/;
 /** Données publiques autorisées vers le serveur : catalogue et interrupteurs. */
 const PUBLIC_READ = (path: string): boolean => LT_READ.test(path) || FLAGS.test(path);
-/** Fichiers statiques de l'application (build) : racine, ou dossiers publics connus ; /demo/media : films libres de la démo. */
-const STATIC = /^\/(?:(?:assets|app|badges|icons|demo\/media)\/[^/][^?#]*|[\w.-]+\.(?:js|mjs|css|png|svg|ico|webp|jpe?g|woff2?|json|webmanifest|map|html|txt|wasm)|)$/;
+/**
+ * Fichiers statiques de l'application (build) : racine, ou dossiers publics connus ; /demo/media : films libres de la démo ;
+ * /models : modèles publics chargés à la demande (floutage des scènes sensibles, karaoké), sans donnée personnelle.
+ */
+const STATIC = /^\/(?:(?:assets|app|badges|icons|models|demo\/media)\/[^/][^?#]*|[\w.-]+\.(?:js|mjs|css|png|svg|ico|webp|jpe?g|woff2?|json|webmanifest|map|html|txt|wasm)|)$/;
 /** Serveur de développement Vite (modules, HMR) : seulement avec `dev`. */
 const DEV_STATIC = /^\/(?:src|@vite|@fs|@id|@react-refresh|node_modules|__vite_ping)(?:\/|$)/;
 /** Chemins aux détours classiques (double barre, point-point, séparateurs encodés) : refusés vers le serveur. */

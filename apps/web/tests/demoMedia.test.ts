@@ -20,6 +20,9 @@ describe('films libres de la démo', () => {
     expect(demoFilmFor('movie:550')).toBeNull();
     expect(demoFilmFor(undefined)).toBeNull();
     expect(DEMO_FILMS[0].subs.map((s) => s.lang)).toEqual(['en', 'fr']);
+    expect(demoFilmFor('movie:45745')?.subs.map((s) => s.file)).toEqual(['sintel-en.srt', 'sintel-fr.srt', 'sintel-es.srt', 'sintel-de.srt', 'sintel-it.srt']);
+    // Noms servis par /demo/media : minuscules, chiffres et tirets seulement.
+    for (const f of DEMO_FILMS) for (const name of [f.file, ...f.subs.map((s) => s.file)]) expect(name).toMatch(/^[a-z0-9][a-z0-9-]{0,63}\.(mp4|srt)$/);
   });
 
   it('adresse sous /demo/media/ du serveur', () => {
