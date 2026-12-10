@@ -150,7 +150,7 @@ function applyKeys(ctx: SvcCtx, services: ServiceKeys) {
   ctx.paint();
 }
 
-async function save(ctx: SvcCtx, root: HTMLElement, form: HTMLFormElement) {
+async function save(ctx: SvcCtx, root: ParentNode, form: HTMLFormElement) {
   const say = (t: string) => { const m = root.querySelector('#adm-svc-msg'); if (m) m.textContent = t; };
   const cur = (ctx.S.serviceKeys && ctx.S.serviceKeys.value ? ctx.S.serviceKeys.value.services : {}) as ServiceKeys;
   const patch = servicesPatch(form, cur);
@@ -196,7 +196,7 @@ export async function testService(ctx: SvcCtx, provider: string, runner: (id: st
   repaint();
 }
 
-function bindServices(root: HTMLElement, ctx: SvcCtx) {
+function bindServices(root: Element, ctx: SvcCtx) {
   root.querySelectorAll<HTMLElement>('[data-adm-svc-test]').forEach((b) => b.addEventListener('click', () => testService(ctx, b.dataset.admSvcTest as string)));
   const form = root.querySelector<HTMLFormElement>('#adm-svc');
   if (form) form.addEventListener('submit', (e) => { e.preventDefault(); save(ctx, root, form); });
