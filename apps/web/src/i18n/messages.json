@@ -1681,7 +1681,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Aucun titre à proposer pour ce genre pour le moment.": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Aucun téléchargement pour l’instant.": [
   "src/ui/settings-downloads.ts"
@@ -2423,7 +2423,7 @@
   "src/player/sessionTracks.ts"
  ],
  "Calcul de ta carte…": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Calcul des statistiques…": [
   "src/ui/stats.ts"
@@ -2466,11 +2466,11 @@
   "src/ui/words.ts"
  ],
  "Carte du goût": [
-  "src/ui/taste.js",
+  "src/ui/taste.ts",
   "src/ui/topnav.ts"
  ],
  "Carte du goût · Laststream": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Carte et factures": [
   "src/ui/subscribe-ui.js"
@@ -5407,7 +5407,7 @@
   "src/ui/search.js"
  ],
  "D’après {n} titres notés, vus ou dans ta liste.": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "D’un instant à l’autre": [
   "src/ui/channels/upcoming.ts"
@@ -8833,7 +8833,7 @@
   "src/ui/homeprefs.ts"
  ],
  "Les genres que tu aimes, ceux que tu évites, et les genres voisins à essayer pour sortir de ta bulle. Calculée à partir de tes notes, de ce que tu as vu et de « Ma liste ».": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Les génériques de début n’ont plus de secret pour toi.": [
   "src/data/retro.ts"
@@ -10648,7 +10648,7 @@
   "src/ui/rate.ts"
  ],
  "Note quelques films ou séries, ou marque-les comme vus : ta carte du goût se dessinera ici.": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Note retirée": [
   "src/ui/rate.ts"
@@ -11311,7 +11311,7 @@
   "src/ui/admin-charts.ts"
  ],
  "Pas encore assez d’indices": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Pas encore de chapitres pour cette vidéo": [
   "src/player/chapterHub.ts"
@@ -11841,7 +11841,7 @@
   "src/ui/scenes.ts"
  ],
  "Pour sortir de ta bulle": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Pour toi": [
   "src/ui/avatar-studio.js",
@@ -11976,7 +11976,7 @@
   "src/ui/profile-editor.js",
   "src/ui/settings-ui.ts",
   "src/ui/stats.ts",
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Profil <strong>{prof}</strong>": [
   "src/ui/foyer-join.ts"
@@ -12018,7 +12018,7 @@
  ],
  "Profil · {who}": [
   "src/ui/stats.ts",
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Profils": [
   "src/data/adminModel.ts",
@@ -13182,7 +13182,7 @@
   "src/ui/retro.js",
   "src/ui/router.js",
   "src/ui/stats.ts",
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Retrait impossible : réessaie dans un instant.": [
   "src/ui/household.js"
@@ -15314,7 +15314,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Ta carte du goût": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Ta collection · règle": [
   "src/ui/homeCreate.ts"
@@ -15563,7 +15563,7 @@
   "src/ui/libraryPage.ts"
  ],
  "Tes genres": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Tes heures, tes films et tes séries du mois, à partager →": [
   "src/ui/stats.ts"
@@ -15778,7 +15778,7 @@
   "src/ui/sharedList.ts",
   "src/ui/socialConvDom.ts",
   "src/ui/socialConvModel.ts",
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Toi : {text}": [
   "src/ui/socialConvModel.ts"
@@ -16417,7 +16417,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Tu explores déjà tous les genres voisins.": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Tu ne peux ajouter que tes amis.": [
   "src/ui/socialChat.ts"
@@ -16503,7 +16503,7 @@
   "src/ui/previously.ts"
  ],
  "Tu évites plutôt": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Tueurs en série": [
   "src/data/featured.ts"
@@ -16741,7 +16741,7 @@
   "src/ui/homeAdd.ts"
  ],
  "Un de tes genres préférés": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Un des invités n’est pas (ou plus) dans tes amis.": [
   "src/data/eveningForm.ts"
@@ -17231,7 +17231,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Voisin de {from}, que tu aimes": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "Voix : {name}": [
   "src/faces/charRefs.ts",
@@ -18499,7 +18499,7 @@
   "src/ui/libshare.ts"
  ],
  "voisin de {from}": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "voix de {role}": [
   "src/player/whoView.ts"
@@ -18619,10 +18619,10 @@
   "src/ui/socialSidebar.js"
  ],
  "{genre}, {share} % de ton goût": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "{genre}, à explorer : voisin de {from}": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "{host} te garde une place à la maison.": [
   "src/ui/foyer-join.ts"
@@ -19499,7 +19499,7 @@
   "src/ui/channels/discover.ts"
  ],
  "À explorer : {genre}": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "À la demande": [
   "src/party/lobbyModel.ts"
@@ -19765,7 +19765,7 @@
   "src/ui/settings-downloads.ts"
  ],
  "à explorer": [
-  "src/ui/taste.js"
+  "src/ui/taste.ts"
  ],
  "à l’instant": [
   "src/data/adminModel.ts",
