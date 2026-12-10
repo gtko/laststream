@@ -6503,5 +6503,10 @@
  "Trop d’essais. Patiente une minute puis réessaie.": "Too many attempts. Wait a minute and try again.",
  "Une TV ou un ordinateur affiche un QR code sur sa page de connexion : scanne-le, ou saisis son code.": "A TV or computer shows a QR code on its sign-in page: scan it, or enter its code.",
  "Utiliser mon nom d’utilisateur et mon mot de passe": "Use my username and password",
- "Vérifie que ce code est bien celui affiché sur l’appareil. Il aura accès à tes profils, comme s’il s’était connecté avec ton mot de passe.": "Make sure this code is the one shown on the device. It will have access to your profiles, as if it had signed in with your password."
+ "Vérifie que ce code est bien celui affiché sur l’appareil. Il aura accès à tes profils, comme s’il s’était connecté avec ton mot de passe.": "Make sure this code is the one shown on the device. It will have access to your profiles, as if it had signed in with your password.",
+ "{n} sur {total} · Voir mes badges": "{n} of {total} · See my badges",
+ "Encore {n} badges à gagner": "{n} more badges to earn",
+ "Plus qu’un badge à gagner": "Just one badge left to earn",
+ "Voir mes badges": "See my badges",
+ "Masquer pendant une semaine": "Hide for a week"
 }

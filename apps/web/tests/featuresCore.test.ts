@@ -12,6 +12,7 @@ import {
   progressOf,
   recentBadges,
   routeFeature,
+  suggestFeatures,
   unlock,
   type Badges,
   type FeatureId,
@@ -114,5 +115,26 @@ describe('pages qui comptent', () => {
     expect(routeFeature('partyjoin')).toBe('watch-party');
     expect(routeFeature('stats')).toBeNull();
     expect(routeFeature('constructor')).toBeNull();
+  });
+});
+
+describe('fonctions proposées (widget de l\'accueil)', () => {
+  it('jamais une fonction débloquée, sans doublon, n au plus, toutes celles qui restent au fil des jours', () => {
+    fc.assert(fc.property(badges, fc.integer({ min: 0, max: 6 }), fc.integer({ min: -100_000, max: 100_000 }), (b, n, d) => {
+      const got = suggestFeatures(b, FEATURE_IDS, n, d);
+      const todo = FEATURE_IDS.filter((x) => !b[x]);
+      expect(got.length).toBe(Math.min(n, todo.length));
+      expect(new Set(got).size).toBe(got.length);
+      expect(got.every((x) => !b[x])).toBe(true);
+    }));
+  });
+
+  it('tourne d\'un jour à l\'autre et revient au même jour', () => {
+    const a = suggestFeatures({}, FEATURE_IDS, 3, 20_000);
+    expect(suggestFeatures({}, FEATURE_IDS, 3, 20_000)).toEqual(a);
+    expect(suggestFeatures({}, FEATURE_IDS, 3, 20_001)).not.toEqual(a);
+    const seen = new Set(Array.from({ length: FEATURE_IDS.length }, (_, d) => suggestFeatures({}, FEATURE_IDS, 3, d)).flat());
+    expect(seen.size).toBe(FEATURE_IDS.length);
+    expect(suggestFeatures({}, FEATURE_IDS, 0, 1)).toEqual([]);
   });
 });

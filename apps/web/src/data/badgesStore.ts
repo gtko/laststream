@@ -18,3 +18,20 @@ export function writeBadges(b: Badges): void {
     else globalThis.localStorage?.removeItem(BADGES_KEY);
   } catch { /* stockage plein ou refusé : les badges valent pour la session */ }
 }
+
+/** Widget « À découvrir » de l'accueil masqué (croix) : jour « AAAA-MM-JJ » où il a été écarté. */
+export const BADGES_HIDDEN_KEY = 'laststream.badges.hidden';
+
+export function readBadgesHidden(): string | null {
+  try {
+    return globalThis.localStorage?.getItem(BADGES_HIDDEN_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeBadgesHidden(day: string): void {
+  try {
+    globalThis.localStorage?.setItem(BADGES_HIDDEN_KEY, day);
+  } catch { /* stockage refusé : le widget reviendra au prochain accueil */ }
+}

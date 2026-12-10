@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FEATURE_IDS } from '../src/data/featuresCore';
 
 const calls: Array<{ path: string; body: any }> = [];
 let failCall = false;
@@ -21,6 +22,7 @@ let prefsSync: typeof import('../src/data/prefsSync');
 let checks: typeof import('../src/ui/featureChecks');
 let track: typeof import('../src/ui/featureTrack');
 let toastMod: typeof import('../src/ui/featureToast');
+let home: typeof import('../src/ui/featureHome');
 let page: typeof import('../src/ui/featuresPage');
 let router: typeof import('../src/ui/router.js');
 let topnav: typeof import('../src/ui/topnav');
@@ -54,6 +56,7 @@ beforeAll(async () => {
   checks = await import('../src/ui/featureChecks');
   track = await import('../src/ui/featureTrack');
   toastMod = await import('../src/ui/featureToast');
+  home = await import('../src/ui/featureHome');
   page = await import('../src/ui/featuresPage');
   topnav = await import('../src/ui/topnav');
   catalog = await import('../src/ui/featureCatalog');
@@ -171,6 +174,10 @@ describe('annonce « Badge débloqué »', () => {
     expect(shown()[0]).toContain('Badge débloqué');
     expect(shown()[0]).toContain('Clip de 15 s');
     expect((document.querySelector('.feat-toast') as HTMLAnchorElement).getAttribute('href')).toBe('#/fonctions');
+    // Petit feu d'artifice (décoratif) et avancement du tableau.
+    expect(document.querySelectorAll('.feat-toast .feat-fw-b')).toHaveLength(3);
+    expect(document.querySelector('.feat-fw')!.getAttribute('aria-hidden')).toBe('true');
+    expect(shown()[0]).toMatch(/\d+ sur \d+ · Voir mes badges/);
     await vi.advanceTimersByTimeAsync(toastMod.TOAST_MS + 450);
     expect(shown()).toEqual([expect.stringContaining('Forum')]);
     await vi.advanceTimersByTimeAsync(toastMod.TOAST_MS + 450);
@@ -283,3 +290,70 @@ describe('catalogue des textes', () => {
     expect(typeof catalog.featureAvailable('forum')).toBe('boolean');
   });
 });
+
+describe('widget « À découvrir » de l\'accueil', () => {
+  const NOW = Date.parse('2026-12-10T10:00:00Z');
+  const slot = () => document.getElementById('feat-home-slot');
+  beforeEach(() => {
+    document.getElementById('feat-home-slot')?.remove();
+    document.getElementById('cont-slot')?.remove();
+    const cont = document.createElement('div');
+    cont.id = 'cont-slot';
+    document.body.appendChild(cont);
+  });
+
+  it('trois fonctions jamais essayées sous « Reprendre », avec l\'avancement ; essai et affichage relayés', async () => {
+    store.writeBadges({ clip: '2026-12-01' });
+    home.mountFeatureHome(NOW);
+    expect(document.getElementById('cont-slot')!.nextElementSibling).toBe(slot());
+    const items = [...slot()!.querySelectorAll<HTMLAnchorElement>('[data-feat-home]')];
+    expect(items).toHaveLength(home.SUGGESTED);
+    expect(items.map((a) => a.dataset.featHome)).not.toContain('clip');
+    expect(slot()!.textContent).toContain('badges à gagner');
+    expect(slot()!.querySelector('.feat-home-n')!.textContent).toMatch(/^1 \/ \d+$/);
+    items[0]!.addEventListener('click', (e) => e.preventDefault());
+    items[0]!.click();
+    await settle();
+    const ev = calls.filter((c) => c.path === '/onboarding/event').map((c) => c.body.event);
+    expect(ev).toEqual(['fonctions_widget_vu', 'fonction_widget_essayee']);
+    // Un badge gagné pendant que l'accueil est affiché : le widget se redessine sans lui.
+    const first = items[0]!.dataset.featHome as never;
+    features.unlockFeature(first, { silent: true });
+    expect([...slot()!.querySelectorAll<HTMLElement>('[data-feat-home]')].map((a) => a.dataset.featHome)).not.toContain(first);
+  });
+
+  it('plus rien à découvrir, profil enfant ou croix : pas de widget (la croix vaut une semaine)', () => {
+    const all = Object.fromEntries(FEATURE_IDS.map((id) => [id, '2026-12-01']));
+    store.writeBadges(all);
+    home.mountFeatureHome(NOW);
+    expect(slot()).toBeNull();
+    expect(home.widgetHTML(all, NOW)).toBe('');
+    store.writeBadges({});
+    signIn(1, true);
+    home.mountFeatureHome(NOW);
+    expect(slot()).toBeNull();
+    signIn();
+    home.mountFeatureHome(NOW);
+    (slot()!.querySelector('[data-feat-home-hide]') as HTMLButtonElement).click();
+    expect(slot()).toBeNull();
+    const day = store.readBadgesHidden();
+    expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(home.hiddenNow(day, Date.parse(day + 'T12:00:00Z'))).toBe(true);
+    expect(home.hiddenNow(day, Date.parse(day + 'T00:00:00Z') + home.HIDE_DAYS * 86_400_000)).toBe(false);
+    expect(home.hiddenNow(null, NOW)).toBe(false);
+    expect(home.hiddenNow('n\'importe quoi', NOW)).toBe(false);
+  });
+
+  it('sans « Reprendre » sur la page : rien ; stockage refusé : sans lever', () => {
+    document.getElementById('cont-slot')!.remove();
+    home.mountFeatureHome(NOW);
+    expect(slot()).toBeNull();
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('plein'); });
+    expect(() => store.writeBadgesHidden('2026-12-10')).not.toThrow();
+    set.mockRestore();
+    const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('refusé'); });
+    expect(store.readBadgesHidden()).toBeNull();
+    get.mockRestore();
+  });
+});
+

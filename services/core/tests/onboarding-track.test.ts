@@ -109,6 +109,12 @@ describe('événements constatés par le serveur et signalés par l’app', () =
     expect(badge.status).toBe(204);
     await settle();
     expect(sent.at(-1)).toMatchObject({ event: 'onboarding_fonction_debloquee', properties: { fonction: 'qui-ecran', plateforme: 'windows', role: 'titulaire' } });
+
+    // Widget « À découvrir » de l'accueil : fonction proposée touchée.
+    const widget = await request(app, 'POST', '/user/onboarding/event', { token: owner.token, body: { event: 'fonction_widget_essayee', fonction: 'karaoke', plateforme: 'web' } });
+    expect(widget.status).toBe(204);
+    await settle();
+    expect(sent.at(-1)).toMatchObject({ event: 'onboarding_fonction_widget_essayee', properties: { fonction: 'karaoke' } });
   });
 
   it('refuse un événement inconnu, un texte libre ou une session absente', async () => {
