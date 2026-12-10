@@ -92,7 +92,7 @@ beforeAll(async () => {
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
   reloadSettings();
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => hiddenTab });
-  adm = await import('../src/ui/admin.js');
+  adm = await import('../src/ui/admin');
   await import('../src/ui/admin/pilotage');
   shell = await import('../src/ui/admin/shell');
   sections = await import('../src/ui/admin/sections');
