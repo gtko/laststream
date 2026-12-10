@@ -143,4 +143,59 @@ describe('page Scènes cultes', () => {
     await settle(100);
     expect($('#sc-ov')?.hidden).toBe(true);
   });
+
+  it('la scène se lance dans la fenêtre (copie légère) : commandes, fin de scène, Continuer le film reprend après ; échec = message', async () => {
+    const page = await import('../src/ui/scenes');
+    const real = page.sceneDeps.preview;
+    const calls: Array<Parameters<typeof real>[1]> = [];
+    const video = document.createElement('video');
+    Object.defineProperty(video, 'paused', { value: false, configurable: true });
+    video.pause = () => undefined;
+    let pos: number | null = null;
+    page.sceneDeps.preview = (_host, o) => { calls.push(o); return { stop: () => undefined, position: () => pos, video: () => video }; };
+    try {
+      location.hash = '#/scenes/jaws-boat';
+      await vi.waitFor(() => expect(calls).toHaveLength(1), { timeout: 5000 });
+      expect(calls[0]).toMatchObject({ start: QUOTE_AT - 25, stop: QUOTE_AT + 35, request: { type: 'movie', key: expect.stringMatching(/^movie:/) } });
+      expect($('.sc-live-wait')?.textContent).toContain('1080p');
+      calls[0]?.onPlaying();
+      expect($('#sc-ov-media')?.classList.contains('is-live')).toBe(true);
+      expect($('.sc-live-tag')?.textContent).toBe('1080p légère');
+      $('[data-scmute]')?.click();
+      expect(video.muted).toBe(true);
+      expect($('[data-scmute]')?.getAttribute('aria-pressed')).toBe('true');
+      $('[data-sctoggle]')?.click();
+      calls[0]?.onEnd();
+      expect($('.sc-live-end')).not.toBeNull();
+      $('[data-screplay]')?.click();
+      expect(calls).toHaveLength(2);
+      calls[1]?.onEnd();
+      played.length = 0;
+      pos = QUOTE_AT + 35;
+      $('.sc-live-end [data-scplay="continue"]')?.click();
+      await vi.waitFor(() => expect(played).toHaveLength(1));
+      expect(played[0]?.opts).toEqual({ resume: 'none', startAt: QUOTE_AT + 35 });
+      // Plein écran pendant la lecture dans la fenêtre : reprend à la position atteinte, s'arrête à la fin de la scène.
+      let n = calls.length;
+      location.hash = '#/scenes/jaws-boat-x';
+      location.hash = '#/scenes/jaws-boat';
+      await vi.waitFor(() => expect(calls.length).toBeGreaterThan(n), { timeout: 5000 });
+      await settle(100);
+      calls.at(-1)?.onPlaying();
+      pos = QUOTE_AT;
+      played.length = 0;
+      $('.sc-ov-main [data-scplay="scene"]')?.click();
+      await vi.waitFor(() => expect(played).toHaveLength(1));
+      expect(played[0]?.opts).toMatchObject({ startAt: QUOTE_AT, stopAt: QUOTE_AT + 35 });
+      n = calls.length;
+      location.hash = '#/scenes/jaws-boat-y';
+      location.hash = '#/scenes/jaws-boat';
+      await vi.waitFor(() => expect(calls.length).toBeGreaterThan(n), { timeout: 5000 });
+      await settle(100);
+      calls.at(-1)?.onFail('Aucune copie légère lisible ici : lance la scène en plein écran.');
+      expect($('.sc-live-note')?.textContent).toContain('plein écran');
+    } finally {
+      page.sceneDeps.preview = real;
+    }
+  });
 });

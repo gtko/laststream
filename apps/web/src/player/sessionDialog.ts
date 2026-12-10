@@ -6,6 +6,7 @@ import '../styles/dialog-search.css';
 import { dialogClock, parseSubtitles } from '@laststream/protocol/dialog';
 import { wantedSubLang } from '../data/langPrefs';
 import { findInSources, highlightHtml, pickDialogTracks } from './dialogFind';
+import { refinedAt, refinedWindow, sceneLaunchOf } from './sceneRefine';
 import { isOfflineView } from './offlinePlay';
 import { serverAlive, serverBase, subtitlesVttUrl } from './server';
 import { normalizeLang } from './tracks';
@@ -174,4 +175,22 @@ function render(p: PlayerSession): void {
   status.textContent = msg;
   // eslint-disable-next-line laststream/no-html-sink -- textes des sous-titres échappés (hitHtml, highlightHtml)
   list.innerHTML = d.results.map((r) => hitHtml(r, many)).join('');
+}
+
+/**
+ * Scène culte (LAST-1728) : cherche la réplique dans les sous-titres de la copie lue et recale la scène (début, arrêt) si
+ * le moment estimé depuis une autre copie était décalé. Sans réplique sûre, rien ne bouge.
+ */
+export async function refineScene(p: PlayerSession): Promise<void> {
+  const scene = sceneLaunchOf(p.launchOpts);
+  if (!scene) return;
+  const sources = await ensureSources(p);
+  if (S.P !== p || p.stopAt === undefined) return;
+  const w = refinedWindow(scene, refinedAt(sources, scene));
+  if (!w) return;
+  p.stopFrom = w.start;
+  p.stopAt = w.stop;
+  p.clipArmed = false;
+  const m = await import('./sessionActions.js');
+  if (S.P === p) m.seekTo(w.start);
 }

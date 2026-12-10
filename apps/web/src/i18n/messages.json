@@ -213,6 +213,9 @@
  "100 dernières au plus ; messages épurés par le serveur.": [
   "src/ui/admin/platform.js"
  ],
+ "1080p légère": [
+  "src/ui/scenes.ts"
+ ],
  "1080p · Full HD": [
   "src/ui/settings.js"
  ],
@@ -609,7 +612,8 @@
  "Activer le son": [
   "src/ui/fragments.js",
   "src/ui/player.js",
-  "src/ui/preview.js"
+  "src/ui/preview.js",
+  "src/ui/scenes.ts"
  ],
  "Activer le stockage persistant": [
   "src/ui/downloads.js"
@@ -1791,6 +1795,9 @@
  "Aucune connexion : seul le fichier téléchargé est disponible": [
   "src/player/sessionFailover.ts"
  ],
+ "Aucune copie légère lisible ici : lance la scène en plein écran.": [
+  "src/ui/scenePreview.ts"
+ ],
  "Aucune couleur exploitable dans ce contenu.": [
   "src/ui/settingsThemeEditor.ts"
  ],
@@ -2906,6 +2913,9 @@
  "Cette collection n'est pas disponible pour le moment.": [
   "src/ui/avatar-studio.js"
  ],
+ "Cette copie ne se lit pas ici : lance la scène en plein écran.": [
+  "src/ui/scenePreview.ts"
+ ],
  "Cette fiche n’a pas pu être chargée.": [
   "src/ui/addonFiche.js",
   "src/ui/fiche.js"
@@ -3843,9 +3853,6 @@
  "Comme les autres titres": [
   "src/data/langRules.ts"
  ],
- "Commencer le film au début": [
-  "src/ui/scenes.ts"
- ],
  "Commencer à regarder": [
   "src/ui/foyer-join.js"
  ],
@@ -4157,6 +4164,9 @@
  "Continuer l'édition": [
   "src/ui/profile-editor.js"
  ],
+ "Continuer le film": [
+  "src/ui/scenes.ts"
+ ],
  "Contrôle parental": [
   "src/ui/profile-editor.js"
  ],
@@ -4316,7 +4326,8 @@
   "index.html",
   "src/remote/phoneView.ts",
   "src/ui/player.js",
-  "src/ui/preview.js"
+  "src/ui/preview.js",
+  "src/ui/scenes.ts"
  ],
  "Couper le son (M)": [
   "index.html",
@@ -4543,6 +4554,9 @@
  ],
  "Dans la collection ({n})": [
   "src/ui/homeCreate.ts"
+ ],
+ "Dans la fenêtre, la scène se lit en 1080p légère. En plein écran : la meilleure source, les sous-titres, et le film continue après.": [
+  "src/ui/scenes.ts"
  ],
  "Dans la même humeur": [
   "src/ui/scenes.ts"
@@ -6321,6 +6335,12 @@
  "Film de l’année": [
   "src/ui/retro.js"
  ],
+ "Film depuis la scène": [
+  "src/ui/scenes.ts"
+ ],
+ "Film depuis le début": [
+  "src/ui/scenes.ts"
+ ],
  "Film du mois": [
   "src/ui/retro.js"
  ],
@@ -6450,6 +6470,9 @@
  ],
  "Fin de la liste": [
   "src/ui/infinite.js"
+ ],
+ "Fin de la scène": [
+  "src/ui/scenes.ts"
  ],
  "Fin de la scène. Appuie sur Lecture pour continuer le film.": [
   "src/ui/scenes.ts"
@@ -7642,6 +7665,9 @@
  "Je cherche d’après ta description…": [
   "src/ui/search.js"
  ],
+ "Je cherche le moment de la réplique…": [
+  "src/ui/scenes.ts"
+ ],
  "Je cherche le moment exact dans les sous-titres…": [
   "src/ui/scenes.ts"
  ],
@@ -7651,6 +7677,9 @@
  "Je cherche qui dit ça…": [
   "src/ui/search.js"
  ],
+ "Je cherche une copie 1080p légère…": [
+  "src/ui/scenes.ts"
+ ],
  "Je compare au casting ({done} sur {total})…": [
   "src/player/whoView.ts"
  ],
@@ -7659,6 +7688,9 @@
  ],
  "Je participe": [
   "src/ui/forum.js"
+ ],
+ "Je prépare la scène…": [
+  "src/ui/scenes.ts"
  ],
  "Je prépare les personnages ({done} sur {total})…": [
   "src/player/whoView.ts"
@@ -7918,9 +7950,6 @@
  ],
  "La scène du jour": [
   "src/ui/homeScenes.ts"
- ],
- "La scène se lit dans le lecteur, depuis tes sources. À la fin, elle se met en pause : Lecture continue le film juste après.": [
-  "src/ui/scenes.ts"
  ],
  "La soirée doit avoir lieu dans les 90 prochains jours.": [
   "src/data/eveningForm.ts"
@@ -8294,6 +8323,9 @@
  ],
  "Le lien de ce fichier a expiré et n’a pas pu être renouvelé. Réessaie dans un moment.": [
   "src/downloads/webMessages.ts"
+ ],
+ "Le lien de la source n’a pas pu être préparé : lance la scène en plein écran.": [
+  "src/ui/scenePreview.ts"
  ],
  "Le lien entier ou seulement son code : les deux fonctionnent.": [
   "src/ui/auth-ui.js"
@@ -8671,6 +8703,9 @@
  ],
  "Lecture impossible.": [
   "src/ui/settings-media.js"
+ ],
+ "Lecture ou pause": [
+  "src/ui/scenes.ts"
  ],
  "Lecture partagée impossible sur cet appareil.": [
   "src/party/join.ts"
@@ -11602,7 +11637,8 @@
  ],
  "Plein écran": [
   "index.html",
-  "src/ui/player.js"
+  "src/ui/player.js",
+  "src/ui/scenes.ts"
  ],
  "Plein écran (F)": [
   "index.html",
@@ -13162,6 +13198,9 @@
  ],
  "Revoir la rétrospective": [
   "src/ui/retro.js"
+ ],
+ "Revoir la scène": [
+  "src/ui/scenes.ts"
  ],
  "Revoir le dernier épisode": [
   "src/ui/shows.js"
@@ -17112,6 +17151,9 @@
  ],
  "Voir": [
   "src/ui/downloadBtn.js"
+ ],
+ "Voir en plein écran": [
+  "src/ui/scenes.ts"
  ],
  "Voir la diffusion": [
   "src/ui/calendarPage.js"
