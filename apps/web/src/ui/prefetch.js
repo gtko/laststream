@@ -62,8 +62,8 @@ function warmTitle(key) {
 const ROUTES = [
   [/^#\/settings$/, () => import('./settings.js')],
   [/^#\/search$/, () => import('./search.js')],
-  [/^#\/discover$/, () => import('./discover.js')],
-  [/^#\/stats$/, () => import('./stats.js')],
+  [/^#\/discover$/, () => import('./discover')],
+  [/^#\/stats$/, () => import('./stats')],
   [/^#\/ensemble/, () => import('./ensemble.js')],
   [/^#\/forum/, () => import('./forum.js')],
   [/^#\/downloads$/, () => import('./downloads.js')],

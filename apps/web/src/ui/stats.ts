@@ -17,10 +17,14 @@ import { columnsSvg, rowsSvg } from './statsCharts';
 import { state } from './state.js';
 import { esc, fmtMin } from './util';
 import { t as tr, intlLocale } from '../i18n';
+import type { MetaEntry, StatsResult, TitleMeta, TmdbTitleRaw } from '../data/stats';
+import type { WatchedTitle } from '../data/watchedHistory';
+
+const root = detailEl as HTMLElement;
 
 const MONTH_SHORT = ['jan', tr('fév'), 'mar', 'avr', 'mai', 'juin', 'juil', tr('août'), 'sep', 'oct', 'nov', tr('déc')];
 const WEEK_SHORT = [tr('Lun'), tr('Mar'), tr('Mer'), tr('Jeu'), tr('Ven'), tr('Sam'), tr('Dim')];
-const ROLE_LABEL = { director: tr('Réalisateur'), creator: tr('Créateur'), cast: tr('Acteur') };
+const ROLE_LABEL: Record<string, string> = { director: tr('Réalisateur'), creator: tr('Créateur'), cast: tr('Acteur') };
 
 const storage = () => {
   try {
@@ -29,11 +33,11 @@ const storage = () => {
     return undefined;
   }
 };
-const int = (n) => Math.round(n).toLocaleString(intlLocale());
-const count = (n, one, many) => int(n) + ' ' + (n === 1 ? one : many);
-const argmax = (a) => a.indexOf(Math.max(...a));
-const fmtDay = (ts) => new Date(ts).toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const fmtDuration = (minutes) => fmtMin(minutes) || tr('0 min');
+const int = (n: number) => Math.round(n).toLocaleString(intlLocale());
+const count = (n: number, one: string, many: string) => int(n) + ' ' + (n === 1 ? one : many);
+const argmax = (a: readonly number[]) => a.indexOf(Math.max(...a));
+const fmtDay = (ts: number) => new Date(ts).toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const fmtDuration = (minutes: number) => fmtMin(minutes) || tr('0 min');
 
 let runId = 0;
 
@@ -44,13 +48,13 @@ export function showStats() {
   state.kind = 'stats';
   document.title = tr('Statistiques · Laststream');
   const who = userStore.currentProfile().name || '';
-  detailEl.innerHTML = topBar(false) +
+  root.innerHTML = topBar(false) + // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes dynamiques échappés par esc
     '<article class="svc-page stats-page" aria-labelledby="stats-title">' +
     '<header class="stats-head"><p class="svc-eyebrow">' + esc(who ? tr('Profil · {who}', { who }) : tr('Profil')) + '</p>' +
     '<h1 class="stats-title" id="stats-title" tabindex="-1">' + tr('Statistiques') + '</h1>' +
     '<p class="stats-intro">' + tr('Ce que ce profil a regardé : films et séries marqués vus ou terminés.') + '</p></header>' +
     '<div class="stats-body" id="stats-body" aria-live="polite"><p class="row-msg">' + tr('Calcul des statistiques…') + '</p></div></article>';
-  detailEl.querySelector('#stats-title')?.focus({ preventScroll: true });
+  root.querySelector<HTMLElement>('#stats-title')?.focus({ preventScroll: true });
   return refresh();
 }
 
@@ -61,8 +65,8 @@ async function refresh() {
   const ratings = userStore.getRatings().length;
   const cache = readMetaCache(storage());
   const now = Date.now();
-  const metas = new Map();
-  const missing = [];
+  const metas = new Map<string, TitleMeta>();
+  const missing: WatchedTitle[] = [];
   for (const t of pickDetailTargets(titles, DETAIL_LIMIT)) {
     const hit = cache.get(t.key);
     if (hit && isFreshMeta(hit, now)) metas.set(t.key, hit.meta);
@@ -81,24 +85,24 @@ async function refresh() {
 }
 
 /** Fiches TMDB avec crédits ; un échec laisse le titre estimé (il sera retenté à la prochaine ouverture). */
-async function fetchMetas(targets) {
-  const out = new Map();
+async function fetchMetas(targets: WatchedTitle[]) {
+  const out = new Map<string, MetaEntry>();
   await Promise.all(targets.map((t) => tmdb(t.type + '/' + t.id, { append_to_response: 'credits' })
-    .then((raw) => { out.set(t.key, { at: Date.now(), meta: metaFromTmdb(t.type, t.key, raw) }); })
+    .then((raw) => { out.set(t.key, { at: Date.now(), meta: metaFromTmdb(t.type, t.key, raw as TmdbTitleRaw) }); })
     .catch(() => undefined)));
   return out;
 }
 
-function paint(titles, metas, ratings, loading) {
-  const body = detailEl.querySelector('#stats-body');
+function paint(titles: WatchedTitle[], metas: Map<string, TitleMeta>, ratings: number, loading: boolean) {
+  const body = root.querySelector('#stats-body');
   if (!body || state.kind !== 'stats') return;
-  body.innerHTML = renderStats(computeStats({ titles, metas, ratings, now: Date.now() }), loading);
+  body.innerHTML = renderStats(computeStats({ titles, metas, ratings, now: Date.now() }), loading); // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes dynamiques échappés par esc
 }
 
-const card = (k, v, s = '') => '<div class="stat-card"><span class="stat-k">' + esc(k) + '</span><strong class="stat-v">' + v + '</strong>' +
+const card = (k: string, v: string, s = '') => '<div class="stat-card"><span class="stat-k">' + esc(k) + '</span><strong class="stat-v">' + v + '</strong>' +
   (s ? '<span class="stat-s">' + esc(s) + '</span>' : '') + '</div>';
-const panel = (title, body, wide = false) => '<section class="stats-panel' + (wide ? ' is-wide' : '') + '"><h2>' + esc(title) + '</h2>' + body + '</section>';
-const note = (text) => '<p class="stats-note">' + esc(text) + '</p>';
+const panel = (title: string, body: string, wide = false) => '<section class="stats-panel' + (wide ? ' is-wide' : '') + '"><h2>' + esc(title) + '</h2>' + body + '</section>';
+const note = (text: string) => '<p class="stats-note">' + esc(text) + '</p>';
 
 function emptyState() {
   return '<div class="stats-empty"><p class="stats-empty-t">' + tr('Pas encore de statistiques') + '</p>' +
@@ -107,13 +111,13 @@ function emptyState() {
 }
 
 /** Explication d'un panneau sans données : fiches TMDB en cours de chargement, indisponibles, ou simplement vides. */
-function detailNote(s, loading) {
+function detailNote(s: StatsResult, loading: boolean) {
   if (loading) return tr('Chargement des fiches TMDB…');
   if (s.totals.detailed === 0) return tr('Fiches TMDB indisponibles pour l’instant : genres, décennies et personnes ne peuvent pas être calculés.');
   return tr('Pas encore de données pour ce panneau.');
 }
 
-function renderStats(s, loading) {
+function renderStats(s: StatsResult, loading: boolean) {
   if (s.empty) return retroLink() + emptyState();
   const t = s.totals;
   const estShare = t.minutes > 0 ? Math.round((t.estimatedMinutes / t.minutes) * 100) : 0;
@@ -147,7 +151,7 @@ function retroLink() {
     '<span>' + tr('Tes heures, tes films, tes séries et ton profil de l’année, à partager →') + '</span></a>' + monthly;
 }
 
-function monthsPanel(s) {
+function monthsPanel(s: StatsResult) {
   if (!s.hasDates) return panel(tr('Heures par mois'), note(tr('Pas de dates de visionnage sur cet appareil : le graphique apparaît avec l’historique du compte.')), true);
   const items = s.months.map((m) => ({ label: MONTH_SHORT[m.month], value: m.minutes / 60, title: MONTH_SHORT[m.month] + ' : ' + fmtDuration(m.minutes) }));
   return panel(tr('Heures par mois'),
@@ -156,7 +160,7 @@ function monthsPanel(s) {
     note(tr('Chaque titre compte pour le mois de sa dernière lecture.')), true);
 }
 
-function rhythmPanel(s) {
+function rhythmPanel(s: StatsResult) {
   if (!s.hasDates) return panel(tr('Jour et moment préférés'), note(tr('Disponible quand l’historique du compte a des dates de lecture.')));
   if (!s.weekday.some((m) => m > 0)) return panel(tr('Jour et moment préférés'), note(tr('Pas encore assez de dates de lecture.')));
   const items = WEEK_SHORT.map((label, i) => ({ label, value: s.weekday[i] / 60, title: WEEKDAYS[i] + ' : ' + fmtDuration(s.weekday[i]) }));
@@ -166,7 +170,7 @@ function rhythmPanel(s) {
     note(tr('D’après la dernière lecture de chaque titre, à l’heure locale.')));
 }
 
-function reperesPanel(s) {
+function reperesPanel(s: StatsResult) {
   const hasTv = s.totals.seriesDone + s.totals.seriesOngoing > 0;
   const streak = s.streak.current ? tr('<strong>{current} d’affilée</strong>', { current: count(s.streak.current, 'jour', 'jours') }) : tr('aucune en cours');
   const rows = [
@@ -181,14 +185,14 @@ function reperesPanel(s) {
   return panel(tr('Repères'), '<dl class="stats-kv">' + rows.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + v + '</dd>').join('') + '</dl>');
 }
 
-function genresPanel(s, loading) {
+function genresPanel(s: StatsResult, loading: boolean) {
   if (!s.genres.length) return panel(tr('Genres préférés'), note(detailNote(s, loading)));
   return panel(tr('Genres préférés'),
     '<p class="stats-sub">' + tr('Titres vus par genre (8 premiers)') + '</p>' +
     rowsSvg(s.genres.map((g) => ({ label: g.name, value: g.count })), { ariaLabel: tr('Titres vus par genre'), fmt: (v) => String(v) }));
 }
 
-function decadesPanel(s, loading) {
+function decadesPanel(s: StatsResult, loading: boolean) {
   if (!s.decades.length) return panel(tr('Décennies de sortie'), note(detailNote(s, loading)));
   const items = s.decades.map((d) => ({ label: '’' + String(d.decade % 100).padStart(2, '0'), value: d.count, title: d.decade + ' : ' + count(d.count, 'titre', 'titres') }));
   return panel(tr('Décennies de sortie'),
@@ -196,14 +200,14 @@ function decadesPanel(s, loading) {
     columnsSvg(items, { ariaLabel: tr('Titres vus par décennie de sortie'), fmt: (v) => String(v), height: 140 }));
 }
 
-function peoplePanel(s, loading) {
+function peoplePanel(s: StatsResult, loading: boolean) {
   if (!s.people.length) return panel(tr('Acteurs et réalisateurs les plus vus'), note(detailNote(s, loading)), true);
   const items = s.people.map((p) => '<li><span class="sp-name">' + esc(p.name) + '</span><span class="sp-meta">' + esc(ROLE_LABEL[p.role]) + ' · ' +
     esc(count(p.titles, 'titre', 'titres')) + (p.minutes ? ' · ' + esc(fmtDuration(p.minutes)) : '') + '</span></li>').join('');
   return panel(tr('Acteurs et réalisateurs les plus vus'), '<ol class="stats-people">' + items + '</ol>', true);
 }
 
-function footnote(s) {
+function footnote(s: StatsResult) {
   const t = s.totals;
   const parts = [tr('Calcul sur {detailed} titre{v} sur {titles} avec leur fiche TMDB.', { detailed: t.detailed, v: (t.detailed > 1 ? 's' : ''), titles: t.titles })];
   if (t.detailed < t.titles) parts.push(tr('Les autres comptent avec une durée estimée (médiane des titres détaillés) ; les séries non détaillées comptent en cours.'));
@@ -213,5 +217,5 @@ function footnote(s) {
 
 // Les changements de « vu » et les relectures du compte mettent la page à jour sans la recharger.
 onDataEvent((e) => {
-  if ((e.kind === 'watched' || e.kind === 'remote') && state.kind === 'stats' && detailEl.querySelector('#stats-body')) void refresh();
+  if ((e.kind === 'watched' || e.kind === 'remote') && state.kind === 'stats' && root.querySelector('#stats-body')) void refresh();
 });

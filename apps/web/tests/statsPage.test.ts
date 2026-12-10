@@ -54,7 +54,7 @@ function mockFetch(url: string, init?: RequestInit): Response {
   return json({ error: 'not_found' }, 404);
 }
 
-let statsMod: typeof import('../src/ui/stats.js');
+let statsMod: typeof import('../src/ui/stats');
 let userStoreMod: typeof import('../src/data/userStore');
 let serverMod: typeof import('../src/data/serverUserStore');
 let transportMod: typeof import('../src/data/transport');
@@ -74,7 +74,7 @@ beforeAll(async () => {
   Element.prototype.scrollIntoView = () => undefined;
   // Date figée (dimanche 19 octobre 2026, midi) : la série de jours et les mois sont déterministes.
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 19, 12, 0) });
-  statsMod = await import('../src/ui/stats.js');
+  statsMod = await import('../src/ui/stats');
   userStoreMod = await import('../src/data/userStore');
   serverMod = await import('../src/data/serverUserStore');
   transportMod = await import('../src/data/transport');
