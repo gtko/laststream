@@ -116,6 +116,47 @@ describe('liste des conversations', () => {
     expect(h.subs.size).toBe(0);
     expect(el.textContent).toBe('');
   });
+
+  it('« Nouveau groupe » : nom + 2 amis cochés, crée le groupe et prévient', async () => {
+    setStore([msg('1', 'p1', 'Salut', Date.now())]);
+    const el = document.createElement('div');
+    document.body.append(el);
+    const toast = vi.fn();
+    const off = renderConversationList(el, { toast });
+    el.querySelector<HTMLButtonElement>('.cvl-add')!.click();
+    const dlg = document.querySelector('.cvd')!;
+    expect(dlg.querySelectorAll('.cvd-person').length).toBe(3);
+    const ok = dlg.querySelector<HTMLButtonElement>('.cvm-btn.is-accent')!;
+    expect(ok.disabled).toBe(true);
+    const name = dlg.querySelector<HTMLInputElement>('.cvd-input')!;
+    name.value = ' Ciné ';
+    name.dispatchEvent(new Event('input'));
+    const boxes = [...dlg.querySelectorAll<HTMLInputElement>('.cvd-person input')];
+    for (const b of boxes) { b.checked = true; b.dispatchEvent(new Event('change')); }
+    const last = boxes[2]!;
+    last.checked = false;
+    last.dispatchEvent(new Event('change'));
+    expect(dlg.querySelector('.cvd-hint')).not.toBeNull();
+    expect(ok.disabled).toBe(false);
+    ok.click();
+    await flush();
+    await flush();
+    expect(store.createGroup).toHaveBeenCalledWith('Ciné', ['p1', 'p2']);
+    expect(toast).toHaveBeenCalledWith('Groupe créé.');
+    document.querySelector('.cvd-veil')?.remove();
+    off();
+  });
+
+  it('« Nouveau groupe » sans ami : invite à en ajouter', () => {
+    setStore([msg('1', 'p1', 'Salut', Date.now())], { friends: [], household: [] });
+    const el = document.createElement('div');
+    document.body.append(el);
+    const off = renderConversationList(el);
+    el.querySelector<HTMLButtonElement>('.cvl-add')!.click();
+    expect(document.querySelector('.cvd')!.textContent).toContain('Ajoute d’abord des amis');
+    document.querySelector('.cvd-veil')?.remove();
+    off();
+  });
 });
 
 describe('fenêtre ancrée', () => {
