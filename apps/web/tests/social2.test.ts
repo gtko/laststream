@@ -134,7 +134,7 @@ describe('bibliothèque d’un ami', () => {
 
 describe('salons publics', () => {
   it('liste (affiche, titre, participants, langue) et filtre par langue', async () => {
-    await import('../src/ui/parties.js');
+    await import('../src/ui/parties');
     routes = (c) => (c.path.startsWith('/party?') ? json({ rooms: [
       { id: 'r1', title: 'Severance', poster: '/s.jpg', language: 'fr', mediaType: 'series', host: 'alice', participants: 3, maxParticipants: 20, createdAt: '2026-01-01' },
       { id: 'r2', title: 'Alien', poster: null, language: 'en', mediaType: 'movie', host: 'bob', participants: 2, maxParticipants: 2, createdAt: '2026-01-01' },
@@ -172,7 +172,7 @@ describe('salons publics', () => {
   });
 
   it('page d’un salon : « Rejoindre » demande un ticket puis ouvre le WebSocket relatif au serveur', async () => {
-    const p = await import('../src/ui/parties.js');
+    const p = await import('../src/ui/parties');
     const { partyBridge } = await import('../src/party/bridge');
     const room = { id: 'r1', visibility: 'private', title: 'Severance', poster: '/s.jpg', language: 'fr', media: { type: 'series', tmdbId: 95396, season: 1, episode: 2 }, fingerprint: { fileName: 'x.mkv' }, host: 'alice', participants: 2, maxParticipants: 20, createdAt: '2026-01-01' };
     routes = (c) => (c.method === 'GET' && c.path === '/party/r1' ? json({ room }) : c.method === 'POST' && c.path === '/party/r1/join' ? json({ ticket: 'T', expiresAt: '2026-01-01', wsPath: '/party/r1/ws?ticket=T', room }) : undefined);
@@ -198,7 +198,7 @@ describe('salons publics', () => {
 
   it('salon public depuis un profil enfant : « Rejoindre » est désactivé', async () => {
     const { auth } = await import('../src/data/auth');
-    const p = await import('../src/ui/parties.js');
+    const p = await import('../src/ui/parties');
     const before = auth.profile;
     auth.profile = { id: 'k', name: 'Léo', isKid: true, kidMaxAge: 10 } as any;
     const room = { id: 'r9', visibility: 'public', title: 'Public', poster: null, language: 'fr', media: { type: 'movie', tmdbId: 1 }, fingerprint: null, host: 'alice', participants: 1, maxParticipants: 20, createdAt: '2026-01-01' };
@@ -211,7 +211,7 @@ describe('salons publics', () => {
   });
 
   it('salon introuvable : message', async () => {
-    const p = await import('../src/ui/parties.js');
+    const p = await import('../src/ui/parties');
     routes = (c) => (c.path === '/party/zzz' ? json({ error: 'room_not_found' }, 404) : undefined);
     detail().innerHTML = '';
     await p.showParty('zzz');
@@ -225,7 +225,7 @@ describe('page Watch parties (refonte)', () => {
     const { getState } = await import('../src/data/socialStore');
     getState().friends = friends as any;
     routes = (c) => (c.path.startsWith('/party?') ? json({ rooms, nextCursor: null }) : undefined);
-    const p = await import('../src/ui/parties.js');
+    const p = await import('../src/ui/parties');
     detail().innerHTML = '';
     (await import('../src/ui/ensemble')).showEnsemble('maintenant');
     await tick(120);
@@ -302,7 +302,7 @@ describe('page Watch parties (refonte)', () => {
     let release: (r: Response) => void = () => undefined;
     const first = new Promise<Response>((res) => { release = res; });
     routes = (c) => (c.path.startsWith('/party?') && !c.path.includes('language=en') ? (first as unknown as Response) : c.path.includes('language=en') ? json({ rooms: [room({ id: 'e', title: 'English One', language: 'en' })], nextCursor: null }) : undefined);
-    await import('../src/ui/parties.js');
+    await import('../src/ui/parties');
     detail().innerHTML = '';
     (await import('../src/ui/ensemble')).showEnsemble('maintenant');
     await tick(20);

@@ -14,7 +14,7 @@ import { teardownFiche } from './fiche.js';
 import { brand } from './fragments.js';
 import { tabbar } from './home.js';
 import { ICON } from './icons';
-import { mountPartiesPane, openCreateParty } from './parties.js';
+import { mountPartiesPane, openCreateParty } from './parties';
 import { ensFriendsBadgeHTML, socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { mainNavHTML, topActionsHTML } from './topnav';
