@@ -25,7 +25,7 @@ import { fileCodecsOf } from '../party/compat';
 import { probeUrl as probeHeaderUrl } from '../party/headerCodecs';
 import { startWebAudio } from './webaudio/controller';
 import { launchLang, listed, MEMORY_STEPS, searchInstead } from './session';
-import { markAllowed, showSourcesPanel } from './sessionActions.js';
+import { markAllowed, showSourcesPanel } from './sessionActions';
 import { failover, localFailure, nextCandidate, recordRace } from './sessionFailover';
 import { nativeOptions, pollMoreSources } from './sessionNative';
 import { loaderExtra } from './sessionOpen';

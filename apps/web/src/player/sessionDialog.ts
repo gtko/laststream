@@ -143,7 +143,7 @@ function jump(p: PlayerSession, at: number): void {
   if (!Number.isFinite(at) || S.P !== p || !p.engine) return;
   const to = Math.max(0, at - LEAD_SEC);
   // Import à l'exécution : sessionActions importe déjà ce module à la demande (pas de cycle au chargement).
-  void import('./sessionActions.js').then((m) => {
+  void import('./sessionActions').then((m) => {
     m.seekTo(to);
     ui().closePanel();
     const eng = p.engine as PlayerEngine;

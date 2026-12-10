@@ -22,7 +22,7 @@ import { parseProbe } from './tracks';
 import { nextPhase } from './phase';
 import { partyBridge } from '../party/bridge';
 import { setPresenceMedia } from '../data/presenceV2';
-import { markAllowed, streamEpisode } from './sessionActions.js';
+import { markAllowed, streamEpisode } from './sessionActions';
 import { teardown } from './sessionClose';
 import { syncNative } from './sessionNative';
 import { playView } from './sessionPlay';

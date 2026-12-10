@@ -2,7 +2,7 @@
  * les mêmes actions que les boutons du lecteur (onAction, seekTo), donc mêmes règles : salon, diffusion, mémoire des langues. */
 import { S, headingFor, nextRef } from './sessionState';
 import { allSubtitleTracks } from './sessionTracks';
-import { onAction, seekTo } from './sessionActions.js';
+import { onAction, seekTo } from './sessionActions';
 import { activeSkip } from './skip';
 import { stepVolume } from './keys';
 interface RemoteTrack { id: string; label: string; on: boolean }
@@ -58,8 +58,8 @@ export function remoteControl(c: RemoteCommand): boolean {
     case 'seekTo': seekTo(c.t as number); return true;
     case 'vol': if (eng) { eng.setMuted(false); eng.setVolume(stepVolume(c.v as number, 0)); } return true;
     case 'mute': if (eng) eng.setMuted(c.on as boolean); return true;
-    case 'audio': onAction('audio', { id: c.id }); return true;
-    case 'sub': onAction('sub', { id: c.id }); return true;
+    case 'audio': onAction('audio', { id: c.id as string }); return true;
+    case 'sub': onAction('sub', { id: c.id as string }); return true;
     case 'next': onAction('next'); return true;
     case 'skip': onAction('skip'); return true;
     case 'stop': onAction('close'); return true;

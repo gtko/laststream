@@ -12,7 +12,7 @@ import { freshIncoming, handleNativeReact, handleNativeReply, handleNativeReplyT
 import { openShareDialog } from '../ui/socialHooks.js';
 import { cinemaEndsOnTeardown, durationOf, filmEnded, friendsWatching, heatBars, hiddenElements, initialOf, isTouchLayout, menuSelection, remainingLabel, roomNames, startPolicy, toggleElement, untilFor } from './playbackSocial';
 import { clusterNotes, crossing, liveFlashDue, mediaKey, rearmed, upsertNotes } from './notesTimeline';
-import { seekTo } from './sessionActions.js';
+import { seekTo } from './sessionActions';
 import { canClip, openClip } from './sessionClip';
 import { resolveMedia } from './sessionPlay';
 import { S, notesAllowed } from './sessionState';

@@ -5,7 +5,7 @@ import { directFetchRange } from '../thumbs/direct';
 import { createRangeFetch, nativeKind, parseDebridUrl, publicHttpsHost } from '../sources/debrid/http';
 import { loadAc3Decoder } from '../relay/player/ac3';
 import { isCasting } from './sessionCast';
-import { seekTo } from './sessionActions.js';
+import { seekTo } from './sessionActions';
 import { S } from './sessionState';
 import { t as tr } from '../i18n';
 import type { FetchRange } from '../thumbs/bytes';

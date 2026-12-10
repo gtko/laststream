@@ -25,7 +25,7 @@ import { createCueView } from './cueView';
 import { createTickLoop, tickPlan } from './tickLoop';
 import { partyBridge } from '../party/bridge';
 import { presenceTick } from '../data/presenceV2';
-import { playEpisode, submitTarget } from './sessionActions.js';
+import { playEpisode, submitTarget } from './sessionActions';
 import { closePlayer } from './sessionClose';
 import { failover } from './sessionFailover';
 import { continuesPart, ensureEpisodes } from './sessionOpen';
