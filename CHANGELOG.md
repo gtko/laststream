@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.213 – 2026-12-10
+
+- Scènes cultes de l'accueil : une seule bande, à la hauteur des autres rangées (#298) — @gtko
+
 ## v1.0.212 – 2026-12-10
 
 - Profil enfant : plusieurs films qui défilent dans la mise en avant (#299) — @gtko
