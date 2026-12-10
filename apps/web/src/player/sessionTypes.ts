@@ -26,7 +26,7 @@ import type { DialogResult, DialogSource } from './dialogFind';
 import type { CharRef } from '../faces/characters';
 import type { CastPerson } from '../faces/match';
 import type { MediaRef, Note } from '../data/socialV2Api';
-import type { createPlayerUI } from './ui.js';
+import type { createPlayerUI } from './ui';
 
 export type PlayerUI = ReturnType<typeof createPlayerUI>;
 export type PlayerEngine = HtmlEngine | MpvEngine | NativeEngine | AvEngine;
