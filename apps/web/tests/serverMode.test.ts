@@ -9,7 +9,7 @@ vi.mock('@capacitor/core', async (importOriginal) => {
 import { DEFAULT_BASE, getSettings, PUBLIC_BASE, reloadSettings, saveSettings, SETTINGS_STORAGE_KEY } from '../src/data/config';
 import { reconcileConfig } from '../src/data/configSync';
 import { effectiveBase, isLocalHttpBase, prepareServer, setDevLocalProbe, setRelaunch, setServedOrigin, switchServer, type ServerContext } from '../src/data/serverMode';
-import { ensureServerSetup } from '../src/ui/server-setup.js';
+import { ensureServerSetup } from '../src/ui/server-setup';
 
 const LAN = 'http://192.168.1.20:7000';
 const NAS = 'https://nas.example.com';
@@ -102,6 +102,17 @@ describe('Android : serveur Laststream par défaut', () => {
     expect(resolved).toBe(true);
     expect(document.querySelector('#srv-setup')).toBeNull();
     expect(getSettings()).toMatchObject({ base: PUBLIC_BASE, mode: 'public' });
+  });
+
+  it('« Tester » lit l’adresse saisie et affiche la réponse du serveur', async () => {
+    stubFetch(() => down());
+    void ensureServerSetup();
+    await vi.waitFor(() => expect(document.querySelector('#srv-setup')).not.toBeNull());
+    (document.querySelector('#srv-setup input[name="base"]') as HTMLInputElement).value = NAS;
+    (document.querySelector('[data-srv-test]') as HTMLElement).click();
+    await vi.waitFor(() => expect((document.querySelector('#srv-setup input[name="base"]') as HTMLInputElement).value).toBe(NAS));
+    await vi.waitFor(() => expect(document.querySelector('#srv-msg')?.getAttribute('data-ok')).toBe('0'));
+    document.querySelector('#srv-setup')?.remove();
   });
 
   it('une page HTML (fallback SPA) n’est pas lastAddon : écran de saisie', async () => {

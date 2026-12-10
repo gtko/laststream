@@ -5,10 +5,10 @@ import { addRow, newRowId, type CustomRow, type HomeLayout, type Place, type Row
 import { genreChoices } from '../data/homeRowSources';
 import { loadCatalog, searchCatalog } from '../data/collections/catalog';
 import { tmdb } from '../data/lt';
-import { studioIds } from './searchStudio.js';
+import { studioIds } from './searchStudio';
 import { openCreator } from './homeCreate';
 import { toast } from './dom.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 export interface AddDeps {

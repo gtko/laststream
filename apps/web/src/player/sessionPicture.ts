@@ -3,11 +3,11 @@
  * avec mpv. */
 import '../styles/player-picture.css';
 import { state as appState } from '../ui/state.js';
-import { isTvDevice } from '../ui/device.js';
+import { isTvDevice } from '../ui/device';
 import { autoPicture, effectivePicture, mpvPicture, pictureChoice, pictureLabel, storePictureChoice } from './picture';
 import { shellHasPictures } from './shell';
 import { S } from './sessionState';
-import { esc } from '../ui/util.js';
+import { esc } from '../ui/util';
 import { field, seg } from './panels';
 import { t } from '../i18n';
 import type { PictureChoice, PictureProfile } from './picture';

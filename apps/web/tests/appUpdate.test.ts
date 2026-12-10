@@ -90,7 +90,7 @@ describe('bannière de mise à jour', () => {
   const manifest = parseManifest({ versionCode: 9, versionName: '9', url: 'https://x.test/a.apk', sha256: SHA, size: 5_000_000, notes: 'Notes' })!;
 
   it('affiche le texte, installe au tap et suit la progression', async () => {
-    const { showUpdateBanner } = await import('../src/ui/update-banner.js');
+    const { showUpdateBanner } = await import('../src/ui/update-banner');
     const install = vi.fn(async (_m: unknown, onProgress: (p: number) => void) => { onProgress(42); return 'started' as const; });
     const root = showUpdateBanner(manifest, { install });
     expect(root.textContent).toContain('Mise à jour disponible (v9)');
@@ -102,7 +102,7 @@ describe('bannière de mise à jour', () => {
   });
 
   it('guide l’utilisateur quand l’autorisation « sources inconnues » manque', async () => {
-    const { showUpdateBanner } = await import('../src/ui/update-banner.js');
+    const { showUpdateBanner } = await import('../src/ui/update-banner');
     const root = showUpdateBanner(manifest, { install: async () => 'permission' as const });
     (root.querySelector('.upd-go') as HTMLButtonElement).click();
     await new Promise((r) => setTimeout(r, 0));
@@ -111,7 +111,7 @@ describe('bannière de mise à jour', () => {
   });
 
   it('« × » écarte cette version', async () => {
-    const { showUpdateBanner } = await import('../src/ui/update-banner.js');
+    const { showUpdateBanner } = await import('../src/ui/update-banner');
     const { dismissedCode } = await import('../src/data/appUpdate');
     const root = showUpdateBanner(manifest);
     (root.querySelector('.upd-x') as HTMLButtonElement).click();

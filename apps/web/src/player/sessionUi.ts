@@ -7,7 +7,7 @@ import { androidDevice, connectAndroidMpv, setAndroidDevice } from './androidMpv
 import { hlsMasterUrl, newSessionId, serverBase } from './server';
 import { Thumbs } from './thumbview';
 import { debrid, PROVIDER_LABEL } from '../sources/debridClient';
-import { createPlayerUI } from './ui.js';
+import { createPlayerUI } from './ui';
 import { createMessageBubble } from './messageBubble';
 import { openConversation, openSidebar } from '../ui/socialSidebar.js';
 import { mountPartyPanel, setPartyPanelDocked, togglePartyPanel } from '../ui/partypanel.js';

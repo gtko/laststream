@@ -1,7 +1,7 @@
 // Commandes de la page invitée (src/ui/guestplayer.js) : actions transmises au salon, affichage du temps et de la progression,
 // raccourcis clavier, plein écran sur le cadre, masquage automatique, panneau « i », attente, extensions (menu, badge, calques).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createGuestControls, IDLE_MS } from '../src/ui/guestplayer.js';
+import { createGuestControls, IDLE_MS } from '../src/ui/guestplayer';
 
 type Controls = any;
 

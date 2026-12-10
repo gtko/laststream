@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adoptSession } from '../src/data/auth';
 import { checkHouseholdInvite, redeemHouseholdInvite, type HouseholdCheckDto } from '../src/data/householdApi';
 import { UserApiError } from '../src/data/userApi';
-import { mountFoyerJoin } from '../src/ui/foyer-join.js';
+import { mountFoyerJoin } from '../src/ui/foyer-join';
 
 vi.mock('../src/data/householdApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/data/householdApi')>()),

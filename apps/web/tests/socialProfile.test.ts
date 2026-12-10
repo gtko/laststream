@@ -29,7 +29,7 @@ vi.mock('../src/data/auth', () => ({
 }));
 vi.mock('../src/data/lt', () => ({ tmdb: h.tmdb }));
 vi.mock('../src/ui/avatar-studio.js', () => ({ openAvatarStudio: h.studio }));
-vi.mock('../src/ui/avatar-art.js', () => ({ hydrateAvatars: vi.fn() }));
+vi.mock('../src/ui/avatar-art', () => ({ hydrateAvatars: vi.fn() }));
 vi.mock('../src/ui/dom.js', () => ({ detailEl: document.createElement('div'), toast: vi.fn() }));
 vi.mock('../src/ui/friendNotes.js', () => ({
   createFriendNotes: (o: { onDeleted?: () => void }) => { h.notes.opts = o; return { bind: vi.fn(), load: vi.fn(), reset: vi.fn(), loaded: false }; },
@@ -40,7 +40,7 @@ import { UserApiError } from '../src/data/userApi';
 import { mountProfileEditor } from '../src/ui/socialProfile.js';
 import {
   addFavorite, bannerPosCss, bannerPosY, diffDraft, makeDraft, mediaOf, moveItem, panBannerY, tagCooldown, validateDraft,
-} from '../src/ui/socialProfileModel.js';
+} from '../src/ui/socialProfileModel';
 
 const DAY = 86_400_000;
 const PREFS = {

@@ -8,7 +8,7 @@ import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t, tn } from '../i18n';
 
 let runId = 0;

@@ -6,7 +6,7 @@ import {
   RETIRED_STYLE_IDS, stylesForTab, tabTiles, usableStyles, type AvatarLicense,
 } from '../src/data/avatars';
 import { HERO_SEEDS } from '../src/data/avatars';
-import { AVATAR_SCALE, avatarAttrs, avatarUri, hydrateAvatars, resetAvatarCache } from '../src/ui/avatar-art.js';
+import { AVATAR_SCALE, avatarAttrs, avatarUri, hydrateAvatars, resetAvatarCache } from '../src/ui/avatar-art';
 import { SETTINGS_STORAGE_KEY, reloadSettings } from '../src/data/config';
 import { reloadSession } from '../src/data/session';
 import type { Profile } from '../src/data/userStore';
@@ -148,7 +148,7 @@ describe('génération locale', () => {
     expect(a).toMatch(/^data:image\/svg\+xml/);
     expect(a).toBe(b);
     expect(a).not.toBe(c);
-    const svg = decodeURIComponent(a.split(',')[1]);
+    const svg = decodeURIComponent(a.split(',')[1] as string);
     expect(svg.startsWith('<svg')).toBe(true);
     // Aucune ressource externe (les URL des métadonnées de licence ne sont que du texte).
     expect(svg).not.toMatch(/(?:href|src)=["']https?:/);
@@ -296,7 +296,7 @@ describe('éditeur de profil : sélecteur d’avatars (dans le studio)', () => {
     expect(details.open).toBe(false);
     expect(details.querySelector('summary')!.textContent).toBe('Crédits des illustrations');
     expect(details.textContent).toContain('Lisa Wischofsky');
-    const ui = await import('../src/ui/credits.js');
+    const ui = await import('../src/ui/credits');
     const html = ui.creditsHTML();
     expect(html).not.toContain('>source<');
     expect((html.match(/<li>/g) ?? []).length).toBe(avatarCredits().length);

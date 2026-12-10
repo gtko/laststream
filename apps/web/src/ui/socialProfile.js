@@ -10,14 +10,14 @@ import * as store from '../data/socialStore';
 import { UserApiError } from '../data/userApi';
 import { openAvatarStudio } from './avatar-studio.js';
 import { createFriendNotes } from './friendNotes.js';
-import { hydrateAvatars } from './avatar-art.js';
-import { cssUrl, safeTmdbImage } from './safeImg.js';
+import { hydrateAvatars } from './avatar-art';
+import { cssUrl, safeTmdbImage } from './safeImg';
 import { detailEl, toast } from './dom.js';
 import { ICON } from './icons';
 import {
   BIO_MAX, COLORS, EMOJIS, EXPIRIES, FAVORITES_MAX, PREF_CHOICES, PRESENCE, addFavorite, charCount,
   bannerPosCss, bannerPosY, cloneDraft, diffDraft, makeDraft, mediaOf, moveItem, panBannerY, tagCooldown, validateDraft,
-} from './socialProfileModel.js';
+} from './socialProfileModel';
 import { registerSocialHook } from './socialHooks.js';
 import { state as uiState } from './state.js';
 import { t as tr, intlLocale } from '../i18n';

@@ -154,8 +154,8 @@ describe('page #/choisir', () => {
     tmdb.mockImplementation(async (p: string) => (p.startsWith('discover/')
       ? { results: [{ id: 11, title: 'Film 11', poster_path: '/p.jpg', backdrop_path: '/b.jpg', release_date: '2019-01-01', genre_ids: [35], vote_average: 7 }], total_pages: 1 }
       : { runtime: 90, genres: [{ name: 'Comédie' }] }));
-    const { showPick, teardownPick } = await import('../src/ui/pick.js');
-    const { sel } = await import('../src/ui/pickSel.js');
+    const { showPick, teardownPick } = await import('../src/ui/pick');
+    const { sel } = await import('../src/ui/pickSel');
     showPick('', 'frissons');
     expect(sel.mood).toBe('frissons');
     const detail = document.getElementById('detail')!;

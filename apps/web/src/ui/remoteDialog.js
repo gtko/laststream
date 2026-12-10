@@ -1,8 +1,8 @@
 /* Fenêtre « Piloter avec mon téléphone » (LAST-1690) : QR code à scanner, téléphones appairés et déconnexion. Chargée à la
  * demande, avec la télécommande (remote/screen.ts). */
 import { openModal } from './modal.js';
-import { qrSvg } from './qrcode.js';
-import { esc } from './util.js';
+import { qrSvg } from './qrcode';
+import { esc } from './util';
 import { revoke, revokeAll, startArming, subscribe, unpair } from '../remote/screen';
 import { t as tr } from '../i18n';
 import '../styles/remote.css';

@@ -5,9 +5,9 @@ import { fetchAddonMeta, loadAddonSources } from '../src/sources/addonSources';
 import type { SourceView } from '../src/sources/info';
 import { openSourcePicker } from '../src/sources/picker';
 import { playBest } from '../src/player/sessionLoader';
-import { addonPreviewKey } from '../src/ui/addonRows.js';
-import { addonSlug } from '../src/ui/addonRoutes.js';
-import { showAddonFiche } from '../src/ui/addonFiche.js';
+import { addonPreviewKey } from '../src/ui/addonRows';
+import { addonSlug } from '../src/ui/addonRoutes';
+import { showAddonFiche } from '../src/ui/addonFiche';
 
 vi.mock('../src/sources/addonSources', () => ({ fetchAddonMeta: vi.fn(), loadAddonSources: vi.fn() }));
 vi.mock('../src/sources/picker', () => ({ openSourcePicker: vi.fn(async () => undefined) }));

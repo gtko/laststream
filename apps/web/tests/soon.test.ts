@@ -6,7 +6,7 @@ afterAll(() => vi.useRealTimers());
 
 describe('carte Bientôt', () => {
   it('reconnaît les titres génériques et formate le compte à rebours', async () => {
-    const { isPlaceholderTitle, countdownText } = await import('../src/ui/soon.js');
+    const { isPlaceholderTitle, countdownText } = await import('../src/ui/soon');
     expect(isPlaceholderTitle('Épisode 4')).toBe(true);
     expect(isPlaceholderTitle('episode 12')).toBe(true);
     expect(isPlaceholderTitle('')).toBe(true);
@@ -23,7 +23,7 @@ describe('carte Bientôt', () => {
   const local = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
   it('affiche « Sorti » sur la pastille d’un épisode déjà diffusé (ODY-253)', async () => {
-    const { soonBadgeText } = await import('../src/ui/soon.js');
+    const { soonBadgeText } = await import('../src/ui/soon');
     expect(soonBadgeText(local(-1))).toBe('Sorti');
     expect(soonBadgeText(local(-5))).toBe('Sorti');
     expect(soonBadgeText(local(0))).toBe('Ce soir');
@@ -32,7 +32,7 @@ describe('carte Bientôt', () => {
   });
 
   it('une émission déjà sortie a la même carte qu’une série à venir : pastille de date, badge, affiche (ODY-253)', async () => {
-    const { soonItemHTML } = await import('../src/ui/soon.js');
+    const { soonItemHTML } = await import('../src/ui/soon');
     const o = { season: 1, episode: 1, epTitle: 'Épisode 1', backdrop: '/bd.jpg', poster: '/po.jpg', name: 'Wanted' };
     const past = soonItemHTML({ ...o, airDate: local(-1) }, 'tv:1');
     const soon = soonItemHTML({ ...o, airDate: local(0) }, 'tv:2');
@@ -50,13 +50,13 @@ describe('carte Bientôt', () => {
   });
 
   it('une vignette d’épisode qui ne charge pas se replie sur le fond de la série', async () => {
-    const { soonItemHTML } = await import('../src/ui/soon.js');
+    const { soonItemHTML } = await import('../src/ui/soon');
     const html = soonItemHTML({ airDate: local(0), season: 1, episode: 2, epTitle: 'Un titre', still: '/st.jpg', backdrop: '/bd.jpg', poster: '/po.jpg', name: 'Série' }, 'tv:4');
     expect(html).toContain('data-still data-fb="https://image.tmdb.org/t/p/w780/bd.jpg"');
   });
 
   it('une émission sans aucun visuel garde la carte (dégradé et nom) sans image', async () => {
-    const { soonItemHTML } = await import('../src/ui/soon.js');
+    const { soonItemHTML } = await import('../src/ui/soon');
     const html = soonItemHTML({ airDate: local(-1), season: 2, episode: 3, epTitle: '', name: 'Sans image' }, 'tv:3');
     expect(html).not.toContain('<img');
     expect(html).toContain('class="soon-series">Sans image</span>');

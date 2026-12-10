@@ -5,7 +5,7 @@ import {
 } from '../src/data/avatars';
 import { buildHero, heroDataUri, renderHero } from '../src/data/heroes/render';
 import { COSTUMES } from '../src/data/heroes/palettes';
-import { avatarAttrs, avatarUri, cachedAvatarUri, resetAvatarCache } from '../src/ui/avatar-art.js';
+import { avatarAttrs, avatarUri, cachedAvatarUri, resetAvatarCache } from '../src/ui/avatar-art';
 
 const FAMILIES = HERO_FAMILIES.map((f) => f.id);
 

@@ -6,7 +6,7 @@ import { isKidProfile } from '../data/auth';
 import { DAILY_COUNT, SCENES, dailyPick, dayKey, resolveScene, sceneLine, seenScenes, type SceneFilm } from '../data/scenes';
 import { userStore } from '../data/userStore';
 import { IMG } from './constants.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { getLocale, t } from '../i18n';
 
 const AHEAD = '0px 0px 900px 0px';

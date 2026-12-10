@@ -133,13 +133,13 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   const config: any = await import('../src/data/config');
   config.saveSettings({ base: BASE, config: CONFIG });
-  ficheModel = await import('../src/ui/ficheModel.js');
-  ficheSections = await import('../src/ui/ficheSections.js');
+  ficheModel = await import('../src/ui/ficheModel');
+  ficheSections = await import('../src/ui/ficheSections');
   lt = await import('../src/data/lt');
   transport = await import('../src/data/transport');
   series = await import('../src/data/series');
   stateMod = await import('../src/ui/state.js');
-  util = await import('../src/ui/util.js');
+  util = await import('../src/ui/util');
 });
 
 beforeEach(() => {

@@ -1,15 +1,15 @@
 /* « Qui est à l'écran ? » (LAST-1692) côté session : disponibilité du bouton, ouverture du calque, fermeture du lecteur. */
-import { isTvDevice } from '../ui/device.js';
+import { isTvDevice } from '../ui/device';
 import { S, miniState, storeGet, storeSet } from './sessionState';
 import { closePlayer } from './sessionClose';
 import { minimizePlayer } from './sessionUi';
 import { shellHasFrames } from './shell';
 import { grabMpvFrame } from './mpvFrame';
-import { fetchFull } from '../ui/ficheModel.js';
+import { fetchFull } from '../ui/ficheModel';
 import { IMG } from '../ui/constants.js';
 import { tmdb, whoAi } from '../data/lt';
-import { register, toItem } from '../ui/catalog.js';
-import { inLater, toggleLaterToast } from '../ui/library.js';
+import { register, toItem } from '../ui/catalog';
+import { inLater, toggleLaterToast } from '../ui/library';
 import { getLocale, t as tr, tn } from '../i18n';
 import type { CastPerson, FaceMatch } from '../faces/match';
 import type { AvEngine } from './avEngine';

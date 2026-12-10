@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlayerSession } from '../src/player/sessionTypes';
 
 const fetchFull = vi.fn();
-vi.mock('../src/ui/ficheModel.js', () => ({ fetchFull: (...a: unknown[]) => fetchFull(...a) }));
+vi.mock('../src/ui/ficheModel', () => ({ fetchFull: (...a: unknown[]) => fetchFull(...a) }));
 vi.mock('../src/data/lt', async (orig) => ({ ...(await orig<Record<string, unknown>>()), tmdb: vi.fn(async () => ({ profiles: [], results: [] })) }));
-vi.mock('../src/ui/device.js', () => ({ isTvDevice: () => false }));
+vi.mock('../src/ui/device', () => ({ isTvDevice: () => false }));
 vi.mock('../src/player/sessionClose', () => ({ closePlayer: vi.fn() }));
 vi.mock('../src/player/sessionUi', () => ({ minimizePlayer: vi.fn() }));
-vi.mock('../src/ui/catalog.js', () => ({ register: (x: unknown) => x, toItem: (x: unknown) => x }));
-vi.mock('../src/ui/library.js', () => ({ inLater: () => false, toggleLaterToast: vi.fn() }));
+vi.mock('../src/ui/catalog', () => ({ register: (x: unknown) => x, toItem: (x: unknown) => x }));
+vi.mock('../src/ui/library', () => ({ inLater: () => false, toggleLaterToast: vi.fn() }));
 vi.mock('../src/player/shell', async (orig) => ({ ...(await orig<Record<string, unknown>>()), shellHasFrames: () => true }));
 
 const { S } = await import('../src/player/sessionState');

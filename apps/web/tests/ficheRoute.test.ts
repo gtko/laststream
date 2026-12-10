@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ficheHash, parseFicheHash } from '../src/ui/ficheRoute.js';
-import { soonItemHTML } from '../src/ui/soon.js';
-import { addDays, todayStr } from '../src/ui/dates.js';
+import { ficheHash, parseFicheHash } from '../src/ui/ficheRoute';
+import { soonItemHTML } from '../src/ui/soon';
+import { addDays, todayStr } from '../src/ui/dates';
 
 describe('adresse d’une fiche avec épisode visé', () => {
   it('lit la fiche seule, avec ou sans épisode', () => {

@@ -1,5 +1,64 @@
 # Changelog
 
+## v1.0.199 – 2026-12-10
+
+- Migration TypeScript de ui/, lots 20 et 21 : socialChat, admin-palette, referral-join (#278) — @gtko
+
+## v1.0.198 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 19 : pickDuel, reset-ui, model-combobox (#277) — @gtko
+
+## v1.0.197 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 18 : ensembleSide, settings-nav, providers, sources-ui, watchWith, friendRail (#276) — @gtko
+
+## v1.0.196 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 17 : catalog, tiles, socialConv, tvPanels (#275) — @gtko
+
+## v1.0.195 – 2026-12-10
+
+- Typage strict : migration .ts de ui/, lot 16 (TV, mise en avant, système, chat invité) (#274) — @gtko
+
+## v1.0.194 – 2026-12-10
+
+- Typage strict : migration .ts de ui/, lot 15 (fiche, aperçus, pilotage, streaming) (#273) — @gtko
+
+## v1.0.193 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 14 (discussions, QR code, partage, mises à jour) (#272) — @gtko
+
+## v1.0.192 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 13 (8 modules) (#271) — @gtko
+- Migration TypeScript de ui/, lot 12 (8 modules) (#270) — @gtko
+- Migration TypeScript de ui/, lot 11 (library, ficheModel) (#269) — @gtko
+- Migration TypeScript de ui/, lot 10 (6 modules) (#268) — @gtko
+- Migration TypeScript de ui/, lot 9 (10 modules) (#267) — @gtko
+
+## v1.0.191 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 8 (9 modules) (#266) — @gtko
+- Migration TypeScript de ui/, lot 7 (#265) — @gtko
+
+## v1.0.190 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 6 (#264) — @gtko
+- Migration TypeScript de ui/, lot 5 (#263) — @gtko
+- Migration TypeScript de ui/, lot 4 : neuf modules (#262) — @gtko
+- Migration TypeScript de ui/, lot 3 : huit modules (#261) — @gtko
+- Migration TypeScript de ui/, lot 2 : neuf modules utilitaires (#260) — @gtko
+
+## v1.0.189 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 1 : neuf petits modules (#258) — @gtko
+- Migration TypeScript du lecteur, lot 14 : interface du lecteur (#257) — @gtko
+- Migration TypeScript du lecteur, lot 13 : moteurs de lecture (#256) — @gtko
+- Mode démo : films libres lisibles sans dépôt R2, floutage et visages qui marchent (#255) — @gtko
+- Migration TypeScript du lecteur, lot 12 : actions de l'utilisateur (#254) — @gtko
+- Scènes cultes : 157 scènes, lecture dans la fenêtre, boutons et calage revus (#253) — @gtko
+- Migration TypeScript du lecteur, lot 11 : salon, réactions et notes pendant la lecture (#250) — @gtko
+
 ## v1.0.188 – 2026-12-09
 
 - Ce soir ? : proposition par l'IA, heure de fin honnête, carte revue ; Recherche sans « Explorer à ta façon » (#252) — @gtko

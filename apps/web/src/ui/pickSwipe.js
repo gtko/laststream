@@ -4,18 +4,18 @@
  * Commandes : glisser la carte (toucher, souris), boutons, ou clavier / télécommande : ◀ passer, ▶ garder, OK fiche. */
 import { buildDeck, endPick, filtersLabel, fromCard, getPick, joinPick, openPick, votePick } from '../data/pick';
 import { trailersAllowed } from '../player/playerState';
-import { getDetail } from './catalog.js';
+import { getDetail } from './catalog';
 import { GENRE_FR, IMG, REDUCE, STILL } from './constants.js';
 import { detailEl, toastError } from './dom.js';
-import { ficheHash } from './ficheRoute.js';
+import { ficheHash } from './ficheRoute';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';
-import { avatarAttrs } from './avatar-art.js';
-import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound } from './preview.js';
-import { guardAmbient } from './trailerFallback.js';
-import { setDuelPool } from './pickDuel.js';
-import { filters, profileId, sel } from './pickSel.js';
-import { esc } from './util.js';
+import { avatarAttrs } from './avatar-art';
+import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound } from './preview';
+import { guardAmbient } from './trailerFallback';
+import { setDuelPool } from './pickDuel';
+import { filters, profileId, sel } from './pickSel';
+import { esc } from './util';
 import { t, tn } from '../i18n';
 
 const POLL_MS = 3000;

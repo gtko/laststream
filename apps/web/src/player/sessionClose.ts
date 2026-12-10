@@ -2,7 +2,7 @@
 import { closeCompare } from './sessionPicture';
 import { chaptersFlush } from './chapterHub';
 import { emitDataEvent } from '../data/events';
-import { showRatePrompt } from '../ui/rate.js';
+import { showRatePrompt } from '../ui/rate';
 import { onWatched } from '../downloads/afterWatch';
 import { setShellFullscreen, setShellPip } from './shell';
 import { partyBridge } from '../party/bridge';

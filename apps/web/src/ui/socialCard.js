@@ -9,25 +9,25 @@ import { tmdb } from '../data/lt';
 import { createTitleResolver } from '../data/titleResolver';
 import { getFriendHistory, getFriendLibrary } from '../data/socialV2Api';
 import { getFriendProfile } from '../data/socialV3Api';
-import { directPlayRequest } from './playRequest.js';
+import { directPlayRequest } from './playRequest';
 import { posterPathOf } from '../data/serverUserStore';
 import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';
-import { register, toItem } from './catalog.js';
-import { cssUrl, safeTmdbImage } from './safeImg.js';
-import { bannerPosCss } from './socialProfileModel.js';
-import { SI } from './socialIcons.js';
-import { joinErrorMessage, reportErrorMessage } from './socialChat.js';
+import { register, toItem } from './catalog';
+import { cssUrl, safeTmdbImage } from './safeImg';
+import { bannerPosCss } from './socialProfileModel';
+import { SI } from './socialIcons';
+import { joinErrorMessage, reportErrorMessage } from './socialChat';
 import { inviteToParty, openShareDialog } from './socialHooks.js';
 import {
   agoText, avatarHTML, clock, customStatusText, episodeCode, livePos, nameHTML, nameOf, posterBox, progressPct, shortName, socialErrorMessage,
   watchLine,
-} from './socialFmt.js';
+} from './socialFmt';
 import { createFriendNotes } from './friendNotes.js';
-import { playDirect } from './sources-ui.js';
+import { playDirect } from './sources-ui';
 import { state } from './state.js';
-import { observeTiles, posterCard } from './tiles.js';
-import { esc } from './util.js';
+import { observeTiles, posterCard } from './tiles';
+import { esc } from './util';
 import { t, intlLocale } from '../i18n';
 
 const TABS = [['recent', t('Récemment')], ['lib', t('Bibliothèque')], ['notes', t('Ses notes')]];

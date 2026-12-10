@@ -21,7 +21,7 @@ describe('profil enfant', () => {
   });
 
   it('la page ne dessine rien', async () => {
-    const { showHidden } = await import('../src/ui/hidden.js');
+    const { showHidden } = await import('../src/ui/hidden');
     const detail = document.getElementById('detail')!;
     detail.innerHTML = '';
     showHidden();

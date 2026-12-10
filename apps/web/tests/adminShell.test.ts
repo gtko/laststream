@@ -21,8 +21,8 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
   reloadSettings();
-  sections = await import('../src/ui/admin/sections.js');
-  shell = await import('../src/ui/admin/shell.js');
+  sections = await import('../src/ui/admin/sections');
+  shell = await import('../src/ui/admin/shell');
   adm = await import('../src/ui/admin.js');
   api = await import('../src/data/adminApi');
   ({ auth } = await import('../src/data/auth'));
@@ -226,14 +226,14 @@ describe('watch parties : lecture et nettoyage séparés', () => {
       if (u.pathname === '/admin/party/rooms') return new Response(JSON.stringify({ rooms: [{ id: 'r1' }] }), { status: 200 });
       return new Response(JSON.stringify({ removed: 1 }), { status: 200 });
     }));
-    const { communitySections, loadRooms } = await import('../src/ui/admin/community.js');
+    const { communitySections, loadRooms } = await import('../src/ui/admin/community');
     expect(await loadRooms()).toEqual({ rooms: [{ id: 'r1' }] });
     await settle();
     expect(calls).toEqual(['GET /admin/party/rooms', 'POST /admin/party/rooms/prune']);
     // La section « Watch parties » charge ses salons par ce même chemin.
     const fetched: [string, unknown][] = [];
     const ctx = { fetch: (key: string, loader: () => Promise<unknown>) => loader().then((value) => void fetched.push([key, value])) };
-    await communitySections.find((s: any) => s.id === 'parties')!.load(ctx, true);
+    await communitySections.find((s: any) => s.id === 'parties')!.load(ctx as never, true);
     expect(fetched).toEqual([['rooms', { rooms: [{ id: 'r1' }] }]]);
   });
 });

@@ -6,9 +6,9 @@ import { folderTile, pillsHTML, SORTS, startFolderGrid } from './collections.js'
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { svcError, topBar } from './fragments.js';
-import { loadServices } from './services.js';
+import { loadServices } from './services';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** [libellé, id film, id série] (null : le genre n'existe pas pour ce type). */

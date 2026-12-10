@@ -1,19 +1,19 @@
 /* Page Calendrier des suivis (#/calendar), chargée à la première ouverture (hors du démarrage). */
-import { countdownText, isPlaceholderTitle } from './soon.js';
+import { countdownText, isPlaceholderTitle } from './soon';
 import {
   CAL_KINDS, cellPreview, countByKind, dayAriaLabel, dayTitle, dotKinds, eventStatus, eventSubtitle, filterByKinds, groupByDate, hueOf, initials, isoDate,
   kindOfEvent, monthGrid, moveSelection, pickSelectedDate,
 } from '../data/calendar';
 import { userStore } from '../data/userStore';
-import { todayStr } from './dates.js';
+import { todayStr } from './dates';
 import { detailEl } from './dom.js';
 import { getRemind, teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
-import { loadEvents } from './calendar.js';
+import { loadEvents } from './calendar';
 import { VF_CHANGED, withVfEvents, vfNothing, vfWaitingHTML } from './vfWatch';
 
 const MONTHS = ['janvier', tr('février'), 'mars', 'avril', 'mai', 'juin', 'juillet', tr('août'), 'septembre', 'octobre', 'novembre', tr('décembre')];
@@ -175,6 +175,7 @@ async function loadMonth() {
   view.loading = true;
   rerender();
   const [from, to] = monthRange(view.y, view.m);
+  /** @type {import('../data/calendar').CalEvent[]} */
   let events = [];
   try { events = userStore.getFollows().length ? await loadEvents(from, to) : []; } catch (_) { events = []; }
   events = withVfEvents(events, from, to);

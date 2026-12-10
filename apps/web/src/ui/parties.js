@@ -12,11 +12,11 @@ import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';
-import { sortedFriends } from './partyfriends.js';
-import { agoText, clock, episodeCode, livePos, shortName, watchLine } from './socialFmt.js';
+import { sortedFriends } from './partyfriends';
+import { agoText, clock, episodeCode, livePos, shortName, watchLine } from './socialFmt';
 import { state } from './state.js';
-import { joinErrorMessage } from './socialChat.js';
-import { esc, rewriteKeepingFocus } from './util.js';
+import { joinErrorMessage } from './socialChat';
+import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';
 
 const LANGS = [['', tr('Toutes')], ['fr', tr('Français')], ['en', tr('Anglais')], ['es', tr('Espagnol')], ['de', tr('Allemand')], ['it', tr('Italien')], ['vo', 'VO']];

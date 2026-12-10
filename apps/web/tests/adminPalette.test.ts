@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildPaletteGroups, foldText, fuzzyScore, isPaletteShortcut, moveActive, PALETTE_SEARCH_DEBOUNCE_MS, rankEntries, type PaletteEntry,
 } from '../src/data/adminPalette';
-import { closePalette, defaultActions, installPaletteShortcuts, openPalette } from '../src/ui/admin-palette.js';
+import { closePalette, defaultActions, installPaletteShortcuts, openPalette } from '../src/ui/admin-palette';
 
 const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };
 

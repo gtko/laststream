@@ -5,7 +5,7 @@ import { MAX_LIST_TITLES, type RowSource } from '../data/homeLayout';
 import { genreChoices, importedKeys, parseCsvList, resolveCsv, ruleParams, type Rule } from '../data/homeRowSources';
 import { tmdb } from '../data/lt';
 import { IMG } from './constants.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 export interface CreatorDeps {

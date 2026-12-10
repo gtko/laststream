@@ -9,8 +9,8 @@ const { EPS, api } = vi.hoisted(() => ({
 }));
 
 vi.mock('hls.js', () => ({ default: class { static isSupported = () => false; } }));
-vi.mock('../src/ui/seasons.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../src/ui/seasons.js')>()),
+vi.mock('../src/ui/seasons', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/ui/seasons')>()),
   seasonEpisodes: async () => ({ poster_path: null, episodes: EPS }),
 }));
 vi.mock('../src/data/lt', async (importOriginal) => ({
@@ -29,7 +29,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   document.getElementById('detail')!.innerHTML = '<ul id="f-eplist"></ul>';
-  ({ loadSeason } = await import('../src/ui/ficheSections.js'));
+  ({ loadSeason } = await import('../src/ui/ficheSections'));
   ({ state } = await import('../src/ui/state.js'));
 });
 

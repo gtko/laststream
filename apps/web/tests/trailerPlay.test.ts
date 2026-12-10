@@ -8,15 +8,15 @@ vi.mock('../src/player/sessionLoader', () => ({ playBest: vi.fn(() => Promise.re
 vi.mock('../src/sources/load', () => ({ prefetchSources: vi.fn() }));
 vi.mock('../src/data/auth', () => ({ isKidProfile: vi.fn(() => false) }));
 
-let createTrailerPlay: typeof import('../src/ui/trailerPlay.js').createTrailerPlay;
-let autoPlayOn: typeof import('../src/ui/trailerPlay.js').autoPlayOn;
+let createTrailerPlay: typeof import('../src/ui/trailerPlay').createTrailerPlay;
+let autoPlayOn: typeof import('../src/ui/trailerPlay').autoPlayOn;
 beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail"><section class="f-first"></section><button data-play>Lecture</button></div>'
     + '<div id="toast"></div><div id="modal" hidden><div class="modal"><div id="modal-body"></div><button id="modal-close"></button></div></div>';
-  ({ createTrailerPlay, autoPlayOn } = await import('../src/ui/trailerPlay.js'));
+  ({ createTrailerPlay, autoPlayOn } = await import('../src/ui/trailerPlay'));
 });
 
-const REQUEST = { type: 'tv', id: '42', name: 'Série', season: 2, episode: 3, key: 'tv:42' };
+const REQUEST = { type: 'tv', id: '42', name: 'Série', season: 2, episode: 3, key: 'tv:42' } as const;
 
 /** Iframe de la bande-annonce : sa fenêtre reçoit les commandes, et les infos viennent d'elle. */
 function trailer() {

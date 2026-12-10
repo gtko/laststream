@@ -1,45 +1,45 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { ensureSocial } from './socialHooks.js';
-import { listIdFrom, shareCodeFrom } from './shareModel.js';
+import { listIdFrom, shareCodeFrom } from './shareModel';
 import { joinRouteOf } from '../party/join';
 import { canAdmin, hasCommunity, isForumVisitor, isKidProfile, kidSection } from '../data/auth';
 import { channelsOn } from '../data/flags';
 import { browseAllowed, showBrowse } from './registry.js';
 import { app, detailEl, toastError } from './dom.js';
 import { showFiche, teardownFiche } from './fiche.js';
-import { ensembleTabOf } from './ensembleTabs.js';
-import { ficheHash, parseFicheHash } from './ficheRoute.js';
+import { ensembleTabOf } from './ensembleTabs';
+import { ficheHash, parseFicheHash } from './ficheRoute';
 import { topBar } from './fragments.js';
-import { closeHover } from './hover.js';
+import { closeHover } from './hover';
 import { renderContinue, renderHome, startHomeLive, stopHomeLive } from './home.js';
 import { consumeLayoutDirty } from '../data/homeLayout';
 import { notifyHomeChange } from '../data/homeFilters';
-import { renderLater, renderLibrary } from './library.js';
+import { renderLater, renderLibrary } from './library';
 import { closeModal } from './modal.js';
 import { closePlayer } from './player.js';
-import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
+import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { showCollection, showCollections } from './collections.js';
-import { parseAddonHash, resolveAddonSlug } from './addonRoutes.js';
-import { showService, showServices } from './services.js';
+import { parseAddonHash, resolveAddonSlug } from './addonRoutes';
+import { showService, showServices } from './services';
 import { state } from './state.js';
 import { showShow, showShowsPage, renderTvRows } from './shows.js';
 import { renderLive, showTvLive } from './tv.js';
 import { t as tr } from '../i18n';
-import { motionHooks } from './motionHooks.js';
+import { motionHooks } from './motionHooks';
 
 // Vues chargées à la première ouverture (import dynamique) : hors du premier chargement de l'application (LAST-129).
 const loaded = {}; // modules déjà chargés : leurs fonctions de démontage ne s'appellent que s'ils le sont
 const lazyView = (name, loader) => { const f = () => loader().then((m) => { loaded[name] = m; f.ok = 1; return m; }); return f; };
 const lazy = {
   library: lazyView('library', () => import('./libraryPage.js')),
-  hidden: lazyView('hidden', () => import('./hidden.js')),
+  hidden: lazyView('hidden', () => import('./hidden')),
   homeEdit: lazyView('homeEdit', () => import('./homeEdit')),
   stats: lazyView('stats', () => import('./stats.js')),
   taste: lazyView('taste', () => import('./taste.js')),
   retro: lazyView('retro', () => import('./retro.js')),
-  friendLibrary: lazyView('friendLibrary', () => import('./friendLibrary.js')),
-  sharedList: lazyView('sharedList', () => import('./sharedList.js')),
-  publicTitle: lazyView('publicTitle', () => import('./publicTitle.js')),
+  friendLibrary: lazyView('friendLibrary', () => import('./friendLibrary')),
+  sharedList: lazyView('sharedList', () => import('./sharedList')),
+  publicTitle: lazyView('publicTitle', () => import('./publicTitle')),
   parties: lazyView('parties', () => import('./parties.js')),
   ensemble: lazyView('ensemble', () => import('./ensemble.js')),
   socialProfile: lazyView('socialProfile', () => import('./socialProfile.js')),
@@ -51,12 +51,12 @@ const lazy = {
   person: lazyView('person', () => import('./person.js')),
   discover: lazyView('discover', () => import('./discover.js')),
   addonCatalog: lazyView('addonCatalog', () => import('./addonCatalogPage.js')),
-  addonFiche: lazyView('addonFiche', () => import('./addonFiche.js')),
+  addonFiche: lazyView('addonFiche', () => import('./addonFiche')),
   hubs: lazyView('hubs', () => import('./hubs.js')),
   settings: lazyView('settings', () => import('./settings.js')),
   calendar: lazyView('calendar', () => import('./calendarPage.js')),
   forum: lazyView('forum', () => import('./forum.js')),
-  pick: lazyView('pick', () => import('./pick.js')),
+  pick: lazyView('pick', () => import('./pick')),
   scenes: lazyView('scenes', () => import('./scenes')),
   channels: lazyView('channels', () => import('./channels/page.js')),
   words: lazyView('words', () => import('./words.js')),

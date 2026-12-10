@@ -28,7 +28,7 @@ import { rateChoice } from './subsync';
 import { groupAudioTracks, sectionSubtitleTracks } from './trackgroups';
 import { partyBridge } from '../party/bridge';
 import { togglePartyPanel } from '../ui/partypanel.js';
-import { toggleOpen } from '../ui/disclosure.js';
+import { toggleOpen } from '../ui/disclosure';
 import { playBest } from './session';
 import { closePlayer } from './sessionClose';
 import { streamInstead } from './sessionFailover';
@@ -652,7 +652,7 @@ function openPlayerFeedback(fromError: boolean): void {
   if (!S.P) return;
   const opener = document.activeElement;
   if (S.P.engine && !fromError) S.P.engine.pause();
-  void import('../ui/feedback.js').then((m) => m.openFeedback({ player: true, error: fromError ? recentError() : undefined, opener }));
+  void import('../ui/feedback').then((m) => m.openFeedback({ player: true, error: fromError ? recentError() : undefined, opener }));
 }
 
 /**

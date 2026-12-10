@@ -5,10 +5,10 @@ import '../../styles/admin-users.css';
 import * as api from '../../data/adminApi';
 import { pad2 } from '../../data/format';
 import { countDescendants, csvOfAccounts, fmtAgo, fmtDay, fmtInt, treeDepth } from '../../data/adminModel';
-import { confirmDialog } from '../admin-dialog.js';
+import { confirmDialog } from '../admin-dialog';
 import { toast } from '../dom.js';
-import { esc } from '../util.js';
-import { admCard, attempt, badge, bindPager, empty, loaded, pager, sectionHead, statusBadge, table } from './common.js';
+import { esc } from '../util';
+import { admCard, attempt, badge, bindPager, empty, loaded, pager, sectionHead, statusBadge, table } from './common';
 import { avatarHTML, openAccount } from './account-drawer.js';
 import { t as tx } from '../../i18n';
 

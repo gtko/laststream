@@ -1,6 +1,6 @@
 // Encart « Laststream en ligne » (serveur auto-hébergé) : rythme espacé, fermeture respectée, arrêt définitif, rien hors éligibilité.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { decide, FIRST_DELAY, GAP, PROMO_KEY, renderCloudPromo, snooze, SNOOZE, stop, VARIANTS } from '../src/ui/cloud-promo.js';
+import { decide, FIRST_DELAY, GAP, PROMO_KEY, renderCloudPromo, snooze, SNOOZE, stop, VARIANTS } from '../src/ui/cloud-promo';
 
 const T0 = new Date(2026, 10, 1, 20, 0).getTime();
 const H = 60 * 60 * 1000;

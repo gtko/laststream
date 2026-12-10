@@ -23,14 +23,14 @@ vi.mock('../src/data/socialStore', () => ({
   createGroup: vi.fn(() => Promise.resolve({ conv: 'g:9' })),
   leaveGroup: vi.fn(() => Promise.resolve()),
 }));
-vi.mock('../src/ui/socialButton.js', () => ({ socialAvailable: () => true }));
-vi.mock('../src/data/auth', () => ({ auth: { profile: { id: 'prof1' } } }));
+vi.mock('../src/ui/socialButton', () => ({ socialAvailable: () => true }));
+vi.mock('../src/data/auth', () => ({ auth: { profile: { id: 'prof1' } }, onAuthChange: () => () => undefined }));
 vi.mock('../src/data/userStore', () => ({ userStore: { inLibrary: vi.fn(() => false), toggleLibrary: vi.fn(() => true) } }));
 
 import * as store from '../src/data/socialStore';
-import * as M from '../src/ui/socialConvModel.js';
-import { openConversation, resetSocialConv } from '../src/ui/socialConv.js';
-import { renderConversationList } from '../src/ui/socialConvList.js';
+import * as M from '../src/ui/socialConvModel';
+import { configureSocialConv, openConversation, resetSocialConv } from '../src/ui/socialConv';
+import { renderConversationList } from '../src/ui/socialConvList';
 import { userStore } from '../src/data/userStore';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -86,7 +86,7 @@ describe('modèle', () => {
     expect(M.typingText(['Léa'])).toBe('Léa écrit…');
     expect(M.typingText(['Léa', 'Hugo'])).toBe('Léa et Hugo écrivent…');
     const poll = { options: [{ votes: 4 }, { votes: 2 }] };
-    expect(M.pollShare(poll, poll.options[0])).toBe(67);
+    expect(M.pollShare(poll, poll.options[0]!)).toBe(67);
     expect(M.pollTotal(poll)).toBe(6);
   });
   it('état sauvegardé tolérant', () => {
@@ -115,6 +115,47 @@ describe('liste des conversations', () => {
     off();
     expect(h.subs.size).toBe(0);
     expect(el.textContent).toBe('');
+  });
+
+  it('« Nouveau groupe » : nom + 2 amis cochés, crée le groupe et prévient', async () => {
+    setStore([msg('1', 'p1', 'Salut', Date.now())]);
+    const el = document.createElement('div');
+    document.body.append(el);
+    const toast = vi.fn();
+    const off = renderConversationList(el, { toast });
+    el.querySelector<HTMLButtonElement>('.cvl-add')!.click();
+    const dlg = document.querySelector('.cvd')!;
+    expect(dlg.querySelectorAll('.cvd-person').length).toBe(3);
+    const ok = dlg.querySelector<HTMLButtonElement>('.cvm-btn.is-accent')!;
+    expect(ok.disabled).toBe(true);
+    const name = dlg.querySelector<HTMLInputElement>('.cvd-input')!;
+    name.value = ' Ciné ';
+    name.dispatchEvent(new Event('input'));
+    const boxes = [...dlg.querySelectorAll<HTMLInputElement>('.cvd-person input')];
+    for (const b of boxes) { b.checked = true; b.dispatchEvent(new Event('change')); }
+    const last = boxes[2]!;
+    last.checked = false;
+    last.dispatchEvent(new Event('change'));
+    expect(dlg.querySelector('.cvd-hint')).not.toBeNull();
+    expect(ok.disabled).toBe(false);
+    ok.click();
+    await flush();
+    await flush();
+    expect(store.createGroup).toHaveBeenCalledWith('Ciné', ['p1', 'p2']);
+    expect(toast).toHaveBeenCalledWith('Groupe créé.');
+    document.querySelector('.cvd-veil')?.remove();
+    off();
+  });
+
+  it('« Nouveau groupe » sans ami : invite à en ajouter', () => {
+    setStore([msg('1', 'p1', 'Salut', Date.now())], { friends: [], household: [] });
+    const el = document.createElement('div');
+    document.body.append(el);
+    const off = renderConversationList(el);
+    el.querySelector<HTMLButtonElement>('.cvl-add')!.click();
+    expect(document.querySelector('.cvd')!.textContent).toContain('Ajoute d’abord des amis');
+    document.querySelector('.cvd-veil')?.remove();
+    off();
   });
 });
 
@@ -207,5 +248,19 @@ describe('groupe : actions réservées au propriétaire', () => {
     const panel = document.querySelector('.cvw-panel')!;
     expect(panel.querySelector('.cvw-name')?.textContent).toContain('Zoé');
     expect(panel.querySelector('.cvw-sub')?.textContent).toBe('');
+  });
+
+  it('restaure la fenêtre et les onglets du profil, puis ferme une discussion disparue', () => {
+    M.saveWinState('prof1', { active: 'dm:p1', min: ['g:1', 'g:404'] });
+    configureSocialConv({ launch: () => undefined, toast: () => undefined });
+    setStore([msg('1', 'p1', 'salut', Date.now())]);
+    expect(document.querySelector('.cvw-panel .cvw-name')?.textContent).toContain('Léa');
+    expect(Array.from(document.querySelectorAll('.cvw-tab-name')).map((e) => e.textContent)).toEqual(['Ciné du dimanche']);
+    h.st.groups = [];
+    h.st.friends = h.st.friends.filter((f: any) => f.pid !== 'p1');
+    h.st.conversations = h.st.conversations.filter((c: any) => c.pid !== 'p1');
+    h.fire();
+    expect(document.querySelector('.cvw-panel')).toBeNull();
+    expect(document.querySelectorAll('.cvw-tab')).toHaveLength(0);
   });
 });

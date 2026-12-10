@@ -67,7 +67,7 @@ describe('menu : libellés, groupes, clavier, sélecteur mobile', () => {
   });
 
   it('masque un groupe vide', async () => {
-    const { navHTML, CATEGORIES } = await import('../src/ui/settings-ui.js');
+    const { navHTML, CATEGORIES } = await import('../src/ui/settings-ui');
     const w = document.createElement('div');
     w.innerHTML = navHTML(CATEGORIES.filter((c) => c.group !== 'server'), 'account');
     expect(Array.from(w.querySelectorAll('.set-nav-gt')).map((e) => e.textContent)).toEqual(['Compte et apparence', 'Lecture', 'Contenu']);
@@ -75,7 +75,7 @@ describe('menu : libellés, groupes, clavier, sélecteur mobile', () => {
   });
 
   it('pastille ambre seulement avec une donnée réelle', async () => {
-    const { navHTML, CATEGORIES } = await import('../src/ui/settings-ui.js');
+    const { navHTML, CATEGORIES } = await import('../src/ui/settings-ui');
     const w = document.createElement('div');
     w.innerHTML = navHTML(CATEGORIES, 'account');
     expect(w.querySelector('.set-nav-dot')).toBeNull();

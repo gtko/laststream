@@ -11,9 +11,9 @@
  *
  * Tout passe par motionOn() (pas de mouvement réduit, pas de TV). Chargé avec ui/motion.js, hors du premier chargement. */
 
-import { motionHooks } from './motionHooks.js';
+import { motionHooks } from './motionHooks';
 import { detailEl } from './dom.js';
-import { hv } from './hover.js';
+import { hv } from './hover';
 import { state } from './state.js';
 
 const NAME = 'ls-art';

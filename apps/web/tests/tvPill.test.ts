@@ -1,6 +1,6 @@
 // Pastille du haut du lecteur TV : « En direct » n'y figure plus (le badge DIRECT est dans la barre de contrôle).
 import { describe, expect, it } from 'vitest';
-import { initialStatus, pillView, reduceTvStatus } from '../src/ui/tvStatus.js';
+import { initialStatus, pillView, reduceTvStatus } from '../src/ui/tvStatus';
 
 const T0 = 1_000_000;
 const sample = (state: ReturnType<typeof initialStatus>, now: number, time: number, hasVideo: boolean) =>

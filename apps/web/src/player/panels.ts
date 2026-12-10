@@ -1,6 +1,6 @@
 /* HTML des panneaux du lecteur (verre sombre, accent corail). Les données viennent de session.ts (panelData) ;
  * les interactions passent par les attributs data-act, traités par session.ts. */
-import { esc } from '../ui/util.js';
+import { esc } from '../ui/util';
 import { LI } from './icons';
 import { SPEEDS } from './keys';
 import { offsetLabel } from './subs';
@@ -9,7 +9,7 @@ import { isEpFolded } from './epfold';
 import { localDay } from './episodes';
 import { partLabel } from '../data/episodeParts';
 import { getHideSpoilers } from '../data/prefs';
-import '../ui/epStill.js'; // repli des vignettes cassées (écouteur global)
+import '../ui/epStill'; // repli des vignettes cassées (écouteur global)
 import { t, intlLocale } from '../i18n';
 import type { SubtitleStyle } from './subs';
 import type { EpisodeInfo, SeasonInfo } from './episodes';

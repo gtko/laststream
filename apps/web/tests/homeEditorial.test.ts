@@ -7,7 +7,7 @@ const requestJsonMock = vi.fn();
 vi.mock('../src/data/lt', async (orig) => ({ ...(await orig<typeof import('../src/data/lt')>()), tmdb: (...a: unknown[]) => tmdbMock(...a) }));
 vi.mock('../src/data/transport', async (orig) => ({ ...(await orig<typeof import('../src/data/transport')>()), requestJson: (...a: unknown[]) => requestJsonMock(...a) }));
 vi.mock('../src/data/config', async (orig) => ({ ...(await orig<typeof import('../src/data/config')>()), ltUrl: (p: string, q?: Record<string, string>) => 'http://x/lt/' + p + '?' + new URLSearchParams(q ?? {}) }));
-vi.mock('../src/ui/avail.js', () => ({ filterAvailable: async (items: unknown[]) => items }));
+vi.mock('../src/ui/avail', () => ({ filterAvailable: async (items: unknown[]) => items }));
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ const shellBody = shell.slice(shell.indexOf('<body>') + 6, shell.indexOf('</body
 document.body.innerHTML = shellBody;
 
 const { mondayOf, regionalRelease, hasReadableTitle, mountHomeEditorial } = await import('../src/ui/homeEditorial.js');
-const { todayStr, addDays } = await import('../src/ui/dates.js');
+const { todayStr, addDays } = await import('../src/ui/dates');
 
 const flush = async () => { for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 0)); };
 const movies = (from: number, n: number) => ({ total_pages: 1, results: Array.from({ length: n }, (_, i) => ({ id: from + i, title: 'Film ' + (from + i), poster_path: '/p.jpg', backdrop_path: '/b.jpg', release_date: '2001-01-01', vote_count: 300 })) });

@@ -15,10 +15,10 @@ import { detailEl, toast } from './dom.js';
 import { topBar } from './fragments.js';
 import { go } from './router.js';
 import { teardownFiche } from './fiche.js';
-import { avatarEl, h } from './socialConvDom.js';
-import { openDialog } from './socialConvDialog.js';
-import { ago, agoText } from './socialFmt.js';
-import { quoteOf, renderMarkdown } from './forumMarkdown.js';
+import { avatarEl, h } from './socialConvDom';
+import { openDialog } from './socialConvDialog';
+import { ago, agoText } from './socialFmt';
+import { quoteOf, renderMarkdown } from './forumMarkdown';
 import { t as tr, tn, intlLocale } from '../i18n';
 
 /** Accueil en cache le temps de la visite (rôle, catégories) : rafraîchi à chaque ouverture de l'accueil. */

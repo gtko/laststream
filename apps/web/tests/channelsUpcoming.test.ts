@@ -115,7 +115,7 @@ describe('espace Streaming', () => {
         : String(url).includes('channels/feed') ? { videos: [video('upcomingAAA'), video('zzzzzzzzzzz')], lives: [], names: {}, twitch: true, partial: false } : {};
       return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
     }));
-    const { showStreaming } = await import('../src/ui/channels/streaming.js');
+    const { showStreaming } = await import('../src/ui/channels/streaming');
     const stop = showStreaming('pour-toi', () => []);
     await vi.waitFor(() => expect(document.body.querySelector('#st-up-h')).not.toBeNull());
     await vi.waitFor(() => expect(document.body.querySelector('#st-new-h')).not.toBeNull());

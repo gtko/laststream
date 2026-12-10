@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BRAND_LOGOS } from '../src/ui/brandLogos.js';
-import { logoOf, soonDetail, sourceCatalog } from '../src/ui/sourceCatalog.js';
+import { BRAND_LOGOS } from '../src/ui/brandLogos';
+import { logoOf, soonDetail, sourceCatalog } from '../src/ui/sourceCatalog';
 
 const flat = (p: string) => sourceCatalog(p).flatMap((c) => c.items);
 const byId = (p: string, id: string) => flat(p).find((x) => x.id === id);

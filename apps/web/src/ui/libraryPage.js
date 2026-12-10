@@ -3,9 +3,9 @@
  * (tout l'historique). Filtres, tris (dont durée et disponibilité, lus dans TMDB à la demande). Rangées de l'accueil et
  * bascules : library.js (démarrage). */
 import '../styles/libraryPage.css';
-import { infiniteList } from './infinite.js';
+import { infiniteList } from './infinite';
 import { applyRestore } from './router.js';
-import { paintTileRatings } from './rate.js';
+import { paintTileRatings } from './rate';
 import { isKidProfile } from '../data/auth';
 import { userStore } from '../data/userStore';
 import { onDataEvent } from '../data/events';
@@ -16,17 +16,17 @@ import { autoRemoveOn, setAutoRemove } from '../data/watchLater';
 import { applyOrder, getOrder, loadOrders, mergeVisible, setOrder } from '../data/listOrder';
 import { enableReorder } from './listReorder';
 import { isTvDevice } from './device.js';
-import { availOf, register, toItem } from './catalog.js';
+import { availOf, register, toItem } from './catalog';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { libraryDownloadsCardHTML } from './downloadBtn.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { topBar } from './fragments.js';
-import { laterItems, libItems, renderLater, renderLibrary } from './library.js';
+import { laterItems, libItems, renderLater, renderLibrary } from './library';
 import { state } from './state.js';
-import { fillMissingPosters } from './posters.js';
-import { observeTiles, posterCard } from './tiles.js';
-import { loadVisibility, sharingAvailable, shareControlsHTML, visButtonHTML } from './libshare.js';
+import { fillMissingPosters } from './posters';
+import { observeTiles, posterCard } from './tiles';
+import { loadVisibility, sharingAvailable, shareControlsHTML, visButtonHTML } from './libshare';
 import { t as tr, intlLocale } from '../i18n';
 import { channelsOn } from '../data/flags';
 

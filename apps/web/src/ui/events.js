@@ -1,32 +1,32 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { toggleEpisode } from './watched.js';
+import { toggleEpisode } from './watched';
 import { isKidProfile } from '../data/auth';
 import { IMG, REDUCE } from './constants.js';
-import { elKey, PLAY_COOLDOWN_MS, runOnce, TOGGLE_COOLDOWN_MS } from './busy.js';
+import { elKey, PLAY_COOLDOWN_MS, runOnce, TOGGLE_COOLDOWN_MS } from './busy';
 import { closeCtx } from './ctxmenu.js';
 import { detailEl, modal, modalClose, toast } from './dom.js';
 import { getRemind, scrollToSection, showFiche } from './fiche.js';
-import { fetchFull } from './ficheModel.js';
-import { loadSeason } from './ficheSections.js';
-import { heroVideoSync, toggleHeroSound } from './heroVideo.js';
+import { fetchFull } from './ficheModel';
+import { loadSeason } from './ficheSections';
+import { heroVideoSync, toggleHeroSound } from './heroVideo';
 import { load } from './home.js';
-import { closeHover, hv } from './hover.js';
+import { closeHover, hv } from './hover';
 import { ICON } from './icons';
-import { libButton, paintToggle, renderLibraryPage, setLibMode, toggleLaterToast, toggleLibToast } from './library.js';
+import { libButton, paintToggle, renderLibraryPage, setLibMode, toggleLaterToast, toggleLibToast } from './library';
 import { closeModal, focusables, openModal, openTrailer, openVideo } from './modal.js';
 import { renderFilmography } from './person.js';
 import { openPlayer, playerKey } from './player.js';
-import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview.js';
+import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview';
 import { go, goBack, openItem, route } from './router.js';
-import { motionHooks } from './motionHooks.js';
-import { buildSvcRows } from './services.js';
-import { playFrom } from './sources-ui.js';
+import { motionHooks } from './motionHooks';
+import { buildSvcRows } from './services';
+import { playFrom } from './sources-ui';
 import { openShareDialog } from './socialHooks.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { allChannels, boxLocked, boxStatus, playerEl, refreshCats, renderEpgGrid, setCategory, showProg, snapChannel, toggleFav, tv, tvTest } from './tv.js';
-import { esc, store } from './util.js';
-import { handlePopState } from './backStack.js';
+import { esc, store } from './util';
+import { handlePopState } from './backStack';
 import { t as tx } from '../i18n';
 
 /** Un seul déclenchement par bouton : un clic répété pendant l'action (ou juste après, pour une bascule) est ignoré (ODY-237). */

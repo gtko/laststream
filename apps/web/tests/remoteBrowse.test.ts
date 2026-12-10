@@ -6,7 +6,7 @@ vi.mock('../src/data/lt', () => ({ tmdb: (...a: unknown[]) => tmdb(...a) }));
 vi.mock('../src/data/auth', () => ({ isKidProfile: () => kid }));
 vi.mock('../src/data/homeFilters', () => ({ keepVisible: <T>(l: T[]) => (l || []).filter((x) => (x as { key: string }).key !== 'movie:666') }));
 const getDetail = vi.fn();
-vi.mock('../src/ui/catalog.js', () => ({
+vi.mock('../src/ui/catalog', () => ({
   getDetail: (...a: unknown[]) => getDetail(...a),
   register: (it: { key: string }) => { if (!byKey.has(it.key)) byKey.set(it.key, it); return byKey.get(it.key); },
   toItem: (raw: { id: number; title?: string; name?: string; poster_path?: string; backdrop_path?: string; media_type?: string; release_date?: string }, forced?: string) => {

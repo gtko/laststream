@@ -8,15 +8,15 @@ const player = { full: false };
 vi.mock('../src/ui/router.js', () => ({ goBack: vi.fn() }));
 vi.mock('../src/ui/state.js', () => ({ state: { inDetail: false } }));
 vi.mock('../src/ui/dom.js', () => ({ toast: vi.fn() }));
-vi.mock('../src/ui/backStack.js', () => ({ hasLayers: () => layers.open }));
+vi.mock('../src/ui/backStack', () => ({ hasLayers: () => layers.open }));
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => player.full, leavePlayer: vi.fn() }));
 
 const UA = 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.5359.211 Safari/537.36 WebAppManager';
 const realUa = navigator.userAgent;
 const setUa = (ua: string) => Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true });
 
-const { isTvDevice, isWebOs } = await import('../src/ui/device.js');
-const { startWebOsKeys, webosBackAction, webosMediaKey, WEBOS_BACK } = await import('../src/ui/webosKeys.js');
+const { isTvDevice, isWebOs } = await import('../src/ui/device');
+const { startWebOsKeys, webosBackAction, webosMediaKey, WEBOS_BACK } = await import('../src/ui/webosKeys');
 const { goBack } = await import('../src/ui/router.js');
 const { state } = await import('../src/ui/state.js');
 const { toast } = await import('../src/ui/dom.js');

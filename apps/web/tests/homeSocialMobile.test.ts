@@ -29,8 +29,8 @@ const room = { id: 'r1', title: 'Severance', poster: null, language: 'fr', media
 const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); await new Promise((r) => setTimeout(r, 0)); };
 
 async function mountHome(): Promise<void> {
-  const { stripSlotHTML, mountRail } = await import('../src/ui/friendRailSlot.js');
-  const { homeSocialMobileSlotHTML, mountHomeSocial } = await import('../src/ui/homeSocialSlot.js');
+  const { stripSlotHTML, mountRail } = await import('../src/ui/friendRailSlot');
+  const { homeSocialMobileSlotHTML, mountHomeSocial } = await import('../src/ui/homeSocialSlot');
   document.body.innerHTML = '<main>' + stripSlotHTML() + homeSocialMobileSlotHTML() + '<aside id="friend-rail"></aside></main>';
   mountRail();
   mountHomeSocial();
@@ -45,7 +45,7 @@ async function mountHome(): Promise<void> {
 beforeAll(async () => { // dom.js lit des éléments de la page au chargement : modules chargés avant de vider la page
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  await import('../src/ui/homeSocialRows.js');
+  await import('../src/ui/homeSocialRows');
 });
 
 beforeEach(() => {

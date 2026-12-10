@@ -1,20 +1,20 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { infiniteList } from './infinite.js';
-import { followBtn } from './follows.js';
-import { setupWhy } from './why.js';
+import { infiniteList } from './infinite';
+import { followBtn } from './follows';
+import { setupWhy } from './why';
 import { isKidProfile } from '../data/auth';
 import { kidGenreOk } from '../data/kid';
 import { personWhy, tmdb } from '../data/lt';
-import { register, toItem } from './catalog.js';
+import { register, toItem } from './catalog';
 import { IMG } from './constants.js';
-import { todayStr } from './dates.js';
+import { todayStr } from './dates';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { row, section, svcError, topBar } from './fragments.js';
 import { applyRestore } from './router.js';
 import { state } from './state.js';
-import { observeTiles, tileCard } from './tiles.js';
-import { esc, fmtDate, fmtNum } from './util.js';
+import { observeTiles, tileCard } from './tiles';
+import { esc, fmtDate, fmtNum } from './util';
 import { t, tn } from '../i18n';
 
 const personCache = new Map();

@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { infiniteList } from './infinite.js';
+import { infiniteList } from './infinite';
 import { tvChannels, tvEpg, tvFacets, tvImport } from '../data/lt';
 import { boxAccess, boxCat, boxGroups, boxOnlyChannels, getBoxQuality, getBoxReach, mergeBox } from '../data/tvBox';
 import { activeBoxChannels, BOX_CHANGED, refreshAll } from '../data/tvSources';
@@ -12,12 +12,12 @@ import { channelNumber, langCode3, rankChannels, sameLang } from '../data/tvRank
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { row, svcError, topBar } from './fragments.js';
-import { externalKind } from './tvExternal.js';
-import { tvTabsHTML } from './hubTabs.js';
+import { externalKind } from './tvExternal';
+import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
-import { initialStatus } from './tvStatus.js';
+import { initialStatus } from './tvStatus';
 import { state } from './state.js';
-import { esc, names, store } from './util.js';
+import { esc, names, store } from './util';
 import { N_, t as tr, intlLocale } from '../i18n';
 
 export const tv = {

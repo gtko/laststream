@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { remainingLabel, watchState } from '../src/ui/socialFmt.js';
+import { remainingLabel, watchState } from '../src/ui/socialFmt';
 
 describe('carte « En train de regarder » : formats', () => {
   it('remainingLabel : minutes, heures, terminé, durée inconnue', () => {

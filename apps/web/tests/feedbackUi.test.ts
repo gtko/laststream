@@ -29,7 +29,7 @@ let noteError: typeof import('../src/data/feedback').noteError;
 beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
-  ({ openFeedback } = await import('../src/ui/feedback.js'));
+  ({ openFeedback } = await import('../src/ui/feedback'));
   ({ noteError } = await import('../src/data/feedback'));
 });
 beforeEach(() => {

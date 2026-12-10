@@ -9,7 +9,7 @@ let thumbOf: (url: string) => string | null;
 beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail" hidden></div><div id="modal" hidden><div class="modal"></div></div>' +
     '<div id="modal-body"></div><button id="modal-close"></button><div id="toast"></div>';
-  ({ dominant, paletteOf, thumbOf } = await import('../src/ui/tint.js'));
+  ({ dominant, paletteOf, thumbOf } = await import('../src/ui/tint'));
 });
 
 const px = (...rgb: number[][]) => new Uint8ClampedArray(rgb.flatMap(([r = 0, g = 0, b = 0]) => [r, g, b, 255]));

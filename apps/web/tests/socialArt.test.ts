@@ -5,14 +5,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({ tmdb: vi.fn() }));
 vi.mock('../src/data/lt', () => ({ tmdb: h.tmdb }));
 
-import { messageRow } from '../src/ui/socialConvDom.js';
-import { resolveArt, resetArt, cachedArt } from '../src/ui/socialArt.js';
-import { buildShareInput, normalizeMedia } from '../src/ui/shareModel.js';
+import { messageRow } from '../src/ui/socialConvDom';
+import type { ConvMessage } from '../src/ui/socialConvModel';
+import { resolveArt, resetArt, cachedArt } from '../src/ui/socialArt';
+import { buildShareInput, normalizeMedia } from '../src/ui/shareModel';
 
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0)); };
 const ctx: any = { me: 'me', info: { kind: 'dm' }, s: {}, byId: new Map(), act: { playMoment: vi.fn(), read: vi.fn(), addToList: vi.fn(), inList: () => false, react: vi.fn(), reply: vi.fn(), toggleBar: vi.fn() }, barFor: null, mobile: true };
-const moment = (extra: object = {}) => ({ id: 'm1', from: 'p1', kind: 'moment', reactions: [], body: 'test', moment: { type: 'series', tmdbId: 1, title: 'Spartacus', pos: 351, end: 379, ...extra } });
-const title = (extra: object = {}) => ({ id: 't1', from: 'p1', kind: 'title', reactions: [], title: { type: 'movie', tmdbId: 7, title: 'Dune', ...extra } });
+const moment = (extra: object = {}) => ({ id: 'm1', from: 'p1', kind: 'moment', reactions: [], body: 'test', moment: { type: 'series', tmdbId: 1, title: 'Spartacus', pos: 351, end: 379, ...extra } }) as unknown as ConvMessage;
+const title = (extra: object = {}) => ({ id: 't1', from: 'p1', kind: 'title', reactions: [], title: { type: 'movie', tmdbId: 7, title: 'Dune', ...extra } }) as unknown as ConvMessage;
 
 beforeEach(() => {
   h.tmdb.mockReset();
