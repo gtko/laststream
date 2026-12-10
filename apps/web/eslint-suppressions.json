@@ -1,9 +1,4 @@
 {
-  "src/player/ui.js": {
-    "laststream/no-html-sink": {
-      "count": 15
-    }
-  },
   "src/ui/addonCatalogPage.js": {
     "laststream/no-html-sink": {
       "count": 4

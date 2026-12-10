@@ -5,7 +5,7 @@ import { initBackdrop } from '../src/player/backdrop';
 import { MpvEngine } from '../src/player/engines';
 import { MiniState } from '../src/player/mini';
 import * as ps from '../src/player/playerState';
-import { createPlayerUI } from '../src/player/ui.js';
+import { createPlayerUI } from '../src/player/ui';
 
 type UI = ReturnType<typeof createPlayerUI>;
 let ui: UI;
@@ -15,7 +15,7 @@ const body = () => document.body.classList;
 function mount() {
   const storage = new Map<string, string>();
   const miniState = new MiniState({ getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => { storage.set(k, v); } });
-  return createPlayerUI({ miniState, action: () => undefined, miniLayout: () => undefined, panelOpened: () => undefined, panelClosed: () => undefined, thumb: () => undefined, thumbCancel: () => undefined });
+  return createPlayerUI({ miniState, action: () => undefined, miniLayout: () => undefined, panelOpened: () => undefined, panelClosed: () => undefined, thumb: () => undefined, thumbCancel: () => undefined } as never);
 }
 
 /** Ouverture comme session.ts : show() puis état plein écran. */
