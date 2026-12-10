@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.194 – 2026-12-10
+
+- Typage strict : migration .ts de ui/, lot 15 (fiche, aperçus, pilotage, streaming) (#273) — @gtko
+
 ## v1.0.193 – 2026-12-10
 
 - Migration TypeScript de ui/, lot 14 (discussions, QR code, partage, mises à jour) (#272) — @gtko
