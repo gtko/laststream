@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.199 – 2026-12-10
+
+- Migration TypeScript de ui/, lots 20 et 21 : socialChat, admin-palette, referral-join (#278) — @gtko
+
 ## v1.0.198 – 2026-12-10
 
 - Migration TypeScript de ui/, lot 19 : pickDuel, reset-ui, model-combobox (#277) — @gtko
