@@ -13,7 +13,7 @@ import { ICON } from './icons';
 import { state } from './state.js';
 import { esc } from './util';
 import { t as tr } from '../i18n';
-import { loadEvents } from './calendar.js';
+import { loadEvents } from './calendar';
 import { VF_CHANGED, withVfEvents, vfNothing, vfWaitingHTML } from './vfWatch';
 
 const MONTHS = ['janvier', tr('février'), 'mars', 'avril', 'mai', 'juin', 'juillet', tr('août'), 'septembre', 'octobre', 'novembre', tr('décembre')];
@@ -175,6 +175,7 @@ async function loadMonth() {
   view.loading = true;
   rerender();
   const [from, to] = monthRange(view.y, view.m);
+  /** @type {import('../data/calendar').CalEvent[]} */
   let events = [];
   try { events = userStore.getFollows().length ? await loadEvents(from, to) : []; } catch (_) { events = []; }
   events = withVfEvents(events, from, to);

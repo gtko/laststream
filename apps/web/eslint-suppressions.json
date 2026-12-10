@@ -9,11 +9,6 @@
       "count": 7
     }
   },
-  "src/ui/admin-dialog.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
   "src/ui/admin-palette.js": {
     "laststream/no-html-sink": {
       "count": 1
@@ -32,11 +27,6 @@
   "src/ui/avatar-studio.js": {
     "laststream/no-html-sink": {
       "count": 8
-    }
-  },
-  "src/ui/calendar.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/calendarPage.js": {
@@ -227,11 +217,6 @@
   "src/ui/search.js": {
     "laststream/no-html-sink": {
       "count": 9
-    }
-  },
-  "src/ui/services.js": {
-    "laststream/no-html-sink": {
-      "count": 10
     }
   },
   "src/ui/settings-nav.js": {

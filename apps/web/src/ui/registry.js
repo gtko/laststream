@@ -16,7 +16,7 @@ import { listOf, register } from './catalog.js';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { row, section, topBar } from './fragments.js';
-import { loadServices } from './services.js';
+import { loadServices } from './services';
 import { state } from './state.js';
 import { observeTiles, posterCard, tileCard, topCard } from './tiles.js';
 import { esc } from './util';

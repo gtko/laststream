@@ -12,7 +12,7 @@ import { register, toItem } from './catalog.js';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
-import { SET_ICON } from './settings-ui.js';
+import { SET_ICON } from './settings-ui';
 import { state } from './state.js';
 import { esc } from './util';
 import { t as tr, tn } from '../i18n';

@@ -2,10 +2,10 @@
  * renvoie jamais une clé : seulement son état (présente, quatre derniers caractères, origine). Une clé enregistrée ici passe
  * avant la variable du serveur, qui passe avant la clé saisie dans un compte. Écritures sous élévation (mot de passe). */
 import * as api from '../../data/adminApi';
-import { confirmDialog } from '../admin-dialog.js';
+import { confirmDialog } from '../admin-dialog';
 import { toast } from '../dom.js';
 import { modelComboHTML } from '../model-combobox.js';
-import { fieldRow } from '../settings-ui.js';
+import { fieldRow } from '../settings-ui';
 import { esc } from '../util';
 import { admCard, adminErr, attempt, badge, loaded, sectionHead } from './common';
 import '../../styles/admin-platform.css';

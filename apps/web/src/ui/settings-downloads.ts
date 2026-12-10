@@ -8,7 +8,7 @@ import { isAndroidApp } from '../data/config';
 import { isShellEnvironment } from '../player/shell';
 import { DL_ICON, openSheet } from './downloadBtn.js';
 import { detailEl, toast } from './dom.js';
-import { card, fieldRow, rowHTML, switchRow } from './settings-ui.js';
+import { card, fieldRow, rowHTML, switchRow } from './settings-ui';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 

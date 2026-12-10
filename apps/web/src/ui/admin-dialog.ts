@@ -5,29 +5,36 @@ import { esc } from './util';
 import { ICON } from './icons';
 import { t } from '../i18n';
 
-const stack = [];
+export interface AdminLayer {
+  el: HTMLElement;
+  body: HTMLElement;
+  setBody(h: string): void;
+  close(result?: unknown): void;
+}
+
+const stack: AdminLayer[] = [];
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 let uid = 0;
 
-export function openLayer({ title, html, variant = 'modal', onClose }) {
+export function openLayer({ title, html, variant = 'modal', onClose }: { title: string; html: string; variant?: string; onClose?: ((result: unknown) => void) | null }): AdminLayer {
   const id = 'adm-l' + (++uid);
   const el = document.createElement('div');
   el.className = 'adm-layer adm-layer--' + variant;
-  el.innerHTML = '<div class="adm-scrim" data-adm-close></div>' +
+  el.innerHTML = '<div class="adm-scrim" data-adm-close></div>' + // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
     '<section class="adm-sheet" role="dialog" aria-modal="true" aria-labelledby="' + id + '-t" tabindex="-1">' +
     '<header class="adm-sheet-h"><h2 id="' + id + '-t">' + esc(title) + '</h2>' +
     '<button type="button" class="set-icon-btn" data-adm-close aria-label="' + t('Fermer') + '">' + ICON.close + '</button></header>' +
     '<div class="adm-sheet-b">' + html + '</div></section>';
-  const opener = document.activeElement;
+  const opener = document.activeElement as HTMLElement | null;
   document.body.appendChild(el);
   document.body.classList.add('modal-open');
-  const sheet = el.querySelector('.adm-sheet');
+  const sheet = el.querySelector('.adm-sheet') as HTMLElement;
   let closed = false;
-  const layer = {
+  const layer: AdminLayer = {
     el,
-    body: el.querySelector('.adm-sheet-b'),
-    setBody(h) { layer.body.innerHTML = h; },
-    close(result) {
+    body: el.querySelector('.adm-sheet-b') as HTMLElement,
+    setBody(h: string) { layer.body.innerHTML = h; }, // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
+    close(result?: unknown) {
       if (closed) return;
       closed = true;
       const i = stack.indexOf(layer);
@@ -44,15 +51,15 @@ export function openLayer({ title, html, variant = 'modal', onClose }) {
   el.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.stopPropagation(); layer.close(); return; }
     if (e.key !== 'Tab') return;
-    const items = Array.from(sheet.querySelectorAll(FOCUSABLE));
+    const items = Array.from(sheet.querySelectorAll<HTMLElement>(FOCUSABLE));
     if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
+    const first = items[0] as HTMLElement;
+    const last = items[items.length - 1] as HTMLElement;
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   stack.push(layer);
-  const first = layer.body.querySelector('input:not([disabled]), select, textarea, button:not([disabled]):not([data-adm-close])');
+  const first = layer.body.querySelector<HTMLElement>('input:not([disabled]), select, textarea, button:not([disabled]):not([data-adm-close])');
   (first || sheet).focus({ preventScroll: true });
   return layer;
 }
@@ -64,7 +71,7 @@ export const topLayer = () => stack[stack.length - 1] || null;
  * Confirmation explicite. `expect` : texte à recopier pour valider (suppression d'un compte).
  * Se résout par true (confirmé) ou false (annulé, Échap, fond).
  */
-export function confirmDialog({ title, message, confirmLabel = t('Confirmer'), danger = false, expect = '' }) {
+export function confirmDialog({ title, message, confirmLabel = t('Confirmer'), danger = false, expect = '' }: { title: string; message: string; confirmLabel?: string; danger?: boolean; expect?: string }): Promise<boolean> {
   return new Promise((resolve) => {
     let ok = false;
     const layer = openLayer({
@@ -75,12 +82,13 @@ export function confirmDialog({ title, message, confirmLabel = t('Confirmer'), d
         '<button type="submit" class="btn ' + (danger ? 'btn-danger' : 'btn-primary') + '"' + (expect ? ' disabled' : '') + '>' + esc(confirmLabel) + '</button></div></form>',
       onClose: () => resolve(ok),
     });
-    const form = layer.el.querySelector('form');
-    const submit = form.querySelector('[type=submit]');
-    if (expect) form.elements.expect.addEventListener('input', () => { submit.disabled = form.elements.expect.value.trim() !== expect; });
+    const form = layer.el.querySelector('form') as HTMLFormElement;
+    const submit = form.querySelector('[type=submit]') as HTMLButtonElement;
+    const field = form.elements.namedItem('expect') as HTMLInputElement;
+    if (expect) field.addEventListener('input', () => { submit.disabled = field.value.trim() !== expect; });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (expect && form.elements.expect.value.trim() !== expect) return;
+      if (expect && field.value.trim() !== expect) return;
       ok = true;
       layer.close();
     });
@@ -91,9 +99,9 @@ export function confirmDialog({ title, message, confirmLabel = t('Confirmer'), d
  * Ré-authentification : « Confirme avec ton mot de passe ». Se résout par le mot de passe saisi, ou null si annulé.
  * Le mot de passe n'est jamais gardé : il part vers /admin/elevate et le champ est vidé.
  */
-export function passwordDialog({ error } = {}) {
+export function passwordDialog({ error }: { error?: string | null } = {}): Promise<string | null> {
   return new Promise((resolve) => {
-    let value = null;
+    let value: string | null = null;
     const layer = openLayer({
       title: t('Confirme avec ton mot de passe'),
       html: '<form class="adm-form" data-adm-reauth autocomplete="off"><p class="adm-lead">' + t('Cette action est sensible. Après confirmation, tu n’auras plus à retaper ton mot de passe pendant 10 minutes ; le jeton reste en mémoire dans cet onglet et n’est jamais enregistré.') + '</p>' +
@@ -102,11 +110,12 @@ export function passwordDialog({ error } = {}) {
         '<div class="set-actions"><button type="button" class="btn btn-ghost" data-adm-close>' + t('Annuler') + '</button><button type="submit" class="btn btn-primary">' + t('Confirmer') + '</button></div></form>',
       onClose: () => resolve(value),
     });
-    const form = layer.el.querySelector('form');
+    const form = layer.el.querySelector('form') as HTMLFormElement;
+    const pwd = form.elements.namedItem('password') as HTMLInputElement;
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const v = form.elements.password.value;
-      form.elements.password.value = '';
+      const v = pwd.value;
+      pwd.value = '';
       if (!v) return;
       value = v;
       layer.close();
