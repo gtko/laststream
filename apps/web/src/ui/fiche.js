@@ -31,6 +31,7 @@ import { esc, fmtDate, fmtMin, store } from './util';
 import { t as tr, tn, intlLocale } from '../i18n';
 import { SOURCE_PRESENCE_CHANGED } from '../mediaServers/presence';
 import { canPlayTitle, OWNED_CHANGED } from '../mediaServers/owned';
+import { checkCinemaSources } from './cinemaSources';
 
 let ficheIO = null;
 // ---------- Fiche : rendu ----------
@@ -428,6 +429,7 @@ export async function showFiche(type, id, target = null) {
   applyRestore();
   setupSticky();
   heroVideoSetup(m, trailerPlayFor(m, token));
+  if (m.cinemaSince) void checkCinemaSources(m, detailEl, () => state.token === token && state.model === m);
   ficheQuietSetup(detailEl);
   fillRatings(m, token);
   fillProviders(m, token);

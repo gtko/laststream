@@ -487,7 +487,7 @@ describe('interface portée', () => {
     }
   });
 
-  it('films uniquement en salle : rangée « Au cinéma », badge, pas de Lecture sur la fiche', async () => {
+  it('films uniquement en salle : rangée « Au cinéma », badge, Lecture seulement si une source a une copie', async () => {
     location.hash = '#/';
     await settle(300);
     const tiles = Array.from(document.querySelectorAll('#app #cinema [data-tile]')) as HTMLElement[];
@@ -499,13 +499,16 @@ describe('interface portée', () => {
     location.hash = '#/movie/505';
     await settle(400);
     const d = document.getElementById('detail')!;
-    expect(d.querySelector('.f-actions [data-play]')).toBeNull();
-    // « Voir les sources » dans le menu « … », mais rien n'est vérifié tant qu'on ne clique pas.
+    // À l'ouverture, les sources sont interrogées une fois : une copie existe, « Lecture » passe devant « Me prévenir ».
+    const streamCallsAfterOpen = calls.filter((c) => c.includes('/stream/')).length;
+    expect(streamCallsAfterOpen).toBeGreaterThan(streamCallsBefore);
+    expect(d.querySelector('.f-actions > [data-play]')).not.toBeNull();
+    expect(d.querySelector('.f-actions > .is-cinema')!.classList.contains('btn-ghost')).toBe(true);
     (d.querySelector('[data-fiche-more]') as HTMLElement).click();
     expect(document.querySelector('.ctxmenu [data-ctx="sources"]')).not.toBeNull();
     expect(document.querySelector('.ctxmenu [data-ctx="follow"]')).toBeNull();
     document.body.click();
-    expect(calls.filter((c) => c.includes('/stream/')).length).toBe(streamCallsBefore);
+    expect(calls.filter((c) => c.includes('/stream/')).length).toBe(streamCallsAfterOpen);
     // Le « Suivre » est la pastille principale : pas de cloche en double.
     expect(d.querySelectorAll('.f-actions [data-follow="movie:505"]')).toHaveLength(1);
     expect(d.querySelector('.f-actions .btn-pill.is-cinema')).not.toBeNull();

@@ -8825,6 +8825,7 @@
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
   "src/ui/addonFiche.ts",
+  "src/ui/cinemaSources.ts",
   "src/ui/ctxmenu.js",
   "src/ui/fiche.js",
   "src/ui/hero.ts",
