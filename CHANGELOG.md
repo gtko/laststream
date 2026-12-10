@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.216 – 2026-12-10
+
+- Badges : annonce façon Steam avec feu d'artifice + widget « À découvrir » (#303) — @gtko
+
 ## v1.0.215 – 2026-12-10
 
 - Tableau des fonctions façon Steam : un badge à la première utilisation (#302) — @gtko
