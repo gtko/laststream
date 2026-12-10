@@ -5,7 +5,7 @@ import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from '.
 import { renderFollowRow } from './calendar';
 import { starsText } from './rate';
 import { RECS_COUNT, HOME_ROW_COUNT, compactItems, excludeList, rawOf, readRecs, saveRecs, todayLocal } from '../data/recs';
-import { HERO_MAX, heroCarousel, initHero, prepareSingle, stopHero } from './hero.js';
+import { HERO_MAX, heroCarousel, initHero, prepareSingle, stopHero } from './hero';
 import { loadKidsHome, viewKids } from './kids.js';
 import { startRegistry, stopRegistry } from './registry.js';
 import { canAdmin, isKidProfile, isServerMode, refreshRemote } from '../data/auth';

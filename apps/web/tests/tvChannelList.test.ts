@@ -1,7 +1,7 @@
 // Panneau « Chaînes » : puces, recherche, favoris par profil, fenêtre de rendu ; panneau des pistes ; clavier.
 import { describe, expect, it, vi } from 'vitest';
 import { centerScroll, chipList, favStorageKey, filterChannels, toggleId, windowRange } from '../src/data/tvChannelList';
-import { tracksModel, trackRow } from '../src/ui/tvControls.js';
+import { tracksModel, trackRow } from '../src/ui/tvControls';
 
 const ch = (id: string, name: string, extra: Record<string, unknown> = {}) => ({ id, name, ...extra });
 const list = [

@@ -348,7 +348,7 @@
   "src/ui/tvPanels.js"
  ],
  "<strong>Attention.</strong> Fermer les inscriptions bloque les nouveaux comptes (les liens ne sont pas consommés). Activer la maintenance fait répondre « 503 » à tout le monde sauf toi : tous les utilisateurs perdent l’accès tant qu’elle est active.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "<strong>Aucun modèle pour « {q} »</strong>": [
   "src/ui/model-combobox.js"
@@ -373,7 +373,7 @@
  ],
  "<strong>Tout le serveur répondra « 503 »</strong> à tous les utilisateurs sauf à l’administration. Tu devras confirmer avec ton mot de passe.": [
   "src/ui/admin-palette.js",
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "<strong>{current} d’affilée</strong>": [
   "src/ui/stats.js"
@@ -501,7 +501,7 @@
  ],
  "Acteur": [
   "src/data/featured.ts",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/collections.js",
   "src/ui/person.js",
   "src/ui/stats.js"
@@ -524,7 +524,7 @@
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
   "src/ui/admin/community.ts",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/admin/users.js",
   "src/ui/constants.js",
   "src/ui/discover.js",
@@ -576,7 +576,7 @@
  "Actions": [
   "src/data/adminPalette.ts",
   "src/remote/phoneView.ts",
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Actions :": [
   "src/ui/ctxmenu.js"
@@ -591,20 +591,20 @@
   "src/ui/hidden.js"
  ],
  "Active": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Active « Karaoké » dans le style des sous-titres, puis touche un mot pendant le film.": [
   "src/ui/words.js"
  ],
  "Activer": [
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/settings-downloads.ts",
   "src/ui/settings-sources.js",
   "src/ui/settingsTv.ts"
  ],
  "Activer la maintenance": [
   "src/ui/admin-palette.js",
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Activer le mode élevé": [
   "src/ui/admin/shell.ts"
@@ -651,7 +651,7 @@
  ],
  "Activée": [
   "src/player/panels.ts",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
@@ -669,7 +669,7 @@
   "src/ui/admin/community.ts",
   "src/ui/admin/pilotage.ts",
   "src/ui/admin/platform.js",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/admin/users.js",
   "src/ui/settings-media.js",
   "src/ui/settingsTv.ts"
@@ -731,7 +731,7 @@
   "src/ui/invites.js"
  ],
  "Adresse": [
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/settings-media.js",
   "src/ui/settings.js"
  ],
@@ -1142,26 +1142,26 @@
   "src/data/avatars.ts"
  ],
  "Annonce": [
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/announcement-banner.ts"
  ],
  "Annonce activée": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Annonce désactivée": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Annonce enregistrée": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Annonce supprimée": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Annonces": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Annonces publiées": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Annulation impossible": [
   "src/ui/invites.js"
@@ -1180,7 +1180,7 @@
   "src/ui/account-delete.js",
   "src/ui/addonConfig.ts",
   "src/ui/admin-dialog.ts",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/auth-ui.js",
   "src/ui/avatar-studio.js",
   "src/ui/ctxmenu.js",
@@ -1413,7 +1413,7 @@
   "src/ui/partypanel.js"
  ],
  "Attention": [
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/announcement-banner.ts"
  ],
  "Au cinéma": [
@@ -1730,7 +1730,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Aucune annonce pour l’instant.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Aucune autre source n’est disponible pour ce titre.": [
   "src/ui/downloadBtn.js"
@@ -1763,7 +1763,7 @@
   "src/ui/channels/discover.ts"
  ],
  "Aucune clé distribuée.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Aucune clé à importer dans ton compte": [
   "src/ui/admin/services.js"
@@ -1817,7 +1817,7 @@
   "src/ui/socialConvList.ts"
  ],
  "Aucune entrée.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Aucune erreur 5xx récente.": [
   "src/ui/admin/platform.js"
@@ -1927,7 +1927,7 @@
   "src/remote/phoneView.ts",
   "src/ui/guestplayer.js",
   "src/ui/settings-ui.ts",
-  "src/ui/tvControls.js",
+  "src/ui/tvControls.ts",
   "src/ui/tvPanels.js"
  ],
  "Audio : {label}": [
@@ -1973,7 +1973,7 @@
   "src/data/tvBox.ts",
   "src/player/panels.ts",
   "src/player/sessionPicture.ts",
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Auto : {profile}": [
   "src/player/sessionPicture.ts"
@@ -2847,7 +2847,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Ces réglages s’appliquent à tout le serveur et à tous les comptes.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Ces titres ne sont plus proposés sur l’accueil. Sélectionne-les pour les réafficher en une fois, ou survole une affiche pour la réafficher seule.": [
   "src/ui/hidden.js"
@@ -3237,13 +3237,13 @@
   "src/ui/channels/page.js"
  ],
  "Chat du salon": [
-  "src/ui/guestchat.js"
+  "src/ui/guestchat.ts"
  ],
  "Chat indisponible : rejoins le salon.": [
-  "src/ui/guestchat.js"
+  "src/ui/guestchat.ts"
  ],
  "Chat indisponible hors salon": [
-  "src/ui/guestchat.js"
+  "src/ui/guestchat.ts"
  ],
  "Chat officiel Twitch": [
   "src/ui/channels/page.js"
@@ -3445,7 +3445,7 @@
   "src/ui/model-combobox.js"
  ],
  "Choisir un titre": [
-  "src/ui/hero.js"
+  "src/ui/hero.ts"
  ],
  "Choisir une autre source": [
   "src/ui/downloadBtn.js"
@@ -3500,7 +3500,7 @@
   "src/ui/referral-join.js"
  ],
  "Choisis un niveau.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Choisis un nouveau mot de passe (8 caractères au moins). Toutes tes sessions seront fermées.": [
   "src/ui/reset-ui.js"
@@ -3546,7 +3546,7 @@
   "src/player/sessionCast.ts"
  ],
  "Cible": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Cinder": [
   "src/data/avatars.ts"
@@ -3700,7 +3700,7 @@
   "src/ui/admin/services.js"
  ],
  "Clé bêta effacée": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Clé d’API": [
   "src/ui/settings-media.js"
@@ -3724,7 +3724,7 @@
   "src/ui/admin/platform.js"
  ],
  "Clés bêta": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Clés des services": [
   "src/ui/admin/services.js"
@@ -3733,7 +3733,7 @@
   "src/ui/admin/services.js"
  ],
  "Clés distribuées par la page laststream.app/beta. Effacer une clé rend sa place au stock et retire ses traces (connexion, appareil, empreinte) : l’adresse et l’appareil peuvent redemander une clé.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Clés par préfixe ; « ≥ » quand le décompte est partiel.": [
   "src/ui/admin/platform.js"
@@ -4632,7 +4632,7 @@
  ],
  "Date": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
   "src/ui/forum.js"
  ],
@@ -4643,7 +4643,7 @@
   "src/ui/admin/platform.js"
  ],
  "Date invalide.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Davis Uche": [
   "src/data/avatars.ts"
@@ -4726,7 +4726,7 @@
   "src/ui/socialProfile.js"
  ],
  "Demandée le": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Depuis le début": [
   "src/ui/shareDialog.js"
@@ -4925,7 +4925,7 @@
   "src/player/audiolevel.ts"
  ],
  "Disponible en streaming {where}": [
-  "src/ui/hero.js"
+  "src/ui/hero.ts"
  ],
  "Disponible mais sans ressource « stream »": [
   "src/ui/settings-sources.js"
@@ -5119,14 +5119,14 @@
   "src/ui/channels/streaming.ts"
  ],
  "Dès {s}": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Débit": [
   "src/player/sessionActions.ts",
   "src/sources/rank.ts",
   "src/ui/downloads.js",
   "src/ui/guestplayer.js",
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Débit de la source inconnu": [
   "src/sources/badges.ts"
@@ -5170,7 +5170,7 @@
   "src/ui/shareDialog.js"
  ],
  "Début (facultatif)": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Début = ici": [
   "src/player/markbar.ts"
@@ -5329,7 +5329,7 @@
   "src/ui/socialProfile.js"
  ],
  "Désactiver": [
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/settings-sources.js",
   "src/ui/settingsTv.ts"
  ],
@@ -5340,17 +5340,17 @@
   "src/player/panels.ts"
  ],
  "Désactivé : les liens d’invitation sont refusés.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Désactivée": [
   "src/player/panels.ts",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/settings-sources.js"
  ],
  "Désactivés": [
   "src/player/panels.ts",
   "src/ui/guestsubs.ts",
-  "src/ui/tvControls.js",
+  "src/ui/tvControls.ts",
   "src/ui/tvExternal.ts"
  ],
  "Désactivés en « Ne pas déranger »": [
@@ -5363,7 +5363,7 @@
   "src/ui/forum.js"
  ],
  "Détail": [
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/ficheScore.js"
  ],
  "Détail : {code}": [
@@ -5436,7 +5436,7 @@
  "Effacer": [
   "src/remote/phoneView.ts",
   "src/ui/admin/services.js",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/auth-ui.js",
   "src/ui/channels/discover.ts",
   "src/ui/search.js",
@@ -5450,7 +5450,7 @@
   "src/ui/admin/services.js"
  ],
  "Effacer la clé bêta": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Effacer la recherche": [
   "src/ui/hidden.js",
@@ -5728,7 +5728,7 @@
  ],
  "Enregistrement…": [
   "src/ui/admin/services.js",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/settings.js",
   "src/ui/socialProfile.js"
  ],
@@ -5739,7 +5739,7 @@
   "src/player/clipView.ts",
   "src/player/notesView.ts",
   "src/ui/admin/services.js",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
   "src/ui/forum.js",
   "src/ui/friendNotes.js",
@@ -5839,7 +5839,7 @@
   "src/player/messageBubble.ts",
   "src/ui/feedback.js",
   "src/ui/friendLibrary.js",
-  "src/ui/guestchat.js",
+  "src/ui/guestchat.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
   "src/ui/shareDialog.js",
@@ -5886,7 +5886,7 @@
   "src/ui/invites.js"
  ],
  "Envoyée": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Envoyé{v} · pas encore ouvert": [
   "src/ui/invites.js"
@@ -6029,7 +6029,7 @@
   "src/ui/shareDialog.js"
  ],
  "Expirée": [
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/household.js"
  ],
  "Expirés": [
@@ -6159,7 +6159,7 @@
   "src/data/avatars.ts"
  ],
  "Fenêtre": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Fermer": [
   "index.html",
@@ -6207,7 +6207,7 @@
   "src/ui/cloud-promo.js"
  ],
  "Fermer le chat": [
-  "src/ui/guestchat.js"
+  "src/ui/guestchat.ts"
  ],
  "Fermer le lecteur": [
   "index.html",
@@ -6227,7 +6227,7 @@
   "src/ui/player.js"
  ],
  "Fermer les inscriptions": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Fermer l’annonce": [
   "src/ui/announcement-banner.ts"
@@ -6425,7 +6425,7 @@
   "src/ui/search.js"
  ],
  "Filtrer": [
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/libraryPage.js",
   "src/ui/person.js",
   "src/ui/recs-ui.js"
@@ -6443,10 +6443,10 @@
   "src/ui/homeEditorial.js"
  ],
  "Filtrer par action": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Filtrer par action (ex. elevate.failed)": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Filtrer par genre": [
   "src/ui/shows.js"
@@ -6463,7 +6463,7 @@
   "src/ui/shareDialog.js"
  ],
  "Fin (facultatif)": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Fin = ici": [
   "src/player/markbar.ts"
@@ -6541,7 +6541,7 @@
   "src/ui/settings-appearance.js"
  ],
  "Forcés": [
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Format": [
   "src/player/clipView.ts"
@@ -6613,7 +6613,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Full HD": [
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Full HD · 1080p": [
   "src/data/sources.ts"
@@ -7368,7 +7368,7 @@
   "src/ui/tv.js"
  ],
  "Information": [
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/announcement-banner.ts"
  ],
  "Infos": [
@@ -7406,13 +7406,13 @@
   "src/ui/auth-ui.js"
  ],
  "Inscriptions": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Inscriptions 7 j": [
   "src/ui/admin/pilotage.ts"
  ],
  "Inscriptions par invitation ouvertes": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Inscrit": [
   "src/ui/forum.js"
@@ -7762,13 +7762,13 @@
   "src/ui/migrationReport.ts"
  ],
  "Journal d’audit": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Joué par {name}": [
   "src/faces/charRefs.ts"
  ],
  "Jusqu’au {e}": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Jusqu’à la fin de ce film": [
   "src/player/cinemaView.ts"
@@ -7841,7 +7841,7 @@
   "src/ui/admin/services.js"
  ],
  "La clé de <strong>{email}</strong> et ses traces seront effacées, et sa place retournera dans le stock.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "La date de fin n’est pas valide.": [
   "src/data/eveningForm.ts"
@@ -7856,7 +7856,7 @@
   "src/data/eveningForm.ts"
  ],
  "La fin doit être postérieure au début.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "La lecture a déjà démarré.": [
   "src/party/protocol.ts"
@@ -8219,7 +8219,7 @@
   "src/ui/admin/community.ts"
  ],
  "Le compte créé avec cette clé reste valide.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Le compte propriétaire ne peut être ni suspendu ni supprimé.": [
   "src/ui/admin/account-drawer.js"
@@ -8349,7 +8349,7 @@
   "src/ui/forum.js"
  ],
  "Le message est requis ({ANNOUNCEMENT_MESSAGE_MAX} caractères au plus).": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Le message signalé sera retiré du salon pour tous les participants.": [
   "src/ui/admin/community.ts"
@@ -8432,7 +8432,7 @@
   "src/ui/search.js"
  ],
  "Le quota par défaut va de 0 à 100.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Le quota va de 0 à 100.": [
   "src/ui/admin/users.js"
@@ -8497,7 +8497,7 @@
   "src/ui/admin-palette.js"
  ],
  "Le serveur répond 503 à tous sauf à l’administration. Exige ton mot de passe.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Le serveur « {name} » ne répond à aucune de ses adresses depuis cet appareil.": [
   "src/data/migration/plex.ts"
@@ -8512,7 +8512,7 @@
   "src/ui/socialProfileModel.ts"
  ],
  "Le stock de clés bêta va de 0 à 100 000.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Le stockage de l’appareil est plein.": [
   "src/downloads/viewModel.ts"
@@ -8542,7 +8542,7 @@
   "src/ui/partylobby.js"
  ],
  "Le titre est requis ({ANNOUNCEMENT_TITLE_MAX} caractères au plus).": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Le titre et l’horaire suivent ce choix ; les invités ajoutés ou retirés ne concernent que cette soirée.": [
   "src/ui/eveningForm.ts"
@@ -8610,7 +8610,7 @@
   "src/ui/addonFiche.js",
   "src/ui/ctxmenu.js",
   "src/ui/fiche.js",
-  "src/ui/hero.js",
+  "src/ui/hero.ts",
   "src/ui/hover.ts",
   "src/ui/player.js",
   "src/ui/settings-ui.ts"
@@ -8768,7 +8768,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Les changements s’appliquent dès l’enregistrement.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Les chaînes YouTube et Twitch ne sont pas disponibles pour le moment.": [
   "src/ui/channels/page.js"
@@ -8854,7 +8854,7 @@
   "src/ui/settings.js"
  ],
  "Les liens d’invitation seront refusés : personne ne pourra créer de compte tant que les inscriptions sont fermées.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Les lives Twitch ne sont pas encore ouverts sur ce serveur. En attendant, les vidéos de tes chaînes t’attendent.": [
   "src/ui/channels/streaming.ts"
@@ -9482,7 +9482,7 @@
   "src/ui/partypanel.js"
  ],
  "L’annonce <strong>{title}</strong> ne sera plus affichée. Cette suppression est définitive.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "L’app ordinateur ne répond pas : mets-la à jour puis réessaie.": [
   "src/mediaServers/folder.ts",
@@ -9584,7 +9584,7 @@
  ],
  "Ma playlist": [
   "src/ui/tv.js",
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Ma présence (invisible)": [
   "src/player/playbackSocial.ts"
@@ -9599,7 +9599,7 @@
   "src/ui/shows.js"
  ],
  "Maintenance active": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Maintenance activée.": [
   "src/ui/admin-palette.js"
@@ -9909,8 +9909,8 @@
  ],
  "Message": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/system.js",
-  "src/ui/guestchat.js",
+  "src/ui/admin/system.ts",
+  "src/ui/guestchat.ts",
   "src/ui/partypanel.js",
   "src/ui/shareDialog.js",
   "src/ui/socialCard.js",
@@ -9918,7 +9918,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Message affiché": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Message au salon": [
   "src/ui/partylobby.js"
@@ -9939,7 +9939,7 @@
   "src/ui/forum.js"
  ],
  "Message non envoyé : connexion au salon en cours.": [
-  "src/ui/guestchat.js"
+  "src/ui/guestchat.ts"
  ],
  "Message non envoyé, réessaie plus tard": [
   "src/player/messageBubble.ts",
@@ -9971,7 +9971,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Messages affichés aux utilisateurs dans l’application, avec début et fin facultatifs.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Messages aujourd’hui": [
   "src/ui/forum.js"
@@ -9980,7 +9980,7 @@
   "src/ui/admin/community.ts"
  ],
  "Messages du salon": [
-  "src/ui/guestchat.js"
+  "src/ui/guestchat.ts"
  ],
  "Messages indisponibles pour le moment.": [
   "src/ui/socialChat.js",
@@ -10159,7 +10159,7 @@
   "src/player/playbackSocial.ts"
  ],
  "Mode maintenance": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Mode maintenance activé : seuls les administrateurs accèdent au serveur.": [
   "src/ui/admin/pilotage.ts"
@@ -10186,7 +10186,7 @@
  ],
  "Modifier": [
   "src/player/notesView.ts",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/eveningCard.ts",
   "src/ui/forum.js",
   "src/ui/friendNotes.js",
@@ -10209,7 +10209,7 @@
   "src/ui/profile-editor.js"
  ],
  "Modifier l’annonce": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Modifier ma note ({v} ★)": [
   "src/ui/rate.ts"
@@ -10354,7 +10354,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Montré aux utilisateurs pendant la maintenance.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Mot : {w}": [
   "src/karaoke/wordPopover.ts"
@@ -10511,8 +10511,8 @@
   "src/data/avatars.ts"
  ],
  "Niveau": [
-  "src/ui/admin/system.js",
-  "src/ui/tvControls.js"
+  "src/ui/admin/system.ts",
+  "src/ui/tvControls.ts"
  ],
  "Noa": [
   "src/data/avatars.ts"
@@ -10580,7 +10580,7 @@
   "src/ui/invites.js"
  ],
  "Nombre de liens d’invitation donné aux nouveaux comptes (0 à 100). Les comptes existants gardent le leur.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Nommer": [
   "src/ui/forum.js"
@@ -10667,7 +10667,7 @@
  ],
  "Notes": [
   "src/ui/fiche.js",
-  "src/ui/hero.js"
+  "src/ui/hero.ts"
  ],
  "Notes IMDb, Rotten Tomatoes, Metacritic, Letterboxd.": [
   "src/ui/admin/services.js"
@@ -10794,7 +10794,7 @@
   "src/ui/catalog.js"
  ],
  "Nouvelle annonce": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Nouvelle collection": [
   "src/ui/homeCreate.ts"
@@ -11568,7 +11568,7 @@
  "Piste audio": [
   "index.html",
   "src/player/tracks.ts",
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Pistes du fichier d’abord, puis sous-titres externes.": [
   "src/ui/settings.js"
@@ -11609,7 +11609,7 @@
   "src/ui/watchWith.js"
  ],
  "Planifiée": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Plateforme": [
   "src/ui/admin-palette.js",
@@ -12281,7 +12281,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Qualité standard": [
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Quand": [
   "src/ui/admin/platform.js"
@@ -12433,7 +12433,7 @@
   "src/ui/invites.js"
  ],
  "Quota par défaut": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Qu’est-ce qu’on regarde ?": [
   "src/ui/pick.js"
@@ -12935,7 +12935,7 @@
  "Reprendre": [
   "src/ui/ctxmenu.js",
   "src/ui/downloads.js",
-  "src/ui/hero.js",
+  "src/ui/hero.ts",
   "src/ui/migration.js",
   "src/ui/pick.js"
  ],
@@ -13274,7 +13274,7 @@
  ],
  "Rien à enregistrer.": [
   "src/ui/admin/services.js",
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Rien à importer dans cette source.": [
   "src/ui/migration.js"
@@ -13400,7 +13400,7 @@
   "src/player/sessionSocial.ts"
  ],
  "Réaction non envoyée : connexion au salon en cours.": [
-  "src/ui/guestchat.js"
+  "src/ui/guestchat.ts"
  ],
  "Réaction non envoyée, réessaie plus tard": [
   "src/player/sessionSocial.ts"
@@ -13418,7 +13418,7 @@
   "src/player/notesView.ts"
  ],
  "Réactions": [
-  "src/ui/guestchat.js",
+  "src/ui/guestchat.ts",
   "src/ui/partypanel.js",
   "src/ui/socialConvModel.ts"
  ],
@@ -13474,7 +13474,7 @@
   "src/player/notesView.ts"
  ],
  "Réagir avec {e}": [
-  "src/ui/guestchat.js"
+  "src/ui/guestchat.ts"
  ],
  "Réagir ici": [
   "src/player/ui.ts"
@@ -13624,7 +13624,7 @@
  ],
  "Réglages": [
   "src/player/panels.ts",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/home.js",
   "src/ui/settings.js",
   "src/ui/topnav.ts"
@@ -13639,13 +13639,13 @@
   "src/ui/partypanel.js"
  ],
  "Réglages du serveur enregistrés": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Réglages enregistrés ({fmtDateTime}).": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Réglages et maintenance": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Réglages · Laststream": [
   "src/ui/settings.js"
@@ -13771,7 +13771,7 @@
   "src/player/sessionActions.ts",
   "src/sources/picker.ts",
   "src/ui/settings.js",
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Résolution maximale": [
   "src/ui/settings.js"
@@ -13865,7 +13865,7 @@
   "src/ui/invites.js"
  ],
  "Révoquée": [
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/household.js"
  ],
  "Révoqués": [
@@ -14045,7 +14045,7 @@
   "src/ui/migration.js"
  ],
  "Sans début, l’annonce part dès qu’elle est active. Sans fin, elle reste affichée.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Sans engagement : tu arrêtes quand tu veux, l’accès reste ouvert jusqu’à la fin de la période payée.": [
   "src/ui/subscribe-ui.js"
@@ -14058,7 +14058,7 @@
   "src/player/clipView.ts"
  ],
  "Sans limite": [
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/forum.js",
   "src/ui/settings-downloads.ts"
  ],
@@ -14246,7 +14246,7 @@
   "src/player/sessionActions.ts"
  ],
  "Selon la connexion": [
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Selon mes réglages audio": [
   "src/ui/settings-downloads.ts"
@@ -14424,7 +14424,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Seules les annonces actives et dans leur fenêtre sont montrées aux utilisateurs.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Seuls les avatars et les contenus pour enfants sont proposés. Le code parental est demandé pour quitter ce profil.</small>": [
   "src/ui/profile-editor.js"
@@ -14586,7 +14586,7 @@
   "src/player/sessionState.ts",
   "src/ui/settings-sources.js",
   "src/ui/tv.js",
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Source choisie dans le salon…": [
   "src/player/session.ts"
@@ -14634,7 +14634,7 @@
   "src/remote/phoneView.ts",
   "src/ui/guestsubs.ts",
   "src/ui/settings.js",
-  "src/ui/tvControls.js",
+  "src/ui/tvControls.ts",
   "src/ui/tvPanels.js"
  ],
  "Sous-titres (C)": [
@@ -14766,7 +14766,7 @@
   "src/ui/admin/platform.js"
  ],
  "Stock de clés d’invitation distribuées sur la page du site (laststream.app/beta). 0 ferme la distribution.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Stockage": [
   "src/ui/admin/platform.js",
@@ -14920,7 +14920,7 @@
  "Supprimer": [
   "src/player/notesView.ts",
   "src/ui/admin/community.ts",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
   "src/ui/friendNotes.js",
@@ -14964,7 +14964,7 @@
   "src/ui/downloadBtn.js"
  ],
  "Supprimer l’annonce": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Supprimer ma réaction {what} à {n}": [
   "src/player/notesView.ts"
@@ -15467,10 +15467,10 @@
   "src/player/ui.ts"
  ],
  "Tendance cette semaine": [
-  "src/ui/hero.js"
+  "src/ui/hero.ts"
  ],
  "Tendance n°": [
-  "src/ui/hero.js"
+  "src/ui/hero.ts"
  ],
  "Tendances": [
   "src/data/homeLayout.ts",
@@ -15683,7 +15683,7 @@
  ],
  "Titre": [
   "src/ui/admin/community.ts",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
   "src/ui/forum.js"
  ],
@@ -15691,7 +15691,7 @@
   "src/ui/friendNotes.js"
  ],
  "Titre 80 caractères au plus, message 500 au plus.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Titre A → Z": [
   "src/ui/friendLibrary.js"
@@ -15725,7 +15725,7 @@
   "src/data/migration/nuvio.ts"
  ],
  "Titre précédent": [
-  "src/ui/hero.js"
+  "src/ui/hero.ts"
  ],
  "Titre retiré de la liste": [
   "src/ui/sharedList.js"
@@ -15734,7 +15734,7 @@
   "src/ui/retro.js"
  ],
  "Titre suivant": [
-  "src/ui/hero.js"
+  "src/ui/hero.ts"
  ],
  "Titres d’animation japonais.": [
   "src/ui/settings-langrules.ts"
@@ -16149,7 +16149,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Toutes les actions d’administration, y compris les ré-authentifications échouées. Jamais de mot de passe ni de jeton.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Toutes les autres séries.": [
   "src/ui/settings-langrules.ts"
@@ -16179,7 +16179,7 @@
   "src/ui/tvHub.js"
  ],
  "Traces": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "Traduction dessous": [
   "src/player/panels.ts"
@@ -16701,7 +16701,7 @@
   "src/ui/settings-sources.js"
  ],
  "Ultra HD 4K": [
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Umbra": [
   "src/data/avatars.ts"
@@ -17080,7 +17080,7 @@
   "src/player/sessionActions.ts",
   "src/ui/events.js",
   "src/ui/guestplayer.js",
-  "src/ui/tvControls.js"
+  "src/ui/tvControls.ts"
  ],
  "Vidéo du salon": [
   "src/ui/partyjoin.js"
@@ -17624,7 +17624,7 @@
   "src/ui/partylobby.js"
  ],
  "cette semaine": [
-  "src/ui/hero.js"
+  "src/ui/hero.ts"
  ],
  "changer de chaîne": [
   "src/ui/channels/page.js"
@@ -18823,7 +18823,7 @@
   "src/player/whoView.ts"
  ],
  "{name}, {v} sur {n}": [
-  "src/ui/hero.js"
+  "src/ui/hero.ts"
  ],
  "{nb} spectateur": [
   "src/ui/homeSocialRows.js"
@@ -18839,7 +18839,7 @@
   "src/player/whoView.ts"
  ],
  "{n} adresse(s) en liste d’attente.": [
-  "src/ui/admin/system.js"
+  "src/ui/admin/system.ts"
  ],
  "{n} ajoutée(s) : elles sont dans l’onglet TV.": [
   "src/ui/settingsTv.ts"
@@ -19517,7 +19517,7 @@
   "src/data/calendar.ts"
  ],
  "À la une": [
-  "src/ui/hero.js",
+  "src/ui/hero.ts",
   "src/ui/shows.js"
  ],
  "À la une en ce moment": [
@@ -19634,7 +19634,7 @@
   "src/ui/partylobby.js"
  ],
  "Écrire un message": [
-  "src/ui/guestchat.js",
+  "src/ui/guestchat.ts",
   "src/ui/socialChat.js"
  ],
  "Écrire à {f}": [
@@ -19747,7 +19747,7 @@
  ],
  "État": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/system.js",
+  "src/ui/admin/system.ts",
   "src/ui/subscribe-ui.js"
  ],
  "États des billets": [

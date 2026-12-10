@@ -14,7 +14,7 @@ vi.mock('../src/sources/load', async (importOriginal) => ({
 }));
 
 let catalog: typeof import('../src/ui/catalog.js');
-let hero: typeof import('../src/ui/hero.js');
+let hero: typeof import('../src/ui/hero');
 let preview: typeof import('../src/ui/preview');
 /** Aperçu en cours (sous-ensemble de l'état lu par preview.js). */
 interface Preview { iframe: HTMLIFrameElement; media: HTMLElement; wrap: HTMLElement; btn: HTMLElement; muted: boolean; vo: boolean }
@@ -54,7 +54,7 @@ beforeAll(async () => {
     (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
   }
   catalog = await import('../src/ui/catalog.js');
-  hero = await import('../src/ui/hero.js');
+  hero = await import('../src/ui/hero');
   preview = await import('../src/ui/preview');
   state = (await import('../src/ui/state.js')).state as unknown as typeof state;
 });
@@ -146,5 +146,20 @@ describe('aperçu sans héros (fiche, grille) : pas de mode cinéma', () => {
     expect(document.querySelector('.is-cinema')).toBeNull();
     expect(document.querySelector('.hero-cinema')).toBeNull();
     outside.remove();
+  });
+});
+
+describe('carrousel : flèches, pastilles et balayage', () => {
+  it('flèche suivante, pastille, puis balayage vers la gauche', () => {
+    const items = mountCarousel([11, 12, 13]);
+    const keyOf = (i: number) => (items[i] as unknown as { key: string }).key;
+    heroEl().querySelector<HTMLElement>('[data-hero-step="1"]')!.click();
+    expect(shownKey()).toBe(keyOf(1));
+    heroEl().querySelector<HTMLElement>('[data-hero-go="2"]')!.click();
+    expect(shownKey()).toBe(keyOf(2));
+    const slide = heroEl().querySelector('.hero-slide') as HTMLElement;
+    slide.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true }), { touches: [{ clientX: 300 }] }));
+    slide.dispatchEvent(Object.assign(new Event('touchend', { bubbles: true }), { changedTouches: [{ clientX: 100 }] }));
+    expect(shownKey()).toBe(keyOf(0));
   });
 });

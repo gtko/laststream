@@ -1,15 +1,15 @@
 // Chat du salon côté invité (src/ui/guestchat.js) : texte échappé, badge des non-lus, limite de 500 caractères, envoi,
 // réactions et emojis flottants, raccourcis du lecteur ignorés pendant la saisie. Le port (client du salon) est simulé.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createGuestChat, clockOf, FLOAT_MS, REACTION_BAR } from '../src/ui/guestchat.js';
+import { createGuestChat, clockOf, FLOAT_MS, REACTION_BAR } from '../src/ui/guestchat';
 import { createGuestControls } from '../src/ui/guestplayer.js';
 
 type Any = any;
 
 interface FakePort {
   chat: Array<{ id: string; from: string; text: string; at: number }>;
-  sendChat: ReturnType<typeof vi.fn>;
-  sendReact: ReturnType<typeof vi.fn>;
+  sendChat: ReturnType<typeof vi.fn<(text: string) => boolean>>;
+  sendReact: ReturnType<typeof vi.fn<(emoji: string) => boolean>>;
   on: (ev: string, fn: (p: Any) => void) => () => void;
   emit: (ev: string, p?: Any) => void;
 }

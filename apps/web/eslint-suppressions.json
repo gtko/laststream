@@ -84,19 +84,9 @@
       "count": 1
     }
   },
-  "src/ui/guestchat.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/guestplayer.js": {
     "laststream/no-html-sink": {
       "count": 5
-    }
-  },
-  "src/ui/hero.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/hidden.js": {

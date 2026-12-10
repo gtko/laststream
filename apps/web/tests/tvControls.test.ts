@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   IdleUi, NONE, UI_IDLE_MS, audioCodecLabel, hlsAudioOptions, hlsLevelOptions, hlsSubtitleOptions, hlsTech, htmlAudioOptions,
   htmlTextOptions, infoModel, liveBadge, techFromTracks, trackOptions, tvKeyAction, videoCodecLabel,
-} from '../src/ui/tvControls.js';
+} from '../src/ui/tvControls';
 import { mpvAudioTracks, mpvSubtitleTracks } from '../src/player/shell';
 
 type Opt = { id: string; label: string; selected: boolean };

@@ -18,31 +18,33 @@ import { esc, fmtNum } from './util';
 import { intentTimer } from './intent';
 import { heroEveningHTML, heroSocialHTML } from './heroSocial';
 import { t as tr } from '../i18n';
+import type { Json } from '../data/lt';
+
+/** Titre de la mise en avant (élément de catalogue). */
+type HeroItem = Json;
+/** État du carrousel. */
+interface HeroState { el: HTMLElement | null; items: HeroItem[]; i: number; timer: ReturnType<typeof setTimeout> | null; hover: boolean; focus: boolean }
 
 export const HERO_MS = 10000;
 export const HERO_MAX = 8;
 
-const playBtn = (it) => {
+const playBtn = (it: HeroItem) => {
   const resume = userStore.continueWatching().find((p) => p.key === it.key);
   const code = resume && resume.type === 'tv' && resume.season != null ? ' S' + resume.season + ' · É' + resume.episode : '';
   return '<button type="button" class="btn btn-primary" data-heroplay="' + esc(it.key) + '">' + ICON.play + '<span>' + (resume ? tr('Reprendre') + code : tr('Lecture')) + '</span></button>';
 };
 
 /** Note TMDB de repli (en pourcentage) quand MDBList ne fournit pas la note. */
-const tmdbFallback = (/** @type {{ vote?: string }} */ it) => (it.vote ? Number(it.vote.replace(',', '.')) * 10 : 0);
+const tmdbFallback = (it: { vote?: string }) => (it.vote ? Number(it.vote.replace(',', '.')) * 10 : 0);
 
 /** Bloc des notes d'une diapositive : puce du score tout de suite (place réservée), bloc détaillé une fois les notes MDBList reçues (rateNow). */
-/**
- * @param {{ vote?: string }} it
- * @param {{ ratings?: import('../data/ratingSummary').SourceRatings }} d
- */
-function heroRatesHTML(it, d) {
+function heroRatesHTML(it: { vote?: string }, d: { ratings?: import('../data/ratingSummary').SourceRatings }) {
   const chip = summaryChip(d.ratings, tmdbFallback(it));
   return '<div class="rates-hero" role="group" aria-label="' + tr('Notes') + '">' + (chip ? '<ul class="rates">' + chip + '</ul>' : '') + '</div>';
 }
 
 /** Contenu d'une diapositive : badge, titre ou logo, méta, notes, fournisseurs, synopsis, boutons. */
-export function heroContentHTML(it, eyebrow) {
+export function heroContentHTML(it: HeroItem, eyebrow?: string) {
   const d = detailOf(it);
   const overview = d.overview || it.overview || '';
   return '<span class="eyebrow">' + esc(eyebrow || tr('Tendance cette semaine')) + '</span>' +
@@ -51,16 +53,16 @@ export function heroContentHTML(it, eyebrow) {
     (d.note ? '<p class="hero-note">' + esc(d.note) + '</p>' : '') +
     heroRatesHTML(it, d) +
     (d.providers && d.providers.length
-      ? '<div class="prov-mini" aria-label="' + tr('Disponible en streaming {where}', { where: getRegion().where }) + '">' + d.providers.map((l) =>
+      ? '<div class="prov-mini" aria-label="' + tr('Disponible en streaming {where}', { where: getRegion().where }) + '">' + d.providers.map((l: { logo: string; name: string }) =>
         '<img src="' + esc(l.logo) + '" alt="' + esc(l.name) + '" title="' + esc(l.name) + '" width="32" height="32">').join('') + '</div>' : '') +
     '<p class="clamp-3 hero-desc">' + esc(overview) + '</p>' +
     heroSocialHTML(it) +
     '<div class="hero-actions">' + playBtn(it) + heroEveningHTML(it) + trailerBtn(it, d).replace('btn btn-primary', 'btn btn-ghost') + infoBtn(it) + '</div>';
 }
 
-const rankLabel = (it) => (it.heroRank ? tr('Tendance n°') + it.heroRank + (it.heroKind ? ' · ' + it.heroKind : ' ' + tr('cette semaine')) : tr('Tendance cette semaine'));
+const rankLabel = (it: HeroItem) => (it.heroRank ? tr('Tendance n°') + it.heroRank + (it.heroKind ? ' · ' + it.heroKind : ' ' + tr('cette semaine')) : tr('Tendance cette semaine'));
 
-function slideHTML(it, eyebrow, current, first) {
+function slideHTML(it: HeroItem, eyebrow: string | undefined, current: boolean, first: boolean) {
   return '<div class="hero-slide' + (current ? ' is-current' : '') + '" data-slide-key="' + esc(it.key) + '"' + (current ? '' : ' inert') + '>' +
     '<div class="hero-bg" data-media="' + esc(it.key) + '">' +
     '<img src="' + esc(IMG('w1280', it.backdropPath)) + '" alt="" data-fb="' + esc(it.backdrop) + '"' + (first ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></div>' +
@@ -69,36 +71,36 @@ function slideHTML(it, eyebrow, current, first) {
 }
 
 /** Mise en avant d'un seul titre (profil enfant). */
-export function heroA(it, eyebrow) {
+export function heroA(it: HeroItem, eyebrow?: string) {
   if (!it) return heroEmpty();
   return '<section class="hero" aria-label="' + tr('À la une') + '">' + slideHTML(it, eyebrow, true, true) + '</section>';
 }
 
 /** Carrousel des tendances ; un seul titre se comporte comme une mise en avant simple. */
-export function heroCarousel(items) {
+export function heroCarousel(items: HeroItem[] | null | undefined) {
   if (!items || !items.length) return heroEmpty();
   if (items.length === 1) return heroA(items[0], rankLabel(items[0]));
   const n = items.length;
   return '<section class="hero hero-carousel" aria-roledescription="carrousel" aria-label="' + tr('À la une') + '" tabindex="0" data-hero>' +
-    items.map((it, i) => slideHTML(it, rankLabel(it), i === 0, i === 0)).join('') +
+    items.map((it, i: number) => slideHTML(it, rankLabel(it), i === 0, i === 0)).join('') +
     '<button type="button" class="hero-arrow prev" data-hero-step="-1" tabindex="-1" aria-label="' + tr('Titre précédent') + '">' + ICON.back + '</button>' +
     '<button type="button" class="hero-arrow next" data-hero-step="1" tabindex="-1" aria-label="' + tr('Titre suivant') + '">' + ICON.chev + '</button>' +
     '<div class="hero-dots" role="group" aria-label="' + tr('Choisir un titre') + '">' +
-    items.map((it, i) => '<button type="button" class="hero-dot' + (i === 0 ? ' is-current' : '') + '" data-hero-go="' + i + '" aria-label="' + esc(tr('{name}, {v} sur {n}', { name: it.name, v: (i + 1), n })) + '"' + (i === 0 ? ' aria-current="true"' : '') + '>' + (i + 1) + '</button>').join('') +
+    items.map((it, i: number) => '<button type="button" class="hero-dot' + (i === 0 ? ' is-current' : '') + '" data-hero-go="' + i + '" aria-label="' + esc(tr('{name}, {v} sur {n}', { name: it.name, v: (i + 1), n })) + '"' + (i === 0 ? ' aria-current="true"' : '') + '>' + (i + 1) + '</button>').join('') +
     '</div></section>';
 }
 
 // ---------- Comportement ----------
-const hero = { el: null, items: [], i: 0, timer: null, hover: false, focus: false };
+const hero: HeroState = { el: null, items: [], i: 0, timer: null, hover: false, focus: false };
 
 const slides = () => (hero.el ? Array.from(hero.el.querySelectorAll('.hero-slide')) : []);
 
 function paused() {
-  return hero.hover || hero.focus || document.hidden || !!state.preview || !modal.hidden || state.inDetail || REDUCE || !trailersAllowed();
+  return hero.hover || hero.focus || document.hidden || !!state.preview || !(modal as HTMLElement).hidden || state.inDetail || REDUCE || !trailersAllowed();
 }
 
-function schedule(ms) {
-  clearTimeout(hero.timer);
+function schedule(ms?: number) {
+  clearTimeout(hero.timer ?? undefined);
   hero.timer = null;
   if (!hero.el || REDUCE) return;
   hero.timer = setTimeout(tick, ms == null ? HERO_MS : ms);
@@ -121,15 +123,15 @@ function preloadNext() {
 // Notes MDBList : seulement après un survol stable de la mise en avant (500 ms), jamais à l'affichage (le quota est partagé).
 const ratings = intentTimer();
 /** Mise en avant simple (profil enfant) : son titre, et l'élément qui la contient pour suivre le survol. */
-let single = null;
-let root = null;
+let single: HeroItem | null = null;
+let root: Element | null = null;
 
 /** Titre dont les notes sont demandées : la diapositive affichée, ou la mise en avant simple. */
 const shownItem = () => (hero.el ? hero.items[hero.i] : single);
 
 /** Bloc des notes de la diapositive de `it` encore affichée, ou null. */
-const heroSlot = (/** @type {{ key: string }} */ it) => {
-  const slide = Array.from(document.querySelectorAll('#app .hero-slide')).find((s) => s.dataset.slideKey === it.key);
+const heroSlot = (it: { key: string }) => {
+  const slide = Array.from(document.querySelectorAll<HTMLElement>('#app .hero-slide')).find((s) => s.dataset.slideKey === it.key);
   return (slide && slide.querySelector('.rates-hero')) || null;
 };
 
@@ -137,9 +139,9 @@ const heroSlot = (/** @type {{ key: string }} */ it) => {
  * Notes MDBList de la diapositive affichée : la puce du premier affichage laisse place au même bloc que la fiche
  * (anneau du score, appréciation, avis en 3 mots, nombre de notes, « Détail »), module chargé à la demande.
  */
-function rateNow(it) {
+function rateNow(it: HeroItem) {
   if (!it) return;
-  getDetail(it, { ratings: true }).then(async (d) => {
+  getDetail(it, { ratings: true }).then(async (d: Json) => {
     const slot = heroSlot(it);
     if (!d || !slot) return;
     const fallback = tmdbFallback(it);
@@ -158,18 +160,18 @@ function armRatings() {
 }
 
 /** Détail TMDB du titre affiché (logo, synopsis, bande-annonce) : immédiat, sans MDBList. */
-function loadDetail(it) {
+function loadDetail(it: HeroItem) {
   if (it) getDetail(it).catch(() => null);
 }
 
 /** Mise en avant simple (profil enfant) : détail TMDB tout de suite, notes MDBList au survol seulement. */
-export function prepareSingle(it) {
+export function prepareSingle(it: HeroItem) {
   single = it || null;
   root = single ? document.querySelector('#app .hero') : null;
   loadDetail(single);
 }
 
-export function go(index, auto) {
+export function go(index: number, auto?: boolean | 'force') {
   const n = hero.items.length;
   if (!hero.el || n < 2) return;
   const next = ((index % n) + n) % n;
@@ -177,11 +179,11 @@ export function go(index, auto) {
   stopPreview();
   cancelDwell();
   hero.i = next;
-  slides().forEach((s, k) => {
+  slides().forEach((s, k: number) => {
     s.classList.toggle('is-current', k === next);
     if (k === next) s.removeAttribute('inert'); else s.setAttribute('inert', '');
   });
-  hero.el.querySelectorAll('.hero-dot').forEach((d, k) => {
+  hero.el.querySelectorAll('.hero-dot').forEach((d, k: number) => {
     d.classList.toggle('is-current', k === next);
     if (k === next) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
   });
@@ -195,25 +197,26 @@ export function go(index, auto) {
 
 /** Les détails (logo, notes, bande-annonce) arrivent après le premier rendu : on met la diapositive à jour. */
 /** Retire une diapositive (titre pas encore sorti dans la région). */
-function dropSlide(key) {
+function dropSlide(key: string) {
+  const el = hero.el as HTMLElement;
   const i = hero.items.findIndex((x) => x.key === key);
   if (i < 0 || hero.items.length < 2) return;
   const wasCurrent = i === hero.i;
   hero.items.splice(i, 1);
-  const s = hero.el.querySelectorAll('.hero-slide')[i];
+  const s = el.querySelectorAll('.hero-slide')[i];
   if (s) s.remove();
-  hero.el.querySelectorAll('.hero-dot')[i]?.remove();
-  hero.el.querySelectorAll('.hero-dot').forEach((dot, k) => { dot.textContent = String(k + 1); dot.dataset.heroGo = String(k); });
+  el.querySelectorAll('.hero-dot')[i]?.remove();
+  el.querySelectorAll<HTMLElement>('.hero-dot').forEach((dot, k) => { dot.textContent = String(k + 1); dot.dataset.heroGo = String(k); });
   if (hero.i > i || hero.i >= hero.items.length) hero.i = Math.max(0, hero.i - 1);
   if (wasCurrent) go(hero.i, 'force');
 }
 
-export function refreshSlide(key) {
+export function refreshSlide(key: string) {
   const s = hero.el && hero.el.querySelector('.hero-slide[data-slide-key="' + key.replace(/"/g, '\\"') + '"]');
   const it = hero.items.find((x) => x.key === key);
   if (!s || !it) return;
   if (detailOf(it).released === false) { dropSlide(key); return; }
-  s.querySelector('.hero-content').innerHTML = heroContentHTML(it, rankLabel(it));
+  (s.querySelector('.hero-content') as HTMLElement).innerHTML = heroContentHTML(it, rankLabel(it)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
 }
 
 /** Le lecteur plein écran se ferme : la minuterie du carrousel reprend. */
@@ -222,7 +225,7 @@ export function resumeHero() {
 }
 
 export function stopHero() {
-  clearTimeout(hero.timer);
+  clearTimeout(hero.timer ?? undefined);
   hero.timer = null;
   hero.el = null;
   hero.hover = false; // un rendu neuf sous le pointeur : la prochaine entrée doit relancer le compte à rebours
@@ -232,14 +235,14 @@ export function stopHero() {
 }
 
 /** À appeler après chaque rendu de l'accueil. */
-export function initHero(items) {
+export function initHero(items: HeroItem[]) {
   stopHero();
-  const el = document.querySelector('#app [data-hero]');
+  const el = document.querySelector<HTMLElement>('#app [data-hero]');
   if (!el) { prepareSingle(items && items[0]); return; } // titre unique : mise en avant simple, sans carrousel
   Object.assign(hero, { el, items, i: 0, hover: false, focus: false });
   root = el;
-  items.slice(0, 2).forEach((it) => { if (detailOf(it).released === false) dropSlide(it.key); });
-  items.slice(2).forEach((it) => getDetail(it).then((d) => { if (d) refreshSlide(it.key); }));
+  items.slice(0, 2).forEach((it: HeroItem) => { if (detailOf(it).released === false) dropSlide(it.key); });
+  items.slice(2).forEach((it: HeroItem) => getDetail(it).then((d: Json) => { if (d) refreshSlide(it.key); }));
   preloadNext();
   loadDetail(hero.items[hero.i]);
   schedule();
@@ -250,7 +253,7 @@ export const currentHeroItem = () => hero.items[hero.i] || null;
 /** Retire de la mise en avant les titres devenus vus, masqués ou aux genres bannis (sans rechargement). */
 export function dropHiddenSlides() {
   if (!hero.el) return;
-  const visible = new Set(keepVisible(hero.items).map((x) => x.key));
+  const visible = new Set(keepVisible(hero.items).map((x: HeroItem) => x.key));
   hero.items.filter((x) => !visible.has(x.key)).forEach((x) => dropSlide(x.key));
 }
 onHomeChange(dropHiddenSlides);
@@ -271,14 +274,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && he
 
 document.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
-  const play0 = t && t.closest('[data-heroplay]');
+  const play0 = t && t.closest<HTMLElement>('[data-heroplay]');
   if (play0 && !(hero.el && hero.el.contains(t))) { e.preventDefault(); e.stopPropagation(); playTitle(play0.dataset.heroplay, play0, false); return; }
   if (!t || !hero.el || !hero.el.contains(t)) return;
-  const play = t.closest('[data-heroplay]');
+  const play = t.closest<HTMLElement>('[data-heroplay]');
   if (play) { e.preventDefault(); e.stopPropagation(); playTitle(play.dataset.heroplay, play, false); return; }
-  const step = t.closest('[data-hero-step]');
+  const step = t.closest<HTMLElement>('[data-hero-step]');
   if (step) { e.preventDefault(); e.stopPropagation(); go(hero.i + Number(step.dataset.heroStep), true); return; }
-  const dot = t.closest('[data-hero-go]');
+  const dot = t.closest<HTMLElement>('[data-hero-go]');
   if (dot) { e.preventDefault(); e.stopPropagation(); go(Number(dot.dataset.heroGo), true); }
 }, true);
 
@@ -296,13 +299,13 @@ document.addEventListener('trailerend', (e) => {
 });
 
 // Balayage tactile.
-let touchX = null;
+let touchX: number | null = null;
 document.addEventListener('touchstart', (e) => {
-  touchX = hero.el && e.target instanceof Element && hero.el.contains(e.target) ? e.touches[0].clientX : null;
+  touchX = hero.el && e.target instanceof Element && hero.el.contains(e.target) ? e.touches[0]!.clientX : null;
 }, { passive: true });
 document.addEventListener('touchend', (e) => {
   if (touchX == null || !hero.el) return;
-  const dx = e.changedTouches[0].clientX - touchX;
+  const dx = e.changedTouches[0]!.clientX - touchX;
   touchX = null;
   if (Math.abs(dx) > 50) go(hero.i + (dx < 0 ? 1 : -1), true);
 }, { passive: true });

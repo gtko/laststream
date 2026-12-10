@@ -5,7 +5,7 @@ import { getRegion } from '../data/prefs';
 import { makeCtx, rowById } from '../data/rows';
 import { userStore } from '../data/userStore';
 import { getDetail } from './catalog.js';
-import { heroA } from './hero.js';
+import { heroA } from './hero';
 import { resolveHomeRow } from './registry.js';
 import { continueSection } from './home.js';
 import { brand } from './fragments.js';
