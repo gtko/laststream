@@ -1015,6 +1015,9 @@
   "src/player/tracks.ts",
   "src/ui/parties.ts"
  ],
+ "Aller plus loin": [
+  "src/ui/stats.ts"
+ ],
  "Aller à la connexion": [
   "src/ui/foyer-join.ts"
  ],
@@ -2466,8 +2469,8 @@
   "src/ui/words.ts"
  ],
  "Carte du goût": [
-  "src/ui/taste.js",
-  "src/ui/topnav.ts"
+  "src/ui/stats.ts",
+  "src/ui/taste.js"
  ],
  "Carte du goût · Laststream": [
   "src/ui/taste.js"
@@ -13809,8 +13812,7 @@
   "src/ui/retro.js"
  ],
  "Rétrospective {year}": [
-  "src/ui/retro.js",
-  "src/ui/topnav.ts"
+  "src/ui/retro.js"
  ],
  "Rétrospective {year} · Laststream": [
   "src/ui/retro.js"
@@ -15564,6 +15566,9 @@
  ],
  "Tes genres": [
   "src/ui/taste.js"
+ ],
+ "Tes genres aimés, évités et ceux à explorer →": [
+  "src/ui/stats.ts"
  ],
  "Tes heures, tes films et tes séries du mois, à partager →": [
   "src/ui/stats.ts"

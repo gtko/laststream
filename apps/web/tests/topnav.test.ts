@@ -207,23 +207,19 @@ describe('menu du profil', () => {
   });
 
   it('mode local : pas de changement de profil ni de déconnexion, pas d’Amis', () => {
-    const items = labels('#nav-profile a, #nav-profile button').filter((l) => !l.startsWith('Rétrospective'));
-    expect(items).toEqual(['Statistiques', 'Carte du goût', 'Réglages']);
+    const items = labels('#nav-profile a, #nav-profile button');
+    expect(items).toEqual(['Statistiques', 'Réglages']);
     expect(items).not.toContain('Administration');
   });
 
-  it('rétrospective de l’année : en décembre et en janvier seulement, en tête du menu', () => {
+  it('menu allégé : ni rétrospective ni carte du goût (elles sont dans Statistiques), même en décembre', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
       vi.setSystemTime(new Date(2026, 11, 5, 20));
       mount(headerA());
-      expect(labels('#nav-profile a, #nav-profile button')[0]).toBe('Rétrospective 2026');
-      vi.setSystemTime(new Date(2027, 0, 10, 20));
-      mount(headerA());
-      expect(labels('#nav-profile a, #nav-profile button')[0]).toBe('Rétrospective 2026');
-      vi.setSystemTime(new Date(2027, 2, 10, 20));
-      mount(headerA());
-      expect(labels('#nav-profile a, #nav-profile button').some((l) => l.startsWith('Rétrospective'))).toBe(false);
+      const items = labels('#nav-profile a, #nav-profile button');
+      expect(items.some((l) => l.startsWith('Rétrospective'))).toBe(false);
+      expect(items).not.toContain('Carte du goût');
     } finally {
       vi.useRealTimers();
     }
