@@ -86,7 +86,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
   reloadSettings();
-  adm = await import('../src/ui/admin.js');
+  adm = await import('../src/ui/admin');
   api = await import('../src/data/adminApi');
   ({ auth } = await import('../src/data/auth'));
   ({ closeAllLayers } = await import('../src/ui/admin-dialog'));
@@ -348,6 +348,62 @@ describe('fiche compte', () => {
     (document.querySelector('[data-adm-confirm]') as HTMLFormElement).requestSubmit();
     await settle();
     expect(pathCalls('POST', '/admin/accounts/a1/suspend')).toHaveLength(1);
+  });
+});
+
+describe('fiche compte : activité, clavier, lien de réinitialisation, sélection', () => {
+  it('onglet Activité : événements listés, flèches du clavier passent d’un onglet à l’autre', async () => {
+    stubApi({ 'GET /admin/accounts/a1/timeline': () => json({ events: [{ at: '2026-12-01T10:00:00.000Z', kind: 'signup', label: 'Inscription', detail: 'via un lien' }] }) });
+    open('accounts');
+    await settle();
+    (document.querySelector('[data-adm-acc="a1"]') as HTMLElement).click();
+    await settle();
+    const drawer = document.querySelector('.adm-layer--drawer') as HTMLElement;
+    (drawer.querySelector('[data-adm-tab="activity"]') as HTMLElement).click();
+    await settle();
+    expect(drawer.querySelectorAll('.adm-tl')).toHaveLength(1);
+    expect(drawer.querySelector('.adm-tl')!.textContent).toContain('via un lien');
+    const tab = drawer.querySelector('[data-adm-tab="activity"]') as HTMLElement;
+    tab.focus();
+    tab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await settle();
+    expect(drawer.querySelector('[data-adm-tab="overview"]')!.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(drawer.querySelector('[data-adm-tab="overview"]'));
+  });
+
+  it('lien de réinitialisation : généré après confirmation, puis copié', async () => {
+    stubApi({ 'POST /admin/accounts/a1/reset-link': () => json({ token: 'tok', expiresAt: '2026-12-11T10:00:00.000Z', url: 'x' }) });
+    const writeText = vi.fn(async (_t: string) => undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    open('accounts');
+    await settle();
+    (document.querySelector('[data-adm-acc="a1"]') as HTMLElement).click();
+    await settle();
+    const drawer = document.querySelector('.adm-layer--drawer') as HTMLElement;
+    (drawer.querySelector('[data-adm-do="reset"]') as HTMLElement).click();
+    await settle();
+    (document.querySelector('[data-adm-confirm]') as HTMLFormElement).requestSubmit();
+    await settle();
+    const input = drawer.querySelector('[data-adm-linkval]') as HTMLInputElement;
+    expect(input.value).toContain('/#/reset/tok');
+    (drawer.querySelector('[data-adm-copy]') as HTMLElement).click();
+    await settle();
+    expect(writeText).toHaveBeenCalledWith(input.value);
+  });
+
+  it('décocher un compte le retire de la sélection ; un clic sur la ligne ouvre la fiche', async () => {
+    open('accounts');
+    await settle();
+    const cb = () => document.querySelector('[data-adm-sel="a1"]') as HTMLInputElement;
+    cb().checked = true;
+    cb().dispatchEvent(new Event('change'));
+    expect(adm.__admin.S.accSel.has('a1')).toBe(true);
+    cb().checked = false;
+    cb().dispatchEvent(new Event('change'));
+    expect(adm.__admin.S.accSel.has('a1')).toBe(false);
+    (document.querySelector('tr[data-adm-row="a1"] td[data-label="Statut"]') as HTMLElement).click();
+    await settle();
+    expect(document.querySelector('.adm-layer--drawer')).not.toBeNull();
   });
 });
 

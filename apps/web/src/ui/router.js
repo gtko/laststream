@@ -44,7 +44,7 @@ const lazy = {
   ensemble: lazyView('ensemble', () => import('./ensemble')),
   socialProfile: lazyView('socialProfile', () => import('./socialProfile.js')),
   partyjoin: lazyView('partyjoin', () => import('./partyjoin')),
-  admin: lazyView('admin', () => import('./admin.js')),
+  admin: lazyView('admin', () => import('./admin')),
   recs: lazyView('recs', () => import('./recs-ui.js')),
   search: lazyView('search', () => import('./search.js')),
   downloads: lazyView('downloads', () => import('./downloads.js')),
@@ -59,7 +59,7 @@ const lazy = {
   pick: lazyView('pick', () => import('./pick')),
   scenes: lazyView('scenes', () => import('./scenes')),
   channels: lazyView('channels', () => import('./channels/page.js')),
-  words: lazyView('words', () => import('./words.js')),
+  words: lazyView('words', () => import('./words')),
   tvHub: lazyView('tvHub', () => import('./tvHub')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
