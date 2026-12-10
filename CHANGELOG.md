@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.198 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 19 : pickDuel, reset-ui, model-combobox (#277) — @gtko
+
 ## v1.0.197 – 2026-12-10
 
 - Migration TypeScript de ui/, lot 18 : ensembleSide, settings-nav, providers, sources-ui, watchWith, friendRail (#276) — @gtko
