@@ -31,7 +31,7 @@ import { motionHooks } from './motionHooks';
 const loaded = {}; // modules déjà chargés : leurs fonctions de démontage ne s'appellent que s'ils le sont
 const lazyView = (name, loader) => { const f = () => loader().then((m) => { loaded[name] = m; f.ok = 1; return m; }); return f; };
 const lazy = {
-  library: lazyView('library', () => import('./libraryPage.js')),
+  library: lazyView('library', () => import('./libraryPage')),
   hidden: lazyView('hidden', () => import('./hidden')),
   homeEdit: lazyView('homeEdit', () => import('./homeEdit')),
   stats: lazyView('stats', () => import('./stats')),

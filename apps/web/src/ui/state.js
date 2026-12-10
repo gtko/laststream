@@ -18,7 +18,7 @@ export const state = {
   ficheName: '', // nom du titre affiché (tiroir « Sources »)
   model: /** @type {any} */ (null), // titre de la fiche ouverte (modèle de catalogue), null hors fiche
   kind: '', // page affichée dans la vue détail (library, fiche, calendar…), vide à l'accueil
-  libView: { type: 'all', sort: 'date' },
+  libView: /** @type {{ type: string, sort: string, avail?: boolean }} */ ({ type: 'all', sort: 'date' }),
   libMode: 'later', // onglet de « Ma liste » : « later » (À regarder plus tard), « library » (Ma bibliothèque) ou « watched » (Vus)
   scrolls: new Map(), curHash: '', popping: false, restoreY: null, pp: null,
   top10: new Map(), // clé -> rang dans le Top 10 du jour (serveur) : titres déjà affichés à l'accueil
