@@ -74,6 +74,19 @@ describe('/admin : invitations', () => {
     expect(all.body.invites[0]).not.toHaveProperty('code');
   });
 
+  it('création depuis l’administration : lien hors quota, valable une fois, audité, réservé au propriétaire', async () => {
+    const created = await rig.call<{ id: string; code: string; url: string }>('POST', '/admin/invites');
+    expect(created.status).toBe(201);
+    expect(created.body.url).toMatch(new RegExp(`/\\?invite=${created.body.code}$`));
+    const listed = await rig.call<{ invites: any[] }>('GET', '/admin/invites?status=active');
+    expect(listed.body.invites.find((invite) => invite.id === created.body.id)).toMatchObject({ ownerId: null, ownerUsername: null, status: 'active' });
+    expect(JSON.stringify(listed.body)).not.toContain(created.body.code);
+    expect((await request<any>(rig.app, 'GET', `/user/invites/check?code=${created.body.code}`)).body).toMatchObject({ valid: true, inviter: null });
+    const audit = await rig.call<{ entries: any[] }>('GET', '/admin/audit?action=invite.create');
+    expect(audit.body.entries[0]).toMatchObject({ action: 'invite.create' });
+    expect((await request(rig.app, 'POST', '/admin/invites', { token: bob.token })).status).toBe(403);
+  });
+
   it('invitation système : sans propriétaire, révocable', async () => {
     const system = await rig.backend.social().createSystemInvite(new Date().toISOString());
     const listed = await rig.call<{ invites: any[] }>('GET', '/admin/invites?status=active');

@@ -6364,5 +6364,15 @@
  "montre-moi où": "show me where",
  "{n} étapes sur {total}": "{n} of {total} steps",
  "{n} étapes sur {total} terminées": "{n} of {total} steps done",
- "Étape suivante": "Next step"
+ "Étape suivante": "Next step",
+ "+{n} billets sur mon compte": "+{n} tickets on my account",
+ "Copie-les maintenant : ils ne seront plus affichés après un rechargement.": "Copy them now: they won't be shown again after a reload.",
+ "Créer un lien d’invitation": "Create an invitation link",
+ "Créer une invitation": "Create an invitation",
+ "Lien créé": "Link created",
+ "Lien créé et copié": "Link created and copied",
+ "Liens créés": "Created links",
+ "Tu as déjà le maximum de {n} billets.": "You already have the maximum of {n} tickets.",
+ "Tu as maintenant {n} billets, dans Réglages › Profil et compte.": "You now have {n} tickets, in Settings › Profile and account.",
+ "Un lien prêt à envoyer, sans parrain et hors quota : il sert une fois et se révoque dans la liste ci-dessous. Ou ajoute des billets à ton compte, à personnaliser dans Réglages › Profil et compte.": "A link ready to send, with no referrer and outside any quota: it works once and can be revoked in the list below. Or add tickets to your account, to customize in Settings › Profile and account."
 }
