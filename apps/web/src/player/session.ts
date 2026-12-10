@@ -97,7 +97,7 @@ export async function playBest(req: LooseRequest, opener: Element | null, opts: 
   // « Précédemment » (LAST-1724) : reprise d'une série après une longue pause, rappel sans spoiler avant l'épisode.
   // Fenêtre fermée : rien n'est lancé. Jamais en salon, au choix d'une source, d'un épisode dans le lecteur ni pour un extrait.
   if (request.type === 'tv' && !opts.picker && !opts.prefer && !opts.chosen && !opts.force && !opts.partyLang && opts.resume !== 'none' && opts.startAt == null && prevDue(request.key, request.season, request.episode)) {
-    const mod = await import('../ui/previously.js').catch(() => null);
+    const mod = await import('../ui/previously').catch(() => null);
     if (mod && !(await mod.previouslyGate(request, opener))) return;
   }
   const p = await initSession(request, [], null, { opener });

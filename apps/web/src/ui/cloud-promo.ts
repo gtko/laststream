@@ -44,7 +44,11 @@ export const VARIANTS = [
 ];
 
 /** Jour local « AAAA-MM-JJ » : l'encart reste le même toute la journée où il apparaît. */
-const dayOf = (now) => {
+/** État mémorisé de l'encart sur l'appareil. */
+export interface PromoState { first: number; next: number; day: string | null; idx: number; off: boolean }
+type Variant = (typeof VARIANTS)[number];
+
+const dayOf = (now: number) => {
   const d = new Date(now);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 };
@@ -53,9 +57,9 @@ const dayOf = (now) => {
  * Décide l'affichage (fonction pure). `st` : état mémorisé ou null. Renvoie le nouvel état et la variante à montrer (ou null).
  * Une journée d'affichage terminée repousse le prochain passage de GAP et fait tourner le visuel.
  */
-export function decide(st, now) {
-  const s = st && typeof st === 'object' && Number.isFinite(st.next)
-    ? { first: st.first, next: st.next, day: typeof st.day === 'string' ? st.day : null, idx: Number(st.idx) || 0, off: st.off === true }
+export function decide(st: Partial<PromoState> | null, now: number): { st: PromoState; variant: Variant | null } {
+  const s: PromoState = st && typeof st === 'object' && Number.isFinite(st.next)
+    ? { first: st.first as number, next: st.next as number, day: typeof st.day === 'string' ? st.day : null, idx: Number(st.idx) || 0, off: st.off === true }
     : { first: now, next: now + FIRST_DELAY, day: null, idx: 0, off: false };
   if (s.off) return { st: s, variant: null };
   const today = dayOf(now);
@@ -66,11 +70,11 @@ export function decide(st, now) {
 }
 
 /** Croix : l'encart s'écarte 30 jours, le visuel suivant viendra ensuite. */
-export const snooze = (st, now) => ({ ...st, next: now + SNOOZE, day: null, idx: (Number(st.idx) || 0) + 1 });
+export const snooze = (st: PromoState, now: number): PromoState => ({ ...st, next: now + SNOOZE, day: null, idx: (Number(st.idx) || 0) + 1 });
 /** « Ne plus afficher » : définitif sur cet appareil. */
-export const stop = (st) => ({ ...st, off: true, day: null });
+export const stop = (st: PromoState): PromoState => ({ ...st, off: true, day: null });
 
-function read(storage) {
+function read(storage: Storage | null): Partial<PromoState> | null {
   try {
     const raw = storage ? storage.getItem(PROMO_KEY) : null;
     return raw ? JSON.parse(raw) : null;
@@ -78,8 +82,8 @@ function read(storage) {
     return null;
   }
 }
-function write(storage, st) {
-  try { storage.setItem(PROMO_KEY, JSON.stringify(st)); } catch (_) { /* stockage indisponible : rien n'est retenu */ }
+function write(storage: Storage | null, st: PromoState) {
+  try { (storage as Storage).setItem(PROMO_KEY, JSON.stringify(st)); } catch (_) { /* stockage indisponible : rien n'est retenu */ }
 }
 
 /** Serveur auto-hébergé, compte connecté, profil adulte, hors démo et hors version Google Play. Le service en ligne (abonnés compris) n'a jamais l'encart. */
@@ -91,7 +95,7 @@ function promoEligible() {
   return !isOfficialBase(getBase());
 }
 
-function promoHTML(v) {
+function promoHTML(v: Variant) {
   return '<aside class="cpromo" aria-labelledby="cpromo-t" data-cpromo="' + esc(v.id) + '">' +
     '<div class="cpromo-art"><img src="' + esc(v.img) + '" alt="" width="960" height="536" loading="lazy" decoding="async"></div>' +
     '<div class="cpromo-body">' +
@@ -111,7 +115,7 @@ function promoHTML(v) {
 }
 
 /** Ouvre l'offre hors de l'app : navigateur du système dans les apps (Android, Tauri, coque), nouvel onglet sinon. */
-function openOffer(e) {
+function openOffer(e: Event) {
   if (isAndroidApp()) { e.preventDefault(); window.open(OFFER_URL, '_system'); return; }
   if (!('__TAURI_INTERNALS__' in window) && isShellEnvironment()) {
     e.preventDefault();
@@ -123,7 +127,7 @@ function openOffer(e) {
  * Remplit `#promo-slot` de l'accueil si c'est le moment. `deps` : horloge, stockage et éligibilité substituables en test.
  * Sans emplacement, sans éligibilité ou hors période : le slot reste vide.
  */
-export function renderCloudPromo(deps = {}) {
+export function renderCloudPromo(deps: { document?: Document; storage?: Storage | null; now?: () => number; eligible?: () => boolean } = {}) {
   const slot = (deps.document || document).getElementById('promo-slot');
   if (!slot) return;
   const storage = deps.storage === undefined ? globalThis.localStorage : deps.storage;
@@ -135,8 +139,8 @@ export function renderCloudPromo(deps = {}) {
   if (!variant) { slot.innerHTML = ''; return; }
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes traduits échappés par esc
   slot.innerHTML = promoHTML(variant);
-  const close = (next) => { write(storage, next); slot.innerHTML = ''; };
-  slot.querySelector('[data-cpromo-close]').addEventListener('click', () => close(snooze(st, deps.now ? deps.now() : Date.now())));
-  slot.querySelector('[data-cpromo-never]').addEventListener('click', () => close(stop(st)));
-  slot.querySelector('[data-cpromo-go]').addEventListener('click', openOffer);
+  const close = (next: PromoState) => { write(storage, next); slot.innerHTML = ''; };
+  (slot.querySelector('[data-cpromo-close]') as HTMLElement).addEventListener('click', () => close(snooze(st, deps.now ? deps.now() : Date.now())));
+  (slot.querySelector('[data-cpromo-never]') as HTMLElement).addEventListener('click', () => close(stop(st)));
+  (slot.querySelector('[data-cpromo-go]') as HTMLElement).addEventListener('click', openOffer);
 }

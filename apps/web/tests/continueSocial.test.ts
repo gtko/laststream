@@ -25,11 +25,11 @@ const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve()
 const deferred = () => { let resolve!: (v: unknown) => void; let reject!: (e: unknown) => void; const promise = new Promise((res, rej) => { resolve = res; reject = rej; }); return { promise, resolve, reject }; };
 
 const card = (key: string) => '<div class="cont-card" data-resume="' + key + '"><span class="card-media"><span class="cont-info"><span class="cont-name">T</span></span></span></div>';
-let mod: typeof import('../src/ui/continueSocial.js');
+let mod: typeof import('../src/ui/continueSocial');
 
 beforeEach(async () => {
 
-  mod ??= await import('../src/ui/continueSocial.js');
+  mod ??= await import('../src/ui/continueSocial');
   setAccount(ADULT);
   h.st.friends = [LEA];
   h.entries = [

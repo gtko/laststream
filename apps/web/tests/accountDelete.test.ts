@@ -9,7 +9,7 @@ vi.mock('../src/data/auth', async (orig) => ({ ...(await orig<typeof import('../
 afterEach(() => { vi.clearAllMocks(); document.body.innerHTML = ''; });
 
 async function open() {
-  const { openAccountDelete } = await import('../src/ui/account-delete.js');
+  const { openAccountDelete } = await import('../src/ui/account-delete');
   const row = document.createElement('div');
   document.body.append(row);
   openAccountDelete(row);

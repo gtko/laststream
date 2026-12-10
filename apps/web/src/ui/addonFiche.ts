@@ -16,24 +16,28 @@ import { topBar } from './fragments.js';
 import { ICON } from './icons';
 import { esc } from './util';
 import { t } from '../i18n';
+import type { AddonMeta } from '../sources/addonSources';
+
+type Model = ReturnType<typeof modelOf>;
+type Video = Model['videos'][number];
 
 /** Types de fiche à épisodes (la liste vient de l'addon). */
 const SERIES = new Set(['series', 'anime', 'tv']);
 const NO_SOURCE = t('Aucune source trouvée sur cet addon');
 
-const notice = (msg, action = '') => '<div class="state" role="status"><p>' + esc(msg) + '</p>' + action + '</div>';
+const notice = (msg: string, action = '') => '<div class="state" role="status"><p>' + esc(msg) + '</p>' + action + '</div>';
 const SETTINGS = '<div class="f-actions"><a class="btn btn-ghost" href="#/settings" data-go>' + t('Ouvrir les réglages') + '</a></div>';
 const HOME = '<div class="f-actions"><a class="btn btn-ghost" href="#/" data-go>' + t('Retour à l’accueil') + '</a></div>';
 
-const yearOf = (v) => {
+const yearOf = (v: unknown) => {
   const s = typeof v === 'number' ? String(v) : typeof v === 'string' ? v : '';
   const m = /\d{4}/.exec(s);
   return m ? m[0] : '';
 };
-const runtimeText = (r) => (typeof r === 'number' ? t('{r} min', { r }) : typeof r === 'string' ? r.trim() : '');
+const runtimeText = (r: unknown) => (typeof r === 'number' ? t('{r} min', { r }) : typeof r === 'string' ? r.trim() : '');
 
 /** Aperçu gardé par la rangée ou le catalogue (sessionStorage), nettoyé comme à l'écriture. Null si absent ou illisible. */
-function readPreview(slug, type, id) {
+function readPreview(slug: string, type: string, id: string) {
   try {
     const raw = globalThis.sessionStorage?.getItem(addonPreviewKey(slug, type, id));
     const data = raw ? JSON.parse(raw) : null;
@@ -46,17 +50,17 @@ function readPreview(slug, type, id) {
 }
 
 /** Ce qu'affiche la page : l'aperçu, complété par la fiche de l'addon quand elle existe. Champs nettoyés. */
-function modelOf(type, id, preview, meta) {
+function modelOf(type: string, id: string, preview: Record<string, unknown> | null, meta: AddonMeta | null) {
   const base = { ...preview, ...(meta ? previewOf(meta) : {}) };
   return {
     type,
     id,
     name: typeof base.name === 'string' ? base.name : '',
-    poster: base.poster || '',
-    backdrop: base.background || base.poster || '',
+    poster: (base.poster || '') as string,
+    backdrop: (base.background || base.poster || '') as string,
     year: yearOf(base.releaseInfo) || yearOf(meta ? meta.year : undefined),
     runtime: base.runtime,
-    genres: Array.isArray(base.genres) ? base.genres : [],
+    genres: (Array.isArray(base.genres) ? base.genres : []) as string[],
     description: typeof base.description === 'string' ? base.description : '',
     videos: meta && Array.isArray(meta.videos) ? numberedVideos(meta.videos) : [],
     ids: meta ? mappedIds(meta) : {},
@@ -64,19 +68,19 @@ function modelOf(type, id, preview, meta) {
   };
 }
 
-const libLabel = (on) => (on ? t('Dans ta bibliothèque (retirer)') : t('Ajouter à ma bibliothèque Laststream'));
-const libTip = (on) => (on ? t('Dans ta bibliothèque') : t('Ajouter à ma bibliothèque Laststream'));
-const libHTML = (on) =>
+const libLabel = (on: boolean) => (on ? t('Dans ta bibliothèque (retirer)') : t('Ajouter à ma bibliothèque Laststream'));
+const libTip = (on: boolean) => (on ? t('Dans ta bibliothèque') : t('Ajouter à ma bibliothèque Laststream'));
+const libHTML = (on: boolean) =>
   '<button type="button" class="btn-round' + (on ? ' is-on' : '') + '" data-lib aria-pressed="' + on + '" data-tip="' + libTip(on) +
   '" aria-label="' + libLabel(on) + '">' + (on ? ICON.check : ICON.list) + '</button>';
 
-const epRowsHTML = (m, season, canStream) => m.videos.filter((v) => v.season === season).map((v) =>
+const epRowsHTML = (m: Model, season: number, canStream: boolean) => m.videos.filter((v) => v.season === season).map((v) =>
   '<li class="ep"><div class="ep-main"><span class="ep-title">' + esc(v.title || t('Épisode {episode}', { episode: v.episode })) + '</span>' +
   '<span class="ep-meta">' + t('Saison {season} · épisode {episode}', { season: v.season, episode: v.episode }) + '</span></div>' +
   (canStream ? '<button type="button" class="btn btn-ghost btn-sm" data-ep="' + v.season + ':' + v.episode + '">' + t('Lire') + '</button>' : '') +
   '</li>').join('');
 
-function episodesHTML(m, canStream) {
+function episodesHTML(m: Model, canStream: boolean) {
   if (!SERIES.has(m.type)) return '';
   // Série sans épisode numéroté, fiche lue : un mot discret, sans liste vide.
   if (!m.videos.length) return m.loaded ? '<div class="f-panels"><p class="f-next">' + t('Aucun épisode disponible sur cet addon') + '</p></div>' : '';
@@ -84,11 +88,11 @@ function episodesHTML(m, canStream) {
   const options = seasons.map((s) => '<option value="' + s + '">' + t('Saison {s}', { s }) + '</option>').join('');
   return '<div class="f-panels"><section class="f-sec" id="f-p-eps" aria-labelledby="f-p-eps-h"><h2 class="f-sec-title" id="f-p-eps-h">' + t('Épisodes') + '</h2>' +
     '<div class="f-eps-head"><label class="dc-field" for="af-season"><span>' + t('Saison') + '</span><select id="af-season">' + options + '</select></label></div>' +
-    '<ol class="eps" id="af-eplist" data-nav>' + epRowsHTML(m, seasons[0], canStream) + '</ol></section></div>';
+    '<ol class="eps" id="af-eplist" data-nav>' + epRowsHTML(m, seasons[0] as number, canStream) + '</ol></section></div>';
 }
 
 /** Page complète : fond, titre, méta, synopsis, actions, épisodes. `libOn` : titre déjà dans la bibliothèque d'addons. */
-function pageHTML(m, sourceName, canStream, libOn) {
+function pageHTML(m: Model, sourceName: string, canStream: boolean, libOn: boolean) {
   const metaItems = [addonTypeLabel(m.type), m.year, runtimeText(m.runtime), m.genres.slice(0, 3).join(' · ')]
     .filter(Boolean).map((x) => '<li>' + esc(x) + '</li>').join('');
   const isSeries = SERIES.has(m.type);
@@ -121,28 +125,28 @@ function pageHTML(m, sourceName, canStream, libOn) {
  * Affiche la fiche `{ addonKey, type, id }` dans `root`. Renvoie `{ destroy }` : à appeler en quittant la page (les réponses en
  * retard ne réécrivent plus la page). `addonKey` absent du registre : message « plus activé ».
  */
-export function showAddonFiche(root, { addonKey, type, id }) {
+export function showAddonFiche(root: HTMLElement, { addonKey, type, id }: { addonKey?: string; type: string; id: string }) {
   const entry = addonKey ? readAddonCatalogs()[addonKey] : undefined;
   let alive = true;
   const done = { destroy() { alive = false; } };
 
   if (isKidProfile()) {
-    root.innerHTML = topBar(false) + '<article class="svc-page" tabindex="-1">' + notice(t('Cette fiche n’est pas disponible sur ce profil.')) + '</article>';
+    root.innerHTML = topBar(false) + '<article class="svc-page" tabindex="-1">' + notice(t('Cette fiche n’est pas disponible sur ce profil.')) + '</article>'; // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes de l'addon échappés par esc
     return done;
   }
   if (!entry) {
-    root.innerHTML = topBar(false) + '<article class="svc-page" tabindex="-1">' + notice(t('Ce catalogue n’est plus activé.'), SETTINGS) + '</article>';
+    root.innerHTML = topBar(false) + '<article class="svc-page" tabindex="-1">' + notice(t('Ce catalogue n’est plus activé.'), SETTINGS) + '</article>'; // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes de l'addon échappés par esc
     return done;
   }
 
   const canStream = entry.resources?.stream !== false;
   const libKey = addonTitleKey(type, id);
-  const preview = readPreview(addonSlug(addonKey), type, id);
+  const preview = readPreview(addonSlug(addonKey as string), type, id);
   let painted = false;
 
   /** Demande de lecture d'un titre d'addon (forme attendue par la session) : `video` pour un épisode, sinon le film. */
-  const requestOf = (m, video) => ({
-    type: video || SERIES.has(m.type) ? 'tv' : 'movie',
+  const requestOf = (m: Model, video: Video | null) => ({
+    type: (video || SERIES.has(m.type) ? 'tv' : 'movie') as 'tv' | 'movie',
     id: String(id),
     name: m.name,
     key: libKey,
@@ -152,12 +156,12 @@ export function showAddonFiche(root, { addonKey, type, id }) {
     addon: { key: addonKey, base: addonBaseOf(entry.manifestUrl), type, id, title: m.name, videos: m.videos },
   });
 
-  const setMsg = (text) => {
+  const setMsg = (text: string) => {
     const el = root.querySelector('#af-msg');
     if (el) el.textContent = text;
   };
 
-  const sourcesOf = async (m, btn) => {
+  const sourcesOf = async (m: Model, btn: HTMLButtonElement) => {
     btn.disabled = true;
     setMsg(t('Recherche des sources…'));
     const views = await loadAddonSources(entry, type, id).catch(() => []);
@@ -173,17 +177,17 @@ export function showAddonFiche(root, { addonKey, type, id }) {
     openSourcePicker(request, btn, { views, onPick: (view) => { void Promise.resolve(playSource(request, views, view, btn)).catch(() => undefined); } });
   };
 
-  const toggleLib = (m, btn) => {
-    const on = toggleAddonLibrary({ key: libKey, addonKey, type, id, title: m.name, poster: m.poster || undefined, year: m.year || undefined });
+  const toggleLib = (m: Model, btn: HTMLElement) => {
+    const on = toggleAddonLibrary({ key: libKey, addonKey: addonKey as string, type, id, title: m.name, poster: m.poster || undefined, year: m.year || undefined });
     btn.setAttribute('aria-pressed', String(on));
     btn.classList.toggle('is-on', on);
     btn.setAttribute('data-tip', libTip(on));
     btn.setAttribute('aria-label', libLabel(on));
-    btn.innerHTML = on ? ICON.check : ICON.list;
+    btn.innerHTML = on ? ICON.check : ICON.list; // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes de l'addon échappés par esc
   };
 
-  const paint = (m) => {
-    root.innerHTML = pageHTML(m, entry.name, canStream, isInAddonLibrary(libKey));
+  const paint = (m: Model) => {
+    root.innerHTML = pageHTML(m, entry.name, canStream, isInAddonLibrary(libKey)); // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes de l'addon échappés par esc
     document.title = t('{name} · Laststream', { name: m.name });
     const article = root.querySelector('.af-fiche');
     if (article) {
@@ -194,33 +198,33 @@ export function showAddonFiche(root, { addonKey, type, id }) {
         else if (btn.hasAttribute('data-sources')) sourcesOf(m, btn);
         else if (btn.hasAttribute('data-lib')) toggleLib(m, btn);
         else if (btn.dataset.ep) {
-          const [s, ep] = btn.dataset.ep.split(':').map(Number);
+          const [s, ep] = btn.dataset.ep.split(':').map(Number) as [number, number];
           const video = m.videos.find((v) => v.season === s && v.episode === ep);
           if (video) void Promise.resolve(playBest(requestOf(m, video), btn)).catch(() => undefined);
         }
       });
     }
-    const season = root.querySelector('#af-season');
+    const season = root.querySelector<HTMLSelectElement>('#af-season');
     if (season) {
       season.addEventListener('change', () => {
         const list = root.querySelector('#af-eplist');
-        if (list) list.innerHTML = epRowsHTML(m, Number(season.value), canStream);
+        if (list) list.innerHTML = epRowsHTML(m, Number(season.value), canStream); // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes de l'addon échappés par esc
       });
     }
-    const h1 = root.querySelector('#f-title');
+    const h1 = root.querySelector<HTMLElement>('#f-title');
     if (h1 && !painted) h1.focus({ preventScroll: true });
     painted = true;
   };
 
   const model = modelOf(type, id, preview, null);
   if (model.name) paint(model);
-  else root.innerHTML = topBar(false) + '<article class="svc-page" tabindex="-1" aria-busy="true">' + notice(t('Chargement de la fiche…')) + '</article>';
+  else root.innerHTML = topBar(false) + '<article class="svc-page" tabindex="-1" aria-busy="true">' + notice(t('Chargement de la fiche…')) + '</article>'; // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes de l'addon échappés par esc
 
-  fetchAddonMeta(entry, type, id).catch(() => ({})).then((res) => {
+  fetchAddonMeta(entry, type, id).catch(() => ({} as { meta?: AddonMeta })).then((res) => {
     if (!alive) return;
     if (!res.meta) {
       // Pas de fiche complète : l'aperçu (déjà affiché) suffit, sans message ; sans aperçu, la fiche ne peut pas s'afficher.
-      if (!model.name) root.innerHTML = topBar(false) + '<article class="svc-page" tabindex="-1">' + notice(t('Cette fiche n’a pas pu être chargée.'), HOME) + '</article>';
+      if (!model.name) root.innerHTML = topBar(false) + '<article class="svc-page" tabindex="-1">' + notice(t('Cette fiche n’a pas pu être chargée.'), HOME) + '</article>'; // eslint-disable-line laststream/no-html-sink -- gabarits fixes, textes de l'addon échappés par esc
       return;
     }
     paint(modelOf(type, id, preview, res.meta));

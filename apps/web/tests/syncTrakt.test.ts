@@ -24,7 +24,7 @@ vi.mock('../src/ui/dom.js', () => ({ detailEl: document.body, toast: vi.fn() }))
 vi.mock('../src/ui/admin-dialog', () => ({ confirmDialog: vi.fn(() => Promise.resolve(true)) }));
 vi.mock('../src/ui/qrcode', () => ({ qrSvg: () => document.createElement('svg') }));
 
-const { mountSyncCard } = await import('../src/ui/syncTrakt.js');
+const { mountSyncCard } = await import('../src/ui/syncTrakt');
 
 const LINK = {
   service: 'trakt', connected: true, username: 'cinephile', lastSyncAt: null, lastError: null, connectedAt: '2026-12-01T00:00:00.000Z',
@@ -120,5 +120,35 @@ describe('synchro à l’ouverture', () => {
     api.runSync.mockImplementation((_p: string, service: string) => (service === 'trakt' ? Promise.reject(new Error('panne')) : Promise.resolve({ unchanged: true, counts: {}, link: LINK })));
     await syncNow(true);
     expect(api.runSync.mock.calls.map((c) => c[1])).toEqual(['trakt', 'simkl']);
+  });
+});
+
+describe('carte Trakt : échecs et déconnexion', () => {
+  it('un code refusé arrête l’attente et le dit', async () => {
+    vi.useFakeTimers();
+    api.getSyncState.mockResolvedValue(state({}, { available: true, configured: true }));
+    api.startDevice.mockResolvedValue({ userCode: 'ABCD1234', verificationUrl: 'https://trakt.tv/activate', expiresAt: '', interval: 5, pending: 'x'.repeat(20) });
+    api.pollDevice.mockRejectedValue(Object.assign(new Error('refusé'), { status: 400 }));
+    await mountSyncCard();
+    // La connexion Simkl laissée en attente par le test précédent est annulée d'abord (un service à la fois).
+    document.querySelector<HTMLButtonElement>('[data-sync-cancel]')?.click();
+    document.querySelector<HTMLButtonElement>('[data-sync-service="trakt"] [data-sync-connect]')!.click();
+    await vi.waitFor(() => expect(document.querySelector('.sync-code')).not.toBeNull());
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Le code a expiré. Recommence.'));
+    expect(document.querySelector('.sync-code')).toBeNull();
+  });
+
+  it('une synchro déjà en cours est signalée, et « Déconnecter » délie le compte', async () => {
+    api.getSyncState.mockResolvedValue(state({ link: LINK }));
+    api.runSync.mockRejectedValue(Object.assign(new Error('occupé'), { code: 'sync_busy' }));
+    await mountSyncCard();
+    document.querySelector<HTMLButtonElement>('[data-sync-run]')!.click();
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Une synchro est déjà en cours.'));
+    api.unlinkSync.mockResolvedValue(undefined);
+    document.querySelector<HTMLButtonElement>('[data-sync-unlink]')!.click();
+    await vi.waitFor(() => expect(document.querySelector('[data-sync-connect]')?.textContent).toBe('Connecter Trakt'));
+    expect(api.unlinkSync).toHaveBeenCalledWith('p1', 'trakt');
   });
 });

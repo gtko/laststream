@@ -13,6 +13,9 @@ import { resetSwipe, showSwipe, teardownSwipe } from './pickSwipe.js';
 import { resetDuel, showDuel, teardownDuel } from './pickDuel';
 import { mountTonight, tonightNote } from './pickTonight';
 import { t, tn } from '../i18n';
+import type { Tonight } from './pickTonight';
+
+const root = detailEl as HTMLElement;
 
 
 const ICONS = {
@@ -22,8 +25,8 @@ const ICONS = {
 };
 
 let token = 0;
-/** Proposition « Ce soir ? » de la page affichée. @type {import('./pickTonight').Tonight | null} */
-let tonight = null;
+/** Proposition « Ce soir ? » de la page affichée. */
+let tonight: Tonight | null = null;
 
 export function teardownPick() {
   token++;
@@ -34,10 +37,8 @@ export function teardownPick() {
 
 /**
  * Point d'entrée du routeur. `view` : '' (réglages), 'swipe', 'ensemble', 'duel' ; `mood` : humeur choisie sur l'accueil.
- * @param {string} view
- * @param {string} [mood]
  */
-export function showPick(view, mood) {
+export function showPick(view: string, mood?: string) {
   teardownPick();
   if (mood && MOODS.some((m) => m.id === mood)) sel.mood = mood;
   teardownFiche();
@@ -48,18 +49,18 @@ export function showPick(view, mood) {
   else showHub();
 }
 
-function moodCard(id, label, hint) {
+function moodCard(id: string, label: string, hint: string) {
   return '<button type="button" class="pk-mood" data-pkmood="' + esc(id) + '" aria-pressed="' + String(sel.mood === id) + '">' +
     '<span class="pk-mood-l">' + esc(label) + '</span>' + (hint ? '<span class="pk-mood-h">' + esc(hint) + '</span>' : '') + '</button>';
 }
 
-function modeCard(href, icon, title, desc) {
+function modeCard(href: string, icon: keyof typeof ICONS, title: string, desc: string) {
   return '<a href="' + href + '" data-go class="pk-mode"><span class="pk-mode-i">' + ICONS[icon] + '</span>' +
     '<span class="pk-mode-t">' + esc(title) + '</span><span class="pk-mode-d">' + esc(desc) + '</span></a>';
 }
 
 function paintHub() {
-  const host = detailEl.querySelector('#pk-form');
+  const host = root.querySelector('#pk-form');
   if (!host) return;
   const lengths = [['', t('Peu importe')]].concat(LENGTHS.map((l) => [l.id, l[sel.media === 'tv' ? 'tv' : 'movie'].label]));
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
@@ -83,14 +84,15 @@ function modesHTML() {
 }
 
 /** Bandeau « séance en cours » : un autre profil du foyer a lancé un swipe à plusieurs. */
-async function paintSession(my) {
-  const slot = detailEl.querySelector('#pk-live');
+async function paintSession(my: number) {
+  const slot = root.querySelector<HTMLElement>('#pk-live');
   const pid = profileId();
   if (!slot || !pid) return;
-  let s = null;
+  let s: Awaited<ReturnType<typeof getPick>> | null = null;
   try { s = await getPick(pid); } catch (_) { return; }
   if (my !== token || !s || !slot.isConnected) return;
-  const by = s.members.find((m) => m.id === s.createdBy);
+  const createdBy = s.createdBy;
+  const by = s.members.find((m) => m.id === createdBy);
   const label = filtersLabel(s.filters);
   const who = s.createdBy === pid ? t('Tu as lancé une séance à plusieurs') : t('{name} a lancé une séance à plusieurs', { name: by ? by.name : '?' });
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
@@ -103,32 +105,32 @@ async function paintSession(my) {
 function showHub() {
   const my = token;
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
-  detailEl.innerHTML = topBar(false) +
+  root.innerHTML = topBar(false) +
     '<article class="svc-page pk-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
     '<p class="svc-eyebrow">' + t('Ce soir ?') + '</p><h1 class="svc-title" id="svc-title" tabindex="-1">' + t('Qu’est-ce qu’on regarde ?') + '</h1>' +
     '<p class="pk-lead">' + t('Une humeur, et on te propose un titre tout de suite. Pas convaincu ? « Un autre ».') + '</p></div></header>' +
     '<div id="pk-live" data-nav hidden></div><div id="pk-form"></div><div class="pk-tn-host" id="pk-tn" data-nav></div><div id="pk-modes">' + modesHTML() + '</div></article>';
   paintHub();
-  tonight = mountTonight(detailEl, filters());
-  const h1 = detailEl.querySelector('#svc-title');
+  tonight = mountTonight(root, filters());
+  const h1 = root.querySelector<HTMLElement>('#svc-title');
   if (h1) h1.focus({ preventScroll: true });
   void paintSession(my);
 }
 
-detailEl.addEventListener('click', (e) => {
+root.addEventListener('click', (e) => {
   if (state.kind !== 'pick' || !(e.target instanceof Element)) return;
   // Un mode choisi depuis les réglages repart de zéro (la partie en cours se reprend seulement au retour d'une fiche).
-  const mode = e.target.closest('a.pk-mode');
+  const mode = e.target.closest<HTMLAnchorElement>('a.pk-mode');
   if (mode) { if (mode.hash === '#/choisir/swipe') resetSwipe(); else if (mode.hash === '#/choisir/duel') resetDuel(); return; }
-  const b = e.target.closest('[data-pkmedia], [data-pkmood], [data-pklen]');
+  const b = e.target.closest<HTMLElement>('[data-pkmedia], [data-pkmood], [data-pklen]');
   if (!b) return;
   e.preventDefault();
   let again = '';
   if (b.dataset.pkmedia !== undefined) { sel.media = b.dataset.pkmedia; sel.length = ''; again = '[data-pkmedia="' + sel.media + '"]'; }
   else if (b.dataset.pkmood !== undefined) { sel.mood = b.dataset.pkmood; again = '[data-pkmood="' + sel.mood + '"]'; }
-  else { sel.length = b.dataset.pklen; again = '[data-pklen="' + sel.length + '"]'; }
+  else { sel.length = b.dataset.pklen as string; again = '[data-pklen="' + sel.length + '"]'; }
   paintHub();
   if (tonight) void tonight.start(filters());
-  const el = detailEl.querySelector(again);
+  const el = root.querySelector<HTMLElement>(again);
   if (el) el.focus({ preventScroll: true });
 });

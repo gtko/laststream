@@ -99,7 +99,7 @@ vi.mock('../src/data/userStore', () => ({
 }));
 vi.mock('../src/sources/picker', () => ({ openSourcePicker: h.picker }));
 vi.mock('../src/ui/partypanel.js', () => ({ togglePartyPanel: vi.fn() }));
-vi.mock('../src/ui/feedback.js', () => ({ openFeedback: h.openFeedback }));
+vi.mock('../src/ui/feedback', () => ({ openFeedback: h.openFeedback }));
 vi.mock('../src/party/bridge', () => ({ partyBridge: { guestLocked: () => h.guest.value } }));
 
 import {

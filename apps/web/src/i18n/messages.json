@@ -26,7 +26,7 @@
   "src/player/sessionPlay.ts"
  ],
  "(les mêmes erreurs sont regroupées)": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "(officiel, déjà couvert)": [
   "src/ui/migration.js"
@@ -237,7 +237,7 @@
   "src/ui/household.js"
  ],
  "24 € par an, soit 2 € par mois": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "3 jours": [
   "src/ui/household.js"
@@ -291,7 +291,7 @@
   "src/player/langPolicy.ts"
  ],
  "</b>, sous le nom de ton profil": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "</i>En cours": [
   "src/ui/homeSocialRows.ts"
@@ -691,7 +691,7 @@
   "src/data/migration/stremio.ts",
   "src/player/session.ts",
   "src/ui/addonCatalogSettings.ts",
-  "src/ui/addonFiche.js"
+  "src/ui/addonFiche.ts"
  ],
  "Addon amont": [
   "src/ui/settings-sources.js"
@@ -716,7 +716,7 @@
   "src/ui/admin/shell.ts"
  ],
  "Administration": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/admin/shell.ts",
   "src/ui/settings.js",
   "src/ui/topnav.ts"
@@ -949,7 +949,7 @@
   "src/ui/socialCard.js"
  ],
  "Ajouter à ma bibliothèque Laststream": [
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/library.ts"
  ],
  "Ajouter à ma liste :": [
@@ -1177,7 +1177,7 @@
   "src/player/sessionKaraoke.ts",
   "src/player/sessionTick.ts",
   "src/player/ui.ts",
-  "src/ui/account-delete.js",
+  "src/ui/account-delete.ts",
   "src/ui/addonConfig.ts",
   "src/ui/admin-dialog.ts",
   "src/ui/admin/system.ts",
@@ -1187,7 +1187,7 @@
   "src/ui/downloadBtn.js",
   "src/ui/downloads.js",
   "src/ui/eveningForm.ts",
-  "src/ui/feedback.js",
+  "src/ui/feedback.ts",
   "src/ui/forum.js",
   "src/ui/friendNotes.js",
   "src/ui/hidden.ts",
@@ -1204,7 +1204,7 @@
   "src/ui/socialConvDialog.ts",
   "src/ui/socialProfile.js",
   "src/ui/socialStatusEditor.ts",
-  "src/ui/syncTrakt.js",
+  "src/ui/syncTrakt.ts",
   "src/ui/trailerPlay.ts"
  ],
  "Annuler ce billet ? Son lien cessera de fonctionner et le billet redevient libre.": [
@@ -1700,7 +1700,7 @@
   "src/ui/search.js"
  ],
  "Aucun épisode disponible sur cet addon": [
-  "src/ui/addonFiche.js"
+  "src/ui/addonFiche.ts"
  ],
  "Aucun épisode précédent trouvé.": [
   "src/ui/shows.js"
@@ -1766,10 +1766,10 @@
   "src/ui/admin/system.ts"
  ],
  "Aucune clé à importer dans ton compte": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Aucune clé à tester": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Aucune collection ne correspond à « {q} ».": [
   "src/ui/collections.js"
@@ -1901,7 +1901,7 @@
   "src/sources/picker.ts"
  ],
  "Aucune source trouvée sur cet addon": [
-  "src/ui/addonFiche.js"
+  "src/ui/addonFiche.ts"
  ],
  "Aucune séance de prévue. Propose la première : choisis une date, les membres s’inscrivent et le salon s’ouvre 15 minutes avant.": [
   "src/ui/forum.js"
@@ -2018,7 +2018,7 @@
  ],
  "Autre": [
   "src/data/feedbackSend.ts",
-  "src/ui/feedback.js",
+  "src/ui/feedback.ts",
   "src/ui/forum.js",
   "src/ui/socialCard.js"
  ],
@@ -2105,10 +2105,10 @@
   "src/ui/shareDialog.js"
  ],
  "Avec une clé, les propositions de repères sont aussi envoyées à IntroDB.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Avec une clé, les propositions de repères sont aussi envoyées à SkipDB.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Avec une invitation": [
   "src/ui/shareDialog.js"
@@ -2239,7 +2239,7 @@
  ],
  "Bientôt": [
   "src/player/panels.ts",
-  "src/ui/cloud-promo.js",
+  "src/ui/cloud-promo.ts",
   "src/ui/settings-media.js"
  ],
  "Bientôt disponibles": [
@@ -2359,7 +2359,7 @@
  ],
  "Bug": [
   "src/data/feedbackSend.ts",
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Bulles de messages": [
   "src/player/playbackSocial.ts"
@@ -2497,10 +2497,10 @@
   "src/ui/addonCatalogPage.js"
  ],
  "Catalogue et fiches": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Catalogues, fiches, notes et visuels.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Catégorie": [
   "src/ui/forum.js",
@@ -2550,7 +2550,7 @@
  ],
  "Ce catalogue n’est plus activé.": [
   "src/ui/addonCatalogPage.js",
-  "src/ui/addonFiche.js"
+  "src/ui/addonFiche.ts"
  ],
  "Ce compte est déjà dans la liste.": [
   "src/ui/settings-media.js"
@@ -2703,7 +2703,7 @@
   "src/data/watchWith.ts"
  ],
  "Ce problème était déjà signalé : ton message a rejoint le sujet du forum ({reporters} membres concernés).": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Ce profil a déjà son propre accès : il ne peut plus recevoir d’invitation.": [
   "src/ui/household.js"
@@ -2794,7 +2794,7 @@
   "src/ui/tvHub.js"
  ],
  "Ce soir ?": [
-  "src/ui/pick.js",
+  "src/ui/pick.ts",
   "src/ui/topnav.ts"
  ],
  "Ce soir ? Choisir pour moi": [
@@ -2917,11 +2917,11 @@
   "src/ui/scenePreview.ts"
  ],
  "Cette fiche n’a pas pu être chargée.": [
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/fiche.js"
  ],
  "Cette fiche n’est pas disponible sur ce profil.": [
-  "src/ui/addonFiche.js"
+  "src/ui/addonFiche.ts"
  ],
  "Cette fiche personne n’a pas pu être chargée.": [
   "src/ui/person.js"
@@ -3041,10 +3041,10 @@
   "src/ui/watchWith.ts"
  ],
  "Chacun son profil, sa liste et sa progression, sur la télé, le téléphone ou la tablette. Un seul abonnement couvre tout le foyer.": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Chacun swipe sur son téléphone. C’est un match quand tout le monde garde le même titre.": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Change d’humeur ou de durée, une autre pile t’attend.": [
   "src/ui/pickSwipe.js"
@@ -3123,7 +3123,7 @@
   "src/ui/fiche.js"
  ],
  "Chargement de la fiche…": [
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/fiche.js"
  ],
  "Chargement de la filmographie…": [
@@ -3422,7 +3422,7 @@
   "src/data/homeLayout.ts"
  ],
  "Choisir pour moi · Laststream": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Choisir un avatar": [
   "src/ui/avatar-studio.js"
@@ -3649,19 +3649,19 @@
   "src/data/featured.ts"
  ],
  "Client ID Anime Skip": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Client ID Simkl": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Client ID Trakt": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Client Secret Simkl": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Client Secret Trakt": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clip": [
   "src/data/trailers.ts"
@@ -3679,25 +3679,25 @@
   "src/ui/settings-sources.js"
  ],
  "Clé API TMDB (v3)": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé Fanart.tv": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé IntroDB": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé MDBList": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé OpenRouter": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé SkipDB": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé TheTVDB": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé bêta effacée": [
   "src/ui/admin/system.ts"
@@ -3706,7 +3706,7 @@
   "src/ui/settings-media.js"
  ],
  "Clé effacée": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé non configurée": [
   "src/ui/admin/platform.js"
@@ -3715,10 +3715,10 @@
   "src/mediaServers/debridLibrary.ts"
  ],
  "Clé v4 personnelle, ou clé legacy de 32 caractères hexadécimaux.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé valide": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clés": [
   "src/ui/admin/platform.js"
@@ -3727,10 +3727,10 @@
   "src/ui/admin/system.ts"
  ],
  "Clés des services": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clés des services enregistrées": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clés distribuées par la page laststream.app/beta. Effacer une clé rend sa place au stock et retire ses traces (connexion, appareil, empreinte) : l’adresse et l’appareil peuvent redemander une clé.": [
   "src/ui/admin/system.ts"
@@ -3739,7 +3739,7 @@
   "src/ui/admin/platform.js"
  ],
  "Clés partagées par tous les comptes. Elles ne quittent jamais le serveur.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clés supprimées": [
   "src/ui/admin/platform.js"
@@ -3783,7 +3783,7 @@
   "src/ui/settings.js"
  ],
  "Code à saisir": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Codec": [
   "src/player/sessionActions.ts"
@@ -3908,7 +3908,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Compte relié. Première synchro en cours…": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Compte réactivé.": [
   "src/ui/admin/account-drawer.js"
@@ -3925,7 +3925,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Compte {s}": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Compte, section ou action…": [
   "src/ui/admin-palette.ts"
@@ -4062,7 +4062,7 @@
   "src/ui/settings-media.js"
  ],
  "Connecter {s}": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Connecté en tant que": [
   "src/ui/settings.js"
@@ -4119,7 +4119,7 @@
   "src/data/migration/runner.ts"
  ],
  "Connexion refusée sur {s}.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Connexion reprise depuis un autre appareil.": [
   "src/party/join.ts"
@@ -4345,7 +4345,7 @@
   "src/ui/homeSocialRows.ts"
  ],
  "Coupures": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Courbes indisponibles : {seriesErr}": [
   "src/ui/admin/pilotage.ts"
@@ -4571,7 +4571,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Dans les deux sens. Rien n’est jamais retiré de l’historique par la synchro.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Dans l’app ordinateur pour l’instant : Kodi n’accepte pas les appels d’un navigateur.": [
   "src/ui/sourceCatalog.ts"
@@ -4595,11 +4595,11 @@
   "src/player/externalScreen.ts"
  ],
  "Dans ta bibliothèque": [
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/library.ts"
  ],
  "Dans ta bibliothèque (retirer)": [
-  "src/ui/addonFiche.js"
+  "src/ui/addonFiche.ts"
  ],
  "Dans ton carnet ✓": [
   "src/karaoke/wordPopover.ts"
@@ -4782,7 +4782,7 @@
   "src/player/session.ts"
  ],
  "Dernière synchro": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Dernières discussions": [
   "src/ui/forum.js"
@@ -4826,7 +4826,7 @@
   "src/data/prefs.ts"
  ],
  "Deux titres côte à côte, tu choisis. En 5 tours, on trouve le bon.": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Deuxième partie de soirée": [
   "src/ui/tvHub.js"
@@ -4865,7 +4865,7 @@
   "src/ui/forum.js"
  ],
  "Dis-nous en quelques mots ce qui ne va pas.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Discrètes": [
   "src/party/lobbyModel.ts"
@@ -5098,13 +5098,13 @@
  "Durée": [
   "src/player/cinemaView.ts",
   "src/ui/admin/platform.js",
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Durée du titre {duration}": [
   "src/ui/shareDialog.js"
  ],
  "Durée d’un épisode": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Durée {v}": [
   "src/ui/shareDialog.js"
@@ -5209,13 +5209,13 @@
  ],
  "Déconnecter": [
   "src/ui/remoteDialog.js",
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Déconnecter tous les téléphones": [
   "src/ui/remoteDialog.js"
  ],
  "Déconnecter {s} ?": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Déconnecté": [
   "src/remote/phone.ts"
@@ -5225,7 +5225,7 @@
   "src/ui/partypanel.js"
  ],
  "Déconnexion impossible pour le moment.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Découvrir": [
   "src/data/collections/engine.ts",
@@ -5235,13 +5235,13 @@
   "src/ui/referral-join.ts"
  ],
  "Découvrir l’offre": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Découvrir · Laststream": [
   "src/ui/discover.js"
  ],
  "Décris ton idée en quelques mots.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Décris-la, l’IA la remplit": [
   "src/ui/homeAdd.ts"
@@ -5364,13 +5364,13 @@
  ],
  "Détail": [
   "src/ui/admin/system.ts",
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "Détail : {code}": [
   "src/player/clipView.ts"
  ],
  "Détail des notes": [
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "Détail du jour": [
   "src/ui/calendarPage.js"
@@ -5389,7 +5389,7 @@
   "src/remote/phoneBrowse.ts"
  ],
  "Détails techniques joints": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Déverrouille d’abord ton profil (code PIN).": [
   "src/ui/admin/common.ts"
@@ -5435,7 +5435,7 @@
  ],
  "Effacer": [
   "src/remote/phoneView.ts",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/admin/system.ts",
   "src/ui/auth-ui.js",
   "src/ui/channels/discover.ts",
@@ -5447,7 +5447,7 @@
   "src/ui/socialStatusEditor.ts"
  ],
  "Effacer la clé": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Effacer la clé bêta": [
   "src/ui/admin/system.ts"
@@ -5495,7 +5495,7 @@
   "src/ui/partyjoin.js"
  ],
  "En attente de ta validation sur {s}…": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "En attente de ton autorisation sur Plex…": [
   "src/ui/settings-media.js"
@@ -5539,7 +5539,7 @@
  "En cours de lecture": [
   "src/sources/picker.ts",
   "src/ui/partypanel.js",
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "En cours · {pos}": [
   "src/ui/socialCard.js"
@@ -5727,7 +5727,7 @@
   "src/ui/settings.js"
  ],
  "Enregistrement…": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/admin/system.ts",
   "src/ui/settings.js",
   "src/ui/socialProfile.js"
@@ -5738,7 +5738,7 @@
  "Enregistrer": [
   "src/player/clipView.ts",
   "src/player/notesView.ts",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
   "src/ui/forum.js",
@@ -5764,7 +5764,7 @@
   "src/ui/settings.js"
  ],
  "Enregistrée": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/settings-sources.js"
  ],
  "Enregistrée ({last4})": [
@@ -5820,7 +5820,7 @@
   "src/player/sessionActions.ts"
  ],
  "Envoi impossible pour le moment. Vérifie ta connexion puis réessaie.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Envoi vers le Chromecast impossible": [
   "src/player/sessionCast.ts"
@@ -5830,14 +5830,14 @@
  ],
  "Envoi…": [
   "src/player/markbar.ts",
-  "src/ui/feedback.js",
+  "src/ui/feedback.ts",
   "src/ui/parties.js",
   "src/ui/socialSidebar.js"
  ],
  "Envoyer": [
   "src/player/markbar.ts",
   "src/player/messageBubble.ts",
-  "src/ui/feedback.js",
+  "src/ui/feedback.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/guestchat.ts",
   "src/ui/partylobby.js",
@@ -5860,7 +5860,7 @@
   "src/ui/ensembleSide.ts"
  ],
  "Envoyer un feedback": [
-  "src/ui/feedback.js",
+  "src/ui/feedback.ts",
   "src/ui/topnav.ts"
  ],
  "Envoyer un titre": [
@@ -6097,7 +6097,7 @@
   "src/ui/profile-editor.js"
  ],
  "Facultative.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Faible": [
   "src/ui/foyer-join.ts",
@@ -6177,10 +6177,10 @@
   "src/ui/avatar-studio.js",
   "src/ui/credits.ts",
   "src/ui/downloadBtn.js",
-  "src/ui/feedback.js",
+  "src/ui/feedback.ts",
   "src/ui/household.js",
   "src/ui/invites.js",
-  "src/ui/previously.js",
+  "src/ui/previously.ts",
   "src/ui/retro.js",
   "src/ui/scenes.ts",
   "src/ui/settings-media.js",
@@ -6204,7 +6204,7 @@
   "src/player/panels.ts"
  ],
  "Fermer la suggestion": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Fermer le chat": [
   "src/ui/guestchat.ts"
@@ -6379,7 +6379,7 @@
   "src/ui/libraryPage.js",
   "src/ui/parties.js",
   "src/ui/person.js",
-  "src/ui/pick.js",
+  "src/ui/pick.ts",
   "src/ui/recs-ui.js",
   "src/ui/search.js",
   "src/ui/services.ts",
@@ -6400,10 +6400,10 @@
   "src/ui/libraryPage.js"
  ],
  "Films et épisodes vus": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Films ou séries": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Films populaires": [
   "src/data/featured.ts",
@@ -6651,14 +6651,14 @@
   "src/ui/subscribe-ui.js"
  ],
  "Garder ou passer": [
-  "src/ui/pick.js",
+  "src/ui/pick.ts",
   "src/ui/pickSwipe.js"
  ],
  "Gardé": [
   "src/ui/pickSwipe.js"
  ],
  "Gardé chiffré sur le serveur, jamais envoyé aux apps.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Gardé par {names}": [
   "src/ui/pickSwipe.js"
@@ -6827,7 +6827,7 @@
  "HTTP {status}": [
   "src/data/openrouterModels.ts",
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/settings-sources.js"
  ],
  "Halloween jeunesse": [
@@ -6977,7 +6977,7 @@
   "src/ui/referral-join.ts"
  ],
  "Identifiants de tes applications Trakt et Simkl. Sans eux, la carte du service reste masquée dans les réglages des profils.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Identifiants envoyés à Stremio seulement, jamais à Laststream.": [
   "src/ui/migration.js"
@@ -7000,7 +7000,7 @@
  ],
  "Idée": [
   "src/data/feedbackSend.ts",
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Ignorer": [
   "src/ui/admin/community.ts",
@@ -7099,7 +7099,7 @@
   "src/ui/retro.js"
  ],
  "Image saccadée": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Import": [
   "src/ui/migration.js"
@@ -7133,7 +7133,7 @@
   "src/data/migration/runner.ts"
  ],
  "Importer": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/homeCreate.ts",
   "src/ui/settingsThemeEditor.ts"
  ],
@@ -7141,7 +7141,7 @@
   "src/ui/migration.js"
  ],
  "Importer depuis mon compte": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Importer depuis une autre app": [
   "src/ui/migration.js"
@@ -7215,7 +7215,7 @@
   "src/ui/shareDialog.js"
  ],
  "Impossible de joindre {s} pour le moment.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Impossible de lancer la lecture": [
   "src/player/sessionPlay.ts"
@@ -7458,7 +7458,7 @@
   "src/player/sessionTick.ts"
  ],
  "Intro, récapitulatif et générique. Facultatives : sans clé, les repères se lisent quand même.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Introuvable : le sujet a peut-être été retiré.": [
   "src/ui/forum.js"
@@ -7716,7 +7716,7 @@
   "src/player/whoView.ts"
  ],
  "Jeton TMDB (lecture v4)": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Jeton d’amorçage (premier compte, si le serveur l’exige)": [
   "src/ui/auth-ui.js"
@@ -7838,7 +7838,7 @@
   "src/player/messageBubble.ts"
  ],
  "La clé <strong>{v}</strong> enregistrée dans l’administration sera effacée. La variable du serveur, puis la clé de chaque compte, prendront le relais.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "La clé de <strong>{email}</strong> et ses traces seront effacées, et sa place retournera dans le stock.": [
   "src/ui/admin/system.ts"
@@ -7877,7 +7877,7 @@
   "src/ui/partypanel.js"
  ],
  "La lecture reste en pause pendant que tu écris.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "La lecture sera interrompue (ta position est sauvegardée). Mettre à jour maintenant ?": [
   "src/ui/update-banner.ts"
@@ -7946,7 +7946,7 @@
   "src/ui/retro.js"
  ],
  "La saison {season} en bref": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "La scène du jour": [
   "src/ui/homeScenes.ts"
@@ -7973,7 +7973,7 @@
   "src/ui/downloadBtn.js"
  ],
  "La synchro s’arrête pour ce profil. Rien n’est effacé, ni ici ni sur {s}.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "La séance est terminée": [
   "src/ui/pickSwipe.js"
@@ -8059,7 +8059,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Lancer {ep}": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Langue": [
   "src/player/sessionActions.ts",
@@ -8143,7 +8143,7 @@
   "src/ui/admin/shell.ts"
  ],
  "Laststream en ligne": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Laststream en ligne est financé par celles et ceux qui l’utilisent. L’abonnement de soutien garde les serveurs allumés.": [
   "src/ui/subscribe-ui.js"
@@ -8198,7 +8198,7 @@
   "src/ui/profile-editor.js"
  ],
  "Le code a expiré. Recommence.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Le code change toutes les 5 minutes et ne sert qu’une fois. Aucun compte n’est demandé sur le téléphone.": [
   "src/ui/remoteDialog.js"
@@ -8228,7 +8228,7 @@
   "src/ui/auth-ui.js"
  ],
  "Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.": [
-  "src/ui/account-delete.js"
+  "src/ui/account-delete.ts"
  ],
  "Le dernier paiement a échoué : mets à jour ta carte pour garder ton accès.": [
   "src/ui/subscribe-ui.js"
@@ -8240,7 +8240,7 @@
   "src/downloads/viewModel.ts"
  ],
  "Le duel": [
-  "src/ui/pick.js",
+  "src/ui/pick.ts",
   "src/ui/pickDuel.ts"
  ],
  "Le détail de l’erreur sera joint au message.": [
@@ -8274,10 +8274,10 @@
   "src/ui/forum.js"
  ],
  "Le forum limite les envois : ton message est parti à l’équipe, mais pas sur le forum.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Le forum n’a pas pu publier ton message, mais l’équipe l’a bien reçu.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Le forum n’est pas disponible sur un profil enfant.": [
   "src/ui/forum.js"
@@ -8607,7 +8607,7 @@
   "src/player/sessionPlay.ts",
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/ctxmenu.js",
   "src/ui/fiche.js",
   "src/ui/hero.ts",
@@ -8792,7 +8792,7 @@
   "src/data/retro.ts"
  ],
  "Les clés enregistrées dans les réglages de ton compte remplacent celles de l’administration, pour tous les comptes. Les clés absentes de ton compte restent telles quelles.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Les clés sont chiffrées par le serveur ; ce navigateur ne garde que la configuration chiffrée.": [
   "src/ui/settings.js"
@@ -8812,7 +8812,7 @@
   "src/ui/vfWatch.ts"
  ],
  "Les derniers épisodes": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Les deux mots de passe ne sont pas identiques.": [
   "src/data/reset.ts"
@@ -9243,7 +9243,7 @@
   "src/ui/settings-media.js"
  ],
  "Lire": [
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/ctxmenu.js",
   "src/ui/downloads.js",
   "src/ui/friendLibrary.ts",
@@ -9283,7 +9283,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Lire le résumé": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Lire l’historique": [
   "src/ui/migration.js"
@@ -9381,7 +9381,7 @@
   "src/ui/providers.ts"
  ],
  "Logos et visuels. Facultative.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Lola": [
   "src/data/avatars.ts"
@@ -9424,7 +9424,7 @@
   "src/data/avatars.ts"
  ],
  "Là où tu t’es arrêté": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Léger": [
   "src/data/pick.ts",
@@ -9550,7 +9550,7 @@
   "src/player/sessionTick.ts"
  ],
  "L’équipe a reçu ton message avec les détails techniques.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "MP3 · audio compressé": [
   "src/sources/badges.ts"
@@ -9779,7 +9779,7 @@
   "src/data/stats.ts"
  ],
  "Mauvaise langue": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Max": [
   "src/ui/services.ts"
@@ -9851,7 +9851,7 @@
   "src/ui/stats.js"
  ],
  "Merci, c’est envoyé.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Merci, l’équipe va regarder.": [
   "src/ui/forum.js"
@@ -10224,7 +10224,7 @@
   "src/ui/homeRowMenu.ts"
  ],
  "Modèle OpenRouter": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Modèle OpenRouter :": [
   "src/ui/model-combobox.ts"
@@ -10360,7 +10360,7 @@
   "src/karaoke/wordPopover.ts"
  ],
  "Mot de passe": [
-  "src/ui/account-delete.js",
+  "src/ui/account-delete.ts",
   "src/ui/admin-dialog.ts",
   "src/ui/auth-ui.js",
   "src/ui/foyer-join.ts",
@@ -10379,7 +10379,7 @@
  ],
  "Mot de passe incorrect.": [
   "src/data/adminApi.ts",
-  "src/ui/account-delete.js",
+  "src/ui/account-delete.ts",
   "src/ui/admin/common.ts"
  ],
  "Mot de passe modifié. Tu peux te connecter avec le nouveau.": [
@@ -10396,7 +10396,7 @@
   "src/ui/settings.js"
  ],
  "Motif": [
-  "src/ui/feedback.js",
+  "src/ui/feedback.ts",
   "src/ui/forum.js",
   "src/ui/socialCard.js"
  ],
@@ -10473,7 +10473,7 @@
   "src/ui/socialProfileModel.ts"
  ],
  "Ne plus afficher": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Ne plus attendre la {v} ({ep})": [
   "src/ui/vfWatch.ts"
@@ -10590,10 +10590,10 @@
   "src/player/panels.ts"
  ],
  "Non défini ici : chaque compte garde son modèle, sinon {DEFAULT_MODEL}.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Non définie": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/settings-sources.js"
  ],
  "Non identifié": [
@@ -10626,7 +10626,7 @@
   "src/ui/ratings.ts"
  ],
  "Note d’ensemble sur 10, moyenne de : {names}": [
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "Note enregistrée : {next}": [
   "src/ui/rate.ts"
@@ -10670,7 +10670,7 @@
   "src/ui/hero.ts"
  ],
  "Notes IMDb, Rotten Tomatoes, Metacritic, Letterboxd.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Notes et emojis": [
   "src/player/playbackSocial.ts"
@@ -10952,7 +10952,7 @@
   "src/data/avatars.ts"
  ],
  "Ou choisis autrement": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Ou colle un code, un lien ou le contenu du fichier": [
   "src/ui/settingsThemeEditor.ts"
@@ -11040,7 +11040,7 @@
  ],
  "Ouvrir les réglages": [
   "src/ui/addonCatalogPage.js",
-  "src/ui/addonFiche.js"
+  "src/ui/addonFiche.ts"
  ],
  "Ouvrir l’épisode": [
   "src/ui/calendarPage.js"
@@ -11067,7 +11067,7 @@
   "src/ui/providers.ts"
  ],
  "PIN d’abonné TheTVDB": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Pablo Stanley": [
   "src/data/avatars.ts"
@@ -11258,13 +11258,13 @@
   "src/ui/settings-sources.js"
  ],
  "Pas de résumé disponible pour cette série.": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Pas de résumé pour ce titre.": [
   "src/player/whoView.ts"
  ],
  "Pas de son": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Pas de source en {room} : lecture en": [
   "src/party/sourceChoice.ts"
@@ -11276,7 +11276,7 @@
   "src/player/langPolicy.ts"
  ],
  "Pas de synopsis disponible.": [
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/fiche.js"
  ],
  "Pas de texte à caler pour cette piste.": [
@@ -11382,7 +11382,7 @@
  "Passer": [
   "src/remote/phoneView.ts",
   "src/ui/pickSwipe.js",
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Passer la scène post-générique": [
   "src/player/skip.ts"
@@ -11397,7 +11397,7 @@
   "src/ui/settings.js"
  ],
  "Passer le résumé": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Passer les épisodes filler (anime)": [
   "src/ui/settings.js"
@@ -11535,7 +11535,7 @@
   "src/data/calendar.ts"
  ],
  "Peu importe": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Peur, suspense, cœur qui bat": [
   "src/data/pick.ts"
@@ -11672,13 +11672,13 @@
   "src/ui/subscribe-ui.js"
  ],
  "Plus besoin de laisser un ordinateur allumé jour et nuit pour regarder depuis le canapé. Laststream en ligne tourne pour toi.": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Plus courts d’abord": [
   "src/ui/libraryPage.js"
  ],
  "Plus de mises à jour à surveiller, de sauvegardes à faire ou de ports à ouvrir. On s’occupe des serveurs, tu profites de tes séries.": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Plus de rangées à découvrir": [
   "src/data/homeLayout.ts"
@@ -11802,10 +11802,10 @@
   "src/data/avatars.ts"
  ],
  "Pour activer Simkl, pose le Client ID de ton application Simkl (et son Client Secret s’il en a un) dans Administration › Plateforme › Clés des services.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Pour activer Trakt, pose le Client ID et le Client Secret de ton application Trakt dans Administration › Plateforme › Clés des services.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Pour bien commencer": [
   "src/ui/home.js"
@@ -11835,7 +11835,7 @@
   "src/data/rows.ts"
  ],
  "Pour l’équipe seulement : aucun e-mail, aucune adresse IP, aucun lien de source.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Pour rire": [
   "src/ui/scenes.ts"
@@ -12097,14 +12097,14 @@
   "src/ui/forum.js"
  ],
  "Précisions (facultatif)": [
-  "src/ui/feedback.js",
+  "src/ui/feedback.ts",
   "src/ui/forum.js"
  ],
  "Précédemment": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Précédemment, sans spoiler": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Préfixe": [
   "src/ui/admin/platform.js"
@@ -12138,7 +12138,7 @@
   "src/player/sessionPlay.ts"
  ],
  "Préparation du résumé…": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Préparation du téléchargement… Cet onglet se fermera de lui-même, ou affichera la vidéo : utilise alors « Enregistrer sous ».": [
   "src/downloads/webSave.ts"
@@ -12150,7 +12150,7 @@
   "src/ui/socialProfile.js"
  ],
  "Présentation": [
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/fiche.js",
   "src/ui/shows.js"
  ],
@@ -12205,7 +12205,7 @@
   "src/ui/forum.js"
  ],
  "Publier aussi dans le forum, catégorie": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Publier une annonce": [
   "src/ui/admin-palette.ts"
@@ -12263,7 +12263,7 @@
   "src/ui/shareDialog.js"
  ],
  "QR code vers la page {s}": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Qualité": [
   "index.html",
@@ -12302,7 +12302,7 @@
   "src/ui/socialProfileModel.ts"
  ],
  "Que s’est-il passé ? Ce que tu faisais juste avant aide beaucoup.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Que veux-tu ajouter ?": [
   "src/ui/settings-media.js"
@@ -12436,7 +12436,7 @@
   "src/ui/admin/system.ts"
  ],
  "Qu’est-ce qu’on regarde ?": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "RANG G": [
   "src/ui/referral-join.ts"
@@ -12474,7 +12474,7 @@
   "src/ui/events.js"
  ],
  "Rappel sans spoiler, jusqu’à {ep} exclu.": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Rappel tard le soir": [
   "src/ui/settings.js"
@@ -12538,7 +12538,7 @@
   "src/player/sessionOpen.ts"
  ],
  "Recherche des sources…": [
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/downloadBtn.js"
  ],
  "Recherche des titres…": [
@@ -12670,10 +12670,10 @@
   "src/ui/publicTitle.ts"
  ],
  "Recommandations IA": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Recommandations et textes sur les personnes (facturés par OpenRouter).": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Recommandé": [
   "src/sources/rank.ts",
@@ -12710,7 +12710,7 @@
   "src/ui/settings-media.js"
  ],
  "Reconnecter": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Reconnexion…": [
   "src/remote/phone.ts"
@@ -12816,7 +12816,7 @@
   "src/ui/parties.js",
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
-  "src/ui/pick.js",
+  "src/ui/pick.ts",
   "src/ui/socialConvDom.ts",
   "src/ui/socialSidebar.js",
   "src/ui/watchWith.ts"
@@ -12884,7 +12884,7 @@
   "src/player/sessionActions.ts"
  ],
  "Relie ce profil à ton compte {s} : tes films et séries vus, ta liste et ce que tu regardes restent les mêmes partout. Chaque profil a son propre compte.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Remonte les dialogues et tasse les explosions, pour regarder sans réveiller toute la maison.": [
   "src/player/panels.ts"
@@ -12937,7 +12937,7 @@
   "src/ui/downloads.js",
   "src/ui/hero.ts",
   "src/ui/migration.js",
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Reprendre ici": [
   "src/player/ui.ts"
@@ -12948,7 +12948,7 @@
  "Reprendre la lecture": [
   "src/data/homeLayout.ts",
   "src/ui/home.js",
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Reprendre le défilement": [
   "src/ui/scenes.ts"
@@ -12987,13 +12987,13 @@
   "src/ui/stats.js"
  ],
  "Repères de saut": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Repères des séries d’animation.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Requis pour les catalogues, les fiches et les recommandations.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Requête annulée": [
   "src/data/crossFetch.ts",
@@ -13177,7 +13177,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Retour à l’accueil": [
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/fragments.js",
   "src/ui/retro.js",
   "src/ui/router.js",
@@ -13273,7 +13273,7 @@
   "src/ui/channels/page.js"
  ],
  "Rien à enregistrer.": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/admin/system.ts"
  ],
  "Rien à importer dans cette source.": [
@@ -13350,7 +13350,7 @@
   "src/ui/ratings.ts"
  ],
  "Rotten Tomatoes, public": [
-  "src/ui/ficheScore.js",
+  "src/ui/ficheScore.ts",
   "src/ui/ratings.ts"
  ],
  "Route": [
@@ -13620,7 +13620,7 @@
   "src/ui/settings.js"
  ],
  "Réglage non enregistré.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Réglages": [
   "src/player/panels.ts",
@@ -13753,7 +13753,7 @@
   "src/ui/forum.js"
  ],
  "Résiliable quand tu veux": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Résiliation": [
   "src/ui/subscribe-ui.js"
@@ -13916,7 +13916,7 @@
  ],
  "Saison": [
   "src/player/panels.ts",
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/fiche.js",
   "src/ui/partyCreate.ts"
  ],
@@ -13957,16 +13957,16 @@
   "src/player/panels.ts"
  ],
  "Saison {season} · épisode {episode}": [
-  "src/ui/addonFiche.js"
+  "src/ui/addonFiche.ts"
  ],
  "Saison {s}": [
-  "src/ui/addonFiche.js"
+  "src/ui/addonFiche.ts"
  ],
  "Saison {v} →": [
   "src/player/panels.ts"
  ],
  "Saisons et prochain épisode.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Salon": [
   "src/ui/partylobby.js",
@@ -14409,7 +14409,7 @@
   "src/ui/forum.js"
  ],
  "Seulement avec une clé v4 personnelle.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Seulement cet épisode": [
   "src/ui/vfWatch.ts"
@@ -14418,7 +14418,7 @@
   "src/ui/socialProfile.js"
  ],
  "Seulement pour une application « Server apps & services ». Gardé chiffré sur le serveur.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Seulement si ton fournisseur ne l’annonce pas : on le cherche d’abord tout seul.": [
   "src/ui/settingsTv.ts"
@@ -14461,7 +14461,7 @@
  ],
  "Signaler un problème": [
   "src/player/ui.ts",
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Signalé": [
   "src/ui/forum.js"
@@ -14613,7 +14613,7 @@
   "src/player/sessionActions.ts",
   "src/player/ui.ts",
   "src/sources/picker.ts",
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/settings-ui.ts"
  ],
  "Sources et addons": [
@@ -14651,7 +14651,7 @@
   "src/player/sessionTracks.ts"
  ],
  "Sous-titres décalés": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Sous-titres désactivés": [
   "src/player/sessionActions.ts",
@@ -14940,7 +14940,7 @@
   "src/player/notesView.ts"
  ],
  "Supprimer définitivement": [
-  "src/ui/account-delete.js",
+  "src/ui/account-delete.ts",
   "src/ui/admin/account-drawer.js",
   "src/ui/profile-editor.js"
  ],
@@ -15010,7 +15010,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Sur ton téléphone ou ton ordinateur, ouvre": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Sur tous les profils Laststream": [
   "src/ui/avatar-studio.js"
@@ -15034,7 +15034,7 @@
   "src/ui/socialCard.js"
  ],
  "Surprends-moi": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Suspendre": [
   "src/ui/admin-palette.ts",
@@ -15073,10 +15073,10 @@
   "src/player/tracks.ts"
  ],
  "Synchro Trakt et Simkl": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Synchro assurée par": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Synchro automatique : pas assez nette sur ce passage. « Synchroniser automatiquement » réessaie sur une scène plus parlée.": [
   "src/player/sessionKaraoke.ts"
@@ -15085,10 +15085,10 @@
   "src/player/sessionKaraoke.ts"
  ],
  "Synchro de l’historique, de « À regarder plus tard » et de la lecture en cours.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Synchro faite : {v}.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Synchronisation": [
   "src/player/panels.ts"
@@ -15100,7 +15100,7 @@
   "src/player/panels.ts"
  ],
  "Synchroniser maintenant": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Synchronisé avec ce fichier": [
   "src/player/panels.ts",
@@ -15126,7 +15126,7 @@
   "src/ui/retro.js"
  ],
  "S{s} É{e}": [
-  "src/ui/previously.js",
+  "src/ui/previously.ts",
   "src/ui/search.js"
  ],
  "SÉANCE QUAND TU VEUX": [
@@ -15213,7 +15213,7 @@
   "src/data/calendar.ts",
   "src/data/featured.ts",
   "src/data/rows.ts",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/collections.js",
   "src/ui/discover.js",
   "src/ui/friendLibrary.ts",
@@ -15225,7 +15225,7 @@
   "src/ui/libraryPage.js",
   "src/ui/parties.js",
   "src/ui/person.js",
-  "src/ui/pick.js",
+  "src/ui/pick.ts",
   "src/ui/recs-ui.js",
   "src/ui/search.js",
   "src/ui/services.ts",
@@ -15594,7 +15594,7 @@
  ],
  "Test en cours…": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/settings.js",
   "src/ui/tv.js"
  ],
@@ -15603,7 +15603,7 @@
  ],
  "Tester": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/server-setup.ts",
   "src/ui/settings.js",
   "src/ui/tv.js"
@@ -15790,7 +15790,7 @@
   "src/ui/sourceCatalog.ts"
  ],
  "Ton PC peut enfin dormir.": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Ton abonnement IPTV": [
   "src/ui/settingsTv.ts"
@@ -15878,20 +15878,20 @@
   "src/ui/retro.js"
  ],
  "Ton humeur": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Ton idée, en une ou deux phrases.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Ton message": [
-  "src/ui/feedback.js",
+  "src/ui/feedback.ts",
   "src/ui/forum.js"
  ],
  "Ton message (Markdown : **gras**, *italique*, > citation, ||spoiler||)": [
   "src/ui/forum.js"
  ],
  "Ton message.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Ton mois de {period}": [
   "src/ui/retro.js"
@@ -15924,7 +15924,7 @@
   "src/ui/retro.js"
  ],
  "Ton profil ne peut plus écrire sur le forum : ton message est parti à l’équipe seulement.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Ton propre cloud : son adresse et un mot de passe d’application.": [
   "src/ui/sourceCatalog.ts"
@@ -15948,7 +15948,7 @@
   "src/ui/settings-media.js"
  ],
  "Ton serveur continue de fonctionner comme aujourd’hui.": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Ton {v}": [
   "src/ui/migration.js"
@@ -16063,7 +16063,7 @@
   "src/ui/libshare.ts"
  ],
  "Tout le foyer": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Tout le monde": [
   "src/party/lobbyModel.ts"
@@ -16126,10 +16126,10 @@
   "src/ui/homeSocialRows.ts"
  ],
  "Tout était déjà à jour.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Toute la famille, sans rien installer.": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "Toute la soirée": [
   "src/ui/tvHub.js"
@@ -16356,7 +16356,7 @@
   "src/ui/pickSwipe.js"
  ],
  "Tu as lancé une séance à plusieurs": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Tu as posé assez de questions à l’IA pour aujourd’hui. Réessaie demain.": [
   "src/player/whoView.ts"
@@ -16500,7 +16500,7 @@
   "src/ui/follows.ts"
  ],
  "Tu t’es arrêté il y a {duree}.": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Tu évites plutôt": [
   "src/ui/taste.js"
@@ -16528,7 +16528,7 @@
   "src/ui/services.ts"
  ],
  "Type de message": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Type de playlist": [
   "src/ui/tv.js"
@@ -16539,7 +16539,7 @@
  "Type de titre": [
   "src/ui/collections.js",
   "src/ui/discover.js",
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Type « {type} » non pris en charge": [
   "src/data/migration/nuvio.ts",
@@ -16716,10 +16716,10 @@
   "src/ui/addonConfig.ts"
  ],
  "Un ajout ou un retrait d’un côté est repris de l’autre.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Un ajout ou un retrait d’un côté est repris de l’autre. Les titres en cours ou terminés sur Simkl gardent leur statut.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Un ami": [
   "src/player/messageBubble.ts",
@@ -16756,7 +16756,7 @@
   "src/ui/downloads.js"
  ],
  "Un film mis en pause dans une autre app reprend au bon endroit ici.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Un film, une ambiance : ton canapé est une salle obscure.": [
   "src/data/retro.ts"
@@ -16791,7 +16791,7 @@
   "src/ui/settings-media.js"
  ],
  "Un peu de tout": [
-  "src/ui/pick.js",
+  "src/ui/pick.ts",
   "src/ui/pickSwipe.js"
  ],
  "Un peu de tout, beaucoup de bons moments.": [
@@ -16816,7 +16816,7 @@
   "src/data/retro.ts"
  ],
  "Un sujet a été ouvert sur le forum : les autres membres pourront confirmer ou t’aider.": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Un titre clair et précis": [
   "src/ui/forum.js"
@@ -16828,10 +16828,10 @@
   "src/ui/eveningCard.ts"
  ],
  "Une carte à la fois, avec la bande-annonce. Ce que tu gardes, tu le départages ensuite.": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Une clé enregistrée ici passe avant la variable du serveur, qui passe avant la clé saisie dans un compte. Laisse un champ vide pour garder la clé en place.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Une couleur chacun": [
   "src/player/panels.ts"
@@ -16851,7 +16851,7 @@
   "src/ui/socialFmt.ts"
  ],
  "Une erreur est survenue. Réessaie dans un instant.": [
-  "src/ui/account-delete.js",
+  "src/ui/account-delete.ts",
   "src/ui/subscribe-ui.js"
  ],
  "Une erreur est survenue. Réessaie.": [
@@ -16864,7 +16864,7 @@
   "src/data/pick.ts"
  ],
  "Une humeur, et on te propose un titre tout de suite. Pas convaincu ? « Un autre ».": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "Une liste importée par lien se remet à jour toute seule, comme la liste d’origine.": [
   "src/ui/homeCreate.ts"
@@ -16909,7 +16909,7 @@
   "src/ui/tvPanels.ts"
  ],
  "Une synchro est déjà en cours.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "Une série est terminée quand tous ses épisodes sont vus.": [
   "src/ui/stats.js"
@@ -16950,7 +16950,7 @@
   "src/ui/admin/users.js"
  ],
  "Utilisé pour tous les comptes.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Utilisé quand une source ne peut pas être lue dans Safari.": [
   "src/ui/settings.js"
@@ -17016,10 +17016,10 @@
   "src/ui/invites.js"
  ],
  "Variable du serveur": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Variable du serveur{tail} : saisis une clé pour la remplacer": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Vega": [
   "src/data/avatars.ts"
@@ -17166,7 +17166,7 @@
  ],
  "Voir la fiche complète": [
   "src/player/whoView.ts",
-  "src/ui/addonFiche.js"
+  "src/ui/addonFiche.ts"
  ],
  "Voir la scène": [
   "src/ui/homeScenes.ts",
@@ -17179,7 +17179,7 @@
   "src/ui/words.js"
  ],
  "Voir le sujet": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "Voir les nouvelles vidéos": [
   "src/ui/channels/streaming.ts"
@@ -17437,7 +17437,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Zéro tracas : ni serveur, ni NAS.": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "a ajouté à une liste": [
   "src/ui/socialActivity.ts"
@@ -17636,13 +17636,13 @@
   "src/ui/tvPanels.ts"
  ],
  "clé importée": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "clé refusée": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "clés importées": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "code du profil requis": [
   "src/ui/ctxmenu.js"
@@ -17652,7 +17652,7 @@
  ],
  "connecté": [
   "src/ui/remoteDialog.js",
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "coréens": [
   "src/player/langPolicy.ts"
@@ -17751,7 +17751,7 @@
  ],
  "délai dépassé": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "déplacée en position {v} sur {length}": [
   "src/ui/settings-sources.js"
@@ -17760,13 +17760,13 @@
   "src/ui/settingsTv.ts"
  ],
  "d’après 1 note": [
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "d’après les durées TMDB": [
   "src/ui/stats.js"
  ],
  "d’après {n} notes": [
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "en Belgique": [
   "src/data/prefs.ts"
@@ -17796,7 +17796,7 @@
  ],
  "erreur HTTP": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "erreur du serveur": [
   "src/player/server.ts"
@@ -17825,7 +17825,7 @@
   "src/ui/vfWatch.ts"
  ],
  "et saisis ce code :": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "et vitesse corrigée": [
   "src/player/sessionKaraoke.ts",
@@ -17934,7 +17934,7 @@
   "src/ui/socialFmt.ts"
  ],
  "il y a {n} min": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "il y a {v} h": [
   "src/data/adminModel.ts"
@@ -17963,7 +17963,7 @@
  ],
  "jamais": [
   "src/data/adminModel.ts",
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "janvier": [
   "src/ui/retro.js"
@@ -18177,7 +18177,7 @@
   "src/downloads/speed.ts"
  ],
  "plus d’un an": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "pour aller plus loin, sans plafond": [
   "src/ui/subscribe-ui.js"
@@ -18262,7 +18262,7 @@
  ],
  "réseau injoignable": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "réussi": [
   "src/ui/migrationReport.ts"
@@ -18319,7 +18319,7 @@
   "src/ui/admin/community.ts"
  ],
  "simkl.com › Settings › Developer, application OAuth 2.0 (V2).": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "soit {days} jours entiers devant l’écran": [
   "src/ui/retro.js"
@@ -18345,7 +18345,7 @@
   "src/ui/downloadBtn.js"
  ],
  "suggestion": [
-  "src/ui/cloud-promo.js"
+  "src/ui/cloud-promo.ts"
  ],
  "sur cet appareil, masqués à l’accueil tant que tu ne les affiches pas.": [
   "src/data/migration/addons.ts"
@@ -18412,7 +18412,7 @@
   "src/ui/stats.js"
  ],
  "trakt.tv › Settings › Your API Apps.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "transcodage HLS": [
   "src/player/engine.ts"
@@ -18751,7 +18751,7 @@
   "src/ui/socialSidebar.js"
  ],
  "{name} a lancé une séance à plusieurs": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "{name} accepte : rejoins sa watch party": [
   "src/ui/socialSidebar.js"
@@ -18793,7 +18793,7 @@
   "src/ui/forum.js"
  ],
  "{name} · Laststream": [
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/fiche.js",
   "src/ui/person.js",
   "src/ui/services.ts",
@@ -18916,7 +18916,7 @@
  ],
  "{n} jour\u0005{n} jours": [
   "src/ui/forum.js",
-  "src/ui/previously.js",
+  "src/ui/previously.ts",
   "src/ui/words.js"
  ],
  "{n} jours de séances": [
@@ -18933,7 +18933,7 @@
   "src/ui/words.js"
  ],
  "{n} mois\u0005{n} mois": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "{n} mot dans le carnet\u0005{n} mots dans le carnet": [
   "src/ui/words.js"
@@ -18946,7 +18946,7 @@
   "src/ui/watched.ts"
  ],
  "{n} participant\u0005{n} participants": [
-  "src/ui/pick.js"
+  "src/ui/pick.ts"
  ],
  "{n} personnage incertain\u0005{n} personnages incertains": [
   "src/player/whoView.ts"
@@ -18962,10 +18962,10 @@
   "src/ui/avatar-studio.js"
  ],
  "{n} reprises": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "{n} retirés": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "{n} réponse\u0005{n} réponses": [
   "src/ui/forum.js"
@@ -18983,7 +18983,7 @@
   "src/ui/hover.ts"
  ],
  "{n} semaine\u0005{n} semaines": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "{n} spectateur\u0005{n} spectateurs": [
   "src/ui/forum.js"
@@ -19023,7 +19023,7 @@
   "src/ui/homeCreate.ts"
  ],
  "{n} titres de liste": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "{n} titres et plus": [
   "src/ui/discover.js"
@@ -19053,10 +19053,10 @@
   "src/player/whoView.ts"
  ],
  "{n} vus envoyés": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "{n} vus reçus": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "{n} épisode\u0005{n} épisodes": [
   "src/ui/fiche.js",
@@ -19114,13 +19114,13 @@
   "src/ui/socialSidebar.js"
  ],
  "{r} min": [
-  "src/ui/addonFiche.js"
+  "src/ui/addonFiche.ts"
  ],
  "{saved} / {n} épisodes enregistrés dans « {name} »": [
   "src/ui/deviceSave.ts"
  ],
  "{score} sur 10": [
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "{seeders} seeders": [
   "src/sources/picker.ts"
@@ -19141,16 +19141,16 @@
   "src/ui/admin/pilotage.ts"
  ],
  "{s} a refusé l’accès : reconnecte le compte.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "{s} affiche ce que tu regardes, et le marque vu à la fin.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "{s} ne répond pas pour le moment. Nouvel essai plus tard.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "{s} n’est pas encore activé sur ce serveur.": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "{time} sur {dur}": [
   "src/player/ui.ts"
@@ -19298,7 +19298,7 @@
   "src/ui/retro.js"
  ],
  "« Idées et demandes »": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "« Je suis ton père »…": [
   "src/player/sessionDialog.ts"
@@ -19316,7 +19316,7 @@
   "src/ui/socialSidebar.js"
  ],
  "« Remontée de bugs »": [
-  "src/ui/feedback.js"
+  "src/ui/feedback.ts"
  ],
  "« Service tiers » : panne d’un service extérieur (TMDB, OpenRouter…), pas de notre serveur ; non comptée dans le taux d’erreurs 5xx.": [
   "src/ui/admin/platform.js"
@@ -19346,10 +19346,10 @@
   "src/ui/eveningActions.ts"
  ],
  "« À regarder plus tard » ↔ watchlist": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "« À regarder plus tard » ↔ « Plan to Watch »": [
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "· <strong>En cours</strong>": [
   "src/ui/tv.js"
@@ -19524,7 +19524,7 @@
   "src/ui/tvHub.js"
  ],
  "À plusieurs": [
-  "src/ui/pick.js",
+  "src/ui/pick.ts",
   "src/ui/pickSwipe.js"
  ],
  "À regarder avec le son à fond": [
@@ -19572,7 +19572,7 @@
   "src/data/retro.ts"
  ],
  "Ça fait {duree} : un petit rappel sans spoiler avant {ep} ?": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Ça prend du temps… {v} ({attempt}/{max})": [
   "src/player/sessionPlay.ts"
@@ -19584,7 +19584,7 @@
   "src/data/migration/runner.ts",
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/migrationReport.ts"
  ],
  "Échec de {failed} : {why}.": [
@@ -19706,13 +19706,13 @@
  ],
  "Épisode {episode}": [
   "src/player/panels.ts",
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/shows.js"
  ],
  "Épisodes": [
   "src/player/panels.ts",
   "src/player/ui.ts",
-  "src/ui/addonFiche.js",
+  "src/ui/addonFiche.ts",
   "src/ui/fiche.js"
  ],
  "Épisodes courts": [
@@ -19771,7 +19771,7 @@
   "src/data/adminModel.ts",
   "src/player/messageBubble.ts",
   "src/ui/socialFmt.ts",
-  "src/ui/syncTrakt.js"
+  "src/ui/syncTrakt.ts"
  ],
  "à {pos}": [
   "src/ui/friendNotes.js"
