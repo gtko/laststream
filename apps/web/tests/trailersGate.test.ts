@@ -9,9 +9,9 @@ vi.mock('../src/sources/load', async (importOriginal) => ({
 }));
 vi.mock('../src/ui/catalog.js', () => ({ getDetail: vi.fn(async () => ({ trailer: 'abc', trailerVO: false })) }));
 
-let startPreview: typeof import('../src/ui/preview.js').startPreview;
-let stopPreview: typeof import('../src/ui/preview.js').stopPreview;
-let scheduleDwell: typeof import('../src/ui/preview.js').scheduleDwell;
+let startPreview: typeof import('../src/ui/preview').startPreview;
+let stopPreview: typeof import('../src/ui/preview').stopPreview;
+let scheduleDwell: typeof import('../src/ui/preview').scheduleDwell;
 let heroVideoSetup: typeof import('../src/ui/heroVideo').heroVideoSetup;
 let heroVideoStop: typeof import('../src/ui/heroVideo').heroVideoStop;
 let initTrailersGate: typeof import('../src/ui/trailersGate').initTrailersGate;
@@ -20,7 +20,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class { observe() { /* sans effet */ } disconnect() { /* sans effet */ } };
-  ({ startPreview, stopPreview, scheduleDwell } = await import('../src/ui/preview.js'));
+  ({ startPreview, stopPreview, scheduleDwell } = await import('../src/ui/preview'));
   ({ heroVideoSetup, heroVideoStop } = await import('../src/ui/heroVideo'));
   ({ initTrailersGate } = await import('../src/ui/trailersGate'));
   ({ state } = await import('../src/ui/state.js') as unknown as { state: typeof state });

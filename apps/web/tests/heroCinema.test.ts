@@ -15,7 +15,7 @@ vi.mock('../src/sources/load', async (importOriginal) => ({
 
 let catalog: typeof import('../src/ui/catalog.js');
 let hero: typeof import('../src/ui/hero.js');
-let preview: typeof import('../src/ui/preview.js');
+let preview: typeof import('../src/ui/preview');
 /** Aperçu en cours (sous-ensemble de l'état lu par preview.js). */
 interface Preview { iframe: HTMLIFrameElement; media: HTMLElement; wrap: HTMLElement; btn: HTMLElement; muted: boolean; vo: boolean }
 let state: { inDetail: boolean; preview: Preview | null; byKey: Map<string, unknown> };
@@ -55,7 +55,7 @@ beforeAll(async () => {
   }
   catalog = await import('../src/ui/catalog.js');
   hero = await import('../src/ui/hero.js');
-  preview = await import('../src/ui/preview.js');
+  preview = await import('../src/ui/preview');
   state = (await import('../src/ui/state.js')).state as unknown as typeof state;
 });
 

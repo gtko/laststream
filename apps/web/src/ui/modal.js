@@ -2,8 +2,8 @@
 import { getDetail } from './catalog.js';
 import { modal, modalBody, modalBox, modalClose, toast } from './dom.js';
 import { heroVideoSync } from './heroVideo';
-import { closeHover } from './hover.js';
-import { noCaptions, stopPreview, ytSrc } from './preview.js';
+import { closeHover } from './hover';
+import { noCaptions, stopPreview, ytSrc } from './preview';
 import { guardAmbient, hideTrailerButtons } from './trailerFallback';
 import { state } from './state.js';
 import { esc } from './util';

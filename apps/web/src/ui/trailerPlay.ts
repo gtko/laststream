@@ -6,7 +6,7 @@ import { prefetchSources, type SourceRequest } from '../sources/load';
 import { isPlayerOpen, playBest } from '../player/sessionLoader';
 import { detailEl, modal } from './dom.js';
 import { watchPlayback } from './playback';
-import { postYT } from './preview.js';
+import { postYT } from './preview';
 import { t } from '../i18n';
 
 /** Recherche silencieuse des sources, après l'ouverture de la fiche. */

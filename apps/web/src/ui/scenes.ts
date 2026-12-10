@@ -17,7 +17,7 @@ import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';
 import { laterButtonHTML } from './library';
-import { ytSrc } from './preview.js';
+import { ytSrc } from './preview';
 import { startScenePreview, type PreviewHandle } from './scenePreview';
 import { state as appState } from './state.js';
 import { esc } from './util';

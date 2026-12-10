@@ -7,7 +7,7 @@ import type { AccountList, Metrics } from '../src/data/adminApi';
 import { ACCOUNT_PAGE_LIMIT, ACCOUNT_SCAN_PAGES, fmtInt, fmtMs, scanAccounts } from '../src/data/adminModel';
 import { UserApiError } from '../src/data/userApi';
 import { adminErr } from '../src/ui/admin/common';
-import { overviewHTML } from '../src/ui/admin/pilotage.js';
+import { overviewHTML } from '../src/ui/admin/pilotage';
 import { performanceHTML, tasksHTML } from '../src/ui/admin/platform.js';
 
 interface Call { url: string; method: string }
@@ -82,7 +82,7 @@ describe('vue d’ensemble : balayage des comptes', () => {
     const html = overviewHTML({
       ov: {
         status: 'ready', error: '',
-        value: { total: 250, active24: 50, suspended: 5, scanned: 250, truncated: false, signups7: 4, metrics: null, rooms: 0, reports: 0, maintenance: false },
+        value: { total: 250, active24: 50, suspended: 5, scanned: 250, truncated: false, signups7: 4, rooms: 0, reports: 0, maintenance: false },
       },
     });
     expect(html).toContain(fmtInt(250));

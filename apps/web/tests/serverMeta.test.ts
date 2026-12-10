@@ -134,7 +134,7 @@ beforeAll(async () => {
   const config: any = await import('../src/data/config');
   config.saveSettings({ base: BASE, config: CONFIG });
   ficheModel = await import('../src/ui/ficheModel');
-  ficheSections = await import('../src/ui/ficheSections.js');
+  ficheSections = await import('../src/ui/ficheSections');
   lt = await import('../src/data/lt');
   transport = await import('../src/data/transport');
   series = await import('../src/data/series');

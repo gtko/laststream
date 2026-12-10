@@ -14,7 +14,7 @@ function fakeFrame() {
 
 describe('messages vers le lecteur YouTube : origine explicite', () => {
   it('postYT, whenPlaying et whenEnded ciblent https://www.youtube-nocookie.com', async () => {
-    const { postYT, whenEnded, whenPlaying } = await import('../src/ui/preview.js');
+    const { postYT, whenEnded, whenPlaying } = await import('../src/ui/preview');
     const { iframe, postMessage } = fakeFrame();
     postYT(iframe, 'mute');
     const offEnded = whenEnded(iframe, () => undefined);
@@ -42,7 +42,7 @@ describe('messages entrants du lecteur YouTube : origine vérifiée', () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it('whenPlaying ignore un message d’une autre origine et accepte YT_ORIGIN', async () => {
-    const { whenPlaying } = await import('../src/ui/preview.js');
+    const { whenPlaying } = await import('../src/ui/preview');
     const { iframe } = fakeFrame();
     vi.useFakeTimers();
     const cb = vi.fn();
@@ -57,7 +57,7 @@ describe('messages entrants du lecteur YouTube : origine vérifiée', () => {
   });
 
   it('whenEnded ignore une fin de lecture d’une autre origine et accepte YT_ORIGIN', async () => {
-    const { whenEnded } = await import('../src/ui/preview.js');
+    const { whenEnded } = await import('../src/ui/preview');
     const { iframe } = fakeFrame();
     const cb = vi.fn();
     const off = whenEnded(iframe, cb);

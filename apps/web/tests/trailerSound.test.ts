@@ -1,15 +1,15 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 // dom.js lit le squelette de l'application à l'import : on le pose avant de charger le module.
-let ambientSrc: typeof import('../src/ui/preview.js').ambientSrc;
-let paintSound: typeof import('../src/ui/preview.js').paintSound;
-let setPreviewSound: typeof import('../src/ui/preview.js').setPreviewSound;
-let noCaptions: typeof import('../src/ui/preview.js').noCaptions;
+let ambientSrc: typeof import('../src/ui/preview').ambientSrc;
+let paintSound: typeof import('../src/ui/preview').paintSound;
+let setPreviewSound: typeof import('../src/ui/preview').setPreviewSound;
+let noCaptions: typeof import('../src/ui/preview').noCaptions;
 let ICON: typeof import('../src/ui/icons').ICON;
 beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="toast"></div>'
     + '<div id="modal" hidden><div class="modal"><div id="modal-body"></div><button id="modal-close"></button></div></div>';
-  ({ ambientSrc, noCaptions, paintSound, setPreviewSound } = await import('../src/ui/preview.js'));
+  ({ ambientSrc, noCaptions, paintSound, setPreviewSound } = await import('../src/ui/preview'));
   ({ ICON } = await import('../src/ui/icons'));
 });
 

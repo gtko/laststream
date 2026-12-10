@@ -13,7 +13,7 @@ import { countdown, isFuture } from './dates';
 import { detailEl } from './dom.js';
 import { fetchFull } from './ficheModel';
 import { inProgressRef } from './epFocus';
-import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSections.js';
+import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSections';
 import { topBar } from './fragments.js';
 import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet';
 import { heroVideoSetup, heroVideoStop } from './heroVideo';

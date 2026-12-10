@@ -2,7 +2,7 @@
  * sans doublon excessif, avec « Tout voir » paginé (#/browse/:rowId). */
 import { infiniteList } from './infinite';
 import { applyRestore } from './router.js';
-import { closeHover } from './hover.js';
+import { closeHover } from './hover';
 import { filterAvailable } from './avail';
 import { filterDocsAvailable } from '../data/docsAvail';
 import { isReleasedItem, releasedParams, todayStr } from './dates';

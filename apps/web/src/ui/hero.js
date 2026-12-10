@@ -8,7 +8,7 @@ import { IMG, REDUCE } from './constants.js';
 import { modal } from './dom.js';
 import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments.js';
 import { ICON } from './icons';
-import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
+import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { metaHTML, ratingList, summaryChip } from './ratings';
 import { summarize } from '../data/ratingSummary';
 import { vibe } from '../data/lt';

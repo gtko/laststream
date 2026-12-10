@@ -4,8 +4,8 @@
 import { isFull, onChange } from '../player/playerState';
 import { resumeHero } from './hero.js';
 import { heroVideoSync } from './heroVideo';
-import { closeHover } from './hover.js';
-import { cancelDwell, stopPreview } from './preview.js';
+import { closeHover } from './hover';
+import { cancelDwell, stopPreview } from './preview';
 
 export function initTrailersGate() {
   return onChange(() => {

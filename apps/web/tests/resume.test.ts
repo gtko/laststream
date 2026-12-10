@@ -104,7 +104,7 @@ beforeAll(async () => {
   document.getElementById('detail')!.innerHTML = '<ul id="f-eplist"></ul>';
   // Les modules touchent au DOM à l’import : on les charge après avoir posé la page.
   ({ userStore } = await import('../src/data/userStore'));
-  ({ loadSeason: detailSeason } = await import('../src/ui/ficheSections.js'));
+  ({ loadSeason: detailSeason } = await import('../src/ui/ficheSections'));
   ({ refreshWatchedUI: refreshWatched } = await import('../src/ui/watched.js'));
   ({ continueCardHTML } = await import('../src/ui/continue'));
   ({ posterCard } = await import('../src/ui/tiles.js'));

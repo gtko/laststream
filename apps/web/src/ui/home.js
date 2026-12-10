@@ -25,7 +25,7 @@ import { brand, row, section } from './fragments.js';
 import { ICON } from './icons';
 import { renderLater, renderLibrary } from './library';
 import { keepRowState } from './rows';
-import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
+import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { creditsLinkHTML } from './credits';
 import { renderFeatured, renderHomeCollections } from './collections.js';
 import { renderServices } from './services';

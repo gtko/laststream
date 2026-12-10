@@ -69,11 +69,6 @@
       "count": 3
     }
   },
-  "src/ui/ficheSections.js": {
-    "laststream/no-html-sink": {
-      "count": 5
-    }
-  },
   "src/ui/foyer-join.js": {
     "laststream/no-html-sink": {
       "count": 1
@@ -117,11 +112,6 @@
   "src/ui/household.js": {
     "laststream/no-html-sink": {
       "count": 3
-    }
-  },
-  "src/ui/hover.js": {
-    "laststream/no-html-sink": {
-      "count": 5
     }
   },
   "src/ui/hubs.js": {
@@ -175,11 +165,6 @@
     }
   },
   "src/ui/player.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
-  "src/ui/preview.js": {
     "laststream/no-html-sink": {
       "count": 2
     }

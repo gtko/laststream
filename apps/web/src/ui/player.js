@@ -4,7 +4,7 @@ import { tvHlsUrl } from '../data/lt';
 import { toast } from './dom.js';
 import { getBoxReach } from '../data/tvBox';
 import { LI } from '../player/icons';
-import { stopPreview } from './preview.js';
+import { stopPreview } from './preview';
 import { exitExternalFullscreen, externalControls, externalKind, externalSample, startExternal, stopExternal } from './tvExternal';
 import { bannerEl, ensureEpg, epgKey, fmtHM, getFavs, logoHTML, nowNext, perrEl, playableChannels, playerEl, setChannelDown, statusEl, toggleFav, tv, videoEl } from './tv.js';
 import { focusTracks, mountChannelsPanel, renderTracksPanel, tracksKey } from './tvPanels.js';

@@ -93,7 +93,7 @@ beforeAll(async () => {
   reloadSettings();
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => hiddenTab });
   adm = await import('../src/ui/admin.js');
-  await import('../src/ui/admin/pilotage.js');
+  await import('../src/ui/admin/pilotage');
   shell = await import('../src/ui/admin/shell');
   sections = await import('../src/ui/admin/sections');
   ({ auth } = await import('../src/data/auth'));

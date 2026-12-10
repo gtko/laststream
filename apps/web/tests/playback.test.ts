@@ -3,12 +3,12 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 // dom.js lit le squelette de l'application à l'import : on le pose avant de charger les modules.
 let textFade: typeof import('../src/ui/playback').textFade;
 let watchPlayback: typeof import('../src/ui/playback').watchPlayback;
-let ambientSrc: typeof import('../src/ui/preview.js').ambientSrc;
+let ambientSrc: typeof import('../src/ui/preview').ambientSrc;
 beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="toast"></div>'
     + '<div id="modal" hidden><div class="modal"><div id="modal-body"></div><button id="modal-close"></button></div></div>';
   ({ textFade, watchPlayback } = await import('../src/ui/playback'));
-  ({ ambientSrc } = await import('../src/ui/preview.js'));
+  ({ ambientSrc } = await import('../src/ui/preview'));
 });
 
 /** Iframe factice : seul `contentWindow.postMessage` sert ici. */
