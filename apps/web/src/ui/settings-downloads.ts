@@ -9,7 +9,7 @@ import { isShellEnvironment } from '../player/shell';
 import { DL_ICON, openSheet } from './downloadBtn.js';
 import { detailEl, toast } from './dom.js';
 import { card, fieldRow, rowHTML, switchRow } from './settings-ui.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 const QUALITIES = [['', tr('Recommandée')], ['2160p', '4K'], ['1440p', '2K'], ['1080p', '1080p'], ['720p', '720p'], ['480p', '480p']];

@@ -16,7 +16,7 @@ import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Délai de l'appui long au doigt avant de soulever une carte. */

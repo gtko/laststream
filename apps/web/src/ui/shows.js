@@ -22,7 +22,7 @@ import { go } from './router.js';
 import { state } from './state.js';
 import { fallbackHTML } from './typo';
 import { ensureEpg, epgKey, favSnaps, getFavs, logoOf, normChannel, snapChannel, tv } from './tv.js';
-import { esc, fmtMin } from './util.js';
+import { esc, fmtMin } from './util';
 import { t as tr, intlLocale } from '../i18n';
 
 const shortDate = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long' });

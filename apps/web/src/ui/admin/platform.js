@@ -7,8 +7,8 @@ import { UserApiError } from '../../data/userApi';
 import '../../styles/admin-platform.css';
 import { lineChart, simpleBar, stackedBar } from '../admin-charts';
 import { confirmDialog } from '../admin-dialog.js';
-import { esc } from '../util.js';
-import { admCard, adminErr, attempt, badge, empty, kpi, loaded, sectionHead, table } from './common.js';
+import { esc } from '../util';
+import { admCard, adminErr, attempt, badge, empty, kpi, loaded, sectionHead, table } from './common';
 import { loadInto } from './view-state';
 import { t as tr, intlLocale } from '../../i18n';
 

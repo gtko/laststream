@@ -83,7 +83,7 @@ import { installPreloadReload } from './ui/preloadReload';
 import { initBackdrop } from './player/backdrop';
 import { initTrailersGate } from './ui/trailersGate';
 import { stripReloadParam } from './data/uiUpdate';
-import { initAnnouncementBanner } from './ui/announcement-banner.js';
+import { initAnnouncementBanner } from './ui/announcement-banner';
 import { isDemo, setDemoFlags, startDemo } from './data/demo';
 
 const app = appNode as HTMLElement; // #app et #detail : toujours présents dans index.html

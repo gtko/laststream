@@ -8,7 +8,7 @@ import { initialsOf } from '../party/lobbyModel';
 import { avatarAttrs } from './avatar-art.js';
 import { toast } from './dom.js';
 import { avatarHTML, nameOf, SEEN_LABEL } from './socialFmt.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t, intlLocale } from '../i18n';
 
 /** Amis déjà invités dans le salon affiché (pid). */

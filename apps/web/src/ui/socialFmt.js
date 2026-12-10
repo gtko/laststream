@@ -4,7 +4,7 @@
 import { safeTmdbImage } from './safeImg';
 import { UserApiError } from '../data/userApi';
 import { avatarAttrs } from './avatar-art.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 export const STATUS_OPTIONS = [['online', t('En ligne')], ['away', t('Absent')], ['dnd', t('Ne pas déranger')], ['invisible', t('Invisible')]];

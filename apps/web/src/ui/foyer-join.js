@@ -7,7 +7,7 @@ import { adoptSession } from '../data/auth';
 import { checkHouseholdInvite, householdErrorCode, redeemHouseholdInvite } from '../data/householdApi';
 import { safeImageUrl } from '../data/imageUrl';
 import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 /** Couleur de repli des avatars (le contrat ne transmet pas la couleur du profil). */

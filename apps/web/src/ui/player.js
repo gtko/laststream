@@ -8,12 +8,12 @@ import { stopPreview } from './preview.js';
 import { exitExternalFullscreen, externalControls, externalKind, externalSample, startExternal, stopExternal } from './tvExternal.js';
 import { bannerEl, ensureEpg, epgKey, fmtHM, getFavs, logoHTML, nowNext, perrEl, playableChannels, playerEl, setChannelDown, statusEl, toggleFav, tv, videoEl } from './tv.js';
 import { focusTracks, mountChannelsPanel, renderTracksPanel, tracksKey } from './tvPanels.js';
-import { pillView, reasonOfExternal, reasonOfHls, reduceTvStatus, renderTvStatus, statusView } from './tvStatus.js';
+import { pillView, reasonOfExternal, reasonOfHls, reduceTvStatus, renderTvStatus, statusView } from './tvStatus';
 import {
   IdleUi, UI_IDLE_MS, hlsAudioOptions, hlsLevelOptions, hlsSubtitleOptions, hlsTech, htmlAudioList, htmlAudioOptions,
   htmlTextList, htmlTextOptions, infoModel, liveBadge, tvKeyAction,
 } from './tvControls.js';
-import { esc, store } from './util.js';
+import { esc, store } from './util';
 import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';
 

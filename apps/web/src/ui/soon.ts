@@ -4,7 +4,7 @@ import { userStore } from '../data/userStore';
 import { playableSoon } from '../player/episodes';
 import { dayDiff, fmtShort, todayStr } from './dates';
 import { ICON } from './icons';
-import { esc } from './util.js';
+import { esc } from './util';
 import './epStill'; // repli des vignettes cassées (voir epStill.js)
 import { t as tr, intlLocale } from '../i18n';
 

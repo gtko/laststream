@@ -1,7 +1,7 @@
 /* Bannière des annonces publiques dans l'application (jamais sur #/admin). Au démarrage, GET /announcements est appelé sans bloquer
  * le rendu ; une erreur réseau n'affiche rien. La première annonce non fermée s'affiche en haut ; sa fermeture est mémorisée
  * (localStorage, 50 identifiants au plus). Le texte est toujours inséré tel quel (textContent), jamais interprété comme HTML. */
-import { fetchPublicAnnouncements } from '../data/announcements';
+import { fetchPublicAnnouncements, type PublicAnnouncement } from '../data/announcements';
 import '../styles/announcement-banner.css';
 import { t } from '../i18n';
 
@@ -10,30 +10,30 @@ const MAX_DISMISSED = 50;
 const ADMIN_ROUTE = /^#\/admin(?:[/?]|$)/;
 
 /** Identifiants d'annonces déjà fermées, les plus récents en fin de liste ; liste vide si le stockage est indisponible. */
-export function readDismissed(storage = globalThis.localStorage) {
+export function readDismissed(storage: Storage | null = globalThis.localStorage): string[] {
   try {
     const raw = storage ? storage.getItem(DISMISSED_KEY) : null;
-    const list = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list.filter((x) => typeof x === 'string').slice(-MAX_DISMISSED) : [];
+    const list: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string').slice(-MAX_DISMISSED) : [];
   } catch (_) {
     return [];
   }
 }
 
 /** Mémorise la fermeture d'une annonce (les 50 plus récentes gardées). Un stockage indisponible ne bloque rien. */
-export function rememberDismissed(id, storage = globalThis.localStorage) {
+export function rememberDismissed(id: string, storage: Storage | null = globalThis.localStorage): void {
   try {
     const next = [...readDismissed(storage).filter((x) => x !== id), id].slice(-MAX_DISMISSED);
-    storage.setItem(DISMISSED_KEY, JSON.stringify(next));
+    (storage as Storage).setItem(DISMISSED_KEY, JSON.stringify(next));
   } catch (_) {
     /* stockage indisponible : la fermeture vaut pour cette visite seulement */
   }
 }
 
 /** Première annonce valide qui n'est pas encore fermée, dans l'ordre reçu du serveur. */
-export function pickAnnouncement(list, dismissed) {
+export function pickAnnouncement(list: unknown, dismissed: string[]): PublicAnnouncement | null {
   const closed = new Set(dismissed);
-  const items = Array.isArray(list) ? list : [];
+  const items: PublicAnnouncement[] = Array.isArray(list) ? list : [];
   return items.find((a) => a && typeof a.id === 'string' && !closed.has(a.id)) || null;
 }
 
@@ -41,9 +41,9 @@ export function pickAnnouncement(list, dismissed) {
 const isAdminRoute = (hash = location.hash) => ADMIN_ROUTE.test(hash);
 
 /** Hauteur de la bannière, écrite dans --ann-h sur :root : la barre du haut et la navigation s'en décalent (0 sans bannière). */
-const setBannerHeight = (doc, px) => { doc.documentElement.style.setProperty('--ann-h', px + 'px'); };
+const setBannerHeight = (doc: Document, px: number): void => { doc.documentElement.style.setProperty('--ann-h', px + 'px'); };
 
-function bannerEl(a, onClose) {
+function bannerEl(a: PublicAnnouncement, onClose: () => void): HTMLElement {
   const warning = a.level === 'warning';
   const root = document.createElement('section');
   root.className = 'ann-banner is-' + (warning ? 'warning' : 'info');
@@ -75,11 +75,13 @@ function bannerEl(a, onClose) {
  * Charge les annonces publiques et affiche la première non fermée. `deps` permet de substituer le chargement, le stockage
  * et le document en test. À appeler sans attendre le résultat : la promesse ne rejette jamais.
  */
-export async function initAnnouncementBanner(deps = {}) {
+interface BannerDeps { load?: () => Promise<unknown>; storage?: Storage | null; document?: Document }
+
+export async function initAnnouncementBanner(deps: BannerDeps = {}): Promise<HTMLElement | null> {
   const load = deps.load || fetchPublicAnnouncements;
   const storage = deps.storage === undefined ? globalThis.localStorage : deps.storage;
   const doc = deps.document || document;
-  let list;
+  let list: unknown;
   try {
     list = await load();
   } catch (_) {
@@ -87,7 +89,7 @@ export async function initAnnouncementBanner(deps = {}) {
   }
   if (!Array.isArray(list) || !list.length) return null;
 
-  let el = null;
+  let el: HTMLElement | null = null;
   // La hauteur suit la bannière (texte qui se replie, rotation) ; elle revient à 0 quand la bannière disparaît.
   const ro = typeof globalThis.ResizeObserver === 'function'
     ? new globalThis.ResizeObserver(() => { if (el) setBannerHeight(doc, el.offsetHeight); })
@@ -101,10 +103,11 @@ export async function initAnnouncementBanner(deps = {}) {
     if (isAdminRoute()) return;
     const next = pickAnnouncement(list, readDismissed(storage));
     if (!next) return;
-    el = bannerEl(next, () => { rememberDismissed(next.id, storage); place(); });
-    doc.body.prepend(el);
-    setBannerHeight(doc, el.offsetHeight);
-    if (ro) ro.observe(el);
+    const banner = bannerEl(next, () => { rememberDismissed(next.id, storage); place(); });
+    el = banner;
+    doc.body.prepend(banner);
+    setBannerHeight(doc, banner.offsetHeight);
+    if (ro) ro.observe(banner);
   };
   const onHash = () => {
     if (isAdminRoute()) remove();
@@ -118,4 +121,4 @@ export async function initAnnouncementBanner(deps = {}) {
   return el;
 }
 
-let teardown = null;
+let teardown: (() => void) | null = null;

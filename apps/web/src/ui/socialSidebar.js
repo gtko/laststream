@@ -20,7 +20,7 @@ import { inviteToParty, openConversation as openConvHook, openProfileEditor, ren
 import { SI } from './socialIcons';
 import { openStatusEditor } from './socialStatusEditor.js';
 import { paintSocialBadges, socialAvailable } from './socialButton';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 export { clock, episodeCode, livePos, socialErrorMessage, watchLine };

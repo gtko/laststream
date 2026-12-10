@@ -8,7 +8,7 @@ import { getRegion } from '../data/prefs';
 import { EMPTY_DETAIL, GENRE_FR, IMG } from './constants.js';
 import { fetchProviders } from './providers.js';
 import { state } from './state.js';
-import { fmtMin, fmtNum } from './util.js';
+import { fmtMin, fmtNum } from './util';
 import { t as tr, intlLocale } from '../i18n';
 
 export const detailPromises = new Map();

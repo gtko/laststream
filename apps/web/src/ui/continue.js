@@ -10,7 +10,7 @@ import { progressResume } from './resume';
 import { isSoonPlayable, playableBadge } from './soon';
 import { playDirect } from './sources-ui.js';
 import { moreButtonHTML, removeButtonHTML } from './tileActions';
-import { esc, fmtMin } from './util.js';
+import { esc, fmtMin } from './util';
 import { t as tr } from '../i18n';
 
 const placeholder = (t) => !t || /^\s*(é|e)pisode\s*\d+\s*$/i.test(t);

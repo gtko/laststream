@@ -139,7 +139,7 @@ beforeAll(async () => {
   transport = await import('../src/data/transport');
   series = await import('../src/data/series');
   stateMod = await import('../src/ui/state.js');
-  util = await import('../src/ui/util.js');
+  util = await import('../src/ui/util');
 });
 
 beforeEach(() => {

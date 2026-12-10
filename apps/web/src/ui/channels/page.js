@@ -24,7 +24,7 @@ import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';
 import { goBack } from '../router.js';
 import { state } from '../state.js';
-import { esc } from '../util.js';
+import { esc } from '../util';
 
 /** Nettoyage de la page affichée (lecteurs, écouteurs) : appelé en la quittant. */
 let cleanup = null;

@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { stopInfinite } from './infinite.js';
+import { stopInfinite } from './infinite';
 import { followBtn } from './follows';
 import { ficheRateHTML } from './rate.js';
 import { userStore } from '../data/userStore';
@@ -15,8 +15,8 @@ import { fetchFull } from './ficheModel.js';
 import { inProgressRef } from './epFocus';
 import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSections.js';
 import { topBar } from './fragments.js';
-import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet.js';
-import { heroVideoSetup, heroVideoStop } from './heroVideo.js';
+import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet';
+import { heroVideoSetup, heroVideoStop } from './heroVideo';
 import { ICON } from './icons';
 import { laterButtonHTML } from './library.js';
 import { ficheDownloadHTML, hydrateDownloads, seasonDownloadHTML } from './downloadBtn.js';
@@ -27,7 +27,7 @@ import { applyRestore } from './router.js';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
 import { tv } from './tv.js';
-import { esc, fmtDate, fmtMin, store } from './util.js';
+import { esc, fmtDate, fmtMin, store } from './util';
 import { t as tr, tn, intlLocale } from '../i18n';
 
 let ficheIO = null;

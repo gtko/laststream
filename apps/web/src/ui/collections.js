@@ -13,11 +13,11 @@ import { REDUCE, STILL } from './constants.js';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { svcError, topBar } from './fragments.js';
-import { infiniteList } from './infinite.js';
+import { infiniteList } from './infinite';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
 import { palette } from './typo';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 
 const GIF_DELAY_MS = 150;

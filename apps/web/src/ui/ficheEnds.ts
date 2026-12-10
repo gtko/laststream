@@ -8,7 +8,7 @@ import { userStore } from '../data/userStore';
 import { clockAt, endsAt, seriesPlan } from '../data/endTime';
 import { detailEl } from './dom.js';
 import { state } from './state.js';
-import { fmtMin } from './util.js';
+import { fmtMin } from './util';
 import { t as tr, tn } from '../i18n';
 
 const EVERY_MS = 30_000;

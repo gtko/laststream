@@ -9,8 +9,8 @@ import {
 } from '../../data/adminModel';
 import { lineChart, sparkline } from '../admin-charts';
 import { confirmDialog } from '../admin-dialog.js';
-import { esc } from '../util.js';
-import { admCard, adminErr, attempt, empty, loaded, sectionHead } from './common.js';
+import { esc } from '../util';
+import { admCard, adminErr, attempt, empty, loaded, sectionHead } from './common';
 import { t as tx, intlLocale } from '../../i18n';
 
 const TODO_PREVIEW = 4;

@@ -476,7 +476,7 @@
   "src/ui/profile-editor.js"
  ],
  "Accès au dossier « {name} » refusé : le navigateur enregistre le fichier dans son dossier de téléchargements.": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "Accès créé": [
   "src/ui/foyer-join.js"
@@ -511,7 +511,7 @@
  ],
  "Actif": [
   "src/ui/admin/account-drawer.js",
-  "src/ui/admin/common.js",
+  "src/ui/admin/common.ts",
   "src/ui/admin/users.js"
  ],
  "Actifs": [
@@ -533,7 +533,7 @@
  ],
  "Action annulée.": [
   "src/ui/admin-palette.js",
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Action effectuée.": [
   "src/ui/admin-palette.js"
@@ -722,7 +722,7 @@
   "src/ui/topnav.js"
  ],
  "Administration des caches indisponible sur ce serveur (mode Node).": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Administration · Laststream": [
   "src/ui/admin.js"
@@ -1143,7 +1143,7 @@
  ],
  "Annonce": [
   "src/ui/admin/system.js",
-  "src/ui/announcement-banner.js"
+  "src/ui/announcement-banner.ts"
  ],
  "Annonce activée": [
   "src/ui/admin/system.js"
@@ -1414,7 +1414,7 @@
  ],
  "Attention": [
   "src/ui/admin/system.js",
-  "src/ui/announcement-banner.js"
+  "src/ui/announcement-banner.ts"
  ],
  "Au cinéma": [
   "src/data/calendar.ts",
@@ -2159,7 +2159,7 @@
   "src/ui/hover.js"
  ],
  "Bande-annonce en arrière-plan, sans son": [
-  "src/ui/heroVideo.js"
+  "src/ui/heroVideo.ts"
  ],
  "Bande-annonce indisponible": [
   "src/ui/fragments.js",
@@ -2399,7 +2399,7 @@
   "src/ui/admin/platform.js"
  ],
  "Cache inconnu.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Cache uniquement ⚡": [
   "src/sources/picker.ts"
@@ -2780,7 +2780,7 @@
   "src/data/serverTest.ts"
  ],
  "Ce signalement est déjà traité.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Ce soir": [
   "src/data/calendar.ts",
@@ -3202,7 +3202,7 @@
   "src/player/whoView.ts",
   "src/remote/phoneBrowse.ts",
   "src/ui/admin/account-drawer.js",
-  "src/ui/admin/common.js",
+  "src/ui/admin/common.ts",
   "src/ui/calendarPage.js",
   "src/ui/ensembleSide.js",
   "src/ui/eveningsPane.js",
@@ -3222,7 +3222,7 @@
   "src/ui/socialChat.js"
  ],
  "Charger plus": [
-  "src/ui/infinite.js",
+  "src/ui/infinite.ts",
   "src/ui/parties.js",
   "src/ui/searchPaging.ts"
  ],
@@ -3257,11 +3257,11 @@
   "src/data/migration/stremio.ts"
  ],
  "Chaîne de ta box : disponible sur le réseau de la box": [
-  "src/ui/tvStatus.js"
+  "src/ui/tvStatus.ts"
  ],
  "Chaîne indisponible": [
   "index.html",
-  "src/ui/tvStatus.js"
+  "src/ui/tvStatus.ts"
  ],
  "Chaîne introuvable. Vérifie le lien ou le pseudo.": [
   "src/ui/channels/page.js"
@@ -4128,7 +4128,7 @@
   "src/ui/migration.js"
  ],
  "Connexion à la chaîne…": [
-  "src/ui/tvStatus.js"
+  "src/ui/tvStatus.ts"
  ],
  "Connexion à l’hôte impossible (réseau bloqué ?).": [
   "src/party/join.ts"
@@ -5392,7 +5392,7 @@
   "src/ui/feedback.js"
  ],
  "Déverrouille d’abord ton profil (code PIN).": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Déverrouille ton profil avec ton code PIN, puis réessaie.": [
   "src/ui/household.js"
@@ -5568,7 +5568,7 @@
   "src/ui/shows.js",
   "src/ui/tv.js",
   "src/ui/tvHub.js",
-  "src/ui/tvStatus.js"
+  "src/ui/tvStatus.ts"
  ],
  "En direct chez tes amis<em>{length}</em>": [
   "src/ui/parties.js"
@@ -5711,10 +5711,10 @@
   "src/data/pick.ts"
  ],
  "Enregistrement dans « {name} » · {label}": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "Enregistrement de {n}{v} dans « {name} »": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "Enregistrement impossible : modification annulée": [
   "src/ui/follows.ts",
@@ -5755,7 +5755,7 @@
   "src/ui/tv.js"
  ],
  "Enregistré dans « {name} » : {name2}": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "Enregistré tout seul : pas besoin de bouton « Enregistrer ».": [
   "src/ui/settings.js"
@@ -5897,7 +5897,7 @@
  ],
  "Erreur ({code}).": [
   "src/data/socialText.ts",
-  "src/ui/admin/common.js",
+  "src/ui/admin/common.ts",
   "src/ui/auth-ui.js",
   "src/ui/reset-ui.js",
   "src/ui/socialFmt.js"
@@ -5909,7 +5909,7 @@
   "src/ui/downloads.js"
  ],
  "Erreur de lecture": [
-  "src/ui/tvStatus.js"
+  "src/ui/tvStatus.ts"
  ],
  "Erreur de lecture ({msg})": [
   "src/player/sessionUi.ts"
@@ -6230,7 +6230,7 @@
   "src/ui/admin/system.js"
  ],
  "Fermer l’annonce": [
-  "src/ui/announcement-banner.js"
+  "src/ui/announcement-banner.ts"
  ],
  "Feuilleton": [
   "src/data/homeFilters.ts",
@@ -6326,7 +6326,7 @@
   "src/ui/sharedList.js",
   "src/ui/socialProfile.js",
   "src/ui/tiles.js",
-  "src/ui/util.js"
+  "src/ui/util.ts"
  ],
  "Film ancien": [
   "src/player/picture.ts",
@@ -6469,7 +6469,7 @@
   "src/player/markbar.ts"
  ],
  "Fin de la liste": [
-  "src/ui/infinite.js"
+  "src/ui/infinite.ts"
  ],
  "Fin de la scène": [
   "src/ui/scenes.ts"
@@ -6522,13 +6522,13 @@
   "src/data/avatars.ts"
  ],
  "Flux refusé (accès ou CORS)": [
-  "src/ui/tvStatus.js"
+  "src/ui/tvStatus.ts"
  ],
  "Fonction absente du serveur Laststream": [
   "src/data/migration/runner.ts"
  ],
  "Fonction indisponible sur ce serveur.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Fond": [
   "src/player/panels.ts",
@@ -6550,7 +6550,7 @@
   "src/player/engine.ts"
  ],
  "Format non pris en charge": [
-  "src/ui/tvStatus.js"
+  "src/ui/tvStatus.ts"
  ],
  "Format peu courant sur Chromecast : l’image ou le son peuvent manquer.": [
   "src/player/castLogic.ts"
@@ -7340,7 +7340,7 @@
   "src/player/sessionActions.ts"
  ],
  "Indisponible depuis un profil enfant.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Indisponible ici": [
   "src/ui/settings-media.js"
@@ -7369,7 +7369,7 @@
  ],
  "Information": [
   "src/ui/admin/system.js",
-  "src/ui/announcement-banner.js"
+  "src/ui/announcement-banner.ts"
  ],
  "Infos": [
   "src/player/panels.ts",
@@ -7467,7 +7467,7 @@
   "src/data/migration/resolve.ts"
  ],
  "Introuvable.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Intégré": [
   "src/player/external.ts"
@@ -8364,7 +8364,7 @@
   "src/ui/settings-media.js"
  ],
  "Le navigateur a bloqué l’ouverture du téléchargement.": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "Le navigateur a refusé le stockage persistant": [
   "src/ui/downloads.js",
@@ -8423,7 +8423,7 @@
   "src/ui/tvHub.js"
  ],
  "Le propriétaire ne peut être ni suspendu ni supprimé.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Le pseudo fait de 2 à 20 caractères : lettres, chiffres, espace, _ ou -.": [
   "src/ui/socialProfileModel.js"
@@ -9434,7 +9434,7 @@
   "src/data/demo.ts"
  ],
  "L’API TV n’est pas encore branchée sur ce serveur.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "L’IA ne répond pas pour l’instant. Réessaie dans un moment.": [
   "src/player/whoView.ts"
@@ -9501,7 +9501,7 @@
   "src/sources/webCompat.ts"
  ],
  "L’hébergeur de ce fichier interdit l’écriture directe dans ton dossier : il passe par les téléchargements du navigateur.": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "L’hébergeur de ce fichier refuse la lecture du son par le navigateur (CORS) : la vidéo se lira sans son": [
   "src/sources/picker.ts"
@@ -10380,7 +10380,7 @@
  "Mot de passe incorrect.": [
   "src/data/adminApi.ts",
   "src/ui/account-delete.js",
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Mot de passe modifié. Tu peux te connecter avec le nouveau.": [
   "src/ui/reset-ui.js"
@@ -11082,7 +11082,7 @@
   "src/ui/addonConfig.js"
  ],
  "Pagination": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Paiement annulé : rien n’a été prélevé.": [
   "src/ui/subscribe-ui.js"
@@ -11857,7 +11857,7 @@
   "src/ui/settings-media.js"
  ],
  "Pour une saison entière, choisis d’abord un dossier dans Téléchargements, ou télécharge les épisodes un par un.": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "Pourquoi ce moteur": [
   "src/player/sessionActions.ts"
@@ -11925,7 +11925,7 @@
   "src/ui/settings-media.js"
  ],
  "Problème réseau": [
-  "src/ui/tvStatus.js"
+  "src/ui/tvStatus.ts"
  ],
  "Prochain non vu": [
   "src/player/panels.ts"
@@ -11985,7 +11985,7 @@
   "src/ui/settings.js"
  ],
  "Profil actif invalide : change de profil.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Profil adulte": [
   "src/ui/auth-ui.js"
@@ -13388,7 +13388,7 @@
   "src/ui/settings-langrules.ts"
  ],
  "Ré-authentification nécessaire.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Réaction de {name} à {clock} : {body}": [
   "src/player/notesView.ts"
@@ -13555,7 +13555,7 @@
   "src/ui/search.js"
  ],
  "Réessaie dans {retryAfterSec} s.": [
-  "src/ui/admin/common.js",
+  "src/ui/admin/common.ts",
   "src/ui/reset-ui.js"
  ],
  "Réessaie dans {v}.": [
@@ -13566,7 +13566,7 @@
   "src/player/sessionFailover.ts",
   "src/ui/addonCatalogPage.js",
   "src/ui/admin/account-drawer.js",
-  "src/ui/admin/common.js",
+  "src/ui/admin/common.ts",
   "src/ui/channels/moreVideos.ts",
   "src/ui/downloadBtn.js",
   "src/ui/downloads.js",
@@ -13579,7 +13579,7 @@
   "src/ui/friendNotes.js",
   "src/ui/home.js",
   "src/ui/household.js",
-  "src/ui/infinite.js",
+  "src/ui/infinite.ts",
   "src/ui/invites.js",
   "src/ui/model-combobox.js",
   "src/ui/parties.js",
@@ -13741,7 +13741,7 @@
   "src/ui/invites.js"
  ],
  "Réservé au propriétaire du serveur.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Réservé aux abonnés": [
   "src/ui/forum.js"
@@ -14309,7 +14309,7 @@
   "src/ui/socialFmt.js"
  ],
  "Serveur injoignable.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Serveur injoignable. Vérifie que lastAddon tourne sur ton PC, que le téléphone est sur le même Wi-Fi et que le pare-feu autorise le port de lastAddon.": [
   "src/data/serverTest.ts"
@@ -14353,7 +14353,7 @@
   "src/ui/settings.js"
  ],
  "Session expirée : reconnecte-toi.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Session révoquée.": [
   "src/ui/admin/account-drawer.js"
@@ -14543,7 +14543,7 @@
   "src/ui/household.js"
  ],
  "Son seul — pas d'image": [
-  "src/ui/tvStatus.js"
+  "src/ui/tvStatus.ts"
  ],
  "Son {codec} non pris en charge par le navigateur": [
   "src/player/webaudio/policy.ts"
@@ -14864,7 +14864,7 @@
   "src/data/prefs.ts"
  ],
  "Suivant →": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Suivi": [
   "src/ui/follows.ts",
@@ -15055,7 +15055,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Suspendu": [
-  "src/ui/admin/common.js",
+  "src/ui/admin/common.ts",
   "src/ui/admin/users.js"
  ],
  "Suspendu le": [
@@ -15189,7 +15189,7 @@
   "src/ui/sharedList.js",
   "src/ui/socialProfile.js",
   "src/ui/tiles.js",
-  "src/ui/util.js"
+  "src/ui/util.ts"
  ],
  "Série arrêtée.": [
   "src/ui/eveningActions.ts"
@@ -15860,7 +15860,7 @@
   "src/ui/referral-join.js"
  ],
  "Ton compte n’a aucune clé enregistrée.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Ton compte, ton profil actif et les données gardées dans ce navigateur.": [
   "src/ui/settings.js"
@@ -15912,7 +15912,7 @@
   "src/downloads/service.ts"
  ],
  "Ton navigateur ne peut pas enregistrer une saison d’un coup : télécharge les épisodes un par un.": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "Ton prix, dès {base}": [
   "src/ui/subscribe-ui.js"
@@ -16258,7 +16258,7 @@
   "src/ui/homeEdit.ts"
  ],
  "Trop de requêtes.": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Trop de réactions : réessaie dans une minute": [
   "src/player/sessionSocial.ts"
@@ -16569,7 +16569,7 @@
   "src/downloads/webMessages.ts"
  ],
  "Téléchargement confié au navigateur · {label}": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "Téléchargement en cours": [
   "src/ui/downloads.js"
@@ -16617,7 +16617,7 @@
  "Télécharger": [
   "src/downloads/viewModel.ts",
   "src/ui/ctxmenu.js",
-  "src/ui/deviceSave.js",
+  "src/ui/deviceSave.ts",
   "src/ui/downloadBtn.js",
   "src/ui/migration.js"
  ],
@@ -16844,7 +16844,7 @@
  ],
  "Une erreur est survenue.": [
   "src/data/socialText.ts",
-  "src/ui/admin/common.js",
+  "src/ui/admin/common.ts",
   "src/ui/auth-ui.js",
   "src/ui/referral-join.js",
   "src/ui/reset-ui.js",
@@ -17340,7 +17340,7 @@
   "src/ui/forum.js"
  ],
  "Watch parties indisponibles sur ce serveur (mode Node).": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "Watch party": [
   "src/player/ui.ts",
@@ -18929,7 +18929,7 @@
   "src/ui/forum.js"
  ],
  "{n} min": [
-  "src/ui/util.js",
+  "src/ui/util.ts",
   "src/ui/words.js"
  ],
  "{n} mois\u0005{n} mois": [
@@ -19117,7 +19117,7 @@
   "src/ui/addonFiche.js"
  ],
  "{saved} / {n} épisodes enregistrés dans « {name} »": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "{score} sur 10": [
   "src/ui/ficheScore.js"
@@ -19243,7 +19243,7 @@
  ],
  "{v} Mo": [
   "src/data/sources.ts",
-  "src/ui/deviceSave.js",
+  "src/ui/deviceSave.ts",
   "src/ui/guestplayer.js"
  ],
  "{v} estimée": [
@@ -19463,13 +19463,13 @@
   "src/ui/admin/account-drawer.js"
  ],
  "· {blocked} refusés par leur hébergeur (à télécharger un par un)": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "· {common} déjà dans ta bibliothèque": [
   "src/ui/friendLibrary.js"
  ],
  "· {failed} en échec": [
-  "src/ui/deviceSave.js"
+  "src/ui/deviceSave.ts"
  ],
  "· {items} en cours": [
   "src/ui/downloadBtn.js"
@@ -19813,7 +19813,7 @@
   "src/ui/shows.js"
  ],
  "épisode": [
-  "src/ui/deviceSave.js",
+  "src/ui/deviceSave.ts",
   "src/ui/downloadBtn.js"
  ],
  "épisode au-delà de la limite de 50": [
@@ -19832,7 +19832,7 @@
   "src/data/watchedHistory.ts"
  ],
  "épisodes": [
-  "src/ui/deviceSave.js",
+  "src/ui/deviceSave.ts",
   "src/ui/downloadBtn.js",
   "src/ui/retro.js"
  ],
@@ -19870,7 +19870,7 @@
   "src/ui/settings-media.js"
  ],
  "← Précédent": [
-  "src/ui/admin/common.js"
+  "src/ui/admin/common.ts"
  ],
  "← Saison {v}": [
   "src/player/panels.ts"

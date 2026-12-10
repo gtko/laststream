@@ -2,7 +2,7 @@
  * HTML seulement : les actions (copier, télécharger) sont branchées par migration.js. Aucune adresse d'addon n'est affichée. */
 import { ACTION_LABEL, type MigrationAction } from '../data/migration/types';
 import type { MigrationReport } from '../data/migration/runner';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 const n = (v: number, one: string, many: string) => v + ' ' + (v > 1 ? many : one);

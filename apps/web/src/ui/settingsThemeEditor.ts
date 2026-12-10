@@ -7,7 +7,7 @@ import { contrastRatio, decodeTheme, encodeTheme, sanitizePalette, themeFile, TI
 import { guessFromFile } from '../data/themeImport';
 import { pushPrefs } from '../data/auth';
 import { detailEl, toast } from './dom.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 type ColorKey = keyof PaletteDef['colors'] & ('bg' | 'surface' | 'text' | 'accent');

@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DISMISSED_KEY, initAnnouncementBanner, pickAnnouncement, readDismissed, rememberDismissed,
-} from '../src/ui/announcement-banner.js';
+} from '../src/ui/announcement-banner';
 
 const A = { id: 'a1', title: 'Maintenance', message: 'Ce soir à 22 h.', level: 'warning' };
 const B = { id: 'b2', title: 'Nouveauté', message: 'Les sous-titres sont plus rapides.', level: 'info' };

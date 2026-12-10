@@ -6,7 +6,7 @@ import { ensureSocial } from './socialHooks.js';
 import { socialAvailable } from './socialButton';
 import { SEEN_LABEL, avatarHTML, byName, shortName } from './socialFmt.js';
 import { SI } from './socialIcons';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Avatars affichés au plus par groupe : le rail défile, mais reste léger. */

@@ -3,7 +3,7 @@
  * Le bloc n’apparaît que si le manifest déclare au moins un catalogue affichable. Aucune adresse d’addon n’est affichée ni journalisée. */
 import { catalogDisplay, addonKeyOf, pruneAddonCatalogs, readAddonCatalogs, setAddonCatalog, type ManifestCatalogs } from '../data/addonCatalog';
 import { isDemo } from '../data/demo';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 /** Avertissement permanent : une clé de débrideur dans l’adresse serait appelée depuis cet appareil. */

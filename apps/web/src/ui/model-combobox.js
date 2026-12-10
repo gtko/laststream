@@ -6,7 +6,7 @@
 import {
   badges, cachedModels, ctxLabel, estimateText, filterModels, groupModels, loadModels, priceLabel,
 } from '../data/openrouterModels';
-import { esc } from './util.js';
+import { esc } from './util';
 import '../styles/model-combobox.css';
 import { t as tr } from '../i18n';
 

@@ -5,7 +5,7 @@
 import '../styles/referral.css';
 import { safeImageUrl } from '../data/imageUrl';
 import { avatarAttrs, hydrateAvatars } from './avatar-art.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 
 /** Couleur de repli des avatars (le billet ne transmet pas la couleur du parrain). */

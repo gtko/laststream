@@ -8,7 +8,7 @@ import { confirmDialog } from './admin-dialog.js';
 import { detailEl, toast } from './dom.js';
 import { qrSvg } from './qrcode.js';
 import { card } from './settings-ui.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 import '../styles/sync.css';
 

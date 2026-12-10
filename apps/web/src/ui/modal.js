@@ -1,12 +1,12 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { getDetail } from './catalog.js';
 import { modal, modalBody, modalBox, modalClose, toast } from './dom.js';
-import { heroVideoSync } from './heroVideo.js';
+import { heroVideoSync } from './heroVideo';
 import { closeHover } from './hover.js';
 import { noCaptions, stopPreview, ytSrc } from './preview.js';
-import { guardAmbient, hideTrailerButtons } from './trailerFallback.js';
+import { guardAmbient, hideTrailerButtons } from './trailerFallback';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { pushLayer } from './backStack.js';
 import { t as tr } from '../i18n';
 

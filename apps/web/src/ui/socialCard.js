@@ -27,7 +27,7 @@ import { createFriendNotes } from './friendNotes.js';
 import { playDirect } from './sources-ui.js';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t, intlLocale } from '../i18n';
 
 const TABS = [['recent', t('Récemment')], ['lib', t('Bibliothèque')], ['notes', t('Ses notes')]];

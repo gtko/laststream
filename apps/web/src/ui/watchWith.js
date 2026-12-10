@@ -16,7 +16,7 @@ import { openPartyDialog } from './partylaunch';
 import { openSheet } from './sheet';
 import { avatarHTML, SEEN_LABEL } from './socialFmt.js';
 import { inviteToParty } from './socialHooks.js';
-import { esc, rewriteKeepingFocus } from './util.js';
+import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';
 
 /** Amis montrés au plus (les salons d'abord, puis les amis en ligne). */

@@ -20,7 +20,7 @@ import { laterButtonHTML } from './library.js';
 import { ytSrc } from './preview.js';
 import { startScenePreview, type PreviewHandle } from './scenePreview';
 import { state as appState } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { getLocale, t } from '../i18n';
 
 const detailEl = detailNode as HTMLElement;

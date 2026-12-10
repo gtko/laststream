@@ -10,7 +10,7 @@ import { ago, avatarHTML, SEEN_LABEL, shortName } from './socialFmt.js';
 import { inviteToParty } from './socialHooks.js';
 import { state } from './state.js';
 import { detailEl } from './dom.js';
-import { esc, rewriteKeepingFocus } from './util.js';
+import { esc, rewriteKeepingFocus } from './util';
 import { t } from '../i18n';
 
 const FRIENDS_MAX = 5;

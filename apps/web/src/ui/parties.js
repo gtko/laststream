@@ -16,7 +16,7 @@ import { sortedFriends } from './partyfriends';
 import { agoText, clock, episodeCode, livePos, shortName, watchLine } from './socialFmt.js';
 import { state } from './state.js';
 import { joinErrorMessage } from './socialChat.js';
-import { esc, rewriteKeepingFocus } from './util.js';
+import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';
 
 const LANGS = [['', tr('Toutes')], ['fr', tr('Français')], ['en', tr('Anglais')], ['es', tr('Espagnol')], ['de', tr('Allemand')], ['it', tr('Italien')], ['vo', 'VO']];

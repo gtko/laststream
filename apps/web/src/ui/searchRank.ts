@@ -5,8 +5,14 @@
 
 const DAY_MS = 86400000;
 
+/** Résultat brut de search/multi (champs lus ici). */
+interface TmdbResult {
+  id?: unknown; media_type?: string; title?: string; name?: string; original_title?: string; original_name?: string;
+  popularity?: unknown; vote_count?: unknown; release_date?: string; first_air_date?: string;
+}
+
 /** Forme comparable d'un titre : minuscules, sans accents, sans ponctuation, espaces simples. */
-export function normTitle(s) {
+export function normTitle(s: unknown): string {
   return String(s == null ? '' : s)
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -16,7 +22,7 @@ export function normTitle(s) {
 }
 
 /** Type d'un résultat : 'movie', 'tv', 'person' ou '' (inconnu). */
-export function kindOf(r) {
+export function kindOf(r: TmdbResult | null | undefined): string {
   if (!r) return '';
   if (r.media_type === 'movie' || r.media_type === 'tv' || r.media_type === 'person') return r.media_type;
   if (r.media_type) return '';
@@ -24,10 +30,10 @@ export function kindOf(r) {
 }
 
 /** Clé d'unicité d'un résultat : type + identifiant TMDB. */
-export const resultKey = (r) => kindOf(r) + ':' + (r ? r.id : '');
+export const resultKey = (r: TmdbResult | null | undefined): string => kindOf(r) + ':' + (r ? r.id : '');
 
 /** Correspondance du titre (titre et titre original) : 100 exact, 60 préfixe, 35 tous les mots, 20 contient, 0 sinon. */
-export function titleMatch(r, query) {
+export function titleMatch(r: TmdbResult | null | undefined, query: string): number {
   const q = normTitle(query);
   if (!q || !r) return 0;
   const qWords = q.split(' ');
@@ -47,7 +53,7 @@ export function titleMatch(r, query) {
 }
 
 /** Score d'un résultat ; `today` au format AAAA-MM-JJ. */
-function scoreResult(r, query, today) {
+function scoreResult(r: TmdbResult, query: string, today: string) {
   const kind = kindOf(r);
   const pop = Number(r.popularity) || 0;
   const match = titleMatch(r, query);
@@ -67,16 +73,13 @@ function scoreResult(r, query, today) {
  * Classe les résultats : titres (films et séries) d'abord, puis personnes, chacun par score décroissant.
  * Dédoublonnage par type + id (la première occurrence est gardée). À score égal, l'ordre TMDB est conservé.
  * Ne filtre pas l'affiche, la date ni le profil enfant : c'est le rôle de filterResults dans search.js.
- * @param {object[]} results  résultats bruts de search/multi
- * @param {string} query      requête saisie
- * @param {{today?: string}} [opts]  date de référence (AAAA-MM-JJ), défaut : aujourd'hui (UTC)
- * @returns {object[]} les mêmes objets, réordonnés
+ * `opts.today` : date de référence (AAAA-MM-JJ), défaut : aujourd'hui (UTC). Renvoie les mêmes objets, réordonnés.
  */
-export function rankResults(results, query, opts) {
+export function rankResults<T extends TmdbResult>(results: T[] | null | undefined, query: string, opts?: { today?: string }): T[] {
   const today = (opts && opts.today) || new Date().toISOString().slice(0, 10);
   const seen = new Set();
-  const media = [];
-  const people = [];
+  const media: { r: T; s: number; i: number }[] = [];
+  const people: { r: T; s: number; i: number }[] = [];
   let idx = 0;
   for (const r of results || []) {
     const kind = kindOf(r);
@@ -87,20 +90,18 @@ export function rankResults(results, query, opts) {
     const entry = { r, s: scoreResult(r, query, today), i: idx++ };
     (kind === 'person' ? people : media).push(entry);
   }
-  const byScore = (a, b) => (b.s - a.s) || (a.i - b.i);
+  const byScore = (a: { s: number; i: number }, b: { s: number; i: number }) => (b.s - a.s) || (a.i - b.i);
   return [...media.sort(byScore), ...people.sort(byScore)].map((e) => e.r);
 }
 
 /**
  * Résultats de genre banni : ils passent après les autres, chaque groupe gardant l'ordre du classement. Ainsi le premier
  * résultat est un genre banni seulement si tous les résultats le sont.
- * @param {object[]} list       résultats déjà classés
- * @param {(r: object) => boolean} isBanned  vrai si le résultat porte un genre banni
- * @returns {{keep: object[], banned: object[]}}
+ * `list` : résultats déjà classés ; `isBanned(r)` : vrai si le résultat porte un genre banni.
  */
-export function splitBanned(list, isBanned) {
-  const keep = [];
-  const banned = [];
+export function splitBanned<T>(list: T[] | null | undefined, isBanned: (r: T) => boolean): { keep: T[]; banned: T[] } {
+  const keep: T[] = [];
+  const banned: T[] = [];
   for (const r of list || []) (isBanned(r) ? banned : keep).push(r);
   return { keep, banned };
 }
@@ -122,7 +123,7 @@ const DECADE = /^(?:\d0s|(?:19|20)\d\d|[1-9]0)$/;
 const DESCRIBE_LONG = 7;
 
 /** La requête ressemble-t-elle à une description plutôt qu'à un titre ? (4 mots et un indice, ou 7 mots et plus). */
-export function looksLikeDescription(query) {
+export function looksLikeDescription(query: string): boolean {
   const words = normTitle(query).split(' ').filter(Boolean);
   if (words.length >= DESCRIBE_LONG) return true;
   if (words.length < 4) return false;

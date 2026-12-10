@@ -30,7 +30,7 @@ import { state } from './state.js';
 import { getFavs } from './tv.js';
 import { mark } from './watched.js';
 import { ficheHash } from './ficheRoute';
-import { esc } from './util.js';
+import { esc } from './util';
 import { setOpenState } from './disclosure';
 import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';

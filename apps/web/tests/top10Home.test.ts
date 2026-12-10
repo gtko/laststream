@@ -70,7 +70,7 @@ describe('Top 10 de l’accueil : listes servies par lastAddon', () => {
   it('« Top 10 aujourd’hui » vient de /lt/top10/all?window=day, dans l’ordre du serveur', () => {
     expect(calls.some((c) => c.startsWith(`${BASE}/CFG_top10/lt/top10/all`) && c.includes('window=day'))).toBe(true);
     expect(calls.some((c) => c.includes('/lt/tmdb/trending/all/day'))).toBe(false);
-    expect(home.rows.top!.map((it: { type: string; id: number }) => `${it.type}:${it.id}`)).toEqual(DAY.slice(0, 10).map((d) => `${d.media_type}:${d.id}`));
+    expect((home.rows.top as unknown as { type: string; id: number }[]).map((it) => `${it.type}:${it.id}`)).toEqual(DAY.slice(0, 10).map((d) => `${d.media_type}:${d.id}`));
   });
 
   it('aucun contrôle de disponibilité côté client : pas de détail de film pour les titres des listes', () => {

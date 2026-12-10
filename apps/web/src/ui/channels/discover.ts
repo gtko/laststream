@@ -5,7 +5,7 @@ import {
   type ChannelHit, type ChannelPlatform,
 } from '../../data/channels';
 import { N_, t as tr } from '../../i18n';
-import { esc } from '../util.js';
+import { esc } from '../util';
 import { avatarHTML } from './cards.js';
 
 const THEME_LABELS: Record<(typeof YT_THEMES)[number], string> = {

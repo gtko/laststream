@@ -6,7 +6,7 @@ import { centerScroll, chipList, filterChannels, windowRange } from '../data/tvC
 import { ICON } from './icons';
 import { LI } from '../player/icons';
 import { tracksModel } from './tvControls.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 /** Hauteur d'une ligne de la liste des chaînes (px à 15 px de police) : fixe, pour fenêtrer. */

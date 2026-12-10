@@ -3,7 +3,7 @@
  * Les deux premières pages sont classées ensemble ; chaque section n'affiche d'abord que ses premiers résultats (searchPaging.js),
  * un bouton « Charger plus » par section affiche le lot suivant et va chercher les pages suivantes au besoin.
  * Profil enfant : genres jeunesse uniquement, pas de personnalités. */
-import { stopInfinite } from './infinite.js';
+import { stopInfinite } from './infinite';
 import { applyRestore } from './router.js';
 import { filterAvailable } from './avail';
 import { todayStr } from './dates';
@@ -20,8 +20,8 @@ import { ICON } from './icons';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles.js';
 import { mainNavHTML, topActionsHTML } from './topnav.js';
-import { esc } from './util.js';
-import { kindOf, looksLikeDescription, rankResults, resultKey, splitBanned, titleMatch } from './searchRank.js';
+import { esc } from './util';
+import { kindOf, looksLikeDescription, rankResults, resultKey, splitBanned, titleMatch } from './searchRank';
 import { MAX_PAGES_PER_CLICK, hasMore, moreLabel, needsMore, sectionLimit } from './searchPaging';
 import { homeFacts, isBannedGenre } from '../data/homeFilters';
 import { getLocale, t as tr, tn } from '../i18n';

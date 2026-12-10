@@ -6,7 +6,7 @@
 import { AVATAR_TABS, HERO_FAMILIES, parseAvatar, parseColAvatar, parseHero, randomSeed, tabTiles, type AvatarTab, type HeroFamily } from '../data/avatars';
 import { avatarAttrs } from './avatar-art.js';
 import { creditsHTML } from './credits';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 export function avatarPickerHTML() {

@@ -9,7 +9,7 @@ import { IMG } from './constants.js';
 import { detailEl, modal, modalBody } from './dom.js';
 import { closeModal, openModal } from './modal.js';
 import { seasonEpisodes } from './seasons';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr, tn } from '../i18n';
 
 /** Saisons lues avant celle de l'épisode : assez pour les épisodes d'avant et le « en bref ». */

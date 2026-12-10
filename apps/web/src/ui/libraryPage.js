@@ -3,7 +3,7 @@
  * (tout l'historique). Filtres, tris (dont durée et disponibilité, lus dans TMDB à la demande). Rangées de l'accueil et
  * bascules : library.js (démarrage). */
 import '../styles/libraryPage.css';
-import { infiniteList } from './infinite.js';
+import { infiniteList } from './infinite';
 import { applyRestore } from './router.js';
 import { paintTileRatings } from './rate.js';
 import { isKidProfile } from '../data/auth';

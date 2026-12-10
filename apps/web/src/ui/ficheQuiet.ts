@@ -10,24 +10,26 @@ const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 const SETTLE_MS = 600;
 
 /** Fiche : titre, bouton principal (Lecture, ou « Me prévenir » d'un titre pas encore jouable) et bloc d'infos. */
-const FICHE = { title: '.f-info .f-title', anchor: '.f-actions > .btn-primary', box: '.f-info' };
-/** Diapositive de l'accueil. */
-export const HERO_QUIET = { title: '.hero-title', anchor: '.hero-actions > .btn-primary', box: '.hero-content' };
+interface QuietSel { title: string; anchor: string; box: string }
 
-let ctl = null;
+const FICHE: QuietSel = { title: '.f-info .f-title', anchor: '.f-actions > .btn-primary', box: '.f-info' };
+/** Diapositive de l'accueil. */
+export const HERO_QUIET: QuietSel = { title: '.hero-title', anchor: '.hero-actions > .btn-primary', box: '.hero-content' };
+
+let ctl: (() => void) | null = null;
 
 const reduced = () => !!(window.matchMedia && window.matchMedia(REDUCED_QUERY).matches);
-const px = (n) => Math.round(n * 100) / 100 + 'px';
+const px = (n: number): string => Math.round(n * 100) / 100 + 'px';
 
 /** Position d'un élément dans le document par offsetLeft/offsetTop : insensible aux transformations (contrairement à getBoundingClientRect). */
-function pagePos(el) {
+function pagePos(el: HTMLElement) {
   let x = 0, y = 0;
-  for (let n = el; n; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; }
   return { x, y };
 }
 
 /** Décalage (dx, dy) qui amène le coin bas gauche du titre à GAP au-dessus du coin haut gauche du bouton, à l'état naturel. */
-function quietOffset(title, anchor) {
+function quietOffset(title: HTMLElement, anchor: HTMLElement) {
   const t = pagePos(title);
   const a = pagePos(anchor);
   return { dx: a.x - t.x, dy: Math.max(0, a.y - QUIET_GAP_PX - (t.y + title.offsetHeight)) };
@@ -38,23 +40,24 @@ function quietOffset(title, anchor) {
  * et le bouton sont relus à chaque mesure : le contenu du bloc peut être réécrit (diapositive rafraîchie).
  * Renvoie la fonction d'arrêt (null si la zone n'a ni titre ni bouton).
  */
-export function quietGlide(zone, sel) {
+export function quietGlide(zone: Element | null | undefined, sel: QuietSel): (() => void) | null {
   const box = zone && zone.querySelector(sel.box);
   if (!box || !box.querySelector(sel.title) || !box.querySelector(sel.anchor)) return null;
   const ac = new AbortController();
-  let timer = 0;
+  const z = zone as Element;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let stopped = false;
-  const title = () => zone.querySelector(sel.title);
+  const title = () => z.querySelector<HTMLElement>(sel.title);
   const apply = () => {
     const t = title();
-    const a = zone.querySelector(sel.anchor);
+    const a = z.querySelector<HTMLElement>(sel.anchor);
     if (stopped || !t || !a) return;
     const { dx, dy } = quietOffset(t, a);
     t.style.setProperty('--f-qx', px(dx));
     t.style.setProperty('--f-qy', px(dy));
   };
-  const quiet = () => zone.classList.contains(QUIET_CLASS);
-  const settle = (on) => {
+  const quiet = () => z.classList.contains(QUIET_CLASS);
+  const settle = (on?: boolean) => {
     clearTimeout(timer);
     const t = title();
     if (!t) return;
@@ -78,13 +81,13 @@ export function quietGlide(zone, sel) {
     was = now;
     settle(now);
   });
-  mo.observe(zone, { attributes: true, attributeFilter: ['class'] });
+  mo.observe(z, { attributes: true, attributeFilter: ['class'] });
   mo.observe(box, { childList: true });
   // Mesure par offset* (non affecté par la transformation en cours) : aucune bascule de transform, l'animation n'est pas coupée.
-  let ro = null;
+  let ro: ResizeObserver | null = null;
   if (typeof ResizeObserver !== 'undefined') {
     ro = new ResizeObserver(apply);
-    ro.observe(title());
+    ro.observe(title() as HTMLElement);
     ro.observe(box); // le bouton suit la hauteur du bloc ; la zone n'est pas observée (sa taille varie pendant la transition)
   }
   window.addEventListener('resize', apply, { signal: ac.signal });
@@ -108,12 +111,12 @@ export function quietGlide(zone, sel) {
 }
 
 /** Fiche affichée dans `zone` ; remplace l'installation précédente. */
-export function ficheQuietSetup(zone) {
+export function ficheQuietSetup(zone: Element | null): void {
   ficheQuietStop();
   ctl = quietGlide(zone, FICHE);
 }
 
-export function ficheQuietStop() {
+export function ficheQuietStop(): void {
   if (!ctl) return;
   const stop = ctl;
   ctl = null;

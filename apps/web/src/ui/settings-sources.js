@@ -12,7 +12,7 @@ import { catalogBoxHTML, refreshCatalogs, setCatalogHome, toggleCatalogs } from 
 import { openAddonConfig } from './addonConfig.js';
 import { ICON } from './icons';
 import { detailEl, toast } from './dom.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 import { httpFetch } from '../data/network';
 import { getServers, setServerOrder } from '../mediaServers/store';

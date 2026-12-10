@@ -10,7 +10,7 @@ import {
   buildPaletteGroups, foldText, isPaletteShortcut, moveActive, PALETTE_ACCOUNT_LIMIT, PALETTE_SEARCH_DEBOUNCE_MS,
 } from '../data/adminPalette';
 import { confirmDialog } from './admin-dialog.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 const ICON = '<svg class="adm-pal-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +

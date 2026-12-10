@@ -10,7 +10,7 @@ import { episodeLabel } from '../data/calendar';
 import { toast } from './dom.js';
 import { ICON } from './icons';
 import { registerCtxItems } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { intlLocale, t as tr } from '../i18n';
 
 type VfModule = typeof import('../data/vfWatch');

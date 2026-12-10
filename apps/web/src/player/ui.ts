@@ -2,7 +2,7 @@
  * barre de position fine qui s'épaissit au survol, pastilles de saut, carte « épisode suivant » avec compte à rebours,
  * panneaux latéraux (épisodes ; audio et sous-titres sur deux colonnes ; vitesse ; infos), écran de pause.
  * Aucune logique de lecture ici : tout passe par les gestionnaires `h` fournis par session.ts. */
-import { esc } from '../ui/util.js';
+import { esc } from '../ui/util';
 import { setOpenState } from '../ui/disclosure.js';
 import { LI } from './icons';
 import { feedbackAvailable, noteError } from '../data/feedback';

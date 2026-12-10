@@ -3,13 +3,13 @@ import * as api from '../../data/adminApi';
 import { fmtAgo, fmtInt } from '../../data/adminModel';
 import { confirmDialog } from '../admin-dialog.js';
 import { toast } from '../dom.js';
-import { esc } from '../util.js';
-import { attempt, badge, empty, loaded, sectionHead, table } from './common.js';
+import { esc } from '../util';
+import { attempt, badge, empty, loaded, sectionHead, table } from './common';
 import { t } from '../../i18n';
 import type { PartyRoomRow, Report } from '../../data/adminApi';
 
 /** État de la console lu par ces sections. */
-interface CommunityState { rooms: unknown; reports: { status: string }; repStatus: string }
+interface CommunityState { rooms: { status: string; error?: unknown; value?: { rooms: PartyRoomRow[] } | null }; reports: { status: string }; repStatus: string }
 type ReportActionKind = 'delete' | 'suspend' | 'ignore';
 /** Contexte de section de la console. */
 interface CommunityCtx { S: CommunityState; refresh(quiet: boolean): void; fetch(key: string, fn: () => Promise<unknown>, quiet: boolean): Promise<unknown> }

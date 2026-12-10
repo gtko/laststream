@@ -14,7 +14,7 @@ import { addonSlug } from './addonRoutes';
 import { ficheHash } from './ficheRoute';
 import { topBar } from './fragments.js';
 import { ICON } from './icons';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 /** Types de fiche à épisodes (la liste vient de l'addon). */

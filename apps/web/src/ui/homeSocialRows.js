@@ -13,7 +13,7 @@ import { circleOf, friendName, eveningDay, eveningTime, hasEveningJoin, joinEven
 import { toast } from './dom.js';
 import { socialAvailable } from './socialButton';
 import { posterSrc } from './socialFmt.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 const WATCH_MAX = 12;

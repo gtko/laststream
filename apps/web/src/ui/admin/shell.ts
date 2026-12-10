@@ -3,8 +3,8 @@
 import { elevationExpiresAt } from '../../data/adminApi';
 import { fmtInt, formatCountdown, serviceStatusLabel } from '../../data/adminModel';
 import { brandMark } from '../fragments.js';
-import { esc } from '../util.js';
-import { ICON } from './common.js';
+import { esc } from '../util';
+import { ICON } from './common';
 import { GROUPS, sectionsOf } from './sections';
 import { t } from '../../i18n';
 

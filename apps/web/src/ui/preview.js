@@ -4,11 +4,11 @@ import { DWELL_MS, REDUCE, STILL, YT_ORIGIN, ambientOn } from './constants.js';
 import { ICON } from './icons';
 import { app } from './dom.js';
 import { textFade } from './playback';
-import { quietGlide, HERO_QUIET } from './ficheQuiet.js';
-import { guardAmbient, hideTrailerButtons } from './trailerFallback.js';
+import { quietGlide, HERO_QUIET } from './ficheQuiet';
+import { guardAmbient, hideTrailerButtons } from './trailerFallback';
 import { trailersAllowed } from '../player/playerState';
 import { state } from './state.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 let dwellIO = null;

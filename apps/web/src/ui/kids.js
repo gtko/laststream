@@ -10,7 +10,7 @@ import { resolveHomeRow } from './registry.js';
 import { continueSection } from './home.js';
 import { brand } from './fragments.js';
 import { topActionsHTML } from './topnav.js';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t } from '../i18n';
 
 /** Héros : premier titre jeunesse autorisé qui a une bande-annonce. */

@@ -3,7 +3,7 @@
  * l'accueil. Chargé à la demande : la carte des réglages fait partie du démarrage, dont le budget est plein. */
 import { deleteAccount, UserApiError } from '../data/userApi';
 import { signOut } from '../data/auth';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t as tr } from '../i18n';
 
 function formHTML(msg) {

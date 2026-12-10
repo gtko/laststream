@@ -5,9 +5,9 @@ import { catalogDisplay, fetchCatalogPage, readAddonCatalogs } from '../data/add
 import { isKidProfile } from '../data/auth';
 import { addonItemOf, addonTypeLabel, rememberMetaPreview } from './addonRows';
 import { topBar } from './fragments.js';
-import { infiniteList } from './infinite.js';
+import { infiniteList } from './infinite';
 import { fallbackHTML } from './typo';
-import { esc } from './util.js';
+import { esc } from './util';
 import { t, intlLocale } from '../i18n';
 
 /** Pages lues au plus pour un catalogue (défilement infini). */

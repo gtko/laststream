@@ -2,7 +2,7 @@
  * d'une soirée, ses confirmations et la feuille « Regarder avec… ». `role="dialog"` + `aria-modal`, focus piégé, Échap et clic
  * sur le voile ferment (sauf pendant un appel : `locked()`), le focus revient au déclencheur. Une seule feuille à la fois. */
 import { onEveningsReset } from '../data/eveningsStore';
-import { esc } from './util.js';
+import { esc } from './util';
 import { pushLayer } from './backStack';
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
