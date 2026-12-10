@@ -31,7 +31,7 @@ import { getFavs } from './tv.js';
 import { mark } from './watched.js';
 import { ficheHash } from './ficheRoute.js';
 import { esc } from './util.js';
-import { setOpenState } from './disclosure.js';
+import { setOpenState } from './disclosure';
 import { pushLayer } from './backStack.js';
 import { t as tr } from '../i18n';
 

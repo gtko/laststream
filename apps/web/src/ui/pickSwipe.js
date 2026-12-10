@@ -14,7 +14,7 @@ import { avatarAttrs } from './avatar-art.js';
 import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound } from './preview.js';
 import { guardAmbient } from './trailerFallback.js';
 import { setDuelPool } from './pickDuel.js';
-import { filters, profileId, sel } from './pickSel.js';
+import { filters, profileId, sel } from './pickSel';
 import { esc } from './util.js';
 import { t, tn } from '../i18n';
 

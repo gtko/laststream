@@ -9,7 +9,7 @@ import { tmdb } from '../data/lt';
 import { createTitleResolver } from '../data/titleResolver';
 import { getFriendHistory, getFriendLibrary } from '../data/socialV2Api';
 import { getFriendProfile } from '../data/socialV3Api';
-import { directPlayRequest } from './playRequest.js';
+import { directPlayRequest } from './playRequest';
 import { posterPathOf } from '../data/serverUserStore';
 import { UserApiError } from '../data/userApi';
 import { userStore } from '../data/userStore';

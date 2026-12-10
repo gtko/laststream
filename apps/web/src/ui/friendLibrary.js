@@ -14,7 +14,7 @@ import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
 import { stopInfinite } from './infinite.js';
-import { directPlayRequest } from './playRequest.js';
+import { directPlayRequest } from './playRequest';
 import { openShareDialog } from './socialHooks.js';
 import { playDirect } from './sources-ui.js';
 import { state } from './state.js';

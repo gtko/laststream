@@ -1051,7 +1051,7 @@
  "Amis": [
   "index.html",
   "src/ui/ensemble.js",
-  "src/ui/friendRailSlot.js",
+  "src/ui/friendRailSlot.ts",
   "src/ui/shareDialog.js",
   "src/ui/socialButton.js",
   "src/ui/socialProfileModel.js",
@@ -2786,7 +2786,7 @@
   "src/data/calendar.ts",
   "src/data/homeSocial.ts",
   "src/ui/calendarPage.js",
-  "src/ui/ensembleTabs.js",
+  "src/ui/ensembleTabs.ts",
   "src/ui/eveningCard.js",
   "src/ui/hubTabs.js",
   "src/ui/shows.js",
@@ -9608,7 +9608,7 @@
   "src/ui/admin-palette.js"
  ],
  "Maintenant": [
-  "src/ui/ensembleTabs.js"
+  "src/ui/ensembleTabs.ts"
  ],
  "Maison": [
   "src/ui/settings-appearance.js"
@@ -11420,7 +11420,7 @@
   "src/ui/pickSwipe.js"
  ],
  "Passées": [
-  "src/ui/ensembleTabs.js"
+  "src/ui/ensembleTabs.ts"
  ],
  "Pastille": [
   "src/player/panels.ts"
@@ -14017,7 +14017,7 @@
   "src/ui/admin/community.js"
  ],
  "Salons publics": [
-  "src/ui/ensembleTabs.js"
+  "src/ui/ensembleTabs.ts"
  ],
  "Salons publics<em>{length}</em>": [
   "src/ui/parties.js"
@@ -19556,7 +19556,7 @@
   "src/ui/admin/pilotage.js"
  ],
  "À venir": [
-  "src/ui/ensembleTabs.js",
+  "src/ui/ensembleTabs.ts",
   "src/ui/eveningsPane.js"
  ],
  "À venir · {airDate}": [
