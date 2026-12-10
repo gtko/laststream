@@ -594,7 +594,7 @@
   "src/ui/admin/system.ts"
  ],
  "Active « Karaoké » dans le style des sous-titres, puis touche un mot pendant le film.": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Activer": [
   "src/ui/admin/system.ts",
@@ -1350,7 +1350,7 @@
  ],
  "Apprendre une langue": [
   "src/ui/settings.js",
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Appui long pour réordonner": [
   "src/ui/socialProfile.js"
@@ -2235,7 +2235,7 @@
  ],
  "Bien": [
   "src/data/ratingSummary.ts",
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Bientôt": [
   "src/player/panels.ts",
@@ -2463,7 +2463,7 @@
   "src/ui/discover.ts"
  ],
  "Carte de révision": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Carte du goût": [
   "src/ui/taste.js",
@@ -3179,7 +3179,7 @@
   "src/ui/downloads.js"
  ],
  "Chargement du carnet…": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Chargement du casting…": [
   "src/player/whoView.ts"
@@ -4835,7 +4835,7 @@
   "src/ui/referral-join.ts"
  ],
  "Difficile": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Diffusion TV le {airDate}": [
   "src/player/panels.ts"
@@ -6085,7 +6085,7 @@
   "src/data/avatars.ts"
  ],
  "Facile": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Facultatif : sans identifiant, la connexion est anonyme.": [
   "src/ui/settings-media.js"
@@ -10286,13 +10286,13 @@
   "src/ui/retro.js"
  ],
  "Mon carnet de mots": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Mon carnet de mots et révisions": [
   "src/ui/settings.js"
  ],
  "Mon carnet de mots · Laststream": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Mon identifiant": [
   "src/ui/socialSidebar.js"
@@ -10404,7 +10404,7 @@
   "src/ui/forum.js"
  ],
  "Mots calés sur la voix par le modèle NeMo Conformer-CTC de NVIDIA (CC BY 4.0), sur ton appareil. Définitions : Wiktionnaire (CC BY-SA 4.0).": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Muet": [
   "src/ui/partypanel.js"
@@ -11237,7 +11237,7 @@
   "src/ui/stats.ts"
  ],
  "Pas de définition gardée pour ce mot.": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Pas de définition trouvée pour ce mot.": [
   "src/karaoke/wordPopover.ts"
@@ -13082,7 +13082,7 @@
   "src/ui/tvPanels.ts"
  ],
  "Retirer du carnet": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Retirer la bannière": [
   "src/ui/socialProfile.js"
@@ -13171,7 +13171,7 @@
   "src/ui/channels/ytWatch.ts"
  ],
  "Retour au carnet": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Retour à la liste des amis": [
   "src/ui/socialSidebar.js"
@@ -13295,7 +13295,7 @@
   "src/ui/retro.js"
  ],
  "Rien à réviser : reviens plus tard.": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Rien à tester.": [
   "src/ui/settings.js"
@@ -13822,7 +13822,7 @@
   "src/data/migration/runner.ts"
  ],
  "Réviser maintenant": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Révocation impossible : réessaie.": [
   "src/ui/household.js"
@@ -13884,7 +13884,7 @@
   "src/ui/ficheSections.ts"
  ],
  "Réécouter la réplique": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "SALLE ∞": [
   "src/ui/referral-join.ts"
@@ -15833,7 +15833,7 @@
   "src/ui/referral-join.ts"
  ],
  "Ton carnet est vide pour l’instant.": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Ton choix ce soir": [
   "src/ui/pickDuel.ts"
@@ -15985,7 +15985,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Touche un mot dans les sous-titres karaoké pour voir son sens et le garder ici. Les révisions te font réentendre la vraie réplique du film, au bon moment pour ne pas l’oublier.": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Toujours": [
   "src/party/lobbyModel.ts",
@@ -17176,7 +17176,7 @@
   "src/ui/migration.js"
  ],
  "Voir le sens": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "Voir le sujet": [
   "src/ui/feedback.ts"
@@ -18520,7 +18520,7 @@
   "src/ui/eveningForm.ts"
  ],
  "{a} / {b}": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{a} ans": [
   "src/ui/profile-editor.js"
@@ -18863,7 +18863,7 @@
   "src/player/tracks.ts"
  ],
  "{n} carte révisée\u0005{n} cartes révisées": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} chaîne(s)": [
   "src/ui/settingsTv.ts"
@@ -18893,7 +18893,7 @@
   "src/ui/homeprefs.ts"
  ],
  "{n} h": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} importée(s) (gardées sur cet appareil).": [
   "src/ui/settingsTv.ts"
@@ -18917,7 +18917,7 @@
  "{n} jour\u0005{n} jours": [
   "src/ui/forum.js",
   "src/ui/previously.ts",
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} jours de séances": [
   "src/ui/retro.js"
@@ -18930,16 +18930,16 @@
  ],
  "{n} min": [
   "src/ui/util.ts",
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} mois\u0005{n} mois": [
   "src/ui/previously.ts"
  ],
  "{n} mot dans le carnet\u0005{n} mots dans le carnet": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} mot à réviser\u0005{n} mots à réviser": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "{n} nouveaux épisodes": [
   "src/ui/tiles.ts",
@@ -19540,7 +19540,7 @@
   "src/ui/libraryPage.ts"
  ],
  "À revoir": [
-  "src/ui/words.js"
+  "src/ui/words.ts"
  ],
  "À suivre": [
   "src/ui/continue.ts"
