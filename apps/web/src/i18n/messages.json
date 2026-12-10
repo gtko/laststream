@@ -220,7 +220,7 @@
   "src/ui/scenes.ts"
  ],
  "1080p · Full HD": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "12 caractères ou une phrase": [
   "src/ui/foyer-join.ts"
@@ -809,7 +809,7 @@
   "src/ui/listReorder.ts"
  ],
  "Affiche une bannière en bas quand une nouvelle version est disponible.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Affiche vue": [
   "src/data/recoAdmin.ts"
@@ -828,7 +828,7 @@
   "src/ui/model-combobox.ts"
  ],
  "Afficher le QR code": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Afficher le chat (C)": [
   "src/ui/channels/page.js"
@@ -1354,7 +1354,7 @@
   "src/ui/preview.ts"
  ],
  "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Apex": [
   "src/data/avatars.ts"
@@ -1391,7 +1391,7 @@
   "src/ui/services.ts"
  ],
  "Application": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Application Android : le lecteur natif lit tous les formats (HEVC, AV1, DTS, TrueHD, AC3, EAC3).": [
   "src/player/engine.ts"
@@ -1406,7 +1406,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Apprendre une langue": [
-  "src/ui/settings.js",
+  "src/ui/settingsPanels.ts",
   "src/ui/words.ts"
  ],
  "Appui long pour réordonner": [
@@ -1809,7 +1809,7 @@
   "src/player/panels.ts",
   "src/player/subsync.ts",
   "src/ui/homeCreate.ts",
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Aucune (lecture directe)": [
   "src/player/sessionActions.ts"
@@ -2014,7 +2014,7 @@
   "src/player/sessionActions.ts",
   "src/remote/phoneView.ts",
   "src/ui/guestplayer.ts",
-  "src/ui/settings.js",
+  "src/ui/settingsPanels.ts",
   "src/ui/tvControls.ts",
   "src/ui/tvPanels.ts"
  ],
@@ -2025,7 +2025,7 @@
   "src/ui/settingsPreview.ts"
  ],
  "Audio dans la langue apprise quand elle existe, avec deux sous-titres : la langue apprise en haut, en karaoké, et ta langue dessous. Touche un mot pour sa traduction, il rejoint ton carnet de révisions.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Audio et sous-titres": [
   "src/player/panels.ts",
@@ -2072,22 +2072,22 @@
   "src/player/sessionPicture.ts"
  ],
  "Automatique": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Automatique (mesure)": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Automatique (selon la région)": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Automatique (selon l’écran)": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Automatique : mpv, avec toutes les fonctions du lecteur, puis l’ancien lecteur VLC si la vidéo ne démarre pas. Appliqué à la prochaine lecture.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Automatique : mpv, puis VLC si la vidéo ne démarre pas. Appliqué à la prochaine lecture.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Autorisation Plex donnée": [
   "src/ui/migration.js"
@@ -2195,7 +2195,7 @@
   "src/ui/registry.js"
  ],
  "Avec la meilleure source, sans passer par la liste.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Avec les amis choisis": [
   "src/ui/shareDialog.js"
@@ -2271,13 +2271,13 @@
   "src/ui/modal.ts"
  ],
  "Bandes-annonces en fond": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Bandes-annonces et bonus": [
   "src/ui/fiche.js"
  ],
  "Bandes-annonces et synopsis": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Bannière": [
   "src/ui/socialProfile.js"
@@ -2316,7 +2316,7 @@
   "src/data/migration/types.ts",
   "src/ui/constants.ts",
   "src/ui/migration.js",
-  "src/ui/settings.js",
+  "src/ui/settingsPanels.ts",
   "src/ui/socialCard.js"
  ],
  "Bibliothèque de {name}": [
@@ -2525,7 +2525,7 @@
   "src/ui/settings.js"
  ],
  "Cacher": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Caches": [
   "src/ui/admin/platform.ts"
@@ -3590,7 +3590,7 @@
   "src/ui/socialProfile.js"
  ],
  "Choisir la source": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Choisir le dossier partagé": [
   "src/ui/settings-media.js"
@@ -4268,7 +4268,7 @@
  ],
  "Connecter un appareil": [
   "src/ui/deviceApprove.ts",
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Connecter un appareil · Laststream": [
   "src/ui/deviceApprove.ts"
@@ -4288,7 +4288,7 @@
  "Connexion": [
   "src/sources/picker.ts",
   "src/ui/auth-ui.js",
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Connexion au salon perdue.": [
   "src/party/join.ts"
@@ -4506,7 +4506,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Corps nus, scènes de sexe.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Correct": [
   "src/ui/foyer-join.ts",
@@ -4633,7 +4633,7 @@
   "src/ui/person.ts"
  ],
  "Créatures et visages effrayants.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Crédits": [
   "src/ui/credits.ts"
@@ -5054,7 +5054,7 @@
   "src/ui/fiche.js"
  ],
  "Dernière mesure : {mbps}": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Dernière présence": [
   "src/ui/admin/users.ts"
@@ -5191,7 +5191,7 @@
   "src/ui/fiche.js"
  ],
  "Disponibilités en streaming, classification par âge et sorties selon le pays.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Disponibilités indisponibles.": [
   "src/ui/shows.js"
@@ -5321,7 +5321,7 @@
   "src/data/eveningForm.ts"
  ],
  "Données de cet appareil": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Données films et séries : TMDb. Ce produit utilise l’API TMDb mais n’est ni approuvé ni certifié par TMDb. Notes : MDBList. Recommandations : OpenRouter.": [
   "src/ui/home.js"
@@ -5425,7 +5425,7 @@
   "src/sources/badges.ts"
  ],
  "Débit de ma connexion": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Débit de ta connexion inconnu : mesure-le pour savoir si la source passe": [
   "src/sources/badges.ts"
@@ -5580,7 +5580,7 @@
   "src/ui/settingsPreview.ts"
  ],
  "Démarrer": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Démarrer sans {length} personnes": [
   "src/party/lobbyModel.ts"
@@ -5999,7 +5999,7 @@
   "src/ui/settingsPreview.ts"
  ],
  "Enchaîner l’épisode suivant": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Encore un peu de lecture ({AUTOSYNC_MIN} s minimum)": [
   "src/player/sessionActions.ts"
@@ -6866,13 +6866,13 @@
   "src/ui/featureCatalog.ts"
  ],
  "Floute le résumé et l’image des épisodes que tu n’as pas encore vus. « Révéler » les affiche.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Flouter": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Flouter garde les couleurs et les formes ; cacher remplace l’image par du noir.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Fluide": [
   "src/sources/badges.ts"
@@ -7089,7 +7089,7 @@
   "src/ui/admin/reco.ts"
  ],
  "Grand": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Grand sourire": [
   "src/data/avatars.ts"
@@ -7369,7 +7369,7 @@
   "src/ui/migration.js"
  ],
  "Identique à la langue principale": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Identité": [
   "src/ui/profile-editor.js",
@@ -8296,7 +8296,7 @@
   "src/ui/sharedList.ts"
  ],
  "La liste des sources s’ouvre d’abord.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "La messagerie avec {v} arrive bientôt.": [
   "src/ui/socialSidebar.js"
@@ -8322,7 +8322,7 @@
   "src/ui/pickSwipe.js"
  ],
  "La piste utilisée en priorité. Dans cette langue, seuls les sous-titres forcés restent affichés.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "La recherche Twitch n’est pas encore disponible sur ce serveur. Tape le nom exact du streamer puis Entrée pour le suivre.": [
   "src/ui/channels/discover.ts"
@@ -8359,7 +8359,7 @@
   "src/data/eveningForm.ts"
  ],
  "La source choisie d’office, en lecture comme en téléchargement, ne dépasse pas ce plafond tant qu’une source plus légère existe (moins de données). Tu peux toujours choisir une autre source à la main.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "La source met trop de temps à démarrer": [
   "src/player/sessionTick.ts"
@@ -8413,7 +8413,7 @@
   "src/ui/parties.ts"
  ],
  "Lance l’épisode suivant à la fin du générique.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Lance ton premier film": [
   "src/ui/onboardingSteps.ts"
@@ -8422,7 +8422,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Lancement": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Lancement avec {count} source{v} ({pending} encore en recherche)": [
   "src/sources/rank.ts"
@@ -8434,7 +8434,7 @@
   "src/ui/partylobby.js"
  ],
  "Lancer automatiquement après la bande-annonce": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Lancer dans {sec} s": [
   "src/party/lobbyModel.ts"
@@ -8466,7 +8466,7 @@
   "src/player/sessionActions.ts",
   "src/sources/picker.ts",
   "src/ui/parties.ts",
-  "src/ui/settings.js",
+  "src/ui/settingsPanels.ts",
   "src/ui/tv.js"
  ],
  "Langue : {name}": [
@@ -8476,7 +8476,7 @@
   "src/sources/picker.ts"
  ],
  "Langue apprise": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Langue audio cherchée en priorité.": [
   "src/ui/settings-downloads.ts"
@@ -8486,19 +8486,19 @@
   "src/player/sessionActions.ts"
  ],
  "Langue audio principale": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Langue audio secondaire": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Langue de l’interface": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Langue des menus et des textes de Laststream. En automatique, celle de ton navigateur.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Langue des sous-titres": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Langue inconnue": [
   "src/player/trackgroups.ts"
@@ -8708,13 +8708,13 @@
   "src/data/socialText.ts"
  ],
  "Le lecteur intégré (libVLC) lit tout.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Le lecteur intégré lit la plupart des formats ; la playlist .m3u s’ouvre dans ton lecteur habituel.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Le lecteur intégré lit tout ; VLC ou ton lecteur par défaut s’ouvrent à côté de Laststream.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Le lecteur n’a pas pu ouvrir le fichier téléchargé{v}.": [
   "src/player/offlinePlay.ts"
@@ -8970,19 +8970,19 @@
   "src/ui/tiles.ts"
  ],
  "Lecteur": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Lecteur TV en direct": [
   "index.html"
  ],
  "Lecteur externe": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Lecteur externe ({playerId})": [
   "src/player/externalScreen.ts"
  ],
  "Lecteur externe préféré": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Lecteur indisponible : recharge la page.": [
   "src/ui/partyjoin.ts"
@@ -8997,7 +8997,7 @@
   "src/player/external.ts"
  ],
  "Lecteur sur cet appareil": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Lecteur vidéo": [
   "src/player/miniview.ts",
@@ -9173,7 +9173,7 @@
   "src/ui/admin/shell.ts"
  ],
  "Les active quand l’audio n’est pas dans la langue principale.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Les adresses des addons, qui peuvent contenir des clés, restent sur cet appareil. Laststream ne vérifie ni ne recommande aucun addon : tu choisis.": [
   "src/ui/migration.js"
@@ -9283,7 +9283,7 @@
   "src/ui/publicTitle.ts"
  ],
  "Les liens débridés en MKV ne se lisent pas dans Safari : ouvre-les dans une app comme VLC ou Infuse.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Les liens d’invitation seront refusés : personne ne pourra créer de compte tant que les inscriptions sont fermées.": [
   "src/ui/admin/system.ts"
@@ -9435,7 +9435,7 @@
   "src/ui/downloads.js"
  ],
  "Les vidéos dans cette langue passent en premier, puis l’anglais.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Les vidéos de cet ordinateur, d’un disque externe ou d’un NAS.": [
   "src/ui/sourceCatalog.ts"
@@ -9956,7 +9956,7 @@
   "src/ui/deviceApprove.ts"
  ],
  "L’enchaînement et « prochain non vu » sautent les épisodes filler et récap repérés. Ils restent lançables à la main.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "L’historique du compte n’a pas pu être lu. Vérifie la connexion, puis réessaie.": [
   "src/ui/retro.js"
@@ -10176,7 +10176,7 @@
   "src/ui/channels/seenMarks.ts"
  ],
  "Masquage": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Masquer": [
   "src/player/cinemaView.ts",
@@ -10219,7 +10219,7 @@
   "src/ui/onboarding.ts"
  ],
  "Masquer les spoilers": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Masquer pendant une semaine": [
   "src/ui/featureHome.ts"
@@ -10258,7 +10258,7 @@
   "src/ui/services.ts"
  ],
  "Maximum": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Maya": [
   "src/data/avatars.ts"
@@ -10294,7 +10294,7 @@
   "src/ui/search.js"
  ],
  "Meilleure": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Meilleure qualité disponible": [
   "src/ui/settingsPreview.ts"
@@ -10501,7 +10501,7 @@
   "src/sources/picker.ts"
  ],
  "Mesurer maintenant": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Metacritic": [
   "src/ui/ratings.ts"
@@ -10532,7 +10532,7 @@
   "src/ui/update-banner.ts"
  ],
  "Mettre à jour automatiquement quand l’app est inactive": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Mexique": [
   "src/ui/discover.ts"
@@ -10590,7 +10590,7 @@
   "src/data/appUpdate.ts"
  ],
  "Mises à jour de l’interface": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Mitigé": [
   "src/data/ratingSummary.ts"
@@ -10613,7 +10613,7 @@
   "src/ui/channels/page.js"
  ],
  "Mode apprentissage": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Mode cinéma": [
   "src/player/cinemaView.ts",
@@ -10776,7 +10776,7 @@
   "src/ui/words.ts"
  ],
  "Mon carnet de mots et révisions": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Mon carnet de mots · Laststream": [
   "src/ui/words.ts"
@@ -10815,7 +10815,7 @@
  ],
  "Monstres": [
   "src/data/featured.ts",
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Monter": [
   "src/ui/homeRowMenu.ts",
@@ -10880,10 +10880,10 @@
  ],
  "Moteur": [
   "src/player/sessionActions.ts",
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Moteur de lecture": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Motif": [
   "src/ui/feedback.ts",
@@ -10931,7 +10931,7 @@
   "src/ui/downloads.js"
  ],
  "Mémoire tampon": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Méta": [
   "src/ui/admin/platform.ts"
@@ -11327,7 +11327,7 @@
   "src/data/avatars.ts"
  ],
  "Nudité": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Nudité, sang ou monstres floutés à l’écran, sans rien envoyer.": [
   "src/ui/featureCatalog.ts"
@@ -11946,13 +11946,13 @@
   "src/player/skip.ts"
  ],
  "Passer le récapitulatif": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Passer le résumé": [
   "src/ui/previously.ts"
  ],
  "Passer les épisodes filler (anime)": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Passer l’aperçu": [
   "src/player/skip.ts"
@@ -11960,7 +11960,7 @@
  "Passer l’intro": [
   "src/player/skip.ts",
   "src/ui/featureCatalog.ts",
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Passer sans limite": [
   "src/ui/downloadBtn.js"
@@ -12003,7 +12003,7 @@
  ],
  "Pays": [
   "src/ui/fiche.js",
-  "src/ui/settings.js",
+  "src/ui/settingsPanels.ts",
   "src/ui/tv.js"
  ],
  "Pays : {name}": [
@@ -12019,7 +12019,7 @@
   "src/ui/socialProfile.js"
  ],
  "Pendant la lecture, l’image est analysée sur ton appareil et floutée dès qu’une scène choisie apparaît. Rien n’est envoyé. Le modèle (31 Mo) se télécharge une seule fois, dès que tu actives une catégorie.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Pendant la lecture, touche D ou le bouton « Chercher une réplique ».": [
   "src/ui/featureCatalog.ts"
@@ -12131,7 +12131,7 @@
  ],
  "Piloter avec mon téléphone": [
   "src/ui/remoteDialog.ts",
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Piste audio": [
   "index.html",
@@ -12139,7 +12139,7 @@
   "src/ui/tvControls.ts"
  ],
  "Pistes du fichier d’abord, puis sous-titres externes.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Pixar": [
   "src/data/rows.ts"
@@ -12160,13 +12160,13 @@
   "src/ui/homeAdd.ts"
  ],
  "Plafond : {h}.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Plafond de résolution : {capHeight} · les sources au-dessus restent disponibles. À régler dans Réglages › Lecture.": [
   "src/sources/picker.ts"
  ],
  "Plaies, sang, scènes gore.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Planifier": [
   "src/ui/eveningForm.ts"
@@ -12749,7 +12749,7 @@
   "src/ui/shows.js"
  ],
  "Prévenir des mises à jour de l’interface": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Prévenir quand la VF sort": [
   "src/ui/featureCatalog.ts"
@@ -12866,7 +12866,7 @@
   "index.html",
   "src/player/sessionActions.ts",
   "src/sources/rank.ts",
-  "src/ui/settings.js",
+  "src/ui/settingsPanels.ts",
   "src/ui/tvPanels.ts"
  ],
  "Qualité maximale": [
@@ -12882,14 +12882,14 @@
   "src/ui/tvControls.ts"
  ],
  "Qualité sur cet appareil": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Quand": [
   "src/ui/admin/platform.ts",
   "src/ui/admin/reco.ts"
  ],
  "Quand j’appuie sur Lire": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Quand la page affiche le lien d’installation, copie-le puis colle-le ici. Utilise « Copier le lien », pas « Installer ».": [
   "src/ui/addonConfig.ts"
@@ -13089,7 +13089,7 @@
   "src/ui/previously.ts"
  ],
  "Rappel tard le soir": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Rapport copié": [
   "src/ui/migration.js"
@@ -13115,7 +13115,7 @@
   "src/ui/fiche.js"
  ],
  "Recharge l’interface après 5 minutes sans interaction, hors lecture et plein écran.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Recharger": [
   "src/player/sessionUi.ts"
@@ -14413,11 +14413,11 @@
  "Résolution": [
   "src/player/sessionActions.ts",
   "src/sources/picker.ts",
-  "src/ui/settings.js",
+  "src/ui/settingsPanels.ts",
   "src/ui/tvControls.ts"
  ],
  "Résolution maximale": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Résultat peu fiable : réessaie sur une scène avec beaucoup de dialogues.": [
   "src/player/sessionTracks.ts"
@@ -14551,7 +14551,7 @@
   "src/ui/deviceApprove.ts"
  ],
  "Saisir un code": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Saisis le code de ton profil pour créer un salon.": [
   "src/party/createError.ts"
@@ -14688,7 +14688,7 @@
   "src/data/retro.ts"
  ],
  "Sang et blessures": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Sans": [
   "src/player/panels.ts"
@@ -14753,13 +14753,13 @@
   "src/ui/admin/pilotage.ts"
  ],
  "Saute le générique d’ouverture quand il est repéré.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Saute le générique et le récap en un geste, ou tout seul.": [
   "src/ui/featureCatalog.ts"
  ],
  "Saute le « précédemment » quand il est repéré.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Sauvegarde Nuvio": [
   "src/ui/migration.js"
@@ -14834,10 +14834,10 @@
   "src/ui/scenes.ts"
  ],
  "Scènes sensibles": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Scènes suggestives": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Scénario": [
   "src/ui/fiche.js",
@@ -14923,7 +14923,7 @@
   "src/player/panels.ts"
  ],
  "Sert à choisir une source que ta connexion peut lire.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Serveur": [
   "src/ui/tv.js"
@@ -15336,7 +15336,7 @@
   "src/player/tracks.ts",
   "src/remote/phoneView.ts",
   "src/ui/guestsubs.ts",
-  "src/ui/settings.js",
+  "src/ui/settingsPanels.ts",
   "src/ui/tvControls.ts",
   "src/ui/tvPanels.ts"
  ],
@@ -15364,7 +15364,7 @@
   "src/player/sessionTracks.ts"
  ],
  "Sous-titres hors langue principale": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Sous-titres karaoké": [
   "src/ui/featureCatalog.ts"
@@ -15379,7 +15379,7 @@
   "src/player/langPolicy.ts"
  ],
  "Sous-vêtements, maillots, scènes de lit sans nudité.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Soutenir": [
   "src/ui/subscribe-ui.js"
@@ -15422,7 +15422,7 @@
  ],
  "Standard": [
   "src/data/tvBox.ts",
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Statistiques": [
   "src/ui/person.ts",
@@ -15624,7 +15624,7 @@
   "src/player/sessionSocial.ts"
  ],
  "Supprime les réponses mémorisées du catalogue ; rien d’autre n’est effacé.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Supprimer": [
   "src/player/notesView.ts",
@@ -15698,7 +15698,7 @@
   "src/ui/downloads.js"
  ],
  "Sur cet appareil. Un tampon plus grand évite les saccades de chargement sur une source lente, mais utilise plus de mémoire et, sur Android, retarde le démarrage et les sauts de quelques secondes (jusqu’à 30 s en Maximum). Appliqué à la prochaine lecture.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Sur iPhone et iPad, tous les navigateurs utilisent le moteur de Safari : aucun ne lit ce format. Lis ce titre en streaming, ou sur un ordinateur ou un téléphone Android.": [
   "src/player/appDownload.ts"
@@ -15713,7 +15713,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Sur la fiche d’un titre, la bande-annonce se lance puis enchaîne sur la lecture.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Sur les autres téléphones du foyer, ouvre Explorer puis Choisir pour moi : la séance apparaît, il suffit de la rejoindre.": [
   "src/ui/pickSwipe.js"
@@ -15968,7 +15968,7 @@
   "src/ui/services.ts",
   "src/ui/settings-langrules.ts",
   "src/ui/settings-sources.js",
-  "src/ui/settings.js",
+  "src/ui/settingsPanels.ts",
   "src/ui/topnav.ts"
  ],
  "Séries comiques": [
@@ -15987,7 +15987,7 @@
   "src/ui/stats.ts"
  ],
  "Séries et épisodes": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Séries françaises": [
   "src/data/rows.ts"
@@ -16140,7 +16140,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Taille de la mémoire tampon": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Taille inconnue": [
   "src/ui/downloadBtn.js",
@@ -16175,7 +16175,7 @@
   "src/player/sessionDialog.ts"
  ],
  "Tard le soir, l’épisode suivant ne se lance pas tout seul : la carte dit à quelle heure il finirait et te demande si tu continues.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Tarif": [
   "src/ui/subscribe-ui.js"
@@ -16372,7 +16372,7 @@
   "src/ui/settings.js"
  ],
  "Tester ma connexion": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Tester tout": [
   "src/ui/admin/platform.ts"
@@ -16501,7 +16501,7 @@
   "src/ui/settings-langrules.ts"
  ],
  "Titres gardés pour le profil « {name} » sur cet appareil.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Titres masqués": [
   "src/ui/hidden.ts"
@@ -17479,7 +17479,7 @@
  "Télécommande": [
   "src/remote/phone.ts",
   "src/remote/phoneView.ts",
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Télécommande indisponible.": [
   "src/ui/settings.js"
@@ -17524,7 +17524,7 @@
   "src/data/avatars.ts"
  ],
  "Un QR code à scanner : ton téléphone devient la télécommande de cet écran, sans compte à saisir.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Un accès a déjà été créé avec cette invitation. Si c’était toi, connecte-toi simplement avec ton identifiant.": [
   "src/ui/foyer-join.ts"
@@ -17657,7 +17657,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Une TV ou un ordinateur affiche un QR code sur sa page de connexion : scanne-le, ou saisis son code.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Une carte à la fois, avec la bande-annonce. Ce que tu gardes, tu le départages ensuite.": [
   "src/ui/pick.ts"
@@ -17801,7 +17801,7 @@
   "src/ui/admin/services.ts"
  ],
  "Utilisé quand une source ne peut pas être lue dans Safari.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Utilisée": [
   "src/ui/household.js"
@@ -17810,7 +17810,7 @@
   "src/ui/settings-downloads.ts"
  ],
  "Utilisée quand la principale manque dans la source. « Version originale » prend la langue d’origine du titre.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Utilisés": [
   "src/ui/admin/users.ts"
@@ -17822,7 +17822,7 @@
   "src/ui/vfWatch.ts"
  ],
  "VLC intégré": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "VO allemande": [
   "src/sources/rank.ts"
@@ -17897,7 +17897,7 @@
   "src/ui/settings-langrules.ts"
  ],
  "Version originale": [
-  "src/ui/settings.js",
+  "src/ui/settingsPanels.ts",
   "src/ui/settingsPreview.ts"
  ],
  "Version originale sans sous-titres": [
@@ -17921,7 +17921,7 @@
  "Vider le cache": [
   "src/ui/admin-palette.ts",
   "src/ui/admin/platform.ts",
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Vider le cache « {prefix} »": [
   "src/ui/admin-palette.ts",
@@ -19624,7 +19624,7 @@
   "src/ui/downloads.js"
  ],
  "{lib} titre(s)": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "{main}, sinon {second}": [
   "src/ui/settingsPreview.ts"
@@ -20553,7 +20553,7 @@
   "src/ui/settings-appearance.ts"
  ],
  "Économie": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Économique": [
   "src/ui/model-combobox.ts"
@@ -20562,13 +20562,13 @@
   "src/remote/phone.ts"
  ],
  "Écran détecté : {screenShortSide} px de hauteur → plafond {h}.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Écran hors ligne": [
   "src/remote/phone.ts"
  ],
  "Écran non détecté : aucun plafond.": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Écran précédent": [
   "src/ui/retro.js"
@@ -20687,7 +20687,7 @@
   "src/data/homeLayout.ts"
  ],
  "Équilibrée": [
-  "src/ui/settings.js"
+  "src/ui/settingsPanels.ts"
  ],
  "Équipe": [
   "src/ui/forum.js"
