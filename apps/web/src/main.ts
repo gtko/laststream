@@ -46,7 +46,7 @@ import { settleExternalWatch } from './player/externalWatch';
 import { renderLater, renderLibrary, renderLibraryPage } from './ui/library';
 import { applyTheme, readTheme } from './data/theme';
 import { applyDeviceMode } from './ui/device';
-import { resetToken, runResetFlow } from './ui/reset-ui.js';
+import { resetToken, runResetFlow } from './ui/reset-ui';
 import { ensureServerSetup } from './ui/server-setup';
 import { app as appNode, detailEl as detailNode, toast } from './ui/dom.js';
 import { state } from './ui/state.js';

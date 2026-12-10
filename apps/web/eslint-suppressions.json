@@ -124,11 +124,6 @@
       "count": 1
     }
   },
-  "src/ui/model-combobox.js": {
-    "laststream/no-html-sink": {
-      "count": 2
-    }
-  },
   "src/ui/parties.js": {
     "laststream/no-html-sink": {
       "count": 4
@@ -177,11 +172,6 @@
   "src/ui/registry.js": {
     "laststream/no-html-sink": {
       "count": 3
-    }
-  },
-  "src/ui/reset-ui.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/search.js": {

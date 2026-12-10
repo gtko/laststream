@@ -351,7 +351,7 @@
   "src/ui/admin/system.ts"
  ],
  "<strong>Aucun modèle pour « {q} »</strong>": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "<strong>Aucun titre masqué</strong>": [
   "src/ui/hidden.js"
@@ -808,7 +808,7 @@
   "src/ui/partypanel.js"
  ],
  "Afficher la liste des modèles": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Afficher le QR code": [
   "src/ui/settings.js"
@@ -1196,7 +1196,7 @@
   "src/ui/migration.js",
   "src/ui/partylobby.js",
   "src/ui/profile-editor.js",
-  "src/ui/reset-ui.js",
+  "src/ui/reset-ui.ts",
   "src/ui/settings-downloads.ts",
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
@@ -2619,7 +2619,7 @@
   "src/ui/auth-ui.js"
  ],
  "Ce lien est invalide, expiré ou déjà utilisé. Demande un nouveau lien au propriétaire du serveur.": [
-  "src/ui/reset-ui.js"
+  "src/ui/reset-ui.ts"
  ],
  "Ce lien est réservé aux comptes Laststream. Demande à l’hôte un lien d’invitation.": [
   "src/ui/parties.js"
@@ -2751,7 +2751,7 @@
   "src/ui/socialProfile.js"
  ],
  "Ce qui a guidé ton choix : {genres}": [
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "Ce qui demande ton attention, puis l’état du serveur en un coup d’œil.": [
   "src/ui/admin/pilotage.ts"
@@ -2881,7 +2881,7 @@
   "src/ui/foyer-join.js"
  ],
  "Cet identifiant ne ressemble pas à « fournisseur/modèle » : vérifie-le sur openrouter.ai.": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Cet identifiant n’est pas valide : e-mail ou pseudo.": [
   "src/ui/foyer-join.js"
@@ -3077,7 +3077,7 @@
   "src/player/panels.ts"
  ],
  "Changer de sélection": [
-  "src/ui/pickDuel.js",
+  "src/ui/pickDuel.ts",
   "src/ui/pickSwipe.js"
  ],
  "Changer de tag : une fois par mois, tes amis restent tes amis.": [
@@ -3087,7 +3087,7 @@
   "src/ui/partylobby.js"
  ],
  "Changer le mot de passe": [
-  "src/ui/reset-ui.js"
+  "src/ui/reset-ui.ts"
  ],
  "Changer l’avatar": [
   "src/ui/socialProfile.js"
@@ -3167,10 +3167,10 @@
   "src/ui/household.js"
  ],
  "Chargement des modèles": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Chargement des modèles…": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Chargement des titres…": [
   "src/ui/libraryPage.js"
@@ -3209,7 +3209,7 @@
   "src/ui/forum.js",
   "src/ui/friendLibrary.js",
   "src/ui/friendNotes.js",
-  "src/ui/model-combobox.js",
+  "src/ui/model-combobox.ts",
   "src/ui/parties.js",
   "src/ui/search.js",
   "src/ui/shows.js",
@@ -3442,7 +3442,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Choisir un modèle": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Choisir un titre": [
   "src/ui/hero.ts"
@@ -3454,7 +3454,7 @@
   "src/ui/socialProfile.js"
  ],
  "Choisir {title}": [
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "Choisis 2 à {VOTE_MAX_OPTIONS} titres : le salon vote, le plus voté est lu.": [
   "src/ui/partylobby.js"
@@ -3503,7 +3503,7 @@
   "src/ui/admin/system.ts"
  ],
  "Choisis un nouveau mot de passe (8 caractères au moins). Toutes tes sessions seront fermées.": [
-  "src/ui/reset-ui.js"
+  "src/ui/reset-ui.ts"
  ],
  "Choisis un pseudo (32 caractères au plus).": [
   "src/ui/partyjoin.js"
@@ -4001,7 +4001,7 @@
   "src/ui/admin-dialog.ts"
  ],
  "Confirme le mot de passe": [
-  "src/ui/reset-ui.js"
+  "src/ui/reset-ui.ts"
  ],
  "Confirmer": [
   "src/player/notesView.ts",
@@ -4156,7 +4156,7 @@
   "src/ui/migration.js"
  ],
  "Contexte": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Continuer": [
   "src/ui/pickSwipe.js"
@@ -4562,7 +4562,7 @@
   "src/ui/scenes.ts"
  ],
  "Dans la même veine": [
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "Dans le même export, choisis historique/watch-history (JSON ou HTML) : les vidéos que tu as vues sur YouTube sont cochées « Vu », sur tous tes appareils.": [
   "src/ui/channels/page.js"
@@ -5899,7 +5899,7 @@
   "src/data/socialText.ts",
   "src/ui/admin/common.ts",
   "src/ui/auth-ui.js",
-  "src/ui/reset-ui.js",
+  "src/ui/reset-ui.ts",
   "src/ui/socialFmt.ts"
  ],
  "Erreur : serveur injoignable, ou ce n’est pas lastAddon. Vérifie l’adresse et que lastAddon tourne.": [
@@ -5977,7 +5977,7 @@
   "src/ui/search.js"
  ],
  "Essaie un autre mot, ou utilise un identifiant personnalisé.": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Essayer": [
   "src/player/webaudio/controller.ts"
@@ -5987,7 +5987,7 @@
   "src/player/sessionFailover.ts"
  ],
  "Et maintenant ?": [
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "Europe": [
   "src/ui/settings-media.js"
@@ -6195,7 +6195,7 @@
   "src/ui/socialConv.ts"
  ],
  "Fermer la liste": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Fermer la liste des amis": [
   "src/ui/socialSidebar.js"
@@ -6729,7 +6729,7 @@
  ],
  "Gratuit": [
   "src/data/openrouterModels.ts",
-  "src/ui/model-combobox.js",
+  "src/ui/model-combobox.ts",
   "src/ui/providers.ts"
  ],
  "Gratuit, sur le site ou l’application de la chaîne.": [
@@ -6971,7 +6971,7 @@
   "src/ui/foyer-join.js"
  ],
  "Identifiant personnalisé.": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Identifiant pour tes amis :": [
   "src/ui/referral-join.js"
@@ -7188,7 +7188,7 @@
   "src/player/whoView.ts"
  ],
  "Impossible de charger la liste des modèles. Saisis l’identifiant à la main, ou réessaie.": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Impossible de charger la suite pour l’instant.": [
   "src/ui/eveningsPane.ts"
@@ -8241,7 +8241,7 @@
  ],
  "Le duel": [
   "src/ui/pick.js",
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "Le détail de l’erreur sera joint au message.": [
   "src/player/ui.ts"
@@ -8732,7 +8732,7 @@
   "src/data/avatars.ts"
  ],
  "Lequel te tente le plus ce soir ?": [
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "Les 10 scènes du jour": [
   "src/ui/scenes.ts"
@@ -9387,7 +9387,7 @@
   "src/data/avatars.ts"
  ],
  "Long contexte": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Lorelei": [
   "src/data/avatars.ts"
@@ -10227,10 +10227,10 @@
   "src/ui/admin/services.js"
  ],
  "Modèle OpenRouter :": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Modèles OpenRouter": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Modérateur nommé.": [
   "src/ui/forum.js"
@@ -10383,10 +10383,10 @@
   "src/ui/admin/common.ts"
  ],
  "Mot de passe modifié. Tu peux te connecter avec le nouveau.": [
-  "src/ui/reset-ui.js"
+  "src/ui/reset-ui.ts"
  ],
  "Mot de passe refusé : 8 caractères au moins.": [
-  "src/ui/reset-ui.js"
+  "src/ui/reset-ui.ts"
  ],
  "Moteur": [
   "src/player/sessionActions.ts",
@@ -10519,7 +10519,7 @@
  ],
  "Nom": [
   "src/ui/homeCreate.ts",
-  "src/ui/model-combobox.js",
+  "src/ui/model-combobox.ts",
   "src/ui/settings-sources.js",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/settingsTv.ts"
@@ -10732,7 +10732,7 @@
   "src/ui/partypanel.js"
  ],
  "Nouveau mot de passe": [
-  "src/ui/reset-ui.js"
+  "src/ui/reset-ui.ts"
  ],
  "Nouveau nom": [
   "src/ui/settings-media.js"
@@ -10884,7 +10884,7 @@
   "src/player/ui.ts"
  ],
  "On prépare le duel…": [
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "On prépare ta pile…": [
   "src/ui/pickSwipe.js"
@@ -11018,7 +11018,7 @@
  "Ouvrir la fiche": [
   "src/ui/admin-palette.js",
   "src/ui/calendarPage.js",
-  "src/ui/pickDuel.js",
+  "src/ui/pickDuel.ts",
   "src/ui/pickSwipe.js"
  ],
  "Ouvrir la fiche : {title}": [
@@ -11213,7 +11213,7 @@
   "src/data/episodeParts.ts"
  ],
  "Pas assez de titres pour un duel avec cette sélection.": [
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "Pas d'audio": [
   "src/player/langPolicy.ts"
@@ -11913,7 +11913,7 @@
   "src/ui/socialProfileModel.ts"
  ],
  "Prix": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Prix variable": [
   "src/data/openrouterModels.ts"
@@ -12617,10 +12617,10 @@
   "src/ui/search.js"
  ],
  "Rechercher un modèle": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Rechercher un modèle, un fournisseur…": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Rechercher un personnage, une série, un jeu…": [
   "src/ui/avatar-studio.js"
@@ -12857,7 +12857,7 @@
   "src/ui/invites.js"
  ],
  "Rejouer": [
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "Relance demandée.": [
   "src/ui/admin-palette.js",
@@ -13194,7 +13194,7 @@
   "src/ui/search.js"
  ],
  "Revenir à la liste": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Revoir la rétrospective": [
   "src/ui/retro.js"
@@ -13556,7 +13556,7 @@
  ],
  "Réessaie dans {retryAfterSec} s.": [
   "src/ui/admin/common.ts",
-  "src/ui/reset-ui.js"
+  "src/ui/reset-ui.ts"
  ],
  "Réessaie dans {v}.": [
   "src/ui/auth-ui.js"
@@ -13581,7 +13581,7 @@
   "src/ui/household.js",
   "src/ui/infinite.ts",
   "src/ui/invites.js",
-  "src/ui/model-combobox.js",
+  "src/ui/model-combobox.ts",
   "src/ui/parties.js",
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
@@ -14194,7 +14194,7 @@
   "src/ui/auth-ui.js",
   "src/ui/forum.js",
   "src/ui/parties.js",
-  "src/ui/reset-ui.js",
+  "src/ui/reset-ui.ts",
   "src/ui/settings-media.js"
  ],
  "Se connecter ou créer un compte": [
@@ -14285,7 +14285,7 @@
  ],
  "Serveur injoignable : réessaie dans un instant.": [
   "src/ui/household.js",
-  "src/ui/reset-ui.js"
+  "src/ui/reset-ui.ts"
  ],
  "Serveur injoignable : vérifie ta connexion et réessaie.": [
   "src/party/join.ts"
@@ -15836,7 +15836,7 @@
   "src/ui/words.js"
  ],
  "Ton choix ce soir": [
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "Ton choix est gardé sur cet appareil.": [
   "src/ui/settings-appearance.js"
@@ -16001,7 +16001,7 @@
   "src/ui/profile-editor.js"
  ],
  "Tour {n} sur {total}": [
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "Tous": [
   "src/ui/addonCatalogPage.js",
@@ -16216,7 +16216,7 @@
   "src/ui/addonCatalogPage.js",
   "src/ui/collections.js",
   "src/ui/discover.js",
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Trois coups de cœur au maximum : retire-en un pour en choisir un autre.": [
   "src/ui/invites.js"
@@ -16281,7 +16281,7 @@
  ],
  "Trop de tentatives.": [
   "src/ui/auth-ui.js",
-  "src/ui/reset-ui.js"
+  "src/ui/reset-ui.ts"
  ],
  "Trop de tentatives. Réessaie dans quelques minutes.": [
   "src/ui/foyer-join.js"
@@ -16847,7 +16847,7 @@
   "src/ui/admin/common.ts",
   "src/ui/auth-ui.js",
   "src/ui/referral-join.js",
-  "src/ui/reset-ui.js",
+  "src/ui/reset-ui.ts",
   "src/ui/socialFmt.ts"
  ],
  "Une erreur est survenue. Réessaie dans un instant.": [
@@ -16933,14 +16933,14 @@
   "src/ui/downloads.js"
  ],
  "Utiliser un identifiant personnalisé": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Utiliser {name}": [
   "src/ui/settings-media.js",
   "src/ui/settings-sources.js"
  ],
  "Utiliser « {q} » comme identifiant": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Utilisé": [
   "src/ui/admin/account-drawer.js",
@@ -18102,10 +18102,10 @@
   "src/ui/retro.js"
  ],
  "modèle": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "modèles": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "moitié prix la 1re année avec ton billet": [
   "src/ui/subscribe-ui.js"
@@ -18562,7 +18562,7 @@
   "src/ui/tv.js"
  ],
  "{ctx} de contexte": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "{day} à {time}": [
   "src/ui/downloads.js"
@@ -19433,7 +19433,7 @@
   "src/ui/admin/account-drawer.js"
  ],
  "· prix par million de tokens (entrée / sortie)": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "· recherche en cours…": [
   "src/ui/downloadBtn.js"
@@ -19606,7 +19606,7 @@
   "src/ui/settings-appearance.js"
  ],
  "Économique": [
-  "src/ui/model-combobox.js"
+  "src/ui/model-combobox.ts"
  ],
  "Écran connecté": [
   "src/remote/phone.ts"
@@ -19888,7 +19888,7 @@
   "src/ui/pickSwipe.js"
  ],
  "◀ ▶ pour hésiter, OK pour choisir": [
-  "src/ui/pickDuel.js"
+  "src/ui/pickDuel.ts"
  ],
  "✓ Dans ma liste": [
   "src/ui/socialConvDom.ts"

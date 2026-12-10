@@ -10,7 +10,7 @@ import { state } from './state.js';
 import { esc } from './util';
 import { filters, profileId, sel } from './pickSel';
 import { resetSwipe, showSwipe, teardownSwipe } from './pickSwipe.js';
-import { resetDuel, showDuel, teardownDuel } from './pickDuel.js';
+import { resetDuel, showDuel, teardownDuel } from './pickDuel';
 import { mountTonight, tonightNote } from './pickTonight';
 import { t, tn } from '../i18n';
 
