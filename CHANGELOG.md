@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.207 – 2026-12-10
+
+- refactor(web): migration TypeScript ui/ lots 53-54 (transitions affiche → fiche, lien direct) (#292) — @gtko
+- Scènes cultes : le film s'ouvre quand même si la fenêtre ne peut pas lire la scène (#291) — @gtko
+
 ## v1.0.206 – 2026-12-10
 
 - refactor(web): migration TypeScript ui/ lots 43-52 (Apparence, fenêtre modale, mouvement, Social…) (#290) — @gtko
