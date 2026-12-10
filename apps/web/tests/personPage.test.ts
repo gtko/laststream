@@ -26,6 +26,11 @@ const PERSON = {
     ],
   },
 };
+// Filmographie fournie : rangées « Les plus récents » et « Les mieux notés » en plus.
+const MANY = Array.from({ length: 10 }, (_, i) => ({
+  id: 100 + i, media_type: i % 3 ? 'movie' : 'tv', ...(i % 3 ? { title: 'Film ' + i, release_date: (2000 + i) + '-01-01' } : { name: 'Série ' + i, first_air_date: (2000 + i) + '-01-01' }),
+  character: 'Rôle', popularity: 100 - i * 7, vote_count: 500, vote_average: 5 + (i % 4), poster_path: '/x.jpg', genre_ids: [18],
+}));
 vi.mock('../src/data/lt', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/data/lt')>();
   return {
@@ -35,6 +40,7 @@ vi.mock('../src/data/lt', async (importOriginal) => {
       if (p === 'person/404') throw new Error('introuvable');
       if (p === 'person/7' && params.language === 'en-US') return { biography: 'An actress. '.repeat(40) };
       if (p === 'person/7') return structuredClone(PERSON);
+      if (p === 'person/8') return { ...structuredClone(PERSON), id: 8, combined_credits: { cast: MANY, crew: [] } };
       return { results: [] };
     }),
     personWhy: vi.fn(async () => ({ text: 'Actrice lyonnaise, révélée par une série.' })),
@@ -78,6 +84,20 @@ describe('fiche personnalité', () => {
     expect((detail().querySelector('#pp-why') as HTMLElement).hidden).toBe(false);
     expect(detail().querySelector('#pp-why-text')!.textContent).toContain('lyonnaise');
     expect(detail().querySelector('#pp-series')!.textContent).not.toContain('Talk-show');
+  });
+
+  it('rangées : populaires, plus récents, films, séries par popularité, mieux notés', async () => {
+    await open('#/person/7');
+    expect(detail().querySelector('#pp-recent')).toBeNull(); // trop peu de crédits
+    expect(detail().querySelector('#pp-top')).toBeNull();
+    await open('#/person/8');
+    const names = (id: string) => Array.from(detail().querySelectorAll('#' + id + ' [data-tile] .t-name, #' + id + ' .card-title, #' + id + ' [aria-label]'))
+      .map((n) => n.getAttribute('aria-label') || n.textContent || '');
+    const ids = Array.from(detail().querySelectorAll('.pp-rows > .row-section')).map((n) => n.id);
+    expect(ids.slice(0, 5)).toEqual(['pp-known', 'pp-recent', 'pp-films', 'pp-series', 'pp-top']);
+    expect(names('pp-recent')[0]).toContain('9');
+    expect(names('pp-films')[0]).toContain('Film 1');
+    expect(names('pp-series')[0]).toContain('Série 0');
   });
 
   it('filmographie complète : filtres et tris', async () => {

@@ -9103,6 +9103,7 @@
  "Les mieux notés": [
   "src/data/featured.ts",
   "src/ui/homeCreate.ts",
+  "src/ui/person.ts",
   "src/ui/services.ts"
  ],
  "Les mêmes informations que pour ouvrir {kind} dans ton navigateur.": [
@@ -9132,14 +9133,13 @@
  "Les plus choisis": [
   "src/ui/avatar-studio.js"
  ],
- "Les plus connus": [
+ "Les plus populaires": [
+  "src/ui/homeCreate.ts",
   "src/ui/person.ts"
  ],
- "Les plus populaires": [
-  "src/ui/homeCreate.ts"
- ],
  "Les plus récents": [
-  "src/ui/homeCreate.ts"
+  "src/ui/homeCreate.ts",
+  "src/ui/person.ts"
  ],
  "Les prochaines soirées de « {title} » seront annulées pour tous les invités.": [
   "src/ui/eveningActions.ts"
