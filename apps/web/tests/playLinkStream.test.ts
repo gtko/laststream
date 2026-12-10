@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 const calls = vi.hoisted(() => [] as unknown[][]);
 vi.mock('../src/player/session', () => ({ playSource: (...a: unknown[]) => { calls.push(a); return 'lancé'; } }));
-vi.mock('../src/player/caps', () => ({ inShell: () => false, browserCaps: () => ({}) }));
 
 import { playLinkStream } from '../src/ui/playLink';
 import type { Stream } from '../src/data/stream';

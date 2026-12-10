@@ -732,6 +732,7 @@
     "apps/web/src/karaoke/wordPopover.ts",
     "apps/web/src/mediaServers/shellCall.ts",
     "apps/web/src/mediaServers/sync.ts",
+    "apps/web/src/player/caps.ts",
     "apps/web/src/player/icons.ts",
     "apps/web/src/player/shellEnv.ts",
     "apps/web/src/relay/stats.ts",
