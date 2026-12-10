@@ -5208,11 +5208,11 @@
   "src/player/sessionActions.ts"
  ],
  "Déconnecter": [
-  "src/ui/remoteDialog.js",
+  "src/ui/remoteDialog.ts",
   "src/ui/syncTrakt.ts"
  ],
  "Déconnecter tous les téléphones": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Déconnecter {s} ?": [
   "src/ui/syncTrakt.ts"
@@ -7242,7 +7242,7 @@
   "src/ui/channels/page.js"
  ],
  "Impossible de préparer le code. Vérifie la connexion puis rouvre cette fenêtre.": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Impossible de préparer l’image.": [
   "src/ui/retro.js"
@@ -7988,7 +7988,7 @@
   "src/remote/phone.ts"
  ],
  "La télécommande n’est pas disponible sur ce serveur.": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "La vidéo de ce fichier (HEVC, AV1…) n’est pas lue par ce navigateur.": [
   "src/player/offlinePlay.ts"
@@ -8201,7 +8201,7 @@
   "src/ui/syncTrakt.ts"
  ],
  "Le code change toutes les 5 minutes et ne sert qu’une fois. Aucun compte n’est demandé sur le téléphone.": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Le code compte 4 chiffres.": [
   "src/ui/settings.js"
@@ -10496,7 +10496,7 @@
   "src/ui/channels/page.js"
  ],
  "Ne plus utiliser la télécommande sur cet écran": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Ne renvoie que des torrents : aucune source lisible": [
   "src/ui/settings-sources.js"
@@ -11562,7 +11562,7 @@
   "src/ui/admin/sections.ts"
  ],
  "Piloter avec mon téléphone": [
-  "src/ui/remoteDialog.js",
+  "src/ui/remoteDialog.ts",
   "src/ui/settings.js"
  ],
  "Piste audio": [
@@ -12125,7 +12125,7 @@
   "src/player/clipView.ts"
  ],
  "Préparation du code…": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Préparation du fichier": [
   "src/player/session.ts"
@@ -12251,7 +12251,7 @@
   "src/ui/shareDialog.js"
  ],
  "QR code de la télécommande": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "QR code du lien": [
   "src/ui/qrcode.ts"
@@ -14107,7 +14107,7 @@
   "src/ui/migration.js"
  ],
  "Scanne ce code avec l’appareil photo de ton téléphone : il devient la télécommande de cet écran (flèches, recherche au clavier, lecture, langues et volume).": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Scanne le QR code affiché sur l’écran (Réglages › Lecture › Télécommande).": [
   "src/remote/phone.ts"
@@ -16681,7 +16681,7 @@
   "src/remote/screen.ts"
  ],
  "Téléphones appairés": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "Téléréalité": [
   "src/data/homeFilters.ts",
@@ -17651,7 +17651,7 @@
   "src/ui/settings.js"
  ],
  "connecté": [
-  "src/ui/remoteDialog.js",
+  "src/ui/remoteDialog.ts",
   "src/ui/syncTrakt.ts"
  ],
  "coréens": [
@@ -17913,7 +17913,7 @@
   "src/player/sessionFailover.ts"
  ],
  "hors ligne": [
-  "src/ui/remoteDialog.js"
+  "src/ui/remoteDialog.ts"
  ],
  "https://addon.exemple/manifest.json ou stremio://…": [
   "src/ui/settings-sources.js"

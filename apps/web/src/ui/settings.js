@@ -672,7 +672,7 @@ detailEl.addEventListener('click', async (e) => {
   if (cat) { e.preventDefault(); goCategory(cat.dataset.setCat); return; }
   const remoteBtn = t.closest('[data-remote-open]');
   if (remoteBtn) {
-    void import('./remoteDialog.js').then((m) => m.openRemoteDialog(remoteBtn)).catch((err) => toastError(tr('Télécommande indisponible.'), err, 'telecommande'));
+    void import('./remoteDialog').then((m) => m.openRemoteDialog(remoteBtn)).catch((err) => toastError(tr('Télécommande indisponible.'), err, 'telecommande'));
     return;
   }
   const tg = t.closest('[data-set-toggle]');
