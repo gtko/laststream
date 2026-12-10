@@ -20,6 +20,9 @@ vi.mock('../src/data/auth', () => ({
   onAuthChange: () => () => undefined,
   refreshRemote: vi.fn(() => Promise.resolve()),
 }));
+// Badge « Synchro Trakt / Simkl » du tableau des fonctions : compté à part (tests/featuresFlow.test.ts).
+const unlocked = vi.hoisted(() => [] as string[]);
+vi.mock('../src/data/features', () => ({ unlockFeature: (id: string) => { unlocked.push(id); return true; } }));
 vi.mock('../src/ui/dom.js', () => ({ detailEl: document.body, toast: vi.fn() }));
 vi.mock('../src/ui/admin-dialog', () => ({ confirmDialog: vi.fn(() => Promise.resolve(true)) }));
 vi.mock('../src/ui/qrcode', () => ({ qrSvg: () => document.createElement('svg') }));
@@ -64,6 +67,7 @@ describe('carte Trakt', () => {
     vi.useRealTimers();
     await vi.waitFor(() => expect(document.body.textContent).toContain('Synchro faite : 3 vus reçus, 1 vus envoyés.'));
     expect(api.runSync).toHaveBeenCalledWith('p1', 'trakt', true);
+    expect(unlocked).toContain('trakt');
     expect(document.body.textContent).toContain('cinephile');
     const scrobble = document.querySelector<HTMLElement>('[data-sync-opt="scrobble"]')!;
     expect(scrobble.getAttribute('aria-checked')).toBe('false');

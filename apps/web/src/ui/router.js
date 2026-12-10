@@ -14,6 +14,7 @@ import { closeHover } from './hover';
 import { renderContinue, renderHome, startHomeLive, stopHomeLive } from './home.js';
 import { consumeLayoutDirty } from '../data/homeLayout';
 import { notifyHomeChange } from '../data/homeFilters';
+import { unlockRoute } from '../data/features';
 import { renderLater, renderLibrary } from './library';
 import { closeModal } from './modal';
 import { closePlayer } from './player.js';
@@ -62,6 +63,7 @@ const lazy = {
   words: lazyView('words', () => import('./words')),
   tvHub: lazyView('tvHub', () => import('./tvHub')),
   device: lazyView('device', () => import('./deviceApprove')),
+  features: lazyView('features', () => import('./featuresPage')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
 let navToken = 0;
@@ -98,6 +100,7 @@ const teardownRetro = () => loaded.retro?.teardownRetro();
 const teardownChannels = () => loaded.channels?.teardownChannels();
 const teardownWords = () => loaded.words?.teardownWords();
 const teardownTvHub = () => loaded.tvHub?.teardownTvHub();
+const teardownFeatures = () => /** @type {{ features?: { teardownFeatures: () => void } }} */ (loaded).features?.teardownFeatures();
 
 /** Page d'addon ouverte (catalogue ou fiche) : son `destroy()` est appelé en la quittant (voir teardownAddonView). */
 let addonView = null;
@@ -139,6 +142,7 @@ export function showView(r) {
   else if (r.kind === 'taste') open(lazy.taste, (m) => m.showTaste());
   else if (r.kind === 'words') open(lazy.words, (m) => m.showWords());
   else if (r.kind === 'device') open(lazy.device, /** @param {{ showDeviceApprove: (code: string) => void }} m */ (m) => m.showDeviceApprove(r.code));
+  else if (r.kind === 'features') open(lazy.features, /** @param {{ showFeatures: () => void }} m */ (m) => m.showFeatures());
   else if (r.kind === 'retro') open(lazy.retro, (m) => m.showRetro(r.year, r.month));
   else if (r.kind === 'friends') openSidebar();
   else if (r.kind === 'friend') open(lazy.friendLibrary, (m) => m.showFriendLibrary(r.id));
@@ -227,6 +231,7 @@ function parseRouteRaw() {
   // Connexion d'un appareil par QR code : #/appareil (saisie du code) ou #/appareil/<code> (lien du QR code).
   r = /^#\/appareil(?:\/([A-Za-z0-9-]{1,12}))?$/.exec(h);
   if (r) return { kind: 'device', code: r[1] || '' };
+  if (h === '#/fonctions') return { kind: 'features' };
   r = /^#\/retro(?:\/(20\d\d)(?:-(0[1-9]|1[0-2]))?)?$/.exec(h);
   if (r) return { kind: 'retro', year: r[1] ? Number(r[1]) : 0, month: r[2] ? Number(r[2]) : 0 };
   if (h === '#/friends') return { kind: 'friends' };
@@ -283,6 +288,7 @@ export function route() {
   state.curHash = location.hash || '';
   state.restoreY = pop && state.scrolls.has(state.curHash) ? state.scrolls.get(state.curHash) : null;
   const r = parseRoute();
+  unlockRoute(r); // tableau des fonctions : Ce soir ?, Calendrier, Scènes cultes… comptent dès la page ouverte
   // #/parties est devenue #/ensemble : l'adresse est remplacée (pas d'entrée d'historique en plus) puis la route rejouée.
   if (r && r.redirect) {
     location.replace(r.redirect);
@@ -303,6 +309,7 @@ export function route() {
   teardownChannels(); // chaînes YouTube et Twitch : lecteurs officiels et écouteurs arrêtés
   teardownWords(); // carnet de mots quitté : extrait sonore arrêté
   teardownTvHub(); // espace TV quitté : plus de mise à jour des barres de progression
+  teardownFeatures(); // tableau des fonctions quitté : plus de mise à jour aux déblocages
   if (r) {
     stopHomeLive(); // accueil masqué par la vue ouverte : pas de resynchronisation ni d'écouteurs d'accueil pendant ce temps
     if (!state.inDetail) {

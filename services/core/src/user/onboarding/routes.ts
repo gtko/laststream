@@ -11,7 +11,7 @@ import { APP_EVENTS, captureOnboarding, type OnboardingEvent, type OnboardingPro
  * Parcours d'accueil (onboarding), sous /user :
  * - POST /onboarding/event → étape franchie ou geste dans le guide, relayé à PostHog au nom du compte → 204
  *
- * Seules des valeurs fermées passent (pas de texte libre) : événement, étape, plateforme, type de source.
+ * Seules des valeurs fermées passent (pas de texte libre) : événement, étape, plateforme, type de source, fonction.
  */
 const eventSchema = z
   .object({
@@ -19,6 +19,8 @@ const eventSchema = z
     etape: z.enum(['compte', 'membres', 'sources', 'film']).optional(),
     plateforme: z.enum(['web', 'windows', 'macos', 'linux', 'android', 'tv']).optional(),
     type: z.enum(['extension', 'mediatheque']).optional(),
+    // Identifiant d'une fonction du tableau des badges (apps/web/src/data/featuresCore.ts) : forme fermée, pas de texte libre.
+    fonction: z.string().regex(/^[a-z][a-z0-9-]{1,30}$/).optional(),
     version: z.string().regex(/^\d{1,3}\.\d{1,3}\.\d{1,4}$/).optional(),
   })
   .strict();

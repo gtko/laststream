@@ -1,0 +1,58 @@
+/* Page « Ce que Laststream sait faire » (#/fonctions, ui/featuresPage.ts) : badges façon succès Steam.
+ * Couleurs : jetons du thème seulement (or pour les badges obtenus, accent pour l'avancement). */
+.feat-page { padding: 0 var(--gutter) 96px; outline: none; }
+.feat-head { display: flex; flex-direction: column; gap: 10px; max-width: 760px; padding: 84px 0 20px; }
+.feat-title { margin: 0; font-family: var(--ff-title); font-weight: 800; font-size: clamp(30px, 4.5vw, 56px); line-height: 1; letter-spacing: -0.03em; outline: none; }
+.feat-intro { margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
+
+.feat-sum { display: flex; align-items: center; gap: 24px; padding: 20px 24px; border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(120deg, var(--surface), color-mix(in srgb, var(--gold) 14%, var(--surface))); }
+.feat-count { margin: 0; flex: none; font-family: var(--ff-title); line-height: 1; color: var(--muted); font-size: 22px; font-weight: 700; }
+.feat-count strong { font-size: clamp(40px, 6vw, 64px); font-weight: 800; letter-spacing: -0.03em; color: var(--gold); }
+.feat-sum-r { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+.feat-sum-t { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+.feat-bar { height: 10px; border-radius: 99px; background: rgba(var(--ink-rgb), 0.08); overflow: hidden; }
+.feat-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 0.6s ease; }
+.feat-recent { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.feat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 6px; border-radius: 99px; font-size: 12px; font-weight: 700; color: var(--text);
+  background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.feat-chip svg { width: 16px; height: 16px; color: var(--gold); }
+
+.feat-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 4px; }
+.feat-filter { padding: 8px 16px; border-radius: 99px; border: 1px solid var(--line-2); background: transparent; color: var(--muted); font: 700 14px var(--ff-body); cursor: pointer; }
+.feat-filter[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.feat-filter:focus-visible, .feat-try:focus-visible { outline: 3px solid var(--text-hi); outline-offset: 2px; }
+
+.feat-group { margin-top: 28px; }
+.feat-group h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; font-family: var(--ff-title); font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.feat-g-n { font-family: var(--ff-body); font-size: 13px; font-weight: 700; color: var(--dim); }
+.feat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+.feat-card { display: flex; gap: 16px; min-width: 0; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+.feat-card.is-on { border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 10%, var(--surface)), var(--surface)); }
+.feat-badge { position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px;
+  background: rgba(var(--ink-rgb), 0.06); color: var(--dim); }
+.feat-badge > svg { width: 28px; height: 28px; }
+.feat-card.is-on .feat-badge { color: var(--bg); background: linear-gradient(145deg, var(--gold), color-mix(in srgb, var(--gold) 55%, var(--accent)));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--gold) 35%, transparent); }
+.feat-lock { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--surface-3); color: var(--muted); border: 2px solid var(--surface); }
+.feat-lock svg { width: 12px; height: 12px; }
+.feat-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.feat-name { margin: 0; font-size: 16px; font-weight: 800; color: var(--text); }
+.feat-card:not(.is-on) .feat-name { color: var(--soft); }
+.feat-desc, .feat-how { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.feat-how { color: var(--dim); }
+.feat-when { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--gold); }
+.feat-when svg { width: 14px; height: 14px; flex: none; }
+.feat-try { align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; margin-top: 6px; padding: 6px 12px 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); text-decoration: none; }
+.feat-try svg { width: 14px; height: 14px; }
+.feat-none { margin: 28px 0 0; font-size: 15px; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .feat-head { padding-top: 72px; }
+  .feat-sum { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; }
+  .feat-card { padding: 14px; gap: 12px; }
+  .feat-badge { width: 48px; height: 48px; border-radius: 14px; }
+}

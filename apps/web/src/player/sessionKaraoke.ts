@@ -17,6 +17,7 @@ import type { Cue } from './subs';
 import type { NativeEngine } from './engines.js';
 import type { SubtitleTrack } from './tracks';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
+import { unlockFeature } from '../data/features';
 
 /** Module du karaoké (karaoke/index.ts), chargé à la demande au premier sous-titre affiché. */
 type KaraokeModule = typeof import('../karaoke/index');
@@ -321,6 +322,7 @@ function speakerColors(c: Current, i: number): string[] | null {
 }
 
 function startKaraoke(c: Current): void {
+  unlockFeature('karaoke');
   const p = c.p;
   const s = p.subs;
   const cues = c.cues;

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.214 – 2026-12-10
+
+- TV : désactiver les listes GitHub (Free-TV, iptv-org) dans « Déjà inclus » (#300) — @gtko
+
 ## v1.0.213 – 2026-12-10
 
 - Scènes cultes de l'accueil : une seule bande, à la hauteur des autres rangées (#298) — @gtko

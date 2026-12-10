@@ -55,7 +55,8 @@ interface OnboardingHooks {
 let hooks: OnboardingHooks = { tv: () => false, mediaServers: () => 0 };
 export const setOnboardingHooks = (h: OnboardingHooks): void => { hooks = h; };
 
-function platform(): 'web' | 'windows' | 'android' | 'tv' {
+/** Plateforme de l'app, telle que le serveur l'accepte (aussi pour le tableau des fonctions, data/features.ts). */
+export function onboardingPlatform(): 'web' | 'windows' | 'android' | 'tv' {
   if (hooks.tv()) return 'tv';
   if (isAndroidApp()) return 'android';
   return isShellEnvironment() ? 'windows' : 'web';
@@ -142,7 +143,7 @@ export async function trackOnboarding(event: OnboardingAppEvent, props: Onboardi
   }
   const version = typeof __APP_VERSION__ === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,4}$/.test(__APP_VERSION__) ? __APP_VERSION__ : undefined;
   try {
-    await call('/onboarding/event', { method: 'POST', body: { event, ...props, plateforme: platform(), ...(version ? { version } : {}) } });
+    await call('/onboarding/event', { method: 'POST', body: { event, ...props, plateforme: onboardingPlatform(), ...(version ? { version } : {}) } });
     return true;
   } catch {
     return false;

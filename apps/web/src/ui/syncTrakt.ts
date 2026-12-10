@@ -12,6 +12,7 @@ import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 import '../styles/sync.css';
 import type { DeviceCode, SyncCounts, SyncOptions, SyncService, SyncServiceState } from '../data/syncApi';
+import { unlockFeature } from '../data/features';
 
 type Services = Record<SyncService, SyncServiceState>;
 type Device = DeviceCode & { service: SyncService; profileId: string };
@@ -201,6 +202,7 @@ async function poll() {
     return;
   }
   svc()[s].link = res.link || null;
+  unlockFeature('trakt');
   ui.msg[s] = { text: tr('Compte relié. Première synchro en cours…'), bad: false };
   paint();
   await syncNow(s, true);

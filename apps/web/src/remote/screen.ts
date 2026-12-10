@@ -17,6 +17,7 @@ import { spatialMove } from './spatial';
 import { showRemoteFocus, withVisibleFocus } from './visibleFocus';
 import { t } from '../i18n';
 import { findTitles, homeRows, openTitle, titleDetail } from '../ui/remoteBrowse';
+import { unlockFeature } from '../data/features';
 
 export interface RemotePhone { rid: string; name: string; online: boolean }
 type Command = { a: string; [k: string]: unknown };
@@ -191,6 +192,7 @@ function setPhones(list: unknown): void {
   if (!Array.isArray(list)) return;
   const before = new Set(view.phones.filter((p) => p.online).map((p) => p.rid));
   view.phones = list.filter((p) => p && typeof p.rid === 'string').map((p) => ({ rid: p.rid, name: String(p.name || t('Téléphone')), online: !!p.online }));
+  if (view.phones.length) unlockFeature('telecommande');
   // Qui pilote l'écran se voit : un téléphone qui arrive est annoncé.
   for (const p of view.phones) if (p.online && !before.has(p.rid)) toast(t('{name} pilote Laststream', { name: p.name }));
   emit();

@@ -1,0 +1,14 @@
+/* Annonce « Badge débloqué » (ui/featureToast.ts), façon succès Steam : en bas à droite, quelques secondes. */
+.feat-toast { position: fixed; right: 20px; bottom: 20px; z-index: 1000; display: flex; align-items: center; gap: 14px; max-width: min(360px, calc(100vw - 40px));
+  padding: 12px 18px 12px 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); color: var(--text); text-decoration: none;
+  background: linear-gradient(120deg, var(--surface-3), color-mix(in srgb, var(--gold) 16%, var(--surface-3))); box-shadow: 0 16px 40px rgba(var(--shade-rgb), 0.45);
+  transform: translateY(16px); opacity: 0; transition: transform 0.35s ease, opacity 0.35s ease; }
+.feat-toast.is-in { transform: none; opacity: 1; }
+.feat-toast-badge { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--bg);
+  background: linear-gradient(145deg, var(--gold), color-mix(in srgb, var(--gold) 55%, var(--accent))); }
+.feat-toast-badge svg { width: 24px; height: 24px; }
+.feat-toast-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.feat-toast-k { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.feat-toast-t { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+.feat-toast:focus-visible { outline: 3px solid var(--text-hi); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .feat-toast { transition: none; } }

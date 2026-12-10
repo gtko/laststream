@@ -56,6 +56,7 @@ import type { ProbeSupport } from './audiolevel';
 import type { SubtitleStyle } from './subs';
 import type { PictureChoice } from './picture';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
+import { unlockFeature } from '../data/features';
 
 /** Interface du lecteur : posée à l'ouverture, avant toute action de l'utilisateur. */
 const ui = (): PlayerUI => S.ui as PlayerUI;
@@ -311,7 +312,7 @@ export function onAction(act: string, data?: ActionData): void {
     case 'info': ui().togglePanel('info'); break;
     case 'who': void toggleWho(); break;
     case 'dialog': openDialogPanel(); break;
-    case 'skip': { const seg = activeSkip(S.P.segments, st.time); if (seg) { seekTo(seg.end); ui().toast(tr('Passé')); } break; }
+    case 'skip': { const seg = activeSkip(S.P.segments, st.time); if (seg) { seekTo(seg.end); ui().toast(tr('Passé')); unlockFeature('passer-intro'); } break; }
     case 'skip-wrong': { const seg = activeSkip(S.P.segments, st.time); if (seg) sendSegment(seg.kind as MarkKind, seg.start, seg.end, true); break; }
     case 'next': { const nx = nextRef(); if (nx) playEpisode(nx.season, nx.episode); else { ui().toast(tr('Dernier épisode')); resumeNative(S.P); } break; }
     case 'next-dismiss': S.P.nextDismissed = true; ui().setNextCard(null); break;
@@ -372,6 +373,7 @@ export function onAction(act: string, data?: ActionData): void {
     case 'night': {
       const on = !nightStored();
       storeNight(on);
+      if (on) unlockFeature('mode-nuit');
       Promise.resolve(S.P.engine.setNight ? S.P.engine.setNight(on) : 'unavailable').then((st) => {
         ui().refreshPanel();
         if (on && st === 'unavailable') ui().toast(tr('Mode nuit indisponible pour cette source dans le navigateur'), 4500);

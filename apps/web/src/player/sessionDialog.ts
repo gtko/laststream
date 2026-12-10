@@ -15,6 +15,7 @@ import { S, activeLangPrefs, originalLangOf } from './sessionState';
 import { getLocale, t as tr } from '../i18n';
 import type { DialogResult, DialogSource, DialogTrack } from './dialogFind';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';
+import { unlockFeature } from '../data/features';
 
 type DialogState = NonNullable<PlayerSession['dialog']>;
 /** Piste de sous-titres lisible pour la recherche (piste du fichier ou externe). */
@@ -39,6 +40,7 @@ export const isDialogOpen = () => !!S.ui && S.ui.panel === PANEL;
 export function toggleDialog(): void {
   if (isDialogOpen()) { ui().closePanel(); return; }
   openDialog();
+  unlockFeature('dialogues');
 }
 
 async function fetchText(p: PlayerSession, track: SubTrack): Promise<string> {

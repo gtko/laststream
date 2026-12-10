@@ -5,6 +5,8 @@ import {
 import { clearDubOnly, getLangPrefs, normalizeLangPrefs, setLangPrefs, LANG_PREFS_KEY, type LangPrefs } from './langPrefs';
 import { readCustomPalettes, readPalette, readTheme, resolveTheme, saveCustomPalettes, savePalette, saveTheme } from './theme';
 import { DEFAULT_PALETTE_ID } from './palettes';
+import { readBadges, writeBadges } from './badgesStore';
+import { parseBadges } from './featuresCore';
 
 /**
  * Langues retenues par série (player/memory.ts) : copie des plus récentes, envoyée telle quelle au compte ; celle reçue
@@ -57,6 +59,8 @@ export function snapshotPrefs(): PrefsSnapshot {
     ...(dubOnly === undefined ? {} : { langDubOnly: dubOnly }),
     // Langues retenues par série (choix manuels pendant la lecture), les plus récentes : suivent le profil d'un appareil à l'autre.
     ...memorySync(),
+    // Badges du tableau des fonctions (#/fonctions) : une trentaine de dates au plus, bien sous la limite de 4 Ko.
+    badges: readBadges(),
   };
 }
 
@@ -92,6 +96,8 @@ export function applyPrefs(s: PrefsSnapshot): boolean {
   // Sans valeur pour ce profil, le défaut s'applique (activé pour un enfant), jamais le choix d'un autre profil.
   if (typeof s.langDubOnly === 'boolean') setLangPrefs({ dubOnly: s.langDubOnly });
   else clearDubOnly();
+  // Sans badges pour ce profil : aucun (jamais ceux d'un autre profil).
+  writeBadges(parseBadges(s.badges));
   try {
     // Profil sans copie au compte : aucune copie d'un autre profil ne reste sur l'appareil.
     if (s.langMemory && typeof s.langMemory === 'object') {

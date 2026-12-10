@@ -12,6 +12,7 @@ import { field, seg } from './panels';
 import { t } from '../i18n';
 import type { PictureChoice, PictureProfile } from './picture';
 import type { PlayerSession, PlayerUI } from './sessionTypes';
+import { unlockFeature } from '../data/features';
 
 /** Moteur vu par l'image améliorée (HtmlEngine ou MpvEngine d'engines.ts) : seulement l'état du traitement. */
 interface PicEngine {
@@ -151,6 +152,7 @@ export function pictureHtml(pic: PicturePanel | null): string {
 /** Choix de la personne (« auto » ou un profil), mémorisé sur l'appareil puis appliqué. */
 export function choosePicture(choice: PictureChoice): Promise<string> {
   storePictureChoice(choice);
+  unlockFeature('image');
   return applyPicture(S.P);
 }
 

@@ -48,6 +48,8 @@ async function openTaste() {
   router.route();
   location.hash = '#/gout';
   router.route();
+  // Vue chargée à la demande : sous charge (suite complète avec couverture), l'import peut dépasser quelques tours de boucle.
+  await vi.waitFor(() => { if (!detail().querySelector('.taste-page')) throw new Error('carte pas encore affichée'); }, { timeout: 5000 });
   await settle();
 }
 
