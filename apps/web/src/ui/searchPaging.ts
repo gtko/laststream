@@ -9,33 +9,33 @@ const PEOPLE_ONE = 24;
 export const MAX_PAGES_PER_CLICK = 3;
 
 /** Taille d'un lot (et du départ) pour une section, selon le filtre actif. */
-export function batchSize(kind, filter) {
+export function batchSize(kind: string, filter: string) {
   const single = filter !== 'all';
   return kind === 'people' ? (single ? PEOPLE_ONE : PEOPLE_ALL) : (single ? BASE_ONE : BASE_ALL);
 }
 
 /** Nombre de résultats affichables dans une section après `lots` clics sur « Charger plus ». */
-export function sectionLimit(kind, filter, lots) {
+export function sectionLimit(kind: string, filter: string, lots: unknown) {
   return batchSize(kind, filter) * (1 + Math.max(0, Number(lots) || 0));
 }
 
 /** Le clic doit-il aller chercher d'autres pages ? Oui s'il manque des résultats pour remplir le lot et que la liste n'est pas finie. */
-export function needsMore(loaded, limit, done) {
+export function needsMore(loaded: number, limit: number, done: boolean) {
   return !done && loaded < limit;
 }
 
 /** Résultats chargés mais encore masqués dans une section (jamais négatif). */
-export function hiddenCount(loaded, limit) {
+export function hiddenCount(loaded: number, limit: number) {
   return Math.max(0, loaded - limit);
 }
 
 /** Libellé du bouton : ce qu'il reste ; « + » tant que d'autres pages peuvent encore arriver. */
-export function moreLabel(loaded, limit, done) {
+export function moreLabel(loaded: number, limit: number, done: boolean) {
   const rest = hiddenCount(loaded, limit);
   if (!rest && done) return '';
   return rest ? t('Charger plus ({rest}{v} restant{v2})', { rest, v: (done ? '' : '+'), v2: (rest > 1 ? 's' : '') }) : t('Charger plus');
 }
 
 /** Un bouton est-il utile ? Oui s'il reste des résultats masqués ou d'autres pages à venir. */
-export const hasMore = (loaded, limit, done) => hiddenCount(loaded, limit) > 0 || !done;
+export const hasMore = (loaded: number, limit: number, done: boolean) => hiddenCount(loaded, limit) > 0 || !done;
 

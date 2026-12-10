@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const sources = vi.hoisted(() => ({ fetchRowTitles: vi.fn(async () => [] as unknown[]) }));
 const toastFn = vi.hoisted(() => vi.fn());
 vi.mock('../src/data/homeRowSources', () => sources);
-vi.mock('../src/ui/avail.js', () => ({ filterAvailable: async (l: unknown[]) => l }));
+vi.mock('../src/ui/avail', () => ({ filterAvailable: async (l: unknown[]) => l }));
 vi.mock('../src/data/homeFilters', async (orig) => ({ ...(await orig<typeof import('../src/data/homeFilters')>()), keepVisible: (l: unknown[]) => l }));
 vi.mock('../src/ui/tiles.js', () => ({ posterCard: (it: { key: string }) => '<div class="card" data-tile="' + it.key + '"><img src="https://img/' + it.key + '.jpg"></div>', observeTiles: () => undefined }));
 vi.mock('../src/ui/catalog.js', () => ({ register: (x: unknown) => x, toItem: (r: { id: number }, t: string) => ({ key: t + ':' + r.id }) }));
-vi.mock('../src/ui/socialButton.js', () => ({ socialAvailable: () => false }));
+vi.mock('../src/ui/socialButton', () => ({ socialAvailable: () => false }));
 vi.mock('../src/data/flags', () => ({ channelsOn: () => false }));
 vi.mock('../src/ui/dom.js', () => ({ toast: toastFn }));
 

@@ -11,7 +11,7 @@ import { subscribeEvenings } from '../data/eveningsStore';
 import { openEveningForm } from './eveningForm.js';
 import { circleOf, friendName, eveningDay, eveningTime, hasEveningJoin, joinEvening, upcomingEvenings } from '../data/homeSocial';
 import { toast } from './dom.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { posterSrc } from './socialFmt.js';
 import { esc } from './util.js';
 import { t } from '../i18n';

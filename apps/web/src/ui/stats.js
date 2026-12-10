@@ -13,7 +13,7 @@ import { computeStats, DAYPARTS, DETAIL_LIMIT, isFreshMeta, metaFromTmdb, pickDe
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';
-import { columnsSvg, rowsSvg } from './statsCharts.js';
+import { columnsSvg, rowsSvg } from './statsCharts';
 import { state } from './state.js';
 import { esc, fmtMin } from './util.js';
 import { t as tr, intlLocale } from '../i18n';

@@ -23,7 +23,7 @@ import { hv } from './hover.js';
 import { go } from './router.js';
 import { removeVideoResume } from '../data/videoResume';
 import { openPartyDialog } from './partylaunch.js';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { openShareDialog } from './socialHooks.js';
 import { openSources } from './sources-ui.js';
 import { state } from './state.js';

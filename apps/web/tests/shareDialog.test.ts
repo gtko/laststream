@@ -19,7 +19,7 @@ vi.mock('../src/data/socialStore', () => ({
 vi.mock('../src/data/socialV3Api', () => ({ createShareLink: vi.fn(() => Promise.resolve({ url: 'https://x.test/t/ABCDEFGHIJKLMN', code: 'ABCDEFGHIJKLMN', inviteCode: 'inv1' })) }));
 vi.mock('../src/data/socialApi', () => ({ getInvites: vi.fn(() => Promise.resolve({ quota: 5, invites: [{ state: 'free' }, { state: 'free' }, { state: 'free' }, { state: 'used' }] })) }));
 vi.mock('../src/data/lt', () => ({ tmdb: vi.fn(() => Promise.resolve({ results: [{ id: 438631, media_type: 'movie', title: 'Dune', release_date: '2021-09-15', poster_path: '/p.jpg' }, { id: 7, media_type: 'person', name: 'X' }] })) }));
-vi.mock('../src/ui/socialButton.js', () => ({ socialAvailable: () => true }));
+vi.mock('../src/ui/socialButton', () => ({ socialAvailable: () => true }));
 
 import * as store from '../src/data/socialStore';
 import * as api from '../src/data/socialV3Api';

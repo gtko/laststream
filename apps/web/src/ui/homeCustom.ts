@@ -5,11 +5,11 @@ import { getLayout, loadLayout, type CustomRow } from '../data/homeLayout';
 import { fetchRowTitles, type RawTitle } from '../data/homeRowSources';
 import { keepVisible } from '../data/homeFilters';
 import { channelsOn } from '../data/flags';
-import { filterAvailable } from './avail.js';
+import { filterAvailable } from './avail';
 import { register, toItem } from './catalog.js';
 import { row, section } from './fragments.js';
 import { mountRowMenus } from './homeRowMenu';
-import { socialAvailable } from './socialButton.js';
+import { socialAvailable } from './socialButton';
 import { observeTiles, posterCard } from './tiles.js';
 
 /** Une rangée ajoutée qui garde moins de titres que ça n'est pas affichée (pas de rangée presque vide). */
@@ -27,7 +27,7 @@ type Item = { key: string };
 /** Titres affichables d'une rangée : enregistrés, filtrés (vus, masqués), disponibles. */
 export async function prepareTitles(raw: RawTitle[]): Promise<Item[]> {
   const items = raw.map((r) => register(toItem(r, r.media_type)) as Item);
-  return keepVisible(await filterAvailable(items)) as Item[];
+  return keepVisible(await filterAvailable(items) as never) as Item[];
 }
 
 /** Remplit l'emplacement d'une rangée ajoutée. Faux si elle reste vide. */

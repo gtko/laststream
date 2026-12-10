@@ -7,7 +7,7 @@ import { upcomingGridHTML, upcomingRowHTML, withoutUpcoming } from './upcoming';
 import { intlLocale, t as tr } from '../../i18n';
 import { detailEl } from '../dom.js';
 import { topBar } from '../fragments.js';
-import { streamingTabsHTML } from '../hubTabs.js';
+import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';
 import { MoreVideos, VideoPager } from './moreVideos';
 import { state } from '../state.js';

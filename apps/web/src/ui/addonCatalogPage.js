@@ -6,7 +6,7 @@ import { isKidProfile } from '../data/auth';
 import { addonItemOf, addonTypeLabel, rememberMetaPreview } from './addonRows.js';
 import { topBar } from './fragments.js';
 import { infiniteList } from './infinite.js';
-import { fallbackHTML } from './typo.js';
+import { fallbackHTML } from './typo';
 import { esc } from './util.js';
 import { t, intlLocale } from '../i18n';
 

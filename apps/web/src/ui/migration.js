@@ -17,7 +17,7 @@ import { activeSink } from '../data/migration/sink';
 import { parseStremioExport, readStremioAccount, StremioError } from '../data/migration/stremio';
 import { SOURCE_LABEL } from '../data/migration/types';
 import { userStore } from '../data/userStore';
-import { addonLogHTML, importedAddonsHTML, reportHTML } from './migrationReport.js';
+import { addonLogHTML, importedAddonsHTML, reportHTML } from './migrationReport';
 import { fieldRow } from './settings-ui.js';
 import { detailEl, toast } from './dom.js';
 import { esc } from './util.js';
