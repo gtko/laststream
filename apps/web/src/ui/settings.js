@@ -32,7 +32,7 @@ import { migrationCard } from './migration.js';
 import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } from './household.js';
 import {
   CATEGORIES, card, fieldRow, flip, isOn, navHTML, panelHTML, rowHTML, switchRow,
-} from './settings-ui.js';
+} from './settings-ui';
 import { bindSettingsNav, syncNav } from './settings-nav.js';
 import { detailEl, toast, toastError } from './dom.js';
 import { ambientOn } from './constants.js';

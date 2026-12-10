@@ -6,7 +6,7 @@ import { fmtAgo, fmtDateTime, fmtInt, fmtMs, fmtPct, groupRows, purgeList, purge
 import { UserApiError } from '../../data/userApi';
 import '../../styles/admin-platform.css';
 import { lineChart, simpleBar, stackedBar } from '../admin-charts';
-import { confirmDialog } from '../admin-dialog.js';
+import { confirmDialog } from '../admin-dialog';
 import { esc } from '../util';
 import { admCard, adminErr, attempt, badge, empty, kpi, loaded, sectionHead, table } from './common';
 import { loadInto } from './view-state';

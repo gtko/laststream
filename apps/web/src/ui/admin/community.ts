@@ -1,7 +1,7 @@
 /* Espace Communauté : watch parties (salons actifs, fermeture forcée) et modération (messages de salon signalés). */
 import * as api from '../../data/adminApi';
 import { fmtAgo, fmtInt } from '../../data/adminModel';
-import { confirmDialog } from '../admin-dialog.js';
+import { confirmDialog } from '../admin-dialog';
 import { toast } from '../dom.js';
 import { esc } from '../util';
 import { attempt, badge, empty, loaded, sectionHead, table } from './common';

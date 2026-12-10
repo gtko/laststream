@@ -5,7 +5,7 @@ import {
 } from '../data/homeFilters';
 import { isKidProfile } from '../data/auth';
 import { toast } from './dom.js';
-import { card, chipHTML, chipsHTML } from './settings-ui.js';
+import { card, chipHTML, chipsHTML } from './settings-ui';
 import { t as tr, tn } from '../i18n';
 
 /** Retire un titre de l'accueil, avec annulation dans le message. */

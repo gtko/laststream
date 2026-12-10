@@ -8,7 +8,7 @@ import { listParties } from '../data/socialApi';
 import { userStore } from '../data/userStore';
 import { connectHomeEvenings, loadHomeEvenings } from '../data/eveningsHome';
 import { subscribeEvenings } from '../data/eveningsStore';
-import { openEveningForm } from './eveningForm.js';
+import { openEveningForm } from './eveningForm';
 import { circleOf, friendName, eveningDay, eveningTime, hasEveningJoin, joinEvening, upcomingEvenings } from '../data/homeSocial';
 import { toast } from './dom.js';
 import { socialAvailable } from './socialButton';

@@ -89,7 +89,7 @@ beforeAll(async () => {
   adm = await import('../src/ui/admin.js');
   api = await import('../src/data/adminApi');
   ({ auth } = await import('../src/data/auth'));
-  ({ closeAllLayers } = await import('../src/ui/admin-dialog.js'));
+  ({ closeAllLayers } = await import('../src/ui/admin-dialog'));
 });
 
 /** Propriétaire sur un profil adulte : la console est accessible. */

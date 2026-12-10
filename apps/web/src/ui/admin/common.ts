@@ -1,7 +1,7 @@
 /* Briques communes aux sections de la console d'administration : libellés d'erreur, états de chargement, tableaux, cartes,
  * pagination, icônes. Fonctions pures (état -> HTML), sauf `attempt` qui affiche le message d'une action en échec. */
 import { UserApiError } from '../../data/userApi';
-import { SET_ICON } from '../settings-ui.js';
+import { SET_ICON } from '../settings-ui';
 import { esc } from '../util';
 import { t } from '../../i18n';
 

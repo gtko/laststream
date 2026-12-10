@@ -466,11 +466,11 @@
   "src/ui/home.js",
   "src/ui/kids.js",
   "src/ui/parties.js",
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "Accueil et recommandations": [
   "src/ui/hidden.js",
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "Accès": [
   "src/ui/profile-editor.js"
@@ -529,7 +529,7 @@
   "src/ui/constants.js",
   "src/ui/discover.js",
   "src/ui/scenes.ts",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Action annulée.": [
   "src/ui/admin-palette.js",
@@ -1067,7 +1067,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Amis invités": [
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
@@ -1111,7 +1111,7 @@
   "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Animation et programmes jeunesse, hors animés.": [
   "src/ui/settings-langrules.ts"
@@ -1179,14 +1179,14 @@
   "src/player/ui.ts",
   "src/ui/account-delete.js",
   "src/ui/addonConfig.ts",
-  "src/ui/admin-dialog.js",
+  "src/ui/admin-dialog.ts",
   "src/ui/admin/system.js",
   "src/ui/auth-ui.js",
   "src/ui/avatar-studio.js",
   "src/ui/ctxmenu.js",
   "src/ui/downloadBtn.js",
   "src/ui/downloads.js",
-  "src/ui/eveningForm.js",
+  "src/ui/eveningForm.ts",
   "src/ui/feedback.js",
   "src/ui/forum.js",
   "src/ui/friendNotes.js",
@@ -1325,7 +1325,7 @@
  ],
  "Apparence": [
   "src/ui/profile-editor.js",
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "Appels": [
   "src/ui/admin/platform.js"
@@ -1334,7 +1334,7 @@
   "src/ui/admin/platform.js"
  ],
  "Apple TV+": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Application Android : le lecteur natif lit tous les formats (HEVC, AV1, DTS, TrueHD, AC3, EAC3).": [
   "src/player/engine.ts"
@@ -1346,7 +1346,7 @@
   "src/ui/invites.js"
  ],
  "Appliquer à": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Apprendre une langue": [
   "src/ui/settings.js",
@@ -1397,7 +1397,7 @@
   "src/player/ui.ts"
  ],
  "Arte": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Ashley Seo": [
   "src/data/avatars.ts"
@@ -1450,7 +1450,7 @@
   "src/ui/channels/page.js"
  ],
  "Aucun ami invité : tu pourras partager le lien depuis le salon.": [
-  "src/ui/partyCreate.js"
+  "src/ui/partyCreate.ts"
  ],
  "Aucun ami ne correspond à « {q} ».": [
   "src/ui/socialSidebar.js"
@@ -1612,7 +1612,7 @@
  ],
  "Aucun résultat.": [
   "src/ui/avatar-studio.js",
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylobby.js",
   "src/ui/shareDialog.js"
  ],
@@ -1859,10 +1859,10 @@
   "src/ui/admin/account-drawer.js"
  ],
  "Aucune soirée passée": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Aucune soirée à venir": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Aucune source compatible avec tous les invités": [
   "src/ui/partypanel.js"
@@ -1926,7 +1926,7 @@
   "src/player/sessionActions.ts",
   "src/remote/phoneView.ts",
   "src/ui/guestplayer.js",
-  "src/ui/settings-ui.js",
+  "src/ui/settings-ui.ts",
   "src/ui/tvControls.js",
   "src/ui/tvPanels.js"
  ],
@@ -1941,7 +1941,7 @@
   "src/player/ui.ts",
   "src/remote/phoneView.ts",
   "src/ui/player.js",
-  "src/ui/settings-ui.js",
+  "src/ui/settings-ui.ts",
   "src/ui/tvPanels.js"
  ],
  "Audiodescription": [
@@ -2114,7 +2114,7 @@
   "src/ui/shareDialog.js"
  ],
  "Avec {title}": [
-  "src/ui/calendar.js"
+  "src/ui/calendar.ts"
  ],
  "Aventure": [
   "src/data/homeFilters.ts",
@@ -2442,7 +2442,7 @@
  ],
  "Calendrier": [
   "src/data/homeLayout.ts",
-  "src/ui/calendar.js",
+  "src/ui/calendar.ts",
   "src/ui/calendarPage.js",
   "src/ui/topnav.js"
  ],
@@ -2519,7 +2519,7 @@
   "src/ui/collections.js"
  ],
  "Catégories de réglages": [
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "Ce QR code a expiré ou a déjà servi. Scanne celui qui est affiché sur l’écran.": [
   "src/remote/phone.ts"
@@ -2893,7 +2893,7 @@
   "src/data/eveningForm.ts"
  ],
  "Cette action est sensible. Après confirmation, tu n’auras plus à retaper ton mot de passe pendant 10 minutes ; le jeton reste en mémoire dans cet onglet et n’est jamais enregistré.": [
-  "src/ui/admin-dialog.js"
+  "src/ui/admin-dialog.ts"
  ],
  "Cette adresse ne renvoie pas une playlist M3U.": [
   "src/data/tvBox.ts"
@@ -2957,7 +2957,7 @@
  ],
  "Cette rangée n’a pas pu être chargée.": [
   "src/ui/fragments.js",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Cette section n’est pas disponible.": [
   "src/ui/registry.js"
@@ -2967,14 +2967,14 @@
  ],
  "Cette semaine dans tes suivis": [
   "src/data/homeLayout.ts",
-  "src/ui/calendar.js"
+  "src/ui/calendar.ts"
  ],
  "Cette session est verrouillée sur un profil : cette action n’est pas disponible.": [
   "src/ui/household.js"
  ],
  "Cette soirée est annulée ou a déjà commencé.": [
   "src/data/eveningForm.ts",
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Cette soirée n’est plus disponible.": [
   "src/ui/heroSocial.ts",
@@ -2982,11 +2982,11 @@
  ],
  "Cette soirée n’existe plus.": [
   "src/data/eveningForm.ts",
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Cette soirée seulement": [
   "src/ui/eveningActions.ts",
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Cette source (torrent ou lien protégé) ne peut pas être envoyée aux invités par lien : choisis une source débridée ou un lien direct.": [
   "src/ui/partypanel.js"
@@ -3057,7 +3057,7 @@
   "src/player/sessionFailover.ts"
  ],
  "Changer": [
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/socialProfile.js"
  ],
  "Changer d'avatar": [
@@ -3108,7 +3108,7 @@
   "src/ui/settings-appearance.js"
  ],
  "Chaque semaine": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Chaque titre compte pour le mois de sa dernière lecture.": [
   "src/ui/stats.js"
@@ -3205,7 +3205,7 @@
   "src/ui/admin/common.ts",
   "src/ui/calendarPage.js",
   "src/ui/ensembleSide.js",
-  "src/ui/eveningsPane.js",
+  "src/ui/eveningsPane.ts",
   "src/ui/forum.js",
   "src/ui/friendLibrary.js",
   "src/ui/friendNotes.js",
@@ -3358,20 +3358,20 @@
   "src/ui/shareDialog.js"
  ],
  "Chercher un ami ou un proche": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Chercher un ami ou un proche à inviter": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Chercher un avatar à partir d’un mot": [
   "src/ui/avatar-picker.ts"
  ],
  "Chercher un film ou une série": [
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylobby.js"
  ],
  "Chercher un film ou une série…": [
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylobby.js"
  ],
  "Chercher un streamer": [
@@ -3460,7 +3460,7 @@
   "src/ui/partylobby.js"
  ],
  "Choisis d’abord un film ou une série.": [
-  "src/ui/partyCreate.js"
+  "src/ui/partyCreate.ts"
  ],
  "Choisis d’abord une piste de sous-titres.": [
   "src/player/sessionActions.ts"
@@ -3490,7 +3490,7 @@
   "src/ui/migration.js"
  ],
  "Choisis un film ou une série. Chacun lit avec sa propre source : seuls les amis Laststream sont invités.": [
-  "src/ui/partyCreate.js"
+  "src/ui/partyCreate.ts"
  ],
  "Choisis un jour pour voir toutes ses sorties. Une affiche grisée = déjà vu.": [
   "src/ui/calendarPage.js"
@@ -3893,7 +3893,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Compte et apparence": [
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "Compte et profils": [
   "src/ui/settings.js"
@@ -3956,7 +3956,7 @@
   "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Comédies": [
   "src/data/rows.ts"
@@ -3998,14 +3998,14 @@
   "src/ui/addonConfig.ts"
  ],
  "Confirme avec ton mot de passe": [
-  "src/ui/admin-dialog.js"
+  "src/ui/admin-dialog.ts"
  ],
  "Confirme le mot de passe": [
   "src/ui/reset-ui.js"
  ],
  "Confirmer": [
   "src/player/notesView.ts",
-  "src/ui/admin-dialog.js"
+  "src/ui/admin-dialog.ts"
  ],
  "Confirmer la résiliation": [
   "src/ui/subscribe-ui.js"
@@ -4026,7 +4026,7 @@
   "src/ui/foyer-join.js"
  ],
  "Connecte-toi avec un profil adulte pour planifier une soirée.": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Connecte-toi pour poser une question, répondre ou réagir. La lecture reste libre, sans abonnement.": [
   "src/ui/forum.js"
@@ -4147,7 +4147,7 @@
   "src/ui/settings.js"
  ],
  "Contenu": [
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "Contenu de la fiche": [
   "src/ui/socialCard.js"
@@ -4374,7 +4374,7 @@
   "src/data/avatars.ts"
  ],
  "Crunchyroll": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Créateur": [
   "src/ui/person.js",
@@ -4633,7 +4633,7 @@
  "Date": [
   "src/ui/admin/platform.js",
   "src/ui/admin/system.js",
-  "src/ui/eveningForm.js",
+  "src/ui/eveningForm.ts",
   "src/ui/forum.js"
  ],
  "Date de la séance": [
@@ -4940,7 +4940,7 @@
   "src/ui/providers.js"
  ],
  "Disponible sur {name}": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Disponible à la maison": [
   "src/data/tvBox.ts"
@@ -4956,7 +4956,7 @@
   "src/ui/libraryPage.js"
  ],
  "Disponibles {where}": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Distribution": [
   "src/player/panels.ts"
@@ -4980,7 +4980,7 @@
   "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Documentaires": [
   "src/data/rows.ts",
@@ -5075,7 +5075,7 @@
   "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Drames": [
   "src/data/rows.ts"
@@ -5351,7 +5351,7 @@
   "src/player/panels.ts",
   "src/ui/guestsubs.js",
   "src/ui/tvControls.js",
-  "src/ui/tvExternal.js"
+  "src/ui/tvExternal.ts"
  ],
  "Désactivés en « Ne pas déranger »": [
   "src/ui/socialProfile.js"
@@ -5740,7 +5740,7 @@
   "src/player/notesView.ts",
   "src/ui/admin/services.js",
   "src/ui/admin/system.js",
-  "src/ui/eveningForm.js",
+  "src/ui/eveningForm.ts",
   "src/ui/forum.js",
   "src/ui/friendNotes.js",
   "src/ui/profile-editor.js",
@@ -5993,7 +5993,7 @@
   "src/ui/settings-media.js"
  ],
  "Ex. Soirée Dune 2": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Excellent": [
   "src/data/ratingSummary.ts",
@@ -6117,7 +6117,7 @@
   "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
-  "src/ui/services.js",
+  "src/ui/services.ts",
   "src/ui/shows.js"
  ],
  "Familles": [
@@ -6171,7 +6171,7 @@
   "src/player/sessionFailover.ts",
   "src/player/whoView.ts",
   "src/remote/phoneView.ts",
-  "src/ui/admin-dialog.js",
+  "src/ui/admin-dialog.ts",
   "src/ui/admin/community.ts",
   "src/ui/auth-ui.js",
   "src/ui/avatar-studio.js",
@@ -6315,7 +6315,7 @@
   "src/ui/homeSocialRows.js",
   "src/ui/hover.js",
   "src/ui/parties.js",
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
@@ -6382,7 +6382,7 @@
   "src/ui/pick.js",
   "src/ui/recs-ui.js",
   "src/ui/search.js",
-  "src/ui/services.js",
+  "src/ui/services.ts",
   "src/ui/settings-sources.js",
   "src/ui/topnav.js"
  ],
@@ -6478,7 +6478,7 @@
   "src/ui/scenes.ts"
  ],
  "Fin de la série (facultatif)": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Fin de l’extrait": [
   "src/player/sessionTick.ts",
@@ -6582,7 +6582,7 @@
   "src/ui/admin/platform.js"
  ],
  "Foyer": [
-  "src/ui/eveningForm.js",
+  "src/ui/eveningForm.ts",
   "src/ui/socialProfileModel.js"
  ],
  "France": [
@@ -6590,7 +6590,7 @@
   "src/ui/discover.js"
  ],
  "France TV": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Français": [
   "src/data/langPrefs.ts",
@@ -6853,7 +6853,7 @@
   "src/data/avatars.ts"
  ],
  "Heure": [
-  "src/ui/eveningForm.js",
+  "src/ui/eveningForm.ts",
   "src/ui/forum.js"
  ],
  "Heure de la séance": [
@@ -6900,7 +6900,7 @@
   "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Hors connexion — seuls tes téléchargements sont disponibles.": [
   "src/ui/downloads.js"
@@ -7191,7 +7191,7 @@
   "src/ui/model-combobox.js"
  ],
  "Impossible de charger la suite pour l’instant.": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Impossible de charger le catalogue. Vérifie la connexion à lastAddon, puis réessaie.": [
   "src/ui/home.js"
@@ -7203,7 +7203,7 @@
   "src/ui/router.js"
  ],
  "Impossible de charger les soirées pour l’instant.": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Impossible de charger les épisodes. Change de saison ou rouvre le panneau pour réessayer.": [
   "src/player/panels.ts"
@@ -7549,7 +7549,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Invitations reçues": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Invitations utilisées": [
   "src/data/adminModel.ts"
@@ -7596,7 +7596,7 @@
   "src/ui/partylaunch.ts"
  ],
  "Inviter {name}": [
-  "src/ui/eveningForm.js",
+  "src/ui/eveningForm.ts",
   "src/ui/watchWith.js"
  ],
  "Inviter {name} dans un salon": [
@@ -7613,7 +7613,7 @@
  ],
  "Invités": [
   "src/ui/eveningCard.ts",
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Invité·e par {handle}": [
   "src/ui/referral-join.js"
@@ -8065,7 +8065,7 @@
   "src/player/sessionActions.ts",
   "src/sources/picker.ts",
   "src/ui/parties.js",
-  "src/ui/settings-ui.js",
+  "src/ui/settings-ui.ts",
   "src/ui/settings.js",
   "src/ui/tv.js"
  ],
@@ -8101,7 +8101,7 @@
   "src/ui/settings.js"
  ],
  "Langue et région": [
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "Langue inconnue": [
   "src/player/trackgroups.ts"
@@ -8458,13 +8458,13 @@
   "src/party/join.ts"
  ],
  "Le salon n’a pas pu s’ouvrir.": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Le salon s’ouvre 15 minutes avant le début de la séance (et jusqu’à 3 h après).": [
   "src/ui/forum.js"
  ],
  "Le salon s’ouvre 15 minutes avant le début et jusqu’à 2 heures après.": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Le serveur Laststream ne répond pas pour l’instant. Réessaie, ou saisis l’adresse de ton serveur.": [
   "src/ui/server-setup.ts"
@@ -8545,7 +8545,7 @@
   "src/ui/admin/system.js"
  ],
  "Le titre et l’horaire suivent ce choix ; les invités ajoutés ou retirés ne concernent que cette soirée.": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Le titre fait {len} caractères : {TITLE_MAX} au maximum.": [
   "src/data/eveningForm.ts"
@@ -8613,7 +8613,7 @@
   "src/ui/hero.js",
   "src/ui/hover.js",
   "src/ui/player.js",
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "Lecture (Espace)": [
   "src/ui/guestplayer.js"
@@ -8874,7 +8874,7 @@
  "Les mieux notés": [
   "src/data/featured.ts",
   "src/ui/homeCreate.ts",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Les mêmes informations que pour ouvrir {kind} dans ton navigateur.": [
   "src/ui/settings-media.js"
@@ -8913,7 +8913,7 @@
   "src/ui/eveningActions.ts"
  ],
  "Les prochaines soirées et les invitations en attente apparaîtront ici.": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Les prochaines vidéos de tes chaînes arriveront ici.": [
   "src/ui/channels/streaming.js"
@@ -8934,7 +8934,7 @@
   "src/ui/forum.js"
  ],
  "Les salons ne sont pas disponibles sur ce serveur.": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Les salons ne sont pas disponibles sur un profil enfant.": [
   "src/ui/ensemble.js"
@@ -8946,7 +8946,7 @@
   "src/ui/scenes.ts"
  ],
  "Les services de streaming n’ont pas pu être chargés.": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Les sessions de {n} seront fermées : chacun devra se reconnecter sur chaque appareil.": [
   "src/ui/admin/users.js"
@@ -8958,10 +8958,10 @@
   "src/data/eveningForm.ts"
  ],
  "Les soirées planifiées pour ce soir apparaîtront ici, avec les réponses de tes amis.": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Les soirées terminées resteront ici pour que tu puisses les retrouver.": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Les sorties de ce que tu suis": [
   "src/ui/calendarPage.js"
@@ -9364,7 +9364,7 @@
   "src/data/migration/types.ts"
  ],
  "Listé dans « Watch parties »": [
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
@@ -9782,7 +9782,7 @@
   "src/ui/feedback.js"
  ],
  "Max": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Maximum": [
   "src/ui/settings.js"
@@ -10203,7 +10203,7 @@
   "src/player/notesView.ts"
  ],
  "Modifier la soirée": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Modifier le profil": [
   "src/ui/profile-editor.js"
@@ -10361,7 +10361,7 @@
  ],
  "Mot de passe": [
   "src/ui/account-delete.js",
-  "src/ui/admin-dialog.js",
+  "src/ui/admin-dialog.ts",
   "src/ui/auth-ui.js",
   "src/ui/foyer-join.js",
   "src/ui/referral-join.js",
@@ -10760,7 +10760,7 @@
   "src/ui/socialProfileModel.js"
  ],
  "Nouveautés": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Nouveautés et genres sur {title}": [
   "src/ui/collections.js"
@@ -11035,7 +11035,7 @@
   "src/ui/forum.js"
  ],
  "Ouvrir le salon d’attente": [
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts"
  ],
  "Ouvrir les réglages": [
@@ -11520,7 +11520,7 @@
   "src/player/whoView.ts"
  ],
  "Personne ne correspond.": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Personne n’est connecté en ce moment.": [
   "src/ui/admin/users.js"
@@ -11529,7 +11529,7 @@
   "src/ui/ensembleSide.js"
  ],
  "Personne à inviter pour l’instant. Ajoute des amis depuis la page Amis : tu pourras aussi inviter plus tard.": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Personnes": [
   "src/data/calendar.ts"
@@ -11601,11 +11601,11 @@
   "src/ui/settings.js"
  ],
  "Planifier": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Planifier une soirée": [
   "src/ui/ensemble.js",
-  "src/ui/eveningForm.js",
+  "src/ui/eveningForm.ts",
   "src/ui/watchWith.js"
  ],
  "Planifiée": [
@@ -11730,7 +11730,7 @@
   "src/ui/update-banner.js"
  ],
  "Pluto TV": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Point de départ": [
   "src/ui/homeEdit.ts"
@@ -11823,7 +11823,7 @@
   "src/ui/profile-editor.js"
  ],
  "Pour confirmer, tape « <strong>{expect}</strong> »": [
-  "src/ui/admin-dialog.js"
+  "src/ui/admin-dialog.ts"
  ],
  "Pour information": [
   "src/data/adminModel.ts"
@@ -11884,7 +11884,7 @@
   "src/ui/pickSwipe.js"
  ],
  "Prime Video": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Princesses et contes": [
   "src/data/rows.ts"
@@ -11902,7 +11902,7 @@
  "Privé": [
   "src/ui/admin/community.ts",
   "src/ui/libshare.ts",
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
@@ -11956,7 +11956,7 @@
   "src/ui/shows.js"
  ],
  "Prochaines soirées": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Prochaines watch parties": [
   "src/ui/forum.js"
@@ -11974,7 +11974,7 @@
  "Profil": [
   "src/ui/constants.js",
   "src/ui/profile-editor.js",
-  "src/ui/settings-ui.js",
+  "src/ui/settings-ui.ts",
   "src/ui/stats.js",
   "src/ui/taste.js"
  ],
@@ -12011,7 +12011,7 @@
   "src/ui/socialProfile.js"
  ],
  "Profil et compte": [
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "Profil {name}, menu": [
   "src/ui/topnav.js"
@@ -12071,7 +12071,7 @@
  "Proposer une watch party": [
   "src/ui/ctxmenu.js",
   "src/ui/forum.js",
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/socialConvThread.js"
  ],
  "Proposer à nouveau sur l’accueil": [
@@ -12197,7 +12197,7 @@
  ],
  "Public": [
   "src/ui/admin/community.ts",
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
@@ -12352,7 +12352,7 @@
   "src/ui/socialProfile.js"
  ],
  "Qui peut rejoindre": [
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partypanel.js"
  ],
@@ -12566,7 +12566,7 @@
   "src/ui/search.js"
  ],
  "Recherche indisponible pour le moment.": [
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/shareDialog.js"
  ],
  "Recherche indisponible pour l’instant.": [
@@ -12660,7 +12660,7 @@
   "src/ui/channels/page.js",
   "src/ui/downloadBtn.js",
   "src/ui/forum.js",
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylobby.js",
   "src/ui/settingsTv.ts",
   "src/ui/shareDialog.js",
@@ -13233,7 +13233,7 @@
   "src/ui/calendarPage.js"
  ],
  "Rien de prévu ce soir": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Rien de récent.": [
   "src/ui/socialCard.js"
@@ -13341,7 +13341,7 @@
   "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Rose": [
   "src/ui/socialProfileModel.js"
@@ -13570,7 +13570,7 @@
   "src/ui/channels/moreVideos.ts",
   "src/ui/downloadBtn.js",
   "src/ui/downloads.js",
-  "src/ui/eveningsPane.js",
+  "src/ui/eveningsPane.ts",
   "src/ui/fiche.js",
   "src/ui/ficheSections.js",
   "src/ui/forum.js",
@@ -13729,7 +13729,7 @@
   "src/ui/forum.js"
  ],
  "Répéter": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Réseau": [
   "src/ui/downloads.js"
@@ -13781,7 +13781,7 @@
  ],
  "Résultats": [
   "src/ui/admin-palette.js",
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylobby.js"
  ],
  "Résultats pour « {q} »": [
@@ -13918,7 +13918,7 @@
   "src/player/panels.ts",
   "src/ui/addonFiche.js",
   "src/ui/fiche.js",
-  "src/ui/partyCreate.js"
+  "src/ui/partyCreate.ts"
  ],
  "Saison en file": [
   "src/ui/downloadBtn.js"
@@ -13944,7 +13944,7 @@
  ],
  "Saison {n}": [
   "src/ui/homeEditorial.js",
-  "src/ui/partyCreate.js"
+  "src/ui/partyCreate.ts"
  ],
  "Saison {season_number}": [
   "src/ui/fiche.js"
@@ -14124,7 +14124,7 @@
   "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Science-fiction et fantastique": [
   "src/data/rows.ts"
@@ -14261,7 +14261,7 @@
   "src/ui/settings.js"
  ],
  "Serveur": [
-  "src/ui/settings-ui.js",
+  "src/ui/settings-ui.ts",
   "src/ui/tv.js"
  ],
  "Serveur Laststream (par défaut)": [
@@ -14315,7 +14315,7 @@
   "src/data/serverTest.ts"
  ],
  "Serveur lastAddon": [
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "Serveur à lire": [
   "src/ui/migration.js"
@@ -14327,15 +14327,15 @@
   "src/ui/discover.js"
  ],
  "Service introuvable.": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Services de streaming": [
   "src/data/homeLayout.ts",
   "src/ui/collections.js",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Services de streaming · Laststream": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Ses catalogues sont lus depuis cet appareil et s’affichent dans l’app.": [
   "src/ui/addonCatalogSettings.ts"
@@ -14479,10 +14479,10 @@
   "src/ui/eveningActions.ts"
  ],
  "Soirée modifiée.": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Soirée planifiée.": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Soirée proposée": [
   "src/ui/homeSocialRows.js"
@@ -14614,7 +14614,7 @@
   "src/player/ui.ts",
   "src/sources/picker.ts",
   "src/ui/addonFiche.js",
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "Sources et addons": [
   "src/ui/admin/platform.js"
@@ -15178,7 +15178,7 @@
   "src/ui/homeSocialRows.js",
   "src/ui/hover.js",
   "src/ui/parties.js",
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
@@ -15228,7 +15228,7 @@
   "src/ui/pick.js",
   "src/ui/recs-ui.js",
   "src/ui/search.js",
-  "src/ui/services.js",
+  "src/ui/services.ts",
   "src/ui/settings-langrules.ts",
   "src/ui/settings-sources.js",
   "src/ui/topnav.js"
@@ -15350,7 +15350,7 @@
   "src/ui/forum.js"
  ],
  "Ta réponse n’a pas pu être enregistrée.": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Ta rétrospective {year} est prête": [
   "src/ui/stats.js"
@@ -15413,7 +15413,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Tape au moins deux lettres.": [
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/shareDialog.js",
   "src/ui/socialProfile.js"
  ],
@@ -15644,7 +15644,7 @@
   "src/data/taste.ts",
   "src/ui/constants.js",
   "src/ui/discover.js",
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Thrillers psychologiques": [
   "src/data/rows.ts"
@@ -15684,7 +15684,7 @@
  "Titre": [
   "src/ui/admin/community.ts",
   "src/ui/admin/system.js",
-  "src/ui/eveningForm.js",
+  "src/ui/eveningForm.ts",
   "src/ui/forum.js"
  ],
  "Titre #": [
@@ -15817,7 +15817,7 @@
   "src/ui/foyer-join.js"
  ],
  "Ton ami": [
-  "src/ui/partyCreate.js",
+  "src/ui/partyCreate.ts",
   "src/ui/socialSidebar.js"
  ],
  "Ton ami est dedans": [
@@ -15973,7 +15973,7 @@
   "src/data/rows.ts"
  ],
  "Top du moment": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Top jeunesse": [
   "src/data/rows.ts"
@@ -16136,7 +16136,7 @@
  ],
  "Toute la série": [
   "src/ui/eveningActions.ts",
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Toutes": [
   "src/data/tvChannelList.ts",
@@ -16146,7 +16146,7 @@
   "src/ui/tv.js"
  ],
  "Toutes les 2 semaines": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Toutes les actions d’administration, y compris les ré-authentifications échouées. Jamais de mot de passe ni de jeton.": [
   "src/ui/admin/system.js"
@@ -16350,7 +16350,7 @@
   "src/ui/forum.js"
  ],
  "Tu as déjà trop de salons ouverts.": [
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "Tu as gardé {n} titre\u0005Tu as gardé {n} titres": [
   "src/ui/pickSwipe.js"
@@ -16525,7 +16525,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Type de contenu": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "Type de message": [
   "src/ui/feedback.js"
@@ -16858,7 +16858,7 @@
   "src/ui/foyer-join.js"
  ],
  "Une fois": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "Une grande soirée": [
   "src/data/pick.ts"
@@ -17208,7 +17208,7 @@
  "Voir plus": [
   "src/ui/avatar-picker.ts",
   "src/ui/avatar-studio.js",
-  "src/ui/eveningsPane.js",
+  "src/ui/eveningsPane.ts",
   "src/ui/friendNotes.js",
   "src/ui/homeEditorial.js"
  ],
@@ -18310,7 +18310,7 @@
   "src/data/feedbackSend.ts"
  ],
  "services indisponibles": [
-  "src/ui/services.js"
+  "src/ui/services.ts"
  ],
  "session expirée, reconnecte-toi": [
   "src/ui/ctxmenu.js"
@@ -18355,7 +18355,7 @@
  ],
  "sur {length}": [
   "src/ui/settings-nav.js",
-  "src/ui/settings-ui.js"
+  "src/ui/settings-ui.ts"
  ],
  "sur {total}": [
   "src/party/lobbyModel.ts"
@@ -18517,7 +18517,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "{TITLE_MAX} caractères au maximum.": [
-  "src/ui/eveningForm.js"
+  "src/ui/eveningForm.ts"
  ],
  "{a} / {b}": [
   "src/ui/words.js"
@@ -18679,7 +18679,7 @@
   "src/ui/fiche.js"
  ],
  "{length} amis seront invités dans le salon d’attente.": [
-  "src/ui/partyCreate.js"
+  "src/ui/partyCreate.ts"
  ],
  "{length} chiffres saisis": [
   "src/ui/auth-ui.js"
@@ -18796,7 +18796,7 @@
   "src/ui/addonFiche.js",
   "src/ui/fiche.js",
   "src/ui/person.js",
-  "src/ui/services.js",
+  "src/ui/services.ts",
   "src/ui/sharedList.js",
   "src/ui/shows.js"
  ],
@@ -19277,7 +19277,7 @@
   "src/ui/vfWatch.ts"
  ],
  "{v} sera invité(e) dans le salon d’attente.": [
-  "src/ui/partyCreate.js"
+  "src/ui/partyCreate.ts"
  ],
  "{v} écrit…": [
   "src/ui/socialConvModel.js"
@@ -19557,7 +19557,7 @@
  ],
  "À venir": [
   "src/ui/ensembleTabs.ts",
-  "src/ui/eveningsPane.js"
+  "src/ui/eveningsPane.ts"
  ],
  "À venir · {airDate}": [
   "src/player/panels.ts"
@@ -19692,7 +19692,7 @@
   "src/ui/scenes.ts"
  ],
  "Épisode": [
-  "src/ui/partyCreate.js"
+  "src/ui/partyCreate.ts"
  ],
  "Épisode suivant": [
   "src/player/ui.ts",

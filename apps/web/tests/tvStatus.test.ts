@@ -2,7 +2,7 @@
 // page pendant la lecture mpv. Logique pure dans src/ui/tvStatus.js ; transparence dans src/ui/tvExternal.js (DOM simulé).
 import { afterEach, describe, expect, it } from 'vitest';
 import { AUDIO_ONLY_MS, LABELS, reasonOfExternal, reasonOfHls, reduceTvStatus, renderTvStatus, initialStatus, statusView } from '../src/ui/tvStatus';
-import { externalSample, setTvTransparent, stopExternal } from '../src/ui/tvExternal.js';
+import { externalSample, setTvTransparent, stopExternal } from '../src/ui/tvExternal';
 
 const T0 = 1_000_000;
 const sample = (state: ReturnType<typeof initialStatus>, now: number, time: number, hasVideo: boolean, paused = false) =>

@@ -26,24 +26,24 @@ afterEach(() => { document.body.innerHTML = ''; });
 
 describe('modèle', () => {
   it('titleRows garde films et séries, sans personnes', async () => {
-    const { titleRows } = await import('../src/ui/partyCreate.js');
+    const { titleRows } = await import('../src/ui/partyCreate');
     const rows = titleRows(SEARCH.results);
     expect(rows.map((r) => [r.type, r.id, r.name, r.year])).toEqual([['movie', 693134, 'Dune : deuxième partie', '2024'], ['tv', 90, 'Dune : Prophecy', '2024']]);
     expect(titleRows(undefined)).toEqual([]);
   });
   it('seasonChoices ignore les épisodes spéciaux', async () => {
-    const { seasonChoices } = await import('../src/ui/partyCreate.js');
+    const { seasonChoices } = await import('../src/ui/partyCreate');
     expect(seasonChoices({ seasons: [{ season_number: 0, episode_count: 3 }, { season_number: 2, episode_count: 8 }, { season_number: 1, episode_count: 10 }] }))
       .toEqual([{ n: 1, episodes: 10 }, { n: 2, episodes: 8 }]);
     expect(seasonChoices(null)).toEqual([]);
   });
   it('requestOfPick : une série porte saison et épisode, un film non', async () => {
-    const { requestOfPick } = await import('../src/ui/partyCreate.js');
+    const { requestOfPick } = await import('../src/ui/partyCreate');
     expect(requestOfPick({ type: 'tv', id: 90, name: 'X' }, 2, 5)).toEqual({ type: 'tv', id: '90', name: 'X', season: 2, episode: 5, key: 'tv:90' });
     expect(requestOfPick({ type: 'movie', id: 7, name: 'Y' })).toEqual({ type: 'movie', id: '7', name: 'Y', season: null, episode: null, key: 'movie:7' });
   });
   it('inviteNote', async () => {
-    const { inviteNote } = await import('../src/ui/partyCreate.js');
+    const { inviteNote } = await import('../src/ui/partyCreate');
     expect(inviteNote([])).toMatch(/Aucun ami/);
     expect(inviteNote(['Léa#1'])).toBe('Léa#1 sera invité(e) dans le salon d’attente.');
     expect(inviteNote(['a', 'b'])).toMatch(/^2 amis/);
@@ -53,7 +53,7 @@ describe('modèle', () => {
 describe('fenêtre', () => {
   it('cherche, choisit un film et crée le salon en y invitant l’ami', async () => {
     tmdb.mockResolvedValue(SEARCH);
-    const { openPartyCreate } = await import('../src/ui/partyCreate.js');
+    const { openPartyCreate } = await import('../src/ui/partyCreate');
     const create = vi.fn(async () => undefined);
     openPartyCreate('f1', create);
     expect(q('.cvd-title').textContent).toBe('Proposer une watch party');
@@ -78,7 +78,7 @@ describe('fenêtre', () => {
 
   it('série : saison et épisode choisis partent dans la requête', async () => {
     tmdb.mockImplementation(async (p: string) => (p === 'search/multi' ? SEARCH : { seasons: [{ season_number: 1, episode_count: 3 }, { season_number: 2, episode_count: 6 }] }));
-    const { openPartyCreate } = await import('../src/ui/partyCreate.js');
+    const { openPartyCreate } = await import('../src/ui/partyCreate');
     const create = vi.fn(async () => undefined);
     openPartyCreate('f1', create);
     const input = q('.cvd input[type="search"]') as HTMLInputElement;
@@ -101,7 +101,7 @@ describe('fenêtre', () => {
 
   it('clic sur une série avant la fin du délai de recherche : les saisons sont quand même chargées, Public est transmis', async () => {
     tmdb.mockImplementation(async (p: string) => (p === 'search/multi' ? SEARCH : { seasons: [{ season_number: 1, episode_count: 3 }, { season_number: 2, episode_count: 6 }] }));
-    const { openPartyCreate } = await import('../src/ui/partyCreate.js');
+    const { openPartyCreate } = await import('../src/ui/partyCreate');
     const create = vi.fn(async () => undefined);
     openPartyCreate('f1', create);
     const input = q('.cvd input[type="search"]') as HTMLInputElement;
@@ -125,7 +125,7 @@ describe('fenêtre', () => {
   });
 
   it('un second ami ajouté pendant que la fenêtre est ouverte rejoint les invités', async () => {
-    const { openPartyCreate } = await import('../src/ui/partyCreate.js');
+    const { openPartyCreate } = await import('../src/ui/partyCreate');
     openPartyCreate('f1', vi.fn());
     openPartyCreate('f2', vi.fn());
     expect(document.querySelectorAll('.cvd').length).toBe(1);
@@ -134,7 +134,7 @@ describe('fenêtre', () => {
 
   it('recherche en échec : message, aucun résultat', async () => {
     tmdb.mockRejectedValue(new Error('x'));
-    const { openPartyCreate } = await import('../src/ui/partyCreate.js');
+    const { openPartyCreate } = await import('../src/ui/partyCreate');
     openPartyCreate('f1', vi.fn());
     const input = q('.cvd input[type="search"]') as HTMLInputElement;
     input.value = 'dune';

@@ -2,7 +2,7 @@
 import { filterAvailable } from './avail';
 import { isReleasedItem } from './dates';
 import { continueCardHTML, continueSig, hydrateContinue, isSeriesEnded } from './continue.js';
-import { renderFollowRow } from './calendar.js';
+import { renderFollowRow } from './calendar';
 import { starsText } from './rate';
 import { RECS_COUNT, HOME_ROW_COUNT, compactItems, excludeList, rawOf, readRecs, saveRecs, todayLocal } from '../data/recs';
 import { HERO_MAX, heroCarousel, initHero, prepareSingle, stopHero } from './hero.js';
@@ -28,7 +28,7 @@ import { keepRowState } from './rows';
 import { cancelDwell, setupPreviews, stopPreview } from './preview.js';
 import { creditsLinkHTML } from './credits';
 import { renderFeatured, renderHomeCollections } from './collections.js';
-import { renderServices } from './services.js';
+import { renderServices } from './services';
 import { mainNavHTML, syncTopbar, topActionsHTML } from './topnav.js';
 import { socialAvailable } from './socialButton';
 import { mountRail, railSlotHTML, stripSlotHTML } from './friendRailSlot';
