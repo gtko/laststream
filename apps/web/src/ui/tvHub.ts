@@ -6,8 +6,8 @@
  * Données : guide des chaînes principales (loadGuide, partagé avec les rangées d'accueil) et émissions (loadShows). */
 import './tvHub.css';
 import { isKidProfile } from '../data/auth';
-import { hhmm, localDate, matchKnown, primeTime, progressPct } from '../data/shows';
-import { loadGuide, loadShows } from '../data/showsApi';
+import { type Airing, type EpgProgram, type GuideChannel, hhmm, localDate, matchKnown, primeTime, progressPct } from '../data/shows';
+import { type Guide, type ShowEntry, loadGuide, loadShows } from '../data/showsApi';
 import { intlLocale, t as tr } from '../i18n';
 import { IMG } from './constants.js';
 import { detailEl } from './dom.js';
@@ -15,7 +15,7 @@ import { teardownFiche } from './fiche.js';
 import { svcError, topBar } from './fragments.js';
 import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
-import { fetchProviders } from './providers';
+import { fetchProviders, type Providers } from './providers';
 import { favoriteAirings, showCard, tonightTile } from './shows.js';
 import { state } from './state.js';
 import { playerEl } from './tv.js';
@@ -23,42 +23,41 @@ import { startLivePreview, stopLivePreview } from './tvLivePreview.js';
 import { fallbackHTML } from './typo';
 import { esc, fmtMin } from './util';
 
+const root = detailEl as HTMLElement;
+/** Chaîne du guide, son programme en cours et le suivant. */
+export interface NowItem { channel: GuideChannel; cur: EpgProgram; next: EpgProgram | null }
+type Provider = Providers['free'][number];
+interface ReplayItem { s: ShowEntry; free: Provider }
+
 const nowSec = () => Math.floor(Date.now() / 1000);
 /** Barres de progression relues chaque minute tant que la page est affichée. */
-let tick = 0;
+let tick: number | undefined;
 
 export function teardownTvHub() {
   clearInterval(tick);
-  tick = 0;
+  tick = undefined;
   stopLivePreview();
 }
 
-/**
- * Aperçu vivant de la chaîne à la une (relancé après la fermeture du lecteur plein écran).
- * @param {HTMLElement} page
- * @param {import('../data/showsApi').Guide} guide
- */
-function heroPreview(page, guide) {
+/** Aperçu vivant de la chaîne à la une (relancé après la fermeture du lecteur plein écran). */
+function heroPreview(page: Element, guide: Guide) {
   const box = page.querySelector('.tvh-hero-media[data-live]');
-  if (!(box instanceof HTMLElement) || !playerEl.hidden) return;
+  if (!(box instanceof HTMLElement) || !(playerEl as HTMLElement).hidden) return;
   const id = box.getAttribute('data-live') || '';
   startLivePreview(box, id, guide.catalog.get(id));
 }
 
-/**
- * Image du guide : seulement une adresse web (le guide peut en fournir de relatives ou vides).
- * @param {string | undefined} u
- */
-const guideImg = (u) => (/^https?:\/\//.test(u || '') ? u : '');
+/** Image du guide : seulement une adresse web (le guide peut en fournir de relatives ou vides). */
+const guideImg = (u: string | undefined): string => (/^https?:\/\//.test(u || '') ? (u as string) : '');
 
 /** Programme en cours et suivant de chaque chaîne du guide (chaînes sans programme en cours écartées). */
-export function nowOnChannels(guide, now) {
-  const byCh = new Map();
+export function nowOnChannels(guide: Pick<Guide, 'programs' | 'channels'>, now: number): NowItem[] {
+  const byCh = new Map<string, EpgProgram[]>();
   guide.programs.forEach((p) => {
     const l = byCh.get(p.channelId);
     if (l) l.push(p); else byCh.set(p.channelId, [p]);
   });
-  const out = [];
+  const out: NowItem[] = [];
   guide.channels.forEach((channel) => {
     const progs = (byCh.get(channel.epgId) || []).sort((a, b) => a.start - b.start);
     const cur = progs.find((p) => p.start <= now && now < p.stop);
@@ -70,29 +69,29 @@ export function nowOnChannels(guide, now) {
 }
 
 /** Programme mis en avant : un film, une série ou un divertissement avec image et au moins 20 min à voir, sur les premiers numéros. */
-export function pickHero(items, now) {
-  const left = (x) => x.cur.stop - now;
-  const good = (x) => !!x.channel.playId && left(x) >= 20 * 60 && !!guideImg(x.cur.icon);
+export function pickHero(items: readonly NowItem[], now: number): NowItem | null {
+  const left = (x: NowItem) => x.cur.stop - now;
+  const good = (x: NowItem) => !!x.channel.playId && left(x) >= 20 * 60 && !!guideImg(x.cur.icon);
   const rich = /film|s[ée]rie|t[ée]l[ée]film|divertissement|jeu|sport/i;
   return items.find((x) => good(x) && rich.test(x.cur.category || '') && (x.channel.num ?? 99) <= 9) ||
     items.find((x) => good(x) && (x.channel.num ?? 99) <= 9) || items.find(good) || items.find((x) => x.channel.playId) || null;
 }
 
-const chanHTML = (ch) => '<span class="tn-chan">' + (ch.num ? '<b class="ch-num">' + esc(String(ch.num)) + '</b>' : '') +
+const chanHTML = (ch: GuideChannel) => '<span class="tn-chan">' + (ch.num ? '<b class="ch-num">' + esc(String(ch.num)) + '</b>' : '') +
   (ch.logo ? '<img class="tn-logo" src="' + esc(ch.logo) + '" alt="" loading="lazy" decoding="async">' : '<span class="tn-name">' + esc(ch.name) + '</span>') + '</span>';
 
 /** Visuel d'un programme : image du guide entière sur sa copie floutée, sinon logo de la chaîne sur plaque, sinon repli typographique. */
-function mediaHTML(p, ch) {
+function mediaHTML(p: EpgProgram, ch: GuideChannel) {
   const img = guideImg(p.icon);
   return (img ? '<img class="tn-blur" src="' + esc(img) + '" alt="" loading="lazy" decoding="async"><img class="tn-fit" src="' + esc(img) + '" alt="" loading="lazy" decoding="async">' : '') +
     (!img && ch.logo ? '<span class="tn-plate"><img src="' + esc(ch.logo) + '" alt="" loading="lazy" decoding="async"></span>' : '') +
     fallbackHTML({ name: p.title, type: 'tv' });
 }
 
-const barHTML = (p, now) => '<span class="progress" aria-hidden="true" data-tvh-s="' + p.start + '" data-tvh-e="' + p.stop + '"><span style="width:' + progressPct(p, now) + '%"></span></span>';
+const barHTML = (p: Pick<EpgProgram, 'start' | 'stop'>, now: number) => '<span class="progress" aria-hidden="true" data-tvh-s="' + p.start + '" data-tvh-e="' + p.stop + '"><span style="width:' + progressPct(p, now) + '%"></span></span>';
 
 /** Carte « en ce moment » : ce qui passe, l'avancement et la suite ; un clic lance le direct de la chaîne. */
-function nowCard({ channel: ch, cur, next }, now) {
+function nowCard({ channel: ch, cur, next }: NowItem, now: number) {
   const label = tr('{name}, en direct : {title}', { name: ch.name, title: cur.title }) + (next ? tr(', ensuite : {title}', { title: next.title }) : '');
   return '<button type="button" class="card tile tile-land show-card tonight-card is-live tvh-now" data-showwatch="' + esc(ch.playId) + '" aria-label="' + esc(label) + '">' +
     '<span class="card-media' + (guideImg(cur.icon) ? '' : ' no-img') + '">' + mediaHTML(cur, ch) +
@@ -102,7 +101,7 @@ function nowCard({ channel: ch, cur, next }, now) {
     '<span class="tn-sub">' + (next ? esc(tr('Ensuite : {title}', { title: next.title })) : esc(cur.category || '')) + '</span></span></button>';
 }
 
-function heroHTML(h, now) {
+function heroHTML(h: NowItem | null, now: number) {
   if (!h) {
     return '<header class="tvh-head"><h1 class="tvh-h1" id="tvh-title" tabindex="-1">' + tr('TV') + '</h1>' +
       '<p class="tvh-lead">' + tr('Le guide ne donne aucun programme en cours pour le moment. Le guide TV complet reste disponible.') + '</p></header>';
@@ -127,7 +126,7 @@ function heroHTML(h, now) {
 }
 
 /** Zapping : une pastille par chaîne (logo, numéro), dans l'ordre des numéros. */
-function zapHTML(guide) {
+function zapHTML(guide: Guide) {
   const chs = guide.channels.filter((c) => c.playId);
   if (!chs.length) return '';
   return '<section class="tvh-sec" aria-labelledby="tvh-zap-h"><h2 class="tvh-small" id="tvh-zap-h">' + tr('Zapper') + '</h2>' +
@@ -136,41 +135,29 @@ function zapHTML(guide) {
       (c.num ? '<b>' + esc(String(c.num)) + '</b>' : '') + '</button>').join('') + '</div></section>';
 }
 
-/**
- * Rangée titrée de l'accueil TV.
- * @param {string} id
- * @param {string} title
- * @param {[string, string] | null} link adresse et libellé du lien « Tout voir »
- * @param {string} body
- */
-const sectionHTML = (id, title, link, body, hint = '') => '<section class="row-section tvh-row" aria-labelledby="' + id + '"><h2 class="row-title" id="' + id + '">' + esc(title) +
+/** Rangée titrée de l'accueil TV ; `link` : adresse et libellé du lien « Tout voir ». */
+const sectionHTML = (...[id, title, link, body, hint = '']: [id: string, title: string, link: [string, string] | null, body: string, hint?: string]) => '<section class="row-section tvh-row" aria-labelledby="' + id + '"><h2 class="row-title" id="' + id + '">' + esc(title) +
   (link ? ' <a class="row-link" href="' + link[0] + '" data-hubtab>' + esc(link[1]) + '</a>' : '') + '</h2>' + (hint ? '<p class="row-hint">' + esc(hint) + '</p>' : '') +
   '<div class="row" data-nav>' + body + '</div></section>';
 
-/**
- * Section en galerie (grille qui passe à la ligne) plutôt qu'en rangée qui défile.
- * @param {string} id
- * @param {string} title
- * @param {[string, string] | null} link
- * @param {string} body
- */
-const gallerySectionHTML = (id, title, link, body) => sectionHTML(id, title, link, body)
+/** Section en galerie (grille qui passe à la ligne) plutôt qu'en rangée qui défile. */
+const gallerySectionHTML = (id: string, title: string, link: [string, string] | null, body: string) => sectionHTML(id, title, link, body)
   .replace('class="row-section tvh-row"', 'class="row-section tvh-row tvh-gal"').replace('<div class="row" data-nav>', '<div class="tvh-grid" data-nav>');
 
 /** Soirée : `late` après 23 h (celle du lendemain). */
-const eveningDate = (now) => {
+const eveningDate = (now: number) => {
   const late = new Date(now * 1000).getHours() >= 23;
   return { late, date: localDate(late ? now + 86400 : now) };
 };
 
 /** Émissions vues à la télé et disponibles gratuitement en replay sur le site de la chaîne (fournisseurs « gratuit » de TMDB). */
-async function replayItems(shows) {
+async function replayItems(shows: readonly ShowEntry[]): Promise<ReplayItem[]> {
   const tmdb = shows.filter((s) => !s.epg && typeof s.id === 'number').slice(0, 18);
   const prs = await Promise.all(tmdb.map((s) => fetchProviders('tv', s.id).catch(() => null)));
-  return tmdb.map((s, i) => ({ s, free: prs[i] && prs[i].free[0] })).filter((x) => x.free).slice(0, 12);
+  return tmdb.map((s, i) => ({ s, free: prs[i]?.free[0] })).filter((x): x is ReplayItem => !!x.free).slice(0, 12);
 }
 
-function replayCard({ s, free }) {
+function replayCard({ s, free }: ReplayItem) {
   // Image de l'émission en paysage (fond TMDB), sinon son affiche ; le logo du service reste une petite pastille.
   const src = s.backdrop ? IMG('w780', s.backdrop) : s.poster ? IMG('w342', s.poster) : '';
   const sub = tr('Replay sur {name}', { name: free.name });
@@ -183,7 +170,7 @@ function replayCard({ s, free }) {
 }
 
 /** Barres de progression : avancement recalculé, programme terminé = rechargement de la page (la suite prend sa place). */
-function startTick(page, guide) {
+function startTick(page: Element, guide: Guide) {
   clearInterval(tick);
   tick = window.setInterval(() => {
     if (!page.isConnected) { teardownTvHub(); return; }
@@ -195,12 +182,12 @@ function startTick(page, guide) {
       const bar = el.firstElementChild;
       if (bar instanceof HTMLElement) bar.style.width = progressPct(p, now) + '%';
     });
-    if (ended && document.visibilityState === 'visible' && playerEl.hidden) void showTvHome(true);
+    if (ended && document.visibilityState === 'visible' && (playerEl as HTMLElement).hidden) void showTvHome(true);
     else heroPreview(page, guide);
   }, 60_000);
 }
 
-function loadingHTML(tab) {
+function loadingHTML(tab: string) {
   return topBar(false, tvTabsHTML(tab)) + '<article class="tvh" aria-busy="true"><div class="tvh-sk"><span class="sk sk-title"></span><div class="row">' + '<span class="sk sk-card"></span>'.repeat(5) + '</div></div></article>';
 }
 
@@ -211,11 +198,11 @@ export async function showTvHome(quiet = false) {
   state.kind = 'tele';
   document.title = tr('TV · Laststream');
   // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (ce fichier, shows.js, fragments.js)
-  if (!quiet) detailEl.innerHTML = loadingHTML('direct');
-  let guide;
+  if (!quiet) root.innerHTML = loadingHTML('direct');
+  let guide: Guide;
   try { guide = await loadGuide(); } catch (_) {
     // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (ce fichier, shows.js, fragments.js)
-    if (token === state.token) detailEl.innerHTML = svcError(tr('La TV n’a pas pu être chargée.'));
+    if (token === state.token) root.innerHTML = svcError(tr('La TV n’a pas pu être chargée.'));
     return;
   }
   if (token !== state.token) return;
@@ -226,14 +213,14 @@ export async function showTvHome(quiet = false) {
   const prime = primeTime(guide.programs, guide.channelOf, date);
   const scrollY = window.scrollY;
   // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (ce fichier, shows.js, fragments.js)
-  detailEl.innerHTML = topBar(false, tvTabsHTML('direct')) + '<article class="tvh" aria-labelledby="tvh-title">' + heroHTML(hero, now) + zapHTML(guide) +
+  root.innerHTML = topBar(false, tvTabsHTML('direct')) + '<article class="tvh" aria-labelledby="tvh-title">' + heroHTML(hero, now) + zapHTML(guide) +
     (items.length ? gallerySectionHTML('tvh-now-h', tr('En direct maintenant'), ['#/tv-live', tr('Guide TV complet')], items.map((x) => nowCard(x, now)).join('')) : '') +
     '<div id="tvh-favs"></div>' +
     (prime.length ? sectionHTML('tvh-soir-h', late ? tr('Demain soir à la TV') : tr('Ce soir à la TV'), ['#/tele/soir', tr('Toute la soirée')], prime.slice(0, 16).map((a) => tonightTile(a, null, now)).join('')) : '') +
     '<div id="tvh-replay"></div><div id="tvh-shows"></div></article>';
-  const page = detailEl.querySelector('.tvh');
+  const page = root.querySelector('.tvh');
   if (quiet) window.scrollTo(0, scrollY);
-  else { const h1 = detailEl.querySelector('#tvh-title'); if (h1) h1.focus({ preventScroll: true }); }
+  else { const h1 = root.querySelector<HTMLElement>('#tvh-title'); if (h1) h1.focus({ preventScroll: true }); }
   if (page) {
     startTick(page, guide);
     heroPreview(page, guide);
@@ -244,7 +231,7 @@ export async function showTvHome(quiet = false) {
 }
 
 /** Rangées qui demandent d'autres appels : favoris (guide de ces chaînes), replay (fournisseurs TMDB), émissions. */
-async function fillExtras(token, now) {
+async function fillExtras(token: number, now: number) {
   const [favs, listed] = await Promise.all([favoriteAirings(now).catch(() => []), loadShows().catch(() => null)]);
   if (token !== state.token) return;
   const known = listed ? listed.shows.filter((s) => !s.epg) : [];
@@ -264,11 +251,11 @@ async function fillExtras(token, now) {
 }
 
 /** Suite de la soirée : le premier programme de chaque chaîne qui commence après la première partie, avant 0 h 45. */
-export function secondPart(guide, prime, date) {
-  const [y, m, d] = date.split('-').map(Number);
+export function secondPart(guide: Pick<Guide, 'programs' | 'channels'>, prime: ReadonlyArray<Pick<Airing, 'channel' | 'stop'>>, date: string): Airing[] {
+  const [y = 0, m = 1, d = 1] = date.split('-').map(Number);
   const end = new Date(y, m - 1, d + 1, 0, 45).getTime() / 1000;
   const firstStop = new Map(prime.map((a) => [a.channel.epgId, a.stop]));
-  const out = [];
+  const out: Airing[] = [];
   guide.channels.forEach((channel) => {
     const after = firstStop.get(channel.epgId);
     if (after == null) return;
@@ -287,12 +274,12 @@ export async function showTonight() {
   state.kind = 'tele';
   document.title = tr('Ce soir à la TV · Laststream');
   // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (ce fichier, shows.js, fragments.js)
-  detailEl.innerHTML = loadingHTML('soir');
-  let guide;
-  let listed = null;
+  root.innerHTML = loadingHTML('soir');
+  let guide: Guide;
+  let listed: Awaited<ReturnType<typeof loadShows>> | null = null;
   try { [guide, listed] = await Promise.all([loadGuide(), loadShows().catch(() => null)]); } catch (_) {
     // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (ce fichier, shows.js, fragments.js)
-    if (token === state.token) detailEl.innerHTML = svcError(tr('Le programme du soir n’a pas pu être chargé.'));
+    if (token === state.token) root.innerHTML = svcError(tr('Le programme du soir n’a pas pu être chargé.'));
     return;
   }
   if (token !== state.token) return;
@@ -302,25 +289,25 @@ export async function showTonight() {
   const later = secondPart(guide, prime, date);
   const known = listed ? listed.shows.filter((s) => !s.epg) : [];
   const epgIds = new Set(listed ? listed.shows.filter((s) => s.epg).map((s) => s.id) : []);
-  const grid = (list) => '<div class="tvh-grid" data-nav>' + list.map((a) => tonightTile(a, matchKnown(a.title, known), now, epgIds)).join('') + '</div>';
+  const grid = (list: readonly Airing[]) => '<div class="tvh-grid" data-nav>' + list.map((a) => tonightTile(a, matchKnown(a.title, known), now, epgIds)).join('') + '</div>';
   const title = late ? tr('Demain soir') : tr('Ce soir');
   // eslint-disable-next-line laststream/no-html-sink -- contenu échappé par esc() (ce fichier, shows.js, fragments.js)
-  detailEl.innerHTML = topBar(false, tvTabsHTML('soir')) + '<article class="tvh" aria-labelledby="tvh-title">' +
+  root.innerHTML = topBar(false, tvTabsHTML('soir')) + '<article class="tvh" aria-labelledby="tvh-title">' +
     '<header class="tvh-head"><p class="tvh-kicker">' + esc(new Date(date + 'T12:00:00').toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' })) + '</p>' +
     '<h1 class="tvh-h1" id="tvh-title" tabindex="-1">' + esc(title) + '</h1></header>' +
     (prime.length
       ? '<section class="tvh-sec" aria-labelledby="tvh-p1"><h2 class="tvh-h2" id="tvh-p1">' + tr('Première partie de soirée') + '</h2>' + grid(prime) + '</section>' +
         (later.length ? '<section class="tvh-sec" aria-labelledby="tvh-p2"><h2 class="tvh-h2" id="tvh-p2">' + tr('Deuxième partie de soirée') + '</h2>' + grid(later) + '</section>' : '')
       : '<p class="row-msg">' + tr('Le guide ne donne pas encore le programme de la soirée.') + '</p>') + '</article>';
-  const h1 = detailEl.querySelector('#tvh-title');
+  const h1 = root.querySelector<HTMLElement>('#tvh-title');
   if (h1) h1.focus({ preventScroll: true });
   if (isKidProfile()) return;
-  const page = detailEl.querySelector('.tvh');
+  const page = root.querySelector('.tvh');
   if (page) startTick(page, guide);
 }
 
 /** Adresse du routeur (#/tele, #/tele/soir) vers la vue qui lui correspond. */
-export function showRoute(view) {
+export function showRoute(view: string) {
   if (view === 'soir') void showTonight();
   else void showTvHome();
 }

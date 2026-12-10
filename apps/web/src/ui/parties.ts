@@ -1,6 +1,6 @@
 /* Watch parties : liste des salons ouverts (onglet « Maintenant » de la page Ensemble, ensemble.js) et page d'un salon (#/party/<id>, lien d'invitation) pour le rejoindre. */
 import { isKidProfile, isServerMode } from '../data/auth';
-import { getParty, listParties } from '../data/socialApi';
+import { getParty, listParties, type PartyListItem, type PartyRoom } from '../data/socialApi';
 import { requestJoin, subscribe } from '../data/socialStore';
 import { socialErrorText } from '../data/socialText';
 import { userStore } from '../data/userStore';
@@ -19,40 +19,44 @@ import { joinErrorMessage } from './socialChat';
 import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';
 
+const root = detailEl as HTMLElement;
+type Friend = ReturnType<typeof sortedFriends>[number];
+type HostFriend = Pick<Friend, 'muted' | 'handle'>;
+
 const LANGS = [['', tr('Toutes')], ['fr', tr('Français')], ['en', tr('Anglais')], ['es', tr('Espagnol')], ['de', tr('Allemand')], ['it', tr('Italien')], ['vo', 'VO']];
 const KINDS = [['', tr('Tout')], ['movie', tr('Films')], ['series', tr('Séries')]];
 let filter = { language: '', kind: '' };
-let cursor = null;
-let rooms = [];
+let cursor: string | null = null;
+let rooms: PartyListItem[] = [];
 let loading = false;
 /** Mode du panneau : « now » (Maintenant : amis en direct puis salons publics) ou « public » (onglet Salons publics : liste complète, bouton Entrer). */
 let paneMode = 'now';
 /** Dernier message d'erreur de chargement ('' = aucun) : relu par chaque redessin (présence des amis) pour ne pas l'effacer. */
 let paneErr = '';
 /** Amis dont la demande d'entrée est partie pendant ce montage. */
-const knocked = new Set();
+const knocked = new Set<string>();
 /** Amis dont la demande d'entrée est en cours d'envoi (bouton « Envoi… » désactivé, un seul POST). */
-const pending = new Set();
+const pending = new Set<string>();
 /** Compteur de montages : une réponse ou un clic dont le montage est périmé n'écrit plus rien. */
 let mountGen = 0;
 /** Dernier HTML écrit par élément (évite de réécrire le DOM quand rien ne change). */
-const written = new WeakMap();
-function setHtml(el, html) {
+const written = new WeakMap<Element, string>();
+function setHtml(el: Element, html: string) {
   if (written.get(el) === html) return;
   written.set(el, html);
   rewriteKeepingFocus(el, html);
 }
 
-const langName = (c) => (c === 'vo' ? 'VO' : (LANGS.find(([k]) => k === c) || [c, c || ''])[1]);
-const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const langName = (c: string) => (c === 'vo' ? 'VO' : (LANGS.find(([k]) => k === c) || [c, c || ''])[1]);
+const norm = (s: unknown) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>';
 
-function shell(title, eyebrow, body) {
+function shell(title: string, eyebrow: string, body: string) {
   return topBar(false) + '<article class="svc-page soc-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
     '<p class="svc-eyebrow">' + esc(eyebrow) + '</p><h1 class="svc-title" id="svc-title" tabindex="-1">' + esc(title) + '</h1></div></header><div class="soc-body">' + body + '</div></article>';
 }
 
-const message = (text) => '<p class="row-msg" role="status">' + esc(text) + '</p>';
+const message = (text: string) => '<p class="row-msg" role="status">' + esc(text) + '</p>';
 
 /** Action « Créer une watch party » : point d'entrée unique (la fenêtre de proposition avec recherche la remplacera, ODY-173). */
 export function openCreateParty() {
@@ -68,18 +72,18 @@ function allFriends() {
 
 /** Ami hôte du salon `host` (même rapprochement par nom que friendRooms), ou null.
  * Limite : le salon n'expose que le nom libre de l'hôte (non unique), donc un homonyme non ami peut être classé chez les amis. */
-export const hostFriend = (host, friends) => friends.find((f) => !f.muted && (norm(f.handle.name) === norm(host) || norm(f.handle.full) === norm(host))) || null;
+export const hostFriend = <F extends HostFriend>(host: string | undefined, friends: readonly F[]): F | null => friends.find((f) => !f.muted && (norm(f.handle.name) === norm(host) || norm(f.handle.full) === norm(host))) || null;
 
-const openedText = (r) => {
+const openedText = (r: PartyListItem) => {
   const t = agoText(Date.parse(r.createdAt));
   return t ? ' ' + tr('· ouvert') + ' ' + t : '';
 };
 
-const posterHTML = (poster) => '<span class="wp-poster' + (poster ? '' : ' no-img') + '">' + (poster ? '<img src="' + esc(IMG('w185', poster)) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>';
-const epSuffix = (w) => (w && w.type === 'series' && episodeCode(w) ? ' · ' + episodeCode(w) : '');
+const posterHTML = (poster: string | null | undefined) => '<span class="wp-poster' + (poster ? '' : ' no-img') + '">' + (poster ? '<img src="' + esc(IMG('w185', poster)) + '" alt="" loading="lazy" decoding="async">' : '') + '</span>';
+const epSuffix = (w: Friend['watching'] | null | undefined) => (w && w.type === 'series' && episodeCode(w) ? ' · ' + episodeCode(w) : '');
 
 /** Carte d'un salon. `friend` : ami hôte (ou null) ; sa présence donne l'épisode et la position de lecture. `cta` : libellé du bouton (Rejoindre / Entrer). */
-function roomCardHTML(r, friend, cta) {
+function roomCardHTML(r: PartyListItem, friend: Friend | null, cta: string) {
   const nb = Number(r.participants) || 0;
   const max = Number(r.maxParticipants) || 0;
   const full = nb >= max;
@@ -96,8 +100,8 @@ function roomCardHTML(r, friend, cta) {
 }
 
 /** Ami qui regarde sans salon public repéré : seul un message à l'ami peut ouvrir la porte (le serveur ne liste pas les salons privés). */
-function knockCardHTML(f) {
-  const w = f.watching;
+function knockCardHTML(f: Friend) {
+  const w = f.watching as NonNullable<Friend['watching']>;
   const name = shortName(f);
   const sent = knocked.has(f.pid);
   const busy = pending.has(f.pid);
@@ -122,15 +126,15 @@ function emptyHTML() {
 }
 
 function syncFilters() {
-  detailEl.querySelectorAll('[data-wp-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wpLang === filter.language)));
-  detailEl.querySelectorAll('[data-wp-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wpKind === filter.kind)));
+  root.querySelectorAll<HTMLElement>('[data-wp-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wpLang === filter.language)));
+  root.querySelectorAll<HTMLElement>('[data-wp-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wpKind === filter.kind)));
 }
 
 function paintRooms() {
-  const slot = detailEl.querySelector('#wp-list');
+  const slot = root.querySelector('#wp-list');
   if (!slot) return;
   const err = paneErr;
-  const count = detailEl.querySelector('#wp-count');
+  const count = root.querySelector('#wp-count');
   const shown = rooms.filter((r) => !filter.kind || r.mediaType === filter.kind);
   if (count) count.textContent = err || (loading && !rooms.length) ? '' : tr('{length} salon{v} ouvert', { length: shown.length, v: (shown.length > 1 ? 's' : '') }) + (shown.length > 1 ? 's' : '');
   if (err) { setHtml(slot, '<p class="row-msg" role="alert">' + esc(err) + ' <button type="button" class="link-btn" data-wp-reload>' + tr('Réessayer') + '</button></p>'); return; }
@@ -141,7 +145,7 @@ function paintRooms() {
   const friends = paneMode === 'now' ? allFriends() : [];
   const mine = shown.filter((r) => hostFriend(r.host, friends));
   const pub = mine.length ? shown.filter((r) => !mine.includes(r)) : shown;
-  const taken = new Set(rooms.map((r) => hostFriend(r.host, friends)).filter(Boolean).map((f) => f.pid));
+  const taken = new Set(rooms.map((r) => hostFriend(r.host, friends)).filter(Boolean).map((f) => (f as Friend).pid));
   const knock = friends.filter((f) => !f.muted && f.watching && f.status !== 'offline' && f.status !== 'dnd' && !taken.has(f.pid) && (!filter.kind || f.watching.type === filter.kind));
   const cta = paneMode === 'public' ? tr('Entrer') : tr('Rejoindre');
   const more = cursor ? '<div class="wp-more"><button type="button" class="btn btn-ghost" data-wp-more>' + tr('Charger plus') + '</button></div>' : '';
@@ -156,21 +160,21 @@ function paintRooms() {
 
 /** Horloges des cartes « en direct » : mises à jour par textContent (le HTML mémorisé reste identique d'une seconde à l'autre, donc le focus n'est jamais perdu). */
 function paintClocks() {
-  const slot = detailEl.querySelector('#wp-list');
+  const slot = root.querySelector('#wp-list');
   if (!slot) return;
   const friends = allFriends();
   slot.querySelectorAll('[data-clk]').forEach((el) => {
     const key = el.getAttribute('data-clk') || '';
     const id = key.slice(2);
-    const f = key.startsWith('f:') ? friends.find((x) => x.pid === id) : hostFriend((rooms.find((r) => r.id === id) || {}).host, friends);
+    const f = key.startsWith('f:') ? friends.find((x) => x.pid === id) : hostFriend(rooms.find((r) => r.id === id)?.host, friends);
     const w = f && f.watching;
     if (w) el.textContent = (key.startsWith('r:') ? ' · ' : '') + clock(livePos(w));
   });
 }
-let clockTimer = 0;
+let clockTimer: ReturnType<typeof setInterval> | undefined;
 
 let reqSeq = 0;
-async function loadRooms(more) {
+async function loadRooms(more: boolean) {
   if (more && loading) return;
   const seq = ++reqSeq;
   const gen = mountGen;
@@ -196,7 +200,7 @@ async function loadRooms(more) {
 
 let subscribed = false;
 /** Remplit `host` (panneau « Maintenant » ou « Salons publics » de la page Ensemble, selon `mode`) : filtres, puis salons chargés depuis le serveur. Réservé aux comptes connectés hors profil enfant (ensemble.js). */
-export function mountPartiesPane(host, mode = 'now') {
+export function mountPartiesPane(host: Element, mode = 'now') {
   paneMode = mode === 'public' ? 'public' : 'now';
   mountGen++;
   reqSeq++; // une réponse d'un montage précédent (autre onglet, autre profil) ne doit rien écrire
@@ -210,7 +214,7 @@ export function mountPartiesPane(host, mode = 'now') {
   if (!subscribed) {
     subscribed = true;
     // La présence des amis redessine « En direct chez tes amis » sans nouvelle requête ; setHtml ignore les émissions sans effet.
-    subscribe(() => { if (state.kind === 'ensemble' && !loading && detailEl.querySelector('#wp-list')) paintRooms(); });
+    subscribe(() => { if (state.kind === 'ensemble' && !loading && root.querySelector('#wp-list')) paintRooms(); });
   }
   const intro = '<p class="wp-intro">' + tr('Chacun lit avec sa propre source : la watch party cale vos lectures l’une sur l’autre, aucun flux vidéo n’est partagé.') + '</p>';
   const bar = '<div class="wp-filters"><div class="wp-pills" role="group" aria-label="' + tr('Langue') + '">' +
@@ -224,7 +228,7 @@ export function mountPartiesPane(host, mode = 'now') {
 }
 
 /** Clic sur « Demander à rejoindre » : message à l'ami (POST /friends/:pid/join-request). Le bouton se désactive ; un échec le rend. */
-async function knockFriend(btn) {
+async function knockFriend(btn: HTMLButtonElement) {
   const pid = btn.dataset.ensKnock;
   if (!pid || knocked.has(pid) || pending.has(pid) || btn.disabled) return;
   const gen = mountGen;
@@ -247,8 +251,8 @@ async function knockFriend(btn) {
 }
 
 // ---------- Page d'un salon (lien d'invitation) ----------
-function roomPageHTML(room, note) {
-  const count = Array.isArray(room.participants) ? room.participants.length : room.participants;
+function roomPageHTML(room: PartyRoom, note?: string) {
+  const count = (Array.isArray(room.participants) ? room.participants.length : room.participants) as number;
   const kid = isKidProfile();
   const blocked = !canJoinRoom(room, kid);
   const ep = room.media.type === 'series' && room.media.season != null ? ' · S' + room.media.season + ':É' + room.media.episode : '';
@@ -262,30 +266,30 @@ function roomPageHTML(room, note) {
     '<p class="tv-form-note">' + tr('Ta lecture utilise ta propre source (ton débrideur) : aucun lien n’est échangé. Elle se cale sur celle de l’hôte.') + '</p></div></div>';
 }
 
-export async function showParty(id) {
+export async function showParty(id: string) {
   teardownFiche();
   state.kind = 'party';
   document.title = tr('Watch party · Laststream');
   if (!isServerMode()) {
-    detailEl.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(tr('Ce lien est réservé aux comptes Laststream. Demande à l’hôte un lien d’invitation.')) +
+    root.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(tr('Ce lien est réservé aux comptes Laststream. Demande à l’hôte un lien d’invitation.')) + // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
       '<div class="tv-form-actions"><button type="button" class="btn btn-primary" data-wp-login>' + tr('Se connecter') + '</button></div>');
     return;
   }
-  detailEl.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(tr('Recherche du salon…')));
+  root.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(tr('Recherche du salon…'))); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
   const token = state.token;
   try {
     const { room } = await getParty(id);
-    if (state.kind !== 'party' || state.token !== token || !detailEl.isConnected) return;
-    detailEl.innerHTML = shell(tr('Watch party'), tr('Invitation'), roomPageHTML(room));
+    if (state.kind !== 'party' || state.token !== token || !root.isConnected) return;
+    root.innerHTML = shell(tr('Watch party'), tr('Invitation'), roomPageHTML(room)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
   } catch (err) {
     if (state.kind !== 'party') return;
-    detailEl.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(socialErrorText(err)) + '<div class="tv-form-actions"><a class="btn btn-ghost" href="#/ensemble" data-go>' + tr('Salons ouverts') + '</a></div>');
+    root.innerHTML = shell(tr('Watch party'), tr('Invitation'), message(socialErrorText(err)) + '<div class="tv-form-actions"><a class="btn btn-ghost" href="#/ensemble" data-go>' + tr('Salons ouverts') + '</a></div>'); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc
   }
 }
 
 /** Clic sur « Rejoindre » : connexion au salon puis lecture avec la source de l'utilisateur. */
-async function joinFromPage(id, btn) {
-  const msg = detailEl.querySelector('[data-wp-msg]');
+async function joinFromPage(id: string, btn: HTMLButtonElement) {
+  const msg = root.querySelector('[data-wp-msg]');
   btn.disabled = true;
   if (msg) msg.textContent = tr('Connexion au salon…');
   try {
@@ -296,41 +300,41 @@ async function joinFromPage(id, btn) {
   } catch (err) {
     btn.disabled = false;
     partyBridge.leave();
-    const text = err && err.code === 'media_unsupported' ? tr('Ce salon ne peut pas être lu depuis cette application.') : socialErrorText(err);
+    const text = (err as { code?: string } | null)?.code === 'media_unsupported' ? tr('Ce salon ne peut pas être lu depuis cette application.') : socialErrorText(err);
     if (msg) msg.textContent = text;
     else toast(text);
   }
 }
 
-detailEl.addEventListener('click', (e) => {
+root.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   if (!t) return;
-  const join = t.closest('[data-wp-join]');
-  if (join && state.kind === 'party') { e.preventDefault(); joinFromPage(join.dataset.wpJoin, join); return; }
+  const join = t.closest<HTMLButtonElement>('[data-wp-join]');
+  if (join && state.kind === 'party') { e.preventDefault(); joinFromPage(join.dataset.wpJoin as string, join); return; }
   if (t.closest('[data-wp-login]') && state.kind === 'party') { e.preventDefault(); openLogin(); return; }
   if (state.kind !== 'ensemble') return;
-  const knock = t.closest('[data-ens-knock]');
+  const knock = t.closest<HTMLButtonElement>('[data-ens-knock]');
   if (knock) { e.preventDefault(); void knockFriend(knock); return; }
   if (t.closest('[data-wp-create]')) { e.preventDefault(); openCreateParty(); return; }
   if (t.closest('[data-wp-more]')) {
     e.preventDefault();
     loadRooms(true);
-    const list = detailEl.querySelector('#wp-list');
+    const list = root.querySelector<HTMLElement>('#wp-list');
     if (list) { list.tabIndex = -1; list.focus({ preventScroll: true }); }
     return;
   }
   if (t.closest('[data-wp-reload]')) { e.preventDefault(); loadRooms(false); return; }
-  const lang = t.closest('[data-wp-lang]');
-  if (lang) { e.preventDefault(); if (lang.dataset.wpLang !== filter.language) { filter.language = lang.dataset.wpLang; syncFilters(); loadRooms(false); } return; }
-  const kind = t.closest('[data-wp-kind]');
-  if (kind) { e.preventDefault(); filter.kind = kind.dataset.wpKind; syncFilters(); paintRooms(); return; }
+  const lang = t.closest<HTMLElement>('[data-wp-lang]');
+  if (lang) { e.preventDefault(); if (lang.dataset.wpLang !== filter.language) { filter.language = lang.dataset.wpLang as string; syncFilters(); loadRooms(false); } return; }
+  const kind = t.closest<HTMLElement>('[data-wp-kind]');
+  if (kind) { e.preventDefault(); filter.kind = kind.dataset.wpKind as string; syncFilters(); paintRooms(); return; }
   if (t.closest('[data-wp-clear]')) {
     e.preventDefault();
     const refetch = filter.language !== '';
     filter = { language: '', kind: '' };
     syncFilters();
     if (refetch) loadRooms(false); else paintRooms();
-    const all = detailEl.querySelector('[data-wp-lang=""]');
+    const all = root.querySelector<HTMLElement>('[data-wp-lang=""]');
     if (all) all.focus({ preventScroll: true });
   }
 });

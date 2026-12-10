@@ -97,7 +97,7 @@
  ],
  ", ensuite : {title}": [
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  ", gratuitement.": [
   "src/ui/subscribe-ui.js"
@@ -164,7 +164,7 @@
   "src/sources/picker.ts"
  ],
  "/{max} participant": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "0 min": [
   "src/ui/stats.ts"
@@ -297,10 +297,10 @@
   "src/ui/homeSocialRows.ts"
  ],
  "</i>En direct": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "</i>En direct ·": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "</i>En direct · {nb} spectateur": [
   "src/ui/homeSocialRows.ts"
@@ -465,7 +465,7 @@
   "src/ui/constants.js",
   "src/ui/home.js",
   "src/ui/kids.js",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/settings-ui.ts"
  ],
  "Accueil et recommandations": [
@@ -675,7 +675,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Actualiser la liste": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Actualité": [
   "src/ui/channels/discover.ts"
@@ -786,7 +786,7 @@
  ],
  "Affichage": [
   "src/sources/picker.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/libraryPage.js"
  ],
  "Affiche posée en position {n} sur {total}": [
@@ -842,7 +842,7 @@
   "src/ui/profile-editor.js"
  ],
  "Agenda": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Agrandir (I)": [
   "src/player/miniview.ts"
@@ -1013,7 +1013,7 @@
  "Allemand": [
   "src/data/langPrefs.ts",
   "src/player/tracks.ts",
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Aller à la connexion": [
   "src/ui/foyer-join.ts"
@@ -1050,7 +1050,7 @@
  ],
  "Amis": [
   "index.html",
-  "src/ui/ensemble.js",
+  "src/ui/ensemble.ts",
   "src/ui/friendRailSlot.ts",
   "src/ui/shareDialog.js",
   "src/ui/socialButton.ts",
@@ -1075,7 +1075,7 @@
   "src/ui/socialConvList.ts"
  ],
  "Amis, activité et billets": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Amis, messages et activité": [
   "src/ui/socialSidebar.js"
@@ -1104,7 +1104,7 @@
  "Anglais": [
   "src/data/langPrefs.ts",
   "src/player/tracks.ts",
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Animation": [
   "src/data/homeFilters.ts",
@@ -1623,10 +1623,10 @@
   "src/ui/admin/community.ts"
  ],
  "Aucun salon en {v} pour le moment": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Aucun salon ouvert pour le moment": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Aucun serveur Plex trouvé sur ce compte.": [
   "src/ui/migration.js",
@@ -1953,7 +1953,7 @@
  "Aujourd’hui": [
   "src/data/calendar.ts",
   "src/player/panels.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/homeEditorial.js",
   "src/ui/shows.js"
  ],
@@ -2443,11 +2443,11 @@
  "Calendrier": [
   "src/data/homeLayout.ts",
   "src/ui/calendar.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/topnav.ts"
  ],
  "Calendrier · Laststream": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Calé automatiquement : {sign}{v} s{v2}.": [
   "src/player/sessionTracks.ts"
@@ -2622,7 +2622,7 @@
   "src/ui/reset-ui.ts"
  ],
  "Ce lien est réservé aux comptes Laststream. Demande à l’hôte un lien d’invitation.": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Ce lien ne correspond à aucun billet. Vérifie-le, ou demande un nouveau lien.": [
   "src/ui/referral-join.ts"
@@ -2766,7 +2766,7 @@
   "src/party/protocol.ts"
  ],
  "Ce salon ne peut pas être lu depuis cette application.": [
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/partylobby.js"
  ],
  "Ce salon n’existe plus.": [
@@ -2774,7 +2774,7 @@
   "src/party/join.ts"
  ],
  "Ce salon public n’est pas accessible depuis un profil enfant.": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Ce serveur ne ressemble pas à lastAddon (réponse inattendue).": [
   "src/data/serverTest.ts"
@@ -2785,13 +2785,13 @@
  "Ce soir": [
   "src/data/calendar.ts",
   "src/data/homeSocial.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/ensembleTabs.ts",
   "src/ui/eveningCard.ts",
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/soon.ts",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Ce soir ?": [
   "src/ui/pick.ts",
@@ -2809,10 +2809,10 @@
  "Ce soir à la TV": [
   "src/data/homeLayout.ts",
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Ce soir à la TV · Laststream": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Ce sous-titre est vide ou illisible": [
   "src/player/sessionTracks.ts"
@@ -3035,7 +3035,7 @@
   "src/ui/partypanel.js"
  ],
  "Chacun lit avec sa propre source : la watch party cale vos lectures l’une sur l’autre, aucun flux vidéo n’est partagé.": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Chacun lit avec son propre compte, au même moment.": [
   "src/ui/watchWith.ts"
@@ -3203,14 +3203,14 @@
   "src/remote/phoneBrowse.ts",
   "src/ui/admin/account-drawer.js",
   "src/ui/admin/common.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/ensembleSide.ts",
   "src/ui/eveningsPane.ts",
   "src/ui/forum.js",
   "src/ui/friendLibrary.ts",
   "src/ui/friendNotes.js",
   "src/ui/model-combobox.ts",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/search.js",
   "src/ui/shows.js",
   "src/ui/socialActivity.ts",
@@ -3223,7 +3223,7 @@
  ],
  "Charger plus": [
   "src/ui/infinite.ts",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/searchPaging.ts"
  ],
  "Charger plus ({rest}{v} restant{v2})": [
@@ -3493,7 +3493,7 @@
   "src/ui/partyCreate.ts"
  ],
  "Choisis un jour pour voir toutes ses sorties. Une affiche grisée = déjà vu.": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Choisis un mot de passe": [
   "src/ui/foyer-join.ts",
@@ -3512,7 +3512,7 @@
   "src/ui/homeSocialRows.ts"
  ],
  "Choisis un titre, puis clique sur Watch party sur sa fiche.": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Choisis une date de séance entre 5 minutes et 90 jours à partir de maintenant.": [
   "src/ui/forum.js"
@@ -3767,10 +3767,10 @@
   "src/ui/auth-ui.js"
  ],
  "Code non reconnu : colle le lien d’invitation ou l’identifiant du salon.": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Code ou lien d’invitation du salon": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Code parental": [
   "src/ui/auth-ui.js",
@@ -3870,7 +3870,7 @@
   "src/player/sessionPicture.ts"
  ],
  "Complet": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Compositeur": [
   "src/ui/person.js"
@@ -4038,7 +4038,7 @@
   "src/ui/settings-media.js"
  ],
  "Connecte-toi à un compte Laststream pour regarder à plusieurs.": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Connecte-toi à un compte Laststream pour utiliser les fonctions sociales.": [
   "src/ui/friendLibrary.ts"
@@ -4079,7 +4079,7 @@
   "src/party/join.ts"
  ],
  "Connexion au salon…": [
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/partyjoin.js"
  ],
  "Connexion au salon… reprise automatique.": [
@@ -4463,7 +4463,7 @@
   "src/ui/publicTitle.ts"
  ],
  "Créer un salon": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Créer un sondage": [
   "src/ui/socialConvThread.js"
@@ -4475,7 +4475,7 @@
   "src/ui/shareDialog.js"
  ],
  "Créer une watch party": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Créé le": [
   "src/data/adminModel.ts",
@@ -4670,11 +4670,11 @@
   "src/ui/soon.ts"
  ],
  "Demain soir": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Demain soir à la TV": [
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Demain · {h}": [
   "src/ui/channels/upcoming.ts"
@@ -4689,10 +4689,10 @@
   "src/data/migration/plex.ts"
  ],
  "Demande envoyée": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Demande envoyée : tu seras prévenu si on t’ouvre la porte.": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Demande envoyée à {full}.": [
   "src/ui/socialSidebar.js"
@@ -4710,11 +4710,11 @@
   "src/player/whoView.ts"
  ],
  "Demander à rejoindre": [
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/socialCard.js"
  ],
  "Demander à rejoindre {name}": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Demandes": [
   "src/ui/socialSidebar.js"
@@ -4829,7 +4829,7 @@
   "src/ui/pick.ts"
  ],
  "Deuxième partie de soirée": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Devenir ami avec {who} dès mon arrivée": [
   "src/ui/referral-join.ts"
@@ -5274,7 +5274,7 @@
   "src/data/migration/addons.ts"
  ],
  "Déjà vu": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/friendLibrary.ts"
  ],
  "Démarre la lecture sans passer par la liste des sources.": [
@@ -5373,7 +5373,7 @@
   "src/ui/ficheScore.ts"
  ],
  "Détail du jour": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Détail par groupe de routes": [
   "src/ui/admin/platform.js"
@@ -5567,11 +5567,11 @@
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/tv.js",
-  "src/ui/tvHub.js",
+  "src/ui/tvHub.ts",
   "src/ui/tvStatus.ts"
  ],
  "En direct chez tes amis<em>{length}</em>": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "En direct en français": [
   "src/ui/channels/discover.ts",
@@ -5585,7 +5585,7 @@
   "src/ui/channels/homeRows.js",
   "src/ui/channels/streaming.ts",
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "En direct sur Twitch": [
   "src/ui/channels/page.js"
@@ -5775,12 +5775,12 @@
  ],
  "Ensemble": [
   "src/data/homeLayout.ts",
-  "src/ui/ensemble.js",
+  "src/ui/ensemble.ts",
   "src/ui/home.js",
   "src/ui/topnav.ts"
  ],
  "Ensemble · Laststream": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Ensemble, ce soir": [
   "src/ui/homeSocialRows.ts"
@@ -5790,7 +5790,7 @@
  ],
  "Ensuite : {title}": [
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Ensuite : {title} · {start}": [
   "src/ui/player.js"
@@ -5799,7 +5799,7 @@
   "src/ui/forum.js"
  ],
  "Entrer": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Entrer dans le foyer": [
   "src/ui/foyer-join.ts"
@@ -5831,7 +5831,7 @@
  "Envoi…": [
   "src/player/markbar.ts",
   "src/ui/feedback.ts",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/socialSidebar.js"
  ],
  "Envoyer": [
@@ -5956,7 +5956,7 @@
  "Espagnol": [
   "src/data/langPrefs.ts",
   "src/player/tracks.ts",
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Español": [
   "src/data/prefs.ts"
@@ -6314,7 +6314,7 @@
   "src/ui/home.js",
   "src/ui/homeSocialRows.ts",
   "src/ui/hover.ts",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
@@ -6377,7 +6377,7 @@
   "src/ui/homeCreate.ts",
   "src/ui/kids.js",
   "src/ui/libraryPage.js",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/person.js",
   "src/ui/pick.ts",
   "src/ui/recs-ui.js",
@@ -6452,7 +6452,7 @@
   "src/ui/shows.js"
  ],
  "Filtrer par type": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/friendLibrary.ts"
  ],
  "Filtres": [
@@ -6494,7 +6494,7 @@
   "src/player/sessionTick.ts"
  ],
  "Fin à {stop}": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Fini vers {heure} si tu lances maintenant": [
   "src/ui/ficheEnds.ts"
@@ -6596,7 +6596,7 @@
   "src/data/langPrefs.ts",
   "src/data/prefs.ts",
   "src/player/tracks.ts",
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Freebox": [
   "src/ui/settingsTv.ts"
@@ -6733,7 +6733,7 @@
   "src/ui/providers.ts"
  ],
  "Gratuit, sur le site ou l’application de la chaîne.": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Greg": [
   "src/data/userStore.ts"
@@ -6760,10 +6760,10 @@
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Guide TV complet": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Guide des programmes (XMLTV)": [
   "src/ui/settingsTv.ts"
@@ -6786,7 +6786,7 @@
  "Gérer": [
   "src/ui/channels/homeRows.js",
   "src/ui/homeprefs.ts",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Gérer les membres": [
   "src/ui/socialConvThread.js"
@@ -6940,10 +6940,10 @@
   "src/party/lobbyModel.ts"
  ],
  "Hôte : {host}": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Hôte : {host} · {count}/{maxParticipants} participant": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Hôte</em>": [
   "src/ui/partypanel.js"
@@ -7493,7 +7493,7 @@
  ],
  "Invitation": [
   "src/ui/eveningCard.ts",
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Invitation Laststream": [
   "src/ui/household.js",
@@ -7633,7 +7633,7 @@
  "Italien": [
   "src/data/langPrefs.ts",
   "src/player/tracks.ts",
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Italique": [
   "src/ui/forum.js"
@@ -7823,7 +7823,7 @@
   "src/ui/tv.js"
  ],
  "La TV n’a pas pu être chargée.": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "La bibliothèque de ton Kodi : ses films et séries, lus depuis Kodi allumé.": [
   "src/ui/sourceCatalog.ts"
@@ -8009,7 +8009,7 @@
   "src/player/panels.ts"
  ],
  "Lance la tienne : choisis un titre, invite tes amis ou ouvre-la au public. Chacun lit avec sa propre source, vos lectures restent calées ensemble.": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Lance l’épisode suivant à la fin du générique.": [
   "src/ui/settings.js"
@@ -8064,7 +8064,7 @@
  "Langue": [
   "src/player/sessionActions.ts",
   "src/sources/picker.ts",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/settings-ui.ts",
   "src/ui/settings.js",
   "src/ui/tv.js"
@@ -8289,13 +8289,13 @@
   "src/ui/socialChat.ts"
  ],
  "Le guide ne donne aucun programme en cours pour le moment. Le guide TV complet reste disponible.": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Le guide ne donne pas encore de programme pour tes chaînes favorites : voici la sélection du soir.": [
   "src/ui/shows.js"
  ],
  "Le guide ne donne pas encore le programme de la soirée.": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Le jeton reste en mémoire le temps de l’import.": [
   "src/ui/migration.js"
@@ -8420,7 +8420,7 @@
   "src/ui/foyer-join.ts"
  ],
  "Le programme du soir n’a pas pu être chargé.": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Le propriétaire ne peut être ni suspendu ni supprimé.": [
   "src/ui/admin/common.ts"
@@ -8937,7 +8937,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Les salons ne sont pas disponibles sur un profil enfant.": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Les scènes du jour n’ont pas pu être chargées. Vérifie ta connexion, puis rouvre la page.": [
   "src/ui/scenes.ts"
@@ -8964,7 +8964,7 @@
   "src/ui/eveningsPane.ts"
  ],
  "Les sorties de ce que tu suis": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Les sources au-dessus de cette qualité sont masquées.": [
   "src/ui/settings.js"
@@ -9808,13 +9808,13 @@
   "src/ui/soon.ts"
  ],
  "Me rappeler": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/events.js",
   "src/ui/fiche.js",
   "src/ui/tiles.ts"
  ],
  "Me rappeler :": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/tiles.ts"
  ],
  "Meilleur résultat": [
@@ -10262,13 +10262,13 @@
   "src/data/pick.ts"
  ],
  "Mois": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Mois précédent": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Mois suivant": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Moment exact introuvable : le film peut quand même démarrer au début.": [
   "src/ui/scenes.ts"
@@ -11017,7 +11017,7 @@
  ],
  "Ouvrir la fiche": [
   "src/ui/admin-palette.ts",
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/pickDuel.ts",
   "src/ui/pickSwipe.js"
  ],
@@ -11043,7 +11043,7 @@
   "src/ui/addonFiche.ts"
  ],
  "Ouvrir l’épisode": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Ouvrir sur YouTube": [
   "src/ui/channels/ytWatch.ts"
@@ -11604,7 +11604,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Planifier une soirée": [
-  "src/ui/ensemble.js",
+  "src/ui/ensemble.ts",
   "src/ui/eveningForm.ts",
   "src/ui/watchWith.ts"
  ],
@@ -11872,7 +11872,7 @@
   "src/ui/fiche.js"
  ],
  "Première partie de soirée": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Première scène": [
   "src/player/sessionChapters.ts"
@@ -11890,7 +11890,7 @@
   "src/data/rows.ts"
  ],
  "Principale": [
-  "src/ui/ensemble.js",
+  "src/ui/ensemble.ts",
   "src/ui/home.js",
   "src/ui/hubs.js",
   "src/ui/kids.js",
@@ -12461,13 +12461,13 @@
   "src/ui/homeEdit.ts"
  ],
  "Rappel activé": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/events.js",
   "src/ui/fiche.js",
   "src/ui/tiles.ts"
  ],
  "Rappel activé :": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/tiles.ts"
  ],
  "Rappel retiré": [
@@ -12486,7 +12486,7 @@
   "src/player/panels.ts"
  ],
  "Rattrape en replay": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Real-Debrid": [
   "src/sources/debrid/realdebrid.ts",
@@ -12545,7 +12545,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Recherche du salon…": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Recherche d’une source compatible…": [
   "src/ui/partypanel.js"
@@ -12752,7 +12752,7 @@
   "src/ui/rate.ts"
  ],
  "Regarde en ce moment": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Regarde tes titres sans connexion": [
   "src/ui/downloadBtn.js"
@@ -12766,7 +12766,7 @@
   "src/ui/socialConvModel.ts"
  ],
  "Regardent en ce moment<em>{length}</em>": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Regarder": [
   "src/ui/channels/homeRows.js",
@@ -12790,7 +12790,7 @@
  "Regarder en direct": [
   "src/ui/shows.js",
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Regarder le film depuis ici": [
   "src/ui/scenes.ts"
@@ -12807,13 +12807,13 @@
  ],
  "Regarder {name}": [
   "src/ui/tv.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Rejoindre": [
-  "src/ui/ensemble.js",
+  "src/ui/ensemble.ts",
   "src/ui/eveningCard.ts",
   "src/ui/homeSocialRows.ts",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
   "src/ui/pick.ts",
@@ -12825,12 +12825,12 @@
   "src/ui/auth-ui.js"
  ],
  "Rejoindre avec un code": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Rejoindre le salon": [
   "src/ui/forum.js",
   "src/ui/homeSocialRows.ts",
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Rejoindre le salon : {title}": [
   "src/ui/eveningCard.ts"
@@ -12921,13 +12921,13 @@
  "Replay": [
   "src/ui/hubTabs.ts",
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Replay sur <strong>{name}</strong>": [
   "src/ui/shows.js"
  ],
  "Replay sur {name}": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Replay · Laststream": [
   "src/ui/shows.js"
@@ -13227,10 +13227,10 @@
   "src/ui/homeSocialRows.ts"
  ],
  "Rien de prévu ce jour-là…": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Rien de prévu ce mois-ci pour les titres et personnes que tu suis.": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Rien de prévu ce soir": [
   "src/ui/eveningsPane.ts"
@@ -13582,7 +13582,7 @@
   "src/ui/infinite.ts",
   "src/ui/invites.js",
   "src/ui/model-combobox.ts",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/partyjoin.js",
   "src/ui/partylobby.js",
   "src/ui/pickSwipe.js",
@@ -14001,17 +14001,17 @@
   "src/ui/partylobby.js"
  ],
  "Salon privé": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Salon public": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Salons actifs": [
   "src/ui/admin/community.ts",
   "src/ui/admin/pilotage.ts"
  ],
  "Salons ouverts": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Salons ouverts en ce moment, privés compris.": [
   "src/ui/admin/community.ts"
@@ -14020,7 +14020,7 @@
   "src/ui/ensembleTabs.ts"
  ],
  "Salons publics<em>{length}</em>": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Salut {name} !": [
   "src/ui/kids.js"
@@ -14193,7 +14193,7 @@
  "Se connecter": [
   "src/ui/auth-ui.js",
   "src/ui/forum.js",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/reset-ui.ts",
   "src/ui/settings-media.js"
  ],
@@ -14234,7 +14234,7 @@
   "src/ui/hubTabs.ts"
  ],
  "Sections d’Ensemble": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Sections d’administration": [
   "src/ui/admin/shell.ts"
@@ -15177,7 +15177,7 @@
   "src/ui/home.js",
   "src/ui/homeSocialRows.ts",
   "src/ui/hover.ts",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/partyCreate.ts",
   "src/ui/partylaunch.ts",
   "src/ui/partylobby.js",
@@ -15223,7 +15223,7 @@
   "src/ui/homeEditorial.js",
   "src/ui/kids.js",
   "src/ui/libraryPage.js",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/person.js",
   "src/ui/pick.ts",
   "src/ui/recs-ui.js",
@@ -15278,7 +15278,7 @@
  ],
  "TV": [
   "src/ui/topnav.ts",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "TV en direct": [
   "src/ui/sourceCatalog.ts",
@@ -15296,7 +15296,7 @@
   "src/ui/search.js"
  ],
  "TV · Laststream": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "TVDB {tvdb}": [
   "src/data/migration/resolve.ts"
@@ -15323,7 +15323,7 @@
   "src/ui/homeCreate.ts"
  ],
  "Ta lecture utilise ta propre source (ton débrideur) : aucun lien n’est échangé. Elle se cale sur celle de l’hôte.": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Ta liste": [
   "src/data/homeLayout.ts"
@@ -15542,7 +15542,7 @@
  ],
  "Tes chaînes favorites": [
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Tes conversations apparaîtront ici.": [
   "src/ui/socialSidebar.js"
@@ -15821,7 +15821,7 @@
   "src/ui/socialSidebar.js"
  ],
  "Ton ami est dedans": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Ton année {year}": [
   "src/ui/retro.js"
@@ -16045,7 +16045,7 @@
   "src/ui/hidden.ts",
   "src/ui/homeEditorial.js",
   "src/ui/libraryPage.js",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/person.js",
   "src/ui/recs-ui.js",
   "src/ui/scenes.ts",
@@ -16057,7 +16057,7 @@
   "src/ui/settings.js"
  ],
  "Tout ce qui se regarde à plusieurs : salons ouverts, soirées planifiées, amis disponibles.": [
-  "src/ui/ensemble.js"
+  "src/ui/ensemble.ts"
  ],
  "Tout garder privé": [
   "src/ui/libshare.ts"
@@ -16075,7 +16075,7 @@
   "src/party/lobbyModel.ts"
  ],
  "Tout le replay": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Tout mettre en pause": [
   "src/ui/downloads.js"
@@ -16132,7 +16132,7 @@
   "src/ui/cloud-promo.ts"
  ],
  "Toute la soirée": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Toute la série": [
   "src/ui/eveningActions.ts",
@@ -16142,7 +16142,7 @@
   "src/data/tvChannelList.ts",
   "src/ui/collections.js",
   "src/ui/discover.ts",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/tv.js"
  ],
  "Toutes les 2 semaines": [
@@ -16176,7 +16176,7 @@
  ],
  "Toutes les émissions": [
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Traces": [
   "src/ui/admin/system.ts"
@@ -16450,7 +16450,7 @@
   "src/ui/channels/streaming.ts"
  ],
  "Tu ne suis encore rien. Utilise « Suivre » sur une fiche, une affiche ou une personnalité pour la retrouver ici.": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Tu ne suis plus ce titre": [
   "src/ui/follows.ts"
@@ -16519,7 +16519,7 @@
   "src/ui/hidden.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Type d'illustrés": [
   "src/ui/avatar-studio.js"
@@ -17156,7 +17156,7 @@
   "src/ui/scenes.ts"
  ],
  "Voir la diffusion": [
-  "src/ui/calendarPage.js"
+  "src/ui/calendarPage.ts"
  ],
  "Voir la fiche": [
   "src/ui/ctxmenu.js",
@@ -17197,7 +17197,7 @@
   "src/ui/recs-ui.js"
  ],
  "Voir mes amis": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Voir mon récap": [
   "src/ui/retro.js"
@@ -17219,7 +17219,7 @@
   "src/ui/socialCard.js"
  ],
  "Voir tous les salons": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Voir tout le casting": [
   "src/player/whoView.ts"
@@ -17344,7 +17344,7 @@
  ],
  "Watch party": [
   "src/player/ui.ts",
-  "src/ui/parties.js",
+  "src/ui/parties.ts",
   "src/ui/partyjoin.js",
   "src/ui/partylaunch.ts",
   "src/ui/partypanel.js",
@@ -17361,7 +17361,7 @@
   "src/player/sessionUi.ts"
  ],
  "Watch party · Laststream": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "Watch party · salon d’attente": [
   "src/ui/partylobby.js"
@@ -17416,7 +17416,7 @@
   "src/data/homeLayout.ts"
  ],
  "Zapper": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Zephyr": [
   "src/data/avatars.ts"
@@ -17518,7 +17518,7 @@
   "src/ui/person.js"
  ],
  "août": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/retro.js",
   "src/ui/stats.ts"
  ],
@@ -17743,7 +17743,7 @@
   "src/ui/stats.ts"
  ],
  "décembre": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/retro.js"
  ],
  "déjà en cache": [
@@ -17885,7 +17885,7 @@
   "src/ui/stats.ts"
  ],
  "février": [
-  "src/ui/calendarPage.js",
+  "src/ui/calendarPage.ts",
   "src/ui/retro.js"
  ],
  "gardé pour les prochains épisodes": [
@@ -18703,7 +18703,7 @@
   "src/player/notesView.ts"
  ],
  "{length} salon{v} ouvert": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "{length} sur {length2}": [
   "src/ui/hidden.ts"
@@ -18804,7 +18804,7 @@
   "src/ui/tiles.ts"
  ],
  "{name}, en direct : {title}": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "{name}, saison {n}, épisode {episode_number}, {air_date}": [
   "src/ui/ficheSections.ts"
@@ -19424,7 +19424,7 @@
   "src/ui/socialSidebar.js"
  ],
  "· ouvert": [
-  "src/ui/parties.js"
+  "src/ui/parties.ts"
  ],
  "· ouvert par {author}": [
   "src/ui/forum.js"
@@ -19521,7 +19521,7 @@
   "src/ui/shows.js"
  ],
  "À la une en ce moment": [
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "À plusieurs": [
   "src/ui/pick.ts",
@@ -19671,7 +19671,7 @@
  "Émissions du moment": [
   "src/data/homeLayout.ts",
   "src/ui/shows.js",
-  "src/ui/tvHub.js"
+  "src/ui/tvHub.ts"
  ],
  "Émotion": [
   "src/ui/scenes.ts"

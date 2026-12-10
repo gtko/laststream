@@ -155,7 +155,7 @@ describe('panneau de la watch party : lien d’invitation', () => {
 describe('page d’un salon sans compte', () => {
   it('affiche le message « réservé aux comptes » et un bouton de connexion, sans l’ancien texte', async () => {
     const { auth } = await import('../src/data/auth');
-    const p = await import('../src/ui/parties.js');
+    const p = await import('../src/ui/parties');
     const before = auth.status;
     auth.status = 'local';
     try {
@@ -172,7 +172,7 @@ describe('page d’un salon sans compte', () => {
 
   it('le bouton « Se connecter » ouvre l’écran de connexion', async () => {
     const { auth } = await import('../src/data/auth');
-    const p = await import('../src/ui/parties.js');
+    const p = await import('../src/ui/parties');
     const before = auth.status;
     auth.status = 'local';
     try {

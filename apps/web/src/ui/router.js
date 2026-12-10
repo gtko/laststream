@@ -40,8 +40,8 @@ const lazy = {
   friendLibrary: lazyView('friendLibrary', () => import('./friendLibrary')),
   sharedList: lazyView('sharedList', () => import('./sharedList')),
   publicTitle: lazyView('publicTitle', () => import('./publicTitle')),
-  parties: lazyView('parties', () => import('./parties.js')),
-  ensemble: lazyView('ensemble', () => import('./ensemble.js')),
+  parties: lazyView('parties', () => import('./parties')),
+  ensemble: lazyView('ensemble', () => import('./ensemble')),
   socialProfile: lazyView('socialProfile', () => import('./socialProfile.js')),
   partyjoin: lazyView('partyjoin', () => import('./partyjoin.js')),
   admin: lazyView('admin', () => import('./admin.js')),
@@ -54,13 +54,13 @@ const lazy = {
   addonFiche: lazyView('addonFiche', () => import('./addonFiche')),
   hubs: lazyView('hubs', () => import('./hubs.js')),
   settings: lazyView('settings', () => import('./settings.js')),
-  calendar: lazyView('calendar', () => import('./calendarPage.js')),
+  calendar: lazyView('calendar', () => import('./calendarPage')),
   forum: lazyView('forum', () => import('./forum.js')),
   pick: lazyView('pick', () => import('./pick')),
   scenes: lazyView('scenes', () => import('./scenes')),
   channels: lazyView('channels', () => import('./channels/page.js')),
   words: lazyView('words', () => import('./words.js')),
-  tvHub: lazyView('tvHub', () => import('./tvHub.js')),
+  tvHub: lazyView('tvHub', () => import('./tvHub')),
 };
 /** Navigation en cours : un module qui arrive après une autre navigation n'affiche plus rien. */
 let navToken = 0;

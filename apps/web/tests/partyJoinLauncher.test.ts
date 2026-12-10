@@ -89,7 +89,7 @@ describe('sans lanceur : erreur explicite, pas de retour silencieux', () => {
   });
 
   it('page du salon : « Rejoindre » affiche le motif et le bouton redevient cliquable', async () => {
-    const p = await import('../src/ui/parties.js');
+    const p = await import('../src/ui/parties');
     const { partyBridge } = await import('../src/party/bridge');
     routes = (c) => (c.method === 'GET' && c.path === '/party/r1' ? json({ room: ROOM })
       : c.method === 'POST' && c.path === '/party/r1/join' ? json({ ticket: 'T', expiresAt: '2026-01-01', wsPath: '/party/r1/ws?ticket=T', room: ROOM }) : undefined);
@@ -119,7 +119,7 @@ describe('annulation pendant le premier chargement du lecteur', () => {
     auth.profile = { id: 'p1', name: 'Greg', isKid: false } as any;
     const { partyBridge } = await import('../src/party/bridge');
     await import('../src/player/sessionLoader');
-    const p = await import('../src/ui/parties.js');
+    const p = await import('../src/ui/parties');
     routes = (c) => (c.method === 'GET' && c.path === '/party/r1' ? json({ room: ROOM })
       : c.method === 'POST' && c.path === '/party/r1/join' ? json({ ticket: 'T', expiresAt: '2026-01-01', wsPath: '/party/r1/ws?ticket=T', room: ROOM })
       : c.method === 'GET' && c.path === '/party/r2' ? json({ room: ROOM2 })
