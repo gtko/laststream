@@ -918,7 +918,6 @@
     "apps/web/src/ui/forum.js",
     "apps/web/src/ui/homeprefs.js",
     "apps/web/src/ui/hubTabs.js",
-    "apps/web/src/ui/intent.ts",
     "apps/web/src/ui/migrationReport.js",
     "apps/web/src/ui/motion.js",
     "apps/web/src/ui/person.js",
