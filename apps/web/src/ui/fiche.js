@@ -345,7 +345,7 @@ function trailerPlayFor(m, token) {
 function fillPrev(m, token) {
   const n = nextToWatch(m);
   if (!n || !n.resume || userStore.isWatched(m.key, n.s, n.e) || !watchedBefore(m.key, n.s, n.e)) return;
-  import('./previously.js').then((mod) => { if (token === state.token && state.model === m) mod.renderFichePrev(m, n); }).catch(() => undefined);
+  import('./previously').then((mod) => { if (token === state.token && state.model === m) mod.renderFichePrev(m, n); }).catch(() => undefined);
 }
 
 /** `target` ({ s, e }) : série ouverte sur la saison de cet épisode, épisode centré et mis en évidence. */

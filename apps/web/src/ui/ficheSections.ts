@@ -54,7 +54,7 @@ export async function fillRatings(m: Fiche, token: number) {
   if (!summary) { slot.hidden = true; return; }
   // Bloc du score, bouton « Détail » et avis en 3 mots : module chargé à la demande (hors du démarrage).
   const alive = () => token === state.token;
-  const mod = await import('./ficheScore.js').catch(() => null);
+  const mod = await import('./ficheScore').catch(() => null);
   if (!mod) { slot.hidden = true; return; }
   if (alive()) mod.renderScore(slot, { m, summary, score: fmtNum(summary.score, 1), detail: ratingList(r, fallback), alive, vibe, esc });
 }

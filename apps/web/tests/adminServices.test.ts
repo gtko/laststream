@@ -1,7 +1,7 @@
 // Console d'administration, Plateforme > Clés des services : rendu de l'état masqué (origine, quatre derniers caractères,
 // jamais de valeur), modification envoyée (champs saisis, modèle changé seulement), effacement et import sous élévation.
 import { describe, expect, it, vi } from 'vitest';
-import { keyPlaceholder, servicesHTML, servicesPatch, testable, testNoteHTML, testService } from '../src/ui/admin/services.js';
+import { keyPlaceholder, servicesHTML, servicesPatch, testable, testNoteHTML, testService } from '../src/ui/admin/services';
 import { UserApiError } from '../src/data/userApi';
 import type { ServiceKeys } from '../src/data/adminApi';
 

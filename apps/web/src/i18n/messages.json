@@ -716,7 +716,7 @@
   "src/ui/admin/shell.ts"
  ],
  "Administration": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/admin/shell.ts",
   "src/ui/settings.js",
   "src/ui/topnav.ts"
@@ -1766,10 +1766,10 @@
   "src/ui/admin/system.ts"
  ],
  "Aucune clé à importer dans ton compte": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Aucune clé à tester": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Aucune collection ne correspond à « {q} ».": [
   "src/ui/collections.js"
@@ -2105,10 +2105,10 @@
   "src/ui/shareDialog.js"
  ],
  "Avec une clé, les propositions de repères sont aussi envoyées à IntroDB.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Avec une clé, les propositions de repères sont aussi envoyées à SkipDB.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Avec une invitation": [
   "src/ui/shareDialog.js"
@@ -2497,10 +2497,10 @@
   "src/ui/addonCatalogPage.js"
  ],
  "Catalogue et fiches": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Catalogues, fiches, notes et visuels.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Catégorie": [
   "src/ui/forum.js",
@@ -3649,19 +3649,19 @@
   "src/data/featured.ts"
  ],
  "Client ID Anime Skip": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Client ID Simkl": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Client ID Trakt": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Client Secret Simkl": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Client Secret Trakt": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clip": [
   "src/data/trailers.ts"
@@ -3679,25 +3679,25 @@
   "src/ui/settings-sources.js"
  ],
  "Clé API TMDB (v3)": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé Fanart.tv": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé IntroDB": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé MDBList": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé OpenRouter": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé SkipDB": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé TheTVDB": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé bêta effacée": [
   "src/ui/admin/system.ts"
@@ -3706,7 +3706,7 @@
   "src/ui/settings-media.js"
  ],
  "Clé effacée": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé non configurée": [
   "src/ui/admin/platform.js"
@@ -3715,10 +3715,10 @@
   "src/mediaServers/debridLibrary.ts"
  ],
  "Clé v4 personnelle, ou clé legacy de 32 caractères hexadécimaux.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clé valide": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clés": [
   "src/ui/admin/platform.js"
@@ -3727,10 +3727,10 @@
   "src/ui/admin/system.ts"
  ],
  "Clés des services": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clés des services enregistrées": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clés distribuées par la page laststream.app/beta. Effacer une clé rend sa place au stock et retire ses traces (connexion, appareil, empreinte) : l’adresse et l’appareil peuvent redemander une clé.": [
   "src/ui/admin/system.ts"
@@ -3739,7 +3739,7 @@
   "src/ui/admin/platform.js"
  ],
  "Clés partagées par tous les comptes. Elles ne quittent jamais le serveur.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Clés supprimées": [
   "src/ui/admin/platform.js"
@@ -5364,13 +5364,13 @@
  ],
  "Détail": [
   "src/ui/admin/system.ts",
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "Détail : {code}": [
   "src/player/clipView.ts"
  ],
  "Détail des notes": [
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "Détail du jour": [
   "src/ui/calendarPage.js"
@@ -5435,7 +5435,7 @@
  ],
  "Effacer": [
   "src/remote/phoneView.ts",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/admin/system.ts",
   "src/ui/auth-ui.js",
   "src/ui/channels/discover.ts",
@@ -5447,7 +5447,7 @@
   "src/ui/socialStatusEditor.ts"
  ],
  "Effacer la clé": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Effacer la clé bêta": [
   "src/ui/admin/system.ts"
@@ -5727,7 +5727,7 @@
   "src/ui/settings.js"
  ],
  "Enregistrement…": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/admin/system.ts",
   "src/ui/settings.js",
   "src/ui/socialProfile.js"
@@ -5738,7 +5738,7 @@
  "Enregistrer": [
   "src/player/clipView.ts",
   "src/player/notesView.ts",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/admin/system.ts",
   "src/ui/eveningForm.ts",
   "src/ui/forum.js",
@@ -5764,7 +5764,7 @@
   "src/ui/settings.js"
  ],
  "Enregistrée": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/settings-sources.js"
  ],
  "Enregistrée ({last4})": [
@@ -6097,7 +6097,7 @@
   "src/ui/profile-editor.js"
  ],
  "Facultative.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Faible": [
   "src/ui/foyer-join.ts",
@@ -6180,7 +6180,7 @@
   "src/ui/feedback.ts",
   "src/ui/household.js",
   "src/ui/invites.js",
-  "src/ui/previously.js",
+  "src/ui/previously.ts",
   "src/ui/retro.js",
   "src/ui/scenes.ts",
   "src/ui/settings-media.js",
@@ -6658,7 +6658,7 @@
   "src/ui/pickSwipe.js"
  ],
  "Gardé chiffré sur le serveur, jamais envoyé aux apps.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Gardé par {names}": [
   "src/ui/pickSwipe.js"
@@ -6827,7 +6827,7 @@
  "HTTP {status}": [
   "src/data/openrouterModels.ts",
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/settings-sources.js"
  ],
  "Halloween jeunesse": [
@@ -6977,7 +6977,7 @@
   "src/ui/referral-join.ts"
  ],
  "Identifiants de tes applications Trakt et Simkl. Sans eux, la carte du service reste masquée dans les réglages des profils.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Identifiants envoyés à Stremio seulement, jamais à Laststream.": [
   "src/ui/migration.js"
@@ -7133,7 +7133,7 @@
   "src/data/migration/runner.ts"
  ],
  "Importer": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/homeCreate.ts",
   "src/ui/settingsThemeEditor.ts"
  ],
@@ -7141,7 +7141,7 @@
   "src/ui/migration.js"
  ],
  "Importer depuis mon compte": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Importer depuis une autre app": [
   "src/ui/migration.js"
@@ -7458,7 +7458,7 @@
   "src/player/sessionTick.ts"
  ],
  "Intro, récapitulatif et générique. Facultatives : sans clé, les repères se lisent quand même.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Introuvable : le sujet a peut-être été retiré.": [
   "src/ui/forum.js"
@@ -7716,7 +7716,7 @@
   "src/player/whoView.ts"
  ],
  "Jeton TMDB (lecture v4)": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Jeton d’amorçage (premier compte, si le serveur l’exige)": [
   "src/ui/auth-ui.js"
@@ -7838,7 +7838,7 @@
   "src/player/messageBubble.ts"
  ],
  "La clé <strong>{v}</strong> enregistrée dans l’administration sera effacée. La variable du serveur, puis la clé de chaque compte, prendront le relais.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "La clé de <strong>{email}</strong> et ses traces seront effacées, et sa place retournera dans le stock.": [
   "src/ui/admin/system.ts"
@@ -7946,7 +7946,7 @@
   "src/ui/retro.js"
  ],
  "La saison {season} en bref": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "La scène du jour": [
   "src/ui/homeScenes.ts"
@@ -8059,7 +8059,7 @@
   "src/ui/socialConvThread.js"
  ],
  "Lancer {ep}": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Langue": [
   "src/player/sessionActions.ts",
@@ -8792,7 +8792,7 @@
   "src/data/retro.ts"
  ],
  "Les clés enregistrées dans les réglages de ton compte remplacent celles de l’administration, pour tous les comptes. Les clés absentes de ton compte restent telles quelles.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Les clés sont chiffrées par le serveur ; ce navigateur ne garde que la configuration chiffrée.": [
   "src/ui/settings.js"
@@ -8812,7 +8812,7 @@
   "src/ui/vfWatch.ts"
  ],
  "Les derniers épisodes": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Les deux mots de passe ne sont pas identiques.": [
   "src/data/reset.ts"
@@ -9283,7 +9283,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Lire le résumé": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Lire l’historique": [
   "src/ui/migration.js"
@@ -9381,7 +9381,7 @@
   "src/ui/providers.ts"
  ],
  "Logos et visuels. Facultative.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Lola": [
   "src/data/avatars.ts"
@@ -9424,7 +9424,7 @@
   "src/data/avatars.ts"
  ],
  "Là où tu t’es arrêté": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Léger": [
   "src/data/pick.ts",
@@ -10224,7 +10224,7 @@
   "src/ui/homeRowMenu.ts"
  ],
  "Modèle OpenRouter": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Modèle OpenRouter :": [
   "src/ui/model-combobox.ts"
@@ -10590,10 +10590,10 @@
   "src/player/panels.ts"
  ],
  "Non défini ici : chaque compte garde son modèle, sinon {DEFAULT_MODEL}.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Non définie": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/settings-sources.js"
  ],
  "Non identifié": [
@@ -10626,7 +10626,7 @@
   "src/ui/ratings.ts"
  ],
  "Note d’ensemble sur 10, moyenne de : {names}": [
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "Note enregistrée : {next}": [
   "src/ui/rate.ts"
@@ -10670,7 +10670,7 @@
   "src/ui/hero.ts"
  ],
  "Notes IMDb, Rotten Tomatoes, Metacritic, Letterboxd.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Notes et emojis": [
   "src/player/playbackSocial.ts"
@@ -11067,7 +11067,7 @@
   "src/ui/providers.ts"
  ],
  "PIN d’abonné TheTVDB": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Pablo Stanley": [
   "src/data/avatars.ts"
@@ -11258,7 +11258,7 @@
   "src/ui/settings-sources.js"
  ],
  "Pas de résumé disponible pour cette série.": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Pas de résumé pour ce titre.": [
   "src/player/whoView.ts"
@@ -11382,7 +11382,7 @@
  "Passer": [
   "src/remote/phoneView.ts",
   "src/ui/pickSwipe.js",
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Passer la scène post-générique": [
   "src/player/skip.ts"
@@ -11397,7 +11397,7 @@
   "src/ui/settings.js"
  ],
  "Passer le résumé": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Passer les épisodes filler (anime)": [
   "src/ui/settings.js"
@@ -12101,10 +12101,10 @@
   "src/ui/forum.js"
  ],
  "Précédemment": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Précédemment, sans spoiler": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Préfixe": [
   "src/ui/admin/platform.js"
@@ -12138,7 +12138,7 @@
   "src/player/sessionPlay.ts"
  ],
  "Préparation du résumé…": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Préparation du téléchargement… Cet onglet se fermera de lui-même, ou affichera la vidéo : utilise alors « Enregistrer sous ».": [
   "src/downloads/webSave.ts"
@@ -12474,7 +12474,7 @@
   "src/ui/events.js"
  ],
  "Rappel sans spoiler, jusqu’à {ep} exclu.": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Rappel tard le soir": [
   "src/ui/settings.js"
@@ -12670,10 +12670,10 @@
   "src/ui/publicTitle.ts"
  ],
  "Recommandations IA": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Recommandations et textes sur les personnes (facturés par OpenRouter).": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Recommandé": [
   "src/sources/rank.ts",
@@ -12987,13 +12987,13 @@
   "src/ui/stats.js"
  ],
  "Repères de saut": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Repères des séries d’animation.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Requis pour les catalogues, les fiches et les recommandations.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Requête annulée": [
   "src/data/crossFetch.ts",
@@ -13273,7 +13273,7 @@
   "src/ui/channels/page.js"
  ],
  "Rien à enregistrer.": [
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/admin/system.ts"
  ],
  "Rien à importer dans cette source.": [
@@ -13350,7 +13350,7 @@
   "src/ui/ratings.ts"
  ],
  "Rotten Tomatoes, public": [
-  "src/ui/ficheScore.js",
+  "src/ui/ficheScore.ts",
   "src/ui/ratings.ts"
  ],
  "Route": [
@@ -13966,7 +13966,7 @@
   "src/player/panels.ts"
  ],
  "Saisons et prochain épisode.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Salon": [
   "src/ui/partylobby.js",
@@ -14409,7 +14409,7 @@
   "src/ui/forum.js"
  ],
  "Seulement avec une clé v4 personnelle.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Seulement cet épisode": [
   "src/ui/vfWatch.ts"
@@ -14418,7 +14418,7 @@
   "src/ui/socialProfile.js"
  ],
  "Seulement pour une application « Server apps & services ». Gardé chiffré sur le serveur.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Seulement si ton fournisseur ne l’annonce pas : on le cherche d’abord tout seul.": [
   "src/ui/settingsTv.ts"
@@ -15073,7 +15073,7 @@
   "src/player/tracks.ts"
  ],
  "Synchro Trakt et Simkl": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Synchro assurée par": [
   "src/ui/syncTrakt.ts"
@@ -15126,7 +15126,7 @@
   "src/ui/retro.js"
  ],
  "S{s} É{e}": [
-  "src/ui/previously.js",
+  "src/ui/previously.ts",
   "src/ui/search.js"
  ],
  "SÉANCE QUAND TU VEUX": [
@@ -15213,7 +15213,7 @@
   "src/data/calendar.ts",
   "src/data/featured.ts",
   "src/data/rows.ts",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/collections.js",
   "src/ui/discover.js",
   "src/ui/friendLibrary.ts",
@@ -15594,7 +15594,7 @@
  ],
  "Test en cours…": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/settings.js",
   "src/ui/tv.js"
  ],
@@ -15603,7 +15603,7 @@
  ],
  "Tester": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/server-setup.ts",
   "src/ui/settings.js",
   "src/ui/tv.js"
@@ -16500,7 +16500,7 @@
   "src/ui/follows.ts"
  ],
  "Tu t’es arrêté il y a {duree}.": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Tu évites plutôt": [
   "src/ui/taste.js"
@@ -16831,7 +16831,7 @@
   "src/ui/pick.ts"
  ],
  "Une clé enregistrée ici passe avant la variable du serveur, qui passe avant la clé saisie dans un compte. Laisse un champ vide pour garder la clé en place.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Une couleur chacun": [
   "src/player/panels.ts"
@@ -16950,7 +16950,7 @@
   "src/ui/admin/users.js"
  ],
  "Utilisé pour tous les comptes.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Utilisé quand une source ne peut pas être lue dans Safari.": [
   "src/ui/settings.js"
@@ -17016,10 +17016,10 @@
   "src/ui/invites.js"
  ],
  "Variable du serveur": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Variable du serveur{tail} : saisis une clé pour la remplacer": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "Vega": [
   "src/data/avatars.ts"
@@ -17636,13 +17636,13 @@
   "src/ui/tvPanels.ts"
  ],
  "clé importée": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "clé refusée": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "clés importées": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "code du profil requis": [
   "src/ui/ctxmenu.js"
@@ -17751,7 +17751,7 @@
  ],
  "délai dépassé": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "déplacée en position {v} sur {length}": [
   "src/ui/settings-sources.js"
@@ -17760,13 +17760,13 @@
   "src/ui/settingsTv.ts"
  ],
  "d’après 1 note": [
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "d’après les durées TMDB": [
   "src/ui/stats.js"
  ],
  "d’après {n} notes": [
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "en Belgique": [
   "src/data/prefs.ts"
@@ -17796,7 +17796,7 @@
  ],
  "erreur HTTP": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "erreur du serveur": [
   "src/player/server.ts"
@@ -18177,7 +18177,7 @@
   "src/downloads/speed.ts"
  ],
  "plus d’un an": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "pour aller plus loin, sans plafond": [
   "src/ui/subscribe-ui.js"
@@ -18262,7 +18262,7 @@
  ],
  "réseau injoignable": [
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "réussi": [
   "src/ui/migrationReport.ts"
@@ -18319,7 +18319,7 @@
   "src/ui/admin/community.ts"
  ],
  "simkl.com › Settings › Developer, application OAuth 2.0 (V2).": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "soit {days} jours entiers devant l’écran": [
   "src/ui/retro.js"
@@ -18412,7 +18412,7 @@
   "src/ui/stats.js"
  ],
  "trakt.tv › Settings › Your API Apps.": [
-  "src/ui/admin/services.js"
+  "src/ui/admin/services.ts"
  ],
  "transcodage HLS": [
   "src/player/engine.ts"
@@ -18916,7 +18916,7 @@
  ],
  "{n} jour\u0005{n} jours": [
   "src/ui/forum.js",
-  "src/ui/previously.js",
+  "src/ui/previously.ts",
   "src/ui/words.js"
  ],
  "{n} jours de séances": [
@@ -18933,7 +18933,7 @@
   "src/ui/words.js"
  ],
  "{n} mois\u0005{n} mois": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "{n} mot dans le carnet\u0005{n} mots dans le carnet": [
   "src/ui/words.js"
@@ -18983,7 +18983,7 @@
   "src/ui/hover.ts"
  ],
  "{n} semaine\u0005{n} semaines": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "{n} spectateur\u0005{n} spectateurs": [
   "src/ui/forum.js"
@@ -19120,7 +19120,7 @@
   "src/ui/deviceSave.ts"
  ],
  "{score} sur 10": [
-  "src/ui/ficheScore.js"
+  "src/ui/ficheScore.ts"
  ],
  "{seeders} seeders": [
   "src/sources/picker.ts"
@@ -19572,7 +19572,7 @@
   "src/data/retro.ts"
  ],
  "Ça fait {duree} : un petit rappel sans spoiler avant {ep} ?": [
-  "src/ui/previously.js"
+  "src/ui/previously.ts"
  ],
  "Ça prend du temps… {v} ({attempt}/{max})": [
   "src/player/sessionPlay.ts"
@@ -19584,7 +19584,7 @@
   "src/data/migration/runner.ts",
   "src/downloads/viewModel.ts",
   "src/ui/admin/platform.js",
-  "src/ui/admin/services.js",
+  "src/ui/admin/services.ts",
   "src/ui/migrationReport.ts"
  ],
  "Échec de {failed} : {why}.": [

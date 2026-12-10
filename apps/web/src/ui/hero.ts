@@ -147,7 +147,7 @@ function rateNow(it: HeroItem) {
     const fallback = tmdbFallback(it);
     const summary = summarize(d.ratings, fallback);
     if (!summary) { slot.innerHTML = ''; return; }
-    const mod = await import('./ficheScore.js').catch(() => null);
+    const mod = await import('./ficheScore').catch(() => null);
     const now = heroSlot(it);
     if (!mod || !now || now.querySelector('.score-sum')) return;
     const alive = () => heroSlot(it) === now;
