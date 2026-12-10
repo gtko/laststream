@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.189 – 2026-12-10
+
+- Migration TypeScript de ui/, lot 1 : neuf petits modules (#258) — @gtko
+- Migration TypeScript du lecteur, lot 14 : interface du lecteur (#257) — @gtko
+- Migration TypeScript du lecteur, lot 13 : moteurs de lecture (#256) — @gtko
+- Mode démo : films libres lisibles sans dépôt R2, floutage et visages qui marchent (#255) — @gtko
+- Migration TypeScript du lecteur, lot 12 : actions de l'utilisateur (#254) — @gtko
+- Scènes cultes : 157 scènes, lecture dans la fenêtre, boutons et calage revus (#253) — @gtko
+- Migration TypeScript du lecteur, lot 11 : salon, réactions et notes pendant la lecture (#250) — @gtko
+
 ## v1.0.188 – 2026-12-09
 
 - Ce soir ? : proposition par l'IA, heure de fin honnête, carte revue ; Recherche sans « Explorer à ta façon » (#252) — @gtko
