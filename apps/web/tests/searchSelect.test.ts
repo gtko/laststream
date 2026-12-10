@@ -10,9 +10,9 @@ const COUNTRIES: SsOption[] = [
 ];
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T;
-const root = () => $('[data-ss]');
+const root = () => $('[data-sel]');
 const hidden = () => $<HTMLInputElement>('input[name="country"]');
-const search = () => $<HTMLInputElement>('[data-ss-q]');
+const search = () => $<HTMLInputElement>('[data-sel-q]');
 const options = () => Array.from(document.querySelectorAll('[role="option"]')) as HTMLElement[];
 const opt = (i: number) => options()[i] as HTMLElement;
 const key = (el: Element, k: string, extra: KeyboardEventInit = {}) =>
@@ -47,20 +47,20 @@ describe('searchSelectHTML', () => {
 
   it('affiche la valeur actuelle, liste fermée', () => {
     expect(hidden().value).toBe('FR');
-    expect($('.ss-val').textContent).toBe('France · FR (427)');
-    expect($('[data-ss-pop]').hidden).toBe(true);
-    expect($('[data-ss-trig]').getAttribute('aria-expanded')).toBe('false');
+    expect($('.sel-val').textContent).toBe('France · FR (427)');
+    expect($('[data-sel-pop]').hidden).toBe(true);
+    expect($('[data-sel-trig]').getAttribute('aria-expanded')).toBe('false');
   });
 
   it('valeur absente : « tous »', () => {
     document.body.innerHTML = searchSelectHTML('country', 'Pays', COUNTRIES, '', 'Tous les pays');
     expect(hidden().value).toBe('');
-    expect($('.ss-val').textContent).toBe('Tous les pays');
+    expect($('.sel-val').textContent).toBe('Tous les pays');
   });
 
   it('le clic ouvre la liste, « tous » en premier, la valeur actuelle cochée et active', () => {
-    $<HTMLButtonElement>('[data-ss-trig]').click();
-    expect($('[data-ss-pop]').hidden).toBe(false);
+    $<HTMLButtonElement>('[data-sel-trig]').click();
+    expect($('[data-sel-pop]').hidden).toBe(false);
     expect(document.activeElement).toBe(search());
     expect(options().map((o) => o.textContent)).toEqual(['Tous les pays', 'France · FR427', 'États-Unis · US1520', 'Allemagne · DE310', 'Royaume-Uni · GB280']);
     expect(opt(1).getAttribute('aria-selected')).toBe('true');
@@ -70,21 +70,21 @@ describe('searchSelectHTML', () => {
   it('recherche puis Entrée : choisit, ferme, émet change', () => {
     openSelect(root());
     type('etat');
-    expect(options().map((o) => o.dataset.ssOpt)).toEqual(['0']);
+    expect(options().map((o) => o.dataset.selOpt)).toEqual(['0']);
     key(search(), 'Enter');
     expect(hidden().value).toBe('US');
-    expect($('.ss-val').textContent).toBe('États-Unis · US (1520)');
-    expect($('[data-ss-pop]').hidden).toBe(true);
+    expect($('.sel-val').textContent).toBe('États-Unis · US (1520)');
+    expect($('[data-sel-pop]').hidden).toBe(true);
     expect(changes).toEqual(['US']);
-    expect(document.activeElement).toBe($('[data-ss-trig]'));
+    expect(document.activeElement).toBe($('[data-sel-trig]'));
   });
 
   it('rien trouvé : message', () => {
     openSelect(root());
     type('zzz');
     expect(options()).toHaveLength(0);
-    expect($('.ss-empty').hidden).toBe(false);
-    expect($('.ss-empty').textContent).toContain('zzz');
+    expect($('.sel-empty').hidden).toBe(false);
+    expect($('.sel-empty').textContent).toContain('zzz');
   });
 
   it('flèches, Début et Fin déplacent l’option active ; Échap ferme sans rien changer', () => {
@@ -103,7 +103,7 @@ describe('searchSelectHTML', () => {
     const esc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     search().dispatchEvent(esc);
     expect(esc.defaultPrevented).toBe(true);
-    expect($('[data-ss-pop]').hidden).toBe(true);
+    expect($('[data-sel-pop]').hidden).toBe(true);
     expect(changes).toEqual([]);
   });
 
@@ -114,29 +114,29 @@ describe('searchSelectHTML', () => {
     openSelect(root());
     opt(0).click();
     expect(hidden().value).toBe('');
-    expect($('.ss-val').textContent).toBe('Tous les pays');
+    expect($('.sel-val').textContent).toBe('Tous les pays');
     expect(changes).toEqual(['']);
   });
 
   it('Alt+Bas ouvre ; clic dehors ferme ; Tab ferme', () => {
-    key($('[data-ss-trig]'), 'ArrowDown', { altKey: true });
-    expect($('[data-ss-pop]').hidden).toBe(false);
+    key($('[data-sel-trig]'), 'ArrowDown', { altKey: true });
+    expect($('[data-sel-pop]').hidden).toBe(false);
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    expect($('[data-ss-pop]').hidden).toBe(true);
+    expect($('[data-sel-pop]').hidden).toBe(true);
     openSelect(root());
     key(search(), 'Tab');
-    expect($('[data-ss-pop]').hidden).toBe(true);
+    expect($('[data-sel-pop]').hidden).toBe(true);
     closeSelect(root(), false);
   });
 
   it('un second clic sur le bouton referme ; la perte du focus aussi', async () => {
-    $<HTMLButtonElement>('[data-ss-trig]').click();
-    $<HTMLButtonElement>('[data-ss-trig]').click();
-    expect($('[data-ss-pop]').hidden).toBe(true);
+    $<HTMLButtonElement>('[data-sel-trig]').click();
+    $<HTMLButtonElement>('[data-sel-trig]').click();
+    expect($('[data-sel-pop]').hidden).toBe(true);
     document.body.insertAdjacentHTML('beforeend', '<button id="out">x</button>');
     openSelect(root());
     $<HTMLButtonElement>('#out').focus();
     search().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-    await vi.waitFor(() => expect($('[data-ss-pop]').hidden).toBe(true));
+    await vi.waitFor(() => expect($('[data-sel-pop]').hidden).toBe(true));
   });
 });

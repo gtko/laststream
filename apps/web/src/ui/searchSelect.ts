@@ -40,22 +40,22 @@ export function searchSelectHTML(...[name, label, options, value, allLabel, same
 ]) {
   const eq = same || ((a: string, b: string) => a.toLowerCase() === b.toLowerCase());
   const cur = options.find((o) => eq(o.id, value || ''));
-  const id = 'ss-' + name;
+  const id = 'sel-' + name;
   const data = esc(JSON.stringify({ options, allLabel }));
-  return '<div class="tv-field ss" data-ss="' + data + '"><span class="ss-label" id="' + id + '-l">' + esc(label) + '</span>' +
-    '<input type="hidden" name="' + esc(name) + '" value="' + esc(cur ? cur.id : '') + '" data-ss-value>' +
-    '<button type="button" class="ss-trig" data-ss-trig aria-haspopup="listbox" aria-expanded="false" aria-labelledby="' + id + '-l ' + id + '-v">' +
-    '<span class="ss-val" id="' + id + '-v">' + esc(cur ? optText(cur) : allLabel) + '</span>' + CHEV + '</button>' +
-    '<div class="ss-pop" data-ss-pop hidden><input class="ss-q" type="search" data-ss-q role="combobox" aria-expanded="true" aria-controls="' + id + '-lb" aria-autocomplete="list" ' +
+  return '<div class="tv-field sel" data-sel="' + data + '"><span class="sel-label" id="' + id + '-l">' + esc(label) + '</span>' +
+    '<input type="hidden" name="' + esc(name) + '" value="' + esc(cur ? cur.id : '') + '" data-sel-value>' +
+    '<button type="button" class="sel-trig" data-sel-trig aria-haspopup="listbox" aria-expanded="false" aria-labelledby="' + id + '-l ' + id + '-v">' +
+    '<span class="sel-val" id="' + id + '-v">' + esc(cur ? optText(cur) : allLabel) + '</span>' + CHEV + '</button>' +
+    '<div class="sel-pop" data-sel-pop hidden><input class="sel-q" type="search" data-sel-q role="combobox" aria-expanded="true" aria-controls="' + id + '-lb" aria-autocomplete="list" ' +
     'aria-label="' + esc(tr('Rechercher')) + ' : ' + esc(label) + '" placeholder="' + esc(tr('Rechercher')) + '…" autocomplete="off" spellcheck="false">' +
-    '<ul class="ss-list" id="' + id + '-lb" role="listbox" aria-labelledby="' + id + '-l"></ul><p class="ss-empty" role="status" hidden></p></div></div>';
+    '<ul class="sel-list" id="' + id + '-lb" role="listbox" aria-labelledby="' + id + '-l"></ul><p class="sel-empty" role="status" hidden></p></div></div>';
 }
 
 function st(root: Root): SsState {
   let s = states.get(root);
   if (!s) {
     let raw: { options?: SsOption[]; allLabel?: string } = {};
-    try { raw = JSON.parse(root.dataset.ss || '{}'); } catch (_) { raw = {}; }
+    try { raw = JSON.parse(root.dataset.sel || '{}'); } catch (_) { raw = {}; }
     s = { options: raw.options || [], allLabel: raw.allLabel || '', open: false, shown: [], active: 0 };
     states.set(root, s);
   }
@@ -66,19 +66,19 @@ const el = <T extends HTMLElement = HTMLElement>(root: Root, sel: string) => roo
 
 function paintList(root: Root) {
   const s = st(root);
-  const q = el<HTMLInputElement>(root, '[data-ss-q]').value;
+  const q = el<HTMLInputElement>(root, '[data-sel-q]').value;
   const all: SsOption = { id: '', label: s.allLabel };
   s.shown = q.trim() ? filterOptions(s.options, q) : [all].concat(s.options);
   if (s.active >= s.shown.length) s.active = 0;
-  const cur = el<HTMLInputElement>(root, '[data-ss-value]').value;
-  const lb = el(root, '.ss-list');
+  const cur = el<HTMLInputElement>(root, '[data-sel-value]').value;
+  const lb = el(root, '.sel-list');
   lb.innerHTML = s.shown.map((o, i) => { // eslint-disable-line laststream/no-html-sink -- textes échappés par esc()
     const sel = o.id.toLowerCase() === cur.toLowerCase();
-    return '<li class="ss-opt' + (sel ? ' is-cur' : '') + '" id="' + lb.id + '-o' + i + '" role="option" aria-selected="' + sel + '" data-ss-opt="' + i + '">' +
-      '<span class="ss-check" aria-hidden="true">' + (sel ? CHECK : '') + '</span><span class="ss-name">' + esc(o.label) + '</span>' +
-      (o.count ? '<span class="ss-count">' + o.count + '</span>' : '') + '</li>';
+    return '<li class="sel-opt' + (sel ? ' is-cur' : '') + '" id="' + lb.id + '-o' + i + '" role="option" aria-selected="' + sel + '" data-sel-opt="' + i + '">' +
+      '<span class="sel-check" aria-hidden="true">' + (sel ? CHECK : '') + '</span><span class="sel-name">' + esc(o.label) + '</span>' +
+      (o.count ? '<span class="sel-count">' + o.count + '</span>' : '') + '</li>';
   }).join('');
-  const empty = el(root, '.ss-empty');
+  const empty = el(root, '.sel-empty');
   empty.hidden = s.shown.length > 0;
   empty.textContent = empty.hidden ? '' : tr('Aucun résultat pour « {q} »', { q: q.trim() });
   setActive(root, s.active, true);
@@ -87,10 +87,10 @@ function paintList(root: Root) {
 function setActive(root: Root, i: number, scroll: boolean) {
   const s = st(root);
   s.active = i;
-  root.querySelectorAll('.ss-opt.is-act').forEach((o) => o.classList.remove('is-act'));
-  const lb = el(root, '.ss-list');
+  root.querySelectorAll('.sel-opt.is-act').forEach((o) => o.classList.remove('is-act'));
+  const lb = el(root, '.sel-list');
   const opt = lb.querySelector<HTMLElement>('#' + lb.id + '-o' + i);
-  const q = el(root, '[data-ss-q]');
+  const q = el(root, '[data-sel-q]');
   if (!opt) { q.removeAttribute('aria-activedescendant'); return; }
   opt.classList.add('is-act');
   q.setAttribute('aria-activedescendant', opt.id);
@@ -103,14 +103,14 @@ function setActive(root: Root, i: number, scroll: boolean) {
 export function openSelect(root: Root) {
   const s = st(root);
   if (s.open) return;
-  document.querySelectorAll<Root>('[data-ss].is-open').forEach((r) => { if (r !== root) closeSelect(r, false); });
+  document.querySelectorAll<Root>('[data-sel].is-open').forEach((r) => { if (r !== root) closeSelect(r, false); });
   s.open = true;
   root.classList.add('is-open');
-  el(root, '[data-ss-trig]').setAttribute('aria-expanded', 'true');
-  el(root, '[data-ss-pop]').hidden = false;
-  const q = el<HTMLInputElement>(root, '[data-ss-q]');
+  el(root, '[data-sel-trig]').setAttribute('aria-expanded', 'true');
+  el(root, '[data-sel-pop]').hidden = false;
+  const q = el<HTMLInputElement>(root, '[data-sel-q]');
   q.value = '';
-  const cur = el<HTMLInputElement>(root, '[data-ss-value]').value.toLowerCase();
+  const cur = el<HTMLInputElement>(root, '[data-sel-value]').value.toLowerCase();
   s.active = Math.max(0, [{ id: '' } as SsOption].concat(s.options).findIndex((o) => o.id.toLowerCase() === cur));
   paintList(root);
   q.focus({ preventScroll: true });
@@ -121,34 +121,34 @@ export function closeSelect(root: Root, refocus: boolean) {
   if (!s.open) return;
   s.open = false;
   root.classList.remove('is-open');
-  el(root, '[data-ss-trig]').setAttribute('aria-expanded', 'false');
-  el(root, '[data-ss-pop]').hidden = true;
-  if (refocus) el(root, '[data-ss-trig]').focus({ preventScroll: true });
+  el(root, '[data-sel-trig]').setAttribute('aria-expanded', 'false');
+  el(root, '[data-sel-pop]').hidden = true;
+  if (refocus) el(root, '[data-sel-trig]').focus({ preventScroll: true });
 }
 
 function choose(root: Root, o: SsOption | undefined) {
   if (!o) return;
-  const hidden = el<HTMLInputElement>(root, '[data-ss-value]');
+  const hidden = el<HTMLInputElement>(root, '[data-sel-value]');
   const changed = hidden.value !== o.id;
   hidden.value = o.id;
-  el(root, '.ss-val').textContent = o.id ? optText(o) : st(root).allLabel;
+  el(root, '.sel-val').textContent = o.id ? optText(o) : st(root).allLabel;
   closeSelect(root, true);
   if (changed) hidden.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-const rootOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<Root>('[data-ss]') : null);
+const rootOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<Root>('[data-sel]') : null);
 
 document.addEventListener('click', (e) => {
   const root = rootOf(e.target);
   if (!root || !(e.target instanceof Element)) return;
-  const opt = e.target.closest<HTMLElement>('[data-ss-opt]');
-  if (opt) { choose(root, st(root).shown[Number(opt.dataset.ssOpt)]); return; }
-  if (e.target.closest('[data-ss-trig]')) { if (st(root).open) closeSelect(root, true); else openSelect(root); }
+  const opt = e.target.closest<HTMLElement>('[data-sel-opt]');
+  if (opt) { choose(root, st(root).shown[Number(opt.dataset.selOpt)]); return; }
+  if (e.target.closest('[data-sel-trig]')) { if (st(root).open) closeSelect(root, true); else openSelect(root); }
 });
 
 document.addEventListener('input', (e) => {
   const root = rootOf(e.target);
-  if (!root || !(e.target instanceof HTMLInputElement) || e.target.dataset.ssQ === undefined) return;
+  if (!root || !(e.target instanceof HTMLInputElement) || e.target.dataset.selQ === undefined) return;
   // La recherche ne doit pas déclencher le filtre « Recherche » du formulaire parent.
   e.stopPropagation();
   st(root).active = 0;
@@ -185,14 +185,14 @@ document.addEventListener('keydown', (e) => {
 }, true);
 
 document.addEventListener('pointerdown', (e) => {
-  document.querySelectorAll<Root>('[data-ss].is-open').forEach((root) => {
+  document.querySelectorAll<Root>('[data-sel].is-open').forEach((root) => {
     if (!(e.target instanceof Node) || !root.contains(e.target)) closeSelect(root, false);
   });
 }, true);
 
 // Garde le focus dans la recherche pendant un clic dans la liste.
 document.addEventListener('mousedown', (e) => {
-  if (e.target instanceof Element && e.target.closest('.ss-list')) e.preventDefault();
+  if (e.target instanceof Element && e.target.closest('.sel-list')) e.preventDefault();
 });
 
 document.addEventListener('focusout', (e) => {
