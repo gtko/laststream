@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.210 – 2026-12-10
+
+- Onboarding guidé : vidéos, « Montre-moi » et entonnoir PostHog (#295) — @gtko
+
 ## v1.0.209 – 2026-12-10
 
 - Admin : créer des invitations (lien direct + billets sur mon compte) (#294) — @gtko
