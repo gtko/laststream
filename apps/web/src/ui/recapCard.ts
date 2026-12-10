@@ -8,6 +8,14 @@ import { isRecapWindow, recapMonthFor } from '../data/retro';
 import { demoState } from '../demoBoot';
 import { userStore } from '../data/userStore';
 import { t as tr } from '../i18n';
+import type { RetroResult } from '../data/retro';
+
+/** Module du récap (ui/retro.js), chargé à la demande. */
+type RetroModule = Omit<typeof import('./retro.js'), 'computeFor'> & { computeFor(year: number, month: number): Promise<RetroResult> };
+/** Récap calculé et module qui sait l'afficher. */
+type Recap = { r: RetroResult; m: RetroModule };
+/** Période d'un récap mensuel. */
+type Period = { year: number; month: number };
 
 /** Carte écartée (croix) : « AAAA-MM » du récap, par profil. */
 const SEEN_KEY = 'ls.recap.seen.';
@@ -23,37 +31,37 @@ const store = () => {
     return undefined;
   }
 };
-const get = (k) => {
+const get = (k: string) => {
   try { return store()?.getItem(k) ?? null; } catch { return null; }
 };
-const set = (k, v) => {
+const set = (k: string, v: string) => {
   try { store()?.setItem(k, v); } catch { /* stockage indisponible : la carte reviendra */ }
 };
 
 /** « 2026-11 » : clé d'un récap mensuel (et fin de l'adresse #/retro/2026-11). */
-export const recapKey = ({ year, month }) => year + '-' + String(month).padStart(2, '0');
+export const recapKey = ({ year, month }: Period) => year + '-' + String(month).padStart(2, '0');
 
 /** Compte connecté (l'historique est sur le serveur) ou démo, jamais un profil enfant. */
 const eligible = () => (isServerMode() || demoState.flags.on) && !isKidProfile();
 const profileId = () => userStore.currentProfile()?.id || '';
 
 /** Récap calculé par période et par profil, pour la session (la carte et la notification le partagent). */
-const cache = new Map();
-function recapOf(period) {
+const cache = new Map<string, Promise<Recap>>();
+function recapOf(period: Period): Promise<Recap> {
   const key = profileId() + '|' + recapKey(period);
   if (!cache.has(key)) {
     // Module absent : chargement en échec neutralisé par preloadReload (la page se recharge), l'import rend alors undefined.
-    const p = import('./retro.js').then((m) => {
+    const p = (import('./retro.js') as unknown as Promise<RetroModule>).then((m) => {
       if (!m) throw new Error('retro.js indisponible');
       return m.computeFor(period.year, period.month).then((r) => ({ r, m }));
     });
     p.catch(() => cache.delete(key));
     cache.set(key, p);
   }
-  return cache.get(key);
+  return cache.get(key) as Promise<Recap>;
 }
 
-let timer = 0;
+let timer: ReturnType<typeof setInterval> | 0 = 0;
 
 /** Accueil affiché : pose la carte si c'est le moment, et arme la vérification de la notification. */
 export function mountRecapCard() {
@@ -86,7 +94,7 @@ export function mountRecapCard() {
     slot.querySelector('[data-recap-notify]')?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      void askPermission(e.currentTarget);
+      void askPermission(e.currentTarget as HTMLElement);
     });
   }, () => slot.remove());
 }
@@ -97,17 +105,17 @@ function notifyOffer() {
   return typeof N === 'function' && N.permission === 'default';
 }
 
-async function askPermission(btn) {
+async function askPermission(btn: HTMLElement) {
   const N = globalThis.Notification;
   if (typeof N !== 'function') return;
-  let answer = 'default';
+  let answer: NotificationPermission = 'default';
   try {
     answer = await N.requestPermission();
   } catch {
     // ancien navigateur ou refus du système : rien de plus
   }
   btn.hidden = true;
-  const note = btn.parentElement?.querySelector('[data-recap-note]');
+  const note = btn.parentElement?.querySelector<HTMLElement>('[data-recap-note]');
   if (note) {
     note.textContent = answer === 'granted' ? tr('C’est noté : tu seras prévenu au début de chaque mois.') : tr('Notifications refusées : le récap restera sur l’accueil.');
     note.hidden = false;
@@ -126,7 +134,7 @@ async function maybeNotify() {
   const ym = recapKey(period);
   const pid = profileId();
   if (get(NOTIFIED_KEY + pid) === ym || get(SEEN_KEY + pid) === ym) return;
-  let r;
+  let r: RetroResult;
   try {
     ({ r } = await recapOf(period));
   } catch {

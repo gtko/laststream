@@ -4513,7 +4513,7 @@
   "src/ui/auth-ui.js"
  ],
  "C’est noté : tu seras prévenu au début de chaque mois.": [
-  "src/ui/recapCard.js"
+  "src/ui/recapCard.ts"
  ],
  "C’est résilié : plus aucun prélèvement. Ton accès reste ouvert jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
@@ -10700,7 +10700,7 @@
   "src/ui/socialProfile.js"
  ],
  "Notifications refusées : le récap restera sur l’accueil.": [
-  "src/ui/recapCard.js"
+  "src/ui/recapCard.ts"
  ],
  "Notifications réactivées": [
   "src/ui/socialCard.js"
