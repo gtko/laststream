@@ -19,7 +19,7 @@ import { languageChanged, partyFallbackNotice, roomLangOf } from '../party/sourc
 import { expandPlayer } from './sessionUi';
 import { t } from '../i18n';
 import type { SourceView } from '../sources/info';
-import type { NativeEngine } from './engines.js';
+import type { NativeEngine } from './engines';
 import type { OfflineFailure } from './offlinePlay';
 import type { ShellBackend } from './shell';
 import type { PlayerEngine, PlayerSession, PlayerUI } from './sessionTypes';

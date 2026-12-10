@@ -20,7 +20,7 @@ import { playView } from './sessionPlay';
 import { nudgeTick } from './sessionTick';
 import { S, activeLangPrefs, originalLangOf } from './sessionState';
 import { t as tr } from '../i18n';
-import type { MpvEngine, NativeEngine } from './engines.js';
+import type { MpvEngine, NativeEngine } from './engines';
 import type { SubtitleTrack } from './tracks';
 import type { TrackContext, TrackPick } from './langPolicy';
 import type { TrackSink } from './trackApply';
@@ -33,7 +33,7 @@ const cur = (): PlayerSession => S.P as PlayerSession;
 /** Moteur de la session en cours (posé avant le premier événement de piste). */
 const eng = (p: PlayerSession): PlayerEngine => p.engine as PlayerEngine;
 /** Moteur vu par le second sous-titre : seul mpv sait l'afficher et transmet ses textes (`p`, `ipc`). */
-type DualEngine = PlayerEngine & Partial<Pick<MpvEngine, 'setSecondarySubtitleTrack' | 'ipc'>> & { p?: Record<string, unknown>; mpvDual?: boolean; textOk?: boolean };
+type DualEngine = PlayerEngine & Partial<Pick<MpvEngine, 'setSecondarySubtitleTrack'>> & Pick<MpvEngine, 'ipc'> & { p?: Record<string, unknown>; mpvDual?: boolean; textOk?: boolean };
 const dual = (p: PlayerSession): DualEngine => p.engine as DualEngine;
 
 

@@ -18,7 +18,7 @@ import { stopAutoSync } from './sessionTracks';
 import { resetMini } from './sessionUi';
 import { forgetWho } from './sessionWho';
 import * as playerState from './playerState';
-import type { NativeEngine } from './engines.js';
+import type { NativeEngine } from './engines';
 import type { PlayerEngine, PlayerUI } from './sessionTypes';
 
 

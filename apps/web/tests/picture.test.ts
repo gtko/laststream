@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { autoPicture, effectivePicture, mpvPicture, pictureChoice, storePictureChoice } from '../src/player/picture';
 import { evalRpn, fragmentSource, parseHooks } from '../src/player/picture/hooks';
 import { fitRect } from '../src/player/picture/glPicture';
-import { MpvEngine } from '../src/player/engines.js';
+import { MpvEngine } from '../src/player/engines';
 import { settingsHtml } from '../src/player/panels';
 import { enginePictureState, pictureHtml, setEnginePicture, setEngineSplit } from '../src/player/sessionPicture';
 import { recordPlayerCapabilities, resetShell } from '../src/player/shell';

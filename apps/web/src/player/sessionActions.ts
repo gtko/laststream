@@ -50,7 +50,7 @@ import { closeWho, isWhoOpen, openPerson, playerCast, toggleWho, toggleWhoAuto, 
 import { canMinimize, expandPlayer, leavePlayer, minimizePlayer, rememberVolume } from './sessionUi';
 import { t as tr, intlLocale } from '../i18n';
 import type { ConversionKind } from './engine';
-import type { NativeEngine } from './engines.js';
+import type { NativeEngine } from './engines';
 import type { MarkKind } from './skip';
 import type { ProbeSupport } from './audiolevel';
 import type { SubtitleStyle } from './subs';

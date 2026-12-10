@@ -4,7 +4,7 @@ import type { LoadedSources, SourceRequest } from '../sources/load';
 import type { OfflineSource } from '../downloads/offline';
 import type { AddonPlayback } from './addonRequest';
 import type { EpisodeInfo, SeasonInfo } from './episodes';
-import type { HtmlEngine, MpvEngine, NativeEngine } from './engines.js';
+import type { HtmlEngine, MpvEngine, NativeEngine } from './engines';
 import type { AvEngine } from './avEngine';
 import type { SlowLinkWatch, StallWatch } from './failover';
 import type { NamedChapter } from './fileMarkers';

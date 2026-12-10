@@ -37,7 +37,7 @@ import type { SourceView } from '../sources/info';
 import type { Recommendation } from '../sources/rank';
 import type { DemoFilm } from '../data/demoMedia';
 import type { AddonPlayback } from './addonRequest';
-import type { NativeEngine } from './engines.js';
+import type { NativeEngine } from './engines';
 import type { PlayerSession, PlayerUI } from './sessionTypes';
 
 /** Demande de lecture : titre TMDB, ou titre d'addon (`addon`). */

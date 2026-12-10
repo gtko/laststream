@@ -18,7 +18,7 @@
   "src/data/imdbResolve.ts"
  ],
  "(forcés)": [
-  "src/player/engines.js",
+  "src/player/engines.ts",
   "src/player/shell.ts",
   "src/player/tracks.ts"
  ],
@@ -3019,7 +3019,7 @@
   "src/player/externalScreen.ts"
  ],
  "Cette source refuse le traitement du son : recharge la page pour l’entendre.": [
-  "src/player/engines.js"
+  "src/player/engines.ts"
  ],
  "Cette version est signée avec une autre clé que l’app installée : Android refuse de la mettre à jour. Désinstalle Laststream, puis installe la dernière version depuis laststream.app (une seule fois).": [
   "src/data/appUpdate.ts"
@@ -14625,7 +14625,7 @@
  "Sous-titres": [
   "index.html",
   "src/party/subtitles.ts",
-  "src/player/engines.js",
+  "src/player/engines.ts",
   "src/player/extsubs.ts",
   "src/player/panels.ts",
   "src/player/shell.ts",

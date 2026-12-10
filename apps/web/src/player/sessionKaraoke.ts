@@ -47,6 +47,8 @@ interface NativeState extends AudioUser { engine: NativeEngine; url: string; ctl
 interface NativeTrack { selected?: boolean; url?: string; lang?: string }
 /** Moteur natif vu par le karaoké : pistes brutes du plugin et méthodes facultatives (ancien plugin). */
 type NativeKaraokeEngine = NativeEngine & { subs?: NativeTrack[] };
+/** Piste externe du natif : la recherche ne garde que celles qui ont un lien. */
+type LinkedTrack = NativeTrack & { url: string };
 
 const ui = (): PlayerUI => S.ui as PlayerUI;
 const eng = (p: PlayerSession): PlayerEngine => p.engine as PlayerEngine;
@@ -436,7 +438,7 @@ let natSync: { url: string; abort: AbortController } | null = null;
  * web ; libVLC ne sait que décaler (pas changer la vitesse), on n'applique donc qu'un décalage.
  */
 function nativeSyncOnly(p: PlayerSession, e: NativeKaraokeEngine): void {
-  const track = typeof e.setSubtitleDelay === 'function' ? (e.subs || []).find((x) => x.selected && x.url && /^https?:/i.test(x.url)) : null;
+  const track = typeof e.setSubtitleDelay === 'function' ? (e.subs || []).find((x) => x.selected && x.url && /^https?:/i.test(x.url)) as LinkedTrack | undefined : null;
   if (natSync && (!track || natSync.url !== track.url)) { natSync.abort.abort(); natSync = null; }
   if (!track || natSync || syncedUrls.has(track.url) || meteredNetwork()) return;
   if (!mod) {
@@ -479,7 +481,7 @@ function nativeSyncOnly(p: PlayerSession, e: NativeKaraokeEngine): void {
 /** Lecteur natif : karaoké de la piste externe choisie (le natif la dessine), après une synchro par le son. */
 function nativeTick(p: PlayerSession, st: { time: number }): void {
   const e = p.engine as NativeKaraokeEngine;
-  const track = p.subs.style.karaoke !== 'off' && typeof e.setKaraoke === 'function' ? (e.subs || []).find((x) => x.selected && x.url) : null;
+  const track = p.subs.style.karaoke !== 'off' && typeof e.setKaraoke === 'function' ? (e.subs || []).find((x) => x.selected && x.url) as LinkedTrack | undefined : null;
   if (!track) { stopNative(); nativeSyncOnly(p, e); return; }
   stopNativeSync();
   const speakers = p.subs.style.speakers !== 'off';

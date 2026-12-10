@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_LANG_PREFS, getLangPrefs, hasStoredLangPrefs, legacyLangPrefs, normalizeLangPrefs, setLangPrefs, wantedSubLang, LANG_PREFS_KEY, type LangPrefs } from '../src/data/langPrefs';
 import { setVideoLang } from '../src/data/prefs';
 import { applyPrefs, snapshotPrefs } from '../src/data/prefsSync';
-import { MpvEngine, NativeEngine } from '../src/player/engines.js';
+import { MpvEngine, NativeEngine } from '../src/player/engines';
 import { MiniState } from '../src/player/mini';
 import { nativeAudioTracks, nativeSubtitleTracks, toNativeSubtitles } from '../src/player/native';
 import { TrackApplier, type TrackSink } from '../src/player/trackApply';
@@ -159,7 +159,7 @@ describe('Android natif : audio + un seul sous-titre', () => {
 
   it('NativeEngine expose les pistes du plugin et refuse le second sous-titre', () => {
     const plugin = { addListener: () => Promise.resolve({ remove: () => undefined }), setAudioTrack: () => Promise.resolve(), setSubtitleTrack: () => Promise.resolve() };
-    const e = new NativeEngine(plugin);
+    const e = new NativeEngine(plugin as never);
     expect(e.supportsSecondary()).toBe(false);
   });
 });

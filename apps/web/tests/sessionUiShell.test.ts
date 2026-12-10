@@ -19,7 +19,7 @@ vi.mock('../src/player/ui.js', () => ({
     };
   },
 }));
-vi.mock('../src/player/engines.js', () => ({ HtmlEngine: class { kind = 'html'; on() { return this; } supportsPip() { return false; } } }));
+vi.mock('../src/player/engines', () => ({ HtmlEngine: class { kind = 'html'; on() { return this; } supportsPip() { return false; } } }));
 vi.mock('../src/player/thumbview', () => ({ Thumbs: class { request() {} cancel() {} } }));
 vi.mock('../src/player/messageBubble', () => ({ createMessageBubble: () => ({ start() {} }) }));
 vi.mock('../src/sources/debridClient', () => ({ debrid: () => ({ setHandlers: vi.fn() }), PROVIDER_LABEL: {} }));

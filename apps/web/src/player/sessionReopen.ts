@@ -5,7 +5,7 @@ import { isOfflineView } from './offlinePlay';
 import { playView } from './sessionPlay';
 import { S } from './sessionState';
 import { t as tr } from '../i18n';
-import type { MpvEngine } from './engines.js';
+import type { MpvEngine } from './engines';
 import type { PlayerSession, PlayerUI } from './sessionTypes';
 
 /** Relevé du moteur utile ici. */
