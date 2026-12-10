@@ -8,6 +8,17 @@ const mocks = vi.hoisted(() => ({
   refreshRows: vi.fn((): Promise<undefined> => Promise.resolve(undefined)),
   prewarm: vi.fn((): Promise<undefined> => Promise.resolve(undefined)),
   refreshLibres: vi.fn((): Promise<undefined> => Promise.resolve(undefined)),
+  runPush: vi.fn((): Promise<void> => Promise.resolve()),
+}));
+
+vi.mock('../src/user/push/jobs.js', () => ({
+  PUSH_CRON: '41 * * * *',
+  runPushJobs: mocks.runPush,
+}));
+
+vi.mock('../src/platform/workers/user-backend.js', () => ({
+  USER_STORE_NAME: 'users',
+  createDurableObjectUserBackend: () => ({ users: () => ({}), push: () => ({}) }),
 }));
 
 vi.mock('../src/platform/workers/libres-refresh.js', () => ({
@@ -100,5 +111,19 @@ describe('scheduled : reprise TV toutes les 30 min, passe complète toutes les 6
     expect(mocks.refreshTv).not.toHaveBeenCalled();
     expect(mocks.refreshRows).not.toHaveBeenCalled();
     expect(mocks.prewarm).not.toHaveBeenCalled();
+  });
+
+  it('Cron horaire des notifications push : jobs push seulement, ni TV ni rangées', async () => {
+    mocks.refreshTv.mockClear();
+    mocks.refreshRows.mockClear();
+    mocks.runPush.mockClear();
+    const { ctx, pending } = executionContext();
+
+    worker.scheduled(schedule('41 * * * *', Date.UTC(2026, 11, 1, 17, 41)), {} as never, ctx);
+    await Promise.allSettled(pending);
+
+    expect(mocks.runPush).toHaveBeenCalledWith({}, Date.UTC(2026, 11, 1, 17, 41));
+    expect(mocks.refreshTv).not.toHaveBeenCalled();
+    expect(mocks.refreshRows).not.toHaveBeenCalled();
   });
 });

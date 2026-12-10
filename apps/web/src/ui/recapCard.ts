@@ -1,13 +1,16 @@
 /* Récap mensuel (LAST-1699) : les premiers jours du mois, une grande carte en tête de l'accueil annonce le récap du mois
  * précédent (affiches, heures, profil cinéphile) et l'ouvre en plein écran (#/retro/AAAA-MM). Si le système l'autorise,
  * une notification le signale aussi quand l'app tourne en arrière-plan (onglet ouvert, app de bureau dans la zone de
- * notification) au moment où le mois change. Aucun envoi depuis le serveur : tout part de l'appareil.
+ * notification) au moment où le mois change. Notifications push (LAST-1701) : « Me prévenir chaque mois » abonne l'appareil
+ * (data/push.ts) et le serveur prévient le 1er au soir, même app fermée ; la notification locale ne sert plus alors.
  * Module chargé à la demande par l'accueil ; le calcul (ui/retro.js) n'est chargé que pendant la fenêtre du récap. */
 import { isKidProfile, isServerMode } from '../data/auth';
 import { isRecapWindow, recapMonthFor } from '../data/retro';
 import { demoState } from '../demoBoot';
 import { userStore } from '../data/userStore';
 import { t as tr } from '../i18n';
+import { enablePush, pushAvailable, pushBlocked, pushOnHere, refreshPush } from '../data/push';
+import type { PushFailure } from '../data/push';
 import type { RetroResult } from '../data/retro';
 
 /** Module du récap (ui/retro.js), chargé à la demande. */
@@ -68,6 +71,7 @@ export function mountRecapCard() {
   if (!eligible()) return;
   if (!timer) timer = setInterval(() => { void maybeNotify(); }, CHECK_MS);
   void maybeNotify();
+  void refreshPush(profileId());
   const now = Date.now();
   if (!isRecapWindow(now)) return;
   const period = recapMonthFor(now);
@@ -79,12 +83,12 @@ export function mountRecapCard() {
   const slot = document.createElement('div');
   slot.id = 'recap-slot';
   anchor.before(slot);
-  recapOf(period).then(({ r, m }) => {
+  Promise.all([recapOf(period), pushAvailable(pid)]).then(([{ r, m }, push]) => {
     if (!slot.isConnected || r.empty || profileId() !== pid) { slot.remove(); return; }
     // L'utilisateur voit la carte : la notification de ce mois n'a plus lieu d'être.
     if (!document.hidden) set(NOTIFIED_KEY + pid, ym);
     // eslint-disable-next-line laststream/no-html-sink -- gabarit de ui/retro.js, textes dynamiques échappés par esc
-    slot.innerHTML = m.recapCardHTML(r, ym, notifyOffer());
+    slot.innerHTML = m.recapCardHTML(r, ym, notifyOffer(push));
     slot.querySelector('[data-recap-close]')?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -94,30 +98,50 @@ export function mountRecapCard() {
     slot.querySelector('[data-recap-notify]')?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      void askPermission(e.currentTarget as HTMLElement);
+      void askPermission(e.currentTarget as HTMLButtonElement);
     });
   }, () => slot.remove());
 }
 
-/** Bouton « Me prévenir chaque mois » : seulement si le navigateur sait notifier et que la question n'a pas été posée. */
-function notifyOffer() {
+/**
+ * Bouton « Me prévenir chaque mois » : appareil pas encore abonné aux notifications push pour ce profil (navigateur ou app
+ * Android), ou à défaut navigateur qui sait notifier localement et à qui la question n'a pas été posée.
+ * `push` : l'appareil a une voie de push vers ce serveur.
+ */
+function notifyOffer(push: boolean) {
+  if (push) return !pushOnHere(profileId()) && !pushBlocked();
   const N = globalThis.Notification;
   return typeof N === 'function' && N.permission === 'default';
 }
 
-async function askPermission(btn: HTMLElement) {
+/** Repli sans push (serveur sans clés, navigateur sans service de push) : permission des notifications locales. */
+async function askLocalPermission() {
   const N = globalThis.Notification;
-  if (typeof N !== 'function') return;
-  let answer: NotificationPermission = 'default';
+  if (typeof N !== 'function') return 'unsupported';
   try {
-    answer = await N.requestPermission();
+    return await N.requestPermission();
   } catch {
-    // ancien navigateur ou refus du système : rien de plus
+    return 'default'; // ancien navigateur ou refus du système
+  }
+}
+
+async function askPermission(btn: HTMLButtonElement) {
+  btn.disabled = true;
+  let result: true | PushFailure | 'local' = await enablePush(profileId());
+  if (result === 'unavailable' || result === 'unsupported') {
+    const local = await askLocalPermission();
+    result = local === 'granted' ? 'local' : local === 'denied' ? 'denied' : 'unavailable';
   }
   btn.hidden = true;
   const note = btn.parentElement?.querySelector<HTMLElement>('[data-recap-note]');
   if (note) {
-    note.textContent = answer === 'granted' ? tr('C’est noté : tu seras prévenu au début de chaque mois.') : tr('Notifications refusées : le récap restera sur l’accueil.');
+    note.textContent = result === true
+      ? tr('C’est noté : tu seras prévenu au début de chaque mois, même app fermée.')
+      : result === 'local'
+        ? tr('C’est noté : tu seras prévenu au début de chaque mois.')
+        : result === 'denied'
+          ? tr('Notifications refusées : le récap restera sur l’accueil.')
+          : tr('Impossible pour le moment : réessaie depuis Réglages, Profil et compte.');
     note.hidden = false;
   }
 }
@@ -130,6 +154,8 @@ async function maybeNotify() {
   const N = globalThis.Notification;
   const now = Date.now();
   if (!eligible() || typeof N !== 'function' || N.permission !== 'granted' || !document.hidden || !isRecapWindow(now)) return;
+  // Appareil abonné aux notifications push : le serveur s'en charge, même app fermée.
+  if (pushOnHere(profileId())) return;
   const period = recapMonthFor(now);
   const ym = recapKey(period);
   const pid = profileId();

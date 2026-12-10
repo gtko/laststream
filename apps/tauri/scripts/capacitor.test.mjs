@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const SOURCE = readFileSync(new URL('../src-tauri/src/capacitor.js', import.meta.url), 'utf8');
@@ -37,7 +38,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 test('plateforme android, plugins natifs disponibles', () => {
   assert.equal(Capacitor.getPlatform(), 'android');
   assert.equal(Capacitor.isNativePlatform(), true);
-  for (const name of ['LaststreamPlayer', 'LaststreamDownloads', 'LaststreamUpdate', 'LaststreamDisplay', 'CapacitorHttp', 'App']) {
+  for (const name of ['LaststreamPlayer', 'LaststreamDownloads', 'LaststreamUpdate', 'LaststreamDisplay', 'LaststreamPush', 'CapacitorHttp', 'App']) {
     assert.equal(Capacitor.isPluginAvailable(name), true, name);
   }
   assert.equal(Capacitor.isPluginAvailable('Share'), false);
@@ -95,7 +96,7 @@ function kotlinFiles(dir) {
 
 function pluginMethods() {
   const out = {};
-  for (const file of kotlinFiles(PLUGINS.pathname)) {
+  for (const file of kotlinFiles(fileURLToPath(PLUGINS))) {
     const src = readFileSync(file, 'utf8');
     const name = src.match(/@CapacitorPlugin\(\s*name\s*=\s*"([^"]+)"/)?.[1];
     if (!name) continue;
