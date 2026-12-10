@@ -822,7 +822,6 @@
     "apps/web/src/ui/hubTabs.ts",
     "apps/web/src/ui/motion.js",
     "apps/web/src/ui/person.js",
-    "apps/web/src/ui/pickDuel.ts",
     "apps/web/src/ui/pickSwipe.js",
     "apps/web/src/ui/playLink.js",
     "apps/web/src/ui/prefetch.js",
