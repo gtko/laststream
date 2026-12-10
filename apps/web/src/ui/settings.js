@@ -26,7 +26,7 @@ import { creditsLinkHTML } from './credits';
 import { homePanelHTML } from './homeprefs';
 import { updateSupported } from '../data/appUpdate';
 import { tvPanelHTML } from './settingsTv';
-import { appearancePanel } from './settings-appearance.js';
+import { appearancePanel } from './settings-appearance';
 import { invitesCard, refreshInvites } from './invites.js';
 import { migrationCard } from './migration.js';
 import { householdInvitesCard, refreshHouseholdInvites, resetHouseholdList } from './household.js';

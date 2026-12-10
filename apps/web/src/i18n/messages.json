@@ -1022,7 +1022,7 @@
   "src/data/theme.ts"
  ],
  "Ambiance": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Ambiance importée": [
   "src/ui/settingsThemeEditor.ts"
@@ -1281,7 +1281,7 @@
   "src/ui/admin/account-drawer.ts",
   "src/ui/avatar-studio.js",
   "src/ui/forum.js",
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Aperçu : {name}": [
   "src/ui/hover.ts"
@@ -2832,7 +2832,7 @@
   "src/ui/settings-media.js"
  ],
  "Celle de l’ambiance, une autre palette, ou compose ta couleur.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Celle de ton Nextcloud dans le navigateur, par exemple https://cloud.exemple.fr.": [
   "src/ui/settings-media.js"
@@ -3105,7 +3105,7 @@
   "src/ui/partypanel.js"
  ],
  "Chaque profil garde la sienne.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Chaque semaine": [
   "src/ui/eveningForm.ts"
@@ -3585,7 +3585,7 @@
   "src/ui/forum.js"
  ],
  "Clair": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Classification {label}": [
   "src/ui/fiche.js"
@@ -3754,7 +3754,7 @@
   "src/ui/profile-editor.js"
  ],
  "Code couleur": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Code de {name}": [
   "src/ui/auth-ui.js",
@@ -4314,7 +4314,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Couleur d’accent": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Couleur {v}": [
   "src/ui/profile-editor.js"
@@ -6538,7 +6538,7 @@
   "src/ui/avatar-studio.js"
  ],
  "Fond, textes et couleurs de toute l’application.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Forcés": [
   "src/ui/tvControls.ts"
@@ -8530,7 +8530,7 @@
   "src/ui/subscribe-ui.js"
  ],
  "Le texte sera difficile à lire": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Le titre": [
   "src/ui/shareDialog.js"
@@ -9247,7 +9247,7 @@
   "src/ui/ctxmenu.js",
   "src/ui/downloads.js",
   "src/ui/friendLibrary.ts",
-  "src/ui/settings-appearance.js",
+  "src/ui/settings-appearance.ts",
   "src/ui/settings-media.js",
   "src/ui/settingsThemeEditor.ts",
   "src/ui/socialCard.js",
@@ -9406,7 +9406,7 @@
  ],
  "Luminosité": [
   "src/player/ui.ts",
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Lun": [
   "src/ui/stats.ts"
@@ -9576,7 +9576,7 @@
  "Ma liste": [
   "src/ui/home.js",
   "src/ui/libraryPage.ts",
-  "src/ui/settings-appearance.js",
+  "src/ui/settings-appearance.ts",
   "src/ui/topnav.ts"
  ],
  "Ma liste · Laststream": [
@@ -9611,7 +9611,7 @@
   "src/ui/ensembleTabs.ts"
  ],
  "Maison": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Making-of": [
   "src/ui/ficheModel.ts"
@@ -10713,7 +10713,7 @@
  ],
  "Nouveau": [
   "src/ui/continue.ts",
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Nouveau film": [
   "src/ui/tiles.ts"
@@ -11094,7 +11094,7 @@
   "src/ui/admin-palette.ts"
  ],
  "Palette {name} : {credit}, licence MIT.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Panneau": [
   "src/player/ui.ts"
@@ -11472,7 +11472,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Perso": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Personas": [
   "src/data/avatars.ts"
@@ -11500,7 +11500,7 @@
   "src/ui/homeEdit.ts"
  ],
  "Personnalisé": [
-  "src/ui/settings-appearance.js",
+  "src/ui/settings-appearance.ts",
   "src/ui/settings-langrules.ts"
  ],
  "Personnalité · Laststream": [
@@ -12771,7 +12771,7 @@
  "Regarder": [
   "src/ui/channels/homeRows.ts",
   "src/ui/ctxmenu.js",
-  "src/ui/settings-appearance.js",
+  "src/ui/settings-appearance.ts",
   "src/ui/shows.js",
   "src/ui/tv.js",
   "src/ui/vfWatch.ts"
@@ -13658,7 +13658,7 @@
   "src/sources/picker.ts",
   "src/ui/friendLibrary.ts",
   "src/ui/homeEdit.ts",
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Réplique": [
   "src/ui/search.js"
@@ -15452,7 +15452,7 @@
   "src/ui/channels/discover.ts"
  ],
  "Teinte": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Temps illisible : écris par exemple 41:12 ou 1:02:03.": [
   "src/ui/shareDialog.js"
@@ -15622,7 +15622,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "Texte bien lisible, contraste {r} sur 1, AA atteint": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Texte bien lisible, contraste {r} sur 1.": [
   "src/ui/settingsThemeEditor.ts"
@@ -15652,7 +15652,7 @@
  "Thème": [
   "src/data/featured.ts",
   "src/ui/collections.ts",
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Thème et couleur d’accent de l’application.": [
   "src/ui/settings.js"
@@ -15839,7 +15839,7 @@
   "src/ui/pickDuel.ts"
  ],
  "Ton choix est gardé sur cet appareil.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Ton choix n’a pas pu être envoyé.": [
   "src/ui/pickSwipe.js"
@@ -17161,7 +17161,7 @@
  "Voir la fiche": [
   "src/ui/ctxmenu.js",
   "src/ui/pickSwipe.js",
-  "src/ui/settings-appearance.js",
+  "src/ui/settings-appearance.ts",
   "src/ui/shows.js"
  ],
  "Voir la fiche complète": [
@@ -18628,7 +18628,7 @@
   "src/ui/foyer-join.ts"
  ],
  "{h} degrés": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "{h} h": [
   "src/ui/retro.js",
@@ -19603,7 +19603,7 @@
   "src/ui/admin/platform.ts"
  ],
  "Éclaircir ({fix})": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Économique": [
   "src/ui/model-combobox.ts"
@@ -19644,7 +19644,7 @@
   "src/ui/partypanel.js"
  ],
  "Écris # puis 6 chiffres ou lettres de A à F, par exemple #FF5A36.": [
-  "src/ui/settings-appearance.js"
+  "src/ui/settings-appearance.ts"
  ],
  "Écris une note ({TEXT_MAX} caractères au maximum).": [
   "src/ui/friendNotes.ts"
