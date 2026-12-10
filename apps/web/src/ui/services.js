@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { releasedParams, todayStr } from './dates.js';
+import { releasedParams, todayStr } from './dates';
 import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { register, toItem } from './catalog.js';

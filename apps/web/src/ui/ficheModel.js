@@ -1,6 +1,6 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { bonusLast, canonFromFiche, canonSummary, seedCanon } from '../data/series';
-import { canonical } from './seasons.js';
+import { canonical } from './seasons';
 import { fetchServerMeta, tmdb } from '../data/lt';
 import { getRegion, getVideoLang } from '../data/prefs';
 import { isVoVideo, sortVideos, trailerLang } from '../data/trailers';

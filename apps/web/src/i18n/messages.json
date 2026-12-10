@@ -11700,7 +11700,7 @@
   "src/ui/settings-sources.js"
  ],
  "Plus d’actions pour {title}": [
-  "src/ui/tileActions.js"
+  "src/ui/tileActions.ts"
  ],
  "Plus d’actions sur la série": [
   "src/ui/fiche.js"
@@ -13057,7 +13057,7 @@
   "src/ui/homeRowMenu.ts"
  ],
  "Retirer de Reprendre la lecture": [
-  "src/ui/tileActions.js"
+  "src/ui/tileActions.ts"
  ],
  "Retirer de ma bibliothèque": [
   "src/ui/library.js"
@@ -13115,7 +13115,7 @@
   "src/ui/socialProfile.js"
  ],
  "Retirer {title} de Reprendre": [
-  "src/ui/tileActions.js"
+  "src/ui/tileActions.ts"
  ],
  "Retirer {title} de la liste": [
   "src/ui/sharedList.js"
@@ -17553,7 +17553,7 @@
   "src/ui/downloadBtn.js"
  ],
  "aujourd’hui": [
-  "src/ui/dates.js"
+  "src/ui/dates.ts"
  ],
  "aujourd’hui à {time}": [
   "src/ui/downloads.js"
@@ -17682,13 +17682,13 @@
   "src/ui/forum.js"
  ],
  "dans {n} jours": [
-  "src/ui/dates.js"
+  "src/ui/dates.ts"
  ],
  "dans {plural}": [
   "src/ui/forum.js"
  ],
  "dans {v} mois": [
-  "src/ui/dates.js"
+  "src/ui/dates.ts"
  ],
  "de <strong>{name}</strong> en une seule journée, le {day}.": [
   "src/ui/retro.js"

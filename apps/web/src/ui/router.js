@@ -8,7 +8,7 @@ import { browseAllowed, showBrowse } from './registry.js';
 import { app, detailEl, toastError } from './dom.js';
 import { showFiche, teardownFiche } from './fiche.js';
 import { ensembleTabOf } from './ensembleTabs';
-import { ficheHash, parseFicheHash } from './ficheRoute.js';
+import { ficheHash, parseFicheHash } from './ficheRoute';
 import { topBar } from './fragments.js';
 import { closeHover } from './hover.js';
 import { renderContinue, renderHome, startHomeLive, stopHomeLive } from './home.js';

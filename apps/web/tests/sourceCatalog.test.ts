@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BRAND_LOGOS } from '../src/ui/brandLogos.js';
+import { BRAND_LOGOS } from '../src/ui/brandLogos';
 import { logoOf, soonDetail, sourceCatalog } from '../src/ui/sourceCatalog.js';
 
 const flat = (p: string) => sourceCatalog(p).flatMap((c) => c.items);

@@ -1,15 +1,15 @@
 /* « Reprendre la lecture » : cartes paysage 16:9 montrant où tu en es (épisode en cours, logo, temps restant, progression). */
-import { nextSeasonNumber, seasonEpisodes } from './seasons.js';
+import { nextSeasonNumber, seasonEpisodes } from './seasons';
 import { fallbackHTML } from './typo.js';
 import { userStore } from '../data/userStore';
 import { getDetail, register, toItem } from './catalog.js';
 import { IMG } from './constants.js';
-import { dayDiff } from './dates.js';
+import { dayDiff } from './dates';
 import { ICON } from './icons';
 import { progressResume } from './resume.js';
 import { isSoonPlayable, playableBadge } from './soon.js';
 import { playDirect } from './sources-ui.js';
-import { moreButtonHTML, removeButtonHTML } from './tileActions.js';
+import { moreButtonHTML, removeButtonHTML } from './tileActions';
 import { esc, fmtMin } from './util.js';
 import { t as tr } from '../i18n';
 

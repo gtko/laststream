@@ -13,7 +13,7 @@ import { keepVisible } from '../data/homeFilters';
 import { isKidProfile } from '../data/auth';
 import { filterAvailable } from './avail.js';
 import { listOf, register, toItem } from './catalog.js';
-import { addDays, isFuture, isReleasedItem, releasedParams, todayStr } from './dates.js';
+import { addDays, isFuture, isReleasedItem, releasedParams, todayStr } from './dates';
 import { row } from './fragments.js';
 import { observeTiles, posterCard, upCard } from './tiles.js';
 import { state } from './state.js';

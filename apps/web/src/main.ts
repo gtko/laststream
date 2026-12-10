@@ -61,7 +61,7 @@ import { isPlayerOpen } from './player/sessionLoader';
 import { joinRouteOf } from './party/join';
 import { parseFoyerToken } from './data/foyerLink';
 import './ui/events.js';
-import './ui/scrollbars.js';
+import './ui/scrollbars';
 import './ui/focusRing';
 // Mouvement (onde au clic, apparitions, transitions) : chargé à part, sans attendre, hors du budget du démarrage.
 void import('./ui/motion.js').catch(() => undefined);

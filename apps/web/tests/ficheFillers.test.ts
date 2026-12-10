@@ -9,8 +9,8 @@ const { EPS, api } = vi.hoisted(() => ({
 }));
 
 vi.mock('hls.js', () => ({ default: class { static isSupported = () => false; } }));
-vi.mock('../src/ui/seasons.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../src/ui/seasons.js')>()),
+vi.mock('../src/ui/seasons', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/ui/seasons')>()),
   seasonEpisodes: async () => ({ poster_path: null, episodes: EPS }),
 }));
 vi.mock('../src/data/lt', async (importOriginal) => ({

@@ -8,7 +8,7 @@ import { kidGenreOk } from '../data/kid';
 import { tmdb } from '../data/lt';
 import { getDetail, register, toItem } from './catalog.js';
 import { detailEl } from './dom.js';
-import { ficheHash } from './ficheRoute.js';
+import { ficheHash } from './ficheRoute';
 import { state } from './state.js';
 import { t } from '../i18n';
 

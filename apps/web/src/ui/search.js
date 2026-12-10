@@ -6,7 +6,7 @@
 import { stopInfinite } from './infinite.js';
 import { applyRestore } from './router.js';
 import { filterAvailable } from './avail.js';
-import { todayStr } from './dates.js';
+import { todayStr } from './dates';
 import { auth, canAdmin, isKidProfile, isServerMode, kidSection } from '../data/auth';
 import { kidGenreOk } from '../data/kid';
 import { postLt, tmdb } from '../data/lt';

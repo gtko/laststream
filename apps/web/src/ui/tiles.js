@@ -1,6 +1,6 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { canonSummary } from '../data/series';
-import { canonical } from './seasons.js';
+import { canonical } from './seasons';
 import { fillMissingPosters } from './posters.js';
 import { fallbackHTML } from './typo.js';
 import { newEpisodeCount } from '../data/episodes';
@@ -10,9 +10,9 @@ import { tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { certification, detailOf, pickLogo } from './catalog.js';
 import { IMG } from './constants.js';
-import { moreButtonHTML, removeButtonHTML } from './tileActions.js';
+import { moreButtonHTML, removeButtonHTML } from './tileActions';
 import { scoreText } from './ratings.js';
-import { countdown, dayDiff, fmtShort, todayStr } from './dates.js';
+import { countdown, dayDiff, fmtShort, todayStr } from './dates';
 import { getRemind } from './fiche.js';
 import { ICON } from './icons';
 import { progressResume, resumePillHTML } from './resume.js';

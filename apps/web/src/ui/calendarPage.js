@@ -5,7 +5,7 @@ import {
   kindOfEvent, monthGrid, moveSelection, pickSelectedDate,
 } from '../data/calendar';
 import { userStore } from '../data/userStore';
-import { todayStr } from './dates.js';
+import { todayStr } from './dates';
 import { detailEl } from './dom.js';
 import { getRemind, teardownFiche } from './fiche.js';
 import { topBar } from './fragments.js';

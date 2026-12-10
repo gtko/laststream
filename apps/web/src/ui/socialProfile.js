@@ -11,7 +11,7 @@ import { UserApiError } from '../data/userApi';
 import { openAvatarStudio } from './avatar-studio.js';
 import { createFriendNotes } from './friendNotes.js';
 import { hydrateAvatars } from './avatar-art.js';
-import { cssUrl, safeTmdbImage } from './safeImg.js';
+import { cssUrl, safeTmdbImage } from './safeImg';
 import { detailEl, toast } from './dom.js';
 import { ICON } from './icons';
 import {
