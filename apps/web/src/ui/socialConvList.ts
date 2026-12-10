@@ -9,7 +9,7 @@ import {
   GROUP_MEMBERS_MAX, GROUP_MEMBERS_MIN, GROUP_NAME_MAX, convInfo, dmConv, fold, getActiveConv, listTime, onActiveConv, personName, pollShare,
   pollTotal, previewOf, typingText,
 } from './socialConvModel';
-import { groupErrorMessage } from './socialChat.js';
+import { groupErrorMessage } from './socialChat';
 import { t } from '../i18n';
 
 type SocialState = ReturnType<typeof store.getState>;

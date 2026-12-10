@@ -1,7 +1,7 @@
 /* Discussions Social v3 (lot F3) : fonctions pures partagées par la fenêtre ancrée, le plein écran mobile et la liste des
  * conversations (résolution d'une conversation, aperçus, jours, heures, emojis, persistance de l'état ouvert).
  * Aucun accès au réseau ; tout texte venant du serveur reste à afficher avec textContent. */
-import { hhmm, posLabel } from './socialChat.js';
+import { hhmm, posLabel } from './socialChat';
 import { t, intlLocale } from '../i18n';
 import type { SocialState } from '../data/socialStore';
 import type { ConversationV3, FriendV3, MessageV3 } from '../data/socialV3Api';

@@ -15,7 +15,7 @@ import { ICON } from './icons';
 import { sortedFriends } from './partyfriends';
 import { agoText, clock, episodeCode, livePos, shortName, watchLine } from './socialFmt';
 import { state } from './state.js';
-import { joinErrorMessage } from './socialChat.js';
+import { joinErrorMessage } from './socialChat';
 import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';
 
