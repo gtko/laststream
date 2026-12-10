@@ -5,7 +5,7 @@
 import { centerScroll, chipList, filterChannels, windowRange } from '../data/tvChannelList';
 import { ICON } from './icons';
 import { LI } from '../player/icons';
-import { tracksModel } from './tvControls.js';
+import { tracksModel } from './tvControls';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 

@@ -12,7 +12,7 @@ import { pillView, reasonOfExternal, reasonOfHls, reduceTvStatus, renderTvStatus
 import {
   IdleUi, UI_IDLE_MS, hlsAudioOptions, hlsLevelOptions, hlsSubtitleOptions, hlsTech, htmlAudioList, htmlAudioOptions,
   htmlTextList, htmlTextOptions, infoModel, liveBadge, tvKeyAction,
-} from './tvControls.js';
+} from './tvControls';
 import { esc, store } from './util';
 import { pushLayer } from './backStack';
 import { t as tr } from '../i18n';

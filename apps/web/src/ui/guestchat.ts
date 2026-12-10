@@ -6,6 +6,25 @@ import { CHAT_MAX_CHARS, REACTIONS } from '../party/protocol';
 import { LI } from '../player/icons';
 import { pad2 } from '../data/format';
 import { t as tr } from '../i18n';
+import type { Json } from '../data/lt';
+
+/** Ligne du chat du salon. */
+type ChatLine = { id?: unknown; from?: unknown; text?: unknown; at?: unknown };
+/** Client du salon vu par le chat (GuestRelaySession.chatPort()). */
+interface ChatPort {
+  chat?: readonly ChatLine[] | null;
+  on(ev: string, fn: (p: Json) => void): () => void;
+  sendChat(text: string): boolean;
+  sendReact(emoji: string): boolean;
+}
+/** Barre du lecteur invité (createGuestControls). */
+interface GuestChatControls {
+  root: HTMLElement;
+  sideSlot: HTMLElement;
+  addMenuButton(o: { id: string; icon: string; label: string; onClick: () => void }): HTMLElement;
+  setChatBadge(n: number): void;
+}
+type Listener = [target: EventTarget, type: string, fn: (e: Json) => void, capture: boolean];
 
 /** Lignes gardées à l'écran (miroir de CHAT_MEMORY_LINES du client). */
 const CHAT_KEEP = 200;
@@ -18,9 +37,9 @@ const CHAT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
   '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>';
 
 /** Heure locale HH:MM d'un horodatage en millisecondes ; vide si illisible. */
-export function clockOf(at) {
+export function clockOf(at: unknown) {
   if (!Number.isFinite(at)) return '';
-  const d = new Date(at);
+  const d = new Date(at as number);
   return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
 }
 
@@ -41,21 +60,21 @@ function drawerHtml() {
  * Retourne : bind(port) (à appeler après GuestRelaySession.start()), unbind(), open(), close(), destroy().
  * onOpen() est appelé à l'ouverture du chat (le menu des sous-titres se referme alors).
  */
-export function createGuestChat(controls, { onOpen } = {}) {
+export function createGuestChat(controls: GuestChatControls, { onOpen }: { onOpen?: () => void } = {}) {
   const doc = controls.root.ownerDocument;
   const drawer = doc.createElement('section');
   drawer.className = 'gc';
   drawer.hidden = true;
   drawer.setAttribute('aria-label', tr('Chat du salon'));
-  drawer.innerHTML = drawerHtml();
+  drawer.innerHTML = drawerHtml(); // eslint-disable-line laststream/no-html-sink -- structure statique, aucune donnée du salon
   controls.sideSlot.appendChild(drawer);
-  const log = drawer.querySelector('.gc-log');
-  const form = drawer.querySelector('.gc-form');
-  const input = drawer.querySelector('.gc-input');
-  const send = form.querySelector('button');
-  const status = drawer.querySelector('.gc-status');
-  const reactBar = drawer.querySelector('.gc-react');
-  const closeBtn = drawer.querySelector('[data-gc="close"]');
+  const log = drawer.querySelector('.gc-log') as HTMLElement;
+  const form = drawer.querySelector('.gc-form') as HTMLFormElement;
+  const input = drawer.querySelector('.gc-input') as HTMLInputElement;
+  const send = form.querySelector('button') as HTMLButtonElement;
+  const status = drawer.querySelector('.gc-status') as HTMLElement;
+  const reactBar = drawer.querySelector('.gc-react') as HTMLElement;
+  const closeBtn = drawer.querySelector('[data-gc="close"]') as HTMLElement;
 
   /** Emojis flottants, au-dessus de la barre (le cadre ignore les clics sur ce calque). */
   const fx = doc.createElement('div');
@@ -66,18 +85,18 @@ export function createGuestChat(controls, { onOpen } = {}) {
   const btn = controls.addMenuButton({ id: 'chat', icon: CHAT_ICON, label: tr('Chat du salon'), onClick: toggle });
   btn.setAttribute('aria-expanded', 'false');
 
-  let port = null;
-  let portOff = [];
+  let port: ChatPort | null = null;
+  let portOff: (() => void)[] = [];
   let open = false;
   let unread = 0;
   /** Vrai une fois le premier « bienvenue » de cette liaison reçu : les lignes suivantes comptent comme non lues. */
   let counting = false;
   let destroyed = false;
   /** Identifiants des lignes affichées (évite les doublons entre l'historique et les événements). */
-  const shown = new Set();
-  const timers = new Set();
-  const listeners = [];
-  const listen = (target, type, fn, capture = false) => {
+  const shown = new Set<string>();
+  const timers = new Set<ReturnType<typeof setTimeout>>();
+  const listeners: Listener[] = [];
+  const listen = (target: EventTarget, type: string, fn: (e: Json) => void, capture = false) => {
     target.addEventListener(type, fn, capture);
     listeners.push([target, type, fn, capture]);
   };
@@ -92,12 +111,12 @@ export function createGuestChat(controls, { onOpen } = {}) {
     reactBar.appendChild(b);
   }
 
-  function setStatus(msg) {
+  function setStatus(msg: string) {
     status.textContent = msg || '';
     status.hidden = !msg;
   }
 
-  function setEnabled(enabled) {
+  function setEnabled(enabled: boolean) {
     input.disabled = !enabled;
     send.disabled = !enabled;
     for (const b of reactBar.querySelectorAll('button')) b.disabled = !enabled;
@@ -109,7 +128,7 @@ export function createGuestChat(controls, { onOpen } = {}) {
   }
 
   /** Une ligne du salon : pseudo, heure locale, texte (posés avec textContent). */
-  function lineEl(l, key) {
+  function lineEl(l: ChatLine, key: string) {
     const el = doc.createElement('div');
     el.className = 'gc-msg';
     el.dataset.id = key;
@@ -129,14 +148,14 @@ export function createGuestChat(controls, { onOpen } = {}) {
     return el;
   }
 
-  function append(l, count) {
+  function append(l: ChatLine | null | undefined, count: boolean) {
     const key = String(l?.id ?? '');
     if (!key || shown.has(key)) return;
     shown.add(key);
-    log.appendChild(lineEl(l, key));
+    log.appendChild(lineEl(l!, key));
     while (log.childElementCount > CHAT_KEEP) {
-      const old = log.firstElementChild;
-      shown.delete(old.dataset.id);
+      const old = log.firstElementChild as HTMLElement;
+      shown.delete(old.dataset.id || '');
       old.remove();
     }
     if (open) log.scrollTop = log.scrollHeight;
@@ -153,26 +172,26 @@ export function createGuestChat(controls, { onOpen } = {}) {
     counting = true;
   }
 
-  function onChat(l) {
+  function onChat(l: ChatLine) {
     append(l, true);
   }
 
-  function onRemoved(p) {
+  function onRemoved(p: { messageId?: unknown } | null) {
     const key = String(p?.messageId ?? '');
     if (!key || !shown.has(key)) return;
     shown.delete(key);
-    for (const el of Array.from(log.children)) if (el.dataset.id === key) el.remove();
+    for (const el of Array.from(log.children) as HTMLElement[]) if (el.dataset.id === key) el.remove();
   }
 
-  function onReact(r) {
+  function onReact(r: { emoji?: unknown } | null) {
     const emoji = r?.emoji;
-    if (typeof emoji === 'string' && REACTIONS.includes(emoji)) float(emoji);
+    if (typeof emoji === 'string' && (REACTIONS as readonly string[]).includes(emoji)) float(emoji);
   }
 
   /** Emoji flottant bref dans le cadre ; le plus ancien part quand il y en a trop. */
-  function float(emoji) {
+  function float(emoji: string) {
     if (destroyed) return;
-    while (fx.childElementCount >= FLOAT_MAX) fx.firstElementChild.remove();
+    while (fx.childElementCount >= FLOAT_MAX) fx.firstElementChild!.remove();
     const el = doc.createElement('span');
     el.className = 'gc-fl';
     el.textContent = emoji;
@@ -185,7 +204,7 @@ export function createGuestChat(controls, { onOpen } = {}) {
     timers.add(id);
   }
 
-  function sendText(e) {
+  function sendText(e: Event) {
     e.preventDefault();
     if (destroyed) return;
     if (!port) {
@@ -202,7 +221,7 @@ export function createGuestChat(controls, { onOpen } = {}) {
     }
   }
 
-  function react(emoji) {
+  function react(emoji: string) {
     if (destroyed || !port) return;
     setStatus(port.sendReact(emoji) ? '' : tr('Réaction non envoyée : connexion au salon en cours.'));
   }
@@ -231,7 +250,7 @@ export function createGuestChat(controls, { onOpen } = {}) {
   }
 
   /** Lie le chat au client du salon : historique affiché, événements écoutés, saisie activée. */
-  function bind(p) {
+  function bind(p: ChatPort | null) {
     unbind();
     if (destroyed || !p) return;
     port = p;
@@ -265,7 +284,7 @@ export function createGuestChat(controls, { onOpen } = {}) {
   listen(form, 'submit', sendText);
   listen(closeBtn, 'click', closeDrawer);
   // Phase de capture sur la page : Échap ferme le tiroir (où qu'est le focus) avant le gestionnaire global (events.js) qui quitterait la page.
-  listen(doc, 'keydown', (e) => {
+  listen(doc, 'keydown', (e: KeyboardEvent) => {
     if (open && e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();

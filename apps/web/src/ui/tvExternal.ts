@@ -4,7 +4,7 @@
 import { MpvEngine } from '../player/engines';
 import { NativePlayer, isNativePlayer, nativeAudioTracks, nativeSubtitleTracks, type NativeTrack } from '../player/native';
 import { connectShell, isShellEnvironment, mpvAudioTracks, mpvSubtitleTracks, setShellFullscreen, type ShellTransport } from '../player/shell';
-import { trackOptions, techFromTracks, NONE } from './tvControls.js';
+import { trackOptions, techFromTracks, NONE } from './tvControls';
 import { t as tr } from '../i18n';
 
 /** Plugin du lecteur natif, vu de la TV en direct : seules les méthodes utilisées ici. */

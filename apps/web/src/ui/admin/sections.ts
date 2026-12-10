@@ -4,7 +4,7 @@ import { communitySections } from './community';
 import { pilotageSections } from './pilotage';
 import { platformSections } from './platform.js';
 import { servicesSections } from './services.js';
-import { systemSections } from './system.js';
+import { systemSections } from './system';
 import { usersSections } from './users.js';
 import { t } from '../../i18n';
 
