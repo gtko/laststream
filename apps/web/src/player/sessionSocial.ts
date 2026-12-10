@@ -9,7 +9,7 @@ import { partyBridge } from '../party/bridge';
 import { partyReactLimit } from '../party/reactLimit';
 import { knownMessages } from './messageBubble';
 import { freshIncoming, handleNativeReact, handleNativeReply, handleNativeReplyText, nativeRoomOf, nativeSocialOf, partyReactMessageOf, roomViewers, toNativeMessage, toNativeNotes, watchingViewers } from './nativeSocial';
-import { openShareDialog } from '../ui/socialHooks.js';
+import { openShareDialog } from '../ui/socialHooks';
 import { cinemaEndsOnTeardown, durationOf, filmEnded, friendsWatching, heatBars, hiddenElements, initialOf, isTouchLayout, menuSelection, remainingLabel, roomNames, startPolicy, toggleElement, untilFor } from './playbackSocial';
 import { clusterNotes, crossing, liveFlashDue, mediaKey, rearmed, upsertNotes } from './notesTimeline';
 import { seekTo } from './sessionActions';

@@ -18,7 +18,7 @@ import { cssUrl, safeTmdbImage } from './safeImg';
 import { bannerPosCss } from './socialProfileModel';
 import { SI } from './socialIcons';
 import { joinErrorMessage, reportErrorMessage } from './socialChat';
-import { inviteToParty, openShareDialog } from './socialHooks.js';
+import { inviteToParty, openShareDialog } from './socialHooks';
 import {
   agoText, avatarHTML, clock, customStatusText, episodeCode, livePos, nameHTML, nameOf, posterBox, progressPct, shortName, socialErrorMessage,
   watchLine,

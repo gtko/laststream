@@ -4,7 +4,7 @@
  * main.js appelle configureSocialConv({ launch, toast }) une fois la lecture disponible. */
 import * as store from '../data/socialStore';
 import { auth, onAuthChange } from '../data/auth';
-import { registerSocialHook } from './socialHooks.js';
+import { registerSocialHook } from './socialHooks';
 import { socialAvailable } from './socialButton';
 import { renderConversationList } from './socialConvList';
 import { createThread } from './socialConvThread.js';

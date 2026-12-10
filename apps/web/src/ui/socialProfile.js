@@ -18,7 +18,7 @@ import {
   BIO_MAX, COLORS, EMOJIS, EXPIRIES, FAVORITES_MAX, PREF_CHOICES, PRESENCE, addFavorite, charCount,
   bannerPosCss, bannerPosY, cloneDraft, diffDraft, makeDraft, mediaOf, moveItem, panBannerY, tagCooldown, validateDraft,
 } from './socialProfileModel';
-import { registerSocialHook } from './socialHooks.js';
+import { registerSocialHook } from './socialHooks';
 import { state as uiState } from './state.js';
 import { t as tr, intlLocale } from '../i18n';
 

@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const toast = vi.fn();
-type Hooks = typeof import('../src/ui/socialHooks.js');
+type Hooks = typeof import('../src/ui/socialHooks');
 let h: Hooks;
 let release: () => void;
 let fail: (e: Error) => void;
@@ -17,7 +17,7 @@ function install(register: (h: Hooks) => void) {
 beforeEach(async () => {
   vi.resetModules();
   toast.mockClear();
-  h = await import('../src/ui/socialHooks.js');
+  h = await import('../src/ui/socialHooks');
   h.setSocialNotifier(toast);
 });
 

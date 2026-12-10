@@ -1,5 +1,5 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
-import { ensureSocial } from './socialHooks.js';
+import { ensureSocial } from './socialHooks';
 import { listIdFrom, shareCodeFrom } from './shareModel';
 import { joinRouteOf } from '../party/join';
 import { canAdmin, hasCommunity, isForumVisitor, isKidProfile, kidSection } from '../data/auth';

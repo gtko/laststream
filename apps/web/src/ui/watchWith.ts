@@ -15,7 +15,7 @@ import { sortedFriends } from './partyfriends';
 import { openPartyDialog } from './partylaunch';
 import { openSheet } from './sheet';
 import { avatarHTML, SEEN_LABEL } from './socialFmt';
-import { inviteToParty } from './socialHooks.js';
+import { inviteToParty } from './socialHooks';
 import { esc, rewriteKeepingFocus } from './util';
 import { t as tr } from '../i18n';
 import type { Json } from '../data/lt';

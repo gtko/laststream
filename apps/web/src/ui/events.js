@@ -21,7 +21,7 @@ import { go, goBack, openItem, route } from './router.js';
 import { motionHooks } from './motionHooks';
 import { buildSvcRows } from './services';
 import { playFrom } from './sources-ui';
-import { openShareDialog } from './socialHooks.js';
+import { openShareDialog } from './socialHooks';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';
 import { allChannels, boxLocked, boxStatus, playerEl, refreshCats, renderEpgGrid, setCategory, showProg, snapChannel, toggleFav, tv, tvTest } from './tv.js';

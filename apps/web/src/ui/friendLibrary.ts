@@ -15,7 +15,7 @@ import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { stopInfinite } from './infinite';
 import { directPlayRequest } from './playRequest';
-import { openShareDialog } from './socialHooks.js';
+import { openShareDialog } from './socialHooks';
 import { playDirect } from './sources-ui';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles';

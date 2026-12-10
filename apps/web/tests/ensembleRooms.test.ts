@@ -16,7 +16,7 @@ const $$ = (sel: string) => Array.from(detail().querySelectorAll<HTMLElement>(se
 let showEnsemble: (tab?: string) => void;
 let getState: () => any;
 let setMyAvatar: (a: string | null) => void;
-let registerSocialHook: (name: string, fn: (...a: any[]) => void) => void;
+let registerSocialHook: typeof import('../src/ui/socialHooks').registerSocialHook;
 
 const room = (o: Record<string, unknown>) => ({ id: 'r', title: 'T', poster: null, language: 'fr', mediaType: 'movie', host: 'zed', participants: 2, maxParticipants: 8, createdAt: new Date().toISOString(), ...o });
 const friend = (pid: string, name: string, o: Record<string, unknown> = {}) => ({
@@ -35,7 +35,7 @@ beforeAll(async () => {
   auth.profile = { id: 'p1', name: 'Greg', isKid: false } as any;
   ({ showEnsemble } = await import('../src/ui/ensemble'));
   ({ getState, setMyAvatar } = await import('../src/data/socialStore'));
-  ({ registerSocialHook } = await import('../src/ui/socialHooks.js'));
+  ({ registerSocialHook } = await import('../src/ui/socialHooks'));
 });
 
 beforeEach(() => {

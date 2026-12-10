@@ -6892,7 +6892,7 @@
   "src/ui/socialProfile.js"
  ],
  "Hook social inconnu :": [
-  "src/ui/socialHooks.js"
+  "src/ui/socialHooks.ts"
  ],
  "Horreur": [
   "src/data/homeFilters.ts",
@@ -7179,7 +7179,7 @@
   "src/ui/topnav.ts"
  ],
  "Impossible de charger cette fonction, vérifiez la connexion.": [
-  "src/ui/socialHooks.js"
+  "src/ui/socialHooks.ts"
  ],
  "Impossible de charger cette page.": [
   "src/ui/router.js"

@@ -55,7 +55,7 @@ import { parseRoute, showView } from './ui/router.js';
 import { startDlBadgeWatch } from './ui/dlBadgeWatch';
 import { startAndroidBack } from './ui/androidBack';
 import { startWebOsKeys } from './ui/webosKeys';
-import { ensureSocial, setSocialLoader, setSocialNotifier } from './ui/socialHooks.js';
+import { ensureSocial, setSocialLoader, setSocialNotifier } from './ui/socialHooks';
 import { shareCodeFrom } from './ui/shareModel';
 import { isPlayerOpen } from './player/sessionLoader';
 import { joinRouteOf } from './party/join';

@@ -27,7 +27,7 @@ import { qrMatrix, rsRemainder, formatBits } from '../src/ui/qrcode';
 import * as M from '../src/ui/shareModel';
 import { openShareDialog, closeShareDialog, configureShareDialog } from '../src/ui/shareDialog.js';
 import { messageText } from '../src/ui/socialConvModel';
-import { registerSocialHook } from '../src/ui/socialHooks.js';
+import { registerSocialHook } from '../src/ui/socialHooks';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const fr = (pid: string, name: string) => ({ pid, handle: { name, tag: 'AB23', full: name + '#AB23' }, avatarColor: '#7b5cff', household: false, status: 'online' });

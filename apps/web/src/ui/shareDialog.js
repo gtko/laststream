@@ -7,7 +7,7 @@ import * as store from '../data/socialStore';
 import { createShareLink, getMyShareLinks, revokeShareLink } from '../data/socialV3Api';
 import { getInvites } from '../data/socialApi';
 import { tmdb } from '../data/lt';
-import { registerSocialHook, inviteToParty } from './socialHooks.js';
+import { registerSocialHook, inviteToParty } from './socialHooks';
 import { socialAvailable } from './socialButton';
 import { avatarEl, h, iconBtn, posterSrc, SVG } from './socialConvDom';
 import { openDialog } from './socialConvDialog';

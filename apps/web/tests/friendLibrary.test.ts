@@ -61,7 +61,7 @@ const calls: string[] = [];
 let routes: (p: string) => Response | undefined = () => undefined;
 const shareDialog = vi.fn();
 
-vi.mock('../src/ui/socialHooks.js', async (importOriginal) => ({
+vi.mock('../src/ui/socialHooks', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   openShareDialog: (...a: unknown[]) => shareDialog(...a),
 }));

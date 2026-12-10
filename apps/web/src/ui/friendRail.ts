@@ -2,7 +2,7 @@
  * bouton d'ajout. Un clic ouvre la barre des amis (la fiche de l'ami pour un avatar). Suit la présence en direct par l'abonnement
  * au store social (aucune requête en plus). Tout texte venant du serveur passe par esc(). */
 import { getState, subscribe } from '../data/socialStore';
-import { ensureSocial } from './socialHooks.js';
+import { ensureSocial } from './socialHooks';
 import { socialAvailable } from './socialButton';
 import { SEEN_LABEL, avatarHTML, byName, shortName } from './socialFmt';
 import { SI } from './socialIcons';

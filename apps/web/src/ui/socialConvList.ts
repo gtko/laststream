@@ -2,7 +2,7 @@
  * non-lus, saisie en cours, sondage ouvert sous la conversation, création de groupe. `renderConversationList(el)` renvoie
  * sa fonction de nettoyage (abonnement au store, minuteur). Tout texte passe par textContent. */
 import * as store from '../data/socialStore';
-import { openConversation } from './socialHooks.js';
+import { openConversation } from './socialHooks';
 import { openDialog } from './socialConvDialog';
 import { SVG, avatarEl, h, iconBtn } from './socialConvDom';
 import {
