@@ -4,11 +4,11 @@
 import * as store from '../data/socialStore';
 import { openConversation } from './socialHooks.js';
 import { openDialog } from './socialConvDialog';
-import { SVG, avatarEl, h, iconBtn } from './socialConvDom.js';
+import { SVG, avatarEl, h, iconBtn } from './socialConvDom';
 import {
   GROUP_MEMBERS_MAX, GROUP_MEMBERS_MIN, GROUP_NAME_MAX, convInfo, dmConv, fold, getActiveConv, listTime, onActiveConv, personName, pollShare,
   pollTotal, previewOf, typingText,
-} from './socialConvModel.js';
+} from './socialConvModel';
 import { groupErrorMessage } from './socialChat.js';
 import { t } from '../i18n';
 
@@ -124,7 +124,7 @@ export function renderConversationList(el: HTMLElement, deps: { toast?: (m: stri
     const mid = h('div', 'cvl-mid');
     const top = h('div', 'cvl-top');
     const name = h('b', 'cvl-name', inf.name);
-    if (inf.household) name.append(h('span', 'cvl-home', ' ' + t('· foyer')));
+    if (inf.kind === 'dm' && inf.household) name.append(h('span', 'cvl-home', ' ' + t('· foyer')));
     top.append(name, h('span', 'cvl-time' + (unread ? ' is-unread' : ''), inf.last ? listTime(inf.last.createdAt) : ''));
     const names = typing.map((p) => (inf.kind === 'group' ? (inf.members.find((m: { pid: string }) => m.pid === p) || { handle: { name: t('Quelqu’un') } }).handle.name : inf.name));
     const prev = h('div', 'cvl-prev' + (unread ? ' is-unread' : '') + (typing.length ? ' is-typing' : ''), typing.length ? typingText(names) : previewOf(inf, s));
@@ -146,7 +146,7 @@ export function renderConversationList(el: HTMLElement, deps: { toast?: (m: stri
     const fresh = q
       ? [...s.friends, ...s.household].filter((f) => !all.some((i) => i.conv === dmConv(f.pid)) && fold(f.nickname || f.handle.name).includes(q))
       : [];
-    const next = [q, getActiveConv(), ...shown.map((i) => [i.conv, i.name, i.unread, i.last && i.last.id, i.last && i.last.poll ? JSON.stringify(i.last.poll.options.map((o: { votes: number }) => o.votes)) : '', store.typingPids(s, i.conv).join(','), i.status, i.avatarColor].join('~')), ...fresh.map((f) => f.pid)].join('|');
+    const next = [q, getActiveConv(), ...shown.map((i) => [i.conv, i.name, i.unread, i.last && i.last.id, i.last && i.last.poll ? JSON.stringify(i.last.poll.options.map((o: { votes: number }) => o.votes)) : '', store.typingPids(s, i.conv).join(','), i.kind === 'dm' ? i.status : '', i.kind === 'dm' ? i.avatarColor : ''].join('~')), ...fresh.map((f) => f.pid)].join('|');
     if (!force && next === sig) return;
     sig = next;
     list.textContent = '';

@@ -5,7 +5,7 @@ import { PartyClient, type SocketLike } from '../src/party/client';
 import { partyErrorText } from '../src/party/protocol';
 import { cssUrl, safeTmdbImage } from '../src/ui/safeImg';
 import { posterSrc as fmtPoster } from '../src/ui/socialFmt';
-import { posterSrc, stillSrc } from '../src/ui/socialConvDom.js';
+import { posterSrc, stillSrc } from '../src/ui/socialConvDom';
 import { cinemaEndsOnTeardown } from '../src/player/playbackSocial';
 
 class FakeSocket implements SocketLike {

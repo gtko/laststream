@@ -6,8 +6,8 @@ import { getShareLink } from '../data/socialV3Api';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
 import { state } from './state.js';
-import { h, posterSrc, avatarEl } from './socialConvDom.js';
-import * as M from './shareModel.js';
+import { h, posterSrc, avatarEl } from './socialConvDom';
+import * as M from './shareModel';
 import { t as tr } from '../i18n';
 
 let token = 0;
@@ -90,7 +90,7 @@ export function showShareLink(code) {
       body.textContent = '';
       body.append(card(view));
       document.title = tr('{title} · Laststream', { title: view.title });
-      const t = body.querySelector('#pt-title');
+      const t = /** @type {HTMLElement | null} */ (body.querySelector('#pt-title'));
       if (t) t.focus({ preventScroll: true });
     }).catch((e) => {
       if (my !== token) return;

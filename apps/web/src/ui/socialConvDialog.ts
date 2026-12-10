@@ -1,6 +1,6 @@
 /* Discussions Social v3 (lot F3) : petite boîte de dialogue modale (création de groupe, de sondage). Échap annule, Tab reste
  * dans la boîte, le focus revient au déclencheur. `build(body, ctl)` remplit la boîte et appelle ctl.setValid(bool). */
-import { h } from './socialConvDom.js';
+import { h } from './socialConvDom';
 import { t } from '../i18n';
 
 let seq = 0;
@@ -72,7 +72,7 @@ export function openDialog(o: DialogOpts): { close(): void; el: HTMLElement } {
   cancel.addEventListener('click', close);
   ok.addEventListener('click', () => { void confirm(); });
   o.build(body, ctl);
-  const first = body.querySelector('input, textarea, button');
+  const first = body.querySelector<HTMLElement>('input, textarea, button');
   if (first) first.focus();
   return { close, el: box };
 }

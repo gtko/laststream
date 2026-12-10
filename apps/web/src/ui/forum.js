@@ -15,7 +15,7 @@ import { detailEl, toast } from './dom.js';
 import { topBar } from './fragments.js';
 import { go } from './router.js';
 import { teardownFiche } from './fiche.js';
-import { avatarEl, h } from './socialConvDom.js';
+import { avatarEl, h } from './socialConvDom';
 import { openDialog } from './socialConvDialog';
 import { ago, agoText } from './socialFmt';
 import { quoteOf, renderMarkdown } from './forumMarkdown';

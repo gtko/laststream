@@ -28,7 +28,7 @@ vi.mock('../src/data/auth', () => ({ auth: { profile: { id: 'prof1' } } }));
 vi.mock('../src/data/userStore', () => ({ userStore: { inLibrary: vi.fn(() => false), toggleLibrary: vi.fn(() => true) } }));
 
 import * as store from '../src/data/socialStore';
-import * as M from '../src/ui/socialConvModel.js';
+import * as M from '../src/ui/socialConvModel';
 import { openConversation, resetSocialConv } from '../src/ui/socialConv.js';
 import { renderConversationList } from '../src/ui/socialConvList';
 import { userStore } from '../src/data/userStore';
@@ -86,7 +86,7 @@ describe('modèle', () => {
     expect(M.typingText(['Léa'])).toBe('Léa écrit…');
     expect(M.typingText(['Léa', 'Hugo'])).toBe('Léa et Hugo écrivent…');
     const poll = { options: [{ votes: 4 }, { votes: 2 }] };
-    expect(M.pollShare(poll, poll.options[0])).toBe(67);
+    expect(M.pollShare(poll, poll.options[0]!)).toBe(67);
     expect(M.pollTotal(poll)).toBe(6);
   });
   it('état sauvegardé tolérant', () => {
