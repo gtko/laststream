@@ -9,32 +9,55 @@ import { confirmDialog } from '../admin-dialog';
 import { toast } from '../dom.js';
 import { esc } from '../util';
 import { admCard, attempt, badge, bindPager, empty, loaded, pager, sectionHead, statusBadge, table } from './common';
-import { avatarHTML, openAccount } from './account-drawer.js';
+import { avatarHTML, openAccount } from './account-drawer';
 import { t as tx } from '../../i18n';
+import type { AccountExport, AccountList, AccountQuery, AdminAccount, AdminInvite, BulkBody, BulkResult, InviteStatus, OnlineAccount, ReferralNode } from '../../data/adminApi';
+import type { CursorPager } from '../../data/adminModel';
+import type { DrawerCtx } from './account-drawer';
+
+/** Donnée d'une section : état de chargement, valeur, erreur. */
+type Slot<T> = { status: string; value: T | null; error: string };
+/** Recherche et filtre de la liste des comptes, tels que la console les garde. */
+type AccQuery = { q: string; status: string; order: string; filter: string };
+/** État de la console lu par ces sections. */
+interface UsersState {
+  acc: Slot<AccountList>; accQuery: AccQuery; accSel: Set<string>; accPager: CursorPager;
+  ref: Slot<{ roots: ReferralNode[]; total: number; truncated: boolean }>; inv: Slot<{ invites: AdminInvite[] }>; invStatus: string;
+  online: Slot<{ accounts: OnlineAccount[] }>;
+}
+/** Contexte de section de la console (shell admin.js). */
+interface UsersCtx extends DrawerCtx {
+  S: UsersState;
+  paint(): void; isCurrent(): boolean;
+  fetch(key: string, fn: () => Promise<unknown>, quiet: boolean): unknown;
+}
+/** Confirmation d'une action groupée. */
+type ConfirmSpec = Parameters<typeof confirmDialog>[0];
+type FormEls = HTMLFormControlsCollection & Record<'quota' | 'q' | 'status' | 'order', HTMLInputElement>;
 
 const ACCOUNT_PAGE = 25;
-const ACCOUNT_FILTERS = [['all', tx('Tous')], ['online', tx('En ligne')], ['inactive30', tx('Inactifs 30 j')], ['suspended', tx('Suspendus')], ['noInvites', tx('Sans invitation')]];
-const ACCOUNT_FILTER_HINT = { noInvites: tx('Comptes sans lien d’invitation restant') };
-const INVITE_FILTERS = [['', tx('Tous')], ['active', tx('Actifs')], ['used', tx('Utilisés')], ['expired', tx('Expirés')], ['revoked', tx('Révoqués')]];
-const INVITE_LABEL = { active: [tx('Actif'), 'ok'], used: [tx('Utilisé')], expired: [tx('Expiré')], revoked: [tx('Révoqué'), 'warn'] };
-const BULK_LABEL = { quota: tx('Quota mis à jour'), 'revoke-sessions': tx('Sessions révoquées'), suspend: tx('Comptes suspendus') };
-const BULK_ERROR = { cannot_target_owner: tx('propriétaire, non concerné'), not_found: 'introuvable' };
+const ACCOUNT_FILTERS: ReadonlyArray<readonly [string, string]> = [['all', tx('Tous')], ['online', tx('En ligne')], ['inactive30', tx('Inactifs 30 j')], ['suspended', tx('Suspendus')], ['noInvites', tx('Sans invitation')]];
+const ACCOUNT_FILTER_HINT: Record<string, string> = { noInvites: tx('Comptes sans lien d’invitation restant') };
+const INVITE_FILTERS: ReadonlyArray<readonly [string, string]> = [['', tx('Tous')], ['active', tx('Actifs')], ['used', tx('Utilisés')], ['expired', tx('Expirés')], ['revoked', tx('Révoqués')]];
+const INVITE_LABEL: Record<string, string[]> = { active: [tx('Actif'), 'ok'], used: [tx('Utilisé')], expired: [tx('Expiré')], revoked: [tx('Révoqué'), 'warn'] };
+const BULK_LABEL: Record<string, string> = { quota: tx('Quota mis à jour'), 'revoke-sessions': tx('Sessions révoquées'), suspend: tx('Comptes suspendus') };
+const BULK_ERROR: Record<string, string> = { cannot_target_owner: tx('propriétaire, non concerné'), not_found: 'introuvable' };
 const ONLINE_MS = 30_000;
 
 /** Un envoi groupé est en cours : les boutons de la barre restent inactifs. */
 let bulkBusy = false;
-let onlineTimer = 0;
+let onlineTimer: ReturnType<typeof setInterval> | 0 = 0;
 
-const plural = (n, word) => fmtInt(n) + ' ' + word + (n > 1 ? 's' : '');
-const accountsOf = (S) => (S.acc.status === 'ready' && S.acc.value ? S.acc.value.accounts : []);
-const nameOf = (S, id) => {
+const plural = (n: number, word: string) => fmtInt(n) + ' ' + word + (n > 1 ? 's' : '');
+const accountsOf = (S: UsersState) => (S.acc.status === 'ready' && S.acc.value ? S.acc.value.accounts : []);
+const nameOf = (S: UsersState, id: string) => {
   const a = accountsOf(S).find((x) => x.id === id);
   return a ? a.username : id;
 };
 
 // ---------- Comptes : liste ----------
-function filtersHTML(S) {
-  const counts = S.acc.status === 'ready' && S.acc.value ? S.acc.value.counts : null;
+function filtersHTML(S: UsersState) {
+  const counts: Record<string, number> | null = S.acc.status === 'ready' && S.acc.value ? S.acc.value.counts : null;
   return '<div class="adm-chips" role="group" aria-label="' + tx('Filtrer les comptes') + '">' + ACCOUNT_FILTERS.map(([v, l]) => {
     const n = counts && counts[v] != null ? ' <span class="adm-chip-n">' + fmtInt(counts[v]) + '</span>' : '';
     return '<button type="button" class="adm-chip" aria-pressed="' + (S.accQuery.filter === v ? 'true' : 'false') + '"' +
@@ -42,7 +65,7 @@ function filtersHTML(S) {
   }).join('') + '</div>';
 }
 
-function searchHTML(q) {
+function searchHTML(q: AccQuery) {
   return '<form class="adm-toolbar" data-adm-accsearch role="search" data-nav>' +
     '<label class="adm-field adm-grow"><span class="sr-only">' + tx('Rechercher un pseudo') + '</span><input class="set-input" type="search" name="q" value="' + esc(q.q) + '" placeholder="' + tx('Rechercher un pseudo') + '" autocomplete="off" autocapitalize="none" data-adm-focus="acc:q"></label>' +
     '<label class="adm-field"><span class="sr-only">' + tx('Statut') + '</span><select class="set-input" name="status" data-adm-focus="acc:status"><option value="">' + tx('Tous les statuts') + '</option><option value="active"' + (q.status === 'active' ? ' selected' : '') + '>' + tx('Actifs') + '</option><option value="suspended"' + (q.status === 'suspended' ? ' selected' : '') + '>' + tx('Suspendus') + '</option></select></label>' +
@@ -51,7 +74,7 @@ function searchHTML(q) {
 }
 
 /** Barre d'actions groupées, visible dès qu'un compte est coché. */
-function bulkBarHTML(n) {
+function bulkBarHTML(n: number) {
   if (!n) return '';
   const dis = bulkBusy ? ' disabled' : '';
   return '<div class="adm-bulk" role="region" aria-label="' + tx('Actions groupées') + '">' +
@@ -65,12 +88,12 @@ function bulkBarHTML(n) {
     '<button type="button" class="btn btn-ghost btn-sm adm-bulk-clear" data-adm-bulk-clear' + dis + '>' + tx('Désélectionner') + '</button></div>';
 }
 
-function accountsTable(accounts, sel) {
+function accountsTable(accounts: AdminAccount[], sel: Set<string>) {
   const allOn = accounts.every((a) => sel.has(a.id));
   const head = '<tr><th scope="col" class="adm-sel"><input type="checkbox" data-adm-selall data-adm-focus="selall" aria-label="' + tx('Tout sélectionner') + '"' + (allOn ? ' checked' : '') + '></th>' +
     '<th scope="col">' + tx('Compte') + '</th><th scope="col">' + tx('Statut') + '</th><th scope="col">' + tx('Dernière activité') + '</th><th scope="col">' + tx('Parrain') + '</th>' +
     '<th scope="col" class="is-num">' + tx('Invitations') + '</th><th scope="col" class="is-num">' + tx('Sessions') + '</th></tr>';
-  const rows = accounts.map((a, i) => {
+  const rows = accounts.map((a) => {
     const on = sel.has(a.id);
     return '<tr data-adm-row="' + esc(a.id) + '"' + (on ? ' class="is-selected"' : '') + '>' +
       '<td class="adm-sel" data-label="' + tx('Sélection') + '"><input type="checkbox" data-adm-sel="' + esc(a.id) + '" data-adm-focus="sel:' + esc(a.id) + '" aria-label="' + tx('Sélectionner {username}', { username: esc(a.username) }) + '"' + (on ? ' checked' : '') + '></td>' +
@@ -86,7 +109,7 @@ function accountsTable(accounts, sel) {
     '<thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>';
 }
 
-function accountsHTML(S) {
+function accountsHTML(S: UsersState) {
   const q = S.accQuery;
   const sel = S.accSel;
   return sectionHead(tx('Comptes'), tx('Tous les comptes du serveur. Clique une ligne pour ouvrir la fiche ; coche plusieurs comptes pour agir en lot.'),
@@ -101,7 +124,7 @@ function accountsHTML(S) {
 }
 
 /** Télécharge un texte CSV (le BOM est déjà dans `text`) sous le nom donné. */
-function downloadCsv(text, name) {
+function downloadCsv(text: string, name: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
@@ -116,10 +139,10 @@ function downloadCsv(text, name) {
 const localDay = (d = new Date()) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 
 /** Export CSV des comptes du filtre et de la recherche courants (fichier laststream-comptes-AAAA-MM-JJ.csv, BOM UTF-8 pour Excel). */
-async function exportCsv(ctx) {
+async function exportCsv(ctx: UsersCtx) {
   const q = ctx.S.accQuery;
-  let r = null;
-  const ok = await attempt(async () => { r = await api.exportAccounts({ filter: q.filter, q: q.q }); }, toast);
+  let r = null as AccountExport | null;
+  const ok = await attempt(async () => { r = await api.exportAccounts({ filter: q.filter as AccountQuery['filter'], q: q.q }); }, toast);
   if (!ok || !r) return;
   const n = r.accounts.length;
   downloadCsv('﻿' + csvOfAccounts(r.accounts), 'laststream-comptes-' + localDay() + '.csv');
@@ -130,14 +153,14 @@ async function exportCsv(ctx) {
  * Action groupée sur les comptes cochés. `body` : { action, delta | quota } ; `confirm(n)` donne la confirmation si l'action
  * est destructrice. Le résumé (faits / échecs) part en toast ; les comptes en échec restent cochés pour un nouvel essai.
  */
-async function runBulk(ctx, body, confirm) {
+async function runBulk(...[ctx, body, confirm]: [ctx: UsersCtx, body: Omit<BulkBody, 'ids'>, confirm?: (n: number) => ConfirmSpec]) {
   const S = ctx.S;
   const ids = Array.from(S.accSel);
   if (!ids.length || bulkBusy) return;
   if (confirm && !(await confirmDialog(confirm(ids.length)))) return;
   bulkBusy = true;
   ctx.paint();
-  let res = null;
+  let res = null as BulkResult | null;
   const ok = await attempt(async () => { res = await api.bulkAccounts({ ids, ...body }); }, toast);
   bulkBusy = false;
   if (ok && res) {
@@ -157,14 +180,15 @@ async function runBulk(ctx, body, confirm) {
   ctx.paint();
 }
 
-function bindSelection(root, ctx) {
+function bindSelection(root: ParentNode, ctx: UsersCtx) {
   const S = ctx.S;
-  root.querySelectorAll('[data-adm-sel]').forEach((cb) => cb.addEventListener('change', () => {
-    if (cb.checked) S.accSel.add(cb.dataset.admSel);
-    else S.accSel.delete(cb.dataset.admSel);
+  root.querySelectorAll<HTMLInputElement>('[data-adm-sel]').forEach((cb) => cb.addEventListener('change', () => {
+    const id = cb.dataset.admSel as string;
+    if (cb.checked) S.accSel.add(id);
+    else S.accSel.delete(id);
     ctx.paint();
   }));
-  const all = root.querySelector('[data-adm-selall]');
+  const all = root.querySelector<HTMLInputElement>('[data-adm-selall]');
   if (!all) return;
   const rows = accountsOf(S);
   const on = rows.filter((a) => S.accSel.has(a.id)).length;
@@ -175,9 +199,9 @@ function bindSelection(root, ctx) {
   });
 }
 
-function bindBulk(root, ctx) {
+function bindBulk(root: ParentNode, ctx: UsersCtx) {
   const S = ctx.S;
-  root.querySelectorAll('[data-adm-bulk]').forEach((b) => b.addEventListener('click', () => {
+  root.querySelectorAll<HTMLElement>('[data-adm-bulk]').forEach((b) => b.addEventListener('click', () => {
     const action = b.dataset.admBulk;
     if (action === 'quota') { runBulk(ctx, { action: 'quota', delta: Number(b.dataset.delta) }); return; }
     if (action === 'revoke-sessions') {
@@ -188,11 +212,11 @@ function bindBulk(root, ctx) {
       runBulk(ctx, { action }, (n) => ({ title: tx('Suspendre {n}', { n: plural(n, 'compte') }), message: tx('Les comptes sélectionnés ne pourront plus se connecter et leurs sessions seront révoquées immédiatement. Le propriétaire ne peut pas être suspendu.'), confirmLabel: tx('Suspendre'), danger: true }));
     }
   }));
-  const form = root.querySelector('[data-adm-bulk-quota]');
+  const form = root.querySelector<HTMLFormElement>('[data-adm-bulk-quota]');
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const v = Number(form.elements.quota.value);
+      const v = Number((form.elements as FormEls).quota.value);
       if (!Number.isInteger(v) || v < 0 || v > 100) { toast(tx('Le quota va de 0 à 100.')); return; }
       runBulk(ctx, { action: 'quota', quota: v });
     });
@@ -201,24 +225,25 @@ function bindBulk(root, ctx) {
   if (clear) clear.addEventListener('click', () => { S.accSel.clear(); ctx.paint(); });
 }
 
-function bindOpenAccount(root, ctx) {
-  root.querySelectorAll('[data-adm-acc]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); openAccount(ctx, b.dataset.admAcc); }));
+function bindOpenAccount(root: ParentNode, ctx: DrawerCtx) {
+  root.querySelectorAll<HTMLElement>('[data-adm-acc]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); openAccount(ctx, b.dataset.admAcc as string); }));
 }
 
-function bindAccounts(root, ctx) {
+function bindAccounts(root: ParentNode, ctx: UsersCtx) {
   const S = ctx.S;
-  const form = root.querySelector('[data-adm-accsearch]');
+  const form = root.querySelector<HTMLFormElement>('[data-adm-accsearch]');
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      S.accQuery = { ...S.accQuery, q: form.elements.q.value.trim(), status: form.elements.status.value, order: form.elements.order.value };
+      const els = form.elements as FormEls;
+      S.accQuery = { ...S.accQuery, q: els.q.value.trim(), status: els.status.value, order: els.order.value };
       S.accPager.reset();
       S.accSel.clear();
       ctx.refresh(false);
     });
   }
-  root.querySelectorAll('[data-adm-filter]').forEach((b) => b.addEventListener('click', () => {
-    S.accQuery = { ...S.accQuery, filter: b.dataset.admFilter };
+  root.querySelectorAll<HTMLElement>('[data-adm-filter]').forEach((b) => b.addEventListener('click', () => {
+    S.accQuery = { ...S.accQuery, filter: b.dataset.admFilter as string };
     S.accPager.reset();
     S.accSel.clear();
     ctx.paint();
@@ -229,10 +254,10 @@ function bindAccounts(root, ctx) {
   bindSelection(root, ctx);
   bindBulk(root, ctx);
   bindOpenAccount(root, ctx);
-  root.querySelectorAll('tr[data-adm-row]').forEach((tr) => tr.addEventListener('click', (e) => {
+  root.querySelectorAll<HTMLElement>('tr[data-adm-row]').forEach((tr) => tr.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t || t.closest('input, button, a, label')) return;
-    openAccount(ctx, tr.dataset.admRow);
+    openAccount(ctx, tr.dataset.admRow as string);
   }));
   bindPager(root, (which, dir) => {
     if (which !== 'acc') return;
@@ -244,7 +269,7 @@ function bindAccounts(root, ctx) {
 }
 
 // ---------- Invitations et parrainages ----------
-function nodeHTML(n) {
+function nodeHTML(n: ReferralNode): string {
   const kids = n.children || [];
   const n2 = countDescendants(n);
   const head = '<span class="adm-node"><button type="button" class="adm-link" data-adm-acc="' + esc(n.id) + '" data-nav>' + esc(n.username) + '</button>' +
@@ -253,7 +278,7 @@ function nodeHTML(n) {
   return '<li><details open><summary>' + head + '</summary><ul class="adm-tree">' + kids.map(nodeHTML).join('') + '</ul></details></li>';
 }
 
-function invitesCardHTML(S) {
+function invitesCardHTML(S: UsersState) {
   const current = S.invStatus || '';
   const filters = '<div class="adm-chips" role="group" aria-label="' + tx('Statut des liens') + '">' + INVITE_FILTERS.map(([v, l]) =>
     '<button type="button" class="adm-chip" aria-pressed="' + (current === v ? 'true' : 'false') + '" data-adm-invstatus="' + v + '" data-adm-focus="inv:' + (v || 'all') + '">' + esc(l) + '</button>').join('') + '</div>';
@@ -279,7 +304,7 @@ function invitesCardHTML(S) {
   }), { desc: tx('Révoque un lien actif pour qu’il ne serve plus. Les comptes déjà inscrits ne sont pas touchés.') });
 }
 
-function invitesHTML(S) {
+function invitesHTML(S: UsersState) {
   return sectionHead(tx('Invitations et parrainages'), tx('Qui a invité qui, et les liens d’invitation émis par chaque compte.')) +
     loaded(S.ref, (r) => (!r.roots.length ? empty(tx('Aucun compte.')) : admCard(tx('Arbre de parrainage'),
       '<p class="adm-count" role="status">' + tx('{total} compte{v} · profondeur {roots}', { total: fmtInt(r.total), v: (r.total > 1 ? 's' : ''), roots: treeDepth(r.roots) }) + (r.truncated ? ' ' + tx('· arbre tronqué par le serveur') : '') + '</p>' +
@@ -287,24 +312,24 @@ function invitesHTML(S) {
     invitesCardHTML(S);
 }
 
-async function revokeInvite(ctx, id, owner) {
+async function revokeInvite(ctx: UsersCtx, id: string, owner: string | undefined) {
   if (!(await confirmDialog({ title: tx('Révoquer le lien'), message: tx('Ce lien d’invitation de <strong>{v}</strong> ne pourra plus créer de compte. Les comptes déjà inscrits ne sont pas touchés.', { v: esc(owner || tx('ce compte')) }), confirmLabel: tx('Révoquer'), danger: true }))) return;
   if (await attempt(() => api.revokeInvite(id), toast)) toast(tx('Lien révoqué.'));
   ctx.refresh(true);
 }
 
-function bindInvites(root, ctx) {
+function bindInvites(root: ParentNode, ctx: UsersCtx) {
   bindOpenAccount(root, ctx);
-  root.querySelectorAll('[data-adm-invstatus]').forEach((b) => b.addEventListener('click', () => {
-    ctx.S.invStatus = b.dataset.admInvstatus;
+  root.querySelectorAll<HTMLElement>('[data-adm-invstatus]').forEach((b) => b.addEventListener('click', () => {
+    ctx.S.invStatus = b.dataset.admInvstatus as string;
     ctx.paint();
     ctx.refresh(true);
   }));
-  root.querySelectorAll('[data-adm-revoke]').forEach((b) => b.addEventListener('click', () => revokeInvite(ctx, b.dataset.admRevoke, b.dataset.owner)));
+  root.querySelectorAll<HTMLElement>('[data-adm-revoke]').forEach((b) => b.addEventListener('click', () => revokeInvite(ctx, b.dataset.admRevoke as string, b.dataset.owner)));
 }
 
 // ---------- En ligne ----------
-function onlineHTML(S) {
+function onlineHTML(S: UsersState) {
   return sectionHead(tx('En ligne'), tx('Comptes présents en ce moment. Actualisé toutes les 30 secondes quand l’onglet est visible.'),
     '<button type="button" class="btn btn-ghost btn-sm" data-adm-reload>' + tx('Actualiser') + '</button>') +
     loaded(S.online, (r) => {
@@ -322,7 +347,7 @@ function onlineHTML(S) {
 }
 
 /** Actualisation de la liste « En ligne » toutes les 30 s, seulement onglet visible et section toujours affichée. */
-function ensureOnlineTimer(ctx) {
+function ensureOnlineTimer(ctx: UsersCtx) {
   if (onlineTimer) return;
   onlineTimer = setInterval(() => {
     if (!ctx.isCurrent()) { clearInterval(onlineTimer); onlineTimer = 0; return; }
@@ -331,7 +356,7 @@ function ensureOnlineTimer(ctx) {
   }, ONLINE_MS);
 }
 
-function bindOnline(root, ctx) {
+function bindOnline(root: ParentNode, ctx: UsersCtx) {
   bindOpenAccount(root, ctx);
   ensureOnlineTimer(ctx);
 }
@@ -339,17 +364,17 @@ function bindOnline(root, ctx) {
 export const usersSections = [
   {
     id: 'accounts', group: 'users', label: tx('Comptes'), icon: 'users', render: accountsHTML, bind: bindAccounts,
-    load: (ctx, quiet) => ctx.fetch('acc', () => api.listAccounts({ ...ctx.S.accQuery, limit: ACCOUNT_PAGE, cursor: ctx.S.accPager.cursor }), quiet),
+    load: (ctx: UsersCtx, quiet: boolean) => ctx.fetch('acc', () => api.listAccounts({ ...ctx.S.accQuery, limit: ACCOUNT_PAGE, cursor: ctx.S.accPager.cursor } as AccountQuery), quiet),
   },
   {
     id: 'invites', group: 'users', label: tx('Invitations'), icon: 'tree', render: invitesHTML, bind: bindInvites,
-    load: (ctx, quiet) => Promise.all([
+    load: (ctx: UsersCtx, quiet: boolean) => Promise.all([
       ctx.fetch('ref', () => api.getReferrals(), quiet),
-      ctx.fetch('inv', () => api.listInvites({ status: ctx.S.invStatus || undefined }), quiet),
+      ctx.fetch('inv', () => api.listInvites({ status: (ctx.S.invStatus || undefined) as InviteStatus | undefined }), quiet),
     ]),
   },
   {
     id: 'online', group: 'users', label: tx('En ligne'), icon: 'online', render: onlineHTML, bind: bindOnline,
-    load: (ctx, quiet) => ctx.fetch('online', () => api.listOnline(), quiet),
+    load: (ctx: UsersCtx, quiet: boolean) => ctx.fetch('online', () => api.listOnline(), quiet),
   },
 ];

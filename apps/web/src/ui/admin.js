@@ -9,7 +9,7 @@ import { elevationExpiresAt, obtainElevation, setElevationPrompt } from '../data
 import { CursorPager, fmtInt, formatCountdown } from '../data/adminModel';
 import { closeAllLayers, confirmDialog, passwordDialog } from './admin-dialog';
 import { closePalette, defaultActions, installPaletteShortcuts, openPalette } from './admin-palette';
-import { openAccount as openAccountDrawer } from './admin/account-drawer.js';
+import { openAccount as openAccountDrawer } from './admin/account-drawer';
 import { adminErr, attempt } from './admin/common';
 import { badgeShown, elevationBoxHTML, pageHTML, statusHTML } from './admin/shell';
 import { findSection, SECTIONS } from './admin/sections';
