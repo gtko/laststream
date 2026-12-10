@@ -2,7 +2,7 @@
 // l'addon dans une fenêtre, avec collage (ou détection) du lien d'installation. Aucune adresse n'est jamais écrite dans
 // l'interface, les journaux ni les messages : elles contiennent souvent la clé du débrideur ; seuls l'hôte et le nom s'affichent.
 import { modal, modalBody, toast } from './dom.js';
-import { closeModal, openModal } from './modal.js';
+import { closeModal, openModal } from './modal';
 import { esc } from './util';
 import { t } from '../i18n';
 

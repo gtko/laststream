@@ -2153,7 +2153,7 @@
  ],
  "Bande-annonce : {name}": [
   "src/ui/hover.ts",
-  "src/ui/modal.js"
+  "src/ui/modal.ts"
  ],
  "Bande-annonce avec son": [
   "src/ui/hover.ts"
@@ -2163,7 +2163,7 @@
  ],
  "Bande-annonce indisponible": [
   "src/ui/fragments.ts",
-  "src/ui/modal.js"
+  "src/ui/modal.ts"
  ],
  "Bandes-annonces en fond": [
   "src/ui/settings.js"

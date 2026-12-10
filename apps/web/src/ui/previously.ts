@@ -7,7 +7,7 @@ import { buildRecap } from '../data/previously';
 import { lastActivity, markPrevSeen, pauseDays, prevDue, PREV_PAUSE_DAYS } from '../data/prevDue';
 import { IMG } from './constants.js';
 import { detailEl, modal, modalBody } from './dom.js';
-import { closeModal, openModal } from './modal.js';
+import { closeModal, openModal } from './modal';
 import { seasonEpisodes } from './seasons';
 import { esc } from './util';
 import { t as tr, tn } from '../i18n';

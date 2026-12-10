@@ -15,7 +15,7 @@ import { renderContinue, renderHome, startHomeLive, stopHomeLive } from './home.
 import { consumeLayoutDirty } from '../data/homeLayout';
 import { notifyHomeChange } from '../data/homeFilters';
 import { renderLater, renderLibrary } from './library';
-import { closeModal } from './modal.js';
+import { closeModal } from './modal';
 import { closePlayer } from './player.js';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { showCollection, showCollections } from './collections';

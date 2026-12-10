@@ -13,7 +13,7 @@ import { load } from './home.js';
 import { closeHover, hv } from './hover';
 import { ICON } from './icons';
 import { libButton, paintToggle, renderLibraryPage, setLibMode, toggleLaterToast, toggleLibToast } from './library';
-import { closeModal, focusables, openModal, openTrailer, openVideo } from './modal.js';
+import { closeModal, focusables, openModal, openTrailer, openVideo } from './modal';
 import { renderFilmography } from './person';
 import { openPlayer, playerKey } from './player.js';
 import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview';

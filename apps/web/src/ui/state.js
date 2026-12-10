@@ -31,6 +31,7 @@ export const state = {
   dragRow: /** @type {{ r: HTMLElement & { _wt?: unknown }, x: number, sl: number, moved: boolean } | null} */ (null), // rangée en cours de glisser
   reordering: false, // affiche de « Ma liste » soulevée pour être déplacée (pas d'aperçu au survol)
   suppressClick: false,
+  modalFocus: /** @type {HTMLElement | null} */ (null), // élément qui a ouvert la fenêtre (focus rendu à la fermeture)
 };
 
 /** Autres modules (suivis, notes…) ajoutent leurs entrées au menu contextuel : (cible) => [{ id, label, icon, run }]. Dans state.js (feuille) pour rester utilisable pendant le chargement des modules. */
