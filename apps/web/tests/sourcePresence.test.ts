@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { addonsKnown, configSig, countEnabledAddons, decideMode } from '../src/mediaServers/presence';
 import { ownedHomeFilter, ownedKeysOf } from '../src/mediaServers/owned';
 
@@ -45,5 +45,34 @@ describe('titres possédés', () => {
     const f = ownedHomeFilter('owned', true, set)!;
     expect(f('movie:550')).toBe(true);
     expect(f('movie:551')).toBe(false);
+  });
+});
+
+describe('lecture selon les sources (appareil)', () => {
+  it('sans config ni serveur : rien n’est lisible ; option d’accueil mémorisée', async () => {
+    const { setMediaStorage } = await import('../src/mediaServers/store');
+    const owned = await import('../src/mediaServers/owned');
+    setMediaStorage(localStorage);
+    localStorage.clear();
+    expect(owned.canPlayTitle('movie:550')).toBe(false);
+    owned.setOwnedOnly(false);
+    expect(owned.getOwnedOnly()).toBe(false);
+    owned.setOwnedOnly(true);
+    expect(owned.getOwnedOnly()).toBe(true);
+    setMediaStorage(undefined);
+  });
+
+  it('serveur seul : lisible seulement si le titre est dans son index', async () => {
+    const { addServer, saveIndex, setMediaStorage } = await import('../src/mediaServers/store');
+    const owned = await import('../src/mediaServers/owned');
+    setMediaStorage(localStorage);
+    localStorage.clear();
+    addServer({ id: 'ms-1', kind: 'plex', name: 'Plex', url: 'https://plex.local', token: 't', enabled: true, addedAt: 1 });
+    await saveIndex({ serverId: 'ms-1', at: 1, titles: [{ type: 'movie', tmdb: 550, imdb: 'tt0137523', title: 'Fight Club', key: '1' }] });
+    await vi.waitFor(() => expect(owned.ownsTitle('movie:550')).toBe(true));
+    expect(owned.canPlayTitle('movie:550')).toBe(true);
+    expect(owned.canPlayTitle('movie:551')).toBe(false);
+    expect(owned.ownsTitle('movie:9', 'tt0137523')).toBe(true);
+    setMediaStorage(undefined);
   });
 });
