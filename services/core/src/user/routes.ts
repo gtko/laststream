@@ -44,6 +44,7 @@ import { registerSyncRoutes } from '../sync/routes.js';
 import { registerPickRoutes } from '../pick/routes.js';
 import { registerPushRoutes } from './push/routes.js';
 import { registerRecoRoutes } from './reco/routes.js';
+import { registerOnboardingRoutes, trackOnboarding } from './onboarding/routes.js';
 import { scrobbleProgress } from '../sync/scrobble.js';
 import { syncProvider } from '../sync/run.js';
 import type { UserBackend, UserRepo } from './repo.js';
@@ -258,6 +259,7 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
     }
     // Lien d'inscription payé (abonnement pris avant le compte) : l'abonnement Stripe est rattaché au nouveau compte.
     if (body.invite !== undefined) await linkPaidSignup(deps, users, result.account.id);
+    trackOnboarding(c, deps, result.account.id, 'compte_cree', { invitation: body.invite !== undefined });
     return sendJson(c, { account: result.account }, 201);
   });
 
@@ -289,6 +291,7 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
         const state = await maintenance.current();
         if (state.enabled) return maintenanceResponse(c, state);
       }
+      trackOnboarding(c, deps, record.id, 'connecte', { role: 'titulaire' });
       return issueSession(c, users, record.id);
     }
     // Pas de compte à ce nom : identifiant d'invité du foyer (session verrouillée sur son profil). Même coût de calcul
@@ -305,6 +308,7 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
       const state = await maintenance.current();
       if (state.enabled) return maintenanceResponse(c, state);
     }
+    trackOnboarding(c, deps, invited.accountId, 'connecte', { role: 'membre' });
     return issueSession(c, users, invited.accountId, invited.profileId);
   });
 
@@ -471,6 +475,8 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
     await db().insertProfile(account.id, profileId, fields, nowIso());
     const created = await db().findProfile(account.id, profileId);
     if (created === undefined) throw new Error('profil introuvable après création');
+    const count = (await db().listProfiles(account.id)).length;
+    trackOnboarding(c, deps, account.id, count > 1 ? 'membre_ajoute' : 'profil_cree', { profils: count, enfant: isKid });
     return sendJson(c, publicProfile(created), 201);
   });
 
@@ -965,7 +971,7 @@ export function registerUserRoutes(app: App, deps: AppDeps, backend: UserBackend
     registerSocialRoutes, registerSocialV2Routes, registerSocialV2ProfileRoutes, registerSocialV2MessageRoutes,
     registerSocialV2NoteRoutes, registerSocialV3Routes, registerSocialV2ActivityRoutes, registerSocialEveningRoutes,
     registerForumRoutes, registerDebridLinkRoutes, registerSyncRoutes, registerPickRoutes, registerPushRoutes, registerRecoRoutes,
-    registerHouseholdRoutes, registerBillingUserRoutes, registerBetaKeyRoutes,
+    registerHouseholdRoutes, registerBillingUserRoutes, registerBetaKeyRoutes, registerOnboardingRoutes,
   ];
   for (const register of features) register(router, deps, backend);
 

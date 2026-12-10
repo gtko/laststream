@@ -103,8 +103,10 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
 /**
  * Branche le réseau factice sur un contexte Playwright. `base` : origine de l'app servie (build de production).
  * `breakCss` : expression des feuilles de l'app à refuser (autotest). Renvoie l'ensemble des hôtes coupés (rapport).
+ * `serverLt` : l'app est servie par un vrai serveur Laststream (vidéos des premiers pas) ; seul son catalogue (/lt/) est
+ * factice. `extra(route, url)` : réponses propres à l'appelant (vrai si la requête est traitée).
  */
-export async function installNetwork(context, { base, clip, breakCss = null }) {
+export async function installNetwork(context, { base, clip, breakCss = null, serverLt = false, extra = null }) {
   const blocked = new Set();
   const clipBytes = clip ? readFileSync(clip) : null;
   await context.route('**/*', (route) => {
@@ -113,7 +115,8 @@ export async function installNetwork(context, { base, clip, breakCss = null }) {
     if (url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
     // Autotest du détecteur : feuille de l'app volontairement absente (panne vue en production le 2026-12-08).
     if (url.origin === base && breakCss && breakCss.test(url.pathname)) return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
-    if (url.origin === base) return route.continue();
+    if (extra && extra(route, url)) return undefined;
+    if (url.origin === base && !(serverLt && /\/lt\/|^\/flags$|^\/demo\//.test(url.pathname))) return route.continue();
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     if (url.hostname === FONT_CSS_HOST) return route.fulfill({ status: 200, contentType: 'text/css', headers: CORS, body: FONT_CSS });
     if (url.hostname === FONT_FILE_HOST) {

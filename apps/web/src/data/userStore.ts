@@ -56,6 +56,8 @@ export interface Profile {
   isAdminProfile?: boolean;
   /** Profil principal du compte : seul à gérer sources, extensions et clés (absent : serveur ancien, tout est permis). */
   isMainProfile?: boolean;
+  /** Date de création (ISO) ; absente en mode local. */
+  createdAt?: string;
 }
 
 export interface UserStore {

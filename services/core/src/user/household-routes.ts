@@ -4,6 +4,7 @@ import type { AppDeps } from '../deps.js';
 import { createRateLimiter } from '../rate-limit.js';
 import { generateSessionToken, hashSecret, hashSessionToken } from './crypto.js';
 import { isAllowedImageUrl } from './image-hosts.js';
+import { trackOnboarding } from './onboarding/routes.js';
 import {
   generateHouseholdId,
   generateHouseholdToken,
@@ -179,6 +180,7 @@ export function registerHouseholdRoutes(router: App, deps: AppDeps, backend: Use
       if (result.reason === 'account_suspended') throw new UserApiError(403, 'account_suspended');
       throw new UserApiError(410, result.reason);
     }
+    trackOnboarding(c, deps, result.accountId, 'membre_rejoint');
     return sendJson(c, { token, expiresAt, profileId: result.profileId }, 201);
   });
 }
