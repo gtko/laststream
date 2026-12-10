@@ -5,7 +5,7 @@
 import { getBase, getConfig, PUBLIC_BASE, saveSettings } from '../data/config';
 import { PUBLIC_PROBE_MS, prepareServer, probeHealth } from '../data/serverMode';
 import { testServer } from '../data/serverTest';
-import { brand } from './fragments.js';
+import { brand } from './fragments';
 import { esc } from './util';
 import { t } from '../i18n';
 

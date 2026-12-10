@@ -13,7 +13,7 @@ import { detailEl } from './dom.js';
 import { ficheHeroShell, ficheSkeleton, teardownFiche } from './fiche.js';
 import { STATUS_FR } from './ficheModel';
 import { followBtn } from './follows';
-import { svcError, topBar } from './fragments.js';
+import { svcError, topBar } from './fragments';
 import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
 import { openPlayer } from './player.js';

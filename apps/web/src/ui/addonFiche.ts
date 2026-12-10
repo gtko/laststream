@@ -12,7 +12,7 @@ import { openSourcePicker } from '../sources/picker';
 import { addonPreviewKey, addonTypeLabel, previewOf } from './addonRows';
 import { addonSlug } from './addonRoutes';
 import { ficheHash } from './ficheRoute';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { ICON } from './icons';
 import { esc } from './util';
 import { t } from '../i18n';

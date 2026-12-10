@@ -20,7 +20,7 @@ import { isTvDevice } from './device';
 import { detailEl, toast } from './dom.js';
 import { focusStorageSettings } from './settings-downloads';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { state } from './state.js';
 import { esc } from './util';
 import { intlLocale, t as tr } from '../i18n';

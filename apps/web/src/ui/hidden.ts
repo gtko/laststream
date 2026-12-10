@@ -13,7 +13,7 @@ import { IMG } from './constants.js';
 import { register, toItem } from './catalog';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { SET_ICON } from './settings-ui';
 import { state } from './state.js';
 import { esc } from './util';

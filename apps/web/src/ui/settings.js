@@ -38,7 +38,7 @@ import { detailEl, toast, toastError } from './dom.js';
 import { ambientOn } from './constants.js';
 import { esc } from './util';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { applyDownloadToggle, downloadsStorageCard } from './settings-downloads';
 import { state } from './state.js';
 import { t as tr, availableLocales, getLocaleSetting, setLocaleSetting } from '../i18n';

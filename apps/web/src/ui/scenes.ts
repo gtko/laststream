@@ -14,7 +14,7 @@ import { register, toItem } from './catalog';
 import { IMG } from './constants.js';
 import { detailEl as detailNode, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { ICON } from './icons';
 import { laterButtonHTML } from './library';
 import { ytSrc } from './preview';

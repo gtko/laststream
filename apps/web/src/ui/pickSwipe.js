@@ -8,7 +8,7 @@ import { getDetail } from './catalog';
 import { GENRE_FR, IMG, REDUCE, STILL } from './constants.js';
 import { detailEl, toastError } from './dom.js';
 import { ficheHash } from './ficheRoute';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { ICON } from './icons';
 import { avatarAttrs } from './avatar-art';
 import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound } from './preview';

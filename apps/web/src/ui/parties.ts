@@ -10,7 +10,7 @@ import { openLogin } from './auth-ui.js';
 import { IMG } from './constants.js';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { ICON } from './icons';
 import { sortedFriends } from './partyfriends';
 import { agoText, clock, episodeCode, livePos, shortName, watchLine } from './socialFmt';

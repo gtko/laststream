@@ -15,7 +15,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   ({ headerA } = await import('../src/ui/home.js'));
-  ({ headerKids } = await import('../src/ui/kids.js'));
+  ({ headerKids } = await import('../src/ui/kids'));
   ({ syncTopbar, mainNavHTML } = await import('../src/ui/topnav'));
 });
 

@@ -19,27 +19,29 @@ const FOCUS_MS = 350;
 /** Au plus tant de fiches préchargées par minute : une rangée parcourue à la télécommande ne vide pas le quota TMDB. */
 const MAX_PER_MIN = 24;
 
-const warmed = new Set();
+const warmed = new Set<string>();
+const root = detailEl as HTMLElement;
 let budget = { at: 0, n: 0 };
 let timer = 0;
-let armedFor = null;
+let armedFor: string | null = null;
 
 const saveData = () => {
-  const c = /** @type {any} */ (navigator).connection;
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   return !!(c && (c.saveData || /2g/.test(c.effectiveType || '')));
 };
 
 /** Clé du titre visé par un élément : tuile, bouton « Plus d'infos », affiche d'une rangée. */
-function keyOf(target) {
+function keyOf(target: EventTarget | null) {
   if (!(target instanceof Element)) return '';
   const el = target.closest('[data-tile], [data-open], [data-info]');
   if (!el || el.closest('.ctxmenu')) return '';
-  const k = /** @type {HTMLElement} */ (el).dataset.tile || /** @type {HTMLElement} */ (el).dataset.open || /** @type {HTMLElement} */ (el).dataset.info || '';
+  const ds = (el as HTMLElement).dataset;
+  const k = ds.tile || ds.open || ds.info || '';
   return /^(movie|tv):/.test(k) ? k : '';
 }
 
 /** Précharge la fiche d'un titre (une fois par session et par titre). */
-function warmTitle(key) {
+function warmTitle(key: string) {
   if (!key || warmed.has(key) || saveData()) return;
   const it = state.byKey.get(key);
   if (!it) return;
@@ -59,7 +61,7 @@ function warmTitle(key) {
 }
 
 /* Pages chargées à la demande : mêmes modules que router.js (Vite partage le morceau, rien n'est téléchargé deux fois). */
-const ROUTES = [
+const ROUTES: [RegExp, () => Promise<unknown>][] = [
   [/^#\/settings$/, () => import('./settings.js')],
   [/^#\/search$/, () => import('./search.js')],
   [/^#\/discover$/, () => import('./discover')],
@@ -70,10 +72,10 @@ const ROUTES = [
   [/^#\/(films|series|documentaires)$/, () => import('./hubs')],
   [/^#\/person\//, () => import('./person')],
 ];
-const warmedRoutes = new Set();
+const warmedRoutes = new Set<string>();
 
 /** Télécharge le module de la page visée par un lien (#/…), une fois. */
-function warmRoute(hash) {
+function warmRoute(hash: string) {
   if (!hash || warmedRoutes.has(hash) || saveData()) return;
   const hit = ROUTES.find(([re]) => re.test(hash));
   if (!hit) return;
@@ -81,12 +83,12 @@ function warmRoute(hash) {
   hit[1]().catch(() => { warmedRoutes.delete(hash); });
 }
 
-const hashOf = (target) => {
+const hashOf = (target: EventTarget | null) => {
   const a = target instanceof Element ? target.closest('a[href^="#/"]') : null;
   return a ? a.getAttribute('href') || '' : '';
 };
 
-function arm(target, ms) {
+function arm(target: EventTarget | null, ms: number) {
   const key = keyOf(target);
   const hash = key ? '' : hashOf(target);
   const id = key || hash;
@@ -117,7 +119,7 @@ document.addEventListener('focusin', (e) => arm(e.target, FOCUS_MS));
 /* Fiche complète : son fond en pleine résolution remplace celui du squelette (déjà en cache, préchargé ci-dessus). Tant
    qu'il n'est pas arrivé, l'image du squelette reste en fond du conteneur : jamais de fond vide entre les deux. */
 function keepSkeletonArt() {
-  const bg = /** @type {HTMLElement | null} */ (detailEl.querySelector('.fiche[data-key] .f-bg:not([data-fb-art])'));
+  const bg = root.querySelector<HTMLElement>('.fiche[data-key] .f-bg:not([data-fb-art])');
   if (!bg) return;
   bg.dataset.fbArt = '1';
   const img = bg.querySelector('img');
@@ -125,4 +127,4 @@ function keepSkeletonArt() {
   if (!img || (img.complete && img.naturalWidth > 0) || !it || !it.backdrop || img.src === it.backdrop) return;
   bg.style.background = '#0c0b11 url("' + it.backdrop.replace(/"/g, '%22') + '") center 20% / cover no-repeat';
 }
-if (typeof MutationObserver === 'function' && detailEl) new MutationObserver(keepSkeletonArt).observe(detailEl, { childList: true });
+if (typeof MutationObserver === 'function' && detailEl) new MutationObserver(keepSkeletonArt).observe(root, { childList: true });

@@ -2,7 +2,7 @@
 import { keepVisible } from '../data/homeFilters';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles';
 import { t } from '../i18n';

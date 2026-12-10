@@ -14,7 +14,7 @@ import { bestDaypart, bestMonth, bestWeekday, clockLabel, computeRetro, personaT
 import { IMG } from './constants.js';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { state } from './state.js';
 import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';

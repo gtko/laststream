@@ -6,7 +6,7 @@ import { browseChannels, followChannel, getChannels, getLaterVideos, loadAvatars
 import { upcomingGridHTML, upcomingRowHTML, withoutUpcoming } from './upcoming';
 import { intlLocale, t as tr } from '../../i18n';
 import { detailEl } from '../dom.js';
-import { topBar } from '../fragments.js';
+import { topBar } from '../fragments';
 import { streamingTabsHTML } from '../hubTabs';
 import { ICON } from '../icons';
 import { MoreVideos, VideoPager } from './moreVideos';

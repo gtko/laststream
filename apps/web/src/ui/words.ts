@@ -6,7 +6,7 @@ import '../styles/words.css';
 import { CLIP_RATE, deleteCard, dueCards, listCards, putCard, schedule } from '../karaoke/notebook';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { state } from './state.js';
 import { esc } from './util';
 import { t, tn } from '../i18n';

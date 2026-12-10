@@ -12,7 +12,7 @@ import { isRetroSeason, recapMonthFor, retroYearFor } from '../data/retro';
 import { computeStats, DAYPARTS, DETAIL_LIMIT, isFreshMeta, metaFromTmdb, pickDetailTargets, readMetaCache, WEEKDAYS, writeMetaCache } from '../data/stats';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { columnsSvg, rowsSvg } from './statsCharts';
 import { state } from './state.js';
 import { esc, fmtMin } from './util';

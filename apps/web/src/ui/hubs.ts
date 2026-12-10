@@ -5,7 +5,7 @@ import { canAdmin, isServerMode } from '../data/auth';
 import { HUBS, type HubId } from '../data/rows';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { brand } from './fragments.js';
+import { brand } from './fragments';
 import { tabbar } from './home.js';
 import { loadHubRows } from './registry.js';
 import { socialAvailable } from './socialButton';

@@ -14,7 +14,7 @@ import { register, toItem } from './catalog';
 import { IMG } from './constants.js';
 import { detailEl, modal, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { brand } from './fragments.js';
+import { brand } from './fragments';
 import { tabbar } from './home.js';
 import { ICON } from './icons';
 import { state } from './state.js';

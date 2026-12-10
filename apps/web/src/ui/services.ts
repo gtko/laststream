@@ -6,7 +6,7 @@ import { register, toItem } from './catalog';
 import { IMG } from './constants.js';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { row, svcError, topBar } from './fragments.js';
+import { row, svcError, topBar } from './fragments';
 import { state } from './state.js';
 import { observeTiles, posterCard, tileCard } from './tiles';
 import { esc } from './util';

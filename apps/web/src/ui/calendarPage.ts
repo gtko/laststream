@@ -8,7 +8,7 @@ import { userStore } from '../data/userStore';
 import { todayStr } from './dates';
 import { detailEl } from './dom.js';
 import { getRemind, teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { ICON } from './icons';
 import { state } from './state.js';
 import { esc } from './util';

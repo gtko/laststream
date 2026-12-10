@@ -5,7 +5,7 @@ import * as store from '../data/socialStore';
 import { isKidProfile, isServerMode } from '../data/auth';
 import { detailEl, toast, toastError } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { state } from './state.js';
 import { avatarEl, h, posterSrc } from './socialConvDom';
 import { openDialog } from './socialConvDialog';

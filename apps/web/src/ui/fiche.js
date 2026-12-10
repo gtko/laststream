@@ -14,7 +14,7 @@ import { detailEl } from './dom.js';
 import { fetchFull } from './ficheModel';
 import { inProgressRef } from './epFocus';
 import { fillCollection, fillNext, fillRatings, loadSeason } from './ficheSections';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { ficheQuietSetup, ficheQuietStop } from './ficheQuiet';
 import { heroVideoSetup, heroVideoStop } from './heroVideo';
 import { ICON } from './icons';

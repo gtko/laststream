@@ -83,7 +83,7 @@ describe('page', () => {
   });
 
   it('un appui sur l’entrée « Films » précharge la page et le routeur l’ouvre', async () => {
-    await import('../src/ui/prefetch.js');
+    await import('../src/ui/prefetch');
     const link = document.createElement('a');
     link.href = '#/films';
     document.body.appendChild(link);

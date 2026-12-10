@@ -12,7 +12,7 @@ import { intlLocale, t as tr } from '../i18n';
 import { IMG } from './constants.js';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { svcError, topBar } from './fragments.js';
+import { svcError, topBar } from './fragments';
 import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
 import { fetchProviders, type Providers } from './providers';

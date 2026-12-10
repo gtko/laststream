@@ -6,7 +6,7 @@ import { getRegion } from '../data/prefs';
 import { detailOf, getDetail } from './catalog';
 import { IMG, REDUCE } from './constants.js';
 import { modal } from './dom.js';
-import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments.js';
+import { heroEmpty, infoBtn, titleEl, trailerBtn } from './fragments';
 import { ICON } from './icons';
 import { cancelDwell, setupPreviews, stopPreview } from './preview';
 import { metaHTML, ratingList, summaryChip } from './ratings';

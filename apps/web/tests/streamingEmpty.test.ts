@@ -16,7 +16,7 @@ vi.mock('../src/ui/dom.js', () => {
   h.detail = el;
   return { detailEl: el, toast: vi.fn() };
 });
-vi.mock('../src/ui/fragments.js', () => ({ topBar: (_b: boolean, tabs: string) => '<header>' + tabs + '</header>' }));
+vi.mock('../src/ui/fragments', () => ({ topBar: (_b: boolean, tabs: string) => '<header>' + tabs + '</header>' }));
 vi.mock('../src/data/flags', () => ({ channelsOn: () => true }));
 vi.mock('../src/data/auth', () => ({ isKidProfile: () => false, isServerMode: () => false, auth: { profile: { id: 'p' } } }));
 vi.mock('../src/ui/channels/cards', () => ({

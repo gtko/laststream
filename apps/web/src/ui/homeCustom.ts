@@ -7,7 +7,7 @@ import { keepVisible } from '../data/homeFilters';
 import { channelsOn } from '../data/flags';
 import { filterAvailable } from './avail';
 import { register, toItem } from './catalog';
-import { row, section } from './fragments.js';
+import { row, section } from './fragments';
 import { mountRowMenus } from './homeRowMenu';
 import { socialAvailable } from './socialButton';
 import { observeTiles, posterCard } from './tiles';

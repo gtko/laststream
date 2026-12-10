@@ -12,7 +12,7 @@ import { userStore } from '../data/userStore';
 import { register, toItem } from './catalog';
 import { detailEl, toast } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { stopInfinite } from './infinite';
 import { directPlayRequest } from './playRequest';
 import { openShareDialog } from './socialHooks.js';

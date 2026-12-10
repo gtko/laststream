@@ -12,7 +12,7 @@ import { register, toItem } from './catalog';
 import { REDUCE, STILL } from './constants.js';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { svcError, topBar } from './fragments.js';
+import { svcError, topBar } from './fragments';
 import { infiniteList } from './infinite';
 import { state } from './state.js';
 import { observeTiles, posterCard } from './tiles';

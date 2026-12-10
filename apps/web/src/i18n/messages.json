@@ -464,7 +464,7 @@
   "src/remote/phoneView.ts",
   "src/ui/constants.js",
   "src/ui/home.js",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/parties.ts",
   "src/ui/settings-ui.ts"
  ],
@@ -610,7 +610,7 @@
   "src/ui/admin/shell.ts"
  ],
  "Activer le son": [
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/player.js",
   "src/ui/preview.ts",
   "src/ui/scenes.ts"
@@ -1507,7 +1507,7 @@
   "src/ui/admin/users.ts"
  ],
  "Aucun contenu pour le moment.": [
-  "src/ui/fragments.js"
+  "src/ui/fragments.ts"
  ],
  "Aucun crédit dans ce filtre.": [
   "src/ui/person.ts"
@@ -2148,7 +2148,7 @@
   "src/remote/phoneView.ts",
   "src/ui/ctxmenu.js",
   "src/ui/ficheModel.ts",
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/pickSwipe.js"
  ],
  "Bande-annonce : {name}": [
@@ -2162,7 +2162,7 @@
   "src/ui/heroVideo.ts"
  ],
  "Bande-annonce indisponible": [
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/modal.js"
  ],
  "Bandes-annonces en fond": [
@@ -2956,7 +2956,7 @@
   "src/ui/partyfriends.ts"
  ],
  "Cette rangée n’a pas pu être chargée.": [
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/services.ts"
  ],
  "Cette section n’est pas disponible.": [
@@ -4819,7 +4819,7 @@
  "Dessins animés": [
   "src/data/kid.ts",
   "src/data/rows.ts",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/settings-langrules.ts"
  ],
  "Deutsch": [
@@ -6375,7 +6375,7 @@
   "src/ui/hidden.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
   "src/ui/person.ts",
@@ -7901,7 +7901,7 @@
   "src/ui/socialSidebar.js"
  ],
  "La mise en avant n’a pas pu être chargée.": [
-  "src/ui/fragments.js"
+  "src/ui/fragments.ts"
  ],
  "La mise à jour des chaînes va être relancée maintenant, en dehors de son horaire habituel.": [
   "src/ui/admin-palette.ts",
@@ -8158,7 +8158,7 @@
   "src/ui/server-setup.ts"
  ],
  "Laststream, accueil": [
-  "src/ui/fragments.js"
+  "src/ui/fragments.ts"
  ],
  "Latence moy.": [
   "src/ui/admin/platform.ts"
@@ -9886,7 +9886,7 @@
   "src/ui/channels/page.js"
  ],
  "Mes favoris": [
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/library.ts",
   "src/ui/libraryPage.ts",
   "src/ui/search.js",
@@ -11170,7 +11170,7 @@
   "src/player/clipView.ts",
   "src/player/ui.ts",
   "src/ui/ctxmenu.js",
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/shareDialog.js"
  ],
  "Partager avec mes amis": [
@@ -11711,7 +11711,7 @@
  "Plus d’infos": [
   "src/player/ui.ts",
   "src/ui/ctxmenu.js",
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/hover.ts",
   "src/ui/scenes.ts",
   "src/ui/search.js"
@@ -11848,7 +11848,7 @@
   "src/ui/hubTabs.ts"
  ],
  "Pour toi, {name}": [
-  "src/ui/kids.js"
+  "src/ui/kids.ts"
  ],
  "Pour tous les âges": [
   "src/data/pick.ts"
@@ -11893,7 +11893,7 @@
   "src/ui/ensemble.ts",
   "src/ui/home.js",
   "src/ui/hubs.ts",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/search.js"
  ],
  "Priorité {pos}": [
@@ -13154,7 +13154,7 @@
   "src/ui/avatar-studio.js",
   "src/ui/fiche.js",
   "src/ui/foyer-join.ts",
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/homeCreate.ts",
   "src/ui/migration.js",
   "src/ui/pickSwipe.js",
@@ -13178,7 +13178,7 @@
  ],
  "Retour à l’accueil": [
   "src/ui/addonFiche.ts",
-  "src/ui/fragments.js",
+  "src/ui/fragments.ts",
   "src/ui/retro.js",
   "src/ui/router.js",
   "src/ui/stats.ts",
@@ -14023,7 +14023,7 @@
   "src/ui/parties.ts"
  ],
  "Salut {name} !": [
-  "src/ui/kids.js"
+  "src/ui/kids.ts"
  ],
  "Sam": [
   "src/data/demo.ts",
@@ -15221,7 +15221,7 @@
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts",
   "src/ui/homeEditorial.ts",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/libraryPage.ts",
   "src/ui/parties.ts",
   "src/ui/person.ts",
@@ -15292,7 +15292,7 @@
  ],
  "TV jeunesse": [
   "src/data/kid.ts",
-  "src/ui/kids.js",
+  "src/ui/kids.ts",
   "src/ui/search.js"
  ],
  "TV · Laststream": [
@@ -17599,7 +17599,7 @@
  ],
  "catalogue indisponible": [
   "src/ui/home.js",
-  "src/ui/kids.js"
+  "src/ui/kids.ts"
  ],
  "catalogues ajoutés": [
   "src/data/migration/addons.ts"

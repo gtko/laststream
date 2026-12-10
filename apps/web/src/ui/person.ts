@@ -10,7 +10,7 @@ import { IMG } from './constants.js';
 import { todayStr } from './dates';
 import { detailEl } from './dom.js';
 import { teardownFiche } from './fiche.js';
-import { row, section, svcError, topBar } from './fragments.js';
+import { row, section, svcError, topBar } from './fragments';
 import { applyRestore } from './router.js';
 import { state } from './state.js';
 import { observeTiles, tileCard } from './tiles';

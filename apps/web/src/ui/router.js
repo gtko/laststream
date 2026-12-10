@@ -9,7 +9,7 @@ import { app, detailEl, toastError } from './dom.js';
 import { showFiche, teardownFiche } from './fiche.js';
 import { ensembleTabOf } from './ensembleTabs';
 import { ficheHash, parseFicheHash } from './ficheRoute';
-import { topBar } from './fragments.js';
+import { topBar } from './fragments';
 import { closeHover } from './hover';
 import { renderContinue, renderHome, startHomeLive, stopHomeLive } from './home.js';
 import { consumeLayoutDirty } from '../data/homeLayout';
