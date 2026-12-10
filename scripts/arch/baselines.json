@@ -459,7 +459,7 @@
     "apps/web/src/ui/model-combobox.ts": 2,
     "apps/web/src/ui/parties.ts": 2,
     "apps/web/src/ui/partyCreate.ts": 2,
-    "apps/web/src/ui/partyjoin.js": 2,
+    "apps/web/src/ui/partyjoin.ts": 2,
     "apps/web/src/ui/partylobby.js": 7,
     "apps/web/src/ui/partypanel.js": 6,
     "apps/web/src/ui/person.js": 2,
@@ -619,7 +619,7 @@
     "apps/web/src/player/sessionTracks.ts",
     "apps/web/src/remote/phone.ts",
     "apps/web/src/remote/screen.ts",
-    "apps/web/src/ui/partyjoin.js"
+    "apps/web/src/ui/partyjoin.ts"
   ],
   "mutation-score-floors": {
     "services/core/src/engine/audio.ts": 78.2,
@@ -687,7 +687,6 @@
     "apps/web/src/ui/migration.js": 118,
     "apps/web/src/ui/modal.js": 30,
     "apps/web/src/ui/motion.js": 34,
-    "apps/web/src/ui/partyjoin.js": 86,
     "apps/web/src/ui/partylaunch.ts": 1,
     "apps/web/src/ui/partylobby.js": 171,
     "apps/web/src/ui/partypanel.js": 144,
@@ -1062,7 +1061,6 @@
     "apps/web/src/ui/migration.js",
     "apps/web/src/ui/modal.js",
     "apps/web/src/ui/motion.js",
-    "apps/web/src/ui/partyjoin.js",
     "apps/web/src/ui/partylobby.js",
     "apps/web/src/ui/partypanel.js",
     "apps/web/src/ui/person.js",

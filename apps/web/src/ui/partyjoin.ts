@@ -7,9 +7,12 @@ import { enterPartyAsGuest } from '../data/socialApi';
 import { UserApiError } from '../data/userApi';
 import { socketUrl } from '../party/bridge';
 import { GUEST_AVATARS, guestAvatarToSend, initialGuestAvatar, saveGuestAvatar } from '../party/guestAvatar';
-import { createBufferReporter, isUnderrun } from '../party/guestbuffer';
+import { type BufferReporter, createBufferReporter, isUnderrun } from '../party/guestbuffer';
+import type { PartyWait, SocketLike } from '../party/client';
 import { cleanPseudo, clearGuestSession, entryErrorText, guestWsPath, hashWithoutToken, loadGuestSession, saveGuestSession, waitingHostText } from '../party/join';
-import { GuestRelaySession } from '../relay/session';
+import { GuestRelaySession, type GuestRelayView } from '../relay/session';
+import type { GuestPlayer } from '../relay/player/player';
+import type { PlayerCallbacks } from '../relay/player/types';
 import { avatarAttrs } from './avatar-art';
 import { detailEl } from './dom.js';
 import { createGuestChat } from './guestchat';
@@ -25,7 +28,7 @@ const STAGE = new Set(['joining', 'waiting-host', 'connecting-host', 'loading', 
 /** Phases qui méritent un ton d'alerte sous le formulaire. */
 const WARN = new Set(['unsupported', 'host-lost', 'refused', 'ended']);
 /** Bandeau central pendant l'attente (la phase « prête » n'en a pas). */
-const WAIT_TEXT = {
+const WAIT_TEXT: Record<string, string> = {
   joining: tr('Connexion au salon…'),
   'waiting-host': tr('En attente de l’hôte…'),
   'connecting-host': tr('Connexion à l’hôte…'),
@@ -36,32 +39,32 @@ const READY_TEXT = tr('Lecture partagée prête : pause, reprise et sauts valent
 /** Durée d'affichage d'un message d'état en salon (toast), en ms. Une alerte (WARN) reste affichée. */
 const TOAST_MS = 4000;
 
-let session = null;
-let timer = null;
+let session: GuestRelaySession | null = null;
+let timer: ReturnType<typeof setInterval> | null = null;
 /** Minuterie qui masque le message d'état (toast) du salon. */
-let statusTimer = null;
-let audioCtx = null;
+let statusTimer: ReturnType<typeof setTimeout> | undefined;
+let audioCtx: AudioContext | null = null;
 /** Vrai pendant le chargement du lecteur (évite un second envoi du formulaire). */
 let joining = false;
 /** Salon dont la séance d'invité est en cours (effacée quand la session se termine : exclusion, salon fini, refus). */
 let currentRoom = '';
 /** Dernière vue de la session (position courante, pour les sauts absolus demandés par les commandes). */
-let lastView = null;
+let lastView: GuestRelayView | null = null;
 /** Commandes du cadre vidéo de la page affichée (créées par showPartyJoin, détruites au changement de page). */
-let controls = null;
+let controls: ReturnType<typeof createGuestControls> | null = null;
 /** Sous-titres et chat du cadre (créés avec les commandes) ; abonnement aux pistes de l'hôte de la session en cours. */
-let subs = null;
-let chat = null;
-let subsOff = null;
+let subs: ReturnType<typeof createGuestSubs> | null = null;
+let chat: ReturnType<typeof createGuestChat> | null = null;
+let subsOff: (() => void) | null = null;
 /** Attente de tampon du salon (`PartyWait`, ou null), rapport de tampon du lecteur en cours et ce lecteur (statistiques, volume). */
-let roomWait = null;
-let bufferReporter = null;
-let livePlayer = null;
+let roomWait: PartyWait | null = null;
+let bufferReporter: BufferReporter | null = null;
+let livePlayer: GuestPlayer | null = null;
 
 /** Geste utilisateur (clic « Rejoindre ») : l'AudioContext démarre ici, le lecteur peut ensuite jouer le son. */
 function unlockAudio() {
   try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const Ctx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return;
     audioCtx = new Ctx();
     void audioCtx.resume().catch(() => undefined);
@@ -79,7 +82,7 @@ function stopSession() {
   if (timer !== null) clearInterval(timer);
   timer = null;
   clearTimeout(statusTimer);
-  statusTimer = null;
+  statusTimer = undefined;
   subsOff?.();
   subsOff = null;
   subs?.setTracks([]);
@@ -119,19 +122,19 @@ function dropTokenFromUrl() {
 }
 
 /** Diagnostic des tests de bout en bout (lecture seule, nombres seulement) : actif seulement si `localStorage['ls.debug']` vaut 1. */
-function exposeStats(s) {
+function exposeStats(s: GuestRelaySession) {
   let on = false;
   try {
     on = globalThis.localStorage?.getItem('ls.debug') === '1';
   } catch {
     on = false;
   }
-  if (on) window.__lsRelayStats = Object.freeze(s.debugCounts());
+  if (on) (window as Window & { __lsRelayStats?: unknown }).__lsRelayStats = Object.freeze(s.debugCounts());
 }
 
 /** Affiche le pseudo sous le titre, une fois le salon rejoint (texte seul, jamais de balisage). */
-function setWho(root, name) {
-  const who = root.querySelector('[data-pj-who]');
+function setWho(root: Element, name: string) {
+  const who = root.querySelector<HTMLElement>('[data-pj-who]');
   if (!who) return;
   who.textContent = name ? tr('Pseudo : {name}', { name }) : '';
   who.hidden = !name;
@@ -139,23 +142,23 @@ function setWho(root, name) {
 
 /** Message d'état. En salon, une information disparaît après TOAST_MS ; une alerte (WARN) reste affichée. Avant de rejoindre, le
  * message reste sous le formulaire, comme avant. Le texte n'est réécrit (et la minuterie relancée) que s'il change. */
-function paintStatus(root, text, warn) {
-  const status = root.querySelector('[data-pj-status]');
+function paintStatus(root: Element, text: string, warn: boolean) {
+  const status = root.querySelector('[data-pj-status]') as HTMLElement;
   status.dataset.tone = warn ? 'warn' : '';
   if (status.textContent === text) return;
   status.textContent = text;
   clearTimeout(statusTimer);
-  statusTimer = null;
+  statusTimer = undefined;
   delete status.dataset.fade;
   if (text && !warn && root.classList.contains('is-joined')) {
     statusTimer = setTimeout(() => {
-      statusTimer = null;
+      statusTimer = undefined;
       status.dataset.fade = 'out';
     }, TOAST_MS);
   }
 }
 
-function refresh(root) {
+function refresh(root: Element) {
   if (!session || !controls) return;
   const v = session.tick();
   lastView = v;
@@ -167,10 +170,10 @@ function refresh(root) {
   // Salon rejoint (hors fin de séance) : cadre plein écran et en-tête compact ; le message d'état devient un toast.
   root.classList.toggle('is-joined', !TERMINAL.has(v.phase));
   paintStatus(root, text, WARN.has(v.phase) || (v.phase === 'waiting-host' && v.message !== waitingHostText()));
-  const form = root.querySelector('[data-pj-form]');
-  const submit = root.querySelector('[data-pj-join]');
-  const leave = root.querySelector('[data-pj-leave]');
-  const player = root.querySelector('[data-pj-player]');
+  const form = root.querySelector('[data-pj-form]') as HTMLElement;
+  const submit = root.querySelector('[data-pj-join]') as HTMLElement;
+  const leave = root.querySelector('[data-pj-leave]') as HTMLElement;
+  const player = root.querySelector('[data-pj-player]') as HTMLElement;
   if (TERMINAL.has(v.phase)) {
     // Séance finie ou refusée : le jeton de séance ne sert plus, le prochain essai repasse par le lien partagé.
     if (currentRoom) clearGuestSession(currentRoom);
@@ -204,11 +207,11 @@ function refresh(root) {
   });
   // Sous-alimentation : la lecture roule alors que le tampon est sous le seuil (spinner central).
   controls.setBuffering(ready && !!gs && isUnderrun({ ahead: gs.bufferAhead, playing: v.playing, remaining: v.duration > 0 ? v.duration - v.position : undefined }));
-  root.querySelector('[data-pj-retry]').hidden = v.phase !== 'host-lost';
+  (root.querySelector('[data-pj-retry]') as HTMLElement).hidden = v.phase !== 'host-lost';
 }
 
 /** Bandeau d'attente du salon : les retardataires, par pseudo ; null quand personne n'attend. */
-function roomWaitText(wait) {
+function roomWaitText(wait: PartyWait | null) {
   return wait && wait.who.length > 0 ? tr('En attente de {v}…', { v: wait.who.join(', ') }) : null;
 }
 
@@ -218,19 +221,19 @@ function roomWaitText(wait) {
 const GRID_COLOR = '#64748b';
 
 /** Grille de choix d'avatar (boutons radio) ; l'illustration est posée par avatar-art.js sur [data-avatar]. */
-export function guestAvatarGridHTML(selected) {
+export function guestAvatarGridHTML(selected: string) {
   return '<fieldset class="pj-avs" data-pj-avatars><legend>' + tr('Ton avatar') + '</legend><div class="pj-avgrid" role="radiogroup" aria-label="' + tr('Avatar') + '">' +
     GUEST_AVATARS.map((value) => '<button type="button" role="radio" class="pj-av" data-pj-av="' + esc(value) + '" aria-checked="' + (value === selected ? 'true' : 'false') + '"' +
       ' aria-label="' + tr('Avatar') + ' ' + (GUEST_AVATARS.indexOf(value) + 1) + '"><span class="pj-avi"' + avatarAttrs(value, GRID_COLOR) + '></span></button>').join('') +
     '</div></fieldset>';
 }
 
-function newPlayer(GuestPlayer, callbacks) {
+function newPlayer(Player: typeof GuestPlayer, callbacks: PlayerCallbacks) {
   const reporter = createBufferReporter({
     send: (ready, ahead) => session?.sendBuffering(ready, ahead),
     now: () => Date.now(),
   });
-  const player = new GuestPlayer({
+  const player = new Player({
     ...callbacks,
     onBuffer: (ahead) => {
       const st = player.getState();
@@ -262,15 +265,15 @@ function newPlayer(GuestPlayer, callbacks) {
 }
 
 /** Clic « Rejoindre » : geste utilisateur, AudioContext, puis lecteur chargé à la demande (il pèse : mediabunny). */
-async function join(root, roomId, token) {
+async function join(root: Element, roomId: string, token: string) {
   if (joining || session) return;
-  const name = cleanPseudo(root.querySelector('[name="name"]').value);
-  const status = root.querySelector('[data-pj-status]');
+  const name = cleanPseudo((root.querySelector('[name="name"]') as HTMLInputElement).value);
+  const status = root.querySelector('[data-pj-status]') as HTMLElement;
   if (!name) {
     status.textContent = tr('Choisis un pseudo (32 caractères au plus).');
     return;
   }
-  let base;
+  let base: string;
   try {
     base = requireBase();
   } catch {
@@ -297,9 +300,9 @@ async function join(root, roomId, token) {
     }
   }
   status.textContent = tr('Chargement du lecteur…');
-  let GuestPlayer;
+  let Player: typeof GuestPlayer;
   try {
-    ({ GuestPlayer } = await import('../relay/player/player'));
+    ({ GuestPlayer: Player } = await import('../relay/player/player'));
   } catch {
     joining = false;
     status.textContent = tr('Lecteur indisponible : recharge la page.');
@@ -314,9 +317,9 @@ async function join(root, roomId, token) {
   currentRoom = roomId;
   const url = socketUrl(base, guestWsPath(roomId, entry.sessionToken, entry.name));
   session = new GuestRelaySession({
-    connect: async () => new WebSocket(url),
-    createPlayer: (callbacks) => newPlayer(GuestPlayer, callbacks),
-    canvas: root.querySelector('[data-pj-canvas]'),
+    connect: async () => new WebSocket(url) as unknown as SocketLike,
+    createPlayer: (callbacks) => newPlayer(Player, callbacks),
+    canvas: root.querySelector('[data-pj-canvas]') as HTMLCanvasElement,
   });
   // Attente de tampon du salon (retardataires) ; bienvenue à chaque (re)connexion : le tampon repart de l'attente.
   session.onWait((wait) => {
@@ -332,17 +335,17 @@ async function join(root, roomId, token) {
 }
 
 /** Clic « Quitter » : le WebSocket, le relais, le maillage et le lecteur se ferment ; la page propose de rejoindre à nouveau. */
-function leave(root) {
+function leave(root: Element) {
   if (!session) return;
   session.leave();
   refresh(root);
 }
 
 /** Affiche la page d'invitation (remplace le contenu de la vue détail). */
-export function showPartyJoin(roomId, token) {
+export function showPartyJoin(roomId: string, token: string) {
   stopSession();
   destroyControls();
-  detailEl.innerHTML = '<section class="pj" aria-labelledby="pj-title">' +
+  (detailEl as HTMLElement).innerHTML = '<section class="pj" aria-labelledby="pj-title">' + // eslint-disable-line laststream/no-html-sink -- textes traduits, pseudo échappé par esc
     '<header class="pj-head"><h1 class="pj-title" id="pj-title" tabindex="-1">' + tr('Watch party') + '</h1><p class="pj-who" data-pj-who hidden></p>' +
     '<button type="button" class="btn btn-ghost btn-sm" data-pj-retry hidden aria-label="' + tr('Réessayer la liaison avec l’hôte') + '">' + tr('Réessayer') + '</button>' +
     '<button type="button" class="btn btn-ghost btn-sm" data-pj-leave hidden>' + tr('Quitter') + '</button></header>' +
@@ -355,8 +358,8 @@ export function showPartyJoin(roomId, token) {
     '<div class="pj-player" data-pj-player hidden>' +
     '<div class="pj-stage" data-pj-stage><canvas class="pj-canvas" data-pj-canvas aria-label="' + tr('Vidéo du salon') + '"></canvas></div></div>' +
     '</section>';
-  const root = detailEl.querySelector('.pj');
-  const stage = root.querySelector('[data-pj-stage]');
+  const root = (detailEl as HTMLElement).querySelector('.pj') as HTMLElement;
+  const stage = root.querySelector('[data-pj-stage]') as HTMLElement;
   // Commandes : les actions passent par le salon (play/pause/saut) ; volume et sourdine règlent le son de cet appareil.
   controls = createGuestControls(stage, {
     onPlay: () => session?.play(),
@@ -370,14 +373,14 @@ export function showPartyJoin(roomId, token) {
   // Sous-titres et chat : le menu des sous-titres et le tiroir du chat ne se superposent pas (chacun ferme l'autre à l'ouverture).
   subs = createGuestSubs(controls, { onOpen: () => chat?.close() });
   chat = createGuestChat(controls, { onOpen: () => subs?.closeMenu() });
-  root.querySelector('#pj-title').focus({ preventScroll: true });
-  root.querySelector('[data-pj-form]').addEventListener('submit', (e) => {
+  (root.querySelector('#pj-title') as HTMLElement).focus({ preventScroll: true });
+  (root.querySelector('[data-pj-form]') as HTMLElement).addEventListener('submit', (e) => {
     e.preventDefault();
     join(root, roomId, token);
   });
   root.querySelectorAll('[data-pj-av]').forEach((b) => b.addEventListener('click', () => {
     root.querySelectorAll('[data-pj-av]').forEach((o) => o.setAttribute('aria-checked', o === b ? 'true' : 'false'));
   }));
-  root.querySelector('[data-pj-retry]').addEventListener('click', () => session?.retry());
-  root.querySelector('[data-pj-leave]').addEventListener('click', () => leave(root));
+  (root.querySelector('[data-pj-retry]') as HTMLElement).addEventListener('click', () => session?.retry());
+  (root.querySelector('[data-pj-leave]') as HTMLElement).addEventListener('click', () => leave(root));
 }

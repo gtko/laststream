@@ -25,7 +25,7 @@ beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div><div id="detail"></div><div id="modal"><div class="modal"></div></div><div id="modal-body"></div><button id="modal-close"></button><div id="toast"></div>';
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'https://srv.example', config: '' }));
   reloadSettings();
-  ({ guestAvatarGridHTML } = (await import('../src/ui/partyjoin.js')) as any);
+  ({ guestAvatarGridHTML } = (await import('../src/ui/partyjoin')) as any);
 });
 afterEach(() => {
   document.body.querySelectorAll('body > div:not([id])').forEach((n) => n.remove());
