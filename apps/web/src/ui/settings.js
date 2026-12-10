@@ -422,7 +422,7 @@ let mediaCards = null;
  */
 function mountLazyCards() {
   if (isServerMode()) void import('./subscribe-ui.js').then((m) => m.refreshBillingCard()).catch(() => undefined);
-  if (isServerMode()) void import('./syncTrakt.js').then((m) => m.mountSyncCard()).catch(() => undefined);
+  if (isServerMode()) void import('./syncTrakt').then((m) => m.mountSyncCard()).catch(() => undefined);
   if (!detailEl.querySelector('#ms-card')) return;
   void import('./settings-media.js').then((m) => { mediaCards = m; m.mountMediaServers(); }).catch(() => undefined);
 }
@@ -717,7 +717,7 @@ detailEl.addEventListener('click', async (e) => {
   if (t.closest('[data-set-login]')) { e.preventDefault(); openLogin(); return; }
   if (t.closest('[data-set-switch]')) { e.preventDefault(); openPicker(); return; }
   if (t.closest('[data-set-logout]')) { e.preventDefault(); await signOut(); location.hash = '#/'; location.reload(); return; }
-  if (t.closest('[data-set-delete]')) { e.preventDefault(); const row = t.closest('.set-row'); void import('./account-delete.js').then((m) => m.openAccountDelete(row)); return; }
+  if (t.closest('[data-set-delete]')) { e.preventDefault(); const row = t.closest('.set-row'); void import('./account-delete').then((m) => m.openAccountDelete(row)); return; }
   if (t.closest('[data-set-clear]')) {
     e.preventDefault();
     clearCache();

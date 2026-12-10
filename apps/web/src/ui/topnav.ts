@@ -175,7 +175,7 @@ async function onClick(e: MouseEvent) {
     e.preventDefault();
     const trigger = fb.closest(TOP_DROP)?.querySelector('[data-drop-btn]') || null;
     closeAll();
-    void import('./feedback.js').then((m) => m.openFeedback({ error: null, opener: trigger }), () => toast(tr('Impossible de charger cet écran, vérifiez la connexion.')));
+    void import('./feedback').then((m) => m.openFeedback({ error: null, opener: trigger }), () => toast(tr('Impossible de charger cet écran, vérifiez la connexion.')));
     return;
   }
   const lo = t.closest('[data-nav-logout]');

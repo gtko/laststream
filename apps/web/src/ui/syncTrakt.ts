@@ -11,25 +11,37 @@ import { card } from './settings-ui';
 import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
 import '../styles/sync.css';
+import type { DeviceCode, SyncCounts, SyncOptions, SyncService, SyncServiceState } from '../data/syncApi';
 
-const SERVICES = ['trakt', 'simkl'];
-const NAMES = { trakt: 'Trakt', simkl: 'Simkl' };
+type Services = Record<SyncService, SyncServiceState>;
+type Device = DeviceCode & { service: SyncService; profileId: string };
+const root = detailEl as HTMLElement;
+
+const SERVICES: SyncService[] = ['trakt', 'simkl'];
+const NAMES: Record<SyncService, string> = { trakt: 'Trakt', simkl: 'Simkl' };
 
 /** État des cartes : services lus sur le serveur, connexion en cours (un service à la fois), messages par service. */
-const ui = { services: null, device: null, timer: 0, busy: {}, msg: {} };
+const ui: {
+  services: Services | null;
+  device: Device | null;
+  timer: ReturnType<typeof setTimeout> | undefined;
+  busy: Partial<Record<SyncService, boolean>>;
+  msg: Partial<Record<SyncService, { text: string; bad: boolean } | null>>;
+} = { services: null, device: null, timer: undefined, busy: {}, msg: {} };
+const svc = () => ui.services as Services;
 
 const profileId = () => (auth.profile ? auth.profile.id : '');
-const slot = () => detailEl.querySelector('[data-sync-slot]');
-const cardOf = (service) => slot()?.querySelector('[data-sync-service="' + service + '"]') || null;
+const slot = () => root.querySelector('[data-sync-slot]');
+const cardOf = (service: SyncService) => slot()?.querySelector('[data-sync-service="' + service + '"]') || null;
 
-function errorText(code, s) {
+function errorText(code: string, s: SyncService) {
   const name = NAMES[s];
   if (code === 'reconnect') return tr('{s} a refusé l’accès : reconnecte le compte.', { s: name });
   if (code === 'busy') return tr('Une synchro est déjà en cours.');
   return tr('{s} ne répond pas pour le moment. Nouvel essai plus tard.', { s: name });
 }
 
-function options(s) {
+function options(s: SyncService): Array<[keyof SyncOptions, string, string]> {
   const name = NAMES[s];
   return [
     ['history', tr('Films et épisodes vus'), tr('Dans les deux sens. Rien n’est jamais retiré de l’historique par la synchro.')],
@@ -41,7 +53,7 @@ function options(s) {
   ];
 }
 
-function ago(iso) {
+function ago(iso: string | null) {
   if (!iso) return tr('jamais');
   const min = Math.round((Date.now() - Date.parse(iso)) / 60_000);
   if (min < 1) return tr('à l’instant');
@@ -49,22 +61,22 @@ function ago(iso) {
   return new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function sw(s, key, label, on) {
+function sw(s: SyncService, key: string, label: string, on: boolean) {
   return '<button type="button" class="set-switch" role="switch" data-sync-opt="' + key + '" aria-checked="' + (on ? 'true' : 'false') + '"' +
     (ui.busy[s] ? ' disabled' : '') + ' aria-label="' + esc(label) + '"><span class="set-switch-k"></span></button>';
 }
 
-function row(label, desc, control) {
+function row(label: string, desc: string, control: string) {
   return '<div class="set-row" data-nav><div class="set-row-t"><span class="set-row-l">' + esc(label) + '</span>' +
     (desc ? '<span class="set-row-d">' + esc(desc) + '</span>' : '') + '</div><div class="set-row-c">' + control + '</div></div>';
 }
 
-function msgHTML(s) {
+function msgHTML(s: SyncService) {
   const m = ui.msg[s];
   return m && m.text ? '<p class="set-hint sync-msg' + (m.bad ? ' is-bad' : '') + '" role="status">' + esc(m.text) + '</p>' : '<p class="set-hint sync-msg" role="status"></p>';
 }
 
-function deviceHTML(d) {
+function deviceHTML(d: Device) {
   const url = d.verificationUrl;
   return '<div class="sync-device">' +
     '<div class="sync-device-t"><p class="set-hint">' + tr('Sur ton téléphone ou ton ordinateur, ouvre') + ' <a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url.replace(/^https?:\/\//, '')) + '</a> ' + tr('et saisis ce code :') + '</p>' +
@@ -74,7 +86,7 @@ function deviceHTML(d) {
     '<div class="sync-qr" data-sync-qr aria-hidden="true"></div></div>';
 }
 
-function bodyHTML(s, st) {
+function bodyHTML(s: SyncService, st: SyncServiceState) {
   const name = NAMES[s];
   if (!st.configured) {
     return '<p class="set-hint">' + esc(canAdmin()
@@ -100,7 +112,7 @@ function bodyHTML(s, st) {
     '<button type="button" class="btn btn-ghost btn-sm sub-danger" data-sync-unlink' + busy + '>' + tr('Déconnecter') + '</button></div>';
 }
 
-function cardHTML(s, st) {
+function cardHTML(s: SyncService, st: SyncServiceState) {
   // Simkl demande d'être cité là où ses données apparaissent.
   const credit = s === 'simkl' ? '<p class="set-hint sync-credit">' + tr('Synchro assurée par') + ' <a href="https://simkl.com" target="_blank" rel="noopener noreferrer">Simkl</a></p>' : '';
   return card(NAMES[s], bodyHTML(s, st) + credit, {
@@ -113,14 +125,15 @@ function paint() {
   const el = slot();
   if (!el || !ui.services) return;
   // Rien à montrer à un profil pour un service que le serveur n'a pas (sauf au propriétaire, pour qu'il sache quoi poser).
-  const html = SERVICES.filter((s) => ui.services[s] && (ui.services[s].configured || canAdmin())).map((s) => cardHTML(s, ui.services[s])).join('');
+  const services = ui.services;
+  const html = SERVICES.filter((s) => services[s] && (services[s].configured || canAdmin())).map((s) => cardHTML(s, services[s])).join('');
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes dynamiques (nom, code, adresse) échappés par esc
   el.innerHTML = html;
   const qr = el.querySelector('[data-sync-qr]');
   if (qr && ui.device) qr.appendChild(qrSvg(ui.device.verificationUrlComplete || ui.device.verificationUrl, tr('QR code vers la page {s}', { s: NAMES[ui.device.service] })));
 }
 
-function say(s, text, bad = false) {
+function say(s: SyncService, text: string, bad = false) {
   ui.msg[s] = { text, bad };
   const m = cardOf(s)?.querySelector('.sync-msg');
   if (m) { m.textContent = text; m.classList.toggle('is-bad', bad); } else paint();
@@ -140,18 +153,18 @@ export async function mountSyncCard() {
 
 function stopDevice() {
   clearTimeout(ui.timer);
-  ui.timer = 0;
+  ui.timer = undefined;
   ui.device = null;
 }
 
-async function connect(s) {
+async function connect(s: SyncService) {
   ui.busy[s] = true;
   paint();
   try {
     ui.device = { ...(await startDevice(profileId(), s)), service: s, profileId: profileId() };
     ui.busy[s] = false;
     paint();
-    schedulePoll(ui.device.interval);
+    schedulePoll(ui.device!.interval);
   } catch {
     ui.busy[s] = false;
     ui.device = null;
@@ -159,7 +172,7 @@ async function connect(s) {
   }
 }
 
-function schedulePoll(intervalSec) {
+function schedulePoll(intervalSec: number) {
   clearTimeout(ui.timer);
   ui.timer = setTimeout(() => void poll(), Math.max(2, intervalSec) * 1000);
 }
@@ -169,12 +182,12 @@ async function poll() {
   if (!d) return;
   if (!slot() || d.profileId !== profileId()) { stopDevice(); return; } // page quittée ou profil changé
   const s = d.service;
-  let res;
+  let res: Awaited<ReturnType<typeof pollDevice>>;
   try {
     res = await pollDevice(profileId(), s, d.pending);
   } catch (err) {
     // Code refusé (scellé pour un autre profil, altéré) : on arrête ; coupure réseau : on réessaie plus lentement.
-    if (err && err.status === 400) { stopDevice(); paint(); say(s, tr('Le code a expiré. Recommence.'), true); return; }
+    if (err && (err as { status?: number }).status === 400) { stopDevice(); paint(); say(s, tr('Le code a expiré. Recommence.'), true); return; }
     schedulePoll(d.interval * 2);
     return;
   }
@@ -187,14 +200,14 @@ async function poll() {
     say(s, res.status === 'denied' ? tr('Connexion refusée sur {s}.', { s: NAMES[s] }) : tr('Le code a expiré. Recommence.'), true);
     return;
   }
-  ui.services[s].link = res.link || null;
+  svc()[s].link = res.link || null;
   ui.msg[s] = { text: tr('Compte relié. Première synchro en cours…'), bad: false };
   paint();
   await syncNow(s, true);
 }
 
-const countsText = (c) => {
-  const parts = [];
+const countsText = (c: SyncCounts) => {
+  const parts: string[] = [];
   if (c.watchedIn) parts.push(tr('{n} vus reçus', { n: c.watchedIn }));
   if (c.watchedOut) parts.push(tr('{n} vus envoyés', { n: c.watchedOut }));
   if (c.listIn + c.listOut) parts.push(tr('{n} titres de liste', { n: c.listIn + c.listOut }));
@@ -203,41 +216,42 @@ const countsText = (c) => {
   return parts.length ? tr('Synchro faite : {v}.', { v: parts.join(', ') }) : tr('Tout était déjà à jour.');
 };
 
-async function syncNow(s, force) {
+async function syncNow(s: SyncService, force: boolean) {
   ui.busy[s] = true;
   paint();
   try {
     const res = await runSync(profileId(), s, force);
-    ui.services[s].link = res.link || ui.services[s].link;
+    svc()[s].link = res.link || svc()[s].link;
     ui.busy[s] = false;
     paint();
     say(s, res.unchanged ? tr('Tout était déjà à jour.') : countsText(res.counts));
     if (!res.unchanged) void refreshRemote().catch(() => undefined);
   } catch (err) {
     ui.busy[s] = false;
-    const code = err && typeof err.code === 'string' ? err.code.replace(/^sync_/, '') : '';
+    const e = err as { code?: unknown } | null;
+    const code = e && typeof e.code === 'string' ? e.code.replace(/^sync_/, '') : '';
     try { ui.services = (await getSyncState(profileId())).services; } catch { /* état inchangé */ }
     paint();
     say(s, errorText(code, s), true);
   }
 }
 
-async function toggle(s, btn) {
+async function toggle(s: SyncService, btn: HTMLElement) {
   const link = ui.services?.[s]?.link;
   if (!link) return;
-  const key = btn.dataset.syncOpt;
+  const key = btn.dataset.syncOpt as keyof SyncOptions;
   const on = btn.getAttribute('aria-checked') !== 'true';
   btn.setAttribute('aria-checked', String(on));
   try {
     const res = await setSyncOptions(profileId(), s, { [key]: on });
-    if (res.link) ui.services[s].link = res.link;
+    if (res.link) svc()[s].link = res.link;
   } catch {
     btn.setAttribute('aria-checked', String(!on));
     toast(tr('Réglage non enregistré.'));
   }
 }
 
-async function unlink(s) {
+async function unlink(s: SyncService) {
   const name = NAMES[s];
   const ok = await confirmDialog({
     title: tr('Déconnecter {s} ?', { s: name }),
@@ -248,7 +262,7 @@ async function unlink(s) {
   if (!ok) return;
   try {
     await unlinkSync(profileId(), s);
-    ui.services[s].link = null;
+    svc()[s].link = null;
     ui.msg[s] = null;
     paint();
   } catch {
@@ -256,14 +270,14 @@ async function unlink(s) {
   }
 }
 
-detailEl.addEventListener('click', (e) => {
+root.addEventListener('click', (e) => {
   const t = e.target instanceof Element ? e.target : null;
   const el = slot();
   if (!t || !el || !el.contains(t)) return;
-  const s = t.closest('[data-sync-service]')?.getAttribute('data-sync-service');
+  const s = t.closest('[data-sync-service]')?.getAttribute('data-sync-service') as SyncService | undefined;
   if (!s || !NAMES[s]) return;
   if (t.closest('[data-sync-connect]')) { e.preventDefault(); void connect(s); } else if (t.closest('[data-sync-cancel]')) { stopDevice(); paint(); } else if (t.closest('[data-sync-run]')) { e.preventDefault(); void syncNow(s, true); } else if (t.closest('[data-sync-unlink]')) { e.preventDefault(); void unlink(s); } else {
-    const opt = t.closest('[data-sync-opt]');
+    const opt = t.closest<HTMLButtonElement>('[data-sync-opt]');
     if (opt && !opt.disabled) { e.preventDefault(); void toggle(s, opt); }
   }
 });

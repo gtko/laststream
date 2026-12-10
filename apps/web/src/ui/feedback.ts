@@ -8,31 +8,35 @@ import '../styles/feedback.css';
 import { openSheet } from './sheet';
 import { esc } from './util';
 import { t as tr } from '../i18n';
+import type { FeedbackError, FeedbackKind } from '../data/feedback';
+import type { FeedbackResult } from '../data/feedbackSend';
+
+/** Options d'ouverture de la fenêtre de feedback. */
+export interface FeedbackOpts { error?: FeedbackError | null; kind?: FeedbackKind; player?: boolean; opener?: Element | null; onClose?: () => void }
 
 /** Motifs proposés en un geste dans le lecteur. */
 export const PLAYER_REASONS = [tr('Pas de son'), tr('Sous-titres décalés'), tr('Image saccadée'), tr('Mauvaise langue'), tr('Coupures'), tr('Autre')];
 
 const KINDS = [['bug', tr('Bug')], ['idea', tr('Idée')], ['other', tr('Autre')]];
-const PLACEHOLDER = {
+const PLACEHOLDER: Record<FeedbackKind, string> = {
   bug: tr('Que s’est-il passé ? Ce que tu faisais juste avant aide beaucoup.'),
   idea: tr('Ton idée, en une ou deux phrases.'),
   other: tr('Ton message.'),
 };
 const FORUM_CAT = { bug: tr('« Remontée de bugs »'), idea: tr('« Idées et demandes »') };
-const FORUM_ERRORS = {
+const FORUM_ERRORS: Record<string, string> = {
   rate_limited: tr('Le forum limite les envois : ton message est parti à l’équipe, mais pas sur le forum.'),
   forum_banned: tr('Ton profil ne peut plus écrire sur le forum : ton message est parti à l’équipe seulement.'),
 };
 
 /**
- * @param {{ error?: import('../data/feedback').FeedbackError | null, kind?: 'bug' | 'idea' | 'other', player?: boolean,
- *   opener?: Element | null, onClose?: () => void }} [o]  `error: undefined` : la dernière erreur interceptée (moins de 10 min),
+ * `error: undefined` : la dernière erreur interceptée (moins de 10 min),
  *   `null` : aucune. `player` : ouvert depuis le lecteur (motifs en un geste, panneau à droite).
  */
-export function openFeedback(o = {}) {
+export function openFeedback(o: FeedbackOpts = {}) {
   if (!feedbackAvailable()) return null;
   const error = o.error === undefined ? (o.player ? recentPlayerError() : null) : o.error;
-  let kind = error ? 'bug' : o.kind || 'bug';
+  let kind: FeedbackKind = error ? 'bug' : o.kind || 'bug';
   let reason = '';
   let busy = false;
   const forumOk = forumAvailable();
@@ -73,12 +77,12 @@ export function openFeedback(o = {}) {
     onClose: o.onClose,
   });
   const box = sheet.el;
-  const form = /** @type {HTMLFormElement} */ (box.querySelector('.fb'));
-  const msg = /** @type {HTMLTextAreaElement} */ (box.querySelector('#fb-msg'));
-  const forumRow = box.querySelector('[data-fb-forum]');
-  const forumBox = /** @type {HTMLInputElement | null} */ (forumRow ? forumRow.querySelector('input') : null);
-  const fail = /** @type {HTMLElement} */ (box.querySelector('.fb-fail'));
-  const send = /** @type {HTMLButtonElement} */ (box.querySelector('[data-fb-send]'));
+  const form = box.querySelector('.fb') as HTMLFormElement;
+  const msg = box.querySelector('#fb-msg') as HTMLTextAreaElement;
+  const forumRow = box.querySelector<HTMLElement>('[data-fb-forum]');
+  const forumBox = forumRow ? forumRow.querySelector('input') : null;
+  const fail = box.querySelector('.fb-fail') as HTMLElement;
+  const send = box.querySelector('[data-fb-send]') as HTMLButtonElement;
 
   const paintKind = () => {
     for (const b of box.querySelectorAll('.fb-kind')) b.setAttribute('aria-checked', String(b.getAttribute('data-kind') === kind));
@@ -94,7 +98,7 @@ export function openFeedback(o = {}) {
   box.addEventListener('click', (e) => {
     const t = e.target instanceof Element ? e.target : null;
     const k = t && t.closest('[data-kind]');
-    if (k) { kind = k.getAttribute('data-kind') || 'bug'; paintKind(); return; }
+    if (k) { kind = (k.getAttribute('data-kind') || 'bug') as FeedbackKind; paintKind(); return; }
     const r = t && t.closest('[data-reason]');
     if (r) {
       const v = r.getAttribute('data-reason') || '';
@@ -139,8 +143,7 @@ export function openFeedback(o = {}) {
     }
   });
 
-  /** @param {import('../data/feedbackSend').FeedbackResult} res */
-  function done(res) {
+  function done(res: FeedbackResult) {
     const lines = ['<p class="fb-thanks">' + tr('Merci, c’est envoyé.') + '</p>'];
     if (res.forum) {
       lines.push('<p class="fb-sub">' + (res.forum.grouped

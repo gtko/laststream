@@ -652,7 +652,7 @@ function openPlayerFeedback(fromError: boolean): void {
   if (!S.P) return;
   const opener = document.activeElement;
   if (S.P.engine && !fromError) S.P.engine.pause();
-  void import('../ui/feedback.js').then((m) => m.openFeedback({ player: true, error: fromError ? recentError() : undefined, opener }));
+  void import('../ui/feedback').then((m) => m.openFeedback({ player: true, error: fromError ? recentError() : undefined, opener }));
 }
 
 /**

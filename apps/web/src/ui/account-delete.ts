@@ -6,7 +6,7 @@ import { signOut } from '../data/auth';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 
-function formHTML(msg) {
+function formHTML(msg: string) {
   return '<form class="set-del" data-del-form style="display:grid;gap:8px;padding:8px 0 14px">' +
     '<p class="set-hint">' + esc(tr('Le compte, tous ses profils, la bibliothèque, la progression, les amis et les messages sont supprimés définitivement. Un abonnement de soutien en cours est arrêté. Cette action est irréversible.')) + '</p>' +
     '<label class="set-hint" for="set-del-pw">' + esc(tr('Mot de passe')) + '</label>' +
@@ -16,7 +16,7 @@ function formHTML(msg) {
     '<button type="button" class="btn btn-ghost btn-sm" data-del-no>' + esc(tr('Annuler')) + '</button></div></form>';
 }
 
-function errText(err) {
+function errText(err: unknown) {
   if (err instanceof UserApiError) {
     if (err.code === 'invalid_password') return tr('Mot de passe incorrect.');
   }
@@ -24,13 +24,13 @@ function errText(err) {
 }
 
 /** Ouvre la confirmation sous le bouton « Supprimer le compte » (`host` : la ligne des réglages). */
-export function openAccountDelete(host) {
+export function openAccountDelete(host: Element | null) {
   if (!host || host.querySelector('[data-del-form]')) return;
   const box = document.createElement('div');
-  const paint = (msg) => {
+  const paint = (msg: string) => {
     // eslint-disable-next-line laststream/no-html-sink -- gabarit local, textes échappés par esc
     box.innerHTML = formHTML(msg);
-    box.querySelector('[data-del-pw]')?.focus();
+    box.querySelector<HTMLElement>('[data-del-pw]')?.focus();
   };
   paint('');
   host.after(box);

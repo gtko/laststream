@@ -24,7 +24,7 @@ vi.mock('../src/ui/dom.js', () => ({ detailEl: document.body, toast: vi.fn() }))
 vi.mock('../src/ui/admin-dialog', () => ({ confirmDialog: vi.fn(() => Promise.resolve(true)) }));
 vi.mock('../src/ui/qrcode', () => ({ qrSvg: () => document.createElement('svg') }));
 
-const { mountSyncCard } = await import('../src/ui/syncTrakt.js');
+const { mountSyncCard } = await import('../src/ui/syncTrakt');
 
 const LINK = {
   service: 'trakt', connected: true, username: 'cinephile', lastSyncAt: null, lastError: null, connectedAt: '2026-12-01T00:00:00.000Z',
