@@ -1,4 +1,4 @@
-import { PUSH_MIGRATION } from './push/migration.js';
+import { LATER_MIGRATIONS } from './migrations-later.js';
 import { PROFILE_SOCIAL_BACKFILL_SQL } from './social-backfill-sql.js';
 import { backfillProfileIdentities } from './social-handles.js';
 import type { SqlDb } from './sql.js';
@@ -1290,7 +1290,7 @@ export const MIGRATIONS: readonly Migration[] = [
         WHERE used_at IS NULL AND expires_at IS NOT NULL AND code IN (SELECT invite_code FROM beta_keys);
     `,
   },
-  PUSH_MIGRATION,
+  ...LATER_MIGRATIONS,
 ];
 
 /**

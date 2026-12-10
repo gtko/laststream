@@ -18,6 +18,7 @@ import { keepVisible, onHomeChange } from '../data/homeFilters';
 import { isPlayerOpen } from '../player/sessionLoader';
 import { fillRow, ROW_PAGES_MAX, TOP_COUNT } from '../data/rows';
 import { getDetail, listOf, register, toItem } from './catalog';
+import { rankItems } from './recoRank';
 import { TABS } from './constants';
 import { downloadsTabBadgeHTML } from './downloadBtn.js';
 import { app } from './dom.js';
@@ -124,7 +125,8 @@ export async function loadHome() {
     hero,
     heroes,
     rows: {
-      start: week ? await visibleMore(week.filter((it) => it.poster), 'trending/all/week', 20, (it) => !!it.poster) : null, // « Pour bien commencer » : tendances, sans IA
+      // « Pour bien commencer » : tendances, sans IA, dans l'ordre du goût du profil (algorithme du serveur).
+      start: week ? await rankItems(await visibleMore(week.filter((it) => it.poster), 'trending/all/week', 20, (it) => !!it.poster)) : null,
       top: cut(day, 10),
     },
   };
@@ -145,6 +147,8 @@ function useRecs(recs) {
     return c;
   });
   state.ai = { status: 'ready', items, date: recs.date };
+  // Ordre du goût du profil (algorithme du serveur) : la rangée est redessinée une fois classée.
+  void rankItems(items).then((ranked) => { if (ranked !== items && state.ai.items === items) { state.ai.items = ranked; renderAI(); } });
 }
 
 /**

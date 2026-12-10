@@ -1,5 +1,6 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { followBtn } from './follows';
+import { recoSignal } from '../data/recoApi';
 import { certLabel, getDetail } from './catalog';
 import { REDUCE, STILL, ambientOn } from './constants';
 import { modal } from './dom.js';
@@ -106,6 +107,7 @@ export function openHover(tile: HTMLElement) {
   const it = state.byKey.get(key);
   if (!it) return;
   closeHover();
+  recoSignal('trailer', key);
   const token = hv.token;
   hv.tile = tile;
   hv.key = key;

@@ -1,0 +1,7 @@
+/* Console d'administration › Recommandations : puces des traits de goût, sous-titres des cartes. */
+.adm-reco-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.adm-reco-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 13px; font-weight: 700; color: var(--text); }
+.adm-reco-chip.is-ok { background: var(--adm-chip); }
+.adm-reco-chip.is-warn { color: var(--muted); border-style: dashed; }
+.adm-reco-sub { margin: 14px 0 8px; font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.adm-reco-sub:first-child { margin-top: 0; }

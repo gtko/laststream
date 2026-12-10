@@ -18,7 +18,7 @@ vi.mock('../src/user/push/jobs.js', () => ({
 
 vi.mock('../src/platform/workers/user-backend.js', () => ({
   USER_STORE_NAME: 'users',
-  createDurableObjectUserBackend: () => ({ users: () => ({}), push: () => ({}) }),
+  createDurableObjectUserBackend: () => ({ users: () => ({}), push: () => ({}), reco: () => ({}) }),
 }));
 
 vi.mock('../src/platform/workers/libres-refresh.js', () => ({

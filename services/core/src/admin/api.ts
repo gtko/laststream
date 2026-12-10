@@ -22,6 +22,7 @@ import { afterBetaResponse, defaultBetaKeyStock, drainBetaWaitlist } from '../be
 import type { AppSettings } from '../user/app-settings.js';
 import { registerOpsRoutes } from './ops-platform.js';
 import { registerServicesRoutes } from './ops-services.js';
+import { registerRecoAdminRoutes } from './ops-reco.js';
 import { ELEVATION_TTL_MS, signElevation, verifyElevation } from './elevation.js';
 import type { MaintenanceGate } from './maintenance.js';
 import {
@@ -611,6 +612,7 @@ export function registerAdminRoutes(app: App, deps: AppDeps, backend: UserBacken
   registerOpsRoutes(router, { deps, owner, elevated, audit, metrics: metricsOf, caches: cachesOf, serverKeys });
   registerControlRoutes(router, { deps, owner, admin, metrics: metricsOf, caches: cachesOf, party, serverKeys });
   registerServicesRoutes(router, { deps, owner, elevated, audit, users, admin, servicesEnv });
+  registerRecoAdminRoutes(router, { owner, reco: () => backend.reco() });
 
   router.all('*', () => {
     throw new UserApiError(404, 'not_found');
