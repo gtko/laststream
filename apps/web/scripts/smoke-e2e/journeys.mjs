@@ -80,7 +80,9 @@ try {
 
   await check('réglages, puis déconnexion', async () => {
     await page.getByRole('button', { name: 'Réglages', exact: true }).click();
-    await page.getByText('Profil et compte').first().waitFor();
+    // Un panneau à la fois : la déconnexion est dans « Compte ».
+    await page.locator('.set-nav-list [data-set-cat="account"]').click();
+    await page.locator('#set-p-account:not([hidden])').waitFor();
     await page.getByRole('button', { name: 'Se déconnecter', exact: true }).last().click();
     await heading('Connexion').waitFor();
   });
