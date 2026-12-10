@@ -21,6 +21,7 @@ import com.laststream.app.downloads.DownloadsPlugin
 import com.laststream.app.mpv.LaststreamMpvPlugin
 import com.laststream.app.mpv.MpvHost
 import com.laststream.app.player.LaststreamPlayerPlugin
+import com.laststream.app.push.PushPlugin
 import com.laststream.app.update.AppUpdatePlugin
 import app.tauri.plugin.JSObject as TauriObject
 
@@ -53,6 +54,7 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
         if (!isPlayStore) bridge.register(AppUpdatePlugin())
         bridge.register(DownloadsPlugin())
         bridge.register(DisplayPlugin())
+        bridge.register(PushPlugin())
         bridge.register(HttpPlugin())
         bridge.register(AppPlugin())
         active = bridge

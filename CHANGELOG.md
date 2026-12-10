@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.205 – 2026-12-10
+
+- refactor(web): migration TypeScript ui/ lots 39-42 (catalogue d'addon, carte du goût, personnalité, hubs) (#288) — @gtko
+- LAST-1701 Vraies notifications push (Web Push et FCM), d'abord pour le récap mensuel (#120) — @gtko
+
 ## v1.0.204 – 2026-12-10
 
 - Scènes cultes : le son revient dans la fenêtre, scène d'Astérix complète (#289) — @gtko

@@ -590,6 +590,9 @@
  "Actions sur la sélection": [
   "src/ui/hidden.ts"
  ],
+ "Activation…": [
+  "src/ui/settings-push.ts"
+ ],
  "Active": [
   "src/ui/admin/system.ts"
  ],
@@ -2868,8 +2871,14 @@
  "Cet ami ne regarde plus": [
   "src/player/sessionSocial.ts"
  ],
+ "Cet appareil ne peut pas recevoir de notifications push.": [
+  "src/ui/settings-push.ts"
+ ],
  "Cet appareil ne sait pas encoder de vidéo. Essaie avec Chrome, Edge ou l’application.": [
   "src/player/clipView.ts"
+ ],
+ "Cet appareil n’est plus abonné : réactive les notifications.": [
+  "src/ui/settings-push.ts"
  ],
  "Cet avatar n'est pas disponible pour un profil enfant : choisis-en un autre.": [
   "src/ui/profile-editor.js"
@@ -4518,8 +4527,12 @@
  "C’est le premier compte de ce serveur": [
   "src/ui/auth-ui.js"
  ],
- "C’est noté : tu seras prévenu au début de chaque mois.": [
+ "C’est noté : tu seras prévenu au début de chaque mois, même app fermée.": [
   "src/ui/recapCard.ts"
+ ],
+ "C’est noté : tu seras prévenu au début de chaque mois.": [
+  "src/ui/recapCard.ts",
+  "src/ui/settings-push.ts"
  ],
  "C’est résilié : plus aucun prélèvement. Ton accès reste ouvert jusqu’au {paidUntil}.": [
   "src/ui/subscribe-ui.js"
@@ -5838,6 +5851,7 @@
   "src/player/markbar.ts",
   "src/ui/feedback.ts",
   "src/ui/parties.ts",
+  "src/ui/settings-push.ts",
   "src/ui/socialSidebar.js"
  ],
  "Envoyer": [
@@ -5848,6 +5862,7 @@
   "src/ui/guestchat.ts",
   "src/ui/partylobby.js",
   "src/ui/partypanel.js",
+  "src/ui/settings-push.ts",
   "src/ui/shareDialog.js",
   "src/ui/shareModel.ts",
   "src/ui/socialChat.ts",
@@ -5893,6 +5908,9 @@
  ],
  "Envoyée": [
   "src/ui/admin/system.ts"
+ ],
+ "Envoyée : elle arrive dans quelques secondes.": [
+  "src/ui/settings-push.ts"
  ],
  "Envoyé{v} · pas encore ouvert": [
   "src/ui/invites.js"
@@ -7292,6 +7310,12 @@
  "Impossible d’écrire le fichier sur l’appareil.": [
   "src/downloads/viewModel.ts"
  ],
+ "Impossible pour le moment : réessaie depuis Réglages, Profil et compte.": [
+  "src/ui/recapCard.ts"
+ ],
+ "Impossible pour le moment : vérifie ta connexion et réessaie.": [
+  "src/ui/settings-push.ts"
+ ],
  "Impossible pour le moment.": [
   "src/ui/socialConvDialog.ts"
  ],
@@ -8191,6 +8215,9 @@
  "Lavande": [
   "src/ui/avatar-studio.js"
  ],
+ "Le 1er de chaque mois au soir, sur cet appareil, même app fermée.": [
+  "src/ui/settings-push.ts"
+ ],
  "Le chat officiel s’affiche à côté du live : touche C pour le masquer.": [
   "src/ui/channels/streaming.ts"
  ],
@@ -8884,6 +8911,9 @@
  ],
  "Les mêmes informations que pour ouvrir {kind} dans ton navigateur.": [
   "src/ui/settings-media.js"
+ ],
+ "Les notifications ne sont pas encore disponibles sur ce serveur.": [
+  "src/ui/settings-push.ts"
  ],
  "Les nouvelles vidéos de tes chaînes, dans le lecteur officiel.": [
   "src/ui/sourceCatalog.ts"
@@ -10684,11 +10714,18 @@
  "Notes indisponibles.": [
   "src/ui/friendNotes.ts"
  ],
+ "Notification d’essai": [
+  "src/ui/settings-push.ts"
+ ],
  "Notifications": [
+  "src/ui/settings-push.ts",
   "src/ui/socialProfile.js"
  ],
  "Notifications Android": [
   "src/ui/socialProfile.js"
+ ],
+ "Notifications bloquées pour ce site : autorise-les dans les réglages du navigateur.": [
+  "src/ui/settings-push.ts"
  ],
  "Notifications coupées": [
   "src/ui/socialCard.js"
@@ -10707,6 +10744,9 @@
  ],
  "Notifications refusées : le récap restera sur l’accueil.": [
   "src/ui/recapCard.ts"
+ ],
+ "Notifications refusées par le système : autorise-les pour Laststream, puis réessaie.": [
+  "src/ui/settings-push.ts"
  ],
  "Notifications réactivées": [
   "src/ui/socialCard.js"
@@ -13522,7 +13562,8 @@
   "src/ui/retro.js"
  ],
  "Récap du mois": [
-  "src/ui/retro.js"
+  "src/ui/retro.js",
+  "src/ui/settings-push.ts"
  ],
  "Récap passé": [
   "src/player/sessionTick.ts"
@@ -17314,6 +17355,9 @@
  ],
  "Vérifie l’orthographe ou essaie le titre original.": [
   "src/ui/search.js"
+ ],
+ "Vérifie que les notifications arrivent bien ici.": [
+  "src/ui/settings-push.ts"
  ],
  "Vérifie un lien ou choisis un fichier.": [
   "src/ui/homeCreate.ts"
