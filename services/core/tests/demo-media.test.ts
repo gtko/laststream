@@ -79,7 +79,7 @@ describe('GET /demo/media/:file', () => {
 // Secours : fichier absent de R2, relayé depuis la release GitHub demo-media-v1 (workflow demo-media.yml).
 describe('GET /demo/media/:file, secours release GitHub', () => {
   const calls: { url: string; range: string | null }[] = [];
-  const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const fetcher = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
     const url = String(input);
     const range = new Headers(init?.headers).get('range');
     calls.push({ url, range });

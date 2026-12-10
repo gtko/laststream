@@ -19,7 +19,7 @@ function rangeBounds(range: R2Range, size: number): { start: number; length: num
  * Release GitHub où le workflow demo-media.yml publie les mêmes fichiers (pièces jointes) : secours quand R2 ne les a
  * pas. Le dépôt dans R2 se fait à la main ; sans ce secours, un dépôt oublié laissait la démo sans aucun film lisible.
  */
-export const DEMO_RELEASE = 'https://github.com/gtko/laststream/releases/download/demo-media-v1/';
+const DEMO_RELEASE = 'https://github.com/gtko/laststream/releases/download/demo-media-v1/';
 
 /** Taille totale lue dans « bytes 0-0/1234 ». */
 const totalOf = (contentRange: string | null): string | null => /\/(\d+)$/.exec(contentRange ?? '')?.[1] ?? null;
