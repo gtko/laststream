@@ -86,7 +86,7 @@ beforeAll(async () => {
   window.scrollTo = () => undefined;
   localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ base: 'http://localhost:7000', config: 'x' }));
   reloadSettings();
-  adm = await import('../src/ui/admin.js');
+  adm = await import('../src/ui/admin');
   api = await import('../src/data/adminApi');
   ({ auth } = await import('../src/data/auth'));
   ({ closeAllLayers } = await import('../src/ui/admin-dialog'));

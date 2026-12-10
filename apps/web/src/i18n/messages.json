@@ -725,7 +725,7 @@
   "src/ui/admin/common.ts"
  ],
  "Administration · Laststream": [
-  "src/ui/admin.js"
+  "src/ui/admin.ts"
  ],
  "Admis": [
   "src/ui/invites.js"

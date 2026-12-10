@@ -652,7 +652,6 @@
     "apps/web/src/relay/player/player.ts": 1,
     "apps/web/src/sensitive/worker.ts": 3,
     "apps/web/src/ui/addonCatalogPage.js": 31,
-    "apps/web/src/ui/admin.js": 56,
     "apps/web/src/ui/admin/common.ts": 3,
     "apps/web/src/ui/admin/pilotage.ts": 1,
     "apps/web/src/ui/auth-ui.js": 66,
@@ -1032,7 +1031,6 @@
   "web-inter-domain-scc": [],
   "web-js-files": [
     "apps/web/src/ui/addonCatalogPage.js",
-    "apps/web/src/ui/admin.js",
     "apps/web/src/ui/auth-ui.js",
     "apps/web/src/ui/avatar-studio.js",
     "apps/web/src/ui/channels/homeRows.js",
