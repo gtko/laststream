@@ -70,6 +70,9 @@
  "+{added} source{v} trouvée": [
   "src/sources/picker.ts"
  ],
+ "+{n} billets sur mon compte": [
+  "src/ui/admin/invite-create.ts"
+ ],
  ", S{season} épisode {episode},": [
   "src/ui/soon.ts"
  ],
@@ -726,6 +729,7 @@
  "Administration": [
   "src/ui/admin/services.ts",
   "src/ui/admin/shell.ts",
+  "src/ui/admin/users.ts",
   "src/ui/settings.js",
   "src/ui/topnav.ts"
  ],
@@ -4276,7 +4280,8 @@
   "src/ui/household.js"
  ],
  "Copie impossible : sélectionne le lien à la main": [
-  "src/ui/admin/account-drawer.ts"
+  "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/invite-create.ts"
  ],
  "Copie impossible : sélectionne le texte et copie-le": [
   "src/ui/socialSidebar.js"
@@ -4288,8 +4293,12 @@
  "Copie impossible, sélectionne le tag à la main.": [
   "src/ui/socialProfile.js"
  ],
+ "Copie-les maintenant : ils ne seront plus affichés après un rechargement.": [
+  "src/ui/admin/invite-create.ts"
+ ],
  "Copier": [
   "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/invite-create.ts",
   "src/ui/household.js",
   "src/ui/partylobby.js",
   "src/ui/shareDialog.js"
@@ -4531,6 +4540,9 @@
  "Créer un compte avec l’invitation": [
   "src/ui/publicTitle.ts"
  ],
+ "Créer un lien d’invitation": [
+  "src/ui/admin/invite-create.ts"
+ ],
  "Créer un salon": [
   "src/ui/ensemble.ts"
  ],
@@ -4539,6 +4551,9 @@
  ],
  "Créer une ambiance": [
   "src/ui/settingsThemeEditor.ts"
+ ],
+ "Créer une invitation": [
+  "src/ui/admin/invite-create.ts"
  ],
  "Créer une liste partagée": [
   "src/ui/shareDialog.js"
@@ -9226,6 +9241,7 @@
  "Lien copié": [
   "src/player/externalScreen.ts",
   "src/ui/admin/account-drawer.ts",
+  "src/ui/admin/invite-create.ts",
   "src/ui/ctxmenu.js",
   "src/ui/events.js",
   "src/ui/invites.js",
@@ -9236,6 +9252,12 @@
  ],
  "Lien copié.": [
   "src/ui/household.js"
+ ],
+ "Lien créé": [
+  "src/ui/admin/invite-create.ts"
+ ],
+ "Lien créé et copié": [
+  "src/ui/admin/invite-create.ts"
  ],
  "Lien de partage": [
   "src/ui/settingsThemeEditor.ts",
@@ -9262,6 +9284,7 @@
   "src/ui/addonConfig.ts"
  ],
  "Lien d’invitation": [
+  "src/ui/admin/invite-create.ts",
   "src/ui/household.js",
   "src/ui/partypanel.js"
  ],
@@ -9354,6 +9377,9 @@
  ],
  "Lien à usage unique, valable jusqu’au {expiresAt}. Il ne sera plus affiché : copie-le maintenant.": [
   "src/ui/admin/account-drawer.ts"
+ ],
+ "Liens créés": [
+  "src/ui/admin/invite-create.ts"
  ],
  "Liens d’invitation": [
   "src/ui/admin/account-drawer.ts",
@@ -16573,6 +16599,9 @@
  "Tu as déjà des films ou des séries ? Ajoute-les ici : ils apparaissent sur leurs fiches et se lancent en premier.": [
   "src/ui/settings-media.js"
  ],
+ "Tu as déjà le maximum de {n} billets.": [
+  "src/ui/admin/invite-create.ts"
+ ],
  "Tu as déjà trois salons ouverts : termine-en un d’abord.": [
   "src/party/createError.ts"
  ],
@@ -16587,6 +16616,9 @@
  ],
  "Tu as lancé une séance à plusieurs": [
   "src/ui/pick.ts"
+ ],
+ "Tu as maintenant {n} billets, dans Réglages › Profil et compte.": [
+  "src/ui/admin/invite-create.ts"
  ],
  "Tu as posé assez de questions à l’IA pour aujourd’hui. Réessaie demain.": [
   "src/player/whoView.ts"
@@ -16999,6 +17031,9 @@
  ],
  "Un lien magnet se lit avec un débrideur : ajoute Real-Debrid, AllDebrid ou TorBox à ta médiathèque.": [
   "src/mediaServers/directLink.ts"
+ ],
+ "Un lien prêt à envoyer, sans parrain et hors quota : il sert une fois et se révoque dans la liste ci-dessous. Ou ajoute des billets à ton compte, à personnaliser dans Réglages › Profil et compte.": [
+  "src/ui/admin/invite-create.ts"
  ],
  "Un magnet passe par {kind} : il se lit s’il y est déjà en cache.": [
   "src/ui/settings-media.js"

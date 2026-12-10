@@ -105,7 +105,8 @@ export interface AdminInvitee { id: string; username: string; usedAt: string | n
 export type InviteStatus = 'active' | 'used' | 'expired' | 'revoked';
 /** Lien d'invitation (jamais le code ni le jeton). */
 export interface AdminInvite {
-  id: string; ownerId: string; ownerUsername: string; createdAt: string; expiresAt: string | null;
+  /** `null` pour un lien créé par l'administration. */
+  id: string; ownerId: string | null; ownerUsername: string | null; createdAt: string; expiresAt: string | null;
   usedAt: string | null; usedBy: string | null; status: InviteStatus;
 }
 export interface AccountDetail {
@@ -233,6 +234,8 @@ export const getTimeline = (id: string, limit?: number) =>
 export const listInvites = (q: { status?: InviteStatus; limit?: number } = {}) =>
   adminCall<{ invites: AdminInvite[] }>('/invites', { query: { ...q } as AdminOptions['query'] });
 export const revokeInvite = (id: string) => adminAction<void>('/invites/' + E(id), { method: 'DELETE' });
+/** Lien d'invitation de l'administration (sans parrain, hors quota). Le lien n'est renvoyé qu'une fois. */
+export const createAdminInvite = () => adminCall<{ id: string; code: string; url: string }>('/invites', { method: 'POST' });
 export interface BetaKeyRow { emailKey: string; email: string; createdAt: string; usedAt: string | null; status: 'active' | 'used' | 'expired' | 'revoked'; guards: number }
 export const listBetaKeys = () => adminCall<{ keys: BetaKeyRow[]; waiting: number }>('/beta/keys');
 export const deleteBetaKey = (emailKey: string) => adminAction<void>('/beta/keys/' + E(emailKey), { method: 'DELETE' });

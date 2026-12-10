@@ -365,7 +365,7 @@ const AUDIT_LABELS: Readonly<Partial<Record<string, string>>> = {
   'admin.profile': 'Profil administrateur désigné',
   elevate: 'Ré-authentification',
   'elevate.failed': 'Échec de ré-authentification',
-  'invite.revoke': 'Invitation révoquée',
+  'invite.create': 'Invitation créée par l’administration', 'invite.revoke': 'Invitation révoquée',
   'beta.key.delete': 'Clé bêta effacée',
   'party.close_room': 'Salon fermé',
   'report.ignore': 'Signalement ignoré',
