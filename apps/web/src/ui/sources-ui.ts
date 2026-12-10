@@ -6,13 +6,16 @@ import { prefetchSources } from '../sources/load';
 import { nextToWatch } from './fiche.js';
 import { hv } from './hover';
 import { state } from './state.js';
+import type { Json } from '../data/lt';
+
+type Best = Parameters<typeof playBest>;
 
 /** Cible de lecture d'après le bouton « Lecture » (fiche, épisode, aperçu au survol) ; null si le titre est inconnu. */
 /** `model` : titre donné (menu contextuel d'une affiche) ; sans lui, le titre est celui de la fiche ouverte. */
-export function requestFrom(btn, model = null) {
+export function requestFrom(btn: Element, model: Json = null) {
   const hc = !model && btn.closest('#hovercard');
   let type; let id; let name; let season = null; let episode = null;
-  const ep = model ? null : btn.closest('.ep');
+  const ep = model ? null : btn.closest<HTMLElement>('.ep');
   if (hc) {
     const it = state.byKey.get(hv.key);
     if (!it) return null;
@@ -25,7 +28,7 @@ export function requestFrom(btn, model = null) {
     id = m.id;
     if (type === 'tv') {
       if (ep) {
-        [season, episode] = ep.dataset.ep.split(':').map(Number);
+        [season, episode] = (ep.dataset.ep as string).split(':').map(Number);
       } else {
         const n = nextToWatch(m);
         season = n ? n.s : 1;
@@ -36,13 +39,13 @@ export function requestFrom(btn, model = null) {
   return { type, id: String(id), name, season, episode, key: type + ':' + id };
 }
 
-export function playFrom(btn, model = null) {
-  if (!model && btn.dataset.playKey) return playAiringEpisode(btn);
+export function playFrom(btn: Element, model: Json = null) {
+  if (!model && (btn as HTMLElement).dataset.playKey) return playAiringEpisode(btn as HTMLElement);
   const request = requestFrom(btn, model);
   if (!request) return;
   // Le lecteur s'ouvre tout de suite ; la meilleure source est choisie dedans (ou le sélecteur, réglage désactivé).
   // Épisode diffusé dans les 14 prochains jours (data-air) : lisible, et « Pas encore disponible » si aucune source.
-  const air = model ? undefined : btn.closest('.ep')?.dataset.air;
+  const air = model ? undefined : btn.closest<HTMLElement>('.ep')?.dataset.air;
   void Promise.resolve(playBest(request, btn, air ? { notYetAired: air } : {})).catch(() => undefined);
 }
 
@@ -50,8 +53,8 @@ export function playFrom(btn, model = null) {
  * Carte ou ligne d'un épisode bientôt diffusé (calendrier, suivis, fiche) : data-play-key = clé du titre,
  * data-play-season / data-play-episode, data-name, data-air (date de diffusion). Lance la recherche de sources de cet épisode.
  */
-async function playAiringEpisode(btn) {
-  const key = btn.dataset.playKey;
+async function playAiringEpisode(btn: HTMLElement) {
+  const key = btn.dataset.playKey as string;
   const [type, id] = key.split(':');
   const it = state.byKey.get(key);
   const air = btn.dataset.air || '';
@@ -68,12 +71,12 @@ async function playAiringEpisode(btn) {
 }
 
 /** Sélecteur de sources, ouvert dans le lecteur : choisir une source lance la lecture. */
-export function openSources(request, opener) {
+export function openSources(request: Best[0], opener: Best[1]) {
   return playBest(request, opener, { picker: true });
 }
 
 /** Reprise directe (carte « Reprendre la lecture ») : meilleure source, position enregistrée. `extra` : options de playBest. */
-export function playDirect(request, opener, extra = {}) {
+export function playDirect(request: Best[0], opener: Best[1], extra: Best[2] = {}) {
   return playBest(request, opener, { resume: 'auto', ...extra });
 }
 
@@ -82,9 +85,9 @@ export const closeVideo = closePlayer;
 // Préchargement : seulement un focus maintenu 1 s sur « Lecture » (télécommande, clavier) lance la recherche de sources en
 // arrière-plan. Un survol souris ne lance ni /stream ni les sondes du débrideur : le clic reste le déclencheur normal.
 const PREFETCH_FOCUS_MS = 1000;
-let focusTimer = null;
-const playBtn = (t) => (t instanceof Element ? t.closest('[data-play]') : null);
-function armPrefetch(e) {
+let focusTimer: ReturnType<typeof setTimeout> | undefined;
+const playBtn = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>('[data-play]') : null);
+function armPrefetch(e: FocusEvent) {
   const b = playBtn(e.target);
   if (!b) return;
   clearTimeout(focusTimer);

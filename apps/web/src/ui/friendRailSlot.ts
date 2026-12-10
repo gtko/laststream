@@ -12,5 +12,5 @@ export const stripSlotHTML = () => (socialAvailable() ? '<nav id="friend-strip" 
 /** Remplit le rail affiché et le tient à jour avec le store social. */
 export function mountRail() {
   if (!document.getElementById('friend-rail') && !document.getElementById('friend-strip')) return;
-  void import('./friendRail.js').then((m) => m.paintRail()).catch(() => undefined);
+  void import('./friendRail').then((m) => m.paintRail()).catch(() => undefined);
 }

@@ -102,7 +102,7 @@ beforeAll(async () => {
   catalog = await import('../src/ui/catalog');
   hero = await import('../src/ui/hero');
   hover = await import('../src/ui/hover');
-  await import('../src/ui/sources-ui.js');
+  await import('../src/ui/sources-ui');
   load = await import('../src/sources/load');
   state = await import('../src/ui/state.js');
 });

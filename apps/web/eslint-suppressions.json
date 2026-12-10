@@ -164,11 +164,6 @@
       "count": 6
     }
   },
-  "src/ui/providers.js": {
-    "laststream/no-html-sink": {
-      "count": 1
-    }
-  },
   "src/ui/recs-ui.js": {
     "laststream/no-html-sink": {
       "count": 2
@@ -192,11 +187,6 @@
   "src/ui/search.js": {
     "laststream/no-html-sink": {
       "count": 9
-    }
-  },
-  "src/ui/settings-nav.js": {
-    "laststream/no-html-sink": {
-      "count": 1
     }
   },
   "src/ui/settings-sources.js": {

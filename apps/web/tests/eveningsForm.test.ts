@@ -64,7 +64,7 @@ beforeAll(async () => {
   social = await import('../src/data/socialStore');
   ui = await import('../src/ui/eveningForm');
   actions = await import('../src/ui/eveningActions');
-  ww = await import('../src/ui/watchWith.js');
+  ww = await import('../src/ui/watchWith');
   card = await import('../src/ui/eveningCard');
   pane = await import('../src/ui/eveningsPane');
 });

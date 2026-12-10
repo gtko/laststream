@@ -6,7 +6,7 @@ import { isTrailerFailed } from '../data/trailerHealth';
 import { api, tmdb } from '../data/lt';
 import { getRegion } from '../data/prefs';
 import { EMPTY_DETAIL, GENRE_FR, IMG } from './constants.js';
-import { fetchProviders } from './providers.js';
+import { fetchProviders } from './providers';
 import { state } from './state.js';
 import { fmtMin, fmtNum } from './util';
 import { t as tr, intlLocale } from '../i18n';

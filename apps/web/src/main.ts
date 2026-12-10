@@ -72,7 +72,7 @@ import './ui/follows';
 import './ui/rate';
 import './ui/vfWatch';
 import './ui/calendar';
-import './ui/sources-ui.js';
+import './ui/sources-ui';
 import { announceShellReady } from './player/shell';
 import { servedByLastAddon } from './data/configSync';
 import { setServedOrigin } from './data/serverMode';

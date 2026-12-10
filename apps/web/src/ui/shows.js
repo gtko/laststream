@@ -17,7 +17,7 @@ import { svcError, topBar } from './fragments.js';
 import { tvTabsHTML } from './hubTabs';
 import { ICON } from './icons';
 import { openPlayer } from './player.js';
-import { fetchProviders, providersHTML } from './providers.js';
+import { fetchProviders, providersHTML } from './providers';
 import { go } from './router.js';
 import { state } from './state.js';
 import { fallbackHTML } from './typo';

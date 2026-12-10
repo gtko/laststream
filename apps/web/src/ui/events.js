@@ -20,7 +20,7 @@ import { cancelDwell, paintSound, setPreviewSound, stopPreview } from './preview
 import { go, goBack, openItem, route } from './router.js';
 import { motionHooks } from './motionHooks';
 import { buildSvcRows } from './services';
-import { playFrom } from './sources-ui.js';
+import { playFrom } from './sources-ui';
 import { openShareDialog } from './socialHooks.js';
 import { socialAvailable } from './socialButton';
 import { state } from './state.js';

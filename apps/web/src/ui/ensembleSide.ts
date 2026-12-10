@@ -18,16 +18,16 @@ const ACTIVITY_MAX = 4;
 
 /** Montage courant : compteur (une réponse d'un montage périmé n'écrit rien), profil, élément, état des chargements. */
 let gen = 0;
-let host = null;
+let host: HTMLElement | null = null;
 let owner = '';
 let activityStatus = 'loading';
 /** Billets libres restants, ou null tant qu'inconnu / en échec (la carte n'apparaît alors pas). */
-let freeTickets = null;
+let freeTickets: number | null = null;
 let subscribed = false;
 /** Dernier HTML écrit par élément. */
 const written = new WeakMap();
 
-const plural = (n, word) => n + ' ' + word + (n > 1 ? 's' : '');
+const plural = (n: number, word: string) => n + ' ' + word + (n > 1 ? 's' : '');
 
 function friendsCard() {
   const all = sortedFriends().filter((f) => !f.muted);
@@ -67,9 +67,9 @@ function paint() {
 }
 
 /** Remplit `el` (colonne latérale) et lance les deux chargements ; sans effet sur un autre montage ou un autre profil. */
-export function mountEnsembleSide(el) {
+export function mountEnsembleSide(el: Element) {
   const mine = ++gen;
-  host = el;
+  host = el as HTMLElement;
   owner = userStore.currentProfile().id;
   activityStatus = 'loading';
   freeTickets = null;
@@ -93,10 +93,10 @@ export function mountEnsembleSide(el) {
   );
 }
 
-detailEl.addEventListener('click', (e) => {
+(detailEl as HTMLElement).addEventListener('click', (e) => {
   if (state.kind !== 'ensemble') return;
-  const btn = e.target instanceof Element ? e.target.closest('[data-ens-invite]') : null;
+  const btn = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-ens-invite]') : null;
   if (!btn) return;
   e.preventDefault();
-  void inviteToParty(btn.dataset.ensInvite);
+  void inviteToParty(btn.dataset.ensInvite as string);
 });
