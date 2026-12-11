@@ -303,9 +303,6 @@
  "</b>, sous le nom de ton profil": [
   "src/ui/feedback.ts"
  ],
- "</i>En cours": [
-  "src/ui/homeSocialRows.ts"
- ],
  "</i>En direct": [
   "src/ui/parties.ts"
  ],
@@ -5879,6 +5876,7 @@
   "src/player/panels.ts",
   "src/ui/ficheModel.ts",
   "src/ui/forum.js",
+  "src/ui/homeSocialRows.ts",
   "src/ui/migration.js"
  ],
  "En cours de lecture": [
