@@ -118,6 +118,9 @@ describe('barre du haut : liens', () => {
   });
 });
 
+/** Écran étroit : topnavFit a replié tous les liens, leur accès rapide est affiché en tête d'Explorer. */
+const narrow = () => $$('.nav-pop-compact, .nav-pop-compact li').forEach((el) => { el.hidden = false; });
+
 describe('menu Explorer : accessibilité', () => {
   it('le bouton annonce son état (aria-expanded, aria-controls) et s’ouvre au clic', () => {
     const trigger = $('.nav-drop-btn');
@@ -133,6 +136,7 @@ describe('menu Explorer : accessibilité', () => {
   });
 
   it('Échap referme le menu et rend le focus au bouton', () => {
+    narrow();
     const trigger = $('.nav-drop-btn');
     click(trigger, 0); // ouverture au clavier : le focus entre dans le menu (accès rapide en tête, en écran étroit)
     expect(document.activeElement).toBe($('#nav-explore .nav-pop-compact a'));
@@ -143,6 +147,7 @@ describe('menu Explorer : accessibilité', () => {
   });
 
   it('les flèches parcourent les entrées ; flèche bas sur le bouton ouvre le menu', () => {
+    narrow();
     const trigger = $('.nav-drop-btn');
     // Ordre affiché (sans CSS en jsdom) : les cinq entrées du menu principal en tête, puis Ma liste, Collections, Découvrir, Calendrier.
     trigger.focus();

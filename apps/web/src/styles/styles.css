@@ -272,11 +272,12 @@ body.modal-open { overflow: hidden; }
 .nav-drop-btn svg { width: 14px; height: 14px; transform: rotate(90deg); transition: transform 0.2s ease; }
 .nav-drop-btn[aria-expanded="true"] svg { transform: rotate(270deg); }
 .nav-pop { position: absolute; top: calc(100% + 14px); z-index: 60; padding: 10px; border-radius: 14px; background: rgba(var(--surface-rgb), 0.97); border: 1px solid var(--line-2); box-shadow: 0 18px 40px rgba(var(--shade-rgb), 0.5); white-space: nowrap; }
-.nav-pop[hidden] { display: none; }
+.nav-pop[hidden], .nav-pop-compact[hidden] { display: none; }
 .nav-pop-explore { left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; width: min(440px, calc(100vw - 2 * var(--gutter))); }
 .nav-pop-profile { right: 0; width: 240px; }
 .nav-pop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.nav-pop-compact { display: none; order: -1; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); }
+.topbar .nav > a.is-folded { display: none; }
+.nav-pop-compact { display: grid; order: -1; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); }
 .nav-pop a, .nav-pop-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--soft); font: inherit; font-size: 14px; font-weight: 500; text-align: start; white-space: nowrap; cursor: pointer; }
 .nav-pop a:hover, .nav-pop a:focus-visible, .nav-pop-item:hover, .nav-pop-item:focus-visible { background: rgba(var(--ink-rgb), 0.08); color: var(--text-hi); }
 .nav-pop svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
@@ -353,11 +354,10 @@ body.modal-open { overflow: hidden; }
   .s-a .rows { margin-top: 40px; }
 }
 
-/* ---------- Navigation : Explorer reprend Séries, Films, Scènes cultes, TV, Streaming, Documentaires et Ensemble sous 1220 px ---------- */
-@media (max-width: 1219px) {
-  .s-a .nav-wide { display: none; }
-  .nav-pop-compact { display: grid; }
-}
+/* Navigation : les liens qui ne tiennent pas passent dans Explorer (mesuré par topnavFit, classe is-folded) ; si même
+   Explorer seul ne tient pas, « Ce soir ? » garde seulement son icône (nav-tight). */
+.topbar.nav-tight .nav-tonight { width: 40px; padding: 0; justify-content: center; }
+.topbar.nav-tight .nav-tonight span { display: none; }
 
 /* ---------- Tabbar jusqu'à 760 px : la barre du haut ne garde que logo, recherche et profil ---------- */
 @media (max-width: 760px) {

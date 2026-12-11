@@ -488,12 +488,7 @@ body.lp-open .ss { z-index: 620; }
   body.ss-open #app, body.ss-open #detail { padding-inline-end: 380px; }
   body.ss-open .topbar { right: 380px; }
 }
-/* Barre des amis ouverte : la barre du haut perd 380 px (456 px avec le rail d'amis). Les entrées du menu principal
-   passent dans « Explorer » comme sous 1220 px de large (styles.css), sinon elles chevauchent recherche et profil. */
-@media (min-width: 768px) and (max-width: 1675px) {
-  body.ss-open .s-a .nav-wide { display: none; }
-  body.ss-open .nav-pop-compact { display: grid; }
-}
+/* Barre des amis ouverte : la barre du haut perd 380 px ; topnavFit replie alors les liens qui ne tiennent plus. */
 
 /* Mobile < 768 px : page « Amis » de la barre de navigation du bas */
 @media (max-width: 767px) {
