@@ -3855,6 +3855,9 @@
  "Classiques romantiques": [
   "src/data/featured.ts"
  ],
+ "Clavier": [
+  "src/ui/searchTv.ts"
+ ],
  "Clic depuis la recherche": [
   "src/data/recoAdmin.ts"
  ],
@@ -5136,6 +5139,9 @@
  "Devenir ami avec {who} dès mon arrivée": [
   "src/ui/referral-join.ts"
  ],
+ "Dicter ou clavier de la TV": [
+  "src/ui/searchTv.ts"
+ ],
  "Difficile": [
   "src/ui/words.ts"
  ],
@@ -5769,6 +5775,7 @@
   "src/ui/auth-ui.js",
   "src/ui/channels/discover.ts",
   "src/ui/search.js",
+  "src/ui/searchTv.ts",
   "src/ui/socialCard.js",
   "src/ui/socialProfile.js"
  ],
@@ -5780,6 +5787,9 @@
  ],
  "Effacer la clé bêta": [
   "src/ui/admin/system.ts"
+ ],
+ "Effacer la dernière lettre": [
+  "src/ui/searchTv.ts"
  ],
  "Effacer la recherche": [
   "src/ui/hidden.ts",
@@ -6281,7 +6291,8 @@
   "src/ui/admin/platform.ts"
  ],
  "Espace": [
-  "src/data/featured.ts"
+  "src/data/featured.ts",
+  "src/ui/searchTv.ts"
  ],
  "Espace de stockage": [
   "src/ui/downloads.js"
@@ -9512,6 +9523,9 @@
  "Les épisodes n’ont pas pu être chargés.": [
   "src/ui/ficheSections.ts",
   "src/ui/shows.js"
+ ],
+ "Lettres et chiffres": [
+  "src/ui/searchTv.ts"
  ],
  "Leur TV ne sort pas sur le réseau sous forme lisible : utilise l’app de ton opérateur, ou un tuner TNT réseau.": [
   "src/ui/settingsTv.ts"
