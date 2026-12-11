@@ -30,7 +30,7 @@ import { backToMenu, goCategory, openedMore, reopenMore, showMenu, toggleMore, v
 import { audioPanel, capStatus, devicePanel, ENGINE_CHOICES, msgP, playbackPanel, preferredCardHTML, sensitiveCard, showPreferredPlayer, startDesc } from './settingsPanels';
 import { capOfPreset, navSubs, qualityLine, qualityPresetOf, refreshPreviews } from './settingsPreview';
 import { syncSteps } from './settingsTvStep';
-import { isTvDevice } from './device';
+import { isTvDevice, setTvMode } from './device';
 import { detailEl, toast, toastError } from './dom.js';
 import { esc } from './util';
 import { teardownFiche } from './fiche.js';
@@ -472,6 +472,7 @@ function syncQuality() {
 function applyToggle(pref, on) {
   // Mises à jour de l'interface : réglages propres à l'appareil, jamais envoyés au compte.
   if (pref === 'uiupdate-notify') { setUiUpdateNotify(on); return; }
+  if (pref === 'tv-ui') { setTvMode(on); return; } // interface TV : propre à l'appareil, la page se recharge
   if (pref === 'owned-only') { void import('../mediaServers/owned').then((m) => m.setOwnedOnly(on)).catch(() => undefined); return; }
   if (pref === 'uiupdate-auto') { setUiUpdateAuto(on); return; }
   if (pref === 'push-recap') { void import('./settings-push').then((m) => m.togglePush(on)).catch(() => undefined); return; }

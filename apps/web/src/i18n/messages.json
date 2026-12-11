@@ -800,7 +800,8 @@
  "Affichage": [
   "src/sources/picker.ts",
   "src/ui/calendarPage.ts",
-  "src/ui/libraryPage.ts"
+  "src/ui/libraryPage.ts",
+  "src/ui/settingsPanels.ts"
  ],
  "Affiche posée en position {n} sur {total}": [
   "src/ui/listReorder.ts"
@@ -7835,6 +7836,9 @@
  "Interface": [
   "src/data/adminModel.ts"
  ],
+ "Interface TV": [
+  "src/ui/settingsPanels.ts"
+ ],
  "Intro": [
   "src/player/markbar.ts",
   "src/player/sessionChapters.ts",
@@ -10957,6 +10961,9 @@
  ],
  "Navigation": [
   "src/remote/phoneView.ts"
+ ],
+ "Navigation aux flèches, comme avec une télécommande : sur un ordinateur, essaie-la au clavier (flèches, Entrée, Retour arrière). Raccourci : Ctrl+Alt+T. La page se recharge.": [
+  "src/ui/settingsPanels.ts"
  ],
  "Navigation principale": [
   "src/ui/home.js"

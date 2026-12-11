@@ -224,7 +224,11 @@ export function refreshSlide(key: string) {
   const it = hero.items.find((x) => x.key === key);
   if (!s || !it) return;
   if (detailOf(it).released === false) { dropSlide(key); return; }
-  (s.querySelector('.hero-content') as HTMLElement).innerHTML = heroContentHTML(it, hero.label(it)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+  const content = s.querySelector('.hero-content') as HTMLElement;
+  // Bouton choisi à la télécommande : il garde le focus (même rang) après le nouveau rendu.
+  const focusAt = Array.from(content.querySelectorAll('button, a[href]')).indexOf(document.activeElement as Element);
+  content.innerHTML = heroContentHTML(it, hero.label(it)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+  if (focusAt >= 0) (content.querySelectorAll<HTMLElement>('button, a[href]')[focusAt] ?? content.querySelector<HTMLElement>('button'))?.focus();
 }
 
 /** Le lecteur plein écran se ferme : la minuterie du carrousel reprend. */
@@ -293,12 +297,41 @@ document.addEventListener('click', (e) => {
   if (dot) { e.preventDefault(); e.stopPropagation(); go(Number(dot.dataset.heroGo), true); }
 }, true);
 
+/**
+ * Télécommande (mode TV) sur un bouton du bandeau : gauche / droite vont d'abord au bouton voisin (Lecture → Plus d'infos) ;
+ * au bord, titre précédent ou suivant, le focus restant sur le bouton de même rang. Vrai si la touche est laissée à la
+ * navigation de la page (bouton voisin).
+ */
+function tvHeroKey(t: Element, step: number): boolean {
+  const btns = (s: Element | undefined) => (s ? Array.from(s.querySelectorAll<HTMLElement>('.hero-actions :is(button, a[href]):not([disabled])')) : []);
+  const cur = btns(t.closest('.hero-slide') ?? undefined);
+  const i = cur.indexOf(t as HTMLElement);
+  if (i < 0) return false;
+  if (cur[i + step]) return true;
+  go(hero.i + step, true);
+  // Les boutons de la diapositive qui arrive ne deviennent focusables qu'une fois visibles (fondu) : quelques essais.
+  const want = (tries: number) => {
+    const next = btns(slides()[hero.i]);
+    const el = next[Math.min(i, next.length - 1)];
+    el?.focus();
+    if (el && document.activeElement !== el && tries > 0) requestAnimationFrame(() => want(tries - 1));
+  };
+  want(40);
+  return false;
+}
+
 document.addEventListener('keydown', (e) => {
   if (!hero.el || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
   const t = e.target;
   if (!(t instanceof Element) || !hero.el.contains(t) || t.closest('input, textarea, select')) return;
+  const step = e.key === 'ArrowRight' ? 1 : -1;
+  if (t !== hero.el && document.documentElement.dataset.device === 'tv') {
+    if (tvHeroKey(t, step)) return;
+    e.preventDefault();
+    return;
+  }
   e.preventDefault();
-  go(hero.i + (e.key === 'ArrowRight' ? 1 : -1), true);
+  go(hero.i + step, true);
 });
 
 // Fin de la bande-annonce de la diapositive affichée (preview.js) : titre suivant, avec ou sans le son.

@@ -45,7 +45,7 @@ import { userStore } from './data/userStore';
 import { settleExternalWatch } from './player/externalWatch';
 import { renderLater, renderLibrary, renderLibraryPage } from './ui/library';
 import { applyTheme, readTheme } from './data/theme';
-import { applyDeviceMode } from './ui/device';
+import { applyDeviceMode, isTvDevice } from './ui/device';
 import { resetToken, runResetFlow } from './ui/reset-ui';
 import { ensureServerSetup } from './ui/server-setup';
 import { app as appNode, detailEl as detailNode, toast } from './ui/dom.js';
@@ -152,6 +152,8 @@ if (isKidProfile()) {
   if (kidSection('tv')) document.body.classList.add('kid-tv');
 }
 applyDeviceMode(); // mode TV (ODY-234) : data-device sur <html>
+// Navigation à la télécommande (flèches centrées, défilement doux), chargée à part et seulement en mode TV.
+if (isTvDevice()) void import('./ui/tvNav').then((m) => m.startTvNav(), () => {});
 applyTheme(readTheme()); // après la synchronisation des préférences du profil
 // Lien de partage d'une ambiance (?theme=…) : ajoutée au profil, Réglages > Apparence s'ouvre.
 if (/[?&]theme=lstheme1\./.test(location.search)) void import('./ui/themeLink').then((m) => m.receiveThemeLink());
