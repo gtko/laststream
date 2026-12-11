@@ -5048,6 +5048,9 @@
  "Derniers badges": [
   "src/ui/featuresPage.ts"
  ],
+ "Derniers films sortis": [
+  "src/data/collections/catalog.ts"
+ ],
  "Derniers signaux": [
   "src/ui/admin/reco.ts"
  ],
@@ -16032,6 +16035,9 @@
  "Séries en cours": [
   "src/ui/stats.ts"
  ],
+ "Séries en cours de diffusion": [
+  "src/data/collections/catalog.ts"
+ ],
  "Séries et épisodes": [
   "src/ui/settingsPanels.ts"
  ],
@@ -18511,6 +18517,9 @@
  ],
  "carte": [
   "src/ui/pickSwipe.js"
+ ],
+ "catalogue : {pays}": [
+  "src/ui/collections.ts"
  ],
  "catalogue ajouté": [
   "src/data/migration/addons.ts"

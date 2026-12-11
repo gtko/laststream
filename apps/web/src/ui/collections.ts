@@ -20,6 +20,7 @@ import { observeTiles, posterCard } from './tiles';
 import { palette } from './typo';
 import { esc } from './util';
 import { t as tr, intlLocale } from '../i18n';
+import { getRegion } from '../data/prefs';
 
 const GIF_DELAY_MS = 150;
 const HUB_PREVIEW = 12; // tuiles par catégorie dans la vue « Toutes »
@@ -33,7 +34,7 @@ export interface FolderGridOpts {
   sort: string;
   media: string;
   key?: string;
-  onCount?: (n: number, done: boolean, total: number) => void;
+  onCount?: (n: number, done: boolean, total: number, region?: string) => void;
 }
 type GlobalOff = Window & { [GLOBAL_KEY]?: () => void };
 
@@ -359,7 +360,7 @@ export function startFolderGrid(o: FolderGridOpts) {
       if (token !== state.token || ctx.cancelled) return { html: '', done: true };
       const items = await filterAvailable(res.items.map((r) => register(toItem(r, r.media_type))));
       loaded += items.length;
-      if (o.onCount) o.onCount(loaded, res.done, ctx.total);
+      if (o.onCount) o.onCount(loaded, res.done, ctx.total, ctx.region);
       return { html: items.map((it) => posterCard(it)).join(''), done: res.done, advance: res.advance };
     },
     after: (host) => observeTiles(host),
@@ -375,6 +376,14 @@ export function startFolderGrid(o: FolderGridOpts) {
 // ---------- Page d'un dossier #/collection/{id} ----------
 
 const nTitres = (n: number) => n.toLocaleString(intlLocale()) + (n > 1 ? ' titres' : ' titre');
+
+/** « · catalogue des États-Unis » quand le service n'existe pas dans le pays de l'utilisateur (voir catalogRegion). */
+function regionNote(region: string | undefined): string {
+  if (!region || region === getRegion().code) return '';
+  let name = region;
+  try { name = new Intl.DisplayNames([intlLocale()], { type: 'region' }).of(region) || region; } catch (_) { /* nom du pays indisponible : code */ }
+  return ' · ' + tr('catalogue : {pays}', { pays: name });
+}
 
 /** Collection générée d'une personne (`gen-cast-500`, `gen-crew-500`) : sa page #/person/{id}, rangée par rangées. */
 export function personHref(id: string): string | null {
@@ -447,7 +456,7 @@ export async function showCollection(id: string) {
     count.textContent = '';
     startFolderGrid({
       host: grid, folder: shown, sort: hist.sort, media: hist.media, key: location.hash + '|' + hist.sort + '|' + hist.media,
-      onCount: (n, done, total) => { count.textContent = done ? nTitres(n) : (total > n ? tr('Environ {total}', { total: nTitres(total) }) : tr('{n} et plus', { n: nTitres(n) })); },
+      onCount: (n, done, total, region) => { count.textContent = (done ? nTitres(n) : (total > n ? tr('Environ {total}', { total: nTitres(total) }) : tr('{n} et plus', { n: nTitres(n) }))) + regionNote(region); },
     });
   };
   tools.addEventListener('click', (e) => {
