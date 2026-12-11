@@ -21,7 +21,7 @@ export interface NowRoom {
 }
 
 /** Cartes « regarde » au plus (les salons passent avant). */
-export const NOW_MAX = 8;
+const NOW_MAX = 8;
 /** Visages de la carte « en ligne ». */
 const ONLINE_FACES = 3;
 
