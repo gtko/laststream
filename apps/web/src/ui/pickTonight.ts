@@ -83,7 +83,7 @@ export function cardHTML(it: PickTitle & { ai?: boolean }, d: TonightDetail, now
     '<a class="pk-tn-media" href="' + esc(ficheHash(it.type, it.id)) + '" data-go tabindex="-1" aria-hidden="true">' +
     (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '') + '</a>' +
     '<div class="pk-tn-body"><p class="pk-tn-eyebrow">' + esc(it.ai ? t('Choisi pour toi par l’IA · n° {n}', { n }) : t('Proposition n° {n}', { n })) + '</p>' +
-    '<h2 class="pk-tn-title" id="pk-tn-t"><a href="' + esc(ficheHash(it.type, it.id)) + '" data-go>' + esc(it.name) + '</a></h2>' +
+    '<h2 class="pk-tn-title" id="pk-tn-t">' + esc(it.name) + '</h2>' +
     '<p class="pk-tn-meta">' + esc(metaLine(it, d, now)) + '</p>' +
     (it.overview ? '<p class="pk-tn-ov">' + esc(it.overview) + '</p>' : '') +
     '<div class="pk-tn-actions" data-nav><button type="button" class="btn btn-primary" data-tn-play>' + esc(t('Lire maintenant')) + '</button>' +
