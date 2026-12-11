@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.224 – 2026-12-11
+
+- Lecteur unifié sur Android / Android TV et pilotable à la télécommande (#315) — @gtko
+
 ## v1.0.223 – 2026-12-11
 
 - Collections : tuiles dynamiques sans double titre (#314) — @gtko
