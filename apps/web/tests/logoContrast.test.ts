@@ -26,3 +26,58 @@ describe('logoContrast', () => {
     expect(probeUrl('https://exemple.org/logo.png')).toBe('https://exemple.org/logo.png');
   });
 });
+
+describe('logoContrast dans la page', () => {
+  it('pose logo-dark / logo-dim / rien selon le logo chargé, mesure une fois par adresse, ignore le reste', async () => {
+    const { vi } = await import('vitest');
+    const { initLogoContrast } = await import('../src/ui/logoContrast');
+    const pixels: Record<string, number[]> = { 'noir.png': [0, 0, 0, 255], 'sang.png': [200, 40, 40, 255], 'blanc.png': [255, 255, 255, 255] };
+    let current = '';
+    const probes: string[] = [];
+    class FakeImage {
+      crossOrigin = ''; decoding = ''; naturalWidth = 200; naturalHeight = 100;
+      onload: (() => void) | null = null; onerror: (() => void) | null = null;
+      set src(v: string) {
+        probes.push(v);
+        queueMicrotask(() => {
+          if (v.includes('casse')) { this.onerror?.(); return; }
+          current = Object.keys(pixels).find((k) => v.endsWith(k)) || '';
+          this.onload?.();
+        });
+      }
+    }
+    vi.stubGlobal('Image', FakeImage);
+    const ctx = { drawImage: () => {}, getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: Uint8ClampedArray.from(Array.from({ length: w * h }, () => pixels[current] || [0, 0, 0, 0]).flat()) }) };
+    const getCtx = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation((() => ctx) as never);
+    initLogoContrast();
+    const mk = (src: string, cls = 'logo-img') => {
+      const img = document.createElement('img');
+      img.className = cls; img.setAttribute('src', 'https://image.tmdb.org/t/p/w780/' + src);
+      document.body.appendChild(img);
+      img.dispatchEvent(new Event('load'));
+      return img;
+    };
+    const dark = mk('noir.png');
+    const dim = mk('sang.png');
+    const light = mk('blanc.png');
+    const broken = mk('casse.png');
+    const other = mk('noir.png', 'avatar');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(dark.classList.contains('logo-dark')).toBe(true);
+    expect(dim.classList.contains('logo-dim')).toBe(true);
+    expect(light.className).toBe('logo-img');
+    expect(broken.className).toBe('logo-img');
+    expect(other.className).toBe('avatar');
+    dark.dispatchEvent(new Event('load')); // même logo rechargé : pas de seconde mesure
+    const again = mk('noir.png'); // autre élément, même adresse : résultat gardé
+    await new Promise((r) => setTimeout(r, 0));
+    expect(again.classList.contains('logo-dark')).toBe(true);
+    expect(probes.filter((p) => p.endsWith('noir.png'))).toEqual(['https://image.tmdb.org/t/p/w185/noir.png']);
+    getCtx.mockImplementation((() => null) as never); // pas de canevas 2D : logo laissé tel quel
+    const noCtx = mk('autre.png');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(noCtx.className).toBe('logo-img');
+    getCtx.mockRestore();
+    vi.unstubAllGlobals();
+  });
+});
