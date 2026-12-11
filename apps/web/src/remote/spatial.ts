@@ -11,15 +11,19 @@ export type Dir = 'up' | 'down' | 'left' | 'right';
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 /**
  * Commandes pensées pour la souris, sautées à la télécommande : options des cartes, flèches et points du bandeau,
- * flèches de défilement des rangées, liens « Tout voir » des titres de rangée (repris par le menu ; pas les onglets des hubs ni « Voir les N »), menu ••• des rangées, croix de la carte des badges ; et le bandeau lui-même (on va
+ * flèches de défilement des rangées, liens « Tout voir » des titres de rangée (repris par le menu ; pas les onglets des hubs ni « Voir les N »), menu ••• des rangées, croix de la carte des badges, « Détail » des notes de la fiche (inutile de loin) ; et le bandeau lui-même (on va
  * directement à ses boutons). Elles restent cliquables.
  */
-export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x';
+export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell';
 
 export interface Box { left: number; top: number; width: number; height: number }
 
-/** Marge (px) pour qu'un élément compte dans la ligne la plus proche, en haut / bas. */
+/**
+ * Marge (px) pour qu'un élément compte dans la ligne la plus proche, en haut / bas : la hauteur de l'élément le plus proche
+ * (ce qui le chevauche est sur sa ligne), entre 24 et 100. Une ligne de petites pastilles ne s'étend pas à la rangée suivante.
+ */
 const LINE_SLACK = 100;
+const lineSlack = (h: number) => Math.min(LINE_SLACK, Math.max(24, h));
 
 /**
  * Indice du meilleur candidat depuis `from` dans la direction `dir`, ou -1. Fonction pure, testée : un candidat doit être
@@ -46,8 +50,9 @@ export function pickNext(from: Box, candidates: readonly Box[], dir: Dir): numbe
     scored.push({ i, along: Math.max(0, along), across });
   });
   if (!scored.length) return -1;
-  const nearest = Math.min(...scored.map((c) => c.along));
-  const pool = vertical ? scored.filter((c) => c.along <= nearest + LINE_SLACK) : scored;
+  const first = scored.reduce((a, c) => (c.along < a.along ? c : a));
+  const slack = lineSlack((candidates[first.i] as Box).height);
+  const pool = vertical ? scored.filter((c) => c.along <= first.along + slack) : scored;
   let best = pool[0]!;
   for (const c of pool) {
     const score = vertical ? c.across * 4 + c.along : c.along + 2 * c.across;

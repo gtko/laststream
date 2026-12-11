@@ -69,3 +69,19 @@
   .wk-day + .wk-day { margin-inline-start: 12px; padding-inline-start: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .wk-media { transition: none; } .wk-card, .wk-more { transition: none; } .wk-card:hover, .wk-card:focus-visible, .wk-more:focus-visible { transform: none; } }
+
+/* Mode TV : affiches plus grandes, lisibles à 3 m ; la carte choisie est centrée par la navigation commune (ui/tvNav.ts). */
+[data-device="tv"] .wk-top { gap: 14px 28px; }
+[data-device="tv"] .wk-pills { gap: 12px; }
+[data-device="tv"] .wk-pills .pill { min-height: 52px; padding: 0 24px; font-size: 18px; }
+[data-device="tv"] .wk-track { padding-block: 16px 20px; }
+[data-device="tv"] .wk-day { gap: 14px; }
+[data-device="tv"] .wk-day + .wk-day { margin-inline-start: 28px; padding-inline-start: 28px; }
+[data-device="tv"] .wk-head { font-size: 20px; gap: 10px; }
+[data-device="tv"] .wk-date { font-size: 18px; }
+[data-device="tv"] .wk-list { gap: 18px; }
+[data-device="tv"] :is(.wk-card, .wk-more) { flex-basis: 184px; width: 184px; gap: 10px; }
+[data-device="tv"] .wk-card:focus-visible, [data-device="tv"] .wk-more:focus-visible { transform: scale(1.08); }
+[data-device="tv"] .wk-badge { font-size: 13px; padding: 3px 9px; inset-inline-start: 8px; bottom: 8px; }
+[data-device="tv"] .wk-name { font-size: 17px; }
+[data-device="tv"] .wk-more-l { font-size: 16px; }

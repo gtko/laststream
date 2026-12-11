@@ -143,6 +143,11 @@ describe('accueil éditorialisé', () => {
     all[all.length - 1]!.focus();
     key('ArrowRight');
     expect(document.activeElement).toBe(all[all.length - 1]);
+    // Mode TV : la touche est laissée à la navigation commune (ui/tvNav.ts), qui centre l'affiche.
+    document.documentElement.dataset.device = 'tv';
+    all[0]!.focus();
+    expect(key('ArrowRight')).toBe(true);
+    delete document.documentElement.dataset.device;
     expect(slot.querySelectorAll('[data-wk]').length).toBe(4); // Tout + 3 voies
     (slot.querySelector('[data-wk="digital"]') as HTMLButtonElement).click();
     expect(slot.querySelectorAll('.wk-card').length).toBe(1);

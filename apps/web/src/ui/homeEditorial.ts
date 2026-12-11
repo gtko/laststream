@@ -327,7 +327,8 @@ async function renderWeek(slot: Element) {
     el.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
   };
   track.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    // Mode TV : la navigation commune (ui/tvNav.ts) parcourt la rangée et centre l'affiche choisie.
+    if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || document.documentElement.dataset.device === 'tv') return;
     const list = cards();
     const i = list.indexOf(document.activeElement as Element);
     if (i < 0) return;
