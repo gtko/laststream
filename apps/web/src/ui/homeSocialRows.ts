@@ -2,7 +2,7 @@
  * polling), /home/watching et /home/recommendations (LAST-191), soirées proposées de data/homeSocial.ts (vides tant que le
  * serveur n'en sert pas). Une section sans donnée n'est pas écrite ; un échec réseau la fait disparaître sans bruit. Tout texte
  * venant du serveur passe par esc(). */
-import { getState, subscribe } from '../data/socialStore';
+import { getState, requestJoin, subscribe } from '../data/socialStore';
 import { homeRecommendations, homeWatching } from '../data/socialV3Api';
 import { listParties } from '../data/socialApi';
 import { userStore } from '../data/userStore';
@@ -10,6 +10,7 @@ import { connectHomeEvenings, loadHomeEvenings } from '../data/eveningsHome';
 import { subscribeEvenings } from '../data/eveningsStore';
 import { openEveningForm } from './eveningForm';
 import { circleOf, friendName, eveningDay, eveningTime, hasEveningJoin, joinEvening, upcomingEvenings } from '../data/homeSocial';
+import { nowHTML } from './homeSocialNow';
 import { toast } from './dom.js';
 import { socialAvailable } from './socialButton';
 import { posterSrc } from './socialFmt';
@@ -157,16 +158,23 @@ let lastTop: HTMLElement | null = null;
 let lastMobile = '';
 let subscribed = false;
 
-/** Écrit les sections à partir du modèle chargé et de l'état du store ; sans effet si rien n'a changé. */
-export function renderSlot(s = getState(), now = Date.now()) {
-  const el = document.getElementById('social-slot');
-  const top = document.getElementById('social-mobile');
-  if (!el && !top) return;
-  const friends = circleOf(s);
-  const rooms = friendRooms(model.rooms, friends);
-  const on = socialAvailable();
-  const html = on ? tonightHTML(rooms, upcomingEvenings(now), friends) + watchingHTML(model.watching) + recommendationsHTML(model.recos) : '';
-  const mobile = on ? mobileLiveHTML(rooms) : '';
+let nowEl: HTMLElement | null = null;
+let nowHtml = '';
+/** Écrit la rangée « maintenant » si elle a changé ; le focus télécommande reste sur le même bouton (présence qui bouge). */
+function paintNow(el: HTMLElement | null, html: string) {
+  if (!el || (el === nowEl && html === nowHtml)) return;
+  const cur = document.activeElement;
+  const key = cur instanceof HTMLElement && el.contains(cur) ? cur.outerHTML : '';
+  nowEl = el;
+  nowHtml = html;
+  // eslint-disable-next-line laststream/no-html-sink -- données serveur échappées par esc (nowHTML)
+  el.innerHTML = html;
+  const same = key ? Array.from(el.querySelectorAll<HTMLElement>('a, button')).find((b) => b.outerHTML === key) : null;
+  if (same) same.focus({ preventScroll: true });
+}
+
+/** Écrit les sections du bas et la carte mobile si elles ont changé. */
+function paintSlots(el: HTMLElement | null, top: HTMLElement | null, html: string, mobile: string) {
   if (el === lastEl && top === lastTop && html === lastHtml && mobile === lastMobile) return;
   lastEl = el;
   lastTop = top;
@@ -176,6 +184,20 @@ export function renderSlot(s = getState(), now = Date.now()) {
   if (el) el.innerHTML = html;
   // eslint-disable-next-line laststream/no-html-sink -- données serveur échappées par esc (mobileLiveHTML)
   if (top) top.innerHTML = mobile;
+}
+
+/** Écrit les sections à partir du modèle chargé et de l'état du store ; sans effet si rien n'a changé. */
+export function renderSlot(s = getState(), at = Date.now()) {
+  const el = document.getElementById('social-slot');
+  const top = document.getElementById('social-mobile');
+  const now = document.getElementById('social-now');
+  if (!el && !top && !now) return;
+  const friends = circleOf(s);
+  const rooms = friendRooms(model.rooms, friends);
+  if (!socialAvailable()) { paintNow(now, ''); paintSlots(el, top, '', ''); return; }
+  paintNow(now, nowHTML(s, rooms));
+  // Les salons passent dans « Avec tes amis, maintenant » quand elle est posée : « Ensemble, ce soir » ne les répète pas.
+  paintSlots(el, top, tonightHTML(now ? [] : rooms, upcomingEvenings(at), friends) + watchingHTML(model.watching) + recommendationsHTML(model.recos), mobileLiveHTML(rooms));
 }
 
 /** Charge les trois sources en parallèle puis dessine ; les amis qui arrivent plus tard redessinent sans nouvelle requête. */
@@ -205,8 +227,21 @@ document.addEventListener('click', (e) => {
     if (!openEveningForm({ opener: plan })) location.hash = '#/ensemble';
     return;
   }
+  const join = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-hsn-join]') : null;
+  if (join) {
+    e.preventDefault();
+    askJoin(join.dataset.hsnJoin as string);
+    return;
+  }
   const b = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-hsr-evening]') : null;
   if (!b) return;
   e.preventDefault();
   void joinEvening(b.dataset.hsrEvening as string).then((ok) => { if (!ok) toast(t('Cette soirée n’est plus disponible.')); });
 });
+
+/** « Rejoindre » un ami qui regarde seul : lui demande une watch party synchronisée (il accepte depuis sa notification). */
+function askJoin(pid: string) {
+  const f = circleOf(getState()).find((x) => x.pid === pid);
+  const name = f ? friendName(f) : t('Ton ami');
+  void requestJoin(pid).then(() => toast(t('Demande envoyée à {f}', { f: name })), () => toast(t('{name} ne peut pas t’accueillir pour le moment.', { name })));
+}

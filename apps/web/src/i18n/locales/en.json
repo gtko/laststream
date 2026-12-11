@@ -6565,5 +6565,22 @@
  "Cinéaste": "Filmmaker",
  "Cinéma du monde": "World cinema",
  "Saga": "Saga",
- "Télé-réalité": "Reality TV"
+ "Télé-réalité": "Reality TV",
+ "1 place": "1 spot",
+ "1 regarde": "1 watching",
+ "Avec tes amis, maintenant": "With your friends, right now",
+ "Lancer une soirée": "Start a watch night",
+ "Libres pour regarder avec toi": "Free to watch with you",
+ "Personne ne regarde encore": "Nobody is watching yet",
+ "Regarder seul": "Watch alone",
+ "Regarder seul : {title}": "Watch alone: {title}",
+ "Rejoindre {name}": "Join {name}",
+ "Salon ouvert": "Open room",
+ "soirée à {nb}": "{nb} watching together",
+ "{a} et {b}": "{a} and {b}",
+ "{a} et {n} autres": "{a} and {n} others",
+ "{n} places": "{n} spots",
+ "{n} regardent": "{n} watching",
+ "{who} est en ligne": "{who} is online",
+ "{who} sont en ligne": "{who} are online"
 }
