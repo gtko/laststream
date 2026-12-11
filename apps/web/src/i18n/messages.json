@@ -534,6 +534,7 @@
   "src/ui/admin/pilotage.ts"
  ],
  "Action": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
   "src/ui/admin/community.ts",
@@ -1158,6 +1159,7 @@
   "src/ui/parties.ts"
  ],
  "Animation": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
   "src/ui/constants.ts",
@@ -4180,6 +4182,7 @@
   "src/ui/settings.js"
  ],
  "Comédie": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
   "src/ui/constants.ts",
@@ -5390,6 +5393,7 @@
   "src/data/avatars.ts"
  ],
  "Drame": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
   "src/ui/constants.ts",
@@ -6488,6 +6492,7 @@
   "src/data/homeFilters.ts"
  ],
  "Famille": [
+  "src/data/collections/catalog.ts",
   "src/data/homeLayout.ts",
   "src/data/taste.ts",
   "src/ui/constants.ts",
@@ -7079,6 +7084,7 @@
  "Genre": [
   "src/data/collections/catalog.ts",
   "src/ui/addonCatalogPage.ts",
+  "src/ui/collections.ts",
   "src/ui/discover.ts",
   "src/ui/homeAdd.ts",
   "src/ui/homeCreate.ts"
@@ -7309,6 +7315,7 @@
   "src/ui/socialHooks.ts"
  ],
  "Horreur": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
@@ -11320,9 +11327,6 @@
  "Nouveautés": [
   "src/ui/services.ts"
  ],
- "Nouveautés et genres sur {title}": [
-  "src/ui/collections.ts"
- ],
  "Nouveautés jeunesse": [
   "src/data/kid.ts",
   "src/data/rows.ts"
@@ -14038,6 +14042,7 @@
   "src/data/avatars.ts"
  ],
  "Romance": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
@@ -14846,6 +14851,7 @@
   "src/data/heroes/render.ts"
  ],
  "Science-fiction": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/data/taste.ts",
@@ -16474,6 +16480,7 @@
   "src/data/avatars.ts"
  ],
  "Thriller": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
   "src/ui/constants.ts",
@@ -16876,6 +16883,9 @@
  ],
  "Tous les films produits par les studios {studio}, les plus regardés d’abord.": [
   "src/ui/search.js"
+ ],
+ "Tous les genres": [
+  "src/ui/collections.ts"
  ],
  "Tous les pays": [
   "src/ui/tv.js"
