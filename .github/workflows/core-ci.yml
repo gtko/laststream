@@ -129,7 +129,7 @@ jobs:
     timeout-minutes: 15
     env:
       TLA_VERSION: v1.8.0
-      TLA_SHA256: 28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b
+      TLA_SHA256: f2f243b0a8207e164e7291ef14d0c1fae7be9c7ff00f3b613a72fc407ac4e22a
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
