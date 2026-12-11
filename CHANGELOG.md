@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.220 – 2026-12-11
+
+- Menu du haut : plus de chevauchement sur ordinateur (#307) — @gtko
+
 ## v1.0.219 – 2026-12-11
 
 - Android : bibliothèques natives alignées sur 16 Ko pour Google Play (#306) — @gtko
