@@ -57,7 +57,7 @@ const watched = new WeakSet<Element>();
 let resize: ResizeObserver | null = null;
 
 /** Ajuste toutes les barres affichées ; les nouvelles sont suivies (redimensionnement de leur boîte). */
-export function fitAllTopbars(): void {
+function fitAllTopbars(): void {
   document.querySelectorAll<HTMLElement>('.topbar').forEach((bar) => {
     if (resize && !watched.has(bar)) {
       watched.add(bar);
