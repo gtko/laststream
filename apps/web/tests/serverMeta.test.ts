@@ -183,6 +183,15 @@ describe('fiche serveur dans le détail', () => {
     expect(m.canon.seasons.map((s: any) => s.number)).toEqual([1, 2]);
     expect(m.nEpisodes).toBe(3);
     expect(detail().querySelector('#f-rates')!.innerHTML).toContain('IMDb');
+    // Puces de chaque site visibles d'emblée sur la fiche, sans bouton « Détail ».
+    expect(detail().querySelector<HTMLElement>('#f-rates .ss-detail')!.hidden).toBe(false);
+    expect(detail().querySelector('#f-rates [data-rates-more]')).toBeNull();
+  });
+
+  it('note TMDB du catalogue en repli seulement à partir de 20 votes', () => {
+    expect(ficheSections.tmdbVoteFallback({ vote: 10, votes: 1 })).toBe(0);
+    expect(ficheSections.tmdbVoteFallback({ vote: 7.5, votes: 20 })).toBe(75);
+    expect(ficheSections.tmdbVoteFallback({ vote: 0, votes: 500 })).toBe(0);
   });
 
   it('fiche sans épisodes : TVDB pris dans la fiche, épisodes repris par l’ancien appel', async () => {

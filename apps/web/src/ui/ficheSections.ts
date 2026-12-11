@@ -38,6 +38,12 @@ const serverRatingsOf = (m: Fiche) => {
   return r && typeof r === 'object' ? r : null;
 };
 
+/** Votes TMDB en dessous desquels la note du catalogue ne sert pas de repli (« 10,0 Excellent » sur un seul vote). */
+const MIN_TMDB_VOTES = 20;
+
+/** Note TMDB du catalogue (sur 100) en repli, seulement si assez de personnes ont voté. */
+export const tmdbVoteFallback = (m: Fiche) => (m.vote && (m.votes || 0) >= MIN_TMDB_VOTES ? m.vote * 10 : 0);
+
 export async function fillRatings(m: Fiche, token: number) {
   const slot = root.querySelector<HTMLElement>('#f-rates');
   if (!slot) return;
@@ -49,14 +55,14 @@ export async function fillRatings(m: Fiche, token: number) {
     } catch (_) { /* notes indisponibles */ }
   }
   if (token !== state.token) return;
-  const fallback = m.vote ? m.vote * 10 : 0;
+  const fallback = tmdbVoteFallback(m);
   const summary = summarize(r, fallback);
   if (!summary) { slot.hidden = true; return; }
   // Bloc du score, bouton « Détail » et avis en 3 mots : module chargé à la demande (hors du démarrage).
   const alive = () => token === state.token;
   const mod = await import('./ficheScore').catch(() => null);
   if (!mod) { slot.hidden = true; return; }
-  if (alive()) mod.renderScore(slot, { m, summary, score: fmtNum(summary.score, 1), detail: ratingList(r, fallback), alive, vibe, esc });
+  if (alive()) mod.renderScore(slot, { m, summary, score: fmtNum(summary.score, 1), detail: ratingList(r, fallback), alive, vibe, esc, open: true });
 }
 
 export async function fillCollection(m: Fiche, token: number) {
