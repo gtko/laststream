@@ -175,8 +175,11 @@ function replacementOf(all: HTMLElement[]): HTMLElement | undefined {
   return best;
 }
 
+/** Rail latéral du mode TV (ui/tvRail.ts) : il gère ses propres flèches, la navigation de la page ne l'atteint jamais. */
+const IN_RAIL = '#tv-rail';
+
 function candidates(): HTMLElement[] {
-  return Array.from(scope().querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.matches(REMOTE_SKIP) && visible(el));
+  return Array.from(scope().querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.matches(REMOTE_SKIP) && !el.closest(IN_RAIL) && visible(el));
 }
 
 /** Élément « choisi » d'un groupe : saison affichée, onglet ou filtre actif. */
@@ -245,6 +248,16 @@ export function revealCentered(el: Element, behavior: ScrollBehavior = 'smooth')
   if (pinned(el)) return;
   const top = pageScroll({ scroll: page.scrollTop, start: r.top, size: r.height, view: innerHeight, max: page.scrollHeight - innerHeight, inset: topInset() });
   if (Math.abs(top - page.scrollTop) > 1) window.scrollTo({ top, behavior });
+}
+
+/** Donne le focus au bouton principal de l'écran (sortie du rail TV, page qui vient de s'ouvrir) ; vrai si un élément l'a reçu. */
+export function focusFirstOnScreen(): boolean {
+  const target = firstOnScreen(candidates());
+  if (!target) return false;
+  target.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
+  rememberInRow(target);
+  revealCentered(target);
+  return true;
 }
 
 /** Déplace le focus ; vrai si un élément l'a reçu. */

@@ -8,6 +8,7 @@
  * navigation spatiale (remote/spatial.ts) choisit l'élément, qui est centré à l'écran avec un défilement doux. */
 import { isPlayerFull } from '../player/sessionLoader';
 import { rememberInRow, revealCentered, spatialMove, type Dir } from '../remote/spatial';
+import { mountTvRail, openTvRail } from './tvRail';
 
 const DIRS: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 /** Touche maintenue : un pas toutes les 110 ms au plus, pour que le défilement doux suive au lieu de s'emballer. */
@@ -45,13 +46,16 @@ export function onTvArrow(e: KeyboardEvent): void {
   // Jamais le déplacement natif de la WebView, même quand rien ne bouge (bout de rangée) : un seul comportement.
   e.preventDefault();
   if (tooSoon(e)) return;
+  if (spatialMove(dir)) return;
+  // Plus rien à gauche (début d'une rangée, bouton du bord) : le rail du menu s'ouvre.
+  if (dir === 'left') { openTvRail(); return; }
   // Plus rien à choisir en haut / bas (texte, infos sous les boutons de la fiche) : la page défile pour le lire.
-  if (!spatialMove(dir) && (dir === 'up' || dir === 'down')) window.scrollBy({ top: (dir === 'down' ? 1 : -1) * Math.round(innerHeight * 0.4), behavior: 'smooth' });
+  if (dir === 'up' || dir === 'down') window.scrollBy({ top: (dir === 'down' ? 1 : -1) * Math.round(innerHeight * 0.4), behavior: 'smooth' });
 }
 
 /** Tout focus donné par une vue (fiche, panneaux, code) : centré avec le même défilement doux, sans saut du navigateur. */
 function onFocusIn(e: FocusEvent): void {
-  if (!isTv() || !(e.target instanceof HTMLElement) || e.target === document.body) return;
+  if (!isTv() || !(e.target instanceof HTMLElement) || e.target === document.body || e.target.closest('#tv-rail')) return;
   rememberInRow(e.target);
   revealCentered(e.target);
 }
@@ -73,5 +77,7 @@ export function startTvNav(): void {
   patchFocus();
   // Sur window, en phase de remontée : après les gestionnaires de la page (document), qui ont la priorité.
   window.addEventListener('keydown', onTvArrow);
+  // Menu en rail à gauche, à la place de la barre du haut du bureau.
+  mountTvRail();
   document.addEventListener('focusin', onFocusIn);
 }

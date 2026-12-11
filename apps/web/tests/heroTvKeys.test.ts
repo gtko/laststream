@@ -70,7 +70,7 @@ describe('bandeau à la télécommande', () => {
     expect(shownKey()).toBe(shown);
   });
 
-  it('au bord : titre suivant, focus sur le bouton de même rang ; gauche revient', async () => {
+  it('au bord droit : titre suivant, focus sur le bouton de même rang ; au bord gauche, la touche va au menu (rail TV)', async () => {
     mount([21, 22, 23]);
     const list = buttons();
     const last = list[list.length - 1]!;
@@ -82,8 +82,10 @@ describe('bandeau à la télécommande', () => {
     await frame();
     const now = buttons();
     expect(document.activeElement).toBe(now[Math.min(list.length - 1, now.length - 1)]);
-    press(now[0]!, 'ArrowLeft');
-    expect(shownKey()).toBe(shown);
+    const next = shownKey();
+    const left = press(now[0]!, 'ArrowLeft');
+    expect(left.defaultPrevented).toBe(false);
+    expect(shownKey()).toBe(next);
   });
 
   it('nouveau rendu de la diapositive : le bouton choisi garde le focus', () => {
