@@ -89,9 +89,7 @@ export function showScenes(id = ''): void {
   document.title = t('Scènes cultes · Laststream');
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes traduits, rien de dynamique
   detailEl.innerHTML = topBar(false) +
-    '<article class="sc-page" aria-labelledby="sc-title"><header class="sc-head">' +
-    '<p class="svc-eyebrow">' + t('Scènes cultes') + '</p><h1 class="sc-title" id="sc-title" tabindex="-1">' + t('Les scènes que tout le monde connaît') + '</h1>' +
-    '<p class="sc-lead">' + t('Une réplique, une minute, et l’envie de voir le film. Chaque scène se lit depuis tes sources, puis le film continue si tu veux.') + '</p></header>' +
+    '<article class="sc-page" aria-labelledby="sc-title"><h1 class="sr-only" id="sc-title" tabindex="-1">' + t('Scènes cultes') + '</h1>' +
     '<section class="sc-car" id="sc-car" aria-roledescription="' + t('carrousel') + '" aria-label="' + t('Les 10 scènes du jour') + '"><div class="sc-slide sk" aria-busy="true"></div></section>' +
     '<div class="sc-moods">' + moodPills() + '</div><div id="sc-rows" class="sc-rows"></div></article>' +
     '<div class="sc-ov" id="sc-ov" hidden></div>';
@@ -140,7 +138,12 @@ async function loadCarousel(my: number): Promise<void> {
   paintSlide();
   host.addEventListener('pointerenter', () => hold(true));
   host.addEventListener('pointerleave', () => hold(false));
-  host.addEventListener('focusin', () => hold(true));
+  host.addEventListener('focusin', (e) => {
+    hold(true);
+    // Clavier / télécommande : la vignette qui prend le focus montre sa scène (la souris, elle, clique).
+    const th = e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-scslide]') : null;
+    if (th && car && document.documentElement.dataset.input === 'kbd' && Number(th.dataset.scslide) !== car.index) step(0, Number(th.dataset.scslide));
+  });
   host.addEventListener('focusout', (e) => { if (!host.contains((e as FocusEvent).relatedTarget as Node | null)) hold(false); });
   const first = films[0];
   if (first) void locateScene(first).catch(() => null); // le moment de la première scène se cherche déjà
@@ -150,20 +153,25 @@ function slideHTML(c: Carousel): string {
   const f = c.films[c.index];
   if (!f) return '';
   const bg = IMG('w1280', f.backdropPath);
-  const segs = c.films.map((g, i) => '<button type="button" class="sc-seg' + (i < c.index ? ' is-done' : i === c.index ? ' is-now' : '') + '" data-scslide="' + i + '" tabindex="-1" aria-label="' +
-    esc(t('Scène {n} : {title}', { n: i + 1, title: g.title })) + '"' + (i === c.index ? ' aria-current="true"' : '') + '><i><b' + (i === c.index ? ' style="animation-duration:' + SLIDE_MS + 'ms"' : '') + '></b></i></button>').join('');
+  // Vignettes numérotées des 10 scènes (vraies cibles à la télécommande : la vignette focalisée montre sa scène).
+  const thumbs = c.films.map((g, i) => {
+    const th = IMG('w300', g.backdropPath);
+    return '<button type="button" class="sc-th' + (i === c.index ? ' is-now' : '') + '" data-scslide="' + i + '" aria-label="' +
+      esc(t('Scène {n} : {title}', { n: i + 1, title: g.title })) + '"' + (i === c.index ? ' aria-current="true"' : '') + '>' +
+      (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" decoding="async">' : '') + '<span class="sc-th-n" aria-hidden="true">' + (i + 1) + '</span>' +
+      (i === c.index ? '<i class="sc-th-bar" aria-hidden="true"><b style="animation-duration:' + SLIDE_MS + 'ms"></b></i>' : '') + '</button>';
+  }).join('');
   return '<div class="sc-slide' + (c.paused || c.held ? ' is-paused' : '') + '">' +
     (bg ? '<img class="sc-slide-bg" src="' + esc(bg) + '" alt="" decoding="async">' : '') + '<div class="sc-shade" aria-hidden="true"></div>' +
-    '<div class="sc-segs">' + segs + '</div>' +
-    '<div class="sc-slide-in"><p class="sc-kick">' + esc(t('Scène du jour {n} sur {total}', { n: c.index + 1, total: c.films.length })) + '</p>' +
+    '<div class="sc-slide-in"><p class="sc-kick">' + esc(t('Scènes cultes')) + ' · ' + esc(t('Scène du jour {n} sur {total}', { n: c.index + 1, total: c.films.length })) + '</p>' +
     '<h2 class="sc-quote">« ' + esc(line(f.def)) + ' »</h2><p class="sc-meta">' + esc(f.title) + (f.year ? ' · ' + esc(f.year) : '') + '</p>' +
     '<div class="sc-acts" data-nav><button type="button" class="btn btn-primary" data-scopen="' + esc(f.def.id) + '">' + ICON.play + t('Voir la scène') + '</button>' +
     '<button type="button" class="btn btn-ghost" data-scplay="here" data-scid="' + esc(f.def.id) + '">' + t('Regarder le film depuis ici') + '</button>' +
     laterButtonHTML(keyOf(f)) + '</div></div>' +
-    '<div class="sc-ctl" data-nav><button type="button" class="sc-arrow" data-scnav="-1" aria-label="' + t('Scène précédente') + '">' + ICON.chev + '</button>' +
+    '<div class="sc-strip"><div class="sc-thumbs" data-nav>' + thumbs + '</div><div class="sc-ctl"><button type="button" class="sc-arrow" data-scnav="-1" aria-label="' + t('Scène précédente') + '">' + ICON.chev + '</button>' +
     '<span class="sc-count">' + (c.index + 1) + ' / ' + c.films.length + '</span>' +
     '<button type="button" class="sc-arrow sc-pause" data-scpause aria-pressed="' + String(c.paused) + '" aria-label="' + (c.paused ? t('Reprendre le défilement') : t('Mettre le défilement en pause')) + '">' + (c.paused ? ICON.play : '❚❚') + '</button>' +
-    '<button type="button" class="sc-arrow" data-scnav="1" aria-label="' + t('Scène suivante') + '">' + ICON.chev + '</button></div></div>';
+    '<button type="button" class="sc-arrow" data-scnav="1" aria-label="' + t('Scène suivante') + '">' + ICON.chev + '</button></div></div></div>';
 }
 
 function paintSlide(): void {
@@ -180,6 +188,7 @@ function paintSlide(): void {
 /** Sélecteur du bouton qui a le focus, pour le retrouver après le redessin d'une scène. */
 function focusSelector(el: HTMLElement): string {
   if (el.dataset.scnav) return '[data-scnav="' + el.dataset.scnav + '"]';
+  if (el.dataset.scslide) return '[data-scslide="' + el.dataset.scslide + '"]';
   if (el.hasAttribute('data-scpause')) return '[data-scpause]';
   if (el.dataset.scplay) return '[data-scplay]';
   if (el.hasAttribute('data-later')) return '[data-later]';

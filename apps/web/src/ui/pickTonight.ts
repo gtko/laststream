@@ -76,21 +76,48 @@ export function metaLine(it: PickTitle, d: TonightDetail, now: Date): string {
   return parts.join(' · ');
 }
 
-/** Carte du titre proposé (pur). `n` : rang du tirage, à partir de 1. */
-export function cardHTML(it: PickTitle & { ai?: boolean }, d: TonightDetail, now: Date, n: number): string {
+/** Tirage suivant montré en vignette : le titre et sa place dans la pile. */
+export interface TonightNext { it: PickTitle; at: number }
+
+/** Vignettes des tirages suivants : un clic (ou OK) les affiche en grand. */
+function nextHTML(list: readonly TonightNext[]): string {
+  if (!list.length) return '';
+  return '<div class="pk-tn-next"><p class="pk-tn-next-h">' + esc(t('Tirages suivants')) + '</p><div class="pk-tn-next-l" data-nav>' +
+    list.map(({ it, at }) => {
+      const img = IMG('w300', it.backdropPath) || IMG('w185', it.posterPath);
+      return '<button type="button" class="pk-tn-alt" data-tn-go="' + at + '"><span class="pk-tn-alt-i">' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '') + '</span>' +
+        '<span class="pk-tn-alt-t">' + esc(it.name) + '</span>' + (it.year ? '<span class="pk-tn-alt-m">' + esc(it.year) + '</span>' : '') + '</button>';
+    }).join('') + '</div></div>';
+}
+
+/**
+ * Titre proposé en affiche plein écran (pur) : image de fond, titre, infos, Lire / Un autre / Fiche, et les tirages suivants.
+ * `pos.n` : rang du tirage, à partir de 1 ; `pos.upcoming` : les tirages suivants. Le titre n'est pas un lien (la télécommande ne doit pas s'y arrêter).
+ */
+export function cardHTML(it: PickTitle & { ai?: boolean }, d: TonightDetail, now: Date, pos: { n: number; upcoming?: readonly TonightNext[] }): string {
+  const { n, upcoming = [] } = pos;
   const img = IMG('w1280', it.backdropPath) || IMG('w780', it.posterPath);
+  const fiche = esc(ficheHash(it.type, it.id));
   return '<article class="pk-tn" aria-labelledby="pk-tn-t">' +
-    '<a class="pk-tn-media" href="' + esc(ficheHash(it.type, it.id)) + '" data-go tabindex="-1" aria-hidden="true">' +
-    (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '') + '</a>' +
-    '<div class="pk-tn-body"><p class="pk-tn-eyebrow">' + esc(it.ai ? t('Choisi pour toi par l’IA · n° {n}', { n }) : t('Proposition n° {n}', { n })) + '</p>' +
+    '<a class="pk-tn-media" href="' + fiche + '" data-go tabindex="-1" aria-hidden="true">' +
+    (img ? '<img src="' + esc(img) + '" alt="" decoding="async">' : '') + '</a><div class="pk-tn-shade" aria-hidden="true"></div>' +
+    '<div class="pk-tn-body"><p class="pk-tn-eyebrow">' + esc(t('Ce soir ?')) + ' · ' + esc(it.ai ? t('Choisi pour toi par l’IA · n° {n}', { n }) : t('Proposition n° {n}', { n })) + '</p>' +
     '<h2 class="pk-tn-title" id="pk-tn-t">' + esc(it.name) + '</h2>' +
     '<p class="pk-tn-meta">' + esc(metaLine(it, d, now)) + '</p>' +
     (it.overview ? '<p class="pk-tn-ov">' + esc(it.overview) + '</p>' : '') +
-    '<div class="pk-tn-actions" data-nav><button type="button" class="btn btn-primary" data-tn-play>' + esc(t('Lire maintenant')) + '</button>' +
-    '<button type="button" class="btn btn-ghost" data-tn-next>' + esc(t('Un autre')) + '</button></div></div></article>';
+    actionsHTML(fiche) + '</div>' + nextHTML(upcoming) + '</article>';
+}
+
+/** Boutons de l'affiche : Lire maintenant, Un autre, Fiche (`fiche` : adresse déjà échappée). */
+function actionsHTML(fiche: string): string {
+  return '<div class="pk-tn-actions" data-nav><button type="button" class="btn btn-primary" data-tn-play>' + esc(t('Lire maintenant')) + '</button>' +
+    '<button type="button" class="btn btn-ghost" data-tn-next>' + esc(t('Un autre')) + '</button>' +
+    '<a class="btn btn-ghost" href="' + fiche + '" data-go>' + esc(t('Fiche')) + '</a></div>';
 }
 
 const loadingHTML = (): string => '<div class="pk-tn pk-tn-sk" aria-busy="true"><span class="sk pk-tn-media"></span><div class="pk-tn-body"><span class="sk sk-title"></span></div></div>';
+/** Nombre de tirages suivants montrés en vignettes. */
+const UPCOMING = 3;
 const emptyHTML = (): string => '<p class="row-msg" role="status">' + esc(t('Rien trouvé pour cette humeur. Essaie une autre durée ou « Surprends-moi ».')) + '</p>';
 
 /** Proposition en cours dans `host` : une pile par sélection, « Un autre » passe au titre suivant. */
@@ -101,11 +128,12 @@ export class Tonight {
 
   constructor(private readonly host: HTMLElement, private readonly deps: TonightDeps) {
     host.addEventListener('click', (e) => {
-      const b = e.target instanceof Element ? e.target.closest('[data-tn-play], [data-tn-next]') : null;
+      const b = e.target instanceof Element ? e.target.closest('[data-tn-play], [data-tn-next], [data-tn-go]') : null;
       if (!(b instanceof HTMLElement)) return;
       e.preventDefault();
       const cur = this.deck[this.at];
-      if (b.hasAttribute('data-tn-next')) void this.next(true);
+      if (b.dataset.tnGo !== undefined) void this.show(Number(b.dataset.tnGo));
+      else if (b.hasAttribute('data-tn-next')) void this.next(true);
       else if (cur) this.deps.play(cur.key, b);
     });
   }
@@ -124,15 +152,26 @@ export class Tonight {
 
   /** Titre suivant (retour au début en fin de pile). `focus` : le bouton « Un autre » garde le focus. */
   async next(focus: boolean): Promise<void> {
-    const my = this.run;
     if (!this.deck.length) { this.host.innerHTML = emptyHTML(); return; } // eslint-disable-line laststream/no-html-sink -- gabarit fixe
-    this.at = (this.at + 1) % this.deck.length;
-    const it = this.deck[this.at];
+    await this.show((this.at + 1) % this.deck.length, focus);
+  }
+
+  /** Affiche le titre `at` de la pile (vignette choisie ou tirage suivant). */
+  async show(at: number, focus = true): Promise<void> {
+    const my = this.run;
+    const it = this.deck[at];
     if (!it) return;
+    this.at = at;
     const d = await this.deps.detail(it);
     if (my !== this.run || this.deck[this.at] !== it) return;
+    const upcoming: TonightNext[] = [];
+    for (let k = 1; k <= UPCOMING && k < this.deck.length; k++) {
+      const j = (at + k) % this.deck.length;
+      const x = this.deck[j];
+      if (x) upcoming.push({ it: x, at: j });
+    }
     // eslint-disable-next-line laststream/no-html-sink -- textes TMDB échappés par esc
-    this.host.innerHTML = cardHTML(it, d, this.deps.now(), this.at + 1);
+    this.host.innerHTML = cardHTML(it, d, this.deps.now(), { n: at + 1, upcoming });
     if (focus) (this.host.querySelector('[data-tn-next]') as HTMLElement | null)?.focus({ preventScroll: true });
   }
 

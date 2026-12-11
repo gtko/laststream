@@ -49,11 +49,6 @@ export function showPick(view: string, mood?: string) {
   else showHub();
 }
 
-function moodCard(id: string, label: string, hint: string) {
-  return '<button type="button" class="pk-mood" data-pkmood="' + esc(id) + '" aria-pressed="' + String(sel.mood === id) + '">' +
-    '<span class="pk-mood-l">' + esc(label) + '</span>' + (hint ? '<span class="pk-mood-h">' + esc(hint) + '</span>' : '') + '</button>';
-}
-
 function modeCard(href: string, icon: keyof typeof ICONS, title: string, desc: string) {
   return '<a href="' + href + '" data-go class="pk-mode"><span class="pk-mode-i">' + ICONS[icon] + '</span>' +
     '<span class="pk-mode-t">' + esc(title) + '</span><span class="pk-mode-d">' + esc(desc) + '</span></a>';
@@ -62,15 +57,14 @@ function modeCard(href: string, icon: keyof typeof ICONS, title: string, desc: s
 function paintHub() {
   const host = root.querySelector('#pk-form');
   if (!host) return;
-  const lengths = [['', t('Peu importe')]].concat(LENGTHS.map((l) => [l.id, l[sel.media === 'tv' ? 'tv' : 'movie'].label]));
+  const lengths = [['', t('Selon l’heure')]].concat(LENGTHS.map((l) => [l.id, l[sel.media === 'tv' ? 'tv' : 'movie'].label]));
+  const moods = [['', t('Surprends-moi')]].concat(MOODS.map((m) => [m.id, m.label]));
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
   host.innerHTML =
-    '<section class="pk-sec" aria-labelledby="pk-h-media"><h2 class="pk-h" id="pk-h-media">' + t('Films ou séries') + '</h2>' +
-    pillsHTML('pkmedia', [['movie', t('Films')], ['tv', t('Séries')]], sel.media, t('Type de titre')) + '</section>' +
-    '<section class="pk-sec" aria-labelledby="pk-h-mood"><h2 class="pk-h" id="pk-h-mood">' + t('Ton humeur') + '</h2>' +
-    '<div class="pk-moods" data-nav>' + moodCard('', t('Surprends-moi'), t('Un peu de tout')) + MOODS.map((m) => moodCard(m.id, m.label, m.hint)).join('') + '</div></section>' +
-    '<section class="pk-sec" aria-labelledby="pk-h-len"><h2 class="pk-h" id="pk-h-len">' + (sel.media === 'tv' ? t('Durée d’un épisode') : t('Durée')) + '</h2>' +
-    pillsHTML('pklen', lengths, sel.length, t('Durée')) + '</section>' +
+    '<div class="pk-frow"><h2 class="pk-flabel" id="pk-h-mood">' + t('Ton humeur') + '</h2>' + pillsHTML('pkmood', moods, sel.mood, t('Ton humeur')) + '</div>' +
+    '<div class="pk-frow"><h2 class="pk-flabel" id="pk-h-media">' + t('Format') + '</h2>' +
+    pillsHTML('pkmedia', [['movie', t('Films')], ['tv', t('Séries')]], sel.media, t('Type de titre')) + '<span class="pk-fsep" aria-hidden="true"></span>' +
+    pillsHTML('pklen', lengths, sel.length, sel.media === 'tv' ? t('Durée d’un épisode') : t('Durée')) + '</div>' +
     '<p class="pk-note" role="status">' + esc(tonightNote(filters(), new Date())) + '</p>';
 }
 
@@ -106,10 +100,8 @@ function showHub() {
   const my = token;
   // eslint-disable-next-line laststream/no-html-sink -- gabarit local : textes dynamiques échappés par esc, libellés traduits du catalogue
   root.innerHTML = topBar(false) +
-    '<article class="svc-page pk-page" aria-labelledby="svc-title"><header class="svc-head svc-head-plain"><div class="svc-head-t">' +
-    '<p class="svc-eyebrow">' + t('Ce soir ?') + '</p><h1 class="svc-title" id="svc-title" tabindex="-1">' + t('Qu’est-ce qu’on regarde ?') + '</h1>' +
-    '<p class="pk-lead">' + t('Une humeur, et on te propose un titre tout de suite. Pas convaincu ? « Un autre ».') + '</p></div></header>' +
-    '<div id="pk-live" data-nav hidden></div><div id="pk-form"></div><div class="pk-tn-host" id="pk-tn" data-nav></div><div id="pk-modes">' + modesHTML() + '</div></article>';
+    '<article class="svc-page pk-page" aria-labelledby="svc-title"><h1 class="sr-only" id="svc-title" tabindex="-1">' + t('Qu’est-ce qu’on regarde ?') + '</h1>' +
+    '<div class="pk-tn-host" id="pk-tn"></div><div id="pk-live" data-nav hidden></div><div id="pk-form" class="pk-filters"></div><div id="pk-modes">' + modesHTML() + '</div></article>';
   paintHub();
   tonight = mountTonight(root, filters());
   const h1 = root.querySelector<HTMLElement>('#svc-title');
