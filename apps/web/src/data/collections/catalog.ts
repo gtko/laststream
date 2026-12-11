@@ -30,6 +30,30 @@ const DISCOVER_CATEGORY = 'collection-UGED6TEZ';
 /** Rangées d'accueil : catégories qui tournent (hors services, vedette et découvrir, déjà montrés ailleurs). */
 const ROTATING_EXCLUDED = new Set([SERVICES_CATEGORY, SPOTLIGHT_CATEGORY, DISCOVER_CATEGORY]);
 
+/** Catégories dont le visuel est une marque (logo d'un service, d'une chaîne, d'un studio) : la couverture reste, sans nom par-dessus. */
+const BRAND_CATEGORIES = new Set([SERVICES_CATEGORY, 'collection-XB14SDA2', '27bda92a-f626-4093-a2ba-0a32dc09437a']);
+
+/**
+ * Surtitre des tuiles dynamiques par catégorie. Les couvertures d'origine (Kaptain) portent un titre et un sous-titre
+ * anglais incrustés : ces tuiles sont recomposées avec les fonds TMDB des titres du dossier et le nom traduit.
+ */
+const KICKERS: Record<string, string> = {
+  [SPOTLIGHT_CATEGORY]: tr('En vedette'),
+  [DISCOVER_CATEGORY]: tr('Sélection'),
+  'collection-HFTCV0TA': tr('Genre'),
+  'collection-3UOL2OFV': tr('Ambiance'),
+  'collection-BASEDON1': tr('Adapté de'),
+  'collection-8EYK6R4X': tr('Saga'),
+  'collection-1IPJJWUO': tr('Filmographie'),
+  'collection-13LJW3A6': tr('Cinéaste'),
+  'collection-Y2HQBZ5I': tr('Décennie'),
+  'collection-b530d60c': tr('Anime'),
+  'collection-R69FJM5K': tr('Cinéma du monde'),
+  'collection-4XMJ04BX': tr('Documentaire'),
+  'collection-NKKHPRKV': tr('En famille'),
+  'collection-KBP5HRRD': tr('Télé-réalité'),
+};
+
 const KINDS = new Set(['DISCOVER', 'LIST', 'COLLECTION', 'COMPANY']);
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
@@ -64,6 +88,8 @@ export function buildCatalog(raw: unknown): Catalog {
       const sources = (Array.isArray(f.sources) ? f.sources : []).map(cleanSource).filter((s): s is Source => !!s);
       const folder: Folder = { id: f.id as string, title: f.title as string, sources };
       for (const k of ['cover', 'gif', 'logo', 'hero'] as const) { const u = httpUrl(f[k]); if (u) folder[k] = u; }
+      if (BRAND_CATEGORIES.has(cat.id)) folder.brand = true;
+      else folder.kicker = KICKERS[cat.id] ?? cat.title;
       if (f.hidden === true || !sources.length) {
         if (f.hidden === true) art.set(folder.id, folder);
         continue;
