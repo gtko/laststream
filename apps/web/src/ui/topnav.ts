@@ -11,6 +11,7 @@ import { downloadsNavHTML } from './downloadBtn.js';
 import { esc } from './util';
 import { toast } from './dom.js';
 import { t as tr } from '../i18n';
+import { initTopnavFit } from './topnavFit';
 
 const TOP_DROP = '.topbar [data-drop]';
 
@@ -44,10 +45,11 @@ const currentAttrs = (id: string, current: string | undefined) => (id === curren
 /** Entrée « Ensemble » (comptes connectés hors profil enfant) : [identifiant, adresse, attributs, icône, libellé], après Documentaires. */
 const ENSEMBLE_NAV: NavEntry = ['ensemble', '#/ensemble', ' data-go', 'users', tr('Ensemble')];
 
-/** Menu « Explorer » : les entrées hors menu principal ; sous 1220 px, les entrées du menu principal (et Ensemble si social) s'y ajoutent (classe nav-pop-compact). */
+/** Menu « Explorer » : les entrées hors menu principal ; les entrées du menu principal (et Ensemble si social) qui ne tiennent
+ * plus dans la barre s'y ajoutent (classe nav-pop-compact, affichées une à une par topnavFit). */
 function exploreMenuHTML(idSuffix: string, current: string | undefined, social: unknown) {
-  const compact = '<ul class="nav-pop-list nav-pop-compact">' +
-    (social ? [...mainNav(), ENSEMBLE_NAV] : mainNav()).map(([id, href, attrs, icon, label]) => '<li>' + menuLink(href, attrs + currentAttrs(id, current), icon, label) + '</li>').join('') + '</ul>';
+  const compact = '<ul class="nav-pop-list nav-pop-compact" hidden>' +
+    (social ? [...mainNav(), ENSEMBLE_NAV] : mainNav()).map(([id, href, attrs, icon, label]) => '<li data-nav-id="' + id + '" hidden>' + menuLink(href, attrs + currentAttrs(id, current), icon, label) + '</li>').join('') + '</ul>';
   const main = '<ul class="nav-pop-list">' +
     '<li>' + menuLink('#/library', ' data-libnav', 'list', tr('Ma liste')) + '</li>' +
     '<li>' + menuLink('#/calendar', ' data-calnav', 'calendar', tr('Calendrier')) + '</li>' +
@@ -64,11 +66,11 @@ function exploreMenuHTML(idSuffix: string, current: string | undefined, social: 
  */
 export function mainNavHTML({ current = '', idSuffix = '', social = false } = {}) {
   const ens = social
-    ? '<a href="' + ENSEMBLE_NAV[1] + '"' + ENSEMBLE_NAV[2] + ' class="nav-wide nav-ens' + (current === 'ensemble' ? ' is-current' : '') + '"' + currentAttrs('ensemble', current) +
+    ? '<a href="' + ENSEMBLE_NAV[1] + '"' + ENSEMBLE_NAV[2] + ' data-nav-id="ensemble" class="nav-wide nav-ens' + (current === 'ensemble' ? ' is-current' : '') + '"' + currentAttrs('ensemble', current) +
       '><span class="nav-dot" aria-hidden="true"></span>' + tr('Ensemble') + '</a>'
     : '';
   return mainNav().map(([id, href, attrs, , label]) =>
-    '<a href="' + href + '"' + attrs + ' class="nav-wide' + (id === current ? ' is-current' : '') + '"' + currentAttrs(id, current) + '>' + label + '</a>').join('') +
+    '<a href="' + href + '"' + attrs + ' data-nav-id="' + id + '" class="nav-wide' + (id === current ? ' is-current' : '') + '"' + currentAttrs(id, current) + '>' + label + '</a>').join('') +
     ens + exploreMenuHTML(idSuffix, current, social);
 }
 
@@ -236,6 +238,7 @@ export function initTopnav() {
   document.addEventListener('keydown', onKeyDown);
   document.addEventListener('focusout', onFocusOut);
   window.addEventListener('scroll', syncTopbar, { passive: true });
+  initTopnavFit();
 }
 
 initTopnav();
