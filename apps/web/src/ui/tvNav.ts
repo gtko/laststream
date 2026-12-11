@@ -40,6 +40,16 @@ function tooSoon(e: KeyboardEvent): boolean {
   return false;
 }
 
+/** Vrai si l'élément focalisé est hors de l'écran du côté de `dir` : il est recentré au lieu de bouger. */
+function backToFocus(dir: Dir): boolean {
+  const a = document.activeElement;
+  if (!(a instanceof HTMLElement) || a === document.body || (dir !== 'up' && dir !== 'down')) return false;
+  const r = a.getBoundingClientRect();
+  if (!r.height || !(dir === 'up' ? r.bottom < 60 : r.top > innerHeight)) return false;
+  revealCentered(a);
+  return true;
+}
+
 /** Flèche non prise par la page : déplacement spatial. Exporté pour les tests. */
 export function onTvArrow(e: KeyboardEvent): void {
   const dir = DIRS[e.key];
@@ -47,6 +57,8 @@ export function onTvArrow(e: KeyboardEvent): void {
   // Jamais le déplacement natif de la WebView, même quand rien ne bouge (bout de rangée) : un seul comportement.
   e.preventDefault();
   if (tooSoon(e)) return;
+  // Focus sorti de l'écran (la page a défilé pour lire un texte) : la flèche vers lui le ramène d'abord au centre.
+  if (backToFocus(dir)) return;
   // Plus rien à choisir en haut / bas (texte, infos sous les boutons de la fiche) : la page défile pour le lire.
   if (spatialMove(dir) || (dir !== 'up' && dir !== 'down')) return;
   const page = document.scrollingElement ?? document.documentElement;
