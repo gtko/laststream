@@ -1,7 +1,7 @@
 name: Release retry
 
 # Relance une release restée en brouillon parce qu'un job n'a jamais obtenu de machine GitHub (LAST-1754).
-# Cas typique : « The job was not acquired by Runner of type hosted even after multiple attempts » sur macOS arm64
+# Cas typique : « The job was not acquired by Runner of type hosted even after multiple attempts » (vu sur macOS arm64, retiré depuis)
 # (capacité limitée chez GitHub) : le job est annulé sans aucune étape, publish est sauté et la release reste en brouillon.
 # Règles :
 #  - seulement si un job du run a fini annulé ou en échec SANS AUCUNE ÉTAPE (machine jamais obtenue) : un vrai échec de
