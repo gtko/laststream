@@ -84,6 +84,7 @@ import { initBackdrop } from './player/backdrop';
 import { initTrailersGate } from './ui/trailersGate';
 import { stripReloadParam } from './data/uiUpdate';
 import { initAnnouncementBanner } from './ui/announcement-banner';
+import { initLogoContrast } from './ui/logoContrast';
 import { isDemo, setDemoFlags, startDemo } from './data/demo';
 
 const app = appNode as HTMLElement; // #app et #detail : toujours présents dans index.html
@@ -91,6 +92,7 @@ const detailEl = detailNode as HTMLElement;
 
 initBackdrop(); // lecteur plein écran : fond inerte et masqué (LAST-173)
 initTrailersGate(); // …et bandes-annonces coupées pendant la lecture
+initLogoContrast(); // logos de titre noirs sur fond sombre : éclaircis (inversés ou halo)
 installPreloadReload(); // fichier d'un chargement à la demande introuvable : un rechargement, pas de boucle
 stripReloadParam(); // retire le paramètre `_ls` laissé par un rechargement de mise à jour (la route #/… reste)
 initSentry(); // supervision des erreurs (no-op sans VITE_SENTRY_DSN, en dev et en tests)
