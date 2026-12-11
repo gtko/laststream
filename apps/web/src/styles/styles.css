@@ -1303,6 +1303,15 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
  * repères, guide TV, découpe d'extrait) restent de gauche à droite, comme le temps qu'elles représentent. */
 [dir="rtl"] .lp-seek, [dir="rtl"] .lp-marks, [dir="rtl"] .epg-scroll, [dir="rtl"] .shd-clip-bar, [dir="rtl"] .shd-clip-scale { direction: ltr; }
 
+/* Logos de titre trop sombres pour le fond sombre (classes posées par ui/logoContrast.ts) : quasi noir → inversé, teinte
+ * gardée ; sombre coloré → halo clair. Ambiances claires : le logo sombre y est lisible, on n'y touche pas. */
+html:not([data-theme-base="light"]) :is(img.logo-img, .lp-load-logo img, img.cf-logo, img.ct-logo).logo-dark {
+  filter: invert(1) hue-rotate(180deg) drop-shadow(0 4px 24px rgba(var(--shade-rgb), 0.55));
+}
+html:not([data-theme-base="light"]) :is(img.logo-img, .lp-load-logo img, img.cf-logo, img.ct-logo).logo-dim {
+  filter: drop-shadow(0 0 1px rgba(var(--ink-rgb), 0.6)) drop-shadow(0 0 16px rgba(var(--ink-rgb), 0.35));
+}
+
 /* ---------- Ambiances claires (data-theme-base="light", posé par data/theme.ts) ---------- */
 /* Titres sombres sur fond clair : l'ombre portée faite pour un texte blanc les brouille. */
 [data-theme-base="light"] :is(.f-title, .f-title .title-text) { text-shadow: none; }
