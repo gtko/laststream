@@ -111,7 +111,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     // libVLC : bibliothèques natives non compressées, comme dans l'app Capacitor. libVLC et libmpv livrent chacun
-    // libc++_shared.so : une seule copie (celle du premier arrivé, même ABI du NDK).
+    // libc++_shared.so : une seule copie, celle de libmpv, posée dans les jniLibs du module (prioritaires sur celles des
+    // dépendances, voir extractMpvCxx plus bas). Vérifié en CI par scripts/check-apk-natives.sh.
     packaging {
         jniLibs.useLegacyPackaging = true
         jniLibs.pickFirsts += "**/libc++_shared.so"
@@ -134,6 +135,26 @@ rust {
     rootDirRel = "../../../"
 }
 
+// libc++_shared.so de libmpv, plus récente que celle de libVLC (NDK plus récent) : elle sert aux deux. Avec celle de libVLC,
+// libmpv.so refusait de se charger (std::from_chars / std::to_chars absents) et l'app ouvrait toujours l'ancien lecteur natif.
+val mpvVersion = "1.0.0"
+val mpvCxx: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+val mpvCxxDir = layout.buildDirectory.dir("generated/mpv-cxx/jniLibs").get().asFile
+val extractMpvCxx = tasks.register<Sync>("extractMpvCxx") {
+    from(zipTree(mpvCxx.singleFile)) {
+        include("jni/*/libc++_shared.so")
+        eachFile { path = path.removePrefix("jni/") }
+    }
+    includeEmptyDirs = false
+    into(mpvCxxDir)
+}
+android.sourceSets.getByName("main").jniLibs.srcDir(mpvCxxDir)
+tasks.matching { it.name.startsWith("merge") && (it.name.endsWith("JniLibFolders") || it.name.endsWith("NativeLibs")) }
+    .configureEach { dependsOn(extractMpvCxx) }
+
 dependencies {
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
@@ -149,7 +170,8 @@ dependencies {
     // (push/PushSetup.kt) ; ni google-services.json ni plugin Gradle google-services.
     implementation("com.google.firebase:firebase-messaging:26.0.2")
     // Lecteur unifié (LAST-1755) : libmpv sous la page web, comme sur PC (GPL-3.0+, compatible avec l'AGPL du dépôt).
-    implementation("dev.jdtech.mpv:libmpv:1.0.0")
+    implementation("dev.jdtech.mpv:libmpv:$mpvVersion")
+    mpvCxx("dev.jdtech.mpv:libmpv:$mpvVersion@aar")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     androidTestImplementation("androidx.test.ext:junit:1.1.4")

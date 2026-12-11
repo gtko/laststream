@@ -14,7 +14,8 @@ import { CONVERSION_LABEL } from './engine';
 import { filterEpisodes, firstUnseen } from './episodes';
 import { manualSubPlan } from './langAnnounce';
 import { secondaryChoices } from './langPolicy';
-import { keyToAction, stepVolume } from './keys';
+import { keyToAction, SEEK_STEP, stepVolume } from './keys';
+import { isTvMode, pendingCard, runTvAction, tvBackStep, tvFocusOf, tvPlayerKey } from '../ui/playerRemote';
 import { MINI_ON_EXIT_KEY, miniOnExitEnabled } from './mini';
 import { isOfflineView } from './offlinePlay';
 import { remember } from './memory';
@@ -599,8 +600,10 @@ export function onKey(e: KeyboardEvent): void {
   if (ui().panel === 'dialog' && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && t && t.closest('.lp-dlg')) return;
   // Le sélecteur de sources (dans un panneau) gère lui-même ses flèches ; Échap le ferme.
   if (ui().panel === 'sources' && e.key !== 'Escape' && e.key !== 'Backspace' && /^(Arrow|Home$|End$)/.test(e.key)) return;
+  if (isTvMode() && !ui().panel && !typing && !e.ctrlKey && !e.altKey && !e.metaKey && tvKey(e)) return;
   const action = keyToAction(e.key, { panelOpen: !!ui().panel, typing }, { ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey, shift: e.shiftKey });
-  ui().wake();
+  // Retour ne réaffiche pas les commandes : en mode TV, il les masque d'abord (voir playerBack).
+  if (!action || action.type !== 'back') ui().wake();
   if (!action) return;
   if (action.type === 'wake') return;
   if (action.type === 'nav') { e.preventDefault(); e.stopImmediatePropagation(); ui().navPanel(action.dir); return; }
@@ -625,17 +628,44 @@ export function onKey(e: KeyboardEvent): void {
     case 'dialog': openDialogPanel(); break;
     case 'next': onAction('next'); break;
     case 'chapter': chapterKey(action.dir); break;
-    case 'back':
-      switch (backStep({ panelOpen: !!ui().panel, shellFullscreen: !!S.shell && S.shellFullscreen, docFullscreen: !!document.fullscreenElement, shellPip: !!S.shell && S.shellPip })) {
-        case 'panel': ui().closePanel(); break;
-        case 'shell-pip': togglePip(); break;
-        case 'shell-fullscreen': toggleFullscreen(); break;
-        case 'doc-fullscreen': document.exitFullscreen().catch(() => {}); break;
-        default: leavePlayer();
-      }
-      break;
+    case 'back': playerBack(); break;
     default: break;
   }
+}
+
+/**
+ * Retour (Échap, touche Retour de la télécommande ou d'Android) : referme d'abord ce qui est ouvert. En mode TV : panneau,
+ * puis commandes affichées, puis le lecteur (jamais d'étape « plein écran », sans objet sur une TV).
+ */
+export function playerBack(opts: { system?: boolean } = {}): void {
+  if (!S.P) return;
+  // Bouton Retour d'Android (téléphone) : le panneau ouvert, sinon on quitte (pas d'étape plein écran, comme avant).
+  if (opts.system && !isTvMode()) { if (ui().panel) ui().closePanel(); else leavePlayer(); return; }
+  if (isTvMode()) {
+    switch (tvBackStep({ panelOpen: !!ui().panel, uiShown: ui().root.classList.contains('is-ui') })) {
+      case 'panel': ui().closePanel(); return;
+      case 'hide': ui().hideControls(); return;
+      default: leavePlayer(); return;
+    }
+  }
+  switch (backStep({ panelOpen: !!ui().panel, shellFullscreen: !!S.shell && S.shellFullscreen, docFullscreen: !!document.fullscreenElement, shellPip: !!S.shell && S.shellPip })) {
+    case 'panel': ui().closePanel(); break;
+    case 'shell-pip': togglePip(); break;
+    case 'shell-fullscreen': toggleFullscreen(); break;
+    case 'doc-fullscreen': document.exitFullscreen().catch(() => {}); break;
+    default: leavePlayer();
+  }
+}
+
+/** Télécommande (mode TV, sans panneau) : vrai si la touche a été traitée ici (voir ui/playerRemote.ts). */
+function tvKey(e: KeyboardEvent): boolean {
+  const root = ui().root;
+  const action = tvPlayerKey(e.key, { uiShown: root.classList.contains('is-ui'), focus: tvFocusOf(root), pending: pendingCard(root) }, SEEK_STEP);
+  if (!action) return false;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  runTvAction(root, action, { ready: !!(S.P && S.P.view && S.P.engine), togglePlay, seekBy, wake: () => ui().wake() });
+  return true;
 }
 
 // ---------- Recherche dans les dialogues (LAST-1723) ----------

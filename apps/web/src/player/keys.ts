@@ -38,7 +38,7 @@ export function keyToAction(key: string, ctx: KeyContext, mods: { ctrl?: boolean
       case 'ArrowDown': return { type: 'nav', dir: 'down' };
       case 'ArrowLeft': return { type: 'nav', dir: 'left' };
       case 'ArrowRight': return { type: 'nav', dir: 'right' };
-      case 'Escape': case 'Backspace': case 'BrowserBack': return { type: 'back' };
+      case 'Escape': case 'Backspace': case 'BrowserBack': case 'GoBack': return { type: 'back' };
       default: break;
     }
   }
@@ -69,7 +69,7 @@ export function keyToAction(key: string, ctx: KeyContext, mods: { ctrl?: boolean
     case 'MediaPause': return { type: 'pause' };
     case 'MediaFastForward': return { type: 'seek', by: 3 * SEEK_STEP };
     case 'MediaRewind': return { type: 'seek', by: -3 * SEEK_STEP };
-    case 'Escape': case 'Backspace': case 'BrowserBack': case 'MediaStop': return { type: 'back' };
+    case 'Escape': case 'Backspace': case 'BrowserBack': case 'GoBack': case 'MediaStop': return { type: 'back' };
     case 'Tab': case 'Enter': return { type: 'wake' };
     default: return null;
   }

@@ -148,3 +148,13 @@
   .lp-vol { order: 2; }
   .lp::after { height: 170px; }
 }
+
+/* Mode TV (télécommande) : seulement ce qui sert de loin. Le volume est celui de la TV ; image dans l'image, réduction,
+ * marquage de segment, partage et cast n'ont pas de sens sur une TV. Les boutons du lecteur sont plus grands et la sélection
+ * se voit de loin (anneau + léger agrandissement). */
+html[data-device="tv"] .lp :is([data-role="pip"], [data-role="mini"], [data-role="mark"], [data-role="share"], [data-role="cast"], [data-role="full"], .lp-vslider) { display: none !important; }
+html[data-device="tv"] .lp .lp-center { display: none; }
+html[data-device="tv"] .lp :is(.lp-btn, .lp-tbtn, .lp-time):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; transform: scale(1.08); }
+html[data-device="tv"] .lp .lp-seek:focus-visible { outline: none; }
+html[data-device="tv"] .lp .lp-seek:focus-visible .lp-track { height: 8px; box-shadow: 0 0 0 3px var(--accent); }
+html[data-device="tv"] .lp .lp-seek:focus-visible .lp-thumb { transform: scale(1.5); }
