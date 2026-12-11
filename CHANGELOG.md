@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.223 – 2026-12-11
+
+- Collections : tuiles dynamiques sans double titre (#314) — @gtko
+- Mode TV : menu en rail latéral à gauche (#313) — @gtko
+- Services de streaming : dernières sorties et catalogue US si le service est absent du pays (#312) — @gtko
+- Logos de titre sombres lisibles sur les fiches (#310) — @gtko
+
 ## v1.0.222 – 2026-12-11
 
 - Mode TV : Détail masqué, carte « Ce soir », sorties de la semaine, boutons Suivi sautés (#309) — @gtko
