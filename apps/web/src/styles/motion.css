@@ -136,7 +136,7 @@ img.m-img.m-loaded { opacity: 1; }
 [data-device="tv"] .pills .pill:focus-visible { outline-offset: -4px; }
 [data-device="tv"] .card:focus-visible .card-media { outline-offset: 0; box-shadow: 0 18px 40px rgba(var(--shade-rgb), 0.55); }
 /* Commandes pensées pour la souris, sautées par la télécommande (REMOTE_SKIP de remote/spatial.ts) : masquées sur TV. */
-[data-device="tv"] :is(.t-more, .t-remove, .hero-arrow, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x) { display: none; }
+[data-device="tv"] :is(.t-more, .t-remove, .hero-arrow, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .m-pre:not(.m-in) { opacity: 1; }

@@ -22,6 +22,13 @@ describe('choix de la cible', () => {
     expect(pickNext(from, [farRow, pills], 'down')).toBe(1);
   });
 
+  it('haut : une ligne de pastilles ne s’étend pas à la rangée de dessus, même proche et mieux alignée', () => {
+    const from = box(1000, 290, 180, 270);
+    const pills = box(300, 190, 340, 42); // filtres « Sorties de la semaine », à gauche
+    const tiles = box(900, -20, 420, 155); // rangée du dessus, 155 px plus haut, bien alignée
+    expect(pickNext(from, [tiles, pills], 'up')).toBe(1);
+  });
+
   it('bas : dans la ligne la plus proche, l’élément le mieux aligné', () => {
     const from = box(300, 0);
     const line = [box(0, 200), box(280, 230), box(600, 200)];
@@ -54,7 +61,16 @@ describe('centrage', () => {
   });
 
   it('les commandes pensées pour la souris sont sautées', () => {
-    for (const cls of ['t-more', 't-remove', 'hero-arrow', 'hero-dot', 'row-arrow', 'hb-more']) {
+    const sum = document.createElement('div');
+    sum.className = 'score-sum';
+    sum.innerHTML = '<button class="link-btn ss-more">Détail</button>';
+    expect(sum.firstElementChild!.matches(REMOTE_SKIP)).toBe(true);
+    const soon = document.createElement('div');
+    soon.className = 'soon-item';
+    soon.innerHTML = '<button class="soon-card">Épisode</button><button class="soon-bell">Suivi</button>';
+    expect(soon.lastElementChild!.matches(REMOTE_SKIP)).toBe(true);
+    expect(soon.firstElementChild!.matches(REMOTE_SKIP)).toBe(false);
+    for (const cls of ['t-more', 't-remove', 'hero-arrow', 'hero-dot', 'row-arrow', 'hb-more', 'up-bell']) {
       const b = document.createElement('button');
       b.className = cls;
       expect(b.matches(REMOTE_SKIP)).toBe(true);

@@ -1321,3 +1321,11 @@ a.prov:focus-visible { outline: var(--focus-ring-key); outline-offset: var(--foc
 .pk-card-moods { display: flex; flex-wrap: wrap; gap: 10px; }
 .pk-card-more { border-color: var(--accent); color: var(--accent); }
 .pk-card-moods .pill { display: inline-flex; align-items: center; }
+/* TV : le titre au-dessus, les humeurs en grandes pastilles alignées à gauche dessous (pas éparpillées au bout de la ligne),
+ * et la pastille choisie se remplit : lisible à 3 m, on voit tout de suite où l'on est. */
+[data-device="tv"] .pk-card { flex-direction: column; align-items: flex-start; gap: 18px; padding: 28px 32px; }
+[data-device="tv"] .pk-card-t { flex: none; }
+[data-device="tv"] .pk-card-t p { font-size: 18px; }
+[data-device="tv"] .pk-card-moods { gap: 14px; }
+[data-device="tv"] .pk-card-moods .pill { min-height: 60px; padding: 0 28px; font-size: 20px; }
+[data-device="tv"] .pk-card-moods .pill:focus-visible { background: var(--text-hi); color: var(--bg); border-color: var(--text-hi); outline-offset: 3px; }
