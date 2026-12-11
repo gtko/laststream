@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.221 – 2026-12-11
+
+- Interface TV : navigation télécommande fluide et centrée partout (#308) — @gtko
+
 ## v1.0.220 – 2026-12-11
 
 - Menu du haut : plus de chevauchement sur ordinateur (#307) — @gtko
