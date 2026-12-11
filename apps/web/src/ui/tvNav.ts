@@ -8,6 +8,8 @@
  * navigation spatiale (remote/spatial.ts) choisit l'élément, qui est centré à l'écran avec un défilement doux. */
 import { isPlayerFull } from '../player/sessionLoader';
 import { rememberInRow, revealCentered, spatialMove, type Dir } from '../remote/spatial';
+import { startTvHold } from './tvHold';
+import { glideTo } from '../remote/glide';
 import { mountTvRail, openTvRail } from './tvRail';
 
 const DIRS: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -39,6 +41,16 @@ function tooSoon(e: KeyboardEvent): boolean {
   return false;
 }
 
+/** Vrai si l'élément focalisé est hors de l'écran du côté de `dir` : il est recentré au lieu de bouger. */
+function backToFocus(dir: Dir): boolean {
+  const a = document.activeElement;
+  if (!(a instanceof HTMLElement) || a === document.body || (dir !== 'up' && dir !== 'down')) return false;
+  const r = a.getBoundingClientRect();
+  if (!r.height || !(dir === 'up' ? r.bottom < 60 : r.top > innerHeight)) return false;
+  revealCentered(a);
+  return true;
+}
+
 /** Flèche non prise par la page : déplacement spatial. Exporté pour les tests. */
 export function onTvArrow(e: KeyboardEvent): void {
   const dir = DIRS[e.key];
@@ -46,11 +58,15 @@ export function onTvArrow(e: KeyboardEvent): void {
   // Jamais le déplacement natif de la WebView, même quand rien ne bouge (bout de rangée) : un seul comportement.
   e.preventDefault();
   if (tooSoon(e)) return;
+  // Focus sorti de l'écran (la page a défilé pour lire un texte) : la flèche vers lui le ramène d'abord au centre.
+  if (backToFocus(dir)) return;
   if (spatialMove(dir)) return;
   // Plus rien à gauche (début d'une rangée, bouton du bord) : le rail du menu s'ouvre.
   if (dir === 'left') { openTvRail(); return; }
   // Plus rien à choisir en haut / bas (texte, infos sous les boutons de la fiche) : la page défile pour le lire.
-  if (dir === 'up' || dir === 'down') window.scrollBy({ top: (dir === 'down' ? 1 : -1) * Math.round(innerHeight * 0.4), behavior: 'smooth' });
+  if (dir !== 'up' && dir !== 'down') return;
+  const page = document.scrollingElement ?? document.documentElement;
+  glideTo(page, 'top', page.scrollTop + (dir === 'down' ? 1 : -1) * Math.round(innerHeight * 0.4));
 }
 
 /** Tout focus donné par une vue (fiche, panneaux, code) : centré avec le même défilement doux, sans saut du navigateur. */
@@ -80,4 +96,5 @@ export function startTvNav(): void {
   // Menu en rail à gauche, à la place de la barre du haut du bureau.
   mountTvRail();
   document.addEventListener('focusin', onFocusIn);
+  startTvHold();
 }

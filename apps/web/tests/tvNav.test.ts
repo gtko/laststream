@@ -2,8 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { centeredScroll, pageScroll, pickEntry, pickNext, rememberInRow, revealCentered, spatialMove, REMOTE_SKIP } from '../src/remote/spatial';
 import { onTvArrow, startTvNav } from '../src/ui/tvNav';
+import { glideTo } from '../src/remote/glide';
 
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => false }));
+vi.mock('../src/remote/glide', () => ({ glideTo: vi.fn() }));
 
 const box = (left: number, top: number, width = 100, height = 60) => ({ left, top, width, height });
 
@@ -136,6 +138,22 @@ describe('flèches en mode TV', () => {
     expect(document.activeElement).toBe(after);
   });
 
+  it('focus sorti de l’écran (lecture d’un texte) : la flèche vers lui le recentre d’abord, sans bouger', () => {
+    document.documentElement.dataset.device = 'tv';
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 10000 });
+    Object.defineProperty(document.documentElement, 'scrollTop', { configurable: true, get: () => 3000, set: (v: number) => { void v; } });
+    const above = at(document.body, 0, -900);
+    const off = at(document.body, 0, -400);
+    off.focus();
+    vi.mocked(glideTo).mockClear();
+    onTvArrow(arrow('ArrowUp'));
+    expect(document.activeElement).toBe(off);
+    expect(glideTo).toHaveBeenCalled();
+    expect(above.isConnected).toBe(true);
+    delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;
+    delete (document.documentElement as unknown as { scrollTop?: number }).scrollTop;
+  });
+
   it('dans un champ de texte, gauche et droite restent au curseur', () => {
     const input = document.createElement('input');
     document.body.append(input);
@@ -172,7 +190,8 @@ describe('flèches en mode TV', () => {
     b.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 3000, width: 100, height: 100 });
     document.body.append(b);
     b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+    expect(glideTo).toHaveBeenCalledWith(document.documentElement, 'top', expect.any(Number)); // glissement doux (remote/glide.ts)
+    expect(scroll).not.toHaveBeenCalled();
     delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;
   });
 });
@@ -243,9 +262,97 @@ describe('rangées et pages', () => {
     const again = at(document.body, 300, 100);
     const further = at(document.body, 600, 100);
     expect(document.activeElement).toBe(document.body);
+    // La touche redonne d'abord le focus à l'élément revenu à la même place, sans encore bouger.
+    spatialMove('right');
+    expect(document.activeElement).toBe(again);
     spatialMove('right');
     expect(document.activeElement).toBe(further);
-    expect(again.isConnected).toBe(true);
+  });
+
+  it('colonne collée sur le côté (menu des Réglages) : bas ne passe jamais du contenu au menu ni du menu au contenu', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const menu = document.createElement('nav');
+    menu.style.position = 'sticky';
+    menu.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 100, width: 200, height: 600 });
+    document.body.append(menu);
+    const m1 = at(menu, 0, 100);
+    const m2 = at(menu, 0, 300);
+    const c1 = at(document.body, 300, 100);
+    const c2 = at(document.body, 300, 200);
+    c1.focus();
+    spatialMove('down');
+    expect(document.activeElement).toBe(c2);
+    expect(spatialMove('down')).toBe(false); // bas du contenu : on ne saute pas dans le menu (m2 est plus bas)
+    m1.focus();
+    spatialMove('down');
+    expect(document.activeElement).toBe(m2);
+    expect(spatialMove('down')).toBe(false);
+  });
+
+  it('titre de page focalisé par la vue (hors liste) : bas part de lui, pas de la barre du haut', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const bar = document.createElement('header');
+    bar.style.position = 'fixed';
+    document.body.append(bar);
+    at(bar, 900, 0, 'search');
+    const h1 = document.createElement('h1');
+    h1.tabIndex = -1;
+    h1.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 120, width: 400, height: 40 });
+    document.body.append(h1);
+    const first = at(document.body, 0, 300);
+    h1.focus();
+    spatialMove('down');
+    expect(document.activeElement).toBe(first);
+  });
+
+  it('choix exclusif (segments) : en y arrivant d’en haut, l’option choisie', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const top = at(document.body, 0, 0);
+    const group = document.createElement('div');
+    group.setAttribute('role', 'radiogroup');
+    document.body.append(group);
+    at(group, 0, 200).setAttribute('aria-checked', 'false');
+    const chosen = at(group, 400, 200);
+    chosen.setAttribute('aria-checked', 'true');
+    top.focus();
+    spatialMove('down');
+    expect(document.activeElement).toBe(chosen);
+  });
+
+  it('<details> fermé : bas passe par son titre (summary), jamais par les champs repliés dedans', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const top = at(document.body, 0, 0);
+    const d = document.createElement('details');
+    const sum = document.createElement('summary');
+    sum.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 200, width: 300, height: 30 });
+    d.append(sum);
+    document.body.append(d);
+    const inside = at(d, 0, 120); // Chrome garde une boîte au contenu replié
+    const after = at(document.body, 0, 400);
+    top.focus();
+    spatialMove('down');
+    expect(document.activeElement).toBe(sum);
+    spatialMove('down');
+    expect(document.activeElement).toBe(after);
+    d.open = true;
+    top.focus();
+    spatialMove('down');
+    expect(document.activeElement).toBe(inside);
+  });
+
+  it('rien de focalisé à l’ouverture : l’entrée en cours du menu plutôt que la première (même près du titre perdu)', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const title = document.createElement('h1');
+    title.tabIndex = -1;
+    title.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 100, width: 300, height: 40 });
+    document.body.append(title);
+    rememberInRow(title); // focus donné au titre par la vue, puis perdu au rendu suivant
+    title.remove();
+    at(document.body, 0, 100);
+    const cur = at(document.body, 0, 200);
+    cur.setAttribute('aria-current', 'true');
+    spatialMove('down');
+    expect(document.activeElement).toBe(cur);
   });
 
   it('barre du haut fixe : la page centre l’élément dans la partie visible sous elle', () => {
@@ -257,8 +364,11 @@ describe('rangées et pages', () => {
     document.body.append(bar);
     Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 10000 });
     const far = at(document.body, 0, 2000);
+    let top: number | undefined;
+    Object.defineProperty(document.documentElement, 'scrollTop', { configurable: true, get: () => 0, set: (v: number) => { top = v; } });
     revealCentered(far, 'auto');
-    const top = (scroll.mock.calls.at(-1)?.[0] as ScrollToOptions | undefined)?.top;
+    delete (document.documentElement as unknown as { scrollTop?: number }).scrollTop;
+    expect(scroll).not.toHaveBeenCalled();
     // Centre de la zone visible : 80 + (innerHeight - 80) / 2.
     expect(top).toBe(Math.round(2000 + 40 - (80 + (innerHeight - 80) / 2)));
     delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;

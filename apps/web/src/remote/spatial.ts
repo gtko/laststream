@@ -8,13 +8,14 @@
 export type Dir = 'up' | 'down' | 'left' | 'right';
 
 /** Cibles possibles. Les ••• et ✕ des cartes ne le sont pas (comme NAV_SEL d'events.js) : la carte reste l'unique cible. */
-const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'button:not([disabled]), a[href], details > summary, input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 /**
  * Commandes pensées pour la souris, sautées à la télécommande : options des cartes, flèches et points du bandeau,
  * flèches de défilement des rangées, liens « Tout voir » des titres de rangée (repris par le menu ; pas les onglets des hubs ni « Voir les N »), menu ••• des rangées, croix de la carte des badges, « Détail » des notes de la fiche (inutile de loin) ; et le bandeau lui-même (on va
  * directement à ses boutons). Elles restent cliquables.
  */
-export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell';
+import { glideTo } from './glide';
+export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a';
 
 export interface Box { left: number; top: number; width: number; height: number }
 
@@ -109,8 +110,14 @@ function scope(): ParentNode {
 
 const visible = (el: Element): boolean => {
   const r = el.getBoundingClientRect();
-  return r.width > 0 && r.height > 0 && !el.closest('[hidden], [inert], [aria-hidden="true"]');
+  return r.width > 0 && r.height > 0 && !el.closest('[hidden], [inert], [aria-hidden="true"]') && !folded(el);
 };
+
+/** Contenu d'un <details> fermé : Chrome lui garde une boîte, mais il n'est ni visible ni focalisable (sinon bas s'y bloque). */
+function folded(el: Element): boolean {
+  const d = el.parentElement?.closest('details');
+  return !!d && !d.open && !el.closest('summary') ? true : !!d && folded(d);
+}
 
 /** Élément fixé à l'écran (barre du haut, fenêtre) : il ne défile pas avec la page. */
 function pinned(el: Element): boolean {
@@ -126,6 +133,18 @@ function boxOf(el: Element): Box {
   const r = el.getBoundingClientRect();
   const y = pinned(el) ? 0 : scrollY;
   return { left: r.left, top: r.top + y, width: r.width, height: r.height };
+}
+
+/**
+ * Colonne collée sur le côté (menu des Réglages, panneau « Ajouter une rangée ») : ancêtre `position: sticky` plus étroit
+ * que la moitié de l'écran. Haut / bas restent dans la colonne où l'on est : on n'y entre pas en descendant le contenu,
+ * on n'en sort pas en bas de menu (gauche / droite passent d'une colonne à l'autre).
+ */
+function sideColumnOf(el: Element): Element | null {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    if (getComputedStyle(p).position === 'sticky' && p.getBoundingClientRect().width < innerWidth / 2) return p;
+  }
+  return null;
 }
 
 /** Hauteur de la barre du haut fixe, qui masque le haut de la page. */
@@ -155,7 +174,9 @@ let last: { box: Box; page: string } | null = null;
 export function rememberInRow(el: Element): void {
   const row = el instanceof HTMLElement ? rowOf(el) : null;
   if (row) lastInRow.set(row, el as HTMLElement);
-  last = { box: boxOf(el), page: location.hash };
+  // Titre de page focalisé par la vue (tabindex=-1) : pas une place à retrouver, sinon le focus perdu au rendu suivant
+  // repartait sur l'élément voisin du titre (1re catégorie des Réglages) au lieu de l'entrée en cours.
+  last = el instanceof HTMLElement && el.tabIndex < 0 ? null : { box: boxOf(el), page: location.hash };
 }
 
 /**
@@ -198,6 +219,13 @@ function entryOf(row: HTMLElement, items: HTMLElement[], from: Box): HTMLElement
   return items[i];
 }
 
+/** Choix exclusif (segments des Réglages, onglets) : en y arrivant d'en haut ou d'en bas, le choix en cours. */
+function chosenIn(target: HTMLElement, cur: HTMLElement, others: HTMLElement[]): HTMLElement | undefined {
+  const group = target.closest('[role="radiogroup"], [role="tablist"]');
+  if (!group || group.contains(cur)) return undefined;
+  return others.find((el) => group.contains(el) && el.matches('[aria-checked="true"], [aria-selected="true"]'));
+}
+
 function nextFrom(cur: HTMLElement, all: HTMLElement[], dir: Dir): HTMLElement | undefined {
   const others = all.filter((el) => el !== cur && !cur.contains(el));
   const from = boxOf(cur);
@@ -206,7 +234,8 @@ function nextFrom(cur: HTMLElement, all: HTMLElement[], dir: Dir): HTMLElement |
   // Gauche / droite : dans une rangée, on y reste ; ailleurs, seulement sur la même ligne. Au bout, rien ne bouge.
   const sameLine = (b: Box) => b.top < from.top + from.height && b.top + b.height > from.top;
   const line = () => others.filter((el) => sameLine(boxOf(el)));
-  const pool = !horizontal ? others : row ? others.filter((el) => row.contains(el)) : line();
+  const column = sideColumnOf(cur);
+  const pool = !horizontal ? others.filter((el) => sideColumnOf(el) === column) : row ? others.filter((el) => row.contains(el)) : line();
   let target = pool[pickNext(from, pool.map(boxOf), dir)];
   // Bout d'une petite bande qui ne défile pas (saisons) : on passe aux boutons voisins de la même ligne.
   if (!target && horizontal && row && row.scrollWidth <= row.clientWidth + 1) {
@@ -214,6 +243,8 @@ function nextFrom(cur: HTMLElement, all: HTMLElement[], dir: Dir): HTMLElement |
     target = same[pickNext(from, same.map(boxOf), dir)];
   }
   if (!target || horizontal) return target;
+  const chosen = chosenIn(target, cur, others);
+  if (chosen) return chosen;
   const into = rowOf(target);
   return into && into !== row ? entryOf(into, others.filter((el) => into.contains(el)), from) ?? target : target;
 }
@@ -223,32 +254,39 @@ function firstOnScreen(all: HTMLElement[]): HTMLElement | undefined {
   const page = all.filter((el) => !pinned(el));
   const onScreen = (page.length ? page : all).filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
   // Le bouton principal de l'écran d'abord (Lecture du bandeau ou de la fiche).
-  const main = onScreen.find((el) => el.matches('.btn-primary, [data-play]'));
+  // Puis l'entrée en cours d'un menu (catégorie des Réglages, onglet choisi) : on reprend là où l'écran en est.
+  const main = onScreen.find((el) => el.matches('.btn-primary, [data-play]')) ?? onScreen.find((el) => el.matches('[aria-current="true"], [aria-selected="true"]'));
   if (main) return main;
   return (onScreen.length ? onScreen : all).sort((a, b) => { const ra = a.getBoundingClientRect(); const rb = b.getBoundingClientRect(); return ra.top - rb.top || ra.left - rb.left; })[0];
 }
 
 /** Centre `el` dans chaque zone qui défile autour de lui, puis dans la page, avec un défilement doux. */
 export function revealCentered(el: Element, behavior: ScrollBehavior = 'smooth'): void {
+  // Défilement doux : glideTo (remote/glide.ts) suit une cible qui change sans repartir de l'arrêt (touche maintenue).
+  const move = (box: Element, axis: 'left' | 'top', v: number): void => {
+    if (behavior === 'smooth') glideTo(box, axis, v);
+    else if (axis === 'top') box.scrollTop = v;
+    else box.scrollLeft = v;
+  };
   for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
     const x = scrollsX(p) && p.scrollWidth > p.clientWidth + 1;
     const y = scrollsY(p) && p.scrollHeight > p.clientHeight + 1;
     if (!x && !y) continue;
     const r = el.getBoundingClientRect();
     const pr = p.getBoundingClientRect();
-    p.scrollTo({
-      left: x ? centeredScroll({ scroll: p.scrollLeft, start: r.left - pr.left - p.clientLeft, size: r.width, view: p.clientWidth, max: p.scrollWidth - p.clientWidth }) : p.scrollLeft,
-      top: y ? centeredScroll({ scroll: p.scrollTop, start: r.top - pr.top - p.clientTop, size: r.height, view: p.clientHeight, max: p.scrollHeight - p.clientHeight }) : p.scrollTop,
-      behavior,
-    });
+    if (x) move(p, 'left', centeredScroll({ scroll: p.scrollLeft, start: r.left - pr.left - p.clientLeft, size: r.width, view: p.clientWidth, max: p.scrollWidth - p.clientWidth }));
+    if (y) move(p, 'top', centeredScroll({ scroll: p.scrollTop, start: r.top - pr.top - p.clientTop, size: r.height, view: p.clientHeight, max: p.scrollHeight - p.clientHeight }));
   }
   const page = document.scrollingElement ?? document.documentElement;
   const r = el.getBoundingClientRect();
   // Élément fixé à l'écran (barre du haut, fenêtre) : la page ne bouge pas.
   if (pinned(el)) return;
   const top = pageScroll({ scroll: page.scrollTop, start: r.top, size: r.height, view: innerHeight, max: page.scrollHeight - innerHeight, inset: topInset() });
-  if (Math.abs(top - page.scrollTop) > 1) window.scrollTo({ top, behavior });
+  if (Math.abs(top - page.scrollTop) > 1) move(page, 'top', top);
 }
+
+/** Vrai si `el` a une boîte (ni masqué ni retiré de la mise en page). */
+const shown = (el: Element): boolean => { const r = el.getBoundingClientRect(); return r.width > 0 || r.height > 0; };
 
 /** Donne le focus au bouton principal de l'écran (sortie du rail TV, page qui vient de s'ouvrir) ; vrai si un élément l'a reçu. */
 export function focusFirstOnScreen(): boolean {
@@ -265,8 +303,13 @@ export function spatialMove(dir: Dir): boolean {
   const all = candidates();
   if (!all.length) return false;
   const active = document.activeElement;
-  const cur = active instanceof HTMLElement && all.includes(active) ? active : replacementOf(all);
-  const target = cur ? nextFrom(cur, all, dir) : firstOnScreen(all);
+  // Élément focalisé hors de la liste (titre de page focalisé par la vue, tabindex=-1) : point de départ quand même,
+  // sinon « bas » depuis le titre partait de l'élément le plus proche… dans la barre du haut.
+  const held = active instanceof HTMLElement && active !== document.body && active.isConnected && shown(active);
+  const cur = held && (all.includes(active) || !pinned(active)) ? active : null;
+  // Rien de focalisé (focus perdu dans un nouveau rendu, page ouverte) : la touche redonne le focus, sans encore bouger —
+  // à l'élément revenu à la même place, sinon au premier élément à l'écran.
+  const target = cur ? nextFrom(cur, all, dir) : replacementOf(all) ?? firstOnScreen(all);
   if (!target) return false;
   // Focus « visible » : l'anneau s'affiche même si le dernier geste sur l'écran était un clic (voir visibleFocus.ts).
   target.focus({ preventScroll: true, focusVisible: true } as FocusOptions);

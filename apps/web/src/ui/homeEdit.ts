@@ -92,7 +92,9 @@ function pageHTML(): string {
   return topBar(false) +
     '<article class="svc-page he-page" aria-labelledby="he-title">' +
     '<header class="he-head"><div class="he-head-text"><h1 class="search-title" id="he-title" tabindex="-1">' + tr('Personnaliser l’accueil') + '</h1>' +
-    '<p class="he-intro" id="he-help">' + tr('Glisse les rangées ou utilise les flèches. À la télécommande : OK pour prendre une rangée, haut et bas pour la déplacer, OK pour la poser. L’œil la masque. Tout s’enregistre tout seul.') + '</p></div>' +
+    '<p class="he-intro" id="he-help">' + tr('Glisse les rangées ou utilise les flèches. À la télécommande : OK pour prendre une rangée, haut et bas pour la déplacer, OK pour la poser. L’œil la masque. Tout s’enregistre tout seul.') + '</p>' +
+    // Mode TV : la même aide, en étapes courtes (CSS : affichée à la place de la précédente).
+    '<ol class="he-intro-tv" aria-hidden="true"><li>' + tr('OK sur une rangée pour la prendre') + '</li><li>' + tr('▲ ▼ pour la déplacer, OK pour la poser') + '</li><li>' + tr('► puis OK sur l’œil pour la masquer') + '</li></ol></div>' +
     '<div class="he-head-acts"><button type="button" class="btn btn-ghost btn-sm" data-he="reset">' + tr('Réinitialiser') + '</button>' +
     '<a class="btn btn-primary btn-sm" href="#/" data-go>' + tr('Terminé') + '</a></div></header>' +
     '<div class="he-presets" data-nav role="group" aria-label="' + tr('Points de départ') + '"><span class="he-label">' + tr('Point de départ') + '</span><span class="pills" id="he-presets"></span></div>' +
@@ -159,6 +161,8 @@ export function onKey(e: KeyboardEvent): void {
   if (!id || grabbed !== id) return;
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') void commit(moveBlock(layout, avail(), id, e.key === 'ArrowUp' ? -1 : 1), rowSel(id, 'grab'));
   else if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack') toggleGrab(id);
+  // Rangée prise : gauche / droite ne quittent pas la rangée (la télécommande la lâcherait ailleurs, encore prise).
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { /* touche avalée */ }
   else return;
   e.preventDefault();
   e.stopPropagation();

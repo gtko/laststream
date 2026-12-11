@@ -68,3 +68,15 @@
 @media (prefers-reduced-motion: reduce) { .he-row, .hb-more { transition: none; } }
 .he-add > * { flex-shrink: 0; }
 .he-page h1:focus { outline: none; }
+
+/* Mode TV : une rangée = un arrêt (OK la prend, ▲ ▼ la déplacent, OK la pose) + l'œil ; ni poignée ni flèches. */
+.he-intro-tv { display: none; }
+[data-device="tv"] .he-intro { display: none; }
+[data-device="tv"] .he-intro-tv { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 18px; color: var(--soft); counter-reset: he; }
+[data-device="tv"] .he-intro-tv li { counter-increment: he; display: flex; align-items: center; gap: 10px; }
+[data-device="tv"] .he-intro-tv li::before { content: counter(he); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); color: var(--text); font-weight: 800; font-size: 15px; }
+[data-device="tv"] :is(.he-grip, .he-ib[data-he="up"], .he-ib[data-he="down"]) { display: none; }
+[data-device="tv"] .he-grab { flex: 1 1 auto; }
+[data-device="tv"] .he-grab:focus-visible { outline: none; }
+[data-device="tv"] .he-row:has(.he-grab:focus-visible) { border-color: var(--text-hi); box-shadow: 0 0 0 3px var(--text-hi); transform: scale(1.015); position: relative; z-index: 1; }
+[data-device="tv"] .he-row.is-grabbed:has(.he-grab:focus-visible) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent), 0 14px 30px rgba(var(--shade-rgb), 0.55); }

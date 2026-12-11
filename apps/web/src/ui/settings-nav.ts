@@ -6,7 +6,8 @@ const ITEMS = '.set-nav-list [data-set-cat]';
 /** Cibles atteignables dans un panneau, dans l'ordre du document (mêmes règles que la navigation spatiale, plus les champs). */
 const PANEL_TARGETS = 'button:not([disabled]):not([tabindex="-1"]), a[href], select:not([disabled]), input:not([disabled]):not([type="hidden"]), [tabindex="0"]';
 const all = (root: ParentNode, sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
-const shown = (el: HTMLElement) => !el.closest('[hidden]');
+/** Affiché : ni sous [hidden], ni masqué par la feuille de style (liste remplacée par un bouton ◀ valeur ▶ sur TV). */
+const shown = (el: HTMLElement) => !el.closest('[hidden]') && getComputedStyle(el).display !== 'none';
 
 /** Met à jour l'état visuel et accessible du menu pour la catégorie active (tabindex itinérant). */
 export function syncNav(el: HTMLElement | null, id: string) {
@@ -21,6 +22,9 @@ export function syncNav(el: HTMLElement | null, id: string) {
 function moveFocus(list: HTMLElement[], key: string) {
   const i = list.indexOf(document.activeElement as HTMLElement);
   let n: number;
+  // Télécommande : pas de boucle (en bas du menu, bas ne remonte pas tout en haut ; la touche est quand même prise).
+  const tv = document.documentElement.dataset.device === 'tv';
+  if (tv && ((key === 'ArrowDown' && i === list.length - 1) || (key === 'ArrowUp' && i === 0))) return true;
   if (key === 'ArrowDown') n = (i + 1) % list.length;
   else if (key === 'ArrowUp') n = (i <= 0 ? list.length : i) - 1;
   else if (key === 'Home') n = 0;

@@ -266,7 +266,8 @@ function ficheHTML(m) {
       '<span class="ep-menu-wrap"><button type="button" class="btn btn-ghost btn-sm ep-more" data-eps-menu aria-haspopup="menu" aria-expanded="false" aria-label="' + tr('Plus d’actions sur la série') + '">…</button>' +
       '<span class="ep-menu glass" role="menu" hidden><button type="button" role="menuitem" data-series-watch="1">' + tr('Marquer toute la série comme vue') + '</button>' +
       '<button type="button" role="menuitem" data-series-watch="0">' + tr('Marquer toute la série comme non vue') + '</button></span></span>' +
-      '<p class="f-next" id="f-next"></p><p class="f-endsat" id="f-endsat" hidden></p></div>' +
+      '<p class="f-next" id="f-next"></p><p class="f-endsat" id="f-endsat" hidden></p>' +
+      '<p class="f-tvhint">' + tr('Maintiens OK sur un épisode pour le télécharger, le marquer comme vu…') + '</p></div>' +
       '<ol class="row eps" id="f-eplist" data-nav aria-live="polite"><li class="sk sk-ep"></li><li class="sk sk-ep"></li><li class="sk sk-ep"></li></ol>'));
   }
   if (tabs.includes('cast')) {

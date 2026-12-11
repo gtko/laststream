@@ -177,6 +177,22 @@ jobs:
       - name: Tests visuels
         run: npm run visual
 
+      # Parcours à la télécommande (apps/web/scripts/tvnav) : chaque écran en mode TV parcouru aux flèches comme sur une
+      # vraie TV (bas jusqu'au bout, haut jusqu'en haut, droite le long des rangées). Échoue si le focus saute dans un menu
+      # ou la barre du haut, reste bloqué alors qu'il reste des éléments, se pose sur un élément masqué ou hors écran.
+      # Lancé même si les tests visuels échouent (souvent une simple référence à accepter).
+      - name: Parcours télécommande (mode TV)
+        if: success() || failure()
+        run: npm run tvnav
+
+      - name: Publier le parcours télécommande
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: parcours-tv
+          path: apps/web/tvnav-out
+          retention-days: 14
+
       - name: Publier les captures
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
