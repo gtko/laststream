@@ -878,17 +878,12 @@
     "mobile/series: nested-interactive",
     "mobile/tv: label-content-name-mismatch",
     "tv/accueil: label-content-name-mismatch",
-    "tv/accueil: nested-interactive",
     "tv/explorer: label-content-name-mismatch",
-    "tv/explorer: nested-interactive",
     "tv/films: label-content-name-mismatch",
-    "tv/films: nested-interactive",
     "tv/ma-liste: label-content-name-mismatch",
     "tv/recherche: label-content-name-mismatch",
-    "tv/recherche: nested-interactive",
     "tv/reglages-account: link-in-text-block",
     "tv/series: label-content-name-mismatch",
-    "tv/series: nested-interactive",
     "tv/tv: label-content-name-mismatch"
   ],
   "visual-layout-issues": [
