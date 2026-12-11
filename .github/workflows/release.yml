@@ -3,7 +3,7 @@ name: Release
 # Release automatique a chaque merge de PR sur main : bump de version (labels release:minor / release:major, sinon patch),
 # CHANGELOG.md, commit "release: vX.Y.Z" + tag annote vX.Y.Z, app Tauri (apps/tauri) pour toutes les plateformes, puis
 # release GitHub publiee (banniere, changelog, assets).
-#  - macOS, Windows, Linux : tauri-release.yml (fichiers et flux signes tauri-<plateforme>-latest.json, lus par
+#  - Windows, Linux : tauri-release.yml (fichiers et flux signes tauri-<plateforme>-latest.json, lus par
 #    laststream-edge sous app.laststream.app/app/tauri/<plateforme>/ : site et mises a jour de l'app) ;
 #  - Android : APK Tauri (job android), meme identifiant, cle et versionCode que l'ancien APK Capacitor, qu'il remplace par
 #    la mise a jour en un tap ; android-latest.json reste le flux lu par le site et l'app via laststream-edge ;
@@ -162,7 +162,7 @@ jobs:
           echo
           cat section.md
           echo
-          echo "Téléchargements : macOS (.dmg), Windows (.setup.exe), Linux (.AppImage, .deb), Android (.apk), TV LG webOS (.ipk)."
+          echo "Téléchargements : Windows (.setup.exe), Linux (.AppImage, .deb), Android (.apk), TV LG webOS (.ipk)."
         } > body.md
         gh release create "v${VERSION}" banner.png --draft --verify-tag --title "Laststream v${VERSION}" --notes-file body.md
 
@@ -191,7 +191,7 @@ jobs:
         } >> "$GITHUB_OUTPUT"
         if ! gh release view "$INPUT_TAG" > /dev/null 2>&1; then
           gh release create "$INPUT_TAG" --draft --verify-tag --title "Laststream $INPUT_TAG" \
-            --notes "Téléchargements : macOS (.dmg), Windows (.setup.exe), Linux (.AppImage, .deb), Android (.apk), TV LG webOS (.ipk). Voir CHANGELOG.md pour le détail."
+            --notes "Téléchargements : Windows (.setup.exe), Linux (.AppImage, .deb), Android (.apk), TV LG webOS (.ipk). Voir CHANGELOG.md pour le détail."
         fi
 
     - name: Expose version, tag and version code
@@ -207,7 +207,7 @@ jobs:
           echo "version_code=$VERSION_CODE"
         } >> "$GITHUB_OUTPUT"
 
-  # App Tauri (macOS, Windows, Linux) : fichiers et flux signés en artefacts.
+  # App Tauri (Windows, Linux) : fichiers et flux signés en artefacts.
   tauri:
     needs: prepare
     if: ${{ needs.prepare.outputs.skip != 'true' }}
@@ -216,12 +216,6 @@ jobs:
       tag: ${{ needs.prepare.outputs.tag }}
     secrets:
       LASTSTREAM_UPDATE_SIGNING_KEY: ${{ secrets.LASTSTREAM_UPDATE_SIGNING_KEY }}
-      # Facultatifs : signature Developer ID et notarisation macOS (apps/tauri/README.md).
-      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-      APPLE_ID: ${{ secrets.APPLE_ID }}
-      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
 
   android:
     needs: prepare
@@ -522,7 +516,7 @@ jobs:
       with:
         name: webos-ipk
         path: dl/webos
-    - name: Download the Tauri app (macOS, Windows, Linux)
+    - name: Download the Tauri app (Windows, Linux)
       uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
       with:
         pattern: tauri-*
@@ -532,11 +526,11 @@ jobs:
       run: |
         set -euo pipefail
         shopt -s nullglob
-        # macOS (aarch64, x86_64) : .dmg, .app.tar.gz, flux, signature ; Windows : installeur, flux, signature ;
+        # Windows : installeur, flux, signature ;
         # Linux : AppImage, .deb, flux, signature ; ancienne coque Windows : installeur Laststream-Setup-X.Y.Z.exe,
         # latest.json et sa signature (flux que laststream-edge relit pour la faire passer à l'app Tauri).
-        files=(dl/tauri/Laststream-*-macos-*.dmg dl/tauri/Laststream-*-macos-*.app.tar.gz dl/tauri/Laststream-*-windows-x86_64.setup.exe dl/tauri/Laststream-*-linux-x86_64.AppImage dl/tauri/Laststream-*-linux-x86_64.deb dl/tauri/tauri-*-latest.json dl/tauri/tauri-*-latest.json.sig dl/tauri/Laststream-Setup-*.exe dl/tauri/latest.json dl/tauri/latest.json.sig)
-        [ "${#files[@]}" -eq 18 ] || { echo "::error::18 fichiers Tauri attendus, ${#files[@]} trouvés"; exit 1; }
+        files=(dl/tauri/Laststream-*-windows-x86_64.setup.exe dl/tauri/Laststream-*-linux-x86_64.AppImage dl/tauri/Laststream-*-linux-x86_64.deb dl/tauri/tauri-*-latest.json dl/tauri/tauri-*-latest.json.sig dl/tauri/Laststream-Setup-*.exe dl/tauri/latest.json dl/tauri/latest.json.sig)
+        [ "${#files[@]}" -eq 10 ] || { echo "::error::10 fichiers Tauri attendus, ${#files[@]} trouvés"; exit 1; }
         gh release upload "$TAG" "${files[@]}" --clobber
     - name: Upload the assets and publish the release
       run: |
