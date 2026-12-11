@@ -3,10 +3,10 @@
  * Avant : les flèches réglaient toujours la position (gauche / droite) et le volume (haut / bas), même avec un bouton du
  * lecteur sélectionné. Impossible d'atteindre « Audio et sous-titres », « Épisodes » ou « Sources » sans souris.
  * Maintenant, comme sur les applications de TV :
- * - commandes masquées : OK met en pause (ou relance) et affiche les commandes ; gauche / droite reculent ou avancent de
- *   10 s ; haut / bas affichent les commandes, sélection sur Lecture / pause ;
+ * - commandes masquées : OK met en pause (ou relance) et affiche les commandes ; une flèche les affiche seulement,
+ *   sélection sur Lecture / pause ;
  * - commandes affichées : les flèches passent d'un bouton à l'autre (barre du haut, barre de progression, barre du bas) et
- *   OK active le bouton ; sur la barre de progression, gauche / droite font avancer ou reculer ;
+ *   OK active le bouton ; pour avancer ou reculer, on va sur la barre de progression, où gauche / droite font ±10 s ;
  * - Retour referme le panneau ouvert, puis masque les commandes, puis seulement quitte le lecteur.
  * Le volume reste celui de la TV (touches volume de la télécommande). */
 
@@ -38,10 +38,14 @@ export function tvPlayerKey(key: string, ctx: { uiShown: boolean; focus: TvFocus
   return free ? freeArrow(dir as Dir, step, ctx.focus === 'seek') : { type: 'move', dir: dir as Dir };
 }
 
-/** Flèche sans bouton sélectionné (ou sur la barre de progression) : ±10 s de côté ; haut / bas affichent ou changent de ligne. */
+/**
+ * Flèche sans bouton sélectionné : elle affiche seulement les commandes (comme Netflix, on ne recule ni n'avance par
+ * erreur). Sur la barre de progression, gauche / droite reculent ou avancent ; haut / bas changent de ligne.
+ */
 function freeArrow(dir: Dir, step: number, onSeek: boolean): TvAction {
+  if (!onSeek) return { type: 'reveal' };
   if (dir === 'left' || dir === 'right') return { type: 'seek', by: dir === 'left' ? -step : step, reveal: true };
-  return onSeek ? { type: 'move', dir } : { type: 'reveal' };
+  return { type: 'move', dir };
 }
 
 /**

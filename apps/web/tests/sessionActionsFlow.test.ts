@@ -470,12 +470,16 @@ describe('télécommande (mode TV)', () => {
     calls.hideControls?.mockReset();
   });
 
-  it('commandes masquées : droite avance de 10 s et sélectionne la barre, OK met en pause, bas sélectionne Lecture', () => {
+  it('commandes masquées : droite les affiche seulement ; sur la barre, droite avance ; OK met en pause', () => {
     const root = tvPlayer();
     h.action.value = null;
     onKey(key('ArrowRight'));
-    expect(S.P.engine.seek).toHaveBeenCalled();
+    expect(S.P.engine.seek).not.toHaveBeenCalled();
+    expect(document.activeElement?.getAttribute('data-role')).toBe('play');
+    onKey(key('ArrowUp'));
     expect(document.activeElement?.classList.contains('lp-seek')).toBe(true);
+    onKey(key('ArrowRight'));
+    expect(S.P.engine.seek).toHaveBeenCalled();
     onKey(key('ArrowDown'));
     expect(document.activeElement?.getAttribute('data-role')).toBe('play');
     onKey(key('ArrowRight'));

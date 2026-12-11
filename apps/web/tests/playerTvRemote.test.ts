@@ -11,9 +11,9 @@ describe('touches du lecteur en mode TV', () => {
     expect(tvPlayerKey('Enter', hidden, 10)).toEqual({ type: 'toggle-play', reveal: true });
   });
 
-  it('commandes masquées : gauche / droite reculent et avancent de 10 s', () => {
-    expect(tvPlayerKey('ArrowLeft', hidden, 10)).toEqual({ type: 'seek', by: -10, reveal: true });
-    expect(tvPlayerKey('ArrowRight', hidden, 10)).toEqual({ type: 'seek', by: 10, reveal: true });
+  it('commandes masquées : gauche / droite les affichent seulement (jamais d’avance par erreur)', () => {
+    expect(tvPlayerKey('ArrowLeft', hidden, 10)).toEqual({ type: 'reveal' });
+    expect(tvPlayerKey('ArrowRight', hidden, 10)).toEqual({ type: 'reveal' });
   });
 
   it('commandes masquées : haut / bas les affichent (jamais le volume)', () => {
