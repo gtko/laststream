@@ -42,6 +42,11 @@ export function leavePlayer() {
   if (mod) mod.leavePlayer();
 }
 
+/** Bouton Retour d'Android : referme d'abord le panneau ou les commandes du lecteur (mode TV), puis le lecteur. */
+export function playerBack() {
+  if (mod) mod.playerBack({ system: true });
+}
+
 /** Ferme le lecteur (appelé aussi par le retour du navigateur) ; une lecture en cours de chargement du module est annulée (rien ne démarre à l'arrivée du module). */
 export function closePlayer() {
   if (mod) mod.closePlayer();

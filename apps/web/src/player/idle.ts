@@ -1,6 +1,9 @@
 // Horloge d'inactivité unique du lecteur (LAST-1613) : commandes, titre, panneau de salle, « regarde aussi » et bulle de message
 // partagent la classe `is-ui` de la racine `.lp`, retirée après UI_IDLE_MS sans mouvement, toucher ni touche.
 
+/** Interface TV (télécommande) : même test que ui/playerRemote.isTvMode, sans dépendre de l'interface. */
+const isTvMode = (): boolean => typeof document !== 'undefined' && document.documentElement.dataset.device === 'tv';
+
 /** Délai d'inactivité avant masquage en fondu de toutes les surcouches du lecteur. */
 export const UI_IDLE_MS = 10_000;
 
@@ -28,6 +31,13 @@ export function hasMouse(): boolean {
 
 /** Vrai si le focus *clavier* est dans une surcouche : un bouton cliqué à la souris garde le focus sans `:focus-visible` et ne doit rien retenir. */
 export function keyboardFocusInOverlay(root: Element, active: Element | null): boolean {
-  if (!active || !root.contains(active) || !active.closest(OVERLAY_HOVER_SELECTOR)) return false;
+  // Télécommande (mode TV) : un bouton sélectionné ne retient pas les commandes, comme sur les applications de TV.
+  if (isTvMode() || !active || !root.contains(active) || !active.closest(OVERLAY_HOVER_SELECTOR)) return false;
   try { return active.matches(':focus-visible'); } catch { return false; }
+}
+
+/** Commandes masquées en mode TV : la sélection quitte le bouton devenu invisible (la touche suivante les réaffiche). */
+export function releaseTvFocus(root: Element): void {
+  const a = document.activeElement;
+  if (isTvMode() && a instanceof HTMLElement && root.contains(a) && a.closest(OVERLAY_HOVER_SELECTOR + ', .lp-seek')) a.blur();
 }

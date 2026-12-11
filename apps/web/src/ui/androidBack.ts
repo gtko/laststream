@@ -3,7 +3,7 @@
  * l'accueil l'app passe en arrière-plan comme le ferait Android. Sans le plugin (APK plus ancien), rien n'est branché. */
 import { App } from '@capacitor/app';
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { isPlayerFull, leavePlayer } from '../player/sessionLoader';
+import { isPlayerFull, playerBack } from '../player/sessionLoader';
 import { hasLayers } from './backStack';
 import { goBack } from './router.js';
 import { state } from './state.js';
@@ -37,7 +37,7 @@ export function startAndroidBack() {
   void App.addListener('backButton', (e) => {
     const a = androidBackAction({ layers: hasLayers(), player: isPlayerFull(), inDetail: !!state.inDetail, canGoBack: !!(e && e.canGoBack) });
     if (a === 'back') history.back();
-    else if (a === 'player') leavePlayer();
+    else if (a === 'player') playerBack();
     else if (a === 'page') goBack();
     else void App.minimizeApp().catch(() => {});
   });

@@ -26,6 +26,7 @@ import { debrid } from '../sources/debridClient';
 import { partyBridge } from '../party/bridge';
 import { LANG_WAIT_MS, bestSource, choiceReason, chooseSource, languageChanged, languageFallbackNotice, roomLangOf, sourceLabel } from '../party/sourceChoice';
 import { notYetAiredMessage, showSourcesPanel } from './sessionActions';
+export { playerBack } from './sessionActions';
 import { switchToView, withoutBad } from './sessionFailover';
 import { pollMoreSources, syncNative } from './sessionNative';
 import { continueWith, initSession, loaderExtra } from './sessionOpen';

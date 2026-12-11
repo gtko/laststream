@@ -141,3 +141,24 @@ describe('CSS', () => {
     expect(css).not.toMatch(/\.ps-band \{[^}]*left: 20px/);
   });
 });
+
+describe('mode TV (télécommande)', () => {
+  afterEach(() => { delete document.documentElement.dataset.device; });
+
+  it('un bouton sélectionné à la télécommande ne retient pas les commandes, et la sélection le quitte au masquage', () => {
+    document.documentElement.dataset.device = 'tv';
+    const btn = root().querySelector('.lp-bottom [data-role="play"]') as HTMLElement;
+    btn.focus();
+    vi.spyOn(btn, 'matches').mockImplementation(function (this: Element, sel: string) { return sel === ':focus-visible' || Element.prototype.matches.call(this, sel); });
+    ui.wake();
+    vi.advanceTimersByTime(UI_IDLE_MS);
+    expect(visible()).toBe(false);
+    expect(document.activeElement).not.toBe(btn);
+  });
+
+  it('hideControls masque tout de suite', () => {
+    ui.wake();
+    ui.hideControls();
+    expect(visible()).toBe(false);
+  });
+});

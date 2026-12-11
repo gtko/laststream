@@ -18,7 +18,7 @@ import { createCinemaIndicator, createCinemaMenu, createCinemaSummary } from './
 import { bucketAt } from './playbackSocial';
 import { createMarkBar } from './markbar';
 import { markCovered } from './backdrop';
-import { hasMouse, keyboardFocusInOverlay, isTypingIn, OVERLAY_HOVER_SELECTOR, UI_IDLE_MS, WAKE_EVENT } from './idle';
+import { hasMouse, keyboardFocusInOverlay, isTypingIn, OVERLAY_HOVER_SELECTOR, releaseTvFocus, UI_IDLE_MS, WAKE_EVENT } from './idle';
 import { t as tr } from '../i18n';
 import { bindGestures, type GestureKind } from './gestures';
 import type { CastingInfo, CinemaModel, CueStyle, ErrorAction, FriendChip, HeatBar, LoadingExtra, MissedSummary, NextCard, Note, NoteCluster, PauseInfo, PlayerUIHandlers, ReactOpts, ToastAction, UiChapter, UiLink, UiMark, UiPlayState, UiVideo } from './uiTypes';
@@ -222,7 +222,7 @@ export function createPlayerUI(h: PlayerUIHandlers) {
     hideTimer = setTimeout(() => {
       if (panelName || !last || last.paused || dragging || document.activeElement === vs || react.isOpen() || noteMenu.isOpen() || mark.isOpen() || cinemaMenu.isOpen() || !q('.lp-resume').hidden || !q('.lp-error').hidden) return;
       if (isTypingIn(root, document.activeElement) || keyboardFocusInOverlay(root, document.activeElement) || (hasMouse() && root.querySelector(':is(' + OVERLAY_HOVER_SELECTOR + '):hover'))) { wake(); return; }
-      root.classList.remove('is-ui');
+      api.hideControls();
     }, UI_IDLE_MS);
   }
   root.addEventListener('mousemove', wake);
@@ -497,7 +497,7 @@ export function createPlayerUI(h: PlayerUIHandlers) {
       });
     },
     isOpen: () => !root.hidden,
-    wake,
+    wake, hideControls() { clearTimeout(hideTimer); root.classList.remove('is-ui'); releaseTvFocus(root); },
     focusFirst() { const c = q('[data-role="play"]'); if (c) c.focus({ preventScroll: true }); },
     /** Bouton « Signaler un problème » : visible seulement si le feedback a une destination (Sentry ou forum). */
     syncFeedback() { q('[data-role="feedback"]').hidden = !feedbackAvailable(); },

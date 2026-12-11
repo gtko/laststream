@@ -103,8 +103,9 @@ vi.mock('../src/ui/feedback', () => ({ openFeedback: h.openFeedback }));
 vi.mock('../src/party/bridge', () => ({ partyBridge: { guestLocked: () => h.guest.value } }));
 
 import {
-  markAllowed, notYetAiredMessage, onAction, onKey, panelData, playEpisode, playerFeedbackContext, sendSegment, showSourcesPanel, streamEpisode,
+  markAllowed, notYetAiredMessage, onAction, onKey, panelData, playEpisode, playerBack, playerFeedbackContext, sendSegment, showSourcesPanel, streamEpisode,
 } from '../src/player/sessionActions';
+import { leavePlayer } from '../src/player/sessionUi';
 
 const STYLE = { size: 100, color: '#fff', bg: 'none', edge: 'shadow', position: 'bottom', mode: 'auto' };
 const engine = (kind = 'html', extra: Record<string, unknown> = {}) => ({
@@ -442,5 +443,91 @@ describe('touches', () => {
     onAction('feedback');
     await vi.waitFor(() => expect(h.openFeedback).toHaveBeenCalled());
     expect(S.P.engine.pause).toHaveBeenCalled();
+  });
+});
+
+describe('télécommande (mode TV)', () => {
+  const rect = (el: Element, left: number, top: number, width = 40, height = 40) => {
+    (el as HTMLElement).getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) });
+  };
+  /** Lecteur avec une barre de progression et deux boutons, commandes masquées. */
+  function tvPlayer() {
+    document.documentElement.dataset.device = 'tv';
+    const root = base.root as HTMLElement;
+    root.innerHTML = '<div class="lp-bottom"><div class="lp-seek" tabindex="0"></div><div class="lp-row"><button data-role="play">▶</button><button data-act="source">Sources</button></div></div>';
+    document.body.append(root);
+    rect(root.querySelector('.lp-seek')!, 0, 600, 1200, 10);
+    rect(root.querySelector('[data-role="play"]')!, 0, 650);
+    rect(root.querySelector('[data-act="source"]')!, 200, 650, 120);
+    (ui as any).wake.mockImplementation(() => root.classList.add('is-ui'));
+    (ui as any).hideControls.mockImplementation(() => root.classList.remove('is-ui'));
+    return root;
+  }
+  afterEach(() => {
+    delete document.documentElement.dataset.device;
+    (base.root as HTMLElement).remove();
+    calls.wake?.mockReset();
+    calls.hideControls?.mockReset();
+  });
+
+  it('commandes masquées : droite avance de 10 s et sélectionne la barre, OK met en pause, bas sélectionne Lecture', () => {
+    const root = tvPlayer();
+    h.action.value = null;
+    onKey(key('ArrowRight'));
+    expect(S.P.engine.seek).toHaveBeenCalled();
+    expect(document.activeElement?.classList.contains('lp-seek')).toBe(true);
+    onKey(key('ArrowDown'));
+    expect(document.activeElement?.getAttribute('data-role')).toBe('play');
+    onKey(key('ArrowRight'));
+    expect(document.activeElement?.getAttribute('data-act')).toBe('source');
+    root.classList.remove('is-ui');
+    (document.activeElement as HTMLElement).blur();
+    onKey(key('Enter'));
+    expect(S.P.engine.pause).toHaveBeenCalled();
+    expect(document.activeElement?.getAttribute('data-role')).toBe('play');
+    root.classList.remove('is-ui');
+    (document.activeElement as HTMLElement).blur();
+    onKey(key('ArrowUp'));
+    expect(root.classList.contains('is-ui')).toBe(true);
+  });
+
+  it('une carte qui attend une réponse (reprise) prend la sélection à la première touche', () => {
+    const root = tvPlayer();
+    root.insertAdjacentHTML('beforeend', '<div class="lp-resume"><button data-act="resume">Reprendre</button></div>');
+    rect(root.querySelector('[data-act="resume"]')!, 500, 400, 160);
+    h.action.value = null;
+    onKey(key('Enter'));
+    expect(document.activeElement?.getAttribute('data-act')).toBe('resume');
+    expect(S.P.engine.pause).not.toHaveBeenCalled();
+  });
+
+  it('Retour : panneau, puis commandes, puis le lecteur ; le Retour d’Android fait de même', () => {
+    const root = tvPlayer();
+    root.classList.add('is-ui');
+    base.panel = 'tracks';
+    h.action.value = { type: 'back' };
+    onKey(key('Escape'));
+    expect(calls.closePanel).toHaveBeenCalled();
+    base.panel = null;
+    onKey(key('Escape'));
+    expect(calls.hideControls).toHaveBeenCalled();
+    expect(root.classList.contains('is-ui')).toBe(false);
+    onKey(key('Escape'));
+    expect(leavePlayer).toHaveBeenCalled();
+    root.classList.add('is-ui');
+    playerBack({ system: true });
+    expect(calls.hideControls).toHaveBeenCalledTimes(2);
+  });
+
+  it('téléphone Android : Retour ferme le panneau, sinon quitte (sans étape plein écran)', () => {
+    vi.mocked(leavePlayer).mockClear();
+    S.shell = {}; S.shellFullscreen = true;
+    base.panel = 'tracks';
+    playerBack({ system: true });
+    expect(calls.closePanel).toHaveBeenCalled();
+    base.panel = null;
+    playerBack({ system: true });
+    expect(leavePlayer).toHaveBeenCalled();
+    S.shellFullscreen = false;
   });
 });
