@@ -11,6 +11,7 @@ import { state } from './state.js';
 import { observeTiles, posterCard, tileCard } from './tiles';
 import { esc } from './util';
 import { t } from '../i18n';
+import { loadCatalog, serviceFolderBySlug } from '../data/collections/catalog';
 
 // ---------- Services de streaming ----------
 const SERVICE_DEFS = [
@@ -166,6 +167,13 @@ export async function showService(slug: string): Promise<void> {
   const detail = detailEl as HTMLElement;
   teardownFiche();
   const token = state.token;
+  // Le service a sa page dans le catalogue (dernières sorties, genres, tris) : l'ancienne page y renvoie, pour ne pas faire doublon.
+  try {
+    const folder = serviceFolderBySlug(await loadCatalog(), slug);
+    if (token !== state.token) return;
+    if (folder) { location.replace('#/collection/' + folder.id); return; }
+  } catch (_) { /* catalogue indisponible : ancienne page */ }
+  if (token !== state.token) return;
   state.kind = 'service';
   detail.innerHTML = topBar(false) + '<article class="svc-page is-loading" aria-busy="true" tabindex="-1"><header class="svc-head"><span class="sk sk-title"></span></header></article>'; // eslint-disable-line laststream/no-html-sink -- gabarit interne, textes échappés par esc()
   let list;
