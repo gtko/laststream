@@ -299,15 +299,15 @@ document.addEventListener('click', (e) => {
 
 /**
  * Télécommande (mode TV) sur un bouton du bandeau : gauche / droite vont d'abord au bouton voisin (Lecture → Plus d'infos) ;
- * au bord, titre précédent ou suivant, le focus restant sur le bouton de même rang. Vrai si la touche est laissée à la
- * navigation de la page (bouton voisin).
+ * au bord droit, titre suivant, le focus restant sur le bouton de même rang ; au bord gauche, la touche va à la navigation
+ * de la page, qui ouvre le menu (rail TV). Vrai si la touche est laissée à la navigation de la page.
  */
 function tvHeroKey(t: Element, step: number): boolean {
   const btns = (s: Element | undefined) => (s ? Array.from(s.querySelectorAll<HTMLElement>('.hero-actions :is(button, a[href]):not([disabled])')) : []);
   const cur = btns(t.closest('.hero-slide') ?? undefined);
   const i = cur.indexOf(t as HTMLElement);
   if (i < 0) return false;
-  if (cur[i + step]) return true;
+  if (cur[i + step] || step < 0) return true;
   go(hero.i + step, true);
   // Les boutons de la diapositive qui arrive ne deviennent focusables qu'une fois visibles (fondu) : quelques essais.
   const want = (tries: number) => {

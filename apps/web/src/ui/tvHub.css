@@ -13,7 +13,7 @@
 /* À la une : image à gauche, infos à droite */
 .tvh-hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); margin: 0 var(--gutter); border-radius: 22px; overflow: hidden; background: var(--surface); border: 1px solid var(--line-2); align-items: stretch; }
 /* Le cadre suit le format 16:9 des chaînes : la hauteur de la carte vient de l'image, plus de bandes noires sur les côtés. */
-.tvh-hero-media { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); aspect-ratio: 16 / 9; }
+.tvh-hero-media { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--surface-3), var(--surface-low)); aspect-ratio: 16 / 9; width: 100%; min-width: 0; }
 .tvh-hero-media > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tvh-blur { object-fit: cover; filter: blur(26px) saturate(1.2); transform: scale(1.2); opacity: 0.6; }
 .tvh-fit { object-fit: contain; }
