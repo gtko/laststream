@@ -276,6 +276,7 @@ body.modal-open { overflow: hidden; }
 .nav-pop-explore { left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; width: min(440px, calc(100vw - 2 * var(--gutter))); }
 .nav-pop-profile { right: 0; width: 240px; }
 .nav-pop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.topbar .nav > a.nav-wide { flex: none; }
 .topbar .nav > a.is-folded { display: none; }
 .nav-pop-compact { display: grid; order: -1; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); }
 .nav-pop a, .nav-pop-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--soft); font: inherit; font-size: 14px; font-weight: 500; text-align: start; white-space: nowrap; cursor: pointer; }
