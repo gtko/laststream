@@ -1,6 +1,6 @@
 name: Tauri CI
 
-# App Tauri (apps/tauri : macOS, Windows, Linux, Android).
+# App Tauri (apps/tauri : Windows, Linux, Android). macOS retiré de la CI pour économiser les runners (la release le construit toujours).
 
 on:
   pull_request:
@@ -133,74 +133,6 @@ jobs:
       with:
         name: laststream-android-tauri
         path: apps/tauri/src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
-        retention-days: 14
-
-  # macOS (Apple Silicon et Intel) : libmpv de Homebrew préparée pour Contents/Frameworks, .app + .dmg en artefact (non signé).
-  macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-        - { runner: macos-15, artifact: laststream-macos-arm64 }
-        - { runner: macos-15-intel, artifact: laststream-macos-x64 }
-    runs-on: ${{ matrix.runner }}
-    # Runners macOS arm64 : GitHub manque parfois de machines (« job was not acquired », longues files d'attente). Le job
-    # tourne toujours, mais son échec ne fait plus échouer le workflow ; macOS Intel reste bloquant.
-    continue-on-error: ${{ matrix.runner == 'macos-15' }}
-    timeout-minutes: 60
-    steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-      with:
-        fetch-depth: 1
-        persist-credentials: false
-    # Cache restauré avant la préparation de libmpv : la restauration remplace target/.
-    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      with:
-        workspaces: apps/tauri/src-tauri
-    - name: mpv (Homebrew)
-      working-directory: .
-      run: brew install mpv dylibbundler pkg-config
-    - name: Stage libmpv for the app bundle
-      working-directory: apps/tauri
-      run: bash scripts/stage-mpv-macos.sh
-    # Tests liés à la libmpv de Homebrew (chemin absolu) : la copie préparée (@rpath) ne se trouve que dans le paquet.
-    - name: Tests
-      run: cargo test --locked
-    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-      with:
-        bun-version: 1.4.4
-    - name: Build the app (.app, .dmg)
-      working-directory: apps/tauri
-      env:
-        LASTSTREAM_MPV_LIB_DIR: ${{ github.workspace }}/apps/tauri/src-tauri/target/mpv-stage
-      run: |
-        bun install --frozen-lockfile --ignore-scripts
-        # hdiutil échoue parfois sur les runners macOS (« create failed - Resource busy ») : nouvel essai, la compilation
-        # reste en cache et seul l'empaquetage est refait.
-        for attempt in 1 2 3; do
-          bunx tauri build --bundles app,dmg --config src-tauri/target/mpv-stage/frameworks.json && break
-          [ "$attempt" -lt 3 ] || exit 1
-          echo "::warning::Empaquetage macOS échoué (essai $attempt), nouvel essai"
-          sleep 15
-        done
-    - name: Check the bundle (libmpv from Contents/Frameworks)
-      working-directory: apps/tauri/src-tauri/target/release/bundle
-      run: |
-        app="macos/Laststream.app"
-        otool -L "$app/Contents/MacOS/laststream-tauri" | grep -E "libmpv"
-        otool -L "$app/Contents/MacOS/laststream-tauri" | grep -q "@rpath/libmpv.2.dylib"
-        test -f "$app/Contents/Frameworks/libmpv.2.dylib"
-        # Aucune dépendance ne doit pointer vers Homebrew.
-        ! otool -L "$app"/Contents/Frameworks/*.dylib | grep -E "/opt/homebrew|/usr/local/(opt|Cellar)"
-        ls -la dmg
-    # Signature (ad hoc, sans runtime renforcé) et lancement réel : dyld doit accepter libmpv (LAST-1756).
-    - name: Check the signature and launch the app
-      working-directory: .
-      run: bash apps/tauri/scripts/check-macos-bundle.sh apps/tauri/src-tauri/target/release/bundle/macos/Laststream.app
-    - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-      with:
-        name: ${{ matrix.artifact }}
-        path: apps/tauri/src-tauri/target/release/bundle/dmg/*.dmg
         retention-days: 14
 
   # Windows : libmpv-2.dll (Git LFS) installée à côté de l'exécutable, installeur NSIS en artefact (non signé).
