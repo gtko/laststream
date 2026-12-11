@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.219 – 2026-12-11
+
+- Android : bibliothèques natives alignées sur 16 Ko pour Google Play (#306) — @gtko
+
 ## v1.0.218 – 2026-12-10
 
 - Réglages : refonte épurée (menu de mots, un panneau à la fois) (#305) — @gtko
