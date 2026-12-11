@@ -1,6 +1,6 @@
 // Navigation à la télécommande en mode TV : choix de l'élément (fonctions pures), centrage, prise des flèches, bascule du mode.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { centeredScroll, pageScroll, pickEntry, pickNext, spatialMove, REMOTE_SKIP } from '../src/remote/spatial';
+import { centeredScroll, pageScroll, pickEntry, pickNext, rememberInRow, revealCentered, spatialMove, REMOTE_SKIP } from '../src/remote/spatial';
 import { onTvArrow, startTvNav } from '../src/ui/tvNav';
 
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => false }));
@@ -146,6 +146,107 @@ describe('flèches en mode TV', () => {
     }
     expect(seen).toEqual([undefined, { focusVisible: true, preventScroll: true }]);
   });
+
+  it('focus donné par une vue en mode TV : centré en douceur', () => {
+    startTvNav();
+    document.documentElement.dataset.device = 'tv';
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 10000 });
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const b = document.createElement('button');
+    b.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 3000, width: 100, height: 100 });
+    document.body.append(b);
+    b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+    delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;
+  });
+});
+
+/** Bouton posé à (x, y) en coordonnées d'écran. */
+function at(parent: HTMLElement, x: number, y: number, cls = ''): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.className = cls;
+  b.textContent = cls || String(x) + ',' + String(y);
+  b.getBoundingClientRect = () => DOMRect.fromRect({ x, y, width: 150, height: 80 });
+  parent.append(b);
+  return b;
+}
+
+/** Rangée qui défile de côté (overflow-x) posée sur la ligne y. */
+function row(y: number, xs: number[], cls: string[] = []): { el: HTMLElement; items: HTMLButtonElement[] } {
+  const el = document.createElement('div');
+  el.style.overflowX = 'auto';
+  el.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y, width: 1280, height: 80 });
+  document.body.append(el);
+  return { el, items: xs.map((x, i) => at(el, x, y, cls[i] ?? '')) };
+}
+
+describe('rangées et pages', () => {
+  it('haut / bas : entrée dans la rangée la plus proche en x, puis retour sur l’affiche choisie la dernière fois', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const a = row(100, [0, 200, 400]);
+    const b = row(300, [0, 200, 400]);
+    a.items[2]!.focus();
+    rememberInRow(a.items[2]!); // en vrai : le focusin de tvNav
+    expect(spatialMove('down')).toBe(true);
+    expect(document.activeElement).toBe(b.items[2]);
+    spatialMove('left');
+    expect(document.activeElement).toBe(b.items[1]);
+    spatialMove('up');
+    expect(document.activeElement).toBe(a.items[2]);
+    spatialMove('down');
+    expect(document.activeElement).toBe(b.items[1]);
+  });
+
+  it('entrée dans une bande de pastilles : la pastille choisie (saison affichée)', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const top = at(document.body, 300, 0);
+    const pills = row(200, [0, 200, 400], ['pill', 'pill', 'pill']);
+    pills.items[0]!.setAttribute('aria-pressed', 'true');
+    top.focus();
+    spatialMove('down');
+    expect(document.activeElement).toBe(pills.items[0]);
+  });
+
+  it('bout d’une petite bande qui ne défile pas : on passe au bouton voisin de la même ligne', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const pills = row(200, [0, 200]);
+    const next = at(document.body, 600, 200);
+    pills.items[1]!.focus();
+    spatialMove('right');
+    expect(document.activeElement).toBe(next);
+  });
+
+  it('focus perdu (bloc redessiné) : on repart de l’élément qui occupe la même place', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const old = at(document.body, 0, 100);
+    const right = at(document.body, 300, 100);
+    old.focus();
+    spatialMove('right');
+    expect(document.activeElement).toBe(right);
+    right.remove();
+    const again = at(document.body, 300, 100);
+    const further = at(document.body, 600, 100);
+    expect(document.activeElement).toBe(document.body);
+    spatialMove('right');
+    expect(document.activeElement).toBe(further);
+    expect(again.isConnected).toBe(true);
+  });
+
+  it('barre du haut fixe : la page centre l’élément dans la partie visible sous elle', () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const bar = document.createElement('header');
+    bar.className = 'topbar';
+    bar.style.position = 'fixed';
+    bar.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 0, width: 1280, height: 80 });
+    document.body.append(bar);
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 10000 });
+    const far = at(document.body, 0, 2000);
+    revealCentered(far, 'auto');
+    const top = (scroll.mock.calls.at(-1)?.[0] as ScrollToOptions | undefined)?.top;
+    // Centre de la zone visible : 80 + (innerHeight - 80) / 2.
+    expect(top).toBe(Math.round(2000 + 40 - (80 + (innerHeight - 80) / 2)));
+    delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;
+  });
 });
 
 describe('bascule du mode TV', () => {
@@ -155,6 +256,18 @@ describe('bascule du mode TV', () => {
     expect(isTvDevice()).toBe(true);
     setTvMode(false, false);
     expect(isTvDevice()).toBe(false);
+    localStorage.removeItem('laststream.ui.tv');
+  });
+
+  it('Ctrl+Alt+T bascule le mode TV', async () => {
+    const { applyDeviceMode, isTvDevice } = await import('../src/ui/device');
+    vi.spyOn(console, 'error').mockImplementation(() => undefined); // location.reload absent de jsdom
+    applyDeviceMode();
+    expect(isTvDevice()).toBe(false);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 't', code: 'KeyT', ctrlKey: true, altKey: true, bubbles: true, cancelable: true }));
+    expect(isTvDevice()).toBe(true);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 't', code: 'KeyT', ctrlKey: true, bubbles: true }));
+    expect(isTvDevice()).toBe(true);
     localStorage.removeItem('laststream.ui.tv');
   });
 });
