@@ -8,6 +8,7 @@ import { customBar, onPalettesChanged } from './settingsThemeEditor';
 import { AA_TEXT, brightenForText, formatRatio, hexToHsl, hslToHex, textContrast } from '../data/color';
 import { isServerMode, pushPrefs } from '../data/auth';
 import { onNavKey } from './events.js';
+import { spatialMove } from '../remote/spatial';
 import { card } from './settings-ui';
 import { detailEl } from './dom.js';
 import { esc } from './util';
@@ -303,7 +304,8 @@ root.addEventListener('keydown', (e) => {
   // Gauche et Droite gardent leur rôle natif (curseur de texte, réglage du curseur).
   if (t.matches('[data-set-ap-hex], [data-set-ap-hue], [data-set-ap-light]')) {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-    onNavKey(e);
+    // Mode TV : onNavKey laisse la main à la navigation spatiale commune, appelée ici (la touche ne remonte pas).
+    if (!onNavKey(e) && document.documentElement.dataset.device === 'tv') spatialMove(e.key === 'ArrowUp' ? 'up' : 'down');
     e.preventDefault();
     e.stopPropagation();
     return;

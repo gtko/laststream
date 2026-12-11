@@ -16,6 +16,7 @@ import { currentPlayer, detectPlatform, isExternalChoice, playerOptions } from '
 import { shellHasLibvlc } from '../player/shell';
 import { capHeightOf, capLabel, screenShortSide } from '../sources/resolutionCap';
 import { ambientOn } from './constants';
+import { isTvDevice } from './device';
 import { langRulesCard } from './settings-langrules';
 import { card, fieldRow, moreHTML, rowHTML, segRow, switchRow } from './settings-ui';
 import { downloadsStorageCard } from './settings-downloads';
@@ -184,10 +185,16 @@ export function playbackPanel(): string {
           '<select class="set-input" id="' + id + '" data-set-pref="buffer-level">' + BUFFER_CHOICES.map(([c, l]) => '<option value="' + c + '"' + (c === getBufferLevel() ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>')));
 }
 
-/** Cet appareil : lecteur, télécommande, téléchargements, puis les données et mises à jour repliées. */
+/** Interface TV : navigation aux flèches de la télécommande, à essayer aussi au clavier d'un ordinateur. */
+function tvUiCardHTML(): string {
+  return card(tr('Affichage'), switchRow(tr('Interface TV'), tr('Navigation aux flèches, comme avec une télécommande : sur un ordinateur, essaie-la au clavier (flèches, Entrée, Retour arrière). Raccourci : Ctrl+Alt+T. La page se recharge.'),
+    isTvDevice(), 'data-set-pref="tv-ui"'));
+}
+
+/** Cet appareil : lecteur, télécommande, interface TV, téléchargements, puis les données et mises à jour repliées. */
 export function devicePanel(): string {
   const platform = detectPlatform();
-  return playerCardHTML(platform) + (showPreferredPlayer(platform) ? preferredCardHTML() : '') + remoteCardHTML() + downloadsStorageCard() +
+  return playerCardHTML(platform) + (showPreferredPlayer(platform) ? preferredCardHTML() : '') + remoteCardHTML() + tvUiCardHTML() + downloadsStorageCard() +
     moreHTML(engineCardHTML(platform) + uiUpdateCard() + dataCard());
 }
 

@@ -72,8 +72,11 @@ export function mountFeatureHome(now = Date.now()): void {
   if (!html || !anchor) { old?.remove(); return; }
   const slot = old ?? document.createElement('div');
   slot.id = SLOT;
+  // Élément choisi au clavier ou à la télécommande : il garde le focus (même rang) après le nouveau rendu.
+  const focusAt = Array.from(slot.querySelectorAll('a, button')).indexOf(document.activeElement as Element);
   // eslint-disable-next-line laststream/no-html-sink -- gabarits de ce module, textes échappés par esc
   slot.innerHTML = html;
+  if (focusAt >= 0) slot.querySelectorAll<HTMLElement>('a, button')[focusAt]?.focus();
   if (!old) {
     anchor.after(slot);
     slot.addEventListener('click', onClick);

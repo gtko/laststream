@@ -1,0 +1,160 @@
+// Navigation à la télécommande en mode TV : choix de l'élément (fonctions pures), centrage, prise des flèches, bascule du mode.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { centeredScroll, pageScroll, pickEntry, pickNext, spatialMove, REMOTE_SKIP } from '../src/remote/spatial';
+import { onTvArrow, startTvNav } from '../src/ui/tvNav';
+
+vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => false }));
+
+const box = (left: number, top: number, width = 100, height = 60) => ({ left, top, width, height });
+
+afterEach(() => {
+  document.body.replaceChildren();
+  delete document.documentElement.dataset.device;
+  vi.restoreAllMocks();
+});
+
+describe('choix de la cible', () => {
+  it('bas : la rangée la plus proche d’abord, même si une rangée plus loin est mieux alignée', () => {
+    const from = box(0, 0, 400, 200);
+    // Pastilles juste dessous mais décalées à droite, rangée d'affiches bien alignée mais plus bas.
+    const pills = box(520, 260, 80, 40);
+    const farRow = box(0, 700, 300, 300);
+    expect(pickNext(from, [farRow, pills], 'down')).toBe(1);
+  });
+
+  it('bas : dans la ligne la plus proche, l’élément le mieux aligné', () => {
+    const from = box(300, 0);
+    const line = [box(0, 200), box(280, 230), box(600, 200)];
+    expect(pickNext(from, line, 'down')).toBe(1);
+  });
+
+  it('entrée dans une rangée : l’affiche visible la plus proche en x, jamais une affiche hors de l’écran', () => {
+    const items = [box(-200, 0), box(40, 0), box(260, 0), box(1400, 0)];
+    expect(pickEntry(300, items, { left: 0, right: 1280 })).toBe(2);
+    expect(pickEntry(-150, items, { left: 0, right: 1280 })).toBe(1);
+    expect(pickEntry(0, [], { left: 0, right: 1280 })).toBe(-1);
+  });
+});
+
+describe('centrage', () => {
+  it('centre l’élément dans la zone, borné au début et à la fin', () => {
+    expect(centeredScroll({ scroll: 0, start: 900, size: 200, view: 1000, max: 5000 })).toBe(500);
+    expect(centeredScroll({ scroll: 0, start: 100, size: 200, view: 1000, max: 5000 })).toBe(0);
+    expect(centeredScroll({ scroll: 0, start: 4900, size: 200, view: 1000, max: 4000 })).toBe(4000);
+  });
+
+  it('tient compte de la barre du haut fixe', () => {
+    // Zone visible de 80 à 720 : centre à 400.
+    expect(centeredScroll({ scroll: 1000, start: 600, size: 200, view: 720, max: 9000, inset: 80 })).toBe(1300);
+  });
+
+  it('page : un élément du premier écran ramène tout en haut (bandeau entier)', () => {
+    expect(pageScroll({ scroll: 300, start: 280, size: 50, view: 720, max: 5000 })).toBe(0);
+    expect(pageScroll({ scroll: 0, start: 900, size: 200, view: 720, max: 5000 })).toBe(640);
+  });
+
+  it('les commandes pensées pour la souris sont sautées', () => {
+    for (const cls of ['t-more', 't-remove', 'hero-arrow', 'hero-dot', 'row-arrow', 'hb-more']) {
+      const b = document.createElement('button');
+      b.className = cls;
+      expect(b.matches(REMOTE_SKIP)).toBe(true);
+    }
+    const more = document.createElement('button');
+    more.className = 'row-link ct-more';
+    expect(more.matches(REMOTE_SKIP)).toBe(false);
+  });
+});
+
+function layout(): HTMLButtonElement[] {
+  const list = [0, 1, 2].map((i) => {
+    const b = document.createElement('button');
+    b.textContent = String(i);
+    b.getBoundingClientRect = () => DOMRect.fromRect({ x: i * 200, y: 300, width: 150, height: 80 });
+    return b;
+  });
+  document.body.append(...list);
+  return list;
+}
+
+const arrow = (key: string, init: KeyboardEventInit = {}) => new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+
+describe('flèches en mode TV', () => {
+  it('rien n’est choisi : le premier élément ; puis droite passe au voisin, centré en douceur', () => {
+    const [a, b] = layout() as [HTMLButtonElement, HTMLButtonElement];
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    expect(spatialMove('right')).toBe(true);
+    expect(document.activeElement).toBe(a);
+    expect(spatialMove('right')).toBe(true);
+    expect(document.activeElement).toBe(b);
+    scroll.mockRestore();
+  });
+
+  it('hors mode TV, ou touche déjà prise par la page : la flèche n’est pas touchée', () => {
+    layout();
+    const off = arrow('ArrowRight');
+    onTvArrow(off);
+    expect(off.defaultPrevented).toBe(false);
+    document.documentElement.dataset.device = 'tv';
+    const taken = arrow('ArrowRight');
+    taken.preventDefault();
+    onTvArrow(taken);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('mode TV : la flèche est toujours prise (jamais le déplacement natif de la WebView)', () => {
+    layout();
+    document.documentElement.dataset.device = 'tv';
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    vi.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
+    // Bas : rien dessous, la flèche est quand même prise et la page défile pour lire la suite.
+    const e = arrow('ArrowDown');
+    onTvArrow(e);
+    expect(e.defaultPrevented).toBe(true);
+    // Touche maintenue : pas plus d'un pas toutes les 110 ms.
+    const r1 = arrow('ArrowRight', { repeat: true });
+    const r2 = arrow('ArrowRight', { repeat: true });
+    onTvArrow(r1);
+    const after = document.activeElement;
+    onTvArrow(r2);
+    expect(r2.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(after);
+  });
+
+  it('dans un champ de texte, gauche et droite restent au curseur', () => {
+    const input = document.createElement('input');
+    document.body.append(input);
+    document.documentElement.dataset.device = 'tv';
+    const e = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true });
+    Object.defineProperty(e, 'target', { value: input });
+    onTvArrow(e);
+    expect(e.defaultPrevented).toBe(false);
+  });
+
+  it('startTvNav : focus() sans saut du navigateur en mode TV (le centrage doux s’en charge), une seule installation', () => {
+    const native = HTMLElement.prototype.focus;
+    const seen: Array<FocusOptions | undefined> = [];
+    HTMLElement.prototype.focus = function record(this: HTMLElement, o?: FocusOptions) { seen.push(o); };
+    try {
+      startTvNav();
+      startTvNav();
+      const b = document.createElement('button');
+      b.focus();
+      document.documentElement.dataset.device = 'tv';
+      b.focus({ focusVisible: true } as FocusOptions);
+    } finally {
+      HTMLElement.prototype.focus = native;
+    }
+    expect(seen).toEqual([undefined, { focusVisible: true, preventScroll: true }]);
+  });
+});
+
+describe('bascule du mode TV', () => {
+  it('setTvMode retient le choix ; « 0 » force le mode ordinateur', async () => {
+    const { isTvDevice, setTvMode } = await import('../src/ui/device');
+    setTvMode(true, false);
+    expect(isTvDevice()).toBe(true);
+    setTvMode(false, false);
+    expect(isTvDevice()).toBe(false);
+    localStorage.removeItem('laststream.ui.tv');
+  });
+});

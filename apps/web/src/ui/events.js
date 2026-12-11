@@ -376,6 +376,8 @@ export function onNavKey(e) {
   const horiz = key === 'ArrowLeft' || key === 'ArrowRight';
   const vert = key === 'ArrowUp' || key === 'ArrowDown';
   if (!horiz && !vert) return false;
+  // Mode TV : la navigation spatiale commune (ui/tvNav.ts) gère toutes les pages, fiche comprise.
+  if (document.documentElement.dataset.device === 'tv') return false;
   const t = document.activeElement;
   if (!t || !detailEl.contains(t)) {
     if (horiz) {
@@ -394,7 +396,8 @@ export function onNavKey(e) {
   }
   const groups = Array.from(detailEl.querySelectorAll('[data-nav]')).filter((g) => navItems(g).length);
   const target = groups[groups.indexOf(group) + (key === 'ArrowDown' ? 1 : -1)];
-  if (!target) return true;
+  // Plus de groupe dans ce sens (notes, infos, casting sous les boutons…) : la navigation spatiale prend le relais (ui/tvNav.ts).
+  if (!target) return false;
   const x = cx(t);
   const items = navItems(target);
   let best = items[0];
