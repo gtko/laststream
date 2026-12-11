@@ -703,6 +703,9 @@
  "Adaptations de romans": [
   "src/data/rows.ts"
  ],
+ "Adapté de": [
+  "src/data/collections/catalog.ts"
+ ],
  "Addon": [
   "src/data/migration/stremio.ts",
   "src/player/session.ts",
@@ -1065,6 +1068,7 @@
   "src/data/theme.ts"
  ],
  "Ambiance": [
+  "src/data/collections/catalog.ts",
   "src/ui/settings-appearance.ts"
  ],
  "Ambiance et couleur": [
@@ -1166,6 +1170,7 @@
   "src/data/rows.ts"
  ],
  "Anime": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/ui/libraryPage.ts"
@@ -3750,6 +3755,9 @@
  "Ciné": [
   "src/ui/socialConvModel.ts"
  ],
+ "Cinéaste": [
+  "src/data/collections/catalog.ts"
+ ],
  "Cinéma": [
   "src/data/tvChannelList.ts",
   "src/ui/channels/discover.ts",
@@ -3757,6 +3765,9 @@
  ],
  "Cinéma chinois": [
   "src/data/homeFilters.ts"
+ ],
+ "Cinéma du monde": [
+  "src/data/collections/catalog.ts"
  ],
  "Cinéma et numérique": [
   "src/data/homeLayout.ts"
@@ -5270,6 +5281,7 @@
   "src/data/rows.ts"
  ],
  "Documentaire": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
   "src/ui/constants.ts",
@@ -5494,6 +5506,7 @@
   "src/player/clipView.ts"
  ],
  "Décennie": [
+  "src/data/collections/catalog.ts",
   "src/data/featured.ts",
   "src/ui/collections.ts",
   "src/ui/discover.ts"
@@ -5912,6 +5925,7 @@
   "src/ui/shows.js"
  ],
  "En famille": [
+  "src/data/collections/catalog.ts",
   "src/data/pick.ts"
  ],
  "En file d’attente…": [
@@ -5993,6 +6007,7 @@
   "src/ui/socialSidebar.js"
  ],
  "En vedette": [
+  "src/data/collections/catalog.ts",
   "src/data/homeLayout.ts",
   "src/ui/collections.ts"
  ],
@@ -6711,6 +6726,7 @@
   "src/remote/phoneView.ts"
  ],
  "Filmographie": [
+  "src/data/collections/catalog.ts",
   "src/player/whoView.ts"
  ],
  "Filmographie complète": [
@@ -7044,6 +7060,7 @@
   "src/remote/phoneView.ts"
  ],
  "Genre": [
+  "src/data/collections/catalog.ts",
   "src/ui/addonCatalogPage.ts",
   "src/ui/discover.ts",
   "src/ui/homeAdd.ts",
@@ -14554,6 +14571,9 @@
  "Sacha": [
   "src/data/avatars.ts"
  ],
+ "Saga": [
+  "src/data/collections/catalog.ts"
+ ],
  "Sagas cultes": [
   "src/data/rows.ts"
  ],
@@ -15894,6 +15914,7 @@
   "src/ui/forum.js"
  ],
  "Sélection": [
+  "src/data/collections/catalog.ts",
   "src/ui/admin/users.ts",
   "src/ui/collections.ts"
  ],
@@ -17376,6 +17397,9 @@
  ],
  "Tâches planifiées": [
   "src/ui/admin/platform.ts"
+ ],
+ "Télé-réalité": [
+  "src/data/collections/catalog.ts"
  ],
  "Télécharge un film ou un épisode depuis sa fiche : le fichier est enregistré sur cet appareil.": [
   "src/ui/downloads.js"

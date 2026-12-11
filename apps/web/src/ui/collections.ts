@@ -2,6 +2,7 @@
  * d'accueil (En vedette, Services de streaming, collections du jour).
  * Collections inspirées de Focale (MIT) et Kaptain. Le JSON (~900 Ko) est chargé à la demande. */
 import { isKidProfile } from '../data/auth';
+import { dailyArt, folderArt } from '../data/collections/art';
 import {
   type Catalog, CREDIT, FOR_YOU_ID, SERVICES_CATEGORY, featuredFolders, folderById, loadCatalog, rotatingRows, searchCatalog, serviceFolders, serviceSlug,
 } from '../data/collections/catalog';
@@ -43,16 +44,20 @@ type GlobalOff = Window & { [GLOBAL_KEY]?: () => void };
 const folderHref = (f: Folder) => (f.id === FOR_YOU_ID ? '#/browse/ai' : '#/collection/' + f.id);
 
 /**
- * Tuile paysage 16:9 : image de couverture, logo en surimpression (sinon le nom). Le GIF n'est PAS dans le HTML : il
- * n'est créé qu'au survol ou au focus (une seule tuile à la fois), jamais avec prefers-reduced-motion ni ?still.
+ * Tuile paysage 16:9. Marque (service, chaîne, studio) : la couverture porte déjà le logo, pas de nom par-dessus.
+ * Dossier avec surtitre (genres, sagas, acteurs…) : tuile dynamique, recomposée avec les fonds TMDB des titres du dossier
+ * (remplis à l'approche de l'écran, voir fillDynTile) et le nom traduit ; les couvertures d'origine ont un titre anglais incrusté.
+ * Le GIF n'est PAS dans le HTML : il n'est créé qu'au survol ou au focus (une seule tuile à la fois), jamais avec
+ * prefers-reduced-motion ni ?still.
  */
 export function folderTile(f: Folder, o?: { size?: 'm' | 'l' | 'xl'; href?: string }) {
   o = o || {};
+  if (f.kicker) return dynTile(f, f.kicker, o.size || 'm', o.href);
   const pal = palette(f.title);
   const size = o.size || 'm';
   // La couverture (visuels Kaptain) contient déjà le logo : la surimpression ne sert que sans couverture (ou si elle casse).
   const logo = f.logo && !f.cover;
-  return '<a class="ct ct-' + size + (logo ? ' has-logo' : '') + (f.cover ? '' : ' no-img') + '" href="' + esc(o.href || folderHref(f)) + '" data-go data-folder="' + esc(f.id) + '"' +
+  return '<a class="ct ct-' + size + (logo ? ' has-logo' : '') + (f.brand ? ' is-brand' : '') + (f.cover ? '' : ' no-img') + '" href="' + esc(o.href || folderHref(f)) + '" data-go data-folder="' + esc(f.id) + '"' +
     (f.gif ? ' data-gif="' + esc(f.gif) + '"' : '') + (f.logo && f.cover ? ' data-logo="' + esc(f.logo) + '"' : '') + ' style="--c1:' + pal.c1 + ';--c2:' + pal.c2 + '" aria-label="' + esc(f.title) + '">' +
     '<span class="ct-media">' +
     (f.cover ? '<img class="ct-img" src="' + esc(f.cover) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') +
@@ -61,6 +66,61 @@ export function folderTile(f: Folder, o?: { size?: 'm' | 'l' | 'xl'; href?: stri
     '<span class="ct-name" aria-hidden="true">' + esc(f.title) + '</span>' +
     '</span></a>';
 }
+
+/** Tuile dynamique : dégradé palette et nom tout de suite, mosaïque de fonds TMDB ajoutée ensuite (fondu). */
+function dynTile(...[f, kicker, size, href]: [f: Folder, kicker: string, size: string, href?: string]) {
+  const pal = palette(f.title);
+  return '<a class="ct ct-' + size + ' ct-gen ct-dyn" href="' + esc(href || folderHref(f)) + '" data-go data-folder="' + esc(f.id) + '" data-dyn' +
+    ' style="--c1:' + pal.c1 + ';--c2:' + pal.c2 + '"><span class="ct-media">' +
+    '<span class="gt-mosaic gt-n0" aria-hidden="true"></span><span class="ct-shade gt-shade" aria-hidden="true"></span>' +
+    '<span class="gt-text"><span class="gt-kicker">' + esc(kicker) + '</span><span class="gt-title">' + esc(f.title) + '</span></span></span></a>';
+}
+
+// ---------- Tuiles dynamiques : fonds TMDB ----------
+
+const TMDB_IMG = 'https://image.tmdb.org/t/p/';
+
+/** Pose la mosaïque (1 à 3 fonds tirés du jour) dans la tuile ; rien si le dossier n'a pas de fond. */
+async function fillDynTile(tile: HTMLElement) {
+  const id = tile.dataset.folder;
+  if (!id) return;
+  let folder: Folder | null | undefined;
+  try {
+    const cat = catalogRef || (catalogRef = await loadCatalog());
+    folder = folderById(cat, id) || cat.art.get(id);
+  } catch (_) { return; }
+  if (!folder) return;
+  const paths = dailyArt(folder.id, await folderArt(folder));
+  const box = tile.querySelector('.gt-mosaic');
+  if (!paths.length || !box || !tile.isConnected) return;
+  box.className = 'gt-mosaic gt-n' + paths.length;
+  box.innerHTML = paths.map((p, i) => genImg('gt-cell', TMDB_IMG + (i ? 'w300' : 'w780') + p)).join(''); // eslint-disable-line laststream/no-html-sink -- adresses échappées par esc
+  const first = box.querySelector('img');
+  const on = () => tile.classList.add('is-art');
+  if (!first || first.complete) on(); else { first.addEventListener('load', on, { once: true }); first.addEventListener('error', on, { once: true }); }
+}
+
+let dynIO: IntersectionObserver | null = null;
+let dynQueued = false;
+/** Observe les tuiles dynamiques pas encore vues ; chacune est remplie à l'approche de l'écran, une seule fois. */
+function scanDynTiles() {
+  dynQueued = false;
+  document.querySelectorAll<HTMLElement>('.ct-dyn[data-dyn]:not([data-obs])').forEach((el) => {
+    el.dataset.obs = '1';
+    if (!('IntersectionObserver' in window)) { void fillDynTile(el); return; }
+    if (!dynIO) {
+      dynIO = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          dynIO!.unobserve(e.target);
+          void fillDynTile(e.target as HTMLElement);
+        });
+      }, { rootMargin: '300px 300px' });
+    }
+    dynIO.observe(el);
+  });
+}
+const queueScan = () => { if (!dynQueued) { dynQueued = true; requestAnimationFrame(scanDynTiles); } };
 
 // ---------- GIF au survol / focus ----------
 
@@ -133,6 +193,12 @@ offs.push(listen(document, 'focusout', (e) => {
   if (tileOf(e.target)) stopGif();
 }));
 offs.push(listen(window, 'scroll', () => { if (gifTile) stopGif(); }, { passive: true }));
+if (typeof MutationObserver === 'function' && document.body) {
+  const mo = new MutationObserver(queueScan);
+  mo.observe(document.body, { childList: true, subtree: true });
+  offs.push(() => { mo.disconnect(); if (dynIO) dynIO.disconnect(); dynIO = null; });
+  queueScan();
+}
 
 // ---------- Images cassées ----------
 
@@ -146,6 +212,7 @@ async function coverFallback(img: HTMLImageElement) {
   const giveUp = () => { img.remove(); tile.classList.add('no-img'); };
   if (img.dataset.fb) { giveUp(); return; }
   img.dataset.fb = '1';
+  tile.classList.remove('is-brand'); // le fond de repli n'a pas le logo de la marque : le nom (ou le logo seul) revient
   // Couverture cassée : le fond de repli n'a pas de logo, on le superpose.
   if (tile.dataset.logo && media && !tile.querySelector('.ct-logo')) {
     const shade = media.querySelector('.ct-shade');
@@ -209,6 +276,7 @@ function hubPillsHTML(cat: Catalog, category: string) {
 /** Rend le hub dans `root` (pastilles, recherche instantanée sauf `withSearch` faux, grilles) et branche ses événements. */
 export function renderHub(root: Element | null, cat: Catalog, initial?: string, withSearch = true) {
   const st: HubState = { category: initial && cat.categories.some((c) => c.id === initial) ? initial : 'all', query: '' };
+  catalogRef = cat; // les tuiles dynamiques y retrouvent leur dossier
   const box = root as Element;
   box.innerHTML = // eslint-disable-line laststream/no-html-sink -- textes échappés par esc
     '<div class="ct-tools">' + (withSearch ? '<label class="ct-search"><span class="sr-only">' + tr('Rechercher une collection') + '</span>' +
@@ -323,6 +391,8 @@ export function personHref(id: string): string | null {
   return m ? '#/person/' + m[1] : null;
 }
 
+/** Logo du dossier en tête de page : pas pour les dossiers recomposés, dont le logo Kaptain est en anglais (« GAME SHOWS »). */
+const headLogo = (f: Folder): string => (f.kicker ? '' : f.logo || '');
 export async function showCollection(id: string) {
   const person = personHref(id);
   if (person) { location.replace(person); return; }
@@ -360,8 +430,8 @@ export async function showCollection(id: string) {
     '<div class="cf-in">' +
     (generated ? '<p class="svc-eyebrow"><a href="#/" data-go>' + tr('En vedette') + '</a></p>' : '') +
     (category ? '<p class="svc-eyebrow"><a href="#/collections/' + esc(category.id) + '" data-go>' + esc(category.title) + '</a></p>' : '') +
-    (folder.logo ? '<img class="cf-logo" src="' + esc(folder.logo) + '" alt="" referrerpolicy="no-referrer">' : '') +
-    '<h1 class="svc-title cf-title' + (folder.logo ? ' sr-only' : '') + '" id="svc-title" tabindex="-1">' + esc(folder.title) + '</h1>' +
+    (headLogo(folder) ? '<img class="cf-logo" src="' + esc(headLogo(folder)) + '" alt="" referrerpolicy="no-referrer">' : '') +
+    '<h1 class="svc-title cf-title' + (headLogo(folder) ? ' sr-only' : '') + '" id="svc-title" tabindex="-1">' + esc(folder.title) + '</h1>' +
     '<p class="cf-count" id="cf-count" role="status" aria-live="polite"></p>' +
     (slug ? '<a class="btn btn-ghost cf-svc" href="#/service/' + esc(slug) + '" data-go>' + tr('Nouveautés et genres sur {title}', { title: esc(folder.title) }) + '</a>' : '') +
     '</div></header>' +

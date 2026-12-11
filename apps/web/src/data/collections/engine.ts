@@ -65,6 +65,10 @@ export interface Folder {
   logo?: string;
   hero?: string;
   hidden?: boolean;
+  /** Surtitre de la tuile dynamique (« Genre », « Saga »…), posé par le catalogue selon la catégorie. */
+  kicker?: string;
+  /** Visuel de marque (logo d'un service, d'une chaîne, d'un studio) : gardé tel quel, sans nom par-dessus. */
+  brand?: boolean;
   sources: Source[];
 }
 
@@ -391,10 +395,10 @@ export async function resolveUntil(folder: Folder, page: number, ctx: ResolveCtx
   return { items, done, advance };
 }
 
-const backdrops = new Map<string, Promise<string>>();
+const backdrops = new Map<string, Promise<string[]>>();
 let activeBackdrops = 0;
 const waiting: Array<() => void> = [];
-const MAX_BACKDROPS = 2;
+const MAX_BACKDROPS = 3;
 async function slot<T>(fn: () => Promise<T>): Promise<T> {
   if (activeBackdrops >= MAX_BACKDROPS) await new Promise<void>((res) => waiting.push(res));
   activeBackdrops += 1;
@@ -405,22 +409,39 @@ async function slot<T>(fn: () => Promise<T>): Promise<T> {
 }
 export const resetBackdrops = (): void => backdrops.clear();
 
-/** Fond TMDB d'un titre du dossier : repli quand l'image du catalogue est cassée. '' si rien n'est trouvé. Au plus 2 à la fois, mis en cache par dossier. */
-export function folderBackdrop(folder: Folder, opts: ResolveOpts = {}): Promise<string> {
+/** Nombre de fonds gardés par dossier (la tuile en tire 3 par jour). */
+const BACKDROP_POOL = 8;
+
+/**
+ * Chemins TMDB (« /abc.jpg ») des fonds des titres de la première page du dossier, dans l'ordre du dossier, au plus
+ * BACKDROP_POOL. Au plus 3 dossiers à la fois, mis en cache par dossier pour la session. [] si rien n'est trouvé.
+ */
+export function folderBackdrops(folder: Folder, opts: ResolveOpts = {}): Promise<string[]> {
   let p = backdrops.get(folder.id);
   if (!p) {
     p = slot(async () => {
       try {
         const r = await resolveFolder(folder, 1, newCtx(), { ...opts, visible: (x) => x });
-        const hit = r.items.find((t) => t.backdrop_path);
-        return hit ? `https://image.tmdb.org/t/p/w780${hit.backdrop_path}` : '';
+        const out: string[] = [];
+        for (const t of r.items) {
+          const b = t.backdrop_path;
+          if (typeof b === 'string' && b && !out.includes(b)) out.push(b);
+          if (out.length >= BACKDROP_POOL) break;
+        }
+        return out;
       } catch {
-        return '';
+        return [];
       }
     });
     backdrops.set(folder.id, p);
   }
   return p;
+}
+
+/** Fond TMDB d'un titre du dossier : repli quand l'image du catalogue est cassée. '' si rien n'est trouvé. */
+export async function folderBackdrop(folder: Folder, opts: ResolveOpts = {}): Promise<string> {
+  const [first] = await folderBackdrops(folder, opts);
+  return first ? `https://image.tmdb.org/t/p/w780${first}` : '';
 }
 
 // ---- Découvrir : filtres libres ----

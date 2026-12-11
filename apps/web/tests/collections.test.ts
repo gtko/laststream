@@ -317,11 +317,11 @@ describe('hub (UI)', () => {
     expect(root.querySelectorAll('.ct').length).toBe(2 + 3 + 1 + 4 + 5 + 4); // « Découvrir » : 1 dossier visible, 2 « art seul » masqués
     (root.querySelector('[data-hubcat="cat-studios"]') as HTMLButtonElement).click();
     expect(pills().find((p) => p[1] === 'true')![0]).toBe('Studios');
-    expect(Array.from(root.querySelectorAll('.ct')).map((t) => t.getAttribute('aria-label'))).toEqual(['A24', 'Pixar', 'Ghibli', 'Marvel']);
+    expect(Array.from(root.querySelectorAll('.ct')).map((t) => t.querySelector('.gt-title, .ct-name')!.textContent)).toEqual(['A24', 'Pixar', 'Ghibli', 'Marvel']);
     const input = root.querySelector('#hub-q') as HTMLInputElement;
     input.value = 'pix';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(Array.from(root.querySelectorAll('.ct')).map((t) => t.getAttribute('aria-label'))).toEqual(['Pixar']);
+    expect(Array.from(root.querySelectorAll('.ct')).map((t) => t.querySelector('.gt-title, .ct-name')!.textContent)).toEqual(['Pixar']);
     input.value = 'introuvable';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     expect(root.querySelector('.row-msg')!.textContent).toContain('Aucune collection');
@@ -419,14 +419,14 @@ describe('corrections de relecture', () => {
     expect(f.hero).toBe('http://ok.example/h.jpg');
   });
 
-  it('fond de repli : 2 requêtes à la fois au plus, mis en cache par dossier', async () => {
+  it('fond de repli : 3 requêtes à la fois au plus, mis en cache par dossier', async () => {
     resetBackdrops();
     let live = 0; let peak = 0;
     handler = async () => { live += 1; peak = Math.max(peak, live); await new Promise((r) => setTimeout(r, 15)); live -= 1; return { results: [movie(1)], total_pages: 1 }; };
     const mk = (id: string): Folder => ({ id, title: id, sources: [{ kind: 'DISCOVER', media: 'movie' }] });
     const out = await Promise.all(['a', 'b', 'c', 'd', 'a'].map((id) => folderBackdrop(mk(id), { region: 'FR', today: TODAY })));
     expect(out[0]).toBe('https://image.tmdb.org/t/p/w780/b1.jpg');
-    expect(peak).toBeLessThanOrEqual(2);
+    expect(peak).toBeLessThanOrEqual(3);
     expect(calls).toHaveLength(4); // « a » demandé deux fois, une seule requête
   });
 

@@ -58,6 +58,18 @@
 .gt-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
 .gt-title { font-family: var(--ff-title); font-weight: 800; font-size: clamp(20px, 2vw, 34px); line-height: 1.1; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .gt-sub { font-size: 13px; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ---------- Tuiles dynamiques (genres, sagas, acteurs… : fonds TMDB + nom traduit) ---------- */
+.ct.is-brand:not(.no-img) .ct-name { display: none; } /* le logo est dans la couverture */
+.gt-n0 { display: none; } /* tuile dynamique avant ses fonds */
+.ct-dyn .gt-mosaic { opacity: 0; transition: opacity 0.45s ease; }
+.ct-dyn.is-art .gt-mosaic { opacity: 1; }
+.ct-dyn .gt-cell { transition: transform 0.6s ease; }
+.ct-dyn:hover .gt-cell, .ct-dyn:focus-visible .gt-cell { transform: scale(1.06); }
+.ct-dyn .gt-text { max-width: 100%; padding: 12px 16px; }
+.ct-dyn .gt-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ct-dyn.ct-m .gt-title, .ct-dyn.ct-l .gt-title { font-size: clamp(16px, 1.3vw, 24px); }
+.ct-dyn.ct-m .gt-kicker { font-size: 10px; }
+@media (prefers-reduced-motion: reduce) { .ct-dyn .gt-mosaic, .ct-dyn .gt-cell { transition: none; } }
 .ct-gen:hover .gt-portrait, .ct-gen:focus-visible .gt-portrait { transform: scale(1.04); }
 @media (max-width: 720px) { .gt-text { padding: 10px 12px; } .gt-title { font-size: clamp(18px, 5.4vw, 24px); } .gt-sub { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .gt-portrait { transition: none; } .ct-gen:hover .gt-portrait, .ct-gen:focus-visible .gt-portrait { transform: none; } }
