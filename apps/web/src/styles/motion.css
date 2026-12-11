@@ -132,6 +132,12 @@ img.m-img.m-loaded { opacity: 1; }
 /* Focus lisible à 3 m : anneau épais et clair, carte un peu plus grande et détachée du fond (remote/spatial.ts la centre). */
 [data-device="tv"] { --focus-ring: 4px solid var(--text-hi); --focus-ring-offset: 4px; }
 [data-device="tv"] .card:focus-visible { transform: scale(1.08); }
+/* Rangées qui défilent : de la place tout autour pour la carte agrandie et son anneau (sinon la rangée les rogne à gauche,
+   à droite et en bas). La rangée déborde dans la marge de la page, le contenu reste aligné. */
+[data-device="tv"] :is(.row, .wk-track, .ch-row), [data-device="tv"] :is(#emissions, #ce-soir) .row {
+  margin-inline-start: calc(-1 * var(--gutter)); padding-inline-start: var(--gutter); scroll-padding-inline: var(--gutter);
+  margin-block: -16px; padding-block: 20px 28px; /* même place qu’avant dans la page (4 px en haut, 12 px en bas) */
+}
 /* Pastilles dans une bande qui défile (saisons, filtres) : anneau à l'intérieur, sinon la bande le rogne. */
 [data-device="tv"] .pills .pill:focus-visible { outline-offset: -4px; }
 [data-device="tv"] .card:focus-visible .card-media { outline-offset: 0; box-shadow: 0 18px 40px rgba(var(--shade-rgb), 0.55); }
