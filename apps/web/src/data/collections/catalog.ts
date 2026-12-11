@@ -30,6 +30,30 @@ const DISCOVER_CATEGORY = 'collection-UGED6TEZ';
 /** Rangées d'accueil : catégories qui tournent (hors services, vedette et découvrir, déjà montrés ailleurs). */
 const ROTATING_EXCLUDED = new Set([SERVICES_CATEGORY, SPOTLIGHT_CATEGORY, DISCOVER_CATEGORY]);
 
+/** Catégories dont le visuel est une marque (logo d'un service, d'une chaîne, d'un studio) : la couverture reste, sans nom par-dessus. */
+const BRAND_CATEGORIES = new Set([SERVICES_CATEGORY, 'collection-XB14SDA2', '27bda92a-f626-4093-a2ba-0a32dc09437a']);
+
+/**
+ * Surtitre des tuiles dynamiques par catégorie. Les couvertures d'origine (Kaptain) portent un titre et un sous-titre
+ * anglais incrustés : ces tuiles sont recomposées avec les fonds TMDB des titres du dossier et le nom traduit.
+ */
+const KICKERS: Record<string, string> = {
+  [SPOTLIGHT_CATEGORY]: tr('En vedette'),
+  [DISCOVER_CATEGORY]: tr('Sélection'),
+  'collection-HFTCV0TA': tr('Genre'),
+  'collection-3UOL2OFV': tr('Ambiance'),
+  'collection-BASEDON1': tr('Adapté de'),
+  'collection-8EYK6R4X': tr('Saga'),
+  'collection-1IPJJWUO': tr('Filmographie'),
+  'collection-13LJW3A6': tr('Cinéaste'),
+  'collection-Y2HQBZ5I': tr('Décennie'),
+  'collection-b530d60c': tr('Anime'),
+  'collection-R69FJM5K': tr('Cinéma du monde'),
+  'collection-4XMJ04BX': tr('Documentaire'),
+  'collection-NKKHPRKV': tr('En famille'),
+  'collection-KBP5HRRD': tr('Télé-réalité'),
+};
+
 const KINDS = new Set(['DISCOVER', 'LIST', 'COLLECTION', 'COMPANY']);
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
@@ -49,6 +73,32 @@ function cleanSource(raw: unknown): Source | null {
   return src;
 }
 
+/** Dernières sorties d'un service : fenêtre glissante (films sortis depuis 4 mois, séries avec un épisode depuis 6 semaines). */
+const FRESH_MOVIE_DAYS = 120;
+const FRESH_TV_DAYS = 45;
+
+/**
+ * Sources « Dernières sorties » d'un dossier de service, placées en tête : calculées à partir d'aujourd'hui, elles suivent
+ * l'actualité du service au lieu de dépendre des listes figées du catalogue d'origine. Rien sans source de service.
+ */
+export function freshServiceSources(sources: Source[]): Source[] {
+  const base = sources.find((s) => s.kind === 'DISCOVER' && !!s.filters?.withWatchProviders);
+  const providers = base?.filters?.withWatchProviders;
+  if (!base || !providers) return [];
+  const watchRegion = base.filters?.watchRegion;
+  const has = (m: Source['media']) => sources.some((s) => s.media === m && !!s.filters?.withWatchProviders);
+  const out: Source[] = [];
+  if (has('movie')) {
+    out.push({ kind: 'DISCOVER', media: 'movie', name: tr('Derniers films sortis'), sort: 'popularity.desc',
+      filters: { watchRegion, withWatchProviders: providers, releasedWithinDays: FRESH_MOVIE_DAYS, withoutGenres: '99' } });
+  }
+  if (has('tv')) {
+    out.push({ kind: 'DISCOVER', media: 'tv', name: tr('Séries en cours de diffusion'), sort: 'popularity.desc',
+      filters: { watchRegion, withWatchProviders: providers, airedWithinDays: FRESH_TV_DAYS, withoutGenres: '10764,10767,10763' } });
+  }
+  return out;
+}
+
 /** Construit le catalogue : les dossiers sans aucune source TMDB sont masqués. Pur (testable). */
 export function buildCatalog(raw: unknown): Catalog {
   const cats: Category[] = [];
@@ -61,9 +111,12 @@ export function buildCatalog(raw: unknown): Catalog {
     const cat: Category = { id: c.id as string, title: c.title as string, folders: [] };
     for (const f of c.folders) {
       if (!isObj(f) || !str(f.id) || !str(f.title)) continue;
-      const sources = (Array.isArray(f.sources) ? f.sources : []).map(cleanSource).filter((s): s is Source => !!s);
+      let sources = (Array.isArray(f.sources) ? f.sources : []).map(cleanSource).filter((s): s is Source => !!s);
+      if (cat.id === SERVICES_CATEGORY) sources = [...freshServiceSources(sources), ...sources];
       const folder: Folder = { id: f.id as string, title: f.title as string, sources };
       for (const k of ['cover', 'gif', 'logo', 'hero'] as const) { const u = httpUrl(f[k]); if (u) folder[k] = u; }
+      if (BRAND_CATEGORIES.has(cat.id)) folder.brand = true;
+      else folder.kicker = KICKERS[cat.id] ?? cat.title;
       if (f.hidden === true || !sources.length) {
         if (f.hidden === true) art.set(folder.id, folder);
         continue;

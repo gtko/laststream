@@ -6558,5 +6558,16 @@
  "Maintiens OK sur un épisode pour le télécharger, le marquer comme vu…": "Hold OK on an episode to download it, mark it as watched…",
  "OK sur une rangée pour la prendre": "OK on a row to pick it up",
  "▲ ▼ pour la déplacer, OK pour la poser": "▲ ▼ to move it, OK to drop it",
- "► puis OK sur l’œil pour la masquer": "► then OK on the eye to hide it"
+ "► puis OK sur l’œil pour la masquer": "► then OK on the eye to hide it",
+ "Menu principal": "Main menu",
+ "Profil {name}, changer de profil": "Profile {name}, switch profile",
+ "{n} en ligne": "{n} online",
+ "catalogue : {pays}": "{pays} catalog",
+ "Derniers films sortis": "Latest movies",
+ "Séries en cours de diffusion": "Series now airing",
+ "Adapté de": "Based on",
+ "Cinéaste": "Filmmaker",
+ "Cinéma du monde": "World cinema",
+ "Saga": "Saga",
+ "Télé-réalité": "Reality TV"
 }

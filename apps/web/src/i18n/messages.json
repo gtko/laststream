@@ -476,7 +476,8 @@
   "src/ui/home.js",
   "src/ui/kids.ts",
   "src/ui/parties.ts",
-  "src/ui/settings-ui.ts"
+  "src/ui/settings-ui.ts",
+  "src/ui/tvRail.ts"
  ],
  "Accueil et recommandations": [
   "src/ui/hidden.ts"
@@ -702,6 +703,9 @@
  ],
  "Adaptations de romans": [
   "src/data/rows.ts"
+ ],
+ "Adapté de": [
+  "src/data/collections/catalog.ts"
  ],
  "Addon": [
   "src/data/migration/stremio.ts",
@@ -1065,6 +1069,7 @@
   "src/data/theme.ts"
  ],
  "Ambiance": [
+  "src/data/collections/catalog.ts",
   "src/ui/settings-appearance.ts"
  ],
  "Ambiance et couleur": [
@@ -1166,6 +1171,7 @@
   "src/data/rows.ts"
  ],
  "Anime": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/rows.ts",
   "src/ui/libraryPage.ts"
@@ -2940,7 +2946,8 @@
  "Ce soir ?": [
   "src/ui/featureCatalog.ts",
   "src/ui/pick.ts",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRail.ts"
  ],
  "Ce soir ? Choisir pour moi": [
   "src/ui/topnav.ts"
@@ -3234,7 +3241,8 @@
  ],
  "Changer de profil": [
   "src/ui/settings.js",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRail.ts"
  ],
  "Changer de source": [
   "src/player/panels.ts"
@@ -3750,6 +3758,9 @@
  "Ciné": [
   "src/ui/socialConvModel.ts"
  ],
+ "Cinéaste": [
+  "src/data/collections/catalog.ts"
+ ],
  "Cinéma": [
   "src/data/tvChannelList.ts",
   "src/ui/channels/discover.ts",
@@ -3757,6 +3768,9 @@
  ],
  "Cinéma chinois": [
   "src/data/homeFilters.ts"
+ ],
+ "Cinéma du monde": [
+  "src/data/collections/catalog.ts"
  ],
  "Cinéma et numérique": [
   "src/data/homeLayout.ts"
@@ -5034,6 +5048,9 @@
  "Derniers badges": [
   "src/ui/featuresPage.ts"
  ],
+ "Derniers films sortis": [
+  "src/data/collections/catalog.ts"
+ ],
  "Derniers signaux": [
   "src/ui/admin/reco.ts"
  ],
@@ -5267,6 +5284,7 @@
   "src/data/rows.ts"
  ],
  "Documentaire": [
+  "src/data/collections/catalog.ts",
   "src/data/homeFilters.ts",
   "src/data/taste.ts",
   "src/ui/constants.ts",
@@ -5279,7 +5297,8 @@
   "src/ui/settings-langrules.ts",
   "src/ui/shows.js",
   "src/ui/topnav.ts",
-  "src/ui/tv.js"
+  "src/ui/tv.js",
+  "src/ui/tvRail.ts"
  ],
  "Documentaires français": [
   "src/data/rows.ts"
@@ -5491,6 +5510,7 @@
   "src/player/clipView.ts"
  ],
  "Décennie": [
+  "src/data/collections/catalog.ts",
   "src/data/featured.ts",
   "src/ui/collections.ts",
   "src/ui/discover.ts"
@@ -5909,6 +5929,7 @@
   "src/ui/shows.js"
  ],
  "En famille": [
+  "src/data/collections/catalog.ts",
   "src/data/pick.ts"
  ],
  "En file d’attente…": [
@@ -5990,6 +6011,7 @@
   "src/ui/socialSidebar.js"
  ],
  "En vedette": [
+  "src/data/collections/catalog.ts",
   "src/data/homeLayout.ts",
   "src/ui/collections.ts"
  ],
@@ -6105,7 +6127,8 @@
   "src/data/homeLayout.ts",
   "src/ui/ensemble.ts",
   "src/ui/home.js",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRail.ts"
  ],
  "Ensemble · Laststream": [
   "src/ui/ensemble.ts"
@@ -6708,6 +6731,7 @@
   "src/remote/phoneView.ts"
  ],
  "Filmographie": [
+  "src/data/collections/catalog.ts",
   "src/player/whoView.ts"
  ],
  "Filmographie complète": [
@@ -6736,7 +6760,8 @@
   "src/ui/search.js",
   "src/ui/services.ts",
   "src/ui/settings-sources.js",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRail.ts"
  ],
  "Films de Noël": [
   "src/data/rows.ts"
@@ -7041,6 +7066,7 @@
   "src/remote/phoneView.ts"
  ],
  "Genre": [
+  "src/data/collections/catalog.ts",
   "src/ui/addonCatalogPage.ts",
   "src/ui/discover.ts",
   "src/ui/homeAdd.ts",
@@ -10045,7 +10071,8 @@
   "src/ui/home.js",
   "src/ui/libraryPage.ts",
   "src/ui/settings-appearance.ts",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRail.ts"
  ],
  "Ma liste · Laststream": [
   "src/ui/libraryPage.ts"
@@ -10332,6 +10359,9 @@
  ],
  "Menthe": [
   "src/ui/avatar-studio.js"
+ ],
+ "Menu principal": [
+  "src/ui/tvRail.ts"
  ],
  "Mer": [
   "src/ui/stats.ts"
@@ -12608,6 +12638,9 @@
  "Profil enregistré": [
   "src/ui/socialProfile.js"
  ],
+ "Profil {name}, changer de profil": [
+  "src/ui/tvRail.ts"
+ ],
  "Profil {name}, menu": [
   "src/ui/topnav.ts"
  ],
@@ -13215,7 +13248,8 @@
   "src/ui/constants.ts",
   "src/ui/home.js",
   "src/ui/searchSelect.ts",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRail.ts"
  ],
  "Rechercher dans ce catalogue": [
   "src/ui/addonCatalogPage.ts"
@@ -14280,7 +14314,8 @@
   "src/ui/home.js",
   "src/ui/settings-ui.ts",
   "src/ui/settings.js",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRail.ts"
  ],
  "Réglages (vitesse, options)": [
   "src/player/ui.ts"
@@ -14557,6 +14592,9 @@
  ],
  "Sacha": [
   "src/data/avatars.ts"
+ ],
+ "Saga": [
+  "src/data/collections/catalog.ts"
  ],
  "Sagas cultes": [
   "src/data/rows.ts"
@@ -14838,7 +14876,8 @@
  "Scènes cultes": [
   "src/ui/featureCatalog.ts",
   "src/ui/scenes.ts",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRail.ts"
  ],
  "Scènes cultes du jour": [
   "src/data/homeLayout.ts",
@@ -15517,7 +15556,8 @@
  ],
  "Streaming": [
   "src/ui/channels/streaming.ts",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRail.ts"
  ],
  "Streaming sur <strong>{name}</strong>": [
   "src/ui/shows.js"
@@ -15898,6 +15938,7 @@
   "src/ui/forum.js"
  ],
  "Sélection": [
+  "src/data/collections/catalog.ts",
   "src/ui/admin/users.ts",
   "src/ui/collections.ts"
  ],
@@ -15983,7 +16024,8 @@
   "src/ui/settings-langrules.ts",
   "src/ui/settings-sources.js",
   "src/ui/settingsPanels.ts",
-  "src/ui/topnav.ts"
+  "src/ui/topnav.ts",
+  "src/ui/tvRail.ts"
  ],
  "Séries comiques": [
   "src/data/rows.ts"
@@ -15999,6 +16041,9 @@
  ],
  "Séries en cours": [
   "src/ui/stats.ts"
+ ],
+ "Séries en cours de diffusion": [
+  "src/data/collections/catalog.ts"
  ],
  "Séries et épisodes": [
   "src/ui/settingsPanels.ts"
@@ -16031,7 +16076,8 @@
  "TV": [
   "src/ui/qrLogin.ts",
   "src/ui/topnav.ts",
-  "src/ui/tvHub.ts"
+  "src/ui/tvHub.ts",
+  "src/ui/tvRail.ts"
  ],
  "TV LG": [
   "src/ui/qrLogin.ts"
@@ -17378,6 +17424,9 @@
  "Tâches planifiées": [
   "src/ui/admin/platform.ts"
  ],
+ "Télé-réalité": [
+  "src/data/collections/catalog.ts"
+ ],
  "Télécharge un film ou un épisode depuis sa fiche : le fichier est enregistré sur cet appareil.": [
   "src/ui/downloads.js"
  ],
@@ -18475,6 +18524,9 @@
  ],
  "carte": [
   "src/ui/pickSwipe.js"
+ ],
+ "catalogue : {pays}": [
+  "src/ui/collections.ts"
  ],
  "catalogue ajouté": [
   "src/data/migration/addons.ts"
@@ -19814,6 +19866,9 @@
  ],
  "{n} couleurs trouvées, 4 retenues. Ajuste-les si besoin, puis enregistre.": [
   "src/ui/settingsThemeEditor.ts"
+ ],
+ "{n} en ligne": [
+  "src/ui/tvRail.ts"
  ],
  "{n} et plus": [
   "src/ui/collections.ts"

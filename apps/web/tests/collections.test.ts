@@ -14,10 +14,10 @@ vi.mock('../src/data/lt', () => ({
 }));
 
 import {
-  buildCatalog, featuredDayIndex, featuredFolders, folderById, rotatingRows, searchCatalog, spotlightArtVersion, versionArt, discoverFolders, normalizeText,
+  buildCatalog, freshServiceSources, featuredDayIndex, featuredFolders, folderById, rotatingRows, searchCatalog, spotlightArtVersion, versionArt, discoverFolders, normalizeText,
 } from '../src/data/collections/catalog';
 import {
-  buildDiscoverFolder, buildRequest, interleave, mapFilters, newCtx, resetListSupport, resolveFolder, resolveUntil, usableSources,
+  buildDiscoverFolder, buildRequest, catalogRegion, interleave, resetRegionMemo, shiftIso, mapFilters, newCtx, resetListSupport, resolveFolder, resolveUntil, usableSources,
   folderBackdrop, resetBackdrops, type Folder, type Source,
 } from '../src/data/collections/engine';
 import { hideTitle, resetFiltersCache, setGenreBanned } from '../src/data/homeFilters';
@@ -28,7 +28,7 @@ const movie = (id: number, extra: Record<string, unknown> = {}) => ({
   popularity: id, vote_average: 5 + (id % 5), ...extra,
 });
 
-beforeEach(() => { calls.length = 0; handler = () => ({ results: [] }); resetListSupport(); localStorage.clear(); resetFiltersCache(); });
+beforeEach(() => { resetRegionMemo(); calls.length = 0; handler = () => ({ results: [] }); resetListSupport(); localStorage.clear(); resetFiltersCache(); });
 
 describe('mapFilters : filtres du catalogue -> paramètres TMDB', () => {
   const all = {
@@ -317,11 +317,11 @@ describe('hub (UI)', () => {
     expect(root.querySelectorAll('.ct').length).toBe(2 + 3 + 1 + 4 + 5 + 4); // « Découvrir » : 1 dossier visible, 2 « art seul » masqués
     (root.querySelector('[data-hubcat="cat-studios"]') as HTMLButtonElement).click();
     expect(pills().find((p) => p[1] === 'true')![0]).toBe('Studios');
-    expect(Array.from(root.querySelectorAll('.ct')).map((t) => t.getAttribute('aria-label'))).toEqual(['A24', 'Pixar', 'Ghibli', 'Marvel']);
+    expect(Array.from(root.querySelectorAll('.ct')).map((t) => t.querySelector('.gt-title, .ct-name')!.textContent)).toEqual(['A24', 'Pixar', 'Ghibli', 'Marvel']);
     const input = root.querySelector('#hub-q') as HTMLInputElement;
     input.value = 'pix';
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(Array.from(root.querySelectorAll('.ct')).map((t) => t.getAttribute('aria-label'))).toEqual(['Pixar']);
+    expect(Array.from(root.querySelectorAll('.ct')).map((t) => t.querySelector('.gt-title, .ct-name')!.textContent)).toEqual(['Pixar']);
     input.value = 'introuvable';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     expect(root.querySelector('.row-msg')!.textContent).toContain('Aucune collection');
@@ -419,14 +419,14 @@ describe('corrections de relecture', () => {
     expect(f.hero).toBe('http://ok.example/h.jpg');
   });
 
-  it('fond de repli : 2 requêtes à la fois au plus, mis en cache par dossier', async () => {
+  it('fond de repli : 3 requêtes à la fois au plus, mis en cache par dossier', async () => {
     resetBackdrops();
     let live = 0; let peak = 0;
     handler = async () => { live += 1; peak = Math.max(peak, live); await new Promise((r) => setTimeout(r, 15)); live -= 1; return { results: [movie(1)], total_pages: 1 }; };
     const mk = (id: string): Folder => ({ id, title: id, sources: [{ kind: 'DISCOVER', media: 'movie' }] });
     const out = await Promise.all(['a', 'b', 'c', 'd', 'a'].map((id) => folderBackdrop(mk(id), { region: 'FR', today: TODAY })));
     expect(out[0]).toBe('https://image.tmdb.org/t/p/w780/b1.jpg');
-    expect(peak).toBeLessThanOrEqual(2);
+    expect(peak).toBeLessThanOrEqual(3);
     expect(calls).toHaveLength(4); // « a » demandé deux fois, une seule requête
   });
 
@@ -455,5 +455,56 @@ describe('corrections de relecture', () => {
     expect(fire({ shiftKey: true })).toBe(false);
     expect(fire({ button: 1 })).toBe(false);
     expect(fire({})).toBe(true);
+  });
+});
+
+describe('Services : dernières sorties et pays du catalogue', () => {
+  const svcSources: Source[] = [
+    { kind: 'LIST', media: 'movie', id: 42 },
+    { kind: 'DISCOVER', media: 'movie', sort: 'primary_release_date.desc', filters: { watchRegion: 'FR', withWatchProviders: '43|318' } },
+    { kind: 'DISCOVER', media: 'tv', sort: 'popularity.desc', filters: { watchRegion: 'FR', withWatchProviders: '43|318' } },
+  ];
+  const starz: Folder = { id: 'svc-starz', title: 'Starz', sources: svcSources };
+
+  it('fenêtres glissantes : sortis depuis N jours, épisode diffusé depuis N jours', () => {
+    expect(shiftIso('2026-03-01', -1)).toBe('2026-02-28');
+    expect(mapFilters({ releasedWithinDays: 120 }, 'movie', 'FR', TODAY)['primary_release_date.gte']).toBe(shiftIso(TODAY, -120));
+    const tv = mapFilters({ airedWithinDays: 45 }, 'tv', 'FR', TODAY);
+    expect(tv).toMatchObject({ 'air_date.gte': shiftIso(TODAY, -45), 'air_date.lte': TODAY });
+    expect(mapFilters({ airedWithinDays: 45 }, 'movie', 'FR', TODAY)['air_date.gte']).toBeUndefined();
+  });
+
+  it('ajoute en tête des sources « dernières sorties » pour chaque type du service', () => {
+    const fresh = freshServiceSources(svcSources);
+    expect(fresh.map((s) => s.media)).toEqual(['movie', 'tv']);
+    expect(fresh[0]!.filters).toMatchObject({ withWatchProviders: '43|318', releasedWithinDays: 120 });
+    expect(fresh[1]!.filters).toMatchObject({ withWatchProviders: '43|318', airedWithinDays: 45 });
+    expect(freshServiceSources([{ kind: 'LIST', media: 'movie', id: 1 }])).toEqual([]);
+    const cat = buildCatalog({ categories: [{ id: 'collection-ERFS5GWK', title: 'Services', folders: [starz] }] });
+    expect(cat.byId.get('svc-starz')!.sources).toHaveLength(5);
+    expect(cat.byId.get('svc-starz')!.sources[0]!.filters!.releasedWithinDays).toBe(120);
+  });
+
+  it('montre le catalogue américain quand le service n’existe pas dans le pays de l’utilisateur', async () => {
+    handler = (path, params) => (path.startsWith('discover/') && params.watch_region === 'US'
+      ? { results: [movie(7, { release_date: '2026-09-01' })], total_results: 1, total_pages: 1 }
+      : { results: [], total_results: 0, total_pages: 1 });
+    const ctx = newCtx();
+    const r = await resolveFolder(starz, 1, ctx, { region: 'FR', today: TODAY });
+    expect(ctx.region).toBe('US');
+    expect(r.items.map((x) => x.id)).toContain(7);
+    expect(calls.filter((c) => c.path.startsWith('discover/') && c.params.with_watch_providers).every((c) => c.params.watch_region !== undefined)).toBe(true);
+    const n = calls.length;
+    expect(await catalogRegion(starz, 'FR', TODAY)).toBe('US');
+    expect(calls.length).toBe(n); // mémorisé
+  });
+
+  it('garde le pays de l’utilisateur quand le service y a des titres, ou si TMDB ne répond pas', async () => {
+    handler = () => ({ results: [movie(1)], total_results: 30, total_pages: 2 });
+    expect(await catalogRegion(starz, 'CH', TODAY)).toBe('CH');
+    resetRegionMemo();
+    handler = () => { throw new Error('down'); };
+    expect(await catalogRegion(starz, 'BE', TODAY)).toBe('BE');
+    expect(await catalogRegion({ id: 'x', title: 'X', sources: [{ kind: 'LIST', media: 'movie', id: 1 }] }, 'FR')).toBe('FR');
   });
 });

@@ -10,6 +10,7 @@ import { isPlayerFull } from '../player/sessionLoader';
 import { rememberInRow, revealCentered, spatialMove, type Dir } from '../remote/spatial';
 import { startTvHold } from './tvHold';
 import { glideTo } from '../remote/glide';
+import { mountTvRail, openTvRail } from './tvRail';
 
 const DIRS: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 /** Touche maintenue : un pas toutes les 110 ms au plus, pour que le défilement doux suive au lieu de s'emballer. */
@@ -59,15 +60,18 @@ export function onTvArrow(e: KeyboardEvent): void {
   if (tooSoon(e)) return;
   // Focus sorti de l'écran (la page a défilé pour lire un texte) : la flèche vers lui le ramène d'abord au centre.
   if (backToFocus(dir)) return;
+  if (spatialMove(dir)) return;
+  // Plus rien à gauche (début d'une rangée, bouton du bord) : le rail du menu s'ouvre.
+  if (dir === 'left') { openTvRail(); return; }
   // Plus rien à choisir en haut / bas (texte, infos sous les boutons de la fiche) : la page défile pour le lire.
-  if (spatialMove(dir) || (dir !== 'up' && dir !== 'down')) return;
+  if (dir !== 'up' && dir !== 'down') return;
   const page = document.scrollingElement ?? document.documentElement;
   glideTo(page, 'top', page.scrollTop + (dir === 'down' ? 1 : -1) * Math.round(innerHeight * 0.4));
 }
 
 /** Tout focus donné par une vue (fiche, panneaux, code) : centré avec le même défilement doux, sans saut du navigateur. */
 function onFocusIn(e: FocusEvent): void {
-  if (!isTv() || !(e.target instanceof HTMLElement) || e.target === document.body) return;
+  if (!isTv() || !(e.target instanceof HTMLElement) || e.target === document.body || e.target.closest('#tv-rail')) return;
   rememberInRow(e.target);
   revealCentered(e.target);
 }
@@ -89,6 +93,8 @@ export function startTvNav(): void {
   patchFocus();
   // Sur window, en phase de remontée : après les gestionnaires de la page (document), qui ont la priorité.
   window.addEventListener('keydown', onTvArrow);
+  // Menu en rail à gauche, à la place de la barre du haut du bureau.
+  mountTvRail();
   document.addEventListener('focusin', onFocusIn);
   startTvHold();
 }

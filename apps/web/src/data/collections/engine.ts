@@ -41,6 +41,10 @@ export interface SourceFilters {
   withNetworks?: string;
   withCompanies?: string;
   year?: number | string;
+  /** Sortis il y a au plus N jours (borne basse calculée à partir d'aujourd'hui : la source reste à jour). */
+  releasedWithinDays?: number;
+  /** Séries : un épisode diffusé il y a au plus N jours (nouvelles saisons comprises). */
+  airedWithinDays?: number;
 }
 
 export interface Source {
@@ -61,6 +65,10 @@ export interface Folder {
   logo?: string;
   hero?: string;
   hidden?: boolean;
+  /** Surtitre de la tuile dynamique (« Genre », « Saga »…), posé par le catalogue selon la catégorie. */
+  kicker?: string;
+  /** Visuel de marque (logo d'un service, d'une chaîne, d'un studio) : gardé tel quel, sans nom par-dessus. */
+  brand?: boolean;
   sources: Source[];
 }
 
@@ -75,6 +83,12 @@ const MIN_VOTES_BY_RATING: Record<Media, number> = { movie: 200, tv: 100 };
 
 const todayIso = (d: Date = new Date()): string => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const dateKey = (media: Media): string => (media === 'tv' ? 'first_air_date' : 'primary_release_date');
+/** Date ISO décalée de `days` jours (UTC, sans heure). */
+export function shiftIso(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 
 /** Filtres d'une source -> paramètres discover de TMDB. Les titres non sortis sont exclus (borne haute = aujourd'hui). */
 export function mapFilters(f: SourceFilters = {}, media: Media, region: string, today: string = todayIso()): Record<string, string> {
@@ -95,7 +109,11 @@ export function mapFilters(f: SourceFilters = {}, media: Media, region: string, 
   set('with_origin_country', f.withOriginCountry);
   set('with_companies', f.withCompanies);
   if (tv) set('with_networks', f.withNetworks); // les réseaux n'existent que pour les séries
-  set(`${dateKey(media)}.gte`, f.releaseDateGte);
+  set(`${dateKey(media)}.gte`, f.releaseDateGte ?? (f.releasedWithinDays ? shiftIso(today, -f.releasedWithinDays) : undefined));
+  if (tv && f.airedWithinDays) {
+    set('air_date.gte', shiftIso(today, -f.airedWithinDays));
+    set('air_date.lte', today);
+  }
   const lte = f.releaseDateLte && f.releaseDateLte < today ? f.releaseDateLte : today;
   set(`${dateKey(media)}.lte`, lte);
   set(tv ? 'first_air_date_year' : 'primary_release_year', f.year);
@@ -165,6 +183,8 @@ export interface ResolveCtx {
   counted: Set<string>;
   /** Mis à vrai quand la grille est relancée : les requêtes en vol sont abandonnées. */
   cancelled: boolean;
+  /** Pays du catalogue des services (voir catalogRegion), fixé à la première page. */
+  region?: string;
 }
 
 export function newCtx(o: { sort?: SortKey; media?: Media | 'all' } = {}): ResolveCtx {
@@ -251,10 +271,53 @@ function sortTitles(items: RawTitle[], sort: SortKey): RawTitle[] {
   return items.slice().sort((a, b) => (f(a) < f(b) ? 1 : f(a) > f(b) ? -1 : 0));
 }
 
+// ---- Pays du catalogue d'un service ----
+
+/** Pays essayés quand le service n'a aucun titre dans celui de l'utilisateur (Starz, Hulu, Peacock… n'existent qu'aux États-Unis). */
+const FALLBACK_REGIONS = ['US'];
+const regionMemo = new Map<string, Promise<string>>();
+export const resetRegionMemo = (): void => regionMemo.clear();
+
+const providerSource = (folder: Folder): Source | undefined =>
+  folder.sources.find((s) => (s.kind === 'DISCOVER' || s.kind === 'COMPANY') && !!s.filters?.withWatchProviders);
+
+/**
+ * Pays dont on montre le catalogue d'un dossier de service : celui de l'utilisateur si le service y a des titres, sinon le
+ * pays d'origine du catalogue, puis les États-Unis. Une requête légère par pays essayé, mémorisée par dossier.
+ * Sans source de service, ou si TMDB ne répond pas : le pays de l'utilisateur.
+ */
+export function catalogRegion(folder: Folder, userRegion: string, today: string = todayIso()): Promise<string> {
+  const src = providerSource(folder);
+  if (!src) return Promise.resolve(userRegion);
+  const key = `${folder.id}|${userRegion}`;
+  let p = regionMemo.get(key);
+  if (!p) {
+    const candidates = [...new Set([userRegion, src.filters?.watchRegion, ...FALLBACK_REGIONS].filter((x): x is string => !!x))];
+    const probe: Source = { kind: 'DISCOVER', media: src.media, filters: { withWatchProviders: src.filters?.withWatchProviders } };
+    p = (async () => {
+      for (const region of candidates) {
+        const req = buildRequest(probe, 1, { region, today, sort: 'popularity' });
+        if (!req) break;
+        const json: any = await tmdb(req.path, req.params);
+        if (Number(json?.total_results) > 0 || (Array.isArray(json?.results) && json.results.length > 0)) return region;
+      }
+      return userRegion;
+    })();
+    regionMemo.set(key, p);
+    p.catch(() => { regionMemo.delete(key); });
+  }
+  return p.catch(() => userRegion);
+}
+
 /** Une page de la grille d'un dossier (voir l'en-tête). `page` commence à 1. */
 export async function resolveFolder(folder: Folder, page: number, ctx: ResolveCtx = newCtx(), opts: ResolveOpts = {}): Promise<Resolved> {
-  const region = opts.region ?? getRegion().code;
   const today = opts.today ?? todayIso();
+  if (ctx.region === undefined) {
+    const found = await catalogRegion(folder, opts.region ?? getRegion().code, today);
+    if (ctx.cancelled) return { items: [], done: true };
+    ctx.region = found;
+  }
+  const region = ctx.region;
   const visible = opts.visible ?? keepVisible;
   const kid = opts.kid ?? isKidProfile();
   const k = opts.concurrency ?? CONCURRENCY;
@@ -332,10 +395,10 @@ export async function resolveUntil(folder: Folder, page: number, ctx: ResolveCtx
   return { items, done, advance };
 }
 
-const backdrops = new Map<string, Promise<string>>();
+const backdrops = new Map<string, Promise<string[]>>();
 let activeBackdrops = 0;
 const waiting: Array<() => void> = [];
-const MAX_BACKDROPS = 2;
+const MAX_BACKDROPS = 3;
 async function slot<T>(fn: () => Promise<T>): Promise<T> {
   if (activeBackdrops >= MAX_BACKDROPS) await new Promise<void>((res) => waiting.push(res));
   activeBackdrops += 1;
@@ -346,22 +409,39 @@ async function slot<T>(fn: () => Promise<T>): Promise<T> {
 }
 export const resetBackdrops = (): void => backdrops.clear();
 
-/** Fond TMDB d'un titre du dossier : repli quand l'image du catalogue est cassée. '' si rien n'est trouvé. Au plus 2 à la fois, mis en cache par dossier. */
-export function folderBackdrop(folder: Folder, opts: ResolveOpts = {}): Promise<string> {
+/** Nombre de fonds gardés par dossier (la tuile en tire 3 par jour). */
+const BACKDROP_POOL = 8;
+
+/**
+ * Chemins TMDB (« /abc.jpg ») des fonds des titres de la première page du dossier, dans l'ordre du dossier, au plus
+ * BACKDROP_POOL. Au plus 3 dossiers à la fois, mis en cache par dossier pour la session. [] si rien n'est trouvé.
+ */
+export function folderBackdrops(folder: Folder, opts: ResolveOpts = {}): Promise<string[]> {
   let p = backdrops.get(folder.id);
   if (!p) {
     p = slot(async () => {
       try {
         const r = await resolveFolder(folder, 1, newCtx(), { ...opts, visible: (x) => x });
-        const hit = r.items.find((t) => t.backdrop_path);
-        return hit ? `https://image.tmdb.org/t/p/w780${hit.backdrop_path}` : '';
+        const out: string[] = [];
+        for (const t of r.items) {
+          const b = t.backdrop_path;
+          if (typeof b === 'string' && b && !out.includes(b)) out.push(b);
+          if (out.length >= BACKDROP_POOL) break;
+        }
+        return out;
       } catch {
-        return '';
+        return [];
       }
     });
     backdrops.set(folder.id, p);
   }
   return p;
+}
+
+/** Fond TMDB d'un titre du dossier : repli quand l'image du catalogue est cassée. '' si rien n'est trouvé. */
+export async function folderBackdrop(folder: Folder, opts: ResolveOpts = {}): Promise<string> {
+  const [first] = await folderBackdrops(folder, opts);
+  return first ? `https://image.tmdb.org/t/p/w780${first}` : '';
 }
 
 // ---- Découvrir : filtres libres ----

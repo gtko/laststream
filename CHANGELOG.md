@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.222 – 2026-12-11
+
+- Mode TV : Détail masqué, carte « Ce soir », sorties de la semaine, boutons Suivi sautés (#309) — @gtko
+
 ## v1.0.221 – 2026-12-11
 
 - Interface TV : navigation télécommande fluide et centrée partout (#308) — @gtko

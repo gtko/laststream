@@ -33,7 +33,7 @@ beforeAll(async () => {
 beforeEach(() => { kid.on = false; loadCatalog.mockReset(); });
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
-const names = (root: ParentNode) => Array.from(root.querySelectorAll('.ct')).map((t) => t.getAttribute('aria-label'));
+const names = (root: ParentNode) => Array.from(root.querySelectorAll('.ct')).map((t) => t.querySelector('.gt-title, .ct-name')?.textContent ?? null);
 
 describe('matchingFolders', () => {
   it('nom qui commence par la recherche, puis nom qui la contient, puis une source ; 3 caractères au moins', () => {
