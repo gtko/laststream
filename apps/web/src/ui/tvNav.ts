@@ -8,6 +8,7 @@
  * navigation spatiale (remote/spatial.ts) choisit l'élément, qui est centré à l'écran avec un défilement doux. */
 import { isPlayerFull } from '../player/sessionLoader';
 import { rememberInRow, revealCentered, spatialMove, type Dir } from '../remote/spatial';
+import { startTvHold } from './tvHold';
 
 const DIRS: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 /** Touche maintenue : un pas toutes les 110 ms au plus, pour que le défilement doux suive au lieu de s'emballer. */
@@ -74,4 +75,5 @@ export function startTvNav(): void {
   // Sur window, en phase de remontée : après les gestionnaires de la page (document), qui ont la priorité.
   window.addEventListener('keydown', onTvArrow);
   document.addEventListener('focusin', onFocusIn);
+  startTvHold();
 }

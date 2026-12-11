@@ -14,7 +14,7 @@ const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]):not([t
  * flèches de défilement des rangées, liens « Tout voir » des titres de rangée (repris par le menu ; pas les onglets des hubs ni « Voir les N »), menu ••• des rangées, croix de la carte des badges, « Détail » des notes de la fiche (inutile de loin) ; et le bandeau lui-même (on va
  * directement à ses boutons). Elles restent cliquables.
  */
-export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell';
+export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a';
 
 export interface Box { left: number; top: number; width: number; height: number }
 

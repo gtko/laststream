@@ -10078,6 +10078,9 @@
  "Maintenant": [
   "src/ui/ensembleTabs.ts"
  ],
+ "Maintiens OK sur un épisode pour le télécharger, le marquer comme vu…": [
+  "src/ui/fiche.js"
+ ],
  "Maison": [
   "src/ui/settings-appearance.ts"
  ],
@@ -14531,6 +14534,7 @@
   "src/ui/scenes.ts"
  ],
  "Révéler": [
+  "src/ui/ctxmenu.js",
   "src/ui/ficheSections.ts"
  ],
  "Révéler le résumé de {code}": [

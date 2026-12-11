@@ -293,6 +293,9 @@ body.lp-open .ctx-scrim { z-index: 699; } /* le menu passe à 700 au-dessus du m
 .f-eps-head [data-season-watch] { gap: 8px; }
 .f-eps-head [data-season-watch] svg { width: 18px; height: 18px; flex: none; }
 .f-eps-head .sw-s { display: none; }
+/* Mode TV seulement : le menu des épisodes s'ouvre en maintenant OK (ui/tvHold.ts). */
+.f-tvhint { display: none; }
+[data-device="tv"] .f-tvhint { display: block; flex-basis: 100%; margin: 0; color: var(--dim); font-size: 16px; }
 .f-sec-title .f-newcount { margin-inline-start: 10px; vertical-align: middle; }
 @media (max-width: 640px) {
   /* Note sur une ligne : libellé à gauche, étoiles à droite, cibles de 44 px de haut ; les étoiles passent dessous si la place manque. */

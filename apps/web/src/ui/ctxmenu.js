@@ -69,6 +69,8 @@ export function closeCtx(restoreFocus) {
   if (restoreFocus && opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
 }
 
+const isTvUi = () => document.documentElement.dataset.device === 'tv';
+
 // ---------- Cibles ----------
 /** Clé d'un titre : `movie:<id>` ou `tv:<id>`. */
 const TITLE_KEY = /^(movie|tv):\d+$/;
@@ -304,7 +306,10 @@ function episodeItems(t) {
     ...dl,
     { id: 'seen', label: seen ? tr('Marquer comme non vu') : tr('Marquer comme vu'), icon: ICON.check, run: () => mark(m.key, [{ season: t.season, episode: t.episode }], !seen) },
     { id: 'upto', label: tr('Vu jusqu’ici'), icon: ICON.check, run: () => { const b = t.el.querySelector('[data-upto]'); if (b) b.click(); } },
-    { id: 'copy', label: tr('Copier le lien'), icon: ICON.link, run: () => copyEpisodeLink(m, t.season, t.episode) },
+    // Résumé flouté (zéro spoiler) : en TV, le bouton « Révéler » de la carte est masqué, le menu le remplace.
+    ...(t.el.querySelector('[data-reveal]') ? [{ id: 'reveal', label: tr('Révéler'), icon: ICON.info, run: () => t.el.querySelector('[data-reveal]')?.click() }] : []),
+    // Copier un lien n'a pas de sens sur une TV.
+    ...(isTvUi() ? [] : [{ id: 'copy', label: tr('Copier le lien'), icon: ICON.link, run: () => copyEpisodeLink(m, t.season, t.episode) }]),
   ];
 }
 
@@ -389,7 +394,8 @@ export function openCtx(t, x, y) {
   menu.innerHTML = (sheet ? '<div class="ctx-sheet-h" aria-hidden="true"><span class="ctx-grip"></span><strong>' + esc(t.model.name || '') + '</strong></div>' : '') +
     items.map((it, i) => (i && it.group && items[i - 1].group && it.group !== items[i - 1].group ? '<div class="ctx-sep" role="separator"></div>' : '') +
       '<button type="button" role="menuitem" data-ctx="' + esc(it.id) + '">' + (it.icon || '') + '<span>' + esc(it.label) + '</span></button>').join('');
-  if ((t.kind === 'title' || t.kind === 'episode') && takeHint()) {
+  // Mode TV : ni clic droit ni « … » ; l'astuce est déjà sous les épisodes (« Maintiens OK… »).
+  if ((t.kind === 'title' || t.kind === 'episode') && !isTvUi() && takeHint()) {
     menu.insertAdjacentHTML('beforeend', '<p class="ctx-hint" aria-hidden="true">' + tr('Astuce : clic droit, appui long ou « … » sur une affiche ouvre ce menu.') + '</p>');
   }
   menu._opener = t.el;
