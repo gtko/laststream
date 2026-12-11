@@ -2,8 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { centeredScroll, pageScroll, pickEntry, pickNext, rememberInRow, revealCentered, spatialMove, REMOTE_SKIP } from '../src/remote/spatial';
 import { onTvArrow, startTvNav } from '../src/ui/tvNav';
+import { glideTo } from '../src/remote/glide';
 
 vi.mock('../src/player/sessionLoader', () => ({ isPlayerFull: () => false }));
+vi.mock('../src/remote/glide', () => ({ glideTo: vi.fn() }));
 
 const box = (left: number, top: number, width = 100, height = 60) => ({ left, top, width, height });
 
@@ -172,7 +174,8 @@ describe('flèches en mode TV', () => {
     b.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 3000, width: 100, height: 100 });
     document.body.append(b);
     b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+    expect(glideTo).toHaveBeenCalledWith(document.documentElement, 'top', expect.any(Number)); // glissement doux (remote/glide.ts)
+    expect(scroll).not.toHaveBeenCalled();
     delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;
   });
 });
@@ -257,8 +260,11 @@ describe('rangées et pages', () => {
     document.body.append(bar);
     Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 10000 });
     const far = at(document.body, 0, 2000);
+    let top: number | undefined;
+    Object.defineProperty(document.documentElement, 'scrollTop', { configurable: true, get: () => 0, set: (v: number) => { top = v; } });
     revealCentered(far, 'auto');
-    const top = (scroll.mock.calls.at(-1)?.[0] as ScrollToOptions | undefined)?.top;
+    delete (document.documentElement as unknown as { scrollTop?: number }).scrollTop;
+    expect(scroll).not.toHaveBeenCalled();
     // Centre de la zone visible : 80 + (innerHeight - 80) / 2.
     expect(top).toBe(Math.round(2000 + 40 - (80 + (innerHeight - 80) / 2)));
     delete (document.documentElement as unknown as { scrollHeight?: number }).scrollHeight;

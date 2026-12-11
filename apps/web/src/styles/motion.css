@@ -137,6 +137,7 @@ img.m-img.m-loaded { opacity: 1; }
 [data-device="tv"] :is(.row, .wk-track, .ch-row), [data-device="tv"] :is(#emissions, #ce-soir) .row {
   margin-inline-start: calc(-1 * var(--gutter)); padding-inline-start: var(--gutter); scroll-padding-inline: var(--gutter);
   margin-block: -16px; padding-block: 20px 28px; /* même place qu’avant dans la page (4 px en haut, 12 px en bas) */
+  scroll-snap-type: none; /* le glissement doux de remote/glide.ts place lui-même la carte au centre */
 }
 /* Pastilles dans une bande qui défile (saisons, filtres) : anneau à l'intérieur, sinon la bande le rogne. */
 [data-device="tv"] .pills .pill:focus-visible { outline-offset: -4px; }

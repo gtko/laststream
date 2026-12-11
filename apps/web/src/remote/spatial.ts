@@ -14,6 +14,7 @@ const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]):not([t
  * flèches de défilement des rangées, liens « Tout voir » des titres de rangée (repris par le menu ; pas les onglets des hubs ni « Voir les N »), menu ••• des rangées, croix de la carte des badges, « Détail » des notes de la fiche (inutile de loin) ; et le bandeau lui-même (on va
  * directement à ses boutons). Elles restent cliquables.
  */
+import { glideTo } from './glide';
 export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a';
 
 export interface Box { left: number; top: number; width: number; height: number }
@@ -227,24 +228,27 @@ function firstOnScreen(all: HTMLElement[]): HTMLElement | undefined {
 
 /** Centre `el` dans chaque zone qui défile autour de lui, puis dans la page, avec un défilement doux. */
 export function revealCentered(el: Element, behavior: ScrollBehavior = 'smooth'): void {
+  // Défilement doux : glideTo (remote/glide.ts) suit une cible qui change sans repartir de l'arrêt (touche maintenue).
+  const move = (box: Element, axis: 'left' | 'top', v: number): void => {
+    if (behavior === 'smooth') glideTo(box, axis, v);
+    else if (axis === 'top') box.scrollTop = v;
+    else box.scrollLeft = v;
+  };
   for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
     const x = scrollsX(p) && p.scrollWidth > p.clientWidth + 1;
     const y = scrollsY(p) && p.scrollHeight > p.clientHeight + 1;
     if (!x && !y) continue;
     const r = el.getBoundingClientRect();
     const pr = p.getBoundingClientRect();
-    p.scrollTo({
-      left: x ? centeredScroll({ scroll: p.scrollLeft, start: r.left - pr.left - p.clientLeft, size: r.width, view: p.clientWidth, max: p.scrollWidth - p.clientWidth }) : p.scrollLeft,
-      top: y ? centeredScroll({ scroll: p.scrollTop, start: r.top - pr.top - p.clientTop, size: r.height, view: p.clientHeight, max: p.scrollHeight - p.clientHeight }) : p.scrollTop,
-      behavior,
-    });
+    if (x) move(p, 'left', centeredScroll({ scroll: p.scrollLeft, start: r.left - pr.left - p.clientLeft, size: r.width, view: p.clientWidth, max: p.scrollWidth - p.clientWidth }));
+    if (y) move(p, 'top', centeredScroll({ scroll: p.scrollTop, start: r.top - pr.top - p.clientTop, size: r.height, view: p.clientHeight, max: p.scrollHeight - p.clientHeight }));
   }
   const page = document.scrollingElement ?? document.documentElement;
   const r = el.getBoundingClientRect();
   // Élément fixé à l'écran (barre du haut, fenêtre) : la page ne bouge pas.
   if (pinned(el)) return;
   const top = pageScroll({ scroll: page.scrollTop, start: r.top, size: r.height, view: innerHeight, max: page.scrollHeight - innerHeight, inset: topInset() });
-  if (Math.abs(top - page.scrollTop) > 1) window.scrollTo({ top, behavior });
+  if (Math.abs(top - page.scrollTop) > 1) move(page, 'top', top);
 }
 
 /** Déplace le focus ; vrai si un élément l'a reçu. */

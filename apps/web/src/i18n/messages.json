@@ -11373,6 +11373,9 @@
  "OK : lastAddon répond à cette adresse.": [
   "src/ui/settings.js"
  ],
+ "OK sur une rangée pour la prendre": [
+  "src/ui/homeEdit.ts"
+ ],
  "Objets": [
   "src/ui/admin/platform.ts"
  ],
@@ -20853,6 +20856,12 @@
  ],
  "≈ moins de 0,01{NBSP}${per}.": [
   "src/data/openrouterModels.ts"
+ ],
+ "▲ ▼ pour la déplacer, OK pour la poser": [
+  "src/ui/homeEdit.ts"
+ ],
+ "► puis OK sur l’œil pour la masquer": [
+  "src/ui/homeEdit.ts"
  ],
  "◀ Passer · OK : la fiche · Garder ▶": [
   "src/ui/pickSwipe.js"

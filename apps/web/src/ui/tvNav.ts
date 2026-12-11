@@ -9,6 +9,7 @@
 import { isPlayerFull } from '../player/sessionLoader';
 import { rememberInRow, revealCentered, spatialMove, type Dir } from '../remote/spatial';
 import { startTvHold } from './tvHold';
+import { glideTo } from '../remote/glide';
 
 const DIRS: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 /** Touche maintenue : un pas toutes les 110 ms au plus, pour que le défilement doux suive au lieu de s'emballer. */
@@ -47,7 +48,9 @@ export function onTvArrow(e: KeyboardEvent): void {
   e.preventDefault();
   if (tooSoon(e)) return;
   // Plus rien à choisir en haut / bas (texte, infos sous les boutons de la fiche) : la page défile pour le lire.
-  if (!spatialMove(dir) && (dir === 'up' || dir === 'down')) window.scrollBy({ top: (dir === 'down' ? 1 : -1) * Math.round(innerHeight * 0.4), behavior: 'smooth' });
+  if (spatialMove(dir) || (dir !== 'up' && dir !== 'down')) return;
+  const page = document.scrollingElement ?? document.documentElement;
+  glideTo(page, 'top', page.scrollTop + (dir === 'down' ? 1 : -1) * Math.round(innerHeight * 0.4));
 }
 
 /** Tout focus donné par une vue (fiche, panneaux, code) : centré avec le même défilement doux, sans saut du navigateur. */

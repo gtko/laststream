@@ -120,6 +120,7 @@ describe('page Personnaliser l’accueil', () => {
     expect(key('ArrowUp').defaultPrevented).toBe(false); // pas encore prise : la navigation suit son cours
     click(grab);
     expect($('.he-row[data-id="' + id + '"]').classList.contains('is-grabbed')).toBe(true);
+    expect(key('ArrowRight').defaultPrevented).toBe(true); // prise : gauche / droite ne la quittent pas
     expect(key('ArrowUp').defaultPrevented).toBe(true);
     await flush();
     expect(shownIds()[0]).toBe(id);
