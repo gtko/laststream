@@ -4958,5 +4958,8 @@
   "other": "{n} Wochen"
  },
  "Ça fait {duree} : un petit rappel sans spoiler avant {ep} ?": "Schon {duree} her: ein kurzer Rückblick ohne Spoiler vor {ep}?",
- "{note} · Passage à une source avec du son : {view}": "{note} · Wechsel zu einer Quelle mit Ton: {view}"
+ "{note} · Passage à une source avec du son : {view}": "{note} · Wechsel zu einer Quelle mit Ton: {view}",
+ "catalogue : {pays}": "Katalog: {pays}",
+ "Derniers films sortis": "Neueste Filme",
+ "Séries en cours de diffusion": "Aktuell laufende Serien"
 }

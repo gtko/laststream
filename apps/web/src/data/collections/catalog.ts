@@ -73,6 +73,32 @@ function cleanSource(raw: unknown): Source | null {
   return src;
 }
 
+/** Dernières sorties d'un service : fenêtre glissante (films sortis depuis 4 mois, séries avec un épisode depuis 6 semaines). */
+const FRESH_MOVIE_DAYS = 120;
+const FRESH_TV_DAYS = 45;
+
+/**
+ * Sources « Dernières sorties » d'un dossier de service, placées en tête : calculées à partir d'aujourd'hui, elles suivent
+ * l'actualité du service au lieu de dépendre des listes figées du catalogue d'origine. Rien sans source de service.
+ */
+export function freshServiceSources(sources: Source[]): Source[] {
+  const base = sources.find((s) => s.kind === 'DISCOVER' && !!s.filters?.withWatchProviders);
+  const providers = base?.filters?.withWatchProviders;
+  if (!base || !providers) return [];
+  const watchRegion = base.filters?.watchRegion;
+  const has = (m: Source['media']) => sources.some((s) => s.media === m && !!s.filters?.withWatchProviders);
+  const out: Source[] = [];
+  if (has('movie')) {
+    out.push({ kind: 'DISCOVER', media: 'movie', name: tr('Derniers films sortis'), sort: 'popularity.desc',
+      filters: { watchRegion, withWatchProviders: providers, releasedWithinDays: FRESH_MOVIE_DAYS, withoutGenres: '99' } });
+  }
+  if (has('tv')) {
+    out.push({ kind: 'DISCOVER', media: 'tv', name: tr('Séries en cours de diffusion'), sort: 'popularity.desc',
+      filters: { watchRegion, withWatchProviders: providers, airedWithinDays: FRESH_TV_DAYS, withoutGenres: '10764,10767,10763' } });
+  }
+  return out;
+}
+
 /** Construit le catalogue : les dossiers sans aucune source TMDB sont masqués. Pur (testable). */
 export function buildCatalog(raw: unknown): Catalog {
   const cats: Category[] = [];
@@ -85,7 +111,8 @@ export function buildCatalog(raw: unknown): Catalog {
     const cat: Category = { id: c.id as string, title: c.title as string, folders: [] };
     for (const f of c.folders) {
       if (!isObj(f) || !str(f.id) || !str(f.title)) continue;
-      const sources = (Array.isArray(f.sources) ? f.sources : []).map(cleanSource).filter((s): s is Source => !!s);
+      let sources = (Array.isArray(f.sources) ? f.sources : []).map(cleanSource).filter((s): s is Source => !!s);
+      if (cat.id === SERVICES_CATEGORY) sources = [...freshServiceSources(sources), ...sources];
       const folder: Folder = { id: f.id as string, title: f.title as string, sources };
       for (const k of ['cover', 'gif', 'logo', 'hero'] as const) { const u = httpUrl(f[k]); if (u) folder[k] = u; }
       if (BRAND_CATEGORIES.has(cat.id)) folder.brand = true;
