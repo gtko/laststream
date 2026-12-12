@@ -504,11 +504,16 @@ export async function removeProfile(id: string): Promise<void> {
 /** Code parental : le PIN du profil principal (vérifié par le serveur, 5 essais puis blocage de 5 minutes). */
 export const adultsWithPin = (): Profile[] => { const m = parentalProfile(); return m && m.hasPin ? [m] : []; };
 
+/** Relecture du compte en cours (partagée entre les demandeurs), null sinon. */
+let remoteInflight: Promise<void> | null = null;
+
 /**
  * Relit le compte (bibliothèque et « Reprendre la lecture » du profil actif) : changements faits sur un autre appareil ou
- * profil. Sans effet hors mode serveur. Les erreurs réseau remontent à l'appelant.
+ * profil. Sans effet hors mode serveur. Les erreurs réseau remontent à l'appelant (une relecture en cours est partagée).
  */
-export async function refreshRemote(): Promise<void> {
-  if (!store || !isServerMode()) return;
-  await store.refresh();
+export function refreshRemote(): Promise<void> {
+  if (!store || !isServerMode()) return Promise.resolve();
+  // Une seule relecture à la fois : l'accueil et la synchro de la reprise (progressSync) peuvent la demander au même instant.
+  remoteInflight ??= store.refresh().then(() => undefined).finally(() => { remoteInflight = null; });
+  return remoteInflight;
 }

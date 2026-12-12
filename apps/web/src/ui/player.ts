@@ -17,6 +17,7 @@ import { esc, store } from './util';
 import { pushLayer } from './backStack';
 import { focusPlayerMain, isTvUi, playerRemoteKey } from './tvPlayerRemote';
 import { t as tr } from '../i18n';
+import type { Json } from '../data/lt';
 
 // ---------- Lecteur plein écran ----------
 export function loadHls() {
@@ -31,25 +32,25 @@ export function loadHls() {
 export const curChannel = () => (tv.play ? tv.play.list[tv.play.idx] : null);
 
 // Icônes de la barre : mêmes glyphes que le lecteur des films (src/player/icons.ts) ; chevrons et CC propres au direct.
-const stroke = (d, w = 2) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const stroke = (d: string, w = 2) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const CC_ICON = stroke('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/>');
 const ICON = { play: LI.play, pause: LI.pause, vol: LI.vol, mute: LI.mute, full: LI.full, fullExit: LI.fullExit };
 
-const $ = (sel) => playerEl.querySelector(sel);
-const infoEl = $('#player-info');
-const panelEl = $('#player-panel');
-const chnameEl = $('#player-chname');
-const liveEl = $('#player-live');
+const $ = (sel: string) => playerEl.querySelector<HTMLElement>(sel);
+const infoEl = $('#player-info')!;
+const panelEl = $('#player-panel')!;
+const chnameEl = $('#player-chname')!;
+const liveEl = $('#player-live')!;
 
 /** Masquage automatique de l'interface (en-tête, cartouche, barre) ; `panel` : panneau ouvert (audio, sous-titres, chaînes…). */
 const idle = new IdleUi(UI_IDLE_MS);
 let idleTimer = 0;
-let panel = null;
+let panel: string | null = null;
 
-const setIcon = (sel, svg) => { const b = $(sel); if (b && b.innerHTML !== svg) b.innerHTML = svg; };
-const setHidden = (sel, hidden) => { const b = $(sel); if (b) b.hidden = !!hidden; };
-const setAttr = (sel, name, value) => { const b = $(sel); if (b) b.setAttribute(name, value); };
-const ignore = (r) => { if (r && typeof r.catch === 'function') r.catch(() => {}); };
+const setIcon = (sel: string, svg: string) => { const b = $(sel); if (b && b.innerHTML !== svg) b.innerHTML = svg; }; // eslint-disable-line laststream/no-html-sink -- icônes fixes et HTML construit ici (données échappées par esc)
+const setHidden = (sel: string, hidden: boolean) => { const b = $(sel); if (b) b.hidden = !!hidden; };
+const setAttr = (sel: string, name: string, value: string) => { const b = $(sel); if (b) b.setAttribute(name, value); };
+const ignore = (r: Json) => { if (r && typeof r.catch === 'function') r.catch(() => {}); };
 
 function mountIcons() {
   setIcon('[data-pprev]', stroke('<path d="M6 15l6-6 6 6"/>', 2.4));
@@ -66,7 +67,7 @@ mountIcons();
  * Commandes de la lecture, quelle que soit la sortie : lecteur externe (mpv, plugin natif) si actif, sinon la balise vidéo
  * de la page (hls.js ou lecture native). Même forme dans les deux cas (tvExternal.js : externalControls).
  */
-function ctl() {
+function ctl(): Json {
   const ext = externalControls();
   if (ext) return ext;
   const h = () => tv.hls;
@@ -76,33 +77,33 @@ function ctl() {
     togglePause() { if (videoEl.paused) ignore(videoEl.play()); else videoEl.pause(); },
     canVolume: true,
     muted: () => videoEl.muted,
-    setMuted(m) { videoEl.muted = !!m; },
+    setMuted(m: boolean) { videoEl.muted = !!m; },
     volume: () => videoEl.volume,
-    setVolume(v) { videoEl.volume = Math.min(1, Math.max(0, v)); if (videoEl.volume > 0) videoEl.muted = false; },
+    setVolume(v: number) { videoEl.volume = Math.min(1, Math.max(0, v)); if (videoEl.volume > 0) videoEl.muted = false; },
     canFullscreen: !!document.fullscreenEnabled && typeof playerEl.requestFullscreen === 'function',
     fullscreen: () => document.fullscreenElement === playerEl,
-    setFullscreen(on) {
+    setFullscreen(on: boolean) {
       if (on) ignore(playerEl.requestFullscreen());
       else if (document.fullscreenElement) ignore(document.exitFullscreen());
     },
     canPip: !!document.pictureInPictureEnabled && typeof videoEl.requestPictureInPicture === 'function',
     pip: () => document.pictureInPictureElement === videoEl,
-    setPip(on) { ignore(on ? videoEl.requestPictureInPicture() : document.exitPictureInPicture()); },
-    audio: () => (h() ? hlsAudioOptions(h()) : htmlAudioOptions(videoEl.audioTracks)),
-    setAudio(id) {
+    setPip(on: boolean) { ignore(on ? videoEl.requestPictureInPicture() : document.exitPictureInPicture()); },
+    audio: () => (h() ? hlsAudioOptions(h()) : htmlAudioOptions((videoEl as Json).audioTracks)),
+    setAudio(id: string) {
       if (h()) { h().audioTrack = Number(id); return; }
-      htmlAudioList(videoEl.audioTracks).forEach((t, i) => { t.enabled = i === Number(id); });
+      htmlAudioList((videoEl as Json).audioTracks).forEach((t, i) => { t.enabled = i === Number(id); });
     },
     subs: () => (h() ? hlsSubtitleOptions(h()) : htmlTextOptions(videoEl.textTracks)),
-    setSub(id) {
+    setSub(id: string) {
       const n = Number(id);
       if (h()) { h().subtitleTrack = n; h().subtitleDisplay = n >= 0; return; }
       htmlTextList(videoEl.textTracks).forEach((t, i) => { t.mode = i === n ? 'showing' : 'disabled'; });
     },
     levels: () => (h() ? hlsLevelOptions(h()) : []),
-    setLevel(id) { if (h()) h().currentLevel = Number(id); }, // -1 : Auto
+    setLevel(id: string) { if (h()) h().currentLevel = Number(id); }, // -1 : Auto
     tech() {
-      const t = h() ? hlsTech(h()) : {};
+      const t: Json = h() ? hlsTech(h()) : {};
       if (videoEl.videoWidth) { t.width = videoEl.videoWidth; t.height = videoEl.videoHeight; }
       return t;
     },
@@ -137,7 +138,7 @@ function armIdle() {
   setIdleClass();
   const at = idle.deadline();
   if (idleTimer || at == null || at <= Date.now()) return;
-  idleTimer = setTimeout(() => { idleTimer = 0; armIdle(); }, at - Date.now() + 1);
+  idleTimer = window.setTimeout(() => { idleTimer = 0; armIdle(); }, at - Date.now() + 1);
 }
 
 /** Activité (souris, toucher, touche) : l'interface revient pour UI_IDLE_MS. */
@@ -147,10 +148,10 @@ export function wakeUi() {
 }
 
 /** Réécrit `el` seulement si son contenu change : le focus clavier et le défilement survivent aux rafraîchissements. */
-function setHtml(el, html) {
+function setHtml(el: HTMLElement, html: string) {
   if (el.dataset.html === html) return;
   el.dataset.html = html;
-  el.innerHTML = html;
+  el.innerHTML = html; // eslint-disable-line laststream/no-html-sink -- icônes fixes et HTML construit ici (données échappées par esc)
 }
 
 export function updateBanner() {
@@ -165,7 +166,7 @@ export function updateBanner() {
 }
 
 /** Met à jour le signal d'état du lecteur (pastille en haut, badge DIRECT dans la barre) à partir d'un événement de tvStatus.js. */
-function setStatus(ev) {
+function setStatus(ev: Json) {
   tv.status = reduceTvStatus(tv.status, ev);
   renderTvStatus(statusEl, pillView(tv.status));
   refreshBar();
@@ -186,7 +187,7 @@ function playbackSample() {
 /** Échantillonnage du signal chaque seconde pendant la lecture (la logique d'état est dans tvStatus.js). */
 function watchStatus() {
   clearInterval(tv.statusTimer);
-  tv.statusTimer = setInterval(() => {
+  tv.statusTimer = window.setInterval(() => {
     if (playerEl.hidden) return;
     setStatus(Object.assign({ type: 'sample', now: Date.now() }, playbackSample()));
     if (tv.status.phase === 'live') recovered();
@@ -197,7 +198,7 @@ function watchStatus() {
 }
 
 /** Échec définitif d'une chaîne (plus aucune source) : message, raison, chaîne grisée pour la session. */
-export function playFail(token, reason, c) {
+export function playFail(token: number, reason?: string, c?: Json) {
   if (token !== tv.playToken) return;
   clearTimeout(tv.stallTimer);
   const ch = c || curChannel();
@@ -207,7 +208,7 @@ export function playFail(token, reason, c) {
   const r = perrEl.querySelector('.player-reason');
   if (r) r.textContent = why;
   perrEl.hidden = false;
-  const b = perrEl.querySelector('[data-pnext]');
+  const b = perrEl.querySelector<HTMLElement>('[data-pnext]');
   if (b) b.focus();
   wakeUi();
 }
@@ -217,7 +218,7 @@ export function playFail(token, reason, c) {
  * l'URL du flux directement ; dans une page web, les flux marqués `direct === false` (http, sans CORS) sont alors écartés
  * (mpv et libVLC n'ont pas besoin de CORS et les gardent). Si rien ne reste, on tente tout de même la liste complète.
  */
-const sourcesOf = (c) => {
+const sourcesOf = (c: Json): Json[] => {
   const app = !!externalKind();
   // Version de la box (playlist de l'utilisateur) : source préférée dans l'app, sauf box injoignable (hors du réseau local) ;
   // dans un navigateur, seulement un flux https d'une playlist publique. Une chaîne propre à la box n'a pas d'autre flux.
@@ -230,7 +231,7 @@ const sourcesOf = (c) => {
   const usable = all.filter((s) => s.sig || s.direct !== false);
   return usable.length ? usable : all;
 };
-const isDirectFile = (u) => /\.(mp4|webm|mkv|ts)(\?|$)/i.test(u);
+const isDirectFile = (u: string) => /\.(mp4|webm|mkv|ts)(\?|$)/i.test(u);
 
 export function startStream() {
   const c = curChannel();
@@ -247,7 +248,7 @@ export function startStream() {
 }
 
 /** Échec d'un flux (`reason` : clé de REASONS) : essaie les alternatives de la chaîne avant d'afficher « Chaîne indisponible ». */
-export function failover(c, token, reason) {
+export function failover(c: Json, token: number, reason?: string) {
   if (token !== tv.playToken) return;
   clearTimeout(tv.stallTimer);
   if (tv.attempt + 1 < sourcesOf(c).length) {
@@ -262,11 +263,11 @@ export function failover(c, token, reason) {
  * Veille la lecture d'un direct : si l'image n'avance plus pendant ~16 s, relance le chargement (hls.js : startLoad,
  * natif : rechargement de la source), puis bascule sur l'alternative suivante si ça ne repart pas.
  */
-function watchLive(fail, restart) {
+function watchLive(fail: (r: string) => void, restart: () => void) {
   clearInterval(tv.watchTimer);
   let last = -1;
   let strikes = 0;
-  tv.watchTimer = setInterval(() => {
+  tv.watchTimer = window.setInterval(() => {
     if (videoEl.paused || videoEl.ended || videoEl.seeking) { strikes = 0; return; }
     if (videoEl.currentTime === last) strikes += 1; else { strikes = 0; last = videoEl.currentTime; }
     if (strikes === 2) restart();
@@ -274,7 +275,7 @@ function watchLive(fail, restart) {
   }, 8000);
 }
 
-function tryStream(c, token) {
+function tryStream(c: Json, token: number) {
   destroyStream();
   perrEl.hidden = true;
   setStatus({ type: 'connect' });
@@ -282,7 +283,7 @@ function tryStream(c, token) {
   const idx = tv.attempt;
   const cur = sourcesOf(c)[idx];
   // `r` : clé de REASONS, ou une erreur mpv / du plugin natif (interprétée par reasonOfExternal).
-  const fail = (r) => failover(c, token, typeof r === 'string' ? r : reasonOfExternal(r));
+  const fail = (r: Json) => failover(c, token, typeof r === 'string' ? r : reasonOfExternal(r));
   // Chaîne d'une playlist illisible ici (navigateur, ou box hors du réseau local) : explication plutôt qu'une tentative vaine.
   if (!cur) { fail('box'); return; }
   const web = !externalKind();
@@ -291,11 +292,11 @@ function tryStream(c, token) {
     const code = videoEl.error ? videoEl.error.code : 0;
     fail(code === 2 ? 'network' : code === 3 || code === 4 ? 'format' : 'read');
   };
-  tv.stallTimer = setTimeout(() => fail('network'), 20000);
+  tv.stallTimer = window.setTimeout(() => fail('network'), 20000);
   // Les playlists HLS sont lues directement (hls.js ou le lecteur natif) : jamais via le cache JSON du client.
   // Sans signature (serveur sans proxy HLS) : l'URL du flux elle-même, lue directement.
   const proxied = cur.sig ? tvHlsUrl(cur) : cur.url;
-  const native = (src) => {
+  const native = (src: string) => {
     videoEl.src = src;
     videoEl.play().catch(() => {});
     watchLive(fail, () => { const t = videoEl.src; videoEl.src = t; videoEl.load(); videoEl.play().catch(() => {}); });
@@ -312,7 +313,7 @@ function tryStream(c, token) {
     videoEl.src = cur.url;
     videoEl.play().catch(() => {});
   } else {
-    loadHls().then((H) => {
+    loadHls().then((H: Json) => {
       if (token !== tv.playToken || tv.attempt !== idx) return;
       if (H && H.isSupported()) {
         const h = new H({
@@ -328,7 +329,7 @@ function tryStream(c, token) {
         let net = 0;
         let media = 0;
         h.on(H.Events.FRAG_LOADED, () => { net = 0; media = 0; });
-        h.on(H.Events.ERROR, (_e, d) => {
+        h.on(H.Events.ERROR, (_e: unknown, d: Json) => {
           if (!d || !d.fatal) return;
           if (d.type === H.ErrorTypes.NETWORK_ERROR && net++ < 3) h.startLoad();
           else if (d.type === H.ErrorTypes.MEDIA_ERROR && media++ < 2) h.recoverMediaError();
@@ -350,7 +351,7 @@ function tryStream(c, token) {
   }
   };
   if (!external) { pageStream(); return; }
-  startExternal(kind, external, { title: c.name, container: playerEl, onError: fail, onClosed: () => closePlayer() }).then((ok) => {
+  startExternal(kind, external, { title: c.name, container: playerEl, onError: fail, onClosed: () => closePlayer() }).then((ok: boolean) => {
     if (token !== tv.playToken || tv.attempt !== idx) { if (playerEl.hidden) stopExternal(); return; }
     if (ok) clearTimeout(tv.stallTimer); else viaPage();
   }).catch(() => viaPage());
@@ -359,7 +360,7 @@ function tryStream(c, token) {
 // ---------- Panneau « Infos » ----------
 
 /** Ouvre ou ferme le panneau d'infos (bouton i, touche I, re-clic). Il remplace les autres panneaux. */
-export function toggleInfo(on) {
+export function toggleInfo(on?: boolean) {
   tv.info = on == null ? !tv.info : !!on;
   if (tv.info) dropPanel();
   infoEl.hidden = !tv.info;
@@ -392,13 +393,13 @@ function renderInfo() {
 
 // ---------- Panneaux (audio et sous-titres, chaînes) ----------
 
-let chanPanel = null;
+let chanPanel: Json = null;
 let panelCol = 'audio';
-let panelOpener = null;
+let panelOpener: HTMLElement | null = null;
 
 /** Chaînes proposées : tout le catalogue en cours, puis celles du contexte d'ouverture qui n'en font pas partie. */
 function chanSource() {
-  const cur = tv.play ? tv.play.list : [];
+  const cur: Json[] = tv.play ? tv.play.list : [];
   const all = playableChannels();
   const ids = new Set(all.map((c) => c.id));
   return all.concat(cur.filter((c) => !ids.has(c.id)));
@@ -422,7 +423,7 @@ function dropPanel() {
   playerEl.classList.remove('has-panel');
 }
 
-function openPanel(name) {
+function openPanel(name: string) {
   const kind = name === 'list' ? 'list' : 'tracks';
   const col = name === 'list' ? '' : name === 'sub' ? 'sub' : name === 'quality' ? 'quality' : 'audio';
   if (panel === kind && (kind === 'list' || panelCol === col)) { closePanel(); return; }
@@ -470,23 +471,23 @@ function closePanel() {
 }
 
 /** Zappe vers une chaîne choisie dans le panneau ; hors de la liste de zapping, le zapping porte désormais sur tout le catalogue. */
-function pickChannel(c) {
+function pickChannel(c: Json) {
   if (!tv.play) return;
-  let idx = tv.play.list.findIndex((x) => x.id === c.id);
+  let idx = tv.play.list.findIndex((x: Json) => x.id === c.id);
   if (idx < 0) {
     tv.play.list = chanSource();
-    idx = tv.play.list.findIndex((x) => x.id === c.id);
+    idx = tv.play.list.findIndex((x: Json) => x.id === c.id);
   }
   panelOpener = null;
   dropPanel();
   if (idx >= 0) { tv.play.idx = idx; startStream(); }
-  const cb = playerEl.querySelector('[data-plist]');
+  const cb = playerEl.querySelector<HTMLElement>('[data-plist]');
   if (cb && !cb.hidden) cb.focus({ preventScroll: true });
   refreshBar();
   wakeUi();
 }
 
-function pickItem(b) {
+function pickItem(b: HTMLElement) {
   const kind = b.dataset.pitem;
   const id = b.dataset.pid;
   const c = ctl();
@@ -511,7 +512,7 @@ function refreshBar() {
   setHidden('.lp-vol', !c.canVolume);
   setIcon('[data-pmute]', muted ? ICON.mute : ICON.vol);
   setAttr('[data-pmute]', 'aria-label', muted ? tr('Activer le son') : tr('Couper le son'));
-  const slider = $('[data-pvol]');
+  const slider = $('[data-pvol]') as HTMLInputElement | null;
   if (slider && document.activeElement !== slider) slider.value = String(Math.round(c.volume() * 100));
 
   setHidden('[data-ptrack="audio"]', c.audio().length < 2);
@@ -557,9 +558,9 @@ function togglePip() {
 // ---------- Ouverture, fermeture, zapping ----------
 
 /** Entrée d'historique du lecteur ouvert (voir backStack.js). */
-let releaseBack = null;
+let releaseBack: (() => void) | null = null;
 
-export function openPlayer(c, list, opener) {
+export function openPlayer(c: Json, list?: Json[] | null, opener?: Element | null) {
   if (isDemo()) { toast(DEMO_BLOCKED_MSG); return; } // mode démo : pas de lecture TV
   const l = list && list.some((x) => x.id === c.id) ? list : [c];
   tv.play = { list: l, idx: l.findIndex((x) => x.id === c.id) };
@@ -575,12 +576,12 @@ export function openPlayer(c, list, opener) {
   // Télécommande : focus sur lecture / pause (OK juste après l'ouverture ne ferme pas le lecteur) ; sinon la croix.
   if (isTvUi()) focusPlayerMain(playerEl);
   else {
-    const cb = playerEl.querySelector('[data-pclose]');
+    const cb = playerEl.querySelector<HTMLElement>('[data-pclose]');
     if (cb) cb.focus({ preventScroll: true });
   }
 }
 
-export function closePlayer(silent) {
+export function closePlayer(silent?: boolean) {
   if (playerEl.hidden) return;
   if (releaseBack) { releaseBack(); releaseBack = null; }
   leaveFullscreen();
@@ -603,7 +604,7 @@ export function closePlayer(silent) {
   if (!silent && t && t.isConnected && t.focus) t.focus({ preventScroll: true });
 }
 
-export function zap(delta) {
+export function zap(delta: number) {
   if (!tv.play) return;
   const n = tv.play.list.length;
   tv.play.idx = (tv.play.idx + delta + n) % n;
@@ -611,7 +612,7 @@ export function zap(delta) {
 }
 
 /** Clavier du lecteur (appelé par events.js avant la navigation). Renvoie true si la touche est traitée. */
-export function playerKey(e) {
+export function playerKey(e: KeyboardEvent) {
   if (playerEl.hidden) return false;
   const act = tvKeyAction(e.key);
   const wasHidden = !!playerEl?.classList.contains('is-idle');
@@ -640,7 +641,7 @@ export function playerKey(e) {
   return true;
 }
 
-const CLICKS = [
+const CLICKS: [string, (b: HTMLElement) => void][] = [
   ['[data-pclose]', () => closePlayer()],
   ['[data-pnext]', () => zap(1)],
   ['[data-pprev]', () => zap(-1)],
@@ -650,7 +651,7 @@ const CLICKS = [
   ['[data-pmute]', () => toggleMute()],
   ['[data-pfull]', () => toggleFullscreen()],
   ['[data-ppip]', () => togglePip()],
-  ['[data-ptrack]', (b) => openPanel(b.dataset.ptrack)],
+  ['[data-ptrack]', (b) => openPanel(b.dataset.ptrack as string)],
   ['[data-plist]', () => openPanel('list')],
   ['[data-pclose-panel]', () => closePanel()],
   ['[data-pitem]', (b) => pickItem(b)],
@@ -659,7 +660,7 @@ const CLICKS = [
 playerEl.addEventListener('click', (e) => {
   if (!(e.target instanceof Element)) return;
   for (const [sel, run] of CLICKS) {
-    const b = e.target.closest(sel);
+    const b = e.target.closest<HTMLElement>(sel);
     if (!b) continue;
     e.preventDefault();
     wakeUi();
