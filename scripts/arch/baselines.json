@@ -746,7 +746,6 @@
     "apps/web/src/ui/admin/account-drawer.ts",
     "apps/web/src/ui/admin/users.ts",
     "apps/web/src/ui/admin/view-state.ts",
-    "apps/web/src/ui/channels/page.ts",
     "apps/web/src/ui/ensembleSide.ts",
     "apps/web/src/ui/ensembleTabs.ts",
     "apps/web/src/ui/ficheScore.ts",
