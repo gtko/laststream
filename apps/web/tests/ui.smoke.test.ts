@@ -368,6 +368,32 @@ describe('interface portée', () => {
     await settle(50);
   });
 
+  it('fiche série en TV : la carte « Bientôt » est l’arrêt de la télécommande, OK suit la série', async () => {
+    localStorage.removeItem('laststream.follows');
+    document.documentElement.dataset.device = 'tv';
+    try {
+      location.hash = '#/tv/101';
+      await settle(500);
+      const a = document.querySelector('#detail .ep.is-soon') as HTMLElement;
+      const card = a.querySelector('.ep-main') as HTMLElement;
+      expect(card.getAttribute('tabindex')).toBe('0');
+      const { REMOTE_SKIP } = await import('../src/remote/spatial');
+      expect(a.querySelector('.soon-bell')!.matches(REMOTE_SKIP)).toBe(true); // plus d'arrêt sur la petite cloche
+      card.focus();
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(JSON.parse(localStorage.getItem('laststream.follows')!).some((f: { id: number }) => f.id === 101)).toBe(true);
+      expect(a.querySelector('.soon-bell')!.textContent).toBe('Suivi');
+      expect(document.activeElement).toBe(card); // le focus reste sur la carte
+      // Un clic ailleurs dans la carte (résumé) ne fait rien.
+      a.querySelector('.ep-title')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(a.querySelector('.soon-bell')!.textContent).toBe('Suivi');
+    } finally {
+      delete document.documentElement.dataset.device;
+      location.hash = '#/';
+      await settle(50);
+    }
+  });
+
   it('fiche série : numérotation canonique de lastAddon (saisons, épisodes, prochain, compteur)', async () => {
     localStorage.removeItem('ls_seen');
     location.hash = '#/tv/102';

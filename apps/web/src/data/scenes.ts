@@ -191,16 +191,32 @@ export function resolveScene(def: SceneDef): Promise<SceneFilm | null> {
 
 const moments = new Map<string, Promise<number | null>>();
 
+/** Réplique et langue des sous-titres où la chercher : l'originale d'abord, puis sa traduction (un film peut n'avoir des
+ * sous-titres en ligne que dans une langue, ex. Shrek : aucun en anglais, plusieurs en français). */
+export function sceneQueries(def: Pick<SceneDef, 'q' | 'fr' | 'en'>): Array<{ query: string; language: string }> {
+  const out = [{ query: def.q, language: def.en ? 'fr-FR' : 'en-US' }];
+  if (def.fr) out.push({ query: def.fr, language: 'fr-FR' });
+  else if (def.en) out.push({ query: def.en, language: 'en-US' });
+  return out;
+}
+
+/** Secondes de la scène avant et après la réplique. */
+export function sceneSpan(def: Pick<SceneDef, 'before' | 'after'>): { before: number; after: number } {
+  return { before: def.before ?? DEFAULT_BEFORE, after: def.after ?? DEFAULT_AFTER };
+}
+
 /**
  * Moment de la réplique dans le film (secondes), retrouvé dans ses sous-titres par le serveur (/lt/quote, cache partagé
- * 30 jours), ou null. La langue suit celle de la réplique originale, pour que la réponse soit partagée par tous.
+ * 30 jours), ou null. Réplique originale dans sa langue d'abord, puis sa traduction : les réponses restent partagées par tous.
+ * Null : la fenêtre cherche alors la réplique dans la copie disponible (ui/scenePreview.ts).
  */
 export function locateScene(film: SceneFilm): Promise<number | null> {
   let p = moments.get(film.def.id);
   if (!p) {
-    const language = film.def.en ? 'fr-FR' : 'en-US';
-    p = postLt<{ at?: unknown; item?: { id?: unknown } }>('quote', { query: film.def.q, language, candidates: [{ id: film.tmdbId, type: 'movie' }] }, { timeoutMs: QUOTE_TIMEOUT_MS })
-      .then((r) => (r && r.item && r.item.id === film.tmdbId && typeof r.at === 'number' && Number.isFinite(r.at) ? r.at : null));
+    const ask = (q: { query: string; language: string }): Promise<number | null> =>
+      postLt<{ at?: unknown; item?: { id?: unknown } }>('quote', { ...q, candidates: [{ id: film.tmdbId, type: 'movie' }] }, { timeoutMs: QUOTE_TIMEOUT_MS })
+        .then((r) => (r && r.item && r.item.id === film.tmdbId && typeof r.at === 'number' && Number.isFinite(r.at) ? r.at : null));
+    p = sceneQueries(film.def).reduce<Promise<number | null>>((prev, q) => prev.then((at) => (at !== null ? at : ask(q))), Promise.resolve(null));
     p.catch(() => moments.delete(film.def.id));
     moments.set(film.def.id, p);
   }

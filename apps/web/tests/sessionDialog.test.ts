@@ -139,3 +139,37 @@ describe('scène culte : recalage sur la copie lue', () => {
     expect(seekTo).not.toHaveBeenCalled();
   });
 });
+
+describe('scène culte : moment inconnu, recherche dans toute la copie lue', () => {
+  const blind = { lines: ['I am your father.', 'Je suis ton père.'], at: null, before: 25, after: 35 };
+  const searching = (cues: Array<{ start: number; end: number; text: string }>, scene: Record<string, unknown> = blind): PlayerSession =>
+    Object.assign(session(cues), { stopAt: 86400, stopFrom: 0, clipArmed: true, launchOpts: { scene } });
+
+  it('réplique retrouvée : saut à la scène, arrêt à sa fin ; « depuis la scène » : pas d’arrêt', async () => {
+    const p = searching([{ start: 4999, end: 5001, text: 'No. I am your father.' }]);
+    S.P = p;
+    await refineScene(p);
+    expect(p.stopFrom).toBe(4975);
+    expect(p.stopAt).toBe(5035);
+    expect(seekTo).toHaveBeenLastCalledWith(4975);
+    expect(ui.toast).toHaveBeenLastCalledWith('Réplique retrouvée dans cette copie.', 3000);
+    const q = searching([{ start: 4999, end: 5001, text: 'No. I am your father.' }], { ...blind, open: true });
+    S.P = q;
+    await refineScene(q);
+    expect(q.stopAt).toBeUndefined();
+    expect(seekTo).toHaveBeenLastCalledWith(4975);
+  });
+
+  it('réplique absente de la copie : le film continue depuis le début, avec un message', async () => {
+    vi.useFakeTimers();
+    const p = searching([{ start: 10, end: 12, text: 'Bonjour.' }]);
+    S.P = p;
+    const done = refineScene(p);
+    await vi.runAllTimersAsync();
+    await done;
+    expect(p.stopAt).toBeUndefined();
+    expect(seekTo).not.toHaveBeenCalled();
+    expect(ui.toast).toHaveBeenLastCalledWith('Réplique introuvable dans cette copie : le film continue depuis le début.', 6000);
+    vi.useRealTimers();
+  });
+});

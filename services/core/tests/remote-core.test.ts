@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { arm, authenticate, claim, createPair, isRemoteOf, pairExpired, pruneRemotes, remoteList } from '../src/remote/core.js';
 import { newPairId, newToken, nodeSecrets as S } from '../src/remote/secrets.js';
-import { ARM_TTL_MS, MAX_REMOTES, PAIR_KEY, TOKEN, REMOTE_IDLE_MS, SCREEN_IDLE_MS, cleanName, parseCommand, parsePhoneMessage, parseScreenMessage } from '../src/remote/protocol.js';
+import { ARM_TTL_MS, MAX_REMOTES, PAIR_KEY, TOKEN, REMOTE_IDLE_MS, SCREEN_IDLE_MS, TEXT_MAX, cleanName, parseCommand, parsePhoneMessage, parseScreenMessage } from '../src/remote/protocol.js';
 
 const SCREEN = 'S'.repeat(43);
 const T0 = 1_800_000_000_000;
@@ -34,6 +34,17 @@ describe('télécommande : protocole', () => {
     expect(parseCommand({ a: 'open', key: 'movie:603', play: 'yes' })).toEqual({ a: 'open', key: 'movie:603', play: false });
     expect(parseCommand({ a: 'open', key: '../x' })).toBeUndefined();
     expect(parseCommand({ a: 'browse', r: -1 })).toBeUndefined();
+  });
+
+  it('saisie au téléphone : texte propre et borné, numéro de demande, validation explicite', () => {
+    expect(parseCommand({ a: 'text', v: 'K7Q2-X9FA', n: 3, x: 1 })).toEqual({ a: 'text', v: 'K7Q2-X9FA', n: 3, go: false });
+    expect(parseCommand({ a: 'text', v: '', n: 0, go: true })).toEqual({ a: 'text', v: '', n: 0, go: true });
+    expect(parseCommand({ a: 'text', v: 'a', n: 1, go: 'yes' })).toEqual({ a: 'text', v: 'a', n: 1, go: false });
+    expect(parseCommand({ a: 'text', v: 'a\u0000b', n: 1 })).toEqual({ a: 'text', v: 'a b', n: 1, go: false });
+    expect((parseCommand({ a: 'text', v: 'x'.repeat(5000), n: 1 }) as { v: string }).v).toHaveLength(TEXT_MAX);
+    expect(parseCommand({ a: 'text', v: 'a' })).toBeUndefined();
+    expect(parseCommand({ a: 'text', v: 5, n: 1 })).toBeUndefined();
+    expect(parseCommand({ a: 'text', v: 'a', n: -1 })).toBeUndefined();
   });
 
   it('trames : JSON objet seulement, rôle par rôle', () => {

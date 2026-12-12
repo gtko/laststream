@@ -17,7 +17,19 @@ export const previewDeps = {
     return withWebPlayback(views, browserCaps());
   },
   link: async (view: SourceView, signal: AbortSignal): Promise<string> => (await import('../player/sessionPlay')).resolveMedia(view, signal).then((m) => m.url),
+  // Moment introuvable en ligne : la réplique est cherchée dans les sous-titres calés sur la copie choisie.
+  locate: async (view: SourceView, url: string, find: SceneFind, signal: AbortSignal): Promise<number | null> =>
+    (await import('../player/sceneInCopy')).sceneInCopy({ view, url, imdb: find.imdb, scene: find, signal }),
 };
+
+/** Réplique à chercher dans la copie quand le moment de la scène est inconnu. */
+export interface SceneFind {
+  imdb: string;
+  lines: string[];
+  /** Secondes de la scène avant et après la réplique. */
+  before: number;
+  after: number;
+}
 
 /** Attente des sources encore en route (addons lents) avant d'abandonner. */
 const POLL_TRIES = 4;
@@ -55,6 +67,12 @@ function rankLightSources(views: readonly Readable[]): Readable[] {
   return sorted;
 }
 
+/** Dernière copie lue avec succès (aperçu d'une carte puis fenêtre de la même scène : on repart d'elle, sans rechercher). */
+let lastGood: { key: string; url: string; start: number; stop: number; at: number } | null = null;
+
+/** Pour les tests : oublie la dernière copie lue. */
+export function resetPreviewCache(): void { lastGood = null; }
+
 /** Copies essayées au plus quand la précédente ne se lit pas ou n'a pas de son. */
 const MAX_TRIES = 3;
 /** Lecture écoulée avant de vérifier que le son est bien décodé (secondes). */
@@ -74,9 +92,14 @@ function hasDecodedAudio(v: HTMLVideoElement): boolean | null {
 
 export interface PreviewOptions {
   request: SourceRequest;
-  /** Début et fin de la scène (secondes du film). */
-  start: number;
-  stop: number;
+  /** Début et fin de la scène (secondes du film) ; null : moment inconnu, cherché dans la copie (`find`). */
+  start: number | null;
+  stop: number | null;
+  find?: SceneFind;
+  /** Copie muette (aperçu d'une carte) : pas de vérification du son. */
+  muted?: boolean;
+  /** Réplique retrouvée dans la copie (moment du film, secondes). */
+  onLocated?(at: number): void;
   /** La lecture a démarré (pour masquer l'attente) / la scène est finie / aucune lecture possible ici. */
   onPlaying(): void;
   onEnd(): void;
@@ -105,34 +128,112 @@ async function findSources(req: SourceRequest, signal: AbortSignal): Promise<Sou
   }
 }
 
+/** Issue d'une copie essayée. */
+type CopyResult = 'ok' | 'error' | 'silent';
+type Failure = 'link' | 'error' | 'silent' | 'notfound';
+interface Window { start: number; stop: number; at: number }
+
+/** Ce que la recherche de copie partage avec la lecture (closures de `startScenePreview`). */
+interface Run {
+  o: PreviewOptions;
+  signal: AbortSignal;
+  tryCopy(url: string, w: Window): Promise<CopyResult>;
+  discard(): void;
+  fail(msg: string): void;
+}
+
+const cacheKey = (o: PreviewOptions): string => o.request.key + '#' + String(o.start);
+
+function failMessage(last: Failure): string {
+  if (last === 'notfound') return t('Réplique introuvable, même dans les copies disponibles : tu peux lancer le film depuis le début.');
+  if (last === 'silent') return t('Cette scène serait sans son ici : lance-la en plein écran.');
+  if (last === 'error') return t('Cette copie ne se lit pas ici : lance la scène en plein écran.');
+  return t('Le lien de la source n’a pas pu être préparé : lance la scène en plein écran.');
+}
+
+/** Même scène que la dernière lue (aperçu de la carte) : sa copie et son moment d'abord, sans recherche ni nouveau lien. */
+async function tryLastGood(r: Run): Promise<boolean> {
+  const good = lastGood && lastGood.key === cacheKey(r.o) ? lastGood : null;
+  if (!good) return false;
+  if (r.o.start === null) r.o.onLocated?.(good.at);
+  const res = await r.tryCopy(good.url, good);
+  if (r.signal.aborted || res === 'ok') return true;
+  r.discard();
+  lastGood = null;
+  return false;
+}
+
+/** Fenêtre de la scène dans cette copie : connue d'avance, ou réplique cherchée dans ses sous-titres. Null : introuvable. */
+async function windowIn(r: Run, view: SourceView, url: string): Promise<Window | null> {
+  const { o } = r;
+  if (o.start !== null && o.stop !== null) return { start: o.start, stop: o.stop, at: o.start };
+  if (!o.find) return null;
+  const at = await previewDeps.locate(view, url, o.find, r.signal).catch(() => null);
+  if (at === null || r.signal.aborted) return null;
+  o.onLocated?.(at);
+  return { start: Math.max(0, Math.round(at - o.find.before)), stop: Math.round(at + o.find.after), at };
+}
+
+/** Essaie les copies l'une après l'autre (lien, moment, lecture) ; la dernière raison d'échec, ou null si l'une joue. */
+async function playFirstCopy(r: Run, views: readonly SourceView[]): Promise<Failure | null> {
+  let last: Failure = 'link';
+  for (const view of views.slice(0, MAX_TRIES)) {
+    const url = await previewDeps.link(view, r.signal).catch(() => '');
+    if (r.signal.aborted) return null;
+    if (!url) { last = 'link'; continue; }
+    // Un moment retrouvé dans une copie n'est calé que sur elle : on le recherche dans chaque copie essayée.
+    const w = await windowIn(r, view, url);
+    if (r.signal.aborted) return null;
+    if (!w) { last = 'notfound'; continue; }
+    const res = await r.tryCopy(url, w);
+    if (r.signal.aborted) return null;
+    if (res === 'ok') { lastGood = { key: cacheKey(r.o), url, ...w }; return null; }
+    last = res;
+    r.discard();
+  }
+  return last;
+}
+
+async function runPreview(r: Run): Promise<void> {
+  if (await tryLastGood(r)) return;
+  const views = await findSources(r.o.request, r.signal).catch(() => [] as SourceView[]);
+  if (r.signal.aborted) return;
+  if (!views.length) { r.fail(t('Aucune copie légère lisible ici : lance la scène en plein écran.')); return; }
+  const last = await playFirstCopy(r, views);
+  if (last) r.fail(failMessage(last));
+}
+
 /** Lance la scène dans `host` (la zone image de la fenêtre). Toujours sans erreur : un échec passe par `onFail`. */
 export function startScenePreview(host: HTMLElement, o: PreviewOptions): PreviewHandle {
   const ctl = new AbortController();
   let video: HTMLVideoElement | null = null;
   let ended = false;
   let started = false;
+  let cur = { start: o.start ?? 0, stop: o.stop ?? 0 };
   const fail = (msg: string): void => { if (!ctl.signal.aborted) o.onFail(msg); };
   const drop = (v: HTMLVideoElement): void => { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); };
 
   /** Lit une copie ; résout « ok », « error » (illisible) ou « silent » (image sans son). */
-  const tryCopy = (url: string): Promise<'ok' | 'error' | 'silent'> => new Promise((resolve) => {
+  const tryCopy = (url: string, { start, stop }: Window): Promise<CopyResult> => new Promise((resolve) => {
+    cur = { start, stop };
     const v = document.createElement('video');
     const prev = video;
     video = v;
     v.className = 'sc-ov-video';
     v.playsInline = true;
     v.preload = 'auto';
+    if (o.muted) v.muted = true;
     v.src = url;
     let settled = false;
-    const settle = (r: 'ok' | 'error' | 'silent'): void => { if (!settled) { settled = true; resolve(r); } };
-    v.addEventListener('loadedmetadata', () => { v.currentTime = o.start; }, { once: true });
+    const settle = (r: CopyResult): void => { if (!settled) { settled = true; resolve(r); } };
+    v.addEventListener('loadedmetadata', () => { v.currentTime = start; }, { once: true });
     v.addEventListener('playing', () => {
       if (prev && prev !== v) { drop(prev); }
       if (!started) { started = true; o.onPlaying(); }
     }, { once: true });
     v.addEventListener('timeupdate', () => {
-      if (!ended && v.currentTime >= o.stop) { ended = true; v.pause(); o.onEnd(); }
-      if (!settled && v.currentTime >= o.start + SOUND_CHECK_AFTER_S) settle(hasDecodedAudio(v) === false ? 'silent' : 'ok');
+      if (!ended && v.currentTime >= stop) { ended = true; v.pause(); o.onEnd(); }
+      if (!settled && v.currentTime >= start + SOUND_CHECK_AFTER_S) settle(!o.muted && hasDecodedAudio(v) === false ? 'silent' : 'ok');
     });
     v.addEventListener('error', () => { if (settled) { if (!ended) fail(t('Cette copie ne se lit pas ici : lance la scène en plein écran.')); } else settle('error'); }, { once: true });
     host.prepend(v);
@@ -140,32 +241,14 @@ export function startScenePreview(host: HTMLElement, o: PreviewOptions): Preview
     v.play().catch(() => { v.muted = true; return v.play(); }).catch(() => undefined);
   });
 
-  void (async () => {
-    const views = await findSources(o.request, ctl.signal).catch(() => [] as SourceView[]);
-    if (ctl.signal.aborted) return;
-    if (!views.length) { fail(t('Aucune copie légère lisible ici : lance la scène en plein écran.')); return; }
-    let last: 'link' | 'error' | 'silent' = 'link';
-    for (const view of views.slice(0, MAX_TRIES)) {
-      const url = await previewDeps.link(view, ctl.signal).catch(() => '');
-      if (ctl.signal.aborted) return;
-      if (!url) { last = 'link'; continue; }
-      const r = await tryCopy(url);
-      if (ctl.signal.aborted) return;
-      if (r === 'ok') return;
-      last = r;
-      if (video) { drop(video); video = null; }
-    }
-    fail(last === 'silent' ? t('Cette scène serait sans son ici : lance-la en plein écran.')
-      : last === 'error' ? t('Cette copie ne se lit pas ici : lance la scène en plein écran.')
-        : t('Le lien de la source n’a pas pu être préparé : lance la scène en plein écran.'));
-  })();
+  void runPreview({ o, signal: ctl.signal, tryCopy, fail, discard: () => { if (video) { drop(video); video = null; } } });
   return {
     stop() {
       ctl.abort();
       if (video) drop(video);
       video = null;
     },
-    position: () => (video && video.currentTime >= o.start - 1 ? video.currentTime : null),
+    position: () => (video && started && video.currentTime >= cur.start - 1 ? video.currentTime : null),
     video: () => video,
   };
 }

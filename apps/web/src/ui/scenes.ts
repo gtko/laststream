@@ -4,7 +4,7 @@
  * profil enfant. Navigation à la télécommande : groupes [data-nav] (events.js), flèches du carrousel, Retour ferme. */
 import '../styles/scenes.css';
 import {
-  DAILY_COUNT, SCENES, dailyPick, dayKey, locateScene, markSceneSeen, officialClips, resolveScene, sceneLine, sceneWindow, scenesOfMood, seenScenes,
+  DAILY_COUNT, SCENES, dailyPick, dayKey, locateScene, markSceneSeen, officialClips, resolveScene, sceneLine, sceneSpan, sceneWindow, scenesOfMood, seenScenes,
   type SceneDef, type SceneFilm, type SceneMood,
 } from '../data/scenes';
 import { playRequestOf } from '../data/watchWith';
@@ -18,7 +18,8 @@ import { topBar } from './fragments';
 import { ICON } from './icons';
 import { laterButtonHTML } from './library';
 import { ytSrc } from './preview';
-import { startScenePreview, type PreviewHandle } from './scenePreview';
+import { startScenePreview, type PreviewHandle, type SceneFind } from './scenePreview';
+import { SCENE_SEARCH_STOP } from '../player/sceneRefine';
 import { state as appState } from './state.js';
 import { esc } from './util';
 import { getLocale, t } from '../i18n';
@@ -64,6 +65,8 @@ interface OpenScene {
   preview: PreviewHandle | null;
   phase: InlinePhase;
   note: string;
+  /** Moment retrouvé dans la copie de la fenêtre (calé sur elle seule) : le plein écran le revérifie dans la sienne. */
+  copyAt?: boolean;
 }
 let open: OpenScene | null = null;
 const filmsById = new Map<string, SceneFilm>();
@@ -77,6 +80,7 @@ const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: r
 
 export function teardownScenes(): void {
   token++;
+  stopPeek();
   stopCarousel();
   closeScene(false);
 }
@@ -244,6 +248,7 @@ function cardHTML(f: SceneFilm): string {
 async function paintRows(my: number): Promise<void> {
   const host = detailEl.querySelector('#sc-rows');
   if (!host) return;
+  stopPeek();
   const rows = ROWS.filter((r) => !mood || r.mood === mood);
   // eslint-disable-next-line laststream/no-html-sink -- textes traduits, identifiants fixes
   host.innerHTML = rows.map((r) => '<section class="sc-row' + (mood ? ' is-grid' : '') + '" aria-labelledby="sc-h-' + r.mood + '"><h2 class="row-title" id="sc-h-' + r.mood + '">' + esc(r.title) +
@@ -261,7 +266,7 @@ async function paintRows(my: number): Promise<void> {
 
 function statusText(at: number | null | undefined): string {
   if (at === undefined) return t('Je cherche le moment exact dans les sous-titres…');
-  if (at === null) return t('Moment exact introuvable : le film peut quand même démarrer au début.');
+  if (at === null) return t('Pas dans les sous-titres en ligne : je cherche la réplique dans la copie disponible.');
   const m = Math.floor(at / 60);
   return t('Réplique retrouvée à {time}.', { time: Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') });
 }
@@ -303,8 +308,8 @@ function liveHTML(o: OpenScene): string {
 
 function actionsHTML(o: OpenScene): string {
   const id = esc(o.film.def.id);
-  const ready = typeof o.at === 'number';
-  const dis = ready ? '' : ' disabled aria-disabled="true"';
+  // Moment encore cherché : boutons inactifs. Introuvable en ligne (null) : le lecteur complet le cherche dans sa copie.
+  const dis = o.at === undefined ? ' disabled aria-disabled="true"' : '';
   return '<div class="sc-ov-acts sc-ov-main" data-nav>' +
     '<button type="button" class="btn btn-primary" data-scplay="scene" data-scid="' + id + '"' + dis + '>' + ICON.expand + t('Voir en plein écran') + '</button></div>' +
     '<div class="sc-ov-acts sc-ov-two" data-nav>' +
@@ -318,7 +323,7 @@ function actionsHTML(o: OpenScene): string {
 function sceneHTML(o: OpenScene): string {
   const f = o.film;
   const next = nextFor(f);
-  return '<div class="sc-box" role="dialog" aria-modal="true" aria-labelledby="sc-ov-t">' +
+  return '<div class="sc-box" role="dialog" aria-modal="true" aria-labelledby="sc-ov-t" tabindex="-1">' +
     '<button type="button" class="sc-x" data-scclose aria-label="' + t('Fermer') + '">' + ICON.close + '</button>' +
     '<div class="sc-ov-media" id="sc-ov-media">' + mediaHTML(f, '') + '</div>' +
     '<div class="sc-ov-side"><h2 class="sc-ov-t" id="sc-ov-t">' + esc(f.title) + '</h2>' +
@@ -336,6 +341,7 @@ function openScene(id: string, opener: HTMLElement | null): void {
   const film = filmsById.get(id);
   const ov = detailEl.querySelector<HTMLElement>('#sc-ov');
   if (!film || !ov) return;
+  stopPeek();
   open?.preview?.stop();
   open = { film, at: undefined, clips: [], opener: open ? open.opener : opener, preview: null, phase: 'wait', note: t('Je cherche le moment de la réplique…') };
   // eslint-disable-next-line laststream/no-html-sink -- textes TMDB et du catalogue échappés par esc (sceneHTML)
@@ -344,7 +350,8 @@ function openScene(id: string, opener: HTMLElement | null): void {
   document.documentElement.classList.add('sc-ov-open');
   if (car) clearTimeout(car.timer);
   paintLive();
-  ov.querySelector<HTMLElement>('[data-scplay="start"]')?.focus({ preventScroll: true });
+  // Focus sur la fenêtre elle-même, jamais sur un bouton : un second appui sur Entrée ne doit pas lancer le film complet.
+  ov.querySelector<HTMLElement>('.sc-box')?.focus({ preventScroll: true });
   const o = open;
   void locateScene(film).catch(() => null).then((at) => {
     if (open !== o) return;
@@ -357,32 +364,43 @@ function openScene(id: string, opener: HTMLElement | null): void {
 
 // ---------- Lecture dans la fenêtre ----------
 
-/** Lance la scène dans la zone image (moment retrouvé) ; sinon la zone garde l'image et un message. */
+/** Lance la scène dans la zone image. Moment introuvable en ligne : la réplique est cherchée dans la copie choisie. Jamais
+ * de lecteur complet ouvert d'office : un échec laisse un message et les boutons. */
 function startInline(o: OpenScene): void {
   o.preview?.stop();
   o.preview = null;
-  if (typeof o.at !== 'number') { setPhase(o, 'failed', ''); return; }
+  if (o.at === undefined) { setPhase(o, 'failed', ''); return; }
   const request = playRequestOf({ type: 'movie', tmdbId: o.film.tmdbId, title: o.film.title, imdbId: o.film.def.imdb });
   const media = detailEl.querySelector<HTMLElement>('#sc-ov-media');
   if (!request || !media) { setPhase(o, 'failed', ''); return; }
-  const w = sceneWindow(o.film.def, o.at);
-  setPhase(o, 'wait', t('Je cherche une copie 1080p légère…'));
+  const w = typeof o.at === 'number' ? sceneWindow(o.film.def, o.at) : null;
+  setPhase(o, 'wait', w ? t('Je cherche une copie 1080p légère…') : t('Je cherche la réplique dans la copie disponible…'));
   o.preview = sceneDeps.preview(media, {
     request: { type: 'movie', id: String(o.film.tmdbId), name: o.film.title, key: keyOf(o.film), imdb: o.film.def.imdb },
-    start: w.start,
-    stop: w.stop,
-    onPlaying: () => { if (open === o) { markSceneSeen(o.film.def.id, now()); setPhase(o, 'playing', ''); } },
+    start: w ? w.start : null,
+    stop: w ? w.stop : null,
+    ...(w ? {} : { find: sceneFindOf(o.film) }),
+    onLocated: (at) => { if (open === o) { o.at = at; o.copyAt = true; paintActions(); } },
+    onPlaying: () => {
+      if (open !== o) return;
+      markSceneSeen(o.film.def.id, now());
+      setPhase(o, 'playing', '');
+      // Entrée met en pause / relance la scène ; le focus restait sur la fenêtre pendant l'attente.
+      if (document.activeElement === detailEl.querySelector('.sc-box')) detailEl.querySelector<HTMLElement>('[data-sctoggle]')?.focus({ preventScroll: true });
+    },
     onEnd: () => { if (open === o) setPhase(o, 'ended', ''); },
-    // Rien de lisible dans la fenêtre (copie, lien ou son) : on ouvre le film quand même, au moment de la scène, dans le
-    // lecteur complet (toutes les sources, tous les formats de son).
     onFail: (msg) => {
       if (open !== o) return;
       o.preview?.stop();
       o.preview = null;
       setPhase(o, 'failed', msg);
-      launch(o.film.def.id, 'scene', detailEl.querySelector<HTMLElement>('[data-scplay="scene"]'));
     },
   });
+}
+
+/** Réplique à chercher dans une copie (original + traduction) et durée de la scène autour. */
+function sceneFindOf(f: SceneFilm): SceneFind {
+  return { imdb: f.def.imdb, lines: [f.def.q, f.def.fr ?? f.def.en ?? ''].filter(Boolean), ...sceneSpan(f.def) };
 }
 
 function setPhase(o: OpenScene, phase: InlinePhase, note: string): void {
@@ -426,13 +444,14 @@ function paintActions(): void {
   const o = open;
   const host = detailEl.querySelector('#sc-ov-acts');
   if (!o || !host) return;
-  const had = document.activeElement instanceof HTMLElement && host.contains(document.activeElement) ? focusSelector(document.activeElement) : '';
+  const act = document.activeElement instanceof HTMLElement && host.contains(document.activeElement) ? document.activeElement : null;
+  const had = act ? (act.dataset.scplay ? '[data-scplay="' + act.dataset.scplay + '"]' : focusSelector(act)) : '';
   // eslint-disable-next-line laststream/no-html-sink -- textes traduits, identifiants échappés par esc (actionsHTML)
   host.innerHTML = actionsHTML(o);
   const status = detailEl.querySelector('#sc-ov-status');
   if (status) status.textContent = statusText(o.at);
-  const target = typeof o.at === 'number' && (!had || had === '[data-scplay]') ? '[data-scplay="scene"]' : had;
-  if (target && detailEl.querySelector('#sc-ov')?.contains(document.activeElement ?? null) !== false) host.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
+  // Le focus reste où il était (jamais déplacé d'office sur « Voir en plein écran ») : Entrée ne lance rien par surprise.
+  if (had) host.querySelector<HTMLElement>(had)?.focus({ preventScroll: true });
 }
 
 function closeScene(restore = true): void {
@@ -468,27 +487,102 @@ function launch(id: string, mode: string, opener: HTMLElement | null): void {
   if (!film) return;
   const request = playRequestOf({ type: 'movie', tmdbId: film.tmdbId, title: film.title, imdbId: film.def.imdb });
   if (!request) return;
-  const pos = open && open.film === film ? open.preview?.position() ?? null : null;
-  void locateScene(film).catch(() => null).then((at) => {
+  const same = !!open && open.film === film;
+  const pos = same ? open?.preview?.position() ?? null : null;
+  // Moment retrouvé par la fenêtre dans sa copie (introuvable en ligne) : il sert d'estimation au lecteur complet.
+  const known = same && typeof open?.at === 'number' ? open.at : null;
+  void (known !== null ? Promise.resolve(known) : locateScene(film).catch(() => null)).then((at) => {
     const opts = playOpts(film, mode, at, pos);
-    if (!opts) { toast(t('Moment exact introuvable pour cette scène.')); return; }
+    if (!opts) return;
     markSceneSeen(film.def.id, now());
     closeScene(false);
     Promise.resolve(sceneDeps.play(request, opener, opts)).catch(() => toast(t('Impossible de lancer la lecture.')));
   });
 }
 
-/** Options du lecteur complet. `pos` : position de la lecture dans la fenêtre (le plein écran reprend là où elle en est). */
+/** Options du lecteur complet. `pos` : position de la lecture dans la fenêtre (le plein écran reprend là où elle en est).
+ * Moment inconnu : le film part du début et le lecteur cherche la réplique dans toute sa copie (player/sceneRefine.ts). */
 function playOpts(film: SceneFilm, mode: string, at: number | null, pos: number | null = null): Record<string, unknown> | null {
   if (mode === 'start') return { resume: 'ask' };
-  if (at === null) return null;
+  const lines = [film.def.q, film.def.fr ?? film.def.en ?? ''].filter(Boolean);
+  const stopLabel = t('Fin de la scène. Appuie sur Lecture pour continuer le film.');
+  if (at === null) return blindOpts(film, mode, pos);
   const w = sceneWindow(film.def, at);
   if (mode === 'here') return { resume: 'none', startAt: w.start };
   if (mode === 'continue') return { resume: 'none', startAt: Math.max(pos ?? w.stop, w.start) };
   const from = pos !== null && pos >= w.start && pos < w.stop - 2 ? pos : w.start;
   // `scene` : le lecteur recale la scène sur les sous-titres de la copie lue (moment estimé sur une autre copie).
-  const scene = pos === null ? { lines: [film.def.q, film.def.fr ?? film.def.en ?? ''].filter(Boolean), at, before: at - w.start, after: w.stop - at } : undefined;
-  return { resume: 'none', startAt: from, stopAt: w.stop, stopLabel: t('Fin de la scène. Appuie sur Lecture pour continuer le film.'), ...(scene ? { scene } : {}) };
+  const scene = pos === null ? { lines, at, before: at - w.start, after: w.stop - at } : undefined;
+  return { resume: 'none', startAt: from, stopAt: w.stop, stopLabel, ...(scene ? { scene } : {}) };
+}
+
+/** Moment inconnu : le film part du début (arrêt provisoire jamais atteint) et le lecteur cherche la réplique dans sa copie. */
+function blindOpts(film: SceneFilm, mode: string, pos: number | null): Record<string, unknown> {
+  if (mode === 'continue') return { resume: 'none', startAt: pos ?? 0 };
+  const here = mode === 'here';
+  const scene = { lines: sceneFindOf(film).lines, at: null, ...sceneSpan(film.def), ...(here ? { open: true } : {}) };
+  return { resume: 'none', startAt: 0, stopAt: SCENE_SEARCH_STOP, ...(here ? {} : { stopLabel: t('Fin de la scène. Appuie sur Lecture pour continuer le film.') }), scene };
+}
+
+// ---------- Aperçu sur une carte ----------
+
+/** Carte survolée (souris) ou choisie (clavier, télécommande) assez longtemps : la scène s'y lit, muette, comme un short. */
+const PEEK_DELAY_MS = 1500;
+let peek: { card: HTMLElement; timer: number; handle: PreviewHandle | null } | null = null;
+
+function armPeek(card: HTMLElement): void {
+  if (peek && peek.card === card) return;
+  stopPeek();
+  const film = filmsById.get(card.dataset.scopen ?? '');
+  if (!film || open || card.classList.contains('is-spoil') || reduceMotion()) return;
+  void locateScene(film).catch(() => null); // le moment se cherche déjà : l'aperçu, puis Entrée, partent plus vite
+  const my = token;
+  peek = { card, timer: window.setTimeout(() => { if (my === token) void startPeek(card, film); }, PEEK_DELAY_MS), handle: null };
+}
+
+async function startPeek(card: HTMLElement, film: SceneFilm): Promise<void> {
+  const at = await locateScene(film).catch(() => null);
+  const host = card.querySelector<HTMLElement>('.sc-thumb');
+  if (!peek || peek.card !== card || open || !host || !card.isConnected) return;
+  const w = typeof at === 'number' ? sceneWindow(film.def, at) : null;
+  peek.handle = sceneDeps.preview(host, {
+    request: { type: 'movie', id: String(film.tmdbId), name: film.title, key: keyOf(film), imdb: film.def.imdb },
+    start: w ? w.start : null,
+    stop: w ? w.stop : null,
+    ...(w ? {} : { find: sceneFindOf(film) }),
+    muted: true,
+    onPlaying: () => { if (peek && peek.card === card) card.classList.add('is-peek'); },
+    onEnd: () => { if (peek && peek.card === card) stopPeek(); },
+    onFail: () => { if (peek && peek.card === card) stopPeek(); },
+  });
+}
+
+function stopPeek(): void {
+  if (!peek) return;
+  clearTimeout(peek.timer);
+  peek.handle?.stop();
+  peek.card.classList.remove('is-peek');
+  peek = null;
+}
+
+const cardOf = (t: EventTarget | null): HTMLElement | null => (t instanceof Element ? t.closest<HTMLElement>('.sc-card[data-scopen]') : null);
+
+function onPointerOver(e: PointerEvent): void {
+  if (state.kind !== 'scenes' || e.pointerType !== 'mouse') return;
+  const card = cardOf(e.target);
+  if (card) armPeek(card);
+}
+
+function onPointerOut(e: PointerEvent): void {
+  const card = cardOf(e.target);
+  if (card && peek && peek.card === card && !card.contains(e.relatedTarget as Node | null)) stopPeek();
+}
+
+function onFocusIn(e: FocusEvent): void {
+  if (state.kind !== 'scenes') return;
+  const card = cardOf(e.target);
+  if (card) armPeek(card);
+  else if (peek && !(e.target instanceof Node && peek.card.contains(e.target))) stopPeek();
 }
 
 // ---------- Événements ----------
@@ -546,4 +640,7 @@ function onKey(e: KeyboardEvent): void {
 }
 
 detailEl.addEventListener('click', onClick);
+detailEl.addEventListener('pointerover', onPointerOver);
+detailEl.addEventListener('pointerout', onPointerOut);
+detailEl.addEventListener('focusin', onFocusIn);
 document.addEventListener('keydown', onKey, true);
