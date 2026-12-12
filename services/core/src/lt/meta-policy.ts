@@ -110,9 +110,9 @@ const MATURE_MOVIE = durations(30 * DAY, 90 * DAY, 7 * DAY);
  * fiche serveur, cache du client) pour que la fiche, le bandeau d'accueil et les aperçus affichent la même note :
  * sorti depuis moins de 30 jours (ou à venir) : 1 h ; jusqu'à 6 mois : 1 jour ; au-delà : 30 jours ; date inconnue : 1 jour.
  */
-export const RATINGS_FRESH_MS = HOUR;
-export const RATINGS_RECENT_MS = DAY;
-export const RATINGS_SETTLED_MS = 30 * DAY;
+const RATINGS_FRESH_MS = HOUR;
+const RATINGS_RECENT_MS = DAY;
+const RATINGS_SETTLED_MS = 30 * DAY;
 export function ratingsTtlFor(released: string | null | undefined, now: number): number {
   const time = typeof released === 'string' ? Date.parse(released) : NaN;
   if (!Number.isFinite(time)) return RATINGS_RECENT_MS;
