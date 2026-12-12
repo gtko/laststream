@@ -134,7 +134,7 @@ img.m-img.m-loaded { opacity: 1; }
 [data-device="tv"] .card:focus-visible { transform: scale(1.08); }
 /* Rangées qui défilent : de la place tout autour pour la carte agrandie et son anneau (sinon la rangée les rogne à gauche,
    à droite et en bas). La rangée déborde dans la marge de la page, le contenu reste aligné. */
-[data-device="tv"] :is(.row, .wk-track, .ch-row), [data-device="tv"] :is(#emissions, #ce-soir) .row {
+[data-device="tv"] :is(.row, .wk-track, .ch-row, .tvh-zap), [data-device="tv"] :is(#emissions, #ce-soir) .row {
   margin-inline-start: calc(-1 * var(--gutter)); padding-inline-start: var(--gutter); scroll-padding-inline: var(--gutter);
   margin-block: -16px; padding-block: 20px 28px; /* même place qu’avant dans la page (4 px en haut, 12 px en bas) */
   scroll-snap-type: none; /* le glissement doux de remote/glide.ts place lui-même la carte au centre */
@@ -146,6 +146,10 @@ img.m-img.m-loaded { opacity: 1; }
 [data-device="tv"] :is(.pill, .btn) { transition: transform 160ms var(--m-ease), background-color 0.15s, color 0.15s; }
 [data-device="tv"] :is(.pill, .btn):focus-visible { transform: scale(1.08); outline-color: var(--accent); z-index: 1; }
 [data-device="tv"] .pills { padding: 8px; margin-inline-start: -8px; margin-block: -4px; }
+/* Grands boutons (Lecture, Télécharger…) : agrandissement plus discret (un bouton large grossit de plus de pixels) et
+   un vrai espace entre eux, pour que l'anneau du bouton choisi ne touche jamais son voisin. */
+[data-device="tv"] .btn:focus-visible { transform: scale(1.05); }
+[data-device="tv"] :is(.f-actions, .hero-actions, .sv-hero-actions, .tvh-actions) { gap: 20px; }
 [data-device="tv"] .card:focus-visible .card-media { outline-offset: 0; box-shadow: 0 18px 40px rgba(var(--shade-rgb), 0.55); }
 /* Commandes pensées pour la souris, sautées par la télécommande (REMOTE_SKIP de remote/spatial.ts) : masquées sur TV. */
 [data-device="tv"] :is(.t-more, .t-remove, .hero-arrow, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell) { display: none; }
@@ -154,6 +158,15 @@ img.m-img.m-loaded { opacity: 1; }
    YouTube ») : sans objet sur une TV, masqués ; un lien dans une phrase reste du texte, jamais atteint (REMOTE_SKIP). */
 [data-device="tv"] .ep > :is(.ep-upto, .ep-seen, .ep-reveal, .dl-ep:not(.is-running, .is-paused)),
 [data-device="tv"] :is(.pp-link, .lp-btn[target="_blank"], .cpromo-go) { display: none; }
+/* Fiche en TV : « Plus » ne fait que descendre aux Infos (où est le résumé complet) : la télécommande y descend d'elle-même.
+   Note pas encore possible (titre pas vu) : la ligne grisée n'apporte rien de loin. Note possible : un seul curseur
+   (← → choisit, OK valide), qui grossit au focus comme les boutons. */
+[data-device="tv"] .f-syn [data-more], [data-device="tv"] .f-rate:has(.stars.is-locked) { display: none; }
+[data-device="tv"] .f-ov { -webkit-line-clamp: 4; }
+[data-device="tv"] .stars[role="slider"] { padding: 6px 10px; border-radius: 999px; transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 160ms; }
+[data-device="tv"] .stars[role="slider"]:focus-visible { transform: scale(1.08); background: rgba(var(--ink-rgb), 0.12); outline: var(--focus-ring-key); outline-color: var(--accent); outline-offset: 2px; }
+[data-device="tv"] .stars[role="slider"] .star { width: 36px; height: 36px; }
+[data-device="tv"] .stars[role="slider"] .star svg { width: 36px; height: 36px; }
 /* Les autres (« Disponible sur », sources citées) restent des informations : plus cliquables, ni atteintes. */
 [data-device="tv"] a[target="_blank"] { pointer-events: none; }
 /* Fil d'Ariane au-dessus d'un titre de page (« Services de streaming ») : simple étiquette en TV, Retour fait le même chemin. */
@@ -182,3 +195,21 @@ img.m-img.m-loaded { opacity: 1; }
 @keyframes m-vt-rise { from { opacity: 0; translate: 0 14px; } }
 @keyframes m-vt-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* Onglets des espaces TV et Streaming (style commun dans shows.css) : en TV, alignés à gauche sur le contenu, plus grands,
+   le focus qui grossit. */
+[data-device="tv"] .hub-tabs { left: var(--gutter); transform: none; gap: 8px; padding: 6px 4px; overflow: visible; }
+[data-device="tv"] .hub-tab { padding: 8px 14px; font-size: 22px; transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), color 160ms; }
+[data-device="tv"] .hub-tab:focus-visible { color: var(--text); transform: scale(1.08); outline-color: var(--accent); }
+/* Titres de page focalisés par la vue (tabindex=-1, pour les lecteurs d'écran) : jamais d'anneau ni de trait en TV. */
+[data-device="tv"] :is(h1, h2, h3, [role="heading"])[tabindex="-1"]:focus { outline: none; box-shadow: none; }
+/* En-tête des épisodes en TV : seulement les saisons (Télécharger la saison, Marquer la saison, « … » passent dans le
+   menu d'un épisode, OK maintenu) ; sur l'épisode choisi, un rappel discret du geste. */
+[data-device="tv"] .f-eps-head :is(.dl-season-wrap, [data-season-watch], .ep-menu-wrap) { display: none; }
+[data-device="tv"] .ep:has(> .ep-main:focus-visible)::after {
+  content: attr(data-hold); position: absolute; right: 10px; top: 10px; z-index: 2; padding: 4px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--text); background: rgba(var(--shade-rgb), 0.72); pointer-events: none;
+}
+/* Élément choisi d'une rangée (carte agrandie, scène du jour), à la télécommande, au clavier ou survolé à la souris :
+   toujours au-dessus de ses voisines, qui ne le recouvrent plus (la carte suivante passait devant l'anneau). */
+:is(.row, .ch-row, .tvh-zap, .wk-track) > :is(:hover, :focus-visible, :has(:focus-visible)) { position: relative; z-index: 3; }
