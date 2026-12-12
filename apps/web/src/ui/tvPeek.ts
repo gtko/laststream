@@ -37,6 +37,9 @@ const CLIP_START = 20;
 const clipSrc = (k: string) => ambientSrc(k, false) + '&start=' + CLIP_START + '&end=50';
 /** Son de la bande-annonce de l'aperçu : choix gardé d'un aperçu à l'autre (comme Netflix), coupé par défaut. */
 const SOUND_KEY = 'laststream.peek.sound';
+/** Grille : écart entre le bas de l'aperçu et la ligne de la vignette ; tolérance pour dire « même ligne ». */
+const GRID_GAP = 16;
+const LINE_SLACK = 8;
 /** Touches qui coupent / remettent le son en mode TV : Lecture / Pause de la télécommande, Espace ou M au clavier. */
 const SOUND_KEYS = new Set(['MediaPlayPause', 'MediaPlay', 'MediaPause', ' ', 'm', 'M']);
 /** Fondu enchaîné de l'image d'un titre à l'autre. */
@@ -89,15 +92,26 @@ export function stageHeight(rowTop: number, scrollDelta: number): number {
   return Math.max(0, Math.round(rowTop - scrollDelta));
 }
 
-/** Rangée (section avec son titre) d'une vignette, hors fenêtres et lecteur. */
+/**
+ * Bande de l'aperçu pour une vignette : sa rangée (section avec son titre) ou, sur une grille (Ma liste, collections,
+ * genres…), la vignette elle-même : la scène prend alors tout ce qui est au-dessus de sa ligne. Rien dans les fenêtres,
+ * le lecteur, le menu et la recherche TV (le clavier à l'écran resterait caché).
+ */
 function rowOfTile(tile: HTMLElement): HTMLElement | null {
-  if (tile.closest('#modal, #player, .ctxmenu, #tv-rail')) return null;
-  return tile.closest<HTMLElement>('.row-section');
+  if (tile.closest('#modal, #player, .ctxmenu, #tv-rail, .tvs')) return null;
+  return tile.closest<HTMLElement>('.row-section') ?? tile;
 }
 
-/** Vrai si `tile` est dans la rangée de l'aperçu ouvert (gauche / droite : il suit ; ailleurs : il s'efface). */
+/** Ce qui reste en place sous l'aperçu (marqué tp-row) : la rangée, ou la grille de la vignette. */
+function lineOf(tile: HTMLElement): HTMLElement | null {
+  const band = rowOfTile(tile);
+  return band === tile ? tile.parentElement : band;
+}
+
+/** Vrai si `tile` est dans la rangée (ou la ligne de grille) de l'aperçu ouvert : gauche / droite, il suit ; sinon il s'efface. */
 export function followsRow(tile: HTMLElement): boolean {
-  return !!pk.tile && !!rowOfTile(tile) && rowOfTile(tile) === rowOfTile(pk.tile);
+  if (!pk.tile || !rowOfTile(tile) || lineOf(tile) !== lineOf(pk.tile)) return false;
+  return rowOfTile(tile) !== tile || Math.abs(tile.getBoundingClientRect().top - pk.tile.getBoundingClientRect().top) < LINE_SLACK;
 }
 
 /** Titre de la rangée, sans le lien « Voir tout » qui l'accompagne. */
@@ -138,7 +152,7 @@ export function closePeek(): void {
   stopMedia();
   const el = pk.el;
   pk.el = null;
-  pk.tile?.closest('.row-section')?.classList.remove('tp-row');
+  if (pk.tile) lineOf(pk.tile)?.classList.remove('tp-row');
   pk.tile = null;
   pk.key = '';
   document.documentElement.classList.remove('tv-peek-on');
@@ -228,7 +242,9 @@ function alignRow(tile: HTMLElement, row: HTMLElement): number {
   const r = tile.getBoundingClientRect();
   const top = bottomScroll({ scroll: p.scrollTop, bottom: r.bottom, view: innerHeight, max: p.scrollHeight - innerHeight });
   if (Math.abs(top - p.scrollTop) > 1) glideTo(p, 'top', top);
-  return stageHeight(row.getBoundingClientRect().top, top - p.scrollTop);
+  // Grille : la vignette est sa propre bande, la scène s'arrête juste au-dessus de sa ligne.
+  const bandTop = row === tile ? r.top - GRID_GAP : row.getBoundingClientRect().top;
+  return stageHeight(bandTop, top - p.scrollTop);
 }
 
 /** Titre suivant : l'image précédente reste dessous le temps que la nouvelle apparaisse (pas de trou noir). */
@@ -256,7 +272,7 @@ function peekTarget(tile: HTMLElement, key: string, mouse: boolean): { row: HTML
 
 /** Rangée de l'aperçu marquée tp-row : remote/spatial.ts ne fait plus défiler la page pour centrer ses vignettes. */
 function markRow(row: HTMLElement): void {
-  const was = pk.tile ? rowOfTile(pk.tile) : null;
+  const was = pk.tile ? lineOf(pk.tile) : null;
   if (was && was !== row) was.classList.remove('tp-row');
   row.classList.add('tp-row');
 }
@@ -296,7 +312,8 @@ export function showPeek(tile: HTMLElement, mouse = false): boolean {
   el.innerHTML = peekHTML(it, rowLabel(row)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
   if (prev) crossfade(el, prev);
   if (mouse) el.querySelector('.tp-info')?.insertAdjacentHTML('beforeend', peekActions(key)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
-  markRow(row);
+  const line = lineOf(tile);
+  if (line) markRow(line);
   pk.tile = tile;
   pk.key = key;
   const box = el;
