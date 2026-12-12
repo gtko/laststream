@@ -2954,7 +2954,7 @@
  ],
  "Ce soir ?": [
   "src/ui/featureCatalog.ts",
-  "src/ui/pick.ts",
+  "src/ui/pickTonight.ts",
   "src/ui/topnav.ts",
   "src/ui/tvRail.ts"
  ],
@@ -6622,6 +6622,9 @@
  "Fiable": [
   "src/ui/tv.js"
  ],
+ "Fiche": [
+  "src/ui/pickTonight.ts"
+ ],
  "Fiche Plex sans identifiant IMDb, TMDB ni TVDB (agent local ou fiche supprimée)": [
   "src/data/migration/plex.ts"
  ],
@@ -6798,9 +6801,6 @@
  "Films et épisodes vus": [
   "src/ui/syncTrakt.ts"
  ],
- "Films ou séries": [
-  "src/ui/pick.ts"
- ],
  "Films populaires": [
   "src/data/featured.ts",
   "src/data/rows.ts"
@@ -6955,7 +6955,8 @@
   "src/ui/tvControls.ts"
  ],
  "Format": [
-  "src/player/clipView.ts"
+  "src/player/clipView.ts",
+  "src/ui/pick.ts"
  ],
  "Format incertain : transcodage par le serveur.": [
   "src/player/engine.ts"
@@ -9444,9 +9445,6 @@
  ],
  "Les scènes mythiques du jour, à revoir en un clic.": [
   "src/ui/featureCatalog.ts"
- ],
- "Les scènes que tout le monde connaît": [
-  "src/ui/scenes.ts"
  ],
  "Les services de streaming n’ont pas pu être chargés.": [
   "src/ui/services.ts"
@@ -12187,9 +12185,6 @@
  ],
  "Personnes": [
   "src/data/calendar.ts"
- ],
- "Peu importe": [
-  "src/ui/pick.ts"
  ],
  "Peur, suspense, cœur qui bat": [
   "src/data/pick.ts"
@@ -15034,6 +15029,9 @@
  "Selon la connexion": [
   "src/ui/tvControls.ts"
  ],
+ "Selon l’heure": [
+  "src/ui/pick.ts"
+ ],
  "Selon mes réglages audio": [
   "src/ui/settings-downloads.ts"
  ],
@@ -16567,6 +16565,9 @@
  "Timeouts": [
   "src/ui/admin/platform.ts"
  ],
+ "Tirages suivants": [
+  "src/ui/pickTonight.ts"
+ ],
  "Tirer": [
   "src/ui/socialProfile.js"
  ],
@@ -17763,7 +17764,6 @@
   "src/ui/settings-media.js"
  ],
  "Un peu de tout": [
-  "src/ui/pick.ts",
   "src/ui/pickSwipe.js"
  ],
  "Un peu de tout, beaucoup de bons moments.": [
@@ -17854,9 +17854,6 @@
  "Une grande soirée": [
   "src/data/pick.ts"
  ],
- "Une humeur, et on te propose un titre tout de suite. Pas convaincu ? « Un autre ».": [
-  "src/ui/pick.ts"
- ],
  "Une image plus nette pour les dessins animés et les vieux films.": [
   "src/ui/featureCatalog.ts"
  ],
@@ -17868,6 +17865,9 @@
  ],
  "Une note à ce moment… ({NOTE_MAX})": [
   "src/player/notesView.ts"
+ ],
+ "Une nouvelle version de Laststream est disponible.": [
+  "src/ui/update-banner.ts"
  ],
  "Une nouvelle version est disponible": [
   "src/ui/update-banner.ts"
@@ -17898,9 +17898,6 @@
  ],
  "Une réplique, une minute, et l’envie de voir le film.": [
   "src/ui/homeScenes.ts"
- ],
- "Une réplique, une minute, et l’envie de voir le film. Chaque scène se lit depuis tes sources, puis le film continue si tu veux.": [
-  "src/ui/scenes.ts"
  ],
  "Une seule piste audio dans ce flux.": [
   "src/player/sessionActions.ts"

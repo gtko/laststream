@@ -1,6 +1,7 @@
 /* Création de l'interface du lecteur (une seule fois), mini-lecteur, coque Windows et branchement des événements du moteur. */
 import { HtmlEngine, type NativeEngine } from './engines';
-import { onNativeWhoCast, onNativeWhoFrame, onNativeWhoPerson, whoOnState } from './sessionWho';
+import { onNativeWhoCast, onNativeWhoFrame, onNativeWhoPerson, whoAutoEnabled, whoOnState } from './sessionWho';
+import { isTvDevice } from '../ui/device';
 import { MINI_ON_EXIT_KEY, exitMode, minimizeExits, miniOnExitEnabled } from './mini';
 import { connectShell, setShellFullscreen, startShellDrag } from './shell';
 import { androidDevice, connectAndroidMpv, setAndroidDevice } from './androidMpv';
@@ -97,6 +98,8 @@ export function ensureUI() {
     },
   });
   S.html = new HtmlEngine(S.ui.video);
+  // TV LG / navigateur de TV : l'analyse à la pause doit pouvoir lire l'image d'un flux d'une autre origine (CORS d'abord).
+  S.html.pixelsWanted = () => isTvDevice() && whoAutoEnabled();
   bindEngine(S.html);
   bindShell();
   const v = Number(storeGet('laststream.player.volume'));

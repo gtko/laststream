@@ -11,11 +11,11 @@ export type Dir = 'up' | 'down' | 'left' | 'right';
 const FOCUSABLE = 'button:not([disabled]), a[href], details > summary, input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 /**
  * Commandes pensées pour la souris, sautées à la télécommande : options des cartes, flèches et points du bandeau,
- * flèches de défilement des rangées, liens « Tout voir » des titres de rangée (repris par le menu ; pas les onglets des hubs ni « Voir les N »), menu ••• des rangées, croix de la carte des badges, traits de progression du carrousel des Scènes cultes, « Détail » des notes de la fiche (inutile de loin) ; et le bandeau lui-même (on va
+ * flèches de défilement des rangées, liens « Tout voir » des titres de rangée (repris par le menu ; pas les onglets des hubs ni « Voir les N »), menu ••• des rangées, croix de la carte des badges, traits et flèches du carrousel des Scènes cultes (les vignettes numérotées restent), « Détail » des notes de la fiche (inutile de loin) ; et le bandeau lui-même (on va
  * directement à ses boutons). Elles restent cliquables.
  */
 import { glideTo } from './glide';
-export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a, .sc-seg, .stars[role="slider"] .half, .auth-brand a';
+export const REMOTE_SKIP = '[data-hero], .t-more, .t-remove, .hero-arrow, .hero-dot, .row-arrow, .row-link:not(.ct-more):not([data-hubtab]), .hb-more, .feat-home-x, .score-sum .ss-more, .soon-item .soon-bell, .up-bell, .ep > :is(.ep-upto, .ep-seen, .dl-ep, .ep-reveal), .pp-link, a[target="_blank"], .svc-eyebrow a, .sc-seg, .stars[role="slider"] .half, .auth-brand a, .sc-ctl .sc-arrow';
 
 export interface Box { left: number; top: number; width: number; height: number }
 

@@ -30,7 +30,7 @@ val lsKeystore = findProperty("lsKeystore") as String?
 // Version Google Play (-PlsStore=play, job android-play de la release) : AAB signé avec la clé d'importation Play
 // (-PlsUploadKeystore, mots de passe et alias en -PlsUploadStorePassword / -PlsUploadKeyAlias / -PlsUploadKeyPassword ; Google
 // re-signe avec la clé de l'app), sans mise à jour intégrée (src/play/AndroidManifest.xml retire REQUEST_INSTALL_PACKAGES,
-// AppUpdatePlugin n'est pas branché) ; la WebView s'annonce « LaststreamStore/play » (interface sans achat ni mise à jour).
+// AppUpdatePlugin n'est pas branché, PlayUpdatePlugin propose la mise à jour du Play Store) ; la WebView s'annonce « LaststreamStore/play » (interface sans achat ni mise à jour).
 val lsStore = (findProperty("lsStore") as String?)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: "direct"
 val lsPlay = lsStore == "play"
 val lsUploadKeystore = findProperty("lsUploadKeystore") as String?
@@ -171,6 +171,8 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging:26.0.2")
     // Lecteur unifié (LAST-1755) : libmpv sous la page web, comme sur PC (GPL-3.0+, compatible avec l'AGPL du dépôt).
     implementation("dev.jdtech.mpv:libmpv:$mpvVersion")
+    // Version Google Play : « Mise à jour disponible » par l'API officielle du Play Store (update/PlayUpdatePlugin.kt).
+    implementation("com.google.android.play:app-update:2.1.0")
     mpvCxx("dev.jdtech.mpv:libmpv:$mpvVersion@aar")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

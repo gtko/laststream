@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.0.234 – 2026-12-12
+
+- Android : la version Google Play reçoit et propose de nouveau les mises à jour (#330) — @gtko
+
+## v1.0.233 – 2026-12-12
+
+- Ce soir ? en affiche plein écran, Scènes cultes avec vignettes numérotées (#323) — @gtko
+
+## v1.0.232 – 2026-12-12
+
+- « Qui est à l'écran ? » marche en mode TV, piloté à la télécommande (#328) — @gtko
+- Mode TV : aperçu façon Netflix quand le focus reste sur une vignette (#324) — @gtko
+- Recherche en mode TV : clavier à l'écran, résultats à côté (#321) — @gtko
+
 ## v1.0.231 – 2026-12-12
 
 - Menu en rail sur bureau + page Ensemble en rangées (concept A) (#326) — @gtko

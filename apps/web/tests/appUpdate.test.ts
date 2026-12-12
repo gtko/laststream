@@ -131,4 +131,29 @@ describe('version Google Play', () => {
       ua.mockRestore();
     }
   });
+
+  it('hors app Play (navigateur, APK du site), pas de contrôle par le Play Store', async () => {
+    const { playUpdateSupported, checkPlayUpdate } = await import('../src/data/appUpdate');
+    expect(playUpdateSupported()).toBe(false);
+    await expect(checkPlayUpdate({ force: true })).resolves.toBeNull();
+  });
+
+  it('bandeau Play : « Mettre à jour » ouvre le Play Store, « × » écarte la version', async () => {
+    document.body.innerHTML = '';
+    const { showPlayUpdateBanner } = await import('../src/ui/update-banner');
+    const { dismissedCode } = await import('../src/data/appUpdate');
+    const start = vi.fn(async () => true);
+    const root = showPlayUpdateBanner(2026121301, { start });
+    expect(root.textContent).toContain('Une nouvelle version de Laststream est disponible.');
+    (root.querySelector('.upd-go') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.upd-banner')).toBeNull();
+    const again = showPlayUpdateBanner(2026121302, { start: async () => false });
+    (again.querySelector('.upd-go') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(document.querySelector('.upd-banner')).not.toBeNull(); // refusé : le bandeau reste
+    (again.querySelector('.upd-x') as HTMLButtonElement).click();
+    expect(dismissedCode()).toBe(2026121302);
+  });
 });
