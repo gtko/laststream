@@ -3,7 +3,7 @@
  * rotation quotidienne des rangées d'accueil et de l'ordre « En vedette » (les visuels sont versionnés tous les 14 jours).
  * Collections inspirées de Focale (MIT, © 2026 Shika34, voir LICENSE-FOCALE.txt) et Kaptain.
  */
-import type { Folder, Source } from './engine';
+import { ACTING, type Folder, type Source } from './engine';
 import focaleUrl from './focale.json?url';
 import { t as tr } from '../../i18n';
 import { swap } from '../arrays';
@@ -28,6 +28,7 @@ export const SERVICES_CATEGORY = 'collection-ERFS5GWK';
 const SPOTLIGHT_CATEGORY = 'collection-SPOTLIGHTS';
 const DISCOVER_CATEGORY = 'collection-UGED6TEZ';
 export const DIRECTORS_CATEGORY = 'collection-13LJW3A6';
+export const ACTORS_CATEGORY = 'collection-1IPJJWUO';
 /** Rangées d'accueil : catégories qui tournent (hors services, vedette et découvrir, déjà montrés ailleurs). */
 const ROTATING_EXCLUDED = new Set([SERVICES_CATEGORY, SPOTLIGHT_CATEGORY, DISCOVER_CATEGORY]);
 
@@ -45,7 +46,7 @@ const KICKERS: Record<string, string> = {
   'collection-3UOL2OFV': tr('Ambiance'),
   'collection-BASEDON1': tr('Adapté de'),
   'collection-8EYK6R4X': tr('Saga'),
-  'collection-1IPJJWUO': tr('Filmographie'),
+  [ACTORS_CATEGORY]: tr('Filmographie'),
   [DIRECTORS_CATEGORY]: tr('Cinéaste'),
   'collection-Y2HQBZ5I': tr('Décennie'),
   'collection-b530d60c': tr('Anime'),
@@ -107,11 +108,12 @@ const PERSON_QUERY: Record<string, string> = {
 };
 
 /**
- * Sources d'un dossier de cinéaste : sa filmographie complète de réalisateur (TMDB, dans la langue du profil) en tête.
- * Les listes du catalogue d'origine, incomplètes et figées en anglais, ne servent plus que de secours.
+ * Sources d'un dossier de cinéaste ou d'acteur : sa filmographie complète (TMDB, dans la langue du profil) en tête,
+ * comme réalisateur (« Director ») ou comme acteur (ACTING). Les listes du catalogue d'origine, incomplètes et figées en
+ * anglais, ne servent plus que de secours.
  */
-export function directorSources(title: string, sources: Source[]): Source[] {
-  const person: Source = { kind: 'PERSON', media: 'movie', name: tr('Filmographie'), query: PERSON_QUERY[title] ?? title, job: 'Director' };
+export function personSources(title: string, sources: Source[], job: string = 'Director'): Source[] {
+  const person: Source = { kind: 'PERSON', media: 'movie', name: tr('Filmographie'), query: PERSON_QUERY[title] ?? title, job };
   return [person, ...sources.map((s) => ({ ...s, fallback: true }))];
 }
 
@@ -129,7 +131,8 @@ export function buildCatalog(raw: unknown): Catalog {
       if (!isObj(f) || !str(f.id) || !str(f.title)) continue;
       let sources = (Array.isArray(f.sources) ? f.sources : []).map(cleanSource).filter((s): s is Source => !!s);
       if (cat.id === SERVICES_CATEGORY) sources = [...freshServiceSources(sources), ...sources];
-      if (cat.id === DIRECTORS_CATEGORY && sources.length) sources = directorSources(f.title as string, sources);
+      if (cat.id === DIRECTORS_CATEGORY && sources.length) sources = personSources(f.title as string, sources);
+      if (cat.id === ACTORS_CATEGORY && sources.length) sources = personSources(f.title as string, sources, ACTING);
       const folder: Folder = { id: f.id as string, title: f.title as string, sources };
       for (const k of ['cover', 'gif', 'logo', 'hero'] as const) { const u = httpUrl(f[k]); if (u) folder[k] = u; }
       if (BRAND_CATEGORIES.has(cat.id)) folder.brand = true;
