@@ -67,18 +67,21 @@ La version Google Play est le même code que l'APK du site, construit avec `-Pls
 `release.yml`, vérifié à chaque PR par `tauri-ci.yml`). Différences imposées par les règles de Google :
 
 - pas de mise à jour intégrée : `src/play/AndroidManifest.xml` retire `REQUEST_INSTALL_PACKAGES` et `AppUpdatePlugin` n'est
-  pas branché (les mises à jour passent par le Play Store) ;
+  pas branché. Les mises à jour passent par le Play Store : `PlayUpdatePlugin` (API « In-App Updates » de Google) les
+  propose dans l'app, avec le bandeau « Une nouvelle version de Laststream est disponible » (`apps/web/src/ui/update-banner.ts`) ;
 - pas d'achat hors facturation Google : la WebView ajoute `LaststreamStore/play` à son agent utilisateur, et l'interface
   (`apps/web/src/data/distribution.ts`, `isStoreBuild`) masque alors prix, paiement Stripe, gestion de l'abonnement, encart
-  « Laststream en ligne », bannière de mise à jour et import d'addons ;
+  « Laststream en ligne », bannière de mise à jour de l’APK et import d’addons ;
 - signature : AAB signé avec une **clé d'importation** dédiée (l'APK du site est signé avec un certificat « Android Debug »,
   refusé par Google). Google re-signe avec la clé de l'app (signature d'application Play) : la version Play et l'APK du
   site ne se mettent pas à jour l'une par-dessus l'autre (désinstaller pour changer).
 
 Secrets du dépôt : `PLAY_UPLOAD_KEYSTORE_B64` (keystore en base64), `PLAY_UPLOAD_STORE_PASSWORD`, `PLAY_UPLOAD_KEY_ALIAS`,
-`PLAY_UPLOAD_KEY_PASSWORD` ; facultatif `PLAY_SERVICE_ACCOUNT_JSON` (compte de service avec accès à l'app dans la Play
-Console) pour envoyer chaque AAB en brouillon sur la piste de test interne. Sans ces secrets, la release se fait sans AAB
-(avertissement). Sinon l'AAB est dans l'artefact `android-play-aab` du workflow (30 jours).
+`PLAY_UPLOAD_KEY_PASSWORD` ; et `PLAY_SERVICE_ACCOUNT_JSON` (clé JSON d'un compte de service Google Cloud, invité dans la
+Play Console avec le droit de publier en production) pour envoyer chaque AAB à Google Play. Piste : variable du dépôt
+`PLAY_TRACK` (`production` par défaut, ou `internal`, `alpha`…). Sans ce secret, l'AAB reste dans l'artefact
+`android-play-aab` du workflow (30 jours) et la version Play n'est plus mise à jour (avertissement dans la release). Sans
+les secrets `PLAY_UPLOAD_*`, la release se fait sans AAB (avertissement).
 
 Cible : API 36 (Android 16), retour prédictif désactivé (`enableOnBackInvokedCallback="false"`) pour garder `KEYCODE_BACK`
 dans le lecteur natif et à la télécommande.

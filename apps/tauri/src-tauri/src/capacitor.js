@@ -25,6 +25,7 @@
     LaststreamDownloads: ['start', 'cancel', 'size', 'truncate', 'write', 'finalize', 'remove', 'usage', 'localPath',
       'requestNotifications', 'checkPermissions', 'requestPermissions'],
     LaststreamUpdate: ['getVersion', 'canInstall', 'install'],
+    LaststreamPlayUpdate: ['check', 'start'],
     LaststreamDisplay: ['getOutput'],
     LaststreamPush: ['register', 'token', 'checkPermissions', 'requestPermissions'],
     LaststreamMpv: ['isAvailable', 'connect', 'send', 'getDevice', 'setDevice'],

@@ -23,6 +23,7 @@ import com.laststream.app.mpv.MpvHost
 import com.laststream.app.player.LaststreamPlayerPlugin
 import com.laststream.app.push.PushPlugin
 import com.laststream.app.update.AppUpdatePlugin
+import com.laststream.app.update.PlayUpdatePlugin
 import app.tauri.plugin.JSObject as TauriObject
 
 @InvokeArg
@@ -50,8 +51,8 @@ class CapacitorBridgePlugin(private val activity: Activity) : Plugin(activity) {
         bridge.register(LaststreamPlayerPlugin())
         // Lecteur unifié (LAST-1755) : mpv sous la page, piloté comme la coque PC.
         bridge.register(LaststreamMpvPlugin())
-        // Version Google Play : mises à jour par le Play Store seulement (règles de Google).
-        if (!isPlayStore) bridge.register(AppUpdatePlugin())
+        // Version Google Play : mises à jour par le Play Store seulement (règles de Google), proposées par son API officielle.
+        if (isPlayStore) bridge.register(PlayUpdatePlugin()) else bridge.register(AppUpdatePlugin())
         bridge.register(DownloadsPlugin())
         bridge.register(DisplayPlugin())
         bridge.register(PushPlugin())
