@@ -14483,6 +14483,7 @@
   "src/player/panels.ts",
   "src/ui/admin/system.ts",
   "src/ui/home.ts",
+  "src/ui/offlineHome.ts",
   "src/ui/settings-ui.ts",
   "src/ui/settings.ts",
   "src/ui/topnav.ts",

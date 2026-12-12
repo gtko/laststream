@@ -56,6 +56,7 @@ describe('accueil hors connexion (DOM)', () => {
     expect(app.querySelector('.off-banner strong')?.textContent).toBe('Le catalogue ne répond pas');
     expect(app.querySelector('a[href="#/downloads"]')).not.toBeNull();
     expect(app.querySelector('[data-retry]')).not.toBeNull();
+    expect(app.querySelector('[data-settings]')?.textContent).toBe('Réglages');
     m.stopOfflineHome();
   });
 });

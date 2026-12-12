@@ -8,10 +8,12 @@
 .off-banner > svg { flex: none; color: var(--accent); }
 .off-banner > div { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .off-banner strong { color: var(--text); font-family: var(--ff-title); font-size: 18px; }
+.off-acts { display: flex; gap: 10px; flex: none; }
 .off-empty { margin: 0; }
 [data-device="tv"] .off-banner { font-size: 20px; }
 [data-device="tv"] .off-banner strong { font-size: 24px; }
 @media (max-width: 767px) {
   .off-banner { margin-top: 72px; flex-wrap: wrap; }
-  .off-banner .btn { width: 100%; }
+  .off-acts { width: 100%; }
+  .off-acts .btn { flex: 1; }
 }
