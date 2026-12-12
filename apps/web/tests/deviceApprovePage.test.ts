@@ -24,7 +24,7 @@ beforeAll(async () => {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })));
   window.scrollTo = () => undefined;
-  router = (await import('../src/ui/router.js')) as never;
+  router = (await import('../src/ui/router')) as never;
   ({ auth } = (await import('../src/data/auth')) as never);
 });
 

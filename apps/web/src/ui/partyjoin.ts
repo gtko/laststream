@@ -14,7 +14,7 @@ import { GuestRelaySession, type GuestRelayView } from '../relay/session';
 import type { GuestPlayer } from '../relay/player/player';
 import type { PlayerCallbacks } from '../relay/player/types';
 import { avatarAttrs } from './avatar-art';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { createGuestChat } from './guestchat';
 import { createGuestControls } from './guestplayer';
 import { createGuestSubs } from './guestsubs';

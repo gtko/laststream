@@ -12,7 +12,7 @@ import { userStore } from '../data/userStore';
 import { playBest } from '../player/sessionLoader';
 import { register, toItem } from './catalog';
 import { IMG } from './constants';
-import { detailEl as detailNode, toast } from './dom.js';
+import { detailEl as detailNode, toast } from './dom';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { ICON } from './icons';

@@ -4,7 +4,7 @@
 import { auth, isKidProfile, isServerMode } from '../data/auth';
 import { disablePush, enablePush, type PushFailure, pushAvailable, pushBlocked, pushStateHere, sendTestPush } from '../data/push';
 import { t as tr } from '../i18n';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { card, rowHTML, switchRow } from './settings-ui.js';
 
 const slot = (): Element | null => detailEl?.querySelector('[data-push-slot]') ?? null;

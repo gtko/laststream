@@ -6,7 +6,7 @@ import {
 } from '../data/calendar';
 import { userStore } from '../data/userStore';
 import { todayStr } from './dates';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { getRemind, teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { ICON } from './icons';

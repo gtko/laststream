@@ -5,7 +5,7 @@ import { keyPlaceholder, servicesHTML, servicesPatch, testable, testNoteHTML, te
 import { UserApiError } from '../src/data/userApi';
 import type { ServiceKeys } from '../src/data/adminApi';
 
-vi.mock('../src/ui/dom.js', () => ({ toast: vi.fn() }));
+vi.mock('../src/ui/dom', () => ({ toast: vi.fn() }));
 
 const ready = <T>(value: T) => ({ status: 'ready', error: '', value });
 

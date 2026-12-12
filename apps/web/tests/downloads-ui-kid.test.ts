@@ -16,7 +16,7 @@ beforeAll(() => {
 
 describe('profil enfant', () => {
   it('#/downloads n’est pas une route', async () => {
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     location.hash = '#/downloads';
     expect(parseRoute()).toBeNull();
     location.hash = '';

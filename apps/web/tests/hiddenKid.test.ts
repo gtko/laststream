@@ -15,7 +15,7 @@ beforeAll(() => {
 
 describe('profil enfant', () => {
   it('#/hidden n’est pas une route', async () => {
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     location.hash = '#/hidden';
     expect(parseRoute()).toBeNull();
   });

@@ -1,6 +1,6 @@
 /* Port du prototype (voir tools/port-prototype.mjs). */
 import { getDetail } from './catalog';
-import { modal, modalBody, modalBox, modalClose, toast } from './dom.js';
+import { modal, modalBody, modalBox, modalClose, toast } from './dom';
 import { heroVideoSync } from './heroVideo';
 import { closeHover } from './hover';
 import { noCaptions, stopPreview, ytSrc } from './preview';

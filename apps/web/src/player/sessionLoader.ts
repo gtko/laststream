@@ -1,6 +1,6 @@
 /* Point d'entrée léger du lecteur pour l'interface : le lecteur (session.ts et tout ce qu'il tire, dont mediabunny)
  * est chargé par `import()` au premier appel, pas au démarrage de l'application (LAST-129). */
-import { toast } from '../ui/dom.js';
+import { toast } from '../ui/dom';
 import { partyBridge } from '../party/bridge';
 import { t } from '../i18n';
 

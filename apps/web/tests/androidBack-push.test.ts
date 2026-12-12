@@ -10,7 +10,7 @@ vi.mock('@capacitor/core', () => ({
 vi.mock('@capacitor/app', () => ({ App: { addListener: vi.fn() } }));
 vi.mock('../src/player/sessionLoader.js', () => ({ isPlayerFull: () => false, leavePlayer: vi.fn() }));
 vi.mock('../src/ui/backStack.js', () => ({ hasLayers: () => false }));
-vi.mock('../src/ui/router.js', () => ({ goBack: vi.fn() }));
+vi.mock('../src/ui/router', () => ({ goBack: vi.fn() }));
 vi.mock('../src/ui/state.js', () => ({ state: {} }));
 
 describe('notification push touchée', () => {

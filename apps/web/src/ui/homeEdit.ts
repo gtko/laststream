@@ -11,7 +11,7 @@ import { channelsOn } from '../data/flags';
 import { isKidProfile } from '../data/auth';
 import { availableBlocks } from './homeBlocks';
 import { mountAddPanel } from './homeAdd';
-import { detailEl as detailNode, toast } from './dom.js';
+import { detailEl as detailNode, toast } from './dom';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { socialAvailable } from './socialButton';

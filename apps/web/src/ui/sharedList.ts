@@ -3,7 +3,7 @@
 import '../styles/share.css';
 import * as store from '../data/socialStore';
 import { isKidProfile, isServerMode } from '../data/auth';
-import { detailEl, toast, toastError } from './dom.js';
+import { detailEl, toast, toastError } from './dom';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { state } from './state.js';

@@ -11,7 +11,7 @@ import { parseManifestCatalogs } from '../data/addonCatalog';
 import { catalogBoxHTML, refreshCatalogs, setCatalogHome, toggleCatalogs } from './addonCatalogSettings';
 import { openAddonConfig } from './addonConfig';
 import { ICON } from './icons';
-import { detailEl, toast } from './dom.js';
+import { detailEl, toast } from './dom';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 import { httpFetch } from '../data/network';

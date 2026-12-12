@@ -13,7 +13,7 @@
  * la fiche, la couleur est souvent déjà là. */
 
 import '../styles/tint.css';
-import { app, detailEl } from './dom.js';
+import { app, detailEl } from './dom';
 import { state } from './state.js';
 
 const root = document.documentElement;

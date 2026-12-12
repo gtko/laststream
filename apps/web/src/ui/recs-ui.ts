@@ -1,6 +1,6 @@
 /* Page « Recommandé pour toi » (#/browse/ai) : toute la liste du jour, filtres Films / Séries (raison sous chaque carte). */
 import { keepVisible } from '../data/homeFilters';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { teardownFiche } from './fiche.js';
 import { topBar } from './fragments';
 import { state } from './state.js';

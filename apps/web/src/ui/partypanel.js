@@ -7,7 +7,7 @@ import { CONTROL_OPTIONS, eventText, formatTimecode, initialsOf, isPlaybackEvent
 import { partyReactLimit } from '../party/reactLimit';
 import { CHAT_MAX_CHARS, DEFAULT_SETTINGS, PARTY_WAIT_MAX_MS, partyErrorText } from '../party/protocol';
 import { UserApiError } from '../data/userApi';
-import { toast } from './dom.js';
+import { toast } from './dom';
 import { LI } from '../player/icons';
 import { requestWake } from '../player/idle';
 import { shareBase } from './invites.js';

@@ -10,7 +10,7 @@ import { isServerMode, pushPrefs } from '../data/auth';
 import { onNavKey } from './events.js';
 import { spatialMove } from '../remote/spatial';
 import { card } from './settings-ui';
-import { detailEl } from './dom.js';
+import { detailEl } from './dom';
 import { esc } from './util';
 import { t as tr } from '../i18n';
 import type { PaletteDef } from '../data/palettes';

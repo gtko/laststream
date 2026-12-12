@@ -222,7 +222,7 @@ describe('branchement des entrées : menu du profil, onglet mobile, route', () =
   });
 
   it('la route #/stats est reconnue ; un profil enfant ne l’ouvre pas', async () => {
-    const { parseRoute } = await import('../src/ui/router.js');
+    const { parseRoute } = await import('../src/ui/router');
     const { auth } = await import('../src/data/auth');
     location.hash = '#/stats';
     expect(parseRoute()).toEqual({ kind: 'stats' });
