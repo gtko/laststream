@@ -65,7 +65,16 @@
 .ensh-add svg { width: 24px; height: 24px; }
 .ensh .is-evening .hsn-av.ss-av { box-shadow: 0 0 0 3px var(--text-hi); }
 .ensh-going { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; color: var(--dim); }
-.ensh-create { width: min(320px, 78vw); }
+.ensh-create { width: auto; flex-direction: row; gap: 16px; }
+.ensh-big { flex: none; width: 220px; min-height: 220px; box-sizing: border-box; padding: 24px 18px; border-radius: 16px; border: 2px dashed var(--line-2); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
+.ensh-big:hover { background: var(--surface-2); border-color: var(--accent); }
+.ensh-big-ico { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
+.ensh-big[data-evening-new] .ensh-big-ico { background: var(--surface-2); color: var(--text-hi); }
+.ensh-big-ico svg { width: 28px; height: 28px; }
+.ensh-big-t { font-size: 19px; font-weight: 700; color: var(--text-hi); }
+.ensh-big-s { font-size: 14px; color: var(--dim); }
+:root[data-device="tv"] .ensh-big { width: 240px; min-height: 260px; }
+:root[data-device="tv"] .ensh-big-t { font-size: 21px; }
 .ensh-act { flex-basis: 168px; width: 168px; }
 .ensh-pav.ss-av { width: 24px; height: 24px; border-radius: 50%; font-size: 10px; }
 .ensh-badge.is-finished, .ensh-badge.is-rated { background: var(--text-hi); color: var(--bg); }
