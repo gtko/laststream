@@ -1,12 +1,15 @@
-/* Aperçu façon Netflix en mode TV (maquette « B · Le fond devient l'aperçu ») : quand le focus reste sur une vignette, le
- * haut de l'écran devient la bande-annonce du titre (logo ou titre, note, durée, résumé, raison de l'IA) et la rangée
- * descend en bas de l'écran. Gauche / droite : l'aperçu suit le titre voisin sans se refermer ; haut / bas vers une autre
- * rangée : il suit aussi ; focus hors des vignettes, Retour, OK : il se ferme.
- * Chargé avec la navigation TV seulement (ui/tvNav.ts). Sur ordinateur, la carte de survol (ui/hover.ts) reste. */
+/* Aperçu façon Netflix (maquette « B · Le fond devient l'aperçu ») : le haut de l'écran devient la bande-annonce du titre
+ * (logo ou titre, note, durée, résumé, raison de l'IA).
+ * Mode TV (startTvPeek, chargé par ui/tvNav.ts) : focus arrêté sur une vignette ; la rangée descend en bas de l'écran.
+ * Gauche / droite et haut / bas : l'aperçu suit le titre ; focus hors des vignettes, Retour, OK : il se ferme.
+ * Ordinateur avec le menu en rail (startDeskPeek, chargé par main.ts) : survol d'une affiche, par la carte de survol de
+ * ui/hover.ts qui passe la main ; rien ne défile, l'aperçu prend la place au-dessus de la rangée, avec ses boutons. */
 import { getDetail } from './catalog';
 import { REDUCE, STILL, ambientOn } from './constants';
-import { hoverMeta, hoverTileOf } from './hover';
-import { ambientSrc, noCaptions, postYT, stopPreview, whenEnded, whenPlaying } from './preview';
+import { hoverMeta, hoverTileOf, setPeekHook } from './hover';
+import { ICON } from './icons';
+import { inLib, libButton } from './library';
+import { ambientSrc, noCaptions, paintSound, postYT, setPreviewSound, stopPreview, whenEnded, whenPlaying } from './preview';
 import { summaryChip } from './ratings';
 import { guardAmbient } from './trailerFallback';
 import { state } from './state.js';
@@ -32,8 +35,18 @@ export const MIN_STAGE = 220;
 /** Extrait rejoué : de 20 à 50 s, après les logos des studios. */
 const CLIP_START = 20;
 const clipSrc = (k: string) => ambientSrc(k, false) + '&start=' + CLIP_START + '&end=50';
+/** Son de la bande-annonce de l'aperçu : choix gardé d'un aperçu à l'autre (comme Netflix), coupé par défaut. */
+const SOUND_KEY = 'laststream.peek.sound';
+/** Touches qui coupent / remettent le son en mode TV : Lecture / Pause de la télécommande, Espace ou M au clavier. */
+const SOUND_KEYS = new Set(['MediaPlayPause', 'MediaPlay', 'MediaPause', ' ', 'm', 'M']);
+/** Fondu enchaîné de l'image d'un titre à l'autre. */
+const SWAP_FADE_MS = 600;
 
 type Timer = ReturnType<typeof setTimeout>;
+
+export function peekSound(): boolean {
+  try { return localStorage.getItem(SOUND_KEY) === '1'; } catch (_) { return false; }
+}
 interface Peek {
   el: HTMLElement | null;
   tile: HTMLElement | null;
@@ -47,6 +60,23 @@ export const pk: Peek = { el: null, tile: null, key: '', token: 0, openTimer: nu
 
 const isTv = (): boolean => document.documentElement.dataset.device === 'tv';
 const page = (): Element => document.scrollingElement ?? document.documentElement;
+
+/** Souris : la scène va du haut de l'écran au-dessus de l'affiche survolée (rien ne défile) ; trop basse : null. Pure. */
+export function mouseStage(tileTop: number): number | null {
+  const h = Math.round(tileTop - 8);
+  return h >= MIN_STAGE ? h : null;
+}
+
+/** Boutons de l'aperçu à la souris : Lecture, Ma liste, Plus d'infos (mêmes actions que la carte de survol). */
+export function peekActions(key: string): string {
+  const on = inLib(key);
+  const lb = libButton(on);
+  return '<div class="hc-actions tp-actions">' +
+    '<button type="button" class="hc-btn hc-play" data-play aria-label="' + t('Lecture') + '">' + ICON.play + '</button>' +
+    '<button type="button" class="hc-btn' + (on ? ' is-on' : '') + '" data-hclib="' + esc(key) + '" aria-pressed="' + on + '" data-tip="' + lb.tip + '" aria-label="' + lb.label + '">' + lb.icon + '</button>' +
+    '<button type="button" class="hc-btn tp-sound" data-tpsound hidden></button>' +
+    '<button type="button" class="hc-btn" data-open="' + esc(key) + '" data-tip="' + t('Plus d’infos') + '" aria-label="' + t('Plus d’infos') + '">' + ICON.chev + '</button></div>';
+}
 
 /** Défilement de la page qui pose le bas de la vignette en bas de l'écran (borné à la page). Fonction pure, testée. */
 export function bottomScroll(a: { scroll: number; bottom: number; view: number; max: number; gap?: number }): number {
@@ -65,6 +95,11 @@ function rowOfTile(tile: HTMLElement): HTMLElement | null {
   return tile.closest<HTMLElement>('.row-section');
 }
 
+/** Vrai si `tile` est dans la rangée de l'aperçu ouvert (gauche / droite : il suit ; ailleurs : il s'efface). */
+export function followsRow(tile: HTMLElement): boolean {
+  return !!pk.tile && !!rowOfTile(tile) && rowOfTile(tile) === rowOfTile(pk.tile);
+}
+
 /** Titre de la rangée, sans le lien « Voir tout » qui l'accompagne. */
 export function rowLabel(row: Element | null): string {
   const h = row && row.querySelector('.row-title');
@@ -77,8 +112,9 @@ export function rowLabel(row: Element | null): string {
 /** Lignes de l'aperçu, d'après l'élément du catalogue (le détail complète ensuite). */
 export function peekHTML(it: Json, eyebrow: string): string {
   const meta = [it.year, it.type === 'tv' ? t('Série') : t('Film')].filter(Boolean).join(' · ');
-  return '<div class="tp-bg">' + (it.backdrop ? '<img src="' + esc(it.backdrop) + '" alt="" decoding="async">' : '') + '</div>' +
+  return '<div class="tp-veil"></div><div class="tp-bg">' + (it.backdrop ? '<img src="' + esc(it.backdrop) + '" alt="" decoding="async">' : '') + '</div>' +
     '<div class="tp-video"></div><div class="tp-shade"></div>' +
+    '<p class="tp-sound-hint" hidden></p>' +
     '<div class="tp-info">' +
     (eyebrow ? '<p class="tp-eyebrow">' + esc(eyebrow) + '</p>' : '') +
     '<h2 class="tp-title">' + esc(it.name) + '</h2>' +
@@ -111,7 +147,28 @@ export function closePeek(): void {
   setTimeout(() => el.remove(), REDUCE ? 0 : 320);
 }
 
-/** Bande-annonce muette de l'extrait, après l'image. */
+/** Bouton son (souris) et rappel de la touche (TV) : affichés seulement pendant une bande-annonce. */
+function paintPeekSound(el: HTMLElement): void {
+  const playing = !!el.querySelector('.tp-video iframe');
+  const on = peekSound();
+  const btn = el.querySelector<HTMLElement>('[data-tpsound]');
+  if (btn) { btn.hidden = !playing; paintSound(btn, !on); }
+  const hint = el.querySelector<HTMLElement>('.tp-sound-hint');
+  if (!hint) return;
+  hint.hidden = !playing || el.classList.contains('is-mouse');
+  hint.innerHTML = (on ? ICON.sound : ICON.mute) + '<span>' + esc(on ? t('Couper le son') : t('Activer le son')) + '</span><kbd>▶❚❚</kbd>'; // eslint-disable-line laststream/no-html-sink -- icônes statiques et textes échappés par esc()
+}
+
+/** Coupe ou remet le son de l'aperçu (gardé pour les suivants). */
+export function togglePeekSound(): void {
+  const on = !peekSound();
+  try { localStorage.setItem(SOUND_KEY, on ? '1' : '0'); } catch (_) { /* stockage plein ou bloqué */ }
+  if (!pk.el) return;
+  setPreviewSound(pk.el.querySelector('.tp-video iframe'), on);
+  paintPeekSound(pk.el);
+}
+
+/** Bande-annonce de l'extrait, après l'image : muette, sauf si le son a été remis. */
 function startTrailer(d: Json, token: number): void {
   const el = pk.el;
   if (!el || token !== pk.token || !d.trailer || REDUCE || STILL || !ambientOn() || !trailersAllowed()) return;
@@ -128,17 +185,18 @@ function startTrailer(d: Json, token: number): void {
   };
   fr.addEventListener('load', () => {
     if (token !== pk.token) return;
-    postYT(fr, 'mute');
+    setPreviewSound(fr, peekSound());
     postYT(fr, 'playVideo');
     reveal();
     loop();
   }, { once: true });
+  paintPeekSound(el);
   // Vidéo indisponible : candidate suivante ; plus aucune : l'image reste.
   pk.stops.push(guardAmbient(fr, d, d.trailer, {
     srcFor: clipSrc,
     onSwap: () => box.classList.remove('is-on'),
-    onReload: () => { postYT(fr, 'mute'); postYT(fr, 'playVideo'); reveal(); },
-    onExhausted: () => { box.classList.remove('is-on'); box.replaceChildren(); },
+    onReload: () => { setPreviewSound(fr, peekSound()); postYT(fr, 'playVideo'); reveal(); },
+    onExhausted: () => { box.classList.remove('is-on'); box.replaceChildren(); paintPeekSound(el); },
   }));
 }
 
@@ -172,44 +230,73 @@ function alignRow(tile: HTMLElement, row: HTMLElement): number {
   return stageHeight(row.getBoundingClientRect().top, top - p.scrollTop);
 }
 
+/** Titre suivant : l'image précédente reste dessous le temps que la nouvelle apparaisse (pas de trou noir). */
+function crossfade(el: HTMLElement, prev: HTMLImageElement): void {
+  prev.classList.add('tp-old');
+  el.querySelector('.tp-bg')?.prepend(prev);
+  el.classList.add('is-swap');
+  setTimeout(() => { prev.remove(); el.classList.remove('is-swap'); }, REDUCE ? 0 : SWAP_FADE_MS);
+}
+
 /** Hauteur de la scène ; peu haute, elle ne garde que le titre et les notes. */
 function setStage(el: HTMLElement, h: number): void {
   el.style.height = h + 'px';
   el.classList.toggle('is-short', h < SHORT_STAGE);
 }
 
-/** Ouvre l'aperçu sur `tile`, ou le fait passer à ce titre s'il est déjà ouvert. */
-export function showPeek(tile: HTMLElement): void {
+/** Rangée, titre et hauteur de scène pour `tile`, ou null quand l'aperçu n'a pas lieu d'être (pas la place, menu ouvert…). */
+function peekTarget(tile: HTMLElement, key: string, mouse: boolean): { row: HTMLElement; it: Json; h: number } | null {
+  const row = rowOfTile(tile);
+  const it = state.byKey.get(key);
+  if (!row || !it || !tile.isConnected || state.ctxMenu) return null;
+  const h = mouse ? mouseStage(tile.getBoundingClientRect().top) : alignRow(tile, row);
+  return h === null || h < MIN_STAGE ? null : { row, it, h };
+}
+
+/** Crée l'aperçu (fondu d'entrée à l'image suivante). */
+function createPeek(): HTMLElement {
+  const fresh = document.createElement('div');
+  fresh.id = 'tv-peek';
+  fresh.setAttribute('aria-live', 'polite');
+  document.body.appendChild(fresh);
+  pk.el = fresh;
+  stopPreview(); // l'aperçu du bandeau de l'accueil, caché dessous, s'arrête
+  requestAnimationFrame(() => { if (pk.el === fresh) fresh.classList.add('is-on'); });
+  return fresh;
+}
+
+/**
+ * Ouvre l'aperçu sur `tile`, ou le fait passer à ce titre s'il est déjà ouvert ; vrai s'il est affiché.
+ * `mouse` : survol sur ordinateur (pas de défilement, boutons cliquables).
+ */
+export function showPeek(tile: HTMLElement, mouse = false): boolean {
   clearTimeout(pk.openTimer ?? undefined);
   pk.openTimer = null;
-  const row = rowOfTile(tile);
   const key = tile.dataset.tile || '';
-  const it = state.byKey.get(key);
-  if (!row || !it || !tile.isConnected || state.ctxMenu) { closePeek(); return; }
-  if (pk.el && pk.key === key) return;
-  const h = alignRow(tile, row);
-  if (h < MIN_STAGE) { closePeek(); return; }
+  if (pk.el && pk.key === key && tile.isConnected && !state.ctxMenu) return true;
+  const target = peekTarget(tile, key, mouse);
+  if (!target) { closePeek(); return false; }
+  const { row, it, h } = target;
   stopMedia();
   const token = ++pk.token;
-  let el = pk.el;
-  if (!el) {
-    const fresh = document.createElement('div');
-    fresh.id = 'tv-peek';
-    fresh.setAttribute('aria-live', 'polite');
-    document.body.appendChild(fresh);
-    pk.el = el = fresh;
-    stopPreview(); // l'aperçu du bandeau de l'accueil, caché dessous, s'arrête
-    requestAnimationFrame(() => { if (pk.el === fresh) fresh.classList.add('is-on'); });
-  }
+  const el = pk.el || createPeek();
   document.documentElement.classList.add('tv-peek-on');
   setStage(el, h);
   el.setAttribute('aria-label', t('Aperçu : {name}', { name: it.name }));
+  el.classList.toggle('is-mouse', mouse);
+  const prev = el.querySelector<HTMLImageElement>('.tp-bg img');
   el.innerHTML = peekHTML(it, rowLabel(row)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
+  if (prev) crossfade(el, prev);
+  if (mouse) el.querySelector('.tp-info')?.insertAdjacentHTML('beforeend', peekActions(key)); // eslint-disable-line laststream/no-html-sink -- contenu échappé par esc()
   pk.tile = tile;
   pk.key = key;
   const box = el;
   getDetail(it, { ratings: true }).then((d: Json) => fillDetail(box, it, d, token), () => {});
+  return true;
 }
+
+/** Ordinateur : l'aperçu ne s'ouvre au survol qu'avec le menu en rail (écran large, hors profil enfant). */
+const deskOpen = (tile: HTMLElement): boolean => document.documentElement.classList.contains('has-tv-rail') && !isTv() && showPeek(tile, true);
 
 /** Focus sur une vignette : l'aperçu s'ouvre après un temps d'arrêt, ou suit le titre s'il est déjà ouvert. */
 export function onPeekFocus(e: FocusEvent): void {
@@ -217,8 +304,10 @@ export function onPeekFocus(e: FocusEvent): void {
   const tile = hoverTileOf(e.target);
   if (!tile || !rowOfTile(tile)) { if (pk.el || pk.openTimer) closePeek(); return; }
   clearTimeout(pk.openTimer ?? undefined);
+  // Haut / bas vers une autre rangée : l'aperçu s'efface tout de suite (pas de saut de la page), il revient après l'arrêt.
+  if (pk.el && !followsRow(tile)) closePeek();
   if (pk.el) {
-    // Déjà ouvert : la rangée reste en bas de l'écran tout de suite, le contenu suit après un court arrêt.
+    // Même rangée (gauche / droite) : la rangée reste en bas de l'écran, le contenu suit après un court arrêt.
     const row = rowOfTile(tile);
     if (row) setStage(pk.el, alignRow(tile, row));
     pk.openTimer = setTimeout(() => showPeek(tile), PEEK_SWAP_MS);
@@ -230,6 +319,12 @@ export function onPeekFocus(e: FocusEvent): void {
 /** Retour (Échap) referme l'aperçu sans quitter la page ; OK (Entrée) le ferme avant d'ouvrir la fiche. */
 export function onPeekKey(e: KeyboardEvent): void {
   if (!pk.el && !pk.openTimer) return;
+  if (pk.el && SOUND_KEYS.has(e.key) && pk.el.querySelector('.tp-video iframe')) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    togglePeekSound();
+    return;
+  }
   if (e.key === 'Enter') { closePeek(); return; }
   if (e.key !== 'Escape' && e.key !== 'GoBack' && e.key !== 'BrowserBack') return;
   if (!pk.el) { closePeek(); return; }
@@ -239,6 +334,24 @@ export function onPeekKey(e: KeyboardEvent): void {
 }
 
 let started = false;
+let deskStarted = false;
+
+function onSoundClick(e: MouseEvent): void {
+  if (!(e.target instanceof Element) || !e.target.closest('#tv-peek [data-tpsound]')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  togglePeekSound();
+}
+
+/** Ordinateur : la carte de survol (ui/hover.ts) passe la main à l'aperçu sur les rangées. */
+export function startDeskPeek(): void {
+  if (deskStarted) return;
+  deskStarted = true;
+  setPeekHook({ open: deskOpen, close: closePeek, owns: (t) => !!pk.el && t instanceof Node && pk.el.contains(t), isOpen: () => !!pk.el, follows: followsRow });
+  window.addEventListener('hashchange', closePeek);
+  // Bouton son de l'aperçu : avant les clics de la page (ouverture de la fiche au clic sur l'aperçu).
+  document.addEventListener('click', onSoundClick, true);
+}
 
 export function startTvPeek(): void {
   if (started) return;

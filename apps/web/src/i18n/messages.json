@@ -628,7 +628,8 @@
   "src/ui/fragments.ts",
   "src/ui/player.js",
   "src/ui/preview.ts",
-  "src/ui/scenes.ts"
+  "src/ui/scenes.ts",
+  "src/ui/tvPeek.ts"
  ],
  "Activer le stockage persistant": [
   "src/ui/downloads.js"
@@ -4584,7 +4585,8 @@
   "src/remote/phoneView.ts",
   "src/ui/player.js",
   "src/ui/preview.ts",
-  "src/ui/scenes.ts"
+  "src/ui/scenes.ts",
+  "src/ui/tvPeek.ts"
  ],
  "Couper le son (M)": [
   "index.html",
@@ -9079,7 +9081,8 @@
   "src/ui/hero.ts",
   "src/ui/hover.ts",
   "src/ui/player.js",
-  "src/ui/settings-ui.ts"
+  "src/ui/settings-ui.ts",
+  "src/ui/tvPeek.ts"
  ],
  "Lecture (Espace)": [
   "src/ui/guestplayer.ts"
@@ -12374,7 +12377,8 @@
   "src/ui/fragments.ts",
   "src/ui/hover.ts",
   "src/ui/scenes.ts",
-  "src/ui/search.js"
+  "src/ui/search.js",
+  "src/ui/tvPeek.ts"
  ],
  "Plus d’options": [
   "src/ui/pickCard.ts"
