@@ -40,7 +40,7 @@ import { getState as socialState } from '../data/socialStore';
 import { state } from './state.js';
 import { observeTiles, posterCard, topCard } from './tiles';
 import { renderTvRows } from './shows.js';
-import { renderLive } from './tv.js';
+import { renderLive } from './tv';
 import { cut, esc } from './util';
 import { t } from '../i18n';
 import { channelsOn, onFlags } from '../data/flags';

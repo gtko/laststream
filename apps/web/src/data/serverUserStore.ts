@@ -38,6 +38,11 @@ export function posterPathOf(url: string | null): string {
   return m?.[1] ?? '';
 }
 export const posterUrlOf = (path: string): string | null => (path ? TMDB_IMG + path : null);
+/**
+ * Image d'un suivi pour le serveur (adresse http exigée) : chemin TMDB (affiche, photo d'une personne) → adresse complète.
+ * Avant, la photo d'une personne partait en chemin brut : le serveur refusait et « Suivre » s'annulait aussitôt.
+ */
+export const followPosterUrl = (poster: string): string | null => (/^https?:\/\//.test(poster) ? poster : posterUrlOf(poster));
 
 export function libraryFromDto(items: LibraryItemDto[]): LibraryEntry[] {
   // Sans identifiant TMDB (import Stremio sans jeton), un titre ne peut pas s'ouvrir dans l'interface.
@@ -235,7 +240,7 @@ export class ServerUserStore implements UserStore {
     if (!this.followsApi) return true;
     try {
       const kind = entry.type === 'tv' ? 'series' : entry.type;
-      if (follow) await putFollow(this.active.id, kind, entry.id, { title: entry.title, poster: entry.type === 'person' ? entry.poster : posterUrlOf(entry.poster) });
+      if (follow) await putFollow(this.active.id, kind, entry.id, { title: entry.title, poster: followPosterUrl(entry.poster) });
       else await deleteFollow(this.active.id, kind, entry.id);
       return true;
     } catch (err) {

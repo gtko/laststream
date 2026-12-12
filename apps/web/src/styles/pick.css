@@ -157,6 +157,12 @@ html:not([data-input="kbd"]) .pk-keys { display: none; }
 /* ---------- « Ce soir ? » : le titre proposé en affiche plein écran, réglages en pastilles dessous ---------- */
 .pk-page #pk-modes { padding: 0 var(--gutter); }
 .pk-tn-host { position: relative; }
+/* Bureau et TV : la page tient tout l'écran, l'affiche prend la hauteur qui reste sous les filtres et les modes. */
+@media (min-width: 901px) {
+  .pk-page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
+  .pk-tn-host { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .pk-tn-host > .pk-tn { flex: 1 0 auto; min-height: 480px; }
+}
 .pk-tn { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 40px; min-height: clamp(520px, 72vh, 720px); padding: 110px var(--gutter) 36px; box-sizing: border-box; overflow: hidden; background: var(--surface); }
 .pk-tn-media { position: absolute; inset: 0; display: block; }
 .pk-tn-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; animation: pk-in 0.5s ease both; }

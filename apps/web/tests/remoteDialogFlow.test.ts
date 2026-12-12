@@ -22,7 +22,7 @@ beforeAll(async () => {
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 404 })));
-  await import('../src/ui/settings.js');
+  await import('../src/ui/settings');
 });
 
 describe('télécommande : fenêtre du QR code', () => {

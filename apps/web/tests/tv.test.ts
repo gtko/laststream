@@ -97,7 +97,7 @@ describe('TV en direct', () => {
   });
 
   it('ensureEpg attend aussi la requête de guide déjà partie pour la même chaîne', async () => {
-    const tvMod = await import('../src/ui/tv.js');
+    const tvMod = await import('../src/ui/tv');
     tvMod.tv.epg.clear();
     tvMod.tv.epgReq.clear();
     tvMod.tv.epgPending.clear();
@@ -109,7 +109,7 @@ describe('TV en direct', () => {
   });
 
   it('retombe sur la liste complète si le serveur refuse quand même le filtre de langue', async () => {
-    const tvMod = await import('../src/ui/tv.js');
+    const tvMod = await import('../src/ui/tv');
     const r = await tvMod.fetchChannels({ country: 'FR', language: 'fr', page: 1, limit: 500 }, { country: 'FR', language: 'fra', reliable: true }, 'Toutes');
     expect(r.channels.map((c: { name: string }) => c.name)).not.toContain('Persiana');
     expect(r.channels.length).toBeGreaterThan(0);
@@ -136,7 +136,7 @@ describe('TV en direct', () => {
     };
     (globalThis as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true, Plugins: { LaststreamPlayer: plugin } };
     const { openPlayer, closePlayer } = await import('../src/ui/player.js');
-    const { tv } = await import('../src/ui/tv.js');
+    const { tv } = await import('../src/ui/tv');
     const c = tv.byId.get('fr:M6.fr');
     openPlayer(c, [c], null);
     await settle(200);
@@ -164,7 +164,7 @@ describe('TV en direct', () => {
     const { resetShell } = await import('../src/player/shell');
     resetShell();
     const { openPlayer, closePlayer } = await import('../src/ui/player.js');
-    const { tv } = await import('../src/ui/tv.js');
+    const { tv } = await import('../src/ui/tv');
     const c = tv.byId.get('fr:TF1.fr');
     openPlayer(c, [c], null);
     await settle(900);
@@ -186,7 +186,7 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
   });
 
   it('demande au serveur de filtrer les chaînes qui exigent le relais (page web)', async () => {
-    const tvMod = await import('../src/ui/tv.js');
+    const tvMod = await import('../src/ui/tv');
     calls.length = 0;
     await tvMod.fetchChannels({ country: 'FR', page: 1, limit: 60 }, { country: 'FR', reliable: false }, 'Toutes');
     expect(calls.filter((c) => c.includes('/lt/tv/channels?')).every((c) => c.includes('direct=1'))).toBe(true);
@@ -194,7 +194,7 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
 
   it('page web : hls.js lit directement l’URL du flux lisible, en écartant celui qui exige le relais', async () => {
     const { openPlayer, closePlayer } = await import('../src/ui/player.js');
-    const { normChannel } = await import('../src/ui/tv.js');
+    const { normChannel } = await import('../src/ui/tv');
     hlsLoads.length = 0;
     const c = normChannel(noProxy());
     openPlayer(c, [c], null);
@@ -214,7 +214,7 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
     };
     (globalThis as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true, Plugins: { LaststreamPlayer: plugin } };
     const { openPlayer, closePlayer } = await import('../src/ui/player.js');
-    const { normChannel } = await import('../src/ui/tv.js');
+    const { normChannel } = await import('../src/ui/tv');
     const c = normChannel(noProxy());
     openPlayer(c, [c], null);
     await settle(200);
@@ -233,5 +233,63 @@ describe('TV en direct : serveur sans proxy HLS (Workers, sig nul)', () => {
     expect(JSON.parse(localStorage.getItem('laststream.tvPlaylist') || 'null')).toEqual({ type: 'm3u', url: 'https://exemple.test/liste.m3u' });
     (detail.querySelector('[data-tvclear]') as HTMLElement).click();
     expect(localStorage.getItem('laststream.tvPlaylist')).toBeNull();
+  });
+});
+
+describe('TV en direct : guide, filtres et logos', () => {
+  it('un logo qui ne charge pas laisse place à la pastille', async () => {
+    const { logoHTML } = await import('../src/ui/tv');
+    const host = document.createElement('div');
+    host.innerHTML = logoHTML({ id: 'x', name: 'Canal Test', logo: 'https://logo.test/x.png' });
+    document.body.appendChild(host);
+    host.querySelector('img')!.dispatchEvent(new Event('error'));
+    const wrap = host.querySelector('.chlogo')!;
+    expect(wrap.classList.contains('is-fb')).toBe(true);
+    expect(wrap.querySelector('img')).toBeNull();
+    host.remove();
+  });
+
+  it('filtre par catégorie et normalise des facettes sans libellé', async () => {
+    const { matchesFilters, normFacets } = await import('../src/ui/tv');
+    const c = { id: 'a', categories: [{ id: 'sport', label: 'Sport' }] };
+    expect(matchesFilters(c, {}, 'Sport')).toBe(true);
+    expect(matchesFilters(c, {}, 'Info')).toBe(false);
+    const f = normFacets({ categories: { sport: 3 }, sources: [{ code: 'iptv', count: 2 }] })!;
+    expect(f.categories).toEqual([{ id: 'sport', label: 'sport', count: 3 }]);
+    expect(f.sources).toEqual([{ id: 'iptv', label: 'iptv', count: 2 }]);
+  });
+
+  it('page du guide : détail d’un programme, catégorie « Ma box », recherche différée', async () => {
+    const tvMod = await import('../src/ui/tv');
+    await tvMod.showTvLive();
+    await settle(300);
+    await vi.waitFor(() => expect(document.querySelector('#detail .epg-cell[data-tvprog]')).not.toBeNull());
+    const [chId, start] = document.querySelector<HTMLElement>('#detail .epg-cell[data-tvprog]')!.dataset.tvprog!.split('|');
+    tvMod.showProg(chId, start);
+    expect(document.querySelector('#tv-detail .tvd-title')!.textContent).toBe('Journal de test');
+    await tvMod.setCategory('Ma box');
+    expect(tvMod.tv.cat).toBe('Ma box');
+    expect(tvMod.tvFilter()).toEqual([]);
+    await tvMod.setCategory('Toutes');
+    expect(document.activeElement?.getAttribute('data-tvcat')).toBe('Toutes');
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const q = document.querySelector<HTMLInputElement>('#tv-filters input[name="q"]')!;
+    q.value = 'TF1';
+    q.dispatchEvent(new Event('input', { bubbles: true }));
+    vi.advanceTimersByTime(300);
+    vi.useRealTimers();
+    expect(tvMod.initFilters().q).toBe('TF1');
+    tvMod.initFilters().q = '';
+    tvMod.saveFilters();
+  });
+
+  it('guide injoignable : message d’erreur', async () => {
+    const tvMod = await import('../src/ui/tv');
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('hors ligne'); }));
+    tvMod.initFilters().country = 'ZZ'; // adresse jamais demandée : pas de réponse en cache
+    await tvMod.showTvLive();
+    expect(document.querySelector('#detail')!.textContent).toContain('La TV en direct n’a pas pu être chargée.');
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => mockFetch(String(url))));
+    tvMod.initFilters().country = 'FR';
   });
 });

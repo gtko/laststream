@@ -28,7 +28,7 @@ import { socialAvailable } from './socialButton';
 import { openShareDialog } from './socialHooks';
 import { openSources } from './sources-ui';
 import { state } from './state.js';
-import { getFavs } from './tv.js';
+import { getFavs } from './tv';
 import { mark } from './watched';
 import { ficheHash } from './ficheRoute';
 import { tvEpisodeExtras } from './episodeTvItems';

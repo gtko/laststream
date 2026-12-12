@@ -4,6 +4,8 @@
  * Aucune source lisible ici : l'appelant garde le bouton « Plein écran » (lecteur complet, toutes les sources). */
 import type { SourceView } from '../sources/info';
 import type { LoadedSources, SourceRequest } from '../sources/load';
+import type { Lang } from '../data/stream';
+import { matchesLanguage } from '../data/sources';
 import { t } from '../i18n';
 import { implausibleDuration } from '../player/durationCheck';
 
@@ -16,6 +18,11 @@ export const previewDeps = {
   readable: async (views: SourceView[]): Promise<SourceView[]> => {
     const [{ withWebPlayback }, { browserCaps }] = await Promise.all([import('../sources/info'), import('../player/caps')]);
     return withWebPlayback(views, browserCaps());
+  },
+  // Langue audio voulue par le profil (langue principale, VO, apprentissage) : celle du classement des sources du lecteur complet.
+  lang: async (): Promise<Lang> => {
+    const [{ sourceLangFor }, { getLangPrefs }] = await Promise.all([import('../sources/load'), import('../data/langPrefs')]);
+    return sourceLangFor(getLangPrefs());
   },
   link: async (view: SourceView, signal: AbortSignal): Promise<string> => (await import('../player/sessionPlay')).resolveMedia(view, signal).then((m) => m.url),
   // Moment introuvable en ligne : la réplique est cherchée dans les sous-titres calés sur la copie choisie.
@@ -47,8 +54,8 @@ const size = (v: SourceView): number => (v.sizeBytes > 0 ? v.sizeBytes : Number.
  * Copie à lire dans la fenêtre : lisible sans conversion (sinon de lecture inconnue), en cache chez le débrideur ou directe,
  * en 1080p de préférence (puis 720p, puis le reste), sans HEVC ni AV1, la plus légère d'abord. Null si rien ne convient.
  */
-export function pickLightSource(views: readonly Readable[]): Readable | null {
-  return rankLightSources(views)[0] ?? null;
+export function pickLightSource(views: readonly Readable[], lang?: Lang): Readable | null {
+  return rankLightSources(views, lang)[0] ?? null;
 }
 
 /** Ordre lexicographique de deux clés de tri. */
@@ -66,7 +73,19 @@ function byKeys<T>(key: (v: T) => number[]): (a: T, b: T) => number {
  * (2026-12-12), toutes les autres copies prêtes que le plein écran lirait (lourdes, HEVC, son à convertir…) : le navigateur en lit
  * souvent une, et une copie illisible ou muette passe à la suivante. Seules les copies non prêtes chez le débrideur sont écartées.
  */
-function rankLightSources(views: readonly Readable[]): Readable[] {
+/**
+ * Langue de la copie par rapport à celle du profil (demande de gregoire, 2026-12-12 : la scène dans la langue principale) :
+ * 0 cette langue annoncée seule, 1 multi-audio, 2 autre langue ou inconnue. Le <video> lit la piste par défaut, d'où la
+ * copie mono-langue d'abord.
+ */
+function langRank(v: SourceView, lang: Lang | undefined): number {
+  const info = v.info;
+  if (!lang || !info) return lang ? 2 : 0;
+  if (info.languageFallback !== true && info.languages.includes(lang)) return 0;
+  return matchesLanguage(info, lang) ? 1 : 2;
+}
+
+function rankLightSources(views: readonly Readable[], lang?: Lang): Readable[] {
   const ready = views.filter((v) => v.playable && v.status !== 'uncached');
   const light = ready.filter((v) => v.web !== 'convert' && !isHevcOrAv1(v));
   light.sort(byKeys((v) => [
@@ -76,7 +95,8 @@ function rankLightSources(views: readonly Readable[]): Readable[] {
   ]));
   const rest = ready.filter((v) => !light.includes(v));
   rest.sort(byKeys((v) => [v.web === 'convert' ? 1 : 0, isHevcOrAv1(v) ? 1 : 0, size(v)]));
-  return [...light, ...rest];
+  // La langue passe avant la légèreté : une VF lourde plutôt qu'une VO légère (tri stable : légères d'abord à langue égale).
+  return [...light, ...rest].sort(byKeys((v) => [langRank(v, lang)]));
 }
 
 /** Dernière copie lue avec succès (aperçu d'une carte puis fenêtre de la même scène : on repart d'elle, sans rechercher). */
@@ -131,9 +151,10 @@ const sleep = (ms: number, signal: AbortSignal): Promise<void> => new Promise((r
 });
 
 async function findSources(req: SourceRequest, signal: AbortSignal): Promise<SourceView[]> {
-  let loaded = await previewDeps.load(req);
+  const [first, lang] = await Promise.all([previewDeps.load(req), previewDeps.lang().catch(() => undefined)]);
+  let loaded = first;
   for (let i = 0; ; i++) {
-    const picks = rankLightSources(await previewDeps.readable(loaded.views));
+    const picks = rankLightSources(await previewDeps.readable(loaded.views), lang);
     if (picks.length || !loaded.pending.length || i >= POLL_TRIES || signal.aborted) return picks;
     await sleep(POLL_EVERY_MS, signal);
     loaded = await previewDeps.poll(req, loaded);

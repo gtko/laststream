@@ -123,12 +123,12 @@ jobs:
 
   # Concept 10 : TLC explore tous les états des modèles TLA+ (services/core/spec/) et prouve leurs invariants.
   # tla2tools.jar épinglé (version + SHA-256) ; Java est préinstallé sur ubuntu-latest.
+  # Version stable seulement : la release v1.8.0 de tlaplus est une préversion reconstruite chaque nuit (empreinte changeante).
   formal:
     name: Preuve formelle (TLA+ / TLC)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # Version stable : la v1.8.0 de TLA+ est une préversion nocturne dont le jar change sans cesse (empreinte invalide).
       TLA_VERSION: v1.7.4
       TLA_SHA256: 936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
     steps:
