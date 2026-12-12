@@ -15,7 +15,7 @@ import {
 } from './tvControls';
 import { esc, store } from './util';
 import { pushLayer } from './backStack';
-import { focusPlayerMain, isTvUi, playerRemoteKey } from './tvPlayerRemote';
+import { focusPlayerMain, isTvUi, isVolumeEditing, playerRemoteKey, setVolumeEditing } from './tvPlayerRemote';
 import { t as tr } from '../i18n';
 import type { Json } from '../data/lt';
 
@@ -681,4 +681,6 @@ playerEl.addEventListener('pointerdown', (e) => {
 playerEl.addEventListener('pointermove', () => wakeUi());
 playerEl.addEventListener('pointerdown', () => wakeUi());
 playerEl.addEventListener('focusin', () => wakeUi());
+// Réglage du volume à la télécommande : quitter le curseur le termine (voir tvPlayerRemote).
+playerEl.addEventListener('focusout', (e) => { if (e.target instanceof HTMLInputElement && isVolumeEditing(e.target)) setVolumeEditing(e.target, false); });
 document.addEventListener('fullscreenchange', () => refreshBar());
