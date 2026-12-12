@@ -553,3 +553,18 @@ jobs:
         [ "${#ipks[@]}" -eq 1 ] || { echo "::error::Un paquet webOS attendu, ${#ipks[@]} trouvé(s)"; exit 1; }
         gh release upload "$TAG" "${apks[0]}" dl/android/android-latest.json "${ipks[0]}" --clobber
         gh release edit "$TAG" --draft=false --latest
+    # Brouillons orphelins : une release annulée (fusion suivante arrivée pendant le build) laisse son brouillon, sans
+    # fichiers et avec une bannière cassée (les fichiers d'un brouillon ne sont pas publics). La release publiée ici contient
+    # leurs changements : on retire les brouillons des versions plus anciennes (les tags restent).
+    - name: Delete older draft releases
+      continue-on-error: true
+      run: |
+        set -euo pipefail
+        gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[] | select(.draft) | "\(.id) \(.tag_name)"' |
+          while read -r id tag; do
+            older="$(printf '%s\n%s\n' "${tag#v}" "${TAG#v}" | sort -V | head -n 1)"
+            if [ "$tag" != "$TAG" ] && [ "$older" = "${tag#v}" ]; then
+              echo "Brouillon retiré : $tag"
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id"
+            fi
+          done
