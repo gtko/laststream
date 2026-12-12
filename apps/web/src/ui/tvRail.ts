@@ -2,7 +2,7 @@
  * Bureau (écran d'au moins 1024 px) : il s'ouvre au survol de la souris ; la barre du haut ne garde que ses actions à droite.
  * Une colonne d'icônes à gauche ; flèche gauche (au bout de ce qui est à gauche) l'ouvre avec les libellés, haut / bas y
  * choisissent, OK ouvre, droite ou Retour referme et rend le focus là où il était. Profil adulte connecté ou local ; le profil
- * enfant garde sa barre (pas de rail). Le rail d'amis de droite est masqué : « Ensemble » montre qui est en ligne. */
+ * enfant garde sa barre (pas de rail). En TV, le rail d'amis de droite est masqué (« Ensemble » montre qui est en ligne) ; au bureau il reste, et « Amis » ouvre la liste complète. */
 import { canAdmin, isKidProfile, isProfileLocked, isServerMode } from '../data/auth';
 import { feedbackAvailable } from '../data/feedback';
 import { channelsOn } from '../data/flags';
@@ -40,7 +40,9 @@ export function railEntries(o: RailOptions): RailEntry[] {
     { id: 'tv', href: '#/tele', attrs: go, icon: 'tv', label: t('TV') },
     ...(o.streaming ? [{ id: 'streaming', href: '#/streaming', attrs: go, icon: 'party' as const, label: t('Streaming') }] : []),
     { id: 'documentaires', href: '#/documentaires', attrs: go, icon: 'compass', label: t('Documentaires') },
-    ...(o.social ? [{ id: 'ensemble', href: '#/ensemble', attrs: go, icon: 'users' as const, label: t('Ensemble') }] : []),
+    ...(o.social ? [{ id: 'ensemble', href: '#/ensemble', attrs: go, icon: 'users' as const, label: t('Ensemble') },
+      // Liste d'amis complète (recherche, demandes, discussions) : ouvre le panneau des amis, comme l'ancien bouton de la barre du haut.
+      { id: 'friends', href: '#/friends', attrs: ' data-soc-open', icon: 'forum' as const, label: t('Amis') }] : []),
     { id: 'library', href: '#/library', attrs: ' data-libnav', icon: 'list', label: t('Ma liste') },
     ...(o.downloads ? [{ id: 'downloads', href: '#/downloads', attrs: go + ' data-dl-nav', icon: 'download' as const, label: t('Téléchargements') }] : []),
     { id: 'settings', href: '#/settings', attrs: ' data-settings', icon: 'gear', label: t('Réglages') },
@@ -51,7 +53,7 @@ export function railEntries(o: RailOptions): RailEntry[] {
 const ROUTES: [string, string][] = [
   ['#/search', 'search'], ['#/choisir', 'tonight'], ['#/series', 'series'], ['#/films', 'films'], ['#/scenes', 'scenes'],
   ['#/tele', 'tv'], ['#/tv-live', 'tv'], ['#/streaming', 'streaming'], ['#/documentaires', 'documentaires'],
-  ['#/ensemble', 'ensemble'], ['#/library', 'library'], ['#/downloads', 'downloads'], ['#/settings', 'settings'],
+  ['#/ensemble', 'ensemble'], ['#/friends', 'friends'], ['#/library', 'library'], ['#/downloads', 'downloads'], ['#/settings', 'settings'],
   ['#/stats', 'profile'], ['#/fonctions', 'profile'], ['#/admin', 'profile'],
 ];
 
