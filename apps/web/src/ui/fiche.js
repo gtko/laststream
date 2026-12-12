@@ -303,6 +303,7 @@ function infosHTML(m) {
   const rows = [];
   const money = (n) => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
   if (m.original && m.original !== m.name) rows.push([tr('Titre original'), m.original]);
+  else if (m.translated && m.translated !== m.name) rows.push([tr('Titre traduit'), m.translated]);
   if (m.countries.length) rows.push([tr('Pays'), m.countries.join(', ')]);
   if (m.origLang) rows.push([tr('Langue originale'), m.origLang]);
   if (m.spoken.length > 1) rows.push([tr('Langues audio'), m.spoken.join(', ')]);
