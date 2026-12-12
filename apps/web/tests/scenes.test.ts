@@ -11,7 +11,7 @@ vi.mock('../src/data/lt', () => ({
 }));
 
 import {
-  DAILY_COUNT, SCENES, SEEN_TTL_MS, clipKeys, dailyPick, dayKey, filmOf, filmOfSearch, locateScene, markSceneSeen, officialClips, resetSceneCaches,
+  DAILY_COUNT, SCENES, SEEN_TTL_MS, clipKeys, dailyPick, dayKey, filmOf, filmOfSearch, locateScene, markSceneSeen, sceneQueries, officialClips, resetSceneCaches,
   resolveScene, sceneLine, sceneWindow, scenesOfMood, seededShuffle, seenScenes, type SceneDef,
 } from '../src/data/scenes';
 
@@ -165,6 +165,21 @@ describe('résolution TMDB', () => {
     resetSceneCaches();
     quoteHandler = () => ({});
     expect(await locateScene(film)).toBeNull();
+  });
+
+  it('réplique introuvable en version originale : sa traduction est cherchée dans les sous-titres de sa langue', async () => {
+    tmdbHandler = () => found;
+    const film = await resolveScene(jaws);
+    if (!film) throw new Error('film non résolu');
+    quoteCalls.length = 0;
+    quoteHandler = (body) => (body.language === 'fr-FR' ? { item: { id: 578 }, at: 1669 } : {});
+    expect(await locateScene(film)).toBe(1669);
+    expect(quoteCalls.map((c) => c.language)).toEqual(['en-US', 'fr-FR']);
+    expect(sceneQueries({ q: 'Ogres are like onions.', fr: 'Les ogres, c’est comme les oignons.' })).toEqual([
+      { query: 'Ogres are like onions.', language: 'en-US' }, { query: 'Les ogres, c’est comme les oignons.', language: 'fr-FR' }]);
+    expect(sceneQueries({ q: 'Le cri de la blanquette', en: 'The blanquette' })).toEqual([
+      { query: 'Le cri de la blanquette', language: 'fr-FR' }, { query: 'The blanquette', language: 'en-US' }]);
+    expect(sceneQueries({ q: 'Hi' })).toHaveLength(1);
   });
 
   it('film français : sous-titres cherchés en français', async () => {

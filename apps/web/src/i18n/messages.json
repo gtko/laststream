@@ -8140,6 +8140,12 @@
  "Je cherche d’après ta description…": [
   "src/ui/search.js"
  ],
+ "Je cherche la réplique dans cette copie du film…": [
+  "src/player/sessionDialog.ts"
+ ],
+ "Je cherche la réplique dans la copie disponible…": [
+  "src/ui/scenes.ts"
+ ],
  "Je cherche le moment de la réplique…": [
   "src/ui/scenes.ts"
  ],
@@ -10869,12 +10875,6 @@
  "Mois suivant": [
   "src/ui/calendarPage.ts"
  ],
- "Moment exact introuvable : le film peut quand même démarrer au début.": [
-  "src/ui/scenes.ts"
- ],
- "Moment exact introuvable pour cette scène.": [
-  "src/ui/scenes.ts"
- ],
  "Moments épiques": [
   "src/ui/scenes.ts"
  ],
@@ -11886,6 +11886,9 @@
  ],
  "Pas d'audio": [
   "src/player/langPolicy.ts"
+ ],
+ "Pas dans les sous-titres en ligne : je cherche la réplique dans la copie disponible.": [
+  "src/ui/scenes.ts"
  ],
  "Pas de bande-annonce pour ce titre": [
   "src/ui/ctxmenu.ts"
@@ -14472,6 +14475,15 @@
  ],
  "Réplique": [
   "src/ui/search.js"
+ ],
+ "Réplique introuvable dans cette copie : le film continue depuis le début.": [
+  "src/player/sessionDialog.ts"
+ ],
+ "Réplique introuvable, même dans les copies disponibles : tu peux lancer le film depuis le début.": [
+  "src/ui/scenePreview.ts"
+ ],
+ "Réplique retrouvée dans cette copie.": [
+  "src/player/sessionDialog.ts"
  ],
  "Réplique retrouvée à {time}.": [
   "src/ui/scenes.ts"
