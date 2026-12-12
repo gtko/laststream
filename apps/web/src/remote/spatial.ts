@@ -297,7 +297,9 @@ export function revealCentered(el: Element, behavior: ScrollBehavior = 'smooth')
   const page = document.scrollingElement ?? document.documentElement;
   const r = el.getBoundingClientRect();
   // Élément fixé à l'écran (barre du haut, fenêtre) : la page ne bouge pas.
-  if (pinned(el)) return;
+  // Rangée posée en bas par l'aperçu du mode TV (ui/tvPeek.ts, classe tp-row) : seule la rangée défile, sinon la page
+  // remontait pour centrer la vignette puis redescendait sous l'aperçu à chaque pas vers la droite.
+  if (pinned(el) || el.closest('.tp-row')) return;
   const top = pageScroll({ scroll: page.scrollTop, start: r.top, size: r.height, view: innerHeight, max: page.scrollHeight - innerHeight, inset: topInset() });
   if (Math.abs(top - page.scrollTop) > 1) move(page, 'top', top);
 }

@@ -50,6 +50,18 @@ function loopClip(fr: HTMLIFrameElement, at = 20, t0 = Date.now()) {
 }
 export const HOVER_FOCUS_MS = 1200;
 export const HOVER_CLOSE_MS = 250;
+/** Aperçu du haut de l'écran déjà ouvert, autre affiche survolée : il suit après ce court arrêt. */
+export const HOVER_SWAP_MS = 350;
+
+/**
+ * Aperçu du haut de l'écran sur ordinateur (ui/tvPeek.ts, même aperçu qu'en mode TV) : branché par tvPeek au chargement,
+ * il remplace la carte de survol sur les rangées quand il y a la place au-dessus. `open` renvoie faux sinon (carte).
+ */
+export interface PeekHook { open: (tile: HTMLElement) => boolean; close: () => void; owns: (t: EventTarget | null) => boolean; isOpen: () => boolean; follows: (tile: HTMLElement) => boolean }
+let peek: PeekHook | null = null;
+export function setPeekHook(h: PeekHook | null) { peek = h; }
+const peekOpen = () => !!peek && peek.isOpen();
+const inPeek = (t: EventTarget | null) => !!peek && peek.owns(t);
 export const hv: HoverState = { openTimer: null, closeTimer: null, tile: null, el: null, key: '', token: 0, lastEvt: 0, intent: intentTimer() };
 export const finePointer = () => !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
 
@@ -64,7 +76,13 @@ export function hoverMeta(it: Json, d: Json) {
   return parts.join(' <span class="hc-dot">·</span> ');
 }
 
+/** Ferme la carte de survol et l'aperçu du haut de l'écran. */
 export function closeHover() {
+  closeCard();
+  if (peek) peek.close();
+}
+
+function closeCard() {
   clearTimeout(hv.openTimer ?? undefined);
   clearTimeout(hv.closeTimer ?? undefined);
   hv.intent.cancel();
@@ -101,11 +119,23 @@ export function placeHover(el: HTMLElement, anchor: Element) {
   el.style.top = top + 'px';
 }
 
+/** L'aperçu du haut de l'écran prend la place de la carte quand il peut s'ouvrir ; vrai dans ce cas. */
+function openInPeek(tile: HTMLElement, key: string, it: Json): boolean {
+  if (!peek || !peek.open(tile)) return false;
+  closeCard();
+  recoSignal('trailer', key);
+  hv.tile = tile;
+  hv.key = key; // bouton Lecture de l'aperçu (requestFrom)
+  state.ficheName = it.name;
+  return true;
+}
+
 export function openHover(tile: HTMLElement) {
   if (!tile.isConnected || !(modal as HTMLElement).hidden || !(playerEl as HTMLElement).hidden || state.ctxMenu || !trailersAllowed()) return;
   const key = tile.dataset.tile || '';
   const it = state.byKey.get(key);
   if (!it) return;
+  if (openInPeek(tile, key, it)) return;
   closeHover();
   recoSignal('trailer', key);
   const token = hv.token;
@@ -262,6 +292,7 @@ document.documentElement.addEventListener('mouseleave', releaseIconHold);
 
 document.addEventListener('pointerover', (e) => {
   if (e.pointerType !== 'mouse' || !finePointer() || !(e.target instanceof Element)) return;
+  if (inPeek(e.target)) { clearTimeout(hv.closeTimer ?? undefined); hv.closeTimer = null; return; }
   if (e.target.closest('#hovercard')) {
     // La mise en page a changé sous l'aperçu (rangée insérée, image chargée) : il ne désigne plus la bonne tuile.
     if (hv.tile && hv.anchor) {
@@ -274,29 +305,31 @@ document.addEventListener('pointerover', (e) => {
   }
   const tile = hoverTileOf(e.target);
   if (tile) {
-    if (hv.el && hv.tile === tile) { clearTimeout(hv.closeTimer ?? undefined); hv.closeTimer = null; return; }
+    if ((hv.el || peekOpen()) && hv.tile === tile) { clearTimeout(hv.closeTimer ?? undefined); hv.closeTimer = null; return; }
     if (hv.tile === tile && hv.openTimer) return;
-    if (hv.el) closeHover();
+    // Affiche d'une autre rangée : l'aperçu du haut s'efface, il reviendra après le temps d'arrêt habituel.
+    if (hv.el || (peekOpen() && peek && !peek.follows(tile))) closeHover();
     hv.tile = tile;
-    scheduleHover(tile, HOVER_OPEN_MS);
+    // Aperçu du haut ouvert : il suit l'affiche survolée sans se refermer.
+    scheduleHover(tile, peekOpen() ? HOVER_SWAP_MS : HOVER_OPEN_MS);
     return;
   }
   clearTimeout(hv.openTimer ?? undefined);
   hv.openTimer = null;
   hv.intent.cancel();
-  if (hv.el && !hv.closeTimer) hv.closeTimer = setTimeout(closeHover, HOVER_CLOSE_MS);
-  if (!hv.el) hv.tile = null;
+  if ((hv.el || peekOpen()) && !hv.closeTimer) hv.closeTimer = setTimeout(closeHover, HOVER_CLOSE_MS);
+  if (!hv.el && !peekOpen()) hv.tile = null;
 });
 document.documentElement.addEventListener('mouseleave', () => {
   clearTimeout(hv.openTimer ?? undefined);
   hv.intent.cancel();
-  if (hv.el) { clearTimeout(hv.closeTimer ?? undefined); hv.closeTimer = setTimeout(closeHover, HOVER_CLOSE_MS); }
+  if (hv.el || peekOpen()) { clearTimeout(hv.closeTimer ?? undefined); hv.closeTimer = setTimeout(closeHover, HOVER_CLOSE_MS); }
 });
 document.addEventListener('pointerdown', (e) => {
-  if (e.target instanceof Element && e.target.closest('#hovercard')) return;
-  if (hv.el || hv.openTimer) closeHover();
+  if ((e.target instanceof Element && e.target.closest('#hovercard')) || inPeek(e.target)) return;
+  if (hv.el || hv.openTimer || peekOpen()) closeHover();
 });
-window.addEventListener('scroll', () => { releaseIconHold(); if (hv.el || hv.openTimer) closeHover(); }, { passive: true });
+window.addEventListener('scroll', () => { releaseIconHold(); if (hv.el || hv.openTimer || peekOpen()) closeHover(); }, { passive: true });
 document.addEventListener('focusin', (e) => {
   // Mode TV (même forcé sur un ordinateur) : l'aperçu en haut de l'écran (ui/tvPeek.ts) remplace la carte.
   if (!finePointer() || document.documentElement.dataset.device === 'tv') return;
@@ -308,13 +341,13 @@ document.addEventListener('focusin', (e) => {
   scheduleHover(tile, HOVER_FOCUS_MS);
 });
 document.addEventListener('focusout', (e) => {
-  if (hoverTileOf(e.target) && !(e.relatedTarget instanceof Element && e.relatedTarget.closest('#hovercard'))) closeHover();
+  if (hoverTileOf(e.target) && !(e.relatedTarget instanceof Element && e.relatedTarget.closest('#hovercard, #tv-peek'))) closeHover();
 });
 // Clic sur la carte agrandie (hors boutons) : même effet qu'un clic sur la tuile — reprendre la lecture pour une
 // carte « Reprendre », sinon ouvrir la fiche.
 document.addEventListener('click', (e) => {
   if (!(e.target instanceof Element)) return;
-  const card = e.target.closest('#hovercard');
+  const card = e.target.closest('#hovercard, #tv-peek');
   if (!card || e.target.closest('button, a, input, select, [role="button"]')) return;
   const tile = hv.tile;
   closeHover();

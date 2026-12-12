@@ -1,28 +1,40 @@
-/* Aperçu façon Netflix du mode TV (ui/tvPeek.ts, maquette « B · Le fond devient l'aperçu ») : le haut de l'écran, au-dessus
- * de la rangée posée en bas, montre l'image puis la bande-annonce du titre qui a le focus. Tailles en vh : une TV peut
- * n'avoir que 540 px de haut. */
+/* Aperçu façon Netflix (ui/tvPeek.ts, maquette « B · Le fond devient l'aperçu ») : le haut de l'écran, au-dessus de la
+ * rangée, montre l'image puis la bande-annonce du titre (focus en mode TV, survol sur ordinateur). Tailles en vh : une TV
+ * peut n'avoir que 540 px de haut.
+ * Bas de l'aperçu : pas de bord net. Un voile flou et sombre masque la page dessous, et tout l'aperçu s'efface en dégradé
+ * sur ses derniers 22 vh, si bien que la page réapparaît floutée puis nette (masque alpha : seule la transparence compte). */
 #tv-peek {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50; overflow: hidden; pointer-events: none;
-  background: var(--bg); opacity: 0; transition: opacity 0.32s ease, height 0.4s var(--m-ease-out, ease);
+  opacity: 0; transition: opacity 0.28s ease, height 0.45s var(--m-ease-out, ease);
+  -webkit-mask-image: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 22vh), transparent 100%);
+  mask-image: linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 22vh), transparent 100%);
 }
 .has-tv-rail #tv-peek { left: var(--tv-rail-w, 96px); }
-#tv-peek.is-on { opacity: 1; }
+#tv-peek.is-on { opacity: 1; transition-duration: 0.5s, 0.45s; }
 
-.tp-bg, .tp-video, .tp-shade { position: absolute; inset: 0; }
-.tp-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; animation: tp-in 0.45s ease both; }
-@keyframes tp-in { from { opacity: 0; } to { opacity: 1; } }
+.tp-veil, .tp-bg, .tp-video, .tp-shade { position: absolute; inset: 0; }
+.tp-veil { background: rgba(var(--bg-rgb), 0.8); -webkit-backdrop-filter: blur(22px) saturate(1.1); backdrop-filter: blur(22px) saturate(1.1); }
+.tp-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block; }
+/* Apparition : l'image se pose en douceur (léger recul), les textes montent un à un. */
+#tv-peek.is-on .tp-bg img:not(.tp-old) { animation: tp-settle 1.4s var(--m-ease-out, ease-out) both; }
+#tv-peek.is-swap .tp-bg img:not(.tp-old) { animation: tp-fade 0.6s ease both; }
+@keyframes tp-settle { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes tp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tp-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+#tv-peek.is-on .tp-info > * { animation: tp-rise 0.55s var(--m-ease-out, ease-out) both; }
+#tv-peek.is-on .tp-info > :nth-child(2) { animation-delay: 0.07s; }
+#tv-peek.is-on .tp-info > :nth-child(3) { animation-delay: 0.14s; }
+#tv-peek.is-on .tp-info > :nth-child(4) { animation-delay: 0.21s; }
+#tv-peek.is-on .tp-info > :nth-child(n+5) { animation-delay: 0.28s; }
+
 .tp-video { opacity: 0; transition: opacity 0.8s ease; overflow: hidden; }
 .tp-video.is-on { opacity: 1; }
 /* Recadrage large : 16:9 plus large que la scène, centré un peu haut ; titre et logo YouTube hors champ. */
 .tp-video iframe { position: absolute; border: 0; left: -10%; width: 120%; aspect-ratio: 16 / 9; height: auto; top: 42%; transform: translateY(-50%); pointer-events: none; }
-.tp-shade {
-  background:
-    linear-gradient(90deg, rgba(var(--bg-rgb), 0.96) 0%, rgba(var(--bg-rgb), 0.78) 30%, rgba(var(--bg-rgb), 0) 62%),
-    linear-gradient(180deg, rgba(var(--bg-rgb), 0) 50%, var(--bg) 98%);
-}
+.tp-shade { background: linear-gradient(90deg, rgba(var(--bg-rgb), 0.96) 0%, rgba(var(--bg-rgb), 0.78) 30%, rgba(var(--bg-rgb), 0) 62%); }
 
 .tp-info {
-  position: absolute; left: 64px; bottom: 3.5vh; width: min(44vw, 760px);
+  position: absolute; left: 64px; bottom: 9vh; width: min(44vw, 760px);
   display: flex; flex-direction: column; gap: 1.6vh; color: var(--text-hi);
 }
 .tp-eyebrow { margin: 0; font: 700 min(15px, 2.2vh) var(--ff-title); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-hover); }
@@ -38,14 +50,36 @@
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .tp-ov[hidden] { display: none; }
-.tp-reason { margin: 0; display: flex; align-items: center; gap: 10px; font-size: min(16px, 2.1vh); color: var(--muted); }
-.tp-reason { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tp-reason { margin: 0; display: flex; align-items: center; gap: 10px; font-size: min(16px, 2.1vh); color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tp-ai {
   flex: none; display: grid; place-items: center; width: min(28px, 3.6vh); height: min(28px, 3.6vh); border-radius: 8px;
   background: rgba(var(--accent-rgb), 0.18); color: var(--accent-hover); font-size: min(13px, 1.8vh); font-weight: 800;
 }
 
+/* Son de la bande-annonce (TV) : rappel de la touche Lecture / Pause, en haut à droite. */
+.tp-sound-hint {
+  position: absolute; top: 4vh; right: 4vw; margin: 0; display: flex; align-items: center; gap: 10px;
+  padding: 0.8vh 14px; border-radius: 999px; background: rgba(var(--shade-rgb), 0.55); color: var(--text-hi);
+  font-size: min(15px, 2vh); font-weight: 700;
+}
+.tp-sound-hint[hidden] { display: none; }
+.tp-sound-hint svg { width: min(20px, 2.6vh); height: min(20px, 2.6vh); }
+.tp-sound-hint kbd { font: inherit; padding: 1px 8px; border: 1px solid rgba(var(--text-rgb), 0.35); border-radius: 6px; }
+
 /* Scène peu haute (rangée haute, petite TV) : le titre et les notes seulement. */
 #tv-peek.is-short :is(.tp-ov, .tp-reason) { display: none; }
 #tv-peek.is-short .tp-logo { max-height: 11vh; }
+#tv-peek.is-short .tp-info { bottom: 6vh; }
 @media (max-height: 600px) { .tp-ov { -webkit-line-clamp: 2; } }
+
+/* Ordinateur (survol) : l'aperçu reçoit la souris, ses boutons sont cliquables et un clic ailleurs ouvre la fiche. */
+#tv-peek.is-mouse { pointer-events: auto; cursor: pointer; }
+.tp-actions { margin-top: 0.4vh; }
+.tp-actions .hc-btn { width: 44px; height: 44px; }
+.tp-actions .hc-btn[hidden] { display: none; }
+.tp-actions .hc-btn svg { width: 20px; height: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #tv-peek, #tv-peek.is-on { transition: none; }
+  #tv-peek .tp-bg img, #tv-peek .tp-info > * { animation: none !important; }
+}
