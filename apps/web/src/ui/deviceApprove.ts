@@ -6,7 +6,7 @@ import { approveDeviceLogin, denyDeviceLogin, deviceLoginInfo } from '../data/de
 import { auth } from '../data/auth';
 import { UserApiError } from '../data/userApi';
 import { detailEl } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { topBar } from './fragments';
 import { state } from './state.js';
 import { esc } from './util';

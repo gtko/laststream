@@ -8,7 +8,7 @@ vi.mock('../src/ui/dom', () => {
   h.detail = el;
   return { detailEl: el, toast: vi.fn() };
 });
-vi.mock('../src/ui/fiche.js', () => ({ teardownFiche: vi.fn() }));
+vi.mock('../src/ui/fiche', () => ({ teardownFiche: vi.fn() }));
 vi.mock('../src/data/auth', () => ({ isKidProfile: () => false, isServerMode: () => true, auth: { profile: { id: 'prof' } } }));
 vi.mock('../src/data/socialV3Api', () => ({ getShareLink: vi.fn() }));
 vi.mock('../src/data/socialStore', () => ({

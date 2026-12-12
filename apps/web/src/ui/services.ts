@@ -5,7 +5,7 @@ import { getRegion } from '../data/prefs';
 import { register, toItem } from './catalog';
 import { IMG } from './constants';
 import { detailEl } from './dom';
-import { teardownFiche } from './fiche.js';
+import { teardownFiche } from './fiche';
 import { row, svcError, topBar } from './fragments';
 import { state } from './state.js';
 import { observeTiles, posterCard, tileCard } from './tiles';
