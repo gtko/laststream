@@ -1,4 +1,4 @@
-// Page Ensemble (LAST-197) : salons en direct chez les amis, salons publics, demande d'entrée et colonne latérale.
+// Page Ensemble (LAST-197) : vue « Maintenant » en rangées (concept A), salons publics et colonne latérale.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -65,120 +65,77 @@ const open = async (tab: string, rooms: unknown[], friends: unknown[] = []) => {
   await tick(60);
 };
 
-describe('Maintenant : en direct chez tes amis', () => {
-  it('salon d’un ami : carte en direct avec position, participants et lien Rejoindre', async () => {
-    const f = friend('F1', 'Zoé', { watching: watching() });
-    await open('maintenant', [room({ id: 'a', title: 'Chez Zoe', host: 'zoe', participants: 3 }), room({ id: 'b', title: 'Public', host: 'bob' })], [f]);
-    const card = $('.wp-friends [data-room="a"]');
-    expect(card.textContent).toContain('Ton ami est dedans');
-    expect(card.querySelector('.wp-live')!.textContent).toContain('En direct');
-    expect(card.querySelector('.wp-live')!.textContent).toMatch(/\d+:\d{2}/);
-    expect(card.textContent).toContain('S02E04');
-    expect(card.textContent).toContain('3/8 participants');
-    expect(card.querySelector('a.wp-join')!.getAttribute('href')).toBe('#/party/a');
-    expect(card.querySelector('a.wp-join')!.textContent).toBe('Rejoindre');
-    expect($$('.wp-friends [data-room="b"]')).toHaveLength(0);
-    expect($$('[data-room="b"]')).toHaveLength(1);
+describe('Maintenant (concept A) : rangées « Tes amis » et « Salons et soirées »', () => {
+  it('« Tes amis » : qui regarde d’abord, statut ou titre, sourdine écartée, tuile Ajouter un ami', async () => {
+    await open('maintenant', [], [
+      friend('F1', 'Tom', { status: 'away' }), friend('F2', 'Sam', { watching: watching({ title: 'Shōgun' }) }),
+      friend('F3', 'Ines', { status: 'offline' }), friend('F4', 'Mute', { muted: true }), friend('H1', 'Léo', { household: true }),
+    ]);
+    const tiles = $$('[data-ensh-friend]');
+    expect(tiles.map((t) => t.dataset.enshFriend)).toEqual(['F2', 'H1', 'F1', 'F3']);
+    expect(tiles[0]!.classList.contains('is-live')).toBe(true);
+    expect(tiles[0]!.textContent).toContain('Shōgun');
+    expect(tiles[2]!.textContent).toContain('Absent');
+    expect($('#ensh-h-friends').parentElement!.textContent).toContain('3 en ligne · 1 regarde');
+    expect($('.ensh-add').getAttribute('href')).toBe('#/friends');
+    expect($('.ens-hero [data-ens-create]').textContent).toContain('Créer un salon');
   });
 
-  it('ami qui regarde sans salon public : « Demander à rejoindre » envoie la demande à l’ami', async () => {
+  it('« Salons et soirées » : salon d’ami, ami seul (pas l’hôte, pas ne-pas-déranger), salon public, complet écarté, carte de création', async () => {
+    await open('maintenant', [
+      room({ id: 'a', title: 'Chez Zoé', host: 'Zoé', participants: 3 }), room({ id: 'b', title: 'Dune', host: 'bob' }),
+      room({ id: 'c', title: 'Plein', host: 'eve', participants: 8, maxParticipants: 8 }),
+    ], [friend('F1', 'Zoé', { watching: watching() }), friend('F2', 'Sam', { watching: watching({ title: 'Andor' }) }), friend('D1', 'Dan', { status: 'dnd', watching: watching() })]);
+    const cards = $$('.ensh .hsn-row .hsn-card');
+    expect(cards[0]!.textContent).toContain('Salon ouvert');
+    expect(cards[0]!.querySelector('a')!.getAttribute('href')).toBe('#/party/a');
+    expect(cards[1]!.querySelector('[data-hsn-join]')!.getAttribute('data-hsn-join')).toBe('F2');
+    expect(cards[2]!.textContent).toContain('Salon public');
+    expect(cards[2]!.textContent).toContain('Dune');
+    expect($$('[data-hsn-join]')).toHaveLength(1);
+    expect(detail().textContent).not.toContain('Plein');
+    expect(cards[cards.length - 1]!.querySelector('[data-ens-create]')).not.toBeNull();
+  });
+
+  it('« Rejoindre Sam » envoie la demande d’entrée à l’ami', async () => {
     const f = friend('F2', 'Sam', { watching: watching({ title: 'Shōgun' }) });
     routes = (c) => (c.path.endsWith('/friends/F2/join-request') ? new Response(null, { status: 204 }) : c.path.startsWith('/party?') ? json({ rooms: [], nextCursor: null }) : undefined);
     getState().friends = [f];
     detail().innerHTML = '';
     showEnsemble('maintenant');
     await tick(60);
-    const btn = $<HTMLButtonElement>('[data-ens-knock="F2"]');
-    expect(btn.textContent).toBe('Demander à rejoindre');
-    expect($('.wp-card-private').textContent).toContain('Shōgun');
-    expect($('.wp-watching h2').textContent).toContain('Regardent en ce moment');
-    expect($$('.wp-friends')).toHaveLength(0);
-    expect($('.wp-empty-box')).toBeNull();
-    btn.click();
+    $<HTMLButtonElement>('[data-hsn-join="F2"]').click();
     await tick(40);
     expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/friends/F2/join-request'))).toBe(true);
-    expect($<HTMLButtonElement>('[data-ens-knock="F2"]').disabled).toBe(true);
-    expect($('[data-ens-knock="F2"]').textContent).toBe('Demande envoyée');
-  });
-
-  it('demande refusée (403) : message honnête, le bouton revient', async () => {
-    const f = friend('F2', 'Sam', { watching: watching() });
-    routes = (c) => (c.path.endsWith('/friends/F2/join-request') ? json({ error: 'forbidden' }, 403) : c.path.startsWith('/party?') ? json({ rooms: [], nextCursor: null }) : undefined);
-    getState().friends = [f];
-    detail().innerHTML = '';
-    showEnsemble('maintenant');
-    await tick(60);
-    $<HTMLButtonElement>('[data-ens-knock="F2"]').click();
-    await tick(40);
-    const btn = $<HTMLButtonElement>('[data-ens-knock="F2"]');
-    expect(btn.disabled).toBe(false);
-    expect(btn.textContent).toBe('Demander à rejoindre');
-    expect(document.getElementById('toast')!.textContent).toContain('n’accepte pas cette demande');
-  });
-
-  it('une émission du store pendant la demande garde le bouton désactivé : un seul POST', async () => {
-    const f = friend('F2', 'Sam', { watching: watching() });
-    let release: () => void = () => undefined;
-    const gate = new Promise<Response>((r) => { release = () => r(new Response(null, { status: 204 })); });
-    routes = (c) => (c.path.endsWith('/friends/F2/join-request') ? gate : c.path.startsWith('/party?') ? json({ rooms: [], nextCursor: null }) : undefined);
-    getState().friends = [f];
-    detail().innerHTML = '';
-    showEnsemble('maintenant');
-    await tick(60);
-    $<HTMLButtonElement>('[data-ens-knock="F2"]').click();
-    setMyAvatar(null);
-    await tick(10);
-    const btn = $<HTMLButtonElement>('[data-ens-knock="F2"]');
-    expect(btn.disabled).toBe(true);
-    expect(btn.textContent).toBe('Envoi…');
-    btn.click();
-    release();
-    await tick(40);
-    expect(calls.filter((c) => c.method === 'POST' && c.path.endsWith('/friends/F2/join-request'))).toHaveLength(1);
-    expect($('[data-ens-knock="F2"]').textContent).toBe('Demande envoyée');
   });
 
   it('une émission au contenu identique ne remplace pas le nœud focalisé ; une réécriture réelle rend le focus', async () => {
     const f = friend('F2', 'Sam', { watching: watching() });
     await open('maintenant', [], [f]);
-    const btn = $<HTMLButtonElement>('[data-ens-knock="F2"]');
+    const btn = $<HTMLButtonElement>('[data-hsn-join="F2"]');
     detail().hidden = false;
     btn.focus();
-    expect(document.activeElement).toBe(btn);
     setMyAvatar(null);
     await tick(10);
-    expect($('[data-ens-knock="F2"]')).toBe(btn);
-    expect(document.activeElement).toBe(btn);
+    expect($('[data-hsn-join="F2"]')).toBe(btn);
     getState().friends = [f, friend('F6', 'Zed', { watching: watching({ title: 'Andor' }) })];
     setMyAvatar(null);
     await tick(10);
-    const next = $<HTMLButtonElement>('[data-ens-knock="F2"]');
+    const next = $<HTMLButtonElement>('[data-hsn-join="F2"]');
     expect(next).not.toBe(btn);
     expect(document.activeElement).toBe(next);
   });
 
-  it('ne-pas-déranger : pas de carte ; foyer : carte comme un ami ; salon complet d’un ami : carte Complet gardée', async () => {
-    await open('maintenant', [room({ id: 'a', title: 'Plein', host: 'zoe', participants: 8, maxParticipants: 8 })], [
-      friend('F1', 'Zoé', { watching: watching() }), friend('H1', 'Léo', { household: true, watching: watching() }), friend('D1', 'Dan', { status: 'dnd', watching: watching() }),
-    ]);
-    expect($$('[data-ens-knock]')).toHaveLength(1);
-    expect($$('.wp-watching')).toHaveLength(1);
-    expect($('.wp-watching').textContent).toContain('Léo');
-    expect($('.wp-watching').textContent).not.toContain('Dan');
-    const full = $<HTMLButtonElement>('.wp-friends [data-room="a"] .wp-join');
-    expect(full.disabled).toBe(true);
-    expect(full.textContent).toBe('Complet');
-  });
-
-  it('ami hors ligne ou en sourdine : aucune carte ; pas d’ami : état vide', async () => {
-    await open('maintenant', [], [friend('F3', 'Off', { status: 'offline', watching: watching() }), friend('F4', 'Mute', { muted: true, watching: watching() })]);
-    expect($$('.wp-friends')).toHaveLength(0);
-    expect($('.wp-empty-box').textContent).toContain('Aucun salon ouvert pour le moment');
+  it('activité en bandeau, sans la carte des amis (déjà en rangée)', async () => {
+    await open('maintenant', [], [friend('F1', 'Léa')]);
+    expect($('#ens-side').classList.contains('ens-strip')).toBe(true);
+    expect($('#ens-h-friends')).toBeNull();
+    expect($('#ens-h-act')).not.toBeNull();
   });
 
   it('échappe titre, hôte et nom d’ami', async () => {
     const evil = '<img src=x onerror=alert(1)>';
-    await open('maintenant', [room({ id: 'a', title: evil, host: evil })], [friend('F5', 'Mallory', { watching: watching({ title: evil }) })]);
+    await open('maintenant', [room({ id: 'a', title: evil, host: evil })], [friend('F5', evil, { watching: watching({ title: evil }) })]);
     expect(detail().querySelector('img[src="x"]')).toBeNull();
     expect(detail().innerHTML).toContain('&lt;img src=x onerror=alert(1)&gt;');
   });
@@ -188,8 +145,6 @@ describe('Salons publics', () => {
   it('liste tous les salons publics avec Entrer ; Complet est désactivé ; pas de bloc amis', async () => {
     await open('salons-publics', [room({ id: 'a', title: 'Ouvert', host: 'zoe' }), room({ id: 'f', title: 'Plein', participants: 8, maxParticipants: 8 })], [friend('F1', 'Zoé', { watching: watching() })]);
     expect($('.ens-tabs a[aria-current="page"]').textContent).toBe('Salons publics');
-    expect($$('.wp-friends')).toHaveLength(0);
-    expect($$('[data-ens-knock]')).toHaveLength(0);
     expect($('[data-room="a"] a.wp-join').textContent).toBe('Entrer');
     expect($('[data-room="a"] a.wp-join').getAttribute('href')).toBe('#/party/a');
     const full = $<HTMLButtonElement>('[data-room="f"] .wp-join');

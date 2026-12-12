@@ -174,3 +174,43 @@
 .srch-explore .ct-credit { padding-inline: 0; }
 .srch-cols .row { padding-bottom: 14px; }
 .srch-explore .dc-grid { padding-inline: 0; }
+
+/* Mode TV (searchTv.ts) : clavier à l'écran dans une colonne collée à gauche, résultats à droite. La colonne est
+ * `position: sticky` et plus étroite que la moitié de l'écran : la télécommande y reste en haut / bas (remote/spatial.ts),
+ * droite rejoint les résultats, gauche y revient. */
+.is-tvs .tvs {
+  display: grid; grid-template-columns: clamp(300px, 28vw, 440px) minmax(0, 1fr); gap: clamp(28px, 3.2vw, 56px); align-items: start;
+  padding: clamp(28px, 5vh, 56px) var(--gutter) 0 clamp(24px, 3vw, 48px);
+}
+.is-tvs .topbar ~ .search-page .tvs { padding-top: calc(var(--topbar-h, 76px) + 20px); }
+.is-tvs .search-body { padding: 0 0 96px; }
+.tvs-kb { position: sticky; top: clamp(20px, 4vh, 40px); display: flex; flex-direction: column; gap: clamp(12px, 2vh, 18px); min-width: 0; }
+.tvs-kb .search-bar { height: clamp(52px, 8vh, 68px); padding-inline-start: 18px; }
+.tvs-kb .search-bar:focus-within:has(.search-input[readonly]) { border-color: var(--line-2); box-shadow: none; }
+.tvs-kb .search-ico svg { width: 22px; height: 22px; }
+.tvs-kb .search-input { font-size: clamp(18px, 2.6vh, 26px); font-weight: 600; cursor: default; }
+.is-tvs .search-clear { display: none; }
+.tvs-keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(5px, 0.8vh, 8px); }
+.tvs-key {
+  display: inline-flex; align-items: center; justify-content: center; aspect-ratio: 1; min-width: 0; padding: 0;
+  border: 0; border-radius: 10px; background: var(--surface); color: var(--text);
+  font: inherit; font-family: var(--ff-title); font-size: clamp(17px, 2.6vh, 26px); font-weight: 700; text-transform: uppercase;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+.tvs-space { grid-column: span 3; aspect-ratio: auto; }
+.tvs-clear { grid-column: span 2; aspect-ratio: auto; }
+.tvs-act, .tvs-space { font-family: var(--ff-body); font-size: clamp(14px, 2.1vh, 20px); font-weight: 600; text-transform: none; color: var(--soft); }
+.tvs-voice {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: clamp(44px, 6.6vh, 58px); padding: 0 18px;
+  border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--soft);
+  font: inherit; font-size: clamp(14px, 2.1vh, 19px); font-weight: 600;
+}
+.tvs-voice svg { width: 20px; height: 20px; flex: none; }
+/* Touche choisie : pastille blanche, comme le rail et les boutons de l'interface TV. */
+.tvs-key:is(:focus, :focus-visible), .tvs-voice:is(:focus, :focus-visible) {
+  outline: none; background: var(--text-hi); color: var(--bg); border-color: transparent; transform: scale(1.06);
+  box-shadow: 0 8px 22px rgba(var(--shade-rgb), 0.45);
+}
+.tvs-key:hover, .tvs-voice:hover { background: var(--surface-2); }
+.is-tvs .srch-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 18px; }
+.is-tvs .srch-row .card { width: clamp(140px, 12vw, 220px); flex-basis: clamp(140px, 12vw, 220px); }

@@ -48,7 +48,7 @@ import { recentError } from '../data/feedback';
 import { refreshUI, saveProgress } from './sessionTick';
 import { chapterKey, chaptersOn, toggleChapters } from './chapterHub';
 import { allSubtitleTracks, clearSecondary, effectiveSubMode, ensureExternalSubs, finishAutoSync, forceTranscoding, saveSync, selectSecondary, selectSubtitle, startAutoSync, stopAutoSync, trackContext, transcodeAction } from './sessionTracks';
-import { closeWho, isWhoOpen, openPerson, playerCast, toggleWho, toggleWhoAuto, whoAutoEnabled, whoAvailable, whoKey } from './sessionWho';
+import { closeWho, isWhoOpen, openPerson, playerCast, toggleWho, toggleWhoAuto, whoAutoEnabled, whoAvailable, whoBack, whoKey } from './sessionWho';
 import { canMinimize, expandPlayer, leavePlayer, minimizePlayer, rememberVolume } from './sessionUi';
 import { t as tr, intlLocale } from '../i18n';
 import type { ConversionKind } from './engine';
@@ -592,7 +592,7 @@ export function onKey(e: KeyboardEvent): void {
   }
   // Échap referme d'abord le marquage de segment (poignées sur la barre).
   // Échap referme le calque « Qui est à l'écran ? » avant de quitter quoi que ce soit.
-  if (e.key === 'Escape' && isWhoOpen()) { e.preventDefault(); e.stopImmediatePropagation(); closeWho(); return; }
+  if (e.key === 'Escape' && isWhoOpen()) { e.preventDefault(); e.stopImmediatePropagation(); if (!whoKey(e)) closeWho(); return; }
   // Flèches, OK et Retour pilotent le calque (visages, panneau) au lieu de la lecture.
   if (isWhoOpen() && !(t && t.closest('input, textarea, select')) && whoKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (e.key === 'Escape' && ui().isMarkOpen()) { e.preventDefault(); e.stopImmediatePropagation(); ui().closeMark(true); return; }
@@ -640,20 +640,24 @@ export function onKey(e: KeyboardEvent): void {
  */
 export function playerBack(opts: { system?: boolean } = {}): void {
   if (!S.P) return;
+  if (whoBack()) return; // « Qui est à l'écran ? » affiché : Retour y recule d'un cran
   // Bouton Retour d'Android (téléphone) : le panneau ouvert, sinon on quitte (pas d'étape plein écran, comme avant).
   if (opts.system && !isTvMode()) { if (ui().panel) ui().closePanel(); else leavePlayer(); return; }
-  if (isTvMode()) {
-    switch (tvBackStep({ panelOpen: !!ui().panel, uiShown: ui().root.classList.contains('is-ui') })) {
-      case 'panel': ui().closePanel(); return;
-      case 'hide': ui().hideControls(); return;
-      default: leavePlayer(); return;
-    }
-  }
+  if (isTvMode()) { tvBack(); return; }
   switch (backStep({ panelOpen: !!ui().panel, shellFullscreen: !!S.shell && S.shellFullscreen, docFullscreen: !!document.fullscreenElement, shellPip: !!S.shell && S.shellPip })) {
     case 'panel': ui().closePanel(); break;
     case 'shell-pip': togglePip(); break;
     case 'shell-fullscreen': toggleFullscreen(); break;
     case 'doc-fullscreen': document.exitFullscreen().catch(() => {}); break;
+    default: leavePlayer();
+  }
+}
+
+/** Retour en mode TV : panneau, puis commandes affichées, puis le lecteur (jamais d'étape « plein écran »). */
+function tvBack(): void {
+  switch (tvBackStep({ panelOpen: !!ui().panel, uiShown: ui().root.classList.contains('is-ui') })) {
+    case 'panel': ui().closePanel(); return;
+    case 'hide': ui().hideControls(); return;
     default: leavePlayer();
   }
 }

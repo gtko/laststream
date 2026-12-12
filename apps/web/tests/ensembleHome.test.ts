@@ -1,0 +1,78 @@
+// Vue « Maintenant » de la page Ensemble (concept A) : ordre des amis, rangée « Tes amis », cartes de soirées et de salons.
+import fs from 'node:fs';
+import path from 'node:path';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+const ev = vi.hoisted(() => ({ join: true }));
+vi.mock('../src/data/homeSocial', async (orig) => ({ ...(await orig<Record<string, unknown>>()), hasEveningJoin: () => ev.join }));
+
+let friendsOrder: typeof import('../src/ui/ensembleHome').friendsOrder;
+let friendsRowHTML: typeof import('../src/ui/ensembleHome').friendsRowHTML;
+let sessionsRowHTML: typeof import('../src/ui/ensembleHome').sessionsRowHTML;
+
+beforeAll(async () => {
+  const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
+  document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
+  ({ friendsOrder, friendsRowHTML, sessionsRowHTML } = await import('../src/ui/ensembleHome'));
+});
+
+const f = (pid: string, name: string, o: Record<string, unknown> = {}) => ({ pid, handle: { name, full: name + '#1' }, avatarColor: '#3b3750', status: 'online', muted: false, ...o }) as any;
+const watching = { type: 'movie', tmdbId: 3, title: 'Arrival', poster: '/a.jpg', pos: 10, duration: 100, paused: false, at: 0 };
+const room = (o: Record<string, unknown>) => ({ id: 'r', title: 'T', poster: null, language: 'fr', mediaType: 'movie', host: 'zed', participants: 2, maxParticipants: 8, createdAt: '', ...o }) as any;
+
+describe('ordre des amis', () => {
+  it('qui regarde, puis en ligne, absent, occupé, hors ligne ; à égalité par nom ; sourdine écartée', () => {
+    const s = { friends: [f('1', 'Zoé', { status: 'offline' }), f('2', 'Bob', { status: 'dnd' }), f('3', 'Al', { status: 'away' }), f('4', 'Max'), f('5', 'Eve'), f('6', 'Lou', { watching }), f('7', 'Mu', { muted: true })], household: [] };
+    expect(friendsOrder(s).map((x) => x.handle.name)).toEqual(['Lou', 'Eve', 'Max', 'Al', 'Bob', 'Zoé']);
+  });
+
+  it('un ami hors ligne qui « regarde » encore reste classé hors ligne', () => {
+    expect(friendsOrder({ friends: [f('1', 'Off', { status: 'offline', watching }), f('2', 'On')], household: [] }).map((x) => x.pid)).toEqual(['2', '1']);
+  });
+});
+
+describe('rangée « Tes amis »', () => {
+  it('sans ami : seulement la tuile « Ajouter un ami », pas de compteur', () => {
+    document.body.innerHTML = friendsRowHTML({ friends: [], household: [] });
+    expect(document.querySelectorAll('[data-ensh-friend]')).toHaveLength(0);
+    expect(document.querySelector('.ensh-add')!.textContent).toContain('Ajouter un ami');
+    expect(document.querySelector('.hsn-count')).toBeNull();
+  });
+
+  it('plusieurs qui regardent : « 2 regardent »', () => {
+    document.body.innerHTML = friendsRowHTML({ friends: [f('1', 'A', { watching }), f('2', 'B', { watching })], household: [] });
+    expect(document.querySelector('.hsn-count')!.textContent).toBe('2 en ligne · 2 regardent');
+    expect(document.querySelector('[data-ensh-friend="1"]')!.getAttribute('aria-label')).toBe('A · Arrival');
+  });
+});
+
+describe('rangée « Salons et soirées »', () => {
+  const evening = { id: 'e1', startsAt: Date.now() + 3600e3, title: 'Dune <i>2</i>', poster: '/d.jpg', host: 'Léa', going: ['x', 'y'] };
+
+  it('soirée : jour et heure, hôte (avatar si ami), confirmés, « Je viens » ; titre échappé', () => {
+    document.body.innerHTML = sessionsRowHTML({ friends: [f('L', 'Léa')], household: [] }, [], [evening]);
+    const card = document.querySelector('.is-evening')!;
+    expect(card.querySelector('.hsn-badge')!.textContent).toMatch(/\d{1,2}(:| ?h ?)\d{2}/);
+    expect(card.textContent).toContain('Soirée de Léa');
+    expect(card.textContent).toContain('2 confirmés');
+    expect(card.querySelector('.hsn-av')).not.toBeNull();
+    expect(card.querySelector('[data-hsr-evening="e1"]')!.textContent).toBe('Je viens');
+    expect(card.innerHTML).toContain('Dune &lt;i&gt;2&lt;/i&gt;');
+  });
+
+  it('soirée déjà rejointe ou sans hôte : « Tu y vas », titre « Soirée »', () => {
+    document.body.innerHTML = sessionsRowHTML({ friends: [], household: [] }, [], [{ id: 'e2', startsAt: Date.now(), joinable: false }]);
+    const card = document.querySelector('.is-evening')!;
+    expect(card.querySelector('[data-hsr-evening]')).toBeNull();
+    expect(card.textContent).toContain('Tu y vas');
+    expect(card.textContent).toContain('Soirée proposée');
+    expect(card.querySelector('.hsn-art.no-img')).not.toBeNull();
+  });
+
+  it('chargement : statut affiché ; la carte de création est toujours là', () => {
+    document.body.innerHTML = sessionsRowHTML({ friends: [], household: [] }, [room({ id: 'p' })], [], true);
+    expect(document.querySelector('[role="status"]')!.textContent).toBe('Chargement…');
+    expect(document.querySelector('.hsn-card')!.textContent).toContain('Salon public');
+    expect(document.querySelector('.ensh-create [data-ens-create]')).not.toBeNull();
+  });
+});

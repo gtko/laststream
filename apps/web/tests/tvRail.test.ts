@@ -165,3 +165,45 @@ describe('à la télécommande', () => {
     expect(document.activeElement!.id).toBe('play');
   });
 });
+
+describe('sur bureau, à la souris', () => {
+  const mq = (wide: boolean) => vi.fn(() => ({ matches: wide, addEventListener: () => undefined })) as unknown as typeof matchMedia;
+  const real = globalThis.matchMedia;
+  afterEach(() => {
+    document.getElementById('tv-rail')?.remove();
+    document.documentElement.classList.remove('has-tv-rail', 'tv-rail-open');
+    globalThis.matchMedia = real;
+    h.kid = false;
+  });
+
+  it('écran large : rail posé hors TV, ouvert au survol puis refermé', () => {
+    globalThis.matchMedia = mq(true);
+    location.hash = '#/series';
+    mountTvRail();
+    const r = document.getElementById('tv-rail')!;
+    expect(r.hidden).toBe(false);
+    expect(document.documentElement.classList.contains('has-tv-rail')).toBe(true);
+    expect(r.querySelector('[data-tvr="series"]')!.getAttribute('aria-current')).toBe('page');
+    r.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(r.classList.contains('is-open')).toBe(true);
+    expect(document.documentElement.classList.contains('tv-rail-open')).toBe(false); // pas de couche Retour au survol
+    r.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(r.classList.contains('is-open')).toBe(false);
+  });
+
+  it('un clic sur une entrée referme le rail sans voler le focus', () => {
+    globalThis.matchMedia = mq(true);
+    mountTvRail();
+    const r = document.getElementById('tv-rail')!;
+    r.dispatchEvent(new MouseEvent('mouseenter'));
+    (r.querySelector('[data-tvr="films"]') as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(r.classList.contains('is-open')).toBe(false);
+    expect(r.classList.contains('is-hover')).toBe(false);
+  });
+
+  it('écran étroit : pas de rail (barre du haut et barre du bas)', () => {
+    globalThis.matchMedia = mq(false);
+    mountTvRail();
+    expect(document.documentElement.classList.contains('has-tv-rail')).toBe(false);
+  });
+});

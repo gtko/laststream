@@ -9,6 +9,7 @@
 import '../styles/player-who.css';
 import { boxOnScreen, likeness, overlapRatio, screenScale, type Candidate, type CastPerson, type FaceMatch, type FaceSpot } from '../faces/match';
 import { t as tr, tn } from '../i18n';
+import { worksSideways } from './whoKeys';
 
 export interface WhoHandlers {
   /** Ouverture automatique (pause tenue) : sans visage ou sans image lisible, le calque se retire sans rien dire. */
@@ -965,12 +966,12 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
   function key(e: KeyboardEvent): boolean {
     if (!open || !shown) return false;
     if (sheet) return sheetKey(e);
-    if (e.key === 'Backspace' || e.key === 'BrowserBack' || e.key === 'GoBack') {
+    if (e.key === 'Backspace' || e.key === 'BrowserBack' || e.key === 'GoBack' || e.key === 'Escape') {
       const t = e.target as HTMLElement | null;
       if (t && t.closest('input, textarea')) return false;
       if (!fly.hidden && fly.contains(document.activeElement)) hideFly();
       else if (castMode && list.length) closeCast();
-      else close();
+      else if (!backToFace()) close();
       return true;
     }
     const inLayer = document.activeElement instanceof HTMLElement && layer.contains(document.activeElement);
@@ -1003,11 +1004,26 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
       target?.scrollIntoView?.({ block: 'nearest' });
       return true;
     }
-    if ((e.key === 'Enter' || e.key === 'OK') && !inLayer) {
-      (boxes[sel] ?? focusables()[0])?.focus({ preventScroll: true });
-      return true;
-    }
-    return false;
+    if (e.key !== 'Enter' && e.key !== 'OK') return false;
+    if (inLayer) return okInLayer();
+    (boxes[sel] ?? focusables()[0])?.focus({ preventScroll: true });
+    return true;
+  }
+
+  /** Retour depuis le panneau (entré par OK sur un visage) : le visage reprend la sélection, un second Retour referme. */
+  function backToFace(): boolean {
+    const face = side.contains(document.activeElement) ? boxes[sel] : undefined;
+    face?.focus({ preventScroll: true });
+    return !!face;
+  }
+
+  /** OK (télécommande) : sur un visage, on entre dans son panneau ; sur un bouton du calque, il est cliqué (pas de reprise du film). */
+  function okInLayer(): boolean {
+    const a = document.activeElement;
+    if (!(a instanceof HTMLButtonElement) || !layer.contains(a)) return false;
+    if (!boxes.includes(a)) a.click();
+    else { if (boxes.indexOf(a) !== sel) select(boxes.indexOf(a), false); focusSide(); }
+    return true;
   }
 
   /** Fenêtre d'un titre ouverte : Retour la ferme, les flèches passent d'un bouton à l'autre, rien ne fuit vers le film. */
@@ -1032,22 +1048,6 @@ export function openWho(root: HTMLElement, source: WhoSource, cast: CastPerson[]
     return e.key !== 'Tab' && e.key !== 'Enter';
   }
 
-  /** Droite : du titre vers son bouton « plus tard » ; gauche : retour au titre. Faux : la flèche change de visage. */
-  function worksSideways(k: string): boolean {
-    const a = document.activeElement as HTMLElement;
-    const row = a.closest('.lp-who-work-row');
-    if (!row) return false;
-    if (k === 'ArrowRight' && a.classList.contains('lp-who-work')) {
-      const lb = row.querySelector<HTMLElement>('.lp-who-later');
-      if (lb) { lb.focus({ preventScroll: true }); return true; }
-      return false;
-    }
-    if (k === 'ArrowLeft' && a.classList.contains('lp-who-later')) {
-      row.querySelector<HTMLElement>('.lp-who-work')?.focus({ preventScroll: true });
-      return true;
-    }
-    return false;
-  }
 
   /** Visages (et têtes de personnages) de gauche à droite ; le premier reconnu est choisi d'emblée. */
   function showMatches(matches: FaceMatch[]) {

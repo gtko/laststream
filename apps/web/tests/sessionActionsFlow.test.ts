@@ -61,7 +61,7 @@ vi.mock('../src/player/sessionTracks', () => ({
 }));
 vi.mock('../src/player/sessionWho', () => ({
   closeWho: vi.fn(), isWhoOpen: () => false, openPerson: vi.fn(), playerCast: () => [{ name: 'A' }], toggleWho: vi.fn(async () => undefined),
-  toggleWhoAuto: vi.fn(), whoAutoEnabled: () => true, whoAvailable: () => true, whoKey: () => false,
+  toggleWhoAuto: vi.fn(), whoAutoEnabled: () => true, whoAvailable: () => true, whoKey: () => false, whoBack: () => false,
 }));
 vi.mock('../src/player/sessionUi', () => ({ canMinimize: () => true, expandPlayer: vi.fn(), leavePlayer: vi.fn(), minimizePlayer: h.minimize, rememberVolume: vi.fn() }));
 vi.mock('../src/player/sessionOpen', () => ({ chooseResume: vi.fn(), continueWith: h.continueWith, ensureEpisodes: h.ensureEpisodes }));

@@ -199,6 +199,7 @@
   "src/ui/homeSocialNow.ts"
  ],
  "1 regarde": [
+  "src/ui/ensembleHome.ts",
   "src/ui/homeSocialNow.ts"
  ],
  "1 série vue": [
@@ -302,12 +303,6 @@
  ],
  "</b>, sous le nom de ton profil": [
   "src/ui/feedback.ts"
- ],
- "</i>En direct": [
-  "src/ui/parties.ts"
- ],
- "</i>En direct ·": [
-  "src/ui/parties.ts"
  ],
  "</i>En direct · {nb} spectateur": [
   "src/ui/homeSocialRows.ts"
@@ -654,6 +649,9 @@
  "Activité en direct": [
   "src/ui/admin/pilotage.ts"
  ],
+ "Activité et billets": [
+  "src/ui/ensemble.ts"
+ ],
  "Activité indisponible pour le moment.": [
   "src/ui/ensembleSide.ts"
  ],
@@ -948,6 +946,7 @@
   "src/ui/settingsTv.ts"
  ],
  "Ajouter un ami": [
+  "src/ui/ensembleHome.ts",
   "src/ui/friendRail.ts",
   "src/ui/socialSidebar.js"
  ],
@@ -1344,7 +1343,8 @@
   "src/ui/settings-appearance.ts"
  ],
  "Aperçu : {name}": [
-  "src/ui/hover.ts"
+  "src/ui/hover.ts",
+  "src/ui/tvPeek.ts"
  ],
  "Aperçu au survol": [
   "src/data/recoAdmin.ts"
@@ -1363,7 +1363,8 @@
  ],
  "Aperçu vidéo sans son": [
   "src/ui/hover.ts",
-  "src/ui/preview.ts"
+  "src/ui/preview.ts",
+  "src/ui/tvPeek.ts"
  ],
  "Aperçus vidéo muets au survol d’une affiche, sur l’accueil et derrière la fiche. Toujours coupés en économie de données.": [
   "src/ui/settingsPanels.ts"
@@ -3212,6 +3213,9 @@
  "Chacun lit avec sa propre source : la watch party cale vos lectures l’une sur l’autre, aucun flux vidéo n’est partagé.": [
   "src/ui/parties.ts"
  ],
+ "Chacun lit avec sa source, vos lectures restent calées. Lance une soirée en deux clics.": [
+  "src/ui/ensemble.ts"
+ ],
  "Chacun lit avec son propre compte, au même moment.": [
   "src/ui/watchWith.ts"
  ],
@@ -3386,6 +3390,7 @@
   "src/ui/admin/account-drawer.ts",
   "src/ui/admin/common.ts",
   "src/ui/calendarPage.ts",
+  "src/ui/ensembleHome.ts",
   "src/ui/ensembleSide.ts",
   "src/ui/eveningsPane.ts",
   "src/ui/forum.js",
@@ -3862,6 +3867,9 @@
  ],
  "Classiques romantiques": [
   "src/data/featured.ts"
+ ],
+ "Clavier": [
+  "src/ui/searchTv.ts"
  ],
  "Clic depuis la recherche": [
   "src/data/recoAdmin.ts"
@@ -4715,7 +4723,8 @@
   "src/ui/admin/invite-create.ts"
  ],
  "Créer un salon": [
-  "src/ui/ensemble.ts"
+  "src/ui/ensemble.ts",
+  "src/ui/ensembleHome.ts"
  ],
  "Créer un sondage": [
   "src/ui/socialConvThread.js"
@@ -4983,12 +4992,6 @@
  "Demande d’autorisation expirée.": [
   "src/data/migration/plex.ts"
  ],
- "Demande envoyée": [
-  "src/ui/parties.ts"
- ],
- "Demande envoyée : tu seras prévenu si on t’ouvre la porte.": [
-  "src/ui/parties.ts"
- ],
  "Demande envoyée à {full}.": [
   "src/ui/socialSidebar.js"
  ],
@@ -5010,11 +5013,7 @@
   "src/ui/featureCatalog.ts"
  ],
  "Demander à rejoindre": [
-  "src/ui/parties.ts",
   "src/ui/socialCard.js"
- ],
- "Demander à rejoindre {name}": [
-  "src/ui/parties.ts"
  ],
  "Demandes": [
   "src/ui/socialSidebar.js"
@@ -5145,6 +5144,9 @@
  ],
  "Devenir ami avec {who} dès mon arrivée": [
   "src/ui/referral-join.ts"
+ ],
+ "Dicter ou clavier de la TV": [
+  "src/ui/searchTv.ts"
  ],
  "Difficile": [
   "src/ui/words.ts"
@@ -5780,6 +5782,7 @@
   "src/ui/auth-ui.js",
   "src/ui/channels/discover.ts",
   "src/ui/search.js",
+  "src/ui/searchTv.ts",
   "src/ui/socialCard.js",
   "src/ui/socialProfile.js"
  ],
@@ -5791,6 +5794,9 @@
  ],
  "Effacer la clé bêta": [
   "src/ui/admin/system.ts"
+ ],
+ "Effacer la dernière lettre": [
+  "src/ui/searchTv.ts"
  ],
  "Effacer la recherche": [
   "src/ui/hidden.ts",
@@ -5916,9 +5922,6 @@
   "src/ui/tv.js",
   "src/ui/tvHub.ts",
   "src/ui/tvStatus.ts"
- ],
- "En direct chez tes amis<em>{length}</em>": [
-  "src/ui/parties.ts"
  ],
  "En direct en français": [
   "src/ui/channels/discover.ts",
@@ -6196,7 +6199,6 @@
  "Envoi…": [
   "src/player/markbar.ts",
   "src/ui/feedback.ts",
-  "src/ui/parties.ts",
   "src/ui/settings-push.ts",
   "src/ui/socialSidebar.js"
  ],
@@ -6295,7 +6297,8 @@
   "src/ui/admin/platform.ts"
  ],
  "Espace": [
-  "src/data/featured.ts"
+  "src/data/featured.ts",
+  "src/ui/searchTv.ts"
  ],
  "Espace de stockage": [
   "src/ui/downloads.js"
@@ -6715,6 +6718,7 @@
   "src/ui/sharedList.ts",
   "src/ui/socialProfile.js",
   "src/ui/tiles.ts",
+  "src/ui/tvPeek.ts",
   "src/ui/util.ts"
  ],
  "Film ancien": [
@@ -8142,6 +8146,7 @@
   "src/ui/pickCard.ts"
  ],
  "Je viens": [
+  "src/ui/ensembleHome.ts",
   "src/ui/eveningCard.ts",
   "src/ui/homeSocialRows.ts"
  ],
@@ -9533,6 +9538,9 @@
  "Les épisodes n’ont pas pu être chargés.": [
   "src/ui/ficheSections.ts",
   "src/ui/shows.js"
+ ],
+ "Lettres et chiffres": [
+  "src/ui/searchTv.ts"
  ],
  "Leur TV ne sort pas sur le réseau sous forme lisible : utilise l’app de ton opérateur, ou un tuner TNT réseau.": [
   "src/ui/settingsTv.ts"
@@ -11593,6 +11601,9 @@
  "Ouvre ta rétrospective depuis Statistiques.": [
   "src/ui/featureCatalog.ts"
  ],
+ "Ouvre un salon ou propose une soirée : chacun lit avec sa source, vos lectures restent calées.": [
+  "src/ui/ensembleHome.ts"
+ ],
  "Ouvre une collection pour voir tous ses personnages": [
   "src/ui/avatar-studio.js"
  ],
@@ -12732,6 +12743,7 @@
   "src/ui/downloads.js"
  ],
  "Proposer une soirée": [
+  "src/ui/ensembleHome.ts",
   "src/ui/homeSocialRows.ts"
  ],
  "Proposer une séance": [
@@ -13456,9 +13468,6 @@
  "Regarde au moins la moitié pour pouvoir noter": [
   "src/ui/rate.ts"
  ],
- "Regarde en ce moment": [
-  "src/ui/parties.ts"
- ],
  "Regarde tes titres sans connexion": [
   "src/ui/downloadBtn.js"
  ],
@@ -13472,9 +13481,6 @@
  ],
  "Regarde à plusieurs, chacun chez soi, parfaitement synchronisés.": [
   "src/ui/featureCatalog.ts"
- ],
- "Regardent en ce moment<em>{length}</em>": [
-  "src/ui/parties.ts"
  ],
  "Regarder": [
   "src/ui/channels/homeRows.ts",
@@ -13530,7 +13536,6 @@
   "src/ui/ensemble.ts",
   "src/ui/eveningCard.ts",
   "src/ui/homeSocialRows.ts",
-  "src/ui/parties.ts",
   "src/ui/partyjoin.ts",
   "src/ui/partylobby.js",
   "src/ui/pick.ts",
@@ -13981,6 +13986,9 @@
  ],
  "Rien d’autre pour le moment.": [
   "src/ui/shows.js"
+ ],
+ "Rien ne te tente ?": [
+  "src/ui/ensembleHome.ts"
  ],
  "Rien ne t’a plu ?": [
   "src/ui/pickSwipe.js"
@@ -14762,11 +14770,15 @@
   "src/ui/parties.ts"
  ],
  "Salon public": [
+  "src/ui/ensembleHome.ts",
   "src/ui/parties.ts"
  ],
  "Salons actifs": [
   "src/ui/admin/community.ts",
   "src/ui/admin/pilotage.ts"
+ ],
+ "Salons et soirées": [
+  "src/ui/ensembleHome.ts"
  ],
  "Salons ouverts": [
   "src/ui/parties.ts"
@@ -15281,10 +15293,14 @@
   "src/ui/socialProfile.js"
  ],
  "Soirée": [
-  "src/data/stats.ts"
+  "src/data/stats.ts",
+  "src/ui/ensembleHome.ts"
  ],
  "Soirée annulée.": [
   "src/ui/eveningActions.ts"
+ ],
+ "Soirée de {host}": [
+  "src/ui/ensembleHome.ts"
  ],
  "Soirée modifiée.": [
   "src/ui/eveningForm.ts"
@@ -15293,6 +15309,7 @@
   "src/ui/eveningForm.ts"
  ],
  "Soirée proposée": [
+  "src/ui/ensembleHome.ts",
   "src/ui/homeSocialRows.ts"
  ],
  "Solide": [
@@ -16035,6 +16052,7 @@
   "src/ui/sharedList.ts",
   "src/ui/socialProfile.js",
   "src/ui/tiles.ts",
+  "src/ui/tvPeek.ts",
   "src/ui/util.ts"
  ],
  "Série arrêtée.": [
@@ -16393,6 +16411,9 @@
  "Tes 3 coups de cœur à lui faire découvrir": [
   "src/ui/invites.js"
  ],
+ "Tes amis": [
+  "src/ui/ensembleHome.ts"
+ ],
  "Tes amis regardent": [
   "src/data/homeLayout.ts"
  ],
@@ -16701,9 +16722,6 @@
   "src/ui/partyCreate.ts",
   "src/ui/socialSidebar.js"
  ],
- "Ton ami est dedans": [
-  "src/ui/parties.ts"
- ],
  "Ton année de films et de séries, racontée en images.": [
   "src/ui/featureCatalog.ts"
  ],
@@ -16910,6 +16928,9 @@
   "src/ui/admin/users.ts",
   "src/ui/discover.ts",
   "src/ui/homeCreate.ts"
+ ],
+ "Tous les amis": [
+  "src/ui/ensembleHome.ts"
  ],
  "Tous les comptes du serveur. Clique une ligne pour ouvrir la fiche ; coche plusieurs comptes pour agir en lot.": [
   "src/ui/admin/users.ts"
@@ -17434,6 +17455,9 @@
  ],
  "Tu t’es arrêté il y a {duree}.": [
   "src/ui/previously.ts"
+ ],
+ "Tu y vas": [
+  "src/ui/ensembleHome.ts"
  ],
  "Tu évites plutôt": [
   "src/ui/taste.ts"
@@ -19735,6 +19759,9 @@
  "{length} collections": [
   "src/ui/avatar-studio.js"
  ],
+ "{length} confirmé{v}": [
+  "src/ui/ensembleHome.ts"
+ ],
  "{length} confirmé{v}.": [
   "src/ui/homeSocialRows.ts"
  ],
@@ -19939,6 +19966,7 @@
   "src/ui/settingsThemeEditor.ts"
  ],
  "{n} en ligne": [
+  "src/ui/ensembleHome.ts",
   "src/ui/homeSocialNow.ts",
   "src/ui/tvRail.ts"
  ],
@@ -20030,6 +20058,7 @@
   "src/ui/homeSocialNow.ts"
  ],
  "{n} regardent": [
+  "src/ui/ensembleHome.ts",
   "src/ui/homeSocialNow.ts"
  ],
  "{n} reprises": [

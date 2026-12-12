@@ -6,13 +6,6 @@
   .ens-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
 
-/* Cartes salon : pastille « En direct » et position de lecture. */
-.wp-live { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); font-variant-numeric: tabular-nums; }
-.wp-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: ens-live 1.6s ease-in-out infinite; }
-@keyframes ens-live { 50% { opacity: 0.35; } }
-.wp-card-private { border-style: dashed; }
-.wp-card-private .wp-join { background: transparent; border: 1.5px solid var(--line-2); }
-.wp-card-private .wp-join:hover:not(:disabled) { border-color: var(--muted); background: rgba(var(--ink-rgb), 0.08); }
 
 /* Colonne latérale. */
 .ens-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
@@ -49,6 +42,33 @@
   .ens-root .top-actions [data-search] { display: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .wp-live i { animation: none; }
-}
+/* Vue « Maintenant » (concept A, 2026-12-11) : grand en-tête, rangées façon accueil (télécommande et souris), activité en bandeau. */
+.ens-hero { padding-block: 12px 8px; }
+.ens-home .ens-tabs { margin-top: 4px; }
+.ens-hero .ens-title { font-size: clamp(34px, 4vw, 52px); letter-spacing: -0.02em; }
+.ens-hero .ens-sub { font-size: 18px; color: var(--soft); max-width: 620px; }
+.ensh { display: flex; flex-direction: column; gap: 32px; margin-top: 8px; min-width: 0; }
+.ensh-sec { min-width: 0; }
+.ensh-sec .row-link { margin-inline-start: auto; color: var(--dim); font-size: 14px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.ensh-sec .row-link:hover { color: var(--text); }
+.ensh-row { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; padding-block: 8px 4px; scroll-padding-inline: 4px; }
+.ensh-row::-webkit-scrollbar { display: none; }
+.ensh-friend { flex: none; width: 140px; box-sizing: border-box; padding: 16px 10px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--text); font: inherit; text-decoration: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; transition: background 0.15s ease, transform 0.15s ease; }
+.ensh-friend:hover { background: var(--surface-2); }
+.ensh-friend b { max-width: 100%; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ensh-friend span:not(.ss-av):not(.ss-ini) { max-width: 100%; font-size: 13px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ensh-friend.is-live span:not(.ss-av):not(.ss-ini) { color: var(--accent); }
+.ensh-av.ss-av { width: 64px; height: 64px; border-radius: 50%; font-size: 24px; }
+.ensh-friend.is-live .ensh-av.ss-av { box-shadow: 0 0 0 3px var(--accent); }
+.ensh-av .ss-pdot { width: 16px; height: 16px; }
+.ensh-add { justify-content: center; background: transparent; border: 2px dashed var(--line-2); color: var(--soft); }
+.ensh-add svg { width: 24px; height: 24px; }
+.ensh .is-evening .hsn-av.ss-av { box-shadow: 0 0 0 3px var(--text-hi); }
+.ensh-going { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; color: var(--dim); }
+.ensh-create { width: min(320px, 78vw); }
+.ens-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 32px; }
+/* Mobile : sur Ensemble, les salons restent dans la rangée (l'accueil les montre ailleurs). */
+@media (max-width: 767px) { .ensh .hsn-card.is-room { display: flex; } }
+:root[data-device="tv"] .ensh-friend { width: 156px; }
+:root[data-device="tv"] .ensh-av.ss-av { width: 72px; height: 72px; font-size: 28px; }
+:root[data-device="tv"] .ens-hero .ens-sub { font-size: 20px; }
