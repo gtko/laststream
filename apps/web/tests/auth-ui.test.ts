@@ -36,6 +36,21 @@ describe('clavier PIN', () => {
     void validProfileToken; // le jeton n'est gardé que dans une session ouverte
   });
 
+  it('plusieurs adultes : on choisit le profil avant de taper son code', async () => {
+    const { pinPad } = await import('../src/ui/auth-ui');
+    const ok = vi.fn(async () => undefined);
+    const choices = [{ id: 'a1', name: 'Ana' }, { id: 'a2', name: 'Bob' }];
+    pinPad({ title: 'Code adulte', choices, onOk: ok });
+    const bob = document.querySelector('[data-pin-who="a2"]') as HTMLElement;
+    expect(bob.getAttribute('aria-pressed')).toBe('false');
+    bob.click();
+    expect(document.querySelector('[data-pin-who="a2"]')!.getAttribute('aria-pressed')).toBe('true');
+    press('1234');
+    await tick();
+    expect(ok).toHaveBeenCalledWith(choices[1]);
+    expect(calls.at(-1)!.url).toBe('http://localhost:7000/user/profiles/a2/unlock');
+  });
+
   it('accepte aussi le clavier physique', async () => {
     const { pinPad } = await import('../src/ui/auth-ui');
     const ok = vi.fn(async () => undefined);
